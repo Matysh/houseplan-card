@@ -154,6 +154,7 @@ reports.timeout = await timeout.page.evaluate(async () => {
   await window.__hpTest.setServerConfig((cfg) => {
     const space = cfg.spaces.find((item) => item.id === 'f1');
     delete space.plan_url;
+    delete space.coordinate_version;
     space.cell_cm = 5;
     space.partitions = [{ id: 'recovery-wall', a: [0.15, 0.3], b: [0.85, 0.3], cm: 15 }];
     space.openings = [];

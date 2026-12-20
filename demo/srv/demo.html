@@ -112,10 +112,19 @@ const REGISTRY_LISTENERS={device_registry_updated:new Set(),entity_registry_upda
 // through __pushServerConfig/__pushServerLayout (test facade setServerConfig/setLayout).
 const SERVER_LISTENERS={houseplan_config_updated:new Set(),houseplan_layout_updated:new Set()};
 const SERVED={config:0,layout:0};
-const server=createFixtureStore(CFG,LAYOUT,(event,rev,extra)=>{
+// The interactive demo serves today's coordinate contract. CFG remains the
+// historical source document used by the migration corpus.
+const fixtureOptions = new URLSearchParams(location.search);
+const span = fixtureOptions.has('large-coordinate-fixture') ? 5 : 1;
+const config = { ...CFG, spaces: CFG.spaces.map(space => ({
+  ...space, coordinate_version:1, cell_cm:1, view_box:space.view_box.map(value => value * span),
+  rooms:space.rooms.map(room => ({ ...room, poly:room.poly.map(([x, y]) => [x * span, y * span]) })),
+})) };
+const layout = Object.fromEntries(Object.entries(LAYOUT).map(([id, pos]) => [id, { ...pos, x:pos.x * span, y:pos.y * span }]));
+const server=createFixtureStore(config,layout,(event,rev,extra)=>{
   if(extra?.external_screens_update)SERVED.config=rev; // This revision was served in the bounded event.
   for(const cb of SERVER_LISTENERS[event])cb({event_type:event,data:{rev,...extra}});
-},{markerHistory:new URLSearchParams(location.search).get('device-history')==='1',externalScreens:new URLSearchParams(location.search).get('external-screens')==='1',
+},{coordinateApi:1,markerHistory:new URLSearchParams(location.search).get('device-history')==='1',externalScreens:new URLSearchParams(location.search).get('external-screens')==='1',
    tvMount:new URLSearchParams(location.search).get('tv-mount')==='1'});
 window.__servedRevision=SERVED;
 const OWN_SCREEN_SUBSCRIPTIONS=new Set();

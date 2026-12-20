@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1858,
+  "baseStable": "v2.1.3",
+  "category": "major",
+  "rationale": "Completes the 2.2.0 coordinate migration with write admission for mixed frontend and integration installations.",
+  "summary": {
+    "ru": "Планы со старой интеграцией сохраняют масштаб в просмотре. Редакторы становятся доступны после обновления интеграции House Plan.",
+    "en": "Plans from an older integration keep their correct scale in View. The editors become available after updating the House Plan integration."
+  }
+}

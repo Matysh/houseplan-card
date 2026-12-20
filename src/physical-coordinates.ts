@@ -46,6 +46,11 @@ export function sourcePlanSpanCm(space: unknown): number {
 }
 
 /** Decode validated input metadata without rounding the original source factor. */
+export function hasCurrentCoordinateMetadata(source: { coordinate_version?: unknown; cell_cm?: unknown }): boolean {
+  return source.coordinate_version === 1
+    && (!Object.prototype.hasOwnProperty.call(source, 'cell_cm') || source.cell_cm === 1);
+}
+
 export function validatedSourceCoordinateFactor(source: { coordinate_version?: unknown; cell_cm?: unknown }): number {
   const versioned = Object.prototype.hasOwnProperty.call(source, 'coordinate_version');
   if (versioned && source.coordinate_version !== 1) throw new RangeError('unsupported coordinate version');

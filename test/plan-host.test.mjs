@@ -271,3 +271,57 @@ test('#1392 an ignored HTTP abort retains the late Response for domain-owned tok
   assert.deepEqual(await (await reply).json(), { token: 'late-opaque-fixture' });
   await assert.rejects(port.http.request('/api/houseplan/upload', { signal: controller.signal }), { name: 'AbortError' });
 });
+
+test('#1858 HA authoring requires a current raw coordinate pair independently of editor chrome', async () => {
+  const commands = [];
+  const listeners = new Map();
+  const connection = {
+    addEventListener(name, callback) { listeners.set(name, callback); },
+    removeEventListener(name) { listeners.delete(name); },
+  };
+  const lastWrite = deferred();
+  const raw = source({ connection, callWS: async message => {
+    commands.push(message.type);
+    return message.type === 'houseplan/layout/set' ? lastWrite.promise : {};
+  } });
+  const host = new HaPlanHost(raw, true);
+  const release = host.subscribeEnvironment(() => {});
+  const configSet = { type: 'houseplan/config/set' };
+  const current = { coordinate_api: 1, config: { spaces: [{ coordinate_version: 1 }] } };
+  const layoutSet = { type: 'houseplan/layout/set' };
+
+  try {
+    await assert.rejects(host.request(configSet), { code: 'context-changed' });
+    host.acceptCoordinateEvidence(current, false);
+    await assert.rejects(host.request(configSet), { code: 'context-changed' });
+    for (const invalid of [
+      { config: current.config },
+      { coordinate_api: 2, config: current.config },
+      { coordinate_api: 1, config: { spaces: [{ cell_cm: 1 }] } },
+      { coordinate_api: 1, config: { spaces: [{ coordinate_version: 1 }, {}] } },
+      { coordinate_api: 1, config: { spaces: [{ coordinate_version: 1, cell_cm: 5 }] } },
+    ]) {
+      host.acceptCoordinateEvidence(invalid, true);
+      await assert.rejects(host.request(configSet), { code: 'context-changed' });
+      await assert.rejects(host.http.postJson('/api/houseplan/structural/upload', configSet), { code: 'context-changed' });
+    }
+    assert.deepEqual(commands, []);
+
+    host.acceptCoordinateEvidence({ ...current, config: { spaces: [] } }, true);
+    await host.request(configSet);
+    host.acceptCoordinateEvidence(current, true);
+    const oldReply = assert.rejects(host.request(layoutSet), { code: 'context-changed' });
+    // The HA websocket library may send ready on the same connection object.
+    listeners.get('ready')();
+    await assert.rejects(host.request(configSet), { code: 'context-changed' });
+    host.acceptCoordinateEvidence(current, true);
+    lastWrite.resolve({});
+    await oldReply;
+
+    host.setServerWrite(false);
+    await assert.rejects(host.request(configSet), { code: 'unauthorized' });
+    await host.request({ type: 'houseplan/config/get' });
+    await host.request({ type: 'houseplan/virtual_light/toggle' });
+    assert.deepEqual(commands, [configSet.type, layoutSet.type, 'houseplan/config/get', 'houseplan/virtual_light/toggle']);
+  } finally { release(); }
+});

@@ -83,6 +83,10 @@
       "configs": 0
     },
     {
+      "file": "test/fixtures/1856-junction-source-coordinates.json",
+      "configs": 1
+    },
+    {
       "file": "test/fixtures/197-junction-patch.json",
       "configs": 1
     },
@@ -23457,6 +23461,24 @@
         }
       ],
       "fullConfigSha256": "74a2200d2e435645bfabb156026632ad6adbdc805a175a9f18bce39303019862"
+    },
+    {
+      "label": "test/fixtures/1856-junction-source-coordinates.json/space",
+      "fingerprint": "d1cba409a82ed715e37c75bb52b45e7a641b8b77f7898d21d3088d25579734c6",
+      "ok": true,
+      "identity": [
+        {
+          "space": "junction-source",
+          "catalogue": [],
+          "rooms": [],
+          "openings": [],
+          "partitions": [
+            "near",
+            "other"
+          ]
+        }
+      ],
+      "fullConfigSha256": "b59c3480f62f4491a6f38aa07c34584af2e76a9c5970002024966a25501d211f"
     },
     {
       "label": "test/fixtures/280-optimize-rehost-current.json/config",

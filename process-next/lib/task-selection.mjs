@@ -56,6 +56,7 @@ const AGGREGATION_BOUNDARIES = new Map([
         show: ['demo/smoke_standalone_entry.mjs'], ask: ['demo/smoke_view_recovery.mjs'] }],
     ['demo/bundle-freshness.mjs', { domains: ['toolchain'], ship: ['test/bundle-assets.test.mjs'], show: ['demo/smoke_readonly_cold_start.mjs'] }],
     ['scripts/coverage-maps.mjs', { domains: ['toolchain'], ship: ['test/bundle-assets.test.mjs'] }],
+    ['demo/srv/demo.html', { domains: ['toolchain', 'runtime'], ship: ['demo/smoke_view_recovery.mjs'] }],
     ['scripts/source-fingerprint.mjs', { domains: ['toolchain'], ship: ['test/bundle-assets.test.mjs'] }],
     ['src/houseplan-card.ts', { domains: ['runtime','presentation'], ship: ['demo/smoke_readonly_cold_start.mjs','demo/smoke_view_edit_permissions.mjs','test/unified-wall-tool-source.test.mjs','test/write-authority-snapshot.test.mjs'],
         show: ['demo/smoke_lazy_editor_chunk.mjs','test/bundle-assets.test.mjs'], ask: ['demo/smoke_view_recovery.mjs'] }],

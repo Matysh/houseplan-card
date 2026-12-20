@@ -85,6 +85,7 @@
       "since": "1.81.0",
       "audience": ["test"]
     },
+    "coordinate-update-notice": { "elements": ["aside"], "since": "2.2.0", "audience": ["test"], "description": "Explains why the current HA plan is available only in View." },
     "view-runtime-notice": { "elements": ["aside"], "since": "1.81.0", "audience": ["test"] },
     "view-runtime-retry": { "elements": ["button"], "since": "1.81.0", "audience": ["test"] },
     "view-runtime-reload": { "elements": ["button"], "since": "1.81.0", "audience": ["test"] },

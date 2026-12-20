@@ -23,7 +23,8 @@ import { sourceFingerprint } from '../scripts/source-fingerprint.mjs';
 import { attestLaunchedBrowser } from '../scripts/browser-attestation.mjs';
 import { transitionOutcome } from './transition-timeline.mjs';
 
-const { page, browser } = await launch({ width: 2000, height: 820 }, 1);
+const { page, browser } = await launch({ width: 2000, height: 820 }, 1, [], {}, undefined, undefined,
+  '/demo.html?large-coordinate-fixture');
 await prepareDesktopControls(page);
 const browserPassport = await attestLaunchedBrowser(browser, { reason: 'LED transition observation #896' });
 const ledRequests = [];
@@ -76,14 +77,14 @@ const painted = () => evaluate(() => {
 
 await settle();
 check('no strips: no LED chunk requested', ledRequests.length, 0);
-await setStrips([{ id: 'hidden', points: [[0.12, 0.40], [0.40, 0.40]], marker: 'd_lamp', active: false },
-  { id: 'loose', points: [[0.12, 0.45], [0.40, 0.45]], marker: null }], { glow_enabled: true });
+await setStrips([{ id: 'hidden', points: [[0.6, 2], [2, 2]], marker: 'd_lamp', active: false },
+  { id: 'loose', points: [[0.6, 2.25], [2, 2.25]], marker: null }], { glow_enabled: true });
 await settle();
 check('hidden shape and unbound strip: still no LED chunk', ledRequests.length, 0);
 check('a hidden shape leaves the ordinary icon', await evaluate(() => !!window.__card.shadowRoot.querySelector('.dev[data-id="d_lamp"]')));
 // r1 M4 (ТЗ §13.1): visibility is decided before import() — an active strip of
 // a hidden marker or of an HA-disabled device loads no LED chunk at all.
-const ceilingStrip = [{ id: 'ceiling', points: [[0.12, 0.30], [0.40, 0.30], [0.40, 0.45]], marker: 'd_light1' }];
+const ceilingStrip = [{ id: 'ceiling', points: [[0.6, 1.5], [2, 1.5], [2, 2.25]], marker: 'd_light1' }];
 await setStrips(ceilingStrip, { glow_enabled: true }, { d_light1: { hidden: true } });
 await settle();
 check('a hidden marker: its active strip loads no LED chunk', ledRequests.length, 0);
@@ -97,8 +98,8 @@ await settle();
 check('an HA-disabled device: its active strip loads no LED chunk', ledRequests.length, 0);
 await registryDisabled(null);
 
-await setStrips([{ id: 'ceiling', points: [[0.12, 0.30], [0.40, 0.30], [0.40, 0.45]], marker: 'd_light1' },
-  { id: 'loose', points: [[0.12, 0.45], [0.30, 0.45]], marker: null }], { glow_enabled: true });
+await setStrips([{ id: 'ceiling', points: [[0.6, 1.5], [2, 1.5], [2, 2.25]], marker: 'd_light1' },
+  { id: 'loose', points: [[0.6, 2.25], [1.5, 2.25]], marker: null }], { glow_enabled: true });
 await settle();
 check('a displayed active strip loads the runtime', ledRequests.some((url) => url.startsWith('led-strip-runtime-')));
 check('the editor chunk is not loaded in the View', ledRequests.some((url) => url.startsWith('led-strip-editor-')), false);
@@ -854,7 +855,7 @@ for (const mode of ['plan', 'decor']) {
 }
 await evaluate(() => window.__hpTest.setMode('devices'));
 check('#790: Devices retains the live core colour', (await stripe('d_light1'))?.core, '#80d5ff');
-await setStrips([...ceilingStrip, { id: 'loose', points: [[0.12, 0.45], [0.30, 0.45]], marker: null }],
+await setStrips([...ceilingStrip, { id: 'loose', points: [[0.6, 2.25], [1.5, 2.25]], marker: null }],
   { glow_enabled: true });
 check('#790: unbound Devices strip keeps its grey dashed presentation', await evaluate(() => {
   const path = window.__card.shadowRoot.querySelector('[data-led-unbound="loose"]');

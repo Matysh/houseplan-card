@@ -2,6 +2,7 @@
 import { acquireHaRegistries, haRegistrySnapshot, refreshHaRegistries, reloadHaRegistriesBounded } from './ha-binding-status';
 import { subscribeExternalScreenConfig } from './external-screens-events';
 import { HA_CAPABILITIES, capabilityHost } from './plan-capabilities';
+import { hasCurrentCoordinateMetadata } from './physical-coordinates';
 import {
   hostAuthorityKey, hostError, once,
   type HostAuthorityKey, type HostContentPort, type HostDeviceServices,
@@ -11,6 +12,25 @@ import {
 } from './plan-host';
 
 type UnknownRow = Record<string, unknown>;
+type CoordinateWriteStatus = 'unconfirmed' | 'revalidating' | 'update-integration' | 'incompatible-plan' | 'compatible';
+
+const PLAN_WRITES = new Set([
+  'houseplan/config/set', 'houseplan/geometry/repair', 'houseplan/plan/set',
+  'houseplan/layout/set', 'houseplan/layout/update', 'houseplan/layout/delete',
+  'houseplan/wall/node_move', 'houseplan/wall/node_delete',
+  'houseplan/marker/copy', 'houseplan/marker/history',
+  'houseplan/plan/optimize', 'houseplan/plan/optimize_undo', 'houseplan/space/delete',
+  'houseplan/import/apply', 'houseplan/import/revalidate',
+  'houseplan/assets/delete', 'houseplan/files/cleanup', 'houseplan/files/migrate',
+  'houseplan/plans/delete', 'houseplan/plans/upload',
+]);
+
+const PLAN_UPLOADS = new Set([
+  '/api/houseplan/structural/upload', '/api/houseplan/plans/upload',
+  '/api/houseplan/assets/upload', '/api/houseplan/upload',
+  '/api/houseplan/import/preview', '/api/houseplan/backup/import/preview',
+  '/api/houseplan/transfer/import/preview', '/api/houseplan/agent-floor/edit-apply',
+]);
 interface HaConnection {
   connected?: boolean;
   subscribeEvents?: (receive: (event: unknown) => void, event: string) => Promise<Unsubscribe>;
@@ -37,7 +57,7 @@ interface HaSource {
   themes?: HostPresentationContext['themes'];
   config?: { time_zone?: string; unit_system?: HostEnvironment['units'] };
 }
-interface Lease { key: HostAuthorityKey; revision: number; rights: string }
+interface Lease { key: HostAuthorityKey; revision: number; rights: string; transport?: number }
 const EMPTY = Object.freeze({});
 const row = (value: unknown): value is UnknownRow => !!value && typeof value === 'object' && !Array.isArray(value);
 const httpError = (value: unknown, status: number): Error & { code: string } => {
@@ -84,7 +104,56 @@ export class HaPlanHost implements PlanHost {
   private runtimeReleaseTimer?: number;
   private registryRefreshPending = false;
 
-  constructor(source: unknown) { this.update(source); }
+  private coordinateStatus: CoordinateWriteStatus = 'unconfirmed';
+  private coordinateTransportRevision = 0;
+
+  constructor(source: unknown, private readonly requireCoordinateEvidence = false) { this.update(source); }
+
+  get coordinateWriteStatus(): CoordinateWriteStatus { return this.coordinateStatus; }
+  get coordinatesWritable(): boolean {
+    return !this.requireCoordinateEvidence
+      || this.coordinateStatus === 'compatible' && this.key === this.identity() && this.connected();
+  }
+
+  /** Only accepted raw server data can open the authoring port. A config-only
+   * read can revoke existing evidence. Opening it needs the paired read. */
+  acceptCoordinateEvidence(response: unknown, paired: boolean): boolean {
+    if (!this.requireCoordinateEvidence || !this.connected() || this.key !== this.identity()) return false;
+    const cfg = row(response) && row(response.config) ? response.config : undefined;
+    const api = row(response) ? response.coordinate_api : undefined;
+    const compatible = api === 1 && Array.isArray(cfg?.spaces)
+      && cfg.spaces.every(space => row(space) && hasCurrentCoordinateMetadata(space));
+    if (compatible && !paired) return false;
+    const next = compatible ? 'compatible' : api === undefined ? 'update-integration' : 'incompatible-plan';
+    if (this.coordinateStatus === next) return false;
+    if (next !== 'compatible') this.retireCoordinateEvidence();
+    this.coordinateStatus = next;
+    this.publish();
+    return true;
+  }
+
+  invalidateCoordinateEvidence(): void {
+    this.retireCoordinateEvidence();
+    this.publish();
+  }
+
+  private retireCoordinateEvidence(): void {
+    if (this.coordinateStatus !== 'compatible' && this.coordinateStatus !== 'revalidating') return;
+    this.writeRevision++;
+    this.coordinateStatus = 'unconfirmed';
+  }
+
+  private pauseCoordinateEvidence(): void {
+    if (!this.requireCoordinateEvidence) return;
+    this.coordinateTransportRevision++;
+    if (this.coordinateStatus === 'compatible') this.coordinateStatus = 'revalidating';
+  }
+
+  private assertCoordinateWrite(requiresWriter = true): void {
+    if (!this.coordinatesWritable) throw hostError('context-changed');
+    if (requiresWriter && this.requireCoordinateEvidence && !this.permissions().write)
+      throw hostError('unauthorized');
+  }
   get authorityKey(): HostAuthorityKey { return this.key; }
   get writeAuthorityRevision(): number { return this.writeRevision; }
   get environmentRevision(): number { return this.revision; }
@@ -148,6 +217,7 @@ export class HaPlanHost implements PlanHost {
     // HA can briefly withdraw the snapshot without changing the signed-in
     // authority. Refuse dispatch while absent, but do not invent A→B→A.
     if (value == null) {
+      this.pauseCoordinateEvidence();
       this.lastInput = value; this.suspended = true;
       this.releaseSubscriptions(); this.releaseRuntime(); this.publish();
       return;
@@ -162,6 +232,8 @@ export class HaPlanHost implements PlanHost {
     if (this.key !== previousKey || previousAdmin !== (this.source.user?.is_admin === true)) this.serverWrite = null;
     if (this.key !== previousKey || before !== this.rights()) this.writeRevision++;
     if (this.key !== previousKey) {
+      this.retireCoordinateEvidence();
+      this.coordinateStatus = 'unconfirmed';
       this.connectionLost = false; this.connectionRevision = 0;
       this.releaseSubscriptions();
       this.releaseRuntime();
@@ -183,6 +255,7 @@ export class HaPlanHost implements PlanHost {
   invalidateData(): void { this.publish(); }
 
   private publish(): void {
+    if (this.snapshot?.connected && !this.connected()) this.pauseCoordinateEvidence();
     if (this.source.services !== this.metadataServices || this.source.config !== this.metadataConfig) this.smartHomeRevision++;
     this.metadataServices = this.source.services; this.metadataConfig = this.source.config;
     this.permissionSignature = this.rights();
@@ -264,6 +337,7 @@ export class HaPlanHost implements PlanHost {
     this.registryNotify = notify;
     const ready = () => {
       if (this.key !== key || this.runtimeOwner !== owner) return;
+      this.pauseCoordinateEvidence();
       this.connectionLost = false; this.connectionRevision++;
       if (this.listeners.size) refreshHaRegistries(this.source, { connectionReady: true });
       else this.registryRefreshPending = true;
@@ -271,6 +345,7 @@ export class HaPlanHost implements PlanHost {
     };
     const lost = () => {
       if (this.key !== key || this.runtimeOwner !== owner) return;
+      this.pauseCoordinateEvidence();
       this.connectionLost = true; this.connectionRevision++; notify();
     };
     connection.addEventListener?.('ready', ready);
@@ -302,14 +377,16 @@ export class HaPlanHost implements PlanHost {
     }
   }
 
-  private lease(httpResponse = false): Lease {
+  private lease(httpResponse = false, fenced = false): Lease {
     // Historical upload helpers lend only HTTP credentials. A known offline
     // HA connection still forbids dispatch; no fake callWS is manufactured.
     if (this.suspended || (httpResponse ? this.connectionLost || this.source.connection?.connected === false : !this.connected())) throw hostError('not_ready');
-    return { key: this.identity(), revision: this.writeRevision, rights: this.rights() };
+    return { key: this.identity(), revision: this.writeRevision, rights: this.rights(),
+      transport: fenced && this.requireCoordinateEvidence ? this.coordinateTransportRevision : undefined };
   }
   private assert(lease: Lease): void {
-    if (this.identity() !== lease.key || this.writeRevision !== lease.revision || this.rights() !== lease.rights)
+    if (this.identity() !== lease.key || this.writeRevision !== lease.revision || this.rights() !== lease.rights
+        || lease.transport !== undefined && (lease.transport !== this.coordinateTransportRevision || !this.connected()))
       throw hostError('context-changed');
   }
   private async owned<Result>(lease: Lease, run: () => Promise<Result>, signal?: AbortSignal | null,
@@ -329,7 +406,10 @@ export class HaPlanHost implements PlanHost {
   async request<Result = unknown>(command: HouseplanCommand): Promise<Result> {
     if (!row(command) || typeof command.type !== 'string' || !command.type.startsWith('houseplan/'))
       throw hostError('invalid_payload');
-    const lease = this.lease(), source = this.source;
+    const write = PLAN_WRITES.has(command.type), publish = command.type === 'houseplan/startup_floor/put';
+    if (write || publish) this.assertCoordinateWrite(write);
+    const pairRead = command.type === 'houseplan/config/get' || command.type === 'houseplan/layout/get';
+    const lease = this.lease(false, write || publish || pairRead), source = this.source;
     return this.owned(lease, () => source.callWS!.call(source, command)) as Promise<Result>;
   }
 
@@ -364,8 +444,11 @@ export class HaPlanHost implements PlanHost {
   readonly http: HostHttpPort = {
     request: async (path, init) => {
       checkedPath(path);
+      const write = init?.method?.toUpperCase() === 'POST'
+        && PLAN_UPLOADS.has(new URL(path, 'https://houseplan.invalid').pathname);
+      if (write) this.assertCoordinateWrite();
       assertNotAborted(init?.signal);
-      const lease = this.lease(true), source = this.source;
+      const lease = this.lease(true, write), source = this.source;
       if (source.fetchWithAuth) return this.owned(lease, () => source.fetchWithAuth!.call(source, path, init), init?.signal, true);
       const headers = new Headers(init?.headers), token = source.auth?.data?.access_token;
       if (token) headers.set('authorization', `Bearer ${token}`);
@@ -373,8 +456,10 @@ export class HaPlanHost implements PlanHost {
     },
     postJson: async (path, value, signal) => {
       checkedPath(path);
+      const write = PLAN_UPLOADS.has(new URL(path, 'https://houseplan.invalid').pathname);
+      if (write) this.assertCoordinateWrite();
       assertNotAborted(signal);
-      const lease = this.lease(), source = this.source;
+      const lease = this.lease(false, write), source = this.source;
       if (source.fetchWithAuth) {
         const response = await this.owned(lease, () => source.fetchWithAuth!.call(source, path, {
           method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(value), signal,

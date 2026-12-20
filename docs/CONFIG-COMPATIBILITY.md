@@ -398,6 +398,15 @@ feeds Flat, 3D, cached View and PDF. This conversion keeps the accepted server
 pair and its revision as received, and requires no write permission. A floor of
 unknown coordinate version and its associated positions cannot enter View.
 Cache entries generated with older projections are invalidated.
+
+An HA-backed card admits editing (#1858) only after accepting the current
+server pair with coordinate capability 1 and explicitly versioned v1 spaces.
+A config-only refresh can revoke this evidence. A brief reconnect pauses authoring while
+the card checks both live revisions and saved bodies. Matching evidence keeps
+unsent edits. An incompatible or replaced pair retires their write generation. Pending
+or incompatible installations retain the detached View projection and ordinary
+device controls. An administrator with write permission sees the integration
+update message when the accepted config is incompatible.
 Radar setup and vacuum transforms still translate external coordinates, not
 editor settings. A versioned radar owner requires calibration metadata with
 exactly the fixed unit. A vacuum route without a known destination frame has

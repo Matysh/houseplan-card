@@ -26,7 +26,7 @@ await page.emulateMedia({ reducedMotion: 'reduce' });
 // Wire-only fixture: retain real CAS and the canonical node transaction used by
 // the existing #803 browser fixture; no gesture or coordinate method is replaced.
 await page.exposeFunction('rotationEditorWire', message => {
-  if (message.type === 'houseplan/config/get') return { ...store.handle(message), wall_node_move_api: 1 };
+  if (message.type === 'houseplan/config/get') return { ...store.handle(message), wall_node_move_api: 1, coordinate_api: 1 };
   if (message.type === 'houseplan/wall/node_move') {
     const saved = store.handle({ type: 'houseplan/config/get' });
     assert.equal(message.expected_rev, saved.rev);

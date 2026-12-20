@@ -6,7 +6,7 @@ import { createFixtureStore } from './srv/fixture-state.js';
 import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
 
 const config = partition => commitWallSegmentModel({ spaces: [{
-  id: 'topology', title: 'Topology', view_box: [0, 0, 1, 1], rooms: [],
+  id: 'topology', title: 'Topology', coordinate_version: 1, cell_cm: 1, view_box: [0, 0, 1, 1], rooms: [],
   partitions: [partition], zero_wall_style: 'dashed',
 }], markers: [], settings: { filter_seeded: true, known_devices: [], new_device_ids: [] } }).config;
 const before = config({ id: 'old', a: [.1, .1], b: [.9, .9], cm: 25 });
@@ -30,7 +30,7 @@ async function scenario(name, sameSnapshot, fastRead) {
       const reply = store.handle(message);
       if (message.type === 'houseplan/config/get') {
         if (slowRead) await new Promise(resolve => setTimeout(resolve, 900));
-        return { ...reply, wall_node_move_api: 1 };
+        return { ...reply, wall_node_move_api: 1, coordinate_api: 1 };
       }
       return reply ?? null;
     });

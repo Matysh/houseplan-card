@@ -4,6 +4,7 @@
 
 - Audited legacy plan formats against the published stable sequence and recorded which readers are still required for old files, hosts and upgrades. [#1860](https://github.com/Matysh/houseplan-card/issues/1860)
 - Expanded S6 runs locally outside the merge slot by default. Completed reviews requesting changes no longer appear as failed workflows. [#1830](https://github.com/Matysh/houseplan-card/issues/1830)
+- Plans from an older integration keep their correct scale in View. The editors become available after updating the House Plan integration. [#1858](https://github.com/Matysh/houseplan-card/issues/1858)
 - Junction checks preserve the real lengths of older plans and use the same centimetre thresholds in the app and server. [#1856](https://github.com/Matysh/houseplan-card/issues/1856)
 - Editors use a common centimetre coordinate frame. Numeric dimensions and positions stay precise at every snap step. [#1854](https://github.com/Matysh/houseplan-card/issues/1854)
 - The panel and dashboard cards preserve icon and hit-area sizes on older and migrated plans, including cached views. [#1855](https://github.com/Matysh/houseplan-card/issues/1855)

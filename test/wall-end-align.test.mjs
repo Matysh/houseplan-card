@@ -138,8 +138,8 @@ test('#885 AC6/AC5 node: one wall straightened by its H magnet AND its end align
     const w1 = moved.space.partitions.find(w => w.id === 'w1');
     assert.deepEqual([w1.a[1] === w1.b[1], w1.b[0]], [true, X0], 'horizontal and aligned, exactly');
   }
-  // Outside 8 px: the node's own result, unchanged.
-  assert.deepEqual(resolveNodeMoveSnap(p, [X0 + 0.0085, 0.601], 0.001, null).point, [X0 + 0.0085, 0.6]);
+  // Outside 8 px: the free coordinate stays on the 1 cm grid.
+  assert.deepEqual(resolveNodeMoveSnap(p, [X0 + 0.0085, 0.601], 0.001, null).point, [0.5 + 51 / 240, 0.6]);
 });
 
 test('#885 node: a node H/V goal on the same coordinate keeps the node result when nearer or tied', () => {
@@ -148,12 +148,12 @@ test('#885 node: a node H/V goal on the same coordinate keeps the node result wh
     wall('parallel', [0.6, 0.8], [0.705, 0.8])]);
   const p = plan(s, [0.5, 0.65]);
   assert.deepEqual(resolveNodeMoveSnap(p, [0.7026, 0.6008], 0.001, null).point, [0.705, 0.6], 'alignment nearer');
-  assert.deepEqual(resolveNodeMoveSnap(p, [0.7024, 0.6008], 0.001, null).point, [0.7024, 0.6], 'node goal nearer');
+  assert.deepEqual(resolveNodeMoveSnap(p, [0.7024, 0.6008], 0.001, null).point, [0.7, 0.6], 'nearer node goal keeps the intersection of its two guides');
   // An exact tie (dyadic values, 0.005 per px): the node's own result stays.
   const tie = floor([wall('w1', [0.1875, 0.59375], [0.5, 0.65625]), wall('w2', [0.625, 0.25], [0.5, 0.65625]),
     wall('parallel', [0.75, 0.875], [0.6875, 0.875])]);
   const t = plan(tie, [0.5, 0.65625]);
-  assert.deepEqual(resolveNodeMoveSnap(t, [0.65625, 0.6015625], 0.005, null).point, [0.65625, 0.59375], 'tie: node magnet');
+  assert.deepEqual(resolveNodeMoveSnap(t, [0.65625, 0.6015625], 0.005, null).point, [0.625, 0.59375], 'tie: node magnet keeps the intersection of its two guides');
   assert.deepEqual(resolveNodeMoveSnap(t, [0.65625 + 2 ** -10, 0.6015625], 0.005, null).point, [0.6875, 0.59375]);
 });
 

@@ -426,6 +426,7 @@ export interface ConfigAdoptionHostPort extends PlanHostProvider {
   _clearGeometryGesture(): void;
   _seedDecorStyle(cfg: ServerConfig | null): void;
   _adoptConfigCapabilities(response: unknown): void;
+  _adoptCoordinateEvidence?(response: AuthoritativeConfigResponse, layout: LayoutResponse | null | undefined): void;
   _candidateBackdrop(config: ServerConfig | null): string;
   _scheduleLoadRetry(force?: boolean): void;
   _beginContinuityCandidate(reason: string, dataReady: boolean): number;
@@ -488,6 +489,7 @@ export function adoptStructuralResponses(
   if (!screenEvent) host._adoptConfigCapabilities(cfgResp);
   host._undoKind = (cfgResp?.undo_kind || layResp?.undo_kind || null) as 'optimize' | 'import' | 'space_delete' | null;
   if (typeof cfgResp?.can_write === 'boolean') host._serverCanWrite = cfgResp.can_write;
+  if (cfgResp && !screenEvent) host._adoptCoordinateEvidence?.(cfgResp, layResp);
   if (configChanged) host._continuity.note('config-candidate', { configRev: adoption.configRev });
   if (layoutChanged) host._continuity.note('layout-candidate', { layoutRev: adoption.layoutRev });
   return { configChanged, layoutChanged };

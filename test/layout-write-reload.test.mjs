@@ -51,6 +51,7 @@ function harness() {
   const event = name => () => events.push(name);
   const host = {
     hass: transport(store), isConnected: true, _adoption: adoption,
+    _coordinateWritesAllowed: true, // This port stands in for an already admitted writer.
     _configWriteContext: context, _configReloadAuthority: new ConfigReloadAuthority(),
     _read: new CardReadLifecycle(), _layoutIO: new LayoutWriteReload(pending => host._configWriteGuard(pending)),
     get _cfgRev() { return adoption.configRev; }, get _layoutRev() { return adoption.layoutRev; },

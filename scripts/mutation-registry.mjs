@@ -3612,8 +3612,8 @@ const MUTANT_DEFINITIONS = [
       replace: "    if (!this.planHost.environment.connected) { return; }",
     }, {
       file: 'src/houseplan-card.ts',
-      find: '        || before.connectionRevision !== environment.connectionRevision)) this._onConnReady();',
-      replace: '        || before.connectionRevision !== environment.connectionRevision) && !this._loadOk) this._onConnReady();',
+      find: '      this._onConnReady();\n    }\n    if (this.ownerDocument.visibilityState',
+      replace: '      if (!this._loadOk) this._onConnReady();\n    }\n    if (this.ownerDocument.visibilityState',
     }],
   },
   ...['full', 'space'].map((kind) => ({

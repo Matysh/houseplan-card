@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "f1d9edde966d31e534c4a80e07a235967e93467bdfc613da5509731fd2de23a1",
+  "matchesSha256": "6d39e127d967035a68887fb70cccec785fdc98b4cbcb312a0041967a0a64a997",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -9327,6 +9327,146 @@
       "kind": "branch",
       "owner": "zero-wall-boundaries",
       "reason": "Persisted representation: open_spans/open_to virtual contours below model9. The model9 contract intentionally changes degraded opening/light behavior and may need host proof. A lossless transparent migration for every tolerated old geometry is not proven; old backend and read-only degraded plans remain supported."
+    },
+    {
+      "id": "f619d955ec0173477fd79dc7",
+      "path": "src/ha-plan-host.ts",
+      "line": 15,
+      "text": "type CoordinateWriteStatus = 'unconfirmed' | 'revalidating' | 'update-integration' | 'incompatible-plan' | 'compatible';",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1858 gates plan authoring against the raw HA coordinate contract while preserving View."
+    },
+    {
+      "id": "8638ece8df31a4221c0059e4",
+      "path": "src/ha-plan-host.ts",
+      "line": 115,
+      "text": "|| this.coordinateStatus === 'compatible' && this.key === this.identity() && this.connected();",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1858 gates plan authoring against the raw HA coordinate contract while preserving View."
+    },
+    {
+      "id": "198be8a937591b964d89d9cf",
+      "path": "src/ha-plan-host.ts",
+      "line": 124,
+      "text": "const compatible = api === 1 && Array.isArray(cfg?.spaces)",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1858 gates plan authoring against the raw HA coordinate contract while preserving View."
+    },
+    {
+      "id": "e865b1244bba0d2587d8f379",
+      "path": "src/ha-plan-host.ts",
+      "line": 126,
+      "text": "if (compatible && !paired) return false;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1858 gates plan authoring against the raw HA coordinate contract while preserving View."
+    },
+    {
+      "id": "f9d86f233b5d418af8074808",
+      "path": "src/ha-plan-host.ts",
+      "line": 127,
+      "text": "const next = compatible ? 'compatible' : api === undefined ? 'update-integration' : 'incompatible-plan';",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1858 gates plan authoring against the raw HA coordinate contract while preserving View."
+    },
+    {
+      "id": "5af195f44409912725f49156",
+      "path": "src/ha-plan-host.ts",
+      "line": 129,
+      "text": "if (next !== 'compatible') this.retireCoordinateEvidence();",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1858 gates plan authoring against the raw HA coordinate contract while preserving View."
+    },
+    {
+      "id": "9a5dd54dff13420ccf1f8671",
+      "path": "src/ha-plan-host.ts",
+      "line": 141,
+      "text": "if (this.coordinateStatus !== 'compatible' && this.coordinateStatus !== 'revalidating') return;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1858 gates plan authoring against the raw HA coordinate contract while preserving View."
+    },
+    {
+      "id": "5baea4c89656c66562890962",
+      "path": "src/ha-plan-host.ts",
+      "line": 149,
+      "text": "if (this.coordinateStatus === 'compatible') this.coordinateStatus = 'revalidating';",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1858 gates plan authoring against the raw HA coordinate contract while preserving View."
+    },
+    {
+      "id": "b0c9b1e547d61209711bbbc8",
+      "path": "src/houseplan-card.ts",
+      "line": 5595,
+      "text": "&& this._serverCanWrite !== false && !this._incompatibleCoordinates ? vp.mode : null;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1858 gates plan authoring against the raw HA coordinate contract while preserving View."
+    },
+    {
+      "id": "407006557dd4fd32c802330d",
+      "path": "src/houseplan-card.ts",
+      "line": 6877,
+      "text": "else if (!paired && host.coordinateWriteStatus !== 'compatible' && host.environment.connected) {",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1858 gates plan authoring against the raw HA coordinate contract while preserving View."
+    },
+    {
+      "id": "e7267ee4ed723340299f945f",
+      "path": "src/houseplan-card.ts",
+      "line": 6883,
+      "text": "private get _incompatibleCoordinates(): boolean {",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1858 gates plan authoring against the raw HA coordinate contract while preserving View."
+    },
+    {
+      "id": "f08df698644530168d874526",
+      "path": "src/houseplan-card.ts",
+      "line": 6885,
+      "text": "return !this._injectedPlanHost && (status === 'update-integration' || status === 'incompatible-plan');",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1858 gates plan authoring against the raw HA coordinate contract while preserving View."
+    },
+    {
+      "id": "7af38638db4cebb2f77aa9f5",
+      "path": "src/houseplan-card.ts",
+      "line": 7034,
+      "text": "if (this._pendingNavMode && (this._serverCanWrite === false || this._kiosk || this._incompatibleCoordinates)) {",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1858 gates plan authoring against the raw HA coordinate contract while preserving View."
+    },
+    {
+      "id": "4a2c2f1d4fe0a46710d200d6",
+      "path": "src/houseplan-card.ts",
+      "line": 14884,
+      "text": "if (!this._incompatibleCoordinates || this._kiosk || !this._hasPlanWritePermission || !this.planHost.environment.permissions.admin) return nothing;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1858 gates plan authoring against the raw HA coordinate contract while preserving View."
     }
   ],
   "sourceTrees": {

@@ -966,6 +966,7 @@ export interface HouseplanEditorHostPort {
   _writesPending: number;
   _sendConfigCandidate: (candidate: ServerConfig, contactLayout?:DeviceLayout, acknowledgementCurrent?:()=>boolean, roomLabels?: RoomLabelPositions) => Promise<void>;
   _configWriteGuard: (pendingOnly?: boolean) => () => boolean;
+  _coordinateWriteBarrier?(): Promise<void> | undefined;
   _writeConfig: (attempt?: OptimisticAttempt<ServerConfig> | null, showToast?: ToastCallback) => Promise<void>;
   _requestMode: (mode: 'view' | 'plan' | 'devices' | 'decor', animate?: boolean) => Promise<void>;
   _checkOptimizeGeometry: (config: ServerConfig) => OptimizeGeometryPreflightResult;
@@ -1961,6 +1962,8 @@ public _writeConfig(attempt: OptimisticAttempt<ServerConfig> | null = null, cand
     const isCurrent = this.host._configWriteGuard?.() ?? (() => true);
     const ownsPending = this.host._configWriteGuard?.(true) ?? (() => true);
     this.host._writeChain = enqueueSerializedWrite(this.host._writeChain, async () => {
+      const recheck = this.host._coordinateWriteBarrier?.();
+      if (recheck) await recheck;
       if (!isCurrent()) throw Object.assign(new Error('config authority changed'), { code: 'context-changed' });
       if (candidateCurrent && !candidateCurrent()) throw Object.assign(new Error('candidate changed before dispatch'), { code: 'conflict' });
       if (!this.host._serverCfg) return;
@@ -2006,6 +2009,9 @@ public _writeConfig(attempt: OptimisticAttempt<ServerConfig> | null = null, cand
       try {
         const contactLayout=appendedPositions ?? (discoveryWrite?.placements.length ? undefined
           : await contactConfigPatch(this.host,discoveryWrite?.config || candidate));
+        const recheck = this.host._coordinateWriteBarrier?.();
+        if (recheck) await recheck;
+        if (!isCurrent()) throw Object.assign(new Error('config authority changed'), { code: 'context-changed' });
         if (candidateCurrent && !candidateCurrent()) throw Object.assign(new Error('candidate changed before dispatch'), { code: 'conflict' });
         await this.host._sendConfigCandidate(discoveryWrite?.config || candidate,contactLayout,acknowledgementCurrent,roomLabels);
       } catch (error) {
