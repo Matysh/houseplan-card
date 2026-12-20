@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47485,
+  "revision": 47486,
   "nextTicket": 1108,
   "nextFence": 1105,
   "tasks": {
@@ -7636,6 +7636,11 @@
         "entry": 1,
         "detail": "Исчерпан бюджет S6. Отчёт: /home/sergey/houseplan-card/.git/process-next/runs/20261220T135852226-43ce9ddc/report.json",
         "eventId": "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:3:return:return:1873"
+      },
+      "s6FinalAttempt": {
+        "patchId": "c2280abdbede5c2e2af2c6a78cd283b3754db3a5",
+        "materialSha": "eae589f720d30833bd085b6c163a11bb9c7cf030",
+        "eventId": "finish:3041c543-ac98-4758-aee3-69290c5d82d4:expanded-final"
       }
     },
     "1874": {
@@ -8930,6 +8935,10 @@
     },
     "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:5:synchronized": {
       "digest": "73951174cc9875feaf602ff7dc9673e2c5681b886671a9e2d1e4dcb6bfb81b13",
+      "issue": 1873
+    },
+    "finish:3041c543-ac98-4758-aee3-69290c5d82d4:expanded-final": {
+      "digest": "2df03bcf9be28724e00ddfadb7d58d4f7664d0c26c657d0a1bef907313ee6cab",
       "issue": 1873
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
