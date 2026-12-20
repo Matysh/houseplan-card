@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47690,
+  "revision": 47691,
   "nextTicket": 1113,
   "nextFence": 1111,
   "tasks": {
@@ -4753,43 +4753,6 @@
         "sourceSha": "2aee8125a64b39c3435be4afe9ac872353476837"
       }
     },
-    "1762": {
-      "issue": 1762,
-      "branch": "codex/1762-3d-room-gesture",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "2aee8125a64b39c3435be4afe9ac872353476837",
-      "mergedSha": "e1633ee66c1ad849062b6a76d4ed8cbedc6b0e22",
-      "mergedAt": 1796941300619,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": null,
-          "cycleMilestone": 23
-        },
-        "commentCurrent": true,
-        "commentDigest": "d1c65df9ac3a3cbebb03",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "e1633ee66c1ad849062b6a76d4ed8cbedc6b0e22"
-      }
-    },
     "1763": {
       "issue": 1763,
       "branch": "codex/1763-clean-space-dialog",
@@ -7956,10 +7919,20 @@
       "branchDeleted": true,
       "removedToRelease": false,
       "completion": {
-        "status": "pending",
-        "labels": false,
-        "milestone": false,
-        "comment": false
+        "labels": true,
+        "milestone": "not-required",
+        "comment": true,
+        "status": "complete",
+        "errors": {},
+        "labelsFrom": "S6-in-progress",
+        "removedToRelease": false,
+        "commentCurrent": true,
+        "commentDigest": "34c7bc28ce5c545336ab",
+        "commentFacts": {
+          "labels": true,
+          "milestone": "not-required",
+          "target": null
+        }
       },
       "devBuild": {
         "status": "not-required"
