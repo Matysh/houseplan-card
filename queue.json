@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47640,
+  "revision": 47641,
   "nextTicket": 1109,
   "nextFence": 1108,
   "tasks": {
@@ -7905,14 +7905,23 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1880-live-resize-paper",
-      "materialSha": "fb6aa32ba95ddeb7f8b0de54ad66388458b2c7d5",
+      "materialSha": "90d853391b495bdc402bc381002e7c250ee176c5",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1107,
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797777394692,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "0c9534805137cbb887c8f215ac3bfdf35a3aeed5",
+      "changedFiles": [
+        "demo/smoke_bg_color.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/release-ledger/v2.1.3/1880.json",
+        "src/houseplan-card.ts",
+        "src/live-editor.ts"
+      ]
     },
     "1882": {
       "issue": 1882,
@@ -8882,11 +8891,12 @@
     "worker": "finish",
     "token": "1107:finish:bb95500d-7671-4b64-ba92-175e0851d4b0:finish:1:admit",
     "fence": 1107,
-    "materialSha": "fb6aa32ba95ddeb7f8b0de54ad66388458b2c7d5",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "90d853391b495bdc402bc381002e7c250ee176c5",
+    "expectedBase": "eae589f720d30833bd085b6c163a11bb9c7cf030",
+    "phase": "testing",
     "admittedAt": 1797779162351,
-    "expiresAt": 1797779482764
+    "expiresAt": 1797779485891,
+    "patchId": "0c9534805137cbb887c8f215ac3bfdf35a3aeed5"
   },
   "events": {
     "finish:c1dca420-2cbf-4fb0-a795-a6cc649ace3e:finish:1:synchronized": {
@@ -9051,6 +9061,10 @@
     },
     "finish:619270bb-f53d-4932-8c40-66b24fd93228": {
       "digest": "17bc9730cb156c6efdd4651627573f20875fe6d1e5481487c413892068193e25",
+      "issue": 1880
+    },
+    "finish:f8873cfb-4a05-41fd-bfff-838d3d8533f7:finish:2:synchronized": {
+      "digest": "269b2efefb3d0f0b7cea942b71c8c0b950f1ceeca1b5fa0ff985a106493186c5",
       "issue": 1880
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
