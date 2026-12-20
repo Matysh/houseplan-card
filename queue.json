@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46519,
+  "revision": 46520,
   "nextTicket": 1086,
   "nextFence": 1086,
   "tasks": {
@@ -6712,161 +6712,25 @@
     },
     "1830": {
       "issue": 1830,
+      "branch": "codex/1830-local-expanded-s6",
       "track": "ask",
       "layer": "infra",
-      "branch": "codex/1830-local-expanded-s6",
-      "materialSha": "6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1085,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797758019429,
-      "reviewEntry": 4,
-      "patchId": "d359e9f88dd313450096874a6f20c0a873ed1029",
-      "changedFiles": [
-        ".github/workflows/process-next-review.yml",
-        "PROCESS.md",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "process-next/cli.mjs",
-        "process-next/lib/fallback.mjs",
-        "process-next/lib/review-provider.mjs",
-        "process-next/lib/runner.mjs",
-        "process-next/lib/s6-expanded.mjs",
-        "process-next/lib/s6-resources.mjs",
-        "process-next/lib/service-messages.mjs",
-        "process-next/remote.mjs",
-        "process-next/templates/review-job.mjs",
-        "process-next/templates/review.yml",
-        "process-next/templates/ship-review-job.mjs",
-        "process-next/test/coordinator.test.mjs",
-        "process-next/test/fallback.test.mjs",
-        "process-next/test/remote.test.mjs",
-        "process-next/test/review-job.test.mjs",
-        "process-next/test/s6-resources.test.mjs",
-        "process-next/test/ship-review-host.test.mjs",
-        "process-next/test/ship-review-job.test.mjs"
-      ],
-      "notice": {
-        "key": "3:review-findings",
-        "reason": "review-findings",
-        "status": "delivered",
-        "fromStatus": "S7-code-review",
-        "at": 1797757847781,
-        "entry": 3,
-        "requestId": "review:1830:3:60471346570dfadeb460a2399490769e7293a7c2:7a1da0a4b13cc004fdd8acdb4faf4c81495b076a",
-        "transitionConfirmed": true
-      },
-      "s6": {
-        "id": "20261220T091354820-1fa1dbcb",
-        "name": "Тесты для задачи #1830 (перед ревью)",
-        "reportPath": "/home/sergey/hp-set-1830/.git/process-next/runs/20261220T091354820-1fa1dbcb/report.json",
-        "materialSha": "6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
-        "status": "passed",
-        "finishedAt": "2026-12-20T09:13:59.570Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": null,
+      "status": "S8-merged",
+      "expectedBase": "7a1da0a4b13cc004fdd8acdb4faf4c81495b076a",
+      "mergedSha": "6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
+      "mergedAt": 1797758283862,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1830:4:d359e9f88dd313450096874a6f20c0a873ed1029:7a1da0a4b13cc004fdd8acdb4faf4c81495b076a",
-      "reviewMaterial": {
-        "materialSha": "6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
-        "expectedBase": "7a1da0a4b13cc004fdd8acdb4faf4c81495b076a",
-        "patchId": "d359e9f88dd313450096874a6f20c0a873ed1029"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1830:4:d359e9f88dd313450096874a6f20c0a873ed1029:7a1da0a4b13cc004fdd8acdb4faf4c81495b076a",
-        "eventId": "finish:96e985bd-7e21-4b29-9438-da3c26eb21cc:finish:4:review-retry",
-        "at": 1797758074965,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1830,
-        "requestId": "review:1830:4:d359e9f88dd313450096874a6f20c0a873ed1029:7a1da0a4b13cc004fdd8acdb4faf4c81495b076a",
-        "kind": "code",
-        "base": "7a1da0a4b13cc004fdd8acdb4faf4c81495b076a",
-        "materialSha": "6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
-        "patchId": "d359e9f88dd313450096874a6f20c0a873ed1029",
-        "workflowRunId": 50606290313,
-        "workflowRunAttempt": 1,
-        "materialDigest": "60a5199b1a5cb69b7638fb4e8e352394e150a095acea775e52a7e9a5d47dc7b7",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Единственный блокер раунда 2 устранён, и устранён надёжнее, чем просили в минимальном варианте. Раньше `finishTask` на Linux сам брал пользовательские блокировки по умолчанию. Теперь он берёт их только из `dependencies.s6Resources`. Реальный адаптер `runtimeS6Resources()` подключают только исполняемые точки входа: `cli.mjs` (`finish`, `release`), `main` в `remote.mjs` и путь возврата опубликованного релиза, где адаптер передаётся дальше явно. Если ресурсов нет, `admittedLocal` ложно и замки не берутся. Значит, ни один библиотечный тест, даже со своим объектом `dependencies`, больше не трогает `~/.cache/houseplan/process-next/s6`. Улучшение раунда 2 тоже выполнено. Допущенный прогон ждёт ресурсы только по внешнему `signal`, без тайм-аута по остатку `maxWaitMs`. При отмене или сбое захвата он возвращает понятную причину `s6-local-resources` и освобождает слот, а не роняет `finishTask` с AbortError. На это есть отдельный тест. Исправления раунда 1 остались на месте. Безопасность слияния не нарушена: условия зачёта, ограждение очереди и код выхода ревью-job не менялись и корректны. Работу можно принимать.",
-          "understanding": "Задача решает две проблемы. Первая: расширенный S6 (прогноз выше лимита или фактическое исчерпание бюджета в слоте) раньше безусловно уходил в GitHub, а теперь выполняется в подготовленном WSL вне слота. Это делают `prepareReady` в `remote.mjs`, `runPlan` с `acquireWave` и межпроцессные flock-блокировки из `s6-resources.mjs`, где у допущенного прогона приоритет. Доказательство зачитывается строго: точный SHA, `materialClean`, план, шаги, среда и полный набор результатов. GitHub выбирается только по явному `--s6 github` или при подтверждённой нехватке предпосылки. Вторая проблема: ревью-job завершался кодом 1 при `changes_requested`. Теперь `reviewExitCode` даёт 0 для любого полного отчёта, вердикт берётся из artifact, а upload выполняется с `if-no-files-found: error`.\n\nВ этом раунде я сверил с head 6f8e6bb закрытие замечаний прошлого отчёта. Прочитано:\n- `finishTask` (`remote.mjs:367-696`), особенно строки 380 и 618-631;\n- все места, где берётся `s6Resources`: `cli.mjs:110,121`, `remote.mjs:847,967`;\n- все вызовы `executeRemoteCommand`, включая `templates/coordinator-job.mjs` (он не выполняет локальный finish, поэтому без ресурсов корректен);\n- `s6-resources.mjs` (`runtimeS6Resources`);\n- новые тесты ожидания и отмены в слоте (`remote.test.mjs:758-790`).",
-          "analysis": [
-            {
-              "topic": "Блокер раунда 2: изоляция тестов от реальных блокировок — устранён",
-              "assessment": "Опасное умолчание `process.platform === 'linux' ? localS6Resources() : null` убрано из `finishTask`, теперь `resources = dependencies.s6Resources`. Это то надёжное направление, которое предлагалось как альтернатива точечной подстановке. Тест со своим `dependencies` без ресурсов (оба случая из прошлого отчёта: `finish selects one Git check…` и `published return without a clean proof…: local`) получает `admittedLocal === undefined` и замков не берёт. Расширение вне слота при `resources == null` вызывает `resources?.acquire*` и тоже ничего не захватывает. Реальный адаптер явно передают `cli.mjs` (finish и release) и `main` в `remote.mjs`, а возврат релиза пробрасывает `dependencies.s6Resources` в вложенный `finishTask`. Плюс решения: изоляция держится на устройстве кода, а не на дисциплине авторов тестов. Цена: если кто-то добавит новую исполняемую точку входа и забудет подключить адаптер, локальные прогоны пойдут без межпроцессной координации. Это деградация производительности и устойчивости бюджета, а не безопасности слияния. Комментарий у `runtimeS6Resources` эту договорённость фиксирует.",
-              "evidence": "`process-next/remote.mjs:380, 618-622, 847, 966-967`; `process-next/cli.mjs:110, 121`; `process-next/lib/s6-resources.mjs` (комментарий и `runtimeS6Resources`); `templates/coordinator-job.mjs:10` (команды координатора без finish). Заявленный исполнителем прогон `remote.test.mjs` 74/74 с Node Permission я не воспроизводил. Он согласуется с кодом."
-            },
-            {
-              "topic": "Улучшение раунда 2: ожидание ресурсов допущенным прогоном — выполнено",
-              "assessment": "`acquireAdmitted(signal)` теперь получает внешний сигнал, а не `resourceSignal()`. Задача, допущенная незадолго до конца `maxWaitMs`, больше не прерывается из-за таймера очереди. Ожидание ограничено текущей группой шагов расширения с их тайм-аутами. Любое исключение захвата превращается в `{outcome:'unavailable', terminal:true, reason:'s6-local-resources'}`. Координатор обрабатывает его как штатный возврат и освобождает слот, heartbeat не обрывается посреди lease. Сдвиг дедлайна короткого бюджета на время ожидания сохранён. Тест отмены проверяет три вещи: тесты не запускались, `active === null`, внешние действия отсутствуют. Тест ожидания проверяет, что передаётся именно `controller.signal` и бюджет не расходуется. Мелочь: если `flock` вдруг отказал не из-за отмены, пользователь видит текст «Ожидание ресурсов… остановлено», хотя причина другая. Настоящая ошибка при этом сохраняется в `detail`, а отсутствие `flock` ловится раньше, в `expandedPrerequisite`.",
-              "evidence": "`process-next/remote.mjs:619-626`; `process-next/lib/service-messages.mjs` (`s6-local-resources`); тесты `waiting for local S6 resources does not spend the admitted short budget` и `cancelling while waiting for the local slot resource releases queue admission` (`remote.test.mjs:754-790`)."
-            },
-            {
-              "topic": "Сохранность исправлений раунда 1",
-              "assessment": "Регрессий нет.\n- Устаревший proof: перед enqueue маршрут перезаписывается без proof (`remote.mjs`, ветка `!previouslyExceeded`), регрессионный тест на месте.\n- Маркер Chromium сравнивается со значением `ENVIRONMENT_FAILURE`.\n- Hosted-перепроверка передаёт `expanded.changedFiles` (строка 583).\n- Код выхода CLI для `returned` прежний: `cli.mjs` меняется только добавлением ресурсов.",
-              "evidence": "`process-next/remote.mjs:487-494, 583-585`; `process-next/lib/s6-expanded.mjs` (`expandedBrowserPrerequisite`); diff `process-next/cli.mjs` содержит только импорт и две передачи `s6Resources`."
-            },
-            {
-              "topic": "Общая оценка решения (без изменений с прошлого раунда)",
-              "assessment": "Стоит сохранить три решения. Первое — flock на унаследованном fd: ядро снимает его при смерти процесса, PID-файлы не нужны. Второе — волны раннера, которые полностью дренируются до освобождения замка. Третье — строгий зачёт локального отчёта с перечитыванием из ResultStore. Отделение кода выхода ревью-job от вердикта безопасно: повтор incomplete по `conclusion==='failure'` и `rerun-failed-jobs` сохраняются, а отсутствие artifact ломает upload. Известное и принятое ограничение: уступка ресурсов слоту расходует 120-минутный бюджет расширения. Ревью ТЗ допускало это как неудобство, безопасность от этого не страдает.",
-              "evidence": "`process-next/lib/s6-resources.mjs:9-47`; `process-next/lib/runner.mjs:222-270`; `process-next/lib/s6-expanded.mjs` (`matchingExpandedLocalReport`); `process-next/lib/review-provider.mjs` (`reviewExitCode`); `.github/workflows/process-next-review.yml:90`."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сборки, тесты и проверки я не запускал. Выводы основаны на чтении исходников на head 6f8e6bb и сверке с отчётом раунда 2 (650614d). Использован результат S6 из снимка: набор «Тесты для задачи #1830 (перед ревью)» на 6f8e6bb прошёл в WSL, failures пуст. Его состав и заявленный исполнителем прогон `remote.test.mjs` 74/74 под Node Permission я не проверял. Реальную конкуренцию двух finish на одной WSL-машине, поведение flock(1) на машине владельца и фактические запуски GitHub Actions не наблюдал. Семантику flock оценивал по документации Linux."
-        },
-        "usage": {
-          "input_tokens": 12,
-          "cache_creation_input_tokens": 123683,
-          "cache_read_input_tokens": 551787,
-          "output_tokens": 6433,
-          "output_tokens_details": {
-            "thinking_tokens": 1767
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 123683,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nЕдинственный блокер раунда 2 устранён, и устранён надёжнее, чем просили в минимальном варианте. Раньше `finishTask` на Linux сам брал пользовательские блокировки по умолчанию. Теперь он берёт их только из `dependencies.s6Resources`. Реальный адаптер `runtimeS6Resources()` подключают только исполняемые точки входа: `cli.mjs` (`finish`, `release`), `main` в `remote.mjs` и путь возврата опубликованного релиза, где адаптер передаётся дальше явно. Если ресурсов нет, `admittedLocal` ложно и замки не берутся. Значит, ни один библиотечный тест, даже со своим объектом `dependencies`, больше не трогает `~/.cache/houseplan/process-next/s6`. Улучшение раунда 2 тоже выполнено. Допущенный прогон ждёт ресурсы только по внешнему `signal`, без тайм-аута по остатку `maxWaitMs`. При отмене или сбое захвата он возвращает понятную причину `s6-local-resources` и освобождает слот, а не роняет `finishTask` с AbortError. На это есть отдельный тест. Исправления раунда 1 остались на месте. Безопасность слияния не нарушена: условия зачёта, ограждение очереди и код выхода ревью-job не менялись и корректны. Работу можно принимать.\n\n## Понимание решения\n\nЗадача решает две проблемы. Первая: расширенный S6 (прогноз выше лимита или фактическое исчерпание бюджета в слоте) раньше безусловно уходил в GitHub, а теперь выполняется в подготовленном WSL вне слота. Это делают `prepareReady` в `remote.mjs`, `runPlan` с `acquireWave` и межпроцессные flock-блокировки из `s6-resources.mjs`, где у допущенного прогона приоритет. Доказательство зачитывается строго: точный SHA, `materialClean`, план, шаги, среда и полный набор результатов. GitHub выбирается только по явному `--s6 github` или при подтверждённой нехватке предпосылки. Вторая проблема: ревью-job завершался кодом 1 при `changes_requested`. Теперь `reviewExitCode` даёт 0 для любого полного отчёта, вердикт берётся из artifact, а upload выполняется с `if-no-files-found: error`.\n\nВ этом раунде я сверил с head 6f8e6bb закрытие замечаний прошлого отчёта. Прочитано:\n- `finishTask` (`remote.mjs:367-696`), особенно строки 380 и 618-631;\n- все места, где берётся `s6Resources`: `cli.mjs:110,121`, `remote.mjs:847,967`;\n- все вызовы `executeRemoteCommand`, включая `templates/coordinator-job.mjs` (он не выполняет локальный finish, поэтому без ресурсов корректен);\n- `s6-resources.mjs` (`runtimeS6Resources`);\n- новые тесты ожидания и отмены в слоте (`remote.test.mjs:758-790`).\n\n## Разбор решения\n\n### Блокер раунда 2: изоляция тестов от реальных блокировок — устранён\n\nОпасное умолчание `process.platform === 'linux' ? localS6Resources() : null` убрано из `finishTask`, теперь `resources = dependencies.s6Resources`. Это то надёжное направление, которое предлагалось как альтернатива точечной подстановке. Тест со своим `dependencies` без ресурсов (оба случая из прошлого отчёта: `finish selects one Git check…` и `published return without a clean proof…: local`) получает `admittedLocal === undefined` и замков не берёт. Расширение вне слота при `resources == null` вызывает `resources?.acquire*` и тоже ничего не захватывает. Реальный адаптер явно передают `cli.mjs` (finish и release) и `main` в `remote.mjs`, а возврат релиза пробрасывает `dependencies.s6Resources` в вложенный `finishTask`. Плюс решения: изоляция держится на устройстве кода, а не на дисциплине авторов тестов. Цена: если кто-то добавит новую исполняемую точку входа и забудет подключить адаптер, локальные прогоны пойдут без межпроцессной координации. Это деградация производительности и устойчивости бюджета, а не безопасности слияния. Комментарий у `runtimeS6Resources` эту договорённость фиксирует.\n\nОснование: `process-next/remote.mjs:380, 618-622, 847, 966-967`; `process-next/cli.mjs:110, 121`; `process-next/lib/s6-resources.mjs` (комментарий и `runtimeS6Resources`); `templates/coordinator-job.mjs:10` (команды координатора без finish). Заявленный исполнителем прогон `remote.test.mjs` 74/74 с Node Permission я не воспроизводил. Он согласуется с кодом.\n\n### Улучшение раунда 2: ожидание ресурсов допущенным прогоном — выполнено\n\n`acquireAdmitted(signal)` теперь получает внешний сигнал, а не `resourceSignal()`. Задача, допущенная незадолго до конца `maxWaitMs`, больше не прерывается из-за таймера очереди. Ожидание ограничено текущей группой шагов расширения с их тайм-аутами. Любое исключение захвата превращается в `{outcome:'unavailable', terminal:true, reason:'s6-local-resources'}`. Координатор обрабатывает его как штатный возврат и освобождает слот, heartbeat не обрывается посреди lease. Сдвиг дедлайна короткого бюджета на время ожидания сохранён. Тест отмены проверяет три вещи: тесты не запускались, `active === null`, внешние действия отсутствуют. Тест ожидания проверяет, что передаётся именно `controller.signal` и бюджет не расходуется. Мелочь: если `flock` вдруг отказал не из-за отмены, пользователь видит текст «Ожидание ресурсов… остановлено», хотя причина другая. Настоящая ошибка при этом сохраняется в `detail`, а отсутствие `flock` ловится раньше, в `expandedPrerequisite`.\n\nОснование: `process-next/remote.mjs:619-626`; `process-next/lib/service-messages.mjs` (`s6-local-resources`); тесты `waiting for local S6 resources does not spend the admitted short budget` и `cancelling while waiting for the local slot resource releases queue admission` (`remote.test.mjs:754-790`).\n\n### Сохранность исправлений раунда 1\n\nРегрессий нет.\n- Устаревший proof: перед enqueue маршрут перезаписывается без proof (`remote.mjs`, ветка `!previouslyExceeded`), регрессионный тест на месте.\n- Маркер Chromium сравнивается со значением `ENVIRONMENT_FAILURE`.\n- Hosted-перепроверка передаёт `expanded.changedFiles` (строка 583).\n- Код выхода CLI для `returned` прежний: `cli.mjs` меняется только добавлением ресурсов.\n\nОснование: `process-next/remote.mjs:487-494, 583-585`; `process-next/lib/s6-expanded.mjs` (`expandedBrowserPrerequisite`); diff `process-next/cli.mjs` содержит только импорт и две передачи `s6Resources`.\n\n### Общая оценка решения (без изменений с прошлого раунда)\n\nСтоит сохранить три решения. Первое — flock на унаследованном fd: ядро снимает его при смерти процесса, PID-файлы не нужны. Второе — волны раннера, которые полностью дренируются до освобождения замка. Третье — строгий зачёт локального отчёта с перечитыванием из ResultStore. Отделение кода выхода ревью-job от вердикта безопасно: повтор incomplete по `conclusion==='failure'` и `rerun-failed-jobs` сохраняются, а отсутствие artifact ломает upload. Известное и принятое ограничение: уступка ресурсов слоту расходует 120-минутный бюджет расширения. Ревью ТЗ допускало это как неудобство, безопасность от этого не страдает.\n\nОснование: `process-next/lib/s6-resources.mjs:9-47`; `process-next/lib/runner.mjs:222-270`; `process-next/lib/s6-expanded.mjs` (`matchingExpandedLocalReport`); `process-next/lib/review-provider.mjs` (`reviewExitCode`); `.github/workflows/process-next-review.yml:90`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСборки, тесты и проверки я не запускал. Выводы основаны на чтении исходников на head 6f8e6bb и сверке с отчётом раунда 2 (650614d). Использован результат S6 из снимка: набор «Тесты для задачи #1830 (перед ревью)» на 6f8e6bb прошёл в WSL, failures пуст. Его состав и заявленный исполнителем прогон `remote.test.mjs` 74/74 под Node Permission я не проверял. Реальную конкуренцию двух finish на одной WSL-машине, поведение flock(1) на машине владельца и фактические запуски GitHub Actions не наблюдал. Семантику flock оценивал по документации Linux.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 7a1da0a4b13cc004fdd8acdb4faf4c81495b076a → 6f8e6bbb6f4bdc0c7a30a25416260485b0663395\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1830, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nРасширение остаётся в WSL без допуска в очередь, если среда подготовлена. При реальном исчерпании бюджета тот же finish освобождает слот и передаёт полный набор локальному раннеру. Linux flock отделяет очередь слияния от ресурса тестовой машины: расширение уступает между группами, допущенный прогон ожидает вне короткого бюджета. Сверяются SHA, чистота, идентичность плана, строки результатов и среда; устойчивость к перезапуску проверена. Полный отрицательный отчёт индивидуального и пакетного ревью технически успешен, но координатор возвращает задачу, а release host блокирует публикацию. Проверено 163 локальными адресными тестами WSL, включая два независимых процесса, другой merge при расширении, повторное восстановление доказательства, неполное ревью и резервный запуск. Перед слиянием — штатный локальный S6 и независимое ревью; продуктовый релиз не требуется.\n\n### Исправления по предыдущему ревью\n\n- Изоляция всех тестов, включая обе ветки с собственным объектом dependencies: finishTask не создаёт пользовательские блокировки по умолчанию. Реальный адаптер явно подключается только исполняемыми cli.mjs / remote.mjs и передаётся при возврате опубликованного тега. Поэтому библиотечные тесты без ресурса не открывают домашние lock-файлы. Весь remote.test.mjs прошёл в WSL (74/74) с Node Permission: файловый доступ разрешён только рабочей копии, временным файлам и синтетическому пути /prepared; пользовательская директория блокировок недоступна.\n- Ожидание занятого локального ресурса в слоте: допущенный прогон ожидает текущую группу по внешнему сигналу, а не по остатку тайм-аута очереди. При отмене или сбое захвата возвращается явная причина s6-local-resources и допуск освобождается. Проверено сохранение бюджета и отдельный новый тест отмены без запуска тестов и без зависшего слота.\n- Закрытые в прошлом раунде пункты сохранены: правильный маршрут после перезапуска, реальный маркер отказа Chromium, исходный changedFiles у hosted-proof и прежний код выхода локального CLI.\n```\n\n</details>\n",
-        "createdAt": "2026-12-20T09:17:29.551Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1830,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1830",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "Расширение остаётся в WSL без допуска в очередь, если среда подготовлена. При реальном исчерпании бюджета тот же finish освобождает слот и передаёт полный набор локальному раннеру. Linux flock отделяет очередь слияния от ресурса тестовой машины: расширение уступает между группами, допущенный прогон ожидает вне короткого бюджета. Сверяются SHA, чистота, идентичность плана, строки результатов и среда; устойчивость к перезапуску проверена. Полный отрицательный отчёт индивидуального и пакетного ревью технически успешен, но координатор возвращает задачу, а release host блокирует публикацию. Проверено 163 локальными адресными тестами WSL, включая два независимых процесса, другой merge при расширении, повторное восстановление доказательства, неполное ревью и резервный запуск. Перед слиянием — штатный локальный S6 и независимое ревью; продуктовый релиз не требуется.\n\n### Исправления по предыдущему ревью\n\n- Изоляция всех тестов, включая обе ветки с собственным объектом dependencies: finishTask не создаёт пользовательские блокировки по умолчанию. Реальный адаптер явно подключается только исполняемыми cli.mjs / remote.mjs и передаётся при возврате опубликованного тега. Поэтому библиотечные тесты без ресурса не открывают домашние lock-файлы. Весь remote.test.mjs прошёл в WSL (74/74) с Node Permission: файловый доступ разрешён только рабочей копии, временным файлам и синтетическому пути /prepared; пользовательская директория блокировок недоступна.\n- Ожидание занятого локального ресурса в слоте: допущенный прогон ожидает текущую группу по внешнему сигналу, а не по остатку тайм-аута очереди. При отмене или сбое захвата возвращается явная причина s6-local-resources и допуск освобождается. Проверено сохранение бюджета и отдельный новый тест отмены без запуска тестов и без зависшего слота.\n- Закрытые в прошлом раунде пункты сохранены: правильный маршрут после перезапуска, реальный маркер отказа Chromium, исходный changedFiles у hosted-proof и прежний код выхода локального CLI."
-        },
-        "artifactId": 17358610007,
-        "runId": 50606290313,
-        "runAttempt": 1,
-        "completedAt": "2026-12-20T09:17:32Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50606290313",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "7a1da0a4b13cc004fdd8acdb4faf4c81495b076a"
+      "devBuild": {
+        "status": "not-required"
       }
     },
     "1832": {
@@ -8629,135 +8493,11 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1830,
-    "worker": "finish",
-    "token": "1085:finish:96e985bd-7e21-4b29-9438-da3c26eb21cc:finish:1:admit",
-    "fence": 1085,
-    "materialSha": "6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
-    "expectedBase": "7a1da0a4b13cc004fdd8acdb4faf4c81495b076a",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797758023414,
-    "expiresAt": 1797761880820,
-    "patchId": "d359e9f88dd313450096874a6f20c0a873ed1029",
-    "reviewRequest": "review:1830:4:d359e9f88dd313450096874a6f20c0a873ed1029:7a1da0a4b13cc004fdd8acdb4faf4c81495b076a"
-  },
+  "active": null,
   "events": {
-    "github:50602174729:1:label:spec-request": {
-      "digest": "907fbdf4adfecd702f8244c2b569d07d32aca7ec827bbd0a99102d861776affd",
-      "issue": 1830
-    },
-    "github:50602821643:1:spec:1830:spec-presentation": {
-      "digest": "b3c48f469268b71cdf5136e94d899acfabef0b37ee32079deb0fd0444587d168",
-      "issue": 1830
-    },
-    "github:50602821643:1:spec:1830:spec-complete": {
-      "digest": "10fecce7fadf3d1b8c073bdf46a15fad623518e75d67561ddbc9353f0588b9dc",
-      "issue": 1830
-    },
-    "github:50602821643:1:spec:1830:spec-label": {
-      "digest": "8b2a007790f4c34153d8c3cc1c04696e943bc2c3f40a692b676c980d6d176729",
-      "issue": 1830
-    },
-    "github:50602821643:1:completions:report:bdc73d0858e903591d43c9ea7a9ec39cee2cd3c71d73e175a516dcd44bc7480d": {
-      "digest": "2e4fa676dbc98242f7a43890ae6ecf05a8d3799adacabf33b53d8fd0e601dbdd",
-      "issue": 1830
-    },
-    "github:50603377473:1:label:spec-request": {
-      "digest": "de54c8a633f4322662296ccb2c26bc2fc47939e20479928015b10906fbbd4ed7",
-      "issue": 1830
-    },
-    "github:50603809359:1:spec:1830:spec-presentation": {
-      "digest": "11aa06c99f425a6091b216d729cb38a791d93fca2e089a077b65fcdd1909080f",
-      "issue": 1830
-    },
-    "github:50603809359:1:spec:1830:spec-complete": {
-      "digest": "5d203b38cc708e6fb257c411e685654b1267f7ebed214a8e9050d74d96d328ee",
-      "issue": 1830
-    },
-    "github:50603809359:1:spec:1830:spec-label": {
-      "digest": "7f7b660203b3c2e7d7b88199ad0d3ff4e6f425b29b66b76b0229e7dba22342cd",
-      "issue": 1830
-    },
-    "github:50603809359:1:completions:report:97dd188604db382f2cd2a5b2b42a6f54771273cd17d5e609aff96d608024c7a6": {
-      "digest": "9705888c89d9569e3197b8340c382c5fc1209c17d6ddb0f8cae607ae11f82112",
-      "issue": 1830
-    },
-    "finish:bcfbfc24-af3d-49d0-b9ce-0d8fa21ed9f2:finish:2:synchronized": {
-      "digest": "72fb6e89ae5be14337a0497ee11e39a226307823e78d5c3fc72be0bc79de890f",
-      "issue": 1830
-    },
-    "github:50604065260:1:completions:message:e67ed39f974918de53654df93847422d54bbe75ffccf35e9b81aab0dd65e1a07": {
-      "digest": "6064c296bf1cb920c8dff547fcb7cbb90089bde3cf92ed2dc7a3ec1825a5a4a6",
-      "issue": 1830
-    },
-    "github:50604065260:1:completions:message:55a94bc8ccbc7d8992a8f5ba24d4ed2fe2b1d5a3cd0bc688124b68c2467f96a6": {
-      "digest": "613724b0ab5c2d132f4edbe3b9c316f42c5c36d4caacdb582219dc36b70cf1ed",
-      "issue": 1830
-    },
-    "finish:bcfbfc24-af3d-49d0-b9ce-0d8fa21ed9f2:finish:3:return": {
-      "digest": "27d6ecdf1aedfac26d110c60e6226e7c15bebec19a8a6df1d3f4b46d6d3ad421",
-      "issue": 1830
-    },
-    "finish:bcf33b96-029c-4d0a-bd5e-7ff75cbefbda:finish:2:synchronized": {
-      "digest": "67c4df677cb4a9bfc30bb6372ba310da0460fe574f6c803b4ba595227a2b921d",
-      "issue": 1830
-    },
-    "finish:bcf33b96-029c-4d0a-bd5e-7ff75cbefbda:finish:3:s6-label": {
-      "digest": "d5a553f55efd3fe73dc7db66ecaf7cc08a3fd9dd01750b1450d8d0200ff3dde4",
-      "issue": 1830
-    },
-    "finish:bcf33b96-029c-4d0a-bd5e-7ff75cbefbda:finish:4:review-requested": {
-      "digest": "0d4bc5db09b246df70e5a0a587e0b6b21e1c038e8f1bd5d25b3a26b0e483867f",
-      "issue": 1830
-    },
-    "github:50604238281:1:tick:0:review-retry": {
-      "digest": "88005e217b1393c1da677fb8218c217614deb6de30025ffd61734981115ef86c",
-      "issue": 1830
-    },
-    "github:50604238281:1:completions:notice:ce60a7e042fdfc28206fade820030e899812eae49eb744aa215c494655a751f0": {
-      "digest": "a179b875e70255b41594b8b4fb8bda2f082056f5be54f15bbdd2b8e6e537138a",
-      "issue": 1830
-    },
-    "github:50604238281:1:completions:message:ce60a7e042fdfc28206fade820030e899812eae49eb744aa215c494655a751f0": {
-      "digest": "a63e1fc45cd3ab414ce36a8e7baaaee823bf08345ca47d60c25f31d80663a18a",
-      "issue": 1830
-    },
-    "github:50604238281:1:completions:message:427d940abd48b26533e260a638623ac5721b182cbd1ee44d24bbfd509aab1f8c": {
-      "digest": "38f2d6b281c7d41726ad9d4e4d347da56ce331ac680261cc70449a63dcbd66c8",
-      "issue": 1830
-    },
-    "github:50604238281:1:completions:message:ff597b486a4699567ed40ff9e6a1639ce7771ed18bfc458bb3d0fd267ba21879": {
-      "digest": "75a11da1beb26824605b846a5a109608b213777b8f90408fbbe10056aca560f4",
-      "issue": 1830
-    },
-    "github:50604238281:1:completions:message:9fa879566ca39eeb262b9f4260c7f9f389b32dc9c7c8f0f29182ea3050e3c3c7": {
-      "digest": "45df459863a4b2ed10e1ff7d67ccff69ca8ce336894ff75df2c0e3e024b58119",
-      "issue": 1830
-    },
     "github:50604443271:1:label:spec-request": {
       "digest": "2bd1aae0d97de4f48fee09a111790cd1f1f2033df15016712b5547e9654e9a2a",
       "issue": 1858
-    },
-    "github:50604831223:1:tick:0:review-presentation": {
-      "digest": "ff21adae2ae66a6f9ce3ccef2dbb7262466736d03819b9b0b2adc0ba195e1cb3",
-      "issue": 1830
-    },
-    "github:50604831223:1:tick:0:return": {
-      "digest": "4262e43b6b8c7511f309fca0b1c8fd12bcdbb696a301d037821962a65bdc6d9d",
-      "issue": 1830
-    },
-    "github:50604831223:1:tick:0:return-label": {
-      "digest": "59e83aa9742075f3be136a8fb9460a13314363ac047b97eb8ae8d72403243ef5",
-      "issue": 1830
-    },
-    "github:50604831223:1:completions:report:f56dc4b11a069acdb7d737e147d4fd8fcde831e4e3f1572c68f95bbab183cb64": {
-      "digest": "06873ccf2c220111a55591c64dc8176cdffaac72dfc20ba4de657655454eb1f2",
-      "issue": 1830
-    },
-    "github:50604831223:1:completions:metadata:77e7fc87-2fdb-4a0c-b940-09b0dd264b88:task-notice:1830::": {
-      "digest": "40fa506a2b0ce5a0bfdbeb20aaa3b74c1217ebbadcb1938af97b2243a2245804",
-      "issue": 1830
     },
     "github:50605146594:1:spec:1858:spec-presentation": {
       "digest": "3a3b27d6d4b9d3d6816808504a4d1ff1c00a1df9bb262228276e18eabc62cc80",
@@ -8775,61 +8515,9 @@
       "digest": "006819bdbe38243b7b91f0c3b80439c33bb1844ee5a583d43e6442242ee2e414",
       "issue": 1858
     },
-    "finish:70cd59e9-080b-488c-bc09-e00f0fd5c84a:finish:2:synchronized": {
-      "digest": "13255d79aa31a05b362bbcbc29d2d28b8503d401ec28cd8676f1d9da0864a691",
-      "issue": 1830
-    },
-    "finish:70cd59e9-080b-488c-bc09-e00f0fd5c84a:finish:3:s6-label": {
-      "digest": "6a68415782648d91cf107701d9fb1a0a3c3a43f3e342064fd93abbd4b9ef0e38",
-      "issue": 1830
-    },
-    "finish:70cd59e9-080b-488c-bc09-e00f0fd5c84a:finish:4:review-requested": {
-      "digest": "8be26596a23b12f8478ae623e21818506fceacefb83a98538d08e53157f14a52",
-      "issue": 1830
-    },
-    "github:50605333623:1:tick:0:review-retry": {
-      "digest": "37a0fe07e5e95dfce14ddb8c26eea43a8bccda9a629960b2cf6c0ad7b721503b",
-      "issue": 1830
-    },
-    "github:50605333623:1:completions:message:9eac6631a714a52ebdd9584986011a523cf973040213eb9c32d868962a3f7c5a": {
-      "digest": "4a5f97144d08dc64259acc5b052a45a781c1cc9a86789b482d166244490ca4ea",
-      "issue": 1830
-    },
-    "github:50605333623:1:completions:message:b174d5d86664166a466d1c12fbf99d7912a4f34c5fc161b968281446f52899d8": {
-      "digest": "266ed5579d016230ca1cd99906efbcfb813a3e39231d072a35892393937786f6",
-      "issue": 1830
-    },
-    "github:50605333623:1:completions:message:56ef0cd862fc66ae53161fcb475b8932e5b8da270e1604932a909ba2773fbb4f": {
-      "digest": "c6cbe4f8eff084cf376f1c0b5fc0e51c115d4dea4d30bd4aa3fb2281c66ca64e",
-      "issue": 1830
-    },
     "github:50605837391:1:spec:1858:spec-request": {
       "digest": "0297681a85dba9416a83bfb98e01dfbfff71981d90ab3d71378f8d0650b8c1c3",
       "issue": 1858
-    },
-    "github:50605837391:1:tick:0:review-presentation": {
-      "digest": "2e1398ddbbfa429c554abf1aa356f4c244b9c90445129923968911f1ccf74944",
-      "issue": 1830
-    },
-    "github:50605837391:1:tick:0:return": {
-      "digest": "32e4c4cbcdd36fe35c712dafa005cfb03ed83b42f454e29cf5ab982de58b1ace",
-      "issue": 1830
-    },
-    "github:50605837391:1:tick:0:return-label": {
-      "digest": "b4c7191b5aa43c2da070b8b8f46152b5af787f45d394c36932385baa37c48840",
-      "issue": 1830
-    },
-    "github:50605837391:1:completions:report:f822852cfd6a9c5fab0918dae7057c419471492e161baff5de8bcd62dd0d5cef": {
-      "digest": "da561d55b4242bf1d56851bdc4e8db2b760ef833ae6f5ae2c1cbcc975667700b",
-      "issue": 1830
-    },
-    "github:50605837391:1:completions:metadata:47cc9063-e71b-4488-a447-1b0faea5867d:task-notice:1830::": {
-      "digest": "1a5844aa35d130982883d7ffe56e126c9acc749cdba330facc22d016e3f71d88",
-      "issue": 1830
-    },
-    "finish:96e985bd-7e21-4b29-9438-da3c26eb21cc:finish:2:synchronized": {
-      "digest": "bed7c5ea2692208491ef5c7255e465fdd29a1e4a29e4e927b2d48c27b146ae01",
-      "issue": 1830
     },
     "github:50606213819:1:spec:1858:spec-presentation": {
       "digest": "7da7cf067bb22d79180a0cce2d034a84b4e4d1f5d3ad5db1b9663f30e0986114",
@@ -8843,41 +8531,9 @@
       "digest": "dc591019732ff0cfcea9aae067a51b502b4d60c7a1dfd3c571e1d25ab0c007c4",
       "issue": 1858
     },
-    "github:50606213819:1:tick:0:review-requested": {
-      "digest": "937e8e0d202e7f8c61992ed4980367911c0c9ee59de72a6b5f226eb032b6a650",
-      "issue": 1830
-    },
-    "finish:96e985bd-7e21-4b29-9438-da3c26eb21cc:finish:3:s6-label": {
-      "digest": "fabb052e2afdbc77eea465b6734426eadcc256ddb56fc466a2ae41c9fb54daf2",
-      "issue": 1830
-    },
-    "finish:96e985bd-7e21-4b29-9438-da3c26eb21cc:finish:4:review-retry": {
-      "digest": "a89101145d917a660365a4e572e4bff6d49143eed80d410c8d8be52827146255",
-      "issue": 1830
-    },
     "github:50606213819:1:completions:report:ab9d8d32cfbc61d474fd8c585c3118e4b66b0f9520f811b8d6d073a35f191be9": {
       "digest": "0b965a97d339ea806843fd7f3eab4ba2831b6506b85b31539402587b7835e91d",
       "issue": 1858
-    },
-    "github:50606213819:1:completions:message:381a869c6035609ddcc2bfcbe012d45beb31ef3087c42c7b6a71b50f5661f0ea": {
-      "digest": "8cfc6fcbc568f4823709bd675b7b5e89ff3f244c90c864c2bf0669ba7e79f7e2",
-      "issue": 1830
-    },
-    "github:50606213819:1:completions:message:d7841e443d8e0878f08a74089dcb2af8a9aa2f01ffa6996f44b34403a34c0453": {
-      "digest": "2d591741481d7ff7c1e9961ceb5e9919864741c897a963ff4ca443b753ecb31d",
-      "issue": 1830
-    },
-    "github:50606213819:1:completions:message:74e4aa9899cafafc2b74508ebee1bbe378fe03d855c3b7878637186f772c14b3": {
-      "digest": "3b3d76e0d0ecf69123612297d0f9ac2a27b7b3af1233e0ac53058d60807cf645",
-      "issue": 1830
-    },
-    "github:50606593733:1:tick:0:review-presentation": {
-      "digest": "5f5a9ab906ccbd2ae4e65a98dfb75b682ce666560658b32445a37f69ddeadfb8",
-      "issue": 1830
-    },
-    "github:50606593733:1:tick:0:review-complete": {
-      "digest": "fdbb2f3d66806f099434ffb49721cd509914f934d82d237aa599ced25f079010",
-      "issue": 1830
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -8908,213 +8564,6 @@
         "delivered": true
       }
     },
-    "github:50603377473:1:label:spec-request:spec-resubmitted:1830": {
-      "digest": "de54c8a633f4322662296ccb2c26bc2fc47939e20479928015b10906fbbd4ed7",
-      "issue": 1830,
-      "message": {
-        "kind": "spec-resubmitted",
-        "issue": 1830,
-        "at": 1797756233323,
-        "previousRound": 1,
-        "round": 2,
-        "requestId": "spec:1830:378b7a79227357035eb080b576262c621cf9d32c3e1914d8c84ec0fbc40d6ee1",
-        "reviewChanges": "### Исправления по предыдущему ревью\n\n- Конкуренция на WSL: добавлены границы межпроцессного захвата, приоритет прогона в слоте, исключение времени ожидания из короткого бюджета и адресное доказательство в AC1.\n- Резерв: перечислены конкретные предпосылки, уточнено отсутствие именно dispatch, а не обращений к очереди. Отдельно описан зачёт только записанных результатов после остановки.\n- Штатный отрицательный ship-batch: включён технический код выхода и проверка сохранения блокировки выпуска и существующего технического повтора. Сообщение о штатном расширении описывает продолжение в том же finish.\n\nСейчас `remote.mjs` принудительно планирует предварительное расширение как github и по нему восстанавливает proof; раннер уже сохраняет SHA, чистоту, план и строки результатов в ResultStore. Предлагаю переиспользовать этот отчёт и отделить выбор среды от выбора размера плана. В `review-job.mjs` код 1 зависит от вердикта, хотя координатор уже читает вердикт из receipt; доставка отчёта остаётся самостоятельным условием корректного workflow. Проверок продукта на этапе подготовки ТЗ не запускал.",
-        "fromStatus": "S3-spec",
-        "toStatus": "S4-spec-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:bcfbfc24-af3d-49d0-b9ce-0d8fa21ed9f2": {
-      "digest": "749d45f6e4a5069935e555cea831293d8e0357737433925cc3407889dd574b76",
-      "issue": 1830,
-      "message": {
-        "kind": "queued",
-        "issue": 1830,
-        "at": 1797756664168,
-        "entry": 1,
-        "track": "ask",
-        "layer": "infra",
-        "materialSha": "5143bc0dceb6e3ba5c4aa4c5e4ab33fc99346450",
-        "delivered": true
-      }
-    },
-    "finish:bcfbfc24-af3d-49d0-b9ce-0d8fa21ed9f2:finish:1:admit": {
-      "digest": "da66b4c0a852e35598fd285dc5e69d71cce74954b1cec13a733a63f44376a80e",
-      "issue": 1830,
-      "message": {
-        "kind": "admitted",
-        "issue": 1830,
-        "at": 1797756668107,
-        "entry": 1,
-        "track": "ask",
-        "layer": "infra",
-        "materialSha": "5143bc0dceb6e3ba5c4aa4c5e4ab33fc99346450",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:bcfbfc24-af3d-49d0-b9ce-0d8fa21ed9f2:finish:3:return:return:1830": {
-      "digest": "27d6ecdf1aedfac26d110c60e6226e7c15bebec19a8a6df1d3f4b46d6d3ad421",
-      "issue": 1830,
-      "message": {
-        "kind": "return",
-        "issue": 1830,
-        "at": 1797756717103,
-        "entry": 1,
-        "notice": {
-          "key": "1:checks-failed",
-          "reason": "checks-failed",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1797756717103,
-          "entry": 1,
-          "detail": "Синтаксис и типы изменённых инструментов: failed; Поведение механизма: process-next/test/background.test.mjs: failed; Поведение механизма: process-next/test/claude-review.test.mjs: failed",
-          "eventId": "finish:bcfbfc24-af3d-49d0-b9ce-0d8fa21ed9f2:finish:3:return:return:1830"
-        },
-        "delivered": true
-      }
-    },
-    "finish:bcf33b96-029c-4d0a-bd5e-7ff75cbefbda": {
-      "digest": "cbaed966c201dcb7095921443e1ec9aca72a680883fe3578f1bd45c6cbb5cfd8",
-      "issue": 1830,
-      "message": {
-        "kind": "queued",
-        "issue": 1830,
-        "at": 1797756754961,
-        "entry": 2,
-        "track": "ask",
-        "layer": "infra",
-        "materialSha": "d02ecd3e5df880cfda00898eb92a011e5f3652ec",
-        "delivered": true
-      }
-    },
-    "finish:bcf33b96-029c-4d0a-bd5e-7ff75cbefbda:finish:1:admit": {
-      "digest": "d4f509168dfdadb739a32479587416631ae339d3526caf2f8820ec151dd573c4",
-      "issue": 1830,
-      "message": {
-        "kind": "admitted",
-        "issue": 1830,
-        "at": 1797756758751,
-        "entry": 2,
-        "track": "ask",
-        "layer": "infra",
-        "materialSha": "d02ecd3e5df880cfda00898eb92a011e5f3652ec",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:bcf33b96-029c-4d0a-bd5e-7ff75cbefbda:finish:3:s6-complete": {
-      "digest": "f6fb3588ed75c4f0af8f21f8e5415aca0ff1f81f64b344bd69bbe787c5467e76",
-      "issue": 1830,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1830,
-        "at": 1797756775446,
-        "entry": 2,
-        "track": "ask",
-        "layer": "infra",
-        "materialSha": "d02ecd3e5df880cfda00898eb92a011e5f3652ec",
-        "phase": "review",
-        "evidence": {
-          "id": "20261220T085250399-8a5a2e44",
-          "name": "Тесты для задачи #1830 (перед ревью)",
-          "reportPath": "/home/sergey/hp-set-1830/.git/process-next/runs/20261220T085250399-8a5a2e44/report.json",
-          "materialSha": "d02ecd3e5df880cfda00898eb92a011e5f3652ec",
-          "status": "passed",
-          "finishedAt": "2026-12-20T08:52:54.425Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "Расширение остаётся в WSL без допуска в очередь, если среда подготовлена. При реальном исчерпании бюджета тот же finish освобождает слот и передаёт полный набор локальному раннеру. Linux flock отделяет очередь слияния от ресурса тестовой машины: расширение уступает между группами, допущенный прогон ожидает вне короткого бюджета. Сверяются SHA, чистота, идентичность плана, строки результатов и среда; устойчивость к перезапуску проверена. Полный отрицательный отчёт индивидуального и пакетного ревью технически успешен, но координатор возвращает задачу, а release host блокирует публикацию. Проверено 163 локальными адресными тестами WSL, включая два независимых процесса, другой merge при расширении, повторное восстановление доказательства, неполное ревью и резервный запуск. Перед слиянием — штатный локальный S6 и независимое ревью; продуктовый релиз не требуется.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:70cd59e9-080b-488c-bc09-e00f0fd5c84a": {
-      "digest": "bb0075b1edebc4fbc5c7915f390edb6de72e58408a8d09926a8f5df9b176ddaf",
-      "issue": 1830,
-      "message": {
-        "kind": "queued",
-        "issue": 1830,
-        "at": 1797757457685,
-        "entry": 3,
-        "track": "ask",
-        "layer": "infra",
-        "materialSha": "650614ddf84c0a0618ad7a65e7751521a352765a",
-        "evidence": {
-          "id": "20261220T085250399-8a5a2e44",
-          "name": "Тесты для задачи #1830 (перед ревью)",
-          "reportPath": "/home/sergey/hp-set-1830/.git/process-next/runs/20261220T085250399-8a5a2e44/report.json",
-          "materialSha": "d02ecd3e5df880cfda00898eb92a011e5f3652ec",
-          "status": "passed",
-          "finishedAt": "2026-12-20T08:52:54.425Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:70cd59e9-080b-488c-bc09-e00f0fd5c84a:finish:1:admit": {
-      "digest": "d0e7823a2d6e0cfb8ba7b705aaee4dcd1019d4a4cfcf75548b0665e4ed33269c",
-      "issue": 1830,
-      "message": {
-        "kind": "admitted",
-        "issue": 1830,
-        "at": 1797757462511,
-        "entry": 3,
-        "track": "ask",
-        "layer": "infra",
-        "materialSha": "650614ddf84c0a0618ad7a65e7751521a352765a",
-        "phase": "sync",
-        "evidence": {
-          "id": "20261220T085250399-8a5a2e44",
-          "name": "Тесты для задачи #1830 (перед ревью)",
-          "reportPath": "/home/sergey/hp-set-1830/.git/process-next/runs/20261220T085250399-8a5a2e44/report.json",
-          "materialSha": "d02ecd3e5df880cfda00898eb92a011e5f3652ec",
-          "status": "passed",
-          "finishedAt": "2026-12-20T08:52:54.425Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:70cd59e9-080b-488c-bc09-e00f0fd5c84a:finish:3:s6-complete": {
-      "digest": "97f4cd8c935e8c0e87516fbd92d866fad738e583eadcf8f054a88d25bba807ac",
-      "issue": 1830,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1830,
-        "at": 1797757480584,
-        "entry": 3,
-        "track": "ask",
-        "layer": "infra",
-        "materialSha": "650614ddf84c0a0618ad7a65e7751521a352765a",
-        "phase": "review",
-        "evidence": {
-          "id": "20261220T090434782-38ab8f67",
-          "name": "Тесты для задачи #1830 (перед ревью)",
-          "reportPath": "/home/sergey/hp-set-1830/.git/process-next/runs/20261220T090434782-38ab8f67/report.json",
-          "materialSha": "650614ddf84c0a0618ad7a65e7751521a352765a",
-          "status": "passed",
-          "finishedAt": "2026-12-20T09:04:39.539Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": true,
-        "reviewChanges": "Расширение остаётся в WSL без допуска в очередь, если среда подготовлена. При реальном исчерпании бюджета тот же finish освобождает слот и передаёт полный набор локальному раннеру. Linux flock отделяет очередь слияния от ресурса тестовой машины: расширение уступает между группами, допущенный прогон ожидает вне короткого бюджета. Сверяются SHA, чистота, идентичность плана, строки результатов и среда; устойчивость к перезапуску проверена. Полный отрицательный отчёт индивидуального и пакетного ревью технически успешен, но координатор возвращает задачу, а release host блокирует публикацию. Проверено 163 локальными адресными тестами WSL, включая два независимых процесса, другой merge при расширении, повторное восстановление доказательства, неполное ревью и резервный запуск. Перед слиянием — штатный локальный S6 и независимое ревью; продуктовый релиз не требуется.\n\n### Исправления по предыдущему ревью\n\n- Устаревший proof: перед стандартным enqueue сохраняем маршрут без proof. Регрессия ставит новый diff в очередь с оставшимся отчётом старого diff, прерывает finish после enqueue и подтверждает обычный S6 и слияние после перезапуска.\n- Chromium: сопоставляем значение общей константы ENVIRONMENT_FAILURE из browser-attestation, а не имя переменной. Тест связывает подставленный stderr с резервом и проверяет, что неизвестный технический сбой по-прежнему не выбирает GitHub.\n- Изоляция: общий queueHarness подставляет синтетические блокировки; тест flock запускает два независимых процесса в собственном временном каталоге. Реальную очередь ресурсов тесты не трогают.\n- Контракт локального CLI оставлен прежним: returned по-прежнему ненулевой. Зелёный GitHub workflow отражает полноту отчёта, а не результат локального finish.\n- Hosted-перепроверка переносит сохранённый список изменённых файлов; тест legacy proof проверяет исходный запрос без dispatch. Добавлены русские сообщения об ожидании ресурсов и ошибке предпроверки.\n\nПосле правок прошли 20 адресных проверок WSL, включая новые регрессии. Переиспользуемые шаги официального S6 засчитываются по входам; тестовый GitHub fallback не запускаем.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
     "github:50605837391:1:spec:1858:spec-request:spec-resubmitted:1858": {
       "digest": "0297681a85dba9416a83bfb98e01dfbfff71981d90ab3d71378f8d0650b8c1c3",
       "issue": 1858,
@@ -9128,86 +8577,6 @@
         "reviewChanges": "Проверяется граница между парной загрузкой конфигурации и размещения, их независимой проекцией для View и разрешением на отправку мутаций. Использовать текущие транспортные ограничения и смену полномочий, добавив свидетельство формата нынешней принятой пары. Уделить внимание пустому плану, восстановлению соединения с тем же объектом HA, отложенной публикации и автономным хостам.\n\nЗамечание раунда 1 → временный разрыв с тем же совместимым HA только приостанавливает запись. Перед её возобновлением проверяются ревизии и содержимое принятой пары. Возврат во View и отмена буфера относятся к несовместимой или изменившейся паре и смене владельца. Зафиксированы сообщение при потере несохранённых правок и отдельный контроль краткого разрыва. Уточнены допустимый `cell_cm`, старая и смешанная конфигурации, сохранённый режим и шлюзы восстановления.",
         "fromStatus": "S3-spec",
         "toStatus": "S4-spec-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:96e985bd-7e21-4b29-9438-da3c26eb21cc": {
-      "digest": "2eff9999582b989efed4de87590fd4e4eb457ba408f70e239bfc0816e56084fa",
-      "issue": 1830,
-      "message": {
-        "kind": "queued",
-        "issue": 1830,
-        "at": 1797758019429,
-        "entry": 4,
-        "track": "ask",
-        "layer": "infra",
-        "materialSha": "6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
-        "evidence": {
-          "id": "20261220T090434782-38ab8f67",
-          "name": "Тесты для задачи #1830 (перед ревью)",
-          "reportPath": "/home/sergey/hp-set-1830/.git/process-next/runs/20261220T090434782-38ab8f67/report.json",
-          "materialSha": "650614ddf84c0a0618ad7a65e7751521a352765a",
-          "status": "passed",
-          "finishedAt": "2026-12-20T09:04:39.539Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:96e985bd-7e21-4b29-9438-da3c26eb21cc:finish:1:admit": {
-      "digest": "1992022a9a6a724769fdbd37007e3a8c6fd15bc3b899045f836739c99ac41458",
-      "issue": 1830,
-      "message": {
-        "kind": "admitted",
-        "issue": 1830,
-        "at": 1797758023414,
-        "entry": 4,
-        "track": "ask",
-        "layer": "infra",
-        "materialSha": "6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
-        "phase": "sync",
-        "evidence": {
-          "id": "20261220T090434782-38ab8f67",
-          "name": "Тесты для задачи #1830 (перед ревью)",
-          "reportPath": "/home/sergey/hp-set-1830/.git/process-next/runs/20261220T090434782-38ab8f67/report.json",
-          "materialSha": "650614ddf84c0a0618ad7a65e7751521a352765a",
-          "status": "passed",
-          "finishedAt": "2026-12-20T09:04:39.539Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:96e985bd-7e21-4b29-9438-da3c26eb21cc:finish:3:s6-complete": {
-      "digest": "0dcc7c106dc684091e7f99c4c83ab64a90c7d2c824c9dd8eae9c25ffffd55527",
-      "issue": 1830,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1830,
-        "at": 1797758041064,
-        "entry": 4,
-        "track": "ask",
-        "layer": "infra",
-        "materialSha": "6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
-        "phase": "review",
-        "evidence": {
-          "id": "20261220T091354820-1fa1dbcb",
-          "name": "Тесты для задачи #1830 (перед ревью)",
-          "reportPath": "/home/sergey/hp-set-1830/.git/process-next/runs/20261220T091354820-1fa1dbcb/report.json",
-          "materialSha": "6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
-          "status": "passed",
-          "finishedAt": "2026-12-20T09:13:59.570Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": true,
-        "reviewChanges": "Расширение остаётся в WSL без допуска в очередь, если среда подготовлена. При реальном исчерпании бюджета тот же finish освобождает слот и передаёт полный набор локальному раннеру. Linux flock отделяет очередь слияния от ресурса тестовой машины: расширение уступает между группами, допущенный прогон ожидает вне короткого бюджета. Сверяются SHA, чистота, идентичность плана, строки результатов и среда; устойчивость к перезапуску проверена. Полный отрицательный отчёт индивидуального и пакетного ревью технически успешен, но координатор возвращает задачу, а release host блокирует публикацию. Проверено 163 локальными адресными тестами WSL, включая два независимых процесса, другой merge при расширении, повторное восстановление доказательства, неполное ревью и резервный запуск. Перед слиянием — штатный локальный S6 и независимое ревью; продуктовый релиз не требуется.\n\n### Исправления по предыдущему ревью\n\n- Изоляция всех тестов, включая обе ветки с собственным объектом dependencies: finishTask не создаёт пользовательские блокировки по умолчанию. Реальный адаптер явно подключается только исполняемыми cli.mjs / remote.mjs и передаётся при возврате опубликованного тега. Поэтому библиотечные тесты без ресурса не открывают домашние lock-файлы. Весь remote.test.mjs прошёл в WSL (74/74) с Node Permission: файловый доступ разрешён только рабочей копии, временным файлам и синтетическому пути /prepared; пользовательская директория блокировок недоступна.\n- Ожидание занятого локального ресурса в слоте: допущенный прогон ожидает текущую группу по внешнему сигналу, а не по остатку тайм-аута очереди. При отмене или сбое захвата возвращается явная причина s6-local-resources и допуск освобождается. Проверено сохранение бюджета и отдельный новый тест отмены без запуска тестов и без зависшего слота.\n- Закрытые в прошлом раунде пункты сохранены: правильный маршрут после перезапуска, реальный маркер отказа Chromium, исходный changedFiles у hosted-proof и прежний код выхода локального CLI.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
       }
