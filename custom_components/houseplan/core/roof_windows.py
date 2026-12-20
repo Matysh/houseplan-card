@@ -7,13 +7,12 @@ from dataclasses import dataclass
 
 import voluptuous as vol
 
-from .coordinate_units import coordinate_cm
+from .coordinate_units import source_plan_span_cm
 from .input_policy import checkpoint
 from .radar_geometry import point_in_polygon
 
 Point = tuple[float, float]
 _EPSILON = 1e-9
-_CELLS_PER_CANVAS = 240.0
 _MIN_CM = 30.0
 _MAX_CM = 300.0
 
@@ -153,7 +152,7 @@ def validate_roof_window_edits(candidate: dict, previous: dict | None) -> None:
         if not changed:
             continue
         rooms = {room["id"]: _polygon(room) for room in space["rooms"]}
-        scale = _CELLS_PER_CANVAS * coordinate_cm(space)
+        scale = source_plan_span_cm(space)
         masonry = [(polygon, _bounds(polygon)) for polygon in _masonry(space, scale)]
         for window in changed:
             checkpoint()

@@ -10,8 +10,15 @@ import pytest
 import voluptuous as vol
 
 from custom_components.houseplan.core.command_ports import CommandError, CommandPolicy
-from custom_components.houseplan.core.house_document import build_merge, export_document, parse_document
-from custom_components.houseplan.core.import_export import _project_plan_only_space, build_space_merge
+from custom_components.houseplan.core.house_document import (
+    build_merge,
+    export_document,
+    parse_document,
+)
+from custom_components.houseplan.core.import_export import (
+    _project_plan_only_space,
+    build_space_merge,
+)
 from custom_components.houseplan.core.roof_windows import validate_roof_window_edits
 from custom_components.houseplan.core.validation import CONFIG_SCHEMA
 from tests_backend.test_plan_commands import valid_service
@@ -52,11 +59,18 @@ def test_skylight_id_cannot_alias_a_room_id():
         CONFIG_SCHEMA(config(floor(skylight(id="room"))))
 
 
-def test_centimetre_roof_window_minimum_without_legacy_shadow():
-    space = floor(skylight(width=30 / 240, height=30 / 240), coordinate_version=1)
+@pytest.mark.parametrize(("source", "span"), [
+    ({"coordinate_version": 1}, 240),
+    ({"coordinate_version": 1, "cell_cm": 5}, 240),
+    ({"cell_cm": 2.54}, 609.6),
+    ({}, 1200),
+])
+def test_roof_window_physical_minimum_uses_source_span(source, span):
+    space = floor(skylight(width=30 / span, height=30 / span))
     del space["cell_cm"]
+    space.update(source)
     validate_roof_window_edits(config(space), None)
-    space["roof_windows"][0]["width"] = 29 / 240
+    space["roof_windows"][0]["width"] = 29 / span
     with pytest.raises(vol.Invalid, match="between 30 and 300 cm"):
         validate_roof_window_edits(config(space), None)
 

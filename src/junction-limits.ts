@@ -12,8 +12,7 @@
  * space's `cell_cm` (spec r1-L1).
 */
 
-import { PLAN_UNITS_PER_CM, RENDER_UNITS_PER_CM } from './physical-coordinates';
-import { viewCoordinateBasis } from './view-coordinate-basis';
+import { sourcePlanSpanCm } from './physical-coordinates';
 import { GRID_STEP_N } from './space-geometry';
 import { WALL_INCIDENT_EPS as INCIDENT_EPS } from './wall-incidence';
 import { storedWallContact } from './stored-wall-contact';
@@ -119,7 +118,7 @@ export function junctionLimitViolations(
   const rawSpace = spaces.find((item) => item?.id === spaceId);
   if (!rawSpace) return [];
   const space = graphViewSpace(rawSpace);
-  const unitsPerCm = PLAN_UNITS_PER_CM * viewCoordinateBasis(rawSpace).sceneUnitsPerCm / RENDER_UNITS_PER_CM;
+  const unitsPerCm = 1 / sourcePlanSpanCm(rawSpace);
   const violations = [
     ...checkNodes(segments), ...checkSegmentLengths(segments, unitsPerCm),
     ...checkNodeDistances(segments, unitsPerCm),

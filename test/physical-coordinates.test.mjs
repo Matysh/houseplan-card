@@ -5,6 +5,7 @@ import {
   centimetresPerCell, centimetresToNormalized, normalizedToCentimetres,
   centimetresToRender, renderToCentimetres,
   CM_PER_PLAN_UNIT, planLengthFromCm, planLengthToCm, renderLengthFromCm, renderLengthToCm,
+  sourcePlanSpanCm, sourceRenderUnitsPerCm,
 } from '../test-build/physical-coordinates.js';
 import { spaceModels } from '../test-build/space-geometry.js';
 import { decodePoint, decodeRational, encodePoint, mul, parseDecimal, toNumber } from '../test-build/plan-exact.js';
@@ -30,6 +31,18 @@ test('#1843: physical and render distances round-trip without quantizing', () =>
       assert.ok(Math.abs(normalizedToCentimetres(position, scale) - cm) < 1e-9);
       assert.ok(Math.abs(renderToCentimetres(centimetresToRender(cm, scale), scale) - cm) < 1e-9);
     }
+  }
+});
+
+test('#1849 writer geometry decodes the source physical span independently of View', () => {
+  for (const [source, expected] of [
+    [{}, 1200],
+    [{ cell_cm: 2.54 }, 609.6],
+    [{ coordinate_version: 1 }, 240],
+    [{ coordinate_version: 1, cell_cm: 5, snap: 10, zoom: 3 }, 240],
+  ]) {
+    assert.equal(sourcePlanSpanCm(source), expected);
+    assert.equal(sourceRenderUnitsPerCm(source), 1000 / expected);
   }
 });
 

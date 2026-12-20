@@ -374,6 +374,10 @@ is 1/240 of a normalized plan, not a snap step. Wall/column/opening geometry
 receives only a projection into its output frame. Measurements, junction
 limits, writer preflight, opening placement checks and displacement reports
 use physical centimetres, including displacement reports for archived layouts.
+Writer preflight, Optimize, junction limits and roof-window validation decode
+the raw physical span without querying View. The roof-window editor validates
+masonry in the candidate's projected geometry; its legacy cell argument now
+applies only to overlay strokes and belongs to the #1850 rendering follow-up.
 The exact graph stores fractional coordinates and exact host parameters;
 reprojection does not replace them with display-rounded values.
 

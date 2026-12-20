@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "e165b40e6205808577c26ecddf9bdc4e1e4e3d14538bdaf629a9d2b26d59a70e",
+  "matchesSha256": "c35e2e3656aff39dfeddfd49dcc90e608b787d788993d1b13e5114f8355f2f13",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -6877,6 +6877,16 @@
       "kind": "branch",
       "owner": "centimetre-coordinates",
       "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "a3aab2b98b3887e9e4977743",
+      "path": "src/physical-coordinates.ts",
+      "line": 43,
+      "text": "/** Physical span of raw input. A current record never reads its legacy shadow. */",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Explicit older source or presentation adapter; current v1 uses a fixed physical frame."
     },
     {
       "id": "3664d23f722cdaaaa99de161",

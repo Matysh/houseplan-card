@@ -8,8 +8,7 @@
  * unattached layout entries and files are preserved.
  */
 
-import { centimetresPerCell, planLengthToCm } from './physical-coordinates';
-import { viewCoordinateBasis } from './view-coordinate-basis';
+import { centimetresPerCell, planLengthToCm, sourceRenderUnitsPerCm } from './physical-coordinates';
 import { alignAllToGrid, type AlignReport } from './align-grid';
 import { transportOpeningOrientations } from './opening-orientation';
 import { contactPositionExceptions } from './device-contact-maintenance';
@@ -611,7 +610,7 @@ function optimizePlanDraft(
 
     const oldEdges = edgePairs(oldModel.rooms);
     const nextEdges = edgePairs(nextModel.rooms);
-    const unitsPerCm = viewCoordinateBasis(space).sceneUnitsPerCm;
+    const unitsPerCm = sourceRenderUnitsPerCm(space);
     const eps = GRID_PITCH * 0.02;
 
     const sourceZeroWalls: WallEntry[] = (before.wall_segments || [])

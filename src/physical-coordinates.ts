@@ -40,6 +40,16 @@ export function centimetresPerCell(space: unknown, legacyDefault = LEGACY_CELL_C
   return source.coordinate_version === 1 ? 1 : legacyCellCentimetres(source.cell_cm, legacyDefault);
 }
 
+/** Physical span of raw input. A current record never reads its legacy shadow. */
+export function sourcePlanSpanCm(space: unknown): number {
+  return CM_PER_PLAN_UNIT * centimetresPerCell(space);
+}
+
+/** Project source centimetres into the full 1000-unit plan frame, independently of View. */
+export function sourceRenderUnitsPerCm(space: unknown): number {
+  return NORM_W / sourcePlanSpanCm(space);
+}
+
 /** Compatibility projection for old read-only scenes and external/legacy formats. */
 export function centimetresToRender(cm: number, cellCm: number, pitch = GRID_PITCH): number {
   return cm / cellCm * pitch;

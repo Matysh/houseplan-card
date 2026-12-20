@@ -5,7 +5,7 @@
  * uses the same preparation helpers for its renderer, so the safety check
  * cannot quietly drift into a second, simplified geometry algorithm.
  */
-import { viewCoordinateBasis } from './view-coordinate-basis';
+import { sourceRenderUnitsPerCm } from './physical-coordinates';
 import { distToSegment, roomPoly, sharedBoundary } from './logic';
 import { resolveOpenCuts, type OpenSpanEntry } from './open-spans';
 import { swingDoorPositionInBasis } from './opening-symbol-placement';
@@ -128,7 +128,7 @@ export function spacePhysicalGeometryFingerprint(spaceConfig: any): string {
   return contentFingerprint({
     id: spaceConfig?.id ?? spaceConfig?.spaceId ?? '',
     plan_graph: spaceConfig?.plan_graph,
-    unitsPerCm: viewCoordinateBasis(spaceConfig).sceneUnitsPerCm,
+    unitsPerCm: sourceRenderUnitsPerCm(spaceConfig),
     rooms: spaceConfig?.rooms || [],
     walls: spaceConfig?.walls || [],
     wall_segments: spaceConfig?.wall_segments || [],
@@ -299,7 +299,7 @@ export function prepareSpacePhysicalGeometryInputs(
   const wallKeyPitch = GRID_STEP_N;
   const gridPitch = GRID_PITCH;
   const coordScale = NORM_W;
-  const unitsPerCm = viewCoordinateBasis(spaceConfig).sceneUnitsPerCm;
+  const unitsPerCm = sourceRenderUnitsPerCm(spaceConfig);
   const walls = Array.isArray(spaceConfig?.walls)
     ? spaceConfig.walls as WallEntry[] : [];
   const cuts = geometryOpenCuts(spaceConfig, space, gridPitch, coordScale);
