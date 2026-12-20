@@ -43,18 +43,22 @@ try {
       } };
     await window.__hpTest.setServerConfig(config => {
       const space = config.spaces.find(item => item.id === 'f1');
+      // These fractions were authored on a 12 m fixture saved with cell_cm=5.
+      const xy = value => value * 5;
       space.settings = { ...space.settings, show_borders: true, wall_section_height_cm: 105 };
-      space.partitions = [{ id: 'lock-panel', a: [0.18, 0.26], b: [0.85, 0.26], cm: 26 }];
+      space.partitions = [{ id: 'lock-panel', a: [0.18, 0.26].map(xy), b: [0.85, 0.26].map(xy), cm: 26 }];
       space.openings = [
-        { id: 'lock-a', type: 'door', x: 0.36, y: 0.26, angle: 0, length: 0.075, lock: 'lock.front_door',
+        { id: 'lock-a', type: 'door', x: xy(0.36), y: xy(0.26), angle: 0, length: xy(0.075), lock: 'lock.front_door',
           host: { kind: 'partition', id: 'lock-panel', t: (0.36 - 0.18) / 0.67 } },
-        { id: 'lock-b', type: 'door', x: 0.46, y: 0.26, angle: 0, length: 0.075, lock: 'lock.nearby_demo',
+        { id: 'lock-b', type: 'door', x: xy(0.46), y: xy(0.26), angle: 0, length: xy(0.075), lock: 'lock.nearby_demo',
           host: { kind: 'partition', id: 'lock-panel', t: (0.46 - 0.18) / 0.67 } },
       ];
       return config;
     });
     await window.__hpTest.setVolumetricView(true);
+    c._fitAll();
   });
+  await page.waitForFunction(() => !window.__card._cameraTransition.target && !window.__card._screenFitRequest);
   await nativeMarker('lock-a', 'rgb(102, 209, 122)', 'light');
   await nativeMarker('lock-b', 'rgb(240, 65, 12)', 'light');
   const native = await page.evaluate(() => {
@@ -145,6 +149,8 @@ try {
   await page.evaluate(() => window.__hpTest.setVolumetricView(false));
   await page.waitForFunction(() => !!window.__card.renderRoot.querySelector('.oplock:not([data-hp-world])')
     && !window.__card.renderRoot.querySelector('canvas[data-hp-plan-3d]'));
+  await page.evaluate(() => window.__card._fitAll());
+  await page.waitForFunction(() => !window.__card._cameraTransition.target && !window.__card._screenFitRequest);
   await open('lock-a', 'mouse');
   await finish(browser, { nativeOpeningLockRendersAndRetainsSafeInput: true });
 } finally {

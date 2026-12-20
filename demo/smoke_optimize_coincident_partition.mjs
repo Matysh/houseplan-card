@@ -9,24 +9,24 @@ const out = await page.evaluate(async () => {
   const clone = (value) => JSON.parse(JSON.stringify(value));
   const wallHostResolves = (space, opening) => opening.host?.kind === 'wall'
     && (space.wall_segments || []).some((segment) => segment.id === opening.host.id);
-  const sharedX = 0.5;
+  const end = 5, sharedX = end / 2;
   const original = {
     model_version: 7,
     spaces: [{
-      id: 'coincident', title: 'Coincident', view_box: [0, 0, 1, 1], cell_cm: 5,
+      id: 'coincident', title: 'Coincident', coordinate_version: 1, view_box: [0, 0, end, end],
       rooms: [
         { id: 'left', name: 'Left', area: null,
-          poly: [[0, 0], [sharedX, 0], [sharedX, 1], [0, 1]] },
+          poly: [[0, 0], [sharedX, 0], [sharedX, end], [0, end]] },
         { id: 'right', name: 'Right', area: null,
-          poly: [[sharedX, 0], [1, 0], [1, 1], [sharedX, 1]] },
+          poly: [[sharedX, 0], [end, 0], [end, end], [sharedX, end]] },
       ],
       walls: [{
-        key: '500.000000,500.000000@1.5706',
-        a: [sharedX, 0], b: [sharedX, 1], cm: 20,
+        key: '2500.000000,2500.000000@1.5706',
+        a: [sharedX, 0], b: [sharedX, end], cm: 20,
       }],
-      partitions: [{ id: 'redundant', a: [sharedX, 0], b: [sharedX, 1], cm: 20 }],
+      partitions: [{ id: 'redundant', a: [sharedX, 0], b: [sharedX, end], cm: 20 }],
       openings: [{
-        id: 'door', type: 'door', x: 0, y: 0, angle: 0, length: 0.2,
+        id: 'door', type: 'door', x: 0, y: 0, angle: 0, length: 1,
         contact: 'binary_sensor.test_door', lock: 'lock.test_door', flip_h: true,
         host: { kind: 'partition', id: 'redundant', t: 0.5 },
       }],
@@ -39,7 +39,7 @@ const out = await page.evaluate(async () => {
   // coherent wire store. A GET-only rev=3 used to conflict with base rev=1.
   const { createFixtureStore } = await import('/fixture-state.js');
   const store = createFixtureStore(serverConfig, serverLayout, () => {}, {
-    configRevision: card._cfgRev, layoutRevision: card._layoutRev,
+    configRevision: card._cfgRev, layoutRevision: card._layoutRev, coordinateApi: 1,
   });
   const sent = [];
   const baseCall = card.hass.callWS.bind(card.hass);
@@ -99,7 +99,7 @@ const out = await page.evaluate(async () => {
     && applied.openings[0].lock === 'lock.test_door'
     && applied.openings[0].flip_h === true
     && Math.abs(applied.openings[0].x - sharedX) < 1e-9
-    && Math.abs(applied.openings[0].y - 0.5) < 1e-9;
+    && Math.abs(applied.openings[0].y - end / 2) < 1e-9;
   result.applyEnablesUndo = card._canOptimizeUndo === true;
 
   await card._loadFromServer(); await card.updateComplete;
@@ -131,7 +131,7 @@ const out = await page.evaluate(async () => {
   card._setMode('plan'); card._markup = true;
   card._modelCache = null; card.requestUpdate(); await card.updateComplete;
   card._tool = 'wallthick';
-  card._wallThickClick([500, 500]);
+  card._wallThickClick([sharedX * 1000, end * 500]);
   result.thicknessToolSelectsCanonicalWall = !!card._wallDialog;
   card._wallDialog = { ...card._wallDialog, value: '10' };
   card._wallThickApply(false); await card.updateComplete;

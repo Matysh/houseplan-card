@@ -81,7 +81,7 @@ for (const kind of ['state', 'connection', 'user']) {
         const listeners = new Map();
         const server = createFixtureStore(config, { ...original.layout, ...positions }, (event, rev) => {
           for (const callback of listeners.get(event) || []) callback({ event_type: event, data: { rev } });
-        });
+        }, { coordinateApi: 1 });
         const connection = kind === 'connection' ? {
           subscribeEvents: async (callback, event) => {
             if (!listeners.has(event)) listeners.set(event, new Set());
@@ -237,8 +237,7 @@ for (const direction of ['full-to-partial', 'partial-to-full']) {
       const listeners = new Map();
       const store = createFixtureStore(card._serverCfg, card._layout, (event, rev) => {
         for (const callback of listeners.get(event) || []) callback({ event_type: event, data: { rev } });
-      });
-      let backup = null;
+      }, { coordinateApi: 1 });
       window.__892Persistence = { writes: [], reads: [] };
       const connection = {
         subscribeEvents: async (callback, event) => {
@@ -250,24 +249,10 @@ for (const direction of ['full-to-partial', 'partial-to-full']) {
       const wire = { ...original, connection, callWS: async message => {
         const observation = window.__892Persistence;
         if (message.type === 'houseplan/plan/optimize' || message.type === 'houseplan/plan/optimize_undo') {
-          if (message.expected_config_rev !== store.configRev || message.expected_layout_rev !== store.layoutRev)
-            throw Object.assign(new Error('synthetic paired CAS conflict'), { code: 'conflict' });
           observation.writes.push(structuredClone(message));
-          if (message.type === 'houseplan/plan/optimize') {
-            backup = { config: store.handle({ type: 'houseplan/config/get' }).config,
-              layout: store.handle({ type: 'houseplan/layout/get' }).layout };
-            store.pushConfig(message.config); store.pushLayout(message.layout);
-          } else {
-            if (!backup) throw Object.assign(new Error('synthetic undo unavailable'), { code: 'conflict' });
-            store.pushConfig(backup.config); store.pushLayout(backup.layout); backup = null;
-          }
-          return { ok: true, config_rev: store.configRev, layout_rev: store.layoutRev, can_undo: !!backup };
         }
-        if (message.type === 'houseplan/config/get') {
+        if (message.type === 'houseplan/config/get' || message.type === 'houseplan/layout/get')
           observation.reads.push(message.type);
-          return { ...store.handle(message), can_optimize_undo: !!backup, undo_kind: backup ? 'optimize' : null };
-        }
-        if (message.type === 'houseplan/layout/get') observation.reads.push(message.type);
         if (message.type === 'config/device_registry/list') return Object.values(original.devices);
         if (message.type === 'config/entity_registry/list') return Object.values(original.entities);
         if (message.type === 'config_entries/get') return [{ entry_id: 'ce_demo', domain: 'demo', title: 'Synthetic Home' }];

@@ -21,13 +21,13 @@ const out = await page.evaluate(async () => {
   const original = {
     model_version: 6,
     spaces: [{
-      id: 'home', title: 'Home', view_box: [0, 0, 1, 1], cell_cm: 5,
-      rooms: [{ id: 'living', name: 'Living', area: null, poly: [[0, 0], [1, 0], [1, 1], [0, 1]] }],
+      id: 'home', title: 'Home', coordinate_version: 1, view_box: [0, 0, 5, 5],
+      rooms: [{ id: 'living', name: 'Living', area: null, poly: [[0, 0], [5, 0], [5, 5], [0, 5]] }],
     }, {
       // Keep `home` non-final so this fixture proves the normal blocker; the
       // final-space safe-detach exception is covered by #113's lifecycle smoke.
       id: 'space_space_other_deadbeef_cafebabe', title: 'Other',
-      view_box: [0, 0, 1, 1], cell_cm: 5, rooms: [],
+      coordinate_version: 1, view_box: [0, 0, 5, 5], rooms: [],
     }],
     markers: [
       {
@@ -56,49 +56,21 @@ const out = await page.evaluate(async () => {
     'lg_light.removed_group': { s: 'gone', x: 0.5, y: 0.6 },
     'lineage-marker': { s: 'space_other_11111111', x: 0.7, y: 0.8 },
   };
-  let serverConfig = clone(original);
-  let serverLayout = clone(originalLayout);
-  // #896: custom Optimize, GET and ordinary writes use the same saved pair
-  // and exact CAS revisions; detached GET replies cannot update the base store.
+  // Orphan records intentionally have no physical frame. Leave their values
+  // untouched while the available floors use current physical coordinates.
   const { createFixtureStore } = await import('/fixture-state.js');
-  const store = createFixtureStore(serverConfig, serverLayout);
-  let backup = null;
+  const store = createFixtureStore(original, originalLayout, () => {}, { coordinateApi: 1 });
   const calls = [];
   const baseCall = card.hass.callWS.bind(card.hass);
   card.hass = {
     ...card.hass,
     callWS: async (message) => {
-      if (message.type === 'houseplan/plan/optimize') {
-        calls.push(message.type);
-        backup = { config: clone(serverConfig), layout: clone(serverLayout) };
-        serverConfig = clone(message.config);
-        serverLayout = clone(message.layout);
-        return { ok: true, config_rev: store.pushConfig(serverConfig),
-          layout_rev: store.pushLayout(serverLayout), can_undo: true };
-      }
-      if (message.type === 'houseplan/plan/optimize_undo') {
-        calls.push(message.type);
-        serverConfig = clone(backup.config);
-        serverLayout = clone(backup.layout);
-        backup = null;
-        return { ok: true, config_rev: store.pushConfig(serverConfig),
-          layout_rev: store.pushLayout(serverLayout) };
-      }
+      if (message.type === 'houseplan/plan/optimize' || message.type === 'houseplan/plan/optimize_undo') calls.push(message.type);
       if (message.type === 'houseplan/space/delete') {
         calls.push(message.type);
         throw Object.assign(new Error('in use'), { code: 'space_in_use' });
       }
-      const response = store.handle(message);
-      if (response !== undefined) {
-        serverConfig = store.handle({ type: 'houseplan/config/get' }).config;
-        serverLayout = store.handle({ type: 'houseplan/layout/get' }).layout;
-        // #1170 re-reads both authoritative documents after acknowledgement.
-        // This custom endpoint owns its undo backup, not createFixtureStore's.
-        return message.type === 'houseplan/config/get' || message.type === 'houseplan/layout/get'
-          ? { ...response, can_optimize_undo: !!backup, undo_kind: backup ? 'optimize' : null }
-          : response;
-      }
-      return baseCall(message);
+      return store.handle(message) ?? baseCall(message);
     },
   };
   card._config = { ...card._config, language: 'en' };

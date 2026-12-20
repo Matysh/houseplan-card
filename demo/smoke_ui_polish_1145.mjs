@@ -34,9 +34,12 @@ try {
  // Measure real dialog bodies, including the physical dialog incorrectly
  // referenced as wallthick-dlg in the original audit. Seed only input data.
  await page.evaluate(async()=>{
-  await window.__hpTest.setServerConfig(cfg=>{cfg.spaces[0].stairs=[{id:'ui-stair1145',kind:'straight',x:.32,y:.32,length:.2,width:.1,angle:0,direction:'forward'}];});
+  // Preserve the original footprint (384,384 cm; 240×120 cm) in the live plan.
+  await window.__hpTest.setServerConfig(cfg=>{cfg.spaces[0].stairs=[{id:'ui-stair1145',kind:'straight',x:1.6,y:1.6,length:1,width:.5,angle:0,direction:'forward'}];});
   await window.__hpTest.setMode('plan');await window.__hpTest.setTool('select');
+  window.__card._fitAll();
  });
+ await page.waitForFunction(()=>!window.__card._cameraTransition.target&&!window.__card._screenFitRequest);
  await card.locator('[data-hp=stair][data-id=ui-stair1145] .hp-stair-hit').dblclick();await settled();
  const stairs=card.locator('hp-dialog[data-kind=stairs]');await stairs.waitFor({state:'visible'});
  const inspectRows=async(loc,label)=>{

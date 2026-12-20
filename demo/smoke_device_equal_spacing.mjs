@@ -14,6 +14,7 @@
 // продолжается в (700,400). Указатель отпускается в 4 px от точки.
 import { launch, checkAll, finish } from './serve.mjs';
 import { makeLargeHouseFixture } from './fixtures/large-house.mjs';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
 const out = {};
 {
@@ -69,7 +70,12 @@ const out = {};
     // #873 via the real toggle and proves spacing works independently of it.
     await window.__fixtureSpacingOnly();
     const space = c._space;
-    const N = (x, y) => ({ s: space, x: x / 1000, y: y / 1000 });
+    // Keep the 12 m fixture's source-pixel coordinates in the oracles.
+    // Migrate only at the input/observation boundary (60 cm per 50 units).
+    const legacyScale = 5;
+    const sourcePoint = p => p && ({ x: p.x / legacyScale, y: p.y / legacyScale });
+    const sourceLayout = p => p && sourcePoint({ x: p.x * 1000, y: p.y * 1000 });
+    const N = (x, y) => ({ s: space, x: x * legacyScale / 1000, y: y * legacyScale / 1000 });
     // A, B — ряд; C, D — сохранённые; E — новый на автоматическом месте;
     // V1, V2 — вертикаль, F тянется к ней; X — якорь направляющей по другой
     // оси; K — тянется в остальных сценариях. Стоянки — на диагонали: ни одна
@@ -88,7 +94,7 @@ const out = {};
     await quiet();
     const dev = (id) => c._devices.find((d) => d.id === id);
     const marker = (id) => [...sr().querySelectorAll('[data-hp="device"]')].find((el) => el.dataset.id === id);
-    const autoE = c._pos(dev(E));
+    const autoE = sourcePoint(c._pos(dev(E)));
     res.fixtureReady = [A, B, C, D, E, V1, V2, F, X, K].every((id) => dev(id)?.space === space && !!marker(id))
       && c._layout[E] === undefined && c._norm === true;
     // Новый значок стоит на узле, но не на проверяемых линиях.
@@ -99,18 +105,15 @@ const out = {};
     const toClient = (x, y) => {
       const rect = stage().getBoundingClientRect();
       const v = c._viewOr(c._baseVb());
-      return { x: rect.left + ((x - v.x) / v.w) * rect.width, y: rect.top + ((y - v.y) / v.h) * rect.height };
+      return { x: rect.left + ((x * legacyScale - v.x) / v.w) * rect.width, y: rect.top + ((y * legacyScale - v.y) / v.h) * rect.height };
     };
     const fire = (el, type, x, y, pointerId, pointerType = 'mouse') => el.dispatchEvent(new PointerEvent(type, {
       pointerId, pointerType, isPrimary: true, button: 0,
       buttons: ['pointerup', 'pointercancel', 'lostpointercapture'].includes(type) ? 0 : 1,
       clientX: x, clientY: y, bubbles: true, composed: true, cancelable: true,
     }));
-    const stored = (id) => {
-      const p = c._layout[id];
-      return p ? { x: p.x * 1000, y: p.y * 1000 } : null;
-    };
-    const live = (id) => c._livePos(dev(id));
+    const stored = id => sourceLayout(c._layout[id]);
+    const live = id => sourcePoint(c._livePos(dev(id)));
     const at = (p, x, y) => !!p && Math.abs(p.x - x) < 1e-6 && Math.abs(p.y - y) < 1e-6;
     // Видимое: осевая копия слоя на время жеста гасится прозрачностью (#521).
     const visible = (selector) => [...sr().querySelectorAll(selector)].filter((node) => {
@@ -126,7 +129,7 @@ const out = {};
         const rail=group.querySelector('[data-hp="dimension-rail"] line'),style=getComputedStyle(rail);
         const screen=new DOMPoint(+rail.getAttribute('x1'),+rail.getAttribute('y1')).matrixTransform(rail.getScreenCTM());
         const plan=screen.matrixTransform(sr().querySelector('svg.plan-svg').getScreenCTM().inverse());
-        row.gaps.push({a:a[axis==='h'?0:1],b:b[axis==='h'?0:1],across:axis==='h'?plan.y:plan.x,
+        row.gaps.push({a:a[axis==='h'?0:1]/legacyScale,b:b[axis==='h'?0:1]/legacyScale,across:(axis==='h'?plan.y:plan.x)/legacyScale,
           cls:'common-dimension',strokeWidth:style.strokeWidth,paint:`${style.stroke} ${style.strokeWidth} ${style.fill}`});
         const text=group.querySelector('text').textContent;
         const listed=[...sr().querySelectorAll('[data-hp="dimension-list"] div')]
@@ -150,7 +153,8 @@ const out = {};
     const gesture = async (id, to, offPx, { end = 'pointerup', inspect, before } = {}) => {
       await quiet();
       const el = marker(id);
-      const from = toClient(c._pos(dev(id)).x, c._pos(dev(id)).y);
+      const current = sourcePoint(c._pos(dev(id)));
+      const from = toClient(current.x, current.y);
       const t = toClient(to.x, to.y);
       const ex = t.x + offPx[0];
       const ey = t.y + offPx[1];
@@ -194,15 +198,15 @@ const out = {};
     for(let i=0;i<8;i++){sr().querySelector('[data-hp="zoom-out"]').click();await quiet();}
     const smallStart=structuredClone(c._layout[C]);
     const small=await gesture(C,{x:200,y:200},[4,0]);
-    const rawX=200+4/stage().getBoundingClientRect().width*c._viewOr(c._baseVb()).w;
-    res.ac6SmallZoomInputCrossesGridMidpoint=Math.round(rawX/c._gridPitch)*c._gridPitch!==200;
+    const rawX=200*legacyScale+4/stage().getBoundingClientRect().width*c._viewOr(c._baseVb()).w;
+    res.ac6SmallZoomInputCrossesGridMidpoint=Math.abs(Math.round(rawX/c._gridPitch)*c._gridPitch-200*legacyScale)>1e-6;
     res.ac6SmallZoomTargetIsShownAndStored=at(small.preview,200,200)&&at(stored(C),200,200)&&small.hint.length===1;
     const smallWrites=writes.length;
     sr().querySelector('[data-device-position-history="undo"]').click();await idle();
     res.ac6SmallZoomUndoRestoresStart=c._layout[C].x===smallStart.x&&c._layout[C].y===smallStart.y&&c._layout[C].s===smallStart.s;
     sr().querySelector('[data-device-position-history="redo"]').click();await idle();
     res.ac6SmallZoomRedoRestoresShownPoint=at(stored(C),200,200)&&writes.length===smallWrites+2
-      &&at({x:writes.at(-1)?.pos.x*1000,y:writes.at(-1)?.pos.y*1000},200,200);
+      &&at(sourceLayout(writes.at(-1)?.pos),200,200);
     await window.__hpTest.setLayout(layout=>({...layout,[C]:smallStart}));
     sr().querySelector('[data-hp="zoom-fit"]').click();await quiet();
 
@@ -213,7 +217,7 @@ const out = {};
     res.ac1CEqualGaps = Math.abs((stored(C).x - stored(B).x) - (stored(B).x - stored(A).x)) <= 1e-6;
     res.ac1COneWriteOneUndoStep = gC.writes.length === 1 && gC.writes[0].id === C && gC.history === 1
       && gC.writesDuringGesture === 0;
-    res.ac1CWireIsTheShownPoint = at({ x: gC.writes[0]?.pos.x * 1000, y: gC.writes[0]?.pos.y * 1000 }, 200, 200);
+    res.ac1CWireIsTheShownPoint = at(sourceLayout(gC.writes[0]?.pos), 200, 200);
     res.ac4CZeroSettledRendersDuringMoves = gC.settledDuringMoves === 0;
     res.ac4COneGroupTwoGapsABandBC = gapsAre(gC.hint, 'h', [[100, 150], [150, 200]]);
     res.ac4CPaintedLiveAndHidden = gC.hint[0]?.owner === 'live' && gC.hint[0]?.ariaHidden === 'true';
@@ -324,7 +328,7 @@ const out = {};
       const g = await gesture(K, T, [3, 0]);
       const wrote = g.writes[0]?.pos;
       res.ac6MagnetGestureWritesTheShownTarget = g.writes.length === 1 && g.history === 1
-        && at({ x: wrote.x * 1000, y: wrote.y * 1000 }, T.x, T.y) && at(stored(K), T.x, T.y);
+        && at(sourceLayout(wrote), T.x, T.y) && at(stored(K), T.x, T.y);
       const afterDrop = structuredClone(c._layout[K]);
       const writesBefore = writes.length;
       sr().querySelector('[data-device-position-history="undo"]').click();
@@ -345,7 +349,7 @@ const out = {};
       const g = await gesture(K, T, [12, 0], { end: 'escape' });
       res.ac5Zoom1TwelvePxIsNotCaptured = !at(g.preview, T.x, T.y) && g.hint.length === 0;
     }
-    c._applyView(8, T.x, T.y);
+    c._applyView(8, T.x * legacyScale, T.y * legacyScale);
     await c.updateComplete;
     await quiet();
     const fmt50 = '0.600 m'; // 50 render units * 1.2 cm/unit, common three-decimal format
@@ -389,7 +393,8 @@ const out = {};
     for (const pointerType of ['mouse', 'touch']) {
       const before = structuredClone(c._layout[K]);
       const el = marker(K);
-      const from = toClient(c._pos(dev(K)).x, c._pos(dev(K)).y);
+      const current = sourcePoint(c._pos(dev(K)));
+      const from = toClient(current.x, current.y);
       const t = toClient(T.x, T.y);
       const p = ++pointerId;
       fire(el, 'pointerdown', from.x, from.y, p, pointerType);
@@ -428,6 +433,9 @@ const out = {};
     if (n < 2) Object.assign(pos, { x: 0.5 + n * 0.05, y: 0.5 });
     seen.set(pos.s, n + 1);
   }
+  const live = projectViewPlanPair(fixture.config, fixture.layout);
+  fixture.config = structuredClone(live.config);
+  fixture.layout = live.layout;
   Object.assign(out, await page.evaluate(async (fixture) => {
     const res = {};
     const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
@@ -438,7 +446,7 @@ const out = {};
     const hass = { language: 'en', locale: { language: 'en' }, user: { id: 'p', name: 'p', is_admin: true },
       devices: fixture.devices, entities: fixture.entities, areas: fixture.areas, states: fixture.states,
       floors: { one: { floor_id: 'one', name: 'One', level: 0 } },
-      callWS: async (m) => (m.type === 'houseplan/config/get' ? { config: structuredClone(fixture.config), rev: 1, can_write: true }
+      callWS: async (m) => (m.type === 'houseplan/config/get' ? { config: structuredClone(fixture.config), rev: 1, can_write: true, coordinate_api: 1 }
         : m.type === 'houseplan/layout/get' ? { layout: structuredClone(fixture.layout), rev: 1 }
           : m.type === 'config/device_registry/list' ? Object.values(fixture.devices)
             : m.type === 'config/entity_registry/list' ? Object.values(fixture.entities) : { ok: true }),

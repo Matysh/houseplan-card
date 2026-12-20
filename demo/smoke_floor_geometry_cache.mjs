@@ -320,6 +320,13 @@ const res = await page.evaluate(async (fixture) => {
   out.ac2cStartsWithoutAToast = !root().querySelector('[data-hp="toast"]');
   await settled();
   await hp.setTool('resize');
+  // The cache witness needs an on-screen handle, not the previous fit for
+  // the demo floor that was replaced with the physically larger fixture.
+  await card._fitAll();
+  for (let frame=0; frame<180 && (card._cameraTransition.target || card._screenFitRequest); frame++)
+    await new Promise(resolve => requestAnimationFrame(resolve));
+  out.ac2cFitFinished = !card._cameraTransition.target && !card._screenFitRequest;
+  await settled();
   diag.ac2cStored = shown();
   const handle = [...root().querySelectorAll('.rszhandle:not(.rszcorner)')].find((node) =>
     Math.abs(Number(node.getAttribute('cx')) - 2500) < 0.5
@@ -348,6 +355,7 @@ const { ac2cGesture: gesture, ...checks } = res;
 if (gesture) {
   await page.mouse.move(gesture.x, gesture.y);
   await page.mouse.down();
+  checks.ac2cNativeHandleOwnsThePress = await page.evaluate(() => window.__card._resize.dragging);
   await page.mouse.move((gesture.x + gesture.toX) / 2, gesture.y, { steps: 3 });
   await page.mouse.move(gesture.toX, gesture.y, { steps: 3 });
   Object.assign(checks, await page.evaluate(async () => {
