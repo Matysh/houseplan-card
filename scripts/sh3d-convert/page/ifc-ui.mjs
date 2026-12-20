@@ -1,6 +1,7 @@
 import { createIfcEngine } from '../vendor/ifc/engine.mjs';
 import { IFC_WORKER_SOURCE } from './ifc-worker.generated.mjs';
 import { MAX_IFC_BYTES } from '../ifc-errors.mjs';
+import { planLengthFromCm } from '../geometry-runtime.generated.mjs';
 
 /** One worker/model per input. Cancellation invalidates closures and results. */
 export function ifcController({ text, language, onBusy, onResult, onError, onCancel }) {
@@ -73,7 +74,6 @@ export function ifcPreview(document_, level, text) {
     for (const [key, value] of Object.entries(attributes)) el.setAttribute(key, String(value));
     svg.append(el); return el;
   };
-  const cmUnit = space.cell_cm * 240;
   const labels=[];
   for (const room of space.rooms || []) {
     shape('polygon', { points: room.poly.map(p => p.join(',')).join(' '), fill: '#3ea6ff25' });
@@ -82,12 +82,13 @@ export function ifcPreview(document_, level, text) {
   }
   const walls = [...(space.wall_segments || []), ...(space.partitions || [])];
   for (const wall of walls) if (wall.cm > 0) shape('line', { x1: wall.a[0], y1: wall.a[1], x2: wall.b[0], y2: wall.b[1],
-    stroke: '#93a7bf', 'stroke-width': wall.cm / cmUnit, 'stroke-linecap': 'butt' });
+    stroke: '#93a7bf', 'stroke-width': planLengthFromCm(wall.cm), 'stroke-linecap': 'butt' });
   for (const opening of space.openings || []) {
     const a = opening.angle * Math.PI / 180, dx = Math.cos(a) * opening.length / 2, dy = Math.sin(a) * opening.length / 2;
     const wall = walls.find(w => w.id === opening.host?.id);
     shape('line', { x1: opening.x - dx, y1: opening.y - dy, x2: opening.x + dx, y2: opening.y + dy,
-      stroke: opening.type === 'door' ? '#ffb454' : '#3ea6ff', 'stroke-width': Math.max((wall?.cm || 8) / cmUnit, box[2] / 250) });
+      stroke: opening.type === 'door' ? '#ffb454' : '#3ea6ff',
+      'stroke-width': Math.max(planLengthFromCm(wall?.cm || 8), box[2] / 250) });
   }
   for(const {name,centre} of labels) {
     const label=shape('text',{x:centre[0],y:centre[1],'text-anchor':'middle','font-size':box[2]/45,fill:'currentColor',

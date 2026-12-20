@@ -13,7 +13,9 @@
  * conversion refuses, because every vertical coordinate would drift.
  */
 import { EasyInputError, readCard } from './easy-read.mjs';
-import { frameForEasy, makeIds } from './easy-geometry.mjs';
+import { makeIds } from './easy-geometry.mjs';
+import { imageFrame } from './plan-frame.mjs';
+import { planLengthToCm } from './geometry-runtime.generated.mjs';
 import { colorResolver, literalCaption, readingSource, readingToken, stringAt, validEntity } from './easy-style.mjs';
 import { pictureTap } from './picture-actions.mjs';
 import { backgroundFields, noteFields, reportRemainder } from './easy-content.mjs';
@@ -133,7 +135,8 @@ function labelOf(element, id, point, cmPerUnit, notes) {
   const font = element.style?.['font-size'];
   const match = typeof font === 'string' && /^(\d+(?:\.\d+)?|\.\d+)px$/.exec(font.trim());
   const requested = match ? Number(match[1]) * cmPerUnit : NaN;
-  const size = Number.isFinite(requested) && requested >= 0.1 && requested <= 2000 ? requested : 16 * cmPerUnit;
+  const size = Number.isFinite(requested) && requested >= 0.1 && requested <= 2000
+    ? requested : Math.max(0.1, 16 * cmPerUnit);
   if (font !== undefined && size !== requested) notes.push({ code: 'element_font_size_skipped', id });
   notes.push({ code: 'text_metrics_approximate', id });
   return { id, kind: 'text', x: point[0], y: point[1], text, size_cm: size, angle: 0, color: c || '#808080' };
@@ -142,10 +145,12 @@ function labelOf(element, id, point, cmPerUnit, notes) {
 export function convertPicture(text, options = {}) {
   const config = readPicture(text);
   const canvas = pictureCanvas(options);
-  const cmPerUnit = 1;
+  const longSideCm = options.longSideCm;
+  if (longSideCm !== undefined && (!Number.isFinite(longSideCm) || longSideCm <= 0))
+    fail('scale_invalid', 'longSideCm');
   const toolVersion = options.toolVersion || TOOL_VERSION;
   const report = { levels: [], items: [
-    { code: 'scale_default', cmPerUnit, count: 0 },
+    longSideCm === undefined ? { code: 'picture_visual_scale' } : { code: 'picture_physical_scale', longSideCm },
     { code: 'picture_compatibility' },
     { code: 'picture_limits' },
     { code: canvas.measured ? 'picture_size_measured' : options.imageWidth !== undefined ? 'picture_size_manual' : 'picture_size_aspect', width: canvas.width, height: canvas.height },
@@ -160,7 +165,8 @@ export function convertPicture(text, options = {}) {
   const record_ = { id: 'main', title, notes, elements: [], counts: { transferred: 0, partial: 0, skipped: 0 } };
   report.levels.push(record_);
   const floor = { id: 'main', image: config.image };
-  const frame = frameForEasy({ width: canvas.width, height: canvas.height }, [floor], [{ rooms: [], walls: [] }], cmPerUnit);
+  const frame = imageFrame(canvas.width, canvas.height, longSideCm);
+  const textCmPerPixel = planLengthToCm(frame.scale);
   const markers = [], layout = {}, decor = [];
   let lights = 0;
   for (const [index, element] of config.elements.entries()) {
@@ -181,7 +187,7 @@ export function convertPicture(text, options = {}) {
       const projected = frame.point(point);
       reportRemainder(element, [...ELEMENT_FIELDS[type], 'id'], id, notes);
       if (type === 'state-label') {
-        const label = labelOf(element, id, projected, cmPerUnit, notes);
+        const label = labelOf(element, id, projected, textCmPerPixel, notes);
         if (label) decor.push(label);
         continue;
       }
@@ -203,11 +209,11 @@ export function convertPicture(text, options = {}) {
     throw Object.assign(new EasyInputError('picture_nothing_to_convert'), { report });
   }
   if (lights) notes.push({ code: 'picture_lights_hint', count: lights });
-  const space = { id: spaceId, title, cell_cm: frame.cellCm, view_box: frame.viewBox,
+  const space = { id: spaceId, title, view_box: frame.viewBox(),
     rooms: [], walls: [], partitions: [], openings: [], decor, settings: { glow_enabled: true },
     ...backgroundFields({ width: canvas.width, height: canvas.height }, floor, frame, notes) };
   const converted = modernDocument(space, { markers, layout, now: options.now, toolVersion });
   notes.push(...converted.notes);
-  Object.assign(record_, { spaceId, cellCm: frame.cellCm, rooms: 0, walls: 0, openings: 0, devices: markers.length, decor: decor.length });
+  Object.assign(record_, { spaceId, rooms: 0, walls: 0, openings: 0, devices: markers.length, decor: decor.length });
   return { documents: [converted.document], report };
 }

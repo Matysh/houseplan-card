@@ -1,6 +1,6 @@
 import { EasyInputError } from './easy-read.mjs';
-import { wallKey } from './geometry-runtime.generated.mjs';
-import { CELL_LADDER, GRID_N, TARGET_EXTENT } from './units.mjs';
+import { GRID_STEP_N, wallKey } from './geometry-runtime.generated.mjs';
+import { physicalFrame, SourceFrameError } from './plan-frame.mjs';
 import { booleanAt } from './easy-style.mjs';
 
 const EPS = 1e-8;
@@ -152,8 +152,10 @@ export function readFloorGeometry(floor, { ids, cmPerUnit, notes }) {
   return { rooms, walls: atomizeSourceWalls(walls) };
 }
 
-export function frameForEasy(config, floors, geometry, cmPerUnit) {
-  const points = geometry.flatMap(g => [...g.rooms.flatMap(r => r.poly), ...g.walls.flatMap(w => [w.a, w.b])]);
+export const floorPoints = ({ rooms, walls }) => [...rooms.flatMap(r => r.poly), ...walls.flatMap(w => [w.a, w.b])];
+
+export function easyFloorPoints(config, floors, geometry) {
+  const points = geometry.flatMap(floorPoints);
   for (const floor of floors) {
     for (const key of ['items', 'texts', 'openings', 'furniture']) for (const item of floor[key] || []) {
       const x = numberAt(item.x, `${key}.${item.id}.x`), y = numberAt(item.y, `${key}.${item.id}.y`);
@@ -178,20 +180,18 @@ export function frameForEasy(config, floors, geometry, cmPerUnit) {
   if (!points.length) fail('easy_nothing_to_convert', '$');
   if (points.every(p => distance(p, points[0]) <= EPS))
     points.push([0, 0], [config.width ?? 1000, config.height ?? 600]);
-  const minX = Math.min(...points.map(p => p[0])), minY = Math.min(...points.map(p => p[1]));
-  const maxX = Math.max(...points.map(p => p[0])), maxY = Math.max(...points.map(p => p[1]));
-  const extent = Math.max(maxX - minX, maxY - minY) * cmPerUnit;
-  if (!(extent > 0 && Number.isFinite(extent))) fail('easy_invalid_size', 'bounds');
-  const cellCm = CELL_LADDER.find(cell => cell * GRID_N * TARGET_EXTENT >= extent) ?? CELL_LADDER.at(-1);
-  const scale = cmPerUnit / (cellCm * GRID_N);
-  if (!Number.isFinite(scale) || Math.max(maxX - minX, maxY - minY) * scale > 4999)
+  return points;
+}
+
+export function frameForEasy(config, floors, geometry, cmPerUnit) {
+  try {
+    const frame = physicalFrame(easyFloorPoints(config, floors, geometry), cmPerUnit);
+    frame.viewBox();
+    return frame;
+  } catch (error) {
+    if (!(error instanceof SourceFrameError)) throw error;
     fail('easy_invalid_size', 'bounds');
-  const shiftX = (1 - (maxX - minX) * scale) / 2 - minX * scale;
-  const shiftY = (1 - (maxY - minY) * scale) / 2 - minY * scale;
-  const point = p => [round(p[0] * scale + shiftX), round(p[1] * scale + shiftY)];
-  return { cellCm, scale, point, size: value => round(value * scale),
-    viewBox: [...point([minX, minY]).map(v => round(v - 0.02)),
-      round((maxX - minX) * scale + 0.04), round((maxY - minY) * scale + 0.04)] };
+  }
 }
 
 /** Remove only contour-covered intervals, never an independent remainder. */
@@ -202,7 +202,7 @@ export function projectFloorGeometry(geometry, frame, ids) {
   for (const source of geometry.walls) {
     const a = frame.point(source.a), b = frame.point(source.b);
     if (distance(a, b) <= EPS) fail('easy_zero_wall', source.id);
-    if (source.cm > 0) walls.push({ key: wallKey(a, b, 1 / GRID_N), a, b, cm: source.cm });
+    if (source.cm > 0) walls.push({ key: wallKey(a, b, GRID_STEP_N), a, b, cm: source.cm });
     const covered = contours.filter(([c, d]) => onLine(c, a, b) && onLine(d, a, b)).map(([c, d]) =>
       [Math.max(0, Math.min(projection(c, a, b), projection(d, a, b))), Math.min(1, Math.max(projection(c, a, b), projection(d, a, b)))])
       .filter(([lo, hi]) => hi - lo > EPS).sort((x, y) => x[0] - y[0]);

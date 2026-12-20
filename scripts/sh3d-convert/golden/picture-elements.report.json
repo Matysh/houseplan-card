@@ -238,7 +238,6 @@
         "skipped": 5
       },
       "spaceId": "picture-1",
-      "cellCm": 10,
       "rooms": 0,
       "walls": 0,
       "openings": 0,
@@ -248,9 +247,7 @@
   ],
   "items": [
     {
-      "code": "scale_default",
-      "cmPerUnit": 1,
-      "count": 0
+      "code": "picture_visual_scale"
     },
     {
       "code": "picture_compatibility"

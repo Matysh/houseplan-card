@@ -52,7 +52,7 @@ test('#937 full Easy conversion carries bindings, area, values, decor, backgroun
   const sofa = space.decor.find(d => d.symbol === 'sofa');
   assert(sofa); assert.equal(sofa.angle, 90);
   const framePoint = layout[config.markers[0].id];
-  const sourceScale = 1.125 / (space.cell_cm * 240);
+  const sourceScale = 1.125 / 240;
   assert(Math.abs((sofa.x + sofa.w / 2) - framePoint.x - 100 * sourceScale) < 1e-8);
   assert(space.decor.some(d => d.kind === 'rect'));
   assert(space.decor.some(d => d.text === 'Power {sensor.power:current}'));
@@ -70,8 +70,9 @@ test('#937 multiple floors share one automatic scale and frame; bad floor cannot
   ] }), fixed);
   assert.equal(result.documents.length, 2); assert(result.report.levels[2].skipped);
   const [a, b] = result.documents.map(doc => doc.payload.config.spaces[0]);
-  assert.equal(a.cell_cm, b.cell_cm); assert.deepEqual(a.view_box, b.view_box);
-  assert(Math.abs(b.partitions[0].a[1] - a.partitions[0].a[1] - 500 / (a.cell_cm * 240)) < 1e-8);
+  assert.equal(a.coordinate_version, 1); assert.equal(b.coordinate_version, 1);
+  assert(Math.abs(b.partitions[0].a[1] - a.partitions[0].a[1] - 500 / 240) < 1e-8);
+  assert(Math.abs(b.view_box[1] - a.view_box[1] - 500 / 240) < 1e-8);
   assert.equal(result.report.items[0].code, 'scale_default');
   assert.deepEqual(result, convertEasy(card({ floors: [
     { id: 'first', walls: [wall] }, { id: 'second', walls: [{ ...wall, y1: 500, y2: 500 }] },
@@ -117,7 +118,20 @@ test('#937 point-only floor remains transferable without inventing a room, long 
   assert.equal(single.payload.config.markers.length, 1);
   const strip = convertEasy(card({ items: [{ entity: 'light.strip', x: 20, y: 30, glow: true, stripLength: 2000 }] }), fixed).documents[0];
   const space = strip.payload.config.spaces[0];
-  assert(space.led_strips[0].points.every(p => p.every(value => value > 0 && value < 1)));
+  const [a, b] = space.led_strips[0].points, [x, y, w, h] = space.view_box;
+  assert(Math.abs(Math.hypot(b[0] - a[0], b[1] - a[1]) * 240 - 2000) < 1e-5);
+  assert([a, b].every(p => p[0] > x && p[0] < x + w && p[1] > y && p[1] < y + h));
+});
+
+test('#1853 manual Easy scale is applied to geometry, content, and report once', () => {
+  const text = card({ walls: [wall], texts: [{ id: 'measure', x: 200, y: 1, size: 12, text: 'Measure' }] });
+  const manual = convertEasy(text, { ...fixed, cmPerSourceUnit: 1.3125 });
+  const space = manual.documents[0].payload.config.spaces[0], edge = space.partitions[0];
+  assert(Math.abs((edge.b[0] - edge.a[0]) * 240 - (wall.x2 - wall.x1) * 1.3125) < 1e-5);
+  assert.equal(space.decor[0].size_cm, 15.75);
+  assert.deepEqual(manual.report.items[0], { code: 'scale_manual', cmPerUnit: 1.3125, count: 0 });
+  for (const cmPerSourceUnit of [0, -1, Infinity, NaN])
+    assert.throws(() => convertEasy(text, { ...fixed, cmPerSourceUnit }), e => e.code === 'scale_invalid');
 });
 
 test('#937 public-source and full-content goldens are actual converter/CLI output, including the loss reports', () => {
@@ -128,7 +142,7 @@ test('#937 public-source and full-content goldens are actual converter/CLI outpu
     result.documents.forEach((document, index) => assert.deepEqual(document,
       JSON.parse(readFileSync(new URL(`golden/${stem}.space-${index + 1}.json`, base)))));
     assert.deepEqual(result.report, JSON.parse(readFileSync(new URL(`golden/${stem}.report.json`, base))));
-    const cli = spawnSync(process.execPath, ['scripts/sh3d-convert/cli.mjs', '--format', 'easy',
+    const cli = spawnSync(process.execPath, ['scripts/sh3d-convert/cli.mjs', '--format', 'easy', '--target', 'current',
       `scripts/sh3d-convert/fixtures/${stem}.json`], { encoding: 'utf8' });
     assert.equal(cli.status, 0, cli.stderr); assert.deepEqual(JSON.parse(cli.stdout), result.documents);
   }

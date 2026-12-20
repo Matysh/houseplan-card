@@ -4,7 +4,6 @@
       "id": "level0",
       "title": "Первый этаж",
       "spaceId": "sh3d-1-level-1",
-      "cellCm": 5,
       "rooms": 2,
       "walls": 7,
       "openings": 2,

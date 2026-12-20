@@ -136,7 +136,6 @@
         }
       ],
       "spaceId": "easy-1",
-      "cellCm": 5,
       "rooms": 2,
       "walls": 11,
       "openings": 6,
@@ -163,7 +162,6 @@
         }
       ],
       "spaceId": "easy-2",
-      "cellCm": 5,
       "rooms": 0,
       "walls": 7,
       "openings": 2,

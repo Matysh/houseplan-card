@@ -26,6 +26,7 @@ const arithmetic = new Set([
   ts.SyntaxKind.AsteriskAsteriskEqualsToken, ts.SyntaxKind.SlashEqualsToken, ts.SyntaxKind.PercentEqualsToken,
 ]);
 const help = {
+  'converter-cell-write': 'Only the named wire adapter may emit the fixed historical cell shadow.',
   'stored-cell': 'Resolve the historical unit at a named compatibility boundary.',
   'legacy-resolver': 'Use the fixed centimetre conversion in working geometry.',
   'legacy-default': 'Do not default working geometry to a historical five-centimetre cell.',
@@ -54,6 +55,7 @@ function unitOutputContracts(exceptions) {
 export function scanTypeScript(text, file, exceptions = []) {
   const tree = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const out = [];
+  const converter = file.startsWith('scripts/sh3d-convert/');
   const {memberCalls, getters} = unitOutputContracts(exceptions);
   const fork = (parent, outer = null) => ({
     keys: new Map(parent.keys), taint: new Set(parent.taint), calls: new Set(parent.calls),
@@ -157,6 +159,13 @@ export function scanTypeScript(text, file, exceptions = []) {
       || ts.isElementAccessExpression(node) && value(node.argumentExpression) === 'cell_cm'
       || ts.isBindingElement(node) && ((node.propertyName ?? node.name).getText(tree) === 'cell_cm'
        || value(node.propertyName) === 'cell_cm')) report('stored-cell');
+    if (converter && (ts.isPropertyAssignment(node) && (nameOf(node.name) || value(node.name)) === 'cell_cm'
+        || ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken
+          && memberAccess(node.left) && callee(node.left) === 'cell_cm')) {
+      // Only a literal shadow is eligible for the named wire exception.
+      const input = ts.isPropertyAssignment(node) ? node.initializer : node.right;
+      report(ts.isNumericLiteral(input) && input.text === '1' ? 'converter-cell-write' : 'stored-cell');
+    }
     if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
       const name = callee(node.expression), args = node.arguments ?? [];
       if (calls.has(name) || exportedCall(node.expression)) report('legacy-resolver');
@@ -217,10 +226,10 @@ export function checkCoordinateBoundaries(findings, policy) {
   return errors;
 }
 
-function files(directory, suffix) {
+function files(directory, suffixes, excluded = new Set(['__pycache__'])) {
   return readdirSync(directory, { withFileTypes: true }).flatMap(item =>
-    item.isDirectory() && item.name !== '__pycache__' ? files(join(directory, item.name), suffix)
-      : item.isFile() && item.name.endsWith(suffix) && !item.name.includes('.generated.')
+    item.isDirectory() && !excluded.has(item.name) ? files(join(directory, item.name), suffixes, excluded)
+      : item.isFile() && suffixes.some(suffix => item.name.endsWith(suffix)) && !item.name.includes('.generated.')
         ? [join(directory, item.name)] : []);
 }
 
@@ -233,8 +242,11 @@ function readPolicy() {
 export function scanCoordinateWorkspace(root = resolve(here, '..'), exceptions = readPolicy()) {
   const name = path => relative(root, path).replaceAll('\\', '/');
   const read = path => readFileSync(path, 'utf8');
-  return [...files(join(root, 'src'), '.ts').flatMap(path => scanTypeScript(read(path), name(path), exceptions)),
-    ...scanPython(files(join(root, 'custom_components/houseplan'), '.py').map(path => ({
+  const frontend = [...files(join(root, 'src'), ['.ts']),
+    ...files(join(root, 'scripts/sh3d-convert'), ['.ts', '.mjs', '.js'],
+      new Set(['.build', 'dist', 'vendor', 'node_modules', 'fixtures', 'golden']))];
+  return [...frontend.flatMap(path => scanTypeScript(read(path), name(path), exceptions)),
+    ...scanPython(files(join(root, 'custom_components/houseplan'), ['.py']).map(path => ({
       file: name(path), source: read(path),
     })))];
 }
@@ -249,6 +261,6 @@ if (isMainModule(import.meta.url)) {
   else {
     const errors = guardCoordinateWorkspace();
     if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }
-    else console.log('Coordinate boundary: TypeScript and Python checked; all exceptions matched');
+    else console.log('Coordinate boundary: product and converter sources checked; all exceptions matched');
   }
 }

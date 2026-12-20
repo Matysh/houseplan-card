@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "exceptions": [
+    {"file":"scripts/sh3d-convert/output.mjs","scope":"currentCoordinateSpace","rule":"converter-cell-write","reason":"Emit the literal 1 cm compatibility shadow required by older House Plan readers; the converter never reads it back."},
     {"file":"custom_components/houseplan/core/archive_conformance.py","scope":"run_archives","rule":"stored-cell","count":2,"reason":"Reports preserve the original source frame for archived diagnostics; reports never authorize writes."},
     {"file":"custom_components/houseplan/core/archive_conformance.py","scope":"run_archives","rule":"variable-geometry-unit","count":3,"reason":"Reports preserve the original source frame for archived diagnostics; reports never authorize writes."},
     {"file":"custom_components/houseplan/core/config_migrations.py","scope":"_scalars_v1","rule":"legacy-resolver","count":1,"reason":"Historical input decoding before the canonical coordinate frame is constructed; old dimensions must still be read."},

@@ -1,8 +1,9 @@
 import { readIfc } from './ifc-model.mjs';
 import { IfcError } from './ifc-errors.mjs';
 import { alignIfcRoom, joinIfcAxes } from './ifc-geometry.mjs';
-import { atomizeSourceWalls, frameForEasy, makeIds, projectFloorGeometry } from './easy-geometry.mjs';
+import { atomizeSourceWalls, floorPoints, makeIds, projectFloorGeometry } from './easy-geometry.mjs';
 import { modernDocument, MIN_CURRENT_HOUSEPLAN } from './output.mjs';
+import { physicalFrame } from './plan-frame.mjs';
 import { distance, project } from './ifc-math.mjs';
 
 const counts = items => Object.fromEntries(['floor', 'wall', 'room', 'door', 'window'].map(kind => [kind, items.filter(e => e.kind === kind).length]));
@@ -69,7 +70,8 @@ export function convertIfcModel(model, options = {}) {
   const frames = new Map();
   for (const building of new Set(candidates.map(c => c.floor.buildingId))) {
     const members = candidates.filter(c => c.floor.buildingId === building);
-    try { frames.set(building, frameForEasy({}, [], members.map(c => c.geometry), 100)); }
+    // The IFC reader resolves source units into metres before producing elements.
+    try { frames.set(building, physicalFrame(members.flatMap(c => floorPoints(c.geometry)), 100)); }
     catch(error) {
       for(const member of members){member.record.skipped='ifc_floor_refused';member.record.notes.push({code:'ifc_floor_refused',detail:error.code||error.message});}
     }
@@ -107,7 +109,7 @@ export function convertIfcModel(model, options = {}) {
         if (entity.reason) notesPush(record, entity, entity.reason);
       }
       const spaceId = `ifc-${floor.id}`;
-      const converted = modernDocument({ id: spaceId, title: floor.title, cell_cm: frame.cellCm, view_box: frame.viewBox,
+      const converted = modernDocument({ id: spaceId, title: floor.title, view_box: frame.viewBox(floorPoints(geometry)),
         rooms: projected.rooms.map(r => ({ id: r.id, name: r.name, poly: r.poly })), walls: projected.walls,
         partitions: projected.partitions, openings, settings: { show_borders: true } }, { planOnly: true, now: options.now, toolVersion: report.toolVersion });
       for (const item of converted.notes) {
@@ -131,7 +133,7 @@ export function convertIfcModel(model, options = {}) {
         }
         if (shapes.length) record.previewSources.push({ sourceId: entity.sourceId, shapes });
       }
-      Object.assign(record, { spaceId, cellCm: frame.cellCm, rooms: output.rooms?.length || 0,
+      Object.assign(record, { spaceId, rooms: output.rooms?.length || 0,
         walls: (output.wall_segments?.length || 0) + (output.partitions?.length || 0), openings: output.openings?.length || 0 });
       record.partial = record.notes.length > 0;
       const floorEntity = owned.find(e => e.kind === 'floor');

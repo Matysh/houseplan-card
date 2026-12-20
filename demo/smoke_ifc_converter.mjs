@@ -42,6 +42,7 @@ try{
   await page.locator('#ifc-catalog .primary').click();await page.locator('#result').waitFor({state:'visible'});
   assert.equal(await page.locator('svg.ifc-preview').count(),1);
   assert.match(await page.locator('#levels').innerText(),/Partially converted/);
+  await page.locator('#download-target').selectOption('current');
   const downloadEvent=page.waitForEvent('download');await page.locator('#levels .primary').click();
   const download=await downloadEvent,document=JSON.parse(readFileSync(await download.path(),'utf8'));
   const expected=await convertIfc(ifcFixture({twoFloors:true,junctions:true}),{floorIds:[selectedId],now:document.created_at,toolVersion:'plan-convert 0.2',language:'en'});

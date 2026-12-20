@@ -20,7 +20,8 @@ test('#1458 synthetic rooms, T/X junctions, walls and void/fill hosts survive', 
   assert.deepEqual(result.documents[0].transfer,{plan_only:true});
   assert.equal(s.rooms.length,2); assert.equal(s.openings.length,2);
   assert.ok(s.partitions.length>=4);
-  const cmUnit=s.cell_cm*240;
+  assert.equal(s.coordinate_version, 1);
+  const cmUnit = 240;
   const west=s.rooms.find(r=>r.name==='West'),east=s.rooms.find(r=>r.name==='East');
   near((Math.max(...west.poly.map(p=>p[0]))-Math.min(...west.poly.map(p=>p[0])))*cmUnit/100,4);
   near(Math.max(...west.poly.map(p=>p[0])),Math.min(...east.poly.map(p=>p[0])),1e-9);
@@ -54,7 +55,7 @@ test('#1458 choosing a floor preserves the building frame and document identity'
   const all=await convertIfc(bytes,options),id=all.report.levels[1].id;
   const selected=await convertIfc(bytes,{...options,floorIds:[id]});
   assert.equal(selected.documents.length,1);assert.deepEqual(selected.documents[0],all.documents[1]);
-  assert.equal(all.report.levels[0].cellCm,all.report.levels[1].cellCm);
+  assert(all.report.levels.every(level => !Object.hasOwn(level, 'cellCm')));
 });
 
 test('#1458 low walls stay on their own storey, spanning walls reach actual additional levels',async()=>{
@@ -76,7 +77,7 @@ test('#1458 an upper storey containing only spanning walls is still a real edita
   assert.equal(result.documents.length,2);
   const upper=result.documents[1].payload.config.spaces[0];
   assert.equal(upper.title,'Upper');assert.equal(upper.rooms.length,0);assert.equal(upper.partitions.length,7);
-  near(upper.partitions.reduce((sum,w)=>sum+Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1])*upper.cell_cm*240/100,0),28);
+  near(upper.partitions.reduce((sum,w)=>sum+Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1])*240/100,0),28);
 });
 
 test('#1458 unsupported spanning walls cannot become fictitious open room boundaries upstairs',async()=>{
@@ -155,7 +156,7 @@ test('#1458 reflected placements keep walls and their door/window together throu
   const s=space(await convertIfc(bytes,options));assert.equal(s.rooms.length,2);assert.equal(s.openings.length,2);
   for(const o of s.openings){
     const host=[...s.wall_segments,...s.partitions].find(w=>w.id===o.host.id);assert.ok(host);
-    near(o.length*s.cell_cm*240/100,o.type==='door'?.9:1.2);
+    near(o.length*240/100,o.type==='door'?.9:1.2);
     const dx=host.b[0]-host.a[0],dy=host.b[1]-host.a[1];
     near(Math.abs(dx*(o.y-host.a[1])-dy*(o.x-host.a[0]))/Math.hypot(dx,dy),0,1e-8);
   }

@@ -216,3 +216,18 @@ class Decoder {
   const rule = { file, scope: 'Decoder.constructor', rule: 'stored-cell', reason: 'Archived DTO entry' };
   assert.match(checkCoordinateBoundaries(rows, [rule]).join('\n'), /Decoder\.draw/);
 });
+
+test('converter output may only write a literal shadow in its named adapter', () => {
+  const file = 'scripts/sh3d-convert/output.mjs', rule = 'converter-cell-write';
+  const policy = [{ file, rule, scope: 'wire', reason: 'One fixed shadow at the old import boundary' }];
+  const valid = 'function wire() { return { cell_cm: 1 }; }';
+  assert.deepEqual(checkCoordinateBoundaries(scanTypeScript(valid, file), policy), []);
+  const invalid = scanTypeScript(`${valid}
+    function scaled(cell) { return { ['cell_cm']: cell }; }
+    function preview(space) { return 240 * space.cell_cm; }
+    function stray() { return { cell_cm: 1 }; }`, file);
+  const errors = checkCoordinateBoundaries(invalid, policy).join('\n');
+  assert.match(errors, /scaled.*stored-cell/);
+  assert.match(errors, /preview.*variable-geometry-unit/);
+  assert.match(errors, /stray.*converter-cell-write/);
+});

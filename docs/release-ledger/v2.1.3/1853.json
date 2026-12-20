@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1853,
+  "baseStable": "v2.1.3",
+  "category": "major",
+  "rationale": "Unifies the geometry and dimensions of newly converted floors across all four external formats.",
+  "summary": {
+    "ru": "Конвертер сохраняет размеры и взаимное положение этажей в одной системе координат. Для прежних версий остаётся совместимая выгрузка.",
+    "en": "The converter preserves floor measurements and alignment in one coordinate system. A compatible download remains available for earlier versions."
+  }
+}

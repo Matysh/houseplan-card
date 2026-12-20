@@ -32,7 +32,7 @@ test('#1022 fixture golden is the actual converter and CLI output, report includ
   assert.equal(result.documents.length, 1);
   assert.deepEqual(result.documents[0], JSON.parse(readFileSync(new URL('golden/picture-elements.space-1.json', base))));
   assert.deepEqual(result.report, JSON.parse(readFileSync(new URL('golden/picture-elements.report.json', base))));
-  const cli = spawnSync(process.execPath, ['scripts/sh3d-convert/cli.mjs', '--format', 'picture', '--width', '1600', '--height', '1000',
+  const cli = spawnSync(process.execPath, ['scripts/sh3d-convert/cli.mjs', '--format', 'picture', '--target', 'current', '--width', '1600', '--height', '1000',
     'scripts/sh3d-convert/fixtures/picture-elements.yaml'], { encoding: 'utf8' });
   assert.equal(cli.status, 0, cli.stderr); assert.deepEqual(JSON.parse(cli.stdout), result.documents);
   const refused = spawnSync(process.execPath, ['scripts/sh3d-convert/cli.mjs', '--format', 'picture',
@@ -69,7 +69,23 @@ test('#1022 image proportions are never guessed', () => {
   assert.deepEqual(pictureCanvas({ imageWidth: 800, imageHeight: 600, imageMeasured: true }), { width: 800, height: 600, measured: true });
   const { report } = convertPicture(card([{ type: 'state-icon', entity: 'light.a', ...at(1, 1) }]), { ...fixed, aspect: 2 });
   assert.deepEqual(report.items.find(item => item.code === 'picture_size_aspect'), { code: 'picture_size_aspect', width: 1000, height: 500 });
-  assert.ok(report.items.some(item => item.code === 'scale_default' && item.cmPerUnit === 1));
+  assert.deepEqual(report.items.find(item => item.code === 'picture_visual_scale'), { code: 'picture_visual_scale' });
+});
+
+test('#1853 Picture uses a nominal square side, or a chosen physical size, without moving percentages', () => {
+  const source = card([{ type: 'state-icon', entity: 'light.a', ...at(31.125, 70.5) },
+    { type: 'state-label', entity: 'sensor.a', style: { left: '50%', top: '25%', 'font-size': '20px' } }]);
+  const fallback = convertPicture(source, measured).documents[0];
+  const result = convertPicture(source, { ...measured, longSideCm: 720 });
+  const physical = result.documents[0], space = physical.payload.config.spaces[0];
+  assert.equal(fallback.payload.config.spaces[0].plan_scale_x, 1);
+  assert.equal(space.plan_scale_x, 3);
+  assert.equal(space.decor[0].size_cm, 9);
+  assert.deepEqual(result.report.items[0], { code: 'picture_physical_scale', longSideCm: 720 });
+  for (const [actual, expected] of relative(physical, physical.payload.config.markers[0].id)
+    .map((item, index) => [item, [0.31125, 0.705][index]]))
+    assert.ok(Math.abs(actual - expected) < 1e-8);
+  assert.throws(() => convertPicture(source, { ...measured, longSideCm: -1 }), e => e.code === 'scale_invalid');
 });
 
 test('#1022 element kinds: icons become devices, badges carry the value, labels become live text', () => {

@@ -8,12 +8,20 @@ export const CONVERTER_LIMITS = Object.freeze({"MAX_ROOMS":400,"MAX_MARKERS":200
  */
 const NORM_W = 1000;
 const CANVAS_LIMIT = 5_000_000;
+const GRID_N = 240;
+const GRID_STEP_N = 1 / GRID_N;
 /** Existing persisted-coordinate noise allowance, measured in lattice steps. */
 const LATTICE_NOISE_STEPS = 1e-4;
 
 /** The persisted plan span in centimetres. These conversions never snap. */
 const CM_PER_PLAN_UNIT = 240;
 const RENDER_UNITS_PER_CM = NORM_W / CM_PER_PLAN_UNIT;
+function planLengthFromCm(cm) {
+    return cm / CM_PER_PLAN_UNIT;
+}
+function planLengthToCm(distance) {
+    return distance * CM_PER_PLAN_UNIT;
+}
 const LEGACY_CELL_CM = 5;
 /** Only unversioned documents interpret a legacy cell size. */
 function legacyCellCentimetres(value, fallback = LEGACY_CELL_CM) {
@@ -6529,4 +6537,4 @@ const FURNITURE = GENERATED_FURNITURE_CATALOG.map((symbol) => ({
 }));
 new Map(FURNITURE.map((s) => [s.id, s]));
 
-export { FURNITURE, WALL_SEGMENT_MODEL_VERSION, canonicalizeConfigGeometryInPlace, commitWallSegmentModel, wallKey };
+export { COORDINATE_FACTOR, FURNITURE, GRID_STEP_N, WALL_SEGMENT_MODEL_VERSION, canonicalizeConfigGeometryInPlace, canonicalizeLatticeCoordinate, canonicalizeNumber, commitWallSegmentModel, planLengthFromCm, planLengthToCm, wallKey };

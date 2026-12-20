@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 import { readSh3d, parseHomeXml, openingKind } from '../scripts/sh3d-convert/sh3d.mjs';
 import {
-  ConvertError, MODEL_VERSION, canonicalizeLattice, convertHome, pickCellCm, wallKey,
+  ConvertError, MODEL_VERSION, canonicalizeLattice, convertHome, wallKey,
 } from '../scripts/sh3d-convert/convert.mjs';
 import { XmlError, parseXml } from '../scripts/sh3d-convert/xml.mjs';
 import { ZipError, readZipEntry } from '../scripts/sh3d-convert/zip.mjs';
@@ -67,9 +67,7 @@ test('#446 проём кладётся на ребро, а угол берётс
   assert.equal(door.x, 0.5, 'дверь на общей стене x=0.5');
   assert.ok(Math.abs(Math.abs(door.angle) - 90) < 1e-9, `вертикальное ребро → ±90°, а не ${door.angle}`);
   assert.equal(window.angle, 0, 'горизонтальное ребро → 0°');
-  assert.ok(door.length > 0 && door.length < 0.34, 'длина в нормализованных единицах');
-  // 90 см при клетке 5 см: 90 / (5 * 240) = 0.075
-  assert.equal(door.length, 0.075);
+  assert.equal(door.length, 90 / 240, 'дверь 90 см в фиксированной системе');
 });
 
 test('#446 уровни разъезжаются по документам, несжатый zip читается', async () => {
@@ -186,9 +184,24 @@ test('#446 порты серверных формул совпадают с пи
     '0.500000,0.500000@1.5706');
   assert.equal(canonicalizeLattice(0.2499999), 0.25);
   assert.equal(canonicalizeLattice(0.123456789012), 0.123456789);
-  assert.equal(pickCellCm(600), 5);
-  assert.equal(pickCellCm(2400), 20);
   assert.equal(openingKind({ catalogId: 'eTeks#fixedWindow85x123', name: '' }), 'window');
   assert.equal(openingKind({ catalogId: 'eTeks#doorFrame', name: 'Дверь' }), 'door');
   assert.equal(openingKind({ catalogId: '', name: 'Окно в сад' }), 'window');
+});
+
+test('#1853 SH3D keeps fractional geometry and XY registration across levels', () => {
+  const home = parseHomeXml(`<home name="Two levels" unit="centimeter">
+    <level id="l1" name="One" height="250" elevation="0" elevationIndex="0"/>
+    <level id="l2" name="Two" height="250" elevation="250" elevationIndex="1"/>
+    <wall id="one" level="l1" xStart="1.25" xEnd="1001.625" yStart="2.125" yEnd="2.125" thickness="13.75"/>
+    <wall id="two" level="l2" xStart="21.625" xEnd="1022" yStart="62.375" yEnd="62.375" thickness="13.75"/>
+  </home>`);
+  const [a, b] = convertHome(home, { now: NOW }).documents.map(doc => doc.payload.config.spaces[0]);
+  assert.equal(a.coordinate_version, 1);
+  assert.equal(b.coordinate_version, 1);
+  const cm = (n, expected) => assert.ok(Math.abs(n * 240 - expected) < 1e-5, `${n * 240} != ${expected}`);
+  cm(a.partitions[0].b[0] - a.partitions[0].a[0], 1000.375);
+  cm(b.partitions[0].a[0] - a.partitions[0].a[0], 20.375);
+  cm(b.partitions[0].a[1] - a.partitions[0].a[1], 60.25);
+  assert.equal(a.partitions[0].cm, 13.75);
 });

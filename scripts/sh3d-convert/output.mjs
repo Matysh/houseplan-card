@@ -1,12 +1,16 @@
 /** The same current-model envelope for browser and CLI, not a second writer. */
-import { commitWallSegmentModel, WALL_SEGMENT_MODEL_VERSION, CONVERTER_LIMITS as LIMITS } from './geometry-runtime.generated.mjs';
+import { COORDINATE_FACTOR, canonicalizeNumber, commitWallSegmentModel, WALL_SEGMENT_MODEL_VERSION, CONVERTER_LIMITS as LIMITS } from './geometry-runtime.generated.mjs';
 
 export const CURRENT_MODEL_VERSION = WALL_SEGMENT_MODEL_VERSION;
 export const MAX_OUTPUT_BYTES = 32 * 1024 * 1024;
 export const MAX_CONFIG_BYTES = 16 * 1024 * 1024;
 export const MIN_CURRENT_HOUSEPLAN = '1.84.0';
+// v1.84.0 accepts model 11 but predates the coordinate marker. Its normalized
+// geometry range predates the expanded physical frame too.
+const COMPATIBLE_COORDINATE_LIMIT = 5000;
+export const DOWNLOAD_TARGETS = ['compatible', 'current'];
+export const DEFAULT_DOWNLOAD_TARGET = 'compatible';
 const clone = (value) => JSON.parse(JSON.stringify(value));
-const canonical = (value) => Math.round(value * 1e9) / 1e9 || 0;
 
 export class OutputError extends Error {
   constructor(code, detail) { super(detail || code); this.name = 'OutputError'; this.code = code; }
@@ -17,25 +21,29 @@ function finiteTree(value) {
   if (value && typeof value === 'object') for (const item of Object.values(value)) finiteTree(item);
 }
 
-function targetLimits(space, markers, layout) {
+function targetLimits(space, markers, layout, limit = LIMITS.CANVAS_LIMIT) {
   const check = (count, maximum) => { if (count > maximum) throw new OutputError('output_too_complex'); };
   for (const [key, maximum] of [['rooms', LIMITS.MAX_ROOMS], ['openings', LIMITS.MAX_OPENINGS],
     ['decor', LIMITS.MAX_DECOR], ['partitions', LIMITS.MAX_PARTITIONS], ['wall_segments', LIMITS.MAX_WALL_SEGMENTS],
     ['led_strips', LIMITS.MAX_LED_STRIPS]]) check(space[key]?.length || 0, maximum);
   check(markers.length, LIMITS.MAX_MARKERS); check(Object.keys(layout).length, LIMITS.MAX_LAYOUT);
   const point = p => {
-    if (p.some(value => !Number.isFinite(value) || Math.abs(value) > LIMITS.CANVAS_LIMIT))
+    if (p.some(value => !Number.isFinite(value) || Math.abs(value) > limit))
       throw new OutputError('output_invalid_geometry');
   };
+  if (space.view_box) point(space.view_box);
   for (const room of space.rooms || []) {
     check(room.poly.length, LIMITS.MAX_POLY_POINTS); room.poly.forEach(point);
   }
   for (const wall of [...(space.wall_segments || []), ...(space.partitions || [])]) { point(wall.a); point(wall.b); }
+  for (const opening of space.openings || []) point([opening.x, opening.y, opening.length]);
   for (const strip of space.led_strips || []) { check(strip.points.length, LIMITS.MAX_LED_POINTS); strip.points.forEach(point); }
+  if (space.plan_x !== undefined) point([space.plan_x]);
+  if (space.plan_y !== undefined) point([space.plan_y]);
   for (const item of space.decor || []) {
     point([item.x, item.y]);
     if (item.w !== undefined && (!(item.w > 0) || !(item.h > 0)
-        || Math.max(item.w, item.h) > LIMITS.CANVAS_LIMIT)) throw new OutputError('output_invalid_geometry');
+        || Math.max(item.w, item.h) > limit)) throw new OutputError('output_invalid_geometry');
   }
   for (const position of Object.values(layout)) point([position.x, position.y]);
 }
@@ -77,15 +85,28 @@ function hostCandidate(opening, carrier, kind) {
   const sameDirection = Math.cos(direction) * dx + Math.sin(direction) * dy >= 0;
   let angle = Math.atan2(dy, dx) * 180 / Math.PI + (sameDirection ? 0 : 180);
   angle = ((angle + 180) % 360 + 360) % 360 - 180;
-  return { kind, id: carrier.id, t: Math.max(half, Math.min(1 - half, t)),
-    x, y, angle, distance };
+  // The backend rejects even a sub-nanounit overshoot of the exact host.
+  // Near-full-width openings must round inwards at the persistence boundary.
+  const maximum = Math.floor(length * (1 - 4 * Number.EPSILON) * COORDINATE_FACTOR) / COORDINATE_FACTOR;
+  const storedLength = Math.min(canonicalizeNumber(opening.length), maximum);
+  if (storedLength < 0.001) return null;
+  const storedHalf = storedLength / (2 * length);
+  const storedT = Math.max(storedHalf, Math.min(1 - storedHalf, t));
+  return { kind, id: carrier.id, t: storedT, length: storedLength,
+    x: ax + storedT * dx, y: ay + storedT * dy, angle, distance };
+}
+
+function currentCoordinateSpace(space) {
+  // The number survives for old readers; current geometry never derives
+  // anything from it.
+  return { ...space, coordinate_version: 1, cell_cm: 1 };
 }
 
 export function modernDocument(space, options = {}) {
   finiteTree({ space, markers: options.markers, layout: options.layout });
   if (options.planOnly && (options.markers?.length || Object.keys(options.layout || {}).length || space.plan_url))
     throw new OutputError('invalid_plan_only');
-  const raw = clone(space);
+  const raw = currentCoordinateSpace(clone(space));
   const isCurrent = !!raw.plan_graph;
   const openings = isCurrent ? [] : raw.openings || [];
   if (!isCurrent) delete raw.openings;
@@ -113,7 +134,7 @@ export function modernDocument(space, options = {}) {
       continue;
     }
     current.openings.push({ ...opening,
-      x: host.x, y: host.y, angle: canonical(host.angle),
+      x: host.x, y: host.y, angle: canonicalizeNumber(host.angle), length: host.length,
       host: { kind: host.kind, id: host.id, t: host.t } });
   }
   if (!current.openings?.length) delete current.openings;
@@ -130,8 +151,29 @@ export function modernDocument(space, options = {}) {
     placement_manifest: placementManifest(config, layout), content_manifest: contentManifest(config),
     ...(options.planOnly ? { transfer: { plan_only: true } } : {}),
   };
-  if (new TextEncoder().encode(JSON.stringify(config)).length > MAX_CONFIG_BYTES
-      || new TextEncoder().encode(JSON.stringify(document)).length > MAX_OUTPUT_BYTES)
-    throw new OutputError('output_too_large');
+  checkSize(document);
   return { document, notes };
+}
+
+function checkSize(document) {
+  const encoder = new TextEncoder();
+  if (encoder.encode(JSON.stringify(document.payload.config)).length > MAX_CONFIG_BYTES
+      || encoder.encode(JSON.stringify(document)).length > MAX_OUTPUT_BYTES)
+    throw new OutputError('output_too_large');
+}
+
+/** Project only wire metadata. The 1.84.0 plan-only allow-list does not
+ * recognize coordinate_version; its cell=1 already means 240 cm per unit. */
+export function documentForDownload(document, target = DEFAULT_DOWNLOAD_TARGET) {
+  if (target === 'current') return document;
+  if (target !== 'compatible') throw new OutputError('output_target_invalid');
+  const { config, layout } = document.payload;
+  const [space] = config.spaces;
+  try { targetLimits(space, config.markers, layout, COMPATIBLE_COORDINATE_LIMIT); }
+  catch { throw new OutputError('output_compatible_bounds'); }
+  const { coordinate_version: version, ...geometry } = space;
+  if (version !== 1) throw new OutputError('output_target_invalid');
+  const result = { ...document, payload: { config: { ...config, spaces: [geometry] }, layout } };
+  checkSize(result);
+  return result;
 }

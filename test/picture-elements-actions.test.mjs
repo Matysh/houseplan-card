@@ -88,8 +88,8 @@ test('#1022 invalid positions never become percentages and literal label styles 
       style: { left: '1.25e1%', top: '.5%', color: '#abc', 'font-size': '20px' } },
     { type: 'state-label', entity: 'sensor.t', style: { left: '50%', top: '50%', 'font-size': 'var(--size)' } }]);
   const [a, b] = result.documents[0].payload.config.spaces[0].decor;
-  assert.equal(a.text, '❴sensor.other❵ {sensor.t} °C'); assert.equal(a.size_cm, 20); assert.equal(a.color, '#aabbcc');
-  assert.equal(b.size_cm, 16);
+  assert.equal(a.text, '❴sensor.other❵ {sensor.t} °C'); assert.equal(a.size_cm, 3); assert.equal(a.color, '#aabbcc');
+  assert.equal(b.size_cm, 2.4);
   assert.deepEqual(result.report.levels[0].counts, { transferred: 0, partial: 2, skipped: 1 });
   assert.ok(result.report.levels[0].notes.some(n => n.code === 'element_font_size_skipped' && n.sourceIndex === 2));
 });

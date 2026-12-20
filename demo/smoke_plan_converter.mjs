@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { enforcePinnedBrowser, requirePinnedBrowser } from '../scripts/browser-attestation.mjs';
 import { convertEasy, TOOL_VERSION } from '../scripts/sh3d-convert/easy.mjs';
-import { CURRENT_MODEL_VERSION } from '../scripts/sh3d-convert/output.mjs';
+import { CURRENT_MODEL_VERSION, documentForDownload } from '../scripts/sh3d-convert/output.mjs';
 import { watchPage, finish } from './serve.mjs';
 import { exercisePictureConverter } from './helpers/picture-converter.mjs';
 
@@ -45,7 +45,20 @@ try {
   const download = await downloadEvent;
   const document = JSON.parse(readFileSync(await download.path(), 'utf8'));
   const expected = convertEasy(source, { now: document.created_at, toolVersion: TOOL_VERSION }).documents[0];
-  assert.deepEqual(document, expected, 'download and CLI/core must be identical');
+  assert.deepEqual(document, documentForDownload(expected), 'default download is the safe compatible variant');
+  assert.match(await page.locator('#download-target').inputValue(), /^compatible$/);
+  assert.doesNotMatch(await page.locator('.stats').innerText(), /grid cell/);
+  await page.locator('#source-scale').fill('1.5');
+  assert.equal(await page.locator('#result').isVisible(), false, 'editing scale invalidates prior download');
+  await page.locator('#convert-paste').click();
+  await page.locator('#download-target').selectOption('current');
+  const manualEvent = page.waitForEvent('download');
+  await page.locator('.level button').click();
+  const manual = JSON.parse(readFileSync(await (await manualEvent).path(), 'utf8'));
+  assert.deepEqual(manual, convertEasy(source, { now: manual.created_at, toolVersion: TOOL_VERSION, cmPerSourceUnit: 1.5 }).documents[0]);
+  await page.locator('#download-target').selectOption('compatible');
+  await page.locator('#source-scale').fill('');
+  await page.locator('#convert-paste').click();
   assert.equal(document.model_version, CURRENT_MODEL_VERSION);
   // Editing an input invalidates the old download immediately, even before
   // another conversion. A closure retained from a detached button is inert.
@@ -90,7 +103,8 @@ try {
   await page.locator('#paste').fill('type: custom:easy-floorplan-card\nwalls:\n  - {x1: 0, y1: 0, x2: 400, y2: 0}\ntexts:\n  - {x: 20, y: 30, text: "<img src=https://evil.invalid/x>"}\n');
   await page.locator('#convert-paste').click();
   await page.locator('#result').waitFor({ state: 'visible' });
-  assert.match(await page.locator('#shared-notes').innerText(), /Нет ориентиров масштаба/);
+  assert.match(await page.locator('#shared-notes').innerText(), /Нет ориентиров/);
+  assert.doesNotMatch(await page.locator('.stats').innerText(), /клетк/i);
   assert.equal(await page.locator('img').count(), 0);
   await page.setViewportSize({ width: 360, height: 800 });
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

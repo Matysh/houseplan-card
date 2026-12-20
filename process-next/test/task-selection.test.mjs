@@ -601,15 +601,16 @@ test('infra contract data selects its actual reader without product build fallba
  assert.ok(result.explanation.reasons['test/infra-contract.test.mjs'].some(x=>x.includes('Читает')));
  assert.equal(result.explanation.gaps.some(g=>g.reason?.includes('полный быстрый')),false);
 }));
-test('compatibility scanner selects and fingerprints both frontend and backend source scopes', async () => fixture({
+test('compatibility scanner selects and fingerprints frontend, backend and converter source scopes', async () => fixture({
  'src/new-source.ts': '', 'custom_components/houseplan/new_source.py':'',
+ 'scripts/sh3d-convert/page/preview.mjs': '',
  'scripts/config-compatibility-inventory.mjs': 'export function scanCompatibility(){}',
  'scripts/coordinate-unit-guard.mjs': 'export function guardCoordinateWorkspace(){}',
  'scripts/coordinate-unit-guard.py': '',
  'scripts/coordinate-unit-exceptions.json': '{}',
  'test/config-lifecycle.test.mjs': "import '../scripts/config-compatibility-inventory.mjs'; import '../scripts/coordinate-unit-guard.mjs';",
 }, async dir => {
- for(const file of ['src/new-source.ts','custom_components/houseplan/new_source.py']){
+ for(const file of ['src/new-source.ts','custom_components/houseplan/new_source.py','scripts/sh3d-convert/page/preview.mjs']){
   const result=await select(dir,{changedFiles:[file]});
   assert.ok(result.files.includes('test/config-lifecycle.test.mjs'));
   assert.ok(result.explanation.reasons['test/config-lifecycle.test.mjs'].some(x=>x.includes('Читает')));
@@ -617,6 +618,7 @@ test('compatibility scanner selects and fingerprints both frontend and backend s
  const plan=await planProfile({root:dir,changedFiles:['src/new-source.ts']});
  const consumer=plan.steps.find(s=>s.command?.includes('test/config-lifecycle.test.mjs'));
  assert.ok(consumer.inputs.includes('src/**/*.ts'));assert.ok(consumer.inputs.includes('custom_components/houseplan/**/*.py'));
+ assert.ok(consumer.inputs.includes('scripts/sh3d-convert/page/*.mjs'));
  assert.ok(consumer.inputs.includes('scripts/coordinate-unit-guard.py'));
  assert.ok(consumer.inputs.includes('scripts/coordinate-unit-exceptions.json'));
  const docsOnly=await planProfile({root:dir,changedFiles:['docs/geometry.md']});

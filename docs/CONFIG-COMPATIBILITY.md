@@ -363,6 +363,12 @@ is only a compatibility copy. Unit preferences never choose a new floor's
 coordinates. Exact graph points are scaled before projection. Scaled positions
 and contact faces use the owning space; a robot route uses its destination.
 Physical fields, angles, relative zoom and screen preferences do not scale.
+
+Converter #1853 authors entirely in these fixed units. Its explicitly selected
+compatible download drops only the version marker, retaining the 1 cm shadow so
+the receiving legacy reader derives the same 240 cm span. SH3D and IFC keep
+plan-only privacy: old allow-lists reject the new metadata, not the geometry.
+
 A cached config/layout pair is a read-only hint until the server supplies
 current revisions. A successful migration advances **both** revisions and
 invalidates old Undo. Writers must echo the advertised `coordinate_api: 1`

@@ -4,7 +4,6 @@
       "id": "flat",
       "title": "Flat",
       "spaceId": "sh3d-1-flat",
-      "cellCm": 5,
       "rooms": 2,
       "walls": 7,
       "openings": 0,

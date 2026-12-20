@@ -11,7 +11,7 @@ const prepare = floor => {
   const geometry = readFloorGeometry(floor, { ids, cmPerUnit: 1, notes });
   const frame = frameForEasy({}, [floor], [geometry], 1);
   const projected = projectFloorGeometry(geometry, frame, ids);
-  const space = { id: 'test', title: 'Test', cell_cm: frame.cellCm,
+  const space = { id: 'test', title: 'Test',
     rooms: projected.rooms.map(r => ({ id: r.id, name: r.source.name, poly: r.poly })),
     walls: projected.walls, partitions: projected.partitions };
   return { ...modernDocument(space), geometry, frame, notes };
@@ -78,5 +78,6 @@ test('#937 shared frame preserves floor offsets and XY proportions, and includes
   assert.ok(Math.abs((b[0] - a[0]) - 100 * frame.scale) < 1e-8);
   const p = geometry[0].rooms[0].poly.map(frame.point);
   assert.ok(Math.abs((p[1][0] - p[0][0]) / (p[2][1] - p[1][1]) - 2) < 1e-7);
-  assert.ok(frame.point([122, 15])[0] <= frame.viewBox[0] + frame.viewBox[2]);
+  const view = frame.viewBox();
+  assert.ok(frame.point([122, 15])[0] <= view[0] + view[2]);
 });

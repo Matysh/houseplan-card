@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { modernDocument, MAX_CONFIG_BYTES } from '../scripts/sh3d-convert/output.mjs';
+import { documentForDownload, modernDocument, MAX_CONFIG_BYTES } from '../scripts/sh3d-convert/output.mjs';
 import { validateGraph, verifyGraphProjection } from '../test-build/plan-graph.js';
 
 test('#937 canonical emitter builds the real catalogue and hosts, not a changed version number', () => {
@@ -60,4 +60,24 @@ test('#937 input geometry budget is not permission to exceed the real target par
     partitions: Array.from({ length: 2001 }, (_, index) => ({ id: `p-${index}`, cm: 10,
       a: [0, index / 5000], b: [1, index / 5000] })) };
   assert.throws(() => modernDocument(space), error => error.code === 'output_too_complex');
+});
+
+test('#1853 compatibility removes only the version marker, retaining graph and scale', () => {
+  const modern = JSON.parse(readFileSync(new URL('../scripts/sh3d-convert/golden/flat-two-rooms.space-1.json', import.meta.url)));
+  const copy = documentForDownload(modern);
+  assert.notEqual(modern, copy);
+  const space = modern.payload.config.spaces[0], compatible = copy.payload.config.spaces[0];
+  assert.equal(space.coordinate_version, 1);
+  assert.equal(compatible.coordinate_version, undefined);
+  assert.equal(compatible.cell_cm, 1);
+  assert.deepEqual({ ...compatible, coordinate_version: 1 }, space);
+  assert.deepEqual(copy.transfer, modern.transfer);
+  assert.equal(documentForDownload(modern, 'current'), modern);
+});
+
+test('#1853 ranges exceeding old bounds never get squeezed into a compatible download', () => {
+  const { document } = modernDocument({ id: 'large', title: 'Large', rooms: [], view_box: [-3500, -.2, 7000, .4],
+    partitions: [{ id: 'span', a: [-3499, 0], b: [3499, 0], cm: 10 }] }, { planOnly: true });
+  assert.equal(documentForDownload(document, 'current').payload.config.spaces[0].view_box[2], 7000);
+  assert.throws(() => documentForDownload(document, 'compatible'), e => e.code === 'output_compatible_bounds');
 });

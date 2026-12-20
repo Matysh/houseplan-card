@@ -1,7 +1,7 @@
 /** Easy Floorplan -> current ordinary space, shared by CLI and the offline page. */
 import { EasyInputError, easyFloors, readEasy } from './easy-read.mjs';
 import { estimateEasyScale } from './easy-scale.mjs';
-import { frameForEasy, makeIds, numberAt, projectFloorGeometry, readFloorGeometry } from './easy-geometry.mjs';
+import { easyFloorPoints, frameForEasy, makeIds, numberAt, projectFloorGeometry, readFloorGeometry } from './easy-geometry.mjs';
 import { FURNITURE } from './geometry-runtime.generated.mjs';
 import { booleanAt, colorResolver, stringAt } from './easy-style.mjs';
 import { backgroundFields, furnitureDecor, openingConfig, roomConfig, textDecor } from './easy-content.mjs';
@@ -16,7 +16,10 @@ const unknown = (object, keys, id, notes) => {
 
 export function convertEasy(text, options = {}) {
   const config = readEasy(text), floors = easyFloors(config);
-  const estimate = estimateEasyScale(floors, FURNITURE);
+  const manual = options.cmPerSourceUnit;
+  if (manual !== undefined && (!Number.isFinite(manual) || manual <= 0))
+    throw new EasyInputError('scale_invalid', 'cmPerSourceUnit');
+  const estimate = manual === undefined ? estimateEasyScale(floors, FURNITURE) : { cmPerUnit: manual, basis: 'manual', count: 0 };
   const report = { levels: [], items: [{ code: `scale_${estimate.basis}`, cmPerUnit: estimate.cmPerUnit, count: estimate.count }],
     toolVersion: options.toolVersion || TOOL_VERSION, minHouseplan: MIN_CURRENT_HOUSEPLAN };
   report.items.push({ code: 'easy_compatibility' });
@@ -69,7 +72,8 @@ export function convertEasy(text, options = {}) {
       }
       if (items.markers.length > 2000 || decor.length > 1000 || items.strips.length > 50 || rooms.length > 400)
         throw new EasyInputError('easy_too_complex', spaceId);
-      const space = { id: spaceId, title: record.title, cell_cm: frame.cellCm, view_box: frame.viewBox,
+      const space = { id: spaceId, title: record.title,
+        view_box: frame.viewBox(easyFloorPoints(config, [floor], [geometry])),
         rooms, walls: projected.walls, partitions: projected.partitions, openings, decor, settings,
         ...(items.strips.length ? { led_strips: items.strips } : {}), ...backgroundFields(config, floor, frame, notes) };
       const converted = modernDocument(space, { markers: items.markers, layout: items.layout,
@@ -79,7 +83,7 @@ export function convertEasy(text, options = {}) {
       unknown(floor, ['id', 'name', 'image', 'imageFit', 'imageOpacity', 'walls', 'areas', 'items', 'openings', 'texts', 'furniture', 'trackers'], record.id, notes);
       for (const wall of floor.walls || []) unknown(wall, ['id', 'x1', 'y1', 'x2', 'y2', 'thickness', 'divider', 'kind'], wall.id, notes);
       const output = converted.document.payload.config.spaces[0];
-      Object.assign(record, { spaceId, cellCm: frame.cellCm, rooms: rooms.length,
+      Object.assign(record, { spaceId, rooms: rooms.length,
         walls: output.wall_segments.length + (output.partitions?.length || 0), openings: output.openings?.length || 0,
         devices: items.markers.length, decor: decor.length });
       documents.push(converted.document);

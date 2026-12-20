@@ -51,6 +51,18 @@ companion. Резерв устанавливает точный source candidate
 свою уже подготовленную release-package, не свежий dev и не повторную сборку.
 Это не команда выпустить версию.
 
+Для проверки ещё не опубликованного артефакта на отдельном локальном стенде
+соберите `scripts/sh3d-convert/dist/index.html`, укажите абсолютный корень
+checkout в `HP_CONVERTER_LOCAL_ROOT` и явно выберите
+`HP_CONVERTER_LOCAL_TARGET=current|compatible`. Используйте подготовленный
+`candidateRoot` с точной сборкой принимающей интеграции и отдельный
+`workRoot`. Запускайте `runE2E` с `suite: 'converters', selection: 'remainder'`
+вместо публикации отказов обычного `converters-stable`. Локальный сценарий
+загружает кандидат в чистом контексте без сетевых обращений, сверяет
+скачивание с CLI, сохранённые координаты и повторное открытие после правки.
+Его отчёт отмечен `candidatePage`, а не `published`; штатный stable-набор
+не должен получать эти переменные.
+
 `artifacts/process-next/converters/report.json` и `report.md` различают четыре
 формата, этап отказа и `passed / failed / unavailable`. Сохраняются SHA256 HTML
 и ресурсов опубликованной страницы, ETag, версия/хеш скачанного JSON, точный

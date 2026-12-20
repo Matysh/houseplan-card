@@ -19,6 +19,7 @@ import { convertPicture } from '../picture.mjs';
 import { EXTRA_TEXT } from './extra-text.mjs';
 import { IFC_TEXT } from './ifc-text.mjs';
 import { ifcController, ifcPreview } from './ifc-ui.mjs';
+import { DEFAULT_DOWNLOAD_TARGET, DOWNLOAD_TARGETS, documentForDownload } from '../output.mjs';
 export { convertIfc } from '../ifc.mjs';
 export { IFC_WORKER_SOURCE } from './ifc-worker.generated.mjs';
 export { convertHome, readSh3d, convertEasy, convertPicture };
@@ -42,7 +43,14 @@ export const TEXT = {
     'result.rooms': 'комнат',
     'result.walls': 'стен',
     'result.openings': 'проёмов',
-    'result.cell': 'клетка сетки',
+    'output.target': 'Версия House Plan',
+    'output.compatible': 'Совместимый файл для 1.84.0 и новее',
+    'output.current': 'Новые координаты — только для House Plan с их поддержкой',
+    'scale.easy': 'Сантиметров на единицу Easy Floorplan (необязательно)',
+    'scale.picture': 'Длина длинной стороны изображения, см (необязательно)',
+    'scale.hint': 'Укажите реальный размер до конвертации. Если изменили поле, выберите файл снова или повторите конвертацию текста.',
+    'code.output_compatible_bounds': 'Этаж не помещается в пределы старых версий. Выберите вариант «Новые координаты» или уменьшите исходный план.',
+    'code.scale_invalid': 'Масштаб должен быть положительным числом.',
     'result.skipped': 'этаж пропущен: комнат нет',
     'result.notes': 'На что посмотреть после импорта',
     'howto.title': 'Как импортировать',
@@ -91,7 +99,14 @@ export const TEXT = {
     'result.rooms': 'rooms',
     'result.walls': 'walls',
     'result.openings': 'openings',
-    'result.cell': 'grid cell',
+    'output.target': 'House Plan version',
+    'output.compatible': 'Compatible file for 1.84.0 or later',
+    'output.current': 'New coordinates — only for House Plan versions that support them',
+    'scale.easy': 'Centimetres per Easy Floorplan source unit (optional)',
+    'scale.picture': 'Length of the longer image side, cm (optional)',
+    'scale.hint': 'Set a real size before converting. If you change it, select the file again or convert the pasted text again.',
+    'code.output_compatible_bounds': 'This floor exceeds the limits of older versions. Choose the new coordinates option or reduce the source plan.',
+    'code.scale_invalid': 'Enter a positive number for the scale.',
     'result.skipped': 'level skipped: no rooms',
     'result.notes': 'What to check after the import',
     'howto.title': 'How to import',
@@ -155,6 +170,11 @@ function applyLanguage(next) {
   document.getElementById('drop').querySelector('h3').textContent = t(format() === 'sh3d' ? 'drop.title' : `drop.${pasted}`);
   document.getElementById('paste-instructions').textContent = t(`${pasted}.instructions`);
   document.getElementById('paste-label').textContent = t(`${pasted}.paste`);
+  const scaleLabel = document.getElementById('converter-scale-label');
+  if (scaleLabel) {
+    show('converter-scale', ['easy', 'picture'].includes(format()));
+    scaleLabel.textContent = t(format() === 'picture' ? 'scale.picture' : 'scale.easy');
+  }
   renderPictureSize();
 }
 
@@ -206,13 +226,17 @@ function typedSize(key) {
 }
 
 function convertText(text, sourceFormat) {
-  if (sourceFormat === 'picture') return convertPicture(text, { ...pictureOptions(), toolVersion: TOOL_VERSION });
-  return convertEasy(text, { toolVersion: TOOL_VERSION });
+  const input = document.getElementById('source-scale');
+  const manual = input.validity.badInput ? NaN : input.value === '' ? undefined : input.valueAsNumber;
+  if (sourceFormat === 'picture') return convertPicture(text, { ...pictureOptions(), toolVersion: TOOL_VERSION, longSideCm: manual });
+  return convertEasy(text, { toolVersion: TOOL_VERSION, cmPerSourceUnit: manual });
 }
 
 let lastResult = null;
 let generation = 0;
 let ifc = null;
+let downloadTarget = DEFAULT_DOWNLOAD_TARGET;
+const sourceScale = { easy: '', picture: '' };
 const format = () => document.getElementById('format').value;
 function invalidate() {
   ifc?.stop();
@@ -273,6 +297,21 @@ function renderResult(result) {
   const isIfc = report.sourceFormat === 'ifc';
   const host = document.getElementById('levels');
   host.textContent = '';
+  if (documents.length) {
+    const label = element('label', null, t('output.target') + ' ');
+    const select = element('select', 'input converter-input');
+    select.id = 'download-target';
+    for (const target of DOWNLOAD_TARGETS) {
+      const option = element('option', null, t(`output.${target}`));
+      option.value = target; select.append(option);
+    }
+    select.value = downloadTarget;
+    select.addEventListener('change', () => {
+      downloadTarget = select.value;
+      for (const status of host.querySelectorAll('.download-status')) status.textContent = '';
+    });
+    label.append(select); host.append(label);
+  }
   let downloadIndex = 0;
   for (const level of report.levels) {
     const card = element('div', 'level');
@@ -287,7 +326,6 @@ function renderResult(result) {
         `${level.rooms} ${t('result.rooms')}`,
         `${level.walls} ${t('result.walls')}`,
         `${level.openings} ${t('result.openings')}`,
-        `${t('result.cell')}: ${level.cellCm} cm`,
         ...(level.devices !== undefined ? [`${level.devices} ${t('result.devices')}`, `${level.decor} ${t('result.decor')}`] : []),
       ].join(' · ');
       card.append(stats);
@@ -299,11 +337,19 @@ function renderResult(result) {
           if (level.partial) card.append(element('p', 'muted', t('ifc.partial')));
         }
         const button = element('button', 'btn primary', t(isIfc && level.partial ? 'ifc.download_partial' : 'result.download'));
+        const status = element('p', 'download-status');
+        status.setAttribute('role', 'status');
         const token = generation;
         button.addEventListener('click', () => {
-          if (token === generation && lastResult === result) download(isIfc?ifcFilename(stem,level):`${stem}.${level.spaceId}.json`, documents[index]);
+          if (token !== generation || lastResult !== result) return;
+          try {
+            const name = isIfc ? ifcFilename(stem, level) : `${stem}.${level.spaceId}.json`;
+            download(name, documentForDownload(documents[index], downloadTarget));
+          } catch (error) {
+            status.textContent = t(TEXT[lang][`code.${error.code}`] ? `code.${error.code}` : 'code.unknown');
+          }
         });
-        card.append(button);
+        card.append(button, status);
       }
     }
     const notes = [...(level.notes || [])];
@@ -404,6 +450,23 @@ export function mount() {
   if (TEXT[siteLanguage]) Object.assign(TEXT[siteLanguage], window.HOUSEPLAN_CONVERTER_COPY);
   const input = document.getElementById('file');
   const zone = document.getElementById('drop');
+  // Insert the same control in offline and branded shells, without making
+  // the existing PHP markup a dependency of converter behaviour.
+  const scale = element('section', 'converter-picture');
+  scale.id = 'converter-scale';
+  const label = element('label');
+  const labelText = element('span'); labelText.id = 'converter-scale-label';
+  const scaleInput = element('input', 'input converter-input');
+  scaleInput.id = 'source-scale'; scaleInput.type = 'number'; scaleInput.step = 'any';
+  scaleInput.value = sourceScale[format()] ?? '';
+  const hint = element('p'); hint.dataset.i18n = 'scale.hint'; hint.id = 'converter-scale-hint';
+  scaleInput.setAttribute('aria-describedby', hint.id);
+  label.append(labelText, scaleInput); scale.append(label, hint); zone.before(scale);
+  scaleInput.addEventListener('input', () => {
+    sourceScale[format()] = scaleInput.value;
+    input.value = '';
+    invalidate();
+  });
   ifc = ifcController({ text: t, language: () => lang, onCancel: invalidate,
     onBusy: phase => {
       show('busy', !!phase); show('ifc-cancel', !!phase);
@@ -412,6 +475,7 @@ export function mount() {
   document.getElementById('ifc-cancel').addEventListener('click', invalidate);
   document.getElementById('format').addEventListener('change', () => {
     invalidate(); input.value = '';
+    scaleInput.value = sourceScale[format()] ?? '';
     input.accept = format() === 'sh3d' ? '.sh3d,application/zip' : format() === 'ifc' ? '.ifc' : '.yaml,.yml,.json,text/yaml,application/json';
     show('easy-input', ['easy','picture'].includes(format())); show('picture-size', format() === 'picture'); show('ifc-info', format() === 'ifc');
     show('ifc-cancel', false); document.getElementById('busy-text').textContent = t('busy'); applyLanguage(lang);

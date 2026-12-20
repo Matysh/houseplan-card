@@ -22,13 +22,15 @@ export async function exercisePictureConverter(page, root) {
   assert.match(await page.locator('#shared-notes').innerText(), /transferred 8, partial 5, skipped 5/);
   assert.match(await page.locator('#levels').innerText(), /element_image_skipped; #8/);
   assert.match(await page.locator('#levels').innerText(), /action_fallback_info; #6/);
-  const downloadDocument = async () => {
+  const downloadDocument = async (target = 'compatible', length) => {
+    await page.locator('#download-target').selectOption(target);
     const event = page.waitForEvent('download');
     await page.locator('.level button').click();
     const download = await event;
     const document = JSON.parse(readFileSync(await download.path(), 'utf8'));
-    const cli = spawnSync(process.execPath, ['scripts/sh3d-convert/cli.mjs', '--format', 'picture',
+    const cli = spawnSync(process.execPath, ['scripts/sh3d-convert/cli.mjs', '--format', 'picture', '--target', target,
       '--width', '1600', '--height', '1000', '--now', document.created_at,
+      ...(length ? ['--image-long-side-cm', length] : []),
       'scripts/sh3d-convert/fixtures/picture-elements.yaml'], { encoding: 'utf8' });
     assert.equal(cli.status, 0, cli.stderr);
     assert.deepEqual(document, JSON.parse(cli.stdout)[0], 'page/CLI include identical explicit-clock metadata');
@@ -38,6 +40,14 @@ export async function exercisePictureConverter(page, root) {
     return document;
   };
   await downloadDocument();
+  assert.match(await page.locator('#shared-notes').innerText(), /real-world scale.*not known/i);
+  await page.locator('#source-scale').fill('720');
+  assert.equal(await page.locator('#result').isVisible(), false);
+  await page.locator('#convert-paste').click();
+  const calibrated = await downloadDocument('current', '720');
+  assert.equal(calibrated.payload.config.spaces[0].plan_scale_x, 3);
+  await page.locator('#source-scale').fill('');
+  await page.locator('#convert-paste').click();
   await page.screenshot({ path: root('.build/picture-page-en.png'), fullPage: true });
 
   // Decode a real, locally generated PNG. Only dimensions leave the decoder.

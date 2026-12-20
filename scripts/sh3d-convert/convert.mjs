@@ -7,8 +7,9 @@
  */
 import { CURRENT_MODEL_VERSION, MIN_CURRENT_HOUSEPLAN, modernDocument } from './output.mjs';
 import { atomizeSourceWalls, makeIds, projectFloorGeometry } from './easy-geometry.mjs';
-import { CELL_LADDER, TARGET_EXTENT, GRID_N } from './units.mjs';
-export { CELL_LADDER, TARGET_EXTENT, GRID_N } from './units.mjs';
+import { GRID_STEP_N, canonicalizeNumber, wallKey as geometryWallKey } from './geometry-runtime.generated.mjs';
+import { physicalFrame } from './plan-frame.mjs';
+export { canonicalizeNumber, canonicalizeLatticeCoordinate as canonicalizeLattice } from './geometry-runtime.generated.mjs';
 
 export const FORMAT = 'houseplan-export';
 export const EXPORT_VERSION = 2;
@@ -16,9 +17,6 @@ export const MODEL_VERSION = CURRENT_MODEL_VERSION;
 /** Версия House Plan, на которой проверен путь импорта. */
 export const MIN_HOUSEPLAN = MIN_CURRENT_HOUSEPLAN;
 
-/** Сантиметров в клетке. Выбирается из лестницы — «красивый» масштаб читаем. */
-/** Доля единичного квадрата под план: остаток — поля. */
-/** Решётка нашего редактора: 240 клеток на ширину плана. */
 /** Сварка вершин: две точки ближе этого считаются одной (см).  */
 export const WELD_CM = 1;
 /** Допуск привязки вершины к осевой линии стены сверх её полутолщины (см). */
@@ -84,56 +82,25 @@ const angleBetween = (first, second) => {
   return Math.acos(Math.min(1, dot)) * (180 / Math.PI);
 };
 
-// --- порты серверных формул (совпадать обязаны побайтово) --------------------
-
-const jsRound = (value) => Math.floor(value + 0.5);
-
-/** `canonicalize_number`: одна стабильная запись с девятью знаками. */
-export function canonicalizeNumber(value) {
-  if (!Number.isFinite(value)) return value;
-  const sign = Object.is(value, -0) || value < 0 ? -1 : 1;
-  const result = sign * (Math.floor(Math.abs(value) * 1e9 + 0.5) / 1e9);
-  return result === 0 ? 0 : result;
-}
-
-/** `canonicalize_lattice_coordinate`: шум у узла решётки сваливается в узел. */
-export function canonicalizeLattice(value) {
-  if (!Number.isFinite(value)) return value;
-  const scaled = value * GRID_N;
-  const nearest = Math.floor(scaled + 0.5);
-  if (Math.abs(scaled - nearest) < 1e-4) {
-    const result = nearest / GRID_N;
-    return result === 0 ? 0 : result;
-  }
-  return canonicalizeNumber(value);
-}
-
-/** `_wall_key`: квантованная середина и угол — так сервер ищет толщину. */
 export function wallKey(a, b) {
-  const quantize = (value) => (jsRound(value * GRID_N) / GRID_N);
-  const midX = quantize((a[0] + b[0]) / 2);
-  const midY = quantize((a[1] + b[1]) / 2);
-  const dx = b[0] - a[0];
-  const dy = b[1] - a[1];
-  const length = hypot(dx, dy);
-  let [ux, uy] = length < 1e-12 ? [1, 0] : [dx / length, dy / length];
-  if (ux < -1e-12 || (Math.abs(ux) <= 1e-12 && uy < 0)) {
-    ux = -ux;
-    uy = -uy;
-  }
-  let angle = Math.atan2(uy, ux);
-  if (angle < 0) angle += Math.PI;
-  angle = jsRound(angle * 1800) / 1800;
-  return `${midX.toFixed(6)},${midY.toFixed(6)}@${angle.toFixed(4)}`;
+  return geometryWallKey(a, b, GRID_STEP_N);
 }
 
 // --- подготовка одного уровня ------------------------------------------------
 
 const weld = (value) => Math.round(value / WELD_CM) * WELD_CM;
 const vertexKey = (point) => `${weld(point[0])},${weld(point[1])}`;
+function weldPoints() {
+  const welded = new Map();
+  return point => {
+    const key = vertexKey(point);
+    if (!welded.has(key)) welded.set(key, point.map(canonicalizeNumber));
+    return welded.get(key);
+  };
+}
 
 /** Привязать вершины комнат к осевым линиям стен и сварить совпадающие. */
-function alignRooms(rooms, walls, report) {
+function alignRooms(rooms, walls, report, weldPoint) {
   const usable = walls.filter((wall) => hypot(wall.b[0] - wall.a[0], wall.b[1] - wall.a[1]) > 1e-6);
   let snapped = 0;
   const aligned = rooms.map((room) => ({
@@ -162,17 +129,7 @@ function alignRooms(rooms, walls, report) {
   if (snapped) report.push({ code: 'vertices_snapped', count: snapped });
   // Сварка: рёбра двух комнат обязаны совпасть точка-в-точку, иначе общая
   // граница станет двумя параллельными стенами.
-  const welded = new Map();
-  for (const room of aligned) {
-    for (const point of room.points) {
-      const key = vertexKey(point);
-      if (!welded.has(key)) welded.set(key, [weld(point[0]), weld(point[1])]);
-    }
-  }
-  return aligned.map((room) => ({
-    ...room,
-    points: room.points.map((point) => welded.get(vertexKey(point))),
-  }));
+  return aligned.map(room => ({ ...room, points: room.points.map(weldPoint) }));
 }
 
 /** Убрать нулевые рёбра и дубли; вернуть null, если полигон рассыпался. */
@@ -227,12 +184,6 @@ function thicknessFor(edge, walls) {
 const clampThickness = (cm) =>
   Math.min(MAX_THICKNESS_CM, Math.max(MIN_THICKNESS_CM, canonicalizeNumber(cm)));
 
-/** Масштаб: наименьшая «красивая» клетка, при которой план влезает с полями. */
-export function pickCellCm(extentCm) {
-  const needed = extentCm / (GRID_N * TARGET_EXTENT);
-  return CELL_LADDER.find((cell) => cell >= needed) ?? CELL_LADDER[CELL_LADDER.length - 1];
-}
-
 /**
  * Идентификатор: только ASCII. Схема разрешает любой текст, но id уезжает в
  * ключи layout, в DOM и в URL предпросмотра, а кириллица там читается плохо.
@@ -265,6 +216,11 @@ export function convertHome(home, options = {}) {
   const onLevel = (item, level) =>
     item.level === null || item.level === undefined || item.level === level.id
     || (level.id === null && true);
+  // SH3D stores all levels in the same XY system, including projects whose
+  // display preference is metres or millimetres. Home.xml points are cm.
+  const sharedPoints = [...home.rooms.filter(room => room.points.length >= 3).flatMap(room => room.points),
+    ...home.walls.flatMap(wall => [wall.a, wall.b])];
+  const frame = sharedPoints.length ? physicalFrame(sharedPoints, 1) : null;
 
   for (const [index, level] of levels.entries()) {
     const notes = [];
@@ -275,7 +231,9 @@ export function convertHome(home, options = {}) {
         notes.push({ code: 'room_without_polygon', id: room.id });
         return false;
       });
-    const walls = home.walls.filter((wall) => onLevel(wall, level));
+    const weldPoint = weldPoints();
+    const walls = home.walls.filter((wall) => onLevel(wall, level))
+      .map(wall => ({ ...wall, a: weldPoint(wall.a), b: weldPoint(wall.b) }));
     const curved = walls.filter((wall) => Math.abs(wall.arcExtent) > 1e-6);
     if (curved.length) notes.push({ code: 'curved_wall_straightened', count: curved.length });
     const thick = walls.filter((wall) => wall.thickness > MAX_THICKNESS_CM);
@@ -291,7 +249,7 @@ export function convertHome(home, options = {}) {
       continue;
     }
 
-    const aligned = alignRooms(rawRooms, walls, notes);
+    const aligned = alignRooms(rawRooms, walls, notes, weldPoint);
     const polygons = [];
     for (const room of aligned) {
       const polygon = cleanPolygon(room.points);
@@ -314,26 +272,7 @@ export function convertHome(home, options = {}) {
       continue;
     }
 
-    // Масштаб и сдвиг: план центрируется в единичном квадрате.
-    const points = [...polygons.flatMap(room => room.points), ...walls.flatMap(wall => [wall.a, wall.b])];
-    const xs = points.map(point => point[0]);
-    const ys = points.map(point => point[1]);
-    const minX = Math.min(...xs);
-    const minY = Math.min(...ys);
-    const width = Math.max(...xs) - minX;
-    const height = Math.max(...ys) - minY;
-    if (!(Math.max(width, height) > 0)) {
-      throw new ConvertError('degenerate_level',
-        `Уровень «${level.name || level.id}»: у плана нет площади`);
-    }
-    const cellCm = pickCellCm(Math.max(width, height));
-    const unitCm = cellCm * GRID_N;
-    const offsetX = (1 - width / unitCm) / 2;
-    const offsetY = (1 - height / unitCm) / 2;
-    const toNorm = (point) => [
-      canonicalizeLattice((point[0] - minX) / unitCm + offsetX),
-      canonicalizeLattice((point[1] - minY) / unitCm + offsetY),
-    ];
+    const toNorm = frame.point;
 
     const rooms = polygons.map((room, roomIndex) => ({
       id: `${slug(room.id, `room-${roomIndex + 1}`)}`,
@@ -342,7 +281,7 @@ export function convertHome(home, options = {}) {
     }));
     const ids = makeIds(`sh3d-${index + 1}`);
     const atoms = atomizeSourceWalls(walls.filter(wall => wall.thickness > 0).map((wall, wallIndex) => ({
-      id: String(wall.id ?? wallIndex), a: wall.a.map(weld), b: wall.b.map(weld), cm: clampThickness(wall.thickness),
+      id: String(wall.id ?? wallIndex), a: wall.a, b: wall.b, cm: clampThickness(wall.thickness),
     })));
     const projected = projectFloorGeometry({ rooms: rooms.map(room => ({ ...room, poly: room.poly })),
       walls: atoms.map(wall => ({ ...wall, a: toNorm(wall.a), b: toNorm(wall.b) })) },
@@ -368,8 +307,7 @@ export function convertHome(home, options = {}) {
     if (openBoundaries) notes.push({ code: 'edge_without_wall', count: openBoundaries });
     // The old converter silently dropped these walls and every wall-only floor.
     for (const partition of projected.partitions) {
-      const fromNorm = point => [(point[0] - offsetX) * unitCm + minX, (point[1] - offsetY) * unitCm + minY];
-      const a = fromNorm(partition.a), b = fromNorm(partition.b);
+      const a = frame.inverse(partition.a), b = frame.inverse(partition.b);
       spanByKey.set(spanKey(a, b), { a, b, cm: partition.cm });
     }
 
@@ -416,26 +354,17 @@ export function convertHome(home, options = {}) {
         x: nc[0],
         y: nc[1],
         angle,
-        length: canonicalizeNumber(length_cm / unitCm),
+        length: frame.size(length_cm),
       });
     }
 
-    const polyPoints = [...rooms.flatMap(room => room.poly), ...projected.partitions.flatMap(wall => [wall.a, wall.b])];
-    const boxMinX = Math.min(...polyPoints.map((point) => point[0]));
-    const boxMinY = Math.min(...polyPoints.map((point) => point[1]));
-    const boxMaxX = Math.max(...polyPoints.map((point) => point[0]));
-    const boxMaxY = Math.max(...polyPoints.map((point) => point[1]));
-    const margin = 0.02;
+    const points = [...polygons.flatMap(room => room.points), ...projected.partitions.flatMap(wall =>
+      [frame.inverse(wall.a), frame.inverse(wall.b)])];
+    if (!points.length) throw new ConvertError('degenerate_level', 'No drawable geometry');
     const space = {
       id: `sh3d-${index + 1}-${slug(level.name || home.name, `level-${index + 1}`)}`,
       title: level.name || home.name || `Level ${index + 1}`,
-      cell_cm: cellCm,
-      view_box: [
-        canonicalizeNumber(boxMinX - margin),
-        canonicalizeNumber(boxMinY - margin),
-        canonicalizeNumber(boxMaxX - boxMinX + margin * 2),
-        canonicalizeNumber(boxMaxY - boxMinY + margin * 2),
-      ],
+      view_box: frame.viewBox(points),
       rooms,
       partitions: projected.partitions,
       ...(wallByKey.size ? { walls: [...wallByKey.values()] } : {}),
@@ -449,7 +378,6 @@ export function convertHome(home, options = {}) {
       id: level.id,
       title: space.title,
       spaceId: space.id,
-      cellCm: cellCm,
       rooms: rooms.length,
       walls: saved.wall_segments.length + saved.partitions.length,
       openings: saved.openings?.length || 0,
