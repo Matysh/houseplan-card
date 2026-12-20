@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48346,
+  "revision": 48347,
   "nextTicket": 1123,
   "nextFence": 1123,
   "tasks": {
@@ -9120,6 +9120,10 @@
       "digest": "dcd54a85829e9f978fa0d02b4c6bb1f5b7fe41220899e590b9e8a1d962b1f5cf",
       "issue": 1889
     },
+    "github:50669074096:1:completions:message:4aa502d74d4eb2906bdec8a495ca59726d89886b2bb01313f45a2b7ae2e88977": {
+      "digest": "ba7263dcc53456b9caa371ba539376dc1f7e5d1bd0ee08a3a5246adb3b67a2ac",
+      "issue": 1889
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9195,7 +9199,8 @@
           "entry": 1,
           "detail": "Синтаксис и типы изменённых инструментов: failed; Поведение механизма: process-next/test/background.test.mjs: failed; Поведение механизма: test/coverage-diagnostic.test.mjs: failed",
           "eventId": "finish:4058ca28-1e25-41a6-99cf-5c940cc6ef7f:finish:3:return:return:1889"
-        }
+        },
+        "delivered": true
       }
     },
     "finish:8a063f5d-4f5d-4ec3-bb09-c460dc319d8d": {
