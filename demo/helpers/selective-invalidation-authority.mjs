@@ -75,13 +75,19 @@ export async function runSaveAuthorityWitnesses({createScene,scenarios=['space-r
           c.hass={...c.hass,
             ...(scenario==='room-connection'?{connection:{...c.hass.connection}}:{user:{...c.hass.user,id:'foreign-user-1093'}}),
             callWS:async message=>{
-              if(message.type==='houseplan/config/get')return {config:structuredClone(foreign),rev:701,can_write:true};
+              if(message.type==='houseplan/config/get')return {...p.before,config:structuredClone(foreign),rev:701,can_write:true};
               if(message.type==='houseplan/layout/get')return {...structuredClone(p.layout),rev:702};
               if(message.type==='houseplan/config/set'){p.foreignWrites++;throw new Error('unexpected foreign write');}
               return p.original(message);
             }};
         },scenario);
-        await page.waitForFunction(()=>window.__card._loadOk&&window.__card._serverCfg?.spaces[0].title==='Foreign owner');
+        await page.waitForFunction(()=>{
+          const c=window.__card;
+          return c._loadOk&&c._cfgRev===701&&c._layoutRev===702&&c._canEdit
+            &&c._serverCfg?.spaces[0].title==='Foreign owner';
+        });
+        // A new authority retires the old editor; reopen it in the new session.
+        await page.evaluate(()=>window.__hpTest.setMode('plan'));
         await card.locator('[data-hp="room-settings"][data-room="f1-r0"]').click();
         assert.equal(await dialog.locator('#room-name').inputValue(),'Foreign room');
         await dialog.locator('#room-name').fill('New foreign draft');
