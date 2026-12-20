@@ -17,7 +17,11 @@ export async function createMockHa(notify) {
   const emit = (type, rev, extra) => queueMicrotask(() => {
     for (const fn of listeners.get(type) || []) fn({ event_type: type, data: { rev, ...extra } });
   });
-  const store = createFixtureStore(saved?.config || fixture.config, saved?.layout || fixture.layout, emit, { externalScreens: true });
+  const startingPlan = saved?.config || fixture.config;
+  const coordinateApi = startingPlan.spaces.every(space =>
+    space.coordinate_version === 1 && (!Object.hasOwn(space,'cell_cm') || space.cell_cm === 1)) ? 1 : null;
+  const store = createFixtureStore(startingPlan, saved?.layout || fixture.layout, emit,
+    { externalScreens: true, coordinateApi });
   const runtime = { ...fixture, states: saved?.states || fixture.states };
   const virtualOff = new Set(saved?.virtualLightsOff || fixture.virtualLightsOff || []);
   let virtualRev = 0;

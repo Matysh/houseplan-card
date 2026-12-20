@@ -2,11 +2,13 @@
 // The HA assets are the verified UI Lab pin; no HA server or device is accessed.
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
+import {readFileSync} from 'node:fs';
 import {chromium,expect} from 'playwright/test';
 import {createLabServer} from './ui-lab/server.mjs';
 import {prepareHa} from './ui-lab/prepare-ha.mjs';
 import {launch,checkAll,finish} from './serve.mjs';
 import {attestLaunchedBrowser} from '../scripts/browser-attestation.mjs';
+import {currentCoordinateFixture} from './golden/coordinate-fixture.mjs';
 const results=[];
 async function exercise(page,authentic){
   await page.evaluate(async authentic=>{
@@ -93,6 +95,11 @@ async function genuine(){
     const page=await browser.newPage({viewport:{width:1280,height:1000}});
     page.on('pageerror',e=>errors.push(e.message));
     await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin===origin||['data:','blob:'].includes(u.protocol))return route.continue();external.push(u.origin+u.pathname);return route.abort();});
+    const original=JSON.parse(readFileSync(server.config.fixture,'utf8'));
+    const current=await currentCoordinateFixture(original);
+    // Keep the genuine pinned HA control and the same lab scene; only bring
+    // the local synthetic fixture forward to the current writer protocol.
+    await page.route(origin+'/fixture.json',route=>route.fulfill({json:current}));
     await page.goto(origin);await page.waitForFunction(()=>window.__lab?.card?._devices?.length>0);
     await page.evaluate(async()=>{
       const require=window.__hpHaRequire,index=await(await fetch('/ha-modules.json')).json(),visited=new Set(),loaded=new Set();
@@ -109,7 +116,7 @@ const {page,browser}=await launch({width:1280,height:1000});
 try{
   const {currentGraphFixture}=await import('./helpers/graph-fixture.mjs');
   const {makeStaticWallOpeningsFixture}=await import('./fixtures/static-wall-openings.mjs');
-  const config=currentGraphFixture(makeStaticWallOpeningsFixture());
+  const {config}=await currentCoordinateFixture({config:currentGraphFixture(makeStaticWallOpeningsFixture())});
   await page.evaluate(async cfg=>{await window.__hpTest.setServerConfig(cfg);await window.__hpTest.switchSpace('f1');},config);
   await exercise(page,false);
 }catch(error){await browser.close();throw error;}
