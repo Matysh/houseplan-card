@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 47673,
-  "nextTicket": 1112,
+  "revision": 47674,
+  "nextTicket": 1113,
   "nextFence": 1109,
   "tasks": {
     "934": {
@@ -7687,14 +7687,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1875-current-onboarding-decor-fixtures",
-      "materialSha": "366be39f0ad395c59d3c492f8b00871e560aa506",
+      "materialSha": "6a3e3eb57498c4faae08fc947cf6f94fb25e2ed3",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1102,
-      "queued": false,
+      "ticket": 1112,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797775790157,
-      "reviewEntry": 1,
+      "readyAt": 1797779922123,
+      "reviewEntry": 2,
       "patchId": "f9479cd236bab62fa5b17c4f7f62d3aa2c33b518",
       "changedFiles": [
         "demo/helpers/first-space.mjs",
@@ -7715,13 +7715,6 @@
         "failures": []
       },
       "reviewRound": 1,
-      "reviewRequest": "review:1875:1:f9479cd236bab62fa5b17c4f7f62d3aa2c33b518:f8441fb5bc898bb1c76c2039fb07fdcf9b789908",
-      "reviewMaterial": {
-        "materialSha": "366be39f0ad395c59d3c492f8b00871e560aa506",
-        "expectedBase": "f8441fb5bc898bb1c76c2039fb07fdcf9b789908",
-        "patchId": "f9479cd236bab62fa5b17c4f7f62d3aa2c33b518"
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1875:1:f9479cd236bab62fa5b17c4f7f62d3aa2c33b518:f8441fb5bc898bb1c76c2039fb07fdcf9b789908",
         "at": 1797777553605
@@ -8902,7 +8895,8 @@
   "waiting": [
     1884,
     1880,
-    1878
+    1878,
+    1875
   ],
   "active": {
     "issue": 1882,
@@ -9443,6 +9437,29 @@
           "materialSha": "603ab78255912499ab67c69ce3aa8281073ff5b3",
           "status": "passed",
           "finishedAt": "2026-12-20T14:59:57.737Z",
+          "execution": "wsl",
+          "failures": []
+        }
+      }
+    },
+    "finish:fc181d18-f653-4c92-862c-eb8c5160efc6": {
+      "digest": "fc110ee9a4fb264fadadd0a1b3b817a2baa2f9f839ac105f97c5d30b4d1053a2",
+      "issue": 1875,
+      "message": {
+        "kind": "queued",
+        "issue": 1875,
+        "at": 1797779922123,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "6a3e3eb57498c4faae08fc947cf6f94fb25e2ed3",
+        "evidence": {
+          "id": "20261220T143129588-15e69182",
+          "name": "Тесты для задачи #1875 (перед ревью)",
+          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T143129588-15e69182/report.json",
+          "materialSha": "366be39f0ad395c59d3c492f8b00871e560aa506",
+          "status": "passed",
+          "finishedAt": "2026-12-20T14:33:33.531Z",
           "execution": "wsl",
           "failures": []
         }
