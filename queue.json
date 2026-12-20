@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46442,
+  "revision": 46443,
   "nextTicket": 1084,
   "nextFence": 1084,
   "tasks": {
@@ -6720,7 +6720,7 @@
       "ownerDecision": null,
       "ticket": 1083,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797756754961,
       "reviewEntry": 2,
       "patchId": "b9ae54e5737138aea9cc0e9c7f37253ab710603a",
@@ -6757,6 +6757,16 @@
         "entry": 1,
         "detail": "Синтаксис и типы изменённых инструментов: failed; Поведение механизма: process-next/test/background.test.mjs: failed; Поведение механизма: process-next/test/claude-review.test.mjs: failed",
         "eventId": "finish:bcfbfc24-af3d-49d0-b9ce-0d8fa21ed9f2:finish:3:return:return:1830"
+      },
+      "s6": {
+        "id": "20261220T085250399-8a5a2e44",
+        "name": "Тесты для задачи #1830 (перед ревью)",
+        "reportPath": "/home/sergey/hp-set-1830/.git/process-next/runs/20261220T085250399-8a5a2e44/report.json",
+        "materialSha": "d02ecd3e5df880cfda00898eb92a011e5f3652ec",
+        "status": "passed",
+        "finishedAt": "2026-12-20T08:52:54.425Z",
+        "execution": "wsl",
+        "failures": []
       }
     },
     "1832": {
@@ -8507,9 +8517,9 @@
     "fence": 1083,
     "materialSha": "d02ecd3e5df880cfda00898eb92a011e5f3652ec",
     "expectedBase": "7a1da0a4b13cc004fdd8acdb4faf4c81495b076a",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797756758751,
-    "expiresAt": 1797757064783,
+    "expiresAt": 1797760375446,
     "patchId": "b9ae54e5737138aea9cc0e9c7f37253ab710603a"
   },
   "events": {
@@ -8693,6 +8703,35 @@
         "layer": "infra",
         "materialSha": "d02ecd3e5df880cfda00898eb92a011e5f3652ec",
         "phase": "sync"
+      }
+    },
+    "finish:bcf33b96-029c-4d0a-bd5e-7ff75cbefbda:finish:3:s6-complete": {
+      "digest": "f6fb3588ed75c4f0af8f21f8e5415aca0ff1f81f64b344bd69bbe787c5467e76",
+      "issue": 1830,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1830,
+        "at": 1797756775446,
+        "entry": 2,
+        "track": "ask",
+        "layer": "infra",
+        "materialSha": "d02ecd3e5df880cfda00898eb92a011e5f3652ec",
+        "phase": "review",
+        "evidence": {
+          "id": "20261220T085250399-8a5a2e44",
+          "name": "Тесты для задачи #1830 (перед ревью)",
+          "reportPath": "/home/sergey/hp-set-1830/.git/process-next/runs/20261220T085250399-8a5a2e44/report.json",
+          "materialSha": "d02ecd3e5df880cfda00898eb92a011e5f3652ec",
+          "status": "passed",
+          "finishedAt": "2026-12-20T08:52:54.425Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Расширение остаётся в WSL без допуска в очередь, если среда подготовлена. При реальном исчерпании бюджета тот же finish освобождает слот и передаёт полный набор локальному раннеру. Linux flock отделяет очередь слияния от ресурса тестовой машины: расширение уступает между группами, допущенный прогон ожидает вне короткого бюджета. Сверяются SHA, чистота, идентичность плана, строки результатов и среда; устойчивость к перезапуску проверена. Полный отрицательный отчёт индивидуального и пакетного ревью технически успешен, но координатор возвращает задачу, а release host блокирует публикацию. Проверено 163 локальными адресными тестами WSL, включая два независимых процесса, другой merge при расширении, повторное восстановление доказательства, неполное ревью и резервный запуск. Перед слиянием — штатный локальный S6 и независимое ревью; продуктовый релиз не требуется.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
