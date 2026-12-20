@@ -1,6 +1,7 @@
 """#1238: transfer repairs openings while keeping current graph authority."""
 from custom_components.houseplan.const import VERSION as INTEGRATION_VERSION
 from copy import deepcopy
+from fractions import Fraction
 import json
 from types import SimpleNamespace
 
@@ -229,17 +230,32 @@ def test_current_partition_opening_off_its_graph_host_is_preserved_detached(tmp_
         assert candidate["target_config"]["spaces"][0]["openings"][1] == legacy_shape_cm(space["openings"][1])
 
 
-@pytest.mark.parametrize("model", [10, 11])
-async def test_confirmed_full_import_survives_actual_reload_and_undo(hass, tmp_path, model):
+@pytest.mark.parametrize("model,cell_cm,keep_previous", [(10, 5, False), (11, 5, False), (10, 1.5, True)])
+async def test_confirmed_full_import_survives_actual_reload_and_undo(hass, tmp_path, model, cell_cm, keep_previous):
     from tests_backend.test_ha_import_export import _setup, _apply, _Connection
     from custom_components.houseplan import websocket_api as wsapi
 
     entry = await _setup(hass)
     runtime = get_data(hass)
     current = {"model_version": 11, "spaces": [], "markers": [], "settings": {}}
+    previous_layout = {}
+    if keep_previous:
+        from custom_components.houseplan.core.scale_migration import normalize_pair
+
+        current["spaces"] = [{"id": "previous", "title": "Original floor", "rooms": [],
+                              "view_box": [0, 0, 5, 5],
+                              "coordinate_version": 1, "cell_cm": 1,
+                              "plan_graph": {"version": 1, "nodes": [], "edges": [],
+                                             "rooms": [], "dependencies": []}}]
+        current["markers"] = [{"id": "previous-marker", "space": "previous",
+                               "binding": "virtual", "name": "Original marker"}]
+        current, previous_layout = normalize_pair(
+            current, {"previous-marker": {"s": "previous", "x": .42, "y": .17}}
+        )
     await runtime.config_store.async_save({"config": current, "rev": 4})
-    await runtime.store.async_save({"layout": {}, "rev": 6})
+    await runtime.store.async_save({"layout": previous_layout, "rev": 6})
     document = _document(tmp_path, model)
+    document["payload"]["config"]["spaces"][0]["cell_cm"] = cell_cm
     _door(document).update(x=.95, y=.95)
     before = deepcopy((await runtime.config_store.async_load(), await runtime.store.async_load()))
     response = create_preview(runtime, json.dumps(document).encode(), owner_id="review-owner",
@@ -256,9 +272,17 @@ async def test_confirmed_full_import_survives_actual_reload_and_undo(hass, tmp_p
     runtime = get_data(hass)
     saved = await runtime.config_store.async_load()
     opening = saved["config"]["spaces"][0]["openings"][0]
-    assert opening["x"] == 4.75 and opening["y"] == 4.75 and "host" not in opening
-    assert opening["length"] == .4 and opening["lock"] == "lock.front"
-    verify_projection(saved["config"]["spaces"][0])
+    assert opening["x"] == pytest.approx(.95 * cell_cm)
+    assert opening["y"] == pytest.approx(.95 * cell_cm) and "host" not in opening
+    assert opening["length"] == pytest.approx(.08 * cell_cm) and opening["lock"] == "lock.front"
+    imported = saved["config"]["spaces"][0]
+    assert imported["coordinate_version"] == imported["cell_cm"] == 1
+    original_poly = document["payload"]["config"]["spaces"][0]["rooms"][0]["poly"]
+    assert imported["rooms"][0]["poly"] == [
+        [float(Fraction(str(ordinate)) * Fraction(str(cell_cm))) for ordinate in point]
+        for point in original_poly
+    ]
+    verify_projection(imported)
     positions = await runtime.store.async_load()
     undo = _Connection()
     await wsapi.ws_plan_optimize_undo.__wrapped__(hass, undo, {
@@ -267,7 +291,7 @@ async def test_confirmed_full_import_survives_actual_reload_and_undo(hass, tmp_p
     })
     assert undo.error is None and undo.result["ok"]
     assert (await runtime.config_store.async_load())["config"] == current
-    assert (await runtime.store.async_load())["layout"] == {}
+    assert (await runtime.store.async_load())["layout"] == previous_layout
 
 
 def _seam_document(tmp_path, carrier_kind="partition", export_kind="full"):
