@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 45935,
+  "revision": 45936,
   "nextTicket": 1074,
   "nextFence": 1074,
   "tasks": {
@@ -8354,18 +8354,12 @@
       }
     },
     "1853": {
-      "requestId": "spec:1853:139123dafee8174a6e78f3fcba97873323fddf1a36c40de20365465d07a39c98",
-      "contextDigest": "139123dafee8174a6e78f3fcba97873323fddf1a36c40de20365465d07a39c98",
+      "requestId": "spec:1853:144c4d684e3b65432a2b6a0dc95b5757de221354a25cd51fcbe468b8d29237b6",
+      "contextDigest": "144c4d684e3b65432a2b6a0dc95b5757de221354a25cd51fcbe468b8d29237b6",
       "base": "a217d0f32d72f92fab6576196447856fb4568dfa",
-      "round": 1,
-      "status": "changes_requested",
-      "updatedAt": 1797744116502,
-      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50584860193",
-      "transition": {
-        "from": "S4-spec-review",
-        "to": "S3-spec",
-        "confirmed": true
-      }
+      "round": 2,
+      "status": "pending",
+      "updatedAt": 1797744286820
     }
   },
   "reviewPublications": {
@@ -8394,6 +8388,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "spec:1853:spec:1853:144c4d684e3b65432a2b6a0dc95b5757de221354a25cd51fcbe468b8d29237b6": {
+      "issue": 1853,
+      "kind": "spec",
+      "requestId": "spec:1853:144c4d684e3b65432a2b6a0dc95b5757de221354a25cd51fcbe468b8d29237b6",
+      "materialSha": "a217d0f32d72f92fab6576196447856fb4568dfa",
+      "expectedBase": "a217d0f32d72f92fab6576196447856fb4568dfa",
+      "patchId": "144c4d684e3b65432a2b6a0dc95b5757de221354a25cd51fcbe468b8d29237b6",
+      "status": "pending",
+      "presentation": {
+        "round": 2,
+        "occurredAt": "2026-12-20T05:24:46.820Z"
+      }
     }
   },
   "waiting": [],
@@ -8417,6 +8424,10 @@
     },
     "github:50585496416:1:completions:report:c8cdafd10959c65518374df435fb4a65613aa38db64b682aafb3d617b580a37a": {
       "digest": "98d60a5c1679df91a7023e1985872403e4f307a1f3284f87b9e8fc85ae0a34cf",
+      "issue": 1853
+    },
+    "github:50585754922:1:label:spec-request": {
+      "digest": "49788fad0b1c1fcfb81a62afd518d150442b6640094651514521541e165d3bbc",
       "issue": 1853
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8446,6 +8457,22 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "github:50585754922:1:label:spec-request:spec-resubmitted:1853": {
+      "digest": "49788fad0b1c1fcfb81a62afd518d150442b6640094651514521541e165d3bbc",
+      "issue": 1853,
+      "message": {
+        "kind": "spec-resubmitted",
+        "issue": 1853,
+        "at": 1797744286820,
+        "previousRound": 1,
+        "round": 2,
+        "requestId": "spec:1853:144c4d684e3b65432a2b6a0dc95b5757de221354a25cd51fcbe468b8d29237b6",
+        "reviewChanges": "### Исправления по предыдущему ревью\n\n[Раунд 1](https://github.com/Matysh/houseplan-card/issues/1853#issuecomment-7881111399): зафиксировал теневое поле и обе plan-only схемы, матрицу актуальных/совместимых файлов и обновление сохранённых данных. Проверил в самом теге v1.84.0: модель 11 поддерживается, _validate_plan_only_document использует закрытую _SPACE_PLAN_FIELDS без coordinate_version, обычная схема допускает незнакомые ключи. Для Easy и Picture добавил способ задать масштаб до конвертации в UI и CLI, числовой контракт условной подложки и поведение пересчёта. Уточнил относительный отступ, последнюю stable и то, что переключение default не происходит автоматически. Продуктовых прогонов до ревью не было. Локальный Docker, Chromium и точный релизный ZIP 1.84.0 подготовлены.",
+        "fromStatus": "S3-spec",
+        "toStatus": "S4-spec-review",
+        "transitionConfirmed": true
       }
     }
   },
