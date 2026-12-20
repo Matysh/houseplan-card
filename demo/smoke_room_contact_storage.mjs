@@ -5,9 +5,13 @@
 import {readFileSync} from 'node:fs';
 import {isDeepStrictEqual as equal} from 'node:util';
 import {launch,check,finish} from './serve.mjs';
+import {currentCoordinateFixture} from './golden/coordinate-fixture.mjs';
 
 const exported=JSON.parse(readFileSync(new URL('../test/fixtures/1166-two-contours.json',import.meta.url),'utf8'));
-const source={...exported.payload.config,model_version:exported.model_version};
+const {config:source,coordinateScales}=await currentCoordinateFixture({
+  config:{...exported.payload.config,model_version:exported.model_version},
+});
+const sourceScale=coordinateScales[source.spaces[0].id];
 const results={};
 let lastBrowser;
 const geometry=config=>config.spaces.map(s=>({id:s.id,rooms:s.rooms||[],wall_segments:s.wall_segments||[],
@@ -94,7 +98,7 @@ for(const optimize of [false,true])for(const reverse of [false,true]){
       // Close the retained parent through its ordinary Cancel control.
       if(await settings.count())await settings.locator('.btn[data-hp="dialog-cancel"]').click();
     }
-    const baseline=await snapshot(page),points=[[350,400],[-200,1240]];
+    const baseline=await snapshot(page),points=[[350,400],[-200,1240]].map(p=>p.map(value=>value*sourceScale));
     if(reverse)points.reverse();
     for(const [index,point]of points.entries()){
       await clickPoint(page,point);

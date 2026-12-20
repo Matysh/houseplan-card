@@ -1,8 +1,16 @@
 import { fixtureWallKey } from './fixtures/wall-key.mjs';
 import { launch, check, finish, requirePinnedBrowser } from './serve.mjs';
 import { installHpTestOnPage } from './helpers/hp-test.mjs';
+import { currentGraphFixture } from './helpers/graph-fixture.mjs';
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
+import { canonicalizeConfigGeometry } from '../test-build/coordinate-canonicalization.js';
 requirePinnedBrowser();
 const { page, browser } = await launch({ width: 1640, height: 980 },1,[],{hasTouch:true});
+const sourceScale=5;
+await page.exposeFunction('__physicalCoveredBodies',async cfg=>
+  canonicalizeConfigGeometry((await currentCoordinateFixture({
+    config:currentGraphFixture({...cfg,model_version:10,markers:[]}),
+  })).config));
 const card = page.locator('houseplan-card');
 await page.addStyleTag({ content: '#host{width:100%;padding:0;margin:0}' });
 try {
@@ -21,22 +29,21 @@ try {
   const walls=poly.map((a,i,p)=>({key:fixtureWallKey(a,p[(i+1)%p.length]),a,b:p[(i+1)%p.length],cm:16}));
   await page.evaluate(async walls => {
     await window.__hpTest.waitForWrites();
-    await window.__hpTest.setServerConfig(cfg => {
-      cfg.spaces = [{ id:'room-test', title:'Covered bodies', view_box:[0,0,1,1], cell_cm:5, rooms:[{id:'room',name:'Room',area:'',wall_ids:['side0','side1','side2','side3','side4'],poly:[[.2,.35],[.65,.35],[.8,.35],[.8,.8],[.2,.8]]}],
+    const cfg=structuredClone(window.__card._serverCfg);
+    cfg.spaces = [{ id:'room-test', title:'Covered bodies', view_box:[0,0,1,1], cell_cm:5, rooms:[{id:'room',name:'Room',area:'',wall_ids:['side0','side1','side2','side3','side4'],poly:[[.2,.35],[.65,.35],[.8,.35],[.8,.8],[.2,.8]]}],
         walls,wall_segments: [[.2,.35],[.65,.35],[.8,.35],[.8,.8],[.2,.8]].map((a,i,p)=>({id:'side'+i,a,b:p[(i+1)%p.length],cm:16})),
         partitions:[{id:'p',a:[.65,.35],b:[.65,.56],cm:12},
           {id:'buried',a:[.4,.35],b:[.53,.35],cm:10}],
         wall_columns:[{id:'circle',shape:'circle',center:[.33,.35],cm:12}] }];
-      return cfg;
-    });
-    window.__card._commitSpace('room-test');
+    await window.__hpTest.setServerConfig(await window.__physicalCoveredBodies(cfg));
+    await window.__hpTest.switchSpace('room-test');
     await window.__hpTest.setMode('plan');
   },walls);
   await col('circle').waitFor();
   const hints = prefix => card.locator('.hp-occluded-body[clip-path^="url(#hp-'+prefix+'-wall-clip-"] path[stroke-dasharray]');
   check('covered.room_column', await hints('body').count(),1);
   check('covered.no_T_cap',await hints('room').count(),1);
-  check('covered.buried_partition',await hints('room').evaluate(el=>el.getBBox().x < 500),true);
+  check('covered.buried_partition',await hints('room').evaluate((el,scale)=>el.getBBox().x < 500*scale,sourceScale),true);
   await page.mouse.click(...await center('circle'));
   check('covered.room_hit',(await selection())?.id,'circle');
   await page.waitForTimeout(500);
@@ -46,16 +53,15 @@ try {
 
   await page.evaluate(async () => {
     await window.__hpTest.waitForWrites();
-    await window.__hpTest.setServerConfig(cfg => {
-      cfg.spaces = [{ id:'inside', title:'Covered bodies', view_box:[0,0,1,1], cell_cm:5, rooms:[], wall_segments:[],
+    const cfg=structuredClone(window.__card._serverCfg);
+    cfg.spaces = [{ id:'inside', title:'Covered bodies', view_box:[0,0,1,1], cell_cm:5, rooms:[], wall_segments:[],
         partitions:[{id:'p',a:[.2,.35],b:[.65,.35],cm:70},{id:'r',a:[.65,.35],b:[.8,.35],cm:70},{id:'q',a:[.65,.23],b:[.65,.35],cm:55},{id:'t',a:[.65,.35],b:[.65,.56],cm:55}],
         stairs:[{id:'s',kind:'straight',x:.57,y:.35,angle:0,length:.08,width:.045,direction:'forward',height_cm:250}],
         wall_columns:[{id:'circle',shape:'circle',center:[.33,.35],cm:30},
           {id:'edge',shape:'square',center:[.48,.384],cm:30,angle:22},
           {id:'cross',shape:'square',center:[.65,.35],cm:30,angle:0}] }];
-      return cfg;
-    });
-    window.__card._commitSpace('inside');
+    await window.__hpTest.setServerConfig(await window.__physicalCoveredBodies(cfg));
+    await window.__hpTest.switchSpace('inside');
     await window.__hpTest.setMode('plan');
   });
   await col('circle').waitFor();
@@ -78,7 +84,7 @@ try {
   await settle();
   const moved = await state();
   check('covered.once', moved.columns.length,3);
-  check('covered.moved', moved.columns.find(c => c.id==='circle').center[1] > .40,true);
+  check('covered.moved', moved.columns.find(c => c.id==='circle').center[1] > .40*sourceScale,true);
   check('covered.same_walls', moved.walls,start.walls);
   await page.keyboard.press('Control+z');
   await settle();
@@ -122,19 +128,19 @@ try {
   await installHpTestOnPage(page);
   await page.evaluate(async cfg => {
     await window.__hpTest.setServerConfig(cfg);
-    window.__card._commitSpace('inside');
+    await window.__hpTest.switchSpace('inside');
     await window.__hpTest.setMode('plan');
   },saved);
   await col('cross').waitFor();
   check('covered.reload',JSON.stringify(await state()),JSON.stringify(moved));
   await page.setViewportSize({width: 620, height: 900});
   await page.waitForFunction(()=>!window.__card._editorRuntime.properties.wide);
-  await page.evaluate(async () => {
+  await page.evaluate(async scale => {
     const c = window.__card;
-    c._applyView(2,650,350);
+    c._applyView(2,650*scale,350*scale);
     await c.updateComplete;
     await window.__hpTest.settled();
-  });
+  },sourceScale);
   const selectedInk = kind => card.locator('[data-hp-mode-layer="plan-ink"] .physical-chrome[data-kind="'+kind+'-selection"] .frame')
     .evaluateAll(nodes=>nodes.some(el=>el.checkVisibility({opacityProperty:true,visibilityProperty:true})
       && getComputedStyle(el).stroke !== 'none' && el.getBoundingClientRect().width > 0));

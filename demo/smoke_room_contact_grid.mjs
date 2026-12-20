@@ -1,6 +1,8 @@
 /** #1061: synthetic off-grid faces through public Walls click/form and the HA boundary. */
 import fs from 'node:fs';
 import {launch,checkAll,finish,requirePinnedBrowser,watchPage,reportPageErrors} from './serve.mjs';
+import {currentCoordinateFixture} from './golden/coordinate-fixture.mjs';
+import {projectGraphSpace} from '../test-build/plan-graph.js';
 
 requirePinnedBrowser('room source-coordinate fidelity');
 const inputs=JSON.parse(fs.readFileSync(new URL('../test/fixtures/1061-room-candidates.json',import.meta.url),'utf8'));
@@ -15,7 +17,16 @@ for(const [name,clicks,action]of [
   const {page,browser}=await launch({width:1280,height:960});lastBrowser=browser;
   watchPage(page);
   try{
-    const source=inputs[name==='on-grid'?3:0].source;
+    const authored=inputs[name==='on-grid'?3:0].source;
+    const {config:source,coordinateScales}=await currentCoordinateFixture({config:authored});
+    const sourceScale=coordinateScales.floor;
+    source.spaces=source.spaces.map(space=>projectGraphSpace(space,space.plan_graph).space);
+    await page.exposeFunction('__physicalRoomContactForeignEdit',next=>{
+      const floor=next.spaces[0],graph=structuredClone(floor.plan_graph);
+      graph.edges.find(edge=>edge.kind==='partition'&&edge.id===floor.partitions[0].id).cm=25;
+      next.spaces[0]=projectGraphSpace(floor,graph).space;
+      return next;
+    });
     await page.evaluate(async ({source,action})=>{
       await window.__hpTest.setServerConfig(source);await window.__hpTest.setLayout({});
       await window.__hpTest.switchSpace('floor');await window.__hpTest.setMode(action==='view'?'view':'plan');
@@ -34,7 +45,7 @@ for(const [name,clicks,action]of [
             state.saved=structuredClone(response.config);state.revision=response.rev;
             return response;
           }
-          return {config:structuredClone(state.saved),rev:state.revision,can_write:true,plan_graph_api:1};
+          return {config:structuredClone(state.saved),rev:state.revision,can_write:true,plan_graph_api:1,coordinate_api:1};
         }
         if(message.type!=='houseplan/config/set')return fallback(message);
         if(message.expected_rev!==state.revision)throw Object.assign(new Error('conflict'),{code:'conflict'});
@@ -45,10 +56,10 @@ for(const [name,clicks,action]of [
     },{source,action});
     const initial=await page.evaluate(()=>structuredClone(window.__card._serverCfg));
     for(const x of clicks){
-      const target=await page.evaluate(x=>{
+      const target=await page.evaluate(({x,sourceScale})=>{
         const c=window.__card,rect=c.renderRoot.querySelector('.stage').getBoundingClientRect(),v=c._viewOr(c._baseVb());
-        return {x:rect.left+(x*1000-v.x)/v.w*rect.width,y:rect.top+(150-v.y)/v.h*rect.height};
-      },x);
+        return {x:rect.left+(x*1000*sourceScale-v.x)/v.w*rect.width,y:rect.top+(150*sourceScale-v.y)/v.h*rect.height};
+      },{x,sourceScale});
       if(action==='shift')await page.keyboard.down('Shift');
       try{await page.mouse.click(target.x,target.y);}finally{
         if(action==='shift')await page.keyboard.up('Shift');
@@ -61,9 +72,9 @@ for(const [name,clicks,action]of [
         await dialog.locator('#room-name').fill(`Synthetic ${x}`);
         if(action==='stale')await page.evaluate(async()=>{
           const state=window.__roomContact,next=structuredClone(state.saved);
-          next.spaces[0].partitions[0].cm=25;state.external=true;
+          state.external=true;
           // Existing public fixture server event, followed by real authoritative adoption.
-          await window.__hpTest.setServerConfig(next);
+          await window.__hpTest.setServerConfig(await window.__physicalRoomContactForeignEdit(next));
         });
         const confirm=dialog.locator('.dialog-action-commit [data-hp="dialog-confirm"]');
         if(action!=='stale'||await confirm.isVisible())await confirm.click();
@@ -78,7 +89,7 @@ for(const [name,clicks,action]of [
     if(action==='save'){
       results[name]={roomCount:space.rooms.length===clicks.length+1,oneWritePerRoom:state.server.writes===clicks.length,
         oneHistoryPerRoom:state.history===clicks.length,
-        exactInheritedScalar:space.rooms.every(r=>r.poly.every(p=>p[1]===0||p[1]===(name==='on-grid'?0.3125:0.312345678))),
+        exactInheritedScalar:space.rooms.every(r=>r.poly.every(p=>p[1]===0||p[1]===(name==='on-grid'?0.3125:0.312345678)*sourceScale)),
         oldRoomUnchanged:JSON.stringify(space.rooms[0])===JSON.stringify(initial.spaces[0].rooms[0]),
         openingUnchanged:JSON.stringify(space.openings)===JSON.stringify(initial.spaces[0].openings),
         unrelatedFloorUnchanged:JSON.stringify(state.config.spaces[1])===JSON.stringify(initial.spaces[1]),
