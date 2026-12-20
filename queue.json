@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 48183,
-  "nextTicket": 1119,
+  "revision": 48184,
+  "nextTicket": 1120,
   "nextFence": 1119,
   "tasks": {
     "934": {
@@ -7972,6 +7972,20 @@
         "status": "published",
         "sourceSha": "ccb2edc46afbd25834036ba7ae84ad762ea6db00"
       }
+    },
+    "1888": {
+      "issue": 1888,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1888-physical-archive-oracle",
+      "materialSha": "baa6a0cad569dad886ce8d4eff4f0f646eb39d2c",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1119,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797784619126,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8919,7 +8933,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1888
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8961,6 +8977,19 @@
         "track": "show",
         "layer": "product",
         "materialSha": "e760f083ca7cc01b9bf56a1ae79b4cd2597c01b9"
+      }
+    },
+    "finish:5243f7f5-56ad-4740-8ecb-054a7b966b52": {
+      "digest": "1be4633cf6d6f9c418a2f11034cbd7e724bfb4399c86f39b22ca9a3a01e5ec54",
+      "issue": 1888,
+      "message": {
+        "kind": "queued",
+        "issue": 1888,
+        "at": 1797784619126,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "baa6a0cad569dad886ce8d4eff4f0f646eb39d2c"
       }
     }
   },
