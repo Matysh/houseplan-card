@@ -5,20 +5,29 @@ import { launchPanelCold, check, finish, requirePinnedBrowser } from './serve.mj
 import { applyUiKitTheme } from './helpers/ui-kit-theme.mjs';
 import { waitForUiKitPaint } from './helpers/ui-kit-paint.mjs';
 import { currentGraphFixture } from './helpers/graph-fixture.mjs';
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
 requirePinnedBrowser('#1176 Select room candidates');
 const fixture=JSON.parse(readFileSync(new URL('../test/fixtures/1166-two-contours.json',import.meta.url),'utf8'));
-const config=currentGraphFixture({...fixture.payload.config,model_version:fixture.model_version});
+const project=async cfg=>currentCoordinateFixture({config:cfg});
+const initial=await project(currentGraphFixture({...fixture.payload.config,model_version:fixture.model_version}));
+const config=initial.config;
+let sourceScale=initial.coordinateScales[config.spaces[0].id];
 const folder='artifacts/1176-room-candidates';mkdirSync(folder,{recursive:true});
 const {page,browser}=await launchPanelCold({width:1280,height:960});
 page.setDefaultTimeout(12000);
 const card=page.locator('houseplan-panel houseplan-card');
 const settle=()=>page.evaluate(async()=>{await window.__hpTest.waitForWrites();await window.__hpTest.settled();});
 const tool=async id=>{await page.evaluate(id=>window.__hpTest.setTool(id),id);await waitForUiKitPaint(page);};
-const screen=point=>card.locator('.decorlayer').evaluate((ink,p)=>{
+const screen=(point,scale=sourceScale)=>card.locator('.decorlayer').evaluate((ink,p)=>{
  const q=new DOMPoint(...p).matrixTransform(ink.getScreenCTM());return {x:q.x,y:q.y};
-},point);
-const move=async point=>{const p=await screen(point);await page.mouse.move(p.x,p.y);await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));};
-const click=async point=>{const p=await screen(point);await page.mouse.click(p.x,p.y);};
+},point.map(x=>x*scale));
+const move=async (point,scale)=>{const p=await screen(point,scale);await page.mouse.move(p.x,p.y);await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));};
+const click=async (point,scale)=>{const p=await screen(point,scale);await page.mouse.click(p.x,p.y);};
+const activate=async cfg=>{
+ const ready=await project(cfg);
+ sourceScale=ready.coordinateScales[ready.config.spaces[0].id];
+ await page.evaluate(async current=>{await window.__hpTest.setServerConfig(current);await window.__hpTest.switchSpace(current.spaces[0].id);},ready.config);
+};
 const state=()=>page.evaluate(()=>({
  cfg:structuredClone(window.__card._serverCfg),roomDialog:window.__card._roomDialog,path:window.__card._path.length,
  hover:window.__card._editorRuntime.roomFaceHoverPaths,
@@ -107,8 +116,8 @@ try{
   const p=c._spaceModel().partitions[0];return [(p.a[0]+p.b[0])*500,(p.a[1]+p.b[1])*500];
  });
  // Overlapping wall hit regions may choose either saved wall, never the face.
- await move(wallPoint);check('wall hover keeps object ownership',!(await state()).hover);
- await click(wallPoint);check('wall click keeps object ownership',!(await state()).roomDialog);
+ await move(wallPoint,1);check('wall hover keeps object ownership',!(await state()).hover);
+ await click(wallPoint,1);check('wall click keeps object ownership',!(await state()).roomDialog);
  const partitions=[];
  for(let y=0;y<10;y++)for(let x=0;x<10;x++){
   const a=.02+x*.09,b=.02+y*.09,q=[[a,b],[a+.06,b],[a+.06,b+.06],[a,b+.06]];
@@ -116,7 +125,7 @@ try{
  }
  partitions.push(...[{a:[.93,.2],b:[.98,.2]},{a:[.98,.2],b:[.98,.26]},{a:[.98,.26],b:[.93,.26]}].map((p,i)=>({...p,id:`open-${i}`,cm:15})));
  const large={model_version:10,spaces:[{id:'large-select',title:'Large Select',cell_cm:5,view_box:[0,0,1,1],rooms:[],wall_segments:[],partitions,openings:[]}],markers:[],settings:{}};
- await page.evaluate(async cfg=>{await window.__hpTest.setServerConfig(cfg);await window.__hpTest.switchSpace(cfg.spaces[0].id);},large);
+ await activate(large);
  await settle();await tool('select');await move([50,50]);
  check('large plan has a real candidate',!!(await state()).hover);
  await page.evaluate(()=>{
@@ -166,13 +175,13 @@ try{
  await move([910,900]);check('exterior is not offered',!(await state()).hover);
  await move([50,50]);
  const opened=structuredClone(large);opened.spaces[0].partitions=opened.spaces[0].partitions.filter(p=>p.id!=='large-0-0-0');
- await page.evaluate(cfg=>window.__hpTest.setServerConfig(cfg),opened);await settle();
+ await activate(opened);await settle();
  check('changed geometry hides stale hover before next move',!(await state()).painted);
  await move([50,50]);check('changed graph no longer offers removed face',!(await state()).hover);
  await tool('draw');await move([140,50]);check('Walls never paints an existing face',!(await state()).painted);
  // #1346: a dangling interior wall is retained while its surrounding room is offered.
- const spurs=currentGraphFixture(JSON.parse(readFileSync(new URL('../test/fixtures/1346-room-face-spurs.json',import.meta.url),'utf8')).nativeConfig);
- await page.evaluate(async cfg=>{await window.__hpTest.setServerConfig(cfg);await window.__hpTest.switchSpace(cfg.spaces[0].id);},spurs);
+ const spurSource=JSON.parse(readFileSync(new URL('../test/fixtures/1346-room-face-spurs.json',import.meta.url),'utf8')).nativeConfig;
+ await activate(currentGraphFixture(spurSource));
  await settle();await tool('select');
  const spurOriginal=(await state()).cfg;
  await move([300,300]);
@@ -196,8 +205,8 @@ try{
  await history('redo');
  check('1346 Redo restores exact room identity and graph',equal(geometry((await state()).cfg),geometry(spurCreated))
   &&equal((await state()).cfg.spaces[0].plan_graph,spurCreated.spaces[0].plan_graph));
- const spurOpen=structuredClone(spurs);spurOpen.spaces[0].plan_graph.edges=spurOpen.spaces[0].plan_graph.edges.filter(e=>e.id!=='top');
- await page.evaluate(cfg=>window.__hpTest.setServerConfig(cfg),spurOpen);await settle();await move([300,300]);
+ const spurOpen=structuredClone(spurSource);spurOpen.spaces[0].partitions=spurOpen.spaces[0].partitions.filter(e=>e.id!=='top');
+ await activate(currentGraphFixture(spurOpen));await settle();await move([300,300]);
  check('1346 a genuinely open boundary with a dead end is not highlighted',!(await state()).hover);
  await click([300,300]);check('1346 an open boundary cannot open a room dialog',!(await state()).roomDialog);
  // Normal multi-room flow: the first room consumes the shared partition.
@@ -208,20 +217,20 @@ try{
   {id:'adj-left',a:[.1,.7],b:[.1,.1],cm:20},
   {id:'adj-shared',a:[.5,.1],b:[.5,.7],cm:20},
  ]}],markers:[],settings:{}};
- await page.evaluate(async cfg=>{await window.__hpTest.setServerConfig(cfg);await window.__hpTest.switchSpace(cfg.spaces[0].id);},adjacent);
+ await activate(adjacent);
  await settle();await tool('select');await click([100,400]);
  await click([300,400]);
  const room=card.locator('hp-dialog[data-kind="room"]');await room.waitFor();await waitForUiKitPaint(page);
  check('room creation retires the previous object selection',await card.evaluate(c=>!c._physicalSel&&!c._editorRuntime.properties.identity));
  await room.locator('#room-name').fill('Adjacent left');
  await room.locator('.dialog-action-commit [data-hp="dialog-confirm"]').click();await settle();
- check('adjacent room consumes the shared partition',await card.evaluate(c=>c._serverCfg.spaces[0].rooms.length===1
-  &&c._serverCfg.spaces[0].wall_segments.some(w=>w.a[0]===.5&&w.b[0]===.5)));
+ check('adjacent room consumes the shared partition',await card.evaluate((c,scale)=>c._serverCfg.spaces[0].rooms.length===1
+  &&c._serverCfg.spaces[0].wall_segments.some(w=>w.a[0]===.5*scale&&w.b[0]===.5*scale),sourceScale));
  await move([700,400]);
- evidence.adjacent=await card.evaluate(c=>{
+ evidence.adjacent=await card.evaluate((c,scale)=>{
   const path=c.renderRoot.querySelector('[data-hp-live-room-hover="outline"]'),box=path.getBBox();
-  return {x:box.x,width:box.width,expectedMinX:500+c._cmToUnits(20)/2,painted:!path.hasAttribute('hidden')};
- });
+  return {x:box.x,width:box.width,expectedMinX:500*scale+c._cmToUnits(20)/2,painted:!path.hasAttribute('hidden')};
+ },sourceScale);
  console.log(JSON.stringify({observation:'1176 adjacent room',...evidence.adjacent}));
  check('adjacent free hover is clipped beyond shared room masonry',evidence.adjacent.painted
   &&evidence.adjacent.x>=evidence.adjacent.expectedMinX-.05);
