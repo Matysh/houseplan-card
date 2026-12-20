@@ -17,8 +17,9 @@ await page.evaluate(async () => {
     return message.type === 'houseplan/config/get' ? { ...response, can_write: window.__1333writer } : response;
   } };
   await window.__hpTest.setServerConfig(cfg => {
-    cfg.spaces.push({ id: 'empty1333', title: 'Пустое пространство', rooms: [], partitions: [],
-      wall_segments: [], wall_columns: [], openings: [], decor: [], stairs: [], led_strips: [], view_box: [0, 0, 1, 1] });
+    cfg.spaces.push({ id: 'empty1333', title: 'Пустое пространство', coordinate_version: 1, cell_cm: 1,
+      rooms: [], partitions: [], wall_segments: [], wall_columns: [], openings: [], decor: [], stairs: [],
+      led_strips: [], view_box: [0, 0, 5, 5] });
     return cfg;
   });
   await window.__hpTest.switchSpace('empty1333');

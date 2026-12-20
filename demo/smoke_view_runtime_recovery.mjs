@@ -17,6 +17,8 @@ const paths = Object.fromEntries(Object.entries(roots).map(([name, pattern]) => 
   return [name, file.path];
 }));
 const boot = readFileSync('demo/srv/demo.html', 'utf8');
+const storeAnchor = 'const server=createFixtureStore(config,layout,';
+if (boot.split(storeAnchor).length !== 2) throw Error('848 demo store anchor changed');
 const out = {};
 mkdirSync('artifacts/view-runtime', { recursive: true });
 
@@ -36,8 +38,8 @@ async function start(kind, { language = 'en', width = 1280, hidden = false, depe
     // #896's wire fixture clones the seed when the store is constructed.
     // Enable the requested feature in that seed, not a detached CFG snapshot
     // after construction; config/get must actually report it as enabled.
-    .replace('const server=createFixtureStore(CFG,LAYOUT',
-      `${[kind, ...otherKinds].includes('zigbee') ? 'CFG.settings.zigbee_topology={enabled:true,z2m_base_topics:[]};\n' : ''}const server=createFixtureStore(CFG,LAYOUT`)
+    .replace(storeAnchor,
+      `${[kind, ...otherKinds].includes('zigbee') ? 'config.settings.zigbee_topology={enabled:true,z2m_base_topics:[]};\n' : ''}${storeAnchor}`)
     .replace('  card.hass=mkHass();\n  window.__card=card;', `  card.hass={...mkHass(),themes:{darkMode:${language === 'ru'}}};\n  window.__card=card;`);
   await page.route('**/demo.html', route => route.fulfill({ status: 200, contentType: 'text/html', body: source }));
   const path = paths[kind], seen = [];

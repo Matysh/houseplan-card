@@ -12,12 +12,12 @@ const manifest = JSON.parse(readFileSync('dist/houseplan-assets.json', 'utf8'));
 const live = manifest.files.find((file) => /\/live-interaction-runtime-[^/]+\.js$/.test(file.path));
 assert.ok(live, 'manifest identifies the actual optional live root');
 const source = readFileSync('demo/srv/demo.html', 'utf8');
-const storeAnchor = 'const server=createFixtureStore(CFG,LAYOUT,';
+const storeAnchor = 'const server=createFixtureStore(config,layout,';
 const optionsAnchor = "card.setConfig({type:'custom:houseplan-card', title:'House Plan', icon_size:3.4});";
 for (const anchor of [storeAnchor, optionsAnchor]) assert.equal(source.split(anchor).length, 2);
 // #896: each new document constructs its actual wire store from this seed.
 const boot = source.replace(storeAnchor,
-  "const server=createFixtureStore(JSON.parse(sessionStorage.getItem('hp848-server'))||CFG,LAYOUT,")
+  "const server=createFixtureStore(JSON.parse(sessionStorage.getItem('hp848-server'))||config,layout,")
   .replace(optionsAnchor, "card.setConfig(JSON.parse(sessionStorage.getItem('hp848-options')));");
 const ATTEMPT = 'houseplan-card:version-reload-target:v1';
 const { page, browser } = await launchColdView({ width: 1000, height: 850 });

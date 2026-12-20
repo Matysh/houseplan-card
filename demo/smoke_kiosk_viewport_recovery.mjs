@@ -5,12 +5,12 @@ requirePinnedBrowser('894 isolated enlarged kiosk recovery');
 const out = {}, ATTEMPT = 'houseplan-card:version-reload-target:v1';
 const fixtureSource = readFileSync(new URL('./srv/demo.html', import.meta.url), 'utf8');
 const anchor = "card.setConfig({type:'custom:houseplan-card', title:'House Plan', icon_size:3.4});";
-const storeAnchor = 'const server=createFixtureStore(CFG,LAYOUT,';
+const storeAnchor = 'const server=createFixtureStore(config,layout,';
 if ([anchor, storeAnchor].some(value => fixtureSource.split(value).length !== 2)) throw Error('894 demo boot anchor changed');
 // #896 clones the initial wire store. Seed the next document through that
 // constructor, not an assignment to the unrelated old CFG constant.
 const bootSource = fixtureSource.replace(storeAnchor,
-  "const server=createFixtureStore(JSON.parse(sessionStorage.getItem('hp894-server'))||CFG,LAYOUT,")
+  "const server=createFixtureStore(JSON.parse(sessionStorage.getItem('hp894-server'))||config,layout,")
   .replace(anchor, "card.setConfig(JSON.parse(sessionStorage.getItem('hp894-options')));");
 for (const kind of ['ordinary', 'fixed', 'single', 'deleted', 'carousel', 'same-version']) {
   const { page, browser } = await launchColdView({ width: 1000, height: 850 });
