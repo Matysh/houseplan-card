@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 45919,
+  "revision": 45920,
   "nextTicket": 1074,
   "nextFence": 1074,
   "tasks": {
@@ -7525,15 +7525,6 @@
       "updatedAt": 1793627074146,
       "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/41455049137"
     },
-    "1167": {
-      "requestId": "spec:1167:80a51a6275f4732e3c3236a04c232a7de60a05038585e74760466734feb48b80",
-      "contextDigest": "80a51a6275f4732e3c3236a04c232a7de60a05038585e74760466734feb48b80",
-      "base": "a3712cf204bb8954ea8b17bd51f67c0081830808",
-      "round": null,
-      "status": "accepted",
-      "updatedAt": 1793604640717,
-      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/41406080248"
-    },
     "1170": {
       "requestId": "spec:1170:108bfcbf559685638e49efb2f535810aedb2ba74ea1eb39fd6a6d6aa2296c98d",
       "contextDigest": "108bfcbf559685638e49efb2f535810aedb2ba74ea1eb39fd6a6d6aa2296c98d",
@@ -8403,25 +8394,6 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
-    },
-    "spec:1853:spec:1853:139123dafee8174a6e78f3fcba97873323fddf1a36c40de20365465d07a39c98": {
-      "issue": 1853,
-      "kind": "spec",
-      "requestId": "spec:1853:139123dafee8174a6e78f3fcba97873323fddf1a36c40de20365465d07a39c98",
-      "materialSha": "a217d0f32d72f92fab6576196447856fb4568dfa",
-      "expectedBase": "a217d0f32d72f92fab6576196447856fb4568dfa",
-      "patchId": "139123dafee8174a6e78f3fcba97873323fddf1a36c40de20365465d07a39c98",
-      "status": "pending",
-      "presentation": {
-        "round": 1,
-        "occurredAt": "2026-12-20T05:13:55.048Z",
-        "transition": {
-          "from": "S4-spec-review",
-          "to": "S3-spec",
-          "confirmed": true
-        }
-      },
-      "runId": 50584860193
     }
   },
   "waiting": [],
@@ -8441,6 +8413,10 @@
     },
     "github:50585496416:1:spec:1853:spec-label": {
       "digest": "bd6eb6c25531a3ef02504f53eef6c3d702d953351373358e43429b51c937f4bf",
+      "issue": 1853
+    },
+    "github:50585496416:1:completions:report:c8cdafd10959c65518374df435fb4a65613aa38db64b682aafb3d617b580a37a": {
+      "digest": "98d60a5c1679df91a7023e1985872403e4f307a1f3284f87b9e8fc85ae0a34cf",
       "issue": 1853
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
