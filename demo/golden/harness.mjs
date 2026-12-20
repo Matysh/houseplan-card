@@ -2362,6 +2362,19 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
             body: body?.textContent,
           }));
       }
+      // These frames are the orphan-reference report witness, not a census
+      // of general optimization counters. Keep the actual warning and the
+      // Cleanup action in view even if other rows above become longer.
+      const cleanup=body.querySelector('.optimize-cleanup');
+      const orphanText=card._t('gs.optimize_orphans_removed',{total:'1',rooms:'0',devices:'1',groups:'0'});
+      const orphanRow=[...body.querySelectorAll('.alignmsg')].find(row=>row.textContent.includes(orphanText));
+      if(!cleanup||!orphanRow)throw Error('golden orphan summary or Cleanup action is missing');
+      const scroller=dialog.shadowRoot?.querySelector('ha-dialog')?.shadowRoot?.querySelector('.body');
+      const clip=scroller?.clientHeight ? scroller : body;
+      orphanRow.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+      await frame();
+      const panelBox=clip.getBoundingClientRect(),buttonBox=cleanup.getBoundingClientRect(),rowBox=orphanRow.getBoundingClientRect();
+      if(rowBox.top<panelBox.top||buttonBox.bottom>panelBox.bottom)throw Error('golden orphan summary and Cleanup must fit together');
     } else if (scenario.dialog === 'optimize-preflight') {
       const names = [
         'Ground floor', 'Garage', card._t('gs.align_preflight_space', { n: '3' }), 'Attic',

@@ -356,7 +356,7 @@ export const GOLDEN_SCENARIOS = Object.freeze([
     headerSpaces: { title: 'Первый этаж с длинным названием', open: true },
     mode: 'view', language: 'ru', theme: 'dark', viewport: { width: 1000, height: 900 }, ...page },
   { id: 'panel-wide-plan-editor-dark-en', fixture: 'visual', space: 'golden-geometry',
-    panelHost: true, mode: 'plan', language: 'en', theme: 'dark',
+    panelHost: true, mode: 'plan', language: 'en', theme: 'dark', fitEditorGeometry: true,
     viewport: { width: 1280, height: 800 }, ...page },
   { id: 'panel-narrow-read-only-empty-light-en', fixture: 'visual',
     panelHost: true, narrow: true, emptyPlan: true, canWrite: false, userIsAdmin: false,
