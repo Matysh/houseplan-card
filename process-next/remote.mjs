@@ -13,7 +13,7 @@ import { runPlan, reusableS6Steps } from './lib/runner.mjs';
 import { defaultStateDir, readJson, writeJson, ResultStore } from './lib/storage.mjs';
 import { budgetForS6, EXPANDED_S6_WAIT, s6PlanIdentity, s6StepIdentity } from './lib/s6-budget.mjs';
 import { expandedPrerequisite, expandedBrowserPrerequisite, matchingExpandedLocalReport } from './lib/s6-expanded.mjs';
-import { localS6Resources } from './lib/s6-resources.mjs';
+import { runtimeS6Resources } from './lib/s6-resources.mjs';
 import { WorkflowFallbackAdapter } from './lib/fallback.mjs';
 import { initialReleaseState, reduceRelease, ReleaseGitAdapter, ReleasePublisher,
   HacsClient, HacsDeliveryVerifier, ReleaseDiscoveryVerifier, readRunnerReport, readPublishedMeasurement } from './lib/release.mjs';
@@ -377,7 +377,7 @@ export async function finishTask({ config, event, queue, api, git, review, depen
   const routeFile = join(stateDir, 's6-routing', String(event.issue) + '.json');
   const loadRoute = () => readJson(routeFile);
   const results = new ResultStore(stateDir);
-  const resources = dependencies.s6Resources ?? (process.platform === 'linux' ? localS6Resources() : null);
+  const resources = dependencies.s6Resources;
   const resourceSignal = () => {
     const timeout = AbortSignal.timeout(Math.max(0,Math.ceil(maxWaitMs - (clock() - started))));
     return signal ? AbortSignal.any([signal,timeout]) : timeout;
@@ -618,7 +618,9 @@ export async function finishTask({ config, event, queue, api, git, review, depen
     const admittedLocal = !short && task.layer === 'product' && execution === 'wsl' && resources;
     const waitStarted = performance.now();
     if (admittedLocal) onProgress({kind:'transition',action:'s6-slot-local-wait',reason:'Ожидание ресурсов локального S6 вне короткого бюджета.'});
-    const releaseAdmitted = admittedLocal ? await resources.acquireAdmitted(resourceSignal()) : null;
+    let releaseAdmitted;
+    try { if (admittedLocal) releaseAdmitted = await resources.acquireAdmitted(signal); }
+    catch (error) { return {outcome:'unavailable',terminal:true,reason:'s6-local-resources',detail:error.message}; }
     const testedAt = startedS6 + (admittedLocal ? performance.now()-waitStarted : 0);
     const budget = !releaseReturn && mode === 'expanded' ? {deadline:testedAt + EXPANDED_S6_WAIT,ms:EXPANDED_S6_WAIT}
       : estimate ? {deadline:testedAt + estimate.limit.ms,ms:estimate.limit.ms,steps:estimate.limit.steps} : undefined;
@@ -842,7 +844,7 @@ export async function executeRemoteCommand({ command, config = {}, event = {}, e
         finish: async ({ config: localConfig, event: returnEvent, prepareEnvironment }) => {
           const localGit = new ReleaseGitAdapter({ cwd: localConfig.workspace, remote: git.remote, dev: git.dev, activated: true });
           return finishTask({ config: localConfig, event: returnEvent, queue, api, git: localGit, review, signal, onProgress,
-            dependencies: { prepareEnvironment } });
+            dependencies: { prepareEnvironment, s6Resources: dependencies.s6Resources } });
         } })),
       announce: dependencies.announce ?? (({ candidate: released, persist }) => {
         const tokenEnv = config.telegram?.tokenEnv ?? 'TELEGRAM_BOT_TOKEN', chatEnv = config.telegram?.chatEnv ?? 'TELEGRAM_CHAT_ID';
@@ -961,7 +963,8 @@ export async function main(args = process.argv.slice(2)) {
   if (options.plan && options.execute) throw Error('Choose --plan or --execute');
   if (!options.config || !options.event) throw Error('--config and --event JSON files required');
   const [config, event] = await Promise.all([options.config, options.event].map(async path => JSON.parse(await readFile(path, 'utf8'))));
-  const result = await executeRemoteCommand({ command, config, event, execute: options.execute === true });
+  const result = await executeRemoteCommand({command,config,event,execute:options.execute === true,
+    dependencies:{s6Resources:runtimeS6Resources()}});
   process.stdout.write(JSON.stringify(result, null, 2) + '\n');
 }
 

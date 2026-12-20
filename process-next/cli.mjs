@@ -7,6 +7,7 @@ import { createInterface } from 'node:readline/promises';
 import { planProfile,inventory } from './lib/catalog.mjs';
 import { runPlan, reusableS6Steps } from './lib/runner.mjs';
 import { budgetForS6, EXPANDED_S6_WAIT, s6PlanIdentity } from './lib/s6-budget.mjs';
+import { runtimeS6Resources } from './lib/s6-resources.mjs';
 import { readJson, writeJson, ResultStore, defaultStateDir } from './lib/storage.mjs';
 import { LocalQueueStore, QueueController } from './lib/queue.mjs';
 import { initialReleaseState, reduceRelease, releaseReadiness } from './lib/release.mjs';
@@ -106,6 +107,7 @@ export async function main(argv = process.argv.slice(2)) {
     config.workspace = resolve(config.workspace ?? root);
     const result = await executeRemoteCommand({ command: ({ review: 'review-release', publish: 'publish-prepared', complete: 'complete-release' })[action],
       config, event: { ...request, id: request.id ?? `release:${randomUUID()}` }, execute: !!o.execute,
+      dependencies:{s6Resources:runtimeS6Resources()},
       onProgress: event => print(event) });
     print(result); return result.completion?.status === 'pending' ? 1 : 0;
   }
@@ -116,6 +118,7 @@ export async function main(argv = process.argv.slice(2)) {
     process.once('SIGINT', abort); process.once('SIGTERM', abort);
     try {
       const result = await executeRemoteCommand({ command, config, execute: !!o.execute, signal: controller.signal,
+        dependencies:{s6Resources:command==='finish'?runtimeS6Resources():null},
         event: { id: `${command}:${randomUUID()}`, issue: Number(requireValue(o.issue, '--issue')), ...(o.branch ? { branch: o.branch } : {}),
           request: optionsForPlan(o), track: o.track, areaTests: o['area-test'], s6: o.s6 ?? 'local' },
         onProgress: progress => {

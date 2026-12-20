@@ -753,8 +753,10 @@ test('a fresh expanded result with a skipped mandatory step cannot take the slot
 
 test('waiting for local S6 resources does not spend the admitted short budget',async t=>{
   const h=await expandedHarness(t,1);
+  const controller=new AbortController();
   let waited=false, released=false;
-  h.dependencies.s6Resources={acquireAdmitted:async()=>{
+  h.dependencies.s6Resources={acquireAdmitted:async signal=>{
+    assert.equal(signal,controller.signal,'slot wait is cancellable, not limited by the queue wait clock');
     assert.equal((await h.store.read()).state.active.issue,1);
     await new Promise(resolve=>setTimeout(resolve,80));
     waited=true;
@@ -766,8 +768,22 @@ test('waiting for local S6 resources does not spend the admitted short budget',a
     assert.ok(options.budget.deadline-performance.now()>options.budget.ms-70);
     return expandedReport(plan,B);
   };
-  assert.equal((await h.run('wait-local-slot')).action,'merged');
+  assert.equal((await h.run('wait-local-slot',{},controller.signal)).action,'merged');
   assert.equal(released,true);
+});
+
+test('cancelling while waiting for the local slot resource releases queue admission',async t=>{
+  const h=await expandedHarness(t,1);
+  const controller=new AbortController();
+  h.dependencies.s6Resources={acquireAdmitted:async signal=>{
+    assert.equal(signal,controller.signal);
+    controller.abort();
+    signal.throwIfAborted();
+  }};
+  h.dependencies.runPlan=async()=>assert.fail('cancelled worker must not start a check');
+  assert.equal((await h.run('cancel-local-slot',{},controller.signal)).reason,'s6-local-resources');
+  assert.equal((await h.store.read()).state.active,null);
+  assert.deepEqual(h.actions,[]);
 });
 
 for (const variant of ['unchanged','missing','other-sha','other-plan','other-environment','missing-step','skipped-mandatory']) {

@@ -46,3 +46,7 @@ export function localS6Resources(directory=join(homedir(),'.cache','houseplan','
   }
   return {acquireWave,acquireAdmitted,acquireExpansion:signal=>lock('expansion.lock',signal)};
 }
+
+// Only executable entry points bind the machine-wide locks. Importing the
+// process API or using an isolated executor cannot take them implicitly.
+export const runtimeS6Resources = () => process.platform === 'linux' ? localS6Resources() : null;
