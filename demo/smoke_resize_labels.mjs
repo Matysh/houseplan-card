@@ -2,10 +2,12 @@
 // measures both sides of the changed side walls in both rooms.
 import { launch, checkAll, finish } from './serve.mjs';
 
-const { page, browser } = await launch();
+const { page, browser } = await launch(undefined, 1, [], {}, undefined, undefined,
+  '/demo.html?large-coordinate-fixture');
 
 const result = await page.evaluate(async () => {
   const card = window.__card;
+  const scale = 5; // physical size of the original 12 m authored floor
   const out = {};
   const update = async () => {
     card._cfgEpoch++;
@@ -16,7 +18,7 @@ const result = await page.evaluate(async () => {
   const rectRoom = (id, x0, y0, x1, y1) => ({
     id, name: id, area: null,
     poly: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
-      .map(([x, y]) => [x / 1000, y / 1000]),
+      .map(([x, y]) => [x * scale / 1000, y * scale / 1000]),
   });
 
   // This smoke exercises Resize labels, not the View -> editor animation.
@@ -24,7 +26,7 @@ const result = await page.evaluate(async () => {
   // camera over the explicit non-default zoom later in this scenario.
   card._setMode('plan', false);
   card._tool = 'resize';
-  const space = card._serverCfg.spaces.find((candidate) => candidate.id === card._space);
+  let space = card._serverCfg.spaces.find((candidate) => candidate.id === card._space);
   space.rooms = [
     rectRoom('label-left', 200, 100, 300, 500),
     rectRoom('label-right', 300, 100, 400, 500),
@@ -41,12 +43,13 @@ const result = await page.evaluate(async () => {
   // #645: move the left room's session-only gear away from the live area
   // label. The old automatic centre still collides and would add a tangent
   // offset, so this distinguishes the rendered centre from the stale one.
-  card._editorRuntime.roomGear.positions.set(`${space.id}\u0000label-left`, [292, 140]);
+  const gearPoint = [292 * scale, 140 * scale];
+  card._editorRuntime.roomGear.positions.set(`${space.id}\u0000label-left`, gearPoint);
   await update();
 
   const resizeHandle = () => [...card.renderRoot.querySelectorAll('.rszhandle')]
-    .find((node) => Math.abs(Number(node.getAttribute('cx')) - 300) < 1
-      && Math.abs(Number(node.getAttribute('cy')) - 300) < 1
+    .find((node) => Math.abs(Number(node.getAttribute('cx')) - 300 * scale) < 1
+      && Math.abs(Number(node.getAttribute('cy')) - 300 * scale) < 1
       && node.getAttribute('aria-disabled') === 'false');
   let handle = resizeHandle();
   const stage = card.renderRoot.querySelector('.stage');
@@ -54,8 +57,8 @@ const result = await page.evaluate(async () => {
   const svg = stage.querySelector('svg');
   const [vx, vy, vw, vh] = svg.getAttribute('viewBox').split(' ').map(Number);
   const screen = (x, y) => [
-    stageRect.left + ((x - vx) / vw) * stageRect.width,
-    stageRect.top + ((y - vy) / vh) * stageRect.height,
+    stageRect.left + ((x * scale - vx) / vw) * stageRect.width,
+    stageRect.top + ((y * scale - vy) / vh) * stageRect.height,
   ];
   const [sx, sy] = screen(300, 300);
   const [tx] = screen(325, 300);
@@ -74,12 +77,12 @@ const result = await page.evaluate(async () => {
   await update();
   out.previewKeepsMovedGear = JSON.stringify(
     card._editorRuntime.roomGear.positions.get(movedGearKey),
-  ) === JSON.stringify([292, 140]);
+  ) === JSON.stringify(gearPoint);
   dispatch('pointercancel', shrinkX, sy);
   await update();
   out.cancelRestoresMovedGear = JSON.stringify(
     card._editorRuntime.roomGear.positions.get(movedGearKey),
-  ) === JSON.stringify([292, 140]);
+  ) === JSON.stringify(gearPoint);
 
   handle = resizeHandle();
   dispatch('pointerdown', sx, sy);
@@ -130,6 +133,8 @@ const result = await page.evaluate(async () => {
 
   // Repeat the actual browser gesture at a non-default zoom. The footprint is
   // recomputed from current view.w/iconCqw rather than reusing the first frame.
+  await window.__hpTest.waitForWrites();
+  space = card._serverCfg.spaces.find((candidate) => candidate.id === card._space);
   space.rooms = [
     rectRoom('label-left', 200, 100, 300, 500),
     rectRoom('label-right', 300, 100, 400, 500),
@@ -148,12 +153,12 @@ const result = await page.evaluate(async () => {
   while (card._cameraTransition.active)
     await new Promise(resolve => requestAnimationFrame(resolve));
   const zoomHandle = [...card.renderRoot.querySelectorAll('.rszhandle')]
-    .find((node) => Math.abs(Number(node.getAttribute('cx')) - 300) < 1
-      && Math.abs(Number(node.getAttribute('cy')) - 300) < 1
+    .find((node) => Math.abs(Number(node.getAttribute('cx')) - 300 * scale) < 1
+      && Math.abs(Number(node.getAttribute('cy')) - 300 * scale) < 1
       && node.getAttribute('aria-disabled') === 'false');
   const zoomSvg = stage.querySelector('svg');
   const zoomScreen = (x, y) => {
-    const point = new DOMPoint(x, y).matrixTransform(zoomSvg.getScreenCTM());
+    const point = new DOMPoint(x * scale, y * scale).matrixTransform(zoomSvg.getScreenCTM());
     return [point.x, point.y];
   };
   const [zsx, zsy] = zoomScreen(300, 300);

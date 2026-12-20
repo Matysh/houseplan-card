@@ -108,32 +108,34 @@ const res = await page.evaluate(async () => {
   // ============ 3. подписи комнат ============
   // #203: false означает отсутствие подписи, а не вторую SVG-реализацию.
   // При true единственный публичный hook живёт на HTML-карточке.
-  const disp = c._curSpaceCfg.settings || (c._curSpaceCfg.settings = {});
-  const wasNames = disp.show_names;
+  const wasNames = c._curSpaceCfg.settings?.show_names;
   const planUrl = c._curSpaceCfg.plan_url;
-  const redraw = async () => {
-    c._cfgEpoch++; c._regSignature = ''; c.requestUpdate();
-    await c.updateComplete; await sleep(60); await c.updateComplete;
-  };
-  delete c._curSpaceCfg.plan_url; disp.show_names = false; await redraw();
+  const changeSpace = (patch) => window.__hpTest.setServerConfig(config => {
+    patch(config.spaces.find(s => s.id === c._space));
+  });
+  await changeSpace(s => { delete s.plan_url; s.settings = {...s.settings, show_names:false}; });
   out.hiddenRoomLabelsAreAbsent = qa('[data-hp="room-label"]').length === 0
     && qa('text.rlabel').length === 0;
-  c._curSpaceCfg.plan_url = planUrl; disp.show_names = true; await redraw();
+  await changeSpace(s => { s.plan_url = planUrl; s.settings = {...s.settings, show_names:true}; });
   const htmlLabel = q('div.roomlabel[data-hp="room-label"][data-id="r2"]');
   out.htmlRoomLabelHooked = !!htmlLabel;
   out.htmlRoomLabelHasArea = htmlLabel?.getAttribute('data-area') === 'kitchen';
-  disp.show_names = wasNames; await redraw();
+  await changeSpace(s => {
+    if (wasNames === undefined) delete s.settings.show_names;
+    else s.settings.show_names = wasNames;
+  });
 
   // ============ 4. проёмы ============
-  disp.show_borders = true; // #945: visible symbols require visible boundaries.
-  c._curSpaceCfg.openings = [
+  await changeSpace(s => {
+  s.settings = {...s.settings, show_borders:true}; // #945: symbols require visible boundaries.
+  s.openings = [
     { id: 'op_d', type: 'door', x: 0.55, y: 0.3, angle: 90, length: 0.09 },
     { id: 'op_w', type: 'window', x: 0.3, y: 0.14, angle: 0, length: 0.12 },
     // bottom wall of r1: the room is above it, so an exterior gate must open
     // toward +Y. The two compact leaves therefore rotate +10° / -10°.
     { id: 'op_g', type: 'gate', x: 0.3, y: 0.58, angle: 0, length: 0.3 },
   ];
-  c._cfgEpoch++; c.requestUpdate(); await c.updateComplete; await window.__hpTest.settled();
+  });
   out.openingHookFindsEveryType = qa('[data-hp="opening"]').length === 3;
   const door = q('[data-hp="opening"][data-kind="door"]');
   const win = q('[data-hp="opening"][data-kind="window"]');
@@ -149,13 +151,12 @@ const res = await page.evaluate(async () => {
     && !gate?.querySelector('.op-arc');
 
   // ============ 5. декор ============
-  c._curSpaceCfg.decor = [
+  await changeSpace(s => { s.decor = [
     { id: 'dc_l', kind: 'line', x1: 0.1, y1: 0.9, x2: 0.4, y2: 0.9, color: '#123456', width: 3 },
     { id: 'dc_r', kind: 'rect', x: 0.1, y: 0.2, w: 0.1, h: 0.08, color: '#123456', width: 2 },
     { id: 'dc_e', kind: 'ellipse', x: 0.3, y: 0.2, w: 0.1, h: 0.08, color: '#123456', width: 2 },
     { id: 'dc_t', kind: 'text', x: 0.5, y: 0.92, text: 'Подпись', color: '#123456' },
-  ];
-  c._cfgEpoch++; c.requestUpdate(); await c.updateComplete; await window.__hpTest.settled();
+  ]; });
   const decorIds = [...new Set(qa('[data-hp="decor"]').map(el=>el.getAttribute('data-id')))].sort();
   out.decorHookFindsEveryShape = JSON.stringify(decorIds) === JSON.stringify(['dc_e','dc_l','dc_r','dc_t']);
   out.decorKindLine = q('[data-hp="decor"][data-kind="line"]')?.getAttribute('data-id') === 'dc_l';
@@ -188,10 +189,10 @@ const res = await page.evaluate(async () => {
   out.virtualHasNoUndefinedText = !!virt && virt.getAttribute('data-entity') === null;
   // комната без HA-области (подкомната): data-hp есть, data-area нет.
   // Она рисуется только когда включены границы — это её обычное условие показа.
-  c._curSpaceCfg.rooms = [...c._curSpaceCfg.rooms,
-    { id: 'r_sub', name: 'Кладовка', area: null, poly: [[0.06, 0.6], [0.2, 0.6], [0.2, 0.7], [0.06, 0.7]] }];
-  disp.show_borders = true;
-  c._cfgEpoch++; c.requestUpdate(); await c.updateComplete; await window.__hpTest.settled();
+  await changeSpace(s => {
+    s.rooms.push({ id: 'r_sub', name: 'Кладовка', area: null, poly: [[0.06, 0.6], [0.2, 0.6], [0.2, 0.7], [0.06, 0.7]] });
+    s.settings = {...s.settings, show_borders:true};
+  });
   const sub = q('[data-hp="room"][data-id="r_sub"]');
   out.roomWithoutAreaRendered = !!sub;
   out.roomWithoutAreaHasNoAreaAttr = !!sub && !sub.hasAttribute('data-area');
@@ -218,7 +219,7 @@ const empty = await page.evaluate(async () => {
     const emptyConfig = { ...window.__card._serverCfg, spaces: [] };
     el.hass = { ...base, callWS: async (message) => {
       if (message.type === 'houseplan/config/get')
-        return { config: emptyConfig, rev: 1, can_write: canWrite };
+        return { config: emptyConfig, rev: 1, can_write: canWrite, coordinate_api: 1 };
       if (message.type === 'houseplan/layout/get') return { layout: {}, rev: 1 };
       return base.callWS(message);
     } };
@@ -260,7 +261,7 @@ const stat = await page.evaluate(async () => {
   const cfg = JSON.parse(JSON.stringify(window.__card._serverCfg));
   cfg.spaces[0].settings = { ...(cfg.spaces[0].settings || {}), show_names: true };
   el.hass = { ...base, callWS: async (m) => (m.type === 'houseplan/config/get'
-    ? { config: cfg, rev: 9 } : base.callWS(m)) };
+    ? { config: cfg, rev: 9, coordinate_api: 1 } : base.callWS(m)) };
   host.appendChild(el);
   const t0 = Date.now();
   while (!el.renderRoot?.querySelector('.hp-static-stage') && Date.now() - t0 < 6000) {

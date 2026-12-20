@@ -1,6 +1,7 @@
 /** #879: native Save, actual discovery, DOM dots and recorded server writes. */
 import { launch, check, finish } from './serve.mjs';
 import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
 function seed(kind) {
   const rooms = [{ id: 'living', name: 'Living', area: 'living_room',
@@ -13,16 +14,17 @@ function seed(kind) {
     { id: 'bottom', a: [.9, .45], b: [.55, .45], cm: 15 },
     ...kind === 'multi' ? [{ id: 'middle', a: [.55, .3], b: [.9, .3], cm: 15 }] : [],
   ];
-  return commitWallSegmentModel({ settings: { filter_seeded: true,
+  const authored = commitWallSegmentModel({ settings: { filter_seeded: true,
     known_devices: ['d_light1', 'd_lamp', 'd_tv', 'd_temp'], new_device_ids: ['d_temp', 'd_leak'] },
     markers: [], spaces: [{ id: 'f1', title: 'Floor', cell_cm: 10,
       view_box: [0, 0, 1, 1], rooms, partitions }] }).config;
+  return structuredClone(projectViewPlanPair(authored, {}).config);
 }
 async function click(page, point) {
   const p = await page.evaluate(point => {
     const c = window.__card, rect = c.renderRoot.querySelector('.stage').getBoundingClientRect(), v = c._view;
-    return { x: rect.left + (point[0] * 1000 - v.x) / v.w * rect.width,
-      y: rect.top + (point[1] * 1000 - v.y) / v.h * rect.height };
+    return { x: rect.left + (point[0] * 10000 - v.x) / v.w * rect.width,
+      y: rect.top + (point[1] * 10000 - v.y) / v.h * rect.height };
   }, point);
   await page.mouse.click(p.x, p.y);
   await page.evaluate(() => window.__hpTest.settled());
@@ -49,13 +51,19 @@ async function scenario(name, kind, body) {
     await page.evaluate(async config => {
       await window.__hpTest.setServerConfig(config); await window.__hpTest.setLayout({});
       await window.__hpTest.setMode('plan');
-      const c = window.__card, h = c.hass;
+      const c = window.__card;
+      window.__addRegistryEntity('light.kitchen_group','kitchen','on','group',{area_id:'kitchen'},{
+        friendly_name:'Kitchen group',entity_id:['light.ceiling'],
+      });
+      const h = c.hass;
       c.hass = { ...h, entities: { ...h.entities, 'light.kitchen_group': {
         entity_id: 'light.kitchen_group', platform: 'group', area_id: 'kitchen' } },
       states: { ...h.states, 'light.kitchen_group': { state: 'on', attributes: {
         friendly_name: 'Kitchen group', entity_id: ['light.ceiling'] } } } };
       await window.__hpTest.settled();
+      c._fitAll();
     }, seed(kind));
+    await page.waitForFunction(() => !window.__card._cameraTransition.target && !window.__card._screenFitRequest);
     await settled(page);
     await page.evaluate(() => {
       const c = window.__card, fallback = c.hass.callWS.bind(c.hass);
@@ -63,7 +71,7 @@ async function scenario(name, kind, body) {
         delay: false, reject: false, layoutReject: false, pending: false };
       c.hass = { ...c.hass, callWS: async message => {
         if (message.type === 'houseplan/config/get') return {
-          config: structuredClone(state.saved), rev: state.rev, can_write: true };
+          config: structuredClone(state.saved), rev: state.rev, can_write: true, coordinate_api: 1 };
         if (message.type === 'houseplan/layout/update' && state.layoutReject) throw new Error('layout offline');
         if (message.type !== 'houseplan/config/set') return fallback(message);
         const candidate = structuredClone(message.config); state.sets.push(candidate);

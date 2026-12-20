@@ -570,7 +570,7 @@ const recovery = await page.evaluate(async () => {
       }
       if (message.type === 'houseplan/config/get') return {
         config: structuredClone(serverConfig), rev: serverRev,
-        can_write: true, summary_panel_api: 1,
+        can_write: true, summary_panel_api: 1, coordinate_api: 1,
       };
       return originalCallWS(message);
     },

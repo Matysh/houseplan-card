@@ -3,10 +3,12 @@
 // boundary/cancel behaviour, touch escalation and editor-session reset.
 import { launch, checkAll, finish } from './serve.mjs';
 
-const { page, browser } = await launch({ width: 1280, height: 900 });
+const { page, browser } = await launch({ width: 1280, height: 900 }, 1, [], {}, undefined, undefined,
+  '/demo.html?large-coordinate-fixture');
 
 const result = await page.evaluate(async () => {
   const card = window.__card;
+  const scale = 5; // authors use the original 12 m plan's SVG units
   const out = {};
   const update = async () => {
     card.requestUpdate();
@@ -20,11 +22,11 @@ const result = await page.evaluate(async () => {
     edited.rooms = [{
       id: 'drag-room', name: 'Drag room', area: null,
       poly: [[200, 100], [600, 100], [600, 500], [200, 500]]
-        .map(([x, y]) => [x / 1000, y / 1000]),
+        .map(([x, y]) => [x * scale / 1000, y * scale / 1000]),
     }, {
       id: 'other-room', name: 'Other room', area: null,
       poly: [[650, 100], [900, 100], [900, 500], [650, 500]]
-        .map(([x, y]) => [x / 1000, y / 1000]),
+        .map(([x, y]) => [x * scale / 1000, y * scale / 1000]),
     }];
     edited.openings = [];
     delete edited.walls;
@@ -33,6 +35,9 @@ const result = await page.evaluate(async () => {
     delete edited.room_drafts;
     delete edited.wall_columns;
   });
+  card._fitAll();
+  while (card._cameraTransition.target || card._screenFitRequest)
+    await new Promise(resolve => requestAnimationFrame(resolve));
   const space = card._serverCfg.spaces.find((candidate) => candidate.id === activeSpaceId);
   const configBaseline = JSON.stringify(card._serverCfg);
   const layoutBaseline = JSON.stringify(card._layout);
@@ -45,7 +50,7 @@ const result = await page.evaluate(async () => {
     const rect = stage.getBoundingClientRect();
     const svg = stage.querySelector('svg');
     const [vx, vy, vw, vh] = svg.getAttribute('viewBox').split(' ').map(Number);
-    return [rect.left + ((x - vx) / vw) * rect.width, rect.top + ((y - vy) / vh) * rect.height];
+    return [rect.left + ((x * scale - vx) / vw) * rect.width, rect.top + ((y * scale - vy) / vh) * rect.height];
   };
   const fire = (target, type, x, y, options = {}) => target.dispatchEvent(new PointerEvent(type, {
     bubbles: true, cancelable: true, pointerId: options.pointerId ?? 645,
@@ -58,7 +63,7 @@ const result = await page.evaluate(async () => {
   }));
   const position = () => {
     const key = `${space.id}\u0000drag-room`;
-    return card._editorRuntime.roomGear.positions.get(key)?.slice() || null;
+    return card._editorRuntime.roomGear.positions.get(key)?.map(value => value / scale) || null;
   };
 
   const initialGearRect = gear().getBoundingClientRect();
@@ -191,13 +196,13 @@ const result = await page.evaluate(async () => {
   await window.__hpTest.setServerConfig((cfg) => {
     cfg.spaces.find((candidate) => candidate.id === activeSpaceId).rooms[0].poly = [
       [150, 80], [650, 80], [650, 520], [150, 520],
-    ].map(([x, y]) => [x / 1000, y / 1000]);
+    ].map(([x, y]) => [x * scale / 1000, y * scale / 1000]);
   });
   out.validGeometryKeepsPosition = JSON.stringify(position()) === JSON.stringify(beforeGeometry);
   await window.__hpTest.setServerConfig((cfg) => {
     cfg.spaces.find((candidate) => candidate.id === activeSpaceId).rooms[0].poly = [
       [200, 100], [450, 100], [450, 500], [200, 500],
-    ].map(([x, y]) => [x / 1000, y / 1000]);
+    ].map(([x, y]) => [x * scale / 1000, y * scale / 1000]);
   });
   out.geometryInvalidationFallsBack = position() === null && !!gear();
   await window.__hpTest.setServerConfig((cfg) => {

@@ -2,7 +2,8 @@
 import { launch, checkAll, finish } from './serve.mjs';
 import { settingsSection } from './helpers/settings-section.mjs';
 
-const { page, browser } = await launch({ width: 1200, height: 900 });
+const { page, browser } = await launch({ width: 1200, height: 900 }, 1, [], {}, undefined, undefined,
+  '/demo.html?large-coordinate-fixture');
 const root = page.locator('#host > houseplan-card');
 const ids = ['d_temp', 'lg_sensor.living_temp'];
 const out = { completed: false };
@@ -82,7 +83,7 @@ try {
       return cfg;
     });
     await window.__hpTest.setLayout(layout => ({ ...layout,
-      [ids[0]]: { s: 'f1', x: .28, y: .34 }, [ids[1]]: { s: 'f1', x: .46, y: .34 } }));
+      [ids[0]]: { s: 'f1', x: 1.4, y: 1.7 }, [ids[1]]: { s: 'f1', x: 2.3, y: 1.7 } }));
     await customElements.whenDefined('houseplan-space-card');
     const mini = document.createElement('houseplan-space-card');
     mini.setConfig({ type: 'custom:houseplan-space-card', space: 'f1', show_button: false });

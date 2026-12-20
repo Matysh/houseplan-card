@@ -4,7 +4,8 @@ const res = await page.evaluate(async () => {
   const out = {};
   const c = window.__card;
   const sr = () => c.shadowRoot || c.renderRoot;
-  c._setMode('plan'); c._tool = 'draw'; await c.updateComplete;
+  await window.__hpTest.setMode('plan');
+  await window.__hpTest.setTool('draw');
   const g = c._gridPitch;
   // r1 — комната; рисуем остров-«колонну» внутри неё
   const r1 = c._spaceModel().rooms.find((r) => r.id === 'r1');
@@ -12,7 +13,7 @@ const res = await page.evaluate(async () => {
   // #329 П3: сегмент стены не короче 20 см. Остров 2 клетки (10 см) — это
   // колонна, у неё свой инструмент; островная КОМНАТА берётся реалистичного
   // размера, 5 клеток = 25 см.
-  const side = g * 5;
+  const side = 25 * (1000 / 240);
   const pts = [[cx, cy], [cx + side, cy], [cx + side, cy + side], [cx, cy + side]];
   // 1) цепочка внутри комнаты больше не отклоняется. Каждый завершённый
   // отрезок в текущей модели уже является ordinary partition.
@@ -43,15 +44,16 @@ const res = await page.evaluate(async () => {
   c._path = [...pts, pts[0]];
   c._cfgEpoch++; c._modelCache = null;
   c._nameSel = 'Колонна'; c._areaSel = '';
-  c._commitRoom();
+  await c._commitRoom();
   await c.updateComplete;
   const island = c._spaceModel().rooms.find((r) => r.name === 'Колонна');
   out.islandSaved = !!island;
   // #329 П3: остров мельче 20 см отклоняется — такому месту служит колонна.
-  const tiny = [[cx, cy], [cx + g * 2, cy], [cx + g * 2, cy + g * 2], [cx, cy + g * 2]];
+  const small = 10 * (1000 / 240);
+  const tiny = [[cx, cy], [cx + small, cy], [cx + small, cy + small], [cx, cy + small]];
   c._path = [...tiny, tiny[0]];
   c._nameSel = 'Слишком мелкий'; c._areaSel = '';
-  c._commitRoom();
+  await c._commitRoom();
   await c.updateComplete;
   out.tinyIslandRejected = !c._spaceModel().rooms.some((r) => r.name === 'Слишком мелкий');
   // 3) внешняя комната рендерится как path с evenodd и дыркой

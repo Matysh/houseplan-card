@@ -281,7 +281,8 @@ const out = await page.evaluate(async () => {
   // Authored points inside room-a at the visible wall section. Avoid label
   // controls so this tap exercises the spatial room query and its real DOM path.
   const roomTap = [[820, 210], [590, 190], [800, 390]].map(([x, y]) => {
-    const point = camera.position.clone().set(x, height, y).project(camera);
+    // The unversioned scene above is on the historical 5 cm basis.
+    const point = camera.position.clone().set(x * 5, height, y * 5).project(camera);
     const clientX = canvas.left + (point.x + 1) * canvas.width / 2;
     const clientY = canvas.top + (1 - point.y) * canvas.height / 2;
     return { clientX, clientY, target: root.elementFromPoint(clientX, clientY) };
@@ -368,7 +369,8 @@ const out = await page.evaluate(async () => {
 });
 
 // #1687, #1688: native input fits and restores the camera in each mode.
-const editors = await launch({ width: 1180, height: 900 }, 1, [], { hasTouch: true });
+const editors = await launch({ width: 1180, height: 900 }, 1, [], { hasTouch: true },
+  undefined, undefined, '/demo.html?large-coordinate-fixture');
 try {
   const editorPage = editors.page;
   const settled = () => editorPage.waitForFunction(() => {

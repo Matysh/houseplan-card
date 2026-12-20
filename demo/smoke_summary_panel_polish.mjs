@@ -40,7 +40,7 @@ async function installFixture({ seed = false } = {}) {
     // not the unrelated default demo config or a private pre-load body.
     const callWS = card.hass.callWS;
     card.hass = { ...card.hass, callWS: async message => message.type === 'houseplan/config/get'
-      ? { config: structuredClone(server.config), rev: server.rev, can_write: true, summary_panel_api: 1 }
+      ? { config: structuredClone(server.config), rev: server.rev, can_write: true, summary_panel_api: 1, coordinate_api: 1 }
       : callWS(message) };
     const accepted = async () => {
       const deadline = performance.now() + 4000;

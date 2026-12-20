@@ -3,8 +3,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { launchPanelCold, finish } from './serve.mjs';
 import { assertFreshDemoBundle } from './bundle-freshness.mjs';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
 const fixture = JSON.parse(readFileSync('demo/fixtures/portable-recovery-v1.json', 'utf8'));
+// Transfer bytes and frozen reports stay historical. The simulated current
+// backend publishes the successfully imported document in the live basis.
+const savedPlan = structuredClone(projectViewPlanPair(fixture.config, fixture.layout));
 const labels = JSON.parse(readFileSync('src/i18n/settings/en.json', 'utf8'));
 const tools = Object.fromEntries(['en', 'ru', 'de', 'fr'].map(locale => [locale,
   JSON.parse(readFileSync(`src/i18n/tools/${locale}.json`, 'utf8'))]));
@@ -30,7 +34,7 @@ async function choose(zip = false) {
   await dialog().locator('[data-hp="backup-recovery"]').waitFor();
 }
 try {
-  await page.evaluate(async fixture => {
+  await page.evaluate(async ({fixture,savedPlan}) => {
     const state = { config: { model_version: 10, spaces: [], markers: [], settings: {} },
       layout: {}, cr: 1, lr: 1, log: [], exports: 0 };
     const hass = window.__mkHass(), original = hass.callWS;
@@ -38,12 +42,13 @@ try {
     hass.language = 'en'; hass.locale = { language: 'en' }; hass.floors = {}; hass.areas = {};
     hass.callWS = async message => {
       state.log.push(structuredClone(message));
-      if (message.type === 'houseplan/config/get') return { config: structuredClone(state.config), rev: state.cr, can_write: true };
+      if (message.type === 'houseplan/config/get')
+        return { config: structuredClone(state.config), rev: state.cr, can_write: true, coordinate_api: 1 };
       if (message.type === 'houseplan/layout/get') return { layout: state.layout, rev: state.lr };
       if (message.type === 'houseplan/config/set') { state.config = structuredClone(message.config); return { rev: ++state.cr }; }
       if (message.type === 'houseplan/backup/cancel') return { ok: true };
       if (message.type === 'houseplan/import/apply') {
-        state.config = structuredClone(fixture.config); state.layout = structuredClone(fixture.layout);
+        state.config = structuredClone(savedPlan.config); state.layout = structuredClone(savedPlan.layout);
         return { kind: 'full', counts: fixture.response.preview.counts,
           config_rev: ++state.cr, layout_rev: ++state.lr, can_undo: true };
       }
@@ -75,7 +80,7 @@ try {
     const card = document.createElement('houseplan-card');
     card.setConfig({ type: 'custom:houseplan-card' }); card.hass = hass;
     document.querySelector('#host').append(card); window.__card = card;
-  }, fixture);
+  }, {fixture,savedPlan});
   await page.waitForFunction(() => window.__card?._loadOk);
   await assertFreshDemoBundle(page);
   await page.locator('hp-dialog .btn[data-hp="dialog-cancel"]').click();

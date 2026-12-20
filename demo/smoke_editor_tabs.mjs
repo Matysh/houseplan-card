@@ -336,21 +336,21 @@ const res = await page.evaluate(async () => {
   c._roomDialog = false;
   const beforeCtrlPartitions = [...(chainSpace.partitions || [])];
   chainSpace.partitions = [...beforeCtrlPartitions,
-    { id: 'ctrl-short', a: [-0.12, -0.12], b: [-0.08, -0.12], cm: 15 }];
+    { id: 'ctrl-short', a: [-0.6, -0.6], b: [-0.4, -0.6], cm: 15 }];
   c._activeWallChainId = 'ctrl-short-chain';
   c._activeWallChainPartitionIds = ['ctrl-short'];
   c._wallChainSegmentCms = [15];
-  c._path = [[-120, -120], [-80, -120]];
+  c._path = [[-600, -600], [-400, -600]];
   const shortBefore = JSON.stringify(c._path);
   out.ctrlCloseRequiresTwoEdges = ctrlClick()
     && !c._roomDialog && JSON.stringify(c._path) === shortBefore;
   chainSpace.partitions = [...beforeCtrlPartitions,
-    { id: 'ctrl-a', a: [-0.12, -0.12], b: [-0.08, -0.12], cm: 15 },
-    { id: 'ctrl-b', a: [-0.08, -0.12], b: [-0.08, -0.08], cm: 15 }];
+    { id: 'ctrl-a', a: [-0.6, -0.6], b: [-0.4, -0.6], cm: 15 },
+    { id: 'ctrl-b', a: [-0.4, -0.6], b: [-0.4, -0.4], cm: 15 }];
   c._activeWallChainId = 'ctrl-chain';
   c._activeWallChainPartitionIds = ['ctrl-a', 'ctrl-b'];
   c._wallChainSegmentCms = [15, 15];
-  c._path = [[-120, -120], [-80, -120], [-80, -80]];
+  c._path = [[-600, -600], [-400, -600], [-400, -400]];
   c._cfgEpoch++; c._modelCache = null;
   out.ctrlCloseValidContour = ctrlClick() && c._roomDialog
     && c._path.length === 4

@@ -5,7 +5,8 @@
 import { launch, checkAll, finish } from './serve.mjs';
 import { currentGraphFixture, editGraphFixture } from './helpers/graph-fixture.mjs';
 
-const { page, browser } = await launch();
+const { page, browser } = await launch(undefined, 1, [], {}, undefined, undefined,
+  '/demo.html?large-coordinate-fixture');
 await page.exposeFunction('__openingPreviewPartition', (config, spaceId, partition) => {
   // The partition-target scenario is independent of the completed opening
   // save/preview journey. Author a fresh valid baseline instead of mutating
@@ -144,7 +145,8 @@ const res = await page.evaluate(async () => {
   const passageBoundaries = [...(passagePreview?.querySelectorAll('.passage-preview-boundary') || [])];
   const passageHalfLength = (passageCandidate?.renderedLength || 0) / 2;
   const passageHalfDepth = passageCandidate?.target?.physicalHalfWidth || 0;
-  const passageBoundaryHalf = passageHalfDepth + card._gridPitch * 0.18;
+  // The decoration beyond the physical wall face is fixed, not a snap step.
+  const passageBoundaryHalf = passageHalfDepth + (5 / 240 * 1000) * 0.18;
   const near = (value, expected) => Math.abs(Number.parseFloat(value) - expected) < 1e-6;
   out.passagePreviewGeometry = !!passagePreview && !!passageCandidate && !!passageCut
     && passageBoundaries.length === 2
@@ -343,7 +345,7 @@ const res = await page.evaluate(async () => {
   const bodyX = bodyCentre[0] / 1000;
   const bodyY = bodyCentre[1] / card._spaceH;
   const partitionFixture = {
-    id: 'opening-smoke-partition', a: [bodyX - 0.05, bodyY], b: [bodyX + 0.05, bodyY], cm: 20,
+    id: 'opening-smoke-partition', a: [bodyX - 0.25, bodyY], b: [bodyX + 0.25, bodyY], cm: 20,
   };
   await window.__hpTest.setServerConfig(await window.__openingPreviewPartition(
     structuredClone(card._serverCfg), card._space, partitionFixture));
