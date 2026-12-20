@@ -64,8 +64,8 @@ for (const theme of themes) for (const width of widths) {
     if (await card.locator('[data-hp="mode-tab"][data-mode="plan"]').isVisible())
       await card.locator('[data-hp="mode-tab"][data-mode="plan"]').click();
     else {
-      await card.locator('[data-hp="header-menu"]').click();
-      await card.locator('[data-hp="header-menu-item"][data-id="mode-plan"]').click();
+      await card.locator('[data-hp="header-actions-trigger"]').click();
+      await card.locator('[data-hp="header-actions-menu"] [data-hp="action"][data-action="mode-plan"]').click();
     }
     await captureUiKitSurface(page, 'editor-loading', 'houseplan-card .editorloading');
     releaseChunk();
