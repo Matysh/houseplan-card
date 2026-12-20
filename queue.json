@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47406,
+  "revision": 47407,
   "nextTicket": 1106,
   "nextFence": 1102,
   "tasks": {
@@ -7725,146 +7725,25 @@
     },
     "1876": {
       "issue": 1876,
+      "branch": "codex/1876-warm-snap-step-header",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1876-warm-snap-step-header",
-      "materialSha": "f8441fb5bc898bb1c76c2039fb07fdcf9b789908",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1101,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797775787142,
-      "reviewEntry": 1,
-      "patchId": "6e45d59fdcf9e23417cc8950b47ee987c4f84bda",
-      "changedFiles": [
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.1.3/1876.json",
-        "src/houseplan-card.ts",
-        "src/panel-header-flow.ts"
-      ],
-      "s6": {
-        "id": "20261220T142205556-468ec116",
-        "name": "Тесты для задачи #1876 (перед ревью)",
-        "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T142205556-468ec116/report.json",
-        "materialSha": "f8441fb5bc898bb1c76c2039fb07fdcf9b789908",
-        "status": "passed",
-        "finishedAt": "2026-12-20T14:25:41.042Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c",
+      "mergedSha": "f8441fb5bc898bb1c76c2039fb07fdcf9b789908",
+      "mergedAt": 1797777056807,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1876:1:6e45d59fdcf9e23417cc8950b47ee987c4f84bda:4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c",
-      "reviewMaterial": {
-        "materialSha": "f8441fb5bc898bb1c76c2039fb07fdcf9b789908",
-        "expectedBase": "4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c",
-        "patchId": "6e45d59fdcf9e23417cc8950b47ee987c4f84bda"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1876:1:6e45d59fdcf9e23417cc8950b47ee987c4f84bda:4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c",
-        "eventId": "github:50637231470:1:tick:0:review-retry",
-        "at": 1797776778200,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1876,
-        "requestId": "review:1876:1:6e45d59fdcf9e23417cc8950b47ee987c4f84bda:4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c",
-        "kind": "code",
-        "base": "4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c",
-        "materialSha": "f8441fb5bc898bb1c76c2039fb07fdcf9b789908",
-        "patchId": "6e45d59fdcf9e23417cc8950b47ee987c4f84bda",
-        "workflowRunId": 50637270986,
-        "workflowRunAttempt": 1,
-        "materialDigest": "8df55ad8db4c1df9e1e4dfa6620cf4554497aec936782506e97531530ea04ba2",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Изменение исправляет причину ошибки. Измерительная шапка теперь собирается для целевого режима. В редакторе в неё встраивается нативный `select` с теми же локализованными вариантами, что у видимого селектора шага, а для View селектор удаляется. Без изменений в коде не может работать только один сценарий из ТЗ: смещение ряда при переходе View → редактор. Раньше заранее рассчитанные конечные позиции не учитывали ширину селектора. Ключ кэша теперь учитывает `_imperial` и не зависит от того, есть ли селектор в текущем DOM. Значит, результат не зависит от режима, из которого начали измерять. Обработчиков и работы с фокусом в измерительном дереве нет. Пороги smoke-тестов и эталоны не менялись. Блокеров не нашёл. Оговорка: финальный размер шапки я по коду не проверял. Это подтверждает только прогон S6 (успешный, по данным receipt); его состав мне не виден.",
-          "understanding": "Проблема. При переходе из View в редактор `_measureModeHeader` и `_panelHeaderNaturalHeight` заранее считают раскладку шапки целевого режима: фазу, высоту и позиции кнопок для FLIP-анимации в `HeaderMotion.start`. Для этого `measurePanelHeader` копирует текущую `.head` через `nativeMetric`. Если переход начинается из View, в копии нет `select.snap-step`: `_renderSnapStep` рисует его только в редакторах. В итоге кнопки `.header-actions`, которые идут после селектора, оказывались левее на ширину селектора и отступа; в smoke это 88 px. Обратный переход редактор → View с тем же дефектом давал лишний селектор в расчёте для View.\n\nПосле исправления. (1) Из копии всегда удаляется реальный `.snap-step`. Если `snapStep` передан, в начало `.header-actions` вставляется нативный `select` с классом `SNAP_STEP_CONTROL_CLASS` и `option` с теми же подписями (panel-header-flow.ts:170-181). (2) Все три вызова (`_measureModeHeader`, `_panelHeaderNaturalHeight` и ResizeObserver-путь в строке 6799) получают варианты из нового `_editorSnapStepOptions(mode)`. Этот же метод теперь использует `_renderSnapStep`, поэтому условия видимости (`view`/`_kiosk`/`!_canEdit`) и подписи у видимого и измерительного селектора общие. (3) В `_panelHeaderContentKey` добавлен `_imperial`, а `.snap-step` исключён из сигнатуры детей `.header-actions`. Наличие селектора уже следует из `mode`, `_canEdit` и языка в ключе, поэтому измерения из View и из редактора попадают в одну запись кэша. (4) Подсчёт рядов для перехода в фазу 6 учитывает прямоугольник селектора.\n\nРазобранные пути: подготовка перехода (`_measureModeHeader` → `positions` → `HeaderMotion.start`), высота (`_panelHeaderNaturalHeight`), живой ResizeObserver (`measure` в строках ~6789-6820), CSS `.snap-step` в panel-header.styles.ts (строки 5-10 и 105-107), `headerControls`/`visibleHeaderPositions` в header-motion.ts.",
-          "analysis": [
-            {
-              "topic": "Соответствие измерительного селектора видимому",
-              "assessment": "Решение верное и надёжное. Нативный `select` в Chromium получает ширину по самому широкому `option`, независимо от выбранного значения, поэтому достаточно тех же подписей. Класс задан одной константой и для рендера, и для метрики, поэтому CSS-правило `.hdr[data-panel-flow] .header-actions > .snap-step` (min-width, padding, border, шрифт) действует на оба одинаково. Проба получает классы `hdr` и `data-panel-flow` и добавляется рядом с `.hdr` в том же shadow root, поэтому стили применяются. Атрибуты `data-hp=\"field\"` и `aria-label` в метрике не воспроизводятся. Поиск по `src/styles` показал, что CSS от них не зависит.",
-              "evidence": "src/panel-header-flow.ts:170-181; src/houseplan-card.ts:11202-11221 (`_editorSnapStepOptions` и `_renderSnapStep` с `class=${SNAP_STEP_CONTROL_CLASS}`); src/styles/panel-header.styles.ts:5-10."
-            },
-            {
-              "topic": "Целевой, а не текущий режим",
-              "assessment": "Реальный селектор удаляется из копии всегда, а метрика добавляется только по `snapStep` целевого режима. Поэтому вход в редактор из View, выход в View из редактора и переключение между редакторами дают одинаковое дерево. Это убирает и симметричный дефект обратного перехода, который ТЗ прямо не называет. Положение `prepend` совпадает с шаблоном: `_renderSnapStep()` — первый ребёнок `.header-actions` (строка 14823). Удачное решение — общий источник условий видимости в `_editorSnapStepOptions`: если позже изменится правило показа селектора, рендер и измерение не разойдутся.",
-              "evidence": "src/panel-header-flow.ts:171 (безусловный `remove()`), 172-180; src/houseplan-card.ts:14822-14823."
-            },
-            {
-              "topic": "Ключ кэша PanelHeaderMemo",
-              "assessment": "Исключение `.snap-step` из сигнатуры детей `.header-actions` необходимо. Иначе одинаковое целевое измерение давало бы разные ключи при старте из View и из редактора, а это противоречит ТЗ. Наличие селектора полностью определяется `mode` и `_canEdit` (оба в ключе), а `_kiosk` уже отражён в остальных детях `.header-actions`. Подписи зависят от языка (`langOf` в ключе) и системы единиц (`_imperial`, добавлен). Повторное использование кэша между путями подготовки и ResizeObserver теперь возвращает одинаковый правильный результат. `_editorSnapStepOptions` вызывается только внутри замыкания `measure`, то есть лишь при промахе кэша, — лишних аллокаций на каждый тик нет.",
-              "evidence": "src/houseplan-card.ts:1400-1405, 1416-1421, 1440-1450, 6798-6800."
-            },
-            {
-              "topic": "Подсчёт рядов для фазы 6",
-              "assessment": "Это поведенческое изменение сверх буквы ТЗ, но последовательное. Раньше прямоугольник реального `select` в копии не учитывался: `headerControls` ищет только `button`, `hp-settings-select` и `span.compact-space-select`. Теперь при фазе 5 селектор участвует в подсчёте. Добавить ряд он может, только если окажется на ряду без кнопок. Учитывать видимый элемент правильнее, а оба пути (живой и подготовительный) считают одинаково, поэтому расхождения между ними не возникает. FLIP-позиции селектор по-прежнему не получает (его нет в `headerControls`), и для перехода это нормально: анимация нужна кнопкам, которые он сдвигает.",
-              "evidence": "src/panel-header-flow.ts:229-238; src/header-motion.ts:5-16."
-            },
-            {
-              "topic": "Инертность измерительного дерева",
-              "assessment": "Требование ТЗ соблюдено: метрика создаётся через `doc.createElement('select')` без слушателей, проба помечена `inert` и `aria-hidden`, вынесена за экран и удаляется в `finally`. Фокус не затрагивается.",
-              "evidence": "src/panel-header-flow.ts:158-164, 172-181, 242."
-            },
-            {
-              "topic": "Документация и ledger",
-              "assessment": "Записи в CHANGELOG (en/ru) и ledger оформлены так же, как соседняя #1869 (`line-fix`, `baseStable: v2.1.3`). Формулировка для пользователя («кнопки не смещаются при входе в редактор») точно описывает видимый эффект. Тег и эталоны не тронуты.",
-              "evidence": "docs/release-ledger/v2.1.3/1876.json; docs/release-ledger/v2.1.3/1869.json; docs/CHANGELOG*.md."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Строку `'snap-step'` в двух местах (houseplan-card.ts:1404, фильтр ключа кэша; panel-header-flow.ts:171, `:scope > .snap-step`) стоит выразить через одну экспортируемую константу класса-маркера рядом с `SNAP_STEP_CONTROL_CLASS`. Тогда переименование класса не сломает молча ни очистку копии, ни независимость ключа от исходного режима. Это дёшево и не меняет поведения."
-          ],
-          "boundaries": "Анализ — только по исходникам на head `f8441fb5` (panel-header-flow.ts целиком, header-motion.ts, нужные участки houseplan-card.ts, panel-header.styles.ts, test/panel-header-flow.test.mjs) и по истории файла. Ничего не запускал. Использовал receipt S6 «Тесты для задачи #1876 (перед ревью)» (статус passed, материал f8441fb5). Содержимое report.json мне недоступно, поэтому по коду не могу подтвердить, что в прогон вошли `smoke_mode_transition` с исходными порогами и соседние проверки шапки. Изменений в тестах и эталонах в diff нет — это совпадает с ТЗ. Ширину нативного `select` в реальном браузере и итоговое 0-px расхождение по коду не проверить, это подтверждает только smoke. `smoke_mode_endpoints`, как и требует ТЗ, этой работой исправленным не считаю."
-        },
-        "usage": {
-          "input_tokens": 24,
-          "cache_creation_input_tokens": 58551,
-          "cache_read_input_tokens": 358231,
-          "output_tokens": 9371,
-          "output_tokens_details": {
-            "thinking_tokens": 3286
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 58551,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИзменение исправляет причину ошибки. Измерительная шапка теперь собирается для целевого режима. В редакторе в неё встраивается нативный `select` с теми же локализованными вариантами, что у видимого селектора шага, а для View селектор удаляется. Без изменений в коде не может работать только один сценарий из ТЗ: смещение ряда при переходе View → редактор. Раньше заранее рассчитанные конечные позиции не учитывали ширину селектора. Ключ кэша теперь учитывает `_imperial` и не зависит от того, есть ли селектор в текущем DOM. Значит, результат не зависит от режима, из которого начали измерять. Обработчиков и работы с фокусом в измерительном дереве нет. Пороги smoke-тестов и эталоны не менялись. Блокеров не нашёл. Оговорка: финальный размер шапки я по коду не проверял. Это подтверждает только прогон S6 (успешный, по данным receipt); его состав мне не виден.\n\n## Понимание решения\n\nПроблема. При переходе из View в редактор `_measureModeHeader` и `_panelHeaderNaturalHeight` заранее считают раскладку шапки целевого режима: фазу, высоту и позиции кнопок для FLIP-анимации в `HeaderMotion.start`. Для этого `measurePanelHeader` копирует текущую `.head` через `nativeMetric`. Если переход начинается из View, в копии нет `select.snap-step`: `_renderSnapStep` рисует его только в редакторах. В итоге кнопки `.header-actions`, которые идут после селектора, оказывались левее на ширину селектора и отступа; в smoke это 88 px. Обратный переход редактор → View с тем же дефектом давал лишний селектор в расчёте для View.\n\nПосле исправления. (1) Из копии всегда удаляется реальный `.snap-step`. Если `snapStep` передан, в начало `.header-actions` вставляется нативный `select` с классом `SNAP_STEP_CONTROL_CLASS` и `option` с теми же подписями (panel-header-flow.ts:170-181). (2) Все три вызова (`_measureModeHeader`, `_panelHeaderNaturalHeight` и ResizeObserver-путь в строке 6799) получают варианты из нового `_editorSnapStepOptions(mode)`. Этот же метод теперь использует `_renderSnapStep`, поэтому условия видимости (`view`/`_kiosk`/`!_canEdit`) и подписи у видимого и измерительного селектора общие. (3) В `_panelHeaderContentKey` добавлен `_imperial`, а `.snap-step` исключён из сигнатуры детей `.header-actions`. Наличие селектора уже следует из `mode`, `_canEdit` и языка в ключе, поэтому измерения из View и из редактора попадают в одну запись кэша. (4) Подсчёт рядов для перехода в фазу 6 учитывает прямоугольник селектора.\n\nРазобранные пути: подготовка перехода (`_measureModeHeader` → `positions` → `HeaderMotion.start`), высота (`_panelHeaderNaturalHeight`), живой ResizeObserver (`measure` в строках ~6789-6820), CSS `.snap-step` в panel-header.styles.ts (строки 5-10 и 105-107), `headerControls`/`visibleHeaderPositions` в header-motion.ts.\n\n## Разбор решения\n\n### Соответствие измерительного селектора видимому\n\nРешение верное и надёжное. Нативный `select` в Chromium получает ширину по самому широкому `option`, независимо от выбранного значения, поэтому достаточно тех же подписей. Класс задан одной константой и для рендера, и для метрики, поэтому CSS-правило `.hdr[data-panel-flow] .header-actions > .snap-step` (min-width, padding, border, шрифт) действует на оба одинаково. Проба получает классы `hdr` и `data-panel-flow` и добавляется рядом с `.hdr` в том же shadow root, поэтому стили применяются. Атрибуты `data-hp=\"field\"` и `aria-label` в метрике не воспроизводятся. Поиск по `src/styles` показал, что CSS от них не зависит.\n\nОснование: src/panel-header-flow.ts:170-181; src/houseplan-card.ts:11202-11221 (`_editorSnapStepOptions` и `_renderSnapStep` с `class=${SNAP_STEP_CONTROL_CLASS}`); src/styles/panel-header.styles.ts:5-10.\n\n### Целевой, а не текущий режим\n\nРеальный селектор удаляется из копии всегда, а метрика добавляется только по `snapStep` целевого режима. Поэтому вход в редактор из View, выход в View из редактора и переключение между редакторами дают одинаковое дерево. Это убирает и симметричный дефект обратного перехода, который ТЗ прямо не называет. Положение `prepend` совпадает с шаблоном: `_renderSnapStep()` — первый ребёнок `.header-actions` (строка 14823). Удачное решение — общий источник условий видимости в `_editorSnapStepOptions`: если позже изменится правило показа селектора, рендер и измерение не разойдутся.\n\nОснование: src/panel-header-flow.ts:171 (безусловный `remove()`), 172-180; src/houseplan-card.ts:14822-14823.\n\n### Ключ кэша PanelHeaderMemo\n\nИсключение `.snap-step` из сигнатуры детей `.header-actions` необходимо. Иначе одинаковое целевое измерение давало бы разные ключи при старте из View и из редактора, а это противоречит ТЗ. Наличие селектора полностью определяется `mode` и `_canEdit` (оба в ключе), а `_kiosk` уже отражён в остальных детях `.header-actions`. Подписи зависят от языка (`langOf` в ключе) и системы единиц (`_imperial`, добавлен). Повторное использование кэша между путями подготовки и ResizeObserver теперь возвращает одинаковый правильный результат. `_editorSnapStepOptions` вызывается только внутри замыкания `measure`, то есть лишь при промахе кэша, — лишних аллокаций на каждый тик нет.\n\nОснование: src/houseplan-card.ts:1400-1405, 1416-1421, 1440-1450, 6798-6800.\n\n### Подсчёт рядов для фазы 6\n\nЭто поведенческое изменение сверх буквы ТЗ, но последовательное. Раньше прямоугольник реального `select` в копии не учитывался: `headerControls` ищет только `button`, `hp-settings-select` и `span.compact-space-select`. Теперь при фазе 5 селектор участвует в подсчёте. Добавить ряд он может, только если окажется на ряду без кнопок. Учитывать видимый элемент правильнее, а оба пути (живой и подготовительный) считают одинаково, поэтому расхождения между ними не возникает. FLIP-позиции селектор по-прежнему не получает (его нет в `headerControls`), и для перехода это нормально: анимация нужна кнопкам, которые он сдвигает.\n\nОснование: src/panel-header-flow.ts:229-238; src/header-motion.ts:5-16.\n\n### Инертность измерительного дерева\n\nТребование ТЗ соблюдено: метрика создаётся через `doc.createElement('select')` без слушателей, проба помечена `inert` и `aria-hidden`, вынесена за экран и удаляется в `finally`. Фокус не затрагивается.\n\nОснование: src/panel-header-flow.ts:158-164, 172-181, 242.\n\n### Документация и ledger\n\nЗаписи в CHANGELOG (en/ru) и ledger оформлены так же, как соседняя #1869 (`line-fix`, `baseStable: v2.1.3`). Формулировка для пользователя («кнопки не смещаются при входе в редактор») точно описывает видимый эффект. Тег и эталоны не тронуты.\n\nОснование: docs/release-ledger/v2.1.3/1876.json; docs/release-ledger/v2.1.3/1869.json; docs/CHANGELOG*.md.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Строку `'snap-step'` в двух местах (houseplan-card.ts:1404, фильтр ключа кэша; panel-header-flow.ts:171, `:scope > .snap-step`) стоит выразить через одну экспортируемую константу класса-маркера рядом с `SNAP_STEP_CONTROL_CLASS`. Тогда переименование класса не сломает молча ни очистку копии, ни независимость ключа от исходного режима. Это дёшево и не меняет поведения.\n\n## Границы анализа\n\nАнализ — только по исходникам на head `f8441fb5` (panel-header-flow.ts целиком, header-motion.ts, нужные участки houseplan-card.ts, panel-header.styles.ts, test/panel-header-flow.test.mjs) и по истории файла. Ничего не запускал. Использовал receipt S6 «Тесты для задачи #1876 (перед ревью)» (статус passed, материал f8441fb5). Содержимое report.json мне недоступно, поэтому по коду не могу подтвердить, что в прогон вошли `smoke_mode_transition` с исходными порогами и соседние проверки шапки. Изменений в тестах и эталонах в diff нет — это совпадает с ТЗ. Ширину нативного `select` в реальном браузере и итоговое 0-px расхождение по коду не проверить, это подтверждает только smoke. `smoke_mode_endpoints`, как и требует ТЗ, этой работой исправленным не считаю.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c → f8441fb5bc898bb1c76c2039fb07fdcf9b789908\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-20T14:30:22.982Z",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1876,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1876",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "artifactId": 17370915937,
-        "runId": 50637270986,
-        "runAttempt": 1,
-        "completedAt": "2026-12-20T14:30:27Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50637270986",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c"
+      "devBuild": {
+        "status": "pending"
       }
     },
     "1877": {
@@ -8861,19 +8740,7 @@
     1877,
     1878
   ],
-  "active": {
-    "issue": 1876,
-    "worker": "finish",
-    "token": "1101:finish:40b9d82f-a21c-4d27-b203-f176125d3e07:finish:1:admit",
-    "fence": 1101,
-    "materialSha": "f8441fb5bc898bb1c76c2039fb07fdcf9b789908",
-    "expectedBase": "4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797776373499,
-    "expiresAt": 1797780653818,
-    "patchId": "6e45d59fdcf9e23417cc8950b47ee987c4f84bda",
-    "reviewRequest": "review:1876:1:6e45d59fdcf9e23417cc8950b47ee987c4f84bda:4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c"
-  },
+  "active": null,
   "events": {
     "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:2:synchronized": {
       "digest": "e3bd259bada744c3905d3fac3d8b328ae01ecc07cb92d7f80b60e5639ec51cb0",
@@ -8938,74 +8805,6 @@
     "github:50635119715:1:completions:notice:03b99e2f247ef844f1b587ebe52b86f520a88d083463b1d84f675a16ec774b17": {
       "digest": "dedb7447d75059cf9798d789e9fdfdd4d47173ed621e8b43877dda4a775ce860",
       "issue": 1873
-    },
-    "github:50636550782:1:completions:message:688a6723e95d413bc45101098a3fce02616729b5b8f9d6ae5341133564323ecb": {
-      "digest": "d8b6c4936ac2e16a414711023c44b6bd31b7672723de9efb5f3e900d1b3e6d94",
-      "issue": 1876
-    },
-    "finish:13fec0eb-841e-4b9a-b896-fa6cb90ff460:finish:1:automation-pending": {
-      "digest": "9c104ed47acdd08c12ad75e1fed4ddd2dbfb46bb634b8ffa9dc86fe6604891ed",
-      "issue": 1876
-    },
-    "finish:3cd2741d-e8f7-4e17-a309-56c2ee9ed591": {
-      "digest": "6d59469502fad4998cd8559a3e423a9c7da1c663b9e0749aaeab1ed3897761a9",
-      "issue": 1876
-    },
-    "finish:0566cc98-f66d-4e6e-ae5a-e0a3d0f16b84": {
-      "digest": "e2985ee300c6101f5a4059efc49b2fe58f024ea8549bcec385a67934c8354d7b",
-      "issue": 1876
-    },
-    "finish:13fec0eb-841e-4b9a-b896-fa6cb90ff460:finish:2:synchronized": {
-      "digest": "5028f5bf0eb089d67e24f2e56342babfbdffa82f7f159a139b1b87465c85914b",
-      "issue": 1876
-    },
-    "finish:1ffda686-a83f-41f0-8c69-9ef4cbd4ae0b": {
-      "digest": "759f7d681fcdcb1b42c91458db21c969a6da54d6b18a91db8e8e378679915911",
-      "issue": 1876
-    },
-    "finish:df9107eb-86fd-4761-ab5a-011880ce622a": {
-      "digest": "9ccb5b421a35300edf403d994e9cf4da638651a14756abdc7f84f1dc8de9b40a",
-      "issue": 1876
-    },
-    "finish:dcacf58b-d8d7-4c6e-bb8a-8e28e178c9ec": {
-      "digest": "e871d093f10ad51a650b7829e06f84c1b75172375fbadbd1128b8a46e57ac1e9",
-      "issue": 1876
-    },
-    "finish:4586f23e-91e6-4e59-954c-de907b1eff11": {
-      "digest": "8e7f60a516f300b4b761f83223f1815ee5869e3c123ccac1d109d1227bfb7c2f",
-      "issue": 1876
-    },
-    "github:50637159122:1:completions:message:cc932693755d3c36620ebc79dc448ec8ed120453088b9e369989d5f26a8ff339": {
-      "digest": "23718d50ff9d5ad0661b26b5d8ea95898103e450547812786a858e29ba0ca91a",
-      "issue": 1876
-    },
-    "github:50637159122:1:completions:message:305b28090e1b7c76a09c61888d1333cdc087749c514c278726dc4600b1ccdd07": {
-      "digest": "c4febe6d4a7c18c1dbc6e03cf0538ebe0aef9c19c79c313123323b4db5cf7405",
-      "issue": 1876
-    },
-    "finish:13fec0eb-841e-4b9a-b896-fa6cb90ff460:finish:3:s6-label": {
-      "digest": "e2a031443b6d1483de4c8c5b0b83e5f7f3f648be749b8f79124f2cc96d7733c2",
-      "issue": 1876
-    },
-    "finish:13fec0eb-841e-4b9a-b896-fa6cb90ff460:finish:4:review-requested": {
-      "digest": "2a655fac20d476b2439d9c731bc9cfc3186929708454afc0d833752001fed3d5",
-      "issue": 1876
-    },
-    "github:50637231470:1:tick:0:review-retry": {
-      "digest": "cf4e44a51ecfa8b312855cfec65badc1f5ec98cf04da6b3a80f48a969c394ecf",
-      "issue": 1876
-    },
-    "github:50637231470:1:completions:message:647af5328a38de73a7c08790c6e1510a59c668a87929f75e9dd562efdbd33f09": {
-      "digest": "f85862f5aba7283077baf21b65d8b3304e9e58f4bdd8a130e04b53e5ca1e004d",
-      "issue": 1876
-    },
-    "github:50637726285:1:tick:0:review-presentation": {
-      "digest": "b509355bbf88c7fe6c8dce2a5f1290d7a064eb2dbc01066aa634ce664af5521f",
-      "issue": 1876
-    },
-    "github:50637726285:1:tick:0:review-complete": {
-      "digest": "26e37656464c766b2dda605d33843764a56dddd4b60ec5afde0a3bbd8beeed57",
-      "issue": 1876
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -9086,20 +8885,6 @@
         "delivered": true
       }
     },
-    "finish:13fec0eb-841e-4b9a-b896-fa6cb90ff460": {
-      "digest": "b2e1766b0ecda12bfb70341a034a657428eb00087fe7439a2d27183d5f4bf8e5",
-      "issue": 1876,
-      "message": {
-        "kind": "queued",
-        "issue": 1876,
-        "at": 1797775787142,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "3016ce01cc90951745c64d653022641dd7a2e2b0",
-        "delivered": true
-      }
-    },
     "finish:c1dca420-2cbf-4fb0-a795-a6cc649ace3e": {
       "digest": "9083c5f3df64a2800ad4e06d5802625b47eed48963bc6fd22a9374feace453b6",
       "issue": 1875,
@@ -9142,21 +8927,6 @@
         "delivered": true
       }
     },
-    "finish:40b9d82f-a21c-4d27-b203-f176125d3e07:finish:1:admit": {
-      "digest": "f1cd6dac4ec01fd77aeb008465efa8dfda746890431bcac3295f6c380a243117",
-      "issue": 1876,
-      "message": {
-        "kind": "admitted",
-        "issue": 1876,
-        "at": 1797776373499,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "3016ce01cc90951745c64d653022641dd7a2e2b0",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
     "finish:4d9c859d-1684-4445-85e4-7643b35c1e51": {
       "digest": "fe355ccb22933deeaae456f52c4592365f5cdd1cb534c2b8e1d75495a8d5e3ff",
       "issue": 1878,
@@ -9168,37 +8938,6 @@
         "track": "show",
         "layer": "product",
         "materialSha": "603727629436e98b1117f385f21100f0865da24e",
-        "delivered": true
-      }
-    },
-    "finish:13fec0eb-841e-4b9a-b896-fa6cb90ff460:finish:3:s6-complete": {
-      "digest": "f65a6f9c726ee61481331089babae00ee21a61c5248ef45175e973f7ea2c6049",
-      "issue": 1876,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1876,
-        "at": 1797776742408,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "f8441fb5bc898bb1c76c2039fb07fdcf9b789908",
-        "phase": "review",
-        "evidence": {
-          "id": "20261220T142205556-468ec116",
-          "name": "Тесты для задачи #1876 (перед ревью)",
-          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T142205556-468ec116/report.json",
-          "materialSha": "f8441fb5bc898bb1c76c2039fb07fdcf9b789908",
-          "status": "passed",
-          "finishedAt": "2026-12-20T14:25:41.042Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
