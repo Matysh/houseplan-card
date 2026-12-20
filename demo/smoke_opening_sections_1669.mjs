@@ -5,6 +5,8 @@ import { launch, finish } from './serve.mjs';
 import { currentGraphFixture } from './helpers/graph-fixture.mjs';
 import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 import { wallKey } from '../test-build/wall-thickness.js';
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
+import { openingHitPoint } from './helpers/opening-hit.mjs';
 
 const poly = [[.1,.1],[.9,.1],[.9,.8],[.1,.8]];
 const leaves = [
@@ -12,12 +14,21 @@ const leaves = [
   { id: 'fixed', hinge: 'end', contact: 'binary_sensor.only_section', shade: { enabled: true, contact: 'cover.only_section' } },
   { id: 'auto', hinge: 'start' },
 ];
-const config = currentGraphFixture({ spaces: [{ id: 'mixed', title: 'Mixed opening', cell_cm: 5,
+const archived = currentGraphFixture({ spaces: [{ id: 'mixed', title: 'Mixed opening', cell_cm: 5,
   rooms: [{ id: 'room', name: 'Room', poly }],
   walls: poly.map((a, i) => { const b = poly[(i + 1) % poly.length]; return { a, b, cm:20, key:wallKey(a,b,1/240) }; }),
   openings: [{ id: 'mixed-window', type: 'window', x: .45, y: .1, angle: 0, length: .15,
     opening_features: { version: 1, side: 'negative', leaves } }],
 }], markers: [], settings: { filter_seeded: true } });
+const { config } = await currentCoordinateFixture({config:archived});
+const historical20 = structuredClone(archived);
+const historicalSpace = historical20.spaces[0];
+historicalSpace.cell_cm = 20;
+historicalSpace.openings[0].length = .029166667; // old writer rounded 140 / 4800
+historicalSpace.openings[0].opening_features = {version:1,side:'negative',leaves:[
+  {id:'door',hinge:'start'}, {id:'fixed',hinge:'end'},
+]};
+const { config: projected20 } = await currentCoordinateFixture({config:historical20});
 const { page, browser } = await launch({ width: 1600, height: 1280 }, 1, [], { hasTouch: true });
 page.setDefaultTimeout(7500);
 const card = page.locator('houseplan-card');
@@ -36,12 +47,7 @@ const saved = () => page.evaluate(() => window.__card._curSpaceCfg.openings[0]);
 const order = () => rows.evaluateAll(items => items.map(row => row.dataset.sectionId));
 const edit = async id => { await dialog.locator(`[data-action="opening-leaf-edit"][data-leaf-id="${id}"]`).click(); await settle(); };
 const open = async () => {
-  const point = await page.evaluate(() => {
-    const svg = window.__card.renderRoot.querySelector('svg.plan-svg');
-    const frame = svg.querySelector('[data-hp-plan-rotation-frame]') || svg;
-    const point = new DOMPoint(450, 100).matrixTransform(frame.getScreenCTM());
-    return { x: point.x, y: point.y };
-  });
+  const point = await openingHitPoint(card.locator('[data-hp="opening"][data-id="mixed-window"] > .op-hit'));
   await page.mouse.dblclick(point.x, point.y);
   await dialog.waitFor();
   await settle();
@@ -241,14 +247,14 @@ try {
   await properties.fill('145'); await properties.press('Enter');
   await card.getByText('The current sections do not fit. Adjust their widths in the opening settings.', { exact: true }).waitFor();
   assert.equal((await writes()).length, 1, 'direct numeric resize must not write an invalid span');
-  assert.equal((await saved()).length, .15);
+  assert.equal((await saved()).length, .75);
   await properties.press('Escape');
 
   await page.evaluate(() => window.__card._editorRuntime._openSpaceDialog('edit', 'mixed'));
   const space = card.locator('hp-dialog[data-kind="space"]');
   await space.locator('#space-title').waitFor();
   assert.equal(await space.locator('#space-cell-cm').count(), 0, 'space settings cannot resize existing sections');
-  assert.equal(await page.evaluate(() => window.__card._curSpaceCfg.cell_cm), 5);
+  assert.equal(await page.evaluate(() => window.__card._curSpaceCfg.coordinate_version), 1);
   assert.deepEqual((await saved()).opening_features, record);
   await space.getByRole('button', { name: 'Cancel', exact: true }).click();
   await space.waitFor({ state: 'hidden' });
@@ -262,18 +268,12 @@ try {
   assert.equal(await dialog.locator('[data-action="opening-delete"]').isDisabled(), true);
   assert.equal((await writes()).length, 1);
   await close.click(); await settle();
-  await page.evaluate(async () => {
+  await page.evaluate(async converted => {
     window.__sectionsApi = 2;
-    await window.__hpTest.setServerConfig(cfg => {
-      const space = cfg.spaces.find(row => row.id === 'mixed');
-      space.cell_cm = 20;
-      const opening = space.openings[0];
-      opening.length = .029166667; // Exactly how the old writer rounded 140 / 4800.
-      opening.opening_features = {version:1,side:'negative',leaves:[
-        {id:'door',hinge:'start'}, {id:'fixed',hinge:'end'},
-      ]};
-    });
-  });
+    await window.__hpTest.setServerConfig(converted);
+  },projected20);
+  await card.locator('[data-hp="zoom-fit"]').click();
+  await settle();
   await open();
   assert.equal(await length.inputValue(), '140');
   await edit('door');
@@ -283,13 +283,13 @@ try {
   assert.equal(await confirm.isEnabled(), true, 'old storage rounding cannot make a precise manual total fail');
   await confirm.click(); await waitWrites(); await settle();
   await dialog.waitFor({state:'hidden'});
-  assert.equal((await saved()).length, 140 / 4800);
+  assert.equal((await saved()).length, 140 / 240);
   assert.deepEqual((await saved()).opening_features.leaves.map(leaf => leaf.width_cm), [60,80]);
   await page.evaluate(() => window.__hpTest.setServerConfig(cfg => {
     const opening = cfg.spaces.find(row => row.id === 'mixed').openings[0];
     delete opening.opening_features;
     opening.type = 'door';
-    opening.length = .016666667;
+    opening.length = .016666667 * 20; // same archived 80 cm door, projected once
   }));
   await open();
   assert.equal(await length.inputValue(), '80', 'ordinary door width does not expose storage precision');

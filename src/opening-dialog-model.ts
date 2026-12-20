@@ -3,7 +3,7 @@ import { planLengthFromCm, planLengthToCm } from './physical-coordinates';
 import type { OpeningCfg, OpeningFeatures, OpeningHost, OpeningLeaf, WindowOpeningFeatures } from './types';
 import { materializeWindowFeatures, usesWindowSections, windowOpeningFeatures } from './opening-features';
 import { isSectionWidth, windowLeafLayout } from './window-leaf-layout';
-import { canonicalizeNumber } from './coordinate-precision';
+import { COORDINATE_FACTOR } from './coordinate-precision';
 import { spaceOpeningHeightDefault } from './opening-height-defaults';
 import { OPENING_HEIGHT_BOUNDS, OPENING_SILL_BOUNDS, sceneHeightDraftInvalid, type SceneHeightDraftInput } from './editors/scene-height-input';
 
@@ -51,13 +51,20 @@ export interface OpeningDialogDraft {
 
 export const openingWidthFieldValue = (widthCm: number): string => String(Number(widthCm.toFixed(1)));
 
-/** Recover grid storage noise only when the old writer would have stored
- * exactly this length for a width in tenths. Real off-grid spans stay exact. */
+// Legacy lengths were rounded to nine decimal places before multiplication
+// by cell_cm (historically up to 1000). A later save may round once more in
+// the canonical basis. Only this bounded noise can be recovered here; the
+// room/graph shape and the strict v2 server validation are unchanged.
+const MIGRATED_OPENING_ROUNDING = (1000 + 1) / (2 * COORDINATE_FACTOR);
+
+/** Recover storage noise around a tenth of a centimetre while drafting
+ * the opt-in to explicit sections. Saving an untouched v1 span stays exact. */
 export function openingDialogLengthCm(opening: Pick<OpeningCfg, 'type' | 'length' | 'opening_features'>): number {
   const actual = planLengthToCm(opening.length);
   if (opening.type !== 'window' || (opening.opening_features && opening.opening_features.version !== 1)) return actual;
   const nearest = Number(openingWidthFieldValue(actual));
-  return nearest > 0 && canonicalizeNumber(planLengthFromCm(nearest)) === opening.length ? nearest : actual;
+  return nearest > 0 && Math.abs(planLengthFromCm(nearest) - opening.length) <= MIGRATED_OPENING_ROUNDING
+    ? nearest : actual;
 }
 
 export function openingDialogNormalizedLength(d: OpeningDialogDraft, previous: OpeningCfg | null | undefined): number {

@@ -179,6 +179,29 @@ test('#1669 display width hides coordinate noise; only an explicit v2 upgrade co
     'do not alter a real measurement just because its label is rounded');
 });
 
+test('a width rounded before coordinate migration still permits an explicit section upgrade', () => {
+  const original = {...window(),length:.029166667*20}; // legacy round(140 / 4800, 9) × 20
+  const lengthCm = openingDialogLengthCm(original);
+  assert.equal(lengthCm,140);
+  const draft={type:'window',lengthCm,openingFeatures:original.opening_features};
+  assert.equal(openingDialogNormalizedLength(draft,original),original.length,'ordinary v1 edit keeps stored width');
+  draft.openingFeatures={version:2,side:'negative',leaves:[
+    {id:'door',hinge:'start',door:true,width_cm:60},{id:'fixed',hinge:'fixed',width_cm:80},
+  ]};
+  assert.equal(openingWidthDraftInvalid(draft),false);
+  assert.equal(validOpeningSectionWidth({...original,opening_features:draft.openingFeatures}),false,
+    'unchanged strict validation still rejects the mismatched raw span');
+  const saved={...original,opening_features:draft.openingFeatures,length:openingDialogNormalizedLength(draft,original)};
+  assert.equal(saved.length,140/240);
+  assert.equal(validOpeningSectionWidth(saved),true);
+  const offGrid={...original,length:140.001/240};
+  assert.equal(openingDialogLengthCm(offGrid),planLengthToCm(offGrid.length));
+  assert.equal(openingDialogNormalizedLength(draft,offGrid),offGrid.length);
+  const v2={...saved,length:original.length};
+  assert.equal(openingDialogLengthCm(v2),planLengthToCm(v2.length));
+  assert.equal(openingDialogNormalizedLength(draft,v2),v2.length);
+});
+
 test('#1669 v2 validates canonical flags, preserves fixed bindings on round trip, and does not downgrade', () => {
   const original = window(3);
   const [door, fixed, regular] = original.opening_features.leaves;
