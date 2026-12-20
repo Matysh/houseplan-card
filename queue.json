@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 46805,
-  "nextTicket": 1090,
+  "revision": 46806,
+  "nextTicket": 1091,
   "nextFence": 1090,
   "tasks": {
     "934": {
@@ -7507,14 +7507,14 @@
       "track": "ask",
       "layer": "product",
       "branch": "codex/1861-compat-ingress",
-      "materialSha": "43c5381a18b9ee9547d9d0fc797c90a2fb292a80",
+      "materialSha": "dec32ad752794194020a048b19ec17058c47c392",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1089,
-      "queued": false,
+      "ticket": 1090,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797762271402,
-      "reviewEntry": 1,
+      "readyAt": 1797762388940,
+      "reviewEntry": 2,
       "patchId": "ced6b35fecf706b501ebeb70e50768556c0b8ec7",
       "changedFiles": [
         "custom_components/houseplan/core/config_migrations.py",
@@ -7538,7 +7538,6 @@
         "tests_backend/test_config_migrations.py",
         "tests_backend/test_ha_config_migrations.py"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -8496,7 +8495,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1861
+  ],
   "active": null,
   "events": {
     "github:50611236540:1:label:spec-request": {
@@ -8615,6 +8616,19 @@
           "detail": "Сборка и типы продукта: cancelled; Подготовка карточки для браузера: Подготовка не завершена успешно; Открытие сохранённого плана в View: Подготовка не завершена успешно; Поведение: process-next/test/s6-budget.test.mjs: Подготовка не завершена успешно; Поведение: test/bundle-assets.test.mjs: Подготовка не завершена успешно; Поведение: test/config-lifecycle.test.mjs: cancelled; Поведение: test/converter-output.test.mjs: Подготовка не завершена успешно; Поведение: test/data-hp-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/decor-projections.test.mjs: Подготовка не завершена успешно; Поведение: test/iso-scene-render.test.mjs: Подготовка не завершена успешно; Поведение: test/isometric-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/pdf-scene.test.mjs: Подготовка не завершена успешно; Поведение: test/plan-3d-cutaway.test.mjs: Подготовка не завершена успешно; Поведение: test/smoke-exception-guard.test.mjs: Подготовка не завершена успешно; Поведение: test/smoke-harness-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/space-render-caches.test.mjs: Подготовка не завершена успешно; Поведение: test/standalone-plan-host-boundary.test.mjs: Подготовка не завершена успешно; Поведение: test/static-wall-openings.test.mjs: Подготовка не завершена успешно; Поведение: test/summary-panel-area-memo.test.mjs: Подготовка не завершена успешно; Поведение: test/unified-wall-tool-source.test.mjs: Подготовка не завершена успешно; Поведение: test/view-accessibility.test.mjs: Подготовка не завершена успешно; Поведение: test/view-config-compatibility.test.mjs: Подготовка не завершена успешно; Поведение: test/view-coordinate-basis.test.mjs: Подготовка не завершена успешно; Поведение: test/write-authority-snapshot.test.mjs: Подготовка не завершена успешно; Backend: tests_backend/test_backend_quality.py: Подготовка не завершена успешно; Backend: tests_backend/test_config_migrations.py: Подготовка не завершена успешно; Backend: tests_backend/test_coordinate_scale_migration.py: Подготовка не завершена успешно; Backend: tests_backend/test_core_distribution.py: Подготовка не завершена успешно; Backend: tests_backend/test_ha_backup_archive.py: Подготовка не завершена успешно; Backend: tests_backend/test_ha_config_migrations.py: Подготовка не завершена успешно; Backend: tests_backend/test_ha_import_export.py: Подготовка не завершена успешно; Backend: tests_backend/test_sh3d_import_preview.py: Подготовка не завершена успешно; Браузер: geometry history refusal: Подготовка не завершена успешно; Браузер: lazy editor chunk: Подготовка не завершена успешно; Браузер: legacy coordinates readonly: Подготовка не завершена успешно; Браузер: readonly cold start: Подготовка не завершена успешно; Браузер: view edit permissions: Подготовка не завершена успешно; Браузер: view recovery: Подготовка не завершена успешно",
           "eventId": "finish:233d4855-1f1f-4bf8-a869-7370a1916820:finish:3:return:return:1861"
         }
+      }
+    },
+    "finish:3413cdff-faae-47b7-94e8-0069028d5223": {
+      "digest": "49281562aa8318071c90df65bf3843fbf11334855ad1a5c696d38c54f85f00ad",
+      "issue": 1861,
+      "message": {
+        "kind": "queued",
+        "issue": 1861,
+        "at": 1797762388940,
+        "entry": 2,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "dec32ad752794194020a048b19ec17058c47c392"
       }
     }
   },
