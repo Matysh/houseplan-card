@@ -9,17 +9,19 @@
 //        handle: the handle wins the hit test, the wall drags WITH the door,
 //        and no opening-edit drag starts in the resize tool.
 import { launch, check, finish } from './serve.mjs';
-const { page, browser } = await launch();
+import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
+const { page, browser } = await launch({width:1720,height:1000});
+await prepareDesktopControls(page);
+const scale=5; // physical width in metres of the original 5 cm-cell witness
 
 // Isolate one eligible non-shared rectangle. The demo house's x=550 boundary
 // is intentionally partial-shared and therefore disabled by #277.
-await page.evaluate(async () => {
-  const c = window.__card;
-  const poly = [[0.04, 0.14], [0.55, 0.14], [0.55, 0.58], [0.04, 0.58]];
-  c._serverCfg = {
-    model_version: 7,
+await page.evaluate(async scale => {
+  const poly = [[0.04, 0.14], [0.55, 0.14], [0.55, 0.58], [0.04, 0.58]]
+    .map(p=>p.map(value=>value*scale));
+  await window.__hpTest.setServerConfig(cfg=>({...cfg,
     spaces: [{
-      id: 'f1', title: 'Safe resize', view_box: [0, 0, 1, 1], cell_cm: 5,
+      id:'f1', title:'Safe resize', coordinate_version:1, view_box:[0,0,scale,scale],
       rooms: [{ id: 'r1', name: 'Safe resize room', area: null, poly }],
       walls: poly.map((a, index) => ({
         key: `r1-${index}`, a, b: poly[(index + 1) % poly.length], cm: 15,
@@ -27,20 +29,17 @@ await page.evaluate(async () => {
       openings: [], partitions: [], room_drafts: [], wall_columns: [],
     }],
     markers: [], settings: {},
-  };
-  c._space = 'f1';
-  c._modelCache = null; c._frame = null;
-  c._cfgEpoch++; c.requestUpdate(); await c.updateComplete;
-});
+  }));
+  await window.__hpTest.settled();
+},scale);
 const snap = await page.evaluate(() => JSON.stringify(window.__card._serverCfg));
-const restore = () => page.evaluate((s) => {
+const restore = () => page.evaluate(async s => {
   const c = window.__card;
-  c._serverCfg = JSON.parse(s);
+  await window.__hpTest.waitForWrites();
   c._resize.reset();
   c._geometryHistory.clear();
-  c._modelCache = null; c._frame = null;
-  c._cfgEpoch++; c.requestUpdate();
-  return c.updateComplete && true;
+  await window.__hpTest.setServerConfig(()=>JSON.parse(s));
+  await window.__hpTest.settled();
 }, snap);
 const enter = async (tool) => {
   await page.evaluate(async (t) => {
@@ -50,6 +49,8 @@ const enter = async (tool) => {
     c._tool = t; c._resize.selectRoom(null); c.requestUpdate();
     await c.updateComplete;
   }, tool);
+  await page.locator('houseplan-card [data-hp="zoom-fit"]').click();
+  await page.waitForFunction(()=>!window.__card._cameraTransition.active);
 };
 const settle = () => page.evaluate(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res))));
 const screenPt = (x, y) => page.evaluate(([x, y]) => {
@@ -59,17 +60,17 @@ const screenPt = (x, y) => page.evaluate(([x, y]) => {
   if (!matrix) throw Error('Resize coordinate plane is not ready');
   const point = new DOMPoint(x, y).matrixTransform(matrix);
   return [point.x, point.y];
-}, [x, y]);
+}, [x*scale, y*scale]);
 // geometry the SERVER would get (the mutable config _writeConfig reads)
-const roomSrv = (id) => page.evaluate((id) => {
+const roomSrv = (id) => page.evaluate(({id,scale}) => {
   const r = window.__card._serverCfg.spaces.find((s) => s.id === 'f1').rooms.find((x) => x.id === id);
-  return r?.poly ? r.poly.map((p) => [p[0], p[1]]) : null;
-}, id);
+  return r?.poly ? r.poly.map((p) => [p[0]/scale, p[1]/scale]) : null;
+}, {id,scale});
 // geometry AS RENDERED (includes the live preview overlay when a drag is on)
-const roomLive = (id) => page.evaluate((id) => {
+const roomLive = (id) => page.evaluate(({id,scale}) => {
   const r = window.__card._curSpaceCfg.rooms.find((x) => x.id === id);
-  return r?.poly ? r.poly.map((p) => [p[0], p[1]]) : null;
-}, id);
+  return r?.poly ? r.poly.map((p) => [p[0]/scale, p[1]/scale]) : null;
+}, {id,scale});
 
 // spy on every config write with a deep copy taken AT CALL TIME — exactly what
 // the backend would persist (a later fix of the mutable object must not hide it)
@@ -84,15 +85,21 @@ await page.evaluate(() => {
   return c.updateComplete && true;
 });
 const writes = () => page.evaluate(() => window.__writes.length);
-const writeWallAt = (i, x) => page.evaluate(([i, x]) => {
+const writeWallAt = (i, x) => page.evaluate(([i, x, scale]) => {
   const w = window.__writes[i];
   const r1 = w.spaces.find((s) => s.id === 'f1').rooms.find((r) => r.id === 'r1');
-  return r1.poly.some((p) => Math.abs(p[0] - x) < 0.011);
-}, [i, x]);
+  return r1.poly.some((p) => Math.abs(p[0] - x) < .011*scale);
+}, [i, x*scale, scale]);
 
 // ================= HP-1550-01: pending write vs live preview =================
 await enter('resize');
 await settle();
+// Drain the mode/fixture setup before recording transaction writes. Every
+// write after the first native pointerdown still participates in the oracle.
+await page.evaluate(async()=>{
+  await window.__hpTest.waitForWrites();
+  window.__writes.length=0;
+});
 // precompute every screen point so drag 2 starts well inside the 500 ms window
 const [h550x, h550y] = await screenPt(550, 360);
 const [h600x] = await screenPt(600, 360);
@@ -122,6 +129,8 @@ await settle();
 await page.mouse.up();
 await page.waitForTimeout(800); // any stray debounced write would have fired
 const nw = await writes();
+if(nw) console.log('resize write wall positions',await page.evaluate(scale=>window.__writes.map(cfg=>
+  cfg.spaces.find(s=>s.id==='f1').rooms.find(r=>r.id==='r1').poly.map(([x])=>x/scale)),scale));
 for (let i = 0; i < nw; i++) {
   check(`01_write_${i}_no_preview_coords`, await writeWallAt(i, 0.70), false);
   check(`01_write_${i}_has_committed`, await writeWallAt(i, 0.60), true);
@@ -179,14 +188,14 @@ await restore();
 
 // ============ HP-1550-04: a door mid-wall must not shadow the handle =========
 await enter('resize');
-await page.evaluate(() => {
+await page.evaluate(scale => {
   const c = window.__card;
   const sp = c._serverCfg.spaces.find((s) => s.id === 'f1');
   // exactly at the midpoint of r1's right wall (y 0.14..0.58 → 0.36)
-  sp.openings = [{ id: 'opm', type: 'door', x: 0.55, y: 0.36, angle: 90, length: 0.08 }];
+  sp.openings = [{ id:'opm',type:'door',x:.55*scale,y:.36*scale,angle:90,length:.08*scale }];
   c._cfgEpoch++; c.requestUpdate();
   return c.updateComplete && true;
-});
+},scale);
 await settle();
 {
   const [hx, hy] = await screenPt(550, 360);
@@ -207,7 +216,7 @@ await settle();
   await settle();
   check('04_wall_moved', Math.abs((await roomSrv('r1'))[1][0] - 0.65) < 0.011);
   const op = await page.evaluate(() => window.__card._serverCfg.spaces.find((s) => s.id === 'f1').openings[0]);
-  check('04_door_travelled_with_wall', Math.abs(op.x - 0.65) < 0.011);
+  check('04_door_travelled_with_wall', Math.abs(op.x/scale - 0.65) < 0.011);
 }
 await restore();
 

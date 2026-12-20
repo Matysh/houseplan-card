@@ -30,8 +30,10 @@ const result = await page.evaluate(async () => {
   card._renderLife.observe = (...args) => { intakes++; return originalObserve(...args); };
   card._bindingStatus = (...args) => { scans++; return originalBindingStatus(...args); };
 
+  // Keep the temperature face width fixed: a long nonnumeric amount can
+  // legitimately need another render for contact geometry after measuring it.
   const dependency = [...(card._visibleDeviceSnapshot?.entityIds || [])]
-    .find((id) => card.hass.states?.[id]);
+    .find(id=>id==='sensor.living_temp'&&card.hass.states[id]);
   const originalHass = card.hass;
   const stableConfig = JSON.stringify(card._serverCfg);
   const stableLayout = JSON.stringify(card._layout);
@@ -57,10 +59,15 @@ const result = await page.evaluate(async () => {
   out.irrelevantHaStillIntakes = intakes - intakeBefore === 5;
 
   const relevantBefore = renders;
-  if (dependency) card.hass = withState(dependency, '451-outside');
+  if (dependency) card.hass = withState(dependency, '23.5');
   await card.updateComplete;
   await frame();
-  out.relevantHaRendersOnce = !!dependency && renders - relevantBefore === 1;
+  out.relevantHaRendersOnce = !!dependency && renders - relevantBefore === 1
+    && card._renderPlanHass.states[dependency]?.state==='23.5';
+  const relevantDiagnostic = {
+    dependency,previous:originalHass.states[dependency],renders:renders-relevantBefore,
+    current:card._renderPlanHass.states[dependency],
+  };
 
   scans = 0;
   const heavy = card.renderRoot.querySelector('.wallbodies');
@@ -101,7 +108,7 @@ const result = await page.evaluate(async () => {
   const panIntakeBefore = intakes;
   for (let index = 0; index < 3; index++) {
     pointer('pointermove', 320 + index * 20, 315 + index * 10, 1);
-    if (dependency) card.hass = withState(dependency, `451-drag-${index}`);
+    if (dependency) card.hass = withState(dependency, `24.${index}`);
   }
   await card.updateComplete;
   await frame();
@@ -113,7 +120,7 @@ const result = await page.evaluate(async () => {
   await frame();
   out.panTerminalRendersOnce = renders - panTerminalBefore === 1;
   out.deferredHaIsLastWins = !!dependency
-    && card._renderPlanHass.states?.[dependency]?.state === '451-drag-2';
+    && card._renderPlanHass.states?.[dependency]?.state === '24.2';
 
   card._setMode('plan', false);
   card._tool = 'draw';
@@ -147,8 +154,9 @@ const result = await page.evaluate(async () => {
   out.interactionsDoNotWriteConfig = JSON.stringify(card._serverCfg) === stableConfig;
   out.interactionsDoNotWriteLayout = JSON.stringify(card._layout) === stableLayout;
   card.hass = originalHass;
-  return out;
+  return {out,relevantDiagnostic};
 });
 
-checkAll(result);
-await finish(browser, result);
+if(!result.out.relevantHaRendersOnce)console.log('HA render diagnostic',result.relevantDiagnostic);
+checkAll(result.out);
+await finish(browser, result.out);

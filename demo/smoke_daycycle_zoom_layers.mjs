@@ -10,15 +10,21 @@
 // witness measures the state that causes them: layer sizes and the hint.
 import { launch, checkAll, finish } from './serve.mjs';
 import { installHpTestOnPage } from './helpers/hp-test.mjs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 
-const { page, browser } = await launch({ width: 820, height: 760 }, 2);
+// Reproduce a full-size floor: a 1 m mock floor magnifies an ordinary device
+// into a near-white patch covering the flash detector, even in a valid frame.
+const { page, browser } = await launch({ width: 820, height: 760 },2,[],{},undefined,undefined,
+  '/demo.html?large-coordinate-fixture');
 const cdp = await page.context().newCDPSession(page);
 let latestLayers = [];
 cdp.on('LayerTree.layerTreeDidChange', ({ layers }) => { latestLayers = layers; });
 await cdp.send('LayerTree.enable');
 const frames = [];
+let capturePhase = 'initial-navigation';
 cdp.on('Page.screencastFrame', (event) => {
-  if (frames.length < 120) frames.push(event.data);
+  if (capturePhase !== null && frames.filter(row=>row.phase===capturePhase).length < 120)
+    frames.push({phase:capturePhase,data:event.data});
   void cdp.send('Page.screencastFrameAck', { sessionId: event.sessionId });
 });
 
@@ -37,7 +43,7 @@ const dayNight = async () => {
     ...cfg,
     settings: { ...(cfg.settings || {}), bg_mode: 'daynight', glow_enabled: false },
     spaces: cfg.spaces.map((space) => ({
-      ...space, settings: { ...(space.settings || {}), fill_mode: 'custom', custom_fill: '#435468' },
+      ...space, settings: { ...(space.settings || {}), fill_mode: 'custom', custom_fill: { c:'#435468', a:1 } },
     })),
   })));
   await page.evaluate(async () => {
@@ -151,11 +157,15 @@ await settle();
 
 // B: reload at 800 % (the camera is restored), day/night again, then navigate
 // (owner's white-flash path).
+// Reload resets the local mock settings to its white-paper demo. That's a
+// different scene, not a bad frame painted during a day/night gesture.
+capturePhase = null;
 await page.reload({ waitUntil: 'domcontentloaded' });
 await page.waitForFunction(() => window.__card?._model?.length > 0, { timeout: 9000 });
 await installHpTestOnPage(page);
 await dayNight();
 const reloaded = await snapshot();
+capturePhase = 'navigation-after-reload';
 await wheelAt(stage, 240, 3);
 const navigating = await snapshot();
 await wheelAt(stage, -240, 6);
@@ -165,7 +175,7 @@ await cdp.send('Page.stopScreencast');
 
 const nearWhite = await page.evaluate(async ({ encoded, stage }) => {
   const out = [];
-  for (const data of encoded) {
+  for (const {phase,data} of encoded) {
     const image = await new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => resolve(img);
@@ -187,7 +197,7 @@ const nearWhite = await page.evaluate(async ({ encoded, stage }) => {
         if (px[o] >= 250 && px[o + 1] >= 250 && px[o + 2] >= 250) white++;
       }
     }
-    out.push(white / Math.max(1, sampled));
+    out.push({phase,ratio:white / Math.max(1, sampled)});
   }
   return out;
 }, { encoded: frames, stage });
@@ -212,10 +222,11 @@ const out = {
   decorativeOutlineRemoved: [zoomingIn, zoomedIn, buttons, pinched, reloaded, navigating, navigated]
     .every(snap => snap.state.outlineOverflow === null && snap.state.outlineInline === null),
   idleScenesKeepNoClip: [zoomedIn, buttons, pinched, reloaded, navigated].every((snap) => snap.state.sceneClips.every((clip) => clip === '')),
-  capturedFrames: nearWhite.length >= 3,
+  capturedFrames: ['initial-navigation','navigation-after-reload']
+    .every(phase=>nearWhite.filter(row=>row.phase===phase).length>=3),
   // A white/transparent frame covers the stage; white glyphs of 800 % device
   // markers stay a few per cent of the central sample.
-  noWhiteFrames: nearWhite.every((ratio) => ratio < 0.25),
+  noWhiteFrames: nearWhite.every(({ratio}) => ratio < 0.25),
 };
 
 console.log(JSON.stringify({
@@ -229,8 +240,14 @@ console.log(JSON.stringify({
     zoomingIn: zoomingIn.state, zoomedIn: zoomedIn.state, buttons: buttons.state,
     pinched: pinched.state, reloaded: reloaded.state, navigated: navigated.state,
   },
-  whiteMax: Math.max(0, ...nearWhite),
+  whiteMax: Math.max(0, ...nearWhite.map(row=>row.ratio)),
+  whiteFrames: nearWhite.filter(row=>row.ratio>=0.25),
 }, null, 1));
+if(!out.noWhiteFrames){
+  mkdirSync('artifacts/daycycle-zoom-frames',{recursive:true});
+  const worst=nearWhite.map(({ratio},index)=>({ratio,index})).sort((a,b)=>b.ratio-a.ratio)[0];
+  writeFileSync('artifacts/daycycle-zoom-frames/worst.png',Buffer.from(frames[worst.index].data,'base64'));
+}
 checkAll(out);
 await cdp.send('LayerTree.disable');
 await finish(browser, out);
