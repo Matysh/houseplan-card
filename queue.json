@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 47313,
-  "nextTicket": 1102,
+  "revision": 47314,
+  "nextTicket": 1103,
   "nextFence": 1101,
   "tasks": {
     "934": {
@@ -7697,6 +7697,20 @@
         "demo/smoke_houseplan_panel.mjs"
       ]
     },
+    "1875": {
+      "issue": 1875,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1875-current-onboarding-decor-fixtures",
+      "materialSha": "b29f95ec2cfaebe96f7762bc6e4c6dd7dd9fe3c2",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1102,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797775790157,
+      "reviewEntry": 1
+    },
     "1876": {
       "issue": 1876,
       "track": "show",
@@ -8658,7 +8672,8 @@
     }
   },
   "waiting": [
-    1876
+    1876,
+    1875
   ],
   "active": {
     "issue": 1874,
@@ -8880,6 +8895,19 @@
         "track": "show",
         "layer": "product",
         "materialSha": "3016ce01cc90951745c64d653022641dd7a2e2b0"
+      }
+    },
+    "finish:c1dca420-2cbf-4fb0-a795-a6cc649ace3e": {
+      "digest": "9083c5f3df64a2800ad4e06d5802625b47eed48963bc6fd22a9374feace453b6",
+      "issue": 1875,
+      "message": {
+        "kind": "queued",
+        "issue": 1875,
+        "at": 1797775790157,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "b29f95ec2cfaebe96f7762bc6e4c6dd7dd9fe3c2"
       }
     }
   },
