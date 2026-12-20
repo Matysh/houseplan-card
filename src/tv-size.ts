@@ -1,4 +1,4 @@
-import { GRID_N } from './canvas-constants';
+import { planLengthFromCm } from './physical-coordinates';
 import type { DecorFurniture } from './editors/decor/types';
 
 export const TV_DIAGONALS = [24, 27, 32, 40, 43, 48, 50, 55, 60, 65, 75, 77, 83, 85, 98, 100] as const;
@@ -23,11 +23,10 @@ export function tvDiagonalChoices(widthCm: number, current: (inches: number) => 
       ...TV_DIAGONALS.map(size => ({ value: String(size), label: `${size}″` }))],
   };
 }
-export function resizeTv(shape: DecorFurniture, diagonal: number, cellCm: number): DecorFurniture | null {
-  if (!isTelevision(shape) || !Number.isFinite(diagonal) || diagonal < 10 || diagonal > 150
-      || !Number.isFinite(cellCm) || cellCm <= 0) return null;
+export function resizeTv(shape: DecorFurniture, diagonal: number): DecorFurniture | null {
+  if (!isTelevision(shape) || !Number.isFinite(diagonal) || diagonal < 10 || diagonal > 150) return null;
   const widthCm = tvWidthCm(diagonal);
-  const w = widthCm / (GRID_N * cellCm);
+  const w = planLengthFromCm(widthCm);
   // Keep the plan centre (also the centre of rotation/mirroring) and mount depth.
   return {...shape, x: shape.x + (shape.w - w) / 2, w};
 }

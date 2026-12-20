@@ -382,18 +382,18 @@ test('#663 validates the discriminated stair model and preserves future fields',
 });
 
 test('#663 default physical sizes and type conversion are predictable', () => {
-  const first = defaultStair('straight', 500, 400, 5, 'a', {
+  const first = defaultStair('straight', 500, 400, 'a', {
     color: '#123456', opacity: 0.75, fillColor: '#abcdef', fillOpacity: 0.2,
   });
   assert.equal(first.kind, 'straight');
-  assert.deepEqual(stairPhysicalSizeCm(first, 5).map(Math.round), [240, 100]);
+  assert.deepEqual(stairPhysicalSizeCm(first).map(Math.round), [240, 100]);
   first.target_space_id = 'upper';
   const round = convertStairKind(first, 'spiral');
   assert.equal(round.kind, 'spiral');
-  assert.equal(Math.round(stairPhysicalSizeCm(round, 5)[0]), 120);
+  assert.equal(Math.round(stairPhysicalSizeCm(round)[0]), 120);
   const restored = convertStairKind(round, 'straight');
   assert.equal(restored.kind, 'straight');
-  assert.deepEqual(stairPhysicalSizeCm(restored, 5).map(Math.round), [240, 240]);
+  assert.deepEqual(stairPhysicalSizeCm(restored).map(Math.round), [240, 240]);
   assert.equal(restored.target_space_id, 'upper');
   assert.deepEqual(
     { color: restored.color, opacity: restored.opacity,

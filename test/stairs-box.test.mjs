@@ -28,11 +28,10 @@ import {
   STAIR_MIN_CM,
 } from '../test-build/stairs-box.js';
 
-const CELL = 5;
 const SCALE = 1000;
-// 1 cell = 1000 / 240 units; 30 cm = 6 cells = 25 units at 5 cm per cell.
+// 30 cm is 125 render units in the canonical frame.
 const CELL_UNITS = SCALE / 240;
-const cmUnits = (cm) => (cm / CELL) * CELL_UNITS;
+const cmUnits = (cm) => cm * CELL_UNITS;
 const close = (actual, expected, tolerance = 1e-6) => assert.ok(
   Math.abs(actual - expected) <= tolerance, `${actual} ≠ ${expected} (±${tolerance})`,
 );
@@ -54,54 +53,54 @@ const faceAt = (y, x1, x2, looksUp, id = 'face') => ({
 const twoSidedFace = (a, b, id = 'body') => ({ a, b, axisA: a, axisB: b, normal: null, owner: 'physical', stableId: id });
 
 test('#676 AC1: a short drag is a click and places the default stair at the press', () => {
-  const stair = draftStair('straight', [400, 300], [402, 303], CELL, 'id', CELL_UNITS);
-  assert.deepEqual(stair, defaultStair('straight', 400, 300, CELL, 'id'));
-  const round = draftStair('spiral', [400, 300], [400, 300], CELL, 'id', CELL_UNITS);
-  assert.deepEqual(round, defaultStair('spiral', 400, 300, CELL, 'id'));
+  const stair = draftStair('straight', [400, 300], [402, 303], 'id', CELL_UNITS);
+  assert.deepEqual(stair, defaultStair('straight', 400, 300, 'id'));
+  const round = draftStair('spiral', [400, 300], [400, 300], 'id', CELL_UNITS);
+  assert.deepEqual(round, defaultStair('spiral', 400, 300, 'id'));
 });
 
 test('#676 AC1: the dominant drag axis is the rise axis and the ascent points from a to b', () => {
-  const east = draftStair('straight', [100, 100], [340, 160], CELL, 'id', CELL_UNITS);
+  const east = draftStair('straight', [100, 100], [340, 160], 'id', CELL_UNITS);
   assert.equal(east.angle, 0);
   assert.equal(east.direction, 'forward');
   close(east.length * SCALE, 240);
-  close(east.width * SCALE, 60);
+  close(east.width * SCALE, cmUnits(STAIR_MIN_CM));
   close(east.x * SCALE, 220);
   close(east.y * SCALE, 130);
-  const west = draftStair('straight', [340, 160], [100, 100], CELL, 'id', CELL_UNITS);
+  const west = draftStair('straight', [340, 160], [100, 100], 'id', CELL_UNITS);
   assert.equal(west.angle, 180);
   close(west.length * SCALE, 240);
-  const south = draftStair('straight', [100, 100], [160, 340], CELL, 'id', CELL_UNITS);
+  const south = draftStair('straight', [100, 100], [160, 340], 'id', CELL_UNITS);
   assert.equal(south.angle, 90);
   close(south.length * SCALE, 240);
-  close(south.width * SCALE, 60);
-  const north = draftStair('straight', [160, 340], [100, 100], CELL, 'id', CELL_UNITS);
+  close(south.width * SCALE, cmUnits(STAIR_MIN_CM));
+  const north = draftStair('straight', [160, 340], [100, 100], 'id', CELL_UNITS);
   assert.equal(north.angle, 270);
   // Equal extents prefer x, deterministically.
-  assert.equal(draftStair('straight', [0, 0], [100, 100], CELL, 'id', CELL_UNITS).angle, 0);
-  assert.equal(draftStair('straight', [0, 0], [-100, 100], CELL, 'id', CELL_UNITS).angle, 180);
+  assert.equal(draftStair('straight', [0, 0], [100, 100], 'id', CELL_UNITS).angle, 0);
+  assert.equal(draftStair('straight', [0, 0], [-100, 100], 'id', CELL_UNITS).angle, 180);
 });
 
 test('#676 AC1: drawn sizes never drop below one tread, spiral takes the square from a toward b', () => {
-  const thin = draftStair('straight', [100, 100], [300, 104], CELL, 'id', CELL_UNITS);
+  const thin = draftStair('straight', [100, 100], [300, 104], 'id', CELL_UNITS);
   close(thin.width * SCALE, cmUnits(STAIR_MIN_CM));
   close(thin.length * SCALE, 200);
-  const round = draftStair('spiral', [100, 100], [180, 60], CELL, 'id', CELL_UNITS);
-  close(round.radius * SCALE, 40);
-  close(round.x * SCALE, 140);
-  close(round.y * SCALE, 60);
+  const round = draftStair('spiral', [100, 100], [280, 60], 'id', CELL_UNITS);
+  close(round.radius * SCALE, 90);
+  close(round.x * SCALE, 190);
+  close(round.y * SCALE, 10);
   assert.equal(round.direction, 'clockwise');
-  const tiny = draftStair('spiral', [100, 100], [110, 108], CELL, 'id', CELL_UNITS);
+  const tiny = draftStair('spiral', [100, 100], [110, 108], 'id', CELL_UNITS);
   close(tiny.radius * SCALE, cmUnits(STAIR_MIN_CM) / 2);
-  assert.deepEqual(draftLeadingHandle(round, [100, 100], [180, 60]), { sx: 1, sy: -1 });
+  assert.deepEqual(draftLeadingHandle(round, [100, 100], [280, 60]), { sx: 1, sy: -1 });
   assert.deepEqual(draftLeadingHandle(thin, [100, 100], [300, 104]), { sx: 1, sy: 1 });
-  const south = draftStair('straight', [100, 100], [160, 340], CELL, 'id', CELL_UNITS);
+  const south = draftStair('straight', [100, 100], [160, 340], 'id', CELL_UNITS);
   assert.deepEqual(draftLeadingHandle(south, [100, 100], [160, 340]), { sx: 1, sy: -1 });
 });
 
 test('#676 AC2/AC11: resize keeps the anchor side fixed, the angle, and never mirrors past it', () => {
   const stair = straight({ angle: 30 });
-  const min = stairMinN(CELL) * SCALE;
+  const min = stairMinN() * SCALE;
   const before = stairBox(stair);
   const edgeBefore = stairEdges(stair).find((edge) => edge.sx === -1);
   const east = stairHandles(stair).find((handle) => handle.sx === 1 && handle.sy === 0);
@@ -129,7 +128,7 @@ test('#676 AC2/AC11: resize keeps the anchor side fixed, the angle, and never mi
 
 test('#676 AC2: a spiral handle drags its tangent, the circle stays a circle and the opposite tangent stays', () => {
   const stair = spiral();
-  const min = stairMinN(CELL) * SCALE;
+  const min = stairMinN() * SCALE;
   const east = stairHandles(stair).find((handle) => handle.sx === 1);
   const westBefore = stairEdges(stair).find((edge) => edge.sx === -1).mid;
   const grown = resizeStair(stair, east, [east.point[0] + 40, east.point[1] + 7], { minUnits: min });
@@ -204,7 +203,7 @@ test('#676 AC3: a stair standing end-on to a wall snaps with its end and keeps i
 
 test('#676 AC3: the resize magnet moves only the dragged side and never the angle or the anchor', () => {
   const stair = straight({ angle: 5 });
-  const min = stairMinN(CELL) * SCALE;
+  const min = stairMinN() * SCALE;
   const east = stairEdges(stair).find((edge) => edge.sx === 1);
   const west = stairEdges(stair).find((edge) => edge.sx === -1);
   // A vertical face 10 units beyond the east end, parallel to it within 5°.
@@ -252,12 +251,12 @@ test('#676 AC5: dialog fields round-trip real sizes and reject only the stair bo
   assert.equal(stairFieldToCm('', false), null);
   assert.equal(stairFieldToCm('100', true), 254);
   // An untouched field keeps the stored number bit for bit, whatever rounding the field shows.
-  const stored = 0.3538461538461537;
-  const shown = stairFieldOf(stored, CELL, false);
+  const stored = 424.6153846153844 / 240;
+  const shown = stairFieldOf(stored, false);
   assert.equal(shown, '424.62');
-  assert.equal(stairSizeFromField(shown, shown, stored, CELL, false), stored);
-  close(stairSizeFromField('300', shown, stored, CELL, false) * CELL * 240, 300, 1e-9);
-  assert.equal(stairSizeFromField('12', shown, stored, CELL, false), null);
+  assert.equal(stairSizeFromField(shown, shown, stored, false), stored);
+  close(stairSizeFromField('300', shown, stored, false) * 240, 300, 1e-9);
+  assert.equal(stairSizeFromField('12', shown, stored, false), null);
 });
 
 test('#676 AC3: physical bodies expose only their outward faces, whatever the polygon winding', () => {

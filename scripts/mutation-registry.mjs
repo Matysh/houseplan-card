@@ -132,7 +132,7 @@ const MUTANT_DEFINITIONS = [
     id: 'opening-drag-hides-direct-physical-producer-1097',
     guard: compiledNodeSmoke('smoke_partition_openings_preview'),
     because: '#1097 AC1: pool misses cannot see direct constructor work. The native CDP cold positive and observed crop constructor must cover the exact bundled physical producer. Declaration only; nightly execution.',
-    patches: [{file:'src/houseplan-editor-runtime.ts',find:'this.host._gridPitch, this.host._physicalBodiesCache);',replace:'this.host._gridPitch, (physicalBodyParts(space, this.host._cellCm, this.host._gridPitch), this.host._physicalBodiesCache));'}],
+    patches: [{file:'src/houseplan-editor-runtime.ts',find:'this.host._physicalBodiesCache);',replace:'(physicalBodyParts(space, RENDER_UNITS_PER_CM, RENDER_UNITS_PER_CM * .0002), this.host._physicalBodiesCache));'}],
   },
   {
     id: 'opening-drag-fractional-clip-seam-1097',
@@ -1658,7 +1658,7 @@ const MUTANT_DEFINITIONS = [
     id: 'wall-selection-disregards-current-width',
     guard: 'npx tsc -p tsconfig.test.json && node scripts/fix-test-build.mjs && node --test test/wall-thickness-selection.test.mjs',
     because: '#911 AC3: numerical positive/zero controls at cell_cm 1/5/30 retain existing physical widths.',
-    patches: [{ file: 'src/wall-thickness-selection.ts', find: 'wallThickHoverHalfUnits(cm, cellCm, gridPitch)', replace: 'wallThickHoverHalfUnits(100, cellCm, gridPitch)' }],
+    patches: [{ file: 'src/wall-thickness-selection.ts', find: 'wallThickHoverHalfUnits(cm)', replace: 'wallThickHoverHalfUnits(100)' }],
   },
   {
     id: 'wall-selection-hidden-with-dialog',
@@ -6868,30 +6868,21 @@ const MUTANT_DEFINITIONS = [
   {
     id: 'wallthick-hover-floor-back',
     guard: 'npx tsc -p tsconfig.test.json && node scripts/fix-test-build.mjs '
-      + '&& node --test --test-name-pattern="uses the exact physical wall width" '
-      + 'test/grid-scale.test.mjs',
-    because: 'restoring the raw grid-unit floor inflates a 50 cm hover strip to 75 cm '
-      + 'on a 30 cm cell instead of matching the physical wall body from #303',
-    patches: [{
-      file: 'src/grid-scale.ts',
-      find: '    ? wallCmToUnits(thicknessCm, (normalizedPitch / normalizedCellCm)) / 2\n',
-      replace: '    ? Math.max(\n'
-        + '      wallCmToUnits(thicknessCm, (normalizedPitch / normalizedCellCm)) / 2,\n'
-        + '      normalizedPitch * 1.25,\n'
-        + '    )\n',
+      + '&& node --test --test-name-pattern="wall thickness hover uses physical centimetres" test/grid-scale.test.mjs',
+    because: 'a minimum drawn half-width would overstate walls below the minimum instead of matching the physical body (#303)',
+    patches: [{ file: 'src/grid-scale.ts',
+      find: '  return renderLengthFromCm(Number.isFinite(cm) && cm > 0 ? cm / 2 : 7.5);',
+      replace: '  return renderLengthFromCm(Number.isFinite(cm) && cm > 0 ? Math.max(cm / 2, 7.5) : 7.5);',
     }],
   },
   {
     id: 'wallthick-zero-strip-not-visual',
     guard: 'npx tsc -p tsconfig.test.json && node scripts/fix-test-build.mjs '
-      + '&& node --test --test-name-pattern="zero-thickness hover" '
-      + 'test/grid-scale.test.mjs',
-    because: 'the visible strip for a zero-thickness wall must have one physical size across '
-      + 'cell scales rather than growing with the coordinate grid',
-    patches: [{
-      file: 'src/grid-scale.ts',
-      find: '    : normalizedPitch * (7.5 / normalizedCellCm);',
-      replace: '    : normalizedPitch * 1.5;',
+      + '&& node --test --test-name-pattern="wall thickness hover uses physical centimetres" test/grid-scale.test.mjs',
+    because: 'a zero-thickness wall needs a visible editor affordance while its physical extent stays zero (#303)',
+    patches: [{ file: 'src/grid-scale.ts',
+      find: '  return renderLengthFromCm(Number.isFinite(cm) && cm > 0 ? cm / 2 : 7.5);',
+      replace: '  return renderLengthFromCm(Number.isFinite(cm) && cm > 0 ? cm / 2 : 0);',
     }],
   },
   {
@@ -14999,8 +14990,8 @@ const MUTANT_DEFINITIONS = [
       replace: "  if (!(catalogSymbol || furnitureSymbol(symbol) && FURNITURE_ART_RUNTIME.art(symbol)) || !(canvasW > 0) || !(canvasH > 0)",
     }, {
       file: 'src/furniture-placement.ts',
-      find: "import { clampFurnSize, cmToNorm, furnitureSymbol } from './furniture';",
-      replace: "import { clampFurnSize, cmToNorm, furnitureSymbol } from './furniture';\nimport { FURNITURE_ART_RUNTIME } from './furniture-art-runtime';",
+      find: "import { clampFurnSize, furnitureSymbol } from './furniture';",
+      replace: "import { clampFurnSize, furnitureSymbol } from './furniture';\nimport { FURNITURE_ART_RUNTIME } from './furniture-art-runtime';",
     }],
   },
   {
@@ -17460,7 +17451,7 @@ const MUTANT_DEFINITIONS = [
       find: '  ): void {\n'
         + '    this.host._cfgEpoch++;\n'
         + '    if (this.host._physicalBodiesCache) this.host._physicalBodiesCache.key = physicalBodiesKey(\n'
-        + '      this.host._floorKey(this.host._space), viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm);\n',
+        + '      this.host._floorKey(this.host._space), RENDER_UNITS_PER_CM);\n',
       replace: '  ): void {\n'
         + '    this.host._cfgEpoch++;\n'
         + '    if (this.host._physicalBodiesCache) this.host._physicalBodiesCache.key = // mutant: own format\n'

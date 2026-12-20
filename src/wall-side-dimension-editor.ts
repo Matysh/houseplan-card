@@ -1,3 +1,4 @@
+import { renderLengthToCm } from './physical-coordinates';
 /** Editor dimensions: read-only native adapters, one screen-space renderer. The
  * owning native paint calls render(); there are no observers, polls or writes. */
 import {html,nothing,type TemplateResult} from 'lit';
@@ -136,7 +137,7 @@ export class WallSideDimensionEditor {
       // The immutable graph identity is the baseline until the next click.
       const base=stored.plan_graph||stored,tail=host._path[host._path.length-1];
       const cm=host._drawWallCm??DRAW_WALL_DEFAULT_CM;
-      const key=JSON.stringify([tail,host._cursorPt,cm,host._cellCm]);
+      const key=JSON.stringify([tail,host._cursorPt,cm]);
       if(this.drawNext?.base!==base||this.drawNext?.key!==key)
         this.drawNext={base,key,space:this.draft(stored,[tail,host._cursorPt],[cm],prefix)};
       return {kind:'draw',before:stored,candidate:this.drawNext.space,
@@ -155,7 +156,7 @@ export class WallSideDimensionEditor {
     const host=this.runtime.host;
     if(!host.isConnected||!host._canEdit||host._kiosk||host._modeTransitionBusy
       ||host._openingDialog||host._roomDialog||host._editorSecondaryDialogBlocked)return null;
-    const perUnit=host._cellCm/host._gridPitch;
+    const perUnit=renderLengthToCm(1);
     if(host._mode==='devices') {
       const drag=host._deviceDrag,magnet=drag?.spacing;
       if(!magnet?.hint.length||drag?.contact?.hint)return null;

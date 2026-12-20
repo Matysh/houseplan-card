@@ -26,31 +26,11 @@ test('invalid visual-scale inputs retain the legacy 5 cm appearance', () => {
   }
 });
 
-test('wall-thickness hover uses the exact physical wall width at every cell scale (#303)', () => {
-  assert.ok(Math.abs((wallThickHoverHalfUnits(50, 30, GRID_PITCH) * 2 / GRID_PITCH) * 30 - 50) < 1e-12,
-    'the projected strip is physically 50 cm wide, without a cell-sized visual minimum');
-  assert.equal(wallThickHoverHalfUnits(12.5, 5, GRID_PITCH), GRID_PITCH * 1.25);
-  assert.equal(wallThickHoverHalfUnits(3, 5, GRID_PITCH) * 2, 2.5);
-});
-
-test('zero-thickness hover keeps the reference look and one physical width (#303)', () => {
-  const atFive = wallThickHoverHalfUnits(0, 5, GRID_PITCH);
-  const atThirty = wallThickHoverHalfUnits(0, 30, GRID_PITCH);
-  assert.equal(atFive * 2, GRID_PITCH * 3);
-  assert.equal((atFive * 2 / GRID_PITCH) * 5, 15);
-  assert.ok(Math.abs((atThirty * 2 / GRID_PITCH) * 30 - 15) < 1e-12);
-});
-
-test('wall-thickness hover treats invalid thickness and cell size as safe fallbacks (#303)', () => {
-  const zero = wallThickHoverHalfUnits(0, 5, GRID_PITCH);
-  for (const cm of [-1, NaN, Infinity, -Infinity]) {
-    assert.equal(wallThickHoverHalfUnits(cm, 5, GRID_PITCH), zero);
-  }
-  for (const cellCm of [0, -1, NaN, Infinity, -Infinity]) {
-    assert.equal(wallThickHoverHalfUnits(0, cellCm, GRID_PITCH), zero);
-  }
-  assert.equal(wallThickHoverHalfUnits(50, 0, GRID_PITCH), 5 * GRID_PITCH);
-  assert.equal(wallThickHoverHalfUnits(50, 30, NaN), 0);
+test('wall thickness hover uses physical centimetres and keeps the visible outline for zero (#303)', () => {
+  for (const cm of [3, 12.5, 50])
+    assert.ok(Math.abs(wallThickHoverHalfUnits(cm) * 2 / GRID_PITCH - cm) < 1e-12);
+  for (const cm of [0, -1, NaN, Infinity, -Infinity])
+    assert.ok(Math.abs(wallThickHoverHalfUnits(cm) * 2 / GRID_PITCH - 15) < 1e-12);
 });
 
 test('imperial height fields use centimetres per inch independently of grid scale', () => {
@@ -59,10 +39,10 @@ test('imperial height fields use centimetres per inch independently of grid scal
 
 
 test('node hit radius includes the complete physical circle/stroke and keeps a 12px minimum (#1259)', () => {
-  for (const cell of [0.1, 1, 2.54, 5, 30, 1000]) for (const units of [0.1, 1, 5, 25]) {
-    const radius = wallNodeHitRadius(cell, GRID_PITCH, units);
-    assert.equal(radius, Math.max(12 * units, wallNodeRadius(cell, GRID_PITCH) + 2 * units));
+  for (const units of [0.1, 1, 5, 25]) {
+    const radius = wallNodeHitRadius(units);
+    assert.equal(radius, Math.max(12 * units, wallNodeRadius() + 2 * units));
     assert.ok(radius >= 12 * units);
-    assert.ok(radius >= wallNodeRadius(cell, GRID_PITCH) + 2 * units);
+    assert.ok(radius >= wallNodeRadius() + 2 * units);
   }
 });

@@ -10,7 +10,7 @@ const styles = readFileSync(new URL('../src/styles/plan.styles.ts', import.meta.
 test('#383 furniture uses its continuous signed path without changing shared decor resize transforms', () => {
   const move = runtime.slice(runtime.indexOf('public _dtMove('), runtime.indexOf('public _dtUp('));
   assert.match(move, /d\.origShape\.kind === 'furniture'[\s\S]*resizeFurnitureTransform\(/);
-  assert.match(move, /!ev\.shiftKey, decorCmToUnits\(0\.1/);
+  assert.match(move, /!ev\.shiftKey, renderLengthFromCm\(0\.1/);
   assert.match(move, /resizeDecorBox\([\s\S]*this\.host\._snapPitch, this\.host\._gridPitch, d\.pointerStart/);
 });
 
@@ -26,7 +26,7 @@ test('decor boxes share four middle handles and a local rotation cursor', () => 
 test('#383 furniture selection halo follows the symbol path and adds 20 physical cm', () => {
   const layer = card.slice(card.indexOf('private _renderDecorLayer('), card.indexOf('// ================= shared editor secondary surface'));
   assert.match(layer, /class="dshape dfurniturehit"/);
-  assert.match(layer, /strokeWidth \+ decorCmToUnits\(20, this\._cellCm, this\._gridPitch\)/);
+  assert.match(layer, /strokeWidth \+ renderLengthFromCm\(20\)/);
   for (const className of ['dfurn','dfurniturehit']) {
     const path = layer.match(new RegExp('<path\\s+class="[^"]*\\b' + className + '"[^>]*>'))?.[0] ?? '';
     assert.match(path, /data-symbol="\$\{sh\.symbol\}" d="\$\{d\}" transform=\$\{transform\}/);

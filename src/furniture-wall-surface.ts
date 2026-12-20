@@ -1,3 +1,4 @@
+import { RENDER_UNITS_PER_CM } from './physical-coordinates';
 /** Physical wall faces used by the furniture magnet (#445). */
 import {
   inwardNormal, roomWallProfile,
@@ -45,8 +46,6 @@ export function roomFurnitureWallSurfaces(
   walls: WallEntry[] | null | undefined,
   openCuts: number[][],
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
   coordScale = 1,
 ): FurnitureWallSurface[] {
   type RoomCandidate = FurnitureWallSurface & { atomId: string; half: number };
@@ -56,7 +55,7 @@ export function roomFurnitureWallSurfaces(
     const roomId = typeof room?.id === 'string' ? room.id : '';
     if (!roomId) continue;
     const profile = roomWallProfile(
-      rooms, roomId, walls, openCuts, pitch, (gridPitch / cellCm), coordScale,
+      rooms, roomId, walls, openCuts, pitch, RENDER_UNITS_PER_CM, coordScale,
     );
     if (!profile) continue;
     for (let index = 0; index < profile.poly.length; index++) {
@@ -144,8 +143,6 @@ export function physicalFurnitureWallSurfaces(
 /** Minimal runtime surface source; kept structural to avoid importing the editor. */
 export interface FurnitureWallSurfaceSource {
   _cfgEpoch: number;
-  _cellCm: number;
-  _gridPitch: number;
   _wallKeyPitch: number;
   _spaceWalls: WallEntry[];
   _spaceModel: () => SpaceModel | undefined;
@@ -174,15 +171,14 @@ export function furnitureWallSurfacesFor(
   const space = source._spaceModel();
   if (!space) return [];
   const key = [
-    space.id, source._cfgEpoch, source._cellCm,
-    source._gridPitch, source._wallKeyPitch,
+    space.id, source._cfgEpoch, source._wallKeyPitch,
   ].join('|');
   const cached = sourceCache.get(source);
   if (cached?.key === key) return cached.value;
   const value = [
     ...roomFurnitureWallSurfaces(
       space.rooms, source._spaceWalls, source._openCuts(),
-      source._wallKeyPitch, source._cellCm, source._gridPitch, NORM_W,
+      source._wallKeyPitch, NORM_W,
     ),
     ...physicalFurnitureWallSurfaces(source._rawPhysicalBodiesR()),
   ];

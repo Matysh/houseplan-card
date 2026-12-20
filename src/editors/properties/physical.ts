@@ -191,7 +191,7 @@ export function patchOpeningProperties(
     candidate.x = (core.x + ux * delta) / NORM_W;
     candidate.y = (core.y + uy * delta) / NORM_W;
   }
-  if (!validOpeningSectionWidth(candidate, GRID_PITCH / unitsPerCm)) return null;
+  if (!validOpeningSectionWidth(candidate)) return null;
   if (candidate.host?.kind === 'partition') {
     const dx = core.target.b[0] - core.target.a[0], dy = core.target.b[1] - core.target.a[1];
     const t = ((candidate.x * NORM_W - core.target.a[0]) * dx + (candidate.y * NORM_W - core.target.a[1]) * dy) / (dx * dx + dy * dy);

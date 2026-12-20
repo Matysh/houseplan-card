@@ -1,6 +1,6 @@
+import { RENDER_UNITS_PER_CM, renderLengthFromCm } from './physical-coordinates';
 /** Transient opening masonry: retain the settled floor, recut only host patches. */
 import { svg, type TemplateResult } from 'lit';
-import { legacyViewCoordinateBasis } from './view-coordinate-basis';
 import type { RenderOpening } from './interaction-types';
 import type { SpaceDisplay } from './logic';
 import type { SpaceModel } from './types';
@@ -93,16 +93,15 @@ export function renderOpeningDragGeometry(paths: readonly {
     d: string;
     id: string;
     fillRule: 'evenodd' | 'nonzero';
-}[], depth: number, display: SpaceDisplay, cellCm: number, pixelsPerUnit: number): TemplateResult {
-    const projection = legacyViewCoordinateBasis(cellCm).canonicalToScene;
-    const solid = wallBodyNeedsSolid(depth, pixelsPerUnit) || wallHatchNeedsSolid(wallHatchSceneStep(projection), pixelsPerUnit);
+}[], depth: number, display: SpaceDisplay, pixelsPerUnit: number): TemplateResult {
+    const solid = wallBodyNeedsSolid(depth, pixelsPerUnit) || wallHatchNeedsSolid(wallHatchSceneStep(1), pixelsPerUnit);
     const stroke = display.color || '#607d8b', fill = display.wallFill;
     return svg `<g class="wallbodies hp-opening-drag-local" style="--room-stroke:${stroke};--wall-fill:${fill.c};--wall-fill-op:${fill.a}">
     ${paths.map(component => svg `<path class="wallbody-fill" data-component=${component.id} d=${component.d}
       fill=${fill.c} fill-opacity=${fill.a} fill-rule=${component.fillRule} stroke="none" pointer-events="none"></path>
       <path class="wallbody ${solid ? 'solid' : ''}" data-hp="wall" data-id="opening-preview" data-kind="opening-preview"
         d=${component.d} fill=${solid ? 'none' : 'url(#hp-wall-hatch)'} fill-rule=${component.fillRule}
-        stroke=${stroke} stroke-width=${3 * projection} pointer-events="none"></path>`)}
+        stroke=${stroke} stroke-width="3" pointer-events="none"></path>`)}
   </g>`;
 }
 export class OpeningDragWalls {
@@ -117,9 +116,9 @@ export class OpeningDragWalls {
     private readonly original: RenderOpening;
     private readonly partitionCuts: PartitionOpeningCut[];
     private readonly parts: PhysicalBodyParts | null;
-    public constructor(private readonly base: WallUnion, private readonly space: SpaceModel, private readonly openings: readonly RenderOpening[], private readonly id: string, private readonly roomInputs: (openings: readonly RenderOpening[]) => OpeningInput[], private readonly extraBodies: readonly number[][][], private readonly cellCm: number, private readonly gridPitch: number, retainedParts: PhysicalBodyParts | null = null) {
+    public constructor(private readonly base: WallUnion, private readonly space: SpaceModel, private readonly openings: readonly RenderOpening[], private readonly id: string, private readonly roomInputs: (openings: readonly RenderOpening[]) => OpeningInput[], private readonly extraBodies: readonly number[][][], retainedParts: PhysicalBodyParts | null = null) {
         this.original = openings.find(o => o.id === id)!;
-        const projected = geometryOpenings({ openings }, space, (gridPitch / cellCm), NORM_W);
+        const projected = geometryOpenings({ openings }, space, RENDER_UNITS_PER_CM, NORM_W);
         this.partitionCuts = geometryPartitionOpeningCuts(projected, o => o.id !== id);
         this.parts = retainedParts;
     }
@@ -132,7 +131,7 @@ export class OpeningDragWalls {
             const input = (o: RenderOpening): DirectOpening => ({ x:o.rx, y:o.ry, angle:o.angle, length:o.rlen, host:o.host });
             const pixel = Math.max(1/Math.hypot(viewport.a,viewport.b),1/Math.hypot(viewport.c,viewport.d))/viewport.dpr;
             const direct = directOpeningDrag(this.base.roomGeom,input(this.original),input(opening),
-                this.roomInputs(this.openings.filter(o=>o.id!==this.id)),this.partitionCuts,this.extraBodies,Math.max(this.gridPitch,pixel*2));
+                this.roomInputs(this.openings.filter(o=>o.id!==this.id)),this.partitionCuts,this.extraBodies,Math.max(RENDER_UNITS_PER_CM,pixel*2));
             const clip = direct && openingDragClip([direct.bounds],viewport);
             if (!direct || !clip) return false;
             this.direct=direct;this.clip=clip;this.key=key;
@@ -147,13 +146,13 @@ export class OpeningDragWalls {
             if (!association.negative && !association.positive)
                 return false;
         }
-        const padding = Math.max(this.base.openingPadUnits || this.base.depthUnits * 1.25, this.gridPitch);
-        const before = openingDragHostBounds(this.space, this.original, padding, this.gridPitch * .04);
-        const current = openingDragHostBounds(this.space, opening, padding, this.gridPitch * .04);
+        const padding = Math.max(this.base.openingPadUnits || this.base.depthUnits * 1.25, RENDER_UNITS_PER_CM);
+        const before = openingDragHostBounds(this.space, this.original, padding, RENDER_UNITS_PER_CM * .04);
+        const current = openingDragHostBounds(this.space, opening, padding, RENDER_UNITS_PER_CM * .04);
         if (!before || !current)
             return false;
         const bounds = [...before, ...current];
-        const margin = (10 * legacyViewCoordinateBasis(this.cellCm).canonicalToScene);
+        const margin = renderLengthFromCm(2.4);
         const key = Object.values(viewport).join(',') + ':' + margin + ':' + bounds.map(b => b.join(',')).sort().join('|');
         if (key === this.key && this.room)
             return true;
@@ -194,9 +193,9 @@ export class OpeningDragWalls {
                 return false;
             this.target = this.parts.partitions[index];
             // Only join volumes overlapping this host enter per-frame cutting.
-            this.patches = cropBodies(this.parts.rawPatches.flatMap(body => cutPartitionBody(body, this.partitionCuts, this.gridPitch * .0002)), outer).flatMap(geom => geometryOuterRings(geom));
+            this.patches = cropBodies(this.parts.rawPatches.flatMap(body => cutPartitionBody(body, this.partitionCuts, RENDER_UNITS_PER_CM * .0002)), outer).flatMap(geom => geometryOuterRings(geom));
             extras = [...this.parts.columns, ...this.parts.partitions.flatMap((body, i) => i === index ? []
-                    : cutPartitionBody(body, this.partitionCuts.filter(cut => cut.hostId === this.space.partitions[i].id), this.gridPitch * .0002))];
+                    : cutPartitionBody(body, this.partitionCuts.filter(cut => cut.hostId === this.space.partitions[i].id), RENDER_UNITS_PER_CM * .0002))];
         }
         this.staticExtras = cropBodies(extras, outer);
         this.key = key;
@@ -207,7 +206,7 @@ export class OpeningDragWalls {
             if (!viewport || !this.prepare(opening, viewport)) return null;
             let geometry: Geom;
             if (this.direct) {
-                const cuts = geometryPartitionOpeningCuts(geometryOpenings({openings:[opening]},this.space,(this.gridPitch / this.cellCm),NORM_W));
+                const cuts = geometryPartitionOpeningCuts(geometryOpenings({openings:[opening]},this.space,RENDER_UNITS_PER_CM,NORM_W));
                 const result=this.direct.render(this.roomInputs([opening]),cuts);
                 if (!result) return null;
                 geometry=result as Geom;
@@ -215,9 +214,9 @@ export class OpeningDragWalls {
             if (!this.room) return null;
             let extras = [...this.staticExtras];
             if (this.target) {
-                const cuts = geometryPartitionOpeningCuts(geometryOpenings({ openings: [opening] }, this.space, (this.gridPitch / this.cellCm), NORM_W));
-                extras.push(...cropBodies(cutPartitionBody(this.target, [...this.partitionCuts.filter(c => c.hostId === opening.host!.id), ...cuts], this.gridPitch * .0002), this.outer));
-                extras.push(...cropBodies(this.patches.flatMap(patch => cutPartitionBody(patch, cuts, this.gridPitch * .0002)), this.outer));
+                const cuts = geometryPartitionOpeningCuts(geometryOpenings({ openings: [opening] }, this.space, RENDER_UNITS_PER_CM, NORM_W));
+                extras.push(...cropBodies(cutPartitionBody(this.target, [...this.partitionCuts.filter(c => c.hostId === opening.host!.id), ...cuts], RENDER_UNITS_PER_CM * .0002), this.outer));
+                extras.push(...cropBodies(this.patches.flatMap(patch => cutPartitionBody(patch, cuts, RENDER_UNITS_PER_CM * .0002)), this.outer));
             }
             const recut = recutWallBodiesGeometry(this.room, this.roomInputs([opening]), []);
             if (!recut)
@@ -230,7 +229,7 @@ export class OpeningDragWalls {
         <clipPath id=${clipId}><path d=${clip}></path></clipPath>
         <clipPath id=${outsideId}><path d=${'M-1000000,-1000000H1000000V1000000H-1000000Z' + clip} clip-rule="evenodd"></path></clipPath></defs>
         <g clip-path=${`url(#${outsideId})`}>${settled}</g>
-        <g clip-path=${`url(#${clipId})`}>${renderOpeningDragGeometry([{ id: 'local', d, fillRule: 'evenodd' }], this.base.depthUnits, display, this.cellCm, pixelsPerUnit)}</g>
+        <g clip-path=${`url(#${clipId})`}>${renderOpeningDragGeometry([{ id: 'local', d, fillRule: 'evenodd' }], this.base.depthUnits, display, pixelsPerUnit)}</g>
       </g>`;
         }
         catch {

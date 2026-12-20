@@ -313,14 +313,14 @@ try {
     await page.waitForFunction(()=>window.__card?._loadOk&&window.__card._booting===false);
     await installHpTestOnPage(page);
     await assertFreshDemoBundle(page);
-    const interop = commitWallSegmentModel({ spaces: [{ id: 'history-opening-interop', cell_cm: 5,
-        rooms: [{ id: 'history-room', poly: [[.1,.1],[.9,.1],[.9,.9],[.1,.9]] }],
+    const interop = commitWallSegmentModel({ spaces: [{ id: 'history-opening-interop', coordinate_version: 1, cell_cm: 1,
+        rooms: [{ id: 'history-room', poly: [[.5,.5],[4.5,.5],[4.5,4.5],[.5,4.5]] }],
         partitions: [
-            { id: 'history-main', a: [.2,.4], b: [.8,.4], cm: 20 },
-            { id: 'history-branch', a: [.5,.4], b: [.5,.75], cm: 20 },
+            { id: 'history-main', a: [1,2], b: [4,2], cm: 20 },
+            { id: 'history-branch', a: [2.5,2], b: [2.5,3.75], cm: 20 },
         ],
-        openings: [{ id: 'history-opening', type: 'door', x: .42, y: .4, angle: 0, length: .08,
-            host: { kind: 'partition', id: 'history-main', t: (.42-.2)/.6 } }],
+        openings: [{ id: 'history-opening', type: 'door', x: 2.1, y: 2, angle: 0, length: .4,
+            host: { kind: 'partition', id: 'history-main', t: (2.1 - 1) / 3 } }],
     }], markers: [], settings: {} }).config;
     const targets = bundledProducers(fileURLToPath(new URL('../dist', import.meta.url)));
     assert.ok(targets.constructor, 'the exact bundled local-preview constructor is identifiable');
@@ -353,23 +353,23 @@ try {
         await cameraSettled();
         const cold=callsFor((await coverage.send('Profiler.takePreciseCoverage')).result,targets.physical);
         assert.ok(cold>0||await workerPhysical()>workerBefore,'the exact physical producer has a real page or worker cold positive');
-        const initial=await interopAt(420,400), committed=await interopAt(480,400);
+        const initial=await interopAt(2100,2000), committed=await interopAt(2400,2000);
         await page.mouse.move(initial.x,initial.y);await page.mouse.down();
         await page.mouse.move(committed.x,committed.y,{steps:5});await page.mouse.up();
         await writesSettled();await settle();
         const edited=await interopSnapshot();
-        assert.ok(Math.abs(edited.saved.x-.42)>.01,'native edit records a physical opening command');
+        assert.ok(Math.abs(edited.saved.x-2.1)>.01,'native edit records a physical opening command');
         for(const direction of ['undo','redo']){
             await page.keyboard.press(direction==='undo'?'Control+z':'Control+Shift+z');
             await writesSettled();await cameraSettled();
             const warm=await interopSnapshot();
             const workerBeforeDrag=await workerGeometry();
-            assert.equal(warm.saved.x,direction === 'undo' ? .42 : edited.saved.x,'history restores the accepted physical state');
+            assert.equal(warm.saved.x,direction === 'undo' ? 2.1 : edited.saved.x,'history restores the accepted physical state');
             // Discard the legitimate history safety/render work. The next held
             // native drag must not call an uncounted full physical producer.
             await coverage.send('Profiler.takePreciseCoverage');
-            const start=await interopAt(warm.saved.x*1000,400);
-            const target=await interopAt(direction==='undo'?480:560,400);
+            const start=await interopAt(warm.saved.x*1000,2000);
+            const target=await interopAt(direction==='undo'?2400:2800,2000);
             await page.mouse.move(start.x,start.y);await page.mouse.down();
             await page.mouse.move(target.x,target.y,{steps:5});await settle();
             const held=await interopSnapshot();

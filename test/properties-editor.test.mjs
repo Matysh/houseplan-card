@@ -23,7 +23,7 @@ function harness(kind='rect') {
     get _devices(){return [{id:'light',space:'floor',name:'Light',bindingKind:'virtual',marker:adoption.config.markers[0]}];},
     _config:{language:'en'},_cfgEpoch:0,_adoption:adoption,_configWriteContext:context,_writeChain:Promise.resolve(),_writesPending:false,
     _configWriteGuard:()=>()=>true,_saveConfigDebounced:{pending:()=>false,flush(){},cancel(){}},
-    _cellCm:5,_imperial:false,_decorStyle:{color:'#010203',opacity:1},_decorAssets:new Map(),
+    _imperial:false,_decorStyle:{color:'#010203',opacity:1},_decorAssets:new Map(),
     _devicePositionHistory:new CommandStack(),_layout:{light:{x:.4,y:.222222222,k:1.7,s:'floor'}},
     _livePos(){return {x:400,y:222.222222};},_spaceModel:()=>null,_decorTextSizeCm:()=>12,
     _persistDevicePlacement:async(id,pos)=>{host._layout=applyDevicePlacement(host._layout,id,pos);},
@@ -67,7 +67,7 @@ test('#1047 native decor selection follows a new object, preserving a dirty fiel
   h.editor.fields.invalidate();h.editor.syncNative();
   assert.equal(h.editor.identity.objectId,'new');assert.equal(h.host._decorSel,'new');
   assert.equal(h.state.nudgeRetirements,2,'accepted identity change retires the old keyboard owner');
-  assert.equal(await h.set('w','240'),true);
+  assert.equal(await h.set('w','48'),true);
   assert.equal(h.host._curSpaceCfg.decor[0].w,.3);
   assert.equal(h.host._curSpaceCfg.decor[1].w,.2);
 });
@@ -164,9 +164,24 @@ test('#931 visual history conflict restores the exact cursor identity, never und
 });
 
 test('#931 point writer preserves the untouched legacy coordinate, scale and floor',async()=>{
-  const h=harness('device');assert.equal(await h.set('x','600'),true);
+  const h=harness('device');assert.equal(await h.set('x','120'),true);
   assert.deepEqual(h.host._layout.light,{x:.5,y:.222222222,k:1.7,s:'floor'});
   assert.equal(h.host._devicePositionHistory.size,1);assert.equal(h.state.writes.length,0);
+});
+
+test('#1854 marker input round-trips the exact physical position for every movement step', async () => {
+  for (const step of [10, .1, .5, 2.54]) {
+    const h = harness('device');
+    h.host._snapPitch = step * (1000 / 240);
+    const original = structuredClone(h.host._layout.light);
+    assert.equal(await h.set('x', '123'), true);
+    assert.deepEqual(h.host._layout.light, { ...original, x: 123 / 240 });
+    const undo = h.host._devicePositionHistory.undo();
+    const { k, ...before } = original;
+    assert.equal(h.host._layout.light.k, k);
+    assert.deepEqual(undo.before.placement, before);
+    assert.deepEqual(h.host._devicePositionHistory.redo().after.placement, { ...before, x: 123 / 240 });
+  }
 });
 
 function groupHarness() {

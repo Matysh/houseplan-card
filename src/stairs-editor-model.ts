@@ -1,5 +1,5 @@
 import { NORM_W } from './canvas-constants';
-import { centimetresToNormalized, legacyCellCentimetres, normalizedToCentimetres } from './physical-coordinates';
+import { planLengthFromCm, planLengthToCm } from './physical-coordinates';
 import { stairVisualFields, type Stair, type StairVisualStyle } from './stairs';
 
 // Eager module: the View runtime imports `stairTargetState` from here, so this
@@ -11,14 +11,6 @@ const finite = (value: unknown): number | null => {
   return Number.isFinite(number) ? number : null;
 };
 
-const cmToNorm = (cm: number, cellCm: number): number => (
-  centimetresToNormalized(Number(cm), legacyCellCentimetres(cellCm))
-);
-
-const normToCm = (value: number, cellCm: number): number => (
-  normalizedToCentimetres(Number(value), legacyCellCentimetres(cellCm))
-);
-
 export function normalizeStairAngle(value: unknown): number {
   const number = finite(value) ?? 0;
   const normalized = ((number % 360) + 360) % 360;
@@ -26,18 +18,18 @@ export function normalizeStairAngle(value: unknown): number {
 }
 
 export function defaultStair(
-  kind: Stair['kind'], x: number, y: number, cellCm: number, id: string,
+  kind: Stair['kind'], x: number, y: number, id: string,
   visual?: StairVisualStyle,
 ): Stair {
   const style = visual ? stairVisualFields(visual) : {};
   if (kind === 'spiral') return {
     id, kind, x: x / NORM_W, y: y / NORM_W, angle: 0,
-    direction: 'clockwise', radius: cmToNorm(90, cellCm), target_space_id: null,
+    direction: 'clockwise', radius: planLengthFromCm(90), target_space_id: null,
     ...style,
   };
   return {
     id, kind, x: x / NORM_W, y: y / NORM_W, angle: 0,
-    direction: 'forward', length: cmToNorm(240, cellCm), width: cmToNorm(100, cellCm),
+    direction: 'forward', length: planLengthFromCm(240), width: planLengthFromCm(100),
     target_space_id: null,
     ...style,
   };
@@ -100,10 +92,10 @@ export function snapStairToStairs(
   return best ? [best.x, best.y] : [center[0], center[1]];
 }
 
-export function stairPhysicalSizeCm(stair: Stair, cellCm: number): number[] {
+export function stairPhysicalSizeCm(stair: Stair): number[] {
   return stair.kind === 'straight'
-    ? [normToCm(stair.length, cellCm), normToCm(stair.width, cellCm)]
-    : [normToCm(stair.radius, cellCm)];
+    ? [planLengthToCm(stair.length), planLengthToCm(stair.width)]
+    : [planLengthToCm(stair.radius)];
 }
 
 export function stairTargetState(

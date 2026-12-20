@@ -1,7 +1,8 @@
+import { planLengthFromCm, RENDER_UNITS_PER_CM } from '../../physical-coordinates';
 import { isRailingSide } from '../../stair-railing-options';
 import { resizeTv, TV_DIAGONALS } from '../../tv-size';
 import {parseSurfaceEdit,editSurface} from '../../furniture-patterns';
-import { CANVAS_LIMIT, NORM_W } from '../../canvas-constants';
+import { CANVAS_LIMIT } from '../../canvas-constants';
 import { validFinishKey, validFinishColor } from '../../model-finishes';
 import { windowOpeningFeatures } from '../../opening-features';
 import { effectiveSwingDoorPosition, swingDoorPosition } from '../../opening-symbol-placement';
@@ -9,7 +10,7 @@ import { normalizeHexColor } from '../../color-picker';
 import { isImageBox, type DecorShape } from '../decor/types';
 import { styleDecorSelection, type DecorGroupStylePatch } from '../decor/group-edit';
 import type { PropertiesSpace, PropertiesTarget } from './catalog';
-import { cmPerNorm, patchBackdropProperties, patchDecorProperties, patchStairProperties, type GeometryField } from './transforms';
+import { patchBackdropProperties, patchDecorProperties, patchStairProperties, type GeometryField } from './transforms';
 import { openingPropertiesCore, patchOpeningProperties, patchPartitionEndpoint } from './physical';
 import { openingHeightBounds, openingVerticalFields } from '../../opening-dialog-model';
 import { FURNITURE_ELEVATION_BOUNDS, FURNITURE_HEIGHT_BOUNDS, WALL_CUT_BOUNDS, sceneHeightContains } from '../scene-height-input';
@@ -33,12 +34,12 @@ const geometries = new Set(['x', 'y', 'w', 'h', 'length', 'radius', 'angle']);
  */
 export function patchPropertiesTarget(
   space: PropertiesSpace, target: PropertiesTarget, field: string, value: unknown,
-  context: { cellCm: number; ratio: number | null; openingReference: OpeningDimension | null },
+  context: { ratio: number | null; openingReference: OpeningDimension | null },
 ): boolean {
-  const { cellCm } = context, factor = cmPerNorm(cellCm), unitsPerCm = NORM_W / factor;
+  const unitsPerCm = RENDER_UNITS_PER_CM;
   if (target.kind === 'decor-group') {
     if (field !== 'stroke' && field !== 'fill') return false;
-    const result = styleDecorSelection(space.decor ?? [], target.value.map(item => item.id), value as DecorGroupStylePatch, cellCm);
+    const result = styleDecorSelection(space.decor ?? [], target.value.map(item => item.id), value as DecorGroupStylePatch);
     if (!result.ok) return false;
     if (result.changed) space.decor = result.decor;
     return true;
@@ -59,7 +60,7 @@ export function patchPropertiesTarget(
   if (target.kind === 'device' || target.kind === 'led' || target.kind === 'contour') return false;
   if (target.kind === 'backdrop') {
     if (!finite(value) || (!geometries.has(field) && field !== 'opacity')) return false;
-    const patch = patchBackdropProperties(space, field as GeometryField | 'opacity', value, cellCm);
+    const patch = patchBackdropProperties(space, field as GeometryField | 'opacity', value);
     if (!patch) return false;
     Object.assign(space, patch); return true;
   }
@@ -71,7 +72,7 @@ export function patchPropertiesTarget(
     }
     if (!/^[ab][01]$/.test(field)) return false;
     const patch = patchPartitionEndpoint(target.value, field[0] as 'a' | 'b', Number(field[1]) as 0 | 1,
-      value / factor, [...(space.partitions ?? []), ...(space.wall_segments ?? [])], space.openings ?? [], unitsPerCm);
+      planLengthFromCm(value), [...(space.partitions ?? []), ...(space.wall_segments ?? [])], space.openings ?? [], unitsPerCm);
     if (!patch) return false;
     space.partitions = space.partitions?.map(w => w.id === patch.wall.id ? patch.wall : w);
     if (space.openings) space.openings = patch.openings;
@@ -84,8 +85,8 @@ export function patchPropertiesTarget(
       patch = value === 'circle' ? { ...column, shape: 'circle' } : { ...column, shape: 'square', angle: 'angle' in column ? column.angle : 0 };
       if (patch.shape === 'circle') delete (patch as { angle?: number }).angle;
     } else if (finite(value) && field === 'cm' && value >= 1 && value <= 150) patch = { ...column, cm: value };
-    else if (finite(value) && (field === 'x' || field === 'y') && Math.abs(value / factor) <= CANVAS_LIMIT) {
-      const center = [...column.center]; center[field === 'x' ? 0 : 1] = value / factor;
+    else if (finite(value) && (field === 'x' || field === 'y') && Math.abs(planLengthFromCm(value)) <= CANVAS_LIMIT) {
+      const center = [...column.center]; center[field === 'x' ? 0 : 1] = planLengthFromCm(value);
       patch = { ...column, center };
     } else if (finite(value) && field === 'angle' && column.shape === 'square') patch = { ...column, angle: ((value % 90) + 90) % 90 };
     else return false;
@@ -146,7 +147,7 @@ export function patchPropertiesTarget(
       if (value === undefined) delete patch.height_cm;
       else patch.height_cm = value as number;
     } else if (finite(value) && geometries.has(field)) {
-      const changed = patchStairProperties(stair, field as GeometryField, value, cellCm); if (!changed) return false; patch = changed;
+      const changed = patchStairProperties(stair, field as GeometryField, value); if (!changed) return false; patch = changed;
     } else if ((field === 'stroke' || field === 'fill') && propertiesColor(value)) {
       patch = field === 'stroke' ? { ...stair, color: value.color, opacity: value.opacity }
         : { ...stair, fill_color: value.color, fill_opacity: value.opacity };
@@ -161,7 +162,7 @@ export function patchPropertiesTarget(
   let patch: DecorShape = shape;
   if (shape.kind === 'furniture' && field === 'tv_diagonal') {
     if (typeof value !== 'string' || !TV_DIAGONALS.some(size => String(size) === value)) return false;
-    const changed = resizeTv(shape, Number(value), cellCm);
+    const changed = resizeTv(shape, Number(value));
     if (!changed) return false;
     patch = changed;
   } else if (shape.kind === 'furniture' && (field === 'furniture_height' || field === 'furniture_elevation')) {
@@ -188,7 +189,7 @@ export function patchPropertiesTarget(
     if (!sceneHeightContains(value, bounds)) return false;
     patch = { ...shape, [key]: value };
   } else if (finite(value) && geometries.has(field)) {
-    const changed = patchDecorProperties(shape, field as GeometryField, value, cellCm, context.ratio);
+    const changed = patchDecorProperties(shape, field as GeometryField, value, context.ratio);
     if (!changed) return false; patch = changed;
   } else if (field === 'stroke' && !isImageBox(shape) && propertiesColor(value)) patch = { ...shape, color: value.color, opacity: value.opacity };
   else if (field === 'fill' && (shape.kind === 'rect' || shape.kind === 'ellipse') && propertiesColor(value))

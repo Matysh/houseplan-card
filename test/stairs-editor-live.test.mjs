@@ -8,7 +8,7 @@ const ev=(x,y)=>({pointerId:1,clientX:x,clientY:y,shiftKey:false,preventDefault(
 function setup(){
   let saves=0,history=0,updates=0;
   const host={_curSpaceCfg:{stairs:[structuredClone(stair)]},_mode:'plan',_tool:'select',_cfgEpoch:1,_modelCache:null,
-    _gridPitch:4,_cellCm:5,_wallKeyPitch:4,_spaceWalls:[],_model:[],_space:'A',_decorStyle:{color:'#000',opacity:1},
+    _gridPitch:1000/240,_wallKeyPitch:4,_spaceWalls:[],_model:[],_space:'A',_decorStyle:{color:'#000',opacity:1},
     _spaceModel:()=>undefined,_rawPhysicalBodiesR:()=>[],_openCuts:()=>[],_svgPoint:e=>[e.clientX,e.clientY],
     _geometrySnapshot:()=>structuredClone(host._curSpaceCfg),_recordGeometry:()=>history++,_saveConfigDebounced:()=>saves++,
     _t:k=>k,requestUpdate:()=>updates++};
@@ -94,7 +94,7 @@ test('#1253 hover clears on secondary navigation, kind switch, cancel and limit'
  editor.pointerMove(hoverEvent());assert.equal(editor.escape(),true);assert.equal(editor.pointerUp(hoverEvent()),false);
  editor.pointerMove(hoverEvent());host._curSpaceCfg.stairs=Array.from({length:MAX_STAIRS_PER_SPACE},(_,i)=>({...stair,id:`s${i}`}));
  assert.equal(editor.hoverStair,null);assert.equal(counts().saves,0);assert.equal(counts().history,0);
-});for(const [kind,x] of [['straight',610],['spiral',590]]){
+});for(const [kind,x] of [['straight',1010],['spiral',885]]){
  test(`#1253 ${kind} hover includes a positive stair magnet`,()=>{
   const {host,editor}=setup();arm(host,editor,kind);
   editor.pointerMove(hoverEvent(x,400));

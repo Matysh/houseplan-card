@@ -19,7 +19,7 @@ import { langOf, type I18nKey } from './i18n';
 import { toolsT, type ToolsI18nKey } from './i18n/tools';
 import { CANVAS_LIMIT, NORM_W, clampCanvasN } from './space-geometry';
 import type { DecorShape } from './editors/decor/types';
-import { decorCmToUnits } from './editors/decor/geometry';
+import { renderLengthFromCm } from './physical-coordinates';
 import { ensureSettingsDialogStyles } from './editors/settings-styles';
 import { toggleRow, helpLabel, unitInput } from './editors/form-kit';
 import { settingsCopy } from './editors/settings-copy';
@@ -106,8 +106,8 @@ export class DecorImageEditor<Snapshot> {
     const at = this.hooks.decorSnap(raw, pointerType);
     const model = asset.modelPlacement;
     const size = model ? { w: model.widthCm, h: model.depthCm } : initialDecorImageCm(asset.width, asset.height);
-    const w = decorCmToUnits(size.w, this.host._cellCm, this.host._gridPitch) / NORM_W;
-    const h = decorCmToUnits(size.h, this.host._cellCm, this.host._gridPitch)
+    const w = renderLengthFromCm(size.w) / NORM_W;
+    const h = renderLengthFromCm(size.h)
       / this.host._decorH;
     const id = 'di' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     const before = this.hooks.geometrySnapshot();
@@ -139,8 +139,8 @@ export class DecorImageEditor<Snapshot> {
     const at = this.hooks.decorSnap(input.raw, 'mouse');
     const model = asset.modelPlacement;
     const cm = model ? { w: model.widthCm, h: model.depthCm } : initialDecorImageCm(asset.width, asset.height);
-    const w = decorCmToUnits(cm.w, this.host._cellCm, this.host._gridPitch) / NORM_W;
-    const h = decorCmToUnits(cm.h, this.host._cellCm, this.host._gridPitch)
+    const w = renderLengthFromCm(cm.w) / NORM_W;
+    const h = renderLengthFromCm(cm.h)
       / this.host._decorH;
     const href = this.host._display(asset.url);
     if (!href) return nothing;
@@ -504,7 +504,7 @@ export class DecorImageEditor<Snapshot> {
     const dialog = this.host._decorShapeDialog;
     if (!dialog || (dialog.kind !== 'furniture' && dialog.kind !== 'image')) return;
     const cm = furnitureSignedFieldCm(
-      raw, this.host._imperial, CANVAS_LIMIT * this.host._cellCm,
+      raw, this.host._imperial, CANVAS_LIMIT,
     );
     const field = axis === 'w' ? 'sizeWField' : 'sizeHField';
     const size = axis === 'w' ? 'sizeWCm' : 'sizeHCm';
@@ -521,7 +521,7 @@ export class DecorImageEditor<Snapshot> {
     if (!dialog || (dialog.kind !== 'furniture' && dialog.kind !== 'image')) return;
     const raw = axis === 'w' ? dialog.sizeWField : dialog.sizeHField;
     const parsed = furnitureSignedFieldCm(
-      raw, this.host._imperial, CANVAS_LIMIT * this.host._cellCm,
+      raw, this.host._imperial, CANVAS_LIMIT,
     );
     const fallback = axis === 'w' ? dialog.sizeWCm : dialog.sizeHCm;
     const cm = Math.abs(parsed ?? fallback ?? 0.1);
@@ -554,11 +554,11 @@ export class DecorImageEditor<Snapshot> {
     const unit = this.host._t(this.host._imperial ? 'gs.unit_ft' : 'gs.unit_m');
     const furnitureWcm = dialog.kind === 'furniture' || dialog.kind === 'image'
       ? furnitureSignedFieldCm(
-          dialog.sizeWField, this.host._imperial, CANVAS_LIMIT * this.host._cellCm,
+          dialog.sizeWField, this.host._imperial, CANVAS_LIMIT,
         ) : null;
     const furnitureHcm = dialog.kind === 'furniture' || dialog.kind === 'image'
       ? furnitureSignedFieldCm(
-          dialog.sizeHField, this.host._imperial, CANVAS_LIMIT * this.host._cellCm,
+          dialog.sizeHField, this.host._imperial, CANVAS_LIMIT,
         ) : null;
     const language = langOf(this.host._presentation, this.host._config?.language);
     const television = !!(vertical && displayedFurniture && isTelevision(displayedFurniture) && furnitureWcm !== null);

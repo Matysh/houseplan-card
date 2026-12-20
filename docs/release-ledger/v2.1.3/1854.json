@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1854,
+  "baseStable": "v2.1.3",
+  "category": "major",
+  "rationale": "Removes the historical grid scale from authoring and keeps numeric entry exact after the coordinate migration.",
+  "summary": {
+    "ru": "Редакторы используют единые сантиметровые координаты. Числовые размеры и позиции сохраняют точность при любом шаге привязки.",
+    "en": "Editors use a common centimetre coordinate frame. Numeric dimensions and positions stay precise at every snap step."
+  }
+}

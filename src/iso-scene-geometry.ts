@@ -464,10 +464,10 @@ function flushPassages(
   const junctionEpsilon = 1e-6;
   const context = buildOpeningDimensionContext({
     rooms: space.rooms, walls, openCuts, partitions: space.partitions,
-    roomOpenings, partitionCuts, pitch: wallKeyPitch, cellCm, gridPitch, coordScale: coordinateScale,
+    roomOpenings, partitionCuts, pitch: wallKeyPitch, coordScale: coordinateScale,
     // Measure the exact end before applying the editor's visible rounding.
     epsilon: junctionEpsilon,
-  });
+  }, gridPitch / cellCm);
   const adjusted = new Map<RenderOpening, RenderOpening>();
   const zero = formatPlanDimension(0, false);
   for (const opening of passages) {

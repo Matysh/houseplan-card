@@ -141,16 +141,14 @@ test('#1769 explicit cabinet mount does not add a second lift', () => {
 test('#1769 diagonal is always shown in inches and preserves an explicit full body height', () => {
   for (const symbol of ['tv', 'tv_wall']) {
     const automatic = { ...desktop, symbol, elevation_cm: 53.75 };
-    for (const cell of [2.54, 5, 10]) {
-      const standard = resizeTv(automatic, 55, cell);
-      assert.equal(standard.elevation_cm, automatic.elevation_cm);
-      assert.equal(standard.height_cm, undefined);
-      assert.ok(Math.abs(standard.x + standard.w / 2 - (automatic.x + automatic.w / 2)) < 1e-10);
-      const w = standard.w * GRID_N * cell;
-      assert.ok(Math.abs(tvDiagonalInches(w) - 55) < 1e-8);
-      assert.ok(tvHeightCm(symbol, w) > 0);
-      assert.equal(resizeTv({...automatic, height_cm: 77}, 55, cell).height_cm, 77);
-    }
+    const standard = resizeTv(automatic, 55);
+    assert.equal(standard.elevation_cm, automatic.elevation_cm);
+    assert.equal(standard.height_cm, undefined);
+    assert.ok(Math.abs(standard.x + standard.w / 2 - (automatic.x + automatic.w / 2)) < 1e-10);
+    const w = standard.w * GRID_N;
+    assert.ok(Math.abs(tvDiagonalInches(w) - 55) < 1e-8);
+    assert.ok(tvHeightCm(symbol, w) > 0);
+    assert.equal(resizeTv({...automatic, height_cm: 77}, 55).height_cm, 77);
   }
   for (const language of ['en', 'ru', 'de', 'fr']) {
     const sizes = tvDiagonalChoices(113, value => propertiesT(language, 'tv_current', { value }));

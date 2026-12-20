@@ -15,11 +15,11 @@ test('#361 saved furniture and placement preview share the physical screen resol
     card.indexOf('// ================= shared editor secondary surface'),
   );
 
-  assert.match(preview, /furnitureStrokePx\([\s\S]*decorCmToUnits\([\s\S]*furnitureScreenScale/);
+  assert.match(preview, /furnitureStrokePx\([\s\S]*renderLengthFromCm\([\s\S]*furnitureScreenScale/);
   assert.match(preview, /stroke-width=\$\{strokeWidth\}/);
   assert.doesNotMatch(
     preview,
-    /stroke-width=\$\{decorCmToUnits/,
+    /stroke-width=\$\{renderLengthFromCm/,
     'preview must not bypass the camera-aware furniture resolver',
   );
 

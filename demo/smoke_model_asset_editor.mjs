@@ -20,7 +20,6 @@ const failedUpload = async (dialog, response, text) => {
 };
 const saved = () => page.evaluate(() => ({
   placements: structuredClone(window.__card._decorList.filter(shape => shape.kind === 'model3d')),
-  cmPerNorm: window.__card._cellCm * 1000 / window.__card._gridPitch,
   writes: structuredClone(window.__modelTransport.writes),
 }));
 const settle = () => page.evaluate(() => window.__hpTest.waitForWrites());
@@ -181,8 +180,8 @@ try {
   const first = await saved();
   assert.equal(first.placements.length, 1);
   const a = first.placements[0];
-  near(a.w * first.cmPerNorm, 118.5);
-  near(a.h * first.cmPerNorm, 62.5);
+  near(a.w * 240, 118.5);
+  near(a.h * 240, 62.5);
   near(a.height_cm, 91.5);
   assert.equal(a.elevation_cm, 0);
   assert.equal(a.asset_id, row.asset_id);
@@ -204,7 +203,7 @@ try {
   assert.notEqual(b.id, a.id);
   assert.equal(b.asset_id, a.asset_id);
   assert.deepEqual(second.placements[0], a);
-  near(b.w * second.cmPerNorm, 154);
+  near(b.w * 240, 154);
   near(b.height_cm, 102);
 
   // The actual transformed model, its rendered top view and the persisted
@@ -272,8 +271,8 @@ try {
   const final = await saved();
   assert.deepEqual(final.placements[0], a);
   const changed = final.placements[1];
-  near(changed.w * final.cmPerNorm, 65 * 2.54);
-  near(changed.h * final.cmPerNorm, 33 * 2.54);
+  near(changed.w * 240, 65 * 2.54);
+  near(changed.h * 240, 33 * 2.54);
   near(changed.x + changed.w / 2, b.x + b.w / 2);
   near(changed.y + changed.h / 2, b.y + b.h / 2);
   near(changed.height_cm, 40 * 2.54);

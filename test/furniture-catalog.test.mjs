@@ -134,10 +134,10 @@ test('#1768 a saved preference does not strand a pending manual refresh', async 
 
 test('#1689 future symbols use the normal placement path and legacy vertical scale', () => {
   const box = resolveFurniturePlacement({ symbol: 'future_chair', catalogSymbol: true, widthCm: 40, depthCm: 60,
-    point: [50, 50], canvasW: 100, canvasH: 100, cellCm: 5, gridPitch: 4, walls: [], wallReach: 12, free: true });
+    point: [500, 500], canvasW: 1000, canvasH: 1000, gridPitch: 1000 / 240, walls: [], wallReach: 12, free: true });
   assert.equal(box.symbol, 'future_chair');
-  assert.equal(box.w, .32);
-  assert.equal(box.h, .48);
+  assert.equal(box.w, 40 / 240);
+  assert.equal(box.h, 60 / 240);
   const fallback = furnitureVerticalSize({ symbol: 'future_chair' }, item);
   assert.equal(fallback.height, 67.2);
   assert.equal(fallback.elevation, 16.8);

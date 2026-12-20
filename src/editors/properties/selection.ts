@@ -1,3 +1,4 @@
+import { renderLengthFromCm } from '../../physical-coordinates';
 import { nothing, svg, type TemplateResult } from 'lit';
 import { NORM_W } from '../../canvas-constants';
 import { planRect } from '../../space-geometry';
@@ -7,7 +8,7 @@ import { decorPropertiesBox } from './transforms';
 import type { DecorGroupOutlineContext } from '../decor/group-selection';
 
 export interface PropertiesSelectionContext {
-  unitPerPx: number; cellCm: number;
+  unitPerPx: number;
   textBox: { x: number; y: number; w: number; h: number } | null;
   reference: OpeningDimension | null;
   decorGroup?: DecorGroupOutlineContext;
@@ -29,12 +30,12 @@ export function renderPropertiesSelection(target: PropertiesTarget | null, conte
   if (target.kind === 'partition' || target.kind === 'contour') {
     const { a, b, cm } = target.value;
     const x1=a[0]*NORM_W, y1=a[1]*NORM_W, x2=b[0]*NORM_W, y2=b[1]*NORM_W;
-    content = svg`<path d="M${x1} ${y1}L${x2} ${y2}" stroke-width=${cm/context.cellCm*(NORM_W/240)+4*px} opacity=".2" vector-effect="none"></path>
+    content = svg`<path d="M${x1} ${y1}L${x2} ${y2}" stroke-width=${renderLengthFromCm(cm)+4*px} opacity=".2" vector-effect="none"></path>
       <path d="M${x1} ${y1}L${x2} ${y2}"></path>${handle(x1,y1)}${handle(x2,y2)}
       ${target.kind==='contour' ? svg`${tag(x1-14*px,y1-48*px,'A')}${tag(x2-14*px,y2-48*px,'B')}`
         : svg`${tag(x1-23*px,y1+24*px,'A')}${tag(x2-22*px,y2+24*px,'B')}`}`;
   } else if (target.kind==='column') {
-    const c=target.value, x=c.center[0]*NORM_W,y=c.center[1]*NORM_W,r=c.cm/context.cellCm*(NORM_W/240)/2;
+    const c=target.value, x=c.center[0]*NORM_W,y=c.center[1]*NORM_W,r=renderLengthFromCm(c.cm)/2;
     content=svg`<g transform=${c.shape==='square'&&c.angle?`rotate(${c.angle} ${x} ${y})`:nothing}>
       ${c.shape==='circle'?svg`<circle cx=${x} cy=${y} r=${r+3*px}></circle>`:svg`<rect x=${x-r-3*px} y=${y-r-3*px} width=${2*r+6*px} height=${2*r+6*px}></rect>`}${pivot(x,y)}</g>`;
   } else if (target.kind === 'decor' || target.kind === 'backdrop') {

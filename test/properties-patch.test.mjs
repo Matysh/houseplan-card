@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { patchPropertiesTarget } from '../test-build/editors/properties/patch.js';
 import { applyDeviceVisualFields, deviceVisualFields } from '../test-build/device-position-history.js';
-const context={cellCm:5,ratio:null,openingReference:null};
+const context={ratio:null,openingReference:null};
 test('#931 narrow decor colour, font and text adapters preserve every unrelated/legacy key',()=>{
   const text={id:'t',kind:'text',x:.2,y:.3,text:'Legacy {}',entity:'sensor.t',attr:'non canonical',unit:'custom',size:'s',scale:1.7,future:null};
   const space={id:'s',title:'S',decor:[text,{id:'other',kind:'rect',x:0,y:0,w:1,h:1}]};

@@ -1,7 +1,7 @@
 // #1171: independently authored fictional geometry, never a support export.
 import { fixtureWallKey } from './wall-key.mjs';
 
-export function makeStaticWallOpeningsFixture({ diagonal = false, linePlan = false } = {}) {
+export function makeStaticWallOpeningsFixture({ diagonal = false, linePlan = false, currentFrame = false } = {}) {
   const edges = [
     ['north', [.125,.1875], [.625,.1875], 30],
     ['north-east', [.625,.1875], [.975,.1875], 18],
@@ -11,8 +11,9 @@ export function makeStaticWallOpeningsFixture({ diagonal = false, linePlan = fal
     ['south', [.125,.8125], [.625,.8125], 30],
     ['west', [.125,.1875], [.125,.8125], 30],
   ];
-  const turn = ([x,y]) => diagonal
-    ? [.5 + (x-y)/Math.SQRT2, .5 + (x+y-1)/Math.SQRT2] : [x,y];
+  const scale = currentFrame ? 5 : 1;
+  const turn = ([x,y]) => (diagonal
+    ? [.5 + (x-y)/Math.SQRT2, .5 + (x+y-1)/Math.SQRT2] : [x,y]).map(value => value * scale);
   const wall_segments = edges.map(([id,a,b,cm])=>({ id,a:turn(a),b:turn(b),cm }));
   const walls = wall_segments.map(({a,b,cm})=>({a,b,cm,key:fixtureWallKey(a,b)}));
   const room = (id, poly, wall_ids, color) => ({ id, name:id, area:null,
@@ -26,9 +27,15 @@ export function makeStaticWallOpeningsFixture({ diagonal = false, linePlan = fal
     {id:'shared-passage',type:'passage',x:.625,y:.6875,angle:90,length:.08,host:{kind:'wall',id:'shared',t:.8}},
     {id:'legacy-window',type:'window',x:.975,y:.375,angle:90,length:.1},
     {id:'partition-door',type:'door',length:.075,host:{kind:'partition',id:'divider',t:.5}},
-  ].map(o=>o.x == null ? o : ({...o, x:turn([o.x,o.y])[0],y:turn([o.x,o.y])[1],angle:o.angle+(diagonal?45:0)}));
+  ].map(o => {
+    const length = o.length * scale;
+    if (o.x == null) return { ...o, length };
+    const [x,y] = turn([o.x,o.y]);
+    return { ...o, x, y, length, angle:o.angle+(diagonal?45:0) };
+  });
   const config = {model_version:10, markers:[], settings:{volumetric_view:false}, spaces:[{
-    id:'f1',title:'Synthetic openings',cell_cm:5,view_box:[0,0,1.1,1],
+    id:'f1',title:'Synthetic openings',...(currentFrame ? {coordinate_version:1,cell_cm:1} : {cell_cm:5}),
+    view_box:[0,0,1.1*scale,scale],
     rooms:[
       room('Alpha',[[.125,.1875],[.625,.1875],[.625,.8125],[.125,.8125]],['north','shared','south','west'],'#ccddff'),
       room('Beta',[[.625,.1875],[.975,.1875],[.975,.8125],[.625,.8125]],['north-east','east','south-east','shared'],'#ffddaa'),

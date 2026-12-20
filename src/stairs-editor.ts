@@ -1,3 +1,4 @@
+import { RENDER_UNITS_PER_CM } from './physical-coordinates';
 import { renderStairSymbol, renderStairLayer } from './stairs-symbol';
 import { html, nothing, svg, type TemplateResult } from 'lit';
 import { scheduleHouseplanEditor } from './live-editor';
@@ -92,7 +93,6 @@ export interface StairEditorHostPort {
   _cfgEpoch: number;
   _modelCache: unknown;
   _gridPitch: number;
-  _cellCm: number;
   _imperial: boolean;
   _model: SpaceModel[];
   _space: string;
@@ -121,7 +121,7 @@ export class StairEditorRuntime {
   private draft: StairDraft | null = null;
   private cancelledPlacement: number | null = null;
   private hover: { space: string; point: number[]; epoch: number;
-    cellCm: number; pitch: number; color: string; opacity: number;
+    pitch: number; color: string; opacity: number;
     stair: Stair; surfaces: readonly FurnitureWallSurface[] } | null = null;
 
   public constructor(private readonly owner: StairEditorHostPort, private readonly properties?: {
@@ -164,7 +164,7 @@ export class StairEditorRuntime {
 
   private get reach(): number { return this.owner._gridPitch * FURN_WALL_CELLS; }
 
-  private get minUnits(): number { return stairMinN(this.owner._cellCm) * NORM_W; }
+  private get minUnits(): number { return stairMinN() * NORM_W; }
 
   private creationVisualStyle(): StairVisualStyle {
     return {
@@ -236,7 +236,7 @@ export class StairEditorRuntime {
 
   /** Same zero-length draft and magnet as a click, without a persisted ID. */
   private placementAt(point: number[], id: string, surfaces: readonly FurnitureWallSurface[]): Stair {
-    const stair = draftStair(this.preset, point, point, this.owner._cellCm, id,
+    const stair = draftStair(this.preset, point, point, id,
       this.owner._gridPitch, NORM_W, this.creationVisualStyle());
     return this.withMoveMagnet(stair, [stair.x * NORM_W, stair.y * NORM_W], surfaces);
   }
@@ -247,10 +247,10 @@ export class StairEditorRuntime {
     if (!this.placementEnabled || hover.space !== this.owner._space) {
       this.hover = null; return null;
     }
-    if (hover.epoch !== this.owner._cfgEpoch || hover.cellCm !== this.owner._cellCm
+    if (hover.epoch !== this.owner._cfgEpoch
       || hover.pitch !== this.owner._gridPitch || hover.color !== this.owner._decorStyle.color
       || hover.opacity !== this.owner._decorStyle.opacity) {
-      hover.epoch = this.owner._cfgEpoch; hover.cellCm = this.owner._cellCm;
+      hover.epoch = this.owner._cfgEpoch;
       hover.pitch = this.owner._gridPitch; hover.color = this.owner._decorStyle.color;
       hover.opacity = this.owner._decorStyle.opacity; hover.surfaces = this.surfaces();
       hover.stair = this.placementAt(hover.point, 'stair-placement-preview', hover.surfaces);
@@ -273,7 +273,7 @@ export class StairEditorRuntime {
     const previous = this.hoverStair && this.hover;
     const surfaces = previous?.surfaces ?? this.surfaces();
     this.hover = { space: this.owner._space, point,
-      epoch: this.owner._cfgEpoch, cellCm: this.owner._cellCm, pitch: this.owner._gridPitch,
+      epoch: this.owner._cfgEpoch, pitch: this.owner._gridPitch,
       color: this.owner._decorStyle.color, opacity: this.owner._decorStyle.opacity,
       stair: this.placementAt(point, 'stair-placement-preview', surfaces), surfaces };
     // Hover has its own bounded paint. It must not claim anonymous host
@@ -319,7 +319,7 @@ export class StairEditorRuntime {
     this.draft = {
       pid: event.pointerId, kind: this.preset, id, a: point, b: point,
       stair: draftStair(
-        this.preset, point, point, this.owner._cellCm, id, this.owner._gridPitch,
+        this.preset, point, point, id, this.owner._gridPitch,
         NORM_W, this.creationVisualStyle(),
       ),
       surfaces: this.surfaces(),
@@ -333,7 +333,7 @@ export class StairEditorRuntime {
 
   private draftAt(draft: StairDraft, point: number[]): Stair {
     const drawn = draftStair(
-      draft.kind, draft.a, point, this.owner._cellCm, draft.id, this.owner._gridPitch,
+      draft.kind, draft.a, point, draft.id, this.owner._gridPitch,
       NORM_W, stairVisualStyle(draft.stair, this.creationVisualStyle()),
     );
     const isClick = Math.max(Math.abs(point[0] - draft.a[0]), Math.abs(point[1] - draft.a[1])) < this.owner._gridPitch;
@@ -367,12 +367,12 @@ export class StairEditorRuntime {
     if (this.properties && !this.properties.beforeDialog(() => {
       const current = this.stairs.find(item => item.id === stair.id); if (current) this.openDialog(current);
     })) return;
-    const cellCm = this.owner._cellCm;
+
     const imperial = this.owner._imperial;
     const fields = {
-      length: stairFieldOf(stair.kind === 'straight' ? stair.length : stair.radius * 2, cellCm, imperial),
-      width: stairFieldOf(stair.kind === 'straight' ? stair.width : stair.radius * 2, cellCm, imperial),
-      radius: stairFieldOf(stair.kind === 'spiral' ? stair.radius : Math.max(stair.length, stair.width) / 2, cellCm, imperial),
+      length: stairFieldOf(stair.kind === 'straight' ? stair.length : stair.radius * 2, imperial),
+      width: stairFieldOf(stair.kind === 'straight' ? stair.width : stair.radius * 2, imperial),
+      radius: stairFieldOf(stair.kind === 'spiral' ? stair.radius : Math.max(stair.length, stair.width) / 2, imperial),
       angle: String(stair.angle),
       height: sceneHeightText(stair.height_cm, imperial),
     };
@@ -403,7 +403,7 @@ export class StairEditorRuntime {
     const dialog = this.dialog;
     const current = this.stairs.find((item) => item.id === dialog?.id);
     if (!dialog || !current) return;
-    const cellCm = this.owner._cellCm;
+
     const imperial = this.owner._imperial;
     const angle = dialog.angle === dialog.opened.angle ? current.angle : strictNumber(dialog.angle);
     if (angle == null) return;
@@ -411,8 +411,8 @@ export class StairEditorRuntime {
     if (dialog.heightBadInput || !height.ok) return;
     let next = convertStairKind(current, dialog.kind);
     if (next.kind === 'straight') {
-      const length = stairSizeFromField(dialog.length, dialog.opened.length, next.length, cellCm, imperial);
-      const width = stairSizeFromField(dialog.width, dialog.opened.width, next.width, cellCm, imperial);
+      const length = stairSizeFromField(dialog.length, dialog.opened.length, next.length, imperial);
+      const width = stairSizeFromField(dialog.width, dialog.opened.width, next.width, imperial);
       if (length == null || width == null) return;
       next = {
         ...next, length, width,
@@ -421,7 +421,7 @@ export class StairEditorRuntime {
       if (dialog.undercut) next.undercut = true;
       else if (next.undercut === true) delete next.undercut;
     } else {
-      const radius = stairSizeFromField(dialog.radius, dialog.opened.radius, next.radius, cellCm, imperial);
+      const radius = stairSizeFromField(dialog.radius, dialog.opened.radius, next.radius, imperial);
       if (radius == null) return;
       next = {
         ...next, radius,
@@ -632,7 +632,7 @@ export class StairEditorRuntime {
   }
 
   private renderStair(stair: Stair, spaceIds: ReadonlySet<string>, selected: boolean, draft: boolean): TemplateResult {
-    const geometry = cachedStairRenderGeometry(stair, this.owner._cellCm);
+    const geometry = cachedStairRenderGeometry(stair, 1);
     const markup = cachedStairMarkup(geometry);
     const targetState = stairTargetState(
       stair, this.owner._space, spaceIds, this.owner._hasFixedFloor,
@@ -649,7 +649,7 @@ export class StairEditorRuntime {
     return renderStairSymbol({
       stair, geometry, markup,
       classes: (selected ? 'selected' : '') + ' ' + (inputEnabled ? 'input-enabled' : '') + ' ' + (draft ? 'draft' : ''),
-      targetState, style: stairStyleVars(stair, this.owner._cellCm, this.owner._gridPitch, this.creationVisualStyle()),
+      targetState, style: stairStyleVars(stair, 1, RENDER_UNITS_PER_CM, this.creationVisualStyle()),
       role: 'img', label: this.owner._t('markup.stairs'),
       down: event => this.pointerDown(event, stair, 'move'), click: select,
       doubleClick: event => {
@@ -661,7 +661,7 @@ export class StairEditorRuntime {
 
   public occludedOutlines(): TemplateResult[] {
     return this.stairs.map(stair => {
-      const geometry = cachedStairRenderGeometry(stair, this.owner._cellCm);
+      const geometry = cachedStairRenderGeometry(stair, 1);
       const d = 'M ' + geometry.outline.map(p => p.join(' ')).join(' L ') + ' Z';
       return svg`<path d=${d} vector-effect="non-scaling-stroke"></path>
         <path d=${d} vector-effect="non-scaling-stroke" stroke-dasharray="3 3"></path>
@@ -697,7 +697,7 @@ export class StairEditorRuntime {
     const kr = hr / 4;
     const stem = stairRotateHandle(stair, hr * 2.2);
     const box = stairBox(stair);
-    const geometry = cachedStairRenderGeometry(stair, this.owner._cellCm);
+    const geometry = cachedStairRenderGeometry(stair, 1);
     const stop = (event: Event): void => { event.stopPropagation(); };
     const handles = stairHandles(stair).map((handle) => svg`<circle
         class="dthandle hp-stair-resize dt-${resizeCursor(handle.normalDeg)}"
@@ -758,12 +758,12 @@ export class StairEditorRuntime {
           @change=${(event: Event) => {
             const kind = (event.target as HTMLSelectElement).value as Stair['kind'];
             const converted = convertStairKind(current, kind);
-            const cellCm = this.owner._cellCm;
+
             this.updateDialog({
               kind,
-              length: stairFieldOf(converted.kind === 'straight' ? converted.length : converted.radius * 2, cellCm, imperial),
-              width: stairFieldOf(converted.kind === 'straight' ? converted.width : converted.radius * 2, cellCm, imperial),
-              radius: stairFieldOf(converted.kind === 'spiral' ? converted.radius : Math.max(converted.length, converted.width) / 2, cellCm, imperial),
+              length: stairFieldOf(converted.kind === 'straight' ? converted.length : converted.radius * 2, imperial),
+              width: stairFieldOf(converted.kind === 'straight' ? converted.width : converted.radius * 2, imperial),
+              radius: stairFieldOf(converted.kind === 'spiral' ? converted.radius : Math.max(converted.length, converted.width) / 2, imperial),
               direction: kind === 'straight' ? (dialog.descending ? 'backward' : 'forward') : converted.direction,
             });
           }}>

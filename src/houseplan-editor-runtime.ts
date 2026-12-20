@@ -1,5 +1,5 @@
-import { RENDER_UNITS_PER_CM } from './physical-coordinates';
-import { sceneAreaToM2, viewCoordinateBasis } from './view-coordinate-basis';
+import { RENDER_UNITS_PER_CM, renderLengthFromCm, renderLengthToCm, renderAreaToM2 } from './physical-coordinates';
+import { viewCoordinateBasis } from './view-coordinate-basis';
 import { markerHeightFields, markerHeightLimitCm, type MarkerHeightDraft } from './marker-height';
 import type { WallSegmentEntry } from './types';
 import type { PlanHost, HostPresentationContext } from './plan-host';
@@ -379,7 +379,7 @@ import {
 import { renderLabModels, renderLabModelButton, openLabModelProperties } from './lab-model-editor';
 import { DecorImageEditor, type DecorShapeDialog, type FurniturePaletteSelection } from './decor-image-editor';
 import {
-  boxAnchors, clamp01, decorCmToUnits, decorStylePatch, decorUnitsToCm, mergeSnapGeometry,
+  boxAnchors, clamp01, decorStyleOf, decorStylePatch, mergeSnapGeometry,
   normalizeAngle, resizeDecorBox, snapDecorPoint, validDecorDraft,
   type DecorBox, type SnapGeometry,
 } from './editors/decor/geometry';
@@ -634,7 +634,6 @@ export interface HouseplanEditorHostPort {
   _cancelModeTransition: (commitTarget?: boolean) => void;
   _candidateDeviceSnapshot: RenderDeviceSnapshot | null;
   _capturedSnapshotConfigEpoch: number;
-  _cellCm: number;
   _cfgEpoch: number;
   _floorKey: (spaceId: string) => string;
   readonly _cfgRev: number;
@@ -1161,7 +1160,7 @@ export class HouseplanEditorRuntime {
     this.physicalGesture = new PhysicalBodyGestureRuntime({
       queueTarget: host, space: () => host._spaceModel() ?? null,
       storedGeometry: () => host._curSpaceCfg as ReturnType<PhysicalBodyGesturePort['storedGeometry']>,
-      sceneUnitsPerCm: () => viewCoordinateBasis(host._curSpaceCfg).sceneUnitsPerCm,
+      sceneUnitsPerCm: () => RENDER_UNITS_PER_CM,
       point: (event) => this._svgPoint(event), snap: (point) => this._snap(point),
       snapshot: () => this._geometrySnapshot(),
       commit: (key, before, selection) => this._commitPhysicalGeometry(host._t(key), before, [], true,
@@ -3040,7 +3039,7 @@ public _offerWallFaces(
     if (!faces.length) {
       const repair = planWallFaceRepair(after, {
         requiredSourceKey: addedSourceKey,
-        maxDistance: wallCmToUnits(2, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm),
+        maxDistance: wallCmToUnits(2, RENDER_UNITS_PER_CM),
         gridStep: this.host._snapPitch,
         epsilon,
       });
@@ -3386,11 +3385,11 @@ public _rszObstacles(): SafeResizeObstacle[] {
     for (const partition of space.partitions || []) {
       obstacles.push({
         kind: 'segment', a: [...partition.a], b: [...partition.b],
-        half: wallCmToUnits(partition.cm, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm) / 2,
+        half: wallCmToUnits(partition.cm, RENDER_UNITS_PER_CM) / 2,
       });
     }
     for (const column of space.wall_columns || []) {
-      const half = wallCmToUnits(column.cm, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm) / 2;
+      const half = wallCmToUnits(column.cm, RENDER_UNITS_PER_CM) / 2;
       obstacles.push({
         kind: 'circle', center: [...column.center],
         radius: column.shape === 'square' ? half * Math.SQRT2 : half,
@@ -3427,7 +3426,7 @@ public _rszOptsFor(a: number[], b: number[]): SafeResizeOptions {
       minDim: this.host._cmToUnits(MIN_ROOM_CM),
       eps: this.host._gridPitch * 0.05,
       step: this.host._snapPitch,
-      movingHalf: cm > 0 ? wallCmToUnits(cm, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm) / 2 : 0,
+      movingHalf: cm > 0 ? wallCmToUnits(cm, RENDER_UNITS_PER_CM) / 2 : 0,
       obstacles: this._rszObstacles(),
       thicknessConflict: exactCms.size > 1,
     };
@@ -3437,7 +3436,7 @@ public _rszResolution(
     roomId: string, edge: number, renderSnapshot?: string,
   ): SafeResizeResolution {
     const snap = this.host._resize.snapshotIdentity || renderSnapshot || this._rszSnapshot();
-    const key = `${this.host._space}|${this.host._cellCm}|${this.host._snapPitch}|${snap}`;
+    const key = `${this.host._space}|${this.host._snapPitch}|${snap}`;
     const cacheKey = `${roomId}:${edge}`;
     return this.host._resize.resolve(key, cacheKey, () => {
       const rooms = [...(this.host._resize.rooms || this._rszRooms())];
@@ -3622,7 +3621,7 @@ public _rszProjectPreview(
       this._resizePreviewNodes = liveSpace.plan_graph
         ? liveGeometry.wallGeometry?.multiWallNodes || null
         : multiWallNodesForGeometry(liveSpace.rooms, liveSpace.walls as unknown as WallEntry[],
-          [], GRID_STEP_N, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W);
+          [], GRID_STEP_N, RENDER_UNITS_PER_CM, NORM_W);
     } catch { this._resizePreviewNodes = null; }
     let limited: JunctionLimitViolation[];
     try {
@@ -3665,7 +3664,7 @@ public _rszAcceptPreview(
   ): void {
     this.host._cfgEpoch++;
     if (this.host._physicalBodiesCache) this.host._physicalBodiesCache.key = physicalBodiesKey(
-      this.host._floorKey(this.host._space), viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm);
+      this.host._floorKey(this.host._space), RENDER_UNITS_PER_CM);
   }
 
 public _rszSpaceCandidateGeometry(spaceId: string, sp: any): {
@@ -3866,7 +3865,7 @@ public _rszCancelDrag(pointerId?: number): void {
     if (result.restoreEpoch !== null) this.host._cfgEpoch = result.restoreEpoch;
     else this.host._cfgEpoch++;
     if (this.host._physicalBodiesCache) this.host._physicalBodiesCache.key = physicalBodiesKey(
-      this.host._floorKey(this.host._space), viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm);
+      this.host._floorKey(this.host._space), RENDER_UNITS_PER_CM);
     if (result.restoreWallUnion) {
       // Alias the already-proved pre-drag union under the restored floor key (#744).
       const space = this.host._spaceModel();
@@ -3906,7 +3905,7 @@ public _rszEdgeLabels(
     const walls = this.host._spaceWalls;
     const physical = this.host._physicalBodiesR();
     // #814: one union of the unchanged bodies for every room and step of the gesture.
-    const obstacles = this.rszBodiesUnion.read(physical, `${this.host._cellCm}|${this.host._gridPitch}`);
+    const obstacles = this.rszBodiesUnion.read(physical, String(RENDER_UNITS_PER_CM));
     const base = this.host._baseVb();
     const currentView = this.host._view && this.host._view.w > 0 && this.host._view.h > 0
       ? this.host._view
@@ -3943,13 +3942,11 @@ public _rszEdgeLabels(
       const floor = walls.length && space
         ? (innerContourForRoom(
           space.rooms, id, walls, this.host._openCuts(), this.host._wallKeyPitch,
-          viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W, null, this._resizePreviewNodes,
+          RENDER_UNITS_PER_CM, NORM_W, null, this._resizePreviewNodes,
         ) || poly)
         : poly;
-      const m2 = sceneAreaToM2(
-        physical.length ? geometryArea(floorMinusObstacles(floor, obstacles)) : polygonArea(floor),
-        viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm,
-      );
+      const m2 = renderAreaToM2(
+        physical.length ? geometryArea(floorMinusObstacles(floor, obstacles)) : polygonArea(floor));
       const text = formatArea(m2, imperial);
       const placement = placeResizeAreaLabel({
         poly,
@@ -4037,7 +4034,7 @@ public _partitionOpeningCuts(
     if (!space) return [];
     const config = this.host._curSpaceCfg?.id === space.id ? this.host._curSpaceCfg : null;
     const openings = geometryOpenings(
-      config, space, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W,
+      config, space, RENDER_UNITS_PER_CM, NORM_W,
     );
     return geometryPartitionOpeningCuts(openings, accept);
   }
@@ -4173,7 +4170,7 @@ public _decorPointerDown(ev: PointerEvent): boolean {
       this.host._decorTextDialog = {
         x: clampCanvasN(p[0] / NORM_W), y: clampCanvasN(p[1] / this.host._decorH),
         text: '', color: this.host._decorStyle.color, opacity: this.host._decorStyle.opacity,
-        angle: '0', sizeCm: decorUnitsToCm(DECOR_TEXT_BASE, this.host._cellCm, this.host._gridPitch),
+        angle: '0', sizeCm: renderLengthToCm(DECOR_TEXT_BASE),
       };
       this.host._decorTextSelection = { start: 0, end: 0 };
       return true;
@@ -4484,15 +4481,14 @@ public _openDecorProperties(shape: DecorShape): void {
           ))
         : normalizeAngle((shape as any).angle)),
       ...(line ? {
-        lengthCm: decorUnitsToCm(
+        lengthCm: renderLengthToCm(
           Math.hypot((line.x2 - line.x1) * NORM_W, (line.y2 - line.y1) * this.host._decorH),
-          this.host._cellCm, this.host._gridPitch,
         ),
         lineStyle: line.line_style === 'dashed' ? 'dashed' : 'solid',
       } : {}),
       ...(box ? {
-        sizeWCm: decorUnitsToCm(box.w, this.host._cellCm, this.host._gridPitch),
-        sizeHCm: decorUnitsToCm(box.h, this.host._cellCm, this.host._gridPitch),
+        sizeWCm: renderLengthToCm(box.w),
+        sizeHCm: renderLengthToCm(box.h),
       } : {}),
       ...(shape.kind === 'furniture' ? {
         symbol: shape.symbol,
@@ -4503,11 +4499,11 @@ public _openDecorProperties(shape: DecorShape): void {
         flipH: !!shape.flip_h,
         flipV: !!shape.flip_v,
         sizeWField: furnitureSignedFieldValue(
-          decorUnitsToCm(box!.w, this.host._cellCm, this.host._gridPitch),
+          renderLengthToCm(box!.w),
           !!shape.flip_h, this.host._imperial,
         ),
         sizeHField: furnitureSignedFieldValue(
-          decorUnitsToCm(box!.h, this.host._cellCm, this.host._gridPitch),
+          renderLengthToCm(box!.h),
           !!shape.flip_v, this.host._imperial,
         ),
       } : {}),
@@ -4516,11 +4512,11 @@ public _openDecorProperties(shape: DecorShape): void {
         flipH: !!shape.flip_h,
         flipV: !!shape.flip_v,
         sizeWField: furnitureSignedFieldValue(
-          decorUnitsToCm(box!.w, this.host._cellCm, this.host._gridPitch),
+          renderLengthToCm(box!.w),
           !!shape.flip_h, this.host._imperial,
         ),
         sizeHField: furnitureSignedFieldValue(
-          decorUnitsToCm(box!.h, this.host._cellCm, this.host._gridPitch),
+          renderLengthToCm(box!.h),
           !!shape.flip_v, this.host._imperial,
         ),
       } : {}),
@@ -4613,19 +4609,25 @@ public _decorSaveText(): void {
         if (x.kind !== 'text') return x;
         // Converted legacy sizes may exceed the input range. Editing only
         // the caption, colour or angle must not clamp or round the font.
-        if (x.size_cm !== undefined && x.size_cm === d.sizeCm) textStyle.size_cm = x.size_cm;
+        const previousSize = x.size_cm ?? this.host._decorTextSizeCm(x);
+        const sizeStyle = previousSize === d.sizeCm
+          ? x.size_cm !== undefined ? { size_cm: x.size_cm }
+            : previousSize < 0.1 || previousSize > DECOR_TEXT_CM_MAX ? { size: x.size, scale: x.scale }
+              : { size_cm: previousSize }
+          : { size_cm: textStyle.size_cm };
+        const { size_cm: _sizeCm, ...presentation } = textStyle;
         // A legacy unit or non-canonical attribute cannot be represented by
         // the inline grammar. Keep those fields until the user explicitly
         // replaces the binding; ordinary representable links still migrate.
         if (d.preserveLegacy) {
           const { angle: _angle, size: _size, scale: _scale, ...straight } = x;
-          return { ...straight, text, ...textStyle };
+          return { ...straight, text, ...presentation, ...sizeStyle };
         }
         // beta.9 and earlier stored one live link beside the text. Saving in
         // the new editor migrates it to inline tokens and drops the old fields.
         const { entity, attr, unit, ...rest } = x;
         const { angle: _angle, size: _size, scale: _scale, ...straight } = rest;
-        return { ...straight, text, ...textStyle };
+        return { ...straight, text, ...presentation, ...sizeStyle };
       });
     } else {
       const id = 'dc' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -4654,11 +4656,11 @@ public _decorSaveShape(): void {
     const sp = this.host._curSpaceCfg;
     const furnitureWcm = d.kind === 'furniture' || d.kind === 'image'
       ? furnitureSignedFieldCm(
-          d.sizeWField, this.host._imperial, CANVAS_LIMIT * this.host._cellCm,
+          d.sizeWField, this.host._imperial, CANVAS_LIMIT,
         ) : null;
     const furnitureHcm = d.kind === 'furniture' || d.kind === 'image'
       ? furnitureSignedFieldCm(
-          d.sizeHField, this.host._imperial, CANVAS_LIMIT * this.host._cellCm,
+          d.sizeHField, this.host._imperial, CANVAS_LIMIT,
         ) : null;
     if ((d.kind === 'furniture' || d.kind === 'image')
         && (furnitureWcm === null || furnitureHcm === null)) return;
@@ -4667,26 +4669,37 @@ public _decorSaveShape(): void {
       const fillable = d.kind === 'rect' || d.kind === 'ellipse';
       const visual = decorStylePatch(style, fillable);
       // As for text, apply authoring limits only to a newly entered value.
-      if (shape.width_cm !== undefined && shape.width_cm === d.widthCm) visual.width_cm = shape.width_cm;
+      if (decorStyleOf(shape, this.host._decorStyle).widthCm === d.widthCm) {
+        if (shape.width_cm !== undefined) visual.width_cm = shape.width_cm;
+        else if (shape.width !== undefined && (d.widthCm < 0.1 || d.widthCm > 100)) {
+          delete visual.width_cm;
+          visual.width = shape.width;
+        } else visual.width_cm = d.widthCm;
+      }
       if (shape.kind === 'line') {
         const cx = ((shape.x1 + shape.x2) / 2) * NORM_W;
         const cy = ((shape.y1 + shape.y2) / 2) * this.host._decorH;
-        const length = decorCmToUnits(Math.max(0.1, Number(d.lengthCm) || 0.1), this.host._cellCm, this.host._gridPitch);
+        const length = renderLengthFromCm(Math.max(0.1, Number(d.lengthCm) || 0.1));
         const rad = (normalizeAngle(d.angle) * Math.PI) / 180;
         const dx = Math.cos(rad) * length / 2, dy = Math.sin(rad) * length / 2;
-        const a = [cx - dx, cy - dy];
-        const b = [cx + dx, cy + dy];
+        const oldA = [shape.x1 * NORM_W, shape.y1 * this.host._decorH];
+        const oldB = [shape.x2 * NORM_W, shape.y2 * this.host._decorH];
+        const oldLength = renderLengthToCm(Math.hypot(oldB[0] - oldA[0], oldB[1] - oldA[1]));
+        const oldAngle = this.host._angleField(normalizeAngle(segmentAngle(oldA, oldB)));
+        const sameGeometry = oldLength === d.lengthCm && oldAngle === d.angle;
         const { width: _legacyWidth, line_style: _oldLineStyle, ...rest } = shape;
         return { ...rest, ...visual,
-          x1: clampCanvasN(a[0] / NORM_W), y1: clampCanvasN(a[1] / this.host._decorH),
-          x2: clampCanvasN(b[0] / NORM_W), y2: clampCanvasN(b[1] / this.host._decorH),
+          ...(!sameGeometry ? {
+            x1: clampCanvasN((cx - dx) / NORM_W), y1: clampCanvasN((cy - dy) / this.host._decorH),
+            x2: clampCanvasN((cx + dx) / NORM_W), y2: clampCanvasN((cy + dy) / this.host._decorH),
+          } : {}),
           ...(d.lineStyle === 'dashed' ? { line_style: 'dashed' as const } : {}),
         } as DecorShape;
       }
       if (shape.kind === 'furniture') {
         const oldW = shape.w * NORM_W, oldH = shape.h * this.host._decorH;
-        const w = decorCmToUnits(Math.abs(furnitureWcm!), this.host._cellCm, this.host._gridPitch);
-        const h = decorCmToUnits(Math.abs(furnitureHcm!), this.host._cellCm, this.host._gridPitch);
+        const w = renderLengthFromCm(Math.abs(furnitureWcm!));
+        const h = renderLengthFromCm(Math.abs(furnitureHcm!));
         const cx = shape.x * NORM_W + oldW / 2, cy = shape.y * this.host._decorH + oldH / 2;
         const angle = normalizeAngle(d.angle);
         const { width: _legacyWidth, angle: _oldAngle, flip_h: _oldFlipH,
@@ -4712,8 +4725,8 @@ public _decorSaveShape(): void {
       }
       if (shape.kind === 'image') {
         const oldW = shape.w * NORM_W, oldH = shape.h * this.host._decorH;
-        const w = decorCmToUnits(Math.abs(furnitureWcm!), this.host._cellCm, this.host._gridPitch);
-        const h = decorCmToUnits(Math.abs(furnitureHcm!), this.host._cellCm, this.host._gridPitch);
+        const w = renderLengthFromCm(Math.abs(furnitureWcm!));
+        const h = renderLengthFromCm(Math.abs(furnitureHcm!));
         const cx = shape.x * NORM_W + oldW / 2, cy = shape.y * this.host._decorH + oldH / 2;
         const angle = normalizeAngle(d.angle);
         return {
@@ -4730,8 +4743,8 @@ public _decorSaveShape(): void {
       }
       if (shape.kind === 'rect' || shape.kind === 'ellipse') {
         const oldW = shape.w * NORM_W, oldH = shape.h * this.host._decorH;
-        const w = Math.max(this.host._gridPitch, decorCmToUnits(Number(d.sizeWCm), this.host._cellCm, this.host._gridPitch));
-        const h = Math.max(this.host._gridPitch, decorCmToUnits(Number(d.sizeHCm), this.host._cellCm, this.host._gridPitch));
+        const w = Math.max(this.host._gridPitch, renderLengthFromCm(Number(d.sizeWCm)));
+        const h = Math.max(this.host._gridPitch, renderLengthFromCm(Number(d.sizeHCm)));
         const cx = shape.x * NORM_W + oldW / 2, cy = shape.y * this.host._decorH + oldH / 2;
         const angle = normalizeAngle(d.angle);
         const topLeft = [cx - w / 2, cy - h / 2];
@@ -4864,7 +4877,7 @@ public _dtMove(ev: PointerEvent): void {
         const box = resizeFurnitureTransform(
           { ...d.orig, flip_h: d.origShape.flip_h, flip_v: d.origShape.flip_v },
           d.sgx ?? 1, d.sgy ?? 1, p[0], p[1],
-          !ev.shiftKey, decorCmToUnits(0.1, this.host._cellCm, this.host._gridPitch),
+          !ev.shiftKey, renderLengthFromCm(0.1),
         );
         const changed = Math.abs(box.x - d.orig.x) > 1e-9 || Math.abs(box.y - d.orig.y) > 1e-9
           || Math.abs(box.w - d.orig.w) > 1e-9 || Math.abs(box.h - d.orig.h) > 1e-9
@@ -5002,7 +5015,6 @@ public _resolveFurniturePlacement(
       point: [snapped[0], snapped[1]],
       canvasW: W,
       canvasH: H,
-      cellCm: this.host._cellCm,
       gridPitch: this.host._gridPitch,
       snapPitch: this.host._snapPitch,
       walls: this._furnWalls,
@@ -5038,7 +5050,7 @@ public _renderFurniturePlacementPreview(
     href=${href} width=${art.viewW} height=${art.viewH} transform=${transform} opacity=${style.opacity}
     preserveAspectRatio="none" pointer-events="none" aria-hidden="true"></image>`;
   const strokeWidth = furnitureStrokePx(
-    decorCmToUnits(style.widthCm, this.host._cellCm, this.host._gridPitch),
+    renderLengthFromCm(style.widthCm),
     furnitureScreenScale,
   );
   return svg`<path class="furniture-placement-preview dfurn"
@@ -5079,7 +5091,7 @@ private _raiseDecorAtPlacement<T extends DecorShape>(shape: T, previous?: DecorS
         if (catalog?.awaitingInitialRead) return null;
         const variant = catalog?.variant(furniture);
         if (!variant && !FURNITURE_VOLUME_RUNTIME.parts(furniture.symbol)) return null;
-        return catalog?.renderedVerticalSize(furniture, variant, host._cellCm) ?? furnitureVerticalSize(furniture);
+        return catalog?.renderedVerticalSize(furniture, variant, 1) ?? furnitureVerticalSize(furniture);
       }));
   }
 
@@ -5253,7 +5265,7 @@ public _decorApplyBox(id: string, box: { x: number; y: number; w: number; h: num
     const sp = this.host._curSpaceCfg;
     if (!sp) return;
     const W = NORM_W, H = this.host._decorH;
-    const minUnits = decorCmToUnits(0.1, this.host._cellCm, this.host._gridPitch);
+    const minUnits = renderLengthFromCm(0.1);
     sp.decor = this.host._decorList.map((shape) => {
       if (shape.id !== id || (shape.kind !== 'furniture' && !isImageBox(shape))) return shape;
       const { flip_h: _oldFlipH, flip_v: _oldFlipV, ...rest } = shape;
@@ -5327,8 +5339,8 @@ public _openBackdropDialog(ev?: Event): void {
     this.backdropGesture.reset();
     const r = this.backdropGesture.rect;
     this.host._backdropDialog = {
-      widthCm: decorUnitsToCm(r.w, this.host._cellCm, this.host._gridPitch),
-      heightCm: decorUnitsToCm(r.h, this.host._cellCm, this.host._gridPitch),
+      widthCm: renderLengthToCm(r.w),
+      heightCm: renderLengthToCm(r.h),
       angle: this.host._angleField(r.angle),
     };
   }
@@ -5340,9 +5352,9 @@ public _saveBackdropDialog(): void {
     const angle = normalizeAngle(d.angle);
     const before = this._geometrySnapshot();
     const w = Math.min(base.w * PLAN_SCALE_MAX, Math.max(base.w * PLAN_SCALE_MIN,
-      decorCmToUnits(d.widthCm, this.host._cellCm, this.host._gridPitch)));
+      renderLengthFromCm(d.widthCm)));
     const h = Math.min(base.h * PLAN_SCALE_MAX, Math.max(base.h * PLAN_SCALE_MIN,
-      decorCmToUnits(d.heightCm, this.host._cellCm, this.host._gridPitch)));
+      renderLengthFromCm(d.heightCm)));
     const cx = current.x + current.w / 2, cy = current.y + current.h / 2;
     const topLeft = [cx - w / 2, cy - h / 2];
     this.backdropGesture.apply((topLeft[0] - base.x) / NORM_W, (topLeft[1] - base.y) / NORM_W,
@@ -5930,7 +5942,7 @@ public _confirmRoomDelete = (keepWalls: boolean): void => {
     const openCuts = this.host._openCuts();
     const allIntervals = wallIntervals(
       space.rooms, this.host._spaceWalls, openCuts,
-      this.host._wallKeyPitch, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W,
+      this.host._wallKeyPitch, RENDER_UNITS_PER_CM, NORM_W,
     );
     const roomIntervals = allIntervals.filter((interval) => interval.roomId === room.id);
     const plan = planRoomDeletion(
@@ -5955,7 +5967,7 @@ public _confirmRoomDelete = (keepWalls: boolean): void => {
     if (before && referenceRewrite.changed) before.roomReferences = referenceRewrite.before;
     const materializedWalls = materializeWallIntervals(
       space.rooms, this.host._spaceWalls, openCuts,
-      this.host._wallKeyPitch, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W,
+      this.host._wallKeyPitch, RENDER_UNITS_PER_CM, NORM_W,
     );
     if (keepWalls) {
       sp.partitions ||= [];
@@ -6043,7 +6055,7 @@ public _wallThickHit(raw: number[]): WallThickHit | null {
     };
     for (const iv of wallIntervals(
       space.rooms, this.host._spaceWalls, cuts,
-      this.host._wallKeyPitch, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W,
+      this.host._wallKeyPitch, RENDER_UNITS_PER_CM, NORM_W,
     )) {
       offer({
         a: iv.a, b: iv.b, roomId: iv.roomId,
@@ -6227,7 +6239,7 @@ public _wallHatchDefs(color: string): TemplateResult {
     // The step is a physical distance now — 9.6 cm of plan, whatever the grid
     // scale — so it must NOT be compensated for zoom: a wall that changes its
     // hatching as you zoom is exactly what #230 is about (spec §4.2).
-    const step = wallHatchSceneStep(viewCoordinateBasis(this.host._curSpaceCfg).canonicalToScene);
+    const step = wallHatchSceneStep(1);
     const stripe = 2 * (step / HATCH_BASE_STEP_UNITS);
     // Bake the wall colour into the pattern — CSS vars on <pattern> content
     // do not inherit from the filled path, so var(--room-stroke) fell back
@@ -6255,7 +6267,7 @@ public _renderWallThickUi(): TemplateResult {
           || this.wallThickSelectionCache.epoch !== this.host._cfgEpoch)) {
         this.wallThickSelectionCache = { a: d.a, space, epoch: this.host._cfgEpoch,
           shape: wallThicknessSelection(space, this.wallThickSpace, d, this.host._spaceWalls,
-            this.host._openCuts(), this.host._wallKeyPitch, this.host._cellCm, this.host._gridPitch) };
+            this.host._openCuts(), this.host._wallKeyPitch) };
       }
       if (space) selected = this.wallThickSelectionCache?.shape ?? null;
     } else this.wallThickSelectionCache = null;
@@ -6300,7 +6312,7 @@ public _openingAt(raw: readonly number[]): RenderOpening | null {
       const rad = o.angle * Math.PI / 180;
       const dx = raw[0] - o.rx, dy = raw[1] - o.ry;
       const localX = dx * Math.cos(rad) + dy * Math.sin(rad);
-      if (Math.abs(localX) > o.rlen / 2 + (60 * viewCoordinateBasis(this.host._curSpaceCfg).canonicalToScene)) return [];
+      if (Math.abs(localX) > o.rlen / 2 + (60)) return [];
       return [{ o, localY: -dx * Math.sin(rad) + dy * Math.cos(rad) }];
     });
     if (!roughHits.length) return null;
@@ -6321,7 +6333,7 @@ public _openingAt(raw: readonly number[]): RenderOpening | null {
         flipH: !!o.flip_h,
         flipV: !!o.flip_v,
         base: '', tone: '',
-        cellCm: this.host._cellCm,
+        cellCm: 1,
         gridPitch: this.host._gridPitch,
         face,
       });
@@ -6347,9 +6359,9 @@ public _resolveOpeningPlacement(raw: readonly number[]): OpeningPlacementCandida
         value: [
           ...wallIntervals(
             space.rooms, this.host._spaceWalls, openCuts,
-            this.host._wallKeyPitch, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W,
+            this.host._wallKeyPitch, RENDER_UNITS_PER_CM, NORM_W,
           ),
-          ...partitionPlacementIntervals(space.partitions, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm),
+          ...partitionPlacementIntervals(space.partitions, RENDER_UNITS_PER_CM),
         ],
       };
     }
@@ -6365,8 +6377,6 @@ public _resolveOpeningPlacement(raw: readonly number[]): OpeningPlacementCandida
           roomOpenings: this.host._roomWallOpeningInputs(),
           partitionCuts: this._partitionOpeningCuts(space),
           pitch: this.host._wallKeyPitch,
-          cellCm: this.host._cellCm,
-          gridPitch: this.host._gridPitch,
           coordScale: NORM_W,
           epsilon: this.host._gridPitch * 0.0002,
         }),
@@ -6385,7 +6395,7 @@ public _resolveOpeningPlacement(raw: readonly number[]): OpeningPlacementCandida
       gridStep: this.host._snapPitch,
     });
     this.host._openingJambBlockCm = resolution.jambBlockedTarget
-      ? (resolution.jambBlockedTarget.physicalHalfWidth / this.host._gridPitch) * this.host._cellCm
+      ? renderLengthToCm(resolution.jambBlockedTarget.physicalHalfWidth)
       : null;
     const core = resolution.candidate;
     if (!core) return null;
@@ -6398,7 +6408,7 @@ public _resolveOpeningPlacement(raw: readonly number[]): OpeningPlacementCandida
         x: core.x / NORM_W, y: core.y / NORM_W,
         angle: core.angle, length: core.renderedLength / NORM_W,
         host: core.host,
-      }, space.partitions, NORM_W, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm).resolved;
+      }, space.partitions, NORM_W, RENDER_UNITS_PER_CM).resolved;
       partitionHost = hosted ?? undefined;
       face = hosted
         ? partitionOpeningFace(hosted, faceFlipV)
@@ -6419,7 +6429,7 @@ public _resolveOpeningPlacement(raw: readonly number[]): OpeningPlacementCandida
     const labels = dimensions.map((dimension) => ({
       x: dimension.label[0],
       y: dimension.label[1],
-      text: formatLength((dimension.distance / this.host._gridPitch) * this.host._cellCm, imperial),
+      text: formatLength(renderLengthToCm(dimension.distance), imperial),
       dimension,
     }));
     const rebindId = this.host._openingRebindId;
@@ -6492,7 +6502,7 @@ public _openingClick(raw: number[]): void {
       ...(rebound ? {
         id: rebound.id,
         type: rebound.type,
-        lengthCm: openingDialogLengthCm(rebound, this.host._cellCm),
+        lengthCm: openingDialogLengthCm(rebound),
         lengthTouched: false,
         contact: rebound.contact || '', lock: rebound.lock || '',
         invert: !!rebound.invert, lightTransparent: rebound.light_transparent === true, flipH: !!rebound.flip_h, flipV: !!rebound.flip_v,
@@ -6535,7 +6545,7 @@ public _editOpening(o: RenderOpening): void {
       type: o.type,
       height_cm: o.height_cm, sill_height_cm: o.sill_height_cm,
       fixedSpanHeight: hasOpeningSpanHeight(o.type) && o.height_cm !== undefined,
-      lengthCm: openingDialogLengthCm(o, this.host._cellCm),
+      lengthCm: openingDialogLengthCm(o),
       lengthTouched: false,
       contact: o.contact || '',
       lock: o.lock || '',
@@ -6598,10 +6608,10 @@ public _renderOpeningDragBodies(display: SpaceDisplay, settled = false): Templat
     const px = this.host._renderPixelsPerUnit(view);
     if (base && moving) {
       if (!this._openingDragWalls) {
-        const saved = geometryOpenings(this.host._curSpaceCfg, space, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W);
+        const saved = geometryOpenings(this.host._curSpaceCfg, space, RENDER_UNITS_PER_CM, NORM_W);
         this._openingDragWalls = new OpeningDragWalls(base, space, saved, drag.id,
           items => this.host._roomWallOpeningInputs(items, space), this.host._physicalBodiesR(space),
-          this.host._cellCm, this.host._gridPitch, this.host._physicalBodiesCache);
+          this.host._physicalBodiesCache);
       }
       const local = this._openingDragWalls.render(moving, this.host._renderWallBodies(display, true), display,
         px, settled ? 'settled' : 'live', this._openingDragScreen?.viewport);
@@ -6611,12 +6621,12 @@ public _renderOpeningDragBodies(display: SpaceDisplay, settled = false): Templat
     // entry is ever inserted into or allowed to evict a saved floor's pool.
     this._openingDragFallbackBuilds++;
     const cuts = geometryPartitionOpeningCuts(openings);
-    const extras = physicalBodyParts(space, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm,
+    const extras = physicalBodyParts(space, RENDER_UNITS_PER_CM,
       this.host._gridPitch * .0002, cuts).all;
     const full = wallBodiesUnionPath(space.rooms, this.host._spaceWalls, this.host._openCuts(),
       this.host._roomWallOpeningInputs(openings, space), this.host._wallKeyPitch,
-      viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W, extras);
-    return full ? renderOpeningDragGeometry(full.paths, full.depthUnits, display, this.host._cellCm, px) : svg``;
+      RENDER_UNITS_PER_CM, NORM_W, extras);
+    return full ? renderOpeningDragGeometry(full.paths, full.depthUnits, display, px) : svg``;
   }
 
 public _opPointerDown(ev: PointerEvent, o: OpeningCfg): void {
@@ -6682,7 +6692,7 @@ private _opPointerMoveNow(ev: PointerEvent, o: OpeningCfg): void {
       const ux = dx / length, uy = dy / length;
       if (Math.abs((raw[0] - run.a[0]) * uy - (raw[1] - run.a[1]) * ux) > this.host._gridPitch * 4) return;
       const jamb = cfg.host.kind === 'partition'
-        ? partitionOpeningJambMargin(anchor, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm) : 0;
+        ? partitionOpeningJambMargin(anchor, RENDER_UNITS_PER_CM) : 0;
       const shoulder = cfg.length * NORM_W / 2 + jamb;
       if (length < shoulder * 2 - 1e-9) return;
       let angle = Math.atan2(dy, dx) * 180 / Math.PI;
@@ -6728,7 +6738,7 @@ private _opPointerMoveNow(ev: PointerEvent, o: OpeningCfg): void {
       );
       if (perpendicular > this.host._gridPitch * 4) return;
       const half = cfg.length * NORM_W / 2;
-      const jamb = partitionOpeningJambMargin(partition, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm);
+      const jamb = partitionOpeningJambMargin(partition, RENDER_UNITS_PER_CM);
       const shoulder = half + jamb;
       let along = (raw[0] - partition.a[0]) * ux + (raw[1] - partition.a[1]) * uy;
       along = snapToGrid(along, this.host._snapPitch);
@@ -6809,7 +6819,7 @@ public _opRuler(
     if (!sh) return { x: cx, y: cy, angle: snap.angle, measure: null };
     const imperial = this.host.planHost.environment.units.length === 'mi';
     const lbl = (d: number, m: number[]) =>
-      ({ x: m[0], y: m[1], text: formatLength((d / this.host._gridPitch) * this.host._cellCm, imperial) });
+      ({ x: m[0], y: m[1], text: formatLength(renderLengthToCm(d), imperial) });
     return {
       x: cx, y: cy, angle: snap.angle,
       measure: {
@@ -6833,7 +6843,7 @@ public _opPointerUp(ev: PointerEvent, o: OpeningCfg): void {
     // only write when the geometry actually changed (audit L4)
     if (moved && drag.dirty && drag.preview && drag.spaceId === this.host._space
         && drag.epoch === this.host._cfgEpoch
-        && validOpeningSectionWidth(drag.preview, this.host._cellCm)
+        && validOpeningSectionWidth(drag.preview)
         && this.host._curSpaceCfg?.openings?.find((item: OpeningCfg) => item.id === o.id) === drag.source) {
       const preview = drag.preview;
       drag.preview = null;
@@ -6898,7 +6908,7 @@ public _saveOpening(): void {
       x: d.x / NORM_W,
       y: d.y / H,
       angle: d.angle,
-      length: openingDialogNormalizedLength(d, previous, this.host._cellCm),
+      length: openingDialogNormalizedLength(d, previous),
       ...(d.host ? { host: { ...d.host } } : {}),
     };
     for (const field of ['height_cm', 'sill_height_cm'] as const) {
@@ -6914,20 +6924,20 @@ public _saveOpening(): void {
       const strict = partitionOpeningNeedsStrictValidation(previous, o);
       const resolution = strict
         ? resolvePartitionOpeningStrict(
-            o, model.partitions, NORM_W, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm,
+            o, model.partitions, NORM_W, RENDER_UNITS_PER_CM,
           )
         : resolvePartitionOpeningCompat(
-            o, model.partitions, NORM_W, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm,
+            o, model.partitions, NORM_W, RENDER_UNITS_PER_CM,
           );
       if (!resolution.resolved) {
         const partition = model.partitions.find((item) => item.id === o.host!.id);
         if (resolution.reason === 'does-not-fit-jamb' && partition) {
           const margin = partitionOpeningJambMargin(
-            partition, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm,
+            partition, RENDER_UNITS_PER_CM,
           );
           this.host._showToast(this.host._t('opening.partition_jamb_margin', {
             distance: formatLength(
-              (margin / this.host._gridPitch) * this.host._cellCm, this.host._imperial,
+              renderLengthToCm(margin), this.host._imperial,
             ),
           }), 'opening.partition_jamb_margin');
         } else {
@@ -6938,7 +6948,7 @@ public _saveOpening(): void {
       const siblings = (sp.openings || []).flatMap((item: OpeningCfg) => {
         if (!item.host || item.id === o.id) return [];
         const sibling = resolvePartitionOpeningCompat(
-          item, model.partitions, NORM_W, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm,
+          item, model.partitions, NORM_W, RENDER_UNITS_PER_CM,
         ).resolved;
         return sibling ? [sibling] : [];
       });
@@ -7520,7 +7530,7 @@ public _applyWallFaceBatch(): void {
     ));
     const sourceIntervals = wallIntervals(
       model.rooms, sp.walls, this.host._openCuts(),
-      this.host._wallKeyPitch, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W,
+      this.host._wallKeyPitch, RENDER_UNITS_PER_CM, NORM_W,
     );
     const before = this._geometrySnapshot();
     if (!before) {
@@ -7541,7 +7551,7 @@ public _applyWallFaceBatch(): void {
     const splitWalls = hasSplit
       ? materializeWallIntervals(
           model.rooms, sp.walls, this.host._openCuts(),
-          this.host._wallKeyPitch, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W,
+          this.host._wallKeyPitch, RENDER_UNITS_PER_CM, NORM_W,
         )
       : null;
     const wallsBeforeSplit = hasSplit && Array.isArray(sp.walls) ? sp.walls : null;
@@ -7602,7 +7612,7 @@ public _applyWallFaceBatch(): void {
         );
         for (const interval of wallIntervals(
           updatedModel.rooms, walls, openCuts,
-          this.host._wallKeyPitch, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W,
+          this.host._wallKeyPitch, RENDER_UNITS_PER_CM, NORM_W,
         )) {
           if (interval.roomId !== room.id) continue;
           const covers = (a: readonly number[], b: readonly number[]) => (
@@ -7748,7 +7758,7 @@ public _commitRoom(): void {
     const splitWalls = wasSplit
       ? materializeWallIntervals(
           space.rooms, sp.walls, this.host._openCuts(),
-          this.host._wallKeyPitch, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W,
+          this.host._wallKeyPitch, RENDER_UNITS_PER_CM, NORM_W,
         )
       : null;
     const wallsBeforeSplit = wasSplit && Array.isArray(sp.walls) ? sp.walls : null;
@@ -7817,7 +7827,7 @@ public _commitRoom(): void {
         // outer atomic stretch receives the value of its source draft edge.
         for (const iv of wallIntervals(
           updatedSpace.rooms, next, openCuts,
-          this.host._wallKeyPitch, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W,
+          this.host._wallKeyPitch, RENDER_UNITS_PER_CM, NORM_W,
         )) {
           if (iv.roomId !== newRoom.id || iv.kind !== 'outer') continue;
           const mid = [(iv.a[0] + iv.b[0]) / 2, (iv.a[1] + iv.b[1]) / 2];
@@ -11179,14 +11189,14 @@ public _renderAlignGuides(): TemplateResult {
         return svg`<line class="alignline" data-wall-end-guide=${drawing && gd === this._wallEndGuide ? 'true' : nothing}
           x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"></line>
           <circle class="aligndot" cx="${gd.from[0]}" cy="${gd.from[1]}"
-            r="${(g * 0.8999999999999999 * viewCoordinateBasis(this.host._curSpaceCfg).canonicalToScene)}"></circle>`;
+            r="${(g * 0.8999999999999999)}"></circle>`;
       })}
     </g>` : nothing}` as unknown as TemplateResult;
   }
 
 public _renderOpeningCenterTick(gd: { x: number; y: number; angle: number }): TemplateResult {
     const rad = ((gd.angle + 90) * Math.PI) / 180;
-    const half = 75 * viewCoordinateBasis(this.host._curSpaceCfg).canonicalToScene;
+    const half = 75;
     return svg`<line class="alignline opcentertick"
       x1="${gd.x - Math.cos(rad) * half}" y1="${gd.y - Math.sin(rad) * half}"
       x2="${gd.x + Math.cos(rad) * half}" y2="${gd.y + Math.sin(rad) * half}"></line>` as unknown as TemplateResult;
@@ -11201,7 +11211,7 @@ public _renderOpeningPlacementPreview(): TemplateResult {
         length: candidate.renderedLength, angle: candidate.angle, flip_h: candidate.flipH,
         flip_v: candidate.flipV }, () => null, openingAmount(candidate.type, null)),
       handleSides: openingWindowHandleSides({ type: candidate.type, rx: candidate.x, ry: candidate.y,
-        angle: candidate.angle }, this.host._spaceModel()?.rooms || [], candidate.face.cm, this.host._cellCm, this.host._gridPitch),
+        angle: candidate.angle }, this.host._spaceModel()?.rooms || [], candidate.face.cm, 1, GRID_PITCH),
       length: candidate.renderedLength,
       angle: candidate.angle,
       amount: openingAmount(candidate.type, null),
@@ -11209,14 +11219,14 @@ public _renderOpeningPlacementPreview(): TemplateResult {
       flipV: candidate.flipV,
       base: 'var(--hp-open)',
       tone: 'var(--hp-open)',
-      cellCm: this.host._cellCm,
+      cellCm: 1,
       gridPitch: this.host._gridPitch,
       face: candidate.face,
       swingDepth: candidate.swingDepth,
     };
     const passageGeometry = candidate.type === 'passage'
       ? passagePlacementPreviewGeometry(
-          candidate, (this.host._gridPitch * 5 * viewCoordinateBasis(this.host._curSpaceCfg).canonicalToScene),
+          candidate, renderLengthFromCm(5),
         )
       : null;
     return svg`<g class="opening-preview" data-kind=${candidate.type}
@@ -11234,7 +11244,7 @@ public _renderOpeningPlacementPreview(): TemplateResult {
     </g>
     <circle class="opening-preview-dot opghost-dot" aria-hidden="true" pointer-events="none"
       cx=${candidate.x} cy=${candidate.y}
-      r=${(this.host._gridPitch * 0.8999999999999999 * viewCoordinateBasis(this.host._curSpaceCfg).canonicalToScene)}></circle>` as unknown as TemplateResult;
+      r=${(this.host._gridPitch * 0.8999999999999999)}></circle>` as unknown as TemplateResult;
   }
 
 private _swingDoorPositionField(draft: OpeningDialogDraft, model: SpaceModel | undefined,
@@ -11277,17 +11287,17 @@ public _renderOpeningDialog(): TemplateResult {
       id: d.id || 'preview', type: d.type,
       x: d.x / NORM_W, y: d.y / this.host._spaceH,
       angle: d.angle,
-      length: openingDialogNormalizedLength(d, previous, this.host._cellCm),
+      length: openingDialogNormalizedLength(d, previous),
       ...(d.host ? { host: d.host } : {}),
     };
     const strict = partitionOpeningNeedsStrictValidation(previous, dialogOpening);
     const hostResolution = d.host
       ? strict
         ? resolvePartitionOpeningStrict(
-            dialogOpening, partitions, NORM_W, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm,
+            dialogOpening, partitions, NORM_W, RENDER_UNITS_PER_CM,
           )
         : resolvePartitionOpeningCompat(
-            dialogOpening, partitions, NORM_W, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm,
+            dialogOpening, partitions, NORM_W, RENDER_UNITS_PER_CM,
           )
       : null;
     const jambInvalid = hostResolution?.reason === 'does-not-fit-jamb';
@@ -11304,7 +11314,7 @@ public _renderOpeningDialog(): TemplateResult {
     const raw = this.host._curSpaceCfg;
     const model = this.host._spaceModel();
     const core = raw ? openingPropertiesCore({ ...dialogOpening,
-      ...(previous?.host ? { host: previous.host } : {}) }, raw.partitions || [], raw.wall_segments || [], viewCoordinateBasis(raw).sceneUnitsPerCm) : null;
+      ...(previous?.host ? { host: previous.host } : {}) }, raw.partitions || [], raw.wall_segments || [], RENDER_UNITS_PER_CM) : null;
     const sides = core && model ? propertiesOpeningSides(core, model.rooms) : null;
     const oneRoom = sides?.filter(side => side.kind === 'room').length === 1 && sides.some(side => side.kind === 'outside');
     const directionOptions = (['negative', 'positive'] as const).map((value, index) => {
@@ -11330,14 +11340,14 @@ public _renderOpeningDialog(): TemplateResult {
         this.host._openingWallIndexFor(model, this.host._openCuts()).value, !!d.flipV)
         : { ox: 0, oy: 0, cm: 0, side: -1 as const };
       const spec: OpeningVisibleSpec = { type: 'window',
-        length: openingDialogNormalizedLength({ ...d, openingFeatures: features }, previous, this.host._cellCm) * NORM_W,
+        length: openingDialogNormalizedLength({ ...d, openingFeatures: features }, previous) * NORM_W,
         angle: d.angle,
         amount: 0, flipH: false, flipV: false, base: 'var(--secondary-text-color)', tone: 'var(--secondary-text-color)',
-        cellCm: this.host._cellCm, gridPitch: this.host._gridPitch, face,
+        cellCm: 1, gridPitch: this.host._gridPitch, face,
         visual: resolveOpeningVisual(candidate, eid => this.host._openingEntityAvailable(eid)
           ? this.host.planHost.environment.states[eid] : null, 0),
         handleSides: openingWindowHandleSides({ type: 'window', rx: d.x, ry: d.y, angle: d.angle },
-          model.rooms, face.cm, this.host._cellCm, this.host._gridPitch), selectedLeaf: leafEdit.id,
+          model.rooms, face.cm, 1, GRID_PITCH), selectedLeaf: leafEdit.id,
       };
       const angle = d.angle + this.host._rotation;
       const bounds = openingVisibleBounds({ ...spec, angle });
@@ -11576,7 +11586,7 @@ private _renderPhysicalEditorLayer(layer: 'partitions' | 'columns'): TemplateRes
       (this.host._physicalSel?.kind === kind && this.host._physicalSel.id === id)
       || (kind === 'column' && this.host._duplicateColumnId === id);
     if (layer === 'partitions') return svg`<g class="physical-editor">${(space.partitions || []).map((p) => {
-      const body = partitionBody(p.a, p.b, p.cm, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm);
+      const body = partitionBody(p.a, p.b, p.cm, RENDER_UNITS_PER_CM);
       return body
         ? svg`<path class="physical-hit ${selected('partition', p.id) ? 'selected' : ''}"
             data-hp="partition" data-kind="partition" data-id=${p.id} d=${path(body)}
@@ -11595,7 +11605,7 @@ private _renderPhysicalEditorLayer(layer: 'partitions' | 'columns'): TemplateRes
     const columns = (space.wall_columns || []).map((c) => {
       const shown = this.physicalGesture.rotation?.id === c.id
         ? { ...c, angle: this.physicalGesture.rotation.angle } as WallColumnCfg : c;
-      const body = columnBody(shown, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm);
+      const body = columnBody(shown, RENDER_UNITS_PER_CM);
       return svg`<path class="physical-hit ${selected('column', c.id) ? 'selected' : ''}"
         data-hp="wall-column" data-kind=${c.shape} data-id=${c.id} d=${path(body)}
         stroke-width=${touchStroke} vector-effect="non-scaling-stroke"
@@ -11630,8 +11640,8 @@ private _renderPhysicalEditorLayer(layer: 'partitions' | 'columns'): TemplateRes
       }
       const poly = drag.kind === 'partition'
         ? partitionBody((drag.base as PartitionCfg).a, (drag.base as PartitionCfg).b,
-            (drag.base as PartitionCfg).cm, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm)
-        : columnBody(drag.base as WallColumnCfg, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm);
+            (drag.base as PartitionCfg).cm, RENDER_UNITS_PER_CM)
+        : columnBody(drag.base as WallColumnCfg, RENDER_UNITS_PER_CM);
       return poly ? svg`<path class="physical-drag" d=${path(poly)}
         transform="translate(${drag.delta[0]} ${drag.delta[1]})"></path>` : nothing;
     })();
@@ -11641,7 +11651,7 @@ private _renderPhysicalEditorLayer(layer: 'partitions' | 'columns'): TemplateRes
       if (sel.kind === 'partition') {
         const p = space.partitions.find((x) => x.id === sel.id);
         if (!p) return nothing;
-        const body = partitionBody(p.a, p.b, p.cm, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm);
+        const body = partitionBody(p.a, p.b, p.cm, RENDER_UNITS_PER_CM);
         const mx = (p.a[0] + p.b[0]) / 2, my = (p.a[1] + p.b[1]) / 2;
         return svg`<g class="physical-chrome" data-kind="partition-selection">
           ${body
@@ -11657,12 +11667,12 @@ private _renderPhysicalEditorLayer(layer: 'partitions' | 'columns'): TemplateRes
       if (!base) return nothing;
       const c = this.physicalGesture.rotation?.id === base.id
         ? { ...base, angle: this.physicalGesture.rotation.angle } as WallColumnCfg : base;
-      const body = columnBody(c, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm);
+      const body = columnBody(c, RENDER_UNITS_PER_CM);
       if (c.shape !== 'square') return svg`<g class="physical-chrome" data-kind="circle-selection">
         <path class="frame" d=${path(body)}></path>
         <circle class="move-dot" cx=${c.center[0]} cy=${c.center[1]} r=${handleR}></circle>
       </g>`;
-      const size = wallCmToUnits(c.cm, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm);
+      const size = wallCmToUnits(c.cm, RENDER_UNITS_PER_CM);
       const angle = canonicalColumnAngle(c.angle) * Math.PI / 180;
       const ux = Math.sin(angle), uy = -Math.cos(angle);
       const edge = [c.center[0] + ux * size / 2, c.center[1] + uy * size / 2];
@@ -11691,7 +11701,7 @@ private _renderPhysicalEditorLayer(layer: 'partitions' | 'columns'): TemplateRes
     // Clip only the diagnostic strokes, not the physical hit areas. The
     // settled and drag layers can coexist, so each needs its own SVG ids.
     const wallBody = (w: { a: number[]; b: number[]; cm: number }) => {
-      const body = partitionBody(w.a, w.b, w.cm, (g / this.host._cellCm));
+      const body = partitionBody(w.a, w.b, w.cm, RENDER_UNITS_PER_CM);
       if (!body) return [];
       const xs = body.map(p => p[0]), ys = body.map(p => p[1]);
       return [{ ...w, d: path(body), x0: Math.min(...xs), x1: Math.max(...xs),
@@ -11709,11 +11719,11 @@ private _renderPhysicalEditorLayer(layer: 'partitions' | 'columns'): TemplateRes
         if (Math.abs(distance(end)) > 1e-6) return false;
         const along = ((end[0]-w.a[0])*dx + (end[1]-w.a[1])*dy) / length;
         return along >= -1e-6 && along <= length + 1e-6
-          && Math.abs(distance(other)) > wallCmToUnits(w.cm, (g / this.host._cellCm)) / 2;
+          && Math.abs(distance(other)) > wallCmToUnits(w.cm, RENDER_UNITS_PER_CM) / 2;
       };
       return !joins(p.a, p.b) && !joins(p.b, p.a);
     };
-    const contours = (space.wall_columns || []).map(c => path(columnBody(c, (g / this.host._cellCm))));
+    const contours = (space.wall_columns || []).map(c => path(columnBody(c, RENDER_UNITS_PER_CM)));
     const hint = (name: string, masks: string[], lines: string[], stairs: TemplateResult[] = []) => {
       if (!masks.length || (!lines.length && !stairs.length)) return nothing;
       return svg`<defs><clipPath id=${name}>${masks.map(d=>svg`<path d=${d}></path>`)}</clipPath></defs>
@@ -11732,11 +11742,11 @@ private _renderPhysicalEditorLayer(layer: 'partitions' | 'columns'): TemplateRes
 public _renderHiddenWallDiagnosticOverlay(warm = false): TemplateResult {
     if (!this.host._markup && !warm) return svg`` as unknown as TemplateResult;
     const geometry = this._hiddenWallDiagnosticSnapshot().value;
-    const bodies = guard([this.host._floorKey(this.host._space), this.host._cfgEpoch, this.host._cellCm, this.host._gridPitch,
+    const bodies = guard([this.host._floorKey(this.host._space), this.host._cfgEpoch,
       geometry, warm], () => this._renderCoveredBodyHints(warm ? 'settled' : 'live'));
     const chrome = this._renderPhysicalChrome();
     if (!geometry.segments.length) return svg`${bodies}${chrome}` as unknown as TemplateResult;
-    const radius = wallNodeRadius(this.host._cellCm, this.host._gridPitch);
+    const radius = wallNodeRadius();
     return svg`${bodies}${chrome}<g class="hidden-wall-diagnostic" data-hp="hidden-wall-diagnostic"
       data-segment-count=${geometry.segments.length}
       data-endpoint-count=${geometry.endpoints.length}
@@ -11761,7 +11771,7 @@ public _renderPlanSnapOverlay(warm = false): TemplateResult {
     const geometry = this._planSnapGeometrySnapshot().value;
     const active = this.host._activePlanSnapCandidate;
     const conflictKeys = new Set(this.host._activePlanSnapConflicts.map((item) => item.key));
-    const staticRadius = wallNodeRadius(this.host._cellCm, this.host._gridPitch);
+    const staticRadius = wallNodeRadius();
     const activeRadius = staticRadius;
     return svg`<g class="plan-snap-overlay" data-hp="plan-snap-overlay"
       data-segment-count=${geometry.segments.length}
@@ -11805,7 +11815,7 @@ public _syncPlanSnapActiveMarker(candidate: PlanSnapCandidate | null): void {
     marker.setAttribute('data-key', candidate.key);
     marker.setAttribute('cx', String(candidate.point[0]));
     marker.setAttribute('cy', String(candidate.point[1]));
-    marker.setAttribute('r', String(wallNodeRadius(this.host._cellCm, this.host._gridPitch)));
+    marker.setAttribute('r', String(wallNodeRadius()));
   }
 
 public _syncPlanSnapConflictMarkers(conflicts: readonly PlanSnapEndpoint[]): void {
@@ -11827,13 +11837,13 @@ public _planSnapPhysicalSegment(segment: PlanSnapSegment): LinearWallSegment | n
       cm = intervalCmAt(
         space.rooms, this.host._spaceWalls, this.host._openCuts(),
         [segment.a[0], segment.a[1], segment.b[0], segment.b[1]],
-        this.host._wallKeyPitch, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W,
+        this.host._wallKeyPitch, RENDER_UNITS_PER_CM, NORM_W,
       );
     }
     if (!(cm > 0)) return null;
     return {
       a: [...segment.a], b: [...segment.b],
-      halfDepth: wallCmToUnits(cm, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm) / 2,
+      halfDepth: wallCmToUnits(cm, RENDER_UNITS_PER_CM) / 2,
     };
   }
 
@@ -11882,12 +11892,12 @@ public _renderMarkupLayer(vb: number[]): TemplateResult {
             ? [...this.host._wallChainSegmentCms, this.host._closingWallCm ?? undefined]
             : this.host._wallChainSegmentCms,
           drawCm, DRAW_WALL_DEFAULT_CM,
-        ).map((cm) => wallCmToUnits(cm, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm) / 2)
+        ).map((cm) => wallCmToUnits(cm, RENDER_UNITS_PER_CM) / 2)
       : [];
     const previewD = previewPts
       ? drawWallPreviewD(
           previewPts,
-          wallCmToUnits(drawCm!, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm) / 2,
+          wallCmToUnits(drawCm!, RENDER_UNITS_PER_CM) / 2,
           this.host._contourClosed,
           previewHalfDepths,
         )
@@ -11900,7 +11910,7 @@ public _renderMarkupLayer(vb: number[]): TemplateResult {
     const floorView = this.host._planVisibleRect(view);
     const activeControls = !!(this.host._physicalSel || this.host._duplicateColumnId
       || this.physicalGesture.active || this.host._resize.dragging);
-    const staticInputs = [this.host._floorKey(this.host._space), this.host._cellCm, this.host._gridPitch,
+    const staticInputs = [this.host._floorKey(this.host._space),
       this.host._renderPixelsPerUnit(view), this.host._physicalSel?.kind, this.host._physicalSel?.id,
       this.host._duplicateColumnId, activeControls ? this.host._modeSceneRevision : 0];
     return svg`
@@ -11922,7 +11932,7 @@ public _renderMarkupLayer(vb: number[]): TemplateResult {
       ${this.host._tool === 'column' && this.host._cursorPt && this.host._drawWallCm
         ? svg`<path class="physical-drag" d=${(() => {
             const c: WallColumnCfg = { id: 'preview', shape: 'square', center: this.host._cursorPt!, cm: this.host._drawWallCm! };
-            const body = columnBody(c, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm);
+            const body = columnBody(c, RENDER_UNITS_PER_CM);
             return `M ${body.map((p) => `${p[0]} ${p[1]}`).join(' L ')} Z`;
           })()}></path>`
         : nothing}
@@ -11947,7 +11957,7 @@ public _renderMarkupLayer(vb: number[]): TemplateResult {
               ? svg`<polyline class="pathline" points="${this.host._splitSel.pts.map((p) => p.join(',')).join(' ')}"></polyline>`
               : nothing}
             ${this.host._splitSel.pts.map((p, i) => svg`<circle class="vertex ${i === 0 ? 'first' : ''}"
-              cx="${p[0]}" cy="${p[1]}" r="${(g * 1.1 * viewCoordinateBasis(this.host._curSpaceCfg).canonicalToScene)}"></circle>`)}
+              cx="${p[0]}" cy="${p[1]}" r="${(g * 1.1)}"></circle>`)}
             ${this.host._cursorPt
               ? svg`<line class="preview" x1="${this.host._splitSel.pts[this.host._splitSel.pts.length - 1][0]}" y1="${this.host._splitSel.pts[this.host._splitSel.pts.length - 1][1]}"
                   x2="${this.host._cursorPt[0]}" y2="${this.host._cursorPt[1]}"></line>`
@@ -11968,10 +11978,10 @@ public _renderActiveChainInk(): TemplateResult {
             x2="${this.host._cursorPt[0]}" y2="${this.host._cursorPt[1]}" aria-hidden="true"></line>
             ${!this.host._activePlanSnapCandidate && !this.host._activePlanSnapConflicts.length
               ? svg`<circle class="active-vertex" cx="${this.host._cursorPt[0]}" cy="${this.host._cursorPt[1]}"
-                  r="${wallNodeRadius(this.host._cellCm, this.host._gridPitch)}" aria-hidden="true"></circle>` : nothing}`
+                  r="${wallNodeRadius()}" aria-hidden="true"></circle>` : nothing}`
         : nothing}
       ${path.map((p, i) => svg`<circle class="vertex ${i === 0 ? 'first' : ''}"
-        cx="${p[0]}" cy="${p[1]}" r="${(g * 1.1 * viewCoordinateBasis(this.host._curSpaceCfg).canonicalToScene)}"></circle>`)}
+        cx="${p[0]}" cy="${p[1]}" r="${(g * 1.1)}"></circle>`)}
     ` as unknown as TemplateResult;
   }
 
@@ -11991,7 +12001,7 @@ public _renderPartitionDeleteDialog(): TemplateResult {
             'confirm.delete_partition_openings_item', {
               type: this.host._t(`opening.${opening.type}` as I18nKey),
               length: formatLength(
-                (opening.length * NORM_W / this.host._gridPitch) * this.host._cellCm,
+                renderLengthToCm(opening.length * NORM_W),
                 imperial,
               ),
             },

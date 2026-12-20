@@ -11,7 +11,7 @@ import { modelGlbFixture } from './helpers/model-glb-fixture.mjs';
 const { row: glb, bytes: glbBytes } = modelGlbFixture();
 const evidence = process.env.HP_FURNITURE_PLACEMENT_EVIDENCE;
 if (evidence) await mkdir(evidence, { recursive: true });
-const authored = makeStaticWallOpeningsFixture();
+const authored = makeStaticWallOpeningsFixture({ currentFrame: true });
 Object.assign(authored.spaces[0].openings.find(opening => opening.id === 'shared-window'),
   { angle: -90, contact: null, lock: null });
 Object.assign(authored.spaces[0].openings.find(opening => opening.id === 'shared-passage'), { angle: -90 });
@@ -31,7 +31,7 @@ authored.spaces[0].decor = [
   { id: 'cabinet', kind: 'furniture', symbol: 'cabinet_tv', x: .43, y: .41, w: .14, h: .07, angle: 35 },
   { id: 'mounted-tv', kind: 'furniture', symbol: 'tv', x: .68, y: .7, w: .08, h: .04,
     angle: 8, tv_cabinet_id: 'cabinet', elevation_cm: 15, color: '#607d8b', opacity: 1, width_cm: 3.6 },
-];
+].map(({ x, y, w, h, ...shape }) => ({ ...shape, x: x * 5, y: y * 5, w: w * 5, h: h * 5 }));
 const fixture = currentGraphFixture(authored);
 const { page, browser } = await launch({ width: 1280, height: 960 });
 page.setDefaultTimeout(10000);
@@ -147,7 +147,7 @@ try {
   const labelElevation = cm => page.waitForFunction(cm => {
     const card = window.__card, host = card._plan3dHost;
     if (!host?.keepsFullPixels) return false;
-    const elevation = cm / card._cellCm * card._gridPitch;
+    const elevation = cm * (1000 / 240);
     const labels = [...card.renderRoot.querySelectorAll('.roomlabel[data-hp-world]')];
     return labels.length === 2 && labels.every(label => {
       const captions = host.captions.measured.get(label);
@@ -252,7 +252,7 @@ try {
     await page.evaluate(async ({ type, x, y }) => {
       const card = window.__card;
       card._activateOpeningPlacement(type);
-      card._openingClick([x * 1000, y * card._spaceH]);
+      card._openingClick([x * 5000, y * card._spaceH * 5]);
       await card.updateComplete;
     }, { type, x, y });
     assert.equal(await openingHeight.isDisabled(), true);
@@ -334,7 +334,10 @@ try {
     assert.ok(placed, 'desktop placement created an object');
     return placed;
   };
-  const onDesk = await placeDesktop(.418, .365);
+  await page.setViewportSize({ width: 2000, height: 960 });
+  await page.locator('[data-hp="zoom-fit"]:visible').click();
+  await page.waitForFunction(() => !window.__card._cameraTransition.active && !window.__card._modeTransitionBusy);
+  const onDesk = await placeDesktop(2.09, 1.825);
   assert.equal(onDesk.elevation_cm, 96);
   assert.equal((await savedSpace()).decor.find(item => item.id === 'full-computer').elevation_cm, undefined);
   assert.equal(await page.locator('[data-action="decor-place-on"]').count(), 0);
@@ -348,7 +351,7 @@ try {
       mesh.geometry.computeBoundingBox();
       return mesh.geometry.boundingBox.min.y;
     }));
-    return Math.abs(bottom - cm * card._gridPitch / card._cellCm) < 1e-4;
+    return Math.abs(bottom - cm * 1000 / 240) < 1e-4;
   }, { id: onDesk.id, cm: 96 });
   if (evidence) await page.screenshot({ path: join(evidence, 'on-desk-3d.png') });
   await enterMode('decor');
@@ -356,14 +359,14 @@ try {
   await furnitureElevation.fill('92');
   await save(furniture, s => s.decor.find(item => item.id === onDesk.id).elevation_cm === 92,
     'Manual height should still work after an automatic placement');
-  const onFloor = await placeDesktop(.26, .57);
+  const onFloor = await placeDesktop(1.3, 2.85);
   assert.equal(onFloor.elevation_cm, undefined);
   const hit = await page.locator(`path.dfurniturehit[data-id="${onFloor.id}"]:not(.dfurniturefill)`).first().evaluate(path => {
     const { x, y } = path.getPointAtLength(4).matrixTransform(path.getScreenCTM());
     return { x, y };
   });
   const origin = await point(onFloor.x + onFloor.w / 2, onFloor.y + onFloor.h / 2);
-  const destination = await point(.34, .36);
+  const destination = await point(1.7, 1.8);
   await page.keyboard.down('Shift');
   await page.mouse.move(hit.x, hit.y);
   await page.mouse.down();
@@ -385,7 +388,7 @@ try {
   }
   await glbCatalog.locator('[data-model-action="place"]').click();
   await glbCatalog.waitFor({ state: 'hidden' });
-  const glbTarget = await point(.344, .34);
+  const glbTarget = await point(1.72, 1.7);
   await page.keyboard.down('Shift');
   await page.mouse.click(glbTarget.x, glbTarget.y);
   await page.keyboard.up('Shift');
@@ -424,7 +427,7 @@ try {
         return mesh.geometry.boundingBox.min.y;
       });
       return { pose: [shape.x, shape.y, shape.angle], bottom: Math.min(...bottoms),
-        unitsPerCm: card._gridPitch / card._cellCm };
+        unitsPerCm: 1000 / 240 };
     });
   };
   const volumetricBefore = await readVolumetricTv();

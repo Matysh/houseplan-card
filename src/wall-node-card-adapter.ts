@@ -29,7 +29,7 @@ interface NodeCardHost<TState> extends WallNodeWriteHost {
   readonly _haWallNodeAttachApi?: number | null;
   readonly _haPlanGraphApi?: number | null;
   readonly _stageEl: HTMLElement | null;
-  readonly _cellCm: number; readonly _gridPitch: number; readonly _snapCm: number;
+  readonly _snapCm: number;
   readonly _config: { language?: string | null } | undefined;
   readonly renderRoot: HTMLElement | DocumentFragment;
   readonly updateComplete: Promise<boolean>;
@@ -165,7 +165,7 @@ export function createWallNodeEditor<TState extends { nodeMove?: NodeCommandHist
     config: () => host._serverCfg,
     screenPoint: ev => { const p = callbacks.point(ev); return [p[0] / NORM_W, p[1] / NORM_W]; },
     unitsPerPixel,
-    hitRadius: units => wallNodeHitRadius(host._cellCm, host._gridPitch, units * NORM_W) / NORM_W,
+    hitRadius: units => wallNodeHitRadius(units * NORM_W) / NORM_W,
     stage: () => host._stageEl, root: () => host.renderRoot,
     text, toast,
     freezeViewport: () => host._cancelCameraTransition(false, true),

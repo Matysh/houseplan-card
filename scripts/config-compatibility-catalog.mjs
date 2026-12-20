@@ -106,7 +106,7 @@ export const COMPATIBILITY_BRANCHES = Object.freeze([
     [source('src/logic.ts', 'roomGlowOf'), source('custom_components/houseplan/core/config_migrations.py', '_scalars_v1')],
     stable('fb382bfa11d4bf7bbd826c01ae7330757e836b90', 'v1.61.0'), 'v1 room-glow; explicit boolean wins', oldBackend),
   record('decor-width', ['spaces[].decor[].width'], 'width in render units', 'width_cm physical',
-    [source('src/editors/decor/geometry.ts', 'decorStrokeCm/decorStrokeUnits'), source('src/plan-optimizer.ts', 'migrateLosslessly'),
+    [source('src/editors/decor/geometry.ts', 'decorStrokeCm'), source('src/plan-optimizer.ts', 'migrateLosslessly'),
       source('custom_components/houseplan/core/scale_extras.py', '_legacy_style'),
       source('custom_components/houseplan/core/config_migrations.py', '_scalars_v1')],
     stable('29fb9deb43f59f9c2477ae4b11391dc76b0efb15', 'v1.60.0'),

@@ -1,7 +1,8 @@
+import { planLengthFromCm, planLengthToCm } from './physical-coordinates';
 /** Detached opening dialog; nested Done never writes the parent configuration. */
 import type { OpeningCfg, OpeningFeatures, OpeningHost, OpeningLeaf, WindowOpeningFeatures } from './types';
 import { materializeWindowFeatures, usesWindowSections, windowOpeningFeatures } from './opening-features';
-import { isSectionWidth, openingLengthCm, windowLeafLayout } from './window-leaf-layout';
+import { isSectionWidth, windowLeafLayout } from './window-leaf-layout';
 import { canonicalizeNumber } from './coordinate-precision';
 import { spaceOpeningHeightDefault } from './opening-height-defaults';
 import { OPENING_HEIGHT_BOUNDS, OPENING_SILL_BOUNDS, sceneHeightDraftInvalid, type SceneHeightDraftInput } from './editors/scene-height-input';
@@ -52,26 +53,24 @@ export const openingWidthFieldValue = (widthCm: number): string => String(Number
 
 /** Recover grid storage noise only when the old writer would have stored
  * exactly this length for a width in tenths. Real off-grid spans stay exact. */
-export function openingDialogLengthCm(opening: Pick<OpeningCfg, 'type' | 'length' | 'opening_features'>, cellCm: number): number {
-  const scale = openingLengthCm(1, cellCm);
-  const actual = openingLengthCm(opening.length, cellCm);
+export function openingDialogLengthCm(opening: Pick<OpeningCfg, 'type' | 'length' | 'opening_features'>): number {
+  const actual = planLengthToCm(opening.length);
   if (opening.type !== 'window' || (opening.opening_features && opening.opening_features.version !== 1)) return actual;
   const nearest = Number(openingWidthFieldValue(actual));
-  return nearest > 0 && canonicalizeNumber(nearest / scale) === opening.length ? nearest : actual;
+  return nearest > 0 && canonicalizeNumber(planLengthFromCm(nearest)) === opening.length ? nearest : actual;
 }
 
-export function openingDialogNormalizedLength(d: OpeningDialogDraft, previous: OpeningCfg | null | undefined, cellCm: number): number {
-  const scale = openingLengthCm(1, cellCm);
+export function openingDialogNormalizedLength(d: OpeningDialogDraft, previous: OpeningCfg | null | undefined): number {
   if (previous && !d.lengthTouched) {
     // The correction is a consequence of opting in to v2, not of opening
     // the dialog or saving unrelated settings. Its length stays exact after that.
     if (d.type === 'window' && d.openingFeatures?.version === 2 && previous.opening_features?.version !== 2) {
-      const restored = openingDialogLengthCm(previous, cellCm);
-      if (restored !== openingLengthCm(previous.length, cellCm)) return restored / scale;
+      const restored = openingDialogLengthCm(previous);
+      if (restored !== planLengthToCm(previous.length)) return planLengthFromCm(restored);
     }
     return previous.length;
   }
-  return Math.max(20, d.lengthCm) / scale;
+  return planLengthFromCm(Math.max(20, d.lengthCm));
 }
 
 export function openingHeightDraftInvalid(draft: OpeningDialogDraft, field: OpeningVerticalField, imperial: boolean): boolean {

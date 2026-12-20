@@ -1,12 +1,10 @@
-import { CANVAS_LIMIT, GRID_N, GRID_PITCH, NORM_W } from '../../canvas-constants';
+import { planLengthFromCm, planLengthToCm, renderLengthFromCm } from '../../physical-coordinates';
+import { CANVAS_LIMIT, NORM_W } from '../../canvas-constants';
 import { fitInSquare, planRect, PLAN_SCALE_MAX, PLAN_SCALE_MIN } from '../../space-geometry';
 import { normalizeAngle } from '../decor/geometry';
-import { snapToGrid } from '../../logic';
 import { isImageBox, type DecorShape } from '../decor/types';
 import type { Stair } from '../../stairs';
 
-/** Values are physical cm, not normalized storage or screen pixels. */
-export const cmPerNorm = (cellCm: number): number => GRID_N * cellCm;
 export const canonicalPropertiesAngle = (angle: number): number => {
   const value = normalizeAngle(angle);
   return value === -180 ? 180 : value;
@@ -30,12 +28,11 @@ export function decorPropertiesBox(shape: DecorShape, text: TextExtent = { w: 0,
 
 /** Narrow transform: untouched off-grid axes and legacy presentation stay exact. */
 export function patchDecorProperties(
-  shape: DecorShape, field: GeometryField, physical: number, cellCm: number,
+  shape: DecorShape, field: GeometryField, physical: number,
   ratio: number | null = null,
 ): DecorShape | null {
   if (!Number.isFinite(physical)) return null;
-  const factor = cmPerNorm(cellCm), value = physical / factor;
-  if (!(factor > 0)) return null;
+  const value = planLengthFromCm(physical);
   const box = decorPropertiesBox(shape);
   if (field === 'x' || field === 'y') {
     if (Math.abs(value) > CANVAS_LIMIT) return null;
@@ -49,15 +46,14 @@ export function patchDecorProperties(
     return { ...shape, angle: canonicalPropertiesAngle(physical) };
   if (shape.kind === 'line') {
     if (field !== 'length' && field !== 'angle') return null;
-    if (field === 'length' && value * NORM_W < GRID_PITCH) return null;
+    if (field === 'length' && physical < 1) return null;
     const length = field === 'length' ? value : box.w;
     const rad = (field === 'angle' ? canonicalPropertiesAngle(physical) : box.angle) * Math.PI / 180;
-    // Native grid canonicalisation of the vector; its centre is the explicit
-    // panel constraint and must not jump for an off-grid legacy line.
-    const dx = snapToGrid(Math.cos(rad)*length*NORM_W,GRID_PITCH)/NORM_W/2;
-    const dy = snapToGrid(Math.sin(rad)*length*NORM_W,GRID_PITCH)/NORM_W/2;
+    // The vector is physical input. Keep both its exact length and its centre.
+    const dx = Math.cos(rad) * length / 2;
+    const dy = Math.sin(rad) * length / 2;
     const coords = [box.x-dx,box.y-dy,box.x+dx,box.y+dy];
-    if (Math.hypot(dx,dy)*2*NORM_W<GRID_PITCH || coords.some(n=>Math.abs(n)>CANVAS_LIMIT)) return null;
+    if (!(length > 0) || coords.some(n=>Math.abs(n)>CANVAS_LIMIT)) return null;
     return { ...shape, x1: coords[0], y1: coords[1], x2: coords[2], y2: coords[3] };
   }
   if (shape.kind === 'text' || (field !== 'w' && field !== 'h') || !(value > 0)) return null;
@@ -67,12 +63,8 @@ export function patchDecorProperties(
     if (field === 'w') h = w / ratio; else w = h * ratio;
   }
   if (shape.kind === 'rect' || shape.kind === 'ellipse') {
-    // Same size lattice as the existing numeric shape editor. The centre is
-    // an explicit constraint here: do not re-snap its derived top-left.
-    if (field === 'w') w = snapToGrid(w * NORM_W, GRID_PITCH) / NORM_W;
-    else h = snapToGrid(h * NORM_W, GRID_PITCH) / NORM_W;
-    if (w * NORM_W < GRID_PITCH || h * NORM_W < GRID_PITCH) return null;
-  } else if (Math.min(w, h) * factor < 0.1 || Math.max(w, h) * factor > CANVAS_LIMIT * cellCm) return null;
+    if (Math.min(w, h) < planLengthFromCm(1)) return null;
+  } else if (planLengthToCm(Math.min(w, h)) < 0.1 || planLengthToCm(Math.max(w, h)) > CANVAS_LIMIT) return null;
   const x = w === shape.w ? shape.x : box.x - w / 2;
   const y = h === shape.h ? shape.y : box.y - h / 2;
   if ([x, y, x + w, y + h].some(n => Math.abs(n) > CANVAS_LIMIT)) return null;
@@ -80,10 +72,10 @@ export function patchDecorProperties(
 }
 
 /** Stairs use continuous normalized dimensions; target_space_id is never a panel field. */
-export function patchStairProperties(stair: Stair, field: GeometryField, physical: number, cellCm: number): Stair | null {
+export function patchStairProperties(stair: Stair, field: GeometryField, physical: number): Stair | null {
   if (!Number.isFinite(physical)) return null;
   if (field === 'angle') return { ...stair, angle: ((physical % 360) + 360) % 360 };
-  const value = physical / cmPerNorm(cellCm);
+  const value = planLengthFromCm(physical);
   if (field === 'x' || field === 'y') return Math.abs(value) <= CANVAS_LIMIT
     ? { ...stair, [field]: value } : null;
   if (physical < 30 || physical > 10000) return null;
@@ -100,13 +92,13 @@ export interface PropertiesBackdrop {
 
 /** Per-field backdrop patch; a size edit keeps its transformed centre fixed. */
 export function patchBackdropProperties(
-  plan: PropertiesBackdrop, field: GeometryField | 'opacity', value: number, cellCm: number,
+  plan: PropertiesBackdrop, field: GeometryField | 'opacity', value: number,
 ): Partial<PropertiesBackdrop> | null {
   if (!Number.isFinite(value)) return null;
   if (field === 'opacity') return value >= 0 && value <= 1 ? { plan_opacity: value } : null;
   if (field === 'angle') return { plan_angle: canonicalPropertiesAngle(value) };
   const base = fitInSquare(plan.plan_aspect, NORM_W), rect = planRect(plan);
-  const render = value / cmPerNorm(cellCm) * NORM_W;
+  const render = renderLengthFromCm(value);
   if (field === 'x' || field === 'y') {
     const size = field === 'x' ? rect.w : rect.h;
     const offset = (render - size / 2 - base[field]) / NORM_W;

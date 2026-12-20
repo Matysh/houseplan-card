@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  boxCorners, decorStrokeUnits, decorStyleOf, decorStylePatch, normalizeAngle,
+  boxCorners, decorStrokeCm, decorStyleOf, decorStylePatch, normalizeAngle,
   nudgeDecorShape, resizeDecorBox, resizedBoxTopLeft, snapDecorPoint, validDecorDraft,
 } from '../test-build/editors/decor/geometry.js';
 import { CANVAS_LIMIT, GRID_PITCH, GRID_STEP_N, NORM_W } from '../test-build/space-geometry.js';
@@ -10,11 +10,11 @@ const close = (actual, expected, epsilon = 1e-9) =>
   assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`);
 
 test('canonical physical stroke and legacy render stroke remain visually exact', () => {
-  close(decorStrokeUnits({ width_cm: 5 }, 5, 12), 12);
-  close(decorStrokeUnits({ width: 3 }, 5, 12), 3);
+  close(decorStrokeCm({ width_cm: 5 }), 5);
+  close(decorStrokeCm({ width: 3 }), .72);
   const legacy = decorStyleOf({ id: 'r', kind: 'rect', x: 0, y: 0, w: 1, h: 1,
-    color: '#123456', width: 3, fill: true }, 5, 12);
-  close(legacy.widthCm, 1.25);
+    color: '#123456', width: 3, fill: true });
+  close(legacy.widthCm, .72);
   assert.equal(legacy.fillColor, '#123456');
   close(legacy.fillOpacity, 0.25);
 });
@@ -31,8 +31,9 @@ test('#1842 migrated physical styles render and survive an unrelated dialog edit
     const floor = { decor: [line, text] };
     const host = {
       _curSpaceCfg: floor, get _decorList() { return floor.decor; },
-      _cellCm: 1, _gridPitch: GRID_PITCH, _decorH: NORM_W, _decorStyle: {},
+      _sceneUnitsPerCm: GRID_PITCH, _gridPitch: GRID_PITCH, _decorH: NORM_W, _decorStyle: {}, _angleField: value => String(value),
       _t: key => key, requestUpdate() {},
+      _decorTextSizeCm: HouseplanCard.prototype._decorTextSizeCm,
       _decorTextDialog: { id: 't', sizeCm: size_cm, text: 'After' },
       _decorShapeDialog: { id: 'l', kind: 'line', widthCm: width_cm, lengthCm: 24, color: '#123456' },
     };
@@ -99,7 +100,7 @@ test('#1844 numeric dimensions preserve the centre and never round to the moveme
   const host = {
     _curSpaceCfg: floor, get _decorList() { return floor.decor; }, requestUpdate() {},
     _decorH: NORM_W, _snapPitch: 10 * GRID_PITCH, _gridPitch: GRID_PITCH, _cellCm: 1,
-    _decorStyle: {}, _t: key => key,
+    _decorStyle: {}, _t: key => key, _angleField: value => String(value),
   };
   const runtime = Object.assign(Object.create(HouseplanEditorRuntime.prototype), {
     host, _geometrySnapshot() {}, _recordGeometry() {}, _saveConfig() {}, _updateDecorStyle() {},
@@ -121,7 +122,7 @@ test('decor style fallbacks and canonical patch stay inside the persisted schema
     fill: false, fillColor: '#445566', fillOpacity: 0.3,
   };
   const style = decorStyleOf({ id: 'r', kind: 'rect', x: 0, y: 0, w: 1, h: 1,
-    color: 'invalid', opacity: 8, fill: true, fill_color: 'invalid' }, 5, 12, fallback);
+    color: 'invalid', opacity: 8, fill: true, fill_color: 'invalid' }, fallback);
   assert.equal(style.color, fallback.color);
   assert.equal(style.opacity, 1);
   assert.equal(style.fillColor, fallback.color);

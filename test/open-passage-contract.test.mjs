@@ -50,8 +50,8 @@ test('placement preview adds passage-only cut geometry without changing saved sy
   const start = card.indexOf('private _renderOpeningPlacementPreview()');
   const preview = card.slice(start, card.indexOf('private _renderOpenings(', start));
   assert.match(preview, /candidate\.type === 'passage'/);
-  assert.match(preview, /passagePlacementPreviewGeometry\(\s*candidate,\s*\(this\._gridPitch \* 5 \* viewCoordinateBasis\(this\._curSpaceCfg\)\.canonicalToScene\),\s*\)/,
-    'the passage fallback wall depth is derived from the scene projection, not the stored grid');
+  assert.match(preview, /passagePlacementPreviewGeometry\(\s*candidate,\s*renderLengthFromCm\(5\),\s*\)/,
+    'the passage fallback wall depth is derived from the canonical render units');
   assert.equal((preview.match(/class="passage-preview-cut"/g) || []).length, 1);
   assert.equal((preview.match(/class="passage-preview-boundary"/g) || []).length, 1,
     'one mapped template emits exactly two resolved boundary records');

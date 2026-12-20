@@ -1,3 +1,4 @@
+import { planLengthFromCm, renderLengthFromCm, RENDER_UNITS_PER_CM } from '../../physical-coordinates';
 import {parseSurfaceEdit} from '../../furniture-patterns';
 import { planHostOf } from '../../ha-plan-host';
 import { validFinishColor } from '../../model-finishes';
@@ -29,7 +30,7 @@ import { PropertiesFieldController, PropertiesCommandLane, parsePropertiesNumber
 import { propertiesCatalog, resolvePropertiesTarget, type PropertiesTarget, type PropertiesSpace } from './catalog';
 import { propertiesIcon, renderPropertiesSurface, type PropertiesField, type PropertiesSurface } from './surface';
 import { propertiesT, type PropertiesString } from './strings';
-import { canonicalPropertiesAngle, cmPerNorm } from './transforms';
+import { canonicalPropertiesAngle } from './transforms';
 import { openingPropertiesCore, selectOpeningReference, refreshOpeningReference, propertiesOpeningSides, openingPlacementSideLabels } from './physical';
 import { motionOpeningFeatures, validOpeningSectionWidth } from '../../opening-features';
 import { swingDoorPositionInBasis } from '../../opening-symbol-placement';
@@ -328,7 +329,7 @@ export class PropertiesEditor {
       return Math.hypot(point[0] - a[0] - dx * t, point[1] - a[1] - dy * t);
     };
     const hit = space?.wall_segments.map(wall => ({ wall, d: distance(wall.a, wall.b) }))
-      .filter(({ wall, d }) => d <= wall.cm / this.host._cellCm * GRID_PITCH / 2 + this.runtime._cssPxToRender(6))
+      .filter(({ wall, d }) => d <= renderLengthFromCm(wall.cm) / 2 + this.runtime._cssPxToRender(6))
       .sort((a, b) => a.d - b.d || a.wall.id.localeCompare(b.wall.id))[0];
     return hit?.wall.id ?? null;
   }
@@ -427,14 +428,14 @@ export class PropertiesEditor {
     const value = buildOpeningDimensionContext({ rooms: model.rooms, walls: host._spaceWalls,
       openCuts: host._openCuts(), partitions: model.partitions,
       roomOpenings: host._roomWallOpeningInputs(), partitionCuts: this.runtime._partitionOpeningCuts(model),
-      pitch: host._wallKeyPitch, cellCm: host._cellCm, gridPitch: host._gridPitch, coordScale: NORM_W,
+      pitch: host._wallKeyPitch, coordScale: NORM_W,
       epsilon: host._gridPitch * .0002 });
     this.dimensionCache = { key, value }; return value;
   }
   private reference(target: PropertiesTarget | null): OpeningDimension | null {
     if (target?.kind !== 'opening') return null;
     const space = this.host._curSpaceCfg as PropertiesSpace;
-    const core = openingPropertiesCore(target.value, space.partitions ?? [], space.wall_segments ?? [], NORM_W / cmPerNorm(this.host._cellCm));
+    const core = openingPropertiesCore(target.value, space.partitions ?? [], space.wall_segments ?? [], RENDER_UNITS_PER_CM);
     const context = this.dimensionContext(); if (!core || !context) return null;
     if (!this.referenceAttempted) {
       this.referenceAttempted = true;
@@ -450,7 +451,7 @@ export class PropertiesEditor {
     if(frozen===undefined && selected?.kind==='opening' && selected.value.id===opening.id)
       return this.reference({...selected,value:opening});
     const space=this.host._curSpaceCfg as PropertiesSpace;
-    const core=openingPropertiesCore(opening,space.partitions??[],space.wall_segments??[], NORM_W / cmPerNorm(this.host._cellCm));
+    const core=openingPropertiesCore(opening,space.partitions??[],space.wall_segments??[], RENDER_UNITS_PER_CM);
     const context=this.dimensionContext();if(!core||!context)return null;
     if(frozen!==undefined)return frozen?refreshOpeningReference(core,context,frozen):null;
     const ref=selectOpeningReference(core,context);
@@ -462,7 +463,7 @@ export class PropertiesEditor {
   private openingSides(target: PropertiesTarget | null): { labels: [string,string]; fallback: boolean; rooms?: string[] } {
     if (target?.kind !== 'opening') return { labels: [this.t('side_a'),this.t('side_b')], fallback: true };
     const host=this.host, space=host._curSpaceCfg as PropertiesSpace;
-    const core=openingPropertiesCore(target.value,space.partitions??[],space.wall_segments??[], NORM_W / cmPerNorm(host._cellCm));
+    const core=openingPropertiesCore(target.value,space.partitions??[],space.wall_segments??[], RENDER_UNITS_PER_CM);
     const model=host._spaceModel();
     if (!core || !model) return { labels: [this.t('side_a'),this.t('side_b')], fallback: true };
     // The native door arc opens into negative local Y without flip_v, positive with it.
@@ -508,7 +509,7 @@ export class PropertiesEditor {
       }
     }
     return propertiesCatalog(target, {
-      space: host._curSpaceCfg as PropertiesSpace, cellCm: host._cellCm, t: this.t,
+      space: host._curSpaceCfg as PropertiesSpace, t: this.t,
       position: d => { const raw=host._livePos(d),p=host._deviceContacts?.position(d.id,raw)??raw; return { x: p.x / NORM_W, y: p.y / NORM_W }; },
       textBox: shape => host._dtBox?.id === shape.id ? { w: host._dtBox.w / NORM_W, h: host._dtBox.h / NORM_W } : { w: 0, h: 0 },
       fontCm: shape => host._decorTextSizeCm(shape), imageName: id => host._decorAssets.get(id)?.name ?? '',
@@ -618,7 +619,7 @@ export class PropertiesEditor {
     const currentField = this.field(identity, field);
     if (!target || !currentField || currentField.mode) return failure('external_change');
     if (target.kind === 'opening' && field === 'length' && typeof value === 'number'
-      && !validOpeningSectionWidth({ ...target.value, length: value / cmPerNorm(host._cellCm) }, host._cellCm)) {
+      && !validOpeningSectionWidth({ ...target.value, length: planLengthFromCm(value) })) {
       return failure('opening_sections_dont_fit');
     }
     if (target.kind === 'device') return this.commitDevice(identity, target.value, target.marker, field, value, current);
@@ -645,7 +646,7 @@ export class PropertiesEditor {
       const normalized = host._normalizeWalls(walls, openCuts);
       if (normalized.length) host._curSpaceCfg.walls = normalized; else delete host._curSpaceCfg.walls;
       for (const segment of space.wall_segments ?? []) segment.cm = thicknessCmAt(normalized, segment.a, segment.b, GRID_STEP_N, 1);
-    } else if (!patchPropertiesTarget(space, target, field, value, { cellCm: host._cellCm,
+    } else if (!patchPropertiesTarget(space, target, field, value, {
       ratio: this.ratioLocked ? this.ratio : null, openingReference: this.reference(target) })) return failure('geometry_error');
     if (contentFingerprint(previous) === contentFingerprint(host._serverCfg)) return ok;
     name = this.t(target.kind === 'decor-group' ? 'group_style_history' : 'history', { name: this.model(identity).title });
@@ -659,7 +660,7 @@ export class PropertiesEditor {
             : { kind: 'metadata' })) return failure('geometry_error');
     if (target.kind === 'decor' && target.value.kind !== 'image' && ['stroke', 'fill', 'width_cm'].includes(field)) {
       const changed = this.target(identity);
-      if (changed?.kind === 'decor') this.runtime._updateDecorStyle(decorStyleOf(changed.value, host._cellCm, GRID_PITCH, host._decorStyle), true);
+      if (changed?.kind === 'decor') this.runtime._updateDecorStyle(decorStyleOf(changed.value, host._decorStyle), true);
     }
     candidate = this.runtime._prepareConfigCandidate(host._serverCfg!);
     } catch {
@@ -696,7 +697,7 @@ export class PropertiesEditor {
       const before = devicePlacement(host._layout, device.id), raw = host._livePos(device);
       const position=host._deviceContacts?.position(device.id,raw)??raw;
       const after = { x: position.x / NORM_W, y: position.y / NORM_W, s: device.space,
-        [field]: value / (host._cellCm * 240) };
+        [field]: planLengthFromCm(value) };
       host._devicePositionBusy = true;
       try {
         await host._persistDevicePlacement(device.id, after);
@@ -831,7 +832,7 @@ export class PropertiesEditor {
     if (target?.kind === 'column' && drag?.kind === 'column' && drag.id === target.value.id && drag.moved)
       target = { ...target, value: { ...target.value, center: target.value.center.map((n,i)=>n+drag.delta[i]/NORM_W) } };
     const reference = this.reference(target);
-    return renderPropertiesSelection(target, { unitPerPx: this.runtime._cssPxToRender(1), cellCm: this.host._cellCm,
+    return renderPropertiesSelection(target, { unitPerPx: this.runtime._cssPxToRender(1),
       textBox: this.host._dtBox?.id === this.selectedTextId ? this.host._dtBox : null, reference,
       decorGroup: { text: shape => this.groupText.get(shape) },
     });

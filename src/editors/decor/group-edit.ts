@@ -1,4 +1,4 @@
-import { CANVAS_LIMIT, GRID_PITCH } from '../../canvas-constants';
+import { CANVAS_LIMIT } from '../../canvas-constants';
 import { normalizeHexColor } from '../../color-picker';
 import { clamp01, decorStyleOf, DEFAULT_DECOR_STYLE } from './geometry';
 import { decorSelectionMembers, homogeneousDecorKind } from './selection';
@@ -58,9 +58,9 @@ function supports(members: readonly DecorShape[], channel: DecorGroupChannel): b
 }
 
 /** Group fill properties remain meaningful while individual fill flags stay off. */
-function values(shape: DecorShape, channel: DecorGroupChannel, cellCm: number): { color: string | null; opacity: number } {
+function values(shape: DecorShape, channel: DecorGroupChannel): { color: string | null; opacity: number } {
   if (shape.kind === 'image') return { color: null, opacity: clamp01(shape.opacity) };
-  const visual = decorStyleOf(shape, cellCm, GRID_PITCH);
+  const visual = decorStyleOf(shape);
   if (channel === 'stroke') return { color: normalizeHexColor(visual.color)!, opacity: visual.opacity };
   const fillOpacity = shape.kind === 'rect' || shape.kind === 'ellipse'
     ? clamp01(shape.fill_opacity, DEFAULT_DECOR_STYLE.fillOpacity) : DEFAULT_DECOR_STYLE.fillOpacity;
@@ -69,13 +69,13 @@ function values(shape: DecorShape, channel: DecorGroupChannel, cellCm: number): 
 
 /** Mixed channels are null independently; there is no colour/100% seed masquerading as a value. */
 export function decorGroupColorState(
-  members: readonly DecorShape[], channel: DecorGroupChannel, cellCm: number,
+  members: readonly DecorShape[], channel: DecorGroupChannel,
 ): DecorGroupColorState | null {
   if (!supports(members, channel)) return null;
-  const first = values(members[0], channel, cellCm), alphaOnly = members[0].kind === 'image';
+  const first = values(members[0], channel), alphaOnly = members[0].kind === 'image';
   let mixedColor = false, mixedOpacity = false;
   for (const item of members) {
-    const current = values(item, channel, cellCm);
+    const current = values(item, channel);
     mixedColor ||= current.color !== first.color;
     mixedOpacity ||= current.opacity !== first.opacity;
   }
@@ -85,7 +85,7 @@ export function decorGroupColorState(
 
 /** Change only explicitly touched channels, preserving optional-key presence and all foreign data. */
 export function styleDecorSelection(
-  items: readonly DecorShape[], ids: readonly string[], patch: DecorGroupStylePatch, cellCm: number,
+  items: readonly DecorShape[], ids: readonly string[], patch: DecorGroupStylePatch,
 ): DecorGroupResult {
   const members = decorSelectionMembers(items, ids);
   if (!members) return { ok: false, reason: 'selection' };
@@ -100,7 +100,7 @@ export function styleDecorSelection(
   let changed = false;
   for (const item of decor) {
     if (!selected.has(item.id)) continue;
-    const current = values(item, patch.channel, cellCm);
+    const current = values(item, patch.channel);
     if (touchedColor && current.color !== color) {
       if (patch.channel === 'fill' && (item.kind === 'rect' || item.kind === 'ellipse')) item.fill_color = color!;
       else item.color = color!;

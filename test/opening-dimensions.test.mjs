@@ -26,7 +26,7 @@ function context({ rooms = [], walls = [], partitions = [], roomOpenings = [], p
   return buildOpeningDimensionContext({
     rooms, walls, openCuts: [], partitions, roomOpenings, partitionCuts,
     pitch: PITCH, cellCm: CELL_CM, gridPitch: GRID, coordScale: 1, epsilon: 1e-6,
-  });
+  }, 1);
 }
 
 function candidate({

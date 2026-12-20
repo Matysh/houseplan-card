@@ -154,28 +154,27 @@ test('#1669 physical window widths agree with the backend vectors', () => {
 });
 
 test('#1669 display width hides coordinate noise; only an explicit v2 upgrade corrects a matching old span', () => {
-  const cellCm = 20;
-  const original = {...window(), length:.029166667}; // The nine-decimal encoding of 140 cm.
-  const lengthCm = openingDialogLengthCm(original, cellCm);
+  const original = {...window(), length:.583333333}; // The nine-decimal encoding of 140 cm.
+  const lengthCm = openingDialogLengthCm(original);
   assert.equal(lengthCm, 140);
   assert.equal(openingWidthFieldValue(openingLengthCm(.066666667, 5)), '80');
   assert.equal(openingWidthFieldValue(openingLengthCm(.083333333, 5)), '100');
   assert.equal(openingWidthFieldValue(140.2), '140.2');
   const draft = {type:'window', lengthCm, openingFeatures:structuredClone(original.opening_features)};
-  assert.equal(openingDialogNormalizedLength(draft, original, cellCm), original.length);
+  assert.equal(openingDialogNormalizedLength(draft, original), original.length);
   draft.openingFeatures = {version:2,side:'negative',leaves:[
     {id:'door',hinge:'start',door:true,width_cm:60}, {id:'fixed',hinge:'fixed',width_cm:80},
   ]};
   assert.equal(openingWidthDraftInvalid(draft), false);
-  assert.equal(validOpeningSectionWidth({...original, opening_features:draft.openingFeatures}, cellCm), false,
-    'backend would reject the old nine-decimal length when all widths are manual');
+  assert.equal(validOpeningSectionWidth({...original, opening_features:draft.openingFeatures}), true,
+    'canonical coordinates keep this rounded physical width within section precision');
   const saved = {...original, opening_features:draft.openingFeatures,
-    length:openingDialogNormalizedLength(draft, original, cellCm)};
-  assert.equal(saved.length, 140 / (240 * cellCm));
-  assert.equal(validOpeningSectionWidth(saved, cellCm), true);
-  assert.equal(openingDialogNormalizedLength(draft, saved, cellCm), saved.length);
-  const nonTenth = {...original, length:.02917};
-  assert.equal(openingDialogNormalizedLength(draft, nonTenth, cellCm), nonTenth.length,
+    length:openingDialogNormalizedLength(draft, original)};
+  assert.equal(saved.length, 140 / (240));
+  assert.equal(validOpeningSectionWidth(saved), true);
+  assert.equal(openingDialogNormalizedLength(draft, saved), saved.length);
+  const nonTenth = {...original, length:.58337};
+  assert.equal(openingDialogNormalizedLength(draft, nonTenth), nonTenth.length,
     'do not alter a real measurement just because its label is rounded');
 });
 
@@ -205,8 +204,8 @@ test('#1669 v2 validates canonical flags, preserves fixed bindings on round trip
   assert.deepEqual(moving.openings[0].opening_features, reversed.opening_features);
   assert.equal(changeOpeningOrientation(original, 'side', 1), null);
   assert.equal(changeOpeningOrientation(original, 'side', 2)?.opening_features.side, 'positive');
-  assert.equal(validOpeningSectionWidth(original, 2.5), true);
-  assert.equal(validOpeningSectionWidth(original, 2.4), false);
+  assert.equal(validOpeningSectionWidth({ ...original, length: original.length * 2.5 }), true);
+  assert.equal(validOpeningSectionWidth({ ...original, length: original.length * 2.4 }), false);
 
   const visual = resolveOpeningVisual(original, () => ({state:'on'}), 1);
   assert.deepEqual([visual.leaves[1].amount, visual.leaves[1].unknown, visual.leaves[1].sensorDriven], [0, false, false]);

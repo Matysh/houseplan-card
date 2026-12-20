@@ -1,6 +1,7 @@
+import { CM_PER_PLAN_UNIT } from '../../physical-coordinates';
 import type { CatalogItem } from '../../furniture-catalog';
 import { railingSides } from '../../stair-railing-options';
-import { CANVAS_LIMIT, GRID_PITCH, NORM_W } from '../../canvas-constants';
+import { CANVAS_LIMIT, NORM_W } from '../../canvas-constants';
 import { canEditOpeningFeatures, windowOpeningFeatures, motionOpeningFeatures } from '../../opening-features';
 import { effectiveSwingDoorPosition } from '../../opening-symbol-placement';
 import { planRect } from '../../space-geometry';
@@ -14,7 +15,7 @@ import type { PropertiesIdentity } from './controller';
 import type { PropertiesField, PropertiesGroup, PropertiesSurface, PropertiesAction } from './surface';
 import type { PropertiesString } from './strings';
 import type { ModelFinish } from '../../model-finishes';
-import { cmPerNorm, decorPropertiesBox, canonicalPropertiesAngle, type PropertiesBackdrop } from './transforms';
+import { decorPropertiesBox, canonicalPropertiesAngle, type PropertiesBackdrop } from './transforms';
 import { freePartitionEnds, propertiesContourRooms } from './physical';
 import type { OpeningDimension } from '../../opening-dimensions';
 import { furnitureVerticalSize } from '../../furniture-height';
@@ -80,7 +81,7 @@ export function resolvePropertiesTarget(
 }
 
 export interface PropertiesCatalogContext {
-  space: PropertiesSpace; cellCm: number;
+  space: PropertiesSpace;
   t(key: PropertiesString, vars?: Record<string, string | number>): string;
   position(device: DevItem): { x: number; y: number };
   textBox(shape: DecorShape): { w: number; h: number };
@@ -112,7 +113,7 @@ const choice = (key: string, label: PropertiesString, value: string | boolean,
 
 /** All families keep the same three groups; only non-empty type groups exist. */
 export function propertiesCatalog(target: PropertiesTarget | null, context: PropertiesCatalogContext): PropertiesSurface {
-  const { cellCm, t, space } = context, factor = cmPerNorm(cellCm);
+  const { t, space } = context, factor = CM_PER_PLAN_UNIT;
   const finishRows=(slots:readonly ModelFinish[],shape:Extract<DecorShape,{kind:'model3d'|'furniture'}>)=>
     slots.map((slot):PropertiesField=>({key:'surface_'+slot.key,label:('finish_'+slot.key.split('.')[1]) as PropertiesString,
       value:'', control:'material',wide:true,material:{slot,maps:{material_colors:shape.material_colors,
@@ -279,7 +280,7 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
       appearance = appearance.map(field => ({ ...single(field), reason: sameKind ? 'group_single_only' : 'group_incompatible' }));
       if (sameKind && sameKind !== 'image' && sameKind !== 'model3d') appearance[2] = single(disabled('width_cm', 'stroke_width'));
       for (const channel of ['stroke', 'fill'] as const) {
-        const state = decorGroupColorState(members, channel, cellCm);
+        const state = decorGroupColorState(members, channel);
         if (!state) continue;
         const index = channel === 'stroke' ? 0 : 1;
         appearance[index] = { key: channel, label: state.alphaOnly ? 'opacity' : sameKind === 'text' ? 'text_color' : channel,
@@ -299,9 +300,9 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
       const shape = target.value, box = decorPropertiesBox(shape, context.textBox(shape)); kind = shape.kind === 'model3d' ? 'model_3d' : shape.kind;
       position = [numericPos('x', box.x), numericPos('y', box.y)];
       geometry[2] = angle(box.angle);
-      if (shape.kind === 'line') geometry[0] = number('length', 'length', box.w * factor, 'cm', { min: cellCm, max: bounds * 2 });
-      else { geometry[0] = number('w', 'width', box.w * factor, 'cm', { min: shape.kind==='rect'||shape.kind==='ellipse'?cellCm:.1, max: CANVAS_LIMIT * cellCm });
-        geometry[1] = number('h', 'height', box.h * factor, 'cm', { min: shape.kind==='rect'||shape.kind==='ellipse'?cellCm:.1, max: CANVAS_LIMIT * cellCm }); }
+      if (shape.kind === 'line') geometry[0] = number('length', 'length', box.w * factor, 'cm', { min: 1, max: bounds * 2 });
+      else { geometry[0] = number('w', 'width', box.w * factor, 'cm', { min: shape.kind==='rect'||shape.kind==='ellipse'?1:.1, max: CANVAS_LIMIT });
+        geometry[1] = number('h', 'height', box.h * factor, 'cm', { min: shape.kind==='rect'||shape.kind==='ellipse'?1:.1, max: CANVAS_LIMIT }); }
       if (shape.kind === 'text') {
         title = context.textName?.(shape) || t('text');
         geometry[0].mode = geometry[1].mode = 'readonly';
@@ -325,7 +326,7 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
         );
         geometry[0].label = 'length'; geometry[1].label = 'width';
       } else {
-        const visual = decorStyleOf(shape, cellCm, GRID_PITCH);
+        const visual = decorStyleOf(shape);
         appearance[0] = color('stroke', shape.kind === 'text' ? 'text_color' : 'stroke', visual.color, visual.opacity);
         if (shape.kind !== 'text') appearance[2] = number('width_cm', 'stroke_width', visual.widthCm, 'cm', { min: .1, max: 100 });
         if (shape.kind === 'rect' || shape.kind === 'ellipse') appearance[1] = {

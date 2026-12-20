@@ -1,3 +1,4 @@
+import { renderLengthToCm } from '../../physical-coordinates';
 import type { DecorShape, DecorStyle } from './types';
 import { safeStoredColor } from '../../color';
 
@@ -72,52 +73,19 @@ export function validDecorDraft(
   return dx >= minSize && dy >= minSize;
 }
 
-/** Render units represented by a physical number of centimetres. */
-export const decorCmToUnits = (cm: unknown, cellCm: number, gridPitch: number): number => {
-  const n = Number(cm);
-  const cell = Number.isFinite(cellCm) && cellCm > 0 ? cellCm : 5;
-  return Number.isFinite(n) && n > 0 ? (n / cell) * gridPitch : 0;
-};
-
-/** Physical centimetres represented by render units. */
-export const decorUnitsToCm = (units: unknown, cellCm: number, gridPitch: number): number => {
-  const n = Number(units);
-  const cell = Number.isFinite(cellCm) && cellCm > 0 ? cellCm : 5;
-  return Number.isFinite(n) && gridPitch > 0 ? (n / gridPitch) * cell : 0;
-};
-
-/** Canonical width wins; legacy width remains pixel-identical until edited. */
-export const decorStrokeCm = (
-  shape: Pick<DecorShape, 'width_cm' | 'width'> | null | undefined,
-  cellCm: number,
-  gridPitch: number,
-  fallback = DEFAULT_DECOR_STYLE.widthCm,
-): number => {
-  const canonical = Number(shape?.width_cm);
-  if (Number.isFinite(canonical) && canonical > 0) return canonical;
-  const legacy = Number(shape?.width);
-  if (Number.isFinite(legacy) && legacy > 0) return decorUnitsToCm(legacy, cellCm, gridPitch);
-  return fallback;
-};
-
-export const decorStrokeUnits = (
-  shape: Pick<DecorShape, 'width_cm' | 'width'> | null | undefined,
-  cellCm: number,
-  gridPitch: number,
-  fallback = DEFAULT_DECOR_STYLE.widthCm,
-): number => {
-  const canonical = Number(shape?.width_cm);
-  if (Number.isFinite(canonical) && canonical > 0)
-    return decorCmToUnits(canonical, cellCm, gridPitch);
-  const legacy = Number(shape?.width);
-  if (Number.isFinite(legacy) && legacy > 0) return legacy;
-  return decorCmToUnits(fallback, cellCm, gridPitch);
-};
+/** The live scene already uses canonical coordinates. A retained width is a
+ * render length in that scene, with no source scale left to resolve here. */
+export function decorStrokeCm(
+  shape: Pick<DecorShape, 'width_cm' | 'width'> | null | undefined, fallback = DEFAULT_DECOR_STYLE.widthCm,
+): number {
+  const preferred = Number(shape?.width_cm);
+  if (Number.isFinite(preferred) && preferred > 0) return preferred;
+  const retained = Number(shape?.width);
+  return Number.isFinite(retained) && retained > 0 ? renderLengthToCm(retained) : fallback;
+}
 
 export function decorStyleOf(
   shape: DecorShape | null | undefined,
-  cellCm: number,
-  gridPitch: number,
   fallback: DecorStyle = DEFAULT_DECOR_STYLE,
 ): DecorStyle {
   const fillable = shape?.kind === 'rect' || shape?.kind === 'ellipse';
@@ -126,7 +94,7 @@ export function decorStyleOf(
   return {
     color,
     opacity: clamp01(source?.opacity, fallback.opacity),
-    widthCm: decorStrokeCm(shape, cellCm, gridPitch, fallback.widthCm),
+    widthCm: decorStrokeCm(shape, fallback.widthCm),
     fill: fillable ? source?.fill === true : false,
     fillColor: safeStoredColor(source?.fill_color, source?.fill ? color : fallback.fillColor),
     // Legacy fill was hard-coded to 0.25.
@@ -136,7 +104,6 @@ export function decorStyleOf(
   };
 }
 
-/** Canonical persisted style. Legacy `width` is intentionally removed. */
 /**
  * #377: the single conversion point between the persisted settings key
  * `settings.decor_default_style` (snake_case) and the in-memory `DecorStyle`

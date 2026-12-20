@@ -1,4 +1,4 @@
-import { wallCmToUnits } from './wall-thickness';
+import { renderLengthFromCm } from './physical-coordinates';
 import { GRID_VISUAL_REFERENCE_CELL_CM } from './canvas-constants';
 export { GRID_VISUAL_REFERENCE_CELL_CM } from './canvas-constants';
 
@@ -20,27 +20,18 @@ export function gridVisualUnits(baseUnits: number, cellCm: unknown): number {
 
 /** Visible wall node, shared by existing endpoints and a proposed junction.
  * Picking also covers this paint while retaining a screen-space minimum. */
-export function wallNodeRadius(cellCm: number, gridPitch: number): number {
-  return wallCmToUnits(5, (gridPitch / cellCm));
+export function wallNodeRadius(): number {
+  return renderLengthFromCm(5);
 }
 
 /** Node handle/picker radius in SVG units. The 2 CSS px allowance covers its
  * non-scaling stroke and integer contextmenu coordinates (both axes truncate).
  * The full painted edge must remain actionable for either mouse event (#1259). */
-export function wallNodeHitRadius(cellCm: number, gridPitch: number, unitsPerCssPx: number): number {
-  return Math.max(12 * unitsPerCssPx, wallNodeRadius(cellCm, gridPitch) + 2 * unitsPerCssPx);
+export function wallNodeHitRadius(unitsPerCssPx: number): number {
+  return Math.max(12 * unitsPerCssPx, wallNodeRadius() + 2 * unitsPerCssPx);
 }
 
 /** Half-width of the Plan-editor wall-thickness hover strip, in plan units. */
-export function wallThickHoverHalfUnits(
-  cm: number, cellCm: number, gridPitch: number,
-): number {
-  const thicknessCm = Number.isFinite(cm) && cm > 0 ? cm : 0;
-  const normalizedCellCm = Number.isFinite(cellCm) && cellCm > 0
-    ? cellCm
-    : GRID_VISUAL_REFERENCE_CELL_CM;
-  const normalizedPitch = Number.isFinite(gridPitch) && gridPitch > 0 ? gridPitch : 0;
-  return thicknessCm > 0
-    ? wallCmToUnits(thicknessCm, (normalizedPitch / normalizedCellCm)) / 2
-    : normalizedPitch * (7.5 / normalizedCellCm);
+export function wallThickHoverHalfUnits(cm: number): number {
+  return renderLengthFromCm(Number.isFinite(cm) && cm > 0 ? cm / 2 : 7.5);
 }

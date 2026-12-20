@@ -16,24 +16,24 @@ try {
     window.__addRegistryEntity('sensor.kitchen_temperature','kitchen','22.4','demo',{},
       {friendly_name:'Температура на кухне',unit_of_measurement:'°C'});
     await window.__hpTest.setServerConfig(cfg => {
-      cfg.spaces = [{ id: 'properties', title: 'Первый этаж', view_box: [0,0,1,1], cell_cm: 5, rooms: [], wall_segments: [],
-        plan_url:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="gray"/></svg>'),plan_aspect:1,plan_opacity:.7,
-        partitions: [{ id: 'wall', a: [.2,.35], b: [.5,.35], cm: 12 }],
-        wall_columns: [{ id: 'column', shape: 'square', center: [.7,.3], cm: 30, angle: 0 }],
-        openings: [{ id: 'door', type: 'door', x: .3, y: .35, angle: 0, length: .075, host: { kind: 'partition', id: 'wall', t: 1/3 } }],
-        stairs: [{ id: 'stair', kind: 'straight', x: .79, y: .50, angle: 90,
-          length: .18, width: .075, direction: 'forward', height_cm: 250 }],
+      cfg.spaces = [{ id: 'properties', title: 'Первый этаж', view_box: [0,0,5,5], coordinate_version: 1, cell_cm: 1, rooms: [], wall_segments: [],
+        plan_url:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="gray"/></svg>'),plan_aspect:1,plan_scale:5,plan_opacity:.7,
+        partitions: [{ id: 'wall', a: [1,1.75], b: [2.5,1.75], cm: 12 }],
+        wall_columns: [{ id: 'column', shape: 'square', center: [3.5,1.5], cm: 30, angle: 0 }],
+        openings: [{ id: 'door', type: 'door', x: 1.5, y: 1.75, angle: 0, length: .375, host: { kind: 'partition', id: 'wall', t: 1/3 } }],
+        stairs: [{ id: 'stair', kind: 'straight', x: 3.95, y: 2.5, angle: 90,
+          length: .9, width: .375, direction: 'forward', height_cm: 250 }],
         decor: [
-          { id: 'rect', kind: 'rect', x: .15, y: .5, w: .25, h: .125, angle: 15, color: '#718B82', opacity: 1, fill: true, fill_color: '#C4D5CF', fill_opacity: .65, width_cm: 2 },
-          { id: 'text', kind: 'text', x: .5, y: .65, text: 'На кухне {sensor.kitchen_temperature}', color: '#526871', size_cm: 22.5 },
-          { id:'image',kind:'image',x:.5,y:.6,w:.2,h:.1,asset_id:'a'.repeat(64),opacity:.8 },
+          { id: 'rect', kind: 'rect', x: .75, y: 2.5, w: 1.25, h: .625, angle: 15, color: '#718B82', opacity: 1, fill: true, fill_color: '#C4D5CF', fill_opacity: .65, width_cm: 2 },
+          { id: 'text', kind: 'text', x: 2.5, y: 3.25, text: 'На кухне {sensor.kitchen_temperature}', color: '#526871', size_cm: 22.5 },
+          { id:'image',kind:'image',x:2.5,y:3,w:1,h:.5,asset_id:'a'.repeat(64),opacity:.8 },
         ] }];
       cfg.markers = [{ id: 'panel-light', binding: 'virtual', space: 'properties', name: 'Подсветка кухни', icon: 'mdi:lightbulb', size: 1,
         description: 'keep', angle: 0, glow_color: { c: '#123456', bri: null } }];
       return cfg;
     });
     c._commitSpace('properties');
-    await window.__hpTest.setLayout(layout => ({ ...layout, 'panel-light': { s: 'properties', x: .6, y: .222222, k: 1.3 } }));
+    await window.__hpTest.setLayout(layout => ({ ...layout, 'panel-light': { s: 'properties', x: 3, y: 1.11111, k: 1.3 } }));
     await window.__hpTest.setMode('plan');
   });
   await panel.waitFor({ state: 'visible' });
@@ -42,6 +42,7 @@ try {
   check('properties.empty_keeps_three_groups', await panel.locator('.hp-prop-group').count(), 3);
   check('properties.empty_disabled_delete', await panel.locator('.delete').getAttribute('aria-disabled'), 'true');
   await card.locator('[data-hp="zoom-fit"]').click();
+  await card.locator('select[data-field="snap-step"]').selectOption('10');
   await card.locator('[data-hp="partition"][data-id="wall"]').click();
   await page.waitForFunction(() => window.__card.renderRoot.querySelector('.hp-prop-title')?.textContent === 'Независимая стена');
   check('properties.wall_hosted_width_label', await panel.locator('[data-property="cm"] label').innerText(), 'Толщина стены');
@@ -65,8 +66,8 @@ try {
   await panel.locator('[data-property="length"] input').press('Enter');
   await page.waitForFunction(()=>!window.__card._editorRuntime.properties.fields.draft);
   const door=await page.evaluate(async()=>(await window.__card.hass.callWS({type:'houseplan/config/get'})).config.spaces.find(s=>s.id==='properties').openings[0]);
-  check('properties.opening_width_keeps_centre',Math.abs(door.x-.3)<1e-9);
-  check('properties.opening_width_saved',Math.abs(door.length-80/1200)<1e-9);
+  check('properties.opening_width_keeps_centre',Math.abs(door.x-1.5)<1e-9);
+  check('properties.opening_width_saved',Math.abs(door.length-80/240)<1e-9);
   await card.locator('[data-hp="wall-column"][data-id="column"]').click();
   check('properties.column_selected',await panel.locator('.hp-prop-title').innerText(),'Колонна');
   await panel.locator('[data-property="shape"] button').last().click();
@@ -86,11 +87,11 @@ try {
   check('properties.device_single_select', await panel.locator('.hp-prop-title').innerText(), 'Подсветка кухни');
   check('properties.single_click_no_dialog', await card.locator('hp-dialog[data-kind="marker"]').count(), 0);
   const x = panel.locator('[data-property="x"] input');
-  await x.fill('800'); await x.press('Enter');
+  await x.fill('123'); await x.press('Enter');
   await page.waitForFunction(() => !window.__card._editorRuntime.properties.fields.draft);
   const position = await page.evaluate(async () => (await window.__card.hass.callWS({ type: 'houseplan/layout/get' })).layout['panel-light']);
-  check('properties.device_x', Math.abs(position.x - 800/1200) < 1e-6);
-  check('properties.device_untouched_y', position.y, .222222);
+  check('properties.device_x', Math.abs(position.x - 123/240) < 1e-6);
+  check('properties.device_untouched_y', position.y, 1.11111);
   check('properties.device_layout_sibling', position.k, 1.3);
   const scale = panel.locator('[data-property="size"] input');
   await scale.fill('120'); await scale.press('Enter');
@@ -107,7 +108,7 @@ try {
   await panel.locator('[data-property="w"] input').press('Enter');
   await page.waitForFunction(() => !window.__card._editorRuntime.properties.fields.draft);
   const rect = await page.evaluate(async () => (await window.__card.hass.callWS({ type: 'houseplan/config/get' })).config.spaces.find(s=>s.id==='properties').decor.find(s=>s.id==='rect'));
-  check('properties.decor_centre_preserved', Math.abs(rect.x + rect.w/2 - .275) < 1e-12);
+  check('properties.decor_centre_preserved', Math.abs(rect.x + rect.w/2 - 1.375) < 1e-12);
   check('properties.decor_fill_unchanged', rect.fill_opacity, .65);
   check('properties.fill_swatch_solid',await panel.locator('[data-property="fill"] hp-color-opacity').evaluate(el=>{
     const trigger=el.shadowRoot.querySelector('.trigger'),swatch=el.shadowRoot.querySelector('.swatch');
@@ -152,10 +153,10 @@ try {
   await select('decor','image','image');await finishField('w',360);
   let image=(await savedSpace()).decor.find(s=>s.id==='image');
   check('properties.image_ratio',Math.abs(image.w/image.h-2)<1e-12);
-  check('properties.image_centre',Math.abs(image.x+image.w/2-.6)<1e-12);
+  check('properties.image_centre',Math.abs(image.x+image.w/2-3)<1e-12);
   await panel.locator('[data-property="ratio"] button').click();await finishField('w',480);
   image=(await savedSpace()).decor.find(s=>s.id==='image');
-  check('properties.image_unlocked_preserves_height',image.h,.15);
+  check('properties.image_unlocked_preserves_height',image.h,.75);
   await select('decor','text','text');
   const text=panel.locator('textarea');await text.fill('На кухне ');
   await panel.locator('.hp-prop-variable').click();

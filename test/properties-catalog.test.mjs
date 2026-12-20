@@ -13,7 +13,7 @@ const space = { id: 'one', title: 'Floor', plan_url: '/plan.png', plan_aspect: 1
 };
 const marker = { id: 'marker', binding: 'virtual', space: 'one', angle: 356, size: 1.5 };
 const device = { id: 'marker', name: 'My lamp', space: 'one', marker, bindingKind: 'virtual', entities: [], icon: 'mdi:lamp' };
-const context = { space, cellCm: 5, t: (key,values) => propertiesT('en',key,values),
+const context = { space, t: (key,values) => propertiesT('en',key,values),
   position: () => ({ x: .4, y: .2 }), textBox: () => ({ w:.2,h:.02 }), fontCm: () => 10,
   imageName: () => 'Picture.png', openingReference: { distance: 100, source: 'host-end' },
   openingSides: ['A', 'B'], ratioLocked: true };
@@ -83,7 +83,7 @@ test('#931 column, stair and all opening variants expose only applicable control
   const straight=fields(model({kind:'stair',value:space.stairs[0]}));
   assert.equal(straight.length.min,30); assert.equal(straight.length.max,10000); assert.equal(straight.stroke_width.mode,'disabled');
   const spiral=fields(model({kind:'stair',value:{...space.stairs[0],kind:'spiral',radius:.1,direction:'clockwise'}}));
-  assert.equal(spiral.radius.value,120); assert.equal(spiral.h.mode,'disabled');
+  assert.equal(spiral.radius.value,24); assert.equal(spiral.h.mode,'disabled');
 });
 
 test('#931 device legacy angle stays visible; disabled HA device has no editable geometry and no new colour fields', () => {
@@ -96,7 +96,7 @@ test('#931 device legacy angle stays visible; disabled HA device has no editable
 
 test('#931 bound and orphan strips keep geometry readonly and contextual actions honest', () => {
   const bound=model({kind:'led',value:space.led_strips[0],device});
-  assert.equal(fields(bound).length.mode,'readonly'); assert.equal(fields(bound).length.value,360);
+  assert.equal(fields(bound).length.mode,'readonly'); assert.equal(fields(bound).length.value,72);
   assert.deepEqual(bound.actions.map(a=>a.key),['copy','display_device']);
   const orphan=model({kind:'led',value:{...space.led_strips[0],marker:null}});
   assert.ok(orphan.actions.every(a=>a.disabled==='orphan_strip_reason'));
@@ -107,7 +107,7 @@ test('#931 decor family matrix, local image ratio and transformed backdrop centr
   const common={id:'d',x:.1,y:.2,w:.3,h:.4,angle:15};
   for(const kind of ['rect','ellipse','furniture','image']) {
     const f=fields(model({kind:'decor',value:{...common,kind,symbol:'sofa',asset_id:'asset'}}));
-    assert.equal(f.x.value,300); assert.equal(f.y.value,480); assert.equal(f.w.mode,undefined);
+    assert.equal(f.x.value,60); assert.equal(f.y.value,96); assert.equal(f.w.mode,undefined);
     if(kind==='image') { assert.ok(f.ratio); assert.equal(f.opacity.value,100); assert.equal(f.stroke.mode,'disabled'); }
     if(kind==='furniture') { assert.ok(f.flip_h); assert.equal(f.fill.mode,'disabled'); }
     if(kind==='rect'||kind==='ellipse') assert.equal(f.fill.value.noFill,true);
@@ -115,9 +115,9 @@ test('#931 decor family matrix, local image ratio and transformed backdrop centr
   const text=fields(model({kind:'decor',value:space.decor[0]}));
   assert.equal(text.w.mode,'readonly'); assert.equal(text.text.control,'text'); assert.equal(text.size_cm.max,2000);
   const line=fields(model({kind:'decor',value:{id:'line',kind:'line',x1:0,y1:0,x2:.2,y2:0}}));
-  assert.equal(line.length.value,240); assert.equal(line.h.mode,'disabled'); assert.equal(line.line_style.control,'select');
+  assert.equal(line.length.value,48); assert.equal(line.h.mode,'disabled'); assert.equal(line.line_style.control,'select');
   const backdrop=model({kind:'backdrop',value:{...space,plan_x:.1,plan_scale_x:2,plan_opacity:0}});
-  assert.equal(fields(backdrop).x.value,1320); assert.equal(fields(backdrop).opacity.value,0);
+  assert.equal(fields(backdrop).x.value,264); assert.equal(fields(backdrop).opacity.value,0);
   assert.equal(backdrop.actions[0].disabled,'backdrop_delete_reason');
 });
 

@@ -9,7 +9,7 @@ import {
   furniturePlanScreenScale, furnitureStrokePx,
   resizeFurnitureTransform, furnitureRotationAngle, furnitureRenderTransform,
   furnitureSignedFieldCm, furnitureSignedFieldValue,
-  cmToNorm, normToCm, clampFurnSize, clampFurnCm,
+  clampFurnSize, clampFurnCm,
   FURN_MIN_N, FURN_MIN_CM, FURN_MAX_CM,
 } from '../test-build/furniture.js';
 import {
@@ -135,24 +135,6 @@ test('an unknown symbol is data, not a crash', () => {
 
 // --------------------------- centimetres <-> canvas -------------------------
 
-test('cmToNorm goes through cell_cm: one cell of the grid is cell_cm centimetres', () => {
-  // a 220 cm sofa on a 5 cm/cell plan is 44 cells; the canvas has GRID_N cells
-  closeTo(cmToNorm(220, 5), 44 / GRID_N, 1e-12);
-  // …and the same sofa on a 10 cm/cell plan is HALF the canvas fraction
-  closeTo(cmToNorm(220, 10), 22 / GRID_N, 1e-12);
-  // the render-unit form the card actually uses
-  closeTo(cmToNorm(220, 5) * NORM_W, (220 / 5) * GRID_PITCH, 1e-9);
-});
-
-test('normToCm is its inverse, and a missing cell_cm defaults to 5', () => {
-  for (const cm of [1, 45, 220, 10000]) {
-    closeTo(normToCm(cmToNorm(cm, 5), 5), cm, 1e-9);
-    closeTo(normToCm(cmToNorm(cm, 12.5), 12.5), cm, 1e-9);
-  }
-  closeTo(cmToNorm(100, 0), cmToNorm(100, 5), 1e-12);
-  closeTo(cmToNorm(100, NaN), cmToNorm(100, 5), 1e-12);
-});
-
 test('sizes are clamped, not trusted', () => {
   assert.equal(clampFurnSize(NaN), FURN_MIN_N);
   assert.equal(clampFurnSize(-3), FURN_MIN_N);
@@ -229,15 +211,15 @@ test('furniture stroke layout fallbacks are finite and recover on measured layou
 // One 400x300 room in the render-space units used by the card.
 const ROOM = { id: 'r', poly: [[100, 100], [500, 100], [500, 400], [100, 400]] };
 const roomSurfaces = (rooms, walls = [], openCuts = []) => roomFurnitureWallSurfaces(
-  rooms, walls, openCuts, GRID_STEP_N, 5, GRID_PITCH, NORM_W,
+  rooms, walls, openCuts, GRID_STEP_N, NORM_W,
 );
 const ZERO_SURFACES = roomSurfaces([ROOM]);
 const thickTopWalls = (cm) => setWallThickness(
   [], ROOM.poly[0], ROOM.poly[1], cm, GRID_STEP_N, NORM_W,
 );
 const THICK_SURFACES = roomSurfaces([ROOM], thickTopWalls(20));
-const HALF_10 = wallCmToUnits(10, (GRID_PITCH / 5)) / 2;
-const HALF_20 = wallCmToUnits(20, (GRID_PITCH / 5)) / 2;
+const HALF_10 = wallCmToUnits(10, GRID_PITCH) / 2;
+const HALF_20 = wallCmToUnits(20, GRID_PITCH) / 2;
 const TOP_20 = 100 + HALF_20;
 
 test('the magnet presses the BACK edge onto the wall and turns the piece to it', () => {
@@ -266,11 +248,11 @@ test('an exterior wall exposes both physical faces and keeps furniture on the in
 });
 
 test('new exact-axis exterior placement defaults inside while drag preserves either side', () => {
-  const placed = snapFurnitureToWall(300, 100, 90, THICK_SURFACES, 30);
+  const placed = snapFurnitureToWall(300, 100, 90, THICK_SURFACES, 60);
   closeTo(placed.angle, 0);
   closeTo(placed.cy, TOP_20 + 45);
   const keepOutside = snapFurnitureToWall(
-    300, 100, 90, [...THICK_SURFACES].reverse(), 30, 0, [300, 100], [0, -1],
+    300, 100, 90, [...THICK_SURFACES].reverse(), 60, 0, [300, 100], [0, -1],
   );
   closeTo(Math.abs(keepOutside.angle), 180);
   closeTo(keepOutside.cy, 100 - HALF_20 - 45);
@@ -318,12 +300,12 @@ test('a shared thick wall selects the intent side and exact-axis drag preserves 
     && Math.abs(surface.axisB[0] - 300) < 1e-9);
   assert.equal(shared.length, 2, 'a shared atom already has one room-facing face per room');
   assert.ok(shared.every((surface) => surface.roomSide === undefined));
-  const left = snapFurnitureToWall(280, 250, 60, surfaces, 30);
-  const right = snapFurnitureToWall(320, 250, 60, surfaces, 30);
+  const left = snapFurnitureToWall(250, 250, 60, surfaces, 30);
+  const right = snapFurnitureToWall(350, 250, 60, surfaces, 30);
   closeTo(left.cx, 300 - HALF_20 - 30);
   closeTo(right.cx, 300 + HALF_20 + 30);
-  closeTo(left.dist, 20 - HALF_20);
-  closeTo(right.dist, 20 - HALF_20);
+  closeTo(left.dist, 50 - HALF_20);
+  closeTo(right.dist, 50 - HALF_20);
 
   // The higher-level decor snap may move the placement point onto the axis;
   // the untouched pointer still owns the requested room side.
@@ -333,11 +315,11 @@ test('a shared thick wall selects the intent side and exact-axis drag preserves 
   closeTo(snappedPointKeepsIntent.cx, 300 + HALF_20 + 30);
 
   const keepRight = snapFurnitureToWall(
-    300, 250, 60, surfaces, 30, 0, [300, 250], [1, 0],
+    300, 250, 60, surfaces, 60, 0, [300, 250], [1, 0],
   );
   closeTo(keepRight.cx, 300 + HALF_20 + 30);
   const keepLeft = snapFurnitureToWall(
-    300, 250, 60, [...surfaces].reverse(), 30, 0, [300, 250], [-1, 0],
+    300, 250, 60, [...surfaces].reverse(), 60, 0, [300, 250], [-1, 0],
   );
   closeTo(keepLeft.cx, 300 - HALF_20 - 30);
 });
@@ -386,7 +368,7 @@ test('new exact-axis placement is stable across room order, winding and surface 
   const snaps = variants.flatMap((rooms) => {
     const surfaces = roomSurfaces(rooms, walls);
     return [surfaces, [...surfaces].reverse()].map((input) =>
-      snapFurnitureToWall(300, 250, 60, input, 30));
+      snapFurnitureToWall(300, 250, 60, input, 60));
   });
   for (const snap of snaps.slice(1)) {
     closeTo(snap.cx, snaps[0].cx);
@@ -470,8 +452,6 @@ test('runtime wall surfaces are built once per geometry epoch', () => {
   let builds = 0;
   const source = {
     _cfgEpoch: 1,
-    _cellCm: 5,
-    _gridPitch: GRID_PITCH,
     _wallKeyPitch: GRID_STEP_N,
     _spaceWalls: thickTopWalls(20),
     _spaceModel: () => ({ id: 'cache-room', rooms: [ROOM] }),
@@ -498,7 +478,7 @@ test('#1844 the step changes travel along a wall, not depth, contact or a finite
   const input = {
     symbol: 'sofa', widthCm: 180, depthCm: 90, canvasW: 1000, canvasH: 1000,
     point: [100, 100], intentPoint: [112, 123], walls: [face], wallReach: 10,
-    gridPitch: GRID_PITCH, cellCm: 1,
+    gridPitch: GRID_PITCH,
   };
   for (const step of [1, 10, .1, 2.54]) {
     const placed = resolveFurniturePlacement({ ...input, snapPitch: step });
@@ -517,7 +497,7 @@ test('preview and commit share one deterministic furniture placement resolver', 
     symbol: 'sofa', widthCm: 180, depthCm: 90,
     point: [300, TOP_20], canvasW: 1000, canvasH: 1000,
     intentPoint: [300, TOP_20],
-    cellCm: 5, gridPitch: GRID_PITCH, walls: THICK_SURFACES,
+    gridPitch: GRID_PITCH, walls: THICK_SURFACES,
     wallReach: 30,
   };
   const preview = resolveFurniturePlacement(input);
@@ -534,7 +514,7 @@ test('the shared placement resolver supports Shift/free, canvas guards and unkno
     symbol: 'sofa', widthCm: 180, depthCm: 90,
     point: [300, TOP_20], canvasW: 1000, canvasH: 1000,
     intentPoint: [300, TOP_20],
-    cellCm: 5, gridPitch: GRID_PITCH, walls: THICK_SURFACES,
+    gridPitch: GRID_PITCH, walls: THICK_SURFACES,
     wallReach: 30,
   };
   const free = resolveFurniturePlacement({ ...base, free: true });

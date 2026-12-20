@@ -23,6 +23,7 @@ await page.exposeFunction('__stairHistoryNative', async action => {
   } else if (action.kind === 'key') await page.keyboard.press(action.key);
   else throw new Error('Unknown native stair-history action');
 });
+await page.exposeFunction('__stairCanonicalFixture', config => commitWallSegmentModel(config).config);
 const out = await page.evaluate(async () => {
   const card = window.__card;
   const hp = window.__hpTest;
@@ -121,9 +122,9 @@ const out = await page.evaluate(async () => {
     const upper = Math.max(1, Math.ceil(cm / 30));
     return Math.abs(cm / upper - 30) <= Math.abs(cm / lower - 30) ? upper : lower;
   };
-  const physicalTreads = (stair, cellCm) => (stair.kind === 'straight'
-    ? intervals(stair.length * cellCm * 240) - 1
-    : intervals(Math.PI * 2 * (stair.radius * 2 / 3) * cellCm * 240));
+  const physicalTreads = (stair) => (stair.kind === 'straight'
+    ? intervals(stair.length * 240) - 1
+    : intervals(Math.PI * 2 * (stair.radius * 2 / 3) * 240));
   const treadsAreOnePath = (id, trapezoids, layer) => {
     const node = stairNode(id);
     const stair = stairs().find((item) => item.id === id);
@@ -135,7 +136,7 @@ const out = await page.evaluate(async () => {
       && count('.hp-stair-tread') === 1 && count('.hp-stair-trapezoid') === trapezoids
       && count('.hp-stair-arrow') === 1 && count('.hp-stair-outline') === 1
       && count('.hp-stair-hit') === 1
-      && subpaths > 0 && subpaths === physicalTreads(stair, spaceCfg('f1').cell_cm);
+      && subpaths > 0 && subpaths === physicalTreads(stair);
   };
   const closeTo = (a, b, tolerance = 1e-5) => Math.abs(a - b) <= tolerance;
   const pathClose = (a, b, tolerance = 1e-5) => {
@@ -156,38 +157,46 @@ const out = await page.evaluate(async () => {
   const result = {};
   let dialog;
 
-  await hp.setServerConfig((config) => {
+  // Keep the 12 m fixture footprint in the current 240 cm coordinate frame.
+  const fixtureScale = 5;
+  const fixturePoint = ([x, y]) => [x * fixtureScale, y * fixtureScale];
+  const currentFixture = (config => {
     for (const space of config.spaces) delete space.stairs;
     const first = config.spaces.find((space) => space.id === 'f1');
-    // Keep the scale explicit: this witness must prove a 20 cm physical face,
-    // not inherit whichever default a fixture migration happens to exercise.
-    first.cell_cm = 5;
+    first.coordinate_version = 1;
+    first.cell_cm = 1;
+    first.rooms = first.rooms.map(room => ({ ...room, poly: room.poly.map(fixturePoint) }));
+    first.view_box = [0, 0, fixtureScale, fixtureScale];
+    first.plan_scale_x = fixtureScale;
+    first.plan_scale_y = fixtureScale;
+    first.plan_y = Number(((1 - 1 / first.plan_aspect) * (fixtureScale - 1) / 2).toFixed(9));
     // The partition sits well away from the r1/r4 room boundary (y = 0.58):
     // the #676 magnet measures from the stair's own side, and the nearest
     // parallel face wins, so the fixture must not put two faces within reach.
     first.partitions = [...(first.partitions || []), {
-      id: 'stair-smoke-wall', a: [0.15, 0.65], b: [0.85, 0.65], cm: 20,
+      id: 'stair-smoke-wall', a: fixturePoint([0.15, 0.65]), b: fixturePoint([0.85, 0.65]), cm: 20,
     }];
     return config;
-  });
+  })(structuredClone(card._serverCfg));
+  await hp.setServerConfig(await window.__stairCanonicalFixture(currentFixture));
   await hp.switchSpace('f1');
   await hp.setMode('plan');
   await settleCamera();
 
   result.straightToolExists = await chooseStair('straight');
-  // A default stair centred at 680 has its upper side at 638.3: 20 units below
-  // the partition's lower face (658.3), within the 25-unit reach but not flush
+  // The default stair's upper side starts 20 render units below the
+  // partition face, inside the 25-unit reach but not already flush
   // (#676 К3 measures from the side). The exposed side of the body is the only
   // candidate: the face hidden inside the masonry never pulls the stair up.
-  await clickPlan([400, 680]);
+  await clickPlan([2000, 3520]);
   const straight = stairs().find((stair) => stair.kind === 'straight');
   result.straightCreatedOnlyOnCurrentFloor = !!straight && stairs('garden').length === 0;
   result.wallMagnetUsesPhysicalFace = !!straight
-    && closeTo(straight.y * 1000 - 650, straight.width * 500 + (20 / 5) * (1000 / 240) / 2, 0.01)
+    && closeTo(straight.y * 1000 - 3250, straight.width * 500 + 20 * (1000 / 240) / 2, 0.01)
     && closeTo(axisAngleDistance(straight.angle), 0);
 
   result.spiralToolExists = await chooseStair('spiral');
-  await clickPlan([580, straight.y * 1000]);
+  await clickPlan([2890, straight.y * 1000]);
   const spiral = stairs().find((stair) => stair.kind === 'spiral');
   result.spiralCreated = !!spiral && stairs().length === 2;
   result.stairMagnetTouchesOtherFootprint = !!straight && !!spiral
@@ -237,33 +246,33 @@ const out = await page.evaluate(async () => {
   // draft is visible while the pointer is down; a spiral takes the square.
   await chooseStair('straight');
   const drawnBefore = stairs().length;
-  // Room r1 spans x 40–550, y 140–580: every drawn side stays farther than
+  // Room r1 spans x 200–2750, y 700–2900: every drawn side stays farther than
   // the magnet reach from its walls, so the drawn size is exactly the drag.
-  pointer(stage(), 'pointerdown', [200, 300], 6650);
-  pointer(stage(), 'pointermove', [260, 280], 6650);
+  pointer(stage(), 'pointerdown', fixturePoint([200, 300]), 6650);
+  pointer(stage(), 'pointermove', fixturePoint([260, 280]), 6650);
   await settled();
   result.draftIsVisibleWhileDrawing = !!root().querySelector('.hp-stair.draft')
     && !!frame() && stairs().length === drawnBefore;
-  pointer(stage(), 'pointermove', [200 + 150, 300 - 50], 6650);
-  pointer(stage(), 'pointerup', [200 + 150, 300 - 50], 6650);
+  pointer(stage(), 'pointermove', fixturePoint([200 + 150, 300 - 50]), 6650);
+  pointer(stage(), 'pointerup', fixturePoint([200 + 150, 300 - 50]), 6650);
   clickOn(stage());
   await settled();
   const drawn = stairs().filter((stair) => stair.kind === 'straight').pop();
   result.dragDrawsTheDrawnSize = stairs().length === drawnBefore + 1 && !!drawn
-    && closeTo(drawn.length * 1000, 150, 0.01) && closeTo(drawn.width * 1000, 50, 0.01)
+    && closeTo(drawn.length * 1000, 750, 0.01) && closeTo(drawn.width * 1000, 250, 0.01)
     && drawn.angle === 0 && drawn.direction === 'forward'
-    && closeTo(drawn.x * 1000, 275, 0.01) && closeTo(drawn.y * 1000, 275, 0.01)
+    && closeTo(drawn.x * 1000, 1375, 0.01) && closeTo(drawn.y * 1000, 1375, 0.01)
     && !root().querySelector('.hp-stair.draft');
-  await dragStage([300, 500], [320, 300], 6651);
+  await dragStage(fixturePoint([300, 500]), fixturePoint([320, 300]), 6651);
   const drawnUp = stairs().filter((stair) => stair.kind === 'straight').pop();
   result.dragUpwardRisesUpward = !!drawnUp && drawnUp.angle === 270
-    && closeTo(drawnUp.length * 1000, 200, 0.01)
-    && closeTo(drawnUp.width * 1000, (30 / 5) * (1000 / 240), 0.01);
+    && closeTo(drawnUp.length * 1000, 1000, 0.01)
+    && closeTo(drawnUp.width * 1000, 30 * (1000 / 240), 0.01);
   await chooseStair('spiral');
-  await dragStage([700, 300], [760, 340], 6652);
+  await dragStage(fixturePoint([700, 300]), fixturePoint([760, 340]), 6652);
   const drawnRound = stairs().filter((stair) => stair.kind === 'spiral').pop();
-  result.dragDrawsTheSpiralSquare = !!drawnRound && closeTo(drawnRound.radius * 1000, 30, 0.01)
-    && closeTo(drawnRound.x * 1000, 730, 0.01) && closeTo(drawnRound.y * 1000, 330, 0.01);
+  result.dragDrawsTheSpiralSquare = !!drawnRound && closeTo(drawnRound.radius * 1000, 150, 0.01)
+    && closeTo(drawnRound.x * 1000, 3650, 0.01) && closeTo(drawnRound.y * 1000, 1650, 0.01);
   // The stairs drawn here are not part of the rest of the scenario.
   await hp.setServerConfig((config) => {
     const first = config.spaces.find((space) => space.id === 'f1');
@@ -287,6 +296,8 @@ const out = await page.evaluate(async () => {
     record: structuredClone(stairs().find(stair => stair.id === straight.id)),
     count: stairs().length, carrier: stairCarrier(),
   });
+  root().querySelector('[data-hp="zoom-fit"]')?.click();
+  await settleCamera();
   const stairMoveBefore = stairHistoryState();
   const start = { x: straight.x, y: straight.y };
   const stairScreenPoint = (x, y) => {
@@ -297,7 +308,7 @@ const out = await page.evaluate(async () => {
   await settled();
   await window.__stairHistoryNative({ kind: 'move',
     from: stairScreenPoint(start.x * 1000, start.y * 1000),
-    to: stairScreenPoint(start.x * 1000 - 180, start.y * 1000 - 170) });
+    to: stairScreenPoint(start.x * 1000 - 900, start.y * 1000 - 850) });
   await settled();
   const moveAckIdle = await writesIdle();
   const moved = structuredClone(stairs().find((stair) => stair.id === straight.id));
@@ -853,7 +864,7 @@ if (focusProbe) {
 // #1098: actual native capture, thirty moves, and an HA tick while held.
 const liveStart=await page.evaluate(async()=>{
  const c=window.__card,hp=window.__hpTest;
- await hp.setMode('view');await hp.setServerConfig(old=>({...old,spaces:[{id:'live1098',title:'Live',cell_cm:5,
+ await hp.setMode('view');await hp.setServerConfig(old=>({...old,spaces:[{id:'live1098',title:'Live',coordinate_version:1,cell_cm:1,
   rooms:[{id:'r',poly:[[.1,.1],[.9,.1],[.9,.9],[.1,.9]]}],wall_segments:[],partitions:[{id:'live-masonry',a:[.2,.6],b:[.6,.6],cm:15}],
   stairs:[{id:'live-stair',kind:'straight',x:.4,y:.4,angle:0,direction:'forward',length:.2,width:.1}]}],markers:[]}));
  await hp.setLayout({});await hp.setMode('plan');await hp.setTool('select');
@@ -899,13 +910,13 @@ Object.assign(out,await page.evaluate(async()=>{
 // #1100: an independent complete current model, after the legacy scenarios.
 // Canonicalization is fixture preparation; native input owns the measured edit/history.
 const historyRooms = [
-  { id: 'history-left', poly: [[.1,.1],[.5,.1],[.5,.9],[.1,.9]] },
-  { id: 'history-right', poly: [[.5,.1],[.9,.1],[.9,.9],[.5,.9]] },
+  { id: 'history-left', poly: [[.5,.5],[2.5,.5],[2.5,4.5],[.5,4.5]] },
+  { id: 'history-right', poly: [[2.5,.5],[4.5,.5],[4.5,4.5],[2.5,4.5]] },
 ];
-const historyFixture = commitWallSegmentModel({spaces:[{id:'history1100',title:'History',cell_cm:5,rooms:historyRooms,
+const historyFixture = commitWallSegmentModel({spaces:[{id:'history1100',title:'History',coordinate_version:1,cell_cm:1,rooms:historyRooms,
   walls:historyRooms.flatMap(room=>room.poly.map((a,index)=>({key:fixtureWallKey(a,room.poly[(index+1)%4]),cm:10}))),
-  partitions:[{id:'history-body',a:[.2,.75],b:[.8,.75],cm:15}]}],markers:[],settings:{}}).config;
-historyFixture.spaces[0].stairs=[{id:'history-stair',kind:'straight',x:.4,y:.4,length:.2,width:.1,angle:0,
+  partitions:[{id:'history-body',a:[1,3.75],b:[4,3.75],cm:15}]}],markers:[],settings:{}}).config;
+historyFixture.spaces[0].stairs=[{id:'history-stair',kind:'straight',x:2,y:2,length:1,width:.5,angle:0,
   direction:'forward',color:'#ffffff',opacity:1,fill_color:'#ffffff',fill_opacity:0}];
 await page.evaluate(async fixture=>{
  const hp=window.__hpTest;await hp.waitForWrites();await hp.setVolumetricView(false);await hp.setMode('view');
@@ -928,7 +939,7 @@ out.history1100CompleteCarrier=await page.evaluate(()=>{
 await page.locator('houseplan-card').locator('[data-hp="stair"][data-id="history-stair"] .hp-stair-hit').click();
 const historyPoints=await page.evaluate(()=>{
  const matrix=window.__card.renderRoot.querySelector('.plan-svg').getScreenCTM();
- return [[400,400],[550,440]].map(([x,y])=>{const p=new DOMPoint(x,y).matrixTransform(matrix);return[p.x,p.y];});
+ return [[2000,2000],[2750,2200]].map(([x,y])=>{const p=new DOMPoint(x,y).matrixTransform(matrix);return[p.x,p.y];});
 });
 await page.mouse.move(...historyPoints[0]);await page.mouse.down();await page.mouse.move(...historyPoints[1],{steps:6});await page.mouse.up();
 await page.evaluate(async()=>{await window.__hpTest.waitForWrites();await window.__hpTest.settled();});

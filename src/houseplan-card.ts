@@ -1,5 +1,5 @@
 import { SnapPreference, snapOptions } from './snap-step';
-import { renderLengthToCm } from './physical-coordinates';
+import { renderLengthToCm, renderLengthFromCm, renderAreaToM2 } from './physical-coordinates';
 import { AgentFloorController, type AgentFloorTranslate } from './agent-floor-controller';
 import { renderAgentEditEntry, renderAgentEditReview, renderAgentFloorDialog,
   renderAgentFloorEmpty, renderAgentFloorEntry } from './agent-floor-dialog';
@@ -414,8 +414,8 @@ import {
   resolveDecorAssets, type DecorAsset,
 } from './decor-assets';
 import {
-  DEFAULT_DECOR_STYLE, boxCorners, decorCmToUnits, decorStrokeUnits, decorStyleFromSettings,
-  decorStyleOf, decorUnitsToCm, normalizeAngle, nudgeDecorShape, type DecorBox, type SnapGeometry,
+  DEFAULT_DECOR_STYLE, boxCorners, decorStyleFromSettings,
+  decorStyleOf, normalizeAngle, nudgeDecorShape, type DecorBox, type SnapGeometry,
 } from './editors/decor/geometry';
 import { buildRoomFloorPaint, roomFloorGeometry, type RoomFloorPaint } from './room-floor-paint';
 import {
@@ -11782,12 +11782,15 @@ export class HouseplanCard extends LitElement {
   }
 
   private _decorResolvedStyle(shape?: DecorShape | null): DecorStyle {
-    const style = decorStyleOf(shape, this._cellCm, this._gridPitch, DEFAULT_DECOR_STYLE);
+    const style = decorStyleOf(shape, DEFAULT_DECOR_STYLE);
     return this._editorRuntime?.properties.previewDecorStyle(shape, style) ?? style;
   }
 
   private _decorWidthUnits(shape?: DecorShape | null): number {
-    return decorStrokeUnits(shape, this._cellCm, this._gridPitch, DEFAULT_DECOR_STYLE.widthCm);
+    const canonical = Number(shape?.width_cm);
+    if (Number.isFinite(canonical) && canonical > 0) return canonical * this._sceneUnitsPerCm;
+    const retained = Number(shape?.width);
+    return Number.isFinite(retained) && retained > 0 ? retained : DEFAULT_DECOR_STYLE.widthCm * this._sceneUnitsPerCm;
   }
 
   /** Canonical text size is physical; old size/scale values stay pixel-exact. */
@@ -11795,18 +11798,16 @@ export class HouseplanCard extends LitElement {
     if (shape?.kind === 'text') {
       const canonical = Number(shape.size_cm);
       if (Number.isFinite(canonical) && canonical > 0) return canonical;
-      return decorUnitsToCm(
-        DECOR_TEXT_BASE * decorTextScale(shape), this._cellCm, this._gridPitch,
-      );
+      return renderLengthToCm(DECOR_TEXT_BASE * decorTextScale(shape));
     }
-    return decorUnitsToCm(DECOR_TEXT_BASE, this._cellCm, this._gridPitch);
+    return renderLengthToCm(DECOR_TEXT_BASE);
   }
 
   private _decorTextUnits(shape: DecorShape): number {
     if (shape.kind !== 'text') return DECOR_TEXT_BASE;
     const canonical = Number(shape.size_cm);
     return Number.isFinite(canonical) && canonical > 0
-      ? decorCmToUnits(canonical, this._cellCm, this._gridPitch)
+      ? (canonical * this._sceneUnitsPerCm)
       : DECOR_TEXT_BASE * decorTextScale(shape);
   }
 
@@ -11831,7 +11832,7 @@ export class HouseplanCard extends LitElement {
 
   private _decorLargeCm(value: number): number {
     const cm = this._imperial ? value * 30.48 : value * 100;
-    return Number.isFinite(cm) ? Math.max(0.1, Math.min(CANVAS_LIMIT * this._cellCm, cm)) : 0.1;
+    return Number.isFinite(cm) ? Math.max(0.1, Math.min(CANVAS_LIMIT, cm)) : 0.1;
   }
 
   /** Keep full geometry precision while presenting human-sized angle fields. */
@@ -12221,7 +12222,7 @@ export class HouseplanCard extends LitElement {
           tower ? TOWER_BOX.height : art.viewH);
         const visibleStrokePx = furnitureStrokePx(strokeWidth, furnitureScreenScale);
         const selectStrokePx = furnitureStrokePx(
-          strokeWidth + decorCmToUnits(20, this._cellCm, this._gridPitch),
+          strokeWidth + renderLengthFromCm(20),
           furnitureScreenScale,
         );
         const selectSilhouette = original && preparedSelect
@@ -12312,7 +12313,7 @@ export class HouseplanCard extends LitElement {
     const d = staticOnly ? null : this._decorDraft;
     if (d) {
       const st = this._decorStyle;
-      const sw = decorCmToUnits(st.widthCm, this._cellCm, this._gridPitch);
+      const sw = renderLengthFromCm(st.widthCm);
       if (d.kind === 'line')
         draft = svg`<line class="ddraft" x1="${d.a[0]}" y1="${d.a[1]}" x2="${d.b[0]}" y2="${d.b[1]}"
           stroke="${st.color}" stroke-opacity="${st.opacity}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"></line>`;
@@ -12628,7 +12629,7 @@ export class HouseplanCard extends LitElement {
     // The visible strip follows the physical wall body. Only a zero-thickness
     // centreline receives a scale-independent visual minimum; hit testing keeps
     // its deliberately generous and separate radius in _wallThickHit().
-    const half = wallThickHoverHalfUnits(hit.cm, this._cellCm, this._gridPitch);
+    const half = wallThickHoverHalfUnits(hit.cm);
     let d = '';
     for (const sg of hit.segs) {
       d += (d ? ' ' : '') + drawWallPreviewD(
@@ -17048,8 +17049,7 @@ export class HouseplanCard extends LitElement {
       const circle = Math.abs(Math.abs(bx - ax) - Math.abs(by - ay)) < 1e-6;
       return { x, y, on45: false, text: circle ? `R ${rx}` : `Rx ${rx} × Ry ${ry}` };
     }
-    const area = (decorUnitsToCm(Math.abs(bx - ax), this._cellCm, this._gridPitch)
-      * decorUnitsToCm(Math.abs(by - ay), this._cellCm, this._gridPitch)) / 10000;
+    const area = renderAreaToM2(Math.abs((bx - ax) * (by - ay)));
     return { x, y, on45: false,
       text: `${wText} × ${hText} · ${formatArea(area, this._imperial)}` };
   }

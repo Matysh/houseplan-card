@@ -1,9 +1,10 @@
+import { planLengthToCm } from './physical-coordinates';
 /** Persisted opening features, shared by symbols, optics, dialogs and copy. No DOM or HA writes. */
 import type {
   MotionOpeningFeatures, OpeningCfg, OpeningLeaf, OpeningManualPosition,
   OpeningShade, WindowOpeningFeatures,
 } from './types';
-import { isSectionWidth, openingLengthCm, windowLeafLayout } from './window-leaf-layout';
+import { isSectionWidth, windowLeafLayout } from './window-leaf-layout';
 import { openingAmount, pointInPolygon, quantizeOpeningLightAmount, roomPoly } from './logic';
 
 export const OPENING_FEATURES_API = 1;
@@ -101,9 +102,9 @@ export function windowOpeningFeatures(opening: Pick<OpeningCfg, 'type' | 'openin
   const f = opening.opening_features;
   return opening.type === 'window' && (f?.version === 1 || f?.version === 2) && 'leaves' in f ? f : null;
 }
-export function validOpeningSectionWidth(opening: OpeningCfg, cellCm: number): boolean {
+export function validOpeningSectionWidth(opening: OpeningCfg): boolean {
   const features = windowOpeningFeatures(opening);
-  return features?.version !== 2 || windowLeafLayout(features.leaves, openingLengthCm(opening.length, cellCm)).valid;
+  return features?.version !== 2 || windowLeafLayout(features.leaves, planLengthToCm(opening.length)).valid;
 }
 export function motionOpeningFeatures(opening: Pick<OpeningCfg, 'type' | 'opening_features'>): MotionOpeningFeatures | null {
   const f = opening.opening_features;

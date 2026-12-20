@@ -1,5 +1,5 @@
 import { NORM_W } from './canvas-constants';
-import { centimetresToNormalized, legacyCellCentimetres, normalizedToCentimetres } from './physical-coordinates';
+import { planLengthFromCm, planLengthToCm } from './physical-coordinates';
 import type { FurnitureWallSurface } from './furniture-wall-surface';
 import { stairVisualFields, type Stair, type StairVisualStyle } from './stairs';
 import { defaultStair, normalizeStairAngle } from './stairs-editor-model';
@@ -15,14 +15,6 @@ export const STAIR_MIN_CM = 30;
 export const STAIR_MAX_CM = 10000;
 /** A stair edge this close to parallel with a wall face may snap flush (#676). */
 export const STAIR_MAGNET_ANGLE_DEG = 5;
-
-const cmToNorm = (cm: number, cellCm: number): number => (
-  centimetresToNormalized(Number(cm), legacyCellCentimetres(cellCm))
-);
-
-const normToCm = (value: number, cellCm: number): number => (
-  normalizedToCentimetres(Number(value), legacyCellCentimetres(cellCm))
-);
 
 export interface StairBox {
   cx: number;
@@ -137,7 +129,7 @@ export function resizeCursor(normalDeg: number): ResizeCursor {
   return sector === 1 || sector === 5 ? 'nwse' : 'nesw';
 }
 
-export const stairMinN = (cellCm: number): number => cmToNorm(STAIR_MIN_CM, cellCm);
+export const stairMinN = (): number => planLengthFromCm(STAIR_MIN_CM);
 
 /**
  * Drag-to-draw (#676 К1). `a` and `b` are plan units. A drag shorter than
@@ -147,14 +139,14 @@ export const stairMinN = (cellCm: number): number => cmToNorm(STAIR_MIN_CM, cell
  */
 export function draftStair(
   kind: Stair['kind'], a: readonly number[], b: readonly number[],
-  cellCm: number, id: string, clickUnits: number, scale = NORM_W,
+  id: string, clickUnits: number, scale = NORM_W,
   visual?: StairVisualStyle,
 ): Stair {
   const dx = b[0] - a[0], dy = b[1] - a[1];
   if (Math.max(Math.abs(dx), Math.abs(dy)) < clickUnits)
-    return defaultStair(kind, a[0], a[1], cellCm, id, visual);
+    return defaultStair(kind, a[0], a[1], id, visual);
   const style = visual ? stairVisualFields(visual) : {};
-  const minUnits = stairMinN(cellCm) * scale;
+  const minUnits = stairMinN() * scale;
   if (kind === 'spiral') {
     const side = Math.max(Math.abs(dx), Math.abs(dy));
     const radius = Math.max(minUnits, side) / 2;
@@ -401,16 +393,16 @@ export function stairFieldToCm(raw: string | number, imperial: boolean): number 
 }
 
 /** Stored normalized size ↔ dialog field, exact when the field was not edited. */
-export function stairFieldOf(sizeN: number, cellCm: number, imperial: boolean): string {
-  const cm = normToCm(sizeN, cellCm);
+export function stairFieldOf(sizeN: number, imperial: boolean): string {
+  const cm = planLengthToCm(sizeN);
   const shown = imperial ? cm / 2.54 : cm;
   return String(Math.round(shown * 100) / 100);
 }
 
 export function stairSizeFromField(
-  raw: string, previousField: string, previousN: number, cellCm: number, imperial: boolean,
+  raw: string, previousField: string, previousN: number, imperial: boolean,
 ): number | null {
   if (raw === previousField) return previousN;
   const cm = stairFieldToCm(raw, imperial);
-  return cm == null ? null : cmToNorm(cm, cellCm);
+  return cm == null ? null : planLengthFromCm(cm);
 }

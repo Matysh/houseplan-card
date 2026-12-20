@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "fe723763c53b6fe2a6747c0a814b32bc4675f81a0995ec82d984d8c11a91427c",
+  "matchesSha256": "321346ed9d034a5548e41d38ecd0c9c95155bd08f43512432c24e743f98dbc3c",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -4139,56 +4139,6 @@
       "reason": "Legacy Lovelace rotation retains its local-first fallback contract while plan_rotation explicitly overrides it."
     },
     {
-      "id": "a9b313cc72f851224196e107",
-      "path": "src/editors/decor/geometry.ts",
-      "line": 89,
-      "text": "/** Canonical width wins; legacy width remains pixel-identical until edited. */",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "decor-width",
-      "reason": "Persisted representation: width in render units. Legal width:30 at cell_cm:1000 renders 7200cm; canonical width_cm is limited to100. Clamping changes the drawing. Retain unrepresentable subset and older-backend reader."
-    },
-    {
-      "id": "e7c12058349171e87199cc5d",
-      "path": "src/editors/decor/geometry.ts",
-      "line": 98,
-      "text": "const legacy = Number(shape?.width);",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "decor-width",
-      "reason": "Persisted representation: width in render units. Legal width:30 at cell_cm:1000 renders 7200cm; canonical width_cm is limited to100. Clamping changes the drawing. Retain unrepresentable subset and older-backend reader."
-    },
-    {
-      "id": "3a329dfad373ddf098b8f569",
-      "path": "src/editors/decor/geometry.ts",
-      "line": 99,
-      "text": "if (Number.isFinite(legacy) && legacy > 0) return decorUnitsToCm(legacy, cellCm, gridPitch);",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "decor-width",
-      "reason": "Persisted representation: width in render units. Legal width:30 at cell_cm:1000 renders 7200cm; canonical width_cm is limited to100. Clamping changes the drawing. Retain unrepresentable subset and older-backend reader."
-    },
-    {
-      "id": "74459bf67eeeb2a9c041e898",
-      "path": "src/editors/decor/geometry.ts",
-      "line": 112,
-      "text": "const legacy = Number(shape?.width);",
-      "occurrence": 2,
-      "kind": "branch",
-      "owner": "decor-width",
-      "reason": "Persisted representation: width in render units. Legal width:30 at cell_cm:1000 renders 7200cm; canonical width_cm is limited to100. Clamping changes the drawing. Retain unrepresentable subset and older-backend reader."
-    },
-    {
-      "id": "44c59342ce1bc3b7f13e3bde",
-      "path": "src/editors/decor/geometry.ts",
-      "line": 113,
-      "text": "if (Number.isFinite(legacy) && legacy > 0) return legacy;",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "decor-width",
-      "reason": "Persisted representation: width in render units. Legal width:30 at cell_cm:1000 renders 7200cm; canonical width_cm is limited to100. Clamping changes the drawing. Retain unrepresentable subset and older-backend reader."
-    },
-    {
       "id": "f1f009d36984a9ca18362f04",
       "path": "src/editors/decor/geometry.ts",
       "line": 132,
@@ -4197,16 +4147,6 @@
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
-    },
-    {
-      "id": "4745b8ab87e312a20fa6fa05",
-      "path": "src/editors/decor/geometry.ts",
-      "line": 139,
-      "text": "/** Canonical persisted style. Legacy `width` is intentionally removed. */",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "decor-width",
-      "reason": "Persisted representation: width in render units. Legal width:30 at cell_cm:1000 renders 7200cm; canonical width_cm is limited to100. Clamping changes the drawing. Retain unrepresentable subset and older-backend reader."
     },
     {
       "id": "d95e413aa8029af64d93b514",
@@ -4443,16 +4383,6 @@
       "path": "src/editors/properties/transforms.ts",
       "line": 31,
       "text": "/** Narrow transform: untouched off-grid axes and legacy presentation stay exact. */",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
-    },
-    {
-      "id": "5eb3188efedf50aab893c71a",
-      "path": "src/editors/properties/transforms.ts",
-      "line": 56,
-      "text": "// panel constraint and must not jump for an off-grid legacy line.",
       "occurrence": 1,
       "kind": "exclusion",
       "owner": "current-feature",
@@ -4707,36 +4637,6 @@
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
-    },
-    {
-      "id": "379b7b7284ab05d2a2621c08",
-      "path": "src/furniture.ts",
-      "line": 31,
-      "text": "import { legacyCellCentimetres, centimetresToNormalized, normalizedToCentimetres } from './physical-coordinates';",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
-    },
-    {
-      "id": "872f6da2f9461a6eee9bde47",
-      "path": "src/furniture.ts",
-      "line": 121,
-      "text": "return centimetresToNormalized(Number(cm) || 0, legacyCellCentimetres(cellCm), gridPitch, normW);",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
-    },
-    {
-      "id": "d88c0867b1f7b6c1e3bd8577",
-      "path": "src/furniture.ts",
-      "line": 127,
-      "text": "return normalizedToCentimetres(Number(v) || 0, legacyCellCentimetres(cellCm), gridPitch, normW);",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
     },
     {
       "id": "fb5f5858851b36a7212059e2",
@@ -6679,36 +6579,6 @@
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
-      "id": "cba6b2b855b8942d64ab46ae",
-      "path": "src/opening-drag-preview.ts",
-      "line": 3,
-      "text": "import { legacyViewCoordinateBasis } from './view-coordinate-basis';",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "0f009592052626556d4bd41d",
-      "path": "src/opening-drag-preview.ts",
-      "line": 97,
-      "text": "const projection = legacyViewCoordinateBasis(cellCm).canonicalToScene;",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "8a2a4e5a780c17aa13ca4bb0",
-      "path": "src/opening-drag-preview.ts",
-      "line": 155,
-      "text": "const margin = (10 * legacyViewCoordinateBasis(this.cellCm).canonicalToScene);",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
       "id": "9f47fd30daa9d3745b943b79",
       "path": "src/opening-features.ts",
       "line": 147,
@@ -6987,6 +6857,36 @@
       "kind": "branch",
       "owner": "centimetre-coordinates",
       "reason": "Explicit older source or presentation adapter; current v1 uses a fixed physical frame."
+    },
+    {
+      "id": "7c2f81bf7bd8873c219deab6",
+      "path": "src/pdf/pdf-scene.ts",
+      "line": 505,
+      "text": "const legacyWidth = Number(shape.width);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "decor-width",
+      "reason": "PDF decodes retained render lengths with the archived plan basis to preserve physical stroke width."
+    },
+    {
+      "id": "f074c70a01b5b80b85f66dfd",
+      "path": "src/pdf/pdf-scene.ts",
+      "line": 507,
+      "text": "const widthCm = !shape.width_cm && Number.isFinite(legacyWidth) && legacyWidth > 0",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "decor-width",
+      "reason": "PDF decodes retained render lengths with the archived plan basis to preserve physical stroke width."
+    },
+    {
+      "id": "a28d5c78a69b331d87ca9567",
+      "path": "src/pdf/pdf-scene.ts",
+      "line": 508,
+      "text": "? legacyWidth / built.unitsPerCm : physicalWidth;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "decor-width",
+      "reason": "PDF decodes retained render lengths with the archived plan basis to preserve physical stroke width."
     },
     {
       "id": "3ea52489883cd3fb0575b381",
@@ -8347,66 +8247,6 @@
       "kind": "branch",
       "owner": "centimetre-coordinates",
       "reason": "Explicit older source or presentation adapter; current v1 uses a fixed physical frame."
-    },
-    {
-      "id": "9183b6595a9e6fdc27a2d250",
-      "path": "src/stairs-box.ts",
-      "line": 2,
-      "text": "import { centimetresToNormalized, legacyCellCentimetres, normalizedToCentimetres } from './physical-coordinates';",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
-    },
-    {
-      "id": "1d2bfa62945d80928c0f31e6",
-      "path": "src/stairs-box.ts",
-      "line": 20,
-      "text": "centimetresToNormalized(Number(cm), legacyCellCentimetres(cellCm))",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
-    },
-    {
-      "id": "f88f03402ebb47924f0eb314",
-      "path": "src/stairs-box.ts",
-      "line": 24,
-      "text": "normalizedToCentimetres(Number(value), legacyCellCentimetres(cellCm))",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
-    },
-    {
-      "id": "4696ca562247c5a3f7326ae1",
-      "path": "src/stairs-editor-model.ts",
-      "line": 2,
-      "text": "import { centimetresToNormalized, legacyCellCentimetres, normalizedToCentimetres } from './physical-coordinates';",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
-    },
-    {
-      "id": "124e496a10ef6805eb4d8184",
-      "path": "src/stairs-editor-model.ts",
-      "line": 15,
-      "text": "centimetresToNormalized(Number(cm), legacyCellCentimetres(cellCm))",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
-    },
-    {
-      "id": "912080c48603b9277d739521",
-      "path": "src/stairs-editor-model.ts",
-      "line": 19,
-      "text": "normalizedToCentimetres(Number(value), legacyCellCentimetres(cellCm))",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
     },
     {
       "id": "07c647ef1de88f6c01f853fb",

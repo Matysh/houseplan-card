@@ -1,3 +1,4 @@
+import { RENDER_UNITS_PER_CM } from './physical-coordinates';
 import type { OpeningPlacementCore } from './opening-placement';
 import type { PartitionOpeningCut } from './physical-geometry';
 import type { PartitionCfg, WallEntry } from './types';
@@ -49,8 +50,6 @@ export interface BuildOpeningDimensionContextInput {
   roomOpenings?: ReadonlyArray<{ x: number; y: number; angle: number; length: number }>;
   partitionCuts?: readonly PartitionOpeningCut[];
   pitch: number;
-  cellCm: number;
-  gridPitch: number;
   coordScale?: number;
   epsilon?: number;
 }
@@ -187,16 +186,16 @@ function bodyPieces(
 
 /** Build everything which is independent of the current pointer/candidate. */
 export function buildOpeningDimensionContext(
-  input: BuildOpeningDimensionContextInput,
+  input: BuildOpeningDimensionContextInput, unitsPerCm = RENDER_UNITS_PER_CM,
 ): OpeningDimensionContext {
   const coordScale = input.coordScale ?? 1;
-  const epsilon = Math.max(input.epsilon ?? input.gridPitch * 0.0002, 1e-9);
+  const epsilon = Math.max(input.epsilon ?? RENDER_UNITS_PER_CM * 0.0002, 1e-9);
   const rooms: RoomDimensionGeometry[] = [];
   for (const room of input.rooms || []) {
     if (!room?.id) continue;
     const profile = roomWallProfile(
       input.rooms, room.id, input.walls, input.openCuts,
-      input.pitch, (input.gridPitch / input.cellCm), coordScale,
+      input.pitch, unitsPerCm, coordScale,
     );
     if (!profile || profile.poly.length < 3) continue;
     const inner = insetContour(profile.poly, profile.offsets);
@@ -217,7 +216,7 @@ export function buildOpeningDimensionContext(
   const boundaries: BoundaryBody[] = [];
   for (const edge of wallEdgeBodies(
     input.rooms, input.walls, input.openCuts,
-    input.pitch, (input.gridPitch / input.cellCm), coordScale,
+    input.pitch, unitsPerCm, coordScale,
   )) {
     for (const body of bodyPieces(
       edge.a, edge.b, edge.depthUnits / 2, roomCuts, epsilon,
@@ -231,7 +230,7 @@ export function buildOpeningDimensionContext(
     cutsByPartition.set(cut.hostId, list);
   }
   for (const partition of input.partitions || []) {
-    const half = wallCmToUnits(partition.cm, (input.gridPitch / input.cellCm)) / 2;
+    const half = wallCmToUnits(partition.cm, unitsPerCm) / 2;
     for (const body of bodyPieces(
       partition.a, partition.b, half,
       cutsByPartition.get(partition.id) || [], epsilon,

@@ -49,11 +49,11 @@ test('#1669 an exact manual width survives the canonical coordinate barrier', ()
       {id:'door',hinge:'start',door:true,width_cm:80}, {id:'fixed',hinge:'fixed',width_cm:57.1},
     ]} };
   assert.notEqual(canonicalizeNumber(length), length);
-  assert.equal(validOpeningSectionWidth({ ...opening, length:canonicalizeNumber(length) }, cell_cm), false);
+  assert.equal(validOpeningSectionWidth({ ...opening, length:canonicalizeNumber(length) * cell_cm }), false);
   const saved = canonicalizeConfigGeometry({ spaces:[{ id:'floor', cell_cm, openings:[opening] }] })
     .spaces[0].openings[0];
   assert.equal(saved.length, length);
-  assert.equal(validOpeningSectionWidth(saved, cell_cm), true);
+  assert.equal(validOpeningSectionWidth({ ...saved, length: saved.length * cell_cm }), true);
 });
 
 test('decor box catalog canonicalizes every box kind and preserves asset metadata (#431, #1627)', () => {

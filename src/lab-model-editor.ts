@@ -1,3 +1,4 @@
+import { CM_PER_PLAN_UNIT } from './physical-coordinates';
 /** Model catalog and properties are loaded only with the editor. */
 import { html, nothing } from 'lit';
 import { ref } from 'lit/directives/ref.js';
@@ -6,7 +7,7 @@ import { captureWriteAuthority } from './config-write-context';
 import { dialogPresence } from './dialog-presence';
 import { ensureSettingsDialogStyles } from './editors/settings-styles';
 import type { DecorModel3d } from './editors/decor/types';
-import { cmPerNorm, patchDecorProperties } from './editors/properties/transforms';
+import { patchDecorProperties } from './editors/properties/transforms';
 import { FURNITURE_ELEVATION_BOUNDS, FURNITURE_HEIGHT_BOUNDS, sceneHeightContains,
   sceneHeightInput, sceneHeightText, type SceneHeightBounds } from './editors/scene-height-input';
 import { langOf } from './i18n';
@@ -200,8 +201,8 @@ export function renderLabModels(runtime: any) {
     host.requestUpdate();
   };
   const imperial = Boolean(host._imperial), unit = imperial ? 'in' : 'cm';
-  const cellCm = host._cellCm, factor = cmPerNorm(cellCm);
-  const planBounds: SceneHeightBounds = [.1, CANVAS_LIMIT * cellCm];
+  const factor = CM_PER_PLAN_UNIT;
+  const planBounds: SceneHeightBounds = [.1, CANVAS_LIMIT];
   const display = (value: number) => sceneHeightText(Number(value.toFixed(2)), imperial);
   const measure = (inputs: MeasureInputs, name: ModelMeasure, value: number, bounds: SceneHeightBounds) => {
     const raw = inputs[name];
@@ -297,9 +298,9 @@ export function renderLabModels(runtime: any) {
     const elevation = measure(active.inputs, 'elevation', dialog.elevation_cm, FURNITURE_ELEVATION_BOUNDS);
     const angle = dialog.angle ?? 0;
     const wide = w === undefined || active.inputs.length === undefined
-      ? dialog : patchDecorProperties(dialog, 'w', w, cellCm);
+      ? dialog : patchDecorProperties(dialog, 'w', w);
     const sized = !wide || h === undefined || active.inputs.width === undefined
-      ? wide : patchDecorProperties(wide, 'h', h, cellCm);
+      ? wide : patchDecorProperties(wide, 'h', h);
     if (w === undefined || h === undefined || height === undefined || elevation === undefined
         || !sized || sized.kind !== 'model3d' || !sceneHeightContains(angle, [-360, 360])) {
       state.error = label('invalidNumber');

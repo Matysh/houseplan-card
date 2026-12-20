@@ -126,7 +126,7 @@ test('#1097 an unavailable local host takes the uncached canonical fallback visi
     const result = runtime._renderOpeningDragBodies({ color: '#789', wallFill: { c: '#abc', a: .5 } });
     assert.equal(runtime._openingDragFallbackBuilds, 1);
     const space=host._spaceModel();
-    const units = viewCoordinateBasis(host._curSpaceCfg).sceneUnitsPerCm;
+    const units = 1000 / 240;
     const expected=wallBodiesUnionPath(space.rooms,[],[],[],1/240,units,1000,
       physicalBodyParts(space,units,.002,[]).all);
     assert.ok(expected?.d,'the negative fixture has real unrelated masonry');
@@ -226,7 +226,7 @@ test('#1097 legacy local preview retains its non-enumerable wall index and real 
     const base = wallBodiesUnionPath(rooms,walls,[],inputs([opening]),pitch,(10 / 5),1000);
     assert.ok(base?.openingIndex,'the ordinary legacy union provides retained topology');
     assert.equal(Object.keys(base).includes('openingIndex'),false,'spread alone would drop this owner');
-    const preview = new OpeningDragWalls(base,space,[opening],'o',inputs,[],5,10);
+    const preview = new OpeningDragWalls(base,space,[opening],'o',inputs,[]);
     const moved = {...opening,rx:600,x:.6};
     assert.ok(preview.render(moved,null,{color:'#789',wallFill:{c:'#abc',a:.5}},1,'legacy',
         {a:1,b:0,c:0,d:1,e:0,f:0,dpr:1}));
@@ -246,7 +246,7 @@ test('1236 current drag retains its prepared domains as exact host parameters mo
  const opening={id:'o',type:'window',x:.04,y:0,rx:40,ry:0,angle:0,length:.01,rlen:10,host:{kind:'wall',id:'w',t:.4}};
  const base=directWallGeometry({graph,scale:1},1,[],[]);
  const inputs=items=>items.map(o=>({x:o.rx,y:o.ry,angle:o.angle,length:o.rlen,host:o.host}));
- const preview=new OpeningDragWalls(base,space,[opening],'o',inputs,[],1,1);
+ const preview=new OpeningDragWalls(base,space,[opening],'o',inputs,[]);
  const viewport={a:1,b:0,c:0,d:1,e:0,f:0,dpr:1},display={color:'#789',wallFill:{c:'#abc',a:.5}};
  assert.ok(preview.render(opening,null,display,1,'test',viewport));const retained=preview.direct;
  assert.ok(retained);

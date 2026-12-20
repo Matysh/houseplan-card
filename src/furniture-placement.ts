@@ -1,6 +1,7 @@
+import { planLengthFromCm } from './physical-coordinates';
 /** Editor-only placement geometry for the furniture tool (#359, #445). */
 import { clampCanvasN } from './space-geometry';
-import { clampFurnSize, cmToNorm, furnitureSymbol } from './furniture';
+import { clampFurnSize, furnitureSymbol } from './furniture';
 import type { FurnitureWallSurface } from './furniture-wall-surface';
 
 /** How far from a wall the magnet still reaches, in grid cells. */
@@ -37,7 +38,6 @@ export interface FurniturePlacementInput {
   preferredNormal?: readonly [number, number];
   canvasW: number;
   canvasH: number;
-  cellCm: number;
   gridPitch: number;
   snapPitch?: number;
   walls: readonly FurnitureWallSurface[];
@@ -171,7 +171,7 @@ export function snapFurnitureToWall(
 /** Resolve the exact geometry shared by hover preview and commit. */
 export function resolveFurniturePlacement(input: FurniturePlacementInput): FurniturePlacement | null {
   const {
-    symbol, widthCm, depthCm, point, canvasW, canvasH, cellCm, gridPitch,
+    symbol, widthCm, depthCm, point, canvasW, canvasH, gridPitch,
     walls, wallReach, free = false, intentPoint = point, preferredNormal, catalogSymbol,
   } = input;
   // The magnet needs the catalogue (sizes), not the artwork: designer art is
@@ -180,8 +180,8 @@ export function resolveFurniturePlacement(input: FurniturePlacementInput): Furni
       || !Number.isFinite(point[0]) || !Number.isFinite(point[1])) return null;
   const safeIntent: readonly [number, number] = Number.isFinite(intentPoint[0])
     && Number.isFinite(intentPoint[1]) ? intentPoint : point;
-  const w = clampFurnSize(cmToNorm(widthCm, cellCm, gridPitch, canvasW));
-  const h = clampFurnSize(cmToNorm(depthCm, cellCm, gridPitch, canvasW));
+  const w = clampFurnSize(planLengthFromCm(widthCm));
+  const h = clampFurnSize(planLengthFromCm(depthCm));
   let cx = point[0], cy = point[1];
   let angle = 0;
   const snap = free ? null : snapFurnitureToWall(
