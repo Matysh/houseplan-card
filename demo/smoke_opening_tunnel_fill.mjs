@@ -16,9 +16,10 @@ const settle = () => page.evaluate(async () => {
   for (let i = 0; i < 18; i++) await new Promise(requestAnimationFrame);
 });
 async function seed(diagonal = false) {
-  const cfg = commitWallSegmentModel(makeStaticWallOpeningsFixture({ diagonal })).config;
+  const cfg = commitWallSegmentModel(makeStaticWallOpeningsFixture({ diagonal, currentFrame: true })).config;
   cfg.spaces[0].settings.wall_fill = { c: '#778899', a: .35 };
   await page.evaluate(async cfg => { await window.__hpTest.setServerConfig(cfg); window.__card._fitAll(); }, cfg);
+  await page.waitForFunction(() => !window.__card._cameraTransition.target && !window.__card._screenFitRequest);
   await settle();
 }
 async function fills(a, b) {
@@ -48,7 +49,7 @@ async function probe(name, diagonal = false, staticCard = false, iso = false) {
     const matrix = room.getScreenCTM();
     const point = (x, y) => {
       if (diagonal) [x,y] = [500 + (x-y)/Math.SQRT2,500 + (x+y-1000)/Math.SQRT2];
-      const p = new DOMPoint(x,y).matrixTransform(matrix); return [p.x,p.y];
+      const p = new DOMPoint(x*5,y*5).matrixTransform(matrix); return [p.x,p.y];
     };
     return { a: point(600,687.5), b: point(650,687.5),
       line: Array.from({length:121},(_,i) => point(610+i/4,687.5)),
@@ -69,7 +70,7 @@ const scenarios = [['opaque',dark,dark],['translucent',same,same],
 for (const [name,a,b] of scenarios) {
   await fills(a,b);
   for (const zoom of [1.07,1.23,1.91]) {
-    await page.evaluate(zoom => {const c=window.__card; c._applyView(zoom,625,687.5); c.requestUpdate();}, zoom);
+    await page.evaluate(zoom => {const c=window.__card; c._applyView(zoom,3125,3437.5); c.requestUpdate();}, zoom);
     await settle(); await probe(`${name}-${zoom}`);
   }
 }
@@ -90,11 +91,11 @@ await seed(true); await fills(same,same); await probe('diagonal',true);
 // Use a genuine browser hit-test: synthetic dispatch to the visual path would
 // miss a transparent hit-surface losing its room identity (#1250 review).
 await seed();
-await page.evaluate(() => window.__card._applyView(1,550,500)); await settle();
+await page.evaluate(() => window.__card._applyView(1,2750,2500)); await settle();
 const roomTap = await page.evaluate(() => {
   const root=window.__card.renderRoot;
   const matrix=root.querySelector('[data-hp="room"][data-id="Alpha"]').getScreenCTM();
-  const point=new DOMPoint(350,400).matrixTransform(matrix);
+  const point=new DOMPoint(1750,2000).matrixTransform(matrix);
   return {x:point.x,y:point.y,hit:root.elementFromPoint(point.x,point.y)?.classList.contains('room-hit')};
 });
 check('real room tap targets the unchanged clean-floor hit surface',roomTap.hit);

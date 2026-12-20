@@ -1,6 +1,6 @@
 /** Presentation floor only. Clean area, light geometry and storage stay separate. */
 import { difference, union, type Geom } from 'polyclip-ts';
-import { polyclipPathD } from './physical-geometry';
+import { BOOLEAN_COORD_QUANTUM, polyclipPathD } from './physical-geometry';
 import type { OpeningTunnelGeometry } from './wall-thickness';
 import { subtractLocalWallGeometry } from './wall-local-boolean';
 
@@ -19,6 +19,16 @@ const polygon = (points: number[][]): Geom => [[[
 export function roomFloorGeometry(poly: number[][], holes: number[][][], clean?: Geom | null): Geom {
   const base = clean || polygon(poly);
   return holes.length ? difference(base, ...holes.map(polygon)) : base;
+}
+
+type Multi = ReturnType<typeof union>;
+
+/** Match both sides of a coincident boundary in the same integer space.
+ * Applied only when the ordinary sweep cannot close a ring: source geometry
+ * and successful exact paint are unchanged. */
+function paintCoordinates(geom: Geom, coordinate: (n: number) => number): Multi {
+  const multi = geom.length && typeof geom[0][0][0] === 'number' ? [geom] as Multi : geom as Multi;
+  return multi.map(part => part.map(ring => ring.map(([x, y]) => [coordinate(x), coordinate(y)])));
 }
 
 /** One geometry-only build per physical epoch. Faces are already associated,
@@ -42,24 +52,40 @@ export function buildRoomFloorPaint(seeds: readonly RoomFloorSeed[],
     }
   }
   const out = new Map<string, RoomFloorPaint>();
-  const domain = all.length ? union(all[0], ...all.slice(1)) : null;
-  // Canonical disconnected polygons outside a room cannot alter its exact
-  // difference. Use the existing touching-box filter, rather than sending
-  // every opening and masonry island through every room's boolean sweep.
-  const masonry = blockers.flatMap<ReturnType<typeof union>[number]>(geom =>
-    geom.length && typeof geom[0][0][0] === 'number'
-      ? [geom as ReturnType<typeof union>[number]] : geom as ReturnType<typeof union>);
-  for (const seed of seeds) {
-    let geom = seed.geom;
-    const faces = owned.get(seed.id) || [];
-    // No color, alpha, HA state, camera or mode weight enters this projection.
-    if (domain?.length) geom = subtractLocalWallGeometry(geom, domain);
+  const makeDomain = (faces: readonly Geom[]) => faces.length ? union(faces[0], ...faces.slice(1)) : [];
+  const normalize = (geom: Geom) => paintCoordinates(geom, n => {
+    const ticks = Math.round(n / BOOLEAN_COORD_QUANTUM);
+    if (!Number.isSafeInteger(ticks)) throw new RangeError('Floor paint coordinate outside the finite precision range');
+    return ticks;
+  });
+  let exactDomain: Multi | null;
+  try { exactDomain = makeDomain(all); }
+  catch { exactDomain = null; }
+  const masonry = blockers.flatMap<Multi[number]>(geom =>
+    geom.length && typeof geom[0][0][0] === 'number' ? [geom as Multi[number]] : geom as Multi);
+  let normalizedDomain: Multi | undefined, normalizedMasonry: Multi | undefined;
+  const paint = (base: Geom, domain: Multi, faces: Geom[], obstacles: Multi): Multi => {
+    // Distant disconnected rings cannot affect the local difference.
+    let geom = domain.length ? subtractLocalWallGeometry(base, domain) : base;
     if (faces.length) {
       geom = union(geom, ...faces);
-      if (masonry.length) geom = subtractLocalWallGeometry(geom, masonry);
+      if (obstacles.length) geom = subtractLocalWallGeometry(geom, obstacles);
     }
-    // Inputs and all operations above are MultiPolygons, not bare polygons.
-    const geometry = geom as ReturnType<typeof union>;
+    return geom as Multi;
+  };
+  for (const seed of seeds) {
+    const faces = owned.get(seed.id) || [];
+    let geometry: Multi | undefined;
+    if (exactDomain) {
+      try { geometry = paint(seed.geom, exactDomain, faces, masonry); }
+      catch { /* Retry only the failed render, from all of its unmodified inputs. */ }
+    }
+    if (!geometry) {
+      normalizedDomain ??= makeDomain(all.map(normalize));
+      normalizedMasonry ??= normalize(masonry);
+      geometry = paintCoordinates(paint(normalize(seed.geom), normalizedDomain, faces.map(normalize), normalizedMasonry),
+        ticks => ticks * BOOLEAN_COORD_QUANTUM);
+    }
     const points = geometry.flat(2);
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const [x, y] of points) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }

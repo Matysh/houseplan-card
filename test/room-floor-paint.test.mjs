@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { intersection } from 'polyclip-ts';
 import { roomFloorGeometry, buildRoomFloorPaint } from '../test-build/room-floor-paint.js';
 import { geometryArea } from '../test-build/physical-geometry.js';
+import { prepareFloorGeometry } from '../test-build/floor-geometry-frame.js';
+import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
+import { makeStaticWallOpeningsFixture } from '../demo/fixtures/static-wall-openings.mjs';
 const rect = (x0, y0, x1, y1) => [[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
 const seeds = () => [
   { id: 'a', geom: roomFloorGeometry(rect(0,0,45,100), []) },
@@ -51,4 +54,33 @@ test('#1250 outer wall belongs to one room; absent/orphan tunnels add no geometr
   const absent = buildRoomFloorPaint(seeds(), [opening], [null]);
   assert.equal(absent.get('a').extended, false);
   assert.equal(geometryArea(geometry(absent.get('a').path)), 4500);
+});
+
+test('#1883 each side owns its half of a diagonal passage after coordinate migration', async () => {
+  const raw = commitWallSegmentModel(makeStaticWallOpeningsFixture({
+    diagonal: true, currentFrame: true,
+  })).config.spaces[0];
+  const frozen = structuredClone(raw);
+  const args = { raw, projection: 'flat', floorKey: 'diagonal-passage', cleanKey: 'diagonal-passage' };
+  const frame = await prepareFloorGeometry(args);
+  const inside = (ring, [x, y]) => {
+    let contained = false;
+    for (let i = 1; i < ring.length; i++) {
+      const [a, b] = [ring[i - 1], ring[i]];
+      if ((a[1] > y) !== (b[1] > y)
+        && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) contained = !contained;
+    }
+    return contained;
+  };
+  const ownersAt = (x, y) => {
+    const point = [2500 + (x - y) / Math.SQRT2, 2500 + (x + y - 5000) / Math.SQRT2];
+    return [...frame.floorPaint.value].filter(([, floor]) => floor.geometry.some(([outer, ...holes]) =>
+      inside(outer, point) && !holes.some(ring => inside(ring, point)))).map(([id]) => id);
+  };
+  assert.deepEqual(ownersAt(3115, 3437.5), ['Alpha']);
+  assert.deepEqual(ownersAt(3135, 3437.5), ['Beta']);
+  assert.deepEqual(ownersAt(3115, 3700), [], 'nearby intact masonry is not painted');
+  assert.deepEqual(ownersAt(3135, 3700), []);
+  assert.deepEqual(raw, frozen);
+  assert.deepEqual((await prepareFloorGeometry(args)).floorPaint.value, frame.floorPaint.value);
 });
