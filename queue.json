@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47639,
+  "revision": 47640,
   "nextTicket": 1109,
   "nextFence": 1108,
   "tasks": {
@@ -8886,7 +8886,7 @@
     "expectedBase": null,
     "phase": "sync",
     "admittedAt": 1797779162351,
-    "expiresAt": 1797779462351
+    "expiresAt": 1797779482764
   },
   "events": {
     "finish:c1dca420-2cbf-4fb0-a795-a6cc649ace3e:finish:1:synchronized": {
@@ -9048,6 +9048,10 @@
     "github:50641357547:1:completions:metadata:849ddaa0-ddf5-4b44-971b-969406789737:task-notice:1878::": {
       "digest": "aa707da607371ac7dd4bd13bec191b890398e90f251af3ca00ee3f8e98a8bac4",
       "issue": 1878
+    },
+    "finish:619270bb-f53d-4932-8c40-66b24fd93228": {
+      "digest": "17bc9730cb156c6efdd4651627573f20875fe6d1e5481487c413892068193e25",
+      "issue": 1880
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
