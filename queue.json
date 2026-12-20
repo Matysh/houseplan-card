@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 45950,
+  "revision": 45951,
   "nextTicket": 1074,
   "nextFence": 1074,
   "tasks": {
@@ -8360,6 +8360,14 @@
       "round": 2,
       "status": "pending",
       "updatedAt": 1797744286820
+    },
+    "1856": {
+      "requestId": "spec:1856:1dff654877ef60cb69552b77c3896237f7d6625d978d96b7301bfe2432a80d6a",
+      "contextDigest": "1dff654877ef60cb69552b77c3896237f7d6625d978d96b7301bfe2432a80d6a",
+      "base": "a217d0f32d72f92fab6576196447856fb4568dfa",
+      "round": 1,
+      "status": "pending",
+      "updatedAt": 1797744656314
     }
   },
   "reviewPublications": {
@@ -8401,6 +8409,19 @@
         "round": 2,
         "occurredAt": "2026-12-20T05:24:46.820Z"
       }
+    },
+    "spec:1856:spec:1856:1dff654877ef60cb69552b77c3896237f7d6625d978d96b7301bfe2432a80d6a": {
+      "issue": 1856,
+      "kind": "spec",
+      "requestId": "spec:1856:1dff654877ef60cb69552b77c3896237f7d6625d978d96b7301bfe2432a80d6a",
+      "materialSha": "a217d0f32d72f92fab6576196447856fb4568dfa",
+      "expectedBase": "a217d0f32d72f92fab6576196447856fb4568dfa",
+      "patchId": "1dff654877ef60cb69552b77c3896237f7d6625d978d96b7301bfe2432a80d6a",
+      "status": "pending",
+      "presentation": {
+        "round": 1,
+        "occurredAt": "2026-12-20T05:30:56.314Z"
+      }
     }
   },
   "waiting": [],
@@ -8429,6 +8450,10 @@
     "github:50585754922:1:label:spec-request": {
       "digest": "49788fad0b1c1fcfb81a62afd518d150442b6640094651514521541e165d3bbc",
       "issue": 1853
+    },
+    "github:50586237175:1:label:spec-request": {
+      "digest": "231ddbdb744831e1a18069d3c2db1e1288c3964f1659f498fbdf01e25951ed45",
+      "issue": 1856
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
