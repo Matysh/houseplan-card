@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 45762,
-  "nextTicket": 1071,
+  "revision": 45763,
+  "nextTicket": 1072,
   "nextFence": 1071,
   "tasks": {
     "934": {
@@ -7465,6 +7465,20 @@
       "devBuild": {
         "status": "pending"
       }
+    },
+    "1852": {
+      "issue": 1852,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1852-coordinate-boundary-guard",
+      "materialSha": "960cfd2791780a3fc7ea05b902ab48109b70dc8d",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1071,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797736984479,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8392,7 +8406,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1852
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8422,6 +8438,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:c7ade75d-b153-4377-b25c-3e7672763520": {
+      "digest": "88111b2dbd118dbcba16703ed2f1997ece4e34e6f3d0b5061f7ceafaa0f954a9",
+      "issue": 1852,
+      "message": {
+        "kind": "queued",
+        "issue": 1852,
+        "at": 1797736984479,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "960cfd2791780a3fc7ea05b902ab48109b70dc8d"
       }
     }
   },
