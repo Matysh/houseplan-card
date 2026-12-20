@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 47247,
-  "nextTicket": 1099,
+  "revision": 47248,
+  "nextTicket": 1100,
   "nextFence": 1099,
   "tasks": {
     "934": {
@@ -7669,6 +7669,20 @@
       "devBuild": {
         "status": "pending"
       }
+    },
+    "1873": {
+      "issue": 1873,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1873-coordinate-optics-fixtures",
+      "materialSha": "c946e6e9af64bb1fffea3afd176d72f91e90636b",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1099,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797775111215,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8616,7 +8630,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1873
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8646,6 +8662,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:3041c543-ac98-4758-aee3-69290c5d82d4": {
+      "digest": "b67345bf41716177e7c16f719585043fddc6be3f18dfadd8feabb641a5f85dbd",
+      "issue": 1873,
+      "message": {
+        "kind": "queued",
+        "issue": 1873,
+        "at": 1797775111215,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "c946e6e9af64bb1fffea3afd176d72f91e90636b"
       }
     }
   },
