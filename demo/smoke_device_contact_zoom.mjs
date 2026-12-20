@@ -2,6 +2,7 @@ import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 // #951: real painted path registration and free-shell thickness during native zoom.
 import { launch, requirePinnedBrowser, check, checkAll, finish } from './serve.mjs';
 import { makeDeviceContactsFixture } from './golden/device-contacts.mjs';
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 
@@ -9,11 +10,20 @@ requirePinnedBrowser('#951 contact zoom');
 const dir = process.env.HP_CONTACT_ZOOM_ARTIFACTS || 'artifacts/951/zoom';
 mkdirSync(dir, { recursive: true });
 const results = [];
+const original=makeDeviceContactsFixture();
+const authoredSpace=original.config.spaces[0];
+// The diagonal extension is part of the authored fixture, so the shared
+// projection moves wall and device together without scaling cm dimensions.
+authoredSpace.partitions.push({ id:'zoom-diagonal',a:[.85,.74],b:[.96,.85],cm:36 });
+const offset=(15+45*.64375)/Math.sqrt(2)/1000;
+original.config.markers.push({id:'zoom-diagonal',binding:'virtual',space:authoredSpace.id,
+  display:'static_icon',icon:'mdi:power-plug'});
+original.layout['zoom-diagonal']={s:authoredSpace.id,x:.905-offset,y:.795+offset};
+const fixture=await currentCoordinateFixture(original);
 for (const dpr of [1, 2]) {
   const { page, browser } = await launch({ width: 2000, height: 1000 }, dpr, [], { hasTouch: true });
 await prepareDesktopControls(page);
   const card = page.locator('houseplan-card'), input = await page.context().newCDPSession(page);
-  const fixture = makeDeviceContactsFixture();
   await page.evaluate(async fixture => {
     const c = window.__card, space = c._space;
     const hidden = c._devices.map(d => ({ ...d.marker, id: d.id, hidden: true,
@@ -23,18 +33,13 @@ await prepareDesktopControls(page);
     await window.__hpTest.setServerConfig(cfg => {
       cfg.settings = { ...cfg.settings, ...fixture.config.settings, volumetric_view: false };
       cfg.spaces = [{ ...fixture.config.spaces[0], id: space }];
-      cfg.spaces[0].partitions.push({ id: 'zoom-diagonal', a: [.85, .74], b: [.96, .85], cm: 36 });
-      cfg.markers = [...hidden, ...fixture.config.markers.map(m => ({ ...m, space })), {
-        id: 'zoom-diagonal', binding: 'virtual', space, display: 'static_icon', icon: 'mdi:power-plug',
-      }];
+      cfg.markers = [...hidden, ...fixture.config.markers.map(m => ({ ...m, space }))];
       return cfg;
     });
     // A circle's outer support is independent of the wall angle. These are
     // fixture positions, not a second snap implementation or a solver patch.
-    const offset = (15 + 45 * .64375) / Math.sqrt(2) / 1000;
     await window.__hpTest.setLayout(layout => ({ ...layout,
       ...Object.fromEntries(Object.entries(fixture.layout).map(([id, p]) => [id, { ...p, s: space }])),
-      'zoom-diagonal': { s: space, x: .905 - offset, y: .795 + offset },
     }));
   }, fixture);
   await page.waitForFunction(() => window.__card._deviceContacts?.scene?.shapes.size === 33);
