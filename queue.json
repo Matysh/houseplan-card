@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48258,
+  "revision": 48259,
   "nextTicket": 1121,
   "nextFence": 1121,
   "tasks": {
@@ -7983,13 +7983,23 @@
       "ownerDecision": null,
       "ticket": 1120,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797784710605,
       "reviewEntry": 1,
       "patchId": "d3c3a231063382b3dce289a9099ac17c40247cce",
       "changedFiles": [
         "demo/smoke_room_face_select.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261220T164352917-6f476331",
+        "name": "Тесты для задачи #1887 (перед ревью)",
+        "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T164352917-6f476331/report.json",
+        "materialSha": "03cdc5e8759f82ab1ba2f59d4b2c8bcdb3ebf3d9",
+        "status": "passed",
+        "finishedAt": "2026-12-20T16:45:29.464Z",
+        "execution": "wsl",
+        "failures": []
+      }
     },
     "1888": {
       "issue": 1888,
@@ -8981,9 +8991,9 @@
     "fence": 1120,
     "materialSha": "03cdc5e8759f82ab1ba2f59d4b2c8bcdb3ebf3d9",
     "expectedBase": "baa6a0cad569dad886ce8d4eff4f0f646eb39d2c",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797785014437,
-    "expiresAt": 1797785380914,
+    "expiresAt": 1797788758895,
     "patchId": "d3c3a231063382b3dce289a9099ac17c40247cce"
   },
   "events": {
@@ -9055,6 +9065,35 @@
         "materialSha": "d1725ed5533c44bcb486a4ab2e6f8f2a9a9b68bc",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:1b1b63a6-038a-4d51-820b-3d87428405dd:finish:2:s6-complete": {
+      "digest": "bed8c1cb46b166c0d26383cd40e43b802406a758b8b65d8c912099fb5322175d",
+      "issue": 1887,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1887,
+        "at": 1797785158895,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "03cdc5e8759f82ab1ba2f59d4b2c8bcdb3ebf3d9",
+        "phase": "review",
+        "evidence": {
+          "id": "20261220T164352917-6f476331",
+          "name": "Тесты для задачи #1887 (перед ревью)",
+          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T164352917-6f476331/report.json",
+          "materialSha": "03cdc5e8759f82ab1ba2f59d4b2c8bcdb3ebf3d9",
+          "status": "passed",
+          "finishedAt": "2026-12-20T16:45:29.464Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Архивы старого формата по-прежнему проходят реальный импорт. Точки ввода берутся в физическом кадре, который HA вернул после импорта, а постоянные размеры стен и проёмов, владельцы, топология, граф, история и поведение конфликта не подменены. В тесте неподвижного препятствия для современного формата ожидается заблокированный маркер ресайза с объяснением, для старого остаётся проверка отказа при жесте. В обоих случаях настоящий жест не пишет конфиг.\n\nПродуктовый браузерный свидетель проверяет свободный и занятый контуры, смежную стену, открытый контур с тупиковой перегородкой, Undo/Redo и повторное использование геометрии большого плана. Изменённую открытую сцену строим из исходных перегородок до нормализации, а не передаём конфиг с расходящимися графом и проекцией.\n\nЛокально: 14 адресных E2E на точном dev-кандидате прошли, без пропусков. На исходной бете проверены те же сценарии и адресные повторы центра проёма, инцидентного соединения и композитного замыкания. Локальный прогон продуктового смока завершился успешно (403 перегородки, шесть контуров при проверке кэша). Золотые кадры не меняются.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
