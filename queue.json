@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48337,
+  "revision": 48338,
   "nextTicket": 1122,
   "nextFence": 1122,
   "tasks": {
@@ -8070,7 +8070,18 @@
         "process-next/remote.mjs",
         "process-next/test/coordinator.test.mjs",
         "process-next/test/github.test.mjs"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1797794483755,
+        "entry": 1,
+        "detail": "Синтаксис и типы изменённых инструментов: failed; Поведение механизма: process-next/test/background.test.mjs: failed; Поведение механизма: test/coverage-diagnostic.test.mjs: failed",
+        "eventId": "finish:4058ca28-1e25-41a6-99cf-5c940cc6ef7f:finish:3:return:return:1889"
+      }
     }
   },
   "ownerDecisions": {},
@@ -9019,18 +9030,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1889,
-    "worker": "finish",
-    "token": "1121:finish:4058ca28-1e25-41a6-99cf-5c940cc6ef7f:finish:1:admit",
-    "fence": 1121,
-    "materialSha": "4a00f807764e04ffc62b92a96a2fd36b320f1857",
-    "expectedBase": "03cdc5e8759f82ab1ba2f59d4b2c8bcdb3ebf3d9",
-    "phase": "testing",
-    "admittedAt": 1797794421839,
-    "expiresAt": 1797794766812,
-    "patchId": "d4d1e6b833cae0052113d9f122cbc44a5d7f0d4f"
-  },
+  "active": null,
   "events": {
     "finish:4058ca28-1e25-41a6-99cf-5c940cc6ef7f:finish:2:synchronized": {
       "digest": "39dd8de260a208cbfc3f0708d76ded3c13e7a7799302ef0f1ada62b83408183d",
@@ -9046,6 +9046,10 @@
     },
     "finish:0a1708bf-19c6-4e2c-8c53-d90466b33ee4": {
       "digest": "f354560b742fa1bb65394f8c60bf014c1c4c1a0d0000bcc8e9be7369c2cf5c28",
+      "issue": 1889
+    },
+    "finish:4058ca28-1e25-41a6-99cf-5c940cc6ef7f:finish:3:return": {
+      "digest": "97649faba0d36ef449e02ebf0e25ac869fc6eb7b5cd250d43134e3e37e384b05",
       "issue": 1889
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -9104,6 +9108,26 @@
         "materialSha": "4a00f807764e04ffc62b92a96a2fd36b320f1857",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:4058ca28-1e25-41a6-99cf-5c940cc6ef7f:finish:3:return:return:1889": {
+      "digest": "97649faba0d36ef449e02ebf0e25ac869fc6eb7b5cd250d43134e3e37e384b05",
+      "issue": 1889,
+      "message": {
+        "kind": "return",
+        "issue": 1889,
+        "at": 1797794483755,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1797794483755,
+          "entry": 1,
+          "detail": "Синтаксис и типы изменённых инструментов: failed; Поведение механизма: process-next/test/background.test.mjs: failed; Поведение механизма: test/coverage-diagnostic.test.mjs: failed",
+          "eventId": "finish:4058ca28-1e25-41a6-99cf-5c940cc6ef7f:finish:3:return:return:1889"
+        }
       }
     }
   },
