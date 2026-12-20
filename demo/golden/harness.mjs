@@ -1219,6 +1219,15 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
   // source frames. Publish the equivalent current pair from the mock server,
   // rather than bypassing editor admission or multiplying persisted cm fields.
   const fixture = await currentCoordinateFixture(sourceFixture);
+  if (scenario.dialog === 'optimize-orphan-references') {
+    // The projected View intentionally cannot assign a physical scale to
+    // missing floors. Plant the authored orphan records in the mock current
+    // backend, where the maintenance command must still be able to report them.
+    const floorIds = new Set(fixture.config.spaces.map(space => space.id));
+    for (const [id, position] of Object.entries(sourceFixture.layout)) {
+      if (position.s && !floorIds.has(position.s)) fixture.layout[id] = structuredClone(position);
+    }
+  }
   if (fixture.historyMaterial) {
     // History returns the same saved route as config/get; its native path is
     // still expressed in robot map coordinates.
@@ -1656,7 +1665,10 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
         return t >= -1e-7 && t <= 1 + 1e-7 && close(point, projected, 1e-6);
       };
       const samples = [];
-      for (const node of space.nodes || []) {
+      for (const sourceNode of space.nodes || []) {
+        // The extra nodes are the fixture's independent witness, not a
+        // persisted wall coordinate field handled by the view adapter.
+        const node = sourceNode.map(value => value * sourceScale);
         const rays = [];
         for (const stored of space.walls || []) {
           if (!onSegment(node, stored.a, stored.b)) continue;

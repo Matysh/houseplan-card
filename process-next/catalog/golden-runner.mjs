@@ -657,7 +657,9 @@ async function inspectDecorPixels(page, png, clip, spec) {
     const radius = Math.max(0, Math.round(spec.radius || 0));
     return spec.points.map((probe) => {
       const point = svg.createSVGPoint();
-      point.x = Number(probe.x) * 1000; point.y = Number(probe.y) * 1000;
+      const sourceScale = window.__goldenSourceScale ?? 1;
+      point.x = Number(probe.x) * 1000 * sourceScale;
+      point.y = Number(probe.y) * 1000 * sourceScale;
       const screen = point.matrixTransform(matrix);
       const cx = Math.round((screen.x - originX) * scaleX);
       const cy = Math.round((screen.y - originY) * scaleY);

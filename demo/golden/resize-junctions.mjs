@@ -1,14 +1,14 @@
 // Real pointer gestures; regression and golden share this scene preparation.
-export async function resizeJunctionPointer(page, from=.5, to=.6, release=true) {
-  const point=await page.evaluate(({from,to})=>{
+export async function resizeJunctionPointer(page, from=.5, to=.6, release=true, scale=1) {
+  const point=await page.evaluate(({from,to,scale})=>{
     const card=window.__goldenCard;
     const h=[...card.renderRoot.querySelectorAll('.rszhandle')].find(h=>h.getAttribute('aria-disabled')==='false'
-      &&Math.abs(+h.getAttribute('cx')-from*1000)<.01&&Math.abs(+h.getAttribute('cy')-300)<.01);
+      &&Math.abs(+h.getAttribute('cx')-from*1000*scale)<.01&&Math.abs(+h.getAttribute('cy')-300*scale)<.01);
     if(!h)throw Error(`Resize junction handle missing at ${from}`);
     const ctm=h.getScreenCTM();
-    const a=new DOMPoint(from*1000,300).matrixTransform(ctm),b=new DOMPoint(to*1000,300).matrixTransform(ctm);
+    const a=new DOMPoint(from*1000*scale,300*scale).matrixTransform(ctm),b=new DOMPoint(to*1000*scale,300*scale).matrixTransform(ctm);
     return {a:{x:a.x,y:a.y},b:{x:b.x,y:b.y}};
-  },{from,to});
+  },{from,to,scale});
   await page.mouse.move(point.a.x,point.a.y);await page.mouse.down();
   await page.mouse.move(point.b.x,point.b.y,{steps:4});
   await page.evaluate(()=>window.__goldenCard._editorRuntime._whenLiveEditorSettled());
@@ -18,17 +18,17 @@ export async function resizeJunctionPointer(page, from=.5, to=.6, release=true) 
       doorX:c._resize.preview?.sp?.openings?.find(o=>o.id==='moving-door')?.x,
       toast:c._toast,limit:c._rszLimitViolation};
   });
-  if(Math.abs(Math.abs(observed.delta)-Math.abs(to-from)*1000)>.02||!observed.preview||Math.abs(observed.doorX-to)>1e-8)
+  if(Math.abs(Math.abs(observed.delta)-Math.abs(to-from)*1000*scale)>.02||!observed.preview||Math.abs(observed.doorX-to*scale)>1e-8)
     throw Error(`Resize pointer did not reach its target: ${JSON.stringify(observed)}`);
   if(release){
-    await page.mouse.up();await waitResizeJunctionSaved(page,to);
+    await page.mouse.up();await waitResizeJunctionSaved(page,to*scale);
     const result=await page.evaluate(async()=>{
       const c=window.__goldenCard,r=await c.hass.callWS({type:'houseplan/config/get'});
       return {savedX:r.config.spaces[0].openings.find(o=>o.id==='moving-door').x,
         clientX:c._serverCfg.spaces[0].openings.find(o=>o.id==='moving-door').x,toast:c._toast,
         writes:window.__resizeJunctionWrites?.map(m=>({rev:m.expected_rev,x:m.config.spaces[0].openings.find(o=>o.id==='moving-door')?.x}))};
     });
-    if(Math.abs(result.savedX-to)>1e-8)throw Error(`Resize release failed: ${JSON.stringify(result)}`);
+    if(Math.abs(result.savedX-to*scale)>1e-8)throw Error(`Resize release failed: ${JSON.stringify(result)}`);
   }
 }
 export async function waitResizeJunctionSaved(page,x) {
@@ -52,8 +52,8 @@ export async function settleResizeJunction(page) {
     await card.updateComplete;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   });
 }
-export async function resizeJunctionPaintProbe(page) {
-  return page.evaluate(()=>{
+export async function resizeJunctionPaintProbe(page, scale=1) {
+  return page.evaluate(scale=>{
     const root=window.__goldenCard.renderRoot;
     const visible=path=>{
       for(let e=path;e&&e!==root;e=e.parentElement){
@@ -62,12 +62,13 @@ export async function resizeJunctionPaintProbe(page) {
       return true;
     };
     const paths=[...root.querySelectorAll('.wallbodies path.wallbody')].filter(visible);
-    const inside=(x,y)=>paths.some(p=>p.isPointInFill(new DOMPoint(x*1000,y*1000)));
-    const stroke=(x,y)=>paths.some(p=>p.isPointInStroke(new DOMPoint(x*1000,y*1000)));
+    const point=(x,y)=>new DOMPoint(x*1000*scale,y*1000*scale);
+    const inside=(x,y)=>paths.some(p=>p.isPointInFill(point(x,y)));
+    const stroke=(x,y)=>paths.some(p=>p.isPointInStroke(point(x,y)));
     return {oldWallGone:!inside(.5,.18),newWall:inside(.6,.18),
-      staleSnapGone:![...root.querySelectorAll('.plan-snap-line')].some(p=>visible(p)&&p.isPointInStroke(new DOMPoint(500,180))),
+      staleSnapGone:![...root.querySelectorAll('.plan-snap-line')].some(p=>visible(p)&&p.isPointInStroke(point(.5,.18))),
       openingClear:!inside(.6,.3),teeHasNoInternalStroke:!stroke(.6,.5),cornerHasNoInternalStroke:!stroke(.1,.1)};
-  });
+  },scale);
 }
 export async function prepareResizeJunctions(page,scenario) {
   if(!await page.locator('[data-hp="tool"][data-tool="resize"]').count())
@@ -75,8 +76,9 @@ export async function prepareResizeJunctions(page,scenario) {
   await page.locator('[data-hp="tool"][data-tool="resize"]').click();
   await page.waitForFunction(()=>!window.__goldenCard._modeTransitionBusy);
   await settleResizeJunction(page);
+  const scale=await page.evaluate(()=>window.__goldenSourceScale ?? 1);
   if(scenario.resizeJunction.phase!=='before')
-    await resizeJunctionPointer(page,.5,.6,scenario.resizeJunction.phase==='after');
+    await resizeJunctionPointer(page,.5,.6,scenario.resizeJunction.phase==='after',scale);
   const result=await page.evaluate(()=>{
     const card=window.__goldenCard;
     return {dragging:card._resize.dragging,delta:card._resize.delta,
@@ -84,16 +86,16 @@ export async function prepareResizeJunctions(page,scenario) {
       openings:card._serverCfg.spaces.find(s=>s.id===card._space).openings.length};
   });
   if(scenario.resizeJunction.phase!=='before'){
-    result.paint=await resizeJunctionPaintProbe(page);
+    result.paint=await resizeJunctionPaintProbe(page,scale);
     if(Object.values(result.paint).some(value=>!value))throw Error(`Resize junction paint: ${JSON.stringify(result.paint)}`);
-    if(scenario.resizeJunction.phase==='during'&&(!result.dragging||Math.abs(Math.abs(result.delta)-100)>.01))
+    if(scenario.resizeJunction.phase==='during'&&(!result.dragging||Math.abs(Math.abs(result.delta)-100*scale)>.01))
       throw Error(`Resize did not hold requested preview: ${JSON.stringify(result)}`);
     if(scenario.resizeJunction.phase==='after'){
       const x=await page.evaluate(async()=>{
         const c=window.__goldenCard,r=await c.hass.callWS({type:'houseplan/config/get'});
         return r.config.spaces[0].openings.find(o=>o.id==='moving-door').x;
       });
-      if(Math.abs(x-.6)>1e-8)throw Error(`Resize did not persist requested room: ${x}`);
+      if(Math.abs(x-.6*scale)>1e-8)throw Error(`Resize did not persist requested room: ${x}`);
     }
   }
   return result;
