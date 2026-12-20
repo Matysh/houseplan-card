@@ -21,8 +21,8 @@ const point = async () => {
 try {
   await page.evaluate(async () => {
     await window.__hpTest.setServerConfig(config => ({ ...config, markers: [], spaces: [
-      { id: 'pan', title: 'Furniture pan', cell_cm: 5, view_box: [0, 0, 1, 1], wall_segments: [], rooms: [], decor: [] },
-      { id: 'other', title: 'Other', cell_cm: 5, view_box: [0, 0, 1, 1], wall_segments: [], rooms: [], decor: [] },
+      { id: 'pan', title: 'Furniture pan', coordinate_version: 1, view_box: [0, 0, 1, 1], wall_segments: [], rooms: [], decor: [] },
+      { id: 'other', title: 'Other', coordinate_version: 1, view_box: [0, 0, 1, 1], wall_segments: [], rooms: [], decor: [] },
     ] }));
     await window.__hpTest.setMode('decor');
     const card=window.__card, call=card.hass.callWS.bind(card.hass);

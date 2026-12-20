@@ -136,7 +136,7 @@ const result = await page.evaluate(async () => {
     user: { id: 'readonly', name: 'Readonly', is_admin: false },
     callWS: async (message) => {
       if (message.type === 'houseplan/config/get') {
-        return { config: { spaces: [], markers: [], settings: {} }, rev: 1, can_write: false };
+        return { config: { spaces: [], markers: [], settings: {} }, rev: 1, can_write: false, coordinate_api: 1 };
       }
       if (message.type === 'houseplan/layout/get') return { layout: {}, rev: 1 };
       if (message.type === 'houseplan/trail/get') return { trails: {} };
@@ -186,7 +186,7 @@ const result = await page.evaluate(async () => {
     user: { id: 'writer', name: 'Writer', is_admin: false },
     callWS: async (message) => {
       if (message.type === 'houseplan/config/get') {
-        return { config: { spaces: [], markers: [], settings: {} }, rev: 1, can_write: true };
+        return { config: { spaces: [], markers: [], settings: {} }, rev: 1, can_write: true, coordinate_api: 1 };
       }
       return emptyHass.callWS(message);
     },

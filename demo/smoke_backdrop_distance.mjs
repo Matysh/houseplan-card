@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { launch, check, finish, requirePinnedBrowser } from './serve.mjs';
 import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
@@ -142,9 +143,11 @@ try {
   const config = await page.evaluate(async () =>
     (await window.__card.hass.callWS({type:'houseplan/config/get'})).config);
   // The demo server is memory-only. Start a fresh document from its actual persisted response.
-  const html = readFileSync(new URL('./srv/demo.html',import.meta.url),'utf8')
-    .replace('const server=createFixtureStore(CFG,LAYOUT,',
-      () => 'const server=createFixtureStore(' + JSON.stringify(config).replaceAll('<','\\u003c') + ',LAYOUT,');
+  const demo = readFileSync(new URL('./srv/demo.html',import.meta.url),'utf8');
+  const seed = 'const server=createFixtureStore(config,layout,';
+  assert.equal(demo.split(seed).length, 2, 'the persisted-data reload must replace exactly one fixture seed');
+  const html = demo.replace(seed,
+    () => 'const server=createFixtureStore(' + JSON.stringify(config).replaceAll('<','\\u003c') + ',layout,');
   await page.route('**/demo.html', route => route.fulfill({ contentType:'text/html', body:html }), { times:1 });
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(() => window.__card?._booting === false);

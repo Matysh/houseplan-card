@@ -18,7 +18,7 @@ try {
       ];
       cfg.markers = [...(cfg.markers || []).filter(m => !overrides.some(o => o.id === m.id)), ...overrides];
       cfg.spaces[0].led_strips = [{ id: 'reference-led', marker: 'd_light1', points: [[0.12, 0.3], [0.4, 0.3]] }];
-      cfg.spaces.push({ id: 'guide-other-floor', title: 'Other floor', view_box: [0, 0, 1, 1],
+      cfg.spaces.push({ id: 'guide-other-floor', title: 'Other floor', coordinate_version: 1, view_box: [0, 0, 1, 1],
         rooms: [{ id: 'other-room', name: 'Other room', area: null,
           poly: [[0.1, 0.1], [0.6, 0.1], [0.6, 0.6], [0.1, 0.6]] }], openings: [], partitions: [] });
     });

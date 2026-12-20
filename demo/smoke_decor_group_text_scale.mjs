@@ -25,8 +25,8 @@ const seed=async decor=>{
   await page.evaluate(async decor=>{
     await window.__hpTest.waitForWrites();
     await window.__hpTest.setServerConfig(cfg=>({...cfg,spaces:[
-      {id:'group',title:'Group',cell_cm:5,view_box:[0,0,1,1],rooms:[],wall_segments:[],decor},
-      {id:'other',title:'Other',cell_cm:5,view_box:[0,0,1,1],rooms:[],decor:[{id:'foreign',kind:'text',x:.3,y:.3,text:'Other floor'}]},
+      {id:'group',title:'Group',coordinate_version:1,view_box:[0,0,1,1],rooms:[],wall_segments:[],decor},
+      {id:'other',title:'Other',coordinate_version:1,view_box:[0,0,1,1],rooms:[],decor:[{id:'foreign',kind:'text',x:.3,y:.3,text:'Other floor'}]},
     ],markers:[]}));
     if(window.__card._space!=='group')await window.__hpTest.switchSpace('group');
     await window.__hpTest.setMode('decor');await window.__hpTest.setTool('select');

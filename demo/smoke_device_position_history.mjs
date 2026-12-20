@@ -42,7 +42,7 @@ const res = await page.evaluate(async () => {
       // differs clears the history for its own reason (`configChanged` in
       // `adoptStructuralResponses`, #500). To isolate the layout question the
       // fake server echoes the config the card already holds.
-      return { config: structuredClone(c._serverCfg), rev: c._cfgRev };
+      return { config: structuredClone(c._serverCfg), rev: c._cfgRev, can_write: true, coordinate_api: 1 };
     }
     if (message.type === 'houseplan/layout/get') {
       return { layout: structuredClone(serverLayout), rev: revision };

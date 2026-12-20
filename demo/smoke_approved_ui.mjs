@@ -6,6 +6,7 @@ import { launchColdView, requirePinnedBrowser, check, finish } from './serve.mjs
 import { installDeviceOfflineFixture, readDeviceOfflinePaint, setDeviceOfflineStates,
   waitDeviceOfflinePaint } from './helpers/device-offline.mjs';
 import { makeDeviceContactsFixture } from './golden/device-contacts.mjs';
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
 
 requirePinnedBrowser('#1119 accepted UI');
 const { page, browser } = await launchColdView({ width: 1900, height: 1050 }, 1);
@@ -145,6 +146,7 @@ try {
 
   // UI-007: native fixture owns its power/availability; exact computed layers.
   await width(1400); await installDeviceOfflineFixture(page);
+  await card.locator('[data-hp="zoom-fit"]').click(); await settled();
   const faces = (await readDeviceOfflinePaint(page, ['offline-icon', 'offline-down'])).faces;
   assert.equal(faces['offline-icon'].parent.opacity, 1);
   assert.equal(faces['offline-icon'].glyph.opacity, 1); // #1132 retires Off-only dimming.
@@ -177,6 +179,8 @@ try {
   }));
   await settled();
   await setMode('devices');
+  // Fixture setup only: the compact editor routes Fit all through its menu.
+  await card.locator('[data-hp="zoom-fit"]').evaluate(button => button.click()); await settled();
   await card.locator('[data-hp="hidden-devices"]').click(); await settled();
   const dotProbes = [];
   for (const id of ['offline-down', 'offline-text']) {
@@ -194,12 +198,21 @@ try {
   // wall rather than the nearby floor. Obtain that background through the
   // normal hidden-device toggle, preserving the actual camera throughout.
   const dotCamera = await page.evaluate(() => window.__hpTest.viewFrameSnapshot().camera);
+  const checkDotCamera = async () => {
+    const camera = await page.evaluate(() => window.__hpTest.viewFrameSnapshot().camera);
+    assert.equal(camera.zoom, dotCamera.zoom);
+    // The projected camera round-trip may produce IEEE-754 rounding, not a pan.
+    for (const axis of ['x', 'y', 'w', 'h']) {
+      assert.ok(Math.abs(camera.view[axis] - dotCamera.view[axis]) < 1e-8,
+        `showing or hiding markers moved camera ${axis}`);
+    }
+  };
   await card.locator('[data-hp="hidden-devices"]').click(); await waitDeviceOfflinePaint(page);
   assert.equal(await card.locator('.dev[data-id="offline-text"]').count(), 0);
-  assert.deepEqual(await page.evaluate(() => window.__hpTest.viewFrameSnapshot().camera), dotCamera);
+  await checkDotCamera();
   const absentPng = await page.screenshot({ path: `${evidence}/hidden-absent-background.png` });
   await card.locator('[data-hp="hidden-devices"]').click(); await waitDeviceOfflinePaint(page);
-  assert.deepEqual(await page.evaluate(() => window.__hpTest.viewFrameSnapshot().camera), dotCamera);
+  await checkDotCamera();
   const dotPng = await page.screenshot({ path: `${evidence}/visible-dots.png` });
   const dotPixels = await page.evaluate(async ({ base64, absent, probes }) => {
     const reader = async base64 => {
@@ -221,7 +234,7 @@ try {
   // connected/wall groups. Each quarter must update contour and native hit frame.
   assert.equal(await card.locator('[data-hp="hidden-devices"]').getAttribute('aria-pressed'), 'true');
   await card.locator('[data-hp="hidden-devices"]').click(); await setMode('view');
-  const fixture = makeDeviceContactsFixture();
+  const fixture = await currentCoordinateFixture(makeDeviceContactsFixture());
   for (const marker of fixture.config.markers) { marker.name = marker.id; marker.tap_action = 'info'; }
   await page.evaluate(async fixture => {
     const card = window.__card;
