@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 47737,
-  "nextTicket": 1114,
+  "revision": 47738,
+  "nextTicket": 1115,
   "nextFence": 1111,
   "tasks": {
     "934": {
@@ -7903,21 +7903,20 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1882-physical-golden-probes",
-      "materialSha": "84e12b3d118a137809e01f9d66a591a20474cafd",
+      "materialSha": "981759425614c660ddb17939efd4e104589f5816",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1108,
-      "queued": false,
+      "ticket": 1114,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797779096391,
-      "reviewEntry": 1,
+      "readyAt": 1797780627518,
+      "reviewEntry": 2,
       "patchId": "e607a9208022b905390e9bafbb7ed13679a5e6ad",
       "changedFiles": [
         "demo/golden/harness.mjs",
         "demo/golden/resize-junctions.mjs",
         "process-next/catalog/golden-runner.mjs"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -8923,7 +8922,8 @@
   "waiting": [
     1878,
     1875,
-    1877
+    1877,
+    1882
   ],
   "active": {
     "issue": 1880,
@@ -9638,6 +9638,19 @@
         "layer": "product",
         "materialSha": "22a77393cc7814170f67212b758ac1a2a5343b53",
         "delivered": true
+      }
+    },
+    "finish:7bd835ef-035c-43ad-b6de-9ebaf5177e85": {
+      "digest": "ff92a5fce7e8aa1fce43362cad9e24871cd0cf893672acc25fb6b81f8c6b3583",
+      "issue": 1882,
+      "message": {
+        "kind": "queued",
+        "issue": 1882,
+        "at": 1797780627518,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "981759425614c660ddb17939efd4e104589f5816"
       }
     }
   },
