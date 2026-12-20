@@ -268,6 +268,25 @@ test('#1851 pointer intent has one exact preview and write across rotated and zo
   }
 });
 
+test('#1851 Shift constrains a free node to the same exact diagonal in preview and write', async () => {
+  const h = setup();
+  Object.assign(h.cfg.spaces[0], { coordinate_version: 1, cell_cm: 1 });
+  h.context.stepCm = .5;
+  h.holdFrames();
+  assert.equal(h.editor.guardEvent(h.ev('pointerdown')), true);
+  h.editor.guardEvent(h.ev('pointermove', .27, .20, { shiftKey: true }));
+  h.flushFrame();
+  const preview = h.editor.preview.sp.plan_graph;
+  h.editor.guardEvent(h.ev('pointerup', .27, .20, { shiftKey: true }));
+  await settle();
+  assert.equal(h.writes.length, 1);
+  const { target, target_p } = h.writes[0].intent;
+  assert.deepEqual(target, [113 / 480, 113 / 480]);
+  assert.deepEqual(pointToNumbers(decodePoint(target_p)), target);
+  assert.deepEqual(h.recorded[0][1].plan_graph, preview);
+  h.editor.dispose();
+});
+
 test('sub-epsilon movement on the free axis cannot retarget the proved snapped candidate', async () => {
   const s = setup(); s.holdFrames(); s.editor.guardEvent(s.ev('pointerdown'));
   s.editor.guardEvent(s.ev('pointermove', 1, .3)); s.flushFrame();
