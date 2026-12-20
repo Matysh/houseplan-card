@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47761,
+  "revision": 47762,
   "nextTicket": 1115,
   "nextFence": 1111,
   "tasks": {
@@ -7843,157 +7843,26 @@
     },
     "1880": {
       "issue": 1880,
+      "branch": "codex/1880-live-resize-paper",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1880-live-resize-paper",
-      "materialSha": "fa9d60b9d39b3c048ce0c6418b7dd71dedbab12b",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1110,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797779910983,
-      "reviewEntry": 2,
-      "patchId": "732b4dc6a1836490bfa56ef9d473e0d028caafe1",
-      "changedFiles": [
-        "demo/smoke_bg_color.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.1.3/1880.json",
-        "src/houseplan-card.ts",
-        "src/live-editor.ts"
-      ],
-      "notice": {
-        "key": "1:checks-failed",
-        "reason": "checks-failed",
-        "status": "delivered",
-        "fromStatus": "S6-in-progress",
-        "at": 1797779441287,
-        "entry": 1,
-        "detail": "Поведение: test/live-editor.test.mjs: failed",
-        "eventId": "finish:f8873cfb-4a05-41fd-bfff-838d3d8533f7:finish:3:return:return:1880"
-      },
-      "s6": {
-        "id": "20261220T152155231-34b7fa21",
-        "name": "Тесты для задачи #1880 (перед ревью)",
-        "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T152155231-34b7fa21/report.json",
-        "materialSha": "fa9d60b9d39b3c048ce0c6418b7dd71dedbab12b",
-        "status": "passed",
-        "finishedAt": "2026-12-20T15:25:45.896Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": null,
+      "status": "S8-merged",
+      "expectedBase": "3d55b724d7696086607485a2781ebe023e1978c6",
+      "mergedSha": "fa9d60b9d39b3c048ce0c6418b7dd71dedbab12b",
+      "mergedAt": 1797780893973,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1880:2:732b4dc6a1836490bfa56ef9d473e0d028caafe1:3d55b724d7696086607485a2781ebe023e1978c6",
-      "reviewMaterial": {
-        "materialSha": "fa9d60b9d39b3c048ce0c6418b7dd71dedbab12b",
-        "expectedBase": "3d55b724d7696086607485a2781ebe023e1978c6",
-        "patchId": "732b4dc6a1836490bfa56ef9d473e0d028caafe1"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1880:2:732b4dc6a1836490bfa56ef9d473e0d028caafe1:3d55b724d7696086607485a2781ebe023e1978c6",
-        "eventId": "github:50643662009:1:tick:0:review-retry",
-        "at": 1797780383147,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1880,
-        "requestId": "review:1880:2:732b4dc6a1836490bfa56ef9d473e0d028caafe1:3d55b724d7696086607485a2781ebe023e1978c6",
-        "kind": "code",
-        "base": "3d55b724d7696086607485a2781ebe023e1978c6",
-        "materialSha": "fa9d60b9d39b3c048ce0c6418b7dd71dedbab12b",
-        "patchId": "732b4dc6a1836490bfa56ef9d473e0d028caafe1",
-        "workflowRunId": 50643702205,
-        "workflowRunAttempt": 1,
-        "materialDigest": "de5383e2df73e7d443b6aac9a32a9ecba21a478f041dcb98ae30caa0b1b2410a",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Исправление решает задачу и не добавляет полный рендер на pointermove. Пока превью ресайза принято, белая подложка рисуется из той же модели `_spaceModel()`/`_renderCfg`, что и стены с размерами. Живая копия стоит в слое `paper-ink`, поэтому глубина подложки не меняется: она по-прежнему ниже сетки, задника и комнат. Исходная подложка на время жеста становится прозрачной, а при отмене, фиксации и отключении живая копия удаляется. Блокеров не нашёл. Остались два небольших пожелания: обновить устаревший комментарий у слоя `paper` и при желании проверить в браузерном тесте ещё и фиксацию по pointerup, а не только отмену.",
-          "understanding": "Что было: быстрый путь ресайза (`paintHouseplanEditor` → `planTemplate`) перерисовывал стены, проёмы, размеры и слой ресайза в оверлее `[data-hp-live-editor]`. Белая подложка в режиме plan — это слой `paper-ink` с `.hp-paper-editor-ink` (слой `paper` в этом режиме имеет opacity 0). Её обновлял только полный рендер через `guard(inputs)`, поэтому до конца жеста она оставалась в исходном контуре.\n\nЧто стало: в статический шаблон слоя `paper-ink` после исходной подложки добавлен пустой контейнер `<g data-hp-live-resize-paper>` (houseplan-card.ts:15671-15672). Когда `_mode === 'plan'`, `_resize.dragging` и `_resize.preview` заданы, `paintHouseplanEditor` отдельным lit-рендером кладёт в этот контейнер `_renderLiveResizePaper()` и помечает `.hp-paper-editor-ink` как прозрачную через существующий механизм `makeTransparent` с откатом в `restore`. Живая подложка строится той же функцией `_paperShapes(space.rooms)`, что и обычная (houseplan-card.ts:15483 и 12728-12731), а модель берётся из `_renderCfg` с подставленным превью. `_rszAcceptPreview` увеличивает `_cfgEpoch`, поэтому кэш `_model` и объединение стен (`_wallUnionGeometry`) пересчитываются, причём объединение и так нужно `_renderWallBodies` в том же кадре. Владельца контейнера освобождает `releaseLivePaper`: в `commitHouseplanEditor` (это `updated()` после любого полного рендера), в `disposeHouseplanEditor` и в `paint`, если цель исчезла или сменилась.\n\nКакие пути я разобрал: begin → accepted move → живая отрисовка; rejected move, при котором `preview` остаётся последним принятым; отмена через Esc или pointercancel (`_rszCancelDrag`, включая `_terminalFrame = 1` и `noChange` при стабильной базовой сцене); фиксация через `_rszUp`; полный рендер посреди жеста (`_beginResizeBaseFrame` сбрасывает `_resizeBaseFrameStable`); смена режима или отключение. Смотрел также CSS заливки `.hp-paper` в mode-plan и структуру слоёв в `mode-scene-layers.ts`. В браузерном тесте перевод цветов сделан через `__hpTest.setServerConfig` (авторитетная ревизия), а проверка ресайза перенесена в реальный режим plan.",
-          "analysis": [
-            {
-              "topic": "Глубина и единственный видимый владелец",
-              "assessment": "Решение точное: живая подложка стоит в том же SVG-слое и том же `<g transform>`, что и обычная белая подложка. Поэтому она остаётся ниже сетки, задника и комнат и не перекрывает уже нарисованные элементы, как было бы при переносе в оверлей жеста; комментарий в live-editor.ts:310-311 объясняет именно это. Исходная `.hp-paper-editor-ink` получает `opacity:0` тем же механизмом, что стены и слой ресайза, и восстанавливается в `restore`. Слой `paper` в не-view режимах скрыт CSS. Второй видимой копии нет. Заливка живой копии белая благодаря `.stage.mode-plan .hp-paper { fill:#ffffff }`, хотя правило `.hp-paper-editor-ink .hp-paper` на неё не действует.",
-              "evidence": "houseplan-card.ts:15671-15672; live-editor.ts:310-319; plan.styles.ts:259-261, 287-296; mode-scene-layers.ts:12-26, 33-37"
-            },
-            {
-              "topic": "Один источник контура и стоимость кадра",
-              "assessment": "Живая и обычная подложки строятся одной функцией `_paperShapes`, и модель обе читают из `_renderCfg`. Расхождение контура стен и подложки исключено самой конструкцией. Объединение стен берётся из кэша по ключу этажа, а в быстром кадре его уже запрашивает `_renderWallBodies`, так что новых тяжёлых вычислений нет. Полного рендера на pointermove тоже нет: обновление по-прежнему идёт через `routeHouseplanEditorUpdate` → `scheduleHouseplanEditor`.",
-              "evidence": "houseplan-card.ts:12721-12731, 15483, 6353-6380, 11256-11264, 13022-13023; houseplan-editor-runtime.ts:3665-3671 (`_cfgEpoch++` при принятии превью)"
-            },
-            {
-              "topic": "Отмена, фиксация, полный рендер посреди жеста, жизненный цикл",
-              "assessment": "При отмене `_resize.cancel` очищает превью. Затем `updated()` → `_commitLiveEditor` → `commitHouseplanEditor` выполняет `restore` и `releaseLivePaper`, и снова видна исходная подложка. Если базовая сцена во время жеста успела отрисовать превью, `_resizeBaseFrameStable=false`, и `noChange` не применяется: слой `paper-ink` перерисуется, потому что эпоха в inputs `guard` изменилась. При фиксации эпоха тоже меняется, `paper-ink` перерисовывается с новым контуром, а живая копия удаляется синхронно в том же `updated()`. Если DOM слоя пересоздан, старая цель отличается от новой, и `paint` её освобождает. При detach `dispose` тоже её освобождает. Отклонённые шаги не меняют `preview` и потому не получают своего владельца.",
-              "evidence": "houseplan-editor-runtime.ts:3793-3811, 3813-3858, 3860-3886, 1352-1363; houseplan-card.ts:6691, 15012-15014; live-editor.ts:170-174, 312-314, 426-461"
-            },
-            {
-              "topic": "Браузерный тест",
-              "assessment": "Тест стал сильнее. Ресайз теперь проверяется в режиме plan, а там `requestUpdate()` без имени уходит в быстрый путь, то есть проверяется ровно тот путь, где был дефект. Добавлены проверки, что все видимые подложки принадлежат `[data-hp-live-resize-paper]` и что после отмены в контейнере не остаётся следов. Цвета окружения переведены с мутации `_serverCfg` по ссылке на `__hpTest.setServerConfig`, как требует задача. Проверки цвета, непрозрачности и пиксельных проб сохранены. Фиксация по pointerup в браузере не проверяется: её я подтвердил только чтением кода.",
-              "evidence": "demo/smoke_bg_color.mjs:37-64, 334-371; demo/helpers/hp-test.mjs:352-363"
-            },
-            {
-              "topic": "Документация и ledger",
-              "assessment": "Записи в CHANGELOG на двух языках и ledger `v2.1.3/1880.json` оформлены так же, как соседние записи этого цикла. Эталоны и тег не тронуты. Комментарий у слоя `paper` (houseplan-card.ts:15667-15668) по-прежнему утверждает, что подложку во время ресайза двигает `_renderCfg`. Для быстрого пути это теперь неполно: подложку там рисует отдельный владелец.",
-              "evidence": "docs/CHANGELOG.md, docs/CHANGELOG.ru.md, docs/release-ledger/v2.1.3/1880.json; houseplan-card.ts:15656-15670"
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Обновить комментарий у слоя `paper` (houseplan-card.ts:15667-15668). Он должен говорить, что во время быстрого ресайза подложку рисует `paintHouseplanEditor` в `[data-hp-live-resize-paper]` внутри `paper-ink`, а обычная копия на это время прозрачна. Сейчас комментарий подталкивает к выводу, что достаточно `_renderCfg`, и при будущей правке легко потерять отдельного владельца. Цена — две строки текста.",
-            "По желанию: в `demo/smoke_bg_color.mjs` добавить, кроме отмены, фиксацию превью через `_rszUp` или эквивалентный вызов `finish`. После неё стоит проверить, что видимая подложка содержит `687.5,125` и что в `[data-hp-live-resize-paper]` пусто. Это закрыло бы требование задачи «при фиксации сохраняется принятый» в браузере, а не только по чтению кода. Цена — подготовить корректный snapshot и вызвать коммит геометрии в фикстуре."
-          ],
-          "boundaries": "Сборку, тесты и смоки я не запускал, все выводы получены чтением кода. Использован результат S6: набор «Тесты для задачи #1880 (перед ревью)» (run 20261220T152155231-34b7fa21) на материале fa9d60b9 прошёл без отказов. Первый вход в finish упал на `test/live-editor.test.mjs`, повторный прошёл. Содержимого отчёта прогона у меня нет, поэтому какие смоки в него вошли, я подтвердить не могу.\n\nПо исходникам изучил: `src/live-editor.ts` целиком в части paint/commit/dispose; принятие, отмену и фиксацию ресайза в `houseplan-editor-runtime.ts`; `_renderCfg`, `_model`, `_paperShapes` и `_wallUnionGeometry`; слои `mode-scene-layers.ts`; CSS подложки; `_terminalFrame` и `_beginResizeBaseFrame`.\n\nНе проверял визуально пиксели в режиме plan во время жеста и поведение при crossfade смены режима: ресайз в это время недоступен. Отдельного контекста исполнителя не было."
-        },
-        "usage": {
-          "input_tokens": 74,
-          "cache_creation_input_tokens": 103348,
-          "cache_read_input_tokens": 1958235,
-          "output_tokens": 15627,
-          "output_tokens_details": {
-            "thinking_tokens": 7385
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 103348,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИсправление решает задачу и не добавляет полный рендер на pointermove. Пока превью ресайза принято, белая подложка рисуется из той же модели `_spaceModel()`/`_renderCfg`, что и стены с размерами. Живая копия стоит в слое `paper-ink`, поэтому глубина подложки не меняется: она по-прежнему ниже сетки, задника и комнат. Исходная подложка на время жеста становится прозрачной, а при отмене, фиксации и отключении живая копия удаляется. Блокеров не нашёл. Остались два небольших пожелания: обновить устаревший комментарий у слоя `paper` и при желании проверить в браузерном тесте ещё и фиксацию по pointerup, а не только отмену.\n\n## Понимание решения\n\nЧто было: быстрый путь ресайза (`paintHouseplanEditor` → `planTemplate`) перерисовывал стены, проёмы, размеры и слой ресайза в оверлее `[data-hp-live-editor]`. Белая подложка в режиме plan — это слой `paper-ink` с `.hp-paper-editor-ink` (слой `paper` в этом режиме имеет opacity 0). Её обновлял только полный рендер через `guard(inputs)`, поэтому до конца жеста она оставалась в исходном контуре.\n\nЧто стало: в статический шаблон слоя `paper-ink` после исходной подложки добавлен пустой контейнер `<g data-hp-live-resize-paper>` (houseplan-card.ts:15671-15672). Когда `_mode === 'plan'`, `_resize.dragging` и `_resize.preview` заданы, `paintHouseplanEditor` отдельным lit-рендером кладёт в этот контейнер `_renderLiveResizePaper()` и помечает `.hp-paper-editor-ink` как прозрачную через существующий механизм `makeTransparent` с откатом в `restore`. Живая подложка строится той же функцией `_paperShapes(space.rooms)`, что и обычная (houseplan-card.ts:15483 и 12728-12731), а модель берётся из `_renderCfg` с подставленным превью. `_rszAcceptPreview` увеличивает `_cfgEpoch`, поэтому кэш `_model` и объединение стен (`_wallUnionGeometry`) пересчитываются, причём объединение и так нужно `_renderWallBodies` в том же кадре. Владельца контейнера освобождает `releaseLivePaper`: в `commitHouseplanEditor` (это `updated()` после любого полного рендера), в `disposeHouseplanEditor` и в `paint`, если цель исчезла или сменилась.\n\nКакие пути я разобрал: begin → accepted move → живая отрисовка; rejected move, при котором `preview` остаётся последним принятым; отмена через Esc или pointercancel (`_rszCancelDrag`, включая `_terminalFrame = 1` и `noChange` при стабильной базовой сцене); фиксация через `_rszUp`; полный рендер посреди жеста (`_beginResizeBaseFrame` сбрасывает `_resizeBaseFrameStable`); смена режима или отключение. Смотрел также CSS заливки `.hp-paper` в mode-plan и структуру слоёв в `mode-scene-layers.ts`. В браузерном тесте перевод цветов сделан через `__hpTest.setServerConfig` (авторитетная ревизия), а проверка ресайза перенесена в реальный режим plan.\n\n## Разбор решения\n\n### Глубина и единственный видимый владелец\n\nРешение точное: живая подложка стоит в том же SVG-слое и том же `<g transform>`, что и обычная белая подложка. Поэтому она остаётся ниже сетки, задника и комнат и не перекрывает уже нарисованные элементы, как было бы при переносе в оверлей жеста; комментарий в live-editor.ts:310-311 объясняет именно это. Исходная `.hp-paper-editor-ink` получает `opacity:0` тем же механизмом, что стены и слой ресайза, и восстанавливается в `restore`. Слой `paper` в не-view режимах скрыт CSS. Второй видимой копии нет. Заливка живой копии белая благодаря `.stage.mode-plan .hp-paper { fill:#ffffff }`, хотя правило `.hp-paper-editor-ink .hp-paper` на неё не действует.\n\nОснование: houseplan-card.ts:15671-15672; live-editor.ts:310-319; plan.styles.ts:259-261, 287-296; mode-scene-layers.ts:12-26, 33-37\n\n### Один источник контура и стоимость кадра\n\nЖивая и обычная подложки строятся одной функцией `_paperShapes`, и модель обе читают из `_renderCfg`. Расхождение контура стен и подложки исключено самой конструкцией. Объединение стен берётся из кэша по ключу этажа, а в быстром кадре его уже запрашивает `_renderWallBodies`, так что новых тяжёлых вычислений нет. Полного рендера на pointermove тоже нет: обновление по-прежнему идёт через `routeHouseplanEditorUpdate` → `scheduleHouseplanEditor`.\n\nОснование: houseplan-card.ts:12721-12731, 15483, 6353-6380, 11256-11264, 13022-13023; houseplan-editor-runtime.ts:3665-3671 (`_cfgEpoch++` при принятии превью)\n\n### Отмена, фиксация, полный рендер посреди жеста, жизненный цикл\n\nПри отмене `_resize.cancel` очищает превью. Затем `updated()` → `_commitLiveEditor` → `commitHouseplanEditor` выполняет `restore` и `releaseLivePaper`, и снова видна исходная подложка. Если базовая сцена во время жеста успела отрисовать превью, `_resizeBaseFrameStable=false`, и `noChange` не применяется: слой `paper-ink` перерисуется, потому что эпоха в inputs `guard` изменилась. При фиксации эпоха тоже меняется, `paper-ink` перерисовывается с новым контуром, а живая копия удаляется синхронно в том же `updated()`. Если DOM слоя пересоздан, старая цель отличается от новой, и `paint` её освобождает. При detach `dispose` тоже её освобождает. Отклонённые шаги не меняют `preview` и потому не получают своего владельца.\n\nОснование: houseplan-editor-runtime.ts:3793-3811, 3813-3858, 3860-3886, 1352-1363; houseplan-card.ts:6691, 15012-15014; live-editor.ts:170-174, 312-314, 426-461\n\n### Браузерный тест\n\nТест стал сильнее. Ресайз теперь проверяется в режиме plan, а там `requestUpdate()` без имени уходит в быстрый путь, то есть проверяется ровно тот путь, где был дефект. Добавлены проверки, что все видимые подложки принадлежат `[data-hp-live-resize-paper]` и что после отмены в контейнере не остаётся следов. Цвета окружения переведены с мутации `_serverCfg` по ссылке на `__hpTest.setServerConfig`, как требует задача. Проверки цвета, непрозрачности и пиксельных проб сохранены. Фиксация по pointerup в браузере не проверяется: её я подтвердил только чтением кода.\n\nОснование: demo/smoke_bg_color.mjs:37-64, 334-371; demo/helpers/hp-test.mjs:352-363\n\n### Документация и ledger\n\nЗаписи в CHANGELOG на двух языках и ledger `v2.1.3/1880.json` оформлены так же, как соседние записи этого цикла. Эталоны и тег не тронуты. Комментарий у слоя `paper` (houseplan-card.ts:15667-15668) по-прежнему утверждает, что подложку во время ресайза двигает `_renderCfg`. Для быстрого пути это теперь неполно: подложку там рисует отдельный владелец.\n\nОснование: docs/CHANGELOG.md, docs/CHANGELOG.ru.md, docs/release-ledger/v2.1.3/1880.json; houseplan-card.ts:15656-15670\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Обновить комментарий у слоя `paper` (houseplan-card.ts:15667-15668). Он должен говорить, что во время быстрого ресайза подложку рисует `paintHouseplanEditor` в `[data-hp-live-resize-paper]` внутри `paper-ink`, а обычная копия на это время прозрачна. Сейчас комментарий подталкивает к выводу, что достаточно `_renderCfg`, и при будущей правке легко потерять отдельного владельца. Цена — две строки текста.\n- По желанию: в `demo/smoke_bg_color.mjs` добавить, кроме отмены, фиксацию превью через `_rszUp` или эквивалентный вызов `finish`. После неё стоит проверить, что видимая подложка содержит `687.5,125` и что в `[data-hp-live-resize-paper]` пусто. Это закрыло бы требование задачи «при фиксации сохраняется принятый» в браузере, а не только по чтению кода. Цена — подготовить корректный snapshot и вызвать коммит геометрии в фикстуре.\n\n## Границы анализа\n\nСборку, тесты и смоки я не запускал, все выводы получены чтением кода. Использован результат S6: набор «Тесты для задачи #1880 (перед ревью)» (run 20261220T152155231-34b7fa21) на материале fa9d60b9 прошёл без отказов. Первый вход в finish упал на `test/live-editor.test.mjs`, повторный прошёл. Содержимого отчёта прогона у меня нет, поэтому какие смоки в него вошли, я подтвердить не могу.\n\nПо исходникам изучил: `src/live-editor.ts` целиком в части paint/commit/dispose; принятие, отмену и фиксацию ресайза в `houseplan-editor-runtime.ts`; `_renderCfg`, `_model`, `_paperShapes` и `_wallUnionGeometry`; слои `mode-scene-layers.ts`; CSS подложки; `_terminalFrame` и `_beginResizeBaseFrame`.\n\nНе проверял визуально пиксели в режиме plan во время жеста и поведение при crossfade смены режима: ресайз в это время недоступен. Отдельного контекста исполнителя не было.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 3d55b724d7696086607485a2781ebe023e1978c6 → fa9d60b9d39b3c048ce0c6418b7dd71dedbab12b\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-20T15:31:09.860Z",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1880,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1880",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "artifactId": 17372974076,
-        "runId": 50643702205,
-        "runAttempt": 1,
-        "completedAt": "2026-12-20T15:26:23Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50643702205",
-        "runStatus": "in_progress",
-        "publicationPending": true,
-        "expectedBase": "3d55b724d7696086607485a2781ebe023e1978c6"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1797780700222,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     },
     "1882": {
       "issue": 1882,
@@ -9023,19 +8892,7 @@
     1877,
     1882
   ],
-  "active": {
-    "issue": 1880,
-    "worker": "github-coordinator",
-    "token": "1110:github:50643166191:1:tick:0:admit",
-    "fence": 1110,
-    "materialSha": "fa9d60b9d39b3c048ce0c6418b7dd71dedbab12b",
-    "expectedBase": "3d55b724d7696086607485a2781ebe023e1978c6",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797780093572,
-    "expiresAt": 1797784287030,
-    "patchId": "732b4dc6a1836490bfa56ef9d473e0d028caafe1",
-    "reviewRequest": "review:1880:2:732b4dc6a1836490bfa56ef9d473e0d028caafe1:3d55b724d7696086607485a2781ebe023e1978c6"
-  },
+  "active": null,
   "events": {
     "finish:c1dca420-2cbf-4fb0-a795-a6cc649ace3e:finish:1:synchronized": {
       "digest": "0c8970f9d926a700d7043af0f48f92ca4e79f0f1950618463e3d49a08b9ea8b5",
@@ -9185,49 +9042,9 @@
       "digest": "e0a6b4db8e233d9faad02fdeb4fac57c8d9ba0a8ac2765c148b03bf9dc7fafcd",
       "issue": 1878
     },
-    "github:50641357547:1:completions:message:03fdf14077e6f3fb74737b75d8c750a594dcd60f9d1a77e43b56092941db47d5": {
-      "digest": "1ccb0078db5984f6523d416fc60695d8b0ccab82683bda655ded88f5bb57aa59",
-      "issue": 1880
-    },
-    "github:50641357547:1:completions:message:0e71b85f43ba2435831ccd0de27bb80fea4a70e490701392ec2c7ee5bc8dd0af": {
-      "digest": "126b20eabc2cdf576cb297403ea206d2bddbb3fe9929eef25efec2c3e69edf8e",
-      "issue": 1880
-    },
     "github:50641357547:1:completions:metadata:849ddaa0-ddf5-4b44-971b-969406789737:task-notice:1878::": {
       "digest": "aa707da607371ac7dd4bd13bec191b890398e90f251af3ca00ee3f8e98a8bac4",
       "issue": 1878
-    },
-    "finish:619270bb-f53d-4932-8c40-66b24fd93228": {
-      "digest": "17bc9730cb156c6efdd4651627573f20875fe6d1e5481487c413892068193e25",
-      "issue": 1880
-    },
-    "finish:f8873cfb-4a05-41fd-bfff-838d3d8533f7:finish:2:synchronized": {
-      "digest": "269b2efefb3d0f0b7cea942b71c8c0b950f1ceeca1b5fa0ff985a106493186c5",
-      "issue": 1880
-    },
-    "finish:b042fcdd-86ce-46cf-9d3f-fc5913969b4c": {
-      "digest": "8e397668ecc9e04be2e78632de7b2072a4c0f4365d414f2cea96249668a2f105",
-      "issue": 1880
-    },
-    "finish:3af180be-fc22-49a1-8a34-c26ad1d05845": {
-      "digest": "b16089166903dea91f29e7608b894c8439b26accc53940997517841cc69aa283",
-      "issue": 1880
-    },
-    "finish:49daf966-38c8-4b51-9e7a-c6d6f625be75": {
-      "digest": "3907336423d7afe1905fd0c349909e000fb396ef5e61e8a012cd5792685f0a83",
-      "issue": 1880
-    },
-    "finish:569bb853-eea1-4ac5-b6a7-dc3e69fdbd1e": {
-      "digest": "4a536844cfbb43d9d8c90a28a141cc5e3518688f60ab16565bbbfff01de24b70",
-      "issue": 1880
-    },
-    "finish:f8873cfb-4a05-41fd-bfff-838d3d8533f7:finish:3:return": {
-      "digest": "eb50d9189389142708adc29faf28f211a2b94b3bde626538f1c5f91b9dd4feea",
-      "issue": 1880
-    },
-    "github:50642686665:1:completions:notice:9a6897f675f3baacb633fd019e050b93ae928ae1683b0c1f43af7a078a25de65": {
-      "digest": "d322a21b18a2d2e03e1f8c70013f18f144c4708ac4b12f117ceee4edd2861fc6",
-      "issue": 1880
     },
     "github:50642686665:1:completions:message:9a6897f675f3baacb633fd019e050b93ae928ae1683b0c1f43af7a078a25de65": {
       "digest": "d2f1a26ee3ebea4279cf1004a6f0c82526b046249249f82f9407c8a3922e0bcf",
@@ -9249,89 +9066,9 @@
       "digest": "0f8cfd1e1d8ef46944aa0726664b9a3d632fe2ff24e2d208e5f78c4a548d309a",
       "issue": 1882
     },
-    "finish:9dad8aee-e019-4f70-88eb-98b4ca8b8870:finish:2:synchronized": {
-      "digest": "1be0c5deac6961155069c7de88e050bf0df77a758190112371a9fe7e86a860b4",
-      "issue": 1880
-    },
-    "github:50643166191:1:completions:message:cca3d2c9024fde74fcaaca6d752b8f72a11748ecefca21af05ae995392a5b3c0": {
-      "digest": "a0b1bb4cedd15d61b160781120b619604a3495ba18d7010d8233fdd6b366612d",
-      "issue": 1880
-    },
-    "github:50643166191:1:completions:message:e0132fa299800a515c80278d00cca7d0e269ed7d41db39e3ce8c40e1a89f4c3c": {
-      "digest": "7f23271cde5660d42479c03ae82893d8f721da79ad764a6327bdb1da5f66a633",
-      "issue": 1880
-    },
-    "github:50643166191:1:completions:message:4967fd99bba8f09d3c1b46577a62e02347816f2cd3849c87ccfe082624a7e33c": {
-      "digest": "9e26ea948aadb6235942b9670e361d8fda053b597546a5a0493f47c8bd635d15",
-      "issue": 1880
-    },
-    "github:50643166191:1:completions:message:ad0f595c168414f49bb5a0aafd517a464c3a19347376cc9e8addbfb17c02401f": {
-      "digest": "15b4409e8596949196ba096d77895b3b9b33f70cbe0473f817ac5166f979a15c",
-      "issue": 1880
-    },
-    "github:50643166191:1:completions:message:58511de3b86c28f7867d8b9d9c6abf2588490b1f622a0deacd561ff9e93442c5": {
-      "digest": "4d2adfab00812255fd81526fe5096673aaa896c2f5aab4404680877c4e342ee1",
-      "issue": 1880
-    },
-    "github:50643166191:1:completions:message:84768a68279187987bab90f9d49ab2e19b792b76e6d33c11d1cfdb2d7bd9bcd2": {
-      "digest": "7cd48765a0d3d80fb7360d038a11adac90b969f033abe143778e210ead577f98",
-      "issue": 1880
-    },
     "github:50643166191:1:completions:notice:985e976aff0a79c40f6da285c4f25b00e8db73655c5c09c23fee35df0ad10924": {
       "digest": "4daf7c5dde102c3ab15cdb6e0b2d377c7c1a0a609bf1aa053bc8ca5f7578effc",
       "issue": 1882
-    },
-    "github:50643166191:1:completions:message:985e976aff0a79c40f6da285c4f25b00e8db73655c5c09c23fee35df0ad10924": {
-      "digest": "17eed54d6b46acf27810653cc25dea039efbc6426bc4bfb4a636766301a9829b",
-      "issue": 1880
-    },
-    "finish:8d86766a-1dee-4e62-9655-be8262424506": {
-      "digest": "86500068dcabf774759d09462dcfceac9a654887cf0d80674046f62a18ccc892",
-      "issue": 1880
-    },
-    "finish:16cd6c59-e2fc-4387-bedd-9f283d2ccc8d": {
-      "digest": "3f989d523f7e1a91c1539e09c21df86ff6be2f9a807f2550aee7fffb0939e9f4",
-      "issue": 1880
-    },
-    "finish:9d292eaa-a04f-412a-99e2-9bc72ca0e881": {
-      "digest": "e31470393eabccf2a9da749ddb2b7c3f0a446f22927e4f73e07910ca32630435",
-      "issue": 1880
-    },
-    "finish:9dad8aee-e019-4f70-88eb-98b4ca8b8870:finish:3:s6-label": {
-      "digest": "8d757731e77cd135fc3806ce2d37e460acae08e44e7f115ef1b262125b7022bb",
-      "issue": 1880
-    },
-    "finish:9dad8aee-e019-4f70-88eb-98b4ca8b8870:finish:4:review-requested": {
-      "digest": "fd5597c17da85bfb33205a61e0763362343b866ad83eabb4a18f3a770b08bed6",
-      "issue": 1880
-    },
-    "github:50643662009:1:tick:0:review-retry": {
-      "digest": "f7fad885023d4bee48b6c779043b2e226ab2bd20ade52bf7f5d7c7b4ecb0f299",
-      "issue": 1880
-    },
-    "github:50643662009:1:completions:message:6858f1eb7a53a305e24273544115dbd570100918f4c7720bfa7e03d5e3cc208e": {
-      "digest": "bff1475f0646ac904ba060e044e660a0cabf4a7fe1af5b62e05f7921174011aa",
-      "issue": 1880
-    },
-    "github:50643663131:1:completions:message:109688417a6e02e4e18f92057b8ce65fe3fdf13809e1674453a3a6c219e207ff": {
-      "digest": "7aced8d56871e9515024af18969b0a2a354c37cc054a2c49d56e29215d2ddfba",
-      "issue": 1880
-    },
-    "finish:9dad8aee-e019-4f70-88eb-98b4ca8b8870:finish:8:review-presentation": {
-      "digest": "ad2b79583f5c2dea83c13e9766ca624dfd02b4c3e2f95f5d141186c332b5466f",
-      "issue": 1880
-    },
-    "finish:9dad8aee-e019-4f70-88eb-98b4ca8b8870:finish:8:review-complete": {
-      "digest": "9ee485983d399b6ab3b22ffe75209c16d9c2efaac7e53819259c86efe17e36da",
-      "issue": 1880
-    },
-    "github:50644244447:1:tick:0:automation-pending": {
-      "digest": "2144ac838b98804346586518fb685acc046aa4f5573c23f034253628436917e2",
-      "issue": 1880
-    },
-    "github:50644244447:1:completions:message:e93ab17b9db6dbe0e933866e8cd0738687e88538d8962b2eb5669665a57a60a8": {
-      "digest": "4a925804a69c1c86a315ebb71297334b26a861b75a41e97dc2886abc01c80b0f",
-      "issue": 1880
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -9450,20 +9187,6 @@
         "delivered": true
       }
     },
-    "finish:f8873cfb-4a05-41fd-bfff-838d3d8533f7": {
-      "digest": "c646d86c56178f9fc64bb72f490cb8ad0acf69a1ef9860f2349238c2943f8af4",
-      "issue": 1880,
-      "message": {
-        "kind": "queued",
-        "issue": 1880,
-        "at": 1797777394692,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "fb6aa32ba95ddeb7f8b0de54ad66388458b2c7d5",
-        "delivered": true
-      }
-    },
     "github:50640169439:1:tick:0:admit": {
       "digest": "fb9bd4106274a82dd1802d9753246c66660fbfe257396170fb7c5cc8647fe265",
       "issue": 1877,
@@ -9560,42 +9283,6 @@
         "delivered": true
       }
     },
-    "finish:bb95500d-7671-4b64-ba92-175e0851d4b0:finish:1:admit": {
-      "digest": "7007c9b9d79cc606a0149e3159f2672b5be46485445c115c6606ac03d91fea5e",
-      "issue": 1880,
-      "message": {
-        "kind": "admitted",
-        "issue": 1880,
-        "at": 1797779162351,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "fb6aa32ba95ddeb7f8b0de54ad66388458b2c7d5",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:f8873cfb-4a05-41fd-bfff-838d3d8533f7:finish:3:return:return:1880": {
-      "digest": "eb50d9189389142708adc29faf28f211a2b94b3bde626538f1c5f91b9dd4feea",
-      "issue": 1880,
-      "message": {
-        "kind": "return",
-        "issue": 1880,
-        "at": 1797779441287,
-        "entry": 1,
-        "notice": {
-          "key": "1:checks-failed",
-          "reason": "checks-failed",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1797779441287,
-          "entry": 1,
-          "detail": "Поведение: test/live-editor.test.mjs: failed",
-          "eventId": "finish:f8873cfb-4a05-41fd-bfff-838d3d8533f7:finish:3:return:return:1880"
-        },
-        "delivered": true
-      }
-    },
     "github:50642686665:1:tick:0:admit": {
       "digest": "d00d0b477dda8ce053fd0b2a9e731f30e9590970e1a81ed7253baa546f7e39fd",
       "issue": 1882,
@@ -9608,20 +9295,6 @@
         "layer": "product",
         "materialSha": "84e12b3d118a137809e01f9d66a591a20474cafd",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:9dad8aee-e019-4f70-88eb-98b4ca8b8870": {
-      "digest": "3719b56be6ee2015bf2cac7b63b89e812bb683cff31c9474a3c1f389b1e61666",
-      "issue": 1880,
-      "message": {
-        "kind": "queued",
-        "issue": 1880,
-        "at": 1797779910983,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "11ff7797aa6a3562e0caed167d526521302ca776",
         "delivered": true
       }
     },
@@ -9691,52 +9364,6 @@
           "detail": "Браузер: resize junctions: failed; Браузер: static wall openings: failed; Браузер: webgl floor shadows: failed",
           "eventId": "finish:7d8ec89a-abaa-4d21-a204-1af8f31985e1:finish:2:return:return:1882"
         },
-        "delivered": true
-      }
-    },
-    "github:50643166191:1:tick:0:admit": {
-      "digest": "40e63b8eced6b471b13405a3657cd5cd5929676987056e85ea1b4fcf2c72d111",
-      "issue": 1880,
-      "message": {
-        "kind": "admitted",
-        "issue": 1880,
-        "at": 1797780093572,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "11ff7797aa6a3562e0caed167d526521302ca776",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:9dad8aee-e019-4f70-88eb-98b4ca8b8870:finish:3:s6-complete": {
-      "digest": "683aa9ee5aed43301a1a49151d8498ea55789d1a43fa2ebc2e82f9ca95a416f1",
-      "issue": 1880,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1880,
-        "at": 1797780347041,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "fa9d60b9d39b3c048ce0c6418b7dd71dedbab12b",
-        "phase": "review",
-        "evidence": {
-          "id": "20261220T152155231-34b7fa21",
-          "name": "Тесты для задачи #1880 (перед ревью)",
-          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T152155231-34b7fa21/report.json",
-          "materialSha": "fa9d60b9d39b3c048ce0c6418b7dd71dedbab12b",
-          "status": "passed",
-          "finishedAt": "2026-12-20T15:25:45.896Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     },
