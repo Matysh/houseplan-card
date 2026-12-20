@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47308,
+  "revision": 47309,
   "nextTicket": 1101,
   "nextFence": 1101,
   "tasks": {
@@ -7678,14 +7678,24 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1874-stable-interaction-fixtures",
-      "materialSha": "eb2d4a2b1ac93bc107fd2768d4857cf6e03082d9",
+      "materialSha": "4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1100,
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797775121282,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "6cffbfd3a11c940385bc57b2a1b6e949fbe461e4",
+      "changedFiles": [
+        "demo/smoke_approved_ui.mjs",
+        "demo/smoke_backdrop_distance.mjs",
+        "demo/smoke_decor_group_text_scale.mjs",
+        "demo/smoke_device_position_history.mjs",
+        "demo/smoke_editor_guides_lifecycle.mjs",
+        "demo/smoke_furniture_pan.mjs",
+        "demo/smoke_houseplan_panel.mjs"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -8639,11 +8649,12 @@
     "worker": "github-coordinator",
     "token": "1100:github:50635119715:1:tick:0:admit",
     "fence": 1100,
-    "materialSha": "eb2d4a2b1ac93bc107fd2768d4857cf6e03082d9",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c",
+    "expectedBase": "9f0d3071b1334710b79cf92c1be3b25dea5b717c",
+    "phase": "testing",
     "admittedAt": 1797775574302,
-    "expiresAt": 1797775874302
+    "expiresAt": 1797775919710,
+    "patchId": "6cffbfd3a11c940385bc57b2a1b6e949fbe461e4"
   },
   "events": {
     "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:2:synchronized": {
@@ -8716,6 +8727,10 @@
     },
     "github:50635119715:1:completions:message:b6bb6da005cb2a00020ce0d904cbd5a9408868a052761995b781f155ef1ede65": {
       "digest": "dc6892797d75ccae9a6bcfc6c942734913799c4675e66ea64ffc5dcdef10125e",
+      "issue": 1874
+    },
+    "finish:f6f941e1-9831-4112-9167-6f1dab661380:finish:1:synchronized": {
+      "digest": "860ee99043529dc19a3a76cee390d59837439dcb3ed4599e40dcd2dfe757407c",
       "issue": 1874
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
