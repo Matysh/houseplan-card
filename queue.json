@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46006,
+  "revision": 46007,
   "nextTicket": 1077,
   "nextFence": 1077,
   "tasks": {
@@ -7478,7 +7478,7 @@
       "status": "S6-in-progress",
       "readyAt": 1797746428032,
       "reviewEntry": 3,
-      "patchId": "b2f0ca078b139954a5f8c3a80e9d091d5b119bfd",
+      "patchId": "18d6bc880b1aefd4cdd5537be2d90f0ebfdeda95",
       "changedFiles": [
         "demo/helpers/picture-converter.mjs",
         "demo/smoke_ifc_converter.mjs",
@@ -7496,6 +7496,7 @@
         "scripts/sh3d-convert/cli.mjs",
         "scripts/sh3d-convert/convert.mjs",
         "scripts/sh3d-convert/dist/index.html",
+        "scripts/sh3d-convert/easy-content.mjs",
         "scripts/sh3d-convert/easy-geometry.mjs",
         "scripts/sh3d-convert/easy.mjs",
         "scripts/sh3d-convert/geometry-entry.ts",
@@ -8506,10 +8507,11 @@
     "token": "1076:finish:f1ec1c29-f285-490f-b188-5253851b458f:finish:1:admit",
     "fence": 1076,
     "materialSha": "9ab2225d966bd9f2281846d131d28219a99816a7",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "a217d0f32d72f92fab6576196447856fb4568dfa",
+    "phase": "testing",
     "admittedAt": 1797746432308,
-    "expiresAt": 1797746732308
+    "expiresAt": 1797746739273,
+    "patchId": "18d6bc880b1aefd4cdd5537be2d90f0ebfdeda95"
   },
   "events": {
     "github:50584789665:1:label:spec-request": {
@@ -8646,6 +8648,10 @@
     },
     "github:50588480014:1:completions:metadata:309fbac3-2f9a-4566-8c5b-f9ef03888b43:task-notice:1853::": {
       "digest": "fab0604a309dd6be27162998fb9f652cdbe522115e89b6edc91ecd36674ffd0f",
+      "issue": 1853
+    },
+    "finish:f1ec1c29-f285-490f-b188-5253851b458f:finish:2:synchronized": {
+      "digest": "34aca9e21f44f209f1cff4dc04b008b72b01ddb3c69f6f91111a9e1e9d3a6ffb",
       "issue": 1853
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
