@@ -3,8 +3,8 @@
 // failures after config acceptance never roll the accepted marker back.
 import { launch, check, checkAll, finish } from './serve.mjs';
 
-const { page, browser } = await launch();
-const out = await page.evaluate(async () => {
+const { page: rollbackPage, browser: rollbackBrowser } = await launch();
+const out = await rollbackPage.evaluate(async () => {
   const c = window.__card;
   const result = {};
   await new Promise((resolve) => setTimeout(resolve, 650));
@@ -89,10 +89,14 @@ const out = await page.evaluate(async () => {
 });
 
 checkAll(out);
+await finish(rollbackBrowser);
 
 // #842 AC1/AC4 through real input: Playwright clicks the device and the
 // dialog's «Save»; the stored plan arrives as a server event; `config/set` is
 // observed on the HA connection object the card is given.
+// Keep this independent of the overlapping unplaced marker deliberately
+// retained after the first scenario's accepted config and failed layout.
+const { page, browser } = await launch();
 const ev = (fn, arg) => page.evaluate(fn, arg);
 await ev(async () => {
   const c = window.__card;
@@ -120,30 +124,22 @@ await ev(async () => {
     space.partitions = [
       { id: 'p-host', a: [0.1, 0.3], b: [0.3, 0.3], cm: 15 },
       { id: 'p-free', a: [0.1, 0.45], b: [0.3, 0.45], cm: 10 },
-    ];
+    ].map(p => ({ ...p, a: p.a.map(x => x * 5), b: p.b.map(x => x * 5) }));
     space.wall_columns = [
       { id: 'c-square', shape: 'square', center: [0.45, 0.3], cm: 30, angle: 0, finish: 'brick' },
       { id: 'c-round', shape: 'circle', center: [0.45, 0.45], cm: 20, label: 'pillar' },
-    ];
+    ].map(c => ({ ...c, center: c.center.map(x => x * 5) }));
     space.openings = [
       { id: 'o-room', type: 'door', x: 0.3, y: 0.14, angle: 0, length: 0.05 },
       { id: 'o-partition', type: 'door', x: 0.2, y: 0.3, angle: 0, length: 0.05,
         host: { kind: 'partition', id: 'p-host', t: 0.5 } },
-    ];
+    ].map(o => ({ ...o, x: o.x * 5, y: o.y * 5, length: o.length * 5 }));
     return cfg;
   });
   await window.__hpTest.setMode('devices');
   state.sets.length = 0;
 });
 const markerDialog = 'hp-dialog[data-kind="marker"]';
-// The #442 part above ends with its draft dialog open: close it as a person does.
-if (await page.locator(markerDialog).count()) {
-  await page.locator(`${markerDialog} button.btn.ghost[data-hp="dialog-cancel"]`).click();
-  await page.waitForTimeout(150);
-  const discard = page.locator('hp-confirm .danger-confirm-footer [data-hp="dialog-confirm"]');
-  if (await discard.count()) await discard.click();
-  await page.waitForFunction(() => !window.__card.shadowRoot.querySelector('hp-dialog[data-kind="marker"]'));
-}
 const saveDevice = async (id, name) => {
   await page.locator(`[data-hp="device"][data-id="${id}"]`).click();
   await page.locator(`${markerDialog} #marker-name`).fill(name);

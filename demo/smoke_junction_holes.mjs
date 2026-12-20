@@ -8,24 +8,29 @@
 import { readFileSync } from 'node:fs';
 import { launch, checkAll, finish } from './serve.mjs';
 import {
-  wallBodiesGeometry, wallIntervals, buildMultiWallNodeMap,
+  wallIntervals, buildMultiWallNodeMap,
   junctionNodeGeometry, junctionNodeBound, MITRE_LIMIT,
 } from '../test-build/wall-thickness.js';
 import { GRID_PITCH, GRID_STEP_N, NORM_W } from '../test-build/space-geometry.js';
+import { RENDER_UNITS_PER_CM } from '../test-build/physical-coordinates.js';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
-const fixture = JSON.parse(readFileSync(
+const saved = JSON.parse(readFileSync(
   new URL('../test/fixtures/302-junction-artifacts.json', import.meta.url), 'utf8',
 ));
+const fixture = projectViewPlanPair({ spaces: [{
+  ...saved, id: 'physical-junctions', title: 'Repro', view_box: [0, 0, 1, 1], settings: { show_borders: true },
+}] }, {}).config.spaces[0];
 const rooms = fixture.rooms.map((room) => ({
   ...room, poly: room.poly.map(([x, y]) => [x * NORM_W, y * NORM_W]),
 }));
 const map = buildMultiWallNodeMap(
-  wallIntervals(rooms, fixture.walls, [], GRID_STEP_N, (GRID_PITCH / fixture.cell_cm), NORM_W)
+  wallIntervals(rooms, fixture.walls, [], GRID_STEP_N, RENDER_UNITS_PER_CM, NORM_W)
     .filter((iv) => !iv.open && iv.half > 0),
   GRID_STEP_N * NORM_W * 0.04 * 4, NORM_W,
 );
 const bound = junctionNodeBound(
-  rooms, fixture.walls, [], GRID_STEP_N, (GRID_PITCH / fixture.cell_cm), NORM_W, map,
+  rooms, fixture.walls, [], GRID_STEP_N, RENDER_UNITS_PER_CM, NORM_W, map,
 );
 const corners = junctionNodeGeometry(map);
 const inPolygon = (points, x, y) => {
@@ -92,7 +97,7 @@ const res = await page.evaluate(async ({ sp, probes: probeList }) => {
   out.holeSample = holes.slice(0, 5).map((p) => p.map((v) => +v.toFixed(1)));
   out.rendered = !!c.shadowRoot.querySelector('.wallbody');
   return out;
-}, { sp: { ...JSON.parse(readFileSync(new URL('../test/fixtures/302-junction-artifacts.json', import.meta.url), 'utf8')), rooms: fixture.rooms, title: 'Repro', view_box: [0, 0, 1, 1], settings: { show_borders: true } }, probes });
+}, { sp: fixture, probes });
 const verdict = {
   geometryProduced: res.geometryProduced,
   rendered: res.rendered,

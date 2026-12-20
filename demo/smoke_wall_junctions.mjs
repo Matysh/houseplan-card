@@ -21,11 +21,12 @@ const out = await page.evaluate(async () => {
     // from these endpoints before it falls back to the legacy bucket.
     key: `smoke-${a.join('-')}-${b.join('-')}`, a: [...a], b: [...b], cm,
   });
-  const a = [0.05, 0.05], tr = [0.95, 0.05], br = [0.95, 0.95], bl = [0.05, 0.95];
+  const physical = point => point.map(n => n * 5);
+  const [a,tr,br,bl] = [[0.05,0.05],[0.95,0.05],[0.95,0.95],[0.05,0.95]].map(physical);
   const cfg = {
     model_version: 10,
     spaces: [{
-      id: 'junctions', title: 'Junctions', cell_cm: 5, view_box: [0, 0, 1, 1],
+      id: 'junctions', title: 'Junctions', coordinate_version: 1, view_box: [0, 0, 5, 5],
       rooms: [{ id: 'room', name: 'Room', area: null, poly: [a, tr, br, bl] }],
       walls: [entry(a, tr, 0), entry(tr, br, 0), entry(br, bl, 0), entry(bl, a, 0)],
       partitions: [
@@ -38,14 +39,14 @@ const out = await page.evaluate(async () => {
         { id: 'room-branch', a: [0.30, 0.82], b: [0.30, 0.95], cm: 18 },
         { id: 'saved-chain-0', a: [0.12, 0.56], b: [0.28, 0.56], cm: 12 },
         { id: 'saved-chain-1', a: [0.28, 0.56], b: [0.28, 0.64], cm: 18 },
-      ],
+      ].map(p => ({ ...p, a: physical(p.a), b: physical(p.b) })),
       wall_columns: [],
     }],
     markers: [], settings: {},
   };
-  card._serverCfg = structuredClone(cfg);
-  card._layout = {};
-  card._space = 'junctions';
+  await window.__hpTest.setServerConfig(cfg);
+  await window.__hpTest.setLayout({});
+  await window.__hpTest.switchSpace('junctions');
   await window.__hpTest.setMode('plan');
   card._tool = 'select';
   await update();
@@ -60,7 +61,8 @@ const out = await page.evaluate(async () => {
     && card._curSpaceCfg.partitions.length === 9;
 
   const wallBody = root().querySelector('.wallbody');
-  const missingCorner = new DOMPoint(404, 298);
+  const gap = physical([404,298]);
+  const missingCorner = new DOMPoint(...gap);
   result.savedRightAngleToothIsFilled = !!wallBody?.isPointInFill(missingCorner);
   const planD = wallBody?.getAttribute('d') || '';
 
@@ -80,32 +82,32 @@ const out = await page.evaluate(async () => {
       && !polygon.slice(1).some((hole) => insideRing(point, hole)));
   const room = space.rooms[0];
   const clean = card._cleanFloor(room, room.poly, space);
-  result.cleanFloorUsesJoinedCorner = !insideGeometry([404, 298], clean.geom);
+  result.cleanFloorUsesJoinedCorner = !insideGeometry(gap, clean.geom);
   const light = card._lightBarriers(
     space, [{ r: room, poly: room.poly }], card._physicalBodiesR(space),
   );
-  result.lightUsesJoinedCorner = insideGeometry([404, 298], light.masonryGeometry);
+  result.lightUsesJoinedCorner = insideGeometry(gap, light.masonryGeometry);
 
   card._tool = 'draw';
   card._activeWallChainId = null;
   card._activeWallChainPartitionIds = [];
-  card._path = [[120, 780], [380, 780]];
+  card._path = [[120, 780], [380, 780]].map(physical);
   card._wallChainSegmentCms = [12];
   card._drawWallField = '24';
-  card._cursorPt = [380, 600];
+  card._cursorPt = physical([380, 600]);
   await update();
   const liveD = root().querySelector('.drawwall-preview')?.getAttribute('d') || '';
-  card._path = [[120, 780], [380, 780], [380, 600]];
+  card._path = [[120, 780], [380, 780], [380, 600]].map(physical);
   card._wallChainSegmentCms = [12, 24];
   card._cursorPt = null;
   await update();
   const committedPreviewD = root().querySelector('.drawwall-preview')?.getAttribute('d') || '';
   result.rubberBandAndCommittedPreviewMatch = !!liveD && committedPreviewD === liveD;
 
-  card._path = [[500, 540]];
+  card._path = [physical([500, 540])];
   card._wallChainSegmentCms = [];
   card._drawWallField = '20';
-  card._cursorPt = [500, 700];
+  card._cursorPt = physical([500, 700]);
   await update();
   result.lineTargetGetsLocalJoinPatch = root().querySelectorAll('.drawwall-preview').length === 2;
   result.previewDoesNotWriteOrSplitTarget = JSON.stringify(card._serverCfg.spaces[0]) === sourceBefore;
@@ -136,7 +138,7 @@ const out = await page.evaluate(async () => {
   const baseCall = card.hass.callWS.bind(card.hass);
   staticCard.setConfig({ type: 'custom:houseplan-space-card', space: 'junctions', show_button: false });
   staticCard.hass = { ...card.hass, callWS: async (message) => {
-    if (message.type === 'houseplan/config/get') return { config: structuredClone(cfg), rev: 1 };
+    if (message.type === 'houseplan/config/get') return { config: structuredClone(cfg), rev: 1, coordinate_api: 1 };
     if (message.type === 'houseplan/layout/get') return { layout: {}, rev: 1 };
     return baseCall(message);
   } };

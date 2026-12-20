@@ -8,6 +8,7 @@ const { PNG } = createRequire(import.meta.url)('playwright-core/lib/utilsBundle'
 const { page, browser } = await launch();
 const out = await page.evaluate(async () => {
   const c = window.__card;
+  const scale = 5, point = xy => xy.map(n => n * scale);
   const root = () => c.shadowRoot || c.renderRoot;
   const settle = async () => {
     c._cfgEpoch++;
@@ -43,14 +44,14 @@ const out = await page.evaluate(async () => {
     { id: 'passage-right', name: 'Right', area: 'kitchen',
       poly: [[0.5, 0.2], [0.9, 0.2], [0.9, 0.7], [0.5, 0.7]],
       settings: { fill_mode: 'none' } },
-  ];
+  ].map(room => ({ ...room, poly: room.poly.map(point) }));
   sp.walls = [{
-    key: wallKey([0.5, 0.2], [0.5, 0.7]),
-    a: [0.5, 0.2], b: [0.5, 0.7], cm: 20,
+    key: wallKey(point([0.5, 0.2]), point([0.5, 0.7])),
+    a: point([0.5, 0.2]), b: point([0.5, 0.7]), cm: 20,
   }];
   sp.openings = [{
-    id: 'passage-main', type: 'passage', x: 0.5, y: 0.45,
-    angle: 90, length: 0.1, future_material: 'stone',
+    id: 'passage-main', type: 'passage', x: 2.5, y: 2.25,
+    angle: 90, length: 0.5, future_material: 'stone',
   }];
   sp.settings = { ...(sp.settings || {}), show_borders: true, hide_openings: false,
     fill_mode: 'glow', glow_enabled: true };
@@ -59,7 +60,7 @@ const out = await page.evaluate(async () => {
   };
   const light = c._devices.find((device) => device.space === c._space
     && device.entities.some((entity) => entity.startsWith('light.') && c.hass.states[entity]?.state === 'on'));
-  if (light) c._layout = { ...c._layout, [light.id]: { s: c._space, x: 0.3, y: 0.45 } };
+  if (light) c._layout = { ...c._layout, [light.id]: { s: c._space, x: 1.5, y: 2.25 } };
 
   const litRings = () => [...root().querySelectorAll('defs clipPath[id^="hp-glowclip"] path.glow-lit')]
     .flatMap((path) => (path.getAttribute('d') || '').split('M').filter(Boolean).map((subpath) => {
@@ -81,14 +82,14 @@ const out = await page.evaluate(async () => {
   c._setMode('view');
   await settleMode();
   const result = {};
-  result.interiorPassageTransmitsLight = !!light && isLit([650, 450]);
-  result.wallOutsidePassageStaysDark = !!light && !isLit([650, 260]);
+  result.interiorPassageTransmitsLight = !!light && isLit(point([650, 450]));
+  result.wallOutsidePassageStaysDark = !!light && !isLit(point([650, 260]));
 
   sp.openings[0].type = 'future-opening';
   await settle();
   await new Promise((resolve) => setTimeout(resolve, 650));
   await settle();
-  result.unknownOpeningFailsDark = !isLit([650, 450]);
+  result.unknownOpeningFailsDark = !isLit(point([650, 450]));
   sp.openings[0].type = 'passage';
   await settle();
 
@@ -155,8 +156,9 @@ const out = await page.evaluate(async () => {
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   const staticRoot = staticCard.shadowRoot || staticCard.renderRoot;
   const staticWallBodyPaths = [...staticRoot.querySelectorAll('.wallbodies path')];
-  const passagePoint = new DOMPoint(500, 450);
-  const solidWallPoint = new DOMPoint(500, 260);
+  const svgPoint = (x, y) => new DOMPoint(...point([x, y]));
+  const passagePoint = svgPoint(500, 450);
+  const solidWallPoint = svgPoint(500, 260);
   result.staticCutsEmptyPassageWithoutDarkness = staticWallBodyPaths.length > 0
     && staticWallBodyPaths.every((path) => !path.isPointInFill(passagePoint))
     && staticWallBodyPaths.some((path) => path.isPointInFill(solidWallPoint))
@@ -189,7 +191,7 @@ const out = await page.evaluate(async () => {
   const left = roomShape('passage-left'), right = roomShape('passage-right');
   const color = shape => [shape.style.getPropertyValue('--room-fill'), Number(shape.style.getPropertyValue('--room-fill-op'))];
   const colors = [color(left), color(right)];
-  const leftPassage = new DOMPoint(496,450), rightPassage = new DOMPoint(504,450);
+  const leftPassage = svgPoint(496,450), rightPassage = svgPoint(504,450);
   const dataWalls = [...dataRoot().querySelectorAll('.wallbodies path')];
   result.staticDataFillStillRepeatsBothRooms = colors.some(([c, a]) => c === '#224466' && a === 0.42)
     && colors.some(([c, a]) => c === '#668822' && a === 0.6)
@@ -204,7 +206,7 @@ const out = await page.evaluate(async () => {
   };
   result.staticDataProbe = {
     left:screenPoint(left,leftPassage), right:screenPoint(right,rightPassage),
-    leftFloor:screenPoint(left,new DOMPoint(420,450)), rightFloor:screenPoint(right,new DOMPoint(580,450)),
+    leftFloor:screenPoint(left,svgPoint(420,450)), rightFloor:screenPoint(right,svgPoint(580,450)),
   };
   window.__passageDataCard = dataCard;
 

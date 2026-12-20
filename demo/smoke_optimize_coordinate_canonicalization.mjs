@@ -6,7 +6,6 @@ const { page, browser } = await launch({ width: 920, height: 840 });
 const out = await page.evaluate(async () => {
   const result = {};
   const card = window.__card;
-  const S = 1 / 240;
   const noisyFloor = [
     [[0.46666666666666673, 0.7083333333333334], [0.6125, 0.9],
       [0.4666666666666667, 1], [0.46666666666666673, 0.9]],
@@ -20,8 +19,15 @@ const out = await page.evaluate(async () => {
   const original = {
     model_version: 6,
     spaces: [{
-      id: 'noisy', title: 'Noisy floor', view_box: [0, 0, 1, 1], cell_cm: 5,
-      rooms: noisyFloor.map((poly, index) => ({ id: `room-${index}`, poly })),
+      id: 'noisy', title: 'Noisy floor', coordinate_version: 1, view_box: [0, 0, 5, 5],
+      // The persisted floor is already migrated, but can still contain tiny
+      // near-lattice error from editing or from a converted historical plan.
+      rooms: noisyFloor.map((poly, room) => ({
+        id: `room-${room}`, poly: poly.map(([x, y], vertex) => [
+          Math.round(x * 1200) / 240 + (room >= 3 && vertex === 2 ? 2e-8 : 0),
+          Math.round(y * 1200) / 240,
+        ]),
+      })),
       future: { kept: true },
     }],
     markers: [], settings: {},
@@ -80,7 +86,7 @@ const out = await page.evaluate(async () => {
       }
       if (message.type === 'houseplan/config/get')
         return {
-          config: clone(serverConfig), rev: configRev, can_write: true,
+          config: clone(serverConfig), rev: configRev, can_write: true, coordinate_api: 1,
           can_optimize_undo: !!backup, undo_kind: backup ? 'optimize' : null,
         };
       if (message.type === 'houseplan/layout/get')
@@ -100,11 +106,10 @@ const out = await page.evaluate(async () => {
   const previewText = card.renderRoot.querySelector('hp-dialog .body')?.textContent || '';
   result.previewOffersInvisibleCleanup = !!preview?.changed
     && preview.report.moved === 0
-    // #1273: draft migration now canonicalizes the inherited intersection
-    // before Align's grid pass. The three original near-lattice values remain
-    // counted as lattice maintenance; the complete independent target follows.
+    // Three displaced source values exercise nine retained legacy-coordinate
+    // occurrences in the stored room and wall projections.
     && preview.report.coordsCanonicalized === 0
-    && preview.report.latticeCoordinatesCanonicalized === 3
+    && preview.report.latticeCoordinatesCanonicalized === 9
     && preview.report.maxShift === 0
     && preview.report.maxShiftCm === 0
     && preview.report.latticeMaxShiftCm > 0;
@@ -169,7 +174,8 @@ const out = await page.evaluate(async () => {
   result.undoRestoresCanonicalSnapshot = card._serverCfg.model_version === canonicalOriginal.model_version
     && JSON.stringify(card._serverCfg.spaces) === JSON.stringify(canonicalOriginal.spaces);
   result.undoIsOneDeep = card._canOptimizeUndo === false;
-  return result;
+  return { checks: result, report: preview?.report };
 });
 
-await finish(browser, checkAll(out));
+if (!out.checks.previewOffersInvisibleCleanup) console.log('actual Optimize report', out.report);
+await finish(browser, checkAll(out.checks));
