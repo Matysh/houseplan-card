@@ -1,5 +1,8 @@
 // Shared native fixture preparation for #1093 timing and correctness.
+import { currentCoordinateFixture } from '../golden/coordinate-fixture.mjs';
+
 export async function installSelectiveInvalidationFixture(page,fixture) {
+  const current = await currentCoordinateFixture(fixture);
   await page.evaluate(async fixture=>{
     const c=window.__card,original=c.hass.callWS;
     const connection={...c.hass.connection};
@@ -17,17 +20,27 @@ export async function installSelectiveInvalidationFixture(page,fixture) {
       }};
     await window.__hpTest.setServerConfig(()=>fixture.config);
     await window.__hpTest.setLayout(()=>fixture.layout);
+    // Installing the mock's new connection invalidates accepted write
+    // evidence. Separate update events are not a paired authoritative read.
+    // Re-enter through the same product read path instead of opening the
+    // editor before the fixture has become writable.
+    await c._loadFromServer();
+  },current);
+  await page.waitForFunction(()=>window.__card._canEdit);
+  await page.evaluate(async fixture=>{
+    const c=window.__card;
     await window.__hpTest.switchSpace('f1');await window.__hpTest.setMode('devices');
     await c.updateComplete;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     const authored=[...c._deviceContacts.scene.shapes.values()];
     // Twelve triples, inside rooms: >=30 actual contact members after safety.
     await window.__hpTest.setLayout(layout=>{
       for(let group=0;group<Math.min(12,Math.floor(authored.length/3));group++){
-        let right=.05+(group%5)*.184;
+        const scale = fixture.coordinateScales.f1;
+        let right=(.05+(group%5)*.184)*scale;
         for(let j=0;j<3;j++){
           const i=group*3+j,shape=authored.find(s=>s.marker.id===`load-${i}`),box=shape.box;
           const depth=shape.marker.diameter*(13/80-.01875)/1000;
-          const x=right-box.left/1000-(j?depth:0),y=.12+Math.floor(group/5)*.23-(box.top+box.bottom)/2000;
+          const x=right-box.left/1000-(j?depth:0),y=(.12+Math.floor(group/5)*.23)*scale-(box.top+box.bottom)/2000;
           layout[`load-${i}`]={s:'f1',x,y};right=x+box.right/1000;
         }
       }
@@ -35,6 +48,7 @@ export async function installSelectiveInvalidationFixture(page,fixture) {
     });
     await window.__hpTest.setMode('view');
     await c.updateComplete;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    window.__coordinateScales1093 = fixture.coordinateScales;
     window.__long1093=[];
     new PerformanceObserver(list=>window.__long1093.push(...list.getEntries().map(e=>({start:e.startTime,duration:e.duration}))))
       .observe({type:'longtask',buffered:false});
@@ -54,7 +68,7 @@ export async function installSelectiveInvalidationFixture(page,fixture) {
         }
       }
     },true);
-  },fixture);
+  },current);
   return page.evaluate(()=>{
     const c=window.__card,shapes=[...c._deviceContacts.scene.shapes.keys()];
     return {markers:c._serverCfg.markers.length,hidden:c._serverCfg.markers.filter(m=>m.hidden).length,

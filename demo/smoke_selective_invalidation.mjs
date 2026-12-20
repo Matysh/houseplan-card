@@ -7,6 +7,7 @@ import {installSelectiveInvalidationFixture} from './helpers/selective-invalidat
 import {runLiveInvalidationWitnesses} from './helpers/selective-invalidation-live.mjs';
 import {runAlertDemandWitnesses} from './helpers/selective-invalidation-alerts.mjs';
 import {runConsumerDemandWitnesses} from './helpers/selective-invalidation-consumers.mjs';
+import {fitVisibleView} from './helpers/view-controls.mjs';
 requirePinnedBrowser();
 const dpr=Number(process.argv.find(a=>a.startsWith('--dpr='))?.slice(6)||1);
 const {page,browser}=await launch({width:1440,height:1000},dpr,[],{},undefined,undefined,'/demo.html?device-history=1');
@@ -99,14 +100,15 @@ try {
   before=await counters();await page.evaluate(()=>window.__hpTest.setServerConfig(cfg=>structuredClone(cfg)));await tick();
   unchangedPhysics(before,await counters(),'equivalent external clone');results.equivalentClone=true;
   // Three valid externally authored revisions of B; A stays mounted throughout.
-  for(let i=0;i<3;i++)await page.evaluate(({id,delta})=>window.__hpTest.setServerConfig(cfg=>{
+  for(let i=0;i<3;i++)await page.evaluate(id=>window.__hpTest.setServerConfig(cfg=>{
+    const delta=.001*window.__coordinateScales1093[id];
     const s=cfg.spaces.find(s=>s.id===id);
     for(const room of s.rooms)room.poly=room.poly.map(p=>[p[0]+delta,p[1]]);
     for(const wall of s.wall_segments){wall.a=[wall.a[0]+delta,wall.a[1]];wall.b=[wall.b[0]+delta,wall.b[1]];}
     for(const column of s.wall_columns)column.center=[column.center[0]+delta,column.center[1]];
     for(const opening of s.openings)opening.x+=delta;
     return cfg;
-  }),{id:'f2',delta:.001});
+  }),'f2');
   await tick();unchangedPhysics(before,await counters(),'inactive structural revisions');
   // Separate structural first-show profile: observe browser paint directly,
   // including the existing continuity slide, rather than timing a driver call.
@@ -137,10 +139,11 @@ try {
   results.firstShowProfile=await page.evaluate(()=>window.__show1093);
   assert.equal(results.firstShowProfile.trusted,true);
   const shown=await page.evaluate(()=>({x:window.__card._spaceModel().rooms[0].poly[0][0],
+    scale:window.__coordinateScales1093.f2,
     walls:window.__card.renderRoot.querySelector('[data-hp="wall"]')?.getBoundingClientRect().width,
     markers:window.__card.renderRoot.querySelectorAll('[data-hp="device"]').length}));
   results.shown=shown;
-  assert.ok(Math.abs(shown.x-43)<.001&&shown.walls>0&&shown.markers>=40,'first B frame uses latest geometry');results.latestFloor=true;
+  assert.ok(Math.abs(shown.x-43*shown.scale)<.001&&shown.walls>0&&shown.markers>=40,'first B frame uses latest geometry');results.latestFloor=true;
 
   await page.evaluate(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});document.dispatchEvent(new Event('visibilitychange'));});
   before=await counters();
@@ -150,7 +153,10 @@ try {
   assert.ok((await card.locator('nav.tabs').innerText()).includes('Latest hidden document'));
   results.hiddenDocument=true;
 
-  await pick('f1');await page.evaluate(()=>window.__hpTest.setMode('devices'));await tick();
+  await pick('f1');await page.evaluate(()=>window.__hpTest.setMode('view'));await tick();
+  await fitVisibleView(page);
+  await page.waitForFunction(()=>!window.__card._cameraTransition.active);
+  await page.evaluate(()=>window.__hpTest.setMode('devices'));await tick();
   before=await counters();const oldIds=(await saved()).markers.map(m=>m.id);
   await card.locator('[data-hp="device"][data-id="load-0"]').click({button:'right'});
   await card.locator('[data-hp="device-copy"]').click();
