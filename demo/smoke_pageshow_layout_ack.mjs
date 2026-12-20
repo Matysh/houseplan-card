@@ -1,21 +1,37 @@
 // #902: native released drag, real synthetic-server ACK and old paired read.
 // No private card mutation or invented success response enters this witness.
 import { launch, check, finish, requirePinnedBrowser } from './serve.mjs';
+import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 
 requirePinnedBrowser();
 for (const kind of ['point','contact']) for (const order of ['ack-before-pair', 'pair-before-ack', 'settled-ack']) {
-  const { page, browser } = await launch({ width: 1000, height: 820 });
+  const { page, browser } = await launch({ width: 1720, height: 1000 });
   try {
+    await prepareDesktopControls(page);
+    // Choose the physical contact target in a scene with no other grab
+    // surfaces. The transaction under test uses the real demo server.
     await page.evaluate(async kind => {
-      const hp = window.__hpTest;
+      const hp = window.__hpTest, card=window.__card;
       await hp.waitForWrites();
-      await hp.setLayout(layout => ({ ...layout, d_light1: { s: 'f1', x: .3, y: .3 },
-        ...(kind==='point'?{d_temp:{s:'f1',x:.8,y:.8}}:{}) }));
+      await hp.setServerConfig(cfg => ({...cfg,settings:{...cfg.settings,filter_seeded:true,volumetric_view:false},
+        spaces:[{id:'f1',title:'Layout acknowledgement',coordinate_version:1,view_box:[0,0,5,5],
+          rooms:[],walls:[],wall_segments:[],partitions:[],openings:[]}],markers:[
+          ...Object.keys(card.hass.devices).filter(id=>!['d_light1','d_temp'].includes(id))
+            .map(id=>({id,binding:`device:${id}`,hidden:true})),
+          ...['d_light1','d_temp'].map(id=>({id,space:'f1',binding:`device:${id}`,display:'icon',
+            value_badge:{enabled:false}})),
+        ]}));
+      await hp.waitForWrites();
+      await hp.setLayout({d_light1:{s:'f1',x:1.5,y:1.5},d_temp:{s:'f1',x:3,y:kind==='point'?3:1.5}});
     },kind);
     const card = page.locator('houseplan-card');
     await card.locator('[data-hp="mode-tab"][data-mode="devices"]').click();
     await page.evaluate(() => window.__hpTest.settled());
     await page.waitForFunction(() => !window.__card._modeTransitionBusy);
+    await card.locator('[data-hp="zoom-fit"]').click();
+    await page.waitForFunction(() => !window.__card._cameraTransition.active
+      && window.__card._deviceContacts?.scene?.shapes.has('d_temp'));
+    await page.evaluate(() => window.__hpTest.waitForWrites());
     await page.evaluate(() => {
       const c = window.__card, original = c.hass.callWS;
       const proof = window.__ack902 = { writes: [], reads: [], original, holdPair: false };
@@ -39,12 +55,26 @@ for (const kind of ['point','contact']) for (const order of ['ack-before-pair', 
         return response;
       } };
     });
-    const marker = card.locator('[data-hp="device"][data-id="d_light1"]');
-    const box = await marker.boundingBox();
-    if (!box) throw new Error('native #902 marker is not painted');
-    const x = box.x + box.width / 2, y = box.y + box.height / 2;
-    await page.mouse.move(x, y); await page.mouse.down();
-    await page.mouse.move(x + 75, y + 35, { steps: 5 }); await page.mouse.up();
+    const target = await page.evaluate(kind=>{
+      const c=window.__card,root=c.renderRoot,scene=c._deviceContacts.scene;
+      const core=root.querySelector('[data-id="d_light1"] .device-core').getBoundingClientRect();
+      const from={x:core.x+core.width/2,y:core.y+core.height/2};
+      if(!root.elementFromPoint(from.x,from.y)?.closest('[data-id="d_light1"]'))
+        throw Error('native #902 core is not the hit target');
+      if(kind==='point')return {from,to:{x:from.x+75,y:from.y+35}};
+      const a=scene.shapes.get('d_light1').marker,b=scene.shapes.get('d_temp').marker;
+      const depth=Math.min(a.diameter,b.diameter)*13/80-(a.diameter+b.diameter)*.009375;
+      const p=new DOMPoint(b.x+b.box.left+depth-a.box.right,b.y)
+        .matrixTransform(root.querySelector('svg.plan-svg').getScreenCTM());
+      return {from,to:{x:p.x,y:p.y}};
+    },kind);
+    await page.mouse.move(target.from.x,target.from.y);await page.mouse.down();
+    await page.mouse.move(target.to.x,target.to.y,{steps:10});
+    await page.waitForFunction(({kind}) => {
+      const drag=window.__card._deviceDrag;
+      return drag?.moved && (kind==='point' || drag.contact?.hint?.kind==='device');
+    },{kind},{timeout:5000});
+    await page.mouse.up();
     await page.waitForFunction(() => window.__ack902.writes.length === 1);
     check(`${kind}:${order}: expected native transport`,await page.evaluate(() => window.__ack902.writes[0].message.type),
       kind==='point'?'houseplan/layout/update':'houseplan/layout/set');
@@ -107,7 +137,7 @@ for (const kind of ['point','contact']) for (const order of ['ack-before-pair', 
       check(`${order}: native Undo restores exact start in one write`, await page.evaluate(async () => {
         const p = window.__ack902, saved = await p.original({ type: 'houseplan/layout/get' });
         const pos = saved.layout.d_light1;
-        return p.writes.length === 2 && pos?.s === 'f1' && pos.x === .3 && pos.y === .3
+        return p.writes.length === 2 && pos?.s === 'f1' && pos.x === 1.5 && pos.y === 1.5
           && JSON.stringify(window.__card._layout.d_light1) === JSON.stringify(saved.layout.d_light1);
       }));
       await page.keyboard.press('Control+Shift+Z');
