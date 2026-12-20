@@ -4,8 +4,12 @@ import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { launchPanelCold, checkAll, finish } from './serve.mjs';
 import { assertFreshDemoBundle } from './bundle-freshness.mjs';
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
 
 const fixture = JSON.parse(readFileSync('demo/fixtures/backup-archive-v1.json', 'utf8'));
+// Keep the real archive bytes intact. The mock models the current backend's
+// stored pair *after* applying each archived legacy plan.
+for (const snapshot of [fixture, fixture.incomplete]) Object.assign(snapshot, await currentCoordinateFixture(snapshot));
 const settingsLabels = JSON.parse(readFileSync('src/i18n/settings/en.json', 'utf8'));
 const { page, browser } = await launchPanelCold({ width: 1000, height: 820 });
 const downloads = [], requests = [];
@@ -55,7 +59,8 @@ try {
     hass.callWS = async message => {
       state.log.push(structuredClone(message));
       if (message.type === 'houseplan/config/get') return { config: structuredClone(state.config), rev: state.cr,
-        decor_assets_api: 1, can_write: true, can_optimize_undo: !!state.backup, undo_kind: state.backup ? 'import' : null };
+        decor_assets_api: 1, can_write: true, coordinate_api: 1,
+        can_optimize_undo: !!state.backup, undo_kind: state.backup ? 'import' : null };
       if (message.type === 'houseplan/layout/get') return { layout: structuredClone(state.layout), rev: state.lr,
         can_optimize_undo: !!state.backup, undo_kind: state.backup ? 'import' : null };
       if (message.type === 'houseplan/content/sign') return { urls: Object.fromEntries(message.paths.map(path => [path, path + '?authSig=synthetic'])) };

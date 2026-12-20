@@ -37,7 +37,7 @@ async function start(options = {}) {
       cfgRev: 20, layRev: 20, writer: options.writer !== false, log: [], tokens: {}, delay: '',
       release: null, conflict: false, applyWait: false, releaseApply: null, revalidateWait: false, releaseRevalidate: null };
     const hass = window.__mkHass();
-    if (options.populated) state.config.spaces = [{ id: 'existing', title: 'Existing floor', rooms: [],
+    if (options.populated) state.config.spaces = [{ id: 'existing', title: 'Existing floor', coordinate_version: 1, rooms: [],
       wall_segments: [], partitions: [], wall_columns: [], openings: [], decor: [] }];
     if (options.edit) {
       history.replaceState(null, '', '/houseplan');
@@ -56,7 +56,7 @@ async function start(options = {}) {
       if (message.type === 'houseplan/config/get') {
         if (options.loading) await new Promise(resolve => { state.releaseConfig = resolve; });
         if (options.unavailable) throw new Error('Integration unavailable');
-        return { config: structuredClone(state.config), rev: state.cfgRev, can_write: state.writer,
+        return { config: structuredClone(state.config), rev: state.cfgRev, can_write: state.writer, coordinate_api: 1,
           agent_floor_api: options.agent ? 1 : undefined, agent_floor_edit_api: options.edit ? 1 : undefined,
           agent_floor_enabled: !!options.edit };
       }
@@ -76,6 +76,9 @@ async function start(options = {}) {
         if (state.applyWait) await new Promise(resolve => { state.releaseApply = resolve; });
         const token = state.tokens[message.token];
         state.config = structuredClone(token.document.payload.config);
+        // The archive remains legacy; the current integration stores these
+        // empty imported spaces in its current coordinate format.
+        for (const space of state.config.spaces) space.coordinate_version = 1;
         state.layout = structuredClone(token.document.payload.layout);
         state.cfgRev++; state.layRev++;
         return { kind: token.document.kind, space_id: state.config.spaces[0]?.id,
