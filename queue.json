@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47303,
+  "revision": 47304,
   "nextTicket": 1101,
   "nextFence": 1100,
   "tasks": {
@@ -7660,7 +7660,18 @@
         "demo/golden/closed-door-light.mjs",
         "demo/smoke_closed_door_glow.mjs",
         "demo/smoke_interior_window_light.mjs"
-      ]
+      ],
+      "reason": "s6-budget-expansion",
+      "notice": {
+        "key": "1:s6-budget-expansion",
+        "reason": "s6-budget-expansion",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1797775551585,
+        "entry": 1,
+        "detail": "Исчерпан бюджет S6. Отчёт: /home/sergey/houseplan-card/.git/process-next/runs/20261220T135852226-43ce9ddc/report.json",
+        "eventId": "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:3:return:return:1873"
+      }
     },
     "1874": {
       "issue": 1874,
@@ -8625,18 +8636,7 @@
   "waiting": [
     1874
   ],
-  "active": {
-    "issue": 1873,
-    "worker": "finish",
-    "token": "1099:finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:1:admit",
-    "fence": 1099,
-    "materialSha": "46fa91fea36c454cec4d2d5813e4241b98ed3ae0",
-    "expectedBase": "9f0d3071b1334710b79cf92c1be3b25dea5b717c",
-    "phase": "testing",
-    "admittedAt": 1797775115567,
-    "expiresAt": 1797775821731,
-    "patchId": "c2280abdbede5c2e2af2c6a78cd283b3754db3a5"
-  },
+  "active": null,
   "events": {
     "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:2:synchronized": {
       "digest": "e3bd259bada744c3905d3fac3d8b328ae01ecc07cb92d7f80b60e5639ec51cb0",
@@ -8692,6 +8692,10 @@
     },
     "finish:bcde6f8c-4a10-47e3-98a6-96305768fb02": {
       "digest": "42b829ab70524763996078e5e2b70443921362e89d229ff46895db84b048fd7c",
+      "issue": 1873
+    },
+    "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:3:return": {
+      "digest": "bf54df375cd8b9a94317db81e2fbbae4591e1e41ee595fdde844fc06f3a8aa5b",
       "issue": 1873
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8764,6 +8768,26 @@
         "layer": "product",
         "materialSha": "eb2d4a2b1ac93bc107fd2768d4857cf6e03082d9",
         "delivered": true
+      }
+    },
+    "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:3:return:return:1873": {
+      "digest": "bf54df375cd8b9a94317db81e2fbbae4591e1e41ee595fdde844fc06f3a8aa5b",
+      "issue": 1873,
+      "message": {
+        "kind": "return",
+        "issue": 1873,
+        "at": 1797775551585,
+        "entry": 1,
+        "notice": {
+          "key": "1:s6-budget-expansion",
+          "reason": "s6-budget-expansion",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1797775551585,
+          "entry": 1,
+          "detail": "Исчерпан бюджет S6. Отчёт: /home/sergey/houseplan-card/.git/process-next/runs/20261220T135852226-43ce9ddc/report.json",
+          "eventId": "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:3:return:return:1873"
+        }
       }
     }
   },
