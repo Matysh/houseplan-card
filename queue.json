@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 45961,
+  "revision": 45962,
   "nextTicket": 1075,
   "nextFence": 1075,
   "tasks": {
@@ -7477,7 +7477,66 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797745495603,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "f46c3d4ed1365472ac237f651fb987aacea0a918",
+      "changedFiles": [
+        "demo/helpers/picture-converter.mjs",
+        "demo/smoke_ifc_converter.mjs",
+        "demo/smoke_plan_converter.mjs",
+        "docs/CONFIG-COMPATIBILITY.md",
+        "docs/release-ledger/v2.1.3/1853.json",
+        "process-next/converters/README.md",
+        "process-next/converters/journeys.spec.mjs",
+        "process-next/lib/source-dependencies.mjs",
+        "process-next/test/task-selection.test.mjs",
+        "scripts/coordinate-unit-exceptions.json",
+        "scripts/coordinate-unit-guard.mjs",
+        "scripts/sh3d-convert/README.md",
+        "scripts/sh3d-convert/cli.mjs",
+        "scripts/sh3d-convert/convert.mjs",
+        "scripts/sh3d-convert/dist/index.html",
+        "scripts/sh3d-convert/easy-geometry.mjs",
+        "scripts/sh3d-convert/easy.mjs",
+        "scripts/sh3d-convert/geometry-entry.ts",
+        "scripts/sh3d-convert/geometry-runtime.generated.mjs",
+        "scripts/sh3d-convert/golden/awkward.report.json",
+        "scripts/sh3d-convert/golden/awkward.space-1.json",
+        "scripts/sh3d-convert/golden/awkward.space-2.json",
+        "scripts/sh3d-convert/golden/easy-content.report.json",
+        "scripts/sh3d-convert/golden/easy-content.space-1.json",
+        "scripts/sh3d-convert/golden/easy-public-demo.report.json",
+        "scripts/sh3d-convert/golden/easy-public-demo.space-1.json",
+        "scripts/sh3d-convert/golden/easy-public-demo.space-2.json",
+        "scripts/sh3d-convert/golden/flat-two-rooms.report.json",
+        "scripts/sh3d-convert/golden/flat-two-rooms.space-1.json",
+        "scripts/sh3d-convert/golden/ifc-synthetic.report.json",
+        "scripts/sh3d-convert/golden/ifc-synthetic.space-1.json",
+        "scripts/sh3d-convert/golden/ifc-synthetic.space-2.json",
+        "scripts/sh3d-convert/golden/noisy-shared-edge.report.json",
+        "scripts/sh3d-convert/golden/noisy-shared-edge.space-1.json",
+        "scripts/sh3d-convert/golden/picture-elements.report.json",
+        "scripts/sh3d-convert/golden/picture-elements.space-1.json",
+        "scripts/sh3d-convert/golden/two-levels.report.json",
+        "scripts/sh3d-convert/golden/two-levels.space-1.json",
+        "scripts/sh3d-convert/golden/two-levels.space-2.json",
+        "scripts/sh3d-convert/ifc.mjs",
+        "scripts/sh3d-convert/output.mjs",
+        "scripts/sh3d-convert/page/app.mjs",
+        "scripts/sh3d-convert/page/extra-text.mjs",
+        "scripts/sh3d-convert/page/ifc-ui.mjs",
+        "scripts/sh3d-convert/page/ifc-worker.generated.mjs",
+        "scripts/sh3d-convert/picture.mjs",
+        "scripts/sh3d-convert/plan-frame.mjs",
+        "scripts/sh3d-convert/units.mjs",
+        "test/converter-output.test.mjs",
+        "test/coordinate-unit-boundaries.test.mjs",
+        "test/easy-floorplan-convert.test.mjs",
+        "test/easy-floorplan-geometry.test.mjs",
+        "test/ifc-convert.test.mjs",
+        "test/picture-elements-actions.test.mjs",
+        "test/picture-elements-convert.test.mjs",
+        "test/sh3d-convert.test.mjs"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -8422,10 +8481,11 @@
     "token": "1074:finish:729657e4-71d6-4710-b510-628639dbed0b:finish:1:admit",
     "fence": 1074,
     "materialSha": "b4a7843574a69b7193ca124379f2d45655818956",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "a217d0f32d72f92fab6576196447856fb4568dfa",
+    "phase": "testing",
     "admittedAt": 1797745499354,
-    "expiresAt": 1797745799354
+    "expiresAt": 1797745805684,
+    "patchId": "f46c3d4ed1365472ac237f651fb987aacea0a918"
   },
   "events": {
     "github:50584789665:1:label:spec-request": {
@@ -8487,6 +8547,10 @@
     "github:50586794375:1:completions:report:783c7b4837ca14b8184811deda40eb768f58e2cae671dfd7d75821898ffc027a": {
       "digest": "b919269380eedad819dc69f489c125dc223d66170aaef4a27818db57a04c142f",
       "issue": 1856
+    },
+    "finish:729657e4-71d6-4710-b510-628639dbed0b:finish:2:synchronized": {
+      "digest": "5498136a9d41888e2a6a0d8da447aa93f1b4594e60e3175e30ca5c5a812196f9",
+      "issue": 1853
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
