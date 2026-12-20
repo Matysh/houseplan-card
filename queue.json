@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47926,
+  "revision": 47927,
   "nextTicket": 1118,
   "nextFence": 1116,
   "tasks": {
@@ -7910,7 +7910,7 @@
       "track": "ship",
       "layer": "product",
       "branch": "codex/1885-physical-contact-zoom",
-      "materialSha": "d826a86eb3f6e379187f4826d5b93ad06c76f786",
+      "materialSha": "5a9c585abf2b91a4a0f867846b8f7995f9acf3b7",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1116,
@@ -8915,11 +8915,12 @@
     "worker": "github-coordinator",
     "token": "1115:github:50647347477:1:tick:2:admit",
     "fence": 1115,
-    "materialSha": "d826a86eb3f6e379187f4826d5b93ad06c76f786",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "5a9c585abf2b91a4a0f867846b8f7995f9acf3b7",
+    "expectedBase": "3ac22fd8c1587751110a8c33f23591afaf5a5092",
+    "phase": "testing",
     "admittedAt": 1797782463087,
-    "expiresAt": 1797782763087
+    "expiresAt": 1797782773111,
+    "patchId": "e34dfc91f8c45e44532c5017c9237053e8250c2a"
   },
   "events": {
     "finish:c1dca420-2cbf-4fb0-a795-a6cc649ace3e:finish:1:synchronized": {
@@ -9093,6 +9094,10 @@
     "github:50646358945:1:completions:metadata:22a818d1-ac35-462a-a3d4-8910ce558227:task-notice:1875::": {
       "digest": "735b2089542e0d40a56d023022008940946de41791af33194d6d7ebd367493de",
       "issue": 1875
+    },
+    "finish:5223dfa4-31d8-4d6e-8dc0-4bb99caac074:finish:1:synchronized": {
+      "digest": "477b15d8355b8784dd56f1b7c83aac02b11fd202a42d3f267317784c62d4e324",
+      "issue": 1885
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
