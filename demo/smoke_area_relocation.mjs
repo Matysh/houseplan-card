@@ -212,7 +212,7 @@ const res = await page.evaluate(async () => {
     coldCalls.push(structuredClone(message));
     if (message.type === 'houseplan/config/get') {
       await coldConfigGate;
-      return { config: coldConfig, rev: coldRev, can_write: true };
+      return { config: coldConfig, rev: coldRev, can_write: true, coordinate_api: 1 };
     }
     if (message.type === 'houseplan/layout/get') {
       return { layout: structuredClone(coldLayout), rev: coldRev };
@@ -269,7 +269,7 @@ const res = await page.evaluate(async () => {
   staticHass.callWS = async (message) => {
     staticCalls.push(structuredClone(message));
     if (message.type === 'houseplan/config/get') {
-      return { config: staticConfig, rev: 20, can_write: false };
+      return { config: staticConfig, rev: 20, can_write: false, coordinate_api: 1 };
     }
     if (message.type === 'houseplan/layout/get') return { layout: staticLayout, rev: 20 };
     return staticCallWS(message);
@@ -307,7 +307,7 @@ const res = await page.evaluate(async () => {
     if (message.type === 'config/device_registry/list'
         || message.type === 'config/entity_registry/list') throw new Error('synthetic limited registry');
     if (message.type === 'houseplan/config/get') {
-      return { config: limitedConfig, rev: 30, can_write: true };
+      return { config: limitedConfig, rev: 30, can_write: true, coordinate_api: 1 };
     }
     return limitedCallWS(message);
   };
@@ -378,7 +378,7 @@ const res = await page.evaluate(async () => {
         return [structuredClone(entityRow)];
       }
       if (message.type === 'houseplan/config/get') {
-        return { config, rev, can_write: true };
+        return { config, rev, can_write: true, coordinate_api: 1 };
       }
       if (message.type === 'houseplan/layout/get') return { layout: {}, rev };
       if (message.type === 'houseplan/config/set') {

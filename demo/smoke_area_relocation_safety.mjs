@@ -31,7 +31,7 @@ const res = await page.evaluate(async () => {
   c.hass = { ...c.hass, callWS: async (message) => {
     if (message.type === 'houseplan/config/get') {
       calls.push({ type: 'config/get' });
-      return { config: structuredClone(serverConfig), rev: configRev, can_write: true };
+      return { config: structuredClone(serverConfig), rev: configRev, can_write: true, coordinate_api: 1 };
     }
     if (message.type === 'houseplan/layout/get') {
       return { layout: structuredClone(serverLayout), rev: layoutRev };
