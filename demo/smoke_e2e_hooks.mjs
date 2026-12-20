@@ -4,6 +4,7 @@ import { launch, checkAll, finish } from './serve.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { makeDeviceContactsFixture } from './golden/device-contacts.mjs';
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
 
 const { page, browser } = await launch({ width: 1400, height: 1000 });
 // Native wide-header hooks remain part of this contract; phone checks retain their own width.
@@ -318,7 +319,7 @@ try {
     });
     await hp.setMode('view');
     return o;
-  }, { contacts: makeDeviceContactsFixture(), assetId }));
+  }, { contacts: await currentCoordinateFixture(makeDeviceContactsFixture()), assetId }));
   // The preceding calibration can retain a zoomed camera. Native double-tap
   // is the responsive Fit action even when header zoom buttons are hidden.
   const summaryToggle = page.locator('houseplan-card [data-hp="summary-toggle"]');

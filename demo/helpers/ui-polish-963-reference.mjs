@@ -61,11 +61,11 @@ export function ui963ApprovedSources() {
     css:verified('houseplan-card.css','0774b13e574604fc0137e608fb01736da053ed722f8c1d886c8eafcb959f5c4b'),
   };
 }
-export async function prepareUi963Page(page,url) {
+export async function prepareUi963Page(page,url,options) {
   await page.goto(url+'/product.html');
   await page.waitForFunction(()=>window.__card?._booting===false&&window.__card?._devices?.length>0);
   if(!await page.evaluate(ensureHarnessEditorRuntime))throw Error('Editor preload failed');
-  await installHpTestOnPage(page);await installUiPolish963Fixture(page);
+  await installHpTestOnPage(page);await installUiPolish963Fixture(page,options);
 }
 /** Serves the original public Git bundle plus exact frozen prototype, never current implementation CSS. */
 export async function createUi963Reference(fixture) {
@@ -82,7 +82,7 @@ export async function createUi963Reference(fixture) {
     if(/\.(?:js|json)$/.test(name)&&name!=='icons.js')throw Error('Unknown original bundle asset: '+name);
     return route.continue();
   });
-  await prepareUi963Page(page,fixture.url);
+  await prepareUi963Page(page,fixture.url,{archived:true});
   const start=source.app.indexOf('  // Local prototype: the header\'s right-hand actions');
   const end=source.app.indexOf('  const apply = () => {',start);
   if(start<0||end<0)throw Error('Frozen prototype boundary missing');

@@ -49,7 +49,7 @@ try {
   // #1051, approved UI-028 replaces the old whole-sheet pointer oracle.
   await page.mouse.move(0,0);
   out.plan_select_empty_default=await card.locator('.stage').evaluate(el=>getComputedStyle(el).cursor==='default');
-  const contourPoint=await card.locator('.plan-svg').evaluate(el=>{const p=new DOMPoint(400,100).matrixTransform(el.getScreenCTM());return{x:p.x,y:p.y};});
+  const contourPoint=await card.locator('.plan-svg').evaluate(el=>{const s=window.__ui963FixtureScale,p=new DOMPoint(400*s,100*s).matrixTransform(el.getScreenCTM());return{x:p.x,y:p.y};});
   await page.mouse.move(contourPoint.x,contourPoint.y);
   await page.waitForFunction(()=>window.__card.renderRoot.querySelector('.stage')?.hasAttribute('data-plan-select-hit'));
   out.plan_select_real_hit_pointer=await card.locator('.stage').evaluate(el=>getComputedStyle(el).cursor==='pointer');
@@ -144,7 +144,7 @@ try {
   out.reduced_motion_no_section_animation=await panel.evaluate(el=>el.getAnimations({subtree:true}).every(a=>a.playState!=='running'));
   out.reduced_motion_summary_controls=await card.locator('.summary-control > button').evaluateAll(els=>els.length>0&&els.every(el=>getComputedStyle(el).transitionDuration.split(',').every(value=>parseFloat(value)===0)));
   await page.emulateMedia({reducedMotion:'no-preference'});
-  const point=await card.locator('.plan-svg').evaluate(el=>{const p=new DOMPoint(400,100).matrixTransform(el.getScreenCTM());return {x:p.x,y:p.y};});await page.mouse.click(point.x,point.y);await settle();
+  const point=await card.locator('.plan-svg').evaluate(el=>{const s=window.__ui963FixtureScale,p=new DOMPoint(400*s,100*s).matrixTransform(el.getScreenCTM());return {x:p.x,y:p.y};});await page.mouse.click(point.x,point.y);await settle();
   out.contour_note_in_position=await panel.locator('.hp-prop-group.position .hp-prop-hint').innerText().then(text=>text.includes('A')&&text.includes('B'));
   out.contour_no_empty_features=await panel.locator('.hp-prop-group').count()===3;
   const deleteButton=panel.locator('.delete[aria-disabled=true]');await deleteButton.hover();await page.waitForTimeout(180);out.disabled_delete_delay=!(await tip.isVisible());

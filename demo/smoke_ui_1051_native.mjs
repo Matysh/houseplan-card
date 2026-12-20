@@ -24,7 +24,8 @@ try {
       ['config_entries/get','manifest/list'].includes(message.type)?Promise.resolve([]):original.callWS(message)};
   });
   await page.evaluate(()=>window.__hpTest.setServerConfig(cfg=>{
-    cfg.spaces[0].decor.push({id:'sofa',kind:'furniture',symbol:'sofa',x:.65,y:.32,w:.16,h:.12,color:'#123456',opacity:.75});return cfg;
+    const s = window.__ui963FixtureScale;
+    cfg.spaces[0].decor.push({id:'sofa',kind:'furniture',symbol:'sofa',x:.65*s,y:.32*s,w:.16*s,h:.12*s,color:'#123456',opacity:.75});return cfg;
   }));
   await mode('decor');
   const sofaPoint=await card.locator('.decorlayer [data-id=sofa]').first().evaluate(el=>{
@@ -160,7 +161,8 @@ try {
     const hass=window.__mkHass();c.hass={...c.hass,states:hass.states,entities:hass.entities};
     await window.__hpTest.setServerConfig(cfg=>({...cfg,markers:[...cfg.markers,
       {id:'ui-vacuum',binding:'entity:vacuum.ui_1051',space:'polish',vacuum:{}}]}));
-    await window.__hpTest.setLayout(layout=>({...layout,'ui-vacuum':{s:'polish',x:.8,y:.7}}));
+    const s = window.__ui963FixtureScale;
+    await window.__hpTest.setLayout(layout=>({...layout,'ui-vacuum':{s:'polish',x:.8*s,y:.7*s}}));
   });
   await mode('devices');await page.evaluate(()=>window.__hpTest.openMarkerDialog('ui-vacuum'));
   const vacuum=card.locator('hp-dialog[data-kind=marker]');await settingsSection(vacuum,'vacuum');

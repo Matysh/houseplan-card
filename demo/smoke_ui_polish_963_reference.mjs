@@ -34,7 +34,7 @@ const theme=async(p,colors)=>p.evaluate(colors=>{
 const select=async(p,mode,selector)=>{
  await p.evaluate(mode=>window.__hpTest.setMode(mode),mode);await p.waitForFunction(()=>!window.__card._modeTransitionBusy);
  if(selector==='@contour'){
-  const point=await p.locator('houseplan-card .plan-svg').evaluate(el=>{const p=new DOMPoint(400,100).matrixTransform(el.getScreenCTM());return {x:p.x,y:p.y};});
+  const point=await p.locator('houseplan-card .plan-svg').evaluate(el=>{const s=window.__ui963FixtureScale,p=new DOMPoint(400*s,100*s).matrixTransform(el.getScreenCTM());return {x:p.x,y:p.y};});
   await p.mouse.click(point.x,point.y);await p.waitForTimeout(300);return;
  }
  const target=p.locator('houseplan-card '+selector);

@@ -119,7 +119,8 @@ try {
         id:`menu-${index}`, name:`Synthetic menu row ${index}`})));
     });
     await window.__hpTest.setLayout(layout => {
-      for (let i=0;i<8;i++) layout[`menu-${i}`]={s:'polish',x:.6+i*.03,y:.75};
+      const s=window.__ui963FixtureScale;
+      for (let i=0;i<8;i++) layout[`menu-${i}`]={s:'polish',x:(.6+i*.03)*s,y:.75*s};
     });
   });
   await page.setViewportSize({ width:390, height:600 });

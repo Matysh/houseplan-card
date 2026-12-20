@@ -15,7 +15,8 @@ const mode = async mode => { await page.evaluate(mode => window.__hpTest.setMode
 const model = () => page.evaluate(async () => (await window.__card.hass.callWS({ type: 'houseplan/config/get' })).config.spaces.find(s => s.id === 'polish'));
 const history = () => page.evaluate(() => window.__card._geometryHistory.size);
 const point = (x, y) => card.locator('.plan-svg').evaluate((el, [x,y]) => {
-  const p = new DOMPoint(x,y).matrixTransform(el.getScreenCTM()); return { x:p.x,y:p.y };
+  const s = window.__ui963FixtureScale;
+  const p = new DOMPoint(x*s,y*s).matrixTransform(el.getScreenCTM()); return { x:p.x,y:p.y };
 }, [x,y]);
 const clickAt = async (x,y,options) => { const p=await point(x,y); await page.mouse.click(p.x,p.y,options); await settle(); };
 const out = {};
@@ -23,7 +24,8 @@ mkdirSync('artifacts/browser-selected/ui-1051',{recursive:true});
 try {
   await installUiPolish963Fixture(page);
   await page.evaluate(() => window.__hpTest.setServerConfig(cfg => {
-    cfg.spaces[0].decor.push({id:'sofa',kind:'furniture',symbol:'sofa',x:.6,y:.4,w:.16,h:.12,color:'#123456',opacity:.75});
+    const s = window.__ui963FixtureScale;
+    cfg.spaces[0].decor.push({id:'sofa',kind:'furniture',symbol:'sofa',x:.6*s,y:.4*s,w:.16*s,h:.12*s,color:'#123456',opacity:.75});
     return cfg;
   }));
   await mode('plan');
