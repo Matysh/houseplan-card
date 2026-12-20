@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47814,
+  "revision": 47815,
   "nextTicket": 1116,
   "nextFence": 1112,
   "tasks": {
@@ -4789,43 +4789,6 @@
         "sourceSha": "58d4e0ba56a54d6ce9258233ce84addf181399f9"
       }
     },
-    "1764": {
-      "issue": 1764,
-      "branch": "codex/1764-new-space-footer",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "58d4e0ba56a54d6ce9258233ce84addf181399f9",
-      "mergedSha": "5eb14c7bd210cb2cc80f19590313b8574566c0b9",
-      "mergedAt": 1796942668541,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": null,
-          "cycleMilestone": 23
-        },
-        "commentCurrent": true,
-        "commentDigest": "d1c65df9ac3a3cbebb03",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "5eb14c7bd210cb2cc80f19590313b8574566c0b9"
-      }
-    },
     "1765": {
       "issue": 1765,
       "branch": "codex/1765-stable-visuals",
@@ -7885,7 +7848,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "fa9d60b9d39b3c048ce0c6418b7dd71dedbab12b"
       }
     },
     "1882": {
@@ -9556,6 +9520,18 @@
         "layer": "product",
         "materialSha": "57de06afa64d29d38b1d6c9063026f9aef33e9c4",
         "delivered": true
+      }
+    },
+    "dev-build:50644614858:1:1880": {
+      "digest": "51ea094a0eab91318fba3ac3c68a28a408cdf8e39beb99fb76b0dea0b42e951c",
+      "issue": 1880,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1880,
+        "at": 1797781154977,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "fa9d60b9d39b3c048ce0c6418b7dd71dedbab12b"
       }
     }
   },
