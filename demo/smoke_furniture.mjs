@@ -17,7 +17,16 @@
 // kind:'furniture' не рисуется, магнита и плашек не существует. Смок при этом
 // null-safe — он показывает СПИСОК провалов, а не одно исключение.
 import { launch, checkAll, finish } from './serve.mjs';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
+
 const { page, browser } = await launch();
+const archived = await page.evaluate(() => ({
+  config: window.__card._serverCfg, layout: window.__card._layout,
+}));
+await page.evaluate(async ({ config, layout }) => {
+  await window.__hpTest.setServerConfig(config);
+  await window.__hpTest.setLayout(layout);
+}, projectViewPlanPair(archived.config, archived.layout));
 const res = await page.evaluate(async () => {
   const out = {};
   const c = window.__card;
@@ -28,11 +37,15 @@ const res = await page.evaluate(async () => {
   const el = (id) => (id ? sr().querySelector(`[data-hp-live-editor] .decorlayer [data-id="${id}"]`)
     || sr().querySelector(`.decorlayer [data-id="${id}"]`) : null);
   const attr = (id, n) => { const e = el(id); return e ? e.getAttribute(n) : null; };
+  // Keep the witness points in the source drawing's 1000-unit frame.
+  // The current plan in the editor is five times larger in render units.
+  const sceneScale = 5;
+  const sourceSide = 1000 / sceneScale;
   const toScreen = (x, y) => {
     const r = stageEl().getBoundingClientRect();
     const v = c._viewOr(c._baseVb());
-    return { clientX: r.left + ((x - v.x) / v.w) * r.width,
-      clientY: r.top + ((y - v.y) / v.h) * r.height };
+    return { clientX: r.left + ((x * sceneScale - v.x) / v.w) * r.width,
+      clientY: r.top + ((y * sceneScale - v.y) / v.h) * r.height };
   };
   const ev = (type, target, x, y, extra = {}) => {
     // null-safe: на сборке ДО этой задачи фигуры нет вовсе, а значит нет и
@@ -44,11 +57,14 @@ const res = await page.evaluate(async () => {
       cancelable: true, pointerId: 11, clientX, clientY, button: 0, isPrimary: true, ...extra }));
   };
   const PITCH = 1000 / 240;           // GRID_PITCH — одна клетка сетки
-  const CELL = 1;                     // centimetre geometry
-  const cmToUnits = (cm) => (cm / CELL) * PITCH;
+  const sourceCm = 5;
+  const cmToUnits = (cm) => (cm / sourceCm) * PITCH;
   const near = (a, b, tol) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= tol;
   const pe = (id) => { const e = el(id); return e ? getComputedStyle(e).pointerEvents : null; };
-  const box = () => c._decorBoxOf(sofaNow());
+  const box = () => {
+    const rect = c._decorBoxOf(sofaNow());
+    return { ...rect, x: rect.x / sceneScale, y: rect.y / sceneScale, w: rect.w / sceneScale, h: rect.h / sceneScale };
+  };
 
   const reducedMotion = c._reducedMotion;
   c._reducedMotion = true;
@@ -66,6 +82,7 @@ const res = await page.evaluate(async () => {
   c.requestUpdate();
   await c.updateComplete;
   c._reducedMotion = reducedMotion;
+  c._snapPreference.set(c.planHost.environment.userId ?? '', c._imperial, sourceCm);
   out.initialModeSettled = !c._modeTransitionBusy && !c._refitRaf && !c._pendingRefitSize;
   c._curSpaceCfg.decor = [];
   c._decorTool = 'select'; c._decorSel = null; c._furnPalette = null; c._furnCategory = null;
@@ -244,11 +261,11 @@ const res = await page.evaluate(async () => {
   const sofaId = sofa?.id ?? null;
   const sofaNow = () => c._decorList.find((s) => s.id === sofaId) || {};
   out.placedOnClick = sofa?.symbol === 'sofa';
-  out.realWidthThroughCellCm = near((sofa?.w ?? NaN) * 1000, cmToUnits(180), 1e-6);
-  out.realDepthThroughCellCm = near((sofa?.h ?? NaN) * 1000, cmToUnits(90), 1e-6);
+  out.realWidthThroughCellCm = near((sofa?.w ?? NaN) * sourceSide, cmToUnits(180), 1e-6);
+  out.realDepthThroughCellCm = near((sofa?.h ?? NaN) * sourceSide, cmToUnits(90), 1e-6);
   out.centredOnTheClick = !!sofa
-    && near((sofa.x + sofa.w / 2) * 1000, 300, 1e-6)
-    && near((sofa.y + sofa.h / 2) * 1000, 300, 1e-6);
+    && near((sofa.x + sofa.w / 2) * sourceSide, 300, 1e-6)
+    && near((sofa.y + sofa.h / 2) * sourceSide, 300, 1e-6);
   out.noAngleWhenStraight = !!sofa && sofa.angle === undefined;
   out.previewAndCommitAreIdentical = !!sofa && !!committedPreview
     && ['x', 'y', 'w', 'h'].every((k) => near(sofa[k], committedPreview[k], 1e-12))
@@ -284,16 +301,16 @@ const res = await page.evaluate(async () => {
   ev('pointerup', stageEl(), 300, 400);
   await c.updateComplete;
   const wc = c._decorList.find((s) => s.symbol === 'toilet');
-  out.typedSizeIsUsed = near((wc?.w ?? NaN) * 1000, cmToUnits(50), 1e-6)
-    && near((wc?.h ?? NaN) * 1000, cmToUnits(70), 1e-6);
+  out.typedSizeIsUsed = near((wc?.w ?? NaN) * sourceSide, cmToUnits(50), 1e-6)
+    && near((wc?.h ?? NaN) * sourceSide, cmToUnits(70), 1e-6);
 
   // ================= 6. магнит к стене =====================================
   // #445: make the living-room top and shared right wall physically thick.
   // Exact endpoints are persisted in normalised config coordinates; the
   // magnet must consume their room-facing render surfaces, not their axes.
   c._curSpaceCfg.walls = [
-    { key: '0.295833,0.141667@0.0000', cm: 20, a: [0.04, 0.14], b: [0.55, 0.14] },
-    { key: '0.550000,0.358333@1.5706', cm: 20, a: [0.55, 0.14], b: [0.55, 0.58] },
+    { key: 'exterior-probe', cm: 20, a: [0.2, 0.7], b: [2.75, 0.7] },
+    { key: 'shared-probe', cm: 20, a: [2.75, 0.7], b: [2.75, 2.9] },
   ];
   c._cfgEpoch++; c.requestUpdate(); await c.updateComplete;
   const wallHalf = cmToUnits(20) / 2;
@@ -314,10 +331,10 @@ const res = await page.evaluate(async () => {
   const bed = c._decorList.find((s) => s.symbol === 'bed_double');
   const depth = cmToUnits(200);
   out.wallMagnetPullsItFlat = !!bed
-    && near((bed.y + bed.h / 2) * 1000, 140 + wallHalf + depth / 2, 1e-6);
+    && near((bed.y + bed.h / 2) * sourceSide, 140 + wallHalf + depth / 2, 1e-6);
   out.wallMagnetKeepsTheAngle = !!bed && (bed.angle || 0) === 0;   // стена горизонтальна
   out.wallMagnetQuantisesAlongTheWall = !!bed
-    && Math.abs((bed.x + bed.w / 2) * 1000 - 300) <= PITCH + 1e-6;
+    && Math.abs((bed.x + bed.w / 2) * sourceSide - 300) <= PITCH + 1e-6;
   out.thickWallPreviewAndCommitAreIdentical = !!bed && !!thickWallPreview
     && ['x', 'y', 'w', 'h'].every((key) => near(bed[key], thickWallPreview[key], 1e-12))
     && (bed.angle || 0) === thickWallPreview.angle;
@@ -336,7 +353,7 @@ const res = await page.evaluate(async () => {
   const exteriorDepth = cmToUnits(50);
   const exteriorCentreY = 140 - wallHalf - exteriorDepth / 2;
   out.exteriorPreviewStaysOutside = !!exteriorPreview
-    && near((exteriorPreview.y + exteriorPreview.h / 2) * 1000, exteriorCentreY, 1e-6)
+    && near((exteriorPreview.y + exteriorPreview.h / 2) * sourceSide, exteriorCentreY, 1e-6)
     && Math.abs(Math.abs(exteriorPreview.angle) - 180) < 1e-6;
   ev('pointerdown', stageEl(), 300, exteriorIntentY);
   ev('pointerup', stageEl(), 300, exteriorIntentY);
@@ -351,7 +368,7 @@ const res = await page.evaluate(async () => {
   await settleLive();
   const exteriorAxisDrag = c._decorList.find((shape) => shape.id === exteriorChairId);
   out.exteriorExactAxisDragPreservesSide = !!exteriorAxisDrag
-    && near((exteriorAxisDrag.y + exteriorAxisDrag.h / 2) * 1000, exteriorCentreY, 1e-6)
+    && near((exteriorAxisDrag.y + exteriorAxisDrag.h / 2) * sourceSide, exteriorCentreY, 1e-6)
     && Math.abs(Math.abs(exteriorAxisDrag.angle || 0) - 180) < 1e-6;
   ev('pointerup', stageEl(), 300, 140);
   await c.updateComplete;
@@ -368,21 +385,21 @@ const res = await page.evaluate(async () => {
   ev('pointerup', stageEl(), sharedIntentX, 300);
   await c.updateComplete;
   const sharedChair = c._decorList.find((s) => s.symbol === 'chair' && s.id !== exteriorChairId);
-  const chairDepth = (sharedChair?.h ?? NaN) * 1000;
+  const chairDepth = (sharedChair?.h ?? NaN) * sourceSide;
   const rightSurfaceCentre = 550 + wallHalf + chairDepth / 2;
   out.sharedWallUsesRawPointerSide = !!sharedChair
-    && near((sharedChair.x + sharedChair.w / 2) * 1000, rightSurfaceCentre, 1e-6);
+    && near((sharedChair.x + sharedChair.w / 2) * sourceSide, rightSurfaceCentre, 1e-6);
 
   // Once a piece is on the r2 face, an exact-axis drag preserves that face
   // instead of resolving an arbitrary room/input-order tie.
   const sharedChairId = sharedChair?.id ?? null;
-  const sharedChairY = sharedChair ? (sharedChair.y + sharedChair.h / 2) * 1000 : NaN;
+  const sharedChairY = sharedChair ? (sharedChair.y + sharedChair.h / 2) * sourceSide : NaN;
   ev('pointerdown', el(sharedChairId), rightSurfaceCentre, sharedChairY);
   ev('pointermove', stageEl(), 550, sharedChairY);
   await settleLive();
   const axisDraggedChair = c._decorList.find((s) => s.id === sharedChairId);
   out.exactAxisDragPreservesWallSide = !!axisDraggedChair
-    && near((axisDraggedChair.x + axisDraggedChair.w / 2) * 1000, rightSurfaceCentre, 1e-6);
+    && near((axisDraggedChair.x + axisDraggedChair.w / 2) * sourceSide, rightSurfaceCentre, 1e-6);
   ev('pointerup', stageEl(), 550, sharedChairY);
   await c.updateComplete;
 
@@ -395,7 +412,7 @@ const res = await page.evaluate(async () => {
   await c.updateComplete;
   const free = c._decorList.find((s) => s.symbol === 'bed_single');
   out.shiftBypassesTheWallMagnet = !!free
-    && !near((free.y + free.h / 2) * 1000, 151.3, 1e-6)
+    && !near((free.y + free.h / 2) * sourceSide, 151.3, 1e-6)
     && free.angle === undefined;
 
   // Coarse pointers have no hover. A cancelled/dragged/second-contact gesture
@@ -432,11 +449,11 @@ const res = await page.evaluate(async () => {
   const pulled = sofaNow();
   out.dragMagnetTurnsItToTheWall = Math.abs(Math.abs(pulled.angle || 0) - 90) < 1e-6;
   out.dragMagnetPressesTheBack =
-    near((pulled.x + pulled.w / 2) * 1000,
+    near((pulled.x + pulled.w / 2) * sourceSide,
       550 - wallHalf - cmToUnits(90) / 2, 1e-6);
   ev('pointermove', stageEl(), 300, 300, { shiftKey: true });
   await settleLive();
-  const shiftDragGridIndex = (sofaNow().x * 1000) / PITCH;
+  const shiftDragGridIndex = (sofaNow().x * sourceSide) / PITCH;
   out.shiftDragRemainsGridBound = near(shiftDragGridIndex, Math.round(shiftDragGridIndex), 1e-6);
   ev('pointerup', stageEl(), 300, 300, { shiftKey: true });
   await c.updateComplete;
@@ -475,8 +492,8 @@ const res = await page.evaluate(async () => {
     && Number(topHandle.getAttribute('cy')) - Number(rotationHandle.getAttribute('cy')) > radius(topHandle) + radius(rotationHandle);
   const frameBox = frame()?.querySelector('.dtbox');
   out.frameBoxIsTheShapeBox = !!frameBox
-    && near(+frameBox.getAttribute('width'), sofaNow().w * 1000, 1e-6)
-    && near(+frameBox.getAttribute('height'), sofaNow().h * 1000, 1e-6);
+    && near(+frameBox.getAttribute('width') / sceneScale, sofaNow().w * sourceSide, 1e-6)
+    && near(+frameBox.getAttribute('height') / sceneScale, sofaNow().h * sourceSide, 1e-6);
 
   const visiblePath = el(sofaId);
   const hitPath = sr().querySelector(`.dfurniturehit:not(.dfurniturefill)[data-id="${sofaId}"]`);
@@ -503,12 +520,12 @@ const res = await page.evaluate(async () => {
   ev('pointermove', stageEl(), b.x + b.w + 100, b.y + b.h + 20, { shiftKey: true });
   await settleLive();
   const grown = sofaNow();
-  out.cornerGrowsTheWidth = grown.w > before.w && near(grown.w * 1000, b.w + 100, 1e-6);
+  out.cornerGrowsTheWidth = grown.w > before.w && near(grown.w * sourceSide, b.w + 100, 1e-6);
   out.cornerGrowsTheDepthINDEPENDENTLY = grown.h > before.h
-    && near(grown.h * 1000, b.h + 20, 1e-6);
-  out.shiftResizeIsSubGrid = !near((grown.h * 1000) / PITCH,
-    Math.round((grown.h * 1000) / PITCH), 1e-4);
-  out.oppositeCornerStaysPut = near(grown.x * 1000, b.x, 1e-6) && near(grown.y * 1000, b.y, 1e-6);
+    && near(grown.h * sourceSide, b.h + 20, 1e-6);
+  out.shiftResizeIsSubGrid = !near((grown.h * sourceSide) / PITCH,
+    Math.round((grown.h * sourceSide) / PITCH), 1e-4);
+  out.oppositeCornerStaysPut = near(grown.x * sourceSide, b.x, 1e-6) && near(grown.y * sourceSide, b.y, 1e-6);
   const plates = [...sr().querySelectorAll('.measurelabel.furnmeasure')];
   out.twoLivePlates = plates.length === 2;
   out.platesShowRealLengths = plates.length === 2
@@ -518,7 +535,7 @@ const res = await page.evaluate(async () => {
   ev('pointermove', stageEl(), b.x + b.w + 101.7, b.y + b.h + 21.3);
   await settleLive();
   const proportional = sofaNow();
-  const wCells = (proportional.w * 1000) / PITCH;
+  const wCells = (proportional.w * sourceSide) / PITCH;
   out.defaultResizePreservesRatio = near(proportional.w / proportional.h, before.w / before.h, 1e-5);
   out.defaultResizeIsSubGrid = !near(wCells, Math.round(wCells), 1e-4);
   ev('pointerup', stageEl(), b.x + b.w + 101.7, b.y + b.h + 21.3);
@@ -530,13 +547,13 @@ const res = await page.evaluate(async () => {
   const edgeBefore = { ...sofaNow() };
   const eb = box();
   const rightEdge = [...frame().querySelectorAll('.dthandle.dtedge')].find((handle) =>
-    near(+handle.getAttribute('cx'), eb.x + eb.w, 1e-6));
+    near(+handle.getAttribute('cx') / sceneScale, eb.x + eb.w, 1e-6));
   ev('pointerdown', rightEdge, eb.x + eb.w, eb.y + eb.h / 2);
   ev('pointermove', stageEl(), eb.x + eb.w + 13.7, eb.y + eb.h / 2);
   await settleLive();
   const edgeAfter = sofaNow();
   out.edgeHandleChangesOneAxisContinuously = near(edgeAfter.h, edgeBefore.h, 1e-9)
-    && near(edgeAfter.w * 1000, edgeBefore.w * 1000 + 13.7, 1e-6)
+    && near(edgeAfter.w * sourceSide, edgeBefore.w * sourceSide + 13.7, 1e-6)
     && near(edgeAfter.x, edgeBefore.x, 1e-9) && near(edgeAfter.y, edgeBefore.y, 1e-9);
   ev('pointerup', stageEl(), eb.x + eb.w + 13.7, eb.y + eb.h / 2);
   await c.updateComplete;
@@ -553,15 +570,15 @@ const res = await page.evaluate(async () => {
   await settleLive();
   const crossed = sofaNow();
   out.crossingTogglesOnlyHorizontalFlip = crossed.flip_h === true && !crossed.flip_v
-    && crossed.w > 0 && crossed.h > 0 && near(crossed.x * 1000 + crossed.w * 1000, cb.x, 1e-6);
+    && crossed.w > 0 && crossed.h > 0 && near(crossed.x * sourceSide + crossed.w * sourceSide, cb.x, 1e-6);
   ev('pointercancel', stageEl(), cb.x - 25, cb.y + cb.h + 10, { shiftKey: true });
   await c.updateComplete;
   out.crossingCancelRestoresTheObject = JSON.stringify(sofaNow()) === JSON.stringify(crossBefore);
 
   // Furniture rotation is free; Shift snaps to the nearest 45°.
   await sleep(40); await c.updateComplete;
-  const cx = (sofaNow().x + sofaNow().w / 2) * 1000;
-  const cy = (sofaNow().y + sofaNow().h / 2) * 1000;
+  const cx = (sofaNow().x + sofaNow().w / 2) * sourceSide;
+  const cy = (sofaNow().y + sofaNow().h / 2) * sourceSide;
   const piv = c._dtPivot ? c._dtPivot(sofaNow()) : [NaN, NaN];
   out.rotatesAboutTheCENTRE = near(piv[0], cx, 1e-6) && near(piv[1], cy, 1e-6);
   ev('pointerdown', frame()?.querySelector('.dthandle.dtrot'), cx + 100, cy);
@@ -629,7 +646,7 @@ const res = await page.evaluate(async () => {
     && sr().querySelector('hp-dialog input[type="number"][step="any"]')?.getAttribute('aria-invalid') === 'true';
   c._decorShapeDialog = {
     ...c._decorShapeDialog,
-    sizeWField: String(-Math.abs(Number(stored.w) * 1000 * CELL / PITCH / 100)),
+    sizeWField: String(-Math.abs(Number(stored.w) * sourceSide * sourceCm / PITCH / 100)),
   };
   c._decorSaveShape(); await c.updateComplete;
   const propertySaved = sofaNow();
@@ -666,7 +683,7 @@ const res = await page.evaluate(async () => {
   // saved id or transform until the person deliberately changes the variant.
   const legacy = {
     id: 'legacy-cactus', kind: 'furniture', symbol: 'cactus',
-    x: 0.3, y: 0.3, w: 0.17, h: 0.29, angle: 30,
+    x: 1.5, y: 1.5, w: 0.85, h: 1.45, angle: 30,
     flip_h: true, color: '#123456', opacity: 0.8, width_cm: 2,
   };
   c._curSpaceCfg.decor = [legacy]; c._cfgEpoch++; c.requestUpdate(); await window.__hpTest.settled();
@@ -741,7 +758,8 @@ const renderStrokeFixture = async (zoom, angle = 0, viewport = null) => {
       { id: 'stroke-converted', kind: 'furniture', symbol: 'fridge',
         x: 0.62, y: 0.27, w: 0.11, h: 0.20, angle,
         color: '#ff00ff', opacity: 1, width_cm: 8 },
-    ];
+    ].map(shape => Object.fromEntries(Object.entries(shape)
+      .map(([key, value]) => [key, ['x','y','w','h','x1','y1','x2','y2'].includes(key) ? value * 5 : value])));
     c._cfgEpoch++;
     c._zoom = 1;
     c._view = null;
