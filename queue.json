@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 46439,
-  "nextTicket": 1083,
+  "revision": 46440,
+  "nextTicket": 1084,
   "nextFence": 1083,
   "tasks": {
     "934": {
@@ -6718,11 +6718,11 @@
       "materialSha": "d02ecd3e5df880cfda00898eb92a011e5f3652ec",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1082,
-      "queued": false,
+      "ticket": 1083,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797756664168,
-      "reviewEntry": 1,
+      "readyAt": 1797756754961,
+      "reviewEntry": 2,
       "patchId": "b9ae54e5737138aea9cc0e9c7f37253ab710603a",
       "changedFiles": [
         ".github/workflows/process-next-review.yml",
@@ -6748,7 +6748,6 @@
         "process-next/test/ship-review-host.test.mjs",
         "process-next/test/ship-review-job.test.mjs"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -8500,7 +8499,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1830
+  ],
   "active": null,
   "events": {
     "github:50602174729:1:label:spec-request": {
@@ -8652,6 +8653,19 @@
           "detail": "Синтаксис и типы изменённых инструментов: failed; Поведение механизма: process-next/test/background.test.mjs: failed; Поведение механизма: process-next/test/claude-review.test.mjs: failed",
           "eventId": "finish:bcfbfc24-af3d-49d0-b9ce-0d8fa21ed9f2:finish:3:return:return:1830"
         }
+      }
+    },
+    "finish:bcf33b96-029c-4d0a-bd5e-7ff75cbefbda": {
+      "digest": "cbaed966c201dcb7095921443e1ec9aca72a680883fe3578f1bd45c6cbb5cfd8",
+      "issue": 1830,
+      "message": {
+        "kind": "queued",
+        "issue": 1830,
+        "at": 1797756754961,
+        "entry": 2,
+        "track": "ask",
+        "layer": "infra",
+        "materialSha": "d02ecd3e5df880cfda00898eb92a011e5f3652ec"
       }
     }
   },
