@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47019,
+  "revision": 47020,
   "nextTicket": 1095,
   "nextFence": 1095,
   "tasks": {
@@ -7513,7 +7513,17 @@
       "changedFiles": [
         "demo/smoke_area_relocation.mjs",
         "demo/smoke_area_relocation_safety.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261220T132924117-dc4affe3",
+        "name": "Тесты для задачи #1867 (перед слиянием)",
+        "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T132924117-dc4affe3/report.json",
+        "materialSha": "be649c9c74dbbc513a84102fde3a2b27e65c9859",
+        "status": "passed",
+        "finishedAt": "2026-12-20T13:30:49.968Z",
+        "execution": "wsl",
+        "failures": []
+      }
     },
     "1868": {
       "issue": 1868,
@@ -8502,14 +8512,18 @@
     "fence": 1094,
     "materialSha": "be649c9c74dbbc513a84102fde3a2b27e65c9859",
     "expectedBase": "9579b17bc2bb392a0a9fa0c9eb8c40a2dcde3d5f",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1797773456528,
-    "expiresAt": 1797773763091,
+    "expiresAt": 1797777070588,
     "patchId": "5af27da8f2eebf0048ec123cc47bd6b643b78022"
   },
   "events": {
     "finish:7a17afb9-48c6-441d-9dba-1dfe1fc0d788:finish:2:synchronized": {
       "digest": "7723fccbe7cae8c3194170f4739aa7469bf54bcb64b1fd29d8578cfd8075b065",
+      "issue": 1867
+    },
+    "finish:7a17afb9-48c6-441d-9dba-1dfe1fc0d788:finish:3:s6-complete": {
+      "digest": "ec72d15f32c66271c4f5c20515f3c33a1dc1f833667e2d93925b4605a2b9f4a4",
       "issue": 1867
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
