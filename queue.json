@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 48071,
+  "revision": 48072,
   "nextTicket": 1119,
-  "nextFence": 1118,
+  "nextFence": 1119,
   "tasks": {
     "934": {
       "issue": 934,
@@ -7617,7 +7617,7 @@
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1118,
-      "queued": true,
+      "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797782535582,
       "reviewEntry": 3,
@@ -8930,10 +8930,18 @@
       "runId": 50648611189
     }
   },
-  "waiting": [
-    1875
-  ],
-  "active": null,
+  "waiting": [],
+  "active": {
+    "issue": 1875,
+    "worker": "github-coordinator",
+    "token": "1118:github:50649093604:1:tick:2:admit",
+    "fence": 1118,
+    "materialSha": "f7d0b048225518c21c917c403df6c3401ef80653",
+    "expectedBase": null,
+    "phase": "sync",
+    "admittedAt": 1797783425804,
+    "expiresAt": 1797783725804
+  },
   "events": {
     "finish:c1dca420-2cbf-4fb0-a795-a6cc649ace3e:finish:1:synchronized": {
       "digest": "0c8970f9d926a700d7043af0f48f92ca4e79f0f1950618463e3d49a08b9ea8b5",
@@ -9274,6 +9282,30 @@
         "track": "ship",
         "layer": "product",
         "materialSha": "ccb2edc46afbd25834036ba7ae84ad762ea6db00"
+      }
+    },
+    "github:50649093604:1:tick:2:admit": {
+      "digest": "058e460392cce867c8bd002f9f548cd20a20caf0ec595f3cd09c3fd0aa2397c9",
+      "issue": 1875,
+      "message": {
+        "kind": "admitted",
+        "issue": 1875,
+        "at": 1797783425804,
+        "entry": 3,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "f7d0b048225518c21c917c403df6c3401ef80653",
+        "phase": "sync",
+        "evidence": {
+          "id": "20261220T154428556-7b3a75a7",
+          "name": "Тесты для задачи #1875 (перед ревью)",
+          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T154428556-7b3a75a7/report.json",
+          "materialSha": "d373ec71fe1dfd2d21b5a0132bbe0fdc7492387b",
+          "status": "passed",
+          "finishedAt": "2026-12-20T15:46:19.839Z",
+          "execution": "wsl",
+          "failures": []
+        }
       }
     }
   },
