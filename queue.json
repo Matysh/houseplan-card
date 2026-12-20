@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47370,
+  "revision": 47371,
   "nextTicket": 1105,
   "nextFence": 1102,
   "tasks": {
@@ -7727,7 +7727,7 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1876-warm-snap-step-header",
-      "materialSha": "3016ce01cc90951745c64d653022641dd7a2e2b0",
+      "materialSha": "f8441fb5bc898bb1c76c2039fb07fdcf9b789908",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1101,
@@ -7735,9 +7735,14 @@
       "status": "S6-in-progress",
       "readyAt": 1797775787142,
       "reviewEntry": 1,
-      "automationError": "automation-error",
-      "automationSince": 1797776449688,
-      "automationDetail": "Queue remained busy; retry the same event ID"
+      "patchId": "6e45d59fdcf9e23417cc8950b47ee987c4f84bda",
+      "changedFiles": [
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/release-ledger/v2.1.3/1876.json",
+        "src/houseplan-card.ts",
+        "src/panel-header-flow.ts"
+      ]
     },
     "1877": {
       "issue": 1877,
@@ -8709,11 +8714,12 @@
     "worker": "finish",
     "token": "1101:finish:40b9d82f-a21c-4d27-b203-f176125d3e07:finish:1:admit",
     "fence": 1101,
-    "materialSha": "3016ce01cc90951745c64d653022641dd7a2e2b0",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "f8441fb5bc898bb1c76c2039fb07fdcf9b789908",
+    "expectedBase": "4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c",
+    "phase": "testing",
     "admittedAt": 1797776373499,
-    "expiresAt": 1797776795579
+    "expiresAt": 1797776816452,
+    "patchId": "6e45d59fdcf9e23417cc8950b47ee987c4f84bda"
   },
   "events": {
     "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:2:synchronized": {
@@ -8794,6 +8800,10 @@
     },
     "finish:0566cc98-f66d-4e6e-ae5a-e0a3d0f16b84": {
       "digest": "e2985ee300c6101f5a4059efc49b2fe58f024ea8549bcec385a67934c8354d7b",
+      "issue": 1876
+    },
+    "finish:13fec0eb-841e-4b9a-b896-fa6cb90ff460:finish:2:synchronized": {
+      "digest": "5028f5bf0eb089d67e24f2e56342babfbdffa82f7f159a139b1b87465c85914b",
       "issue": 1876
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
