@@ -34,18 +34,18 @@ export async function runExtraPickerSweep(page, rows) {
       return original(message);
     } };
     await window.__hpTest.setServerConfig(config => {
-      config.spaces = [...config.spaces, { id: 'picker-998', title: 'Picker sweep', cell_cm: 5,
-        rooms: [], wall_segments: [], view_box: [0, 0, 1, 1], plan_aspect: 1,
+      config.spaces = [...config.spaces, { id: 'picker-998', title: 'Picker sweep', coordinate_version: 1,
+        rooms: [], wall_segments: [], view_box: [0, 0, 5, 5], plan_aspect: 1, plan_scale_x: 5, plan_scale_y: 5,
         plan_url: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#e7edef"/></svg>'),
         settings: { hide_decor: false },
-        partitions: [{ id: 'picker-wall', a: [.1, .4], b: [.7, .4], cm: 12 }],
-        wall_columns: [{ id: 'picker-column', shape: 'square', center: [.25, .25], cm: 30, angle: 0 }],
-        stairs: [{ id: 'picker-stair', kind: 'straight', x: .65, y: .6, length: .2, width: .1,
+        partitions: [{ id: 'picker-wall', a: [.5, 2], b: [3.5, 2], cm: 12 }],
+        wall_columns: [{ id: 'picker-column', shape: 'square', center: [1.25, 1.25], cm: 30, angle: 0 }],
+        stairs: [{ id: 'picker-stair', kind: 'straight', x: 3.25, y: 3, length: 1, width: .5,
           angle: 0, direction: 'forward', target_space_id: config.spaces[0].id }],
         decor: [
-          { id: 'picker-image', kind: 'image', x: .15, y: .55, w: .2, h: .15, asset_id: assetId, opacity: 1 },
-          { id: 'picker-furniture', kind: 'furniture', x: .4, y: .55, w: .15, h: .1, symbol: 'sofa', opacity: 1 },
-          { id: 'picker-text', kind: 'text', x: .3, y: .8, text: 'Temperature', size_cm: 20 },
+          { id: 'picker-image', kind: 'image', x: .75, y: 2.75, w: 1, h: .75, asset_id: assetId, opacity: 1 },
+          { id: 'picker-furniture', kind: 'furniture', x: 2, y: 2.75, w: .75, h: .5, symbol: 'sofa', opacity: 1 },
+          { id: 'picker-text', kind: 'text', x: 1.5, y: 4, text: 'Temperature', size_cm: 20 },
         ],
       }];
       config.settings = { ...config.settings, summary_panel: { version: 1, title: 'Picker summary',
