@@ -11,8 +11,12 @@ const here = dirname(fileURLToPath(import.meta.url));
 const resolvers = new Set([
   'centimetresPerCell', 'legacyCellCentimetres', 'gridVisualScale',
   'gridVisualUnits', 'legacyViewCoordinateBasis', 'migrationMicroRadius',
+  'viewCoordinateBasis', 'sourcePlanSpanCm', 'sourceRenderUnitsPerCm',
 ]);
 const unitName = /^(?:_?cellCm|cell_cm|oldCellCm|legacyCellCm|cmPerCell|sourceCellCm)$/i;
+// These fields carry the declared output basis of SpaceModel or the live card.
+// A generic projection object's `sceneUnitsPerCm` is not a source by name.
+const legacyBasisMembers = new Set(['viewBasis', '_sceneUnitsPerCm']);
 const scaledArgument = new Map([
   ['centimetresToRender', 1], ['renderToCentimetres', 1],
   ['centimetresToNormalized', 1], ['normalizedToCentimetres', 1],
@@ -38,6 +42,10 @@ const nameOf = node => ts.isIdentifier(node) ? node.text
 export function scanTypeScript(text, file) {
   const tree = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const out = [];
+  const fork = (parent, outer = null) => ({
+    keys: new Map(parent.keys), taint: new Set(parent.taint), calls: new Set(parent.calls),
+    declared: new Set(), outer,
+  });
   function visit(node, path, inherited) {
     const own = ts.isConstructorDeclaration(node) ? 'constructor'
       : ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node) || ts.isMethodDeclaration(node)
@@ -47,9 +55,8 @@ export function scanTypeScript(text, file) {
           || ts.isPropertyDeclaration(node.parent))
         ? node.parent.name.getText(tree) : undefined;
     const scope = own ? [...path, own] : path;
-    const local = own || ts.isBlock(node)
-      ? { keys: new Map(inherited.keys), taint: new Set(inherited.taint), calls: new Set(inherited.calls) }
-      : inherited;
+    const closure = ts.isFunctionLike(node) || ts.isClassDeclaration(node) || ts.isClassExpression(node);
+    const local = closure ? fork(inherited) : ts.isBlock(node) ? fork(inherited, inherited) : inherited;
     const { keys, taint, calls } = local;
     const value = n => !n ? undefined
       : ts.isStringLiteralLike(n) || ts.isNumericLiteral(n) ? n.text
@@ -58,35 +65,53 @@ export function scanTypeScript(text, file) {
       : ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.PlusToken
         && value(n.left) !== undefined && value(n.right) !== undefined ? value(n.left) + value(n.right)
         : undefined;
+    const callee = n => ts.isElementAccessExpression(n) ? value(n.argumentExpression) : nameOf(n);
     const old = n => n && (unitName.test(nameOf(n)) || taint.has(nameOf(n))
-      || ts.isCallExpression(n) && (calls.has(nameOf(n.expression))
+      || (ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n))
+        && legacyBasisMembers.has(callee(n))
+      || ts.isCallExpression(n) && (calls.has(callee(n.expression))
         || nameOf(n.expression) === 'get' && n.arguments.some(arg => value(arg) === 'cell_cm'))
       || ts.isElementAccessExpression(n) && value(n.argumentExpression) === 'cell_cm'
       || !!ts.forEachChild(n, child => old(child) || undefined));
     const report = rule => out.push({ file, scope: scope.join('.') || '<module>',
       line: tree.getLineAndCharacterOfPosition(node.getStart(tree)).line + 1, rule, help: help[rule] });
     if (ts.isImportSpecifier(node) && resolvers.has((node.propertyName ?? node.name).text)) calls.add(node.name.text);
-    const binding = ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer
+    const declaration = (ts.isVariableDeclaration(node) || ts.isParameter(node)) && ts.isIdentifier(node.name);
+    const binding = declaration
       ? [node.name.text, node.initializer]
       : ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken
         && ts.isIdentifier(node.left) ? [node.left.text, node.right] : undefined;
     if (binding) {
       const [id, input] = binding, constant = value(input);
+      const legacy = !!old(input), alias = !!input && calls.has(callee(input));
       if (constant !== undefined) keys.set(id, constant);
       else keys.delete(id);
-      if (old(input)) taint.add(id);
-      if (calls.has(nameOf(input))) calls.add(id);
+      if (declaration) {
+        local.declared.add(id);
+        taint.delete(id); calls.delete(id);
+      }
+      // A conditional assignment may reach any later use in the declaring
+      // block. Keep that taint at each intervening scope, never past a local
+      // shadow declaration or out of a separate function.
+      for (let frame = local; frame; frame = frame.outer) {
+        if (legacy) frame.taint.add(id);
+        if (alias) frame.calls.add(id);
+        if (declaration || frame.declared.has(id)) break;
+      }
     }
     if (ts.isBindingElement(node) && ts.isIdentifier(node.name)
         && ((node.propertyName ?? node.name).getText(tree) === 'cell_cm' || value(node.propertyName) === 'cell_cm')) {
       taint.add(node.name.text);
     }
+    if (ts.isBindingElement(node) && ts.isIdentifier(node.name)
+      && (ts.isVariableDeclaration(node.parent.parent) || ts.isParameter(node.parent.parent))
+      && old(node.parent.parent.initializer)) taint.add(node.name.text);
     if (ts.isPropertyAccessExpression(node) && node.name.text === 'cell_cm'
       || ts.isElementAccessExpression(node) && value(node.argumentExpression) === 'cell_cm'
       || ts.isBindingElement(node) && ((node.propertyName ?? node.name).getText(tree) === 'cell_cm'
        || value(node.propertyName) === 'cell_cm')) report('stored-cell');
     if (ts.isCallExpression(node)) {
-      const name = nameOf(node.expression);
+      const name = callee(node.expression);
       if (calls.has(name)) report('legacy-resolver');
       if (name === 'get' && node.arguments.some(arg => value(arg) === 'cell_cm')) report('stored-cell');
       const i = scaledArgument.get(name);
@@ -101,11 +126,12 @@ export function scanTypeScript(text, file) {
           || (value(node.whenTrue) === '5' && old(node.whenFalse)))) report('legacy-default');
     ts.forEachChild(node, child => visit(child, scope, local));
   }
-  visit(tree, [], { keys: new Map(), taint: new Set(), calls: new Set(resolvers) });
+  visit(tree, [], { keys: new Map(), taint: new Set(), calls: new Set(resolvers),
+    declared: new Set(), outer: null });
   return out;
 }
 
-export function scanPython(sources, python = process.env.HOUSEPLAN_PYTHON
+export function scanPython(sources, python = process.env.PYTHON
   || (process.platform === 'win32' ? 'python' : 'python3')) {
   const result = spawnSync(python, [join(here, 'coordinate-unit-guard.py')], {
     input: JSON.stringify(sources), encoding: 'utf8', maxBuffer: 8 * 1024 * 1024,

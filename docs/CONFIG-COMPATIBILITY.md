@@ -394,17 +394,22 @@ Run `node scripts/coordinate-unit-guard.mjs` to check the boundary in both
 TypeScript and Python. It shares the compatibility checks selected for affected
 source code; a documentation-only change does not add a test run. The guard
 recognizes stored reads and old fallbacks in context, not all mentions of scale
-or the number five. `--scan` lists each reference with its file, scope and
-rule. `scripts/coordinate-unit-exceptions.json` records precise counts and
-reasons for the remaining archived decoders, external calibration metadata,
-wire-shadow handling and older View projection adapters. Unused exceptions
-fail as well as added references so the list cannot silently grow obsolete.
+or the number five. Data from the known View and raw-source span adapters stays
+marked through aliases and conditional assignments before reaching a geometry
+argument; a generic explicit output projection is not a legacy source just by
+its field name. `--scan` lists each finding with its file, scope and rule.
+`scripts/coordinate-unit-exceptions.json` records exact counts and reasons for
+archived decoders and verification, external calibration, wire-shadow handling,
+and inherited presentation or preflight boundaries that consume an adopted
+scene. Current floors still use a fixed physical span. Added and unused
+exceptions both fail the check unless the policy matches the named boundary.
 
-Measured before the #1846 series and after the integration: 355 → 107 source
-references, including 157 → 26 uses flowing through geometry calls and
-165 → 52 compatibility-resolver calls. These counts describe the AST rule
-matches, not test results. The compatible inputs and source-visible references
-for older diagnostic paths are intentionally kept.
+The same expanded scanner applied to `435878d788` (before the #1846 series)
+and the integrated geometry reports 357 → 279 AST matches, including 159 → 97
+geometry-argument findings and 165 → 153 compatibility-resolver findings. An
+expression may match more than one rule; these are neither unique runtime
+dependencies nor test counts. The remaining known boundaries are counted
+explicitly and no module-wide exception is used.
 
 The conversion is prepared and checked off-store. An ambiguous position or
 an unrepresentable result leaves the source in place. A separate verified

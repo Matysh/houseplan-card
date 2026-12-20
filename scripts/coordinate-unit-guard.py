@@ -6,7 +6,7 @@ import json
 import re
 import sys
 
-RESOLVERS = {"coordinate_cm", "migration_cell_cm"}
+RESOLVERS = {"coordinate_cm", "migration_cell_cm", "source_plan_span_cm"}
 UNIT = re.compile(r"^(?:_?cell_cm|old_cm|source_cell_cm|legacy_cell_cm|cm_per_cell|unit_cm)$")
 GEOMETRY_ARGUMENTS = {
     "plan_length_from_cm": 0, "plan_length_to_cm": 0,

@@ -37,6 +37,62 @@ def edit(space, opening):
   assert.ok(rows.every(row => row.scope === 'edit' && row.line > 1 && row.help));
 });
 
+test('TypeScript does not lose a legacy unit through a View basis or physical-span adapter', () => {
+  const rows = scanTypeScript(`
+import { sourceRenderUnitsPerCm as projectOlder } from './physical-coordinates';
+function edit(space, cm, column) {
+  wallCmToUnits(cm, viewCoordinateBasis(space).sceneUnitsPerCm);
+  const { canonicalToScene: previous } = viewCoordinateBasis(space);
+  columnBody(column, previous);
+  wallCmToUnits(cm, projectOlder(space));
+  columnBody(column, 1000 / sourcePlanSpanCm(space));
+}
+class Panel {
+  draw(space, column) {
+    columnBody(column, this.host._sceneUnitsPerCm);
+    columnBody(column, space.viewBasis?.sceneUnitsPerCm);
+  }
+}
+`, file);
+  assert.equal(rows.filter(row => row.rule === 'legacy-resolver').length, 4);
+  assert.equal(rows.filter(row => row.rule === 'variable-geometry-unit').length, 6);
+});
+
+test('Python counts source-span wrappers as compatibility calls and geometry inputs', () => {
+  const rows = scanPython([{ file: 'core.py', source: `
+from .coordinate_units import source_plan_span_cm as source_span
+def edit(space, opening):
+    validate_opening_section_widths(opening, source_plan_span_cm(space))
+    scale = source_span(space)
+    validate_opening_section_widths(opening, scale)
+` }]);
+  assert.equal(rows.filter(row => row.rule === 'legacy-resolver').length, 2);
+  assert.equal(rows.filter(row => row.rule === 'variable-geometry-unit').length, 2);
+});
+
+test('conditional assignment taints the outer binding without leaking a shadow binding', () => {
+  const rows = scanTypeScript(`
+function edit(space, cm) {
+  let unit;
+  if (space.ready) {
+    if (space.loaded) unit = viewCoordinateBasis(space).sceneUnitsPerCm;
+  }
+  wallCmToUnits(cm, unit);
+}
+function shadow(space, cm) {
+  const unit = RENDER_UNITS_PER_CM;
+  if (space.ready) {
+    let unit;
+    unit = sourceRenderUnitsPerCm(space);
+    wallCmToUnits(cm, unit);
+  }
+  wallCmToUnits(cm, unit);
+}
+`, file);
+  assert.deepEqual(rows.filter(row => row.rule === 'variable-geometry-unit')
+    .map(row => [row.scope, row.line]), [['edit', 7], ['shadow', 14]]);
+});
+
 test('an allowed decoder does not exempt a neighbouring working function', () => {
   const rows = scanTypeScript(`
 function decode(space) { return space.cell_cm; }
@@ -54,10 +110,12 @@ function print(scale) { return Math.max(scale || 5, 1); }
 
 test('physical constants, printer scale and zoom are not historical units', () => {
   assert.deepEqual(scanTypeScript(`
+const printFallback = 5;
 function view(zoom, paper) {
-  const scale = paper || 5;
+  const scale = paper || printFallback;
   return renderLengthFromCm(5) * zoom / scale;
 }
+function draw(column, projection) { return columnBody(column, projection.sceneUnitsPerCm); }
 `, file), []);
   assert.deepEqual(scanPython([{ file: 'x.py', source: `
 def print_length(scale, zoom):
