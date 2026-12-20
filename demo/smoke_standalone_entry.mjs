@@ -84,6 +84,11 @@ try{
   await properties.locator('[data-property="cm"] input').fill('14');
   await properties.locator('[data-property="cm"] input').press('Enter');
   await page.waitForFunction(async()=>{const state=await window.__lab.snapshot();return state.config.spaces[0].partitions.find(w=>w.id==='wall').cm===14;});
+  // This storage witness starts the next native hit in the fitted editor.
+  // Intermediate header widths deliberately omit the zoom buttons.
+  await page.evaluate(()=>window.__card._fitAll());
+  await page.waitForFunction(()=>!window.__card._cameraTransition.active&&!window.__card._modeTransitionBusy);
+  await waitForUiKitPaint(page);
   await card.locator('[data-hp="room-settings"][data-room="room"]').click();
   const room=card.locator('hp-dialog[data-kind="room"]');await room.waitFor();
   await room.locator('#room-name').fill('Saved by the real core');

@@ -166,7 +166,14 @@ try {
   await audit('space');
   const space=card.locator('hp-dialog[data-kind="space"]');
   assert.equal(await space.locator('input[id$="-cell-cm"]').count(),0);
-  assert.equal(await page.evaluate(()=>window.__card._curSpaceCfg.cell_cm),5);
+  const scaleBoundary=await page.evaluate(()=>({
+    stored:window.__planHostLab.saved().spaces[0].cell_cm,
+    current:window.__card._curSpaceCfg.cell_cm,
+    version:window.__card._curSpaceCfg.coordinate_version,
+    viewBox:window.__card._curSpaceCfg.view_box,
+  }));
+  assert.deepEqual(scaleBoundary,{stored:5,current:1,version:1,viewBox:[0,0,5,5]},
+    'legacy 5 cm fixture keeps its stored geometry while the front end reads the same size in physical coordinates');
   await space.locator('[data-hp="settings-section"][data-section="room-cards"]').click();
   const size=space.locator('#space-name-font'), sizeBefore=await size.inputValue();
   await size.fill('150');await size.press('Tab');
@@ -182,7 +189,9 @@ try {
   await showNames.click();await audit('native-number-range-disabled');await close();
   await page.evaluate(()=>window.__hpTest.setMode('plan')); await settle();
   await page.evaluate(()=>window.__hpTest.setTool('select')); await settle();
-  await card.locator('[data-hp="zoom-fit"]').click(); await settle();
+  // Fit the painted geometry without testing responsive zoom-control availability.
+  await page.evaluate(()=>window.__card._fitAll());
+  await page.waitForFunction(()=>!window.__card._cameraTransition.active&&!window.__card._modeTransitionBusy); await settle();
   await page.evaluate(()=>window.__hpTest.openRoomEdit('room'));
   await audit('room'); await close();
   await card.locator('[data-hp="opening"][data-id="door"] .op-hit').dblclick();
