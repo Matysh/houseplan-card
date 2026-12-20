@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 47919,
-  "nextTicket": 1116,
+  "revision": 47920,
+  "nextTicket": 1117,
   "nextFence": 1115,
   "tasks": {
     "934": {
@@ -7944,16 +7944,15 @@
       "materialSha": "d826a86eb3f6e379187f4826d5b93ad06c76f786",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1115,
-      "queued": false,
+      "ticket": 1116,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797781082338,
-      "reviewEntry": 1,
+      "readyAt": 1797782219643,
+      "reviewEntry": 2,
       "patchId": "e34dfc91f8c45e44532c5017c9237053e8250c2a",
       "changedFiles": [
         "demo/smoke_device_contact_zoom.mjs"
       ],
-      "reason": "s6-expanded-invalid-proof",
       "notice": {
         "key": "1:s6-expanded-invalid-proof",
         "reason": "s6-expanded-invalid-proof",
@@ -8924,7 +8923,8 @@
     }
   },
   "waiting": [
-    1882
+    1882,
+    1885
   ],
   "active": {
     "issue": 1877,
@@ -9570,6 +9570,19 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:5223dfa4-31d8-4d6e-8dc0-4bb99caac074": {
+      "digest": "51095886ebee01cddadbcb1cb2cb51d945c18477c9c0370ec09d88228f26a82b",
+      "issue": 1885,
+      "message": {
+        "kind": "queued",
+        "issue": 1885,
+        "at": 1797782219643,
+        "entry": 2,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "d826a86eb3f6e379187f4826d5b93ad06c76f786"
       }
     }
   },
