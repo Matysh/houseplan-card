@@ -3,16 +3,19 @@ import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
 import {launch,reportPageErrors} from './serve.mjs';
 import {commitWallSegmentModel} from '../test-build/wall-segment-model.js';
+import {projectViewPlanPair} from '../test-build/view-source-coordinates.js';
+const sourceScale=5;
 const partitions=[{id:'beam',a:[.15,.99],b:[.85,.99],cm:10}];
 // Attached columns split one physical face without splitting the saved carrier
 // into separate graph edges (which would rightly limit single-wall selection).
 const wall_columns=Array.from({length:30},(_,i)=>({id:`support-${i}`,shape:'square',center:[.2+i*.02,.995],cm:12}));
-const config=commitWallSegmentModel({spaces:[{id:'dense',title:'Dense',cell_cm:5,rooms:[],partitions,wall_columns,openings:[]}],
+const archived=commitWallSegmentModel({spaces:[{id:'dense',title:'Dense',cell_cm:sourceScale,rooms:[],partitions,wall_columns,openings:[]}],
   markers:[],settings:{filter_seeded:true,known_devices:[],new_device_ids:[]}}).config;
+const {config}=projectViewPlanPair(archived,{});
 const {page,browser}=await launch({width:1440,height:1050});let writes=0;
 try{
   await page.exposeFunction('dimensionDenseWire',message=>{
-    if(message.type==='houseplan/config/get')return{config,rev:1,can_write:true,wall_node_move_api:1,plan_graph_api:1};
+    if(message.type==='houseplan/config/get')return{config,rev:1,can_write:true,wall_node_move_api:1,plan_graph_api:1,coordinate_api:1};
     if(message.type==='houseplan/layout/get')return{layout:{},rev:1};
     if(/\/(?:set|save|patch)$/.test(message.type)||message.type==='houseplan/wall/node_move'){writes++;throw Error('Unexpected read-only write');}
     return null;
@@ -26,10 +29,10 @@ try{
   await page.waitForFunction(()=>window.__card?._booting===false&&window.__card._space==='dense');
   await page.evaluate(async()=>{await window.__hpTest.setMode('plan');await window.__hpTest.setTool('select');});
   await page.waitForFunction(()=>!window.__card._modeTransitionBusy);
-  await page.evaluate(async()=>{const c=window.__card,[w,h]=c._lastValidStageSize,vb=c._baseVb();
-    c._zoom=Math.max(vb[3],vb[2]*h/w)/1000;c._view={x:(1000-1000*w/h)/2,y:0,w:1000*w/h,h:1000};c.requestUpdate();await c.updateComplete;});
-  const p=await page.evaluate(()=>{const svg=window.__card.renderRoot.querySelector('svg.plan-svg'),frame=svg.querySelector('[data-hp-plan-rotation-frame]')||svg;
-    const p=new DOMPoint(172,990).matrixTransform(frame.getScreenCTM());return{x:p.x,y:p.y};});
+  await page.evaluate(async span=>{const c=window.__card,[w,h]=c._lastValidStageSize,vb=c._baseVb();
+    c._zoom=Math.max(vb[3],vb[2]*h/w)/span;c._view={x:(span-span*w/h)/2,y:0,w:span*w/h,h:span};c.requestUpdate();await c.updateComplete;},1000*sourceScale);
+  const p=await page.evaluate(scale=>{const svg=window.__card.renderRoot.querySelector('svg.plan-svg'),frame=svg.querySelector('[data-hp-plan-rotation-frame]')||svg;
+    const p=new DOMPoint(172*scale,990*scale).matrixTransform(frame.getScreenCTM());return{x:p.x,y:p.y};},sourceScale);
   await page.mouse.click(p.x,p.y);
   const list=page.locator('houseplan-card [data-hp="dimension-list"]');await list.waitFor({state:'visible'});
   const proof=await page.evaluate(()=>{

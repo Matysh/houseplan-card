@@ -1,12 +1,12 @@
 // #1112: native full-card placement burst -> shared static snapshot -> painted positions.
 import { launch, checkAll, finish } from './serve.mjs';
-const {page,browser}=await launch({width:1300,height:1000},1);
+// Use a normal physical floor, so the five-motion burst remains clear of the
+// walls; this is a shared-snapshot witness, not a contact snapping witness.
+const {page,browser}=await launch({width:1300,height:1000},1,[],{},undefined,undefined,'/demo.html?large-coordinate-fixture=1');
 const full=page.locator('houseplan-card');
-await full.locator('[data-hp="mode-tab"][data-mode="devices"]').click();
-await page.waitForFunction(()=>window.__card._mode==='devices'&&!window.__card._modeTransitionBusy);
 const fixture=await page.evaluate(async()=>{
   await customElements.whenDefined('houseplan-space-card');
-  const c=window.__card,original=c.hass.callWS,counts={full:{},staticA:{},staticB:{}},writes=[];
+  const c=window.__card,original=c.hass.callWS,counts={full:{},staticA:{},staticB:{}},writes=[],pointer=[];
   const delivery={hold:false,queue:[]},originalConnection=c.hass.connection;
   const connection={...originalConnection,subscribeEvents:(cb,event)=>originalConnection.subscribeEvents(value=>{
     if(delivery.hold&&event==='houseplan_layout_updated')delivery.queue.push(()=>cb(value));else cb(value);
@@ -14,7 +14,10 @@ const fixture=await page.evaluate(async()=>{
   const tagged=tag=>async message=>{
     counts[tag][message.type]=(counts[tag][message.type]||0)+1;
     const reply=await original(message);
-    if(tag==='full'&&message.type==='houseplan/layout/update')writes.push({id:message.device_id,pos:structuredClone(message.pos),rev:reply.rev,ack:performance.now()});
+    const id=window.__static1112?.id;
+    const position=message.type==='houseplan/layout/update'&&message.device_id===id ? message.pos
+      : message.type==='houseplan/layout/set' ? message.layout?.[id] : null;
+    if(tag==='full'&&position)writes.push({id,pos:structuredClone(position),rev:reply.rev,ack:performance.now(),wire:message.type});
     return reply;
   };
   c.hass={...c.hass,connection,callWS:tagged('full')};
@@ -26,12 +29,20 @@ const fixture=await page.evaluate(async()=>{
     card.hass={...c.hass,callWS:tagged(tag)};host.append(card);document.body.append(host);
   }
   const id=c.renderRoot.querySelector('.dev:not(.ha-disabled)')?.dataset.id;
-  window.__static1112={counts,writes,id,delivery};return{id};
+  c.renderRoot.addEventListener('pointerdown',event=>{
+    pointer.push({tag:event.target.tagName,id:event.target.closest('[data-hp="device"]')?.dataset.id??null,
+      x:event.clientX,y:event.clientY});
+  },true);
+  window.__static1112={counts,writes,id,delivery,pointer};return{id};
 });
 await page.waitForFunction(id=>['staticA','staticB'].every(tag=>document.querySelector('#'+tag)?.renderRoot?.querySelector(`[data-hp="device"][data-id="${id}"]`)),fixture.id);
-await page.waitForTimeout(300);
+// The mock connection identity installed above legitimately retires the old
+// editor. Open it through its real button only after the new owner has loaded.
+await page.evaluate(()=>window.__hpTest.setMode('devices'));
+await page.waitForFunction(()=>window.__card._mode==='devices'&&!window.__card._modeTransitionBusy);
+await page.evaluate(()=>window.__hpTest.settled());
 await page.evaluate(()=>{window.__static1112.delivery.hold=true;for(const tag of Object.keys(window.__static1112.counts))window.__static1112.counts[tag]={};});
-const marker=full.locator(`.dev[data-id="${fixture.id}"]`).first();
+const marker=full.locator(`.dev[data-id="${fixture.id}"] .device-core`).first();
 await page.keyboard.down('Alt');
 for(let index=0;index<5;index++){
   const rect=await marker.boundingBox();if(!rect)throw Error('missing drag marker');
@@ -40,7 +51,15 @@ for(let index=0;index<5;index++){
   await page.waitForFunction(()=>!window.__card._devicePositionBusy);
 }
 await page.keyboard.up('Alt');
-await page.waitForFunction(()=>window.__static1112.writes.length>=5);
+await page.waitForFunction(()=>window.__static1112.writes.length>=5,null,{timeout:5000}).catch(async error=>{
+  console.log('placement wire',await page.evaluate(()=>{
+    const c=window.__card,s=window.__static1112;
+    return {id:s.id,writes:s.writes,pointer:s.pointer,counts:s.counts,space:c._space,layout:c._layout[s.id],
+      toast:c._toast,mode:c._mode};
+  }));
+  await browser.close();
+  throw error;
+});
 await page.evaluate(()=>{
   const delivery=window.__static1112.delivery;delivery.hold=false;
   for(const notify of delivery.queue.splice(0))notify();
