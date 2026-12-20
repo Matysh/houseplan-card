@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46266,
+  "revision": 46267,
   "nextTicket": 1081,
   "nextFence": 1081,
   "tasks": {
@@ -7560,7 +7560,10 @@
         "test/wall-union-isolation.test.mjs",
         "tests_backend/junction_parity.py",
         "tests_backend/test_junction_limits.py"
-      ]
+      ],
+      "automationError": "automation-error",
+      "automationSince": 1797754214300,
+      "automationDetail": "Queue remained busy; retry the same event ID"
     }
   },
   "ownerDecisions": {},
@@ -8550,6 +8553,10 @@
     },
     "finish:b460dd81-2847-489d-9b9e-0c89b6d3670b": {
       "digest": "70d9dbb10fe1835dcfbfc0972099f0e7fea3f15e1f1abbd016595cc6087e8a2a",
+      "issue": 1856
+    },
+    "finish:a0965cb6-5c2e-4996-8d47-063dcbd866f8:finish:3:automation-pending": {
+      "digest": "41d0f7b018f4dc8462d8bcf8deea49b68ccbc02fc9fc7c114b4306e860f7c518",
       "issue": 1856
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
