@@ -8,6 +8,7 @@ import { assertFreshDemoBundle } from './bundle-freshness.mjs';
 import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 import { makeClosedDoorFixture } from './fixtures/closed-door-light.mjs';
 import { inspectClosedDoorLight, prepareClosedDoorLight } from './golden/closed-door-light.mjs';
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
 
 requirePinnedBrowser('smoke_closed_door_glow');
 const dir = new URL('../artifacts/closed-door-glow/', import.meta.url);
@@ -27,9 +28,10 @@ try {
   await prepareDesktopControls(page);
   const settle = async () => { await page.evaluate(() => window.__hpTest.settled()); await page.waitForTimeout(650); };
   const seed = async options => {
-    const fixture = makeClosedDoorFixture(options);
+    const fixture = await currentCoordinateFixture(makeClosedDoorFixture(options));
     await page.evaluate(async fixture => {
       const card = window.__card;
+      window.__goldenSourceScale = fixture.coordinateScales[fixture.config.spaces[0].id];
       const off = Object.fromEntries(Object.entries(card.hass.states).map(([id, state]) =>
         [id, id.startsWith('light.') ? { ...state, state: 'off' } : state]));
       const transport=window.__mkHass();
@@ -166,7 +168,7 @@ try {
         return { plane: basis?.leaves[0]?.hinge[0], painted };
       });
       assert.ok(leaf.painted, 'the camera facing the selected wall face must paint the closed leaf');
-      assert.ok(Math.abs(leaf.plane - f.doorLightIsoPanelX * 1000) < .001,
+      assert.ok(Math.abs(leaf.plane - f.doorLightIsoPanelX * 1000 * f.coordinateScales[f.config.spaces[0].id]) < .001,
         `light probe plane must match the door mesh at the selected face: ${JSON.stringify(leaf)}`);
     } finally {
       if (flipV) await halfTurn();

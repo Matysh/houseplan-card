@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync,writeFileSync } from 'node:fs';
 import { launch,finish,requirePinnedBrowser } from './serve.mjs';
 import { makeInteriorWindowFixture } from './fixtures/interior-window-light.mjs';
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
 
 requirePinnedBrowser('smoke_interior_window_light');
 const dir=new URL('../artifacts/interior-window-light/',import.meta.url);
@@ -32,9 +33,10 @@ try {
     return revision;
   };
   const seed=async options=>{
-    const fixture=makeInteriorWindowFixture(options);
+    const fixture=await currentCoordinateFixture(makeInteriorWindowFixture(options));
     await page.evaluate(async fixture=>{
       const card=window.__card;
+      window.__windowLightSourceScale=fixture.coordinateScales.f1;
       const off=Object.fromEntries(Object.entries(card.hass.states).map(([id,state])=>[id,
         id.startsWith('light.')?{...state,state:'off'}:state]));
       card.hass={...card.hass,states:{...off,...fixture.states}};
@@ -53,23 +55,24 @@ try {
   };
   const inspect=(probes,{staticCard=false,led=false}={})=>page.evaluate(({probes,staticCard,led})=>{
     const c=staticCard?document.querySelector('houseplan-space-card'):window.__card,root=c.shadowRoot;
+    const scale=1000*window.__windowLightSourceScale;
     if(root.querySelector('canvas[data-hp-plan-3d-ready]')){
       const lamp=c._devices.find(device=>device.primary==='light.ceiling');
       const lights=c._plan3dPresentation.world.lights.filter(light=>!light.sun&&light.intensity>0
         &&(led?light.ribbon:!light.ribbon&&light.id===`${c._space}|${lamp?.id}`));
       const ctx=document.createElement('canvas').getContext('2d');
-      const has=([x,y])=>lights.some(light=>ctx.isPointInPath(new Path2D(light.visible.join(' ')),x*1000,y*1000,light.rule??'evenodd')
-        &&(!light.floorClip||ctx.isPointInPath(new Path2D(light.floorClip.join(' ')),x*1000,y*1000,'evenodd')));
+      const has=([x,y])=>lights.some(light=>ctx.isPointInPath(new Path2D(light.visible.join(' ')),x*scale,y*scale,light.rule??'evenodd')
+        &&(!light.floorClip||ctx.isPointInPath(new Path2D(light.floorClip.join(' ')),x*scale,y*scale,'evenodd')));
       return {pool:lights.length>0,paths:lights.flatMap(light=>light.visible).length,
         target:has(probes.target),shadow:has(probes.shadow),clip:lights.flatMap(light=>light.visible)};
     }
     const pool=root.querySelector(led?'.led-field-bands':'[data-glow-source="light.ceiling"] .glow-pool');
     const id=pool?.getAttribute('clip-path')?.match(/^url\(#(.+)\)$/)?.[1];
     const paths=id?[...root.querySelectorAll(`clipPath[id="${id}"] path`)]:[];
-    const has=point=>paths.some(path=>path.isPointInFill(new DOMPoint(point[0]*1000,point[1]*1000)));
+    const has=point=>paths.some(path=>path.isPointInFill(new DOMPoint(point[0]*scale,point[1]*scale)));
     const screen=point=>{
       const matrix=root.querySelector('.wallbody')?.getScreenCTM();
-      const p=matrix&&new DOMPoint(point[0]*1000,point[1]*1000).matrixTransform(matrix);
+      const p=matrix&&new DOMPoint(point[0]*scale,point[1]*scale).matrixTransform(matrix);
       return p?{x:p.x,y:p.y}:null;
     };
     return {pool:!!pool,paths:paths.length,target:has(probes.target),shadow:has(probes.shadow),
@@ -157,7 +160,8 @@ try {
   evidence.checks.push('led','led-iso','led-static','sun-flag-independent-led');
   await page.screenshot({path:new URL('led.png',dir).pathname});
   await seed();
-  await page.evaluate(()=>window.__hpTest.setLayout(layout=>({...layout,d_light1:{s:'f1',x:.08,y:.5}})));
+  await page.evaluate(()=>window.__hpTest.setLayout(layout=>({...layout,d_light1:{s:'f1',
+    x:.08*window.__windowLightSourceScale,y:.5*window.__windowLightSourceScale}})));
   await settle();
   assert.equal((await inspect(probes)).pool,false,'source inside exterior window stays fail-dark');
   evidence.checks.push('exterior-source-fail-dark');
@@ -165,7 +169,8 @@ try {
     window.__windowLightBeforeEdit=window.__card._lightBarrierCache;
     await window.__hpTest.setServerConfig(cfg=>({...cfg,spaces:cfg.spaces.map(space=>({...space,
       openings:space.openings.filter(opening=>opening.id!=='inner-glass')}))}));
-    await window.__hpTest.setLayout(layout=>({...layout,d_light1:{s:'f1',x:.28,y:.5}}));
+    await window.__hpTest.setLayout(layout=>({...layout,d_light1:{s:'f1',
+      x:.28*window.__windowLightSourceScale,y:.5*window.__windowLightSourceScale}}));
   });await settle();
   const changed=await inspect(probes);
   assert.ok(changed.pool&&!changed.target,'removing the window restores the opaque wall');
@@ -198,7 +203,7 @@ try {
       space.settings = { ...space.settings, sun_rays: true, north_deg: 0, wall_section_height_cm: 140 };
       for (const opening of space.openings) {
         delete opening.contact;
-        opening.length = 140 / (240 * space.cell_cm);
+        opening.length = 140 / 240; // The fixture is already in the current coordinate frame.
         opening.sill_height_cm = 55;
         opening.height_cm = 65;
         opening.opening_features = { version: 2, side: 'negative', leaves: [
