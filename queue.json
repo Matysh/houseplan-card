@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 45985,
+  "revision": 45986,
   "nextTicket": 1075,
   "nextFence": 1075,
   "tasks": {
@@ -7536,7 +7536,18 @@
         "test/picture-elements-actions.test.mjs",
         "test/picture-elements-convert.test.mjs",
         "test/sh3d-convert.test.mjs"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1797745608575,
+        "entry": 1,
+        "detail": "Синтаксис изменённых инструментов: failed",
+        "eventId": "finish:729657e4-71d6-4710-b510-628639dbed0b:finish:3:return:return:1853"
+      }
     }
   },
   "ownerDecisions": {},
@@ -8475,18 +8486,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1853,
-    "worker": "finish",
-    "token": "1074:finish:729657e4-71d6-4710-b510-628639dbed0b:finish:1:admit",
-    "fence": 1074,
-    "materialSha": "b4a7843574a69b7193ca124379f2d45655818956",
-    "expectedBase": "a217d0f32d72f92fab6576196447856fb4568dfa",
-    "phase": "testing",
-    "admittedAt": 1797745499354,
-    "expiresAt": 1797745870411,
-    "patchId": "f46c3d4ed1365472ac237f651fb987aacea0a918"
-  },
+  "active": null,
   "events": {
     "github:50584789665:1:label:spec-request": {
       "digest": "267092974fe5f2ed0008a4ab3da3cf70135677fa0bb1c9f465287d8abf3d445e",
@@ -8564,6 +8564,10 @@
       "digest": "5382674d84ae745c6ccc86afe90a2dfd45046ea90912bd675cb65c92b4e12b88",
       "issue": 1853
     },
+    "finish:729657e4-71d6-4710-b510-628639dbed0b:finish:3:return": {
+      "digest": "04966556a1474dc9afa1d828954afec317a996c6638657c17aa040bfe7c4f715",
+      "issue": 1853
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8637,6 +8641,26 @@
         "materialSha": "b4a7843574a69b7193ca124379f2d45655818956",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:729657e4-71d6-4710-b510-628639dbed0b:finish:3:return:return:1853": {
+      "digest": "04966556a1474dc9afa1d828954afec317a996c6638657c17aa040bfe7c4f715",
+      "issue": 1853,
+      "message": {
+        "kind": "return",
+        "issue": 1853,
+        "at": 1797745608575,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1797745608575,
+          "entry": 1,
+          "detail": "Синтаксис изменённых инструментов: failed",
+          "eventId": "finish:729657e4-71d6-4710-b510-628639dbed0b:finish:3:return:return:1853"
+        }
       }
     }
   },
