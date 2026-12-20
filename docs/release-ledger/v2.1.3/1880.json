@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1880,
+  "baseStable": "v2.1.3",
+  "category": "stable-fix",
+  "rationale": "Fixes the room backing on the fast resize path, where the accepted live geometry and the visible paper previously had different owners.",
+  "summary": {
+    "ru": "Белая подложка следует за контуром комнаты во время изменения её размера.",
+    "en": "The white floor backing follows the room outline while you resize it."
+  }
+}

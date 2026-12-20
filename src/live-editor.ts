@@ -33,7 +33,7 @@ interface LiveEditorHost {
   _decorMove?: { id: string; selection?: { ids: readonly string[] } } | null;
   _dtDrag?: { id: string } | null;
   _opDrag?: unknown;
-  _resize?: { dragging: boolean; plan?: { roomIds: string[]; movingOpeningIds: string[] } | null };
+  _resize?: { dragging: boolean; preview?: unknown; plan?: { roomIds: string[]; movingOpeningIds: string[] } | null };
   _layout: unknown;
   _dtBox: { id: string; x: number; y: number; w: number; h: number } | null;
   _dtSel: { id: string; kind: string } | null;
@@ -45,6 +45,7 @@ interface LiveEditorHost {
   _framePercent?: (point: readonly number[], view: { x: number; y: number; w: number; h: number }) => [number, number];
   _spaceDisplayForRender: () => SpaceDisplay;
   _renderWallBodies: (display: unknown) => unknown;
+  _renderLiveResizePaper: () => unknown;
   _renderResizeMeasurements: () => unknown;
   _renderOpenings: (display: unknown, onlyIds?: readonly string[], interactive?: boolean) => unknown;
   _renderResizeLayer: (view: unknown, roomIds?: readonly string[]) => unknown;
@@ -299,6 +300,14 @@ export function paintHouseplanEditor(value: object): void {
     ? host._editorRuntime.stairs.renderLayer() : nothing, stairsTarget);
   const target = root.querySelector<SVGElement>('[data-hp-live-editor]');
   if (!target) return;
+  // Keep the white sheet at its ordinary depth. Moving it to the gesture
+  // overlay would cover the grid, backdrop and other already-painted ink.
+  const paperTarget = root.querySelector<SVGElement>('[data-hp-live-resize-paper]');
+  if (paperTarget) {
+    const active = host._mode === 'plan' && !!host._resize?.dragging && !!host._resize.preview;
+    render(active ? host._renderLiveResizePaper() : nothing, paperTarget);
+    if (active) makeTransparent(state, root, '.hp-paper-editor-ink');
+  }
   // #521: the settled copy of the guides layer goes transparent for the whole
   // gesture, in every editor mode — plan mode already did it for its markup
   // layer. Ownership alternates rather than doubling *while nothing else
@@ -421,6 +430,8 @@ export function commitHouseplanEditor(value: object, restoredDeviceId?: string):
   if (target) render(nothing, target);
   const stairsTarget = host.renderRoot?.querySelector<SVGElement>('[data-hp-live-stairs]');
   if (stairsTarget) render(nothing, stairsTarget);
+  const paperTarget = host.renderRoot?.querySelector<SVGElement>('[data-hp-live-resize-paper]');
+  if (paperTarget) render(nothing, paperTarget);
   const htmlTarget = (host.renderRoot as ParentNode | undefined)
     ?.querySelector<HTMLElement>('[data-hp-live-editor-html]');
   if (htmlTarget) {
@@ -436,6 +447,8 @@ export function disposeHouseplanEditor(host: object): void {
   if (!state) return;
   if (state.raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(state.raf);
   restore(state);
+  const paperTarget = (host as LiveEditorHost).renderRoot?.querySelector<SVGElement>('[data-hp-live-resize-paper]');
+  if (paperTarget) render(nothing, paperTarget);
   finishRevision(state, state.requestedRevision);
   states.delete(host);
 }

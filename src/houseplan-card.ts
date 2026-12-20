@@ -12725,6 +12725,11 @@ export class HouseplanCard extends LitElement {
     return united?.paperD ? [{ path: united.paperD }] : paperRoomShapes(rooms);
   }
 
+  private _renderLiveResizePaper(): TemplateResult | typeof nothing {
+    const space = this._spaceModel();
+    return space ? renderPaperShapes(this._paperShapes(space.rooms), 'hp-paper-live-resize') : nothing;
+  }
+
   /** Canonical paper + masonry geometry, cached by the floor's content key (#744). */
   private _wallUnionGeometry(): ReturnType<typeof wallBodiesUnionPath> {
     const space = this._spaceModel();
@@ -15663,7 +15668,8 @@ export class HouseplanCard extends LitElement {
                    controller preview moves the paper together with the rooms.
                    One <g> keeps the visible sheet and filtered silhouette free of room seams. */}
             ${wallHatch}${renderPaperShapes(paperShapes)}` },
-      { id:'paper-ink', inputs:[editorInk, ...sceneInputs], render:()=>editorInk ? renderPaperShapes(paperShapes, 'hp-paper-editor-ink') : nothing },
+      { id:'paper-ink', inputs:[editorInk, ...sceneInputs], render:()=>editorInk ? svg`
+        ${renderPaperShapes(paperShapes, 'hp-paper-editor-ink')}<g data-hp-live-resize-paper></g>` : nothing },
       { id: "grid", inputs: [...sceneInputs, this._editing, this._modeTransitionBusy,
           ...(this._editing ? [this._snapPitch, this._imperial, this._renderPixelsPerUnit(view)] : [])],
         render: () => svg`${this._editing ? this._renderMarkupDefs(vb) : nothing}

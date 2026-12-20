@@ -34,28 +34,34 @@ const res = await page.evaluate(async () => {
   const rgb = (hex) => `rgb(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)})`;
 
   const themeBg = await stageBg(); // theme default from the stylesheet
-  const sp = c._serverCfg.spaces.find((s) => s.id === c._space);
+  const setColors = (globalColor, spaceColor) => window.__hpTest.setServerConfig(config => {
+    const space = config.spaces.find(s => s.id === c._space);
+    if (globalColor === undefined) delete config.settings.bg_color;
+    else config.settings.bg_color = globalColor;
+    if (spaceColor === undefined) delete space.settings?.bg_color;
+    else space.settings = { ...space.settings, bg_color: spaceColor };
+  });
 
   // 1) global setting colors the stage
-  c._serverCfg.settings = { ...(c._serverCfg.settings || {}), bg_color: '#224466' };
+  await setColors('#224466');
   out.globalApplies = (await stageBg()) === rgb('#224466');
 
   // 2) per-space override wins
-  sp.settings = { ...(sp.settings || {}), bg_color: '#663311' };
+  await setColors('#224466', '#663311');
   out.spaceOverrides = (await stageBg()) === rgb('#663311');
 
   // 3) clearing the space setting inherits the global again
-  delete sp.settings.bg_color;
+  await setColors('#224466');
   out.clearInheritsGlobal = (await stageBg()) === rgb('#224466');
 
   // 4) clearing the global returns the theme default
-  delete c._serverCfg.settings.bg_color;
+  await setColors();
   out.clearRestoresTheme = (await stageBg()) === themeBg;
 
   // 5) invalid stored value is ignored (renderer never trusts garbage)
-  c._serverCfg.settings.bg_color = 'url(javascript:alert(1))';
+  await setColors('url(javascript:alert(1))');
   out.garbageIgnored = (await stageBg()) === themeBg;
-  delete c._serverCfg.settings.bg_color;
+  await setColors();
 
   // 6) the settings dialog previews its pending color live + saves it
   let saved = null;
@@ -325,6 +331,8 @@ const drawn = await page.evaluate(async () => {
     && !!first.firstElementChild && first.firstElementChild.classList.contains('hp-paper');
   // live resize preview: drag the L's right wall 0.625 -> 0.6875 — the paper
   // must move WITH the room, not lag behind until the drop
+  await window.__hpTest.setMode('plan');
+  await window.__hpTest.setTool('resize');
   const resizeRooms = c._rszRooms();
   const snapshot = c._rszSnapshot();
   c._resize.begin({
@@ -353,10 +361,14 @@ const drawn = await page.evaluate(async () => {
   await upd();
   await window.__hpTest.settled();
   out.previewMovesPaper = (papers()[0]?.getAttribute('points') || '').includes('687.5,125');
+  out.livePaperHasOneOwner = papers().length === sp.rooms.length
+    && papers().every(node => !!node.closest('[data-hp-live-resize-paper]'));
   c._rszCancelDrag();
   await upd();
   await window.__hpTest.settled();
-  out.previewRestores = (papers()[0]?.getAttribute('points') || '').includes('625,125');
+  out.previewRestores = (papers()[0]?.getAttribute('points') || '').includes('625,125')
+    && !sr().querySelector('[data-hp-live-resize-paper] .hp-paper');
+  await window.__hpTest.setMode('view');
   // screen coords for the pixel probes (svg user units -> viewport px)
   const svgEl = sr().querySelector('.stage svg');
   const ctm = svgEl.getScreenCTM();
