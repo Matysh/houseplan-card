@@ -2,11 +2,11 @@
 // not geometry, and prove the untouched floor survives two commits and history.
 import { launch, check, finish } from './serve.mjs';
 import { isDeepStrictEqual } from 'node:util';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
 const { page, browser } = await launch({ width: 1180, height: 920 });
 const aliasOwnership = !process.argv.includes('--json-model');
-await page.evaluate(() => {
-  const source = { spaces: [
+const source = { spaces: [
     { id: 'moving', title: 'Moving', view_box: [0, 0, 1, 1], cell_cm: 5,
       rooms: [
         { id: 'left', name: 'Left', poly: [[.1, .1], [.4, .1], [.4, .4], [.1, .4]] },
@@ -17,31 +17,35 @@ await page.evaluate(() => {
         { id: 'big', name: 'Big', poly: [[0, 0], [1, 0], [1, 1], [0, 1]] },
         { id: 'small', name: 'Small', poly: [[1, .5], [2, .5], [2, 1], [1, 1]] },
       ] },
-  ], markers: [], settings: {} };
+], markers: [], settings: {} };
+const pair = projectViewPlanPair(source, {});
+await page.evaluate(source => {
   const previous = window.__card, hass = window.__mkHass(), callWS = hass.callWS.bind(hass);
   let rev = 1, saved = structuredClone(source);
   window.__aliasWrites = [];
   hass.callWS = async message => {
-    if (message.type === 'houseplan/config/get') return { config: structuredClone(saved), rev, can_write: true, plan_graph_api: 1 };
+    if (message.type === 'houseplan/config/get') return { config: structuredClone(saved), rev, can_write: true, plan_graph_api: 1, coordinate_api: 1 };
     if (message.type === 'houseplan/layout/get') return { layout: {}, rev: 1 };
     if (message.type === 'houseplan/config/set') {
       if (message.expected_rev !== rev) throw Object.assign(new Error('conflict'), { code: 'conflict' });
       saved = structuredClone(message.config);
-      window.__aliasWrites.push(structuredClone(message)); return { ok: true, rev: ++rev };
+      window.__aliasWrites.push(structuredClone(message)); return { ok: true, rev: ++rev, config: structuredClone(saved) };
     }
     return callWS(message);
   };
   const card = document.createElement('houseplan-card');
   card.setConfig({ type: 'custom:houseplan-card', title: 'House Plan' });
   previous.remove(); document.getElementById('host').appendChild(card); window.__card = card; card.hass = hass;
-});
+}, structuredClone(pair.config));
 await page.waitForFunction(() => window.__card._booting === false && window.__card._space === 'moving');
 await page.evaluate(async () => {
   const card = window.__card;
   await card._requestMode('plan'); await card.updateComplete;
   await window.__hpTest.setTool('resize');
+  card._fitAll();
 });
-await page.waitForFunction(() => !window.__card._modeTransitionBusy && window.__card.renderRoot.querySelector('.rszhandle'));
+await page.waitForFunction(() => !window.__card._modeTransitionBusy && !window.__card._cameraTransition.target
+  && !window.__card._screenFitRequest && window.__card.renderRoot.querySelector('.rszhandle'));
 const settle = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 await settle();
 check('alias.setup_changes_only_ownership', await page.evaluate(alias => {
@@ -73,10 +77,10 @@ const unchangedOther = () => page.evaluate(() => {
 const move = async (name, from, steps) => {
   const handle = await page.evaluate(({ from, steps }) => {
     const node = [...window.__card.renderRoot.querySelectorAll('.rszhandle[aria-disabled="false"]')]
-      .find(node => Math.abs(Number(node.getAttribute('cx')) - from) < 1 && Math.abs(Number(node.getAttribute('cy')) - 250) < 1);
+      .find(node => Math.abs(Number(node.getAttribute('cx')) - from) < 1 && Math.abs(Number(node.getAttribute('cy')) - 1250) < 1);
     if (!node) return null;
     const rect = node.getBoundingClientRect(), point = node.ownerSVGElement.createSVGPoint();
-    point.x = from + steps * window.__card._gridPitch; point.y = 250;
+    point.x = from + steps * window.__card._gridPitch; point.y = 1250;
     const end = point.matrixTransform(node.getScreenCTM());
     return { start: [rect.left + rect.width / 2, rect.top + rect.height / 2], end: [end.x, end.y] };
   }, { from, steps });
@@ -87,13 +91,13 @@ const move = async (name, from, steps) => {
   await settle(); check(`alias.${name}_preview_is_not_persisted`, await geometry(), before);
   await page.mouse.up(); await settle(); await page.waitForTimeout(650);
 };
-await move('first', 400, 10);
+await move('first', 2000, 10);
 check('alias.first_preserves_validated_other_floor_and_refs', await unchangedOther());
 check('alias.first_is_saved', await page.evaluate(before => window.__aliasWrites.length === before + 1
   && window.__card._geometryHistory.size === 1, writesBefore));
 if (process.argv.includes('--red-witness')) { await finish(browser, { done: true }); process.exit(0); }
 const first = await geometry(), pitch = await page.evaluate(() => window.__card._gridPitch);
-await move('second', 400 + 10 * pitch, 5);
+await move('second', 2000 + 10 * pitch, 5);
 const second = await geometry();
 check('alias.second_is_new_valid_saved_commit', !isDeepStrictEqual(second, first) && await page.evaluate(before =>
   window.__aliasWrites.length === before + 2 && window.__card._geometryHistory.size === 2, writesBefore));

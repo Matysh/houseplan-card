@@ -17,26 +17,25 @@ const res = await page.evaluate(async () => {
   // Give the real static renderer structural voters that room-only fixtures
   // cannot prove: an independent wall, saved draft, column and hosted door.
   const response = await hass.callWS({ type: 'houseplan/config/get' });
-  const configs = [...new Set([response?.config, window.__card._serverCfg])].filter(Boolean);
-  for (const config of configs) {
+  const config = response.config;
+  {
     const fixture = config.spaces.find((space) => space.id === spaceId);
-    fixture.cell_cm = 5;
     fixture.settings = {
       ...(fixture.settings || {}), show_borders: true, show_names: true, hide_openings: false,
     };
-    fixture.partitions = [{ id: 'fit-wall', a: [0.20, 0.25], b: [0.80, 0.25], cm: 15 }];
+    fixture.partitions = [{ id: 'fit-wall', a: [1, 1.25], b: [4, 1.25], cm: 15 }];
     fixture.room_drafts = [{
-      id: 'fit-draft', points: [[0.18, 0.90], [0.42, 0.90]], segments: [{ cm: 10 }],
+      id: 'fit-draft', points: [[0.9, 4.5], [2.1, 4.5]], segments: [{ cm: 10 }],
     }];
-    fixture.wall_columns = [{ id: 'fit-column', shape: 'circle', center: [0.84, 0.90], cm: 30 }];
+    fixture.wall_columns = [{ id: 'fit-column', shape: 'circle', center: [4.2, 4.5], cm: 30 }];
     fixture.openings = [{
-      id: 'fit-door', type: 'door', length: 0.14,
+      id: 'fit-door', type: 'door', length: 0.7,
       host: { kind: 'partition', id: 'fit-wall', t: 0.5 },
     }];
   }
   // #896: changing a GET clone never changes the fixture server. Publish the
   // structural voters before the independent static cards perform their GET.
-  await window.__hpTest.setServerConfig(configs[0]);
+  await window.__hpTest.setServerConfig(config);
   const host = document.createElement('div');
   document.body.appendChild(host);
 
@@ -112,7 +111,7 @@ const res = await page.evaluate(async () => {
       const maxX = Math.max(...pts.map((pt) => pt[0]));
       const midY = pts.reduce((acc, pt) => acc + pt[1], 0) / pts.length;
       sp.wall_columns = [...(sp.wall_columns || []), {
-        id: 'far-column-384', shape: 'rect', center: [maxX + 300, midY], cm: 40, angle: 0,
+        id: 'far-column-384', shape: 'rect', center: [maxX + 1500, midY], cm: 40, angle: 0,
       }];
       sp.settings = { ...(sp.settings || {}), show_borders: borders };
       el._snap = snap;
@@ -355,7 +354,7 @@ const keyedRooms = await page.evaluate(async () => {
   await T.setServerConfig((cfg) => {
     const f1 = spaceOf(cfg, 'f1');
     f1.rooms = [{
-      id: probeId, name: 'Porch', poly: [[0.04, 0.88], [0.2, 0.88], [0.2, 0.97], [0.04, 0.97]],
+      id: probeId, name: 'Porch', poly: [[0.2, 4.4], [1, 4.4], [1, 4.85], [0.2, 4.85]],
       settings: { fill_mode: 'none' },
     }, ...f1.rooms];
   });

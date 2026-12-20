@@ -10,24 +10,26 @@ try {
       const space = window.__card._space;
       await window.__hpTest.setServerConfig((cfg) => {
         cfg.settings = { ...cfg.settings, filter_seeded: true, volumetric_view: iso };
-        cfg.spaces = [{ id: space, title: 'Mixed device sizes', cell_cm: 5, view_box: [0, 0, 1, 1],
-          rooms: [{ id: 'room', name: 'Room', polygon: [[.2,.2],[.8,.2],[.8,.8],[.2,.8]] }],
+        cfg.spaces = [{ id: space, title: 'Mixed device sizes', coordinate_version: 1, view_box: [0, 0, 5, 5],
+          rooms: [{ id: 'room', name: 'Room', polygon: [[1,1],[4,1],[4,4],[1,4]] }],
           walls: [], wall_segments: [], openings: [],
-          partitions: [{ id: 'wall', a: [.5, .2], b: [.5, .8], cm: 36 }],
+          partitions: [{ id: 'wall', a: [2.5, 1], b: [2.5, 4], cm: 36 }],
           settings: { show_names: false, show_borders: true } }];
         cfg.markers = [['large', 2, 'mdi:television'], ['standard', 1, 'mdi:light-switch']]
           .map(([id, size, icon]) => ({ id, size, icon, binding: 'virtual', space,
             display: 'static_icon', value_badge: { enabled: false } }));
         return cfg;
       });
-      await window.__hpTest.setLayout({ large: { s: space, x: .65, y: .42 },
-        standard: { s: space, x: .7, y: .62 } });
+      await window.__hpTest.setLayout({ large: { s: space, x: 3.25, y: 2.1 },
+        standard: { s: space, x: 3.5, y: 3.1 } });
+      window.__card._fitAll();
     }, iso);
     await page.waitForFunction((iso) => {
       const card = window.__card;
       const scene = card._deviceContacts?.scene;
       return scene?.shapes.has('large') && scene.shapes.has('standard') &&
-        (card._renderProjection === 'iso') === iso && scene.walls.some(wall => wall.normal?.[0] > .99);
+        (card._renderProjection === 'iso') === iso && scene.walls.some(wall => wall.normal?.[0] > .99)
+        && !card._cameraTransition.target && !card._screenFitRequest;
     }, iso);
     for (const grouped of [false, true]) {
       const expected = await page.evaluate(async (grouped) => {
@@ -39,12 +41,12 @@ try {
         const extent = (marker) => (marker.box.bottom - marker.box.top) / 2 + marker.diameter * .009375;
         const largeRadius = extent(large), standardRadius = extent(standard);
         const overlap = standard.diameter * 13 / 80;
-        const y = 420;
+        const y = 2100;
         const atWall = (marker) => (wall.a[0] - marker.box.left + marker.diameter * .009375) / 1000;
         await window.__hpTest.setLayout({
           large: { s: card._space, x: atWall(large), y: y / 1000 },
-          standard: { s: card._space, x: grouped ? atWall(standard) : .7,
-            y: (grouped ? y + largeRadius + standardRadius - overlap : 620) / 1000 },
+          standard: { s: card._space, x: grouped ? atWall(standard) : 3.5,
+            y: (grouped ? y + largeRadius + standardRadius - overlap : 3100) / 1000 },
         });
         return { radius: largeRadius,
           standardRadius: standardRadius - overlap / 2, wall: wall.id };

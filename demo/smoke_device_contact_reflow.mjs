@@ -232,9 +232,12 @@ for(const [name,width,height,dpr] of [['desktop',1400,1000,1],['tablet',900,1100
       const reloadWithServer = async (fixture, expectedStatus) => {
         // The stock synthetic WS store lives in the document. Seed its next
         // instance with the saved server data so this is an actual reload.
-        const seed = JSON.stringify(fixture).replaceAll('<', '\u003c');
+        const seed = JSON.stringify(fixture).replaceAll('<', '\\u003c');
+        const anchor = 'const server=createFixtureStore(config,layout,';
+        if (demoHtml.split(anchor).length !== 2 || demoHtml.split('const SERVICES=').length !== 2)
+          throw new Error('Cannot seed the fixture store for the reload');
         const html = demoHtml
-          .replace('const server=createFixtureStore(CFG,LAYOUT,', `const saved = ${seed};
+          .replace(anchor, () => `const saved = ${seed};
 Object.assign(ENTITIES, saved.entities);
 const server=createFixtureStore(saved.config,saved.layout,`)
           .replace('const SERVICES=', 'Object.assign(STATES, saved.states);\nconst SERVICES=');

@@ -27,14 +27,14 @@ for(const item of cases){
     c.setConfig({...c._config,language:item.lang,icon_size:5});
     await window.__hpTest.setServerConfig(cfg=>{
       cfg.settings={...cfg.settings,volumetric_view:false};
-      cfg.spaces=[{id:c._space,title:'Wall',view_box:[0,0,1,1],cell_cm:5,rooms:[],walls:[],wall_segments:[],openings:[],
-        partitions:[{id:'contact-wall',a:[.5-.3*t[0],.5-.3*t[1]],b:[.5+.3*t[0],.5+.3*t[1]],cm:36}],
+      cfg.spaces=[{id:c._space,title:'Wall',view_box:[0,0,5,5],coordinate_version:1,rooms:[],walls:[],wall_segments:[],openings:[],
+        partitions:[{id:'contact-wall',a:[2.5-1.5*t[0],2.5-1.5*t[1]],b:[2.5+1.5*t[0],2.5+1.5*t[1]],cm:36}],
         settings:{show_borders:true,show_names:false}}];
       cfg.markers=[...window.__wallHidden,{id:'wall-mover',binding:'virtual',space:c._space,name:'Wall mover',
         icon:'mdi:thermometer',angle:37,size:40/45,display:item.badge?'badge':'static_icon',
         value_badge:{enabled:!!item.badge,position:item.badge||'right',source:{kind:'entity_state',entity_id:'sensor.contact_value'}}}];return cfg;
     });
-    await window.__hpTest.setLayout(layout=>({...layout,'wall-mover':{s:c._space,x:(500+n[0]*100+t[0]*20)/1000,y:(500+n[1]*100+t[1]*20)/1000}}));
+    await window.__hpTest.setLayout(layout=>({...layout,'wall-mover':{s:c._space,x:2.5+n[0]*.5+t[0]*.1,y:2.5+n[1]*.5+t[1]*.1}}));
   },item);
   await settle();
   await card.locator('[data-hp="mode-tab"][data-mode="devices"]').click();await settle();
@@ -51,7 +51,7 @@ for(const item of cases){
   // into the viewport, rather than clicking an off-screen projected coordinate.
   for(let pass=0;pass<5;pass++){
     const pan=await page.evaluate(()=>{const c=window.__card,r=c.renderRoot.querySelector('.stage').getBoundingClientRect(),v=c._viewOr(c._baseVb());
-      const dx=r.width/2-(500-v.x)/v.w*r.width,dy=r.height/2-(500-v.y)/v.h*r.height;
+      const dx=r.width/2-(2500-v.x)/v.w*r.width,dy=r.height/2-(2500-v.y)/v.h*r.height;
       return{x:r.right-100,y:r.top+100,dx:Math.max(-r.width*.25,Math.min(r.width*.25,dx)),
         dy:Math.max(-r.height*.25,Math.min(r.height*.25,dy)),done:Math.hypot(dx,dy)<.5};});
     if(pan.done)break;
@@ -64,7 +64,8 @@ for(const item of cases){
     const s=c._deviceContacts.scene.shapes.get('wall-mover'),m=s.marker,b=m.box;
     const w=b.right-b.left,h=b.bottom-b.top,r=Math.min(w,h)/2,cx=(b.left+b.right)/2,cy=(b.top+b.bottom)/2;
     const min=cx*n[0]+cy*n[1]-r-Math.abs(w-h)/2*Math.abs(w>=h?n[0]:n[1])-m.diameter*.009375;
-    const expected={x:500+n[0]*(15-min),y:500+n[1]*(15-min)};
+    const halfWall=18*1000/240;
+    const expected={x:2500+n[0]*(halfWall-min),y:2500+n[1]*(halfWall-min)};
     const stage=c.renderRoot.querySelector('.stage').getBoundingClientRect(),v=c._viewOr(c._baseVb()),px=stage.width/v.w,py=stage.height/v.h;
     const project=p=>({x:stage.x+(p.x-v.x)*px,y:stage.y+(p.y-v.y)*py});
     const norm=Math.hypot(n[0]*px,n[1]*py);

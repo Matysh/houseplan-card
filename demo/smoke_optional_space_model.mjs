@@ -65,7 +65,7 @@ const result = await page.evaluate(async () => {
         return { ok: true, config_rev: 2, layout_rev: 2 };
       }
       if (message.type === 'houseplan/config/get') {
-        return { config: structuredClone(serverConfig), rev: 2, can_write: true };
+        return { config: structuredClone(serverConfig), rev: 2, can_write: true, coordinate_api: 1 };
       }
       if (message.type === 'houseplan/layout/get') {
         return { layout: structuredClone(serverLayout), rev: 2 };
