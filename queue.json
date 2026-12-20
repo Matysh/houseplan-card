@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46293,
+  "revision": 46294,
   "nextTicket": 1081,
   "nextFence": 1081,
   "tasks": {
@@ -7475,224 +7475,25 @@
     },
     "1856": {
       "issue": 1856,
+      "branch": "fix/1856-coordinate-boundaries",
       "track": "ask",
       "layer": "product",
-      "branch": "fix/1856-coordinate-boundaries",
-      "materialSha": "4cd5c9e29ffdaebb7b9995811c6525b791151d1d",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1080,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797754138108,
-      "reviewEntry": 1,
-      "patchId": "5985b4c12c356814e6275584095c2aa0748a5a91",
-      "changedFiles": [
-        "custom_components/houseplan/core/junction_limits.py",
-        "demo/benchmark_direct_wall_geometry.mjs",
-        "demo/benchmark_optimize_geometry_preflight.mjs",
-        "demo/benchmark_wall_union_isolation.mjs",
-        "demo/capture_direct_wall_geometry.mjs",
-        "demo/smoke_model_floor_paint_depth.mjs",
-        "demo/smoke_plan_3d_catalog_texture_batches.mjs",
-        "demo/smoke_stock_physical_shadows.mjs",
-        "demo/smoke_wall_node_move.mjs",
-        "demo/smoke_wall_side_dimensions.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/CONFIG-COMPATIBILITY.md",
-        "docs/release-ledger/v2.1.3/1856.json",
-        "scripts/config-compatibility-inventory.json",
-        "scripts/coordinate-unit-exceptions.json",
-        "scripts/coordinate-unit-guard.mjs",
-        "scripts/mutation-registry.mjs",
-        "scripts/sh3d-convert/dist/index.html",
-        "scripts/sh3d-convert/geometry-runtime.generated.mjs",
-        "scripts/sh3d-convert/page/ifc-worker.generated.mjs",
-        "src/backdrop-frame-gesture.ts",
-        "src/device-contact-floor.ts",
-        "src/device-contact-maintenance.ts",
-        "src/grid-scale.ts",
-        "src/houseplan-editor-runtime.ts",
-        "src/junction-limits.ts",
-        "src/lab-models.ts",
-        "src/opening-orientation.ts",
-        "src/physical-coordinates.ts",
-        "src/plan-3d-world.ts",
-        "src/plan-geometry-preflight.ts",
-        "src/roof-windows.ts",
-        "src/summary-panel-metrics.ts",
-        "src/summary-panel-runtime-loaded.ts",
-        "src/view-coordinate-basis.ts",
-        "src/view-source-coordinates.ts",
-        "src/wall-node-preview.ts",
-        "src/wall-side-dimension-geometry.ts",
-        "src/wall-thickness.ts",
-        "src/window-leaf-layout.ts",
-        "test/backdrop-paint.test.mjs",
-        "test/coordinate-unit-boundaries.test.mjs",
-        "test/device-contact-maintenance.test.mjs",
-        "test/fixtures/1856-junction-source-coordinates.json",
-        "test/graph-live-read.test.mjs",
-        "test/grid-scale.test.mjs",
-        "test/helpers/archived-scene-projection.mjs",
-        "test/helpers/geometry-history-harness.mjs",
-        "test/iso-opening-masonry.test.mjs",
-        "test/iso-projection.test.mjs",
-        "test/iso-scene-render.test.mjs",
-        "test/junction-limits.test.mjs",
-        "test/model-assets.test.mjs",
-        "test/opening-drag.test.mjs",
-        "test/opening-features.test.mjs",
-        "test/physical-coordinates.test.mjs",
-        "test/plan-3d-free-camera.test.mjs",
-        "test/plan-3d-light-quality.test.mjs",
-        "test/plan-geometry-preflight.test.mjs",
-        "test/preflight-diagnostic-abi.test.mjs",
-        "test/summary-panel-area-memo.test.mjs",
-        "test/summary-panel.test.mjs",
-        "test/view-coordinate-basis.test.mjs",
-        "test/wall-node-proof.test.mjs",
-        "test/wall-removal-limits.test.mjs",
-        "test/wall-side-dimension-editor.test.mjs",
-        "test/wall-side-dimension-geometry.test.mjs",
-        "test/wall-thickness.test.mjs",
-        "test/wall-union-isolation.test.mjs",
-        "tests_backend/junction_parity.py",
-        "tests_backend/test_junction_limits.py"
-      ],
-      "s6": {
-        "id": "20261220T081129132-0cf87568",
-        "name": "Тесты для задачи #1856 (перед ревью)",
-        "reportPath": "/home/sergey/hp-1856-coordinates/.git/process-next/runs/20261220T081129132-0cf87568/report.json",
-        "materialSha": "4cd5c9e29ffdaebb7b9995811c6525b791151d1d",
-        "status": "passed",
-        "finishedAt": "2026-12-20T08:11:46.902Z",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "2fe2b53c76e06d57c2c9905d37c571a80be13f83",
+      "mergedSha": "4cd5c9e29ffdaebb7b9995811c6525b791151d1d",
+      "mergedAt": 1797754702604,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1856:1:5985b4c12c356814e6275584095c2aa0748a5a91:2fe2b53c76e06d57c2c9905d37c571a80be13f83",
-      "reviewMaterial": {
-        "materialSha": "4cd5c9e29ffdaebb7b9995811c6525b791151d1d",
-        "expectedBase": "2fe2b53c76e06d57c2c9905d37c571a80be13f83",
-        "patchId": "5985b4c12c356814e6275584095c2aa0748a5a91"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1856:1:5985b4c12c356814e6275584095c2aa0748a5a91:2fe2b53c76e06d57c2c9905d37c571a80be13f83",
-        "eventId": "github:50600398723:1:tick:0:review-retry",
-        "at": 1797754344465,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1856,
-        "requestId": "review:1856:1:5985b4c12c356814e6275584095c2aa0748a5a91:2fe2b53c76e06d57c2c9905d37c571a80be13f83",
-        "kind": "code",
-        "base": "2fe2b53c76e06d57c2c9905d37c571a80be13f83",
-        "materialSha": "4cd5c9e29ffdaebb7b9995811c6525b791151d1d",
-        "patchId": "5985b4c12c356814e6275584095c2aa0748a5a91",
-        "workflowRunId": 50600433597,
-        "workflowRunAttempt": 1,
-        "materialDigest": "e9ce9690c3f529ad5bec110ffc0890f006c813289760a480358e58bf7bd52272",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Работу можно принять, блокеров нет. Главный дефект исправлен. Python `space_violations` больше не подставляет `legacy_default=1` и, как и миграция, вычисляет масштаб через `migration_cell_cm`. В TypeScript `junctionLimitViolations` и `removesOnlySourceLimitSegments` используют новый строгий декодер `validatedSourceCoordinateFactor`, его же теперь использует View. Контрольная перегородка 0,05 даёт 60 см для старого пространства без поля и с явными 5 см и 12 см для v1. Расстояние между узлами — 12 и 2,4 см соответственно. Семь некорректных форм метаданных одинаково отклоняются на обеих сторонах.\n\nДля пользователя поведение штатных путей записи не меняется. В штатной записи хранилище и кандидат всегда находятся в v1, а `CONFIG_SCHEMA` и `guard_coordinate_write` отсекают противоречивые поля раньше валидатора стыков. Вторая часть задачи — удаление `viewCoordinateBasis`, `gridVisualScale`, `legacyViewCoordinateBasis`, `wallHatchStepUnits`, `openingLengthCm` и сокращение исключений с 431 до 95 — по коду выглядит эквивалентной для v1. Каждая заменённая формула при `coordinate_version: 1` даёт прежнее число.\n\nОстались три небольших улучшения, ни одно не мешает принятию:\n- согласовать поведение Python и TS, если сохранённая базовая линия некорректна (Python прерывает запись, TS разрешает её);\n- проверить общую фикстуру на стороне TS и после адаптации;\n- регулярно запускать проверку TS/Python, а не только через мутацию.",
-          "understanding": "Проблема. Валидатор стыков (длина стены — П3, расстояние между узлами — П4) реализован дважды: на клиенте (TS) и на сервере (Python). Для старого пространства без `cell_cm` они брали разный исторический размер клетки: TS 5 см (1200 см на единицу плана), Python 1 см (240 см). Поэтому перегородка 0,05 на клиенте имела длину 60 см, а на сервере 12 см и ошибочно нарушала минимум 20 см. Кроме того, после #1849–#1855 рабочие модули ещё косвенно получали старую единицу через `viewCoordinateBasis(space)`, `sourceRenderUnitsPerCm` и устаревшие хелперы.\n\nКак стало:\n1. Python `space_violations` вычисляет `units_per_cm = 1/(240·migration_cell_cm(space))`. Это тот же декодер, что использует миграция: без поля — 5 см, для v1 — 1 см; неизвестная версия, противоречивое поле текущей версии и недопустимый размер вызывают `ValueError`. `removes_only_limit_segments` сравнивает тот же декодированный размер клетки.\n2. В TS появился `validatedSourceCoordinateFactor` с той же логикой отказа (`RangeError`) и `validatedSourcePlanSpanCm`. Их используют `junctionLimitViolations`, новый адаптер `removesOnlySourceLimitSegments` (при `RangeError` возвращает false) и `sourceFactor` во View-адаптации. Поведение View сохранено: и раньше, и теперь некорректные метаданные дают `undefined`.\n3. Редакторы и рендереры работают в фиксированном кадре: мансардные окна, размерные линии, предпросмотр узла, подложка, сводная площадь (теперь по `_renderCfg`), контактные контуры и 3D-модели (`labModels.present(..., RENDER_UNITS_PER_CM)` вместо `GRID_PITCH/1`). `prepareSpacePhysicalGeometryInputs` использует фиксированный кадр. Исходный кадр вынесен в `prepareSourcePhysicalGeometryInputs` и нужен только Optimize (`checkOptimizeGeometry`) и архивной проверке контактов (`sourceDeviceContactFloor`).\n4. Харнесс `junction_parity.py` больше не передаёт `space.cell_cm` вторым аргументом в `checkSegmentLengths`. Обе стороны вызывают функции уровня пространства с сырым пространством. Это ровно то исправление, которое предлагало ревью ТЗ. К прежним 15 сценариям добавлены 4 варианта из общей фикстуры.\n5. Реестр исключений сокращён. Сканер распознаёт новые функции-резолверы, добавлен отрицательный тест на передачу строгого фактора через промежуточную проекцию.\n\nЧто разобрано по исходникам:\n- `junction_limits.py` (`space_violations`, `validate_junction_limits`, `removes_only_limit_segments`), `coordinate_units.py`, `scale_migration.py`;\n- вызовы из `plan_commands.py` (node move/delete, config set, optimize) и порядок проверок `guard_coordinate_write` → `CONFIG_SCHEMA` → `validate_junction_limits`;\n- в TS: `junction-limits.ts`, `physical-coordinates.ts`, `_junctionLimitsIntroduced` и `_rsz*` в `houseplan-editor-runtime.ts` (обработка исключений);\n- `view-source-coordinates.ts`, `roof-windows.ts`, `wall-node-preview.ts`, `wall-side-dimension-geometry.ts`, `opening-orientation.ts`, `plan-3d-world.ts`/`lab-models.ts`, `plan-geometry-preflight.ts`, `device-contact-floor.ts`, сводная площадь (`summary-panel-runtime-loaded.ts` и `_prepareSummaryFloorArea` в `houseplan-card.ts`);\n- тесты `test_junction_limits.py`, `junction-limits.test.mjs`, `wall-removal-limits.test.mjs`, `coordinate-unit-boundaries.test.mjs`, фикстура, харнесс, изменённые мутанты, учёт `count` в guard.",
-          "analysis": [
-            {
-              "topic": "Согласование TS и Python для четырёх допустимых вариантов",
-              "assessment": "Исправление верное и минимальное. Python переиспользует уже существующий декодер миграции, а не заводит ещё одно умолчание, поэтому умолчание 5 и все отказы на сервере определены в одном месте. Логика TS-декодера совпадает с Python по всем пунктам: если ключ `coordinate_version` есть, он обязан быть ровно 1; без `cell_cm` берётся 1 для v1 и 5 для старых данных; размер клетки — число в диапазоне [0.1, 1000]; для v1 допускается только `cell_cm`, равный 1. Типовые проверки тоже совпадают: Python через `type(...) is int` отклоняет `True`, TS через `!== 1` тоже. Единственное теоретическое расхождение — `coordinate_version: 1.0`, которое Python отклоняет как float, а JS не отличает от 1. Через JSON-клиент такое значение не пройдёт, практического значения у этого нет.",
-              "evidence": "custom_components/houseplan/core/junction_limits.py:337-345; custom_components/houseplan/core/coordinate_units.py:35-46; src/physical-coordinates.ts (validatedSourceCoordinateFactor/validatedSourcePlanSpanCm); src/junction-limits.ts:110-141"
-            },
-            {
-              "topic": "Общая фикстура и сравнение исходной и изменённой геометрии",
-              "assessment": "Фикстура хорошо подобрана. Вторая перегородка в 0,01 от первой даёт расстояние между узлами 12 см у старых данных и 2,4 см у v1, так что одна пара покрывает и П3, и П4. На обеих сторонах проверяются точные физические значения (60/12 и 12/2,4 см) и число нарушений. Укорачивание до 0,01 добавляет новое нарушение длины только у старых данных: у v1 короткая стена уже была нарушением и считается унаследованной. Это прямо проверяет «наследуемые нарушения в одном масштабе». В Python тот же кейс проходит до и после `normalize_pair`, затем через повторный `normalize_pair` (идемпотентность) и через `prepare_preview`/`prepare_apply` дважды, то есть с повторным импортом. В TS фикстура проверяется только на сырых данных, после адаптации на этой стороне не проверяется (см. улучшения).",
-              "evidence": "test/fixtures/1856-junction-source-coordinates.json; tests_backend/test_junction_limits.py (test_source_coordinate_limits_survive_migration_and_resave, …_import_preview_and_apply, …_refuse_malformed_input); test/junction-limits.test.mjs:25-58"
-            },
-            {
-              "topic": "Харнесс TS/Python",
-              "assessment": "Замечание из ревью ТЗ устранено. Узловой скрипт вызывает `junctionLimitViolations({spaces:[space]}, id, segments, null)`, а Python — `space_violations(space)`. Обе стороны сами определяют масштаб по сырым `coordinate_version`/`cell_cm`, поэтому расхождение 1↔5 теперь ловится. Для старых 15 сценариев с `cell_cm: 5` на уровне файла TS снова получает правильный масштаб, а не unitsPerCm=5. Харнесс сравнивает только набор правил, а точные сантиметры проверяют отдельные тесты на каждой стороне. Для этой задачи такого разделения достаточно.",
-              "evidence": "tests_backend/junction_parity.py:24-39, 135-161; scripts/mutation-registry.mjs:8829-8830 (единственный текущий потребитель харнесса)"
-            },
-            {
-              "topic": "Ошибки и отказ на границе",
-              "assessment": "Штатные пути записи ведут себя правильно. `guard_coordinate_write` и `CONFIG_SCHEMA` (`coordinate_version: vol.All(int, 1)`, требование `cell_cm == 1`) отклоняют противоречивые v1 до вызова `validate_junction_limits`, поэтому новый `ValueError` в `space_violations` служит только второй линией защиты. В редакторе кандидат с некорректными метаданными в `_junctionLimitsIntroduced` и в предпросмотре resize получает `check_failed`. Некорректная базовая линия на клиенте разрешает запись, как и раньше (`return []`). В Python на стороне previous симметрии нет: `space_violation_counts(previous_spaces)` и `removes_only_limit_segments` пробросят `ValueError`, который в `plan_commands` не входит в список перехватываемых исключений. Это противоречит правилу из docstring `_migrated_spaces` («an unprovable inheritance is no reason to block an unrelated write»). Достижимость: после `async_migrate_scale` хранилище в v1 с `cell_cm: 1`, а при сбое миграции команды закрыты через `coordinate_recovery`. Поэтому это гипотетический случай, а не установленный дефект.",
-              "evidence": "custom_components/houseplan/core/plan_commands.py:440-486, 572, 600-627, 859-901; custom_components/houseplan/core/validation.py:2237-2238, 2321; custom_components/houseplan/core/junction_limits.py:398-407, 437-442, 494; src/houseplan-editor-runtime.ts:2312-2343, 3623-3634, 3727-3730"
-            },
-            {
-              "topic": "Перевод редакторов и рендереров на фиксированный кадр",
-              "assessment": "Каждую замену я сверил по формулам для v1. `viewCoordinateBasis(v1).sceneUnitsPerCm` = RENDER_UNITS_PER_CM, а `canonicalToScene` = 1, поэтому `wall-side-dimension-geometry`, `wall-node-preview` (pad в PLAN_UNITS_PER_CM = RENDER/1000) и штриховка дают прежние числа. Для мансардных окон `sourceRenderUnitsPerCm(v1)·78/1000` = 78/240 = `planLengthFromCm(78)`. Для 3D раньше было `GRID_PITCH/1` = 1000/240, теперь RENDER_UNITS_PER_CM — то же значение. `openingFaceNormal` перешёл на `sourceRenderUnitsPerCm` с той же семантикой старых данных. Ключи кэшей (`masonry`, `WallDimensionGeometry`) больше не содержат масштаб, и это корректно, раз он стал константой. Сводная площадь теперь берёт `_renderCfg` (адаптированный View), а не сырой `_serverCfg`. Это убирает рассинхрон с `_model`, построенной по адаптированным данным. Асинхронная ветка `_prepareSummaryFloorArea` уже работала с `_viewPlanPair.config`.",
-              "evidence": "src/roof-windows.ts (defaultAt, move.size, field); src/wall-node-preview.ts:43-100, 142-170; src/wall-side-dimension-geometry.ts:90-140; src/plan-3d-world.ts:1694; src/lab-models.ts:386-470; src/opening-orientation.ts:32-37; src/summary-panel-runtime-loaded.ts:940-955; src/houseplan-card.ts:3429-3434"
-            },
-            {
-              "topic": "Разделение подготовки геометрии на исходный и фиксированный кадр",
-              "assessment": "Удачное решение, его стоит сохранить. Раньше любой вызов `prepareSpacePhysicalGeometryInputs` молча читал масштаб сырого пространства. Теперь интерактивные и View-пути получают фиксированный кадр, а исходный кадр доступен только через явно названный `prepareSourcePhysicalGeometryInputs`. Его используют Optimize и архивная проверка контактов, где сравниваются старые позиции с кладкой того же кадра. Ключ кэша `contactFloor` включает признак source, поэтому записи с исходным и фиксированным кадром не путаются. Граница стала видна в коде и в реестре исключений, а не только в комментарии.",
-              "evidence": "src/plan-geometry-preflight.ts:293-325, 365; src/device-contact-floor.ts:12-30; scripts/coordinate-unit-exceptions.json (prepareSourcePhysicalGeometryInputs)"
-            },
-            {
-              "topic": "Сканер и реестр исключений",
-              "assessment": "Сканер стал строже: в резолверы добавлены `validatedSourcePlanSpanCm` и `validatedSourceCoordinateFactor`. Записи без `count` по умолчанию разрешают ровно одно срабатывание (`entry.count ?? 1`), так что неограниченного допуска нет. Записи для всего модуля не добавлены. Новый отрицательный тест показывает, что передача строгого фактора через псевдоним и объект-проекцию в функции вне именованного адаптера даёт отказ. Мутанты бывшего `grid-scale` перенесены на общий декодер и защищены тестами `view-coordinate-basis.test.mjs`: мутант с умолчанием 1 вместо 5 должен падать. Числа 1505 → 205 и 431 → 95 взяты из отчёта S6, сам я их не пересчитывал.",
-              "evidence": "scripts/coordinate-unit-guard.mjs:11-16, 210-226; scripts/coordinate-unit-exceptions.json; test/coordinate-unit-boundaries.test.mjs:233-252; scripts/mutation-registry.mjs (grid-scale-visual-factor-constant/inverted, grid-scale-legacy-fallback-one)"
-            },
-            {
-              "topic": "Сверка с улучшениями ревью ТЗ",
-              "assessment": "Учтено:\n- харнесс исправлен и переведён на функции уровня пространства;\n- граница выбрана: валидатор остаётся именованной границей совместимости через общий декодер, исключение описано с причиной и тестом;\n- некорректные случаи (версии 2/true/null, v1 с `cell_cm: 5`, `cell_cm` 0/\"5\"/null) добавлены с одинаковым отказом на обеих сторонах;\n- тест `test_centimetre_wall_length_is_independent_of_legacy_shadow`, закреплявший молчаливое принятие v1 с `cell_cm: 5`, заменён тестом на отказ.\n\nСтарый комментарий с обоснованием `legacy_default=1` удалён, новое правило описано в `CONFIG-COMPATIBILITY.md`. Отдельно довод 722dcd1 там не опровергается, но после удаления комментария возвращать единицу больше не на что опереться.",
-              "evidence": "git diff tests_backend/test_junction_limits.py; docs/CONFIG-COMPATIBILITY.md:383-392"
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Согласовать поведение Python и TS при некорректной базовой линии. Сейчас TS `_junctionLimitsIntroduced` при ошибке базовой линии разрешает запись (`return []`), а `removesOnlySourceLimitSegments` возвращает false. В Python `space_violation_counts(previous_spaces)` и `removes_only_limit_segments(previous, …)` пробрасывают `ValueError`, который в `plan_commands` не перехватывается и даёт общую ошибку команды вместо ожидаемого поведения. Можно перехватывать `ValueError` для previous (считать нарушения базовой линии пустыми, а в `removes_only_limit_segments` возвращать False) или явно записать в docstring, что сервер отказывает закрыто. Польза: правило docstring `_migrated_spaces` и клиент снова совпадают. Цена — несколько строк и один тест на previous с `coordinate_version: 2`. Сейчас этот путь недостижим из-за миграции и `coordinate_recovery`.",
-            "Добавить в `test/junction-limits.test.mjs` проверку общей фикстуры после адаптации на стороне TS. Нужно прогнать пространство через `projectViewPlanPair` (или клиентский эквивалент нормализации) и убедиться, что `junctionLimitViolations` даёт те же 60/12 и 12/2,4 см. Тогда AC1 «до и после преобразования» будет проверен симметрично, а не только на Python. Это защитит от двойного применения масштаба при адаптации на клиенте. Цена — один цикл в существующем тесте.",
-            "Включить `python3 -m tests_backend.junction_parity` (после `tsc -p tsconfig.junction-parity.json`) в обычный набор проверок задач, которые меняют `junction-limits.ts`, `junction_limits.py` или декодеры координат. Сейчас харнесс вызывается только из guard мутанта `junction-limit-ts-python-parity-drift`, и реальное расхождение обнаружится только при запуске мутационной проверки. Цена — один шаг сборки узкого tsconfig."
-          ],
-          "boundaries": "Сборку, тесты, сканер и мутационную проверку я не запускал. Все выводы о вычислениях сделаны по чтению исходников. Использованы результаты S6 из квитанции `20261220T081129132-0cf87568` (status passed, материал `4cd5c9e29f`) и заявления исполнителя: 99/99 шагов, 446 Node / 832 pytest, ruff/mypy, мутации порога и масштаба архивной проекции, 7 браузерных прогонов и проверки хранилища. Я не перепроверял ни их, ни числа сканера (1505 → 205, 431 → 95), ни сквозную приёмку #1846 на dev (AC5).\n\nСгенерированные артефакты конвертера (`scripts/sh3d-convert/dist/index.html`, `*.generated.mjs`) не разбирались: diff усечён, а соответствие исходникам заявлено S6. Изменения smoke-скриптов (`smoke_wall_node_move`, `smoke_wall_side_dimensions`, `smoke_model_floor_paint_depth`, `smoke_stock_physical_shadows`, `smoke_plan_3d_catalog_texture_batches`) просмотрены только на согласованность с переходом на фиксированный кадр (адаптация фикстур через `projectViewPlanPair`, `coordinate_api: 1`, деление на `RENDER_UNITS_PER_CM`). Пиксельные проверки не оценивались. Файл исключений просмотрен в части изменённых записей, а не построчно для всех 95. `backdrop-frame-gesture.ts`, `device-contact-maintenance.ts` и `view-coordinate-basis` тесты отдельно не читались."
-        },
-        "usage": {
-          "input_tokens": 64,
-          "cache_creation_input_tokens": 198042,
-          "cache_read_input_tokens": 4416190,
-          "output_tokens": 21783,
-          "output_tokens_details": {
-            "thinking_tokens": 8725
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 198042,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРаботу можно принять, блокеров нет. Главный дефект исправлен. Python `space_violations` больше не подставляет `legacy_default=1` и, как и миграция, вычисляет масштаб через `migration_cell_cm`. В TypeScript `junctionLimitViolations` и `removesOnlySourceLimitSegments` используют новый строгий декодер `validatedSourceCoordinateFactor`, его же теперь использует View. Контрольная перегородка 0,05 даёт 60 см для старого пространства без поля и с явными 5 см и 12 см для v1. Расстояние между узлами — 12 и 2,4 см соответственно. Семь некорректных форм метаданных одинаково отклоняются на обеих сторонах.\n\nДля пользователя поведение штатных путей записи не меняется. В штатной записи хранилище и кандидат всегда находятся в v1, а `CONFIG_SCHEMA` и `guard_coordinate_write` отсекают противоречивые поля раньше валидатора стыков. Вторая часть задачи — удаление `viewCoordinateBasis`, `gridVisualScale`, `legacyViewCoordinateBasis`, `wallHatchStepUnits`, `openingLengthCm` и сокращение исключений с 431 до 95 — по коду выглядит эквивалентной для v1. Каждая заменённая формула при `coordinate_version: 1` даёт прежнее число.\n\nОстались три небольших улучшения, ни одно не мешает принятию:\n- согласовать поведение Python и TS, если сохранённая базовая линия некорректна (Python прерывает запись, TS разрешает её);\n- проверить общую фикстуру на стороне TS и после адаптации;\n- регулярно запускать проверку TS/Python, а не только через мутацию.\n\n## Понимание решения\n\nПроблема. Валидатор стыков (длина стены — П3, расстояние между узлами — П4) реализован дважды: на клиенте (TS) и на сервере (Python). Для старого пространства без `cell_cm` они брали разный исторический размер клетки: TS 5 см (1200 см на единицу плана), Python 1 см (240 см). Поэтому перегородка 0,05 на клиенте имела длину 60 см, а на сервере 12 см и ошибочно нарушала минимум 20 см. Кроме того, после #1849–#1855 рабочие модули ещё косвенно получали старую единицу через `viewCoordinateBasis(space)`, `sourceRenderUnitsPerCm` и устаревшие хелперы.\n\nКак стало:\n1. Python `space_violations` вычисляет `units_per_cm = 1/(240·migration_cell_cm(space))`. Это тот же декодер, что использует миграция: без поля — 5 см, для v1 — 1 см; неизвестная версия, противоречивое поле текущей версии и недопустимый размер вызывают `ValueError`. `removes_only_limit_segments` сравнивает тот же декодированный размер клетки.\n2. В TS появился `validatedSourceCoordinateFactor` с той же логикой отказа (`RangeError`) и `validatedSourcePlanSpanCm`. Их используют `junctionLimitViolations`, новый адаптер `removesOnlySourceLimitSegments` (при `RangeError` возвращает false) и `sourceFactor` во View-адаптации. Поведение View сохранено: и раньше, и теперь некорректные метаданные дают `undefined`.\n3. Редакторы и рендереры работают в фиксированном кадре: мансардные окна, размерные линии, предпросмотр узла, подложка, сводная площадь (теперь по `_renderCfg`), контактные контуры и 3D-модели (`labModels.present(..., RENDER_UNITS_PER_CM)` вместо `GRID_PITCH/1`). `prepareSpacePhysicalGeometryInputs` использует фиксированный кадр. Исходный кадр вынесен в `prepareSourcePhysicalGeometryInputs` и нужен только Optimize (`checkOptimizeGeometry`) и архивной проверке контактов (`sourceDeviceContactFloor`).\n4. Харнесс `junction_parity.py` больше не передаёт `space.cell_cm` вторым аргументом в `checkSegmentLengths`. Обе стороны вызывают функции уровня пространства с сырым пространством. Это ровно то исправление, которое предлагало ревью ТЗ. К прежним 15 сценариям добавлены 4 варианта из общей фикстуры.\n5. Реестр исключений сокращён. Сканер распознаёт новые функции-резолверы, добавлен отрицательный тест на передачу строгого фактора через промежуточную проекцию.\n\nЧто разобрано по исходникам:\n- `junction_limits.py` (`space_violations`, `validate_junction_limits`, `removes_only_limit_segments`), `coordinate_units.py`, `scale_migration.py`;\n- вызовы из `plan_commands.py` (node move/delete, config set, optimize) и порядок проверок `guard_coordinate_write` → `CONFIG_SCHEMA` → `validate_junction_limits`;\n- в TS: `junction-limits.ts`, `physical-coordinates.ts`, `_junctionLimitsIntroduced` и `_rsz*` в `houseplan-editor-runtime.ts` (обработка исключений);\n- `view-source-coordinates.ts`, `roof-windows.ts`, `wall-node-preview.ts`, `wall-side-dimension-geometry.ts`, `opening-orientation.ts`, `plan-3d-world.ts`/`lab-models.ts`, `plan-geometry-preflight.ts`, `device-contact-floor.ts`, сводная площадь (`summary-panel-runtime-loaded.ts` и `_prepareSummaryFloorArea` в `houseplan-card.ts`);\n- тесты `test_junction_limits.py`, `junction-limits.test.mjs`, `wall-removal-limits.test.mjs`, `coordinate-unit-boundaries.test.mjs`, фикстура, харнесс, изменённые мутанты, учёт `count` в guard.\n\n## Разбор решения\n\n### Согласование TS и Python для четырёх допустимых вариантов\n\nИсправление верное и минимальное. Python переиспользует уже существующий декодер миграции, а не заводит ещё одно умолчание, поэтому умолчание 5 и все отказы на сервере определены в одном месте. Логика TS-декодера совпадает с Python по всем пунктам: если ключ `coordinate_version` есть, он обязан быть ровно 1; без `cell_cm` берётся 1 для v1 и 5 для старых данных; размер клетки — число в диапазоне [0.1, 1000]; для v1 допускается только `cell_cm`, равный 1. Типовые проверки тоже совпадают: Python через `type(...) is int` отклоняет `True`, TS через `!== 1` тоже. Единственное теоретическое расхождение — `coordinate_version: 1.0`, которое Python отклоняет как float, а JS не отличает от 1. Через JSON-клиент такое значение не пройдёт, практического значения у этого нет.\n\nОснование: custom_components/houseplan/core/junction_limits.py:337-345; custom_components/houseplan/core/coordinate_units.py:35-46; src/physical-coordinates.ts (validatedSourceCoordinateFactor/validatedSourcePlanSpanCm); src/junction-limits.ts:110-141\n\n### Общая фикстура и сравнение исходной и изменённой геометрии\n\nФикстура хорошо подобрана. Вторая перегородка в 0,01 от первой даёт расстояние между узлами 12 см у старых данных и 2,4 см у v1, так что одна пара покрывает и П3, и П4. На обеих сторонах проверяются точные физические значения (60/12 и 12/2,4 см) и число нарушений. Укорачивание до 0,01 добавляет новое нарушение длины только у старых данных: у v1 короткая стена уже была нарушением и считается унаследованной. Это прямо проверяет «наследуемые нарушения в одном масштабе». В Python тот же кейс проходит до и после `normalize_pair`, затем через повторный `normalize_pair` (идемпотентность) и через `prepare_preview`/`prepare_apply` дважды, то есть с повторным импортом. В TS фикстура проверяется только на сырых данных, после адаптации на этой стороне не проверяется (см. улучшения).\n\nОснование: test/fixtures/1856-junction-source-coordinates.json; tests_backend/test_junction_limits.py (test_source_coordinate_limits_survive_migration_and_resave, …_import_preview_and_apply, …_refuse_malformed_input); test/junction-limits.test.mjs:25-58\n\n### Харнесс TS/Python\n\nЗамечание из ревью ТЗ устранено. Узловой скрипт вызывает `junctionLimitViolations({spaces:[space]}, id, segments, null)`, а Python — `space_violations(space)`. Обе стороны сами определяют масштаб по сырым `coordinate_version`/`cell_cm`, поэтому расхождение 1↔5 теперь ловится. Для старых 15 сценариев с `cell_cm: 5` на уровне файла TS снова получает правильный масштаб, а не unitsPerCm=5. Харнесс сравнивает только набор правил, а точные сантиметры проверяют отдельные тесты на каждой стороне. Для этой задачи такого разделения достаточно.\n\nОснование: tests_backend/junction_parity.py:24-39, 135-161; scripts/mutation-registry.mjs:8829-8830 (единственный текущий потребитель харнесса)\n\n### Ошибки и отказ на границе\n\nШтатные пути записи ведут себя правильно. `guard_coordinate_write` и `CONFIG_SCHEMA` (`coordinate_version: vol.All(int, 1)`, требование `cell_cm == 1`) отклоняют противоречивые v1 до вызова `validate_junction_limits`, поэтому новый `ValueError` в `space_violations` служит только второй линией защиты. В редакторе кандидат с некорректными метаданными в `_junctionLimitsIntroduced` и в предпросмотре resize получает `check_failed`. Некорректная базовая линия на клиенте разрешает запись, как и раньше (`return []`). В Python на стороне previous симметрии нет: `space_violation_counts(previous_spaces)` и `removes_only_limit_segments` пробросят `ValueError`, который в `plan_commands` не входит в список перехватываемых исключений. Это противоречит правилу из docstring `_migrated_spaces` («an unprovable inheritance is no reason to block an unrelated write»). Достижимость: после `async_migrate_scale` хранилище в v1 с `cell_cm: 1`, а при сбое миграции команды закрыты через `coordinate_recovery`. Поэтому это гипотетический случай, а не установленный дефект.\n\nОснование: custom_components/houseplan/core/plan_commands.py:440-486, 572, 600-627, 859-901; custom_components/houseplan/core/validation.py:2237-2238, 2321; custom_components/houseplan/core/junction_limits.py:398-407, 437-442, 494; src/houseplan-editor-runtime.ts:2312-2343, 3623-3634, 3727-3730\n\n### Перевод редакторов и рендереров на фиксированный кадр\n\nКаждую замену я сверил по формулам для v1. `viewCoordinateBasis(v1).sceneUnitsPerCm` = RENDER_UNITS_PER_CM, а `canonicalToScene` = 1, поэтому `wall-side-dimension-geometry`, `wall-node-preview` (pad в PLAN_UNITS_PER_CM = RENDER/1000) и штриховка дают прежние числа. Для мансардных окон `sourceRenderUnitsPerCm(v1)·78/1000` = 78/240 = `planLengthFromCm(78)`. Для 3D раньше было `GRID_PITCH/1` = 1000/240, теперь RENDER_UNITS_PER_CM — то же значение. `openingFaceNormal` перешёл на `sourceRenderUnitsPerCm` с той же семантикой старых данных. Ключи кэшей (`masonry`, `WallDimensionGeometry`) больше не содержат масштаб, и это корректно, раз он стал константой. Сводная площадь теперь берёт `_renderCfg` (адаптированный View), а не сырой `_serverCfg`. Это убирает рассинхрон с `_model`, построенной по адаптированным данным. Асинхронная ветка `_prepareSummaryFloorArea` уже работала с `_viewPlanPair.config`.\n\nОснование: src/roof-windows.ts (defaultAt, move.size, field); src/wall-node-preview.ts:43-100, 142-170; src/wall-side-dimension-geometry.ts:90-140; src/plan-3d-world.ts:1694; src/lab-models.ts:386-470; src/opening-orientation.ts:32-37; src/summary-panel-runtime-loaded.ts:940-955; src/houseplan-card.ts:3429-3434\n\n### Разделение подготовки геометрии на исходный и фиксированный кадр\n\nУдачное решение, его стоит сохранить. Раньше любой вызов `prepareSpacePhysicalGeometryInputs` молча читал масштаб сырого пространства. Теперь интерактивные и View-пути получают фиксированный кадр, а исходный кадр доступен только через явно названный `prepareSourcePhysicalGeometryInputs`. Его используют Optimize и архивная проверка контактов, где сравниваются старые позиции с кладкой того же кадра. Ключ кэша `contactFloor` включает признак source, поэтому записи с исходным и фиксированным кадром не путаются. Граница стала видна в коде и в реестре исключений, а не только в комментарии.\n\nОснование: src/plan-geometry-preflight.ts:293-325, 365; src/device-contact-floor.ts:12-30; scripts/coordinate-unit-exceptions.json (prepareSourcePhysicalGeometryInputs)\n\n### Сканер и реестр исключений\n\nСканер стал строже: в резолверы добавлены `validatedSourcePlanSpanCm` и `validatedSourceCoordinateFactor`. Записи без `count` по умолчанию разрешают ровно одно срабатывание (`entry.count ?? 1`), так что неограниченного допуска нет. Записи для всего модуля не добавлены. Новый отрицательный тест показывает, что передача строгого фактора через псевдоним и объект-проекцию в функции вне именованного адаптера даёт отказ. Мутанты бывшего `grid-scale` перенесены на общий декодер и защищены тестами `view-coordinate-basis.test.mjs`: мутант с умолчанием 1 вместо 5 должен падать. Числа 1505 → 205 и 431 → 95 взяты из отчёта S6, сам я их не пересчитывал.\n\nОснование: scripts/coordinate-unit-guard.mjs:11-16, 210-226; scripts/coordinate-unit-exceptions.json; test/coordinate-unit-boundaries.test.mjs:233-252; scripts/mutation-registry.mjs (grid-scale-visual-factor-constant/inverted, grid-scale-legacy-fallback-one)\n\n### Сверка с улучшениями ревью ТЗ\n\nУчтено:\n- харнесс исправлен и переведён на функции уровня пространства;\n- граница выбрана: валидатор остаётся именованной границей совместимости через общий декодер, исключение описано с причиной и тестом;\n- некорректные случаи (версии 2/true/null, v1 с `cell_cm: 5`, `cell_cm` 0/\"5\"/null) добавлены с одинаковым отказом на обеих сторонах;\n- тест `test_centimetre_wall_length_is_independent_of_legacy_shadow`, закреплявший молчаливое принятие v1 с `cell_cm: 5`, заменён тестом на отказ.\n\nСтарый комментарий с обоснованием `legacy_default=1` удалён, новое правило описано в `CONFIG-COMPATIBILITY.md`. Отдельно довод 722dcd1 там не опровергается, но после удаления комментария возвращать единицу больше не на что опереться.\n\nОснование: git diff tests_backend/test_junction_limits.py; docs/CONFIG-COMPATIBILITY.md:383-392\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Согласовать поведение Python и TS при некорректной базовой линии. Сейчас TS `_junctionLimitsIntroduced` при ошибке базовой линии разрешает запись (`return []`), а `removesOnlySourceLimitSegments` возвращает false. В Python `space_violation_counts(previous_spaces)` и `removes_only_limit_segments(previous, …)` пробрасывают `ValueError`, который в `plan_commands` не перехватывается и даёт общую ошибку команды вместо ожидаемого поведения. Можно перехватывать `ValueError` для previous (считать нарушения базовой линии пустыми, а в `removes_only_limit_segments` возвращать False) или явно записать в docstring, что сервер отказывает закрыто. Польза: правило docstring `_migrated_spaces` и клиент снова совпадают. Цена — несколько строк и один тест на previous с `coordinate_version: 2`. Сейчас этот путь недостижим из-за миграции и `coordinate_recovery`.\n- Добавить в `test/junction-limits.test.mjs` проверку общей фикстуры после адаптации на стороне TS. Нужно прогнать пространство через `projectViewPlanPair` (или клиентский эквивалент нормализации) и убедиться, что `junctionLimitViolations` даёт те же 60/12 и 12/2,4 см. Тогда AC1 «до и после преобразования» будет проверен симметрично, а не только на Python. Это защитит от двойного применения масштаба при адаптации на клиенте. Цена — один цикл в существующем тесте.\n- Включить `python3 -m tests_backend.junction_parity` (после `tsc -p tsconfig.junction-parity.json`) в обычный набор проверок задач, которые меняют `junction-limits.ts`, `junction_limits.py` или декодеры координат. Сейчас харнесс вызывается только из guard мутанта `junction-limit-ts-python-parity-drift`, и реальное расхождение обнаружится только при запуске мутационной проверки. Цена — один шаг сборки узкого tsconfig.\n\n## Границы анализа\n\nСборку, тесты, сканер и мутационную проверку я не запускал. Все выводы о вычислениях сделаны по чтению исходников. Использованы результаты S6 из квитанции `20261220T081129132-0cf87568` (status passed, материал `4cd5c9e29f`) и заявления исполнителя: 99/99 шагов, 446 Node / 832 pytest, ruff/mypy, мутации порога и масштаба архивной проекции, 7 браузерных прогонов и проверки хранилища. Я не перепроверял ни их, ни числа сканера (1505 → 205, 431 → 95), ни сквозную приёмку #1846 на dev (AC5).\n\nСгенерированные артефакты конвертера (`scripts/sh3d-convert/dist/index.html`, `*.generated.mjs`) не разбирались: diff усечён, а соответствие исходникам заявлено S6. Изменения smoke-скриптов (`smoke_wall_node_move`, `smoke_wall_side_dimensions`, `smoke_model_floor_paint_depth`, `smoke_stock_physical_shadows`, `smoke_plan_3d_catalog_texture_batches`) просмотрены только на согласованность с переходом на фиксированный кадр (адаптация фикстур через `projectViewPlanPair`, `coordinate_api: 1`, деление на `RENDER_UNITS_PER_CM`). Пиксельные проверки не оценивались. Файл исключений просмотрен в части изменённых записей, а не построчно для всех 95. `backdrop-frame-gesture.ts`, `device-contact-maintenance.ts` и `view-coordinate-basis` тесты отдельно не читались.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 2fe2b53c76e06d57c2c9905d37c571a80be13f83 → 4cd5c9e29ffdaebb7b9995811c6525b791151d1d\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1856, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nМатериал [`4cd5c9e29f`](https://github.com/Matysh/houseplan-card/commit/4cd5c9e29ffdaebb7b9995811c6525b791151d1d) поверх `2fe2b53c76` с #1853, #1854 и #1855 в dev.\n\n- Общая фикстура подтверждает 60 см для исторических данных (поля нет или явно 5) и 12 см для v1 (поля нет или явно 1). Для тех же данных сравниваются расстояния между узлами и результат проверки кандидата до записи. Проверены семь неподдерживаемых или противоречивых вариантов. При удалении стены исключение для сохранившегося короткого участка применяется только после доказательства сохранности координат, стен и объявленной системы.\n- Ввод размеров мансардного окна, размерные линии, предпросмотр узла, редактирование подложки, сводная площадь, контактные контуры и 3D-модели используют фиксированные сантиметровые преобразования. Для Optimize и архивных проверок исходные координаты подаются через именованные адаптеры. View и валидатор стыков используют общий строгий декодер исходных данных.\n- Один сканер с одинаковыми настройками дал 1505 → 205 срабатываний в 91 → 32 файлах. Точный список содержит 95 записей. TypeScript 1332 → 110, Python 93 → 94, конвертеры 80 → 1. Единственная находка в конвертерах — совместимое поле `cell_cm: 1` в записываемом документе. [Исключения с причинами](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/scripts/coordinate-unit-exceptions.json)\n- Локальный полный S6 на этом материале прошёл 99 из 99 шагов, зафиксировано 1 522 кейса и 22 шага без отдельного счётчика. Адресный набор дал 446 тестов Node и 832 тестов pytest. Ruff и mypy прошли. Сборка автономного конвертера совпадает с исходниками.\n- Проверка мутаций поймала дрейф порога TypeScript/Python и три подмены масштаба архивной проекции. Браузерные фикстуры размеров и WebGL обновлены на тот же физический размер в принятом формате. Проверки нативных размеров, группировки моделей, теней и глубины заливки проходят.\n- Сквозные сценарии дополнили результаты предшественников. На точном кандидате прошли семь дополнительных браузерных прогонов: сравнение 2D и 3D при DPR 1 и 2, вращение в редакторах, экспорт PDF, кэш 3D, восстановление и сводка. Проверки хранилища охватили чистую установку, прерванную миграцию, восстановление источника и повторное открытие полного архива и отдельного пространства. [Конвертеры #1853](https://github.com/Matysh/houseplan-card/issues/1853#issuecomment-7881623902) · [Редакторы #1854](https://github.com/Matysh/houseplan-card/issues/1854#issuecomment-7882024806) · [View #1855](https://github.com/Matysh/houseplan-card/issues/1855#issuecomment-7882886446)\n```\n\n</details>\n",
-        "createdAt": "2026-12-20T08:17:46.904Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1856,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1856",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "Материал [`4cd5c9e29f`](https://github.com/Matysh/houseplan-card/commit/4cd5c9e29ffdaebb7b9995811c6525b791151d1d) поверх `2fe2b53c76` с #1853, #1854 и #1855 в dev.\n\n- Общая фикстура подтверждает 60 см для исторических данных (поля нет или явно 5) и 12 см для v1 (поля нет или явно 1). Для тех же данных сравниваются расстояния между узлами и результат проверки кандидата до записи. Проверены семь неподдерживаемых или противоречивых вариантов. При удалении стены исключение для сохранившегося короткого участка применяется только после доказательства сохранности координат, стен и объявленной системы.\n- Ввод размеров мансардного окна, размерные линии, предпросмотр узла, редактирование подложки, сводная площадь, контактные контуры и 3D-модели используют фиксированные сантиметровые преобразования. Для Optimize и архивных проверок исходные координаты подаются через именованные адаптеры. View и валидатор стыков используют общий строгий декодер исходных данных.\n- Один сканер с одинаковыми настройками дал 1505 → 205 срабатываний в 91 → 32 файлах. Точный список содержит 95 записей. TypeScript 1332 → 110, Python 93 → 94, конвертеры 80 → 1. Единственная находка в конвертерах — совместимое поле `cell_cm: 1` в записываемом документе. [Исключения с причинами](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/scripts/coordinate-unit-exceptions.json)\n- Локальный полный S6 на этом материале прошёл 99 из 99 шагов, зафиксировано 1 522 кейса и 22 шага без отдельного счётчика. Адресный набор дал 446 тестов Node и 832 тестов pytest. Ruff и mypy прошли. Сборка автономного конвертера совпадает с исходниками.\n- Проверка мутаций поймала дрейф порога TypeScript/Python и три подмены масштаба архивной проекции. Браузерные фикстуры размеров и WebGL обновлены на тот же физический размер в принятом формате. Проверки нативных размеров, группировки моделей, теней и глубины заливки проходят.\n- Сквозные сценарии дополнили результаты предшественников. На точном кандидате прошли семь дополнительных браузерных прогонов: сравнение 2D и 3D при DPR 1 и 2, вращение в редакторах, экспорт PDF, кэш 3D, восстановление и сводка. Проверки хранилища охватили чистую установку, прерванную миграцию, восстановление источника и повторное открытие полного архива и отдельного пространства. [Конвертеры #1853](https://github.com/Matysh/houseplan-card/issues/1853#issuecomment-7881623902) · [Редакторы #1854](https://github.com/Matysh/houseplan-card/issues/1854#issuecomment-7882024806) · [View #1855](https://github.com/Matysh/houseplan-card/issues/1855#issuecomment-7882886446)"
-        },
-        "artifactId": 17355447376,
-        "runId": 50600433597,
-        "runAttempt": 1,
-        "completedAt": "2026-12-20T08:17:52Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50600433597",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "2fe2b53c76e06d57c2c9905d37c571a80be13f83"
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -8646,92 +8447,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1856,
-    "worker": "finish",
-    "token": "1080:finish:a0965cb6-5c2e-4996-8d47-063dcbd866f8:finish:1:admit",
-    "fence": 1080,
-    "materialSha": "4cd5c9e29ffdaebb7b9995811c6525b791151d1d",
-    "expectedBase": "2fe2b53c76e06d57c2c9905d37c571a80be13f83",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797754143252,
-    "expiresAt": 1797758299066,
-    "patchId": "5985b4c12c356814e6275584095c2aa0748a5a91",
-    "reviewRequest": "review:1856:1:5985b4c12c356814e6275584095c2aa0748a5a91:2fe2b53c76e06d57c2c9905d37c571a80be13f83"
-  },
+  "active": null,
   "events": {
-    "github:50586237175:1:label:spec-request": {
-      "digest": "231ddbdb744831e1a18069d3c2db1e1288c3964f1659f498fbdf01e25951ed45",
-      "issue": 1856
-    },
-    "github:50586794375:1:spec:1856:spec-presentation": {
-      "digest": "d2bdf6647dfcf479b2d07a2eecbc221f16d8ed03e786166a5725889c97e3e90c",
-      "issue": 1856
-    },
-    "github:50586794375:1:spec:1856:spec-complete": {
-      "digest": "59f1c551896d0c66e649c086ef76e0266b73d51029b9f4d743dcc03e41ae34f1",
-      "issue": 1856
-    },
-    "github:50586794375:1:spec:1856:spec-label": {
-      "digest": "10cf975f734dac20e562d3eb1c1516dd6e534aed12118ba11cd4606258857cb6",
-      "issue": 1856
-    },
-    "github:50586794375:1:completions:report:783c7b4837ca14b8184811deda40eb768f58e2cae671dfd7d75821898ffc027a": {
-      "digest": "b919269380eedad819dc69f489c125dc223d66170aaef4a27818db57a04c142f",
-      "issue": 1856
-    },
-    "finish:a0965cb6-5c2e-4996-8d47-063dcbd866f8:finish:2:synchronized": {
-      "digest": "6f84abcd8acdff78e15950c6341db5c9b958914cd28e0528109e6ee91b1c2b9d",
-      "issue": 1856
-    },
-    "github:50600108280:1:completions:message:43bf80039d0cf1a2e1f6ad782b24c787718de072f8431854dbd926d121c23162": {
-      "digest": "fa99255b3f7507a6a6b45aa259029d48fcd3353c98d5322fae14780ffc85e657",
-      "issue": 1856
-    },
-    "github:50600108280:1:completions:message:c9c6ff58c62e432f9f565436d2ebaff1d3c5c343b3bb82277b3b2cd501d70556": {
-      "digest": "b69f6c484c6deae91d3672b60b444085937095280c60cbbcd05b40f1f5536203",
-      "issue": 1856
-    },
-    "github:50600108280:1:completions:message:164c17673b714daf0eec4dfb975fce0b278d30deafdf40c3f6131d9f986214ef": {
-      "digest": "79983a86418062529088291d854bbbcc053501b9130c13453a2087737740411e",
-      "issue": 1856
-    },
-    "finish:b460dd81-2847-489d-9b9e-0c89b6d3670b": {
-      "digest": "70d9dbb10fe1835dcfbfc0972099f0e7fea3f15e1f1abbd016595cc6087e8a2a",
-      "issue": 1856
-    },
-    "finish:a0965cb6-5c2e-4996-8d47-063dcbd866f8:finish:3:automation-pending": {
-      "digest": "41d0f7b018f4dc8462d8bcf8deea49b68ccbc02fc9fc7c114b4306e860f7c518",
-      "issue": 1856
-    },
-    "finish:58e89708-9406-4f15-8ef6-b3c402e8071b": {
-      "digest": "3d00920f869b687ace878ebe7b442d44a50c5af0afaef90760c45681f3284470",
-      "issue": 1856
-    },
-    "finish:a0965cb6-5c2e-4996-8d47-063dcbd866f8:finish:4:s6-label": {
-      "digest": "492c4662284e463718e9d3d1a209a990ed7e69c9b240674d9a15de8b073ff264",
-      "issue": 1856
-    },
-    "finish:a0965cb6-5c2e-4996-8d47-063dcbd866f8:finish:5:review-requested": {
-      "digest": "502841baa2012e04ae5a3e97c8be89e6014f3eaa5374c27974ddc6f76a254479",
-      "issue": 1856
-    },
-    "github:50600398723:1:tick:0:review-retry": {
-      "digest": "6a8e8b58d466546018510b210d2025e6e9debd6b4b7fc6c0d472cce6f57c5473",
-      "issue": 1856
-    },
-    "github:50600398723:1:completions:message:7898766236a26330c9e3d99f1b563043d52e8efa6c8869534da7272fa852df50": {
-      "digest": "7fe93df9e6b54d08b96496badfeecdcb1fba5f08ea8eab09d37df334f6262711",
-      "issue": 1856
-    },
-    "github:50600970328:1:tick:0:review-presentation": {
-      "digest": "22c0f181dc0855e796805c75ce806a53f3786d19e801636098874d6438155612",
-      "issue": 1856
-    },
-    "github:50600970328:1:tick:0:review-complete": {
-      "digest": "e89ed31c720da8917789ef3cc493dd3b6844a45302017de1e918d6aece58ed49",
-      "issue": 1856
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8758,65 +8475,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:a0965cb6-5c2e-4996-8d47-063dcbd866f8": {
-      "digest": "2e28661e023a284399f86ef712f2b646229f6d60e85c6dbd76513a17659ff92c",
-      "issue": 1856,
-      "message": {
-        "kind": "queued",
-        "issue": 1856,
-        "at": 1797754138108,
-        "entry": 1,
-        "track": "ask",
-        "layer": "product",
-        "materialSha": "4cd5c9e29ffdaebb7b9995811c6525b791151d1d",
-        "delivered": true
-      }
-    },
-    "finish:a0965cb6-5c2e-4996-8d47-063dcbd866f8:finish:1:admit": {
-      "digest": "a2716678a9f44b917f9cc2dbb9fed0900c128f2dabfe35c3381cf3775621804f",
-      "issue": 1856,
-      "message": {
-        "kind": "admitted",
-        "issue": 1856,
-        "at": 1797754143252,
-        "entry": 1,
-        "track": "ask",
-        "layer": "product",
-        "materialSha": "4cd5c9e29ffdaebb7b9995811c6525b791151d1d",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:a0965cb6-5c2e-4996-8d47-063dcbd866f8:finish:4:s6-complete": {
-      "digest": "94f61ed8dbd27545c0c0e66da37909e74d3b66689eea8ccf8041f81bfad9b05a",
-      "issue": 1856,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1856,
-        "at": 1797754308312,
-        "entry": 1,
-        "track": "ask",
-        "layer": "product",
-        "materialSha": "4cd5c9e29ffdaebb7b9995811c6525b791151d1d",
-        "phase": "review",
-        "evidence": {
-          "id": "20261220T081129132-0cf87568",
-          "name": "Тесты для задачи #1856 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1856-coordinates/.git/process-next/runs/20261220T081129132-0cf87568/report.json",
-          "materialSha": "4cd5c9e29ffdaebb7b9995811c6525b791151d1d",
-          "status": "passed",
-          "finishedAt": "2026-12-20T08:11:46.902Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "Материал [`4cd5c9e29f`](https://github.com/Matysh/houseplan-card/commit/4cd5c9e29ffdaebb7b9995811c6525b791151d1d) поверх `2fe2b53c76` с #1853, #1854 и #1855 в dev.\n\n- Общая фикстура подтверждает 60 см для исторических данных (поля нет или явно 5) и 12 см для v1 (поля нет или явно 1). Для тех же данных сравниваются расстояния между узлами и результат проверки кандидата до записи. Проверены семь неподдерживаемых или противоречивых вариантов. При удалении стены исключение для сохранившегося короткого участка применяется только после доказательства сохранности координат, стен и объявленной системы.\n- Ввод размеров мансардного окна, размерные линии, предпросмотр узла, редактирование подложки, сводная площадь, контактные контуры и 3D-модели используют фиксированные сантиметровые преобразования. Для Optimize и архивных проверок исходные координаты подаются через именованные адаптеры. View и валидатор стыков используют общий строгий декодер исходных данных.\n- Один сканер с одинаковыми настройками дал 1505 → 205 срабатываний в 91 → 32 файлах. Точный список содержит 95 записей. TypeScript 1332 → 110, Python 93 → 94, конвертеры 80 → 1. Единственная находка в конвертерах — совместимое поле `cell_cm: 1` в записываемом документе. [Исключения с причинами](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/scripts/coordinate-unit-exceptions.json)\n- Локальный полный S6 на этом материале прошёл 99 из 99 шагов, зафиксировано 1 522 кейса и 22 шага без отдельного счётчика. Адресный набор дал 446 тестов Node и 832 тестов pytest. Ruff и mypy прошли. Сборка автономного конвертера совпадает с исходниками.\n- Проверка мутаций поймала дрейф порога TypeScript/Python и три подмены масштаба архивной проекции. Браузерные фикстуры размеров и WebGL обновлены на тот же физический размер в принятом формате. Проверки нативных размеров, группировки моделей, теней и глубины заливки проходят.\n- Сквозные сценарии дополнили результаты предшественников. На точном кандидате прошли семь дополнительных браузерных прогонов: сравнение 2D и 3D при DPR 1 и 2, вращение в редакторах, экспорт PDF, кэш 3D, восстановление и сводка. Проверки хранилища охватили чистую установку, прерванную миграцию, восстановление источника и повторное открытие полного архива и отдельного пространства. [Конвертеры #1853](https://github.com/Matysh/houseplan-card/issues/1853#issuecomment-7881623902) · [Редакторы #1854](https://github.com/Matysh/houseplan-card/issues/1854#issuecomment-7882024806) · [View #1855](https://github.com/Matysh/houseplan-card/issues/1855#issuecomment-7882886446)\n\n<details>\n<summary>Остатки проверки по функциям и тестам</summary>\n\nПричина и разрешённое число срабатываний зафиксированы у каждого правила в файле исключений. В таблице приведены функции, где остаётся совместимость, и проверки соответствующих путей.\n\n| Файл | Именованные функции | Проверки |\n| --- | --- | --- |\n| [output.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/scripts/sh3d-convert/output.mjs) | `currentCoordinateSpace` | [converter-output.test.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/test/converter-output.test.mjs), [plan-converter.test.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/test/plan-converter.test.mjs) |\n| [archive_conformance.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/custom_components/houseplan/core/archive_conformance.py) | `run_archives` | [test_core_archive_compatibility.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_core_archive_compatibility.py) |\n| [config_migrations.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/custom_components/houseplan/core/config_migrations.py) | `_scalars_v1` | [test_config_migrations.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_config_migrations.py), [test_coordinate_scale_migration.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_coordinate_scale_migration.py) |\n| [coordinate_units.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/custom_components/houseplan/core/coordinate_units.py) | `coordinate_cm`, `migration_cell_cm`, `source_plan_span_cm` | [test_coordinate_scale_migration.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_coordinate_scale_migration.py), [test_junction_parity.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_junction_parity.py) |\n| [geometry_migration.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/custom_components/houseplan/core/geometry_migration.py) | `migrate_space` | [test_coordinate_scale_migration.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_coordinate_scale_migration.py) |\n| [graph_write.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/custom_components/houseplan/core/graph_write.py) | `normalize_graph_config` | [test_graph_write.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_graph_write.py), [test_coordinate_scale_migration.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_coordinate_scale_migration.py) |\n| [import_export.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/custom_components/houseplan/core/import_export.py) | `parse_document` | [test_ha_import_export.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_ha_import_export.py), [test_opening_features.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_opening_features.py) |\n| [junction_limits.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/custom_components/houseplan/core/junction_limits.py) | `removes_only_limit_segments`, `space_violations` | [test_junction_limits.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_junction_limits.py), [test_junction_parity.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_junction_parity.py) |\n| [opening_features.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/custom_components/houseplan/core/opening_features.py) | `guard_opening_features_write.rows` | [test_opening_features.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_opening_features.py) |\n| [plan_graph_exact.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/custom_components/houseplan/core/plan_graph_exact.py) | `normalization_radius` | [test_plan_graph_scale_structure.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_plan_graph_scale_structure.py) |\n| [plan_graph_migration.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/custom_components/houseplan/core/plan_graph_migration.py) | `migrate_graph_space`, `migrate_graph_space.run` | [test_plan_graph_migration.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_plan_graph_migration.py), [test_plan_graph_scale_structure.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_plan_graph_scale_structure.py) |\n| [portable_recovery.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/custom_components/houseplan/core/portable_recovery.py) | `radar_spatial_problem` | [test_ha_import_export.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_ha_import_export.py), [test_radar_validation.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_radar_validation.py) |\n| [radar_validation.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/custom_components/houseplan/core/radar_validation.py) | `_validate_radar` | [test_radar_validation.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_radar_validation.py) |\n| [roof_windows.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/custom_components/houseplan/core/roof_windows.py) | `validate_roof_window_edits` | [test_roof_windows.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_roof_windows.py) |\n| [scale_extras.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/custom_components/houseplan/core/scale_extras.py) | `_legacy_style`, `scale_marker_extras` | [test_coordinate_scale_extras.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_coordinate_scale_extras.py) |\n| [scale_migration.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/custom_components/houseplan/core/scale_migration.py) | `_factor`, `guard_coordinate_write` | [test_coordinate_scale_migration.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_coordinate_scale_migration.py), [test_ha_config_migrations.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_ha_config_migrations.py) |\n| [validation.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/custom_components/houseplan/core/validation.py) | `_space_geometry_invariants`, `validate_partition_opening_hosts` | [test_opening_features.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_opening_features.py), [test_ha_import_export.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_ha_import_export.py) |\n| [radar.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/custom_components/houseplan/radar.py) | `RadarCoordinator._build_frame` | [test_ha_radar.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_ha_radar.py), [test_ha_radar_websocket.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_ha_radar_websocket.py) |\n| [store.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/custom_components/houseplan/store.py) | `async_migrate_scale` | [test_ha_config_migrations.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_ha_config_migrations.py), [test_coordinate_scale_migration.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_coordinate_scale_migration.py) |\n| [device-contact-maintenance.ts](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/src/device-contact-maintenance.ts) | `contactPositionExceptions` | [device-contact-maintenance.test.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/test/device-contact-maintenance.test.mjs) |\n| [floor-cache-key.ts](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/src/floor-cache-key.ts) | `cacheSpaceCoordinates` | [view-coordinate-basis.test.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/test/view-coordinate-basis.test.mjs), [floor-cache-runtime.test.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/test/floor-cache-runtime.test.mjs) |\n| [junction-limits.ts](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/src/junction-limits.ts) | `junctionLimitViolations`, `removesOnlySourceLimitSegments` | [junction-limits.test.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/test/junction-limits.test.mjs), [test_junction_parity.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_junction_parity.py) |\n| [opening-orientation.ts](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/src/opening-orientation.ts) | `openingFaceNormal` | [opening-features.test.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/test/opening-features.test.mjs), [test_opening_orientation.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_opening_orientation.py) |\n| [pdf-scene.ts](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/src/pdf/pdf-scene.ts) | `canonicalPdfScene` | [pdf-scene.test.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/test/pdf-scene.test.mjs), [smoke_pdf_export.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/demo/smoke_pdf_export.mjs) |\n| [physical-coordinates.ts](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/src/physical-coordinates.ts) | `centimetresPerCell`, `sourcePlanSpanCm`, `sourceRenderUnitsPerCm`, `validatedSourceCoordinateFactor`, `validatedSourcePlanSpanCm` | [physical-coordinates.test.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/test/physical-coordinates.test.mjs), [test_junction_parity.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_junction_parity.py), [view-coordinate-basis.test.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/test/view-coordinate-basis.test.mjs) |\n| [plan-exact.ts](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/src/plan-exact.ts) | `migrationMicroRadius` | [plan-graph-core.test.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/test/plan-graph-core.test.mjs), [test_plan_graph_scale_structure.py](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/tests_backend/test_plan_graph_scale_structure.py) |\n| [plan-geometry-preflight.ts](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/src/plan-geometry-preflight.ts) | `prepareSourcePhysicalGeometryInputs`, `spacePhysicalGeometryFingerprint` | [plan-geometry-preflight.test.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/test/plan-geometry-preflight.test.mjs), [preflight-diagnostic-abi.test.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/test/preflight-diagnostic-abi.test.mjs), [device-contact-maintenance.test.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/test/device-contact-maintenance.test.mjs) |\n| [plan-graph.ts](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/src/plan-graph.ts) | `migrateGraphSpace`, `migrateGraphSpace.run`, `migrateGraphSpace.run.bucket`, `migrateGraphSpace.run.compatible`, `migrateGraphSpace.run.contactBounds`, `migrateGraphSpace.run.eligible`, `migrateGraphSpace.run.interval` | [plan-graph-core.test.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/test/plan-graph-core.test.mjs), [plan-graph-optimize.test.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/test/plan-graph-optimize.test.mjs) |\n| [plan-optimizer.ts](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/src/plan-optimizer.ts) | `migrateLosslessly`, `optimizePlanDraft` | [plan-optimizer.test.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/test/plan-optimizer.test.mjs), [graph-dependent-optimize.test.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/test/graph-dependent-optimize.test.mjs) |\n| [radar-editor.ts](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/src/radar-editor.ts) | `radarConfigFromDraft` | [radar-editor.test.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/test/radar-editor.test.mjs), [radar-setup.test.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/test/radar-setup.test.mjs) |\n| [resize-atom-projection.ts](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/src/resize-atom-projection.ts) | `projectResizeStoredAtoms` | [resize-atom-projection.test.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/test/resize-atom-projection.test.mjs) |\n| [view-source-coordinates.ts](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/src/view-source-coordinates.ts) | `sourceFactor` | [view-coordinate-basis.test.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/test/view-coordinate-basis.test.mjs), [summary-panel-area-memo.test.mjs](https://github.com/Matysh/houseplan-card/blob/4cd5c9e29ffdaebb7b9995811c6525b791151d1d/test/summary-panel-area-memo.test.mjs) |\n\n</details>",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
