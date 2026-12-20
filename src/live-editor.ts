@@ -12,6 +12,7 @@ interface LiveEditorState {
   waiters: { revision: number; resolve: () => void }[];
   hidden: HTMLElement[];
   transparent: HTMLElement[];
+  paperTarget?: SVGElement;
 }
 
 interface LiveEditorHost {
@@ -166,6 +167,12 @@ const restore = (state: LiveEditorState): void => {
   state.transparent.length = 0;
 };
 
+function releaseLivePaper(state: LiveEditorState): void {
+  const target = state.paperTarget;
+  state.paperTarget = undefined;
+  if (target) render(nothing, target);
+}
+
 
 export const physicalOpeningIds = (
   drag: { kind: string; id: string; moved: boolean } | null | undefined, openings: readonly RenderOpening[],
@@ -302,11 +309,13 @@ export function paintHouseplanEditor(value: object): void {
   if (!target) return;
   // Keep the white sheet at its ordinary depth. Moving it to the gesture
   // overlay would cover the grid, backdrop and other already-painted ink.
-  const paperTarget = root.querySelector<SVGElement>('[data-hp-live-resize-paper]');
+  const paperTarget = host._mode === 'plan' && host._resize?.dragging && host._resize.preview
+    ? root.querySelector<SVGElement>('[data-hp-live-resize-paper]') : null;
+  if (state.paperTarget && state.paperTarget !== paperTarget) releaseLivePaper(state);
   if (paperTarget) {
-    const active = host._mode === 'plan' && !!host._resize?.dragging && !!host._resize.preview;
-    render(active ? host._renderLiveResizePaper() : nothing, paperTarget);
-    if (active) makeTransparent(state, root, '.hp-paper-editor-ink');
+    render(host._renderLiveResizePaper(), paperTarget);
+    state.paperTarget = paperTarget;
+    makeTransparent(state, root, '.hp-paper-editor-ink');
   }
   // #521: the settled copy of the guides layer goes transparent for the whole
   // gesture, in every editor mode — plan mode already did it for its markup
@@ -430,8 +439,7 @@ export function commitHouseplanEditor(value: object, restoredDeviceId?: string):
   if (target) render(nothing, target);
   const stairsTarget = host.renderRoot?.querySelector<SVGElement>('[data-hp-live-stairs]');
   if (stairsTarget) render(nothing, stairsTarget);
-  const paperTarget = host.renderRoot?.querySelector<SVGElement>('[data-hp-live-resize-paper]');
-  if (paperTarget) render(nothing, paperTarget);
+  releaseLivePaper(state);
   const htmlTarget = (host.renderRoot as ParentNode | undefined)
     ?.querySelector<HTMLElement>('[data-hp-live-editor-html]');
   if (htmlTarget) {
@@ -447,8 +455,7 @@ export function disposeHouseplanEditor(host: object): void {
   if (!state) return;
   if (state.raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(state.raf);
   restore(state);
-  const paperTarget = (host as LiveEditorHost).renderRoot?.querySelector<SVGElement>('[data-hp-live-resize-paper]');
-  if (paperTarget) render(nothing, paperTarget);
+  releaseLivePaper(state);
   finishRevision(state, state.requestedRevision);
   states.delete(host);
 }
