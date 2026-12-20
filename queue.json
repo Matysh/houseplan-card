@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48187,
+  "revision": 48188,
   "nextTicket": 1120,
   "nextFence": 1120,
   "tasks": {
@@ -7983,13 +7983,23 @@
       "ownerDecision": null,
       "ticket": 1119,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797784619126,
       "reviewEntry": 1,
       "patchId": "8e9fccf5ed4d03a7a13e34ecd6637da769d03c42",
       "changedFiles": [
         "tests_backend/test_ha_import_opening_repair.py"
-      ]
+      ],
+      "s6": {
+        "id": "20261220T163716282-0457f08c",
+        "name": "Тесты для задачи #1888 (перед ревью)",
+        "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T163716282-0457f08c/report.json",
+        "materialSha": "baa6a0cad569dad886ce8d4eff4f0f646eb39d2c",
+        "status": "passed",
+        "finishedAt": "2026-12-20T16:38:15.082Z",
+        "execution": "wsl",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -8945,9 +8955,9 @@
     "fence": 1119,
     "materialSha": "baa6a0cad569dad886ce8d4eff4f0f646eb39d2c",
     "expectedBase": "e760f083ca7cc01b9bf56a1ae79b4cd2597c01b9",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797784623754,
-    "expiresAt": 1797784972665,
+    "expiresAt": 1797788296066,
     "patchId": "8e9fccf5ed4d03a7a13e34ecd6637da769d03c42"
   },
   "events": {
@@ -9025,6 +9035,35 @@
         "layer": "product",
         "materialSha": "baa6a0cad569dad886ce8d4eff4f0f646eb39d2c",
         "phase": "sync"
+      }
+    },
+    "finish:5243f7f5-56ad-4740-8ecb-054a7b966b52:finish:3:s6-complete": {
+      "digest": "3e5cf03986354e4eb8d095570419ffd3e1d84f5bae61e38251b5acccae043356",
+      "issue": 1888,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1888,
+        "at": 1797784696066,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "baa6a0cad569dad886ce8d4eff4f0f646eb39d2c",
+        "phase": "review",
+        "evidence": {
+          "id": "20261220T163716282-0457f08c",
+          "name": "Тесты для задачи #1888 (перед ревью)",
+          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T163716282-0457f08c/report.json",
+          "materialSha": "baa6a0cad569dad886ce8d4eff4f0f646eb39d2c",
+          "status": "passed",
+          "finishedAt": "2026-12-20T16:38:15.082Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Архивы старого формата остаются исходными. При сравнении результатов миграции проверяются физические координаты; если граф содержит дробные точки, проекция вычисляется из этих точек, а не повторным умножением уже округлённых чисел. Последний бит у второго способа иногда отличается и архив штатно отвергает такой искусственный документ.\n\nВ продуктовый набор добавлен адресный backend-сценарий с сеткой **1,5 см**, сохранением/реальной перезагрузкой HA и Undo поверх непустого исходного плана с маркером, включая проверку неизменности памяти до подтверждения. Проверяются точная проекция графа, физическая длина и координаты отвязанного проёма, сохранённый замок и точный возврат предыдущего конфига и раскладки.\n\nПроверки: локально 36 backend-кейсов прошли; шесть адресных браузерных E2E прошли как на оригинальном ZIP беты, так и на отдельно собранном точном dev-кандидате, включая экспорт полного и неполного архива, старый JSON, предварительный просмотр, восстановление и Undo. Эталоны и опубликованные файлы не изменены.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
