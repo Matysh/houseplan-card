@@ -7,7 +7,7 @@ import {resizeLiveCandidateSpace} from '../test-build/resize-live-preflight.js';
 import {wallChainLiveCandidateSpace} from '../test-build/draft-live-preflight.js';
 import {spaceModels} from '../test-build/space-geometry.js';
 import {wallGraphSource} from '../test-build/wall-graph-source.js';
-import {prepareSpacePhysicalGeometryInputs} from '../test-build/plan-geometry-preflight.js';
+import {prepareSourcePhysicalGeometryInputs} from '../test-build/plan-geometry-preflight.js';
 import {wallBodiesGeometry} from '../test-build/wall-thickness.js';
 import {junctionLimitViolations} from '../test-build/junction-limits.js';
 
@@ -26,7 +26,7 @@ test('resize and draft physical projections retain accepted graph closure and by
    assert.strictEqual(node,space.plan_graph.nodes.find(n=>n.id===node.id),'exact immutable source node retained');
   const model=spaceModels({model_version:11,spaces:[candidate]})[0];
   assert.strictEqual(wallGraphSource(model.rooms).graph,candidate.plan_graph);
-  const i=prepareSpacePhysicalGeometryInputs(candidate,model);
+  const i=prepareSourcePhysicalGeometryInputs(candidate,model);
   const geometry=wallBodiesGeometry(model.rooms,i.walls,i.openCuts,i.roomOpenings,
    i.wallKeyPitch,i.unitsPerCm,i.coordScale,i.physicalBodies,
    {mergeExtra(){throw Error('legacy union entered a model11 live candidate');}});
@@ -41,7 +41,7 @@ test('shared Resize physical proof retains normalized clearance, including an ac
  raw.wall_segments=raw.rooms[0].poly.map((a,i)=>({id:raw.rooms[0].wall_ids[i],a,b:raw.rooms[0].poly[(i+1)%4],cm:15}));
  const space=graphViewSpace({...raw,plan_graph:migrateGraphSpace(raw,{sourceModelVersion:10}).graph});
  const candidate=resizeLiveCandidateSpace(space,['tiny']);
- const model=spaceModels({model_version:11,spaces:[candidate]})[0],i=prepareSpacePhysicalGeometryInputs(candidate,model);
+ const model=spaceModels({model_version:11,spaces:[candidate]})[0],i=prepareSourcePhysicalGeometryInputs(candidate,model);
  const geometry=wallBodiesGeometry(model.rooms,i.walls,i.openCuts,i.roomOpenings,
   i.wallKeyPitch,i.unitsPerCm,i.coordScale,i.physicalBodies);
  const config={model_version:11,spaces:[candidate]},segments=candidate.wall_segments;

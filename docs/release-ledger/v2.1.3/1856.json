@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1856,
+  "baseStable": "v2.1.3",
+  "category": "major",
+  "rationale": "Finishes the coordinate transition with consistent archive validation and fixed units in working geometry.",
+  "summary": {
+    "ru": "Проверка стыков учитывает фактические размеры старых планов. Клиент и сервер применяют одинаковые пороги в сантиметрах.",
+    "en": "Junction checks preserve the real lengths of older plans and use the same centimetre thresholds in the app and server."
+  }
+}

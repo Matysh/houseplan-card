@@ -4,7 +4,7 @@ import { performance } from 'node:perf_hooks';
 import { readFileSync } from 'node:fs';
 
 import { makeLargeHouseFixture, LARGE_HOUSE_COUNTS } from './fixtures/large-house.mjs';
-import { prepareSpacePhysicalGeometryInputs } from '../test-build/plan-geometry-preflight.js';
+import { prepareSourcePhysicalGeometryInputs } from '../test-build/plan-geometry-preflight.js';
 import { spaceModels } from '../test-build/space-geometry.js';
 import {
   polyclipToPathD, wallBodiesGeometry, wallBodiesUnionPath,
@@ -22,7 +22,7 @@ const DEGRADED_P95_MS = 100;
 const prepare = (config) => {
   const models = spaceModels(config);
   return config.spaces.map((space, index) =>
-    prepareSpacePhysicalGeometryInputs(space, models[index]));
+    prepareSourcePhysicalGeometryInputs(space, models[index]));
 };
 const args = (input) => [
   input.space.rooms, input.walls, input.openCuts, input.roomOpenings,

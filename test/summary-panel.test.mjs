@@ -396,18 +396,14 @@ test('#437 device total counts unique represented real HA device ids before visu
 
 test('#437 clean-floor total unions overlapping rooms before measuring', () => {
   const rooms = [
-    { id: 'r1', name: 'A', poly: [[0, 0], [100, 0], [100, 100], [0, 100]] },
-    { id: 'r2', name: 'B', poly: [[50, 0], [150, 0], [150, 100], [50, 100]] },
+    { id: 'r1', name: 'A', poly: [[0, 0], [.5, 0], [.5, .5], [0, .5]] },
+    { id: 'r2', name: 'B', poly: [[.25, 0], [.75, 0], [.75, .5], [.25, .5]] },
   ];
-  const model = [{
-    id: 'f1', title: 'Floor', cellCm: 5, vb: [0, 0, 1000, 1000], bg: null,
-    rooms, wall_segments: [], partitions: [], wall_columns: [],
-  }];
   const config = { spaces: [{
-    id: 'f1', title: 'Floor', cell_cm: 5, view_box: [0, 0, 1, 1], rooms,
+    id: 'f1', title: 'Floor', coordinate_version: 1, view_box: [0, 0, 1, 1], rooms,
     wall_segments: [], partitions: [], wall_columns: [], openings: [], walls: [],
   }], markers: [], settings: {} };
-  assert.equal(totalCleanFloorAreaM2(config, model), 2.16);
+  assert.equal(totalCleanFloorAreaM2(config, spaceModels(config)), 2.16);
 });
 
 test('#437 labels use Unicode code points, normalize only known text, and retain extensions', () => {
@@ -450,19 +446,15 @@ test('#437 entity and system sources preserve real zero and delegate HA formatti
 
 test('#509 AC3: площадь считает геометрию стен один раз на пространство, результат не меняется', () => {
   const roomsOf = (prefix) => [
-    { id: `${prefix}1`, name: 'A', poly: [[0, 0], [100, 0], [100, 100], [0, 100]] },
-    { id: `${prefix}2`, name: 'B', poly: [[50, 0], [150, 0], [150, 100], [50, 100]] },
+    { id: `${prefix}1`, name: 'A', poly: [[0, 0], [.5, 0], [.5, .5], [0, .5]] },
+    { id: `${prefix}2`, name: 'B', poly: [[.25, 0], [.75, 0], [.75, .5], [.25, .5]] },
   ];
-  const space = (id, prefix) => ({
-    id, title: id, cellCm: 5, vb: [0, 0, 1000, 1000], bg: null,
-    rooms: roomsOf(prefix), wall_segments: [], partitions: [], wall_columns: [],
-  });
   const raw = (id, prefix) => ({
-    id, title: id, cell_cm: 5, view_box: [0, 0, 1, 1], rooms: roomsOf(prefix),
+    id, title: id, coordinate_version: 1, view_box: [0, 0, 1, 1], rooms: roomsOf(prefix),
     wall_segments: [], partitions: [], wall_columns: [], openings: [], walls: [],
   });
-  const model = [space('f1', 'r'), space('f2', 'q')];
   const config = { spaces: [raw('f1', 'r'), raw('f2', 'q')], markers: [], settings: {} };
+  const model = spaceModels(config);
 
   const calls = [];
   const spy = (spaceModel, prepared) => {

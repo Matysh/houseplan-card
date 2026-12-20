@@ -5,7 +5,7 @@
  * uses the same preparation helpers for its renderer, so the safety check
  * cannot quietly drift into a second, simplified geometry algorithm.
  */
-import { sourceRenderUnitsPerCm } from './physical-coordinates';
+import { RENDER_UNITS_PER_CM, sourceRenderUnitsPerCm } from './physical-coordinates';
 import { distToSegment, roomPoly, sharedBoundary } from './logic';
 import { resolveOpenCuts, type OpenSpanEntry } from './open-spans';
 import { swingDoorPositionInBasis } from './opening-symbol-placement';
@@ -291,15 +291,30 @@ export function geometryRoomOpeningInputs(
   });
 }
 
-/** Prepare every argument consumed by the production boolean passes. */
+/** Prepare a canonical, already adopted plan for the shared boolean passes. */
 export function prepareSpacePhysicalGeometryInputs(
   spaceConfig: any,
   space: SpaceModel,
 ): SpacePhysicalGeometryInputs {
+  return prepareProjectedPhysicalGeometryInputs(spaceConfig, space, RENDER_UNITS_PER_CM);
+}
+
+/** Archive and Optimize preflight can verify original evidence in its source frame. */
+export function prepareSourcePhysicalGeometryInputs(
+  spaceConfig: any,
+  space: SpaceModel,
+): SpacePhysicalGeometryInputs {
+  return prepareProjectedPhysicalGeometryInputs(spaceConfig, space, sourceRenderUnitsPerCm(spaceConfig));
+}
+
+function prepareProjectedPhysicalGeometryInputs(
+  spaceConfig: any,
+  space: SpaceModel,
+  unitsPerCm: number,
+): SpacePhysicalGeometryInputs {
   const wallKeyPitch = GRID_STEP_N;
   const gridPitch = GRID_PITCH;
   const coordScale = NORM_W;
-  const unitsPerCm = sourceRenderUnitsPerCm(spaceConfig);
   const walls = Array.isArray(spaceConfig?.walls)
     ? spaceConfig.walls as WallEntry[] : [];
   const cuts = geometryOpenCuts(spaceConfig, space, gridPitch, coordScale);
@@ -347,7 +362,7 @@ export function checkOptimizeGeometry(
   const fingerprint = (options.fingerprint || contentFingerprint)(config);
   const rawSpaces = Array.isArray(config?.spaces) ? config.spaces : [];
   const fallback = options.fallbackSpaceName || ((index: number) => `Space ${index}`);
-  const prepare = options.prepareSpace || prepareSpacePhysicalGeometryInputs;
+  const prepare = options.prepareSpace || prepareSourcePhysicalGeometryInputs;
   const buildWalls = options.wallPass || wallBodiesGeometry;
   const buildFloor = options.floorPass || floorFootprintGeometry;
   const spaces: OptimizeSpaceGeometryCheck[] = [];

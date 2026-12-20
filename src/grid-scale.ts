@@ -1,22 +1,7 @@
 import { renderLengthFromCm } from './physical-coordinates';
-import { GRID_VISUAL_REFERENCE_CELL_CM } from './canvas-constants';
-export { GRID_VISUAL_REFERENCE_CELL_CM } from './canvas-constants';
 
 /** Centimetres per inch for physical height controls. */
 export const GRID_IMPERIAL_CELL_CM = 2.54;
-
-/** Legacy reference transform for old fixtures and integrations. Working
- * rendering uses canonical marks and a view-coordinate basis instead. */
-export function gridVisualScale(cellCm: unknown): number {
-  const value = typeof cellCm === 'number' ? cellCm : NaN;
-  if (!Number.isFinite(value) || value <= 0) return 1;
-  if (value === GRID_VISUAL_REFERENCE_CELL_CM) return 1;
-  return GRID_VISUAL_REFERENCE_CELL_CM / value;
-}
-
-export function gridVisualUnits(baseUnits: number, cellCm: unknown): number {
-  return baseUnits * gridVisualScale(cellCm);
-}
 
 /** Visible wall node, shared by existing endpoints and a proposed junction.
  * Picking also covers this paint while retaining a screen-space minimum. */

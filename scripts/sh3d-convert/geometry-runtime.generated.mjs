@@ -15,7 +15,6 @@ const LATTICE_NOISE_STEPS = 1e-4;
 
 /** The persisted plan span in centimetres. These conversions never snap. */
 const CM_PER_PLAN_UNIT = 240;
-const RENDER_UNITS_PER_CM = NORM_W / CM_PER_PLAN_UNIT;
 function planLengthFromCm(cm) {
     return cm / CM_PER_PLAN_UNIT;
 }
@@ -35,6 +34,14 @@ function centimetresPerCell(space, legacyDefault = LEGACY_CELL_CM) {
     const source = space;
     return source.coordinate_version === 1 ? 1 : legacyCellCentimetres(source.cell_cm, legacyDefault);
 }
+/** Physical span of raw input. A current record never reads its legacy shadow. */
+function sourcePlanSpanCm(space) {
+    return CM_PER_PLAN_UNIT * centimetresPerCell(space);
+}
+/** Project source centimetres into the full 1000-unit plan frame, independently of View. */
+function sourceRenderUnitsPerCm(space) {
+    return NORM_W / sourcePlanSpanCm(space);
+}
 
 /**
  * Typed persisted model of the decorative layer.
@@ -44,36 +51,6 @@ function centimetresPerCell(space, legacyDefault = LEGACY_CELL_CM) {
  * an object must never make its outline thicker.
  */
 const DECOR_BOX_KINDS = ['rect', 'ellipse', 'furniture', 'image', 'model3d'];
-
-const CANONICAL_VIEW_BASIS = Object.freeze({
-    canonicalToScene: 1,
-    sceneUnitsPerCm: RENDER_UNITS_PER_CM,
-    backdropRasterToScene: 5,
-});
-const olderViewBases = new Map();
-function legacyViewCoordinateBasis(cellCm) {
-    const cm = legacyCellCentimetres(cellCm);
-    if (cm === 1)
-        return CANONICAL_VIEW_BASIS;
-    let basis = olderViewBases.get(cm);
-    if (!basis) {
-        const canonicalToScene = 1 / cm;
-        basis = Object.freeze({
-            canonicalToScene, sceneUnitsPerCm: RENDER_UNITS_PER_CM / cm,
-            backdropRasterToScene: 5 / cm,
-        });
-        if (olderViewBases.size >= 16)
-            olderViewBases.delete(olderViewBases.keys().next().value);
-        olderViewBases.set(cm, basis);
-    }
-    return basis;
-}
-function viewCoordinateBasis(space) {
-    const record = space;
-    return record?.coordinate_version === 1
-        ? CANONICAL_VIEW_BASIS
-        : legacyViewCoordinateBasis(record?.cell_cm);
-}
 
 /*
  *      bignumber.js v9.3.1
@@ -4041,7 +4018,7 @@ function openingFaceNormal(space, opening, flipV = !!opening.flip_v) {
     const face = openingInnerFaceOffset(rooms, {
         x: opening.x * 1000, y: opening.y * 1000, angle: opening.angle,
         length: opening.length * 1000, flip_v: faceFlip,
-    }, space.walls || [], 1 / 240, viewCoordinateBasis(space).sceneUnitsPerCm, 1000);
+    }, space.walls || [], 1 / 240, sourceRenderUnitsPerCm(space), 1000);
     const length = Math.hypot(face.ox, face.oy);
     if (length)
         return [face.ox / length, face.oy / length];

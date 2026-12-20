@@ -6,7 +6,7 @@ import {
   MAX_JUNCTION_VALENCE, MIN_JUNCTION_ANGLE_DEG, MIN_NODE_DISTANCE_CM,
   MIN_ROOM_CLEARANCE_CM2, MIN_SEGMENT_LENGTH_CM,
   checkNodeDistances, checkNodes, checkRoomClearance, checkSegmentLengths,
-  cmToUnits, newViolations,
+  cmToUnits, increasedViolations, junctionLimitViolations, newViolations,
 } from '../test-build/junction-limits.js';
 import { GRID_STEP_N } from '../test-build/space-geometry.js';
 import { readHouseplanProductionSource } from './houseplan-source.mjs';
@@ -21,6 +21,39 @@ const rayAt = (degrees, lengthCm = 100) => {
   const radians = (degrees * Math.PI) / 180;
   return { a: [0, 0], b: [Math.cos(radians) * cm(lengthCm), Math.sin(radians) * cm(lengthCm)] };
 };
+
+const sourceCoordinateFixture = JSON.parse(readFileSync(new URL(
+  './fixtures/1856-junction-source-coordinates.json', import.meta.url,
+)));
+
+const judgeSource = space =>
+  junctionLimitViolations({ spaces: [space] }, space.id, space.partitions);
+
+for (const { name, units, lengthCm, gapCm } of sourceCoordinateFixture.cases) {
+  test('#1856 junction checks use the source frame: ' + name, () => {
+    const space = { ...structuredClone(sourceCoordinateFixture.space), ...units };
+    const violations = judgeSource(space);
+    const lengths = violations.filter(item => item.rule === 'length');
+    assert.equal(lengths.length, lengthCm < MIN_SEGMENT_LENGTH_CM ? 2 : 0);
+    assert.ok(lengths.every(item => Math.abs(item.actual - lengthCm) < 1e-8));
+    const gaps = violations.filter(item => item.rule === 'distance');
+    assert.equal(gaps.length, gapCm < MIN_NODE_DISTANCE_CM ? 6 : 0);
+    assert.ok(gaps.every(item => Math.abs(item.actual - gapCm) < 1e-8));
+
+    const edited = structuredClone(space);
+    edited.partitions[0].b[0] = .01;
+    const added = increasedViolations(judgeSource(edited), violations);
+    assert.equal(added.some(item => item.rule === 'length'), lengthCm >= MIN_SEGMENT_LENGTH_CM);
+    assert.equal(added.some(item => item.rule === 'distance'), false);
+  });
+}
+
+test('#1856 raw junction checks reject malformed coordinate metadata', () => {
+  for (const units of sourceCoordinateFixture.invalidUnits) {
+    const space = { ...structuredClone(sourceCoordinateFixture.space), ...units };
+    assert.throws(() => judgeSource(space), /(?:coordinate|cell)/i, JSON.stringify(units));
+  }
+});
 
 test('#1166 a stored shared sub-ray is not an authored acute wedge',()=>{
   const carrier={a:[0,0],b:[1,.1]};

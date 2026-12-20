@@ -1,4 +1,4 @@
-import { GRID_PITCH, NORM_W } from './canvas-constants';
+import { NORM_W } from './canvas-constants';
 
 /** The persisted plan span in centimetres. These conversions never snap. */
 export const CM_PER_PLAN_UNIT = 240;
@@ -45,24 +45,24 @@ export function sourcePlanSpanCm(space: unknown): number {
   return CM_PER_PLAN_UNIT * centimetresPerCell(space);
 }
 
+/** Decode validated input metadata without rounding the original source factor. */
+export function validatedSourceCoordinateFactor(source: { coordinate_version?: unknown; cell_cm?: unknown }): number {
+  const versioned = Object.prototype.hasOwnProperty.call(source, 'coordinate_version');
+  if (versioned && source.coordinate_version !== 1) throw new RangeError('unsupported coordinate version');
+  if (!Object.prototype.hasOwnProperty.call(source, 'cell_cm')) return versioned ? 1 : LEGACY_CELL_CM;
+  const cell = source.cell_cm;
+  if (typeof cell !== 'number' || !Number.isFinite(cell) || cell < 0.1 || cell > 1000)
+    throw new RangeError('invalid legacy cell size');
+  if (versioned && cell !== 1) throw new RangeError('inconsistent coordinate version');
+  return cell;
+}
+
+/** Physical span after validating raw metadata, for direct source verification. */
+export function validatedSourcePlanSpanCm(source: { coordinate_version?: unknown; cell_cm?: unknown }): number {
+  return CM_PER_PLAN_UNIT * validatedSourceCoordinateFactor(source);
+}
+
 /** Project source centimetres into the full 1000-unit plan frame, independently of View. */
 export function sourceRenderUnitsPerCm(space: unknown): number {
   return NORM_W / sourcePlanSpanCm(space);
-}
-
-/** Compatibility projection for old read-only scenes and external/legacy formats. */
-export function centimetresToRender(cm: number, cellCm: number, pitch = GRID_PITCH): number {
-  return cm / cellCm * pitch;
-}
-
-export function renderToCentimetres(distance: number, cellCm: number, pitch = GRID_PITCH): number {
-  return distance / pitch * cellCm;
-}
-
-export function centimetresToNormalized(cm: number, cellCm: number, pitch = GRID_PITCH, side = NORM_W): number {
-  return centimetresToRender(cm, cellCm, pitch) / side;
-}
-
-export function normalizedToCentimetres(distance: number, cellCm: number, pitch = GRID_PITCH, side = NORM_W): number {
-  return renderToCentimetres(distance * side, cellCm, pitch);
 }

@@ -12,6 +12,7 @@ const resolvers = new Set([
   'centimetresPerCell', 'legacyCellCentimetres', 'gridVisualScale',
   'gridVisualUnits', 'legacyViewCoordinateBasis', 'migrationMicroRadius',
   'viewCoordinateBasis', 'sourcePlanSpanCm', 'sourceRenderUnitsPerCm',
+  'validatedSourcePlanSpanCm', 'validatedSourceCoordinateFactor',
 ]);
 const unitName = /^(?:_?cellCm|cell_cm|oldCellCm|legacyCellCm|cmPerCell|sourceCellCm)$/i;
 // These fields carry the declared output basis of SpaceModel or the live card.

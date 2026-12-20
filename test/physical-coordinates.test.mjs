@@ -2,8 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  centimetresPerCell, centimetresToNormalized, normalizedToCentimetres,
-  centimetresToRender, renderToCentimetres,
+  centimetresPerCell,
   CM_PER_PLAN_UNIT, planLengthFromCm, planLengthToCm, renderLengthFromCm, renderLengthToCm,
   sourcePlanSpanCm, sourceRenderUnitsPerCm,
 } from '../test-build/physical-coordinates.js';
@@ -26,10 +25,10 @@ test('#1843: a versioned floor uses centimetres independently of UI units, step 
 test('#1843: physical and render distances round-trip without quantizing', () => {
   for (const cm of [0, -0.1, 123.04, -3289.102]) {
     for (const scale of [0.1, 1, 1.37, 2.54, 5]) {
-      const position = centimetresToNormalized(cm, scale);
+      const span = sourcePlanSpanCm({ cell_cm: scale });
+      const position = cm / span;
       assert.ok(Math.abs(position * 240 * scale - cm) < 1e-9);
-      assert.ok(Math.abs(normalizedToCentimetres(position, scale) - cm) < 1e-9);
-      assert.ok(Math.abs(renderToCentimetres(centimetresToRender(cm, scale), scale) - cm) < 1e-9);
+      assert.ok(Math.abs(position * span - cm) < 1e-9);
     }
   }
 });
@@ -53,7 +52,7 @@ test('#1849: a single working frame matches the migrated physical coordinates wi
   for (const { cell_cm, old, working, cm } of vectors) {
     for (const [i, coordinate] of working.entries()) {
       equal(planLengthToCm(coordinate), cm[i]);
-      equal(normalizedToCentimetres(old[i], cell_cm), cm[i]);
+      equal(old[i] * sourcePlanSpanCm({cell_cm}), cm[i]);
       equal(planLengthFromCm(cm[i]), coordinate);
       equal(renderLengthToCm(renderLengthFromCm(cm[i])), cm[i]);
     }

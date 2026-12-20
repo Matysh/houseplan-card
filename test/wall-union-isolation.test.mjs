@@ -5,7 +5,7 @@ import { difference } from 'polyclip-ts';
 
 import {
   checkOptimizeGeometry,
-  prepareSpacePhysicalGeometryInputs,
+  prepareSourcePhysicalGeometryInputs,
   spacePhysicalGeometryFingerprint,
 } from '../test-build/plan-geometry-preflight.js';
 import { spaceModels } from '../test-build/space-geometry.js';
@@ -21,7 +21,7 @@ const fixture = JSON.parse(readFileSync(
 const prepare = (config) => {
   const raw = config.spaces[0];
   const model = spaceModels(config)[0];
-  return prepareSpacePhysicalGeometryInputs(raw, model);
+  return prepareSourcePhysicalGeometryInputs(raw, model);
 };
 
 const build = (input, operations = {}) => wallBodiesGeometry(

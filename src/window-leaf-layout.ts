@@ -1,8 +1,6 @@
 import type { OpeningLeaf } from './types';
-import { GRID_N } from './canvas-constants';
 
 export const WINDOW_SECTION_EPSILON_CM = 0.000001;
-export const openingLengthCm = (length: number, cellCm: number): number => length * GRID_N * cellCm;
 export const isSectionWidth = (width: unknown): width is number =>
   typeof width === 'number' && Number.isFinite(width) && width > 0
     && Math.abs(width - Math.round(width * 10) / 10) <= WINDOW_SECTION_EPSILON_CM;

@@ -224,11 +224,6 @@ export function wallHatchSceneStep(canonicalToScene: number): number {
   return Math.min(HATCH_MAX_STEP_UNITS, Math.max(HATCH_MIN_STEP_UNITS, step));
 }
 
-/** Historical comparison adapter, not used by current renderers. */
-export function wallHatchStepUnits(cellCm: number): number {
-  const c = Number(cellCm) > 0 ? Number(cellCm) : HATCH_REFERENCE_CELL_CM;
-  return wallHatchSceneStep(1 / c);
-}
 
 /**
  * Stripes too close together on screen: fill the body instead (#230, §8.4).

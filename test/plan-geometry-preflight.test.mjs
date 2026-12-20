@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {
   checkSpacePhysicalGeometry,
   checkOptimizeGeometry,
-  prepareSpacePhysicalGeometryInputs,
+  prepareSourcePhysicalGeometryInputs,
   spacePhysicalGeometryFingerprint,
 } from '../test-build/plan-geometry-preflight.js';
 import { GRID_PITCH, GRID_STEP_N, spaceModels } from '../test-build/space-geometry.js';
@@ -27,7 +27,7 @@ test('#1843 preflight and its cache use the physical scale of the floor', () => 
     wall_columns: [{ id: 'column', shape: 'square', center: [.5, .5], cm: 24 }] };
   const model = spaceModels(base([legacy]))[0];
   const width = floor => {
-    const input = prepareSpacePhysicalGeometryInputs(floor, model);
+    const input = prepareSourcePhysicalGeometryInputs(floor, model);
     const xs = input.physicalBodies[0].map(point => point[0]);
     return Math.max(...xs) - Math.min(...xs);
   };
@@ -115,7 +115,7 @@ test('production preparation resolves ordinary and hosted openings once for maso
     ],
   };
   const model = spaceModels(base([raw]))[0];
-  const input = prepareSpacePhysicalGeometryInputs(raw, model);
+  const input = prepareSourcePhysicalGeometryInputs(raw, model);
 
   assert.deepEqual(input.openings.map((opening) => opening.id), ['ordinary', 'wall-hosted', 'hosted']);
   assert.equal(input.partitionCuts.length, 1);

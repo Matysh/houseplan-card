@@ -8,6 +8,7 @@ import json from '@rollup/plugin-json';
 import { nodeResolve } from '@rollup/plugin-node-resolve';
 import { enforcePinnedBrowser, requirePinnedBrowser } from '../scripts/browser-attestation.mjs';
 import { finish, watchPage } from './serve.mjs';
+import { RENDER_UNITS_PER_CM } from '../test-build/physical-coordinates.js';
 const out=resolve(process.argv[2]??'artifacts/process-next/stock-shadows'); mkdirSync(out,{recursive:true});
 const bundle=await rollup({input:{engine:'node_modules/three/build/three.module.js',world:'test-build/plan-3d-world.js'},plugins:[nodeResolve(),json()]});
 const {output}=await bundle.generate({format:'es',entryFileNames:'[name].js'}); await bundle.close();
@@ -21,7 +22,7 @@ try {
     return route.fulfill(path==='/'?{contentType:'text/html',body:'<!doctype html><body style="margin:0">'}:body?{contentType:'text/javascript',body}:{status:404});
   });
   await page.goto('http://stock-shadows.test/');
-  const evidence=await page.evaluate(async()=>{
+  const evidence=await page.evaluate(async unitsPerCm=>{
     const T=await import('http://stock-shadows.test/engine.js'),{Plan3dWorld}=await import('http://stock-shadows.test/world.js');
     const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(720,540);document.body.append(renderer.domElement);
     const failures=[];renderer.debug.onShaderError=(g,p,v,f)=>failures.push([g.getShaderInfoLog(v),g.getShaderInfoLog(f),g.getProgramInfoLog(p)]);
@@ -47,13 +48,14 @@ try {
     const rect=(a,b,c,d)=>[[[a,b],[c,b],[c,d],[a,d]]];
     const input={physical:{walls:[],floor:[rect(-300,-280,300,180)],openings:[],openingSurfaces:[]},
       display:{color:'#888',opacity:1,wallFill:{c:'#555',a:.6}},paper:'#777',rooms:[],panels:[],furniture:[],
-      cellCm:1000/240,visualScale:1,decorWidth:1000,decorHeight:1000};
+      decorWidth:1000,decorHeight:1000};
     const lamp={points:[[0,-200]],height:100,radius:1000,color:'#fff',intensity:1,visible:['M -300 -280 H 300 V 180 H -300 Z']};
     const sun={...lamp,points:[[-220,-200],[220,-200]],height:200,sun:{inward:[0,1],direction:[0,20,-200],bottom:0,top:200}};
     const results=[];
     for(const kind of ['bed','table','chair','cabinet','cutout','glass']) {
       const asset=make(kind),world=new Plan3dWorld(document,.005);
-      const shape={id:kind,asset_id:kind,x:-.1,y:-.05,w:.2,h:.1,height_cm:asset.size[1]*100,elevation_cm:0,stock:{opacity:1}};
+      const modelHeight=asset.size[1]*100;
+      const shape={id:kind,asset_id:kind,x:-.1,y:-.05,w:.2,h:.1,height_cm:modelHeight/unitsPerCm,elevation_cm:0,stock:{opacity:1}};
       const wall=new T.Mesh(new T.PlaneGeometry(600,180),world.light.material({color:'#888',side:T.DoubleSide},true));wall.rotation.y=Math.PI;wall.position.set(0,90,150);world.scene.add(wall);
       const frame=()=>{renderer.render(world.scene,camera);const pixels=new Uint8Array(720*540*4);renderer.getContext().readPixels(0,0,720,540,renderer.getContext().RGBA,renderer.getContext().UNSIGNED_BYTE,pixels);return pixels;};
       const read=(pixels,x,y,z)=>{const p=new T.Vector3(x,y,z).project(camera),a=Math.round((p.x+1)*360),b=Math.round((p.y+1)*270);let sum=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)sum+=pixels[((b+j)*720+a+i)*4];return sum/9;};
@@ -72,7 +74,7 @@ try {
         const warmPasses=depthPasses,atlasReused=atlas===world.light.shadows.uniforms.uHpShadowAtlas.value;
         const proxyGeometry=physical.children[0]?.children[0]?.children[0]?.geometry;
         // Controlled pre-fix representation, with identical scene/light/camera.
-        const legacy=new T.Group(),box=new T.Mesh(new T.BoxGeometry(200,shape.height_cm,100),new T.MeshBasicMaterial());box.position.y=shape.height_cm/2;legacy.add(box);
+        const legacy=new T.Group(),box=new T.Mesh(new T.BoxGeometry(200,modelHeight,100),new T.MeshBasicMaterial());box.position.y=modelHeight/2;legacy.add(box);
         world.light.shadows.setGeometry([legacy]);const before=frame();
         world.light.shadows.setGeometry([]);const clear=frame();
         world.light.shadows.setGeometry([physical]);frame();
@@ -86,7 +88,7 @@ try {
       world.dispose();wall.geometry.dispose();wall.material.dispose();
     }
     renderer.dispose();return {results,failures,screenshot:window.stockShadowScreenshot};
-  });
+  }, RENDER_UNITS_PER_CM);
   if(evidence.screenshot){writeFileSync(resolve(out,'bed-after.png'),Buffer.from(evidence.screenshot.split(',')[1],'base64'));delete evidence.screenshot;}
   writeFileSync(resolve(out,'evidence.json'),JSON.stringify(evidence,null,2));console.log(JSON.stringify(evidence));
   assert.deepEqual(evidence.failures,[]);

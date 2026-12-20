@@ -1,5 +1,5 @@
 /** Free roof windows are attached to rooms without creating wall openings. */
-import { RENDER_UNITS_PER_CM, sourceRenderUnitsPerCm } from './physical-coordinates';
+import { planLengthFromCm, planLengthToCm, RENDER_UNITS_PER_CM, renderLengthToCm } from './physical-coordinates';
 import { html, svg, nothing, type TemplateResult } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { roomPoly } from './logic';
@@ -55,13 +55,12 @@ export class RoofWindowRuntime {
     target: Element; start: number[]; next: RoofWindow; rotation: RoofWindowHost['_rotation'];
     authority: PlanHost['authorityKey']; writeRevision: number; moved: boolean } | null = null;
   private visible: { space: SpaceModel; items: RoofWindow[]; epoch: number; windows: RoofWindow[] } | null = null;
-  private masonry: { space: SpaceModel; unitsPerCm: number; bodies: number[][][] } | null = null;
+  private masonry: { space: SpaceModel; bodies: number[][][] } | null = null;
   public version = 0;
 
   public constructor(private readonly host: RoofWindowHost) {}
 
   private get items(): RoofWindow[] { return this.host._curSpaceCfg?.roof_windows ?? EMPTY_WINDOWS; }
-  private get unitsPerCm(): number { return sourceRenderUnitsPerCm(this.host._curSpaceCfg); }
   private get canEdit(): boolean {
     return this.host.isConnected && this.host._mode === 'plan' && this.host._canEdit && !this.host._kiosk;
   }
@@ -77,17 +76,17 @@ export class RoofWindowRuntime {
   private floor(room: RoomCfg, space: SpaceModel): number[][] {
     return this.host._innerRoomContour(space, room.id || '') ?? roomPoly(room) ?? [];
   }
-  private masonryBodies(space: SpaceModel, unitsPerCm = RENDER_UNITS_PER_CM): number[][][] {
-    if (this.masonry?.space === space && this.masonry.unitsPerCm === unitsPerCm)
+  private masonryBodies(space: SpaceModel): number[][][] {
+    if (this.masonry?.space === space)
       return this.masonry.bodies;
     // An ordinary opening in a wall is not a skylight placement surface.
-    const bodies = space.wall_columns.map(column => columnBody(column, unitsPerCm));
+    const bodies = space.wall_columns.map(column => columnBody(column, RENDER_UNITS_PER_CM));
     for (const wall of [...space.wall_segments, ...space.partitions]) {
       if (wall.cm <= 0) continue;
-      const body = partitionBody(wall.a, wall.b, wall.cm, unitsPerCm);
+      const body = partitionBody(wall.a, wall.b, wall.cm, RENDER_UNITS_PER_CM);
       if (body) bodies.push(body);
     }
-    this.masonry = { space, unitsPerCm, bodies };
+    this.masonry = { space, bodies };
     return bodies;
   }
   private owner(window: RoofWindow): RoomCfg | undefined {
@@ -126,11 +125,11 @@ export class RoofWindowRuntime {
       contentFingerprint(window) !== contentFingerprint(previous.get(window.id)));
     if (!changed.length) return true;
     if (!space) return false;
-    const unitsPerCm = RENDER_UNITS_PER_CM;
-    const cmPerCanvas = 1000 / unitsPerCm;
-    const masonry = this.masonryBodies(space, unitsPerCm);
-    const allowedSize = (span: number) => span * cmPerCanvas >= MIN_SIZE_CM - 1e-9
-      && span * cmPerCanvas <= MAX_SIZE_CM + 1e-9;
+    const masonry = this.masonryBodies(space);
+    const allowedSize = (span: number) => {
+      const cm = planLengthToCm(span);
+      return cm >= MIN_SIZE_CM - 1e-9 && cm <= MAX_SIZE_CM + 1e-9;
+    };
     return changed.every(window => {
       const room = space.rooms.find(room => room.id === window.room_id);
       const contour = room && roomPoly(room);
@@ -140,7 +139,7 @@ export class RoofWindowRuntime {
 
   private defaultAt([x, y]: number[]): RoofWindow {
     return { id: 'preview', room_id: '', x: x / 1000, y: y / 1000,
-      width: 78 * this.unitsPerCm / 1000, height: 118 * this.unitsPerCm / 1000, angle: 0,
+      width: planLengthFromCm(78), height: planLengthFromCm(118), angle: 0,
       appearance: 'outline', light: false };
   }
   private changed(): void {
@@ -306,9 +305,8 @@ export class RoofWindowRuntime {
         next.angle = normAngle(Math.round(angle / step) * step);
       } else {
         const angle = next.angle * Math.PI / 180, cos = Math.cos(angle), sin = Math.sin(angle);
-        const unitsPerCm = this.unitsPerCm;
-        const size = (distance: number) => Math.min(MAX_SIZE_CM * unitsPerCm,
-          Math.max(MIN_SIZE_CM * unitsPerCm, 2 * Math.abs(distance))) / 1000;
+        const size = (distance: number) => planLengthFromCm(Math.min(MAX_SIZE_CM,
+          Math.max(MIN_SIZE_CM, renderLengthToCm(2 * Math.abs(distance)))));
         next.width = size(dx * cos + dy * sin);
         next.height = size(-dx * sin + dy * cos);
       }
@@ -395,7 +393,7 @@ export class RoofWindowRuntime {
   private field(key: WindowField, labelKey: I18nKey, window: RoofWindow): TemplateResult {
     const label = this.host._t(labelKey);
     const angular = key === 'angle';
-    const value = angular ? window.angle : window[key] * 1000 / this.unitsPerCm;
+    const value = angular ? window.angle : planLengthToCm(window[key]);
     const apply = (event: Event) => {
       if (this.selected !== window) return;
       const input = event.target as HTMLInputElement;
@@ -405,7 +403,7 @@ export class RoofWindowRuntime {
         this.changed();
         return;
       }
-      const next = { ...window, [key]: angular ? normAngle(value) : value * this.unitsPerCm / 1000 };
+      const next = { ...window, [key]: angular ? normAngle(value) : planLengthFromCm(value) };
       const owner = this.owner(next);
       if (!owner?.id) {
         this.message = 'roof.fit';

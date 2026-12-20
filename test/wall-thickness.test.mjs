@@ -25,7 +25,7 @@ import {
   intervalCmAt, wallBodyNeedsSolid, openingInnerFaceOffset, openingTunnelGeometry,
   openingTunnelGeometries, tunnelFacePath,
   WALL_HATCH_MIN_PX,
-  wallHatchStepUnits, wallHatchNeedsSolid,
+  wallHatchSceneStep, wallHatchNeedsSolid,
   HATCH_BASE_STEP_UNITS, HATCH_MIN_STEP_UNITS, HATCH_MAX_STEP_UNITS,
   junctionNodeBound, junctionNodeGeometry, junctionContractHoles,
 } from '../test-build/wall-thickness.js';
@@ -2861,12 +2861,12 @@ test('linear wall joins bevel an excessive mitre and ignore malformed or near-mi
 // --- issue #230: hatch density follows the plan's centimetres -----------------
 
 test('issue 230 the reference scale is untouched', () => {
-  assert.equal(wallHatchStepUnits(5), 8, 'exactly, not approximately');
-  assert.equal(wallHatchStepUnits(5), HATCH_BASE_STEP_UNITS);
+  assert.equal(wallHatchSceneStep(1 / 5), 8, 'exactly, not approximately');
+  assert.equal(wallHatchSceneStep(1 / 5), HATCH_BASE_STEP_UNITS);
 });
 
 test('issue 230 one wall carries the same stripes at every grid scale', () => {
-  const stripes = (cell) => wallCmToUnits(15, (GRID_PITCH / cell)) / wallHatchStepUnits(cell);
+  const stripes = (cell) => wallCmToUnits(15, (GRID_PITCH / cell)) / wallHatchSceneStep(1 / cell);
   const reference = stripes(5);
   for (const cell of [1, 2, 5, 10, 25, 50]) {
     assert.ok(
@@ -2877,7 +2877,7 @@ test('issue 230 one wall carries the same stripes at every grid scale', () => {
 });
 
 test('issue 230 density is physical, so a thicker wall gets more stripes', () => {
-  const stripes = (cm, cell) => wallCmToUnits(cm, (GRID_PITCH / cell)) / wallHatchStepUnits(cell);
+  const stripes = (cm, cell) => wallCmToUnits(cm, (GRID_PITCH / cell)) / wallHatchSceneStep(1 / cell);
   for (const cell of [1, 5, 25]) {
     assert.ok(
       Math.abs(stripes(30, cell) / stripes(15, cell) - 2) < 1e-9,
@@ -2886,17 +2886,11 @@ test('issue 230 density is physical, so a thicker wall gets more stripes', () =>
   }
 });
 
-test('issue 230 a missing or broken cell_cm falls back to the reference', () => {
-  for (const bad of [0, -5, NaN, undefined, null, 'wide', {}]) {
-    assert.equal(wallHatchStepUnits(bad), 8, `input ${String(bad)}`);
-  }
-});
-
 test('issue 230 the step stays inside its limits', () => {
-  assert.ok(wallHatchStepUnits(0.1) <= HATCH_MAX_STEP_UNITS, 'a hair-fine grid');
-  assert.ok(wallHatchStepUnits(1000) >= HATCH_MIN_STEP_UNITS, 'a hectare-wide grid');
-  assert.equal(wallHatchStepUnits(0.5), HATCH_MAX_STEP_UNITS, 'the upper limit is reachable');
-  assert.equal(wallHatchStepUnits(80), HATCH_MIN_STEP_UNITS, 'the lower limit is reachable');
+  assert.ok(wallHatchSceneStep(1 / 0.1) <= HATCH_MAX_STEP_UNITS, 'a hair-fine grid');
+  assert.ok(wallHatchSceneStep(1 / 1000) >= HATCH_MIN_STEP_UNITS, 'a hectare-wide grid');
+  assert.equal(wallHatchSceneStep(1 / 0.5), HATCH_MAX_STEP_UNITS, 'the upper limit is reachable');
+  assert.equal(wallHatchSceneStep(1 / 80), HATCH_MIN_STEP_UNITS, 'the lower limit is reachable');
 });
 
 test('issue 230 stripes too close on screen ask for a solid body', () => {
@@ -2913,7 +2907,7 @@ test('issue 230 a thin wall is not turned into a blot by the new rule', () => {
   // is filled or hatched stays the business of the thin-BODY guard, exactly as
   // before — the new step guard must have no opinion about it.
   const thin = wallCmToUnits(3, (GRID_PITCH / 5));
-  const step = wallHatchStepUnits(5);
+  const step = wallHatchSceneStep(1 / 5);
   for (const px of [1, 1.2, 2, 5]) {
     assert.equal(wallHatchNeedsSolid(step, px), false, `step guard fired at px=${px}`);
   }

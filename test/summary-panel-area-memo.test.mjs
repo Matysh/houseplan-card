@@ -12,6 +12,7 @@ import test from 'node:test';
 import { LoadedSummaryPanelRuntime } from '../test-build/summary-panel-runtime-loaded.js';
 import * as metrics from '../test-build/summary-panel-metrics.js';
 import { spaceModels } from '../test-build/space-geometry.js';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 import { floorRecordKeyMemo } from '../test-build/floor-geometry-key.js';
 import { contentFingerprint } from '../test-build/visual-continuity.js';
 import { fixtureWallKey } from '../demo/fixtures/wall-key.mjs';
@@ -37,7 +38,7 @@ const floor = (id, x0, stairs = false) => {
     { id: `${id}2`, name: `${id} east`, poly: rect(x0 + 0.4, 0.1, x0 + 0.75, 0.5) },
   ];
   return {
-    id, title: `Floor ${id}`, cell_cm: 5, view_box: [0, 0, 1, 1],
+    id, title: `Floor ${id}`, coordinate_version: 1, view_box: [0, 0, 1, 1],
     rooms,
     walls: wallsOf(rooms, 15),
     openings: [{ id: `${id}-door`, type: 'door', x: x0 + 0.4, y: 0.3, angle: 90, length: 0.05 }],
@@ -144,7 +145,6 @@ const SCENARIOS = [
   ['an opening on B', (c) => { B(c).openings[0].y = 0.25; }, ['B']],
   ['the stair of B', (c) => { B(c).stairs[0].length = 0.2; }, ['B']],
   ['the column of B', (c) => { B(c).wall_columns[0].cm = 40; }, ['B']],
-  ['cell_cm of B', (c) => { B(c).cell_cm = 7; }, ['B']],
   ['markers and settings', (c) => {
     c.markers.push({ id: 'probe', binding: 'virtual' });
     c.settings = { ...c.settings, show_device_battery: true };
@@ -184,10 +184,36 @@ test('#769 AC2: after every edit the total equals a fresh computation', () => {
     current = next;
   }
   // The geometry edits move the total: the key misses no input kind.
-  for (const name of ['wall thickness on B', 'the stair of B', 'cell_cm of B', 'a vertex of a room of B']) {
+  for (const name of ['wall thickness on B', 'the stair of B', 'a vertex of a room of B']) {
     const mutate = SCENARIOS.find(([label]) => label === name)[1];
     assert.notEqual(fresh(edit(base, mutate)), fresh(base), `${name} changes the area`);
   }
+});
+
+test('#1856 the summary uses adopted geometry and never measures old floor records against current models', () => {
+  const archived = house();
+  delete B(archived).coordinate_version;
+  B(archived).cell_cm = 5;
+  const adopted = projectViewPlanPair(archived, {}).config;
+  const { host, runtime } = harness(adopted);
+  const oldJson = JSON.stringify(archived);
+
+  host._serverCfg = archived;
+  host._cfgEpoch++;
+  runtime.computeMetrics();
+  assert.equal(runtime.areaMemo.value, fresh(adopted));
+  assert.equal(JSON.stringify(archived), oldJson);
+
+  // The archival scale still affects the measured floor when its source is adopted.
+  const next = structuredClone(archived);
+  B(next).cell_cm = 7;
+  host._serverCfg = next;
+  host._renderCfg = projectViewPlanPair(next, {}).config;
+  host._model = spaceModels(host._renderCfg);
+  host._cfgEpoch++;
+  runtime.computeMetrics();
+  assert.equal(runtime.areaMemo.value, fresh(host._renderCfg));
+  assert.notEqual(runtime.areaMemo.value, fresh(adopted));
 });
 
 test('#769 AC1: a floor switch recomputes nothing, before and after the next epoch', () => {

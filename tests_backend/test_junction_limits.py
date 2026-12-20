@@ -5,8 +5,10 @@ needed. Cross-runtime parity is owned by the fail-closed
 ``tests_backend/junction_parity.py`` executable and its dedicated Validate job
 (#548); keeping it here as an optional pytest test was the silent-skip defect.
 """
+from copy import deepcopy
 import json
 import os
+from types import SimpleNamespace
 from pathlib import Path
 
 import pytest
@@ -83,13 +85,69 @@ def rules(sp):
     return sorted({item[0] for item in jl.space_violations(sp)})
 
 
-def test_centimetre_wall_length_is_independent_of_legacy_shadow():
-    wall = space([([0, 0], [19 / 240, 0], 15)])
-    assert "length" not in rules(wall)  # legacy: 19 × 5 cm
-    wall["coordinate_version"] = 1
-    assert "length" in rules(wall)
-    del wall["cell_cm"]
-    assert "length" in rules(wall)
+SOURCE_COORDINATE_FIXTURE = json.loads(
+    (Path(_ROOT) / "test/fixtures/1856-junction-source-coordinates.json").read_text(encoding="utf-8")
+)
+
+
+def assert_source_violations(violations, length_cm, gap_cm):
+    lengths = [actual for rule, _, actual, _ in violations if rule == "length"]
+    gaps = [actual for rule, _, actual, _ in violations if rule == "distance"]
+    assert lengths == pytest.approx([length_cm] * (2 if length_cm < jl.MIN_SEGMENT_LENGTH_CM else 0))
+    assert gaps == pytest.approx([gap_cm] * (6 if gap_cm < jl.MIN_NODE_DISTANCE_CM else 0))
+
+
+@pytest.mark.parametrize("case", SOURCE_COORDINATE_FIXTURE["cases"], ids=lambda case: case["name"])
+def test_source_coordinate_limits_survive_migration_and_resave(case):
+    from custom_components.houseplan.core.scale_migration import normalize_pair
+
+    space = {**deepcopy(SOURCE_COORDINATE_FIXTURE["space"]), **case["units"]}
+    config = {"model_version": jl.WALL_SEGMENT_MODEL_VERSION, "spaces": [space]}
+    raw = jl.space_violations(space)
+    assert_source_violations(raw, case["lengthCm"], case["gapCm"])
+    normalized, layout = normalize_pair({"spaces": [space]}, {})
+    assert normalize_pair(normalized, layout) == (normalized, layout)
+    assert_source_violations(jl.space_violations(normalized["spaces"][0]), case["lengthCm"], case["gapCm"])
+
+    edited = deepcopy(config)
+    edited["spaces"][0]["partitions"][0]["b"][0] = .01
+    edited_normalized, _ = normalize_pair({"spaces": edited["spaces"]}, {})
+    for baseline, candidate in ((config, edited), (normalized, edited_normalized)):
+        if case["lengthCm"] >= jl.MIN_SEGMENT_LENGTH_CM:
+            with pytest.raises(jl.JunctionLimitError, match="rule=length"):
+                jl.validate_junction_limits(candidate, baseline)
+        else:
+            jl.validate_junction_limits(candidate, baseline)
+
+
+@pytest.mark.parametrize("case", SOURCE_COORDINATE_FIXTURE["cases"], ids=lambda case: case["name"])
+def test_source_coordinate_limits_survive_import_preview_and_apply(case, tmp_path):
+    from custom_components.houseplan.core.import_export import prepare_apply, prepare_preview
+
+    space = {**deepcopy(SOURCE_COORDINATE_FIXTURE["space"]), **case["units"]}
+    runtime = SimpleNamespace(integration_version="test", instance_id="junction-fixture")
+    config = {"model_version": 7, "spaces": [space]}
+    for _ in range(2):
+        document = {
+            "format": "houseplan-export", "export_version": 1, "kind": "space",
+            "model_version": config["model_version"], "payload": {"config": config, "layout": {}},
+            "placement_manifest": [], "content_manifest": [],
+        }
+        _, candidate = prepare_preview(
+            runtime, json.dumps(document).encode(), owner_id="fixture", duplicate_policy="skip",
+            current_config_data={}, current_layout_data={}, config_root=tmp_path,
+        )
+        expected = candidate["target_config"]["spaces"][0]
+        assert_source_violations(jl.space_violations(expected), case["lengthCm"], case["gapCm"])
+        config, _, _ = prepare_apply(candidate, {}, {}, confirm_missing_content=True)
+        assert config["spaces"][0] == expected
+
+
+@pytest.mark.parametrize("units", SOURCE_COORDINATE_FIXTURE["invalidUnits"])
+def test_source_coordinate_limits_refuse_malformed_input(units):
+    space = {**deepcopy(SOURCE_COORDINATE_FIXTURE["space"]), **units}
+    with pytest.raises(ValueError, match="coordinate|cell"):
+        jl.space_violations(space)
 
 
 def test_min_angle_is_a_hard_15_degrees():

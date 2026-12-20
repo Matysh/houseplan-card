@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildNodePreview, nodePreviewJunctionGeometry } from '../test-build/wall-node-preview.js';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 import { junctionLimitViolations } from '../test-build/junction-limits.js';
 // This is the retained legacy Boolean proof/reuse contract. Its deliberate
 // projection mutations must be decoded as legacy, not sent to a graph writer.
@@ -74,14 +75,14 @@ const twoRooms = (widthCm = 34) => {
     { id: 'large', poly: [[w, 0], [1, 0], [1, 1], [w, 1], [w, w]] },
   ] }], markers: [] }).config;
   for (const wall of config.spaces[0].wall_segments) wall.cm = 30;
-  return commitWallSegmentModel(config).config.spaces[0];
+  return projectViewPlanPair(commitWallSegmentModel(config).config, {}).config.spaces[0];
 };
 
 test('834 reused proof still refuses tight clearance in centimetres and keeps pre-opening masonry', () => {
   const space = twoRooms(), { canonical, preview } = compare(space);
   assert.ok(canonical.some(v => v.rule === 'clearance' && v.subject === 'small' && v.actual < 25));
   const withOpening = structuredClone(space);
-  withOpening.openings = [{ id: 'door', type: 'door', x: .3, y: 0, length: .1, angle: 0 }];
+  withOpening.openings = [{ id: 'door', type: 'door', x: 1.5, y: 0, length: .5, angle: 0 }];
   const cut = buildNodePreview(withOpening), shared = nodePreviewJunctionGeometry(cut);
   assert.ok(shared);
   assert.deepEqual(shared.roomGeom, nodePreviewJunctionGeometry(preview).roomGeom,
@@ -127,8 +128,8 @@ test('834 captured floors retain nested room holes while physical door cuts stay
   ] }], markers: [] }).config;
   for (const wall of config.spaces[0].wall_segments) wall.cm = 30;
   config = commitWallSegmentModel(config).config;
-  const space = config.spaces[0];
-  space.openings = [{ id: 'door', type: 'door', x: .3, y: 0, length: .1, angle: 0 }];
+  const space = projectViewPlanPair(config, {}).config.spaces[0];
+  space.openings = [{ id: 'door', type: 'door', x: 1.5, y: 0, length: .5, angle: 0 }];
   const { preview } = compare(space);
   assert.ok(preview.geometry.roomGeom.some(polygon => polygon.length > 1), 'the fixture contains actual masonry holes');
   assert.notDeepEqual(preview.geometry.geom, preview.geometry.roomGeom, 'the door still cuts visible masonry');
@@ -154,7 +155,7 @@ test('834 Select-only covered-quad optimization preserves the ordinary View bool
 
 test('834 lazy floor subtraction receives normalized uncut masonry, not visible geometry or scene data', () => {
   const space = twoRooms();
-  space.openings = [{ id: 'door', type: 'door', x: .3, y: 0, length: .1, angle: 0 }];
+  space.openings = [{ id: 'door', type: 'door', x: 1.5, y: 0, length: .5, angle: 0 }];
   const preview = buildNodePreview(space), shared = nodePreviewJunctionGeometry(preview);
   assert.strictEqual(shared.subtractRoomMasonry, subtractNodeRoomMasonry);
   const saved = structuredClone(shared.roomGeom), config = { spaces: [space] }, walls = structuralNodeWalls(space);

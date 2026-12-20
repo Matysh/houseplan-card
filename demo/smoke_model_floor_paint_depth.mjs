@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { modelGlbFloorContactFixture } from './helpers/model-glb-fixture.mjs';
 import { startIsoPaintScene } from './helpers/iso-paint-scene.mjs';
 import { reportPageErrors } from './serve.mjs';
+import { RENDER_UNITS_PER_CM } from '../test-build/physical-coordinates.js';
 
 const { bytes, row } = modelGlbFloorContactFixture({ opaqueRaised:true });
 const placements = [
@@ -32,14 +33,16 @@ const { page, browser } = await startIsoPaintScene({
 try {
   await page.waitForFunction(()=>window.__isoPaint._plan3dHost?.viewport.painted?.complete
     && window.__isoPaint._plan3dHost.world.labModels.group.children.length===3);
-  const result=await page.evaluate(()=>{
+  const result=await page.evaluate(unit=>{
     const { world,viewport,canvas,presentation }=window.__isoPaint._plan3dHost;
     const original=viewport.painted, camera=original.camera.clone();
-    const {decorWidth:width,decorHeight:depth,cellCm,modelShapes}=presentation.world;
+    const {decorWidth:width,decorHeight:depth,modelShapes}=presentation.world;
+    const [,,planWidth,planDepth]=window.__isoPaint._curSpaceCfg.view_box;
+    const floorWidth=width*planWidth, floorDepth=depth*planDepth;
+    const cameraScale=floorWidth/1000;
     const gl=viewport.output.renderer.getContext(), info=gl.getExtension('WEBGL_debug_renderer_info');
     const gpu=info && gl.getParameter(info.UNMASKED_RENDERER_WEBGL);
-    const unit=(1000/240)/cellCm;
-    const target=camera.position.clone().set(width*.48,0,depth*.53);
+    const target=camera.position.clone().set(floorWidth*.48,0,floorDepth*.53);
     const offset=target.clone(), sample=target.clone();
     const ctx=canvas.getContext('2d');
     const draw=()=>{
@@ -50,12 +53,12 @@ try {
     const pixel=(x,y,z)=>{
       sample.set(x,y,z).project(camera);
       const u=Math.floor((sample.x+1)*canvas.width*.5),v=Math.floor((1-sample.y)*canvas.height*.5);
-      if(u<0||u>=canvas.width||v<0||v>=canvas.height) throw Error('test point left view');
+      if(u<0||u>=canvas.width||v<0||v>=canvas.height) throw Error('test point left view: '+JSON.stringify({x,y,z,u,v}));
       return [...ctx.getImageData(u,v,1,1).data.slice(0,3)];
     };
     const collect=()=>({
       floor:[[.72,.53],[.75,.65],[.24,.60],[.35,.86],[.72,.32],[.23,.23]]
-        .map(([x,z])=>pixel(width*x,0,depth*z)),
+        .map(([x,z])=>pixel(floorWidth*x,0,floorDepth*z)),
       models:modelShapes.map(s=>{
         const colors=[];
         for(const x of [.28,.42,.58,.72])for(const z of [.28,.42,.58,.72])
@@ -67,16 +70,16 @@ try {
     // The paint is a different polygon from the base, as it is in a plan
     // with adjacent rooms. Identical triangles can hide depth disagreement.
     const geometry=[[[[.1,.11],[.90,.09],[.90,.91],[.10,.92],[.12,.42]]
-      .map(([x,z])=>[width*x,depth*z])]];
+      .map(([x,z])=>[floorWidth*x,floorDepth*z])]];
     const painted = { ...presentation.world, rooms: [{id:'room', geometry, color:'#164575',opacity:1}] };
     const rows=[];
     try {
       for (const opacity of [.93,1]) for (const [az,el,radius,near,fov] of [[120,56,4800,2,18],[119.88,56,4800,2,18],[120.12,56,4800,2,18],
         [165,53,4600,1.25,18],[240,35,4200,2,19],[15,63,3600,75,27],[45,31,2800,110,30]]) {
         const a=az*Math.PI/180,e=el*Math.PI/180;
-        camera.position.copy(target).add(offset.set(Math.sin(a)*Math.cos(e)*radius,Math.sin(e)*radius,Math.cos(a)*Math.cos(e)*radius));
+        camera.position.copy(target).add(offset.set(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)).multiplyScalar(radius*cameraScale));
         camera.up.set(0,1,0);camera.lookAt(target);camera.updateMatrixWorld(true);
-        camera.fov=fov;camera.aspect=canvas.width/canvas.height;camera.near=near;camera.far=radius+3000;
+        camera.fov=fov;camera.aspect=canvas.width/canvas.height;camera.near=near*cameraScale;camera.far=(radius+3000)*cameraScale;
         camera.updateProjectionMatrix();
         painted.rooms[0].opacity=opacity;
         world.present(painted);
@@ -98,7 +101,7 @@ try {
       }
     } finally { world.present(presentation.world);world.ground.visible=true;viewport.present({...original},true); }
     return {gpu,rows};
-  });
+  },RENDER_UNITS_PER_CM);
   assert.ok(result.rows.every(row=>row.tint>=20 && row.models.every(m=>m.red===16)),
     'reference must show red surfaces and bare floor must still be tinted: '+JSON.stringify(result));
   assert.ok(result.rows.every(row=>row.models.every(m=>m.delta<=5)),

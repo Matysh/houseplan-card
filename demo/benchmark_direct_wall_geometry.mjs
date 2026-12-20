@@ -24,7 +24,7 @@ const {optimizePlans}=await moduleAt('plan-optimizer');
 const {checkOptimizeGeometry}=await moduleAt('plan-geometry-preflight');
 const {structuralWallNodes,prepareNodeMove,applyNodeMove}=await moduleAt('wall-node-move');
 const {spaceModels}=await moduleAt('space-geometry');
-const {prepareSpacePhysicalGeometryInputs}=await moduleAt('plan-geometry-preflight');
+const {prepareSourcePhysicalGeometryInputs}=await moduleAt('plan-geometry-preflight');
 const {wallBodiesGeometry}=await moduleAt('wall-thickness');
 const junction=arg('scene')==='junction';
 const fixture=junction?directWallJunctionLoad():makeSelectiveInvalidationFixture(true);fixture.config=commitWallSegmentModel(fixture.config).config;
@@ -34,7 +34,7 @@ const operations={optimize:()=>optimizePlans(fixture.config,fixture.layout),
   'optimize-noop':()=>optimizePlans(optimized,fixture.layout),
   'whole-physical-preflight':()=>assert.equal(checkOptimizeGeometry(fixture.config).ok,true),
   'cold-core':()=>{
-   const config=structuredClone(fixture.config),space=spaceModels(config)[0],i=prepareSpacePhysicalGeometryInputs(config.spaces[0],space);
+   const config=structuredClone(fixture.config),space=spaceModels(config)[0],i=prepareSourcePhysicalGeometryInputs(config.spaces[0],space);
    const result=wallBodiesGeometry(space.rooms,i.walls,i.openCuts,i.roomOpenings,...diagnosticPhysicalArgs(i),i.physicalBodies);
    assert.equal(result.status,'ok');
   }};

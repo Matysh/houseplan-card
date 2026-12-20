@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { Mesh, MeshBasicMaterial, Plane, Raycaster, Vector2, Vector3 } from 'three';
 import { markerHeightGeometry, markerHeightLimitCm, markerHeightFields, markerHeightDraftText } from '../test-build/marker-height.js';
-import { gridVisualUnits } from '../test-build/grid-scale.js';
 import { plan3dCamera, plan3dPointAtHeight, planWorldPoint } from '../test-build/plan-3d-camera.js';
 import { planPrismMesh } from '../test-build/plan-3d-mesh.js';
 import { ISO_VIEW_PROFILE, ISO_LAB_CAMERA, isoLabYaw, isoLabCamera, isoLabOpeningAmount, isoLabOpeningPreview } from '../test-build/iso-lab-camera.js';
@@ -38,7 +37,7 @@ test('#1608 explicit heights hold independent of horizontal size and physical sc
   close(max, 133.52);
   close(maxLed, 137.975);
   for (const cell of [2.54, 5, 20]) {
-    const wall = gridVisualUnits(isoDisplayWallHeight(), cell);
+    const wall = isoDisplayWallHeight() * 5 / cell;
     for (const [isLed, limit, automaticRatio] of [[false, max, .24], [true, maxLed, .075]]) {
       for (const diameter of [20, 40]) {
         const zero = markerHeightGeometry(0, 1000 / (240 * cell), wall, diameter, isLed);

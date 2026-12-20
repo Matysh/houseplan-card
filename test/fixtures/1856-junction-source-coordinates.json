@@ -1,0 +1,27 @@
+{
+  "space": {
+    "id": "junction-source",
+    "title": "Coordinate parity",
+    "rooms": [],
+    "view_box": [0, 0, 1, 1],
+    "partitions": [
+      { "id": "near", "a": [0, 0], "b": [0.05, 0], "cm": 5 },
+      { "id": "other", "a": [0, 0.01], "b": [0.05, 0.01], "cm": 5 }
+    ]
+  },
+  "cases": [
+    { "name": "legacy-default", "units": {}, "lengthCm": 60, "gapCm": 12 },
+    { "name": "legacy-explicit", "units": { "cell_cm": 5 }, "lengthCm": 60, "gapCm": 12 },
+    { "name": "current-no-shadow", "units": { "coordinate_version": 1 }, "lengthCm": 12, "gapCm": 2.4 },
+    { "name": "current-shadow", "units": { "coordinate_version": 1, "cell_cm": 1 }, "lengthCm": 12, "gapCm": 2.4 }
+  ],
+  "invalidUnits": [
+    { "coordinate_version": 2 },
+    { "coordinate_version": true },
+    { "coordinate_version": null },
+    { "coordinate_version": 1, "cell_cm": 5 },
+    { "cell_cm": 0 },
+    { "cell_cm": "5" },
+    { "cell_cm": null }
+  ]
+}

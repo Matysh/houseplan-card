@@ -1,9 +1,8 @@
-import { RENDER_UNITS_PER_CM, legacyCellCentimetres } from './physical-coordinates';
+import { RENDER_UNITS_PER_CM } from './physical-coordinates';
 
 /**
- * Plan marks are specified in canonical render units. Only a View connected
- * to an older source needs to project those marks into its raw scene.
- * CSS-pixel metrics and viewport transforms never use this ratio.
+ * Plan marks use physical render units. Explicit output projections can
+ * adjust raster or scene units without changing the saved plan coordinates.
  */
 export interface ViewCoordinateBasis {
   readonly canonicalToScene: number;
@@ -23,29 +22,4 @@ export const PLAN_RAISED_OVERLAY_RENDER = 20;
 /** Output polygons may be in an older read-only scene; the label is always physical. */
 export function sceneAreaToM2(area: number, unitsPerCm: number): number {
   return area / (unitsPerCm ** 2 * 10_000);
-}
-
-const olderViewBases = new Map<number, ViewCoordinateBasis>();
-
-export function legacyViewCoordinateBasis(cellCm: unknown): ViewCoordinateBasis {
-  const cm = legacyCellCentimetres(cellCm);
-  if (cm === 1) return CANONICAL_VIEW_BASIS;
-  let basis = olderViewBases.get(cm);
-  if (!basis) {
-    const canonicalToScene = 1 / cm;
-    basis = Object.freeze({
-      canonicalToScene, sceneUnitsPerCm: RENDER_UNITS_PER_CM / cm,
-      backdropRasterToScene: 5 / cm,
-    });
-    if (olderViewBases.size >= 16) olderViewBases.delete(olderViewBases.keys().next().value!);
-    olderViewBases.set(cm, basis);
-  }
-  return basis;
-}
-
-export function viewCoordinateBasis(space: unknown): ViewCoordinateBasis {
-  const record = space as { coordinate_version?: unknown; cell_cm?: unknown } | null;
-  return record?.coordinate_version === 1
-    ? CANONICAL_VIEW_BASIS
-    : legacyViewCoordinateBasis(record?.cell_cm);
 }

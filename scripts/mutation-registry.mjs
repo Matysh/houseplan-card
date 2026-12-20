@@ -12782,25 +12782,23 @@ const MUTANT_DEFINITIONS = [
   {
     id: 'grid-scale-visual-factor-constant',
     guard: 'npx tsc -p tsconfig.test.json && node scripts/fix-test-build.mjs '
-      + '&& node --test --test-name-pattern="visual scale preserves" test/grid-scale.test.mjs',
-    because: 'the visual baseline is 5 cm per cell, so a finer coordinate grid must enlarge '
-      + 'legacy SVG visual constants by the reciprocal factor (#239)',
+      + '&& node --test test/view-coordinate-basis.test.mjs',
+    because: 'archival View must use the recorded physical scale of explicit, unversioned coordinate data (#239, #1856)',
     patches: [{
-      file: 'src/grid-scale.ts',
-      find: '  return GRID_VISUAL_REFERENCE_CELL_CM / value;',
-      replace: '  return 1;',
+      file: 'src/physical-coordinates.ts',
+      find: '  return cell;\n}',
+      replace: '  return 1;\n}',
     }],
   },
   {
     id: 'grid-scale-visual-factor-inverted',
     guard: 'npx tsc -p tsconfig.test.json && node scripts/fix-test-build.mjs '
-      + '&& node --test --test-name-pattern="visual scale preserves" test/grid-scale.test.mjs',
-    because: 'cell/5 shrinks visual constants on a finer grid, exactly reversing the physical '
-      + 'equivalence contract (#239)',
+      + '&& node --test test/view-coordinate-basis.test.mjs',
+    because: 'detached View adoption must multiply legacy geometry by the source factor exactly once (#239, #1856)',
     patches: [{
-      file: 'src/grid-scale.ts',
-      find: '  return GRID_VISUAL_REFERENCE_CELL_CM / value;',
-      replace: '  return value / GRID_VISUAL_REFERENCE_CELL_CM;',
+      file: 'src/physical-coordinates.ts',
+      find: '  return cell;\n}',
+      replace: '  return 1 / cell;\n}',
     }],
   },
   {
@@ -12893,13 +12891,12 @@ const MUTANT_DEFINITIONS = [
   {
     id: 'grid-scale-legacy-fallback-one',
     guard: 'npx tsc -p tsconfig.test.json && node scripts/fix-test-build.mjs '
-      + '&& node --test --test-name-pattern="legacy space without cell_cm" test/canvas.test.mjs',
-    because: 'missing cell_cm is stored-data compatibility and stays at the historical 5 cm; '
-      + 'the new 1 cm value applies only at creation (#239)',
+      + '&& node --test test/view-coordinate-basis.test.mjs',
+    because: 'the historical missing-coordinate default remains five centimetres when adapting stored plans (#239, #1856)',
     patches: [{
-      file: 'src/view-coordinate-basis.ts',
-      find: '    : legacyViewCoordinateBasis(record?.cell_cm);',
-      replace: '    : legacyViewCoordinateBasis(record?.cell_cm ?? 1);',
+      file: 'src/physical-coordinates.ts',
+      find: "  if (!Object.prototype.hasOwnProperty.call(source, 'cell_cm')) return versioned ? 1 : LEGACY_CELL_CM;",
+      replace: "  if (!Object.prototype.hasOwnProperty.call(source, 'cell_cm')) return 1;",
     }],
   },
   {

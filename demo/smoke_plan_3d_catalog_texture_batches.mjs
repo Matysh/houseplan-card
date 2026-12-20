@@ -1,3 +1,4 @@
+import { RENDER_UNITS_PER_CM } from '../test-build/physical-coordinates.js';
 import assert from 'node:assert/strict';
 import { startIsoPaintScene } from './helpers/iso-paint-scene.mjs';
 import { bundledGlbPath } from './helpers/bundled-glb-module.mjs';
@@ -10,7 +11,7 @@ const fixtures = [texturedModelGlbFixture(), texturedModelGlbFixture({alphaMode:
 const file = bundledGlbPath();
 const {page,browser} = await startIsoPaintScene({width:1050,height:840,browserArgs:['--enable-unsafe-swiftshader']});
 try {
-  const report = await page.evaluate(async ({file,fixtures}) => {
+  const report = await page.evaluate(async ({file,fixtures,unitsPerCm}) => {
     const exports = await import(file);
     const {decodeModelAsset} = Object.values(exports).find(value => typeof value?.decodeModelAsset === 'function');
     const assets = new Map(await Promise.all(fixtures.map(async ({row,bytes}) =>
@@ -31,7 +32,7 @@ try {
       return [...ctx.getImageData(0,0,1,1).data];
     };
     const {world,viewport,frame,presentation} = window.__isoPaint._plan3dHost;
-    const {decorWidth,decorHeight,cellCm} = presentation.world;
+    const {decorWidth,decorHeight} = presentation.world;
     // The synthetic catalog uses the same scene and depth pass as ordinary View.
     const lab = world.labModels;
     let active = false, draws = 0;
@@ -49,7 +50,7 @@ try {
       name:'Catalog sample',x:.12+(n%10)*.075,y:.12+Math.floor(n/10)*.13,w:.035,h:.035,
       angle:(n%4)*90,flip_h:n%3===0,height_cm:45,elevation_cm:0,stock:{opacity:1},...extra});
     const measure = (shapes, revision) => {
-      lab.present(shapes,decorWidth,decorHeight,cellCm,assets,revision);
+      lab.present(shapes,decorWidth,decorHeight,unitsPerCm,assets,revision);
       const restore = [];
       for (const root of [lab.group,lab.stockBatches]) root.traverse(mesh => {
         if (!mesh.isMesh) return;
@@ -139,7 +140,7 @@ try {
       renderer.render = originalRender;
       for (const name of modes) gl[name]=methods[name];
     }
-  },{file,fixtures});
+  },{file,fixtures,unitsPerCm:RENDER_UNITS_PER_CM});
   console.log(JSON.stringify(report));
   assert.deepEqual(report.physical,{repeated:{draws:1,batches:1,scenePasses:1},instances:3,batch:true,modes:[true,true],glass:true,failures:false,recovered:true});
   assert.equal(report.stencil,false);

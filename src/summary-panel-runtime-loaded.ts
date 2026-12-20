@@ -942,9 +942,10 @@ export class LoadedSummaryPanelRuntime {
       // area; a floor that changed is computed again in the same portions, and
       // a floor whose key moves mid-computation starts over alone.
       const epoch = this.host._cfgEpoch;
-      const records = this.host._renderCfg?.spaces ?? [];
+      const config = this.host._renderCfg ?? this.host._serverCfg;
+      const records = config.spaces;
       this.areaSteps = module.cleanFloorAreaSteps(
-        this.host._serverCfg, this.host._model, module.spaceWallGeometry, {
+        config, this.host._model, module.spaceWallGeometry, {
           key: (index, raw, space) => this.areaKeys(
             epoch, String(index), space.id, records[index] ?? null, raw,
           ),

@@ -6,7 +6,7 @@ import { decorTextScale, DECOR_TEXT_BASE, roomEdges } from './logic';
 import { decodePoint, encodePoint, mul, parseDecimal } from './plan-exact';
 import { graphViewSpace } from './plan-graph-view';
 import { sanitizeOpenSpans } from './open-spans';
-import { legacyCellCentimetres, renderLengthToCm } from './physical-coordinates';
+import { renderLengthToCm, validatedSourceCoordinateFactor } from './physical-coordinates';
 import { wallKey } from './wall-thickness';
 import type { RadarLiveFrame } from './radar-model';
 import type { ServerConfig } from './types';
@@ -18,11 +18,12 @@ const finite = (value: unknown): value is number => typeof value === 'number' &&
 
 function sourceFactor(space: RecordObject): number | undefined {
   if (!space || typeof space !== 'object' || typeof space.id !== 'string') return undefined;
-  if ('coordinate_version' in space)
-    return space.coordinate_version === 1 && (!('cell_cm' in space) || space.cell_cm === 1) ? 1 : undefined;
-  if ('cell_cm' in space && (!finite(space.cell_cm) || space.cell_cm < .1 || space.cell_cm > 1000))
-    return undefined;
-  return legacyCellCentimetres(space.cell_cm);
+  try {
+    return validatedSourceCoordinateFactor(space);
+  } catch (error) {
+    if (error instanceof RangeError) return undefined;
+    throw error;
+  }
 }
 
 function scaleFields(record: RecordObject, factor: number, fields: readonly string[]): RecordObject {

@@ -12,7 +12,7 @@
  * space's `cell_cm` (spec r1-L1).
 */
 
-import { sourcePlanSpanCm } from './physical-coordinates';
+import { validatedSourcePlanSpanCm } from './physical-coordinates';
 import { GRID_STEP_N } from './space-geometry';
 import { WALL_INCIDENT_EPS as INCIDENT_EPS } from './wall-incidence';
 import { storedWallContact } from './stored-wall-contact';
@@ -106,6 +106,22 @@ export function removesOnlyLimitSegments(
   return true;
 }
 
+/** Prove that the source/candidate frame and surviving wall material agree. */
+export function removesOnlySourceLimitSegments(
+  previous: readonly LimitSegment[], next: readonly LimitSegment[],
+  oldSpace: JunctionLimitSpace & { plan_graph?: PlanGraph },
+  newSpace: JunctionLimitSpace & { plan_graph?: PlanGraph },
+): boolean {
+  try {
+    return removesOnlyLimitSegments(previous, next,
+      1 / validatedSourcePlanSpanCm(oldSpace), 1 / validatedSourcePlanSpanCm(newSpace),
+      oldSpace.plan_graph, newSpace.plan_graph);
+  } catch (error) {
+    if (error instanceof RangeError) return false;
+    throw error;
+  }
+}
+
 /** Shared full/affected-room validation used by editor writes and lightweight resize previews. */
 export function junctionLimitViolations(
   config: unknown,
@@ -117,8 +133,8 @@ export function junctionLimitViolations(
   const spaces = (config as JunctionLimitConfig | null)?.spaces || [];
   const rawSpace = spaces.find((item) => item?.id === spaceId);
   if (!rawSpace) return [];
+  const unitsPerCm = 1 / validatedSourcePlanSpanCm(rawSpace);
   const space = graphViewSpace(rawSpace);
-  const unitsPerCm = 1 / sourcePlanSpanCm(rawSpace);
   const violations = [
     ...checkNodes(segments), ...checkSegmentLengths(segments, unitsPerCm),
     ...checkNodeDistances(segments, unitsPerCm),

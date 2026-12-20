@@ -6,7 +6,7 @@ import { makeStaticWallOpeningsFixture } from '../demo/fixtures/static-wall-open
 import { spaceModels } from '../test-build/space-geometry.js';
 import { GRID_PITCH, GRID_STEP_N, NORM_W } from '../test-build/canvas-constants.js';
 import { plan3dOpeningSurfaces, plan3dWallCaps, plan3dWallShell, plan3dWallSideFaces } from '../test-build/plan-3d-wall-shell.js';
-import { prepareSpacePhysicalGeometryInputs } from '../test-build/plan-geometry-preflight.js';
+import { prepareSourcePhysicalGeometryInputs } from '../test-build/plan-geometry-preflight.js';
 import { fixtureWallKey } from '../demo/fixtures/wall-key.mjs';
 
 import {
@@ -714,7 +714,7 @@ test('#1668 a passage with a lintel renders a gap rounded to zero as flush', () 
     }] });
     const { config } = projectViewPlanPair(archived, {});
     const raw = config.spaces[0], space = spaceModels(config)[0];
-    const { openings, roomOpenings, partitionCuts, openCuts } = prepareSpacePhysicalGeometryInputs(raw, space);
+    const { openings, roomOpenings, partitionCuts, openCuts } = prepareSourcePhysicalGeometryInputs(raw, space);
     const saved = structuredClone(raw.openings);
     const physical = createIsoStructuralSource({
       ...structuralInput({ openings, walls: raw.walls, wallKeyPitch: GRID_STEP_N }), space,

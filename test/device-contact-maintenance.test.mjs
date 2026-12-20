@@ -78,14 +78,14 @@ test('#866 actual canonicalizer round trip: off-grid stays exact, near-node tail
 test("#866 all canonical opening types cut snap faces, including static's door/window holes",()=>{
   const poly=[[.1,.1],[.9,.1],[.9,.9],[.1,.9]];
   for(const type of ['door','window','passage']){
-    const cfg={spaces:[{...space,rooms:[{id:'r',poly}],walls:poly.map((a,i)=>({a,b:poly[(i+1)%4],key:wallKey(a,poly[(i+1)%4],1/240),cm:20})),
+    const cfg={spaces:[{...space,coordinate_version:1,rooms:[{id:'r',poly}],walls:poly.map((a,i)=>({a,b:poly[(i+1)%4],key:wallKey(a,poly[(i+1)%4],1/240),cm:20})),
       openings:[{id:'opening',type,x:.5,y:.1,angle:0,length:.3}]}],settings:{},markers:[]};
     const model=spaceModels(cfg)[0],floor=deviceContactFloor(cfg.spaces[0],model);
     assert.equal(floor.safe,true);
     const m={id:'m',x:0,y:0,diameter:80,box:{left:-50.75,right:50.75,top:-50.75,bottom:50.75}};
     const scene=new DeviceContactScene([],floor.walls,floor.masonry);
     const canonical=(x,y)=>({x:canonicalizePosition({x:x/1000,y:y/1000}).x*1000,y:canonicalizePosition({x:x/1000,y:y/1000}).y*1000});
-    const targetY=100+20/5*(1000/240)/2+80*.64375;
+    const targetY=100+20*(1000/240)/2+80*.64375;
     assert.equal(new DeviceContactMagnet(scene,m,canonical).resolve(500,targetY,1,1),null,`${type}: no attachment across opening`);
     assert.equal(new DeviceContactMagnet(scene,m,canonical).resolve(200,targetY,1,1)?.kind,'wall',`${type}: solid neighbour remains available`);
   }

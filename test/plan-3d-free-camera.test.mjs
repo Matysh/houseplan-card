@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Box3, PerspectiveCamera, Vector3 } from 'three';
 import { isoCameraFor, isoDisplayWallHeight } from '../test-build/iso-projection.js';
-import { gridVisualUnits } from '../test-build/grid-scale.js';
 import { plan3dCamera, plan3dFloorFrustum, plan3dPointAtHeight } from '../test-build/plan-3d-camera.js';
 import { Plan3dFreeCamera } from '../test-build/plan-3d-free-camera.js';
 import { orbitCoastStep, orbitReleaseVelocity } from '../test-build/plan-3d-inertia.js';
@@ -200,7 +199,7 @@ test('#1650: the same space-dependent icon and LED bounds apply to metric, imper
   for (const wall of [1, 100, 140, 280, 600]) for (const strip of [false, true]) {
     const space = floor(wall), limit = markerHeightLimitCm(strip, space);
     for (const cell of [2.54, 5, 20]) {
-      const top = gridVisualUnits(isoDisplayWallHeight(space), cell);
+      const top = isoDisplayWallHeight(space) * 5 / cell;
       const geometry = markerHeightGeometry(limit, 1000 / (240 * cell), top, 50, strip);
       assert.notEqual(geometry.level, 'auto');
       approximate(geometry.top, top);

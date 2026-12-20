@@ -5,7 +5,10 @@ import { Plan3dLightField } from '../test-build/plan-3d-light-field.js';
 import { modelBudget, readModelAssets, ensureModelViews, modelViewsReady, loadedModelAssets, modelStatus,
   clearModelViews, modelViewFailures, ownModelAsset, resumeModelViews } from '../test-build/model-assets.js';
 import { decodeModelAsset, LabModelWorld } from '../test-build/lab-models.js';
+import { RENDER_UNITS_PER_CM } from '../test-build/physical-coordinates.js';
 import { modelGlbFixture } from '../demo/helpers/model-glb-fixture.mjs';
+
+const testProjection = RENDER_UNITS_PER_CM / 5;
 
 test('#1627 the catalog accepts exact GLB paths and bounded canonical metrics', () => {
   const { row } = modelGlbFixture();
@@ -302,7 +305,7 @@ test('#1627 unlit vertex RGBA bypasses scene shading while MASK and BLEND keep d
       return new MeshBasicMaterial(params);
     });
     view.present([{ id: 'm', kind: 'model3d', name: row.name, asset_id: row.asset_id,
-      w: .1, h: .15, x: .5, y: .5, height_cm: 70, elevation_cm: 0 }], 1000, 1000, 5,
+      w: .1, h: .15, x: .5, y: .5, height_cm: 70, elevation_cm: 0 }], 1000, 1000, testProjection,
     new Map([[row.asset_id, asset]]));
     view.group.traverse(node => { if (node.isMesh) mesh = node; });
     const material = mesh.material, channels = mesh.geometry.getAttribute('color');
@@ -348,7 +351,7 @@ test('#1786 placement, finish, reload and fallback keep original GLB channels is
   const finish = {key:original.name, color:'#d4ba97', pattern:'oak_fine', authored:true};
   const item = {id:'a', asset_id:row.asset_id, x:.1, y:.1, w:.1, h:.1, height_cm:45, elevation_cm:12,
     stock:{opacity:1, finishes:[finish]}};
-  const again = (shapes, rev, ink) => world.present(shapes, 800, 600, 5, new Map([[row.asset_id,asset]]), rev, ink);
+  const again = (shapes, rev, ink) => world.present(shapes, 800, 600, testProjection, new Map([[row.asset_id,asset]]), rev, ink);
   const mesh = i => world.group.children[i].getObjectByProperty('isMesh', true);
   const release = ownModelAsset(asset);
   try {
@@ -401,7 +404,7 @@ test('#1786 equal tints with different roughness and metalness never share a dra
       for(const x of [.1,.5]) shapes.push({id:String(shapes.length), asset_id:row.asset_id, x, y:i/4,
         w:.1,h:.1,height_cm:72,elevation_cm:0,stock:{opacity:1}});
     }
-    world.present(shapes,800,600,5,assets);
+    world.present(shapes,800,600,testProjection,assets);
     assert.deepEqual(world.stockBatches.children.map(({material:m})=>[m.metalness,m.roughness]),
       [[0,.9],[0,.18],[.95,.18]]);
     assert.equal(world.stockShadowCasters.children.length,6);
@@ -421,7 +424,7 @@ test('#1788 repeated opaque PBR parts retain individual culling, picks and caste
   const finish = {key:original.name, color:'#d4ba97', pattern:'oak_fine', authored:true};
   const items = [.1,.4,.7].map((x,i)=>({id:String(i), asset_id:row.asset_id, x, y:.1, w:.1, h:.1,
     angle:90*i, height_cm:45, elevation_cm:12, stock:{opacity:1, finishes:[finish]}}));
-  const present = (shapes, rev) => world.present(shapes,800,600,5,new Map([[row.asset_id,asset]]),rev);
+  const present = (shapes, rev) => world.present(shapes,800,600,testProjection,new Map([[row.asset_id,asset]]),rev);
   try {
     present(items,1);
     const [batch] = world.stockBatches.children;

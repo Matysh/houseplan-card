@@ -18,11 +18,11 @@ from typing import Any
 from tests_backend.pure_imports import HOUSEPLAN_ROOT, REPO, load_pure
 
 DEFAULT_FIXTURE = REPO / "test" / "fixtures" / "junction-limits-parity.json"
+SOURCE_FIXTURE = DEFAULT_FIXTURE.with_name("1856-junction-source-coordinates.json")
 DEFAULT_BUILD_DIR = REPO / "test-build" / "junction-parity"
 
 _NODE_SCRIPT = r"""
 const junction = await import(process.env.HP_JUNCTION_MODULE);
-const geometry = await import(process.env.HP_GEOMETRY_MODULE);
 let raw = '';
 process.stdin.setEncoding('utf8');
 process.stdin.on('data', (chunk) => { raw += chunk; });
@@ -30,12 +30,8 @@ process.stdin.on('end', () => {
   const spaces = JSON.parse(raw);
   const out = {};
   for (const [name, space] of Object.entries(spaces)) {
-    const segments = space.wall_segments;
-    const violations = [
-      ...junction.checkNodes(segments),
-      ...junction.checkSegmentLengths(segments, space.cell_cm, geometry.GRID_STEP_N),
-      ...junction.checkNodeDistances(segments, space.cell_cm, geometry.GRID_STEP_N),
-    ];
+    const segments = [...(space.wall_segments || []), ...(space.partitions || [])];
+    const violations = junction.junctionLimitViolations({ spaces: [space] }, space.id, segments, null);
     out[name] = [...new Set(violations.map((item) => item.rule))].sort();
   }
   process.stdout.write(JSON.stringify(out));
@@ -110,16 +106,13 @@ def backend_rules(spaces: dict[str, Any], *, validator: Any) -> dict[str, list[s
 
 def frontend_rules(spaces: dict[str, Any], *, build_dir: Path) -> dict[str, list[str]]:
     junction_module = build_dir / "junction-limits.js"
-    geometry_module = build_dir / "space-geometry.js"
-    missing = [str(path) for path in (junction_module, geometry_module) if not path.is_file()]
-    if missing:
+    if not junction_module.is_file():
         raise FileNotFoundError(
-            "geometry parity prerequisites are missing: " + ", ".join(missing)
+            "geometry parity prerequisites are missing: " + str(junction_module)
             + "; run `npx tsc -p tsconfig.junction-parity.json && node scripts/fix-test-build.mjs`"
         )
     env = os.environ.copy()
     env["HP_JUNCTION_MODULE"] = junction_module.resolve().as_uri()
-    env["HP_GEOMETRY_MODULE"] = geometry_module.resolve().as_uri()
     try:
         result = subprocess.run(
             ["node", "--input-type=module", "--eval", _NODE_SCRIPT],
@@ -147,6 +140,12 @@ def run_parity(
     """Compare all shared scenarios and return their count on success."""
     validator = load_backend_validator()
     spaces = load_spaces(fixture_path, validator=validator)
+    if fixture_path.resolve() == DEFAULT_FIXTURE.resolve():
+        coordinates = json.loads(SOURCE_FIXTURE.read_text(encoding="utf-8"))
+        spaces.update({
+            "source-" + case["name"]: {**coordinates["space"], **case["units"]}
+            for case in coordinates["cases"]
+        })
     python_result = backend_rules(spaces, validator=validator)
     typescript_result = frontend_rules(spaces, build_dir=build_dir)
     if typescript_result != python_result:

@@ -12,7 +12,6 @@ import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
-import {GRID_PITCH} from './canvas-constants';
 import type { DecorModel3d } from './editors/decor/types';
 import { MAX_MODEL_BYTES, modelSize, ownModelAsset, type LoadedModelAsset, type ModelAssetRow } from './model-assets';
 
@@ -386,9 +385,8 @@ export class LabModelWorld {
     return true;
   }
 
-  present(shapes: readonly DecorModel3d[], width: number, depth: number, cellCm: number,
+  present(shapes: readonly DecorModel3d[], width: number, depth: number, unit: number,
     assets: ReadonlyMap<string, LoadedModelAsset> = new Map(), revision: number | string = 0, contrastInk?: string) {
-    const unit = GRID_PITCH / cellCm;
     const key = JSON.stringify([revision, shapes, width, depth, unit, contrastInk]);
     if (key === this.key) return;
     const sources = new Set(shapes.flatMap(shape => {
@@ -467,7 +465,7 @@ export class LabModelWorld {
           }
           if (spiral === 'down') result.userData.hpSpiralDepth = sh.height_cm * unit;
           if (result instanceof MeshStandardMaterial && !this.retry)
-            this.retry = () => this.present(shapes, width, depth, cellCm, assets, revision, contrastInk);
+            this.retry = () => this.present(shapes, width, depth, unit, assets, revision, contrastInk);
           if (stock && contrastInk === undefined) {
             const slot = stock.finishes?.find(finish => finish.key === material.name);
             const modified = slot && (sh.material_colors?.[slot.key] || sh.material_patterns?.[slot.key] || sh.material_modes?.[slot.key]);

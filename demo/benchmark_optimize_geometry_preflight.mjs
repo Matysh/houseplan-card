@@ -5,7 +5,7 @@ import { performance } from 'node:perf_hooks';
 import { makeLargeHouseFixture, LARGE_HOUSE_COUNTS } from './fixtures/large-house.mjs';
 import {
   checkOptimizeGeometry,
-  prepareSpacePhysicalGeometryInputs,
+  prepareSourcePhysicalGeometryInputs,
 } from '../test-build/plan-geometry-preflight.js';
 import { spaceModels } from '../test-build/space-geometry.js';
 import {
@@ -22,7 +22,7 @@ const RELATIVE_NOISE_MS = 15;
 const fixture = makeLargeHouseFixture();
 const models = spaceModels(fixture.config);
 const prepared = fixture.config.spaces.map((space, index) =>
-  prepareSpacePhysicalGeometryInputs(space, models[index]));
+  prepareSourcePhysicalGeometryInputs(space, models[index]));
 
 const directProductionPass = () => {
   for (const input of prepared) {

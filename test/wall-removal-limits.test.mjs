@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { harness } from './helpers/geometry-commit-harness.mjs';
 import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
-import { removesOnlyLimitSegments, checkSegmentLengths } from '../test-build/junction-limits.js';
+import { removesOnlyLimitSegments, removesOnlySourceLimitSegments, checkSegmentLengths } from '../test-build/junction-limits.js';
 import { CommandStack } from '../test-build/command-stack.js';
 import { PhysicalWriteHistory } from '../test-build/physical-write-history.js';
 import { decodePoint, pointToNumbers } from '../test-build/plan-exact.js';
@@ -53,6 +53,9 @@ test('#1258 exact physical subset cannot exempt changed, inserted or rekeyed wal
   }
   assert.equal(removesOnlyLimitSegments(before, [survivor, survivor], 5, 5), false);
   assert.equal(removesOnlyLimitSegments(before, [survivor], 5, 4), false);
+  assert.equal(removesOnlySourceLimitSegments(before, [survivor], {}, { cell_cm: 5 }), true);
+  assert.equal(removesOnlySourceLimitSegments(before, [survivor], {}, { coordinate_version: 1 }), false);
+  assert.equal(removesOnlySourceLimitSegments(before, [survivor], {}, { coordinate_version: 1, cell_cm: 5 }), false);
   const h = harness(source()), next = structuredClone(h.host._serverCfg);
   next.spaces[0].partitions = next.spaces[0].partitions.slice(1);
   next.spaces[0].partitions[0].b[0] -= 1 / 240;

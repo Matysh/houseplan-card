@@ -231,3 +231,23 @@ test('converter output may only write a literal shadow in its named adapter', ()
   assert.match(errors, /preview.*variable-geometry-unit/);
   assert.match(errors, /stray.*converter-cell-write/);
 });
+
+test('only the source adapter can forward the strict raw factor through a projection', () => {
+  const rows = scanTypeScript(
+    "import { validatedSourceCoordinateFactor as decode } from './physical-coordinates';\n" +
+    "function archived(space) {\n" +
+    "  return decode(space);\n" +
+    "}\n" +
+    "function edit(space, cm) {\n" +
+    "  const factor = decode;\n" +
+    "  const basis = { unitsPerCm: RENDER_UNITS_PER_CM / factor(space) };\n" +
+    "  return wallCmToUnits(cm, basis.unitsPerCm);\n" +
+    "}\n", file,
+  );
+  const allowArchive = ['legacy-resolver', 'variable-geometry-unit']
+    .map(rule => ({ file, scope: 'archived', rule, reason: 'Decode the archived plan at its input boundary' }));
+  const errors = checkCoordinateBoundaries(rows, allowArchive);
+  assert.ok(errors.some(error => error.includes('(edit) [legacy-resolver]')));
+  assert.ok(errors.some(error => error.includes(':8 (edit) [variable-geometry-unit]')));
+  assert.ok(errors.every(error => error.includes('(edit)')));
+});

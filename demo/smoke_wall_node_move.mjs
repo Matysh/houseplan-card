@@ -3,19 +3,22 @@
 import assert from 'node:assert/strict';
 import { launch, check, finish } from './serve.mjs';
 import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 import { applyNodeMove, prepareNodeMove, structuralWallNodes } from '../test-build/wall-node-move.js';
 
-const initial = commitWallSegmentModel({ spaces: [{ id: 'node-floor', title: 'Nodes', view_box: [0, 0, 1, 1],
+const archived = commitWallSegmentModel({ spaces: [{ id: 'node-floor', title: 'Nodes', cell_cm: 5, view_box: [0, 0, 1, 1],
   rooms: [{ id: 'room', name: 'Room', area: null, poly: [[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9]] }],
   partitions: [{ id: 'wall', a: [0.2, 0.4], b: [0.6, 0.4], cm: 25 }],
   openings: [{ id: 'door', type: 'door', x: 0.5, y: 0.4, angle: 0, length: 0.06,
     host: { kind: 'partition', id: 'wall', t: 0.75 }, flip_h: true }],
 }], markers: [], settings: { filter_seeded: true, known_devices: [], new_device_ids: [] } }).config;
+const { config: initial } = projectViewPlanPair(archived, {});
+const sourceToPlan = ([x, y]) => [x * 5, y * 5];
 let server = structuredClone(initial), revision = 1;
 const writes = [];
 const { page, browser } = await launch({ width: 1180, height: 920 });
 await page.exposeFunction('nodeWire', async message => {
-  if (message.type === 'houseplan/config/get') return { config: structuredClone(server), rev: revision, can_write: true, wall_node_move_api: 1, plan_graph_api: 1 };
+  if (message.type === 'houseplan/config/get') return { config: structuredClone(server), rev: revision, can_write: true, wall_node_move_api: 1, plan_graph_api: 1, coordinate_api: 1 };
   if (message.type === 'houseplan/layout/get') return { layout: {}, rev: 1 };
   if (message.type !== 'houseplan/wall/node_move') return null;
   assert.equal(message.expected_rev, revision);
@@ -52,7 +55,7 @@ const inspect = () => page.evaluate(() => ({
   mask: window.__card.renderRoot.querySelector('.wallbodies')?.style.mask,
   preview: structuredClone(window.__card._editorRuntime.nodeMove.preview?.sp),
 }));
-const start = await screen([0.2, 0.4]), target = await screen([0.25, 0.55]);
+const start = await screen(sourceToPlan([0.2, 0.4])), target = await screen(sourceToPlan([0.25, 0.55]));
 const baselineFrame = await page.screenshot();
 const durableState = () => page.evaluate(() => ({
   cache: localStorage.getItem('houseplan_card_cfg_v2'), epoch: window.__card._cfgEpoch,
@@ -68,7 +71,7 @@ check('captured owning real pointer', during.capture);
 check('authoritative config is isolated while dragging', JSON.stringify(during.config), JSON.stringify(initial));
 check('no history or writes while dragging', [during.size, writes.length], [0, 0]);
 check('old physical body is locally removed', during.mask?.includes('hp-node-old-walls-mask'));
-check('new node actually follows pointer', during.preview.partitions[0].a[1] > 0.5);
+check('new node actually follows pointer', during.preview.partitions[0].a[1] > sourceToPlan([0, 0.5])[1]);
 await page.waitForTimeout(1200); // beyond the ordinary config-save debounce
 check('held preview never enters cache/recovery/epoch/pending writers', await durableState(), durableBefore);
 check('held preview remains unsaved', [writes.length, (await inspect()).config], [0, initial]);
@@ -84,8 +87,8 @@ await page.mouse.move(target.x, target.y, { steps: 6 });
 await page.waitForFunction(() => window.__card._editorRuntime.nodeMove.preview !== null);
 during = await inspect();
 const ghostFrame = await page.screenshot();
-const mid = during.preview.partitions[0].a.map((v, i) => (v + [0.6, 0.4][i]) / 2);
-const points = await Promise.all([[0.32, 0.4], mid, [0.5, 0.75]].map(screen));
+const mid = during.preview.partitions[0].a.map((v, i) => (v + sourceToPlan([0.6, 0.4])[i]) / 2);
+const points = await Promise.all([sourceToPlan([0.32, 0.4]), mid, sourceToPlan([0.5, 0.75])].map(screen));
 await page.mouse.up();
 await page.waitForFunction(() => !window.__card._editorRuntime.nodeMove.busy && window.__card._geometryHistory.size === 1,
   { timeout: 10000 }).catch(async error => { console.error('node release diagnostics', await inspect(), writes); throw error; });
@@ -93,8 +96,8 @@ check('one accepted move is one atomic node write', writes.length, 1);
 check('toolbar Undo becomes enabled for the accepted node command', await page.evaluate(() =>
   window.__card.renderRoot.querySelector('[data-hp="toolbar"] ha-icon[icon="mdi:undo-variant"]').closest('button').disabled), false);
 check('committed geometry equals the visible preview', server.spaces[0].partitions, during.preview.partitions);
-check('fixed-end door distance preserved', Math.abs(Math.hypot(server.spaces[0].openings[0].x - 0.6,
-  server.spaces[0].openings[0].y - 0.4) - 0.1) < 1e-8);
+check('fixed-end door distance preserved', Math.abs(Math.hypot(server.spaces[0].openings[0].x - sourceToPlan([0.6, 0])[0],
+  server.spaces[0].openings[0].y - sourceToPlan([0, 0.4])[1]) - sourceToPlan([0.1, 0])[0]) < 1e-8);
 const committedFrame = await page.screenshot();
 const pixels = await page.evaluate(async ({ frames, points }) => {
   return Promise.all(frames.map(async encoded => {
@@ -129,7 +132,7 @@ await page.keyboard.press('Control+Shift+z');
 await page.waitForFunction(() => !window.__card._editorRuntime.nodeMove.busy && window.__card._geometryHistory.size === 1);
 check('Redo uses the same server-owned operation', writes.map(w => w.direction), ['apply', 'undo', 'apply']);
 const accepted = structuredClone(server), count = writes.length;
-const movedStart = await screen(server.spaces[0].partitions[0].a), valid = await screen([0.27, 0.54]), collapsed = await screen([0.6, 0.4]);
+const movedStart = await screen(server.spaces[0].partitions[0].a), valid = await screen(sourceToPlan([0.27, 0.54])), collapsed = await screen(sourceToPlan([0.6, 0.4]));
 await page.mouse.move(movedStart.x, movedStart.y); await page.mouse.down();
 await page.mouse.move(valid.x, valid.y); await page.waitForFunction(() => window.__card._editorRuntime.nodeMove.preview !== null);
 await page.mouse.move(collapsed.x, collapsed.y); await page.waitForFunction(() => window.__card._editorRuntime.nodeMove.invalid !== null);
@@ -190,7 +193,7 @@ const cameraFrames = await page.evaluate(async () => {
 });
 check('retired zoom frames cannot move the captured viewport', cameraFrames.every(frame =>
   JSON.stringify(frame) === JSON.stringify(frozenCamera)));
-const cameraTarget = await screen([0.27, 0.54]);
+const cameraTarget = await screen(sourceToPlan([0.27, 0.54]));
 await page.mouse.move(cameraTarget.x, cameraTarget.y);
 await page.waitForFunction(() => window.__card._editorRuntime.nodeMove.preview !== null);
 check('native node movement keeps the frozen camera', await page.evaluate(() => window.__nodeCameraWitness.snapshot()), frozenCamera);

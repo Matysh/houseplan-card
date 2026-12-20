@@ -6,11 +6,10 @@ import { Plan3dLightMotion } from '../test-build/plan-3d-light-motion.js';
 import { relativeLightPower, lightMaskTileSize, LIGHT_MASK_MAX_EDGE, LIGHT_MASK_PAD } from '../test-build/plan-3d-light-quality.js';
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, Texture } from 'three';
 import { Plan3dPhysicalShadows } from '../test-build/plan-3d-physical-shadows.js';
-import { gridVisualUnits } from '../test-build/grid-scale.js';
 
 test('a physically identical room gets the same light detail on centimetre, imperial and coarse grids', () => {
   const tiles = [1, 2.54, 5, 10, 1000].map(cell => {
-    const unit = gridVisualUnits(1, cell);
+    const unit = 5 / cell;
     return lightMaskTileSize([420 * unit, 310 * unit], unit, 1);
   });
   assert.equal(new Set(tiles).size, 1);

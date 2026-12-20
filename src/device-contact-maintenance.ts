@@ -2,7 +2,7 @@
 import { CANVAS_LIMIT, spaceModels, iconContentSpan, ICON_REFERENCE_SPAN_CM, NORM_W } from './space-geometry';
 import { sourceRenderUnitsPerCm } from './physical-coordinates';
 import { spaceDisplayOf } from './logic';
-import { deviceContactFloor } from './device-contact-floor';
+import { sourceDeviceContactFloor } from './device-contact-floor';
 import { DeviceContactScene } from './device-contact-scene';
 import { contactIntersectsMasonry } from './device-contact-collision';
 import { contactBasisMarker } from './device-contact-basis';
@@ -35,7 +35,7 @@ export function contactPositionExceptions(
     });
     if (!markers.length) continue;
     const visible = spaceDisplayOf(config).showBorders;
-    const geometry = visible ? deviceContactFloor(config, space) : null;
+    const geometry = visible ? sourceDeviceContactFloor(config, space) : null;
     if (geometry && !geometry.safe) continue;
     const masonry = geometry?.masonry || [], walls = geometry?.walls || [];
     const scene = new DeviceContactScene(markers, walls, masonry,true);

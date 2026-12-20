@@ -5,7 +5,6 @@ import { buildIsoOpeningBasis, isoOpeningMasonry, isoOpeningMasonryBands, isoOpe
 import { openingLightPortalLimits } from '../test-build/plan-3d-light-field.js';
 import { projectPlanPoint, isoDisplayWallHeight } from '../test-build/iso-projection.js';
 import { GRID_PITCH } from '../test-build/canvas-constants.js';
-import { gridVisualUnits } from '../test-build/grid-scale.js';
 import { isoMarkerBehindWall } from '../test-build/iso-marker-context.js';
 import { planFaceMesh } from '../test-build/plan-3d-mesh.js';
 import { plan3dCladWallSides, plan3dOpeningSurfaces, plan3dWallInk, plan3dWallShell, plan3dWallSideFaces } from '../test-build/plan-3d-wall-shell.js';
@@ -98,7 +97,7 @@ test('#1669 one door owns the floor cut, adjacent windows share one sill, and al
 
 test('windows at the wall cut have no rounding-induced lintel, while lower windows retain one', () => {
   for (const cellCm of [5, 10, 2.54, 1, 1000]) {
-    const wallHeight = gridVisualUnits(isoDisplayWallHeight(), cellCm);
+    const wallHeight = isoDisplayWallHeight() * 5 / cellCm;
     const topShift = 20 / cellCm * GRID_PITCH;
     for (const dimensions of [{}, { sill_height_cm: 53.2, height_cm: 86.8 },
       { sill_height_cm: 53.2, height_cm: 86.9 }]) {

@@ -1,6 +1,7 @@
+import { archivedSceneProjection } from './helpers/archived-scene-projection.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sceneAreaToM2, viewCoordinateBasis, PLAN_FLOOR_EDGE_RENDER } from '../test-build/view-coordinate-basis.js';
+import { sceneAreaToM2, CANONICAL_VIEW_BASIS, PLAN_FLOOR_EDGE_RENDER } from '../test-build/view-coordinate-basis.js';
 import { sceneWallSectionHeight } from '../test-build/iso-projection.js';
 import { SURFACE_GRAIN_PERIOD_METERS, grainShader } from '../test-build/plan-3d-surface-grain.js';
 import { iconUnit, markerPos, spaceModels } from '../test-build/space-geometry.js';
@@ -18,10 +19,10 @@ const current = { id: 'floor', coordinate_version: 1, title: 'Floor', rooms: [],
 
 test('1850 model marks, device-size floor, cut height and grain have one physical size', () => {
   for (const cell_cm of [0.1, 1, 1.37, 2.54, 5, 100]) {
-    const historical = { ...current, coordinate_version: undefined, cell_cm };
-    const withShadow = { ...current, cell_cm };
-    const before = viewCoordinateBasis(historical), after = viewCoordinateBasis(withShadow);
-    assert.strictEqual(after, viewCoordinateBasis(current));
+    const historical = { ...current, cell_cm };
+    delete historical.coordinate_version;
+    const withShadow = { ...current, cell_cm: 1 };
+    const before = archivedSceneProjection(cell_cm), after = CANONICAL_VIEW_BASIS;
     const [oldIcon, newIcon] = [historical, withShadow].map(raw => iconUnit(spaceModels({ spaces: [raw] })[0]));
     near(oldIcon, newIcon);
     near(newIcon / after.sceneUnitsPerCm, 1200);
@@ -40,7 +41,7 @@ test('1850 model marks, device-size floor, cut height and grain have one physica
 });
 
 test('1850 hatch spacing uses a 40-unit canonical mark and an explicit older projection', () => {
-  const canon = viewCoordinateBasis(current), archive = viewCoordinateBasis({ cell_cm: 5 });
+  const canon = CANONICAL_VIEW_BASIS, archive = archivedSceneProjection(5);
   assert.equal(wallHatchSceneStep(canon.canonicalToScene), 40);
   assert.equal(wallHatchSceneStep(archive.canonicalToScene), 8);
   near(wallHatchSceneStep(canon.canonicalToScene) / canon.sceneUnitsPerCm, 9.6);

@@ -7,7 +7,6 @@ import { flushHouseplanPointerMove } from '../test-build/pointer-move-queue.js';
 import { wallBodiesUnionPath, recutWallBodiesGeometry, wallKey } from '../test-build/wall-thickness.js';
 import { pointInPolygon } from '../test-build/logic.js';
 import { physicalBodyParts } from '../test-build/physical-geometry.js';
-import { viewCoordinateBasis } from '../test-build/view-coordinate-basis.js';
 import { OpeningDragWalls, openingDragClip } from '../test-build/opening-drag-preview.js';
 globalThis.window ??= { customCards: [] };
 globalThis.window.customCards ??= [];

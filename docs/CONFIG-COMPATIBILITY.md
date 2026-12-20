@@ -238,7 +238,8 @@ and manual `width_cm` in tenths of a centimetre. Doors use side hinges only.
 Absent width means Auto; absent opacity means glazed. A fixed window retains
 its contact configuration without using it; its shade stays active.
 
-The parent's physical span is `length × 240 × cell_cm`. Manual widths and
+In the current format the parent span is `length × 240` centimetres. The
+source decoder applies the declared cell size for archived plans. Manual widths and
 doors enable the 20 cm window and 60 cm door minima; fully automatic windows
 without a door retain their equal division and no new minimum. The sum and
 physical fit use a 0.000001 cm tolerance; canonical writes retain the exact
@@ -380,10 +381,13 @@ is 1/240 of a normalized plan, not a snap step. Wall/column/opening geometry
 receives only a projection into its output frame. Measurements, junction
 limits, writer preflight, opening placement checks and displacement reports
 use physical centimetres, including displacement reports for archived layouts.
-Writer preflight, Optimize, junction limits and roof-window validation decode
-the raw physical span without querying View. The roof-window editor validates
-masonry in the candidate's projected geometry; its legacy cell argument now
-applies only to overlay strokes and belongs to the #1850 rendering follow-up.
+The editor, View, live summary and contact renderers use fixed centimetre
+conversions after adoption. Roof-window dimensions and wall-side measurements
+use that same frame. The raw-input junction validators agree before adoption:
+an unversioned floor defaults to five centimetres when the field is absent,
+while v1 represents a 240 cm span. Inconsistent metadata fails at the source
+boundary. Optimize and archive diagnostics may compare source evidence and
+a candidate in their declared frames, using the same wall and opening passes.
 The exact graph stores fractional coordinates and exact host parameters;
 reprojection does not replace them with display-rounded values.
 
@@ -399,32 +403,25 @@ editor settings. A versioned radar owner requires calibration metadata with
 exactly the fixed unit. A vacuum route without a known destination frame has
 no live position; its stored calibration is not guessed or erased.
 
-Run `node scripts/coordinate-unit-guard.mjs` to check the boundary in both
-TypeScript and Python. It shares the compatibility checks selected for affected
-source code; a documentation-only change does not add a test run. The guard
-recognizes stored reads and old fallbacks in context, not all mentions of scale
-or the number five. Data from known View and raw-source span adapters stays
-marked through aliases and conditional assignments into function arguments,
-object properties, field assignments, return values and arithmetic, including
-Python keyword arguments. It does not require a list of geometry consumers or
-treat an arbitrary numeric projection as legacy by name. `--scan` lists each
-finding with its file, scope and rule.
-`scripts/coordinate-unit-exceptions.json` records exact counts and reasons for
-archived decoders and verification, external calibration, wire-shadow handling,
-and inherited presentation or authoring adapters that consume an adopted
-scene. The guard still detects new uses of retired scale helpers. The View
-model uses the fixed centimetre frame. The physical-body editor port and roof-window
-getter carry tagged unit outputs so that permitting their definitions does not
-permit new uses of their results. Added and unused references fail the check
-unless the policy matches the precise named boundary.
+Run `node scripts/coordinate-unit-guard.mjs` to check the boundary in
+TypeScript, Python and the converter sources. The guard recognizes historical
+storage reads, fallbacks and values reaching geometry through aliases,
+conditional assignments, numeric projections and Python keyword arguments.
+`--scan` lists the file, function and rule for each match.
+`scripts/coordinate-unit-exceptions.json` records the exact counts and reasons
+for the remaining allowances. They cover archival decoders and verification,
+raw import and Optimize, external calibration, PDF source inputs and the
+converter's literal compatibility shadow. The checks reject added and stale
+matches outside the exact named allowances, including new calls to retired
+scale helpers. Screen, print and device projections keep their own units.
 
-The same expanded scanner applied to `435878d788` (before the #1846 series)
-and the integrated geometry reports 1989 → 1451 AST matches, including
-1792 → 1267 uses of tracked values and 165 → 155 compatibility-resolver
-findings. One expression can match more than one rule. These are counts of
-recognized syntax and value flows, not a fully dynamic dependency graph or a
-test count. The current findings are accounted for without module-wide
-exceptions; inherited authoring boundaries remain individually visible.
+In #1856 the same expanded scanner and final detector settings checked
+`a217d0f32d` and the integrated candidate. Recognized matches went from 1505 in 91 files to
+205 in 32 files. TypeScript went from 1332 to 110, Python from
+93 to 94, and converters from 80 to 1. The committed
+allowances went from 431 to 95; the starting policy was written
+before converter coverage. One expression can match several rules. These
+counts measure recognized syntax and tracked data flow.
 
 The conversion is prepared and checked off-store. An ambiguous position or
 an unrepresentable result leaves the source in place. A separate verified

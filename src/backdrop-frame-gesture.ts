@@ -1,4 +1,4 @@
-import { viewCoordinateBasis } from './view-coordinate-basis';
+import { CANONICAL_VIEW_BASIS } from './view-coordinate-basis';
 import { canonicalizeNumber } from './coordinate-precision';
 import { backdropDistance } from './backdrop-distance';
 import { rotationAngle } from './rotation-angle';
@@ -248,7 +248,7 @@ export class BackdropFrameGestureRuntime {
         ${(b ? [a, b] : c.points).map(pt=>svg`<circle cx=${pt[0]} cy=${pt[1]} r=${radius} vector-effect="non-scaling-stroke"/>`)}
       </g>` as unknown as TemplateResult;
     }
-    const r=backdropPaintBox({...world,angle:normalizeAngle(world.angle)},viewCoordinateBasis(this.port.plan()));
+    const r=backdropPaintBox({...world,angle:normalizeAngle(world.angle)},CANONICAL_VIEW_BASIS);
     const hr = Math.max(view.w, view.h) * 0.02/r.scale, kr = hr / 4;
     const cx = r.x + r.w / 2, cy = r.y + r.h / 2, arm = (this.port.rotationArm?.() ?? hr*r.scale*2.2)/r.scale;
     const corners: [number, number, string][] = [[-1, -1, 'nwse'], [1, -1, 'nesw'], [1, 1, 'nwse'], [-1, 1, 'nesw']];

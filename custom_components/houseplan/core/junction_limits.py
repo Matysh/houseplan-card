@@ -26,7 +26,7 @@ from typing import Any as Any
 
 from .coordinate_canonicalization import COORDINATE_FACTOR as COORDINATE_FACTOR
 from .coordinate_canonicalization import LATTICE_GRID_N as LATTICE_GRID_N
-from .coordinate_units import CM_PER_PLAN_UNIT, source_plan_span_cm
+from .coordinate_units import CM_PER_PLAN_UNIT, migration_cell_cm
 from .wall_removal_proof import (
     graph_only_removes_wall_material as graph_only_removes_wall_material,
 )
@@ -336,9 +336,8 @@ def check_node_distances(
 
 def space_violations(space: dict[str, Any]) -> list[tuple[str, str, float, float]]:
     """П1–П4 over one space, in the frontend's order."""
+    units_per_cm = 1 / (CM_PER_PLAN_UNIT * migration_cell_cm(space))
     segments = limit_segments(space)
-    # Old snapshots without scale already used the canonical span here.
-    units_per_cm = 1 / (source_plan_span_cm(space, legacy_default=1) or CM_PER_PLAN_UNIT)
     return [
         *check_nodes(segments),
         *check_segment_lengths(segments, units_per_cm),
@@ -492,7 +491,7 @@ def removes_only_limit_segments(previous: dict[str, Any] | None, candidate: dict
 
     if previous is None:
         return False
-    if source_plan_span_cm(previous) != source_plan_span_cm(candidate):
+    if migration_cell_cm(previous) != migration_cell_cm(candidate):
         return False
     old_graph, new_graph = previous.get("plan_graph"), candidate.get("plan_graph")
     if old_graph is not None or new_graph is not None:

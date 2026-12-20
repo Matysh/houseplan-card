@@ -1,4 +1,4 @@
-import {checkSpacePhysicalGeometry,prepareSpacePhysicalGeometryInputs} from '../../test-build/plan-geometry-preflight.js';
+import {checkSpacePhysicalGeometry,prepareSourcePhysicalGeometryInputs} from '../../test-build/plan-geometry-preflight.js';
 import {spaceModels} from '../../test-build/space-geometry.js';
 import {wallBodiesGeometry} from '../../test-build/wall-thickness.js';
 import {commitWallSegmentModel} from '../../test-build/wall-segment-model.js';
@@ -34,7 +34,7 @@ export function historyHarness(config=historyFixture(),{diagnostics=true}={}){
   const raw=host._serverCfg.spaces.find(s=>s.id===host._space);
   if(!remembered||remembered.raw!==raw||remembered.epoch!==host._cfgEpoch){
    const model=spaceModels({...host._serverCfg,spaces:[raw]})[0];
-   remembered={raw,epoch:host._cfgEpoch,value:prepareSpacePhysicalGeometryInputs(raw,model)};
+   remembered={raw,epoch:host._cfgEpoch,value:prepareSourcePhysicalGeometryInputs(raw,model)};
   }return remembered.value;
  };
  Object.defineProperties(host,{

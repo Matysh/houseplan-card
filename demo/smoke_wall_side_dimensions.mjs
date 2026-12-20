@@ -4,6 +4,7 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import {launch,reportPageErrors} from './serve.mjs';
 import {commitWallSegmentModel} from '../test-build/wall-segment-model.js';
 import {wallKey} from '../test-build/wall-thickness.js';
+import {projectViewPlanPair} from '../test-build/view-source-coordinates.js';
 const rooms=[{id:'left',name:'Left',area:null,poly:[[.15,.15],[.5,.15],[.5,.65],[.15,.65]]},
   {id:'right',name:'Right',area:null,poly:[[.5,.15],[.85,.15],[.85,.65],[.5,.65]]}];
 const walls=new Map();
@@ -17,9 +18,13 @@ for(const room of rooms)for(let i=0;i<room.poly.length;i++) {
   const a=room.poly[i],b=room.poly[(i+1)%room.poly.length],key=wallKey(a,b,1/240);
   walls.set(key,{key,a,b,cm:fixtureCm});
 }
-const initial=commitWallSegmentModel({spaces:[{id:'dimensions',title:'Dimensions',cell_cm:5,view_box:[0,0,1,1],rooms,
+// Keep the scenario's source points in old fixture coordinates, then feed
+// the writer the fixed frame that a current Home Assistant returns.
+const sourceFactor = 5;
+const raw=commitWallSegmentModel({spaces:[{id:'dimensions',title:'Dimensions',cell_cm:sourceFactor,view_box:[0,0,1,1],rooms,
   walls:[...walls.values()],partitions:[{id:'free',a:[.22,.8],b:[.6,.8],cm:fixtureCm},...extra],openings:[]}],markers:[],
   settings:{filter_seeded:true,known_devices:[],new_device_ids:[]}}).config;
+const initial=projectViewPlanPair(raw,{}).config;
 const {page,browser}=await launch({width:1440,height:1050});
 const output=`artifacts/1381-native${fixtureCm===20?'':`-cm-${fixtureCm}`}`;mkdirSync(output,{recursive:true});
 const writes=[];
@@ -55,17 +60,18 @@ try {
   });
   // Camera fixture only: initialize a square-unit viewport that contains all
   // test objects, before any action under test. Pan/zoom assertions use UI.
-  await page.evaluate(async()=>{
+  await page.evaluate(async factor=>{
     const card=window.__card,[w,h]=card._lastValidStageSize;
-    const vb=card._baseVb();card._zoom=Math.max(vb[3],vb[2]*h/w)/1000;
-    card._view={x:(1000-1000*w/h)/2,y:0,w:1000*w/h,h:1000};card.requestUpdate();await card.updateComplete;
-  });
+    const width=1000*factor;
+    const vb=card._baseVb();card._zoom=Math.max(vb[3],vb[2]*h/w)/width;
+    card._view={x:(width-width*w/h)/2,y:0,w:width*w/h,h:width};card.requestUpdate();await card.updateComplete;
+  }, sourceFactor);
   const settle=()=>page.evaluate(async()=>{await window.__card.updateComplete;
     await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));await window.__card.updateComplete;});
   const screen=point=>page.evaluate(p=>{
     const svg=window.__card.renderRoot.querySelector('svg.plan-svg'),frame=svg.querySelector('[data-hp-plan-rotation-frame]')||svg;
-    const out=new DOMPoint(p[0]*1000,p[1]*1000).matrixTransform(frame.getScreenCTM());return{x:out.x,y:out.y};
-  },point);
+    const out=new DOMPoint(p[0],p[1]).matrixTransform(frame.getScreenCTM());return{x:out.x,y:out.y};
+  },point.map(value=>value*1000*sourceFactor));
   const dimensions=()=>page.evaluate(()=>({
     context:window.__card.renderRoot.querySelector('[data-hp=wall-side-dimensions]')?.dataset.context,
     rows:[...window.__card.renderRoot.querySelectorAll('[data-hp=wall-side-dimension]')].map(row=>({
@@ -255,14 +261,14 @@ try {
   assert.equal(writes.length,1,'Escape discards the rubber band, not the already confirmed wall');
   const originalIds=new Set(initial.spaces[0].partitions.map(w=>w.id));
   const added=server.spaces[0].partitions.filter(w=>!originalIds.has(w.id));assert.equal(added.length,1);
-  assert.ok(Math.abs(Math.hypot(added[0].b[0]-added[0].a[0],added[0].b[1]-added[0].a[1])*1200-draw.rows[0].cm)<1e-6);
+  assert.ok(Math.abs(Math.hypot(added[0].b[0]-added[0].a[0],added[0].b[1]-added[0].a[1])*240-draw.rows[0].cm)<1e-6);
 
   await page.evaluate(async()=>{await window.__hpTest.setMode('plan');await window.__hpTest.setTool('select');});
   await page.waitForFunction(()=>!window.__card._modeTransitionBusy);await settle();await click([.4,.8]);
   const historyBeforeBody=await page.evaluate(()=>window.__card._geometryHistory.size);
   const dragBody=async target=>{
     const from=server.spaces[0].partitions.find(w=>w.id==='free'),middle=[(from.a[0]+from.b[0])/2,(from.a[1]+from.b[1])/2];
-    const a=await screen(middle),b=await screen(target);
+    const a=await screen(middle.map(value=>value/sourceFactor)),b=await screen(target);
     await page.mouse.move(a.x,a.y);await page.mouse.down();await page.mouse.move(b.x,b.y,{steps:5});await settle();
     assert.equal(await page.evaluate(()=>window.__card._editorRuntime.physicalGesture.active),true);
     assert.equal((await dimensions()).rows.length,0);await page.mouse.up();
@@ -270,22 +276,22 @@ try {
   await dragBody([.41,.84]);
   await page.waitForFunction(()=>window.__card._cfgRev===3&&!window.__card._writesPending);await settle();
   assert.equal(await page.evaluate(()=>window.__card._geometryHistory.size),historyBeforeBody+1,'body move is still exactly one command');
-  const moved=server.spaces[0].partitions.find(w=>w.id==='free');assert.ok(moved.a[1]>.8);
-  await click([.41,moved.a[1]]);const afterBody=await dimensions();
+  const moved=server.spaces[0].partitions.find(w=>w.id==='free');assert.ok(moved.a[1]>.8*sourceFactor);
+  await click([.41,moved.a[1]/sourceFactor]);const afterBody=await dimensions();
   assert.equal(afterBody.context,'selection');
-  assert.ok(afterBody.rows.every(row=>Math.abs(row.cm-456)<1e-6&&Math.abs(row.from[1]-800)>10));
+  assert.ok(afterBody.rows.every(row=>Math.abs(row.cm-456)<1e-6&&Math.abs(row.from[1]-800*sourceFactor)>10*sourceFactor));
   report.afterBodyCommit=afterBody;
   const movedBaseline=JSON.stringify(moved);
   refuseNext=true;await dragBody([.41,.88]);
   await page.waitForFunction(()=>!window.__card._writesPending&&!window.__card._saveConfigDebounced.pending());await settle();
   assert.equal(writes.length,3,'one confirmed draw, one accepted body move, one refused body move');
   assert.equal(JSON.stringify(server.spaces[0].partitions.find(w=>w.id==='free')),movedBaseline);
-  await click([.41,moved.a[1]]);const afterRefusal=await dimensions();
+  await click([.41,moved.a[1]/sourceFactor]);const afterRefusal=await dimensions();
   assert.equal(afterRefusal.context,'selection');
   assert.deepEqual(afterRefusal.rows.map(row=>[row.cm,row.from,row.to]),afterBody.rows.map(row=>[row.cm,row.from,row.to]),'refusal restores current saved supports, not the refused preview');
   await page.keyboard.press('Control+z');
   await page.waitForFunction(()=>window.__card._cfgRev===4&&!window.__card._writesPending);await settle();
-  assert.equal(server.spaces[0].partitions.find(w=>w.id==='free').a[1],.8,'Undo restores the previous body position');
+  assert.equal(server.spaces[0].partitions.find(w=>w.id==='free').a[1],.8*sourceFactor,'Undo restores the previous body position');
   await click([.4,.8]);assert.ok((await dimensions()).rows.every(row=>row.cm===456));
   const writesBeforeZero=writes.length;
   await page.evaluate(()=>window.__hpTest.setTool('draw'));await settle();
@@ -313,8 +319,8 @@ try {
   const direction=await page.evaluate(()=>{const c=window.__card,a=c._path.at(-1),b=c._cursorPt;return[b[0]-a[0],b[1]-a[1]];});
   const expectedBoundary=(180-fixtureCm)*Math.hypot(...direction)/Math.abs(direction[1]);
   assert.ok(boundary.rows.every(row=>row.source==='boundary'&&Math.abs(row.cm-expectedBoundary)<1e-6
-    &&Math.abs(row.from[1]-(650+fixtureCm/2.4))<1e-6
-    &&Math.abs(row.to[1]-(800-fixtureCm/2.4))<1e-6),JSON.stringify(boundary));
+    &&Math.abs(row.from[1]-(650+fixtureCm/2.4)*sourceFactor)<1e-6
+    &&Math.abs(row.to[1]-(800-fixtureCm/2.4)*sourceFactor)<1e-6),JSON.stringify(boundary));
   report.zeroBoundary=boundary;
   await page.keyboard.press('Escape');await settle();
   assert.equal((await dimensions()).rows.length,0);

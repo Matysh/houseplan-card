@@ -1,5 +1,4 @@
 import { RENDER_UNITS_PER_CM, renderLengthFromCm, renderLengthToCm, renderAreaToM2 } from './physical-coordinates';
-import { viewCoordinateBasis } from './view-coordinate-basis';
 import { markerHeightFields, markerHeightLimitCm, type MarkerHeightDraft } from './marker-height';
 import type { WallSegmentEntry } from './types';
 import type { PlanHost, HostPresentationContext } from './plan-host';
@@ -183,7 +182,7 @@ import {
   type MultiWallNodeMap, thicknessCmAt,
 } from './wall-thickness';
 import {
-  junctionLimitViolations, increasedViolations, removesOnlyLimitSegments,
+  junctionLimitViolations, increasedViolations, removesOnlySourceLimitSegments,
   type JunctionLimitViolation, type JunctionSharedGeometry, type LimitSegment,
 } from './junction-limits';
 import {
@@ -2348,10 +2347,8 @@ public _junctionLimitsIntroduced(
       ? previousConfig : commitWallSegmentModel(previousConfig).config;
     const oldSpace = baseline.spaces.find(space => space.id === spaceId);
     const newSpace = candidate.spaces.find(space => space.id === spaceId);
-    const removal = oldSpace && newSpace && removesOnlyLimitSegments(
-      this._limitSegmentsOf(oldSpace), this._limitSegmentsOf(newSpace),
-      viewCoordinateBasis(oldSpace).sceneUnitsPerCm, viewCoordinateBasis(newSpace).sceneUnitsPerCm,
-      oldSpace.plan_graph, newSpace.plan_graph,
+    const removal = oldSpace && newSpace && removesOnlySourceLimitSegments(
+      this._limitSegmentsOf(oldSpace), this._limitSegmentsOf(newSpace), oldSpace, newSpace,
     );
     return introduced.filter(item => !removal || item.rule !== 'length');
   }

@@ -16,6 +16,7 @@ import { FURNITURE_HEIGHT_SCALE, furnitureParts, furniturePlanPoint, furnitureVo
 import { FURNITURE_VOLUME_RUNTIME } from './furniture-volume-runtime';
 import { furnitureVerticalSize } from './furniture-height';
 import { GRID_PITCH, GRID_VISUAL_REFERENCE_CELL_CM } from './canvas-constants';
+import { RENDER_UNITS_PER_CM } from './physical-coordinates';
 import { workstationParts } from './iso-lab-workstation';
 import { sceneWallSectionHeight, type PlanPoint, type ViewRect } from './iso-projection';
 import type { IsoOpeningPanel, IsoOpeningSurface } from './iso-openings';
@@ -1690,7 +1691,7 @@ export class Plan3dWorld {
       const tread = this.wells.floorColor(stair.volume.footprint, input.rooms, paper);
       return { ...shape, stock: { ...(shape as StockFurnitureModel).stock, spiralFloor: tread } };
     });
-    this.labModels.present(placements, decorWidth, decorHeight, 1,
+    this.labModels.present(placements, decorWidth, decorHeight, RENDER_UNITS_PER_CM,
       input.modelAssets, input.modelAssetRevision, contrastColors?.ink);
     if (this.labModels.shadowKey !== previousModels) this.registerModels();
     this.updateBackdrop(input.backdrop);

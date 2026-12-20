@@ -1,3 +1,4 @@
+import { planLengthToCm } from '../test-build/physical-coordinates.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -5,7 +6,7 @@ import {
   assertOpeningFeatures, changeOpeningOrientation, clearOpeningBindings, openingOrientationActions, openingTransmissionIntervals,
   reparameterizeOpeningFeatures, resolveOpeningPosition, resolveOpeningVisual, validOpeningSectionWidth,
 } from '../test-build/opening-features.js';
-import {openingLengthCm, windowLeafLayout} from '../test-build/window-leaf-layout.js';
+import {windowLeafLayout} from '../test-build/window-leaf-layout.js';
 import {openingEntityReferences} from '../test-build/logic.js';
 import {acceptOpeningLeafDraft, openingDialogLengthCm, openingDialogNormalizedLength, openingWidthDraftInvalid,
   openingWidthFieldValue} from '../test-build/opening-dialog-model.js';
@@ -150,15 +151,15 @@ test('#1669 physical window widths agree with the backend vectors', () => {
   }
   const leaves = [{width_cm:80}, {width_cm:50}, {}];
   assert.deepEqual(windowLeafLayout(leaves, 180).sections.map(s => s.maximumCm), [110, 80, 50]);
-  assert.equal(openingLengthCm(.125, 6), 180);
+  assert.equal(planLengthToCm(.75), 180);
 });
 
 test('#1669 display width hides coordinate noise; only an explicit v2 upgrade corrects a matching old span', () => {
   const original = {...window(), length:.583333333}; // The nine-decimal encoding of 140 cm.
   const lengthCm = openingDialogLengthCm(original);
   assert.equal(lengthCm, 140);
-  assert.equal(openingWidthFieldValue(openingLengthCm(.066666667, 5)), '80');
-  assert.equal(openingWidthFieldValue(openingLengthCm(.083333333, 5)), '100');
+  assert.equal(openingWidthFieldValue(planLengthToCm(.333333335)), '80');
+  assert.equal(openingWidthFieldValue(planLengthToCm(.416666665)), '100');
   assert.equal(openingWidthFieldValue(140.2), '140.2');
   const draft = {type:'window', lengthCm, openingFeatures:structuredClone(original.opening_features)};
   assert.equal(openingDialogNormalizedLength(draft, original), original.length);

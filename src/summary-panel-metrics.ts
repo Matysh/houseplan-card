@@ -84,7 +84,7 @@ export function spaceWallGeometry(
 
 /**
  * #769: the per-floor memo of the clean-floor area. A floor's area reads only
- * its stored record (walls, openings, `cell_cm` — `prepareSpacePhysicalGeometryInputs`),
+ * its adopted record (walls and openings),
  * the model built from its own record and the constants `GRID_*`/`NORM_W`, so
  * the owner keys it by the content of those records
  * (`floorRecordKeyMemo`, `src/floor-geometry-key.ts`): an unchanged floor is not

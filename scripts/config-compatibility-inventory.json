@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "75fddfb4a2ef49405c383bc192b51aa562ddf01551cb7d302accbfdf4ae78573",
+  "matchesSha256": "f1d9edde966d31e534c4a80e07a235967e93467bdfc613da5509731fd2de23a1",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -527,16 +527,6 @@
       "kind": "exclusion",
       "owner": "word-only",
       "reason": "#1460 import facade/reference or description of the existing adapter; not a persisted compatibility decision."
-    },
-    {
-      "id": "f642c75b86c13f7709949ef9",
-      "path": "custom_components/houseplan/core/junction_limits.py",
-      "line": 341,
-      "text": "units_per_cm = 1 / (source_plan_span_cm(space, legacy_default=1) or CM_PER_PLAN_UNIT)",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Explicit older source or presentation adapter; current v1 uses a fixed physical frame."
     },
     {
       "id": "8c79f6cb35a4c20890e50c3c",
@@ -4779,16 +4769,6 @@
       "reason": "Retained versioned structural decode, explicit-write migration or old/current geometry boundary; the existing model-chain lifecycle and independent ownership proof remain required."
     },
     {
-      "id": "6ff79b378d7a885b2ca64c9d",
-      "path": "src/grid-scale.ts",
-      "line": 8,
-      "text": "/** Legacy reference transform for old fixtures and integrations. Working",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Explicit older source or presentation adapter; current v1 uses a fixed physical frame."
-    },
-    {
       "id": "97574713ce2ac732572582cb",
       "path": "src/ha-plan-host.ts",
       "line": 107,
@@ -6799,14 +6779,24 @@
       "reason": "Explicit older source or presentation adapter; current v1 uses a fixed physical frame."
     },
     {
-      "id": "3664d23f722cdaaaa99de161",
+      "id": "a7b624122ef988ab482ae1d0",
       "path": "src/physical-coordinates.ts",
-      "line": 43,
-      "text": "/** Compatibility projection for old read-only scenes and external/legacy formats. */",
+      "line": 52,
+      "text": "if (!Object.prototype.hasOwnProperty.call(source, 'cell_cm')) return versioned ? 1 : LEGACY_CELL_CM;",
       "occurrence": 1,
       "kind": "branch",
       "owner": "centimetre-coordinates",
-      "reason": "Explicit older source or presentation adapter; current v1 uses a fixed physical frame."
+      "reason": "One strict decoder preserves missing historical units and rejects invalid stored coordinates before adoption or source verification."
+    },
+    {
+      "id": "300abbe75bf48b410be33b8e",
+      "path": "src/physical-coordinates.ts",
+      "line": 55,
+      "text": "throw new RangeError('invalid legacy cell size');",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "One strict decoder preserves missing historical units and rejects invalid stored coordinates before adoption or source verification."
     },
     {
       "id": "441ce56efc7bbde015ef3053",
@@ -8517,66 +8507,6 @@
       "kind": "branch",
       "owner": "vacuum-trail",
       "reason": "Persisted representation: trail:boolean|null. View also supports a newer frontend with an older backend; version mismatch does not gate reads. That backend cannot run the new canonical decoder."
-    },
-    {
-      "id": "c0cab6b8008d033bd670dc47",
-      "path": "src/view-coordinate-basis.ts",
-      "line": 1,
-      "text": "import { RENDER_UNITS_PER_CM, legacyCellCentimetres } from './physical-coordinates';",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Explicit older source or presentation adapter; current v1 uses a fixed physical frame."
-    },
-    {
-      "id": "6024be46b63a2aaaa310c121",
-      "path": "src/view-coordinate-basis.ts",
-      "line": 23,
-      "text": "export function legacyViewCoordinateBasis(cellCm: unknown): ViewCoordinateBasis {",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Explicit older source or presentation adapter; current v1 uses a fixed physical frame."
-    },
-    {
-      "id": "253e48ddb1313390a57f7e6c",
-      "path": "src/view-coordinate-basis.ts",
-      "line": 24,
-      "text": "const cm = legacyCellCentimetres(cellCm);",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Explicit older source or presentation adapter; current v1 uses a fixed physical frame."
-    },
-    {
-      "id": "db37a89b88251a72e77e68b1",
-      "path": "src/view-coordinate-basis.ts",
-      "line": 43,
-      "text": ": legacyViewCoordinateBasis(record?.cell_cm);",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Explicit older source or presentation adapter; current v1 uses a fixed physical frame."
-    },
-    {
-      "id": "c4445de783dc3c3dce2f6373",
-      "path": "src/view-source-coordinates.ts",
-      "line": 8,
-      "text": "import { legacyCellCentimetres, renderLengthToCm } from './physical-coordinates';",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Read an older configuration and paired positions into the detached canonical View scene."
-    },
-    {
-      "id": "48096061ab6adfb4021b544c",
-      "path": "src/view-source-coordinates.ts",
-      "line": 23,
-      "text": "return legacyCellCentimetres(space.cell_cm);",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Read an older configuration and paired positions into the detached canonical View scene."
     },
     {
       "id": "5ead4e8f8c9d2172f36219b4",
