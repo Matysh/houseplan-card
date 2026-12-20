@@ -6,7 +6,8 @@ import { commitWallSegmentModel, WallSegmentModelError } from '../test-build/wal
 import { decodePoint, pointToNumbers } from '../test-build/plan-exact.js';
 import { applyNodeMove, prepareNodeMove, structuralWallNodes } from '../test-build/wall-node-move.js';
 
-function setup({ legacy = false, hitRadius = 0.0012, deleteEnabled = false } = {}) {
+function setup({ legacy = false, hitRadius = 0.0012, deleteEnabled = false,
+  screenPoint = ev => [ev.clientX, ev.clientY], pixelUnits = .0001 } = {}) {
   const raw = { model_version: 10, spaces: [{ id: 'f', rooms: [], wall_segments: [],
     partitions: [{ id: 'w', a: [0, 0], b: [1, 0], cm: 0 }] }], markers: [], settings: {} };
   const cfg = legacy ? raw : commitWallSegmentModel(raw).config;
@@ -28,7 +29,7 @@ function setup({ legacy = false, hitRadius = 0.0012, deleteEnabled = false } = {
   let fail = null, retireOnWrite = false, validPreview = true;
   const changes = [], validations = [];
   const port = { context: () => context, config: () => cfg,
-    screenPoint: ev => [ev.clientX, ev.clientY], unitsPerPixel: () => 0.0001, hitRadius: units => units ? hitRadius : .0006,
+    screenPoint, unitsPerPixel: () => pixelUnits, hitRadius: units => units ? hitRadius : .0006,
     stage: () => stage, root: () => ({ querySelectorAll: () => [] }),
     document: { defaultView: window, createElementNS: () => ({ style: {}, classList: { add() {} }, appendChild() {} }) },
     text: key => key, toast: text => toasts.push(text),
@@ -233,6 +234,38 @@ test('#1844 pointer capture does not jump and the imperial preview is the exact 
   assert.deepEqual(s.recorded[0][1].plan_graph, preview.plan_graph);
   assert.equal('stepCm' in s.writes[0].intent, false);
   s.editor.dispose();
+});
+
+test('#1851 pointer intent has one exact preview and write across rotated and zoomed viewports', async () => {
+  const turns = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+  const results = new Map();
+  // Keep the millimetre displacement outside the nearby-wall guide radius.
+  for (const step of [.1, .5, 2.54]) for (const pixels of [50000, 125000]) for (const [c, s] of turns) {
+    const screen = (x, y) => [96 + pixels * (c * x - s * y), 64 + pixels * (s * x + c * y)];
+    const project = ev => {
+      const x = (ev.clientX - 96) / pixels, y = (ev.clientY - 64) / pixels;
+      return [c * x + s * y, -s * x + c * y];
+    };
+    const h = setup({ screenPoint: project, pixelUnits: 1 / pixels });
+    const origin = [.12343, -.04375];
+    replacePartitions(h, [{ id: 'w', a: origin, b: [1, origin[1]], cm: 0 }]);
+    Object.assign(h.cfg.spaces[0], { coordinate_version: 1, cell_cm: 1 });
+    h.context.stepCm = step;
+    h.holdFrames();
+    assert.equal(h.editor.guardEvent(h.ev('pointerdown', ...screen(origin[0] + 1 / pixels, origin[1]))), true);
+    const target = screen(origin[0] + 1 / pixels + step / 240, origin[1] - step / 240);
+    h.editor.guardEvent(h.ev('pointermove', ...target)); h.flushFrame();
+    const preview = h.editor.preview.sp;
+    h.editor.guardEvent(h.ev('pointerup', ...target)); await settle();
+    assert.equal(h.writes.length, 1);
+    assert.deepEqual(h.recorded[0][1].plan_graph, preview.plan_graph);
+    const { target: point, target_p: exact } = h.writes[0].intent;
+    assert.ok(Math.abs(point[0] - origin[0] - step / 240) < 1e-12);
+    assert.ok(Math.abs(point[1] - origin[1] + step / 240) < 1e-12);
+    if (results.has(step)) assert.deepEqual(exact, results.get(step));
+    else results.set(step, exact);
+    h.editor.dispose();
+  }
 });
 
 test('sub-epsilon movement on the free axis cannot retarget the proved snapped candidate', async () => {
