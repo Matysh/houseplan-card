@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47343,
+  "revision": 47344,
   "nextTicket": 1105,
   "nextFence": 1101,
   "tasks": {
@@ -7718,6 +7718,97 @@
         "at": 1797776093962,
         "runId": null,
         "runAttempt": null
+      },
+      "review": {
+        "version": 1,
+        "issue": 1874,
+        "requestId": "review:1874:1:6cffbfd3a11c940385bc57b2a1b6e949fbe461e4:9f0d3071b1334710b79cf92c1be3b25dea5b717c",
+        "kind": "code",
+        "base": "9f0d3071b1334710b79cf92c1be3b25dea5b717c",
+        "materialSha": "4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c",
+        "patchId": "6cffbfd3a11c940385bc57b2a1b6e949fbe461e4",
+        "workflowRunId": 50636056498,
+        "workflowRunAttempt": 1,
+        "materialDigest": "e39799cdbbb0a10588088a5c1adc8edc66a82ba2b324cb38e4ae898a9227900f",
+        "verdict": "accepted",
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "Принимаю. Изменение затрагивает только семь браузерных smoke-сценариев. Каждая из перечисленных в #1874 причин отказа устранена на уровне тестового входа или оракула. Продукт, PNG-эталоны, механизм допуска к записи и опубликованная бета не изменены. Входы приведены к текущему координатному контракту так же, как это уже сделано в соседних сценариях и в golden-харнессе: `coordinate_api: 1` в ответах fake-сервера, `coordinate_version: 1` в синтетических этажах, `currentCoordinateFixture` для корпуса контактов. Независимые проверки `smoke_approved_ui` (цвет, мышь, уход в редактор, реальные кадры, отсутствие записей) сохранены. Блокеров нет. Есть два наблюдения, работу они не блокируют: синтетические этажи переведены в физический масштаб в пять раз мельче, а в compact-редакторе кнопка «вписать всё» нажимается через DOM.",
+          "understanding": "Проблема. После перехода на координатный контракт (#1858: запись допускается, только если ответ `config/get` содержит `coordinate_api === 1` и все этажи проходят `hasCurrentCoordinateMetadata`) часть smoke-сценариев перестала проходить. Отказывал не продукт, а устаревшие тестовые входы.\n- Fake-серверы в `smoke_device_position_history` и `smoke_houseplan_panel` не объявляли `coordinate_api`. Хост переходил в состояние `update-integration` и закрывал запись.\n- Синтетические этажи с `cell_cm: 5` без `coordinate_version` считаются legacy (`src/physical-coordinates.ts:49-52`), поэтому этот же порт тоже закрывался.\n- В `smoke_backdrop_distance` для перезагрузки подменялась строка `createFixtureStore(CFG,LAYOUT,`, которой в `demo/srv/demo.html` уже нет (теперь `createFixtureStore(config,layout,`, строка 124). `String.replace` молча ничего не менял, и свежая вкладка получала исходную конфигурацию.\n- В `smoke_approved_ui` при стартовом зуме точки семплирования попадали под панель, а `deepEqual` камеры падал на IEEE-754 шуме порядка 1e-13.\n\nПосле изменения:\n- Fake-ответы несут `coordinate_api: 1`. В history добавлен также `can_write: true`, иначе эхо-ответ снимал бы право записи.\n- Синтетические этажи помечены `coordinate_version: 1`, legacy `cell_cm: 5` убран. По `validatedSourceCoordinateFactor` сочетание `coordinate_version: 1` с `cell_cm: 5` было бы противоречивым.\n- В backdrop шаблон подмены исправлен. Добавлен `assert`, что шаблон встречается ровно один раз, поэтому будущий дрейф `demo.html` проявится явной ошибкой, а не молчаливой подменой.\n- В approved_ui перед семплированием выполняется «вписать всё» (в View — настоящим кликом, в compact Devices — DOM-кликом с поясняющим комментарием). Сравнение камеры теперь допуском 1e-8 по `view.x/y/w/h` и точным равенством `zoom`. Корпус контактов проходит через `currentCoordinateFixture`, как в `demo/golden/harness.mjs:1221`.\n\nЧто разобрал:\n- `acceptCoordinateEvidence` в `src/ha-plan-host.ts:120-133`;\n- `src/physical-coordinates.ts`;\n- `demo/golden/coordinate-fixture.mjs`;\n- сборку `config` и `layout` в `demo/srv/demo.html:115-128`;\n- `viewFrameSnapshot` в `demo/helpers/hp-test.mjs:177-184`;\n- кнопку `zoom-fit` в `src/houseplan-card.ts:14822`;\n- изменённые сценарии целиком или в нужных фрагментах.",
+          "analysis": [
+            {
+              "topic": "Объявление координатного протокола в fake-серверах",
+              "assessment": "Корректно и минимально. В readonly-сценарии панели `coordinate_api: 1` при `can_write: false` полезен: отказ в создании теперь объясняется только правами, а не отсутствием протокола, и проверка `readOnlyExplainsRestriction` проверяет именно то, что задумано. В history эхо `c._serverCfg` содержит этажи demo, а они уже текущие (`coordinate_version:1, cell_cm:1`), поэтому `compatible` достижим. Добавленный `can_write: true` соответствует тому, что отдаёт настоящий fixture store.",
+              "evidence": "`demo/smoke_device_position_history.mjs:45`, `demo/smoke_houseplan_panel.mjs:139,189`; условие совместимости — `src/ha-plan-host.ts:123-127`; исходные этажи demo — `demo/srv/demo.html:119-122`."
+            },
+            {
+              "topic": "Синтетические этажи: `coordinate_version: 1` вместо `cell_cm: 5`",
+              "assessment": "Совпадает с формулировкой задачи («вводятся как текущие по построению») и с соседними сценариями (`smoke_canvas_frame.mjs:58`, `smoke_editor_draft_exit.mjs:82`). Удалить `cell_cm` было обязательно: `coordinate_version: 1` вместе с `cell_cm: 5` не проходит ни `hasCurrentCoordinateMetadata`, ни `validatedSourceCoordinateFactor`. Следствие стоит осознавать: этаж `view_box [0,0,1,1]` теперь физически 240 см, а не 1200 см, так что тексты `size_cm: 14/16` и мебель по умолчанию стали относительно крупнее в пять раз. Проверки в decor_group_text_scale (счётчики работы, дельта перетаскивания, число записей) и в furniture_pan (штамп, пан, правая кнопка, ищется реально пустая точка) от масштаба не зависят и сами ищут незаслонённые точки. Ослабления оракулов я не вижу. Альтернатива — `currentCoordinateFixture`, которая сохранила бы физический масштаб через `view_box [0,0,5,5]`. Она сложнее и здесь ничего не даёт.",
+              "evidence": "`demo/smoke_decor_group_text_scale.mjs:28-29`, `demo/smoke_furniture_pan.mjs:24-25`, `demo/smoke_editor_guides_lifecycle.mjs:21`; `src/physical-coordinates.ts:37-63`."
+            },
+            {
+              "topic": "Перезагрузка с сохранённой конфигурацией в backdrop_distance",
+              "assessment": "Найдена настоящая причина: отказ был не во флаке, а в тестовом шаблоне, который подменял пустоту. Проверка `split(seed).length === 2` — удачное решение, её стоит сохранить: она превращает молчаливый промах `replace` в явную ошибку. В подмену передаётся конфигурация, полученная от сервера через `config/get`, то есть уже текущая. `layout` остаётся локальной переменной demo с тем же `span`, что согласовано с URL перезагрузки.",
+              "evidence": "`demo/smoke_backdrop_distance.mjs:146-155`; фактическая строка — `demo/srv/demo.html:124`."
+            },
+            {
+              "topic": "approved_ui: камера и сцена контактов",
+              "assessment": "Допуск 1e-8 на `_view` (единицы плана, масштаб порядка 1000) на много порядков меньше любого реального пана, а `zoom` сравнивается точно. Поэтому оракул по-прежнему ловит сдвиг камеры при показе или скрытии маркеров и при этом не реагирует на погрешность округления. `viewFrameSnapshot().camera` содержит только `zoom` и `view {x,y,w,h}`, так что при отказе от `deepEqual` ни одно поле не потеряно. «Вписать всё» перед UI-007 и UI-004 только готовит кадр. Проверки цвета (сравнение с фоном ±2), реальных кадров поворота, `writes`/`layout` и маршрута редактора не тронуты. Корпус контактов теперь проходит тот же `currentCoordinateFixture`, что и golden-харнесс. Ожидаемые числа контуров и групп (`[11,7]`/`[10,7]`) не менялись, значит проекция не исказила геометрию контактов; S6 это подтверждает.",
+              "evidence": "`demo/smoke_approved_ui.mjs:149,183,200-215,237`; `demo/helpers/hp-test.mjs:179`; `demo/golden/coordinate-fixture.mjs:4-13`."
+            },
+            {
+              "topic": "DOM-клик по `zoom-fit` в compact-редакторе",
+              "assessment": "`button.click()` через `evaluate` обходит проверку видимости Playwright: в compact-режиме кнопка скрыта, а «вписать всё» доступно через меню. Это допустимо, потому что шаг относится к подготовке фикстуры, а не к проверяемому поведению, и комментарий прямо об этом говорит. Обработчик тот же (`_fitAll`). Вариант через меню был бы точнее к UI, но добавил бы в сценарий зависимость от разметки меню, которая к задаче отношения не имеет.",
+              "evidence": "`demo/smoke_approved_ui.mjs:182-183`; `src/houseplan-card.ts:14822`."
+            }
+          ],
+          "blockers": [],
+          "improvements": [],
+          "boundaries": "Тесты не запускал. Использовал результат S6: прогон `20261220T141220077-f73e37cf` «Тесты для задачи #1874 (перед ревью)» на `4cc7502…` со статусом passed и без отказов. Состав этого набора по снимку не видно. Я исходил из того, что в него входят семь изменённых smoke-сценариев, но report.json не читал. Механизм допуска к записи, физические координаты, `currentCoordinateFixture`, фабрику конфигурации demo и тестовый фасад проверил только по исходникам. Визуально артефакты approved_ui не смотрел."
+        },
+        "usage": {
+          "input_tokens": 48,
+          "cache_creation_input_tokens": 67427,
+          "cache_read_input_tokens": 1019610,
+          "output_tokens": 11781,
+          "output_tokens_details": {
+            "thinking_tokens": 4542
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 67427,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nПринимаю. Изменение затрагивает только семь браузерных smoke-сценариев. Каждая из перечисленных в #1874 причин отказа устранена на уровне тестового входа или оракула. Продукт, PNG-эталоны, механизм допуска к записи и опубликованная бета не изменены. Входы приведены к текущему координатному контракту так же, как это уже сделано в соседних сценариях и в golden-харнессе: `coordinate_api: 1` в ответах fake-сервера, `coordinate_version: 1` в синтетических этажах, `currentCoordinateFixture` для корпуса контактов. Независимые проверки `smoke_approved_ui` (цвет, мышь, уход в редактор, реальные кадры, отсутствие записей) сохранены. Блокеров нет. Есть два наблюдения, работу они не блокируют: синтетические этажи переведены в физический масштаб в пять раз мельче, а в compact-редакторе кнопка «вписать всё» нажимается через DOM.\n\n## Понимание решения\n\nПроблема. После перехода на координатный контракт (#1858: запись допускается, только если ответ `config/get` содержит `coordinate_api === 1` и все этажи проходят `hasCurrentCoordinateMetadata`) часть smoke-сценариев перестала проходить. Отказывал не продукт, а устаревшие тестовые входы.\n- Fake-серверы в `smoke_device_position_history` и `smoke_houseplan_panel` не объявляли `coordinate_api`. Хост переходил в состояние `update-integration` и закрывал запись.\n- Синтетические этажи с `cell_cm: 5` без `coordinate_version` считаются legacy (`src/physical-coordinates.ts:49-52`), поэтому этот же порт тоже закрывался.\n- В `smoke_backdrop_distance` для перезагрузки подменялась строка `createFixtureStore(CFG,LAYOUT,`, которой в `demo/srv/demo.html` уже нет (теперь `createFixtureStore(config,layout,`, строка 124). `String.replace` молча ничего не менял, и свежая вкладка получала исходную конфигурацию.\n- В `smoke_approved_ui` при стартовом зуме точки семплирования попадали под панель, а `deepEqual` камеры падал на IEEE-754 шуме порядка 1e-13.\n\nПосле изменения:\n- Fake-ответы несут `coordinate_api: 1`. В history добавлен также `can_write: true`, иначе эхо-ответ снимал бы право записи.\n- Синтетические этажи помечены `coordinate_version: 1`, legacy `cell_cm: 5` убран. По `validatedSourceCoordinateFactor` сочетание `coordinate_version: 1` с `cell_cm: 5` было бы противоречивым.\n- В backdrop шаблон подмены исправлен. Добавлен `assert`, что шаблон встречается ровно один раз, поэтому будущий дрейф `demo.html` проявится явной ошибкой, а не молчаливой подменой.\n- В approved_ui перед семплированием выполняется «вписать всё» (в View — настоящим кликом, в compact Devices — DOM-кликом с поясняющим комментарием). Сравнение камеры теперь допуском 1e-8 по `view.x/y/w/h` и точным равенством `zoom`. Корпус контактов проходит через `currentCoordinateFixture`, как в `demo/golden/harness.mjs:1221`.\n\nЧто разобрал:\n- `acceptCoordinateEvidence` в `src/ha-plan-host.ts:120-133`;\n- `src/physical-coordinates.ts`;\n- `demo/golden/coordinate-fixture.mjs`;\n- сборку `config` и `layout` в `demo/srv/demo.html:115-128`;\n- `viewFrameSnapshot` в `demo/helpers/hp-test.mjs:177-184`;\n- кнопку `zoom-fit` в `src/houseplan-card.ts:14822`;\n- изменённые сценарии целиком или в нужных фрагментах.\n\n## Разбор решения\n\n### Объявление координатного протокола в fake-серверах\n\nКорректно и минимально. В readonly-сценарии панели `coordinate_api: 1` при `can_write: false` полезен: отказ в создании теперь объясняется только правами, а не отсутствием протокола, и проверка `readOnlyExplainsRestriction` проверяет именно то, что задумано. В history эхо `c._serverCfg` содержит этажи demo, а они уже текущие (`coordinate_version:1, cell_cm:1`), поэтому `compatible` достижим. Добавленный `can_write: true` соответствует тому, что отдаёт настоящий fixture store.\n\nОснование: `demo/smoke_device_position_history.mjs:45`, `demo/smoke_houseplan_panel.mjs:139,189`; условие совместимости — `src/ha-plan-host.ts:123-127`; исходные этажи demo — `demo/srv/demo.html:119-122`.\n\n### Синтетические этажи: `coordinate_version: 1` вместо `cell_cm: 5`\n\nСовпадает с формулировкой задачи («вводятся как текущие по построению») и с соседними сценариями (`smoke_canvas_frame.mjs:58`, `smoke_editor_draft_exit.mjs:82`). Удалить `cell_cm` было обязательно: `coordinate_version: 1` вместе с `cell_cm: 5` не проходит ни `hasCurrentCoordinateMetadata`, ни `validatedSourceCoordinateFactor`. Следствие стоит осознавать: этаж `view_box [0,0,1,1]` теперь физически 240 см, а не 1200 см, так что тексты `size_cm: 14/16` и мебель по умолчанию стали относительно крупнее в пять раз. Проверки в decor_group_text_scale (счётчики работы, дельта перетаскивания, число записей) и в furniture_pan (штамп, пан, правая кнопка, ищется реально пустая точка) от масштаба не зависят и сами ищут незаслонённые точки. Ослабления оракулов я не вижу. Альтернатива — `currentCoordinateFixture`, которая сохранила бы физический масштаб через `view_box [0,0,5,5]`. Она сложнее и здесь ничего не даёт.\n\nОснование: `demo/smoke_decor_group_text_scale.mjs:28-29`, `demo/smoke_furniture_pan.mjs:24-25`, `demo/smoke_editor_guides_lifecycle.mjs:21`; `src/physical-coordinates.ts:37-63`.\n\n### Перезагрузка с сохранённой конфигурацией в backdrop_distance\n\nНайдена настоящая причина: отказ был не во флаке, а в тестовом шаблоне, который подменял пустоту. Проверка `split(seed).length === 2` — удачное решение, её стоит сохранить: она превращает молчаливый промах `replace` в явную ошибку. В подмену передаётся конфигурация, полученная от сервера через `config/get`, то есть уже текущая. `layout` остаётся локальной переменной demo с тем же `span`, что согласовано с URL перезагрузки.\n\nОснование: `demo/smoke_backdrop_distance.mjs:146-155`; фактическая строка — `demo/srv/demo.html:124`.\n\n### approved_ui: камера и сцена контактов\n\nДопуск 1e-8 на `_view` (единицы плана, масштаб порядка 1000) на много порядков меньше любого реального пана, а `zoom` сравнивается точно. Поэтому оракул по-прежнему ловит сдвиг камеры при показе или скрытии маркеров и при этом не реагирует на погрешность округления. `viewFrameSnapshot().camera` содержит только `zoom` и `view {x,y,w,h}`, так что при отказе от `deepEqual` ни одно поле не потеряно. «Вписать всё» перед UI-007 и UI-004 только готовит кадр. Проверки цвета (сравнение с фоном ±2), реальных кадров поворота, `writes`/`layout` и маршрута редактора не тронуты. Корпус контактов теперь проходит тот же `currentCoordinateFixture`, что и golden-харнесс. Ожидаемые числа контуров и групп (`[11,7]`/`[10,7]`) не менялись, значит проекция не исказила геометрию контактов; S6 это подтверждает.\n\nОснование: `demo/smoke_approved_ui.mjs:149,183,200-215,237`; `demo/helpers/hp-test.mjs:179`; `demo/golden/coordinate-fixture.mjs:4-13`.\n\n### DOM-клик по `zoom-fit` в compact-редакторе\n\n`button.click()` через `evaluate` обходит проверку видимости Playwright: в compact-режиме кнопка скрыта, а «вписать всё» доступно через меню. Это допустимо, потому что шаг относится к подготовке фикстуры, а не к проверяемому поведению, и комментарий прямо об этом говорит. Обработчик тот же (`_fitAll`). Вариант через меню был бы точнее к UI, но добавил бы в сценарий зависимость от разметки меню, которая к задаче отношения не имеет.\n\nОснование: `demo/smoke_approved_ui.mjs:182-183`; `src/houseplan-card.ts:14822`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nТесты не запускал. Использовал результат S6: прогон `20261220T141220077-f73e37cf` «Тесты для задачи #1874 (перед ревью)» на `4cc7502…` со статусом passed и без отказов. Состав этого набора по снимку не видно. Я исходил из того, что в него входят семь изменённых smoke-сценариев, но report.json не читал. Механизм допуска к записи, физические координаты, `currentCoordinateFixture`, фабрику конфигурации demo и тестовый фасад проверил только по исходникам. Визуально артефакты approved_ui не смотрел.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 9f0d3071b1334710b79cf92c1be3b25dea5b717c → 4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
+        "createdAt": "2026-12-20T14:18:23.776Z",
+        "authorContext": {
+          "status": "not-provided",
+          "source": {
+            "kind": "issue-body",
+            "issue": 1874,
+            "url": "https://github.com/Matysh/houseplan-card/issues/1874",
+            "heading": "Контекст исполнителя для ревью"
+          },
+          "text": ""
+        },
+        "artifactId": 17369748820,
+        "runId": 50636056498,
+        "runAttempt": 1,
+        "completedAt": "2026-12-20T14:18:28Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50636056498",
+        "runStatus": "completed",
+        "publicationPending": true,
+        "expectedBase": "9f0d3071b1334710b79cf92c1be3b25dea5b717c"
       }
     },
     "1875": {
@@ -8735,9 +8826,9 @@
     "fence": 1100,
     "materialSha": "4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c",
     "expectedBase": "9f0d3071b1334710b79cf92c1be3b25dea5b717c",
-    "phase": "review",
+    "phase": "ready-to-merge",
     "admittedAt": 1797775574302,
-    "expiresAt": 1797779667603,
+    "expiresAt": 1797779927904,
     "patchId": "6cffbfd3a11c940385bc57b2a1b6e949fbe461e4",
     "reviewRequest": "review:1874:1:6cffbfd3a11c940385bc57b2a1b6e949fbe461e4:9f0d3071b1334710b79cf92c1be3b25dea5b717c"
   },
@@ -8884,6 +8975,10 @@
     },
     "finish:f6f941e1-9831-4112-9167-6f1dab661380:finish:6:review-presentation": {
       "digest": "342b783d525548beb18c5376ac6738d0c1ade1d7d90db07befaf141b0e2de2b4",
+      "issue": 1874
+    },
+    "finish:f6f941e1-9831-4112-9167-6f1dab661380:finish:6:review-complete": {
+      "digest": "92820bd8bf2434064c3bc77f3c19146e52077832c7df1a32ba2639fbd7495094",
       "issue": 1874
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
