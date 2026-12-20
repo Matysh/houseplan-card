@@ -166,7 +166,7 @@ import {
   clampFurnCm,
   type FurnitureResizeResult,
 } from './furniture';
-import { FURN_WALL_CELLS, resolveFurniturePlacement, snapFurnitureToWall, type FurniturePlacement } from './furniture-placement';
+import { WALL_SNAP_REACH_CM, resolveFurniturePlacement, snapFurnitureToWall, type FurniturePlacement } from './furniture-placement';
 import { FURNITURE_ART_RUNTIME } from './furniture-art-runtime';
 import { FURNITURE_ART_FINGERPRINT, GENERATED_FURNITURE_ART } from './furniture-plan-art.generated';
 import { GENERATED_FURNITURE_SELECT_ART } from './furniture-select-art.generated';
@@ -4416,7 +4416,7 @@ private _decorGroupMove(ev: PointerEvent): void {
       const angle = (Number(o.angle) || 0) * Math.PI / 180;
       const center: [number, number] = [raw[0] + o.w * W / 2, raw[1] + o.h * H / 2];
       const wall = snapFurnitureToWall(center[0], center[1], o.h * H, this._furnWalls,
-        this.host._gridPitch * FURN_WALL_CELLS, this.host._snapPitch, center, [-Math.sin(angle), Math.cos(angle)],
+        renderLengthFromCm(WALL_SNAP_REACH_CM), this.host._snapPitch, center, [-Math.sin(angle), Math.cos(angle)],
         [x + o.w * W / 2, y + o.h * H / 2]);
       anchor = wall ? [wall.cx - o.w * W / 2, wall.cy - o.h * H / 2] : this._decorSnap(raw, ev.pointerType, press.ids, [x, y]);
     } else anchor = this._decorSnap(raw, ev.pointerType, press.ids, [x, y]);
@@ -5018,7 +5018,7 @@ public _resolveFurniturePlacement(
       gridPitch: this.host._gridPitch,
       snapPitch: this.host._snapPitch,
       walls: this._furnWalls,
-      wallReach: this.host._gridPitch * FURN_WALL_CELLS,
+      wallReach: renderLengthFromCm(WALL_SNAP_REACH_CM),
       intentPoint: [raw[0], raw[1]],
       free,
   });
@@ -5214,7 +5214,7 @@ public _furnMoveUpdate(ev: PointerEvent): void {
     const angleRad = angle * Math.PI / 180, preferredNormal: [number, number] = [-Math.sin(angleRad), Math.cos(angleRad)];
     const snap = ev.shiftKey ? null : snapFurnitureToWall(
       rawCx, rawCy, o.h * H, this._furnWalls,
-      this.host._gridPitch * FURN_WALL_CELLS, this.host._snapPitch,
+      renderLengthFromCm(WALL_SNAP_REACH_CM), this.host._snapPitch,
       [rawCx, rawCy], preferredNormal, [(o.x + o.w / 2) * W, (o.y + o.h / 2) * H]);
     if (snap) {
       x = snap.cx / W - o.w / 2;

@@ -13,7 +13,7 @@ import {
   FURN_MIN_N, FURN_MIN_CM, FURN_MAX_CM,
 } from '../test-build/furniture.js';
 import {
-  FURN_WALL_CELLS, resolveFurniturePlacement, snapFurnitureToWall,
+  WALL_SNAP_REACH_CM, resolveFurniturePlacement, snapFurnitureToWall,
 } from '../test-build/furniture-placement.js';
 import {
   furnitureWallSurfacesFor, physicalFurnitureWallSurfaces, roomFurnitureWallSurfaces,
@@ -468,9 +468,8 @@ test('runtime wall surfaces are built once per geometry epoch', () => {
   assert.equal(builds, 2);
 });
 
-test('the default reach is six cells — thirty centimetres on a default plan', () => {
-  assert.equal(FURN_WALL_CELLS, 6);
-  closeTo(GRID_PITCH * FURN_WALL_CELLS * (5 / GRID_PITCH), 30);  // cells x cell_cm
+test('the wall magnet reaches thirty centimetres independently of the authoring step', () => {
+  assert.equal(WALL_SNAP_REACH_CM, 30);
 });
 
 test('#1844 the step changes travel along a wall, not depth, contact or a finite endpoint', () => {

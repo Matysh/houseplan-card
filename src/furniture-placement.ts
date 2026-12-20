@@ -4,8 +4,8 @@ import { clampCanvasN } from './space-geometry';
 import { clampFurnSize, furnitureSymbol } from './furniture';
 import type { FurnitureWallSurface } from './furniture-wall-surface';
 
-/** How far from a wall the magnet still reaches, in grid cells. */
-export const FURN_WALL_CELLS = 6;
+/** Physical reach of the furniture and stair wall magnet. */
+export const WALL_SNAP_REACH_CM = 30;
 
 export interface FurnitureSnap {
   cx: number;

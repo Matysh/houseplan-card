@@ -81,7 +81,7 @@ const result = await page.evaluate(async () => {
   c._decorAssetCatalog = [asset];
   sp.decor = [];
   sp.settings = { ...(sp.settings || {}), hide_decor: false };
-  c._setMode('decor');
+  await window.__hpTest.setMode('decor');
   await settle();
   const capabilityFailsClosed = !root().querySelector('[data-editor-palette="image"]');
   c._haDecorAssetsApi = 1;
@@ -110,7 +110,7 @@ const result = await page.evaluate(async () => {
   const rendered = image
     ? root().querySelector(`.decorlayer [data-id="${image.id}"][data-kind="image"]`) : null;
   const near = (left, right, tolerance = 1e-6) => Math.abs(left - right) <= tolerance;
-  const unitsPerCm = (1000 / 240);
+  const unitsPerCm = 1;
 
   const out = {
     capabilityFailsClosed,

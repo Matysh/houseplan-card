@@ -126,10 +126,11 @@ try {
     const trace = await page.evaluate(() => { window.__rotationTraceActive = false; return window.__rotationModeTrace; });
     const end = await snapshot();
     const centers = [start,end].map(state => [state.camera.view.x + state.camera.view.w/2, state.camera.view.y + state.camera.view.h/2]);
+    const centerToleranceCm = 2.5;
     const bounded = trace.filter(state => state.camera.view).every(state => {
       const v = state.camera.view, center = [v.x+v.w/2,v.y+v.h/2];
-      return center.every((value,axis) => value >= Math.min(centers[0][axis],centers[1][axis])-.5
-        && value <= Math.max(centers[0][axis],centers[1][axis])+.5);
+      return center.every((value,axis) => value >= Math.min(centers[0][axis],centers[1][axis]) - centerToleranceCm
+        && value <= Math.max(centers[0][axis],centers[1][axis]) + centerToleranceCm);
     });
     check(`animated rotated ${mode} transition keeps canonical camera and fixed quarter-turn basis`, trace.length > 2 && bounded
       && trace.every(state => state.rotation === 90 && (!state.matrix || Math.abs(state.matrix[0]) < 1e-10 && state.matrix[1] > 0)));

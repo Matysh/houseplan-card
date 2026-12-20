@@ -1,9 +1,9 @@
-import { RENDER_UNITS_PER_CM } from './physical-coordinates';
+import { RENDER_UNITS_PER_CM, renderLengthFromCm } from './physical-coordinates';
 import { renderStairSymbol, renderStairLayer } from './stairs-symbol';
 import { html, nothing, svg, type TemplateResult } from 'lit';
 import { scheduleHouseplanEditor } from './live-editor';
 import { canonicalizeConfigGeometry } from './coordinate-canonicalization';
-import { FURN_WALL_CELLS } from './furniture-placement';
+import { WALL_SNAP_REACH_CM } from './furniture-placement';
 import {
   furnitureWallSurfacesFor, type FurnitureWallSurface, type FurnitureWallSurfaceSource,
 } from './furniture-wall-surface';
@@ -162,7 +162,7 @@ export class StairEditorRuntime {
       && (this.owner._tool === 'select' || this.owner._tool === 'stairs');
   }
 
-  private get reach(): number { return this.owner._gridPitch * FURN_WALL_CELLS; }
+  private get reach(): number { return renderLengthFromCm(WALL_SNAP_REACH_CM); }
 
   private get minUnits(): number { return stairMinN() * NORM_W; }
 

@@ -45,8 +45,13 @@ const out = await page.evaluate(async () => {
     await window.__partitionNativePhysical({ from: screen(from), to: to && screen(to) });
     await update();
   };
-  const solidQuarter = (partition) => [0, 1].map(axis =>
-    partition.a[axis] + (partition.b[axis] - partition.a[axis]) * 0.25);
+  const pointBeforeOpening = (partition) => {
+    const opening = card._curSpaceCfg.openings.find(item => item.host?.id === partition.id);
+    const length = Math.hypot(partition.b[0] - partition.a[0], partition.b[1] - partition.a[1]);
+    const gapStart = opening.host.t - opening.length * 1000 / (2 * length);
+    if (!(gapStart > 0)) throw new Error('fixture needs a solid wall segment before its opening');
+    return [0, 1].map(axis => partition.a[axis] + (partition.b[axis] - partition.a[axis]) * gapStart / 2);
+  };
   const pointIn = (point, body) => {
     let inside = false;
     for (let i = 0, j = body.length - 1; i < body.length; j = i++) {
@@ -193,7 +198,7 @@ const out = await page.evaluate(async () => {
 
   const base = card._spaceModel().partitions.find((partition) => partition.id === 'host');
   await window.__hpTest.setTool('select');
-  const from = solidQuarter(base);
+  const from = pointBeforeOpening(base);
   await physicalInput(from, [from[0] + 50, from[1] + 25]);
   await update();
   space = card._curSpaceCfg;
@@ -203,7 +208,7 @@ const out = await page.evaluate(async () => {
     && Math.abs(movedOpening.x - 0.55) < 1e-9
     && Math.abs(movedOpening.y - 0.525) < 1e-9;
 
-  await physicalInput(solidQuarter(card._spaceModel().partitions.find(partition => partition.id === 'host')));
+  await physicalInput(pointBeforeOpening(card._spaceModel().partitions.find(partition => partition.id === 'host')));
   card._deletePhysicalSelection();
   await update();
   result.deleteRequiresAccessibleListDialog = !!card._partitionDeleteDialog
@@ -213,7 +218,7 @@ const out = await page.evaluate(async () => {
   card._partitionDeleteDialog = null;
   await update();
   result.deleteCancelIsMutationFree = !!space.partitions?.length && !!space.openings?.length;
-  await physicalInput(solidQuarter(card._spaceModel().partitions.find(partition => partition.id === 'host')));
+  await physicalInput(pointBeforeOpening(card._spaceModel().partitions.find(partition => partition.id === 'host')));
   card._deletePhysicalSelection();
   card._confirmPartitionDelete();
   await update();
