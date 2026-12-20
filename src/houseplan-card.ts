@@ -6452,8 +6452,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private get _settings(): ServerConfig['settings'] {
-    const config = this._mode === 'view' && this._norm ? this._viewPlanPair.config : this._serverCfg;
-    return config?.settings || {};
+    return this._serverCfg?.settings || {};
   }
 
   /** Local display intent, independent of saved visibility and HA lifecycle. */
@@ -7950,7 +7949,11 @@ export class HouseplanCard extends LitElement {
       ? Object.fromEntries(this._serverCfg.spaces.flatMap(space =>
         (space.rooms || []).filter((room: RoomCfg) => room.area).map((room: RoomCfg) => [room.area, space.id])))
       : Object.fromEntries(Object.entries(this._areaToSpace).map(([area, value]) => [area, value.space]));
-    const settings = this._settings;
+    // View's only roster-related global scalar is the obsolete seeded
+    // discovery flag. Other readers of _settings include automatic saves.
+    const settings = this._mode === 'view' && this._norm
+      ? this._viewPlanPair.config?.settings ?? {}
+      : this._settings;
     const buildKey = JSON.stringify([sig, this._markers, areaToSpace, this._serverCfg?.spaces[0]?.id,
       settings.group_lights, settings.filter_seeded, settings.show_all, settings.exclude_integrations, settings.icon_rules]);
     const reuseRoster = sameStateMetadata && this._deviceBuildKey === buildKey && this._deviceBuildOwner === this.planHost.authorityKey && this._devices.length;
@@ -7963,9 +7966,9 @@ export class HouseplanCard extends LitElement {
       registry,
       areaToSpace,
       markers: this._markers,
-      settings: this._settings,
+      settings,
       excluded: this._excluded,
-      showAll: !this._settings.filter_seeded && !!this._settings.show_all,
+      showAll: !settings.filter_seeded && !!settings.show_all,
       firstSpaceId: this._model[0]?.id || '',
       loc: (k) => this._t(k),
       iconRules: this._iconRules,

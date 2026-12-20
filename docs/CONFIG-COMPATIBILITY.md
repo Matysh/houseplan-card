@@ -349,8 +349,9 @@ still need the existing readers. Pre-square aspect remains an upgrade/restore
 operation. Omitted room appearance still inherits; external screen profiles
 are not rewritten automatically. Seeded discovery ignores obsolete show_all
 in both card types, while unseeded discovery and manual hidden markers retain
-their meaning. Hidden-device seeding reads the authoritative settings and
-marker list, not the View copy. Radar live bindings, LED supply links and
+their meaning. The full card's View roster uses projected settings; shared
+settings readers for auto-save and provenance, and hidden-device seeding,
+use the authoritative pair. Radar live bindings, LED supply links and
 room climate bindings have separate owners unaffected by these scalars.
 The conservative write-validation scope is independent of whether the
 decoder can represent any pending scalar as a persisted value.
