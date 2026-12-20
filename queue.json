@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46134,
+  "revision": 46135,
   "nextTicket": 1078,
   "nextFence": 1078,
   "tasks": {
@@ -4681,38 +4681,6 @@
         "sourceSha": "f0166b0217ffc32fb5a4d1ad11006f145cc35452"
       }
     },
-    "1741": {
-      "issue": 1741,
-      "branch": "codex/1741-site",
-      "track": "ship",
-      "layer": "docs",
-      "status": "S8-merged",
-      "expectedBase": "1a4058eb3d32703be4fe334fc034222f763cdcd9",
-      "mergedSha": "b06ecdb897dd79b82756b00a6c68801584e91077",
-      "mergedAt": 1796851600556,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "not-required"
-      }
-    },
     "1743": {
       "issue": 1743,
       "branch": "codex/1743-readme-agent-quick-start",
@@ -7501,7 +7469,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "e30788086a868ebc8b122237c615ae62875fccac"
       }
     }
   },
@@ -8490,6 +8459,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:50592156998:1:1854": {
+      "digest": "62b95f52c0c97586a167dee013b94f8b4d6f8ddfcbc7032d39b179dc1a345d6b",
+      "issue": 1854,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1854,
+        "at": 1797748960850,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "e30788086a868ebc8b122237c615ae62875fccac"
       }
     }
   },
