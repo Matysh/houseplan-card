@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46811,
+  "revision": 46812,
   "nextTicket": 1091,
   "nextFence": 1091,
   "tasks": {
@@ -7539,15 +7539,16 @@
         "tests_backend/test_ha_config_migrations.py"
       ],
       "notice": {
-        "key": "1:checks-failed",
+        "key": "2:checks-failed",
         "reason": "checks-failed",
         "status": "pending",
         "fromStatus": "S6-in-progress",
-        "at": 1797762351971,
-        "entry": 1,
-        "detail": "Сборка и типы продукта: cancelled; Подготовка карточки для браузера: Подготовка не завершена успешно; Открытие сохранённого плана в View: Подготовка не завершена успешно; Поведение: process-next/test/s6-budget.test.mjs: Подготовка не завершена успешно; Поведение: test/bundle-assets.test.mjs: Подготовка не завершена успешно; Поведение: test/config-lifecycle.test.mjs: cancelled; Поведение: test/converter-output.test.mjs: Подготовка не завершена успешно; Поведение: test/data-hp-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/decor-projections.test.mjs: Подготовка не завершена успешно; Поведение: test/iso-scene-render.test.mjs: Подготовка не завершена успешно; Поведение: test/isometric-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/pdf-scene.test.mjs: Подготовка не завершена успешно; Поведение: test/plan-3d-cutaway.test.mjs: Подготовка не завершена успешно; Поведение: test/smoke-exception-guard.test.mjs: Подготовка не завершена успешно; Поведение: test/smoke-harness-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/space-render-caches.test.mjs: Подготовка не завершена успешно; Поведение: test/standalone-plan-host-boundary.test.mjs: Подготовка не завершена успешно; Поведение: test/static-wall-openings.test.mjs: Подготовка не завершена успешно; Поведение: test/summary-panel-area-memo.test.mjs: Подготовка не завершена успешно; Поведение: test/unified-wall-tool-source.test.mjs: Подготовка не завершена успешно; Поведение: test/view-accessibility.test.mjs: Подготовка не завершена успешно; Поведение: test/view-config-compatibility.test.mjs: Подготовка не завершена успешно; Поведение: test/view-coordinate-basis.test.mjs: Подготовка не завершена успешно; Поведение: test/write-authority-snapshot.test.mjs: Подготовка не завершена успешно; Backend: tests_backend/test_backend_quality.py: Подготовка не завершена успешно; Backend: tests_backend/test_config_migrations.py: Подготовка не завершена успешно; Backend: tests_backend/test_coordinate_scale_migration.py: Подготовка не завершена успешно; Backend: tests_backend/test_core_distribution.py: Подготовка не завершена успешно; Backend: tests_backend/test_ha_backup_archive.py: Подготовка не завершена успешно; Backend: tests_backend/test_ha_config_migrations.py: Подготовка не завершена успешно; Backend: tests_backend/test_ha_import_export.py: Подготовка не завершена успешно; Backend: tests_backend/test_sh3d_import_preview.py: Подготовка не завершена успешно; Браузер: geometry history refusal: Подготовка не завершена успешно; Браузер: lazy editor chunk: Подготовка не завершена успешно; Браузер: legacy coordinates readonly: Подготовка не завершена успешно; Браузер: readonly cold start: Подготовка не завершена успешно; Браузер: view edit permissions: Подготовка не завершена успешно; Браузер: view recovery: Подготовка не завершена успешно",
-        "eventId": "finish:233d4855-1f1f-4bf8-a869-7370a1916820:finish:3:return:return:1861"
-      }
+        "at": 1797762591723,
+        "entry": 2,
+        "detail": "Браузер: geometry history refusal: failed",
+        "eventId": "finish:3413cdff-faae-47b7-94e8-0069028d5223:finish:3:return:return:1861"
+      },
+      "reason": "checks-failed"
     }
   },
   "ownerDecisions": {},
@@ -8496,18 +8497,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1861,
-    "worker": "finish",
-    "token": "1090:finish:3413cdff-faae-47b7-94e8-0069028d5223:finish:1:admit",
-    "fence": 1090,
-    "materialSha": "dec32ad752794194020a048b19ec17058c47c392",
-    "expectedBase": "da97c6aab3f56f7e1043f46417a87ee77ff56890",
-    "phase": "testing",
-    "admittedAt": 1797762393754,
-    "expiresAt": 1797762859463,
-    "patchId": "15425f7e5d0ec0dc2365dd617c2b05fee07923d4"
-  },
+  "active": null,
   "events": {
     "github:50611236540:1:label:spec-request": {
       "digest": "61459244f4cdded7e0a37480c0b1e866c8d80b32f1489dbd050507bc1896e48e",
@@ -8563,6 +8553,10 @@
     },
     "finish:c2ef59a5-c141-4b93-ac30-9ccb65d446f6": {
       "digest": "c07092c4463d5c6af98f52c62bd6d751564aba59a2fc8e721dad75ca3941d05f",
+      "issue": 1861
+    },
+    "finish:3413cdff-faae-47b7-94e8-0069028d5223:finish:3:return": {
+      "digest": "64f1bfc2164d468239ba8eaed093d0a1ebb20c62af936cf921a99611fd554073",
       "issue": 1861
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8668,6 +8662,26 @@
         "layer": "product",
         "materialSha": "dec32ad752794194020a048b19ec17058c47c392",
         "phase": "sync"
+      }
+    },
+    "finish:3413cdff-faae-47b7-94e8-0069028d5223:finish:3:return:return:1861": {
+      "digest": "64f1bfc2164d468239ba8eaed093d0a1ebb20c62af936cf921a99611fd554073",
+      "issue": 1861,
+      "message": {
+        "kind": "return",
+        "issue": 1861,
+        "at": 1797762591723,
+        "entry": 2,
+        "notice": {
+          "key": "2:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1797762591723,
+          "entry": 2,
+          "detail": "Браузер: geometry history refusal: failed",
+          "eventId": "finish:3413cdff-faae-47b7-94e8-0069028d5223:finish:3:return:return:1861"
+        }
       }
     }
   },
