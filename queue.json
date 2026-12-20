@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46908,
+  "revision": 46909,
   "nextTicket": 1093,
   "nextFence": 1093,
   "tasks": {
@@ -4713,44 +4713,6 @@
         "status": "not-required"
       }
     },
-    "1757": {
-      "issue": 1757,
-      "branch": "codex/1757-new-space-name",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "c51e66c66370567cdedc7c899c42511a2539b78a",
-      "mergedSha": "f761140fbdbbda70e7c4140a8d0303367280c828",
-      "mergedAt": 1796911861724,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": 23,
-          "cycleMilestone": 23
-        },
-        "milestoneTitle": "2.1.2",
-        "commentCurrent": true,
-        "commentDigest": "edbb4f17485bb9a8438d",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": 23
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "f761140fbdbbda70e7c4140a8d0303367280c828"
-      }
-    },
     "1758": {
       "issue": 1758,
       "branch": "codex/1758-room-appearance-guard",
@@ -7515,10 +7477,20 @@
       "branchDeleted": true,
       "removedToRelease": false,
       "completion": {
-        "status": "pending",
-        "labels": false,
-        "milestone": false,
-        "comment": false
+        "labels": true,
+        "milestone": "not-required",
+        "comment": true,
+        "status": "complete",
+        "errors": {},
+        "labelsFrom": "S6-in-progress",
+        "removedToRelease": false,
+        "commentCurrent": true,
+        "commentDigest": "34c7bc28ce5c545336ab",
+        "commentFacts": {
+          "labels": true,
+          "milestone": "not-required",
+          "target": null
+        }
       },
       "devBuild": {
         "status": "not-required"
