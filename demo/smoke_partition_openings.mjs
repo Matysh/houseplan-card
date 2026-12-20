@@ -170,13 +170,13 @@ const out = await page.evaluate(async () => {
     opening.x = .5; opening.y = .5;
   });
   await authored({ kind: 'partitions', ids: ['short'] }, space => {
-    space.partitions.push({ id: 'short', a: [0.2, 0.7], b: [0.27, 0.7], cm: 15 });
+    space.partitions.push({ id: 'short', a: [0.2, 0.7], b: [0.29, 0.7], cm: 15 });
   });
   card._openingPlacementIntervalsCache = null;
   const previousToast = card._showToast;
   let jambToast = '';
   card._showToast = (message) => { jambToast = message; };
-  const shortPoint = [235, 700];
+  const shortPoint = [245, 700];
   const shortCandidate = card._resolveOpeningPlacement(shortPoint);
   card._openingClick(shortPoint);
   card._showToast = previousToast;

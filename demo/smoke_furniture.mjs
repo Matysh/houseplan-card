@@ -17,6 +17,7 @@
 // kind:'furniture' не рисуется, магнита и плашек не существует. Смок при этом
 // null-safe — он показывает СПИСОК провалов, а не одно исключение.
 import { launch, checkAll, finish } from './serve.mjs';
+import { fixtureWallKey } from './fixtures/wall-key.mjs';
 import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
 const { page, browser } = await launch();
@@ -27,7 +28,11 @@ await page.evaluate(async ({ config, layout }) => {
   await window.__hpTest.setServerConfig(config);
   await window.__hpTest.setLayout(layout);
 }, projectViewPlanPair(archived.config, archived.layout));
-const res = await page.evaluate(async () => {
+const walls = [
+  { a: [.2,.7], b: [2.75,.7], cm: 20 },
+  { a: [2.75,.7], b: [2.75,2.9], cm: 20 },
+].map(wall => ({ ...wall, key: fixtureWallKey(wall.a, wall.b) }));
+const res = await page.evaluate(async walls => {
   const out = {};
   const c = window.__card;
   const sr = () => c.shadowRoot || c.renderRoot;
@@ -308,10 +313,7 @@ const res = await page.evaluate(async () => {
   // #445: make the living-room top and shared right wall physically thick.
   // Exact endpoints are persisted in normalised config coordinates; the
   // magnet must consume their room-facing render surfaces, not their axes.
-  c._curSpaceCfg.walls = [
-    { key: 'exterior-probe', cm: 20, a: [0.2, 0.7], b: [2.75, 0.7] },
-    { key: 'shared-probe', cm: 20, a: [2.75, 0.7], b: [2.75, 2.9] },
-  ];
+  c._curSpaceCfg.walls = walls;
   c._cfgEpoch++; c.requestUpdate(); await c.updateComplete;
   const wallHalf = cmToUnits(20) / 2;
   const firstSurfaceSnapshot = c._editorRuntime?._furnWalls;
@@ -580,7 +582,7 @@ const res = await page.evaluate(async () => {
   const cx = (sofaNow().x + sofaNow().w / 2) * sourceSide;
   const cy = (sofaNow().y + sofaNow().h / 2) * sourceSide;
   const piv = c._dtPivot ? c._dtPivot(sofaNow()) : [NaN, NaN];
-  out.rotatesAboutTheCENTRE = near(piv[0], cx, 1e-6) && near(piv[1], cy, 1e-6);
+  out.rotatesAboutTheCENTRE = near(piv[0] / sceneScale, cx, 1e-6) && near(piv[1] / sceneScale, cy, 1e-6);
   ev('pointerdown', frame()?.querySelector('.dthandle.dtrot'), cx + 100, cy);
   out.rotateStarted = c._dtDrag?.kind === 'rotate';
   ev('pointermove', stageEl(), cx + 100, cy + 100);        // ровно 45°
@@ -721,7 +723,7 @@ const res = await page.evaluate(async () => {
   }
   out.explicitVariantChangeWritesExercise = c._decorList.find((shape) => shape.id === legacy.id)?.symbol === 'exercise';
   return out;
-});
+}, walls);
 
 // #361: this is deliberately a pixel assertion, not another DOM-attribute
 // comparison. `vector-effect=non-scaling-stroke` can make the attributes look
@@ -765,7 +767,7 @@ const renderStrokeFixture = async (zoom, angle = 0, viewport = null) => {
     c._view = null;
     c.requestUpdate();
     await c.updateComplete;
-    c._applyView(zoom, 450, 350);
+    c._applyView(zoom, 2250, 1750);
     c.requestUpdate();
     await c.updateComplete;
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));

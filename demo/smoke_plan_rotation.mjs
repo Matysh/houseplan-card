@@ -32,29 +32,30 @@ const frame = async name => { await page.mouse.move(2, 2); await wait();
   const image = await stage.screenshot(); writeFileSync(`${evidence}/${name}.png`, image); return image; };
 const point = async (x, y) => stage.locator('.decorlayer').evaluate((ink, p) => {
   const out = new DOMPoint(p[0], p[1]).matrixTransform(ink.getScreenCTM()); return { x: out.x, y: out.y };
-}, [x, y]);
+}, [x * 5, y * 5]);
 const centre = locator => locator.boundingBox().then(box => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 }));
 
 try {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(async () => {
+    const point = coords => coords.map(value => value * 5);
     await window.__hpTest.setServerConfig({ spaces: [
-      { id: 'f1', title: 'Quarter turn', coordinate_version: 1, cell_cm: 1, view_box: [0, 0, 1, 1],
+      { id: 'f1', title: 'Quarter turn', coordinate_version: 1, cell_cm: 1, view_box: [0, 0, 5, 5],
         settings: { show_names: true, show_borders: true, fill_mode: 'none', north_deg: 0, sun_rays: true },
-        rooms: [{ id: 'west', name: 'West room', poly: [[.1,.2],[.5,.2],[.5,.55],[.1,.55]] },
-          { id: 'east', name: 'East room', poly: [[.5,.2],[.9,.2],[.9,.4],[.5,.4]] }],
-        partitions: [{ id: 'volume', a: [.15,.3], b: [.45,.3], cm: 15 }],
-        openings: [{ id: 'sun-window', type: 'window', x: .3, y: .55, angle: 0, length: .12 },
-          { id: 'lock-door', type: 'door', x: .7, y: .2, angle: 0, length: .1, lock: 'lock.front_door' }],
-        decor: [{ id: 'caption', kind: 'text', x: .3, y: .45, text: 'Plan text', size: .025, color: '#123456' },
-          { id: 'rect', kind: 'rect', x: .65, y: .25, w: .1, h: .1, color: '#0080ff', fill: true }] },
+        rooms: [{ id: 'west', name: 'West room', poly: [[.1,.2],[.5,.2],[.5,.55],[.1,.55]].map(point) },
+          { id: 'east', name: 'East room', poly: [[.5,.2],[.9,.2],[.9,.4],[.5,.4]].map(point) }],
+        partitions: [{ id: 'volume', a: point([.15,.3]), b: point([.45,.3]), cm: 15 }],
+        openings: [{ id: 'sun-window', type: 'window', x: 1.5, y: 2.75, angle: 0, length: .6 },
+          { id: 'lock-door', type: 'door', x: 3.5, y: 1, angle: 0, length: .5, lock: 'lock.front_door' }],
+        decor: [{ id: 'caption', kind: 'text', x: 1.5, y: 2.25, text: 'Plan text', size_cm: 24, color: '#123456' },
+          { id: 'rect', kind: 'rect', x: 3.25, y: 1.25, w: .5, h: .5, color: '#0080ff', fill: true }] },
       { id: 'f2', title: 'Other', coordinate_version: 1, cell_cm: 1, settings: { show_borders: true },
-        rooms: [{ id: 'other-room', name: 'Other room', poly: [[.1,.1],[.4,.1],[.4,.3],[.1,.3]] }], decor: [] }],
+        rooms: [{ id: 'other-room', name: 'Other room', poly: [[.1,.1],[.4,.1],[.4,.3],[.1,.3]].map(point) }], decor: [] }],
       markers: [{ id: 'plain', binding: 'entity:sensor.living_temp', space: 'f1', name: 'Plain', icon: 'mdi:home',
         value_badge: { enabled: true, source: { kind: 'entity_state', entity_id: 'sensor.living_temp' }, position: 'right' } },
         { id: 'angled', binding: 'virtual', space: 'f1', name: 'Angled', icon: 'mdi:arrow-up', angle: 30, tap_action: 'info' }],
       settings: { filter_seeded: true, volumetric_view: false } });
-    await window.__hpTest.setLayout({ plain: { s: 'f1', x: .25, y: .3 }, angled: { s: 'f1', x: .7, y: .3 } });
+    await window.__hpTest.setLayout({ plain: { s: 'f1', x: 1.25, y: 1.5 }, angled: { s: 'f1', x: 3.5, y: 1.5 } });
     await window.__hpTest.switchSpace('f1');
     const c = window.__card, callWS = c.hass.callWS;
     window.__rotationWrites = [];
@@ -205,22 +206,22 @@ try {
       const scene = element.querySelector('svg.plan-svg');
       const floor = element.querySelector('.iso-floor-scene');
       const marker = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      marker.setAttribute('x','270');
-      marker.setAttribute('y','445');
+      marker.setAttribute('x','1350');
+      marker.setAttribute('y','2225');
       marker.setAttribute('width','0');
       marker.setAttribute('height','0');
       floor.append(marker);
       const spot = marker.getBoundingClientRect();
       const bounds = scene.getBoundingClientRect();
-      const at = camera.perspective ? card._screenToVb(spot.x-bounds.x,spot.y-bounds.y) : [270,445];
+      const at = camera.perspective ? card._screenToVb(spot.x-bounds.x,spot.y-bounds.y) : [1350,2225];
       marker.remove();
       const canvas = element.querySelector('canvas[data-hp-plan-3d]'), markers = element.querySelector('.devlayer');
       const validPaintOrder = !!canvas && !!markers && card._plan3dHost?.view === scene
         && Boolean(canvas.compareDocumentPosition(markers) & Node.DOCUMENT_POSITION_FOLLOWING);
-      return {lens:!!camera.perspective,validPaintOrder,error:Math.hypot(at[0]-270,at[1]-445)};
+      return {lens:!!camera.perspective,validPaintOrder,error:Math.hypot(at[0]-1350,at[1]-2225)};
     });
     check('every 3D camera uses a perspective lens at ' + logical, proof.lens);
-    check('perspective floor paint and pointer inverse agree at ' + logical, proof.error < .05);
+    check('perspective floor paint and pointer inverse agree at ' + logical, proof.error < .25);
     check('floor and architectural paint remain ordered at ' + logical, proof.validPaintOrder);
     check('ISO accepted physical camera ' + logical,
       Number(await card.locator('svg.plan-svg').first().getAttribute('data-yaw')) === yaw);

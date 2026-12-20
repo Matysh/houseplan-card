@@ -104,6 +104,7 @@ const result = await page.evaluate(async () => {
   const previewIsInert = !!preview && getComputedStyle(preview).pointerEvents === 'none';
   const beforePlace = sp.decor.length;
   pointer('pointerdown', 300, 300);
+  pointer('pointerup', 300, 300);
   await settle();
   const image = sp.decor.find((shape) => shape.kind === 'image');
   const rendered = image
