@@ -29,8 +29,8 @@ function harness(track, layer = 'infra') {
     requestReview: async () => { reviews++; }, readReviewResult: async ({ requestId }) => verdict ? ({ requestId, materialSha: B, verdict }) : { pending: true } };
   return { store, queue, api, issue, get tests() { return tests; }, get reviews() { return reviews; },
     verdict(value) { verdict = value; }, failLabels() { labelFails = true; }, restoreLabels() { labelFails = false; },
-    ready: () => handleGithubEvent({ activated: true, queue, issue, owner: 'owner', ownerDecision: { decisionId: 'decision1', source: 'chat', sourceRef: 'chat:test#decision1', decisionText: `Use ${track}`, track },
-      event: { id: 'ready', kind: 'ready', branch: 'issue/1', materialSha: B, layer } }),
+    ready: (id = 'ready') => handleGithubEvent({ activated: true, queue, issue, owner: 'owner', ownerDecision: { decisionId: 'decision1', source: 'chat', sourceRef: 'chat:test#decision1', decisionText: `Use ${track}`, track },
+      event: { id, kind: 'ready', branch: 'issue/1', materialSha: B, layer } }),
     step: () => reconcileQueue({ ...adapters, eventId: `tick${++count}` }) };
 }
 test('complete owner ship path runs S6 once and merges without requesting individual review', async () => {
@@ -50,6 +50,113 @@ test('review findings release the slot and return to S6, retaining completed S6 
   h.verdict('changes-requested'); assert.equal((await h.step()).action, 'returned');
   assert.equal((await h.store.read()).state.active, null); assert.ok(h.issue.labels.includes('S6-in-progress'));
 });
+async function startCodeReview(h) {
+  await h.ready();
+  for (const action of ['admitted', 'synchronized', 'review', 'review-requested']) {
+    assert.equal((await h.step()).action, action);
+  }
+}
+
+function pauseReviewReturn(h, { eventId = 'stale-worker', runAttempt = 1 } = {}) {
+  const waiting = Promise.withResolvers(), resume = Promise.withResolvers();
+  const outcome = reconcileQueue({ queue: h.queue, api: h.api, activated: true, eventId, worker: 'finish',
+    readReviewResult: async ({ requestId }) => {
+      waiting.resolve();
+      await resume.promise;
+      return { requestId, materialSha: B, verdict: 'changes_requested', publicationPending: true, runId: 23, runAttempt };
+    } });
+  return { waiting: waiting.promise, finish: () => { resume.resolve(); return outcome; } };
+}
+
+test('two workers consume one review return, including a replay of the same delivery ID', async () => {
+  for (const eventId of ['stale-worker', 'winning-worker']) {
+    const h = harness('show'); await startCodeReview(h);
+    const moves = [], move = h.api.moveStatus;
+    h.api.moveStatus = async (...args) => { moves.push(args.slice(0, 2)); await move(...args); };
+    const stale = pauseReviewReturn(h, { eventId });
+    const winning = pauseReviewReturn(h, { eventId: 'winning-worker' });
+    await Promise.all([stale.waiting, winning.waiting]);
+    assert.equal((await winning.finish()).action, 'returned');
+    const [report] = pendingReviewPublications((await h.store.read()).state);
+    assert.equal(report.runId, 23);
+    await h.queue.dispatch({ id: 'report-delivered', type: 'review-presentation', issue: 1, kind: 'code',
+      requestId: report.requestId, status: 'delivered' });
+    if (eventId === 'stale-worker') {
+      await h.queue.dispatch({ id: 'next-ready', type: 'enqueue', task: { issue: 2, track: 'show', branch: 'issue/2',
+        materialSha: C, layer: 'infra' } });
+      assert.equal((await h.step()).state.active.issue, 2);
+    }
+    const before = (await h.store.read()).state;
+    assert.equal((await stale.finish()).action, 'review-return-already-applied');
+    assert.deepEqual((await h.store.read()).state, before);
+    assert.equal(pendingReviewPublications(before).length, 0);
+    assert.deepEqual(moves, [[1, 'S6-in-progress']]);
+    assert.equal(h.tests, 1);
+  }
+});
+
+test('a stale review result leaves other admissions and unconfirmed returns untouched', async () => {
+  for (const change of ['empty', 'expired', 'other-issue', 'new-entry', 'new-material', 'new-request', 'new-retry', 'different-run']) {
+    const h = harness('show'); await startCodeReview(h);
+    const stale = pauseReviewReturn(h);
+    await stale.waiting;
+    const { active } = (await h.store.read()).state;
+    if (change === 'expired') {
+      h.store.state.active.expiresAt = h.queue.clock();
+    } else if (change === 'new-material' || change === 'new-request') {
+      const admission = { issue: 1, token: active.token };
+      const patchId = change === 'new-material' ? active.patchId : C;
+      await h.queue.dispatch({ id: 'resync', type: 'resynchronize', ...admission });
+      await h.queue.dispatch({ id: 'synced', type: 'synchronized', ...admission, expectedBase: B, materialSha: C, patchId });
+      await h.queue.dispatch({ id: 'checked', type: 's6-complete', ...admission, materialSha: C, outcome: 'passed' });
+      if (change === 'new-request') {
+        await h.queue.dispatch({ id: 'requested-again', type: 'review-requested', ...admission,
+          materialSha: C, requestId: 'review:1:replacement' });
+      }
+    } else if (change === 'new-retry') {
+      await h.queue.dispatch({ id: 'retry-started', type: 'review-retry', issue: 1, token: active.token,
+        requestId: active.reviewRequest, runId: 23, runAttempt: 1 });
+    } else if (change === 'different-run' || change === 'new-entry') {
+      const newer = pauseReviewReturn(h, { eventId: 'newer-run', runAttempt: change === 'new-entry' ? 1 : 2 });
+      await newer.waiting;
+      assert.equal((await newer.finish()).action, 'returned');
+      if (change === 'new-entry') {
+        await h.ready('ready-again');
+        assert.equal((await h.step()).state.active.issue, 1);
+      }
+    } else {
+      await h.queue.dispatch({ id: 'different-return', type: 'return', issue: 1, token: active.token, reason: 'owner-stopped' });
+      if (change === 'other-issue') {
+        await h.queue.dispatch({ id: 'other-ready', type: 'enqueue', task: { issue: 2, track: 'show', branch: 'issue/2',
+          materialSha: C, layer: 'infra' } });
+      }
+      if (change === 'other-issue') assert.equal((await h.step()).state.active.issue, 2);
+    }
+    const before = (await h.store.read()).state, labels = [...h.issue.labels];
+    h.api.moveStatus = async () => assert.fail('the earlier review cannot change labels');
+    assert.equal((await stale.finish()).action, 'admission-lost', change);
+    assert.deepEqual((await h.store.read()).state, before, change);
+    assert.deepEqual(h.issue.labels, labels, change);
+  }
+});
+
+test('a stale review snapshot cannot restore the S7 label after the winning return', async () => {
+  const h = harness('show'); await startCodeReview(h);
+  const waiting = Promise.withResolvers(), resume = Promise.withResolvers();
+  const readIssue = h.api.getIssue;
+  const stale = reconcileQueue({ queue: h.queue, activated: true, eventId: 'waiting-for-issue',
+    api: {
+      getIssue: async () => { waiting.resolve(); await resume.promise; return readIssue(); },
+      moveStatus: async () => assert.fail('the earlier snapshot cannot restore S7'),
+    } });
+  await waiting.promise;
+  h.verdict('changes_requested');
+  assert.equal((await h.step()).action, 'returned');
+  resume.resolve();
+  assert.equal((await stale).action, 'admission-lost');
+  assert.ok(h.issue.labels.includes('S6-in-progress'));
+});
+
 test('documentation ship invokes neither test runner nor reviewer', async () => {
   const h = harness('ship', 'docs'); await h.ready(); await h.step(); await h.step(); await h.step(); await h.step();
   assert.equal(h.tests, 0); assert.equal(h.reviews, 0);

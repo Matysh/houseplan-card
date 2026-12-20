@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { createHash, randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -22,11 +23,11 @@ export class GitHubError extends Error {
 /** Contents omits inline bytes above 1 MiB. Read that exact immutable blob,
  * rather than rereading the possibly advanced branch or following a download URL.
  */
-export async function readRepositoryFile(client, path, ref) {
-  const file = await client.getContents(path, ref);
+export async function readRepositoryFile(client, path, ref, { signal } = {}) {
+  const file = await client.getContents(path, ref, { signal });
   if (!sha(file?.sha)) throw Error('Invalid GitHub file identity');
   const content = file.encoding === 'none'
-    ? await client.request('GET', `${client.root}/git/blobs/${file.sha}`) : file;
+    ? await client.request('GET', `${client.root}/git/blobs/${file.sha}`, undefined, { signal }) : file;
   if (content?.sha !== file.sha || content.encoding !== 'base64' || typeof content.content !== 'string')
     throw Error('Invalid GitHub file content');
   return { sha: file.sha, text: Buffer.from(content.content, 'base64').toString('utf8') };
@@ -59,14 +60,14 @@ export class GitHubClient {
     if (response.status === 204) return null;
     return binary ? Buffer.from(await response.arrayBuffer()) : response.json();
   }
-  getRef(branch) { return this.request('GET', `${this.root}/git/ref/heads/${checkedRef(branch)}`); }
+  getRef(branch, { signal } = {}) { return this.request('GET', `${this.root}/git/ref/heads/${checkedRef(branch)}`, undefined, { signal }); }
   createRef(branch, commit) {
     if (!sha(commit)) throw Error('Invalid ref commit');
     return this.request('POST', `${this.root}/git/refs`, { ref: `refs/heads/${checkedRef(branch)}`, sha: commit });
   }
-  getContents(path, ref) {
+  getContents(path, ref, { signal } = {}) {
     return this.request('GET', `${this.root}/contents/${path.split('/').map(component).join('/')}?ref=${component(ref)}`,
-      undefined, { accept: 'application/vnd.github.object+json' });
+      undefined, { accept: 'application/vnd.github.object+json', signal });
   }
   putContents(path, { branch, content, previousSha, message }) {
     return this.request('PUT', `${this.root}/contents/${path.split('/').map(component).join('/')}`,
@@ -194,17 +195,28 @@ export class GitHubClient {
 
 /** One dedicated state file/branch. Never creates a missing branch as a side effect of reading. */
 export class GitHubQueueStore {
-  constructor(client, { branch = 'process-state', path = 'queue.json', initial = initialQueueState } = {}) {
+  constructor(client, { branch = 'process-state', path = 'queue.json', initial = initialQueueState, wait = sleep } = {}) {
     if (!/^[\w./-]+$/.test(path) || path.split('/').includes('..')) throw Error('Unsafe state path');
-    Object.assign(this, { client, branch: checkedRef(branch), path, initial });
+    Object.assign(this, { client, branch: checkedRef(branch), path, initial, wait });
   }
   async read() {
-    let head;
-    try { head = (await this.client.getRef(this.branch)).object.sha; }
-    catch (error) { if (error.status === 404) throw Error(`State branch ${this.branch} is not initialized; explicit activation/initialization required`); throw error; }
-    const file = await readRepositoryFile(this.client, this.path, head);
-    return { state: JSON.parse(file.text),
-      version: { blobSha: file.sha, headSha: head }, headSha: head };
+    // All attempts share one deadline, including large-file fallback and backoff.
+    const signal = AbortSignal.timeout(30_000);
+    for (let attempt = 0;; attempt++) {
+      try {
+        let head;
+        try { head = (await this.client.getRef(this.branch, { signal })).object.sha; }
+        catch (error) {
+          if (error.status === 404) throw Error(`State branch ${this.branch} is not initialized; explicit activation/initialization required`);
+          throw error;
+        }
+        const file = await readRepositoryFile(this.client, this.path, head, { signal });
+        return { state: JSON.parse(file.text), version: { blobSha: file.sha, headSha: head }, headSha: head };
+      } catch (error) {
+        if (attempt === 2 || signal.aborted || !(error instanceof GitHubError) || ![502, 503, 504].includes(error.status)) throw error;
+        await this.wait(250 * 2 ** attempt, undefined, { signal });
+      }
+    }
   }
   async compareAndSwap(version, state) {
     if (!this.client.activated) throw Error('Remote queue writes are disabled; use LocalQueueStore for a draft');

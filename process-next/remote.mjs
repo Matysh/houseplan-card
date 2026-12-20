@@ -688,7 +688,7 @@ export async function finishTask({ config, event, queue, api, git, review, depen
       }
       if (own && result.action === 'returned') return { ...result,
         bookkeeping: await finishBookkeeping({ queue, api, git, review, eventId: event.id, issue: event.issue }) };
-      if (['admitted', 'synchronized', 'review', 'ready-to-merge', 'merged', 'expired'].includes(result.action)) continue;
+      if (['admitted', 'synchronized', 'review', 'ready-to-merge', 'merged', 'expired', 'review-return-already-applied'].includes(result.action)) continue;
       await (dependencies.sleep ?? (milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds))))(pollMs, signal);
     }
     return { action: signal?.aborted ? 'interrupted' : 'waiting', summary: queueSummary((await queue.store.read()).state) };

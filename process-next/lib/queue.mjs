@@ -56,6 +56,14 @@ export function pendingReviewPublications(state) {
 export function reduceQueue(previous, event, { now = Date.now(), leaseMs = 60 * 60_000 } = {}) {
   if (!event?.id || typeof event.id !== 'string' || !Number.isFinite(now) || !(leaseMs > 0)) throw Error('Invalid queue event');
   if (previous.schema !== 1) throw Error('Unsupported queue state');
+  const admitted = state => {
+    const active = state.active;
+    if (!active || active.issue !== event.issue || active.token !== event.token || active.expiresAt <= now) throw new LeaseLost();
+    return active;
+  };
+  // A replay of this transition must prove the old return on the current state,
+  // even when its delivery ID is still present in the replay window.
+  if (event.type === 'review-return') admitted(previous);
   const eventDigest = digest(event), recorded = previous.events[event.id];
   if (recorded) {
     if ((typeof recorded === 'string' ? recorded : recorded.digest) !== eventDigest) throw Error('Delivery ID reused with another payload');
@@ -103,13 +111,17 @@ export function reduceQueue(previous, event, { now = Date.now(), leaseMs = 60 * 
       state.active = null;
     }
   }
-  const admitted = () => {
-    const active = state.active;
-    if (!active || active.issue !== event.issue || active.token !== event.token) throw new LeaseLost();
-    return active;
-  };
   const material = active => {
     if (!sha(event.materialSha) || event.materialSha !== active.materialSha) throw Error('Result belongs to another material');
+  };
+  const savePresentation = record => {
+    const key = presentationKey(record);
+    const prior = state.reviewPublications[key] ?? (record.resultKey
+      ? state.reviewPublications[presentationKey({ ...record, resultKey: null })] : null);
+    state.reviewPublications[key] = { ...prior, ...copy(record),
+      presentation: { ...prior?.presentation, ...copy(record.presentation ?? {}) }, status: 'pending' };
+    // A partial result has its own receipt. A final result must not inherit it.
+    if (!record.receipt) delete state.reviewPublications[key].receipt;
   };
   switch (event.type) {
     case 'owner-track': {
@@ -175,12 +187,12 @@ export function reduceQueue(previous, event, { now = Date.now(), leaseMs = 60 * 
       break;
     }
     case 'heartbeat': {
-      const active = admitted(); active.expiresAt = now + duration(active.phase);
+      const active = admitted(state); active.expiresAt = now + duration(active.phase);
       if (event.progress) clearAutomation(state.tasks[active.issue]);
       break;
     }
     case 'synchronized': {
-      const active = admitted();
+      const active = admitted(state);
       if (active.phase !== 'sync' || !sha(event.expectedBase) || !sha(event.materialSha)) throw Error('Invalid final synchronization');
       active.expectedBase = event.expectedBase; active.materialSha = event.materialSha; active.phase = 'testing'; active.expiresAt = now + duration(active.phase);
       const task = state.tasks[active.issue];
@@ -197,7 +209,7 @@ export function reduceQueue(previous, event, { now = Date.now(), leaseMs = 60 * 
       break;
     }
     case 's6-final-started': {
-      const active = admitted(), task = state.tasks[active.issue]; material(active);
+      const active = admitted(state), task = state.tasks[active.issue]; material(active);
       if (active.phase !== 'testing' || task.layer !== 'product' || event.patchId !== active.patchId || !event.patchId)
         throw Error('Expanded final S6 needs the admitted product material');
       if (task.s6FinalAttempt?.patchId !== active.patchId) task.s6FinalAttempt = {
@@ -206,7 +218,7 @@ export function reduceQueue(previous, event, { now = Date.now(), leaseMs = 60 * 
       break;
     }
     case 's6-complete': {
-      const active = admitted(), task = state.tasks[active.issue]; material(active);
+      const active = admitted(state), task = state.tasks[active.issue]; material(active);
       if (active.phase !== 'testing' || (task.layer === 'docs' ? event.outcome !== 'not-required' : event.outcome !== 'passed'))
         throw Error('S6 needs its successful selected set; documentation has no runs');
       task.s6 = copy(event.evidence ?? null);
@@ -219,13 +231,13 @@ export function reduceQueue(previous, event, { now = Date.now(), leaseMs = 60 * 
       break;
     }
     case 'review-complete': {
-      const active = admitted(); material(active);
+      const active = admitted(state); material(active);
       if (active.phase !== 'review' || event.verdict !== 'accepted') throw Error('Independent accepted review required');
       state.tasks[active.issue].review = { ...copy(event.review ?? {}), materialSha: active.materialSha, expectedBase: active.expectedBase, patchId: active.patchId, verdict: 'accepted' };
       active.phase = 'ready-to-merge'; active.expiresAt = now + duration(active.phase); clearAutomation(state.tasks[active.issue]); break;
     }
     case 'review-requested': {
-      const active = admitted(); material(active);
+      const active = admitted(state); material(active);
       if (active.phase !== 'review' || !event.requestId) throw Error('Review request needs the admitted material');
       if (active.reviewRequest && active.reviewRequest !== event.requestId) throw Error('Another review is already requested');
       active.reviewRequest = event.requestId;
@@ -240,7 +252,7 @@ export function reduceQueue(previous, event, { now = Date.now(), leaseMs = 60 * 
       break;
     }
     case 'review-retry': {
-      const active = admitted(), task = state.tasks[active.issue];
+      const active = admitted(state), task = state.tasks[active.issue];
       if (active.phase !== 'review' || event.requestId !== active.reviewRequest) throw Error('Retry must identify the pending review');
       if (task.reviewRetry?.requestId === event.requestId) break;
       task.reviewRetry = { requestId: event.requestId, eventId: event.id, at: now,
@@ -248,14 +260,14 @@ export function reduceQueue(previous, event, { now = Date.now(), leaseMs = 60 * 
       break;
     }
     case 'automation-pending': {
-      const active = admitted(), task = state.tasks[active.issue], reason = String(event.reason || 'retry-pending').slice(0, 1000);
+      const active = admitted(state), task = state.tasks[active.issue], reason = String(event.reason || 'retry-pending').slice(0, 1000);
       if (task.automationError !== reason) { task.automationError = reason; task.automationSince = now; }
       if (event.detail) task.automationDetail = String(event.detail).slice(0, 1000);
       if (now - task.automationSince >= AUTOMATION_WAIT_MS) returnTask(task, `automation-timeout:${reason}`);
       break;
     }
     case 'resynchronize': {
-      const active = admitted(); active.phase = 'sync'; active.expectedBase = null; active.expiresAt = now + duration(active.phase); clearAutomation(state.tasks[active.issue]); break;
+      const active = admitted(state); active.phase = 'sync'; active.expectedBase = null; active.expiresAt = now + duration(active.phase); clearAutomation(state.tasks[active.issue]); break;
     }
     case 'spec-requested': {
       if (!Number.isSafeInteger(event.issue) || !event.request?.requestId) throw Error('Specification review request required');
@@ -312,14 +324,7 @@ export function reduceQueue(previous, event, { now = Date.now(), leaseMs = 60 * 
         if (!record) throw Error('Unknown review presentation');
         if (!event.record.requestId || event.record.issue !== event.issue || event.record.kind !== event.kind)
           throw Error('Review presentation identity required');
-        const key = presentationKey(event.record);
-        const prior = state.reviewPublications[key] ?? (event.record.resultKey
-          ? state.reviewPublications[presentationKey({ ...event.record, resultKey: null })] : null);
-        state.reviewPublications[key] = { ...prior, ...copy(event.record),
-          presentation: { ...prior?.presentation, ...copy(event.record.presentation ?? {}) }, status: 'pending' };
-        // A stored partial attempt is a separate historical result. It must
-        // neither replace the canonical pending round nor pin its final report.
-        if (!event.record.receipt) delete state.reviewPublications[key].receipt;
+        savePresentation(event.record);
       } else {
         const key = presentationKey(event), pending = state.reviewPublications[key];
         if (event.status === 'delivered') delete state.reviewPublications[key];
@@ -390,12 +395,28 @@ export function reduceQueue(previous, event, { now = Date.now(), leaseMs = 60 * 
       if (task?.status !== 'S8-merged' || task.mergedSha !== event.materialSha) throw Error('Dev publication must follow an actual merge');
       task.devBuild = { status: event.status, sourceSha: event.materialSha, ...(event.reason ? { reason: String(event.reason).slice(0, 1000) } : {}) }; break;
     }
+    case 'review-return': {
+      const active = admitted(state), task = state.tasks[active.issue];
+      if (active.phase !== 'review' || !active.reviewRequest || event.requestId !== active.reviewRequest
+        || event.requestId !== task.reviewRequest || event.materialSha !== active.materialSha
+        || event.entry !== task.reviewEntry || event.retryEventId !== (task.reviewRetry?.eventId ?? null)) throw new LeaseLost();
+      if (event.record) {
+        if (event.record.kind !== 'code' || event.record.issue !== active.issue || event.record.requestId !== active.reviewRequest)
+          throw Error('Review return presentation identity differs');
+        savePresentation(event.record);
+      }
+      returnTask(task, 'review-findings');
+      task.notice.reviewReturn = {
+        token: active.token, materialSha: active.materialSha, runId: event.runId, runAttempt: event.runAttempt,
+      };
+      break;
+    }
     case 'return': {
-      const active = admitted();
+      const active = admitted(state);
       returnTask(state.tasks[active.issue], event.reason || 'returned'); break;
     }
     case 'merged': {
-      const active = admitted(); material(active);
+      const active = admitted(state); material(active);
       if (active.phase !== 'ready-to-merge' || event.actualDevSha !== active.materialSha) throw Error('Actual merge is required for S8');
       const old = state.tasks[active.issue];
       state.tasks[active.issue] = { issue: old.issue, branch: old.branch, track: old.track, layer: old.layer,

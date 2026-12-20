@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The finish coordinator recognizes duplicate review returns and retries transient GitHub queue reads. [#1889](https://github.com/Matysh/houseplan-card/issues/1889)
+
 - The white floor backing follows the room outline while you resize it. [#1880](https://github.com/Matysh/houseplan-card/issues/1880)
 
 - Header controls keep their position when opening an editor on a two-row layout. [#1876](https://github.com/Matysh/houseplan-card/issues/1876)

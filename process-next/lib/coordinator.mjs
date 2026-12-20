@@ -18,6 +18,14 @@ function pendingPresentation(result, { issue, kind, requestId, materialSha, expe
     ...(result.verdict === 'incomplete' && result.markdown ? { receipt: result,
       resultKey: `incomplete:${result.runId ?? 'saved'}:${result.runAttempt ?? 1}` } : {}) } : null;
 }
+function matchesReviewReturn(state, issue, { token, entry, requestId, materialSha, runId, runAttempt }) {
+  const task = state.tasks[issue], notice = task?.notice, returned = notice?.reviewReturn;
+  return state.active?.issue !== issue && task?.status === 'S6-in-progress' && !task.queued
+    && task.reviewEntry === entry && task.reviewRequest === requestId
+    && notice?.reason === 'review-findings' && notice.entry === entry && notice.requestId === requestId
+    && returned?.token === token && returned.materialSha === materialSha
+    && returned.runId === runId && returned.runAttempt === runAttempt;
+}
 async function observeTransition(queue, event) {
   // Reporting cannot undo a successful label mutation or hold a task slot.
   try { await queue.dispatch({ ...event, type: 'transition-observed' }); } catch { /* Next publication reports current state honestly. */ }
@@ -193,6 +201,12 @@ export async function reconcileQueue({ queue, api, git, activated = false, worke
     const expectedStatus = active.phase === 'review' || active.phase === 'ready-to-merge' && task.status === 'S7-code-review' ? 'S7-code-review' : 'S6-in-progress';
     if (issueStatus(issue) !== expectedStatus) {
       if (['S6-in-progress', 'S7-code-review'].includes(issueStatus(issue))) {
+        if (active.phase === 'review') {
+          const latest = (await queue.store.read()).state.active;
+          if (latest?.token !== active.token || latest.phase !== active.phase
+            || latest.reviewRequest !== active.reviewRequest || latest.materialSha !== active.materialSha
+            || latest.expiresAt <= queue.clock()) return { action: 'admission-lost' };
+        }
         const fromStatus = issueStatus(issue);
         await api.moveStatus(active.issue, expectedStatus, issue.labels);
         const pendingS6Message = Object.entries(snapshot.state.events).reverse().find(([, r]) => r.message?.issue === active.issue && r.message.kind === 's6-complete' && !r.message.delivered);
@@ -235,12 +249,10 @@ export async function reconcileQueue({ queue, api, git, activated = false, worke
       }
       if (!readReviewResult) return { action: 'review-pending', active, task };
       const result = await readReviewResult({ ...context, requestId: active.reviewRequest });
-      const savePresentation = async () => {
-        const presentation = pendingPresentation(result, { issue: active.issue, kind: 'code', requestId: active.reviewRequest,
-          materialSha: result?.materialSha ?? active.materialSha, expectedBase: result?.base ?? active.expectedBase,
-          patchId: result?.patchId ?? active.patchId });
-        if (presentation) await dispatch('review-presentation', { kind: 'code', record: presentation });
-      };
+      const presentation = pendingPresentation(result, { issue: active.issue, kind: 'code', requestId: active.reviewRequest,
+        materialSha: result?.materialSha ?? active.materialSha, expectedBase: result?.base ?? active.expectedBase,
+        patchId: result?.patchId ?? active.patchId });
+      const savePresentation = () => presentation && dispatch('review-presentation', { kind: 'code', record: presentation });
       if (!result || result.missing || result.retryable || result.verdict === 'incomplete') {
         if (!requestReview) return pending('review-dispatch-unavailable');
         const retry = task.reviewRetry?.requestId === active.reviewRequest ? task.reviewRetry : null;
@@ -261,8 +273,28 @@ export async function reconcileQueue({ queue, api, git, activated = false, worke
       }
       if ((result.materialSha !== active.materialSha && result.patchId !== active.patchId) || result.requestId !== active.reviewRequest)
         throw Error('Review belongs to another request/material');
+      if (['changes_requested', 'changes-requested'].includes(result.verdict)) {
+        const identity = { token: active.token, entry: task.reviewEntry, requestId: active.reviewRequest,
+          materialSha: active.materialSha, retryEventId: task.reviewRetry?.eventId ?? null,
+          runId: result.runId ?? null, runAttempt: result.runAttempt ?? null };
+        let state;
+        try {
+          state = await dispatch('review-return', { ...identity, fromStatus: 'S7-code-review', record: presentation });
+        } catch (error) {
+          if (!(error instanceof LeaseLost)) throw error;
+          const latest = (await queue.store.read()).state;
+          return matchesReviewReturn(latest, active.issue, identity)
+            ? { action: 'review-return-already-applied', issue: active.issue, requestId: identity.requestId, reason: 'review-findings' }
+            : { action: 'admission-lost', issue: active.issue, reason: error.message };
+        }
+        const outcome = { action: 'returned', reason: 'review-findings', state };
+        try {
+          await reconcileReviewReturnLabel({ queue, api, issue: await api.getIssue(active.issue), eventId,
+            activated: true, expectedReturn: identity });
+        } catch { outcome.warning = 'Return label needs reconciliation'; }
+        return outcome;
+      }
       await savePresentation();
-      if (['changes_requested', 'changes-requested'].includes(result.verdict)) return returned('review-findings');
       if (result.verdict !== 'accepted') return pending('review-incomplete');
       return { action: 'ready-to-merge', state: await dispatch('review-complete', { materialSha: active.materialSha, verdict: 'accepted', review: result }) };
     }
@@ -304,8 +336,9 @@ export async function reconcileQueue({ queue, api, git, activated = false, worke
 }
 
 /** Retry only an unfinished label write for an already consumed code-review return. */
-export async function reconcileReviewReturnLabel({ queue, api, issue, eventId, activated = false }) {
+export async function reconcileReviewReturnLabel({ queue, api, issue, eventId, activated = false, expectedReturn }) {
   const state = (await queue.store.read()).state, task = state.tasks[issue.number], notice = task?.notice;
+  if (expectedReturn && !matchesReviewReturn(state, issue.number, expectedReturn)) return { action: 'unchanged' };
   if (task?.status !== 'S6-in-progress' || task.queued || state.active?.issue === issue.number
     || notice?.status !== 'pending' || notice.reason !== 'review-findings' || notice.transitionConfirmed
     || !notice.requestId || notice.requestId !== task.reviewRequest

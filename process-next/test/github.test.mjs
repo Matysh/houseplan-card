@@ -103,6 +103,48 @@ test('missing state branch is not silently initialized and a read uses the obser
   const value = await store.read(); assert.equal(observed, A); assert.equal(value.version.blobSha, B);
 });
 
+test('queue snapshot retries transient GETs with bounded backoff and fresh pinned refs', async () => {
+  const calls = [], delays = [], state = initialQueueState();
+  let snapshots = 0;
+  const client = new GitHubClient({ owner: 'o', repo: 'r', fetchImpl: async (url, options) => {
+    assert.equal(options.method, 'GET');
+    calls.push(url);
+    if (url.includes('/git/ref/')) return response({ object: { sha: ++snapshots === 1 ? A : B } });
+    if (snapshots < 3) return response(null, 504);
+    return response({ sha: A, encoding: 'base64', content: Buffer.from(JSON.stringify(state)).toString('base64') });
+  } });
+  const result = await new GitHubQueueStore(client, { wait: async ms => delays.push(ms) }).read();
+  assert.deepEqual(result, { state, version: { headSha: B, blobSha: A }, headSha: B });
+  assert.deepEqual(delays, [250, 500]);
+  assert.deepEqual(calls.filter(url => url.includes('/contents/')).map(url => new URL(url).searchParams.get('ref')), [A, B, B]);
+});
+
+test('queue snapshot preserves exhausted gateway errors and permanent authentication failures', async () => {
+  for (const [status, count, expectedDelays] of [[504, 3, [250, 500]], [403, 1, []]]) {
+    let calls = 0;
+    const delays = [];
+    const client = new GitHubClient({ owner: 'o', repo: 'r', fetchImpl: async (_url, options) => {
+      assert.equal(options.method, 'GET'); calls++;
+      return response(null, status);
+    } });
+    await assert.rejects(new GitHubQueueStore(client, { wait: async ms => delays.push(ms) }).read(),
+      { name: 'GitHubError', status, message: `GitHub GET failed (${status})` });
+    assert.equal(calls, count);
+    assert.deepEqual(delays, expectedDelays);
+  }
+});
+
+test('queue CAS surfaces a PUT gateway failure after a single write attempt', async () => {
+  const calls = [];
+  const client = new GitHubClient({ owner: 'o', repo: 'r', activated: true, token: 'test', fetchImpl: async (_url, options) => {
+    calls.push(options.method);
+    return options.method === 'GET' ? response({ object: { sha: A } }) : response(null, 504);
+  } });
+  await assert.rejects(new GitHubQueueStore(client).compareAndSwap({ headSha: A, blobSha: B }, initialQueueState()),
+    { name: 'GitHubError', status: 504, message: 'GitHub PUT failed (504)' });
+  assert.deepEqual(calls, ['GET', 'PUT']);
+});
+
 test('repository file reads inline base64 once or falls back to the exact large-file blob', async () => {
   for (const encoding of ['base64', 'none']) {
     const text = JSON.stringify({ message: 'Сохранённое ревью', report: encoding === 'none' ? 'x'.repeat(1024 * 1024 + 1) : 'small' });
