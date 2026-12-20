@@ -1,7 +1,9 @@
 import { launch, check, finish, requirePinnedBrowser } from './serve.mjs';
+import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 requirePinnedBrowser();
-const { page, browser } = await launch({ width: 1500, height: 1000 });
+const { page, browser } = await launch({ width: 2000, height: 1000 });
 const card = page.locator('houseplan-card');
+const scale=5; // physical span of the authored 5cm-cell fixture
 const closePoint = (a,b) => a?.length===2&&b?.length===2&&a.every((n,i)=>Math.abs(n-b[i])<1e-8);
 const settle = () => page.evaluate(async () => { await window.__hpTest.waitForWrites(); await window.__card.updateComplete;
   await window.__card._editorRuntime._whenLiveEditorSettled(); });
@@ -13,18 +15,18 @@ const state = () => page.evaluate(() => ({ decor: structuredClone(window.__card.
   anchor: window.__card._editorRuntime.decorLine.snapshot?.anchor, tool: window.__card._decorTool }));
 const point = (x,y) => card.locator('.decorlayer').last().evaluate((node,[x,y]) => {
   const p=new DOMPoint(x,y).matrixTransform(node.getScreenCTM()); return {x:p.x,y:p.y};
-},[x,y]);
+},[x*scale,y*scale]);
 const click = async (x,y) => { const p=await point(x,y); await page.mouse.click(p.x,p.y); await settle(); };
 const tool = async name => {
   await page.evaluate(async name => { window.__card._editorRuntime._activateDecorTool(name); await window.__card.updateComplete; },name);
 };
 const reset = async () => {
-  await page.evaluate(async () => {
-    await window.__hpTest.setServerConfig(cfg => { cfg.spaces=[{id:'line',title:'Line',view_box:[0,0,1,1],cell_cm:5,rooms:[],decor:[]},
-      {id:'other',title:'Other',rooms:[],decor:[]}];cfg.markers=[];return cfg; });
+  await page.evaluate(async scale => {
+    await window.__hpTest.setServerConfig(cfg => { cfg.spaces=[{id:'line',title:'Line',view_box:[0,0,scale,scale],coordinate_version:1,rooms:[],decor:[]},
+      {id:'other',title:'Other',coordinate_version:1,rooms:[],decor:[]}];cfg.markers=[];return cfg; });
     await window.__hpTest.switchSpace('line'); await window.__hpTest.setMode('decor');
     window.__card._geometryHistory.clear();
-  });
+  },scale);
   await card.locator('[data-hp="zoom-fit"]').click();
   await page.waitForFunction(() => { const c=window.__card;
     return !c._cameraTransition.active && !c._modeTransitionBusy && !c._refitRaf && !c._pendingRefitSize;
@@ -36,7 +38,7 @@ const esc = async () => { await card.locator('[data-editor-group="shapes"]').foc
 const key = async combo => { await page.keyboard.press(combo); await settle(); };
 
 try {
-  await page.addStyleTag({content:'#host{width:100%;padding:0;margin:0}'});
+  await prepareDesktopControls(page);
   await reset();
   const a=await point(200,250), b=await point(450,300);
   await page.mouse.move(a.x,a.y); await page.mouse.down(); await page.mouse.up(); await settle();

@@ -70,7 +70,9 @@ const out = await page.evaluate(async () => {
       }
       if (message.type === 'houseplan/plan/optimize_undo') {
         sent.push(message.type);
+        if (!backup) throw Error('There is no optimization snapshot to undo');
         serverConfig = clone(backup.config); serverLayout = clone(backup.layout);
+        backup = null;
         return { ok: true, config_rev: ++configRev, layout_rev: ++layoutRev, can_undo: false };
       }
       if (message.type === 'houseplan/config/get')
@@ -113,6 +115,8 @@ const out = await page.evaluate(async () => {
   result.undoRestoresExactEntries = JSON.stringify(card._serverCfg.spaces[0].walls)
     === JSON.stringify(original.spaces[0].walls);
   result.undoIsOneDeep = card._canOptimizeUndo === false;
+  await card._undoPlanOptimization();
+  result.secondUndoSendsNothing = sent.filter(type=>type==='houseplan/plan/optimize_undo').length===1;
   return result;
 });
 

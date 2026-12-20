@@ -1,13 +1,29 @@
 /** Issue #275: exact-class orthogonal strips survive every canonical consumer. */
 import { readFileSync } from 'node:fs';
 import { launch, checkAll, finish } from './serve.mjs';
+import { currentGraphFixture } from './helpers/graph-fixture.mjs';
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
 
 const fixture = JSON.parse(readFileSync(
   new URL('../test/fixtures/275-orthogonal-strip-containment.json', import.meta.url), 'utf8',
 ));
+const makeSpace = (item) => {
+  const xs = item.rooms.flatMap(room => room.poly.map(point => point[0]));
+  const ys = item.rooms.flatMap(room => room.poly.map(point => point[1]));
+  const pad = 0.08;
+  return {
+    id: `issue-275-${item.id}`, title: 'Issue 275', cell_cm: item.cell_cm,
+    view_box: [Math.min(...xs)-pad,Math.min(...ys)-pad,
+      Math.max(...xs)-Math.min(...xs)+pad*2,Math.max(...ys)-Math.min(...ys)+pad*2],
+    rooms: structuredClone(item.rooms), walls: structuredClone(item.walls),
+    settings: {show_borders:true,fill_mode:'none'},
+  };
+};
+const authoredConfig=currentGraphFixture({spaces:fixture.cases.map(makeSpace),markers:[],settings:{}});
+const {config:current,coordinateScales}=await currentCoordinateFixture({config:authoredConfig});
 const { page, browser } = await launch({ width: 1100, height: 900 }, 1);
 
-const result = await page.evaluate(async (source) => {
+const result = await page.evaluate(async ({source,current,coordinateScales}) => {
   const out = {};
   const card = window.__card;
   const root = () => card.shadowRoot || card.renderRoot;
@@ -95,37 +111,17 @@ const result = await page.evaluate(async (source) => {
       path.isPointInFill?.(new DOMPoint(point[0], point[1])))).length;
   };
 
-  const makeSpace = (item) => {
-    const xs = item.rooms.flatMap((room) => room.poly.map((point) => point[0]));
-    const ys = item.rooms.flatMap((room) => room.poly.map((point) => point[1]));
-    const pad = 0.08;
-    return {
-      id: `issue-275-${item.id}`,
-      title: 'Issue 275',
-      cell_cm: item.cell_cm,
-      view_box: [
-        Math.min(...xs) - pad,
-        Math.min(...ys) - pad,
-        Math.max(...xs) - Math.min(...xs) + pad * 2,
-        Math.max(...ys) - Math.min(...ys) + pad * 2,
-      ],
-      rooms: structuredClone(item.rooms),
-      walls: structuredClone(item.walls),
-      settings: { show_borders: true, fill_mode: 'none' },
-    };
-  };
   // The embedded cards share one production config cache. Serve both fixtures
   // in that one immutable snapshot so the second assertion cannot accidentally
   // reuse the first space under a fake revision.
   const staticCfg = {
-    ...structuredClone(card._serverCfg),
-    spaces: source.cases.map(makeSpace),
-    markers: [],
+    ...current,
+    settings: structuredClone(card._serverCfg.settings),
   };
 
   for (const item of source.cases) {
-    const space = makeSpace(item);
-    const cfg = { ...structuredClone(card._serverCfg), spaces: [space], markers: [] };
+    const space = current.spaces.find(row=>row.id === `issue-275-${item.id}`);
+    const cfg = { ...staticCfg, spaces: [space] };
     card._serverCfg = structuredClone(cfg);
     card._layout = {};
     card._space = space.id;
@@ -134,7 +130,9 @@ const result = await page.evaluate(async (source) => {
     await update(true);
 
     const prefix = item.id.replaceAll('-', '_');
-    const samples = stripSamples(item);
+    // Keep the mathematical samples in their authored basis until the
+    // comparison boundary; each legacy fixture has its own physical scale.
+    const samples = stripSamples(item).map(p=>p.map(axis=>axis*coordinateScales[space.id]));
     const persisted = JSON.stringify(card._serverCfg.spaces[0]);
     const path = root().querySelector('[data-hp="wall"]');
     const canonical = card._wallUnionGeometry();
@@ -221,7 +219,7 @@ const result = await page.evaluate(async (source) => {
     ) === persisted;
   }
   return out;
-}, fixture);
+}, {source:fixture,current,coordinateScales});
 
 checkAll(result);
 await finish(browser, result);
