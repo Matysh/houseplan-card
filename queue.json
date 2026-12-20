@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47999,
+  "revision": 48000,
   "nextTicket": 1119,
   "nextFence": 1117,
   "tasks": {
@@ -7957,7 +7957,10 @@
         "demo/helpers/selective-invalidation-authority.mjs",
         "demo/helpers/selective-invalidation-fixture.mjs",
         "demo/smoke_selective_invalidation.mjs"
-      ]
+      ],
+      "automationError": "automation-error",
+      "automationSince": 1797782767251,
+      "automationDetail": "Queue remained busy; retry the same event ID"
     }
   },
   "ownerDecisions": {},
@@ -9088,6 +9091,10 @@
     },
     "finish:d21ef80f-4d1e-4211-ad9b-eef3475dedbd:finish:2:synchronized": {
       "digest": "6e6e43865ddd085cad80c33aa07e2cf8290460442bfb47c4236831cc85c57b7b",
+      "issue": 1886
+    },
+    "finish:d21ef80f-4d1e-4211-ad9b-eef3475dedbd:finish:3:automation-pending": {
+      "digest": "bc56a9ff5b2859d4ce9eec443e6049b6ddad934ce2616b414b019a0d97eda501",
       "issue": 1886
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
