@@ -71,9 +71,11 @@ and `core/coordinate_units.py`. Display units and editor precision never
 change this conversion. The physical texture periods remain 320 cm on
 floors and 64 cm on walls, with local UV origins.
 
-Length and area consumers use the fixed plan/render conversions. A normalized
-geometric displacement is multiplied by 240 even if its owner floor has been
-deleted. Optimizing and rehosting openings does not apply view zoom or an
+Length and area consumers use the fixed plan/render conversions. Optimize and
+canonicalization reports convert archived layout displacements using 240 cm
+per normalized unit, even if the owner floor has been deleted. This reporting
+rule does not place a vacuum on a missing or unknown destination floor.
+Optimizing and rehosting openings does not apply view zoom or an
 editor snap step to already stored lengths or offsets. A radar still needs its
 actual heading, mirror and local physical measurements; a vacuum still needs
 the affine transform for the source map on that floor. Only the historical unit

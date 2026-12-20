@@ -13,6 +13,7 @@ import {createHash} from 'node:crypto';
 import {makeSelectiveInvalidationFixture} from './fixtures/selective-invalidation.mjs';
 import {directWallJunctionLoad} from './fixtures/direct-wall-junction-load.mjs';
 import {launch,requirePinnedBrowser,reportPageErrors} from './serve.mjs';
+import {diagnosticPhysicalArgs} from '../scripts/preflight-diagnostic-abi.mjs';
 const arg=name=>process.argv.find(a=>a.startsWith('--'+name+'='))?.slice(name.length+3);
 const root=resolve(arg('root')||process.cwd()),output=resolve(arg('output')||'artifacts/1216/measurement.json');
 const seriesCount=Number(arg('series')||3),samples=Number(arg('samples')||20),warmups=Number(arg('warmups')||5);
@@ -34,7 +35,7 @@ const operations={optimize:()=>optimizePlans(fixture.config,fixture.layout),
   'whole-physical-preflight':()=>assert.equal(checkOptimizeGeometry(fixture.config).ok,true),
   'cold-core':()=>{
    const config=structuredClone(fixture.config),space=spaceModels(config)[0],i=prepareSpacePhysicalGeometryInputs(config.spaces[0],space);
-   const result=wallBodiesGeometry(space.rooms,i.walls,i.openCuts,i.roomOpenings,i.wallKeyPitch,(i.gridPitch / i.cellCm),i.coordScale,i.physicalBodies);
+   const result=wallBodiesGeometry(space.rooms,i.walls,i.openCuts,i.roomOpenings,...diagnosticPhysicalArgs(i),i.physicalBodies);
    assert.equal(result.status,'ok');
   }};
 for(let series=0;series<seriesCount;series++)for(let sample=-warmups;sample<samples;sample++){
@@ -43,6 +44,11 @@ for(let series=0;series<seriesCount;series++)for(let sample=-warmups;sample<samp
  }
 }
 console.log('Node whole-operation series completed');
+if(process.argv.includes('--node-only')){
+ const report={schema:1,issue:1216,mode:'node-only',runnerSHA256,series:seriesCount,warmups,samples,rows};
+ writeFileSync(output,JSON.stringify(report,null,2)+'\n');
+ process.exit(0);
+}
 requirePinnedBrowser();
 const {page,browser}=await launch({width:1440,height:1000},1,[],{},resolve(root,'demo/srv'),root);
 const heapSession=await page.context().newCDPSession(page);

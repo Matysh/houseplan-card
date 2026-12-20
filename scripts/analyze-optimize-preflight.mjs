@@ -10,6 +10,7 @@ import {Session} from 'node:inspector';
 import {gzipSync} from 'node:zlib';
 import {patchImports} from './fix-test-build.mjs';
 import {isMainModule} from './spawn-portable.mjs';
+import {diagnosticPhysicalArgs} from './preflight-diagnostic-abi.mjs';
 const self=fileURLToPath(import.meta.url), hash=b=>createHash('sha256').update(b).digest('hex');
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const write=(p,v)=>{fs.mkdirSync(dirname(p),{recursive:true});fs.writeFileSync(p,JSON.stringify(v,null,2)+'\n');};
@@ -76,10 +77,10 @@ async function worker(r){
   wallPass:timed('wall',wall.wallBodiesGeometry),floorPass:timed('floor',wall.floorFootprintGeometry)}:{};
  if(r.mode==='direct'){
   const models=space.spaceModels(config),prepared=config.spaces.map((s,i)=>pre.prepareSpacePhysicalGeometryInputs(s,models[i]));
-  operation=()=>{for(const i of prepared){const has=i.walls.length||i.physicalBodies.length;
-   const body=has?wall.wallBodiesGeometry(i.space.rooms,i.walls,i.openCuts,i.roomOpenings,i.wallKeyPitch,(i.gridPitch / i.cellCm),i.coordScale,i.physicalBodies):null;
+  operation=()=>{for(const i of prepared){const has=i.walls.length||i.physicalBodies.length,physical=diagnosticPhysicalArgs(i);
+   const body=has?wall.wallBodiesGeometry(i.space.rooms,i.walls,i.openCuts,i.roomOpenings,...physical,i.physicalBodies):null;
    if(has)assertGeometry(body,i.space.id);
-   if(i.space.rooms.length&&body?.paperGeom==null)assertGeometry(wall.floorFootprintGeometry(i.space.rooms,i.walls,i.openCuts,i.wallKeyPitch,(i.gridPitch / i.cellCm),i.coordScale),'floor');
+   if(i.space.rooms.length&&body?.paperGeom==null)assertGeometry(wall.floorFootprintGeometry(i.space.rooms,i.walls,i.openCuts,...physical),'floor');
   }};
  }else operation=()=>assertPreflight(pre.checkOptimizeGeometry(config,options),config.spaces.length);
  for(let i=0;i<(r.warmups??0);i++)operation();reset();
