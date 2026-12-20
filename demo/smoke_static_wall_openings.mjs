@@ -21,7 +21,15 @@ const out=await page.evaluate(async ({fixture,diagonalFixture,linePlanFixture,be
   await until(()=>root()?.querySelector('.hp-static-plan-svg'));
   const update=async()=>{await el.updateComplete;await c.updateComplete;await frame();};
   const opening=(id,r=root())=>r?.querySelector(`[data-hp="opening"][data-id="${id}"]`);
-  const solid=(x,y)=>[...root().querySelectorAll('.wallbodies path')].some(p=>p.isPointInFill(new DOMPoint(x,y)));
+  // The fake config retains its original 5 cm grid; both renderers now
+  // project the same source into the physical SVG coordinate system.
+  const scale=fixture.spaces[0].cell_cm;
+  const planPoint=(x,y)=>new DOMPoint(x*scale,y*scale);
+  const solid=(x,y)=>[...root().querySelectorAll('.wallbodies path')].some(p=>p.isPointInFill(planPoint(x,y)));
+  const doorAt=(axis,value)=>{
+    const xy=opening('wall-door')?.getAttribute('transform')?.match(/^translate\(([^)]+)\)/)?.[1]?.split(/[ ,]+/).map(Number);
+    return !!xy&&Math.abs(xy[axis]-value*scale)<.01;
+  };
   const shape=node=>node ? [node,...node.querySelectorAll('*')].map(n=>[n.tagName,
     ['transform','d','x','y','x1','y1','x2','y2','width','height','stroke-width','stroke-dasharray','stroke-dashoffset','style'].map(k=>n.getAttribute(k))]) : null;
   const sameSymbol=id=>{
@@ -39,7 +47,7 @@ const out=await page.evaluate(async ({fixture,diagonalFixture,linePlanFixture,be
     &&!solid(975,375)&&!solid(625,687.5)&&solid(160,187.5)&&solid(625,300);
   result.passageHasNoVisibleSymbol=!opening('shared-passage')?.querySelector('line,path,rect,.op-leaf');
   result.sharedWindowTunnel=[...root().querySelectorAll('[data-hp="room"]')]
-    .some(node=>node instanceof SVGGeometryElement&&node.isPointInFill(new DOMPoint(626,437.5)));
+    .some(node=>node instanceof SVGGeometryElement&&node.isPointInFill(planPoint(626,437.5)));
   if(beforeOnly)return result;
   const before=JSON.stringify(fixture);
   const servicesBefore=window.__serviceCalls?.length||0;
@@ -90,7 +98,7 @@ const out=await page.evaluate(async ({fixture,diagonalFixture,linePlanFixture,be
   result.invertUsesCommonState=opening('wall-door')?.querySelector('.op-leaf')?.getAttribute('style')===open&&sameSymbol('wall-door');
 
   await T.setServerConfig(cfg=>{const o=cfg.spaces[0].openings[0];o.x=.45;o.host.t=.65;o.length=.08;});
-  await until(()=>opening('wall-door')?.getAttribute('transform')?.includes('450'));
+  await until(()=>doorAt(0,450));
   result.moveResizeRefreshesCut=solid(335,187.5)&&!solid(450,187.5)&&sameSymbol('wall-door');
   await T.setServerConfig(cfg=>{cfg.spaces[0].openings=cfg.spaces[0].openings.filter(o=>o.id!=='wall-door');});
   await until(()=>!opening('wall-door'));
@@ -106,9 +114,9 @@ const out=await page.evaluate(async ({fixture,diagonalFixture,linePlanFixture,be
   await until(()=>!!opening('wall-door')&&!!root().querySelector('.wallbodies'));
   result.showRestoresPhysicalCut=!solid(375,187.5)&&sameSymbol('wall-door');
   await T.setServerConfig(cfg=>{const o=cfg.spaces[0].openings[0];o.x=.54;o.host.t=.83;});
-  await until(()=>opening('wall-door')?.getAttribute('transform')?.includes('540'));
+  await until(()=>doorAt(0,540));
   result.nearUnequalWallJunctionKeepsCutAndJamb=!solid(540,187.5)&&solid(620,187.5)&&sameSymbol('wall-door');
-  await T.setServerConfig(structuredClone(fixture));await until(()=>opening('wall-door')?.getAttribute('transform')?.includes('375'));
+  await T.setServerConfig(structuredClone(fixture));await until(()=>doorAt(0,375));
 
   let parity=true;
   for(const flip_h of [false,true])for(const flip_v of [false,true]){
@@ -141,7 +149,7 @@ const out=await page.evaluate(async ({fixture,diagonalFixture,linePlanFixture,be
   result.sameIdAcrossSpacesGetsFreshNode=!!opening('wall-door')&&opening('wall-door')!==nodeBeforeSpace&&sameSymbol('wall-door');
   el.setConfig(config);await T.switchSpace('f1');await update();
   await T.setServerConfig(cfg=>{cfg.spaces[0].openings[0].host={kind:'partition',id:'divider',t:.7};cfg.spaces[0].openings.find(o=>o.id==='partition-door').host.t=.2;});
-  await until(()=>opening('wall-door')?.getAttribute('transform')?.includes('562.5'));
+  await until(()=>doorAt(1,562.5));
   result.rehostRefreshesBothBodies=solid(375,187.5)&&!solid(425,562.5)&&sameSymbol('wall-door');
   await T.setServerConfig(diagonalFixture);
   await until(()=>opening('wall-door')?.getAttribute('transform')?.includes('rotate(45)'));
