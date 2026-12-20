@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47122,
+  "revision": 47123,
   "nextTicket": 1098,
   "nextFence": 1097,
   "tasks": {
@@ -7548,7 +7548,12 @@
         "docs/CHANGELOG.ru.md",
         "docs/release-ledger/v2.1.3/1869.json",
         "src/houseplan-card.ts"
-      ]
+      ],
+      "s6FinalAttempt": {
+        "patchId": "eb6b5ebda2f92ef8b2db7892f801b2575cd04ba1",
+        "materialSha": "56e707f1833426441aad50ae4255837f985efb20",
+        "eventId": "finish:d761b171-1427-4997-9fea-8359e3cf508c:expanded-final"
+      }
     },
     "1870": {
       "issue": 1870,
@@ -8572,6 +8577,10 @@
     },
     "finish:d761b171-1427-4997-9fea-8359e3cf508c:finish:1:synchronized": {
       "digest": "405f7e8a212e0571530553a77162d344d20197277e88f4714cecad256584e609",
+      "issue": 1869
+    },
+    "finish:d761b171-1427-4997-9fea-8359e3cf508c:expanded-final": {
+      "digest": "324410c6a97a46153f6f3dfd55ea039d8176136af698ca3aa2fd09f46f28f682",
       "issue": 1869
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
