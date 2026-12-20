@@ -43,20 +43,21 @@ try {
     } };
     await hp.setServerConfig(cfg => {
       cfg.markers = [];
-      cfg.spaces = ['f1','f2'].map((id,i) => ({id, title:id, cell_cm:5, view_box:[0,0,1,1],
+      cfg.spaces = ['f1','f2'].map((id,i) => ({id, title:id, coordinate_version:1, view_box:[0,0,5,5],
         settings:{show_names:false,show_borders:true}, rooms:[{id:'room',name:'Room',
           settings:{fill_mode:'custom',custom_fill:{c:'#364859',a:1}},
-          poly:[[.06,.06],[.94,.06],[.94,.94],[.06,.94]]}],
+          poly:[[.3,.3],[4.7,.3],[4.7,4.7],[.3,4.7]]}],
         stairs:[
-          {id:'flight',kind:'straight',x:.29,y:.5,width:.18,length:.45,angle:90,
+          {id:'flight',kind:'straight',x:1.45,y:2.5,width:.9,length:2.25,angle:90,
             direction:i?'forward':'backward',target_space_id:i?'f1':'f2'},
-          {id:'helix',kind:'spiral',x:.68,y:.5,radius:.17,angle:0,railing:'both',
+          {id:'helix',kind:'spiral',x:3.4,y:2.5,radius:.85,angle:0,railing:'both',
             direction:i?'counterclockwise':'clockwise',descending:!i,target_space_id:i?'f1':'f2'},
         ]}));
     });
     await hp.setLayout({});
     await hp.switchSpace('f1');
     await hp.setVolumetricView(true);
+    card._fitAll();
   }, {manifest, reference});
   const ready = async space => page.waitForFunction(space => {
     const card = window.__card, host = card._plan3dHost;
@@ -77,6 +78,8 @@ try {
     }
     throw Error('No visible surface: '+id);
   }, id);
+  await page.waitForFunction(()=>!window.__card._cameraTransition.target&&!window.__card._screenFitRequest
+    && window.__card._plan3dHost?.viewport.painted?.camera);
   await page.waitForFunction(() => window.__card._plan3dHost?.presentation?.world.stairs?.length === 2, null, {timeout:9000});
   assert.equal(await page.evaluate(() => window.__card._plan3dHost.presentation.world.stairs.find(s => s.id === 'helix').catalog), false);
   assert.ok(await hit('helix'));

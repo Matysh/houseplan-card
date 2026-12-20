@@ -19,7 +19,7 @@ const out = await page.evaluate(async () => {
 
   const reset = async () => {
     card._serverCfg = { spaces: [{
-      id: 'limits', title: 'Limits', cell_cm: CELL, view_box: [0, 0, 1, 1],
+      id: 'limits', title: 'Limits', coordinate_version: 1, view_box: [0, 0, CELL, CELL],
       rooms: [], openings: [], room_drafts: [], partitions: [], wall_columns: [],
     }], markers: [], settings: {} };
     card._space = 'limits'; card._layout = {};
@@ -31,7 +31,7 @@ const out = await page.evaluate(async () => {
     toasts.length = 0;
   };
   const drawRoom = async (points, name) => {
-    card._path = [...points, points[0]];
+    card._path = [...points, points[0]].map(p => p.map(n => n * CELL));
     card._nameSel = name; card._areaSel = '';
     card._commitRoom();
     await update();
@@ -122,15 +122,15 @@ const out = await page.evaluate(async () => {
 
   // §3: унаследованное нарушение не блокирует несвязанную запись.
   card._serverCfg = { spaces: [{
-    id: 'limits', title: 'Limits', cell_cm: CELL, view_box: [0, 0, 1, 1],
+    id: 'limits', title: 'Limits', coordinate_version: 1, view_box: [0, 0, CELL, CELL],
     rooms: [{ id: 'legacy', name: 'legacy', area: null, poly: [
       [0.30, 0.70], [0.3167, 0.24], [0.36, 0.68],
-    ] }],
+    ].map(p => p.map(n => n * CELL)) }],
     walls: [
       { key: 'l0', a: [0.30, 0.70], b: [0.3167, 0.24], cm: 15 },
       { key: 'l1', a: [0.3167, 0.24], b: [0.36, 0.68], cm: 15 },
       { key: 'l2', a: [0.36, 0.68], b: [0.30, 0.70], cm: 15 },
-    ],
+    ].map(w => ({ ...w, a: w.a.map(n => n * CELL), b: w.b.map(n => n * CELL) })),
     openings: [], room_drafts: [], partitions: [], wall_columns: [],
   }], markers: [], settings: {} };
   card._cfgEpoch++; card._modelCache = null; card._frame = null;
@@ -145,7 +145,7 @@ const out = await page.evaluate(async () => {
 });
 
 // AC7a (канал Resize): стена упирается в последнюю ДОПУСТИМУЮ позицию, а не
-// проезжает нарушение. Сетка 2 см: две комнаты в 10 см друг от друга, тяга
+// проезжает нарушение. Две комнаты в 10 см друг от друга, тяга
 // на 6 см вправо оставила бы 4 см между чужими узлами (П4 — минимум 5 см).
 // Жест настоящий: pointer по ручке, без вызовов внутренних методов Resize.
 const settle = () => page.evaluate(() => new Promise((resolve) =>
@@ -157,7 +157,7 @@ await page.evaluate(async () => {
   card._showToast = (text) => { window.__toasts.push(String(text)); };
   const cm = (value) => (value / 2) * (1000 / 240);
   card._serverCfg = { spaces: [{
-    id: 'limits', title: 'Limits', cell_cm: 2, view_box: [0, 0, 1, 1],
+    id: 'limits', title: 'Limits', coordinate_version: 1, view_box: [0, 0, 2, 2],
     rooms: [], openings: [], room_drafts: [], partitions: [], wall_columns: [],
   }], markers: [], settings: {} };
   card._space = 'limits'; card._layout = {};
@@ -165,7 +165,7 @@ await page.evaluate(async () => {
   card._setMode('plan'); card._tool = 'draw'; card._drawWallField = '15';
   card.requestUpdate(); await window.__hpTest.settled();
   const draw = (points, name) => {
-    card._path = [...points, points[0]];
+    card._path = [...points, points[0]].map(p => p.map(n => n * 2));
     card._nameSel = name; card._areaSel = '';
     card._commitRoom();
     card._path = [];
@@ -175,9 +175,11 @@ await page.evaluate(async () => {
   draw([[200 + cm(210), 700], [200 + cm(400), 700],
     [200 + cm(400), 700 - cm(200)], [200 + cm(210), 700 - cm(200)]], 'B');
   card._tool = 'resize';
+  card._fitAll();
   card.requestUpdate(); await window.__hpTest.settled();
   window.__toasts.length = 0;
 });
+await page.waitForFunction(()=>!window.__card._cameraTransition.target&&!window.__card._screenFitRequest);
 await settle();
 await page.waitForTimeout(700);
 await page.evaluate(() => { window.__toasts.length = 0; });
@@ -187,7 +189,7 @@ const gapCm = () => page.evaluate(() => {
   const rooms = window.__card._curSpaceCfg.rooms;
   const a = Math.max(...rooms.find((room) => room.name === 'A').poly.map((p) => p[0]));
   const b = Math.min(...rooms.find((room) => room.name === 'B').poly.map((p) => p[0]));
-  return Math.round(((b - a) * 1000) / (1000 / 240) * 2);
+  return Math.round((b - a) * 240);
 });
 const handle = await page.evaluate(() => {
   const card = window.__card;
@@ -205,7 +207,7 @@ const handle = await page.evaluate(() => {
   };
   const cx = Number(found.getAttribute('cx'));
   const cy = Number(found.getAttribute('cy'));
-  return { start: map(cx, cy), end: map(cx + (6 / 2) * (1000 / 240), cy) };
+  return { start: map(cx, cy), end: map(cx + 6 * (1000 / 240), cy) };
 });
 
 // #330 AC4 (код-ревью r2-M1: общий счётчик не различал кэш — 11 против 12
@@ -232,7 +234,7 @@ if (handle) {
   await settle();
   await page.waitForTimeout(700);
   const toasts = await page.evaluate(() => window.__toasts.slice());
-  // 6 см дало бы 4 см — отказ; стена стоит на 6 см, последней допустимой.
+  // 6 см дало бы 4 см — отказ; текущая сантиметровая сетка оставляет 5 см.
   resize.resizeStoppedAtLastAllowed = await gapCm();
   resize.resizeRefusalNamesRule = toasts.some((text) => text.includes('5'));
   resize.resizeRefusalOnce = toasts.length;
@@ -262,8 +264,8 @@ if (handle) {
     };
     const cx = Number(found.getAttribute('cx'));
     const cy = Number(found.getAttribute('cy'));
-    // Один шаг назад: законное движение, границы П4 не задевает.
-    return { start: map(cx, cy), end: map(cx - (2 / 2) * (1000 / 240), cy) };
+    // Два сантиметра назад: законное движение, границы П4 не задевает.
+    return { start: map(cx, cy), end: map(cx - 2 * (1000 / 240), cy) };
   });
   resize.resizeSecondHandleFound = !!second;
   if (second) {
@@ -312,7 +314,7 @@ resize.resizeBaselineFingerprintRejectsStaleObject = await page.evaluate(() => {
 
 checkAll({ ...out, ...resize }, {
   resizeGapBefore: 10,
-  resizeStoppedAtLastAllowed: 6,
+  resizeStoppedAtLastAllowed: 5,
   resizeRefusalOnce: 1,
   resizeHandleFound: true,
   resizeRefusalNamesRule: true,

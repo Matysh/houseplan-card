@@ -21,7 +21,7 @@ import { GRID_STEP_N } from '../test-build/space-geometry.js';
 import { wallKey } from '../test-build/wall-thickness.js';
 import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
-const { page, browser } = await launch();
+const { page, browser } = await launch(undefined,1,[],{},undefined,undefined,'/demo.html?large-coordinate-fixture');
 const archived = await page.evaluate(() => ({
   config: window.__card._serverCfg, layout: window.__card._layout,
 }));
@@ -847,7 +847,9 @@ const z1 = await renderStrokeFixture(1);
 const z2 = await renderStrokeFixture(2);
 const rotated = await renderStrokeFixture(1, 30);
 const rotatedZ2 = await renderStrokeFixture(2, 30);
-const compact = await renderStrokeFixture(1, 0, { width: 620, height: 760 });
+// Use a genuinely narrow card so the physical stroke change is larger than
+// the one-pixel raster quantization of this witness.
+const compact = await renderStrokeFixture(1, 0, { width: 460, height: 760 });
 const finite = (...values) => values.every((value) => Number.isFinite(value) && value > 0);
 const closePx = (a, b, tolerance = 2) => finite(a, b) && Math.abs(a - b) <= tolerance;
 const doubles = (a, b) => finite(a, b) && b / a >= 1.6 && b / a <= 2.4;

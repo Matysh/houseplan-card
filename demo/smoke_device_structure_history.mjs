@@ -1,11 +1,13 @@
 import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
+import { devicePointerPoint } from './helpers/device-pointer-point.mjs';
 // #1073: native menu, persisted fixture pair and mixed optimistic/confirmed UI.
 // The fixture supplies controlled wire responses; real HA tests prove the
 // server delta/ACL/file/paired-commit behavior independently.
 import { launch, check, finish, requirePinnedBrowser } from './serve.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 requirePinnedBrowser();
-const { page, browser } = await launch({width:2000,height:1000},1,[],{},undefined,undefined,'/demo.html?device-history=1');
+const { page, browser } = await launch({width:2000,height:1000},1,[],{},undefined,undefined,
+  '/demo.html?device-history=1&large-coordinate-fixture');
 await prepareDesktopControls(page);
 mkdirSync('artifacts/1073',{recursive:true});
 const card=page.locator('houseplan-card');
@@ -16,7 +18,7 @@ await page.evaluate(async()=>{
     {id:'v_other',binding:'virtual',space:'f1',name:'Independent',icon:'mdi:lamp',is_light:true,controls:['marker:v_source']},
     ...window.__card._devices.filter(d=>d.id!=='v_source'&&d.id!=='v_other').map(d=>({...d.marker,id:d.id,binding:d.marker?.binding||`${d.bindingKind}:${d.bindingRef}`,hidden:true})),
   ]}));
-  await window.__hpTest.setLayout(layout=>({...layout,v_source:{s:'f1',x:.3,y:.35},v_other:{s:'f1',x:.7,y:.35}}));
+  await window.__hpTest.setLayout(layout=>({...layout,v_source:{s:'f1',x:1.5,y:1.75},v_other:{s:'f1',x:3.5,y:1.75}}));
   await window.__hpTest.setMode('devices');
   const c=window.__card,original=c.hass.callWS;
   window.__structureWrites=[];window.__structureHold=null;window.__structureLose=false;
@@ -34,6 +36,7 @@ await page.evaluate(async()=>{
   }};
 });
 await settle();await card.locator('[data-hp="zoom-fit"]').click();
+await page.waitForFunction(()=>!window.__card._cameraTransition.target&&!window.__card._screenFitRequest);
 const snapshot=()=>page.evaluate(async()=>{
   const c=window.__card,cfg=await c.hass.callWS({type:'houseplan/config/get'}),layout=await c.hass.callWS({type:'houseplan/layout/get'});
   return {config:cfg.config,layout:layout.layout,undo:c._devicePositionHistory.size,redo:c._devicePositionHistory.canRedo,services:window.__serviceCalls.length};
@@ -74,11 +77,17 @@ check('redo-copy-same-id-settings',redone.config.markers.find(m=>m.id===marker.i
 check('redo-copy-same-position',redone.layout[marker.id],copied.layout[marker.id]);
 // Native drag is the old optimistic command between two structural commands.
 const copiedNode=card.locator(`[data-hp="device"][data-id="${marker.id}"]`);
+const grab=await devicePointerPoint(page,copiedNode);
 const box=await copiedNode.boundingBox();
-await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
-await page.mouse.move(box.x+box.width/2+35,box.y+box.height/2+20,{steps:8});await page.mouse.up();
+const sourcePos=copied.layout.v_source, copyPos=copied.layout[marker.id];
+const dx=copyPos.x>=sourcePos.x?35:-35, dy=copyPos.y>=sourcePos.y?20:-20;
+await page.mouse.move(grab.x,grab.y);await page.mouse.down();
+// The position command must be an ordinary isolated drag, not a held contact
+// or a batch arrangement. Move away from the copy source in the painted plane.
+await page.mouse.move(grab.x+dx,grab.y+dy,{steps:8});await page.mouse.up();
 await page.evaluate(()=>window.__hpTest.waitForWrites());await settle();
 const moved=await snapshot();check('copy-move-common-history',moved.undo,2);
+check('copy-move-changes-the-copy-position',JSON.stringify(moved.layout[marker.id])!==JSON.stringify(copyPos),true);
 // The old optimistic lane paints its first frame while its server reply waits.
 await page.evaluate(()=>window.__structureHoldLayout=true);
 await card.locator('[data-device-position-history="undo"]').click();

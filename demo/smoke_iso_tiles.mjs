@@ -13,13 +13,14 @@
 // hover and Flat as controls; focusing acts on nothing.
 import { launch, check, checkAll, finish } from './serve.mjs';
 
-const { page, browser } = await launch({ width: 1000, height: 850 });
+const { page, browser } = await launch({ width: 1000, height: 850 },1,[],{},undefined,undefined,
+  '/demo.html?large-coordinate-fixture');
 const WHITE = 'd_lamp';
 const TINTED = 'd_light1'; // state on → #F0A00C
 
 // Two markers one above the other: the upper shadow falls where the lower tile is.
 await page.evaluate(() => window.__hpTest.setLayout((layout) => {
-  layout.d_lamp = { s: 'f1', x: 0.22, y: 0.175 };
+  layout.d_lamp = { s: 'f1', x: 1.1, y: 0.875 };
   return layout;
 }));
 
@@ -161,14 +162,24 @@ if (native) {
   }, TINTED);
   await page.waitForFunction(id=>window.__card.renderRoot.querySelector(`.dev[data-id="${id}"]`)
     ?.getAttribute('data-hp-3d-device')==='90', TINTED);
-  const centre = await page.locator(`.dev[data-id="${TINTED}"] .device-core`).boundingBox();
+  const nativeHoverPoint = await page.waitForFunction(id => {
+    const c = window.__card, host = c._plan3dHost;
+    const core = c.renderRoot.querySelector(`.dev[data-id="${id}"] .device-core`);
+    const rect = core?.getBoundingClientRect();
+    if (!rect || !host.viewport.painted?.complete || host.viewport.painted !== host.frame) return null;
+    for (const [u,v] of [[.5,.5],[.55,.4],[.45,.4],[.5,.65]]) {
+      const x = rect.x + rect.width * u, y = rect.y + rect.height * v;
+      if (host.pickPaintedDevice(x,y) === id) return [x,y];
+    }
+    return null;
+  }, TINTED);
   const nativeFace = (id) => {
     const node = window.__card.renderRoot.querySelector(`.dev[data-id="${id}"]`);
     const face = window.__card._plan3dHost.markers.find(marker=>marker.id===id)?.faces[0];
     return { color: face?.color, angle: face?.glyph?.angle, configured: node.getAttribute('data-hp-3d-device') };
   };
   const before = await page.evaluate(nativeFace, TINTED);
-  await page.mouse.move(centre.x + centre.width / 2, centre.y + centre.height / 2);
+  await page.mouse.move(...await nativeHoverPoint.jsonValue());
   await page.waitForFunction(id=>window.__card._plan3dHost.markers.find(marker=>marker.id===id)
     ?.faces[0].color==='rgb(12, 130, 240)', TINTED, {timeout:2000});
   const hovered = await page.evaluate(nativeFace, TINTED);
@@ -380,15 +391,15 @@ const coreBox = (id) => page.evaluate((markerId) => {
   return { left: r.left, top: r.top, width: r.width, height: r.height };
 }, id);
 const placePair = (dx) => page.evaluate(([a, b, offset]) => window.__hpTest.setLayout((layout) => {
-  layout[a] = { s: 'f1', x: 0.5, y: 0.62 };
-  layout[b] = { s: 'f1', x: 0.5 + offset, y: 0.62 };
+  layout[a] = { s: 'f1', x: 2.5, y: 3.1 };
+  layout[b] = { s: 'f1', x: 2.5 + offset, y: 3.1 };
   return layout;
 }), [under, over, dx]);
-await placePair(0.02);
+await placePair(0.1);
 {
   const [a, b] = [await coreBox(under), await coreBox(over)];
   // Keep enough shared opaque interior after excluding both rounded edges.
-  await placePair(0.02 * (a.width * .38) / Math.max(1, b.left - a.left));
+  await placePair(0.1 * (a.width * .38) / Math.max(1, b.left - a.left));
 }
 const focusable = () => page.evaluate(([a, b]) => {
   const root = window.__card.renderRoot;

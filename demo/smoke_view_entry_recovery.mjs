@@ -6,7 +6,8 @@ for (const variant of [
   { language: 'en', dark: false, width: 1280 },
   { language: 'ru', dark: true, width: 360 },
 ]) {
-  const { page, browser } = await launchColdView({ width: variant.width, height: 900 }, 1, [], { hasTouch: true });
+  const { page, browser } = await launchColdView({ width: variant.width, height: 900 }, 1, [],
+    { hasTouch: true }, undefined, undefined, '/demo.html?large-coordinate-fixture');
   const prefix = `${variant.language}-${variant.width}`;
   try {
     await page.evaluate(async ({ language, dark }) => {
@@ -26,16 +27,18 @@ for (const variant of [
         cfg.spaces = cfg.spaces.map((space, i) => ({ ...space,
           settings: { ...space.settings, show_names: true },
           openings: i === 0 ? [
-            { id: '894-a', type: 'door', x: .35, y: .45, angle: 0, length: .1, contact: 'binary_sensor.hp894_a', lock: 'lock.hp894_a' },
-            { id: '894-b', type: 'door', x: .65, y: .45, angle: 0, length: .1, contact: 'binary_sensor.hp894_b', lock: 'lock.hp894_b' },
+            { id: '894-a', type: 'door', x: 1.75, y: 2.25, angle: 0, length: .5, contact: 'binary_sensor.hp894_a', lock: 'lock.hp894_a' },
+            { id: '894-b', type: 'door', x: 3.25, y: 2.25, angle: 0, length: .5, contact: 'binary_sensor.hp894_b', lock: 'lock.hp894_b' },
           ] : space.openings })); return cfg;
       });
       await window.__hpTest.waitForWrites();
       const room = c._spaceModel().rooms.find(r => r.name && r.area);
-      const layoutRev = window.__pushServerLayout({ ...c._layout, [`rl_${room.id}`]: { x: .12, y: .12, s: c._space } });
+      const layoutRev = window.__pushServerLayout({ ...c._layout, [`rl_${room.id}`]: { x: .6, y: .6, s: c._space } });
       while (c._layoutRev < layoutRev) await new Promise(resolve => setTimeout(resolve, 20));
       await window.__hpTest.settled();
+      c._fitAll();
     }, variant);
+    await page.waitForFunction(()=>!window.__card._cameraTransition.target&&!window.__card._screenFitRequest);
     const locks = page.locator('#host houseplan-card .oplock');
     await locks.first().tap();
     out[`${prefix}:exact-door-names`] = await page.evaluate(() => {

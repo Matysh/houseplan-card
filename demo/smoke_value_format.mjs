@@ -18,7 +18,6 @@ const res = await page.evaluate(async () => {
   const c = window.__card;
   const sr = () => c.shadowRoot || c.renderRoot;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const base = window.__mkHass();
 
   // ---- сущности стенда: датчик с «лишними» знаками и выключатель ----
   const EXTRA = {
@@ -29,6 +28,9 @@ const res = await page.evaluate(async () => {
     'climate.hall': { entity_id: 'climate.hall', state: 'heat',
       attributes: { friendly_name: 'Котёл', current_temperature: 21.53, unit_of_measurement: '°C' } },
   };
+  for (const [id, value] of Object.entries(EXTRA))
+    window.__addRegistryEntity(id, null, value.state, 'demo', {}, value.attributes);
+  const base = window.__mkHass();
   // Стаб ровно того, что делает HA: display_precision = 1, русская локаль
   // (запятая), перевод состояний и единица ВНУТРИ результата.
   const haFormat = (st) => {
@@ -77,14 +79,17 @@ const res = await page.evaluate(async () => {
   await apply(true);
 
   // ================= 2. живой текст декора =================
-  c._curSpaceCfg.decor = [
+  const decor = [
     { id: 'lt_val', kind: 'text', x: 0.2, y: 0.92, text: 'Бак {}', color: '#123456', entity: 'sensor.tank' },
     { id: 'lt_unit', kind: 'text', x: 0.5, y: 0.92, text: '{}', color: '#123456', entity: 'sensor.tank', unit: 'проц.' },
     { id: 'lt_state', kind: 'text', x: 0.8, y: 0.92, text: 'Насос: {}', color: '#123456', entity: 'switch.pump' },
     { id: 'lt_attr', kind: 'text', x: 0.2, y: 0.96, text: '{}', color: '#123456', entity: 'climate.hall', attr: 'current_temperature' },
     { id: 'lt_attru', kind: 'text', x: 0.5, y: 0.96, text: '{}', color: '#123456', entity: 'climate.hall', attr: 'current_temperature', unit: '°C' },
   ];
-  c._cfgEpoch++; c.requestUpdate(); await c.updateComplete;
+  await window.__hpTest.setServerConfig(cfg => {
+    cfg.spaces.find(space => space.id === c._space).decor = decor;
+    return cfg;
+  });
   const txt = (id) => sr().querySelector(`text.dtext[data-id="${id}"]`)?.textContent.trim();
   out.liveTextIsHaFormatted = txt('lt_val') === 'Бак 68,4 %';
   out.liveTextUnitNotDoubled = txt('lt_val') === 'Бак 68,4 %' && !/%\s*%/.test(txt('lt_val'));

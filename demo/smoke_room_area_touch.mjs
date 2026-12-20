@@ -3,7 +3,8 @@ import { launchColdView, checkAll, finish, requirePinnedBrowser } from './serve.
 requirePinnedBrowser('room Area touch ownership');
 const out = {};
 for (const width of [390, 820]) {
-  const { page, browser } = await launchColdView({ width, height: 844 }, 1, [], { hasTouch: true, isMobile: true });
+  const { page, browser } = await launchColdView({ width, height: 844 }, 1, [],
+    { hasTouch: true, isMobile: true }, undefined, undefined, '/demo.html?large-coordinate-fixture');
   try {
     await page.evaluate(async width => {
       const c = window.__card;
@@ -25,8 +26,9 @@ for (const width of [390, 820]) {
       const name = button.parentElement.querySelector('.rlfit'), r = name.getBoundingClientRect();
       const gap = parseFloat(getComputedStyle(button.parentElement).columnGap);
       const p = { x: r.right + gap + 38, y: r.top + r.height / 2 };
-      const stage = c._stageEl.getBoundingClientRect(), v = c._screenToVb(p.x - stage.left, p.y - stage.top), b = c._baseVb();
-      window.__area1128.position = { x: (v[0] - b[0]) / b[2], y: (v[1] - b[1]) / b[3] };
+      const stage = c._stageEl.getBoundingClientRect(), v = c._screenToVb(p.x - stage.left, p.y - stage.top);
+      // The camera rect may grow or translate; it is not the storage frame.
+      window.__area1128.position = { x: v[0] / 1000, y: v[1] / 1000 };
       return p;
     });
     out[`${width}:touch-shortcut-has-no-hit-floor`] = await page.evaluate(() => {
@@ -48,7 +50,7 @@ for (const width of [390, 820]) {
       while (c._layoutRev < rev) await new Promise(resolve => setTimeout(resolve, 20));
       await window.__hpTest.setServerConfig(cfg => {
         cfg.spaces[0].stairs = [{ id: 'area-touch-1128', kind: 'straight', ...window.__area1128.position,
-          width: .08, length: .16, angle: 0, direction: 'forward', target_space_id: cfg.spaces[1].id }];
+          width: .4, length: .8, angle: 0, direction: 'forward', target_space_id: cfg.spaces[1].id }];
         return cfg;
       });
       await window.__hpTest.settled();
@@ -57,9 +59,9 @@ for (const width of [390, 820]) {
     // Existing View-menu closing must consume the physical outside press.
     await page.evaluate(async () => {
       const c = window.__card, r = c._stageEl.getBoundingClientRect();
-      const v = c._screenToVb(r.width - 60, r.height - 60), b = c._baseVb();
+      const v = c._screenToVb(r.width - 60, r.height - 60);
       const rev = window.__pushServerLayout({ ...c._layout, d_temp: {
-        s: c._space, x: (v[0] - b[0]) / b[2], y: (v[1] - b[1]) / b[3] } });
+        s: c._space, x: v[0] / 1000, y: v[1] / 1000 } });
       while (c._layoutRev < rev) await new Promise(resolve => setTimeout(resolve, 20));
       await window.__hpTest.settled();
     });
