@@ -9,20 +9,34 @@ import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
 import { installHpTestOnPage } from './helpers/hp-test.mjs';
 import { assertFreshDemoBundle } from './bundle-freshness.mjs';
 import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
-const fixture = openingDragFixture();
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
+import { canonicalizeConfigGeometry } from '../test-build/coordinate-canonicalization.js';
+import { parseDecimal,add,sub,mul,div } from '../test-build/plan-exact.js';
+const fixture = await currentCoordinateFixture(openingDragFixture());
+// This steady-state witness starts from a persisted document. Apply the
+// storage scalar contract after conversion (e.g. 0.045 * 5 must read as 0.225).
+// Otherwise the injected mock presents a second set of lengths on first ACK.
+fixture.config = canonicalizeConfigGeometry(fixture.config);
+const scale=fixture.coordinateScales[fixture.config.spaces[0].id];
 const baseline = JSON.parse(readFileSync(new URL('../test/data/1097-opening-drag-baseline.json', import.meta.url)));
 // #1273: retain the archived rounded oracle, but compare the complete current
 // document. This archived plan uses 5 cm per cell; the native test explicitly
 // selects the witness's 5 cm snap, independent of the current 1 cm UI default.
 // The final pointer at .181 snaps 34 host-relative 1/240 steps from .04.
-// Its decimal coordinate projected onto [.04,.224] gives the exact tq below.
+// In physical units the move is exactly 34 × 5 cm; take the fraction against
+// the same wall endpoints, without converting the target through a double first.
 // This target is source/gesture-derived; no production drag/host helper supplies it.
 const expectedOpenings = baseline.openings.map((opening, index) => {
     assert.equal(opening.host.t, index === 0 ? .769927538 : .5, 'archived host contract');
-    return index === 0 ? { ...opening, x: .04 + 34 * (1000 / 240) / 1000,
-        host: { ...opening.host, t: 1416666666666667 / 1840000000000000,
-            tq: ['1416666666666667', '1840000000000000'] } }
-        : { ...opening, host: { ...opening.host, tq: ['1', '2'] } };
+    const sourceFactor=parseDecimal(scale);
+    const number=q=>Number(q.n)/Number(q.d);
+    const current=value=>mul(parseDecimal(value),sourceFactor);
+    const saved={...opening,x:number(current(opening.x)),y:number(current(opening.y)),length:number(current(opening.length))};
+    const start=current(.04),end=current(.224),delta=div(parseDecimal(34*5),parseDecimal(240));
+    const ratio=div(delta,sub(end,start));
+    if(index===0) return {...saved,x:number(add(start,delta)),host:{...opening.host,
+        t:number(ratio),tq:[String(ratio.n),String(ratio.d)]}};
+    return {...saved,host:{...opening.host,tq:['1','2']}};
 });
 const { page, browser } = await launch({ width: 1280, height: 1000 }, Number(process.env.HP_OPENING_DPR || 1));
 const out = {}, trace = [];
@@ -32,11 +46,11 @@ const workerPhysical = () => page.evaluate(() => window.__card.houseplanFloorCac
     .reduce((n,row)=>n+(row.owner==='worker'?(row.counts.wallBodiesGeometry||0):0),0));
 const workerGeometry = () => page.evaluate(() => window.__card.houseplanFloorCacheDiagnostics().cache.producers
     .reduce((n,row)=>n+(row.owner==='worker'?Object.values(row.counts).reduce((a,b)=>a+b,0):0),0));
-const at = (x, y) => page.evaluate(([x, y]) => {
+const at = (x, y, authored=true) => page.evaluate(([x, y]) => {
     const svg = window.__card.renderRoot.querySelector('.stage svg');
     const p = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM());
     return { x: p.x, y: p.y };
-}, [x, y]);
+}, authored ? [x*scale,y*scale] : [x,y]);
 const sample = () => page.evaluate(() => {
     const c = window.__card, root = c.renderRoot, proof = window.__openingDragProof;
     const opening = c._openingsR.find(o => o.id === 'perf-opening-0-0');
@@ -176,9 +190,11 @@ try {
         paint(state);
         const old = baseline.preview[i];
         trace.push({ step: i, requested: p, preview: state.preview, cut: state.cut && { ...state.cut, d: undefined }, builds: state.builds });
-        for (const field of ['x', 'y', 'angle'])
-            assert.ok(Math.abs(state.preview[field] - old[field]) < 1e-10,
-                `step ${i} ${field}: ${state.preview[field]} != ${old[field]} in the exact archived sequence`);
+        for (const field of ['x', 'y', 'angle']) {
+            const authored=state.preview[field]/(field==='angle'?1:scale);
+            assert.ok(Math.abs(authored-old[field])<1e-10,
+                `step ${i} ${field}: ${authored} != ${old[field]} in the exact archived sequence`);
+        }
     }
     const held = await sample();
     assert.ok(held.frames > down.frames);
@@ -191,7 +207,8 @@ try {
     assert.equal(released.accepted, down.accepted + 1);
     assert.equal(released.history, down.history + 1);
     assert.deepEqual(released.openings, expectedOpenings, 'complete exact current openings[], including unchanged IDs, fields and rational hosts');
-    assert.ok(released.builds.wallUnion - down.builds.wallUnion <= 1, 'at most one saved new floor union');
+    assert.ok(released.builds.wallUnion - down.builds.wallUnion <= 1,
+        `at most one saved new floor union: ${JSON.stringify({down:down.builds,released:released.builds})}`);
     out.thirtyNativeFramesHaveLocalCutsStablePoolsAndNoWrites = true;
     out.savedOpeningArrayMatchesOriginalAndOneTransaction = true;
     const switched = [];
@@ -207,7 +224,7 @@ try {
     await page.evaluate(id => window.__hpTest.switchSpace(id), fixture.config.spaces[0].id);
     await settle();
     // Trusted Chromium cancel on the delivered opening pointer; no device touch-parity claim.
-    const current = released.openings.find(o => o.id === 'perf-opening-0-0'), touchStart = await at(current.x * 1000, current.y * 1000), touchTarget = await at(100, 40);
+    const current = released.openings.find(o => o.id === 'perf-opening-0-0'), touchStart = await at(current.x * 1000, current.y * 1000, false), touchTarget = await at(100, 40);
     const session = await page.context().newCDPSession(page);
     try {
         const before = await sample();
@@ -237,7 +254,7 @@ try {
     }
     out.trustedSamePointerCancelRetiresPreviewWithoutWrite = true;
     // Outside-wall input is refused by the original snap before any commit.
-    const outsideBefore=await sample(), outsideStart=await at(current.x*1000,current.y*1000);
+    const outsideBefore=await sample(), outsideStart=await at(current.x*1000,current.y*1000,false);
     await page.mouse.move(outsideStart.x,outsideStart.y);await page.mouse.down();await settle();
     const outsideDown=await sample();assert.equal(outsideDown.drag?.id,'perf-opening-0-0');
     const outside=await at(132,150);await page.mouse.move(outside.x,outside.y);await settle();
@@ -246,7 +263,7 @@ try {
     if((await sample()).dialog){const cancel=page.getByRole('button',{name:'Cancel',exact:true});await cancel.click();await cancel.waitFor({state:'hidden'});await settle();}
     out.outsideWallPointerDoesNotInventACommit=true;
     // Ordinary backend refusal uses the unchanged physical rollback owner.
-    const refusalBefore=await sample(), refusalStart=await at(current.x*1000,current.y*1000);
+    const refusalBefore=await sample(), refusalStart=await at(current.x*1000,current.y*1000,false);
     await page.evaluate(()=>{window.__openingDragProof.rejectNext=true;});
     await page.mouse.move(refusalStart.x,refusalStart.y);await page.mouse.down();await settle();
     const refusalDown=await sample(), refusedTarget=await at(140,40);
@@ -290,7 +307,7 @@ try {
         const start=await cameraPoint(), before=await sample();
         assert.notDeepEqual(start.matrix.slice(0,4),afterPan.matrix.slice(0,4),'native zoom changed the scale');
         await page.mouse.move(start.x,start.y);await page.mouse.down();await settle();
-        const target=await page.evaluate(([x,y])=>{const m=window.__card.renderRoot.querySelector('svg.plan-svg > g').getScreenCTM();const p=new DOMPoint(x+8,y).matrixTransform(m);return{x:p.x,y:p.y};},[start.rx,start.ry]);
+        const target=await page.evaluate(([x,y,scale])=>{const m=window.__card.renderRoot.querySelector('svg.plan-svg > g').getScreenCTM();const p=new DOMPoint(x+8*scale,y).matrixTransform(m);return{x:p.x,y:p.y};},[start.rx,start.ry,scale]);
         await page.mouse.move(target.x,target.y);await settle();
         const held=await sample();paint(held);unchanged(held,before);
         assert.equal(await page.evaluate(()=>{
