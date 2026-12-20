@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 47672,
-  "nextTicket": 1111,
+  "revision": 47673,
+  "nextTicket": 1112,
   "nextFence": 1109,
   "tasks": {
     "934": {
@@ -7810,14 +7810,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1878-opening-and-corpus-smoke-fixtures",
-      "materialSha": "603ab78255912499ab67c69ce3aa8281073ff5b3",
+      "materialSha": "2f7a1f057c71bda6e1c0263dd134fb2f1b1c2c64",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1105,
-      "queued": false,
+      "ticket": 1111,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797776718699,
-      "reviewEntry": 1,
+      "readyAt": 1797779918736,
+      "reviewEntry": 2,
       "patchId": "7b454d9d315044a4d9233e9f93ca4d3a766587c2",
       "changedFiles": [
         "demo/helpers/opening-hit.mjs",
@@ -7835,20 +7835,6 @@
         "failures": []
       },
       "reviewRound": 1,
-      "reviewRequest": "review:1878:1:7b454d9d315044a4d9233e9f93ca4d3a766587c2:eae589f720d30833bd085b6c163a11bb9c7cf030",
-      "reviewMaterial": {
-        "materialSha": "603ab78255912499ab67c69ce3aa8281073ff5b3",
-        "expectedBase": "eae589f720d30833bd085b6c163a11bb9c7cf030",
-        "patchId": "7b454d9d315044a4d9233e9f93ca4d3a766587c2"
-      },
-      "reviewRetry": {
-        "requestId": "review:1878:1:7b454d9d315044a4d9233e9f93ca4d3a766587c2:eae589f720d30833bd085b6c163a11bb9c7cf030",
-        "eventId": "github:50640812761:1:tick:0:review-retry",
-        "at": 1797778826730,
-        "runId": null,
-        "runAttempt": null
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1878:1:7b454d9d315044a4d9233e9f93ca4d3a766587c2:eae589f720d30833bd085b6c163a11bb9c7cf030",
         "at": 1797779133656
@@ -8915,7 +8901,8 @@
   },
   "waiting": [
     1884,
-    1880
+    1880,
+    1878
   ],
   "active": {
     "issue": 1882,
@@ -9436,6 +9423,29 @@
         "track": "show",
         "layer": "product",
         "materialSha": "11ff7797aa6a3562e0caed167d526521302ca776"
+      }
+    },
+    "finish:51fd8f29-123c-4813-b1ab-ebdf012a8bac": {
+      "digest": "93041db6f39e048efa9544df52c4e8810c581b1cb32e0d9a3dfe09d4c6ab662b",
+      "issue": 1878,
+      "message": {
+        "kind": "queued",
+        "issue": 1878,
+        "at": 1797779918736,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "2f7a1f057c71bda6e1c0263dd134fb2f1b1c2c64",
+        "evidence": {
+          "id": "20261220T145822046-f4a3eb6a",
+          "name": "Тесты для задачи #1878 (перед ревью)",
+          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T145822046-f4a3eb6a/report.json",
+          "materialSha": "603ab78255912499ab67c69ce3aa8281073ff5b3",
+          "status": "passed",
+          "finishedAt": "2026-12-20T14:59:57.737Z",
+          "execution": "wsl",
+          "failures": []
+        }
       }
     }
   },
