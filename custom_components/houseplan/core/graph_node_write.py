@@ -17,6 +17,7 @@ from .plan_graph_exact import encode_rational as encode_rational
 from .plan_graph_exact import parse_decimal as parse_decimal
 from .plan_graph_exact import point_at as point_at
 from .plan_graph_exact import project_parameter as project_parameter
+from .plan_graph_exact import read_authored_point as read_authored_point
 from .plan_graph_exact import read_source_point as read_source_point
 from .plan_graph_exact import squared_distance as squared_distance
 from .plan_graph_exact import to_numbers as to_numbers
