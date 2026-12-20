@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 47669,
-  "nextTicket": 1109,
+  "revision": 47670,
+  "nextTicket": 1110,
   "nextFence": 1109,
   "tasks": {
     "934": {
@@ -7947,6 +7947,20 @@
       "status": "S6-in-progress",
       "readyAt": 1797779096391,
       "reviewEntry": 1
+    },
+    "1884": {
+      "issue": 1884,
+      "track": "ship",
+      "layer": "infra",
+      "branch": "codex/1884-ifc-imported-coordinate-gesture",
+      "materialSha": "3d55b724d7696086607485a2781ebe023e1978c6",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1109,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797779908134,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8894,7 +8908,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1884
+  ],
   "active": {
     "issue": 1882,
     "worker": "github-coordinator",
@@ -9383,6 +9399,19 @@
         "materialSha": "84e12b3d118a137809e01f9d66a591a20474cafd",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:328ba921-486a-411a-b604-66ff3f6e6224": {
+      "digest": "733c86937574610dccd1405e0ea8d6db24eed84b150cc45a0cebe09518f66ced",
+      "issue": 1884,
+      "message": {
+        "kind": "queued",
+        "issue": 1884,
+        "at": 1797779908134,
+        "entry": 1,
+        "track": "ship",
+        "layer": "infra",
+        "materialSha": "3d55b724d7696086607485a2781ebe023e1978c6"
       }
     }
   },
