@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48220,
+  "revision": 48221,
   "nextTicket": 1121,
   "nextFence": 1121,
   "tasks": {
@@ -7978,14 +7978,18 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1887-imported-room-geometry-witness",
-      "materialSha": "d1725ed5533c44bcb486a4ab2e6f8f2a9a9b68bc",
+      "materialSha": "03cdc5e8759f82ab1ba2f59d4b2c8bcdb3ebf3d9",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1120,
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797784710605,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "d3c3a231063382b3dce289a9099ac17c40247cce",
+      "changedFiles": [
+        "demo/smoke_room_face_select.mjs"
+      ]
     },
     "1888": {
       "issue": 1888,
@@ -8976,13 +8980,18 @@
     "worker": "github-coordinator",
     "token": "1120:github:50651960194:1:tick:2:admit",
     "fence": 1120,
-    "materialSha": "d1725ed5533c44bcb486a4ab2e6f8f2a9a9b68bc",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "03cdc5e8759f82ab1ba2f59d4b2c8bcdb3ebf3d9",
+    "expectedBase": "baa6a0cad569dad886ce8d4eff4f0f646eb39d2c",
+    "phase": "testing",
     "admittedAt": 1797785014437,
-    "expiresAt": 1797785314437
+    "expiresAt": 1797785326237,
+    "patchId": "d3c3a231063382b3dce289a9099ac17c40247cce"
   },
   "events": {
+    "finish:1b1b63a6-038a-4d51-820b-3d87428405dd:finish:1:synchronized": {
+      "digest": "7d7131eef77290cdc3c5ad92636eca752a7afb0b8b4d1562f0ee1626f8a2a039",
+      "issue": 1887
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
