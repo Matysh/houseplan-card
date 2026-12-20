@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47954,
+  "revision": 47955,
   "nextTicket": 1119,
   "nextFence": 1116,
   "tasks": {
@@ -7934,7 +7934,10 @@
         "patchId": "e34dfc91f8c45e44532c5017c9237053e8250c2a",
         "materialSha": "5a9c585abf2b91a4a0f867846b8f7995f9acf3b7",
         "eventId": "finish:5223dfa4-31d8-4d6e-8dc0-4bb99caac074:expanded-final"
-      }
+      },
+      "automationError": "automation-error",
+      "automationSince": 1797782543382,
+      "automationDetail": "Queue remained busy; retry the same event ID"
     },
     "1886": {
       "issue": 1886,
@@ -9108,6 +9111,10 @@
     },
     "finish:83b2a261-cb4a-4bae-8a81-462cf5dde00c": {
       "digest": "0356c0c7be86bc9bcdc6a3b6ffb2f2fb8e22dc531749391f60c895e8883627b2",
+      "issue": 1885
+    },
+    "finish:5223dfa4-31d8-4d6e-8dc0-4bb99caac074:finish:2:automation-pending": {
+      "digest": "010b635ad5f9dd2e8e4f17e4116875cf4bda4b0ad4dd8a4b78cd2747c8f0e243",
       "issue": 1885
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
