@@ -239,6 +239,10 @@
       "configs": 1
     },
     {
+      "file": "test/fixtures/config-lifecycle/ingress-v1.json",
+      "configs": 5
+    },
+    {
       "file": "test/fixtures/config-lifecycle/migration-v1.json",
       "configs": 11
     },
@@ -23541,6 +23545,54 @@
     {
       "label": "test/fixtures/842-geometry-cleanup.json/before@current:97fe755cd1078011b3e551d6d3f71d5dbf609720ae3058afa31f7f48b144633a",
       "fingerprint": "97fe755cd1078011b3e551d6d3f71d5dbf609720ae3058afa31f7f48b144633a",
+      "ok": false,
+      "reason": "invalid-room"
+    },
+    {
+      "label": "test/fixtures/config-lifecycle/ingress-v1.json/0/source",
+      "fingerprint": "db13dab422cae438c2b2a5c0eb002f2a9d00f7d1846a7f41a357d867f6b7aa3c",
+      "ok": false,
+      "reason": "invalid-room"
+    },
+    {
+      "label": "test/fixtures/config-lifecycle/ingress-v1.json/0/expected",
+      "fingerprint": "986a70cb0201971b50ae2af6dfef024775c06d42e57450700dd7e28ae893ba08",
+      "ok": false,
+      "reason": "invalid-room"
+    },
+    {
+      "label": "test/fixtures/config-lifecycle/ingress-v1.json/1/source",
+      "fingerprint": "57bb993adb0e90f82bdc03b45363a4946879376ef6312dd1f9fa51eafebe757a",
+      "ok": true,
+      "identity": [
+        {
+          "space": "a",
+          "catalogue": [],
+          "rooms": [],
+          "openings": [],
+          "partitions": []
+        }
+      ],
+      "fullConfigSha256": "d4347de273d1557d304188b24ef013f37e03f2e56832c7c303c8b8e6487837a1"
+    },
+    {
+      "label": "test/fixtures/config-lifecycle/ingress-v1.json/1/expected",
+      "fingerprint": "5f67824a2ad74fbdf754446ea3efe1bebfbd674dfba7093937b5adfbe5938d09",
+      "ok": true,
+      "identity": [
+        {
+          "space": "a",
+          "catalogue": [],
+          "rooms": [],
+          "openings": [],
+          "partitions": []
+        }
+      ],
+      "fullConfigSha256": "95b0038894ca91fe86fc68cb53493d8d366c682d3dbb6c21c384a8132cf35f5e"
+    },
+    {
+      "label": "test/fixtures/config-lifecycle/ingress-v1.json/2/source",
+      "fingerprint": "8d544f8473a91d31f06a62d20dde8f49f28ede0d643f6c661d0fb7187a18611a",
       "ok": false,
       "reason": "invalid-room"
     },

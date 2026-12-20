@@ -2,9 +2,11 @@
 import { launch, check, finish } from './serve.mjs';
 import { requirePinnedBrowser } from '../scripts/browser-attestation.mjs';
 import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
+const sourceScale = 30;
 const fixture = commitWallSegmentModel({ spaces: [{ id: 'surface', title: 'Surface',
-  cell_cm: 30, view_box: [0, 0, 1, 0.7], settings: { show_borders: true },
-  rooms: [{ id: 'room', name: 'Room', area: null, poly: [[0.2, 0.15], [0.7, 0.15], [0.7, 0.5], [0.2, 0.5]] }],
+  coordinate_version: 1, view_box: [0, 0, sourceScale, 0.7 * sourceScale], settings: { show_borders: true },
+  rooms: [{ id: 'room', name: 'Room', area: null,
+    poly: [[0.2, 0.15], [0.7, 0.15], [0.7, 0.5], [0.2, 0.5]].map(pair => pair.map(value => value * sourceScale)) }],
   partitions: [] }], markers: [] }).config;
 requirePinnedBrowser('#900 screen surface input');
 const { page, browser } = await launch({ width: 1200, height: 920 }, 1);
@@ -30,7 +32,7 @@ const state = () => page.evaluate(() => {
 const point = (x, y) => page.evaluate(([x, y]) => {
   const svg = window.__card.shadowRoot.querySelector('svg.plan-svg');
   const p = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM()); return [p.x, p.y];
-}, [x, y]);
+}, [x * sourceScale, y * sourceScale]);
 const clickWorld = async (x, y) => { await page.mouse.click(...await point(x, y)); await pause(); };
 const box = async selector => {
   const r = await page.locator(selector).boundingBox();

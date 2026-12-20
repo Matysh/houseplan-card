@@ -5,7 +5,8 @@ import {editGraphFixture} from './helpers/graph-fixture.mjs';
 import { testSurfaceReady } from './helpers/test-surface-ready.mjs';
 
 const { page, browser } = await launch(
-  { width: 430, height: 820 }, 1, [], { hasTouch: true, isMobile: true },
+  { width: 430, height: 820 }, 1, [], { hasTouch: true, isMobile: true }, undefined, undefined,
+  '/demo.html?large-coordinate-fixture',
 );
 // The original demo has zero-depth borders. Real masonry needs explicit
 // positive physical carriers; author them through the canonical fixture gate.
@@ -30,6 +31,9 @@ const out = await page.evaluate(async () => {
   history.replaceState(null, '', '#space=f1');
   await ensureIsoRuntime(original);
   let configSpace = original._serverCfg.spaces.find((space) => space.id === 'f1');
+  // The demo floor is already in centimetre coordinates. Keep the physical
+  // placement of the original 5 cm fixture; centimetre dimensions stay fixed.
+  const at = value => value * 5;
   configSpace.settings = {
     ...(configSpace.settings || {}), fill_mode: 'custom',
     custom_fill: { c: '#31465f', a: 0.42 }, glow_enabled: true,
@@ -39,34 +43,34 @@ const out = await page.evaluate(async () => {
     ...(configSpace.rooms[0].settings || {}), fill_mode: 'none', glow: true,
   };
   configSpace.openings = [
-    { id: 'iso-window', type: 'window', x: 0.28, y: 0.14, angle: 0, length: 0.12,
+    { id: 'iso-window', type: 'window', x: at(0.28), y: at(0.14), angle: 0, length: at(0.12),
       contact: 'binary_sensor.window' },
-    { id: 'iso-door', type: 'door', x: 0.55, y: 0.36, angle: 90, length: 0.12,
+    { id: 'iso-door', type: 'door', x: at(0.55), y: at(0.36), angle: 90, length: at(0.12),
       contact: 'binary_sensor.window', lock: 'lock.front_door' },
-    { id: 'iso-gate', type: 'gate', x: 0.72, y: 0.14, angle: 0, length: 0.16,
+    { id: 'iso-gate', type: 'gate', x: at(0.72), y: at(0.14), angle: 0, length: at(0.16),
       contact: 'binary_sensor.gate', lock: 'lock.front_door' },
   ];
   configSpace.partitions = [{
-    id: 'iso-live-wall', a: [0.15, 0.12], b: [0.85, 0.12], cm: 15,
+    id: 'iso-live-wall', a: [0.15, 0.12].map(at), b: [0.85, 0.12].map(at), cm: 15,
   }];
   configSpace.decor = [
-    { id: 'iso-line', kind: 'line', x1: 0.12, y1: 0.7, x2: 0.45, y2: 0.7,
+    { id: 'iso-line', kind: 'line', x1: at(0.12), y1: at(0.7), x2: at(0.45), y2: at(0.7),
       color: '#667788', opacity: 0.7, width_cm: 1 },
-    { id: 'iso-sofa', kind: 'furniture', symbol: 'sofa', x: 0.62, y: 0.55,
-      w: 0.2, h: 0.12, color: '#667788', opacity: 0.7, width_cm: 1 },
+    { id: 'iso-sofa', kind: 'furniture', symbol: 'sofa', x: at(0.62), y: at(0.55),
+      w: at(0.2), h: at(0.12), color: '#667788', opacity: 0.7, width_cm: 1 },
   ];
   original._serverCfg.markers = original._serverCfg.markers || [];
   original._serverCfg.markers.push({
     id: 'iso-vacuum', binding: 'device:d_mower', space: 'f1', area: 'living_room',
     vacuum: {
       source: 'camera.static_robot_map', trail_mode: 'always',
-      calibration: { m1: [0.5, 0, 0, 0, 0.5, 0] },
+      calibration: { m1: [at(0.5), 0, 0, 0, at(0.5), 0] },
     },
   });
   // Keep a real interactive light near the shared wall, but outside its
   // positive 15 cm body: its floor anchor must not receive a visual nudge.
-  original._layout.d_light1 = { ...original._layout.d_light1, s: 'f1', x: 0.53, y: 0.22 };
-  original._layout['iso-vacuum'] = { s: 'f1', x: 0.18, y: 0.78 };
+  original._layout.d_light1 = { ...original._layout.d_light1, s: 'f1', x: at(0.53), y: at(0.22) };
+  original._layout['iso-vacuum'] = { s: 'f1', x: at(0.18), y: at(0.78) };
   original._hoverRoom = { space: 'f1', room: original._spaceModel('f1').rooms[0] };
   original.hass = {
     ...original.hass,

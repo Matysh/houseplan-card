@@ -20,6 +20,7 @@ import {
 import { attributeResizeLongTask } from './performance/resize-attribution.mjs';
 import { floorCacheBuilds, floorCacheSnapshot, judgeSwitchCycle } from './performance/switch-cycle-guard.mjs';
 import { testSurfaceReady } from './helpers/test-surface-ready.mjs';
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
 import {
   ISOMETRIC_STAGE3_DENSE_PROFILE,
   makeIsometricStage3DenseFixture,
@@ -76,7 +77,7 @@ const requiresOffFloorIsolation = interaction && (targetRoot === resolve(dirname
 const requiresLightGeometryMemo = interaction && existsSync(resolve(targetRoot, 'src/live-interaction-runtime.ts'))
   && readFileSync(resolve(targetRoot, 'src/live-interaction-runtime.ts'), 'utf8').includes('public geometry(record');
 const requiresStairs = existsSync(resolve(targetRoot, 'src/stairs.ts'));
-const fixture = stage3Dense ? makeIsometricStage3DenseFixture() : makeLargeHouseFixture();
+let fixture = stage3Dense ? makeIsometricStage3DenseFixture() : makeLargeHouseFixture();
 if (backdrop) {
   // #743: the 2.5D twin with a backdrop image on every floor, so the imagePlan
   // path (#739 K1) is measured at all. One shipped picture (demo/srv/assets
@@ -113,6 +114,10 @@ if (planSnap) {
   }
   fixture.counts = { ...fixture.counts, chainSegments: 12, pointerMoves: 120 };
 }
+// Give the current mock server the admitted representation while the previous
+// stable still receives the equivalent plan it knows how to edit.
+if (cardSource.includes('private get _incompatibleCoordinates()'))
+  fixture = await currentCoordinateFixture(fixture);
 const viewport = { width: 1440, height: 1000 };
 
 function fixtureHass(fixture, onRequest = () => {}) {
@@ -132,7 +137,8 @@ function fixtureHass(fixture, onRequest = () => {}) {
     callWS: async (message) => {
       onRequest();
       if (message.type === 'houseplan/config/get')
-        return { config: structuredClone(fixture.config), rev: 1, can_write: true };
+        return { config: structuredClone(fixture.config), rev: 1, can_write: true,
+          ...(fixture.coordinateApi ? { coordinate_api: fixture.coordinateApi } : {}) };
       if (message.type === 'houseplan/layout/get')
         return { layout: structuredClone(fixture.layout), rev: 1 };
       if (message.type === 'config/device_registry/list') return Object.values(fixture.devices);

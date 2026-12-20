@@ -20,7 +20,8 @@ export async function prepareStaticWallOpenings(page, scenario) {
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     const root=el.shadowRoot,leaf=root.querySelector('[data-id="wall-door"] .op-leaf rect');
     const rect=leaf.getBoundingClientRect(),style=getComputedStyle(leaf);
-    const turn=([x,y])=>diagonal?[(.5+(x-y)/Math.SQRT2)*1000,(.5+(x+y-1)/Math.SQRT2)*1000]:[x*1000,y*1000];
+    const turn=([x,y])=>(diagonal?[.5+(x-y)/Math.SQRT2,.5+(x+y-1)/Math.SQRT2]:[x,y])
+      .map(value=>value*5000);
     const paths=[...root.querySelectorAll('.wallbodies path')];
     const solid=point=>paths.some(p=>p.isPointInFill(new DOMPoint(...turn(point))));
     if(Math.abs(el.getBoundingClientRect().width-width)>1

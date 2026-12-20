@@ -34,6 +34,7 @@ import { prepareStaticWallOpenings } from './static-wall-openings.mjs';
 import { makeResizeJunctionFixture } from '../fixtures/resize-junctions.mjs';
 import { prepareResizeJunctions } from './resize-junctions.mjs';
 import { testSurfaceReady, renderedIsoReady, raisedIsoOverlaysReady } from '../helpers/test-surface-ready.mjs';
+import { currentCoordinateFixture } from './coordinate-fixture.mjs';
 
 const junctionArtifactsFixture = JSON.parse(readFileSync(
   new URL('../../test/fixtures/302-junction-artifacts.json', import.meta.url), 'utf8',
@@ -1212,8 +1213,21 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
   // scenario that deliberately hovers a marker must not leave the next one
   // capturing an unrelated room hover at the same viewport coordinates.
   await page.mouse.move(0, 0);
-  const fixture = prepareGoldenFixture(scenario);
-  customizeFixture?.(fixture, scenario);
+  const sourceFixture = prepareGoldenFixture(scenario);
+  customizeFixture?.(sourceFixture, scenario);
+  // The scenario definitions and probe points still describe their original
+  // source frames. Publish the equivalent current pair from the mock server,
+  // rather than bypassing editor admission or multiplying persisted cm fields.
+  const fixture = await currentCoordinateFixture(sourceFixture);
+  if (fixture.historyMaterial) {
+    // History returns the same saved route as config/get; its native path is
+    // still expressed in robot map coordinates.
+    const saved = fixture.historyMaterial.route;
+    const route = fixture.config.markers.flatMap(marker => marker.vacuum?.map_routes || [])
+      .find(row => row.id === saved.id && row.source === saved.source && row.space === saved.space);
+    if (!route) throw new Error('Golden vacuum history has no matching stored route');
+    fixture.historyMaterial = { ...fixture.historyMaterial, route };
+  }
 
   if (scenario.headerSpaces) {
     const active = fixture.config.spaces.find(space => space.id === scenario.space);
@@ -1335,7 +1349,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
           can_write: scenario.canWrite !== false,
           // Match the current server's public graph capabilities, including
           // fixtures that exercise native editor actions after the read.
-          plan_graph_api: 1, graph_change_api: 2, opening_features_api: 1,
+          plan_graph_api: 1, graph_change_api: 2, opening_features_api: 1, coordinate_api: 1,
           ...(scenario.approvedUi === 'summary' ? { summary_panel_api: 1 } : {}),
           ...(scenario.nodeMenuTool ? { wall_node_move_api: 1, wall_node_delete_api: 1 } : {}),
           ...(scenario.vacuumHistory?{vacuum_history_api:1}:{}),
@@ -1479,6 +1493,9 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       await card.updateComplete;
       await settleMode(card);
     }
+    const sourceScale = fixture.coordinateScales[card._space] ?? 1;
+    window.__goldenSourceScale = sourceScale;
+    const sourcePoint = ([x, y]) => [x * sourceScale * 1000, y * sourceScale * card._spaceH];
     if (scenario.mode) {
       card._setMode(scenario.mode);
       await card.updateComplete;
@@ -1568,7 +1585,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
     if (scenario.multiWallJunction) {
       const { node, retainedOverlapProbe, enclosedHoles } = scenario.multiWallJunction;
       const wall = card.renderRoot.querySelector('[data-hp="wall"]');
-      const at = (point) => new DOMPoint(point[0] * 1000, point[1] * card._spaceH);
+      const at = (point) => new DOMPoint(...sourcePoint(point));
       if (!wall?.isPointInFill?.(at(node))
           || !wall.isPointInFill(at(retainedOverlapProbe))) {
         throw new Error(`golden multi-wall bevel contract failed: ${scenario.id}`);
@@ -1683,10 +1700,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       }
     }
     if (scenario.retainedWedgeProbe) {
-      const point = new DOMPoint(
-        scenario.retainedWedgeProbe[0] * 1000,
-        scenario.retainedWedgeProbe[1] * card._spaceH,
-      );
+      const point = new DOMPoint(...sourcePoint(scenario.retainedWedgeProbe));
       const wall = card.renderRoot.querySelector('[data-hp="wall"]');
       const papers = [...card.renderRoot.querySelectorAll('.hp-paper')];
       if (!wall?.isPointInFill?.(point)
@@ -1694,7 +1708,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
         throw new Error(`golden retained T-junction wedge contract failed: ${scenario.id}`);
       }
       for (const absent of scenario.absentWallProbes || []) {
-        const absentPoint = new DOMPoint(absent[0] * 1000, absent[1] * card._spaceH);
+        const absentPoint = new DOMPoint(...sourcePoint(absent));
         if (wall?.isPointInFill?.(absentPoint)) {
           throw new Error(`golden finite multi-wall ray contract failed: ${scenario.id}`);
         }
@@ -1703,7 +1717,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
     if (scenario.wallKeyRoundtrip) {
       const { node, incidentArm } = scenario.wallKeyRoundtrip;
       const wall = card.renderRoot.querySelector('[data-hp="wall"]');
-      const at = (point) => new DOMPoint(point[0] * 1000, point[1] * card._spaceH);
+      const at = (point) => new DOMPoint(...sourcePoint(point));
       if (!wall?.isPointInFill?.(at(node)) || !wall.isPointInFill(at(incidentArm))) {
         throw new Error(`golden wall-key round-trip contract failed: ${scenario.id}`);
       }
@@ -1901,10 +1915,10 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       }
       card._tool = 'draw';
       card._activeWallChainId = null;
-      card._path = path.map((point) => [point[0] * 1000, point[1] * card._spaceH]);
+      card._path = path.map(sourcePoint);
       card._wallChainSegmentCms = [...cms];
       card._drawWallField = String(cm);
-      card._cursorPt = [pointer[0] * 1000, pointer[1] * card._spaceH];
+      card._cursorPt = sourcePoint(pointer);
       card.requestUpdate();
       await card.updateComplete;
       await frame();
@@ -1922,14 +1936,14 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       }
       card._tool = tool;
       card._activeWallChainId = null;
-      card._path = anchor ? [[anchor[0] * 1000, anchor[1] * card._spaceH]] : [];
+      card._path = anchor ? [sourcePoint(anchor)] : [];
       card._clearPlanSnapHover();
       card.requestUpdate();
       await card.updateComplete;
       await frame();
       const svgRoot = card.renderRoot.querySelector('.stage svg');
       const stage = card.renderRoot.querySelector('.stage');
-      const screen = new DOMPoint(pointer[0] * 1000, pointer[1] * card._spaceH)
+      const screen = new DOMPoint(...sourcePoint(pointer))
         .matrixTransform(svgRoot.getScreenCTM());
       stage.dispatchEvent(new PointerEvent('pointermove', {
         bubbles: true, composed: true, pointerId: 992, pointerType: 'mouse',
@@ -1959,15 +1973,15 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       const enabled = handles.filter((handle) => handle.getAttribute('aria-disabled') === 'false');
       const disabled = handles.filter((handle) => handle.getAttribute('aria-disabled') === 'true');
       const handle = enabled.find((entry) =>
-        Math.abs(+entry.getAttribute('cx') - 500) < 0.5
-        && Math.abs(+entry.getAttribute('cy') - 335) < 0.5);
+        Math.abs(+entry.getAttribute('cx') - 500 * sourceScale) < 0.5
+        && Math.abs(+entry.getAttribute('cy') - 335 * sourceScale) < 0.5);
       if (!handle || !disabled.length || disabled.some((entry) => !entry.getAttribute('data-hp-tooltip') || !entry.getAttribute('aria-label'))) {
         throw new Error(`golden safe Resize handle matrix is incomplete: ${scenario.id}`);
       }
       const svgRoot = card.renderRoot.querySelector('.stage svg');
       const point = (x, y) => new DOMPoint(x, y).matrixTransform(svgRoot.getScreenCTM());
       const from = point(+handle.getAttribute('cx'), +handle.getAttribute('cy'));
-      const wanted = point(250, +handle.getAttribute('cy'));
+      const wanted = point(250 * sourceScale, +handle.getAttribute('cy'));
       const send = (type, at) => handle.dispatchEvent(new PointerEvent(type, {
         bubbles: true, composed: true, cancelable: true, pointerId: 277,
         pointerType: 'mouse', button: 0, isPrimary: true,
@@ -1986,7 +2000,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       await card._editorRuntime._whenLiveEditorSettled();
       await frame();
       const delta = Math.abs(card._resize?.delta || 0);
-      if (!card._resize?.preview || !card._resize?.liveLabels?.length || !(delta > 0 && delta < 250)) {
+      if (!card._resize?.preview || !card._resize?.liveLabels?.length || !(delta > 0 && delta < 250 * sourceScale)) {
         throw new Error(`golden safe Resize opening clamp did not render: ${scenario.id}`);
       }
       const resizeLengths = [...card.renderRoot.querySelectorAll('[data-hp="wall-side-dimension"]')];
@@ -2047,7 +2061,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       // and clears the preview before capture.
       const svgRoot = card.renderRoot.querySelector('.stage svg');
       const stage = card.renderRoot.querySelector('.stage');
-      const screen = new DOMPoint(pointer[0] * 1000, pointer[1] * card._spaceH)
+      const screen = new DOMPoint(...sourcePoint(pointer))
         .matrixTransform(svgRoot.getScreenCTM());
       stage.dispatchEvent(new PointerEvent('pointermove', {
         bubbles: true, composed: true, pointerId: 991, pointerType: 'mouse',
@@ -2221,7 +2235,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       await frame();
       const svgRoot = card.renderRoot.querySelector('.stage svg');
       const stageEl = card.renderRoot.querySelector('.stage');
-      const screen = new DOMPoint(pointer[0] * 1000, pointer[1] * card._spaceH)
+      const screen = new DOMPoint(...sourcePoint(pointer))
         .matrixTransform(svgRoot.getScreenCTM());
       stageEl.dispatchEvent(new PointerEvent('pointermove', {
         bubbles: true, composed: true, pointerId: 993, pointerType: 'mouse',
@@ -2253,7 +2267,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
         // Identical HA snapshots may be deduplicated. This fixture must still
         // exercise a real full-host -> live-pointer ownership handoff.
         card.requestUpdate(); await card.updateComplete;
-        const next = new DOMPoint(handoff[0] * 1000, handoff[1] * card._spaceH)
+        const next = new DOMPoint(...sourcePoint(handoff))
           .matrixTransform(svgRoot.getScreenCTM());
         stageEl.dispatchEvent(new PointerEvent('pointermove', {
           bubbles: true, composed: true, pointerId: 993, pointerType: 'mouse',
@@ -3537,7 +3551,8 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
     await page.locator('houseplan-card').locator(`[data-hp="tool"][data-tool="${scenario.nodeMenuTool}"]`).click();
     const point = await page.evaluate(() => {
       const svg = window.__goldenCard.renderRoot.querySelector('svg.plan-svg');
-      const p = new DOMPoint(140, 680).matrixTransform(svg.getScreenCTM());
+      const scale = window.__goldenSourceScale;
+      const p = new DOMPoint(140 * scale, 680 * scale).matrixTransform(svg.getScreenCTM());
       return { x: p.x, y: p.y };
     });
     await page.mouse.click(point.x, point.y, { button: 'right' });
