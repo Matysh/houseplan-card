@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2652,
+  "revision": 2653,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -783167,31 +783167,36 @@
           "from": "d8dea62fab524ee5adfcacfc432026c61402c3f9",
           "to": "839f6858c6a62953d687a2fc8e489dcde45238d7",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "superseded",
+          "supersededBy": "6865449c92dc89e84290f1bb9317fca7af61f390"
         },
         {
           "from": "839f6858c6a62953d687a2fc8e489dcde45238d7",
           "to": "b26d9320d4b88bc6fdb9a81591c2fe19421591db",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "superseded",
+          "supersededBy": "6865449c92dc89e84290f1bb9317fca7af61f390"
         },
         {
           "from": "b26d9320d4b88bc6fdb9a81591c2fe19421591db",
           "to": "ea00db2195e2e3f57b0a0ce0f84a4760e022a4f8",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "superseded",
+          "supersededBy": "6865449c92dc89e84290f1bb9317fca7af61f390"
         },
         {
           "from": "ea00db2195e2e3f57b0a0ce0f84a4760e022a4f8",
           "to": "871667040643ff3b68f15f6c241ec2a2d73a4fd4",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "superseded",
+          "supersededBy": "6865449c92dc89e84290f1bb9317fca7af61f390"
         },
         {
           "from": "871667040643ff3b68f15f6c241ec2a2d73a4fd4",
           "to": "6865449c92dc89e84290f1bb9317fca7af61f390",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "ported",
+          "devSha": "9579b17bc2bb392a0a9fa0c9eb8c40a2dcde3d5f"
         }
       ],
       "diagnostics": [],
@@ -784035,7 +784040,8 @@
           "sha": "b210ee20fe4ff23e3c546fc4fa0c65decc825895"
         },
         "return-to-dev": {
-          "status": "running",
+          "status": "completed",
+          "devSha": "9579b17bc2bb392a0a9fa0c9eb8c40a2dcde3d5f",
           "issue": 1868,
           "branch": "issue/1868-release-return-6865449c92dc",
           "worktree": "/home/sergey/hp-beta220b2-wsl/artifacts/process-next/return-worktrees/6865449c92dc",
@@ -791942,7 +791948,8 @@
     "beta220b2-20261220:publish:completion:8837a31b-be86-41ea-ac3d-0b7fc047485a": "c172e354ae33c4b481584be213bacdb91fa5c01274732451171c041b87ba5fb1",
     "beta220b2-20261220:publish:completion:e3f4c009-2dc6-4fa0-a6f3-d6b049a013c2": "e01485b3187fd84de6c5929e75d720218f73c3718b35c7bd9c61c19cec70b7f7",
     "beta220b2-20261220:publish:completion:f2ac1ee2-7d43-4a46-a31d-6b04d1cf5009": "a627949a44ec2e0ad32cee84b15932785819e5b24de2fb3bae90f3f104a2d131",
-    "beta220b2-20261220:publish:completion:7c9c6002-33c3-4bfa-b489-3ebd116796f3": "59d3fd8a7fa49d158f4b09c23f439d1e81341d023526dad20147dbf5fedb73f1"
+    "beta220b2-20261220:publish:completion:7c9c6002-33c3-4bfa-b489-3ebd116796f3": "59d3fd8a7fa49d158f4b09c23f439d1e81341d023526dad20147dbf5fedb73f1",
+    "beta220b2-20261220:publish:completion:ddce76c3-c50d-4fc7-9f86-bd44618c05f2": "0287fe0da9703e0a4ddd81de6cfc65b761dda06d5e21c1d1e3c3c9f9172f9a0c"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
