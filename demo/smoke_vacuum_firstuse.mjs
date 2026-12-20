@@ -4,7 +4,8 @@
 // audit called that gap out explicitly). Every vacuum action must materialise
 // the marker and actually persist; plan rooms are legacy RECTANGLES.
 import { launch, checkAll, finish } from './serve.mjs';
-const { page, browser } = await launch();
+const { page, browser } = await launch(undefined,1,[],{},undefined,undefined,
+  '/demo.html?large-coordinate-fixture');
 
 const out = await page.evaluate(async () => {
   const c = window.__card;
@@ -19,13 +20,15 @@ const out = await page.evaluate(async () => {
 
   // legacy rectangle rooms (x/y/w/h, HP-1540-04) in the garden space where
   // the auto-discovered vacuum.mower already lives
-  const g = c._serverCfg.spaces.find((s) => s.id === 'garden');
-  g.rooms = [
+  const rooms = [
     { id: 'ga', name: 'Кухня', area: 'garden', x: 0.05, y: 0.10, w: 0.25, h: 0.30 },
     { id: 'gb', name: 'Зал', x: 0.40, y: 0.10, w: 0.25, h: 0.30 },
     { id: 'gc', name: 'Спальня', x: 0.05, y: 0.50, w: 0.25, h: 0.30 },
     { id: 'gd', name: 'Кабинет', x: 0.40, y: 0.50, w: 0.25, h: 0.30 },
-  ];
+  ].map(r => ({...r,x:5*r.x,y:5*r.y,w:5*r.w,h:5*r.h}));
+  await window.__hpTest.setServerConfig(config => {
+    config.spaces.find(s => s.id === 'garden').rooms = rooms;
+  });
   // Robot rooms expose only bounding boxes. Their centres match the plan in
   // "robot mm" (scale 4), exercising the owner-approved F6 anchor fallback.
   // map_index is a NUMERIC ZERO — the cross-runtime zero-map contract.
@@ -36,6 +39,12 @@ const out = await page.evaluate(async () => {
     4: { name: 'Кабинет', x0: 1700, y0: 2200, x1: 2500, y1: 3000 },
   };
   const camAttrs = { vacuum_position: { x: 700, y: 1000, a: 0 }, map_index: 0, rooms: robotRooms };
+  window.__addRegistryEntity('camera.mower_map',null,'idle','demo',{device_id:'d_mower'},camAttrs);
+  window.__addRegistryEntity('camera.mower_xcme_incomplete',null,'idle','xiaomi_cloud_map_extractor',
+    {device_id:'d_mower'},{friendly_name:'Incomplete XCME'});
+  window.__addRegistryEntity('camera.external_map',null,'idle','demo',{},{
+    friendly_name:'External XCME',vacuum_position:{x:10,y:20},map_name:'external',
+  });
   c.hass = { ...c.hass,
     entities: { ...c.hass.entities,
       'camera.mower_map': { entity_id: 'camera.mower_map', device_id: 'd_mower', platform: 'demo' },
@@ -77,12 +86,16 @@ const out = await page.evaluate(async () => {
   const m1 = (c._serverCfg.markers || []).find((x) => x.id === 'd_mower');
   o.markerMaterialised = !!m1 && m1.binding === 'device:d_mower';
   const cal0 = m1?.vacuum?.calibration?.['0'];
+  if (!Array.isArray(cal0)) throw new Error('No first-use auto-calibration: ' + JSON.stringify({
+    toast:c._toast, source:c._vacSource(dev), configured:m1?.vacuum, space:dev.space,
+    proposed:c._vacCalConfirm, rooms:c._spaceModelById(dev.space)?.rooms?.map(r=>[r.id,r.name]),
+  }));
   o.rectRoomsCalibrated = Array.isArray(cal0) && cal0.length === 6 && cal0.every(Number.isFinite);
   o.sourceStored = m1?.vacuum?.source === 'camera.mower_map';
-  // the matrix really maps robot mm → canvas: centre of «Кухня» → (175, 250)
+  // The centre of «Кухня» at (210 cm, 300 cm) in the current scene basis.
   const ap = (mm, x, y) => [mm[0] * x + mm[1] * y + mm[2], mm[3] * x + mm[4] * y + mm[5]];
   const hit = cal0 ? ap(cal0, 700, 1000) : [0, 0];
-  o.matrixMapsRooms = Math.hypot(hit[0] - 175, hit[1] - 250) < 2;
+  o.matrixMapsRooms = Math.hypot(hit[0] - 875, hit[1] - 1250) < 2;
   o.successToastShown = (c._toast || '').startsWith('Done: bound via 4 rooms');
   await new Promise((r) => setTimeout(r, 700)); // debounced _saveConfig
   o.configWritePersisted = writes.length >= 1

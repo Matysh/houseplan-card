@@ -135,13 +135,13 @@ const res = await page.evaluate(async () => {
   await window.__hpTest.setMode('view');
   await upd();
   const sunRay = (c._sunRaysCache?.rays || []).find((r) => r.openingId === 'wtSun');
-  const sunDepth = (20) * c._gridPitch;
+  const sunDepth = 20 / 240 * 1000;
   const ys = sunRay ? [sunRay.a[1], sunRay.b[1]].sort((a, b) => a - b) : [];
   out.sunStartsInnerFace = !!sunRay
-    && Math.abs(sunRay.a[0] - (200 + sunDepth / 2)) < 1e-6
-    && Math.abs(sunRay.b[0] - (200 + sunDepth / 2)) < 1e-6;
+    && Math.abs(sunRay.a[0] - (40 + sunDepth / 2)) < 1e-6
+    && Math.abs(sunRay.b[0] - (40 + sunDepth / 2)) < 1e-6;
   out.sunStartsInnerCorners = !!sunRay
-    && Math.abs(ys[0] - 1025) < 1e-6 && Math.abs(ys[1] - 1475) < 1e-6;
+    && Math.abs(ys[0] - 205) < 1e-6 && Math.abs(ys[1] - 295) < 1e-6;
   await window.__hpTest.setMode('plan');
   c._tool = 'wallthick';
   await upd();
@@ -361,12 +361,14 @@ const res = await page.evaluate(async () => {
   await customElements.whenDefined('houseplan-space-card');
   const baseCall = c.hass.callWS.bind(c.hass);
   const staticHass = { ...c.hass, callWS: async (m) => {
-    if (m.type === 'houseplan/config/get') return { config: structuredClone(c._serverCfg), rev: c._cfgRev };
+    if (m.type === 'houseplan/config/get')
+      return { config: structuredClone(c._serverCfg), rev: c._cfgRev, coordinate_api: 1 };
     if (m.type === 'houseplan/layout/get') return { layout: c._layout || {}, rev: 1 };
     return baseCall(m);
   } };
   const staticCard = document.createElement('houseplan-space-card');
   staticCard.setConfig({ type: 'custom:houseplan-space-card', space: c._space, show_button: false });
+  staticCard.style.cssText = `display:block;width:${sr().querySelector('.stage').getBoundingClientRect().width}px`;
   staticCard.hass = staticHass;
   document.body.appendChild(staticCard);
   const t0 = Date.now();

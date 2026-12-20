@@ -86,7 +86,6 @@ try {
   const { page } = desktop;
   const view = await show3d(page), box = await view.boundingBox();
   assert.ok(box);
-  const [x, y] = coords(box, .47, .58);
   const [fitX, fitY] = coords(box, .12, .87);
   const doubleClick = () => page.mouse.dblclick(fitX, fitY);
   await zoomIsoPaint(page, 2.4);
@@ -100,10 +99,24 @@ try {
   const initial = await read(page);
   assert.ok(initial.position && initial.stageOwnsCaptions && initial.captionCount > 0 && initial.wallCount > 2 && initial.floorCount > 0,
     JSON.stringify(initial));
+  const [x,y] = await page.evaluate(() => {
+    const card = window.__isoPaint, rect = card._stageEl.getBoundingClientRect();
+    for (const [u,v] of [[.47,.58],[.45,.42],[.37,.64],[.56,.62],[.27,.45],[.62,.39]]) {
+      const x=rect.left+rect.width*u,y=rect.top+rect.height*v;
+      const node=card.renderRoot.elementFromPoint(x,y);
+      if (node?.closest('.stage') && !node.closest('button,.dev,.roomlabel,.oplock,.floor-label')
+          && !card._plan3dHost.pick(x,y)) return [x,y];
+    }
+    throw Error('No unobstructed native orbit origin');
+  });
   await capture(page, 'desktop-fixed');
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x + 135, y - 60, { steps: 8 });
+  await page.waitForFunction(initial => {
+    const host=window.__isoPaint._plan3dHost, q=host.viewport.painted?.camera.quaternion.toArray();
+    return host.freeCamera && q?.some((part,i)=>Math.abs(part-initial[i])>.015);
+  },initial.orientation);
   const orbit = await read(page);
   assert.ok(orbit.free && distance(orbit.orientation, initial.orientation) > .05);
   assert.equal(orbit.captionGroup, initial.captionGroup);

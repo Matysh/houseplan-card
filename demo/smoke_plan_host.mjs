@@ -6,10 +6,11 @@ import { wallKey } from '../test-build/wall-thickness.js';
 import { PLAN_ONLY_CAPABILITIES } from '../test-build/plan-capabilities.js';
 import { planCapabilities, permitsCommand, permitsHttp } from '../test-build/plan-capabilities.js';
 import { assertFreshDemoBundle } from './bundle-freshness.mjs';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
 requirePinnedBrowser();
 const poly = [[.1, .1], [.9, .1], [.9, .75], [.1, .75]];
-const config = { model_version: 10, spaces: [{ id: 'local', title: 'Local plan', cell_cm: 5,
+const authoredConfig = { model_version: 10, spaces: [{ id: 'local', title: 'Local plan', cell_cm: 5,
   view_box: [0, 0, 1, 1], rooms: [{ id: 'room', name: 'Room', poly }], wall_segments: [],
   walls: poly.map((a, i) => ({ a, b: poly[(i + 1) % poly.length], cm: 20,
     key: wallKey(a, poly[(i + 1) % poly.length], 1 / 240) })),
@@ -18,6 +19,7 @@ const config = { model_version: 10, spaces: [{ id: 'local', title: 'Local plan',
     host: { kind: 'partition', id: 'wall', t: 1 / 3 } }],
   decor: [{ id: 'rect', kind: 'rect', x: .2, y: .3, w: .2, h: .1, color: '#718b82', opacity: 1, width_cm: 2 }],
 }], markers: [{ id: 'keep', binding: 'entity:light.kept', space: 'local' }], settings: { filter_seeded: true } };
+const config = structuredClone(projectViewPlanPair(authoredConfig, {}).config);
 async function runProfile(planOnly) {
 const { page, browser } = await launchPanelCold({ width: 1680, height: 1100 });
 page.setDefaultTimeout(12000);
@@ -33,7 +35,9 @@ try {
   await page.evaluate(async ({ config, capabilities }) => {
     await import('/assets/houseplan-card.js');
     const { createPlanHostFixture } = await import('/plan-host-fixture.js');
-    const lab = window.__planHostLab = createPlanHostFixture(config, { ready: false, capabilities });
+    const lab = window.__planHostLab = createPlanHostFixture(config, {
+      ready: false, capabilities, api: { coordinate_api: 1 },
+    });
     const c = document.createElement('houseplan-card');
     c.setConfig({ type: 'custom:houseplan-card', title: 'Port-only editor', language: 'en' });
     c.planHost = lab.host; document.getElementById('host').append(c); window.__card = c;
@@ -68,7 +72,7 @@ try {
       const c = window.__card, before = c.planHost;
       const { createPlanHostFixture } = await import('/plan-host-fixture.js');
       c._settingsDialog = { ...c._settingsDialog, bgColor: '#123456' };
-      c.planHost = createPlanHostFixture(window.__planHostLab.saved(), { capabilities }).host;
+      c.planHost = createPlanHostFixture(window.__planHostLab.saved(), { capabilities, api: { coordinate_api: 1 } }).host;
       return c.planHost === before && c._settingsDialog.bgColor === '#123456';
     }, planCapabilities([])));
     await page.evaluate(() => { window.__card._settingsDialog = null; window.__card._openSupportDialog(); });
@@ -108,7 +112,10 @@ try {
   await panel.locator('[data-property="length"] input').fill('80');
   await panel.locator('[data-property="length"] input').press('Enter');
   await page.waitForFunction(() => !window.__card._editorRuntime.properties.fields.draft); await idle();
-  check('host.opening_saved', Math.abs((await saved()).spaces[0].openings[0].length - 80 / 1200) < 1e-9);
+  const openingSave = (await saved()).spaces[0];
+  check('host.opening_saved', openingSave.coordinate_version === 1
+    && Math.abs(openingSave.openings[0].length * 240 - 80) < 1e-6
+    || JSON.stringify({ coordinateVersion: openingSave.coordinate_version, cellCm: openingSave.cell_cm, length: openingSave.openings[0].length }));
   check('host.opening_history', await page.evaluate(() => window.__card._geometryHistory.size) > historyBeforeOpening);
 
   await page.evaluate(() => window.__card._openRoomEdit(window.__card._curSpaceCfg.rooms[0]));
@@ -125,7 +132,10 @@ try {
   await panel.locator('[data-property="w"] input').fill('300');
   await panel.locator('[data-property="w"] input').press('Enter');
   await page.waitForFunction(() => !window.__card._editorRuntime.properties.fields.draft); await idle();
-  check('host.decor_saved', Math.abs((await saved()).spaces[0].decor[0].w - 300 / 1200) < 1e-9);
+  const decorSave = (await saved()).spaces[0];
+  check('host.decor_saved', decorSave.coordinate_version === 1
+    && Math.abs(decorSave.decor[0].w * 240 - 300) < 1e-6
+    || JSON.stringify({ coordinateVersion: decorSave.coordinate_version, cellCm: decorSave.cell_cm, width: decorSave.decor[0].w }));
   if (planOnly) {
     await page.evaluate(async () => {
       const c = window.__card, bytes = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII='), ch => ch.charCodeAt(0));
@@ -234,10 +244,10 @@ try {
       const config = window.__planHostLab.saved();
       config.markers.push(...['v_virtual', 'v_virtual_peer'].map(id => ({ id, binding: 'virtual', space: config.spaces[0].id,
         name: id, icon: 'mdi:lightbulb', display: 'static_icon' })));
-      const lab = window.__planHostLab = createPlanHostFixture(config, { capabilities });
+      const lab = window.__planHostLab = createPlanHostFixture(config, { capabilities, api: { coordinate_api: 1 } });
       await lab.host.request({ type: 'houseplan/layout/set', layout: {
-        v_virtual: { s: config.spaces[0].id, x: .3, y: .4 },
-        v_virtual_peer: { s: config.spaces[0].id, x: .55, y: .4 },
+        v_virtual: { s: config.spaces[0].id, x: 1.5, y: 2 },
+        v_virtual_peer: { s: config.spaces[0].id, x: 2.75, y: 2 },
       }, expected_rev: 1, expected_config_rev: 1 });
       window.__card.planHost = lab.host;
     }, planCapabilities(['virtualDevices']));
@@ -254,6 +264,8 @@ try {
     await page.evaluate(() => { window.__card._markerDialog = null; });
     await page.waitForFunction(() => !window.__card._modeTransitionBusy && !window.__card._modeTransitionPreparing
       && window.__card._deviceContacts?.scene?.shapes.has('v_virtual_peer'));
+    await page.evaluate(() => window.__card._fitAll());
+    await page.waitForFunction(() => !window.__card._cameraTransition.target && !window.__card._screenFitRequest);
     const contactPoints = await page.evaluate(() => {
       const c = window.__card, scene = c._deviceContacts.scene;
       const a = scene.shapes.get('v_virtual').marker, b = scene.shapes.get('v_virtual_peer').marker;
@@ -294,7 +306,7 @@ try {
     }));
     await page.evaluate(async capabilities => {
       const { createPlanHostFixture } = await import('/plan-host-fixture.js');
-      const lab = window.__planHostLab = createPlanHostFixture(window.__planHostLab.saved(), { capabilities });
+      const lab = window.__planHostLab = createPlanHostFixture(window.__planHostLab.saved(), { capabilities, api: { coordinate_api: 1 } });
       window.__card.planHost = lab.host;
     }, planCapabilities([]));
     await page.waitForFunction(() => window.__card._loadOk && !window.__card._loading);

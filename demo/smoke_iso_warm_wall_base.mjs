@@ -46,7 +46,7 @@ try {
       const ctx = canvas.getContext('2d');
       const colors = [];
       for (let x = 85; x <= 365; x += 4) {
-        const p = camera.position.clone().set(x, 0, 160).project(camera);
+        const p = camera.position.clone().set(x * 5, 0, 160 * 5).project(camera);
         const px = Math.floor((1 + p.x) * canvas.width / 2);
         const py = Math.floor((1 - p.y) * canvas.height / 2);
         const [r, g, b, a] = ctx.getImageData(px, py, 1, 1).data;

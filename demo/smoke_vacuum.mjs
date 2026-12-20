@@ -12,6 +12,8 @@ const out = await page.evaluate(async () => {
   // via the 6-number matrix directly (0.5 scale: robot 0..2000 -> canvas 0..1000)
   const M = [0.5, 0, 0, 0, 0.5, 0];
   const mkAttrs = (x, y, extra) => ({ vacuum_position: { x, y, a: 45 }, map_name: 'm1', ...extra });
+  window.__addRegistryEntity('vacuum.robo',null,'docked','demo',{},{friendly_name:'Робот'});
+  window.__addRegistryEntity('camera.robo_map',null,'idle','demo',{},mkAttrs(600,800));
   c.hass = { ...c.hass,
     entities: { ...c.hass.entities,
       'vacuum.robo': { entity_id: 'vacuum.robo', platform: 'demo', disabled_by: null },
@@ -20,12 +22,15 @@ const out = await page.evaluate(async () => {
     'vacuum.robo': { state: 'docked', attributes: { friendly_name: 'Робот' } },
     'camera.robo_map': { state: 'idle', attributes: mkAttrs(600, 800) },
   } };
-  const cfg = c._serverCfg;
-  cfg.markers = cfg.markers || [];
-  cfg.markers.push({ id: 'e_vacuum_robo', binding: 'entity:vacuum.robo', space: 'f1',
-    vacuum: { source: 'camera.robo_map', calibration: { m1: M } } });
-  c._layout['e_vacuum_robo'] = { s: 'f1', x: 0.1, y: 0.1 };
-  c._regSignature = ''; c._setMode('view'); await c.updateComplete;
+  await window.__hpTest.setServerConfig(cfg => {
+    cfg.markers.push({ id: 'e_vacuum_robo', binding: 'entity:vacuum.robo', space: 'f1',
+      vacuum: { source: 'camera.robo_map', calibration: { m1: M } } });
+  });
+  await window.__hpTest.setLayout(layout => ({ ...layout, e_vacuum_robo: { s: 'f1', x: 0.1, y: 0.1 } }));
+  const patchMarker = mutate => window.__hpTest.setServerConfig(cfg => {
+    mutate(cfg.markers.find(m => m.id === 'e_vacuum_robo'));
+  });
+  await window.__hpTest.setMode('view');
 
   o.dockedNoPuck = !sr().querySelector('.vacpuck');
   o.baseMarkerThere = !!sr().querySelector('.dev');
@@ -88,10 +93,10 @@ const out = await page.evaluate(async () => {
 
 
   // trail off via marker option
-  cfg.markers.find((m) => m.id === 'e_vacuum_robo').vacuum.trail = false;
+  await patchMarker(m => { m.vacuum.trail = false; });
   c._cfgEpoch++; c._regSignature = ''; c.requestUpdate(); await c.updateComplete;
   o.trailToggleOff = !sr().querySelector('.vactrail');
-  cfg.markers.find((m) => m.id === 'e_vacuum_robo').vacuum.trail = null;
+  await patchMarker(m => { m.vacuum.trail = null; });
 
   // dock -> puck dissolves, trail lingers (linger window)
   c.hass = { ...c.hass, states: { ...c.hass.states,
@@ -104,10 +109,10 @@ const out = await page.evaluate(async () => {
   // hidden marker renders neither puck nor trail
   c.hass = { ...c.hass, states: { ...c.hass.states,
     'vacuum.robo': { state: 'cleaning', attributes: { friendly_name: 'Робот' } } } };
-  cfg.markers.find((m) => m.id === 'e_vacuum_robo').hidden = true;
+  await patchMarker(m => { m.hidden = true; });
   c._regSignature = ''; c.requestUpdate(); await c.updateComplete;
   o.hiddenNoPuck = !sr().querySelector('.vacpuck') && !sr().querySelector('.vactrail');
-  cfg.markers.find((m) => m.id === 'e_vacuum_robo').hidden = false;
+  await patchMarker(m => { m.hidden = false; });
 
   // no calibration for the active map -> no puck (graceful degradation)
   c.hass = { ...c.hass, states: { ...c.hass.states,
@@ -142,7 +147,7 @@ const out = await page.evaluate(async () => {
   o.srvResumedCurrentSmooth = (resumedD.match(/Q /g) || []).length === 2;
 
   // ---- server-side runs: current + one previous (owner 2026-07-31) ----
-  cfg.markers.find((m) => m.id === 'e_vacuum_robo').vacuum.trail_mode = 'always';
+  await patchMarker(m => { m.vacuum.trail_mode = 'always'; });
   c._vacSrvTrails = { e_vacuum_robo: {
     current: { map_id: 'm1', started: 1, ended: null,
       points: [[700, 500], [900, 500], [1100, 640], [950, 1150]] },
@@ -166,15 +171,16 @@ const out = await page.evaluate(async () => {
     && (cur.getAttribute('d').match(/Q /g) || []).length === 1;
   o.srvPrevFaded = !!prevG && getComputedStyle(prevG).opacity === '0.4';
   // Only the position-sampled server reserve gets a growing connector.
+  await new Promise((r) => setTimeout(r, 250));
   const tip = sr().querySelector('line.tip');
   o.tipExists = !!tip;
-  await new Promise((r) => setTimeout(r, 250));
   const puckNow = sr().querySelector('.vacpuck').getBoundingClientRect();
   const svgT = sr().querySelector('.vactrail');
-  const vbT = svgT.viewBox.baseVal; const sbT = svgT.getBoundingClientRect();
-  const tx = sbT.left + ((parseFloat(tip?.getAttribute('x2')) - vbT.x) / vbT.width) * sbT.width;
-  const ty = sbT.top + ((parseFloat(tip?.getAttribute('y2')) - vbT.y) / vbT.height) * sbT.height;
-  o.tipGluedToPuck = !!tip && Math.hypot(tx - (puckNow.left + puckNow.width / 2), ty - (puckNow.top + puckNow.height / 2)) < 12;
+  const tipPoint = svgT && tip && new DOMPoint(Number(tip.getAttribute('x2')),Number(tip.getAttribute('y2')))
+    .matrixTransform(tip.getScreenCTM());
+  o.tipGluedToPuck = !!tipPoint && Math.hypot(
+    tipPoint.x - (puckNow.left + puckNow.width / 2), tipPoint.y - (puckNow.top + puckNow.height / 2),
+  ) < 12;
   // XCME integration path outranks the simultaneous server run. Its two
   // subpaths remain two SVG moveto sections: no synthetic bridge over a gap.
   c.hass = { ...c.hass, states: { ...c.hass.states,
@@ -198,10 +204,10 @@ const out = await page.evaluate(async () => {
   const restingIntegrationD = sr().querySelector('.vactrail > [data-hp-plan-rotation-frame] > path.core')?.getAttribute('d') || '';
   o.integrationPathAlwaysAtRest = (restingIntegrationD.match(/M /g) || []).length === 2;
   // 'never' kills every line including the previous run
-  cfg.markers.find((m) => m.id === 'e_vacuum_robo').vacuum.trail_mode = 'never';
+  await patchMarker(m => { m.vacuum.trail_mode = 'never'; });
   c._cfgEpoch++; c._regSignature = ''; c.requestUpdate(); await c.updateComplete;
   o.neverHidesAll = !sr().querySelector('.vactrail');
-  cfg.markers.find((m) => m.id === 'e_vacuum_robo').vacuum.trail_mode = null;
+  await patchMarker(m => { m.vacuum.trail_mode = null; });
   c._vacSrvTrails = {};
 
   // ---- the fit panel (drag + corner-stretch) end to end ----

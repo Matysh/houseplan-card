@@ -15,6 +15,7 @@ try {
     await window.__hpTest.setServerConfig(() => fixture.config);
     await window.__hpTest.setLayout(() => fixture.layout);
     await window.__hpTest.setVolumetricView(true);
+    window.__card._fitAll();
   }, fixture);
   const ready = () => page.waitForFunction(() => {
     const card = window.__card;
@@ -33,10 +34,12 @@ try {
     };
     const near = Math.sign(camera.position.x - 2500);
     const farRoom = near > 0 ? 'left' : 'right';
-    const faceX = 2500 + near * (30 * card._gridPitch / 2);
+    const faceX = 2500 + near * (30 / 240 * 1000 / 2);
     let side;
-    for (const y of [280, 350, 620, 720]) {
-      for (const fraction of [.55, .75, .88]) {
+    // Sample the outside-the-aperture portion of the wall face. With the
+    // physically taller wall, some lower points project past the far polygon.
+    for (const y of [240, 280, 320, 350, 600, 620, 650, 700, 720]) {
+      for (const fraction of [.45, .55, .65, .75, .82, .88, .92, .96, .98]) {
         const p = point(faceX, y*5, height * fraction);
         const target = card.renderRoot.elementFromPoint(p.x, p.y);
         if (target?.closest('[data-hp-room-hit], [data-hp="room"]')?.dataset.id === farRoom) {

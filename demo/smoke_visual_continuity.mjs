@@ -15,6 +15,7 @@
 // switch, a newer event while the candidate waits and a warm remount.
 import { launch, check, checkAll, finish } from './serve.mjs';
 import { makeVisualMatrixFixture } from './fixtures/visual-matrix.mjs';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
 const { page, browser } = await launch({ width: 820, height: 760 });
 
@@ -25,6 +26,7 @@ fixture.config.spaces[1].decor = [
   { id: 'continuity-axis', kind: 'line', x1: 0.08, y1: 0.52, x2: 0.92, y2: 0.52,
     color: '#5d6a73', opacity: 0.45, width_cm: 1, line_style: 'dashed' },
 ];
+Object.assign(fixture,structuredClone(projectViewPlanPair(fixture.config,fixture.layout)));
 
 const result = await page.evaluate(async (visualFixture) => {
   const out = {};
@@ -40,7 +42,7 @@ const result = await page.evaluate(async (visualFixture) => {
   const originalCallWS = originalHass.callWS;
   const fixtureCallWS = async (message) => {
     if (message.type === 'houseplan/config/get') {
-      return { config: visualFixture.config, rev: 73, can_write: true };
+      return { config: visualFixture.config, rev: 73, can_write: true, coordinate_api: 1 };
     }
     if (message.type === 'houseplan/layout/get') return { layout: visualFixture.layout, rev: 73 };
     if (message.type === 'config/device_registry/list') return Object.values(visualFixture.devices);
@@ -70,8 +72,10 @@ const result = await page.evaluate(async (visualFixture) => {
   };
   await card.updateComplete;
   card.requestUpdate();
+  await card._loadFromServer();
+  card._fitAll();
 
-  await waitUntil(() => !card._booting
+  await waitUntil(() => !card._booting && !card._cameraTransition.target && !card._screenFitRequest
     && root().querySelector('.stage')
     && root().querySelector('ha-card')?.dataset.frameFingerprint
     && root().querySelector('.glow-pools')
@@ -167,7 +171,8 @@ for (const [name, value] of Object.entries(result)) {
   if (name !== 'fixtureLayerDiagnostics') check(name, value);
 }
 
-const second = await launch({ width: 900, height: 900 }, 1);
+const second = await launch({ width: 900, height: 900 }, 1, [], {}, undefined, undefined,
+  '/demo.html?large-coordinate-fixture');
 const doors = await second.page.evaluate(async () => {
   const out = {};
   const T = window.__hpTest;
@@ -181,16 +186,15 @@ const doors = await second.page.evaluate(async () => {
     return !!predicate();
   };
   let card = window.__card;
-  const wall = { id: 'hp813-wall', a: [0.15, 0.3], b: [0.85, 0.3], cm: 15 };
+  const wall = { id: 'hp813-wall', a: [0.75, 1.5], b: [4.25, 1.5], cm: 15 };
   const door = (id, t, contact) => ({
-    id, type: 'door', length: 0.06, contact, host: { kind: 'partition', id: wall.id, t },
+    id, type: 'door', length: 0.30, contact, host: { kind: 'partition', id: wall.id, t },
   });
   const contact = (name) => `binary_sensor.hp813_${name}`;
   /** Known to the registry and to HA, read by no opening, no room and no marker. */
   const sensor = (name, state) => window.__addRegistryEntity(contact(name), null, state);
   const withSpace = (cfg, id, edit) => {
     const space = cfg.spaces.find((item) => item.id === id);
-    space.cell_cm = 5;
     space.settings = { ...(space.settings || {}), show_borders: true, hide_openings: false };
     space.partitions = [{ ...wall }];
     edit(space);
