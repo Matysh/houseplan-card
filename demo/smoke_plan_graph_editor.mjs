@@ -4,9 +4,11 @@
 import assert from 'node:assert/strict';
 import { launch, check, finish, requirePinnedBrowser } from './serve.mjs';
 import { projectGraphSpace, validateGraph, verifyGraphProjection } from '../test-build/plan-graph.js';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
 requirePinnedBrowser();
 const clone = value => structuredClone(value);
+const sourceScale=5;
 const settings = { filter_seeded: true, known_devices: [], new_device_ids: [] };
 const floor = id => ({ id, title: id, cell_cm: 5, view_box: [0, 0, 1, 1], rooms: [], partitions: [], wall_segments: [] });
 const legacy = { model_version: 10, spaces: [floor('draw-floor')], markers: [], settings };
@@ -44,14 +46,14 @@ const assertCurrent = config => {
 assertCurrent(current);
 let server = clone(legacy), revision = 1;
 const writes = [];
-const { page, browser } = await launch({ width: 1440, height: 1040 });
+const { page, browser } = await launch({ width: 1720, height: 1040 });
 await page.addStyleTag({ content: '#host{width:100%;padding:0;margin:0}' });
 await page.exposeFunction('planGraphEditorWire', async message => {
   if (message.type === 'houseplan/config/get') {
     let config = clone(server);
     if (message.space_id != null) config.spaces = config.spaces.filter(s => s.id === message.space_id);
     if (message.fields?.length) config = Object.fromEntries(Object.entries(config).filter(([key]) => message.fields.includes(key)));
-    return { config, rev: revision, can_write: true, plan_graph_api: 1, wall_node_move_api: 1, wall_node_delete_api: 1 };
+    return { config, rev: revision, can_write: true, plan_graph_api: 1, wall_node_move_api: 1, wall_node_delete_api: 1, coordinate_api: 1 };
   }
   if (message.type === 'houseplan/layout/get') return { layout: {}, rev: 1 };
   if (message.type === 'houseplan/config/set') {
@@ -71,7 +73,9 @@ const idle = async () => {
   await page.evaluate(() => window.__hpTest.waitForWrites({ timeoutMs: 10000 }));
 };
 const boot = async (config, tool) => {
-  server = clone(config); revision++; writes.length = 0;
+  server = projectViewPlanPair(clone(config),{}).config;
+  server.spaces=server.spaces.map(space=>space.plan_graph?projectGraphSpace(space,space.plan_graph).space:space);
+  revision++; writes.length = 0;
   await page.evaluate(async () => {
     const previous = window.__card, hass = window.__mkHass(), base = hass.callWS.bind(hass);
     hass.devices = {}; hass.entities = {}; hass.states = {};
@@ -87,6 +91,7 @@ const boot = async (config, tool) => {
   await page.waitForFunction(id => window.__card?._booting === false && window.__card._space === id, config.spaces[0].id);
   await page.evaluate(async tool => { await window.__hpTest.setMode('plan'); await window.__hpTest.setTool(tool); }, tool);
   await page.waitForFunction(() => !window.__card._modeTransitionBusy);
+  await page.locator('[data-field="snap-step"]').selectOption(String(sourceScale));
   await settle();
 };
 const state = () => page.evaluate(() => ({ config: structuredClone(window.__card._serverCfg),
@@ -115,7 +120,7 @@ const nativePoint = async (x, y) => {
   return point;
 };
 const draw = async (x, y) => {
-  const p = await nativePoint(x, y); await page.mouse.click(p.x, p.y); await settle();
+  const p = await nativePoint(x*sourceScale, y*sourceScale); await page.mouse.click(p.x, p.y); await settle();
 };
 const history = async key => { await page.keyboard.press(key); await idle(); };
 const sortedIds = space => ({ nodes: space.plan_graph.nodes.map(n => n.id).sort(),
@@ -147,15 +152,17 @@ const drawFromKnownCarrier = async currentModel => {
   check(`${label} native target rejects the visible Draw overlay`, true);
   // Keep the original world segments and expose them using the public camera
   // control: at the fitted zoom the legacy second point is behind Draw's hint.
-  await page.locator('houseplan-card [data-hp="zoom-out"]').click();
-  await page.waitForFunction(() => !window.__card._cameraTransition?.active && !window.__card._modeTransitionBusy);
+  for(let i=0;i<(currentModel?2:1);i++) {
+    await page.locator('houseplan-card [data-hp="zoom-out"]').click();
+    await page.waitForFunction(() => !window.__card._cameraTransition?.active && !window.__card._modeTransitionBusy);
+  }
   await settle();
   // Current first targets a known endpoint; legacy first targets the interior
   // (which requires a pending split before the first accepted candidate).
   const firstX = currentModel ? 200 : 500;
   await draw(firstX, 600); await draw(firstX, 400); await idle();
   const firstGraph = (await state()).space.plan_graph;
-  const at = (g, x, y) => g.nodes.filter(n => JSON.stringify(n.p) === JSON.stringify(['l', String(x), String(y)]));
+  const at = (g, x, y) => g.nodes.filter(n => JSON.stringify(n.p) === JSON.stringify(['l', String(x*sourceScale), String(y*sourceScale)]));
   const incident = (g, id) => g.edges.filter(e => e.from === id || e.to === id);
   const firstAnchor = at(firstGraph, currentModel ? 48 : 120, 144);
   assert.equal(firstAnchor.length, 1, `${label} first start is one shared graph node`);
@@ -234,8 +241,8 @@ try {
     await handle.waitFor(); await settle();
     const box = await handle.boundingBox(); assert.ok(box);
     const location = await handle.evaluate(h => [Number(h.getAttribute('cx')), Number(h.getAttribute('cy'))]);
-    assert.equal(location[0], 400, 'fixture selects the shared right wall');
-    const target = await nativePoint(450, location[1]);
+    assert.equal(location[0], 400*sourceScale, 'fixture selects the shared right wall');
+    const target = await nativePoint(450*sourceScale, location[1]);
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down(); await page.mouse.move(target.x, target.y, { steps: 8 }); await settle();
     assert.deepEqual(server, before, 'Resize preview does not write before release');
@@ -245,18 +252,19 @@ try {
   await drag(true);
   check('graph.resize.cancel_preserves_exact_config', server, before);
   check('graph.resize.cancel_sends_no_write', writes.length, writeCount);
-  check('graph.resize.cancel_restores_displayed_graph', (await state()).space.plan_graph, graph);
+  const originalGraph=before.spaces[0].plan_graph;
+  check('graph.resize.cancel_restores_displayed_graph', (await state()).space.plan_graph, originalGraph);
   await drag(false);
   const resized = clone(server), resizedSpace = resized.spaces[0];
   assertCurrent(resized);
   check('graph.resize.commit_writes', writes.length > writeCount);
   check('graph.resize.commit_keeps_all_node_and_edge_ids', sortedIds(resizedSpace), sortedIds(before.spaces[0]));
   check('graph.resize.shared_endpoints_move_to_target_lattice', ['b', 'c'].map(id =>
-    resizedSpace.plan_graph.nodes.find(n => n.id === id).p), [['l', '108', '24'], ['l', '108', '96']]);
+    resizedSpace.plan_graph.nodes.find(n => n.id === id).p), [24,96].map(y=>['l',String(108*sourceScale),String(y*sourceScale)]));
   check('graph.resize.unrelated_nodes_unchanged', resizedSpace.plan_graph.nodes.filter(n => !['b', 'c'].includes(n.id)),
-    graph.nodes.filter(n => !['b', 'c'].includes(n.id)));
+    originalGraph.nodes.filter(n => !['b', 'c'].includes(n.id)));
   // Content equality includes every field and array position, not object insertion order.
-  assert.deepEqual([resizedSpace.plan_graph.edges, resizedSpace.plan_graph.rooms], [graph.edges, graph.rooms]);
+  assert.deepEqual([resizedSpace.plan_graph.edges, resizedSpace.plan_graph.rooms], [originalGraph.edges, originalGraph.rooms]);
   check('graph.resize.edges_and_cycles_unchanged', true);
   check('graph.resize.untouched_neighbor_exact', resizedSpace.rooms.find(r => r.id === 'untouched'), before.spaces[0].rooms.find(r => r.id === 'untouched'));
   check('graph.resize.untouched_floor_exact', resized.spaces[1], before.spaces[1]);
