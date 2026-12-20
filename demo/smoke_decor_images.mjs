@@ -40,7 +40,10 @@ const result = await page.evaluate(async () => {
     }));
   };
 
-  const sp = c._curSpaceCfg;
+  const sp = c._serverCfg.spaces.find(space => space.id === c._space);
+  sp.coordinate_version = 1;
+  sp.cell_cm = 1;
+  c._cfgEpoch++;
   const saved = {
     decor: JSON.parse(JSON.stringify(sp.decor || [])),
     settings: JSON.parse(JSON.stringify(sp.settings || {})),

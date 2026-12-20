@@ -44,6 +44,11 @@ const result = await page.evaluate(async () => {
       && !polygon.slice(1).some((hole) => pointInRing(point, hole)));
 
   const space = card._serverCfg.spaces.find((item) => item.id === card._space);
+  space.coordinate_version = 1;
+  space.cell_cm = 1;
+  delete space.plan_graph;
+  delete space.wall_segments;
+  card._serverCfg.model_version = 10;
   space.rooms = [{
     id: 'split-source', name: 'Source', area: null,
     poly: [[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9]],

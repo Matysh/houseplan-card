@@ -60,7 +60,7 @@ const out = await page.evaluate(async () => {
 
   card._serverCfg = {
     spaces: [{
-      id: 'partition-openings', title: 'Partition openings', cell_cm: 5,
+      id: 'partition-openings', title: 'Partition openings', coordinate_version: 1, cell_cm: 1,
       view_box: [0, 0, 1, 1],
       rooms: [{
         id: 'room', name: 'Room', area: null,

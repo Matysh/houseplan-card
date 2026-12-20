@@ -20,7 +20,7 @@ try {
       const initial = door == null;
       await prepareGoldenScenario(page, { ...base, panelHost: true, projection: 'iso',
         extraOpenings: [], warmPixelRegion: undefined, showNames: false,
-        zoom: fineGrid ? 1 : initial ? 3.5 : 1.4, zoomCenter: [505 * planScale, 482 * planScale],
+        zoom: fineGrid ? 1 : initial ? 3.5 : 1.4, zoomCenter: [(initial && !fineGrid ? 320 : 505) * planScale, 482 * planScale],
         ...(back ? { rotation: 180, decorOverride: [{ id: 'rotation-witness',
           kind: 'line', x1: .13, y1: .19, x2: .26, y2: .19, width_cm: 1,
           color: '#71808c', opacity: .5 }] } : {}),

@@ -9,7 +9,7 @@ import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
 import { applyNodeMove, prepareNodeMove, structuralWallNodes } from '../test-build/wall-node-move.js';
 
 const X0 = 0.7031; // an off-grid parallel wall end (1/240 grid)
-const initial = commitWallSegmentModel({ spaces: [{ id: 'align-floor', title: 'Align', view_box: [0, 0, 1, 1],
+const initial = commitWallSegmentModel({ spaces: [{ id: 'align-floor', title: 'Align', coordinate_version: 1, cell_cm: 1, view_box: [0, 0, 1, 1],
   // An enclosing room frames the camera on the whole floor; its walls are far from every probe.
   rooms: [{ id: 'room', name: 'Room', area: null, poly: [[0.05, 0.05], [0.95, 0.05], [0.95, 0.95], [0.05, 0.95]] }],
   openings: [], partitions: [
@@ -53,7 +53,7 @@ await page.evaluate(async () => {
 });
 await page.waitForFunction(() => window.__card?._booting === false && window.__card._space === 'align-floor');
 await page.evaluate(async () => { await window.__hpTest.setMode('plan'); await window.__hpTest.setTool('draw'); });
-await page.locator('houseplan-card select[data-field="snap-step"]').selectOption('5');
+await page.locator('houseplan-card select[data-field="snap-step"]').selectOption('1');
 await page.waitForFunction(() => !window.__card._modeTransitionBusy && window.__card._tool === 'draw');
 
 const screen = p => page.evaluate(p => {

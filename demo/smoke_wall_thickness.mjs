@@ -138,10 +138,10 @@ const res = await page.evaluate(async () => {
   const sunDepth = (20) * c._gridPitch;
   const ys = sunRay ? [sunRay.a[1], sunRay.b[1]].sort((a, b) => a - b) : [];
   out.sunStartsInnerFace = !!sunRay
-    && Math.abs(sunRay.a[0] - (40 + sunDepth / 2)) < 1e-6
-    && Math.abs(sunRay.b[0] - (40 + sunDepth / 2)) < 1e-6;
+    && Math.abs(sunRay.a[0] - (200 + sunDepth / 2)) < 1e-6
+    && Math.abs(sunRay.b[0] - (200 + sunDepth / 2)) < 1e-6;
   out.sunStartsInnerCorners = !!sunRay
-    && Math.abs(ys[0] - 205) < 1e-6 && Math.abs(ys[1] - 295) < 1e-6;
+    && Math.abs(ys[0] - 1025) < 1e-6 && Math.abs(ys[1] - 1475) < 1e-6;
   await window.__hpTest.setMode('plan');
   c._tool = 'wallthick';
   await upd();

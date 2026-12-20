@@ -31,13 +31,13 @@ try {
       const v = camera.position.clone().set(x, z, y).project(camera);
       return { x: box.left + (v.x + 1) * box.width / 2, y: box.top + (1 - v.y) * box.height / 2 };
     };
-    const near = Math.sign(camera.position.x - 500);
+    const near = Math.sign(camera.position.x - 2500);
     const farRoom = near > 0 ? 'left' : 'right';
-    const faceX = 500 + near * (30 * card._gridPitch / 2);
+    const faceX = 2500 + near * (30 * card._gridPitch / 2);
     let side;
     for (const y of [280, 350, 620, 720]) {
       for (const fraction of [.55, .75, .88]) {
-        const p = point(faceX, y, height * fraction);
+        const p = point(faceX, y*5, height * fraction);
         const target = card.renderRoot.elementFromPoint(p.x, p.y);
         if (target?.closest('[data-hp-room-hit], [data-hp="room"]')?.dataset.id === farRoom) {
           side = p;
@@ -46,7 +46,7 @@ try {
       }
       if (side) break;
     }
-    return { left: point(260, 280), right: point(730, 400), top: point(500, 350), side, farRoom };
+    return { left: point(1300, 1400), right: point(3650, 2000), top: point(2500, 1750), side, farRoom };
   });
   const hover = async p => {
     await page.mouse.move(p.x, p.y);
@@ -136,7 +136,7 @@ try {
     const pick = host.pick, pointOnSection = host.pointOnSection;
     const event = { clientX: point.x, clientY: point.y, composedPath: () => [target, card._stageEl] };
     try {
-      host.pointOnSection = () => [260, 280];
+      host.pointOnSection = () => [1300, 1400];
       host.pick = () => 'stair:test';
       if (card._planGestureOwner(event).roomId !== 'left') return false;
       host.pick = () => 'd_light1';
@@ -192,7 +192,7 @@ try {
   const flatPoint = await page.evaluate(() => {
     const card = window.__card;
     const room = card.renderRoot.querySelector('[data-hp-room-hit][data-id="left"], [data-hp="room"][data-id="left"]');
-    const p = new DOMPoint(260, 280).matrixTransform(room.getScreenCTM());
+    const p = new DOMPoint(1300, 1400).matrixTransform(room.getScreenCTM());
     return { x: p.x, y: p.y };
   });
   await page.mouse.move(flatPoint.x, flatPoint.y);

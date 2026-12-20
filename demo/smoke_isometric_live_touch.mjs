@@ -260,8 +260,8 @@ const out = await page.evaluate(async () => {
     vacuumTrailCurved: (isoVacuumTrailD.match(/Q /g) || []).length === 2,
     nativeTrailSingleCoreAndProjectionParity: isoVacuumPaths.length === 1
       && !count('.vactrail .case') && isoVacuumTrailD === flatVacuumTrailD
-      && isoVacuumTrailD.startsWith('M 100 100'),
-    nativeTrailExactEndpointWithoutConnector: isoVacuumTrailD.endsWith('L 325 350')
+      && isoVacuumTrailD.startsWith('M 500 500'),
+    nativeTrailExactEndpointWithoutConnector: isoVacuumTrailD.endsWith('L 1625 1750')
       && isoVacuumTips === 0,
     // Pose-dependent clipping may change the number of surface paths, not
     // physical opening membership or any other live floor layer.

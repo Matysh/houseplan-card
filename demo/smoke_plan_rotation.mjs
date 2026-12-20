@@ -39,7 +39,7 @@ try {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(async () => {
     await window.__hpTest.setServerConfig({ spaces: [
-      { id: 'f1', title: 'Quarter turn', cell_cm: 5, view_box: [0, 0, 1, 1],
+      { id: 'f1', title: 'Quarter turn', coordinate_version: 1, cell_cm: 1, view_box: [0, 0, 1, 1],
         settings: { show_names: true, show_borders: true, fill_mode: 'none', north_deg: 0, sun_rays: true },
         rooms: [{ id: 'west', name: 'West room', poly: [[.1,.2],[.5,.2],[.5,.55],[.1,.55]] },
           { id: 'east', name: 'East room', poly: [[.5,.2],[.9,.2],[.9,.4],[.5,.4]] }],
@@ -48,7 +48,7 @@ try {
           { id: 'lock-door', type: 'door', x: .7, y: .2, angle: 0, length: .1, lock: 'lock.front_door' }],
         decor: [{ id: 'caption', kind: 'text', x: .3, y: .45, text: 'Plan text', size: .025, color: '#123456' },
           { id: 'rect', kind: 'rect', x: .65, y: .25, w: .1, h: .1, color: '#0080ff', fill: true }] },
-      { id: 'f2', title: 'Other', cell_cm: 5, settings: { show_borders: true },
+      { id: 'f2', title: 'Other', coordinate_version: 1, cell_cm: 1, settings: { show_borders: true },
         rooms: [{ id: 'other-room', name: 'Other room', poly: [[.1,.1],[.4,.1],[.4,.3],[.1,.3]] }], decor: [] }],
       markers: [{ id: 'plain', binding: 'entity:sensor.living_temp', space: 'f1', name: 'Plain', icon: 'mdi:home',
         value_badge: { enabled: true, source: { kind: 'entity_state', entity_id: 'sensor.living_temp' }, position: 'right' } },
