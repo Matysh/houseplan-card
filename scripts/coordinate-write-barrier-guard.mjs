@@ -2,6 +2,7 @@
 /** Executable inventory of every persisted config/layout coordinate writer (#291). */
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import ts from 'typescript';
 import { fileURLToPath } from 'node:url';
 
 const defaultRoot = fileURLToPath(new URL('..', import.meta.url));
@@ -17,86 +18,122 @@ const occurrences = (source, needle) => {
   }
 };
 
-const requireWindow = (errors, source, index, pattern, label, before = 650) => {
-  const window = source.slice(Math.max(0, index - before), index + 260);
-  if (!pattern.test(window)) errors.push(`${label} bypasses the canonical boundary`);
-};
+// Only statements preceding this write on its enclosing block path can prepare
+// it. Ignore sibling branches, other functions, comments and subsequent code.
+const printer = ts.createPrinter({ removeComments: true });
+const code = node => printer.printNode(ts.EmitHint.Unspecified, node, node.getSourceFile());
+
+function preparation(write) {
+  const groups = [];
+  for (let node = write; node.parent && !ts.isFunctionLike(node); node = node.parent) {
+    if (!ts.isBlock(node.parent)) continue;
+    const siblings = node.parent.statements;
+    groups.unshift(siblings.slice(0, siblings.indexOf(node)).filter(statement =>
+      ts.isVariableStatement(statement) || ts.isExpressionStatement(statement) || ts.isForOfStatement(statement)));
+  }
+  return groups.flat().map(code);
+}
+
+function inOrder(statements, ...checks) {
+  let index = 0;
+  for (const statement of statements) {
+    if (checks[index].test(statement) && ++index === checks.length) return true;
+  }
+  return false;
+}
+
+function hasFields(object, fields) {
+  return Object.entries(fields).every(([key, value]) => {
+    const matches = object.properties.filter(p => p.name?.text === key);
+    if (matches.length !== 1) return false;
+    const field = matches[0];
+    return ts.isShorthandPropertyAssignment(field) ? key === value
+      : ts.isPropertyAssignment(field) && code(field.initializer) === value;
+  });
+}
+
+function checkFrontend(root, errors) {
+  const counts = new Map();
+  function record(label, valid) {
+    counts.set(label, (counts.get(label) ?? 0) + 1);
+    if (!valid) errors.push('frontend ' + label + ' bypasses the canonical boundary');
+  }
+
+  function visit(node) {
+    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
+      if (node.expression.name.text === '_sendConfigCandidate') {
+        const args = node.arguments.map(code);
+        if (args.length === 1 && args[0] === 'candidate') {
+          record('ordinary config', true);
+        } else {
+          // #879: room discovery may attach metadata only after staging the
+          // canonical candidate. The late acknowledgement fence stays intact.
+          record('room discovery config',
+            args.join(',') === 'discoveryWrite?.config || candidate,contactLayout,acknowledgementCurrent,roomLabels'
+            && inOrder(preparation(node),
+              /^this\.host\._adoption\.stageConfigCandidate\(candidate\);$/,
+              /^const discoveryWrite = appendedPositions \? undefined : this\.roomDeviceDiscovery\?\.prepare\(candidate\);$/));
+        }
+      }
+      if (node.expression.name.text === 'setItem' && code(node.expression) === 'localStorage.setItem' && node.arguments[0]?.getText() === 'LS_KEY') {
+        record('localStorage layout', inOrder(preparation(node),
+          /^this\._layout = canonicalizeLayoutGeometry\(this\._layout\);$/));
+      }
+    }
+
+    if (ts.isPropertyAssignment(node) && node.name.text === 'type' && ts.isStringLiteralLike(node.initializer)) {
+      const payload = node.parent;
+      switch (node.initializer.text) {
+        case 'houseplan/marker/copy':
+          record('marker copy transaction', inOrder(preparation(node), /^const pos = canonicalizePosition\(/)
+            && hasFields(payload, { position: 'pos', expected_config_rev: 'm.cr', expected_layout_rev: 'm.lr' }));
+          break;
+        case 'houseplan/config/set':
+          record('config/set', inOrder(preparation(node),
+            /^const canonicalCandidate = canonicalizeConfigWrite\(candidate\);$/, /^const expectedRev = this\._cfgRev;$/)
+            && hasFields(payload, { config: 'canonicalCandidate', expected_rev: 'expectedRev' }));
+          break;
+        case 'houseplan/layout/set':
+          record('contact layout/set', inOrder(preparation(node),
+            /^const changes = \[state,[\s\S]*canonicalizePosition\(c\.placement\)/,
+            /^for \(const c of changes\)[\s\S]*layout = applyDevicePlacement\(layout, c\.deviceId, c\.placement\);/)
+            && hasFields(payload, { layout: 'layout', expected_rev: 'snapshot.rev', expected_config_rev: 'configRevision' }));
+          break;
+        case 'houseplan/layout/update':
+          record('layout/update', inOrder(preparation(node), /^const pos = canonicalizePosition\(/)
+            && hasFields(payload, { pos: 'pos' }));
+          break;
+        case 'houseplan/plan/optimize': {
+          const call = payload.parent;
+          record('Optimize transaction', ts.isCallExpression(call) && call.expression.getText() === 'sendHouseplanWrite'
+            && call.arguments[0]?.getText() === 'writeHost' && call.arguments[1] === payload
+            && inOrder(preparation(node),
+              /^const expectedConfigRev = guard\?\.source\.configRev \?\? host\._cfgRev;$/,
+              /^const expectedLayoutRev = guard\?\.source\.layoutRev \?\? host\._layoutRev;$/)
+            && hasFields(payload, { config: 'config', layout: 'layout',
+              expected_config_rev: 'expectedConfigRev', expected_layout_rev: 'expectedLayoutRev' }));
+          break;
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+
+  for (const name of ['houseplan-card.ts', 'houseplan-editor-runtime.ts', 'plan-optimize-write.ts',
+    'device-copy-editor.ts', 'device-contact-write.ts']) {
+    const source = readFileSync(resolve(root, 'src', name), 'utf8');
+    visit(ts.createSourceFile(name, source, ts.ScriptTarget.Latest, true));
+  }
+  for (const label of ['marker copy transaction', 'config/set', 'ordinary config', 'room discovery config',
+    'contact layout/set', 'layout/update', 'localStorage layout', 'Optimize transaction']) {
+    const count = counts.get(label) ?? 0;
+    if (count !== (label === 'layout/update' ? 2 : 1)) errors.push('frontend ' + label + ' writer inventory: ' + count);
+  }
+}
 
 export function checkCoordinateWriteBarriers(root = defaultRoot) {
   const errors = [];
-  // The editor implementation is a lazy chunk, but the persisted-coordinate
-  // inventory remains one logical frontend. Normalize the typed host port so
-  // the existing boundary windows keep describing the production call sites.
-  const card = readFileSync(resolve(root, 'src/houseplan-card.ts'), 'utf8');
-  const editor = readFileSync(resolve(root, 'src/houseplan-editor-runtime.ts'), 'utf8')
-    .replaceAll('this.host.', 'this.');
-  const optimize = readFileSync(resolve(root, 'src/plan-optimize-write.ts'), 'utf8')
-    .replaceAll('host.', 'this.');
-  const frontend = `${card}\n${editor}\n${optimize}`;
-  const copy = readFileSync(resolve(root, 'src/device-copy-editor.ts'), 'utf8');
-  const copyWrites = occurrences(copy, "type: 'houseplan/marker/copy'");
-  if (copyWrites.length !== 1) errors.push(`frontend marker copy writer inventory: ${copyWrites.length}`);
-  for (const index of copyWrites) requireWindow(errors, copy, index,
-    /const pos = canonicalizePosition\([\s\S]*position: pos, expected_config_rev: m\.cr, expected_layout_rev: m\.lr/,
-    'frontend marker copy transaction', 150);
-
-  const configWrites = occurrences(frontend, "type: 'houseplan/config/set'");
-  if (configWrites.length !== 1) errors.push(`frontend config writer inventory: ${configWrites.length}`);
-  for (const index of configWrites) requireWindow(
-    errors, frontend, index,
-    /const canonicalCandidate = canonicalizeConfigWrite\(candidate\);[\s\S]*const expectedRev = this\._cfgRev;[\s\S]*config: canonicalCandidate,[\s\S]*expected_rev: expectedRev/,
-    'frontend config/set', 1500,
-  );
-  // #879 adds lifecycle metadata AFTER staging the canonical geometry.
-  // Inventory this exact wrapper without accepting a new unregistered transport.
-  // #1025 adds the existing caller's optional late-ACK fence, not a transport.
-  const roomWrites = occurrences(frontend, '._sendConfigCandidate(discoveryWrite?.config || candidate,contactLayout,acknowledgementCurrent,roomLabels)');
-  const ordinaryWrites = occurrences(frontend, '._sendConfigCandidate(candidate)');
-  if (ordinaryWrites.length + roomWrites.length !== 2
-      || occurrences(frontend, '._sendConfigCandidate(').length !== 2) {
-    errors.push('frontend canonical config transport callers changed');
-  }
-  for (const index of roomWrites) requireWindow(errors, frontend, index,
-    /this\._adoption\.stageConfigCandidate\(candidate\);\s*const discoveryWrite = appendedPositions \? undefined : this\.roomDeviceDiscovery\?\.prepare\(candidate\);/,
-    'frontend room discovery config', 650);
-
-  const contacts = readFileSync(resolve(root, 'src/device-contact-write.ts'), 'utf8');
-  const groupWrites = occurrences(contacts, "type:'houseplan/layout/set'");
-  if (groupWrites.length !== 1) errors.push(`frontend contact writer inventory: ${groupWrites.length}`);
-  for (const index of groupWrites) requireWindow(errors, contacts, index,
-    /const changes=\[state,[\s\S]*canonicalizePosition\(c\.placement\)[\s\S]*layout=applyDevicePlacement\(layout,c\.deviceId,c\.placement\);[\s\S]*expected_rev:snapshot\.rev,[\s\S]*expected_config_rev:configRevision/,
-    'frontend contact layout/set', 2400);
-
-  const positionWrites = occurrences(frontend, "type: 'houseplan/layout/update'");
-  // #902: debounced label/position saves now reuse the marker point transport.
-  // Keep an exact inventory, not a range permitting another unregistered writer.
-  if (positionWrites.length !== 2) errors.push(`frontend position writer inventory: ${positionWrites.length}`);
-  for (const [ordinal, index] of positionWrites.entries()) requireWindow(
-    errors, frontend, index,
-    /const pos = canonicalizePosition\([^)]+\);[\s\S]*pos(?:[,\s}])/,
-    `frontend layout/update #${ordinal + 1}`,
-  );
-
-  const localWrites = occurrences(frontend, 'localStorage.setItem(LS_KEY');
-  if (localWrites.length !== 1) errors.push(`frontend local layout writer inventory: ${localWrites.length}`);
-  for (const index of localWrites) requireWindow(
-    errors, frontend, index,
-    /this\._layout = canonicalizeLayoutGeometry\(this\._layout\);/,
-    'frontend localStorage layout', 350,
-  );
-
-  const optimizeWrites = occurrences(frontend, "type: 'houseplan/plan/optimize'");
-  if (optimizeWrites.length !== 1) errors.push(`frontend Optimize writer inventory: ${optimizeWrites.length}`);
-  for (const index of optimizeWrites) {
-    // Read the complete registered payload, not a character budget which an
-    // optional feature capability can consume before the revision fields.
-    // The following options boundary belongs to this exact transport call.
-    const end = frontend.indexOf('\n  }, { isCurrent:', index);
-    const transaction = end < 0 ? '' : frontend.slice(Math.max(0, index - 1300), end);
-    if (!/const expectedConfigRev = guard\?\.source.configRev \?\? this\._cfgRev;[\s\S]*const expectedLayoutRev = guard\?\.source.layoutRev \?\? this\._layoutRev;[\s\S]*const response = await sendHouseplanWrite[^\n]+\(writeHost, \{[\s\S]*type: 'houseplan\/plan\/optimize',[\s\S]*config,[\s\S]*layout,[\s\S]*expected_config_rev: expectedConfigRev,[\s\S]*expected_layout_rev: expectedLayoutRev/.test(transaction)) {
-      errors.push('frontend Optimize transaction bypasses the canonical boundary');
-    }
-  }
+  checkFrontend(root, errors);
 
   const componentRoot = resolve(root, 'custom_components/houseplan');
   const pythonFiles = readdirSync(componentRoot, { recursive: true })

@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Older saved display settings are interpreted consistently in the main view and embedded cards, including while the view loads from its browser cache. [#1861](https://github.com/Matysh/houseplan-card/issues/1861)
+- The coordinate write guard now checks TypeScript blocks and request fields regardless of the distance between preparation and dispatch. [#1866](https://github.com/Matysh/houseplan-card/issues/1866)
 - Audited legacy plan formats against the published stable sequence and recorded which readers are still required for old files, hosts and upgrades. [#1860](https://github.com/Matysh/houseplan-card/issues/1860)
 - Expanded S6 runs locally outside the merge slot by default. Completed reviews requesting changes no longer appear as failed workflows. [#1830](https://github.com/Matysh/houseplan-card/issues/1830)
 - Plans from an older integration keep their correct scale in View. The editors become available after updating the House Plan integration. [#1858](https://github.com/Matysh/houseplan-card/issues/1858)

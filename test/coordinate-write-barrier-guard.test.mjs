@@ -15,7 +15,7 @@ test('all frontend and backend coordinate writers converge on one boundary (#291
   assert.deepEqual(checkCoordinateWriteBarriers(repoRoot), []);
 });
 
-test('the canonical config writer cannot drop its expected revision (#340)', () => {
+function withWriterFixture(check) {
   const fixtureRoot = mkdtempSync(join(tmpdir(), 'houseplan-config-rev-'));
   try {
     mkdirSync(resolve(fixtureRoot, 'src'), { recursive: true });
@@ -37,6 +37,41 @@ test('the canonical config writer cannot drop its expected revision (#340)', () 
       );
     }
 
+    check(fixtureRoot);
+  } finally {
+    rmSync(fixtureRoot, { recursive: true, force: true });
+  }
+}
+
+test('preparation belongs to the write path regardless of its length (#1866)', () => {
+  withWriterFixture(root => {
+    const path = resolve(root, 'src/houseplan-editor-runtime.ts');
+    const editor = readFileSync(path, 'utf8');
+    const stage = 'this.host._adoption.stageConfigCandidate(candidate);';
+    const prepare = 'const discoveryWrite = appendedPositions ? undefined : this.roomDeviceDiscovery?.prepare(candidate);';
+    const send = 'await this.host._sendConfigCandidate(discoveryWrite?.config || candidate,contactLayout,acknowledgementCurrent,roomLabels);';
+    const failure = 'frontend room discovery config bypasses the canonical boundary';
+    function check(source, expected, message) {
+      assert.notEqual(source, editor, message);
+      writeFileSync(path, source);
+      assert.deepEqual(checkCoordinateWriteBarriers(root), expected, message);
+    }
+
+    const padding = '/* ' + 'extra capability '.repeat(400) + ' */\nif (!isCurrent()) throw new Error();\n';
+    check(editor.replace(send, padding + send), [], 'long recheck before dispatch');
+    check(editor.replace(stage, '// ' + stage), [failure], 'a comment cannot stage a candidate');
+    check(editor.replace(stage, 'if (other) { ' + stage + ' }'), [failure], 'unrelated branch');
+    check(editor.replace(stage, '').replace(prepare, prepare + '\n' + stage), [failure], 'staging after discovery');
+    check(editor.replace(stage, '').replace(send, send + '\n' + stage), [failure], 'staging after dispatch');
+    check(editor.replace(send, 'await this.host._sendConfigCandidate(candidate);'), [
+      'frontend ordinary config writer inventory: 2',
+      'frontend room discovery config writer inventory: 0',
+    ], 'another ordinary write cannot replace the discovery transport');
+  });
+});
+
+test('the canonical config writer cannot drop its expected revision (#340)', () => {
+  withWriterFixture(fixtureRoot => {
     const cardPath = resolve(fixtureRoot, 'src/houseplan-card.ts');
     const productionCard = readFileSync(cardPath, 'utf8');
     const withoutRevision = productionCard
@@ -111,7 +146,5 @@ test('the canonical config writer cannot drop its expected revision (#340)', () 
     writeFileSync(radarPath, `${radar}\n# await async_save_layout_state(rt, data, layout, rev, preserve_exact=True)\n`);
     assert.ok(checkCoordinateWriteBarriers(fixtureRoot)
       .includes('backend unregistered exact layout writer: radar_websocket.py'));
-  } finally {
-    rmSync(fixtureRoot, { recursive: true, force: true });
-  }
+  });
 });
