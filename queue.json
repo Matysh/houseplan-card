@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 47016,
-  "nextTicket": 1094,
+  "revision": 47017,
+  "nextTicket": 1095,
   "nextFence": 1094,
   "tasks": {
     "934": {
@@ -7496,6 +7496,20 @@
         "status": "not-required"
       }
     },
+    "1867": {
+      "issue": 1867,
+      "track": "ship",
+      "layer": "product",
+      "branch": "codex/1867-stable-area-fixtures",
+      "materialSha": "be649c9c74dbbc513a84102fde3a2b27e65c9859",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1094,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797773452559,
+      "reviewEntry": 1
+    },
     "1868": {
       "issue": 1868,
       "branch": "issue/1868-release-return-6865449c92dc",
@@ -8475,7 +8489,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1867
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8505,6 +8521,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:7a17afb9-48c6-441d-9dba-1dfe1fc0d788": {
+      "digest": "22482b50b2764fac125676a581268c68bbdec15577d80f1e1cb598e2758ce7d9",
+      "issue": 1867,
+      "message": {
+        "kind": "queued",
+        "issue": 1867,
+        "at": 1797773452559,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "be649c9c74dbbc513a84102fde3a2b27e65c9859"
       }
     }
   },
