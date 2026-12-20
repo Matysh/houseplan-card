@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47206,
+  "revision": 47207,
   "nextTicket": 1099,
   "nextFence": 1099,
   "tasks": {
@@ -7652,7 +7652,10 @@
       "changedFiles": [
         "demo/smoke_backup_archive.mjs",
         "demo/smoke_empty_backup_import.mjs"
-      ]
+      ],
+      "automationError": "automation-error",
+      "automationSince": 1797774817607,
+      "automationDetail": "Queue remained busy; retry the same event ID"
     }
   },
   "ownerDecisions": {},
@@ -8624,6 +8627,10 @@
     },
     "finish:9406a4d9-c7b6-4530-9b96-8ab18d23e305": {
       "digest": "d346ed8cf77a660a7eef40261fa7303ad41591c20488098a999ea4062874429c",
+      "issue": 1872
+    },
+    "finish:4765cbe1-8383-4cff-b3fa-f1ff49de7447:finish:2:automation-pending": {
+      "digest": "27d41605f0f59973213e137782740eb8d19805ebd0395447c9333156f92bb770",
       "issue": 1872
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
