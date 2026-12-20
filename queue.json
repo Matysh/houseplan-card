@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46479,
+  "revision": 46480,
   "nextTicket": 1085,
   "nextFence": 1085,
   "tasks": {
@@ -8485,18 +8485,12 @@
       }
     },
     "1858": {
-      "requestId": "spec:1858:1d2b89b72dcabfcdcde8e8ee7f524e007adeb83549c39dbd91f699203dc12f59",
-      "contextDigest": "1d2b89b72dcabfcdcde8e8ee7f524e007adeb83549c39dbd91f699203dc12f59",
+      "requestId": "spec:1858:dfc4ffc809a80c13d3b393edb240692db3be284109b94b36d5971f752b4df922",
+      "contextDigest": "dfc4ffc809a80c13d3b393edb240692db3be284109b94b36d5971f752b4df922",
       "base": "7a1da0a4b13cc004fdd8acdb4faf4c81495b076a",
-      "round": 1,
-      "status": "changes_requested",
-      "updatedAt": 1797757403887,
-      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50604519113",
-      "transition": {
-        "from": "S4-spec-review",
-        "to": "S3-spec",
-        "confirmed": true
-      }
+      "round": 2,
+      "status": "pending",
+      "updatedAt": 1797757807506
     }
   },
   "reviewPublications": {
@@ -8537,6 +8531,19 @@
       "presentation": {
         "round": null,
         "occurredAt": "2026-12-20T09:04:50.045Z"
+      }
+    },
+    "spec:1858:spec:1858:dfc4ffc809a80c13d3b393edb240692db3be284109b94b36d5971f752b4df922": {
+      "issue": 1858,
+      "kind": "spec",
+      "requestId": "spec:1858:dfc4ffc809a80c13d3b393edb240692db3be284109b94b36d5971f752b4df922",
+      "materialSha": "7a1da0a4b13cc004fdd8acdb4faf4c81495b076a",
+      "expectedBase": "7a1da0a4b13cc004fdd8acdb4faf4c81495b076a",
+      "patchId": "dfc4ffc809a80c13d3b393edb240692db3be284109b94b36d5971f752b4df922",
+      "status": "pending",
+      "presentation": {
+        "round": 2,
+        "occurredAt": "2026-12-20T09:10:07.506Z"
       }
     }
   },
@@ -8714,6 +8721,10 @@
     "github:50605333623:1:completions:message:56ef0cd862fc66ae53161fcb475b8932e5b8da270e1604932a909ba2773fbb4f": {
       "digest": "c6cbe4f8eff084cf376f1c0b5fc0e51c115d4dea4d30bd4aa3fb2281c66ca64e",
       "issue": 1830
+    },
+    "github:50605837391:1:spec:1858:spec-request": {
+      "digest": "0297681a85dba9416a83bfb98e01dfbfff71981d90ab3d71378f8d0650b8c1c3",
+      "issue": 1858
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -8949,6 +8960,22 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "github:50605837391:1:spec:1858:spec-request:spec-resubmitted:1858": {
+      "digest": "0297681a85dba9416a83bfb98e01dfbfff71981d90ab3d71378f8d0650b8c1c3",
+      "issue": 1858,
+      "message": {
+        "kind": "spec-resubmitted",
+        "issue": 1858,
+        "at": 1797757807506,
+        "previousRound": 1,
+        "round": 2,
+        "requestId": "spec:1858:dfc4ffc809a80c13d3b393edb240692db3be284109b94b36d5971f752b4df922",
+        "reviewChanges": "Проверяется граница между парной загрузкой конфигурации и размещения, их независимой проекцией для View и разрешением на отправку мутаций. Использовать текущие транспортные ограничения и смену полномочий, добавив свидетельство формата нынешней принятой пары. Уделить внимание пустому плану, восстановлению соединения с тем же объектом HA, отложенной публикации и автономным хостам.\n\nЗамечание раунда 1 → временный разрыв с тем же совместимым HA только приостанавливает запись. Перед её возобновлением проверяются ревизии и содержимое принятой пары. Возврат во View и отмена буфера относятся к несовместимой или изменившейся паре и смене владельца. Зафиксированы сообщение при потере несохранённых правок и отдельный контроль краткого разрыва. Уточнены допустимый `cell_cm`, старая и смешанная конфигурации, сохранённый режим и шлюзы восстановления.",
+        "fromStatus": "S3-spec",
+        "toStatus": "S4-spec-review",
+        "transitionConfirmed": true
       }
     }
   },
