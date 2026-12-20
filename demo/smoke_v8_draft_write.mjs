@@ -1,10 +1,12 @@
 /** #314/#478: legacy drafts migrate once; current wall writes keep stable IDs. */
 import { launch, checkAll, finish } from './serve.mjs';
 
-const { page, browser } = await launch({ width: 900, height: 760 });
+const { page, browser } = await launch({ width: 1720, height: 1000 });
+await page.exposeFunction('v8NativeClick',({x,y})=>page.mouse.click(x,y));
 
 const result = await page.evaluate(async () => {
   const out = {};
+  const diagnostics = {};
   const card = window.__card;
   const clone = (value) => structuredClone(value);
   const sleep = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -12,6 +14,7 @@ const result = await page.evaluate(async () => {
   let rev = 1;
   let writes = [];
   let rejectNext = false;
+  const scale=5; // physical source projection; preserve the legacy graph model version below
   const fallback = card.hass.callWS.bind(card.hass);
   card.hass = { ...card.hass, callWS: async (message) => {
     if (message.type === 'houseplan/config/set') {
@@ -22,18 +25,19 @@ const result = await page.evaluate(async () => {
         throw error;
       }
       server = clone(message.config); rev += 1;
-      return { ok: true, rev };
+      return { ok:true,rev,config:clone(server) };
     }
-    if (message.type === 'houseplan/config/get') return { config: clone(server), rev };
+    if(message.type==='houseplan/config/get')return {config:clone(server),rev,coordinate_api:1,can_write:true,plan_graph_api:1,graph_change_api:2};
+    if (message.type==='houseplan/layout/get')return {layout:{},rev:1};
     return fallback(message);
   } };
   const current = () => ({
     model_version: 10,
     spaces: [{
-      id: 'wall-write', title: 'Wall write', cell_cm: 5, view_box: [0, 0, 1, 0.7],
+      id:'wall-write',title:'Wall write',coordinate_version:1,view_box:[0,0,scale,.7*scale],
       rooms: [], wall_segments: [], partitions: [], openings: [], wall_columns: [],
     }],
-    markers: [], settings: {},
+    markers: [], settings: { filter_seeded: true },
   });
   const reset = async (config = current()) => {
     card._saveConfigDebounced.cancel();
@@ -45,8 +49,12 @@ const result = await page.evaluate(async () => {
     card._modelCache = null; card._frame = null; card._path = [];
     card._activeWallChainId = null; card._activeWallChainPartitionIds = [];
     card._wallChainSegmentCms = []; card._wallChainRedo = [];
-    await window.__hpTest.setMode('plan'); card._tool = 'draw'; card._drawWallField = '15';
-    card.requestUpdate(); await card.updateComplete;
+    await card._loadFromServer();
+    await window.__hpTest.setMode('plan');
+    await window.__hpTest.setTool('draw');
+    card._drawWallField='15';
+    card._fitAll();
+    await window.__hpTest.settled();
   };
   const settle = async () => {
     card._saveConfigDebounced.flush();
@@ -54,38 +62,54 @@ const result = await page.evaluate(async () => {
     await card._writeChain.catch(() => undefined);
   };
   const click = async (x, y) => {
-    const stage = (card.shadowRoot || card.renderRoot).querySelector('.stage');
-    const rect = stage.getBoundingClientRect();
-    const view = card._viewOr(card._baseVb());
-    card._markupClick(new MouseEvent('click', {
-      clientX: rect.left + ((x - view.x) / view.w) * rect.width,
-      clientY: rect.top + ((y - view.y) / view.h) * rect.height,
-      bubbles: true,
-    }));
-    await card.updateComplete;
+    const root=card.renderRoot,svg=root.querySelector('svg.plan-svg');
+    const deadline=performance.now()+5000;
+    while(card._cameraTransition.active||card._modeTransitionBusy){
+      if(performance.now()>deadline)throw Error('Plan camera did not settle');
+      await new Promise(r=>requestAnimationFrame(r));
+    }
+    const mapped=new DOMPoint(x*scale,y*scale).matrixTransform(svg.getScreenCTM());
+    const hit=root.elementFromPoint(mapped.x,mapped.y);
+    if(!hit?.closest('.stage')||hit.closest('button,input,select,hp-dialog'))
+      throw Error(`Draw point outside the unobstructed scene (${mapped.x},${mapped.y}): ${hit?.localName}.${hit?.getAttribute('class')}`);
+    await window.v8NativeClick({x:mapped.x,y:mapped.y});
+    await window.__hpTest.settled();
   };
 
   const legacy = {
     model_version: 9,
     spaces: [{
-      id: 'legacy', title: 'Legacy', cell_cm: 5, view_box: [0, 0, 1, 0.7],
+      id:'legacy',title:'Legacy',coordinate_version:1,view_box:[0,0,scale,.7*scale],
       rooms: [], wall_segments: [], partitions: [],
       room_drafts: [{
-        id: 'draft', points: [[0.1, 0.1], [0.3, 0.1], [0.3, 0.3]],
+        id:'draft',points:[[.1,.1],[.3,.1],[.3,.3]].map(point=>point.map(value=>value*scale)),
         segments: [{ id: 'legacy-edge-a', cm: 21 }, { id: 'legacy-edge-b', cm: 22 }],
       }],
     }],
-    markers: [], settings: {},
+    markers: [], settings: { filter_seeded: true },
   };
   await reset(legacy);
+  await settle();
+  // A boot-time preference write may precede the editor command. Require
+  // every such receipt to carry the untouched v9 draft; grade the native
+  // Draw on the first write that actually changes topology.
+  const legacyCarrier = sp => JSON.stringify([sp.room_drafts,sp.rooms,sp.partitions,sp.wall_segments,sp.plan_graph]);
+  const initialCarrier = legacyCarrier(legacy.spaces[0]);
+  const stableAtOpen = legacyCarrier(card._serverCfg.spaces[0]) === initialCarrier
+    && card._serverCfg.model_version === 9
+    && writes.every(write=>write.model_version===9&&legacyCarrier(write.spaces[0])===initialCarrier);
+  const bootWrites = writes.length;
   await click(500, 500); await click(700, 500); await settle();
   const migrated = card._serverCfg.spaces[0];
+  diagnostics.firstWrite={stableAtOpen,bootWrites,version:card._serverCfg.model_version,writes:writes.map(w=>w.model_version),
+    hasDraft:'room_drafts' in migrated,edges:migrated.plan_graph?.edges.length,
+    partitions:migrated.partitions.map(p=>[p.id,p.cm])};
   // This stays a real v9 Draw write. Do not pre-migrate this seed: the absence
   // of legacy room_drafts must be proved in the actual live AND wire bodies.
-  out.legacyDraftMigratesOnce = card._serverCfg.model_version === 11
+  out.legacyDraftMigratesOnce = stableAtOpen && card._serverCfg.model_version === 11
     && !('room_drafts' in migrated)
-    && writes.length === 1 && writes[0].model_version === 11
-    && !('room_drafts' in writes[0].spaces[0])
+    && writes.length === bootWrites + 1 && writes[bootWrites].model_version === 11
+    && !('room_drafts' in writes[bootWrites].spaces[0])
     && migrated.plan_graph?.edges.length === 3
     && migrated.partitions.some((item) => item.id === 'legacy-edge-a' && item.cm === 21)
     && migrated.partitions.some((item) => item.id === 'legacy-edge-b' && item.cm === 22)
@@ -107,11 +131,13 @@ const result = await page.evaluate(async () => {
     && server.spaces[0].partitions[0].id === firstId;
 
   await reset();
-  for (const point of [[100, 100], [300, 100], [300, 300], [100, 300], [100, 100]]) {
+  for (const point of [[200, 200], [400, 200], [400, 400], [200, 400], [200, 200]]) {
     await click(...point); await settle();
   }
   out.closeOffersRoomAfterPersistedTerminalWall = !!card._roomDialog
     && card._curSpaceCfg.partitions.length === 4;
+  diagnostics.roomBeforeSave={dialog:!!card._roomDialog,batch:card._wallFaceBatch?.candidates.length??0,
+    partitions:card._curSpaceCfg.partitions?.length,path:card._path};
   card._nameSel = 'Persisted room'; card._saveRoom(); await settle();
   await card._reloadConfigOnly(true);
   out.roomSurvivesReloadWithoutCarrierDebris = card._serverCfg.spaces[0].rooms
@@ -120,11 +146,18 @@ const result = await page.evaluate(async () => {
     && !('room_drafts' in card._serverCfg.spaces[0]);
 
   await reset();
-  await click(100, 100); rejectNext = true; await click(300, 100); await settle();
-  out.rejectedWriteRollsBackOptimisticWall = !card._serverCfg.spaces[0].partitions.length
+  await click(100, 100);
+  const beforeRejection = writes.length;
+  rejectNext = true; await click(300, 100); await settle();
+  out.rejectedWriteRollsBackOptimisticWall = !rejectNext
+    && writes.length === beforeRejection + 1 && writes[beforeRejection].spaces[0].partitions.length === 1
+    && !server.spaces[0].partitions.length && !card._serverCfg.spaces[0].partitions.length
     && card._path.length === 0 && card._activeWallChainPartitionIds.length === 0
     && card._pendingPhysicalWrites.size === 0;
-  return out;
+  diagnostics.rejection={partitions:card._serverCfg.spaces[0].partitions.length,writes:writes.length,
+    path:card._path.length,chain:card._activeWallChainPartitionIds.length,pending:card._pendingPhysicalWrites.size};
+  return {out,diagnostics};
 });
 
-await finish(browser, checkAll(result));
+checkAll(result.out);
+await finish(browser, result);
