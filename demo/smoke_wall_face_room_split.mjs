@@ -8,10 +8,17 @@ import { ordinaryRoomWriteReply } from './helpers/room-write-python.mjs';
 import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
 import { setWallThickness } from '../test-build/wall-thickness.js';
 import { polygonArea, distToSegment } from '../test-build/logic.js';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
+import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 import { checkReferences, checkWallKeys, checkMixedRoleRecords,
   checkHiddenObstacles, checkPhysicalGeometry } from '../scripts/model-invariants.mjs';
 
 const fixture = JSON.parse(readFileSync(new URL('../test/fixtures/874-room-closure.json', import.meta.url)));
+const sourceScale=1.5, physical=point=>point.map(value=>value*sourceScale);
+// Current Draw measures the 1 cm step along the existing carrier, whose
+// western endpoint is at -130.5 cm after migration. Choose the integer
+// 175 cm offset near the former 45 cm cut, not the midpoint between steps.
+const cutX = (Math.min(fixture.oldWall.a[0],fixture.oldWall.b[0])*sourceScale*240 + 175) / 240;
 function seed({ added = false, duplicate = false, oldCm = 25, newCm = 15, opening = false, unrelated = false } = {}) {
   const rooms = [{ id: 'parent', name: 'Parent', area: 'synthetic-parent',
     settings: { name_size: 1.2 }, poly: fixture.parent },
@@ -22,7 +29,7 @@ function seed({ added = false, duplicate = false, oldCm = 25, newCm = 15, openin
   });
   const old = { ...fixture.oldWall, cm: oldCm }, fresh = { ...fixture.addedWall, cm: newCm };
   const openingX = opening === 'residual' ? -.2 : .5;
-  const config = commitWallSegmentModel({ settings: {}, markers: [{ id: 'virtual-parent', binding: 'virtual', room_id: 'parent',
+  const legacy = commitWallSegmentModel({ settings: {filter_seeded:true}, markers: [{ id: 'virtual-parent', binding: 'virtual', room_id: 'parent',
     name: 'Synthetic marker', space: 'closure', x: -.5, y: -2 }], spaces: [{
     id: 'closure', title: 'Closure', cell_cm: 1.5, view_box: [-3.2, -3, 4.8, 4.5],
     rooms, walls, partitions: [...added ? [old, fresh] : [old],
@@ -33,6 +40,7 @@ function seed({ added = false, duplicate = false, oldCm = 25, newCm = 15, openin
       contact: 'binary_sensor.synthetic', future_field: { keep: true } }] : [],
   }, { id: 'other-floor', title: 'Other', cell_cm: 8, view_box: [0, 0, 1, 1], rooms: [], wall_segments: [],
     partitions: [{ id: 'unrelated', a: [0, 0], b: [1, 0], cm: 15 }] }] }).config;
+  const config=structuredClone(projectViewPlanPair(legacy,{}).config);
   if (duplicate) config.spaces[0].wall_segments.push(structuredClone(config.spaces[0].wall_segments[0]));
   return config;
 }
@@ -46,10 +54,11 @@ async function scenario(name, config, body) {
   lastBrowser = browser;
   page.setDefaultTimeout(10000);
   try {
+    await prepareDesktopControls(page);
     await page.exposeFunction('__validateClosureWrite', ordinaryRoomWriteReply);
     await page.evaluate(async config => {
       await window.__hpTest.setServerConfig(config);
-      await window.__hpTest.setLayout({ 'virtual-parent': { s: 'closure', x: -.5, y: -2 } });
+      await window.__hpTest.setLayout({ 'virtual-parent': { s: 'closure', x: -.75, y: -3 } });
       await window.__hpTest.switchSpace('closure');
       await window.__hpTest.setMode('plan');
       await window.__hpTest.setTool('draw');
@@ -68,7 +77,7 @@ async function scenario(name, config, body) {
             state.saved = structuredClone(response.config); state.rev = response.rev;
             return response;
           }
-          return { config: structuredClone(state.saved), rev: state.rev, can_write: true, plan_graph_api: 1 };
+          return { config: structuredClone(state.saved), rev: state.rev, can_write: true, plan_graph_api: 1, coordinate_api: 1 };
         }
         if (message.type !== 'houseplan/config/set') return fallback(message);
         if (state.rejectNext) {
@@ -83,7 +92,7 @@ async function scenario(name, config, body) {
         }
         catch (error) { state.rejected++; throw error; }
         state.writes++;
-        return { ok: true, rev: ++state.rev };
+        return { ok: true, rev: ++state.rev, config: structuredClone(state.saved) };
       } };
       window.__closureSmoke = state;
     }, config);
@@ -100,16 +109,19 @@ async function scenario(name, config, body) {
 }
 async function click(page, point) {
   const screen = await page.evaluate(point => {
-    const card = window.__card, rect = card.renderRoot.querySelector('.stage').getBoundingClientRect(), view = card._view;
-    return { x: rect.left + (point[0] * 1000 - view.x) / view.w * rect.width,
-      y: rect.top + (point[1] * 1000 - view.y) / view.h * rect.height };
-  }, point);
+    const root=window.__card.renderRoot,svg=root.querySelector('svg.plan-svg');
+    const p=new DOMPoint(point[0]*1000,point[1]*1000).matrixTransform(svg.getScreenCTM());
+    const hit=root.elementFromPoint(p.x,p.y);
+    if(!hit?.closest('.stage')||hit.closest('button,input,select,hp-dialog'))
+      throw Error(`Closure point was blocked: ${hit?.localName}.${hit?.getAttribute('class')}`);
+    return { x:p.x, y:p.y };
+  }, physical(point));
   await page.mouse.click(screen.x, screen.y);
   await page.evaluate(() => window.__hpTest.settled());
 }
 async function draw(page) {
-  await click(page, fixture.addedWall.a);
-  await click(page, fixture.addedWall.b);
+  await click(page, [cutX/sourceScale,fixture.addedWall.a[1]]);
+  await click(page, [cutX/sourceScale,fixture.addedWall.b[1]]);
   await settle(page);
 }
 const dialog = page => page.locator('[data-hp="dialog"][data-kind="room"]');
@@ -145,13 +157,14 @@ await scenario('Native reported drawing and Undo Redo', seed(), async page => {
     ...checkWallKeys(after.config), ...checkMixedRoleRecords(after.config),
     ...checkHiddenObstacles(after.config), ...checkPhysicalGeometry(after.config)];
   if (violations.length) console.error('Model invariants after native Save', violations);
+  console.log('Native cut walls in the actual persisted graph:', JSON.stringify(space.wall_segments.filter(w=>w.cm===15)));
   const covers = (w, a, b) => {
     const dx = w.b[0] - w.a[0], dy = w.b[1] - w.a[1];
     return [a, b].every(p => Math.abs((p[0] - w.a[0]) * dy - (p[1] - w.a[1]) * dx) < 1e-8);
   };
   const out = {
     smallerRoomCreated: !!child && space.rooms.length === 3 && polygonArea(parent.poly) > polygonArea(child.poly),
-    areaConserved: !!child && Math.abs(polygonArea(parent.poly) + polygonArea(child.poly) - polygonArea(fixture.parent)) < 1e-8,
+    areaConserved: !!child && Math.abs(polygonArea(parent.poly) + polygonArea(child.poly) - polygonArea(fixture.parent.map(physical))) < 1e-8,
     parentBindingRetained: parent.area === 'synthetic-parent'
       && equal(parent.settings, before.config.spaces[0].rooms.find(r => r.id === 'parent').settings),
     positionsAndOtherFloorRetained: equal(after.layout, before.layout) && equal(after.config.markers, before.config.markers)
@@ -163,8 +176,8 @@ await scenario('Native reported drawing and Undo Redo', seed(), async page => {
         distToSegment(p, [...a, ...old[(i + 1) % old.length]]) < 1e-9))
         && old.every(p => next.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-9));
     })(),
-    originalCarrier25cm: space.wall_segments.some(w => covers(w, fixture.oldWall.a, fixture.oldWall.b) && w.cm === 25),
-    newCut15cm: space.wall_segments.some(w => Math.abs(w.a[0] - .125) < 1e-8 && Math.abs(w.b[0] - .125) < 1e-8 && w.cm === 15),
+    originalCarrier25cm: space.wall_segments.some(w => covers(w, physical(fixture.oldWall.a), physical(fixture.oldWall.b)) && w.cm === 25),
+    newCut15cm: space.wall_segments.some(w => Math.abs(w.a[0] - cutX) < 1e-8 && Math.abs(w.b[0] - cutX) < 1e-8 && w.cm === 15),
     residualCarrierRetained: (space.partitions || []).some(w => w.id === 'old-carrier' && w.cm === 25),
     savedOnceAndAtomicHistory: after.server.writes === before.server.writes + 1 && after.history === before.history + 1,
     canonicalIdsValid: validIds(space), dialogClosed: !after.dialog && !after.batch,
@@ -206,10 +219,10 @@ for (const [cm, newCm] of [[0, 15], [25, 15], [25, 0]]) await scenario(`Existing
   await save(page);
   const after = await snapshot(page), space = after.config.spaces[0];
   return { created: space.rooms.length === 3 && !after.dialog,
-    sourceCmPreserved: space.wall_segments.some(w => w.cm === cm && Math.abs(w.a[1] - fixture.oldWall.a[1]) < 1e-8
-      && Math.abs(w.b[1] - fixture.oldWall.a[1]) < 1e-8 && w.a[0] >= .12 && w.b[0] >= .12),
-    cutCmPreserved: space.wall_segments.some(w => w.cm === newCm && Math.abs(w.a[0] - fixture.addedWall.a[0]) < 1e-8
-      && Math.abs(w.b[0] - fixture.addedWall.a[0]) < 1e-8),
+    sourceCmPreserved: space.wall_segments.some(w => w.cm === cm && Math.abs(w.a[1] - fixture.oldWall.a[1]*sourceScale) < 1e-8
+      && Math.abs(w.b[1] - fixture.oldWall.a[1]*sourceScale) < 1e-8 && w.a[0] >= .12*sourceScale && w.b[0] >= .12*sourceScale),
+    cutCmPreserved: space.wall_segments.some(w => w.cm === newCm && Math.abs(w.a[0] - fixture.addedWall.a[0]*sourceScale) < 1e-8
+      && Math.abs(w.b[0] - fixture.addedWall.a[0]*sourceScale) < 1e-8),
     identitiesValid: validIds(space) };
 });
 
@@ -297,7 +310,7 @@ await scenario('Residual opening remains on its original carrier', seed({ added:
 await scenario('Stale proposal refuses changed geometry', seed({ added: true }), async page => {
   await click(page, [.5, -.8]);
   const changed = (await snapshot(page)).config;
-  changed.spaces[0].partitions.push({ id: 'changed-while-naming', a: [-2, -2], b: [-1, -2], cm: 15 });
+  changed.spaces[0].partitions.push({ id: 'changed-while-naming', a: physical([-2, -2]), b: physical([-1, -2]), cm: 15 });
   await page.evaluate(config => { window.__closureSmoke.external = true; return window.__hpTest.setServerConfig(config); }, changed);
   await settle(page);
   const before = await snapshot(page);
@@ -312,10 +325,10 @@ await scenario('Apply-time stale geometry race refuses before mutation', seed({ 
   await click(page, [.5, -.8]);
   // Unlike the preceding public reload, this negative probe retains the live
   // form to witness the TOCTOU barrier independently of reload cancellation.
-  await page.evaluate(() => {
-    window.__card._curSpaceCfg.partitions.push({ id: 'injected-race', a: [-2, -2], b: [-1, -2], cm: 15 }); // private-ok: fault injection retains an old proposal while changing its geometry; no happy-path UI is bypassed.
+  await page.evaluate(({a,b}) => {
+    window.__card._curSpaceCfg.partitions.push({ id: 'injected-race', a, b, cm: 15 }); // private-ok: fault injection retains an old proposal while changing its geometry; no happy-path UI is bypassed.
     window.__card._cfgEpoch++; // private-ok: make the injected changed geometry visible to the normal model getter, without replacing the proposal.
-  });
+  },{a:physical([-2,-2]),b:physical([-1,-2])});
   const before = await snapshot(page);
   await save(page);
   const after = await snapshot(page);

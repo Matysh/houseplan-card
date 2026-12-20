@@ -3,7 +3,9 @@ import { launch, check, finish } from './serve.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { currentGraphFixture } from './helpers/graph-fixture.mjs';
 import { ordinaryRoomWriteReply } from './helpers/room-write-python.mjs';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
+const sourceScale=8;
 const point = (x, y) => [x / 240, y / 240];
 const partition = (id, x1, y1, x2, y2, cm) => ({
   id, a: point(x1, y1), b: point(x2, y2), cm,
@@ -106,7 +108,7 @@ async function scenario(name, config, body) {
       card.hass = { ...card.hass, callWS: async (message) => {
         if (message.type === 'houseplan/config/get') {
           state.reads++;
-          return { config: structuredClone(state.saved), rev: state.revision, can_write: true, plan_graph_api: 1 };
+          return { config: structuredClone(state.saved), rev: state.revision, can_write: true, plan_graph_api: 1, coordinate_api: 1 };
         }
         if (message.type !== 'houseplan/config/set') return fallback(message);
         let candidate = structuredClone(message.config);
@@ -119,10 +121,10 @@ async function scenario(name, config, body) {
         catch (error) { state.rejected.push({ code: 'invalid_format', message: error.message }); throw error; }
         state.saved = candidate;
         state.accepted.push(candidate);
-        return { ok: true, rev: ++state.revision };
+        return { ok: true, rev: ++state.revision, config: structuredClone(candidate) };
       } };
       window.__lineageSmoke = state;
-    }, config);
+    }, structuredClone(projectViewPlanPair(config,{}).config));
     const output = await body(page);
     results[name] = output;
     for (const [key, value] of Object.entries(output)) check(`${name}: ${key}`, value);
@@ -144,13 +146,13 @@ async function scenario(name, config, body) {
 async function clickPoint(page, x, y, face = false) {
   if (face) await page.evaluate(() => window.__hpTest.setTool('select'));
   const screen = await page.evaluate(([x, y]) => {
-    const rect = window.__card.renderRoot.querySelector('.stage').getBoundingClientRect();
-    const view = window.__card._view;
-    return {
-      x: rect.left + (x / 240 * 1000 - view.x) / view.w * rect.width,
-      y: rect.top + (y / 240 * 1000 - view.y) / view.h * rect.height,
-    };
-  }, [x, y]);
+    const root=window.__card.renderRoot,svg=root.querySelector('svg.plan-svg');
+    const p=new DOMPoint(x/240*1000,y/240*1000).matrixTransform(svg.getScreenCTM());
+    const hit=root.elementFromPoint(p.x,p.y);
+    if(!hit?.closest('.stage')||hit.closest('button,input,select,hp-dialog'))
+      throw Error(`Closure point was blocked: ${hit?.localName}.${hit?.getAttribute('class')}`);
+    return {x:p.x,y:p.y};
+  }, [x*sourceScale, y*sourceScale]);
   await page.mouse.click(screen.x, screen.y);
   await page.evaluate(() => window.__hpTest.settled());
 }
@@ -209,15 +211,16 @@ await scenario('Garderoba without workaround', garderoba(), async (page) => {
   const space = after.config.spaces[0];
   const created = space.rooms.find((item) => item.name === 'Garderoba');
   const residuals = (space.partitions || []).filter((item) => (
-    Math.abs(item.a[0] * 240 - 74) < 1e-6 && Math.abs(item.b[0] * 240 - 74) < 1e-6
-  ));
+    Math.abs(item.a[0] * 240 - 74*sourceScale) < 1e-6 && Math.abs(item.b[0] * 240 - 74*sourceScale) < 1e-6
+  )).sort((a,b)=>a.a[1]-b.a[1]);
+  const expectedEndsCm=[[90,112],[133,200]].map(pair=>pair.map(value=>value*sourceScale));
   const out = {
     roomCreated: !!created && space.rooms.length === before.config.spaces[0].rooms.length + 1,
     actualConfigSaved: after.server.accepted.length === before.server.accepted.length + 1
       && !!created && equal(geometry(after.server.saved), geometry(after.config)),
     twoOriginalContinuations: residuals.length === 2
-      && residuals.every((item) => item.cm === 25)
-      && equal(residuals.map((item) => [item.a[1] * 240, item.b[1] * 240].map(Math.round)).sort((a, b) => a[0] - b[0]), [[90, 112], [133, 200]]),
+      && residuals.every((item,i) => item.cm === 25 && [item.a[1],item.b[1]].every(
+        (value,j)=>Math.abs(value*240-expectedEndsCm[i][j])<1e-6)),
     roomThicknessPreserved: !!created && equal(created.wall_ids.map((id) => space.wall_segments.find((item) => item.id === id).cm).sort((a, b) => a - b), [15, 15, 15, 25]),
     neighboursAndOtherFloorUnchanged: equal(space.rooms.find((item) => item.id === 'neighbour'), before.config.spaces[0].rooms[0])
       && equal(after.config.spaces[1], before.config.spaces[1]),
