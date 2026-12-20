@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46639,
+  "revision": 46640,
   "nextTicket": 1088,
   "nextFence": 1088,
   "tasks": {
@@ -8751,6 +8751,10 @@
       "digest": "95284edb49fdf9da16bffe75ac62cc490b2984279e5395caac500637243f1cfd",
       "issue": 1860
     },
+    "github:50609466103:1:completions:message:6f2649b520bd0a43979cc2c3986de96ae12cb557e0df07740cdf58605b95ed26": {
+      "digest": "fff3398cb0b29e4ccf5e72af7b209dea4fe386a6854a8d3a50369d9ac7bfb07c",
+      "issue": 1860
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8913,7 +8917,8 @@
         "reviewChanges": "Аудит фиксирует 28 существующих правил + 6 отдельно проверенных границ, 932 точных совпадения исходного сканера и 125 published stable до v2.1.3. Сверены релизы и commit ancestry замен. Принимаемые форматы и код продукта не менялись. В реестре отдельно описаны производитель, входы, потребители, значения/отсутствие, доказательство или пробел, срок и условие снятия; дата не даёт разрешения на удаление. Кандидат — только дублирующее TS-удаление obsolete segments после недостающего теста, без изменения Optimize и текущих стен. Исходная версия coordinate 1 на момент аудита не выпущена в stable; выделены действующий compatible-выход конвертеров и старый View. Риски для ревью: не смешать Store, portable/house/ZIP и coordinate versions; различить неисполняемый исторический код и действующий ingress. Локально в WSL: 6 тестов аудита, 41 адресный Node-тест (профили/карточка/координаты View/кэш/выход конвертера), 501 pytest (миграции, геометрия, HA Store, portable import/export и архивы); проверка точного инвентаря PASS. Оформление и выборка S6 — штатно; без релиза.",
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
-        "transitionConfirmed": true
+        "transitionConfirmed": true,
+        "delivered": true
       }
     }
   },
