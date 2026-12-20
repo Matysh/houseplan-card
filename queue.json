@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 46503,
-  "nextTicket": 1085,
+  "revision": 46504,
+  "nextTicket": 1086,
   "nextFence": 1085,
   "tasks": {
     "934": {
@@ -6715,14 +6715,14 @@
       "track": "ask",
       "layer": "infra",
       "branch": "codex/1830-local-expanded-s6",
-      "materialSha": "650614ddf84c0a0618ad7a65e7751521a352765a",
+      "materialSha": "6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1084,
-      "queued": false,
+      "ticket": 1085,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797757457685,
-      "reviewEntry": 3,
+      "readyAt": 1797758019429,
+      "reviewEntry": 4,
       "patchId": "60471346570dfadeb460a2399490769e7293a7c2",
       "changedFiles": [
         ".github/workflows/process-next-review.yml",
@@ -6768,20 +6768,6 @@
         "failures": []
       },
       "reviewRound": null,
-      "reviewRequest": "review:1830:3:60471346570dfadeb460a2399490769e7293a7c2:7a1da0a4b13cc004fdd8acdb4faf4c81495b076a",
-      "reviewMaterial": {
-        "materialSha": "650614ddf84c0a0618ad7a65e7751521a352765a",
-        "expectedBase": "7a1da0a4b13cc004fdd8acdb4faf4c81495b076a",
-        "patchId": "60471346570dfadeb460a2399490769e7293a7c2"
-      },
-      "reviewRetry": {
-        "requestId": "review:1830:3:60471346570dfadeb460a2399490769e7293a7c2:7a1da0a4b13cc004fdd8acdb4faf4c81495b076a",
-        "eventId": "github:50605333623:1:tick:0:review-retry",
-        "at": 1797757511469,
-        "runId": null,
-        "runAttempt": null
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1830:3:60471346570dfadeb460a2399490769e7293a7c2:7a1da0a4b13cc004fdd8acdb4faf4c81495b076a",
         "at": 1797757847781
@@ -8539,7 +8525,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1830
+  ],
   "active": null,
   "events": {
     "github:50602174729:1:label:spec-request": {
@@ -8977,6 +8965,29 @@
         "toStatus": "S4-spec-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:96e985bd-7e21-4b29-9438-da3c26eb21cc": {
+      "digest": "2eff9999582b989efed4de87590fd4e4eb457ba408f70e239bfc0816e56084fa",
+      "issue": 1830,
+      "message": {
+        "kind": "queued",
+        "issue": 1830,
+        "at": 1797758019429,
+        "entry": 4,
+        "track": "ask",
+        "layer": "infra",
+        "materialSha": "6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
+        "evidence": {
+          "id": "20261220T090434782-38ab8f67",
+          "name": "Тесты для задачи #1830 (перед ревью)",
+          "reportPath": "/home/sergey/hp-set-1830/.git/process-next/runs/20261220T090434782-38ab8f67/report.json",
+          "materialSha": "650614ddf84c0a0618ad7a65e7751521a352765a",
+          "status": "passed",
+          "finishedAt": "2026-12-20T09:04:39.539Z",
+          "execution": "wsl",
+          "failures": []
+        }
       }
     }
   },
