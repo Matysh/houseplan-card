@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 47395,
-  "nextTicket": 1105,
+  "revision": 47396,
+  "nextTicket": 1106,
   "nextFence": 1102,
   "tasks": {
     "934": {
@@ -7758,6 +7758,20 @@
       "status": "S6-in-progress",
       "readyAt": 1797776246296,
       "reviewEntry": 1
+    },
+    "1878": {
+      "issue": 1878,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1878-opening-and-corpus-smoke-fixtures",
+      "materialSha": "603727629436e98b1117f385f21100f0865da24e",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1105,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797776718699,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8708,7 +8722,8 @@
   "waiting": [
     1875,
     1873,
-    1877
+    1877,
+    1878
   ],
   "active": {
     "issue": 1876,
@@ -8979,6 +8994,19 @@
         "track": "show",
         "layer": "product",
         "materialSha": "4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c"
+      }
+    },
+    "finish:4d9c859d-1684-4445-85e4-7643b35c1e51": {
+      "digest": "fe355ccb22933deeaae456f52c4592365f5cdd1cb534c2b8e1d75495a8d5e3ff",
+      "issue": 1878,
+      "message": {
+        "kind": "queued",
+        "issue": 1878,
+        "at": 1797776718699,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "603727629436e98b1117f385f21100f0865da24e"
       }
     }
   },
