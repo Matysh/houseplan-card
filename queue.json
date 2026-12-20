@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 46640,
-  "nextTicket": 1088,
+  "revision": 46641,
+  "nextTicket": 1089,
   "nextFence": 1088,
   "tasks": {
     "934": {
@@ -7513,14 +7513,14 @@
       "track": "ask",
       "layer": "product",
       "branch": "fix/1858-coordinate-write-admission",
-      "materialSha": "0ff68b721e8243e15ffeeb8aa0dfac936c9af52c",
+      "materialSha": "bb7abb226f8c69831b8a9f98368a2a4b63a7122e",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1086,
-      "queued": false,
+      "ticket": 1088,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797758998738,
-      "reviewEntry": 1,
+      "readyAt": 1797760298557,
+      "reviewEntry": 2,
       "patchId": "4254fc02dc15e8ea0d5eba78586ef9b227c5d190",
       "changedFiles": [
         "demo/smoke_led_strip_glow.mjs",
@@ -7567,20 +7567,6 @@
         "failures": []
       },
       "reviewRound": 1,
-      "reviewRequest": "review:1858:1:4254fc02dc15e8ea0d5eba78586ef9b227c5d190:6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
-      "reviewMaterial": {
-        "materialSha": "0ff68b721e8243e15ffeeb8aa0dfac936c9af52c",
-        "expectedBase": "6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
-        "patchId": "4254fc02dc15e8ea0d5eba78586ef9b227c5d190"
-      },
-      "reviewRetry": {
-        "requestId": "review:1858:1:4254fc02dc15e8ea0d5eba78586ef9b227c5d190:6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
-        "eventId": "github:50608347395:1:tick:0:review-retry",
-        "at": 1797759361493,
-        "runId": null,
-        "runAttempt": null
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1858:1:4254fc02dc15e8ea0d5eba78586ef9b227c5d190:6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
         "at": 1797759965244
@@ -8604,7 +8590,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1858
+  ],
   "active": {
     "issue": 1860,
     "worker": "github-coordinator",
@@ -8919,6 +8907,29 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:d8330ade-0ac6-4434-b3ea-b0de98799803": {
+      "digest": "149bdbdbe5d3527f5df2026addddfb2ce2b5a6109cfa30f4dc02132e406b10ae",
+      "issue": 1858,
+      "message": {
+        "kind": "queued",
+        "issue": 1858,
+        "at": 1797760298557,
+        "entry": 2,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "bb7abb226f8c69831b8a9f98368a2a4b63a7122e",
+        "evidence": {
+          "id": "20261220T093029648-0f1af8c4",
+          "name": "Тесты для задачи #1858 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1858-coordinate-admission/.git/process-next/runs/20261220T093029648-0f1af8c4/report.json",
+          "materialSha": "0ff68b721e8243e15ffeeb8aa0dfac936c9af52c",
+          "status": "passed",
+          "finishedAt": "2026-12-20T09:35:29.478Z",
+          "execution": "wsl",
+          "failures": []
+        }
       }
     }
   },
