@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48065,
+  "revision": 48066,
   "nextTicket": 1119,
   "nextFence": 1118,
   "tasks": {
@@ -7727,7 +7727,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "3ac22fd8c1587751110a8c33f23591afaf5a5092"
       }
     },
     "1878": {
