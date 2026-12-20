@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47863,
+  "revision": 47864,
   "nextTicket": 1116,
   "nextFence": 1113,
   "tasks": {
@@ -7912,7 +7912,17 @@
       "patchId": "e34dfc91f8c45e44532c5017c9237053e8250c2a",
       "changedFiles": [
         "demo/smoke_device_contact_zoom.mjs"
-      ]
+      ],
+      "reason": "s6-expanded-invalid-proof",
+      "notice": {
+        "key": "1:s6-expanded-invalid-proof",
+        "reason": "s6-expanded-invalid-proof",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1797781411546,
+        "entry": 1,
+        "eventId": "finish:ea766bcf-6bc5-4418-9246-0253a164d7a9:finish:2:return:return:1885"
+      }
     }
   },
   "ownerDecisions": {},
@@ -8865,18 +8875,7 @@
     1877,
     1882
   ],
-  "active": {
-    "issue": 1885,
-    "worker": "finish",
-    "token": "1112:finish:fd9201e8-d962-499a-8947-ccd3a73b3da4:finish:1:admit",
-    "fence": 1112,
-    "materialSha": "d826a86eb3f6e379187f4826d5b93ad06c76f786",
-    "expectedBase": "8487a990dfd901586f5d4721bf8433e7e682b354",
-    "phase": "testing",
-    "admittedAt": 1797781372965,
-    "expiresAt": 1797781705842,
-    "patchId": "e34dfc91f8c45e44532c5017c9237053e8250c2a"
-  },
+  "active": null,
   "events": {
     "finish:c1dca420-2cbf-4fb0-a795-a6cc649ace3e:finish:1:synchronized": {
       "digest": "0c8970f9d926a700d7043af0f48f92ca4e79f0f1950618463e3d49a08b9ea8b5",
@@ -8996,6 +8995,10 @@
     },
     "finish:ea766bcf-6bc5-4418-9246-0253a164d7a9:finish:1:synchronized": {
       "digest": "3db4504ff5979b0d87d4d409248cd85618ac77e506b6b34dbf3348079b343d22",
+      "issue": 1885
+    },
+    "finish:ea766bcf-6bc5-4418-9246-0253a164d7a9:finish:2:return": {
+      "digest": "c7861bd245d36b1d3a98f50289760150da9c43385d3809e6211b79830cdd3212",
       "issue": 1885
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -9265,6 +9268,25 @@
         "layer": "product",
         "materialSha": "57de06afa64d29d38b1d6c9063026f9aef33e9c4",
         "phase": "sync"
+      }
+    },
+    "finish:ea766bcf-6bc5-4418-9246-0253a164d7a9:finish:2:return:return:1885": {
+      "digest": "c7861bd245d36b1d3a98f50289760150da9c43385d3809e6211b79830cdd3212",
+      "issue": 1885,
+      "message": {
+        "kind": "return",
+        "issue": 1885,
+        "at": 1797781411546,
+        "entry": 1,
+        "notice": {
+          "key": "1:s6-expanded-invalid-proof",
+          "reason": "s6-expanded-invalid-proof",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1797781411546,
+          "entry": 1,
+          "eventId": "finish:ea766bcf-6bc5-4418-9246-0253a164d7a9:finish:2:return:return:1885"
+        }
       }
     }
   },
