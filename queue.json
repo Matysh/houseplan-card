@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 45705,
+  "revision": 45706,
   "nextTicket": 1070,
   "nextFence": 1070,
   "tasks": {
@@ -7437,11 +7437,9 @@
       "completion": {
         "labels": true,
         "milestone": true,
-        "comment": false,
-        "status": "pending",
-        "errors": {
-          "comment": "GitHub GET failed (503)"
-        },
+        "comment": true,
+        "status": "complete",
+        "errors": {},
         "labelsFrom": "S7-code-review",
         "removedToRelease": false,
         "milestoneTarget": {
@@ -7449,16 +7447,12 @@
           "cycleMilestone": 24
         },
         "milestoneTitle": "2.2.0",
-        "commentCurrent": false,
-        "pendingComment": {
-          "marker": "<!-- process-next-task-merged:1850:4e39507445a043baeaf7592376d0a040cd0c90b3 -->",
-          "body": "## Задача #1850 слита в dev\n\nИзменение принято: [4e3950744](https://github.com/Matysh/houseplan-card/commit/4e39507445a043baeaf7592376d0a040cd0c90b3).\n\nПереведена **S7 → S8**: `S7-code-review` → `S8-merged`.\nРабочая ветка `codex/1850-fixed-render-units` удалена.\n\nMilestone: `2.2.0`.\n\nВосстанавливается только служебное оформление; слияние, проверки и ревью не повторяются.",
-          "digest": "40b158c1f9ac78125afa",
-          "facts": {
-            "labels": true,
-            "milestone": true,
-            "target": 24
-          }
+        "commentCurrent": true,
+        "commentDigest": "40b158c1f9ac78125afa",
+        "commentFacts": {
+          "labels": true,
+          "milestone": true,
+          "target": 24
         }
       },
       "devBuild": {
