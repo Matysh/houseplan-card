@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46419,
+  "revision": 46420,
   "nextTicket": 1082,
   "nextFence": 1082,
   "tasks": {
@@ -8380,18 +8380,12 @@
       }
     },
     "1830": {
-      "requestId": "spec:1830:4d94d1b84172d46bdcf2d1d71759091b47c15bd789b128406fb78f516683aa7e",
-      "contextDigest": "4d94d1b84172d46bdcf2d1d71759091b47c15bd789b128406fb78f516683aa7e",
-      "base": "4cd5c9e29ffdaebb7b9995811c6525b791151d1d",
-      "round": 1,
-      "status": "changes_requested",
-      "updatedAt": 1797755965989,
-      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50602249205",
-      "transition": {
-        "from": "S4-spec-review",
-        "to": "S3-spec",
-        "confirmed": true
-      }
+      "requestId": "spec:1830:378b7a79227357035eb080b576262c621cf9d32c3e1914d8c84ec0fbc40d6ee1",
+      "contextDigest": "378b7a79227357035eb080b576262c621cf9d32c3e1914d8c84ec0fbc40d6ee1",
+      "base": "7a1da0a4b13cc004fdd8acdb4faf4c81495b076a",
+      "round": 2,
+      "status": "pending",
+      "updatedAt": 1797756233323
     },
     "1853": {
       "requestId": "spec:1853:144c4d684e3b65432a2b6a0dc95b5757de221354a25cd51fcbe468b8d29237b6",
@@ -8448,6 +8442,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "spec:1830:spec:1830:378b7a79227357035eb080b576262c621cf9d32c3e1914d8c84ec0fbc40d6ee1": {
+      "issue": 1830,
+      "kind": "spec",
+      "requestId": "spec:1830:378b7a79227357035eb080b576262c621cf9d32c3e1914d8c84ec0fbc40d6ee1",
+      "materialSha": "7a1da0a4b13cc004fdd8acdb4faf4c81495b076a",
+      "expectedBase": "7a1da0a4b13cc004fdd8acdb4faf4c81495b076a",
+      "patchId": "378b7a79227357035eb080b576262c621cf9d32c3e1914d8c84ec0fbc40d6ee1",
+      "status": "pending",
+      "presentation": {
+        "round": 2,
+        "occurredAt": "2026-12-20T08:43:53.323Z"
+      }
     }
   },
   "waiting": [],
@@ -8471,6 +8478,10 @@
     },
     "github:50602821643:1:completions:report:bdc73d0858e903591d43c9ea7a9ec39cee2cd3c71d73e175a516dcd44bc7480d": {
       "digest": "2e4fa676dbc98242f7a43890ae6ecf05a8d3799adacabf33b53d8fd0e601dbdd",
+      "issue": 1830
+    },
+    "github:50603377473:1:label:spec-request": {
+      "digest": "de54c8a633f4322662296ccb2c26bc2fc47939e20479928015b10906fbbd4ed7",
       "issue": 1830
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8512,6 +8523,22 @@
         "track": "ship",
         "layer": "product",
         "materialSha": "7a1da0a4b13cc004fdd8acdb4faf4c81495b076a"
+      }
+    },
+    "github:50603377473:1:label:spec-request:spec-resubmitted:1830": {
+      "digest": "de54c8a633f4322662296ccb2c26bc2fc47939e20479928015b10906fbbd4ed7",
+      "issue": 1830,
+      "message": {
+        "kind": "spec-resubmitted",
+        "issue": 1830,
+        "at": 1797756233323,
+        "previousRound": 1,
+        "round": 2,
+        "requestId": "spec:1830:378b7a79227357035eb080b576262c621cf9d32c3e1914d8c84ec0fbc40d6ee1",
+        "reviewChanges": "### Исправления по предыдущему ревью\n\n- Конкуренция на WSL: добавлены границы межпроцессного захвата, приоритет прогона в слоте, исключение времени ожидания из короткого бюджета и адресное доказательство в AC1.\n- Резерв: перечислены конкретные предпосылки, уточнено отсутствие именно dispatch, а не обращений к очереди. Отдельно описан зачёт только записанных результатов после остановки.\n- Штатный отрицательный ship-batch: включён технический код выхода и проверка сохранения блокировки выпуска и существующего технического повтора. Сообщение о штатном расширении описывает продолжение в том же finish.\n\nСейчас `remote.mjs` принудительно планирует предварительное расширение как github и по нему восстанавливает proof; раннер уже сохраняет SHA, чистоту, план и строки результатов в ResultStore. Предлагаю переиспользовать этот отчёт и отделить выбор среды от выбора размера плана. В `review-job.mjs` код 1 зависит от вердикта, хотя координатор уже читает вердикт из receipt; доставка отчёта остаётся самостоятельным условием корректного workflow. Проверок продукта на этапе подготовки ТЗ не запускал.",
+        "fromStatus": "S3-spec",
+        "toStatus": "S4-spec-review",
+        "transitionConfirmed": true
       }
     }
   },
