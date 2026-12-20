@@ -1,4 +1,5 @@
 """#1015: lossless versioned decoders, including deliberately retained forms."""
+import json
 from copy import deepcopy
 from pathlib import Path
 
@@ -8,6 +9,28 @@ from pure_imports import load_pure
 ROOT = Path(__file__).resolve().parents[1]
 m = load_pure("custom_components.houseplan.config_migrations",
               ROOT / "custom_components/houseplan/config_migrations.py")
+INGRESS_V1 = json.loads((ROOT / "test/fixtures/config-lifecycle/ingress-v1.json").read_text())
+
+
+@pytest.mark.parametrize("fixture", INGRESS_V1, ids=lambda fixture: fixture["label"])
+def test_1861_common_client_server_scalar_rules_and_exact_noop(fixture):
+    source = deepcopy(fixture["source"])
+    layout = {"bot": {"s": "a", "x": 0, "y": 0.25}}
+    pair = m.migrate_pair(source, layout, passport={"version": 1})
+    assert pair.config == fixture.get("expected", source)
+    assert pair.layout is layout
+    assert source == fixture["source"]
+    if fixture.get("no_change"):
+        assert pair.config is source
+        assert m.canonical_config(source) is source
+        assert m.needs_canonical_config(source), "retained aliases still demand strict ordinary-write validation"
+    else:
+        assert m.canonical_config(source) == fixture["expected"]
+        assert pair.steps
+    repeated = m.migrate_pair(pair.config, pair.layout, passport={"version": 1})
+    assert repeated.config is pair.config
+    assert repeated.layout is pair.layout
+    assert repeated.steps == ()
 
 
 def old_config():

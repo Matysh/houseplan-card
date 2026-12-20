@@ -6,6 +6,7 @@ import { decorTextScale, DECOR_TEXT_BASE, roomEdges } from './logic';
 import { decodePoint, encodePoint, mul, parseDecimal } from './plan-exact';
 import { graphViewSpace } from './plan-graph-view';
 import { sanitizeOpenSpans } from './open-spans';
+import { projectViewConfigScalars } from './view-config-compatibility';
 import { renderLengthToCm, validatedSourceCoordinateFactor } from './physical-coordinates';
 import { wallKey } from './wall-thickness';
 import type { RadarLiveFrame } from './radar-model';
@@ -175,6 +176,12 @@ export interface ViewPlanPair<C, L> {
 export function projectViewPlanPair<C extends ServerConfig | null, L extends Layout>(
   config: C, layout: L,
 ): ViewPlanPair<C, L> {
+  return projectViewCoordinates(projectViewConfigScalars(config, sourceFactor), layout);
+}
+
+function projectViewCoordinates<C extends ServerConfig | null, L extends Layout>(
+  config: C, layout: L,
+): ViewPlanPair<C, L> {
   if (!config || !Array.isArray(config.spaces)) return { config, layout };
   if (config.spaces.every(space => sourceFactor(space) === 1 && space.coordinate_version === 1))
     return { config, layout };
@@ -224,12 +231,15 @@ export class ViewPlanProjection {
   private config?: ServerConfig | null;
   private layout?: Layout;
   private epoch: number | undefined;
+  private scalarConfig: ServerConfig | null = null;
   private pair?: ViewPlanPair<ServerConfig | null, Layout>;
 
   read<C extends ServerConfig | null, L extends Layout>(config: C, layout: L, epoch?: number): ViewPlanPair<C, L> {
     if (!this.pair || this.config !== config || this.layout !== layout || this.epoch !== epoch) {
+      if (!this.pair || this.config !== config || this.epoch !== epoch)
+        this.scalarConfig = projectViewConfigScalars(config, sourceFactor);
       this.config = config; this.layout = layout; this.epoch = epoch;
-      this.pair = projectViewPlanPair(config, layout);
+      this.pair = projectViewCoordinates(this.scalarConfig, layout);
     }
     return this.pair as ViewPlanPair<C, L>;
   }

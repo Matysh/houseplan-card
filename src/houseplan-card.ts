@@ -6452,7 +6452,8 @@ export class HouseplanCard extends LitElement {
   }
 
   private get _settings(): ServerConfig['settings'] {
-    return this._serverCfg?.settings || {};
+    const config = this._mode === 'view' && this._norm ? this._viewPlanPair.config : this._serverCfg;
+    return config?.settings || {};
   }
 
   /** Local display intent, independent of saved visibility and HA lifecycle. */
@@ -6509,8 +6510,8 @@ export class HouseplanCard extends LitElement {
       areaToSpace: Object.fromEntries(
         Object.entries(this._areaToSpace).map(([a, v]) => [a, v.space]),
       ),
-      markers: this._markers,
-      settings: this._settings,
+      markers: cfg.markers || [],
+      settings: cfg.settings || {},
       excluded: this._excluded,
       firstSpaceId: this._model[0]?.id || '',
       iconRules: this._iconRules,

@@ -11,12 +11,14 @@ function fixture(current) {
     spaces: [{
       id: 'sample1', title: 'Review', view_box: [0, 0, 1200 / span, 1200 / span],
       ...(current ? { coordinate_version: 1, cell_cm: 1 } : { cell_cm: 5 }),
+      settings: { fill_mode: current ? 'none' : 'glow', glow_enabled: false },
       rooms: [{ id: 'r', name: 'Room', area: null, poly: [
         point(120, 120), point(1080, 120), point(1080, 1080), point(120, 1080),
       ] }],
       partitions: [{ id: 'p', a: point(240, 480), b: point(720, 480), cm: 25 }],
       decor: [{ id: 'rect', kind: 'rect', x: 360 / span, y: 660 / span,
-        w: 300 / span, h: 150 / span, color: '#718B82', fill: true, opacity: 1, angle: 0, width_cm: 2 }],
+        w: 300 / span, h: 150 / span, color: '#718B82', fill: true, opacity: 1, angle: 0,
+        ...(current ? { width_cm: 3 } : { width: 2.5 }) }],
     }],
     markers: [], settings: { filter_seeded: true, known_devices: [], new_device_ids: [] },
   }).config;
@@ -103,6 +105,14 @@ async function settleView() {
     return !c._booting && c._loadOk && c._space === 'sample1' && !c._modeTransitionBusy && c._mode === 'view';
   });
   assert.equal(await wallLength(), '4.80 m');
+  assert.deepEqual(await scalarPaint(), [3, 'none', false]);
+}
+
+function scalarPaint() {
+  return page.evaluate(() => {
+    const floor = window.__card._renderCfg.spaces[0];
+    return [floor.decor[0].width_cm, floor.settings.fill_mode, floor.settings.glow_enabled];
+  });
 }
 
 async function directWrites() {
@@ -209,6 +219,20 @@ try {
   await page.evaluate(() => window.fixtureHa.releaseRead());
   await settleView();
   assert.equal(await page.evaluate(() => window.__card._pendingNavMode), null);
+
+  // #1861: cold card starts from an older accepted raw snapshot. The
+  // server reply uses the canonical representation, without a write from View.
+  await mount(false);
+  assert.equal(await page.evaluate(() => window.__card._serverCfg.spaces[0].decor[0].width), 2.5);
+  await mount(true, { hold: true });
+  await page.waitForFunction(() => window.__card._serverCfg?.spaces[0]?.decor[0]?.width === 2.5);
+  assert.equal(await page.evaluate(() => window.__card._loadOk), false);
+  assert.deepEqual(await scalarPaint(), [3, 'none', false]);
+  assert.deepEqual(await directWrites(), { canEdit: false, requests: [], refused: 12 });
+  await page.evaluate(() => window.fixtureHa.releaseRead());
+  await settleView();
+  assert.equal(await page.evaluate(() => Object.hasOwn(window.__card._serverCfg.spaces[0].decor[0], 'width')), false);
+  assert.deepEqual(await page.evaluate(() => window.writes), []);
 
   await mount(true);
   await page.evaluate(() => window.__hpTest.setMode('decor'));

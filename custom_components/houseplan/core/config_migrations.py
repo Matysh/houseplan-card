@@ -43,101 +43,99 @@ def migration_version(passport: Any) -> int:
 
 
 def _number(value: Any) -> float | None:
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
-    return float(value)
+    try:
+        return float(value) if math.isfinite(value) else None
+    except OverflowError:
+        return None
 
 
-def _scalars_v1(config: dict[str, Any]) -> list[str]:
-    steps: list[str] = []
-    for marker in config.get("markers") or []:
+def _records(owner: dict[str, Any], key: str):
+    values = owner.get(key)
+    if isinstance(values, list):
+        yield from (item for item in values if isinstance(item, dict))
+
+
+def _settings(owner: dict[str, Any]) -> dict[str, Any]:
+    value = owner.get("settings")
+    return value if isinstance(value, dict) else {}
+
+
+def _in_range(value: Any, minimum: float, maximum: float) -> bool:
+    number = _number(value)
+    return number is not None and minimum <= number <= maximum
+
+
+def _scalar_edits_v1(config: dict[str, Any]):
+    """Propose only applicable edits. The same predicates decide copy/no-op."""
+    for marker in _records(config, "markers"):
         if marker.get("display") == "ripple":
-            marker["display"] = "icon_ripple"
-            steps.append("display-ripple")
+            yield "display-ripple", marker, {"display": "icon_ripple"}, ()
         vacuum = marker.get("vacuum")
         if (isinstance(vacuum, dict) and "trail" in vacuum
             and (vacuum["trail"] is None or isinstance(vacuum["trail"], bool))
             and (vacuum.get("trail_mode") is None or vacuum["trail_mode"] in ("never", "cleaning", "always"))):
-            if vacuum.get("trail_mode") not in {"never", "cleaning", "always"}:
-                vacuum["trail_mode"] = "never" if vacuum["trail"] is False else "cleaning"
-            del vacuum["trail"]
-            steps.append("vacuum-trail")
-    for space in config.get("spaces") or []:
+            mode = vacuum.get("trail_mode")
+            yield "vacuum-trail", vacuum, {
+                "trail_mode": mode if mode is not None else ("never" if vacuum["trail"] is False else "cleaning"),
+            }, ("trail",)
+
+    for space in _records(config, "spaces"):
         if "segments" in space:
-            del space["segments"]
-            steps.append("derived-segments")
-        if "plan_scale" in space:
-            scale = _number(space["plan_scale"])
-            axes = ("plan_scale_x", "plan_scale_y")
-            valid = space["plan_scale"] is None or scale is not None and 0.01 <= scale <= 100
-            valid = valid and all(space.get(axis) is None or
-                _number(space[axis]) is not None and 0.01 <= space[axis] <= 100 for axis in axes)
-            if valid:
-                for axis in axes:
-                    if space.get(axis) is None:
-                        space[axis] = scale if scale is not None else 1.0
-                del space["plan_scale"]
-                steps.append("plan-scale")
-        settings = space.get("settings") or {}
+            yield "derived-segments", space, {}, ("segments",)
+        axes = ("plan_scale_x", "plan_scale_y")
+        if ("plan_scale" in space
+            and (space["plan_scale"] is None or _in_range(space["plan_scale"], 0.01, 100))
+            and all(space.get(axis) is None or _in_range(space[axis], 0.01, 100) for axis in axes)):
+            uniform = space["plan_scale"] if space["plan_scale"] is not None else 1.0
+            yield "plan-scale", space, {axis: uniform for axis in axes if space.get(axis) is None}, ("plan_scale",)
+        settings = _settings(space)
         if (settings.get("fill_mode") == "glow"
             and ("glow_enabled" not in settings or isinstance(settings["glow_enabled"], bool))):
-            settings.setdefault("glow_enabled", True)
-            settings["fill_mode"] = "none"
-            steps.append("space-glow")
-        for room in space.get("rooms") or []:
-            local = room.get("settings") or {}
-            if local.get("fill_mode") == "glow" and (local.get("glow") is None or isinstance(local["glow"], bool)):
-                if local.get("glow") is None:
-                    local["glow"] = True
-                del local["fill_mode"]
-                steps.append("room-glow")
+            yield "space-glow", settings, {"glow_enabled": settings.get("glow_enabled", True), "fill_mode": "none"}, ()
+        for room in _records(space, "rooms"):
+            local = _settings(room)
+            glow = local.get("glow")
+            if local.get("fill_mode") == "glow" and (glow is None or isinstance(glow, bool)):
+                yield "room-glow", local, {"glow": True if glow is None else glow}, ("fill_mode",)
+
+        # Do not infer units for an unknown source. Geometry/import validation
+        # and the read-only fallback own the remaining style representation.
         try:
             cell = migration_cell_cm(space)
         except ValueError:
-            # Preserve unproven decor on tolerant startup reads; strict
-            # import and coordinate migration validate the source separately.
             continue
-        for shape in space.get("decor") or []:
-            # Only the exact representable subset. In particular width=30 at
-            # cell_cm=1000 is legal old data but exceeds width_cm's 100 cm cap.
-            if "width" in shape:
-                width = _number(shape["width"])
-                cm = width / _GRID_PITCH * cell if width is not None else None
-                canonical = _number(shape.get("width_cm"))
-                valid = width is not None and 0.1 <= width <= 30 and (
-                    "width_cm" not in shape or canonical is not None and 0.1 <= canonical <= 100)
-                if valid and canonical is not None:
-                    del shape["width"]
-                    steps.append("decor-width")
-                elif valid and cm is not None and 0.1 <= cm <= 100:
-                    shape["width_cm"] = cm
-                    del shape["width"]
-                    steps.append("decor-width")
-            if shape.get("kind") == "text" and ("size" in shape or "scale" in shape):
-                scale = _number(shape.get("scale"))
-                canonical = _number(shape.get("size_cm"))
-                valid = ("scale" not in shape or scale is not None and 0.15 <= scale <= 20)
-                valid = valid and ("size" not in shape or shape["size"] in ("s", "m", "l"))
-                valid = valid and ("size_cm" not in shape or canonical is not None and 0.1 <= canonical <= 2000)
-                if not valid:
-                    continue
-                if scale is None or scale <= 0:
-                    scale = {"s": 0.7, "m": 1.0, "l": 1.5}.get(shape.get("size"), 1.0)
-                scale = min(20.0, max(0.15, scale))
-                cm = 20.0 * scale / _GRID_PITCH * cell
-                if canonical is not None or 0.1 <= cm <= 2000:
-                    shape.setdefault("size_cm", cm)
-                    shape.pop("size", None)
-                    shape.pop("scale", None)
-                    steps.append("decor-text-size")
-    settings = config.get("settings") or {}
+        for shape in _records(space, "decor"):
+            if ("width" in shape and _in_range(shape["width"], 0.1, 30)
+                and ("width_cm" not in shape or _in_range(shape["width_cm"], 0.1, 100))):
+                width = shape["width_cm"] if "width_cm" in shape else shape["width"] / _GRID_PITCH * cell
+                if 0.1 <= width <= 100:
+                    yield "decor-width", shape, {"width_cm": width}, ("width",)
+            if (shape.get("kind") == "text" and ("size" in shape or "scale" in shape)
+                and ("scale" not in shape or _in_range(shape["scale"], 0.15, 20))
+                and ("size" not in shape or shape["size"] in ("s", "m", "l"))
+                and ("size_cm" not in shape or _in_range(shape["size_cm"], 0.1, 2000))):
+                scale = shape.get("scale", {"s": 0.7, "m": 1.0, "l": 1.5}.get(shape.get("size"), 1.0))
+                size = shape["size_cm"] if "size_cm" in shape else 20.0 * scale / _GRID_PITCH * cell
+                if 0.1 <= size <= 2000:
+                    yield "decor-text-size", shape, {"size_cm": size}, ("size", "scale")
+
+    settings = _settings(config)
     if ("weather_entity" in settings and (settings["weather_entity"] is None
         or isinstance(settings["weather_entity"], str) and len(settings["weather_entity"]) <= MAX_CONFIG_TEXT)):
-        del settings["weather_entity"]
-        steps.append("weather-option")
+        yield "weather-option", settings, {}, ("weather_entity",)
     if settings.get("filter_seeded") is True and isinstance(settings.get("show_all"), bool):
-        del settings["show_all"]
-        steps.append("seeded-show-all")
+        yield "seeded-show-all", settings, {}, ("show_all",)
+
+
+def _scalars_v1(config: dict[str, Any]) -> list[str]:
+    steps: list[str] = []
+    for step, record, values, retired in _scalar_edits_v1(config):
+        record.update(values)
+        for key in retired:
+            record.pop(key, None)
+        steps.append(step)
     return steps
 
 
@@ -147,20 +145,28 @@ def canonical_config(config: dict[str, Any]) -> dict[str, Any]:
     Incoming config/set must pass its existing model-downgrade guard first.
     Coordinate-frame migration needs the pair and is deliberately absent here.
     """
-    if not _needs_v1(config):
+    if not _has_scalar_edits(config):
         return config
     result = deepcopy(config)
     _scalars_v1(result)
     return result
 
 
+def _has_scalar_edits(config: dict[str, Any]) -> bool:
+    """Only proven scalar edits justify copying the source pair."""
+    return next(_scalar_edits_v1(config), None) is not None
+
+
 def needs_canonical_config(config: dict[str, Any]) -> bool:
-    """Public selector scan: True when `canonical_config` would copy and migrate (#1096)."""
     return _needs_v1(config)
 
 
 def _needs_v1(config: dict[str, Any]) -> bool:
-    """Inspect selectors only; current reads never deepcopy plan geometry."""
+    """Conservative ordinary-write scope fence, including retained selectors.
+
+    An unconvertible legacy value is not a licence to skip full validation.
+    Read-side copy/no-op uses the narrower applicable edit predicate.
+    """
     settings = config.get("settings") or {}
     if ("weather_entity" in settings and (settings["weather_entity"] is None
         or isinstance(settings["weather_entity"], str) and len(settings["weather_entity"]) <= MAX_CONFIG_TEXT)):
@@ -199,10 +205,11 @@ def migrate_pair(
     model = config.get("model_version", 0)
     if isinstance(model, bool) or not isinstance(model, int) or not 0 <= model <= PLAN_MODEL_VERSION:
         raise ValueError("unsupported plan model version")
-    if not square_pending and not _needs_v1(config):
+    factors = {**(square_pending or {}), **pending_from_config(config)}
+    if not factors and not _has_scalar_edits(config):
         return MigratedPair(config, layout, ())
-    result, positions = deepcopy(config), deepcopy(layout)
-    factors = {**(square_pending or {}), **pending_from_config(result)}
+    result = deepcopy(config)
+    positions = deepcopy(layout) if factors else layout
     steps: list[str] = []
     if factors:
         migrate_config(result)

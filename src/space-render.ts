@@ -325,7 +325,7 @@ export function buildSpaceDevices(o: StaticDeviceBuildOpts): DevItem[] {
     markers: o.cfg.markers || [],
     settings: o.cfg.settings || {},
     excluded,
-    showAll: !!o.cfg.settings?.show_all,
+    showAll: !o.cfg.settings?.filter_seeded && !!o.cfg.settings?.show_all,
     firstSpaceId: models[0]?.id || '',
     loc: (key) => t(o.lang, key),
     iconRules,

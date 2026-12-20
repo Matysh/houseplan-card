@@ -1,0 +1,69 @@
+[
+  {
+    "label": "unversioned with an exact historical scale and explicit user values",
+    "source": {
+      "model_version": 11,
+      "settings": {"weather_entity":"weather.old","filter_seeded":true,"show_all":false,"future":{"stamp":0}},
+      "spaces": [{
+        "id":"a","cell_cm":5,"plan_scale":2,"plan_scale_x":1.5,"plan_scale_y":null,
+        "plan_url":"/local/plan.svg","segments":[{"id":"retired"}],
+        "wall_segments":[{"id":"keep","a":[0,0],"b":[0.05,0],"cm":0}],
+        "settings":{"fill_mode":"glow","glow_enabled":false,"room_opacity":0},
+        "rooms":[{"id":"r","settings":{"fill_mode":"glow","glow":false}},{"id":"r2","settings":{"fill_mode":"glow","glow":null}}],
+        "decor":[{"id":"d","kind":"text","x":0,"y":0.1,"width":6.25,"size":"s","scale":1.25,"future":{"baseline":0}}]
+      }],
+      "markers":[
+        {"id":"bot","space":"a","display":"ripple","vacuum":{"trail":false,"calibration":{"map":[1,0,0,0,1,0]}}},
+        {"id":"explicit","space":"a","vacuum":{"trail":false,"trail_mode":"always"}}
+      ]
+    },
+    "expected": {
+      "model_version":11,
+      "settings":{"filter_seeded":true,"future":{"stamp":0}},
+      "spaces":[{
+        "id":"a","cell_cm":5,"plan_scale_x":1.5,"plan_scale_y":2,"plan_url":"/local/plan.svg",
+        "wall_segments":[{"id":"keep","a":[0,0],"b":[0.05,0],"cm":0}],
+        "settings":{"fill_mode":"none","glow_enabled":false,"room_opacity":0},
+        "rooms":[{"id":"r","settings":{"glow":false}},{"id":"r2","settings":{"glow":true}}],
+        "decor":[{"id":"d","kind":"text","x":0,"y":0.1,"width_cm":7.5,"size_cm":30,"future":{"baseline":0}}]
+      }],
+      "markers":[
+        {"id":"bot","space":"a","display":"icon_ripple","vacuum":{"trail_mode":"never","calibration":{"map":[1,0,0,0,1,0]}}},
+        {"id":"explicit","space":"a","vacuum":{"trail_mode":"always"}}
+      ]
+    }
+  },
+  {
+    "label": "coordinate version one can still contain convertible scalar aliases",
+    "source":{
+      "spaces":[{"id":"a","coordinate_version":1,"plan_scale":null,"plan_scale_y":3,
+        "settings":{"fill_mode":"glow"},
+        "decor":[{"id":"t","kind":"text","x":0,"y":0,"width":12.5,"size":"m"},{"kind":"text","x":0,"y":0}]}],
+      "markers":[{"id":"bot","vacuum":{"trail":null}},{"id":"not-a-trail","vacuum":{}}],
+      "settings":{"filter_seeded":false,"show_all":false,"weather_entity":null}
+    },
+    "expected":{
+      "spaces":[{"id":"a","coordinate_version":1,"plan_scale_x":1,"plan_scale_y":3,
+        "settings":{"fill_mode":"none","glow_enabled":true},
+        "decor":[{"id":"t","kind":"text","x":0,"y":0,"width_cm":3,"size_cm":4.8},{"kind":"text","x":0,"y":0}]}],
+      "markers":[{"id":"bot","vacuum":{"trail_mode":"cleaning"}},{"id":"not-a-trail","vacuum":{}}],
+      "settings":{"filter_seeded":false,"show_all":false}
+    }
+  },
+  {
+    "label":"nonrepresentable sizes, unknown tokens and present-but-invalid numbers do not trigger a rewrite",
+    "source":{
+      "settings":{"filter_seeded":true,"show_all":0,"weather_entity":0},
+      "spaces":[
+        {"id":"wide","cell_cm":1000,"plan_scale":2,"plan_scale_x":0,"settings":{"fill_mode":"glow","glow_enabled":0},
+          "rooms":[{"id":"ambiguous","settings":{"fill_mode":"glow","glow":0}}],
+          "decor":[{"kind":"text","x":0,"y":0,"width":30,"scale":20}]},
+        {"id":"future","coordinate_version":7,"decor":[{"kind":"text","x":0,"y":0,"width":8,"size":"m"}]},
+        {"id":"zero-is-invalid-here","cell_cm":0,"decor":[{"kind":"text","x":0,"y":0,"width":8,"size":"m"}]},
+        {"id":"canonical","coordinate_version":1,"decor":[{"kind":"text","x":0,"y":0,"width":8,"width_cm":0,"size":"unknown"}]}
+      ],
+      "markers":[{"id":"bot","display":"unknown","vacuum":{"trail":false,"trail_mode":"future"}},{"id":"other","vacuum":{"trail":0}}]
+    },
+    "no_change":true
+  }
+]

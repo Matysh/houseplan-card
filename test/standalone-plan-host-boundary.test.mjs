@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createStandaloneHost, validateStandaloneHost, validateStandaloneHandshake, STANDALONE_REQUIRED_APIS } from '../test-build/standalone-plan-host.js';
 import { PLAN_ONLY_CAPABILITIES, HA_CAPABILITIES } from '../test-build/plan-capabilities.js';
 import { createCorePlanHost } from '../demo/standalone/host.js';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
 const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r;});return {promise,resolve};};
 test('#1423 synthetic transport refuses HTTP writes as well as commands after write revocation',async()=>{
@@ -68,6 +69,33 @@ test('#1423 presentation publication changes the environment, not write authorit
   assert.equal(local.host.environment.presentation,next);assert.equal(f.environment.presentation.language,'en');
   assert.equal(local.host.authorityKey,key);assert.equal(local.host.writeAuthorityRevision,epoch);
   assert.ok(local.host.environmentRevision>rev);assert.equal(calls,1);local.dispose();
+});
+test('#1861 plan-only host renders converted settings without changing its source or permissions',async()=>{
+  const f=fixture(),calls=[];
+  f.environment.permissions={read:true,write:false,admin:false};
+  const config={spaces:[{id:'a',coordinate_version:1,plan_scale:1.75,settings:{fill_mode:'glow',glow_enabled:false}}]};
+  const layout={'rl_label':{s:'a',x:0,y:.125}};
+  f.source.request=async({type})=>{
+    calls.push(type);
+    if(type==='houseplan/config/get')return {config,rev:6};
+    assert.equal(type,'houseplan/layout/get');
+    return {layout,rev:7};
+  };
+  const local=createStandaloneHost(f.source,{});
+  try {
+    const writeRevision=local.host.writeAuthorityRevision;
+    const [{config:source},{layout:positions}]=await Promise.all([
+      local.host.request({type:'houseplan/config/get'}),local.host.request({type:'houseplan/layout/get'}),
+    ]);
+    const view=projectViewPlanPair(source,positions);
+    assert.deepEqual(view.config.spaces[0].settings,{fill_mode:'none',glow_enabled:false});
+    assert.equal(view.config.spaces[0].plan_scale_x,1.75);
+    assert.equal(source.spaces[0].plan_scale,1.75);
+    assert.strictEqual(view.layout,positions);
+    assert.equal(local.host.environment.permissions.write,false);
+    assert.equal(local.host.writeAuthorityRevision,writeRevision);
+    assert.deepEqual(calls,['houseplan/config/get','houseplan/layout/get']);
+  } finally { local.dispose(); }
 });
 test('#1423 pending result cannot commit into a replaced authority',async()=>{
   const f=fixture(),local=createStandaloneHost(f.source,{}),wait=deferred();f.pending(wait);

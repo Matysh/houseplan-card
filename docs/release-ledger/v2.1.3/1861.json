@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1861,
+  "baseStable": "v2.1.3",
+  "category": "major",
+  "rationale": "Unifies compatible scalar reads at the existing View boundary for the 2.2.0 geometry series.",
+  "summary": {
+    "ru": "Старые настройки отображения одинаково читаются на основном плане и во встроенных карточках, в том числе при загрузке из кэша браузера.",
+    "en": "Older saved display settings are interpreted consistently in the main view and embedded cards, including while the view loads from its browser cache."
+  }
+}

@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "6d39e127d967035a68887fb70cccec785fdc98b4cbcb312a0041967a0a64a997",
+  "matchesSha256": "f3c79e4e650bd7b45adc0090bfb489d6036621d76c952c5521de3c64ac98de4d",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -9337,6 +9337,26 @@
       "kind": "branch",
       "owner": "centimetre-coordinates",
       "reason": "#1858 gates plan authoring against the raw HA coordinate contract while preserving View."
+    },
+    {
+      "id": "e8295683332099fb15325af0",
+      "path": "custom_components/houseplan/core/config_migrations.py",
+      "line": 163,
+      "text": "An unconvertible legacy value is not a licence to skip full validation.",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve the conservative ordinary-write validation fence independently of whether a v1 scalar can be represented."
+    },
+    {
+      "id": "22f21fbcfe9041c482faa335",
+      "path": "src/view-source-coordinates.ts",
+      "line": 9,
+      "text": "import { projectViewConfigScalars } from './view-config-compatibility';",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "The existing source-coordinate boundary composes scalar projection before physical transforms so decor sizes use the original factor."
     },
     {
       "id": "8638ece8df31a4221c0059e4",

@@ -10,6 +10,7 @@ from custom_components.houseplan.config_migrations import (
     CONFIG_MIGRATION_BACKUP,
     CONFIG_MIGRATION_PASSPORT,
 )
+from custom_components.houseplan.core.validation import ordinary_write_scope
 from custom_components.houseplan.store import (
     HouseplanStore,
     async_migrate_scale,
@@ -36,6 +37,28 @@ async def seed(hass, runtime=None):
     await runtime.store.async_save({"layout": {"lamp": {"s": "s", "x": 0.1, "y": 0.2}},
                                     "rev": 7, "future_metadata": {"keep": True}})
     return runtime
+
+
+async def test_retained_scalar_does_not_rewrite_store_or_narrow_write_validation(hass):
+    runtime = create_data(hass)
+    config = {"spaces": [{"id": "s", "title": "Floor", "coordinate_version": 1,
+                          "decor": [{"id": "wide", "kind": "line", "width": 10_000}]}],
+              "settings": {}}
+    stored_config = {"config": config, "rev": 3}
+    stored_layout = {"layout": {"keep": {"s": "s", "x": 0.1, "y": 0.2}}, "rev": 7}
+    await runtime.config_store.async_save(deepcopy(stored_config))
+    await runtime.store.async_save(deepcopy(stored_layout))
+
+    async with runtime.write_lock:
+        for _ in range(2):
+            pair = await async_resolve_pending_pair(runtime)
+            assert pair.config_data == stored_config
+            assert pair.layout_data == stored_layout
+    assert await runtime.config_store.async_load() == stored_config
+    assert await runtime.store.async_load() == stored_layout
+    candidate = deepcopy(config)
+    candidate["spaces"][0]["title"] = "Updated floor"
+    assert ordinary_write_scope(candidate, config).full
 
 
 async def test_canonical_pair_persists_once_and_retains_original_snapshot(hass):

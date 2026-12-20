@@ -329,8 +329,31 @@ decor width/text-size subset; it removes dead segments and an already-seeded
 show_all flag and the bounded inert weather setting. Explicit current values win. Unrepresentable physical ranges,
 explicit live-text units/attributes, unseeded discovery and ambiguous structural
 ownership retain their documented readers. Current omissions stay absent;
-current reads inspect selectors without copying all geometry. No geometry model,
+current reads inspect selectors without copying all geometry. The Store fence
+runs before migration-sensitive writes, backup and commands; plain WebSocket
+config/get does not promise to write back a canonical pair. No geometry model,
 Store1.2 or export/archive version is raised for these scalar changes.
+
+#1861 composes the representable scalar decoder with the existing read-only
+View projection. Full panel, embedded space cards and print consume this
+projection from current or older hosts and cached snapshots. Only changed
+branches are copied; layout-only refreshes do not repeat scalar projection.
+It never updates the original pair, revisions or capabilities, or feeds
+projected values back into a write. Config/layout imports, ZIPs and Store
+recovery still use the server decoder. Standalone reads share the same View
+boundary without changing their host capabilities. The width formula uses
+the original source factor before the coordinate projection changes it.
+
+Nonrepresentable widths and label sizes and references to ambiguous owners
+still need the existing readers. Pre-square aspect remains an upgrade/restore
+operation. Omitted room appearance still inherits; external screen profiles
+are not rewritten automatically. Seeded discovery ignores obsolete show_all
+in both card types, while unseeded discovery and manual hidden markers retain
+their meaning. Hidden-device seeding reads the authoritative settings and
+marker list, not the View copy. Radar live bindings, LED supply links and
+room climate bindings have separate owners unaffected by these scalars.
+The conservative write-validation scope is independent of whether the
+decoder can represent any pending scalar as a persisted value.
 
 The first semantic change saves the exact original config/layout pair in
 `config_migration_backup` metadata **before** either half changes. The target,
