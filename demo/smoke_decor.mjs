@@ -1,5 +1,17 @@
 import { launch, checkAll, finish } from './serve.mjs';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 const { page, browser } = await launch();
+// The fixture server starts with archived data. Give the editor the same
+// canonical config and layout that Home Assistant would serve after migration.
+const archived = await page.evaluate(() => ({
+  config: window.__card._serverCfg,
+  layout: window.__card._layout,
+}));
+await page.evaluate(async ({ config, layout }) => {
+  await window.__hpTest.setServerConfig(config);
+  await window.__hpTest.setLayout(layout);
+}, projectViewPlanPair(archived.config, archived.layout));
+
 const res = await page.evaluate(async () => {
   const out = {};
   const c = window.__card;
@@ -18,7 +30,8 @@ const res = await page.evaluate(async () => {
   tabs[2].click(); await settleMode();
   out.decorMode = c._mode === 'decor';
   const snapStep = window.__card.renderRoot.querySelector('select[data-field="snap-step"]');
-  snapStep.value = '5';
+  const stepCm = 5;
+  snapStep.value = String(stepCm);
   snapStep.dispatchEvent(new Event('change', { bubbles: true }));
   await window.__card.updateComplete;
   out.decorBar = !!sr().querySelector('.editbar.decorbar');
@@ -243,7 +256,8 @@ const res = await page.evaluate(async () => {
     && !!sr().querySelector('.decorbar [data-editor-group="shapes"]');
   // 2) нарисовать прямоугольник drag-ом (через прямые вызовы)
   c._decorTool = 'rect'; c._decorStyle = { color: '#ff0000', width: 3, fill: true }; await c.updateComplete;
-  const g = c._gridPitch;
+  // A 240 cm plan unit occupies 1000 render units, independently of snap.
+  const g = 1000 * stepCm / 240;
   c._decorDraft = { kind: 'rect', a: [g * 10, g * 10], b: [g * 10, g * 10], pid: 1 };
   c._decorDraft = { ...c._decorDraft, b: [g * 20, g * 16] };
   await c.updateComplete;
@@ -291,8 +305,6 @@ const res = await page.evaluate(async () => {
       && full.getBoundingClientRect().height>0
       && row.querySelector('[data-hp="dimension-rail"] line')?.getBoundingClientRect().width>0;
   };
-  const cellCm = 5;                                    // cell_cm по умолчанию
-  const fmt = (px) => (((px / g) * cellCm) / 100).toFixed(2) + ' m';
   const vw = () => c._viewOr(c._baseVb());
   c._decorTool = 'line';
   c._decorDraft = { kind: 'line', a: [g * 4, g * 20], b: [g * 4, g * 20], pid: 3 };
@@ -301,7 +313,7 @@ const res = await page.evaluate(async () => {
   c._decorDraft = { ...c._decorDraft, b: [g * 16, g * 20] };   // 12 клеток вправо
   await settleLive();
   out.lineBadgeShown = !!label();
-  // 12 клеток × 5 см = 0.60 m, угол 0° — ровно то, что пишет плашка стены
+  // Twelve 5 cm snap steps make 0.600 m at 0°.
   out.lineBadgeText = txt();
   out.lineBadgeMatchesGeometry = txt() === '0°' && lineLengthIs(60);
   // ...ровно на середине отрезка (владелец: «плашка на середине линии»)
@@ -317,8 +329,8 @@ const res = await page.evaluate(async () => {
   // прямоугольник показывает габарит и чистую площадь
   c._decorDraft = { kind: 'rect', a: [g * 4, g * 20], b: [g * 12, g * 26], pid: 3 };
   await settleLive();
-  out.rectBadgeHasSizeAndArea = txt().startsWith(fmt(g * 8) + ' × ' + fmt(g * 6) + ' · ')
-    && /(?:m²|ft²)$/.test(txt());
+  // 40 cm × 30 cm gives 0.12 m², displayed to one decimal place.
+  out.rectBadgeHasSizeAndArea = txt() === '0.40 m × 0.30 m · 0.1 m²';
   // отпустили — плашки нет
   c._decorCommitDraft(); await c.updateComplete;
   out.badgeGoneAfterRelease = !label();
@@ -414,7 +426,10 @@ const res = await page.evaluate(async () => {
   out.selectStillGrabs = !!c._decorMove && c._decorMove.id === 'dcprobe';
   out.selectMakesNoDraft = !c._decorDraft;
   c._decorMove = null;
-  const selectionTray = sr().querySelector('.editor-secondary-host.open .editor-secondary.kind-selection');
+  // The canonical backdrop can add Reset alongside the selection actions.
+  const selectionTray = sr().querySelector(
+    '.editor-secondary-host.open .editor-secondary:is(.kind-selection, .kind-mixed)',
+  );
   out.selectionActionsUseContextTray = !!selectionTray
     && !!selectionTray.querySelector('ha-icon[icon="mdi:tune"]')
     && !!selectionTray.querySelector('ha-icon[icon="mdi:delete-outline"]')
@@ -558,7 +573,7 @@ const res = await page.evaluate(async () => {
     return target.dispatchEvent(event) === false;
   };
   const keyed = (id) => c._decorList.find((shape) => shape.id === id);
-  const keyStep = g / 1000;
+  const keyStep = stepCm / 240;
   const furnitureBeforeKey = JSON.parse(JSON.stringify(keyed('key-furniture')));
   const epochBeforeKey = c._cfgEpoch;
   const firstArrowPrevented = arrow('ArrowRight');
