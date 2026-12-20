@@ -9,10 +9,12 @@ import { editGraphFixture } from './helpers/graph-fixture.mjs';
 import { projectGraphSpace } from '../test-build/plan-graph.js';
 import { applyNodeDelete } from '../test-build/wall-node-delete.js';
 import { applyNodeMove, prepareNodeMove, structuralWallNodes } from '../test-build/wall-node-move.js';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
 requirePinnedBrowser();
+const sourceScale=5, physical=point=>point.map(value=>value*sourceScale);
 const clone = value => structuredClone(value);
-const initial = commitWallSegmentModel({ spaces: [
+const initial = clone(projectViewPlanPair(commitWallSegmentModel({ spaces: [
   { id: 'delete-floor', title: 'Delete nodes', cell_cm: 5, view_box: [0, 0, 1, 1],
     // The ordinary camera derives floor bounds from rooms; this untouched
     // envelope keeps every tested partition/node inside the native viewport.
@@ -29,9 +31,9 @@ const initial = commitWallSegmentModel({ spaces: [
   { id: 'room-floor', title: 'Room corner', cell_cm: 5, view_box: [0, 0, 1, 1],
     rooms: [{ id: 'room', name: 'Room', area: null,
       poly: [[.1, .1], [.9, .1], [.9, .9], [.1, .9]] }] },
-], markers: [], settings: { filter_seeded: true, known_devices: [], new_device_ids: [] } }).config;
-assert.equal(applyNodeDelete(initial.spaces[0], { point: [.4, .3] }).ok, true, 'straight fixture is deletable');
-assert.equal(applyNodeDelete(initial.spaces[1], { point: [.9, .1] }).ok, true, 'room fixture is deletable');
+], markers: [], settings: { filter_seeded: true, known_devices: [], new_device_ids: [] } }).config,{}).config);
+assert.equal(applyNodeDelete(initial.spaces[0], { point: physical([.4, .3]) }).ok, true, 'straight fixture is deletable');
+assert.equal(applyNodeDelete(initial.spaces[1], { point: physical([.9, .1]) }).ok, true, 'room fixture is deletable');
 let server = clone(initial), revision = 1, capability = 1, writable = true;
 const writes = [], requests = [], held = new Map(), failures = new Map();
 const hold = type => {
@@ -53,7 +55,8 @@ await page.addStyleTag({ content: '#host{width:100%;padding:0;margin:0}' });
 await page.exposeFunction('nodeDeleteWire', async message => {
   requests.push(clone(message));
   if (message.type === 'houseplan/config/get') return { config: projected(message), rev: revision,
-    can_write: writable, wall_node_move_api: 1, plan_graph_api: 1, ...(capability == null ? {} : { wall_node_delete_api: capability }) };
+    can_write: writable, wall_node_move_api: 1, plan_graph_api: 1, coordinate_api: 1,
+    ...(capability == null ? {} : { wall_node_delete_api: capability }) };
   if (message.type === 'houseplan/layout/get') return { layout: {}, rev: 1 };
   if (!['houseplan/config/set', 'houseplan/wall/node_delete', 'houseplan/wall/node_move'].includes(message.type)) return null;
   const gate = held.get(message.type);
@@ -125,7 +128,7 @@ const screen = p => page.evaluate(p => {
   const svg = window.__card.renderRoot.querySelector('svg.plan-svg'), q = svg.createSVGPoint();
   q.x = p[0] * 1000; q.y = p[1] * 1000;
   const out = q.matrixTransform(svg.getScreenCTM()); return { x: out.x, y: out.y };
-}, p);
+}, physical(p));
 const rightClick = async p => {
   const q = await screen(p), viewport = page.viewportSize();
   assert.ok(q.x >= 0 && q.x < viewport.width && q.y >= 0 && q.y < viewport.height,
@@ -141,7 +144,8 @@ const state = () => page.evaluate(() => ({ config: structuredClone(window.__card
 const noMenu = () => page.waitForFunction(() => ![...window.__card.renderRoot.querySelectorAll('[data-hp="node-context-menu"]')]
   .some(node => !node.closest('[inert],[aria-hidden="true"]')));
 const deleteWrites = () => writes.filter(message => message.type === 'houseplan/wall/node_delete');
-const handles = () => card.locator('.hp-node-handle').evaluateAll(nodes => nodes.map(node => [Number(node.getAttribute('cx')), Number(node.getAttribute('cy'))]));
+const handles = () => card.locator('.hp-node-handle').evaluateAll((nodes,scale) => nodes.map(node =>
+  [Number(node.getAttribute('cx'))/scale, Number(node.getAttribute('cy'))/scale]),sourceScale);
 const reset = async () => { server = clone(initial); revision++; capability = 1; writable = true; writes.length = 0; requests.length = 0; await boot(); };
 const captureButton = () => action().evaluate(node => { window.__retainedNodeDeleteButton = node; });
 const invokeRetained = () => page.evaluate(() => window.__retainedNodeDeleteButton?.click());
@@ -156,7 +160,8 @@ try {
   server = clone(initial);
   // An empty floor is authored as a new legacy input, not a projection-only
   // edit of an authoritative graph that still contains the previous walls.
-  server.spaces[0] = commitWallSegmentModel({ spaces: [{ id: 'delete-floor', title: 'Delete nodes', rooms: [], partitions: [], openings: [] }] }).config.spaces[0];
+  server.spaces[0] = commitWallSegmentModel({ spaces: [{ id: 'delete-floor', title: 'Delete nodes', coordinate_version: 1,
+    view_box:[0,0,sourceScale,sourceScale], rooms: [], partitions: [], openings: [] }] }).config.spaces[0];
   server = commitWallSegmentModel(server).config;
   await boot({}, true, false);
   check('delete.tools.cold_entry.is_Walls_not_Select', await page.evaluate(() => window.__card._tool), 'draw');
@@ -218,9 +223,9 @@ try {
   const canonicalExpected = commitWallSegmentModel(expected).config;
   check('delete.straight.exact_delta_and_foreign_fields', server, canonicalExpected);
   check('delete.straight.one_command', [deleteWrites().length, (await state()).history], [1, 1]);
-  check('delete.straight.original_point_intent', deleteWrites()[0].intent, {
-    point: [.4, .3], node_id: structuralWallNodes(original.spaces[0]).find(node => node.point[0] === .4 && node.point[1] === .3).nodeId,
-  });
+  const removedPoint=physical([.4,.3]);
+  check('delete.straight.original_point_intent', deleteWrites()[0].intent, {point:removedPoint,
+    node_id: structuralWallNodes(original.spaces[0]).find(node => node.point.every((v,i)=>v===removedPoint[i])).nodeId});
   check('delete.straight.no_B_handle', (await handles()).some(p => p[0] === 400 && p[1] === 300), false);
   check('delete.straight.exact_A_C_handles', (await handles()).filter(p => p[1] === 300).sort((a, b) => a[0] - b[0]), [[150, 300], [750, 300]]);
   const doorAfter = await door.boundingBox();
@@ -234,11 +239,11 @@ try {
   check('delete.straight.A_C_hit_span', retainedWall
     && Math.abs(retainedWall.width - Math.abs(endpointC.x - endpointA.x) - hitStroke) < 1
     && Math.abs(retainedWall.x + hitStroke / 2 - endpointA.x) < 1);
-  const paintedSpan = await card.locator('.zero-walls .zero-wall').evaluateAll(nodes => nodes
-    .filter(node => Number(node.getAttribute('y1')) === 300 && Number(node.getAttribute('y2')) === 300)
-    .map(node => ({ ends: ['x1', 'y1', 'x2', 'y2'].map(key => Number(node.getAttribute(key))),
+  const paintedSpan = await card.locator('.zero-walls .zero-wall').evaluateAll((nodes,scale) => nodes
+    .filter(node => Number(node.getAttribute('y1')) === 300*scale && Number(node.getAttribute('y2')) === 300*scale)
+    .map(node => ({ ends: ['x1', 'y1', 'x2', 'y2'].map(key => Number(node.getAttribute(key))/scale),
       visible: getComputedStyle(node).stroke !== 'none' && parseFloat(getComputedStyle(node).strokeWidth) > 0
-        && Number(getComputedStyle(node).opacity) > 0 })));
+        && Number(getComputedStyle(node).opacity) > 0 })),sourceScale);
   check('delete.straight.painted_A_C_span_without_B_fragment', paintedSpan, [{ ends: [150, 300, 750, 300], visible: true }]);
   await page.keyboard.press('Control+z'); await settled();
   check('delete.undo.exact_entire_config', server, original);
@@ -287,7 +292,7 @@ try {
       ? { kind: 'thickness', edges: [{ kind: 'partition', id: 'b' }], cm: 20 }
       : { kind: 'partitions', ids: ['b'] }, floor => {
       if (cause === 'thickness') floor.partitions.find(wall => wall.id === 'b').cm = 20;
-      else floor.partitions.find(wall => wall.id === 'b').b[1] = .4;
+      else floor.partitions.find(wall => wall.id === 'b').b[1] = .4*sourceScale;
     });
     server = commitWallSegmentModel(server).config; revision++; await boot();
     const baseline = clone(server), savedRev = revision;
@@ -343,7 +348,7 @@ try {
   await page.mouse.move(dragB.x, dragB.y, { steps: 6 }); await page.mouse.up();
   await page.waitForFunction(() => !window.__card._editorRuntime.nodeMove.busy && window.__card._geometryHistory.size === 1);
   check('delete.close.next_native_move_works', writes.map(message => message.type), ['houseplan/wall/node_move']);
-  check('delete.close.next_move_changes_only_A', server.spaces[0].partitions.find(wall => wall.id === 'a').a[1] > .3);
+  check('delete.close.next_move_changes_only_A', server.spaces[0].partitions.find(wall => wall.id === 'a').a[1] > .3*sourceScale);
 
   // Invalid Properties is a real field input; completion may not replay a late menu.
   await reset();
@@ -403,7 +408,7 @@ try {
   const roomBefore = clone(server), roomSource = clone(server.spaces[1]);
   await open([.9, .1]); check('delete.room_corner.enabled', await action().isEnabled());
   await action().click(); await settled();
-  check('delete.room_corner.exact_poly', server.spaces[1].rooms[0].poly, [[.1, .1], [.9, .9], [.1, .9]]);
+  check('delete.room_corner.exact_poly', server.spaces[1].rooms[0].poly, [[.1, .1], [.9, .9], [.1, .9]].map(physical));
   check('delete.room_corner.other_floor_literal', server.spaces[0], roomBefore.spaces[0]);
   check('delete.room_corner.no_B_handle', (await handles()).some(p => p[0] === 900 && p[1] === 100), false);
   await page.keyboard.press('Control+z'); await settled();

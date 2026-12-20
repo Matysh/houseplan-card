@@ -3,25 +3,27 @@ import { launch, checkAll, finish } from './serve.mjs';
 import { wallthickSelectionScenario } from './wallthick-selection-scenario.mjs';
 import { editGraphFixture } from './helpers/graph-fixture.mjs';
 
+const sourceScale=5;
 const { page, browser } = await launch({ width: 900, height: 800 }, 1);
 // Let the temporary wide native Fit setup use its actual available width.
 await page.addStyleTag({ content: '#host{width:100%;padding:0;margin:0}' });
 await wallthickSelectionScenario(page);
 await page.exposeFunction('wallthickOverlapFixture', config => {
   editGraphFixture(config, 'wt', { kind: 'partitions', ids: ['overlay'] }, draft => {
-    draft.partitions.push({ id: 'overlay', a: [0.1, 0.1], b: [0.5, 0.1], cm: 30 });
+    draft.partitions.push({ id: 'overlay', a: [0.1*sourceScale, 0.1*sourceScale], b: [0.5*sourceScale, 0.1*sourceScale], cm: 30 });
   });
   return config;
 });
 
-const out = await page.evaluate(async () => {
-  const NORM_W = 1000;
+const out = await page.evaluate(async scale => {
+  const NORM_W = scale*1000;
+  const point=xy=>xy.map(value=>value*scale);
   const card = window.__card;
   const update = async () => { card.requestUpdate(); await card.updateComplete; };
-  const roomPoly = [[0.1, 0.1], [0.5, 0.1], [0.5, 0.4], [0.1, 0.4]];
-  card._serverCfg = {
+  const roomPoly = [[0.1, 0.1], [0.5, 0.1], [0.5, 0.4], [0.1, 0.4]].map(point);
+  const fixture = {
     spaces: [{
-      id: 'wt', title: 'WT', cell_cm: 5, view_box: [0, 0, 1, 0.8],
+      id: 'wt', title: 'WT', coordinate_version: 1, view_box: [0, 0, scale, 0.8*scale],
       rooms: [{ id: 'room', name: 'Room', area: null, poly: roomPoly }],
       walls: roomPoly.map((a, index) => ({
         key: '', a, b: roomPoly[(index + 1) % roomPoly.length], cm: 15,
@@ -30,13 +32,18 @@ const out = await page.evaluate(async () => {
         { id: 'standalone', a: [0.6, 0.2], b: [0.9, 0.2], cm: 20 },
         { id: 'former-draft-a', a: [0.6, 0.5], b: [0.9, 0.5], cm: 12 },
         { id: 'former-draft-b', a: [0.9, 0.5], b: [0.9, 0.7], cm: 0 },
-      ],
+      ].map(wall=>({...wall,a:point(wall.a),b:point(wall.b)})),
       openings: [], wall_columns: [],
     }],
-    markers: [], settings: {},
+    markers: [], settings: {filter_seeded:true},
   };
-  card._layout = {}; card._space = 'wt'; card._modelCache = null; card._frame = null;
-  card._cfgEpoch++; card._setMode('plan'); card._tool = 'wallthick'; await update();
+  await window.__hpTest.setServerConfig(fixture);
+  await window.__hpTest.waitForWrites();
+  await window.__hpTest.setLayout({});
+  await window.__hpTest.switchSpace('wt');
+  await window.__hpTest.setMode('plan');
+  await window.__hpTest.setTool('wall-thickness');
+  await window.__hpTest.settled();
 
   const result = {};
   const sp = () => card._serverCfg.spaces[0];
@@ -72,7 +79,7 @@ const out = await page.evaluate(async () => {
   card._cursorPt = [0.3 * NORM_W, 0.1 * NORM_W];
   result.hoverPresent = !!card._wallThickHover?.d;
   return result;
-});
+},sourceScale);
 
 checkAll(out);
 await finish(browser);

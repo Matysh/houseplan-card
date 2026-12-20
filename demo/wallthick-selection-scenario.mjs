@@ -2,14 +2,16 @@
 import { check } from './serve.mjs';
 import { requirePinnedBrowser } from '../scripts/browser-attestation.mjs';
 import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
-const fixture = commitWallSegmentModel({ model_version: 10, spaces: [{ id: 'selection', title: 'Selection',
+const sourceScale=30;
+const fixture = structuredClone(projectViewPlanPair(commitWallSegmentModel({ model_version: 10, spaces: [{ id: 'selection', title: 'Selection',
   cell_cm: 30, view_box: [0, 0, 1, 0.7], settings: { show_borders: true },
   rooms: [{ id: 'room', name: 'Room', area: null,
     poly: [[0.2, 0.15], [0.7, 0.15], [0.7, 0.5], [0.2, 0.5]] }],
   walls: [{ key: '', a: [.2, .15], b: [.7, .15], cm: 15 }],
   partitions: [{ id: 'partition', a: [0.2, 0.6], b: [0.7, 0.6], cm: 20 }] },
-  { id: 'other', title: 'Other', rooms: [], cell_cm: 30 }], markers: [] }).config;
+  { id: 'other', title: 'Other', rooms: [], cell_cm: 30 }], markers: [] }).config,{}).config);
 
 export async function wallthickSelectionScenario(page) {
   requirePinnedBrowser('#911 wall selection');
@@ -22,7 +24,7 @@ export async function wallthickSelectionScenario(page) {
   const point = (x, y) => page.evaluate(([x, y]) => {
     const svg = window.__card.shadowRoot.querySelector('svg.plan-svg');
     const p = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM()); return [p.x, p.y];
-  }, [x, y]);
+  }, [x*sourceScale, y*sourceScale]);
   const opening = async (x, y) => {
     const originalViewport = page.viewportSize();
     const fit = page.locator('[data-hp="zoom-fit"]').filter({ visible: true });
@@ -81,7 +83,7 @@ export async function wallthickSelectionScenario(page) {
       && Number(getComputedStyle(p).fillOpacity) > 0 && r.width > 0 && r.height > 0
       && Math.abs(r.x + r.width / 2 - expected.x) < 1
       && Math.abs(r.y + r.height / 2 - expected.y) < 1;
-  }, [x, y]);
+  }, [x*sourceScale, y*sourceScale]);
   const emptyPoint = () => page.evaluate(() => {
     const root = window.__card.shadowRoot, s = root.querySelector('.stage').getBoundingClientRect();
     for (let y = s.bottom - 70; y > s.top + 80; y -= 35) for (let x = s.right - 100; x > s.left + 100; x -= 35) {
@@ -105,7 +107,7 @@ export async function wallthickSelectionScenario(page) {
       return { dialog: !!root.querySelector('.wallthick-dlg'), bands: bands.length,
         targetFilled: bands.length === 1 && bands[0].isPointInFill(new DOMPoint(x, y)),
         path: bands[0]?.getAttribute('d') ?? null };
-    }, [x, y]);
+    }, [x*sourceScale, y*sourceScale]);
     console.log('selection public opening', kind, JSON.stringify(result));
     check(`911 AC1 ${kind} public click opens dialog`, result.dialog);
     check(`911 AC1 ${kind} target band persists away from pointer`, result.bands === 1 && result.targetFilled);
