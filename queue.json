@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47181,
+  "revision": 47182,
   "nextTicket": 1099,
   "nextFence": 1098,
   "tasks": {
@@ -7631,7 +7631,9 @@
         "finishedAt": "2026-12-20T13:49:57.990Z",
         "execution": "wsl",
         "failures": []
-      }
+      },
+      "automationError": "queue-metadata-busy",
+      "automationSince": 1797774645318
     },
     "1872": {
       "issue": 1872,
@@ -8631,6 +8633,10 @@
     },
     "finish:cb0ab162-90a2-4eb8-8227-34316f5f8dee:finish:2:s6-complete": {
       "digest": "fe6930234e1080b829d2071fa69493bbd2132064befc0dbc2167467630cf5ae0",
+      "issue": 1871
+    },
+    "finish:cb0ab162-90a2-4eb8-8227-34316f5f8dee:finish:3:automation-pending": {
+      "digest": "6a384b9049bc2984ae2147fe333bc00291d09ac4aa79bd4cd33d34cc3d7c1191",
       "issue": 1871
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
