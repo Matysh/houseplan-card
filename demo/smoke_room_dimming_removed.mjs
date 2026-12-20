@@ -25,11 +25,13 @@ try {
     }, states: Object.fromEntries(Object.entries(c.hass.states).map(([id, state]) => [id,
       id.startsWith('light.') ? { ...state, state: 'off' } : state])) };
     await window.__hpTest.setServerConfig(cfg => ({ ...cfg, markers: [],
-      spaces: [{ id: 'dimming943', title: 'Legacy darkness', plan_url: null, view_box: [0, 0, 1, 1],
-        cell_cm: 10,
+      // Only the darkness settings are historical. The 10 cm source floor
+      // is represented in current units so actual editor entry is admitted.
+      spaces: [{ id: 'dimming943', title: 'Legacy darkness', plan_url: null, view_box: [0, 0, 10, 10],
+        coordinate_version: 1, cell_cm: 1,
         settings: { fill_mode: 'none', glow_enabled: false, show_borders: true, show_names: false,
           room_color: '#c84927', room_opacity: .25 },
-        rooms: [{ id: 'room943', name: 'Room', poly: [[.1, .1], [.9, .1], [.9, .9], [.1, .9]] }] }],
+        rooms: [{ id: 'room943', name: 'Room', poly: [[1, 1], [9, 1], [9, 9], [1, 9]] }] }],
       settings: { ...cfg.settings, filter_seeded: true, bg_mode: 'static', bg_color: '#c8d0dc',
         volumetric_view: false, sun_rays: false,
         fill_colors: { ...cfg.settings?.fill_colors, wall_fill: { c: '#143a52', a: .35 } } } }));

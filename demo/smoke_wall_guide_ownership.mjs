@@ -4,8 +4,12 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { launch, check, finish } from './serve.mjs';
 import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
+import { projectGraphSpace } from '../test-build/plan-graph.js';
 
 const results = [];
+const sourceScale=5;
+const render=value=>value*sourceScale*1000;
 const cases = ['h', 'v'].flatMap(axis => [0, 20].map(cm => ({ axis, cm, zoom: 1, theme: 'dark' })))
   .concat(['light', 'dark'].flatMap(theme => [0.5, 2].map(zoom => ({ axis: 'h', cm: 20, zoom, theme }))));
 await mkdir('artifacts/issue-893', { recursive: true });
@@ -15,18 +19,20 @@ for (const { axis, cm, zoom, theme } of cases) {
   const ambiguous = horizontal ? [[end + 0.003, 0.69], [end + 0.003, 0.65]]
     : [[0.69, end + 0.003], [0.65, end + 0.003]];
   const first = [0.4, 0.4], target = horizontal ? [end, first[1]] : [first[0], end];
-  let server = commitWallSegmentModel({ spaces: [{ id: 'guide-floor', title: 'Guide', view_box: [0, 0, 1, 1],
+  const archived = commitWallSegmentModel({ spaces: [{ id: 'guide-floor', title: 'Guide', cell_cm:sourceScale, view_box: [0, 0, 1, 1],
     rooms: [{ id: 'frame', name: 'Room', area: null,
       poly: [[0.05, 0.05], [0.95, 0.05], [0.95, 0.95], [0.05, 0.95]] }], openings: [],
     partitions: [{ id: 'reference', a: reference[0], b: reference[1], cm },
       { id: 'ambiguous-neighbour', a: ambiguous[0], b: ambiguous[1], cm: 0 }] }],
     markers: [], settings: { filter_seeded: true, known_devices: [], new_device_ids: [] } }).config;
+  let server = projectViewPlanPair(archived,{}).config;
+  server.spaces=server.spaces.map(space=>projectGraphSpace(space,space.plan_graph).space);
   let revision = 1;
   const writes = [];
   const { page, browser } = await launch({ width: 1180, height: 920 }, 1, [], { hasTouch: true });
   try {
     await page.exposeFunction('guideWire', async message => {
-      if (message.type === 'houseplan/config/get') return { config: structuredClone(server), rev: revision, can_write: true, plan_graph_api: 1 };
+      if (message.type === 'houseplan/config/get') return { config: structuredClone(server), rev: revision, can_write: true, plan_graph_api: 1, coordinate_api: 1 };
       if (message.type === 'houseplan/layout/get') return { layout: {}, rev: 1 };
       if (message.type !== 'houseplan/config/set') return null;
       assert.equal(message.expected_rev, revision);
@@ -56,6 +62,7 @@ for (const { axis, cm, zoom, theme } of cases) {
     await page.waitForFunction(() => window.__card?._booting === false && window.__card._space === 'guide-floor');
     await page.evaluate(async () => { await window.__hpTest.setMode('plan'); await window.__hpTest.setTool('draw'); });
     await page.waitForFunction(() => !window.__card._modeTransitionBusy);
+    await page.locator('[data-field="snap-step"]').selectOption(String(sourceScale));
     if (zoom !== 1) {
       // Genuine browser contacts, not a private camera write. The symmetric
       // pinch changes only zoom and keeps the centre of the fixture visible.
@@ -79,9 +86,9 @@ for (const { axis, cm, zoom, theme } of cases) {
     }
     const screen = p => page.evaluate(p => {
       const svg = window.__card.renderRoot.querySelector('svg.plan-svg'), q = svg.createSVGPoint();
-      q.x = p[0] * 1000; q.y = p[1] * 1000;
+      q.x = p[0]; q.y = p[1];
       const at = q.matrixTransform(svg.getScreenCTM()); return { x: at.x, y: at.y };
-    }, p);
+    }, p.map(render));
     const frames = () => page.evaluate(async () => {
       for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
     });
@@ -102,11 +109,14 @@ for (const { axis, cm, zoom, theme } of cases) {
     const aim = await screen(target);
     await page.mouse.move(aim.x + (horizontal ? 4 : 0), aim.y + (horizontal ? 0 : 4), { steps: 4 }); await frames();
     const preview = await inspect(), label = `${axis}, ${cm}cm, ${theme}, ${zoom}`;
-    check(`${label}: exact off-grid preview`, preview.cursor, target.map(x => x * 1000));
+    const along=horizontal?0:1, across=1-along;
+    check(`${label}: preview keeps the exact off-grid alignment`,preview.cursor?.[along],render(end));
+    check(`${label}: preview stays on the perpendicular ordinate of the first snapped point`,
+      preview.cursor?.[across],anchor[0][across]);
     check(`${label}: one winning guide layer`, [preview.lines.length, preview.groups], [1, 1]);
     const line = preview.lines[0];
-    check(`${label}: guide starts at the selected independent endpoint`, line?.slice(0, 2), reference[1].map(x => x * 1000));
-    check(`${label}: guide shares the exact aligned coordinate`, horizontal ? line?.[2] : line?.[3], end * 1000);
+    check(`${label}: guide starts at the selected independent endpoint`, line?.slice(0, 2), reference[1].map(render));
+    check(`${label}: guide shares the exact aligned coordinate`, horizontal ? line?.[2] : line?.[3], render(end));
     if (zoom !== 1) {
       const clip = await page.locator('houseplan-card').locator('.stage').boundingBox();
       await page.screenshot({ path: `artifacts/issue-893/guide-${theme}-${zoom}.png`, clip });
@@ -141,7 +151,11 @@ for (const { axis, cm, zoom, theme } of cases) {
     // still judged against the independent, fixed alignment target above.
     const saved = server.spaces[0].partitions.find(w => w.id !== 'reference'
       && Math.hypot(w.a[0] - anchor[0][0] / 1000, w.a[1] - anchor[0][1] / 1000) < 1e-6);
-    check(`${label}: accepted wall endpoint equals the exact preview`, saved?.b, final.cursor?.map(x => x / 1000));
+    // The aligned coordinate is deliberately off-grid; the other is the
+    // fifth-based lattice ordinate. Compare the saved native representation
+    // to the authored exact coordinates, not to the render float 2000 + ulp.
+    check(`${label}: accepted wall endpoint equals the exact physical target`,saved?.b,target.map(value=>value*sourceScale));
+    check(`${label}: saved alignment is identical to the actual preview on the owning axis`,saved?.b?.[along],final.cursor?.[along]/1000);
     check(`${label}: save actually reached HA`, writes.length > beforeWrites);
     if (!saved) console.error('guide acceptance diagnostics', { label, anchor, first,
       writes: writes.length - beforeWrites, partitions: server.spaces[0].partitions });
