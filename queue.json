@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 47809,
-  "nextTicket": 1115,
+  "revision": 47810,
+  "nextTicket": 1116,
   "nextFence": 1112,
   "tasks": {
     "934": {
@@ -7942,6 +7942,20 @@
       "devBuild": {
         "status": "not-required"
       }
+    },
+    "1885": {
+      "issue": 1885,
+      "track": "ship",
+      "layer": "product",
+      "branch": "codex/1885-physical-contact-zoom",
+      "materialSha": "57de06afa64d29d38b1d6c9063026f9aef33e9c4",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1115,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797781082338,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8905,7 +8919,8 @@
   "waiting": [
     1875,
     1877,
-    1882
+    1882,
+    1885
   ],
   "active": {
     "issue": 1878,
@@ -9503,6 +9518,19 @@
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
         "transitionConfirmed": true
+      }
+    },
+    "finish:ea766bcf-6bc5-4418-9246-0253a164d7a9": {
+      "digest": "255276c2315ac5bda9320691e963641e0008a9ecc52957434c2977d43d5b0776",
+      "issue": 1885,
+      "message": {
+        "kind": "queued",
+        "issue": 1885,
+        "at": 1797781082338,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "57de06afa64d29d38b1d6c9063026f9aef33e9c4"
       }
     }
   },
