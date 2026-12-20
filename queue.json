@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46814,
+  "revision": 46815,
   "nextTicket": 1092,
   "nextFence": 1092,
   "tasks": {
@@ -7515,9 +7515,10 @@
       "status": "S6-in-progress",
       "readyAt": 1797762640527,
       "reviewEntry": 3,
-      "patchId": "15425f7e5d0ec0dc2365dd617c2b05fee07923d4",
+      "patchId": "34856394c98eb7b031dbf6f79f374c9104410dcd",
       "changedFiles": [
         "custom_components/houseplan/core/config_migrations.py",
+        "demo/smoke_geometry_history_refusal.mjs",
         "demo/smoke_legacy_coordinates_readonly.mjs",
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md",
@@ -8502,10 +8503,11 @@
     "token": "1091:finish:bb195ce0-09f4-406f-9650-1723fcc9f324:finish:1:admit",
     "fence": 1091,
     "materialSha": "f4962520dbed2e379072a78b1126730cbda04335",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "da97c6aab3f56f7e1043f46417a87ee77ff56890",
+    "phase": "testing",
     "admittedAt": 1797762644650,
-    "expiresAt": 1797762944650
+    "expiresAt": 1797762951215,
+    "patchId": "34856394c98eb7b031dbf6f79f374c9104410dcd"
   },
   "events": {
     "github:50611236540:1:label:spec-request": {
@@ -8566,6 +8568,10 @@
     },
     "finish:3413cdff-faae-47b7-94e8-0069028d5223:finish:3:return": {
       "digest": "64f1bfc2164d468239ba8eaed093d0a1ebb20c62af936cf921a99611fd554073",
+      "issue": 1861
+    },
+    "finish:bb195ce0-09f4-406f-9650-1723fcc9f324:finish:2:synchronized": {
+      "digest": "6a12c345ef290581b654f66919e75aa12306a8207a6f51cc5c2b0ebf4478cc8d",
       "issue": 1861
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
