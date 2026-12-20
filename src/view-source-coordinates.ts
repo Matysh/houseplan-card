@@ -5,6 +5,7 @@ import { GRID_STEP_N } from './canvas-constants';
 import { decorTextScale, DECOR_TEXT_BASE, roomEdges } from './logic';
 import { decodePoint, encodePoint, mul, parseDecimal } from './plan-exact';
 import { graphViewSpace } from './plan-graph-view';
+import { sanitizeOpenSpans } from './open-spans';
 import { legacyCellCentimetres, renderLengthToCm } from './physical-coordinates';
 import { wallKey } from './wall-thickness';
 import type { RadarLiveFrame } from './radar-model';
@@ -84,6 +85,7 @@ function viewSpace(space: RecordObject, factor: number): RecordObject {
   }));
   if (Array.isArray(space.wall_segments)) result.wall_segments = edges(space.wall_segments);
   if (Array.isArray(space.partitions)) result.partitions = edges(space.partitions);
+  if (Array.isArray(space.open_spans)) result.open_spans = edges(sanitizeOpenSpans(space.open_spans));
   if (Array.isArray(space.walls)) result.walls = scaleWalls(space, factor);
   if (Array.isArray(space.openings)) result.openings = space.openings.map((item: RecordObject) =>
     scaleFields(item, factor, ['x', 'y', 'length']));

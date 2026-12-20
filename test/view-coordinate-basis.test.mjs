@@ -9,6 +9,8 @@ import { DemandSpaceModels } from '../test-build/demand-space-models.js';
 import { floorCacheKeys } from '../test-build/floor-cache-key.js';
 import { RENDER_UNITS_PER_CM } from '../test-build/physical-coordinates.js';
 import { wallHatchSceneStep } from '../test-build/wall-thickness.js';
+import { resolveZeroWalls } from '../test-build/zero-walls.js';
+import { GRID_PITCH, NORM_W } from '../test-build/canvas-constants.js';
 
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-8, `${a} vs ${b}`);
 const current = { id: 'floor', coordinate_version: 1, title: 'Floor', rooms: [],
@@ -96,6 +98,30 @@ test('1855 icon size and device placement agree for direct, lazy and reused floo
     'a legacy floor cache cannot replace the canonical frame');
   assert.deepEqual(floorCacheKeys(raw, raw),
     floorCacheKeys({ ...raw, cell_cm: undefined }, { ...raw, cell_cm: undefined }));
+});
+
+test('1855 open spans in a read-only archived floor retain their contour cuts', () => {
+  const historical = {
+    id: 'archive', title: 'Archived rooms', cell_cm: 5,
+    rooms: [
+      { id: 'left', poly: [[0, 0], [.5, 0], [.5, 1], [0, 1]] },
+      { id: 'right', poly: [[.5, 0], [1, 0], [1, 1], [.5, 1]] },
+    ],
+    open_spans: [
+      { a: [.5, .25], b: [.5, .75] },
+      { a: [.5, .75], b: [.5, .7505] },
+      { a: null, b: [.5, 1] },
+    ],
+  };
+  const config = { spaces: [historical], markers: [], settings: {} };
+  const source = structuredClone(config);
+  const projected = projectViewPlanPair(config, {}).config;
+  const [floor] = spaceModels(projected);
+  const walls = resolveZeroWalls(projected.spaces[0], floor, NORM_W, GRID_PITCH * .02);
+  assert.deepEqual(walls.contour, [[2500, 1250, 2500, 3750]]);
+  assert.deepEqual(walls.transmissive, walls.contour);
+  assert.deepEqual(config, source);
+  assert.strictEqual(projectViewPlanPair(projected, {}).config, projected);
 });
 
 test('1855 refuses unsupported coordinate versions and ambiguous old positions', () => {

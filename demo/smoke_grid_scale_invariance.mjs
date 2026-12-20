@@ -20,7 +20,11 @@ await page.evaluate(async () => {
     rooms: [{
       id: 'r1', name: 'Living room', area: 'living_room',
       poly: [[0.10, 0.12], [0.90, 0.12], [0.90, 0.88], [0.10, 0.88]],
+    }, {
+      id: 'grid-adjacent', name: 'Adjacent room', area: null,
+      poly: [[0.62, 0.02], [0.86, 0.02], [0.86, 0.12], [0.62, 0.12]],
     }],
+    open_spans: [{ a: [0.72, 0.12], b: [0.82, 0.12] }],
     openings: [
       { id: 'grid-door', type: 'door', x: 0.50, y: 0.12, angle: 0, length: 0.16 },
       { id: 'grid-window', type: 'window', x: 0.90, y: 0.48, angle: 90, length: 0.14 },
@@ -56,6 +60,10 @@ await page.evaluate(async () => {
     space.plan_x = 0.02 * factor;
     space.plan_y = 0.11 * factor - 0.1;
     space.rooms.forEach((room) => { room.poly = room.poly.map((point) => scalePoint(point, factor)); });
+    space.open_spans.forEach((span) => {
+      span.a = scalePoint(span.a, factor);
+      span.b = scalePoint(span.b, factor);
+    });
     space.openings.forEach((opening) => {
       opening.x *= factor; opening.y *= factor; opening.length *= factor;
     });
@@ -152,6 +160,8 @@ await page.evaluate(async () => {
       projection: card._effectiveProjection(),
       projectionToggleCount: root.querySelectorAll('[data-hp="projection-toggle"]').length,
       visualScaleNodes: root.querySelectorAll('.room, .wallbody, .opening').length,
+      passageWidth: card._openCuts().reduce((total, [x1, y1, x2, y2]) =>
+        total + Math.hypot(x2 - x1, y2 - y1), 0),
     };
   };
   window.__makeStaticGridCard = async () => {
@@ -582,6 +592,8 @@ console.error('pixel-diffs', JSON.stringify({
   isoLight: isoLightDiff, isoDark: isoDarkDiff, isoLightShift: isoLightShiftDiff, isoDarkShift: isoDarkShiftDiff,
 }));
 const out = {
+  archivedPassageKeepsItsWidth: near(referenceView.metrics.passageWidth, 500)
+    && near(detailedView.metrics.passageWidth, 500),
   referenceUsesCanonicalFactor: referenceView.metrics.factor === 5,
   flatZoomedFrameMatches: zoomed.flat.metrics && zoomed.flat.pixels.sameSize
     && zoomed.flat.pixels.changed === 0,

@@ -15530,11 +15530,13 @@ export class HouseplanCard extends LitElement {
             ${this._mode === 'plan' && this._editorRuntime ? this._editorRuntime.stairs.renderFrame(view) : nothing}
             <g data-hp-live-editor></g>` }
     ];
-    const radarFrames = projectRadarViewFrames(this._serverCfg, this._space,
-      [...this._radarLive.frames.values()].filter((frame) => {
-        const marker = this._markers.find((item) => item.id === frame.marker_id);
-        return !!marker && radarMarkerLiveInSpace(marker, this._space);
-      }));
+    const sourceRadarFrames = [...this._radarLive.frames.values()].filter((frame) => {
+      const marker = this._markers.find((item) => item.id === frame.marker_id);
+      return !!marker && radarMarkerLiveInSpace(marker, this._space);
+    });
+    const radarFrames = this._mode === 'view' && this._norm
+      ? projectRadarViewFrames(this._serverCfg, this._space, sourceRadarFrames)
+      : sourceRadarFrames;
     const perspectiveSize = sceneSize ?? [view.w, view.h] as const;
     if (this._plan3dPresentation && floorCamera)
       this._spatial.vacuumFrame = { view, camera: floorCamera, diameter: contactBaseDiameter * .8 };

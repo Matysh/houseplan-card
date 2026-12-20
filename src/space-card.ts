@@ -228,9 +228,10 @@ class HouseplanSpaceCard extends LitElement {
     _continuityEpoch: { state: true },
   };
 
+  private static readonly emptyLayout = Object.freeze({});
   private readonly _viewProjection = new ViewPlanProjection();
   private get _viewPlanPair() {
-    return this._viewProjection.read((this._snap?.config ?? null) as ServerConfig | null, this._snap?.layout || {});
+    return this._viewProjection.read((this._snap?.config ?? null) as ServerConfig | null, this._snap?.layout ?? HouseplanSpaceCard.emptyLayout);
   }
 
   private _newContinuityController(): VisualContinuityController {

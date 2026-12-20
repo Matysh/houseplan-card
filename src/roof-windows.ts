@@ -23,7 +23,7 @@ export interface RoofWindowHost {
   readonly isConnected: boolean;
   readonly renderRoot: ParentNode;
   readonly planHost: PlanHost;
-  _cfgEpoch: number; _modelCache: unknown; _cellCm: number;
+  _cfgEpoch: number; _modelCache: unknown;
   _renderProjection: string;
   hass: { themes?: { darkMode?: boolean } };
   _spaceModel(): SpaceModel | undefined;
