@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1876,
+  "baseStable": "v2.1.3",
+  "category": "line-fix",
+  "rationale": "Restores the pre-existing stable header transition after adding the editor snap-step selector in the 2.2.0 prerelease line.",
+  "summary": {
+    "ru": "Кнопки в шапке не смещаются при входе в редактор с двухрядной раскладкой.",
+    "en": "Header controls keep their position when opening an editor on a two-row layout."
+  }
+}

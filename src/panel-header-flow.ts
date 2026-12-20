@@ -3,6 +3,7 @@ import { headerNavigationGroup, headerNavigationItem, headerNavigationIconSize }
 
 export type PanelHeaderPhase = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 export const PANEL_HEADER_COMPACT_SPACES_PHASE = 4;
+export const SNAP_STEP_CONTROL_CLASS = 'btn snap-step';
 export interface PanelHeaderChoice { phase: PanelHeaderPhase; phone: boolean }
 export interface PanelHeaderMeasurement extends PanelHeaderChoice { height: number; positions?: ReadonlyMap<string,HeaderPosition> }
 export interface PanelHeaderSpaces {
@@ -151,7 +152,8 @@ function spaceMetrics(doc: Document, nav: PanelHeaderSpaces, compact: boolean, c
 /** One synchronous, inert native metrics tree; removed before the next task/paint.
  * The actual controls/popup/focus never participate in candidate probing. */
 export function measurePanelHeader(
-  header: HTMLElement, head: HTMLElement, available: number, nav: PanelHeaderSpaces, mode: string, wide?: boolean,
+  header: HTMLElement, head: HTMLElement, available: number, nav: PanelHeaderSpaces, mode: string,
+  wide?: boolean, snapStep?: readonly { label: string }[],
 ): PanelHeaderMeasurement {
   const doc = header.ownerDocument;
   const probe = doc.createElement('div');
@@ -163,6 +165,20 @@ export function measurePanelHeader(
   const copy = nativeMetric(head, doc) as HTMLElement;
   if(wide!==undefined)copy.toggleAttribute('data-hp-properties-wide',wide);
   copy.style.height = ''; copy.style.overflow = 'visible'; copy.style.width = 'max-content';
+  // The target may be measured before Lit switches modes: keep exactly the
+  // controls of that target, including the native select's intrinsic width.
+  const actions = copy.querySelector<HTMLElement>(':scope > .header-actions');
+  actions?.querySelector(':scope > .snap-step')?.remove();
+  const snapMetric = actions && snapStep ? doc.createElement('select') : null;
+  if (snapMetric && actions && snapStep) {
+    snapMetric.className = SNAP_STEP_CONTROL_CLASS;
+    for (const { label } of snapStep) {
+      const option = doc.createElement('option');
+      option.textContent = label;
+      snapMetric.append(option);
+    }
+    actions.prepend(snapMetric);
+  }
   // Prefill can run from View before the target tab has ever been selected.
   // Measure its active typography, not the currently selected source tab.
   for (const tab of copy.querySelectorAll<HTMLElement>('.modetab[data-mode]'))
@@ -200,7 +216,6 @@ export function measurePanelHeader(
       replaceTabs(phase >= PANEL_HEADER_COMPACT_SPACES_PHASE);
       widths.push(outerSize(copy, 'width'));
     }
-    const actions = copy.querySelector(':scope > .header-actions') as HTMLElement | null;
     const spacer = copy.querySelector(':scope > .spacer') as HTMLElement | null;
     actions?.remove(); spacer?.remove();
     const wrappedFirstRow = outerSize(copy, 'width');
@@ -211,7 +226,12 @@ export function measurePanelHeader(
     probe.toggleAttribute('data-panel-phone', choice.phone);
     replaceTabs(choice.phase >= PANEL_HEADER_COMPACT_SPACES_PHASE);
     copy.style.width = available + 'px';
-    if (choice.phase === 5 && panelHeaderRows(headerControls(copy).map(([,element]) => element.getBoundingClientRect())) >= 3) {
+    const controlRects = (): DOMRect[] => {
+      const rects = headerControls(copy).map(([,element]) => element.getBoundingClientRect());
+      if (snapMetric) rects.push(snapMetric.getBoundingClientRect());
+      return rects;
+    };
+    if (choice.phase === 5 && panelHeaderRows(controlRects()) >= 3) {
       choice = { phase: 6, phone: false };
       applyPanelHeaderChoice(probe, choice);
       replaceTabs(true, true);

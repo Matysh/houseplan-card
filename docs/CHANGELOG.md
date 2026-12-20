@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Header controls keep their position when opening an editor on a two-row layout. [#1876](https://github.com/Matysh/houseplan-card/issues/1876)
+
 - The snap-step selector now uses the same tooltip as the other editor controls. [#1869](https://github.com/Matysh/houseplan-card/issues/1869)
 
 ## v2.2.0-beta.2 — 2026-12-20

@@ -51,7 +51,7 @@ import { roomNameColorOf, spaceDraftAppearanceOf } from './room-appearance';
 import { decorTextElementId } from './decor-text-element';
 import { headerContentWidth, renderHeaderSpaceNavigation } from './header-space-select';
 import { capabilityHost, hasMarkers } from './plan-capabilities';
-import { PANEL_HEADER_COMPACT_SPACES_PHASE, PanelHeaderMemo, measurePanelHeader, applyPanelHeaderChoice, panelHeaderWidth,
+import { PANEL_HEADER_COMPACT_SPACES_PHASE, SNAP_STEP_CONTROL_CLASS, PanelHeaderMemo, measurePanelHeader, applyPanelHeaderChoice, panelHeaderWidth,
   type PanelHeaderMeasurement, type PanelHeaderSpaces } from './panel-header-flow';
 import { panelMenuKey, panelMenuState, renderPanelMenu } from './panel-header-menu';
 import type { HeaderActionsMenu } from './header-actions-menu';
@@ -1398,10 +1398,10 @@ export class HouseplanCard extends LitElement {
         key: [style.fontFamily, style.fontSize, style.fontWeight, style.letterSpacing] };
     }
     return JSON.stringify([mode, this._space, this._canEdit, this._norm, this._hasFixedFloor, this.panelHost,
-      langOf(this._presentation, this._config?.language), this.narrow, this._panelMenuHassKey,
+      langOf(this._presentation, this._config?.language), this._imperial, this.narrow, this._panelMenuHassKey,
       ...typography.key,
       this._panelHeaderSpaces.spaces.map(space => [space.id, space.title]),
-      Array.from(head.querySelector('.header-actions')?.children || [])
+      Array.from(head.querySelector('.header-actions')?.children || []).filter(node => !node.classList.contains('snap-step'))
         .map(node => [node.getAttribute('class'), node.childElementCount])]);
   }
   public _modeChromeKey(width:number):string {
@@ -1416,7 +1416,8 @@ export class HouseplanCard extends LitElement {
   public _measureModeHeader(mode:HouseplanMode,width:number):PanelHeaderMeasurement|null {
     const header=this.renderRoot.querySelector<HTMLElement>('.hdr'),head=header?.querySelector<HTMLElement>(':scope > .head');
     return header&&head&&width>0?this._panelHeaderMemo.resolve(this._roHdr??head,this._panelHeaderContentKey(head,mode),width,
-      ()=>measurePanelHeader(header,head,width,this._panelHeaderSpaces,mode,(this._editorRuntime?.properties.reservedWidthForMode(mode)??0)>0)):null;
+      ()=>measurePanelHeader(header,head,width,this._panelHeaderSpaces,mode,(this._editorRuntime?.properties.reservedWidthForMode(mode)??0)>0,
+        this._editorSnapStepOptions(mode))):null;
   }
   public async _prepareModeHeaderSelect(needed:boolean):Promise<void> {
     if(!needed||customElements.get('hp-settings-select'))return;
@@ -1444,7 +1445,8 @@ export class HouseplanCard extends LitElement {
     const width = this._modeChromeHeaderWidth() - (this._editorRuntime?.properties.reservedWidthForMode(mode)??0);
     return width > 0 ? this._panelHeaderMemo.resolve(this._roHdr ?? head,
       this._panelHeaderContentKey(head, mode), width,
-      () => measurePanelHeader(header, head, width, this._panelHeaderSpaces, mode,(this._editorRuntime?.properties.reservedWidthForMode(mode)??0)>0)).height : null;
+      () => measurePanelHeader(header, head, width, this._panelHeaderSpaces, mode,(this._editorRuntime?.properties.reservedWidthForMode(mode)??0)>0,
+        this._editorSnapStepOptions(mode))).height : null;
   }
   private async _settlePanelHeader(modePreparation = false): Promise<void> {
     if (this._kiosk) return;
@@ -6794,7 +6796,8 @@ export class HouseplanCard extends LitElement {
           const active = (this.renderRoot as ShadowRoot).activeElement;
           const available = panelHeaderWidth(head);
           const choice = this._panelHeaderMemo.resolve(observer, this._panelHeaderContentKey(head), available,
-            () => measurePanelHeader(hdr, head, available, this._panelHeaderSpaces, this._mode));
+            () => measurePanelHeader(hdr, head, available, this._panelHeaderSpaces, this._mode, undefined,
+              this._editorSnapStepOptions(this._mode)));
           this._panelHeaderChoice = choice;
           applyPanelHeaderChoice(hdr, choice);
           compact = choice.phase >= PANEL_HEADER_COMPACT_SPACES_PHASE;
@@ -11196,14 +11199,19 @@ export class HouseplanCard extends LitElement {
     return this._snapCm * RENDER_UNITS_PER_CM;
   }
 
-  private _renderSnapStep() {
-    if (this._mode === 'view' || this._kiosk || !this._canEdit) return nothing;
-    const label = this._t('title.snap_step');
-    const options = snapOptions(this._imperial, {
+  private _editorSnapStepOptions(mode: HouseplanMode) {
+    if (mode === 'view' || this._kiosk || !this._canEdit) return undefined;
+    return snapOptions(this._imperial, {
       mm: this._t('snap.mm'), cm: this._t('wallthick.unit_cm'), m: this._t('snap.m'),
     });
+  }
+
+  private _renderSnapStep() {
+    const options = this._editorSnapStepOptions(this._mode);
+    if (!options) return nothing;
+    const label = this._t('title.snap_step');
     const cm = this._snapCm;
-    return html`<select class="btn snap-step" data-hp="field" data-field="snap-step" aria-label=${label} data-hp-tooltip=${label}
+    return html`<select class=${SNAP_STEP_CONTROL_CLASS} data-hp="field" data-field="snap-step" aria-label=${label} data-hp-tooltip=${label}
       @change=${(e: Event) => {
         this._snapPreference.set(this.planHost.environment.userId ?? '', this._imperial,
           Number((e.currentTarget as HTMLSelectElement).value));
