@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47021,
+  "revision": 47022,
   "nextTicket": 1095,
   "nextFence": 1095,
   "tasks": {
@@ -7498,31 +7498,24 @@
     },
     "1867": {
       "issue": 1867,
+      "branch": "codex/1867-stable-area-fixtures",
       "track": "ship",
       "layer": "product",
-      "branch": "codex/1867-stable-area-fixtures",
-      "materialSha": "be649c9c74dbbc513a84102fde3a2b27e65c9859",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1094,
-      "queued": false,
-      "status": "S6-in-progress",
-      "readyAt": 1797773452559,
-      "reviewEntry": 1,
-      "patchId": "5af27da8f2eebf0048ec123cc47bd6b643b78022",
-      "changedFiles": [
-        "demo/smoke_area_relocation.mjs",
-        "demo/smoke_area_relocation_safety.mjs"
-      ],
-      "s6": {
-        "id": "20261220T132924117-dc4affe3",
-        "name": "Тесты для задачи #1867 (перед слиянием)",
-        "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T132924117-dc4affe3/report.json",
-        "materialSha": "be649c9c74dbbc513a84102fde3a2b27e65c9859",
-        "status": "passed",
-        "finishedAt": "2026-12-20T13:30:49.968Z",
-        "execution": "wsl",
-        "failures": []
+      "status": "S8-merged",
+      "expectedBase": "9579b17bc2bb392a0a9fa0c9eb8c40a2dcde3d5f",
+      "mergedSha": "be649c9c74dbbc513a84102fde3a2b27e65c9859",
+      "mergedAt": 1797773476210,
+      "mergedFromStatus": "S6-in-progress",
+      "branchDeleted": true,
+      "removedToRelease": false,
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
+      },
+      "devBuild": {
+        "status": "pending"
       }
     },
     "1868": {
@@ -8505,31 +8498,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1867,
-    "worker": "finish",
-    "token": "1094:finish:7a17afb9-48c6-441d-9dba-1dfe1fc0d788:finish:1:admit",
-    "fence": 1094,
-    "materialSha": "be649c9c74dbbc513a84102fde3a2b27e65c9859",
-    "expectedBase": "9579b17bc2bb392a0a9fa0c9eb8c40a2dcde3d5f",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797773456528,
-    "expiresAt": 1797777073847,
-    "patchId": "5af27da8f2eebf0048ec123cc47bd6b643b78022"
-  },
+  "active": null,
   "events": {
-    "finish:7a17afb9-48c6-441d-9dba-1dfe1fc0d788:finish:2:synchronized": {
-      "digest": "7723fccbe7cae8c3194170f4739aa7469bf54bcb64b1fd29d8578cfd8075b065",
-      "issue": 1867
-    },
-    "finish:7a17afb9-48c6-441d-9dba-1dfe1fc0d788:finish:3:s6-complete": {
-      "digest": "ec72d15f32c66271c4f5c20515f3c33a1dc1f833667e2d93925b4605a2b9f4a4",
-      "issue": 1867
-    },
-    "finish:846f2ff6-2682-4d65-9db7-b7516bf6c4c9": {
-      "digest": "a605794188044a1a6b6b0a381ad692b44ced8c225da1c552fa9dfe63a1f63325",
-      "issue": 1867
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
