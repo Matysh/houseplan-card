@@ -4,10 +4,13 @@ import {launchPanelCold,check,finish,requirePinnedBrowser} from './serve.mjs';
 import {applyUiKitTheme} from './helpers/ui-kit-theme.mjs';
 import {waitForUiKitPaint} from './helpers/ui-kit-paint.mjs';
 import {wallCornerJoinSpace} from './fixtures/wall-corner-join.mjs';
+import {currentCoordinateFixture} from './golden/coordinate-fixture.mjs';
 import {spaceModels,GRID_PITCH} from '../test-build/space-geometry.js';
 import {linearWallJoinPatches,wallCmToUnits} from '../test-build/wall-thickness.js';
 requirePinnedBrowser('#1169 wall corner join');
-const config={model_version:10,spaces:[wallCornerJoinSpace()],markers:[],settings:{filter_seeded:true}};
+const source=wallCornerJoinSpace();
+const {config,coordinateScales}=await currentCoordinateFixture({config:{model_version:10,spaces:[source],markers:[],settings:{filter_seeded:true}}});
+const sourceScale=coordinateScales[source.id];
 const model=spaceModels(config)[0],patch=linearWallJoinPatches(model.partitions.map(p=>({a:p.a,b:p.b,halfDepth:wallCmToUnits(p.cm,GRID_PITCH)/2})))[0];
 const samples=[patch[1],patch[3]].map(p=>[(p[0]+patch[0][0])/2,(p[1]+patch[0][1])/2]);
 const folder=process.env.HP_CORNER_ARTIFACTS||'artifacts/1169-wall-corner';mkdirSync(folder,{recursive:true});
@@ -18,13 +21,13 @@ const evidence={source:'independent generated pair',samples,checks:[]};
 const settle=()=>page.evaluate(async()=>{await window.__hpTest.waitForWrites();await window.__hpTest.settled();});
 const stored=()=>page.evaluate(()=>JSON.stringify({config:window.__card._serverCfg,layout:window.__card._layout,configRev:window.__card._cfgRev,layoutRev:window.__card._layoutRev}));
 const inspect=async(name,staticCard=false)=>{
- const result=await page.evaluate(({samples,staticCard})=>{
+ const result=await page.evaluate(({samples,staticCard,sourceScale})=>{
   const root=(staticCard?window.__cornerStatic:window.__card).renderRoot;
   const paths=[...root.querySelectorAll('.wallbody')].filter(p=>p.getAttribute('d'));
   const stroke=p=>paths.some(path=>path.isPointInStroke(new DOMPoint(...p)));
   const fill=p=>paths.some(path=>path.isPointInFill(new DOMPoint(...p)));
-  return {paths:paths.length,seams:samples.map(stroke),solid:samples.map(fill),freeCap:stroke([450,-380]),outside:fill([700,700]),d:paths.map(p=>p.getAttribute('d'))};
- },{samples,staticCard});
+  return {paths:paths.length,seams:samples.map(stroke),solid:samples.map(fill),freeCap:stroke([450*sourceScale,-380*sourceScale]),outside:fill([700*sourceScale,700*sourceScale]),d:paths.map(p=>p.getAttribute('d'))};
+ },{samples,staticCard,sourceScale});
  check(`${name}: actual wall paths exist`,result.paths>0);
  check(`${name}: neither full cap paints an internal seam`,result.seams,[false,false]);
  check(`${name}: joining material retained`,result.solid,[true,true]);
@@ -78,7 +81,7 @@ try{
  await page.evaluate(()=>window.__hpTest.setMode('plan'));await settle();
  await page.evaluate(()=>window.__hpTest.setTool('draw'));await waitForUiKitPaint(page);
  const screen=point=>card.locator('.decorlayer').evaluate((layer,p)=>{const q=new DOMPoint(...p).matrixTransform(layer.getScreenCTM());return {x:q.x,y:q.y};},point);
- const a=await screen([450,-380]),b=await screen([650,-380]);
+ const a=await screen([450*sourceScale,-380*sourceScale]),b=await screen([650*sourceScale,-380*sourceScale]);
  await page.mouse.click(a.x,a.y);await page.mouse.move(b.x,b.y);await waitForUiKitPaint(page);
  const preview=await card.evaluate(c=>[...c.renderRoot.querySelectorAll('.drawwall-preview-fill')].map(p=>p.getAttribute('d')));
  check('Draw next to existing wall has real raw join preview',preview.length>=2);

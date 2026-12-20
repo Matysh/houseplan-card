@@ -10,11 +10,22 @@
  * Plan/Background have no LED tool, handles or targets.
  */
 import { launch, check, finish } from './serve.mjs';
+import { currentGraphFixture } from './helpers/graph-fixture.mjs';
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
 
 const { page, browser } = await launch({ width: 1000, height: 820 }, 1);
 const evaluate = (fn, arg) => page.evaluate(fn, arg);
+const {config: fixture, coordinateScales} = await currentCoordinateFixture({config: currentGraphFixture({
+  spaces: [{ id: 'led', title: 'LED', cell_cm: 5, view_box: [0, 0, 1, 0.7],
+    rooms: [{ id: 'room', name: 'Room', area: null, poly: [[0.1, 0.1], [0.9, 0.1], [0.9, 0.6], [0.1, 0.6]] }],
+    wall_segments: [], partitions: [{ id: 'p1', a: [0.5, 0.15], b: [0.5, 0.55], cm: 40 }] },
+    { id: 'led2', title: 'LED 2', cell_cm: 5, view_box: [0, 0, 1, 0.7], rooms: [], wall_segments: [], partitions: [] }],
+  markers: [],
+})});
+const sourceScale = coordinateScales.led;
+const physical = points => points.map(point => point.map(v => v * sourceScale));
 
-await evaluate(async () => {
+await evaluate(async fixture => {
   const c = window.__card;
   window.__ledSaves = [];
   const orig = c.hass.callWS;
@@ -23,12 +34,11 @@ await evaluate(async () => {
     return orig.call(c.hass, m);
   };
   // A thick partition across a plain room: the placement body of AC5.
-  await window.__hpTest.setServerConfig((cfg) => ({ ...cfg, spaces: [{ id: 'led', title: 'LED', cell_cm: 5, view_box: [0, 0, 1, 0.7],
-    rooms: [{ id: 'room', name: 'Room', area: null, poly: [[0.1, 0.1], [0.9, 0.1], [0.9, 0.6], [0.1, 0.6]] }],
-    wall_segments: [], partitions: [{ id: 'p1', a: [0.5, 0.15], b: [0.5, 0.55], cm: 40 }] }], markers: [] }));
+  await window.__hpTest.setServerConfig((cfg) => ({ ...cfg, ...fixture, settings: cfg.settings }));
   await window.__hpTest.setLayout({});
+  await window.__hpTest.switchSpace('led');
   await window.__hpTest.setMode('plan');
-});
+}, fixture);
 await page.waitForTimeout(300);
 check('plan editor has no LED tool', await evaluate(() => !window.__card.shadowRoot.querySelector('[data-tool="led-strip"]')));
 await evaluate(() => window.__hpTest.setMode('devices'));
@@ -43,7 +53,7 @@ const toScreen = (x, y) => evaluate(([x, y]) => {
   const c = window.__card; const r = c.shadowRoot.querySelector('.stage').getBoundingClientRect();
   const a = c._screenToVb(0, 0), b = c._screenToVb(1000, 1000);
   return [r.left + (x - a[0]) / (b[0] - a[0]) * 1000, r.top + (y - a[1]) / (b[1] - a[1]) * 1000];
-}, [x, y]);
+}, [x * sourceScale, y * sourceScale]);
 const clickAt = async (x, y) => { const [sx, sy] = await toScreen(x, y); await page.mouse.click(sx, sy); await page.waitForTimeout(80); };
 const chain = () => evaluate(() => window.__card._ledEditor?.chain?.points.length ?? null);
 const strips = () => evaluate(() => window.__card._serverCfg.spaces[0].led_strips || []);
@@ -82,7 +92,7 @@ await page.keyboard.press('Escape');
 await page.waitForTimeout(400);
 const first = await strips();
 check('Esc finished one unbound strip', first.length === 1 && first[0].marker === null
-  && JSON.stringify(first[0].points) === JSON.stringify([[0.2, 0.2], [0.4, 0.2]]));
+  && JSON.stringify(first[0].points) === JSON.stringify(physical([[0.2, 0.2], [0.4, 0.2]])));
 check('the device picker opened', await evaluate(() => !!window.__card.shadowRoot.querySelector('hp-dialog[data-kind="led-picker"]')));
 await page.setViewportSize({ width: 1000, height: 240 });
 await page.waitForTimeout(100);
@@ -133,7 +143,8 @@ await page.click('[data-tool="led-strip"]'); await page.waitForTimeout(200);
 await clickAt(300, 450);
 await clickAt(700, 450);
 const clamp = await evaluate(() => window.__card._ledEditor.chain.points.map((p) => p.map((v) => Math.round(v * 10) / 10)));
-check('segment stopped at the partition face', clamp[1][0] < 500 && clamp[1][0] > 470 && clamp[1][1] === 450);
+check('segment stopped at the partition face', clamp[1][0] < 500 * sourceScale
+  && clamp[1][0] > 470 * sourceScale && clamp[1][1] === 450 * sourceScale);
 // Leaving the tool finishes the chain without an extra segment.
 await page.click('[data-tool="led-strip"]'); await page.waitForTimeout(400);
 check('leaving the tool finished the chain', (await strips()).length, 2);
@@ -155,10 +166,10 @@ const far = await toScreen(800, 200);
 await page.mouse.move(handle[0], handle[1]); await page.mouse.down(); await page.mouse.move(far[0], far[1], { steps: 2 }); await page.mouse.up();
 await page.waitForTimeout(400);
 const dragged = (await strips())[0].points[1];
-check('vertex drag cannot jump the wall', dragged[0] < 0.5 && dragged[0] > 0.45);
+check('vertex drag cannot jump the wall', dragged[0] < 0.5 * sourceScale && dragged[0] > 0.45 * sourceScale);
 check('the drag is one LED history command', await evaluate(() => window.__card._devicePositionHistory.undoName), 'LED strip shape');
 await page.keyboard.press('Control+z'); await page.waitForTimeout(400);
-check('Undo restores the shape', JSON.stringify((await strips())[0].points), JSON.stringify([[0.2, 0.2], [0.4, 0.2]]));
+check('Undo restores the shape', JSON.stringify((await strips())[0].points), JSON.stringify(physical([[0.2, 0.2], [0.4, 0.2]])));
 
 // The selection is session state: Esc and a clean background click close the tray.
 await evaluate(() => window.__card._ledEditor.select(window.__card._serverCfg.spaces[0].led_strips[0].id));
@@ -173,12 +184,6 @@ check('dropping the selection writes nothing', await evaluate(() => window.__led
 
 // r1 M3 (ТЗ §4): a space switch with an unfinished chain finishes it in the
 // space it was drawn in — never in the space shown now — and opens no picker there.
-await evaluate(() => window.__hpTest.setServerConfig((cfg) => {
-  if (!cfg.spaces.some((space) => space.id === 'led2')) {
-    cfg.spaces.push({ id: 'led2', title: 'LED 2', cell_cm: 5, view_box: [0, 0, 1, 0.7], rooms: [], wall_segments: [], partitions: [] });
-  }
-}));
-await page.waitForTimeout(300);
 const beforeSwitch = (await strips()).length;
 await page.click('[data-tool="led-strip"]');
 await page.waitForTimeout(200);
@@ -196,17 +201,18 @@ const switched = await evaluate(() => {
 });
 check('the chain is stored in the space it was drawn in', switched.led, beforeSwitch + 1);
 check('nothing is written into the space shown now', switched.led2, 0);
-check('the stored chain keeps its points', JSON.stringify(switched.last), JSON.stringify([[0.2, 0.5], [0.35, 0.5]]));
+check('the stored chain keeps its points', JSON.stringify(switched.last), JSON.stringify(physical([[0.2, 0.5], [0.35, 0.5]])));
 check('no tool, selection or picker carried into the other space',
   JSON.stringify([switched.tool, switched.sel, switched.picker]), JSON.stringify([false, null, false]));
 await evaluate(() => window.__hpTest.switchSpace('led'));
 await page.waitForTimeout(400);
 
 // «Optimize plans» reports a strip that passes through the partition and changes nothing in it.
-const optimizeNote = await evaluate(async () => {
+const throughPoints = physical([[0.3, 0.3], [0.7, 0.3]]);
+const optimizeNote = await evaluate(async throughPoints => {
   const c = window.__card;
   await window.__hpTest.setServerConfig((cfg) => {
-    cfg.spaces[0].led_strips = [...cfg.spaces[0].led_strips, { id: 'through', points: [[0.3, 0.3], [0.7, 0.3]], marker: null }];
+    cfg.spaces[0].led_strips = [...cfg.spaces[0].led_strips, { id: 'through', points: throughPoints, marker: null }];
   });
   await c._editorRuntime.optimizePlans.open();
   await c.updateComplete;
@@ -218,10 +224,10 @@ const optimizeNote = await evaluate(async () => {
   const kept = JSON.stringify(c._alignDialog?.config?.spaces?.[0]?.led_strips?.find((s) => s.id === 'through')?.points);
   await window.__hpTest.close(note?.closest('hp-dialog') || undefined);
   return { n: note?.dataset.ledWalls, text: note?.textContent || '', kept };
-});
+}, throughPoints);
 check('optimize reports strips through walls', optimizeNote.n, '1');
 check('the report names the space', /Strips passing through walls: 1 \(LED\)/.test(optimizeNote.text));
-check('optimize keeps the strip as drawn', optimizeNote.kept, JSON.stringify([[0.3, 0.3], [0.7, 0.3]]));
+check('optimize keeps the strip as drawn', optimizeNote.kept, JSON.stringify(throughPoints));
 
 // Plan/Background: passive translucent marks only, no handles, no targets.
 await evaluate(() => window.__hpTest.setMode('decor'));
@@ -232,9 +238,10 @@ check('Background editor: no LED editor layer or tool', await evaluate(() => {
 }));
 
 // #1098: native capture keeps all thirty vertex moves live; read back the ACK.
-await evaluate(async()=>{const c=window.__card,hp=window.__hpTest;await hp.setMode('devices');
- await hp.setServerConfig(cfg=>{cfg.spaces[0].led_strips.push({id:'live1098',points:[[.2,.35],[.3,.35],[.4,.35]],marker:null});});
- c.renderRoot.querySelector('[data-led-select="live1098"]').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));await hp.settled();});
+const livePoints = physical([[.2,.35],[.3,.35],[.4,.35]]);
+await evaluate(async livePoints=>{const c=window.__card,hp=window.__hpTest;await hp.setMode('devices');
+ await hp.setServerConfig(cfg=>{cfg.spaces[0].led_strips.push({id:'live1098',points:livePoints,marker:null});});
+ c.renderRoot.querySelector('[data-led-select="live1098"]').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));await hp.settled();},livePoints);
 const liveLedPoint=await evaluate(()=>{const c=window.__card,h=c.renderRoot.querySelector('[data-led-handle="1"]');
  const p=new DOMPoint(Number(h.getAttribute('cx')),Number(h.getAttribute('cy'))).matrixTransform(c.renderRoot.querySelector('.plan-svg').getScreenCTM());return [p.x,p.y];});
 await page.waitForFunction(()=>!window.__card._modeTransitionBusy&&!window.__card._cameraTransition.active);
@@ -247,7 +254,7 @@ const ledLive=await evaluate(()=>{const c=window.__card,p=window.__led1098;retur
  preview:c._ledEditor.drag.points.map(q=>q.map(n=>n/1000)),raw:c._serverCfg.spaces[0].led_strips.find(s=>s.id==='live1098').points};});
 check('1098 thirty LED moves use live frames without contacts',ledLive.live);
 check('1098 thirty LED moves keep all physical caches',ledLive.physics);
-check('1098 LED raw points stay unchanged until release',ledLive.raw,[[.2,.35],[.3,.35],[.4,.35]]);
+check('1098 LED raw points stay unchanged until release',ledLive.raw,livePoints);
 await page.mouse.up();
 const ledFinal=await evaluate(async()=>{const c=window.__card,p=window.__led1098;await window.__hpTest.settled();
  c._renderBody=p.body;c._deviceContacts.sync=p.sync;const deadline=performance.now()+5000; // private-ok: #1098 restore the original passive counter methods after the native gesture

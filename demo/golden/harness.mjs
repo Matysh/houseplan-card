@@ -1887,7 +1887,9 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
     }
     if (Number.isFinite(scenario.zoom)) {
       const [zx, zy] = Array.isArray(scenario.zoomCenter) ? scenario.zoomCenter : [500, 500];
-      card._applyView(scenario.zoom, zx, zy);
+      // The matrix authors camera centres in the same historical plan space
+      // as the fixture. The view API takes both axes in live plan units.
+      card._applyView(scenario.zoom, zx * sourceScale, zy * sourceScale);
       card.requestUpdate();
       await card.updateComplete;
     }

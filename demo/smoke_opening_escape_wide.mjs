@@ -3,11 +3,14 @@ import assert from 'node:assert/strict';
 import { launch, finish } from './serve.mjs';
 import { currentGraphFixture } from './helpers/graph-fixture.mjs';
 import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
+import { fitVisibleView } from './helpers/view-controls.mjs';
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
 
-const config = currentGraphFixture({ spaces: [{ id: 'f1', title: 'Opening Escape',
+const {config,coordinateScales}=await currentCoordinateFixture({config:currentGraphFixture({ spaces: [{ id: 'f1', title: 'Opening Escape',
   rooms: [{ id: 'room', name: 'Room', poly: [[.1,.1],[.9,.1],[.9,.8],[.1,.8]], wall_thickness_cm: 15 }],
   openings: [{ id: 'opening', type: 'window', x: .3, y: .1, angle: 0, length: .1 }],
-}], markers: [], settings: { filter_seeded: true } });
+}], markers: [], settings: { filter_seeded: true } })});
+const sourceScale=coordinateScales.f1;
 const { page, browser } = await launch({ width: 2000, height: 1000 });
 try {
   await prepareDesktopControls(page);
@@ -27,21 +30,26 @@ try {
     await page.evaluate(() => window.__hpTest.settled());
   };
   await settle();
+  await fitVisibleView(page);
+  await settle();
   const sample = () => page.evaluate(() => {
     const c = window.__card;
     return { config: c._serverCfg, writes: window.__openingEscapeWrites.length,
       history: c._geometryHistory.size, drag: !!c._opDrag, moved: !!c._opDrag?.moved,
       properties: c._editorRuntime.properties.identity?.kind };
   });
-  const point = x => page.evaluate(x => {
-    const m = window.__card.renderRoot.querySelector('.plan-svg').getScreenCTM();
-    const p = new DOMPoint(x, 100).matrixTransform(m); return { x:p.x, y:p.y };
-  }, x);
+  const point = dx => page.evaluate(dx => {
+    const c = window.__card;
+    const opening = c._openingsR.find(item => item.id === 'opening');
+    const m = c.renderRoot.querySelector('svg.plan-svg > g').getScreenCTM();
+    const p = new DOMPoint(opening.rx + dx, opening.ry).matrixTransform(m);
+    return { x:Math.round(p.x), y:Math.round(p.y) };
+  }, dx*sourceScale);
   const begin = async () => {
-    const a = await point(300), b = await point(450);
+    const a = await point(0), b = await point(150);
     await page.mouse.move(a.x,a.y); await page.mouse.down();
     await page.mouse.move(b.x,b.y,{steps:5}); await settle();
-    const held = await sample(); assert.equal(held.drag,true); assert.equal(held.moved,true);
+    const held = await sample(); assert.equal(held.drag,true, `opening must capture pointer at ${JSON.stringify(a)}`); assert.equal(held.moved,true);
     assert.equal(held.properties,'opening','the visible opening Properties owns selection');
   };
   const before = await sample();

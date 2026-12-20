@@ -1,8 +1,9 @@
 /** #1255: native Shift edges during a held rotation, including write/history. */
 import{mkdirSync}from'node:fs';import{commitWallSegmentModel}from'../test-build/wall-segment-model.js';import{launch,checkAll,finish}from'./serve.mjs';
+import{currentCoordinateFixture}from'./golden/coordinate-fixture.mjs';
 const{page,browser}=await launch({width:1400,height:1000});const out={};
 const base=await page.evaluate(()=>window.__card._serverCfg.spaces[0]);
-const config=commitWallSegmentModel({model_version:10,spaces:[{id:base.id,title:'Rotation fixture',cell_cm:5,view_box:[0,0,1,1],plan_url:base.plan_url,plan_aspect:1,plan_angle:17,rooms:[{id:'rotation-room',name:'Room',poly:[[.1,.1],[.9,.1],[.9,.9],[.1,.9]]}],decor:[{id:'rotation-probe',kind:'rect',x:.4,y:.4,w:.18,h:.12,angle:17,color:'#55606c',opacity:1,fill:false}]}],markers:[],settings:{}}).config;
+const {config}=await currentCoordinateFixture(commitWallSegmentModel({model_version:10,spaces:[{id:base.id,title:'Rotation fixture',cell_cm:5,view_box:[0,0,1,1],plan_url:base.plan_url,plan_aspect:1,plan_angle:17,rooms:[{id:'rotation-room',name:'Room',poly:[[.1,.1],[.9,.1],[.9,.9],[.1,.9]]}],decor:[{id:'rotation-probe',kind:'rect',x:.4,y:.4,w:.18,h:.12,angle:17,color:'#55606c',opacity:1,fill:false}]}],markers:[],settings:{}}));
 await page.evaluate(async cfg=>{await window.__hpTest.setServerConfig(cfg);await window.__hpTest.setMode('decor');},config);await page.waitForFunction(()=>{const s=window.__card.shadowRoot.querySelector('.stage');return s?.classList.contains('mode-decor')&&!s.classList.contains('mode-transition');});
 for(const kind of ['rect','backdrop']){
  await page.evaluate(async kind=>{const c=window.__card;c._decorTool=kind==='backdrop'?'backdrop':'select';c._decorSel=kind==='rect'?'rotation-probe':null;c._applyView(.8,500,500);c.requestUpdate();await c.updateComplete;await window.__hpTest.settled();},kind);

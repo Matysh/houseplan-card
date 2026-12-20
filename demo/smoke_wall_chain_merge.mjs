@@ -3,12 +3,14 @@
 // cannot stand in for that live session: it has no active endpoint protections.
 import { launch, checkAll, finish } from './serve.mjs';
 import { currentGraphFixture } from './helpers/graph-fixture.mjs';
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
 
 const { page, browser } = await launch({ width: 1000, height: 900 }, 1);
-const fixture = currentGraphFixture({ spaces: [{ id: 'chain', title: 'Chain', cell_cm: 5,
+const { config:fixture, coordinateScales } = await currentCoordinateFixture({config:currentGraphFixture({ spaces: [{ id: 'chain', title: 'Chain', cell_cm: 5,
   view_box: [0, 0, 1, 1], rooms: [{ id: 'envelope',
     poly: [[.01, .01], [.99, .01], [.99, .99], [.01, .99]] }], partitions: [] }],
-  markers: [], settings: { filter_seeded: true, known_devices: [], new_device_ids: [] } });
+  markers: [], settings: { filter_seeded: true, known_devices: [], new_device_ids: [] } })});
+const sourceScale=coordinateScales.chain;
 const settle = () => page.evaluate(async () => {
   await window.__hpTest.waitForWrites(); await window.__hpTest.settled();
 });
@@ -27,20 +29,24 @@ const draw = async points => {
       const stage = window.__card.renderRoot.querySelector('[data-hp="stage"]');
       const p = stage.createSVGPoint(); p.x = ix * 1000 / 240; p.y = iy * 1000 / 240;
       const mapped = p.matrixTransform(stage.getScreenCTM()); return [mapped.x, mapped.y];
-    }, { ix, iy });
+    }, { ix:ix*sourceScale, iy:iy*sourceScale });
     await page.mouse.click(...point); await settle();
   }
 };
 const finishChain = async () => {
   await page.evaluate(() => window.__hpTest.setTool('select')); await settle(); return snapshot();
 };
-const spans = (wall, a, b) => !!wall && (JSON.stringify([wall.a, wall.b]) === JSON.stringify([a, b])
-  || JSON.stringify([wall.b, wall.a]) === JSON.stringify([a, b]));
+const spans = (wall, a, b) => {
+  const same=(actual,expected)=>actual.every((v,i)=>Math.abs(v-expected[i]*sourceScale)<1e-10);
+  return !!wall && (same(wall.a,a)&&same(wall.b,b)||same(wall.b,a)&&same(wall.a,b));
+};
 try {
   await page.evaluate(async config => {
     await window.__hpTest.setServerConfig(config); await window.__hpTest.setLayout({});
     await window.__hpTest.switchSpace('chain'); await window.__hpTest.setMode('plan');
   }, fixture);
+  await page.locator('[data-field="snap-step"]').selectOption(String(sourceScale));
+  await settle();
   const out = {};
   await draw([[48, 72], [72, 72], [100, 72], [132, 72]]);
   const live = await snapshot();

@@ -2,10 +2,11 @@
 import { launch, checkAll, finish, requirePinnedBrowser } from './serve.mjs';
 import { currentGraphFixture } from '../test/helpers/graph-fixture.mjs';
 import { waitForUiKitPaint } from './helpers/ui-kit-paint.mjs';
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
 requirePinnedBrowser('1453-room-context-menu');
 const { page, browser } = await launch({ width: 1100, height: 850 }, 1);
 page.setDefaultTimeout(8000);
-const fixture = currentGraphFixture({ model_version: 10, settings: {}, markers: [], spaces: [{
+const {config:fixture}=await currentCoordinateFixture({config:currentGraphFixture({ model_version: 10, settings: {}, markers: [], spaces: [{
   id: 'rooms', title: 'Rooms', cell_cm: 5, view_box: [0, 0, 1, .8],
   rooms: [
     { id: 'a', name: 'Room A', poly: [[.1,.15],[.45,.15],[.45,.65],[.1,.65]] },
@@ -22,7 +23,7 @@ const fixture = currentGraphFixture({ model_version: 10, settings: {}, markers: 
     { id:'b-right', a:[.8,.15], b:[.8,.65], cm:20 },
   ],
   partitions: [],
-}] });
+}] })});
 const out = {};
 const menu = () => page.locator('houseplan-card [data-hp="room-context-menu"]:not([inert])');
 const action = key => menu().locator(`[data-action="room-${key}"]`);

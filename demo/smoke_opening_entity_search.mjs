@@ -2,20 +2,23 @@
 // friendly name and entity_id without losing the resolver's priority order.
 import { launch, checkAll, finish } from './serve.mjs';
 import { currentGraphFixture } from '../test/helpers/graph-fixture.mjs';
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
 
-const fixture = currentGraphFixture({
+const {config:fixture} = await currentCoordinateFixture({config:currentGraphFixture({
   model_version: 10, settings: {}, markers: [], spaces: [{
     id: 'f1', title: 'Opening actions', cell_cm: 5, view_box: [0, 0, 1, .8],
-    rooms: [{ id: 'room', name: 'Room', poly: [[.1,.14],[.65,.14],[.65,.6],[.1,.6]] }],
-    openings: [{ id: 'hp301-door', type: 'door', x: .22, y: .14, angle: 0, length: .09 }],
+    // This witness is about hinge history, not decimal projection: .125 and
+    // .125 * 5 are exact on both sides of the physical-coordinate boundary.
+    rooms: [{ id: 'room', name: 'Room', poly: [[.1,.125],[.65,.125],[.65,.6],[.1,.6]] }],
+    openings: [{ id: 'hp301-door', type: 'door', x: .22, y: .125, angle: 0, length: .09 }],
     wall_segments: [
-      { id: 'top', a: [.1,.14], b: [.65,.14], cm: 15 },
-      { id: 'right', a: [.65,.14], b: [.65,.6], cm: 15 },
+      { id: 'top', a: [.1,.125], b: [.65,.125], cm: 15 },
+      { id: 'right', a: [.65,.125], b: [.65,.6], cm: 15 },
       { id: 'bottom', a: [.65,.6], b: [.1,.6], cm: 15 },
-      { id: 'left', a: [.1,.6], b: [.1,.14], cm: 15 },
+      { id: 'left', a: [.1,.6], b: [.1,.125], cm: 15 },
     ],
   }],
-});
+})});
 
 const { page, browser } = await launch();
 const out = await page.evaluate(async (fixture) => {
@@ -85,6 +88,11 @@ const out = await page.evaluate(async (fixture) => {
     await settle();
   };
   const storedOpening = () => c._curSpaceCfg.openings.find(row => row.id === opening.id);
+  const normalize = value => value !== null && typeof value === 'object'
+    ? Array.isArray(value) ? value.map(normalize) : Object.fromEntries(
+      Object.keys(value).sort().map(key => [key, normalize(value[key])]))
+    : value;
+  const sameOpening = (a, b) => JSON.stringify(normalize(a)) === JSON.stringify(normalize(b));
   await openMenu();
   const doorMenuOrder = [...(menu()?.querySelectorAll('[role="menuitem"]') ?? [])]
     .map(item => item.dataset.action).join(',');
@@ -94,19 +102,25 @@ const out = await page.evaluate(async (fixture) => {
   const withHinges = { ...storedOpening() };
   const hingeWasReversed = withHinges.flip_h === true && !c._openingDialog;
   delete withHinges.flip_h;
-  const hingeKeepsOtherFields = JSON.stringify(withHinges) === JSON.stringify(initial);
+  const hingeKeepsOtherFields = sameOpening(withHinges, initial);
   await c._editorRuntime._whenLiveEditorSettled();
   await settle();
   const canonicalWithHinges = { ...storedOpening() };
   const undo = sr().querySelector('[data-action="geometry-undo"]:not([disabled])');
   undo?.click();
+  await c._editorRuntime._whenLiveEditorSettled();
+  await window.__hpTest.waitForWrites();
   await settle();
-  const hingeUndoWorks = !!undo && JSON.stringify(storedOpening()) === JSON.stringify(initial);
+  const undone = structuredClone(storedOpening());
+  const hingeUndoWorks = !!undo && sameOpening(undone, initial);
   const redo = sr().querySelector('[data-action="geometry-redo"]:not([disabled])');
   redo?.click();
   await c._editorRuntime._whenLiveEditorSettled();
+  await window.__hpTest.waitForWrites();
   await settle();
-  const hingeRedoWorks = !!redo && JSON.stringify(storedOpening()) === JSON.stringify(canonicalWithHinges);
+  const hingeRedoWorks = !!redo && sameOpening(storedOpening(), canonicalWithHinges);
+  const hingeEvidence = { initial, withHinges, canonicalWithHinges, undoAllowed: !!undo, undone,
+    redoAllowed: !!redo, redo: structuredClone(storedOpening()) };
   await openMenu();
   menu()?.querySelector('[data-action="opening-settings"]')?.click();
   await settle();
@@ -124,6 +138,8 @@ const out = await page.evaluate(async (fixture) => {
     typeUsesSharedSelect: !!typeSelect().closest('hp-settings-select') && !sr().querySelector('input[type="radio"][name="optype"]'),
     typeInitiallyReflectsOpening: typeSelect().value === 'door',
   };
+  if (!hingeKeepsOtherFields || !hingeUndoWorks || !hingeRedoWorks)
+    window.__openingHingeEvidence = hingeEvidence;
 
   const originalLength = c._openingDialog.lengthCm;
   for (const type of ['window', 'passage', 'gate', 'door']) {
@@ -224,4 +240,6 @@ const out = await page.evaluate(async (fixture) => {
   return result;
 }, fixture);
 
+if (!out.hingeKeepsOtherFields || !out.hingeUndoWorks || !out.hingeRedoWorks)
+  console.log('Hinge evidence', JSON.stringify(await page.evaluate(() => window.__openingHingeEvidence)));
 await finish(browser, checkAll(out));

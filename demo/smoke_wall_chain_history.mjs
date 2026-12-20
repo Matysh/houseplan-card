@@ -1,13 +1,14 @@
 /** #891 AC1: multi-step active Walls journal through real keys and toolbar. */
 import { launch, check, finish } from './serve.mjs';
 const { page, browser } = await launch({ width: 1180, height: 920 });
-await page.evaluate(async () => {
+const fixtureScale = 5;
+await page.evaluate(async fixtureScale => {
   const previous = window.__card, hass = window.__mkHass(), old = hass.callWS.bind(hass);
-  const cfg = { model_version: 10, spaces: [{ id: 'chain-history', title: 'Chain', cell_cm: 5,
-    view_box: [0, 0, 1, 1], rooms: [], wall_segments: [], partitions: [] }], markers: [], settings: {} };
+  const cfg = { model_version: 10, spaces: [{ id: 'chain-history', title: 'Chain', coordinate_version: 1, cell_cm: 1,
+    view_box: [0, 0, fixtureScale, fixtureScale], rooms: [], wall_segments: [], partitions: [] }], markers: [], settings: {} };
   let config = cfg, rev = 1;
   hass.callWS = async message => {
-    if (message.type === 'houseplan/config/get') return { config: structuredClone(config), rev, can_write: true };
+    if (message.type === 'houseplan/config/get') return { config: structuredClone(config), rev, can_write: true, coordinate_api: 1 };
     if (message.type === 'houseplan/layout/get') return { layout: {}, rev: 1 };
     if (message.type === 'houseplan/config/set') { config = structuredClone(message.config); return { ok: true, rev: ++rev }; }
     return old(message);
@@ -15,7 +16,7 @@ await page.evaluate(async () => {
   const card = document.createElement('houseplan-card');
   card.setConfig({ type: 'custom:houseplan-card', language: 'en' });
   previous.remove(); document.getElementById('host').appendChild(card); window.__card = card; card.hass = hass;
-});
+},fixtureScale);
 await page.waitForFunction(() => window.__card?._booting === false && window.__card._space === 'chain-history');
 await page.evaluate(async () => { await window.__hpTest.setMode('plan'); await window.__hpTest.setTool('draw'); });
 await page.waitForFunction(() => !window.__card._modeTransitionBusy);
@@ -25,7 +26,7 @@ const click = async (x, y, cm) => {
   const point = await page.evaluate(([x, y]) => {
     const svg = window.__card.renderRoot.querySelector('svg.plan-svg'), p = svg.createSVGPoint();
     p.x = x; p.y = y; const screen = p.matrixTransform(svg.getScreenCTM()); return { x: screen.x, y: screen.y };
-  }, [x, y]);
+  }, [x * fixtureScale, y * fixtureScale]);
   await page.mouse.click(point.x, point.y);
   await page.evaluate(() => window.__hpTest.settled());
 };
