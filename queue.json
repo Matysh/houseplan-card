@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47562,
+  "revision": 47563,
   "nextTicket": 1108,
   "nextFence": 1106,
   "tasks": {
@@ -7622,10 +7622,23 @@
       "removedToRelease": false,
       "reviewRequest": "review:1873:2:c2280abdbede5c2e2af2c6a78cd283b3754db3a5:16e2018acb43cbd37530612be5321a74fa705cce",
       "completion": {
-        "status": "pending",
-        "labels": false,
+        "labels": true,
         "milestone": false,
-        "comment": false
+        "comment": true,
+        "status": "pending",
+        "errors": {
+          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
+        },
+        "labelsFrom": "S7-code-review",
+        "removedToRelease": false,
+        "classificationAt": "eae589f720d30833bd085b6c163a11bb9c7cf030",
+        "commentCurrent": true,
+        "commentDigest": "461782c36f016e0e633c",
+        "commentFacts": {
+          "labels": true,
+          "milestone": false,
+          "target": null
+        }
       },
       "devBuild": {
         "status": "pending"
