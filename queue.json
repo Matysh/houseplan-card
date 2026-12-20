@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47484,
+  "revision": 47485,
   "nextTicket": 1108,
   "nextFence": 1105,
   "tasks": {
@@ -7613,7 +7613,7 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1873-coordinate-optics-fixtures",
-      "materialSha": "46fa91fea36c454cec4d2d5813e4241b98ed3ae0",
+      "materialSha": "eae589f720d30833bd085b6c163a11bb9c7cf030",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1103,
@@ -8788,11 +8788,12 @@
     "worker": "github-coordinator",
     "token": "1104:github:50638658885:1:tick:1:admit",
     "fence": 1104,
-    "materialSha": "46fa91fea36c454cec4d2d5813e4241b98ed3ae0",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "eae589f720d30833bd085b6c163a11bb9c7cf030",
+    "expectedBase": "16e2018acb43cbd37530612be5321a74fa705cce",
+    "phase": "testing",
     "admittedAt": 1797777653331,
-    "expiresAt": 1797777953331
+    "expiresAt": 1797777966746,
+    "patchId": "c2280abdbede5c2e2af2c6a78cd283b3754db3a5"
   },
   "events": {
     "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:2:synchronized": {
@@ -8926,6 +8927,10 @@
     "github:50638657525:1:completions:metadata:d7bd943b-3a03-45c9-a456-7122f3d1e322:task-notice:1875::": {
       "digest": "c02762b9ce7f1c03d2b173737d08ca5f2c9dcd8687bad5289868fe7add417e59",
       "issue": 1875
+    },
+    "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:5:synchronized": {
+      "digest": "73951174cc9875feaf602ff7dc9673e2c5681b886671a9e2d1e4dcb6bfb81b13",
+      "issue": 1873
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
