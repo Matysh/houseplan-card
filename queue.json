@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 45832,
+  "revision": 45833,
   "nextTicket": 1074,
-  "nextFence": 1073,
+  "nextFence": 1074,
   "tasks": {
     "934": {
       "issue": 934,
@@ -7437,7 +7437,7 @@
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1073,
-      "queued": true,
+      "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797739088575,
       "reviewEntry": 3,
@@ -8403,10 +8403,18 @@
       }
     }
   },
-  "waiting": [
-    1852
-  ],
-  "active": null,
+  "waiting": [],
+  "active": {
+    "issue": 1852,
+    "worker": "finish",
+    "token": "1073:finish:642ebf7a-8d39-4290-80e1-c56565051a6b:finish:1:admit",
+    "fence": 1073,
+    "materialSha": "a217d0f32d72f92fab6576196447856fb4568dfa",
+    "expectedBase": null,
+    "phase": "sync",
+    "admittedAt": 1797739093184,
+    "expiresAt": 1797739393184
+  },
   "events": {
     "finish:c7ade75d-b153-4377-b25c-3e7672763520:finish:2:synchronized": {
       "digest": "23a24d955af57f7d51971febb1fcde4295b621715f2af815875b5c2b932b1c70",
@@ -8696,6 +8704,29 @@
         "track": "show",
         "layer": "product",
         "materialSha": "a217d0f32d72f92fab6576196447856fb4568dfa",
+        "evidence": {
+          "id": "20261220T033828926-15ccf8fb",
+          "name": "Тесты для задачи #1852 (перед ревью)",
+          "reportPath": "/home/sergey/hp-set-1849/.git/process-next/runs/20261220T033828926-15ccf8fb/report.json",
+          "materialSha": "3682c2f891483c73f7852c97936a2cee439044bb",
+          "status": "passed",
+          "finishedAt": "2026-12-20T03:38:35.490Z",
+          "failures": []
+        }
+      }
+    },
+    "finish:642ebf7a-8d39-4290-80e1-c56565051a6b:finish:1:admit": {
+      "digest": "b045c7fc637a6e5187db4108c6df893c13591af91bc9558397722750fbaca549",
+      "issue": 1852,
+      "message": {
+        "kind": "admitted",
+        "issue": 1852,
+        "at": 1797739093184,
+        "entry": 3,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "a217d0f32d72f92fab6576196447856fb4568dfa",
+        "phase": "sync",
         "evidence": {
           "id": "20261220T033828926-15ccf8fb",
           "name": "Тесты для задачи #1852 (перед ревью)",
