@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 46186,
-  "nextTicket": 1079,
+  "revision": 46187,
+  "nextTicket": 1080,
   "nextFence": 1079,
   "tasks": {
     "934": {
@@ -7478,14 +7478,14 @@
       "track": "show",
       "layer": "product",
       "branch": "fix/1855-canonical-view-basis",
-      "materialSha": "423c622bddf613417ee4533d1a3fd3faee891ffe",
+      "materialSha": "2fe2b53c76e06d57c2c9905d37c571a80be13f83",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1078,
-      "queued": false,
+      "ticket": 1079,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797751038731,
-      "reviewEntry": 1,
+      "readyAt": 1797752640364,
+      "reviewEntry": 2,
       "patchId": "4d06b5b8aed4fcda4a65d9a25500affff4c3eafd",
       "changedFiles": [
         "demo/fixtures/device-contact-resize-1517.mjs",
@@ -7601,20 +7601,6 @@
         "execution": "github"
       },
       "reviewRound": 1,
-      "reviewRequest": "review:1855:1:4d06b5b8aed4fcda4a65d9a25500affff4c3eafd:e30788086a868ebc8b122237c615ae62875fccac",
-      "reviewMaterial": {
-        "materialSha": "423c622bddf613417ee4533d1a3fd3faee891ffe",
-        "expectedBase": "e30788086a868ebc8b122237c615ae62875fccac",
-        "patchId": "4d06b5b8aed4fcda4a65d9a25500affff4c3eafd"
-      },
-      "reviewRetry": {
-        "requestId": "review:1855:1:4d06b5b8aed4fcda4a65d9a25500affff4c3eafd:e30788086a868ebc8b122237c615ae62875fccac",
-        "eventId": "github:50595609841:1:tick:0:review-retry",
-        "at": 1797751086608,
-        "runId": null,
-        "runAttempt": null
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1855:1:4d06b5b8aed4fcda4a65d9a25500affff4c3eafd:e30788086a868ebc8b122237c615ae62875fccac",
         "at": 1797751680258
@@ -8566,7 +8552,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1855
+  ],
   "active": null,
   "events": {
     "github:50586237175:1:label:spec-request": {
@@ -8724,6 +8712,29 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:54f78d90-9b33-4118-bacd-7bd6a3ad8587": {
+      "digest": "cc2bbd85f169190e8c79f73404c5a685e174d37d838d002e8f2eb099a5ce6e63",
+      "issue": 1855,
+      "message": {
+        "kind": "queued",
+        "issue": 1855,
+        "at": 1797752640364,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "2fe2b53c76e06d57c2c9905d37c571a80be13f83",
+        "evidence": {
+          "id": "20261220T065658544-feef7433",
+          "requestId": "s6:1855:4066a1b9769e81c5861bfbdcfe0d52cb",
+          "runId": 50593578123,
+          "materialSha": "423c622bddf613417ee4533d1a3fd3faee891ffe",
+          "status": "passed",
+          "finishedAt": "2026-12-20T07:16:43.195Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50593578123",
+          "execution": "github"
+        }
       }
     }
   },
