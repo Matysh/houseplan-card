@@ -99,18 +99,20 @@ await page.evaluate(() => {
   window.__backdropRenderCounts = () => ({ full, live: card._liveEditorPaintCount || 0 });
 });
 const renderCounts = () => page.evaluate(() => window.__backdropRenderCounts());
-/** Screen position of a render-unit point (the svg viewBox fills the stage). */
+/** Screen position in the backdrop's own painted coordinate frame. */
 const screenPt = (x, y) => page.evaluate(([x, y]) => {
-  const stage = window.__card.renderRoot.querySelector('.stage');
-  const r = stage.getBoundingClientRect();
-  const [vx, vy, vw, vh] = stage.querySelector('svg').getAttribute('viewBox').split(' ').map(Number);
-  return [r.left + ((x - vx) / vw) * r.width, r.top + ((y - vy) / vh) * r.height];
+  const image = window.__card.renderRoot.querySelector('.stage svg image');
+  const point = new DOMPoint(x, y).matrixTransform(image.getScreenCTM());
+  return [point.x, point.y];
 }, [x, y]);
 const near = (a, b, tol = 1e-4) => Math.abs(a - b) <= tol;
 
-// f1: plan_aspect 1.25 → the centred default is 1000×800 at (0,100)
-const BASE = { x: 0, y: 100, w: 1000, h: 800 };
+// The compact demo's current plane paints the default 2.40 m × 1.92 m
+// backdrop in a 200-unit projected span.
+const SCENE_SPAN = 200;
+const BASE = { x: 0, y: 20, w: 200, h: 160 };
 const PITCH = 1000 / 240;
+const snappedMove = image => near(image.x, 5 * PITCH, .001) && near(image.y, 7 * PITCH, .001);
 // "on a node", allowing for the 6 decimals the normalised config keeps
 // (5e-7 normalised ≈ 5e-4 render units ≈ 1e-4 of a step)
 const onGrid = (v, tol = 1e-3) => Math.abs(v / PITCH - Math.round(v / PITCH)) < tol;
@@ -164,10 +166,9 @@ await settle();
 const roomsBefore = await page.evaluate(() =>
   JSON.stringify(window.__card._serverCfg.spaces.find((s) => s.id === 'f1').rooms));
 {
-  const [ax, ay] = await screenPt(500, 500);
-  // +102 / +52 render units: neither is a whole number of grid steps, so the
-  // snap has something to do (24 steps = 100, 12 steps = 50)
-  const [bx, by] = await screenPt(602, 552);
+  const [ax, ay] = await screenPt(100, 100);
+  // Neither axis lands on a node: +20.4 / +10.4 in the projected plane.
+  const [bx, by] = await screenPt(120.4, 110.4);
   await page.mouse.move(ax, ay);
   await settle();
   const beforeDown = await renderCounts();
@@ -182,10 +183,9 @@ const roomsBefore = await page.evaluate(() =>
   }
   const live = await badges();
   check('live_badge_while_dragging', live.length, 1);
-  // the demo's cell_cm is 5 → the untouched picture is 240 cells wide, i.e.
-  // 12.00 m by 9.60 m. Moving does not change the size, and the badge says so.
+  // Moving does not change physical size.
   check('live_badge_is_the_real_size', live[0], `${metres(BASE.w)} × ${metres(BASE.h)}`);
-  check('live_badge_is_metres', live[0], '12.00 m × 9.60 m');
+  check('live_badge_is_metres', live[0], '2.40 m × 1.92 m');
   for (let step = 7; step <= 12; step++) {
     await page.mouse.move(ax + (bx - ax) * step / 12, ay + (by - ay) * step / 12);
     await settle();
@@ -203,20 +203,20 @@ check('badge_gone_after_release', (await badges()).length, 0);
 {
   const cfg = await spaceCfg();
   const im = await imageRect();
-  // the gesture asked for +102/+52 render units; the pointer arrives in whole
+  // The pointer arrives in whole
   // screen pixels, so the ASSERTION is the contract, not the arithmetic: the
   // corner lands on a lattice node within one step of where the finger let go
-  check('plan_x_saved', near(cfg.x, im.x / 1000, 1e-6), true);
-  check('plan_y_saved', near(cfg.y, (im.y - BASE.y) / 1000, 1e-6), true);
+  check('plan_x_saved', near(cfg.x, im.x / SCENE_SPAN, 1e-6), true);
+  check('plan_y_saved', near(cfg.y, (im.y - BASE.y) / SCENE_SPAN, 1e-6), true);
   check('scale_untouched_by_a_move', near(cfg.sx, 1) && near(cfg.sy, 1), true);
   check('legacy_scale_not_written', cfg.legacy, null);
   check('size_untouched_by_a_move', [im.w, im.h], [BASE.w, BASE.h]);
   check('corner_lands_on_a_grid_node', onGrid(im.x) && onGrid(im.y), true);
-  // …at the node NEAREST the finger: 102 → 100 (24 steps), 152 → 150 (36).
+  // The nearest nodes are five steps from the left and seven from the top.
   // Exact, and it is meant to be — nothing may rescale the stage mid-gesture
   // (the frame is frozen during the gesture; the toolbar does not reflow),
   // or the picture would run away from the finger.
-  check('landed_on_the_node_nearest_the_finger', [im.x, im.y], [100, 150]);
+  check('landed_on_the_node_nearest_the_finger', snappedMove(im), true);
   check('frame_follows_the_picture', await frameRect(), im);
 }
 check('the_plan_geometry_never_moved', await page.evaluate(() =>
@@ -245,7 +245,7 @@ check('backdrop_history_fixture_has_current_carriers', await page.evaluate(() =>
 const backdropBeforeDocument = await page.evaluate(() => JSON.stringify(window.__card._serverCfg));
 const backdropBeforeImage = await imageRect();
 {
-  const from = await screenPt(500, 500), to = await screenPt(550, 525);
+  const from = await screenPt(100, 100), to = await screenPt(110, 105);
   await page.mouse.move(...from); await page.mouse.down();
   await page.mouse.move(...to, { steps: 3 }); await page.mouse.up();
   await page.evaluate(() => window.__hpTest.waitForWrites()); await settle();
@@ -272,8 +272,8 @@ await restore();
 await page.locator('[data-hp="tool"][data-tool="backdrop"]').click();
 await settle();
 {
-  const [ax, ay] = await screenPt(500, 500);
-  const [bx, by] = await screenPt(602, 552);
+  const [ax, ay] = await screenPt(100, 100);
+  const [bx, by] = await screenPt(120.4, 110.4);
   await page.keyboard.down('Shift');
   await page.mouse.move(ax, ay);
   await page.mouse.down();
@@ -283,7 +283,7 @@ await settle();
   await page.keyboard.up('Shift');
   await settle();
   const im = await imageRect();
-  check('shift_still_lands_on_the_nearest_node', [im.x, im.y], [100, 150]);
+  check('shift_still_lands_on_the_nearest_node', snappedMove(im), true);
   check('shift_stays_on_the_lattice', onGrid(im.x) && onGrid(im.y), true);
 }
 
@@ -293,11 +293,14 @@ await restore();
 await page.locator('[data-hp="tool"][data-tool="backdrop"]').click();
 await settle();
 {
-  // the bottom-right corner of the default rect is (1000, 900); pull it in to
-  // (700, ...) — the top-left corner (0,100) must not budge and the ratio must
-  // stay 1.25, whatever the vertical component of the gesture says
+  // The compact fixture's top-left corner is on the physical 1cm lattice,
+  // but not the 5cm lattice used by the move test. Keep it exact here.
+  const snapStep = page.locator('houseplan-card select[data-field="snap-step"]');
+  await snapStep.selectOption('1'); await settle();
+  // Pull the bottom-right corner inward. The opposite corner and the 1.25
+  // aspect stay fixed even when the pointer does not follow the diagonal.
   const [ax, ay] = await screenPt(BASE.x + BASE.w, BASE.y + BASE.h);
-  const [bx, by] = await screenPt(700, 600);
+  const [bx, by] = await screenPt(140, 120);
   await page.mouse.move(ax, ay);
   await page.mouse.down();
   await settle();
@@ -316,7 +319,8 @@ await settle();
   check('axis_scales_saved', near(cfg.sx, im.w / BASE.w, 1e-5)
     && near(cfg.sy, im.h / BASE.h, 1e-5), true);
   check('proportional_scale_keeps_axes_equal', near(cfg.sx, cfg.sy, 1e-6), true);
-  check('scaled_width_is_on_the_grid', onGrid(im.x + im.w), true);
+  check('scaled_width_is_on_the_grid', near((im.x+im.w)/(PITCH/5),
+    Math.round((im.x+im.w)/(PITCH/5)), .001), true);
   // …and a genuine no-motion body gesture exposes the new real-size badge.
   const [cx, cy] = await screenPt(im.x + im.w / 2, im.y + im.h / 2);
   await page.mouse.move(cx, cy);
@@ -326,6 +330,7 @@ await settle();
     `${metres(im.w)} × ${metres(im.h)}`);
   await page.mouse.up();
   await settle();
+  await snapStep.selectOption('5'); await settle();
 }
 
 // ---------- 5) the reset button ------------------------------------------
@@ -357,7 +362,7 @@ await settle();
   const before = (await viewBox()).split(' ').map(Number);
   const imageScreen = () => page.locator('[data-hp="backdrop"]').evaluate(node => {const r=node.getBoundingClientRect();return {x:r.x,y:r.y};});
   const beforeScreen = await imageScreen();
-  const [x, y] = await screenPt(500, 500);
+  const [x, y] = await screenPt(100, 100);
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x + 60, y + 50, { steps: 3 });
@@ -446,8 +451,8 @@ await settle();
 {
   const before = await viewBox();
   const bounds = await contentFrame();
-  const [ax, ay] = await screenPt(500, 500);
-  const [bx, by] = await screenPt(1200, 1000);
+  const [ax, ay] = await screenPt(100, 100);
+  const [bx, by] = await screenPt(240,200);
   await page.mouse.move(ax, ay);
   await page.mouse.down();
   await settle();
@@ -461,8 +466,13 @@ await settle();
   }
   const liveImage = await page.evaluate(() => {
     const box = window.__card.renderRoot.querySelector('[data-hp-live-editor] .bdframe .bdbox');
-    return { x: Number(box.getAttribute('x')), y: Number(box.getAttribute('y')),
-      w: Number(box.getAttribute('width')), h: Number(box.getAttribute('height')) };
+    const scene = window.__card.renderRoot.querySelector('svg.plan-svg');
+    const toPlan = scene.getScreenCTM().inverse().multiply(box.getScreenCTM());
+    const x=Number(box.getAttribute('x')), y=Number(box.getAttribute('y'));
+    const a=new DOMPoint(x,y).matrixTransform(toPlan);
+    const b=new DOMPoint(x+Number(box.getAttribute('width')),
+      y+Number(box.getAttribute('height'))).matrixTransform(toPlan);
+    return { x: Math.min(a.x,b.x), y: Math.min(a.y,b.y), w: Math.abs(b.x-a.x), h: Math.abs(b.y-a.y) };
   });
   check('backdrop_edge_move_really_crosses_frozen_bounds',
     liveImage.x + liveImage.w > bounds[0] + bounds[2]
@@ -472,7 +482,8 @@ await settle();
     frames.every((value) => JSON.stringify(value) === JSON.stringify(bounds)), true);
   check('backdrop_edge_move_still_grabbing', await grabbing(), true);
   await page.mouse.up();
-  await settle();
+  await page.evaluate(() => window.__hpTest.waitForWrites());
+  await cameraSettled();
   const released = await contentFrame();
   check('backdrop_edge_release_frame_catches_up', JSON.stringify(released) !== JSON.stringify(bounds), true);
   check('backdrop_edge_release_frame_contains_picture',
@@ -498,8 +509,7 @@ const rotate = async (shift) => {
     const root = window.__card.renderRoot;
     const handle = root.querySelector('.bdframe .bdhandle.dtrot');
     const image = root.querySelector('.stage svg image');
-    const svg = root.querySelector('.stage svg');
-    const matrix = svg.getScreenCTM();
+    const matrix = handle.getScreenCTM();
     const at = (x, y) => new DOMPoint(x, y).matrixTransform(matrix);
     const cx = Number(image.getAttribute('x')) + Number(image.getAttribute('width')) / 2;
     const cy = Number(image.getAttribute('y')) + Number(image.getAttribute('height')) / 2;
@@ -513,10 +523,13 @@ const rotate = async (shift) => {
   if (shift) await page.keyboard.down('Shift');
   await page.mouse.move(...from);
   await page.mouse.down();
+  check('backdrop_rotate_native_handle_captures_' + shift,
+    await page.evaluate(() => window.__card._editorRuntime.backdropGesture.active), true);
   await page.mouse.move(...to, { steps: 12 });
   await settle();
   await page.mouse.up();
   if (shift) await page.keyboard.up('Shift');
+  await page.evaluate(() => window.__hpTest.waitForWrites());
   await settle();
   return (await spaceCfg()).angle;
 };
@@ -547,14 +560,17 @@ const fit = await page.evaluate(() => {
   const image = c.renderRoot.querySelector('.stage svg image');
   const bg = Object.fromEntries(['x', 'y', 'w', 'h'].map((key) =>
     [key, Number(image.getAttribute({ w: 'width', h: 'height' }[key] || key))]));
-  return { b, bg };
+  const matrix=svg.getScreenCTM().inverse().multiply(image.getScreenCTM());
+  const a=new DOMPoint(bg.x,bg.y).matrixTransform(matrix);
+  const z=new DOMPoint(bg.x+bg.w,bg.y+bg.h).matrixTransform(matrix);
+  return { b, bg, scene:{x:a.x,y:a.y,w:z.x-a.x,h:z.y-a.y} };
 });
 check('the_frame_reaches_the_moved_picture',
-  fit.b[0] <= fit.bg.x && fit.b[1] <= fit.bg.y
-  && fit.b[0] + fit.b[2] >= fit.bg.x + fit.bg.w
-  && fit.b[1] + fit.b[3] >= fit.bg.y + fit.bg.h, true);
+  fit.b[0] <= fit.scene.x && fit.b[1] <= fit.scene.y
+  && fit.b[0] + fit.b[2] >= fit.scene.x + fit.scene.w
+  && fit.b[1] + fit.b[3] >= fit.scene.y + fit.scene.h, true);
 check('and_the_moved_picture_is_where_the_transform_says',
-  near(fit.bg.x, 1500) && near(fit.bg.y, 1600) && near(fit.bg.w, 500) && near(fit.bg.h, 400), true);
+  near(fit.bg.x, 300) && near(fit.bg.y, 320) && near(fit.bg.w, 100) && near(fit.bg.h, 80), true);
 
 // ---------- 8) the static card reads the same three fields ---------------
 const stat = await page.evaluate(async () => {
@@ -593,7 +609,7 @@ const stat = await page.evaluate(async () => {
     iPaper: idx('.hp-paperg'), iImage: kids.indexOf(im),
   };
 });
-check('static_card_applies_the_transform', stat.rect, { x: 1500, y: 1600, w: 500, h: 400 });
+check('static_card_applies_the_transform', stat.rect, { x: 300, y: 320, w: 100, h: 80 });
 check('static_card_papers_the_rooms', stat.papers, 4);
 check('static_card_has_no_picture_paper', stat.imageSizedPaper, false);
 check('static_card_draws_the_picture_on_the_paper', stat.iPaper >= 0 && stat.iImage > stat.iPaper, true);
@@ -627,7 +643,7 @@ const cancelledState = (before, after) => !after.active && !after.badge && !afte
   && after.grab && after.cursor === 'grab' && before.config === after.config && before.layout === after.layout
   && before.history === after.history && before.writes === after.writes
   && before.configRev === after.configRev && before.layoutRev === after.layoutRev;
-const startPoint = async kind => kind === 'move' ? screenPt(500, 500) : page.evaluate(kind => {
+const startPoint = async kind => kind === 'move' ? screenPt(100, 100) : page.evaluate(kind => {
   const handle = window.__card.renderRoot.querySelector(kind === 'rotate' ? '.bdhandle.dtrot' : '.bdhandle[data-corner="1,1"]');
   const box = handle.getBoundingClientRect(); return [box.x + box.width / 2, box.y + box.height / 2];
 }, kind);

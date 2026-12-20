@@ -10,12 +10,13 @@ try{
         'sensor.stroke_b':{entity_id:'sensor.stroke_b',state:'off',attributes:{}}}};
     await window.__hpTest.setServerConfig(cfg=>{
       cfg.settings={...cfg.settings,filter_seeded:true,volumetric_view:false};
-      cfg.spaces=[{id:space,title:'Composition',cell_cm:5,view_box:[0,0,1,1],rooms:[],walls:[],wall_segments:[],
+      // The former 5cm-cell scene spans 5 physical plan units.
+      cfg.spaces=[{id:space,title:'Composition',coordinate_version:1,view_box:[0,0,5,5],rooms:[],walls:[],wall_segments:[],
         partitions:[],openings:[],settings:{show_names:false,show_borders:false}}];
       cfg.markers=['a','b'].map(id=>({id:'lg_sensor.stroke_'+id,binding:'virtual',space,
         icon:'mdi:lightbulb',display:'static_icon',value_badge:{enabled:false}}));return cfg;
     });
-    await window.__hpTest.setLayout({'lg_sensor.stroke_a':{s:space,x:.4,y:.4},'lg_sensor.stroke_b':{s:space,x:.4,y:.6}});
+    await window.__hpTest.setLayout({'lg_sensor.stroke_a':{s:space,x:2,y:2},'lg_sensor.stroke_b':{s:space,x:2,y:3}});
   });
   await page.waitForFunction(()=>window.__card._deviceContacts?.scene?.shapes.has('lg_sensor.stroke_a'));
   await page.evaluate(async()=>{

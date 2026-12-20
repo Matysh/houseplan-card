@@ -4,7 +4,7 @@ import { launch, checkAll, finish } from './serve.mjs';
 import { projectGraphSpace, verifyGraphProjection } from '../test-build/plan-graph.js';
 import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
 
-const empty = projectGraphSpace({ id:'grid',title:'Grid',cell_cm:5,view_box:[0,0,1,1],rooms:[] },
+const empty = projectGraphSpace({ id:'grid',title:'Grid',coordinate_version:1,view_box:[0,0,5,5],rooms:[] },
   {version:1,nodes:[],edges:[],rooms:[],dependencies:[]}).space;
 let server={model_version:11,spaces:[empty],markers:[],
   settings:{filter_seeded:true,known_devices:[],new_device_ids:[]}},rev=1;
@@ -13,7 +13,7 @@ const {page,browser}=await launch({width:1280,height:900});
 page.setDefaultTimeout(12000);
 try{
   await page.exposeFunction('nativeGridWire',message=>{
-    if(message.type==='houseplan/config/get')return {config:structuredClone(server),rev,can_write:true,plan_graph_api:1,graph_change_api:2};
+    if(message.type==='houseplan/config/get')return {config:structuredClone(server),rev,can_write:true,plan_graph_api:1,graph_change_api:2,coordinate_api:1};
     if(message.type==='houseplan/layout/get')return {layout:{},rev:1};
     if(message.type==='houseplan/config/set'){
       assert.equal(message.expected_rev,rev);
@@ -44,7 +44,7 @@ try{
   const click=async(ix,iy)=>{
     const point=await host.evaluate((card,[ix,iy])=>{
       const svg=card.renderRoot.querySelector('svg.plan-svg'),p=svg.createSVGPoint();
-      p.x=ix*1000/240;p.y=iy*1000/240;
+      p.x=ix*5*1000/240;p.y=iy*5*1000/240;
       const q=p.matrixTransform(svg.getScreenCTM()),bounds=card.renderRoot.querySelector('.stage').getBoundingClientRect();
       const hit=card.renderRoot.elementFromPoint(q.x,q.y);
       return {x:q.x,y:q.y,hit:hit&&`${hit.tagName}.${hit.getAttribute('class')||''}`,
@@ -61,7 +61,8 @@ try{
   await page.evaluate(()=>window.__hpTest.waitForWrites());
   const saved=structuredClone(server),graph=saved.spaces[0].plan_graph;
   const wires=graph.nodes.map(n=>JSON.stringify(n.p));
-  out.exactGridWire=['["l","54","95"]','["l","102","95"]','["l","102","144"]'].every(p=>wires.includes(p));
+  // One persisted lattice unit is 1cm, while the tool snaps every 5cm.
+  out.exactGridWire=['["l","270","475"]','["l","510","475"]','["l","510","720"]'].every(p=>wires.includes(p));
   out.nativeLShapeSaved=graph.edges.length===2&&graph.nodes.length===3;
   out.everyWireUsesLattice=writes.every(m=>m.config.spaces[0].plan_graph.nodes.every(n=>n.p[0]==='l'));
   await host.locator('[data-hp="action"][data-action="geometry-undo"]').click();

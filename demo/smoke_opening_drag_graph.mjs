@@ -7,12 +7,15 @@ import {bundledProducers,callsFor} from './performance/opening-drag-coverage.mjs
 import {commitWallSegmentModel} from '../test-build/wall-segment-model.js';
 import {wallKey} from '../test-build/wall-thickness.js';
 import {validateGraph} from '../test-build/plan-graph.js';
+import {currentCoordinateFixture} from './golden/coordinate-fixture.mjs';
 const poly=[[.1,.1],[.9,.1],[.9,.8],[.1,.8]];
 const raw={model_version:7,spaces:[{id:'opening-local-1236',cell_cm:5,view_box:[0,0,1,1],rooms:[{id:'r',poly}],walls:poly.map((a,i)=>{const b=poly[(i+1)%poly.length];return{key:wallKey([...a,...b],1/240),a,b,cm:20};}),partitions:[{id:'p',a:[.2,.4],b:[.8,.4],cm:20}],openings:[
  {id:'wall-door',type:'door',x:.4,y:.1,length:.08,angle:0,flip_h:true,invert:true,contact:null},
  {id:'partition-window',type:'window',x:.5,y:.4,length:.08,angle:0,flip_v:true,contact:null,host:{kind:'partition',id:'p',t:.5}},
 ]}],markers:[],settings:{}};
-const source=JSON.stringify(raw),config=commitWallSegmentModel(raw).config;
+const source=JSON.stringify(raw);
+const {config,coordinateScales}=await currentCoordinateFixture(commitWallSegmentModel(raw));
+const scale=coordinateScales[config.spaces[0].id];
 assert.equal(JSON.stringify(raw),source);assert.equal(config.model_version,11);assert.equal(validateGraph(config.spaces[0].plan_graph).ok,true);
 const {page,browser}=await launch({width:1280,height:960}),out={};
 const targets=bundledProducers(fileURLToPath(new URL('../dist',import.meta.url)));
@@ -46,7 +49,7 @@ try{
    const down=await sample(id);assert.equal(down.drag?.id,id);assert.deepEqual(down.downs.at(-1),{trusted:true,id});
    for(let i=1;i<=30;i++){
     if(i===15||i===20){await page.setViewportSize({width:i===15?1000:1280,height:960});await settle();}
-    const target=await point(o.rx+i,o.ry);await page.mouse.move(target.x,target.y);await settle();
+    const target=await point(o.rx+i*scale,o.ry);await page.mouse.move(target.x,target.y);await settle();
     const frame=await sample(id);assert.deepEqual(frame.space,before.space);assert.equal(frame.writes,before.writes);assert.equal(frame.accepted,before.accepted);assert.equal(frame.history,before.history);assert.deepEqual(frame.pool,down.pool);
     for(const key of ['wallUnion','physicalBodies','innerContour','cleanFloor','lightBarrier'])assert.equal(frame.builds[key],down.builds[key],`${id} frame${i} ${key}: no full-floor work`);
     assert.equal(frame.fallbacks,down.fallbacks,`${id} frame${i}: no canonical fallback`);
@@ -62,7 +65,7 @@ try{
     await page.mouse.up();await writes();await settle();const after=await sample(id);
     assert.equal(after.writes,before.writes+1);assert.equal(after.accepted,before.accepted+1);assert.equal(after.history,before.history+1);assert.equal(after.drag,null);assert.equal(validateGraph(after.space.plan_graph).ok,true);
     const old=before.space.openings.find(o=>o.id===id),moved=after.space.openings.find(o=>o.id===id);
-    assert.equal(moved.x,held.opening.x,'release persists the exact native snapped preview');assert.ok(moved.x-old.x>.02&&moved.x-old.x<.04);assert.equal(moved.y,old.y);assert.ok(moved.host.tq,'persisted opening uses accepted exact host parameters');
+    assert.equal(moved.x,held.opening.x,'release persists the exact native snapped preview');assert.ok(moved.x-old.x>.02*scale&&moved.x-old.x<.04*scale);assert.equal(moved.y,old.y);assert.ok(moved.host.tq,'persisted opening uses accepted exact host parameters');
     assert.deepEqual({...moved,x:old.x,host:old.host},old,'every non-position opening setting is preserved');
     assert.deepEqual(after.space.openings.filter(o=>o.id!==id),before.space.openings.filter(o=>o.id!==id));
     for(const key of ['rooms','walls','partitions','wall_segments'])assert.deepEqual(after.space[key],before.space[key],`${key}: opening movement cannot alter structural projections`);
