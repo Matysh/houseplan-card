@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47557,
+  "revision": 47558,
   "nextTicket": 1108,
   "nextFence": 1105,
   "tasks": {
@@ -7610,154 +7610,26 @@
     },
     "1873": {
       "issue": 1873,
+      "branch": "codex/1873-coordinate-optics-fixtures",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1873-coordinate-optics-fixtures",
-      "materialSha": "eae589f720d30833bd085b6c163a11bb9c7cf030",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1103,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797775944956,
-      "reviewEntry": 2,
-      "patchId": "c2280abdbede5c2e2af2c6a78cd283b3754db3a5",
-      "changedFiles": [
-        "demo/golden/closed-door-light.mjs",
-        "demo/smoke_closed_door_glow.mjs",
-        "demo/smoke_interior_window_light.mjs"
-      ],
-      "notice": {
-        "key": "1:s6-budget-expansion",
-        "reason": "s6-budget-expansion",
-        "status": "delivered",
-        "fromStatus": "S6-in-progress",
-        "at": 1797775551585,
-        "entry": 1,
-        "detail": "Исчерпан бюджет S6. Отчёт: /home/sergey/houseplan-card/.git/process-next/runs/20261220T135852226-43ce9ddc/report.json",
-        "eventId": "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:3:return:return:1873"
-      },
-      "s6FinalAttempt": {
-        "patchId": "c2280abdbede5c2e2af2c6a78cd283b3754db3a5",
-        "materialSha": "eae589f720d30833bd085b6c163a11bb9c7cf030",
-        "eventId": "finish:3041c543-ac98-4758-aee3-69290c5d82d4:expanded-final"
-      },
-      "s6": {
-        "id": "20261220T144121317-86d0e5bc",
-        "name": "Тесты для задачи #1873 (перед ревью)",
-        "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T144121317-86d0e5bc/report.json",
-        "materialSha": "eae589f720d30833bd085b6c163a11bb9c7cf030",
-        "status": "passed",
-        "finishedAt": "2026-12-20T14:48:32.537Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": null,
+      "status": "S8-merged",
+      "expectedBase": "16e2018acb43cbd37530612be5321a74fa705cce",
+      "mergedSha": "eae589f720d30833bd085b6c163a11bb9c7cf030",
+      "mergedAt": 1797778401513,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1873:2:c2280abdbede5c2e2af2c6a78cd283b3754db3a5:16e2018acb43cbd37530612be5321a74fa705cce",
-      "reviewMaterial": {
-        "materialSha": "eae589f720d30833bd085b6c163a11bb9c7cf030",
-        "expectedBase": "16e2018acb43cbd37530612be5321a74fa705cce",
-        "patchId": "c2280abdbede5c2e2af2c6a78cd283b3754db3a5"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1873:2:c2280abdbede5c2e2af2c6a78cd283b3754db3a5:16e2018acb43cbd37530612be5321a74fa705cce",
-        "eventId": "github:50639631890:1:tick:0:review-retry",
-        "at": 1797778144531,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1873,
-        "requestId": "review:1873:2:c2280abdbede5c2e2af2c6a78cd283b3754db3a5:16e2018acb43cbd37530612be5321a74fa705cce",
-        "kind": "code",
-        "base": "16e2018acb43cbd37530612be5321a74fa705cce",
-        "materialSha": "eae589f720d30833bd085b6c163a11bb9c7cf030",
-        "patchId": "c2280abdbede5c2e2af2c6a78cd283b3754db3a5",
-        "workflowRunId": 50639693610,
-        "workflowRunAttempt": 1,
-        "materialDigest": "345f11618f9823ad149c1f9484c993869fb5f0fa33f6a491f0fe1b2c21da1883",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Работу можно принимать. Исправление ограничено тестовыми оракулами: рендер, PNG-эталоны и фикстуры-первоисточники не менялись. Оба smoke теперь подают в живую сцену план и размещения, переведённые в текущую систему координат через общий `currentCoordinateFixture`, и умножают независимые контрольные точки на исходный коэффициент `cell_cm` (здесь 5). Поэтому проверки «лучи по одну сторону стекла или полотна, тень по другую» снова смотрят на нужные места. Shared-хелпер `inspectClosedDoorLight` в golden получил тот же коэффициент через уже существующий `window.__goldenSourceScale`; golden-хелпер внутреннего окна уже был на нём. Проверки яркости пикселей, тени колонны, створок, LED, Static, WebGL, низкого среза и отсутствия записей сохранены без ослабления. Блокеров нет. Есть одно небольшое улучшение: убрать молчаливый fallback `?? 1`, который может вернуть этот же класс ошибки.",
-          "understanding": "Проблема. Синтетические фикстуры `makeInteriorWindowFixture` и `makeClosedDoorFixture` написаны в старой системе (`cell_cm: 5`, без `coordinate_version`): 1 нормализованная единица там равна 1200 см. Живая сцена получает план, уже переведённый в v1 (1 единица = 240 см, т.е. координаты ×5). При этом smoke передавали в мок-сервер сырой старый план, а оракул брал точки `x*1000, y*1000` в рендер-единицах. Точки и геометрия оказывались в разных системах, и `isPointInFill`/`isPointInPath` проверяли не ту сторону барьера.\n\nКак стало. (1) В `seed` обоих smoke фикстура проходит через `currentCoordinateFixture` (`demo/golden/coordinate-fixture.mjs`). Он вызывает продуктовый `projectViewPlanPair` (`src/view-source-coordinates.ts:176`): тот масштабирует rooms/walls/partitions/openings (x, y, length)/wall_columns/led_strips и layout, ставит `coordinate_version: 1, cell_cm: 1` и возвращает `coordinateScales` из `validatedSourceCoordinateFactor`. Тем же путём уже идут golden harness (`harness.mjs:1221`), `smoke_approved_ui` и другие. (2) Коэффициент кладётся в глобал страницы (`__windowLightSourceScale` или `__goldenSourceScale`). Инспекторы считают `scale = 1000 * factor` для SVG-клипов, Path2D WebGL-источников и экранной проекции. (3) Прямые записи layout внутри smoke (`d_light1` в точке .08/.28) тоже умножены на коэффициент, потому что `setLayout` пишет уже в текущую систему. (4) Сравнение плоскости створки в Iso: `doorLightIsoPanelX * 1000 * factor`. (5) В сценарии #1669 `opening.length = 140/240`. Это эквивалентно прежнему `140/(240*cell_cm)`, потому что после проекции `cell_cm === 1`; правка проясняет смысл, а не меняет поведение.\n\nРазобранные пути: `seed` → `setServerConfig`/`setLayout` (повторная проекция не происходит: `viewSpace` возвращает space как есть при `coordinate_version === 1`); `inspect`/`inspectClosedDoorLight`/`prepareClosedDoorLight` в ветках SVG, WebGL и Static; golden harness → `__goldenSourceScale = fixture.coordinateScales[card._space]` (`harness.mjs:1496-1497`) → `inspectClosedDoorLight`/`prepareInteriorWindowLight`.",
-          "analysis": [
-            {
-              "topic": "Согласованность систем координат точек и сцены",
-              "assessment": "Решение верное и минимальное. Контрольные точки остаются в исходных единицах фикстуры, то есть независимыми от продукта, и масштабируются одним коэффициентом, который продукт применяет к плану. Физическая толщина стен (`wall.cm`) не масштабируется, а `halfDepth = wallCm/(2*240*5)` в старых единицах после умножения на 5 даёт `wallCm/480` в текущих: это ровно половина физической толщины при 240 см на единицу. Значит, карманы у створки по-прежнему лежат внутри толщины стены, а точки по разные стороны полотна.",
-              "evidence": "`demo/fixtures/closed-door-light.mjs:35-44`; `src/view-source-coordinates.ts:83,92-93` (openings x/y/length ×factor, `cell_cm: 1`); `src/physical-coordinates.ts:4,54-63`; diff `smoke_closed_door_glow.mjs:171`."
-            },
-            {
-              "topic": "Golden: общий коэффициент",
-              "assessment": "Golden harness уже переводил фикстуры через `currentCoordinateFixture` и выставлял `__goldenSourceScale`. `prepareInteriorWindowLight` использовал его, а shared `inspectClosedDoorLight` нет: closed-door golden страдал от той же ошибки. Теперь хелпер общий для golden и smoke и читает один и тот же глобал. PNG-эталоны не менялись, в diff только три .mjs-файла.",
-              "evidence": "`demo/golden/harness.mjs:1221,1496-1498,3617-3625`; `demo/golden/interior-window-light.mjs:10`; `demo/golden/closed-door-light.mjs:7`."
-            },
-            {
-              "topic": "Сохранение силы проверок",
-              "assessment": "Ни одно утверждение не ослаблено: пороги пикселей (`>5`, `<1`), `target && !shadow`, `outdoor`, `clip` deepEqual, отсутствие записей (`stored()`), инвалидация кеша барьеров, LED/Static/WebGL, низкий срез #1669 и плоскость створки остались прежними. Изменились только множители координат. Смещение по экрану при pan (`mouse.move(600,850)`) от системы плана не зависит.",
-              "evidence": "`demo/smoke_interior_window_light.mjs:96-118,166-177,218-257`; `demo/smoke_closed_door_glow.mjs:115-116,143-147,184-218`."
-            },
-            {
-              "topic": "Передача коэффициента через глобал и fallback",
-              "assessment": "Передача через `window.*` повторяет уже принятый паттерн harness и работает, потому что `seed` выставляет коэффициент при каждом пересеве. Слабое место — `?? 1` в `inspectClosedDoorLight`. Если вызывающий забудет выставить коэффициент, оракул молча вернётся к прежнему ошибочному поведению (`x*1000`), а это ровно класс дефекта из этой задачи. Golden-хелпер окна при отсутствии коэффициента получает NaN и проваливается явно, что надёжнее. Smoke двери пишет в глобал с «golden»-именем; это связность по договорённости, не дефект.",
-              "evidence": "`demo/golden/closed-door-light.mjs:7`; `demo/smoke_closed_door_glow.mjs:34`; `demo/golden/interior-window-light.mjs:10`."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "`demo/golden/closed-door-light.mjs:7`: заменить `window.__goldenSourceScale ?? 1` на явную ошибку при отсутствии конечного положительного коэффициента или передавать коэффициент параметром `inspectClosedDoorLight(page, probes, { scale })`. Выгода: забытая инициализация в новом вызывающем коде упадёт сразу, а не вернёт молча оракул из несовпадающих систем координат, ради устранения которого заведена эта задача. Цена — одна строка проверки; все текущие вызывающие (harness и smoke) коэффициент уже выставляют."
-          ],
-          "boundaries": "Сам ничего не запускал: ни smoke, ни golden, ни сборку. Использован результат S6 «Тесты для задачи #1873 (перед ревью)» (run `20261220T144121317-86d0e5bc`, status passed, материал `eae589f7`). Какие именно сценарии вошли в этот набор и прогонялись ли оба smoke и golden closed-door в нём, по снимку проверить нельзя; утверждение issue о прохождении обоих smoke принимаю по этому receipt. По исходникам изучены: три изменённых файла целиком, фикстуры `closed-door-light.mjs` и `interior-window-light.mjs`, `coordinate-fixture.mjs`, `src/physical-coordinates.ts`, `src/view-source-coordinates.ts` (`viewSpace`, `projectViewCoordinates`), golden `harness.mjs` в местах установки и использования `__goldenSourceScale` и вызова closed-door/interior-window, `demo/golden/interior-window-light.mjs`. Путь Static-карты до сервера (что `houseplan-space-card` получает тот же спроецированный конфиг через мок-транспорт) прочитан не полностью; косвенно его подтверждают общий мок и прохождение S6.",
-          "outsideFindings": []
-        },
-        "usage": {
-          "input_tokens": 24,
-          "cache_creation_input_tokens": 57552,
-          "cache_read_input_tokens": 342292,
-          "output_tokens": 8363,
-          "output_tokens_details": {
-            "thinking_tokens": 2642
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 57552,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРаботу можно принимать. Исправление ограничено тестовыми оракулами: рендер, PNG-эталоны и фикстуры-первоисточники не менялись. Оба smoke теперь подают в живую сцену план и размещения, переведённые в текущую систему координат через общий `currentCoordinateFixture`, и умножают независимые контрольные точки на исходный коэффициент `cell_cm` (здесь 5). Поэтому проверки «лучи по одну сторону стекла или полотна, тень по другую» снова смотрят на нужные места. Shared-хелпер `inspectClosedDoorLight` в golden получил тот же коэффициент через уже существующий `window.__goldenSourceScale`; golden-хелпер внутреннего окна уже был на нём. Проверки яркости пикселей, тени колонны, створок, LED, Static, WebGL, низкого среза и отсутствия записей сохранены без ослабления. Блокеров нет. Есть одно небольшое улучшение: убрать молчаливый fallback `?? 1`, который может вернуть этот же класс ошибки.\n\n## Понимание решения\n\nПроблема. Синтетические фикстуры `makeInteriorWindowFixture` и `makeClosedDoorFixture` написаны в старой системе (`cell_cm: 5`, без `coordinate_version`): 1 нормализованная единица там равна 1200 см. Живая сцена получает план, уже переведённый в v1 (1 единица = 240 см, т.е. координаты ×5). При этом smoke передавали в мок-сервер сырой старый план, а оракул брал точки `x*1000, y*1000` в рендер-единицах. Точки и геометрия оказывались в разных системах, и `isPointInFill`/`isPointInPath` проверяли не ту сторону барьера.\n\nКак стало. (1) В `seed` обоих smoke фикстура проходит через `currentCoordinateFixture` (`demo/golden/coordinate-fixture.mjs`). Он вызывает продуктовый `projectViewPlanPair` (`src/view-source-coordinates.ts:176`): тот масштабирует rooms/walls/partitions/openings (x, y, length)/wall_columns/led_strips и layout, ставит `coordinate_version: 1, cell_cm: 1` и возвращает `coordinateScales` из `validatedSourceCoordinateFactor`. Тем же путём уже идут golden harness (`harness.mjs:1221`), `smoke_approved_ui` и другие. (2) Коэффициент кладётся в глобал страницы (`__windowLightSourceScale` или `__goldenSourceScale`). Инспекторы считают `scale = 1000 * factor` для SVG-клипов, Path2D WebGL-источников и экранной проекции. (3) Прямые записи layout внутри smoke (`d_light1` в точке .08/.28) тоже умножены на коэффициент, потому что `setLayout` пишет уже в текущую систему. (4) Сравнение плоскости створки в Iso: `doorLightIsoPanelX * 1000 * factor`. (5) В сценарии #1669 `opening.length = 140/240`. Это эквивалентно прежнему `140/(240*cell_cm)`, потому что после проекции `cell_cm === 1`; правка проясняет смысл, а не меняет поведение.\n\nРазобранные пути: `seed` → `setServerConfig`/`setLayout` (повторная проекция не происходит: `viewSpace` возвращает space как есть при `coordinate_version === 1`); `inspect`/`inspectClosedDoorLight`/`prepareClosedDoorLight` в ветках SVG, WebGL и Static; golden harness → `__goldenSourceScale = fixture.coordinateScales[card._space]` (`harness.mjs:1496-1497`) → `inspectClosedDoorLight`/`prepareInteriorWindowLight`.\n\n## Разбор решения\n\n### Согласованность систем координат точек и сцены\n\nРешение верное и минимальное. Контрольные точки остаются в исходных единицах фикстуры, то есть независимыми от продукта, и масштабируются одним коэффициентом, который продукт применяет к плану. Физическая толщина стен (`wall.cm`) не масштабируется, а `halfDepth = wallCm/(2*240*5)` в старых единицах после умножения на 5 даёт `wallCm/480` в текущих: это ровно половина физической толщины при 240 см на единицу. Значит, карманы у створки по-прежнему лежат внутри толщины стены, а точки по разные стороны полотна.\n\nОснование: `demo/fixtures/closed-door-light.mjs:35-44`; `src/view-source-coordinates.ts:83,92-93` (openings x/y/length ×factor, `cell_cm: 1`); `src/physical-coordinates.ts:4,54-63`; diff `smoke_closed_door_glow.mjs:171`.\n\n### Golden: общий коэффициент\n\nGolden harness уже переводил фикстуры через `currentCoordinateFixture` и выставлял `__goldenSourceScale`. `prepareInteriorWindowLight` использовал его, а shared `inspectClosedDoorLight` нет: closed-door golden страдал от той же ошибки. Теперь хелпер общий для golden и smoke и читает один и тот же глобал. PNG-эталоны не менялись, в diff только три .mjs-файла.\n\nОснование: `demo/golden/harness.mjs:1221,1496-1498,3617-3625`; `demo/golden/interior-window-light.mjs:10`; `demo/golden/closed-door-light.mjs:7`.\n\n### Сохранение силы проверок\n\nНи одно утверждение не ослаблено: пороги пикселей (`>5`, `<1`), `target && !shadow`, `outdoor`, `clip` deepEqual, отсутствие записей (`stored()`), инвалидация кеша барьеров, LED/Static/WebGL, низкий срез #1669 и плоскость створки остались прежними. Изменились только множители координат. Смещение по экрану при pan (`mouse.move(600,850)`) от системы плана не зависит.\n\nОснование: `demo/smoke_interior_window_light.mjs:96-118,166-177,218-257`; `demo/smoke_closed_door_glow.mjs:115-116,143-147,184-218`.\n\n### Передача коэффициента через глобал и fallback\n\nПередача через `window.*` повторяет уже принятый паттерн harness и работает, потому что `seed` выставляет коэффициент при каждом пересеве. Слабое место — `?? 1` в `inspectClosedDoorLight`. Если вызывающий забудет выставить коэффициент, оракул молча вернётся к прежнему ошибочному поведению (`x*1000`), а это ровно класс дефекта из этой задачи. Golden-хелпер окна при отсутствии коэффициента получает NaN и проваливается явно, что надёжнее. Smoke двери пишет в глобал с «golden»-именем; это связность по договорённости, не дефект.\n\nОснование: `demo/golden/closed-door-light.mjs:7`; `demo/smoke_closed_door_glow.mjs:34`; `demo/golden/interior-window-light.mjs:10`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- `demo/golden/closed-door-light.mjs:7`: заменить `window.__goldenSourceScale ?? 1` на явную ошибку при отсутствии конечного положительного коэффициента или передавать коэффициент параметром `inspectClosedDoorLight(page, probes, { scale })`. Выгода: забытая инициализация в новом вызывающем коде упадёт сразу, а не вернёт молча оракул из несовпадающих систем координат, ради устранения которого заведена эта задача. Цена — одна строка проверки; все текущие вызывающие (harness и smoke) коэффициент уже выставляют.\n\n## Границы анализа\n\nСам ничего не запускал: ни smoke, ни golden, ни сборку. Использован результат S6 «Тесты для задачи #1873 (перед ревью)» (run `20261220T144121317-86d0e5bc`, status passed, материал `eae589f7`). Какие именно сценарии вошли в этот набор и прогонялись ли оба smoke и golden closed-door в нём, по снимку проверить нельзя; утверждение issue о прохождении обоих smoke принимаю по этому receipt. По исходникам изучены: три изменённых файла целиком, фикстуры `closed-door-light.mjs` и `interior-window-light.mjs`, `coordinate-fixture.mjs`, `src/physical-coordinates.ts`, `src/view-source-coordinates.ts` (`viewSpace`, `projectViewCoordinates`), golden `harness.mjs` в местах установки и использования `__goldenSourceScale` и вызова closed-door/interior-window, `demo/golden/interior-window-light.mjs`. Путь Static-карты до сервера (что `houseplan-space-card` получает тот же спроецированный конфиг через мок-транспорт) прочитан не полностью; косвенно его подтверждают общий мок и прохождение S6.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 16e2018acb43cbd37530612be5321a74fa705cce → eae589f720d30833bd085b6c163a11bb9c7cf030\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-20T14:52:40.144Z",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1873,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1873",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "artifactId": 17371244517,
-        "runId": 50639693610,
-        "runAttempt": 1,
-        "completedAt": "2026-12-20T14:49:26Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50639693610",
-        "runStatus": "in_progress",
-        "publicationPending": true,
-        "expectedBase": "16e2018acb43cbd37530612be5321a74fa705cce"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1797778389547,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     },
     "1874": {
       "issue": 1874,
@@ -8932,84 +8804,8 @@
     1878,
     1880
   ],
-  "active": {
-    "issue": 1873,
-    "worker": "github-coordinator",
-    "token": "1104:github:50638658885:1:tick:1:admit",
-    "fence": 1104,
-    "materialSha": "eae589f720d30833bd085b6c163a11bb9c7cf030",
-    "expectedBase": "16e2018acb43cbd37530612be5321a74fa705cce",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797777653331,
-    "expiresAt": 1797781975622,
-    "patchId": "c2280abdbede5c2e2af2c6a78cd283b3754db3a5",
-    "reviewRequest": "review:1873:2:c2280abdbede5c2e2af2c6a78cd283b3754db3a5:16e2018acb43cbd37530612be5321a74fa705cce"
-  },
+  "active": null,
   "events": {
-    "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:2:synchronized": {
-      "digest": "e3bd259bada744c3905d3fac3d8b328ae01ecc07cb92d7f80b60e5639ec51cb0",
-      "issue": 1873
-    },
-    "github:50634331885:1:completions:message:941afe2785523eec3075d2ed453ed2c5d57c874d8422264155466baa7cf98b9e": {
-      "digest": "421dd3b58e21be62a62c047f3d608479884974ea3ccc39e1d2f19b726b9ec799",
-      "issue": 1873
-    },
-    "github:50634331885:1:completions:message:3cc17fecba1376f13cf6f0d788a7912d47421bec0b0da316353063a80762f902": {
-      "digest": "1b282d7536605cce990df42ecb6e9db29f010073dbe79b1122a302ea43f618c8",
-      "issue": 1873
-    },
-    "github:50634331885:1:completions:message:2d75bb3fd3b3227248e57af8b8a4c9eacaeeff282453dd36bb184bbeceefd2d9": {
-      "digest": "65dfb9ee3e4e9613f719093b01ec61dcf39e34abd159e76dd011054be2c7833d",
-      "issue": 1873
-    },
-    "finish:d27d8c47-1cd0-438b-9c28-6f9d59441534": {
-      "digest": "61feeb49968f6c2c444d57eb6d21cd36ba4afcab23fc111844f8cfd904896bc3",
-      "issue": 1873
-    },
-    "finish:1f2242b7-969d-4238-b5fa-8278b4d2eba2": {
-      "digest": "2f00e182932ea76a04e0321275e8a93a97d66ac8c63b1a56c5e5101e8d53c938",
-      "issue": 1873
-    },
-    "finish:358e52a3-fc87-469f-9357-87675eb1d890": {
-      "digest": "b65caa9340079630165c296e2cc167c065aa486b05bb5b8f6d7852c8d76e6192",
-      "issue": 1873
-    },
-    "dev-build:50634221745:1:webhook": {
-      "digest": "6416070459d599368cdc66e9bf3caa173f08baac9ad7aefe3f8a4847dc02a9d8",
-      "issue": 1873
-    },
-    "dev-build:50634221745:1:webhook:b91c93f3-447a-4b31-a83d-b53dabf7a894:delivered": {
-      "digest": "1674f6b5a9e0914ffbe08414528b8e01be3349986857d96a0e2d5bfb343c4c5a",
-      "issue": 1873
-    },
-    "finish:9cd08b1c-9e7c-47d4-ae63-c01cb3cb7361": {
-      "digest": "0e9ed7e0acdd1ea628cfa005db670d546b033311355e797d647e50732e333ae5",
-      "issue": 1873
-    },
-    "finish:91ecf98d-2486-4848-812a-741ac14ee533": {
-      "digest": "1e59eb7d86dd5587bb21453c2ea985d742c064cb5ceea52bbc79092c7dfadbe5",
-      "issue": 1873
-    },
-    "github:50634867415:1:completions:message:b2dfc97caf3bdc9f47e7eef99d747fcc0031a13cf9a3dd603cc2c21467183dce": {
-      "digest": "27d3c9bfa292d49778d2d382a3ab55e9c840527389a99936a673a4ee94fb23bd",
-      "issue": 1873
-    },
-    "finish:b64de934-baf0-4f0c-9496-aa37e1f40f27": {
-      "digest": "7c0aaf7898330242813a0de3c62e24a3b91cf702b20cf4efcc78238ba8e50bb8",
-      "issue": 1873
-    },
-    "finish:bcde6f8c-4a10-47e3-98a6-96305768fb02": {
-      "digest": "42b829ab70524763996078e5e2b70443921362e89d229ff46895db84b048fd7c",
-      "issue": 1873
-    },
-    "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:3:return": {
-      "digest": "bf54df375cd8b9a94317db81e2fbbae4591e1e41ee595fdde844fc06f3a8aa5b",
-      "issue": 1873
-    },
-    "github:50635119715:1:completions:notice:03b99e2f247ef844f1b587ebe52b86f520a88d083463b1d84f675a16ec774b17": {
-      "digest": "dedb7447d75059cf9798d789e9fdfdd4d47173ed621e8b43877dda4a775ce860",
-      "issue": 1873
-    },
     "finish:c1dca420-2cbf-4fb0-a795-a6cc649ace3e:finish:1:synchronized": {
       "digest": "0c8970f9d926a700d7043af0f48f92ca4e79f0f1950618463e3d49a08b9ea8b5",
       "issue": 1875
@@ -9078,82 +8874,6 @@
       "digest": "c02762b9ce7f1c03d2b173737d08ca5f2c9dcd8687bad5289868fe7add417e59",
       "issue": 1875
     },
-    "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:5:synchronized": {
-      "digest": "73951174cc9875feaf602ff7dc9673e2c5681b886671a9e2d1e4dcb6bfb81b13",
-      "issue": 1873
-    },
-    "finish:3041c543-ac98-4758-aee3-69290c5d82d4:expanded-final": {
-      "digest": "2df03bcf9be28724e00ddfadb7d58d4f7664d0c26c657d0a1bef907313ee6cab",
-      "issue": 1873
-    },
-    "github:50638658885:1:completions:message:b5fe709bc50da533119aa08d198893b38674e37676d51098a7fe464ead32d996": {
-      "digest": "518a1d3c1822ed3a9d315c6aa214f89f8b8a4b70301e70a23a1ae0dd59878fe2",
-      "issue": 1873
-    },
-    "finish:88b74c65-b97a-4a6c-bf8b-f43edf5e65be": {
-      "digest": "836666e83927acb884fe21dea195bf42c7f9e1a6cfa89be7d03b0845bc121dea",
-      "issue": 1873
-    },
-    "finish:e32783f9-f82b-4dad-9785-9de7c5c6b427": {
-      "digest": "fdb0016398f92190cfc919b30889e7b376accd948b4eccb80df5dea20ede9684",
-      "issue": 1873
-    },
-    "finish:ab43bf28-f998-4642-8eb1-c6549a472b6e": {
-      "digest": "6975345190d38578e80a4ac79fa00be401edc83db49e4ac4f136d678c4142e20",
-      "issue": 1873
-    },
-    "finish:f4e9f8e3-b3b6-4878-8dc9-c0c941dbc433": {
-      "digest": "6f0adf0096ac26b848eee6cec99f99be639306b60a1244f841e910ecc27bd28e",
-      "issue": 1873
-    },
-    "finish:e833fe16-a622-4c57-9be4-117b5d692058": {
-      "digest": "83d61308efae2a712fc95f5f6e8487956c290c8b218e73b88179e1fe708a86e4",
-      "issue": 1873
-    },
-    "finish:c56cda1d-224f-4d5e-88ba-c14fe2ff9649": {
-      "digest": "ce4d6b2b3c75e585044d46db6eda200ec2bde04b3934a32889c5037abb587c68",
-      "issue": 1873
-    },
-    "finish:8fb75617-9318-4861-9d61-342f5b7c5f06": {
-      "digest": "26e0669a4d9c97055f973eadda4aea6c7a7b117a93c63c5a9cf57cf0e45b87e0",
-      "issue": 1873
-    },
-    "finish:59c6a740-d349-439a-bdd2-cccf3f73a7f3": {
-      "digest": "73a3d52a099e78a1cc49b18bd8d32972e8f24f0075a7f703394a46b697cfcf04",
-      "issue": 1873
-    },
-    "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:6:s6-label": {
-      "digest": "8cfe3eab8da63c742da87ee6ba528f13833f1c1c1271e2b2639f4540e3ffe33b",
-      "issue": 1873
-    },
-    "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:7:review-requested": {
-      "digest": "47a18df86b9f87666188ba32e4070356e8136d8ac73409831f1923232d8a5538",
-      "issue": 1873
-    },
-    "github:50639631890:1:tick:0:review-retry": {
-      "digest": "cf1f47da1a7e9e45230240d54917805fe30ca3ba86f7f42d65a3a4459c4bc4cf",
-      "issue": 1873
-    },
-    "github:50639631890:1:completions:message:e3dc6316bb09cfa1cd27fa4bd63c0a0350fcd38e289873890333f410446c46a1": {
-      "digest": "2ce8bbfac637a596bee166ef8227fb0c75339c7b49e82922092dea13ade3b814",
-      "issue": 1873
-    },
-    "github:50639631890:1:completions:message:88507f6bd0c2712d8c0fa83a55f38298ac0d691043d606c90362d9078d7eaa44": {
-      "digest": "ce0b97cd5f11965bf3fa739ef2a23e2ac66731ce2ab5697e5c5c166f494f9fe4",
-      "issue": 1873
-    },
-    "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:10:review-presentation": {
-      "digest": "3be3f537f448d458051585c559fbad3f631689e6e5801fa0cf613753f5dc0a9c",
-      "issue": 1873
-    },
-    "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:10:review-complete": {
-      "digest": "faf0566c9570fc04fa15a17217cdd03f0d97be1187db2b3c2d3c551d67d38a40",
-      "issue": 1873
-    },
-    "github:50640069468:1:tick:0:automation-pending": {
-      "digest": "e6c933038f1078ba824aaad3303074e9807be9e9a8a5b4e33f2f618c9ea04f7e",
-      "issue": 1873
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9183,56 +8903,6 @@
         "delivered": true
       }
     },
-    "finish:3041c543-ac98-4758-aee3-69290c5d82d4": {
-      "digest": "b67345bf41716177e7c16f719585043fddc6be3f18dfadd8feabb641a5f85dbd",
-      "issue": 1873,
-      "message": {
-        "kind": "queued",
-        "issue": 1873,
-        "at": 1797775111215,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "c946e6e9af64bb1fffea3afd176d72f91e90636b",
-        "delivered": true
-      }
-    },
-    "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:1:admit": {
-      "digest": "0f61b7aafb25a82c96eff301240bce483b2fc3bf92c7aef091b510cb868f23a5",
-      "issue": 1873,
-      "message": {
-        "kind": "admitted",
-        "issue": 1873,
-        "at": 1797775115567,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "c946e6e9af64bb1fffea3afd176d72f91e90636b",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:3:return:return:1873": {
-      "digest": "bf54df375cd8b9a94317db81e2fbbae4591e1e41ee595fdde844fc06f3a8aa5b",
-      "issue": 1873,
-      "message": {
-        "kind": "return",
-        "issue": 1873,
-        "at": 1797775551585,
-        "entry": 1,
-        "notice": {
-          "key": "1:s6-budget-expansion",
-          "reason": "s6-budget-expansion",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1797775551585,
-          "entry": 1,
-          "detail": "Исчерпан бюджет S6. Отчёт: /home/sergey/houseplan-card/.git/process-next/runs/20261220T135852226-43ce9ddc/report.json",
-          "eventId": "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:3:return:return:1873"
-        },
-        "delivered": true
-      }
-    },
     "finish:c1dca420-2cbf-4fb0-a795-a6cc649ace3e": {
       "digest": "9083c5f3df64a2800ad4e06d5802625b47eed48963bc6fd22a9374feace453b6",
       "issue": 1875,
@@ -9244,20 +8914,6 @@
         "track": "show",
         "layer": "product",
         "materialSha": "b29f95ec2cfaebe96f7762bc6e4c6dd7dd9fe3c2",
-        "delivered": true
-      }
-    },
-    "finish:3041c543-ac98-4758-aee3-69290c5d82d4:expanded-ready": {
-      "digest": "6e0572a01662003460b22257df06a6dfe2fa9e4d518643d69313f6687d3261ed",
-      "issue": 1873,
-      "message": {
-        "kind": "queued",
-        "issue": 1873,
-        "at": 1797775944956,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "46fa91fea36c454cec4d2d5813e4241b98ed3ae0",
         "delivered": true
       }
     },
@@ -9346,52 +9002,6 @@
         "track": "show",
         "layer": "product",
         "materialSha": "fb6aa32ba95ddeb7f8b0de54ad66388458b2c7d5",
-        "delivered": true
-      }
-    },
-    "github:50638658885:1:tick:1:admit": {
-      "digest": "7d8438637db27fe933e828e8ce7a5b62a47b87eb0e98a151bbf1844535dab6cc",
-      "issue": 1873,
-      "message": {
-        "kind": "admitted",
-        "issue": 1873,
-        "at": 1797777653331,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "46fa91fea36c454cec4d2d5813e4241b98ed3ae0",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:6:s6-complete": {
-      "digest": "cf1877fdd518fdc219a56fd2f92a77bcd17e541327ac2f6a1fc78b73515fc802",
-      "issue": 1873,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1873,
-        "at": 1797778113603,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "eae589f720d30833bd085b6c163a11bb9c7cf030",
-        "phase": "review",
-        "evidence": {
-          "id": "20261220T144121317-86d0e5bc",
-          "name": "Тесты для задачи #1873 (перед ревью)",
-          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T144121317-86d0e5bc/report.json",
-          "materialSha": "eae589f720d30833bd085b6c163a11bb9c7cf030",
-          "status": "passed",
-          "finishedAt": "2026-12-20T14:48:32.537Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
