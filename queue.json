@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48070,
+  "revision": 48071,
   "nextTicket": 1119,
   "nextFence": 1118,
   "tasks": {
@@ -7845,163 +7845,25 @@
     },
     "1882": {
       "issue": 1882,
+      "branch": "codex/1882-physical-golden-probes",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1882-physical-golden-probes",
-      "materialSha": "fb507c6bd8cebc67b576bd192a11846ca42551a3",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1114,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797780627518,
-      "reviewEntry": 2,
-      "patchId": "dbf747a90711a61815bc5a63b866d2f1d8458316",
-      "changedFiles": [
-        "demo/golden/harness.mjs",
-        "demo/golden/resize-junctions.mjs",
-        "demo/smoke_resize_junctions.mjs",
-        "demo/smoke_static_wall_openings.mjs",
-        "demo/smoke_webgl_floor_shadows.mjs",
-        "process-next/catalog/golden-runner.mjs"
-      ],
-      "notice": {
-        "key": "1:checks-failed",
-        "reason": "checks-failed",
-        "status": "delivered",
-        "fromStatus": "S6-in-progress",
-        "at": 1797780013339,
-        "entry": 1,
-        "detail": "Браузер: resize junctions: failed; Браузер: static wall openings: failed; Браузер: webgl floor shadows: failed",
-        "eventId": "finish:7d8ec89a-abaa-4d21-a204-1af8f31985e1:finish:2:return:return:1882"
-      },
-      "s6": {
-        "id": "20261220T160949109-fa929958",
-        "name": "Тесты для задачи #1882 (перед ревью)",
-        "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T160949109-fa929958/report.json",
-        "materialSha": "fb507c6bd8cebc67b576bd192a11846ca42551a3",
-        "status": "passed",
-        "finishedAt": "2026-12-20T16:11:22.130Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": null,
+      "status": "S8-merged",
+      "expectedBase": "ccb2edc46afbd25834036ba7ae84ad762ea6db00",
+      "mergedSha": "fb507c6bd8cebc67b576bd192a11846ca42551a3",
+      "mergedAt": 1797783419850,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1882:2:dbf747a90711a61815bc5a63b866d2f1d8458316:ccb2edc46afbd25834036ba7ae84ad762ea6db00",
-      "reviewMaterial": {
-        "materialSha": "fb507c6bd8cebc67b576bd192a11846ca42551a3",
-        "expectedBase": "ccb2edc46afbd25834036ba7ae84ad762ea6db00",
-        "patchId": "dbf747a90711a61815bc5a63b866d2f1d8458316"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1882:2:dbf747a90711a61815bc5a63b866d2f1d8458316:ccb2edc46afbd25834036ba7ae84ad762ea6db00",
-        "eventId": "github:50648447551:1:tick:0:review-retry",
-        "at": 1797783119374,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1882,
-        "requestId": "review:1882:2:dbf747a90711a61815bc5a63b866d2f1d8458316:ccb2edc46afbd25834036ba7ae84ad762ea6db00",
-        "kind": "code",
-        "base": "ccb2edc46afbd25834036ba7ae84ad762ea6db00",
-        "materialSha": "fb507c6bd8cebc67b576bd192a11846ca42551a3",
-        "patchId": "dbf747a90711a61815bc5a63b866d2f1d8458316",
-        "workflowRunId": 50648611189,
-        "workflowRunAttempt": 1,
-        "materialDigest": "e8a181ff8e7da70bafd4158ebab27d67153d28215c7a33c35628af1b08172402",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Работу можно принять. Изменение возвращает в рабочее состояние независимые проверки геометрии и ресайза. После перевода продукта в текущий масштаб они смотрели в координаты старого документа: ручка ресайза не находилась, а оракул ортофрагмента проверял ноль точек. Теперь сценарий переводит в текущий кадр цель указателя, расстояние, ожидаемый ACK, контрольные точки окраски и узлы оракула. Физическое движение осталось прежним: 100 старых единиц при `cell_cm=5` равны 500 новым при `cell_cm=1`, то есть 120 см. Минимальное число семплов, проверки «старой стены нет», «проём открыт», «стыки чистые», настоящее удержание указателя и ожидание ACK сохранены. Эталоны не менялись. Блокеров не нашёл. Отмечу два места, где тест стал менее строгим или правки вышли за букву ТЗ: в smoke тени на полу лампа стала ярче (`glow_light.a=1`), в harness появилось восстановление orphan-записей для диалога Optimize. Обе правки обоснованы и ограничены, но владельцу стоит о них знать.",
-          "understanding": "Проблема. Фикстуры визуального набора написаны в исходном кадре: `cell_cm=5`, единичный view_box, точки в долях от 1000. Mock-сервер через `currentCoordinateFixture` публикует пару документов в текущем формате (`coordinate_version:1`, `cell_cm:1`): координаты стен, проёмов и маркеров умножены на исходный коэффициент. Некоторые вспомогательные проверки продолжали работать в старом кадре:\n- `resizeJunctionPointer` искал `.rszhandle` в точке `cx=500, cy=300`, хотя ручка находится в `2500, 1500`. В итоге шесть сцен `resize-junction-*` падали до съёмки.\n- Оракул `orthogonalStripContainment` брал `space.nodes` (их адаптер не масштабирует, это независимый свидетель фикстуры) и сравнивал с уже масштабированными `space.walls`. `onSegment` не находил ни одного совпадения, получалось 0 семплов. По логике проверка должна была падать на `samples.length < minSamples` (ТЗ называет это «ноль точек»).\n- Вместе с ними в S6 падали `smoke_static_wall_openings` (точки `isPointInFill` и `transform.includes('450')`) и `smoke_webgl_floor_shadows`: проекция контура тени и центр зума в старом кадре.\n\nРешение.\n1) `resize-junctions.mjs`: в `resizeJunctionPointer`, `resizeJunctionPaintProbe` и `prepareResizeJunctions` добавлен параметр `scale`. Целевые точки, ожидаемые `delta`/`doorX`/`savedX`, ожидание ACK и точки окраски умножаются на него. В golden-пути масштаб читается из `window.__goldenSourceScale`: harness выставляет его на строке 1506 для каждого сценария. Smoke считает масштаб сам через `validatedSourceCoordinateFactor` той же фикстуры.\n2) В `harness.mjs:1668-1671` узлы оракула отдельно переводятся на `sourceScale`. Стены, `cell_cm` и полутолщина берутся из текущего `_renderCfg`. Получается согласованно: прежде полутолщина считалась как `cm/5·1000/240/2` в старом кадре, теперь как `cm/1·1000/240/2` в кадре ×5.\n3) В `golden-runner.inspectDecorPixels` точки декора умножаются на `__goldenSourceScale`.\n4) В `smoke_static_wall_openings` добавлены `planPoint` и `doorAt` с масштабом `fixture.spaces[0].cell_cm` (фикстура явно задаёт `cell_cm:5`). Проверка `transform.includes('450')` заменена численным сравнением компоненты translate.\n5) В `smoke_webgl_floor_shadows` зум ставится через `_applyView` в точку, полученную `projectPlanPoint` из масштабированных плановых координат. Проекция контура масштабирована. Добавлены проверка выхода зонда за canvas и диагностика источников света. Лампа доведена до `a=1`, атрибуты `color_mode` выровнены с соседним lintel-тестом.\n6) Для `optimize-orphan-references` в mock-бэкенд возвращаются layout-записи на несуществующих этажах, которые проекция View намеренно отбрасывает.\n\nРазобранные пути: `prepareGoldenScenario` → `currentCoordinateFixture` → mount → `__goldenSourceScale` → оракулы и `prepareResizeJunctions` (harness:3641). Отдельно разобраны `_applyView`, `_boundedZoom`, `_clampView`, `validatedSourceCoordinateFactor`, фикстуры `resize-junctions` и `static-wall-openings`, соседний `smoke_webgl_door_lintel`.",
-          "analysis": [
-            {
-              "topic": "Физическая величина жеста ресайза сохранена",
-              "assessment": "Требование ТЗ «не менять физическую величину движения» выполнено. Масштабируются одновременно экранная цель (через CTM ручки), ожидаемая дельта и координата двери. Пиксельный шаг из сценария не пересчитывается, поэтому подгонки под зум нет. Проверки семантики остались строгими: допуск `.02` по дельте и `1e-8` по координате ACK. Жест по-прежнему проходит через `page.mouse.down/move/up` с удержанием между шагами, ожидание ACK через `config/get` не убрано.",
-              "evidence": "`demo/golden/resize-junctions.mjs:5-31`: `from*1000*scale`, `Math.abs(to-from)*1000*scale`, `waitResizeJunctionSaved(page,to*scale)`. Фикстура `demo/fixtures/resize-junctions.mjs:7` задаёт `cell_cm:5`, а `physical-coordinates.ts:54-63` возвращает для неё 5. Было 100 ед. × 1200/1000 см, стало 500 ед. × 240/1000 см: в обоих случаях 120 см."
-            },
-            {
-              "topic": "Независимый оракул ортофрагмента",
-              "assessment": "Исправление сделано в правильном слое. Продуктовую геометрию не трогали, независимого свидетеля (`space.nodes`) перевели отдельно, как просит ТЗ. `minSamples`, правило `protectedRays` и двойная проверка (стена и бумага) не изменились. Полутолщина считается из текущего `cell_cm` и согласуется с масштабированными стенами, поэтому плотность и радиус семплов в физических единицах прежние.",
-              "evidence": "`demo/golden/harness.mjs:1668-1711`: `node = sourceNode.map(value => value * sourceScale)`; `half` по `stored.cm / space.cell_cm`; порог `samples.length < minSamples` сохранён."
-            },
-            {
-              "topic": "Статические проёмы: численная проверка вместо поиска подстроки",
-              "assessment": "`doorAt(axis, value)` разбирает `translate(...)` и сравнивает нужную компоненту с допуском 0.01. Это надёжнее прежнего `includes('450')`, который в новом кадре (2250) просто перестал бы совпадать или мог совпасть случайно. Негативные утверждения `!solid(...)` по-прежнему опираются на положительные контрольные точки `solid(160,187.5)`, `solid(625,300)`, поэтому неверный масштаб не дал бы ложного успеха.",
-              "evidence": "`demo/smoke_static_wall_openings.mjs:26-32, 46-50, 101, 117-119, 152`. Масштаб берётся из `fixture.spaces[0].cell_cm`: `demo/fixtures/static-wall-openings.mjs:37` явно задаёт `cell_cm:5` для некурантного кадра."
-            },
-            {
-              "topic": "Тень на полу WebGL: перенос кадра и ослабление сцены",
-              "assessment": "Перенос кадра выполнен корректно. Центр зума теперь считается проекцией плановой точки через тот же `_isoFloorCamera`, а не берётся жёстко заданным iso-центром, который в новом кадре потерял смысл. Проекция контура и `jambX` масштабируются согласованно. Новая проверка выхода за canvas превращает молчаливое чтение за границей в явную ошибку, это полезно. Отдельно надо сказать про ослабление: `glow_light.a=1` делает лампу ярче, чтобы контраст на краю тени держался выше порога 25. Само ослабление ограничено: оно повторяет решение #1814 в `smoke_webgl_door_lintel.mjs:62-65`, порог 25 и критерий резкости `rms<.5`, `count===64` не менялись, а тест измеряет резкость контура, а не мощность лампы. Остаётся риск: если после миграции координат продукт действительно стал давать меньший световой контраст, этот тест его больше не заметит. Атрибуты `color_mode`/`supported_color_modes` продукт в `src/` не читает, они инертны и нужны только для правдоподобия фикстуры.",
-              "evidence": "`demo/smoke_webgl_floor_shadows.mjs:33-46, 86, 97, 100-103`; поиск `color_mode` по `src` ничего не нашёл; прецедент в `demo/smoke_webgl_door_lintel.mjs:65` (blame 82335487cf, #1814)."
-            },
-            {
-              "topic": "Восстановление orphan-записей для Optimize",
-              "assessment": "В тексте ТЗ этой правки нет, но она относится к той же цели: вернуть визуальный stable-набор. Проекция View отбрасывает позиции на несуществующих этажах, а сцене нужны ровно они, чтобы отчёт Optimize показал `orphanDevicePositionsRemoved===1`. Затронут только этот диалог. `fixture.layout` — новый объект из `projectViewPlanPair`, исходная фикстура не мутируется. Масштабировать такие записи не нужно: их этаж не существует, и в кадре они не рисуются.",
-              "evidence": "`demo/golden/harness.mjs:1222-1230`; ожидания отчёта на `harness.mjs:2334-2344`; сценарии в `demo/golden/matrix.mjs:1541-1566`."
-            },
-            {
-              "topic": "Подсказка для отдельной задачи о внешнем виде сцен ресайза (не дефект этой задачи)",
-              "assessment": "ТЗ прямо выносит визуальное расхождение сцен ресайза в отдельное согласование. Возможная причина, которую стоит проверить там прежде замены эталонов: `zoomCenter:[500,500]` в `matrix.mjs:689` harness передаёт в `_applyView` без масштаба (`harness.mjs:1889-1890`). В кадре ×5 это левый верхний угол плана, и с `PAN_SLACK` в `_clampView` получится смещённое кадрирование. Это гипотеза: подтвердить её может сравнение `card._view` с центром `_baseVb()` в снятой сцене. Если гипотеза верна, при замене эталонов в них закрепится артефакт harness, а не новый вид редактора. Smoke тени автор уже обошёл тем же способом: центр там считается локально.",
-              "evidence": "`demo/golden/matrix.mjs:689`, `demo/golden/harness.mjs:1888-1893`, `src/houseplan-card.ts:9831-9841, 9814-9828`."
-            },
-            {
-              "topic": "Дублирование источника масштаба",
-              "assessment": "Golden-путь берёт масштаб из `__goldenSourceScale`, который выставил harness. Smoke ресайза и smoke тени заново вызывают `validatedSourceCoordinateFactor` на свежесгенерированной фикстуре, а static smoke читает `cell_cm` напрямую. Сейчас результаты совпадают: функция та же, фикстура детерминирована. Но это три способа получить одно число. Для smoke ресайза проще и надёжнее читать масштаб, который реально применил harness. Блокером это не является.",
-              "evidence": "`demo/smoke_resize_junctions.mjs:22`, `demo/smoke_webgl_floor_shadows.mjs:18`, `demo/smoke_static_wall_openings.mjs:26`, `demo/golden/resize-junctions.mjs:79`."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "В `demo/smoke_resize_junctions.mjs:22` читать масштаб после `prepareGoldenScenario` из `window.__goldenSourceScale`, как это делает `prepareResizeJunctions`, а не пересобирать фикстуру и пересчитывать коэффициент. Тогда smoke и golden гарантированно используют то же число, которое применил harness, и пропадёт лишний импорт фикстуры. Цена — одна строка.",
-            "В `demo/smoke_webgl_floor_shadows.mjs:34-36` дополнить комментарий фактом, на котором основано повышение яркости лампы: например, `minContrast` при `a=0.70` на правильно спроецированном контуре. По нему будущий читатель отличит компенсацию текстуры приёмника от возможной регрессии светового контраста после миграции координат. Сейчас по комментарию это различить нельзя."
-          ],
-          "boundaries": "Код изучен только по исходникам pinned head `fb507c6` и истории коммитов `b14422a` и `fb507c6`. Сам ничего не запускал. Как результат S6 использую receipt `20261220T160949109-fa929958` («Тесты для задачи #1882 (перед ревью)», status passed, failures пусто). Содержимое `report.json` мне недоступно, поэтому не могу подтвердить по артефактам, что в набор входили три браузерных smoke, отказавших раньше (resize junctions, static wall openings, webgl floor shadows), что `orthogonal-strip-cell-5-view-dark` совпал со старым эталоном и сколько семплов набрал. Это вывожу только из того, что набор, ранее отказывавший на этих проверках, теперь зелёный. Визуальное расхождение сцен ресайза по ТЗ вынесено отдельно и здесь не оценивалось. Гипотеза о `zoomCenter` в analysis не проверена прогоном. Эталоны в diff не затронуты."
-        },
-        "usage": {
-          "input_tokens": 54,
-          "cache_creation_input_tokens": 104376,
-          "cache_read_input_tokens": 1467171,
-          "output_tokens": 16212,
-          "output_tokens_details": {
-            "thinking_tokens": 6692
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 104376,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРаботу можно принять. Изменение возвращает в рабочее состояние независимые проверки геометрии и ресайза. После перевода продукта в текущий масштаб они смотрели в координаты старого документа: ручка ресайза не находилась, а оракул ортофрагмента проверял ноль точек. Теперь сценарий переводит в текущий кадр цель указателя, расстояние, ожидаемый ACK, контрольные точки окраски и узлы оракула. Физическое движение осталось прежним: 100 старых единиц при `cell_cm=5` равны 500 новым при `cell_cm=1`, то есть 120 см. Минимальное число семплов, проверки «старой стены нет», «проём открыт», «стыки чистые», настоящее удержание указателя и ожидание ACK сохранены. Эталоны не менялись. Блокеров не нашёл. Отмечу два места, где тест стал менее строгим или правки вышли за букву ТЗ: в smoke тени на полу лампа стала ярче (`glow_light.a=1`), в harness появилось восстановление orphan-записей для диалога Optimize. Обе правки обоснованы и ограничены, но владельцу стоит о них знать.\n\n## Понимание решения\n\nПроблема. Фикстуры визуального набора написаны в исходном кадре: `cell_cm=5`, единичный view_box, точки в долях от 1000. Mock-сервер через `currentCoordinateFixture` публикует пару документов в текущем формате (`coordinate_version:1`, `cell_cm:1`): координаты стен, проёмов и маркеров умножены на исходный коэффициент. Некоторые вспомогательные проверки продолжали работать в старом кадре:\n- `resizeJunctionPointer` искал `.rszhandle` в точке `cx=500, cy=300`, хотя ручка находится в `2500, 1500`. В итоге шесть сцен `resize-junction-*` падали до съёмки.\n- Оракул `orthogonalStripContainment` брал `space.nodes` (их адаптер не масштабирует, это независимый свидетель фикстуры) и сравнивал с уже масштабированными `space.walls`. `onSegment` не находил ни одного совпадения, получалось 0 семплов. По логике проверка должна была падать на `samples.length < minSamples` (ТЗ называет это «ноль точек»).\n- Вместе с ними в S6 падали `smoke_static_wall_openings` (точки `isPointInFill` и `transform.includes('450')`) и `smoke_webgl_floor_shadows`: проекция контура тени и центр зума в старом кадре.\n\nРешение.\n1) `resize-junctions.mjs`: в `resizeJunctionPointer`, `resizeJunctionPaintProbe` и `prepareResizeJunctions` добавлен параметр `scale`. Целевые точки, ожидаемые `delta`/`doorX`/`savedX`, ожидание ACK и точки окраски умножаются на него. В golden-пути масштаб читается из `window.__goldenSourceScale`: harness выставляет его на строке 1506 для каждого сценария. Smoke считает масштаб сам через `validatedSourceCoordinateFactor` той же фикстуры.\n2) В `harness.mjs:1668-1671` узлы оракула отдельно переводятся на `sourceScale`. Стены, `cell_cm` и полутолщина берутся из текущего `_renderCfg`. Получается согласованно: прежде полутолщина считалась как `cm/5·1000/240/2` в старом кадре, теперь как `cm/1·1000/240/2` в кадре ×5.\n3) В `golden-runner.inspectDecorPixels` точки декора умножаются на `__goldenSourceScale`.\n4) В `smoke_static_wall_openings` добавлены `planPoint` и `doorAt` с масштабом `fixture.spaces[0].cell_cm` (фикстура явно задаёт `cell_cm:5`). Проверка `transform.includes('450')` заменена численным сравнением компоненты translate.\n5) В `smoke_webgl_floor_shadows` зум ставится через `_applyView` в точку, полученную `projectPlanPoint` из масштабированных плановых координат. Проекция контура масштабирована. Добавлены проверка выхода зонда за canvas и диагностика источников света. Лампа доведена до `a=1`, атрибуты `color_mode` выровнены с соседним lintel-тестом.\n6) Для `optimize-orphan-references` в mock-бэкенд возвращаются layout-записи на несуществующих этажах, которые проекция View намеренно отбрасывает.\n\nРазобранные пути: `prepareGoldenScenario` → `currentCoordinateFixture` → mount → `__goldenSourceScale` → оракулы и `prepareResizeJunctions` (harness:3641). Отдельно разобраны `_applyView`, `_boundedZoom`, `_clampView`, `validatedSourceCoordinateFactor`, фикстуры `resize-junctions` и `static-wall-openings`, соседний `smoke_webgl_door_lintel`.\n\n## Разбор решения\n\n### Физическая величина жеста ресайза сохранена\n\nТребование ТЗ «не менять физическую величину движения» выполнено. Масштабируются одновременно экранная цель (через CTM ручки), ожидаемая дельта и координата двери. Пиксельный шаг из сценария не пересчитывается, поэтому подгонки под зум нет. Проверки семантики остались строгими: допуск `.02` по дельте и `1e-8` по координате ACK. Жест по-прежнему проходит через `page.mouse.down/move/up` с удержанием между шагами, ожидание ACK через `config/get` не убрано.\n\nОснование: `demo/golden/resize-junctions.mjs:5-31`: `from*1000*scale`, `Math.abs(to-from)*1000*scale`, `waitResizeJunctionSaved(page,to*scale)`. Фикстура `demo/fixtures/resize-junctions.mjs:7` задаёт `cell_cm:5`, а `physical-coordinates.ts:54-63` возвращает для неё 5. Было 100 ед. × 1200/1000 см, стало 500 ед. × 240/1000 см: в обоих случаях 120 см.\n\n### Независимый оракул ортофрагмента\n\nИсправление сделано в правильном слое. Продуктовую геометрию не трогали, независимого свидетеля (`space.nodes`) перевели отдельно, как просит ТЗ. `minSamples`, правило `protectedRays` и двойная проверка (стена и бумага) не изменились. Полутолщина считается из текущего `cell_cm` и согласуется с масштабированными стенами, поэтому плотность и радиус семплов в физических единицах прежние.\n\nОснование: `demo/golden/harness.mjs:1668-1711`: `node = sourceNode.map(value => value * sourceScale)`; `half` по `stored.cm / space.cell_cm`; порог `samples.length < minSamples` сохранён.\n\n### Статические проёмы: численная проверка вместо поиска подстроки\n\n`doorAt(axis, value)` разбирает `translate(...)` и сравнивает нужную компоненту с допуском 0.01. Это надёжнее прежнего `includes('450')`, который в новом кадре (2250) просто перестал бы совпадать или мог совпасть случайно. Негативные утверждения `!solid(...)` по-прежнему опираются на положительные контрольные точки `solid(160,187.5)`, `solid(625,300)`, поэтому неверный масштаб не дал бы ложного успеха.\n\nОснование: `demo/smoke_static_wall_openings.mjs:26-32, 46-50, 101, 117-119, 152`. Масштаб берётся из `fixture.spaces[0].cell_cm`: `demo/fixtures/static-wall-openings.mjs:37` явно задаёт `cell_cm:5` для некурантного кадра.\n\n### Тень на полу WebGL: перенос кадра и ослабление сцены\n\nПеренос кадра выполнен корректно. Центр зума теперь считается проекцией плановой точки через тот же `_isoFloorCamera`, а не берётся жёстко заданным iso-центром, который в новом кадре потерял смысл. Проекция контура и `jambX` масштабируются согласованно. Новая проверка выхода за canvas превращает молчаливое чтение за границей в явную ошибку, это полезно. Отдельно надо сказать про ослабление: `glow_light.a=1` делает лампу ярче, чтобы контраст на краю тени держался выше порога 25. Само ослабление ограничено: оно повторяет решение #1814 в `smoke_webgl_door_lintel.mjs:62-65`, порог 25 и критерий резкости `rms<.5`, `count===64` не менялись, а тест измеряет резкость контура, а не мощность лампы. Остаётся риск: если после миграции координат продукт действительно стал давать меньший световой контраст, этот тест его больше не заметит. Атрибуты `color_mode`/`supported_color_modes` продукт в `src/` не читает, они инертны и нужны только для правдоподобия фикстуры.\n\nОснование: `demo/smoke_webgl_floor_shadows.mjs:33-46, 86, 97, 100-103`; поиск `color_mode` по `src` ничего не нашёл; прецедент в `demo/smoke_webgl_door_lintel.mjs:65` (blame 82335487cf, #1814).\n\n### Восстановление orphan-записей для Optimize\n\nВ тексте ТЗ этой правки нет, но она относится к той же цели: вернуть визуальный stable-набор. Проекция View отбрасывает позиции на несуществующих этажах, а сцене нужны ровно они, чтобы отчёт Optimize показал `orphanDevicePositionsRemoved===1`. Затронут только этот диалог. `fixture.layout` — новый объект из `projectViewPlanPair`, исходная фикстура не мутируется. Масштабировать такие записи не нужно: их этаж не существует, и в кадре они не рисуются.\n\nОснование: `demo/golden/harness.mjs:1222-1230`; ожидания отчёта на `harness.mjs:2334-2344`; сценарии в `demo/golden/matrix.mjs:1541-1566`.\n\n### Подсказка для отдельной задачи о внешнем виде сцен ресайза (не дефект этой задачи)\n\nТЗ прямо выносит визуальное расхождение сцен ресайза в отдельное согласование. Возможная причина, которую стоит проверить там прежде замены эталонов: `zoomCenter:[500,500]` в `matrix.mjs:689` harness передаёт в `_applyView` без масштаба (`harness.mjs:1889-1890`). В кадре ×5 это левый верхний угол плана, и с `PAN_SLACK` в `_clampView` получится смещённое кадрирование. Это гипотеза: подтвердить её может сравнение `card._view` с центром `_baseVb()` в снятой сцене. Если гипотеза верна, при замене эталонов в них закрепится артефакт harness, а не новый вид редактора. Smoke тени автор уже обошёл тем же способом: центр там считается локально.\n\nОснование: `demo/golden/matrix.mjs:689`, `demo/golden/harness.mjs:1888-1893`, `src/houseplan-card.ts:9831-9841, 9814-9828`.\n\n### Дублирование источника масштаба\n\nGolden-путь берёт масштаб из `__goldenSourceScale`, который выставил harness. Smoke ресайза и smoke тени заново вызывают `validatedSourceCoordinateFactor` на свежесгенерированной фикстуре, а static smoke читает `cell_cm` напрямую. Сейчас результаты совпадают: функция та же, фикстура детерминирована. Но это три способа получить одно число. Для smoke ресайза проще и надёжнее читать масштаб, который реально применил harness. Блокером это не является.\n\nОснование: `demo/smoke_resize_junctions.mjs:22`, `demo/smoke_webgl_floor_shadows.mjs:18`, `demo/smoke_static_wall_openings.mjs:26`, `demo/golden/resize-junctions.mjs:79`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- В `demo/smoke_resize_junctions.mjs:22` читать масштаб после `prepareGoldenScenario` из `window.__goldenSourceScale`, как это делает `prepareResizeJunctions`, а не пересобирать фикстуру и пересчитывать коэффициент. Тогда smoke и golden гарантированно используют то же число, которое применил harness, и пропадёт лишний импорт фикстуры. Цена — одна строка.\n- В `demo/smoke_webgl_floor_shadows.mjs:34-36` дополнить комментарий фактом, на котором основано повышение яркости лампы: например, `minContrast` при `a=0.70` на правильно спроецированном контуре. По нему будущий читатель отличит компенсацию текстуры приёмника от возможной регрессии светового контраста после миграции координат. Сейчас по комментарию это различить нельзя.\n\n## Границы анализа\n\nКод изучен только по исходникам pinned head `fb507c6` и истории коммитов `b14422a` и `fb507c6`. Сам ничего не запускал. Как результат S6 использую receipt `20261220T160949109-fa929958` («Тесты для задачи #1882 (перед ревью)», status passed, failures пусто). Содержимое `report.json` мне недоступно, поэтому не могу подтвердить по артефактам, что в набор входили три браузерных smoke, отказавших раньше (resize junctions, static wall openings, webgl floor shadows), что `orthogonal-strip-cell-5-view-dark` совпал со старым эталоном и сколько семплов набрал. Это вывожу только из того, что набор, ранее отказывавший на этих проверках, теперь зелёный. Визуальное расхождение сцен ресайза по ТЗ вынесено отдельно и здесь не оценивалось. Гипотеза о `zoomCenter` в analysis не проверена прогоном. Эталоны в diff не затронуты.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: ccb2edc46afbd25834036ba7ae84ad762ea6db00 → fb507c6bd8cebc67b576bd192a11846ca42551a3\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-20T16:16:24.117Z",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1882,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1882",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "artifactId": 17375048224,
-        "runId": 50648611189,
-        "runAttempt": 1,
-        "completedAt": "2026-12-20T16:16:29Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50648611189",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "ccb2edc46afbd25834036ba7ae84ad762ea6db00"
+      "devBuild": {
+        "status": "pending"
       }
     },
     "1884": {
@@ -9071,19 +8933,7 @@
   "waiting": [
     1875
   ],
-  "active": {
-    "issue": 1882,
-    "worker": "github-coordinator",
-    "token": "1117:github:50648283127:1:tick:0:admit",
-    "fence": 1117,
-    "materialSha": "fb507c6bd8cebc67b576bd192a11846ca42551a3",
-    "expectedBase": "ccb2edc46afbd25834036ba7ae84ad762ea6db00",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797782950316,
-    "expiresAt": 1797787017361,
-    "patchId": "dbf747a90711a61815bc5a63b866d2f1d8458316",
-    "reviewRequest": "review:1882:2:dbf747a90711a61815bc5a63b866d2f1d8458316:ccb2edc46afbd25834036ba7ae84ad762ea6db00"
-  },
+  "active": null,
   "events": {
     "finish:c1dca420-2cbf-4fb0-a795-a6cc649ace3e:finish:1:synchronized": {
       "digest": "0c8970f9d926a700d7043af0f48f92ca4e79f0f1950618463e3d49a08b9ea8b5",
@@ -9153,30 +9003,6 @@
       "digest": "c02762b9ce7f1c03d2b173737d08ca5f2c9dcd8687bad5289868fe7add417e59",
       "issue": 1875
     },
-    "github:50642686665:1:completions:message:9a6897f675f3baacb633fd019e050b93ae928ae1683b0c1f43af7a078a25de65": {
-      "digest": "d2f1a26ee3ebea4279cf1004a6f0c82526b046249249f82f9407c8a3922e0bcf",
-      "issue": 1882
-    },
-    "github:50642686665:1:completions:message:d2556e0cd6af46141bab1afa7b6457b81d507e21bb86a3829fd339f67b6fa7e8": {
-      "digest": "274517219810516dd192fcf7def138e88136c901253902c7d9c5111e380f2e31",
-      "issue": 1882
-    },
-    "finish:7d8ec89a-abaa-4d21-a204-1af8f31985e1:finish:1:synchronized": {
-      "digest": "f9a8d6bcbe54c6a523a156aaa8f2143c78d1f6170d9fc10b6dea90dd6c820272",
-      "issue": 1882
-    },
-    "finish:32aba709-630a-48a2-96b7-5c13559b906f": {
-      "digest": "b318d90c819b23181bbab71f507d2ac78de6cbd818a7722bd58c891206500734",
-      "issue": 1882
-    },
-    "finish:7d8ec89a-abaa-4d21-a204-1af8f31985e1:finish:2:return": {
-      "digest": "0f8cfd1e1d8ef46944aa0726664b9a3d632fe2ff24e2d208e5f78c4a548d309a",
-      "issue": 1882
-    },
-    "github:50643166191:1:completions:notice:985e976aff0a79c40f6da285c4f25b00e8db73655c5c09c23fee35df0ad10924": {
-      "digest": "4daf7c5dde102c3ab15cdb6e0b2d377c7c1a0a609bf1aa053bc8ca5f7578effc",
-      "issue": 1882
-    },
     "github:50645464927:1:completions:message:14016c3bf81fd3f1eb3cde239498f8c003d7c90ae0c097164051cad92643568a": {
       "digest": "80355ec80cece1139a01063bace21f55d23fa7b2c5f524520b4055c004a8b708",
       "issue": 1875
@@ -9244,46 +9070,6 @@
     "github:50646358945:1:completions:metadata:22a818d1-ac35-462a-a3d4-8910ce558227:task-notice:1875::": {
       "digest": "735b2089542e0d40a56d023022008940946de41791af33194d6d7ebd367493de",
       "issue": 1875
-    },
-    "github:50648283127:1:completions:message:bf9b2edddd5e2b5b0487ad40d39d519356c0484bc89a1ab4bb781924cddccaae": {
-      "digest": "ba03d192e9845f72e224352706e0deaa1a32c964669619b5f7a344d2411ddb7f",
-      "issue": 1882
-    },
-    "finish:7bd835ef-035c-43ad-b6de-9ebaf5177e85:finish:3:synchronized": {
-      "digest": "3da5e2502e01441c6f8dd7fc3aa88cf15591095b29fd50e79f728aecfc41cc97",
-      "issue": 1882
-    },
-    "finish:ef0d5cdc-8294-4567-b78f-92c899d8b845": {
-      "digest": "993ce88634d5403c5b433f3491e843c45b8d2e5927740371666cd18bcffb4b2b",
-      "issue": 1882
-    },
-    "finish:7bd835ef-035c-43ad-b6de-9ebaf5177e85:finish:4:s6-label": {
-      "digest": "a781173ad9352b821292d0200e0a2d19d4efdb93d882190960710909775f66cb",
-      "issue": 1882
-    },
-    "finish:7bd835ef-035c-43ad-b6de-9ebaf5177e85:finish:5:review-requested": {
-      "digest": "588f06a4fdd4476549967582a32233926bf4bbea5651d5af6532549a8872a7eb",
-      "issue": 1882
-    },
-    "finish:4cf68fa9-2a15-4e61-81ae-1cdb7fcd919f": {
-      "digest": "fb5c940c0dd32cb8970de3adab2a6bf6d5a8307789af23df3977f0eea584d744",
-      "issue": 1882
-    },
-    "github:50648447551:1:tick:0:review-retry": {
-      "digest": "23f70d23e550f3b4d103c4698a55ca0403d9ee961b856b0a72275d5638141bbf",
-      "issue": 1882
-    },
-    "github:50648447551:1:completions:message:869e99e9fdf38d510f6b0e25474bf2c61fee01b6bf8924596f184dc3004af95d": {
-      "digest": "144185b56850b779a52f8606eb577c1b37ac9339367e1af10dffa9b8e063d02e",
-      "issue": 1882
-    },
-    "github:50649093604:1:tick:0:review-presentation": {
-      "digest": "66253a6b28396a216734f405bf2c79a398e8d88d7ce9034c1c43081391f3664f",
-      "issue": 1882
-    },
-    "github:50649093604:1:tick:0:review-complete": {
-      "digest": "93a074e46b57e81d9397fabc82bf5de8ff66809063302df0ccf7f12366e765f9",
-      "issue": 1882
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -9374,35 +9160,6 @@
         "delivered": true
       }
     },
-    "finish:bb95500d-7671-4b64-ba92-175e0851d4b0": {
-      "digest": "a5a5a7201a6d94fde44cc4143f189585cdacded6b470c4c0b07053a1ffd0ec43",
-      "issue": 1882,
-      "message": {
-        "kind": "queued",
-        "issue": 1882,
-        "at": 1797779096391,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "84e12b3d118a137809e01f9d66a591a20474cafd",
-        "delivered": true
-      }
-    },
-    "github:50642686665:1:tick:0:admit": {
-      "digest": "d00d0b477dda8ce053fd0b2a9e731f30e9590970e1a81ed7253baa546f7e39fd",
-      "issue": 1882,
-      "message": {
-        "kind": "admitted",
-        "issue": 1882,
-        "at": 1797779837220,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "84e12b3d118a137809e01f9d66a591a20474cafd",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
     "finish:fc181d18-f653-4c92-862c-eb8c5160efc6": {
       "digest": "fc110ee9a4fb264fadadd0a1b3b817a2baa2f9f839ac105f97c5d30b4d1053a2",
       "issue": 1875,
@@ -9424,41 +9181,6 @@
           "execution": "wsl",
           "failures": []
         },
-        "delivered": true
-      }
-    },
-    "finish:7d8ec89a-abaa-4d21-a204-1af8f31985e1:finish:2:return:return:1882": {
-      "digest": "0f8cfd1e1d8ef46944aa0726664b9a3d632fe2ff24e2d208e5f78c4a548d309a",
-      "issue": 1882,
-      "message": {
-        "kind": "return",
-        "issue": 1882,
-        "at": 1797780013339,
-        "entry": 1,
-        "notice": {
-          "key": "1:checks-failed",
-          "reason": "checks-failed",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1797780013339,
-          "entry": 1,
-          "detail": "Браузер: resize junctions: failed; Браузер: static wall openings: failed; Браузер: webgl floor shadows: failed",
-          "eventId": "finish:7d8ec89a-abaa-4d21-a204-1af8f31985e1:finish:2:return:return:1882"
-        },
-        "delivered": true
-      }
-    },
-    "finish:7bd835ef-035c-43ad-b6de-9ebaf5177e85": {
-      "digest": "ff92a5fce7e8aa1fce43362cad9e24871cd0cf893672acc25fb6b81f8c6b3583",
-      "issue": 1882,
-      "message": {
-        "kind": "queued",
-        "issue": 1882,
-        "at": 1797780627518,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "981759425614c660ddb17939efd4e104589f5816",
         "delivered": true
       }
     },
@@ -9539,52 +9261,6 @@
           "execution": "wsl",
           "failures": []
         },
-        "delivered": true
-      }
-    },
-    "github:50648283127:1:tick:0:admit": {
-      "digest": "c80a18730d0beaec0034b15229eb14d8e60d164d98962fabd45e3fb398dbf80a",
-      "issue": 1882,
-      "message": {
-        "kind": "admitted",
-        "issue": 1882,
-        "at": 1797782950316,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "981759425614c660ddb17939efd4e104589f5816",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:7bd835ef-035c-43ad-b6de-9ebaf5177e85:finish:4:s6-complete": {
-      "digest": "67a208cc9d904cdb71eef2c8f17973a66e217ff5114e529b9f8f290761753f24",
-      "issue": 1882,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1882,
-        "at": 1797783095464,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "fb507c6bd8cebc67b576bd192a11846ca42551a3",
-        "phase": "review",
-        "evidence": {
-          "id": "20261220T160949109-fa929958",
-          "name": "Тесты для задачи #1882 (перед ревью)",
-          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T160949109-fa929958/report.json",
-          "materialSha": "fb507c6bd8cebc67b576bd192a11846ca42551a3",
-          "status": "passed",
-          "finishedAt": "2026-12-20T16:11:22.130Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     },
