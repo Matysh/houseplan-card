@@ -219,6 +219,7 @@ test('#1392 plan host ports inherit transport/storage and environment lifecycle 
         assert.ok(domainsOf(path).includes('runtime'), path);
     }
     assert.deepEqual(domainsOf('src/future-host.ts'), []);
+    assert.deepEqual(domainsOf('src/live-interaction-runtime.ts'), ['runtime']);
 });
 test('#1422 isolated presentation implementation and native witnesses inherit UI coverage', () => {
     for (const path of ['src/standalone-presentation.ts', 'src/standalone-presentation-policy.ts',
