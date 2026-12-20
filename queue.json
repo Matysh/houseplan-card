@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 47066,
-  "nextTicket": 1096,
+  "revision": 47067,
+  "nextTicket": 1097,
   "nextFence": 1096,
   "tasks": {
     "934": {
@@ -7564,6 +7564,20 @@
         "status": "pending"
       }
     },
+    "1869": {
+      "issue": 1869,
+      "track": "ship",
+      "layer": "product",
+      "branch": "codex/1869-shared-snap-tooltip",
+      "materialSha": "114b9b7f83f8fac70e397c8c877c67511fd84741",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1096,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797773829854,
+      "reviewEntry": 1
+    },
     "1870": {
       "issue": 1870,
       "track": "show",
@@ -8531,7 +8545,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1869
+  ],
   "active": {
     "issue": 1870,
     "worker": "finish",
@@ -8617,6 +8633,19 @@
         "materialSha": "c3a138bc1f4175d9fe616c92540b383d82df4af2",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:d761b171-1427-4997-9fea-8359e3cf508c": {
+      "digest": "5b7328c5cb4a24ba41fd62a5b60ea1e67beb2b6288eab713d6c3d2c4026afc3f",
+      "issue": 1869,
+      "message": {
+        "kind": "queued",
+        "issue": 1869,
+        "at": 1797773829854,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "114b9b7f83f8fac70e397c8c877c67511fd84741"
       }
     }
   },
