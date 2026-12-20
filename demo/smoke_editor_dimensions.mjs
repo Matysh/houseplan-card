@@ -4,6 +4,8 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import {launch,reportPageErrors} from './serve.mjs';
 import {currentGraphFixture} from './helpers/graph-fixture.mjs';
 import {wallKey} from '../test-build/wall-thickness.js';
+import {projectViewPlanPair} from '../test-build/view-source-coordinates.js';
+const fixtureScale=5;
 const output='artifacts/editor-dimensions';mkdirSync(output,{recursive:true});
 const {page,browser}=await launch({width:1440,height:1050});
 try {
@@ -11,13 +13,14 @@ try {
     config.model_version=10;
     for(const floor of config.spaces)delete floor.plan_graph;
     const floor=config.spaces.find(s=>s.id==='f1');
+    delete floor.coordinate_version;
     const poly=[[.15,.15],[.65,.15],[.65,.65],[.15,.65]];
-    Object.assign(floor,{cell_cm:5,view_box:[0,0,1,1],rooms:[{id:'room',name:'Room',poly}],
+    Object.assign(floor,{cell_cm:fixtureScale,view_box:[0,0,1,1],rooms:[{id:'room',name:'Room',poly}],
       walls:poly.map((a,i)=>{const b=poly[(i+1)%4];return{a,b,key:wallKey(a,b,1/240),cm:20};}),
       openings:[{id:'dimension-door',type:'door',x:.3,y:.15,length:.075,angle:0}],partitions:[],decor:[]});
     delete floor.wall_segments;delete floor.open_spans;
     delete floor.plan_url;delete floor.plan_asset_id;
-    return currentGraphFixture(config);
+    return projectViewPlanPair(currentGraphFixture(config), {}).config;
   });
   await page.evaluate(async()=>{
     const host=document.getElementById('host');host.style.width='1350px';host.style.maxWidth='none';
@@ -26,10 +29,10 @@ try {
   });
   await page.waitForFunction(()=>!window.__card._modeTransitionBusy&&window.__card._editorRuntime);
   const settle=()=>page.evaluate(async()=>{await window.__card.updateComplete;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
-  await page.evaluate(async()=>{const c=window.__card,[w,h]=c._lastValidStageSize;c._view={x:(1000-1000*w/h)/2,y:0,w:1000*w/h,h:1000};c.requestUpdate();await c.updateComplete;});
+  await page.evaluate(async span=>{const c=window.__card,[w,h]=c._lastValidStageSize;c._view={x:(span-span*w/h)/2,y:0,w:span*w/h,h:span};c.requestUpdate();await c.updateComplete;},1000*fixtureScale);
   const screen=point=>page.evaluate(p=>{const svg=window.__card.renderRoot.querySelector('svg.plan-svg');
     const frame=svg.querySelector('[data-hp-plan-rotation-frame]')||svg;
-    const q=new DOMPoint(...p).matrixTransform(frame.getScreenCTM());return{x:q.x,y:q.y};},point);
+    const q=new DOMPoint(...p).matrixTransform(frame.getScreenCTM());return{x:q.x,y:q.y};},point.map(axis=>axis*fixtureScale));
   const rows=()=>page.evaluate(()=>[...window.__card.renderRoot.querySelectorAll('[data-hp="wall-side-dimension"]')]
     .map(g=>({role:g.dataset.role,cm:+g.dataset.lengthCm,from:JSON.parse(g.dataset.from),to:JSON.parse(g.dataset.to),
       text:g.querySelector('text').textContent,normal:g.querySelector('[data-hp="dimension-witnesses"] line')?.outerHTML,
@@ -74,9 +77,11 @@ try {
   await capture('opening-pan-held');await page.mouse.up();
   await page.mouse.wheel(0,-120);await settle();assert.ok(await cameraCheck());await capture('opening-zoom');
   await page.waitForFunction(()=>!window.__card._cameraTransition?.active);assert.ok(await cameraCheck());
+  // The camera witness above already exercised the user-selected zoom.
+  // Restore a complete stage for the separate opening-placement witness.
+  await page.evaluate(()=>window.__card._fitAll());
+  await page.waitForFunction(()=>!window.__card._cameraTransition?.active);
   await page.evaluate(()=>window.__card._activateOpeningPlacement('window'));
-  // After zoom the top wall may be above the visible stage. Use the bottom
-  // physical wall, not a point which can land in the toolbar mid-animation.
   const hover=await screen([450,650]);await page.mouse.move(hover.x,hover.y);await settle();
   assert.equal((await rows()).length,2);await capture('opening-placement');
   assert.equal(await page.locator('houseplan-card .opshoulder,houseplan-card .opening-dimension').count(),0);

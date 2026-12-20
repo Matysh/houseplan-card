@@ -1,13 +1,22 @@
 /** Issue #258: both persisted midpoint keys resolve one lossless T-junction. */
 import { readFileSync } from 'node:fs';
 import { launch, checkAll, finish } from './serve.mjs';
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
+import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 
 const fixture = JSON.parse(readFileSync(
   new URL('../test/fixtures/258-wall-key-roundtrip.json', import.meta.url), 'utf8',
 ));
-const { page, browser } = await launch({ width: 1000, height: 860 }, 1);
+const cases=[];
+for(const [variant,key] of [['canonical',fixture.canonical_key],['affected',fixture.affected_key]]){
+  const legacy=structuredClone(fixture.space);legacy.walls[0].key=key;
+  const physical=await currentCoordinateFixture({config:{spaces:[legacy],markers:[]},layout:{}});
+  cases.push({variant,legacy,space:physical.config.spaces[0],scale:physical.coordinateScales[legacy.id]});
+}
+const { page, browser } = await launch({ width: 1500, height: 900 }, 1);
+await prepareDesktopControls(page);
 
-const result = await page.evaluate(async (source) => {
+const result = await page.evaluate(async ({cases,node}) => {
   const out = {};
   const card = window.__card;
   const root = () => card.shadowRoot || card.renderRoot;
@@ -32,20 +41,11 @@ const result = await page.evaluate(async (source) => {
     await settle();
   };
 
-  for (const [variant, key] of [
-    ['canonical', source.canonical_key],
-    ['affected', source.affected_key],
-  ]) {
-    const space = structuredClone(source.space);
-    space.walls[0].key = key;
-    const cfg = {
-      ...structuredClone(card._serverCfg),
-      spaces: [space],
-      markers: [],
-    };
-    card._serverCfg = structuredClone(cfg);
-    card._layout = {};
-    card._space = space.id;
+  for (const {variant,legacy,space,scale} of cases) {
+    await window.__hpTest.setMode('view');
+    await window.__hpTest.setServerConfig(cfg=>({...cfg,spaces:[space],markers:[]}));
+    await window.__hpTest.setLayout({});
+    await window.__hpTest.switchSpace(space.id);
     await window.__hpHarnessProjection(card, 'flat');
     await window.__hpTest.setMode('plan');
     card._tool = 'select';
@@ -56,12 +56,12 @@ const result = await page.evaluate(async (source) => {
     const path = root().querySelector('[data-hp="wall"]');
     const planD = path?.getAttribute('d') || '';
     const canonical = card._wallUnionGeometry();
-    const node = new DOMPoint(source.node[0] * 1000, source.node[1] * 1000);
-    const verticalArm = new DOMPoint(node.x, node.y - 12);
+    const joint = new DOMPoint(node[0]*1000*scale,node[1]*1000*scale);
+    const verticalArm = new DOMPoint(joint.x,joint.y-12*scale);
     out[`${prefix}fixture_loaded`] = card._spaceModel()?.rooms.length === 2
       && card._spaceWalls.length === 2;
     out[`${prefix}plan_uses_canonical_path`] = !!planD && canonical?.d === planD;
-    out[`${prefix}node_remains_filled`] = !!path?.isPointInFill(node);
+    out[`${prefix}node_remains_filled`] = !!path?.isPointInFill(joint);
     out[`${prefix}incident_arm_remains_filled`] = !!path?.isPointInFill(verticalArm);
     out[`${prefix}paper_remains_solid`] = !!canonical?.paperD
       && !!root().querySelector('.hp-paper');
@@ -97,7 +97,8 @@ const result = await page.evaluate(async (source) => {
     });
     staticCard.hass = { ...card.hass, callWS: async (message) => {
       if (message.type === 'houseplan/config/get') {
-        return { config: structuredClone(cfg), rev: 1 };
+        // The read-only card must still accept the original archived key.
+        return { config:{...structuredClone(card._serverCfg),spaces:[legacy]},rev:1 };
       }
       if (message.type === 'houseplan/layout/get') return { layout: {}, rev: 1 };
       return baseCall(message);
@@ -122,7 +123,7 @@ const result = await page.evaluate(async (source) => {
     ) === persisted;
   }
   return out;
-}, fixture);
+}, {cases,node:fixture.node});
 
 checkAll(result);
 await finish(browser, result);

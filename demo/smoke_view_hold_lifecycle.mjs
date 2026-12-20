@@ -47,7 +47,8 @@ const touch = (cdp, type, points = []) => cdp.send('Input.dispatchTouchEvent', {
   type, touchPoints: points.map((p) => ({ ...p, radiusX: 1, radiusY: 1 })),
 });
 const begin = async () => {
-  const session = await launchColdView({ width: 1000, height: 820 }, 1, [], { hasTouch: true });
+  const session = await launchColdView({width:1000,height:820},1,[],{hasTouch:true},undefined,undefined,
+    '/demo.html?large-coordinate-fixture');
   await session.page.evaluate(() => {
     window.__holdEvents = [];
     window.__holdMoreInfo = 0;
@@ -112,11 +113,23 @@ const show = (page, kind) => page.evaluate((mode) => {
     const p = await point(page.locator(DEVICE)), before = await state(page);
     await touch(cdp, 'touchStart', [{ ...p, id: 1 }]); await wait(page, 180);
     await touch(cdp, 'touchCancel');
-    const stage = await point(page.locator('houseplan-card .stage'));
-    stage.x += 250; stage.y += 220;
+    const stage=await page.locator('houseplan-card .stage').evaluate(stage=>{
+      const box=stage.getBoundingClientRect(),root=stage.getRootNode();
+      for(const fy of [.8,.65,.5,.3,.2])for(const fx of [.8,.6,.4,.2]){
+        const x=box.left+box.width*fx,y=box.top+box.height*fy;
+        const hits=[x,x+40].map(offset=>root.elementFromPoint(offset,y));
+        if(y<innerHeight-1&&x+40<innerWidth-1&&hits.every(hit=>hit&&stage.contains(hit)
+            &&!hit.closest('.dev,.roomlabel,button,[data-hp="opening"],[data-hp="stair"]')))
+          return {x,y};
+      }
+      throw Error('No visible unoccupied plan target for the fresh pan');
+    });
+    const eventCount=(await events(page)).length;
     await touch(cdp, 'touchStart', [{ ...stage, id: 2 }]);
     await wait(page, 650);
     const held = await state(page);
+    assert.ok((await events(page)).slice(eventCount).some(event=>event.type==='pointerdown'&&event.trusted&&event.pointerType==='touch'),
+      'the new native touch was delivered to the card');
     assert.equal(held.pointers, 1, 'retired hold did not clear new gesture');
     await touch(cdp, 'touchMove', [{ x: stage.x + 40, y: stage.y, id: 2 }]);
     await wait(page, 80);

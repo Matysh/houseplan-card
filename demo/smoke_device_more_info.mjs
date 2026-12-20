@@ -3,7 +3,9 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { launch, checkAll, finish, requirePinnedBrowser } from './serve.mjs';
 import { settingsSection } from './helpers/settings-section.mjs';
 requirePinnedBrowser('device HA more-info target');
-const { page, browser } = await launch({ width: 1100, height: 1000 });
+const { page, browser } = await launch({width:1100,height:1000},1,[],{},undefined,undefined,
+  '/demo.html?large-coordinate-fixture');
+await page.locator('#host').evaluate(node=>node.style.width='calc(100vw - 16px)');
 const out = {};
 const root = page.locator('#host > houseplan-card');
 const dialog = root.locator('hp-dialog[data-kind="marker"]');

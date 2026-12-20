@@ -21,7 +21,7 @@ try {
       await window.__hpTest.setLayout(() => ({}));
       await window.__hpTest.setMode('view');
       await window.__hpTest.settled();
-    }, smoothWallSeamSpace());
+    }, {...smoothWallSeamSpace(),coordinate_version:1});
     await page.locator('houseplan-card [data-hp="zoom-fit"]').click();
     await page.evaluate(() => window.__hpTest.settled());
   };
