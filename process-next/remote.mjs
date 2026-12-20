@@ -486,7 +486,12 @@ export async function finishTask({ config, event, queue, api, git, review, depen
       if (coverage) return { action:'returned', ...coverage };
       const routing = loadRoute();
       const previouslyExceeded = routing?.patchId === material.patchId && routing.track === track && routing.expanded === true;
-      if (!previouslyExceeded) { expanded = null; checkedExpanded = null; }
+      if (!previouslyExceeded) {
+        expanded = null; checkedExpanded = null;
+        // A subsequent finish can resume after enqueue and never visit this
+        // branch again. Persist the new route before that durable transition.
+        if (routing) writeJson(routeFile,{patchId:material.patchId,track,expanded:false});
+      }
       if (forecast?.reasons.length || previouslyExceeded) {
         const reasons = forecast?.reasons.length ? forecast.reasons.join(', ') : 'предыдущая попытка исчерпала штатный бюджет';
         onProgress({ kind:'transition', action:'s6-expanded-outside-slot', reason:reasons });
@@ -500,7 +505,7 @@ export async function finishTask({ config, event, queue, api, git, review, depen
         const previousPlan = (previousHost === 'github' || previousHost === 'wsl' && host === 'wsl')
           ? await makePlan(task,'expanded',previousHost) : null;
         let evidence = previousPlan && !missingCoverage(previousPlan)
-          ? await checkProof(previousProof,task,task.materialSha,previousPlan) : null;
+          ? await checkProof(previousProof,{...task,changedFiles:previousProof.changedFiles ?? task.changedFiles},task.materialSha,previousPlan) : null;
         let execution = evidence ? previousHost : host;
         let reserveReason = !evidence && host === 'github' ? 'Явно выбран GitHub.' : null, releaseExpansion;
         try {
@@ -520,7 +525,11 @@ export async function finishTask({ config, event, queue, api, git, review, depen
                 if (reserveReason) { await releaseExpansion?.(); releaseExpansion = null; }
               }
             } catch (error) {
-              if (wait.aborted) return {action:signal?.aborted?'interrupted':'waiting',reason:'s6-local-resources'};
+              if (wait.aborted) {
+                onProgress({kind:'transition',action:'s6-local-resources',reason:'Ожидание ресурсов локального S6 остановлено; тесты не запускались.'});
+                return {action:signal?.aborted?'interrupted':'waiting',reason:'s6-local-resources'};
+              }
+              onProgress({kind:'transition',action:'s6-environment-probe-failed',reason:'Не удалось проверить предпосылки локального S6: '+error.message});
               return { action:'returned', reason:'s6-environment-probe-failed', detail:error.message };
             }
             if (reserveReason) execution = 'github';
@@ -566,13 +575,14 @@ export async function finishTask({ config, event, queue, api, git, review, depen
     const releaseReturn = task.syncMode === 'merge' && task.releaseTag;
     let mode = releaseReturn ? 'expanded' : 'standard';
     let execution = host;
-    if (!short && !releaseReturn && expanded) {
+    if (!short && !releaseReturn && task.layer === 'product' && expanded) {
       if (task.patchId !== expanded.patchId || task.track !== expanded.track)
         return {outcome:'unavailable',terminal:true,reason:'s6-material-changed'};
       execution = proofHost(expanded);
       if (!['wsl','github'].includes(execution)) return {outcome:'unavailable',terminal:true,reason:'s6-expanded-invalid-proof'};
-      const proofPlan = await makePlan({...task,changedFiles:expanded.changedFiles}, 'expanded', execution);
-      const evidence = checkedExpanded ?? await checkProof(expanded,task,expanded.sha,proofPlan);
+      const proofTask={...task,changedFiles:expanded.changedFiles ?? task.changedFiles};
+      const proofPlan = await makePlan(proofTask, 'expanded', execution);
+      const evidence = checkedExpanded ?? await checkProof(expanded,proofTask,expanded.sha,proofPlan);
       if (!evidence || expanded.plan !== s6PlanIdentity(proofPlan) || expanded.steps !== s6StepIdentity(proofPlan.steps))
         return {outcome:'unavailable',terminal:true,reason:'s6-expanded-invalid-proof'};
       const currentPlan = await makePlan(task, 'expanded', execution);

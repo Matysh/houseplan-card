@@ -12,9 +12,11 @@ import { prepareShipReviewArtifacts } from '../lib/ship-review-artifacts.mjs';
 import { reconcileQueue } from '../lib/coordinator.mjs';
 import { GitHubClient } from '../lib/github.mjs';
 import { siteReleasePaths, SITE_RELEASE_NOTES } from '../lib/site-release.mjs';
-import { digest, outputIdentity, ResultStore } from '../lib/storage.mjs';
+import { digest, outputIdentity, ResultStore, writeJson } from '../lib/storage.mjs';
 import { runnerEnvironment } from '../lib/runner.mjs';
-import { s6PlanIdentity } from '../lib/s6-budget.mjs';
+import { s6PlanIdentity, s6StepIdentity } from '../lib/s6-budget.mjs';
+import { expandedBrowserPrerequisite } from '../lib/s6-expanded.mjs';
+import { ENVIRONMENT_FAILURE } from '../../scripts/browser-attestation.mjs';
 
 const A = 'a'.repeat(40), B = 'b'.repeat(40), C = 'c'.repeat(40), D = 'd'.repeat(64);
 const config = { enabled: true, owner: 'owner', repo: 'repo' }, env = { HP_PROCESS_NEXT_ACTIVATE: '1' };
@@ -165,6 +167,8 @@ function queueHarness() {
     } };
   const dependencies = { queue, api, git, inspectMaterial: async (_git, expectedBase, materialSha) => ({ expectedBase, materialSha, patchId: 'patch', layer: issue.testLayer ?? 'product', changedFiles: issue.testLayer === 'docs' ? ['README.md'] : ['src/logic.ts'] }), review: { requestReview: async () => { actions.push('review'); },
     readReviewResult: async ({ requestId }) => ({ requestId, materialSha: B, verdict: 'accepted' }) } };
+  const acquireTestLock=async()=>async()=>{};
+  dependencies.s6Resources={acquireAdmitted:acquireTestLock,acquireExpansion:acquireTestLock,acquireWave:acquireTestLock};
   let count = 0;
   const command = (name, extra = {}) => executeRemoteCommand({ command: name, config, env, execute: true,
     dependencies, event: { id: `event${++count}`, issue: 1, ...extra } });
@@ -556,10 +560,10 @@ async function expandedHarness(t, count=40) {
   });
   h.dependencies.git.git=async()=>A;
   h.dependencies.review.readReviewResult=async({requestId,active})=>({requestId,materialSha:active.materialSha,verdict:'accepted'});
-  const run=(id,extra={})=>finishTask({config:{...config,workspace:root,localStateDir:stateDir},
+  const run=(id,extra={},signal)=>finishTask({config:{...config,workspace:root,localStateDir:stateDir},
     event:{id,issue:1,branch:'issue/1',...extra},queue:h.queue,api:h.dependencies.api,git:h.dependencies.git,
-    review:h.dependencies.review,dependencies:h.dependencies,onProgress:x=>progress.push(x),maxWaitMs:2000});
-  return {...h,run,stateDir,progress,results:new ResultStore(stateDir)};
+    review:h.dependencies.review,dependencies:h.dependencies,signal,onProgress:x=>progress.push(x),maxWaitMs:2000});
+  return {...h,run,root,stateDir,progress,results:new ResultStore(stateDir)};
 }
 
 function expandedReport(plan, sha, extra={}) {
@@ -669,6 +673,70 @@ test('expanded S6 does not confuse a broken prerequisite probe with a missing pr
   h.dependencies.expandedPrerequisite=async()=>{throw Error('probe broken');};
   assert.equal((await h.run('broken-probe')).reason,'s6-environment-probe-failed');
   assert.deepEqual(h.actions,[]);
+});
+
+test('only the actual recognized Chromium failure selects the expanded hosted reserve',async t=>{
+  const h=await expandedHarness(t), pkg=join(h.root,'node_modules','playwright');
+  await mkdir(pkg,{recursive:true});
+  await writeFile(join(pkg,'package.json'),'{}');
+  const plan={steps:[{id:'smoke:fixture'}]};
+  const commandError=stderr=>()=>{throw Object.assign(Error('probe command failed'),{stderr});};
+  assert.throws(()=>expandedBrowserPrerequisite(plan,h.root,{execute:commandError('unexpected script error')}),/probe command failed/);
+  h.dependencies.expandedBrowserPrerequisite=()=>expandedBrowserPrerequisite(plan,h.root,{
+    execute:commandError('browser-attestation FAIL\n'+ENVIRONMENT_FAILURE+': Chromium headless shell is missing'),
+  });
+  let hosted=0;
+  h.dependencies.runPlan=async()=>assert.fail('preflight should select reserve');
+  h.dependencies.fallback={runS6:async({active})=>{
+    hosted++;
+    return {outcome:'passed',receipt:{id:'hosted',materialSha:active.materialSha,status:'passed'}};
+  }};
+  assert.equal((await h.run('browser-reserve')).action,'merged');
+  assert.equal(hosted,1);
+  assert.ok(h.progress.some(x=>x.execution==='github' && /браузер не прошёл аттестацию/.test(x.reason)));
+});
+
+test('after standard enqueue a restart cannot pick up the previous patch expanded proof',async t=>{
+  const h=await expandedHarness(t,1), stop=new AbortController();
+  const file=join(h.stateDir,'s6-routing','1.json');
+  writeJson(file,{patchId:'previous-patch',track:'show',expanded:true,
+    proof:{patchId:'previous-patch',track:'show',sha:C,execution:'wsl',reportId:'old-report'}});
+  const dispatch=h.queue.dispatch.bind(h.queue);
+  h.queue.dispatch=async event=>{
+    const state=await dispatch(event);
+    if (event.type==='enqueue' && event.id==='new-patch') stop.abort();
+    return state;
+  };
+  h.dependencies.runPlan=async plan=>{
+    assert.equal(plan.s6.mode,'standard');
+    return expandedReport(plan,B);
+  };
+  assert.equal((await h.run('new-patch',{},stop.signal)).action,'interrupted');
+  const state=(await h.store.read()).state;
+  assert.equal(state.tasks[1].queued,true);
+  assert.equal(state.active,null);
+  assert.deepEqual(JSON.parse(await readFile(file,'utf8')),{patchId:'patch',track:'show',expanded:false});
+  assert.equal((await h.run('resume-corrected-patch')).action,'merged');
+});
+
+test('resumed hosted proof verifies the original request rather than the current file list',async t=>{
+  const h=await expandedHarness(t), savedFiles=['src/original.ts'];
+  const plan=await h.dependencies.planProfile({issue:1,layer:'product',track:'show',s6Mode:'expanded',s6Host:'github'});
+  writeJson(join(h.stateDir,'s6-routing','1.json'),{patchId:'patch',track:'show',expanded:true,
+    proof:{patchId:'patch',track:'show',sha:B,plan:s6PlanIdentity(plan),steps:s6StepIdentity(plan.steps),changedFiles:savedFiles}});
+  await h.queue.dispatch({id:'already-ready',type:'enqueue',
+    task:{issue:1,track:'show',layer:'product',branch:'issue/1',materialSha:B}});
+  let read=0;
+  h.dependencies.fallback={runS6:async({active,task,existingOnly})=>{
+    assert.equal(existingOnly,true);
+    assert.equal(active.materialSha,B);
+    assert.deepEqual(task.changedFiles,savedFiles);
+    read++;
+    return {outcome:'passed',receipt:{id:'legacy',materialSha:B,status:'passed',execution:'github'}};
+  }};
+  h.dependencies.runPlan=async()=>assert.fail('complete hosted proof is already verified');
+  assert.equal((await h.run('resume-hosted')).action,'merged');
+  assert.equal(read,1);
 });
 
 test('a fresh expanded result with a skipped mandatory step cannot take the slot',async t=>{

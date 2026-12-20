@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { planRequirements } from './task-selection.mjs';
 import { runnerEnvironment } from './runner.mjs';
 import { s6PlanIdentity, s6StepIdentity } from './s6-budget.mjs';
+import { ENVIRONMENT_FAILURE } from '../../scripts/browser-attestation.mjs';
 
 // Probe prerequisites, never the product. Only a recognized missing
 // prerequisite can select the reserve; unexpected probe errors fail closed.
@@ -37,12 +38,12 @@ function command(root,file,args) {
     env:{...process.env,FORCE_COLOR:'0',NO_COLOR:'1'},stdio:['ignore','pipe','pipe']});
 }
 
-export function expandedBrowserPrerequisite(plan,root) {
+export function expandedBrowserPrerequisite(plan,root,{execute=command}={}) {
   if (planRequirements(plan).needsBrowser) {
     if (!existsSync(join(root,'node_modules','playwright','package.json'))) return 'Не установлен Playwright.';
-    try { command(root,process.execPath,['scripts/browser-attestation.mjs']); }
+    try { execute(root,process.execPath,['scripts/browser-attestation.mjs']); }
     catch (error) {
-      if (String(error.stderr ?? '').includes('ENVIRONMENT_FAILURE')) return 'Локальный браузер не прошёл аттестацию стандартного запуска.';
+      if (String(error.stderr ?? '').includes(ENVIRONMENT_FAILURE)) return 'Локальный браузер не прошёл аттестацию стандартного запуска.';
       throw error;
     }
   }
