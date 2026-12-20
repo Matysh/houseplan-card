@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 47312,
-  "nextTicket": 1101,
+  "revision": 47313,
+  "nextTicket": 1102,
   "nextFence": 1101,
   "tasks": {
     "934": {
@@ -7696,6 +7696,20 @@
         "demo/smoke_furniture_pan.mjs",
         "demo/smoke_houseplan_panel.mjs"
       ]
+    },
+    "1876": {
+      "issue": 1876,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1876-warm-snap-step-header",
+      "materialSha": "3016ce01cc90951745c64d653022641dd7a2e2b0",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1101,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797775787142,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8643,7 +8657,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1876
+  ],
   "active": {
     "issue": 1874,
     "worker": "github-coordinator",
@@ -8851,6 +8867,19 @@
         "materialSha": "eb2d4a2b1ac93bc107fd2768d4857cf6e03082d9",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:13fec0eb-841e-4b9a-b896-fa6cb90ff460": {
+      "digest": "b2e1766b0ecda12bfb70341a034a657428eb00087fe7439a2d27183d5f4bf8e5",
+      "issue": 1876,
+      "message": {
+        "kind": "queued",
+        "issue": 1876,
+        "at": 1797775787142,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "3016ce01cc90951745c64d653022641dd7a2e2b0"
       }
     }
   },
