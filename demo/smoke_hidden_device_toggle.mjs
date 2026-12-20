@@ -235,7 +235,7 @@ checkAll({ offRemovesMarker: !(await state()).exists, offKeepsHiddenFlag: (await
 // marker MUST enter the next explicit Fit, but not move the camera on eye click.
 await page.evaluate(async () => {
   await window.__hpTest.setServerConfig(cfg => ({ ...cfg,
-    spaces: [{ id: 'f1', title: 'Reveal frame', rooms: [{ id: 'frame-room', name: 'Frame room',
+    spaces: [{ id: 'f1', title: 'Reveal frame', coordinate_version: 1, rooms: [{ id: 'frame-room', name: 'Frame room',
       poly: [[.1,.1],[.9,.1],[.9,.9],[.1,.9]] }] }],
     markers: [{ id: 'hidden-far', binding: 'virtual', space: 'f1', name: 'Distant hidden', hidden: true }],
     settings: { filter_seeded: true } }));

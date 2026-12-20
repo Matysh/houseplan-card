@@ -13,10 +13,11 @@ import { PLAN_ONLY_CAPABILITIES } from '../test-build/plan-capabilities.js';
 import { createCoreProcess } from './standalone/core-process.mjs';
 
 requirePinnedBrowser('smoke_standalone_room_label_layout');
-const rect = (left, right) => [[left,.12],[right,.12],[right,.78],[left,.78]];
-const a = rect(.1,.56), b = rect(.65,1.05);
+// Store the original 5 cm fixture's physical distances in the current core.
+const rect = (left, right) => [[left,.6],[right,.6],[right,3.9],[left,3.9]];
+const a = rect(.5,2.8), b = rect(3.25,5.25);
 const config = currentGraphFixture({spaces:[{
-  id:'floor',title:'Floor',cell_cm:5,view_box:[0,0,1.15,1],
+  id:'floor',title:'Floor',coordinate_version:1,view_box:[0,0,5.75,5],
   settings:{name_color:{c:'#253545',a:1},bg_mode:'static'},
   rooms:[{id:'first',name:'Shifted name',poly:a},{id:'second',name:'Ordinary room with default label position',poly:b}],
   walls:[a,b].flatMap(poly => poly.map((point,i)=>({a:point,b:poly[(i+1)%poly.length],cm:16}))),
@@ -33,7 +34,7 @@ const get=async()=> (await core.rpc({op:'request',command:{type:'houseplan/layou
 const write=async(room_id,before,position)=>(await core.rpc({op:'request',command:{
   type:'houseplan/layout/set',room_label:{room_id,space_id:'floor',before,position},
 }})).result;
-const first={s:'floor',x:.23,y:.26,k:1.2};
+const first={s:'floor',x:1.15,y:1.3,k:1.2};
 await write('first',null,first);
 
 const {page,browser}=await launchPanelCold({width:1280,height:900});
@@ -87,7 +88,8 @@ try{
     await waitForUiKitPaint(page);
     await clickHeaderAction(card,'mode-plan');
     await card.locator('[data-hp="tool"][data-tool="select"]').click();
-    await card.locator('[data-hp="zoom-fit"]').click();
+    await clickHeaderAction(card,'zoom-fit');
+    await page.waitForFunction(()=>!window.labelCard._cameraTransition.active&&!window.labelCard._modeTransitionBusy);
     await waitForUiKitPaint(page);
   };
   const status=(room,status)=>page.waitForFunction(([room,status])=>
@@ -143,7 +145,7 @@ try{
   control=conflict;
   const dragged=await gesture('first',36,-20,false,true);
   await reached(conflict.seen);
-  const remote={...moved,x:.27,y:.30};
+  const remote={...moved,x:1.35,y:1.5};
   await write('first',moved,remote);
   conflict.before.release();
   await status('first','rejected');
