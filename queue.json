@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47137,
+  "revision": 47138,
   "nextTicket": 1099,
   "nextFence": 1098,
   "tasks": {
@@ -7602,7 +7602,12 @@
       "patchId": "99a8242fe4424a2c4fad77501b3ee54f83556cdd",
       "changedFiles": [
         "demo/smoke_easy_converter_openings.mjs"
-      ]
+      ],
+      "s6FinalAttempt": {
+        "patchId": "99a8242fe4424a2c4fad77501b3ee54f83556cdd",
+        "materialSha": "7b73644eb28a6eafee118100d61980ee6a53786b",
+        "eventId": "finish:cb0ab162-90a2-4eb8-8227-34316f5f8dee:expanded-final"
+      }
     },
     "1872": {
       "issue": 1872,
@@ -8582,6 +8587,10 @@
   "events": {
     "finish:cb0ab162-90a2-4eb8-8227-34316f5f8dee:finish:1:synchronized": {
       "digest": "e52c22815983c01ca30c89b7ec6667a0e9a3eab0994e0699bf74868eb8e03c32",
+      "issue": 1871
+    },
+    "finish:cb0ab162-90a2-4eb8-8227-34316f5f8dee:expanded-final": {
+      "digest": "f7312c5d00c305e3657a01e48537702a993e7f62758f7df1ac5472400ba01902",
       "issue": 1871
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
