@@ -9,12 +9,14 @@
 // cm = units * 1.2 and r1's top wall (510 u) is 6.12 m.
 import { launch, check, finish } from './serve.mjs';
 import { currentGraphFixture } from './helpers/graph-fixture.mjs';
-const { page, browser } = await launch();
+const { page, browser } = await launch(undefined,1,[],{},undefined,undefined,'/demo.html?large-coordinate-fixture');
 await page.exposeFunction('__openingMeasureFixture', (config, spaceId, opening) => {
   // Independent authored setup between ruler scenarios, not a runtime writer.
   config.model_version = 10;
   for (const space of config.spaces) delete space.plan_graph;
-  config.spaces.find(space => space.id === spaceId).openings = [opening];
+  config.spaces.find(space => space.id === spaceId).openings = [{
+    ...opening, x: opening.x * 5, y: opening.y * 5, length: opening.length * 5,
+  }];
   return currentGraphFixture(config);
 });
 
@@ -53,21 +55,24 @@ await page.evaluate(async () => {
   await window.__hpTest.waitForWrites();
   await window.__hpTest.setServerConfig(await window.__openingMeasureFixture(structuredClone(c._serverCfg), sp.id,
     { id: 'op1', type: 'door', x: 0.2, y: 0.14, angle: 0, length: 0.08 }));
-  c._setMode('plan'); c._tool = 'opening';
+  await window.__hpTest.setMode('plan');
+  c._activateOpeningPlacement('door');
   c._cfgEpoch++; c.requestUpdate();
+  c._fitAll();
   return c.updateComplete && true;
 });
 const settle = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 await page.waitForFunction(() => {
   const c = window.__card;
-  return !!c._editorRuntime && !c._modeTransitionBusy && !c._cameraTransition?.active;
+  return !!c._editorRuntime && c._tool === 'opening' && !c._modeTransitionBusy && !c._cameraTransition?.active
+    && !c._cameraTransition.target && !c._screenFitRequest;
 });
 await settle();
 
 const screenPt = (x, y) => page.evaluate(([x, y]) => {
   const c = window.__card;
-  const svg = c.renderRoot.querySelector('.stage svg');
-  const p = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM());
+  const svg = c.renderRoot.querySelector('.stage svg.plan-svg');
+  const p = new DOMPoint(x * 5, y * 5).matrixTransform(svg.getScreenCTM());
   return [p.x, p.y];
 }, [x, y]);
 const badges = () => page.evaluate(() =>
@@ -91,7 +96,7 @@ const paintedCoordinate = async (axis, label) => {
     const symbols = [...window.__card.renderRoot.querySelectorAll('[data-hp="opening"][data-id="op1"]')]
       .filter(element => element.querySelector('.op-leaf') && visible(element));
     const match = symbols.length === 1 && /translate\(\s*([-+\d.eE]+)[ ,]+([-+\d.eE]+)\s*\)/.exec(symbols[0].getAttribute('transform') || '');
-    return { count: symbols.length, value: match ? Number(match[axis === 'x' ? 1 : 2]) / 1000 : null };
+    return { count: symbols.length, value: match ? Number(match[axis === 'x' ? 1 : 2]) / 5000 : null };
   }, axis);
   check(`${label}_one_visible_symbol`, result.count, 1);
   return result.value ?? Number.NaN;
@@ -101,6 +106,9 @@ const paintedCoordinate = async (axis, label) => {
 // ---------- drag to an off-center spot: two live badges, no tick ----------
 const [sx, sy] = await screenPt(200, 140);
 const [t1x] = await screenPt(460, 140);
+check('existing_opening_under_native_pointer', await page.evaluate(([x,y]) =>
+  window.__card.renderRoot.elementFromPoint(x,y)
+    ?.closest('[data-hp="opening"][data-id="op1"]') != null, [sx,sy]));
 await page.mouse.move(sx, sy);
 await page.mouse.down();
 await page.mouse.move(t1x, sy, { steps: 5 });
@@ -128,7 +136,7 @@ await settle();
 }
 
 // ---------- near the OWN edge center (40+550)/2 = 295: tick + magnet ----------
-const [t3x] = await screenPt(293.7, 140);
+const [t3x] = await screenPt(294.75, 140);
 await page.mouse.move(t3x, sy, { steps: 3 });
 await settle();
 check('tick_at_center', await tick(), 1);
@@ -145,7 +153,7 @@ const geom = await page.evaluate(async () => {
     dashed: dashed !== 'none' && dashed !== '' };
 });
 check('tick_perpendicular_at_wall_center', !!geom
-  && near(geom.x1, 295, 1e-6) && near(geom.x2, 295, 1e-6) && near(geom.y2 - geom.y1, 30, 1e-6));
+  && near(geom.x1, 1475, 1e-6) && near(geom.x2, 1475, 1e-6) && near(geom.y2 - geom.y1, 150, 1e-6));
 check('tick_dashed', !!geom && geom.dashed);
 
 // ---------- release: everything disappears, the snapped x is committed ----------
@@ -154,7 +162,7 @@ await settle();
 check('badges_gone_after_drop', (await badges()).length, 0);
 check('tick_gone_after_drop', await tick(), 0);
 check('committed_x_center', near(await page.evaluate(() =>
-  window.__card._serverCfg.spaces.find((s) => s.id === 'f1').openings[0].x), 0.295, 1e-6));
+  window.__card._serverCfg.spaces.find((s) => s.id === 'f1').openings[0].x / 5), 0.295, 1e-6));
 
 // ---------- Shift cannot disable the magnet (badges stay) ----
 // park the opening off-center first: a drag that returns to within 3 px of its
@@ -191,7 +199,7 @@ await page.evaluate(async () => {
   sp.rooms = [
     { id: 'r1', name: 'Living room', poly: [[0.04, 0.14], [0.55, 0.14], [0.55, 0.46], [0.04, 0.46]] },
     { id: 'r2', name: 'Kitchen', poly: [[0.55, 0.14], [0.96, 0.14], [0.96, 0.58], [0.55, 0.58]] },
-  ];
+  ].map(room => ({ ...room, poly: room.poly.map(p => p.map(v => v * 5)) }));
   sp.openings = [];
   sp = window.__physicalizeOpeningFixture(sp);
   // Finish the real migration writer before publishing the next authored seed.
@@ -219,7 +227,7 @@ check('shared_wall_no_tick_off_center', await tick(), 0);
 await page.mouse.up();
 await settle();
 // approach the OWN edge center (140+460)/2 = 300 — NOT the merged 360
-const [, vy2] = await screenPt(550, 301.3);
+const [, vy2] = await screenPt(550, 300.25);
 await page.mouse.move(vx0, vy1);
 await page.mouse.down();
 await page.mouse.move(vx0, vy2, { steps: 3 });
@@ -243,7 +251,7 @@ await page.evaluate(async () => {
   sp.rooms = [
     { id: 'r1', name: 'Living room', poly: [[0.04, 0.14], [0.55, 0.14], [0.55, 0.58], [0.04, 0.58]] },
     { id: 'r2', name: 'Kitchen', poly: [[0.55, 0.14], [0.96, 0.14], [0.96, 0.46], [0.55, 0.46]] },
-  ];
+  ].map(room => ({ ...room, poly: room.poly.map(p => p.map(v => v * 5)) }));
   sp.openings = [];
   sp = window.__physicalizeOpeningFixture(sp);
   c._setMode('plan'); c._activateOpeningPlacement('door');
@@ -282,7 +290,7 @@ const previews = () => page.evaluate(() =>
 
 // near the wall centre (40+550)/2 = 295: tick appears and the magnet bites
 {
-  const [hx, hy] = await screenPt(293.7, 141);
+  const [hx, hy] = await screenPt(294.75, 141);
   await page.mouse.move(hx, hy, { steps: 3 });
   await settle();
   check('place_tick_at_center', await tick(), 1);
@@ -293,21 +301,21 @@ const previews = () => page.evaluate(() =>
     return el && { x1: +el.getAttribute('x1'), x2: +el.getAttribute('x2'),
       y1: +el.getAttribute('y1'), y2: +el.getAttribute('y2') };
   });
-  check('place_tick_perpendicular', !!g && near(g.x1, 295, 1e-6) && near(g.x2, 295, 1e-6)
-    && near(g.y2 - g.y1, 30, 1e-6));
+  check('place_tick_perpendicular', !!g && near(g.x1, 1475, 1e-6) && near(g.x2, 1475, 1e-6)
+    && near(g.y2 - g.y1, 150, 1e-6));
   // the architectural preview itself already sits on the magnetised centre
   const gh = await page.evaluate(async () => {
     const el = window.__card.renderRoot.querySelector('.opening-preview');
     const match = /translate\(\s*([-+\d.eE]+)/.exec(el?.getAttribute('transform') || '');
     return match ? Number(match[1]) : null;
   });
-  check('place_preview_magnetised', near(gh, 295, 1e-6));
+  check('place_preview_magnetised', near(gh, 1475, 1e-6));
 }
 
 // Shift cannot opt out of the magnet, the badges stay
 {
   await page.keyboard.down('Shift');
-  const [hx, hy] = await screenPt(293.7, 141);
+  const [hx, hy] = await screenPt(294.75, 141);
   await page.mouse.move(hx, hy, { steps: 3 });
   await settle();
   check('place_tick_with_shift', await tick(), 1);
@@ -317,19 +325,22 @@ const previews = () => page.evaluate(() =>
     const match = /translate\(\s*([-+\d.eE]+)/.exec(el?.getAttribute('transform') || '');
     return match ? Number(match[1]) : null;
   });
-  check('place_preview_magnetised_with_shift', near(gh, 295, 1e-6));
+  check('place_preview_magnetised_with_shift', near(gh, 1475, 1e-6));
   await page.keyboard.up('Shift');
 }
 
-// the click places it AT THE MAGNET and clears every hint
+// The click's rounded client pixel must land inside the current 0.5 cm
+// centre capture band. Use a closer view just for this input witness.
 {
-  const [hx, hy] = await screenPt(295, 141);
+  await page.evaluate(() => window.__card._applyView(4,1475,700));
+  await settle();
+  const [hx, hy] = await screenPt(295, 140);
   await page.mouse.move(hx, hy, { steps: 3 });
   await settle();
   await page.mouse.click(hx, hy);
   await settle();
   check('place_dialog_opened', await page.evaluate(() => !!window.__card._openingDialog), true);
-  check('place_dialog_x_magnetised', near(await page.evaluate(() => window.__card._openingDialog.x), 295, 1e-6));
+  check('place_dialog_x_magnetised', near(await page.evaluate(() => window.__card._openingDialog?.x ?? Number.NaN), 1475, 1e-6));
   check('place_badges_gone', (await badges()).length, 0);
   check('place_tick_gone', await tick(), 0);
   check('place_preview_gone', await previews(), 0);
@@ -337,7 +348,7 @@ const previews = () => page.evaluate(() =>
   await page.evaluate(async () => { const c = window.__card; c._saveOpening(); return c.updateComplete && true; });
   await settle();
   check('place_committed_x_center', near(await page.evaluate(() =>
-    window.__card._serverCfg.spaces.find((s) => s.id === 'f1').openings[0]?.x ?? Number.NaN), 0.295, 1e-6));
+    (window.__card._serverCfg.spaces.find((s) => s.id === 'f1').openings[0]?.x ?? Number.NaN) / 5), 0.295, 1e-6));
 }
 
 await finish(browser, { done: true });

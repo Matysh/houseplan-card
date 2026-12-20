@@ -1,20 +1,23 @@
 /** Issue #197: one noisy virtual-junction patch never blanks canonical masonry. */
 import { readFileSync } from 'node:fs';
 import { launch, checkAll, finish } from './serve.mjs';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
 const fixture = JSON.parse(readFileSync(
   new URL('../test/fixtures/197-junction-patch.json', import.meta.url), 'utf8',
 ));
+const live = projectViewPlanPair({ spaces: [{ ...fixture, view_box: [0,0,1,1] }] }, {}).config.spaces[0];
 const { page, browser } = await launch({ width: 1000, height: 860 }, 1);
 
-const result = await page.evaluate(async (spaceFixture) => {
+const result = await page.evaluate(async ({ spaceFixture, scale }) => {
   const out = {};
   const card = window.__card;
   const root = () => card.shadowRoot || card.renderRoot;
-  const retainedWedgeProbe = [895.5, 556];
-  const finiteRayOutsideProbe = [0.420833333 * 1000, 0.37625 * card._spaceH];
-  const finiteRayDoorApproachProbe = [0.92 * 1000, 0.348 * card._spaceH];
-  const finiteDoorSlotProbe = [0.95 * 1000, 0.345833333 * card._spaceH];
+  const p = (x,y) => [x * scale,y * scale];
+  const retainedWedgeProbe = p(895.5, 556);
+  const finiteRayOutsideProbe = p(420.833333, 376.25);
+  const finiteRayDoorApproachProbe = p(920, 348);
+  const finiteDoorSlotProbe = p(950, 345.833333);
   const svgContains = (element, point = retainedWedgeProbe) =>
     !!element?.isPointInFill?.(new DOMPoint(point[0], point[1]));
   const pathDataContains = (d, point) => {
@@ -66,7 +69,6 @@ const result = await page.evaluate(async (spaceFixture) => {
     ...structuredClone(card._serverCfg),
     spaces: [{
       ...structuredClone(spaceFixture),
-      view_box: [0, 0, 1, 1],
       settings: {
         ...(spaceFixture.settings || {}),
         show_borders: true,
@@ -75,10 +77,10 @@ const result = await page.evaluate(async (spaceFixture) => {
     }],
     markers: [],
   };
-  card._serverCfg = structuredClone(cfg);
-  card._layout = {};
-  card._space = spaceFixture.id;
-  card._setMode('plan');
+  await window.__hpTest.setServerConfig(cfg);
+  await window.__hpTest.setLayout({});
+  await window.__hpTest.switchSpace(spaceFixture.id);
+  await window.__hpTest.setMode('plan');
   card._tool = 'select';
   await update(true);
 
@@ -132,7 +134,7 @@ const result = await page.evaluate(async (spaceFixture) => {
     model, polys, card._physicalBodiesR(model),
   ).fingerprint === barrierFingerprint;
 
-  card._setMode('view');
+  await window.__hpTest.setMode('view');
   await update(false);
   out.viewMatchesPlan = root().querySelector('[data-hp="wall"]')?.getAttribute('d') === planD;
   out.viewRetainsMeasuredWedge = svgContains(root().querySelector('[data-hp="wall"]'));
@@ -185,7 +187,7 @@ const result = await page.evaluate(async (spaceFixture) => {
     type: 'custom:houseplan-space-card', space: spaceFixture.id, show_button: false,
   });
   staticCard.hass = { ...card.hass, callWS: async (message) => {
-    if (message.type === 'houseplan/config/get') return { config: structuredClone(cfg), rev: 1 };
+    if (message.type === 'houseplan/config/get') return { config: structuredClone(cfg), rev: 1, coordinate_api: 1 };
     if (message.type === 'houseplan/layout/get') return { layout: {}, rev: 1 };
     return baseCall(message);
   } };
@@ -229,12 +231,12 @@ const result = await page.evaluate(async (spaceFixture) => {
   // its slot, while the light barrier must still be empty before that slot.
   const openingCfg = structuredClone(cfg);
   openingCfg.spaces[0].openings = [{
-    id: 'finite-door', type: 'door', x: 0.95, y: 0.345833333,
-    angle: 0, length: 0.025,
+    id: 'finite-door', type: 'door', x: 0.95 * scale, y: 0.345833333 * scale,
+    angle: 0, length: 0.025 * scale,
   }];
-  card._serverCfg = openingCfg;
+  await window.__hpTest.setServerConfig(openingCfg);
   await window.__hpHarnessProjection(card, 'flat');
-  card._setMode('plan');
+  await window.__hpTest.setMode('plan');
   await update(true);
   const openingSource = JSON.stringify(card._serverCfg.spaces[0]);
   const openingPlanPath = root().querySelector('[data-hp="wall"]');
@@ -249,7 +251,7 @@ const result = await page.evaluate(async (spaceFixture) => {
   out.nearDoorLightStopsAtFiniteRay = !geometryContains(
     openingBarriers.masonryGeometry, finiteRayDoorApproachProbe,
   );
-  card._setMode('view');
+  await window.__hpTest.setMode('view');
   await update(false);
   out.nearDoorViewKeepsSlotEmpty = !svgContains(
     root().querySelector('[data-hp="wall"]'), finiteDoorSlotProbe,
@@ -257,7 +259,7 @@ const result = await page.evaluate(async (spaceFixture) => {
   out.nearDoorViewKeepsSymbol = !!root().querySelector('.opening[data-id="finite-door"]');
   out.nearDoorRenderNeverWritesConfig = JSON.stringify(card._serverCfg.spaces[0]) === openingSource;
   return out;
-}, fixture);
+}, { spaceFixture: live, scale: fixture.cell_cm });
 
 checkAll(result);
 await finish(browser, result);

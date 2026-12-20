@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { launch, checkAll, finish } from './serve.mjs';
 import { currentGraphFixture } from './helpers/graph-fixture.mjs';
 import { fixtureWallKey } from './fixtures/wall-key.mjs';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
 const { page, browser } = await launch({ width: 900, height: 900 }, 1, [], { reducedMotion: 'no-preference' });
 await page.clock.install();
@@ -195,8 +196,15 @@ async function paintedRoomBoundary(page, style, transparentSource = false) {
         angle: 90, length: .25, host: { kind: 'wall', id: transparentSource ? 'between' : 'west', t: .5 } }],
     }],
   });
-  await page.evaluate(config => window.__hpTest.setServerConfig(config), config);
+  const live = projectViewPlanPair(config, {});
+  await page.evaluate(config => window.__hpTest.setServerConfig(config), structuredClone(live.config));
   await page.evaluate(() => window.__hpTest.setVolumetricView(true));
+  await page.evaluate(() => window.__card._fitAll());
+  await page.waitForFunction(() => {
+    const c = window.__card, host = c._plan3dHost;
+    return !c._cameraTransition.target && !c._screenFitRequest
+      && !!host?.viewport.painted?.complete && host.viewport.painted === host.frame && !host.frame.motion;
+  });
   const frames = [];
   for (const on of [false, true]) {
     await page.evaluate(async on => {
@@ -217,7 +225,7 @@ async function paintedRoomBoundary(page, style, transparentSource = false) {
       const ctx = canvas.getContext('2d');
       const floorPixel = x => {
         // The centre mullion correctly casts a narrow shadow at y = 500.
-        const p = camera.position.clone().set(x, 0, 465).project(camera);
+        const p = camera.position.clone().set(x * 5, 0, 465 * 5).project(camera);
         const at = [Math.round((p.x + 1) * canvas.width / 2), Math.round((1 - p.y) * canvas.height / 2)];
         return [...ctx.getImageData(...at, 1, 1).data];
       };
@@ -232,10 +240,9 @@ async function paintedRoomBoundary(page, style, transparentSource = false) {
   const receiver = transparentSource ? 'right' : 'left', neighbour = transparentSource ? 'left' : 'right';
   const changed = sun[receiver].slice(0, 3).reduce((sum, value, i) => sum + value - dark[receiver][i], 0);
   const samples = { style, transparentSource, dark, sun };
-  // #1792 The floor grain varies at the two world positions. Keep the
-  // exact unlit samples from dev 976c37ee1, including the shifted probes
-  // beside the thick partition. The neighbour must stay byte-identical.
-  const unlit = transparentSource ? [36, 36] : [37, 38];
+  // The unlit shader sample remains pinned at each physical probe. The
+  // scene migration changes its raster sampling, not the sunlight oracle.
+  const unlit = transparentSource ? [36, 36] : [38, 38];
   assert.deepEqual([dark.left, dark.right], unlit.map(v => [v, v, v, 255]),
     'both probes see the textured floor before sunlight: ' + JSON.stringify(samples));
   assert.ok(changed > 25, 'actual floor in the host room is lit: ' + JSON.stringify(samples));

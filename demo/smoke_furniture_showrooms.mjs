@@ -3,6 +3,8 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { launchColdView, reportPageErrors } from './serve.mjs';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
+import { canonicalizeConfigGeometry } from '../test-build/coordinate-canonicalization.js';
 
 const online = 'https://raw.githubusercontent.com/Matysh/houseplan-card/furniture-catalog/v1/';
 const directory = process.env.HP_FURNITURE_SHOWROOMS_V1;
@@ -18,11 +20,15 @@ const { sha256, version } = JSON.parse(await get('latest-material-finishes.json'
 const bytes = await get('manifests/' + sha256 + '.json');
 assert.equal(hash(bytes), sha256);
 const manifest = JSON.parse(bytes);
-const floors = await Promise.all(['furniture', 'holiday'].map(async name => {
+const archivedFloors = await Promise.all(['furniture', 'holiday'].map(async name => {
   const fixture = new URL('./fixtures/furniture-showrooms/houseplan-space-' + name + '-showroom.json', import.meta.url);
   const document = JSON.parse(await readFile(fixture, 'utf8'));
   return document.payload.config.spaces[0];
 }));
+// The showcase archives predate the current wire format. Start their edit
+// checks from the same physical, lattice-canonical values as persisted plans.
+const projected = structuredClone(projectViewPlanPair({ spaces: archivedFloors }, {}).config);
+const floors = canonicalizeConfigGeometry(projected).spaces;
 assert.deepEqual(floors.map(floor => floor.decor.length), [80, 13]);
 assert.ok(Object.values(manifest.items).filter(item => !item.hidden).length >= 92);
 for (const floor of floors) for (const shape of floor.decor) assert.ok(manifest.items[shape.symbol], shape.symbol);
@@ -60,7 +66,7 @@ try {
         const saved = window.__showroomConfig;
         if (command.expected_rev !== saved.rev) throw Error('Showroom config revision conflict');
         saved.config = structuredClone(command.config);
-        return { rev: ++saved.rev };
+        return { rev: ++saved.rev, config: structuredClone(saved.config) };
       }
       if (command.type === 'houseplan/content/sign') {
         return { urls: Object.fromEntries(command.paths.filter(path => path.includes('/furniture/'))
