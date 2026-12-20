@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48116,
+  "revision": 48117,
   "nextTicket": 1119,
   "nextFence": 1119,
   "tasks": {
@@ -9139,6 +9139,10 @@
       "digest": "a794d0fa2fe08c1e932aad7303b8a1d3171745f752738a8763776ab73fbbe2a1",
       "issue": 1875
     },
+    "github:50649294548:1:completions:message:bbf97cd67fc099141723f01fee8b3782add662c028d0f0eda0c4e3460919b5ce": {
+      "digest": "2fdfd6a63c817d5210eebf20c41a9a48bfe4e50b1817b50b2c71dc0f8aa6efee",
+      "issue": 1875
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9384,7 +9388,8 @@
         "reviewChanges": "### Исправления по предыдущему ревью\n\n- Сцена порядка декора сохраняет исходные физические размеры; копирование дополнительно доказывает, что выбран именно проверяемый объект нужного типа. У красного прямоугольника берём открытый угол, а не точку под синим.\n- В сценарии владения предпросмотром множитель переименован в `fixtureScale`; размеры и утверждения не изменились.\n- У съёмки редких состояний восстановлен вход в редактор на телефоне через текущее меню действий вместо удалённых селекторов. Селектор не обходит штатную обработку ввода. Эталоны не менялись.\n\n### Проверки и ограничения\n\nВ локальном WSL прошли все четыре смока, использующие `first-space.mjs`: `smoke_first_space_converter`, `smoke_first_space_floor_import`, `smoke_first_space_large_plan`, `smoke_new_space_name`. Также прошли `smoke_decor_order` и `smoke_decor_preview_ownership`. Пятый потребитель — съёмка `capture_ui_kit_transients`: обе темы проверены на ширинах 390, 1024 и 1280. Телефон и широкая тёмная тема — на исправленном меню; широкая светлая тема — на прямой вкладке, где изменённая ветка меню не используется. Пересъёмка не означает принятия эталонов.",
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
-        "transitionConfirmed": true
+        "transitionConfirmed": true,
+        "delivered": true
       }
     }
   },
