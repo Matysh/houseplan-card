@@ -11203,7 +11203,7 @@ export class HouseplanCard extends LitElement {
       mm: this._t('snap.mm'), cm: this._t('wallthick.unit_cm'), m: this._t('snap.m'),
     });
     const cm = this._snapCm;
-    return html`<select class="btn snap-step" data-hp="field" data-field="snap-step" aria-label=${label} title=${label}
+    return html`<select class="btn snap-step" data-hp="field" data-field="snap-step" aria-label=${label} data-hp-tooltip=${label}
       @change=${(e: Event) => {
         this._snapPreference.set(this.planHost.environment.userId ?? '', this._imperial,
           Number((e.currentTarget as HTMLSelectElement).value));

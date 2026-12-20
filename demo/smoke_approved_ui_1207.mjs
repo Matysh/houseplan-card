@@ -43,8 +43,12 @@ out.lineShiftHint=await card.locator('.editor-secondary').textContent().then(tex
 await page.evaluate(()=>window.__hpTest.setTool('select'));await settle();
 out.lineHintRetires=await card.locator('.editor-secondary').textContent().then(text=>!/Shift.*45/.test(text));
 await mode('plan');
-out.headerTooltips=await card.locator('.head').evaluate(head=>!head.querySelector('[title]')
- &&[...head.querySelectorAll('[data-hp="mode-tab"],[data-hp="editor-close"],.tab')].every(button=>!!button.dataset.hpTooltip));
+out.headerTooltips=await card.locator('.head').evaluate(head=>{
+ const snap=head.querySelector('select[data-field="snap-step"]');
+ return !head.querySelector('[title]') && !!snap?.dataset.hpTooltip
+   && snap.dataset.hpTooltip===snap.getAttribute('aria-label')
+   &&[...head.querySelectorAll('[data-hp="mode-tab"],[data-hp="editor-close"],.tab')].every(button=>!!button.dataset.hpTooltip);
+});
 out.toastVisiblePlan=await page.evaluate(async()=>{
  const c=window.__card;c._showToast('Synthetic save completed','toast.synthetic.saved');
  await new Promise(resolve=>setTimeout(resolve,220));
@@ -120,13 +124,14 @@ for(const [name,value] of Object.entries(out.motion))out[name]=value;
 delete out.motion;
 // An unassigned enclosed wall face has one scoped hint throughout its hover.
 await page.evaluate(async()=>{
- await window.__hpTest.setServerConfig({model_version:10,markers:[],spaces:[{id:'closed-1207',title:'Closed contour',cell_cm:5,rooms:[],partitions:[
-  {id:'top',a:[.2,.2],b:[.8,.2],cm:15},{id:'right',a:[.8,.2],b:[.8,.8],cm:15},
-  {id:'bottom',a:[.8,.8],b:[.2,.8],cm:15},{id:'left',a:[.2,.8],b:[.2,.2],cm:15}]}]});
+ await window.__hpTest.setServerConfig({model_version:10,markers:[],spaces:[{id:'closed-1207',title:'Closed contour',coordinate_version:1,
+  view_box:[0,0,5,5],rooms:[],partitions:[
+  {id:'top',a:[1,1],b:[4,1],cm:15},{id:'right',a:[4,1],b:[4,4],cm:15},
+  {id:'bottom',a:[4,4],b:[1,4],cm:15},{id:'left',a:[1,4],b:[1,1],cm:15}]}]});
 });
 await mode('plan');await page.evaluate(()=>window.__hpTest.setTool('select'));await settle();
 const contour=await page.evaluate(()=>{
- const svg=window.__card.renderRoot.querySelector('.plan-svg'),p=new DOMPoint(500,500).matrixTransform(svg.getScreenCTM());return {x:p.x,y:p.y};
+ const svg=window.__card.renderRoot.querySelector('.plan-svg'),p=new DOMPoint(2500,2500).matrixTransform(svg.getScreenCTM());return {x:p.x,y:p.y};
 });
 await page.mouse.move(contour.x,contour.y);
 await card.locator('[data-hp=toast][data-id="room-face"]').waitFor({state:'visible'});
@@ -135,10 +140,10 @@ await page.mouse.move(contour.x+5,contour.y+4);
 out.contourHintDoesNotRestart=await page.evaluate(()=>window.__card.renderRoot.querySelector('[data-hp=toast]').firstChild===window.__hintText);
 await page.mouse.move(10,10);await page.waitForTimeout(180);
 out.contourHintRetires=await card.locator('[data-hp=toast][data-id="room-face"]').count()===0;
-await page.evaluate(()=>window.__hpTest.setServerConfig({model_version:10,markers:[],spaces:[{id:'empty-1207',title:'Empty plan',cell_cm:5,rooms:[],partitions:[]}]}));
+await page.evaluate(()=>window.__hpTest.setServerConfig({model_version:10,markers:[],spaces:[{id:'empty-1207',title:'Empty plan',coordinate_version:1,view_box:[0,0,5,5],rooms:[],partitions:[]}]}));
 await page.evaluate(()=>window.__hpTest.setTool('draw'));await settle();
 const empty=await page.evaluate(()=>{const svg=window.__card.renderRoot.querySelector('.plan-svg'),matrix=svg.getScreenCTM();
- const first=new DOMPoint(500,500).matrixTransform(matrix),next=new DOMPoint(600,600).matrixTransform(matrix);return {first:{x:first.x,y:first.y},next:{x:next.x,y:next.y}};});
+ const first=new DOMPoint(2500,2500).matrixTransform(matrix),next=new DOMPoint(3000,3000).matrixTransform(matrix);return {first:{x:first.x,y:first.y},next:{x:next.x,y:next.y}};});
 await page.mouse.click(empty.first.x,empty.first.y);await page.mouse.move(empty.next.x,empty.next.y);
 await card.locator('.active-vertex').waitFor({state:'visible'});
 out.emptyPlanUsesSameNodeMetric=await card.locator('.active-vertex').evaluate(node=>node.getAttribute('r')===window.__existingNodeRadius&&getComputedStyle(node).strokeWidth===window.__existingNodeOutline);

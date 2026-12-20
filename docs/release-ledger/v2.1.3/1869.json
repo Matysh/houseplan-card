@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1869,
+  "baseStable": "v2.1.3",
+  "category": "line-fix",
+  "rationale": "Restores the existing shared editor-tooltip behavior on the new snap control introduced in the 2.2.0 prerelease line.",
+  "summary": {
+    "ru": "Переключатель шага привязки показывает общую подсказку редактора.",
+    "en": "The snap-step selector uses the shared editor tooltip."
+  }
+}
