@@ -1266,7 +1266,7 @@ test('issue 359 has one deterministic light-theme furniture placement preview go
   assert.equal(scenario.theme, 'light');
   assert.equal(scenario.capture, 'stage');
   assert.deepEqual(scenario.furniturePlacementPreview, {
-    symbol: 'sofa', widthCm: 180, depthCm: 90, pointer: [0.35, 0.90],
+    symbol: 'sofa', widthCm: 180, depthCm: 90, stagePointer: [0.210, 0.616],
   });
 });
 
@@ -1317,7 +1317,7 @@ test('issue #199 golden candidates cover the blocked Optimize dialog in both the
 test('golden harness neutralizes the shared pointer before every scenario', () => {
   const harness = readFileSync(new URL('../demo/golden/harness.mjs', import.meta.url), 'utf8');
   const reset = harness.indexOf('await page.mouse.move(0, 0);');
-  const fixture = harness.indexOf('const fixture = prepareGoldenFixture(scenario);', reset);
+  const fixture = harness.indexOf('prepareGoldenFixture(scenario);', reset);
   assert.equal(reset >= 0, true, 'the shared Playwright pointer must be reset');
   assert.equal(fixture > reset, true, 'pointer reset must happen before fixture adoption');
 });

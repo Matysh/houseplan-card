@@ -2221,9 +2221,11 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       }
     }
     if (scenario.furniturePlacementPreview) {
-      const { symbol, widthCm, depthCm, pointer, free = false } = scenario.furniturePlacementPreview;
+      const { symbol, widthCm, depthCm, stagePointer, handoffStagePointer, free = false } = scenario.furniturePlacementPreview;
+      const inStage = point => Array.isArray(point) && point.length === 2
+        && point.every(value => Number.isFinite(value) && value > 0 && value < 1);
       if (typeof symbol !== 'string' || !(widthCm > 0) || !(depthCm > 0)
-          || !Array.isArray(pointer) || pointer.length !== 2 || !pointer.every(Number.isFinite)) {
+          || !inStage(stagePointer) || (handoffStagePointer && !inStage(handoffStagePointer))) {
         throw new Error(`invalid golden furniturePlacementPreview: ${scenario.id}`);
       }
       card._decorSel = null;
@@ -2233,14 +2235,33 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       card.requestUpdate();
       await card.updateComplete;
       await frame();
-      const svgRoot = card.renderRoot.querySelector('.stage svg');
       const stageEl = card.renderRoot.querySelector('.stage');
-      const screen = new DOMPoint(...sourcePoint(pointer))
-        .matrixTransform(svgRoot.getScreenCTM());
-      stageEl.dispatchEvent(new PointerEvent('pointermove', {
-        bubbles: true, composed: true, pointerId: 993, pointerType: 'mouse',
-        clientX: screen.x, clientY: screen.y, shiftKey: free,
-      }));
+      if (!stageEl) throw new Error(`golden furniture placement has no stage: ${scenario.id}`);
+      // Start from the same visible canvas position as a user. An arbitrary
+      // SVG inside the stage might be a palette icon, not the plan camera.
+      const moveOnStage = ([x, y]) => {
+        const bounds = stageEl.getBoundingClientRect();
+        const point = [bounds.left + x * bounds.width, bounds.top + y * bounds.height];
+        stageEl.dispatchEvent(new PointerEvent('pointermove', {
+          bubbles: true, composed: true, pointerId: 993, pointerType: 'mouse',
+          clientX: point[0], clientY: point[1], shiftKey: free,
+        }));
+        return point;
+      };
+      const assertPreviewInFrame = (element, [x, y]) => {
+        const bounds = element.getBoundingClientRect();
+        const canvas = stageEl.getBoundingClientRect();
+        const palette = card.renderRoot.querySelector('.furnpalette')?.getBoundingClientRect();
+        const overlapsPalette = palette && bounds.left < palette.right && bounds.right > palette.left
+          && bounds.top < palette.bottom && bounds.bottom > palette.top;
+        if (!(bounds.width > 0 && bounds.height > 0)
+            || bounds.left < canvas.left || bounds.right > canvas.right
+            || bounds.top < canvas.top || bounds.bottom > canvas.bottom || overlapsPalette
+            || x < bounds.left || x > bounds.right || y < bounds.top || y > bounds.bottom) {
+          throw new Error(`golden furniture preview is not visible at the pointer: ${scenario.id}`);
+        }
+      };
+      const screen = moveOnStage(stagePointer);
       await card._editorRuntime._whenLiveEditorSettled();
       // This first frame judges the settled layer's original wall ordering.
       // A pointer frame may legitimately retain the live editor as its owner;
@@ -2255,29 +2276,24 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       if (!preview || preview.getAttribute('data-symbol') !== symbol
           || preview.getAttribute('aria-hidden') !== 'true'
           || getComputedStyle(preview).pointerEvents !== 'none'
+          || getComputedStyle(preview).visibility !== 'visible'
           || Math.abs(Number(getComputedStyle(preview).opacity) - 0.55) > 1e-6
           || !preview.closest('.decorlayer') || !previewBeforeWall) {
         throw new Error(`golden furniture placement preview contract is incomplete: ${scenario.id}`);
       }
-      const handoff = scenario.furniturePlacementPreview.handoffPointer;
-      if (handoff) {
-        if (!Array.isArray(handoff) || handoff.length !== 2 || !handoff.every(Number.isFinite))
-          throw new Error(`invalid preview handoff pointer: ${scenario.id}`);
+      assertPreviewInFrame(preview, screen);
+      if (handoffStagePointer) {
         card.hass = { ...card.hass };
         // Identical HA snapshots may be deduplicated. This fixture must still
         // exercise a real full-host -> live-pointer ownership handoff.
         card.requestUpdate(); await card.updateComplete;
-        const next = new DOMPoint(...sourcePoint(handoff))
-          .matrixTransform(svgRoot.getScreenCTM());
-        stageEl.dispatchEvent(new PointerEvent('pointermove', {
-          bubbles: true, composed: true, pointerId: 993, pointerType: 'mouse',
-          clientX: next.x, clientY: next.y, shiftKey: free,
-        }));
+        const next = moveOnStage(handoffStagePointer);
         await card._editorRuntime._whenLiveEditorSettled(); await frame();
         const visible = [...card.renderRoot.querySelectorAll('.furniture-placement-preview')]
           .filter(e => getComputedStyle(e).visibility !== 'hidden' && Number(getComputedStyle(e).opacity) > 0);
         if (visible.length !== 1)
           throw new Error(`preview handoff has ${visible.length} visible owners: ${scenario.id}`);
+        assertPreviewInFrame(visible[0], next);
       }
     }
     if (scenario.hoverRoom) {
