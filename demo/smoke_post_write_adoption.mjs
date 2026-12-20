@@ -14,7 +14,8 @@ const out = await page.evaluate(async () => {
   const result = {};
 
   const space = (id, title, planUrl) => ({
-    id, title, plan_url: planUrl, view_box: [0, 0, 1, 1], rooms: [], wall_segments: [], partitions: [],
+    id, title, plan_url: planUrl, coordinate_version: 1, view_box: [0, 0, 5, 5],
+    rooms: [], wall_segments: [], partitions: [],
   });
   const freshConfig = () => ({
     model_version: 9,
@@ -73,7 +74,7 @@ const out = await page.evaluate(async () => {
           return reply;
         }
         case 'houseplan/config/get':
-          return { config: structuredClone(server.config), rev: server.cfgRev, can_write: true };
+          return { config: structuredClone(server.config), rev: server.cfgRev, can_write: true, coordinate_api: 1 };
         case 'houseplan/layout/get':
           return { layout: structuredClone(server.layout), rev: server.layRev };
         default:
