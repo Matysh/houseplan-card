@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 47762,
+  "revision": 47763,
   "nextTicket": 1115,
-  "nextFence": 1111,
+  "nextFence": 1112,
   "tasks": {
     "934": {
       "issue": 934,
@@ -7769,7 +7769,7 @@
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1111,
-      "queued": true,
+      "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797779918736,
       "reviewEntry": 2,
@@ -8887,12 +8887,21 @@
     }
   },
   "waiting": [
-    1878,
     1875,
     1877,
     1882
   ],
-  "active": null,
+  "active": {
+    "issue": 1878,
+    "worker": "github-coordinator",
+    "token": "1111:github:50644614858:1:tick:1:admit",
+    "fence": 1111,
+    "materialSha": "2f7a1f057c71bda6e1c0263dd134fb2f1b1c2c64",
+    "expectedBase": null,
+    "phase": "sync",
+    "admittedAt": 1797780898957,
+    "expiresAt": 1797781198957
+  },
   "events": {
     "finish:c1dca420-2cbf-4fb0-a795-a6cc649ace3e:finish:1:synchronized": {
       "digest": "0c8970f9d926a700d7043af0f48f92ca4e79f0f1950618463e3d49a08b9ea8b5",
@@ -9393,6 +9402,30 @@
         "layer": "product",
         "materialSha": "981759425614c660ddb17939efd4e104589f5816",
         "delivered": true
+      }
+    },
+    "github:50644614858:1:tick:1:admit": {
+      "digest": "cf19bd766638ad8a82d671d91e9062864587a7dc2be32664d54d0102e8f96967",
+      "issue": 1878,
+      "message": {
+        "kind": "admitted",
+        "issue": 1878,
+        "at": 1797780898957,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "2f7a1f057c71bda6e1c0263dd134fb2f1b1c2c64",
+        "phase": "sync",
+        "evidence": {
+          "id": "20261220T145822046-f4a3eb6a",
+          "name": "Тесты для задачи #1878 (перед ревью)",
+          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T145822046-f4a3eb6a/report.json",
+          "materialSha": "603ab78255912499ab67c69ce3aa8281073ff5b3",
+          "status": "passed",
+          "finishedAt": "2026-12-20T14:59:57.737Z",
+          "execution": "wsl",
+          "failures": []
+        }
       }
     }
   },
