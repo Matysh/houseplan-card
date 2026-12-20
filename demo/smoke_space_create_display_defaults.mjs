@@ -92,7 +92,7 @@ const res = await page.evaluate(async () => {
   const serverTruth = structuredClone(c._serverCfg);
   const baseCall = c.hass.callWS.bind(c.hass);
   let rejectedCandidate = null;
-  let authoritativeReads = 0;
+  let authoritativeReadsAfterRefusal = 0;
   c.hass = { ...c.hass, callWS: async (message) => {
     if (message.type === 'houseplan/config/set') {
       rejectedCandidate = structuredClone(message.config);
@@ -101,8 +101,10 @@ const res = await page.evaluate(async () => {
       throw error;
     }
     if (message.type === 'houseplan/config/get') {
-      authoritativeReads++;
-      return { config: structuredClone(serverTruth), rev: c._cfgRev, can_write: true };
+      // Write admission may perform a capability read before it dispatches.
+      // Only a read after the rejected payload proves rollback/recovery.
+      if(rejectedCandidate)authoritativeReadsAfterRefusal++;
+      return { config: structuredClone(serverTruth), rev: c._cfgRev, can_write: true, coordinate_api: 1 };
     }
     return baseCall(message);
   } };
@@ -113,7 +115,7 @@ const res = await page.evaluate(async () => {
   const rejectedSpace = rejectedCandidate?.spaces?.find((s) => s.title === 'Rejected ghost');
   out.rejectedCandidateHasEmptyWallCatalog = Array.isArray(rejectedSpace?.wall_segments)
     && rejectedSpace.wall_segments.length === 0;
-  out.rejectedCreateReloadsServerTruth = authoritativeReads === 1
+  out.rejectedCreateReloadsServerTruth = authoritativeReadsAfterRefusal === 1
     && !c._serverCfg.spaces.some((s) => s.title === 'Rejected ghost');
   out.rejectedCreateKeepsDialogForRetry = c._spaceDialog?.title === 'Rejected ghost'
     && c._spaceDialog.busy === false;

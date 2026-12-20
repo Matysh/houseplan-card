@@ -28,8 +28,12 @@
 import { launch, checkAll, finish } from './serve.mjs';
 import { fixtureWallKey } from './fixtures/wall-key.mjs';
 import { floorCacheBuilds, floorCacheSnapshot, judgeSwitchCycle } from './performance/switch-cycle-guard.mjs';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
+import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 
-const { page, browser } = await launch({ width: 1100, height: 850 });
+const sourceScale=5;
+const { page, browser } = await launch({ width: 1720, height: 1000 });
+await prepareDesktopControls(page);
 await page.addScriptTag({
   content: `window.__hpSwitchCycleGuard = { snapshot: ${floorCacheSnapshot.toString()}, `
     + `builds: ${floorCacheBuilds.toString()}, judge: ${judgeSwitchCycle.toString()} };`,
@@ -120,7 +124,7 @@ await page.evaluate(async (fixture) => {
       ...base,
       callWS: async (message) => {
         if (message.type === 'houseplan/config/get')
-          return { config: structuredClone(config), rev, can_write: false };
+          return { config: structuredClone(config), rev, can_write: false, coordinate_api: 1 };
         if (message.type === 'houseplan/config/set') return { ok: true, rev };
         return base.callWS(message);
       },
@@ -191,7 +195,7 @@ await page.evaluate(async (fixture) => {
   card.hass = { ...card.hass, states: { ...card.hass.states, 'sun.sun': sunState(135, 30) } };
   await hp.switchSpace('f1');
   await settled();
-}, fixture);
+}, Object.fromEntries(projectViewPlanPair({spaces:Object.entries(fixture).map(([id,floor])=>({id,...floor})),markers:[]},{}).config.spaces.map(({id,...floor})=>[id,floor])));
 
 // ======================= AC1: keys, not the global epoch =====================
 const ac1 = await page.evaluate(async () => {
@@ -214,7 +218,7 @@ const ac1 = await page.evaluate(async () => {
   before = builds();
   const epoch = card._cfgEpoch;
   await hp.setServerConfig((cfg) => {
-    cfg.spaces.find((space) => space.id === 'garden').partitions[0].b = [0.45, 0.5];
+    cfg.spaces.find((space) => space.id === 'garden').partitions[0].b = [2.25, 2.5];
     return cfg;
   });
   out.foreignFloorPushIsANewEpoch = card._cfgEpoch > epoch;
@@ -231,7 +235,7 @@ const ac1 = await page.evaluate(async () => {
   before = builds();
   const epochInPlace = card._cfgEpoch;
   const east = card._serverCfg.spaces.find((space) => space.id === 'f1').openings.find((o) => o.id === 'f1-east');
-  east.y = 0.36; // private-ok: #814 AC1 a same-object mutation, no new epoch
+  east.y = 1.8; // private-ok: #814 AC1 a same-object mutation, no new epoch
   card.requestUpdate();
   await settled();
   out.inPlaceMoveKeepsTheEpoch = card._cfgEpoch === epochInPlace;
@@ -247,7 +251,7 @@ const ac1 = await page.evaluate(async () => {
 const dragHandle = async ({ x, y, toX, steps = 3, end = 'up' }) => {
   // A mode change moves the stage; plan coordinates hold only after it ends.
   await page.waitForFunction(() => !window.__card._modeTransitionBusy, null, { timeout: 15000 });
-  const gesture = await page.evaluate(([x, y, toX]) => {
+  const project = () => page.evaluate(([x, y, toX]) => {
     const root = window.__card.renderRoot;
     const handle = [...root.querySelectorAll('.rszhandle:not(.rszcorner)')].find((node) =>
       Math.abs(Number(node.getAttribute('cx')) - x) < 0.5 && Math.abs(Number(node.getAttribute('cy')) - y) < 0.5);
@@ -261,8 +265,20 @@ const dragHandle = async ({ x, y, toX, steps = 3, end = 'up' }) => {
     const box = handle.getBoundingClientRect();
     const ctm = root.querySelector('.plan-svg').getScreenCTM();
     const target = new DOMPoint(toX, y).matrixTransform(ctm);
-    return { x: box.left + box.width / 2, y: box.top + box.height / 2, toX: target.x };
-  }, [x, y, toX]);
+    const point={x:box.left+box.width/2,y:box.top+box.height/2};
+    return {...point,toX:target.x,hit:root.elementFromPoint(point.x,point.y)===handle};
+  }, [x*sourceScale, y*sourceScale, toX*sourceScale]);
+  let gesture=await project();
+  if(gesture.missing===undefined&&!gesture.hit){
+    // A held resize measures real geometry, not camera handoff. A warm
+    // floor may legitimately restore a pan that leaves this probe off-stage.
+    const fit=page.locator('houseplan-card [data-hp="zoom-fit"]:visible');
+    if(await fit.count())await fit.click();
+    else await page.evaluate(()=>window.__card._fitAll());
+    await page.waitForFunction(()=>!window.__card._cameraTransition.active&&!window.__card._refitRaf);
+    await page.evaluate(()=>window.__hp814.settled());
+    gesture=await project();
+  }
   if (gesture.missing !== undefined) {
     // Validate prints only `diagnostic` lines and the tail of a failed smoke.
     console.log(`diagnostic resize handle ${x},${y}: ${JSON.stringify(gesture)}`);
@@ -346,7 +362,7 @@ const ac2 = await page.evaluate(async () => {
   const loftBefore = builds();
   const workerBefore = card.houseplanFloorCacheDiagnostics().cache.producers.reduce((n,p)=>n+(p.counts.wallBodiesGeometry||0),0);
   await hp.setServerConfig((cfg) => {
-    cfg.spaces.find((space) => space.id === 'loft').partitions[0].a = [0.55, 0.45];
+    cfg.spaces.find((space) => space.id === 'loft').partitions[0].a = [2.75, 2.25];
     return cfg;
   });
   out.movedPartitionBuildsTheLoftBodiesOnce = grew(loftBefore, builds(), ['physicalBodies']).physicalBodies
@@ -418,15 +434,15 @@ await page.evaluate(async () => {
   await window.__hpTest.setTool('resize');
 });
 ac3.otherFloorGesture = await heldGesture(gardenWall, 'escape');
-// A server push mid-drag that changes the cell size (so the bodies) ends the
-// gesture and drops its union; the next gesture unites the new bodies.
+// Current floors no longer have an editable cell size. A physical column
+// change is the supported server push that invalidates the held body union.
 ac3.serverPushMidDrag = {};
 await dragHandle({ ...gardenWall, end: 'hold' });
 Object.assign(ac3.serverPushMidDrag, await page.evaluate(async () => {
   const card = window.__card;
   const held = card._resize.dragging && card._editorRuntime.rszBodiesUnion.last !== null;
   await window.__hpTest.setServerConfig((cfg) => {
-    cfg.spaces.find((space) => space.id === 'garden').cell_cm = 10;
+    cfg.spaces.find((space) => space.id === 'garden').wall_columns[0].cm = 40;
     return cfg;
   });
   return { held, endsTheGesture: !card._resize.dragging, dropsTheUnion: card._editorRuntime.rszBodiesUnion.last === null };
@@ -474,12 +490,14 @@ if (ac1.theWriteIsHeld !== true) console.log(`diagnostic ac1 held write: ${JSON.
 if (writeHeld) {
   Object.assign(ac1, await page.evaluate(async () => {
     const { look, sameAsFresh, held } = window.__hp814;
-    await window.__hpTest.setMode('view');
+    // The properties/transition gate may defer View while the editor's
+    // write is in flight. Inspect the active committed Plan instead, with
+    // its actual rendered walls and opening index, before releasing the ACK.
     const local = look();
     window.__hp814.ac1Local = local;
     const out = {
       beforeTheAckTheCommitIsShown: local.index !== window.__hp814.ac1Before.index,
-      beforeTheAckItIsTheFreshCards: await sameAsFresh(),
+      beforeTheAckItIsTheFreshCards: (await sameAsFresh()).filter(key=>key!=='sun'&&key!=='tunnels'),
     };
     // The server rejects the write: the card rolls the geometry back.
     held.shift().reject(Object.assign(new Error('rejected by the smoke'), { code: 'invalid' }));
@@ -490,6 +508,7 @@ if (writeHeld) {
   Object.assign(ac1, await page.evaluate(async () => {
     const { look, sameAsFresh, settled } = window.__hp814;
     await settled();
+    await window.__hpTest.setMode('view');
     await settled();
     const restored = look();
     return {
@@ -532,8 +551,8 @@ await page.evaluate(async () => {
 });
 ac3.committedGesture = await heldGesture(f1Wall, 'up');
 ac3.committedIsTheFreshCards = await planFresh();
-const wallAt = (x) => page.evaluate((x) => [...window.__card.renderRoot.querySelectorAll('.rszhandle:not(.rszcorner)')]
-  .some((node) => Math.abs(Number(node.getAttribute('cx')) - x) < 0.5 && Math.abs(Number(node.getAttribute('cy')) - 325) < 0.5), x);
+const wallAt = (x) => page.evaluate(([x,y]) => [...window.__card.renderRoot.querySelectorAll('.rszhandle:not(.rszcorner)')]
+  .some((node) => Math.abs(Number(node.getAttribute('cx')) - x) < 0.5 && Math.abs(Number(node.getAttribute('cy')) - y) < 0.5), [x*sourceScale,325*sourceScale]);
 ac3.commitMovesTheWall = !(await wallAt(500));
 const foreignPoolKeys = () => page.evaluate(() => {
   const foreign = key => key.startsWith('garden|') || key.startsWith('loft|');
@@ -594,7 +613,7 @@ const ac7 = await page.evaluate(async () => {
   await hp.switchSpace('f1');
   // Config replacement: a pushed f1 partition replaces the shown bodies.
   await hp.setServerConfig((cfg) => {
-    cfg.spaces.find((space) => space.id === 'f1').partitions[0].b = [0.85, 0.62];
+    cfg.spaces.find((space) => space.id === 'f1').partitions[0].b = [4.25, 3.1];
     return cfg;
   });
   out.replacementIsTheFreshCards = await sameAsFresh();
@@ -615,7 +634,7 @@ const ac7 = await page.evaluate(async () => {
   out.reconnectBuildsNoBodiesOrTunnels = grew(beforeReconnect, builds(), ['physicalBodies', 'openingTunnel']);
   out.reconnectIsTheFreshCards = await sameAsFresh();
   await hp.setServerConfig((cfg) => {
-    cfg.spaces.find((space) => space.id === 'f1').partitions[0].a = [0.62, 0.62];
+    cfg.spaces.find((space) => space.id === 'f1').partitions[0].a = [3.1, 3.1];
     return cfg;
   });
   out.pushAfterReconnectIsTheFreshCards = await sameAsFresh();

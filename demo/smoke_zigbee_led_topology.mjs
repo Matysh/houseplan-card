@@ -41,11 +41,12 @@ try {
         zigbee_topology: { enabled: true, z2m_base_topics: [] } };
       const space = cfg.spaces.find(s => s.id === 'f1');
       space.plan_url = null;
-      space.view_box = [0, 0, 1, .8];
+      space.view_box = [0, 0, 5, 4];
+      space.rooms = space.rooms.map(room=>({...room,poly:room.poly.map(p=>p.map(value=>value*5))}));
       space.settings = { ...space.settings, show_names: false, glow_enabled: false };
       space.led_strips = [
         { id: 'led-router', marker: 'd_light1', active: true,
-          points: [[.15, .25], [.40, .25], [.40, .45]] },
+          points: [[.75, 1.25], [2, 1.25], [2, 2.25]] },
       ];
       cfg.markers = cfg.markers.map(m => ({ ...m,
         hidden: !['d_light1', 'd_lamp', 'd_bedlight'].includes(m.id) }));
@@ -57,8 +58,8 @@ try {
         id, binding: `device:${id}`, space: 'f1', hidden: !['d_light1', 'd_lamp', 'd_bedlight'].includes(id),
       });
     });
-    await window.__hpTest.setLayout({ ...window.__card._pos,
-      d_lamp: { s: 'f1', x: .75, y: .28 }, d_bedlight: { s: 'f1', x: .65, y: .65 } });
+    await window.__hpTest.setLayout({ d_light1:{s:'f1',x:1.1,y:1.1},
+      d_lamp: { s: 'f1', x: 3.75, y: 1.4 }, d_bedlight: { s: 'f1', x: 3.25, y: 3.25 } });
     await window.__hpTest.setMode('plan');
   });
   await root.locator('[data-hp="settings"]').click();
@@ -66,6 +67,8 @@ try {
   await root.locator('hp-zigbee-topology-settings').getByRole('button', { name: /Read ZHA/ }).click();
   await page.waitForFunction(() => window.__ledTopologyCalls.zha === 1);
   await page.evaluate(async () => { await window.__hpTest.close(); await window.__hpTest.setMode('view'); });
+  await root.locator('[data-hp="zoom-fit"]').click();
+  await page.waitForFunction(()=>!window.__card._cameraTransition.active);
   await root.locator('.led-hit[data-id="d_light1"]').waitFor();
   const hover = async (id, strip = false) => {
     await page.mouse.move(2, 2);
@@ -267,22 +270,24 @@ try {
     const nativeArrows = group?.visible ? group.children.filter(arrow => arrow.visible).map(arrow => {
       const [shaft, head] = arrow.children;
       const at = (mesh, y) => mesh.localToWorld(mesh.position.clone().set(0, y, 0)).toArray();
-      return { source: at(shaft, -.5), tip: at(head, .5), directed: head.geometry.type === 'ConeGeometry' };
+      return { source: at(shaft, -.5), tip: at(head, .5), lift: shaft.scale.x, directed: head.geometry.type === 'ConeGeometry' };
     }) : [];
-    const reaches = (point, end) => point && Math.hypot(...point.map((coordinate, i) => coordinate - end[i])) < 1;
+    // The cylindrical ink rests on the ribbon rather than cutting through
+    // it. Match the horizontal anchor and the physical lift of its radius.
+    const reaches = (point, end, lift) => point && Math.hypot(point[0]-end[0],point[1]+lift-end[1],point[2]-end[2]) < 1;
     return { anchors, halos: halos.length, lines: camera ? nativeArrows.length : lines.length,
       localEndpoints: anchors.every(a => camera
-        ? nativeArrows.some(arrow => reaches(a.world, arrow.source) || reaches(a.world, arrow.tip))
+        ? nativeArrows.some(arrow => reaches(a.world, arrow.source, arrow.lift) || reaches(a.world, arrow.tip, arrow.lift))
         : lines.some(line => Math.min(distance(a.expected, line.start), distance(a.expected, line.end)) < .8)),
       ledArrow: camera
-        ? nativeArrows.every(arrow => arrow.directed) && anchors.some(a => nativeArrows.some(arrow => reaches(a.world, arrow.tip)))
+        ? nativeArrows.every(arrow => arrow.directed) && anchors.some(a => nativeArrows.some(arrow => reaches(a.world, arrow.tip, arrow.lift)))
         : anchors.some(a => arrows.some(tip => Math.abs(distance(a.centre, tip) - 10) < .8)),
       layers: [...overlay.shadowRoot.querySelectorAll('svg')].map(n => ({ name: n.className.baseVal, z: getComputedStyle(n).zIndex })),
     };
   });
   await page.evaluate(async () => window.__hpTest.setServerConfig(cfg => {
     cfg.spaces.find(s => s.id === 'f1').led_strips.push({ id: 'led-coordinator', marker: 'd_lamp',
-      active: true, points: [[.68, .15], [.84, .15], [.84, .42], [.68, .42], [.68, .15]] });
+      active: true, points: [[3.4, .75], [4.2, .75], [4.2, 2.1], [3.4, 2.1], [3.4, .75]] });
   }));
   const callsBeforeCamera = await page.evaluate(() => ({ ...window.__ledTopologyCalls }));
   for (const mode of ['flat', 'direct', 'iso']) for (const theme of ['light', 'dark']) {
@@ -316,7 +321,7 @@ try {
   const fromOtherEnd = await inspect();
   check('closed LED hover uses the same two local anchors', fromOtherEnd.anchors.length === 2 && fromOtherEnd.anchors.every(a => a.aligned));
   await page.evaluate(() => window.__hpTest.setServerConfig(cfg => {
-    cfg.spaces.find(s => s.id === 'f1').led_strips[0].points = [[.15, .25], [.45, .25]];
+    cfg.spaces.find(s => s.id === 'f1').led_strips[0].points = [[.75, 1.25], [2.25, 1.25]];
   }));
   await hover('d_light1', true);
   check('straight LED uses its visible half-length with the same confirmed routes', (await inspect()).lines === 2
@@ -350,7 +355,7 @@ try {
   await page.evaluate(() => window.__hpTest.setVolumetricView(false));
   await page.evaluate(() => window.__hpTest.setServerConfig(cfg => {
     const space = cfg.spaces.find(s => s.id === 'f1');
-    space.led_strips[1].points = space.led_strips[0].points.map(([x, y]) => [x, y + .008]);
+    space.led_strips[1].points = space.led_strips[0].points.map(([x, y]) => [x, y + .04]);
   }));
   const nearest = await hover('d_light1', true);
   check('nearest LED owner wins over the later-painted overlapping hit floor', nearest.hoverOwner, 'd_light1');
@@ -364,14 +369,14 @@ try {
   check('passive value badge does not control LED topology eligibility', (await inspect()).lines, 2);
   check('enabled badge is real passive paint', await root.locator('[data-led-badge="d_light1"] .value-badge').count(), 1);
   const room = { id: 'led-wall-oracle', name: 'Wall offset',
-    poly: [[.195, .175], [.505, .175], [.505, .485], [.195, .485]] };
+    poly: [[.975, .875], [2.525, .875], [2.525, 2.425], [.975, 2.425]] };
   const walls = room.poly.map((a, i) => { const b = room.poly[(i + 1) % room.poly.length];
     return { a, b, key: fixtureWallKey(a, b), cm: 12 }; });
   await page.evaluate(({ room, walls }) => window.__hpTest.setServerConfig(cfg => {
     const space = cfg.spaces.find(s => s.id === 'f1');
-    Object.assign(space, { cell_cm: 5, rooms: [room], walls, wall_segments: [], partitions: [], wall_columns: [], openings: [], decor: [] });
-    space.led_strips[0].points = [[.2, .18], [.2, .48], [.5, .48]];
-    space.led_strips[1].points = [[.68, .15], [.84, .15], [.84, .42], [.68, .42], [.68, .15]];
+    Object.assign(space, {coordinate_version:1,cell_cm:1,rooms: [room], walls, wall_segments: [], partitions: [], wall_columns: [], openings: [], decor: [] });
+    space.led_strips[0].points = [[1, .9], [1, 2.4], [2.5, 2.4]];
+    space.led_strips[1].points = [[3.4, .75], [4.2, .75], [4.2, 2.1], [3.4, 2.1], [3.4, .75]];
     cfg.markers.find(m => m.id === 'd_light1').room_id = room.id;
   }), { room, walls });
   await hover('d_light1', true);
@@ -380,7 +385,8 @@ try {
     return { x: half.x, y: half.y, d: path.getAttribute('d') };
   });
   samples.push({ wallOffset: offset });
-  check('endpoint follows the analytic 1.5-unit wall inset rather than stored vertices', Math.abs(offset.x - 201.5) < .05 && Math.abs(offset.y - 478.5) < .05);
+  check('endpoint follows the analytic physical wall inset rather than stored vertices',
+    Math.abs(offset.x/5 - 201.5) < .05 && Math.abs(offset.y/5 - 478.5) < .05);
   check('wall-offset halo and routes remain on the real painted path', (await inspect()).anchors.every(a => a.aligned) && (await inspect()).localEndpoints);
   await page.evaluate(() => {
     const c = window.__card;
@@ -391,9 +397,18 @@ try {
   check('off participant keeps its transparent core without double alpha', await root.locator('hp-zigbee-topology-overlay').evaluate(overlay => {
     const paint = overlay.shadowRoot.querySelector('[data-hp="zigbee-topology-led-participant"][data-id="d_light1"]');
     const core = paint?.querySelector(':scope > path:last-child');
+    const ring=paint?.querySelector(':scope > path.led-highlight');
+    const masks=[...paint?.querySelectorAll('mask')||[]];
+    const geometry=core?.getBBox(), ringWidth=Number(ring?.getAttribute('stroke-width'));
+    const original=window.__card.renderRoot.querySelector('[data-marker="d_light1"] .led-core');
     return Number(core?.getAttribute('stroke-opacity')) === .7
+      && !!original && getComputedStyle(original).visibility==='hidden'
       && !!paint.querySelector(':scope > path[mask]')
-      && [...paint.querySelectorAll('mask')].every(mask => Number(mask.getAttribute('width')) < 1000 && Number(mask.getAttribute('height')) < 1000);
+      // The compositing masks must cover only the local path and its stroke
+      // padding, in current world units, not an arbitrary pre-migration cap.
+      && geometry && ringWidth>0 && masks.length===2 && masks.every(mask =>
+        Number(mask.getAttribute('width'))>geometry.width && Number(mask.getAttribute('width'))<geometry.width+3*ringWidth
+        && Number(mask.getAttribute('height'))>geometry.height && Number(mask.getAttribute('height'))<geometry.height+3*ringWidth);
   }));
   // The hovered source is replaced while the mouse stays at its old path.
   // Its newly visible icon is elsewhere; no fresh pointer intent owns it.
