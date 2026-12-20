@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47686,
+  "revision": 47687,
   "nextTicket": 1113,
   "nextFence": 1111,
   "tasks": {
@@ -9160,6 +9160,10 @@
       "digest": "15b4409e8596949196ba096d77895b3b9b33f70cbe0473f817ac5166f979a15c",
       "issue": 1880
     },
+    "github:50643166191:1:completions:message:58511de3b86c28f7867d8b9d9c6abf2588490b1f622a0deacd561ff9e93442c5": {
+      "digest": "4d2adfab00812255fd81526fe5096673aaa896c2f5aab4404680877c4e342ee1",
+      "issue": 1880
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9518,20 +9522,6 @@
           "detail": "Браузер: resize junctions: failed; Браузер: static wall openings: failed; Браузер: webgl floor shadows: failed",
           "eventId": "finish:7d8ec89a-abaa-4d21-a204-1af8f31985e1:finish:2:return:return:1882"
         }
-      }
-    },
-    "finish:328ba921-486a-411a-b604-66ff3f6e6224:finish:1:admit": {
-      "digest": "65a05ede2a9fc77dffd478a44814d486c202e6bc258ba6d4ca0f0cebac614229",
-      "issue": 1884,
-      "message": {
-        "kind": "admitted",
-        "issue": 1884,
-        "at": 1797780034789,
-        "entry": 1,
-        "track": "ship",
-        "layer": "infra",
-        "materialSha": "3d55b724d7696086607485a2781ebe023e1978c6",
-        "phase": "sync"
       }
     },
     "github:50643166191:1:tick:0:admit": {
