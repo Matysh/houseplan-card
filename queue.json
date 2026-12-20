@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46505,
+  "revision": 46506,
   "nextTicket": 1086,
   "nextFence": 1086,
   "tasks": {
@@ -6723,12 +6723,13 @@
       "status": "S6-in-progress",
       "readyAt": 1797758019429,
       "reviewEntry": 4,
-      "patchId": "60471346570dfadeb460a2399490769e7293a7c2",
+      "patchId": "d359e9f88dd313450096874a6f20c0a873ed1029",
       "changedFiles": [
         ".github/workflows/process-next-review.yml",
         "PROCESS.md",
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md",
+        "process-next/cli.mjs",
         "process-next/lib/fallback.mjs",
         "process-next/lib/review-provider.mjs",
         "process-next/lib/runner.mjs",
@@ -8532,10 +8533,11 @@
     "token": "1085:finish:96e985bd-7e21-4b29-9438-da3c26eb21cc:finish:1:admit",
     "fence": 1085,
     "materialSha": "6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "7a1da0a4b13cc004fdd8acdb4faf4c81495b076a",
+    "phase": "testing",
     "admittedAt": 1797758023414,
-    "expiresAt": 1797758323414
+    "expiresAt": 1797758329511,
+    "patchId": "d359e9f88dd313450096874a6f20c0a873ed1029"
   },
   "events": {
     "github:50602174729:1:label:spec-request": {
@@ -8720,6 +8722,10 @@
     },
     "github:50605837391:1:completions:metadata:47cc9063-e71b-4488-a447-1b0faea5867d:task-notice:1830::": {
       "digest": "1a5844aa35d130982883d7ffe56e126c9acc749cdba330facc22d016e3f71d88",
+      "issue": 1830
+    },
+    "finish:96e985bd-7e21-4b29-9438-da3c26eb21cc:finish:2:synchronized": {
+      "digest": "bed7c5ea2692208491ef5c7255e465fdd29a1e4a29e4e927b2d48c27b146ae01",
       "issue": 1830
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
