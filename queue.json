@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 47646,
+  "revision": 47647,
   "nextTicket": 1109,
-  "nextFence": 1108,
+  "nextFence": 1109,
   "tasks": {
     "934": {
       "issue": 934,
@@ -7943,7 +7943,7 @@
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1108,
-      "queued": true,
+      "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797779096391,
       "reviewEntry": 1
@@ -8894,10 +8894,18 @@
       }
     }
   },
-  "waiting": [
-    1882
-  ],
-  "active": null,
+  "waiting": [],
+  "active": {
+    "issue": 1882,
+    "worker": "github-coordinator",
+    "token": "1108:github:50642686665:1:tick:0:admit",
+    "fence": 1108,
+    "materialSha": "84e12b3d118a137809e01f9d66a591a20474cafd",
+    "expectedBase": null,
+    "phase": "sync",
+    "admittedAt": 1797779837220,
+    "expiresAt": 1797780137220
+  },
   "events": {
     "finish:c1dca420-2cbf-4fb0-a795-a6cc649ace3e:finish:1:synchronized": {
       "digest": "0c8970f9d926a700d7043af0f48f92ca4e79f0f1950618463e3d49a08b9ea8b5",
@@ -9347,6 +9355,20 @@
           "detail": "Поведение: test/live-editor.test.mjs: failed",
           "eventId": "finish:f8873cfb-4a05-41fd-bfff-838d3d8533f7:finish:3:return:return:1880"
         }
+      }
+    },
+    "github:50642686665:1:tick:0:admit": {
+      "digest": "d00d0b477dda8ce053fd0b2a9e731f30e9590970e1a81ed7253baa546f7e39fd",
+      "issue": 1882,
+      "message": {
+        "kind": "admitted",
+        "issue": 1882,
+        "at": 1797779837220,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "84e12b3d118a137809e01f9d66a591a20474cafd",
+        "phase": "sync"
       }
     }
   },
