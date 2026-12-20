@@ -65,7 +65,8 @@ try {
       return message.type==='houseplan/config/get'?{...result,can_write:window.__orderCanWrite,decor_assets_api:1}:result;
     }};
     await window.__hpTest.setServerConfig(cfg => {
-      cfg.spaces = [{ id:'order', title:'Decor order', view_box:[0,0,1,1], coordinate_version:1, rooms:[], decor:[
+      const fixtureScale=5; // physical footprint of the original 5 cm-cell scene
+      cfg.spaces = [{ id:'order', title:'Decor order', view_box:[0,0,fixtureScale,fixtureScale], coordinate_version:1, rooms:[], decor:[
         { id:'red',kind:'rect',x:.1,y:.1,w:.3,h:.2,fill:true,fill_color:'#ff0000',fill_opacity:1,color:'#ff0000' },
         { id:'green',kind:'rect',x:.24,y:.19,w:.15,h:.13,fill:true,fill_color:'#00ff00',fill_opacity:1,color:'#00ff00' },
         { id:'blue',kind:'rect',x:.2,y:.15,w:.3,h:.2,fill:true,fill_color:'#0000ff',fill_opacity:1,color:'#0000ff' },
@@ -75,6 +76,10 @@ try {
         { id:'furniture',kind:'furniture',x:.6,y:.4,w:.2,h:.15,symbol:'sofa' },
         { id:'image',kind:'image',x:.65,y:.7,w:.15,h:.1,asset_id:'a'.repeat(64),flip_h:true,opacity:.8 },
       ] }, { id:'other',title:'Other',coordinate_version:1,rooms:[],decor:[] }];
+      for (const shape of cfg.spaces[0].decor) {
+        for (const key of ['x','y','w','h','x1','y1','x2','y2'])
+          if (typeof shape[key]==='number') shape[key]*=fixtureScale;
+      }
       cfg.markers=[]; return cfg;
     });
     await window.__hpTest.switchSpace('order');
@@ -168,12 +173,15 @@ try {
   check('order.valid_field_then_front',(await state()).ids.at(-1),'blue');
 
   for (const id of ['red','line','ellipse','text','furniture','image']) {
-    // For a line the midpoint is on the painted stroke; all others have a body.
-    await open(id,.8,.8);
+    // The top-left corner of red stays exposed when blue is in front.
+    const position=id==='red'?.1:.8;
+    await open(id,position,position);
     const before=await state();
+    check(`order.copy_targets.${id}`,before.selected,id);
     await menu.locator('[data-action="decor-copy"]').click(); await settle();
     const after=await state(), copy=after.decor[after.decor.length-1];
-    check(`order.copy_selected.${id}`,copy.id===after.selected && !before.ids.includes(copy.id));
+    check(`order.copy_selected.${id}`,copy.id===after.selected && !before.ids.includes(copy.id)
+      && copy.kind===before.decor.find(shape=>shape.id===id).kind);
     check(`order.copy_source_unchanged.${id}`,after.decor.find(s=>s.id===id),before.decor.find(s=>s.id===id));
     check(`order.copy_one_history.${id}`,after.history,before.history+1);
     if(id==='image') {
