@@ -1,24 +1,27 @@
 /** #1220: native create/draw over a recording transport. This is not HA durability proof. */
 import assert from 'node:assert/strict';
 import { launch, checkAll, finish } from './serve.mjs';
+import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 import { projectGraphSpace, verifyGraphProjection } from '../test-build/plan-graph.js';
 
-const empty = id => projectGraphSpace({ id, title: id, cell_cm: 5, view_box: [0, 0, 1, 1], rooms: [] },
+const empty = id => projectGraphSpace({ id,title:id,coordinate_version:1,view_box:[0,0,1,1],rooms:[] },
   { version: 1, nodes: [], edges: [], rooms: [], dependencies: [] }).space;
 let server = { model_version: 11, spaces: [empty('initial')], markers: [],
   settings: { filter_seeded: true, known_devices: [], new_device_ids: [] } };
 let revision = 1;
 const writes = [];
 const { page, browser } = await launch({ width: 1280, height: 900 });
+await prepareDesktopControls(page);
 page.setDefaultTimeout(12000);
 const host = page.locator('houseplan-card'), out = {};
 try {
   await page.exposeFunction('writeAuthorityWire', message => {
     if (message.type === 'houseplan/config/get') return { config: structuredClone(server), rev: revision,
-      can_write: true, plan_graph_api: 1, graph_change_api: 2 };
+      can_write: true,plan_graph_api:1,graph_change_api:2,coordinate_api:1 };
     if (message.type === 'houseplan/layout/get') return { layout: {}, rev: 1 };
     if (message.type === 'houseplan/config/set') {
       assert.equal(message.expected_rev, revision, 'each own accepted ACK advances the next CAS');
+      assert.equal(message.coordinate_api,1,'each write uses the advertised unit contract');
       for (const space of message.config.spaces) verifyGraphProjection(space, space.plan_graph);
       writes.push(structuredClone(message)); server = structuredClone(message.config);
       return { ok: true, rev: ++revision, config: structuredClone(server) };

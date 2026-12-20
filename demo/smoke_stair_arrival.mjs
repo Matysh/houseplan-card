@@ -1,7 +1,9 @@
 // #1126: public navigation events; card internals below are read-only oracles.
 import { launch, checkAll, finish, requirePinnedBrowser } from './serve.mjs';
+import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 requirePinnedBrowser('smoke_stair_arrival');
-const { page, browser } = await launch({ width: 1100, height: 850 });
+const { page, browser } = await launch({ width: 1450, height: 920 });
+await prepareDesktopControls(page);
 const out = {};
 const settle = () => page.evaluate(() => window.__hpTest.settled());
 const root = page.locator('#host > houseplan-card');
@@ -11,12 +13,12 @@ try {
   await page.evaluate(async () => {
     const hp = window.__hpTest;
     await hp.setServerConfig(config => {
-      const make = (id, target, kind = 'straight', x = .4) => ({ id, kind, x, y: .4, angle: 25,
-        length: .2, width: .1, radius: .08, direction: kind === 'spiral' ? 'clockwise' : 'forward', target_space_id: target });
+      const make = (id, target, kind = 'straight', x = 2) => ({ id, kind, x, y: 2, angle: 25,
+        length: 1, width: .5, radius: .4, direction: kind === 'spiral' ? 'clockwise' : 'forward', target_space_id: target });
       config.spaces = ['arrival-a', 'arrival-b', 'arrival-c'].map((id, index) => ({
-        id, title: id, cell_cm: 5, rooms: [], walls: [], partitions: [],
+        id,title:id,coordinate_version:1,view_box:[0,0,5,5],rooms:[],walls:[],partitions:[],
         stairs: index === 0 ? [make('go', 'arrival-b')] : index === 1
-          ? [make('back', 'arrival-a'), make('spiral', 'arrival-a', 'spiral', .7), make('other', 'arrival-c', 'straight', .2)] : [],
+          ? [make('back','arrival-a'),make('spiral','arrival-a','spiral',3.5),make('other','arrival-c','straight',1)] : [],
       }));
       return config;
     });

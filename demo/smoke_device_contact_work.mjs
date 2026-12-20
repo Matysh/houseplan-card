@@ -1,14 +1,17 @@
 // #866: 200 actual marker faces, incremental drag and unrelated HA frames.
 import {launch,check,checkAll,finish} from './serve.mjs';
 import {isDeepStrictEqual} from 'node:util';
+import {prepareDesktopControls} from './helpers/desktop-controls.mjs';
 const {page,browser}=await launch({width:1600,height:1100});
+await prepareDesktopControls(page);
 await page.evaluate(async()=>{
   const c=window.__card;
+  const scale=5;
   c.setConfig({...c._config,icon_size:5});
   await window.__hpTest.setServerConfig(cfg=>{
-    cfg.spaces=[{id:c._space,title:'200 contacts',view_box:[0,0,1,1],cell_cm:5,rooms:[],walls:[],wall_segments:[],openings:[],
-      partitions:[{id:'work-wall',a:[.03,.025],b:[.97,.025],cm:36}],
-      decor:[{id:'work-decor',kind:'rect',x:.2,y:.2,w:.1,h:.1,color:'#ffffff',fill:true}],
+    cfg.spaces=[{id:c._space,title:'200 contacts',view_box:[0,0,scale,scale],coordinate_version:1,rooms:[],walls:[],wall_segments:[],openings:[],
+      partitions:[{id:'work-wall',a:[.03*scale,.025*scale],b:[.97*scale,.025*scale],cm:36}],
+      decor:[{id:'work-decor',kind:'rect',x:.7*scale,y:.2*scale,w:.1*scale,h:.1*scale,color:'#ffffff',fill:true}],
       settings:{show_borders:true,show_names:false}}];
     cfg.markers=Array.from({length:200},(_,i)=>({id:`work-${i}`,binding:'virtual',space:c._space,icon:'mdi:thermometer',
       display:i%10?'static_icon':'badge',size:20/45,value_badge:{enabled:i%10===0,position:'right',
@@ -18,10 +21,15 @@ await page.evaluate(async()=>{
   c.hass={...c.hass,entities:{...c.hass.entities,...Object.fromEntries(sources.map(id=>[id,{entity_id:id,platform:'demo'}]))},
     states:{...c.hass.states,...Object.fromEntries(sources.map((id,i)=>[id,{entity_id:id,state:i===0?'26%':`${30+i}%`,attributes:{}}]))}};
   await window.__hpTest.setLayout(Object.fromEntries(Array.from({length:200},(_,i)=>[`work-${i}`,{
-    s:c._space,x:.08+(i%20)*.0225,y:.12+Math.floor(i/20)*.07}])));
+    s:c._space,x:(.08+(i%20)*.0225)*scale,y:(.12+Math.floor(i/20)*.07)*scale}])));
   await window.__hpTest.setMode('view');
 });
 const settle=()=>page.evaluate(async()=>{await window.__card.updateComplete;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
+const fit=async()=>{
+  await page.locator('houseplan-card [data-hp="zoom-fit"]').click();
+  await page.waitForFunction(()=>!window.__card._cameraTransition.active);
+  await settle();
+};
 await settle();
 const work=()=>page.evaluate(()=>({render:{...window.__card._deviceContacts.work},scene:{...window.__card._deviceContacts.scene.work},
   size:window.__card._deviceContacts.scene.shapes.size}));
@@ -45,7 +53,8 @@ const value=await work();
 checkAll({sameMetricValueActuallyPainted:await page.locator('houseplan-card .value-badge').first().innerText()==='27%',
   sameMetricValueNoIndexBuild:value.render.rebuilds===ticks.render.rebuilds,
   sameMetricValueKeepsGroupInk:await page.locator('houseplan-card .device-contact-contour.grouped').count()>=10});
-await page.evaluate(()=>window.__hpTest.setMode('devices'));await settle();const dragBase=await work();
+await page.waitForFunction(()=>window.__card._canEdit&&!window.__card._modeTransitionBusy);
+await page.evaluate(()=>window.__hpTest.setMode('devices'));await fit();const dragBase=await work();
 const point=await page.evaluate(()=>{const c=window.__card,r=c.renderRoot.querySelector('[data-id="work-199"] .device-core').getBoundingClientRect();
   return{x:r.x+r.width/2,y:r.y+r.height/2,layout:structuredClone(c._layout)};});
 await page.mouse.move(point.x,point.y);await page.mouse.down();
@@ -65,8 +74,20 @@ check('cancel-keeps-all-200-positions',isDeepStrictEqual(await page.evaluate(()=
 // a same-turn programmatic .click() is deliberately consumed by that guard.
 await page.locator('houseplan-card [data-hp="mode-tab"][data-mode="decor"]').click();
 await page.waitForFunction(()=>window.__card.renderRoot.querySelector('ha-card')?.dataset.hpMode==='decor');
+await fit();
+const decorPoint=await page.locator('houseplan-card [data-hp="decor"][data-id="work-decor"]').evaluate(node=>{
+  const b=node.getBBox(),p=new DOMPoint(b.x+b.width/2,b.y+b.height/2).matrixTransform(node.getScreenCTM());
+  return {x:p.x,y:p.y};
+});
+await page.mouse.click(decorPoint.x,decorPoint.y);
+await page.waitForFunction(()=>window.__card._dtSel?.id==='work-decor',null,{timeout:5000}).catch(async error=>{
+  console.log('decor hit',decorPoint,await page.evaluate(({x,y})=>{
+    const c=window.__card;
+    return {hit:c.renderRoot.elementFromPoint(x,y)?.outerHTML.slice(0,200),selection:c._decorSel,tool:c._decorTool,
+      mode:c._mode,ready:!c._modeTransitionBusy};
+  },decorPoint));throw error;
+});
 await settle();
-await page.locator('houseplan-card [data-hp="decor"][data-id="work-decor"]').click();await settle();
 const decor=await page.evaluate(async()=>{
   const c=window.__card, frame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   const before={walls:c._floorCacheBuilds.wallUnion,contacts:c._deviceContacts.work.rebuilds,

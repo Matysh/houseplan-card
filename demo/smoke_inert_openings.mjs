@@ -1,7 +1,10 @@
 import { launch, checkAll, finish } from './serve.mjs';
 import { currentGraphFixture } from './helpers/graph-fixture.mjs';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
+import { openingHitPoint } from './helpers/opening-hit.mjs';
+import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 
-const fixture = (locked = false) => currentGraphFixture({
+const fixture = (locked = false) => projectViewPlanPair(currentGraphFixture({
   spaces: [{
     id: 'f1', title: 'Inert door', cell_cm: 5, settings: { show_borders: true },
     rooms: [{ id: 'r1', poly: [[.1, .1], [.9, .1], [.9, .85], [.1, .85]], wall_thickness_cm: 15 }],
@@ -11,8 +14,9 @@ const fixture = (locked = false) => currentGraphFixture({
     }],
   }],
   markers: [], settings: { filter_seeded: true },
-});
+}), {}).config;
 const { page, browser } = await launch({ width: 1500, height: 860 });
+await prepareDesktopControls(page);
 const res = await page.evaluate(async ({ unlocked, locked }) => {
   const out = {};
   const c = window.__card;
@@ -49,14 +53,21 @@ const res = await page.evaluate(async ({ unlocked, locked }) => {
   return out;
 }, { unlocked: fixture(), locked: fixture(true) });
 const opening = page.locator('houseplan-card [data-id="op1"] .op-hit');
-await opening.click();
+await page.evaluate(async () => {
+  window.__card._fitAll(); // Fixture framing; the opening actions below use real pointer events.
+  await window.__hpTest.settled();
+});
+await page.waitForFunction(() => !window.__card._cameraTransition.active);
+const click = await openingHitPoint(opening);
+await page.mouse.click(click.x, click.y);
 await page.evaluate(() => window.__hpTest.settled());
 res.planSingleClickSelects = await page.evaluate(() => {
   const card = window.__card;
   const selection = card._editorRuntime.properties.identity;
   return selection?.kind === 'opening' && selection.objectId === 'op1' && !card._openingDialog;
 });
-await opening.dblclick();
+const edit = await openingHitPoint(opening);
+await page.mouse.dblclick(edit.x, edit.y);
 await page.evaluate(() => window.__hpTest.settled());
 res.planDoubleClickEdits = await page.evaluate(() => window.__card._openingDialog?.id === 'op1');
 // значения зафиксированы прогоном на v1.43.1 и сверены с кодом (audit T1)

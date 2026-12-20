@@ -16,7 +16,8 @@ const results = [];
 try {
   await page.evaluate(async () => {
     await window.__hpTest.setServerConfig(config => ({ ...config, markers: [], settings: { ...config.settings, bg_mode: 'static', bg_color: '#ffffff' },
-      spaces: [{ id: 'grid', title: 'Grid', cell_cm: 5, view_box: [0, 0, 1, 1], rooms: [], wall_segments: [], settings: { bg_mode: 'static', bg_color: '#ffffff' } }] }));
+      spaces: [{ id:'grid',title:'Grid',coordinate_version:1,view_box:[0,0,5,5],rooms:[],wall_segments:[],
+        settings:{bg_mode:'static',bg_color:'#ffffff'} }] }));
   });
   for (const mode of ['plan', 'devices', 'decor']) {
     await page.evaluate(async mode => { await window.__hpTest.setMode(mode); }, mode);
