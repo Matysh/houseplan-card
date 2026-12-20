@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 46644,
+  "revision": 46645,
   "nextTicket": 1089,
-  "nextFence": 1088,
+  "nextFence": 1089,
   "tasks": {
     "934": {
       "issue": 934,
@@ -7517,7 +7517,7 @@
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1088,
-      "queued": true,
+      "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797760298557,
       "reviewEntry": 2,
@@ -8565,10 +8565,18 @@
       "runId": 50609498990
     }
   },
-  "waiting": [
-    1858
-  ],
-  "active": null,
+  "waiting": [],
+  "active": {
+    "issue": 1858,
+    "worker": "github-coordinator",
+    "token": "1088:github:50610012200:1:tick:2:admit",
+    "fence": 1088,
+    "materialSha": "bb7abb226f8c69831b8a9f98368a2a4b63a7122e",
+    "expectedBase": null,
+    "phase": "sync",
+    "admittedAt": 1797760440460,
+    "expiresAt": 1797760740460
+  },
   "events": {
     "github:50604443271:1:label:spec-request": {
       "digest": "2bd1aae0d97de4f48fee09a111790cd1f1f2033df15016712b5547e9654e9a2a",
@@ -8799,6 +8807,30 @@
         "track": "ask",
         "layer": "product",
         "materialSha": "bb7abb226f8c69831b8a9f98368a2a4b63a7122e",
+        "evidence": {
+          "id": "20261220T093029648-0f1af8c4",
+          "name": "Тесты для задачи #1858 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1858-coordinate-admission/.git/process-next/runs/20261220T093029648-0f1af8c4/report.json",
+          "materialSha": "0ff68b721e8243e15ffeeb8aa0dfac936c9af52c",
+          "status": "passed",
+          "finishedAt": "2026-12-20T09:35:29.478Z",
+          "execution": "wsl",
+          "failures": []
+        }
+      }
+    },
+    "github:50610012200:1:tick:2:admit": {
+      "digest": "fb218aacd571790a5de8417d9075b93b1eb6dc3f41b806426963374b586ce503",
+      "issue": 1858,
+      "message": {
+        "kind": "admitted",
+        "issue": 1858,
+        "at": 1797760440460,
+        "entry": 2,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "bb7abb226f8c69831b8a9f98368a2a4b63a7122e",
+        "phase": "sync",
         "evidence": {
           "id": "20261220T093029648-0f1af8c4",
           "name": "Тесты для задачи #1858 (перед ревью)",
