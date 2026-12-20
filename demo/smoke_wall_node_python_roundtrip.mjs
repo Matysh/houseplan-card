@@ -7,11 +7,13 @@ import { dirname, resolve } from 'node:path';
 import { launch, check, finish } from './serve.mjs';
 import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
 import { structuralWallNodes } from '../test-build/wall-node-move.js';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
+import { canonicalizeConfigGeometry } from '../test-build/coordinate-canonicalization.js';
 
 const clone = value => structuredClone(value);
 const square = [[.05, .05], [.95, .05], [.95, .95], [.05, .95]];
 const backup = process.env.HP_NODE_ORDER_BACKUP;
-const initial = backup ? (() => {
+const archived = backup ? (() => {
   const data = JSON.parse(readFileSync(backup, 'utf8'));
   assert.equal(data.kind, 'space');
   return { ...data.payload.config, model_version: data.model_version };
@@ -22,6 +24,7 @@ const initial = backup ? (() => {
   wall_segments: square.map((a, i) => ({ id: `contour-${i}`, a, b: square[(i + 1) % square.length], cm: 20 })),
   partitions: [{ id: 'wall', a: [.2, .35], b: [.7, .35], cm: 20 }],
 }], markers: [] }).config;
+const initial=canonicalizeConfigGeometry(projectViewPlanPair(archived,{}).config);
 initial.settings = { ...initial.settings, filter_seeded: true, known_devices: [], new_device_ids: [] };
 const floor = initial.spaces[0], nodes = structuralWallNodes(floor);
 const lone = (point, id) => nodes.some(n => n.valence === 1 && n.walls[0].id === id
@@ -40,7 +43,7 @@ try {
   await page.addStyleTag({ content: '#host{width:100%;padding:0;margin:0}' });
   await page.exposeFunction('pythonNodeWire', async message => {
     if (message.type === 'houseplan/config/get') return { config: clone(server), rev: revision,
-      can_write: true, wall_node_move_api: 1, wall_node_delete_api: 1, plan_graph_api: 1 };
+      can_write: true, wall_node_move_api: 1, wall_node_delete_api: 1, plan_graph_api: 1, coordinate_api: 1 };
     if (message.type === 'houseplan/layout/get') return { layout: {}, rev: 1 };
     if (message.type === 'houseplan/config/set') throw Error('node gestures must not fall through to a body/config write');
     if (message.type !== 'houseplan/wall/node_move') return null;
