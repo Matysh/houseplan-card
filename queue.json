@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48111,
+  "revision": 48112,
   "nextTicket": 1119,
   "nextFence": 1119,
   "tasks": {
@@ -7618,7 +7618,7 @@
       "ownerDecision": null,
       "ticket": 1118,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797782535582,
       "reviewEntry": 3,
       "patchId": "dc647905f8de89c9b052e0d1d0951ba5dcf7210b",
@@ -7632,12 +7632,12 @@
         "demo/smoke_opening_light_transparent.mjs"
       ],
       "s6": {
-        "id": "20261220T154428556-7b3a75a7",
+        "id": "20261220T161750980-bf446c3f",
         "name": "Тесты для задачи #1875 (перед ревью)",
-        "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T154428556-7b3a75a7/report.json",
-        "materialSha": "d373ec71fe1dfd2d21b5a0132bbe0fdc7492387b",
+        "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T161750980-bf446c3f/report.json",
+        "materialSha": "e760f083ca7cc01b9bf56a1ae79b4cd2597c01b9",
         "status": "passed",
-        "finishedAt": "2026-12-20T15:46:19.839Z",
+        "finishedAt": "2026-12-20T16:19:51.458Z",
         "execution": "wsl",
         "failures": []
       },
@@ -7651,10 +7651,6 @@
         "entry": 2,
         "requestId": "review:1875:2:5e3d076f834ee0276f545102cd6e0c177f9fec3b:8487a990dfd901586f5d4721bf8433e7e682b354",
         "transitionConfirmed": true
-      },
-      "reviewCorrection": {
-        "requestId": "review:1875:2:5e3d076f834ee0276f545102cd6e0c177f9fec3b:8487a990dfd901586f5d4721bf8433e7e682b354",
-        "at": 1797781859096
       }
     },
     "1876": {
@@ -8938,9 +8934,9 @@
     "fence": 1118,
     "materialSha": "e760f083ca7cc01b9bf56a1ae79b4cd2597c01b9",
     "expectedBase": "fb507c6bd8cebc67b576bd192a11846ca42551a3",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797783425804,
-    "expiresAt": 1797783834884,
+    "expiresAt": 1797787192506,
     "patchId": "dc647905f8de89c9b052e0d1d0951ba5dcf7210b"
   },
   "events": {
@@ -9316,6 +9312,35 @@
           "failures": []
         },
         "delivered": true
+      }
+    },
+    "finish:6b0c693b-7c06-4825-afab-dd5d2cfb014e:finish:2:s6-complete": {
+      "digest": "fcbc3365d9891d049b1c49987d4f722764d3d758fcc2c5671992545c3a12388e",
+      "issue": 1875,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1875,
+        "at": 1797783592506,
+        "entry": 3,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "e760f083ca7cc01b9bf56a1ae79b4cd2597c01b9",
+        "phase": "review",
+        "evidence": {
+          "id": "20261220T161750980-bf446c3f",
+          "name": "Тесты для задачи #1875 (перед ревью)",
+          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T161750980-bf446c3f/report.json",
+          "materialSha": "e760f083ca7cc01b9bf56a1ae79b4cd2597c01b9",
+          "status": "passed",
+          "finishedAt": "2026-12-20T16:19:51.458Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": true,
+        "reviewChanges": "### Исправления по предыдущему ревью\n\n- Сцена порядка декора сохраняет исходные физические размеры; копирование дополнительно доказывает, что выбран именно проверяемый объект нужного типа. У красного прямоугольника берём открытый угол, а не точку под синим.\n- В сценарии владения предпросмотром множитель переименован в `fixtureScale`; размеры и утверждения не изменились.\n- У съёмки редких состояний восстановлен вход в редактор на телефоне через текущее меню действий вместо удалённых селекторов. Селектор не обходит штатную обработку ввода. Эталоны не менялись.\n\n### Проверки и ограничения\n\nВ локальном WSL прошли все четыре смока, использующие `first-space.mjs`: `smoke_first_space_converter`, `smoke_first_space_floor_import`, `smoke_first_space_large_plan`, `smoke_new_space_name`. Также прошли `smoke_decor_order` и `smoke_decor_preview_ownership`. Пятый потребитель — съёмка `capture_ui_kit_transients`: обе темы проверены на ширинах 390, 1024 и 1280. Телефон и широкая тёмная тема — на исправленном меню; широкая светлая тема — на прямой вкладке, где изменённая ветка меню не используется. Пересъёмка не означает принятия эталонов.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
