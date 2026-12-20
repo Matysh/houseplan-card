@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47097,
+  "revision": 47098,
   "nextTicket": 1098,
   "nextFence": 1096,
   "tasks": {
@@ -7544,135 +7544,25 @@
     },
     "1870": {
       "issue": 1870,
+      "branch": "codex/1870-stable-config-fixtures",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1870-stable-config-fixtures",
-      "materialSha": "c3a138bc1f4175d9fe616c92540b383d82df4af2",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1095,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797773773929,
-      "reviewEntry": 1,
-      "patchId": "03c1f22312c52730fd264f714ee9e94d9660fbd3",
-      "changedFiles": [
-        "demo/smoke_canvas_frame.mjs",
-        "demo/smoke_config_authority.mjs",
-        "demo/smoke_config_lifecycle.mjs",
-        "demo/smoke_config_reload_race.mjs"
-      ],
-      "s6": {
-        "id": "20261220T133702725-bf246c22",
-        "name": "Тесты для задачи #1870 (перед ревью)",
-        "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T133702725-bf246c22/report.json",
-        "materialSha": "c3a138bc1f4175d9fe616c92540b383d82df4af2",
-        "status": "passed",
-        "finishedAt": "2026-12-20T13:38:35.913Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "be649c9c74dbbc513a84102fde3a2b27e65c9859",
+      "mergedSha": "c3a138bc1f4175d9fe616c92540b383d82df4af2",
+      "mergedAt": 1797774280949,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1870:1:03c1f22312c52730fd264f714ee9e94d9660fbd3:be649c9c74dbbc513a84102fde3a2b27e65c9859",
-      "reviewMaterial": {
-        "materialSha": "c3a138bc1f4175d9fe616c92540b383d82df4af2",
-        "expectedBase": "be649c9c74dbbc513a84102fde3a2b27e65c9859",
-        "patchId": "03c1f22312c52730fd264f714ee9e94d9660fbd3"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1870:1:03c1f22312c52730fd264f714ee9e94d9660fbd3:be649c9c74dbbc513a84102fde3a2b27e65c9859",
-        "eventId": "github:50632345035:1:tick:0:review-retry",
-        "at": 1797773942849,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1870,
-        "requestId": "review:1870:1:03c1f22312c52730fd264f714ee9e94d9660fbd3:be649c9c74dbbc513a84102fde3a2b27e65c9859",
-        "kind": "code",
-        "base": "be649c9c74dbbc513a84102fde3a2b27e65c9859",
-        "materialSha": "c3a138bc1f4175d9fe616c92540b383d82df4af2",
-        "patchId": "03c1f22312c52730fd264f714ee9e94d9660fbd3",
-        "workflowRunId": 50632379213,
-        "workflowRunAttempt": 1,
-        "materialDigest": "d7850de951e9732bc1b56eae3a01377977e535087ec09775263f74f30110cdef",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Принимаю. Правка затрагивает только данные и оракулы четырёх smoke-сценариев. Продуктовый код, контракт полномочий и логика ревизий не меняются. Каждая правка приводит подставные данные к текущему контракту координат, которому уже следует основной демо-фикстур. Проверки гонок, полномочий и рамки при этом не ослаблены. Новый оракул масштаба в `smoke_config_lifecycle` согласуется с адаптером legacy-координат. Парные визуальные сравнения старого и нового форматов сохранены. Блокеров нет. Набор S6 «Тесты для задачи #1870 (перед ревью)» на `c3a138bc` прошёл без отказов.",
-          "understanding": "Проблема. После введения защиты записи координат (`coordinate_api`) клиент открывает запись только при определённом условии. Его проверяет `PlanHost.acceptCoordinateEvidence` (`src/ha-plan-host.ts:120-133`). Ответ `config/get` должен содержать `coordinate_api: 1`, а все пространства должны нести текущие метаданные (`coordinate_version: 1`). Иначе статус становится `update-integration` или `incompatible-plan`, и `assertCoordinateWrite` бросает `context-changed`.\n\nДо правки:\n- Вручную подменённые ответы в `smoke_config_authority` и `smoke_config_reload_race` не передавали `coordinate_api`. Сценарии останавливались на предохранителе раньше нужных проверок гонки.\n- Синтетические пространства в `smoke_canvas_frame` не имели `coordinate_version`. Поэтому `validatedSourceCoordinateFactor` применял к ним legacy-коэффициент 5, а оракулы рамки (60/880, 5060) рассчитаны на коэффициент 1.\n- `smoke_config_lifecycle` проверял сырые атрибуты SVG legacy-кадра (y=450, stroke=2, font=30). Сейчас `viewSpace` (`src/view-source-coordinates.ts:76-117`) переводит legacy-геометрию в текущие единицы с умножением на коэффициент ячейки.\n\nПосле правки:\n- В моки добавлено `coordinate_api: 1`, как в реальном `fixture-state.js:60-61` при `coordinateApi:1` (`demo/srv/demo.html:127`). Конфиги в этих сценариях получены из демо-фикстура, где пространства уже текущие (`demo.html:120`). Значит, свидетельство совместимости действительно становится `compatible`.\n- В `smoke_canvas_frame` пространства объявлены `coordinate_version: 1`, и данные стали соответствовать своим геометрическим оракулам.\n- В `smoke_config_lifecycle` ожидаемые значения домножены на `cell_cm` пространства `f1` из самого фикстура. Сам фикстур не менялся.\n\nРазобранные пути: `acceptCoordinateEvidence` → `coordinatesWritable` → `assertCoordinateWrite`; `validatedSourceCoordinateFactor` и `centimetresPerCell` (`src/physical-coordinates.ts`); `viewSpace` и `scaleDecor`; обработчик `config/get` демо-фикстура.",
-          "analysis": [
-            {
-              "topic": "Моки `coordinate_api` в authority и reload_race",
-              "assessment": "Правка корректна и минимальна. Мок теперь возвращает то же поле, что и реальный демо-сервер, а предохранитель записи не обходится. Сценарии гонок, отсечения устаревших ответов и смены HA-контекста проверяют прежнее поведение. Совместимость определяется полной проверкой `hasCurrentCoordinateMetadata` всех пространств. Конфиги в этих моках получены через `copy(server)`, `clone(card._serverCfg)` или `config(...)` из демо-фикстура, где пространства уже имеют `coordinate_version:1, cell_cm:1`. Поэтому одного добавленного поля достаточно. Тесты совместимости старых форматов (`smoke_legacy_coordinates_readonly`) не затронуты.",
-              "evidence": "`src/ha-plan-host.ts:120-133`; `demo/srv/fixture-state.js:60-61`; `demo/srv/demo.html:120,127`; `demo/smoke_config_authority.mjs:107,151`; `demo/smoke_config_reload_race.mjs:80-320`. Строка `authority.mjs:22` (`{ ...response, can_write: true }`) и раньше передавала `coordinate_api` из базового ответа, поэтому правка нужна только для полностью синтетических ответов."
-            },
-            {
-              "topic": "`coordinate_version: 1` в синтетических пространствах `smoke_canvas_frame`",
-              "assessment": "Правка правильная: оракулы файла явно рассчитаны на коэффициент 1. При legacy-коэффициенте 5 из `validatedSourceCoordinateFactor` комната 0.1..0.9 превратилась бы в 500..4500 единиц и не дала бы рамку 60/880. Ожидания не изменены, исправлены только данные. В шаге 02 в `_serverCfg` подставляется полигон 5.1..5.9 в тех же единицах, и с текущей версией координат это согласовано.",
-              "evidence": "`src/physical-coordinates.ts:54-63` (без ключа `coordinate_version` и `cell_cm` → `LEGACY_CELL_CM` = 5); `demo/smoke_canvas_frame.mjs:91-93,121-122,143,159,164` (оракулы 60/880/5060)."
-            },
-            {
-              "topic": "Оракул масштаба в `smoke_config_lifecycle`",
-              "assessment": "Новые ожидания совпадают с фактическим переводом legacy-кадра. Координата: 0.45 × 1000 × 5 = 2250. Толщина `width_cm` 2.4 в текущей сцене: 2.4 × 1000/240 = 10 = 2 × 5. Шрифт `size_cm` 36 → 150 = 30 × 5. Оракул не повторяет формулу рендера, а берёт коэффициент из данных фикстура. Видимые пиксели по-прежнему проверяются в цикле `variants`: старый и новый ответы сравниваются по stroke, font, line, backdrop, room и glow. Это соответствует требованию задачи сохранить парные визуальные проверки и реальную команду toggle. Названия `pixel-identical-*` заменены на `*-in-current-scene-units`, и это честнее: проверка больше не утверждает пиксельную идентичность сырых атрибутов. Слабое место небольшое. Базовые числа 2 и 30 сами зависят от `cell_cm` = 5, а 450 от него не зависит, поэтому «вычисляемость» оракула частичная. Если в фикстуре поменяется `cell_cm`, проверки stroke и font всё равно сломаются. На корректность текущего теста это не влияет.",
-              "evidence": "`demo/smoke_config_lifecycle.mjs:45-51,102-118`; `test/fixtures/config-lifecycle/migration-v1.json:112-180` (f1: `cell_cm: 5`, без `coordinate_version`, `width_cm: 2.4`, `size_cm: 36`); `src/view-source-coordinates.ts:36-45`; `src/physical-coordinates.ts:4-6,16-18`."
-            },
-            {
-              "topic": "Границы задачи",
-              "assessment": "Изменены только четыре smoke-файла. Продуктовый код, фикстуры совместимости (`migration-v1.json`) и проверки полномочий и ревизий не тронуты. Это соответствует ограничению задачи «исправить только данные и независимые оракулы».",
-              "evidence": "`changedFiles` в diff: четыре файла `demo/smoke_*.mjs`."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "`demo/smoke_config_lifecycle.mjs:47-51`: можно выразить ожидания stroke и font напрямую в физических величинах фикстура, без смеси «legacy-значение × cell_cm». Например, `renderUnitsPerCm × width_cm` через независимую константу 1000/240 или просто литералы 2250/10/150 с комментарием о происхождении. Сейчас 2 и 30 уже содержат деление на `cell_cm` = 5, поэтому умножение на `cell_cm` даёт лишь видимость параметризации. Выгода небольшая: оракул станет прозрачнее и не будет ложно казаться устойчивым к смене `cell_cm`. Сделать это можно по желанию, нового раунда пункт не требует."
-          ],
-          "boundaries": "Сам я ничего не запускал: ни smoke-сценарии, ни сборку, ни браузер. Опираюсь на результат S6 «Тесты для задачи #1870 (перед ревью)» (run `20261220T131238118`-последующий `20261220T133702725-bf246c22`, `materialSha` `c3a138bc`, статус passed, отказов нет). Содержимое этого отчёта сверх статуса я не видел. По исходникам на head изучены:\n- предохранитель свидетельства координат в `src/ha-plan-host.ts`;\n- коэффициенты в `src/physical-coordinates.ts`;\n- адаптер `src/view-source-coordinates.ts`;\n- демо-сервер `demo/srv/fixture-state.js` и `demo.html`;\n- фикстур `migration-v1.json`;\n- полностью или в изменённых областях — все четыре файла сценариев.\n\nЧисленные ожидания (2250/10/150, 60/880) я сверил арифметически с формулами источника, а не прогоном."
-        },
-        "usage": {
-          "input_tokens": 24,
-          "cache_creation_input_tokens": 78333,
-          "cache_read_input_tokens": 531506,
-          "output_tokens": 8194,
-          "output_tokens_details": {
-            "thinking_tokens": 2491
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 78333,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nПринимаю. Правка затрагивает только данные и оракулы четырёх smoke-сценариев. Продуктовый код, контракт полномочий и логика ревизий не меняются. Каждая правка приводит подставные данные к текущему контракту координат, которому уже следует основной демо-фикстур. Проверки гонок, полномочий и рамки при этом не ослаблены. Новый оракул масштаба в `smoke_config_lifecycle` согласуется с адаптером legacy-координат. Парные визуальные сравнения старого и нового форматов сохранены. Блокеров нет. Набор S6 «Тесты для задачи #1870 (перед ревью)» на `c3a138bc` прошёл без отказов.\n\n## Понимание решения\n\nПроблема. После введения защиты записи координат (`coordinate_api`) клиент открывает запись только при определённом условии. Его проверяет `PlanHost.acceptCoordinateEvidence` (`src/ha-plan-host.ts:120-133`). Ответ `config/get` должен содержать `coordinate_api: 1`, а все пространства должны нести текущие метаданные (`coordinate_version: 1`). Иначе статус становится `update-integration` или `incompatible-plan`, и `assertCoordinateWrite` бросает `context-changed`.\n\nДо правки:\n- Вручную подменённые ответы в `smoke_config_authority` и `smoke_config_reload_race` не передавали `coordinate_api`. Сценарии останавливались на предохранителе раньше нужных проверок гонки.\n- Синтетические пространства в `smoke_canvas_frame` не имели `coordinate_version`. Поэтому `validatedSourceCoordinateFactor` применял к ним legacy-коэффициент 5, а оракулы рамки (60/880, 5060) рассчитаны на коэффициент 1.\n- `smoke_config_lifecycle` проверял сырые атрибуты SVG legacy-кадра (y=450, stroke=2, font=30). Сейчас `viewSpace` (`src/view-source-coordinates.ts:76-117`) переводит legacy-геометрию в текущие единицы с умножением на коэффициент ячейки.\n\nПосле правки:\n- В моки добавлено `coordinate_api: 1`, как в реальном `fixture-state.js:60-61` при `coordinateApi:1` (`demo/srv/demo.html:127`). Конфиги в этих сценариях получены из демо-фикстура, где пространства уже текущие (`demo.html:120`). Значит, свидетельство совместимости действительно становится `compatible`.\n- В `smoke_canvas_frame` пространства объявлены `coordinate_version: 1`, и данные стали соответствовать своим геометрическим оракулам.\n- В `smoke_config_lifecycle` ожидаемые значения домножены на `cell_cm` пространства `f1` из самого фикстура. Сам фикстур не менялся.\n\nРазобранные пути: `acceptCoordinateEvidence` → `coordinatesWritable` → `assertCoordinateWrite`; `validatedSourceCoordinateFactor` и `centimetresPerCell` (`src/physical-coordinates.ts`); `viewSpace` и `scaleDecor`; обработчик `config/get` демо-фикстура.\n\n## Разбор решения\n\n### Моки `coordinate_api` в authority и reload_race\n\nПравка корректна и минимальна. Мок теперь возвращает то же поле, что и реальный демо-сервер, а предохранитель записи не обходится. Сценарии гонок, отсечения устаревших ответов и смены HA-контекста проверяют прежнее поведение. Совместимость определяется полной проверкой `hasCurrentCoordinateMetadata` всех пространств. Конфиги в этих моках получены через `copy(server)`, `clone(card._serverCfg)` или `config(...)` из демо-фикстура, где пространства уже имеют `coordinate_version:1, cell_cm:1`. Поэтому одного добавленного поля достаточно. Тесты совместимости старых форматов (`smoke_legacy_coordinates_readonly`) не затронуты.\n\nОснование: `src/ha-plan-host.ts:120-133`; `demo/srv/fixture-state.js:60-61`; `demo/srv/demo.html:120,127`; `demo/smoke_config_authority.mjs:107,151`; `demo/smoke_config_reload_race.mjs:80-320`. Строка `authority.mjs:22` (`{ ...response, can_write: true }`) и раньше передавала `coordinate_api` из базового ответа, поэтому правка нужна только для полностью синтетических ответов.\n\n### `coordinate_version: 1` в синтетических пространствах `smoke_canvas_frame`\n\nПравка правильная: оракулы файла явно рассчитаны на коэффициент 1. При legacy-коэффициенте 5 из `validatedSourceCoordinateFactor` комната 0.1..0.9 превратилась бы в 500..4500 единиц и не дала бы рамку 60/880. Ожидания не изменены, исправлены только данные. В шаге 02 в `_serverCfg` подставляется полигон 5.1..5.9 в тех же единицах, и с текущей версией координат это согласовано.\n\nОснование: `src/physical-coordinates.ts:54-63` (без ключа `coordinate_version` и `cell_cm` → `LEGACY_CELL_CM` = 5); `demo/smoke_canvas_frame.mjs:91-93,121-122,143,159,164` (оракулы 60/880/5060).\n\n### Оракул масштаба в `smoke_config_lifecycle`\n\nНовые ожидания совпадают с фактическим переводом legacy-кадра. Координата: 0.45 × 1000 × 5 = 2250. Толщина `width_cm` 2.4 в текущей сцене: 2.4 × 1000/240 = 10 = 2 × 5. Шрифт `size_cm` 36 → 150 = 30 × 5. Оракул не повторяет формулу рендера, а берёт коэффициент из данных фикстура. Видимые пиксели по-прежнему проверяются в цикле `variants`: старый и новый ответы сравниваются по stroke, font, line, backdrop, room и glow. Это соответствует требованию задачи сохранить парные визуальные проверки и реальную команду toggle. Названия `pixel-identical-*` заменены на `*-in-current-scene-units`, и это честнее: проверка больше не утверждает пиксельную идентичность сырых атрибутов. Слабое место небольшое. Базовые числа 2 и 30 сами зависят от `cell_cm` = 5, а 450 от него не зависит, поэтому «вычисляемость» оракула частичная. Если в фикстуре поменяется `cell_cm`, проверки stroke и font всё равно сломаются. На корректность текущего теста это не влияет.\n\nОснование: `demo/smoke_config_lifecycle.mjs:45-51,102-118`; `test/fixtures/config-lifecycle/migration-v1.json:112-180` (f1: `cell_cm: 5`, без `coordinate_version`, `width_cm: 2.4`, `size_cm: 36`); `src/view-source-coordinates.ts:36-45`; `src/physical-coordinates.ts:4-6,16-18`.\n\n### Границы задачи\n\nИзменены только четыре smoke-файла. Продуктовый код, фикстуры совместимости (`migration-v1.json`) и проверки полномочий и ревизий не тронуты. Это соответствует ограничению задачи «исправить только данные и независимые оракулы».\n\nОснование: `changedFiles` в diff: четыре файла `demo/smoke_*.mjs`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- `demo/smoke_config_lifecycle.mjs:47-51`: можно выразить ожидания stroke и font напрямую в физических величинах фикстура, без смеси «legacy-значение × cell_cm». Например, `renderUnitsPerCm × width_cm` через независимую константу 1000/240 или просто литералы 2250/10/150 с комментарием о происхождении. Сейчас 2 и 30 уже содержат деление на `cell_cm` = 5, поэтому умножение на `cell_cm` даёт лишь видимость параметризации. Выгода небольшая: оракул станет прозрачнее и не будет ложно казаться устойчивым к смене `cell_cm`. Сделать это можно по желанию, нового раунда пункт не требует.\n\n## Границы анализа\n\nСам я ничего не запускал: ни smoke-сценарии, ни сборку, ни браузер. Опираюсь на результат S6 «Тесты для задачи #1870 (перед ревью)» (run `20261220T131238118`-последующий `20261220T133702725-bf246c22`, `materialSha` `c3a138bc`, статус passed, отказов нет). Содержимое этого отчёта сверх статуса я не видел. По исходникам на head изучены:\n- предохранитель свидетельства координат в `src/ha-plan-host.ts`;\n- коэффициенты в `src/physical-coordinates.ts`;\n- адаптер `src/view-source-coordinates.ts`;\n- демо-сервер `demo/srv/fixture-state.js` и `demo.html`;\n- фикстур `migration-v1.json`;\n- полностью или в изменённых областях — все четыре файла сценариев.\n\nЧисленные ожидания (2250/10/150, 60/880) я сверил арифметически с формулами источника, а не прогоном.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: be649c9c74dbbc513a84102fde3a2b27e65c9859 → c3a138bc1f4175d9fe616c92540b383d82df4af2\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-20T13:43:25.373Z",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1870,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1870",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "artifactId": 17369305277,
-        "runId": 50632379213,
-        "runAttempt": 1,
-        "completedAt": "2026-12-20T13:43:29Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50632379213",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "be649c9c74dbbc513a84102fde3a2b27e65c9859"
+      "devBuild": {
+        "status": "pending"
       }
     },
     "1871": {
@@ -8653,80 +8543,8 @@
     1869,
     1871
   ],
-  "active": {
-    "issue": 1870,
-    "worker": "finish",
-    "token": "1095:finish:783f881a-0cdb-46b1-b1d6-ca35da9d6eea:finish:1:admit",
-    "fence": 1095,
-    "materialSha": "c3a138bc1f4175d9fe616c92540b383d82df4af2",
-    "expectedBase": "be649c9c74dbbc513a84102fde3a2b27e65c9859",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797773778315,
-    "expiresAt": 1797777873990,
-    "patchId": "03c1f22312c52730fd264f714ee9e94d9660fbd3",
-    "reviewRequest": "review:1870:1:03c1f22312c52730fd264f714ee9e94d9660fbd3:be649c9c74dbbc513a84102fde3a2b27e65c9859"
-  },
+  "active": null,
   "events": {
-    "finish:783f881a-0cdb-46b1-b1d6-ca35da9d6eea:finish:2:synchronized": {
-      "digest": "93a389ed9db711819d20880929d65d2a380373e1f4e3da9a26717a0b500cf365",
-      "issue": 1870
-    },
-    "github:50632093928:1:completions:message:4b0fb684fc02295d4bb6ce203c8861bda39e8763aa7b7ae41c57117e05973d67": {
-      "digest": "9721134f160d9b26470969e6fc475f24280072053a95880e5de1ea5dd02fed79",
-      "issue": 1870
-    },
-    "github:50632093928:1:completions:message:9a13af964b67ebd6e265489079a0fd450d5b27d157546ae1877cb1c590e00d01": {
-      "digest": "4f334a5e3ce52f56fb4d6dced16b4c26f11499a1505665cade103fbaeae20dfb",
-      "issue": 1870
-    },
-    "finish:c2184a92-8a84-4c34-9f63-6eb757367298": {
-      "digest": "46cc78f1dfa88b17965c57f7953f52a201a8b2864c20ee1e8521b8fc58cb7e70",
-      "issue": 1870
-    },
-    "finish:a0a40d51-9e6f-4e41-83cf-8407c3175cab": {
-      "digest": "7b2abaa4c4451a306c5304cce9392aafb0a454a9e826d5f189478f55aec73b19",
-      "issue": 1870
-    },
-    "finish:783f881a-0cdb-46b1-b1d6-ca35da9d6eea:finish:3:s6-label": {
-      "digest": "5053a0f7ec8187c686ada02c0783d2c829b5a157943658110266aec45b0f7224",
-      "issue": 1870
-    },
-    "finish:783f881a-0cdb-46b1-b1d6-ca35da9d6eea:finish:4:review-requested": {
-      "digest": "5c2a53559712bbfc5446805ede3190370ffc49c8ba39a82b73afc68f4b151b39",
-      "issue": 1870
-    },
-    "github:50632345035:1:tick:0:review-retry": {
-      "digest": "077989fc55262b6a494b34ae9d45bd561e8c6099735bb902a490d2242ebb123e",
-      "issue": 1870
-    },
-    "dev-build:50631905487:1:webhook": {
-      "digest": "bc21570f8fd5a6a3cd52014a24d4f8190cff90c68224ef5e74f2df6d2907a8f4",
-      "issue": 1870
-    },
-    "dev-build:50631905487:1:webhook:70a7b2ec-9fbb-49c3-a4d5-773ae692ad6c:delivered": {
-      "digest": "743bbc3ada7249128a40ddddd98865cee821715f458199c876cbf8bb894c173e",
-      "issue": 1870
-    },
-    "github:50632345035:1:completions:message:37004f8cbec191c4e1a69a169de2014ed12a2a36fb994e216eb2ddd0faf192e9": {
-      "digest": "38b999633207c23c000d9e701918ad25576b483cfe4c6a276afd2f9c410c3bdd",
-      "issue": 1870
-    },
-    "github:50632345035:1:completions:message:a384c7d2303e974a019d2ca299f992e0b5bd926c19f88c0a605a4a66819ccd9a": {
-      "digest": "2df6d0c10462c2095ee6749913b8107c6c8ed07c41cc94b33485210f5d72f489",
-      "issue": 1870
-    },
-    "github:50632733168:1:completions:message:79d7d9057bcdca4a1904d14f7ab8ea6286562c6ed86d7fb976a768d0941b88af": {
-      "digest": "045e21818fdf2eac18a67bdd90e5c7ef443e11bd1f19eb3352e56271ada39208",
-      "issue": 1870
-    },
-    "finish:783f881a-0cdb-46b1-b1d6-ca35da9d6eea:finish:8:review-presentation": {
-      "digest": "ab02d113ddff8d02497a0519de6d4973cf983e288acaa0929d783d6be473cee6",
-      "issue": 1870
-    },
-    "finish:783f881a-0cdb-46b1-b1d6-ca35da9d6eea:finish:8:review-complete": {
-      "digest": "a13b0dd92f4f1c225c5ee8cd66a96a429a3f25352292fbfd53202da3e622ef66",
-      "issue": 1870
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8756,35 +8574,6 @@
         "delivered": true
       }
     },
-    "finish:783f881a-0cdb-46b1-b1d6-ca35da9d6eea": {
-      "digest": "984b0724cc76daf16ce6f5de35c15a8ce52e578e81eb94114c134e520ff70457",
-      "issue": 1870,
-      "message": {
-        "kind": "queued",
-        "issue": 1870,
-        "at": 1797773773929,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "c3a138bc1f4175d9fe616c92540b383d82df4af2",
-        "delivered": true
-      }
-    },
-    "finish:783f881a-0cdb-46b1-b1d6-ca35da9d6eea:finish:1:admit": {
-      "digest": "693a4d92644271ae386f67eb2bb63b3b49faeb5b62a846582a11c226575ac59b",
-      "issue": 1870,
-      "message": {
-        "kind": "admitted",
-        "issue": 1870,
-        "at": 1797773778315,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "c3a138bc1f4175d9fe616c92540b383d82df4af2",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
     "finish:d761b171-1427-4997-9fea-8359e3cf508c": {
       "digest": "5b7328c5cb4a24ba41fd62a5b60ea1e67beb2b6288eab713d6c3d2c4026afc3f",
       "issue": 1869,
@@ -8796,37 +8585,6 @@
         "track": "ship",
         "layer": "product",
         "materialSha": "114b9b7f83f8fac70e397c8c877c67511fd84741",
-        "delivered": true
-      }
-    },
-    "finish:783f881a-0cdb-46b1-b1d6-ca35da9d6eea:finish:3:s6-complete": {
-      "digest": "f4862497f30c02728627f9806f7b3c3e8619f83014b6673f94f720169fb29b87",
-      "issue": 1870,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1870,
-        "at": 1797773917188,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "c3a138bc1f4175d9fe616c92540b383d82df4af2",
-        "phase": "review",
-        "evidence": {
-          "id": "20261220T133702725-bf246c22",
-          "name": "Тесты для задачи #1870 (перед ревью)",
-          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T133702725-bf246c22/report.json",
-          "materialSha": "c3a138bc1f4175d9fe616c92540b383d82df4af2",
-          "status": "passed",
-          "finishedAt": "2026-12-20T13:38:35.913Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     },
