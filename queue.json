@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47645,
+  "revision": 47646,
   "nextTicket": 1109,
   "nextFence": 1108,
   "tasks": {
@@ -7921,7 +7921,18 @@
         "docs/release-ledger/v2.1.3/1880.json",
         "src/houseplan-card.ts",
         "src/live-editor.ts"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1797779441287,
+        "entry": 1,
+        "detail": "Поведение: test/live-editor.test.mjs: failed",
+        "eventId": "finish:f8873cfb-4a05-41fd-bfff-838d3d8533f7:finish:3:return:return:1880"
+      }
     },
     "1882": {
       "issue": 1882,
@@ -8886,18 +8897,7 @@
   "waiting": [
     1882
   ],
-  "active": {
-    "issue": 1880,
-    "worker": "finish",
-    "token": "1107:finish:bb95500d-7671-4b64-ba92-175e0851d4b0:finish:1:admit",
-    "fence": 1107,
-    "materialSha": "90d853391b495bdc402bc381002e7c250ee176c5",
-    "expectedBase": "eae589f720d30833bd085b6c163a11bb9c7cf030",
-    "phase": "testing",
-    "admittedAt": 1797779162351,
-    "expiresAt": 1797779723175,
-    "patchId": "0c9534805137cbb887c8f215ac3bfdf35a3aeed5"
-  },
+  "active": null,
   "events": {
     "finish:c1dca420-2cbf-4fb0-a795-a6cc649ace3e:finish:1:synchronized": {
       "digest": "0c8970f9d926a700d7043af0f48f92ca4e79f0f1950618463e3d49a08b9ea8b5",
@@ -9081,6 +9081,10 @@
     },
     "finish:569bb853-eea1-4ac5-b6a7-dc3e69fdbd1e": {
       "digest": "4a536844cfbb43d9d8c90a28a141cc5e3518688f60ab16565bbbfff01de24b70",
+      "issue": 1880
+    },
+    "finish:f8873cfb-4a05-41fd-bfff-838d3d8533f7:finish:3:return": {
+      "digest": "eb50d9189389142708adc29faf28f211a2b94b3bde626538f1c5f91b9dd4feea",
       "issue": 1880
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -9323,6 +9327,26 @@
         "materialSha": "fb6aa32ba95ddeb7f8b0de54ad66388458b2c7d5",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:f8873cfb-4a05-41fd-bfff-838d3d8533f7:finish:3:return:return:1880": {
+      "digest": "eb50d9189389142708adc29faf28f211a2b94b3bde626538f1c5f91b9dd4feea",
+      "issue": 1880,
+      "message": {
+        "kind": "return",
+        "issue": 1880,
+        "at": 1797779441287,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1797779441287,
+          "entry": 1,
+          "detail": "Поведение: test/live-editor.test.mjs: failed",
+          "eventId": "finish:f8873cfb-4a05-41fd-bfff-838d3d8533f7:finish:3:return:return:1880"
+        }
       }
     }
   },
