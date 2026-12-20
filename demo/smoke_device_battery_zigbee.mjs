@@ -14,10 +14,10 @@
  */
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { launch, check, checkAll, finish } from './serve.mjs';
-import { batteryColorPixels, batteryGeometry, batteryMdiIcon, installBatteryFixture } from './helpers/device-battery-fixture.mjs';
+import { check, checkAll, finish } from './serve.mjs';
+import { batteryColorPixels, batteryGeometry, batteryMdiIcon, installBatteryFixture, launchBatteryView } from './helpers/device-battery-fixture.mjs';
 
-const { page, browser } = await launch({ width: 1200, height: 900 }, 1);
+const { page, browser } = await launchBatteryView({ width: 1200, height: 900 });
 const artifacts = new URL('../artifacts/device-battery-zigbee/', import.meta.url);
 mkdirSync(artifacts, { recursive: true });
 const out = {};
@@ -25,7 +25,7 @@ try {
   await installBatteryFixture(page);
   await page.evaluate(async () => {
     await window.__hpTest.setLayout(layout => ({ ...layout,
-      d_light1: { s: 'f1', x: 0.6, y: 0.72 }, d_leak: { s: 'f1', x: 0.88, y: 0.72 } }));
+      d_light1:window.__batteryPose(.6,.72), d_leak:window.__batteryPose(.88,.72) }));
     await window.__hpTest.settled();
   });
   await page.evaluate(async () => {
@@ -151,6 +151,7 @@ try {
       };
       const changed = (first, second) => first.some((value, index) => Math.abs(value - second[index]) > 12);
       let ink = 0, covered = 0, coreChanged = 0, exposedRoute = 0;
+      const coreDifferences=[];
       // A rounded caption does not paint its bounding-box corners. Sample its
       // central band, where the actual dark fill/border/text must cover ink.
       const centreY = probe.caption.y + probe.caption.height / 2;
@@ -173,11 +174,14 @@ try {
         for (let dy = -2; dy <= 2; dy++) {
           if (!changed(at(route, x, cy + dy), at(noRoutes, x, cy + dy))) continue;
           if (probe.nativeCore ? [[-2,0],[2,0],[0,-2],[0,2]].every(([dx,d])=>
-            pathContext.isPointInPath(corePath,x+dx,cy+dy+d)) : x < probe.core.right - 5) coreChanged++;
+            pathContext.isPointInPath(corePath,x+dx,cy+dy+d)) : x < probe.core.right - 5) {
+            coreChanged++;
+            coreDifferences.push({x,y:cy+dy,withRoute:at(route,x,cy+dy),without:at(noRoutes,x,cy+dy)});
+          }
           else if (x > probe.core.right + 3) exposedRoute++;
         }
       }
-      return { ink, covered, coreChanged, exposedRoute,
+      return { ink, covered, coreChanged, exposedRoute, coreDifferences:coreDifferences.slice(0,20),
         captionCoversInk: ink >= 3 && covered / ink >= 0.9,
         coreCoversRoute: coreChanged <= 2 && exposedRoute >= 3 };
     }, { active: active.toString('base64'), captionHidden: captionHidden.toString('base64'),
@@ -196,7 +200,7 @@ try {
     const mode = 'flat';
     await page.evaluate(async () => {
       await window.__hpTest.setVolumetricView(false);
-      await window.__hpTest.setLayout(layout => ({ ...layout, d_leak: { ...layout.d_leak, y: .72 } }));
+      await window.__hpTest.setLayout(layout => ({ ...layout, d_leak: { ...layout.d_leak, y:window.__batteryPose(0,.72).y } }));
       await window.__hpTest.settled();
     });
     for (const [hovered, neighbor, role] of [['d_light1', 'd_leak', 'own'], ['d_leak', 'd_light1', 'neighbour']]) {
@@ -307,7 +311,7 @@ try {
     }
   }
   await page.evaluate(async () => {
-    await window.__hpTest.setLayout(layout => ({ ...layout, d_leak: { ...layout.d_leak, y: .72 } }));
+    await window.__hpTest.setLayout(layout => ({ ...layout, d_leak: { ...layout.d_leak, y:window.__batteryPose(0,.72).y } }));
     await window.__hpTest.settled();
   });
   // #809 AC2: the endpoint lift must not reach other markers in 2.5D. A plug
@@ -318,7 +322,7 @@ try {
     await window.__hpTest.setServerConfig(cfg => ({ ...cfg,
       markers: cfg.markers.map(marker => marker.id === 'd_kettle' ? { id: 'd_kettle', binding: 'device:d_kettle',
         space: 'f1', display: 'badge', value_badge: { enabled: false } } : marker) }));
-    await window.__hpTest.setLayout(layout => ({ ...layout, d_kettle: { s: 'f1', x: 0.15, y: 0.2 } }));
+    await window.__hpTest.setLayout(layout => ({ ...layout, d_kettle:window.__batteryPose(.15,.2) }));
     await window.__hpTest.settled();
   });
   const layers = () => page.evaluate(() => Object.fromEntries(['d_temp', 'd_light1', 'd_leak', 'd_kettle'].map(id => {

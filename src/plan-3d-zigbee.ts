@@ -76,9 +76,14 @@ export class Plan3dZigbeeRoutes {
       axis.divideScalar(distance);
       const horizontal = Math.hypot(axis.x, axis.z);
       const clearance = (radius: number) =>
-        radius ? Math.min(distance * .32, (radius + shaftRadius) / Math.max(horizontal, .01)) : 0;
-      start.addScaledVector(axis, clearance(from.clearance));
-      tip.addScaledVector(axis, -clearance(to.clearance));
+        radius ? (radius + shaftRadius) / Math.max(horizontal, .01) : 0;
+      const startGap = clearance(from.clearance), endGap = clearance(to.clearance);
+      // A fixed fraction of a short link can place its orange shaft inside
+      // an opaque endpoint cap. Rather than crossing a device face or drawing
+      // a reversed arrow between touching cores, omit a route with no gap.
+      if (distance - startGap - endGap <= visualScale) return [];
+      start.addScaledVector(axis, startGap);
+      tip.addScaledVector(axis, -endGap);
       return [{ start, tip, axis, color: contrast ?? link.color, origin: link.origin, target: link.target }];
     });
     if (!segments.length) return this.clear();

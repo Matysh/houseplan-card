@@ -4,10 +4,10 @@
  * a non-battery device, an invalid value and a disabled source must not get one.
  * Public inputs only: HA states/registry and the server config of the #792 fixture.
  */
-import { launch, check, checkAll, finish } from './serve.mjs';
-import { installBatteryFixture, patchBatteryMarker, setBatteryState } from './helpers/device-battery-fixture.mjs';
+import { check, checkAll, finish } from './serve.mjs';
+import { installBatteryFixture, launchBatteryView, patchBatteryMarker, setBatteryState } from './helpers/device-battery-fixture.mjs';
 
-const { page, browser } = await launch({ width: 1200, height: 900 });
+const { page, browser } = await launchBatteryView({ width: 1200, height: 900 });
 const out = {};
 const evidence = {};
 const root = page.locator('#host > houseplan-card');
@@ -105,7 +105,7 @@ try {
     await window.__hpTest.setServerConfig((cfg) => ({ ...cfg, markers: [...cfg.markers,
       { id: 'battery_low', binding: `entity:${id}`, space: 'f1', display: 'badge', value_badge: { enabled: false } },
     ] }));
-    await window.__hpTest.setLayout((layout) => ({ ...layout, battery_low: { s: 'f1', x: 0.55, y: 0.3 } }));
+    await window.__hpTest.setLayout((layout) => ({ ...layout, battery_low:window.__batteryPose(.55,.3) }));
     await window.__hpTest.settled();
   });
   await page.waitForFunction(() => window.__card.shadowRoot
@@ -126,7 +126,7 @@ try {
       ? { id: 'd_kettle', binding: 'device:d_kettle', space: 'f1', display: 'badge',
         value_badge: { enabled: true, source: { kind: 'entity_state', entity_id: id }, position: 'right' } }
       : item) }));
-    await window.__hpTest.setLayout((layout) => ({ ...layout, d_kettle: { s: 'f1', x: 0.25, y: 0.7 } }));
+    await window.__hpTest.setLayout((layout) => ({ ...layout, d_kettle:window.__batteryPose(.25,.7) }));
     await window.__hpTest.settled();
   });
   await page.waitForFunction(() => window.__card.shadowRoot

@@ -1,7 +1,7 @@
 // #945: global → actual device space → marker, through full/static/kiosk/preview.
-import { launch, checkAll, finish } from './serve.mjs';
-import { installBatteryFixture, setBatteryState, patchBatteryMarker } from './helpers/device-battery-fixture.mjs';
-const {page,browser}=await launch({width:1280,height:900});
+import { checkAll, finish } from './serve.mjs';
+import { installBatteryFixture, launchBatteryView, setBatteryState, patchBatteryMarker } from './helpers/device-battery-fixture.mjs';
+const {page,browser}=await launchBatteryView({width:1280,height:900});
 const out={};
 try {
   await installBatteryFixture(page);

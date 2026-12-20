@@ -1,5 +1,13 @@
 /** #792: production-shaped registry/config inputs, no private card writes. */
+import { launch } from '../serve.mjs';
+import { prepareDesktopControls } from './desktop-controls.mjs';
+import { fitVisibleView } from './view-controls.mjs';
+
+export const launchBatteryView = (viewport, context={}) =>
+  launch(viewport,1,[],context,undefined,undefined,'/demo.html?large-coordinate-fixture');
+
 export async function installBatteryFixture(page) {
+  await prepareDesktopControls(page);
   await page.evaluate(async () => {
     const card = window.__card;
     const sources = [
@@ -19,6 +27,8 @@ export async function installBatteryFixture(page) {
     await window.__hpTest.setMode('view');
     await window.__hpTest.setServerConfig(cfg => ({ ...cfg,
       settings: { ...cfg.settings, volumetric_view: false, show_device_battery: true, moon: false },
+      // Keep geometry preferences unchanged while switching projections.
+      spaces:cfg.spaces.map(space=>space.id==='f1' ? {...space,settings:{...space.settings,show_borders:true}} : space),
       markers: [
         ...Object.keys(card.hass.devices).filter(id => !['d_temp', 'd_light1', 'd_leak'].includes(id))
           .map(id => ({ id, binding: `device:${id}`, hidden: true })),
@@ -29,13 +39,19 @@ export async function installBatteryFixture(page) {
         { id: 'd_leak', binding: 'device:d_leak', space: 'f1', display: 'badge', value_badge: { enabled: false } },
       ],
     }));
+    // Fractional fixture landmarks become metres in the physical fixture.
+    // Keep distinct full-size device faces for the passive hit checks.
+    const [x0,y0,w,h]=card._serverCfg.spaces.find(s=>s.id==='f1').view_box;
+    if(w<5||h<5)throw Error('Battery fixture requires a 5 m physical floor');
+    const at=(x,y)=>({s:'f1',x:x0+x*w,y:y0+y*h});
+    window.__batteryPose=at;
     await window.__hpTest.setLayout(layout => ({ ...layout,
-      d_temp: { s: 'f1', x: 0.34, y: 0.34 },
-      d_light1: { s: 'f1', x: 0.7, y: 0.65 },
-      d_leak: { s: 'f1', x: 0.78, y: 0.3 },
+      d_temp:at(.34,.34), d_light1:at(.7,.65), d_leak:at(.78,.3),
     }));
     await window.__hpTest.settled();
   });
+  await fitVisibleView(page);
+  await page.waitForFunction(()=>!window.__card._cameraTransition.active);
   await page.waitForFunction(() => window.__card.shadowRoot
     .querySelector('[data-hp="device"][data-id="d_temp"] .device-battery[data-state="normal"]'));
 }

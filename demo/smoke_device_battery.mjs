@@ -2,10 +2,10 @@
  * D32/56/96 × light/dark and the approved MDI art are also pinned by battery golden boards;
  * route layering has its own raster witness in smoke_device_battery_zigbee.
  */
-import { launch, check, checkAll, finish } from './serve.mjs';
-import { batteryColorPixels, batteryGeometry, batteryInputProbe, batteryMdiIcon, batteryPointerReachedPlan, captureBatteryPointerDown, installBatteryFixture, patchBatteryMarker, setBatteryState } from './helpers/device-battery-fixture.mjs';
+import { check, checkAll, finish } from './serve.mjs';
+import { batteryColorPixels, batteryGeometry, batteryInputProbe, batteryMdiIcon, batteryPointerReachedPlan, captureBatteryPointerDown, installBatteryFixture, launchBatteryView, patchBatteryMarker, setBatteryState } from './helpers/device-battery-fixture.mjs';
 
-const { page, browser } = await launch({ width: 1200, height: 900 }, 1, [], { hasTouch: true });
+const { page, browser } = await launchBatteryView({ width: 1200, height: 900 }, { hasTouch: true });
 const out = {};
 try {
   await installBatteryFixture(page);
@@ -205,7 +205,8 @@ try {
   // LED owns the physical representation; hide its geometry to restore the normal icon.
   await page.evaluate(() => window.__hpTest.setServerConfig(cfg => ({ ...cfg,
     spaces: cfg.spaces.map(space => space.id === 'f1' ? { ...space,
-      led_strips: [{ id: 'battery-led', marker: 'd_light1', active: true, points: [[0.61, 0.7], [0.82, 0.7]] }],
+      led_strips: [{ id: 'battery-led', marker: 'd_light1', active: true,
+        points:[[.61,.7],[.82,.7]].map(p=>{const {x,y}=window.__batteryPose(...p);return [x,y];}) }],
     } : space),
   })));
   await page.waitForFunction(() => window.__card.shadowRoot.querySelector('.led-strip[data-led-strip="battery-led"]'));
@@ -243,6 +244,11 @@ try {
     .querySelector('hp-dialog[data-kind="info"],hp-dialog[data-kind="marker"]'));
 
   const flat = await batteryGeometry(page);
+  const camera = () => page.evaluate(() => {
+    const c=window.__card;
+    return {view:c._viewOr(c._baseVb()),zoom:c._zoom,active:c._cameraTransition.active};
+  });
+  const flatCamera = await camera();
   await page.evaluate(async () => { await window.__hpTest.setVolumetricView(true); });
   const iso = await batteryGeometry(page);
   const isoInput = await batteryInputProbe(page);
@@ -267,9 +273,12 @@ try {
       && Math.abs(iso.battery.y + iso.battery.height / 2 - iso.shell.y - iso.shell.height / 2) <= 0.8;
   }
   await page.evaluate(() => window.__hpTest.setVolumetricView(false));
+  await page.waitForFunction(()=>!window.__card._cameraTransition.active);
+  await page.evaluate(()=>window.__hpTest.settled());
   const flatAgain = await batteryGeometry(page);
   out.viewSwitchDoesNotDriftBattery = Math.abs(flat.battery.x - flatAgain.battery.x) <= 1
     && Math.abs(flat.battery.y - flatAgain.battery.y) <= 1;
+  if(!out.viewSwitchDoesNotDriftBattery)console.log('flat round-trip geometry', {flat,flatAgain,flatCamera,after:await camera()});
 
   // Trusted touch begins on painted battery ink. The plan must still pan.
   await page.setViewportSize({ width: 430, height: 820 });
