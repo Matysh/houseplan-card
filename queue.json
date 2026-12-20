@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 46354,
-  "nextTicket": 1081,
+  "revision": 46355,
+  "nextTicket": 1082,
   "nextFence": 1081,
   "tasks": {
     "934": {
@@ -7472,6 +7472,20 @@
         "status": "published",
         "sourceSha": "4cd5c9e29ffdaebb7b9995811c6525b791151d1d"
       }
+    },
+    "1857": {
+      "issue": 1857,
+      "track": "ship",
+      "layer": "product",
+      "branch": "fix/1857-decor-mutation-guard",
+      "materialSha": "7a1da0a4b13cc004fdd8acdb4faf4c81495b076a",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1081,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797755761883,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8430,7 +8444,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1857
+  ],
   "active": null,
   "events": {
     "github:50602174729:1:label:spec-request": {
@@ -8464,6 +8480,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:16129dd3-bb8c-485c-8300-7288f71a2710": {
+      "digest": "f5bc6895233b6b0b04d007ad376ce47069961c3e3083339a3496438b6e9ba87f",
+      "issue": 1857,
+      "message": {
+        "kind": "queued",
+        "issue": 1857,
+        "at": 1797755761883,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "7a1da0a4b13cc004fdd8acdb4faf4c81495b076a"
       }
     }
   },
