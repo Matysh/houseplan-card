@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 47735,
-  "nextTicket": 1113,
+  "revision": 47736,
+  "nextTicket": 1114,
   "nextFence": 1111,
   "tasks": {
     "934": {
@@ -7736,20 +7736,19 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1877-current-settings-and-save-race-fixtures",
-      "materialSha": "5b9c4d85e811cb2001722ebd70cfa850fb981660",
+      "materialSha": "22a77393cc7814170f67212b758ac1a2a5343b53",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1104,
-      "queued": false,
+      "ticket": 1113,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797776246296,
-      "reviewEntry": 1,
+      "readyAt": 1797780440633,
+      "reviewEntry": 2,
       "patchId": "76df4bd1b2b0d04c05462170e627c132eca29c62",
       "changedFiles": [
         "demo/helpers/settings-space-945-fixture.mjs",
         "demo/smoke_save_race.mjs"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -8923,7 +8922,8 @@
   },
   "waiting": [
     1878,
-    1875
+    1875,
+    1877
   ],
   "active": {
     "issue": 1880,
@@ -9620,6 +9620,19 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:fd9201e8-d962-499a-8947-ccd3a73b3da4": {
+      "digest": "ce8e32203f26b5589a151d4bae998e43dfbb13fa989cc6cecd2a1a4b2512c48f",
+      "issue": 1877,
+      "message": {
+        "kind": "queued",
+        "issue": 1877,
+        "at": 1797780440633,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "22a77393cc7814170f67212b758ac1a2a5343b53"
       }
     }
   },
