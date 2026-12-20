@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47306,
+  "revision": 47307,
   "nextTicket": 1101,
   "nextFence": 1101,
   "tasks": {
@@ -8710,6 +8710,10 @@
       "digest": "dedb7447d75059cf9798d789e9fdfdd4d47173ed621e8b43877dda4a775ce860",
       "issue": 1873
     },
+    "github:50635119715:1:completions:message:03b99e2f247ef844f1b587ebe52b86f520a88d083463b1d84f675a16ec774b17": {
+      "digest": "54bac4992690bedb1bae5d27c9415db1f44ecc43b14dc9b1fa0bcd954a5f80c8",
+      "issue": 1874
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8799,7 +8803,8 @@
           "entry": 1,
           "detail": "Исчерпан бюджет S6. Отчёт: /home/sergey/houseplan-card/.git/process-next/runs/20261220T135852226-43ce9ddc/report.json",
           "eventId": "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:3:return:return:1873"
-        }
+        },
+        "delivered": true
       }
     },
     "github:50635119715:1:tick:0:admit": {
