@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46330,
+  "revision": 46331,
   "nextTicket": 1081,
   "nextFence": 1081,
   "tasks": {
@@ -4752,45 +4752,6 @@
         "sourceSha": "a8bb76b09e5d42d7105913f7c38dfaf48b497945"
       }
     },
-    "1748": {
-      "issue": 1748,
-      "branch": "codex/1748-spatial-door-locks",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "2ad588085d8f31cdc7ea87c1d8950a4d76a5cd68",
-      "mergedSha": "fb162e27571c490af0c804b1277fc59b71e01d28",
-      "mergedAt": 1796853747921,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1748:2:9cfff3f718c26c27c63ba00f485dd59030592c4e:2ad588085d8f31cdc7ea87c1d8950a4d76a5cd68",
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": 23,
-          "cycleMilestone": 23
-        },
-        "milestoneTitle": "2.1.2",
-        "commentCurrent": true,
-        "commentDigest": "edbb4f17485bb9a8438d",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": 23
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "fb162e27571c490af0c804b1277fc59b71e01d28"
-      }
-    },
     "1754": {
       "issue": 1754,
       "branch": "issue/1754-release-return-c04e42715711",
@@ -7508,7 +7469,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "4cd5c9e29ffdaebb7b9995811c6525b791151d1d"
       }
     }
   },
@@ -8477,6 +8439,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:50600970328:1:1856": {
+      "digest": "9b849a904b58c62bdc25c19a36f77e6687fb112b5fcd33a0042b076e64a9283f",
+      "issue": 1856,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1856,
+        "at": 1797754976220,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "4cd5c9e29ffdaebb7b9995811c6525b791151d1d"
       }
     }
   },
