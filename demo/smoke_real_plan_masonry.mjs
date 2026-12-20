@@ -17,6 +17,7 @@
 // внутри кладки.
 import { readFileSync } from 'node:fs';
 import { launch, checkAll, finish } from './serve.mjs';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
 /**
  * Реальные планы, каждый со своим классом дефектов (#285, #286).
@@ -57,8 +58,7 @@ const measure = (space) => page.evaluate((space) => {
   const walls = [...card.renderRoot.querySelectorAll('path[data-hp="wall"]')];
 
   const NORM = 1000;
-  const height = card._spaceH || NORM;
-  const at = (x, y) => new DOMPoint(x * NORM, y * height);
+  const at = (x, y) => new DOMPoint(x * NORM, y * NORM);
   const STEP = 1 / 240;
   // Шаг выборки — четверть шага решётки: мельче любого осмысленного разрыва и
   // достаточно грубо, чтобы прогон оставался быстрым.
@@ -132,16 +132,18 @@ const measure = (space) => page.evaluate((space) => {
 }, space);
 
 for (const plan of PLANS) {
-  const { space } = JSON.parse(readFileSync(
+  const { space: stored } = JSON.parse(readFileSync(
     new URL(`../test/fixtures/${plan.file}`, import.meta.url), 'utf8'));
-  await page.evaluate(async (space) => {
+  const { config }=projectViewPlanPair({
+    spaces: [stored], markers: [], settings: { volumetric_view: false },
+  }, {});
+  const [space]=config.spaces;
+  await page.evaluate(async (config) => {
     // Deliver the persisted floor through the same configuration reload as HA.
     await window.__hpTest.setMode('view');
-    await window.__hpTest.setServerConfig({
-      spaces: [space], markers: [], settings: { volumetric_view: false },
-    });
-    await window.__hpTest.switchSpace(space.id);
-  }, space);
+    await window.__hpTest.setServerConfig(config);
+    await window.__hpTest.switchSpace(config.spaces[0].id);
+  }, config);
   await page.waitForFunction((id) => {
     const card = window.__card;
     return card._space === id && !card._floorPreparation?.pending && !card._floorPassive

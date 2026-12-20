@@ -18,7 +18,8 @@ import { launch, check, finish, watchPage } from './serve.mjs';
 
 // The native-button navigation/keyboard contract below is the wide header.
 // Compact phone/card navigation has its own real-input #997 witness.
-const { page, browser } = await launch({ width: 1180, height: 760 });
+const { page, browser } = await launch({ width: 1180, height: 760 }, 1, [], {},
+  undefined, undefined, '/demo.html?large-coordinate-fixture');
 await page.addStyleTag({ content: '@media(min-width:1100px){#host{width:1060px!important;max-width:none!important;padding:0!important}}' });
 await page.waitForFunction(() => !!window.__card.renderRoot.querySelector('[data-hp="space-tab"]'));
 const out = {};
@@ -404,7 +405,7 @@ const dense = await page.evaluate(async () => {
     space: space.id, area: room.area, room_id: room.id,
   }))];
   const layout = { ...card._layout };
-  ids.forEach((id, index) => { layout[id] = { s: space.id, x: 0.5, y: 0.3 + index * 0.0333 }; });
+  ids.forEach((id, index) => { layout[id] = { s: space.id, x: 2.5, y: 1.5 + index * 0.1665 }; });
   card._layout = layout;
   card._cfgEpoch++;
   card._regSignature = '';

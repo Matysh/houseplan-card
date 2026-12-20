@@ -161,19 +161,22 @@ const res = await page.evaluate(async () => {
   delete c._warmPatch; // private-ok: #762 remove the publication observer
   wrap.style.height = '';
 
-  // AC4: grant admin after adoption; the real editor tab is available before
-  // the authoritative server answer. Its click waits for the lazy runtime.
+  // AC4: admin mutation alone must not grant editing; the authoritative
+  // coordinate reply must open the real tab. In the permission-first order
+  // exercise explicit user intent while the runtime is still held.
   for (const runtimeFirst of [false, true]) {
     await source();
     const permission = gate(), runtime = gate();
     await remount({ permission, runtime, admin: false });
     c.hass = { ...c.hass, user: { ...c.hass.user, is_admin: true } };
     await c.updateComplete;
-    const button = root(c).querySelector('[data-hp="mode-tab"][data-mode="plan"]');
-    out[`ac4-tab-present-${runtimeFirst}`] = !!button && c._pendingNavMode === 'devices';
-    button?.click();
-    if (runtimeFirst) { runtime.resolve(); await frame(); permission.resolve(); }
-    else { permission.resolve(); await frame(); runtime.resolve(); }
+    const planButton = () => root(c).querySelector('[data-hp="mode-tab"][data-mode="plan"]');
+    out[`ac4-tab-withheld-before-authority-${runtimeFirst}`] = !planButton() && c._pendingNavMode === 'devices';
+    if (runtimeFirst) { runtime.resolve(); await frame(); }
+    permission.resolve();
+    await wait(() => !!planButton() && c._coordinateWritesAllowed, 'authoritative coordinates did not open plan editor');
+    planButton().click();
+    if (!runtimeFirst) { await frame(); runtime.resolve(); }
     await sleep(600); await stable(c);
     out[`ac4-user-mode-${runtimeFirst}`] = c._mode === 'plan';
   }

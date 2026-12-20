@@ -53,15 +53,26 @@ const res = await page.evaluate(async ({ longTitle }) => {
     await sleep(350);
   };
   const controls = (c) => sr(c).querySelectorAll('.summary-control').length;
-  /** Per-frame header/stage sizes for ~600 ms after mount. */
+  /** Sample continuously from mount through the first published frames. */
   const sample = async (c) => {
     const frames = [];
     const t1 = performance.now();
     await new Promise((done) => {
       const step = () => {
         const stage = sr(c).querySelector('.stage');
-        if (stage) frames.push({ t: Math.round(performance.now() - t1), hdrH: c._hdrH, stageH: stage.clientHeight, summary: !!c._summary });
-        if (performance.now() - t1 < 600) requestAnimationFrame(step); else done();
+        if (stage) {
+          const root=sr(c), header=root.querySelector('.hdr');
+          const box=stage.getBoundingClientRect();
+          frames.push({ t: Math.round(performance.now() - t1), hdrH: c._hdrH, stageH: stage.clientHeight,
+            actualHeader:Math.round(header?.getBoundingClientRect().height||0), stageTop:Math.round(box.top),
+            summary: !!c._summary, writer:c._canEdit, ready:c._loadOk, coordinates:c._coordinateWritesAllowed,
+            windowState:root.querySelector('ha-card')?.dataset.hpState, inert:stage.inert, boot:c._booting,
+            publishedRooms:stage.querySelectorAll('[data-hp="room"]').length });
+        }
+        const published = frames.filter(f => f.windowState === 'ready' && !f.inert && f.publishedRooms > 0);
+        const elapsed = performance.now() - t1;
+        if (elapsed < 4500 && (elapsed < 600 || published.length < 6)) requestAnimationFrame(step);
+        else done();
       };
       requestAnimationFrame(step);
     });
@@ -86,7 +97,13 @@ const res = await page.evaluate(async ({ longTitle }) => {
   const frames2 = await sample(c2);
   await settle(c2);
   out.warmReplacementFramesSampled = frames2.length > 10;
-  const bad2 = frames2.filter((f) => Math.abs(f.hdrH - finalHdr) > 1 || Math.abs(f.stageH - finalStage) > 2);
+  // The new startup shell intentionally owns an inert, empty stage while
+  // geometry is prepared. Check the first *published plan* without skipping
+  // any ready frame or weakening the actual header/stage tolerances.
+  const presented = frames => frames.filter(f => f.windowState === 'ready' && !f.inert && f.publishedRooms > 0);
+  const published2 = presented(frames2);
+  out.warmReplacementPublishedPlanSampled = published2.length > 0;
+  const bad2 = published2.filter((f) => Math.abs(f.hdrH - finalHdr) > 1 || Math.abs(f.stageH - finalStage) > 2);
   out.warmReplacementHeaderStableFromFirstFrame = bad2.length === 0
     ? true : `final=${finalHdr}/${finalStage}; frame=${JSON.stringify(bad2[0])}`;
   out.warmReplacementNoStageResize = !seen2.includes('stage-resize') ? true : JSON.stringify(seen2);
@@ -104,7 +121,8 @@ const res = await page.evaluate(async ({ longTitle }) => {
   const hdr3 = c3._hdrH;
   const stage3 = sr(c3).querySelector('.stage').clientHeight;
   // The first frame that has a stage already has the final header and stage.
-  const settled3 = frames3.filter((f) => f.stageH > 0);
+  const settled3 = presented(frames3);
+  out.coldKeyPublishedPlanSampled = settled3.length > 0;
   const bad3 = settled3.filter((f) => Math.abs(f.hdrH - hdr3) > 1 || Math.abs(f.stageH - stage3) > 2);
   out.coldKeyHeaderStableFromFirstFrame = bad3.length === 0
     ? true : `final=${hdr3}/${stage3}; frame=${JSON.stringify(bad3[0])} of ${settled3.length}`;

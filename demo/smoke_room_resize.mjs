@@ -305,7 +305,10 @@ sent('corner_clamped.pointermove_sent', await pointer('pointermove', 720, 250, {
 sent('corner_clamped.pointerup_sent', await pointer('pointerup', 720, 250, { cx: 400, cy: 250, pointerId: 79 }));
 await settle();
 const irregular = await roomPoly('irregular');
-check('safe_resize.corner_clamped', Math.abs(irregular[5][0] * 1000 - 625) < 6, true);
+// The inner leg at 650 must retain 30 cm clearance on a 240 cm canvas.
+// The old 1200 cm fixture made 30 cm equal 25, rather than 125, render units.
+check('safe_resize.corner_clamped', Math.abs(irregular[5][0] * 1000 - (650 - 30 * 1000 / 240)) < 6
+  || JSON.stringify({ actualX: irregular[5][0] * 1000, poly:irregular }), true);
 check('safe_resize.corner_topology', irregular.length, 6);
 
 // Exact production preflight is fail-closed before preview/commit.

@@ -139,12 +139,21 @@ const out = await page.evaluate(async () => {
       x: 0.3013, y: 0.4017, w: 0.1, h: 0.05, color: '#889', width: 2 }];
   });
   const off = c._decorList.find((x) => x.id === 'dcOff');
-  c._decorMove = { id: 'dcOff', screen: [at(301.3,401.7).clientX,at(301.3,401.7).clientY], start: c._svgPoint(at(301.3, 401.7)),
+  const decorPointer = (x, y) => {
+    const point = new DOMPoint(x, y).matrixTransform(sr().querySelector('.plan-svg').getScreenCTM());
+    return new PointerEvent('pointermove', { clientX: point.x, clientY: point.y, pointerType: 'mouse' });
+  };
+  // 15 cm is exactly three 5 cm steps; the position must stay off-grid.
+  const decorDelta = 62.5;
+  const start = decorPointer(301.3, 401.7), end = decorPointer(301.3 + decorDelta, 401.7 + decorDelta);
+  c._decorMove = { id: 'dcOff', screen: [start.clientX,start.clientY], start: c._svgPoint(start),
     orig: JSON.parse(JSON.stringify(off)), pid: 9, moved: false };
-  c._decorMoveUpdate(at(351.3, 451.7));
+  c._decorMoveUpdate(end);
   await c.updateComplete;
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   const off2 = c._decorList.find((x) => x.id === 'dcOff');
-  o.decorKeepsOffsetThroughGridMove = Math.abs(off2.x-.3513)<1e-8 && Math.abs(off2.y-.4517)<1e-8;
+  o.decorKeepsOffsetThroughGridMove = (Math.abs(off2.x-.3638)<1e-8 && Math.abs(off2.y-.4642)<1e-8)
+    || JSON.stringify({ moved: [off2.x, off2.y], pitch: c._gridPitch, height: c._decorH, delta: c._svgPoint(end).map((n, i) => n - c._decorMove.start[i]) });
   c._decorMove = null;
   await hp.waitForWrites();
   await hp.setServerConfig((cfg) => {
@@ -215,7 +224,7 @@ const out = await page.evaluate(async () => {
   // Keep the detuned rooms disjoint: noded overlaps can deliberately freeze
   // an unprovable component (covered separately by align-grid's negative).
   const FIX = { spaces: [{
-    id: 'g1', title: 'Grid test', view_box: [0, 0, 1, 1],
+    id: 'g1', title: 'Grid test', coordinate_version: 1, view_box: [0, 0, 1, 1],
     rooms: [
       { id: 'r1', name: 'A', area: 'living_room',
         poly: [[0.2 + D, 0.2], [0.5, 0.2 - D], [0.5 + D, 0.5], [0.2, 0.5]] },
@@ -239,8 +248,8 @@ const out = await page.evaluate(async () => {
   const dlg = c._alignDialog;
   o.alignDialogOpens = !!dlg && !!sr().querySelector('hp-dialog .alignmsg');
   o.alignCountsWhatMoves = !!dlg && dlg.report.moved > 0 && dlg.report.moved <= dlg.report.total;
-  // half a step of 5 cm cells ≈ 2.5 cm; a third of a step is well under that
-  o.alignPromisesASmallShift = !!dlg && dlg.cm > 0 && dlg.cm < 3;
+  // A third of the 1 cm physical grid pitch is at most 0.5 cm after rounding.
+  o.alignPromisesASmallShift = !!dlg && dlg.cm > 0 && dlg.cm <= .5;
   o.alignExplainsSafeUndo = (sr().querySelector('hp-dialog .rhint')?.textContent || '').length > 20;
 
   // capture what the network is told, then run it
@@ -278,15 +287,14 @@ const out = await page.evaluate(async () => {
   c._alignDialog = null;
   await c.updateComplete;
 
-  // ---- 2c) the promise is an UPPER BOUND, in EACH space's own scale -----
-  // AUD-158B1-01: one normalised maximum converted through the first space's
-  // cell size promised 2.5 cm for a vertex that moved 50 cm on the floor above.
+  // ---- 2c) the promise is an UPPER BOUND, with the affected space named ----
+  // The coordinate migration gives both spaces the same physical basis.
+  // Only the upstairs vertex is half a centimetre off the lattice.
   const MULTI = { spaces: [
-    { id: 'm1', title: 'Ground', cell_cm: 5, view_box: [0, 0, 1, 1],
+    { id: 'm1', title: 'Ground', coordinate_version: 1, view_box: [0, 0, 1, 1],
       rooms: [{ id: 'ma', name: 'A', area: 'living_room',
         poly: [[0.1, 0.1], [0.3, 0.1], [0.3, 0.3], [0.1, 0.3]] }] },
-    { id: 'm2', title: 'Attic', cell_cm: 100, view_box: [0, 0, 1, 1],
-      // the ONLY off-grid vertex on the plan, and it is on the 100 cm floor
+    { id: 'm2', title: 'Attic', coordinate_version: 1, view_box: [0, 0, 1, 1],
       rooms: [{ id: 'mb', name: 'B', area: 'kitchen',
         poly: [[0.2 + 1 / GRID_N / 2, 0.2], [0.4, 0.2], [0.4, 0.4], [0.2, 0.4]] }] },
   ], markers: [], settings: {} };
@@ -298,7 +306,7 @@ const out = await page.evaluate(async () => {
   await hp.switchSpace('m1');
   await c._editorRuntime.optimizePlans.open(); await c.updateComplete;
   const md = c._alignDialog;
-  o.alignPromiseUsesTheOwnScaleOfEachSpace = !!md && md.cm >= 50 && md.cm < 51;
+  o.alignPromiseUsesPhysicalUnits = !!md && md.cm >= .5 && md.cm <= .6;
   o.alignPromiseNamesTheSpaceItBelongsTo = !!md && md.where === 'Attic'
     && (sr().querySelector('hp-dialog .body')?.textContent || '').includes('Attic');
   c._alignDialog = null; await c.updateComplete;
@@ -306,7 +314,7 @@ const out = await page.evaluate(async () => {
   // ---- 2d) an angle-only opening fix is offerable (AUD-158B1-02) --------
   // its centre is already on the wall; only the stored angle is wrong, and the
   // batch used to report "nothing to move" while returning a different plan
-  const TURN = { spaces: [{ id: 'a1', title: 'Flat', cell_cm: 5, view_box: [0, 0, 1, 1],
+  const TURN = { spaces: [{ id: 'a1', title: 'Flat', coordinate_version: 1, view_box: [0, 0, 1, 1],
     rooms: [{ id: 'r1', name: 'A', area: 'living_room',
       poly: [[0.2, 0.2], [0.5, 0.2], [0.5, 0.5], [0.2, 0.5]] }],
     walls: [{ key: 'r1-top', a: [0.2, 0.2], b: [0.5, 0.2], cm: 15 }],
