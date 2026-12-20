@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 47452,
-  "nextTicket": 1106,
+  "revision": 47453,
+  "nextTicket": 1107,
   "nextFence": 1103,
   "tasks": {
     "934": {
@@ -7813,6 +7813,20 @@
       "status": "S6-in-progress",
       "readyAt": 1797776718699,
       "reviewEntry": 1
+    },
+    "1879": {
+      "issue": 1879,
+      "track": "ship",
+      "layer": "product",
+      "branch": "codex/1879-physical-mode-endpoint-fixture",
+      "materialSha": "16e2018acb43cbd37530612be5321a74fa705cce",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1106,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797777317896,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8776,7 +8790,8 @@
   "waiting": [
     1873,
     1877,
-    1878
+    1878,
+    1879
   ],
   "active": {
     "issue": 1875,
@@ -9063,6 +9078,19 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:f72f811c-3512-4f05-8ac4-899bd84dc575": {
+      "digest": "a680c332eb3688caa3b81bb6c7e5cbfc7d52300f4ca404c28713af114cdf1509",
+      "issue": 1879,
+      "message": {
+        "kind": "queued",
+        "issue": 1879,
+        "at": 1797777317896,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "16e2018acb43cbd37530612be5321a74fa705cce"
       }
     }
   },
