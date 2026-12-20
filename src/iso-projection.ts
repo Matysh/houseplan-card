@@ -83,8 +83,8 @@ export function isoViewTurn(camera: Readonly<IsoCamera>): number {
 
 
 export const ISO_WALL_HEIGHT = 84;
-// The cutaway represents half of a 280 cm wall. Callers apply gridVisualUnits
-// to these reference-scale units for the current space's centimetres per cell.
+// Reference-scale height for legacy furniture recipes and comparison tests.
+// The rendered space uses sceneWallSectionHeight with its output projection.
 const ISO_SECTION_WALL_HEIGHT = ISO_VIEW_PROFILE.sectionHeightCm * GRID_PITCH / GRID_VISUAL_REFERENCE_CELL_CM;
 /** Physical section height, independent of the furniture recipe reference. */
 export function isoWallSectionHeightCm(space?: {settings?: Record<string, unknown>}): number {
