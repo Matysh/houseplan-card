@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 47094,
-  "nextTicket": 1097,
+  "revision": 47095,
+  "nextTicket": 1098,
   "nextFence": 1096,
   "tasks": {
     "934": {
@@ -7586,6 +7586,20 @@
         "runId": null,
         "runAttempt": null
       }
+    },
+    "1871": {
+      "issue": 1871,
+      "track": "ship",
+      "layer": "product",
+      "branch": "codex/1871-converter-download-fixture",
+      "materialSha": "d10d26b923d23f2693f6427e9660063f23c36e79",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1097,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797774268212,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8547,7 +8561,8 @@
     }
   },
   "waiting": [
-    1869
+    1869,
+    1871
   ],
   "active": {
     "issue": 1870,
@@ -8716,6 +8731,19 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:cb0ab162-90a2-4eb8-8227-34316f5f8dee": {
+      "digest": "0d5d9cef3ad15be27cf26fd441b9e3e9e5e6e0024d771c62012f11819d036ae6",
+      "issue": 1871,
+      "message": {
+        "kind": "queued",
+        "issue": 1871,
+        "at": 1797774268212,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "d10d26b923d23f2693f6427e9660063f23c36e79"
       }
     }
   },
