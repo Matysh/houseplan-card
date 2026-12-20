@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46200,
+  "revision": 46201,
   "nextTicket": 1080,
   "nextFence": 1080,
   "tasks": {
@@ -7475,238 +7475,26 @@
     },
     "1855": {
       "issue": 1855,
+      "branch": "fix/1855-canonical-view-basis",
       "track": "show",
       "layer": "product",
-      "branch": "fix/1855-canonical-view-basis",
-      "materialSha": "2fe2b53c76e06d57c2c9905d37c571a80be13f83",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1079,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797752640364,
-      "reviewEntry": 2,
-      "patchId": "874633e3d2b2c4216f2564bea12b842c6bf99b64",
-      "changedFiles": [
-        "demo/fixtures/device-contact-resize-1517.mjs",
-        "demo/helpers/test-surface-ready.mjs",
-        "demo/smoke_decor_images.mjs",
-        "demo/smoke_device_contact_badges_1517.mjs",
-        "demo/smoke_device_contact_profile_1517.mjs",
-        "demo/smoke_device_contact_resize_1517.mjs",
-        "demo/smoke_floor_geometry_cache.mjs",
-        "demo/smoke_floor_persistent_cache.mjs",
-        "demo/smoke_furniture.mjs",
-        "demo/smoke_furniture_catalog.mjs",
-        "demo/smoke_geometry_history_refusal.mjs",
-        "demo/smoke_grid_scale_invariance.mjs",
-        "demo/smoke_iso_flat_parity.mjs",
-        "demo/smoke_iso_label_bounds.mjs",
-        "demo/smoke_iso_room_hover.mjs",
-        "demo/smoke_isometric_contract.mjs",
-        "demo/smoke_isometric_live_touch.mjs",
-        "demo/smoke_model_asset_editor.mjs",
-        "demo/smoke_partition_openings.mjs",
-        "demo/smoke_plan_3d_low_wall_light.mjs",
-        "demo/smoke_plan_3d_marker_height.mjs",
-        "demo/smoke_plan_3d_shared_low_wall_light.mjs",
-        "demo/smoke_plan_3d_wall_contact_height.mjs",
-        "demo/smoke_plan_rotation.mjs",
-        "demo/smoke_plan_rotation_editors.mjs",
-        "demo/smoke_roof_windows.mjs",
-        "demo/smoke_stairs.mjs",
-        "demo/smoke_startup_floor.mjs",
-        "demo/smoke_swing_door_placement.mjs",
-        "demo/smoke_vacuum_3d_floor.mjs",
-        "demo/smoke_view_edit_permissions.mjs",
-        "demo/smoke_wall_end_align.mjs",
-        "demo/smoke_wall_thickness.mjs",
-        "demo/smoke_wall_thickness_transition.mjs",
-        "demo/smoke_webgl_door_lintel.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/CONFIG-COMPATIBILITY.md",
-        "docs/release-ledger/v2.1.3/1855.json",
-        "process-next/lib/task-selection.mjs",
-        "process-next/test/task-selection.test.mjs",
-        "scripts/config-compatibility-inventory.json",
-        "scripts/coordinate-unit-exceptions.json",
-        "scripts/mutation-registry.mjs",
-        "src/card-plan-3d.ts",
-        "src/demand-space-models.ts",
-        "src/device-contact-card.ts",
-        "src/device-contact-maintenance.ts",
-        "src/floor-cache-compute.ts",
-        "src/floor-cache-key.ts",
-        "src/floor-geometry-frame.ts",
-        "src/furniture-catalog.ts",
-        "src/furniture-placement.ts",
-        "src/glow-scene.ts",
-        "src/houseplan-card.ts",
-        "src/houseplan-editor-runtime.ts",
-        "src/iso-scene-geometry.ts",
-        "src/led-strip-runtime.ts",
-        "src/live-interaction-runtime.ts",
-        "src/opening-features.ts",
-        "src/opening-symbol-placement.ts",
-        "src/pdf/pdf-scene.ts",
-        "src/plan-3d-host.ts",
-        "src/plan-3d-world.ts",
-        "src/render/opening-symbol.ts",
-        "src/roof-window-world.ts",
-        "src/roof-windows.ts",
-        "src/room-fit.ts",
-        "src/space-card.ts",
-        "src/space-geometry.ts",
-        "src/space-render.ts",
-        "src/stairs-editor.ts",
-        "src/stairs-view.ts",
-        "src/stairs-volume.ts",
-        "src/stairs.ts",
-        "src/types.ts",
-        "src/view-source-coordinates.ts",
-        "src/wall-node-preview.ts",
-        "test/canvas.test.mjs",
-        "test/closed-door-light.test.mjs",
-        "test/floor-cache-publication.test.mjs",
-        "test/furniture.test.mjs",
-        "test/glow-scene.test.mjs",
-        "test/golden-matrix.test.mjs",
-        "test/iso-scene-render.test.mjs",
-        "test/iso-stage6.test.mjs",
-        "test/led-strip-runtime.test.mjs",
-        "test/opening-optics.test.mjs",
-        "test/opening-symbol-placement.test.mjs",
-        "test/opening-symbol.test.mjs",
-        "test/pdf-scene.test.mjs",
-        "test/performance-surface-ready.test.mjs",
-        "test/physical-coordinates.test.mjs",
-        "test/plan-3d-cutaway.test.mjs",
-        "test/plan-3d-scale-migration.test.mjs",
-        "test/room-fit.test.mjs",
-        "test/room-floor-paint-local.test.mjs",
-        "test/stairs.test.mjs",
-        "test/view-coordinate-basis.test.mjs",
-        "test/view-frame.test.mjs",
-        "test/writer-fixed-point.test.mjs"
-      ],
-      "s6": {
-        "id": "20261220T074438366-216ea88d",
-        "name": "Тесты для задачи #1855 (перед ревью)",
-        "reportPath": "/home/sergey/hp-1855-view-basis/.git/process-next/runs/20261220T074438366-216ea88d/report.json",
-        "materialSha": "2fe2b53c76e06d57c2c9905d37c571a80be13f83",
-        "status": "passed",
-        "finishedAt": "2026-12-20T07:45:16.144Z",
-        "failures": []
-      },
-      "reviewRound": 2,
-      "notice": {
-        "key": "1:review-findings",
-        "reason": "review-findings",
-        "status": "delivered",
-        "fromStatus": "S7-code-review",
-        "at": 1797751680258,
-        "entry": 1,
-        "requestId": "review:1855:1:4d06b5b8aed4fcda4a65d9a25500affff4c3eafd:e30788086a868ebc8b122237c615ae62875fccac",
-        "transitionConfirmed": true
-      },
+      "status": "S8-merged",
+      "expectedBase": "e30788086a868ebc8b122237c615ae62875fccac",
+      "mergedSha": "2fe2b53c76e06d57c2c9905d37c571a80be13f83",
+      "mergedAt": 1797752983950,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1855:2:874633e3d2b2c4216f2564bea12b842c6bf99b64:e30788086a868ebc8b122237c615ae62875fccac",
-      "reviewMaterial": {
-        "materialSha": "2fe2b53c76e06d57c2c9905d37c571a80be13f83",
-        "expectedBase": "e30788086a868ebc8b122237c615ae62875fccac",
-        "patchId": "874633e3d2b2c4216f2564bea12b842c6bf99b64"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1855:2:874633e3d2b2c4216f2564bea12b842c6bf99b64:e30788086a868ebc8b122237c615ae62875fccac",
-        "eventId": "github:50598030558:1:tick:0:review-retry",
-        "at": 1797752753216,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1855,
-        "requestId": "review:1855:2:874633e3d2b2c4216f2564bea12b842c6bf99b64:e30788086a868ebc8b122237c615ae62875fccac",
-        "kind": "code",
-        "base": "e30788086a868ebc8b122237c615ae62875fccac",
-        "materialSha": "2fe2b53c76e06d57c2c9905d37c571a80be13f83",
-        "patchId": "874633e3d2b2c4216f2564bea12b842c6bf99b64",
-        "workflowRunId": 50598067196,
-        "workflowRunAttempt": 1,
-        "materialDigest": "cf4f20ca6892ae2edab759d81934adb2196da8f8b78990af9b128232b4a18e84",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Работу можно принять. Единственный блокер первого раунда закрыт. Адаптер `viewSpace` теперь масштабирует `open_spans` вместе с комнатами. Поэтому у архивного этажа сохраняется проход между комнатами во Flat, 3D, расчёте света и барьеров, а также в PDF. На этот случай добавлен регрессионный тест, а в smoke-проверку `smoke_grid_scale_invariance` — проверка ширины прохода.\n\nВсе три улучшения прошлого отчёта тоже внесены:\n- поле `_cellCm` удалено из `RoofWindowHost`, и в `src` больше нет ни одного обращения к `_cellCm`;\n- встроенная карточка передаёт в проекцию постоянный замороженный пустой объект раскладки;\n- кадры радара пересчитываются при том же условии, при котором проецируется сцена: `_mode === 'view' && _norm`.\n\nНовых существенных рисков исправления не создали. Общий подход первого раунда остаётся прежним: старый план один раз переводится в v1 на отдельной копии и только для показа, а все потребители считают в каноне. Его стоит сохранить.",
-          "understanding": "Задача #1855 устраняет пятикратное расхождение `iconUnit` между прямой, отложенной и кэшированной моделями. Причина была в необязательном `SpaceModel.viewBasis`: при отсутствии поля подставлялась историческая единица 5 см. Решение переводит архивные (неверсионированные) этажи и раскладку в сантиметровую систему v1 на границе чтения. Это делают `projectViewPlanPair` и `ViewPlanProjection` в `src/view-source-coordinates.ts`. Затем `viewBasis`, `_cellCm` и `_sceneUnitsPerCm` удаляются из отрисовки, а `FLOOR_CACHE_ALGORITHM` повышается, чтобы старые записи IndexedDB пропускались. Для v1 проекция ничего не делает и возвращает те же объекты.\n\nВ первом раунде был найден пропуск `open_spans`. Комнаты увеличивались в `factor` раз, а отрезки виртуальных стен оставались в исходных координатах. `legacyZeroContourLines` не находил их на увеличенных комнатах, а запасной путь `open_to` при непустом `open_spans` отключался, поэтому проход превращался в стену.\n\nВ этом раунде я сверил исправления с отчётом:\n- `viewSpace`, строка 88 текущей версии;\n- поведение `sanitizeOpenSpans` в `src/open-spans.ts`;\n- `legacyZeroContourLines` и `resolveZeroWalls` в `src/zero-walls.ts`;\n- новый тест в `test/view-coordinate-basis.test.mjs`;\n- `RoofWindowHost` в `src/roof-windows.ts`;\n- `_viewPlanPair` в `src/space-card.ts`;\n- выбор кадров радара в `src/houseplan-card.ts` (около строки 15537) и его соответствие условию `_renderLayout` и `_renderCfg` (строки 11054 и 11069).",
-          "analysis": [
-            {
-              "topic": "Блокер раунда 1: `open_spans` в архивном этаже",
-              "assessment": "Устранён. Перед масштабированием отрезки проходят через ту же функцию `sanitizeOpenSpans`, которой пользуется читатель `legacyZeroContourLines`. Поэтому при чтении проецированной копии отбрасываются те же записи, что и при чтении исходника: битые точки и отрезки короче `OPEN_SPAN_MIN_UNITS` в единицах источника. Короткий отрезок после масштабирования ×5 не «оживает», потому что уже отброшен на входе, так что набор проходов совпадает с прежним сырым показом. Лишние поля записей теряются, но потребитель использует только `a` и `b`. Ссылки `rooms[].open_to` — это идентификаторы, а не координаты, поэтому их масштабировать не нужно. Исправление выполнено в том же месте и тем же способом (`edges`), что и для перегородок, без нового механизма. Повторная проекция ничего не меняет: `viewSpace` для v1 возвращает исходный объект.",
-              "evidence": "`src/view-source-coordinates.ts:8,88`; `src/open-spans.ts:52-65`; `src/zero-walls.ts:84-96`. Тест `1855 open spans in a read-only archived floor retain their contour cuts`: в нём есть валидный отрезок, вырожденный отрезок длиной 5e-4 и запись с `a: null`. Тест ожидает контур `[[2500,1250,2500,3750]]` и `transmissive === contour`, проверяет, что исходник не изменился, и что повторная проекция возвращает тот же объект. В smoke-проверку `demo/smoke_grid_scale_invariance.mjs` добавлены смежная комната, `open_spans` и метрика `passageWidth` (≈500 для эталона и детализированного варианта)."
-            },
-            {
-              "topic": "Улучшения раунда 1",
-              "assessment": "Все три внесены, причём минимальными средствами. (1) Поле `_cellCm` удалено из `RoofWindowHost`, и в `src` больше нет обращений к `_cellCm`, так что двойное приведение типа больше не прячет несуществующее поле. (2) В `space-card` используется `static readonly emptyLayout = Object.freeze({})`, поэтому запоминание `ViewPlanProjection` срабатывает при повторных чтениях снимка без раскладки. Заморозка к тому же защищает общий объект от случайной записи. (3) Кадры радара пересчитываются только при условии `this._mode === 'view' && this._norm`. Это то же условие, что и в `_renderLayout` и `_renderCfg`, так что кадры всегда в той же системе координат, что и сцена. Множитель берётся из исходного `_serverCfg`, где этаж ещё не мигрирован, и это правильно.",
-              "evidence": "`src/roof-windows.ts:18-37`; поиск `_cellCm` в `src` ничего не находит; `src/space-card.ts:231-235`; `src/houseplan-card.ts:11054,11069,15533-15539`; `src/view-source-coordinates.ts:150-165`."
-            },
-            {
-              "topic": "Общий подход (подтверждение раунда 1)",
-              "assessment": "Без изменений и по-прежнему уместен. Неполная модель исключается на входе, `SpaceModel` больше не несёт базис, а исходный сценарий с 5000 и 1000 единицами структурно невозможен. Регрессионный тест сравнивает прямую, ленивую и переиспользованную модели по `iconUnit`, позициям маркеров и подложке. Исправление `open_spans` вычисляемый контур кэша не трогает: ключ этажа считается по проецированному `raw`, а повышенная в первом раунде версия алгоритма кэша ещё не выпускалась. Поэтому устаревших записей с неверным контуром от промежуточного материала не возникнет.",
-              "evidence": "`test/view-coordinate-basis.test.mjs`, тест `1855 icon size and device placement agree for direct, lazy and reused floors`; `src/floor-cache-key.ts`; история: 423c622b → 2fe2b53c."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сборку, тесты, smoke-проверки и Validate я не запускал, это соответствует этапу S7. Опираюсь на квитанцию S6 `20261220T074438366-216ea88d` («Тесты для задачи #1855 (перед ревью)», статус passed) для материала `2fe2b53c…`. Из квитанции не видно её состава. Поэтому заявленные исполнителем результаты считаю непроверенными мной: воспроизведение сбоя тестом до исправления, проверку Chromium на ширину прохода и паритет кадров 2D, 3D и встроенной карточки при DPR 1 и 2, а также проверку границ координат. Изменения этого раунда изучены по исходникам: `view-source-coordinates.ts`, `open-spans.ts`, `zero-walls.ts`, `space-card.ts`, `roof-windows.ts`, участок радара в `houseplan-card.ts`, новый unit-тест и правки `smoke_grid_scale_invariance`. Остальная часть diff разобрана в первом раунде, и повторно целиком я её не перечитывал. Серверную миграцию, использованную как эталон, в этом раунде заново не сверял."
-        },
-        "usage": {
-          "input_tokens": 18,
-          "cache_creation_input_tokens": 113967,
-          "cache_read_input_tokens": 784492,
-          "output_tokens": 6380,
-          "output_tokens_details": {
-            "thinking_tokens": 1078
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 113967,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРаботу можно принять. Единственный блокер первого раунда закрыт. Адаптер `viewSpace` теперь масштабирует `open_spans` вместе с комнатами. Поэтому у архивного этажа сохраняется проход между комнатами во Flat, 3D, расчёте света и барьеров, а также в PDF. На этот случай добавлен регрессионный тест, а в smoke-проверку `smoke_grid_scale_invariance` — проверка ширины прохода.\n\nВсе три улучшения прошлого отчёта тоже внесены:\n- поле `_cellCm` удалено из `RoofWindowHost`, и в `src` больше нет ни одного обращения к `_cellCm`;\n- встроенная карточка передаёт в проекцию постоянный замороженный пустой объект раскладки;\n- кадры радара пересчитываются при том же условии, при котором проецируется сцена: `_mode === 'view' && _norm`.\n\nНовых существенных рисков исправления не создали. Общий подход первого раунда остаётся прежним: старый план один раз переводится в v1 на отдельной копии и только для показа, а все потребители считают в каноне. Его стоит сохранить.\n\n## Понимание решения\n\nЗадача #1855 устраняет пятикратное расхождение `iconUnit` между прямой, отложенной и кэшированной моделями. Причина была в необязательном `SpaceModel.viewBasis`: при отсутствии поля подставлялась историческая единица 5 см. Решение переводит архивные (неверсионированные) этажи и раскладку в сантиметровую систему v1 на границе чтения. Это делают `projectViewPlanPair` и `ViewPlanProjection` в `src/view-source-coordinates.ts`. Затем `viewBasis`, `_cellCm` и `_sceneUnitsPerCm` удаляются из отрисовки, а `FLOOR_CACHE_ALGORITHM` повышается, чтобы старые записи IndexedDB пропускались. Для v1 проекция ничего не делает и возвращает те же объекты.\n\nВ первом раунде был найден пропуск `open_spans`. Комнаты увеличивались в `factor` раз, а отрезки виртуальных стен оставались в исходных координатах. `legacyZeroContourLines` не находил их на увеличенных комнатах, а запасной путь `open_to` при непустом `open_spans` отключался, поэтому проход превращался в стену.\n\nВ этом раунде я сверил исправления с отчётом:\n- `viewSpace`, строка 88 текущей версии;\n- поведение `sanitizeOpenSpans` в `src/open-spans.ts`;\n- `legacyZeroContourLines` и `resolveZeroWalls` в `src/zero-walls.ts`;\n- новый тест в `test/view-coordinate-basis.test.mjs`;\n- `RoofWindowHost` в `src/roof-windows.ts`;\n- `_viewPlanPair` в `src/space-card.ts`;\n- выбор кадров радара в `src/houseplan-card.ts` (около строки 15537) и его соответствие условию `_renderLayout` и `_renderCfg` (строки 11054 и 11069).\n\n## Разбор решения\n\n### Блокер раунда 1: `open_spans` в архивном этаже\n\nУстранён. Перед масштабированием отрезки проходят через ту же функцию `sanitizeOpenSpans`, которой пользуется читатель `legacyZeroContourLines`. Поэтому при чтении проецированной копии отбрасываются те же записи, что и при чтении исходника: битые точки и отрезки короче `OPEN_SPAN_MIN_UNITS` в единицах источника. Короткий отрезок после масштабирования ×5 не «оживает», потому что уже отброшен на входе, так что набор проходов совпадает с прежним сырым показом. Лишние поля записей теряются, но потребитель использует только `a` и `b`. Ссылки `rooms[].open_to` — это идентификаторы, а не координаты, поэтому их масштабировать не нужно. Исправление выполнено в том же месте и тем же способом (`edges`), что и для перегородок, без нового механизма. Повторная проекция ничего не меняет: `viewSpace` для v1 возвращает исходный объект.\n\nОснование: `src/view-source-coordinates.ts:8,88`; `src/open-spans.ts:52-65`; `src/zero-walls.ts:84-96`. Тест `1855 open spans in a read-only archived floor retain their contour cuts`: в нём есть валидный отрезок, вырожденный отрезок длиной 5e-4 и запись с `a: null`. Тест ожидает контур `[[2500,1250,2500,3750]]` и `transmissive === contour`, проверяет, что исходник не изменился, и что повторная проекция возвращает тот же объект. В smoke-проверку `demo/smoke_grid_scale_invariance.mjs` добавлены смежная комната, `open_spans` и метрика `passageWidth` (≈500 для эталона и детализированного варианта).\n\n### Улучшения раунда 1\n\nВсе три внесены, причём минимальными средствами. (1) Поле `_cellCm` удалено из `RoofWindowHost`, и в `src` больше нет обращений к `_cellCm`, так что двойное приведение типа больше не прячет несуществующее поле. (2) В `space-card` используется `static readonly emptyLayout = Object.freeze({})`, поэтому запоминание `ViewPlanProjection` срабатывает при повторных чтениях снимка без раскладки. Заморозка к тому же защищает общий объект от случайной записи. (3) Кадры радара пересчитываются только при условии `this._mode === 'view' && this._norm`. Это то же условие, что и в `_renderLayout` и `_renderCfg`, так что кадры всегда в той же системе координат, что и сцена. Множитель берётся из исходного `_serverCfg`, где этаж ещё не мигрирован, и это правильно.\n\nОснование: `src/roof-windows.ts:18-37`; поиск `_cellCm` в `src` ничего не находит; `src/space-card.ts:231-235`; `src/houseplan-card.ts:11054,11069,15533-15539`; `src/view-source-coordinates.ts:150-165`.\n\n### Общий подход (подтверждение раунда 1)\n\nБез изменений и по-прежнему уместен. Неполная модель исключается на входе, `SpaceModel` больше не несёт базис, а исходный сценарий с 5000 и 1000 единицами структурно невозможен. Регрессионный тест сравнивает прямую, ленивую и переиспользованную модели по `iconUnit`, позициям маркеров и подложке. Исправление `open_spans` вычисляемый контур кэша не трогает: ключ этажа считается по проецированному `raw`, а повышенная в первом раунде версия алгоритма кэша ещё не выпускалась. Поэтому устаревших записей с неверным контуром от промежуточного материала не возникнет.\n\nОснование: `test/view-coordinate-basis.test.mjs`, тест `1855 icon size and device placement agree for direct, lazy and reused floors`; `src/floor-cache-key.ts`; история: 423c622b → 2fe2b53c.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСборку, тесты, smoke-проверки и Validate я не запускал, это соответствует этапу S7. Опираюсь на квитанцию S6 `20261220T074438366-216ea88d` («Тесты для задачи #1855 (перед ревью)», статус passed) для материала `2fe2b53c…`. Из квитанции не видно её состава. Поэтому заявленные исполнителем результаты считаю непроверенными мной: воспроизведение сбоя тестом до исправления, проверку Chromium на ширину прохода и паритет кадров 2D, 3D и встроенной карточки при DPR 1 и 2, а также проверку границ координат. Изменения этого раунда изучены по исходникам: `view-source-coordinates.ts`, `open-spans.ts`, `zero-walls.ts`, `space-card.ts`, `roof-windows.ts`, участок радара в `houseplan-card.ts`, новый unit-тест и правки `smoke_grid_scale_invariance`. Остальная часть diff разобрана в первом раунде, и повторно целиком я её не перечитывал. Серверную миграцию, использованную как эталон, в этом раунде заново не сверял.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: e30788086a868ebc8b122237c615ae62875fccac → 2fe2b53c76e06d57c2c9905d37c571a80be13f83\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1855, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n### Цель и результат\n\nView переводит архивные планы и раскладку в сантиметровую систему на границе чтения. Текущая конфигурация сохраняет свою идентичность. Проверки сопоставляют прямой и отложенный расчёты геометрии, восстановление из кэша, View и встроенную карточку.\n\n### Исправления по предыдущему ревью\n\n[Отчёт первого раунда](https://github.com/Matysh/houseplan-card/issues/1855#issuecomment-7882621321). Материал повторной передачи — `2fe2b53c76e06d57c2c9905d37c571a80be13f83`.\n\n- Архивный проход между комнатами. Адаптер проверяет `open_spans` в единицах источника и пересчитывает обе точки вместе с комнатами. Сбой воспроизведён регрессионным тестом до исправления. После исправления проверены контур и проходимость для света, отсутствие записей и повторного пересчёта. Chromium подтвердил ширину прохода и паритет кадров 2D, 3D и встроенной карточки при DPR 1 и 2.\n- Устаревший `RoofWindowHost._cellCm` удалён из контракта хоста. Сборка TypeScript и проверка границ координат прошли.\n- Встроенная карточка без раскладки передаёт стабильный пустой объект в `ViewPlanProjection.read`. Это сохраняет ключ запоминания при повторных чтениях одного снимка. Проверены сборка, расчёты встроенной карточки и паритет её кадров.\n- Кадры радара масштабируются при тех же условиях, что и сцена View. В редакторе рендер получает кадры источника. Прошли адресные тесты радара и преобразования координат.\n\nСверены состав координат с серверными `scale_structure.py`, `scale_extras.py` и `scale_migration.py`. Сервер получает уже разобранный граф, а архивный режим просмотра дополнительно поддерживает отрезки старого формата и связи комнат.\n```\n\n</details>\n",
-        "createdAt": "2026-12-20T07:49:01.130Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1855,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1855",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "### Цель и результат\n\nView переводит архивные планы и раскладку в сантиметровую систему на границе чтения. Текущая конфигурация сохраняет свою идентичность. Проверки сопоставляют прямой и отложенный расчёты геометрии, восстановление из кэша, View и встроенную карточку.\n\n### Исправления по предыдущему ревью\n\n[Отчёт первого раунда](https://github.com/Matysh/houseplan-card/issues/1855#issuecomment-7882621321). Материал повторной передачи — `2fe2b53c76e06d57c2c9905d37c571a80be13f83`.\n\n- Архивный проход между комнатами. Адаптер проверяет `open_spans` в единицах источника и пересчитывает обе точки вместе с комнатами. Сбой воспроизведён регрессионным тестом до исправления. После исправления проверены контур и проходимость для света, отсутствие записей и повторного пересчёта. Chromium подтвердил ширину прохода и паритет кадров 2D, 3D и встроенной карточки при DPR 1 и 2.\n- Устаревший `RoofWindowHost._cellCm` удалён из контракта хоста. Сборка TypeScript и проверка границ координат прошли.\n- Встроенная карточка без раскладки передаёт стабильный пустой объект в `ViewPlanProjection.read`. Это сохраняет ключ запоминания при повторных чтениях одного снимка. Проверены сборка, расчёты встроенной карточки и паритет её кадров.\n- Кадры радара масштабируются при тех же условиях, что и сцена View. В редакторе рендер получает кадры источника. Прошли адресные тесты радара и преобразования координат.\n\nСверены состав координат с серверными `scale_structure.py`, `scale_extras.py` и `scale_migration.py`. Сервер получает уже разобранный граф, а архивный режим просмотра дополнительно поддерживает отрезки старого формата и связи комнат."
-        },
-        "artifactId": 17354911384,
-        "runId": 50598067196,
-        "runAttempt": 1,
-        "completedAt": "2026-12-20T07:49:06Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50598067196",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "e30788086a868ebc8b122237c615ae62875fccac"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1797752979821,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     }
   },
   "ownerDecisions": {},
@@ -8659,19 +8447,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1855,
-    "worker": "finish",
-    "token": "1079:finish:54f78d90-9b33-4118-bacd-7bd6a3ad8587:finish:1:admit",
-    "fence": 1079,
-    "materialSha": "2fe2b53c76e06d57c2c9905d37c571a80be13f83",
-    "expectedBase": "e30788086a868ebc8b122237c615ae62875fccac",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797752644936,
-    "expiresAt": 1797756575435,
-    "patchId": "874633e3d2b2c4216f2564bea12b842c6bf99b64",
-    "reviewRequest": "review:1855:2:874633e3d2b2c4216f2564bea12b842c6bf99b64:e30788086a868ebc8b122237c615ae62875fccac"
-  },
+  "active": null,
   "events": {
     "github:50586237175:1:label:spec-request": {
       "digest": "231ddbdb744831e1a18069d3c2db1e1288c3964f1659f498fbdf01e25951ed45",
@@ -8692,98 +8468,6 @@
     "github:50586794375:1:completions:report:783c7b4837ca14b8184811deda40eb768f58e2cae671dfd7d75821898ffc027a": {
       "digest": "b919269380eedad819dc69f489c125dc223d66170aaef4a27818db57a04c142f",
       "issue": 1856
-    },
-    "finish:ca453fe6-9560-447d-a07d-c17537631e7a:finish:2:synchronized": {
-      "digest": "80c7dae743ec4b04ee0da70385f644aa07142d416f4457b4de0a7e3891e14985",
-      "issue": 1855
-    },
-    "finish:ca453fe6-9560-447d-a07d-c17537631e7a:finish:3:s6-label": {
-      "digest": "e0dea4683ee431e1500029944b8f39a456f19b3f4f8efc276180f8ebe1047b3d",
-      "issue": 1855
-    },
-    "finish:ca453fe6-9560-447d-a07d-c17537631e7a:finish:4:review-requested": {
-      "digest": "fad835a7ff1bbf03e7fa07b3043e39b49f861fa5e16976382b4f306b15456b8f",
-      "issue": 1855
-    },
-    "github:50595609841:1:tick:0:review-retry": {
-      "digest": "0742b1e42cb383dda44a5bca679afaefb9e6781efcec968929e90ba2cd378d02",
-      "issue": 1855
-    },
-    "github:50595609841:1:completions:message:161de5695b0ccf0f3345cf3c65adc2b6eba347334ce246e876cd76c78193a5ff": {
-      "digest": "629f854d4f175a9c96cea0f9e9f091816049815bb6e50cc14c97c2a7243161fb",
-      "issue": 1855
-    },
-    "github:50595609841:1:completions:message:63f30c6ecb313b80bf55e9632887a3cfc73bdec3a2983252181cece8f99af452": {
-      "digest": "b086797f53727ea2120b64f2a93f97a7948e3b9604ec6dbcd0fcfd11740a5cf4",
-      "issue": 1855
-    },
-    "github:50595609841:1:completions:message:c97bb3bec2e5cb3dd8fe9fcc45bb252c15639388a89081a570cf72cc92d9b09e": {
-      "digest": "ffb783a21ff5bece802692a4c75ab899a6919df1e7ba1f8a83ba017f4895e6d5",
-      "issue": 1855
-    },
-    "github:50596475875:1:tick:0:review-presentation": {
-      "digest": "fc79be6af04a738a4c231796f5234ed2a9c8ca30d2acaf4854e8f537eb48c72f",
-      "issue": 1855
-    },
-    "github:50596475875:1:tick:0:return": {
-      "digest": "d358266750cbe54e3a219181385b110539a19f104b4b735678b52ede547dba95",
-      "issue": 1855
-    },
-    "github:50596475875:1:tick:0:return-label": {
-      "digest": "8579d288c102c742c690bde4c15ae91c3101a807ab5101237658daf716dc0f2a",
-      "issue": 1855
-    },
-    "github:50596475875:1:completions:report:97ab407836b922b27b634d40b70d17b5e60747a1b0688799f2f07767350c7bfe": {
-      "digest": "b0943628700b9ae42472473403079abb29d2d41177920b0c41958a839483fe33",
-      "issue": 1855
-    },
-    "github:50596475875:1:completions:metadata:f3e4418c-3fbb-453d-ac9b-50d1c17c88df:task-notice:1855::": {
-      "digest": "45d26f0ac49e012834778c87ecc651d00db550c521a991012ac84d4316ac8e40",
-      "issue": 1855
-    },
-    "finish:54f78d90-9b33-4118-bacd-7bd6a3ad8587:finish:2:synchronized": {
-      "digest": "83c845d12ee6e8369f3d8587cd12396bc09093e3d14beadc1c4712a58faadb77",
-      "issue": 1855
-    },
-    "finish:5ee00168-f4ff-4b7b-8919-019cb9e482a9": {
-      "digest": "81d7941462f3d7e40725503216c7f42a0f173e8f4e06d7e4b2a6104ba303f6d8",
-      "issue": 1855
-    },
-    "finish:54f78d90-9b33-4118-bacd-7bd6a3ad8587:finish:3:s6-label": {
-      "digest": "b32f9fec5a981ca174c4412439330994150121ee416695e5d948b13ddd007202",
-      "issue": 1855
-    },
-    "finish:54f78d90-9b33-4118-bacd-7bd6a3ad8587:finish:4:review-requested": {
-      "digest": "91c6a82058d608b42ef7f8ab6ddb2669258c1a83087ac0109f0bf151eb274b37",
-      "issue": 1855
-    },
-    "github:50598030558:1:tick:0:review-retry": {
-      "digest": "9fd89a7328be94e2b8d17bdf2fc9d844acf00f16a01b4eb7fb7a2325f6a82207",
-      "issue": 1855
-    },
-    "github:50598030558:1:completions:message:b047585d574b13381b3a2a7391117c2b04a7d7a39d41b4746b7486c75ffd95b9": {
-      "digest": "bb7c20a29b75de48e6d0124cd98aaac0d2fc33a8ee6b1711964bda0df84ed56a",
-      "issue": 1855
-    },
-    "github:50598030558:1:completions:message:b9d51733f65c80b9cc79300f3a6c9b7eb8cccde4d77b75cc5e50cbf3f7bae993": {
-      "digest": "464b6ef4d01102f711ca39110eebae2c8cd9b6f68feadae9306a64f48fb6a0ef",
-      "issue": 1855
-    },
-    "github:50598030558:1:completions:message:79b495e61b40aa43d0258dcdc286cc03796a5c38ea496d7836e08f12fd52752e": {
-      "digest": "84e3ab4b2e917be5e7fbad42a1fc1ec2520c135f2c5a68331b86e3c011434252",
-      "issue": 1855
-    },
-    "github:50598357516:1:tick:0:review-presentation": {
-      "digest": "06f01faea601e9d09221a1dfc0fcf1fa9b890b2b862ba66a1b5934e3bbd49677",
-      "issue": 1855
-    },
-    "github:50598357516:1:tick:0:review-complete": {
-      "digest": "4dd6b85ede63c2696b62c201175bb9849899c419d4ade20e77f36705ce376f0b",
-      "issue": 1855
-    },
-    "finish:54f78d90-9b33-4118-bacd-7bd6a3ad8587:finish:7:automation-pending": {
-      "digest": "0bb3bae3c0b270d613dff2e813525e7e7b66d19228890795add1d7eba06d04cd",
-      "issue": 1855
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -8811,145 +8495,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:ca453fe6-9560-447d-a07d-c17537631e7a": {
-      "digest": "61508fe239b2b4b9b89ee7ad17403aedffa4df93b96d67bcb510e0ecd4781f4c",
-      "issue": 1855,
-      "message": {
-        "kind": "queued",
-        "issue": 1855,
-        "at": 1797751038731,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "423c622bddf613417ee4533d1a3fd3faee891ffe",
-        "delivered": true
-      }
-    },
-    "finish:ca453fe6-9560-447d-a07d-c17537631e7a:finish:1:admit": {
-      "digest": "80797426a12a00631219e20cd639e2f57da44a0e5b0035c344e814ed52c9ba01",
-      "issue": 1855,
-      "message": {
-        "kind": "admitted",
-        "issue": 1855,
-        "at": 1797751043364,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "423c622bddf613417ee4533d1a3fd3faee891ffe",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:ca453fe6-9560-447d-a07d-c17537631e7a:finish:3:s6-complete": {
-      "digest": "62f555260574576a6188897bdb224efa18b92044135cc8691e42c1ea0be3110e",
-      "issue": 1855,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1855,
-        "at": 1797751060476,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "423c622bddf613417ee4533d1a3fd3faee891ffe",
-        "phase": "review",
-        "evidence": {
-          "id": "20261220T065658544-feef7433",
-          "requestId": "s6:1855:4066a1b9769e81c5861bfbdcfe0d52cb",
-          "runId": 50593578123,
-          "materialSha": "423c622bddf613417ee4533d1a3fd3faee891ffe",
-          "status": "passed",
-          "finishedAt": "2026-12-20T07:16:43.195Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50593578123",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:54f78d90-9b33-4118-bacd-7bd6a3ad8587": {
-      "digest": "cc2bbd85f169190e8c79f73404c5a685e174d37d838d002e8f2eb099a5ce6e63",
-      "issue": 1855,
-      "message": {
-        "kind": "queued",
-        "issue": 1855,
-        "at": 1797752640364,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "2fe2b53c76e06d57c2c9905d37c571a80be13f83",
-        "evidence": {
-          "id": "20261220T065658544-feef7433",
-          "requestId": "s6:1855:4066a1b9769e81c5861bfbdcfe0d52cb",
-          "runId": 50593578123,
-          "materialSha": "423c622bddf613417ee4533d1a3fd3faee891ffe",
-          "status": "passed",
-          "finishedAt": "2026-12-20T07:16:43.195Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50593578123",
-          "execution": "github"
-        },
-        "delivered": true
-      }
-    },
-    "finish:54f78d90-9b33-4118-bacd-7bd6a3ad8587:finish:1:admit": {
-      "digest": "730773238aa0c4f63f96930d70caad878d643ffd4e7603410836cc4a81929121",
-      "issue": 1855,
-      "message": {
-        "kind": "admitted",
-        "issue": 1855,
-        "at": 1797752644936,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "2fe2b53c76e06d57c2c9905d37c571a80be13f83",
-        "phase": "sync",
-        "evidence": {
-          "id": "20261220T065658544-feef7433",
-          "requestId": "s6:1855:4066a1b9769e81c5861bfbdcfe0d52cb",
-          "runId": 50593578123,
-          "materialSha": "423c622bddf613417ee4533d1a3fd3faee891ffe",
-          "status": "passed",
-          "finishedAt": "2026-12-20T07:16:43.195Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50593578123",
-          "execution": "github"
-        },
-        "delivered": true
-      }
-    },
-    "finish:54f78d90-9b33-4118-bacd-7bd6a3ad8587:finish:3:s6-complete": {
-      "digest": "dd5f85c21ed13eceaf32bd3306fc8f6d30cf77058f19f93a82f885c81270a560",
-      "issue": 1855,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1855,
-        "at": 1797752717395,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "2fe2b53c76e06d57c2c9905d37c571a80be13f83",
-        "phase": "review",
-        "evidence": {
-          "id": "20261220T074438366-216ea88d",
-          "name": "Тесты для задачи #1855 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1855-view-basis/.git/process-next/runs/20261220T074438366-216ea88d/report.json",
-          "materialSha": "2fe2b53c76e06d57c2c9905d37c571a80be13f83",
-          "status": "passed",
-          "finishedAt": "2026-12-20T07:45:16.144Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": true,
-        "reviewChanges": "### Цель и результат\n\nView переводит архивные планы и раскладку в сантиметровую систему на границе чтения. Текущая конфигурация сохраняет свою идентичность. Проверки сопоставляют прямой и отложенный расчёты геометрии, восстановление из кэша, View и встроенную карточку.\n\n### Исправления по предыдущему ревью\n\n[Отчёт первого раунда](https://github.com/Matysh/houseplan-card/issues/1855#issuecomment-7882621321). Материал повторной передачи — `2fe2b53c76e06d57c2c9905d37c571a80be13f83`.\n\n- Архивный проход между комнатами. Адаптер проверяет `open_spans` в единицах источника и пересчитывает обе точки вместе с комнатами. Сбой воспроизведён регрессионным тестом до исправления. После исправления проверены контур и проходимость для света, отсутствие записей и повторного пересчёта. Chromium подтвердил ширину прохода и паритет кадров 2D, 3D и встроенной карточки при DPR 1 и 2.\n- Устаревший `RoofWindowHost._cellCm` удалён из контракта хоста. Сборка TypeScript и проверка границ координат прошли.\n- Встроенная карточка без раскладки передаёт стабильный пустой объект в `ViewPlanProjection.read`. Это сохраняет ключ запоминания при повторных чтениях одного снимка. Проверены сборка, расчёты встроенной карточки и паритет её кадров.\n- Кадры радара масштабируются при тех же условиях, что и сцена View. В редакторе рендер получает кадры источника. Прошли адресные тесты радара и преобразования координат.\n\nСверены состав координат с серверными `scale_structure.py`, `scale_extras.py` и `scale_migration.py`. Сервер получает уже разобранный граф, а архивный режим просмотра дополнительно поддерживает отрезки старого формата и связи комнат.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
