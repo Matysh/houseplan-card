@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46817,
+  "revision": 46818,
   "nextTicket": 1092,
   "nextFence": 1092,
   "tasks": {
@@ -7512,7 +7512,7 @@
       "ownerDecision": null,
       "ticket": 1091,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797762640527,
       "reviewEntry": 3,
       "patchId": "34856394c98eb7b031dbf6f79f374c9104410dcd",
@@ -7548,6 +7548,16 @@
         "entry": 2,
         "detail": "Браузер: geometry history refusal: failed",
         "eventId": "finish:3413cdff-faae-47b7-94e8-0069028d5223:finish:3:return:return:1861"
+      },
+      "s6": {
+        "id": "20261220T103100643-fbcc66b9",
+        "name": "Тесты для задачи #1861 (перед ревью)",
+        "reportPath": "/home/sergey/hp-1861-compat-ingress/.git/process-next/runs/20261220T103100643-fbcc66b9/report.json",
+        "materialSha": "f4962520dbed2e379072a78b1126730cbda04335",
+        "status": "passed",
+        "finishedAt": "2026-12-20T10:33:04.391Z",
+        "execution": "wsl",
+        "failures": []
       }
     }
   },
@@ -8504,9 +8514,9 @@
     "fence": 1091,
     "materialSha": "f4962520dbed2e379072a78b1126730cbda04335",
     "expectedBase": "da97c6aab3f56f7e1043f46417a87ee77ff56890",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797762644650,
-    "expiresAt": 1797763050241,
+    "expiresAt": 1797766385798,
     "patchId": "34856394c98eb7b031dbf6f79f374c9104410dcd"
   },
   "events": {
@@ -8732,6 +8742,35 @@
         "layer": "product",
         "materialSha": "f4962520dbed2e379072a78b1126730cbda04335",
         "phase": "sync"
+      }
+    },
+    "finish:bb195ce0-09f4-406f-9650-1723fcc9f324:finish:3:s6-complete": {
+      "digest": "88d14d5523ccdcf46b8f3c03c66d20e2f962b1105e5b151250d465a9841610f9",
+      "issue": 1861,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1861,
+        "at": 1797762785798,
+        "entry": 3,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "f4962520dbed2e379072a78b1126730cbda04335",
+        "phase": "review",
+        "evidence": {
+          "id": "20261220T103100643-fbcc66b9",
+          "name": "Тесты для задачи #1861 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1861-compat-ingress/.git/process-next/runs/20261220T103100643-fbcc66b9/report.json",
+          "materialSha": "f4962520dbed2e379072a78b1126730cbda04335",
+          "status": "passed",
+          "finishedAt": "2026-12-20T10:33:04.391Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Нормализация добавлена на вход существующей View-проекции; архивный формат не менялись. Серверный v1 определяет применимые правки без копирования пары, но ordinary_write_scope сохраняет консервативный барьер #1096. Кэш, старый HA и standalone не становятся разрешением на запись (#1858). Только список устройств View использует проекцию глобальных настроек; фоновые записи истории обнаружения/Area и seeding остаются на сырой подтверждённой паре; фильтр seeded не даёт старому show_all управлять ни одной карточкой. Отдельные прямые читатели radar/LED/climate не используют изменяемые скаляры. Размер декора вычисляется в исходном масштабе; остаток, которым не может владеть v1, записан в реестре и оставлен читателям. Адресно локально: 24 Node, 6 проверок реестра/границы единиц, 488 pytest на Store, recovery, ZIP, WS/transfer и входных данных конвертера. Браузерный сценарий cache→server и основной набор заявлены в локальном S6.\n\nЛокальный прогон подтвердил старый кэш → свежий сервер и границу прав. Единственный отказ предыдущего кандидата: mock config/get в проверке Undo/Redo не объявлял coordinate_api:1, хотя должен изображать совместимый сервер для редактирования. В fixture добавлено объявление; строгий admission и сами проверки Undo/Redo не ослаблены.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
