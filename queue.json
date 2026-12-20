@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 45936,
+  "revision": 45937,
   "nextTicket": 1074,
   "nextFence": 1074,
   "tasks": {
@@ -8472,7 +8472,8 @@
         "reviewChanges": "### Исправления по предыдущему ревью\n\n[Раунд 1](https://github.com/Matysh/houseplan-card/issues/1853#issuecomment-7881111399): зафиксировал теневое поле и обе plan-only схемы, матрицу актуальных/совместимых файлов и обновление сохранённых данных. Проверил в самом теге v1.84.0: модель 11 поддерживается, _validate_plan_only_document использует закрытую _SPACE_PLAN_FIELDS без coordinate_version, обычная схема допускает незнакомые ключи. Для Easy и Picture добавил способ задать масштаб до конвертации в UI и CLI, числовой контракт условной подложки и поведение пересчёта. Уточнил относительный отступ, последнюю stable и то, что переключение default не происходит автоматически. Продуктовых прогонов до ревью не было. Локальный Docker, Chromium и точный релизный ZIP 1.84.0 подготовлены.",
         "fromStatus": "S3-spec",
         "toStatus": "S4-spec-review",
-        "transitionConfirmed": true
+        "transitionConfirmed": true,
+        "delivered": true
       }
     }
   },
