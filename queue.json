@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 47060,
-  "nextTicket": 1095,
+  "revision": 47061,
+  "nextTicket": 1096,
   "nextFence": 1095,
   "tasks": {
     "934": {
@@ -7563,6 +7563,20 @@
       "devBuild": {
         "status": "pending"
       }
+    },
+    "1870": {
+      "issue": 1870,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1870-stable-config-fixtures",
+      "materialSha": "c3a138bc1f4175d9fe616c92540b383d82df4af2",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1095,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797773773929,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8510,7 +8524,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1870
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8540,6 +8556,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:783f881a-0cdb-46b1-b1d6-ca35da9d6eea": {
+      "digest": "984b0724cc76daf16ce6f5de35c15a8ce52e578e81eb94114c134e520ff70457",
+      "issue": 1870,
+      "message": {
+        "kind": "queued",
+        "issue": 1870,
+        "at": 1797773773929,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "c3a138bc1f4175d9fe616c92540b383d82df4af2"
       }
     }
   },
