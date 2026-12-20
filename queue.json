@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 47456,
-  "nextTicket": 1107,
+  "revision": 47457,
+  "nextTicket": 1108,
   "nextFence": 1103,
   "tasks": {
     "934": {
@@ -7794,6 +7794,20 @@
       "status": "S6-in-progress",
       "readyAt": 1797777317896,
       "reviewEntry": 1
+    },
+    "1880": {
+      "issue": 1880,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1880-live-resize-paper",
+      "materialSha": "fb6aa32ba95ddeb7f8b0de54ad66388458b2c7d5",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1107,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797777394692,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8758,7 +8772,8 @@
     1873,
     1877,
     1878,
-    1879
+    1879,
+    1880
   ],
   "active": {
     "issue": 1875,
@@ -9078,6 +9093,19 @@
         "track": "show",
         "layer": "product",
         "materialSha": "f8441fb5bc898bb1c76c2039fb07fdcf9b789908"
+      }
+    },
+    "finish:f8873cfb-4a05-41fd-bfff-838d3d8533f7": {
+      "digest": "c646d86c56178f9fc64bb72f490cb8ad0acf69a1ef9860f2349238c2943f8af4",
+      "issue": 1880,
+      "message": {
+        "kind": "queued",
+        "issue": 1880,
+        "at": 1797777394692,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "fb6aa32ba95ddeb7f8b0de54ad66388458b2c7d5"
       }
     }
   },
