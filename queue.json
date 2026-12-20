@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 45833,
+  "revision": 45834,
   "nextTicket": 1074,
   "nextFence": 1074,
   "tasks": {
@@ -7441,14 +7441,16 @@
       "status": "S6-in-progress",
       "readyAt": 1797739088575,
       "reviewEntry": 3,
-      "patchId": "327751dc6f8ca1f2a2d856898e5775a45d334227",
+      "patchId": "03d8dd34fb60781ed6991edd953111d591467c92",
       "changedFiles": [
         "docs/CONFIG-COMPATIBILITY.md",
         "process-next/lib/source-dependencies.mjs",
         "process-next/test/task-selection.test.mjs",
+        "scripts/config-compatibility-inventory.json",
         "scripts/coordinate-unit-exceptions.json",
         "scripts/coordinate-unit-guard.mjs",
         "scripts/coordinate-unit-guard.py",
+        "src/houseplan-card.ts",
         "test/config-lifecycle.test.mjs",
         "test/coordinate-unit-boundaries.test.mjs"
       ],
@@ -8410,10 +8412,11 @@
     "token": "1073:finish:642ebf7a-8d39-4290-80e1-c56565051a6b:finish:1:admit",
     "fence": 1073,
     "materialSha": "a217d0f32d72f92fab6576196447856fb4568dfa",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "7842b208ee6e5321ff7a36009b8be1f88489374f",
+    "phase": "testing",
     "admittedAt": 1797739093184,
-    "expiresAt": 1797739393184
+    "expiresAt": 1797739399104,
+    "patchId": "03d8dd34fb60781ed6991edd953111d591467c92"
   },
   "events": {
     "finish:c7ade75d-b153-4377-b25c-3e7672763520:finish:2:synchronized": {
@@ -8526,6 +8529,10 @@
     },
     "github:50577174492:1:completions:metadata:df73241d-6e7a-4543-a1b5-17e4bac21862:task-notice:1852::": {
       "digest": "2abf60701b78c7c3387263f956e6699569cd1037d1ce44deee61b999eed3388f",
+      "issue": 1852
+    },
+    "finish:642ebf7a-8d39-4290-80e1-c56565051a6b:finish:2:synchronized": {
+      "digest": "eb7c62bbdae803d602f51907d216f703283c736030bd94e936337369610e1db4",
       "issue": 1852
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
