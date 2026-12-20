@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 47921,
-  "nextTicket": 1117,
+  "revision": 47922,
+  "nextTicket": 1118,
   "nextFence": 1115,
   "tasks": {
     "934": {
@@ -7962,6 +7962,20 @@
         "entry": 1,
         "eventId": "finish:ea766bcf-6bc5-4418-9246-0253a164d7a9:finish:2:return:return:1885"
       }
+    },
+    "1886": {
+      "issue": 1886,
+      "track": "ship",
+      "layer": "product",
+      "branch": "codex/1886-selective-fixture-authority",
+      "materialSha": "1654ebf88e41abec2658a64d3ee4929c55a901f1",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1117,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797782276071,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8924,7 +8938,8 @@
   },
   "waiting": [
     1882,
-    1885
+    1885,
+    1886
   ],
   "active": {
     "issue": 1877,
@@ -9588,6 +9603,19 @@
         "layer": "product",
         "materialSha": "d826a86eb3f6e379187f4826d5b93ad06c76f786",
         "delivered": true
+      }
+    },
+    "finish:d21ef80f-4d1e-4211-ad9b-eef3475dedbd": {
+      "digest": "285ffc7cc4e54e023716eaf549d972e6c5a221ec0c239d7df87638ae8a2ceb41",
+      "issue": 1886,
+      "message": {
+        "kind": "queued",
+        "issue": 1886,
+        "at": 1797782276071,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "1654ebf88e41abec2658a64d3ee4929c55a901f1"
       }
     }
   },
