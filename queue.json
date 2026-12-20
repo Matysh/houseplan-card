@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47928,
+  "revision": 47929,
   "nextTicket": 1118,
   "nextFence": 1116,
   "tasks": {
@@ -7930,6 +7930,11 @@
         "at": 1797781411546,
         "entry": 1,
         "eventId": "finish:ea766bcf-6bc5-4418-9246-0253a164d7a9:finish:2:return:return:1885"
+      },
+      "s6FinalAttempt": {
+        "patchId": "e34dfc91f8c45e44532c5017c9237053e8250c2a",
+        "materialSha": "5a9c585abf2b91a4a0f867846b8f7995f9acf3b7",
+        "eventId": "finish:5223dfa4-31d8-4d6e-8dc0-4bb99caac074:expanded-final"
       }
     },
     "1886": {
@@ -9101,6 +9106,10 @@
     },
     "finish:13300e7a-969f-447c-9daf-8a58ae8c561b": {
       "digest": "339f965bf89e7bbb5926bf0e4209774c29d8fdd3f82e8cff73f1b1498c08a3e0",
+      "issue": 1885
+    },
+    "finish:5223dfa4-31d8-4d6e-8dc0-4bb99caac074:expanded-final": {
+      "digest": "6e2bff516cdba1f2cedc9e1393508fa5cae02fec6e8002097e14dc399074f187",
       "issue": 1885
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
