@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47555,
+  "revision": 47556,
   "nextTicket": 1108,
   "nextFence": 1105,
   "tasks": {
@@ -7665,6 +7665,95 @@
         "at": 1797778144531,
         "runId": null,
         "runAttempt": null
+      },
+      "review": {
+        "version": 1,
+        "issue": 1873,
+        "requestId": "review:1873:2:c2280abdbede5c2e2af2c6a78cd283b3754db3a5:16e2018acb43cbd37530612be5321a74fa705cce",
+        "kind": "code",
+        "base": "16e2018acb43cbd37530612be5321a74fa705cce",
+        "materialSha": "eae589f720d30833bd085b6c163a11bb9c7cf030",
+        "patchId": "c2280abdbede5c2e2af2c6a78cd283b3754db3a5",
+        "workflowRunId": 50639693610,
+        "workflowRunAttempt": 1,
+        "materialDigest": "345f11618f9823ad149c1f9484c993869fb5f0fa33f6a491f0fe1b2c21da1883",
+        "verdict": "accepted",
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "Работу можно принимать. Исправление ограничено тестовыми оракулами: рендер, PNG-эталоны и фикстуры-первоисточники не менялись. Оба smoke теперь подают в живую сцену план и размещения, переведённые в текущую систему координат через общий `currentCoordinateFixture`, и умножают независимые контрольные точки на исходный коэффициент `cell_cm` (здесь 5). Поэтому проверки «лучи по одну сторону стекла или полотна, тень по другую» снова смотрят на нужные места. Shared-хелпер `inspectClosedDoorLight` в golden получил тот же коэффициент через уже существующий `window.__goldenSourceScale`; golden-хелпер внутреннего окна уже был на нём. Проверки яркости пикселей, тени колонны, створок, LED, Static, WebGL, низкого среза и отсутствия записей сохранены без ослабления. Блокеров нет. Есть одно небольшое улучшение: убрать молчаливый fallback `?? 1`, который может вернуть этот же класс ошибки.",
+          "understanding": "Проблема. Синтетические фикстуры `makeInteriorWindowFixture` и `makeClosedDoorFixture` написаны в старой системе (`cell_cm: 5`, без `coordinate_version`): 1 нормализованная единица там равна 1200 см. Живая сцена получает план, уже переведённый в v1 (1 единица = 240 см, т.е. координаты ×5). При этом smoke передавали в мок-сервер сырой старый план, а оракул брал точки `x*1000, y*1000` в рендер-единицах. Точки и геометрия оказывались в разных системах, и `isPointInFill`/`isPointInPath` проверяли не ту сторону барьера.\n\nКак стало. (1) В `seed` обоих smoke фикстура проходит через `currentCoordinateFixture` (`demo/golden/coordinate-fixture.mjs`). Он вызывает продуктовый `projectViewPlanPair` (`src/view-source-coordinates.ts:176`): тот масштабирует rooms/walls/partitions/openings (x, y, length)/wall_columns/led_strips и layout, ставит `coordinate_version: 1, cell_cm: 1` и возвращает `coordinateScales` из `validatedSourceCoordinateFactor`. Тем же путём уже идут golden harness (`harness.mjs:1221`), `smoke_approved_ui` и другие. (2) Коэффициент кладётся в глобал страницы (`__windowLightSourceScale` или `__goldenSourceScale`). Инспекторы считают `scale = 1000 * factor` для SVG-клипов, Path2D WebGL-источников и экранной проекции. (3) Прямые записи layout внутри smoke (`d_light1` в точке .08/.28) тоже умножены на коэффициент, потому что `setLayout` пишет уже в текущую систему. (4) Сравнение плоскости створки в Iso: `doorLightIsoPanelX * 1000 * factor`. (5) В сценарии #1669 `opening.length = 140/240`. Это эквивалентно прежнему `140/(240*cell_cm)`, потому что после проекции `cell_cm === 1`; правка проясняет смысл, а не меняет поведение.\n\nРазобранные пути: `seed` → `setServerConfig`/`setLayout` (повторная проекция не происходит: `viewSpace` возвращает space как есть при `coordinate_version === 1`); `inspect`/`inspectClosedDoorLight`/`prepareClosedDoorLight` в ветках SVG, WebGL и Static; golden harness → `__goldenSourceScale = fixture.coordinateScales[card._space]` (`harness.mjs:1496-1497`) → `inspectClosedDoorLight`/`prepareInteriorWindowLight`.",
+          "analysis": [
+            {
+              "topic": "Согласованность систем координат точек и сцены",
+              "assessment": "Решение верное и минимальное. Контрольные точки остаются в исходных единицах фикстуры, то есть независимыми от продукта, и масштабируются одним коэффициентом, который продукт применяет к плану. Физическая толщина стен (`wall.cm`) не масштабируется, а `halfDepth = wallCm/(2*240*5)` в старых единицах после умножения на 5 даёт `wallCm/480` в текущих: это ровно половина физической толщины при 240 см на единицу. Значит, карманы у створки по-прежнему лежат внутри толщины стены, а точки по разные стороны полотна.",
+              "evidence": "`demo/fixtures/closed-door-light.mjs:35-44`; `src/view-source-coordinates.ts:83,92-93` (openings x/y/length ×factor, `cell_cm: 1`); `src/physical-coordinates.ts:4,54-63`; diff `smoke_closed_door_glow.mjs:171`."
+            },
+            {
+              "topic": "Golden: общий коэффициент",
+              "assessment": "Golden harness уже переводил фикстуры через `currentCoordinateFixture` и выставлял `__goldenSourceScale`. `prepareInteriorWindowLight` использовал его, а shared `inspectClosedDoorLight` нет: closed-door golden страдал от той же ошибки. Теперь хелпер общий для golden и smoke и читает один и тот же глобал. PNG-эталоны не менялись, в diff только три .mjs-файла.",
+              "evidence": "`demo/golden/harness.mjs:1221,1496-1498,3617-3625`; `demo/golden/interior-window-light.mjs:10`; `demo/golden/closed-door-light.mjs:7`."
+            },
+            {
+              "topic": "Сохранение силы проверок",
+              "assessment": "Ни одно утверждение не ослаблено: пороги пикселей (`>5`, `<1`), `target && !shadow`, `outdoor`, `clip` deepEqual, отсутствие записей (`stored()`), инвалидация кеша барьеров, LED/Static/WebGL, низкий срез #1669 и плоскость створки остались прежними. Изменились только множители координат. Смещение по экрану при pan (`mouse.move(600,850)`) от системы плана не зависит.",
+              "evidence": "`demo/smoke_interior_window_light.mjs:96-118,166-177,218-257`; `demo/smoke_closed_door_glow.mjs:115-116,143-147,184-218`."
+            },
+            {
+              "topic": "Передача коэффициента через глобал и fallback",
+              "assessment": "Передача через `window.*` повторяет уже принятый паттерн harness и работает, потому что `seed` выставляет коэффициент при каждом пересеве. Слабое место — `?? 1` в `inspectClosedDoorLight`. Если вызывающий забудет выставить коэффициент, оракул молча вернётся к прежнему ошибочному поведению (`x*1000`), а это ровно класс дефекта из этой задачи. Golden-хелпер окна при отсутствии коэффициента получает NaN и проваливается явно, что надёжнее. Smoke двери пишет в глобал с «golden»-именем; это связность по договорённости, не дефект.",
+              "evidence": "`demo/golden/closed-door-light.mjs:7`; `demo/smoke_closed_door_glow.mjs:34`; `demo/golden/interior-window-light.mjs:10`."
+            }
+          ],
+          "blockers": [],
+          "improvements": [
+            "`demo/golden/closed-door-light.mjs:7`: заменить `window.__goldenSourceScale ?? 1` на явную ошибку при отсутствии конечного положительного коэффициента или передавать коэффициент параметром `inspectClosedDoorLight(page, probes, { scale })`. Выгода: забытая инициализация в новом вызывающем коде упадёт сразу, а не вернёт молча оракул из несовпадающих систем координат, ради устранения которого заведена эта задача. Цена — одна строка проверки; все текущие вызывающие (harness и smoke) коэффициент уже выставляют."
+          ],
+          "boundaries": "Сам ничего не запускал: ни smoke, ни golden, ни сборку. Использован результат S6 «Тесты для задачи #1873 (перед ревью)» (run `20261220T144121317-86d0e5bc`, status passed, материал `eae589f7`). Какие именно сценарии вошли в этот набор и прогонялись ли оба smoke и golden closed-door в нём, по снимку проверить нельзя; утверждение issue о прохождении обоих smoke принимаю по этому receipt. По исходникам изучены: три изменённых файла целиком, фикстуры `closed-door-light.mjs` и `interior-window-light.mjs`, `coordinate-fixture.mjs`, `src/physical-coordinates.ts`, `src/view-source-coordinates.ts` (`viewSpace`, `projectViewCoordinates`), golden `harness.mjs` в местах установки и использования `__goldenSourceScale` и вызова closed-door/interior-window, `demo/golden/interior-window-light.mjs`. Путь Static-карты до сервера (что `houseplan-space-card` получает тот же спроецированный конфиг через мок-транспорт) прочитан не полностью; косвенно его подтверждают общий мок и прохождение S6.",
+          "outsideFindings": []
+        },
+        "usage": {
+          "input_tokens": 24,
+          "cache_creation_input_tokens": 57552,
+          "cache_read_input_tokens": 342292,
+          "output_tokens": 8363,
+          "output_tokens_details": {
+            "thinking_tokens": 2642
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 57552,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРаботу можно принимать. Исправление ограничено тестовыми оракулами: рендер, PNG-эталоны и фикстуры-первоисточники не менялись. Оба smoke теперь подают в живую сцену план и размещения, переведённые в текущую систему координат через общий `currentCoordinateFixture`, и умножают независимые контрольные точки на исходный коэффициент `cell_cm` (здесь 5). Поэтому проверки «лучи по одну сторону стекла или полотна, тень по другую» снова смотрят на нужные места. Shared-хелпер `inspectClosedDoorLight` в golden получил тот же коэффициент через уже существующий `window.__goldenSourceScale`; golden-хелпер внутреннего окна уже был на нём. Проверки яркости пикселей, тени колонны, створок, LED, Static, WebGL, низкого среза и отсутствия записей сохранены без ослабления. Блокеров нет. Есть одно небольшое улучшение: убрать молчаливый fallback `?? 1`, который может вернуть этот же класс ошибки.\n\n## Понимание решения\n\nПроблема. Синтетические фикстуры `makeInteriorWindowFixture` и `makeClosedDoorFixture` написаны в старой системе (`cell_cm: 5`, без `coordinate_version`): 1 нормализованная единица там равна 1200 см. Живая сцена получает план, уже переведённый в v1 (1 единица = 240 см, т.е. координаты ×5). При этом smoke передавали в мок-сервер сырой старый план, а оракул брал точки `x*1000, y*1000` в рендер-единицах. Точки и геометрия оказывались в разных системах, и `isPointInFill`/`isPointInPath` проверяли не ту сторону барьера.\n\nКак стало. (1) В `seed` обоих smoke фикстура проходит через `currentCoordinateFixture` (`demo/golden/coordinate-fixture.mjs`). Он вызывает продуктовый `projectViewPlanPair` (`src/view-source-coordinates.ts:176`): тот масштабирует rooms/walls/partitions/openings (x, y, length)/wall_columns/led_strips и layout, ставит `coordinate_version: 1, cell_cm: 1` и возвращает `coordinateScales` из `validatedSourceCoordinateFactor`. Тем же путём уже идут golden harness (`harness.mjs:1221`), `smoke_approved_ui` и другие. (2) Коэффициент кладётся в глобал страницы (`__windowLightSourceScale` или `__goldenSourceScale`). Инспекторы считают `scale = 1000 * factor` для SVG-клипов, Path2D WebGL-источников и экранной проекции. (3) Прямые записи layout внутри smoke (`d_light1` в точке .08/.28) тоже умножены на коэффициент, потому что `setLayout` пишет уже в текущую систему. (4) Сравнение плоскости створки в Iso: `doorLightIsoPanelX * 1000 * factor`. (5) В сценарии #1669 `opening.length = 140/240`. Это эквивалентно прежнему `140/(240*cell_cm)`, потому что после проекции `cell_cm === 1`; правка проясняет смысл, а не меняет поведение.\n\nРазобранные пути: `seed` → `setServerConfig`/`setLayout` (повторная проекция не происходит: `viewSpace` возвращает space как есть при `coordinate_version === 1`); `inspect`/`inspectClosedDoorLight`/`prepareClosedDoorLight` в ветках SVG, WebGL и Static; golden harness → `__goldenSourceScale = fixture.coordinateScales[card._space]` (`harness.mjs:1496-1497`) → `inspectClosedDoorLight`/`prepareInteriorWindowLight`.\n\n## Разбор решения\n\n### Согласованность систем координат точек и сцены\n\nРешение верное и минимальное. Контрольные точки остаются в исходных единицах фикстуры, то есть независимыми от продукта, и масштабируются одним коэффициентом, который продукт применяет к плану. Физическая толщина стен (`wall.cm`) не масштабируется, а `halfDepth = wallCm/(2*240*5)` в старых единицах после умножения на 5 даёт `wallCm/480` в текущих: это ровно половина физической толщины при 240 см на единицу. Значит, карманы у створки по-прежнему лежат внутри толщины стены, а точки по разные стороны полотна.\n\nОснование: `demo/fixtures/closed-door-light.mjs:35-44`; `src/view-source-coordinates.ts:83,92-93` (openings x/y/length ×factor, `cell_cm: 1`); `src/physical-coordinates.ts:4,54-63`; diff `smoke_closed_door_glow.mjs:171`.\n\n### Golden: общий коэффициент\n\nGolden harness уже переводил фикстуры через `currentCoordinateFixture` и выставлял `__goldenSourceScale`. `prepareInteriorWindowLight` использовал его, а shared `inspectClosedDoorLight` нет: closed-door golden страдал от той же ошибки. Теперь хелпер общий для golden и smoke и читает один и тот же глобал. PNG-эталоны не менялись, в diff только три .mjs-файла.\n\nОснование: `demo/golden/harness.mjs:1221,1496-1498,3617-3625`; `demo/golden/interior-window-light.mjs:10`; `demo/golden/closed-door-light.mjs:7`.\n\n### Сохранение силы проверок\n\nНи одно утверждение не ослаблено: пороги пикселей (`>5`, `<1`), `target && !shadow`, `outdoor`, `clip` deepEqual, отсутствие записей (`stored()`), инвалидация кеша барьеров, LED/Static/WebGL, низкий срез #1669 и плоскость створки остались прежними. Изменились только множители координат. Смещение по экрану при pan (`mouse.move(600,850)`) от системы плана не зависит.\n\nОснование: `demo/smoke_interior_window_light.mjs:96-118,166-177,218-257`; `demo/smoke_closed_door_glow.mjs:115-116,143-147,184-218`.\n\n### Передача коэффициента через глобал и fallback\n\nПередача через `window.*` повторяет уже принятый паттерн harness и работает, потому что `seed` выставляет коэффициент при каждом пересеве. Слабое место — `?? 1` в `inspectClosedDoorLight`. Если вызывающий забудет выставить коэффициент, оракул молча вернётся к прежнему ошибочному поведению (`x*1000`), а это ровно класс дефекта из этой задачи. Golden-хелпер окна при отсутствии коэффициента получает NaN и проваливается явно, что надёжнее. Smoke двери пишет в глобал с «golden»-именем; это связность по договорённости, не дефект.\n\nОснование: `demo/golden/closed-door-light.mjs:7`; `demo/smoke_closed_door_glow.mjs:34`; `demo/golden/interior-window-light.mjs:10`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- `demo/golden/closed-door-light.mjs:7`: заменить `window.__goldenSourceScale ?? 1` на явную ошибку при отсутствии конечного положительного коэффициента или передавать коэффициент параметром `inspectClosedDoorLight(page, probes, { scale })`. Выгода: забытая инициализация в новом вызывающем коде упадёт сразу, а не вернёт молча оракул из несовпадающих систем координат, ради устранения которого заведена эта задача. Цена — одна строка проверки; все текущие вызывающие (harness и smoke) коэффициент уже выставляют.\n\n## Границы анализа\n\nСам ничего не запускал: ни smoke, ни golden, ни сборку. Использован результат S6 «Тесты для задачи #1873 (перед ревью)» (run `20261220T144121317-86d0e5bc`, status passed, материал `eae589f7`). Какие именно сценарии вошли в этот набор и прогонялись ли оба smoke и golden closed-door в нём, по снимку проверить нельзя; утверждение issue о прохождении обоих smoke принимаю по этому receipt. По исходникам изучены: три изменённых файла целиком, фикстуры `closed-door-light.mjs` и `interior-window-light.mjs`, `coordinate-fixture.mjs`, `src/physical-coordinates.ts`, `src/view-source-coordinates.ts` (`viewSpace`, `projectViewCoordinates`), golden `harness.mjs` в местах установки и использования `__goldenSourceScale` и вызова closed-door/interior-window, `demo/golden/interior-window-light.mjs`. Путь Static-карты до сервера (что `houseplan-space-card` получает тот же спроецированный конфиг через мок-транспорт) прочитан не полностью; косвенно его подтверждают общий мок и прохождение S6.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 16e2018acb43cbd37530612be5321a74fa705cce → eae589f720d30833bd085b6c163a11bb9c7cf030\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
+        "createdAt": "2026-12-20T14:52:40.144Z",
+        "authorContext": {
+          "status": "not-provided",
+          "source": {
+            "kind": "issue-body",
+            "issue": 1873,
+            "url": "https://github.com/Matysh/houseplan-card/issues/1873",
+            "heading": "Контекст исполнителя для ревью"
+          },
+          "text": ""
+        },
+        "artifactId": 17371244517,
+        "runId": 50639693610,
+        "runAttempt": 1,
+        "completedAt": "2026-12-20T14:49:26Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50639693610",
+        "runStatus": "in_progress",
+        "publicationPending": true,
+        "expectedBase": "16e2018acb43cbd37530612be5321a74fa705cce"
       }
     },
     "1874": {
@@ -8847,9 +8936,9 @@
     "fence": 1104,
     "materialSha": "eae589f720d30833bd085b6c163a11bb9c7cf030",
     "expectedBase": "16e2018acb43cbd37530612be5321a74fa705cce",
-    "phase": "review",
+    "phase": "ready-to-merge",
     "admittedAt": 1797777653331,
-    "expiresAt": 1797781713603,
+    "expiresAt": 1797781975622,
     "patchId": "c2280abdbede5c2e2af2c6a78cd283b3754db3a5",
     "reviewRequest": "review:1873:2:c2280abdbede5c2e2af2c6a78cd283b3754db3a5:16e2018acb43cbd37530612be5321a74fa705cce"
   },
@@ -9052,6 +9141,10 @@
     },
     "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:10:review-presentation": {
       "digest": "3be3f537f448d458051585c559fbad3f631689e6e5801fa0cf613753f5dc0a9c",
+      "issue": 1873
+    },
+    "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:10:review-complete": {
+      "digest": "faf0566c9570fc04fa15a17217cdd03f0d97be1187db2b3c2d3c551d67d38a40",
       "issue": 1873
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
