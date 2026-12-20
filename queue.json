@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 45986,
-  "nextTicket": 1075,
+  "revision": 45987,
+  "nextTicket": 1076,
   "nextFence": 1075,
   "tasks": {
     "934": {
@@ -7470,14 +7470,14 @@
       "track": "ask",
       "layer": "product",
       "branch": "codex/1853-converter-coordinate-frame",
-      "materialSha": "b4a7843574a69b7193ca124379f2d45655818956",
+      "materialSha": "8e1080d11d695238ba2530b4c9b2bfc051fc8d62",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1074,
-      "queued": false,
+      "ticket": 1075,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797745495603,
-      "reviewEntry": 1,
+      "readyAt": 1797745781946,
+      "reviewEntry": 2,
       "patchId": "f46c3d4ed1365472ac237f651fb987aacea0a918",
       "changedFiles": [
         "demo/helpers/picture-converter.mjs",
@@ -7537,7 +7537,6 @@
         "test/picture-elements-convert.test.mjs",
         "test/sh3d-convert.test.mjs"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -8485,7 +8484,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1853
+  ],
   "active": null,
   "events": {
     "github:50584789665:1:label:spec-request": {
@@ -8661,6 +8662,19 @@
           "detail": "Синтаксис изменённых инструментов: failed",
           "eventId": "finish:729657e4-71d6-4710-b510-628639dbed0b:finish:3:return:return:1853"
         }
+      }
+    },
+    "finish:7a4edc16-6c6a-4028-916c-7f1ca5b67f67": {
+      "digest": "ca1d8409e9ae5b7fae6a5c9560b2418e68eda1107f470c23a84968297b084847",
+      "issue": 1853,
+      "message": {
+        "kind": "queued",
+        "issue": 1853,
+        "at": 1797745781946,
+        "entry": 2,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "8e1080d11d695238ba2530b4c9b2bfc051fc8d62"
       }
     }
   },
