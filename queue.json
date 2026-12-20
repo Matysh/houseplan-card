@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 47630,
-  "nextTicket": 1108,
+  "revision": 47631,
+  "nextTicket": 1109,
   "nextFence": 1107,
   "tasks": {
     "934": {
@@ -7898,6 +7898,20 @@
       "status": "S6-in-progress",
       "readyAt": 1797777394692,
       "reviewEntry": 1
+    },
+    "1882": {
+      "issue": 1882,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1882-physical-golden-probes",
+      "materialSha": "84e12b3d118a137809e01f9d66a591a20474cafd",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1108,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797779096391,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8859,7 +8873,8 @@
     }
   },
   "waiting": [
-    1880
+    1880,
+    1882
   ],
   "active": {
     "issue": 1878,
@@ -9218,6 +9233,19 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:bb95500d-7671-4b64-ba92-175e0851d4b0": {
+      "digest": "a5a5a7201a6d94fde44cc4143f189585cdacded6b470c4c0b07053a1ffd0ec43",
+      "issue": 1882,
+      "message": {
+        "kind": "queued",
+        "issue": 1882,
+        "at": 1797779096391,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "84e12b3d118a137809e01f9d66a591a20474cafd"
       }
     }
   },
