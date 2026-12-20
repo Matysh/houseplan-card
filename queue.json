@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48354,
+  "revision": 48355,
   "nextTicket": 1123,
   "nextFence": 1123,
   "tasks": {
@@ -4864,40 +4864,6 @@
         "sourceSha": "565a5cd9bd450f11860a62473b5a25715ca104c7"
       }
     },
-    "1767": {
-      "issue": 1767,
-      "branch": "issue/1767-release-return-ae63b4d669c1",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "0b09e692775389431da853351155aa28ee78fe66",
-      "mergedSha": "0569ea093e5b5bfe9501f6d053ad1c11952109a2",
-      "mergedAt": 1796945978142,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "releaseTag": "v2.1.2-beta.3",
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "0569ea093e5b5bfe9501f6d053ad1c11952109a2"
-      }
-    },
     "1768": {
       "issue": 1768,
       "branch": "codex/1768-catalog-about",
@@ -8061,10 +8027,20 @@
       "removedToRelease": false,
       "reviewRequest": "review:1889:2:d4d1e6b833cae0052113d9f122cbc44a5d7f0d4f:03cdc5e8759f82ab1ba2f59d4b2c8bcdb3ebf3d9",
       "completion": {
-        "status": "pending",
-        "labels": false,
-        "milestone": false,
-        "comment": false
+        "labels": true,
+        "milestone": "not-required",
+        "comment": true,
+        "status": "complete",
+        "errors": {},
+        "labelsFrom": "S7-code-review",
+        "removedToRelease": false,
+        "commentCurrent": true,
+        "commentDigest": "34c7bc28ce5c545336ab",
+        "commentFacts": {
+          "labels": true,
+          "milestone": "not-required",
+          "target": null
+        }
       },
       "devBuild": {
         "status": "not-required"
