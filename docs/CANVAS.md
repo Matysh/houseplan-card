@@ -347,7 +347,10 @@ An SVG `viewBox` with a zero axis paints nothing, so a frame still has
 a floor:
 
 * an axis shorter than `DEGENERATE = 0.03 * NORM_W` is grown to
-  `FLOOR = 0.2 * NORM_W`, centred on itself.
+  `FLOOR = 0.2 * NORM_W`, centred on itself. For point-only content the
+  fallback span is 240 cm instead, independent of stored units. This keeps
+  the camera around a lone marker or a row of markers from zooming in as
+  though a single point defined a room.
 
 That covers "one lone marker" and "a collinear row of markers". A real
 thin shape (a 100-unit corridor) is well above the threshold and keeps

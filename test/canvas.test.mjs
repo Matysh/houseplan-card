@@ -307,6 +307,28 @@ test('one room, one marker: the frame never has a zero axis', () => {
   assert.equal(Math.round(corridor.h), 160);
 });
 
+test('point-only View frames keep the physical framing of a 5 cm legacy plan', () => {
+  const project = position => [position[0] * 5, position[1] * 5];
+  const old = model({ id: 's', cell_cm: 5 });
+  const now = viewModel({ id: 's', cell_cm: 5 });
+  for (const legacy of [[[400, 450]], [[100, 450], [900, 450]]]) {
+    const frame = spaceFrame(now, legacy.map(project));
+    const minX = Math.min(...legacy.map(point => point[0]));
+    const maxX = Math.max(...legacy.map(point => point[0]));
+    const width = Math.max(200, maxX - minX) * 5;
+    const padding = Math.max(width, 1000) * 0.05;
+    assert.deepEqual(frame, {
+      x: (minX + maxX) * 2.5 - width / 2 - padding,
+      y: 450 * 5 - 500 - padding,
+      w: width + 2 * padding,
+      h: 1000 + 2 * padding,
+    });
+    assert.equal(iconUnit(now) / frame.h, 1000 / (frame.h / 5));
+  }
+  assert.deepEqual(spaceFrame(old), { x: 0, y: 0, w: 1000, h: 1000 });
+  assert.deepEqual(structuralFrame([box(100, 250, 900, 250)]), { x: 100, y: 150, w: 800, h: 200 });
+});
+
 // ------------------------------------------------------------ image plans
 test('with a backdrop the image still sets the extent', () => {
   const m = model({ id: 's', plan_url: '/p.svg', plan_aspect: 2,

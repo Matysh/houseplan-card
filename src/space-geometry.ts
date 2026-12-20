@@ -369,15 +369,20 @@ export interface FramePadding {
 }
 
 type FramePad = number | FramePadding;
+// A floor with a lone device/text has no extent to constrain the camera.
+// Retain the former 20% of a 12 m reference span as a physical camera box;
+// 20% of one new stored plan unit is only 48 cm, smaller than the useful
+// framing around an icon. Real thin geometry still uses its existing rule.
+const POINT_CONTENT_FLOOR = NORM_W; // exactly 240 cm in canonical render units
 
 /** Pad by `pad` of the longer side and lift a degenerate axis off zero. */
-function padRect(b: Rect, pad: FramePad): Rect {
+function padRect(b: Rect, pad: FramePad, axisFloor = FLOOR): Rect {
   let { x, y, w, h } = b;
   // A single marker (or a collinear row of them) has no area, and an SVG
   // viewBox with a zero axis draws nothing at all (HP-1500-03). Only the
   // DEGENERATE case is inflated — a real 100-unit corridor keeps its frame.
-  if (w < DEGENERATE) { x = x + w / 2 - FLOOR / 2; w = FLOOR; }
-  if (h < DEGENERATE) { y = y + h / 2 - FLOOR / 2; h = FLOOR; }
+  if (w < DEGENERATE) { x = x + w / 2 - axisFloor / 2; w = axisFloor; }
+  if (h < DEGENERATE) { y = y + h / 2 - axisFloor / 2; h = axisFloor; }
   const edges = typeof pad === 'number'
     ? { top: pad, right: pad, bottom: pad, left: pad }
     : pad;
@@ -420,9 +425,11 @@ export function contentFrame(
     && Math.abs(it.minX) <= SANE_LIMIT && Math.abs(it.maxX) <= SANE_LIMIT
     && Math.abs(it.minY) <= SANE_LIMIT && Math.abs(it.maxY) <= SANE_LIMIT);
   if (!sane.length) return { core: null, all: null, outliers: 0 };
+  const axisFloor = sane.every(it => it.minX === it.maxX && it.minY === it.maxY)
+    ? POINT_CONTENT_FLOOR : FLOOR;
   const all = boxOf(sane)!;
   if (sane.length < MIN_VOTERS) {
-    const r = padRect(all, pad);
+    const r = padRect(all, pad, axisFloor);
     return { core: r, all: r, outliers: 0 };
   }
   const cx = sane.map((it) => (it.minX + it.maxX) / 2);
@@ -436,8 +443,8 @@ export function contentFrame(
   const keep = n && n <= sane.length * OUTLIER_MAX_SHARE ? sane.filter((_, i) => !far[i]) : sane;
   const core = boxOf(keep) || all;
   return {
-    core: padRect(core, pad),
-    all: padRect(all, pad),
+    core: padRect(core, pad, axisFloor),
+    all: padRect(all, pad, axisFloor),
     outliers: keep === sane ? 0 : n,
   };
 }
