@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47593,
+  "revision": 47594,
   "nextTicket": 1108,
   "nextFence": 1106,
   "tasks": {
@@ -7791,7 +7791,18 @@
       "changedFiles": [
         "demo/helpers/settings-space-945-fixture.mjs",
         "demo/smoke_save_race.mjs"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1797778622616,
+        "entry": 1,
+        "detail": "Браузер: dialog picker 998: failed",
+        "eventId": "finish:40b9d82f-a21c-4d27-b203-f176125d3e07:finish:3:return:return:1877"
+      }
     },
     "1878": {
       "issue": 1878,
@@ -8807,18 +8818,7 @@
     1878,
     1880
   ],
-  "active": {
-    "issue": 1877,
-    "worker": "github-coordinator",
-    "token": "1105:github:50640169439:1:tick:0:admit",
-    "fence": 1105,
-    "materialSha": "5b9c4d85e811cb2001722ebd70cfa850fb981660",
-    "expectedBase": "eae589f720d30833bd085b6c163a11bb9c7cf030",
-    "phase": "testing",
-    "admittedAt": 1797778433312,
-    "expiresAt": 1797778876170,
-    "patchId": "76df4bd1b2b0d04c05462170e627c132eca29c62"
-  },
+  "active": null,
   "events": {
     "finish:c1dca420-2cbf-4fb0-a795-a6cc649ace3e:finish:1:synchronized": {
       "digest": "0c8970f9d926a700d7043af0f48f92ca4e79f0f1950618463e3d49a08b9ea8b5",
@@ -8902,6 +8902,10 @@
     },
     "finish:c3acc868-0849-44f0-85b7-8d0fd72fdf81": {
       "digest": "48a1a5d711e3c1b7496d20c939092b722f5ae527f9d08415e04fab4c735d3ff7",
+      "issue": 1877
+    },
+    "finish:40b9d82f-a21c-4d27-b203-f176125d3e07:finish:3:return": {
+      "digest": "9909c2b290db907ca6a7cb9d73caa482ed71b29c216cf813002933b34dfbd102",
       "issue": 1877
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -9048,6 +9052,26 @@
         "materialSha": "259593d4074b2da21a17283b2658b49cedd4fe57",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:40b9d82f-a21c-4d27-b203-f176125d3e07:finish:3:return:return:1877": {
+      "digest": "9909c2b290db907ca6a7cb9d73caa482ed71b29c216cf813002933b34dfbd102",
+      "issue": 1877,
+      "message": {
+        "kind": "return",
+        "issue": 1877,
+        "at": 1797778622616,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1797778622616,
+          "entry": 1,
+          "detail": "Браузер: dialog picker 998: failed",
+          "eventId": "finish:40b9d82f-a21c-4d27-b203-f176125d3e07:finish:3:return:return:1877"
+        }
       }
     }
   },
