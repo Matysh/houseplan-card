@@ -1268,6 +1268,8 @@ export class HouseplanCard extends LitElement {
         || before.connectionRevision !== environment.connectionRevision)) {
       this._coordinateRecheck = undefined;
       if (this._revalidatingCoordinates) {
+        clearTimeout(this._loadRetryTimer);
+        this._loadRetryTimer = undefined;
         this._configReloadAuthority.invalidateLifecycle();
         this._read.invalidate();
         this._loading = false;
@@ -4194,6 +4196,7 @@ export class HouseplanCard extends LitElement {
       if (this.panelHost && this._mode === 'view' && this._desiredProjection === 'iso') this._warmSnapshot();
       return;
     }
+    if (this._revalidatingCoordinates) void this._recheckCoordinatePair();
     this._resumePlanModelViews();
     this._vacJumpOnce = true;
     if (this._hiddenRenderDeferred) {
@@ -5007,7 +5010,10 @@ export class HouseplanCard extends LitElement {
   }
 
   private _onKey(e: KeyboardEvent): void {
-    if (this._mode !== 'view' && this._revalidatingCoordinates) return;
+    if (this._mode !== 'view' && this._revalidatingCoordinates) {
+      if (e.key === 'Escape') this._leaveCoordinatePause();
+      return;
+    }
     if (e.key === 'Escape' && this._vacFit) {
       if (this._vacFit.busy) return;
       this._vacFit = null;
@@ -6890,7 +6896,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private _pausedCoordinateSaves?: {
-    config: boolean; layout: boolean; ready: Promise<void>; release(): void;
+    config: boolean; layout: boolean; attempts: number; ready: Promise<void>; release(): void;
   };
 
   public _coordinateWriteBarrier(): Promise<void> | undefined { return this._pausedCoordinateSaves?.ready; }
@@ -6900,7 +6906,7 @@ export class HouseplanCard extends LitElement {
     let release!: () => void;
     const ready = new Promise<void>(resolve => { release = resolve; });
     this._pausedCoordinateSaves = { config: this._saveConfigDebounced.pending(), layout: this._persistLayout.pending(),
-      ready, release };
+      attempts: 0, ready, release };
     this._saveConfigDebounced.cancel();
     this._persistLayout.cancel();
     this._floorPendingMode = null;
@@ -6910,10 +6916,12 @@ export class HouseplanCard extends LitElement {
   /** Revalidate a same-owner socket with raw reads, independently of the
    * paused queue. Identical accepted bodies need no render-time adoption. */
   private async _recheckCoordinatePair(): Promise<void> {
-    const host = this._haPlanHost;
-    if (this._coordinateRecheck || !host?.environment.connected || !this._revalidatingCoordinates) return;
+    const host = this._haPlanHost, paused = this._pausedCoordinateSaves;
+    if (!paused || this._coordinateRecheck || this._loadRetryTimer !== undefined || !host?.environment.connected
+      || !this._revalidatingCoordinates || this.ownerDocument.visibilityState === 'hidden') return;
     const owner = host.authorityKey, connection = host.environment.connectionRevision;
     const ticket = this._coordinateRecheck = {};
+    paused.attempts++;
     const current = () => this.isConnected && this.planHost === host && this._coordinateRecheck === ticket
       && host.authorityKey === owner && host.environment.connected && host.environment.connectionRevision === connection;
     let freshPair: [AuthoritativeConfigResponse, import('./config-adoption').LayoutResponse] | undefined;
@@ -6950,8 +6958,8 @@ export class HouseplanCard extends LitElement {
       this.requestUpdate();
     } catch {
       if (current()) {
-        clearTimeout(this._reloadRetry);
-        this._reloadRetry = window.setTimeout(this._onConnReady, 400);
+        if (paused.attempts < 4) this._scheduleLoadRetry(true, 1000 * 2 ** (paused.attempts - 1));
+        else this._leaveCoordinatePause();
       }
       return;
     } finally {
@@ -6960,10 +6968,28 @@ export class HouseplanCard extends LitElement {
     if (this.isConnected && this.planHost === host && host.environment.connected) this._onConnReady(freshPair);
   }
 
+  private _leaveCoordinatePause = (): void => {
+    if (!this._revalidatingCoordinates) return;
+    this._dropCoordinateEditor();
+    this._haPlanHost?.invalidateCoordinateEvidence();
+    const saved = this._adoption.snapshot(null);
+    if (saved) {
+      // If the server stays unavailable, View still needs the last confirmed
+      // plan and positions, independent of the discarded optimistic bodies.
+      this._adoption.refreshConfigFingerprint();
+      this._adoption.refreshLayoutFingerprint();
+      this._adoption.adoptResponses({ config: structuredClone(saved.config), rev: saved.rev },
+        { layout: structuredClone(saved.layout), rev: saved.layout_rev }, () => {}, () => {});
+    }
+    this._coordinateRecheck = undefined;
+    this._scheduleLoadRetry(true);
+  };
+
   private _dropCoordinateEditor(): void {
     const paused = this._pausedCoordinateSaves;
     const usingEditor = this._mode !== 'view' || this._modeTransitionBusy;
-    const writing = !!(paused?.config || paused?.layout || this._saveConfigDebounced.pending() || this._persistLayout.pending());
+    const writing = !!(paused?.config || paused?.layout || this._saveConfigDebounced.pending()
+      || this._persistLayout.pending() || this._cfgWriting || this._dirtyPos.size || this._sentPos.size);
     this._pausedCoordinateSaves = undefined;
     paused?.release();
     this._floorPendingMode = null;
@@ -7332,9 +7358,9 @@ export class HouseplanCard extends LitElement {
    *  after 8 tries). Exponential backoff capped at 8 s; single timer;
    *  cleared on disconnect and on a connection 'ready'. */
   private _loadRetryTimer?: number;
-  private _scheduleLoadRetry(force = false): void {
+  private _scheduleLoadRetry(force = false,
+    delay = Math.min(8000, 500 * 2 ** Math.min(4, Math.max(1, this._loadTries - 7)))): void {
     if (this._loadRetryTimer !== undefined) return;
-    const delay = Math.min(8000, 500 * 2 ** Math.min(4, Math.max(1, this._loadTries - 7)));
     this._loadRetryTimer = window.setTimeout(() => {
       this._loadRetryTimer = undefined;
       if ((force || !this._loadOk) && !this._loading && this.planHost.environment.connected) this._loadFromServer();
@@ -15974,6 +16000,11 @@ export class HouseplanCard extends LitElement {
     const recoveryReason = (this._continuity.overlayVisible || this._continuity.state === 'recovery-error')
       ? this._continuity.recoveryReason : null;
     return html`
+      ${this._mode !== 'view' && this._revalidatingCoordinates ? html`
+        <aside class="hpf-notice">
+          <span role="status">${this._t('continuity.restore_plan')}</span>
+          <button type="button" class="btn" @click=${this._leaveCoordinatePause}>${this._t('title.close_editor')}</button>
+        </aside>` : nothing}
       <ha-card
         ?data-hp-properties-wide=${this._editorRuntime?.properties.wide}
         ?inert=${this._mode !== 'view' && this._revalidatingCoordinates}

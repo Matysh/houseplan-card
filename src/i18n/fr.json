@@ -100,7 +100,7 @@
   "version_mismatch.body": "Si Home Assistant redémarre encore, attendez la fin, puis rechargez cette page.",
   "version_mismatch.coordinate_update": "Mettez à jour l’intégration House Plan dans Home Assistant pour modifier le plan.",
   "version_mismatch.coordinate_data": "Le plan contient des coordonnées incompatibles. La modification est indisponible.",
-  "version_mismatch.coordinate_draft_discarded": "Les modifications non enregistrées ont été annulées après la reconnexion.",
+  "version_mismatch.coordinate_draft_discarded": "Les modifications non enregistrées ont été annulées.",
   "version_mismatch.frontend": "Carte",
   "version_mismatch.backend": "Intégration",
   "version_mismatch.reload": "Recharger la page",

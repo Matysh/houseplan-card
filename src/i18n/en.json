@@ -100,7 +100,7 @@
   "version_mismatch.body": "If Home Assistant is still restarting, let it finish, then reload this page.",
   "version_mismatch.coordinate_update": "Update the House Plan integration in Home Assistant to edit this plan.",
   "version_mismatch.coordinate_data": "The plan contains incompatible coordinates. Editing is unavailable.",
-  "version_mismatch.coordinate_draft_discarded": "Unsaved plan changes were discarded after reconnecting.",
+  "version_mismatch.coordinate_draft_discarded": "Unsaved plan changes were discarded.",
   "version_mismatch.frontend": "Card",
   "version_mismatch.backend": "Integration",
   "version_mismatch.reload": "Reload page",

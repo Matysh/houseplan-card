@@ -100,7 +100,7 @@
   "version_mismatch.body": "Если Home Assistant ещё перезапускается, дождитесь завершения, затем перезагрузите эту страницу.",
   "version_mismatch.coordinate_update": "Обновите интеграцию House Plan в Home Assistant, чтобы редактировать план.",
   "version_mismatch.coordinate_data": "В плане обнаружены несовместимые координаты. Редактирование недоступно.",
-  "version_mismatch.coordinate_draft_discarded": "После переподключения несохранённые изменения плана сброшены.",
+  "version_mismatch.coordinate_draft_discarded": "Несохранённые изменения плана сброшены.",
   "version_mismatch.frontend": "Карточка",
   "version_mismatch.backend": "Интеграция",
   "version_mismatch.reload": "Перезагрузить страницу",

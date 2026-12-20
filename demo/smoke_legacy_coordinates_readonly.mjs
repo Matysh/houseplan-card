@@ -42,10 +42,12 @@ async function mount(current, { response = responseFor(current), hold = false } 
       },
       removeEventListener(event, callback) { listeners.get(event)?.delete(callback); },
     };
-    let releaseRead, readBarrier, answer = response;
+    let releaseRead, readBarrier, answer = response, failingReads = 0;
+    const failures = [];
     const pauseRead = () => { readBarrier = new Promise(resolve => { releaseRead = resolve; }); };
     window.fixtureHa = {
-      pauseRead,
+      pauseRead, failures,
+      failReads(count) { failingReads = count; },
       releaseRead() { releaseRead?.(); readBarrier = undefined; },
       reconnect(next) {
         connection.connected = false;
@@ -70,6 +72,11 @@ async function mount(current, { response = responseFor(current), hold = false } 
     hass.callWS = async msg => {
       if (msg.type.endsWith('registry/list')) return [];
       if (msg.type === 'houseplan/config/get') {
+        if (failingReads > 0) {
+          failures.push(performance.now());
+          if (--failingReads === 0) pauseRead();
+          throw new Error('test integration has not loaded yet');
+        }
         await readBarrier;
         return structuredClone(answer);
       }
@@ -230,6 +237,40 @@ try {
   assert.deepEqual(await page.evaluate(() => window.writes), []);
   await page.evaluate(() => window.__hpTest.setMode('plan'));
   assert.equal(await wallLength(), '4.80 m');
+
+  await mount(true);
+  await page.evaluate(() => window.__hpTest.setMode('decor'));
+  await queueWidth(123);
+  await page.evaluate(next => {
+    window.fixtureHa.failReads(4);
+    window.fixtureHa.reconnect(next);
+  }, responseFor(true));
+  const leave = page.getByRole('button', { name: 'Close editor (back to view)' });
+  await leave.waitFor({ timeout: 5000 });
+  assert.equal(await leave.isEnabled(), true);
+  await settleView();
+  const failures = await page.evaluate(() => window.fixtureHa.failures);
+  assert.equal(failures.length, 4);
+  failures.slice(1).forEach((time, index) => {
+    assert.ok(time - failures[index] >= [950, 1950, 3950][index], 'recheck backs off before retrying');
+  });
+  assert.equal(await page.evaluate(() => window.__card._serverCfg.spaces[0].decor[0].w * 240), 300);
+  assert.deepEqual(await directWrites(), { canEdit: false, requests: [], refused: 12 });
+  await page.evaluate(() => window.fixtureHa.releaseRead());
+  await page.waitForFunction(() => window.__card._canEdit);
+  assert.deepEqual(await page.evaluate(() => window.writes), []);
+
+  await page.evaluate(() => window.__hpTest.setMode('decor'));
+  await page.evaluate(next => {
+    window.fixtureHa.pauseRead();
+    window.fixtureHa.reconnect(next);
+  }, responseFor(true));
+  await leave.click();
+  await settleView();
+  assert.deepEqual(await directWrites(), { canEdit: false, requests: [], refused: 12 });
+  await page.evaluate(() => window.fixtureHa.releaseRead());
+  await page.waitForFunction(() => window.__card._canEdit);
+
   assert.equal(await reportPageErrors(), false);
   console.log('legacy, mixed, reader and cached plans are read-only; compatible reconnect preserves queued edits');
 } finally {
