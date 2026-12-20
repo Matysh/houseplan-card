@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CONFIG_FIELD_REGISTRY } from '../scripts/config-field-registry.mjs';
-import { COMPATIBILITY_BRANCHES, PUBLISHED_STABLES, publishedStableSequence, sunsetUntil } from '../scripts/config-compatibility-catalog.mjs';
+import { COMPATIBILITY_AUDIT, COMPATIBILITY_BRANCHES, PUBLISHED_STABLES, publishedStableSequence, sunsetUntil } from '../scripts/config-compatibility-catalog.mjs';
+import { auditErrors, auditTotals, renderCompatibilityAudit } from '../scripts/config-compatibility-report.mjs';
 import { lifecycleState, lifecycleWarnings, validateLifecycle, verifyAnchors } from '../scripts/config-lifecycle.mjs';
 import { checkInventory, matchesDigest, scanCompatibility } from '../scripts/config-compatibility-inventory.mjs';
 import { guardCoordinateWorkspace } from '../scripts/coordinate-unit-guard.mjs';
@@ -38,10 +39,11 @@ test('#1015 expiry follows two subsequent published stables, including patches a
 });
 
 test('#1015 real stable deadlines warn only affected branches and never turn keep into removal authority', () => {
-  assert.equal(PUBLISHED_STABLES.at(-1), 'v1.82.0');
+  assert.ok(PUBLISHED_STABLES.includes('v2.1.3'));
   const recent = COMPATIBILITY_BRANCHES.find((branch) => branch.id === 'space-font-scale');
-  assert.deepEqual(recent.until, { kind: 'pending', after: 'v1.82.0', count: 2, remaining: 2 });
-  assert.equal(lifecycleState(recent).reached, false);
+  assert.deepEqual(recent.until, { kind:'stable', release:'v1.83.1', after:'v1.82.0', count:2 });
+  assert.equal(lifecycleState(recent).reached, true);
+  assert.equal(lifecycleState(recent).eligible,false,'the retained rollback mirror does not expire by date alone');
   const warnings = lifecycleWarnings(['src/vacuum.ts']);
   assert.deepEqual(warnings.map((item) => [item.id, item.until, item.eligible]), [['vacuum-trail', 'v1.54.2', false]]);
   assert.deepEqual(lifecycleWarnings(['src/houseplan-header.ts']), []);
@@ -51,6 +53,28 @@ test('#1015 real stable deadlines warn only affected branches and never turn kee
   assert.ok(dated, 'the invalid deadline control needs a proven stable branch');
   dated.until = {...dated.until,release:'v0.0.0'};
   assert.ok(validateLifecycle(CONFIG_FIELD_REGISTRY, invalid).some((item) => item.includes('invalid two-stable until')));
+});
+
+test('#1860 audit covers current mechanisms and every named input; rendered evidence remains in sync', () => {
+  const root=new URL('../',import.meta.url), audit=structuredClone(COMPATIBILITY_AUDIT);
+  assert.deepEqual(auditErrors(root),[]);
+  assert.equal(auditTotals().mechanisms.registered,COMPATIBILITY_BRANCHES.length);
+  assert.equal(new Set(PUBLISHED_STABLES).size,PUBLISHED_STABLES.length);
+  const candidates=audit.filter(row=>row.decision==='cleanup-candidate');
+  assert.deepEqual(candidates.map(row=>row.id),['derived-segments']);
+  assert.ok(candidates.every(row=>row.proofGap && !lifecycleState(COMPATIBILITY_BRANCHES.find(branch=>branch.id===row.id)).eligible));
+  const room=audit.find(x=>x.id==='room-appearance');
+  assert.deepEqual([room.since.release,room.until.release],['v1.83.0','v1.84.0']);
+  const opening=audit.find(x=>x.id==='opening-features');
+  assert.equal(opening.additive[0].since.release,'v2.1.0');
+  assert.notEqual(opening.since.release,opening.additive[0].since.release,'v2 evidence cannot substitute for v1 provenance');
+  const units=audit.find(x=>x.id==='centimetre-coordinates');
+  assert.equal(units.until.kind,'keep','an unreleased replacement does not start a sunset');
+  assert.deepEqual(audit.filter(x=>x.decision==='upgrade-archive-only').map(x=>x.id),['square-canvas','store-background-1.1']);
+  delete audit[0].removalGate;
+  assert.ok(auditErrors(root,audit).includes('Incomplete audit mechanism: centimetre-coordinates'));
+  const text=readFileSync(new URL('../docs/CONFIG-COMPATIBILITY-INVENTORY.md',import.meta.url),'utf8').replaceAll('\r\n','\n');
+  assert.equal(text.split('<!-- generated audit start -->\n')[1]?.split('\n<!-- generated audit end -->')[0],renderCompatibilityAudit());
 });
 
 test('#1015 current source inventory is complete and orphan/missing/duplicate records fail closed', () => {

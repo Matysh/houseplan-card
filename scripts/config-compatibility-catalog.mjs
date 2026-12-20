@@ -1,5 +1,6 @@
 // #1015. Decisions about persisted representations, not a second task backlog.
 import published from './config-published-releases.json' with { type: 'json' };
+import { ADDITIONAL_COMPATIBILITY, BRANCH_AUDIT } from './config-compatibility-boundaries.mjs';
 export function publishedStableSequence(releases) {
   return releases.filter((item) => !item.isDraft && !item.isPrerelease && /^v\d+\.\d+\.\d+$/.test(item.tagName)
     && typeof item.publishedAt === 'string' && Number.isFinite(Date.parse(item.publishedAt)))
@@ -56,6 +57,7 @@ const record = (id, fields, oldForm, newForm, anchors, since, migration, reason,
   migration, proof: contractProofs[id] || ['tests_backend/test_config_migrations.py', 'tests_backend/test_ha_config_migrations.py'],
   decision: { kind: retire ? 'remove' : 'keep', reason },
   allInputsCanonical: retire,
+  audit: BRANCH_AUDIT[id],
 });
 
 export const COMPATIBILITY_BRANCHES = Object.freeze([
@@ -65,27 +67,27 @@ export const COMPATIBILITY_BRANCHES = Object.freeze([
       source('src/physical-coordinates.ts', 'centimetresPerCell'),
       source('custom_components/houseplan/core/scale_structure.py', 'scale_structure'),
       source('custom_components/houseplan/store.py', 'async_migrate_scale')],
-    unknown('Introduced by #1842; no published stable or sunset assigned.'),
-    'After the older decoders, rebase exact graph and dependent config/layout coordinates together; retain cell_cm:1 for readers.',
-    'Old installations and backups need their original scale. Keep the paired decoder and reject stale writes.'),
+    unknown('v1 introduced by #1842 (31ec93f3b60cd56296f662f63a9d5f642d061ac8); the canonical ingress and cache boundary from #1846/#1848 is in dev, not in any published stable through v2.1.3.'),
+    'After earlier decoders, normalize graph, floor-owned positions and extras as a pair; v1 uses 240 cm per plan unit and deliberately emits cell_cm:1 as a compatibility shadow.',
+    'Keep versioned input/recovery and read-only source projection; old backend editor-availability follows #1858. No scale arithmetic in working consumers.'),
   record('opening-features', ['spaces[].openings[].opening_features'],
     'implicit two-leaf window or swing door/gate, parent contact/invert/flips',
     'optional strict v1 independent leaves/shades or motion/manual namespace; window v2 adds fixed, window/door, glazing and widths',
     [source('src/opening-features.ts', 'materializeWindowFeatures'), source('custom_components/houseplan/core/opening_features.py', 'guard_opening_features_write')],
-    unknown('Introduced by #1024 at 6057dcd21148e9992229e6151f4baa4681ef0052; no published stable or sunset is claimed.'),
+    stable('6057dcd21148e9992229e6151f4baa4681ef0052', 'v1.85.2'),
     'Explicit feature edit only; no read/Save migration. Window v2 is written when a new section field is used. Nested bindings clear only under Copy/plan-only policy.',
     'Keep implicit and v1 readers. The opening version prevents incompatible importers from silently losing the extension without a new archive envelope.'),
   record('external-screen-views', ['settings.external_screens.version=1'],
     'v1 flat presentation per profile', 'v2 default_view plus space_views by stable space ID',
     [source('src/external-screens.ts', 'externalScreensForEdit'), source('custom_components/houseplan/core/validation.py', 'EXTERNAL_SCREENS_SCHEMA')],
-    unknown('Introduced by #1165 on the unreleased 1.84 line; first published stable is not known yet.'),
+    stable('e7331b1fb1c00579d447f8a811d5e548217947dd', 'v1.84.0'),
     'Read projection only; nested OK and outer Save explicitly commit v2. Unknown fields/IDs survive; known retired hidden/controls fields are removed.',
     'Keep v1 decoding and explicit import until the published stable lifetime can be counted. Ordinary v1 writers cannot downgrade v2.'),
   record('external-screen-projection', ['settings.external_screens.version=2', 'settings.external_screens.version=3'],
     'same installation-wide projection and four profile angles',
     'explicit independent Flat/2.5D per view and eight valid isometric angles',
     [source('src/external-screens.ts', 'externalScreensForEdit'), source('custom_components/houseplan/core/validation.py', 'EXTERNAL_SCREENS_V3_SCHEMA')],
-    unknown('Introduced by #1516. No published stable or retirement date assigned.'),
+    stable('32f6cee03f6979a588a9b8d5df4c1716281ae62e', 'v1.86.1'),
     'Reading v1/v2 is lossless. Confirmed profile edit and outer Save writes v3.',
     'Old backend retains v3 as opaque. No downgrade by ordinary writers.'),
   record('display-ripple', ['markers[].display=ripple'], 'display:ripple', 'display:icon_ripple',
@@ -158,13 +160,13 @@ export const COMPATIBILITY_BRANCHES = Object.freeze([
     'A pure decoder has no registry/provider roster and must not invent or reveal hidden devices. Unseeded forms stay until that authoritative seed; current discovery filters stay active.'),
   record('room-appearance', ['settings.fill_colors.wall_fill'], 'global wall fill / coupled room caption colour', 'local wall_fill/name_color',
     [source('src/room-appearance.ts', 'spaceAppearanceOf'), source('custom_components/houseplan/core/room_appearance.py', 'normalize_room_appearance')],
-    unknown('Replacement commit a94ad5a92105075eae18f4ae48648abe8c629f98 exists only in v1.83.0-beta.1/.2; no published stable contains it yet.'),
+    stable('a94ad5a92105075eae18f4ae48648abe8c629f98', 'v1.83.0'),
     'Existing copy-only source projection and ordinary write/transfer materialization; defaults remain optional',
-    'Recent additive representation plus older backend reads. Materializing absent optional defaults on every current load would violate no-op; local explicit fields remain authoritative.'),
+    'Additive local appearance still needs older backend reads. Materializing absent optional defaults on every current load would violate no-op; local explicit fields remain authoritative.'),
   record('space-font-scale', ['spaces[].settings.card_font_scale'], 'card_font_scale common multiplier', 'independent card_name_scale/card_label_scale',
     [source('src/logic.ts', 'spaceDisplayOf'), source('custom_components/houseplan/core/validation.py', 'SPACE_DISPLAY_SCHEMA'), source('src/editors/space-dialog-draft.ts', 'spaceDialogSettings')],
     stable('acd2e6685f8e511d8ccbe3a1064d03a983d39a84', 'v1.82.0'),
-    'Space settings Save materializes independent fields; retained old key is an explicit rollback mirror',
+    'Space settings Save materializes independent fields and preserves an existing rollback mirror; it does not create that old key from scratch',
     'Absent current keys intentionally inherit old value until explicit form Save. Keep read inheritance and rollback mirror; not an orphaned decoder.'),
   record('vacuum-map-calibration', ['markers[].vacuum.calibration'], 'map_id→matrix without source/space', 'explicit versioned map_routes',
     [source('src/vacuum-routes.ts', 'effectiveRoutes'), source('src/vacuum-route-edit.ts', 'convertLegacyRoutes'),
@@ -197,7 +199,7 @@ export const COMPATIBILITY_BRANCHES = Object.freeze([
     'optional rotation selected as a legacy quarter-turn fallback beneath local settings',
     'optional plan_rotation explicitly authors an independent angle for a full dashboard card',
     [source('src/card-editor-validation.ts', 'fullCardPresentationConfig'), source('src/editor.ts', 'legacyRotation')],
-    unknown('Introduced by #1516 with older rotation options retained; no retirement date assigned.'),
+    stable('506245111566c6fb36bb8076042a626684051a28', 'v1.86.1'),
     'No automatic conversion. Existing rotation YAML remains the fallback identity.',
     'Earlier GUI could store zero without a deliberate orientation choice. Keep existing local priority until a new explicit angle is set.'),
   record('card-option', ['card.tap_action'], 'Lovelace tap_action', 'per-marker action',
@@ -215,6 +217,25 @@ export const COMPATIBILITY_BRANCHES = Object.freeze([
     'opaque hidden vacuum options', 'no replacement decision', [source('custom_components/houseplan/core/validation.py', 'MARKER_SCHEMA')],
     unknown('No supported replacement or product retirement decision has been proven.'),
     'None: retain losslessly', 'No replacement authority; unchanged options must survive backup/import/write.'),
+]);
+
+// First published presence is evidence of availability, not necessarily
+// retirement of a preceding form (v2 windows are an additive extension).
+export const AUDIT_ADDITIVE_RELEASES = Object.freeze({
+  'opening-features': [{ feature:'Window sections v2 (#1669)',
+    since:stable('28def1c7be8e330d82469982a26fcca53488801c','v2.1.0') }],
+});
+
+export const COMPATIBILITY_AUDIT = Object.freeze([
+  ...COMPATIBILITY_BRANCHES.map(branch => ({
+    id:branch.id, oldForm:branch.oldForm, newForm:branch.newForm, since:branch.since,
+    until:branch.until, anchors:branch.anchors, evidence:branch.proof, ...branch.audit,
+    sourceKind:'registered', additive:AUDIT_ADDITIVE_RELEASES[branch.id] || [],
+  })),
+  ...ADDITIONAL_COMPATIBILITY.map(row => {
+    const since=unknown(row.sinceReason);
+    return {...row,since,until:sunsetUntil(since),sourceKind:'boundary',additive:row.introduced?[row.introduced]:[]};
+  }),
 ]);
 
 export const COMPATIBILITY_EXCLUSIONS = Object.freeze({

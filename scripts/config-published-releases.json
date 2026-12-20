@@ -1,9 +1,93 @@
 {
   "source": "https://api.github.com/repos/Matysh/houseplan-card/releases?per_page=100",
   "complete": true,
-  "capturedAt": "2026-10-26",
+  "capturedAt": "2026-12-20",
   "repository": "Matysh/houseplan-card",
   "releases": [
+    {
+      "isDraft": false,
+      "isPrerelease": false,
+      "publishedAt": "2026-12-16T16:49:33Z",
+      "tagName": "v2.1.3"
+    },
+    {
+      "isDraft": false,
+      "isPrerelease": false,
+      "publishedAt": "2026-12-12T12:27:56Z",
+      "tagName": "v2.1.2"
+    },
+    {
+      "isDraft": false,
+      "isPrerelease": false,
+      "publishedAt": "2026-12-09T13:29:28Z",
+      "tagName": "v2.1.1"
+    },
+    {
+      "isDraft": false,
+      "isPrerelease": false,
+      "publishedAt": "2026-12-07T01:24:28Z",
+      "tagName": "v2.1.0"
+    },
+    {
+      "isDraft": false,
+      "isPrerelease": false,
+      "publishedAt": "2026-12-03T08:08:41Z",
+      "tagName": "v2.0.1"
+    },
+    {
+      "isDraft": false,
+      "isPrerelease": false,
+      "publishedAt": "2026-11-28T04:02:19Z",
+      "tagName": "v2.0.0"
+    },
+    {
+      "isDraft": false,
+      "isPrerelease": false,
+      "publishedAt": "2026-11-25T07:00:51Z",
+      "tagName": "v1.86.1"
+    },
+    {
+      "isDraft": false,
+      "isPrerelease": false,
+      "publishedAt": "2026-11-21T00:32:38Z",
+      "tagName": "v1.86.0"
+    },
+    {
+      "isDraft": false,
+      "isPrerelease": false,
+      "publishedAt": "2026-11-13T19:28:04Z",
+      "tagName": "v1.85.2"
+    },
+    {
+      "isDraft": false,
+      "isPrerelease": false,
+      "publishedAt": "2026-11-10T06:29:32Z",
+      "tagName": "v1.85.1"
+    },
+    {
+      "isDraft": false,
+      "isPrerelease": false,
+      "publishedAt": "2026-11-06T19:55:01Z",
+      "tagName": "v1.85.0"
+    },
+    {
+      "isDraft": false,
+      "isPrerelease": false,
+      "publishedAt": "2026-11-05T20:58:22Z",
+      "tagName": "v1.84.0"
+    },
+    {
+      "isDraft": false,
+      "isPrerelease": false,
+      "publishedAt": "2026-10-31T14:03:34Z",
+      "tagName": "v1.83.1"
+    },
+    {
+      "isDraft": false,
+      "isPrerelease": false,
+      "publishedAt": "2026-10-30T22:26:36Z",
+      "tagName": "v1.83.0"
+    },
     {
       "isDraft": false,
       "isPrerelease": false,
