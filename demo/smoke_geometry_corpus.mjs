@@ -59,7 +59,7 @@ const settle = () => page.evaluate(() => new Promise((resolve) =>
 const rendered = () => page.evaluate(() => {
   const card = window.__card;
   const root = card.renderRoot;
-  const svg = root.querySelector('.stage svg');
+  const svg = root.querySelector('svg.plan-svg[data-hp="stage"]');
   const rooms = [...root.querySelectorAll('[data-hp="room"]')];
   const box = svg?.viewBox?.baseVal;
   // Каждая комната обязана попадать в кадр: уехавшая за viewBox геометрия
@@ -95,7 +95,7 @@ const pointer = (type, planX, planY, { cx, cy, pointerId = 91 } = {}) =>
   page.evaluate((args) => {
     const card = window.__card;
     const stage = card.renderRoot.querySelector('.stage');
-    const svg = stage.querySelector('svg');
+    const svg = stage.querySelector('svg.plan-svg[data-hp="stage"]');
     const point = new DOMPoint(args.planX, args.planY).matrixTransform(svg.getScreenCTM());
     const handles = [...card.renderRoot.querySelectorAll('.rszhandle')];
     const target = args.cx == null
@@ -126,6 +126,7 @@ const c2fixture = corpus('c2-t-junction-thicknesses').spaces[0].walls
 check('corpus.c2.thickness_multiset', c2thickness, c2fixture);
 check('corpus.c2.thickness_variety', new Set(c2fixture.split(',')).size >= 3, true);
 
+await page.locator('select[data-field="snap-step"]').selectOption('5');
 await enter('resize');
 await settle();
 const handles = await page.evaluate(() => [...window.__card.renderRoot.querySelectorAll('.rszhandle')]
@@ -134,18 +135,31 @@ check('corpus.c2.enabled_handles', handles > 0, true);
 const target = await page.evaluate(() => {
   const handle = [...window.__card.renderRoot.querySelectorAll('.rszhandle')]
     .find((candidate) => candidate.getAttribute('aria-disabled') === 'false');
-  return handle ? [Number(handle.getAttribute('cx')), Number(handle.getAttribute('cy'))] : null;
+  if (!handle) return null;
+  const card = window.__card, id = handle.dataset.room, edge = Number(handle.dataset.edge);
+  const room = card._serverCfg.spaces.find(s => s.id === card._space).rooms.find(r => r.id === id);
+  const a = room.poly[edge], b = room.poly[(edge + 1) % room.poly.length];
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  return {x:Number(handle.getAttribute('cx')), y:Number(handle.getAttribute('cy')), id, edge,
+    normal:[(a[1]-b[1])/length,(b[0]-a[0])/length]};
 });
-const down = await pointer('pointerdown', target[0], target[1], { cx: target[0], cy: target[1] });
+if (!target) throw new Error('No enabled resize handle in corpus fixture');
+const beforeResize = JSON.parse(await roomPolys());
+const down = await pointer('pointerdown', target.x, target.y, { cx: target.x, cy: target.y });
 check('corpus.c2.resize_down_sent', down.sent, true);
 check('corpus.c2.resize_dragging', await page.evaluate(() => window.__card._resize.dragging), true);
-await page.locator('select[data-field="snap-step"]').selectOption('5');
 const step = 5 * 1000 / 240;                   // 5 см шага исходной фикстуры
-await pointer('pointermove', target[0] + step, target[1], { cx: target[0], cy: target[1] });
+const destination = [target.x + step*target.normal[0],target.y + step*target.normal[1]];
+await pointer('pointermove', ...destination, { cx: target.x, cy: target.y });
 await settle();
-await pointer('pointerup', target[0] + step, target[1], { cx: target[0], cy: target[1] });
+await pointer('pointerup', ...destination, { cx: target.x, cy: target.y });
 await settle();
-await page.waitForTimeout(80);
+await page.evaluate(() => window.__hpTest.waitForWrites());
+const afterResize = JSON.parse(await roomPolys());
+const oldCorner = beforeResize.find(([id]) => id === target.id)[1][target.edge];
+const newCorner = afterResize.find(([id]) => id === target.id)[1][target.edge];
+const movement = 240 * target.normal.reduce((cm,dir,axis) => cm + dir*(newCorner[axis]-oldCorner[axis]),0);
+check('corpus.c2.resize_saved_exactly_5cm',Math.abs(movement-5)<1e-6,true);
 const c2after = await thicknessMultiset();
 // Главный оракул браузерной половины: набор толщин после штатного ресайза тот
 // же. Именно эту сохранность контроллер ресайза проверяет сам
