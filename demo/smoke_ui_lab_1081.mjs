@@ -65,8 +65,8 @@ try {
   await close();
   await page.evaluate(async () => {
     await window.__hpTest.setServerConfig(config => ({ ...config, spaces: [
-      { id: 'ui', title: 'UI', cell_cm: 5, view_box: [0, 0, 1, 1], wall_segments: [], rooms: [] },
-      { id: 'other', title: 'Other', cell_cm: 5, view_box: [0, 0, 1, 1], wall_segments: [], rooms: [] },
+      { id: 'ui', title: 'UI', coordinate_version: 1, view_box: [0, 0, 1, 1], wall_segments: [], rooms: [] },
+      { id: 'other', title: 'Other', coordinate_version: 1, view_box: [0, 0, 1, 1], wall_segments: [], rooms: [] },
     ], markers: [{ id: 'v_menu', binding: 'virtual', space: 'ui', name: 'Menu device', icon: 'mdi:lamp' }] }));
     await window.__hpTest.setLayout(() => ({ v_menu: { s: 'ui', x: .4, y: .45 } }));
     await window.__hpTest.setMode('devices');

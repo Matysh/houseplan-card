@@ -44,15 +44,18 @@ const res = await page.evaluate(async () => {
     open: 'binary_sensor.hp764_open', gShut: 'binary_sensor.hp764_garden_shut',
     sharedF1: 'binary_sensor.hp764_shared_f1', sharedGarden: 'binary_sensor.hp764_shared_garden',
   };
-  const wall = { id: 'hp764-wall', a: [0.15, 0.3], b: [0.85, 0.3], cm: 15 };
+  const wall = { id: 'hp764-wall', a: [.75,1.5], b: [4.25,1.5], cm: 15 };
   const door = (id, t, sensor) => ({
-    id, type: 'door', length: 0.08, contact: sensor, host: { kind: 'partition', id: wall.id, t },
+    id, type: 'door', length: .4, contact: sensor, host: { kind: 'partition', id: wall.id, t },
   });
   const sharedId = 'hp764-shared';
   const f1Doors = [door('hp764-open', 0.25, contact.open), door(sharedId, 0.6, contact.sharedF1)];
   const gardenDoors = [door('hp764-g-shut', 0.25, contact.gShut), door(sharedId, 0.6, contact.sharedGarden)];
   const fixtureSpace = (space, doors) => {
-    space.cell_cm = 5;
+    space.view_box=[0,0,5,5];
+    space.coordinate_version=1;
+    space.cell_cm=1;
+    space.rooms=space.rooms.map(room=>({...room,poly:room.poly.map(p=>p.map(value=>value*5))}));
     space.settings = { ...(space.settings || {}), show_borders: true, hide_openings: false };
     space.partitions = [{ ...wall }];
     space.openings = doors.map((item) => ({ ...item, host: { ...item.host } }));
@@ -61,6 +64,8 @@ const res = await page.evaluate(async () => {
     fixtureSpace(spaceOf(cfg, 'f1'), f1Doors);
     fixtureSpace(spaceOf(cfg, 'garden'), gardenDoors);
   });
+  await T.setLayout(layout=>Object.fromEntries(Object.entries(layout).map(([id,pos])=>
+    [id,{...pos,x:pos.x*5,y:pos.y*5}])));
   // Состояния соседей по списку различаются: слоты 0 и 1 f1 — горящий свет
   // (`.on`, оранжевая сердцевина), слоты 0 и 1 сада — косилка на базе и
   // ворота с нейтральной сердцевиной; дальше по f1 — протечка (`.alarm`,

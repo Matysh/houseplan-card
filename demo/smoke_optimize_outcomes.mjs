@@ -2,16 +2,17 @@
 // synthetic pair. This is not a claim about real HA ACL or disk failures.
 import { mkdirSync } from 'node:fs';
 import { launch, check, finish } from './serve.mjs';
+import { clickHeaderAction } from './helpers/header-actions.mjs';
 
 const output = 'artifacts/1170-native'; mkdirSync(output, { recursive: true });
 const { page, browser } = await launch({ width: 1100, height: 900 });
 const optimize = () => page.locator('hp-dialog[icon="mdi:broom"]');
 const settings = () => page.locator('hp-dialog[data-kind="settings"][icon="mdi:cog-outline"]');
-const cfg = { spaces: [{ id: 'lab', title: 'Optimize lab', cell_cm: 5, view_box: [0,0,1,1],
-  rooms: [{ id: 'room', name: 'Kitchen', area: null, poly: [[.125,.125],[.625,.125],[.625,.625],[.125,.625]] }] }],
+const cfg = { spaces: [{ id: 'lab', title: 'Optimize lab', coordinate_version: 1, view_box: [0,0,5,5],
+  rooms: [{ id: 'room', name: 'Kitchen', area: null, poly: [[.625,.625],[3.125,.625],[3.125,3.125],[.625,3.125]] }] }],
   markers: [], settings: {} };
 const open = async () => {
-  if (!await settings().count()) await page.locator('[data-hp="settings"]').click();
+  if (!await settings().count()) await clickHeaderAction(page.locator('houseplan-card').first(),'settings');
   await settings().locator('[data-section-target="data"]').click();
   await settings().getByRole('button', { name: await page.evaluate(() => window.__card._t('gs.align_all')), exact: true }).click();
   await optimize().waitFor();

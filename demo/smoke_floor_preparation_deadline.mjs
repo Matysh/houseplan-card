@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { launchPanelCold, checkAll, finish } from './serve.mjs';
 import { makeLargeHouseFixture } from './fixtures/large-house.mjs';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
 const out = {};
 for (const projection of ['flat', 'iso']) for (const surface of ['panel', 'card', 'external']) {
@@ -28,7 +29,7 @@ for (const projection of ['flat', 'iso']) for (const surface of ['panel', 'card'
       const call = hass.callWS;
       const wire = { ...hass, user: { id: 'floor-deadline-test', is_admin: editorRecovery }, states: fixture.states,
         callWS: async message => {
-          if (message.type === 'houseplan/config/get') return {config: structuredClone(config), rev: 1, can_write: editorRecovery};
+          if (message.type === 'houseplan/config/get') return {config: structuredClone(config), rev: 1, can_write: editorRecovery, coordinate_api:1};
           if (message.type === 'houseplan/layout/get') return {layout: structuredClone(fixture.layout), rev: 1};
           return call(message);
         } };
@@ -46,7 +47,7 @@ for (const projection of ['flat', 'iso']) for (const surface of ['panel', 'card'
         panel.route = { prefix: '/houseplan', path: '' }; panel.hass = wire;
         host.append(panel); window.__deadlineCard = () => panel.shadowRoot?.querySelector('houseplan-card');
       }
-    }, {fixture, projection, surface, editorRecovery});
+    }, {fixture:{...fixture,...projectViewPlanPair(fixture.config,fixture.layout)}, projection, surface, editorRecovery});
     await page.waitForFunction(({ projection, surface }) => {
       const c = window.__deadlineCard();
       return c?._loadOk && !c._booting && !c._bootFading && c._renderProjection === projection

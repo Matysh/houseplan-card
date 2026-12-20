@@ -9,7 +9,7 @@ import { launch, checkAll, finish } from './serve.mjs';
 
 const { page, browser } = await launch({ width: 1000, height: 700 });
 
-const pass = (viewport) => page.evaluate(async ({ full }) => {
+const pass = (viewport) => page.evaluate(async ({ full, mustScroll }) => {
   const result = {};
   const card = window.__card;
   await card._ensureEditorRuntime();
@@ -57,8 +57,8 @@ const pass = (viewport) => page.evaluate(async ({ full }) => {
 
   // ---- fake server: f1 holds a visible, a hidden and a virtual device -------
   const space = (id, title) => ({
-    id, title, view_box: [0, 0, 1, 1], plan_url: null, cell_cm: 5, wall_segments: [], partitions: [],
-    rooms: [{ id: `${id}-room`, name: title, poly: [[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9]] }],
+    id, title, view_box: [0, 0, 5, 5], plan_url: null, coordinate_version: 1, wall_segments: [], partitions: [],
+    rooms: [{ id: `${id}-room`, name: title, poly: [[.5,.5],[4.5,.5],[4.5,4.5],[.5,4.5]] }],
   });
   const server = {
     config: {
@@ -73,10 +73,10 @@ const pass = (viewport) => page.evaluate(async ({ full }) => {
       settings: { filter_seeded: true, known_devices: [], new_device_ids: [] },
     },
     layout: {
-      d_lamp: { s: 'f1', x: 0.3, y: 0.3 },
-      d_tv: { s: 'f1', x: 0.4, y: 0.4 },
-      note: { s: 'f1', x: 0.5, y: 0.5 },
-      d_gate: { s: 'garden', x: 0.5, y: 0.5 },
+      d_lamp: { s: 'f1', x: 1.5, y: 1.5 },
+      d_tv: { s: 'f1', x: 2, y: 2 },
+      note: { s: 'f1', x: 2.5, y: 2.5 },
+      d_gate: { s: 'garden', x: 2.5, y: 2.5 },
     },
     cfgRev: 10,
     layoutRev: 20,
@@ -100,7 +100,7 @@ const pass = (viewport) => page.evaluate(async ({ full }) => {
       calls.push(structuredClone(message));
       switch (message.type) {
         case 'houseplan/config/get':
-          return { config: structuredClone(server.config), rev: server.cfgRev, can_write: true };
+          return { config: structuredClone(server.config), rev: server.cfgRev, can_write: true, coordinate_api: 1 };
         case 'houseplan/layout/get':
           return { layout: structuredClone(server.layout), rev: server.layoutRev };
         case 'houseplan/space/delete': {
@@ -109,7 +109,7 @@ const pass = (viewport) => page.evaluate(async ({ full }) => {
             if (server.conflictNext) {
               // Another client puts one more device on the floor first.
               server.config.markers.push({ id: 'd_kettle', binding: 'device:d_kettle', space: 'f1' });
-              server.layout.d_kettle = { s: 'f1', x: 0.6, y: 0.6 };
+              server.layout.d_kettle = { s: 'f1', x: 3, y: 3 };
               server.cfgRev += 1;
               server.layoutRev += 1;
               server.conflictNext = false;
@@ -140,7 +140,7 @@ const pass = (viewport) => page.evaluate(async ({ full }) => {
           if (plan(message.config) !== plan(server.config)) structural.push(message.type);
           server.config = structuredClone(message.config);
           server.cfgRev += 1;
-          return { ok: true, rev: server.cfgRev };
+          return { ok: true, rev: server.cfgRev, config: structuredClone(server.config) };
         }
         default:
           if (/^houseplan\/layout\/(set|update|delete)$/.test(message.type)) {
@@ -181,9 +181,13 @@ const pass = (viewport) => page.evaluate(async ({ full }) => {
   result.blockWritesNothing = writes().length === 0;
 
   footerDelete().focus();
+  const entireFieldsFit=!!scroller&&scroller.scrollHeight<=scroller.clientHeight+1;
   if (scroller) scroller.scrollTop = scroller.scrollHeight;
   await frames();
-  const visibleAtFieldsEnd = !!scroller && scroller.scrollTop > 0
+  if(!full)result.scrollReceipt={height:innerHeight,
+    scroll:scroller?.scrollTop,scrollHeight:scroller?.scrollHeight,contentHeight:scroller?.clientHeight,
+    visible:fullyVisible(warning()),footerFocus:deepActive()===footerDelete()};
+  const visibleAtFieldsEnd = !!scroller && (scroller.scrollTop>0||(!mustScroll&&entireFieldsFit))
     && fullyVisible(warning()) && deepActive() === footerDelete();
   if (scroller) scroller.scrollTop = 0;
   await frames();
@@ -315,15 +319,24 @@ const pass = (viewport) => page.evaluate(async ({ full }) => {
   return result;
 }, viewport);
 
-const desktop = await pass({ full: true });
+const desktop = await pass({ full: true, mustScroll: true });
 // The phone pass also runs with reduced motion: the reveal must not depend on it.
 await page.setViewportSize({ width: 375, height: 812 });
 await page.emulateMedia({ reducedMotion: 'reduce' });
-const phone = await pass({ full: false });
+const phone = await pass({ full: false, mustScroll: false });
+const {scrollReceipt,...phoneChecks}=phone;
+console.log('phone delete warning scroll probe',JSON.stringify(scrollReceipt));
+// After the old scale field was removed, all sections used by this witness
+// fit at 375×812. Still require real field scrolling on a shorter phone.
+await page.evaluate(()=>window.__hpTest.close());
+await page.setViewportSize({width:375,height:540});
+const {scrollReceipt:shortReceipt,...shortChecks}=await pass({ full:false,mustScroll:true });
+console.log('short phone delete warning scroll probe',JSON.stringify(shortReceipt));
 
 const out = {
   ...desktop,
-  ...Object.fromEntries(Object.entries(phone).map(([key, value]) => [`phone_${key}`, value])),
+  ...Object.fromEntries(Object.entries(phoneChecks).map(([key, value]) => [`phone_${key}`, value])),
+  ...Object.fromEntries(Object.entries(shortChecks).map(([key, value]) => [`shortPhone_${key}`, value])),
 };
 checkAll(out);
 await finish(browser, out);

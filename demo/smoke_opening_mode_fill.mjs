@@ -3,6 +3,7 @@
 import { launch, check, finish } from './serve.mjs';
 import { makeStaticWallOpeningsFixture } from './fixtures/static-wall-openings.mjs';
 import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
 const { page, browser } = await launch({ width: 1440, height: 900 });
 const fixture = makeStaticWallOpeningsFixture();
@@ -10,8 +11,9 @@ for (const [index, room] of fixture.spaces[0].rooms.entries()) {
   room.settings.custom_fill = { c: index ? '#222222' : '#111111', a: 1 };
 }
 fixture.spaces[0].openings[0].contact = 'binary_sensor.synthetic_opening';
-const config = commitWallSegmentModel(fixture).config;
-await page.evaluate(async config => {
+const sourceScale=fixture.spaces[0].cell_cm??5;
+const config = structuredClone(projectViewPlanPair(commitWallSegmentModel(fixture).config,{}).config);
+await page.evaluate(async ({config,sourceScale}) => {
   await window.__hpTest.setServerConfig(config);
   window.__openingModeSamples = [];
   window.__sampleOpeningMode = () => {
@@ -25,7 +27,7 @@ await page.evaluate(async config => {
       ancestorOpacity *= Number(getComputedStyle(node).opacity);
     // Independently authored north-door witness, inside the opening's room
     // half of the wall thickness and outside the clean Plan floor.
-    const tunnelPoint = new DOMPoint(375, 200);
+    const tunnelPoint = new DOMPoint(375*sourceScale, 200*sourceScale);
     const coverage = !!room?.isPointInFill(tunnelPoint);
     return {
       busy: c._modeTransitionBusy, projection: c._renderProjection,
@@ -50,7 +52,7 @@ await page.evaluate(async config => {
     };
     requestAnimationFrame(tick);
   };
-}, config);
+}, {config,sourceScale});
 const settle = () => page.evaluate(async () => {
   await window.__card.updateComplete;
   for (let i = 0; i < 45; i++) await new Promise(requestAnimationFrame);

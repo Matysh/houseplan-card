@@ -101,7 +101,7 @@ try {
           if (message.type === 'houseplan/config/get') {
             await held;
             return {config:structuredClone(config),rev,can_write:false,external_screens_api:3,
-              ...(server ? {startup_floor_source:'a'.repeat(64)} : {})};
+              ...(server ? {coordinate_api:1,startup_floor_source:'a'.repeat(64)} : {})};
           }
           if (message.type === 'houseplan/layout/get') {
             await held;
