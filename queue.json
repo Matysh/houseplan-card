@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47074,
+  "revision": 47075,
   "nextTicket": 1097,
   "nextFence": 1096,
   "tasks": {
@@ -4713,44 +4713,6 @@
         "status": "not-required"
       }
     },
-    "1758": {
-      "issue": 1758,
-      "branch": "codex/1758-room-appearance-guard",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "f761140fbdbbda70e7c4140a8d0303367280c828",
-      "mergedSha": "8bf25fa505849183469f3b8d84954dd3084112f9",
-      "mergedAt": 1796924007720,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1758:1:2ea57b1a82543c1e2bf72285ef85bee93ec3f638:f761140fbdbbda70e7c4140a8d0303367280c828",
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": null,
-          "cycleMilestone": 23
-        },
-        "commentCurrent": true,
-        "commentDigest": "d1c65df9ac3a3cbebb03",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "8bf25fa505849183469f3b8d84954dd3084112f9"
-      }
-    },
     "1759": {
       "issue": 1759,
       "branch": "issue/1759-release-return-28ae0d8662c9",
@@ -7562,7 +7524,8 @@
       },
       "releaseTag": "v2.2.0-beta.2",
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "9579b17bc2bb392a0a9fa0c9eb8c40a2dcde3d5f"
       }
     },
     "1869": {
