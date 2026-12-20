@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46821,
+  "revision": 46822,
   "nextTicket": 1092,
   "nextFence": 1092,
   "tasks": {
@@ -8632,6 +8632,10 @@
       "digest": "676efd2fb89702473457add4924643bfd67b93179766526583f9f4af68588be3",
       "issue": 1861
     },
+    "github:50613901521:1:completions:message:51063d1f3b2e05588d13c9461842dd49eb96216794bb861405b7cab2db622418": {
+      "digest": "d5d3eca00d9e14cf67f22fb8ca3f4cf8e79ea64c1372b3cc2ddc0782c4f9c794",
+      "issue": 1861
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8707,7 +8711,8 @@
           "entry": 1,
           "detail": "Сборка и типы продукта: cancelled; Подготовка карточки для браузера: Подготовка не завершена успешно; Открытие сохранённого плана в View: Подготовка не завершена успешно; Поведение: process-next/test/s6-budget.test.mjs: Подготовка не завершена успешно; Поведение: test/bundle-assets.test.mjs: Подготовка не завершена успешно; Поведение: test/config-lifecycle.test.mjs: cancelled; Поведение: test/converter-output.test.mjs: Подготовка не завершена успешно; Поведение: test/data-hp-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/decor-projections.test.mjs: Подготовка не завершена успешно; Поведение: test/iso-scene-render.test.mjs: Подготовка не завершена успешно; Поведение: test/isometric-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/pdf-scene.test.mjs: Подготовка не завершена успешно; Поведение: test/plan-3d-cutaway.test.mjs: Подготовка не завершена успешно; Поведение: test/smoke-exception-guard.test.mjs: Подготовка не завершена успешно; Поведение: test/smoke-harness-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/space-render-caches.test.mjs: Подготовка не завершена успешно; Поведение: test/standalone-plan-host-boundary.test.mjs: Подготовка не завершена успешно; Поведение: test/static-wall-openings.test.mjs: Подготовка не завершена успешно; Поведение: test/summary-panel-area-memo.test.mjs: Подготовка не завершена успешно; Поведение: test/unified-wall-tool-source.test.mjs: Подготовка не завершена успешно; Поведение: test/view-accessibility.test.mjs: Подготовка не завершена успешно; Поведение: test/view-config-compatibility.test.mjs: Подготовка не завершена успешно; Поведение: test/view-coordinate-basis.test.mjs: Подготовка не завершена успешно; Поведение: test/write-authority-snapshot.test.mjs: Подготовка не завершена успешно; Backend: tests_backend/test_backend_quality.py: Подготовка не завершена успешно; Backend: tests_backend/test_config_migrations.py: Подготовка не завершена успешно; Backend: tests_backend/test_coordinate_scale_migration.py: Подготовка не завершена успешно; Backend: tests_backend/test_core_distribution.py: Подготовка не завершена успешно; Backend: tests_backend/test_ha_backup_archive.py: Подготовка не завершена успешно; Backend: tests_backend/test_ha_config_migrations.py: Подготовка не завершена успешно; Backend: tests_backend/test_ha_import_export.py: Подготовка не завершена успешно; Backend: tests_backend/test_sh3d_import_preview.py: Подготовка не завершена успешно; Браузер: geometry history refusal: Подготовка не завершена успешно; Браузер: lazy editor chunk: Подготовка не завершена успешно; Браузер: legacy coordinates readonly: Подготовка не завершена успешно; Браузер: readonly cold start: Подготовка не завершена успешно; Браузер: view edit permissions: Подготовка не завершена успешно; Браузер: view recovery: Подготовка не завершена успешно",
           "eventId": "finish:233d4855-1f1f-4bf8-a869-7370a1916820:finish:3:return:return:1861"
-        }
+        },
+        "delivered": true
       }
     },
     "finish:3413cdff-faae-47b7-94e8-0069028d5223": {
