@@ -9,7 +9,9 @@ export async function installSettingsSpaceFixture(page) {
     await window.__hpTest.setServerConfig(config => {
       config.settings={...config.settings,bg_mode:'static',bg_color:'#17212B',north_deg:32,sun_rays:true,glow_radius_cm:350,show_device_battery:'low',show_lqi:false};
       const space=config.spaces.find(item=>item.id==='f1');
-      space.title='1 этаж · жилой';space.plan_url='/floor01.svg';space.cell_cm=5;space.zero_wall_style='dashed';
+      // These cases exercise legacy visual settings on an otherwise current
+      // space. A conflicting legacy cell size would remove the floor from View.
+      space.title='1 этаж · жилой';space.plan_url='/floor01.svg';space.zero_wall_style='dashed';
       space.settings={show_borders:true,hide_openings:true,hide_decor:false,show_names:true,room_color:'#66788A',room_opacity:.7,fill_mode:'temp',custom_fill:{c:'#D6B98C',a:.18},temp_min:20,temp_max:24,glow_enabled:true,card_font_scale:1.25,card_name_scale:1.25,card_label_scale:1.25,label_temp:true,label_hum:true,label_co2:true,label_lqi:true,label_light:true};
       const upstairs=config.spaces.find(item=>item.id!=='f1');
       upstairs.title='2 этаж';upstairs.settings={...upstairs.settings,show_lqi_mode:'on',show_lqi:true,show_device_battery_mode:'all'};

@@ -1,8 +1,11 @@
 import { launch, checkAll, finish } from './serve.mjs';
 const { page, browser } = await launch();
-const res = await page.evaluate(async () => {
+let timeout;
+try {
+const res = await Promise.race([page.evaluate(async () => {
   const out = {};
   const c = window.__card;
+  const original = c.hass.callWS.bind(c.hass);
   const sent = [];
   // перехват WS: config/set логируем, config/get отдаёт "серверную" копию БЕЗ локальной правки
   const server = { cfg: JSON.parse(JSON.stringify(c._serverCfg)), rev: c._cfgRev };
@@ -13,8 +16,10 @@ const res = await page.evaluate(async () => {
       server.rev = (msg.expected_rev ?? server.rev) + 1;
       return { rev: server.rev };
     }
-    if (msg.type === 'houseplan/config/get') return { config: JSON.parse(JSON.stringify(server.cfg)), rev: server.rev };
-    return {};
+    if (msg.type === 'houseplan/config/get') {
+      return { ...await original(msg), config: structuredClone(server.cfg), rev: server.rev };
+    }
+    return original(msg);
   } };
   await c.updateComplete;
   // локальная правка (как разметка комнаты) + дебаунс
@@ -31,6 +36,12 @@ const res = await page.evaluate(async () => {
   out.editInMemory = c._serverCfg.spaces.some((s) => s.rooms?.some((r) => r.id === 'race_room'));
   out.serverHasIt = server.cfg.spaces.some((s) => s.rooms?.some((r) => r.id === 'race_room'));
   return out;
-});
+}), new Promise((_, reject) => {
+  timeout = setTimeout(() => reject(new Error('Save/reload race did not settle in 12 seconds')), 12000);
+})]);
 checkAll(res);
-await finish(browser, res);
+console.log(JSON.stringify(res, null, 2));
+} finally {
+  clearTimeout(timeout);
+  await finish(browser);
+}
