@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47182,
+  "revision": 47183,
   "nextTicket": 1099,
   "nextFence": 1098,
   "tasks": {
@@ -7602,38 +7602,25 @@
     },
     "1871": {
       "issue": 1871,
+      "branch": "codex/1871-converter-download-fixture",
       "track": "ship",
       "layer": "product",
-      "branch": "codex/1871-converter-download-fixture",
-      "materialSha": "7b73644eb28a6eafee118100d61980ee6a53786b",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1097,
-      "queued": false,
-      "status": "S6-in-progress",
-      "readyAt": 1797774268212,
-      "reviewEntry": 1,
-      "patchId": "99a8242fe4424a2c4fad77501b3ee54f83556cdd",
-      "changedFiles": [
-        "demo/smoke_easy_converter_openings.mjs"
-      ],
-      "s6FinalAttempt": {
-        "patchId": "99a8242fe4424a2c4fad77501b3ee54f83556cdd",
-        "materialSha": "7b73644eb28a6eafee118100d61980ee6a53786b",
-        "eventId": "finish:cb0ab162-90a2-4eb8-8227-34316f5f8dee:expanded-final"
+      "status": "S8-merged",
+      "expectedBase": "56e707f1833426441aad50ae4255837f985efb20",
+      "mergedSha": "7b73644eb28a6eafee118100d61980ee6a53786b",
+      "mergedAt": 1797774712699,
+      "mergedFromStatus": "S6-in-progress",
+      "branchDeleted": true,
+      "removedToRelease": false,
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "s6": {
-        "id": "20261220T134852281-1d5a5075",
-        "name": "Тесты для задачи #1871 (перед слиянием)",
-        "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T134852281-1d5a5075/report.json",
-        "materialSha": "7b73644eb28a6eafee118100d61980ee6a53786b",
-        "status": "passed",
-        "finishedAt": "2026-12-20T13:49:57.990Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "automationError": "queue-metadata-busy",
-      "automationSince": 1797774645318
+      "devBuild": {
+        "status": "pending"
+      }
     },
     "1872": {
       "issue": 1872,
@@ -8598,47 +8585,8 @@
   "waiting": [
     1872
   ],
-  "active": {
-    "issue": 1871,
-    "worker": "github-coordinator",
-    "token": "1097:github:50633321218:1:tick:0:admit",
-    "fence": 1097,
-    "materialSha": "7b73644eb28a6eafee118100d61980ee6a53786b",
-    "expectedBase": "56e707f1833426441aad50ae4255837f985efb20",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797774505662,
-    "expiresAt": 1797778199135,
-    "patchId": "99a8242fe4424a2c4fad77501b3ee54f83556cdd"
-  },
+  "active": null,
   "events": {
-    "finish:cb0ab162-90a2-4eb8-8227-34316f5f8dee:finish:1:synchronized": {
-      "digest": "e52c22815983c01ca30c89b7ec6667a0e9a3eab0994e0699bf74868eb8e03c32",
-      "issue": 1871
-    },
-    "finish:cb0ab162-90a2-4eb8-8227-34316f5f8dee:expanded-final": {
-      "digest": "f7312c5d00c305e3657a01e48537702a993e7f62758f7df1ac5472400ba01902",
-      "issue": 1871
-    },
-    "github:50633321218:1:completions:message:3782ca1ef52640fbdeb1be6a19a3debec14c46d5cf13dc15eb7f65ec35e1565d": {
-      "digest": "744121c6fcf3b1f253dd7c15b6f97e9e99aa614949d61fd62011859c99973612",
-      "issue": 1871
-    },
-    "github:50633321218:1:completions:message:21dc2cf222bf499606f8c81e6c44cbf93cda0d7c03b4432aa8b8e8a8b3a8772a": {
-      "digest": "77e04d825d91a4def016e7aaa924b2a95334be487794ffa5626743fc8dcfa640",
-      "issue": 1871
-    },
-    "finish:c418231c-5ea1-410a-b560-87e05d59d339": {
-      "digest": "d5179861f4bd4bb2bab7e3bef65ca94dcd575e2a6aad460ff8dd738681b85fe9",
-      "issue": 1871
-    },
-    "finish:cb0ab162-90a2-4eb8-8227-34316f5f8dee:finish:2:s6-complete": {
-      "digest": "fe6930234e1080b829d2071fa69493bbd2132064befc0dbc2167467630cf5ae0",
-      "issue": 1871
-    },
-    "finish:cb0ab162-90a2-4eb8-8227-34316f5f8dee:finish:3:automation-pending": {
-      "digest": "6a384b9049bc2984ae2147fe333bc00291d09ac4aa79bd4cd33d34cc3d7c1191",
-      "issue": 1871
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8668,20 +8616,6 @@
         "delivered": true
       }
     },
-    "finish:cb0ab162-90a2-4eb8-8227-34316f5f8dee": {
-      "digest": "0d5d9cef3ad15be27cf26fd441b9e3e9e5e6e0024d771c62012f11819d036ae6",
-      "issue": 1871,
-      "message": {
-        "kind": "queued",
-        "issue": 1871,
-        "at": 1797774268212,
-        "entry": 1,
-        "track": "ship",
-        "layer": "product",
-        "materialSha": "d10d26b923d23f2693f6427e9660063f23c36e79",
-        "delivered": true
-      }
-    },
     "finish:4765cbe1-8383-4cff-b3fa-f1ff49de7447": {
       "digest": "21cbe1a4740fabeabe69572c5ed2b9e5ed25da7c818c48ad2e77e79a48c54860",
       "issue": 1872,
@@ -8693,21 +8627,6 @@
         "track": "ship",
         "layer": "product",
         "materialSha": "85fe40c561f07712c5ecbc7f3e6ab147147fa0fa",
-        "delivered": true
-      }
-    },
-    "github:50633321218:1:tick:0:admit": {
-      "digest": "d074c16a0e447b999871627345635b6878123c87a84410785d690cd830e6c84f",
-      "issue": 1871,
-      "message": {
-        "kind": "admitted",
-        "issue": 1871,
-        "at": 1797774505662,
-        "entry": 1,
-        "track": "ship",
-        "layer": "product",
-        "materialSha": "d10d26b923d23f2693f6427e9660063f23c36e79",
-        "phase": "sync",
         "delivered": true
       }
     }
