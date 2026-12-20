@@ -326,6 +326,29 @@ test('#788: numerical endpoint tolerance does not absorb real leading or trailin
   }
 });
 
+test('stored endpoint noise can be coalesced in the tube without filling real emitter or tube gaps', () => {
+  const corners = [[0, 0], [10, 0], [10, 10], [0, 10]];
+  const expected = [[.25, .25], [9.75, .25], [9.75, 9.75], [.25, 9.75]];
+  for (const gap of [2e-6, .001]) {
+    const context = {
+      faces: [
+        {a:[gap,0],b:[10-gap,0]},{a:[10,gap],b:[10,10-gap]},
+        {a:[10-gap,10],b:[gap,10]},{a:[0,10-gap],b:[0,gap]},
+      ],
+      inside: ([x,y]) => x < 0 || x > 10 || y < 0 || y > 10,
+      epsilon: 1e-5,
+    };
+    for (const stored of loopOrders(corners)) {
+      const before = JSON.stringify(stored);
+      assert.equal(stripPieces(stored,context).length,12,'emitter retains the unchanged physical gaps');
+      const path=visibleStripPath(stored,context,.25,5e-6);
+      if(gap < 5e-6) sameLoopOutline(path.points,expected);
+      else assert.ok(path.points.length>4,'a larger real gap is not coalesced by tube rendering');
+      assert.equal(JSON.stringify(stored),before);
+    }
+  }
+});
+
 test('ТЗ §6: emitters sit epsilon outward on a face, cover the length, skip buried parts', () => {
   const onFace = emitterSamples([[2, 1], [8, 1]], ctx, 1);
   assert.equal(onFace.length, 7, 'every vertex plus spacing ≤ 1');

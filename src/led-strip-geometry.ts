@@ -151,7 +151,7 @@ function pointSegmentDistance(p: Pt, a: Pt, b: Pt): number {
  * line and inside F's extent), or null. Collinearity is judged by distance,
  * not by the screen magnet (ТЗ §3, §13.4).
  */
-function overlapOnFace(a: Pt, b: Pt, face: BodyFace, eps: number): [number, number] | null {
+function overlapOnFace(a: Pt, b: Pt, face: BodyFace, eps: number, endpointNoise: number): [number, number] | null {
   const len = dist(a, b);
   if (len === 0) return null;
   const fLen = dist(face.a, face.b);
@@ -170,7 +170,7 @@ function overlapOnFace(a: Pt, b: Pt, face: BodyFace, eps: number): [number, numb
   // ending exactly at b can otherwise stop at t=.9999999999999998, inventing
   // a microscopic free tail and a full t/2 connector. Canonicalise only the
   // coordinate-scale arithmetic uncertainty; real face gaps stay untouched.
-  const tolerance = Math.max(roundoff(a, b), roundoff(face.a, face.b)) / len;
+  const tolerance = Math.max(roundoff(a, b), roundoff(face.a, face.b), Math.min(endpointNoise, eps)) / len;
   const endpoint = (value: number): number => {
     const t = Math.max(0, Math.min(1, value));
     return t <= tolerance ? 0 : 1 - t <= tolerance ? 1 : t;
@@ -196,7 +196,7 @@ function freeNormal(a: Pt, b: Pt, at: Pt, ctx: FaceContext): [number, number] | 
  * An internal opening between collinear pieces of the same body face inherits
  * their free side: a door is optically open, but it does not bend the strip.
  */
-export function stripPieces(points: readonly Pt[], ctx: FaceContext | null): StripPiece[] {
+export function stripPieces(points: readonly Pt[], ctx: FaceContext | null, endpointNoise = 0): StripPiece[] {
   const path = compactPoints(points);
   const pieces: StripPiece[] = [];
   let faces = ctx?.faces ?? [];
@@ -210,7 +210,7 @@ export function stripPieces(points: readonly Pt[], ctx: FaceContext | null): Str
     const intervals: Array<[number, number]> = [];
     if (ctx) {
       for (const face of faces) {
-        const hit = overlapOnFace(a, b, face, ctx.epsilon);
+        const hit = overlapOnFace(a, b, face, ctx.epsilon, endpointNoise);
         if (hit) intervals.push(hit);
       }
     }
@@ -312,7 +312,7 @@ function simplifyVisiblePoints(points: Array<[number, number]>, closed: boolean)
  * path, focus and 2.5D: one derivation, never a stored position.
  */
 export function visibleStripPath(
-  points: readonly Pt[], ctx: FaceContext | null, offset: number,
+  points: readonly Pt[], ctx: FaceContext | null, offset: number, endpointNoise = 0,
 ): { points: Array<[number, number]>; closed: boolean } {
   const source = compactPoints(points);
   const closed = isClosedStrip(source);
@@ -323,7 +323,7 @@ export function visibleStripPath(
   const vertices = simplifyVisiblePoints((closed ? source.slice(0, -1) : source)
     .map((p) => [p[0], p[1]] as [number, number]), closed);
   const pieces: StripPiece[] = [];
-  for (const piece of stripPieces(closed && vertices.length ? [...vertices, vertices[0]] : vertices, ctx)) {
+  for (const piece of stripPieces(closed && vertices.length ? [...vertices, vertices[0]] : vertices, ctx, endpointNoise)) {
     const previous = pieces[pieces.length - 1];
     const sameSide = previous && (previous.free && piece.free
       ? dist(previous.free, piece.free) <= 1e-9 : previous.free === piece.free);

@@ -1,4 +1,5 @@
 import { renderLengthFromCm } from './physical-coordinates';
+import { COORDINATE_FACTOR } from './coordinate-precision';
 /**
  * LED strips on the plan (#780): the lazy View chunk.
  *
@@ -251,6 +252,12 @@ const stripePaths = new WeakMap<LedStripModel, {
   value: StripePath;
 }>();
 
+// Points and exact wall carriers can be rounded independently. A legacy
+// cell size was at most 1000; each axis can also round once after conversion.
+// In the painted tube only, don't create an unshifted connector for that
+// microscopic endpoint discrepancy. Do not feed this into light emitters.
+const TUBE_ENDPOINT_QUANTIZATION = Math.SQRT2 * NORM_W * 1001 / COORDINATE_FACTOR;
+
 /** Camera changes affect hit width, not the physical stripe or its SVG path. */
 export function ledStripePath(strip: LedStripModel, faces: FaceContext | null, diameter: number): StripePath {
   const t = stripeThickness(diameter);
@@ -263,7 +270,7 @@ export function ledStripePath(strip: LedStripModel, faces: FaceContext | null, d
   // An exact snapshot also catches an in-place point edit; identity alone
   // would leave the tube and hit path stale until the next frame replacement.
   const points = pts(strip.points);
-  const path = visibleStripPath(points, faces, t / 2);
+  const path = visibleStripPath(points, faces, t / 2, TUBE_ENDPOINT_QUANTIZATION);
   const value = { t, path, d: pathD(path) };
   ledWork.tubes++;
   stripePaths.set(strip, { faces, epsilon: faces?.epsilon, points, value });
