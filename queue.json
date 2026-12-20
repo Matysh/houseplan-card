@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47273,
+  "revision": 47274,
   "nextTicket": 1101,
   "nextFence": 1100,
   "tasks": {
@@ -4681,38 +4681,6 @@
         "sourceSha": "f0166b0217ffc32fb5a4d1ad11006f145cc35452"
       }
     },
-    "1743": {
-      "issue": 1743,
-      "branch": "codex/1743-readme-agent-quick-start",
-      "track": "ship",
-      "layer": "docs",
-      "status": "S8-merged",
-      "expectedBase": "8bf25fa505849183469f3b8d84954dd3084112f9",
-      "mergedSha": "0045843c475a8347b59a2a917c7f813c2ae729c1",
-      "mergedAt": 1796928390297,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "not-required"
-      }
-    },
     "1759": {
       "issue": 1759,
       "branch": "issue/1759-release-return-28ae0d8662c9",
@@ -7561,7 +7529,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "56e707f1833426441aad50ae4255837f985efb20"
       }
     },
     "1870": {
