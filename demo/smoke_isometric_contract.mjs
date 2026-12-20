@@ -2,7 +2,8 @@
 import { launch, checkAll, finish } from './serve.mjs';
 import { raisedIsoOverlaysReady } from './helpers/test-surface-ready.mjs';
 
-const { page, browser } = await launch({ width: 1000, height: 850 });
+const { page, browser } = await launch({ width: 1000, height: 850 }, 1, [], {}, undefined, undefined,
+  '/demo.html?large-coordinate-fixture');
 await page.exposeFunction('__isoClickOpeningLock', async () => {
   const lock=page.locator('houseplan-card .oplock[role="button"]');
   try { await lock.click({timeout:5000}); }
@@ -95,18 +96,21 @@ const out = await page.evaluate(async () => {
   configSpace.settings = {
     ...(configSpace.settings || {}), show_borders: true, show_names: true,
   };
+  // The fixture uses the authored 12 m plan, not the current 240 cm
+  // coordinate unit. Its wall axis is physically 144 cm from the origin.
+  const y = 0.6;
   configSpace.partitions = [{
-    id: 'iso-smoke-wall', a: [0.15, 0.12], b: [0.85, 0.12], cm: 15,
+    id: 'iso-smoke-wall', a: [0.75, y], b: [4.25, y], cm: 15,
   }];
   configSpace.openings = [
-    { id: 'iso-centred-door', type: 'door', x: 0.325, y: 0.12, angle: 0, length: 0.08,
+    { id: 'iso-centred-door', type: 'door', x: 1.625, y, angle: 0, length: 0.4,
       lock: 'lock.front_door',
       host: { kind: 'partition', id: 'iso-smoke-wall', t: 0.25 } },
-    { id: 'iso-flipped-window', type: 'window', x: 0.5, y: 0.12, angle: 0, length: 0.08,
+    { id: 'iso-flipped-window', type: 'window', x: 2.5, y, angle: 0, length: 0.4,
       flip_v: true, host: { kind: 'partition', id: 'iso-smoke-wall', t: 0.5 } },
-    { id: 'iso-centred-gate', type: 'gate', x: 0.605, y: 0.12, angle: 0, length: 0.08,
+    { id: 'iso-centred-gate', type: 'gate', x: 3.025, y, angle: 0, length: 0.4,
       flip_v: false, host: { kind: 'partition', id: 'iso-smoke-wall', t: 0.65 } },
-    { id: 'iso-flipped-gate', type: 'gate', x: 0.745, y: 0.12, angle: 0, length: 0.08,
+    { id: 'iso-flipped-gate', type: 'gate', x: 3.725, y, angle: 0, length: 0.4,
       flip_v: true, host: { kind: 'partition', id: 'iso-smoke-wall', t: 0.85 } },
   ];
   card._cfgEpoch++;
@@ -133,7 +137,7 @@ const out = await page.evaluate(async () => {
   const flippedWindow = basis('iso-flipped-window');
   const centredGate = basis('iso-centred-gate');
   const flippedGate = basis('iso-flipped-gate');
-  const wallAxisY = 0.12 * 5 * 1000;
+  const wallAxisY = 144 / 240 * 1000;
   const samePoint = (a, b) => !!a && !!b
     && Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6;
   const leavesUseSelectedFace = (opening) => !!opening

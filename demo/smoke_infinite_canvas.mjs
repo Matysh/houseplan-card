@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { launch, check, checkAll, finish } from './serve.mjs';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
 const SHOTS = process.env.HP_SHOTS || '';
 const { page, browser } = await launch({ width: 900, height: 820 }, 1);
@@ -30,7 +31,7 @@ await page.evaluate(() => {
 // of these vertices away and the card framed empty space.
 const FAR_CFG = {
   spaces: [{
-    id: 'f1', title: 'Ground floor', view_box: [0, 0, 1, 1], plan_url: null, plan_aspect: null,
+    id: 'f1', title: 'Ground floor', coordinate_version: 1, view_box: [0, 0, 1, 1], plan_url: null, plan_aspect: null,
     rooms: [
       { id: 'r1', name: 'Living room', area: 'living_room',
         poly: [[1.5, 1.5], [2.2, 1.5], [2.2, 2.2], [1.5, 2.2]] },
@@ -44,7 +45,7 @@ const FAR_CFG = {
     openings: [{ id: 'o1', type: 'window', x: 1.8, y: 1.5, angle: 0, length: 0.15 }],
     decor: [{ id: 'd1', kind: 'line', x1: 1.4, y1: 2.7, x2: 3.1, y2: 2.7, color: '#8899aa' }],
   }, {
-    id: 'garden', title: 'Garden', view_box: [0, 0, 1, 1],
+    id: 'garden', title: 'Garden', coordinate_version: 1, view_box: [0, 0, 1, 1],
     rooms: [{ id: 'g1', name: 'Garden', area: 'garden',
       poly: [[0.03, 0.178], [0.97, 0.178], [0.97, 0.822], [0.03, 0.822]] }],
   }],
@@ -267,13 +268,21 @@ Object.assign(out, await page.evaluate(async () => {
 // only the base unit the percentage is taken OF: `iconUnit` instead of the
 // stored `vb.w`, checked right below on this very plan — which is drawn
 // entirely outside the old square.
+// Measure an actual 18 m wide room footprint here. The other canvas tests
+// above intentionally use a small plan far from the origin; at 3.6 m it
+// never crosses the 12 m authored icon-reference size and cannot prove
+// that the icon grows with oversized rooms.
+const wide = structuredClone(FAR_CFG);
+for (const space of wide.spaces) { delete space.coordinate_version; space.cell_cm = 5; }
+const oversized = projectViewPlanPair(wide, FAR_LAYOUT);
+await loadFar(oversized.config, oversized.layout);
 const farIcon = await page.evaluate(async () => {
   const c = window.__card;
   const sr = c.shadowRoot || c.renderRoot;
   // Measure the package core: shell stroke/shadow are decoration, while the
   // saved icon geometry must still scale with the plan.
   const size = () => {
-    const el = sr.querySelector('.devlayer .dev .device-core');
+    const el = sr.querySelector('.devlayer .dev[data-id="d_light1"] .device-core');
     return Math.round(el.getBoundingClientRect().width * 100) / 100;
   };
   const o = {};
@@ -293,7 +302,7 @@ Object.assign(out, farIcon.o);
 
 // ---- an OLD plan (small, with a view_box) opens exactly as before ---------
 page.on('console', message => {
-  if (message.text().startsWith('legacy canvas bounds:')) console.log(message.text());
+  if (/^(legacy canvas bounds:|icon px)/.test(message.text())) console.log(message.text());
 });
 Object.assign(out, await page.evaluate(async () => {
   const c = window.__card;
@@ -314,8 +323,9 @@ Object.assign(out, await page.evaluate(async () => {
   const b = c._baseVb();
   // identical to what contentBounds produced before: the content bbox
   // (40..960 x 140..580) plus 5% of the longer side (920 -> 46)
-  o.legacyFrameUnchanged = Math.abs(b[0] - -6) < 1 && Math.abs(b[1] - 94) < 1
-    && Math.abs(b[2] - 1012) < 1 && Math.abs(b[3] - 532) < 1;
+  const original = b.map(value => value / 5);
+  o.legacyFrameUnchanged = Math.abs(original[0] - -6) < 1 && Math.abs(original[1] - 94) < 1
+    && Math.abs(original[2] - 1012) < 1 && Math.abs(original[3] - 532) < 1;
   if (!o.legacyFrameUnchanged) console.log('legacy canvas bounds:', JSON.stringify(b));
   o.legacyNoHint = c._outliers === 0;
   // an EMPTY space falls back to the stored view_box hint (§4)
@@ -327,7 +337,7 @@ Object.assign(out, await page.evaluate(async () => {
   c.requestUpdate(); await c.updateComplete;
   await window.__hpTest.settled();
   const e = c._baseVb();
-  o.emptySpaceUsesViewBoxHint = JSON.stringify(e.map(Math.round)) === '[100,200,500,400]';
+  o.emptySpaceUsesViewBoxHint = JSON.stringify(e.map(value => Math.round(value / 5))) === '[100,200,500,400]';
   return o;
 }));
 
@@ -338,24 +348,17 @@ Object.assign(out, await page.evaluate(async () => {
 // and keeps shrinking the further out the plan is drawn. `iconUnit` grows
 // with the plan, so the marker on the far plan measured above is the same
 // number of pixels as on this ordinary 0..1 one.
-out.farIconNotDegenerate = await page.evaluate(async (farPx) => {
-  const c = window.__card;
-  const sr = c.shadowRoot || c.renderRoot;
-  // the small plan from the block above, with its devices back
-  c._serverCfg = { spaces: [{ id: 'f1', title: 'Old', view_box: [0, 0, 1, 1], plan_url: null, plan_aspect: null,
+// Ordinary 12 m authored basis (legacy artwork on a 5 cm grid).
+const near = projectViewPlanPair({ spaces: [{ id: 'f1', title: 'Old', cell_cm: 5, view_box: [0, 0, 1, 1], plan_url: null, plan_aspect: null,
     rooms: [{ id: 'r1', name: 'Living', area: 'living_room',
       poly: [[0.04, 0.14], [0.55, 0.14], [0.55, 0.58], [0.04, 0.58]] },
     { id: 'r2', name: 'Kitchen', area: 'kitchen',
       poly: [[0.55, 0.14], [0.96, 0.14], [0.96, 0.46], [0.55, 0.46]] }] }],
-    markers: [], settings: {} };
-  c._layout = { d_light1: { s: 'f1', x: 0.22, y: 0.22 } };
-  c._modelCache = null; c._frame = null; c._showFar = false; c._view = null;
-  c._maybeRebuildDevices?.();
-  c._defPos = c._defaultPositions();
-  c.requestUpdate(); await c.updateComplete;
-  c._resetZoom(); await window.__waitForCamera(c);
-  const el = sr.querySelector('.devlayer .dev');
-  const px = el.getBoundingClientRect().width - 2;
+    markers: [], settings: {} }, { d_light1: { s: 'f1', x: 0.22, y: 0.22 } });
+await loadFar(near.config, near.layout);
+out.farIconNotDegenerate = await page.evaluate(farPx => {
+  const el = window.__card.shadowRoot.querySelector('.devlayer .dev[data-id="d_light1"] .device-core');
+  const px = el.getBoundingClientRect().width;
   if (!(px > 4 && Math.abs(px / farPx - 1) < 0.3)) console.log('icon px near/far', px, farPx);
   return px > 4 && Math.abs(px / farPx - 1) < 0.3;
 }, farIcon.at1);

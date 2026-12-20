@@ -3,7 +3,8 @@
 import { launchColdView, check, finish, requirePinnedBrowser } from './serve.mjs';
 
 requirePinnedBrowser('849 exact information-card action and lock information');
-const { page, browser } = await launchColdView({ width: 1000, height: 850 });
+const { page, browser } = await launchColdView({ width: 1000, height: 850 }, 1, [], {}, undefined, undefined,
+  '/demo.html?large-coordinate-fixture');
 const out = {};
 const settle = () => page.evaluate(() => window.__hpTest.settled());
 await page.evaluate(async () => {
@@ -214,7 +215,8 @@ check('cancelUnlockStillNoService', (await snapshot()).calls.length, 0);
 check('informationAndUnlockCancelNeverPressMarker', (await snapshot()).press.length, 0);
 
 // A real coarse-pointer sequence, not a mouse event named "touch".
-const mobile = await launchColdView({ width: 390, height: 760 }, 1, [], { hasTouch: true });
+const mobile = await launchColdView({ width: 390, height: 760 }, 1, [], { hasTouch: true }, undefined, undefined,
+  '/demo.html?large-coordinate-fixture');
 await mobile.page.evaluate(async () => {
   const c = window.__card;
   window.__849TouchCalls = [];
