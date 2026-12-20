@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 46812,
-  "nextTicket": 1091,
+  "revision": 46813,
+  "nextTicket": 1092,
   "nextFence": 1091,
   "tasks": {
     "934": {
@@ -7507,14 +7507,14 @@
       "track": "ask",
       "layer": "product",
       "branch": "codex/1861-compat-ingress",
-      "materialSha": "dec32ad752794194020a048b19ec17058c47c392",
+      "materialSha": "f4962520dbed2e379072a78b1126730cbda04335",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1090,
-      "queued": false,
+      "ticket": 1091,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797762388940,
-      "reviewEntry": 2,
+      "readyAt": 1797762640527,
+      "reviewEntry": 3,
       "patchId": "15425f7e5d0ec0dc2365dd617c2b05fee07923d4",
       "changedFiles": [
         "custom_components/houseplan/core/config_migrations.py",
@@ -7547,8 +7547,7 @@
         "entry": 2,
         "detail": "Браузер: geometry history refusal: failed",
         "eventId": "finish:3413cdff-faae-47b7-94e8-0069028d5223:finish:3:return:return:1861"
-      },
-      "reason": "checks-failed"
+      }
     }
   },
   "ownerDecisions": {},
@@ -8496,7 +8495,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1861
+  ],
   "active": null,
   "events": {
     "github:50611236540:1:label:spec-request": {
@@ -8682,6 +8683,19 @@
           "detail": "Браузер: geometry history refusal: failed",
           "eventId": "finish:3413cdff-faae-47b7-94e8-0069028d5223:finish:3:return:return:1861"
         }
+      }
+    },
+    "finish:bb195ce0-09f4-406f-9650-1723fcc9f324": {
+      "digest": "57d11b97475a95793a9ec9315c9fba1ae88120600d61228fe284e59bd3f716ea",
+      "issue": 1861,
+      "message": {
+        "kind": "queued",
+        "issue": 1861,
+        "at": 1797762640527,
+        "entry": 3,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "f4962520dbed2e379072a78b1126730cbda04335"
       }
     }
   },
