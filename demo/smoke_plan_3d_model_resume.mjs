@@ -13,7 +13,10 @@ space.decor = [...space.decor ?? [], {
   x: .12, y: .16, w: .18, h: .12, height_cm: 60, elevation_cm: 0,
 }];
 const { page, browser } = await launchColdView(
-  { width: 1300, height: 900 }, 1, [], { reducedMotion: 'reduce' },
+  // This scenario asserts full-frame ownership and exact meshes, not raster
+  // throughput. Avoid a larger desktop viewport than the witness needs so
+  // software rendering does not compete with the model's real deadline.
+  { width: 800, height: 620 }, 1, [], { reducedMotion: 'reduce' },
   undefined, undefined, '/demo.html?panel-cold=1', false,
 );
 const stage = page.locator('houseplan-panel houseplan-card .stage');
@@ -107,7 +110,17 @@ try {
     window.__mountModelTab();
   }, { data: options, row, bytes: [...bytes], space: space.id, stock: chairFixture() });
   await stage.waitFor({ timeout: 30_000 });
-  await ready('healthy', 1, COLD_START_MS);
+  try { await ready('healthy', 1, COLD_START_MS); }
+  catch (error) {
+    console.error('First model frame:', JSON.stringify(await page.evaluate(() => {
+      const { card, calls } = window.__tabResume, element = card();
+      return { space: element?._space, projection: element?._renderProjection, files: window.__modelFiles,
+        calls: [...new Set(calls)], continuity: element?._continuity.state,
+        model: window.__inspectTabModel(),
+        note: element?.renderRoot.querySelector('[data-hp="model-view-notice"]')?.textContent?.trim() };
+    })));
+    throw error;
+  }
   const first = await modelState();
   assert.equal(first?.triangles, row.model.triangles);
   assert.equal(first?.space, space.id);

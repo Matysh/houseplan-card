@@ -14,10 +14,12 @@ const { browser, page } = await launchColdView(
   { reducedMotion: 'reduce' }, undefined, undefined, '/demo.html?panel-cold=1', false,
 );
 let phase = 'setup';
+// An outer safety net, not a responsiveness assertion. The per-phase waits
+// and the explicit hidden/visible frame and asset deadlines below stay bounded.
 const deadline = setTimeout(() => {
   console.error('Timed out:', phase);
   void browser.close();
-}, 70_000);
+}, 120_000);
 try {
   await page.route('**/houseplan?panel-cold=1', route => route.fulfill({ contentType: 'text/html', body: entry }));
   await page.addInitScript(() => {

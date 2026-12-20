@@ -67,8 +67,9 @@ const start = async () => {
       ];
       cfg.settings = {...cfg.settings,volumetric_view:true};
       return cfg;
-    });
-    await window.__hpTest.setVolumetricView(true);
+    // This first update also opens native 3D and compiles its GPU pipelines.
+    // Keep the normal input/ready predicates; only cold setup has more time.
+    }, { floorTimeoutMs: 20_000 });
   },[...walls.values()]);
   await page.waitForFunction(()=>window.__card._plan3dHost?.world.furniture.children.length>0
     && window.__card.renderRoot.querySelector('canvas[data-hp-plan-3d-ready]'));

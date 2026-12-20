@@ -123,7 +123,7 @@ export function installHpTest(selectors) {
   const mode = (c) => rootOf(c)?.querySelector(selectors.modeRoot)?.getAttribute('data-hp-mode') || '?';
   const missing = (op, c, name, params) => new Error(
     `__hpTest.${op}: ${sel(name, params)} не отрисован (режим ${mode(c)})`);
-  const settled = async () => {
+  const settled = async (floorTimeoutMs = WAIT_MS) => {
     const c = card();
     if (c?.updateComplete) await c.updateComplete;
     // Public readiness/input surfaces also cover asynchronous floor work.
@@ -133,7 +133,7 @@ export function installHpTest(selectors) {
       const root = rootOf(c);
       return !root?.querySelector('ha-card[data-hp-floor-cache="pending"]')
         && (!!root?.querySelector('hp-dialog') || !root?.querySelector('.stage[inert]'));
-    }, () => 'выбранный этаж ещё готовится или не принимает ввод');
+    }, () => 'выбранный этаж ещё готовится или не принимает ввод', floorTimeoutMs);
     // An accepted close intentionally retains inert presentation until its
     // bounded exit terminal. "Settled" includes that terminal, not just Lit's
     // state update; tests must not act through an old modal still animating.
@@ -349,7 +349,7 @@ export function installHpTest(selectors) {
     },
 
     /** «Конфиг изменили на сервере» (F2): событие houseplan_config_updated, карточка перечитывает сама. */
-    async setServerConfig(next) {
+    async setServerConfig(next, { floorTimeoutMs = WAIT_MS } = {}) {
       const c = need('setServerConfig');
       if (typeof window.__pushServerConfig !== 'function') throw new Error('__hpTest.setServerConfig: фикстура без __pushServerConfig');
       const current = structuredClone(c._serverCfg);
@@ -358,7 +358,7 @@ export function installHpTest(selectors) {
       await waitFor('setServerConfig',
         () => window.__servedRevision.config >= rev && c._cfgRev >= rev,
         () => `карточка не приняла ревизию конфига: ожидалась ${rev}, у карточки ${c._cfgRev}, отдано ${window.__servedRevision.config}`);
-      await settled();
+      await settled(floorTimeoutMs);
       return rev;
     },
 
