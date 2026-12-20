@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 46780,
-  "nextTicket": 1089,
+  "revision": 46781,
+  "nextTicket": 1090,
   "nextFence": 1089,
   "tasks": {
     "934": {
@@ -7501,6 +7501,20 @@
       "devBuild": {
         "status": "not-required"
       }
+    },
+    "1861": {
+      "issue": 1861,
+      "track": "ask",
+      "layer": "product",
+      "branch": "codex/1861-compat-ingress",
+      "materialSha": "43c5381a18b9ee9547d9d0fc797c90a2fb292a80",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1089,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797762271402,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8448,7 +8462,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1861
+  ],
   "active": null,
   "events": {
     "github:50611236540:1:label:spec-request": {
@@ -8498,6 +8514,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:233d4855-1f1f-4bf8-a869-7370a1916820": {
+      "digest": "01bd6f056fda2a635c76fc74aaa2da5fa715569fe7b3beea150a1e9f53a6d218",
+      "issue": 1861,
+      "message": {
+        "kind": "queued",
+        "issue": 1861,
+        "at": 1797762271402,
+        "entry": 1,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "43c5381a18b9ee9547d9d0fc797c90a2fb292a80"
       }
     }
   },
