@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46447,
+  "revision": 46448,
   "nextTicket": 1084,
   "nextFence": 1084,
   "tasks": {
@@ -8627,6 +8627,10 @@
       "digest": "a179b875e70255b41594b8b4fb8bda2f082056f5be54f15bbdd2b8e6e537138a",
       "issue": 1830
     },
+    "github:50604238281:1:completions:message:ce60a7e042fdfc28206fade820030e899812eae49eb744aa215c494655a751f0": {
+      "digest": "a63e1fc45cd3ab414ce36a8e7baaaee823bf08345ca47d60c25f31d80663a18a",
+      "issue": 1830
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8719,7 +8723,8 @@
           "entry": 1,
           "detail": "Синтаксис и типы изменённых инструментов: failed; Поведение механизма: process-next/test/background.test.mjs: failed; Поведение механизма: process-next/test/claude-review.test.mjs: failed",
           "eventId": "finish:bcfbfc24-af3d-49d0-b9ce-0d8fa21ed9f2:finish:3:return:return:1830"
-        }
+        },
+        "delivered": true
       }
     },
     "finish:bcf33b96-029c-4d0a-bd5e-7ff75cbefbda": {
