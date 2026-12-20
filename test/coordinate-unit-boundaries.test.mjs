@@ -55,7 +55,7 @@ class Panel {
 }
 `, file);
   assert.equal(rows.filter(row => row.rule === 'legacy-resolver').length, 4);
-  assert.equal(rows.filter(row => row.rule === 'variable-geometry-unit').length, 6);
+  assert.equal(rows.filter(row => row.rule === 'variable-geometry-unit').length, 7);
 });
 
 test('Python counts source-span wrappers as compatibility calls and geometry inputs', () => {
@@ -64,10 +64,71 @@ from .coordinate_units import source_plan_span_cm as source_span
 def edit(space, opening):
     validate_opening_section_widths(opening, source_plan_span_cm(space))
     scale = source_span(space)
-    validate_opening_section_widths(opening, scale)
+    validate_opening_section_widths(opening, span_cm=scale)
 ` }]);
   assert.equal(rows.filter(row => row.rule === 'legacy-resolver').length, 2);
   assert.equal(rows.filter(row => row.rule === 'variable-geometry-unit').length, 2);
+});
+
+test('arbitrary authoring calls, option records and arithmetic track the old unit', () => {
+  const rows = scanTypeScript(`
+function edit(host, opening, value) {
+  validOpeningSectionWidth(opening, host._cellCm);
+  const options = { cellCm: host._cellCm };
+  unknownWriter(options);
+  const unit = host._cellCm;
+  return value / (unit * 240);
+}
+`, file);
+  assert.deepEqual(rows.filter(row => row.rule === 'variable-geometry-unit').map(row => row.line),
+    [3, 4, 5, 7, 7, 7]);
+});
+
+test('a new wrapper cannot return the old scalar or assign it to a persisted field unnoticed', () => {
+  const rows = scanTypeScript(`
+const direct = host => host._cellCm;
+function assign(host, draft) {
+  draft.coordinate = host._cellCm;
+  return host._cellCm;
+}
+`, file);
+  assert.deepEqual(rows.filter(r => r.rule === 'variable-geometry-unit').map(r => r.line), [2, 4, 5]);
+  const py = scanPython([{ file: 'core.py', source: `
+def assign(space, draft):
+    cm = source_plan_span_cm(space)
+    draft["coordinate"] = cm
+    return cm
+` }]);
+  assert.deepEqual(py.filter(r => r.rule === 'variable-geometry-unit').map(r => r.line), [4, 5]);
+});
+
+test('permitted port and getter implementations do not conceal their consumers', () => {
+  const reason = 'Old projection stays at this named numerical output';
+  const producer = { file, scope: 'Editor.constructor.sceneUnitsPerCm', rule: 'legacy-resolver', reason, unitOutput: 'member-call' };
+  const getter = { file, scope: 'Panel.unitsPerCm', rule: 'legacy-resolver', reason, unitOutput: 'owned-getter' };
+  const rows = scanTypeScript(`
+class Editor {
+  constructor(space) {
+    const sceneUnitsPerCm = () => viewCoordinateBasis(space).sceneUnitsPerCm;
+    this.port = { sceneUnitsPerCm };
+  }
+  commit(opening) { resolvePartitionOpeningCompat(opening, [], NORM_W, this.port.sceneUnitsPerCm()); }
+}
+class Panel {
+  get unitsPerCm() { return sourceRenderUnitsPerCm(this.space); }
+  commit(cm) { return writeFootprint(cm * this.unitsPerCm); }
+}
+class Other {
+  commit(cm) { return writeFootprint(cm * this.unitsPerCm); }
+}
+`, file, [producer, getter]);
+  const permitted = [producer, getter].flatMap(entry => [
+    entry, { file, scope: entry.scope, rule: 'variable-geometry-unit', reason },
+  ]);
+  const errors = checkCoordinateBoundaries(rows, permitted).join('\n');
+  assert.match(errors, /Editor\.commit.*variable-geometry-unit/);
+  assert.match(errors, /Panel\.commit.*variable-geometry-unit/);
+  assert.doesNotMatch(errors, /Other\.commit|Unused exception/);
 });
 
 test('conditional assignment taints the outer binding without leaking a shadow binding', () => {
@@ -99,10 +160,11 @@ function decode(space) { return space.cell_cm; }
 function draw(space) { return space.cell_cm; }
 function print(scale) { return Math.max(scale || 5, 1); }
 `, file);
-  assert.deepEqual(rows.map(row => row.scope), ['decode', 'draw']);
+  assert.deepEqual(rows.filter(row => row.rule === 'stored-cell').map(row => row.scope), ['decode', 'draw']);
   const rule = { file, scope: 'decode', rule: 'stored-cell', reason: 'Reads older input before migration' };
   assert.match(checkCoordinateBoundaries(rows, [rule]).join('\n'), /example\.ts:3 \(draw\).*stored-cell/);
-  assert.deepEqual(checkCoordinateBoundaries(rows.slice(0, 1), [rule]), []);
+  assert.deepEqual(checkCoordinateBoundaries(rows.filter(r => r.scope === 'decode'),
+    [rule, { ...rule, rule: 'variable-geometry-unit' }]), []);
   assert.throws(() => checkCoordinateBoundaries(rows, [{ ...rule, scope: '<module>' }]), /named adapter/);
   assert.throws(() => checkCoordinateBoundaries(rows, [{ ...rule, count: 0 }]), /named adapter/);
   assert.match(checkCoordinateBoundaries([], [rule]).join('\n'), /Unused exception/);
@@ -116,6 +178,7 @@ function view(zoom, paper) {
   return renderLengthFromCm(5) * zoom / scale;
 }
 function draw(column, projection) { return columnBody(column, projection.sceneUnitsPerCm); }
+function compatibilityShape() { return send({ cellCm: 1, scale: 5 }); }
 `, file), []);
   assert.deepEqual(scanPython([{ file: 'x.py', source: `
 def print_length(scale, zoom):
@@ -149,7 +212,7 @@ class Decoder {
   draw = (raw) => raw.cell_cm;
 }
 `, file);
-  assert.deepEqual(rows.map(row => row.scope), ['Decoder.constructor', 'Decoder.draw']);
+  assert.deepEqual(rows.filter(row => row.rule === 'stored-cell').map(row => row.scope), ['Decoder.constructor', 'Decoder.draw']);
   const rule = { file, scope: 'Decoder.constructor', rule: 'stored-cell', reason: 'Archived DTO entry' };
   assert.match(checkCoordinateBoundaries(rows, [rule]).join('\n'), /Decoder\.draw/);
 });

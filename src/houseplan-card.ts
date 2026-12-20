@@ -11038,7 +11038,8 @@ export class HouseplanCard extends LitElement {
     return viewCoordinateBasis(this._curSpaceCfg).sceneUnitsPerCm;
   }
 
-  /** Compatibility projection for old read-only View consumers not using a basis yet. */
+  /** One centimetre per reference cell for v1; older View can retain its source unit.
+   * Legacy render and authoring adapters still read this bridge. */
   private get _cellCm(): number {
     return GRID_PITCH / this._sceneUnitsPerCm;
   }

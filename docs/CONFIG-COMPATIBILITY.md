@@ -394,22 +394,28 @@ Run `node scripts/coordinate-unit-guard.mjs` to check the boundary in both
 TypeScript and Python. It shares the compatibility checks selected for affected
 source code; a documentation-only change does not add a test run. The guard
 recognizes stored reads and old fallbacks in context, not all mentions of scale
-or the number five. Data from the known View and raw-source span adapters stays
-marked through aliases and conditional assignments before reaching a geometry
-argument; a generic explicit output projection is not a legacy source just by
-its field name. `--scan` lists each finding with its file, scope and rule.
+or the number five. Data from known View and raw-source span adapters stays
+marked through aliases and conditional assignments into function arguments,
+object properties, field assignments, return values and arithmetic, including
+Python keyword arguments. It does not require a list of geometry consumers or
+treat an arbitrary numeric projection as legacy by name. `--scan` lists each
+finding with its file, scope and rule.
 `scripts/coordinate-unit-exceptions.json` records exact counts and reasons for
 archived decoders and verification, external calibration, wire-shadow handling,
-and inherited presentation or preflight boundaries that consume an adopted
-scene. Current floors still use a fixed physical span. Added and unused
-exceptions both fail the check unless the policy matches the named boundary.
+and inherited presentation or authoring adapters that consume an adopted
+scene. `_cellCm` is tracked: it is fixed at 1 for v1, but can carry a
+historical value for older View. The physical-body editor port and roof-window
+getter carry tagged unit outputs so that permitting their definitions does not
+permit new uses of their results. Added and unused references fail the check
+unless the policy matches the precise named boundary.
 
 The same expanded scanner applied to `435878d788` (before the #1846 series)
-and the integrated geometry reports 357 → 279 AST matches, including 159 → 97
-geometry-argument findings and 165 → 153 compatibility-resolver findings. An
-expression may match more than one rule; these are neither unique runtime
-dependencies nor test counts. The remaining known boundaries are counted
-explicitly and no module-wide exception is used.
+and the integrated geometry reports 1989 → 1451 AST matches, including
+1792 → 1267 uses of tracked values and 165 → 155 compatibility-resolver
+findings. One expression can match more than one rule. These are counts of
+recognized syntax and value flows, not a fully dynamic dependency graph or a
+test count. The current findings are accounted for without module-wide
+exceptions; inherited authoring boundaries remain individually visible.
 
 The conversion is prepared and checked off-store. An ambiguous position or
 an unrepresentable result leaves the source in place. A separate verified

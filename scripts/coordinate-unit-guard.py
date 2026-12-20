@@ -8,11 +8,7 @@ import sys
 
 RESOLVERS = {"coordinate_cm", "migration_cell_cm", "source_plan_span_cm"}
 UNIT = re.compile(r"^(?:_?cell_cm|old_cm|source_cell_cm|legacy_cell_cm|cm_per_cell|unit_cm)$")
-GEOMETRY_ARGUMENTS = {
-    "plan_length_from_cm": 0, "plan_length_to_cm": 0,
-    "validate_opening_section_widths": 1, "cm_to_units": 1,
-    "check_segment_lengths": 1, "check_node_distances": 1,
-}
+ARITHMETIC = (ast.Add, ast.Sub, ast.Mult, ast.Div, ast.FloorDiv, ast.Mod, ast.Pow)
 
 
 class Scan(ast.NodeVisitor):
@@ -44,14 +40,32 @@ class Scan(ast.NodeVisitor):
         return None
 
     def old_unit(self, node):
-        return any(UNIT.fullmatch(self.name(part)) or self.name(part) in self.taint
-                   or isinstance(part, ast.Call) and (
-                       self.name(part.func) in self.calls
-                       or self.name(part.func) in {"get", "pop", "setdefault", "getattr"}
-                       and any(self.value(arg) == "cell_cm" for arg in part.args)
-                   )
-                   or isinstance(part, ast.Subscript) and self.value(part.slice) == "cell_cm"
-                   for part in ast.walk(node))
+        name = self.name(node)
+        if UNIT.fullmatch(name) or name in self.taint:
+            return True
+        if isinstance(node, ast.Call):
+            name = self.name(node.func)
+            return (name in self.calls
+                    or name in {"get", "pop", "setdefault", "getattr"}
+                    and any(self.value(arg) == "cell_cm" for arg in node.args)
+                    or isinstance(node.func, ast.Name) and name in {"int", "float", "min", "max", "round", "abs"}
+                    and any(self.old_unit(arg) for arg in node.args))
+        if isinstance(node, ast.Subscript):
+            return self.value(node.slice) == "cell_cm"
+        if isinstance(node, ast.BinOp):
+            return isinstance(node.op, ARITHMETIC) and (self.old_unit(node.left) or self.old_unit(node.right))
+        if isinstance(node, ast.UnaryOp):
+            return isinstance(node.op, (ast.UAdd, ast.USub)) and self.old_unit(node.operand)
+        if isinstance(node, ast.IfExp):
+            return self.old_unit(node.body) or self.old_unit(node.orelse)
+        if isinstance(node, ast.BoolOp):
+            return any(self.old_unit(value) for value in node.values)
+        if isinstance(node, (ast.List, ast.Tuple)):
+            return any(self.old_unit(value) for value in node.elts)
+        if isinstance(node, ast.Dict):
+            return any(UNIT.fullmatch(str(self.value(key))) and self.old_unit(value)
+                       for key, value in zip(node.keys, node.values, strict=True))
+        return False
 
     def visit_scope(self, node):
         outer = self.keys, self.taint, self.calls
@@ -85,10 +99,20 @@ class Scan(ast.NodeVisitor):
 
     def visit_Assign(self, node):
         self.assign(node.value, node.targets)
+        if self.old_unit(node.value) and any(isinstance(target, (ast.Attribute, ast.Subscript))
+                                            for target in node.targets):
+            self.report(node, "variable-geometry-unit")
         self.generic_visit(node)
 
     def visit_AnnAssign(self, node):
         self.assign(node.value, [node.target])
+        if self.old_unit(node.value) and isinstance(node.target, (ast.Attribute, ast.Subscript)):
+            self.report(node, "variable-geometry-unit")
+        self.generic_visit(node)
+
+    def visit_Return(self, node):
+        if self.old_unit(node.value):
+            self.report(node, "variable-geometry-unit")
         self.generic_visit(node)
 
     def visit_Attribute(self, node):
@@ -107,8 +131,17 @@ class Scan(ast.NodeVisitor):
             self.report(node, "legacy-resolver")
         if name in {"get", "pop", "setdefault", "getattr"} and any(self.value(arg) == "cell_cm" for arg in node.args):
             self.report(node, "stored-cell")
-        i = GEOMETRY_ARGUMENTS.get(name)
-        if i is not None and len(node.args) > i and self.old_unit(node.args[i]):
+        if any(self.old_unit(arg) for arg in [*node.args, *(entry.value for entry in node.keywords)]):
+            self.report(node, "variable-geometry-unit")
+        self.generic_visit(node)
+
+    def visit_Dict(self, node):
+        if any(self.old_unit(value) for value in node.values):
+            self.report(node, "variable-geometry-unit")
+        self.generic_visit(node)
+
+    def visit_BinOp(self, node):
+        if isinstance(node.op, ARITHMETIC) and (self.old_unit(node.left) or self.old_unit(node.right)):
             self.report(node, "variable-geometry-unit")
         self.generic_visit(node)
 

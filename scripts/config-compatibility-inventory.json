@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "c6f057c31d2665afdd3ed6b28c0616b35fd6037de6f61143a043968bf710c89b",
+  "matchesSha256": "fe723763c53b6fe2a6747c0a814b32bc4675f81a0995ec82d984d8c11a91427c",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -5119,10 +5119,10 @@
       "reason": "Browser localStorage, gesture/tool/UI state, session token or dialog state, outside server config/layout."
     },
     {
-      "id": "e6030a40c30f427b0bbcca4a",
+      "id": "637e01b33ea69d075f5df13c",
       "path": "src/houseplan-card.ts",
-      "line": 11041,
-      "text": "/** Compatibility projection for old read-only View consumers not using a basis yet. */",
+      "line": 11042,
+      "text": "* Legacy render and authoring adapters still read this bridge. */",
       "occurrence": 1,
       "kind": "branch",
       "owner": "centimetre-coordinates",
