@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 48338,
-  "nextTicket": 1122,
+  "revision": 48339,
+  "nextTicket": 1123,
   "nextFence": 1122,
   "tasks": {
     "934": {
@@ -8055,11 +8055,11 @@
       "materialSha": "4a00f807764e04ffc62b92a96a2fd36b320f1857",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1121,
-      "queued": false,
+      "ticket": 1122,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797794417524,
-      "reviewEntry": 1,
+      "readyAt": 1797794525533,
+      "reviewEntry": 2,
       "patchId": "d4d1e6b833cae0052113d9f122cbc44a5d7f0d4f",
       "changedFiles": [
         "docs/CHANGELOG.md",
@@ -8071,7 +8071,6 @@
         "process-next/test/coordinator.test.mjs",
         "process-next/test/github.test.mjs"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -9029,7 +9028,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1889
+  ],
   "active": null,
   "events": {
     "finish:4058ca28-1e25-41a6-99cf-5c940cc6ef7f:finish:2:synchronized": {
@@ -9128,6 +9129,19 @@
           "detail": "Синтаксис и типы изменённых инструментов: failed; Поведение механизма: process-next/test/background.test.mjs: failed; Поведение механизма: test/coverage-diagnostic.test.mjs: failed",
           "eventId": "finish:4058ca28-1e25-41a6-99cf-5c940cc6ef7f:finish:3:return:return:1889"
         }
+      }
+    },
+    "finish:8a063f5d-4f5d-4ec3-bb09-c460dc319d8d": {
+      "digest": "feaa6f4f286a82028890aa7e3f727ebdcc651288f39e6ae84fede0e60ec56620",
+      "issue": 1889,
+      "message": {
+        "kind": "queued",
+        "issue": 1889,
+        "at": 1797794525533,
+        "entry": 2,
+        "track": "show",
+        "layer": "infra",
+        "materialSha": "4a00f807764e04ffc62b92a96a2fd36b320f1857"
       }
     }
   },
