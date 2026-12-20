@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 47670,
-  "nextTicket": 1110,
+  "revision": 47671,
+  "nextTicket": 1111,
   "nextFence": 1109,
   "tasks": {
     "934": {
@@ -7905,14 +7905,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1880-live-resize-paper",
-      "materialSha": "90d853391b495bdc402bc381002e7c250ee176c5",
+      "materialSha": "11ff7797aa6a3562e0caed167d526521302ca776",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1107,
-      "queued": false,
+      "ticket": 1110,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797777394692,
-      "reviewEntry": 1,
+      "readyAt": 1797779910983,
+      "reviewEntry": 2,
       "patchId": "0c9534805137cbb887c8f215ac3bfdf35a3aeed5",
       "changedFiles": [
         "demo/smoke_bg_color.mjs",
@@ -7922,7 +7922,6 @@
         "src/houseplan-card.ts",
         "src/live-editor.ts"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -8909,7 +8908,8 @@
     }
   },
   "waiting": [
-    1884
+    1884,
+    1880
   ],
   "active": {
     "issue": 1882,
@@ -9412,6 +9412,19 @@
         "track": "ship",
         "layer": "infra",
         "materialSha": "3d55b724d7696086607485a2781ebe023e1978c6"
+      }
+    },
+    "finish:9dad8aee-e019-4f70-88eb-98b4ca8b8870": {
+      "digest": "3719b56be6ee2015bf2cac7b63b89e812bb683cff31c9474a3c1f389b1e61666",
+      "issue": 1880,
+      "message": {
+        "kind": "queued",
+        "issue": 1880,
+        "at": 1797779910983,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "11ff7797aa6a3562e0caed167d526521302ca776"
       }
     }
   },
