@@ -5,6 +5,9 @@ import { launch, checkAll, finish } from './serve.mjs';
 import { currentGraphFixture, editGraphFixture } from './helpers/graph-fixture.mjs';
 
 const { page, browser } = await launch({ width: 900, height: 820 }, 1);
+page.on('console',message=>{
+  if (message.text().startsWith('SNAP_ORACLE')) console.log(message.text());
+});
 await installScenePaintProbe(page);
 await page.exposeFunction('snapHiddenPartitionFixture', source => {
   const config = currentGraphFixture(source);
@@ -125,12 +128,20 @@ const out = await page.evaluate(async () => {
     return (close(y, 100) && (close(x, 250) || close(x, 350)))
       || (close(x, 500) && (close(y, 200) || close(y, 300)));
   });
-  stage.dispatchEvent(eventAt(300, 100));
+  const originalView=card._view && {...card._view}, originalZoom=card._zoom;
+  const zoomGap = async (x,y) => {
+    card._applyView(2.5,x,y);
+    await update();
+    stage.dispatchEvent(eventAt(x,y));
+    await settlePaint();
+    return !active() || active().outerHTML;
+  };
+  result.openingGapDoesNotActivateSnap = await zoomGap(300,100);
+  result.partitionOpeningGapDoesNotActivateSnap = await zoomGap(840,600);
+  card._view=originalView;
+  card._zoom=originalZoom;
+  await update();
   await settlePaint();
-  result.openingGapDoesNotActivateSnap = !active();
-  stage.dispatchEvent(eventAt(840, 600));
-  await settlePaint();
-  result.partitionOpeningGapDoesNotActivateSnap = !active();
   stage.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true, pointerId: 41 }));
   await settlePaint();
   result.pointerLeaveClearsActiveNode = !active();
@@ -229,20 +240,25 @@ const out = await page.evaluate(async () => {
     const saved = parts.filter(part => part.id.startsWith('saved-'))
       .sort((a, b) => a.id.localeCompare(b.id));
     const graph = card._curSpaceCfg.plan_graph;
-    // Authored targets are literally 176/240 (hover) and 186/240 (tap), y=144/240.
+    // At 5 cm, 735 and 775 land respectively 30 and 40 cm past the
+    // carrier start (index 144); y remains exactly 144/240.
     // Recovering it by dividing the SVG double by 1000 introduces one ULP.
     const junction = graph.nodes.filter(node => JSON.stringify(node.p) === JSON.stringify(['l', String(junctionIndex), '144']));
     const incident = junction.length === 1 ? graph.edges.filter(edge => edge.kind === 'partition'
       && (edge.from === junction[0].id || edge.to === junction[0].id)) : [];
-    return parts.length === 5 && !!right && incident.length === 3
+    const matches=parts.length === 5 && !!right && incident.length === 3
       && incident.some(edge => edge.id === original.id) && incident.some(edge => edge.id === right.id)
       && await window.sameSnapFixture(left, { ...original, b: [junctionX, .6] })
       && await window.sameSnapFixture(right, { ...original, id: right.id, a: [junctionX, .6] })
       && await window.sameSnapFixture(saved, cfg.spaces[0].partitions.filter(part => part.id.startsWith('saved-')));
+    if (!matches && parts.length===5 && (junctionIndex===174 || junctionIndex===184)) {
+      console.log('SNAP_ORACLE',JSON.stringify({junctionIndex,parts,point:card._path, nodes:graph.nodes,junction, incident}));
+    }
+    return matches;
   };
-  result.existingPartitionNodedAtExactAcceptedJunction = await partitionSpanMatches(176);
-  result.wrongJunctionIsRejectedByOracle = !await partitionSpanMatches(177);
-  result.missingSourceHalfIsRejectedByOracle = !await partitionSpanMatches(176,
+  result.existingPartitionNodedAtExactAcceptedJunction = await partitionSpanMatches(174);
+  result.wrongJunctionIsRejectedByOracle = !await partitionSpanMatches(175);
+  result.missingSourceHalfIsRejectedByOracle = !await partitionSpanMatches(174,
     card._curSpaceCfg.partitions.filter(part => part.id !== 'base-partition'));
 
   // Independent authored legacy input. Never delete current graph carriers by
@@ -306,7 +322,7 @@ const out = await page.evaluate(async () => {
     && !!drawnPartition
     && [drawnPartition.a, drawnPartition.b].some((point) =>
       close(point[0] * 1000, 900) && close(point[1] * 1000, 500));
-  result.secondSourceSpanAndMetadataPreserved = await partitionSpanMatches(186);
+  result.secondSourceSpanAndMetadataPreserved = await partitionSpanMatches(184);
 
   const gestureGeometry = JSON.stringify({ partitions: card._curSpaceCfg.partitions });
   card._activateMarkupTool('draw');

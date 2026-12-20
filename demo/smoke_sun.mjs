@@ -242,11 +242,9 @@ Object.assign(res, dlg);
 const settle = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const screenPt = (x, y) => page.evaluate(([x, y]) => {
   const c = window.__card;
-  const stage = c.renderRoot.querySelector('.stage');
-  const r = stage.getBoundingClientRect();
-  const svgEl = stage.querySelector('svg');
-  const [vx, vy, vw, vh] = svgEl.getAttribute('viewBox').split(' ').map(Number);
-  return [r.left + ((x - vx) / vw) * r.width, r.top + ((y - vy) / vh) * r.height];
+  const svg = c.renderRoot.querySelector('.plan-svg');
+  const point = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM());
+  return [point.x, point.y];
 }, [x, y]);
 const rayInfo = () => page.evaluate(async () => {
   const c = window.__card;
@@ -356,8 +354,12 @@ check('outer_real_wall_source_is_exterior', outer.sourceX > 960, true);
 check('outer_real_wall_has_tunnel_and_room_polys', outer.polyCount >= 2, true);
 check('outer_real_wall_tunnel_is_painted', outer.hasExteriorTunnel, true);
 check('outer_real_wall_room_is_painted', outer.hasRoomLight, true);
+// The oblique ray crosses the full 15 cm thickness at 30° to the
+// normal. The old 1200 cm plan gave a 7.2-unit shift; here it is 36.1.
+const seamStart = 560 + 15 * (1000 / 240) * Math.tan(Math.PI / 6);
 check('outer_oblique_inner_seam_starts_after_jamb_shadow',
-  outer.innerSeamMinY > 560 && outer.innerSeamMinY < 580, true);
+  Math.abs(outer.innerSeamMinY - seamStart) < 1
+    || JSON.stringify({actual: outer.innerSeamMinY, expected: seamStart}), true);
 check('outer_oblique_inner_seam_stops_at_aperture',
   Math.abs(outer.innerSeamMaxY - 640) < 0.01, true);
 check('outer_oblique_open_path_is_painted', outer.openPointLit, true);
@@ -394,17 +396,39 @@ await page.evaluate(() => {
 await page.evaluate(async () => {
   const c = window.__card;
   await window.__hpTest.setMode('plan'); c._tool = 'opening';
+  c._applyView(1.7, 960, 645);
   c.requestUpdate(); await c.updateComplete;
 });
 // The mode/chrome transition owns the stage geometry. Wait for its public
 // completion signal before converting plan coordinates to screen pixels;
 // a fixed delay races slower CI and drags empty canvas instead of the window.
-await page.waitForFunction(() => !window.__card._modeTransitionBusy, { timeout: 2000 });
+await page.waitForFunction(() => {
+  const c=window.__card;
+  return !c._modeTransitionBusy && !c._cameraTransition.target && !c._screenFitRequest;
+}, { timeout: 4500 });
 await settle();
-const [dx, dy] = await screenPt(960, 600);
 const [, dty] = await screenPt(960, 700);
+const [dx,dy] = await page.evaluate(() => {
+  const c=window.__card,root=c.renderRoot;
+  const opening=root.querySelector('[data-id="wE"]');
+  const matrix=opening.getScreenCTM();
+  // The compact room settings control may cover the middle of the window.
+  for (const x of [0,-30,30,-50,50,-70,70,-85,85]) {
+    const p=new DOMPoint(x,0).matrixTransform(matrix);
+    if (root.elementFromPoint(p.x,p.y)?.closest('[data-hp="opening"]')===opening) return [p.x,p.y];
+  }
+  throw Error('No visible native target for east opening');
+});
+const owner=await page.evaluate(([x,y])=>{
+  const c=window.__card,root=c.renderRoot,el=root.elementFromPoint(x,y);
+  return el?.closest('[data-hp="opening"]')?.getAttribute('data-id')
+    || JSON.stringify({x,y,hit:el?.outerHTML.slice(0,200),
+      hitBox:root.querySelector('[data-id="wE"] .op-hit')?.getBoundingClientRect(),tool:c._tool});
+}, [dx,dy]);
+check('b701_native_pointer_reaches_east_window', owner, 'wE');
 await page.mouse.move(dx, dy);
 await page.mouse.down();
+check('b701_window_drag_started', await page.evaluate(() => window.__card._opDrag?.id === 'wE'), true);
 await page.mouse.move(dx, dty, { steps: 6 });
 await page.mouse.up();
 await settle();
@@ -426,12 +450,12 @@ check('b701_ray_not_stale', Math.abs(moved.midY - 600) > 50, true);
 // same defect class for ROOM geometry: r3 shrinks to a thin strip along its
 // east wall through the real mutation endpoint (_saveConfig, still no ack).
 // The wedge reaches ~188 units into the room (minX ~772), so the new west
-// boundary at x = 900 MUST cut it — a stale clip keeps points near x = 772.
+// boundary at x = 830 (31.2 cm from east) must cut it.
 const clipped = await page.evaluate(async () => {
   const c = window.__card;
   const sp = c._serverCfg.spaces.find((s) => s.id === 'f1');
   const before = c._geometrySnapshot();
-  sp.rooms.find((r) => r.id === 'r3').poly = [[0.90, 0.46], [0.96, 0.46], [0.96, 0.86], [0.90, 0.86]];
+  sp.rooms.find((r) => r.id === 'r3').poly = [[0.83, 0.46], [0.96, 0.46], [0.96, 0.86], [0.83, 0.86]];
   c._editorRuntime._commitPhysicalGeometry('sun smoke room edit', before, [], true,
     { kind: 'resize', rooms: ['r3'] });
   c.requestUpdate(); await c.updateComplete;
@@ -440,7 +464,7 @@ const clipped = await page.evaluate(async () => {
 check('b701_room_mutated', clipped);
 const reclipped = await rayInfo();
 check('b701_room_rev_still_boot', reclipped.rev, base.rev);
-check('b701_room_reclips_ray', reclipped.minX >= 900 - 1, true);
+check('b701_room_reclips_ray', reclipped.minX >= 830 - 1 || JSON.stringify(reclipped), true);
 
 // The ray must survive the late server acknowledgement.
 await page.evaluate(async () => {

@@ -113,12 +113,14 @@ try {
     async function lightFrame(lights) {
       world.present({ ...input, lights });
       await new Promise(resolve => { painted = resolve; lit.present({ scene: world.scene, camera }); });
-      return [[102, 100], [98, 100], [124, 100], [133, 100], [122, 135]].map(([x, y]) => pixel(canvas, x, y));
+      return [[102, 100], [98, 100], [124, 100], [165, 100], [122, 135]]
+        .map(([x, y]) => pixel(canvas, x, y));
     }
     const visible = ['M 0 -100 H 100 V 100 H 0 Z'];
     const lamp = { points: [[8, 0]], height: 8, radius: 25, color: '#ff0000', intensity: 1, visible };
     const led = { ribbon: true, points: [[15, 20], [15, 50]], height: 2, radius: 10, color: '#00ff00', intensity: 1, visible };
-    const frames = [await lightFrame([]), await lightFrame([lamp, led]), await lightFrame([{ ...lamp, color: '#0000ff' }, led])];
+    const frames = [await lightFrame([]), await lightFrame([lamp, led]),
+      await lightFrame([{ ...lamp, color: '#0000ff' }, led])];
     const roomHover = await (async () => {
       const shape = { bounds: { x: -100, y: -100, w: 200, h: 200 }, accent: '#ec4030',
         fillD: 'M -35 -30 H 30 V 30 H -35 Z M -8 -8 H 8 V 8 H -8 Z',
@@ -614,12 +616,17 @@ try {
       const shape = { id: 'pane', kind: 'model3d', asset_id: row.asset_id,
         x: -.4, y: -.1, w: .8, h: .2, height_cm: 54, elevation_cm: 6, angle: 90 };
       const display = { color: '#3366ae', opacity: .43, wallFill: { c: '#175fce', a: .51 }, transparentWalls3d: true };
-      const wall = [[[-90, -2], [90, -2], [90, 2], [-90, 2]]];
+      // Keep the 54 cm pane, 6 cm lift and the camera/wall in the same
+      // physical basis. At the old camera height the pane clips entirely.
+      const authoredToCurrent = 5;
+      const wall = [[[-90, -2], [90, -2], [90, 2], [-90, 2]]
+        .map(point => point.map(v => v * authoredToCurrent))];
       const assetMap = new Map([[row.asset_id, model]]);
-      const camera = new T.OrthographicCamera(-85, 85, 85, -85, 1, 380);
+      const reach = 85 * authoredToCurrent;
+      const camera = new T.OrthographicCamera(-reach, reach, reach, -reach, 5, 1900);
       const frame = (includeModel, walls, contrastColors, modelAssetRevision) => {
-        plan.present({ ...input, physical: { ...input.physical, floor: [], walls, wallHeight: 58 },
-          lights: [], display, furniture: [], decorWidth: 100, decorHeight: 100,
+        plan.present({ ...input, physical: { ...input.physical, floor: [], walls, wallHeight: 58 * authoredToCurrent },
+          lights: [], display, furniture: [], decorWidth: 500, decorHeight: 500,
           modelShapes: includeModel ? [shape] : [], modelAssets: assetMap, contrastColors, modelAssetRevision });
         lit.present({ scene: plan.scene, camera }, true);
       };
@@ -635,8 +642,8 @@ try {
       const views = [];
       try {
         for (const direction of [1, -1]) {
-          camera.position.set(110 * direction, 32, 100 * direction);
-          camera.lookAt(0, 14, 0);
+          camera.position.set(110 * direction, 32, 100 * direction).multiplyScalar(authoredToCurrent);
+          camera.lookAt(0, 14 * authoredToCurrent, 0);
           camera.updateMatrixWorld(true);
           frame(true, []);
           const points = choosePoints();
@@ -724,6 +731,13 @@ try {
     const furnitureOcclusion = (() => {
       const plan = new Plan3dWorld(document, .005);
       const view = camera.clone();
+      // The 72 cm model now occupies 300 renderer units. Keep the synthetic
+      // top camera and both depth probes at their original physical heights
+      // instead of starting the camera inside the opaque box.
+      view.position.y = 750;
+      view.far = 1500;
+      view.updateProjectionMatrix();
+      view.updateMatrixWorld(true);
       const stock = { opacity: 1 };
       const box = new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial({ color: '#d21728' }));
       const scene = new T.Group();
@@ -731,8 +745,8 @@ try {
       const asset = { scene, size: [1, 1, 1], min: [-.5, -.5, -.5] };
       const shape = { id: 'opaque', kind: 'model3d', asset_id: 'box', name: 'Opaque box',
         x: .013, y: -.08, w: .074, h: .16, height_cm: 72, elevation_cm: 0 };
-      const robot = { ...marker, id: 'vacuum:robot', center: [50, -42] };
-      const reading = { ...upper, id: 'thermometer', center: [50, 42] };
+      const robot = { ...marker, id: 'vacuum:robot', height: marker.height * 5, center: [50, -42] };
+      const reading = { ...upper, id: 'thermometer', height: upper.height * 5, center: [50, 42] };
       const point = (x, z) => {
         const p = new T.Vector3(x, marker.height, z).project(view);
         return [(p.x + 1) / 2, (1 - p.y) / 2];
@@ -771,7 +785,7 @@ try {
           plan.moveVacuumCore(robot.id, movedRobot.center);
           paint();
           const partial = [pickAt(78, -42), pickAt(94, -42), hostPick(78, -42)];
-          host.markers = [{ ...robot, height: 110 }, { ...reading, height: 110 }];
+          host.markers = [{ ...robot, height: 550 }, { ...reading, height: 550 }];
           plan.presentMarkers(host.markers, 1);
           view.up.set(1, 0, 0);
           view.lookAt(0, 0, 0);
@@ -852,18 +866,24 @@ try {
     world.present({ ...input, paper: '#a07832', lights: [] });
     await new Promise(resolve => { painted = resolve; lit.present({ scene: world.scene, camera }); });
     const baseColor = swatch();
-    const grainSample = async (view, changes, start) => {
+    const grainSample = async (view, changes, start, read = () => swatch(start)) => {
       world.present({ ...input, paper: '#a07832', lights: [], ...changes });
       await new Promise(resolve => { painted = resolve; lit.present({ scene: world.scene, camera: view }); });
-      return swatch(start);
+      return read();
     };
     const shifted = camera.clone();
     shifted.position.x += 20;
     const panned = await grainSample(shifted, {}, 50);
     const scaled = camera.clone();
     scaled.zoom = 2;
+    // At 2x, the pixel centers are a quarter-unit to the left/above
+    // the original probes. Align the subpixel origin and read every
+    // second sample so this still compares the identical surface points.
+    scaled.position.x += .25;
+    scaled.position.z += .25;
     scaled.updateProjectionMatrix();
-    const rescaled = await grainSample(scaled, { cellCm: 10, visualScale: .5 });
+    const rescaled = await grainSample(scaled, { cellCm: 10, visualScale: .5 }, 0,
+      () => Array.from({ length: 60 }, (_, i) => pixel(canvas, 40 + i * 2, 112)));
     const contrast = await grainSample(camera, { contrastColors: { ink: '#000000', paper: '#a07832' } });
     const partition = { ...input.physical, floor: [], wallHeight: 115,
       walls: [[[[-95,-30], [95,-30], [95,30], [-95,30]]]] };
@@ -875,7 +895,12 @@ try {
       geometry: [[[[-95, -95], [-95, 95], [95, 95], [95, -95]]]] }],
       ribbons: [{ id: 'strip-1', owner: 'switch-1', path: { points: [[-25, 30], [45, 30]], closed: false }, width: 8,
         depth: 1, outline: '#222222', color: '#ffff00', opacity: 1 }] });
-    await new Promise(resolve => { painted = resolve; lit.present({ scene: world.scene, camera }); });
+    const ribbonCamera = camera.clone();
+    ribbonCamera.position.y = 1000;
+    ribbonCamera.far = 1500;
+    ribbonCamera.updateProjectionMatrix();
+    ribbonCamera.updateMatrixWorld(true);
+    await new Promise(resolve => { painted = resolve; lit.present({ scene: world.scene, camera: ribbonCamera }); });
     const roomColor = { base: baseColor, room: swatch(), panned, rescaled, contrast, plaster, cut }, ribbonColor = pixel(canvas, 110, 130), ribbonHit = lit.pick(.55, .65);
     world.present({ ...input, lights: [] });
     const outline = { id: 'outline', members: ['outline'], outline: 'M -40 0 L 40 0', diameter: 45 };
@@ -1015,9 +1040,9 @@ try {
   assert.deepEqual(evidence.roomColor.room, evidence.roomColor.base, 'room tint and floor have the same continuous grain');
   const { room: swatch, panned, rescaled, contrast, plaster, cut } = evidence.roomColor;
   assert.deepEqual(contrast, Array(60).fill([160, 120, 50, 255]), 'system paper remains flat');
-  for (const sample of [panned, rescaled]) {
+  for (const [view, sample] of [['pan',panned],['zoom and grid',rescaled]]) {
     const changes = sample.flatMap((pixel, i) => pixel.map((c, channel) => Math.abs(c - swatch[i][channel])));
-    assert.ok(Math.max(...changes) <= 1, 'same physical coordinates retain the grain after pan or grid change');
+    assert.ok(Math.max(...changes) <= 1, 'same physical coordinates retain the grain after ' + view + ': max delta ' + Math.max(...changes));
   }
   assert.ok(new Set(plaster.map(p => p[0])).size >= 4, 'vertical partitions show fine plaster');
   assert.equal(new Set(cut.map(p => p[0])).size, 1, 'the top cut stays solid');
@@ -1113,7 +1138,8 @@ try {
   assert.equal(evidence.restoredLight.turnedOff, true, 'returning after the fade ends paints the final dark floor');
   assert.deepEqual(red[1], unlit[1], 'the optical mask keeps the adjacent room dark');
   assert.ok(red[2][0] > 100, 'a short radius reaches the floor inside its spatial footprint');
-  assert.ok(red[3][0] > unlit[3][0] && red[3][0] < red[2][0], 'the floor remains lit beyond the old radius');
+  assert.ok(red[3][0] > unlit[3][0] && red[3][0] < red[2][0],
+    'beyond the nominal power radius the floor stays lit with weaker intensity: ' + JSON.stringify({red,unlit}));
   assert.ok(red[4][1] > 100, 'the LED lights the floor along its path');
   assert.ok(blue[0][2] > 160 && blue[0][0] === unlit[0][0], 'changing the state recolors the lit area');
   const highDpi = watchPage(await browser.newPage({ deviceScaleFactor: 2 }));
@@ -1159,9 +1185,10 @@ try {
       for (const zoom of [1, 8]) {
         const half = 32 / zoom;
         const camera = new T.OrthographicCamera(-half, half, half, -half, 1, 400);
-        camera.position.set(edgeAt(z), 150, z);
+        const centre = edgeAt(z) - 1.5;
+        camera.position.set(centre, 150, z);
         camera.up.set(0, 0, -1);
-        camera.lookAt(edgeAt(z), 0, z);
+        camera.lookAt(centre, 0, z);
         const sample = (x, y) => [...context.getImageData(x, y, 1, 1).data];
         await render(camera, []);
         const outsideX = Math.round((.5 + Math.min(6, half * .8) / (2 * half)) * canvas.width);
@@ -1171,7 +1198,10 @@ try {
         const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
         const red = (col, row) => data[(row * canvas.width + col) * 4];
         const crossings = [];
-        for (let row = Math.floor(canvas.height * .34); row < canvas.height * .66; row++) {
+        // Use the same strip in world Z at both zooms. Penumbra size varies
+        // with distance from the window and is compared in world units.
+        const band = Math.max(2, Math.floor(1.25 * canvas.height / (2 * half)));
+        for (let row = (canvas.height >> 1) - band; row < (canvas.height >> 1) + band; row++) {
           const high = red(6, row), low = red(canvas.width - 7, row);
           if (high - low < 40) throw Error('Diagonal solar receiver lacks contrast');
           const crossing = f => {

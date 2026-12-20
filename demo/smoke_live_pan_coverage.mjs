@@ -491,7 +491,7 @@ await page.evaluate(async id => {
   };
   const spaceId = window.__card._space;
   await window.__hpTest.setServerConfig(config => {
-    config.markers.push({ id, binding: 'virtual', space: spaceId, icon, display: 'icon' });
+    config.markers.push({ id, binding: 'virtual', space: spaceId, icon, display: 'icon', height_cm: 0 });
     return config;
   });
   await window.__hpTest.setLayout(layout => ({ ...layout, [id]: { s: spaceId, x: .48, y: .45 } }));
@@ -595,7 +595,7 @@ const runNativeMotion = async (name, pinch) => {
   // GPU-native marker and room hit targets are moved on the full frame.
   const markerWitnesses = [first, heldState].map(state => state.points['device:' + liveFallbackId]);
   const markerErrors = markerWitnesses.map(point => point?.error);
-  diagnostics[name] = { immediateCoverage, heldCoverage, alongView, markerErrors, move };
+  diagnostics[name] = { immediateCoverage, heldCoverage, alongView, markerErrors, markerWitnesses, move };
   checks[name + 'ImmediateCoverage'] = immediateCoverage.sameSize
     && immediateCoverage.referenceScenePixels > minScene && immediateCoverage.missing === 0;
   checks[name + 'HeldCoverage'] = heldCoverage.sameSize
@@ -615,7 +615,7 @@ await page.evaluate(async () => {
     const space = config.spaces.find(item => item.id === spaceId);
     space.settings = { ...space.settings, show_names: true };
     config.markers.push({ id: 'pan-roundtrip-marker', binding: 'virtual',
-      space: spaceId, name: 'Pan roundtrip marker', icon: 'mdi:lightbulb' });
+      space: spaceId, name: 'Pan roundtrip marker', icon: 'mdi:lightbulb', height_cm: 0 });
     return config;
   });
   await window.__hpTest.setLayout(layout => ({

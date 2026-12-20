@@ -175,22 +175,25 @@ const result = await page.evaluate(async () => {
 
   await reset();
   space().partitions = [{
-    id: 'foreign-overlap', a: [0.05, 0.1], b: [0.2, 0.1], cm: 15,
+    id: 'foreign-overlap', a: [0.05, 0.25], b: [0.5, 0.25], cm: 15,
   }, {
-    id: 'foreign-unrelated', a: [0.6, 0.5], b: [0.7, 0.5], cm: 15,
+    id: 'foreign-unrelated', a: [0.825, 0.8], b: [0.975, 0.8], cm: 15,
   }];
   card._cfgEpoch++; card._modelCache = null;
-  await draw([[100, 100], [300, 100], [300, 300], [100, 300], [100, 100]]);
+  await draw([[250, 250], [750, 250], [750, 750], [250, 750], [250, 250]]);
+  out.partialOverlapOpensRoomDialog = !!card._roomDialog;
   card._nameSel = 'Partial overlap'; card._saveRoom(); await update();
   const acceptedPartitions = space().partitions || [];
   const tail = acceptedPartitions.find((item) => item.id === 'foreign-overlap');
   const unrelated = acceptedPartitions.find((item) => item.id === 'foreign-unrelated');
-  out.acceptSplitsOnlyCoincidentForeignInterval = acceptedPartitions.length === 2
-    && JSON.stringify(tail?.a) === JSON.stringify([0.05, 0.1])
-    && JSON.stringify(tail?.b) === JSON.stringify([0.1, 0.1])
-    && JSON.stringify(unrelated) === JSON.stringify({
-      id: 'foreign-unrelated', a: [0.6, 0.5], b: [0.7, 0.5], cm: 15,
-    });
+  const expectedForeign = {
+    id: 'foreign-unrelated', a: [0.825, 0.8], b: [0.975, 0.8], cm: 15,
+  };
+  out.acceptSplitsOnlyCoincidentForeignInterval = (acceptedPartitions.length === 2
+    && JSON.stringify(tail?.a) === JSON.stringify([0.05, 0.25])
+    && JSON.stringify(tail?.b) === JSON.stringify([0.25, 0.25])
+    && await window.sameWallToolState(unrelated, expectedForeign))
+    || JSON.stringify(acceptedPartitions);
   await card._editorRuntime.optimizePlans.open(); await update();
   out.acceptedRoomIsOptimizeFixedPoint = card._alignDialog?.report?.partitionsReconciled === 0
     && card._alignDialog?.changed === false;

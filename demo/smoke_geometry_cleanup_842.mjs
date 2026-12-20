@@ -64,7 +64,7 @@ await ev(() => {
     const defects = {
       duplicate: () => space.wall_columns.push({ id: 'p-free', shape: 'square', center: [0.4, 0.75], cm: 20, angle: 0 }),
       degenerate: () => space.partitions.push({ id: 'p-zero', a: [0.7, 0.7], b: [0.7, 0.7], cm: 15 }),
-      offCanvas: () => space.wall_columns.push({ id: 'c-far', shape: 'square', center: [6000, 0.5], cm: 20, angle: 0 }),
+      offCanvas: () => space.wall_columns.push({ id: 'c-far', shape: 'square', center: [5_000_001, 0.5], cm: 20, angle: 0 }),
       hostedOpening: () => {
         space.partitions.push({ id: 'p-lost', a: [0.7, 0.3], b: [0.7, 0.3], cm: 15 });
         space.openings.push({ id: 'o-lost', type: 'door', x: 0.7, y: 0.3, angle: 0, length: 0.05,
@@ -97,12 +97,6 @@ const pushPlan = (defect) => ev(async (d) => {
   window.__842.sets.length = 0;
 }, defect);
 const markerDialog = 'hp-dialog[data-kind="marker"]';
-/** Plan (render) coordinates → page pixels, as the LED smoke does. */
-const toScreen = (x, y) => ev(([px, py]) => {
-  const c = window.__card; const r = c.shadowRoot.querySelector('.stage').getBoundingClientRect();
-  const a = c._screenToVb(0, 0), b = c._screenToVb(1000, 1000);
-  return [r.left + (px - a[0]) / (b[0] - a[0]) * 1000, r.top + (py - a[1]) / (b[1] - a[1]) * 1000];
-}, [x, y]);
 const k3Button = (which) => page.locator(`hp-confirm .danger-confirm-footer [data-hp="dialog-${which}"]`);
 
 /** Real input: open the device's dialog, type a name, press its Save. */
@@ -190,11 +184,46 @@ await closeMarker();
 
 // ---------------- AC6: explicit partition+opening delete ----------------
 await pushPlan(null);
+await ev(() => window.__hpTest.setServerConfig(cfg => {
+  const space=cfg.spaces.find(s=>s.id==='f1');
+  // Keep the entire deletion fixture and its hosted opening clear of room
+  // label/settings overlays; none of those overlays is under test here.
+  const partition=space.partitions.find(p=>p.id==='p-host');
+  partition.a[1]=partition.b[1]=-.28;
+  partition.b[0]=.7;
+  const opening=space.openings.find(o=>o.id==='o-partition');
+  opening.x=.4;
+  opening.y=-.28;
+}));
 await ev(async () => { await window.__hpTest.setMode('plan'); await window.__hpTest.setTool('select'); });
-await sleep(600);
-const [px, py] = await toScreen(140, await ev(() => window.__card._spaceModel().partitions[0].a[1]));
-await page.mouse.click(px, py); // a quarter along p-host, clear of its door
-await sleep(200);
+await ev(async () => {
+  const c=window.__card;
+  const p=c._spaceModel().partitions.find(p=>p.id==='p-host');
+  // The compact fixture's room settings card covers this partition at fit.
+  // Centre and zoom the real camera so its exposed ends can be clicked.
+  c._applyView(2.5,(p.a[0]+p.b[0])/2,(p.a[1]+p.b[1])/2);
+  c.requestUpdate();
+  await c.updateComplete;
+});
+await page.waitForFunction(() => !window.__card._cameraTransition.target && !window.__card._screenFitRequest);
+const target = await ev(() => {
+  const c=window.__card, r=c.renderRoot, p=c._spaceModel().partitions.find(p=>p.id==='p-host');
+  const svg=r.querySelector('.plan-svg');
+  const hits=[];
+  for (const t of [.10,.18,.23,.78,.85,.90]) {
+    const q=new DOMPoint(p.a[0]+(p.b[0]-p.a[0])*t,p.a[1]+(p.b[1]-p.a[1])*t)
+      .matrixTransform(svg.getScreenCTM());
+    const node=r.elementFromPoint(q.x,q.y);
+    if (node?.closest('[data-hp="partition"]')?.dataset.id==='p-host') return {x:q.x,y:q.y};
+    hits.push({t,x:q.x,y:q.y, found: node?.closest('[data-hp]')?.getAttribute('data-hp'),
+      id: node?.closest('[data-id]')?.getAttribute('data-id'), node:node?.localName,
+      className:node?.getAttribute('class')});
+  }
+  throw Error('A clear native p-host selector is required for explicit deletion: '
+    + JSON.stringify({a:p.a,b:p.b,rendered:!!r.querySelector('[data-id="p-host"][data-hp="partition"]'),
+      hits,mode:c._mode,tool:c._tool}));
+});
+await page.mouse.click(target.x, target.y);
 await page.keyboard.press('Delete');
 await page.locator('hp-dialog[data-kind="confirm"]:not(.danger-confirm-dialog) [data-hp="dialog-confirm"]').click();
 await sleep(900);
@@ -214,7 +243,15 @@ check('AC7 precondition: the malformed carrier is legacy authority', await ev(()
 })), { model: 10, graph: false, zero: true });
 await ev(async () => { await window.__hpTest.setMode('decor'); await window.__hpTest.setTool('rect'); });
 const drawRect = async (dx) => {
-  const [x, y] = await toScreen(640 + dx * 1000, 640); // inside r3, plan render units
+  const {x,y}=await ev(delta=>{
+    const root=window.__card.renderRoot, rect=root.querySelector('.stage').getBoundingClientRect();
+    for (const [px,py] of [[.55,.65],[.38,.68],[.55,.45],[.36,.52]]) {
+      const x=rect.left+px*rect.width+delta*rect.width, y=rect.top+py*rect.height;
+      const el=root.elementFromPoint(x,y);
+      if (el?.closest('.stage') && !el.closest('button, .dshape, [data-hp="opening"]')) return {x,y};
+    }
+    throw Error('A clear native decor point is required');
+  }, dx);
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x + 40, y + 30, { steps: 5 });
@@ -267,11 +304,16 @@ await ev(async () => {
 await sleep(700);
 await page.click('[data-tool="led-strip"]');
 await sleep(400);
-for (const [x, y] of [[620, 300], [880, 300]]) {
-  const [sx, sy] = await toScreen(x, y);
-  await page.mouse.click(sx, sy);
+const ledTargets=await ev(() => {
+  const c=window.__card, box=c.renderRoot.querySelector('[data-hp-led-capture]').getBoundingClientRect();
+  return [.46,.64].map(x=>[box.left+box.width*x,box.top+box.height*.65]);
+});
+for (const [x,y] of ledTargets) {
+  await page.mouse.click(x,y);
   await sleep(80);
 }
+check('AC4 LED precondition: native clicks place two chain points',
+  await ev(() => window.__card._ledEditor?.chain?.points.length), 2);
 await ev(() => window.__setRegistryDisabled('device', 'd_kettle', null));
 const armed = await page.waitForFunction(() => window.__card._saveConfigDebounced.pending(), null, { timeout: 2000 })
   .then(() => true, () => false);
