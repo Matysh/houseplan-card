@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46782,
+  "revision": 46783,
   "nextTicket": 1090,
   "nextFence": 1090,
   "tasks": {
@@ -7514,7 +7514,30 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797762271402,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "ced6b35fecf706b501ebeb70e50768556c0b8ec7",
+      "changedFiles": [
+        "custom_components/houseplan/core/config_migrations.py",
+        "demo/smoke_legacy_coordinates_readonly.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/CONFIG-COMPATIBILITY-INVENTORY.md",
+        "docs/CONFIG-COMPATIBILITY.md",
+        "docs/release-ledger/v2.1.3/1861.json",
+        "process-next/lib/source-dependencies.mjs",
+        "scripts/config-compatibility-boundaries.mjs",
+        "scripts/config-compatibility-inventory.json",
+        "scripts/coordinate-unit-exceptions.json",
+        "src/houseplan-card.ts",
+        "src/space-render.ts",
+        "src/view-config-compatibility.ts",
+        "src/view-source-coordinates.ts",
+        "test/fixtures/config-lifecycle/ingress-v1.json",
+        "test/standalone-plan-host-boundary.test.mjs",
+        "test/view-config-compatibility.test.mjs",
+        "tests_backend/test_config_migrations.py",
+        "tests_backend/test_ha_config_migrations.py"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -8469,10 +8492,11 @@
     "token": "1089:github:50613058041:1:tick:0:admit",
     "fence": 1089,
     "materialSha": "43c5381a18b9ee9547d9d0fc797c90a2fb292a80",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "da97c6aab3f56f7e1043f46417a87ee77ff56890",
+    "phase": "testing",
     "admittedAt": 1797762275147,
-    "expiresAt": 1797762575147
+    "expiresAt": 1797762582111,
+    "patchId": "ced6b35fecf706b501ebeb70e50768556c0b8ec7"
   },
   "events": {
     "github:50611236540:1:label:spec-request": {
@@ -8493,6 +8517,10 @@
     },
     "github:50611961142:1:completions:report:20bde97b32b54b242a00883a6b7e8ca5c2b66ae4e6752a15b158d79bae47be1d": {
       "digest": "59bef10974a95f21dfcd53e515b87979918deb42a51eeeb7ce4b69687a534ae5",
+      "issue": 1861
+    },
+    "finish:233d4855-1f1f-4bf8-a869-7370a1916820:finish:2:synchronized": {
+      "digest": "d09d593c1cf90b4d69337db8544df221c3d1f10b801cd26b735d24fc57a2d6fe",
       "issue": 1861
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
