@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47345,
+  "revision": 47346,
   "nextTicket": 1105,
   "nextFence": 1101,
   "tasks": {
@@ -7674,145 +7674,26 @@
     },
     "1874": {
       "issue": 1874,
+      "branch": "codex/1874-stable-interaction-fixtures",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1874-stable-interaction-fixtures",
-      "materialSha": "4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1100,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797775121282,
-      "reviewEntry": 1,
-      "patchId": "6cffbfd3a11c940385bc57b2a1b6e949fbe461e4",
-      "changedFiles": [
-        "demo/smoke_approved_ui.mjs",
-        "demo/smoke_backdrop_distance.mjs",
-        "demo/smoke_decor_group_text_scale.mjs",
-        "demo/smoke_device_position_history.mjs",
-        "demo/smoke_editor_guides_lifecycle.mjs",
-        "demo/smoke_furniture_pan.mjs",
-        "demo/smoke_houseplan_panel.mjs"
-      ],
-      "s6": {
-        "id": "20261220T141220077-f73e37cf",
-        "name": "Тесты для задачи #1874 (перед ревью)",
-        "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T141220077-f73e37cf/report.json",
-        "materialSha": "4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c",
-        "status": "passed",
-        "finishedAt": "2026-12-20T14:14:26.526Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "9f0d3071b1334710b79cf92c1be3b25dea5b717c",
+      "mergedSha": "4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c",
+      "mergedAt": 1797776351379,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1874:1:6cffbfd3a11c940385bc57b2a1b6e949fbe461e4:9f0d3071b1334710b79cf92c1be3b25dea5b717c",
-      "reviewMaterial": {
-        "materialSha": "4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c",
-        "expectedBase": "9f0d3071b1334710b79cf92c1be3b25dea5b717c",
-        "patchId": "6cffbfd3a11c940385bc57b2a1b6e949fbe461e4"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1874:1:6cffbfd3a11c940385bc57b2a1b6e949fbe461e4:9f0d3071b1334710b79cf92c1be3b25dea5b717c",
-        "eventId": "github:50636019987:1:tick:0:review-retry",
-        "at": 1797776093962,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1874,
-        "requestId": "review:1874:1:6cffbfd3a11c940385bc57b2a1b6e949fbe461e4:9f0d3071b1334710b79cf92c1be3b25dea5b717c",
-        "kind": "code",
-        "base": "9f0d3071b1334710b79cf92c1be3b25dea5b717c",
-        "materialSha": "4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c",
-        "patchId": "6cffbfd3a11c940385bc57b2a1b6e949fbe461e4",
-        "workflowRunId": 50636056498,
-        "workflowRunAttempt": 1,
-        "materialDigest": "e39799cdbbb0a10588088a5c1adc8edc66a82ba2b324cb38e4ae898a9227900f",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Принимаю. Изменение затрагивает только семь браузерных smoke-сценариев. Каждая из перечисленных в #1874 причин отказа устранена на уровне тестового входа или оракула. Продукт, PNG-эталоны, механизм допуска к записи и опубликованная бета не изменены. Входы приведены к текущему координатному контракту так же, как это уже сделано в соседних сценариях и в golden-харнессе: `coordinate_api: 1` в ответах fake-сервера, `coordinate_version: 1` в синтетических этажах, `currentCoordinateFixture` для корпуса контактов. Независимые проверки `smoke_approved_ui` (цвет, мышь, уход в редактор, реальные кадры, отсутствие записей) сохранены. Блокеров нет. Есть два наблюдения, работу они не блокируют: синтетические этажи переведены в физический масштаб в пять раз мельче, а в compact-редакторе кнопка «вписать всё» нажимается через DOM.",
-          "understanding": "Проблема. После перехода на координатный контракт (#1858: запись допускается, только если ответ `config/get` содержит `coordinate_api === 1` и все этажи проходят `hasCurrentCoordinateMetadata`) часть smoke-сценариев перестала проходить. Отказывал не продукт, а устаревшие тестовые входы.\n- Fake-серверы в `smoke_device_position_history` и `smoke_houseplan_panel` не объявляли `coordinate_api`. Хост переходил в состояние `update-integration` и закрывал запись.\n- Синтетические этажи с `cell_cm: 5` без `coordinate_version` считаются legacy (`src/physical-coordinates.ts:49-52`), поэтому этот же порт тоже закрывался.\n- В `smoke_backdrop_distance` для перезагрузки подменялась строка `createFixtureStore(CFG,LAYOUT,`, которой в `demo/srv/demo.html` уже нет (теперь `createFixtureStore(config,layout,`, строка 124). `String.replace` молча ничего не менял, и свежая вкладка получала исходную конфигурацию.\n- В `smoke_approved_ui` при стартовом зуме точки семплирования попадали под панель, а `deepEqual` камеры падал на IEEE-754 шуме порядка 1e-13.\n\nПосле изменения:\n- Fake-ответы несут `coordinate_api: 1`. В history добавлен также `can_write: true`, иначе эхо-ответ снимал бы право записи.\n- Синтетические этажи помечены `coordinate_version: 1`, legacy `cell_cm: 5` убран. По `validatedSourceCoordinateFactor` сочетание `coordinate_version: 1` с `cell_cm: 5` было бы противоречивым.\n- В backdrop шаблон подмены исправлен. Добавлен `assert`, что шаблон встречается ровно один раз, поэтому будущий дрейф `demo.html` проявится явной ошибкой, а не молчаливой подменой.\n- В approved_ui перед семплированием выполняется «вписать всё» (в View — настоящим кликом, в compact Devices — DOM-кликом с поясняющим комментарием). Сравнение камеры теперь допуском 1e-8 по `view.x/y/w/h` и точным равенством `zoom`. Корпус контактов проходит через `currentCoordinateFixture`, как в `demo/golden/harness.mjs:1221`.\n\nЧто разобрал:\n- `acceptCoordinateEvidence` в `src/ha-plan-host.ts:120-133`;\n- `src/physical-coordinates.ts`;\n- `demo/golden/coordinate-fixture.mjs`;\n- сборку `config` и `layout` в `demo/srv/demo.html:115-128`;\n- `viewFrameSnapshot` в `demo/helpers/hp-test.mjs:177-184`;\n- кнопку `zoom-fit` в `src/houseplan-card.ts:14822`;\n- изменённые сценарии целиком или в нужных фрагментах.",
-          "analysis": [
-            {
-              "topic": "Объявление координатного протокола в fake-серверах",
-              "assessment": "Корректно и минимально. В readonly-сценарии панели `coordinate_api: 1` при `can_write: false` полезен: отказ в создании теперь объясняется только правами, а не отсутствием протокола, и проверка `readOnlyExplainsRestriction` проверяет именно то, что задумано. В history эхо `c._serverCfg` содержит этажи demo, а они уже текущие (`coordinate_version:1, cell_cm:1`), поэтому `compatible` достижим. Добавленный `can_write: true` соответствует тому, что отдаёт настоящий fixture store.",
-              "evidence": "`demo/smoke_device_position_history.mjs:45`, `demo/smoke_houseplan_panel.mjs:139,189`; условие совместимости — `src/ha-plan-host.ts:123-127`; исходные этажи demo — `demo/srv/demo.html:119-122`."
-            },
-            {
-              "topic": "Синтетические этажи: `coordinate_version: 1` вместо `cell_cm: 5`",
-              "assessment": "Совпадает с формулировкой задачи («вводятся как текущие по построению») и с соседними сценариями (`smoke_canvas_frame.mjs:58`, `smoke_editor_draft_exit.mjs:82`). Удалить `cell_cm` было обязательно: `coordinate_version: 1` вместе с `cell_cm: 5` не проходит ни `hasCurrentCoordinateMetadata`, ни `validatedSourceCoordinateFactor`. Следствие стоит осознавать: этаж `view_box [0,0,1,1]` теперь физически 240 см, а не 1200 см, так что тексты `size_cm: 14/16` и мебель по умолчанию стали относительно крупнее в пять раз. Проверки в decor_group_text_scale (счётчики работы, дельта перетаскивания, число записей) и в furniture_pan (штамп, пан, правая кнопка, ищется реально пустая точка) от масштаба не зависят и сами ищут незаслонённые точки. Ослабления оракулов я не вижу. Альтернатива — `currentCoordinateFixture`, которая сохранила бы физический масштаб через `view_box [0,0,5,5]`. Она сложнее и здесь ничего не даёт.",
-              "evidence": "`demo/smoke_decor_group_text_scale.mjs:28-29`, `demo/smoke_furniture_pan.mjs:24-25`, `demo/smoke_editor_guides_lifecycle.mjs:21`; `src/physical-coordinates.ts:37-63`."
-            },
-            {
-              "topic": "Перезагрузка с сохранённой конфигурацией в backdrop_distance",
-              "assessment": "Найдена настоящая причина: отказ был не во флаке, а в тестовом шаблоне, который подменял пустоту. Проверка `split(seed).length === 2` — удачное решение, её стоит сохранить: она превращает молчаливый промах `replace` в явную ошибку. В подмену передаётся конфигурация, полученная от сервера через `config/get`, то есть уже текущая. `layout` остаётся локальной переменной demo с тем же `span`, что согласовано с URL перезагрузки.",
-              "evidence": "`demo/smoke_backdrop_distance.mjs:146-155`; фактическая строка — `demo/srv/demo.html:124`."
-            },
-            {
-              "topic": "approved_ui: камера и сцена контактов",
-              "assessment": "Допуск 1e-8 на `_view` (единицы плана, масштаб порядка 1000) на много порядков меньше любого реального пана, а `zoom` сравнивается точно. Поэтому оракул по-прежнему ловит сдвиг камеры при показе или скрытии маркеров и при этом не реагирует на погрешность округления. `viewFrameSnapshot().camera` содержит только `zoom` и `view {x,y,w,h}`, так что при отказе от `deepEqual` ни одно поле не потеряно. «Вписать всё» перед UI-007 и UI-004 только готовит кадр. Проверки цвета (сравнение с фоном ±2), реальных кадров поворота, `writes`/`layout` и маршрута редактора не тронуты. Корпус контактов теперь проходит тот же `currentCoordinateFixture`, что и golden-харнесс. Ожидаемые числа контуров и групп (`[11,7]`/`[10,7]`) не менялись, значит проекция не исказила геометрию контактов; S6 это подтверждает.",
-              "evidence": "`demo/smoke_approved_ui.mjs:149,183,200-215,237`; `demo/helpers/hp-test.mjs:179`; `demo/golden/coordinate-fixture.mjs:4-13`."
-            },
-            {
-              "topic": "DOM-клик по `zoom-fit` в compact-редакторе",
-              "assessment": "`button.click()` через `evaluate` обходит проверку видимости Playwright: в compact-режиме кнопка скрыта, а «вписать всё» доступно через меню. Это допустимо, потому что шаг относится к подготовке фикстуры, а не к проверяемому поведению, и комментарий прямо об этом говорит. Обработчик тот же (`_fitAll`). Вариант через меню был бы точнее к UI, но добавил бы в сценарий зависимость от разметки меню, которая к задаче отношения не имеет.",
-              "evidence": "`demo/smoke_approved_ui.mjs:182-183`; `src/houseplan-card.ts:14822`."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Тесты не запускал. Использовал результат S6: прогон `20261220T141220077-f73e37cf` «Тесты для задачи #1874 (перед ревью)» на `4cc7502…` со статусом passed и без отказов. Состав этого набора по снимку не видно. Я исходил из того, что в него входят семь изменённых smoke-сценариев, но report.json не читал. Механизм допуска к записи, физические координаты, `currentCoordinateFixture`, фабрику конфигурации demo и тестовый фасад проверил только по исходникам. Визуально артефакты approved_ui не смотрел."
-        },
-        "usage": {
-          "input_tokens": 48,
-          "cache_creation_input_tokens": 67427,
-          "cache_read_input_tokens": 1019610,
-          "output_tokens": 11781,
-          "output_tokens_details": {
-            "thinking_tokens": 4542
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 67427,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nПринимаю. Изменение затрагивает только семь браузерных smoke-сценариев. Каждая из перечисленных в #1874 причин отказа устранена на уровне тестового входа или оракула. Продукт, PNG-эталоны, механизм допуска к записи и опубликованная бета не изменены. Входы приведены к текущему координатному контракту так же, как это уже сделано в соседних сценариях и в golden-харнессе: `coordinate_api: 1` в ответах fake-сервера, `coordinate_version: 1` в синтетических этажах, `currentCoordinateFixture` для корпуса контактов. Независимые проверки `smoke_approved_ui` (цвет, мышь, уход в редактор, реальные кадры, отсутствие записей) сохранены. Блокеров нет. Есть два наблюдения, работу они не блокируют: синтетические этажи переведены в физический масштаб в пять раз мельче, а в compact-редакторе кнопка «вписать всё» нажимается через DOM.\n\n## Понимание решения\n\nПроблема. После перехода на координатный контракт (#1858: запись допускается, только если ответ `config/get` содержит `coordinate_api === 1` и все этажи проходят `hasCurrentCoordinateMetadata`) часть smoke-сценариев перестала проходить. Отказывал не продукт, а устаревшие тестовые входы.\n- Fake-серверы в `smoke_device_position_history` и `smoke_houseplan_panel` не объявляли `coordinate_api`. Хост переходил в состояние `update-integration` и закрывал запись.\n- Синтетические этажи с `cell_cm: 5` без `coordinate_version` считаются legacy (`src/physical-coordinates.ts:49-52`), поэтому этот же порт тоже закрывался.\n- В `smoke_backdrop_distance` для перезагрузки подменялась строка `createFixtureStore(CFG,LAYOUT,`, которой в `demo/srv/demo.html` уже нет (теперь `createFixtureStore(config,layout,`, строка 124). `String.replace` молча ничего не менял, и свежая вкладка получала исходную конфигурацию.\n- В `smoke_approved_ui` при стартовом зуме точки семплирования попадали под панель, а `deepEqual` камеры падал на IEEE-754 шуме порядка 1e-13.\n\nПосле изменения:\n- Fake-ответы несут `coordinate_api: 1`. В history добавлен также `can_write: true`, иначе эхо-ответ снимал бы право записи.\n- Синтетические этажи помечены `coordinate_version: 1`, legacy `cell_cm: 5` убран. По `validatedSourceCoordinateFactor` сочетание `coordinate_version: 1` с `cell_cm: 5` было бы противоречивым.\n- В backdrop шаблон подмены исправлен. Добавлен `assert`, что шаблон встречается ровно один раз, поэтому будущий дрейф `demo.html` проявится явной ошибкой, а не молчаливой подменой.\n- В approved_ui перед семплированием выполняется «вписать всё» (в View — настоящим кликом, в compact Devices — DOM-кликом с поясняющим комментарием). Сравнение камеры теперь допуском 1e-8 по `view.x/y/w/h` и точным равенством `zoom`. Корпус контактов проходит через `currentCoordinateFixture`, как в `demo/golden/harness.mjs:1221`.\n\nЧто разобрал:\n- `acceptCoordinateEvidence` в `src/ha-plan-host.ts:120-133`;\n- `src/physical-coordinates.ts`;\n- `demo/golden/coordinate-fixture.mjs`;\n- сборку `config` и `layout` в `demo/srv/demo.html:115-128`;\n- `viewFrameSnapshot` в `demo/helpers/hp-test.mjs:177-184`;\n- кнопку `zoom-fit` в `src/houseplan-card.ts:14822`;\n- изменённые сценарии целиком или в нужных фрагментах.\n\n## Разбор решения\n\n### Объявление координатного протокола в fake-серверах\n\nКорректно и минимально. В readonly-сценарии панели `coordinate_api: 1` при `can_write: false` полезен: отказ в создании теперь объясняется только правами, а не отсутствием протокола, и проверка `readOnlyExplainsRestriction` проверяет именно то, что задумано. В history эхо `c._serverCfg` содержит этажи demo, а они уже текущие (`coordinate_version:1, cell_cm:1`), поэтому `compatible` достижим. Добавленный `can_write: true` соответствует тому, что отдаёт настоящий fixture store.\n\nОснование: `demo/smoke_device_position_history.mjs:45`, `demo/smoke_houseplan_panel.mjs:139,189`; условие совместимости — `src/ha-plan-host.ts:123-127`; исходные этажи demo — `demo/srv/demo.html:119-122`.\n\n### Синтетические этажи: `coordinate_version: 1` вместо `cell_cm: 5`\n\nСовпадает с формулировкой задачи («вводятся как текущие по построению») и с соседними сценариями (`smoke_canvas_frame.mjs:58`, `smoke_editor_draft_exit.mjs:82`). Удалить `cell_cm` было обязательно: `coordinate_version: 1` вместе с `cell_cm: 5` не проходит ни `hasCurrentCoordinateMetadata`, ни `validatedSourceCoordinateFactor`. Следствие стоит осознавать: этаж `view_box [0,0,1,1]` теперь физически 240 см, а не 1200 см, так что тексты `size_cm: 14/16` и мебель по умолчанию стали относительно крупнее в пять раз. Проверки в decor_group_text_scale (счётчики работы, дельта перетаскивания, число записей) и в furniture_pan (штамп, пан, правая кнопка, ищется реально пустая точка) от масштаба не зависят и сами ищут незаслонённые точки. Ослабления оракулов я не вижу. Альтернатива — `currentCoordinateFixture`, которая сохранила бы физический масштаб через `view_box [0,0,5,5]`. Она сложнее и здесь ничего не даёт.\n\nОснование: `demo/smoke_decor_group_text_scale.mjs:28-29`, `demo/smoke_furniture_pan.mjs:24-25`, `demo/smoke_editor_guides_lifecycle.mjs:21`; `src/physical-coordinates.ts:37-63`.\n\n### Перезагрузка с сохранённой конфигурацией в backdrop_distance\n\nНайдена настоящая причина: отказ был не во флаке, а в тестовом шаблоне, который подменял пустоту. Проверка `split(seed).length === 2` — удачное решение, её стоит сохранить: она превращает молчаливый промах `replace` в явную ошибку. В подмену передаётся конфигурация, полученная от сервера через `config/get`, то есть уже текущая. `layout` остаётся локальной переменной demo с тем же `span`, что согласовано с URL перезагрузки.\n\nОснование: `demo/smoke_backdrop_distance.mjs:146-155`; фактическая строка — `demo/srv/demo.html:124`.\n\n### approved_ui: камера и сцена контактов\n\nДопуск 1e-8 на `_view` (единицы плана, масштаб порядка 1000) на много порядков меньше любого реального пана, а `zoom` сравнивается точно. Поэтому оракул по-прежнему ловит сдвиг камеры при показе или скрытии маркеров и при этом не реагирует на погрешность округления. `viewFrameSnapshot().camera` содержит только `zoom` и `view {x,y,w,h}`, так что при отказе от `deepEqual` ни одно поле не потеряно. «Вписать всё» перед UI-007 и UI-004 только готовит кадр. Проверки цвета (сравнение с фоном ±2), реальных кадров поворота, `writes`/`layout` и маршрута редактора не тронуты. Корпус контактов теперь проходит тот же `currentCoordinateFixture`, что и golden-харнесс. Ожидаемые числа контуров и групп (`[11,7]`/`[10,7]`) не менялись, значит проекция не исказила геометрию контактов; S6 это подтверждает.\n\nОснование: `demo/smoke_approved_ui.mjs:149,183,200-215,237`; `demo/helpers/hp-test.mjs:179`; `demo/golden/coordinate-fixture.mjs:4-13`.\n\n### DOM-клик по `zoom-fit` в compact-редакторе\n\n`button.click()` через `evaluate` обходит проверку видимости Playwright: в compact-режиме кнопка скрыта, а «вписать всё» доступно через меню. Это допустимо, потому что шаг относится к подготовке фикстуры, а не к проверяемому поведению, и комментарий прямо об этом говорит. Обработчик тот же (`_fitAll`). Вариант через меню был бы точнее к UI, но добавил бы в сценарий зависимость от разметки меню, которая к задаче отношения не имеет.\n\nОснование: `demo/smoke_approved_ui.mjs:182-183`; `src/houseplan-card.ts:14822`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nТесты не запускал. Использовал результат S6: прогон `20261220T141220077-f73e37cf` «Тесты для задачи #1874 (перед ревью)» на `4cc7502…` со статусом passed и без отказов. Состав этого набора по снимку не видно. Я исходил из того, что в него входят семь изменённых smoke-сценариев, но report.json не читал. Механизм допуска к записи, физические координаты, `currentCoordinateFixture`, фабрику конфигурации demo и тестовый фасад проверил только по исходникам. Визуально артефакты approved_ui не смотрел.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 9f0d3071b1334710b79cf92c1be3b25dea5b717c → 4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-20T14:18:23.776Z",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1874,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1874",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "artifactId": 17369748820,
-        "runId": 50636056498,
-        "runAttempt": 1,
-        "completedAt": "2026-12-20T14:18:28Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50636056498",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "9f0d3071b1334710b79cf92c1be3b25dea5b717c"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1797776334064,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     },
     "1875": {
       "issue": 1875,
@@ -8822,19 +8703,7 @@
     1873,
     1877
   ],
-  "active": {
-    "issue": 1874,
-    "worker": "github-coordinator",
-    "token": "1100:github:50635119715:1:tick:0:admit",
-    "fence": 1100,
-    "materialSha": "4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c",
-    "expectedBase": "9f0d3071b1334710b79cf92c1be3b25dea5b717c",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797775574302,
-    "expiresAt": 1797779927904,
-    "patchId": "6cffbfd3a11c940385bc57b2a1b6e949fbe461e4",
-    "reviewRequest": "review:1874:1:6cffbfd3a11c940385bc57b2a1b6e949fbe461e4:9f0d3071b1334710b79cf92c1be3b25dea5b717c"
-  },
+  "active": null,
   "events": {
     "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:2:synchronized": {
       "digest": "e3bd259bada744c3905d3fac3d8b328ae01ecc07cb92d7f80b60e5639ec51cb0",
@@ -8900,94 +8769,6 @@
       "digest": "dedb7447d75059cf9798d789e9fdfdd4d47173ed621e8b43877dda4a775ce860",
       "issue": 1873
     },
-    "github:50635119715:1:completions:message:03b99e2f247ef844f1b587ebe52b86f520a88d083463b1d84f675a16ec774b17": {
-      "digest": "54bac4992690bedb1bae5d27c9415db1f44ecc43b14dc9b1fa0bcd954a5f80c8",
-      "issue": 1874
-    },
-    "github:50635119715:1:completions:message:b6bb6da005cb2a00020ce0d904cbd5a9408868a052761995b781f155ef1ede65": {
-      "digest": "dc6892797d75ccae9a6bcfc6c942734913799c4675e66ea64ffc5dcdef10125e",
-      "issue": 1874
-    },
-    "finish:f6f941e1-9831-4112-9167-6f1dab661380:finish:1:synchronized": {
-      "digest": "860ee99043529dc19a3a76cee390d59837439dcb3ed4599e40dcd2dfe757407c",
-      "issue": 1874
-    },
-    "finish:7c13cb38-7d71-4b87-8082-02085eb3f8c8": {
-      "digest": "7894590e898d14acc597d10b7a3ccbb4dedf16763ba3c135f970e935e4c912ad",
-      "issue": 1874
-    },
-    "finish:8dcd816b-3e66-400e-ba3b-3b5fdd435454": {
-      "digest": "0b0f4fe1e461d6e0bb482c960b83ddd64cdd81246fb53e6e3e0cba245524bf5b",
-      "issue": 1874
-    },
-    "finish:191a2158-1138-4248-899b-82ea3fb9d981": {
-      "digest": "dac7abf8f2dde01a6d101c55d225b8c8f0805ad1247881125e443c6194f5d352",
-      "issue": 1874
-    },
-    "finish:de8235ae-55d1-463e-8731-89abfe75e936": {
-      "digest": "cf2738e60b5972d6b89d5f082e6dd1383a221ec716aef57a8d9708d2b56bef70",
-      "issue": 1874
-    },
-    "github:50635504789:1:completions:message:f3de6fc684118f005ee2755cf0ceee6fb0b1cba94dac0bb97e5b0cb55ba43175": {
-      "digest": "601a93703b711eeffcb463c40bf8f79209b70331b04f0cc4f6fb7be1ca2732b9",
-      "issue": 1874
-    },
-    "github:50635504789:1:completions:message:6e68ece65414e5399f9feab3a44d7e82ba196efdee174dfb9bb9e7e801234207": {
-      "digest": "a6a7b050b423122a352be7d740dd11ae22290aaf634d82594b98e1f7719b80e6",
-      "issue": 1874
-    },
-    "finish:34f20b94-7b6c-450f-9967-15fec38ccc1f": {
-      "digest": "5e5f0f2798616f1bf528c13c6711939fe2a2a4cd7b01d5ee4afec20e82c639d6",
-      "issue": 1874
-    },
-    "finish:4a3786a1-b834-4771-907e-4807e3854565": {
-      "digest": "0618c9b381b43469bc5da662329a5bfeba7f0d9d20788dfda6720a1856e39c1e",
-      "issue": 1874
-    },
-    "finish:28416248-1680-445d-b87c-679ada180eb2": {
-      "digest": "c14b03044f8f6e77cf137a873c187dcb10ce0f173da42ff5dc0e8c8e3f8a3db7",
-      "issue": 1874
-    },
-    "finish:29b8ae2f-5a77-4f0a-a742-f11776c930f1": {
-      "digest": "7b127ac8d50145472cfd82dbf76a667ebf57038f49d63f5feaa93409dffe64cf",
-      "issue": 1874
-    },
-    "finish:f6f941e1-9831-4112-9167-6f1dab661380:finish:2:s6-label": {
-      "digest": "cef20e3c5f6c43ecbc73cc4ba8b38e38e13bdbee78ed89b4093856f66e4eadcb",
-      "issue": 1874
-    },
-    "finish:f6f941e1-9831-4112-9167-6f1dab661380:finish:3:review-requested": {
-      "digest": "47c5654d69fb8c7688517fab59b63949f3307887b5855861d5ccdfbc3efca2f4",
-      "issue": 1874
-    },
-    "github:50636019987:1:tick:0:review-retry": {
-      "digest": "0f0dd5542b5a651ad8fd1419816018c9f5b864b8e6f65ae878fcda17a06ad13a",
-      "issue": 1874
-    },
-    "github:50636019987:1:completions:message:323c98e07f78fd3b877832645532152ee7765b9d112070a82ef0813833919121": {
-      "digest": "7ec66b700838e28b9cb33aa23b009bff75d7b62a1cbe58b37165e104f856f884",
-      "issue": 1874
-    },
-    "github:50636019987:1:completions:message:7684d550a9ca7a9874761f836808e9c742fa0727a382f91f99f8bbe04615bd5c": {
-      "digest": "1cc41bc25a35f0b5c0e23c036b2afdf7aef4fa3a972213fbe6ee6f8d0f3756d6",
-      "issue": 1874
-    },
-    "github:50636317595:1:completions:message:8164a5de9f80734271a4e843a2185feb14f5f8f604fb520fb1cd58cc2c5586f5": {
-      "digest": "059696ff3a86c46b20d03e2f016eef0f844885561c7f298aa996b873200aa493",
-      "issue": 1874
-    },
-    "finish:f6f941e1-9831-4112-9167-6f1dab661380:finish:6:review-presentation": {
-      "digest": "342b783d525548beb18c5376ac6738d0c1ade1d7d90db07befaf141b0e2de2b4",
-      "issue": 1874
-    },
-    "finish:f6f941e1-9831-4112-9167-6f1dab661380:finish:6:review-complete": {
-      "digest": "92820bd8bf2434064c3bc77f3c19146e52077832c7df1a32ba2639fbd7495094",
-      "issue": 1874
-    },
-    "github:50636442009:1:tick:0:automation-pending": {
-      "digest": "5b51c27b3a57532fc709c91170c4189f3563c813d32bd22c430e1a00d4e06891",
-      "issue": 1874
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9046,20 +8827,6 @@
         "delivered": true
       }
     },
-    "finish:f6f941e1-9831-4112-9167-6f1dab661380": {
-      "digest": "c4f2386508befd0c18208db724b0addb5337a2d75ea0e98def701293b178cd9b",
-      "issue": 1874,
-      "message": {
-        "kind": "queued",
-        "issue": 1874,
-        "at": 1797775121282,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "eb2d4a2b1ac93bc107fd2768d4857cf6e03082d9",
-        "delivered": true
-      }
-    },
     "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:3:return:return:1873": {
       "digest": "bf54df375cd8b9a94317db81e2fbbae4591e1e41ee595fdde844fc06f3a8aa5b",
       "issue": 1873,
@@ -9078,21 +8845,6 @@
           "detail": "Исчерпан бюджет S6. Отчёт: /home/sergey/houseplan-card/.git/process-next/runs/20261220T135852226-43ce9ddc/report.json",
           "eventId": "finish:3041c543-ac98-4758-aee3-69290c5d82d4:finish:3:return:return:1873"
         },
-        "delivered": true
-      }
-    },
-    "github:50635119715:1:tick:0:admit": {
-      "digest": "e29839fea8bb4ad2f2bc0663542bf452e6ac870d4e83e1863e4892a30d3b081b",
-      "issue": 1874,
-      "message": {
-        "kind": "admitted",
-        "issue": 1874,
-        "at": 1797775574302,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "eb2d4a2b1ac93bc107fd2768d4857cf6e03082d9",
-        "phase": "sync",
         "delivered": true
       }
     },
@@ -9135,37 +8887,6 @@
         "track": "show",
         "layer": "product",
         "materialSha": "46fa91fea36c454cec4d2d5813e4241b98ed3ae0",
-        "delivered": true
-      }
-    },
-    "finish:f6f941e1-9831-4112-9167-6f1dab661380:finish:2:s6-complete": {
-      "digest": "3afa79bb8f946686efcfbaa3da400de8c0c3bdaf8ca3dd3dfeaf5b410e432290",
-      "issue": 1874,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1874,
-        "at": 1797776067603,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c",
-        "phase": "review",
-        "evidence": {
-          "id": "20261220T141220077-f73e37cf",
-          "name": "Тесты для задачи #1874 (перед ревью)",
-          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T141220077-f73e37cf/report.json",
-          "materialSha": "4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c",
-          "status": "passed",
-          "finishedAt": "2026-12-20T14:14:26.526Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     },
