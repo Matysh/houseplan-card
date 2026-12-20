@@ -128,10 +128,10 @@ type CachedRenderGeometry = {
  */
 const RENDER_GEOMETRY_CACHE = new WeakMap<object, CachedRenderGeometry>();
 
-function renderFingerprint(stair: Stair, cellCm: number, scale: number): string {
+function renderFingerprint(stair: Stair, planSpanCm: number, scale: number): string {
   return stair.kind === 'straight'
-    ? `${cellCm}|${scale}|${stair.kind}|${stair.x}|${stair.y}|${stair.angle}|${stair.direction}|${stair.length}|${stair.width}`
-    : `${cellCm}|${scale}|${stair.kind}|${stair.x}|${stair.y}|${stair.angle}|${stair.direction}|${stair.radius}`;
+    ? `${planSpanCm}|${scale}|${stair.kind}|${stair.x}|${stair.y}|${stair.angle}|${stair.direction}|${stair.length}|${stair.width}`
+    : `${planSpanCm}|${scale}|${stair.kind}|${stair.x}|${stair.y}|${stair.angle}|${stair.direction}|${stair.radius}`;
 }
 
 const finite = (value: unknown): number | null => {
@@ -364,7 +364,7 @@ export function stairRenderGeometry(
 export function cachedStairRenderGeometry(
   stair: Stair, cellCm: number, scale = NORM_W,
 ): StairRenderGeometry {
-  const fingerprint = renderFingerprint(stair, cellCm, scale);
+  const fingerprint = renderFingerprint(stair, cellCm * GRID_N, scale);
   const cached = RENDER_GEOMETRY_CACHE.get(stair);
   if (cached?.fingerprint === fingerprint) return cached.geometry;
   const geometry = stairRenderGeometry(stair, cellCm, scale);

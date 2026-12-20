@@ -101,6 +101,7 @@ export const WALL_HATCH_MIN_PX = 3;
  */
 export const HATCH_REFERENCE_CELL_CM = 5;
 export const HATCH_BASE_STEP_UNITS = 8;
+const HATCH_CANONICAL_STEP_UNITS = 40;
 /** Below this the stripes fuse into a fill even at maximum zoom (cell ≈ 80). */
 export const HATCH_MIN_STEP_UNITS = 0.5;
 /** Above this further thickening no longer reads (cell ≈ 0.5). */
@@ -217,18 +218,16 @@ export function wallBodyNeedsSolid(depthUnits: number, pxPerUnit: number): boole
     && depthUnits * pxPerUnit < WALL_HATCH_MIN_PX;
 }
 
-/**
- * Pattern step in plan units for a given grid scale (#230, spec §8.1).
- *
- * At the reference scale this returns exactly the historical 8, so plans on
- * `cell_cm: 5` — every golden fixture among them — render byte for byte as
- * before.
- */
+/** Pattern step projected into the output scene; the clamps bound raster work. */
+export function wallHatchSceneStep(canonicalToScene: number): number {
+  const step = HATCH_CANONICAL_STEP_UNITS * canonicalToScene;
+  return Math.min(HATCH_MAX_STEP_UNITS, Math.max(HATCH_MIN_STEP_UNITS, step));
+}
+
+/** Historical comparison adapter, not used by current renderers. */
 export function wallHatchStepUnits(cellCm: number): number {
   const c = Number(cellCm) > 0 ? Number(cellCm) : HATCH_REFERENCE_CELL_CM;
-  if (c === HATCH_REFERENCE_CELL_CM) return HATCH_BASE_STEP_UNITS;
-  const step = HATCH_BASE_STEP_UNITS * (HATCH_REFERENCE_CELL_CM / c);
-  return Math.min(HATCH_MAX_STEP_UNITS, Math.max(HATCH_MIN_STEP_UNITS, step));
+  return wallHatchSceneStep(1 / c);
 }
 
 /**

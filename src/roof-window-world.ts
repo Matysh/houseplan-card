@@ -7,11 +7,11 @@ export class RoofWindowWorld {
   readonly group = new Group();
   private key = '';
   present(windows: readonly RoofWindow[], wallHeight: number, cellCm: number, ink: string): void {
-    const key = JSON.stringify([windows, wallHeight, cellCm, ink]);
+    const rail = 15 * legacyViewCoordinateBasis(cellCm).canonicalToScene;
+    const key = JSON.stringify([windows, wallHeight, rail, ink]);
     if (key === this.key) return;
     this.key = key;
     this.clearMeshes();
-    const rail = (15 * legacyViewCoordinateBasis(cellCm).canonicalToScene);
     for (const window of windows) {
       const width = window.width * 1000, depth = window.height * 1000, frame = new Group();
       const pane = new Mesh(new PlaneGeometry(width, depth), new MeshBasicMaterial({

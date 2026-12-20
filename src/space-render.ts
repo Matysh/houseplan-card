@@ -23,7 +23,7 @@ import {
 } from './logic';
 import {
   openingTunnelGeometriesFromIndex, wallBodiesUnionPath, wallBodyNeedsSolid, wallHatchNeedsSolid,
-  wallHatchStepUnits, innerContourForRoom, HATCH_BASE_STEP_UNITS,
+  wallHatchSceneStep, innerContourForRoom, HATCH_BASE_STEP_UNITS,
   openingWallIndex, openingInnerFaceOffsetFromIndex,
   wallEdgeBodies, type OpeningWallIndex, type WallEntry,
 } from './wall-thickness';
@@ -815,7 +815,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
   const pxPerUnit = o.stageWidth && vb[2] ? o.stageWidth / vb[2] : 1;
   // Same rule as the interactive card, from the same function: the two used to
   // drift apart at any zoom other than 1 (#230 §3).
-  const hatchStep = wallHatchStepUnits(cellCm);
+  const hatchStep = wallHatchSceneStep(basis.canonicalToScene);
   const solidWall = !!wallUnion && (wallBodyNeedsSolid(wallUnion.depthUnits, pxPerUnit)
     || wallHatchNeedsSolid(hatchStep, pxPerUnit));
   const wallStroke = disp.color || '#607d8b';

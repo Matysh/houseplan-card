@@ -4,6 +4,7 @@ import { sceneAreaToM2, viewCoordinateBasis, PLAN_FLOOR_EDGE_RENDER } from '../t
 import { sceneWallSectionHeight } from '../test-build/iso-projection.js';
 import { SURFACE_GRAIN_PERIOD_METERS, grainShader } from '../test-build/plan-3d-surface-grain.js';
 import { iconUnit, spaceModels } from '../test-build/space-geometry.js';
+import { wallHatchSceneStep } from '../test-build/wall-thickness.js';
 
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-8, `${a} vs ${b}`);
 const current = { id: 'floor', coordinate_version: 1, title: 'Floor', rooms: [],
@@ -29,4 +30,12 @@ test('1850 model marks, device-size floor, cut height and grain have one physica
   assert.deepEqual(SURFACE_GRAIN_PERIOD_METERS, { floor: 3.2, wall: 0.64 });
   assert.match(grainShader('floor'), /uHpMeter \* 3\.20/);
   assert.match(grainShader('wall'), /uHpMeter \* 0\.64/);
+});
+
+test('1850 hatch spacing uses a 40-unit canonical mark and an explicit older projection', () => {
+  const canon = viewCoordinateBasis(current), archive = viewCoordinateBasis({ cell_cm: 5 });
+  assert.equal(wallHatchSceneStep(canon.canonicalToScene), 40);
+  assert.equal(wallHatchSceneStep(archive.canonicalToScene), 8);
+  near(wallHatchSceneStep(canon.canonicalToScene) / canon.sceneUnitsPerCm, 9.6);
+  near(wallHatchSceneStep(archive.canonicalToScene) / archive.sceneUnitsPerCm, 9.6);
 });

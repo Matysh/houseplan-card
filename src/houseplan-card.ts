@@ -133,7 +133,7 @@ import {
   innerContourForRoom, roomWallProfile, outsetContour, openingInnerFaceOffsetFromIndex,
   openingTunnelGeometriesFromIndex, openingWallIndex as buildOpeningWallIndex, drawWallPreviewD,
   DRAW_WALL_DEFAULT_CM, normalizeWallIntervals, intervalCmAt, wallBodyNeedsSolid,
-  wallHatchNeedsSolid, wallHatchStepUnits, HATCH_BASE_STEP_UNITS, type OpeningTunnelGeometry,
+  wallHatchNeedsSolid, wallHatchSceneStep, HATCH_BASE_STEP_UNITS, type OpeningTunnelGeometry,
   type OpeningWallIndex, type WallEntry, type WallInterval,
 } from './wall-thickness';
 import type { JunctionLimitViolation, JunctionSharedGeometry } from './junction-limits';
@@ -12120,7 +12120,7 @@ export class HouseplanCard extends LitElement {
         ? this._display(this._furnitureCatalog.preview(sh)) : '';
       const preview = this._furnitureCatalog.previewAvailable(signedPreview) ? signedPreview : '';
       const mask = preview && sh.kind === 'furniture' && sh.color ? this._display(this._furnitureCatalog.mask(sh)) : '';
-      return guard([preview, mask, this._furnitureCatalog.revision, this._modeSceneRevision, modelRevision(this), FURNITURE_VOLUME_RUNTIME.state(), record, cabinet, furnitureScreenScale, onlyId, paint, this._rotation, this._renderProjection, this._cellCm,
+      return guard([preview, mask, this._furnitureCatalog.revision, this._modeSceneRevision, modelRevision(this), FURNITURE_VOLUME_RUNTIME.state(), record, cabinet, furnitureScreenScale, onlyId, paint, this._rotation, this._renderProjection, this._sceneUnitsPerCm,
       editing && this._decorSel === owner.id, erasing, preparedSelect,
       sh.kind === 'image' && !this._decorAssets.has(sh.asset_id) && editing], () => {
       const cls = 'dshape' + (editing && this._decorSel === owner.id ? ' dsel' : '');
@@ -12809,7 +12809,7 @@ export class HouseplanCard extends LitElement {
     // Two independent ways for hatching to become noise: a body too thin to
     // hold stripes, and stripes too close to tell apart (#230 §8.4).
     const solid = wallBodyNeedsSolid(united.depthUnits, px)
-      || wallHatchNeedsSolid(wallHatchStepUnits(this._cellCm), px);
+      || wallHatchNeedsSolid(wallHatchSceneStep(viewCoordinateBasis(this._curSpaceCfg).canonicalToScene), px);
     const wf = disp.wallFill;
     // Fill colour UNDER the hatch (owner 2026-08-05): both, never one instead
     // of the other. When the body is thinner than ~3px on screen the hatch
@@ -12825,7 +12825,7 @@ export class HouseplanCard extends LitElement {
         <path class="wallbody ${solid ? 'solid' : ''}"
           data-hp="wall" data-id="union" data-kind="union" data-component=${component.id}
           data-hp-startup-wall-depth=${canonical ? united.depthUnits : nothing}
-          data-hp-startup-hatch-step=${canonical ? wallHatchStepUnits(this._cellCm) : nothing}
+          data-hp-startup-hatch-step=${canonical ? wallHatchSceneStep(viewCoordinateBasis(this._curSpaceCfg).canonicalToScene) : nothing}
           d="${component.d}" fill="${solid ? 'none' : 'url(#hp-wall-hatch)'}"
           fill-rule=${component.fillRule}
           stroke="${stroke}" stroke-width="${(3 * viewCoordinateBasis(this._curSpaceCfg).canonicalToScene)}"
@@ -12872,7 +12872,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private _roomInSection(space: SpaceModel, point: number[]): RoomCfg | undefined {
-    const key = `${this._cleanFloorKey(space.id)}|${this._cellCm}|${this._gridPitch}`;
+    const key = `${this._cleanFloorKey(space.id)}|${this._sceneUnitsPerCm}`;
     if (this._sectionRooms?.key !== key) {
       const cuts = this._openCuts();
       const regions = space.rooms.flatMap((room, index) => {
@@ -15088,7 +15088,7 @@ export class HouseplanCard extends LitElement {
     let sun3d: readonly import('./iso-sun').IsoSunLight[] = [];
     if (isoScene) this._renderSunRays(space, { physical: isoScene.physical, accept: beams => { sun3d = beams; } });
     // Eager pattern for the flat wall layer (#689).
-    const hatchStep = wallHatchStepUnits(this._cellCm);
+    const hatchStep = wallHatchSceneStep(viewCoordinateBasis(this._curSpaceCfg).canonicalToScene);
     const stripe = 2 * (hatchStep / HATCH_BASE_STEP_UNITS);
     const wallHatch = svg`<defs><pattern id="hp-wall-hatch" patternUnits="userSpaceOnUse"
         width="${hatchStep}" height="${hatchStep}" patternTransform="rotate(45)"><path d="M0 0 L0 ${hatchStep}" stroke="${disp.color || '#607d8b'}" stroke-width="${stripe}"></path></pattern></defs>`;
@@ -15116,7 +15116,7 @@ export class HouseplanCard extends LitElement {
         // The resolver creates fresh arrays on every call, including a no-op
         // redraw. Key the captured ink by value so a frame-settle update
         // cannot repeatedly cancel the same in-flight decode.
-        const key = [scope, neutral, bounds.x, bounds.y, bounds.w, bounds.h, this._cellCm, decor, disp.hideDecor, modelRevision(this),
+        const key = [scope, neutral, bounds.x, bounds.y, bounds.w, bounds.h, this._sceneUnitsPerCm, decor, disp.hideDecor, modelRevision(this),
           useFurnitureVolume, catalogueState, this._furnitureCatalog.revision, disp.color, disp.showBorders, zeroWalls.style, contentFingerprint(zeroWalls.lines), stairs,
           ...decor.flatMap(shape => shape.kind === 'text' && !neutral ? [this._renderDeviceSnapshot?.facts.get(`decor:${space.id}:${shape.id}`)]
             : shape.kind === 'image' ? [this._display(this._decorAssets.get(shape.asset_id)?.url)] : [])];

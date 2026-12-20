@@ -178,7 +178,7 @@ import {
   wallBodiesUnionPath, innerContourForRoom,
   openingInnerFaceOffsetFromIndex, resolveOpeningWallAssociation, applyWallThicknessToNewRoom,
   drawWallPreviewD, linearWallJoinPatches, DRAW_WALL_DEFAULT_CM, wallIntervals,
-  materializeWallIntervals, intervalCmAt, wallHatchStepUnits, HATCH_BASE_STEP_UNITS,
+  materializeWallIntervals, intervalCmAt, wallHatchSceneStep, HATCH_BASE_STEP_UNITS,
   type OpeningWallIndex, type LinearWallSegment, type WallEntry, type WallInterval,
   type MultiWallNodeMap, thicknessCmAt,
 } from './wall-thickness';
@@ -6227,7 +6227,7 @@ public _wallHatchDefs(color: string): TemplateResult {
     // The step is a physical distance now — 9.6 cm of plan, whatever the grid
     // scale — so it must NOT be compensated for zoom: a wall that changes its
     // hatching as you zoom is exactly what #230 is about (spec §4.2).
-    const step = wallHatchStepUnits(this.host._cellCm);
+    const step = wallHatchSceneStep(viewCoordinateBasis(this.host._curSpaceCfg).canonicalToScene);
     const stripe = 2 * (step / HATCH_BASE_STEP_UNITS);
     // Bake the wall colour into the pattern — CSS vars on <pattern> content
     // do not inherit from the filled path, so var(--room-stroke) fell back

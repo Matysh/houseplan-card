@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "7f23eee55f80914167ed7428c76aaa59915b944522d932dab7de808c64617d74",
+  "matchesSha256": "3a6bf78e14798a4b4bf68a856791e3cbc6d6037f6317eb7fad8f9468bbd9b872",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -6679,10 +6679,10 @@
       "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
     },
     {
-      "id": "ceb2472fa490ebc897e995d0",
+      "id": "0f009592052626556d4bd41d",
       "path": "src/opening-drag-preview.ts",
-      "line": 104,
-      "text": "stroke=${stroke} stroke-width=${(3 * legacyViewCoordinateBasis(cellCm).canonicalToScene)} pointer-events=\"none\"></path>`)}",
+      "line": 97,
+      "text": "const projection = legacyViewCoordinateBasis(cellCm).canonicalToScene;",
       "occurrence": 1,
       "kind": "exclusion",
       "owner": "current-feature",
@@ -7099,10 +7099,10 @@
       "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
     },
     {
-      "id": "0dacaf70ccd14a5c77144773",
+      "id": "bb73c3c940a191d605ccff85",
       "path": "src/plan-3d-world.ts",
-      "line": 1291,
-      "text": "ctx.lineWidth = 3 * legacyViewCoordinateBasis(cellCm).canonicalToScene;",
+      "line": 1288,
+      "text": "const projection = legacyViewCoordinateBasis(cellCm).canonicalToScene;",
       "occurrence": 1,
       "kind": "exclusion",
       "owner": "current-feature",
@@ -8039,10 +8039,10 @@
       "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
     },
     {
-      "id": "b641542651b82289716b5e4c",
+      "id": "e8309a4aaff05c3ebb4c8eef",
       "path": "src/roof-window-world.ts",
-      "line": 14,
-      "text": "const rail = (15 * legacyViewCoordinateBasis(cellCm).canonicalToScene);",
+      "line": 10,
+      "text": "const rail = 15 * legacyViewCoordinateBasis(cellCm).canonicalToScene;",
       "occurrence": 1,
       "kind": "exclusion",
       "owner": "current-feature",
@@ -9293,16 +9293,6 @@
       "path": "src/wall-node-preview.ts",
       "line": 147,
       "text": "const legacyVisualCellCm = GRID_PITCH / input.unitsPerCm;",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Explicit older source or presentation adapter; current v1 uses a fixed physical frame."
-    },
-    {
-      "id": "994fd5e51ac0c97e515ec320",
-      "path": "src/wall-node-preview.ts",
-      "line": 150,
-      "text": "|| wallHatchNeedsSolid(wallHatchStepUnits(legacyVisualCellCm), options.px);",
       "occurrence": 1,
       "kind": "branch",
       "owner": "centimetre-coordinates",

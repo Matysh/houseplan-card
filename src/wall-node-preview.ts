@@ -5,7 +5,7 @@ import { GRID_PITCH, GRID_STEP_N, NORM_W, spaceModels } from './space-geometry';
 import { islandsOf, outlineWithout, roomPoly } from './logic';
 import { prepareSpacePhysicalGeometryInputs } from './plan-geometry-preflight';
 import { innerContourForRoom, polyclipToPathD, wallBodiesGeometry, wallBodiesGeometryPath,
-  wallBodyNeedsSolid, wallHatchNeedsSolid, wallHatchStepUnits, wallEdgeBodies } from './wall-thickness';
+  wallBodyNeedsSolid, wallHatchNeedsSolid, wallHatchSceneStep, wallEdgeBodies } from './wall-thickness';
 import { cleanFloorForRoom } from './clean-floor';
 import { partitionOpeningFace } from './partition-openings';
 import { openingSwingDepth } from './opening-symbol-placement';
@@ -146,7 +146,7 @@ export function nodePreviewScene(before: NodePreviewGeometry, next: NodePreviewG
   const legacyVisualCellCm = GRID_PITCH / input.unitsPerCm;
   const united = wallBodiesGeometryPath(geometry);
   const solid = wallBodyNeedsSolid(geometry.depthUnits, options.px)
-    || wallHatchNeedsSolid(wallHatchStepUnits(legacyVisualCellCm), options.px);
+    || wallHatchNeedsSolid(wallHatchSceneStep(viewCoordinateBasis(next.space).canonicalToScene), options.px);
   const edgeCuts = wallEdgeBodies(model.rooms, input.walls, input.openCuts,
     GRID_STEP_N, input.unitsPerCm, NORM_W).map(w => [...w.a, ...w.b]);
   const zero = model.rooms.flatMap(r => {

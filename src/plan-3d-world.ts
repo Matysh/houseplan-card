@@ -9,7 +9,7 @@ import { BoxGeometry, BufferGeometry, CanvasTexture, Color, CustomBlending, Doub
 import { difference, intersection, union, type Geom } from 'polyclip-ts';
 import { geometryArea } from './physical-geometry';
 import { legacyViewCoordinateBasis } from './view-coordinate-basis';
-import { HATCH_BASE_STEP_UNITS, wallHatchStepUnits } from './wall-thickness';
+import { HATCH_BASE_STEP_UNITS, wallHatchSceneStep } from './wall-thickness';
 import type { IsoWallBaseEntry } from './floor-geometry-frame';
 import { colorLuma, isoOpeningMaterialVars, isoWallMaterial, parseCssColor } from './iso-materials';
 import { FURNITURE_HEIGHT_SCALE, furnitureParts, furniturePlanPoint, furnitureVolumeFaces } from './iso-lab-furniture';
@@ -1285,10 +1285,11 @@ export class Plan3dWorld {
       stripe.fillStyle = display.color;
       stripe.fillRect(0, 0, 1, tile.height);
       const hatch = ctx.createPattern(tile, 'repeat')!;
-      const step = wallHatchStepUnits(cellCm);
+      const projection = legacyViewCoordinateBasis(cellCm).canonicalToScene;
+      const step = wallHatchSceneStep(projection);
       hatch.setTransform(new DOMMatrix().rotate(45).scale(step / tile.width));
       ctx.strokeStyle = display.color;
-      ctx.lineWidth = 3 * legacyViewCoordinateBasis(cellCm).canonicalToScene;
+      ctx.lineWidth = 3 * projection;
       for (const { d, fillRule } of input.paths) {
         const path = new Path2D(d);
         ctx.fillStyle = '#fff';
@@ -1715,7 +1716,7 @@ export class Plan3dWorld {
     }
     const palette = isoOpeningMaterialVars(display.openingAccent3d?.c, display.openingAccent3d?.a);
     const mode = foregroundCutMode(physical, input.cameraCut);
-    const styleKey = [mode,cellCm, top.color, side.color, top.opacity, side.opacity, display.hideOpenings,
+    const styleKey = [mode, authoredScale, top.color, side.color, top.opacity, side.opacity, display.hideOpenings,
       display.openingAccent3d?.c, display.openingAccent3d?.a];
     const structureKey = [physical, this.wells, paper, !!contrastColors, ...styleKey];
     const floor: Paint = { color: paper, opacity: 1, lit: true, floorPaint: true, grain: contrastColors ? undefined : 'floor' };

@@ -5,7 +5,7 @@ import type { RenderOpening } from './interaction-types';
 import type { SpaceDisplay } from './logic';
 import type { SpaceModel } from './types';
 import { intersection, union, type Geom } from './wall-boolean-cache';
-import { polyclipToPathD, recutWallBodiesGeometry, resolveOpeningWallAssociation, wallBodiesUnionPath, wallBodyNeedsSolid, wallHatchNeedsSolid, wallHatchStepUnits, } from './wall-thickness';
+import { polyclipToPathD, recutWallBodiesGeometry, resolveOpeningWallAssociation, wallBodiesUnionPath, wallBodyNeedsSolid, wallHatchNeedsSolid, wallHatchSceneStep, } from './wall-thickness';
 import { cutPartitionBody, geometryOuterRings, type PhysicalBodyParts, type PartitionOpeningCut } from './physical-geometry';
 import { geometryOpenings, geometryPartitionOpeningCuts } from './plan-geometry-preflight';
 import { directOpeningDrag, type DirectOpening } from './direct-wall-geometry';
@@ -94,14 +94,15 @@ export function renderOpeningDragGeometry(paths: readonly {
     id: string;
     fillRule: 'evenodd' | 'nonzero';
 }[], depth: number, display: SpaceDisplay, cellCm: number, pixelsPerUnit: number): TemplateResult {
-    const solid = wallBodyNeedsSolid(depth, pixelsPerUnit) || wallHatchNeedsSolid(wallHatchStepUnits(cellCm), pixelsPerUnit);
+    const projection = legacyViewCoordinateBasis(cellCm).canonicalToScene;
+    const solid = wallBodyNeedsSolid(depth, pixelsPerUnit) || wallHatchNeedsSolid(wallHatchSceneStep(projection), pixelsPerUnit);
     const stroke = display.color || '#607d8b', fill = display.wallFill;
     return svg `<g class="wallbodies hp-opening-drag-local" style="--room-stroke:${stroke};--wall-fill:${fill.c};--wall-fill-op:${fill.a}">
     ${paths.map(component => svg `<path class="wallbody-fill" data-component=${component.id} d=${component.d}
       fill=${fill.c} fill-opacity=${fill.a} fill-rule=${component.fillRule} stroke="none" pointer-events="none"></path>
       <path class="wallbody ${solid ? 'solid' : ''}" data-hp="wall" data-id="opening-preview" data-kind="opening-preview"
         d=${component.d} fill=${solid ? 'none' : 'url(#hp-wall-hatch)'} fill-rule=${component.fillRule}
-        stroke=${stroke} stroke-width=${(3 * legacyViewCoordinateBasis(cellCm).canonicalToScene)} pointer-events="none"></path>`)}
+        stroke=${stroke} stroke-width=${3 * projection} pointer-events="none"></path>`)}
   </g>`;
 }
 export class OpeningDragWalls {

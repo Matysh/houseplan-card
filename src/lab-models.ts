@@ -388,7 +388,8 @@ export class LabModelWorld {
 
   present(shapes: readonly DecorModel3d[], width: number, depth: number, cellCm: number,
     assets: ReadonlyMap<string, LoadedModelAsset> = new Map(), revision: number | string = 0, contrastInk?: string) {
-    const key = JSON.stringify([revision, shapes, width, depth, cellCm, contrastInk]);
+    const unit = GRID_PITCH / cellCm;
+    const key = JSON.stringify([revision, shapes, width, depth, unit, contrastInk]);
     if (key === this.key) return;
     const sources = new Set(shapes.flatMap(shape => {
       const asset = assets.get(shape.asset_id);
@@ -398,7 +399,6 @@ export class LabModelWorld {
     this.dispose();
     this.key = key;
     this.assetOwners = owners;
-    const unit = GRID_PITCH / cellCm;
     const candidates: {part: Mesh; original: Material}[][] = [];
     const baked = new Map<Mesh, number>();
     const batches = new Map<number | string, StockMesh[]>();

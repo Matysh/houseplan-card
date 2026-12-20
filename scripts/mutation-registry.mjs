@@ -12262,7 +12262,7 @@ const MUTANT_DEFINITIONS = [
       + 'получала от 0.3 до 7.8 полос в зависимости от масштаба сетки',
     patches: [{
       file: 'src/wall-thickness.ts',
-      find: '  const step = HATCH_BASE_STEP_UNITS * (HATCH_REFERENCE_CELL_CM / c);',
+      find: '  const step = HATCH_CANONICAL_STEP_UNITS * canonicalToScene;',
       replace: '  const step = HATCH_BASE_STEP_UNITS;',
     }],
   },
@@ -12274,8 +12274,8 @@ const MUTANT_DEFINITIONS = [
       + 'убирает разброс, а увеличивает его',
     patches: [{
       file: 'src/wall-thickness.ts',
-      find: '  const step = HATCH_BASE_STEP_UNITS * (HATCH_REFERENCE_CELL_CM / c);',
-      replace: '  const step = HATCH_BASE_STEP_UNITS * (c / HATCH_REFERENCE_CELL_CM);',
+      find: '  const step = HATCH_CANONICAL_STEP_UNITS * canonicalToScene;',
+      replace: '  const step = HATCH_CANONICAL_STEP_UNITS * 0.04 / canonicalToScene;',
     }],
   },
   {
@@ -12332,7 +12332,7 @@ const MUTANT_DEFINITIONS = [
       + 'golden-сцены снимаются при cell_cm 5, где его константа неотличима',
     patches: [{
       file: 'src/space-render.ts',
-      find: '  const hatchStep = wallHatchStepUnits(cellCm);',
+      find: '  const hatchStep = wallHatchSceneStep(basis.canonicalToScene);',
       replace: '  const hatchStep = 8;',
     }],
   },
