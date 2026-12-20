@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48352,
+  "revision": 48353,
   "nextTicket": 1123,
   "nextFence": 1123,
   "tasks": {
@@ -8049,160 +8049,25 @@
     },
     "1889": {
       "issue": 1889,
+      "branch": "fix/1889-coordinator-return",
       "track": "show",
       "layer": "infra",
-      "branch": "fix/1889-coordinator-return",
-      "materialSha": "4a00f807764e04ffc62b92a96a2fd36b320f1857",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1122,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797794525533,
-      "reviewEntry": 2,
-      "patchId": "d4d1e6b833cae0052113d9f122cbc44a5d7f0d4f",
-      "changedFiles": [
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "process-next/lib/coordinator.mjs",
-        "process-next/lib/github.mjs",
-        "process-next/lib/queue.mjs",
-        "process-next/remote.mjs",
-        "process-next/test/coordinator.test.mjs",
-        "process-next/test/github.test.mjs"
-      ],
-      "notice": {
-        "key": "1:checks-failed",
-        "reason": "checks-failed",
-        "status": "delivered",
-        "fromStatus": "S6-in-progress",
-        "at": 1797794483755,
-        "entry": 1,
-        "detail": "Синтаксис и типы изменённых инструментов: failed; Поведение механизма: process-next/test/background.test.mjs: failed; Поведение механизма: test/coverage-diagnostic.test.mjs: failed",
-        "eventId": "finish:4058ca28-1e25-41a6-99cf-5c940cc6ef7f:finish:3:return:return:1889"
-      },
-      "s6": {
-        "id": "20261220T192226687-92b9314d",
-        "name": "Тесты для задачи #1889 (перед ревью)",
-        "reportPath": "/home/sergey/hp-1889-coordinator-return/.git/process-next/runs/20261220T192226687-92b9314d/report.json",
-        "materialSha": "4a00f807764e04ffc62b92a96a2fd36b320f1857",
-        "status": "passed",
-        "finishedAt": "2026-12-20T19:22:33.207Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": null,
+      "status": "S8-merged",
+      "expectedBase": "03cdc5e8759f82ab1ba2f59d4b2c8bcdb3ebf3d9",
+      "mergedSha": "4a00f807764e04ffc62b92a96a2fd36b320f1857",
+      "mergedAt": 1797794927544,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1889:2:d4d1e6b833cae0052113d9f122cbc44a5d7f0d4f:03cdc5e8759f82ab1ba2f59d4b2c8bcdb3ebf3d9",
-      "reviewMaterial": {
-        "materialSha": "4a00f807764e04ffc62b92a96a2fd36b320f1857",
-        "expectedBase": "03cdc5e8759f82ab1ba2f59d4b2c8bcdb3ebf3d9",
-        "patchId": "d4d1e6b833cae0052113d9f122cbc44a5d7f0d4f"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1889:2:d4d1e6b833cae0052113d9f122cbc44a5d7f0d4f:03cdc5e8759f82ab1ba2f59d4b2c8bcdb3ebf3d9",
-        "eventId": "github:50669074096:1:tick:0:review-retry",
-        "at": 1797794582808,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1889,
-        "requestId": "review:1889:2:d4d1e6b833cae0052113d9f122cbc44a5d7f0d4f:03cdc5e8759f82ab1ba2f59d4b2c8bcdb3ebf3d9",
-        "kind": "code",
-        "base": "03cdc5e8759f82ab1ba2f59d4b2c8bcdb3ebf3d9",
-        "materialSha": "4a00f807764e04ffc62b92a96a2fd36b320f1857",
-        "patchId": "d4d1e6b833cae0052113d9f122cbc44a5d7f0d4f",
-        "workflowRunId": 50669112051,
-        "workflowRunAttempt": 1,
-        "materialDigest": "584964db9819e13da269925627d2493377357b67fc0f866eec29815d6a3382ff",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Решение закрывает оба наблюдавшихся сбоя и выполняет все пункты приёмки. Возврат после замечаний ревью теперь проходит одной операцией очереди. Повторная обработка распознаётся по сохранённой записи `notice.reviewReturn`, поэтому свободный слот сам по себе выполнением перехода не считается. Повторный запуск не публикует отчёт повторно и не возвращает метку S7. Чтение снимка очереди ограниченно повторяется при 502, 503 и 504, запись повторно не отправляется. Блокеров нет. Остаётся корень того же класса ошибок. В `reconcileQueue` вызовы `return returned(...)` и `return pending(...)` стоят внутри `try` без `await`, поэтому их отказ обходит внешний `catch`, который превращает `LeaseLost` в `admission-lost`. Для `review-findings` это исправлено, а для `review-retry-exhausted` и `review-incomplete` при одновременных обработчиках workflow по-прежнему может упасть. Это стоит закрыть в этой же задаче (см. improvements), но на сценарии из issue это не влияет.",
-          "understanding": "Проблема. Хостинговый координатор и локальный `finish` одновременно читают один допуск в фазе `review` и получают один вердикт `changes_requested`. В базе запоздалый обработчик сначала отдельной записью сохранял презентацию отчёта (`review-presentation`), а затем вызывал `returned('review-findings')`. Этот вызов выполнял `dispatch('return')`, `admitted()` выбрасывал `LeaseLost`. Из-за `return returned(...)` без `await` внутри `try` (coordinator.mjs, ветка review) отказ обходил внешний `catch` на строках 329–330 и выходил из `coordinator-job.mjs`. Отсюда упавшие запуски #8593, #8649, #8922 и #9114. Есть и тихий побочный эффект: запоздалая отдельная запись могла снова поставить уже доставленный отчёт на публикацию. Отдельно HTTP 504 в `GitHubQueueStore.read` обрывал запуск (#9088).\n\nПосле изменения:\n1. В queue.mjs добавлен переход `review-return`. Он проверяет допуск по `previous` до окна повторной доставки, поэтому повтор того же delivery ID тоже доказывается по текущему состоянию. Затем сверяются фаза, `reviewRequest`, `materialSha`, `reviewEntry` и `reviewRetry.eventId`. В той же транзакции сохраняется презентация и выполняется `returnTask`. В `task.notice.reviewReturn` записываются `token`, `materialSha`, `runId` и `runAttempt`.\n2. В coordinator.mjs при `LeaseLost` состояние перечитывается. `matchesReviewReturn` подтверждает, что совпадают токен, вход, запрос, SHA и запуск, а слот у этой задачи больше не активен. Если совпадение есть, результат `review-return-already-applied`, иначе `admission-lost`. Метка переводится через `reconcileReviewReturnLabel` с `expectedReturn`, то есть только для подтверждённого собственного возврата.\n3. Перед восстановлением метки S7 в фазе `review` допуск перечитывается. Устаревший снимок больше не возвращает задаче, которую уже вернули в S6, метку S7.\n4. В github.mjs `read()` делает до трёх попыток для `GitHubError` 502, 503 и 504 с задержками 250 и 500 мс. Все попытки укладываются в общий срок 30 с, `signal` передаётся в `getRef`, `getContents` и запрос большого blob. `compareAndSwap` не повторяется.\n5. В remote.mjs `finishTask` при новом исходе продолжает цикл и на следующей итерации видит возвращённую задачу.\n\nКакие пути разобраны: `reconcileQueue` целиком, включая внешний `catch` и `publishReturn`, `reconcileReviewReturnLabel`, `reduceQueue` (`admitted`, `returnTask`, обработка истечения, окно повторной доставки, `savePresentation`) и `QueueController.dispatch` с повтором при `StateConflict`. Из remote.mjs — `finishTask` (строки 650–696), команда `reconcile` (775–782) и `finishBookkeeping`. Также прочитан `coordinator-job.mjs` целиком.",
-          "analysis": [
-            {
-              "topic": "Атомарность возврата и однократное оформление",
-              "assessment": "Это главное удачное решение, его стоит сохранить. Отчёт и возврат записываются в одной CAS-транзакции, поэтому запоздалый обработчик не может отдельно записать презентацию после доставки. Обработчик, проигравший гонку, получает `StateConflict`, перечитывает состояние и получает `LeaseLost` до изменения состояния. Проверка `admitted(previous)` стоит до окна повторной доставки. Без неё повтор того же delivery ID возвращал бы `copy(previous)` как успех и вызывающий код не узнал бы, его ли это возврат. С ней каждый повтор доказывается через `matchesReviewReturn`.",
-              "evidence": "queue.mjs:59–66 (`admitted(previous)` до `recorded`), 398–413 (`review-return`); coordinator.mjs:276–296; тест `two workers consume one review return, including a replay of the same delivery ID` сравнивает состояние до и после запоздалого обработчика, проверяет `pendingReviewPublications(before).length === 0` после доставки и один вызов `moveStatus`."
-            },
-            {
-              "topic": "Подтверждение выполненного перехода, а не свободного слота",
-              "assessment": "Требование 2 выполнено. `matchesReviewReturn` сверяет запись `reviewReturn` с тем же токеном допуска, входом, `requestId`, SHA и `runId`/`runAttempt`, а также `status`, `queued` и `notice.reason`. Новый допуск той же задачи (`task.queued` или `active.issue === issue`), новый вход, другой запуск ревью и возврат по другой причине без `reviewReturn` дают `admission-lost` без изменения состояния и меток. Цена в том, что несовпадение идентичности при живом допуске (например, `reviewRetry` начался между чтением и записью) тоже называется `admission-lost`, хотя допуск не потерян. Исход безвреден: `finishTask` ждёт и повторяет, координатор завершает тик. Название лишь вводит в заблуждение при разборе логов.",
-              "evidence": "coordinator.mjs:21–28; queue.mjs:400–402; тест `a stale review result leaves other admissions and unconfirmed returns untouched` перебирает варианты empty, expired, other-issue, new-entry, new-material, new-request, new-retry и different-run и для каждого сравнивает состояние и метки."
-            },
-            {
-              "topic": "Восстановление метки S7 из устаревшего снимка",
-              "assessment": "Проверка надёжна именно для этой гонки, а не просто сужает окно. Победитель сначала фиксирует возврат через CAS, затем переводит метку в S6. Устаревший обработчик увидит S6 только после этого перевода, а его повторное чтение очереди (строка 205) идёт после `getIssue`, то есть после записи победителя. Поэтому повторное чтение обязательно увидит освобождённый допуск. Ограничение: GitHub должен отдавать согласованное чтение ref сразу после записи, этого я не проверял.",
-              "evidence": "coordinator.mjs:202–215; тест `a stale review snapshot cannot restore the S7 label after the winning return`."
-            },
-            {
-              "topic": "Корень падения workflow — `return` без `await` внутри `try`",
-              "assessment": "Описание исполнителя этого не называет, но по коду падение объясняется так. Внешний `catch` (строки 329–330) уже переводил `LeaseLost` в `admission-lost`. Однако `return returned('review-findings')` внутри `try` возвращал промис без ожидания, и его отказ уходил мимо `catch`. Новая ветка `review-findings` ожидает `dispatch` в собственном `try`, так что для сценария из issue сбой устранён. Остальные места того же вида остались: `return returned('review-retry-exhausted')` (262), `return pending('review-incomplete')` (298), `return returned('status-changed')` (216). Хостинговый координатор и чужой `finish` тоже доходят до них: `readReviewResult` передаётся и без `own`, см. remote.mjs:671–672. При одновременной обработке они по-прежнему выбросят необработанный `LeaseLost`. В ветке `review-retry-exhausted` к тому же осталась отдельная запись презентации до возврата, то есть тот же риск повторной публикации.",
-              "evidence": "coordinator.mjs:194, 216, 221, 227–229, 262, 298, 317, 329–330; base-diff: удалена строка `if ([...].includes(result.verdict)) return returned('review-findings');` внутри того же `try`."
-            },
-            {
-              "topic": "Повтор чтения GitHub",
-              "assessment": "Повторяется только чтение: `getRef` и `getContents` (с запросом blob) заново берут ref на каждой попытке, тест проверяет `[A, B, B]`. Повторяются только 502, 503 и 504, ошибки 403 и исчерпание попыток сохраняют исходный `GitHubError`. CAS не повторяется. Новое свойство — общий срок 30 с на все попытки. Раньше каждый запрос имел свой предел 60 с, поэтому медленное, но успешное чтение длиннее 30 с теперь завершится `TimeoutError`. Это диагностируемо и, вероятно, приемлемо. Слабое место — сам бюджет: задержки 250 и 500 мс укладываются в одну секунду, а 504 от GitHub часто длится дольше. Поведение соответствует ТЗ («ограниченные повторы»), но пользу против реального эпизода #9088 из кода оценить нельзя.",
-              "evidence": "github.mjs:202–220; github.test.mjs: тесты `queue snapshot retries transient GETs…`, `…preserves exhausted gateway errors and permanent authentication failures`, `queue CAS surfaces a PUT gateway failure after a single write attempt`."
-            },
-            {
-              "topic": "Сопровождаемость",
-              "assessment": "Вынос `savePresentation` в общий помощник редьюсера убирает дублирование между `review-presentation` и `review-return`. Изменение `admitted(state)` с проверкой `expiresAt` для прочих событий эквивалентно прежнему поведению: блок истечения на строках 102–113 и так обнулял `state.active`. Поле `notice.reviewReturn` — только дополнительное поле уведомления. Читатели `task.notice` по найденному коду (`finishBookkeeping`, `reconcileReviewReturnLabel`, `task-notice`) от него не зависят.",
-              "evidence": "queue.mjs:102–125, 189–417; remote.mjs:303–314."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Закрыть корень сбоя для остальных переходов: в `reconcileQueue` заменить `return returned(...)` и `return pending(...)` внутри `try` на `return await ...` (coordinator.mjs:216, 221, 227–229, 262, 298, 317). Тогда существующий внешний `catch` будет переводить `LeaseLost` в `admission-lost` во всех ветках, и одновременный `review-retry-exhausted` не уронит workflow так же, как раньше `review-findings`. Цена небольшая. Учтите побочный эффект: прочие исключения из этих веток тоже начнут уходить в `pending('automation-error')`, а не наружу, что соответствует задуманному назначению `catch`. Нужен адресный тест с двумя обработчиками на `review-retry-exhausted`.",
-            "Расширить бюджет повторов `GitHubQueueStore.read`, например до 1, 2 и 4 с или до 4–5 попыток в пределах тех же 30 с. Сейчас 250 и 500 мс укладываются в одну секунду и, скорее всего, не переживут типичный эпизод 504 у GitHub. Меняются только константы и ожидаемые задержки в тесте. Общий срок уже не даёт выйти за бюджет задания."
-          ],
-          "boundaries": "Ревью выполнено только по исходникам на pinned head и base. Тесты, сборку и tooling я не запускал. Использована квитанция S6 `20261220T192226687-92b9314d` (status passed, materialSha 4a00f80) и утверждение исполнителя о 167 пройденных тестах. Содержимое `report.json` недоступно, поэтому состав прогона проверен только по заявлению исполнителя. Предыдущий вход S6 падал на `background.test.mjs` и `coverage-diagnostic.test.mjs`, и после этого пройденный набор повторного входа принят по квитанции. Связь падений с `return` без `await` установлена чтением кода и семантикой async/await, логи запусков не изучались. Изменения в `remote.mjs`, `coordinator-job.mjs` и `queue.test.mjs` для прочих фаз (sync, testing, ready-to-merge) прочитаны лишь в объёме связи с изменением. Согласованность чтения ref в GitHub после записи и реальная длительность эпизодов 504 из кода не проверяемы."
-        },
-        "usage": {
-          "input_tokens": 26,
-          "cache_creation_input_tokens": 100506,
-          "cache_read_input_tokens": 716127,
-          "output_tokens": 17524,
-          "output_tokens_details": {
-            "thinking_tokens": 10337
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 100506,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРешение закрывает оба наблюдавшихся сбоя и выполняет все пункты приёмки. Возврат после замечаний ревью теперь проходит одной операцией очереди. Повторная обработка распознаётся по сохранённой записи `notice.reviewReturn`, поэтому свободный слот сам по себе выполнением перехода не считается. Повторный запуск не публикует отчёт повторно и не возвращает метку S7. Чтение снимка очереди ограниченно повторяется при 502, 503 и 504, запись повторно не отправляется. Блокеров нет. Остаётся корень того же класса ошибок. В `reconcileQueue` вызовы `return returned(...)` и `return pending(...)` стоят внутри `try` без `await`, поэтому их отказ обходит внешний `catch`, который превращает `LeaseLost` в `admission-lost`. Для `review-findings` это исправлено, а для `review-retry-exhausted` и `review-incomplete` при одновременных обработчиках workflow по-прежнему может упасть. Это стоит закрыть в этой же задаче (см. improvements), но на сценарии из issue это не влияет.\n\n## Понимание решения\n\nПроблема. Хостинговый координатор и локальный `finish` одновременно читают один допуск в фазе `review` и получают один вердикт `changes_requested`. В базе запоздалый обработчик сначала отдельной записью сохранял презентацию отчёта (`review-presentation`), а затем вызывал `returned('review-findings')`. Этот вызов выполнял `dispatch('return')`, `admitted()` выбрасывал `LeaseLost`. Из-за `return returned(...)` без `await` внутри `try` (coordinator.mjs, ветка review) отказ обходил внешний `catch` на строках 329–330 и выходил из `coordinator-job.mjs`. Отсюда упавшие запуски #8593, #8649, #8922 и #9114. Есть и тихий побочный эффект: запоздалая отдельная запись могла снова поставить уже доставленный отчёт на публикацию. Отдельно HTTP 504 в `GitHubQueueStore.read` обрывал запуск (#9088).\n\nПосле изменения:\n1. В queue.mjs добавлен переход `review-return`. Он проверяет допуск по `previous` до окна повторной доставки, поэтому повтор того же delivery ID тоже доказывается по текущему состоянию. Затем сверяются фаза, `reviewRequest`, `materialSha`, `reviewEntry` и `reviewRetry.eventId`. В той же транзакции сохраняется презентация и выполняется `returnTask`. В `task.notice.reviewReturn` записываются `token`, `materialSha`, `runId` и `runAttempt`.\n2. В coordinator.mjs при `LeaseLost` состояние перечитывается. `matchesReviewReturn` подтверждает, что совпадают токен, вход, запрос, SHA и запуск, а слот у этой задачи больше не активен. Если совпадение есть, результат `review-return-already-applied`, иначе `admission-lost`. Метка переводится через `reconcileReviewReturnLabel` с `expectedReturn`, то есть только для подтверждённого собственного возврата.\n3. Перед восстановлением метки S7 в фазе `review` допуск перечитывается. Устаревший снимок больше не возвращает задаче, которую уже вернули в S6, метку S7.\n4. В github.mjs `read()` делает до трёх попыток для `GitHubError` 502, 503 и 504 с задержками 250 и 500 мс. Все попытки укладываются в общий срок 30 с, `signal` передаётся в `getRef`, `getContents` и запрос большого blob. `compareAndSwap` не повторяется.\n5. В remote.mjs `finishTask` при новом исходе продолжает цикл и на следующей итерации видит возвращённую задачу.\n\nКакие пути разобраны: `reconcileQueue` целиком, включая внешний `catch` и `publishReturn`, `reconcileReviewReturnLabel`, `reduceQueue` (`admitted`, `returnTask`, обработка истечения, окно повторной доставки, `savePresentation`) и `QueueController.dispatch` с повтором при `StateConflict`. Из remote.mjs — `finishTask` (строки 650–696), команда `reconcile` (775–782) и `finishBookkeeping`. Также прочитан `coordinator-job.mjs` целиком.\n\n## Разбор решения\n\n### Атомарность возврата и однократное оформление\n\nЭто главное удачное решение, его стоит сохранить. Отчёт и возврат записываются в одной CAS-транзакции, поэтому запоздалый обработчик не может отдельно записать презентацию после доставки. Обработчик, проигравший гонку, получает `StateConflict`, перечитывает состояние и получает `LeaseLost` до изменения состояния. Проверка `admitted(previous)` стоит до окна повторной доставки. Без неё повтор того же delivery ID возвращал бы `copy(previous)` как успех и вызывающий код не узнал бы, его ли это возврат. С ней каждый повтор доказывается через `matchesReviewReturn`.\n\nОснование: queue.mjs:59–66 (`admitted(previous)` до `recorded`), 398–413 (`review-return`); coordinator.mjs:276–296; тест `two workers consume one review return, including a replay of the same delivery ID` сравнивает состояние до и после запоздалого обработчика, проверяет `pendingReviewPublications(before).length === 0` после доставки и один вызов `moveStatus`.\n\n### Подтверждение выполненного перехода, а не свободного слота\n\nТребование 2 выполнено. `matchesReviewReturn` сверяет запись `reviewReturn` с тем же токеном допуска, входом, `requestId`, SHA и `runId`/`runAttempt`, а также `status`, `queued` и `notice.reason`. Новый допуск той же задачи (`task.queued` или `active.issue === issue`), новый вход, другой запуск ревью и возврат по другой причине без `reviewReturn` дают `admission-lost` без изменения состояния и меток. Цена в том, что несовпадение идентичности при живом допуске (например, `reviewRetry` начался между чтением и записью) тоже называется `admission-lost`, хотя допуск не потерян. Исход безвреден: `finishTask` ждёт и повторяет, координатор завершает тик. Название лишь вводит в заблуждение при разборе логов.\n\nОснование: coordinator.mjs:21–28; queue.mjs:400–402; тест `a stale review result leaves other admissions and unconfirmed returns untouched` перебирает варианты empty, expired, other-issue, new-entry, new-material, new-request, new-retry и different-run и для каждого сравнивает состояние и метки.\n\n### Восстановление метки S7 из устаревшего снимка\n\nПроверка надёжна именно для этой гонки, а не просто сужает окно. Победитель сначала фиксирует возврат через CAS, затем переводит метку в S6. Устаревший обработчик увидит S6 только после этого перевода, а его повторное чтение очереди (строка 205) идёт после `getIssue`, то есть после записи победителя. Поэтому повторное чтение обязательно увидит освобождённый допуск. Ограничение: GitHub должен отдавать согласованное чтение ref сразу после записи, этого я не проверял.\n\nОснование: coordinator.mjs:202–215; тест `a stale review snapshot cannot restore the S7 label after the winning return`.\n\n### Корень падения workflow — `return` без `await` внутри `try`\n\nОписание исполнителя этого не называет, но по коду падение объясняется так. Внешний `catch` (строки 329–330) уже переводил `LeaseLost` в `admission-lost`. Однако `return returned('review-findings')` внутри `try` возвращал промис без ожидания, и его отказ уходил мимо `catch`. Новая ветка `review-findings` ожидает `dispatch` в собственном `try`, так что для сценария из issue сбой устранён. Остальные места того же вида остались: `return returned('review-retry-exhausted')` (262), `return pending('review-incomplete')` (298), `return returned('status-changed')` (216). Хостинговый координатор и чужой `finish` тоже доходят до них: `readReviewResult` передаётся и без `own`, см. remote.mjs:671–672. При одновременной обработке они по-прежнему выбросят необработанный `LeaseLost`. В ветке `review-retry-exhausted` к тому же осталась отдельная запись презентации до возврата, то есть тот же риск повторной публикации.\n\nОснование: coordinator.mjs:194, 216, 221, 227–229, 262, 298, 317, 329–330; base-diff: удалена строка `if ([...].includes(result.verdict)) return returned('review-findings');` внутри того же `try`.\n\n### Повтор чтения GitHub\n\nПовторяется только чтение: `getRef` и `getContents` (с запросом blob) заново берут ref на каждой попытке, тест проверяет `[A, B, B]`. Повторяются только 502, 503 и 504, ошибки 403 и исчерпание попыток сохраняют исходный `GitHubError`. CAS не повторяется. Новое свойство — общий срок 30 с на все попытки. Раньше каждый запрос имел свой предел 60 с, поэтому медленное, но успешное чтение длиннее 30 с теперь завершится `TimeoutError`. Это диагностируемо и, вероятно, приемлемо. Слабое место — сам бюджет: задержки 250 и 500 мс укладываются в одну секунду, а 504 от GitHub часто длится дольше. Поведение соответствует ТЗ («ограниченные повторы»), но пользу против реального эпизода #9088 из кода оценить нельзя.\n\nОснование: github.mjs:202–220; github.test.mjs: тесты `queue snapshot retries transient GETs…`, `…preserves exhausted gateway errors and permanent authentication failures`, `queue CAS surfaces a PUT gateway failure after a single write attempt`.\n\n### Сопровождаемость\n\nВынос `savePresentation` в общий помощник редьюсера убирает дублирование между `review-presentation` и `review-return`. Изменение `admitted(state)` с проверкой `expiresAt` для прочих событий эквивалентно прежнему поведению: блок истечения на строках 102–113 и так обнулял `state.active`. Поле `notice.reviewReturn` — только дополнительное поле уведомления. Читатели `task.notice` по найденному коду (`finishBookkeeping`, `reconcileReviewReturnLabel`, `task-notice`) от него не зависят.\n\nОснование: queue.mjs:102–125, 189–417; remote.mjs:303–314.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Закрыть корень сбоя для остальных переходов: в `reconcileQueue` заменить `return returned(...)` и `return pending(...)` внутри `try` на `return await ...` (coordinator.mjs:216, 221, 227–229, 262, 298, 317). Тогда существующий внешний `catch` будет переводить `LeaseLost` в `admission-lost` во всех ветках, и одновременный `review-retry-exhausted` не уронит workflow так же, как раньше `review-findings`. Цена небольшая. Учтите побочный эффект: прочие исключения из этих веток тоже начнут уходить в `pending('automation-error')`, а не наружу, что соответствует задуманному назначению `catch`. Нужен адресный тест с двумя обработчиками на `review-retry-exhausted`.\n- Расширить бюджет повторов `GitHubQueueStore.read`, например до 1, 2 и 4 с или до 4–5 попыток в пределах тех же 30 с. Сейчас 250 и 500 мс укладываются в одну секунду и, скорее всего, не переживут типичный эпизод 504 у GitHub. Меняются только константы и ожидаемые задержки в тесте. Общий срок уже не даёт выйти за бюджет задания.\n\n## Границы анализа\n\nРевью выполнено только по исходникам на pinned head и base. Тесты, сборку и tooling я не запускал. Использована квитанция S6 `20261220T192226687-92b9314d` (status passed, materialSha 4a00f80) и утверждение исполнителя о 167 пройденных тестах. Содержимое `report.json` недоступно, поэтому состав прогона проверен только по заявлению исполнителя. Предыдущий вход S6 падал на `background.test.mjs` и `coverage-diagnostic.test.mjs`, и после этого пройденный набор повторного входа принят по квитанции. Связь падений с `return` без `await` установлена чтением кода и семантикой async/await, логи запусков не изучались. Изменения в `remote.mjs`, `coordinator-job.mjs` и `queue.test.mjs` для прочих фаз (sync, testing, ready-to-merge) прочитаны лишь в объёме связи с изменением. Согласованность чтения ref в GitHub после записи и реальная длительность эпизодов 504 из кода не проверяемы.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 03cdc5e8759f82ab1ba2f59d4b2c8bcdb3ebf3d9 → 4a00f807764e04ffc62b92a96a2fd36b320f1857\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1889, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n- В исходном коде два обработчика одного результата воспроизводят LeaseLost. Отчёт сохранялся до возврата отдельной записью, поэтому запоздалый обработчик мог снова поставить его на публикацию.\n- Возврат после замечаний и сохранение отчёта теперь происходят в одной операции очереди. Повтор подтверждается записью о возврате с тем же допуском, номером входа, запросом ревью, SHA и попыткой запуска. Новый допуск и непроверенный возврат оставляют отдельный исход admission-lost.\n- Чтение снимка очереди повторяется при 502, 503 и 504, максимум три попытки с задержками 250 и 500 мс и общим сроком 30 с. Операция записи не получает такой повтор.\n- Локально прошли 167 тестов координатора, очереди, адаптера GitHub и удалённого запуска. Тесты сопоставляют состояние до и после повтора, включая случай уже опубликованного отчёта. Для воспроизведения использовалась имитация очереди и API.\n```\n\n</details>\n",
-        "createdAt": "2026-12-20T19:28:10.177Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1889,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1889",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "- В исходном коде два обработчика одного результата воспроизводят LeaseLost. Отчёт сохранялся до возврата отдельной записью, поэтому запоздалый обработчик мог снова поставить его на публикацию.\n- Возврат после замечаний и сохранение отчёта теперь происходят в одной операции очереди. Повтор подтверждается записью о возврате с тем же допуском, номером входа, запросом ревью, SHA и попыткой запуска. Новый допуск и непроверенный возврат оставляют отдельный исход admission-lost.\n- Чтение снимка очереди повторяется при 502, 503 и 504, максимум три попытки с задержками 250 и 500 мс и общим сроком 30 с. Операция записи не получает такой повтор.\n- Локально прошли 167 тестов координатора, очереди, адаптера GitHub и удалённого запуска. Тесты сопоставляют состояние до и после повтора, включая случай уже опубликованного отчёта. Для воспроизведения использовалась имитация очереди и API."
-        },
-        "artifactId": 17382814738,
-        "runId": 50669112051,
-        "runAttempt": 1,
-        "completedAt": "2026-12-20T19:28:14Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50669112051",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "03cdc5e8759f82ab1ba2f59d4b2c8bcdb3ebf3d9"
+      "devBuild": {
+        "status": "not-required"
       }
     }
   },
@@ -9166,84 +9031,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1889,
-    "worker": "finish",
-    "token": "1122:finish:8a063f5d-4f5d-4ec3-bb09-c460dc319d8d:finish:1:admit",
-    "fence": 1122,
-    "materialSha": "4a00f807764e04ffc62b92a96a2fd36b320f1857",
-    "expectedBase": "03cdc5e8759f82ab1ba2f59d4b2c8bcdb3ebf3d9",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797794530350,
-    "expiresAt": 1797798524065,
-    "patchId": "d4d1e6b833cae0052113d9f122cbc44a5d7f0d4f",
-    "reviewRequest": "review:1889:2:d4d1e6b833cae0052113d9f122cbc44a5d7f0d4f:03cdc5e8759f82ab1ba2f59d4b2c8bcdb3ebf3d9"
-  },
+  "active": null,
   "events": {
-    "finish:4058ca28-1e25-41a6-99cf-5c940cc6ef7f:finish:2:synchronized": {
-      "digest": "39dd8de260a208cbfc3f0708d76ded3c13e7a7799302ef0f1ada62b83408183d",
-      "issue": 1889
-    },
-    "github:50668808539:1:completions:message:ee7d3a212d417857b868616869dbc693d28b9fc61c42fd8e44bd4817ad68a463": {
-      "digest": "7b62b25e08bcf61ee110899891a5b14778c141f922a5081e3ba3a3e8ce6d0c2f",
-      "issue": 1889
-    },
-    "github:50668808539:1:completions:message:963e63ab7217187ee74766c5067398493284060be01ef76d3149673f03cc6e88": {
-      "digest": "3e40c34079d072a4fd676e67db29f0a0e6127d4d8bac166842343c07eaf8605d",
-      "issue": 1889
-    },
-    "finish:0a1708bf-19c6-4e2c-8c53-d90466b33ee4": {
-      "digest": "f354560b742fa1bb65394f8c60bf014c1c4c1a0d0000bcc8e9be7369c2cf5c28",
-      "issue": 1889
-    },
-    "finish:4058ca28-1e25-41a6-99cf-5c940cc6ef7f:finish:3:return": {
-      "digest": "97649faba0d36ef449e02ebf0e25ac869fc6eb7b5cd250d43134e3e37e384b05",
-      "issue": 1889
-    },
-    "finish:8a063f5d-4f5d-4ec3-bb09-c460dc319d8d:finish:2:synchronized": {
-      "digest": "e45049740272f3146e75e873401200551e6ddfdb818fb44f1a18de1cf6742e78",
-      "issue": 1889
-    },
-    "finish:8a063f5d-4f5d-4ec3-bb09-c460dc319d8d:finish:3:s6-label": {
-      "digest": "dfd7311538c1173265abaa637496155c17dd005ee98e3313095fe9fc08df0c8a",
-      "issue": 1889
-    },
-    "finish:8a063f5d-4f5d-4ec3-bb09-c460dc319d8d:finish:4:review-requested": {
-      "digest": "dc17e319878941c1dee5ef4e0ecf83b4530b8c88e808fbdedbc81fa04b739fd3",
-      "issue": 1889
-    },
-    "github:50669074096:1:tick:0:review-retry": {
-      "digest": "8f064889040468ee5c33ee4637d22930e4d4ef29dba04283833bd46e7ea6b30e",
-      "issue": 1889
-    },
-    "github:50669074096:1:completions:notice:4aa502d74d4eb2906bdec8a495ca59726d89886b2bb01313f45a2b7ae2e88977": {
-      "digest": "dcd54a85829e9f978fa0d02b4c6bb1f5b7fe41220899e590b9e8a1d962b1f5cf",
-      "issue": 1889
-    },
-    "github:50669074096:1:completions:message:4aa502d74d4eb2906bdec8a495ca59726d89886b2bb01313f45a2b7ae2e88977": {
-      "digest": "ba7263dcc53456b9caa371ba539376dc1f7e5d1bd0ee08a3a5246adb3b67a2ac",
-      "issue": 1889
-    },
-    "github:50669074096:1:completions:message:993b5c29d0da603fe77b2a55570c781ae1d7ff1842b42cac43bbfb35b7436b10": {
-      "digest": "97833c4e705d49dd91e5dece94d0261666078adf617c05822b9081c7bc4a1c64",
-      "issue": 1889
-    },
-    "github:50669074096:1:completions:message:19fd531c06cf6effb8e8dd7cb4d40fc3f7f7b357fba45162d8b79f8a8d2fe0c3": {
-      "digest": "34e50a39fa8d7efbf5dbcd24951b7c226f98cd211ba865c83efb1e64022d0e26",
-      "issue": 1889
-    },
-    "github:50669074096:1:completions:message:2e2171a62b8c84c6f239fad718817d57c009bf2b5942c1d4685c7e6090ab4c71": {
-      "digest": "6d64dc0adea976e47fa9107272c5f9ff93ba7c6a561362f8fac7e6e714d31c2e",
-      "issue": 1889
-    },
-    "github:50669669445:1:tick:0:review-presentation": {
-      "digest": "1d61b0fe6d0f732ab7af133c43eea8b3e7d026c9122578e1a1d212bbf1e2ffa4",
-      "issue": 1889
-    },
-    "github:50669669445:1:tick:0:review-complete": {
-      "digest": "0ae501f4944b330625f98a5507e3628074d03146261b20676e68951987e77adf",
-      "issue": 1889
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9270,116 +9059,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:4058ca28-1e25-41a6-99cf-5c940cc6ef7f": {
-      "digest": "1d56310911d62544ae6e5d60d879f7f50fa872fba222b4ff3c37fb525e87bf05",
-      "issue": 1889,
-      "message": {
-        "kind": "queued",
-        "issue": 1889,
-        "at": 1797794417524,
-        "entry": 1,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "4a00f807764e04ffc62b92a96a2fd36b320f1857",
-        "delivered": true
-      }
-    },
-    "finish:4058ca28-1e25-41a6-99cf-5c940cc6ef7f:finish:1:admit": {
-      "digest": "139754aba03e669a4d37947c2fe07bd38b47cc514df33e16fe6225557a041374",
-      "issue": 1889,
-      "message": {
-        "kind": "admitted",
-        "issue": 1889,
-        "at": 1797794421839,
-        "entry": 1,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "4a00f807764e04ffc62b92a96a2fd36b320f1857",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:4058ca28-1e25-41a6-99cf-5c940cc6ef7f:finish:3:return:return:1889": {
-      "digest": "97649faba0d36ef449e02ebf0e25ac869fc6eb7b5cd250d43134e3e37e384b05",
-      "issue": 1889,
-      "message": {
-        "kind": "return",
-        "issue": 1889,
-        "at": 1797794483755,
-        "entry": 1,
-        "notice": {
-          "key": "1:checks-failed",
-          "reason": "checks-failed",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1797794483755,
-          "entry": 1,
-          "detail": "Синтаксис и типы изменённых инструментов: failed; Поведение механизма: process-next/test/background.test.mjs: failed; Поведение механизма: test/coverage-diagnostic.test.mjs: failed",
-          "eventId": "finish:4058ca28-1e25-41a6-99cf-5c940cc6ef7f:finish:3:return:return:1889"
-        },
-        "delivered": true
-      }
-    },
-    "finish:8a063f5d-4f5d-4ec3-bb09-c460dc319d8d": {
-      "digest": "feaa6f4f286a82028890aa7e3f727ebdcc651288f39e6ae84fede0e60ec56620",
-      "issue": 1889,
-      "message": {
-        "kind": "queued",
-        "issue": 1889,
-        "at": 1797794525533,
-        "entry": 2,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "4a00f807764e04ffc62b92a96a2fd36b320f1857",
-        "delivered": true
-      }
-    },
-    "finish:8a063f5d-4f5d-4ec3-bb09-c460dc319d8d:finish:1:admit": {
-      "digest": "b123bf74275268c5b271ab3e9bc0885db8120a8698cb1ddf4fd7f259dc0b2d03",
-      "issue": 1889,
-      "message": {
-        "kind": "admitted",
-        "issue": 1889,
-        "at": 1797794530350,
-        "entry": 2,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "4a00f807764e04ffc62b92a96a2fd36b320f1857",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:8a063f5d-4f5d-4ec3-bb09-c460dc319d8d:finish:3:s6-complete": {
-      "digest": "3062bc6df2ed1997ccf23c9489a417815fae6c07ef188eb10c4d1972011b7e1e",
-      "issue": 1889,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1889,
-        "at": 1797794554306,
-        "entry": 2,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "4a00f807764e04ffc62b92a96a2fd36b320f1857",
-        "phase": "review",
-        "evidence": {
-          "id": "20261220T192226687-92b9314d",
-          "name": "Тесты для задачи #1889 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1889-coordinator-return/.git/process-next/runs/20261220T192226687-92b9314d/report.json",
-          "materialSha": "4a00f807764e04ffc62b92a96a2fd36b320f1857",
-          "status": "passed",
-          "finishedAt": "2026-12-20T19:22:33.207Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "- В исходном коде два обработчика одного результата воспроизводят LeaseLost. Отчёт сохранялся до возврата отдельной записью, поэтому запоздалый обработчик мог снова поставить его на публикацию.\n- Возврат после замечаний и сохранение отчёта теперь происходят в одной операции очереди. Повтор подтверждается записью о возврате с тем же допуском, номером входа, запросом ревью, SHA и попыткой запуска. Новый допуск и непроверенный возврат оставляют отдельный исход admission-lost.\n- Чтение снимка очереди повторяется при 502, 503 и 504, максимум три попытки с задержками 250 и 500 мс и общим сроком 30 с. Операция записи не получает такой повтор.\n- Локально прошли 167 тестов координатора, очереди, адаптера GitHub и удалённого запуска. Тесты сопоставляют состояние до и после повтора, включая случай уже опубликованного отчёта. Для воспроизведения использовалась имитация очереди и API.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
