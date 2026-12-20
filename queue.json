@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46097,
+  "revision": 46098,
   "nextTicket": 1078,
   "nextFence": 1078,
   "tasks": {
@@ -7468,208 +7468,25 @@
     },
     "1854": {
       "issue": 1854,
+      "branch": "fix/1854-canonical-editor-units",
       "track": "show",
       "layer": "product",
-      "branch": "fix/1854-canonical-editor-units",
-      "materialSha": "e30788086a868ebc8b122237c615ae62875fccac",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1077,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797748303895,
-      "reviewEntry": 1,
-      "patchId": "0badd98af4794d7119bd75f4c44e802659175fde",
-      "changedFiles": [
-        "demo/fixtures/static-wall-openings.mjs",
-        "demo/smoke_model_asset_editor.mjs",
-        "demo/smoke_opening_drag.mjs",
-        "demo/smoke_properties_panel.mjs",
-        "demo/smoke_scene_heights.mjs",
-        "demo/smoke_stairs.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/CONFIG-COMPATIBILITY-INVENTORY.md",
-        "docs/release-ledger/v2.1.3/1854.json",
-        "scripts/config-compatibility-catalog.mjs",
-        "scripts/config-compatibility-inventory.json",
-        "scripts/coordinate-unit-exceptions.json",
-        "scripts/mutation-registry.mjs",
-        "src/decor-image-editor.ts",
-        "src/editors/decor/geometry.ts",
-        "src/editors/decor/group-edit.ts",
-        "src/editors/properties/catalog.ts",
-        "src/editors/properties/editor.ts",
-        "src/editors/properties/patch.ts",
-        "src/editors/properties/physical.ts",
-        "src/editors/properties/selection.ts",
-        "src/editors/properties/transforms.ts",
-        "src/furniture-placement.ts",
-        "src/furniture-wall-surface.ts",
-        "src/furniture.ts",
-        "src/grid-scale.ts",
-        "src/houseplan-card.ts",
-        "src/houseplan-editor-runtime.ts",
-        "src/iso-scene-geometry.ts",
-        "src/lab-model-editor.ts",
-        "src/led-strip-editor.ts",
-        "src/opening-dialog-model.ts",
-        "src/opening-dimensions.ts",
-        "src/opening-drag-preview.ts",
-        "src/opening-features.ts",
-        "src/pdf/pdf-scene.ts",
-        "src/stairs-box.ts",
-        "src/stairs-editor-model.ts",
-        "src/stairs-editor.ts",
-        "src/tv-size.ts",
-        "src/wall-node-card-adapter.ts",
-        "src/wall-side-dimension-editor.ts",
-        "src/wall-thickness-selection.ts",
-        "test/coordinate-canonicalization.test.mjs",
-        "test/decor-geometry.test.mjs",
-        "test/furniture-catalog.test.mjs",
-        "test/furniture-stroke-contract.test.mjs",
-        "test/furniture-transform-contract.test.mjs",
-        "test/furniture.test.mjs",
-        "test/grid-scale.test.mjs",
-        "test/open-passage-contract.test.mjs",
-        "test/opening-dimensions.test.mjs",
-        "test/opening-drag.test.mjs",
-        "test/opening-features.test.mjs",
-        "test/properties-catalog.test.mjs",
-        "test/properties-editor.test.mjs",
-        "test/properties-patch.test.mjs",
-        "test/properties-transforms.test.mjs",
-        "test/scene-heights.test.mjs",
-        "test/stairs-box.test.mjs",
-        "test/stairs-editor-live.test.mjs",
-        "test/stairs.test.mjs",
-        "test/wall-node-paint.test.mjs",
-        "test/wall-thickness-selection.test.mjs"
-      ],
-      "s6": {
-        "id": "20261220T062326372-15db0c24",
-        "requestId": "s6:1854:34cbe1d117be637158206f7f893444ea",
-        "runId": 50590654929,
-        "materialSha": "e30788086a868ebc8b122237c615ae62875fccac",
-        "status": "passed",
-        "finishedAt": "2026-12-20T06:31:26.220Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50590654929",
-        "execution": "github"
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "9ab2225d966bd9f2281846d131d28219a99816a7",
+      "mergedSha": "e30788086a868ebc8b122237c615ae62875fccac",
+      "mergedAt": 1797748724488,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1854:1:0badd98af4794d7119bd75f4c44e802659175fde:9ab2225d966bd9f2281846d131d28219a99816a7",
-      "reviewMaterial": {
-        "materialSha": "e30788086a868ebc8b122237c615ae62875fccac",
-        "expectedBase": "9ab2225d966bd9f2281846d131d28219a99816a7",
-        "patchId": "0badd98af4794d7119bd75f4c44e802659175fde"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1854:1:0badd98af4794d7119bd75f4c44e802659175fde:9ab2225d966bd9f2281846d131d28219a99816a7",
-        "eventId": "github:50591601698:1:tick:0:review-retry",
-        "at": 1797748357670,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1854,
-        "requestId": "review:1854:1:0badd98af4794d7119bd75f4c44e802659175fde:9ab2225d966bd9f2281846d131d28219a99816a7",
-        "kind": "code",
-        "base": "9ab2225d966bd9f2281846d131d28219a99816a7",
-        "materialSha": "e30788086a868ebc8b122237c615ae62875fccac",
-        "patchId": "0badd98af4794d7119bd75f4c44e802659175fde",
-        "workflowRunId": 50591634398,
-        "workflowRunAttempt": 1,
-        "materialDigest": "9f8282b5a19fc7bfd187b8affd4ea282db83cb77f5f19b26a549bc8fff41b56b",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Изменение решает задачу #1854, блокеров нет. Редакторы плана, панель свойств, лестницы, проёмы, толщины, декор, групповые правки, LED и диалог подложки больше не читают `host._cellCm` и `_sceneUnitsPerCm`. Подстановка 5 см тоже удалена. Пересчёт идёт через общие фиксированные преобразования `physical-coordinates.ts`: `planLengthFromCm`, `renderLengthFromCm`, `RENDER_UNITS_PER_CM`. В пространстве v1 результат численно совпадает с прежним, так как `_cellCm` там равен 1. Отличие от прежнего поведения одно, и оно намеренное: числовой ввод прямоугольника, эллипса и линии больше не округляется до решётки 1 см, значения записываются точно, как требует ТЗ. Для пользователя редактирование мигрированного и нового этажей становится одинаковым, а запись координат устройства больше не зависит от проекции сцены. Ниже несколько необязательных улучшений: свести дублирующееся чтение сохранённого `width` в одну функцию, подписать литералы `cellCm: 1` и «магическое» 2,4 см. Ограничение проверки: полный diff `houseplan-editor-runtime.ts` (74 тыс. символов) инструмент не отдал. Файл разобран по головной версии через поиск и чтение ключевых мест.",
-          "understanding": "Проблема. После #1849 и #1851 рабочие операции редакторов всё ещё восстанавливали прежнюю единицу. Источники: `HouseplanCard._cellCm` (выводится из проекции сцены), `cmPerNorm(cellCm)`, параметры `cellCm` и `gridPitch` в функциях декора, лестниц, TV, проёмов и толщин, а также подстановка 5 см в `decorCmToUnits` и `decorUnitsToCm`. На v1 значение равно 1, поэтому видимых ошибок не было. Но редакторы зависели от проекции View, и проверка #1852 держала для них десятки исключений.\n\nПосле изменения:\n- Удалены `decorCmToUnits`, `decorUnitsToCm`, `decorStrokeUnits`, `cmPerNorm`, `cmToNorm` и `normToCm` из `furniture.ts`, а также локальные `cmToNorm` и `normToCm` в `stairs-box.ts`.\n- `decorStrokeCm` и `decorStyleOf` больше не принимают масштаб. Сохранённый `width` декодируется как длина в канонической сцене (`renderLengthToCm`).\n- Панель свойств: `catalog`, `patch`, `transforms`, `editor`, `selection` работают через `CM_PER_PLAN_UNIT` и `planLengthFromCm`. Координата устройства записывается как `planLengthFromCm(value)` вместо `value / (host._cellCm * 240)`.\n- Для прямоугольника, эллипса и линии убран `snapToGrid`. Числовой ввод точен, центр сохраняется.\n- Runtime редактора использует `RENDER_UNITS_PER_CM` во всех вызовах `wallCmToUnits`, `partitionBody`, `columnBody`, `geometryOpenings` и т. п. В runtime не осталось `_sceneUnitsPerCm`, `_cellCm` встречается только как литерал `cellCm: 1` в трёх вызовах общих рендереров.\n- `buildOpeningDimensionContext` получил параметр `unitsPerCm` со значением по умолчанию `RENDER_UNITS_PER_CM`. View-путь `iso-scene-geometry` явно передаёт `gridPitch / cellCm`, так что старый View сохранён.\n- PDF-экспорт декодирует сохранённый `width` мебели собственным `built.unitsPerCm`.\n- В `coordinate-unit-exceptions.json` и `config-compatibility-inventory.json` удалены исключения для редакторов. Демо-смоуки переведены на фикстуры `coordinate_version:1` с масштабом ×5.\n\nРазобранные пути: запись координат устройства (`commitDevice`), правка декора, лестницы и подложки через панель (`patchPropertiesTarget` → `transforms`), диалог подложки (`_openBackdropDialog` и `_saveBackdropDialog`), предпросмотр перетаскивания проёма (`OpeningDragWalls`), контекст размеров проёма, создание лестниц перетаскиванием и через диалог, группа декора (`styleDecorSelection`), LED (`placement`), толщины (`wallThicknessSelection`, `wallThickHoverHalfUnits`), TV (`resizeTv`), ширина секций окна (`validOpeningSectionWidth`). На серверной стороне сверены `scale_extras._legacy_style` и схема `DECOR_SCHEMA`.",
-          "analysis": [
-            {
-              "topic": "Эквивалентность на v1 и где поведение меняется намеренно",
-              "assessment": "Почти все замены численно тождественны при `cellCm = 1` и `gridPitch = GRID_PITCH = RENDER_UNITS_PER_CM`. Примеры: `wallThickHoverHalfUnits` с нулевой толщиной (`GRID_PITCH*7.5` = `renderLengthFromCm(7.5)`), `wallNodeRadius`, отступ предпросмотра проёма (10 единиц = `renderLengthFromCm(2.4)`), `stairMinN`, `resizeTv` (`GRID_N*cellCm` = 240). Намеренное изменение одно: в `patchDecorProperties` убран `snapToGrid` для размеров прямоугольника и эллипса и для вектора линии. Минимумы сохранены в физическом виде: `physical < 1` и `planLengthFromCm(1)`. Это прямо следует из требования «Числовой ввод остаётся точным». Тесты зафиксировали это поведение: `w = 121/240`, длина линии 123 см при угле 45°.",
-              "evidence": "src/editors/properties/transforms.ts (diff: удалены `snapToGrid` и `cmPerNorm`); src/grid-scale.ts; src/opening-drag-preview.ts:157; test/properties-transforms.test.mjs ('#931 rect numeric size is exact', 'numeric line length and angle preserve the exact vector')"
-            },
-            {
-              "topic": "Граница редактор/View",
-              "assessment": "Граница проведена разумно. Редакторы стали жёстко каноническими, а пути View сохраняют свой базис. `iso-scene-geometry` передаёт `gridPitch / cellCm` в новый параметр `buildOpeningDimensionContext`. `_decorWidthUnits` и `_decorTextUnits` в карточке по-прежнему умножают на `_sceneUnitsPerCm`. PDF декодирует сохранённый `width` через `built.unitsPerCm`. В View остаются `_cellCm` (`led-strip-runtime`, `stairs-view`, `roof-windows`, `render/opening-symbol`). Это соответствует ТЗ («согласовать удаление общего свойства карточки с подзадачей View») и комментарию о границе с #1855. Модель «редактор работает только с v1» опирается на версионное восстановление: при несовпадении сборки карточки и бэкенда работает recovery, сервер мигрирует данные до v1. Клиентского запрета редактировать пространство без `coordinate_version:1` нет, но это предпосылка, принятая ещё в #1849/#1851, а не новый риск этой задачи.",
-              "evidence": "src/iso-scene-geometry.ts:462-472; src/houseplan-card.ts:11787-11813, 11037-11045; src/view-coordinate-basis.ts:46-51; src/version-recovery-card.ts:165; docs/CONFIG-COMPATIBILITY.md:390-394"
-            },
-            {
-              "topic": "Сохранённый `width` декора",
-              "assessment": "Серверная миграция координат (`scale_extras._legacy_style`) удаляет `width` и записывает `width_cm` с учётом исходного `old_cm`. Значения вне 0.1..30 не урезаются, а останавливают миграцию (`ValueError`). Поэтому на v1 `width` штатно не встречается, и декодировать его как длину канонической сцены корректно. При этом схема по-прежнему принимает `width`, а логика чтения теперь продублирована в трёх местах: `decorStrokeCm` (см), `HouseplanCard._decorWidthUnits` (единицы сцены) и `pdf-scene` (свой базис). Переменная переименована из `legacy` в `retained`, и строки из `geometry.ts` выпали из построчного инвентаря совместимости. Запись каталога `decor-width` по-прежнему ссылается на `decorStrokeCm`, так что ветка не потеряна, но построчное отслеживание для неё ослабло.",
-              "evidence": "custom_components/houseplan/core/scale_extras.py:48-56, 85; custom_components/houseplan/core/validation.py:1852-1853; src/editors/decor/geometry.ts:74-83; src/houseplan-card.ts:11787-11792; src/pdf/pdf-scene.ts:505-508; scripts/config-compatibility-catalog.mjs:108"
-            },
-            {
-              "topic": "Панель свойств и устройство",
-              "assessment": "Запись координаты устройства теперь не зависит от проекции сцены: `[field]: planLengthFromCm(value)`. Отображение в `propertiesCatalog` использует тот же множитель `CM_PER_PLAN_UNIT`, так что показ и запись симметричны. Проверка ширины секций окна (`validOpeningSectionWidth`) и попадание по стене (`planHit`) переведены на фиксированные преобразования. Кэш `dimensionContext` по ключу `space|cfgEpoch` остаётся корректным, потому что масштаб больше не входит во входные данные.",
-              "evidence": "src/editors/properties/editor.ts:331, 431, 621, 700; src/editors/properties/catalog.ts:116, 303-305; demo/smoke_properties_panel.mjs (шаг 10 см, ввод x=123 → 123/240)"
-            },
-            {
-              "topic": "Остаточные литералы старого параметра",
-              "assessment": "В runtime и редакторе лестниц `cellCm` передаётся литералом 1 в общие функции View: `openingVisibleMetrics({cellCm: 1})`, `cachedStairRenderGeometry(stair, 1)`, `stairStyleVars(stair, 1, RENDER_UNITS_PER_CM, …)`. Старая единица не выбирается: значение фиксировано и совпадает с тем, что View получает на v1, поэтому кэш лестниц общий. Это не нарушает требование «отсутствует выбор старой единицы». Но сигнатуры этих функций по-прежнему несут параметр, который окончательно уберут в задаче View.",
-              "evidence": "src/houseplan-editor-runtime.ts:6336, 11222, 11346; src/stairs-editor.ts:635, 652, 664, 700"
-            },
-            {
-              "topic": "Покрытие приёмки тестами",
-              "assessment": "Юнит-тесты переписаны под фиксированный кадр: transforms, decor-geometry (#1842, #1844, точные 123 см и 17,5 см при шаге 10 см, шаги 10/0,1/2,54), stairs и opening. Смоуки перевели фикстуры на `coordinate_version:1` с масштабом ×5 и проверяют точный ввод 123 см при шаге 10 см, ширину проёма, размеры декора и изображения, лестницы с Undo/Redo, проём с Undo/Redo. Квитанция S6 (run 50590654929) — passed. Из снимка не видно, какие именно адресные проверки в неё вошли, в том числе запускались ли изменённые браузерные смоуки. Отдельного теста на «привязку к цели 123 см при шаге 10 см» и на шаг 5 мм в diff я не нашёл, видимо они остались от #1851/#1844. Это ограничение проверки, а не дефект.",
-              "evidence": "test/properties-transforms.test.mjs; test/decor-geometry.test.mjs:55-117; demo/smoke_properties_panel.mjs; demo/smoke_stairs.mjs; demo/smoke_opening_drag.mjs; receipts[0]"
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Свести чтение сохранённого `width` декора в одну функцию с явным базисом, например `decorStrokeCm(shape, fallback, unitsPerCm = RENDER_UNITS_PER_CM)`. Через неё выражаются `HouseplanCard._decorWidthUnits` (как `cm * _sceneUnitsPerCm`, сохранённый `width` возвращается без пересчёта) и ветка в `pdf/pdf-scene.ts:505-508`. Выгода: одно место для ветки `decor-width`, которое сейчас размазано по трём файлам с разными именами переменных (`retained` и `legacyWidth`). Заодно в построчный инвентарь совместимости вернётся точка чтения в `geometry.ts`. Цена — несколько строк и правка двух вызовов.",
-            "Литерал `renderLengthFromCm(2.4)` в `src/opening-drag-preview.ts:157` на самом деле означает прежние 10 единиц сцены, а «2,4 см» выглядит как физическое требование. Стоит либо вернуть именованную константу в единицах сцены, либо добавить короткий комментарий о происхождении значения. Иначе следующий редактор может «округлить» его как физическую величину.",
-            "Литералы `cellCm: 1` и `cachedStairRenderGeometry(stair, 1)` / `stairStyleVars(stair, 1, …)` стоит вынести в одну именованную константу канонической единицы, например `CANONICAL_CELL_CM` рядом с `physical-coordinates`. Так при удалении параметра в задаче View все места легко найти поиском, а читатель не примет `1` за случайное значение."
-          ],
-          "boundaries": "Сборку, тесты и Validate я не запускал. Опирался на квитанцию S6 `20261220T062326372-15db0c24` (run 50590654929, passed). Какие именно адресные проверки в неё вошли, из снимка не видно. Полный diff `src/houseplan-editor-runtime.ts` (около 74 тыс. символов) инструмент не отдал. Runtime разобран по головной версии: поиск `_cellCm`, `_sceneUnitsPerCm`, `cellCm` и `RENDER_UNITS_PER_CM`, чтение `_openBackdropDialog`/`_saveBackdropDialog` и `_openingAt`, плюс исключения в `coordinate-unit-exceptions.json`. Значит, не каждая построчная замена в runtime сверена с базовой версией. Diff остальных исходников изучен напрямую: decor/geometry, group-edit, properties/*, decor-image-editor, furniture, stairs-box, stairs-editor, grid-scale, opening-drag-preview, opening-dimensions, opening-features, iso-scene-geometry, pdf-scene, led-strip-editor, tv-size, wall-thickness-selection, houseplan-card. Diff `furniture-placement`, `furniture-wall-surface`, `lab-model-editor`, `wall-node-card-adapter`, `wall-side-dimension-editor`, `opening-dialog-model`, `selection.ts` и усечённая часть inventory/exceptions подробно не читались. Серверная миграция `width` → `width_cm` сверена по `scale_extras.py` и `validation.py`. Предпосылка «редактор работает только с пространствами v1» принята как установленная в #1849/#1851 и в механизме version-recovery, отдельно не проверялась."
-        },
-        "usage": {
-          "input_tokens": 106,
-          "cache_creation_input_tokens": 191651,
-          "cache_read_input_tokens": 6200943,
-          "output_tokens": 21763,
-          "output_tokens_details": {
-            "thinking_tokens": 9665
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 191651,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИзменение решает задачу #1854, блокеров нет. Редакторы плана, панель свойств, лестницы, проёмы, толщины, декор, групповые правки, LED и диалог подложки больше не читают `host._cellCm` и `_sceneUnitsPerCm`. Подстановка 5 см тоже удалена. Пересчёт идёт через общие фиксированные преобразования `physical-coordinates.ts`: `planLengthFromCm`, `renderLengthFromCm`, `RENDER_UNITS_PER_CM`. В пространстве v1 результат численно совпадает с прежним, так как `_cellCm` там равен 1. Отличие от прежнего поведения одно, и оно намеренное: числовой ввод прямоугольника, эллипса и линии больше не округляется до решётки 1 см, значения записываются точно, как требует ТЗ. Для пользователя редактирование мигрированного и нового этажей становится одинаковым, а запись координат устройства больше не зависит от проекции сцены. Ниже несколько необязательных улучшений: свести дублирующееся чтение сохранённого `width` в одну функцию, подписать литералы `cellCm: 1` и «магическое» 2,4 см. Ограничение проверки: полный diff `houseplan-editor-runtime.ts` (74 тыс. символов) инструмент не отдал. Файл разобран по головной версии через поиск и чтение ключевых мест.\n\n## Понимание решения\n\nПроблема. После #1849 и #1851 рабочие операции редакторов всё ещё восстанавливали прежнюю единицу. Источники: `HouseplanCard._cellCm` (выводится из проекции сцены), `cmPerNorm(cellCm)`, параметры `cellCm` и `gridPitch` в функциях декора, лестниц, TV, проёмов и толщин, а также подстановка 5 см в `decorCmToUnits` и `decorUnitsToCm`. На v1 значение равно 1, поэтому видимых ошибок не было. Но редакторы зависели от проекции View, и проверка #1852 держала для них десятки исключений.\n\nПосле изменения:\n- Удалены `decorCmToUnits`, `decorUnitsToCm`, `decorStrokeUnits`, `cmPerNorm`, `cmToNorm` и `normToCm` из `furniture.ts`, а также локальные `cmToNorm` и `normToCm` в `stairs-box.ts`.\n- `decorStrokeCm` и `decorStyleOf` больше не принимают масштаб. Сохранённый `width` декодируется как длина в канонической сцене (`renderLengthToCm`).\n- Панель свойств: `catalog`, `patch`, `transforms`, `editor`, `selection` работают через `CM_PER_PLAN_UNIT` и `planLengthFromCm`. Координата устройства записывается как `planLengthFromCm(value)` вместо `value / (host._cellCm * 240)`.\n- Для прямоугольника, эллипса и линии убран `snapToGrid`. Числовой ввод точен, центр сохраняется.\n- Runtime редактора использует `RENDER_UNITS_PER_CM` во всех вызовах `wallCmToUnits`, `partitionBody`, `columnBody`, `geometryOpenings` и т. п. В runtime не осталось `_sceneUnitsPerCm`, `_cellCm` встречается только как литерал `cellCm: 1` в трёх вызовах общих рендереров.\n- `buildOpeningDimensionContext` получил параметр `unitsPerCm` со значением по умолчанию `RENDER_UNITS_PER_CM`. View-путь `iso-scene-geometry` явно передаёт `gridPitch / cellCm`, так что старый View сохранён.\n- PDF-экспорт декодирует сохранённый `width` мебели собственным `built.unitsPerCm`.\n- В `coordinate-unit-exceptions.json` и `config-compatibility-inventory.json` удалены исключения для редакторов. Демо-смоуки переведены на фикстуры `coordinate_version:1` с масштабом ×5.\n\nРазобранные пути: запись координат устройства (`commitDevice`), правка декора, лестницы и подложки через панель (`patchPropertiesTarget` → `transforms`), диалог подложки (`_openBackdropDialog` и `_saveBackdropDialog`), предпросмотр перетаскивания проёма (`OpeningDragWalls`), контекст размеров проёма, создание лестниц перетаскиванием и через диалог, группа декора (`styleDecorSelection`), LED (`placement`), толщины (`wallThicknessSelection`, `wallThickHoverHalfUnits`), TV (`resizeTv`), ширина секций окна (`validOpeningSectionWidth`). На серверной стороне сверены `scale_extras._legacy_style` и схема `DECOR_SCHEMA`.\n\n## Разбор решения\n\n### Эквивалентность на v1 и где поведение меняется намеренно\n\nПочти все замены численно тождественны при `cellCm = 1` и `gridPitch = GRID_PITCH = RENDER_UNITS_PER_CM`. Примеры: `wallThickHoverHalfUnits` с нулевой толщиной (`GRID_PITCH*7.5` = `renderLengthFromCm(7.5)`), `wallNodeRadius`, отступ предпросмотра проёма (10 единиц = `renderLengthFromCm(2.4)`), `stairMinN`, `resizeTv` (`GRID_N*cellCm` = 240). Намеренное изменение одно: в `patchDecorProperties` убран `snapToGrid` для размеров прямоугольника и эллипса и для вектора линии. Минимумы сохранены в физическом виде: `physical < 1` и `planLengthFromCm(1)`. Это прямо следует из требования «Числовой ввод остаётся точным». Тесты зафиксировали это поведение: `w = 121/240`, длина линии 123 см при угле 45°.\n\nОснование: src/editors/properties/transforms.ts (diff: удалены `snapToGrid` и `cmPerNorm`); src/grid-scale.ts; src/opening-drag-preview.ts:157; test/properties-transforms.test.mjs ('#931 rect numeric size is exact', 'numeric line length and angle preserve the exact vector')\n\n### Граница редактор/View\n\nГраница проведена разумно. Редакторы стали жёстко каноническими, а пути View сохраняют свой базис. `iso-scene-geometry` передаёт `gridPitch / cellCm` в новый параметр `buildOpeningDimensionContext`. `_decorWidthUnits` и `_decorTextUnits` в карточке по-прежнему умножают на `_sceneUnitsPerCm`. PDF декодирует сохранённый `width` через `built.unitsPerCm`. В View остаются `_cellCm` (`led-strip-runtime`, `stairs-view`, `roof-windows`, `render/opening-symbol`). Это соответствует ТЗ («согласовать удаление общего свойства карточки с подзадачей View») и комментарию о границе с #1855. Модель «редактор работает только с v1» опирается на версионное восстановление: при несовпадении сборки карточки и бэкенда работает recovery, сервер мигрирует данные до v1. Клиентского запрета редактировать пространство без `coordinate_version:1` нет, но это предпосылка, принятая ещё в #1849/#1851, а не новый риск этой задачи.\n\nОснование: src/iso-scene-geometry.ts:462-472; src/houseplan-card.ts:11787-11813, 11037-11045; src/view-coordinate-basis.ts:46-51; src/version-recovery-card.ts:165; docs/CONFIG-COMPATIBILITY.md:390-394\n\n### Сохранённый `width` декора\n\nСерверная миграция координат (`scale_extras._legacy_style`) удаляет `width` и записывает `width_cm` с учётом исходного `old_cm`. Значения вне 0.1..30 не урезаются, а останавливают миграцию (`ValueError`). Поэтому на v1 `width` штатно не встречается, и декодировать его как длину канонической сцены корректно. При этом схема по-прежнему принимает `width`, а логика чтения теперь продублирована в трёх местах: `decorStrokeCm` (см), `HouseplanCard._decorWidthUnits` (единицы сцены) и `pdf-scene` (свой базис). Переменная переименована из `legacy` в `retained`, и строки из `geometry.ts` выпали из построчного инвентаря совместимости. Запись каталога `decor-width` по-прежнему ссылается на `decorStrokeCm`, так что ветка не потеряна, но построчное отслеживание для неё ослабло.\n\nОснование: custom_components/houseplan/core/scale_extras.py:48-56, 85; custom_components/houseplan/core/validation.py:1852-1853; src/editors/decor/geometry.ts:74-83; src/houseplan-card.ts:11787-11792; src/pdf/pdf-scene.ts:505-508; scripts/config-compatibility-catalog.mjs:108\n\n### Панель свойств и устройство\n\nЗапись координаты устройства теперь не зависит от проекции сцены: `[field]: planLengthFromCm(value)`. Отображение в `propertiesCatalog` использует тот же множитель `CM_PER_PLAN_UNIT`, так что показ и запись симметричны. Проверка ширины секций окна (`validOpeningSectionWidth`) и попадание по стене (`planHit`) переведены на фиксированные преобразования. Кэш `dimensionContext` по ключу `space|cfgEpoch` остаётся корректным, потому что масштаб больше не входит во входные данные.\n\nОснование: src/editors/properties/editor.ts:331, 431, 621, 700; src/editors/properties/catalog.ts:116, 303-305; demo/smoke_properties_panel.mjs (шаг 10 см, ввод x=123 → 123/240)\n\n### Остаточные литералы старого параметра\n\nВ runtime и редакторе лестниц `cellCm` передаётся литералом 1 в общие функции View: `openingVisibleMetrics({cellCm: 1})`, `cachedStairRenderGeometry(stair, 1)`, `stairStyleVars(stair, 1, RENDER_UNITS_PER_CM, …)`. Старая единица не выбирается: значение фиксировано и совпадает с тем, что View получает на v1, поэтому кэш лестниц общий. Это не нарушает требование «отсутствует выбор старой единицы». Но сигнатуры этих функций по-прежнему несут параметр, который окончательно уберут в задаче View.\n\nОснование: src/houseplan-editor-runtime.ts:6336, 11222, 11346; src/stairs-editor.ts:635, 652, 664, 700\n\n### Покрытие приёмки тестами\n\nЮнит-тесты переписаны под фиксированный кадр: transforms, decor-geometry (#1842, #1844, точные 123 см и 17,5 см при шаге 10 см, шаги 10/0,1/2,54), stairs и opening. Смоуки перевели фикстуры на `coordinate_version:1` с масштабом ×5 и проверяют точный ввод 123 см при шаге 10 см, ширину проёма, размеры декора и изображения, лестницы с Undo/Redo, проём с Undo/Redo. Квитанция S6 (run 50590654929) — passed. Из снимка не видно, какие именно адресные проверки в неё вошли, в том числе запускались ли изменённые браузерные смоуки. Отдельного теста на «привязку к цели 123 см при шаге 10 см» и на шаг 5 мм в diff я не нашёл, видимо они остались от #1851/#1844. Это ограничение проверки, а не дефект.\n\nОснование: test/properties-transforms.test.mjs; test/decor-geometry.test.mjs:55-117; demo/smoke_properties_panel.mjs; demo/smoke_stairs.mjs; demo/smoke_opening_drag.mjs; receipts[0]\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Свести чтение сохранённого `width` декора в одну функцию с явным базисом, например `decorStrokeCm(shape, fallback, unitsPerCm = RENDER_UNITS_PER_CM)`. Через неё выражаются `HouseplanCard._decorWidthUnits` (как `cm * _sceneUnitsPerCm`, сохранённый `width` возвращается без пересчёта) и ветка в `pdf/pdf-scene.ts:505-508`. Выгода: одно место для ветки `decor-width`, которое сейчас размазано по трём файлам с разными именами переменных (`retained` и `legacyWidth`). Заодно в построчный инвентарь совместимости вернётся точка чтения в `geometry.ts`. Цена — несколько строк и правка двух вызовов.\n- Литерал `renderLengthFromCm(2.4)` в `src/opening-drag-preview.ts:157` на самом деле означает прежние 10 единиц сцены, а «2,4 см» выглядит как физическое требование. Стоит либо вернуть именованную константу в единицах сцены, либо добавить короткий комментарий о происхождении значения. Иначе следующий редактор может «округлить» его как физическую величину.\n- Литералы `cellCm: 1` и `cachedStairRenderGeometry(stair, 1)` / `stairStyleVars(stair, 1, …)` стоит вынести в одну именованную константу канонической единицы, например `CANONICAL_CELL_CM` рядом с `physical-coordinates`. Так при удалении параметра в задаче View все места легко найти поиском, а читатель не примет `1` за случайное значение.\n\n## Границы анализа\n\nСборку, тесты и Validate я не запускал. Опирался на квитанцию S6 `20261220T062326372-15db0c24` (run 50590654929, passed). Какие именно адресные проверки в неё вошли, из снимка не видно. Полный diff `src/houseplan-editor-runtime.ts` (около 74 тыс. символов) инструмент не отдал. Runtime разобран по головной версии: поиск `_cellCm`, `_sceneUnitsPerCm`, `cellCm` и `RENDER_UNITS_PER_CM`, чтение `_openBackdropDialog`/`_saveBackdropDialog` и `_openingAt`, плюс исключения в `coordinate-unit-exceptions.json`. Значит, не каждая построчная замена в runtime сверена с базовой версией. Diff остальных исходников изучен напрямую: decor/geometry, group-edit, properties/*, decor-image-editor, furniture, stairs-box, stairs-editor, grid-scale, opening-drag-preview, opening-dimensions, opening-features, iso-scene-geometry, pdf-scene, led-strip-editor, tv-size, wall-thickness-selection, houseplan-card. Diff `furniture-placement`, `furniture-wall-surface`, `lab-model-editor`, `wall-node-card-adapter`, `wall-side-dimension-editor`, `opening-dialog-model`, `selection.ts` и усечённая часть inventory/exceptions подробно не читались. Серверная миграция `width` → `width_cm` сверена по `scale_extras.py` и `validation.py`. Предпосылка «редактор работает только с пространствами v1» принята как установленная в #1849/#1851 и в механизме version-recovery, отдельно не проверялась.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 9ab2225d966bd9f2281846d131d28219a99816a7 → e30788086a868ebc8b122237c615ae62875fccac\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-20T06:38:12.219Z",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1854,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1854",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "artifactId": 17352475794,
-        "runId": 50591634398,
-        "runAttempt": 1,
-        "completedAt": "2026-12-20T06:38:17Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50591634398",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "9ab2225d966bd9f2281846d131d28219a99816a7"
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -8623,19 +8440,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1854,
-    "worker": "finish",
-    "token": "1077:finish:a211ad4c-0832-4525-b6bb-4a26fcf25ffb:finish:1:admit",
-    "fence": 1077,
-    "materialSha": "e30788086a868ebc8b122237c615ae62875fccac",
-    "expectedBase": "9ab2225d966bd9f2281846d131d28219a99816a7",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797748308247,
-    "expiresAt": 1797752321948,
-    "patchId": "0badd98af4794d7119bd75f4c44e802659175fde",
-    "reviewRequest": "review:1854:1:0badd98af4794d7119bd75f4c44e802659175fde:9ab2225d966bd9f2281846d131d28219a99816a7"
-  },
+  "active": null,
   "events": {
     "github:50586237175:1:label:spec-request": {
       "digest": "231ddbdb744831e1a18069d3c2db1e1288c3964f1659f498fbdf01e25951ed45",
@@ -8656,46 +8461,6 @@
     "github:50586794375:1:completions:report:783c7b4837ca14b8184811deda40eb768f58e2cae671dfd7d75821898ffc027a": {
       "digest": "b919269380eedad819dc69f489c125dc223d66170aaef4a27818db57a04c142f",
       "issue": 1856
-    },
-    "finish:a211ad4c-0832-4525-b6bb-4a26fcf25ffb:finish:2:synchronized": {
-      "digest": "057db8c4affcb07d4f490a44abd89aa48a285af2d60836654c8553e171f03ffa",
-      "issue": 1854
-    },
-    "finish:a211ad4c-0832-4525-b6bb-4a26fcf25ffb:finish:3:s6-label": {
-      "digest": "fbb673fc296ed33dab23fe655066e273347f228dc7dc59eb8483810d2623e69b",
-      "issue": 1854
-    },
-    "finish:a211ad4c-0832-4525-b6bb-4a26fcf25ffb:finish:4:review-requested": {
-      "digest": "907015c62de0decf0a45a54db9948d3b9dc346c2f4e57cf7c4f4ba1f5caba04f",
-      "issue": 1854
-    },
-    "github:50591601698:1:tick:0:review-retry": {
-      "digest": "df8b413cc24eb3d5e120f9a6e109617c771c347c3b5ed3b02b16c5fabbc47c7b",
-      "issue": 1854
-    },
-    "github:50591601698:1:completions:message:1c4d3ec6f1399f2b07d22eff345999252a5dabc6af7cc33f2722220caeebfcc4": {
-      "digest": "e9f41280851c24a1771192de0b2bcf394b56134e48f674d96b8e15ffb05385ab",
-      "issue": 1854
-    },
-    "github:50591601698:1:completions:message:85458f163eeb1ee7c0d6f7a4b6bfb07aef0b92ed9e910fb50fcae724174d8c05": {
-      "digest": "758a6ceaca3db7e54c06e8e4de59a80a25e5de41a19182064aadddc349954a53",
-      "issue": 1854
-    },
-    "github:50591601698:1:completions:message:3c9d081bba36f0491f75167d4655b696b76433c2b8b8186a311d28dddd68a98b": {
-      "digest": "5b6d821837824b35cbdea60958e496cc1fd66cdc085bc51867061716e2cea706",
-      "issue": 1854
-    },
-    "github:50591601698:1:completions:message:3f0c94e97c36be1788047f9534849386b24ea5ee020a4f45d68ea51bcf451478": {
-      "digest": "40cbe851a0d38327b1398a3ce8a34cbc6169494a108689f1332748f6af414068",
-      "issue": 1854
-    },
-    "github:50592156998:1:tick:0:review-presentation": {
-      "digest": "37077877744da0294f4e94e46d5c544230b7df83e513fa481542fe68c2923a8a",
-      "issue": 1854
-    },
-    "github:50592156998:1:tick:0:review-complete": {
-      "digest": "793cceafc5d05005aac21359dd35998afcbe53ec592d54c4ae2e1699a78989ac",
-      "issue": 1854
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -8723,66 +8488,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:a211ad4c-0832-4525-b6bb-4a26fcf25ffb": {
-      "digest": "2b3cc666db791c725b8d77839b48f4b8308f45423f4b87f9b53d69522419e570",
-      "issue": 1854,
-      "message": {
-        "kind": "queued",
-        "issue": 1854,
-        "at": 1797748303895,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "e30788086a868ebc8b122237c615ae62875fccac",
-        "delivered": true
-      }
-    },
-    "finish:a211ad4c-0832-4525-b6bb-4a26fcf25ffb:finish:1:admit": {
-      "digest": "ff6d741c83fd249d6d1eb013547b4ece5871c92f3771f1f600a942cdf848bab1",
-      "issue": 1854,
-      "message": {
-        "kind": "admitted",
-        "issue": 1854,
-        "at": 1797748308247,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "e30788086a868ebc8b122237c615ae62875fccac",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:a211ad4c-0832-4525-b6bb-4a26fcf25ffb:finish:3:s6-complete": {
-      "digest": "b70701a5d1eb84bcb96e228d7b47a22d0ae06f11a72df27b4b2a1e410712f5ff",
-      "issue": 1854,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1854,
-        "at": 1797748325497,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "e30788086a868ebc8b122237c615ae62875fccac",
-        "phase": "review",
-        "evidence": {
-          "id": "20261220T062326372-15db0c24",
-          "requestId": "s6:1854:34cbe1d117be637158206f7f893444ea",
-          "runId": 50590654929,
-          "materialSha": "e30788086a868ebc8b122237c615ae62875fccac",
-          "status": "passed",
-          "finishedAt": "2026-12-20T06:31:26.220Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50590654929",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
