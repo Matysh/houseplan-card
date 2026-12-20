@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 45958,
+  "revision": 45959,
   "nextTicket": 1074,
   "nextFence": 1074,
   "tasks": {
@@ -7539,15 +7539,6 @@
         "confirmed": true
       }
     },
-    "1207": {
-      "requestId": "spec:1207:433f8517abcb230b200708cc09b9b5d22ee333a2b8882cb48fed6b61d7faa4e3",
-      "contextDigest": "433f8517abcb230b200708cc09b9b5d22ee333a2b8882cb48fed6b61d7faa4e3",
-      "base": "efa1b130fc69da8277de8bb013b08ea65b581010",
-      "round": 2,
-      "status": "accepted",
-      "updatedAt": 1793616810766,
-      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/41432045581"
-    },
     "1216": {
       "requestId": "spec:1216:fda2aafebc4659323679647adb9fa4b14dca6055bb6dd321cda42d328845f8e8",
       "contextDigest": "fda2aafebc4659323679647adb9fa4b14dca6055bb6dd321cda42d328845f8e8",
@@ -8408,25 +8399,6 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
-    },
-    "spec:1856:spec:1856:1dff654877ef60cb69552b77c3896237f7d6625d978d96b7301bfe2432a80d6a": {
-      "issue": 1856,
-      "kind": "spec",
-      "requestId": "spec:1856:1dff654877ef60cb69552b77c3896237f7d6625d978d96b7301bfe2432a80d6a",
-      "materialSha": "a217d0f32d72f92fab6576196447856fb4568dfa",
-      "expectedBase": "a217d0f32d72f92fab6576196447856fb4568dfa",
-      "patchId": "1dff654877ef60cb69552b77c3896237f7d6625d978d96b7301bfe2432a80d6a",
-      "status": "pending",
-      "presentation": {
-        "round": 1,
-        "occurredAt": "2026-12-20T05:30:56.314Z",
-        "transition": {
-          "from": "S4-spec-review",
-          "to": "S5-ready",
-          "confirmed": true
-        }
-      },
-      "runId": 50586340144
     }
   },
   "waiting": [],
@@ -8486,6 +8458,10 @@
     },
     "github:50586794375:1:spec:1856:spec-label": {
       "digest": "10cf975f734dac20e562d3eb1c1516dd6e534aed12118ba11cd4606258857cb6",
+      "issue": 1856
+    },
+    "github:50586794375:1:completions:report:783c7b4837ca14b8184811deda40eb768f58e2cae671dfd7d75821898ffc027a": {
+      "digest": "b919269380eedad819dc69f489c125dc223d66170aaef4a27818db57a04c142f",
       "issue": 1856
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
