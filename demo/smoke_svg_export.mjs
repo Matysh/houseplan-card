@@ -11,7 +11,8 @@ const { page, browser } = await launchColdView({ width: 1000, height: 800 }, 1, 
 const downloads = []; page.on('download', item => downloads.push(item));
 const output = process.env.HP_SVG_EVIDENCE_DIR;
 if (output) mkdirSync(output, { recursive: true });
-const poly = [[0.12, 0.12], [0.85, 0.12], [0.85, 0.82], [0.12, 0.82]];
+// Match the old demo's 5 cm grid in the current physical coordinate system.
+const poly = [[0.6, 0.6], [4.25, 0.6], [4.25, 4.1], [0.6, 4.1]];
 const segments = poly.map((a, i) => ({ id: `svg-wall-${i}`, a, b: poly[(i + 1) % poly.length], cm: 18 }));
 await page.evaluate(async ({ poly, segments, walls }) => {
   await window.__hpTest.setServerConfig(cfg => {
@@ -29,19 +30,19 @@ await page.evaluate(async () => {
   window.__addRegistryEntity('camera.svg_map', null, 'idle');
   await window.__hpTest.setServerConfig(cfg => {
     const s = cfg.spaces[0];
-    s.led_strips = [{ id: 'svg-led', marker: 'd_light1', points: [[.2, .2], [.75, .2], [.75, .7]] }];
+    s.led_strips = [{ id: 'svg-led', marker: 'd_light1', points: [[1, 1], [3.75, 1], [3.75, 3.5]] }];
     cfg.markers.push({ id: 'e_svg_robot', binding: 'entity:vacuum.svg_robot', space: s.id,
       vacuum: { source: 'camera.svg_map', trail_mode: 'always', map_routes: [{ id: 'svg-map', source: 'camera.svg_map',
-        map_id: 'm1', space: s.id, calibration: [1, 0, 0, 0, 1, 0] }] } });
+        map_id: 'm1', space: s.id, calibration: [5, 0, 0, 0, 5, 0] }] } });
     cfg.markers.push({ id: 'e_svg_radar', binding: 'virtual', space: s.id, radar: {
       version: 1, enabled: true, profile: 'cartesian_v1', room_id: 'svg-room',
       sources: { slots: [{ id: 'target_1', x_entity: 'sensor.svg_x', y_entity: 'sensor.svg_y', unit: 'cm' }] },
-      mount: { installation_id: 'svg', x: .5, y: .5, heading_deg: 0 },
-      calibration: { method: 'manual', mirror: false, cell_cm: 5 },
+      mount: { installation_id: 'svg', x: 2.5, y: 2.5, heading_deg: 0 },
+      calibration: { method: 'manual', mirror: false, cell_cm: 1 },
     } });
     cfg.settings.radar = { version: 1 }; return cfg;
   });
-  await window.__hpTest.setLayout(layout => ({ ...layout, e_svg_robot: { s: 'f1', x: .1, y: .1 }, e_svg_radar: { s: 'f1', x: .5, y: .5 } }));
+  await window.__hpTest.setLayout(layout => ({ ...layout, e_svg_robot: { s: 'f1', x: .5, y: .5 }, e_svg_radar: { s: 'f1', x: 2.5, y: 2.5 } }));
   const old = window.__card, base = old.hass.callWS.bind(old.hass);
   const card = document.createElement('houseplan-card'); card.setConfig({ type: 'custom:houseplan-card', language: 'en' });
   card.hass = { ...old.hass, states: { ...old.hass.states,
@@ -160,10 +161,10 @@ for (const iso of [false, true]) {
   });
   check(`live-zoom-ui-has-native-bounds-${iso}`, !zoomUi.visible
     || (zoomUi.width > 0 && zoomUi.height > 0 && /^\d+%$/.test(zoomUi.text)));
-  // SVG exports the plan, not floating UI. Hide only the actual badge during
-  // this screenshot so geometry underneath is still compared at the same pixels.
+  // SVG exports the plan, not floating UI or the HA room navigation action.
+  // Keep the room name itself and compare its full ink along with the plan.
   const original = await page.locator('houseplan-card .stage').screenshot({
-    style: '.zoombadge { visibility:hidden !important; }',
+    style: '.zoombadge { visibility:hidden !important; } .rlgo { display:none !important; }',
   });
   await open(); await selectSvg(); await field('svg-devices').check();
   check(`3d-flat-svg-hint-${iso}`, await dialog.locator('[data-hp-svg-from-3d]').count(), iso ? 1 : 0);

@@ -8,6 +8,10 @@ const { page, browser } = await launch();
 const result = await page.evaluate(async () => {
   const out = {};
   const card = window.__card;
+  const scale=5; // physical source projection, not a change to the expected centimetres
+  const point=xy=>xy.map(value=>value*scale);
+  const physicalRoom=room=>({...room,poly:room.poly.map(point)});
+  const physicalPartition=p=>({...p,a:point(p.a),b:point(p.b)});
   const root = () => card.renderRoot;
   const space = () => card._serverCfg.spaces.find((item) => item.id === 'f1');
   const frame = () => new Promise((resolve) =>
@@ -38,26 +42,35 @@ const result = await page.evaluate(async () => {
   const wall = (_id, a, b, cm) => ({ key: fixtureWallKey(a, b), a, b, cm });
   const roomWalls = (room, values = [20, 20, 20, 20]) => room.poly.map((a, index) =>
     wall(`${room.id}-${index}`, a, room.poly[(index + 1) % room.poly.length], values[index]));
+  const dimensionLabels = () => {
+    const listed = new Map([...root().querySelectorAll('[data-hp="dimension-list"] [data-interval]')]
+      .map(row => [row.getAttribute('data-interval'), row.textContent.trim()]));
+    return [...root().querySelectorAll('[data-role="opening-gap"]')].map(element => {
+      const ink = element.querySelector('text')?.textContent.trim();
+      const entry = listed.get(element.getAttribute('data-interval'));
+      // When the rail does not have room for the label, the same interval
+      // must have a matching visible numbered row with the physical value.
+      const text = /^\[\d+\]$/.test(ink) ? (entry?.startsWith(`${ink} `) ? entry.slice(ink.length + 1) : null) : ink;
+      return { text, source: element.getAttribute('data-reference-source'), room: element.getAttribute('data-room') };
+    });
+  };
   const snapshot = () => ({
-    labels: [...root().querySelectorAll('[data-role="opening-gap"]')].map((element) => ({
-      text: element.querySelector('text')?.textContent.trim(),
-      source: element.getAttribute('data-reference-source'),
-      room: element.getAttribute('data-room'),
-    })),
+    labels: dimensionLabels(),
     groups: root().querySelectorAll('[data-role="opening-gap"]').length,
     lines: root().querySelectorAll('[data-role="opening-gap"] [data-hp="dimension-rail"] line').length,
     ticks: root().querySelectorAll('[data-role="opening-gap"] [data-hp="dimension-witnesses"] line').length / 2,
     inert: root().querySelector('[data-role="opening-gap"]')?.getAttribute('pointer-events') === 'none'
       && root().querySelector('[data-hp="wall-side-dimensions"] svg')?.getAttribute('aria-hidden') === 'true',
     geometry: card._opMeasureView?.labels.map((label) => label.dimension && ({
-      distance: label.dimension.distance,
-      from: label.dimension.from,
-      to: label.dimension.to,
+      // Express independent probe coordinates back in authored scene units.
+      distance: label.dimension.distance/scale,
+      from: label.dimension.from.map(value=>value/scale),
+      to: label.dimension.to.map(value=>value/scale),
       roomId: label.dimension.roomId || null,
       source: label.dimension.source,
     })).filter(Boolean) || [],
   });
-  const activate = async (point) => {
+  const activate = async (target) => {
     await window.__hpTest.setMode('plan');
     // Entering Plan owns an asynchronous editor-chrome transition which may
     // clear transient hover state at completion. Arm the placement tool only
@@ -65,7 +78,7 @@ const result = await page.evaluate(async () => {
     // state sequence as a user and as fast local runs.
     await settle();
     card._activateOpeningPlacement('door');
-    card._cursorPt = point;
+    card._cursorPt = point(target);
     await settle();
     return snapshot();
   };
@@ -73,11 +86,11 @@ const result = await page.evaluate(async () => {
   // One room: axis 400u, opening 75u, adjacent 20 cm walls = half-depth
   // 8.333u. Each inner shoulder is 154.167u = 185 cm = 1.85 m.
   {
-    const room = { id: 'single', name: 'Single', poly: [
+    const room = physicalRoom({ id: 'single', name: 'Single', poly: [
       [0.1, 0.2], [0.5, 0.2], [0.5, 0.5], [0.1, 0.5],
-    ] };
+    ] });
     const sp = space();
-    sp.cell_cm = 5;
+    sp.view_box=[0,0,scale,scale];
     sp.rooms = [room];
     sp.walls = roomWalls(room);
     sp.partitions = [];
@@ -95,7 +108,7 @@ const result = await page.evaluate(async () => {
       && first.geometry.every((item) => Math.abs(item.from[1] - 208.3333333333) < 1e-5)
       && first.inert;
 
-    card._cursorPt = [350, 200];
+    card._cursorPt = point([350,200]);
     await settle();
     const moved = snapshot();
     out.contextReused = card._openingDimensionContextCache?.value === staticContext;
@@ -104,16 +117,16 @@ const result = await page.evaluate(async () => {
       && moved.geometry.some((item) => Math.abs(item.distance - 204.1666666667) < 1e-5);
 
     // Center magnet is still the existing axial guide and Shift cannot opt out.
-    card._cursorPt = [300.2, 200];
+    card._cursorPt = point([300.2,200]);
     await settle();
     const preview = root().querySelector('.opening-preview');
     const translate = /translate\(\s*([-+\d.eE]+)/.exec(preview?.getAttribute('transform') || '');
     out.centerMagnet = root().querySelectorAll('.opcentertick').length === 1
-      && Math.abs(Number(translate?.[1]) - 300) < 1e-6;
+      && Math.abs(Number(translate?.[1])/scale - 300) < 1e-6;
 
     // Click consumes the same candidate and clears every transient guide.
     const expected = card._openingHoverCandidate;
-    card._openingClick([300.2, 200]);
+    card._openingClick(point([300.2,200]));
     await settle();
     out.clickKeepsCandidate = !!expected && !!card._openingDialog
       && Math.abs(card._openingDialog.x - expected.x) < 1e-6
@@ -125,12 +138,12 @@ const result = await page.evaluate(async () => {
   // Shared wall: room A has 20 cm adjacent walls; B has 40/60 cm at its two
   // ends. Four physical values are resolved and rendered on opposite faces.
   {
-    const a = { id: 'a', name: 'A', poly: [
+    const a = physicalRoom({ id: 'a', name: 'A', poly: [
       [0.1, 0.1], [0.5, 0.1], [0.5, 0.5], [0.1, 0.5],
-    ] };
-    const b = { id: 'b', name: 'B', poly: [
+    ] });
+    const b = physicalRoom({ id: 'b', name: 'B', poly: [
       [0.5, 0.1], [0.9, 0.1], [0.9, 0.5], [0.5, 0.5],
-    ] };
+    ] });
     const sp = space();
     sp.rooms = [a, b];
     sp.walls = [...roomWalls(a), ...roomWalls(b, [40, 20, 60, 20])];
@@ -154,16 +167,16 @@ const result = await page.evaluate(async () => {
   // Independent host: right T-wall centre is x=450, depth=40 cm = 33.333u,
   // so the physical near face is x=433.333 and the right value is 1.15 m.
   {
-    const farRoom = { id: 'far', name: 'Far', poly: [
+    const farRoom = physicalRoom({ id: 'far', name: 'Far', poly: [
       [0.05, 0.05], [0.15, 0.05], [0.15, 0.15], [0.05, 0.15],
-    ] };
+    ] });
     const sp = space();
     sp.rooms = [farRoom];
     sp.walls = roomWalls(farRoom);
     sp.partitions = [
       { id: 'host', a: [0.1, 0.7], b: [0.5, 0.7], cm: 20 },
       { id: 'cross', a: [0.45, 0.6], b: [0.45, 0.8], cm: 40 },
-    ];
+    ].map(physicalPartition);
     sp.openings = [];
     card._cfgEpoch++;
     const independent = await activate([300, 700]);
