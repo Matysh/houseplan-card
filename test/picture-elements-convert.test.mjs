@@ -86,6 +86,10 @@ test('#1853 Picture uses a nominal square side, or a chosen physical size, witho
     .map((item, index) => [item, [0.31125, 0.705][index]]))
     assert.ok(Math.abs(actual - expected) < 1e-8);
   assert.throws(() => convertPicture(source, { ...measured, longSideCm: -1 }), e => e.code === 'scale_invalid');
+  for (const longSideCm of [2.39, 24001])
+    assert.throws(() => convertPicture(source, { ...measured, longSideCm }), e => e.code === 'picture_length_unsupported');
+  assert.match(TEXT.en['code.picture_length_unsupported'], /longer image side/);
+  assert.match(TEXT.ru['code.picture_length_unsupported'], /длинной стороны/);
 });
 
 test('#1022 element kinds: icons become devices, badges carry the value, labels become live text', () => {

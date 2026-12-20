@@ -4,8 +4,8 @@
  * The source carries a background image and elements placed by CSS
  * percentages of that image. There is no geometry, scale or Area: the result is
  * the backdrop (a reference, as for Easy Floorplan) plus devices and live text
- * at the same points. Rooms, walls and the scale are drawn afterwards in the
- * editor, exactly as when a plan starts from an image.
+ * at the same points. An optional measurement sets their scale before
+ * conversion. Rooms and walls are drawn later in House Plan.
  *
  * Percentages are relative to the image box, so the converter needs the image
  * aspect ratio: the caller passes the natural size in pixels (measured
@@ -211,7 +211,7 @@ export function convertPicture(text, options = {}) {
   if (lights) notes.push({ code: 'picture_lights_hint', count: lights });
   const space = { id: spaceId, title, view_box: frame.viewBox(),
     rooms: [], walls: [], partitions: [], openings: [], decor, settings: { glow_enabled: true },
-    ...backgroundFields({ width: canvas.width, height: canvas.height }, floor, frame, notes) };
+    ...backgroundFields({ width: canvas.width, height: canvas.height }, floor, frame, notes, 'picture_length_unsupported') };
   const converted = modernDocument(space, { markers, layout, now: options.now, toolVersion });
   notes.push(...converted.notes);
   Object.assign(record_, { spaceId, rooms: 0, walls: 0, openings: 0, devices: markers.length, decor: decor.length });

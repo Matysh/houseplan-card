@@ -19,6 +19,9 @@ export async function exercisePictureConverter(page, root) {
   await page.locator('#convert-paste').click();
   await page.locator('#result').waitFor({ state: 'visible' });
   assert.match(await page.locator('.stats').innerText(), /11 devices.*2 decor/);
+  assert.match(await page.locator('#paste-instructions').innerText(), /real size.*before converting/);
+  assert.doesNotMatch(await page.locator('#paste-instructions, #shared-notes').allTextContents().then(lines => lines.join(' ')),
+    /scale (?:are|is) (?:drawn|set) (?:in the .* editor|after import)|set the scale in the editor/i);
   assert.match(await page.locator('#shared-notes').innerText(), /transferred 8, partial 5, skipped 5/);
   assert.match(await page.locator('#levels').innerText(), /element_image_skipped; #8/);
   assert.match(await page.locator('#levels').innerText(), /action_fallback_info; #6/);
@@ -80,6 +83,9 @@ export async function exercisePictureConverter(page, root) {
     buffer: Buffer.from(JSON.stringify(readPicture(source))) });
   await page.locator('#result').waitFor({ state: 'visible' });
   assert.match(await page.locator('#shared-notes').innerText(), /перенесено 8, частично 5, пропущено 5/);
+  assert.match(await page.locator('#paste-instructions').innerText(), /реальный размер.*до конвертации/);
+  assert.doesNotMatch(await page.locator('#paste-instructions, #shared-notes').allTextContents().then(lines => lines.join(' ')),
+    /масштаб (?:зада[ёе]тся|зада[юу]тся) после импорта|задайте масштаб в редакторе|масштаб вы зададите в редакторе/i);
   await downloadDocument();
   await page.setViewportSize({ width: 360, height: 800 });
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

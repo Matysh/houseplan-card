@@ -67,7 +67,7 @@ export function furnitureDecor(source, context) {
   }];
 }
 
-export function backgroundFields(config, floor, frame, notes) {
+export function backgroundFields(config, floor, frame, notes, scaleError = 'easy_invalid_size') {
   if (!floor.image) return {};
   const url = safeImageReference(floor.image);
   if (!url) { notes.push({ code: 'image_reference_skipped', id: floor.id }); return {}; }
@@ -80,7 +80,7 @@ export function backgroundFields(config, floor, frame, notes) {
     plan_x: x - (1 - baseW) / 2, plan_y: y - (1 - baseH) / 2,
     plan_scale_x: frame.size(width) / baseW, plan_scale_y: frame.size(height) / baseH };
   if (![result.plan_scale_x, result.plan_scale_y].every(value => value >= 0.01 && value <= 100))
-    throw new EasyInputError('easy_invalid_size', 'background scale');
+    throw new EasyInputError(scaleError, 'background scale');
   notes.push({ code: 'image_external_reference', id: floor.id });
   if (floor.imageFit && floor.imageFit !== 'stretch') notes.push({ code: 'image_fit_stretch', id: floor.id });
   if (floor.imageOpacity !== undefined && numberAt(floor.imageOpacity, 'imageOpacity') !== 1)
