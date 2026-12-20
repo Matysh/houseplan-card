@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46067,
+  "revision": 46068,
   "nextTicket": 1077,
   "nextFence": 1077,
   "tasks": {
@@ -4862,44 +4862,6 @@
         "sourceSha": "2ad588085d8f31cdc7ea87c1d8950a4d76a5cd68"
       }
     },
-    "1753": {
-      "issue": 1753,
-      "branch": "codex/1753-floor-contact",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "d9d414d9a2292197f0d0f61a972863a7d167f2f9",
-      "mergedSha": "1a4058eb3d32703be4fe334fc034222f763cdcd9",
-      "mergedAt": 1796850325439,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": 23,
-          "cycleMilestone": 23
-        },
-        "milestoneTitle": "2.1.2",
-        "commentCurrent": true,
-        "commentDigest": "edbb4f17485bb9a8438d",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": 23
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "1a4058eb3d32703be4fe334fc034222f763cdcd9"
-      }
-    },
     "1754": {
       "issue": 1754,
       "branch": "issue/1754-release-return-c04e42715711",
@@ -7500,7 +7462,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "9ab2225d966bd9f2281846d131d28219a99816a7"
       }
     }
   },
@@ -8489,6 +8452,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:50589206641:1:1853": {
+      "digest": "0fa3399d1781356be98d6ea1f004aaf91494d076bed86c8d4791f1e9cffd2e17",
+      "issue": 1853,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1853,
+        "at": 1797746977939,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "9ab2225d966bd9f2281846d131d28219a99816a7"
       }
     }
   },
