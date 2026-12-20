@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 47249,
-  "nextTicket": 1100,
+  "revision": 47250,
+  "nextTicket": 1101,
   "nextFence": 1100,
   "tasks": {
     "934": {
@@ -7683,6 +7683,20 @@
       "status": "S6-in-progress",
       "readyAt": 1797775111215,
       "reviewEntry": 1
+    },
+    "1874": {
+      "issue": 1874,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1874-stable-interaction-fixtures",
+      "materialSha": "eb2d4a2b1ac93bc107fd2768d4857cf6e03082d9",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1100,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797775121282,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8630,7 +8644,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1874
+  ],
   "active": {
     "issue": 1873,
     "worker": "finish",
@@ -8697,6 +8713,19 @@
         "layer": "product",
         "materialSha": "c946e6e9af64bb1fffea3afd176d72f91e90636b",
         "phase": "sync"
+      }
+    },
+    "finish:f6f941e1-9831-4112-9167-6f1dab661380": {
+      "digest": "c4f2386508befd0c18208db724b0addb5337a2d75ea0e98def701293b178cd9b",
+      "issue": 1874,
+      "message": {
+        "kind": "queued",
+        "issue": 1874,
+        "at": 1797775121282,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "eb2d4a2b1ac93bc107fd2768d4857cf6e03082d9"
       }
     }
   },
