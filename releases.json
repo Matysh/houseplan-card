@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2587,
+  "revision": 2588,
   "active": "beta220b2-20261220",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -770055,14 +770055,14 @@
       "kind": "beta",
       "branch": "release/2.2.0-beta.2",
       "sourceSha": "d8dea62fab524ee5adfcacfc432026c61402c3f9",
-      "sha": "871667040643ff3b68f15f6c241ec2a2d73a4fd4",
+      "sha": "6865449c92dc89e84290f1bb9317fca7af61f390",
       "runner": null,
       "running": null,
       "status": "prepared",
       "membership": {
         "schema": 1,
         "tag": null,
-        "candidate": "871667040643ff3b68f15f6c241ec2a2d73a4fd4",
+        "candidate": "6865449c92dc89e84290f1bb9317fca7af61f390",
         "base": "c2c5542ada1de9ed2399acaf60001211bcfd0086",
         "issues": [
           {
@@ -770408,6 +770408,12 @@
         {
           "from": "ea00db2195e2e3f57b0a0ce0f84a4760e022a4f8",
           "to": "871667040643ff3b68f15f6c241ec2a2d73a4fd4",
+          "syncMode": "merge",
+          "status": "pending"
+        },
+        {
+          "from": "871667040643ff3b68f15f6c241ec2a2d73a4fd4",
+          "to": "6865449c92dc89e84290f1bb9317fca7af61f390",
           "syncMode": "merge",
           "status": "pending"
         }
@@ -778273,7 +778279,8 @@
     "ship-review:result:e7fafb24-3680-4672-a3bd-2f3b8de53acb": "b139c7d6b4129d860417095abc5083219db4783e2e7bf0db60ee467f4ddf71a5",
     "beta220b2-20261220:fixtures": "be1c9ca9c74b917b3852fa2e6c728edb696f18f77d89063bad9eacb98b6cf3e8",
     "beta220b2-20261220:approved-golden": "f7d618a9c4c19df363334855ffac421b8f33b0f9de8917bb96fe2dc7dee791a7",
-    "beta220b2-20261220:furniture-fixture": "30ff90790531214f7153c1e1ce5d43f0690104f22f467ecf9e75c738353d9d5f"
+    "beta220b2-20261220:furniture-fixture": "30ff90790531214f7153c1e1ce5d43f0690104f22f467ecf9e75c738353d9d5f",
+    "beta220b2-20261220:approved-furniture-frame": "94a65735ff3a9c7a230879feaeb3cbbb58a8b0fb8386f886d0cb84fdcb658cb2"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
