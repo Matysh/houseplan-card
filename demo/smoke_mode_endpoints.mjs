@@ -2,7 +2,9 @@
 import fs from 'node:fs';
 import { launch, checkAll, finish } from './serve.mjs';
 
-const { page, browser } = await launch({ width: 1280, height: 800 }, 2);
+// Keep the physical footprint of the original 5 cm-cell room/marker fixture.
+const { page, browser } = await launch({ width: 1280, height: 800 }, 2, [], {},
+  undefined, undefined, '/demo.html?large-coordinate-fixture');
 const results = {}, diagnostics = [];
 // Same stage policy as demo/golden/matrix.mjs, without accepting any new baseline.
 const threshold = { maxChannelDelta: 10, maxDiffRatio: .0005 };
