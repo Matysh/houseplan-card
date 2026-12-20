@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 
 requirePinnedBrowser();
 const { page, browser } = await launch({ width: 1200, height: 1000 });
+const legacyScale = 5; // Preserve enough physical room for two non-overlapping sofa positions.
 await page.emulateMedia({ reducedMotion: 'reduce' });
 const evidence = process.env.HP_PREVIEW_EVIDENCE || 'artifacts/decor-preview-1080';
 mkdirSync(evidence, { recursive: true });
@@ -21,7 +22,7 @@ const pointer = async (type, x, y) => {
   const c = window.__card, stage = c.renderRoot.querySelector('.stage');
     const ink = stage.querySelector('.decorlayer'), p = new DOMPoint(x, y).matrixTransform(ink.getScreenCTM());
     return { x: p.x, y: p.y };
-  }, { x, y });
+  }, { x: x * legacyScale, y: y * legacyScale });
   await page.mouse.move(p.x, p.y);
   if (type === 'pointerdown') await page.mouse.down();
   if (type === 'pointerup') await page.mouse.up();
@@ -56,19 +57,19 @@ const pixelDelta = (a, b, clip) => page.evaluate(async ({ a, b, clip }) => {
 }, { a: a.toString('base64'), b: b.toString('base64'), clip });
 
 try {
-  await page.evaluate(async () => {
+  await page.evaluate(async scale => {
     const c = window.__card;
     await window.__hpTest.setServerConfig(cfg => {
-      cfg.spaces = [{ id: 'preview', title: 'Preview', cell_cm: 5, view_box: [0,0,1,1], rooms: [], decor: [
-        { id: 'kept', kind: 'rect', x: .02, y: .02, w: .96, h: .96, color: '#00aa00', fill: false },
-      ] }, { id: 'other', title: 'Other', cell_cm: 5, rooms: [], decor: [] }]; cfg.markers = [];
+      cfg.spaces = [{ id: 'preview', title: 'Preview', coordinate_version: 1, view_box: [0,0,scale,scale], rooms: [], decor: [
+        { id: 'kept', kind: 'rect', x: .02*scale, y: .02*scale, w: .96*scale, h: .96*scale, color: '#00aa00', fill: false },
+      ] }, { id: 'other', title: 'Other', coordinate_version: 1, rooms: [], decor: [] }]; cfg.markers = [];
     });
     await window.__hpTest.switchSpace('preview');
     await window.__hpTest.setMode('decor');
     while (c._modeTransitionBusy || c._refitRaf || c._pendingRefitSize) await new Promise(requestAnimationFrame);
     c._decorStyle = { ...c._decorStyle, color: '#ff0000', opacity: 1, widthCm: 3 }; // private-ok: fixed high-contrast creation defaults isolate the stale-pixel oracle, not the unrelated colour editor.
     c.requestUpdate(); await c.updateComplete;
-  });
+  }, legacyScale);
   await armFurniture();
   await page.waitForFunction(() => { const c = window.__card;
     return !c._cameraTransition.active && !c._modeTransitionBusy && !c._refitRaf && !c._pendingRefitSize;

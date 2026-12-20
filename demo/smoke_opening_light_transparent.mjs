@@ -4,10 +4,11 @@ import { launch, checkAll, finish } from './serve.mjs';
 import { currentGraphFixture } from './helpers/graph-fixture.mjs';
 import { makeStaticWallOpeningsFixture } from './fixtures/static-wall-openings.mjs';
 import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 const authored=makeStaticWallOpeningsFixture();
 Object.assign(authored.spaces[0].openings.find(o=>o.id==='wall-door'),
   {contact:'binary_sensor.window',lock:'lock.front_door'});
-const fixture=currentGraphFixture(authored);
+const fixture=projectViewPlanPair(currentGraphFixture(authored), {}).config;
 const {page,browser}=await launch({width:1280,height:900});
 const results={};
 try {
@@ -41,7 +42,8 @@ try {
   results.propertiesCanEnable=true;
   const fresh=await page.evaluate(async id=>{const old=window.__card,snapshot=structuredClone(old._serverCfg),inherited=old.hass.callWS.bind(old.hass);
     const c=document.createElement('houseplan-card');c.setConfig({type:'custom:houseplan-card'});
-    c.hass={...old.hass,callWS:async msg=>msg.type==='houseplan/config/get'?{config:snapshot,rev:1,can_write:true}:inherited(msg)};
+    c.hass={...old.hass,callWS:async msg=>msg.type==='houseplan/config/get'
+      ?{config:snapshot,rev:1,can_write:true,coordinate_api:1}:inherited(msg)};
     old.replaceWith(c);window.__card=c;await c._ensureEditorRuntime();
     const start=performance.now();while(!c._loadOk||c._booting||c._bootSoft){if(performance.now()-start>10000)throw Error('fresh card did not load');await new Promise(r=>setTimeout(r,20));}
     c._setMode('plan');while(c._modeTransitionBusy)await new Promise(r=>requestAnimationFrame(r));await c.updateComplete;

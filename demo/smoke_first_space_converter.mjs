@@ -128,7 +128,7 @@ try {
   out.cancelRetainsEmptyHint = true;
   // Ordinary backend subscription inputs: a restored/created plan hides the hint;
   // deletion of the last space restores it, with no first-visit storage flag.
-  for (const spaces of [[{ id: 'restored', title: 'Restored', rooms: [] }], []]) {
+  for (const spaces of [[{ id: 'restored', title: 'Restored', coordinate_version: 1, rooms: [] }], []]) {
     await page.evaluate(spaces => {
       const f = window.firstSpaceFixture; f.config.spaces = spaces;
       let rev; do { rev = window.__pushServerConfig(f.config); } while (rev <= window.__card._cfgRev);

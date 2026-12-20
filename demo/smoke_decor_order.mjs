@@ -65,7 +65,7 @@ try {
       return message.type==='houseplan/config/get'?{...result,can_write:window.__orderCanWrite,decor_assets_api:1}:result;
     }};
     await window.__hpTest.setServerConfig(cfg => {
-      cfg.spaces = [{ id:'order', title:'Decor order', view_box:[0,0,1,1], cell_cm:5, rooms:[], decor:[
+      cfg.spaces = [{ id:'order', title:'Decor order', view_box:[0,0,1,1], coordinate_version:1, rooms:[], decor:[
         { id:'red',kind:'rect',x:.1,y:.1,w:.3,h:.2,fill:true,fill_color:'#ff0000',fill_opacity:1,color:'#ff0000' },
         { id:'green',kind:'rect',x:.24,y:.19,w:.15,h:.13,fill:true,fill_color:'#00ff00',fill_opacity:1,color:'#00ff00' },
         { id:'blue',kind:'rect',x:.2,y:.15,w:.3,h:.2,fill:true,fill_color:'#0000ff',fill_opacity:1,color:'#0000ff' },
@@ -74,7 +74,7 @@ try {
         { id:'text',kind:'text',x:.3,y:.65,text:'Decor',size_cm:35 },
         { id:'furniture',kind:'furniture',x:.6,y:.4,w:.2,h:.15,symbol:'sofa' },
         { id:'image',kind:'image',x:.65,y:.7,w:.15,h:.1,asset_id:'a'.repeat(64),flip_h:true,opacity:.8 },
-      ] }, { id:'other',title:'Other',rooms:[],decor:[] }];
+      ] }, { id:'other',title:'Other',coordinate_version:1,rooms:[],decor:[] }];
       cfg.markers=[]; return cfg;
     });
     await window.__hpTest.switchSpace('order');

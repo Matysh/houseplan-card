@@ -25,7 +25,8 @@ export async function mountFirstSpace(page, options = {}) {
       fixture.calls.push(structuredClone(message));
       if (message.type === 'houseplan/config/get') {
         if (options.storage === false) throw new Error('Integration unavailable');
-        return { config: structuredClone(fixture.config), rev: fixture.rev, can_write: options.writer !== false };
+        return { config: structuredClone(fixture.config), rev: fixture.rev, can_write: options.writer !== false,
+          coordinate_api: 1 };
       }
       if (options.persistConfig && message.type === 'houseplan/config/set') {
         if (fixture.holdNextWrite) {
