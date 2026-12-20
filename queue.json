@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 48190,
-  "nextTicket": 1120,
+  "revision": 48191,
+  "nextTicket": 1121,
   "nextFence": 1120,
   "tasks": {
     "934": {
@@ -7973,6 +7973,20 @@
         "sourceSha": "ccb2edc46afbd25834036ba7ae84ad762ea6db00"
       }
     },
+    "1887": {
+      "issue": 1887,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1887-imported-room-geometry-witness",
+      "materialSha": "d1725ed5533c44bcb486a4ab2e6f8f2a9a9b68bc",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1120,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797784710605,
+      "reviewEntry": 1
+    },
     "1888": {
       "issue": 1888,
       "track": "show",
@@ -8967,7 +8981,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1887
+  ],
   "active": {
     "issue": 1888,
     "worker": "finish",
@@ -9094,6 +9110,19 @@
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
         "transitionConfirmed": true
+      }
+    },
+    "finish:1b1b63a6-038a-4d51-820b-3d87428405dd": {
+      "digest": "a232b5e7c2a6fa6d370728420722b3bfa2f932e7b041abac4d59446efc16fb06",
+      "issue": 1887,
+      "message": {
+        "kind": "queued",
+        "issue": 1887,
+        "at": 1797784710605,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "d1725ed5533c44bcb486a4ab2e6f8f2a9a9b68bc"
       }
     }
   },
