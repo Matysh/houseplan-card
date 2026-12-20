@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 46975,
-  "nextTicket": 1093,
+  "revision": 46976,
+  "nextTicket": 1094,
   "nextFence": 1093,
   "tasks": {
     "934": {
@@ -7495,6 +7495,23 @@
       "devBuild": {
         "status": "not-required"
       }
+    },
+    "1868": {
+      "issue": 1868,
+      "branch": "issue/1868-release-return-6865449c92dc",
+      "layer": "product",
+      "track": "show",
+      "ownerAssigned": false,
+      "syncMode": "merge",
+      "mergeSourceSha": "6865449c92dc89e84290f1bb9317fca7af61f390",
+      "releaseTag": "v2.2.0-beta.2",
+      "materialSha": "9579b17bc2bb392a0a9fa0c9eb8c40a2dcde3d5f",
+      "ownerDecision": null,
+      "ticket": 1093,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797773171947,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8442,7 +8459,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1868
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8472,6 +8491,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "release-return:b9e0acc7-a756-435b-a3e3-441507395f11": {
+      "digest": "ea5d14598ce534bc5d22852d0a14b7d6bec6d157f30050341501205ff34f0cb0",
+      "issue": 1868,
+      "message": {
+        "kind": "queued",
+        "issue": 1868,
+        "at": 1797773171947,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "9579b17bc2bb392a0a9fa0c9eb8c40a2dcde3d5f"
       }
     }
   },
