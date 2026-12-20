@@ -82,12 +82,13 @@ try {
         { ...row, identifiers: [['zha', address], ['mqtt', address]] });
     }
     window.__incompleteCallbacks = new Set();
-    window.__incompleteStats = { subscriptions: 0, active: 0, mqtt: 0 };
+    window.__incompleteStats = { subscriptions: 0, completed: 0, active: 0, mqtt: 0 };
     const connection = { ...original.connection, subscribeMessage: async (callback, message) => {
       if (message.type !== 'houseplan/zigbee/subscribe') return original.connection.subscribeMessage(callback, message);
       window.__incompleteStats.subscriptions++; window.__incompleteStats.active++;
       window.__incompleteCallbacks.add(callback);
       for (const event of await window.__incompleteRpc(message)) callback(event);
+      window.__incompleteStats.completed++;
       return () => { window.__incompleteCallbacks.delete(callback); window.__incompleteStats.active--; };
     } };
     const hass = { ...original, language: 'ru', user: { ...original.user, is_admin: true }, connection,
@@ -121,7 +122,14 @@ try {
   await details('zha').waitFor();
   ready(topics[0], z2m(hostile)); ready(topics[1], z2m('Second topic radio', ['routingTable']));
   await deliver(state(topics[0])); await deliver(state(topics[1]));
-  await details('z2m').waitFor();
+  await details('z2m').waitFor().catch(async error => {
+    const state=await settings().evaluate(el=>({
+      configured:el.value?.z2mBaseTopics,
+      providerRows:[...el.shadowRoot.querySelectorAll('.scan-row')].map(row=>row.dataset.topic),
+      snapshots:el._snapshot?.topologies.map(t=>({ provider:t.provider, topic:t.baseTopic, state:t.state })),
+    }));
+    throw new Error('Z2M incomplete summary did not publish: '+JSON.stringify(state),{cause:error});
+  });
   out.exactRussianHeadingAndInitiallyCollapsed = await details('zha').locator('summary').innerText() === 'Почему данные неполные'
     && await details('z2m').locator('summary').innerText() === 'Почему данные неполные'
     && !await details('zha').evaluate(el => el.open) && !await details('z2m').evaluate(el => el.open);
@@ -205,19 +213,52 @@ try {
   await settingsSection(dialog(), 'zigbee'); await details('z2m').waitFor();
   // New HA connection has a new empty backend session; late old events have no observer.
   server.maps.clear(); server.session = 'replacement-1005'; server.revision = 0;
+  const expectNewSubscription=async previous=>page.waitForFunction(count=>{
+    const c=window.__card,s=window.__incompleteStats;
+    return c._loadOk && c._coordinateWritesAllowed && s.active===1 && s.completed>count;
+  },previous,{timeout:10000});
+  const restoreAuthorizedSettings=async()=>{
+    await page.waitForFunction(()=>window.__card._coordinateWritesAllowed);
+    // Reconnect and identity changes retire the old settings write session.
+    // Reopen using the UI after the new authority is admitted, then make sure
+    // the replacement dialog has no stale radio data before its first event.
+    if (!await dialog().count()) await root.locator('[data-hp="settings"]').click();
+    await settingsSection(dialog(),'zigbee');
+    await settings().waitFor();
+  };
+  const subscriptionCount=()=>page.evaluate(()=>window.__incompleteStats.subscriptions);
+  let subscription=await subscriptionCount();
   await page.evaluate(() => {
     const c = window.__card; c.hass = { ...c.hass, connection: { ...c.hass.connection } };
   });
   await settle();
   out.connectionChangeRetiresNames = !(await modelText()).includes('Retired session radio');
-  ready(topics[0], z2m('Retired user radio')); await deliver(state(topics[0])); await details('z2m').waitFor();
+  await restoreAuthorizedSettings();
+  await expectNewSubscription(subscription);
+  out.replacementConnectionSettingsHasNoRetiredName = !(await modelText()).includes('Retired session radio');
+  const replacementSnapshot=async label=>{
+    ready(topics[0], z2m(label));
+    await deliver(state(topics[0]));
+    await details('z2m').waitFor().catch(async error=>{
+      const state=await settings().evaluate(el=>({
+        topics:el.value?.z2mBaseTopics, scans:el._snapshot?.topologies.map(t=>t.provider),
+        subscription:window.__incompleteStats, footer:!!el.shadowRoot.querySelector('#zigbee-incomplete-z2m'),
+      }));
+      throw Error('Replacement Zigbee snapshot missing: '+JSON.stringify(state),{cause:error});
+    });
+  };
+  await replacementSnapshot('Retired user radio');
   server.maps.clear(); server.session = 'user-1005'; server.revision = 0;
+  subscription=await subscriptionCount();
   await page.evaluate(() => {
     const c = window.__card; c.hass = { ...c.hass, user: { ...c.hass.user, id: 'next-admin-1005' } };
   });
   await settle();
   out.userChangeRetiresNames = !(await modelText()).includes('Retired user radio');
-  ready(topics[0], z2m('Retired permissions radio')); await deliver(state(topics[0])); await details('z2m').waitFor();
+  await restoreAuthorizedSettings();
+  await expectNewSubscription(subscription);
+  out.replacementUserSettingsHasNoRetiredName = !(await modelText()).includes('Retired user radio');
+  await replacementSnapshot('Retired permissions radio');
   await page.evaluate(() => {
     const c = window.__card; c.hass = { ...c.hass, user: { ...c.hass.user, is_admin: false } };
   });

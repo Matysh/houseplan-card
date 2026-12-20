@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { launch, check, finish } from './serve.mjs';
 import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 
-const { page, browser } = await launch({ width: 1400, height: 900 }, 1, [], { reducedMotion: 'no-preference' });
+const { page, browser } = await launch({ width: 1400, height: 900 }, 1, [], { reducedMotion: 'no-preference' },
+  undefined, undefined, '/demo.html?large-coordinate-fixture');
 const overlay = page.locator('hp-zigbee-topology-overlay');
 const line = overlay.locator('[data-hp="zigbee-topology-line"]');
 try {
@@ -27,10 +28,10 @@ try {
       cfg.settings = { ...cfg.settings, zigbee_topology: { enabled: true, z2m_base_topics: [] } };
       const space = cfg.spaces.find(s => s.id === 'f1');
       space.plan_url = null;
-      space.view_box = [0, 0, 1, 1];
+      space.view_box = [0, 0, 5, 5];
       space.settings = { ...space.settings, show_names: false, glow_enabled: false };
       space.led_strips = [{ id: 'zigbee-3d-led', marker: 'd_light1', active: true,
-        points: [[.64, .62], [.80, .62], [.80, .70]] }];
+        points: [[3.2, 3.1], [4, 3.1], [4, 3.5]] }];
       const shown = ['d_lamp', 'd_light1'];
       cfg.markers = cfg.markers.map(m => ({ ...m, hidden: !shown.includes(m.id) }));
       const present = new Set(cfg.markers.map(m => m.id));
@@ -38,7 +39,7 @@ try {
         id, binding: `device:${id}`, space: 'f1', hidden: !shown.includes(id),
       });
     });
-    await window.__hpTest.setLayout({ ...card._pos, d_lamp: { s: 'f1', x: .5, y: .5 } });
+    await window.__hpTest.setLayout({ d_lamp: { s: 'f1', x: 2.5, y: 2.5 } });
     await window.__hpTest.setMode('plan');
   });
   const root = page.locator('#host > houseplan-card');
@@ -47,6 +48,8 @@ try {
   await root.locator('hp-zigbee-topology-settings').getByRole('button', { name: /Read ZHA/ }).click();
   await page.evaluate(async () => { await window.__hpTest.close(); await window.__hpTest.setMode('view'); });
   await page.evaluate(() => window.__hpTest.setVolumetricView(true));
+  await page.evaluate(() => window.__card._fitAll());
+  await page.waitForFunction(() => !window.__card._cameraTransition.target && !window.__card._screenFitRequest);
   const canvas = root.locator('canvas[data-hp-plan-3d-ready]');
   await canvas.waitFor();
   const box = await canvas.boundingBox();
@@ -112,6 +115,7 @@ try {
     return {
       lamp: [lamp.center[0] + (face.left + face.right) * lamp.diameter / 2, lamp.height,
         lamp.center[1] + (face.top + face.bottom) * lamp.diameter / 2],
+      lampRadius: Math.max(face.right - face.left, face.bottom - face.top) * lamp.diameter / 2,
       led: [a[0] + (b[0] - a[0]) * t, ribbon.height ?? host.presentation.sectionHeight, a[1] + (b[1] - a[1]) * t],
     };
   });
@@ -123,13 +127,15 @@ try {
   const distance = (a, b) => Math.hypot(...a.map((value, i) => value - b[i]));
   const arrow = initial.arrows[0];
   assert.deepEqual(arrow.shape, ['CylinderGeometry', 'ConeGeometry']);
-  assert.ok(arrow.radii[0] < arrow.radii[1] && arrow.radii[0] < 1);
+  assert.ok(arrow.radii[0] < arrow.radii[1] && arrow.radii[0] / 5 < 1);
   assert.deepEqual(arrow.depth, [true, true]);
   assert.equal(initial.svg, 0);
   assert.equal(initial.halos, 0);
   assert.ok(distance(arrow.joint, arrow.base) < .001, 'shaft ends exactly at the cone base');
-  assert.ok(distance(arrow.start, anchors.led) < 1, 'direction starts at the physical LED height');
-  assert.ok(distance(arrow.tip, anchors.lamp) < 25, 'the inbound arrow ends at the lamp face');
+  assert.ok(distance(arrow.start, [anchors.led[0],anchors.led[1]+arrow.radii[0],anchors.led[2]]) < .001,
+    'direction starts just above the physical LED');
+  assert.ok(Math.abs(Math.hypot(arrow.tip[0]-anchors.lamp[0],arrow.tip[2]-anchors.lamp[2])
+    - anchors.lampRadius - arrow.radii[0]) < .001, 'the inbound arrow stops outside the entire lamp face');
   const checkAnchors = async movement => {
     const [current] = (await read()).arrows;
     assert.ok(current, `${movement}: the native arrow is visible`);
@@ -233,8 +239,14 @@ try {
       const mx = (ax + bx) / 2, my = (ay + by) / 2;
       const x = Math.floor(mx) - 36, y = Math.floor(my) - 36;
       const pixels = canvas.getContext('2d').getImageData(x, y, 72, 72);
+      const diameter = [1, -1].map(side => {
+        const p=shaft.localToWorld(shaft.position.clone().set(side,0,0)).project(camera);
+        return [p.x*canvas.width/2,p.y*canvas.height/2];
+      });
       return { x, y, cx: mx - x, cy: my - y, dx: (bx - ax) / length, dy: (by - ay) / length,
-        length, red: Array.from(pixels.data.filter((_, i) => i % 4 === 0)) };
+        length, diameter:Math.hypot(diameter[0][0]-diameter[1][0],diameter[0][1]-diameter[1][1]),
+        shaftRed:Math.min(...pixels.data.filter((_,i)=>i%4===0)),
+        red: Array.from(pixels.data.filter((_, i) => i % 4 === 0)) };
     });
     assert.ok(sample.length > 128, 'central 64px must be clear of devices and the cone');
     await capture('devices-' + label);
@@ -257,7 +269,8 @@ try {
       }
       return area / 64;
     }, sample);
-    console.log('Zigbee shaft', label, width.toFixed(3), 'px');
+    console.log('Zigbee shaft', label, width.toFixed(3), 'px',
+      JSON.stringify({diameter:sample.diameter, coreRed:sample.shaftRed, radii:route.radii}));
     // 1400×900, DPR 1, #1704 and v2.1.2. Allow 0.10px for MSAA edge
     // rounding and the shaded facets, less than a 10% change at either zoom.
     assert.ok(Math.abs(width - expected) <= .10, label + ': expected ' + expected + ' ± .10px, saw ' + width);
@@ -282,8 +295,12 @@ try {
         d_light1: { s: 'f1', x: .66 * k, y: .55 * k } });
       await window.__hpTest.setVolumetricView(true);
     }, cellCm);
-    await wait(cellCm => window.__card._plan3dHost?.presentation?.world.cellCm === cellCm
-      && window.__zigbeeFrame()?.lamp && !window.__zigbeeFrame().moving, cellCm);
+    await wait(() => {
+      const card=window.__card, host=card._plan3dHost;
+      const lamp=host?.paintedMarkers?.find(m=>m.id==='d_lamp');
+      return lamp && Math.hypot(lamp.center[0]-1800,lamp.center[1]-2400)<.01
+        && window.__zigbeeFrame()?.lamp && !window.__zigbeeFrame().moving;
+    });
   };
   const zoomTo = async zoom => {
     await page.mouse.move(2, 2);
@@ -295,14 +312,17 @@ try {
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     }, zoom);
   };
+  // Keep the accepted projected scale rather than binding the raster
+  // measurement to Fit, whose margins changed in the coordinate rework.
+  const overview=1.12;
   for (const cellCm of [5, 1, 2.54]) {
     await devices(cellCm);
     await page.evaluate(() => window.__card._plan3dHost.resetFree());
-    await zoomTo(1);
+    await zoomTo(overview);
     await widthAt(cellCm + '-overview', 1.20);
-    await zoomTo(1.7);
+    await zoomTo(overview*1.7);
     await widthAt(cellCm + '-zoom', 2.03);
-    await zoomTo(1);
+    await zoomTo(overview);
     for (const direction of [1, -1]) {
       await page.evaluate(d => window.__card._rotatePlan(d), direction);
       await wait(() => window.__zigbeeFrame()?.moving);

@@ -4,6 +4,9 @@ import { reportPageErrors } from './serve.mjs';
 
 const assetId = '3'.repeat(64);
 const url = '/api/houseplan/content/assets/_/' + assetId + '.png';
+// The sample chart is authored on a 5 cm legacy grid. WebGL now receives
+// canonical physical coordinates, so the 12 m texture spans 5000 scene units.
+const sceneScale = process.env.HP_DECOR_DETAIL_REFERENCE ? 1 : 5;
 const openScene = (width, height) => startIsoPaintScene({ width, height,
   referenceRoot: process.env.HP_DECOR_DETAIL_REFERENCE,
   initScript: () => {
@@ -37,22 +40,44 @@ const openScene = (width, height) => startIsoPaintScene({ width, height,
 });
 
 const zoom = async (page, scale) => {
-  await page.evaluate(async scale => {
-    const card = window.__isoPaint;
-    const vector = card._plan3dHost.frame.camera.position.clone().set(500, 0, 500).project(card._plan3dHost.frame.camera);
-    const view = card._plan3dHost.crop;
-    card._applyView(scale, view.x + (vector.x + 1) * view.w / 2, view.y + (1 - vector.y) * view.h / 2);
-    card.requestUpdate(); await card.updateComplete;
-  }, scale);
+  await page.evaluate(async ({scale,sceneScale}) => {
+    const card = window.__isoPaint, host=card._plan3dHost;
+    const frame=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    window.__releaseDetailCamera?.();
+    window.__releaseDetailCamera=undefined;
+    card._applyView(scale);
+    card.requestUpdate(); await card.updateComplete; await frame();
+    if (scale===1) return;
+    // Preset rotation is real. Pin the renderer's observation crop to this
+    // chart independently of the card's fit/clamp heuristics, so that both
+    // baseline and refinement sample the same authored image coordinates.
+    const {camera}=host.viewport.painted;
+    const vector = camera.position.clone().set(500*sceneScale, 0, 500*sceneScale).project(camera);
+    const view = host.crop;
+    const pinnedCrop={...view,x:view.x+vector.x*view.w/2,y:view.y-vector.y*view.h/2};
+    const present=host.present,paintCamera=host.paintCamera;
+    host.present=function(presentation,crop,...rest) {
+      return present.call(this,presentation,pinnedCrop,...rest);
+    };
+    host.paintCamera=function() { return paintCamera.call(this,pinnedCrop); };
+    window.__releaseDetailCamera=()=>{host.present=present;host.paintCamera=paintCamera;};
+    host.paintCamera();
+    host.draw(true);
+    await frame();
+    const painted=host.viewport.painted.camera;
+    const pinned=painted.position.clone().set(500*sceneScale, 0, 500*sceneScale).project(painted);
+    if (Math.max(Math.abs(pinned.x),Math.abs(pinned.y))>.035)
+      throw Error('Native texture crop did not centre its chart: '+JSON.stringify(pinned.toArray()));
+  }, {scale,sceneScale});
   await settleIsoPaint(page);
 };
-const inspect = page => page.evaluate(() => {
+const inspect = page => page.evaluate(sceneScale => {
   const card = window.__isoPaint, host = card._plan3dHost, { world, canvas } = host;
   const { camera } = host.viewport.painted;
   const context = canvas.getContext('2d');
   const turn = 27 * Math.PI / 180, cs = Math.cos(turn), sn = Math.sin(turn);
   function pixel(x, z) {
-    const screen = camera.position.clone().set(x, 0, z).project(camera);
+    const screen = camera.position.clone().set(x*sceneScale, 0, z*sceneScale).project(camera);
     return Array.from(context.getImageData(Math.floor((screen.x + 1) * canvas.width / 2),
       Math.floor((1 - screen.y) * canvas.height / 2), 1, 1).data);
   }
@@ -67,8 +92,9 @@ const inspect = page => page.evaluate(() => {
   }
   return { contrast: contrast / samples, overlap: pixel(463, 463), corner: chart(500, 289),
     base: world.floorInkTexture?.uuid, detail: world.floorDetail?.texture.uuid, area: world.floorDetail?.area,
+    cameraKey: [...camera.projectionMatrix.elements,...camera.matrixWorldInverse.elements].join('|'),
     planes: world.floorInk.children.length, rotation: card._rotation, zoom: card._zoom };
-});
+}, sceneScale);
 
 async function compareAtZoom(page, scale, minimumContrastGain) {
   // Compare the same zoom and camera against the full-floor fallback; delaying
@@ -93,7 +119,15 @@ async function compareAtZoom(page, scale, minimumContrastGain) {
     card._plan3dHost.draw(true);
   });
   await page.waitForFunction(() => !!window.__isoPaint._plan3dHost.world.floorDetail,
-    null, { timeout: 5000 });
+    null, { timeout: 5000 }).catch(async error => {
+    const state=await page.evaluate(sceneScale => {
+      const card=window.__isoPaint,host=card._plan3dHost, camera=host.viewport.painted.camera;
+      return {zoom:card._zoom, rotation:card._rotation, crop:host.crop, free:host.freeCamera,
+        chart:camera.position.clone().set(500*sceneScale,0,500*sceneScale).project(camera).toArray(),
+        diagnostic:host.world.floorInkDiagnostic,images:host.world.floorDetailSource?.imageBounds};
+    }, sceneScale);
+    throw new Error('No sharpened floor tile: '+JSON.stringify(state),{cause:error});
+  });
   await settleIsoPaint(page);
   const crisp = await inspect(page);
   assert.ok(crisp.detail && crisp.planes > 1, JSON.stringify({ loose, crisp }));
@@ -106,7 +140,9 @@ async function compareAtZoom(page, scale, minimumContrastGain) {
     'transparent margins must not receive a second layer of paint: ' + JSON.stringify({ loose, crisp }));
   await page.evaluate(() => window.__isoPaint._plan3dHost.draw(true));
   await settleIsoPaint(page);
-  assert.equal((await inspect(page)).detail, crisp.detail, 'an unchanged camera must reuse the same detail texture');
+  const repainted=await inspect(page);
+  assert.equal(repainted.cameraKey, crisp.cameraKey, 'repeat paint must observe the same committed camera');
+  assert.equal(repainted.detail, crisp.detail, 'an unchanged camera must reuse the same detail texture');
   return { loose, crisp };
 }
 
@@ -123,7 +159,11 @@ try {
   await page.waitForFunction(() => !window.__isoPaint._plan3dHost.world.floorDetail);
   const previous = first.crisp.rotation;
   await page.locator('houseplan-card [data-hp="rotate-right"]').click();
-  await page.waitForFunction(angle => window.__isoPaint._rotation !== angle, previous);
+  await page.waitForFunction(angle => {
+    const c=window.__isoPaint;
+    return c._rotation !== angle && !c._cameraTransition.target
+      && !c._rotationTransition?.active && !c._screenFitRequest;
+  }, previous);
   await settleIsoPaint(page);
   const second = await compareAtZoom(page, 8, 16);
   assert.equal(Math.abs(first.crisp.rotation - second.crisp.rotation) % 90, 45);
@@ -138,7 +178,7 @@ const wide = await openScene(3200, 1600);
 try {
   await waitForFloorInk(wide.page);
   const medium = await compareAtZoom(wide.page, 2.5, 6);
-  assert.ok(medium.crisp.area.w < 300 && medium.crisp.area.h < 300,
+  assert.ok(medium.crisp.area.w / sceneScale < 300 && medium.crisp.area.h / sceneScale < 300,
     'intermediate zoom must spend the texture budget around the visible image');
   await zoom(wide.page, 1);
   await wide.page.waitForFunction(() => !window.__isoPaint._plan3dHost.world.floorDetail);
