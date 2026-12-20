@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "3a6bf78e14798a4b4bf68a856791e3cbc6d6037f6317eb7fad8f9468bbd9b872",
+  "matchesSha256": "2c1f6913fc82e181f7bea5d320f47e05ffa5630c424190be5d38b6f788bfad31",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -6177,6 +6177,16 @@
       "kind": "branch",
       "owner": "marker-value-presentation",
       "reason": "Persisted representation: implicit temperature/humidity source + secondary metric. A second old metric and implicit primary resolution are observable. Preserve until explicit user choice; lossless total replacement does not exist."
+    },
+    {
+      "id": "196833df378dfd4ff7c5d5dc",
+      "path": "src/iso-projection.ts",
+      "line": 86,
+      "text": "// Reference-scale height for legacy furniture recipes and comparison tests.",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "current-feature",
+      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
     },
     {
       "id": "44706b0827f9d94c04d68c2d",
