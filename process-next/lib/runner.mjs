@@ -142,7 +142,7 @@ function stepContext(root, cwd, step, identityEnvironment, results) {
   return stepIdentity(cwd, step, { ...identityEnvironment, rootInputs }, dependencies);
 }
 
-const runnerEnvironment = environment => ({ node: process.version, platform: process.platform, arch: process.arch, ...environment, runner: implementation });
+export const runnerEnvironment = environment => ({ node: process.version, platform: process.platform, arch: process.arch, ...environment, runner: implementation });
 
 // Read-only preview. If a required previous preparation has no verified output,
 // dependent steps conservatively count as new.
@@ -166,7 +166,7 @@ export function reusableS6Steps(plan, { root, stateDir, environment = {} }) {
 }
 
 export async function runPlan(plan, { root, e2eRoot, stateDir, jobs = 2,
-  reuse = true, signal, execute = executeStep, onProgress = () => {}, environment = {}, budget, queueWaitMs } = {}) {
+  reuse = true, signal, execute = executeStep, onProgress = () => {}, environment = {}, budget, queueWaitMs, acquireWave } = {}) {
   validatePlan(plan); root = resolve(root);
   if (!Number.isInteger(jobs) || jobs < 1 || jobs > 16) throw new Error('jobs must be 1..16');
   const store = new ResultStore(stateDir ?? defaultStateDir(root)), id = `${new Date().toISOString().replace(/[^0-9T]/g, '')}-${randomUUID().slice(0, 8)}`;
@@ -220,32 +220,53 @@ export async function runPlan(plan, { root, e2eRoot, stateDir, jobs = 2,
       outputHash: step.evidenceOutputs ? outputIdentity(cwd, step.evidenceOutputs).hash : generated.hash, runId: id };
   }
   notify(null, 'started');
-  while (pending.size || running.size) {
-    let advanced = false;
-    for (const [stepId, step] of [...pending]) {
-      if (reachedDeadline()) budgetSignal.abort();
-      const dependencies = step.requires ?? [];
-      if ([...dependencies, ...step.after ?? []].some(key => !results.has(key))) continue;
-      const blocked = dependencies.filter(key => !successful(results.get(key)));
-      const budgetBlocked = reachedDeadline() || blocked.some(key => results.get(key)?.status === 'budget-exceeded');
-      if (signal?.aborted || blocked.length || budgetBlocked) {
-        pending.delete(stepId); advanced = true; results.set(stepId, { id: stepId, name: step.name, diagnostic: !!step.diagnostic, status: externalSignal?.aborted ? 'cancelled' : step.s6Optional ? 'not-required' : budgetBlocked ? 'budget-exceeded' : 'blocked', reason: 'Подготовка не завершена успешно', durationMs: 0 }); continue;
+  try {
+    while (pending.size || running.size) {
+      let advanced = false;
+      let releaseWave;
+      try {
+        for (const [stepId, step] of [...pending]) {
+          if (reachedDeadline()) budgetSignal.abort();
+          const dependencies = step.requires ?? [];
+          if ([...dependencies, ...step.after ?? []].some(key => !results.has(key))) continue;
+          const blocked = dependencies.filter(key => !successful(results.get(key)));
+          const budgetBlocked = reachedDeadline() || blocked.some(key => results.get(key)?.status === 'budget-exceeded');
+          if (signal?.aborted || blocked.length || budgetBlocked) {
+            pending.delete(stepId); advanced = true; results.set(stepId, { id: stepId, name: step.name, diagnostic: !!step.diagnostic, status: externalSignal?.aborted ? 'cancelled' : step.s6Optional ? 'not-required' : budgetBlocked ? 'budget-exceeded' : 'blocked', reason: 'Подготовка не завершена успешно', durationMs: 0 }); continue;
+          }
+          // Timing budgets must observe this runner without competing steps.
+          // Drain before the first ready exclusive step; do not let later work
+          // overtake it. An unready exclusive step still respects its dependencies.
+          if ([...running.keys()].some(id => plan.steps.find(s => s.id === id).exclusive)
+            || (step.exclusive && running.size) || running.size >= jobs) break;
+          if (acquireWave && !releaseWave) {
+            try { releaseWave = await acquireWave(signal); }
+            catch (error) { if (!signal?.aborted) throw error; }
+            if (signal?.aborted || reachedDeadline()) { advanced = true; break; }
+          }
+          pending.delete(stepId);
+          const promise = perform(step).catch(error => ({ id: stepId, name: step.name, diagnostic: !!step.diagnostic, status: 'error', error: error.message }))
+            .then(result => { results.set(stepId, result); running.delete(stepId); report.results = plan.steps.filter(s => results.has(s.id)).map(s => results.get(s.id)); store.save(report); notify(stepId, result.status); });
+          running.set(stepId, promise); notify(stepId, 'running');
+        }
+        // Expanded S6 releases the machine between bounded groups instead of
+        // refilling a still-running group. Ordinary slot scheduling is unchanged.
+        if (running.size) await (acquireWave ? Promise.all(running.values()) : Promise.race(running.values()));
+        else if (pending.size && !advanced) throw new Error('Unresolvable plan dependencies');
+      } finally {
+        if (releaseWave) {
+          // A report/progress error must not free a lock while another step
+          // of this wave is still using the machine.
+          if (running.size) await Promise.allSettled(running.values());
+          await releaseWave();
+        }
       }
-      // Timing budgets must observe this runner without competing steps.
-      // Drain before the first ready exclusive step; do not let later work
-      // overtake it. An unready exclusive step still respects its dependencies.
-      if ([...running.keys()].some(id => plan.steps.find(s => s.id === id).exclusive)
-        || (step.exclusive && running.size) || running.size >= jobs) break;
-      pending.delete(stepId);
-      const promise = perform(step).catch(error => ({ id: stepId, name: step.name, diagnostic: !!step.diagnostic, status: 'error', error: error.message }))
-        .then(result => { results.set(stepId, result); running.delete(stepId); report.results = plan.steps.filter(s => results.has(s.id)).map(s => results.get(s.id)); store.save(report); notify(stepId, result.status); });
-      running.set(stepId, promise); notify(stepId, 'running');
     }
-    if (running.size) await Promise.race(running.values());
-    else if (pending.size && !advanced) throw new Error('Unresolvable plan dependencies');
+  } finally {
+    if (running.size) await Promise.allSettled(running.values());
+    clearTimeout(timer);
   }
   report.results = plan.steps.map(s => results.get(s.id));
-  clearTimeout(timer);
   report.status = classifyRun(report.results);
   if (budget) {
     const realFailure = report.results.some(step => !step.diagnostic && ['failed', 'error', 'timed-out', 'unavailable', 'invalidated'].includes(step.status));

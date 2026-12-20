@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ProviderFailure } from '../lib/claude-review.mjs';
 import { REVIEW_MODEL, RESERVE_MODEL } from '../lib/review.mjs';
+import { reviewExitCode } from '../lib/review-provider.mjs';
 import { prepareShipReviewJob, renderShipReviewSummary } from '../templates/ship-review-job.mjs';
 
 function fixture(t) {
@@ -102,6 +103,7 @@ test('a High changes_requested result is final for that material and is not paid
   f.runReviewImpl = async args => ({ ...await invoke(args), status: 'changes_requested' });
   const first = await prepareShipReviewJob(f);
   assert.equal(first.verdict, 'changes_requested');
+  assert.equal(reviewExitCode(JSON.parse(readFileSync(join(f.reportDir,'result.json'),'utf8'))),0);
   const retry = await prepareShipReviewJob(f);
   assert.equal(retry.reused, true); assert.equal(f.calls, 1);
 });
@@ -109,6 +111,7 @@ test('a High changes_requested result is final for that material and is not paid
 test('an incomplete attempt never replaces analysis and explicit workflow retry can produce a final receipt', async t => {
   const f = fixture(t), first = await prepareShipReviewJob({ ...f,
     runReviewImpl: async () => ({ status: 'incomplete', reason: 'Анализ не завершился.' }) });
+  assert.equal(reviewExitCode(first),1);
   f.entry.result = first;
   f.reviewAdapter.runs = async () => [{ id: 12345, display_title: `Batch · ${f.packet.requestId}` }];
   f.reviewAdapter.artifactResult = async () => first;

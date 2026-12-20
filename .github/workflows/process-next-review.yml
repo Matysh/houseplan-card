@@ -87,4 +87,4 @@ jobs:
           include-hidden-files: true
           overwrite: true # Replace only an incomplete result on the single allowed retry; final verdicts are reused.
           path: process-runner/process-next/.state/reviews
-          if-no-files-found: ignore
+          if-no-files-found: error

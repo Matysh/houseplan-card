@@ -27,7 +27,7 @@ function harness({ pending = [1], verdict = 'accepted' } = {}) {
     } },
     review: { workflow: 'process-next-review.yml', ref: 'dev', runs: async () => run ? [run] : [], artifactResult: async () => result },
     dependencies: { buildShipReviewPacket: async () => structuredClone(packet), clock: () => now,
-      sleep: async ms => { now += ms; if (run) { run.status = 'completed'; result = receipt(); } } },
+      sleep: async ms => { now += ms; if (run) { run.status = 'completed'; run.conclusion = verdict==='incomplete'?'failure':'success'; result = receipt(); } } },
   };
   return { options, packet, receipt, state: () => state, dispatches: () => dispatches,
     setRun: (value, valueResult) => { run = value; result = valueResult; },

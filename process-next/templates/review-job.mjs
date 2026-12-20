@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { buildReviewContext, runReview } from '../lib/review.mjs';
 import { GitHubClient } from '../lib/github.mjs';
 import { readJson, writeJson } from '../lib/storage.mjs';
-import { reviewSession } from '../lib/review-provider.mjs';
+import { reviewSession, reviewExitCode } from '../lib/review-provider.mjs';
 import { WorkflowReviewAdapter } from '../remote.mjs';
 
 function requestFrom(env) {
@@ -96,7 +96,8 @@ async function main() {
   // Reusing a paid result must not delete/replace its already durable artifact.
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `artifact_reused=${Boolean(receipt.artifactId)}\n`);
   console.log(JSON.stringify({ requestId: receipt.requestId, verdict: receipt.verdict, model: receipt.model, providerStatus: receipt.providerStatus, opusStatus: receipt.opusStatus, reused: receipt.reused ?? false }));
-  if (!['accepted', 'not-required'].includes(receipt.verdict)) process.exitCode = 1;
+  // The coordinator owns the verdict. The job reports whether it produced it.
+  process.exitCode = reviewExitCode(receipt);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

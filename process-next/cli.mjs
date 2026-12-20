@@ -131,7 +131,8 @@ export async function main(argv = process.argv.slice(2)) {
           }
           else if (progress.kind === 'checks' && typeof progress.state !== 'object') process.stdout.write(`${progress.run}: ${progress.completed}/${progress.total}; ${progress.state}\n`);
         } });
-      print(result); return ['returned', 'interrupted'].includes(result.action) ? 1 : 0;
+      print(result);
+      return result.action === 'interrupted' || (result.action === 'returned' && result.reason !== 'review-findings') ? 1 : 0;
     } finally { process.removeListener('SIGINT', abort); process.removeListener('SIGTERM', abort); }
   }
   if (command === 'golden-accept') {

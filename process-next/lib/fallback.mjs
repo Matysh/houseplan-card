@@ -68,14 +68,16 @@ export class WorkflowFallbackAdapter {
       return JSON.parse(readZipEntries(archive, names).get(names[0]).toString('utf8'));
     } finally { await rm(directory, { recursive: true, force: true }); }
   }
-  result(report, run, active, requestId, expectedPlan, expectedSteps) {
+  result(report, run, active, requestId, expectedPlan, expectedSteps, mode) {
     if (report.schema !== 1 || !report.id || report.materialSha !== active.materialSha || report.materialClean !== true
       || report.issue !== active.issue || report.event !== 'task' || !report.finishedAt || !Array.isArray(report.results)
       || expectedPlan && report.s6Plan !== expectedPlan
       || expectedSteps && s6StepIdentity(report.results) !== expectedSteps)
       return terminal('Hosted report does not identify this completed, clean S6 candidate');
     const required = report.results.filter(row => !row.diagnostic);
-    const passed = report.status === 'passed' && required.length > 0 && required.every(row => ['passed', 'reused', 'not-required'].includes(row.status));
+    const allowed = mode === 'expanded' ? ['passed','reused'] : ['passed','reused','not-required'];
+    const passed = report.status === 'passed' && required.length > 0
+      && (mode === 'expanded' ? report.results : required).every(row => allowed.includes(row.status));
     const receipt = { id: report.id, requestId, runId: run.id, materialSha: report.materialSha, status: report.status,
       finishedAt: report.finishedAt, reportUrl: run.html_url, execution: 'github' };
     return { outcome: passed ? 'passed' : 'failed', receipt, evidence: receipt };
@@ -105,7 +107,7 @@ export class WorkflowFallbackAdapter {
         } else if (!run && dispatchUncertain) return terminal('Hosted dispatch response was lost and no matching run appeared; inspect Actions before retrying');
         if (run?.status === 'completed') {
           const report = await this.readReport(run);
-          if (report) return this.result(report, run, active, requestId, profile.s6Plan, profile.s6Steps); // A failed test is never retried as transport.
+          if (report) return this.result(report, run, active, requestId, profile.s6Plan, profile.s6Steps, profile.s6Mode); // A failed test is never retried as transport.
           if (existingOnly || ['success', 'skipped', 'cancelled'].includes(run.conclusion)) return terminal('Hosted run completed or was cancelled without a runner report');
           // The rerun can be accepted while the API still exposes the completed first attempt.
           const awaitingVisibility = retryRequested && Number(run.run_attempt ?? 1) < 2 && this.clock() - retryRequestedAt < 120000;

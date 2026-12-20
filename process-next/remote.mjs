@@ -10,8 +10,10 @@ import { QueueController, StateConflict, ownerShip, queueSummary, pendingReviewP
 import { handleGithubEvent, reconcileQueue, reconcileMergedLabel, reconcileReviewReturnLabel, reconcileSpecReview, inspectTaskMaterial } from './lib/coordinator.mjs';
 import { planProfile, planPublishedReturnS6 } from './lib/catalog.mjs';
 import { runPlan, reusableS6Steps } from './lib/runner.mjs';
-import { defaultStateDir, readJson, writeJson } from './lib/storage.mjs';
+import { defaultStateDir, readJson, writeJson, ResultStore } from './lib/storage.mjs';
 import { budgetForS6, EXPANDED_S6_WAIT, s6PlanIdentity, s6StepIdentity } from './lib/s6-budget.mjs';
+import { expandedPrerequisite, expandedBrowserPrerequisite, matchingExpandedLocalReport } from './lib/s6-expanded.mjs';
+import { localS6Resources } from './lib/s6-resources.mjs';
 import { WorkflowFallbackAdapter } from './lib/fallback.mjs';
 import { initialReleaseState, reduceRelease, ReleaseGitAdapter, ReleasePublisher,
   HacsClient, HacsDeliveryVerifier, ReleaseDiscoveryVerifier, readRunnerReport, readPublishedMeasurement } from './lib/release.mjs';
@@ -373,8 +375,14 @@ export async function finishTask({ config, event, queue, api, git, review, depen
   const host = event.s6 === 'github' ? 'github' : 'wsl';
   const stateDir = config.localStateDir ?? defaultStateDir(workspace);
   const routeFile = join(stateDir, 's6-routing', String(event.issue) + '.json');
-  const savedRoute = readJson(routeFile);
-  let expanded = savedRoute?.proof ? {...savedRoute.proof,recovered:true} : null;
+  const loadRoute = () => readJson(routeFile);
+  const results = new ResultStore(stateDir);
+  const resources = dependencies.s6Resources ?? (process.platform === 'linux' ? localS6Resources() : null);
+  const resourceSignal = () => {
+    const timeout = AbortSignal.timeout(Math.max(0,Math.ceil(maxWaitMs - (clock() - started))));
+    return signal ? AbortSignal.any([signal,timeout]) : timeout;
+  };
+  let expanded = loadRoute()?.proof ?? null;
   const makePlan = (task, s6Mode = 'standard', s6Host = host) => (dependencies.planProfile ?? planProfile)({
     ...(event.request ?? {}), root: workspace, event: 'task', issue: task.issue, track: task.track,
     ownerAssigned: ownerShip(task), layer: task.layer, changedFiles: task.changedFiles ?? [], areaTests, s6Mode, s6Host,
@@ -386,9 +394,9 @@ export async function finishTask({ config, event, queue, api, git, review, depen
     if (budget) plan.selection.budget = budget;
     onProgress({ kind:'selection', text:selectionText(plan.selection) });
   };
-  const hosted = async ({ active, task, plan, mode = 'standard', outsideSlot = false, existingOnly = false, identity, limitWait = mode === 'expanded' }) => {
+  const hosted = async ({ active, task, plan, mode = 'standard', outsideSlot = false, existingOnly = false, limitWait = mode === 'expanded' }) => {
     const fallback = dependencies.fallback ?? new WorkflowFallbackAdapter({ api, ...config.fallback });
-    const proof = identity ?? (plan?.s6 ? { plan:s6PlanIdentity(plan), steps:s6StepIdentity(plan.steps) } : null);
+    const proof = plan?.s6 ? { plan:s6PlanIdentity(plan), steps:s6StepIdentity(plan.steps) } : null;
     const budgetRequest = proof ? {s6Mode:mode,s6Host:'github',s6Plan:proof.plan,s6Steps:proof.steps} : {};
     const result = await fallback.runS6({ active, task, request: { ...(event.request ?? {}), areaTests, ...budgetRequest },
       signal, existingOnly, maxWaitMs:limitWait ? EXPANDED_S6_WAIT : undefined,
@@ -399,6 +407,26 @@ export async function finishTask({ config, event, queue, api, git, review, depen
     outcome:'unavailable', terminal:true, reason:'s6-address-required',
     detail:'Нужны адресные проверки: ' + plan.selection.uncovered.join(', '),
   } : null;
+  const localEvidence = report => ({ id:report.id, name:report.name, reportPath:report.reportPath,
+    materialSha:report.materialSha, status:report.status, finishedAt:report.finishedAt, execution:'wsl',
+    failures:(report.results ?? []).filter(row => ['failed','unavailable','cancelled','blocked','timed-out'].includes(row.status))
+      .map(row => (row.name ?? row.id) + ': ' + (row.reason ?? row.error ?? row.status)) });
+  const proofHost = proof => proof.execution ?? 'github'; // Legacy expanded reports were hosted.
+  const checkProof = async (proof, task, materialSha, plan) => {
+    if (!proof || proof.patchId !== task.patchId || proof.track !== task.track || proof.sha !== materialSha
+        || proof.plan !== s6PlanIdentity(plan) || proof.steps !== s6StepIdentity(plan.steps)) return null;
+    if (proofHost(proof) === 'wsl') {
+      try {
+        const report = results.report(proof.reportId);
+        return report?.id === proof.reportId && matchingExpandedLocalReport(report,plan,materialSha) ? localEvidence(report) : null;
+      } catch { return null; }
+    }
+    if (proofHost(proof) !== 'github') return null;
+    const checked = await hosted({active:{issue:task.issue,materialSha},task,plan,mode:'expanded',existingOnly:true});
+    return checked.outcome === 'passed' ? checked.evidence : null;
+  };
+  // Evidence verified in this invocation (including a reloaded local or hosted report).
+  let checkedExpanded = null;
   const synchronize = async ({ task }) => {
     if (dependencies.synchronize) return dependencies.synchronize({ task });
     if (await git.git(['status', '--porcelain', '--untracked-files=no'])) throw Error('Commit tracked task changes before finish');
@@ -434,7 +462,9 @@ export async function finishTask({ config, event, queue, api, git, review, depen
     return { ...material, review: task.releaseTag ? await git.publishedReturnReview({ task, ...material }) : null };
   };
   let current = (await queue.store.read()).state;
-  if (!current.tasks[event.issue]?.queued && current.active?.issue !== event.issue && current.tasks[event.issue]?.status !== 'S8-merged') {
+  const prepareReady = async readyEvent => {
+    current = (await queue.store.read()).state;
+    if (current.tasks[event.issue]?.queued || current.active?.issue === event.issue || current.tasks[event.issue]?.status === 'S8-merged') return;
     // Fail before entering the queue rather than inside the shared slot.
     if (!dependencies.synchronize) await requireCommitter(git);
     const materialSha = await git.remoteHead(branch), dev = await git.remoteHead(git.dev);
@@ -454,8 +484,9 @@ export async function finishTask({ config, event, queue, api, git, review, depen
       showPlan(plan, forecast);
       const coverage = missingCoverage(plan);
       if (coverage) return { action:'returned', ...coverage };
-      const routing = savedRoute;
+      const routing = loadRoute();
       const previouslyExceeded = routing?.patchId === material.patchId && routing.track === track && routing.expanded === true;
+      if (!previouslyExceeded) { expanded = null; checkedExpanded = null; }
       if (forecast?.reasons.length || previouslyExceeded) {
         const reasons = forecast?.reasons.length ? forecast.reasons.join(', ') : 'предыдущая попытка исчерпала штатный бюджет';
         onProgress({ kind:'transition', action:'s6-expanded-outside-slot', reason:reasons });
@@ -464,37 +495,91 @@ export async function finishTask({ config, event, queue, api, git, review, depen
         if (prepared.patchId !== material.patchId) return { action:'returned', reason:'s6-material-changed' };
         material = prepared;
         task = { ...task, ...material };
-        const expandedPlan = await makePlan(task, 'expanded', 'github');
-        const missing = missingCoverage(expandedPlan);
-        if (missing) return { action:'returned', ...missing };
-        const receipt = await hosted({ active:{issue:event.issue, materialSha:task.materialSha}, task,
-          plan:expandedPlan, mode:'expanded', outsideSlot:true });
-        if (receipt.outcome !== 'passed') return { action:'returned', reason:receipt.reason ?? 's6-expanded-failed', evidence:receipt.evidence };
-        expanded = { patchId:material.patchId, track, sha:material.materialSha, plan:s6PlanIdentity(expandedPlan),
-          steps:s6StepIdentity(expandedPlan.steps), changedFiles:task.changedFiles, evidence:receipt.evidence };
-        writeJson(routeFile, { patchId:material.patchId, track, expanded:true, proof:expanded });
+        const previousProof = routing?.proof;
+        const previousHost = previousProof && proofHost(previousProof);
+        const previousPlan = (previousHost === 'github' || previousHost === 'wsl' && host === 'wsl')
+          ? await makePlan(task,'expanded',previousHost) : null;
+        let evidence = previousPlan && !missingCoverage(previousPlan)
+          ? await checkProof(previousProof,task,task.materialSha,previousPlan) : null;
+        let execution = evidence ? previousHost : host;
+        let reserveReason = !evidence && host === 'github' ? 'Явно выбран GitHub.' : null, releaseExpansion;
+        try {
+          if (!evidence && execution === 'wsl') {
+            const localPlan = await makePlan(task, 'expanded', 'wsl');
+            const missing = missingCoverage(localPlan);
+            if (missing) return { action:'returned', ...missing };
+            const wait = resourceSignal();
+            try {
+              reserveReason = await (dependencies.expandedPrerequisite ?? expandedPrerequisite)(localPlan, workspace);
+              if (!reserveReason) {
+                onProgress({kind:'transition',action:'s6-expanded-local-wait',reason:'Ожидание ресурсов локального S6 вне слота.'});
+                releaseExpansion = await resources?.acquireExpansion(wait);
+                const releaseProbe = await resources?.acquireWave(wait);
+                try { reserveReason = await (dependencies.expandedBrowserPrerequisite ?? expandedBrowserPrerequisite)(localPlan,workspace); }
+                finally { await releaseProbe?.(); }
+                if (reserveReason) { await releaseExpansion?.(); releaseExpansion = null; }
+              }
+            } catch (error) {
+              if (wait.aborted) return {action:signal?.aborted?'interrupted':'waiting',reason:'s6-local-resources'};
+              return { action:'returned', reason:'s6-environment-probe-failed', detail:error.message };
+            }
+            if (reserveReason) execution = 'github';
+          }
+          if (!evidence) onProgress({kind:'transition',action:'s6-expanded-executor',
+            reason:reserveReason ?? 'Подготовленный локальный WSL; слот свободен для очереди.',execution,outsideSlot:true});
+          const expandedPlan = evidence ? previousPlan : await makePlan(task,'expanded',execution);
+          const missing = missingCoverage(expandedPlan);
+          if (missing) return { action:'returned', ...missing };
+          if (evidence) {
+            onProgress({ kind:'transition',action:'s6-expanded-reused',execution,reason:'Зачтён полный отчёт того же SHA и плана.' });
+          } else if (execution === 'github') {
+            const receipt = await hosted({active:{issue:event.issue,materialSha:task.materialSha},task,plan:expandedPlan,mode:'expanded',outsideSlot:true});
+            if (receipt.outcome !== 'passed') return { action:'returned',reason:receipt.reason ?? 's6-expanded-failed',evidence:receipt.evidence };
+            evidence = receipt.evidence;
+          } else {
+            const report = await (dependencies.runPlan ?? runPlan)(expandedPlan,{root:workspace,stateDir,reuse:true,signal,
+              acquireWave:resources?.acquireWave,
+              budget:{deadline:performance.now() + EXPANDED_S6_WAIT,ms:EXPANDED_S6_WAIT},
+              onProgress:progress => onProgress({kind:'checks',...progress,outsideSlot:true})});
+            if (expandedPlan.selection) onProgress({kind:'selection',text:selectionText({...expandedPlan.selection,reasons:{}},report)});
+            if (report.status !== 'passed') return { action:'returned',
+              reason:report.status === 'budget-exceeded' ? 's6-expanded-timeout' : 's6-expanded-' + report.status,evidence:localEvidence(report) };
+            if (!matchingExpandedLocalReport(report,expandedPlan,task.materialSha))
+              return {action:'returned',reason:'s6-expanded-invalid-proof',evidence:localEvidence(report)};
+            evidence = localEvidence(report);
+          }
+          if (evidence?.status !== 'passed' || evidence.materialSha !== task.materialSha)
+            return {action:'returned',reason:'s6-expanded-invalid-proof',evidence};
+          expanded = { patchId:material.patchId, track, sha:material.materialSha, plan:s6PlanIdentity(expandedPlan),
+            steps:s6StepIdentity(expandedPlan.steps), changedFiles:task.changedFiles, execution, reportId:evidence.id };
+          checkedExpanded = evidence;
+          writeJson(routeFile, { patchId:material.patchId, track, expanded:true, proof:expanded });
+        } finally { await releaseExpansion?.(); }
       }
     }
     await handleGithubEvent({ queue, api, activated: true, issue,
-      event: { ...event, ...material, branch, kind:'ready', ...(releaseReturn ? {syncMode:'merge',mergeSourceSha:previous.mergeSourceSha} : {}) } });
-  }
+      event: { ...readyEvent, ...material, branch, kind:'ready', ...(releaseReturn ? {syncMode:'merge',mergeSourceSha:previous.mergeSourceSha} : {}) } });
+  };
   const runS6 = async ({ active, task }) => {
     const startedS6 = performance.now();
     const short = matchingPublishedReturnReview(task, active);
     const releaseReturn = task.syncMode === 'merge' && task.releaseTag;
     let mode = releaseReturn ? 'expanded' : 'standard';
-    if (!short && !releaseReturn && expanded && task.patchId === expanded.patchId && task.track === expanded.track) {
-      if (expanded.recovered) {
-        const previous = await hosted({active:{issue:task.issue,materialSha:expanded.sha},
-          task:{...task,changedFiles:expanded.changedFiles},mode:'expanded',existingOnly:true,identity:expanded});
-        if (previous.outcome !== 'passed') return {outcome:'unavailable',terminal:true,
-          reason:'s6-budget-expansion',detail:previous.reason};
-        expanded.evidence = previous.evidence;
+    let execution = host;
+    if (!short && !releaseReturn && expanded) {
+      if (task.patchId !== expanded.patchId || task.track !== expanded.track)
+        return {outcome:'unavailable',terminal:true,reason:'s6-material-changed'};
+      execution = proofHost(expanded);
+      if (!['wsl','github'].includes(execution)) return {outcome:'unavailable',terminal:true,reason:'s6-expanded-invalid-proof'};
+      const proofPlan = await makePlan({...task,changedFiles:expanded.changedFiles}, 'expanded', execution);
+      const evidence = checkedExpanded ?? await checkProof(expanded,task,expanded.sha,proofPlan);
+      if (!evidence || expanded.plan !== s6PlanIdentity(proofPlan) || expanded.steps !== s6StepIdentity(proofPlan.steps))
+        return {outcome:'unavailable',terminal:true,reason:'s6-expanded-invalid-proof'};
+      const currentPlan = await makePlan(task, 'expanded', execution);
+      if (active.materialSha === expanded.sha) {
+        if (expanded.plan !== s6PlanIdentity(currentPlan)) return {outcome:'unavailable',terminal:true,reason:'s6-expanded-invalid-proof'};
+        return { outcome:'passed', evidence };
       }
-      const hostedPlan = await makePlan(task, 'expanded', 'github');
-      if (active.materialSha === expanded.sha && expanded.plan === s6PlanIdentity(hostedPlan)
-          && expanded.evidence?.status === 'passed' && expanded.evidence.materialSha === active.materialSha)
-        return { outcome:'passed', evidence:expanded.evidence };
       const attemptId = event.id + ':expanded-final';
       const attempt = await queue.dispatch({id:attemptId,type:'s6-final-started',issue:task.issue,
         token:active.token,materialSha:active.materialSha,patchId:active.patchId});
@@ -505,37 +590,42 @@ export async function finishTask({ config, event, queue, api, git, review, depen
     }
     // Infrastructure, release returns and docs retain their existing routes.
     if (!short && task.layer !== 'product' && event.s6 === 'github') return hosted({ active, task });
-    if (!short && dependencies.prepareEnvironment && host === 'wsl') await dependencies.prepareEnvironment();
+    if (!short && dependencies.prepareEnvironment && execution === 'wsl') await dependencies.prepareEnvironment();
     const plan = short ? planPublishedReturnS6({issue:task.issue,layer:task.layer,remote:git.remote ?? 'origin',proof:task.review})
-      : await makePlan(task,mode);
-    const estimate = releaseReturn ? null : preflight(plan);
+      : await makePlan(task,mode,execution);
+    const estimate = releaseReturn || mode === 'expanded' ? null : preflight(plan,execution);
     if (releaseReturn && plan.selection) delete plan.selection.budget;
     showPlan(plan, estimate);
     const coverage = releaseReturn ? null : missingCoverage(plan);
     if (coverage) return coverage;
     const overflow = detail => {
       writeJson(routeFile, { patchId:task.patchId, track:task.track, expanded:true });
+      expanded = null;
       return { outcome:'budget-exceeded', terminal:true, reason:'s6-budget-expansion', detail };
     };
     if (mode === 'standard' && estimate?.reasons.length) return overflow(estimate.reasons.join(', '));
-    if (!short && host === 'github') return hosted({active,task,plan,mode,limitWait:!releaseReturn && mode==='expanded'});
-    const budget = !estimate ? undefined : mode === 'expanded'
-      ? { deadline:startedS6 + EXPANDED_S6_WAIT, ms:EXPANDED_S6_WAIT }
-      : { deadline:startedS6 + estimate.limit.ms, ms:estimate.limit.ms, steps:estimate.limit.steps };
-    const report = await (dependencies.runPlan ?? runPlan)(plan, { root:workspace, stateDir:config.localStateDir,
-      reuse:!short, signal, budget, queueWaitMs: Math.max(0, active.admittedAt - task.readyAt), onProgress:progress => onProgress({ kind:'checks', ...progress }) });
+    if (!short && execution === 'github') return hosted({active,task,plan,mode,limitWait:!releaseReturn && mode==='expanded'});
+    const admittedLocal = !short && task.layer === 'product' && execution === 'wsl' && resources;
+    const waitStarted = performance.now();
+    if (admittedLocal) onProgress({kind:'transition',action:'s6-slot-local-wait',reason:'Ожидание ресурсов локального S6 вне короткого бюджета.'});
+    const releaseAdmitted = admittedLocal ? await resources.acquireAdmitted(resourceSignal()) : null;
+    const testedAt = startedS6 + (admittedLocal ? performance.now()-waitStarted : 0);
+    const budget = !releaseReturn && mode === 'expanded' ? {deadline:testedAt + EXPANDED_S6_WAIT,ms:EXPANDED_S6_WAIT}
+      : estimate ? {deadline:testedAt + estimate.limit.ms,ms:estimate.limit.ms,steps:estimate.limit.steps} : undefined;
+    let report;
+    try {
+      report = await (dependencies.runPlan ?? runPlan)(plan, {root:workspace,stateDir,reuse:!short,signal,
+        budget,queueWaitMs:Math.max(0,active.admittedAt-task.readyAt),onProgress:progress=>onProgress({kind:'checks',...progress})});
+    } finally { await releaseAdmitted?.(); }
     if (plan.selection) onProgress({ kind:'selection', text:selectionText({...plan.selection,reasons:{}},report) });
     if (report.status === 'budget-exceeded') {
       const detail = 'Исчерпан бюджет S6. Отчёт: ' + (report.reportPath ?? report.id);
       return mode === 'standard' ? overflow(detail) : { outcome:report.status, terminal:true, reason:'s6-expanded-timeout', detail };
     }
     if (!releaseReturn && mode === 'expanded' && report.status === 'passed'
-        && (report.materialSha !== active.materialSha || report.materialClean !== true))
-      return { outcome:'unavailable', terminal:true, reason:'s6-material-changed' };
-    return { outcome:report.status, evidence:{id:report.id, name:report.name, reportPath:report.reportPath, materialSha:active.materialSha,
-      status:report.status, finishedAt:report.finishedAt,
-      failures:(report.results ?? []).filter(row => ['failed','unavailable','cancelled','blocked','timed-out'].includes(row.status))
-        .map(row => (row.name ?? row.id) + ': ' + (row.reason ?? row.error ?? row.status))} };
+        && !matchingExpandedLocalReport(report,plan,active.materialSha))
+      return { outcome:'unavailable', terminal:true, reason:'s6-expanded-invalid-proof' };
+    return { outcome:report.status, evidence:{...localEvidence(report),materialSha:active.materialSha} };
   };
   let ownedAdmission = null;
   const heartbeat = setInterval(() => {
@@ -546,6 +636,9 @@ export async function finishTask({ config, event, queue, api, git, review, depen
     bookkeeping: await finishBookkeeping({ queue, api, git, review, eventId: event.id, issue: event.issue }) });
   let sequence = 0;
   try {
+    const prepared = await prepareReady(event);
+    if (prepared) return prepared;
+    let expandedAfterOverflow = false;
     while (!signal?.aborted && clock() - started < maxWaitMs) {
       current = (await queue.store.read()).state;
       ownedAdmission = current.active?.issue === event.issue ? current.active : null;
@@ -553,7 +646,10 @@ export async function finishTask({ config, event, queue, api, git, review, depen
       const readyAt = current.tasks[event.issue]?.readyAt ?? admittedAt;
       onProgress({ kind: 'queue', issue: event.issue, ...queueSummary(current), elapsedMs:Math.max(0,admittedAt-readyAt) });
       if (current.tasks[event.issue]?.status === 'S8-merged') return completeTask(current.tasks[event.issue]);
-      if (!current.tasks[event.issue]?.queued && current.active?.issue !== event.issue) return { action: 'returned', task: current.tasks[event.issue] };
+      if (!current.tasks[event.issue]?.queued && current.active?.issue !== event.issue) {
+        const task=current.tasks[event.issue];
+        return {action:'returned',task,reason:task?.reason};
+      }
       const own = current.active?.issue === event.issue;
       // Waiting agents observe only; they never reconcile somebody else's task.
       if (current.active && !own) {
@@ -571,6 +667,13 @@ export async function finishTask({ config, event, queue, api, git, review, depen
         }
       }
       onProgress({ kind: 'transition', action: result.action, reason: result.reason });
+      if (own && result.action === 'returned' && result.reason === 's6-budget-expansion' && !expandedAfterOverflow && !signal?.aborted) {
+        expandedAfterOverflow = true;
+        ownedAdmission = null;
+        const resumed = await prepareReady({...event,id:event.id + ':expanded-ready'});
+        if (resumed) return resumed;
+        continue;
+      }
       if (own && result.action === 'returned') return { ...result,
         bookkeeping: await finishBookkeeping({ queue, api, git, review, eventId: event.id, issue: event.issue }) };
       if (['admitted', 'synchronized', 'review', 'ready-to-merge', 'merged', 'expired'].includes(result.action)) continue;

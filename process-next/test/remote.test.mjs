@@ -12,7 +12,9 @@ import { prepareShipReviewArtifacts } from '../lib/ship-review-artifacts.mjs';
 import { reconcileQueue } from '../lib/coordinator.mjs';
 import { GitHubClient } from '../lib/github.mjs';
 import { siteReleasePaths, SITE_RELEASE_NOTES } from '../lib/site-release.mjs';
-import { digest, outputIdentity } from '../lib/storage.mjs';
+import { digest, outputIdentity, ResultStore } from '../lib/storage.mjs';
+import { runnerEnvironment } from '../lib/runner.mjs';
+import { s6PlanIdentity } from '../lib/s6-budget.mjs';
 
 const A = 'a'.repeat(40), B = 'b'.repeat(40), C = 'c'.repeat(40), D = 'd'.repeat(64);
 const config = { enabled: true, owner: 'owner', repo: 'repo' }, env = { HP_PROCESS_NEXT_ACTIVATE: '1' };
@@ -541,82 +543,193 @@ test('finish uses hosted S6 on the admitted SHA and frees the slot on terminal t
   }
 });
 
-for (const scenario of ['same-sha','dev-advanced','task-changed']) {
-  test('expanded S6 proves the correct candidate and converges: '+scenario, async t => {
-    const root=await mkdtemp(join(tmpdir(),'hp-s6-expanded-'));
-    t.after(()=>rm(root,{recursive:true,force:true}));
-    const h=queueHarness(), progress=[];
-    let synced=0, hosted=0, local=0;
-    h.dependencies.git.git=async()=>A;
-    h.dependencies.git.remoteHead=async ref=>ref==='dev' ? A : synced>=2&&scenario!=='same-sha' ? C : B;
-    h.dependencies.review.readReviewResult=async ({requestId,active})=>({requestId,materialSha:active.materialSha,verdict:'accepted'});
-    h.dependencies.synchronize=async()=>{
-      synced++;
-      const update=synced===2 && scenario!=='same-sha';
-      return {expectedBase:A, materialSha:update?C:B, patchId:update&&scenario==='task-changed'?'another-patch':'patch',
-        layer:'product',changedFiles:['src/logic.ts']};
-    };
-    h.dependencies.planProfile=async ({layer,track,s6Mode,s6Host})=>({
-      event:'task',layer,scope:{track},s6:{mode:s6Mode,host:s6Host},
-      steps:Array.from({length:40},(_,i)=>({id:'node:'+i,command:['node','-e',''],inputs:[]})),
-    });
-    h.dependencies.fallback={runS6:async({active,maxWaitMs,request})=>{
-      hosted++;
-      assert.equal((await h.store.read()).state.active,null,'expanded preliminary run has no slot');
-      assert.equal(active.materialSha,B);
-      assert.equal(request.s6Mode,'expanded');
-      assert.match(request.s6Plan,/^[a-f0-9]{64}$/);
-      assert.equal(maxWaitMs,120*60_000);
-      return {outcome:'passed',receipt:{runId:123,materialSha:B,status:'passed'}};
-    }};
-    h.dependencies.runPlan=async (plan,options)=>{
-      local++;
-      assert.equal(scenario,'dev-advanced');
-      assert.equal(plan.s6.mode,'expanded');
-      assert.equal(options.budget.ms,120*60_000);
-      assert.equal((await h.store.read()).state.active.materialSha,C);
-      return {id:'fresh',materialSha:C,materialClean:true,status:'passed'};
-    };
-    h.dependencies.sleep=async()=>{};
-    const result=await finishTask({config:{...config,workspace:root},event:{id:'expanded-'+scenario,issue:1,branch:'issue/1'},
-      queue:h.queue,api:h.dependencies.api,git:h.dependencies.git,review:h.dependencies.review,
-      dependencies:h.dependencies,onProgress:x=>progress.push(x),maxWaitMs:1000});
-    assert.equal(hosted,1);
-    assert.equal(synced,2);
-    assert.equal(local,scenario==='dev-advanced'?1:0);
-    assert.equal(result.action,scenario==='task-changed'?'returned':'merged');
-    if(scenario==='task-changed') assert.equal(result.reason,'s6-budget-expansion');
-    assert.equal((await h.store.read()).state.active,null);
-    assert.equal(progress.filter(x=>x.action==='s6-expanded-final').length,scenario==='dev-advanced'?1:0);
+async function expandedHarness(t, count=40) {
+  const root=await mkdtemp(join(tmpdir(),'hp-s6-expanded-')), stateDir=join(root,'state');
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const h=queueHarness(), progress=[];
+  Object.assign(h.dependencies,{
+    expandedPrerequisite:async()=>null,
+    synchronize:async()=>({expectedBase:A,materialSha:B,patchId:'patch',layer:'product',changedFiles:['src/logic.ts']}),
+    planProfile:async({issue,layer,track,s6Mode,s6Host})=>({event:'task',issue,layer,scope:{track},s6:{mode:s6Mode,host:s6Host},
+      steps:Array.from({length:count},(_,i)=>({id:'node:'+i,command:['node','-e',''],inputs:[]}))}),
+    fallback:{runS6:async()=>assert.fail('unexpected hosted reserve')}, sleep:async()=>{},
   });
+  h.dependencies.git.git=async()=>A;
+  h.dependencies.review.readReviewResult=async({requestId,active})=>({requestId,materialSha:active.materialSha,verdict:'accepted'});
+  const run=(id,extra={})=>finishTask({config:{...config,workspace:root,localStateDir:stateDir},
+    event:{id,issue:1,branch:'issue/1',...extra},queue:h.queue,api:h.dependencies.api,git:h.dependencies.git,
+    review:h.dependencies.review,dependencies:h.dependencies,onProgress:x=>progress.push(x),maxWaitMs:2000});
+  return {...h,run,stateDir,progress,results:new ResultStore(stateDir)};
 }
 
-test('an actual S6 deadline releases the slot, retains mandatory coverage, and routes the same diff to expansion', async t => {
-  const root=await mkdtemp(join(tmpdir(),'hp-s6-overflow-'));
-  t.after(()=>rm(root,{recursive:true,force:true}));
-  const h=queueHarness();
-  let local=0, hosted=0;
-  h.dependencies.git.git=async()=>A;
-  h.dependencies.synchronize=async()=>({expectedBase:A,materialSha:B,patchId:'patch',layer:'product',changedFiles:['src/logic.ts']});
-  h.dependencies.planProfile=async ({layer,track,s6Mode,s6Host})=>({
-    event:'task',layer,scope:{track},s6:{mode:s6Mode,host:s6Host},steps:[{id:'check',command:['node','-e',''],inputs:[]}],
-  });
-  h.dependencies.runPlan=async()=>{local++;return {id:'actual-stop',status:'budget-exceeded'};};
-  h.dependencies.fallback={runS6:async({active,request})=>{
-    hosted++;
+function expandedReport(plan, sha, extra={}) {
+  return {schema:1,id:'expanded-'+sha[0],issue:plan.issue,event:plan.event,status:'passed',materialClean:true,materialSha:sha,
+    environment:runnerEnvironment({}),finishedAt:'2026-11-01T00:00:00Z',s6Plan:s6PlanIdentity(plan),
+    results:plan.steps.map(step=>({id:step.id,status:'passed'})),...extra};
+}
+
+for (const scenario of ['same-sha','dev-advanced','task-changed']) test('expanded S6 proves the correct candidate: '+scenario, async t=>{
+  const h=await expandedHarness(t), other='e'.repeat(40);
+  let synced=0, local=0, dev=A;
+  h.dependencies.git.remoteHead=async ref=>ref==='dev' ? dev : synced>=2&&scenario!=='same-sha' ? C : B;
+  h.dependencies.synchronize=async()=>{
+    synced++;
+    const update=synced===2 && scenario!=='same-sha';
+    return {expectedBase:dev,materialSha:update?C:B,patchId:update&&scenario==='task-changed'?'another-patch':'patch',
+      layer:'product',changedFiles:['src/logic.ts']};
+  };
+  h.dependencies.runPlan=async(plan,options)=>{
+    local++;
+    assert.deepEqual(plan.s6,{mode:'expanded',host:'wsl'});
+    assert.equal(plan.steps.length,40);
+    assert.equal(options.budget.ms,120*60_000);
+    assert.equal(options.reuse,true);
+    const {state}=await h.store.read();
+    if (local===1) {
+      assert.equal(state.active,null);
+      assert.equal(state.tasks[1],undefined);
+      if (scenario!=='same-sha') {
+        await h.queue.dispatch({id:'other-ready',type:'enqueue',task:{issue:2,track:'ship',layer:'docs',branch:'issue/2',materialSha:other}});
+        const admitted=await h.queue.dispatch({id:'other-admit',type:'admit',worker:'another executor'});
+        const token=admitted.active.token;
+        await h.queue.dispatch({id:'other-sync',type:'synchronized',issue:2,token,materialSha:other,expectedBase:A,patchId:'other'});
+        await h.queue.dispatch({id:'other-s6',type:'s6-complete',issue:2,token,materialSha:other,outcome:'not-required'});
+        await h.queue.dispatch({id:'other-merge',type:'merged',issue:2,token,materialSha:other,actualDevSha:other});
+        dev=other;
+      }
+    } else {
+      assert.equal(scenario,'dev-advanced');
+      assert.equal(state.active.materialSha,C);
+      assert.equal(state.tasks[2].status,'S8-merged');
+    }
+    const report=expandedReport(plan,local===1?B:C);
+    h.results.save(report);
+    return report;
+  };
+  const result=await h.run('expanded-'+scenario);
+  assert.equal(synced,2);
+  assert.equal(local,scenario==='dev-advanced'?2:1);
+  assert.equal(result.action,scenario==='task-changed'?'returned':'merged');
+  if (scenario==='task-changed') assert.equal(result.reason,'s6-material-changed');
+  assert.equal((await h.store.read()).state.active,null);
+  assert.equal(h.progress.filter(x=>x.action==='s6-expanded-final').length,scenario==='dev-advanced'?1:0);
+});
+
+test('actual S6 deadline releases the slot and expands the same diff in the same finish',async t=>{
+  const h=await expandedHarness(t,2), runs=[];
+  h.dependencies.runPlan=async(plan,options)=>{
+    runs.push(plan.s6.mode);
+    const {state}=await h.store.read();
+    assert.equal(options.reuse,true);
+    assert.equal(plan.steps.length,2);
+    if (runs.length===1) {
+      assert.equal(state.active.issue,1);
+      return {id:'actual-stop',status:'budget-exceeded'};
+    }
+    assert.equal(state.active,null);
+    assert.equal(state.tasks[1].queued,false);
+    return expandedReport(plan,B,{results:[{id:'node:0',status:'reused'},{id:'node:1',status:'passed'}]});
+  };
+  assert.equal((await h.run('over-budget')).action,'merged');
+  assert.equal((await h.store.read()).state.active,null);
+  assert.deepEqual(runs,['standard','expanded']);
+});
+
+for (const reason of ['explicit','missing-dependency']) test('expanded S6 hosted reserve: '+reason,async t=>{
+  const h=await expandedHarness(t), missing='Локально нет обязательной зависимости';
+  h.dependencies.expandedPrerequisite=async()=>{assert.equal(reason,'missing-dependency');return missing;};
+  let dispatches=0;
+  h.dependencies.runPlan=async()=>assert.fail('wrong runner');
+  h.dependencies.fallback={runS6:async({active,maxWaitMs,request})=>{
+    dispatches++;
     assert.equal((await h.store.read()).state.active,null);
     assert.equal(request.s6Mode,'expanded');
-    return {outcome:'passed',receipt:{materialSha:active.materialSha,status:'passed'}};
+    assert.equal(request.s6Host,'github');
+    assert.equal(maxWaitMs,120*60_000);
+    return {outcome:'passed',receipt:{id:'hosted',materialSha:active.materialSha,status:'passed'}};
   }};
-  h.dependencies.sleep=async()=>{};
-  const run=id=>finishTask({config:{...config,workspace:root},event:{id,issue:1,branch:'issue/1'},
-    queue:h.queue,api:h.dependencies.api,git:h.dependencies.git,review:h.dependencies.review,dependencies:h.dependencies,maxWaitMs:1000});
-  assert.equal((await run('over-budget')).reason,'s6-budget-expansion');
-  assert.equal((await h.store.read()).state.active,null);
-  assert.equal((await run('next-finish')).action,'merged');
-  assert.equal(local,1);
-  assert.equal(hosted,1);
+  assert.equal((await h.run('hosted-ed',reason==='explicit'?{s6:'github'}:{})).action,'merged');
+  assert.equal(dispatches,1);
+  assert.ok(h.progress.some(x=>x.action==='s6-expanded-executor' && x.execution==='github'
+    && x.reason===(reason==='explicit'?'Явно выбран GitHub.':missing)));
 });
+
+for (const status of ['failed','cancelled','budget-exceeded','incomplete','unavailable']) test('started local expansion never retries in GitHub: '+status,async t=>{
+  const h=await expandedHarness(t);
+  h.dependencies.runPlan=async plan=>expandedReport(plan,B,{status});
+  const result=await h.run('non-pass');
+  assert.equal(result.action,'returned');
+  assert.equal(result.reason,'s6-expanded-'+(status==='budget-exceeded'?'timeout':status));
+  assert.equal((await h.store.read()).state.active,null);
+  assert.deepEqual(h.actions,[]);
+});
+
+test('expanded S6 does not confuse a broken prerequisite probe with a missing prerequisite',async t=>{
+  const h=await expandedHarness(t);
+  h.dependencies.expandedPrerequisite=async()=>{throw Error('probe broken');};
+  assert.equal((await h.run('broken-probe')).reason,'s6-environment-probe-failed');
+  assert.deepEqual(h.actions,[]);
+});
+
+test('a fresh expanded result with a skipped mandatory step cannot take the slot',async t=>{
+  const h=await expandedHarness(t);
+  h.dependencies.runPlan=async plan=>{
+    const report=expandedReport(plan,B);
+    report.results[0].status='not-required';
+    return report;
+  };
+  assert.equal((await h.run('bad-proof')).reason,'s6-expanded-invalid-proof');
+  assert.equal((await h.store.read()).state.tasks[1],undefined);
+  assert.deepEqual(h.actions,[]);
+});
+
+test('waiting for local S6 resources does not spend the admitted short budget',async t=>{
+  const h=await expandedHarness(t,1);
+  let waited=false, released=false;
+  h.dependencies.s6Resources={acquireAdmitted:async()=>{
+    assert.equal((await h.store.read()).state.active.issue,1);
+    await new Promise(resolve=>setTimeout(resolve,80));
+    waited=true;
+    return async()=>{released=true;};
+  }};
+  h.dependencies.runPlan=async(plan,options)=>{
+    assert.equal(waited,true);
+    assert.equal(plan.s6.mode,'standard');
+    assert.ok(options.budget.deadline-performance.now()>options.budget.ms-70);
+    return expandedReport(plan,B);
+  };
+  assert.equal((await h.run('wait-local-slot')).action,'merged');
+  assert.equal(released,true);
+});
+
+for (const variant of ['unchanged','missing','other-sha','other-plan','other-environment','missing-step','skipped-mandatory']) {
+  test('restarting finish checks its persisted local expanded evidence: '+variant,async t=>{
+    const h=await expandedHarness(t);
+    let runs=0, saved;
+    h.dependencies.runPlan=async plan=>{
+      runs++;
+      saved=expandedReport(plan,B);
+      h.results.save(saved);
+      return saved;
+    };
+    const dispatch=h.queue.dispatch.bind(h.queue);
+    h.queue.dispatch=async event=>{
+      if (event.type==='enqueue' && event.id==='interrupt') throw Error('stopped after saving proof');
+      return dispatch(event);
+    };
+    await assert.rejects(h.run('interrupt'),/stopped after saving proof/);
+    assert.equal(runs,1);
+    if (variant==='missing') await rm(join(h.stateDir,'runs',saved.id,'report.json'));
+    if (variant==='other-sha') h.results.save({...saved,materialSha:C});
+    if (variant==='other-plan') h.results.save({...saved,s6Plan:D});
+    if (variant==='other-environment') h.results.save({...saved,environment:{...saved.environment,node:'not-current'}});
+    if (variant==='missing-step') h.results.save({...saved,results:saved.results.slice(1)});
+    if (variant==='skipped-mandatory') h.results.save({...saved,results:[{...saved.results[0],status:'not-required'},...saved.results.slice(1)]});
+    assert.equal((await h.run('resume')).action,'merged');
+    assert.equal(runs,variant==='unchanged'?1:2);
+    assert.equal(h.progress.filter(x=>x.action==='s6-expanded-reused').length,variant==='unchanged'?1:0);
+  });
+}
 
 test('waiting finish observes once per minute without reconciling another admitted task', async () => {
   const h = queueHarness();

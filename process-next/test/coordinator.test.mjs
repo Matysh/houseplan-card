@@ -142,6 +142,19 @@ test('unpublished paid code report survives accepted merge and rejected return f
     assert.equal(publication.materialSha, B); assert.equal(h.tests, 1);
   }
 });
+test('completed S4 returns requested changes to S3 without an approval',async()=>{
+  const queue=new QueueController(new MemoryQueueStore()), issue={number:55,state:'open',body:'Spec',labels:['S4-spec-review','track:ask']};
+  let ready=false;
+  const options={queue,api:{moveStatus:async(_number,status)=>{issue.labels=[status,'track:ask'];}},
+    git:{dev:'dev',remoteHead:async()=>A},issue,activated:true,requestReview:async()=>{},
+    readReviewResult:async()=>ready?{verdict:'changes_requested',publicationPending:true,runId:25,conclusion:'success'}:{missing:true}};
+  await reconcileSpecReview({...options,eventId:'request-changes-spec'}); ready=true;
+  assert.deepEqual(await reconcileSpecReview({...options,eventId:'receipt-changes-spec'}),
+    {action:'spec-complete',verdict:'changes_requested'});
+  assert.ok(issue.labels.includes('S3-spec'));
+  assert.equal((await queue.store.read()).state.active,null);
+});
+
 test('accepted S4 with a failed comment preserves presentation receipt after advancing to S5', async () => {
   const queue = new QueueController(new MemoryQueueStore()), issue = { number: 55, state: 'open', body: 'Spec', labels: ['S4-spec-review', 'track:ask'] };
   let ready = false;

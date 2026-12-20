@@ -4,9 +4,22 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'nod
 import os from 'node:os';
 import path from 'node:path';
 import { normalizeFallbackRequest, materializeFallback, restoreFallbackResults } from '../templates/prepare-fallback.mjs';
+import { WorkflowFallbackAdapter } from '../lib/fallback.mjs';
+import { s6StepIdentity } from '../lib/s6-budget.mjs';
 
 const candidate = 'a'.repeat(40), e2eCommit = 'b'.repeat(40);
 const baseRequest = { event: 'beta', e2eCommit, metricsRequest: 'measurements/request.json', haVersion: '2026.10.4', upgradeFrom: 'v1.83.1' };
+
+test('hosted expanded proof requires every planned check to pass; a workflow colour is not evidence',()=>{
+  const adapter=new WorkflowFallbackAdapter(), run={id:1,conclusion:'success'}, active={issue:1,materialSha:candidate};
+  const results=[{id:'one',status:'passed'},{id:'two',status:'reused'}], steps=s6StepIdentity(results);
+  const base={schema:1,id:'r',event:'task',issue:1,materialSha:candidate,materialClean:true,finishedAt:'done',status:'passed',s6Plan:'plan'};
+  const verify=rows=>adapter.result({...base,results:rows},run,active,'request','plan',steps,'expanded').outcome;
+  assert.equal(verify(results),'passed');
+  assert.equal(verify(results.slice(0,1)),'unavailable');
+  for (const status of ['not-required','failed','cancelled','budget-exceeded'])
+    assert.equal(verify([results[0],{...results[1],status,diagnostic:true}]),'failed');
+});
 
 test('fallback pins checkouts, treats labels as data and replaces local machine paths', () => {
   const workspace = path.resolve(os.tmpdir(), 'ci-fixture');

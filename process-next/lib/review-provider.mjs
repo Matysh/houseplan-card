@@ -53,3 +53,6 @@ export async function reviewSession({ env, identity, context, reviewAdapter, run
       markdown: notice + `Ревью не завершено. Модель ${model}. ${reason}`, createdAt: new Date().toISOString() };
   }
 }
+
+export const reviewExitCode = receipt => typeof receipt?.markdown === 'string' && receipt.markdown.trim()
+  && ['accepted','changes_requested','not-required'].includes(receipt.verdict) ? 0 : 1;

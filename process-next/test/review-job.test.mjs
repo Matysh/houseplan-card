@@ -8,6 +8,7 @@ import { WorkflowReviewAdapter } from '../remote.mjs';
 import { ProviderFailure } from '../lib/claude-review.mjs';
 import { buildReviewContext, REVIEW_MODEL, RESERVE_MODEL, runReview } from '../lib/review.mjs';
 import { prepareReviewJob } from '../templates/review-job.mjs';
+import { reviewExitCode } from '../lib/review-provider.mjs';
 import { publishReviewReceipt } from '../lib/review-publication.mjs';
 
 // The coordinator publishes this saved receipt; the model job only creates it.
@@ -181,6 +182,7 @@ async function outage(t, kind, status = 429) {
     throw new ProviderFailure(status);
   } });
   assert.equal(first.verdict, 'incomplete');
+  assert.equal(reviewExitCode(first),1);
   assert.equal(first.providerStatus, status);
   assert.doesNotMatch(JSON.stringify(first), /test-secret/);
   f.env.GITHUB_RUN_ATTEMPT = '2';
@@ -204,6 +206,10 @@ for (const kind of ['spec', 'code']) test(kind + ' reuses the same request for o
     assert.deepEqual(calls, [[RESERVE_MODEL, 150]]);
     assert.equal(result.materialDigest, first.materialDigest);
     assert.equal(result.verdict, 'changes_requested');
+    const saved=JSON.parse(readFileSync(path.join(f.reportDir,'result.json'),'utf8'));
+    assert.equal(saved.kind,kind);
+    assert.equal(saved.verdict,'changes_requested');
+    assert.equal(reviewExitCode(saved),0);
     assert.equal(result.model, RESERVE_MODEL);
     assert.equal(result.opusStatus, status);
     assert.ok(result.markdown.includes('HTTP ' + status));
@@ -211,6 +217,15 @@ for (const kind of ['spec', 'code']) test(kind + ' reuses the same request for o
     assert.equal((await prepareReviewJob(f)).reused, true);
     assert.equal(f.invocations, 0);
   }
+});
+
+test('individual review workflows require a durable report unless the exact paid artifact was reused',()=>{
+  assert.equal(reviewExitCode(null),1);
+  assert.equal(reviewExitCode({verdict:'changes_requested'}),1);
+  const live=readFileSync(new URL('../../.github/workflows/process-next-review.yml',import.meta.url),'utf8').replace(/\r/g,'');
+  const template=readFileSync(new URL('../templates/review.yml',import.meta.url),'utf8').replace(/\r/g,'');
+  assert.equal(live,template);
+  assert.match(live,/artifact_reused != 'true'[\s\S]*?name: review-result[\s\S]*?if-no-files-found: error/);
 });
 
 test('wrong identity, arbitrary text, unsupported status, legacy receipt or changed material cannot select DeepSeek', async t => {
