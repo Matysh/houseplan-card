@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 45572,
+  "revision": 45573,
   "nextTicket": 1068,
   "nextFence": 1068,
   "tasks": {
@@ -7434,7 +7434,7 @@
       "status": "S6-in-progress",
       "readyAt": 1797726074774,
       "reviewEntry": 3,
-      "patchId": "154eaa35dfc949794787e6738a56f6fb6be93f01",
+      "patchId": "c2ac439f6034ec9962119a5e2468195ab4baa749",
       "changedFiles": [
         "custom_components/houseplan/command_legacy.py",
         "custom_components/houseplan/core/agent_floor_edit.py",
@@ -7466,6 +7466,7 @@
         "scripts/analyze-optimize-preflight.mjs",
         "scripts/config-compatibility-inventory.json",
         "scripts/mutation-registry.mjs",
+        "scripts/preflight-diagnostic-abi.mjs",
         "scripts/sh3d-convert/dist/index.html",
         "scripts/sh3d-convert/geometry-runtime.generated.mjs",
         "scripts/sh3d-convert/page/ifc-worker.generated.mjs",
@@ -7573,6 +7574,7 @@
         "test/plan-graph-core.test.mjs",
         "test/plan-optimizer.test.mjs",
         "test/polygon-paint.test.mjs",
+        "test/preflight-diagnostic-abi.test.mjs",
         "test/radar-editor.test.mjs",
         "test/radar-geometry.test.mjs",
         "test/radar-setup.test.mjs",
@@ -8564,10 +8566,11 @@
     "token": "1067:finish:5c8f7a53-565e-47bf-8666-be55720c5739:finish:1:admit",
     "fence": 1067,
     "materialSha": "c6436aee1b02138b3215465228d4b570e6297477",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "6f467130b19e631e62c78fd1422ecc734bc0bfd7",
+    "phase": "testing",
     "admittedAt": 1797726079641,
-    "expiresAt": 1797726379641
+    "expiresAt": 1797726385953,
+    "patchId": "c2ac439f6034ec9962119a5e2468195ab4baa749"
   },
   "events": {
     "finish:7a3926ae-5d61-427d-85b2-6397d819cdd5:finish:2:synchronized": {
@@ -8664,6 +8667,10 @@
     },
     "github:50556485353:1:completions:metadata:8d8efde8-8545-441b-b3d9-f49dad5d8d60:task-notice:1849::": {
       "digest": "8b6ef03735b26d0beff83971ad7536f2dcfc5f6d720d27709c95d66a72525c4c",
+      "issue": 1849
+    },
+    "finish:5c8f7a53-565e-47bf-8666-be55720c5739:finish:2:synchronized": {
+      "digest": "1e52fd0dd31d6dfb7f25877494e7a01ddb4249eb8f7dc498eddd05dfc33c2171",
       "issue": 1849
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
