@@ -12,8 +12,10 @@ import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 const fixture = openingDragFixture();
 const baseline = JSON.parse(readFileSync(new URL('../test/data/1097-opening-drag-baseline.json', import.meta.url)));
 // #1273: retain the archived rounded oracle, but compare the complete current
-// document. The final pointer at .181 snaps 34 host-relative 1/240 steps from
-// .04. Its decimal coordinate projected onto [.04,.224] gives the exact tq below.
+// document. This archived plan uses 5 cm per cell; the native test explicitly
+// selects the witness's 5 cm snap, independent of the current 1 cm UI default.
+// The final pointer at .181 snaps 34 host-relative 1/240 steps from .04.
+// Its decimal coordinate projected onto [.04,.224] gives the exact tq below.
 // This target is source/gesture-derived; no production drag/host helper supplies it.
 const expectedOpenings = baseline.openings.map((opening, index) => {
     assert.equal(opening.host.t, index === 0 ? .769927538 : .5, 'archived host contract');
@@ -85,6 +87,7 @@ try {
         await window.__hpTest.setMode('plan');
         await window.__hpTest.setTool('select');
     }, fixture);
+    await page.locator('select[data-field="snap-step"]').selectOption('5');
     await page.waitForFunction(() => !window.__card.renderRoot.querySelector('.stage.mode-transition'));
     await writesSettled();
     await settle();
@@ -172,9 +175,10 @@ try {
         unchanged(state, down);
         paint(state);
         const old = baseline.preview[i];
+        trace.push({ step: i, requested: p, preview: state.preview, cut: state.cut && { ...state.cut, d: undefined }, builds: state.builds });
         for (const field of ['x', 'y', 'angle'])
-            assert.ok(Math.abs(state.preview[field] - old[field]) < 1e-10, `${field}: exact old coordinate sequence`);
-        trace.push({ step: i, preview: state.preview, cut: state.cut && { ...state.cut, d: undefined }, builds: state.builds });
+            assert.ok(Math.abs(state.preview[field] - old[field]) < 1e-10,
+                `step ${i} ${field}: ${state.preview[field]} != ${old[field]} in the exact archived sequence`);
     }
     const held = await sample();
     assert.ok(held.frames > down.frames);
