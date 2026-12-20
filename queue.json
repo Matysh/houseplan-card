@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47648,
+  "revision": 47649,
   "nextTicket": 1109,
   "nextFence": 1109,
   "tasks": {
@@ -9099,6 +9099,10 @@
       "digest": "d322a21b18a2d2e03e1f8c70013f18f144c4708ac4b12f117ceee4edd2861fc6",
       "issue": 1880
     },
+    "github:50642686665:1:completions:message:9a6897f675f3baacb633fd019e050b93ae928ae1683b0c1f43af7a078a25de65": {
+      "digest": "d2f1a26ee3ebea4279cf1004a6f0c82526b046249249f82f9407c8a3922e0bcf",
+      "issue": 1882
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9358,7 +9362,8 @@
           "entry": 1,
           "detail": "Поведение: test/live-editor.test.mjs: failed",
           "eventId": "finish:f8873cfb-4a05-41fd-bfff-838d3d8533f7:finish:3:return:return:1880"
-        }
+        },
+        "delivered": true
       }
     },
     "github:50642686665:1:tick:0:admit": {
