@@ -106,7 +106,7 @@ const result = await page.evaluate(async () => {
   const rendered = image
     ? root().querySelector(`.decorlayer [data-id="${image.id}"][data-kind="image"]`) : null;
   const near = (left, right, tolerance = 1e-6) => Math.abs(left - right) <= tolerance;
-  const unitsPerCm = (1000 / 240) / c._cellCm;
+  const unitsPerCm = (1000 / 240);
 
   const out = {
     capabilityFailsClosed,

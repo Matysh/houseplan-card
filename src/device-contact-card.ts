@@ -13,7 +13,7 @@ import { floorGeometryKeyReader, WALL_UNION_POOL_LIMIT, type FloorKeySource } fr
 import type { HassRenderSnapshot } from './render-invalidation';
 import type { PlanRotation } from './view-frame';
 import { sceneWallSectionHeight, type IsoCamera } from './iso-projection';
-import { legacyViewCoordinateBasis } from './view-coordinate-basis';
+import { CANONICAL_VIEW_BASIS } from './view-coordinate-basis';
 import { markerHeightGeometry } from './marker-height';
 import { lruRead, lruWrite } from './card-runtime';
 
@@ -24,7 +24,6 @@ interface ContactCard extends FloorKeySource {
   readonly _rotation: PlanRotation;
   readonly _isoFloorMarkerPlane?: readonly number[];
   readonly _isoFloorCamera?: IsoCamera;
-  readonly _cellCm: number;
   readonly _effectiveKioskScale: { icon: number };
   _renderDevices: readonly DevItem[];
   _deviceHits: DeviceHitController;
@@ -92,7 +91,7 @@ export function syncHouseplanDeviceContacts(value: object, renderer: DeviceConta
   const neutralBase = effectiveDeviceBaseSize(2.5) * unit;
   const iconScale = host._mode === 'view' ? host._effectiveKioskScale.icon : 1;
   const icons = positionableIconMarkers(host._renderDevices, space.id, ledStripsByMarker(space));
-  const basis = legacyViewCoordinateBasis(host._cellCm);
+  const basis = CANONICAL_VIEW_BASIS;
   const wallTop = camera ? sceneWallSectionHeight(basis, (host as any)._curSpaceCfg) : 0;
   const elevations = camera ? new Map(icons.flatMap(d => {
     if (d.marker?.height_cm == null) return [];

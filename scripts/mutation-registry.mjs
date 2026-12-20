@@ -4785,8 +4785,8 @@ const MUTANT_DEFINITIONS = [
       + 'change pixels but must not change the number or placement of treads.',
     patches: [{
       file: 'src/stairs.ts',
-      find: '    const count = stairIntervalCount(stair.length * cellCm * GRID_N);\n',
-      replace: '    const count = stairIntervalCount(stair.length * cellCm * GRID_N * NORM_W / scale); // mutant\n',
+      find: '    const count = stairIntervalCount(planLengthToCm(stair.length));\n',
+      replace: '    const count = stairIntervalCount(planLengthToCm(stair.length) * NORM_W / scale); // mutant\n',
     }],
   },
   {
@@ -12810,7 +12810,7 @@ const MUTANT_DEFINITIONS = [
       + 'same screen footprint on physically equivalent grids (#239)',
     patches: [{
       file: 'src/render/opening-symbol.ts',
-      find: '  const visualScale = (5 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene);',
+      find: '  const visualScale = 5;',
       replace: '  const visualScale = 1;',
     }],
   },
@@ -12821,8 +12821,8 @@ const MUTANT_DEFINITIONS = [
       + 'more precise; the smoke also clicks the real outer edge (#239)',
     patches: [{
       file: 'src/houseplan-card.ts',
-      find: '      const outlinePad = (50 * viewCoordinateBasis(this._curSpaceCfg).canonicalToScene);\n'
-        + '      const hitPad = (60 * viewCoordinateBasis(this._curSpaceCfg).canonicalToScene);',
+      find: '      const outlinePad = 50;\n'
+        + '      const hitPad = 60;',
       replace: '      const outlinePad = 10;\n      const hitPad = 12;',
     }],
   },
@@ -12923,9 +12923,8 @@ const MUTANT_DEFINITIONS = [
       + 'the visual factor again makes physical geometry five times too large (#239)',
     patches: [{
       file: 'src/render/opening-symbol.ts',
-      find: '    ? ((spec.face.cm / spec.cellCm) * spec.gridPitch) / 2',
-      replace: '    ? (((spec.face.cm / spec.cellCm) * spec.gridPitch) / 2) '
-        + '* gridVisualScale(spec.cellCm)',
+      find: '    ? renderLengthFromCm(spec.face.cm) / 2',
+      replace: '    ? renderLengthFromCm(spec.face.cm) / 2 * 5',
     }],
   },
   {
@@ -15112,7 +15111,7 @@ const MUTANT_DEFINITIONS = [
       file: 'src/houseplan-card.ts',
       find: '      const point = [cx, cy];',
       replace: "      const point = this._renderProjection === 'iso'\n"
-        + '        ? [cx, cy - gridVisualUnits(28, this._cellCm)]\n'
+        + '        ? [cx, cy - 140]\n'
         + '        : [cx, cy];',
     }],
   },
@@ -17465,9 +17464,9 @@ const MUTANT_DEFINITIONS = [
       + 'tagged with the stored record, Glow and the light barriers would treat stale masonry as current',
     patches: [{
       file: 'src/houseplan-card.ts',
-      find: '          unionKey, value, this._curSpaceCfg, this._sceneUnitsPerCm,\n',
+      find: '          unionKey, value, this._curSpaceCfg, RENDER_UNITS_PER_CM,\n',
       replace: '          unionKey, value, this._serverCfg?.spaces.find((s: any) => s.id === space.id), // mutant\n'
-        + '          this._sceneUnitsPerCm,\n',
+        + '          RENDER_UNITS_PER_CM,\n',
     }],
   },
   // #769: сводная площадь — пофлорное мемо по ключу записи этажа, а не по эпохе.
@@ -18404,8 +18403,8 @@ const MUTANT_DEFINITIONS = [
       + 'config change keeps the old thickness once the frame no longer follows every HA projection',
     patches: [{
       file: 'src/led-strip-runtime.ts',
-      find: '    host._config?.icon_size, palette.c, palette.a, host._cellCm, host._gridPitch];',
-      replace: '    palette.c, palette.a, host._cellCm, host._gridPitch];',
+      find: '    host._config?.icon_size, palette.c, palette.a];',
+      replace: '    palette.c, palette.a];',
     }],
   },
   {

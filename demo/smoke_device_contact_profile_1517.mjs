@@ -12,9 +12,9 @@ try{
     c.setConfig({...c._config,icon_size:4});
     const response=await c.hass.callWS({type:'houseplan/config/get'});
     const config=response.config;
-    config.spaces=[{id:'f1',title:'Contact on a saved wall',view_box:[0,0,1,1],cell_cm:5,
-      partitions:[{id:'wall-support',a:[.33,.22],b:[.33,.78],cm:12}],
-      rooms:[{id:'test-room',name:'Room',poly:[[.05,.07],[.95,.07],[.95,.94],[.05,.94]]}],
+    config.spaces=[{id:'f1',title:'Contact on a saved wall',view_box:[0,0,5,5],coordinate_version:1,cell_cm:1,
+      partitions:[{id:'wall-support',a:[1.65,1.1],b:[1.65,3.9],cm:12}],
+      rooms:[{id:'test-room',name:'Room',poly:[[.25,.35],[4.75,.35],[4.75,4.7],[.25,4.7]]}],
       settings:{show_names:false,show_borders:true}}];
     const marker=(id,size)=>({id,binding:'virtual',name:id,icon:'mdi:wall',size,space:'f1',area:null,display:'static_icon',tap_action:'info'});
     config.markers=[marker('attached',1),marker('unrelated',1)];
@@ -24,7 +24,7 @@ try{
     }]}};
     window.__profileContactConfig=config;
     window.__pushServerConfig(config);
-    await window.__hpTest.setLayout({attached:{s:'f1',x:.38,y:.5},unrelated:{s:'f1',x:.76,y:.65}});
+    await window.__hpTest.setLayout({attached:{s:'f1',x:1.9,y:2.5},unrelated:{s:'f1',x:3.8,y:3.25}});
   });
   await page.waitForFunction(()=>window.__card._deviceContacts?.scene?.shapes.size===2);
   const sample=await page.evaluate(()=>{
@@ -33,9 +33,9 @@ try{
   });
   const wallContact=sample.walls.flatMap(wall=>contactAtWall(sample.marker,wall))
     .sort((a,b)=>Math.hypot(a.x-sample.marker.x,a.y-sample.marker.y)-Math.hypot(b.x-sample.marker.x,b.y-sample.marker.y))[0];
-  assert.ok(wallContact&&Math.hypot(wallContact.x-sample.marker.x,wallContact.y-sample.marker.y)<90,'fixture proves a nearby wall attachment');
+  assert.ok(wallContact&&Math.hypot(wallContact.x-sample.marker.x,wallContact.y-sample.marker.y)<450,'fixture proves a nearby wall attachment');
   const basis=makeContactBasis({...sample.marker,x:wallContact.x,y:wallContact.y},'f1');
-  const layout={attached:{...basis.at,contact_basis:basis},unrelated:{s:'f1',x:.76,y:.65}};
+  const layout={attached:{...basis.at,contact_basis:basis},unrelated:{s:'f1',x:3.8,y:3.25}};
   await page.evaluate(layout=>window.__hpTest.setLayout(layout),layout);
 
   // Dispose of the measurement card. Every tested card reads the saved basis

@@ -1,3 +1,4 @@
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { currentGraphFixture } from './helpers/graph-fixture.mjs';
@@ -40,9 +41,10 @@ import {
   resolveIsoOverlayOwner,
 } from '../test-build/iso-overlays.js';
 import {
-  ISO_CAMERA, ISO_FLOOR_EDGE_HEIGHT, isoCameraFor, isoDisplayWallHeight,
+  ISO_CAMERA, ISO_FLOOR_EDGE_HEIGHT, isoCameraFor, isoWallSectionHeightCm,
   projectPlanPoint, isoFloorMatrix,
 } from '../test-build/iso-projection.js';
+import { renderLengthFromCm } from '../test-build/physical-coordinates.js';
 import { plan3dCamera, planWorldPoint } from '../test-build/plan-3d-camera.js';
 
 /**
@@ -50,6 +52,7 @@ import { plan3dCamera, planWorldPoint } from '../test-build/plan-3d-camera.js';
  * fixture gets its own object, as a structural scene of its own would.
  */
 const structureOf = (walls = []) => buildIsoWallGeometry(walls);
+const sectionHeight = raw => renderLengthFromCm(isoWallSectionHeightCm(raw));
 const wallRect = (x0, y0, x1, y1) => [[[[x0, y0], [x1, y0], [x1, y1], [x0, y1]]]];
 
 test('#1451 occlusion uses finite wall solids in the camera direction', () => {
@@ -101,7 +104,7 @@ const room = (id, x0, y0, x1, y1) => ({
 });
 
 test('#1474 raised geometry keeps the floor anchors through turns and fit', () => {
-  const space = {id:'floor',title:'Floor',cellCm:5,vb:[0,0,100,100],bg:null,
+  const space = {id:'floor',title:'Floor',vb:[0,0,100,100],bg:null,
     rooms:[room('owner',0,0,100,100)],wall_segments:[],room_drafts:[],partitions:[],wall_columns:[]};
   /** @type {OverlaySceneFixture} */
   const input = {
@@ -110,7 +113,7 @@ test('#1474 raised geometry keeps the floor anchors through turns and fit', () =
     openings:[{id:'door',type:'door',rx:50,ry:50,rlen:40,angle:0,flip_h:false,flip_v:false,
       lock:'lock.door',partitionHost:{depth:10,axis:{ux:1,uy:0},partition:{cm:10}}}],
     display:{showNames:true,cardFontScale:1},iconPct:3.4,deviceBasePct:3.4,showLqi:false,
-    cellCm:5,kioskIconScale:1,kioskFontScale:1,
+    kioskIconScale:1,kioskFontScale:1,
     positionOf:()=>({x:20,y:70}),labelPositionOf:()=>({x:30,y:40}),labelScaleOf:()=>1,
     presentationOf:()=>({scale:1,valueText:'22.4°',valueFullText:'22.4°',valueBadge:null,
       tempText:null,humText:null,lqiText:null,pulse:{animated:false,diameterScale:1}}),
@@ -124,13 +127,13 @@ test('#1474 raised geometry keeps the floor anchors through turns and fit', () =
     for(const entry of aligned.entries) {
       assert.deepEqual(entry.placement.floorScene,projectPlanPoint(entry.placement.floorAnchor,0,camera));
       assert.deepEqual(entry.placement.visualScene,
-        projectPlanPoint(entry.placement.floorAnchor,isoDisplayWallHeight(),camera));
+        projectPlanPoint(entry.placement.floorAnchor,sectionHeight(),camera));
       if(entry.kind==='room-label') continue;
       if (entry.kind === 'opening-lock') {
         const diameter = aligned.devices.get('device').deviceSize * .62;
         const outline = diameter * 1.26875;
         assert.equal(entry.placement.deviceSize, diameter);
-        assert.equal(entry.placement.deviceHeight, isoDisplayWallHeight());
+        assert.equal(entry.placement.deviceHeight, sectionHeight());
         assert.equal(entry.placement.deviceThickness, diameter * .24);
         assert.ok(Math.abs(entry.placement.floorAnchor[0] - 50) < 1e-8);
         assert.ok(Math.abs(entry.placement.floorAnchor[1] - (50 + 5 + outline)) < 1e-8);
@@ -152,7 +155,7 @@ test('#1474 raised geometry keeps the floor anchors through turns and fit', () =
   for (const section of [1, 70, 220]) {
     const rawSpace = { settings: { wall_section_height_cm: section } };
     const placement = overlayScene({ ...input, rawSpace, camera, floorAlignedMarkers: true }).locks.get('door');
-    const height = isoDisplayWallHeight(rawSpace);
+    const height = sectionHeight(rawSpace);
     assert.equal(placement.deviceHeight, height);
     assert.equal(placement.deviceThickness, Math.min(height, placement.deviceSize * .24));
   }
@@ -164,17 +167,17 @@ test('#1474 raised geometry keeps the floor anchors through turns and fit', () =
 
 test('#1474 raised room labels retain their original floor anchor and stay unoccluded',()=>{
   const owner={...room('label-room',0,0,100,100),name:'Room'},masonry=wallRect(0,45,100,55);
-  const space={id:'labels',title:'Labels',cellCm:5,vb:[0,0,100,100],bg:null,rooms:[owner],
+  const space={id:'labels',title:'Labels',vb:[0,0,100,100],bg:null,rooms:[owner],
     wall_segments:[],room_drafts:[],partitions:[],wall_columns:[]};
   const input={space,structure:structureOf(masonry),contactMasonry:masonry,devices:[],openings:[],
     display:{showNames:true,cardNameScale:1,cardLabelScale:1},iconPct:3.4,deviceBasePct:3.4,showLqi:false,
-    cellCm:5,kioskIconScale:1,kioskFontScale:1,labelPositionOf:()=>({x:50,y:10}),labelScaleOf:()=>1,
+    kioskIconScale:1,kioskFontScale:1,labelPositionOf:()=>({x:50,y:10}),labelScaleOf:()=>1,
     openingEntityAvailable:()=>true,openingWallIndex:()=>({adjacencyEps:.1,edges:[]})};
   for(const yaw of [0,90,180,270]) {
     const camera={rotDeg:yaw,tiltDeg:50,xyScale:1,zScale:1,origin:[0,0],floorScaleY:Math.sin(40*Math.PI/180)};
     const result=overlayScene({...input,camera,floorAlignedMarkers:true}).rooms.get(owner);
     assert.equal(result.occluded,undefined);assert.deepEqual(result.floorAnchor,[50,10]);
-    assert.deepEqual(result.visualScene,projectPlanPoint([50,10],isoDisplayWallHeight(),camera));
+    assert.deepEqual(result.visualScene,projectPlanPoint([50,10],sectionHeight(),camera));
     assert.equal(overlayScene({...input,camera,floorAlignedMarkers:false}).rooms.get(owner).occluded,undefined,
       'the alternate tile scale shares the unoccluded room label');
   }
@@ -376,8 +379,8 @@ test('opening-lock placement inherits the selected physical host side', () => {
     id: 'door', type: 'door', rx: 0, ry: 0, rlen: 40, angle: 0,
     flip_h: false, flip_v: false,
   };
-  const positive = isoOpeningLockPlacement(opening, index, 5);
-  const negative = isoOpeningLockPlacement({ ...opening, flip_v: true }, index, 5);
+  const positive = isoOpeningLockPlacement(opening, index);
+  const negative = isoOpeningLockPlacement({ ...opening, flip_v: true }, index);
   assert.equal(positive.preferredRoomId, 'north');
   assert.equal(negative.preferredRoomId, 'south');
   assert.ok(positive.floorAnchor[1] > 0 && negative.floorAnchor[1] < 0);
@@ -394,27 +397,27 @@ test('3D lock clears the full wall face and stays indoors for either exterior sw
     for (const flip_h of [false, true]) {
       const door = { ...opening, flip_v, flip_h };
       for (const host of [positive, negative]) {
-        const indoor = isoOpeningLockPlacement(door, { adjacencyEps: .1, edges: [host] }, 5, diameter);
+        const indoor = isoOpeningLockPlacement(door, { adjacencyEps: .1, edges: [host] }, diameter);
         assert.equal(indoor.preferredRoomId, host.roomId);
         assert.ok(Math.abs(indoor.floorAnchor[0]) < 1e-8, 'hinges do not move the lock along the opening');
         assert.equal(indoor.floorAnchor[1] * host.inward[1] - host.half - diameter / 2, diameter / 2);
       }
-      const betweenRooms = isoOpeningLockPlacement(door, { adjacencyEps: .1, edges: [positive, negative] }, 5, diameter);
+      const betweenRooms = isoOpeningLockPlacement(door, { adjacencyEps: .1, edges: [positive, negative] }, diameter);
       assert.equal(betweenRooms.preferredRoomId, flip_v ? 'other' : 'inside');
       assert.equal(betweenRooms.floorAnchor[1], flip_v ? -40 : 30);
     }
   }
   const rotated = isoOpeningLockPlacement({ ...opening, angle: 90 }, { adjacencyEps: .1,
-    edges: [{ ...positive, a: [0, -50], b: [0, 50], inward: [-1, 0] }] }, 5, diameter);
+    edges: [{ ...positive, a: [0, -50], b: [0, 50], inward: [-1, 0] }] }, diameter);
   assert.ok(Math.abs(rotated.floorAnchor[0] + 30) < 1e-8);
   assert.ok(Math.abs(rotated.floorAnchor[1]) < 1e-8);
 });
 
 test('opening-lock scene keeps physical host ownership when spatial fallback points elsewhere', () => {
   const host = room('host', 0, 0, 100, 100);
-  const decoy = room('decoy', 45, 60, 55, 75);
+  const decoy = room('decoy', 45, 120, 55, 145);
   const space = {
-    id: 'floor', title: 'Floor', cellCm: 5, vb: [0, 0, 100, 100], bg: null,
+    id: 'floor', title: 'Floor', vb: [0, 0, 100, 100], bg: null,
     rooms: [host, decoy], wall_segments: [], room_drafts: [], partitions: [], wall_columns: [],
   };
   const openingWallIndex = {
@@ -431,7 +434,7 @@ test('opening-lock scene keeps physical host ownership when spatial fallback poi
   const roomRows = isoOverlayRooms(space);
   const spatialOwner = resolveIsoOverlayOwner({
     kind: 'device',
-    floorAnchor: isoOpeningLockPlacement(opening, openingWallIndex, 5).floorAnchor,
+    floorAnchor: isoOpeningLockPlacement(opening, openingWallIndex).floorAnchor,
     rooms: roomRows.map((row) => row.overlayRoom),
   });
   assert.equal(spatialOwner?.id, 'decoy', 'fixture proves point containment would pick the wrong room');
@@ -445,7 +448,6 @@ test('opening-lock scene keeps physical host ownership when spatial fallback poi
     iconPct: 100,
     deviceBasePct: 100,
     showLqi: false,
-    cellCm: 5,
     kioskIconScale: 1,
     kioskFontScale: 1,
     positionOf: () => ({ x: 0, y: 0 }),
@@ -462,7 +464,7 @@ test('opening-lock scene keeps physical host ownership when spatial fallback poi
 test('opening lock without a canonical host owner never guesses from point containment', () => {
   const containing = room('containing', 0, 0, 100, 100);
   const space = {
-    id: 'floor', title: 'Floor', cellCm: 5, vb: [0, 0, 100, 100], bg: null,
+    id: 'floor', title: 'Floor', vb: [0, 0, 100, 100], bg: null,
     rooms: [containing], wall_segments: [], room_drafts: [], partitions: [], wall_columns: [],
   };
   const opening = {
@@ -483,7 +485,6 @@ test('opening lock without a canonical host owner never guesses from point conta
     iconPct: 100,
     deviceBasePct: 100,
     showLqi: false,
-    cellCm: 5,
     kioskIconScale: 1,
     kioskFontScale: 1,
     positionOf: () => ({ x: 0, y: 0 }),
@@ -498,13 +499,13 @@ test('opening lock without a canonical host owner never guesses from point conta
   // #713: no placement search runs, so a missing owner is no search failure;
   // the badge simply stands on the wall-top plane above its anchor.
   assert.equal(placement?.plane, 'raised');
-  assert.deepEqual(placement?.visualScene, projectPlanPoint(placement.floorAnchor, isoDisplayWallHeight()));
+  assert.deepEqual(placement?.visualScene, projectPlanPoint(placement.floorAnchor, sectionHeight()));
 });
 
 test('Stage 4 reuses pure overlay placements, and fit and the live frame share one snapshot', () => {
   const owner = room('owner', 0, 0, 100, 100);
   const space = {
-    id: 'floor', title: 'Floor', cellCm: 5, vb: [0, 0, 100, 100], bg: null,
+    id: 'floor', title: 'Floor', vb: [0, 0, 100, 100], bg: null,
     rooms: [owner], wall_segments: [], room_drafts: [], partitions: [], wall_columns: [],
   };
   const structure = structureOf(wallRect(-4, -10, 4, 110));
@@ -518,7 +519,6 @@ test('Stage 4 reuses pure overlay placements, and fit and the live frame share o
     iconPct: 3.4,
     deviceBasePct: 3.4,
     showLqi: false,
-    cellCm: 5,
     kioskIconScale: 1,
     kioskFontScale: 1,
     positionOf: () => ({ x: 5, y: 50 }),
@@ -540,7 +540,7 @@ test('Stage 4 reuses pure overlay placements, and fit and the live frame share o
     'unchanged HA/render passes reuse the exact pure placement result');
   // #713: the tile stands on the wall-top plane right above its anchor even
   // next to a wall; no wall test and no nudge in the live scene.
-  assert.deepEqual(live.devices.get('device')?.visualScene, projectPlanPoint([5, 50], isoDisplayWallHeight()));
+  assert.deepEqual(live.devices.get('device')?.visualScene, projectPlanPoint([5, 50], sectionHeight()));
 
   // #724: the fit envelope and the live frame ask with the same inputs and read
   // one snapshot — there is no search for them to differ by (#713). Zoom, pan
@@ -557,7 +557,7 @@ test('render scene keeps coincident devices coincident, leaves labels alone and 
     name: 'Owner label', area: 'living', settings: {},
   };
   const space = {
-    id: 'floor', title: 'Floor', cellCm: 5, vb: [0, 0, 400, 400], bg: null,
+    id: 'floor', title: 'Floor', vb: [0, 0, 400, 400], bg: null,
     rooms: [owner], wall_segments: [], room_drafts: [], partitions: [], wall_columns: [],
   };
   const devices = ['b', 'a', 'c'].map((id) => ({
@@ -568,8 +568,7 @@ test('render scene keeps coincident devices coincident, leaves labels alone and 
     space, devices, openings: [],
     display: { showNames: true, cardFontScale: 1 },
     structure: structureOf(),
-    iconPct: 3.4, deviceBasePct: 3.4, showLqi: false, cellCm: 5,
-    kioskIconScale: 1, kioskFontScale: 1,
+    iconPct: 3.4, deviceBasePct: 3.4, showLqi: false, kioskIconScale: 1, kioskFontScale: 1,
     positionOf: (device) => ({ x: device.marker.x, y: device.marker.y }),
     presentationOf: () => ({
       scale: 1, valueText: null, valueFullText: '', valueBadge: null,
@@ -585,7 +584,7 @@ test('render scene keeps coincident devices coincident, leaves labels alone and 
   const deviceEntries = scene.entries.filter((entry) => entry.kind === 'device');
   for (let index = 0; index < deviceEntries.length; index++) {
     assert.deepEqual(deviceEntries[index].placement.visualScene,
-      projectPlanPoint([200, 200], isoDisplayWallHeight()), 'the device uses the wall-cut lift');
+      projectPlanPoint([200, 200], sectionHeight()), 'the device uses the wall-cut lift');
     for (let other = 0; other < index; other++) {
       const a = deviceEntries[index], b = deviceEntries[other];
       assert.deepEqual(a.placement.visualScene, b.placement.visualScene,
@@ -594,7 +593,7 @@ test('render scene keeps coincident devices coincident, leaves labels alone and 
   }
   const label = scene.entries.find((entry) => entry.kind === 'room-label');
   assert.ok(label, 'fixture includes a room label at the same floor anchor');
-  assert.deepEqual(label.placement.visualScene, projectPlanPoint([200, 200],isoDisplayWallHeight()),
+  assert.deepEqual(label.placement.visualScene, projectPlanPoint([200, 200],sectionHeight()),
     'coincident devices do not push the room label');
 
   const permuted = overlayScene({ ...input, devices: [...devices].reverse() });
@@ -608,7 +607,7 @@ test('render scene keeps coincident devices coincident, leaves labels alone and 
 test('#711 состояние устройства не двигает значки: раскладка не пересчитывается, границы видят бейдж', () => {
   const owner = { ...room('owner', 0, 0, 400, 400), name: '', settings: {} };
   const space = {
-    id: 'floor-710', title: 'Floor', cellCm: 5, vb: [0, 0, 400, 400], bg: null,
+    id: 'floor-710', title: 'Floor', vb: [0, 0, 400, 400], bg: null,
     rooms: [owner], wall_segments: [], room_drafts: [], partitions: [], wall_columns: [],
   };
   const structure = structureOf(wallRect(146, 140, 154, 260));
@@ -628,8 +627,7 @@ test('#711 состояние устройства не двигает знач�
     space, devices, openings: [],
     display: { showNames: false, cardFontScale: 1 },
     structure,
-    iconPct: 3.4, deviceBasePct: 3.4, showLqi: false, cellCm: 5,
-    kioskIconScale: 1, kioskFontScale: 1,
+    iconPct: 3.4, deviceBasePct: 3.4, showLqi: false, kioskIconScale: 1, kioskFontScale: 1,
     positionOf: (device) => ({ x: device.marker.x, y: device.marker.y }),
     presentationOf,
     labelPositionOf: () => ({ x: 0, y: 0 }),
@@ -682,12 +680,12 @@ const structuralInput = ({
   coordinateScale = 1000, wallKeyPitch = 1,
 } = {}) => ({
   space: {
-    id: 'cache-space', title: 'Cache space', cellCm: 5, vb: [0, 0, 100, 100], bg: null,
+    id: 'cache-space', title: 'Cache space', vb: [0, 0, 100, 100], bg: null,
     rooms: [room], wall_segments: [], room_drafts: [], partitions: [], wall_columns: [],
   },
   walls, openCuts: [], openings,
   partitionCuts: () => [], roomOpenings: () => [],
-  cellCm: 5, gridPitch: 5, wallKeyPitch, coordinateScale, onBuild,
+  gridPitch: 5, wallKeyPitch, coordinateScale, onBuild,
 });
 
 test('#1668 a passage with a lintel renders a gap rounded to zero as flush', () => {
@@ -703,7 +701,7 @@ test('#1668 a passage with a lintel renders a gap rounded to zero as flush', () 
     const inset = 10 * GRID_PITCH / 5 / NORM_W;
     const start = nearEnd === 'start' ? .2 + inset + gap : .26;
     const end = nearEnd === 'end' ? .7 - inset - gap : .64;
-    const config = currentGraphFixture({ spaces: [{
+    const archived = currentGraphFixture({ spaces: [{
       id: 'floor', cell_cm: 5, walls, settings: { wall_section_height_cm: 220 },
       rooms: partition ? [{ id: 'whole', poly: [[.1, .2], [.9, .2], [.9, .7], [.1, .7]] }]
         : [{ id: 'left', poly: left }, { id: 'right', poly: right }],
@@ -714,6 +712,7 @@ test('#1668 a passage with a lintel renders a gap rounded to zero as flush', () 
         { id: 'door', type: 'door', x: .56, y: .2, angle: 0, length: .07, height_cm: 210 },
       ],
     }] });
+    const { config } = projectViewPlanPair(archived, {});
     const raw = config.spaces[0], space = spaceModels(config)[0];
     const { openings, roomOpenings, partitionCuts, openCuts } = prepareSpacePhysicalGeometryInputs(raw, space);
     const saved = structuredClone(raw.openings);
@@ -726,7 +725,7 @@ test('#1668 a passage with a lintel renders a gap rounded to zero as flush', () 
     const surfaces = plan3dOpeningSurfaces(shell.bands, physical.openingSurfaces);
     const lintel = surfaces.find(surface => surface.id === 'passage' && surface.kind === 'opening-lintel-underside');
     assert.ok(lintel, 'the passage retains its lintel');
-    assert.ok(lintel.points.every(point => Math.abs(point.z - 140 * GRID_PITCH / 5) < 1e-8));
+    assert.ok(lintel.points.every(point => Math.abs(point.z - 140 * GRID_PITCH) < 1e-8));
     const jambs = surfaces.filter(surface => surface.id === 'passage' && surface.kind === 'jamb-reveal');
     assert.deepEqual(raw.openings, saved, 'the rendered cut does not edit the saved opening');
     return jambs.map(surface => surface.jamb).sort();
@@ -768,7 +767,7 @@ test('individual wall heights build stepped masonry and size only their hosted o
     });
     return { key: source.key, scene: source.build() };
   };
-  const top = cm => cm * GRID_PITCH / 5;
+  const top = cm => cm * GRID_PITCH;
   const baseline = build(140, false), first = build(140, true), raised = build(185, true);
   assert.notEqual(first.key, baseline.key);
   assert.notEqual(first.key, raised.key);
@@ -799,25 +798,20 @@ test('individual wall heights build stepped masonry and size only their hosted o
   assert.equal(baseline.scene.openings.find(row => row.id === 'outer-gate')?.apertureTop, baseline.scene.wallHeight);
 });
 
-test('physical wall cut and floor depth follow a finer 3D plan grid', () => {
-  const referenceCell = 5;
+test('physical wall cut and floor depth use the same canonical frame', () => {
   const rawSpace = { settings: { wall_section_height_cm: 183 } };
-  for (const cellCm of [referenceCell, 1]) {
-    const source = createIsoStructuralSource({ ...structuralInput(), rawSpace, cellCm });
-    const liveFrame = { x: 0, y: 0, w: 100, h: 100 };
-    const scene = resolveIsoScene({ source, cache: new Map(), cellCm, liveFrame });
-    const scale = referenceCell / cellCm;
-    assert.equal(scene.physical.wallHeight, isoDisplayWallHeight(rawSpace) * scale);
-    assert.ok(scene.floor.sides.length > 0);
-    assert.deepEqual(scene.floor, buildIsoFloorGeometry(scene.physical.floor, ISO_FLOOR_EDGE_HEIGHT * scale, scene.camera));
-  }
+  const source = createIsoStructuralSource({ ...structuralInput(), rawSpace });
+  const scene = resolveIsoScene({ source, cache: new Map(), liveFrame: { x: 0, y: 0, w: 100, h: 100 } });
+  assert.equal(scene.physical.wallHeight, sectionHeight(rawSpace));
+  assert.ok(scene.floor.sides.length > 0);
+  assert.deepEqual(scene.floor, buildIsoFloorGeometry(scene.physical.floor, 5 * ISO_FLOOR_EDGE_HEIGHT, scene.camera));
 });
 
 test('fit includes the top of an elevated rotated model in the canonical and current 3D views', () => {
   const liveFrame = { x: 0, y: 0, w: 100, h: 100 };
   const rawSpace = { settings: { wall_section_height_cm: 140 } };
   const source = createIsoStructuralSource({ ...structuralInput(), rawSpace });
-  const input = { source, cellCm: 5, liveFrame, cache: new Map() };
+  const input = { source, liveFrame, cache: new Map() };
   const ordinary = resolveIsoFitScene(input);
   assert.equal(ordinary.cameraHeight, undefined);
   const cut = ordinary.physical.wallHeight;
@@ -860,7 +854,7 @@ test('presentation-only room changes reuse the structural scene but geometry cha
       room, onBuild: () => { builds += 1; },
     }));
     return { source, scene: resolveIsoScene({
-      source, cache, cellCm: 5, liveFrame: { x: 0, y: 0, w: 100, h: 100 },
+      source, cache, liveFrame: { x: 0, y: 0, w: 100, h: 100 },
     }) };
   };
   const original = resolve(cacheRoom());
@@ -892,7 +886,7 @@ test('structural scene cache refreshes a hot hit before evicting the least-recen
       onBuild: () => builds.set(id, (builds.get(id) || 0) + 1),
     }));
     const scene = resolveIsoScene({
-      source, cache, cellCm: 5, liveFrame: { x: 0, y: 0, w: 100, h: 100 },
+      source, cache, liveFrame: { x: 0, y: 0, w: 100, h: 100 },
     });
     return { id, key: source.key, scene };
   };
@@ -986,8 +980,8 @@ test('gate flips move unhosted structural face with the reviewed inverse convent
     'an unflipped gate selects the inverse wall face used by its saved swing convention');
   assert.equal(flipped.face.side, 1,
     'flipping the gate selects the opposite structural wall face');
-  assert.deepEqual(normal.face.selectedStart, [40, -10]);
-  assert.deepEqual(flipped.face.selectedStart, [40, 10]);
+  assert.deepEqual(normal.face.selectedStart, [40, -renderLengthFromCm(10)]);
+  assert.deepEqual(flipped.face.selectedStart, [40, renderLengthFromCm(10)]);
 });
 
 test('partition host identity, placement, depth and selected face invalidate opening volumes', () => {
@@ -1023,7 +1017,7 @@ test('opening geometry policy is both fingerprinted and consumed by the structur
   const basis = changed.build().openings[0];
   assert.equal(basis.leafThickness, original.build().openings[0].leafThickness * 2,
     'detail thickness follows the recipe reference, not the taller section cut');
-  assert.equal(basis.wallHeight,isoDisplayWallHeight());
+  assert.equal(basis.wallHeight,sectionHeight());
 });
 
 // #473. Перф-дельта #160 (f1b9bbf3..b3ca0ca2) ввела кэш размещений, кэш по
@@ -1035,7 +1029,7 @@ test('opening geometry policy is both fingerprinted and consumed by the structur
 const perfFixture = () => {
   const owner = room('owner', 0, 0, 100, 100);
   const space = {
-    id: 'floor', title: 'Floor', cellCm: 5, vb: [0, 0, 100, 100], bg: null,
+    id: 'floor', title: 'Floor', vb: [0, 0, 100, 100], bg: null,
     rooms: [owner], wall_segments: [], room_drafts: [], partitions: [], wall_columns: [],
   };
   const structure = structureOf(wallRect(-4, -10, 4, 110));
@@ -1046,8 +1040,7 @@ const perfFixture = () => {
     openings: [],
     display: { showNames: false, cardFontScale: 1 },
     structure,
-    iconPct: 3.4, deviceBasePct: 3.4, showLqi: false, cellCm: 5,
-    kioskIconScale: 1, kioskFontScale: 1,
+    iconPct: 3.4, deviceBasePct: 3.4, showLqi: false, kioskIconScale: 1, kioskFontScale: 1,
     positionOf: () => ({ x: 5, y: 50 }),
     presentationOf: () => ({
       scale: 1, valueText: null, valueFullText: '', valueBadge: null,
@@ -1091,8 +1084,7 @@ const overlayInput = (space, structure, overrides = {}) => ({
   space, structure, openings: [],
   devices: [{ id: 'device', space: space.id }],
   display: { showNames: false, cardFontScale: 1 },
-  iconPct: 3.4, deviceBasePct: 3.4, showLqi: false, cellCm: 5,
-  kioskIconScale: 1, kioskFontScale: 1,
+  iconPct: 3.4, deviceBasePct: 3.4, showLqi: false, kioskIconScale: 1, kioskFontScale: 1,
   positionOf: () => ({ x: 50, y: 50 }),
   presentationOf: () => ({
     scale: 1, valueText: null, valueFullText: '', valueBadge: null,
@@ -1112,7 +1104,7 @@ test('#724 AC2: the overlay scene survives zoom, resize and HA state, and is reb
   const structural = (cm, liveFrame = { x: 0, y: 0, w: 100, h: 100 }) => {
     const input = structuralInput({ room: square, walls: unhostedWalls(square.poly, cm), coordinateScale: 1 });
     return { space: input.space, scene: resolveIsoScene({
-      source: createIsoStructuralSource(input), cache, cellCm: 5, liveFrame,
+      source: createIsoStructuralSource(input), cache, liveFrame,
     }) };
   };
   const thin = structural(20);
@@ -1162,8 +1154,7 @@ test('#724 AC2: a room edit that changes the owner is a new structure — no own
     ];
     const space = { ...base.space, vb: [0, 0, 200, 100], rooms };
     return { space, scene: resolveIsoScene({
-      source: createIsoStructuralSource({ ...base, space }), cache, cellCm: 5,
-      liveFrame: { x: 0, y: 0, w: 200, h: 100 },
+      source: createIsoStructuralSource({ ...base, space }), cache, liveFrame: { x: 0, y: 0, w: 200, h: 100 },
     }) };
   };
   const at = { positionOf: () => ({ x: 90, y: 50 }) };
@@ -1181,7 +1172,7 @@ test('explicit overlay lift moves vertically from the projected floor anchor', (
   // Live zoom is no overlay input (#732): the fixture typecheck rejects a view,
   // and the #724 AC2 test zooms the structural scene on the production path.
   const { input } = perfFixture();
-  const lift = projectPlanPoint([0, 0], 0)[1] - projectPlanPoint([0, 0], isoDisplayWallHeight())[1];
+  const lift = projectPlanPoint([0, 0], 0)[1] - projectPlanPoint([0, 0], sectionHeight())[1];
   for (const position of [{ x: 60, y: 20 }, { x: 5, y: 50 }]) {
     const live = overlayScene({ ...input, positionOf: () => position }).devices.get('device');
     assert.deepEqual(live.floorScene, projectPlanPoint([position.x, position.y],0), 'the floor anchor is projected once');
@@ -1203,7 +1194,7 @@ test('room names and devices share the wall-cut height without moving on the pla
   const label = scene.rooms.get(owner);
   assert.ok(label, 'the room label is placed');
   assert.deepEqual(label.floorAnchor,[30,40]);
-  assert.deepEqual(label.visualScene, projectPlanPoint([30, 40],isoDisplayWallHeight()));
+  assert.deepEqual(label.visualScene, projectPlanPoint([30, 40],sectionHeight()));
   const device = scene.devices.get('device');
-  assert.deepEqual(device.visualScene, projectPlanPoint([5, 50], isoDisplayWallHeight()));
+  assert.deepEqual(device.visualScene, projectPlanPoint([5, 50], sectionHeight()));
 });

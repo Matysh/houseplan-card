@@ -63,7 +63,7 @@ try {
     c.setConfig({...c._config,icon_size:4});
     await window.__hpTest.setServerConfig(cfg=>{
       const model=cfg.spaces.find(s=>s.id===space);
-      cfg.spaces=[{...model,rooms:[],partitions:[],walls:[],openings:[],wall_columns:[],decor:[]}];
+      cfg.spaces=[{...model,coordinate_version:1,cell_cm:1,view_box:[0,0,5,5],rooms:[],partitions:[],walls:[],openings:[],wall_columns:[],decor:[]}];
       delete cfg.spaces[0].plan_url;
       cfg.settings={...cfg.settings,bg_mode:'static',volumetric_view:false};
       cfg.markers=list.map(({id,position})=>({id,binding:'virtual',name:id,icon:'mdi:lightbulb',space,area:null,
@@ -71,7 +71,7 @@ try {
         ...(position?{value_badge:{enabled:true,position,source:{kind:'entity_state',entity_id:'sensor.living_temp'}}}:{})}));
       return cfg;
     });
-    await window.__hpTest.setLayout(Object.fromEntries(list.map(({id},i)=>[id,{s:space,x:.1+(i%3)*.28,y:.1+Math.floor(i/3)*.28}])));
+    await window.__hpTest.setLayout(Object.fromEntries(list.map(({id},i)=>[id,{s:space,x:(.1+(i%3)*.28)*5,y:(.1+Math.floor(i/3)*.28)*5}])));
     await window.__hpTest.setMode('view');
   },all);
   await setValue(shortValue);
@@ -83,7 +83,7 @@ try {
   const authored={};
   for (const {ids,start,side} of groups) {
     const vertical=side==='bottom';
-    let previous=freeContactShape({...measured[ids[0]],x:start[0],y:start[1],precise:true});
+    let previous=freeContactShape({...measured[ids[0]],x:start[0]*5,y:start[1]*5,precise:true});
     for (const id of ids) {
       if (id!==ids[0]) {
         const next=freeContactShape({...measured[id],precise:true}), p=contactBoxIn(previous);

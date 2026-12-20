@@ -3,7 +3,7 @@ import { windowLeafLayout } from '../window-leaf-layout';
 import { mdiWeatherSunny, mdiWeatherSunnyOff } from '@mdi/js';
 import type { OpeningCfg } from '../types';
 import { resolveOpeningVisual, type ResolvedOpeningVisual } from '../opening-features';
-import { legacyViewCoordinateBasis } from '../view-coordinate-basis';
+import { renderLengthFromCm, renderLengthToCm } from '../physical-coordinates';
 import { openingSlidePlacement, type OpeningFaceOffset } from '../opening-symbol-placement';
 
 export type { OpeningFaceOffset } from '../opening-symbol-placement';
@@ -24,8 +24,6 @@ export interface OpeningVisibleSpec {
   /** State paint is confined to a door's arc; other opening types keep tone. */
   sensorActive?: boolean;
   sensorDriven?: boolean;
-  cellCm: number;
-  gridPitch: number;
   face: OpeningFaceOffset;
   swingDepth?: number;
 }
@@ -58,7 +56,7 @@ function resolvedSpec(spec: OpeningVisibleSpec): OpeningVisibleSpec {
 }
 
 function openingHandle(spec: OpeningVisibleSpec, x: number, y = 0, localSide = 1): TemplateResult {
-  const scale = (5 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene), half = 1.75 * scale;
+  const scale = 5, half = 1.75 * scale;
   const sides = spec.type === 'door' ? [true, true] : spec.handleSides || [false, false];
   const negative = sides[localSide < 0 ? 1 : 0], positive = sides[localSide < 0 ? 0 : 1];
   if (!negative && !positive) return svg``;
@@ -71,18 +69,18 @@ function openingHandle(spec: OpeningVisibleSpec, x: number, y = 0, localSide = 1
 function renderWindowLeaves(spec: OpeningVisibleSpec): TemplateResult {
   const leaves = spec.visual!.leaves!;
   const custom = leaves.some(leaf => leaf.hinge === 'fixed' || leaf.door || leaf.width_cm !== undefined);
-  const layout = windowLeafLayout(leaves, spec.length / spec.gridPitch * spec.cellCm).sections
+  const layout = windowLeafLayout(leaves, renderLengthToCm(spec.length)).sections
     .map(({ start, end }, i) => {
       const equal = spec.length / leaves.length;
       return custom ? { left: start * spec.length, center: (start + end) / 2 * spec.length,
         width: (end - start) * spec.length } : { left: i * equal, center: (i + .5) * equal, width: equal };
     });
-  const { half, jambHalf } = openingVisibleMetrics(spec), scale = (5 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene);
+  const { half, jambHalf } = openingVisibleMetrics(spec), scale = 5;
   const side = spec.visual!.side === 'negative' ? 1 : -1;
   const pieces = leaves.map((leaf, i) => {
     const { left, center, width } = layout[i];
-    const lift = 20 / spec.cellCm * spec.gridPitch, arcLen = Math.PI / 2 * width;
-    const shrink = Math.min(3 / spec.cellCm * spec.gridPitch, Math.max(0, (width - 4 * scale) / 2));
+    const lift = renderLengthFromCm(20), arcLen = Math.PI / 2 * width;
+    const shrink = Math.min(renderLengthFromCm(3), Math.max(0, (width - 4 * scale) / 2));
     const capInset = Math.min(1.35 * scale, (width - 2 * shrink) * .2), openX = shrink + capInset;
     // Accepted final top sketch: 3cm per side, diagonals ten degrees closer to perpendicular.
     const run = lift * Math.tan(Math.max(Math.PI / 360, Math.atan(width * .10 / lift) - 10 * Math.PI / 180));
@@ -154,8 +152,8 @@ function renderWindowLeaves(spec: OpeningVisibleSpec): TemplateResult {
 export function openingVisibleMetrics(spec: OpeningVisibleSpec): OpeningVisibleMetrics {
   const half = spec.length / 2;
   const jambHalf = spec.face.cm > 0
-    ? ((spec.face.cm / spec.cellCm) * spec.gridPitch) / 2
-    : (20 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene);
+    ? renderLengthFromCm(spec.face.cm) / 2
+    : 20;
   const swingDepth = Math.abs(spec.swingDepth ?? 0);
   const gateDepth = spec.type === 'gate' ? Math.sin((10 * Math.PI) / 180) * half : 0;
   return {
@@ -163,14 +161,14 @@ export function openingVisibleMetrics(spec: OpeningVisibleSpec): OpeningVisibleM
     jambHalf,
     gateDepth,
     outlineHalf: Math.max(
-      (80 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene),
-      Math.max(jambHalf, swingDepth) + (40 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene),
-      gateDepth + (40 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene),
+      80,
+      Math.max(jambHalf, swingDepth) + 40,
+      gateDepth + 40,
     ),
     hitHalf: Math.max(
-      (100 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene),
-      Math.max(jambHalf, swingDepth) + (50 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene),
-      gateDepth + (60 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene),
+      100,
+      Math.max(jambHalf, swingDepth) + 50,
+      gateDepth + 60,
     ),
   };
 }
@@ -236,13 +234,13 @@ export function openingVisibleBounds(
       || ![spec.length, spec.angle, center[0], center[1]].every(Number.isFinite)) return null;
   if (spec.visual?.unsupported) return null;
   if (spec.visual?.leaves || spec.visual?.mechanism === 'slide') {
-    const { half, jambHalf } = openingVisibleMetrics(spec), scale = (5 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene);
+    const { half, jambHalf } = openingVisibleMetrics(spec), scale = 5;
     const local = { minX: -half - 8 * scale, maxX: half + 8 * scale,
       minY: -jambHalf - 24 * scale, maxY: jambHalf + 24 * scale };
     if (spec.visual.leaves) {
-      const layout = windowLeafLayout(spec.visual.leaves, spec.length / spec.gridPitch * spec.cellCm).sections;
+      const layout = windowLeafLayout(spec.visual.leaves, renderLengthToCm(spec.length)).sections;
       const depth = Math.max(...spec.visual.leaves.map((leaf, i) => leaf.hinge === 'fixed' ? 0
-        : leaf.hinge === 'top' ? 20 / spec.cellCm * spec.gridPitch
+        : leaf.hinge === 'top' ? renderLengthFromCm(20)
           : (layout[i].end - layout[i].start) * spec.length)) + 8 * scale;
       if (spec.visual.side === 'negative') local.minY = Math.min(local.minY, -depth);
       else local.maxY = Math.max(local.maxY, depth);
@@ -264,7 +262,7 @@ export function openingVisibleBounds(
     return world;
   }
   const { half, jambHalf } = openingVisibleMetrics(spec);
-  const visibleScale = (5 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene);
+  const visibleScale = 5;
   const leafHalf = 1.75 * visibleScale;
   const jambStrokeHalf = 1.25 * visibleScale;
   const arcStrokeHalf = 0.75 * visibleScale;
@@ -326,7 +324,7 @@ export function renderOpeningVisibleGeometry(spec: OpeningVisibleSpec): Template
   if (spec.type === 'window' && spec.visual?.leaves) return renderWindowLeaves(spec);
   const amount = Math.max(0, Math.min(1, spec.amount));
   const { half, jambHalf } = openingVisibleMetrics(spec);
-  const visualScale = (5 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene);
+  const visualScale = 5;
   const leafHalf = 1.75 * visualScale;
   if (spec.visual?.mechanism === 'slide' && (spec.type === 'door' || spec.type === 'gate')) {
     const direction = spec.visual.direction;

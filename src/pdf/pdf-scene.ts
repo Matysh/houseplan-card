@@ -1,4 +1,5 @@
-import { viewCoordinateBasis } from '../view-coordinate-basis';
+import { CM_PER_PLAN_UNIT, RENDER_UNITS_PER_CM, sourcePlanSpanCm } from '../physical-coordinates';
+import { projectViewPlanPair } from '../view-source-coordinates';
 import type { DecorShape } from '../editors/decor/types';
 import { boxCorners, decorStrokeCm } from '../editors/decor/geometry';
 import { GENERATED_FURNITURE_ART } from '../furniture-plan-art.generated';
@@ -18,7 +19,7 @@ import {
   geometryOpenings, geometryPartitionOpeningCuts, geometryRoomOpeningInputs,
   type GeometryOpeningProjection,
 } from '../plan-geometry-preflight';
-import { labelPos, GRID_PITCH, GRID_STEP_N, NORM_W } from '../space-geometry';
+import { labelPos, GRID_PITCH, GRID_STEP_N, NORM_W, spaceModels } from '../space-geometry';
 import {
   cachedStairRenderGeometry, geometryAreaMinusStairs, stairOutline, stairStrokePrintMm, type Stair,
 } from '../stairs';
@@ -72,8 +73,6 @@ export interface PdfRasterPlacement extends PdfJpegImage {
 
 /** Persisted space fields consumed by the print-only projection. */
 export interface PdfRawSpace {
-  coordinate_version?: number;
-  cell_cm?: unknown;
   walls?: WallEntry[];
   decor?: DecorShape[];
   stairs?: Stair[];
@@ -275,8 +274,7 @@ function openingLines(opening: GeometryOpeningProjection, face: OpeningFaceOffse
 
 function physicalGeometry(input: PdfSceneInput) {
   const { rawSpace, space } = input;
-  const unitsPerCm = viewCoordinateBasis(rawSpace).sceneUnitsPerCm;
-  const cellCm = GRID_PITCH / unitsPerCm; // Legacy draw primitives keep this bridge.
+  const unitsPerCm = RENDER_UNITS_PER_CM;
   const walls: WallEntry[] = Array.isArray(rawSpace.walls) ? rawSpace.walls : [];
   const zero = resolveZeroWalls(rawSpace, space, NORM_W, GRID_PITCH * 0.02);
   const openings = geometryOpenings(rawSpace, space, unitsPerCm, NORM_W);
@@ -289,7 +287,7 @@ function physicalGeometry(input: PdfSceneInput) {
     space.rooms, walls, zero.contour, roomOpenings, GRID_STEP_N,
     unitsPerCm, NORM_W, extras,
   );
-  return { cellCm, unitsPerCm, walls, zero, openings, extras, geometry };
+  return { unitsPerCm, walls, zero, openings, extras, geometry };
 }
 
 function bodiesOverlappingRing(ring: number[][], bodies: number[][][]): number[][][] {
@@ -369,7 +367,7 @@ function preparePdfScene(input: PdfSceneInput): PreparedPdfScene {
   ));
   let bounds = ringBox(allBounds);
   if (!validBox(bounds)) bounds = { minX: 0, minY: 0, maxX: NORM_W, maxY: NORM_W };
-  const cmPerUnit = 1 / viewCoordinateBasis(input.rawSpace).sceneUnitsPerCm;
+  const cmPerUnit = 1 / RENDER_UNITS_PER_CM;
   return { built, dimensionContours, roomAreas, bounds, cmPerUnit };
 }
 
@@ -549,7 +547,7 @@ function buildPdfCandidate(
   };
   const stairStroke = stairStrokePrintMm(scale) * MM;
   for (const stair of input.space.stairs) {
-    const geometry = cachedStairRenderGeometry(stair, built.cellCm);
+    const geometry = cachedStairRenderGeometry(stair);
     commands.push({
       kind: 'path', rings: [geometry.outline.map(pt)], stroke: INK, width: stairStroke,
     });
@@ -860,8 +858,27 @@ function rawArchitectureCanFit(
     && (swap ? w : h) * pointPerUnit <= fieldHeight + 0.5 * MM;
 }
 
+function canonicalPdfScene(input: PdfSceneInput): PdfSceneInput {
+  if (input.rawSpace.coordinate_version === 1) return input;
+  const raw = { ...input.rawSpace, id: input.space.id };
+  const draft = { ...input.config, spaces: input.config.spaces.map(space => space.id === raw.id ? raw : space) };
+  const { config, layout } = projectViewPlanPair(draft, input.layout);
+  const rawSpace = config.spaces.find(space => space.id === raw.id);
+  if (!rawSpace) throw new Error('pdf:unsupported-plan-coordinates');
+  const factor = sourcePlanSpanCm(raw) / CM_PER_PLAN_UNIT;
+  const space = spaceModels({ ...config, spaces: [rawSpace] })[0];
+  return { ...input, config, rawSpace, layout, space,
+    ...(input.rasters ? { rasters: input.rasters.map(raster => ({
+      ...raster, x: raster.x * factor, y: raster.y * factor,
+      drawWidth: raster.drawWidth * factor, drawHeight: raster.drawHeight * factor,
+    })) } : {}),
+    sharedWallGeometry: undefined, resolveInnerContour: undefined, resolveRoomArea: undefined,
+  };
+}
+
 /** Build both A4 orientations from actual annotations and keep the largest standard scale. */
-export function buildPdfPage(input: PdfSceneInput): BuiltPdfPage {
+export function buildPdfPage(source: PdfSceneInput): BuiltPdfPage {
+  const input = canonicalPdfScene(source);
   const prepared = preparePdfScene(input);
   let lastCandidates: PdfCandidate[] = [];
   for (const scale of PDF_SCALE_SERIES) {

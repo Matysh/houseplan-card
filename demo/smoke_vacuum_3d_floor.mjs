@@ -48,7 +48,7 @@ const sample = () => page.evaluate(() => {
   const body = host?.world.markers.group.children.find(mesh => mesh.userData.plan3dPick?.id?.endsWith('vacuum:robot'));
   const dock = host?.world.markers.group.children.find(mesh => mesh.userData.plan3dPick?.id === 'robot');
   if (!body || !dock || !painted || !node) return null;
-  const { camera } = painted, box = host.canvas.getBoundingClientRect(), units = card._gridPitch / card._cellCm;
+  const { camera } = painted, box = host.canvas.getBoundingClientRect(), units = card._gridPitch;
   const screen = (x, z, y) => {
     const q = camera.position.clone().set(x, z, y).project(camera);
     return [box.left + (q.x + 1) * box.width / 2, box.top + (1 - q.y) * box.height / 2];
@@ -101,7 +101,7 @@ try {
   assert.ok(before.native && before.hit?.endsWith('vacuum:robot'));
   assert.ok(before.orderedBody, 'the live robot never enters a stationary body batch');
   assert.ok(before.trail?.startsWith('M '), 'the existing current path stays visible');
-  margin(before.x, 480); margin(before.y, 520); margin(before.bottom, 0, 1e-5);
+  margin(before.x, 480 * 5); margin(before.y, 520 * 5); margin(before.bottom, 0, 1e-5);
   margin(before.dockBottom, 100, 1e-5); margin(before.floorError, 0);
   assert.ok(before.thickness > 0, '0 cm is the base of a solid puck');
   assert.ok(before.contacts.dock > 0, 'the dock keeps its ordinary contact shadow');
@@ -117,12 +117,12 @@ try {
   await page.waitForFunction(() => {
     const card = window.__isoPaint, body = card._plan3dHost?.world.markers.group.children
       .find(mesh => mesh.userData.plan3dPick?.id?.endsWith('vacuum:robot'));
-    return body && body.position.x > 484 && body.position.x < 546;
+    return body && body.position.x > 484 * 5 && body.position.x < 546 * 5;
   });
   await page.waitForFunction(() => window.__isoPaint._plan3dHost?.world.markers.group.children
-    .some(mesh => mesh.userData.plan3dPick?.id?.endsWith('vacuum:robot') && Math.abs(mesh.position.x - 550) < 1));
+    .some(mesh => mesh.userData.plan3dPick?.id?.endsWith('vacuum:robot') && Math.abs(mesh.position.x - 550 * 5) < 1));
   const moved = await sample();
-  margin(moved.x, 550); margin(moved.y, 540); margin(moved.bottom, 0, 1e-5);
+  margin(moved.x, 550 * 5); margin(moved.y, 540 * 5); margin(moved.bottom, 0, 1e-5);
   assert.deepEqual(moved.dock, before.dock);
   assert.equal(moved.trail, before.trail);
   assert.deepEqual(moved.contacts, before.contacts, 'movement must not replace the floor contact texture');
@@ -132,10 +132,10 @@ try {
   await settleIsoPaint(page);
   await update('returning', 590, 550);
   await page.waitForFunction(() => window.__isoPaint._plan3dHost?.world.markers.group.children
-    .some(mesh => mesh.userData.plan3dPick?.id?.endsWith('vacuum:robot') && Math.abs(mesh.position.x - 590) < 1));
+    .some(mesh => mesh.userData.plan3dPick?.id?.endsWith('vacuum:robot') && Math.abs(mesh.position.x - 590 * 5) < 1));
   const returning = await sample();
   assert.equal((returning.rotation - before.rotation + 360) % 360, 45);
-  margin(returning.x, 590); margin(returning.y, 550); margin(returning.bottom, 0, 1e-5);
+  margin(returning.x, 590 * 5); margin(returning.y, 550 * 5); margin(returning.bottom, 0, 1e-5);
   margin(returning.thickness, before.thickness, 1e-6); margin(returning.floorError, 0);
   assert.deepEqual(returning.dock, before.dock);
   await page.touchscreen.tap(...returning.hitPoint);
@@ -154,7 +154,7 @@ try {
   assert.equal(await page.locator('houseplan-card canvas[data-hp-plan-3d]').count(), 0);
   assert.equal(await page.locator('houseplan-card [data-kind="current"][data-vacuum-owner="robot"]').getAttribute('d'), before.trail);
   const flat = await flatAnchor();
-  margin(flat.x, 480); margin(flat.y, 520);
+  margin(flat.x, 480 * 5); margin(flat.y, 520 * 5);
   assert.equal(flat.native, false);
   assert.equal(flat.opacity, '1');
   // The 2D wrapper has its own existing pointer-policy; #1612 doesn't change

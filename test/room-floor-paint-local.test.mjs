@@ -1,3 +1,5 @@
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
+import { RENDER_UNITS_PER_CM } from '../test-build/physical-coordinates.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { difference, union } from 'polyclip-ts';
@@ -81,7 +83,7 @@ test('#1454 local floor-paint sweep matches the old full-domain sweep for nested
 });
 test('#1454 large-house floor paint has identical exact rings, holes, ownership and bounds after spatial filtering',async()=>{
   const fixture=makeLargeHouseFixture();
-  for(const raw of fixture.config.spaces){
+  for(const raw of projectViewPlanPair(fixture.config, fixture.layout).config.spaces){
     const frame=await prepareFloorGeometry({raw,floorKey:'physical',cleanKey:'clean',projection:'flat'}),space=spaceModels({spaces:[raw]})[0];
     const polys=space.rooms.map(roomPoly),clean=new Map(frame.clean);
     const seeds=space.rooms.flatMap((room,index)=>{const poly=polys[index];if(!poly)return[];
@@ -89,7 +91,7 @@ test('#1454 large-house floor paint has identical exact rings, holes, ownership 
       const holes=islandsOf(floor,polys.filter((p,i)=>i!==index&&p));
       return[{id:room.id||'#'+index,geom:roomFloorGeometry(floor,holes,clean.get('clean|'+(room.id||'#'+index))?.geom)}];
     });
-    compare(seeds,geometryOpenings(raw,space,space.viewBasis.sceneUnitsPerCm,NORM_W),frame.tunnels.value,
+    compare(seeds,geometryOpenings(raw,space,RENDER_UNITS_PER_CM,NORM_W),frame.tunnels.value,
       frame.union.value.components.map(component=>component.geom).filter(geom=>geom?.length));
   }
 });

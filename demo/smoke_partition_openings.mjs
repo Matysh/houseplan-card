@@ -252,7 +252,7 @@ const out = await page.evaluate(async () => {
     if (!rebind) throw new Error('Missing repair action in orphaned opening dialog');
     rebind.click();
     const preview = card._resolveOpeningPlacement([500, 600]);
-    const depth = position === 'center' ? 0 : -15 / 2 / card._cellCm * card._gridPitch;
+    const depth = position === 'center' ? 0 : -15 / 2 * card._gridPitch;
     const savedPosition = position === 'center' ? 'center' : 'negative';
     const keepIdentity = card._openingRebindId === 'orphan';
     card._openingClick([500, 600]);

@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "321346ed9d034a5548e41d38ecd0c9c95155bd08f43512432c24e743f98dbc3c",
+  "matchesSha256": "75fddfb4a2ef49405c383bc192b51aa562ddf01551cb7d302accbfdf4ae78573",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -3179,26 +3179,6 @@
       "reason": "Existing JSON/ZIP/HTTP/error response/old-client protocol compatibility; no persisted config selector."
     },
     {
-      "id": "bfdd1e9d9e36d4fe125fe72c",
-      "path": "src/card-plan-3d.ts",
-      "line": 9,
-      "text": "import { legacyViewCoordinateBasis } from './view-coordinate-basis';",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "0d53581997cdd97737896daf",
-      "path": "src/card-plan-3d.ts",
-      "line": 432,
-      "text": "const height = markerHeightGeometry(0, legacyViewCoordinateBasis(cellCm).sceneUnitsPerCm, presentation.sectionHeight, diameter);",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
       "id": "7dc336a5b500f88a9155e3e7",
       "path": "src/card-runtime.ts",
       "line": 2,
@@ -3377,26 +3357,6 @@
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
-    },
-    {
-      "id": "54123eb66937e4941d68c721",
-      "path": "src/device-contact-card.ts",
-      "line": 16,
-      "text": "import { legacyViewCoordinateBasis } from './view-coordinate-basis';",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "819eed90bd916bd67663d92f",
-      "path": "src/device-contact-card.ts",
-      "line": 95,
-      "text": "const basis = legacyViewCoordinateBasis(host._cellCm);",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
     },
     {
       "id": "50c2684b7a796d63cb21804f",
@@ -4599,36 +4559,6 @@
       "reason": "The original quarter-turn profile decoder remains for v1/v2 while only v3 accepts authored independent view/rotation."
     },
     {
-      "id": "6a6c9f3de43a22fbab945333",
-      "path": "src/floor-geometry-frame.ts",
-      "line": 81,
-      "text": "const cellCm = gridPitch / unitsPerCm; // Legacy presentation API bridge.",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Explicit older source or presentation adapter; current v1 uses a fixed physical frame."
-    },
-    {
-      "id": "2374691598d902b4fa88a9d6",
-      "path": "src/furniture-catalog.ts",
-      "line": 1,
-      "text": "import { LEGACY_CELL_CM } from './physical-coordinates';",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
-    },
-    {
-      "id": "4f3d44f539898da576c315ac",
-      "path": "src/furniture-catalog.ts",
-      "line": 427,
-      "text": "renderedVerticalSize(shape: DecorFurniture, item = this.variant(shape), cellCm = LEGACY_CELL_CM) {",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
-    },
-    {
       "id": "10e785dae4af477d430fa493",
       "path": "src/furniture.ts",
       "line": 15,
@@ -5017,16 +4947,6 @@
       "kind": "exclusion",
       "owner": "session-state",
       "reason": "Browser localStorage, gesture/tool/UI state, session token or dialog state, outside server config/layout."
-    },
-    {
-      "id": "637e01b33ea69d075f5df13c",
-      "path": "src/houseplan-card.ts",
-      "line": 11042,
-      "text": "* Legacy render and authoring adapters still read this bridge. */",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Explicit older source or presentation adapter; current v1 uses a fixed physical frame."
     },
     {
       "id": "66a26ed49acf097440b1c580",
@@ -6089,51 +6009,11 @@
       "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
     },
     {
-      "id": "44706b0827f9d94c04d68c2d",
-      "path": "src/iso-scene-geometry.ts",
-      "line": 46,
-      "text": "import { legacyViewCoordinateBasis, PLAN_FLOOR_EDGE_RENDER, PLAN_RAISED_OVERLAY_RENDER } from './view-coordinate-basis';",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "1cfd0b9bcf7ebe08524d3c2e",
-      "path": "src/iso-scene-geometry.ts",
-      "line": 512,
-      "text": "const basis = input.space.viewBasis ?? legacyViewCoordinateBasis(input.cellCm);",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
       "id": "beb5564ff1361687e43d8830",
       "path": "src/iso-scene-geometry.ts",
       "line": 551,
       "text": "algorithm: 13, // #1850: scene projection replaces legacy scale fields in the geometry key",
       "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "1e663fc24b4df3685cad3358",
-      "path": "src/iso-scene-geometry.ts",
-      "line": 662,
-      "text": "const basis = legacyViewCoordinateBasis(input.cellCm);",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "59bcbb18ecdceb41c9fe4af1",
-      "path": "src/iso-scene-geometry.ts",
-      "line": 904,
-      "text": "const basis = input.space.viewBasis ?? legacyViewCoordinateBasis(input.cellCm);",
-      "occurrence": 2,
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
@@ -6197,36 +6077,6 @@
       "kind": "exclusion",
       "owner": "provider-api",
       "reason": "GLB material adaptation for the SketchUp PBR specular-glossiness extension."
-    },
-    {
-      "id": "c707e4f69a19d0648ec3f5bd",
-      "path": "src/led-strip-runtime.ts",
-      "line": 28,
-      "text": "import { legacyViewCoordinateBasis } from './view-coordinate-basis';",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "282adba04ac0a89c5efdc777",
-      "path": "src/led-strip-runtime.ts",
-      "line": 275,
-      "text": "const basis = legacyViewCoordinateBasis(host._cellCm);",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "dbc9f1cd9f226ed151ab16b2",
-      "path": "src/led-strip-runtime.ts",
-      "line": 660,
-      "text": "lift: camera.perspective ? 0 : sceneWallSectionHeight(legacyViewCoordinateBasis(host._cellCm))*camera.zScale*Math.sin(camera.tiltDeg*Math.PI/180),",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
     },
     {
       "id": "048bcf8624db6991c9b6c8ca",
@@ -6629,26 +6479,6 @@
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
-      "id": "366174f566278964a069a5c4",
-      "path": "src/opening-symbol-placement.ts",
-      "line": 5,
-      "text": "import { legacyViewCoordinateBasis } from './view-coordinate-basis';",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "2c746bbf27387ac81c3387c2",
-      "path": "src/opening-symbol-placement.ts",
-      "line": 101,
-      "text": "const lockOffset = (80 * legacyViewCoordinateBasis(cellCm).canonicalToScene);",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
       "id": "5ccffe673ec4e6e1a4019520",
       "path": "src/optimize-feedback.ts",
       "line": 13,
@@ -6849,16 +6679,6 @@
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
-      "id": "822625a3e47596f6be8b4961",
-      "path": "src/pdf/pdf-scene.ts",
-      "line": 279,
-      "text": "const cellCm = GRID_PITCH / unitsPerCm; // Legacy draw primitives keep this bridge.",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Explicit older source or presentation adapter; current v1 uses a fixed physical frame."
-    },
-    {
       "id": "7c2f81bf7bd8873c219deab6",
       "path": "src/pdf/pdf-scene.ts",
       "line": 505,
@@ -6997,36 +6817,6 @@
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
-    },
-    {
-      "id": "aa77cd65c5b2a3208094d284",
-      "path": "src/plan-3d-world.ts",
-      "line": 11,
-      "text": "import { legacyViewCoordinateBasis } from './view-coordinate-basis';",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "bb73c3c940a191d605ccff85",
-      "path": "src/plan-3d-world.ts",
-      "line": 1288,
-      "text": "const projection = legacyViewCoordinateBasis(cellCm).canonicalToScene;",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "24f009a426bd1eb6d5fa23e0",
-      "path": "src/plan-3d-world.ts",
-      "line": 1670,
-      "text": "const basis = legacyViewCoordinateBasis(cellCm);",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
     },
     {
       "id": "d28d370bddb197647c976249",
@@ -7729,136 +7519,6 @@
       "reason": "Existing JSON/ZIP/HTTP/error response/old-client protocol compatibility; no persisted config selector."
     },
     {
-      "id": "36c113fe2f67e17cc2429d32",
-      "path": "src/render/opening-symbol.ts",
-      "line": 6,
-      "text": "import { legacyViewCoordinateBasis } from '../view-coordinate-basis';",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "16cf6670a7df63b057e57c3e",
-      "path": "src/render/opening-symbol.ts",
-      "line": 61,
-      "text": "const scale = (5 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene), half = 1.75 * scale;",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "9bec3f9e1c2564eea525096e",
-      "path": "src/render/opening-symbol.ts",
-      "line": 80,
-      "text": "const { half, jambHalf } = openingVisibleMetrics(spec), scale = (5 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene);",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "7362e918fec53489c2fc994e",
-      "path": "src/render/opening-symbol.ts",
-      "line": 158,
-      "text": ": (20 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene);",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "75d7dc6aed43875e15f35604",
-      "path": "src/render/opening-symbol.ts",
-      "line": 166,
-      "text": "(80 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene),",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "cf95339d77897da77b657da9",
-      "path": "src/render/opening-symbol.ts",
-      "line": 167,
-      "text": "Math.max(jambHalf, swingDepth) + (40 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene),",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "f4483c95da2c13c5cb596a03",
-      "path": "src/render/opening-symbol.ts",
-      "line": 168,
-      "text": "gateDepth + (40 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene),",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "c52bab66393822bd3c7ae9ce",
-      "path": "src/render/opening-symbol.ts",
-      "line": 171,
-      "text": "(100 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene),",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "dd16c1b091093101d2878e4e",
-      "path": "src/render/opening-symbol.ts",
-      "line": 172,
-      "text": "Math.max(jambHalf, swingDepth) + (50 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene),",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "f8ee3998b719a69fb45ea5d1",
-      "path": "src/render/opening-symbol.ts",
-      "line": 173,
-      "text": "gateDepth + (60 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene),",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "5738f3952dc6cab013c15033",
-      "path": "src/render/opening-symbol.ts",
-      "line": 239,
-      "text": "const { half, jambHalf } = openingVisibleMetrics(spec), scale = (5 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene);",
-      "occurrence": 2,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "b1f39a5853ebbecbc881a3e7",
-      "path": "src/render/opening-symbol.ts",
-      "line": 267,
-      "text": "const visibleScale = (5 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene);",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "4073a6b48221dfc914ec39d4",
-      "path": "src/render/opening-symbol.ts",
-      "line": 329,
-      "text": "const visualScale = (5 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene);",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
       "id": "a05361e48e3eda08d3b96a0c",
       "path": "src/resize-atom-projection.ts",
       "line": 1,
@@ -7937,66 +7597,6 @@
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
-    },
-    {
-      "id": "bfcc6b4294595b36dd157693",
-      "path": "src/roof-window-world.ts",
-      "line": 3,
-      "text": "import { legacyViewCoordinateBasis } from './view-coordinate-basis';",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "e8309a4aaff05c3ebb4c8eef",
-      "path": "src/roof-window-world.ts",
-      "line": 10,
-      "text": "const rail = 15 * legacyViewCoordinateBasis(cellCm).canonicalToScene;",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "0150c77782dcad302754e068",
-      "path": "src/roof-window-world.ts",
-      "line": 30,
-      "text": "frame.position.set(window.x * 1000, wallHeight + (40 * legacyViewCoordinateBasis(cellCm).canonicalToScene), window.y * 1000);",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "7d63370d2c438ddf11a74a75",
-      "path": "src/roof-windows.ts",
-      "line": 8,
-      "text": "import { legacyViewCoordinateBasis } from './view-coordinate-basis';",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "c6e82e81c535daa6d1e9277a",
-      "path": "src/roof-windows.ts",
-      "line": 338,
-      "text": "const sw = (15 * legacyViewCoordinateBasis(this.host._cellCm).canonicalToScene), pad=6/screenScale, handle=3.5/screenScale;",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "e8db11720c61f3cf75545575",
-      "path": "src/roof-windows.ts",
-      "line": 382,
-      "text": "const rail = (15 * legacyViewCoordinateBasis(this.host._cellCm).canonicalToScene) / view.w * 100;",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
     },
     {
       "id": "ccc39624d019bab4e0bf24f7",
@@ -8079,26 +7679,6 @@
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
-      "id": "4f68a3378370e267dd4a9237",
-      "path": "src/room-fit.ts",
-      "line": 6,
-      "text": "import { legacyViewCoordinateBasis, PLAN_FLOOR_EDGE_RENDER } from './view-coordinate-basis';",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "9e37b5561cabfb27c00be546",
-      "path": "src/room-fit.ts",
-      "line": 17,
-      "text": "const basis = space.viewBasis ?? legacyViewCoordinateBasis(cellCm);",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
       "id": "6c9f30842eda986a13c0cd77",
       "path": "src/signal-visibility.ts",
       "line": 47,
@@ -8107,16 +7687,6 @@
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
-    },
-    {
-      "id": "73f0bb63c52fc838e6c293a5",
-      "path": "src/space-geometry.ts",
-      "line": 6,
-      "text": "import { legacyViewCoordinateBasis, viewCoordinateBasis } from './view-coordinate-basis';",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
     },
     {
       "id": "16610afb4f24d9ed88426bfb",
@@ -8157,16 +7727,6 @@
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
-    },
-    {
-      "id": "ca127b209a6b2ac9dbae5ada",
-      "path": "src/space-geometry.ts",
-      "line": 519,
-      "text": "const units = space.viewBasis ?? legacyViewCoordinateBasis(undefined);",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
     },
     {
       "id": "c7f0c21900096ab3d1cb47a8",
@@ -8237,36 +7797,6 @@
       "kind": "branch",
       "owner": "layout-owner-repair",
       "reason": "Persisted representation: grp_<HA-area> and old/missing space references. A missing HA roster or ambiguous owner prevents a total migration. Current f1 hint alone is not ownership; keep refusal/proof paths."
-    },
-    {
-      "id": "16c74706433c1187eef4f7b4",
-      "path": "src/space-render.ts",
-      "line": 431,
-      "text": "const cellCm = GRID_PITCH / basis.sceneUnitsPerCm; // Legacy symbol inputs.",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Explicit older source or presentation adapter; current v1 uses a fixed physical frame."
-    },
-    {
-      "id": "07c647ef1de88f6c01f853fb",
-      "path": "src/stairs-volume.ts",
-      "line": 4,
-      "text": "import { legacyViewCoordinateBasis } from './view-coordinate-basis';",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
-    },
-    {
-      "id": "9e6221c2f0f4a51a9506de4d",
-      "path": "src/stairs-volume.ts",
-      "line": 35,
-      "text": "const { sceneUnitsPerCm, canonicalToScene } = legacyViewCoordinateBasis(cellCm);",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
     },
     {
       "id": "f9987f20fb3f344cfc5fe692",
@@ -9029,6 +8559,26 @@
       "reason": "Explicit older source or presentation adapter; current v1 uses a fixed physical frame."
     },
     {
+      "id": "c4445de783dc3c3dce2f6373",
+      "path": "src/view-source-coordinates.ts",
+      "line": 8,
+      "text": "import { legacyCellCentimetres, renderLengthToCm } from './physical-coordinates';",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Read an older configuration and paired positions into the detached canonical View scene."
+    },
+    {
+      "id": "48096061ab6adfb4021b544c",
+      "path": "src/view-source-coordinates.ts",
+      "line": 23,
+      "text": "return legacyCellCentimetres(space.cell_cm);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Read an older configuration and paired positions into the detached canonical View scene."
+    },
+    {
       "id": "5ead4e8f8c9d2172f36219b4",
       "path": "src/wall-face-graph.ts",
       "line": 59,
@@ -9137,36 +8687,6 @@
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
-    },
-    {
-      "id": "81af4cf88f9fc6a90e7d56e1",
-      "path": "src/wall-node-preview.ts",
-      "line": 147,
-      "text": "const legacyVisualCellCm = GRID_PITCH / input.unitsPerCm;",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Explicit older source or presentation adapter; current v1 uses a fixed physical frame."
-    },
-    {
-      "id": "b610fceed56e87e1b4fecb9b",
-      "path": "src/wall-node-preview.ts",
-      "line": 193,
-      "text": "handleSides: openingWindowHandleSides(o, model.rooms, face.cm, legacyVisualCellCm, GRID_PITCH),",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Explicit older source or presentation adapter; current v1 uses a fixed physical frame."
-    },
-    {
-      "id": "b574dcae155a55ba650ac400",
-      "path": "src/wall-node-preview.ts",
-      "line": 195,
-      "text": "cellCm: legacyVisualCellCm, gridPitch: GRID_PITCH, face,",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Explicit older source or presentation adapter; current v1 uses a fixed physical frame."
     },
     {
       "id": "b65ca6b5226e134ae9a75cf3",

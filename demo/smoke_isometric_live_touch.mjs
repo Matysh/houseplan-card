@@ -242,7 +242,7 @@ const out = await page.evaluate(async () => {
   const masonryContract = () => hasMasonry('iso-door', 'opening-lintel-')
     && hasMasonry('iso-window', 'window-apron-') && !hasMasonry('iso-gate', 'opening-lintel-');
   const physicalWalls = floorShape?.walls;
-  const wallHeight = 140 / original._cellCm * original._gridPitch;
+  const wallHeight = 140 * original._gridPitch;
   const masonryBefore = masonryContract();
   window.__isoTouchLayerDiagnostics.masonry = { wallHeight, door: doorResolved?.face, window: windowResolved?.face };
   const result = {

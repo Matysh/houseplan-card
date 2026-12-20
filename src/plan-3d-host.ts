@@ -2,7 +2,7 @@ import { Box3, Frustum, Matrix4, Mesh, Raycaster, Vector3, type Camera, type Obj
 import { plan3dCamera, plan3dFloorFrustum, plan3dPaintBounds, plan3dPointAtHeight } from './plan-3d-camera';
 import { Plan3dFreeCamera, type FreeCameraState, type Plan3dNavigation } from './plan-3d-free-camera';
 import { orbitCoastStep, orbitReleaseVelocity, type OrbitSample } from './plan-3d-inertia';
-import { GRID_PITCH } from './canvas-constants';
+import { RENDER_UNITS_PER_CM } from './physical-coordinates';
 import { Plan3dWorld, type Plan3dContactShadow, type Plan3dOutline, type Plan3dRoomHover, type Plan3dWorldInput } from './plan-3d-world';
 import { Plan3dViewport, type Plan3dFrame, type Plan3dOutputEvent } from './plan-3d-viewport';
 import { readPlan3dMarkerFaces, type Plan3dMarker } from './plan-3d-markers';
@@ -219,7 +219,7 @@ export class Plan3dHost {
   private startFree(): Plan3dFreeCamera | undefined {
     if (!this.free && this.frame && this.presentation) {
       const box=this.viewport.layoutSize();
-      this.free=new Plan3dFreeCamera(this.frame.camera,GRID_PITCH/this.presentation.world.cellCm,
+      this.free=new Plan3dFreeCamera(this.frame.camera,RENDER_UNITS_PER_CM,
         this.presentation.content,box.width/box.height);
       this.freeNavigation=this.presentation.navigation;
     }
@@ -336,7 +336,7 @@ export class Plan3dHost {
     const box=this.viewport.layoutSize();
     const target=plan3dCamera(presentation.preset,presentation.bounds,presentation.content,
       presentation.cameraHeight??presentation.sectionHeight,crop);
-    const destination=new Plan3dFreeCamera(target,GRID_PITCH/presentation.world.cellCm,
+    const destination=new Plan3dFreeCamera(target,RENDER_UNITS_PER_CM,
       presentation.content,box.width/box.height);
     this.animateFreeTo(destination.state(),()=>{this.resetFree();done();});
   }
@@ -378,7 +378,7 @@ export class Plan3dHost {
     this.cancelReturn();
     const free=this.startFree();if(!free)return false;
     const box=this.canvas.getBoundingClientRect(),aspect=box.width/box.height;
-    const destination=new Plan3dFreeCamera(free.camera,GRID_PITCH/this.presentation.world.cellCm,
+    const destination=new Plan3dFreeCamera(free.camera,RENDER_UNITS_PER_CM,
       this.presentation.content,aspect,free.state());
     destination.fit(bounds,this.presentation.sectionHeight,true,aspect,viewport);
     this.animateFreeTo(destination.state(),()=>{},animate);
@@ -390,7 +390,7 @@ export class Plan3dHost {
     if (!free || !presentation) return false;
     this.cancelReturn();
     const from = free.state();
-    const fitted = new Plan3dFreeCamera(free.camera, GRID_PITCH / presentation.world.cellCm,
+    const fitted = new Plan3dFreeCamera(free.camera, RENDER_UNITS_PER_CM,
       presentation.content, from.aspect, from);
     fitted.fit(bounds, presentation.sectionHeight, false, undefined, viewport);
     const target = fitted.state();
@@ -473,7 +473,7 @@ export class Plan3dHost {
         if(presentation.navigation?.pose) {
           const box=this.viewport.layoutSize();
           this.free=new Plan3dFreeCamera(plan3dCamera(presentation.preset,presentation.bounds,presentation.content,
-            presentation.cameraHeight??presentation.sectionHeight,crop),GRID_PITCH/presentation.world.cellCm,
+            presentation.cameraHeight??presentation.sectionHeight,crop),RENDER_UNITS_PER_CM,
             presentation.content,box.width/box.height,presentation.navigation.pose);
         }
       }

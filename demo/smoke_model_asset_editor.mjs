@@ -29,7 +29,7 @@ function stagePoint(points) {
   return card.evaluate((element, candidates) => {
     const target = element.renderRoot.querySelector('.decorlayer');
     for (const [x, y] of candidates) {
-      const screen = new DOMPoint(x * 1000, y * 1000).matrixTransform(target.getScreenCTM());
+      const screen = new DOMPoint(x * 5000, y * 5000).matrixTransform(target.getScreenCTM());
       const hit = element.renderRoot.elementFromPoint(screen.x, screen.y);
       if (hit?.closest('.stage') && !hit.closest('.editor-secondary')) return { x: screen.x, y: screen.y };
     }
@@ -71,12 +71,12 @@ try {
   await page.evaluate(async ({ row, bytes }) => {
     const c = window.__card;
     await window.__hpTest.setServerConfig(config => {
-      const floor = { id: 'model-floor', title: 'Model floor', cell_cm: 5, view_box: [0,0,1,1],
-        rooms: [{ id: 'r', name: 'Room', poly: [[.04,.04],[.96,.04],[.96,.96],[.04,.96]] }],
+      const floor = { id: 'model-floor', title: 'Model floor', coordinate_version: 1, cell_cm: 1, view_box: [0,0,5,5],
+        rooms: [{ id: 'r', name: 'Room', poly: [[.2,.2],[4.8,.2],[4.8,4.8],[.2,4.8]] }],
         decor: [], settings: { show_names: false, hide_decor: false } };
       config.spaces = [floor, { ...floor, id: 'repair-floor', title: 'Repair floor', decor: [
         { id: 'missing-model', kind: 'model3d', name: 'Missing.glb', asset_id: 'e'.repeat(64),
-          x: .35, y: .4, w: .18, h: .15, height_cm: 80, elevation_cm: 10 },
+          x: 1.75, y: 2, w: .9, h: .75, height_cm: 80, elevation_cm: 10 },
       ] }];
       config.markers = [];
       return config;
@@ -331,7 +331,7 @@ try {
   const restored = await page.evaluate(() => {
     const c = window.__restoredModelCard;
     return {
-      scale: c._gridPitch / c._cellCm,
+      scale: c._gridPitch,
       placements: c._decorList.filter(shape => shape.kind === 'model3d'),
       models: c._plan3dHost.world.labModels.group.children.map(wrapper => ({
         position: wrapper.position.toArray(), rotation: wrapper.rotation.y,

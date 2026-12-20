@@ -8,7 +8,7 @@ import { BoxGeometry, BufferGeometry, CanvasTexture, Color, CustomBlending, Doub
   PlaneGeometry, Scene, SRGBColorSpace, SrcAlphaFactor, Texture, type Camera, type Object3D, type WebGLRenderer } from 'three';
 import { difference, intersection, union, type Geom } from 'polyclip-ts';
 import { geometryArea } from './physical-geometry';
-import { legacyViewCoordinateBasis } from './view-coordinate-basis';
+import { CANONICAL_VIEW_BASIS } from './view-coordinate-basis';
 import { HATCH_BASE_STEP_UNITS, wallHatchSceneStep } from './wall-thickness';
 import type { IsoWallBaseEntry } from './floor-geometry-frame';
 import { colorLuma, isoOpeningMaterialVars, isoWallMaterial, parseCssColor } from './iso-materials';
@@ -142,7 +142,6 @@ export interface Plan3dWorldInput {
   roofWindows?: import('./roof-window-geometry').RoofWindow[];
   stairs?: readonly { id: string; volume: PhysicalStairVolume; color: string; finishes?: ReturnType<typeof stairFinishes>; catalog?: boolean }[];
   ribbons?: readonly Plan3dLedRibbon[];
-  cellCm: number;
   visualScale: number;
   decorWidth: number;
   decorHeight: number;
@@ -1253,10 +1252,10 @@ export class Plan3dWorld {
     return true;
   }
 
-  private updateWallBase(input: WallBase | null | undefined, display: SpaceDisplay, cellCm: number): void {
+  private updateWallBase(input: WallBase | null | undefined, display: SpaceDisplay): void {
     const bounds = input?.bounds;
     const key = input && bounds ? [this.wells, input.paths, bounds.x, bounds.y, bounds.w, bounds.h,
-      display.color, display.wallFill.c, display.wallFill.a, cellCm] : [];
+      display.color, display.wallFill.c, display.wallFill.a] : [];
     if (same(key, this.wallBaseKey)) return;
     this.wallBaseKey = key;
     if (!input || !bounds || !(bounds.w > 0 && bounds.h > 0)) {
@@ -1285,7 +1284,7 @@ export class Plan3dWorld {
       stripe.fillStyle = display.color;
       stripe.fillRect(0, 0, 1, tile.height);
       const hatch = ctx.createPattern(tile, 'repeat')!;
-      const projection = legacyViewCoordinateBasis(cellCm).canonicalToScene;
+      const projection = CANONICAL_VIEW_BASIS.canonicalToScene;
       const step = wallHatchSceneStep(projection);
       hatch.setTransform(new DOMMatrix().rotate(45).scale(step / tile.width));
       ctx.strokeStyle = display.color;
@@ -1667,10 +1666,10 @@ export class Plan3dWorld {
   }
 
   present(input: Plan3dWorldInput, time = 0, animateGates = false): void {
-    const { physical, display, cellCm, panels, furniture, contrastColors, visualScale, decorWidth, decorHeight } = input;
-    const basis = legacyViewCoordinateBasis(cellCm);
+    const { physical, display, panels, furniture, contrastColors, visualScale, decorWidth, decorHeight } = input;
+    const basis = CANONICAL_VIEW_BASIS;
     const sectionHeight = physical.wallHeight ?? sceneWallSectionHeight(basis);
-    this.roofWindows.present(input.roofWindows ?? [], sectionHeight, cellCm, display.color);
+    this.roofWindows.present(input.roofWindows ?? [], sectionHeight, display.color);
     const paper = contrastColors?.paper ?? input.paper;
     // The mask feather uses authored visual units, while light travel,
     // receiver UVs and heights use centimetres projected to the scene.
@@ -1691,12 +1690,12 @@ export class Plan3dWorld {
       const tread = this.wells.floorColor(stair.volume.footprint, input.rooms, paper);
       return { ...shape, stock: { ...(shape as StockFurnitureModel).stock, spiralFloor: tread } };
     });
-    this.labModels.present(placements, decorWidth, decorHeight, cellCm,
+    this.labModels.present(placements, decorWidth, decorHeight, 1,
       input.modelAssets, input.modelAssetRevision, contrastColors?.ink);
     if (this.labModels.shadowKey !== previousModels) this.registerModels();
     this.updateBackdrop(input.backdrop);
     this.updateFloorInk(input.floorInk);
-    this.updateWallBase(input.wallBase, display, cellCm);
+    this.updateWallBase(input.wallBase, display);
     const rooms = contrastColors ? [] : outlines.length
       ? input.rooms.map(room => ({ ...room, geometry: this.wells.cut(room.geometry) })) : input.rooms;
     this.updateRooms(rooms);

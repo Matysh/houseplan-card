@@ -1,3 +1,4 @@
+import { renderLengthFromCm } from './physical-coordinates';
 import { renderStairSymbol, renderStairLayer } from './stairs-symbol';
 import { nothing, svg, type TemplateResult } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
@@ -8,7 +9,7 @@ import {
 import { stairTargetState } from './stairs-editor-model';
 import type { SpaceModel } from './types';
 import { physicalStairVolume, stairVolume, type StairVolume } from './stairs-volume';
-import { isoDisplayWallHeight, type IsoCamera } from './iso-projection';
+import { isoWallSectionHeightCm, type IsoCamera } from './iso-projection';
 
 export interface StairViewHostPort {
   _mode: 'view' | 'plan' | 'devices' | 'decor';
@@ -17,8 +18,6 @@ export interface StairViewHostPort {
   _space: string;
   _hasFixedFloor: boolean;
   _suppressClick: boolean;
-  _cellCm: number;
-  _gridPitch: number;
   _decorStyle: { color: string; opacity: number };
   _tabClick(spaceId: string): void;
   _t(key: 'markup.stairs' | 'stairs.tooltip_navigate', vars?: Record<string, string | number>): string;
@@ -120,14 +119,14 @@ export class StairViewRuntime {
   }
 
   public volumeItems(camera:IsoCamera):Map<string,StairVolume> {
-    const height = isoDisplayWallHeight(this.owner._curSpaceCfg as Parameters<typeof isoDisplayWallHeight>[0]);
-    return new Map(this.stairs.flatMap(stair=>{const volume=stairVolume(stair,this.owner._cellCm,camera,height);return volume?[[stair.id,volume] as const]:[];}));
+    const height = renderLengthFromCm(isoWallSectionHeightCm(this.owner._curSpaceCfg as Parameters<typeof isoWallSectionHeightCm>[0]));
+    return new Map(this.stairs.flatMap(stair=>{const volume=stairVolume(stair,camera,height);return volume?[[stair.id,volume] as const]:[];}));
   }
 
   public physicalItems() {
     return this.stairs.flatMap(stair => {
-      const volume = physicalStairVolume(stair, this.owner._cellCm,
-        isoDisplayWallHeight(this.owner._curSpaceCfg as Parameters<typeof isoDisplayWallHeight>[0]));
+      const volume = physicalStairVolume(stair,
+        renderLengthFromCm(isoWallSectionHeightCm(this.owner._curSpaceCfg as Parameters<typeof isoWallSectionHeightCm>[0])));
       const style = stairVisualStyle(stair, this.owner._decorStyle);
       return volume ? [{ id: stair.id, volume, color: style.color, finishes:stairFinishes(stair) }] : [];
     });
@@ -142,7 +141,7 @@ export class StairViewRuntime {
     const renderedSpace = this.owner._space;
     const arrival = interactive && this.arrival?.space === renderedSpace ? this.arrival : null;
     const items = this.stairs.filter(stair=>part==='volume'?volumes?.has(stair.id):!volumes?.has(stair.id)).map((stair) => {
-      const geometry = cachedStairRenderGeometry(stair, this.owner._cellCm);
+      const geometry = cachedStairRenderGeometry(stair);
       const markup = cachedStairMarkup(geometry);
       const targetState = stairTargetState(
         stair, this.owner._space, spaceIds, this.owner._hasFixedFloor,
@@ -173,7 +172,7 @@ export class StairViewRuntime {
         stair, geometry, markup,
         volume: volume ? {height:volume.height,steps:volume.steps,hit:volume.hit} : undefined,
         classes: 'hp-stair-view ' + (active ? 'navigable' : '') + ' ' + (interactive ? 'input-enabled' : ''),
-        targetState, style: stairStyleVars(stair, this.owner._cellCm, this.owner._gridPitch, this.owner._decorStyle),
+        targetState, style: stairStyleVars(stair, this.owner._decorStyle),
         role: active ? 'link' : 'img', focusable: active, label: this.owner._t('markup.stairs'),
         down: event => this.pointerDown(event), click: navigate, enter: tip, move: tip,
         leave: () => { if (active) this.owner._clearPointerHover(); },

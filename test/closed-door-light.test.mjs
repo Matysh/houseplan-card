@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveLightBarrierRevision, buildLightBarrierScene, glowSourceInOpaqueBody } from '../test-build/glow-scene.js';
+import { RENDER_UNITS_PER_CM, renderLengthFromCm } from '../test-build/physical-coordinates.js';
 import { geometryOpenings } from '../test-build/plan-geometry-preflight.js';
 import { physicalBodyParts } from '../test-build/physical-geometry.js';
 import { wallKey } from '../test-build/wall-thickness.js';
@@ -12,7 +13,7 @@ function fixture({ partition = false, exterior = false, angle = 0, flipH = false
   mechanism = 'swing', direction = 'start', glass = false, host, features,
   presentation = 'flat', wallCm = 20 } = {}) {
   const rad = angle * Math.PI / 180;
-  const point = ([x,y]) => [x*Math.cos(rad)-y*Math.sin(rad), x*Math.sin(rad)+y*Math.cos(rad)];
+  const point = ([x,y]) => [x*Math.cos(rad)-y*Math.sin(rad), x*Math.sin(rad)+y*Math.cos(rad)].map(renderLengthFromCm);
   const rooms = (partition ? [rect('one',0,200)] : exterior ? [rect('a',0,100)] : [rect('a',0,100),rect('b',100,200)])
     .map(r => ({ ...r, poly: r.poly.map(point) }));
   const walls = [...new Map(rooms.flatMap(r => r.poly.map((a,i) => {
@@ -23,21 +24,21 @@ function fixture({ partition = false, exterior = false, angle = 0, flipH = false
   const space = { id:'s',rooms,partitions,wall_columns:[],
     wall_segments:walls.map((w,i) => ({id:`w${i}`,a:w.a,b:w.b,cm:w.cm})) };
   const [x,y] = point([50,100]);
-  const door = { id:'d',type:'door',x,y,length:40,angle,flip_h:flipH,flip_v:flipV,
+  const door = { id:'d',type:'door',x,y,length:renderLengthFromCm(40),angle,flip_h:flipH,flip_v:flipV,
     ...(partition ? {host:{kind:'partition',id:'p',t:.5}} : {}), ...(host ? {host} : {}),
     ...(mechanism === 'slide' ? {opening_features:{version:1,mechanism:'slide',slide_direction:direction,manual:'closed'}} : {}),
     ...(features ? {opening_features:features} : {}), ...(glass ? {light_transparent:true} : {}) };
   const raw = { ...space, walls, openings:[door] };
-  const openings = geometryOpenings(raw,space,(5 / 5),1);
+  const openings = geometryOpenings(raw,space,RENDER_UNITS_PER_CM,1);
   const revision = amount => resolveLightBarrierRevision({rawSpaceConfig:raw,space,openings,
-    cellCm:5,gridPitch:5,openingAmount:()=>amount,closedDoorPlacement:presentation});
+    openingAmount:()=>amount,closedDoorPlacement:presentation});
   const scene = amount => buildLightBarrierScene({space,revision:revision(amount),walls,
-    zeroWalls:{contour:[],barriers:[],transmissive:[]},wallKeyPitch:1,cellCm:5,gridPitch:5,coordScale:1,
-    physicalBodies:cuts=>physicalBodyParts(space,(5 / 5),.001,cuts).all});
+    zeroWalls:{contour:[],barriers:[],transmissive:[]},wallKeyPitch:1,coordScale:1,
+    physicalBodies:cuts=>physicalBodyParts(space,RENDER_UNITS_PER_CM,.001,cuts).all});
   const lit = (s, target, source) => {
     const p = point(target), origin = point(source);
     return s.floor.some(poly => pointInPolygon(p,poly))
-      && pointInPolygon(p,visibilityPolygon(origin,500,s.occluders,96));
+      && pointInPolygon(p,visibilityPolygon(origin,renderLengthFromCm(500),s.occluders,96));
   };
   return {space,raw,door,revision,scene,point,lit};
 }
@@ -109,7 +110,7 @@ test('#1421 explicit wall carrier must contain the door at its declared position
   // The horizontal shared wall is the second edge of the first room.
   const f = fixture({ host: { kind: 'wall', id: 'w2', t: .5 } });
   const wall = f.space.wall_segments.find(w => w.id === 'w2');
-  assert.equal(wall.a[1], 100); assert.equal(wall.b[1], 100);
+  assert.equal(wall.a[1], renderLengthFromCm(100)); assert.equal(wall.b[1], renderLengthFromCm(100));
   assert.equal(f.lit(f.scene(0), [50,95], [50,50]), true);
   const wrong = fixture({ host: { kind: 'wall', id: 'w2', t: .1 } });
   assert.equal(wrong.lit(wrong.scene(0), [50,95], [50,50]), false);

@@ -47,12 +47,12 @@ for (const [emitter, wallHeight] of cases) {
         const { canvas } = host, { camera } = host.viewport.painted;
         const ctx = canvas.getContext('2d');
         const read = (x, y, z) => {
-          const point = camera.position.clone().set(x,z,y).project(camera);
+          const point = camera.position.clone().set(x*2.54,z,y*2.54).project(camera);
           const px = Math.round((point.x+1)*canvas.width/2), py = Math.round((1-point.y)*canvas.height/2);
           const rgba = ctx.getImageData(px-1,py-1,3,3).data;
           return [0,1,2].map(channel => Array.from({length:9},(_,i)=>rgba[i*4+channel]).reduce((a,b)=>a+b)/9);
         };
-        const cap = read(500,500,wallHeight*card._gridPitch/card._cellCm);
+        const cap = read(500,500,wallHeight*card._gridPitch);
         const foreground = [...host.world.structure.children.slice(1),host.world.openings,host.world.architecture];
         const visible = foreground.map(object => object.visible);
         const atlas = host.world.light.shadows.uniforms.uHpShadowAtlas.value;
@@ -70,7 +70,7 @@ for (const [emitter, wallHeight] of cases) {
           foreground.forEach((object,i)=>{object.visible=visible[i];});host.draw();
         }
         const light = host.presentation.world.lights[0];
-        const covers = x => (light?.wallVisible ?? light?.visible)?.some(path=>ctx.isPointInPath(new Path2D(path),x,500,light.rule??'evenodd')) ?? false;
+        const covers = x => (light?.wallVisible ?? light?.visible)?.some(path=>ctx.isPointInPath(new Path2D(path),x*2.54,500*2.54,light.rule??'evenodd')) ?? false;
         return {cap,far,middle,near,local,transport:[covers(150),covers(400),covers(480)],lowEdges:light?.lowWalls?.length??0};
       },{wallHeight,emitter});
     };

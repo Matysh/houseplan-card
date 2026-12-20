@@ -1,7 +1,7 @@
 /** Derived stair solids; authored dimensions and navigation stay native. */
 import { cachedStairRenderGeometry, type Stair } from './stairs';
 import { NORM_W } from './canvas-constants';
-import { legacyViewCoordinateBasis } from './view-coordinate-basis';
+import { renderLengthFromCm } from './physical-coordinates';
 import { isoCameraDepth, isoDisplayWallHeight, projectPlanPoint, unprojectIsoAffine,
   type IsoCamera, type PlanPoint } from './iso-projection';
 import type { FurnitureMesh, FurnitureMeshPart } from './iso-lab-furniture';
@@ -27,13 +27,12 @@ const cache=new WeakMap<PhysicalStairVolume,Map<IsoCamera,StairVolume>>();
 const physicalCache = new WeakMap<object, { height: number; undercut: boolean; volume: PhysicalStairVolume }>();
 const path=(points:readonly PlanPoint[])=>`M ${points.map(p=>p.map(v=>+v.toFixed(5)).join(' ')).join(' L ')} Z`;
 
-export function physicalStairVolume(stair: Stair, cellCm: number, wallHeight = isoDisplayWallHeight()): PhysicalStairVolume | null {
+export function physicalStairVolume(stair: Stair, wallHeight = 5 * isoDisplayWallHeight()): PhysicalStairVolume | null {
   const descending = stair.kind === 'straight' ? stair.direction === 'backward' : stair.descending === true;
-  const geometry=cachedStairRenderGeometry(stair,cellCm);
+  const geometry=cachedStairRenderGeometry(stair);
   const explicit = typeof stair.height_cm === 'number' && Number.isFinite(stair.height_cm)
     && stair.height_cm >= 1 && stair.height_cm <= 10000;
-  const { sceneUnitsPerCm, canonicalToScene } = legacyViewCoordinateBasis(cellCm);
-  const height = explicit ? stair.height_cm! * sceneUnitsPerCm : 5 * wallHeight * canonicalToScene;
+  const height = explicit ? renderLengthFromCm(stair.height_cm!) : wallHeight;
   const previous = physicalCache.get(geometry);
   const undercut = stair.kind === 'straight' && !descending && stair.undercut === true;
   if (previous?.height === height && previous.undercut === undercut && previous.volume.railing===stair.railing
@@ -163,8 +162,8 @@ export function straightStairInk(faces: readonly StairVolumeFace[]): number[] {
   return result;
 }
 
-export function stairVolume(stair:Stair,cellCm:number,camera:IsoCamera,wallHeight = isoDisplayWallHeight()):StairVolume|null {
-  const physical = physicalStairVolume(stair, cellCm, wallHeight);
+export function stairVolume(stair:Stair,camera:IsoCamera,wallHeight = 5 * isoDisplayWallHeight()):StairVolume|null {
+  const physical = physicalStairVolume(stair, wallHeight);
   if (!physical) return null;
   const previous = cache.get(physical)?.get(camera);
   if (previous) return previous;

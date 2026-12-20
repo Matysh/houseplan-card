@@ -5091,7 +5091,7 @@ private _raiseDecorAtPlacement<T extends DecorShape>(shape: T, previous?: DecorS
         if (catalog?.awaitingInitialRead) return null;
         const variant = catalog?.variant(furniture);
         if (!variant && !FURNITURE_VOLUME_RUNTIME.parts(furniture.symbol)) return null;
-        return catalog?.renderedVerticalSize(furniture, variant, 1) ?? furnitureVerticalSize(furniture);
+        return catalog?.renderedVerticalSize(furniture, variant) ?? furnitureVerticalSize(furniture);
       }));
   }
 
@@ -6333,8 +6333,6 @@ public _openingAt(raw: readonly number[]): RenderOpening | null {
         flipH: !!o.flip_h,
         flipV: !!o.flip_v,
         base: '', tone: '',
-        cellCm: 1,
-        gridPitch: this.host._gridPitch,
         face,
       });
       // Match the committed `.op-hit` rectangle exactly. The old radial test
@@ -11211,7 +11209,7 @@ public _renderOpeningPlacementPreview(): TemplateResult {
         length: candidate.renderedLength, angle: candidate.angle, flip_h: candidate.flipH,
         flip_v: candidate.flipV }, () => null, openingAmount(candidate.type, null)),
       handleSides: openingWindowHandleSides({ type: candidate.type, rx: candidate.x, ry: candidate.y,
-        angle: candidate.angle }, this.host._spaceModel()?.rooms || [], candidate.face.cm, 1, GRID_PITCH),
+        angle: candidate.angle }, this.host._spaceModel()?.rooms || [], candidate.face.cm),
       length: candidate.renderedLength,
       angle: candidate.angle,
       amount: openingAmount(candidate.type, null),
@@ -11219,8 +11217,6 @@ public _renderOpeningPlacementPreview(): TemplateResult {
       flipV: candidate.flipV,
       base: 'var(--hp-open)',
       tone: 'var(--hp-open)',
-      cellCm: 1,
-      gridPitch: this.host._gridPitch,
       face: candidate.face,
       swingDepth: candidate.swingDepth,
     };
@@ -11343,11 +11339,11 @@ public _renderOpeningDialog(): TemplateResult {
         length: openingDialogNormalizedLength({ ...d, openingFeatures: features }, previous) * NORM_W,
         angle: d.angle,
         amount: 0, flipH: false, flipV: false, base: 'var(--secondary-text-color)', tone: 'var(--secondary-text-color)',
-        cellCm: 1, gridPitch: this.host._gridPitch, face,
+        face,
         visual: resolveOpeningVisual(candidate, eid => this.host._openingEntityAvailable(eid)
           ? this.host.planHost.environment.states[eid] : null, 0),
         handleSides: openingWindowHandleSides({ type: 'window', rx: d.x, ry: d.y, angle: d.angle },
-          model.rooms, face.cm, 1, GRID_PITCH), selectedLeaf: leafEdit.id,
+          model.rooms, face.cm), selectedLeaf: leafEdit.id,
       };
       const angle = d.angle + this.host._rotation;
       const bounds = openingVisibleBounds({ ...spec, angle });

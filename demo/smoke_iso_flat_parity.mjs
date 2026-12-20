@@ -118,9 +118,9 @@ const snapshot = page => page.evaluate(()=>{
     // getScreenCTM reports only the affine part of the painted floor.
     const yaw = camera.rotDeg * Math.PI / 180;
     const cos = Math.cos(yaw), sin = Math.sin(yaw);
-    const rotatedProbe = (x, y) => probe(500 + x * cos + y * sin, 500 - x * sin + y * cos);
-    const projected = [rotatedProbe(-280, -280), rotatedProbe(280, -280),
-      rotatedProbe(280, 280), rotatedProbe(-280, 280)].sort((a, b) => a.y - b.y);
+    const rotatedProbe = (x, y) => probe(2500 + x * cos + y * sin, 2500 - x * sin + y * cos);
+    const projected = [rotatedProbe(-1400, -1400), rotatedProbe(1400, -1400),
+      rotatedProbe(1400, 1400), rotatedProbe(-1400, 1400)].sort((a, b) => a.y - b.y);
     const [a,b] = projected.slice(0,2).sort((a,b)=>a.x-b.x);
     const [c,d] = projected.slice(2).sort((a,b)=>a.x-b.x);
     const farWidth = b.x-a.x, nearWidth = d.x-c.x;
@@ -134,7 +134,7 @@ const snapshot = page => page.evaluate(()=>{
   const ids = selector=>[...new Set([...stage.querySelectorAll(selector)].map(node=>node.dataset.id))].sort();
   const anchors = selector=>Object.fromEntries([...stage.querySelectorAll(selector)]
     .filter(node=>node.dataset.id).map(node=>[node.dataset.id,[node.style.left,node.style.top]]));
-  const hitPoint = camera?.perspective ? probe(320,320) : new DOMPoint(320,320).matrixTransform(matrix);
+  const hitPoint = camera?.perspective ? probe(1600,1600) : new DOMPoint(1600,1600).matrixTransform(matrix);
   const stageBounds = stage.getBoundingClientRect();
   const inverseHit = card._screenToVb(hitPoint.x-stageBounds.left-stage.clientLeft,
     hitPoint.y-stageBounds.top-stage.clientTop);
@@ -199,7 +199,7 @@ if(!screenOnly) {
         scalePreserved:[flat,restored,editor,back].every(state=>Math.abs(state.pixelsPerSceneUnit-before.pixelsPerSceneUnit)<.002),
         editorFlat:editor.projection==='flat' && editor.volumeIds.length===0 && editor.flatIds.length===5,
         dataPreserved:equal(before.stored,back.stored),
-        hitCorrect:close(before.inverseHit,[320,320]) && close(flat.inverseHit,[320,320]),
+        hitCorrect:close(before.inverseHit,[1600,1600],.1) && close(flat.inverseHit,[1600,1600],.1),
         // This is a full Lovelace card. Its local angle survives the inherited
         // Flat view and the editor; only the main panel rounds it permanently.
         profile:before.camera?.yaw===yaw.get(rotation) && flat.rotation===flatAngle && editor.rotation===flatAngle
@@ -243,7 +243,7 @@ if(!screenOnly) {
       const valid = hidden.projection==='flat' && hidden.stored.config.settings.volumetric_view===true
         && hidden.walls===0 && hidden.volumeIds.length===0 && hidden.flatIds.length===5
         && equal(flat.matrix,hidden.matrix) && equal(flat.devices,hidden.devices) && equal(flat.labels,hidden.labels)
-        && close(flat.worldCenter,hidden.worldCenter) && close(hidden.inverseHit,[320,320])
+        && close(flat.worldCenter,hidden.worldCenter) && close(hidden.inverseHit,[1600,1600],.1)
         && Math.abs(flat.view.w-hidden.view.w)<.02 && Math.abs(flat.zoom-hidden.zoom)<1e-8;
       out['hiddenBorders'+rotation] = valid;
       borderless.push({rotation,valid,matrix:[flat.matrix,hidden.matrix],views:[flat.view,hidden.view]});

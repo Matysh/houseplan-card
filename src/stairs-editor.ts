@@ -632,7 +632,7 @@ export class StairEditorRuntime {
   }
 
   private renderStair(stair: Stair, spaceIds: ReadonlySet<string>, selected: boolean, draft: boolean): TemplateResult {
-    const geometry = cachedStairRenderGeometry(stair, 1);
+    const geometry = cachedStairRenderGeometry(stair);
     const markup = cachedStairMarkup(geometry);
     const targetState = stairTargetState(
       stair, this.owner._space, spaceIds, this.owner._hasFixedFloor,
@@ -649,7 +649,7 @@ export class StairEditorRuntime {
     return renderStairSymbol({
       stair, geometry, markup,
       classes: (selected ? 'selected' : '') + ' ' + (inputEnabled ? 'input-enabled' : '') + ' ' + (draft ? 'draft' : ''),
-      targetState, style: stairStyleVars(stair, 1, RENDER_UNITS_PER_CM, this.creationVisualStyle()),
+      targetState, style: stairStyleVars(stair, this.creationVisualStyle()),
       role: 'img', label: this.owner._t('markup.stairs'),
       down: event => this.pointerDown(event, stair, 'move'), click: select,
       doubleClick: event => {
@@ -661,7 +661,7 @@ export class StairEditorRuntime {
 
   public occludedOutlines(): TemplateResult[] {
     return this.stairs.map(stair => {
-      const geometry = cachedStairRenderGeometry(stair, 1);
+      const geometry = cachedStairRenderGeometry(stair);
       const d = 'M ' + geometry.outline.map(p => p.join(' ')).join(' L ') + ' Z';
       return svg`<path d=${d} vector-effect="non-scaling-stroke"></path>
         <path d=${d} vector-effect="non-scaling-stroke" stroke-dasharray="3 3"></path>
@@ -697,7 +697,7 @@ export class StairEditorRuntime {
     const kr = hr / 4;
     const stem = stairRotateHandle(stair, hr * 2.2);
     const box = stairBox(stair);
-    const geometry = cachedStairRenderGeometry(stair, 1);
+    const geometry = cachedStairRenderGeometry(stair);
     const stop = (event: Event): void => { event.stopPropagation(); };
     const handles = stairHandles(stair).map((handle) => svg`<circle
         class="dthandle hp-stair-resize dt-${resizeCursor(handle.normalDeg)}"

@@ -56,7 +56,7 @@ const spiral = (extra = {}) => ({
 
 test('straight stair ink follows step edges, not triangulation of the concave flanks (#1576)', () => {
   for (const angle of [0, 29, 90, 147]) for (const undercut of [false, true]) {
-    const volume = physicalStairVolume(straight({ angle, undercut }), 5);
+    const volume = physicalStairVolume(straight({ angle, undercut }));
     assert.equal(volume.kind, 'straight');
     const ink = straightStairInk(volume.faces);
     const outline = new Set();
@@ -75,23 +75,23 @@ test('straight stair ink follows step edges, not triangulation of the concave fl
         'keep the tread, riser and outer profile boundaries');
     }
   }
-  assert.equal(physicalStairVolume(spiral(), 5).kind, 'spiral');
+  assert.equal(physicalStairVolume(spiral()).kind, 'spiral');
 });
 
 test('#1644 stair cut and explicit height change the volume without moving the footprint', () => {
   for (const create of [straight, spiral]) {
     const stair = create();
-    const reference = physicalStairVolume(stair, 5);
-    const lowered = physicalStairVolume(stair, 5, isoDisplayWallHeight() / 2);
+    const reference = physicalStairVolume(stair);
+    const lowered = physicalStairVolume(stair, 5 * isoDisplayWallHeight() / 2);
     assert.ok(lowered.height < reference.height, 'cached automatic volume follows a changed wall cut');
     const custom = create({ height_cm: 280 });
-    const first = physicalStairVolume(custom, 5);
+    const first = physicalStairVolume(custom);
     assert.ok(Math.abs(first.height - reference.height * 2) < 1e-9);
-    assert.equal(physicalStairVolume(custom, 5, isoDisplayWallHeight() / 2), first);
+    assert.equal(physicalStairVolume(custom, 5 * isoDisplayWallHeight() / 2), first);
     assert.deepEqual(first.footprint, reference.footprint);
     assert.ok(Math.abs(Math.max(...first.faces.flatMap(face => face.vertices.map(point => point[2]))) - first.height) < 1e-9);
   }
-  const down = physicalStairVolume(straight({ direction: 'backward', height_cm: 280 }), 5);
+  const down = physicalStairVolume(straight({ direction: 'backward', height_cm: 280 }));
   assert.ok(Math.abs(Math.min(...down.faces.flatMap(face => face.vertices.map(p => p[2]))) + down.height) < 1e-9);
 });
 
@@ -99,9 +99,9 @@ test('#1787 the opening follows the 2D arrow and the unlinked flight descends be
   const stair = straight({ direction: 'backward', target_space_id: null });
   for (const angle of [0, 29, 90, 177]) {
     Object.assign(stair, { angle, x: stair.x + .03, length: stair.length + .01, width: stair.width + .02 });
-    const volume = physicalStairVolume(stair, 5);
+    const volume = physicalStairVolume(stair);
     assert.ok(volume.descending);
-    assert.deepEqual(volume.footprint, stairRenderGeometry(stair, 5).outline);
+    assert.deepEqual(volume.footprint, stairRenderGeometry(stair).outline);
     const caps = volume.faces.filter(face => face.cap);
     const mesh = new Mesh(planFaceMesh(volume.faces.map(face => [face.vertices])), new MeshBasicMaterial());
     assert.equal(caps.length, volume.steps);
@@ -116,7 +116,7 @@ test('#1787 the opening follows the 2D arrow and the unlinked flight descends be
       assert.ok(Math.abs(Math.min(...face.vertices.map(p => p[2])) + volume.height) < 1e-6);
     }
     stair.direction = 'forward';
-    assert.ok(!physicalStairVolume(stair, 5).descending);
+    assert.ok(!physicalStairVolume(stair).descending);
     stair.direction = 'backward';
   }
 });
@@ -126,7 +126,7 @@ test('#1787 properties edit or clear depth on either descending flight without m
     const space = {stairs:[stair]};
     const setDepth = value => patchPropertiesTarget(space, {kind:'stair',value:space.stairs[0]},
       'stair_height', value, {cellCm:5});
-    const volume = () => physicalStairVolume(space.stairs[0], 5);
+    const volume = () => physicalStairVolume(space.stairs[0]);
     const auto = volume();
     assert.equal(setDepth(0), false);
     assert.equal(setDepth(10001), false);
@@ -150,7 +150,7 @@ test('#1787 straight rails stay on the saved climbing side in plan and volume', 
       const paths = stairRailPlan(flight);
       assert.equal(paths.length, 1);
       const plan = paths[0].slice(2).split(' L ').map(pair => pair.split(' ').map(Number));
-      const [posts, beam] = stairRail(physicalStairVolume(flight, 5), .4);
+      const [posts, beam] = stairRail(physicalStairVolume(flight), .4);
       assert.ok(posts.length && beam.length);
       for (const point of [...plan, ...posts.flat(), ...beam.flat()]) {
         assert.equal(side(point), expected, [direction, railing, angle].join(' '));
@@ -170,7 +170,7 @@ test('#1787 spiral travel and winding are independent and preserve navigation', 
       const current = space.stairs[0];
       assert.equal(current.direction, rotation);
       assert.equal(current.target_space_id, 'lower');
-      const volume = physicalStairVolume(current, 5);
+      const volume = physicalStairVolume(current);
       assert.equal(!!volume.descending, travel === 'down');
       assert.equal(volume.helix.sign, rotation === 'clockwise' ? 1 : -1);
       const levels = volume.faces.filter(f => f.cap && f.name.startsWith('tread-')).map(f => f.vertices[0][2]);
@@ -183,7 +183,7 @@ test('#1787 spiral travel and winding are independent and preserve navigation', 
 
 test('#1787 the spiral landing reaches the first step from the floor for either winding', () => {
   for (const direction of ['clockwise', 'counterclockwise']) for (const angle of [0, 37, 143, 270]) {
-    const volume = physicalStairVolume(spiral({direction, angle, descending:true}), 5);
+    const volume = physicalStairVolume(spiral({direction, angle, descending:true}));
     const {cx, cy, radius, sign, angle: start} = volume.helix;
     const point = delta => [cx + .65 * radius * Math.cos(start + sign * delta),
       cy + .65 * radius * Math.sin(start + sign * delta)];
@@ -205,7 +205,7 @@ test('#1787 the spiral landing reaches the first step from the floor for either 
 test('#1787 neither lining nor outer depth mask reaches the floor under a spiral landing', () => {
   const world = new Plan3dWorld({ createElement: () => ({ getContext() { return { canvas: this }; } }) }, 0);
   for (const direction of ['clockwise', 'counterclockwise']) for (const angle of [0, 37, 143, 270]) {
-    const volume = physicalStairVolume(spiral({direction, angle, descending:true}), 5);
+    const volume = physicalStairVolume(spiral({direction, angle, descending:true}));
     const {cx, cy, radius, sign, angle: start} = volume.helix;
     const lip = -volume.faces.find(f => f.name === 'well-landing').vertices[2][2];
     world.updateStairs([{id:'spiral',volume,color:'#666666',catalog:true}],1,[],{color:'#eeeeee'},{color:'#666666'});
@@ -229,7 +229,7 @@ test('#1787 neither lining nor outer depth mask reaches the floor under a spiral
 
 test('#1787 a wall continues down the well without a seam, preserving corners and exposed base', () => {
   const bands = [{low:0,high:200,polygons:[[[[0,430],[1000,430],[1000,450],[0,450]]]]}];
-  const outline = physicalStairVolume(straight({direction:'backward'}),5).footprint;
+  const outline = physicalStairVolume(straight({direction:'backward'})).footprint;
   const full = plan3dWallInk(bands);
   const joined = plan3dWallInk(bands, false, [outline]);
   assert.deepEqual(joined.cap, full.cap);
@@ -254,7 +254,7 @@ test('#1787 the floor, room and rotated image share one opening and recover afte
     decorWidth:1500, decorHeight:1500, lights:[], panels:[], furniture:[] };
   const stair = straight({direction:'backward'});
   const show = s => {
-    world.present({...settings, stairs:s ? [{id:s.id, volume:physicalStairVolume(s,5),color:'#666666'}] : []});
+    world.present({...settings, stairs:s ? [{id:s.id, volume:physicalStairVolume(s),color:'#666666'}] : []});
     world.scene.updateMatrixWorld(true);
   };
   const check = (x, y, solid) => {
@@ -286,7 +286,7 @@ test('#1787 the floor, room and rotated image share one opening and recover afte
   check(700,500,true);
   for (const [x,y] of [[0,500],[500,0],[1000,500],[500,1000]]) {
     const origin = new Vector3(x,30,y);
-    const ray = new Raycaster(origin, new Vector3(500,-50,500).sub(origin).normalize());
+    const ray = new Raycaster(origin, new Vector3(500,-250,500).sub(origin).normalize());
     const hit = ray.intersectObjects(world.stairs.children.filter(c => c.isMesh),false)[0];
     assert.equal(hit.object.material.colorWrite, false, 'no exposed steps outside the building');
   }
@@ -302,15 +302,15 @@ test('#1787 the floor, room and rotated image share one opening and recover afte
 });
 
 test('#1653 the shared WebGL mesh leaves real clearance under straight stairs', () => {
-  const stair = straight({ height_cm: 250 });
-  const symbol = cachedStairRenderGeometry(stair, 5);
-  const solid = physicalStairVolume(stair, 5);
-  assert.deepEqual(physicalStairVolume({ ...stair, undercut: false }, 5), solid);
+  const stair = straight({ length: 1.2, height_cm: 250 });
+  const symbol = cachedStairRenderGeometry(stair);
+  const solid = physicalStairVolume(stair);
+  assert.deepEqual(physicalStairVolume({ ...stair, undercut: false }), solid);
   stair.undercut = true;
-  const open = physicalStairVolume(stair, 5);
+  const open = physicalStairVolume(stair);
   assert.notEqual(open, solid, 'the physical cache sees an in-place style change');
-  assert.equal(physicalStairVolume(stair, 5), open);
-  assert.equal(cachedStairRenderGeometry(stair, 5), symbol);
+  assert.equal(physicalStairVolume(stair), open);
+  assert.equal(cachedStairRenderGeometry(stair), symbol);
   assert.deepEqual(open.footprint, solid.footprint);
   assert.equal(open.height, solid.height);
   assert.deepEqual(open.faces.filter(face => face.cap), solid.faces.filter(face => face.cap));
@@ -334,27 +334,23 @@ test('#1653 the shared WebGL mesh leaves real clearance under straight stairs', 
   const y = (lastTread[0][1] + lastTread[2][1]) / 2;
   const above = new Raycaster(new Vector3(x, open.height + 30, y), new Vector3(0, -1, 0));
   assert.ok(above.intersectObject(openMesh).length >= 2, 'the upper tread and its underside both still exist');
-  assert.ok(!physicalStairVolume({ ...stair, direction: 'backward' }, 5).faces.some(f => f.name.startsWith('underside')));
+  assert.ok(!physicalStairVolume({ ...stair, direction: 'backward' }).faces.some(f => f.name.startsWith('underside')));
   const curved = convertStairKind(stair, 'spiral');
   assert.equal('undercut' in curved, false);
-  assert.equal(physicalStairVolume(curved, 5).kind, 'spiral');
+  assert.equal(physicalStairVolume(curved).kind, 'spiral');
 });
 
 test('#688 all stair linework shares one physical 3.6 cm contract', () => {
   assert.equal(STAIR_STROKE_CM, 3.6);
-  assert.equal(stairStrokeUnits(5), 3, '3.6 cm is 3 plan units on the reference grid');
-  assert.ok(Math.abs(stairStrokeUnits(1) - 15) < 1e-12,
-    'a finer grid needs more plan units for the same 3.6 cm');
-  assert.ok(Math.abs(stairStrokeUnits(5, 10) - 7.2) < 1e-12,
-    'custom grid pitch keeps the physical conversion');
-  assert.equal(stairStrokeUnits(NaN), 3, 'invalid transient layout uses the finite reference fallback');
+  assert.ok(Math.abs(stairStrokeUnits() - 15) < 1e-12,
+    '3.6 cm uses 15 units on the canonical plane');
   assert.equal(stairStrokePrintMm(50), 0.72);
   assert.equal(stairStrokePrintMm(100), 0.36);
 
   const vars = stairStyleVars(
-    straight(), 5, 1000 / 240, { color: '#112233', opacity: 0.6 },
+    straight(), { color: '#112233', opacity: 0.6 },
   );
-  assert.match(vars, /--hp-stair-stroke:3(?:;|$)/);
+  assert.match(vars, /--hp-stair-stroke:15(?:\.0+\d+)?(?:;|$)/);
   assert.match(vars, /--hp-stair-line:#112233/);
   assert.equal(Object.hasOwn(straight(), 'width_cm'), false,
     'the fixed physical weight never becomes persisted stair data');
@@ -438,7 +434,8 @@ test('#683 interval count minimizes distance from 30 cm and resolves ties upward
 });
 
 test('#683 straight stair divides the trapezoid into equal near-30 cm intervals', () => {
-  const geometry = stairRenderGeometry(straight(), 5);
+  const flight = straight({ x: 2.5, y: 2.5, length: 1.2, width: .5 });
+  const geometry = stairRenderGeometry(flight, 200);
   assert.equal(geometry.treads.length, 9);
   assert.equal(geometry.trapezoid.length, 3, 'the shared 100% base is not drawn twice');
   for (let index = 1; index < geometry.treads.length; index++) {
@@ -451,13 +448,13 @@ test('#683 straight stair divides the trapezoid into equal near-30 cm intervals'
     [82, 84, 86, 88, 90, 92, 94, 96, 98],
     'treads stop at the sloped trapezoid sides',
   );
-  const zoomed = stairRenderGeometry(straight(), 5, 500);
+  const zoomed = stairRenderGeometry(flight, 100);
   assert.equal(zoomed.treads.length, geometry.treads.length,
     'zoom changes only pixels, never the physical tread count');
   assert.equal(zoomed.treads[1].a[0] - zoomed.treads[0].a[0], 12,
     'the same equal interval scales with the symbol, not with viewport zoom');
 
-  const backward = stairRenderGeometry(straight({ direction: 'backward' }), 5);
+  const backward = stairRenderGeometry({ ...flight, direction: 'backward' }, 200);
   assert.equal(backward.treads.length, geometry.treads.length);
   for (let index = 1; index < backward.treads.length; index++) {
     assert.equal(backward.treads[index].a[0] - backward.treads[index - 1].a[0], 24);
@@ -472,7 +469,7 @@ test('#683 straight stair divides the trapezoid into equal near-30 cm intervals'
 });
 
 test('#683 spiral stair divides the full turn into equal near-30 cm sectors', () => {
-  const geometry = stairRenderGeometry(spiral({ angle: 30 }), 5);
+  const geometry = stairRenderGeometry(spiral({ angle: 30, radius: .5 }));
   assert.equal(geometry.treads.length, 17);
   assert.deepEqual(geometry.trapezoid, []);
   const center = geometry.center;
@@ -489,23 +486,23 @@ test('#683 spiral stair divides the full turn into equal near-30 cm sectors', ()
   for (let index = 1; index < unwrapped.length; index++) {
     assert.ok(Math.abs((unwrapped[index] - unwrapped[index - 1]) - expected) < 1e-10);
   }
-  const reverse = stairRenderGeometry(spiral({ direction: 'counterclockwise' }), 5);
+  const reverse = stairRenderGeometry(spiral({ direction: 'counterclockwise', radius: .5 }));
   assert.ok(reverse.treads[1].b[1] < reverse.treads[0].b[1]);
 });
 
 test('#663 cached render geometry survives live repaints and invalidates only on geometry', () => {
   const item = straight();
-  const first = cachedStairRenderGeometry(item, 5);
-  const second = cachedStairRenderGeometry(item, 5);
+  const first = cachedStairRenderGeometry(item);
+  const second = cachedStairRenderGeometry(item);
   assert.equal(second, first, 'unchanged stair reuses the dense render geometry');
   item.color = '#123456';
   item.opacity = 0.4;
   item.fill_color = '#abcdef';
   item.fill_opacity = 0.25;
-  assert.equal(cachedStairRenderGeometry(item, 5), first,
+  assert.equal(cachedStairRenderGeometry(item), first,
     'visual-only edits do not invalidate the geometry cache');
   item.angle = 45;
-  const changed = cachedStairRenderGeometry(item, 5);
+  const changed = cachedStairRenderGeometry(item);
   assert.notEqual(changed, first, 'in-place edits cannot leave a stale cache entry');
 });
 
@@ -513,13 +510,13 @@ test('#740 AC1 all treads of a stair are one path with the separate lines\' numb
   const joined = (treads) => treads
     .map((line) => `M ${line.a[0]} ${line.a[1]} L ${line.b[0]} ${line.b[1]}`).join(' ');
   const cases = [
-    ['straight forward', straight({ angle: 17 })],
-    ['straight backward', straight({ direction: 'backward', angle: -33 })],
-    ['spiral clockwise', spiral({ angle: 30 })],
-    ['spiral counterclockwise', spiral({ direction: 'counterclockwise' })],
+    ['straight forward', straight({ angle: 17, length: 1.2 })],
+    ['straight backward', straight({ direction: 'backward', angle: -33, length: 1.2 })],
+    ['spiral clockwise', spiral({ angle: 30, radius: .5 })],
+    ['spiral counterclockwise', spiral({ direction: 'counterclockwise', radius: .5 })],
   ];
   for (const [label, stair] of cases) {
-    const geometry = stairRenderGeometry(stair, 5);
+    const geometry = stairRenderGeometry(stair);
     assert.ok(geometry.treads.length > 1, `${label}: the fixture has treads`);
     assert.equal(stairTreadPath(geometry.treads), joined(geometry.treads), label);
     const markup = cachedStairMarkup(geometry);
@@ -530,7 +527,7 @@ test('#740 AC1 all treads of a stair are one path with the separate lines\' numb
     assert.equal(markup.outline, geometry.outline.map((point) => point.join(',')).join(' '),
       `${label}: the outline points are the polygon's former string`);
   }
-  const short = stairRenderGeometry(straight({ length: 35 / 1200 }), 5);
+  const short = stairRenderGeometry(straight({ length: 35 / 240 }));
   assert.equal(short.treads.length, 0, 'a straight stair shorter than 40 cm has one interval');
   assert.equal(stairTreadPath(short.treads), '');
   assert.equal(cachedStairMarkup(short).treads, '', 'no treads, no path data');
@@ -538,16 +535,16 @@ test('#740 AC1 all treads of a stair are one path with the separate lines\' numb
 
 test('#740 AC1 tread and outline strings are built once per geometry object', () => {
   const item = straight();
-  const geometry = cachedStairRenderGeometry(item, 5);
+  const geometry = cachedStairRenderGeometry(item);
   const first = cachedStairMarkup(geometry);
   assert.equal(cachedStairMarkup(geometry), first, 'the same geometry reuses the built strings');
-  assert.equal(cachedStairMarkup(cachedStairRenderGeometry(item, 5)), first,
+  assert.equal(cachedStairMarkup(cachedStairRenderGeometry(item)), first,
     'a repaint of an unchanged stair reuses them through the geometry cache');
   item.angle = 45;
-  const moved = cachedStairMarkup(cachedStairRenderGeometry(item, 5));
+  const moved = cachedStairMarkup(cachedStairRenderGeometry(item));
   assert.notEqual(moved, first, 'a geometry change builds new strings');
   assert.notEqual(moved.treads, first.treads);
-  const copy = stairRenderGeometry(item, 5);
+  const copy = stairRenderGeometry(item);
   assert.notEqual(cachedStairMarkup(copy), moved, 'the cache key is the geometry object');
   assert.deepEqual(cachedStairMarkup(copy), moved, 'equal geometry yields equal strings');
 });
@@ -801,10 +798,10 @@ test('#694 AC2 the View stair layer reads the card model once per render at any 
 
 test('#1714 handrails follow the climb without changing the stair volume', () => {
   for (const make of [straight, spiral]) {
-    const original = physicalStairVolume(make(), 10);
-    const left = physicalStairVolume(make({ railing: 'left' }), 10);
-    const right = physicalStairVolume(make({ railing: 'right' }), 10);
-    const both = physicalStairVolume(make({ railing: 'both' }), 10);
+    const original = physicalStairVolume(make());
+    const left = physicalStairVolume(make({ railing: 'left' }));
+    const right = physicalStairVolume(make({ railing: 'right' }));
+    const both = physicalStairVolume(make({ railing: 'both' }));
     assert.deepEqual(stairRail(original, .4), [[], []]);
     const [leftPosts, leftRail] = stairRail(left, .4);
     const [rightPosts, rightRail] = stairRail(right, .4);
@@ -817,8 +814,8 @@ test('#1714 handrails follow the climb without changing the stair volume', () =>
       assert.deepEqual(volume.footprint, original.footprint);
     }
   }
-  const clockwise = physicalStairVolume(spiral({ railing: 'left' }), 10);
-  const counterclockwise = physicalStairVolume(spiral({ railing: 'right', direction: 'counterclockwise' }), 10);
+  const clockwise = physicalStairVolume(spiral({ railing: 'left' }));
+  const counterclockwise = physicalStairVolume(spiral({ railing: 'right', direction: 'counterclockwise' }));
   const start = ([x, y]) => Math.hypot(x - 500, y - 500);
   assert.ok(Math.abs(start(stairRail(clockwise, .4)[1][0][0]) - start(stairRail(counterclockwise, .4)[1][0][0])) < 1e-8);
 });

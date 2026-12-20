@@ -9,10 +9,10 @@
 import { launch, check, finish } from './serve.mjs';
 import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
 
-const room = id => ({ id: `${id}-room`, name: 'Room', area: null, poly: [[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9]] });
+const room = id => ({ id: `${id}-room`, name: 'Room', area: null, poly: [[0.5, 0.5], [4.5, 0.5], [4.5, 4.5], [0.5, 4.5]] });
 const initial = commitWallSegmentModel({ spaces: [
-  { id: 'f1', title: 'First', view_box: [0, 0, 1, 1], rooms: [room('f1')] },
-  { id: 'f2', title: 'Second', view_box: [0, 0, 1, 1], rooms: [room('f2')] },
+  { id: 'f1', title: 'First', coordinate_version: 1, cell_cm: 1, view_box: [0, 0, 5, 5], rooms: [room('f1')] },
+  { id: 'f2', title: 'Second', coordinate_version: 1, cell_cm: 1, view_box: [0, 0, 5, 5], rooms: [room('f2')] },
 ], markers: [], settings: { filter_seeded: true, known_devices: [], new_device_ids: [] } }).config;
 let server = structuredClone(initial), revision = 1;
 const log = [];
@@ -63,7 +63,7 @@ await page.evaluate(() => {
 
 const screen = p => page.evaluate(p => {
   const svg = window.__card.renderRoot.querySelector('svg.plan-svg'), q = svg.createSVGPoint();
-  q.x = p[0] * 1000; q.y = p[1] * 1000; const out = q.matrixTransform(svg.getScreenCTM()); return { x: out.x, y: out.y };
+  q.x = p[0] * 5000; q.y = p[1] * 5000; const out = q.matrixTransform(svg.getScreenCTM()); return { x: out.x, y: out.y };
 }, p);
 const settled = () => page.evaluate(() => window.__hpTest.settled());
 const state = () => page.evaluate(() => {

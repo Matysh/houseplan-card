@@ -45,7 +45,7 @@ try {
         const p = camera.position.clone().set(x, z, y).project(camera);
         return [box.left + (p.x + 1) * box.width / 2, box.top + (1 - p.y) * box.height / 2];
       };
-      const units = card._gridPitch / card._cellCm;
+      const units = card._gridPitch;
       const markers = [...root.querySelectorAll('.dev[data-hp-3d-native]')].flatMap(node => {
         const id = node.dataset.id;
         const body = host.world.markers.group.children.find(mesh => mesh.userData.plan3dPick?.id === id);

@@ -59,7 +59,8 @@ import type { VirtualLightSnapshot } from './virtual-light-state';
 import { buildRoomFloorPaint, roomFloorGeometry, type RoomFloorPaint } from './room-floor-paint';
 import { cleanFloorFingerprint } from './floor-geometry-key';
 import { renderPaperShapes, type PaperShape } from './render/paper-scene';
-import { viewCoordinateBasis } from './view-coordinate-basis';
+import { CANONICAL_VIEW_BASIS } from './view-coordinate-basis';
+import { projectViewPlanPair } from './view-source-coordinates';
 import {backdropPaintBox} from './backdrop-paint';
 import {
   spaceModels, defaultPositions, markerPos, labelPos, spaceFrame, iconCqw, iconUnit, NORM_W,
@@ -336,6 +337,8 @@ export function buildSpaceDevices(o: StaticDeviceBuildOpts): DevItem[] {
  * layer) or null when the space id is unknown (the caller renders an error card).
  */
 export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
+  const view = projectViewPlanPair(o.cfg, o.layout);
+  if (view.config !== o.cfg) o = { ...o, ...view };
   const models = spaceModels(o.cfg);
   const space = models.find((s) => s.id === o.spaceId);
   if (!space) {
@@ -427,8 +430,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
     if (item) placed.push(item);
   }
   const walls: WallEntry[] = Array.isArray(spCfg.walls) ? spCfg.walls : [];
-  const basis = viewCoordinateBasis(spCfg);
-  const cellCm = GRID_PITCH / basis.sceneUnitsPerCm; // Legacy symbol inputs.
+  const basis = CANONICAL_VIEW_BASIS;
   const zeroWalls = resolveZeroWalls(spCfg, space, NORM_W, GRID_PITCH * 0.02);
   const projectedOpenings = geometryOpenings(spCfg, space, basis.sceneUnitsPerCm, NORM_W);
   const partitionCuts = geometryPartitionOpeningCuts(projectedOpenings);
@@ -486,10 +488,10 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
     return { type: opening.type, length: opening.rlen, angle: opening.angle,
       visual: resolveOpeningVisual(opening, eid => renderOpeningEntityAvailable(planHass, eid)
         ? planHass.states?.[eid] : null, amount),
-      handleSides: openingWindowHandleSides(opening, space.rooms, face.cm, cellCm, GRID_PITCH),
+      handleSides: openingWindowHandleSides(opening, space.rooms, face.cm),
       sensorDriven: !!opening.contact,
       amount, flipH: !!opening.flip_h, flipV: !!opening.flip_v,
-      base, tone, cellCm, gridPitch: GRID_PITCH, face,
+      base, tone, face,
       swingDepth: openingSwingDepth(opening, openingIndex) };
   };
   const openingBounds = disp.hideOpenings ? [] : projectedOpenings.flatMap((opening) => {
@@ -830,14 +832,12 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
       rawSpaceConfig: spCfg,
       space,
       openings: lightOpenings,
-      cellCm,
-      gridPitch: GRID_PITCH,
       openingAmount: (opening) => {
         return resolvedOpeningAmount(opening, eid => renderOpeningEntityAvailable(planHass, eid)
           ? planHass.states?.[eid] : null);
       },
       openingIntervals: opening => openingTransmissionIntervals(opening,
-        eid => renderOpeningEntityAvailable(planHass, eid) ? planHass.states?.[eid] : null, opening.rlen / GRID_PITCH * cellCm),
+        eid => renderOpeningEntityAvailable(planHass, eid) ? planHass.states?.[eid] : null, opening.rlen / basis.sceneUnitsPerCm),
     });
     const scene = cachedStaticLightBarriers(
       o.cfg,
@@ -849,8 +849,6 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
         walls,
         zeroWalls,
         wallKeyPitch: GRID_STEP_N,
-        cellCm,
-        gridPitch: GRID_PITCH,
         coordScale: NORM_W,
         sharedWallGeometry: canonicalWallGeometry,
         physicalBodies: (partitionCuts) => physicalBodyParts(
@@ -870,9 +868,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
       spaceId: space.id,
       defaultColor: colors.glow_light.c,
       paletteAlpha: colors.glow_light.a,
-      defaultRadiusUnits: (defaultRadiusCm / cellCm) * GRID_PITCH,
-      cellCm,
-      gridPitch: GRID_PITCH,
+      defaultRadiusUnits: defaultRadiusCm * basis.sceneUnitsPerCm,
       position: (device) => {
         const authored=markerPos(device,o.layout,o.cfg,defPos,space,areaRelocationIds);
         return o.contactPosition?.(device.id,authored)??authored;
@@ -999,10 +995,10 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
     </g>`;
   }));
   const stairShapes = space.stairs.map((stair) => {
-    const geometry = cachedStairRenderGeometry(stair, cellCm);
+    const geometry = cachedStairRenderGeometry(stair);
     return svg`<g class="hp-stair" data-hp="stair" data-id=${stair.id} data-kind=${stair.kind}
       data-target-state="fixed"
-      style=${stairStyleVars(stair, cellCm, GRID_PITCH, stairFallback)}
+      style=${stairStyleVars(stair, stairFallback)}
       aria-hidden="true" pointer-events="none">
       <polygon class="hp-stair-outline" points=${geometry.outline.map((point) => point.join(',')).join(' ')}></polygon>
       ${geometry.trapezoid.map((line) => svg`<line class="hp-stair-trapezoid"
@@ -1057,8 +1053,8 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
         ${glowPools}
         ${showLed ? ledRuntime(space.id, ledReady)?.renderStaticLed({
           space, devices: spaceDevs, hass: planHass, virtualLights: o.virtualLights,
-          defaultColor: colors.glow_light.c, paletteAlpha: colors.glow_light.a, cellCm,
-          gridPitch: GRID_PITCH, iconPct, glowFor: (room) => !!o.lightPools && roomGlowOf(disp.glow, room),
+          defaultColor: colors.glow_light.c, paletteAlpha: colors.glow_light.a,
+          iconPct, glowFor: (room) => !!o.lightPools && roomGlowOf(disp.glow, room),
           inRoom: (point, room) => pointInPolygon(point, roomPoly(room) || []), live: o.liveStates !== false,
           scene: lightScene, perUnit: pxPerUnit, owner: o.glowRuntime?.state || space,
           ready: ledReady,

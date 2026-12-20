@@ -1,6 +1,7 @@
 // Infinite canvas — pure geometry (docs/CANVAS.md).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 import { SNAP_CENTIMETRES } from '../test-build/snap-step.js';
 import {
   NORM_W, CANVAS_LIMIT, SANE_LIMIT, MIN_ZOOM, OUTLIER_K, MIN_VOTERS,
@@ -10,6 +11,11 @@ import {
 } from '../test-build/space-geometry.js';
 
 const model = (space) => spaceModels({ spaces: [{ view_box: [0, 0, 1, 1], rooms: [], ...space }], markers: [] })[0];
+const viewModel = (space) => spaceModels(projectViewPlanPair({
+  spaces: [{ view_box: [0, 0, 1, 1], rooms: [], ...space }], markers: [],
+}, {}).config)[0];
+const referenceIconUnit = 5 * NORM_W;
+
 const pt = (x, y) => ({ minX: x, minY: y, maxX: x, maxY: y });
 const box = (x0, y0, x1, y1) => ({ minX: x0, minY: y0, maxX: x1, maxY: y1 });
 const r = (o) => [o.x, o.y, o.w, o.h].map((n) => Math.round(n));
@@ -121,13 +127,13 @@ test('a plan drawn far outside the old unit square is framed whole', () => {
 });
 
 test('a plan past the square keeps its icon spacing in proportion', () => {
-  const small = model({ id: 's', rooms: [{ id: 'r', area: 'a', poly: [[0.1, 0.1], [0.5, 0.1], [0.5, 0.5], [0.1, 0.5]] }] });
-  const big = model({ id: 's', rooms: [{ id: 'r', area: 'a', poly: [[1.0, 1.0], [3.0, 1.0], [3.0, 3.0], [1.0, 3.0]] }] });
-  assert.equal(iconUnit(small), NORM_W, 'anything inside the old square is unchanged');
-  assert.equal(iconUnit(big), 2000, 'a 2-canvas-wide plan scales the spacing with it');
+  const small = viewModel({ id: 's', rooms: [{ id: 'r', area: 'a', poly: [[0.1, 0.1], [0.5, 0.1], [0.5, 0.5], [0.1, 0.5]] }] });
+  const big = viewModel({ id: 's', rooms: [{ id: 'r', area: 'a', poly: [[1.0, 1.0], [3.0, 1.0], [3.0, 3.0], [1.0, 3.0]] }] });
+  assert.equal(iconUnit(small), referenceIconUnit, 'anything inside the old square is unchanged');
+  assert.equal(iconUnit(big), 2 * referenceIconUnit, 'a 2-canvas-wide plan scales the spacing with it');
   // the auto grid still lands inside the room in both cases
   const devs = [0, 1, 2, 3].map((i) => ({ id: 'd' + i, space: 's', area: 'a', entities: [] }));
-  for (const [mm, lo, hi] of [[small, 100, 500], [big, 1000, 3000]]) {
+  for (const [mm, lo, hi] of [[small, 500, 2500], [big, 5000, 15000]]) {
     const pos = defaultPositions(devs, mm, 2.5);
     for (const k of Object.keys(pos)) {
       assert.ok(pos[k].x >= lo && pos[k].x <= hi && pos[k].y >= lo && pos[k].y <= hi, 'inside the room');
@@ -140,10 +146,10 @@ test('icon size: a percentage of the PLAN, exactly as before the canvas', () => 
   // The pre-infinite-canvas card rendered `--icon-size: iconPct * vb.w / view.w`
   // and the editor only ever wrote view_box [0,0,1,1], i.e. vb.w === NORM_W.
   // iconCqw must reproduce that number to the last digit on such a plan.
-  const small = model({ id: 's', rooms: [{ id: 'r', poly: [[0.04, 0.14], [0.96, 0.14], [0.96, 0.86], [0.04, 0.86]] }] });
+  const small = viewModel({ id: 's', rooms: [{ id: 'r', poly: [[0.04, 0.14], [0.96, 0.14], [0.96, 0.86], [0.04, 0.86]] }] });
   const legacy = (pct, viewW) => (pct * NORM_W) / viewW;
   for (const viewW of [1000, 1100, 1093.969144460028, 550, 275, 137.5]) {
-    assert.equal(iconCqw(3.4, small, viewW), legacy(3.4, viewW));
+    assert.ok(Math.abs(iconCqw(3.4, small, viewW * 5) - legacy(3.4, viewW)) < 1e-12);
   }
   // and that number IS "scales with the plan": half the view, twice the icon
   assert.equal(iconCqw(2.5, small, 500) / iconCqw(2.5, small, 1000), 2);
@@ -153,21 +159,21 @@ test('icon size: a percentage of the PLAN, exactly as before the canvas', () => 
 });
 
 test('icon size is invariant for physically equivalent plans at different grid scales', () => {
-  const coarse = model({
+  const coarse = viewModel({
     id: 'coarse', cell_cm: 5,
     rooms: [{ id: 'r', poly: [[0.1, 0.1], [0.9, 0.1], [0.9, 0.88], [0.1, 0.88]] }],
   });
-  const fine = model({
+  const fine = viewModel({
     id: 'fine', cell_cm: 1, view_box: [0, 0, 5, 5],
     rooms: [{ id: 'r', poly: [[0.5, 0.5], [4.5, 0.5], [4.5, 4.4], [0.5, 4.4]] }],
   });
-  assert.equal(iconUnit(coarse), NORM_W);
-  assert.equal(iconUnit(fine), 5 * NORM_W);
+  assert.equal(iconUnit(coarse), referenceIconUnit);
+  assert.equal(iconUnit(fine), referenceIconUnit);
   assert.equal(iconCqw(2.5, coarse, spaceFrame(coarse).w), iconCqw(2.5, fine, spaceFrame(fine).w));
 });
 
 test('a legacy space without cell_cm keeps the historical five-centimetre read fallback', () => {
-  assert.equal(model({ id: 'legacy' }).viewBasis.canonicalToScene, .2);
+  assert.deepEqual(viewModel({ id: 'legacy' }).vb, [0, 0, 5 * NORM_W, 5 * NORM_W]);
 });
 
 test('icon size: a plan drawn past the old square keeps its markers', () => {
@@ -175,22 +181,22 @@ test('icon size: a plan drawn past the old square keeps its markers', () => {
   // frame is the content. With the old fixed NORM_W numerator the marker
   // would be 2.2x smaller than on an ordinary plan, and 55x smaller on a
   // plan 50 canvases wide: the reason the numerator is iconUnit.
-  const big = model({ id: 's', rooms: [{ id: 'r', poly: [[1, 1], [3, 1], [3, 3], [1, 3]] }] });
-  const small = model({ id: 's', rooms: [{ id: 'r', poly: [[0, 0], [1, 0], [1, 1], [0, 1]] }] });
+  const big = viewModel({ id: 's', rooms: [{ id: 'r', poly: [[1, 1], [3, 1], [3, 3], [1, 3]] }] });
+  const small = viewModel({ id: 's', rooms: [{ id: 'r', poly: [[0, 0], [1, 0], [1, 1], [0, 1]] }] });
   const frame = (m) => { const f = spaceFrame(m); return f.w; }; // content + 5%
-  assert.equal(frame(small), NORM_W * 1.1);
-  assert.equal(frame(big), 2 * NORM_W * 1.1);
+  assert.equal(frame(small), referenceIconUnit * 1.1);
+  assert.equal(frame(big), 2 * referenceIconUnit * 1.1);
   // same percentage of the frame on both plans — the marker did not degenerate
   assert.equal(iconCqw(2.5, big, frame(big)), iconCqw(2.5, small, frame(small)));
   assert.ok(iconCqw(2.5, big, frame(big)) > 2, 'and it is a real size, not a dot');
   // the degenerate alternative, for the record
   assert.ok((2.5 * NORM_W) / frame(big) < iconCqw(2.5, big, frame(big)) / 1.9);
   // the size unit and the auto-placement spacing are the same unit
-  assert.equal(iconUnit(big), 2 * NORM_W);
+  assert.equal(iconUnit(big), 2 * referenceIconUnit);
 });
 
 test('icon size: no view yet is a plain percentage, never NaN', () => {
-  const m = model({ id: 's', rooms: [{ id: 'r', poly: [[0.1, 0.1], [0.5, 0.5]] }] });
+  const m = viewModel({ id: 's', rooms: [{ id: 'r', poly: [[0.1, 0.1], [0.5, 0.5]] }] });
   for (const bad of [0, -1, NaN, Infinity, null, undefined]) {
     assert.equal(iconCqw(2.5, m, bad), 2.5);
   }
@@ -207,27 +213,27 @@ test('a room-outlier is excluded from the frame AND from the icon unit', () => {
     { id: 'c', poly: [[0.10, 0.30], [0.35, 0.30], [0.35, 0.55], [0.10, 0.55]] },
     { id: 'far', poly: [[90, 90], [91, 90], [91, 91], [90, 91]] },
   ];
-  const m = model({ id: 's', rooms });
+  const m = viewModel({ id: 's', rooms });
   const f = contentFrame(contentItems(m));
   assert.equal(f.outliers, 1, 'the far room is rejected from the frame');
-  assert.ok(f.core.w < 1000, 'the opening view is the house');
+  assert.ok(f.core.w < referenceIconUnit, 'the opening view is the house');
   // ...and the icon unit agrees: it used to be boxOf(ALL rooms) = 91000 units,
   // which made every marker of the ordinary plan ~91x too big while the frame
   // stayed correct (audit dev@2c947f4).
-  assert.equal(iconUnit(m), NORM_W, 'the stray does not stretch the icon unit');
-  const houseOnly = model({ id: 's', rooms: rooms.slice(0, 3) });
+  assert.equal(iconUnit(m), referenceIconUnit, 'the stray does not stretch the icon unit');
+  const houseOnly = viewModel({ id: 's', rooms: rooms.slice(0, 3) });
   assert.equal(iconUnit(m), iconUnit(houseOnly), 'same unit as the plan without it');
   // one shared notion of "the plan": the unit follows the frame's core
-  assert.ok(iconCqw(2.5, m, 1000) < 3, 'the marker is a marker, not a wall');
-  assert.equal(iconCqw(2.5, m, 1000), iconCqw(2.5, houseOnly, 1000));
+  assert.ok(iconCqw(2.5, m, referenceIconUnit) < 3, 'the marker is a marker, not a wall');
+  assert.equal(iconCqw(2.5, m, referenceIconUnit), iconCqw(2.5, houseOnly, referenceIconUnit));
   // a genuinely wide plan still scales — no vote, no rejection
-  const wide = model({ id: 's', rooms: [
+  const wide = viewModel({ id: 's', rooms: [
     { id: 'a', poly: [[0, 0], [1, 0], [1, 1], [0, 1]] },
     { id: 'b', poly: [[1, 0], [2, 0], [2, 1], [1, 1]] },
     { id: 'c', poly: [[0, 1], [1, 1], [1, 2], [0, 2]] },
     { id: 'd', poly: [[1, 1], [2, 1], [2, 2], [1, 2]] },
   ] });
-  assert.equal(iconUnit(wide), 2 * NORM_W);
+  assert.equal(iconUnit(wide), 2 * referenceIconUnit);
 });
 
 // ------------------------------------------------------------- the outlier

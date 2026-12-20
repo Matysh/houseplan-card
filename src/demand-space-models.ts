@@ -49,7 +49,7 @@ export class DemandSpaceModels {
       return {
         id: raw.id, title: raw.title, rooms, led_strips: raw.led_strips,
         ...(raw.plan_graph ? { plan_graph: raw.plan_graph } : {}),
-        get viewBasis() { return full().viewBasis; }, get vb() { return full().vb; },
+        get vb() { return full().vb; },
         get bg() {
           if (bg === undefined) bg = raw.plan_url ? { href: raw.plan_url, ...planRect(raw, NORM_W) } : null;
           return bg;

@@ -44,7 +44,7 @@ const res = await page.evaluate(async () => {
       cancelable: true, pointerId: 11, clientX, clientY, button: 0, isPrimary: true, ...extra }));
   };
   const PITCH = 1000 / 240;           // GRID_PITCH — одна клетка сетки
-  const CELL = 5;                     // cell_cm демо-пространства (по умолчанию)
+  const CELL = 1;                     // centimetre geometry
   const cmToUnits = (cm) => (cm / CELL) * PITCH;
   const near = (a, b, tol) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= tol;
   const pe = (id) => { const e = el(id); return e ? getComputedStyle(e).pointerEvents : null; };
@@ -70,7 +70,7 @@ const res = await page.evaluate(async () => {
   c._curSpaceCfg.decor = [];
   c._decorTool = 'select'; c._decorSel = null; c._furnPalette = null; c._furnCategory = null;
   c._cfgEpoch++; c.requestUpdate(); await c.updateComplete;
-  out.cellCmIsFive = c._cellCm === CELL;
+  out.snapUsesCentimetres = c._snapPitch === c._snapCm * PITCH;
 
   // ================= 1. инструмент и палитра ==============================
   const toolBtn = [...sr().querySelectorAll('.decorbar .dtool')]

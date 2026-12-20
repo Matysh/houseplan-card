@@ -1,3 +1,4 @@
+import { CANONICAL_VIEW_BASIS, PLAN_FLOOR_EDGE_RENDER } from '../test-build/view-coordinate-basis.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -5,7 +6,7 @@ import {
   stepPlanRotation, validPlanRotation, effectivePlanRotation, PlanRotationPreference,
   PLAN_ROTATION_STORAGE, presentationView, canonicalView, physicalPlanCamera, presentationViewport,
 } from '../test-build/view-frame.js';
-import { ISO_FLOOR_EDGE_HEIGHT, isoDisplayWallHeight, isoPlaneMatrix, projectPlanPoint, unprojectFloorPoint } from '../test-build/iso-projection.js';
+import { sceneWallSectionHeight, isoPlaneMatrix, projectPlanPoint, unprojectFloorPoint } from '../test-build/iso-projection.js';
 import { resolveIsoScene } from '../test-build/iso-scene-geometry.js';
 import { fitView } from '../test-build/logic.js';
 import { rotatePdfCommands, pdfCommandBounds } from '../test-build/pdf/pdf-layout.js';
@@ -140,12 +141,12 @@ test('#1070 AC9/AC11: four ISO camera sides expose front faces while one physica
   const cache = new Map(), sides = [];
   let initial;
   for (const rotation of [0, 90, 180, 270, 0]) {
-    const scene = resolveIsoScene({ source, cache, cellCm: 5,
+    const scene = resolveIsoScene({ source, cache,
       liveFrame: { x: 100, y: 200, w: 800, h: 400 }, rotation });
     const {camera} = scene;
     assert.ok(camera.perspective?.rate > 0);
     assert.equal(camera.rotDeg, 35 + rotation);
-    const extent = ring.flatMap(point => [-ISO_FLOOR_EDGE_HEIGHT, isoDisplayWallHeight()]
+    const extent = ring.flatMap(point => [-PLAN_FLOOR_EDGE_RENDER, sceneWallSectionHeight(CANONICAL_VIEW_BASIS)]
       .map(height => projectPlanPoint(point, height, camera)));
     assert.equal(scene.geometry.sides.length, 2,'the angled camera exposes both facing rectangle edges');
     for(const face of scene.geometry.sides) {

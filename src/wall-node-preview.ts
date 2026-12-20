@@ -143,7 +143,6 @@ export function nodePreviewScene(before: NodePreviewGeometry, next: NodePreviewG
   options: { px: number; color: string; fill: string; opacity: number; amount(o: OpeningCfg): number;
     visual?(o: OpeningCfg): ResolvedOpeningVisual }): NodePreviewScene {
   const { model, input, geometry } = next;
-  const legacyVisualCellCm = GRID_PITCH / input.unitsPerCm;
   const united = wallBodiesGeometryPath(geometry);
   const solid = wallBodyNeedsSolid(geometry.depthUnits, options.px)
     || wallHatchNeedsSolid(wallHatchSceneStep(viewCoordinateBasis(next.space).canonicalToScene), options.px);
@@ -189,10 +188,9 @@ export function nodePreviewScene(before: NodePreviewGeometry, next: NodePreviewG
           transform=${`translate(${o.rx} ${o.ry}) rotate(${o.angle})`}>${renderOpeningVisibleGeometry({
             type: o.type, length: o.rlen, angle: o.angle, amount: options.amount(o),
             visual: options.visual?.(o), sensorDriven: !!o.contact,
-            handleSides: openingWindowHandleSides(o, model.rooms, face.cm, legacyVisualCellCm, GRID_PITCH),
+            handleSides: openingWindowHandleSides(o, model.rooms, face.cm),
             flipH: !!o.flip_h, flipV: !!o.flip_v, base: options.color, tone: options.color,
-            cellCm: legacyVisualCellCm, gridPitch: GRID_PITCH, face,
-            swingDepth: openingSwingDepth(o, geometry.openingIndex),
+            face, swingDepth: openingSwingDepth(o, geometry.openingIndex),
           })}</g>`;
       })}</g>`,
     roomIds: model.rooms.flatMap(r => r.id ? [r.id] : []),

@@ -135,7 +135,7 @@ const res = await page.evaluate(async () => {
   await window.__hpTest.setMode('view');
   await upd();
   const sunRay = (c._sunRaysCache?.rays || []).find((r) => r.openingId === 'wtSun');
-  const sunDepth = (20 / c._cellCm) * c._gridPitch;
+  const sunDepth = (20) * c._gridPitch;
   const ys = sunRay ? [sunRay.a[1], sunRay.b[1]].sort((a, b) => a - b) : [];
   out.sunStartsInnerFace = !!sunRay
     && Math.abs(sunRay.a[0] - (40 + sunDepth / 2)) < 1e-6
@@ -169,7 +169,7 @@ const res = await page.evaluate(async () => {
       + ' > g[transform^="translate("]')
     ?.getAttribute('transform') || '';
   const localSwingDepth = () => Number(doorBodyTransform().split(' ')[1]?.replace(')', ''));
-  const expectedHalfDepth = 25 / c._cellCm * c._gridPitch / 2;
+  const expectedHalfDepth = 25 * c._gridPitch / 2;
   out.doorDefaultAtSwingFace = Math.abs(localSwingDepth() + expectedHalfDepth) < 1e-6;
   await authored({ kind: 'openings', ids: ['wt1'] }, space => { space.openings[0].flip_v = true; });
   out.openingMetadataPreserved = JSON.stringify(sp().openings[0].future_opening) === JSON.stringify(opaque);

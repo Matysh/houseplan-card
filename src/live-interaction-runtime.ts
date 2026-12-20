@@ -12,6 +12,7 @@ import {
 import type { RenderLifecycle } from './houseplan-render-lifecycle';
 import { RenderSnapshotReuseWindow } from './render-snapshot-reuse';
 import { lightWork } from './devices';
+import { RENDER_UNITS_PER_CM } from './physical-coordinates';
 import { lightGeometryFingerprint } from './glow-scene';
 import type { DevItem } from './types';
 import { DeviceContactRenderer } from './device-contact-render';
@@ -25,7 +26,6 @@ interface LiveRuntimeHost {
   _renderLife: RenderLifecycle;
   _mode: string;
   _cfgEpoch: number;
-  _sceneUnitsPerCm: number;
   _pointers: { size: number };
   _cameraTransition: { active: boolean; state?: { reason: string; duration: number } | null };
   _deviceDrag?: unknown;
@@ -48,7 +48,7 @@ export class LiveRuntime {
   private deferredHass = false;
   /** #850: the incremental render-device snapshot capture of this card. */
   public readonly capture = new RenderSnapshotReuseWindow();
-  private fingerprints = new WeakMap<object, [number, number, string]>();
+  private fingerprints = new WeakMap<object, [number, string]>();
   private geometryBuilds = 0;
   public constructor(private readonly host: object) { ensureInfoCardStyles(host as FormKitStyleHost); }
   /** #850: exact work counters for the performance witness. */
@@ -57,8 +57,8 @@ export class LiveRuntime {
       lightGeometry: this.geometryBuilds };
   }
   /**
-   * #850: the architectural light fingerprint of the card's raw floor record
-   * (`lightGeometryFingerprint`), once per record, config epoch and scale
+   * #850: the architectural light fingerprint of the card's canonical floor record
+   * (`lightGeometryFingerprint`), once per record and config epoch
    * instead of once per render pass. In View every config write bumps the
    * epoch and a replaced config brings new records (the #744 floor-key rule).
    * An editor may mutate the record during a gesture without a new epoch: its
@@ -68,13 +68,12 @@ export class LiveRuntime {
   public geometry(record: unknown): string {
     const host = this.host as LiveRuntimeHost;
     const epoch = host._mode === 'view' ? host._cfgEpoch : Number.NaN;
-    const unitsPerCm = host._sceneUnitsPerCm;
     const owner = record && typeof record === 'object' ? record : null;
     const hit = owner && this.fingerprints.get(owner);
-    if (hit && hit[0] === epoch && hit[1] === unitsPerCm) return hit[2];
+    if (hit && hit[0] === epoch) return hit[1];
     this.geometryBuilds++;
-    const value = lightGeometryFingerprint(record, unitsPerCm);
-    if (owner) this.fingerprints.set(owner, [epoch, unitsPerCm, value]);
+    const value = lightGeometryFingerprint(record, RENDER_UNITS_PER_CM);
+    if (owner) this.fingerprints.set(owner, [epoch, value]);
     return value;
   }
   public environment(

@@ -291,7 +291,7 @@ test('#649 AC3 layout and collisions see the 2.5D tile size (× ISO_ICON_SCALE)'
   const {isoCameraFor,projectPlanPoint,unprojectFloorPoint}=await import('../test-build/iso-projection.js');
   const presentation = { scale: 1, pulse: { animated: false }, classes: [], supplemental: [] };
   const space = {
-    id: 'floor', title: 'Floor', cellCm: 5, vb: [0, 0, 1000, 1000], bg: null,
+    id: 'floor', title: 'Floor', vb: [0, 0, 1000, 1000], bg: null,
     rooms: [{ id: 'r', poly: [[0, 0], [1000, 0], [1000, 1000], [0, 1000]] }],
     wall_segments: [], room_drafts: [], partitions: [], wall_columns: [],
   };
@@ -300,7 +300,7 @@ test('#649 AC3 layout and collisions see the 2.5D tile size (× ISO_ICON_SCALE)'
     space, devices: [{ id: 'd1' }], openings: [],
     display: { showNames: false, cardFontScale: 1 },
     structure: { topPath: '', topFaces: [], sides: [], contactPath: '', edgeCount: 0 },
-    iconPct: 3, deviceBasePct: 3, showLqi: false, cellCm: 5, kioskIconScale: 1, kioskFontScale: 1,
+    iconPct: 3, deviceBasePct: 3, showLqi: false, kioskIconScale: 1, kioskFontScale: 1,
     positionOf: () => ({ x: 500, y: 500 }),
     presentationOf: () => presentation, labelPositionOf: () => ({ x: 0, y: 0 }), labelScaleOf: () => 1,
     openingEntityAvailable: () => true, openingWallIndex: () => ({ adjacencyEps: 0.1, edges: [] }),

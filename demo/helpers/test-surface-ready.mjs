@@ -58,7 +58,7 @@ export function raisedIsoOverlaysReady(card) {
   const camera = card._renderIsoScene?.camera;
   const lens = camera?.perspective;
   const tilt = (camera?.tiltDeg ?? 50) * Math.PI / 180;
-  const rise = 140 * card._gridPitch / card._cellCm * (camera?.zScale ?? 1) * Math.sin(tilt);
+  const rise = 140 * card._gridPitch * (camera?.zScale ?? 1) * Math.sin(tilt);
   if (!Number.isFinite(rise) || rise <= 0) return false;
   const nodes = root.querySelectorAll('[data-hp-iso-overlay-kind][data-hp-iso-floor][data-hp-iso-visual]');
   return nodes.length > 0 && [...nodes].every(node => {

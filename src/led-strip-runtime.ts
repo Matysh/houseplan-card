@@ -1,3 +1,4 @@
+import { renderLengthFromCm } from './physical-coordinates';
 /**
  * LED strips on the plan (#780): the lazy View chunk.
  *
@@ -25,7 +26,7 @@ import { NORM_W, iconUnit } from './space-geometry';
 import { roomGlowOf, roomPoly } from './logic';
 import { ISO_ICON_SCALE, isoTileShadow } from './iso-tiles';
 import { isoCameraFor, sceneWallSectionHeight, isoFloorMatrix, type IsoCamera } from './iso-projection';
-import { legacyViewCoordinateBasis } from './view-coordinate-basis';
+import { CANONICAL_VIEW_BASIS } from './view-coordinate-basis';
 import { deviceThemeClass } from './device-face';
 import type { VirtualLightSnapshot } from './virtual-light-state';
 import { geometryAllRings, pointInPhysicalBody, pointInPhysicalGeometry } from './physical-geometry';
@@ -166,8 +167,6 @@ export function ledStripView(input: {
   hass: { states: Record<string, { state?: unknown } | undefined> } | null | undefined;
   glow: boolean;
   defaultRadius: number;
-  cellCm: number;
-  gridPitch: number;
 }): LedStripView {
   const eid = input.candidate?.sourceEid || input.device.primary || '';
   const raw = eid ? input.hass?.states?.[eid]?.state : undefined;
@@ -175,7 +174,7 @@ export function ledStripView(input: {
     || (!!eid && !!input.hass && !input.hass.states?.[eid] && !input.device.virtual);
   const own = Number(input.device.marker?.glow_radius_cm);
   const radius = Number.isFinite(own) && own > 0
-    ? (own / input.cellCm) * input.gridPitch
+    ? renderLengthFromCm(own)
     : input.defaultRadius;
   const appearance = missingLightSample ? null : input.candidate?.appearance ?? null;
   return {
@@ -272,7 +271,7 @@ export function ledStripePath(strip: LedStripModel, faces: FaceContext | null, d
 }
 
 function ledHeight(host: LedCardHost, device: DevItem, diameter: number) {
-  const basis = legacyViewCoordinateBasis(host._cellCm);
+  const basis = CANONICAL_VIEW_BASIS;
   return markerHeightGeometry(device.marker?.height_cm, basis.sceneUnitsPerCm,
     sceneWallSectionHeight(basis, (host as any)._curSpaceCfg), diameter, true);
 }
@@ -426,8 +425,6 @@ export interface LedFrameInput {
   virtualLights?: VirtualLightSnapshot | null;
   defaultColor: string;
   paletteAlpha: number;
-  cellCm: number;
-  gridPitch: number;
   /** Card icon size, % of the space's icon unit (ТЗ §3: D = icon_size/100 × iconUnit). */
   iconPct: number;
   scene: LightBarrierScene | null;
@@ -465,7 +462,7 @@ export function ledFrame(input: LedFrameInput, previous?: LedFrame | null): LedF
   // so a frame rebuilt for a state or colour reuses its tube and hit path.
   const prior = new Map(previous?.views.map((view) => [view.strip.id, view.strip]));
   const byId = new Map(input.devices.map((device) => [device.id, device]));
-  const radius = (LED_DEFAULT_RADIUS_CM / input.cellCm) * input.gridPitch;
+  const radius = renderLengthFromCm(LED_DEFAULT_RADIUS_CM);
   const candidates = new Map(resolveGlowCandidates({
     hass: input.hass,
     devices: input.devices as DevItem[],
@@ -474,8 +471,6 @@ export function ledFrame(input: LedFrameInput, previous?: LedFrame | null): LedF
     defaultColor: input.defaultColor,
     paletteAlpha: input.paletteAlpha,
     defaultRadiusUnits: radius,
-    cellCm: input.cellCm,
-    gridPitch: input.gridPitch,
     position: () => ({ x: 0, y: 0 }),
   }).map((candidate) => [candidate.key, candidate]));
   const views: LedStripView[] = [];
@@ -498,11 +493,9 @@ export function ledFrame(input: LedFrameInput, previous?: LedFrame | null): LedF
       hass: input.hass,
       glow: room ? input.glowFor(room) : false,
       defaultRadius: radius,
-      cellCm: input.cellCm,
-      gridPitch: input.gridPitch,
-    }));
+        }));
   }
-  const epsilon = (LED_EPSILON_CM / input.cellCm) * input.gridPitch;
+  const epsilon = renderLengthFromCm(LED_EPSILON_CM);
   return {
     views,
     faces: facesOf(input.scene, epsilon),
@@ -524,8 +517,6 @@ export interface LedCardHost {
   _renderPlanHass: any; // any-ok: the card's HA snapshot type is internal to the card
   _virtualLights: VirtualLightSnapshot;
   _fillColors: { glow_light: { c: string; a: number } };
-  _cellCm: number;
-  _gridPitch: number;
   _config?: { icon_size?: number } | null;
   _mode: string;
   _showAll: boolean;
@@ -587,7 +578,7 @@ export function ledFrameFor(host: LedCardHost, space: SpaceModel, spaceGlow: boo
   const hass = host._renderPlanHass, devices = host._renderDevices, palette = host._fillColors.glow_light;
   const same = (a: unknown[] | undefined, b: unknown[]) => a?.length === b.length && a.every((value, i) => value === b[i]);
   const inputs = [space, devices, host._virtualLights, spaceGlow, scene, host._mode, host._showAll,
-    host._config?.icon_size, palette.c, palette.a, host._cellCm, host._gridPitch];
+    host._config?.icon_size, palette.c, palette.a];
   // A camera or hover pass draws the same HA projection: nothing to resolve.
   const pass = [hass, ...inputs];
   const hit = frames.get(host);
@@ -615,8 +606,6 @@ export function ledFrameFor(host: LedCardHost, space: SpaceModel, spaceGlow: boo
     virtualLights: host._virtualLights,
     defaultColor: palette.c,
     paletteAlpha: palette.a,
-    cellCm: host._cellCm,
-    gridPitch: host._gridPitch,
     iconPct: size > 8 ? 2.5 : size,
     scene,
     polygons,
@@ -657,7 +646,7 @@ export function renderLedLayerFor(
       rotation: host._rotation,
       plane: isoFloorMatrix(camera),
       perspective: !!camera.perspective,
-      lift: camera.perspective ? 0 : sceneWallSectionHeight(legacyViewCoordinateBasis(host._cellCm))*camera.zScale*Math.sin(camera.tiltDeg*Math.PI/180),
+      lift: camera.perspective ? 0 : sceneWallSectionHeight(CANONICAL_VIEW_BASIS)*camera.zScale*Math.sin(camera.tiltDeg*Math.PI/180),
       liftOf: view => camera.perspective ? 0 : ledHeight(host, view.device, frame.d).top * camera.zScale * Math.sin(camera.tiltDeg * Math.PI / 180),
       depth: frame.d * LED_DEPTH_RATIO,
       edge: '#808080',
@@ -698,7 +687,7 @@ export function renderLedFieldFor(host: LedCardHost, space: SpaceModel, spaceGlo
   if (!module) return svg`` as unknown as TemplateResult;
   return module.renderLedField({
     // Keep the 30 cm strip's 7.5 cm sampling interval at every power.
-    spatialStep: capture ? LED_DEFAULT_RADIUS_CM / 4 * host._gridPitch / host._cellCm : undefined,
+    spatialStep: capture ? renderLengthFromCm(LED_DEFAULT_RADIUS_CM / 4) : undefined,
     capture: capture && ((source, device) => {
       const placement = ledHeight(host, device, frame.d);
       capture({ ...source, ribbon: { height: placement.top, automatic: placement.level === 'auto' } });
@@ -727,8 +716,6 @@ export interface StaticLedInput {
   virtualLights?: VirtualLightSnapshot | null;
   defaultColor: string;
   paletteAlpha: number;
-  cellCm: number;
-  gridPitch: number;
   iconPct: number;
   /** Effective Glow of a room; the card passes false for all when `light_pools` is off. */
   glowFor: (room: RoomCfg) => boolean;
@@ -758,8 +745,6 @@ export function renderStaticLed(input: StaticLedInput): TemplateResult {
     virtualLights: input.virtualLights,
     defaultColor: input.defaultColor,
     paletteAlpha: input.paletteAlpha,
-    cellCm: input.cellCm,
-    gridPitch: input.gridPitch,
     iconPct: input.iconPct,
     scene: input.scene,
     polygons,
@@ -772,7 +757,7 @@ export function renderStaticLed(input: StaticLedInput): TemplateResult {
   const faces = faceContext({
     occluders: [], floor: [], fingerprint: '',
     masonryGeometry: input.bodies.masonryGeometry, opaqueBodies: input.bodies.opaqueBodies,
-  }, (LED_EPSILON_CM / input.cellCm) * input.gridPitch);
+  }, renderLengthFromCm(LED_EPSILON_CM));
   const module = input.isConnected() && input.scene && input.live && (fieldWanted(views) || field?.hasLedField(input.owner))
     ? ledField(input.space.id, () => input.isConnected() && input.ready()) : null;
   if (!module) field?.releaseLedField(input.owner);

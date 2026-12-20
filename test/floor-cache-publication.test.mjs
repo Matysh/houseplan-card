@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import ts from 'typescript';
-import { viewCoordinateBasis } from '../test-build/view-coordinate-basis.js';
+import { RENDER_UNITS_PER_CM } from '../test-build/physical-coordinates.js';
+import { CANONICAL_VIEW_BASIS } from '../test-build/view-coordinate-basis.js';
 import { sceneWallSectionHeight } from '../test-build/iso-projection.js';
 
 // Execute the real small publication/intent boundary without bootstrapping
@@ -205,7 +206,7 @@ test('#1454 ready View consumes retained light during background refresh, never 
   const old={fingerprint:'accepted-light'},current={fingerprint:'current-light'};
   let builds=0;
   const card=boundaryFixture('_resolveLightBarriers',{
-    viewCoordinateBasis,sceneWallSectionHeight,
+    CANONICAL_VIEW_BASIS,sceneWallSectionHeight,RENDER_UNITS_PER_CM,
     resolveLightBarrierRevision:()=>current,
     lruRead:()=>({hit:false}),lruWrite(){},NORM_W:1000,
     buildLightBarrierScene(){builds++;return current;},

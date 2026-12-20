@@ -174,7 +174,7 @@ try {
         return dot > 0 && Math.abs(ax * ey - ay * ex) < .005 * dot;
       });
       const name = room.querySelector('.rlname');
-      return { aligned, heightCm: height * card._cellCm / card._gridPitch,
+      return { aligned, heightCm: height / card._gridPitch,
         nativeInk: !!name?.hasAttribute('data-hp-caption-ink') && getComputedStyle(name).opacity === '0' };
     }) : [];
     const axis = matrix => [matrix.a, matrix.b];

@@ -1,8 +1,7 @@
-import { LEGACY_CELL_CM } from './physical-coordinates';
+import { planLengthToCm } from './physical-coordinates';
 import type { DecorFurniture, DecorModel3d } from './editors/decor/types';
 import { canonicalFurnitureId } from './furniture-id';
 import { furnitureVerticalSize } from './furniture-height';
-import { GRID_N } from './canvas-constants';
 import { isTelevision, tvHeightCm } from './tv-size';
 import type { loadPlanViews, ModelFinish } from './model-finishes';
 import type { StairRailing } from './stairs';
@@ -424,10 +423,10 @@ export class FurnitureCatalogClient {
     return this.item(base.stair_variants[side]) ?? base;
   }
 
-  renderedVerticalSize(shape: DecorFurniture, item = this.variant(shape), cellCm = LEGACY_CELL_CM) {
+  renderedVerticalSize(shape: DecorFurniture, item = this.variant(shape)) {
     const base = this.baseVariant(shape) ?? item;
     const size = furnitureVerticalSize(shape, base);
-    if (isTelevision(shape) && shape.height_cm == null) size.height = tvHeightCm(shape.symbol, shape.w * GRID_N * cellCm);
+    if (isTelevision(shape) && shape.height_cm == null) size.height = tvHeightCm(shape.symbol, planLengthToCm(shape.w));
     if (!base || !item || item === base) return size;
     // The model's bounds include handrails. Scale by the base item so the
     // same tread rise remains visible even when the bounds change.

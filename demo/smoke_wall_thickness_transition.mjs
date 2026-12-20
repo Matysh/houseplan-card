@@ -101,7 +101,7 @@ const result = await page.evaluate(async () => {
   out.savedIntervals = card._intervalCm([100, 100, 500, 100]) === 10
     && card._intervalCm([500, 100, 900, 100]) === 0
     && card._intervalCm([500, 100, 500, 900]) === 10;
-  const half = (10 / card._cellCm) * card._gridPitch / 2;
+  const half = (10) * card._gridPitch / 2;
   const planPath = root().querySelector('[data-hp="wall"]');
   const planD = planPath?.getAttribute('d') || '';
   out.planFullDepth = containsPath(planPath, 300, 100 - half * 0.75)

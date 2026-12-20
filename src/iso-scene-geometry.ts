@@ -43,7 +43,7 @@ import { effectiveSwingDoorPosition, openingSwingDepth, OPENING_LOCK_DIAMETER_RA
 import { partitionOpeningFace } from './partition-openings';
 import { openingLockFloorPlacement } from './opening-symbol-placement';
 import { physicalBodyParts, type PartitionOpeningCut } from './physical-geometry';
-import { legacyViewCoordinateBasis, PLAN_FLOOR_EDGE_RENDER, PLAN_RAISED_OVERLAY_RENDER } from './view-coordinate-basis';
+import { CANONICAL_VIEW_BASIS, PLAN_FLOOR_EDGE_RENDER, PLAN_RAISED_OVERLAY_RENDER } from './view-coordinate-basis';
 import { iconUnit, type Rect } from './space-geometry';
 import { lruRead, lruWrite } from './card-runtime';
 import type { ResolvedDevicePresentation } from './device-presentation';
@@ -444,7 +444,6 @@ export interface IsoStructuralSourceInput {
   openings: readonly RenderOpening[];
   partitionCuts(): readonly PartitionOpeningCut[];
   roomOpenings(): Array<{ x: number; y: number; angle: number; length: number }>;
-  cellCm: number;
   gridPitch: number;
   wallKeyPitch: number;
   coordinateScale: number;
@@ -458,7 +457,7 @@ function flushPassages(
   roomOpenings: ReturnType<IsoStructuralSourceInput['roomOpenings']>,
   partitionCuts: ReturnType<IsoStructuralSourceInput['partitionCuts']>,
 ): readonly RenderOpening[] {
-  const { space, cellCm, gridPitch, walls, openCuts, coordinateScale, wallKeyPitch } = input;
+  const { space, walls, openCuts, coordinateScale, wallKeyPitch } = input;
   const passages = input.openings.filter(opening => opening.type === 'passage' && opening.host && !opening.orphanReason);
   if (!passages.length) return input.openings;
   const junctionEpsilon = 1e-6;
@@ -467,7 +466,7 @@ function flushPassages(
     roomOpenings, partitionCuts, pitch: wallKeyPitch, coordScale: coordinateScale,
     // Measure the exact end before applying the editor's visible rounding.
     epsilon: junctionEpsilon,
-  }, gridPitch / cellCm);
+  });
   const adjusted = new Map<RenderOpening, RenderOpening>();
   const zero = formatPlanDimension(0, false);
   for (const opening of passages) {
@@ -481,7 +480,7 @@ function flushPassages(
     let start = 0, end = 0;
     for (const { from, to, axis, distance, source } of dimensions) {
       if (source === 'host-end' || distance <= junctionEpsilon
-          || formatPlanDimension(distance * cellCm / gridPitch, false) !== zero) continue;
+          || formatPlanDimension(distance / CANONICAL_VIEW_BASIS.sceneUnitsPerCm, false) !== zero) continue;
       const along = (to[0] - from[0]) * axis[0] + (to[1] - from[1]) * axis[1];
       if (along < 0) start = Math.max(start, distance);
       else end = Math.max(end, distance);
@@ -509,8 +508,8 @@ export function createIsoStructuralSource(
   const openings = isoSourceOpenings(input.openings, input.coordinateScale, input.rawSpace?.settings);
   const openingHosts = openings.map((opening) =>
     isoStructuralOpeningHost(input.openings[opening.sourceIndex], opening));
-  const basis = input.space.viewBasis ?? legacyViewCoordinateBasis(input.cellCm);
-  const unitsPerCm = input.space.viewBasis?.sceneUnitsPerCm ?? input.gridPitch / input.cellCm;
+  const basis = CANONICAL_VIEW_BASIS;
+  const unitsPerCm = CANONICAL_VIEW_BASIS.sceneUnitsPerCm;
   const wallHeight = sceneWallSectionHeight(basis, input.rawSpace);
   const referenceHeight = 420 * basis.canonicalToScene;
   const segmentHeights = new Map<string, number>();
@@ -602,7 +601,7 @@ export function createIsoStructuralSource(
               })
             : { ox: 0, oy: 0, cm: 0, side: -1 as -1 | 1 };
         const handleSides = opening.type === 'window' ? openingWindowHandleSides(
-          input.openings[opening.sourceIndex], input.space.rooms, face.cm, input.cellCm, input.gridPitch) : undefined;
+          input.openings[opening.sourceIndex], input.space.rooms, face.cm) : undefined;
         const swingDepth = openingSwingDepth(source, openingIndex);
         const carrierHeight = source.host && segmentHeights.get(source.host.kind + ':' + source.host.id);
         return buildIsoOpeningBasis({ ...opening, x, y, length, face, handleSides, swingDepth,
@@ -650,7 +649,6 @@ export type Plan3dFitPoint = readonly [x: number, y: number, height: number];
 export interface ResolveIsoSceneInput {
   source: IsoStructuralSource;
   cache: Map<string, IsoSceneCacheEntry>;
-  cellCm: number;
   liveFrame: Rect;
   contentFrame?: Rect;
   fitPoints?: readonly Plan3dFitPoint[];
@@ -660,7 +658,7 @@ export interface ResolveIsoSceneInput {
 
 export function resolveIsoScene(input: ResolveIsoSceneInput): IsoRenderScene {
   const rotation = planRotation(input.rotation);
-  const basis = legacyViewCoordinateBasis(input.cellCm);
+  const basis = CANONICAL_VIEW_BASIS;
   const wallHeight = input.source.wallHeight ?? sceneWallSectionHeight(basis);
   const floorEdgeHeight = PLAN_FLOOR_EDGE_RENDER * basis.canonicalToScene;
   const raisedHeight = PLAN_RAISED_OVERLAY_RENDER * basis.canonicalToScene;
@@ -830,7 +828,6 @@ export interface IsoOverlaySceneInput {
   iconPct: number;
   deviceBasePct: number;
   showLqi: import('./signal-visibility').SignalVisibility;
-  cellCm: number;
   kioskIconScale: number;
   kioskFontScale: number;
   positionOf(device: DevItem): { x: number; y: number };
@@ -902,7 +899,7 @@ export function buildIsoOverlayRenderScene(input: IsoOverlaySceneInput): IsoOver
   const cameraSignature = JSON.stringify(input.camera || ISO_CAMERA);
   const roomRows = isoOverlayRooms(input.space);
   const rooms = roomRows.map((row) => row.overlayRoom);
-  const basis = input.space.viewBasis ?? legacyViewCoordinateBasis(input.cellCm);
+  const basis = CANONICAL_VIEW_BASIS;
   const wallHeight = sceneWallSectionHeight(basis, input.rawSpace);
   const markerHalfSize = (size: PlanPoint): PlanPoint => {
     if (!input.floorAlignedMarkers) return size;
@@ -1072,7 +1069,7 @@ export function buildIsoOverlayRenderScene(input: IsoOverlaySceneInput): IsoOver
     for (const opening of lockItems) {
       const diameter = input.floorAlignedMarkers ? baseDeviceUnits * OPENING_LOCK_DIAMETER_RATIO : undefined;
       const shellDiameter = diameter ? diameter * OPENING_LOCK_OUTLINE_RATIO : undefined;
-      const lockPlacement = isoOpeningLockPlacement(opening, openingWallIndex, input.cellCm, shellDiameter);
+      const lockPlacement = isoOpeningLockPlacement(opening, openingWallIndex, shellDiameter);
       const floorAnchor = lockPlacement.floorAnchor;
       const halfSize: PlanPoint = shellDiameter ? [shellDiameter / 2, shellDiameter / 2]
         : isoRaisedOverlayHalfSize({ kind: 'opening-lock', size: baseIconUnits * OPENING_LOCK_DIAMETER_RATIO * ISO_ICON_SCALE });
@@ -1147,15 +1144,13 @@ export function buildIsoOverlayRenderScene(input: IsoOverlaySceneInput): IsoOver
 export function isoOpeningLockAnchor(
   opening: RenderOpening,
   openingWallIndex: OpeningWallIndex,
-  cellCm: number,
 ): PlanPoint {
-  return isoOpeningLockPlacement(opening, openingWallIndex, cellCm).floorAnchor;
+  return isoOpeningLockPlacement(opening, openingWallIndex).floorAnchor;
 }
 
 export function isoOpeningLockPlacement(
   opening: RenderOpening,
   openingWallIndex: OpeningWallIndex,
-  cellCm: number,
   outlineDiameter?: number,
 ): { floorAnchor: PlanPoint; preferredRoomId: string | null } {
   if (outlineDiameter !== undefined) {
@@ -1194,7 +1189,7 @@ export function isoOpeningLockPlacement(
     angle: opening.angle,
     flipV: !!opening.flip_v,
     gateFace,
-  }, cellCm);
+  });
   if (opening.partitionHost) return { floorAnchor, preferredRoomId: null };
   const association = resolveOpeningWallAssociation(openingWallIndex, {
     x: opening.rx,

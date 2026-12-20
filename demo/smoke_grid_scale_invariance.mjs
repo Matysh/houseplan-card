@@ -2,7 +2,8 @@
 import { launch, checkAll, finish } from './serve.mjs';
 import { coherentGridScaleStaticPatch } from './grid-scale-static-fixture.mjs';
 
-const { page, browser } = await launch({ width: 1000, height: 860 }, 1, [], {
+const dpr = process.argv.includes('--dpr2') ? 2 : 1;
+const { page, browser } = await launch({ width: 1000, height: 860 }, dpr, [], {
   reducedMotion: 'reduce',
 });
 
@@ -80,7 +81,8 @@ await page.evaluate(async () => {
   };
   window.__applyGridScaleFixture = async (cellCm, mode = 'view', projection = 'flat', showGrid = false) => {
     await window.__hpTest.setMode(mode);
-    const { space, factor } = scaledFixture(cellCm);
+    const { space, factor } = scaledFixture(mode === 'view' ? cellCm : 1);
+    if (cellCm === 1 || mode !== 'view') space.coordinate_version = 1;
     card._serverCfg.spaces.splice(0, card._serverCfg.spaces.length, space);
     card._space = 'f1';
     for (const key of Object.keys(sharedLayout)) delete sharedLayout[key];
@@ -146,7 +148,7 @@ await page.evaluate(async () => {
       backdropBoxStroke: number(style('.bdbox')?.strokeWidth),
       backdropBoxDash: style('.bdbox')?.strokeDasharray ?? '',
       planSnapLineStroke: number(style('.plan-snap-line')?.strokeWidth),
-      snapIntervalsPerMeter: 100 * card._gridPitch / (card._snapPitch * card._cellCm),
+      snapIntervalsPerMeter: 100 * card._gridPitch / card._snapPitch,
       projection: card._effectiveProjection(),
       projectionToggleCount: root.querySelectorAll('[data-hp="projection-toggle"]').length,
       visualScaleNodes: root.querySelectorAll('.room, .wallbody, .opening').length,
@@ -222,11 +224,17 @@ const stableScreenshot = async (locator) => {
   throw new Error('grid scale fixture did not reach two identical consecutive paints');
 };
 const capture = async (cellCm, mode, {
-  theme = 'light', projection = 'flat', staticCard = false, hide = [],
+  theme = 'light', projection = 'flat', staticCard = false, hide = [], zoom = 1,
 } = {}) => {
   await setTheme(theme);
   await page.evaluate(([cell, nextMode, nextProjection]) =>
     window.__applyGridScaleFixture(cell, nextMode, nextProjection), [cellCm, mode, projection]);
+  if (zoom !== 1) await page.evaluate(async (factor) => {
+    const card = window.__card, stage = card._stageEl;
+    card._zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, factor);
+    await card.updateComplete;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }, zoom);
   const metrics = await page.evaluate(() => window.__gridScaleMetrics());
   if (mode === 'decor') {
     // The browser resamples the same SVG backdrop at two user-space sizes with
@@ -419,6 +427,15 @@ const isoLightShiftDiff = await onePixelSceneShift(isoLight.detailed);
 const isoDark = await pair('view', { projection: 'iso', theme: 'dark' });
 const isoDarkShiftDiff = await onePixelSceneShift(isoDark.detailed);
 
+const zoomed = {};
+for (const projection of ['flat', 'iso']) {
+  const view = await pair('view', { projection, zoom: 1.4 });
+  zoomed[projection] = {
+    metrics: metricPairsNear(view.reference.metrics, view.detailed.metrics),
+    pixels: await pixelDiff(view.reference.pixels, view.detailed.pixels),
+  };
+}
+
 const openingEdgeAction = async (cellCm) => {
   await setTheme('light');
   await page.evaluate((cell) => window.__applyGridScaleFixture(cell, 'plan', 'flat'), cellCm);
@@ -551,6 +568,7 @@ const devicesDiff = await pixelDiff(devices.reference.pixels, devices.detailed.p
 const backgroundDiff = await pixelDiff(background.reference.pixels, background.detailed.pixels);
 const isoLightDiff = await pixelDiff(isoLight.reference.pixels, isoLight.detailed.pixels);
 const isoDarkDiff = await pixelDiff(isoDark.reference.pixels, isoDark.detailed.pixels);
+
 // #1363: owner-approved equivalent-grid edge AA calibration for the volume comparison.
 const isoPixelLimit = 300;
 const pixelEquivalent = (diff, changedLimit = 150) => diff.sameSize
@@ -564,7 +582,11 @@ console.error('pixel-diffs', JSON.stringify({
   isoLight: isoLightDiff, isoDark: isoDarkDiff, isoLightShift: isoLightShiftDiff, isoDarkShift: isoDarkShiftDiff,
 }));
 const out = {
-  referenceFactorIsOne: referenceView.metrics.factor === 1,
+  referenceUsesCanonicalFactor: referenceView.metrics.factor === 5,
+  flatZoomedFrameMatches: zoomed.flat.metrics && zoomed.flat.pixels.sameSize
+    && zoomed.flat.pixels.changed === 0,
+  isoZoomedFrameMatches: zoomed.iso.metrics && zoomed.iso.pixels.sameSize
+    && zoomed.iso.pixels.changed === 0,
   detailedFactorIsFive: detailedView.metrics.factor === 5,
   flatCriticalMetricsMatch: metricPairsNear(referenceView.metrics, detailedView.metrics),
   flatPixelsMatch: pixelEquivalent(flatDiff),

@@ -1,5 +1,5 @@
 import { SnapPreference, snapOptions } from './snap-step';
-import { renderLengthToCm, renderLengthFromCm, renderAreaToM2 } from './physical-coordinates';
+import { RENDER_UNITS_PER_CM, renderLengthToCm, renderLengthFromCm, renderAreaToM2 } from './physical-coordinates';
 import { AgentFloorController, type AgentFloorTranslate } from './agent-floor-controller';
 import { renderAgentEditEntry, renderAgentEditReview, renderAgentFloorDialog,
   renderAgentFloorEmpty, renderAgentFloorEntry } from './agent-floor-dialog';
@@ -15,7 +15,8 @@ import { FloorCacheRuntime } from './floor-cache-runtime';
 import { deferModePlanControlInk, modePlanControlSlices, type ModePlanControlInk,
   type ModePlanControlSlice } from './mode-plan-control-ink';
 import { floorCacheKeys, cacheSha256, cacheSpaceCoordinates } from './floor-cache-key';
-import { sceneAreaToM2, viewCoordinateBasis } from './view-coordinate-basis';
+import { CANONICAL_VIEW_BASIS } from './view-coordinate-basis';
+import { projectRadarViewFrames, ViewPlanProjection } from './view-source-coordinates';
 import { captureFloorPreview, renderFloorPreview } from './floor-cache-preview';
 import { StartupFloor, type StartupSelection } from './startup-floor';
 import { serializeStartupFloor } from './startup-floor-svg';
@@ -2959,7 +2960,7 @@ export class HouseplanCard extends LitElement {
       || !this.isConnected || this._mode !== 'view' || this._modeTransitionBusy || this._rotationMotion.running
       || this._settingsDialog || this._spaceDialog || this._recoveryViewport) return null;
     const floor = this._space, projection = this._desiredProjection, rotation = this._rotationForProjection(projection);
-    if (!floor) return null;
+    if (!floor || !this._curSpaceCfg) return null;
     const envStyle = this._presentation.themes;
     const savedZoom = Number(this._zoomBySpace[floor]);
     const zoomHint = this._hasScreenProfile ? null : Number.isFinite(savedZoom) && savedZoom > 0 ? savedZoom
@@ -2971,7 +2972,7 @@ export class HouseplanCard extends LitElement {
       envStyle, this._presentation.language, window.innerWidth, window.innerHeight, window.devicePixelRatio,
       this._effectiveKioskScale.icon, this._effectiveKioskScale.font];
     const proof = this._startupSourceProof;
-    const portable = proof && proof.authority === this.planHost.authorityKey && startupWireAvailable()
+    const portable = this._viewPlanPair.config === this._serverCfg && proof && proof.authority === this.planHost.authorityKey && startupWireAvailable()
       && this._startupFloor?.wantsPortable(scope, floor, projection, rotation, proof.source) !== false;
     const dynamic = portable ? [proof, this._displayDevices, this._renderDeviceSnapshot, env.states,
       this._renderPlanHass.states, this._haRegistry, this._deviceContacts?.scene, this._showHidden, this._startupCameraBusy()] : [];
@@ -3312,7 +3313,7 @@ export class HouseplanCard extends LitElement {
     const raw = this._curSpaceCfg, space = this._spaceModel();
     const model = this._renderCfg?.spaces.find(record => record.id === space?.id);
     if (!raw || !space || !model) return null;
-    const cell = this._cellCm, pitch = this._gridPitch;
+    const pitch = this._gridPitch;
     let memo = this._floorPrepareMemo.get(raw);
     if (!memo || memo.model !== model || memo.epoch !== this._cfgEpoch) {
       memo = { model, epoch: this._cfgEpoch, keys: floorCacheKeys(model, raw) };
@@ -3337,16 +3338,15 @@ export class HouseplanCard extends LitElement {
         ...(projection === 'iso' && directIsoRotation(rotation) ? ['direct-perspective'] : [])]) };
       this._floorFitMemo.set(raw, fit);
     }
-    const lightSignature = [space, this._cfgEpoch, cell, pitch, this._renderPlanHass.states, this._renderDeviceSnapshot,
+    const lightSignature = [space, this._cfgEpoch, pitch, this._renderPlanHass.states, this._renderDeviceSnapshot,
       projection, this._spaceDisplayForRender().showBorders];
     let lightMemo = this._floorLightMemo.get(raw);
     if (!lightMemo || lightSignature.some((value, index) => value !== lightMemo!.signature[index])) {
       lightMemo = { signature: lightSignature, value: resolveLightBarrierRevision({ rawSpaceConfig: raw, space, openings: this._openingsR,
-      cellCm: cell, gridPitch: pitch,
       closedDoorPlacement: projection === 'iso' && this._spaceDisplayForRender().showBorders ? 'iso-volume' : 'flat',
       openingAmount: opening => this._openingAmtForProjection(opening, projection),
       openingIntervals: opening => openingTransmissionIntervals(opening,
-        eid => this._renderOpeningEntityAvailable(eid) ? this._renderPlanHass.states[eid] : null, opening.rlen / pitch * cell),
+        eid => this._renderOpeningEntityAvailable(eid) ? this._renderPlanHass.states[eid] : null, opening.rlen / CANONICAL_VIEW_BASIS.sceneUnitsPerCm),
       geometryFingerprint: this._liveRt?.geometry(raw),
       }) };
       this._floorLightMemo.set(raw, lightMemo);
@@ -3427,8 +3427,10 @@ export class HouseplanCard extends LitElement {
     }
   }
   public _prepareSummaryFloorArea(raw: ServerConfig['spaces'][number], accepted: () => boolean) {
-    const key = floorCacheKeys(raw, raw).clean;
-    return this._floorPreparation?.area(raw, key, accepted) ?? Promise.resolve(undefined);
+    const canonical = this._viewPlanPair.config?.spaces.find(space => space.id === raw.id);
+    if (!canonical) return Promise.resolve(null);
+    const key = floorCacheKeys(canonical, canonical).clean;
+    return this._floorPreparation?.area(canonical, key, accepted) ?? Promise.resolve(undefined);
   }
   public _publishSummaryFloorAreas(values: Array<{ raw: ServerConfig['spaces'][number]; value: number | null }>, epoch: number): void {
     const owner = this.planHost.authorityKey, runtime = this._floorPreparation;
@@ -3440,8 +3442,10 @@ export class HouseplanCard extends LitElement {
           && this._cfgEpoch === epoch && this._floorSourceAccepted() && runtime === this._floorPreparation;
         if (!accepted()) return;
         for (const { raw, value } of values) if (this._serverCfg?.spaces.includes(raw)) {
-          const key = floorCacheKeys(raw, raw).clean;
-          runtime.persistArea(raw, key, value, accepted);
+          const canonical = this._viewPlanPair.config?.spaces.find(space => space.id === raw.id);
+          if (!canonical) continue;
+          const key = floorCacheKeys(canonical, canonical).clean;
+          runtime.persistArea(canonical, key, value, accepted);
         }
       });
   }
@@ -6273,6 +6277,7 @@ export class HouseplanCard extends LitElement {
   private _terminalFrame: 0 | 1 | 2 = 0; // 1=restored cancel, 2=deferred HA
   private _modelCache: { key: string; model: SpaceModel[] } | null = null;
   private readonly _spaceModels = new DemandSpaceModels();
+  private readonly _viewProjection = new ViewPlanProjection();
   private readonly _cfgPass = new ConfigFingerprintPass(); // #725: one fingerprint per willUpdate→render pass
   private _emptySpaceStateActive = false;
   private _decorSnapCache: {
@@ -6316,7 +6321,9 @@ export class HouseplanCard extends LitElement {
     // In-place mutations mean the epoch can lag, so the key also carries the
     // config's structural fingerprint. #725: a pass remembers the whole key; a kept
     // fingerprint glued anew on every read measured slower in 2.5D than no memo.
-    const key = this._cfgPass.read(this._cfgEpoch, this._serverCfg, () => this._cfgEpoch + '|' + this._cfgFingerprint());
+    const projectedArchive = this._mode === 'view' && this._viewPlanPair.config !== this._serverCfg;
+    const key = (projectedArchive ? 'archive|' : '')
+      + this._cfgPass.read(this._cfgEpoch, this._serverCfg, () => this._cfgEpoch + '|' + this._cfgFingerprint());
     if (this._modelCache && this._modelCache.key === key) return this._modelCache.model;
     const built = this._buildModel();
     this._modelCache = { key, model: built };
@@ -7293,7 +7300,7 @@ export class HouseplanCard extends LitElement {
     this._capturedSnapshotDemand = demand;
     this._capturedSnapshotDevices = this._displayDevices;
     this._capturedSnapshotLayout = this._layout;
-    this._snapshotLayouts.set(snapshot, this._layout);
+    this._snapshotLayouts.set(snapshot, this._renderLayout);
     this._capturedSnapshotActivity = activity;
     this._capturedSnapshotConfigEpoch = this._cfgEpoch;
     this._capturedSnapshotVirtual = virtualFingerprint;
@@ -7884,7 +7891,7 @@ export class HouseplanCard extends LitElement {
     return resolveDeviceAreaRelocations({
       devices: this._devices,
       model: this._model,
-      layout: this._layout,
+      layout: this._renderLayout,
       snapshot: this._settings.marker_area_snapshot,
       authoritative: registry.authoritative,
       cleanupSnapshotIds: cleanup.removeIds,
@@ -8059,7 +8066,7 @@ export class HouseplanCard extends LitElement {
 
   /** Filtering + light groups + overrides + virtual devices. */
   private get _markers(): Marker[] {
-    return this._serverCfg?.markers || [];
+    return (this._mode === 'view' ? this._renderCfg : this._serverCfg)?.markers || [];
   }
 
   private _roomLqi(area: string | null): number | null {
@@ -8137,7 +8144,7 @@ export class HouseplanCard extends LitElement {
     // #780: a marker shown as an LED strip is placed at the strip's anchor.
     const led = ledStripsByMarker(s).get(d.id);
     if (led) return ledAnchor(led.points, NORM_W);
-    const saved = this._areaRelocationIds.has(d.id) ? undefined : this._layout[d.id];
+    const saved = this._areaRelocationIds.has(d.id) ? undefined : this._renderLayout[d.id];
     if (saved) {
       if (this._norm) {
         if (saved.s === d.space) {
@@ -8905,7 +8912,6 @@ export class HouseplanCard extends LitElement {
           const bounds = openingVisibleBounds({ type:o.type, length:o.rlen, angle:o.angle,
             amount:0, flipH:!!o.flip_h, flipV:!!o.flip_v, base:'', tone:'', face,
             swingDepth: openingSwingDepth(o, index),
-            cellCm:this._cellCm, gridPitch:this._gridPitch,
             visual:resolveOpeningVisual(o, () => null, 0) }, [o.rx,o.ry]);
           if (bounds) { extra.push(bounds); continue; }
         }
@@ -8980,7 +8986,7 @@ export class HouseplanCard extends LitElement {
     // an epoch would have to be bumped at every one of those call sites.
     const f = this._frame;
     const snapshot = this._renderDeviceSnapshot;
-    const layout = snapshot ? this._snapshotLayouts.get(snapshot) ?? this._layout : this._layout;
+    const layout = snapshot ? this._snapshotLayouts.get(snapshot) ?? this._renderLayout : this._renderLayout;
     // `grow` is part of the KEY, not just of the computation (DEV-2C947-02):
     // the union an editor accumulated is an editor's frame, and leaving for
     // View has to recompute rather than inherit it — otherwise a room moved
@@ -9052,7 +9058,7 @@ export class HouseplanCard extends LitElement {
       space, walls, openCuts, openings,
       partitionCuts: () => this._partitionOpeningCuts(space),
       roomOpenings: () => this._roomWallOpeningInputs(openings, space),
-      cellCm: this._cellCm, gridPitch: this._gridPitch,
+      gridPitch: this._gridPitch,
       wallKeyPitch: this._wallKeyPitch, coordinateScale: NORM_W,
       onBuild: () => { this._isoStructuralBuildCount += 1; },
     });
@@ -9074,7 +9080,7 @@ export class HouseplanCard extends LitElement {
 
   private _decorFitPoints(frame: Rect): Plan3dFitPoint[] {
     const points: Plan3dFitPoint[] = [];
-    const scale = this._sceneUnitsPerCm;
+    const scale = RENDER_UNITS_PER_CM;
     for (const item of this._decorList) {
       let top: number, box: DecorBox;
       if (item.kind === 'model3d') {
@@ -9083,9 +9089,9 @@ export class HouseplanCard extends LitElement {
       } else if (item.kind === 'furniture' && (item.height_cm != null || item.elevation_cm != null)) {
         const cabinet = item.tv_cabinet_id ? tvCabinet(this._decorList, item) : undefined;
         const shape = cabinet ? tvOnCabinet(item, cabinet) : item;
-        const { height, elevation } = this._furnitureCatalog.renderedVerticalSize(shape, undefined, this._cellCm);
+        const { height, elevation } = this._furnitureCatalog.renderedVerticalSize(shape);
         const lift = cabinet && shape.elevation_cm == null
-          ? tvCabinetSurfaceCm() * FURNITURE_HEIGHT_SCALE * 5 * viewCoordinateBasis(this._curSpaceCfg).canonicalToScene : 0;
+          ? tvCabinetSurfaceCm() * FURNITURE_HEIGHT_SCALE * 5 * CANONICAL_VIEW_BASIS.canonicalToScene : 0;
         box = shape;
         top = (height + elevation) * scale + lift;
       } else continue;
@@ -9112,7 +9118,7 @@ export class HouseplanCard extends LitElement {
     }
     const cfgSize = this._config?.icon_size ?? 2.5, iconPct = cfgSize > 8 ? 2.5 : cfgSize;
     return runtime.resolveIsoFitScene({
-      source, cache: this._isoGeometryCache, cellCm: this._cellCm, liveFrame, contentFrame: content.all,
+      source, cache: this._isoGeometryCache, liveFrame, contentFrame: content.all,
       fitPoints: disp.hideDecor ? [] : this._decorFitPoints(content.rect),
       rotation: this._rotationForProjection('iso'),
       overlays: space && disp.showBorders ? (scene) => this._isoOverlayScene(
@@ -9189,7 +9195,7 @@ export class HouseplanCard extends LitElement {
       openingBases: structural.openings,
       floorAlignedMarkers: ISO_LAB_FLOOR_MARKERS,
       contactMasonry: ISO_LAB_FLOOR_MARKERS ? this._wallUnionGeometry()?.components.flatMap(c=>c.geom) : undefined,
-      iconPct, deviceBasePct, showLqi, cellCm: this._cellCm,
+      iconPct, deviceBasePct, showLqi,
       kioskIconScale: this._mode === 'view' ? this._effectiveKioskScale.icon : 1,
       kioskFontScale: this._mode === 'view' ? this._effectiveKioskScale.font : 1,
       positionOf: (device) => this._pos(device),
@@ -9250,7 +9256,7 @@ export class HouseplanCard extends LitElement {
       room, space, rawSpace: this._curSpaceCfg, walls: this._spaceWalls, openCuts: this._openCuts(),
       innerFloor: () => this._innerRoomContour(space, room.id!),
       wallNodes: this._wallUnionGeometry()?.multiWallNodes, borders: this._spaceDisplayForRender().showBorders,
-      wallKeyPitch: this._wallKeyPitch, cellCm: this._cellCm, gridPitch: this._gridPitch,
+      wallKeyPitch: this._wallKeyPitch,
       coordinateScale: NORM_W, projection, rotation,
       camera: rotation === this._rotation ? this._isoFloorCamera : undefined,
     });
@@ -11007,7 +11013,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private get _snapPitch(): number {
-    return this._snapCm * this._sceneUnitsPerCm;
+    return this._snapCm * RENDER_UNITS_PER_CM;
   }
 
   private _renderSnapStep() {
@@ -11034,20 +11040,18 @@ export class HouseplanCard extends LitElement {
     return GRID_PITCH;
   }
 
-  private get _sceneUnitsPerCm(): number {
-    return viewCoordinateBasis(this._curSpaceCfg).sceneUnitsPerCm;
-  }
-
-  /** One centimetre per reference cell for v1; older View can retain its source unit.
-   * Legacy render and authoring adapters still read this bridge. */
-  private get _cellCm(): number {
-    return GRID_PITCH / this._sceneUnitsPerCm;
-  }
-
   /** Human-readable length of a segment (render units) using the HA unit system. */
   private _fmtLen(a: number[], b: number[]): string {
     const cm = segmentCm(a, b);
     return formatLength(cm, this.planHost.environment.units.length === 'mi');
+  }
+
+  private get _viewPlanPair() {
+    return this._viewProjection.read(this._serverCfg, this._layout, this._cfgEpoch);
+  }
+
+  private get _renderLayout(): DeviceLayout {
+    return this._mode === 'view' && this._norm ? this._viewPlanPair.layout : this._layout;
   }
 
   private get _curSpaceCfg(): any {
@@ -11056,12 +11060,13 @@ export class HouseplanCard extends LitElement {
     // so a queued write can never pick the preview up.
     const pv = this._resize?.preview;
     const space = pv && pv.space === this._space ? pv.sp
-      : this._serverCfg?.spaces.find((s: any) => s.id === this._space);
+      : this._renderCfg?.spaces.find((s: any) => s.id === this._space);
     return space ? annotateSpaceGraphOpeningRuns(space) : space;
   }
 
   /** The config AS RENDERED: _serverCfg with the live resize preview substituted in. */
   private get _renderCfg(): ServerConfig | null {
+    if (this._mode === 'view' && this._norm) return this._viewPlanPair.config;
     const pv = this._resize?.preview;
     if (!pv || !this._serverCfg) return this._serverCfg;
     return {
@@ -11700,7 +11705,7 @@ export class HouseplanCard extends LitElement {
       // stay the legacy render input until the Stage 4 graph renderer.
       if (!o.host || o.host.kind === 'wall') return [fallback];
       const resolution = resolvePartitionOpeningCompat(
-        o, space.partitions, NORM_W, this._sceneUnitsPerCm,
+        o, space.partitions, NORM_W, RENDER_UNITS_PER_CM,
       );
       if (!resolution.resolved) {
         return this._mode === 'plan'
@@ -11732,7 +11737,7 @@ export class HouseplanCard extends LitElement {
     if (!space) return [];
     const config = this._curSpaceCfg?.id === space.id ? this._curSpaceCfg : null;
     return geometryPartitionOpeningCuts(
-      geometryOpenings(config, space, this._sceneUnitsPerCm, NORM_W),
+      geometryOpenings(config, space, RENDER_UNITS_PER_CM, NORM_W),
       accept,
     );
   }
@@ -11750,7 +11755,7 @@ export class HouseplanCard extends LitElement {
     return geometryRoomOpeningInputs(
       openings as readonly GeometryOpeningProjection[],
       space, this._spaceWalls, openCuts,
-      this._wallKeyPitch, this._sceneUnitsPerCm, NORM_W,
+      this._wallKeyPitch, RENDER_UNITS_PER_CM, NORM_W,
     );
   }
 
@@ -11767,7 +11772,7 @@ export class HouseplanCard extends LitElement {
 
   /** cm → scene units, independent of the authoring step. */
   private _cmToUnits(cm: number): number {
-    return cm * this._sceneUnitsPerCm;
+    return cm * RENDER_UNITS_PER_CM;
   }
 
   // ================= decor (background) layer =================
@@ -11788,9 +11793,9 @@ export class HouseplanCard extends LitElement {
 
   private _decorWidthUnits(shape?: DecorShape | null): number {
     const canonical = Number(shape?.width_cm);
-    if (Number.isFinite(canonical) && canonical > 0) return canonical * this._sceneUnitsPerCm;
+    if (Number.isFinite(canonical) && canonical > 0) return canonical * RENDER_UNITS_PER_CM;
     const retained = Number(shape?.width);
-    return Number.isFinite(retained) && retained > 0 ? retained : DEFAULT_DECOR_STYLE.widthCm * this._sceneUnitsPerCm;
+    return Number.isFinite(retained) && retained > 0 ? retained : DEFAULT_DECOR_STYLE.widthCm * RENDER_UNITS_PER_CM;
   }
 
   /** Canonical text size is physical; old size/scale values stay pixel-exact. */
@@ -11807,7 +11812,7 @@ export class HouseplanCard extends LitElement {
     if (shape.kind !== 'text') return DECOR_TEXT_BASE;
     const canonical = Number(shape.size_cm);
     return Number.isFinite(canonical) && canonical > 0
-      ? (canonical * this._sceneUnitsPerCm)
+      ? (canonical * RENDER_UNITS_PER_CM)
       : DECOR_TEXT_BASE * decorTextScale(shape);
   }
 
@@ -12122,7 +12127,7 @@ export class HouseplanCard extends LitElement {
         ? this._display(this._furnitureCatalog.preview(sh)) : '';
       const preview = this._furnitureCatalog.previewAvailable(signedPreview) ? signedPreview : '';
       const mask = preview && sh.kind === 'furniture' && sh.color ? this._display(this._furnitureCatalog.mask(sh)) : '';
-      return guard([preview, mask, this._furnitureCatalog.revision, this._modeSceneRevision, modelRevision(this), FURNITURE_VOLUME_RUNTIME.state(), record, cabinet, furnitureScreenScale, onlyId, paint, this._rotation, this._renderProjection, this._sceneUnitsPerCm,
+      return guard([preview, mask, this._furnitureCatalog.revision, this._modeSceneRevision, modelRevision(this), FURNITURE_VOLUME_RUNTIME.state(), record, cabinet, furnitureScreenScale, onlyId, paint, this._rotation, this._renderProjection, RENDER_UNITS_PER_CM,
       editing && this._decorSel === owner.id, erasing, preparedSelect,
       sh.kind === 'image' && !this._decorAssets.has(sh.asset_id) && editing], () => {
       const cls = 'dshape' + (editing && this._decorSel === owner.id ? ' dsel' : '');
@@ -12489,7 +12494,7 @@ export class HouseplanCard extends LitElement {
     if (!space) return 0;
     return intervalCmAt(
       space.rooms, this._spaceWalls, this._openCuts(), seg,
-      this._wallKeyPitch, this._sceneUnitsPerCm, NORM_W,
+      this._wallKeyPitch, RENDER_UNITS_PER_CM, NORM_W,
     );
   }
 
@@ -12499,7 +12504,7 @@ export class HouseplanCard extends LitElement {
     if (!space) return [];
     const next = normalizeWallIntervals(
       space.rooms, walls, cuts,
-      this._wallKeyPitch, this._sceneUnitsPerCm, NORM_W,
+      this._wallKeyPitch, RENDER_UNITS_PER_CM, NORM_W,
     );
     return degradeWalls(next, this._curSpaceCfg?.rooms || [], GRID_STEP_N, 1,
       cuts.map((c) => [c[0] / NORM_W, c[1] / NORM_W, c[2] / NORM_W, c[3] / NORM_W]));
@@ -12533,10 +12538,10 @@ export class HouseplanCard extends LitElement {
         this._floorCacheBuilds.wallUnion++;
         const value = wallBodiesUnionPath(
           space.rooms, walls, openCuts, openings,
-          this._wallKeyPitch, this._sceneUnitsPerCm, NORM_W, extras,
+          this._wallKeyPitch, RENDER_UNITS_PER_CM, NORM_W, extras,
         );
         this._wallUnionCache = writeWallUnionPool(this._wallUnionPool, wallUnionPoolEntry(
-          unionKey, value, this._curSpaceCfg, this._sceneUnitsPerCm,
+          unionKey, value, this._curSpaceCfg, RENDER_UNITS_PER_CM,
         ));
       }
     }
@@ -12557,7 +12562,7 @@ export class HouseplanCard extends LitElement {
     const value = prepareIsoWallBase({
       space, walls: this._spaceWalls, openCuts: this._openCuts(),
       openings: this._openingsR as readonly GeometryOpeningProjection[],
-      wallKeyPitch: this._wallKeyPitch, cellCm: this._cellCm, gridPitch: this._gridPitch,
+      wallKeyPitch: this._wallKeyPitch, gridPitch: this._gridPitch,
       flatUnion: () => this._wallUnionGeometry(), flatBodies: () => this._physicalBodiesR(),
     });
     lruWrite(this._isoWallBasePool, key, { key, value }, WALL_UNION_POOL_LIMIT);
@@ -12572,11 +12577,11 @@ export class HouseplanCard extends LitElement {
     const walls = this._spaceWalls;
     if (!walls.length) return [];
     const openCuts = this._openCuts();
-    const key = `${this._floorKey(space.id)}|${this._wallKeyPitch}|${this._sceneUnitsPerCm}|${openCuts.map(cut => cut.join(',')).join(';')}`;
+    const key = `${this._floorKey(space.id)}|${this._wallKeyPitch}|${RENDER_UNITS_PER_CM}|${openCuts.map(cut => cut.join(',')).join(';')}`;
     if (this._thickWallCutsMemo?.key === key) return this._thickWallCutsMemo.value;
     const value = wallEdgeBodies(
       space.rooms, walls, openCuts,
-      this._wallKeyPitch, this._sceneUnitsPerCm, NORM_W,
+      this._wallKeyPitch, RENDER_UNITS_PER_CM, NORM_W,
     ).map((b) => [b.a[0], b.a[1], b.b[0], b.b[1]]);
     this._thickWallCutsMemo = { key, value };
     return value;
@@ -12602,7 +12607,7 @@ export class HouseplanCard extends LitElement {
     this._floorCacheBuilds.innerContour++;
     const value = innerContourForRoom(
       space.rooms, roomId, this._spaceWalls, openCuts,
-      this._wallKeyPitch, this._sceneUnitsPerCm, NORM_W,
+      this._wallKeyPitch, RENDER_UNITS_PER_CM, NORM_W,
       roomWalls,
       multiWallNodes,
     );
@@ -12732,7 +12737,7 @@ export class HouseplanCard extends LitElement {
     key: string; value: OpeningWallIndex;
   } {
     const key = openingWallIndexKey(space.id, space.rooms, this._spaceWalls, openCuts,
-      [this._wallKeyPitch, this._sceneUnitsPerCm]);
+      [this._wallKeyPitch, RENDER_UNITS_PER_CM]);
     let value = this._openingWallIndexCache.get(key);
     if (value) {
       // Refresh recency on hit; the pool is intentionally tiny because each
@@ -12742,7 +12747,7 @@ export class HouseplanCard extends LitElement {
       this._floorCacheBuilds.openingWallIndex++;
       value = buildOpeningWallIndex(
         space.rooms, this._spaceWalls, openCuts,
-        this._wallKeyPitch, this._sceneUnitsPerCm, NORM_W,
+        this._wallKeyPitch, RENDER_UNITS_PER_CM, NORM_W,
       );
       lruWrite(this._openingWallIndexCache, key, value, 4);
     }
@@ -12811,7 +12816,7 @@ export class HouseplanCard extends LitElement {
     // Two independent ways for hatching to become noise: a body too thin to
     // hold stripes, and stripes too close to tell apart (#230 §8.4).
     const solid = wallBodyNeedsSolid(united.depthUnits, px)
-      || wallHatchNeedsSolid(wallHatchSceneStep(viewCoordinateBasis(this._curSpaceCfg).canonicalToScene), px);
+      || wallHatchNeedsSolid(wallHatchSceneStep(CANONICAL_VIEW_BASIS.canonicalToScene), px);
     const wf = disp.wallFill;
     // Fill colour UNDER the hatch (owner 2026-08-05): both, never one instead
     // of the other. When the body is thinner than ~3px on screen the hatch
@@ -12827,10 +12832,10 @@ export class HouseplanCard extends LitElement {
         <path class="wallbody ${solid ? 'solid' : ''}"
           data-hp="wall" data-id="union" data-kind="union" data-component=${component.id}
           data-hp-startup-wall-depth=${canonical ? united.depthUnits : nothing}
-          data-hp-startup-hatch-step=${canonical ? wallHatchSceneStep(viewCoordinateBasis(this._curSpaceCfg).canonicalToScene) : nothing}
+          data-hp-startup-hatch-step=${canonical ? wallHatchSceneStep(CANONICAL_VIEW_BASIS.canonicalToScene) : nothing}
           d="${component.d}" fill="${solid ? 'none' : 'url(#hp-wall-hatch)'}"
           fill-rule=${component.fillRule}
-          stroke="${stroke}" stroke-width="${(3 * viewCoordinateBasis(this._curSpaceCfg).canonicalToScene)}"
+          stroke="${stroke}" stroke-width="${(3 * CANONICAL_VIEW_BASIS.canonicalToScene)}"
           pointer-events="none"></path>`)}
     </g>` as unknown as TemplateResult;
   }
@@ -12864,7 +12869,7 @@ export class HouseplanCard extends LitElement {
       if (walls.length && owner?.id) {
         const profile = roomWallProfile(
           space.rooms, owner.id, walls, cuts,
-          this._wallKeyPitch, this._sceneUnitsPerCm, NORM_W,
+          this._wallKeyPitch, RENDER_UNITS_PER_CM, NORM_W,
         );
         if (profile) face = outsetContour(profile.poly, profile.offsets) || island;
       }
@@ -12874,7 +12879,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private _roomInSection(space: SpaceModel, point: number[]): RoomCfg | undefined {
-    const key = `${this._cleanFloorKey(space.id)}|${this._sceneUnitsPerCm}`;
+    const key = `${this._cleanFloorKey(space.id)}|${RENDER_UNITS_PER_CM}`;
     if (this._sectionRooms?.key !== key) {
       const cuts = this._openCuts();
       const regions = space.rooms.flatMap((room, index) => {
@@ -13261,11 +13266,11 @@ export class HouseplanCard extends LitElement {
    * does not depend on show_borders. */
   private _physicalBodiesR(space: SpaceModel | undefined = this._spaceModel()): number[][][] {
     if (!space) return [];
-    const key = physicalBodiesKey(this._floorKey(space.id), this._sceneUnitsPerCm);
+    const key = physicalBodiesKey(this._floorKey(space.id), RENDER_UNITS_PER_CM);
     return (this._physicalBodiesCache = floorPoolEntry(this._physicalBodiesPool, this._physicalBodiesCache, key, () => {
       this._floorCacheBuilds.physicalBodies++;
       const parts = physicalBodyParts(
-        space, this._sceneUnitsPerCm, this._gridPitch * 0.0002,
+        space, RENDER_UNITS_PER_CM, this._gridPitch * 0.0002,
         this._partitionOpeningCuts(space),
       );
       return { key, ...parts, rawPatches: parts.rawPatches };
@@ -13672,7 +13677,7 @@ export class HouseplanCard extends LitElement {
           openingWallIndex, { x: o.x, y: o.y, angle: o.angle, length: o.length },
         );
         if (face.cm > 0) {
-          wallDepthByOpening[o.id] = wallCmToUnits(face.cm, this._sceneUnitsPerCm);
+          wallDepthByOpening[o.id] = wallCmToUnits(face.cm, RENDER_UNITS_PER_CM);
         }
       }
     }
@@ -13740,14 +13745,14 @@ export class HouseplanCard extends LitElement {
     // carrier. Only an independent partition window is excluded from exterior
     // sunlight (#132, ADR 282 Stage 1).
     const windows = solarWindowOpenings(this._openingsR, opening => openingTransmissionIntervals(opening,
-      eid => this._renderOpeningEntityAvailable(eid) ? this._renderPlanHass.states[eid] : null, opening.rlen / this._gridPitch * this._cellCm));
+      eid => this._renderOpeningEntityAvailable(eid) ? this._renderPlanHass.states[eid] : null, opening.rlen / CANONICAL_VIEW_BASIS.sceneUnitsPerCm));
     const key = sunGeometryKey(this._openingWallIndexFor(space, zeroWalls.contour).key,
-      physicalBodiesKey(this._floorKey(space.id), this._sceneUnitsPerCm), windows,
+      physicalBodiesKey(this._floorKey(space.id), RENDER_UNITS_PER_CM), windows,
       [sun.azimuth, sun.elevation, north, origin, sunRoomSettingsKey(space.rooms)], zeroWalls);
     if (this._renderProjection === 'iso') {
       const isoRuntime = this._isoSceneRuntime;
       if (!isoRuntime || !capture3d) return empty;
-      const { openings, wallHeight = sceneWallSectionHeight(viewCoordinateBasis(this._curSpaceCfg), this._curSpaceCfg) } = capture3d.physical;
+      const { openings, wallHeight = sceneWallSectionHeight(CANONICAL_VIEW_BASIS, this._curSpaceCfg) } = capture3d.physical;
       if (this._isoSunCache?.key !== key || this._isoSunCache.openings !== openings) {
         const rooms = this._sunRooms(space);
         this._floorCacheBuilds.isoSun++;
@@ -13998,10 +14003,10 @@ export class HouseplanCard extends LitElement {
     return runtime.render({
       showDevices: hasMarkers(this.planHost.capabilities),
       rotation: this._rotation,
-      config: this._serverCfg,
+      config: this._renderCfg!,
       rawSpace,
       space,
-      layout: this._layout,
+      layout: this._renderLayout,
       imperial: this._imperial,
       cardTitle: this._config?.title || this._t('card.title'),
       version: displayVersion(CARD_VERSION),
@@ -14188,12 +14193,12 @@ export class HouseplanCard extends LitElement {
 
   private _resolveLightBarriers(space: SpaceModel) {
     const raw = this._curSpaceCfg;
-    const cut = sceneWallSectionHeight(viewCoordinateBasis(raw), raw);
+    const cut = sceneWallSectionHeight(CANONICAL_VIEW_BASIS, raw);
     const heights = new Map<string, number>(), axes: number[][] = [];
     if (this._renderProjection === 'iso' && this._renderIsoScene) {
       for (const [kind, segments] of [['wall', space.wall_segments], ['partition', space.partitions]] as const) {
         for (const segment of segments ?? []) {
-          const height = (segment.height_cm ?? Infinity) * this._sceneUnitsPerCm;
+          const height = (segment.height_cm ?? Infinity) * RENDER_UNITS_PER_CM;
           if (!(segment.cm > 0 && height >= 0 && height < cut)) continue;
           heights.set(kind + ':' + segment.id, height);
           // Model segments and room polygons already share the same plan units.
@@ -14208,11 +14213,9 @@ export class HouseplanCard extends LitElement {
       rawSpaceConfig: raw,
       space,
       openings: this._openingsR,
-      cellCm: this._cellCm,
-      gridPitch: this._gridPitch,
       openingAmount: opening => this._openingAmtForProjection(opening, this._renderProjection),
       openingIntervals: opening => openingTransmissionIntervals(opening,
-        eid => this._renderOpeningEntityAvailable(eid) ? this._renderPlanHass.states[eid] : null, opening.rlen / this._gridPitch * this._cellCm),
+        eid => this._renderOpeningEntityAvailable(eid) ? this._renderPlanHass.states[eid] : null, opening.rlen / CANONICAL_VIEW_BASIS.sceneUnitsPerCm),
       geometryFingerprint: this._liveRt?.geometry(raw), // #850: once per record, epoch and scale
     });
     if (overpass) revision.fingerprint += '|3d-low:' + JSON.stringify([cut, [...heights]]);
@@ -14235,8 +14238,6 @@ export class HouseplanCard extends LitElement {
       walls: this._spaceWalls,
       zeroWalls: this._zeroWalls(),
       wallKeyPitch: this._wallKeyPitch,
-      cellCm: this._cellCm,
-      gridPitch: this._gridPitch,
       coordScale: NORM_W,
       sharedWallGeometry: overpass ? undefined : this._wallUnionGeometry(),
       overpass,
@@ -14246,7 +14247,7 @@ export class HouseplanCard extends LitElement {
           this._lightPhysicalBodiesCache = {
             key: lightPhysicalKey,
             all: physicalBodyParts(
-              space, this._sceneUnitsPerCm, this._gridPitch * 0.0002,
+              space, RENDER_UNITS_PER_CM, this._gridPitch * 0.0002,
               partitionCuts,
             ).all,
           };
@@ -14267,7 +14268,7 @@ export class HouseplanCard extends LitElement {
     capture?: (sources: readonly PlanLightFieldSource[]) => void,
   ): TemplateResult {
     const colors = this._fillColors;
-    const defaultR = (this._glowRadiusCm / this._cellCm) * this._gridPitch;
+    const defaultR = this._glowRadiusCm * CANONICAL_VIEW_BASIS.sceneUnitsPerCm;
     const polys = space.rooms
       .map((r) => ({ r, poly: roomPoly(r) }))
       .filter((x): x is { r: RoomCfg; poly: number[][] } => !!x.poly);
@@ -14285,8 +14286,6 @@ export class HouseplanCard extends LitElement {
       defaultColor: colors.glow_light.c,
       paletteAlpha: colors.glow_light.a,
       defaultRadiusUnits: defaultR,
-      cellCm: this._cellCm,
-      gridPitch: this._gridPitch,
       position: (device) => this._pos(device),
     });
     const polygons = polys.map(({ r, poly }) => ({ room: r, poly }));
@@ -14993,7 +14992,7 @@ export class HouseplanCard extends LitElement {
     const currentWallLights: PlanLightFieldSource[] = [];
     this._spatial.resetPresentation();
     this._flatExportScene = undefined;
-    const viewBasis = space.viewBasis ?? viewCoordinateBasis(this._curSpaceCfg);
+    const viewBasis = CANONICAL_VIEW_BASIS;
     const scale = 5 * viewBasis.canonicalToScene;
     let useFurnitureVolume = iso && disp.showBorders && ISO_LAB_FURNITURE && this._mode === 'view';
     let stairVolumes: ReturnType<StairViewRuntime['volumeItems']> | undefined;
@@ -15015,10 +15014,10 @@ export class HouseplanCard extends LitElement {
             const parts = this._furnitureCatalog.fallback(shape);
             const fallback = description && parts ? { parts, height: description.height, elevation: description.elevation } : undefined;
             const fallbackShape = (shape.symbol === 'tv' || shape.symbol === 'tv_wall')
-              ? {...shape, height_cm: this._furnitureCatalog.renderedVerticalSize(shape, description, this._cellCm).height} : shape;
+              ? {...shape, height_cm: this._furnitureCatalog.renderedVerticalSize(shape, description).height} : shape;
             furniture3d.push({ record: item, cabinet, shape: fallbackShape, liftCm, color: style.color, opacity: .65, fallback });
             if (description && style.opacity > 0) {
-              const size = this._furnitureCatalog.renderedVerticalSize(shape, description, this._cellCm);
+              const size = this._furnitureCatalog.renderedVerticalSize(shape, description);
               stock.push({ id: item.id, kind: 'model3d', asset_id: description.model, name: item.symbol,
                 x: shape.x, y: shape.y, w: shape.w, h: shape.h, angle: shape.angle,
                 flip_h: shape.flip_h, flip_v: shape.flip_v, height_cm: size.height,
@@ -15061,7 +15060,7 @@ export class HouseplanCard extends LitElement {
       const railing = volume.railing ?? 'none';
       const description = this._furnitureCatalog.variant({ symbol: 'stairs_spiral', railing, flip_v: sign === 1 });
       if (!description) continue;
-      const height = volume.height * this._cellCm / GRID_PITCH;
+      const height = volume.height / CANONICAL_VIEW_BASIS.sceneUnitsPerCm;
       stock.push({ id: 'stair:' + id, kind: 'model3d', asset_id: description.model, name: 'stairs_spiral',
         x: (cx - radius) / NORM_W, y: (cy - radius) / this._decorH,
         w: 2 * radius / NORM_W, h: 2 * radius / this._decorH, angle: angle * 180 / Math.PI,
@@ -15090,7 +15089,7 @@ export class HouseplanCard extends LitElement {
     let sun3d: readonly import('./iso-sun').IsoSunLight[] = [];
     if (isoScene) this._renderSunRays(space, { physical: isoScene.physical, accept: beams => { sun3d = beams; } });
     // Eager pattern for the flat wall layer (#689).
-    const hatchStep = wallHatchSceneStep(viewCoordinateBasis(this._curSpaceCfg).canonicalToScene);
+    const hatchStep = wallHatchSceneStep(CANONICAL_VIEW_BASIS.canonicalToScene);
     const stripe = 2 * (hatchStep / HATCH_BASE_STEP_UNITS);
     const wallHatch = svg`<defs><pattern id="hp-wall-hatch" patternUnits="userSpaceOnUse"
         width="${hatchStep}" height="${hatchStep}" patternTransform="rotate(45)"><path d="M0 0 L0 ${hatchStep}" stroke="${disp.color || '#607d8b'}" stroke-width="${stripe}"></path></pattern></defs>`;
@@ -15118,7 +15117,7 @@ export class HouseplanCard extends LitElement {
         // The resolver creates fresh arrays on every call, including a no-op
         // redraw. Key the captured ink by value so a frame-settle update
         // cannot repeatedly cancel the same in-flight decode.
-        const key = [scope, neutral, bounds.x, bounds.y, bounds.w, bounds.h, this._sceneUnitsPerCm, decor, disp.hideDecor, modelRevision(this),
+        const key = [scope, neutral, bounds.x, bounds.y, bounds.w, bounds.h, RENDER_UNITS_PER_CM, decor, disp.hideDecor, modelRevision(this),
           useFurnitureVolume, catalogueState, this._furnitureCatalog.revision, disp.color, disp.showBorders, zeroWalls.style, contentFingerprint(zeroWalls.lines), stairs,
           ...decor.flatMap(shape => shape.kind === 'text' && !neutral ? [this._renderDeviceSnapshot?.facts.get(`decor:${space.id}:${shape.id}`)]
             : shape.kind === 'image' ? [this._display(this._decorAssets.get(shape.asset_id)?.url)] : [])];
@@ -15169,13 +15168,13 @@ export class HouseplanCard extends LitElement {
         roomGlowOf(disp.glow, entry.room) ? [ [entry.poly, ...islandsOf(entry.poly,
           lightRooms.filter(other => other !== entry).map(other => other.poly))]
           .map(points => 'M ' + points.map(point => point.join(' ')).join(' L ') + ' Z').join(' ') ] : []);
-      const sectionHeight = sceneWallSectionHeight(viewCoordinateBasis(this._curSpaceCfg), this._curSpaceCfg);
+      const sectionHeight = sceneWallSectionHeight(CANONICAL_VIEW_BASIS, this._curSpaceCfg);
       // Resolve from the device even when its icon is hidden by a view filter.
       const lampHeights = new Map<string, number>();
       if (currentWallLights.length) for (const device of this._renderDevices) {
         if (device.space !== space.id || device.marker?.height_cm == null) continue;
         lampHeights.set(`${space.id}|${device.id}`,
-          isoRuntime.lampEmissionHeight(device.marker.height_cm, viewCoordinateBasis(this._curSpaceCfg).sceneUnitsPerCm, sectionHeight));
+          isoRuntime.lampEmissionHeight(device.marker.height_cm, RENDER_UNITS_PER_CM, sectionHeight));
       }
       this._spatial.presentation = {
         navigation: this._spatial.navigationFor(this._space, this.planHost.authorityKey, this._kiosk),
@@ -15193,7 +15192,7 @@ export class HouseplanCard extends LitElement {
           return [[...placement.floorAnchor, font * (1 + Math.min(32, [...room.name].length) * .57), font * 1.6, opacity * .16]];
         }) : [],
         world: {
-          physical: isoScene.physical, display: disp, cellCm: this._cellCm, visualScale: scale,
+          physical: isoScene.physical, display: disp, visualScale: scale,
           paper: this._isoFirstFrame.paperColor,
           contrastColors: this._planContrastColors,
           backdrop: space.bg ? { url: this._display(space.bg.href), x: space.bg.x, y: space.bg.y,
@@ -15412,7 +15411,7 @@ export class HouseplanCard extends LitElement {
                 };
     if (!iso && !this._modeProjectionSource)
       this._flatMarkerGeometryPending = { devices: this._renderDevices, view: { ...view } };
-    const sceneInputs = [this._modeSceneRevision, this._space, this._cfgRev, this._layoutRev, this._cfgEpoch, contentFingerprint(disp), this._renderProjection, this._rotation, this._cellCm];
+    const sceneInputs = [this._modeSceneRevision, this._space, this._cfgRev, this._layoutRev, this._cfgEpoch, contentFingerprint(disp), this._renderProjection, this._rotation];
     const activeGlow = this._mode === 'view' || this._mode === 'devices' || (modeVisual?.glowWeight ?? modeVisual?.viewWeight ?? 0) > 0;
     const glowInputs = activeGlow ? sceneInputs : this._modeGlowInputs;
     if (!iso && activeGlow) this._modeGlowInputs = sceneInputs;
@@ -15531,13 +15530,14 @@ export class HouseplanCard extends LitElement {
             ${this._mode === 'plan' && this._editorRuntime ? this._editorRuntime.stairs.renderFrame(view) : nothing}
             <g data-hp-live-editor></g>` }
     ];
-    const radarFrames = [...this._radarLive.frames.values()].filter((frame) => {
-      const marker = this._serverCfg?.markers.find((item) => item.id === frame.marker_id);
-      return !!marker && radarMarkerLiveInSpace(marker, this._space);
-    });
+    const radarFrames = projectRadarViewFrames(this._serverCfg, this._space,
+      [...this._radarLive.frames.values()].filter((frame) => {
+        const marker = this._markers.find((item) => item.id === frame.marker_id);
+        return !!marker && radarMarkerLiveInSpace(marker, this._space);
+      }));
     const perspectiveSize = sceneSize ?? [view.w, view.h] as const;
     if (this._plan3dPresentation && floorCamera)
-      this._spatial.vacuumFrame = { view, camera: floorCamera, diameter: contactBaseDiameter * .8, cellCm: this._cellCm };
+      this._spatial.vacuumFrame = { view, camera: floorCamera, diameter: contactBaseDiameter * .8 };
     if (this._plan3dPresentation) {
       this._flatExportScene = (flatView, rotation) => {
         const keep = (id: string, render: ModeSceneLayer['render']): ModeSceneLayer => ({ id, inputs: [], render });
@@ -16683,7 +16683,7 @@ export class HouseplanCard extends LitElement {
       : poly;
     const clean = this._cleanFloor(r, floor);
     return formatArea(
-      sceneAreaToM2(clean.area, this._sceneUnitsPerCm),
+      renderAreaToM2(clean.area),
       this._renderPlanHass?.config?.unit_system?.length === 'mi',
     );
   }
@@ -16766,7 +16766,7 @@ export class HouseplanCard extends LitElement {
 
   /** Saved label position (layout key rl_<roomId>) or the room center. */
   private _labelPos(r: RoomCfg, spaceId: string): { x: number; y: number } {
-    const saved = this._layout['rl_' + (r.id || '')];
+    const saved = this._renderLayout['rl_' + (r.id || '')];
     if (saved && saved.s === spaceId) return { x: saved.x * NORM_W, y: saved.y * NORM_W };
     const center = this._roomCenter(r);
     const grid = this._gridPitch;
@@ -16901,7 +16901,7 @@ export class HouseplanCard extends LitElement {
       const dialog = this._spaceDialog;
       const override = dialog?.mode === 'edit' && dialog.spaceId === space.id
         ? dialog.roomLabelHeightCm : roomLabelHeightOverrideCm(this._curSpaceCfg?.settings);
-      const height = (override ?? DEFAULT_ROOM_LABEL_HEIGHT_CM) / this._cellCm * this._gridPitch;
+      const height = (override ?? DEFAULT_ROOM_LABEL_HEIGHT_CM) * CANONICAL_VIEW_BASIS.sceneUnitsPerCm;
       worldAnchor = `${p.x},${p.y},${height}`;
     }
     return html`<div class="roomlabel ${rows.length ? 'card' : ''}"
@@ -17180,7 +17180,7 @@ export class HouseplanCard extends LitElement {
             if (properties.select('opening', o.id) && event.detail >= 2) this._editOpening(o);
           } else this._editOpening(o);
         }}>
-        <circle r=${this._gridPitch * 2.75 * viewCoordinateBasis(this._curSpaceCfg).canonicalToScene}></circle>
+        <circle r=${this._gridPitch * 2.75 * CANONICAL_VIEW_BASIS.canonicalToScene}></circle>
         <text text-anchor="middle" dominant-baseline="central">!</text>
       </g>`;
       const amt = staticOnly ? resolvedOpeningAmount(o, () => null) : this._openingAmt(o);
@@ -17200,7 +17200,7 @@ export class HouseplanCard extends LitElement {
         type: o.type,
         visual: resolveOpeningVisual(o, eid => !staticOnly && this._renderOpeningEntityAvailable(eid)
           ? this._renderPlanHass.states[eid] : null, amt),
-        handleSides: openingWindowHandleSides(o, space.rooms, face.cm, this._cellCm, this._gridPitch),
+        handleSides: openingWindowHandleSides(o, space.rooms, face.cm),
         length: o.rlen,
         angle: o.angle,
         amount: amt,
@@ -17211,19 +17211,17 @@ export class HouseplanCard extends LitElement {
         sensorActive: active,
         sensorDriven: !staticOnly && !!o.contact,
         swingDepth: openingSwingDepth(o, openingWallIndex),
-        cellCm: this._cellCm,
-        gridPitch: this._gridPitch,
         face,
       };
       const { half, outlineHalf, hitHalf } = openingVisibleMetrics(visibleSpec);
-      const outlinePad = (50 * viewCoordinateBasis(this._curSpaceCfg).canonicalToScene);
-      const hitPad = (60 * viewCoordinateBasis(this._curSpaceCfg).canonicalToScene);
+      const outlinePad = 50;
+      const hitPad = 60;
       return svg`<g class="opening" data-hp="opening" data-id="${o.id}" data-kind="${o.type}"
         transform="translate(${o.rx} ${o.ry}) rotate(${o.angle})">
         ${renderOpeningVisibleGeometry(visibleSpec)}
         <rect class="op-outline" x="${-half - outlinePad}" y="${-outlineHalf}"
           width="${o.rlen + outlinePad * 2}" height="${outlineHalf * 2}"
-          rx="${(30 * viewCoordinateBasis(this._curSpaceCfg).canonicalToScene)}"></rect>
+          rx="${30}"></rect>
         ${interactive ? svg`<rect class="op-hit" x="${-half - hitPad}" y="${-hitHalf}"
           width="${o.rlen + hitPad * 2}" height="${hitHalf * 2}"
           @click=${(e: MouseEvent) => this._opClick(e, o)}
@@ -17264,7 +17262,7 @@ export class HouseplanCard extends LitElement {
         angle: o.angle,
         flipV: !!o.flip_v,
         gateFace,
-      }, this._cellCm)[0];
+      })[0];
       const isoPlacement = isoPlacements?.get(String(o.id));
       const point = isoPlacement
         ? isoPlacement.visualScene

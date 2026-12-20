@@ -1,3 +1,4 @@
+import { RENDER_UNITS_PER_CM, renderLengthFromCm } from './physical-coordinates';
 /**
  * Canonical Glow transport, source projection and SVG field shared by the
  * full plan and the opt-in static space card (#374).
@@ -251,8 +252,6 @@ export function resolveGlowCandidates(input: {
   defaultColor: string;
   paletteAlpha: number;
   defaultRadiusUnits: number;
-  cellCm: number;
-  gridPitch: number;
   position: (device: DevItem) => { x: number; y: number };
 }): GlowCandidate[] {
   // #375: pass the array as-is — RESOLVED_LIGHT_CACHE is keyed by the array's
@@ -281,7 +280,7 @@ export function resolveGlowCandidates(input: {
     );
     const ownCm = Number(device.marker?.glow_radius_cm);
     const radius = Number.isFinite(ownCm) && ownCm > 0
-      ? (ownCm / input.cellCm) * input.gridPitch
+      ? renderLengthFromCm(ownCm)
       : input.defaultRadiusUnits;
     result.push({
       key: `${input.spaceId}|${device.id}`,
@@ -314,23 +313,21 @@ export function resolveLightBarrierRevision(input: {
   rawSpaceConfig: unknown;
   space: SpaceModel;
   openings: readonly GeometryOpeningProjection[];
-  cellCm: number;
-  gridPitch: number;
   openingAmount: (opening: GeometryOpeningProjection) => number;
   openingIntervals?: (opening: GeometryOpeningProjection) => readonly OpeningInterval[];
   /** #850: the architectural fingerprint the caller remembers for this raw config and scale. */
   geometryFingerprint?: string;
 }): LightBarrierRevision {
   const geometryFingerprint = input.geometryFingerprint ?? lightGeometryFingerprint(
-    input.rawSpaceConfig, input.space.viewBasis?.sceneUnitsPerCm ?? input.gridPitch / input.cellCm,
+    input.rawSpaceConfig, RENDER_UNITS_PER_CM,
   );
   const polygons = input.space.rooms.flatMap((room) => {
     const poly = roomPoly(room);
     return poly ? [{ room, poly }] : [];
   });
   const probe = Math.max(
-    (10 / input.cellCm) * input.gridPitch,
-    input.gridPitch * 0.5,
+    renderLengthFromCm(10),
+    renderLengthFromCm(.5),
   );
   const onFloor = (point: number[]): boolean =>
     polygons.some(({ poly }) => pointInPolygon(point, poly));
@@ -391,8 +388,6 @@ export function buildLightBarrierScene(input: {
   walls: readonly WallEntry[];
   zeroWalls: LightZeroWalls;
   wallKeyPitch: number;
-  cellCm: number;
-  gridPitch: number;
   coordScale: number;
   sharedWallGeometry?: SharedWallGeometry | null;
   physicalBodies: (partitionCuts: PartitionOpeningCut[], cacheKey: string) => number[][][];
@@ -406,7 +401,7 @@ export function buildLightBarrierScene(input: {
   const windowIndex = hasWindows || revision.passageStates.some(state => state.closedDoor)
     ? input.sharedWallGeometry?.openingIndex || openingWallIndex(
     input.space.rooms, [...input.walls], input.zeroWalls.contour,
-    input.wallKeyPitch, (input.gridPitch / input.cellCm), input.coordScale,
+    input.wallKeyPitch, RENDER_UNITS_PER_CM, input.coordScale,
   ) : null;
   const openStates = revision.passageStates
     .filter(({ amount }) => amount > 0)
@@ -429,7 +424,7 @@ export function buildLightBarrierScene(input: {
     [...input.walls],
     input.zeroWalls.contour,
     input.wallKeyPitch,
-    (input.gridPitch / input.cellCm),
+    RENDER_UNITS_PER_CM,
     input.coordScale,
   );
   for (const opening of roomPassages) {
@@ -464,7 +459,7 @@ export function buildLightBarrierScene(input: {
         input.zeroWalls.contour,
         roomPassages,
         input.wallKeyPitch,
-        (input.gridPitch / input.cellCm),
+        RENDER_UNITS_PER_CM,
         input.coordScale,
         opaqueBodies,
       )
@@ -500,7 +495,7 @@ export function buildLightBarrierScene(input: {
   } else {
     for (const body of opaqueBodies) occluders.push(...polygonSegments(body));
   }
-  const eps = input.gridPitch * 0.02;
+  const eps = renderLengthFromCm(.02);
   for (const { poly } of revision.polygons) {
     const segments = outlineCuts.length
       ? outlineWithout(poly, outlineCuts, eps)

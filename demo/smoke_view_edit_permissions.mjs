@@ -1,5 +1,6 @@
 // #844: real entry/footer/runtime, a cold bundle and the actual HA transport
 // boundary. Only HA responses and network timing are substituted.
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 import { readFileSync } from 'node:fs';
 import { waitForUiKitPaint } from './helpers/ui-kit-paint.mjs';
 import { launchColdView, checkAll, finish, requirePinnedBrowser } from './serve.mjs';
@@ -22,7 +23,11 @@ async function fixture({ admin = false, writer = false, kiosk = false, touch = f
   await f.page.evaluate(() => window.__hpTest.waitForWrites());
   f.editorRequests = 0;
   f.page.on('request', request => { if (isEditor(request.url())) f.editorRequests++; });
-  f.id = await f.page.evaluate(async ({ admin, writer, kiosk, showNames }) => {
+  const stored = await f.page.evaluate(() => ({
+    config: window.__card._serverCfg, layout: window.__card._layout,
+  }));
+  const current = projectViewPlanPair(stored.config, stored.layout);
+  f.id = await f.page.evaluate(async ({ admin, writer, kiosk, showNames, current }) => {
     const c = window.__card, original = c.hass;
     window.__844Writer = writer; window.__844Writes = []; window.__844MoreInfo = [];
     c.addEventListener('hass-more-info', event => window.__844MoreInfo.push(event.detail.entityId));
@@ -40,8 +45,8 @@ async function fixture({ admin = false, writer = false, kiosk = false, touch = f
     const device = c._devices.find(d => !d.virtual && d.primary && !d.primary.startsWith('light.')
       && !d.tapAction && !d.marker?.controls?.length);
     if (!device) throw new Error('missing device fixture');
-    const next = { ...c._serverCfg,
-      spaces: c._serverCfg.spaces.map(s => ({ ...s, settings: { ...s.settings, show_names: showNames } })),
+    const next = { ...current.config,
+      spaces: current.config.spaces.map(s => ({ ...s, settings: { ...s.settings, show_names: showNames } })),
       settings: { ...c._serverCfg.settings,
         known_devices: c._devices.filter(d => !d.marker && !d.virtual).map(d => d.id).sort(),
         new_device_ids: [device.id] } };
@@ -49,19 +54,21 @@ async function fixture({ admin = false, writer = false, kiosk = false, touch = f
     await window.__hpTest.setServerConfig(next);
     await window.__hpTest.waitForWrites();
     window.__844DeviceId = device.id;
+    let layout = current.layout;
     if (showNames) {
       // Keep the label clear of the independently draggable Room settings
       // button at the centroid. Otherwise this permission test drags the gear.
       const room = next.spaces.find(s => s.id === c._space).rooms.find(r => r.name && r.area);
       const xs = room.poly.map(p => p[0]), ys = room.poly.map(p => p[1]);
-      await window.__hpTest.setLayout({ ...c._layout, [`rl_${room.id}`]: { s: c._space,
+      layout = { ...layout, [`rl_${room.id}`]: { s: c._space,
         x: Math.min(...xs) + (Math.max(...xs) - Math.min(...xs)) / 4,
-        y: Math.min(...ys) + (Math.max(...ys) - Math.min(...ys)) / 4 } });
+        y: Math.min(...ys) + (Math.max(...ys) - Math.min(...ys)) / 4 } };
     }
+    await window.__hpTest.setLayout(layout);
     window.__844Writes = [];
     c.requestUpdate(); await c.updateComplete;
     return device.id;
-  }, { admin, writer, kiosk, showNames });
+  }, { admin, writer, kiosk, showNames, current });
   return f;
 }
 

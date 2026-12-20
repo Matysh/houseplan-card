@@ -49,14 +49,15 @@ try{
     c.setConfig({...c._config,icon_size:4});
     await window.__hpTest.setServerConfig(cfg=>{
       const space=cfg.spaces.find(s=>s.id==='f1');
-      cfg.spaces=[{id:'f1',title:'Device contact resize',view_box:[0,0,1,1],cell_cm:5,
-        partitions:parts,rooms:[{id:'test-area',name:'',poly:[[.05,.07],[.95,.07],[.95,.94],[.05,.94]]}],
+      cfg.spaces=[{id:'f1',title:'Device contact resize',view_box:[0,0,5,5],coordinate_version:1,cell_cm:1,
+        partitions:parts.map(part=>({...part,a:part.a.map(n=>n*5),b:part.b.map(n=>n*5)})),
+        rooms:[{id:'test-area',name:'',poly:[[.25,.35],[4.75,.35],[4.75,4.7],[.25,4.7]]}],
         settings:{...space.settings,show_names:false,show_borders:true,fill_mode:'custom',custom_fill:{c:'#e6f4f9',a:.7}}}];
       cfg.settings={...cfg.settings,bg_mode:'static',volumetric_view:false};
       cfg.markers=markers;
       return cfg;
     });
-    await window.__hpTest.setLayout(Object.fromEntries(markers.map(({id},i)=>[id,{s:'f1',x:.10+(i%6)*.14,y:i<6?.10:i<12?.88:.52}])));
+    await window.__hpTest.setLayout(Object.fromEntries(markers.map(({id},i)=>[id,{s:'f1',x:(.10+(i%6)*.14)*5,y:i<6?.5:i<12?4.4:2.6}])));
     await window.__hpTest.setMode('view');
   },{parts:contactResizePartitions,markers});
   await page.waitForFunction(n=>window.__card._deviceContacts?.scene?.shapes.size===n,markers.length);

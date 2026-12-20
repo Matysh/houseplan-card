@@ -133,7 +133,7 @@ const out = await page.evaluate(async () => {
   const flippedWindow = basis('iso-flipped-window');
   const centredGate = basis('iso-centred-gate');
   const flippedGate = basis('iso-flipped-gate');
-  const wallAxisY = 0.12 * 1000;
+  const wallAxisY = 0.12 * 5 * 1000;
   const samePoint = (a, b) => !!a && !!b
     && Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6;
   const leavesUseSelectedFace = (opening) => !!opening
@@ -206,7 +206,7 @@ const out = await page.evaluate(async () => {
     if (node.matches('.roomlabel')) {
       const camera=card._plan3dHost?.viewport.painted?.camera;
       const [x,z,height]=node.dataset.hpWorld.split(',').map(Number);
-      if (!camera || Math.abs(height*card._cellCm/card._gridPitch-30)>1e-6) return false;
+      if (!camera || Math.abs(height/card._gridPitch-30)>1e-6) return false;
       const p=camera.position.clone().set(x,height,z).project(camera);
       return Math.hypot(parseFloat(node.style.getPropertyValue('--hp-free-x'))-(p.x+1)*50,
         parseFloat(node.style.getPropertyValue('--hp-free-y'))-(1-p.y)*50)<.01

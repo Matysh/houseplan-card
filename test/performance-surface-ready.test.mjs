@@ -88,10 +88,10 @@ test('#1570 native 3D readiness rejects an empty or wrong-projection canvas',()=
 });
 
 test('#1474 golden overlay placement requires the wall-cut lift and rejects shifted anchors',()=>{
-  const visual = `24.5,${31.25 - (140 / 5) * (1000 / 240) * Math.sin(50 * Math.PI / 180)}`;
+  const visual = `24.5,${31.25 - 140 * (1000 / 240) * Math.sin(50 * Math.PI / 180)}`;
   const attrs=new Map([['data-hp-iso-floor','24.5,31.25'],['data-hp-iso-visual',visual],['data-hp-iso-nudged','false']]);
   let enabled='true',nodes=[{getAttribute:name=>attrs.get(name)??null}];
-  const card={_gridPitch:1000/240,_cellCm:5,renderRoot:{querySelector:()=>({getAttribute:()=>enabled}),querySelectorAll:()=>nodes}};
+  const card={_gridPitch:1000/240,renderRoot:{querySelector:()=>({getAttribute:()=>enabled}),querySelectorAll:()=>nodes}};
   const injected=new Function(`return (${raisedIsoOverlaysReady.toString()});`)();
   assert.equal(injected(card),true);
   attrs.set('data-hp-iso-visual',`24.5,${31.25-84*Math.sin(20*Math.PI/180)}`);

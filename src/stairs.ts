@@ -1,6 +1,7 @@
+import { planLengthToCm, renderLengthFromCm } from './physical-coordinates';
 import { difference, type Geom } from 'polyclip-ts';
 import { geometryArea } from './physical-geometry';
-import { CANVAS_LIMIT, GRID_N, NORM_W } from './canvas-constants';
+import { CANVAS_LIMIT, NORM_W } from './canvas-constants';
 import { safeStoredColor } from './color';
 
 export const STAIR_TREAD_CM = 30;
@@ -8,20 +9,8 @@ export const STAIR_TREAD_CM = 30;
 export const STAIR_STROKE_CM = 3.6;
 export const MAX_STAIRS_PER_SPACE = 250;
 
-const STAIR_REFERENCE_CELL_CM = 5;
-const STAIR_REFERENCE_GRID_PITCH = NORM_W / GRID_N;
-
-/** Physical stair line weight expressed in the current plan coordinate system. */
-export function stairStrokeUnits(
-  cellCm: unknown,
-  gridPitch: unknown = STAIR_REFERENCE_GRID_PITCH,
-): number {
-  const rawCell = Number(cellCm);
-  const cell = Number.isFinite(rawCell) && rawCell > 0 ? rawCell : STAIR_REFERENCE_CELL_CM;
-  const rawPitch = Number(gridPitch);
-  const pitch = Number.isFinite(rawPitch) && rawPitch > 0
-    ? rawPitch : STAIR_REFERENCE_GRID_PITCH;
-  return (STAIR_STROKE_CM / cell) * pitch;
+export function stairStrokeUnits(): number {
+  return renderLengthFromCm(STAIR_STROKE_CM);
 }
 
 /** Physical stair line weight on paper, in millimetres, at a 1:N scale. */
@@ -128,10 +117,10 @@ type CachedRenderGeometry = {
  */
 const RENDER_GEOMETRY_CACHE = new WeakMap<object, CachedRenderGeometry>();
 
-function renderFingerprint(stair: Stair, planSpanCm: number, scale: number): string {
+function renderFingerprint(stair: Stair, scale: number): string {
   return stair.kind === 'straight'
-    ? `${planSpanCm}|${scale}|${stair.kind}|${stair.x}|${stair.y}|${stair.angle}|${stair.direction}|${stair.length}|${stair.width}`
-    : `${planSpanCm}|${scale}|${stair.kind}|${stair.x}|${stair.y}|${stair.angle}|${stair.direction}|${stair.radius}`;
+    ? `${scale}|${stair.kind}|${stair.x}|${stair.y}|${stair.angle}|${stair.direction}|${stair.length}|${stair.width}`
+    : `${scale}|${stair.kind}|${stair.x}|${stair.y}|${stair.angle}|${stair.direction}|${stair.radius}`;
 }
 
 const finite = (value: unknown): number | null => {
@@ -176,8 +165,6 @@ export function stairVisualFields(style: StairVisualStyle): StairVisualFields {
 
 export function stairStyleVars(
   stair: Stair,
-  cellCm: unknown,
-  gridPitch: unknown,
   fallback: Pick<StairVisualStyle, 'color' | 'opacity'> = DEFAULT_STAIR_VISUAL_STYLE,
 ): string {
   const style = stairVisualStyle(stair, fallback);
@@ -186,7 +173,7 @@ export function stairStyleVars(
     + `--hp-stair-fill:${painted?.['stair.tread'] ? finishes?.tread : style.fillColor};--hp-stair-fill-opacity:${painted?.['stair.tread'] ? 1 : style.fillOpacity};`
     + (painted?.['stair.frame'] ? `--hp-stair-frame:${finishes?.frame};` : '')
     + (painted?.['stair.riser'] ? `--hp-stair-riser:${finishes?.riser};` : '')
-    + `--hp-stair-stroke:${stairStrokeUnits(cellCm, gridPitch)}`;
+    + `--hp-stair-stroke:${stairStrokeUnits()}`;
 }
 
 /** Number of equal intervals whose physical size is closest to 30 cm. */
@@ -289,12 +276,12 @@ const arrowHead = (
 };
 
 export function stairRenderGeometry(
-  stair: Stair, cellCm: number, scale = NORM_W,
+  stair: Stair, scale = NORM_W,
 ): StairRenderGeometry {
   const center: [number, number] = [stair.x * scale, stair.y * scale];
   const outline = stairOutline(stair, scale);
   if (stair.kind === 'straight') {
-    const count = stairIntervalCount(stair.length * cellCm * GRID_N);
+    const count = stairIntervalCount(planLengthToCm(stair.length));
     const startHalfWidth = stair.width * (stair.direction === 'forward' ? 0.4 : 0.5);
     const endHalfWidth = stair.width * (stair.direction === 'forward' ? 0.5 : 0.4);
     const startX = -stair.length / 2;
@@ -334,7 +321,7 @@ export function stairRenderGeometry(
 
   const travelRadius = stair.radius * 2 / 3;
   const circumference = Math.PI * 2 * travelRadius;
-  const count = stairIntervalCount(circumference * cellCm * GRID_N);
+  const count = stairIntervalCount(planLengthToCm(circumference));
   const sign = stair.direction === 'clockwise' ? 1 : -1;
   const treads: StairLine[] = [];
   for (let index = 0; index < count; index++) {
@@ -362,12 +349,12 @@ export function stairRenderGeometry(
 }
 
 export function cachedStairRenderGeometry(
-  stair: Stair, cellCm: number, scale = NORM_W,
+  stair: Stair, scale = NORM_W,
 ): StairRenderGeometry {
-  const fingerprint = renderFingerprint(stair, cellCm * GRID_N, scale);
+  const fingerprint = renderFingerprint(stair, scale);
   const cached = RENDER_GEOMETRY_CACHE.get(stair);
   if (cached?.fingerprint === fingerprint) return cached.geometry;
-  const geometry = stairRenderGeometry(stair, cellCm, scale);
+  const geometry = stairRenderGeometry(stair, scale);
   RENDER_GEOMETRY_CACHE.set(stair, { fingerprint, geometry });
   return geometry;
 }

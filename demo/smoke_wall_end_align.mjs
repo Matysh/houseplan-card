@@ -98,7 +98,7 @@ const preview = await page.evaluate(([d]) => {
     dimensions: [...root.querySelectorAll('[data-hp="wall-side-dimension"]')]
       .filter(el=>el.dataset.carrier.startsWith('partition:__hp_dimension_draft'))
       .map(el=>({cm:Number(el.dataset.lengthCm),from:JSON.parse(el.dataset.from),to:JSON.parse(el.dataset.to),source:el.dataset.source})),
-    axisCm:Math.hypot(card._cursorPt[0]-anchor[0],card._cursorPt[1]-anchor[1])*card._cellCm/card._gridPitch,
+    axisCm:Math.hypot(card._cursorPt[0]-anchor[0],card._cursorPt[1]-anchor[1])/card._gridPitch,
     depth:card._drawWallCm,
   };
 }, [hover]);

@@ -5,7 +5,7 @@ import { repeat } from 'lit/directives/repeat.js';
 import { roomPoly } from './logic';
 import { contentFingerprint } from './visual-continuity';
 import { turnPoint } from './view-frame';
-import { legacyViewCoordinateBasis } from './view-coordinate-basis';
+import { CANONICAL_VIEW_BASIS } from './view-coordinate-basis';
 import { columnBody, partitionBody } from './physical-geometry';
 import type { I18nKey } from './i18n';
 import type { PlanHost } from './plan-host';
@@ -77,7 +77,7 @@ export class RoofWindowRuntime {
   private floor(room: RoomCfg, space: SpaceModel): number[][] {
     return this.host._innerRoomContour(space, room.id || '') ?? roomPoly(room) ?? [];
   }
-  private masonryBodies(space: SpaceModel, unitsPerCm = space.viewBasis?.sceneUnitsPerCm ?? RENDER_UNITS_PER_CM): number[][][] {
+  private masonryBodies(space: SpaceModel, unitsPerCm = RENDER_UNITS_PER_CM): number[][][] {
     if (this.masonry?.space === space && this.masonry.unitsPerCm === unitsPerCm)
       return this.masonry.bodies;
     // An ordinary opening in a wall is not a skylight placement surface.
@@ -126,7 +126,7 @@ export class RoofWindowRuntime {
       contentFingerprint(window) !== contentFingerprint(previous.get(window.id)));
     if (!changed.length) return true;
     if (!space) return false;
-    const unitsPerCm = space.viewBasis?.sceneUnitsPerCm ?? RENDER_UNITS_PER_CM;
+    const unitsPerCm = RENDER_UNITS_PER_CM;
     const cmPerCanvas = 1000 / unitsPerCm;
     const masonry = this.masonryBodies(space, unitsPerCm);
     const allowedSize = (span: number) => span * cmPerCanvas >= MIN_SIZE_CM - 1e-9
@@ -335,7 +335,7 @@ export class RoofWindowRuntime {
     const input = this.canSelect;
     const color = invalid ? '#d77d26' : selected || preview ? 'var(--primary-color, #039be5)' : 'var(--hp-roof-ink, #6c858e)';
     // Match the ordinary window leaf's 3 grid-visual units, including zoom.
-    const sw = (15 * legacyViewCoordinateBasis(this.host._cellCm).canonicalToScene), pad=6/screenScale, handle=3.5/screenScale;
+    const sw = (15 * CANONICAL_VIEW_BASIS.canonicalToScene), pad=6/screenScale, handle=3.5/screenScale;
     const rails=`M ${-width/2} ${-height/2} H ${width/2} M ${-width/2} ${height/2} H ${width/2}`;
     const events = (mode: DragMode) => (e: PointerEvent) => this.down(e,w,mode);
     return svg`<g data-hp="roof-window" data-id=${w.id} data-room=${w.room_id} data-appearance="blue-rails"
@@ -379,7 +379,7 @@ export class RoofWindowRuntime {
     // A shared HTML camera keeps glazing aligned during live pan/zoom. Its
     // backdrop includes both SVG furniture and HTML devices, without cloning
     // their content or intercepting their actions. Editor hit targets stay SVG.
-    const rail = (15 * legacyViewCoordinateBasis(this.host._cellCm).canonicalToScene) / view.w * 100;
+    const rail = (15 * CANONICAL_VIEW_BASIS.canonicalToScene) / view.w * 100;
     const center = (w: RoofWindow) => turnPoint([w.x*1000,w.y*1000], this.host._rotation);
     return html`<div class="roof-glazing-layer" data-hp-live-layer="camera" aria-hidden="true"
       style="--hp-roof-ink:${ink};--hp-roof-rail:${rail}cqw">

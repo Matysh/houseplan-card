@@ -1,3 +1,4 @@
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ForegroundCut } from '../test-build/plan-3d-cutaway.js';
@@ -302,12 +303,13 @@ test('#1777 2nd floor stairs: the taller wall spans the offset T and the adjacen
   const {createIsoStructuralSource}=await import('../test-build/iso-scene-geometry.js');
   const {GRID_PITCH}=await import('../test-build/canvas-constants.js');
   const {union}=await import('polyclip-ts');
-  const rawSpace=config.spaces.find(s=>s.title==='2nd floor');
+  const canonical=projectViewPlanPair(config, {}).config;
+  const rawSpace=canonical.spaces.find(s=>s.title==='2nd floor');
   const returnId='lab_object_2092';
   rawSpace.plan_graph.edges.find(w=>w.id===returnId).props={height_cm:200};
-  const space=spaceModels(config).find(s=>s.id===rawSpace.id);
+  const space=spaceModels(canonical).find(s=>s.id===rawSpace.id);
   const scene=createIsoStructuralSource({space,rawSpace,walls:rawSpace.walls, openCuts:[],openings:[],
-    partitionCuts:()=>[],roomOpenings:()=>[],onBuild:()=>{},cellCm:1 / space.viewBasis.canonicalToScene,gridPitch:GRID_PITCH,
+    partitionCuts:()=>[],roomOpenings:()=>[],onBuild:()=>{},gridPitch:GRID_PITCH,
     wallKeyPitch:1,coordinateScale:1000}).build();
   const cut=new ForegroundCut(scene.cutaway,[],'nearest');
   const wall=id=>cut.walls.get('wall:lab_object_'+id);

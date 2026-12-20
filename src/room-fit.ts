@@ -3,18 +3,18 @@ import type { CameraState, CameraViewBox } from './viewport-transition';
 import type { RoomCfg, SpaceModel, WallEntry } from './types';
 import { roomPoly } from './logic';
 import { roomWallProfile, outsetContour, type MultiWallNodeMap } from './wall-thickness';
-import { legacyViewCoordinateBasis, PLAN_FLOOR_EDGE_RENDER } from './view-coordinate-basis';
+import { CANONICAL_VIEW_BASIS, PLAN_FLOOR_EDGE_RENDER } from './view-coordinate-basis';
 import { canonicalView, turnRect, type PlanRotation } from './view-frame';
 
 export function roomFitPlanBounds(input: {
   room: RoomCfg; space: SpaceModel; walls: WallEntry[]; openCuts: number[][];
   rawSpace?: { settings?: Record<string, unknown> };
   innerFloor(): number[][] | null; wallNodes?: MultiWallNodeMap | null;
-  borders: boolean; wallKeyPitch: number; cellCm: number; gridPitch: number;
+  borders: boolean; wallKeyPitch: number;
   coordinateScale: number; projection: 'flat' | 'iso'; rotation: PlanRotation; camera?: IsoCamera;
 }) {
-  const { room, space, walls, openCuts, borders, cellCm, rotation } = input;
-  const basis = space.viewBasis ?? legacyViewCoordinateBasis(cellCm);
+  const { room, space, walls, openCuts, borders, rotation } = input;
+  const basis = CANONICAL_VIEW_BASIS;
   const projection = borders ? input.projection : 'flat';
   const own = roomPoly(room);
   if (!own || !room.id) return null;
@@ -22,7 +22,7 @@ export function roomFitPlanBounds(input: {
   let wall: number[][] = [];
   if (borders && walls.length) {
     const profile = roomWallProfile(space.rooms, room.id, walls, openCuts,
-      input.wallKeyPitch, (input.gridPitch / cellCm), input.coordinateScale);
+      input.wallKeyPitch, basis.sceneUnitsPerCm, input.coordinateScale);
     if (profile) wall = outsetContour(profile.poly, profile.offsets, input.wallNodes) || profile.poly;
   }
   const bounds = roomFitGeometryBounds({

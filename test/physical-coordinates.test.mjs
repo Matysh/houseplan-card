@@ -7,7 +7,7 @@ import {
   CM_PER_PLAN_UNIT, planLengthFromCm, planLengthToCm, renderLengthFromCm, renderLengthToCm,
   sourcePlanSpanCm, sourceRenderUnitsPerCm,
 } from '../test-build/physical-coordinates.js';
-import { spaceModels } from '../test-build/space-geometry.js';
+import { iconUnit, spaceModels } from '../test-build/space-geometry.js';
 import { decodePoint, decodeRational, encodePoint, mul, parseDecimal, toNumber } from '../test-build/plan-exact.js';
 import { projectGraphSpace, verifyGraphProjection } from '../test-build/plan-graph.js';
 
@@ -18,7 +18,7 @@ test('#1843: a versioned floor uses centimetres independently of UI units, step 
     for (const shadow of [{}, { cell_cm: 5 }, { cell_cm: 1 }]) {
       const floor = { id: 's', coordinate_version: 1, rooms: [], ...shadow };
       assert.equal(centimetresPerCell(floor), 1);
-      assert.equal(spaceModels({ spaces: [floor], settings })[0].viewBasis.canonicalToScene, 1);
+      assert.equal(iconUnit(spaceModels({ spaces: [floor], settings })[0]), renderLengthFromCm(1200));
     }
   }
 });

@@ -32,11 +32,11 @@ export type IsoWallBaseEntry = { key: string; value: WallPaintGeometry | null };
  * union is already exact; a room window never revokes a partition's body. */
 export function prepareIsoWallBase(input: {
   space: SpaceModel; walls: WallEntry[]; openCuts: number[][]; openings: readonly GeometryOpeningProjection[];
-  cellCm: number; gridPitch: number; wallKeyPitch: number; flatUnion: () => WallPaintGeometry | null;
+  gridPitch: number; wallKeyPitch: number; flatUnion: () => WallPaintGeometry | null;
   flatBodies: () => number[][][];
 }): WallPaintGeometry | null {
-  const { space, walls, openCuts, openings, cellCm, gridPitch, wallKeyPitch } = input;
-  const unitsPerCm = space.viewBasis?.sceneUnitsPerCm ?? gridPitch / cellCm;
+  const { space, walls, openCuts, openings, gridPitch, wallKeyPitch } = input;
+  const unitsPerCm = RENDER_UNITS_PER_CM;
   const windows = openings.filter(opening => opening.type === 'window');
   let base: WallPaintGeometry | null;
   if (!windows.length) base = input.flatUnion();
@@ -77,8 +77,7 @@ export async function prepareFloorGeometry(input: FloorGeometryInput, signal?: A
   const { raw, floorKey, cleanKey } = input;
   const space = spaceModels({ spaces: [raw] } as ServerConfig)[0];
   if (!space) throw new Error('floor-cache:missing-space');
-  const unitsPerCm = space.viewBasis?.sceneUnitsPerCm ?? RENDER_UNITS_PER_CM, gridPitch = GRID_PITCH, wallKeyPitch = GRID_STEP_N;
-  const cellCm = gridPitch / unitsPerCm; // Legacy presentation API bridge.
+  const unitsPerCm = RENDER_UNITS_PER_CM, gridPitch = GRID_PITCH, wallKeyPitch = GRID_STEP_N;
   const walls = raw.walls || [], zero = resolveZeroWalls(raw, space, NORM_W, gridPitch * .02);
   const openCuts = zero.contour, openings = geometryOpenings(raw, space, unitsPerCm, NORM_W);
   const partitionCuts = geometryPartitionOpeningCuts(openings);
@@ -126,15 +125,15 @@ export async function prepareFloorGeometry(input: FloorGeometryInput, signal?: A
     signal?.throwIfAborted();
     const source = iso.createIsoStructuralSource({ rawSpace:raw, space, walls, openCuts, openings,
       partitionCuts: () => partitionCuts, roomOpenings: () => roomOpenings,
-      cellCm, gridPitch, wallKeyPitch, coordinateScale: NORM_W, onBuild: () => {} });
+      gridPitch, wallKeyPitch, coordinateScale: NORM_W, onBuild: () => {} });
     const cache = new Map();
     for (const rotation of [0, 90, 180, 270] as const)
-      iso.resolveIsoScene({ source, cache, cellCm, liveFrame: { x: 0, y: 0, w: NORM_W, h: NORM_W }, rotation });
+      iso.resolveIsoScene({ source, cache, liveFrame: { x: 0, y: 0, w: NORM_W, h: NORM_W }, rotation });
     const snapshot = iso.captureIsoCache(cache.get(source.key));
     if (!snapshot) throw new Error('floor-cache:missing-iso-physical');
     frame.iso = { key: source.key, value: snapshot, wallBase: {
       key: united.key, value: prepareIsoWallBase({ space, walls, openCuts, openings,
-        cellCm, gridPitch, wallKeyPitch, flatUnion: () => value, flatBodies: () => parts.all }),
+        gridPitch, wallKeyPitch, flatUnion: () => value, flatBodies: () => parts.all }),
     } };
     frame.work.isoStructural = 1;
     frame.work.isoWallBase = Number(openings.some(opening => opening.type === 'window'));
@@ -147,7 +146,7 @@ export function restoreFloorGeometrySemantics(frame: FloorGeometryFrame, raw: Fl
   const space = spaceModels({ spaces: [raw] } as ServerConfig)[0];
   if (frame.partsSemantic) restoreDirectParts(frame.bodies.all, frame.partsSemantic);
   if (frame.directSemantic && frame.union.value?.roomGeom)
-    restoreDirectGeometry(frame.union.value.roomGeom, frame.directSemantic, wallGraphSource(space.rooms), (space.viewBasis?.sceneUnitsPerCm ?? RENDER_UNITS_PER_CM));
+    restoreDirectGeometry(frame.union.value.roomGeom, frame.directSemantic, wallGraphSource(space.rooms), RENDER_UNITS_PER_CM);
 }
 
 /** Fail closed before hydrating caches. More detailed numerical validity is
@@ -166,7 +165,7 @@ export function isFloorGeometryFrame(value: unknown, input: FloorGeometryInput):
   // those readers enter the expensive canonical miss path on the main thread.
   const space = spaceModels({ spaces: [input.raw] } as ServerConfig)[0];
   if (!space) return false;
-  const unitsPerCm = space.viewBasis?.sceneUnitsPerCm ?? RENDER_UNITS_PER_CM;
+  const unitsPerCm = RENDER_UNITS_PER_CM;
   const cuts = resolveZeroWalls(input.raw, space, NORM_W, GRID_PITCH * .02).contour;
   const openings = geometryOpenings(input.raw, space, unitsPerCm, NORM_W);
   const indexKey = openingWallIndexKey(space.id, space.rooms, input.raw.walls || [], cuts, [GRID_STEP_N, unitsPerCm]);

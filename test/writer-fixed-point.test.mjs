@@ -1,3 +1,4 @@
+import { sourceRenderUnitsPerCm } from '../test-build/physical-coordinates.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -46,7 +47,7 @@ const finish = (config, seedIds) => {
     raw, model, geometryOpenCuts(raw, model), seedIds,
     {
       pitch: GRID_STEP_N,
-      unitsPerCm: model.viewBasis.sceneUnitsPerCm,
+      unitsPerCm: sourceRenderUnitsPerCm(raw),
       coordScale: NORM_W,
     },
   );

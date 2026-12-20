@@ -6,7 +6,7 @@ import { ENTRY_BUILD_FINGERPRINT } from './editor-runtime-loader';
 import { physicalSpaceRecord, PHYSICAL_PRESENTATION_FIELDS } from './structural-space-record';
 
 export const FLOOR_CACHE_FORMAT = 1;
-export const FLOOR_CACHE_ALGORITHM = 2;
+export const FLOOR_CACHE_ALGORITHM = 3;
 
 /** A versioned floor emits the same preview identity with or without the wire shadow. */
 export function cacheSpaceCoordinates(record: unknown): unknown {

@@ -20,7 +20,7 @@ const snapshot=()=>page.evaluate(()=>{
       const xy=[parseFloat(label.style.getPropertyValue('--hp-free-x')),parseFloat(label.style.getPropertyValue('--hp-free-y'))];
       const error=point ? Math.hypot(xy[0]-(point.x+1)*50,xy[1]-(1-point.y)*50):Infinity;
       return {error,xy,width:names?.offsetWidth??0,worldPlane:label.style.getPropertyValue('--hp-room-world-plane'),
-        heightCm:height*card._cellCm/card._gridPitch, ink:names?.hasAttribute('data-hp-caption-ink'),
+        heightCm:height/card._gridPitch, ink:names?.hasAttribute('data-hp-caption-ink'),
         opacity:names?getComputedStyle(names).opacity:null};
     }),builds:card._isoStructuralBuildCount,lightMaskVersion:world?.light.masks.version,
     wallLights:world?.structure.children.slice(1).some(mesh=>[mesh.material].flat()

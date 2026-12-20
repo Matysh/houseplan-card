@@ -53,7 +53,7 @@ export async function authorContactResizePositions(sample, walls, space) {
     const measured = sample[id];
     const [, x, y] = contactResizeSeeds.find(seed => seed[0] === id);
     if (!measured) throw Error('Unmeasured marker: '+id);
-    return {...measured,x,y};
+    return {...measured,x:x*5,y:y*5};
   };
   const nearest = (marker,candidates) => candidates.sort((a,b)=>
     Math.hypot(a.x-marker.x,a.y-marker.y)-Math.hypot(b.x-marker.x,b.y-marker.y))[0];
@@ -62,7 +62,7 @@ export async function authorContactResizePositions(sample, walls, space) {
     const proposal = id === 'free-a' ? null : nearest(marker,
       ['corner','angle-a','elbow'].includes(id) ? contactAtCorner(marker,walls)
         : walls.flatMap(wall=>contactAtWall(marker,wall)));
-    if (id !== 'free-a' && (!proposal || Math.hypot(proposal.x-marker.x,proposal.y-marker.y)>70))
+    if (id !== 'free-a' && (!proposal || Math.hypot(proposal.x-marker.x,proposal.y-marker.y)>350))
       throw Error('Missing nearby wall support for '+id);
     authored.set(id,proposal ? {...marker,x:proposal.x,y:proposal.y} : marker);
   }

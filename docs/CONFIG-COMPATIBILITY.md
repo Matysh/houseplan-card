@@ -387,10 +387,13 @@ applies only to overlay strokes and belongs to the #1850 rendering follow-up.
 The exact graph stores fractional coordinates and exact host parameters;
 reprojection does not replace them with display-rounded values.
 
-Remaining format boundaries are intentional: pre-migration import and archive
-readers decode the source span; older read-only View projects into the source
-scene. #1850 owns the rendering, export appearance and cache remnants of that
-projection. #1851 owns old editor gesture, node and authoring adapters.
+Pre-migration import and archive readers decode their source span. When the
+panel or dashboard card reads an older plan, it converts a detached copy of
+the configuration and positions before building View models. The same geometry
+feeds Flat, 3D, cached View and PDF. This conversion keeps the accepted server
+pair and its revision as received, and requires no write permission. A floor of
+unknown coordinate version and its associated positions cannot enter View.
+Cache entries generated with older projections are invalidated.
 Radar setup and vacuum transforms still translate external coordinates, not
 editor settings. A versioned radar owner requires calibration metadata with
 exactly the fixed unit. A vacuum route without a known destination frame has
@@ -409,8 +412,8 @@ finding with its file, scope and rule.
 `scripts/coordinate-unit-exceptions.json` records exact counts and reasons for
 archived decoders and verification, external calibration, wire-shadow handling,
 and inherited presentation or authoring adapters that consume an adopted
-scene. `_cellCm` is tracked: it is fixed at 1 for v1, but can carry a
-historical value for older View. The physical-body editor port and roof-window
+scene. The guard still detects new uses of retired scale helpers. The View
+model uses the fixed centimetre frame. The physical-body editor port and roof-window
 getter carry tagged unit outputs so that permitting their definitions does not
 permit new uses of their results. Added and unused references fail the check
 unless the policy matches the precise named boundary.

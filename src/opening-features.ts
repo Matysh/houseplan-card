@@ -1,4 +1,4 @@
-import { planLengthToCm } from './physical-coordinates';
+import { planLengthToCm, renderLengthFromCm } from './physical-coordinates';
 /** Persisted opening features, shared by symbols, optics, dialogs and copy. No DOM or HA writes. */
 import type {
   MotionOpeningFeatures, OpeningCfg, OpeningLeaf, OpeningManualPosition,
@@ -166,10 +166,10 @@ export function resolvedOpeningAmount(opening: OpeningCfg, read: OpeningStateRea
 
 export function openingWindowHandleSides(
   opening: { type: string; rx: number; ry: number; angle: number },
-  rooms: readonly unknown[], wallCm: number, cellCm: number, gridPitch: number,
+  rooms: readonly unknown[], wallCm: number,
 ): readonly [boolean, boolean] {
   if (opening.type !== 'window') return [false, false];
-  const angle = opening.angle * Math.PI / 180, offset = wallCm / cellCm * gridPitch / 2 + gridPitch * .1;
+  const angle = opening.angle * Math.PI / 180, offset = renderLengthFromCm(wallCm / 2 + .1);
   return [-1, 1].map(sign => rooms.some(room => {
     const poly = roomPoly(room);
     return poly && pointInPolygon([opening.rx - Math.sin(angle) * offset * sign,

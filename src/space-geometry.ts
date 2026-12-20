@@ -3,7 +3,7 @@
  * are directly unit-tested. Shared by the static renderer (space-render.ts) and
  * mirror the full card's private math.
  */
-import { legacyViewCoordinateBasis, viewCoordinateBasis } from './view-coordinate-basis';
+import { renderLengthFromCm } from './physical-coordinates';
 import { declump, contentUrl } from './logic';
 import type { ServerConfig, SpaceModel, RoomCfg, DevItem } from './types';
 import { boxCorners, normalizeAngle } from './editors/decor/geometry';
@@ -139,7 +139,6 @@ export function spaceModels(cfg: ServerConfig | null): SpaceModel[] {
       id: s.id,
       ...(s.plan_graph ? { plan_graph: s.plan_graph } : {}),
       title: s.title,
-      viewBasis: viewCoordinateBasis(s),
       vb: [vb[0] * NORM_W, vb[1] * H, vb[2] * NORM_W, vb[3] * H],
       // the image's own placement — the centred default plus whatever the
       // backdrop frame has stored (plan_x/y, per-axis scale and angle)
@@ -507,21 +506,19 @@ export function spaceCenter(space: SpaceModel): Pt {
  * (DEV-2C947-03). What is out of the frame is out of the icon unit: one notion
  * of "the plan", not two.
  */
-export function iconUnit(space: SpaceModel): number {
+export const ICON_REFERENCE_SPAN_CM = 1200;
+
+export function iconContentSpan(space: SpaceModel): number {
   const items: ContentItem[] = [];
   for (const r of space.rooms || []) { const it = roomItem(r); if (it) items.push(it); }
-  // pad 0: this is a UNIT, not a viewport — the frame's 5 % breathing room has
-  // no business inflating the icons. Degenerate axes are still lifted off zero,
-  // which cannot matter here (FLOOR < NORM_W).
-  const b = contentFrame(items, { pad: 0 }).core;
-  // The minimum visual reference is 12 m in the working coordinate basis
-  // (#239). Older read-only projections supply their own output units.
-  const units = space.viewBasis ?? legacyViewCoordinateBasis(undefined);
-  const visualFloor = 1200 * units.sceneUnitsPerCm;
-  if (!b) return visualFloor;
-  return Math.max(visualFloor, Math.min(SANE_LIMIT, Math.max(b.w, b.h)));
+  // The frame's breathing room does not inflate icons.
+  const bounds = contentFrame(items, { pad: 0 }).core;
+  return bounds ? Math.min(SANE_LIMIT, Math.max(bounds.w, bounds.h)) : 0;
 }
 
+export function iconUnit(space: SpaceModel): number {
+  return Math.max(renderLengthFromCm(ICON_REFERENCE_SPAN_CM), iconContentSpan(space));
+}
 /**
  * `--icon-size` in cqw (docs/CANVAS.md §6) — the ONE expression both
  * renderers use.

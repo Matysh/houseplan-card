@@ -10,22 +10,22 @@ mkdirSync(output,{recursive:true});
 const {page,browser} = await startIsoPaintScene({width:1100,height:900,configureFixture(fixture){
   Object.assign(fixture,makeDeviceContactsFixture());
   const space=fixture.config.spaces[0];
-  space.cell_cm=5;space.view_box=[0,0,1,1];
-  space.rooms=[{id:'room',poly:[[.1,.1],[.9,.1],[.9,.9],[.1,.9]]}];
+  space.coordinate_version=1;space.cell_cm=1;space.view_box=[0,0,5,5];
+  space.rooms=[{id:'room',poly:[[.5,.5],[4.5,.5],[4.5,4.5],[.5,4.5]]}];
   space.walls=[];space.wall_segments=[];space.openings=[];space.decor=[];
   space.settings={...space.settings,wall_section_height_cm:140};
-  space.partitions=[{id:'low-wall',a:[.5,.25],b:[.5,.75],cm:20,height_cm:60},
-    {id:'full-wall',a:[.75,.25],b:[.75,.75],cm:20}];
+  space.partitions=[{id:'low-wall',a:[2.5,1.25],b:[2.5,3.75],cm:20,height_cm:60},
+    {id:'full-wall',a:[3.75,1.25],b:[3.75,3.75],cm:20}];
   fixture.config.settings={...fixture.config.settings,volumetric_view:true,filter_seeded:true,known_devices:[],new_device_ids:[]};
   fixture.config.markers=['probe','control'].map(id=>({id,binding:'virtual',space:space.id,icon:'mdi:star',
     display:'static_icon',size:2,height_cm:70,value_badge:{enabled:false}}));
   fixture.config.markers.push({id:'badge',binding:'virtual',space:space.id,icon:'mdi:thermometer',display:'badge',size:2,height_cm:70,
     value_badge:{enabled:true,position:'right',source:{kind:'entity_state',entity_id:'sensor.contact_reference'}}},
     {id:'value',binding:'entity:sensor.contact_reference',space:space.id,display:'value',size:2,height_cm:70,value_badge:{enabled:false}});
-  const support=20/5/2*(1000/240)+45*.64375;
-  fixture.layout={probe:{s:space.id,x:.5+support/1000,y:.5},control:{s:space.id,x:.75+support/1000,y:.5}};
-  fixture.layout.badge={s:space.id,x:.5+support/1000,y:.36};
-  fixture.layout.value={s:space.id,x:.5+support/1000,y:.65};
+  const support=20/2*(1000/240)+225*.64375;
+  fixture.layout={probe:{s:space.id,x:2.5+support/1000,y:2.5},control:{s:space.id,x:3.75+support/1000,y:2.5}};
+  fixture.layout.badge={s:space.id,x:2.5+support/1000,y:1.8};
+  fixture.layout.value={s:space.id,x:2.5+support/1000,y:3.25};
 }});
 const evidence=[];
 try {
@@ -36,7 +36,7 @@ try {
     const card=window.__isoPaint,layout=structuredClone(card._layout),request=card.hass.callWS;
     for(const id of ['badge','value']) {
       const marker=card._deviceContacts.reference(id);
-      layout[id].x=(500+20/5/2*(1000/240)-marker.box.left+marker.diameter*.009375)/1000;
+      layout[id].x=(2500+20/2*(1000/240)-marker.box.left+marker.diameter*.009375)/1000;
     }
     card.hass.callWS=async message=>message.type==='houseplan/layout/get' ? {layout,rev:card._layoutRev+1}:request(message);
     await card._loadFromServer();await card.updateComplete;

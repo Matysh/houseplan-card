@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { renderLengthFromCm } from '../test-build/physical-coordinates.js';
 import { resolveOpeningVisual } from '../test-build/opening-features.js';
 import {
   openingVisibleBounds,
@@ -10,7 +11,6 @@ import {
 const spec = (patch = {}) => ({
   type: 'door', length: 100, angle: 0, amount: 0,
   flipH: false, flipV: false, base: '#000', tone: '#000',
-  cellCm: 10, gridPitch: 20,
   face: { ox: 0, oy: 0, cm: 0, side: -1 },
   ...patch,
 });
@@ -75,23 +75,24 @@ test('#1207/#1024 door guides use the shared HA accent; leaves keep base in all 
 
 test('opening metrics expand hit and outline zones with a thick wall face', () => {
   assert.deepEqual(openingVisibleMetrics(spec()), {
-    half: 50, jambHalf: 2, gateDepth: 0, outlineHalf: 8, hitHalf: 10,
+    half: 50, jambHalf: 20, gateDepth: 0, outlineHalf: 80, hitHalf: 100,
   });
   assert.deepEqual(openingVisibleMetrics(spec({ face: { ox: 0, oy: 20, cm: 20, side: 1 } })), {
-    half: 50, jambHalf: 20, gateDepth: 0, outlineHalf: 24, hitHalf: 25,
+    half: 50, jambHalf: renderLengthFromCm(20) / 2, gateDepth: 0,
+    outlineHalf: renderLengthFromCm(20) / 2 + 40, hitHalf: 100,
   });
 });
 
-test('equivalent grid scales preserve visual padding without double-scaling physical jambs', () => {
+test('different opening lengths preserve visual padding without double-scaling physical jambs', () => {
   const reference = openingVisibleMetrics(spec({
-    length: 100, cellCm: 5, face: { ox: 0, oy: 0, cm: 20, side: 1 },
+    length: 100, face: { ox: 0, oy: 0, cm: 20, side: 1 },
   }));
   const detailed = openingVisibleMetrics(spec({
-    length: 500, cellCm: 1, face: { ox: 0, oy: 0, cm: 20, side: 1 },
+    length: 500, face: { ox: 0, oy: 0, cm: 20, side: 1 },
   }));
-  assert.equal(detailed.jambHalf, reference.jambHalf * 5);
-  assert.equal(detailed.outlineHalf, reference.outlineHalf * 5);
-  assert.equal(detailed.hitHalf, reference.hitHalf * 5);
+  assert.equal(detailed.jambHalf, reference.jambHalf);
+  assert.equal(detailed.outlineHalf, reference.outlineHalf);
+  assert.equal(detailed.hitHalf, reference.hitHalf);
 });
 
 test('shared renderer emits the expected visible symbol for every opening type', () => {

@@ -5,6 +5,7 @@ import { pdfCommandBounds, pdfSceneFits } from '../test-build/pdf/pdf-layout.js'
 import {
   dedupeOppositeDimensionEdges, dimensionEpsilonUnits, stableDimensionEdges,
 } from '../test-build/pdf/pdf-dimensions.js';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 import { makeLargeHouseFixture } from '../demo/fixtures/large-house.mjs';
 import { fixtureWallKey } from '../demo/fixtures/wall-key.mjs';
 import { floorMinusBodies, geometryArea, physicalBodyParts } from '../test-build/physical-geometry.js';
@@ -899,7 +900,7 @@ test('current 20-room large-house space builds from the visible geometry cache u
   // лестниц остаётся в общем large-house benchmark, чтобы этот узкий witness
   // не смешивал два независимых бюджета (#663).
   const fixture = makeLargeHouseFixture({ includeStairs: false });
-  const largeConfig = { ...fixture.config, model_version: 9 };
+  const { config: largeConfig, layout } = projectViewPlanPair({ ...fixture.config, model_version: 9 }, fixture.layout);
   const largeRaw = largeConfig.spaces[0];
   const largeSpace = spaceModels(largeConfig)[0];
   assert.equal(largeSpace.rooms.length, 20);
@@ -940,7 +941,7 @@ test('current 20-room large-house space builds from the visible geometry cache u
   let contourCacheReads = 0;
   let areaCacheReads = 0;
   buildPdfPage({
-    config: largeConfig, rawSpace: largeRaw, space: largeSpace, layout: fixture.layout,
+    config: largeConfig, rawSpace: largeRaw, space: largeSpace, layout,
     sharedWallGeometry,
     resolveInnerContour: (roomId) => {
       contourCacheReads++;

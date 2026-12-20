@@ -44,11 +44,10 @@ async function computeFloorJobImpl(job: FloorJob, signal?: AbortSignal): Promise
     if (bytes <= FLOOR_CACHE_MAX_PAYLOAD_BYTES) payload = { text, bytes, checksum: cacheTextChecksum(text) };
   } catch { /* oversized/unsupported persistent shape: memory only */ }
   const space = spaceModels({ spaces: [job.input.raw] } as ServerConfig)[0];
-  const unitsPerCm = space.viewBasis?.sceneUnitsPerCm ?? RENDER_UNITS_PER_CM;
-  const cellCm = GRID_PITCH / unitsPerCm;
+  const unitsPerCm = RENDER_UNITS_PER_CM;
   const light = job.light ? buildLightBarrierScene({ space, revision: job.light,
     walls: job.input.raw.walls || [], zeroWalls: resolveZeroWalls(job.input.raw, space, NORM_W, GRID_PITCH * .02),
-    wallKeyPitch: GRID_STEP_N, cellCm, gridPitch: GRID_PITCH, coordScale: NORM_W,
+    wallKeyPitch: GRID_STEP_N, coordScale: NORM_W,
     sharedWallGeometry: frame.union.value,
     physicalBodies: cuts => physicalBodyParts(space, unitsPerCm, GRID_PITCH * .0002, cuts).all,
   }) : undefined;

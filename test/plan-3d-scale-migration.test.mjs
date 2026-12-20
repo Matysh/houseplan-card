@@ -5,8 +5,9 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Mesh, Raycaster, Vector2 } from 'three';
 import { GRID_PITCH, NORM_W } from '../test-build/canvas-constants.js';
-import { gridVisualUnits } from '../test-build/grid-scale.js';
-import { clientToScenePoint, isoCameraFor, isoDisplayWallHeight, isoPerspectiveCamera, projectedFrame } from '../test-build/iso-projection.js';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
+import { RENDER_UNITS_PER_CM, renderLengthFromCm } from '../test-build/physical-coordinates.js';
+import { clientToScenePoint, isoCameraFor, isoWallSectionHeightCm, isoPerspectiveCamera, projectedFrame } from '../test-build/iso-projection.js';
 import { fitView, pointStrictlyInside } from '../test-build/logic.js';
 import { plan3dCamera, plan3dPointAtHeight, planWorldPoint } from '../test-build/plan-3d-camera.js';
 import { planPrismMesh } from '../test-build/plan-3d-mesh.js';
@@ -20,11 +21,12 @@ const sample = { west: [-85, -20], east: [75, 35] }; // cm
 const scenes = JSON.parse(readFileSync(new URL('./fixtures/plan-3d-scale-migration.json', import.meta.url), 'utf8'));
 
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-6, actual + ' != ' + expected);
-function observe([config, layout], yaw, zoom, reference) {
+function observe([source, positions], yaw, zoom, reference) {
+  const { config, layout } = projectViewPlanPair(source, positions);
   const [model] = spaceModels(config);
-  const cm = 1 / model.viewBasis.sceneUnitsPerCm;
+  const cm = 1 / RENDER_UNITS_PER_CM;
   const bounds = spaceFrame(model);
-  const height = gridVisualUnits(isoDisplayWallHeight(config.spaces[0]), 1 / model.viewBasis.canonicalToScene);
+  const height = renderLengthFromCm(isoWallSectionHeightCm(config.spaces[0]));
   const preset = yaw === null ? null : isoCameraFor(yaw);
   const frame = preset ? projectedFrame({ rect: bounds, wallHeight: height },
     isoPerspectiveCamera(preset, bounds, bounds, height)) : bounds;

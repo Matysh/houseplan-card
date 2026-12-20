@@ -6,7 +6,7 @@ import { createFixtureStore } from './srv/fixture-state.js';
 import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
 import { applyNodeMove, prepareNodeMove, structuralWallNodes } from '../test-build/wall-node-move.js';
 requirePinnedBrowser();
-const initial = commitWallSegmentModel({ spaces: [{ id: 'rotate-editor', title: 'Canonical editing', cell_cm: 5,
+const initial = commitWallSegmentModel({ spaces: [{ id: 'rotate-editor', title: 'Canonical editing', coordinate_version: 1, cell_cm: 1,
   view_box: [0,0,1,1], rooms: [{ id: 'room', name: 'Room', area: null,
     poly: [[.05,.05],[.95,.05],[.95,.95],[.35,.95],[.35,.6],[.05,.6]] }],
   partitions: [{ id: 'node-wall', a: [.2,.4], b: [.6,.4], cm: 25 },

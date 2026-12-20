@@ -87,7 +87,7 @@ try {
       const { canvas } = host, { camera } = host.viewport.painted;
       const ctx = canvas.getContext('2d');
       const read = (x, y, z) => {
-        const point = camera.position.clone().set(x,z,y).project(camera);
+        const point = camera.position.clone().set(x*2.54,z,y*2.54).project(camera);
         const px = Math.round((point.x+1)*canvas.width/2), py = Math.round((1-point.y)*canvas.height/2);
         const pixels = ctx.getImageData(px-1,py-1,3,3).data;
         return [0,1,2].map(channel => Array.from({length:9},(_,i)=>pixels[i*4+channel]).reduce((a,b)=>a+b)/9);
@@ -123,7 +123,7 @@ try {
       const light = host.presentation.world.lights[0];
       const path = light?.wallVisible?.map(data=>new Path2D(data)) ?? [];
       return { cap, lintel, lintelSides, floor, transport: [230,350,493,507,600]
-        .map(x=>path.some(shape=>ctx.isPointInPath(shape,x,530,light.rule??'evenodd'))),
+        .map(x=>path.some(shape=>ctx.isPointInPath(shape,x*2.54,530*2.54,light.rule??'evenodd'))),
         sectionHeight: host.presentation.sectionHeight, height: light?.height, lowEdges: light?.lowWalls?.length };
     });
   };
@@ -141,7 +141,7 @@ try {
   const points = await page.evaluate(() => {
     const svg = window.__isoPaint.renderRoot.querySelector('.stage .plan-svg');
     return [230, 600].map(x => {
-      const point = new DOMPoint(x, 530).matrixTransform(svg.getScreenCTM());
+      const point = new DOMPoint(x * 2.54, 530 * 2.54).matrixTransform(svg.getScreenCTM());
       return [Math.round(point.x), Math.round(point.y)];
     });
   });

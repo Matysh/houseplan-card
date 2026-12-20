@@ -1,13 +1,13 @@
 /** Glazing and its two rails above the wall cut, independent of lighting. */
 import { BoxGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
-import { legacyViewCoordinateBasis } from './view-coordinate-basis';
+import { CANONICAL_VIEW_BASIS } from './view-coordinate-basis';
 import type { RoofWindow } from './roof-window-geometry';
 
 export class RoofWindowWorld {
   readonly group = new Group();
   private key = '';
-  present(windows: readonly RoofWindow[], wallHeight: number, cellCm: number, ink: string): void {
-    const rail = 15 * legacyViewCoordinateBasis(cellCm).canonicalToScene;
+  present(windows: readonly RoofWindow[], wallHeight: number, ink: string): void {
+    const rail = 15 * CANONICAL_VIEW_BASIS.canonicalToScene;
     const key = JSON.stringify([windows, wallHeight, rail, ink]);
     if (key === this.key) return;
     this.key = key;
@@ -27,7 +27,7 @@ export class RoofWindowWorld {
         edge.position.set(0, rail * .2, side * depth / 2);
         frame.add(edge);
       }
-      frame.position.set(window.x * 1000, wallHeight + (40 * legacyViewCoordinateBasis(cellCm).canonicalToScene), window.y * 1000);
+      frame.position.set(window.x * 1000, wallHeight + (40 * CANONICAL_VIEW_BASIS.canonicalToScene), window.y * 1000);
       frame.rotation.y = -window.angle * Math.PI / 180;
       this.group.add(frame);
     }

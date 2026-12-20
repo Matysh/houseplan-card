@@ -20,7 +20,6 @@ import {
 } from '../test-build/room-fit.js';
 import { projectPlanPoint } from '../test-build/iso-projection.js';
 import { GRID_PITCH } from '../test-build/canvas-constants.js';
-import { gridVisualUnits } from '../test-build/grid-scale.js';
 import { wallKey } from '../test-build/wall-thickness.js';
 
 const close = (actual, expected, epsilon = 1e-9) => {
@@ -81,12 +80,10 @@ test('#1629 room fit follows the current floor wall cut only in 3D', () => {
   const poly = [[100, 200], [300, 200], [300, 500], [100, 500]];
   const room = { id: 'room', name: 'Room', area: null, poly };
   const wallCm = 20;
-  const cellCm = 10;
-  const walls = poly.map((a, index) => ({ key: wallKey(a, poly[(index + 1) % poly.length], 1), cm: wallCm }));
+    const walls = poly.map((a, index) => ({ key: wallKey(a, poly[(index + 1) % poly.length], 1), cm: wallCm }));
   const input = { room, space: { id: 'floor', rooms: [room] }, walls, openCuts: [],
-    innerFloor: () => poly, borders: true, wallKeyPitch: 1, cellCm,
-    gridPitch: GRID_PITCH, coordinateScale: 1, projection: 'iso', rotation: 0 };
-  const halfWall = wallCm * GRID_PITCH / cellCm / 2;
+    innerFloor: () => poly, borders: true, wallKeyPitch: 1, coordinateScale: 1, projection: 'iso', rotation: 0 };
+  const halfWall = wallCm * GRID_PITCH / 2;
   const wall = [[100 - halfWall, 200 - halfWall], [300 + halfWall, 200 - halfWall],
     [300 + halfWall, 500 + halfWall], [100 - halfWall, 500 + halfWall]];
   const checkBounds = (actual, expected) => {
@@ -99,8 +96,8 @@ test('#1629 room fit follows the current floor wall cut only in 3D', () => {
     const rawSpace = { settings: { wall_section_height_cm: heightCm } };
     const bounds = roomFitPlanBounds({ ...input, rawSpace });
     checkBounds(bounds, roomFitGeometryBounds({
-      floor: poly, wall, projection: 'iso', wallHeight: heightCm * GRID_PITCH / cellCm,
-      floorDepth: gridVisualUnits(10, cellCm), padding: gridVisualUnits(1.25, cellCm),
+      floor: poly, wall, projection: 'iso', wallHeight: heightCm * GRID_PITCH,
+      floorDepth: 50, padding: 6.25,
     }));
     assert.equal(Math.sign(bounds.y - legacy.y), Math.sign(140 - heightCm));
     assert.deepEqual(roomFitPlanBounds({ ...input, rawSpace, projection: 'flat', rotation: 90 }), flat);

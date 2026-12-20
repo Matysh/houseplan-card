@@ -61,7 +61,8 @@ const wallsOf = (rooms, cm, overrides = {}) => {
   }
   return [...byKey.values()];
 };
-const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+const toPlan = ([x, y]) => [x * 5, y * 5];
+const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(toPlan);
 // On the 1/240 editor grid, every interior edge shared by exactly two rooms.
 const f1Rooms = [
   { id: 'r1', name: 'Living room', area: 'living_room', poly: rect(0.1, 0.15, 0.5, 0.5) },
@@ -73,28 +74,28 @@ const gardenRooms = [
   { id: 'g1', name: 'Garden west', area: 'garden', poly: rect(0.1, 0.2, 0.5, 0.8) },
   { id: 'g2', name: 'Garden east', poly: rect(0.5, 0.2, 0.9, 0.8) },
 ];
-const f1Shared = fixtureWallKey([0.5, 0.15], [0.5, 0.5]);
-const gardenShared = fixtureWallKey([0.5, 0.2], [0.5, 0.8]);
+const f1Shared = fixtureWallKey(toPlan([0.5, 0.15]), toPlan([0.5, 0.5]));
+const gardenShared = fixtureWallKey(toPlan([0.5, 0.2]), toPlan([0.5, 0.8]));
 const fixture = {
   f1: {
     rooms: f1Rooms,
     walls: wallsOf(f1Rooms, 15),
     partitions: [
-      { id: 'f1-wall', a: [0.6, 0.62], b: [0.8, 0.62], cm: 10 },
+      { id: 'f1-wall', a: toPlan([0.6, 0.62]), b: toPlan([0.8, 0.62]), cm: 10 },
       // #769 AC8 c: a door cut into a partition beside the wall the drag moves.
-      { id: 'f1-door-wall', a: [0.52, 0.32], b: [0.77, 0.32], cm: 10 },
+      { id: 'f1-door-wall', a: toPlan([0.52, 0.32]), b: toPlan([0.77, 0.32]), cm: 10 },
     ],
     openings: [{
-      id: 'f1-door', type: 'door', x: 0.5575, y: 0.32, angle: 0, length: 0.04,
+      id: 'f1-door', type: 'door', x: 0.5575 * 5, y: 0.32 * 5, angle: 0, length: 0.04 * 5,
       host: { kind: 'partition', id: 'f1-door-wall', t: 0.15 },
     }],
-    wall_columns: [{ id: 'f1-column', shape: 'circle', center: [0.7, 0.3], cm: 20 }],
+    wall_columns: [{ id: 'f1-column', shape: 'circle', center: toPlan([0.7, 0.3]), cm: 20 }],
   },
   garden: {
     rooms: gardenRooms,
     walls: wallsOf(gardenRooms, 15),
-    partitions: [{ id: 'garden-wall', a: [0.2, 0.5], b: [0.4, 0.5], cm: 10 }],
-    wall_columns: [{ id: 'garden-column', shape: 'square', center: [0.7, 0.5], cm: 20, angle: 0 }],
+    partitions: [{ id: 'garden-wall', a: toPlan([0.2, 0.5]), b: toPlan([0.4, 0.5]), cm: 10 }],
+    wall_columns: [{ id: 'garden-column', shape: 'square', center: toPlan([0.7, 0.5]), cm: 20, angle: 0 }],
   },
   // AC2a: one push thickens the shared wall of each floor.
   thick: {
@@ -201,7 +202,7 @@ const res = await page.evaluate(async (fixture) => {
     for (const space of cfg.spaces) {
       const own = fixture[space.id];
       if (!own) continue;
-      Object.assign(space, structuredClone(own), { cell_cm: 5 });
+      Object.assign(space, structuredClone(own), { coordinate_version: 1, cell_cm: 1 });
       space.settings = { ...(space.settings || {}), show_borders: true };
       delete space.stairs;
       delete space.segments;
@@ -288,7 +289,7 @@ const res = await page.evaluate(async (fixture) => {
   straight?.click();
   await settled();
   // The default straight stair (240 × 100 cm) centred well inside r3.
-  const at = new DOMPoint(300, 680).matrixTransform(root().querySelector('.plan-svg').getScreenCTM());
+  const at = new DOMPoint(1500, 3400).matrixTransform(root().querySelector('.plan-svg').getScreenCTM());
   root().querySelector('.stage').dispatchEvent(new MouseEvent('click', {
     clientX: at.x, clientY: at.y, bubbles: true, composed: true, cancelable: true, button: 0,
   }));
@@ -321,11 +322,11 @@ const res = await page.evaluate(async (fixture) => {
   await hp.setTool('resize');
   diag.ac2cStored = shown();
   const handle = [...root().querySelectorAll('.rszhandle:not(.rszcorner)')].find((node) =>
-    Math.abs(Number(node.getAttribute('cx')) - 500) < 0.5
-      && Math.abs(Number(node.getAttribute('cy')) - 325) < 0.5);
+    Math.abs(Number(node.getAttribute('cx')) - 2500) < 0.5
+      && Math.abs(Number(node.getAttribute('cy')) - 1625) < 0.5);
   out.ac2cHandleEnabled = handle?.getAttribute('aria-disabled') === 'false';
   const box = handle?.getBoundingClientRect();
-  const leftBy = new DOMPoint(450, 325).matrixTransform(root().querySelector('.plan-svg').getScreenCTM());
+  const leftBy = new DOMPoint(2250, 1625).matrixTransform(root().querySelector('.plan-svg').getScreenCTM());
   out.ac2cGesture = box ? {
     x: box.left + box.width / 2, y: box.top + box.height / 2, toX: leftBy.x,
   } : null;
@@ -342,7 +343,7 @@ const res = await page.evaluate(async (fixture) => {
   return out;
 }, fixture);
 
-// ======== AC2c: hold a real drag of the shared wall 50 units into r1 ==========
+// ======== AC2c: hold a real drag of the shared wall 250 units into r1 ==========
 const { ac2cGesture: gesture, ...checks } = res;
 if (gesture) {
   await page.mouse.move(gesture.x, gesture.y);
@@ -490,9 +491,13 @@ if (gesture) {
     }
     return out;
   }));
-  if (!checks.ac2cPreviewWallStandsWhereAFreshCardDrawsIt || !checks.ac2cSettledFrameEqualsAFreshCard) {
+  if (!checks.ac2cPreviewWallStandsWhereAFreshCardDrawsIt || !checks.ac2cSettledFrameEqualsAFreshCard
+    || !checks.ac2cLiveAreaLabelsEqualAFreshCard) {
     // Validate prints only `diagnostic` lines and the tail of a failed smoke.
-    const judged = await page.evaluate(() => window.__hp744.diag.ac2cJudged);
+    const judged = await page.evaluate(() => {
+      const { ac2cJudged, ac2cLiveAreas, ac2cOracle } = window.__hp744.diag;
+      return { ...ac2cJudged, liveAreas: ac2cLiveAreas, referenceAreas: ac2cOracle?.areas };
+    });
     console.log(`diagnostic ac2c: ${JSON.stringify(judged)}`);
   }
 }
@@ -545,7 +550,7 @@ Object.assign(checks, await page.evaluate(async () => {
 // #1098: one-room area/backdrop oracle observes values as well as warm keys.
 Object.assign(checks, await page.evaluate(async () => {
  const c=window.__card,hp=window.__hpTest,out={},counter=()=>({...c._floorCacheBuilds,contacts:c._deviceContacts.work.rebuilds});
- const cfg={id:'cache1098',title:'Cache',cell_cm:5,view_box:[0,0,1,1],
+ const cfg={id:'cache1098',title:'Cache',coordinate_version:1,cell_cm:1,view_box:[0,0,1,1],
   rooms:[{id:'one',poly:[[.1,.1],[.6,.1],[.6,.6],[.1,.6]]}],wall_segments:[],
   stairs:[{id:'area-stair',kind:'straight',x:.3,y:.3,angle:0,direction:'forward',length:.2,width:.1}],
   plan_url:'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="40" height="20"/%3E',plan_aspect:2};
@@ -571,7 +576,7 @@ Object.assign(checks, await page.evaluate(async () => {
  await hp.setServerConfig(old=>Object.assign(old,{spaces:old.spaces.map(s=>({...s,plan_x:.07,plan_y:.09,plan_scale_x:1.2,plan_scale_y:.8,plan_angle:30}))}));
  const r=c._spaceModel().bg,shown=attrs();
  // The independent formula of planRect for aspect2, these known scales/offsets.
- const expected=['70','340','1200','400','rotate(30 670 540)'];
+ const expected=['14','68','240','80','rotate(30 670 540) scale(5)'];
  out.ac1098BackdropAttrsAreFresh=JSON.stringify(shown)===JSON.stringify(expected)&&JSON.stringify(shown)!==JSON.stringify(oldAttrs)
   &&r.x===70&&r.y===340&&r.w===1200&&r.h===400&&r.angle===30;
  area();after=assertWarm('ac1098BackdropCommitKeepsMasonryAndContacts',before);out.ac1098BackdropKeepsCleanFloor=after.cleanFloor===before.cleanFloor;

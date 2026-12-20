@@ -6,9 +6,9 @@ import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 
 const fixture = currentGraphFixture({ settings: { volumetric_view: false }, markers: [], spaces: [{
   settings: { show_borders: true, transparent_walls_3d: true, wall_fill: { c: '#526378', a: .38 } },
-  id: 'skylight-floor', title: 'Skylight floor', cell_cm: 5, view_box: [0, 0, 1, 1],
-  partitions: [{ id: 'wall', cm: 23, a: [.22, .23], b: [.60, .23] }],
-  rooms: [{ id: 'room', name: 'Attic', poly: [[.15, .15], [.85, .15], [.85, .85], [.15, .85]] }],
+  id: 'skylight-floor', title: 'Skylight floor', coordinate_version: 1, cell_cm: 1, view_box: [0, 0, 5, 5],
+  partitions: [{ id: 'wall', cm: 23, a: [1.1, 1.15], b: [3, 1.15] }],
+  rooms: [{ id: 'room', name: 'Attic', poly: [[.75, .75], [4.25, .75], [4.25, 4.25], [.75, 4.25]] }],
 }] });
 const { browser, page } = await launch({ width: 1500, height: 940 });
 const card = page.locator('houseplan-card');
@@ -56,16 +56,16 @@ try {
   await page.evaluate(() => window.__hpTest.setTool('opening'));
   await card.locator('[data-group-item="skylight"]').click();
   await panel.waitFor();
-  await clickPlan(170, 170);
+  await clickPlan(850, 850);
   await card.locator('[data-hp="toast"][data-id="roof.fit"]').waitFor({ timeout: 5000 });
   assert.equal(await state(), undefined, 'a footprint crossing masonry is refused');
-  await clickPlan(500, 500);
+  await clickPlan(2500, 2500);
   await writesIdle();
   const created = await state();
   assert.equal(created.room_id, 'room');
   assert.equal(created.light, false);
-  assert.equal(Math.round(created.width * 1200), 78);
-  assert.equal(Math.round(created.height * 1200), 118);
+  assert.equal(Math.round(created.width * 240), 78);
+  assert.equal(Math.round(created.height * 240), 118);
   assert.equal(await card.locator('[data-hp="roof-resize"]').count(), 4);
 
   const viewport = page.viewportSize();
@@ -102,8 +102,8 @@ try {
   await field('height', 92);
   await field('angle', 44);
   const edited = await state();
-  assert.equal(Math.round(edited.width * 1200), 105);
-  assert.equal(Math.round(edited.height * 1200), 92);
+  assert.equal(Math.round(edited.width * 240), 105);
+  assert.equal(Math.round(edited.height * 240), 92);
   assert.equal(edited.angle, 44);
   await page.keyboard.press('Control+z');
   await writesIdle();
@@ -113,7 +113,7 @@ try {
   assert.deepEqual(await state(), edited);
 
   const center = await screenPoint(...panePoint(edited));
-  const destination = await screenPoint(edited.x * 1000 + 40, edited.y * 1000 + 20);
+  const destination = await screenPoint(edited.x * 1000 + 200, edited.y * 1000 + 100);
   await page.mouse.move(center.x, center.y);
   await page.mouse.down();
   await page.mouse.move(destination.x, destination.y, { steps: 6 });

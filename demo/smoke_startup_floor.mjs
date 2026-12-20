@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { launchPanelCold, check, finish } from './serve.mjs';
 import { evaluateRetainedAction } from './helpers/retained-page-action.mjs';
 import { makeLargeHouseFixture } from './fixtures/large-house.mjs';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 import { join } from 'node:path';
 
 const { page, browser } = await launchPanelCold({ width: 1440, height: 1000 });
@@ -24,8 +25,9 @@ await page.exposeFunction('startupFixtureServer', ({ type, packet, ...address })
   if (type.endsWith('/put')) { serverPackets.set(key, packet); return { stored:true }; }
   return { packet:serverPackets.get(key) ?? null };
 });
-const serverFixture = makeLargeHouseFixture({ floors:2, roomsPerFloor:4, devices:4, openings:2,
+const archivedServerFixture = makeLargeHouseFixture({ floors:2, roomsPerFloor:4, devices:4, openings:2,
   partitions:1, columns:0, decor:0, stairs:0 });
+const serverFixture = { ...archivedServerFixture, ...projectViewPlanPair(archivedServerFixture.config, archivedServerFixture.layout) };
 try {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const mount = async ({ projection, surface, user = 'startup-fixture', rev = 1, hold = false, silent = false,

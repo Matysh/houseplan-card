@@ -14,13 +14,13 @@ const { page, browser } = await launch(viewport, 1, ['--force-color-profile=srgb
   { reducedMotion: 'reduce', colorScheme: 'dark', locale: 'en-US' }, resolve(root, 'demo/srv'), root);
 try {
   const samplePair = async (name, door, led = false, back = false, fineGrid = false) => {
-    const planScale = fineGrid ? 5 : 1;
+    const planScale = 5;
     const images = [];
     for (const active of [false, true]) {
       const initial = door == null;
       await prepareGoldenScenario(page, { ...base, panelHost: true, projection: 'iso',
         extraOpenings: [], warmPixelRegion: undefined, showNames: false,
-        zoom: fineGrid ? 1 : initial ? 3.5 : 1.4, zoomCenter: [505, 482],
+        zoom: fineGrid ? 1 : initial ? 3.5 : 1.4, zoomCenter: [505 * planScale, 482 * planScale],
         ...(back ? { rotation: 180, decorOverride: [{ id: 'rotation-witness',
           kind: 'line', x1: .13, y1: .19, x2: .26, y2: .19, width_cm: 1,
           color: '#71808c', opacity: .5 }] } : {}),
@@ -41,6 +41,7 @@ try {
           const scalePoint = point => point.map(value => value * planScale);
           const scaleWall = wall => ({...wall, a: scalePoint(wall.a), b: scalePoint(wall.b)});
           space.cell_cm = 1;
+          space.coordinate_version = 1;
           space.view_box = scalePoint(space.view_box);
           space.settings.wall_section_height_cm = 240;
           for (const room of space.rooms) room.poly = room.poly.map(scalePoint);
@@ -107,11 +108,13 @@ try {
         lintel: [...jamb, -28 * planScale, 0, 28 * planScale, ...jamb.slice().reverse().map(offset => -offset)]
           .map(offset => receiver(offset, z)),
         floor: [[520,540],[480,540],[458,564],[390,615],[390,653],[380,699]]
-          .map(([x,y]) => sample(x,y,0)),
+          .map(([x,y]) => sample(x*planScale,y*planScale,0)),
         // The separate far wall has its face 9 cm from its 320-unit axis.
-        opposite: [sample(327.5,495,12), sample(327.5,495,wallHeight-5), sample(327.5,511,12), sample(327.5,439,12)],
-        wallWash: [145,160,175].map(offset => receiver(offset,wallHeight-6)),
-        nearFloor: [145,160,175].map(offset => receiver(offset,10)),
+        opposite: [sample(327.5*planScale,495*planScale,12*planScale),
+          sample(327.5*planScale,495*planScale,wallHeight-5*planScale),
+          sample(327.5*planScale,511*planScale,12*planScale), sample(327.5*planScale,439*planScale,12*planScale)],
+        wallWash: [145,160,175].map(offset => receiver(offset*planScale,wallHeight-6*planScale)),
+        nearFloor: [145,160,175].map(offset => receiver(offset*planScale,10*planScale)),
       };
       }, {back, planScale});
       images.push(result);

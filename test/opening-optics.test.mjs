@@ -1,3 +1,4 @@
+import { RENDER_UNITS_PER_CM, renderLengthToCm } from '../test-build/physical-coordinates.js';
 import { floorCacheKeys } from '../test-build/floor-cache-key.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -65,27 +66,30 @@ test('#1669 the Sun follows exact section intervals and the door remains lit bel
 });
 
 test('#1669 artificial light crosses the independent mixed-window segments on an actual shared wall', () => {
+  const project = value => value * (RENDER_UNITS_PER_CM / .5);
+  const point = coords => coords.map(project);
   const space = { id: 's', rooms: [
     { id: 'left', poly: [[0, 0], [100, 0], [100, 100], [0, 100]] },
     { id: 'right', poly: [[100, 0], [200, 0], [200, 100], [100, 100]] },
-  ], partitions: [], wall_columns: [], room_drafts: [] };
+  ].map(room => ({ ...room, poly: room.poly.map(point) })), partitions: [], wall_columns: [], room_drafts: [] };
   const walls = [...new Map(space.rooms.flatMap(room => room.poly.map((a, i) => {
     const b = room.poly[(i + 1) % 4], key = wallKey(a, b, 1);
     return [key, { a, b, key, cm: 10 }];
   }))).values()];
-  const glass = { id: 'glow', type: 'window', x: 100, y: 50, length: 70, rx: 100, ry: 50, rlen: 70,
+  const glass = { id: 'glow', type: 'window', x: project(100), y: project(50), length: project(70),
+    rx: project(100), ry: project(50), rlen: project(70),
     angle: 90, opening_features: sections };
   const raw = { ...space, walls, openings: [glass] };
   for (const closedDoorPlacement of ['flat', 'iso-volume']) {
     const visible = (door, shade) => {
       const readState = id => ({ state: id === 'binary_sensor.door' ? door : shade });
       const revision = resolveLightBarrierRevision({ rawSpaceConfig: raw, space, openings: [glass],
-        cellCm: 10, gridPitch: 5, closedDoorPlacement, openingAmount: () => 0,
-        openingIntervals: o => openingTransmissionIntervals(o, readState, o.rlen / 5 * 10) });
+        closedDoorPlacement, openingAmount: () => 0,
+        openingIntervals: o => openingTransmissionIntervals(o, readState, renderLengthToCm(o.rlen)) });
       const scene = buildLightBarrierScene({ space, walls, revision, zeroWalls: { contour: [], barriers: [], transmissive: [] },
-        wallKeyPitch: 1, cellCm: 10, gridPitch: 5, coordScale: 1, physicalBodies: () => [] });
-      const polygon = visibilityPolygon([50, 50], 200, scene.occluders, 96);
-      return [[150, 21], [150, 56], [150, 94]].map(point => pointInPolygon(point, polygon));
+        wallKeyPitch: 1, coordScale: 1, physicalBodies: () => [] });
+      const polygon = visibilityPolygon(point([50, 50]), project(200), scene.occluders, 96);
+      return [[150, 21], [150, 56], [150, 94]].map(coords => pointInPolygon(point(coords), polygon));
     };
     assert.deepEqual(visible('on', 'open'), [true, true, true]);
     assert.deepEqual(visible('off', 'open'), [false, true, true]);

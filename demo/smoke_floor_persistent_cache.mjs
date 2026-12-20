@@ -3,6 +3,7 @@
 import { launch, check, finish } from './serve.mjs';
 import { makeLargeHouseFixture } from './fixtures/large-house.mjs';
 import { totalCleanFloorAreaM2 } from '../test-build/summary-panel-metrics.js';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 import { spaceModels } from '../test-build/space-geometry.js';
 const fixture = makeLargeHouseFixture({ floors: 3, roomsPerFloor: 4, devices: 12, openings: 6,
   partitions: 2, columns: 1, decor: 4, stairs: 3 });
@@ -12,10 +13,14 @@ const contact='binary_sensor.cache_opening';
 fixture.config.spaces[0].openings[1].contact=contact;
 fixture.states[contact]={entity_id:contact,state:'off',attributes:{device_class:'door'},last_changed:new Date(0).toISOString()};
 fixture.entities[contact]={entity_id:contact,platform:'demo'};
-const expectedArea = totalCleanFloorAreaM2(fixture.config, spaceModels(fixture.config));
+const canonicalArea = config => {
+  const projected = projectViewPlanPair(config, {}).config;
+  return totalCleanFloorAreaM2(projected, spaceModels(projected));
+};
+const expectedArea = canonicalArea(fixture.config);
 const changed = structuredClone(fixture.config);
 changed.spaces[1].stairs = [{ ...changed.spaces[0].stairs[0], id: 'new-summary-stair' }];
-const expectedChanged = totalCleanFloorAreaM2(changed, spaceModels(changed));
+const expectedChanged = canonicalArea(changed);
 const { page, browser } = await launch({ width: process.argv.includes('--narrow') ? 640 : 1440, height: 1000 }, 2);
 await page.emulateMedia({ reducedMotion: 'reduce' });
 page.on('worker', worker => worker.on('close', () => {}));
@@ -71,12 +76,19 @@ try {
         && !card.renderRoot.querySelector('[data-hp-floor-cache="pending"]'), 'full View');
       await frame();
     };
+    const deviceBox = card => {
+      const device = card.renderRoot.querySelector('[data-hp="device"]');
+      const box = device?.getBoundingClientRect();
+      return box ? { id: device.dataset.id, x: box.x, y: box.y, w: box.width, h: box.height } : null;
+    };
+    const sameDeviceBox = (a, b) => a && b && a.id === b.id && a.w > 0 && a.h > 0
+      && ['x', 'y', 'w', 'h'].every(key => Math.abs(a[key] - b[key]) <= .5);
     let card = await mount(); await settle(card);
     const cold = structuredClone(card._floorPreparation.diagnostic);
     // Accepted source is published only through the production paint barrier.
     card.requestUpdate(); await until(() => card._floorPreparation.diagnostic.store.writes > 0, 'IDB publication');
     const firstFrame = { base: card._baseVb(), frame: card._frameOf(), builds: { ...card._floorCacheBuilds } };
-    const savedWrites = writes;
+    const savedWrites = writes, firstDevice = deviceBox(card);
     let disk, cachedBeforeFresh;
     // Keep the fresh pair behind the real IndexedDB read. Try a new cold
     // card only if the fixture hit the production storage deadline under load.
@@ -121,6 +133,10 @@ try {
     card._pickSpace(source.config.spaces[0].id); await settle(card);
     const warm = structuredClone(card._floorPreparation.diagnostic);
     const memoryReturned = card._space === source.config.spaces[0].id;
+    const warmDevice = deviceBox(card);
+    const canonicalOnlyInView = card._curSpaceCfg.coordinate_version === 1
+      && !('coordinate_version' in card._serverCfg.spaces[0]);
+    const sameWarmDevice = sameDeviceBox(firstDevice, warmDevice);
     const initialAccepted=card._floorSourceAccepted(), configName=card._serverCfg.spaces[0].name,
       hadName=Object.prototype.hasOwnProperty.call(card._serverCfg.spaces[0],'name');
     card._serverCfg.spaces[0].name='not-yet-accepted';
@@ -314,7 +330,7 @@ try {
     const missingAsset=card._floorPreparation.diagnostic.scheduler;
     card.requestUpdate();await until(()=>card._floorPreparation.diagnostic.store.writes>0,'cold document seed');
     return { cold, disk, warm, cachedBeforeFresh, sameFit, diskBuilds, projection, isoBuilds, quarterTurnBuilds, hasDiskWallBase,
-      preview, summary, authority, corruptionRecovered, degraded, missingAsset, publicationSource, memoryReturned, noDeviceWritesFromCache: writes === savedWrites, current: card._space, first: source.config.spaces[0].id };
+      preview, summary, authority, corruptionRecovered, degraded, missingAsset, publicationSource, memoryReturned, canonicalOnlyInView, sameWarmDevice, noDeviceWritesFromCache: writes === savedWrites, current: card._space, first: source.config.spaces[0].id };
   }, { fixture, expectedArea, expectedChanged, contact });
   // A real new document retires warmBoot's JS memo as well as the card. Merely
   // remounting in the same document cannot prove the cold SWR contract.
@@ -363,6 +379,8 @@ try {
   check('saved fit equals full frame', result.sameFit);
   check('memory navigation reused prepared geometry', result.warm.memoryHits > 0 && result.memoryReturned);
   check('cache did not command devices or write plan', result.noDeviceWritesFromCache);
+  check('historical source stays unchanged; cold and warm View share the device box',
+    result.canonicalOnlyInView && result.sameWarmDevice);
   check('in-place optimistic config/layout and deferred writes cannot authorize publication', result.publicationSource);
   check('L1 keeps a passive fit basis without live layers', result.preview.passive && (result.projection === 'iso'
     ? result.preview.shapeCount === 0 && !result.preview.previewDom && result.preview.phases.firstPreview === 0

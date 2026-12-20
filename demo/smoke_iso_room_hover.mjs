@@ -33,7 +33,7 @@ try {
     };
     const near = Math.sign(camera.position.x - 500);
     const farRoom = near > 0 ? 'left' : 'right';
-    const faceX = 500 + near * (30 / card._cellCm * card._gridPitch / 2);
+    const faceX = 500 + near * (30 * card._gridPitch / 2);
     let side;
     for (const y of [280, 350, 620, 720]) {
       for (const fraction of [.55, .75, .88]) {

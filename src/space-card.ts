@@ -19,6 +19,7 @@ import type { LiveRuntime } from './live-interaction-runtime';
 import { liveRuntimeCode } from './view-runtime-code';
 import { ViewRuntimeBoundary } from './view-runtime-boundary';
 import { buildSpaceDevices, renderSpaceStatic, spaceModels } from './space-render';
+import { ViewPlanProjection } from './view-source-coordinates';
 import { resolveDeviceAreaRelocations } from './device-area-relocation';
 import { resolveSpaceCardFit, type SpaceCardFit } from './space-geometry';
 import { getConfig, onConfigChange, cachedSnapshot, type HpConfigSnapshot } from './config-store';
@@ -226,6 +227,11 @@ class HouseplanSpaceCard extends LitElement {
     _snap: { state: true },
     _continuityEpoch: { state: true },
   };
+
+  private readonly _viewProjection = new ViewPlanProjection();
+  private get _viewPlanPair() {
+    return this._viewProjection.read((this._snap?.config ?? null) as ServerConfig | null, this._snap?.layout || {});
+  }
 
   private _newContinuityController(): VisualContinuityController {
     return new VisualContinuityController(() => {
@@ -554,14 +560,14 @@ class HouseplanSpaceCard extends LitElement {
     const devices = buildSpaceDevices({
       hass: this.hass,
       registry,
-      cfg: this._snap.config,
+      cfg: this._viewPlanPair.config!,
       lang: this._lang,
     });
     if (registry.authoritative) {
       this._areaRelocationIds = resolveDeviceAreaRelocations({
         devices,
-        model: spaceModels(this._snap.config),
-        layout: this._snap.layout || {},
+        model: spaceModels(this._viewPlanPair.config),
+        layout: this._viewPlanPair.layout,
         snapshot: this._snap.config.settings?.marker_area_snapshot,
         authoritative: true,
       }).relocateIds;
@@ -604,7 +610,7 @@ class HouseplanSpaceCard extends LitElement {
       if (kind === 'device') deviceIds.add(reference);
       else if (kind === 'entity') entityIds.add(reference);
     };
-    const selectedSpace = spaceModels(this._snap?.config || null)
+    const selectedSpace = spaceModels(this._viewPlanPair.config)
       .find((space) => space.id === this._config?.space);
     const leds = showBattery ? ledStripsByMarker(selectedSpace) : new Map();
     for (const room of selectedSpace?.rooms || []) {
@@ -686,7 +692,7 @@ class HouseplanSpaceCard extends LitElement {
 
   private _backdropRaw(): string {
     if (!this._snap?.config || !this._config) return '';
-    return spaceModels(this._snap.config).find((space) => space.id === this._config!.space)?.bg?.href || '';
+    return spaceModels(this._viewPlanPair.config).find((space) => space.id === this._config!.space)?.bg?.href || '';
   }
 
   private _candidateBackdrop(config: any): string {
@@ -911,7 +917,7 @@ class HouseplanSpaceCard extends LitElement {
   }
 
   public getCardSize(): number {
-    const models = spaceModels(this._snap?.config || null);
+    const models = spaceModels(this._viewPlanPair.config);
     const sp = models.find((s) => s.id === this._config?.space);
     if (sp) {
       const ratio = sp.vb[3] / sp.vb[2]; // h/w
@@ -1001,7 +1007,7 @@ class HouseplanSpaceCard extends LitElement {
     );
     if (localeGate === 'cold') return languageLoadingTemplate();
     if (localeGate === 'warm') return noChange;
-    const cfg = this._snap?.config as ServerConfig | undefined;
+    const cfg = this._viewPlanPair.config;
     if (!cfg) {
       // still loading and no snapshot yet
       return this._errorCard(t(this._lang, 'space_card.loading'));
@@ -1019,7 +1025,7 @@ class HouseplanSpaceCard extends LitElement {
       contactPosition: (id,point)=>this._deviceContacts?.position(id,point)??point,
       hass: deviceSnapshot?.hass || this.hass,
       cfg,
-      layout: this._snap?.layout || {},
+      layout: this._viewPlanPair.layout,
       spaceId,
       rotation: flatPlanRotation(devicePlanRotation.get(spaceId, this._config.rotation)),
       iconSize: this._config.icon_size,

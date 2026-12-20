@@ -121,7 +121,7 @@ try {
 
   const flat = page.locator('.opening[data-id="wall-door"]');
   const body = flat.locator(':scope > g[transform^="scale("] > g[transform^="translate("]').first();
-  const halfDepth = await page.evaluate(() => 30 / 2 / window.__card._cellCm * window.__card._gridPitch);
+  const halfDepth = await page.evaluate(() => 30 / 2 * window.__card._gridPitch);
   assert.equal(Number((await body.getAttribute('transform')).match(/^translate\(0 ([\d.]+)\)$/)?.[1]), halfDepth);
   await page.evaluate(() => window.__hpTest.setMode('view'));
   if (capture) await page.screenshot({ animations: 'disabled', path: join(capture, 'flat-positive.png') });

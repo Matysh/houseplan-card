@@ -6,6 +6,7 @@ import { ledAnchor, ledStripsByMarker, ledVisible } from '../test-build/led-stri
 import { HiddenDeviceRoster } from '../test-build/hidden-device-visibility.js';
 import { faceContext, ledFrame, ledStripView, stripRoom } from '../test-build/led-strip-runtime.js';
 import { LED_FIELD_BANDS, LedFieldCache, buildFieldGeometry, falloffAt } from '../test-build/led-strip-field.js';
+import { renderLengthFromCm } from '../test-build/physical-coordinates.js';
 import { GLOW_FALLOFF } from '../test-build/glow-scene.js';
 import { compactPoints, emitterSamples, stripAnchor } from '../test-build/led-strip-geometry.js';
 import { visibilityPolygon } from '../test-build/light-visibility.js';
@@ -83,7 +84,7 @@ test('#919 revealed LED crosses the lazy gate as an ordinary row, without bypass
 });
 
 test('#784/#1026: states — off white, on, missing samples inactive without a field; radius unchanged', () => {
-  const base = { strip, defaultRadius: 6, cellCm: 5, gridPitch: 1, glow: true };
+  const base = { strip, defaultRadius: 6, glow: true };
   const on = ledStripView({ ...base, device: device(), hass: { states: { 'light.led': { state: 'on' } } },
     candidate: { key: 's|m1', sourceEid: 'light.led', pos: { x: 0, y: 0 }, radius: 3, appearance: { c: '#ff0000', alpha: 0.5 } } });
   assert.equal(on.state, 'on');
@@ -100,7 +101,7 @@ test('#784/#1026: states — off white, on, missing samples inactive without a f
   }
   const own = ledStripView({ ...base, device: device({ marker: { glow_radius_cm: 100 } }),
     hass: { states: { 'light.led': { state: 'on' } } }, candidate: null });
-  assert.equal(own.radius, 20, 'the personal radius wins (100 cm / 5 cm per cell)');
+  assert.equal(own.radius, renderLengthFromCm(100), 'the personal physical radius wins');
 });
 
 // A scene with one opaque square body [4,6]×[4,6] and a 10×10 room floor.
@@ -452,12 +453,12 @@ test('#784/AC9: the frame gives every strip the 30 cm default, not the shared ra
     ] },
     devices: [lamp],
     hass: { states: { 'light.led': { state: 'on', attributes: {} } } },
-    defaultColor: '#ffd27b', paletteAlpha: 0.7, cellCm: 5, gridPitch: 1000 / 240, iconPct: 3.4,
+    defaultColor: '#ffd27b', paletteAlpha: 0.7, iconPct: 3.4,
     scene: null, polygons: [], glowFor: () => true, inRoom: () => false, showHidden: false,
   });
   assert.equal(frame.views.length, 1, 'the unbound strip is not a View strip');
   assert.equal(frame.views[0].appearance.intensity, .7, 'one palette factor before SVG gamma');
-  assert.ok(Math.abs(frame.views[0].radius - (30 / 5) * (1000 / 240)) < 1e-9, `radius ${frame.views[0].radius}`);
+  assert.ok(Math.abs(frame.views[0].radius - renderLengthFromCm(30)) < 1e-9, `radius ${frame.views[0].radius}`);
 });
 
 test('#791: the frame skips missing runtime owners without dropping a valid neighbouring strip', () => {
@@ -478,7 +479,7 @@ test('#791: the frame skips missing runtime owners without dropping a valid neig
     devices: [lamp, device({ id: 'm2', space: 'other', primary: 'light.other', entities: ['light.other'],
       marker: { id: 'm2', binding: 'device:m2' } })],
     hass: { states: { 'light.led': { state: 'on', attributes: { rgb_color: [128, 213, 255] } } } },
-    defaultColor: '#ffd27b', paletteAlpha: 0.7, cellCm: 5, gridPitch: 1000 / 240, iconPct: 3.4,
+    defaultColor: '#ffd27b', paletteAlpha: 0.7, iconPct: 3.4,
     scene: null, polygons: [], glowFor: () => true, inRoom: () => true, showHidden: false,
   });
   assert.deepEqual(frame.views.map(view => [view.strip.id, view.device.id]), [['valid', 'm1']],
@@ -500,7 +501,7 @@ test('AC2/r1 M2: an explicit valid room_id wins over the anchor room; a stale on
     devices: [{ id: 'm1', name: 'Lamp', primary: 'light.led', entities: ['light.led'], space: 's',
       marker: { id: 'm1', binding: 'device:m1', ...(roomId === undefined ? {} : { room_id: roomId }) } }],
     hass: { states: { 'light.led': { state: 'on', attributes: {} } } },
-    defaultColor: '#ffd27b', paletteAlpha: 0.7, cellCm: 5, gridPitch: 1000 / 240, iconPct: 3.4,
+    defaultColor: '#ffd27b', paletteAlpha: 0.7, iconPct: 3.4,
     scene: null, polygons: [], glowFor: (room) => room.id === 'B', inRoom: inA, showHidden: false,
   });
   assert.equal(frameWith(undefined).views[0].glow, false, 'no room_id: the anchor room A decides (Glow off)');
@@ -581,8 +582,10 @@ test('#850 AC2: a sensor elsewhere on the plan reuses the frame; each input of �
     (frame) => assert.equal(frame.views[0].appearance.c, '#00ff00'));
   rebuilds('the glow_light alpha', () => { host._fillColors = { glow_light: { c: '#00ff00', a: 0.3 } }; },
     (frame) => assert.ok(frame.views[0].appearance.alpha < 0.5));
-  rebuilds('cell_cm', () => { host._cellCm = 10; }, (frame) => assert.ok(Math.abs(frame.views[0].radius - (30 / 10) * (1000 / 240)) < 1e-9));
-  rebuilds('the grid pitch', () => { host._gridPitch = 1000 / 120; }, (frame) => assert.ok(Math.abs(frame.views[0].radius - (30 / 10) * (1000 / 120)) < 1e-9));
+  const canonicalFrame = ledFrameFor(host, space, true);
+  host._cellCm = 10;
+  host._gridPitch = 1000 / 120;
+  assert.equal(ledFrameFor(host, space, true), canonicalFrame, 'retired scale inputs do not rebuild LED geometry');
   rebuilds('the barrier scene (a door)', () => { host._scene = { ...host._scene, fingerprint: 'b' }; },
     (frame) => assert.equal(frame.scene, host._scene));
   rebuilds('floor Glow', () => ({ glow: false }), (frame) => assert.equal(frame.views[0].glow, false));
@@ -594,7 +597,7 @@ test('#850 AC2: a sensor elsewhere on the plan reuses the frame; each input of �
     (frame) => assert.equal(frame.views.length, 0));
   const device = (patch) => [{ ...host._renderDevices[0], ...patch }, host._renderDevices[1]];
   rebuilds('glow_radius_cm', () => { host._renderDevices = device({ marker: { id: 'lamp', binding: 'device:lamp', glow_radius_cm: 60 } }); },
-    (frame) => assert.ok(Math.abs(frame.views[0].radius - (60 / 10) * (1000 / 120)) < 1e-9));
+    (frame) => assert.ok(Math.abs(frame.views[0].radius - renderLengthFromCm(60)) < 1e-9));
   rebuilds('room_id', () => { host._renderDevices = device({ marker: { id: 'lamp', binding: 'device:lamp', room_id: 'gone' } }); },
     (frame) => assert.equal(frame.views[0].device.marker.room_id, 'gone'));
   rebuilds('hidden', () => { host._renderDevices = device({ hidden: true }); }, (frame) => assert.equal(frame.views.length, 0));

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { RENDER_UNITS_PER_CM, renderLengthFromCm } from '../test-build/physical-coordinates.js';
 import {
   buildLightBarrierScene, createGlowRuntimeState, disposeGlowRuntime,
   lightGeometryFingerprint, readGlowClip,
@@ -75,13 +76,13 @@ test('LED-only edits retain the aligned shared-masonry recut fast path', () => {
   }
   const walls = [...unique.values()];
   const raw = { ...space, walls, led_strips: [{ id: 'led', points: [[0, 0], [100, 0]] }] };
-  const sharedWallGeometry = wallBodiesGeometry(space.rooms, walls, [], [], 1, (5 / 5), 1, []);
+  const sharedWallGeometry = wallBodiesGeometry(space.rooms, walls, [], [], 1, RENDER_UNITS_PER_CM, 1, []);
   assert.equal(sharedWallGeometry.status, 'ok');
   Object.defineProperty(sharedWallGeometry, 'sourceFingerprint', {
-    value: lightGeometryFingerprint(raw, 1), enumerable: false,
+    value: lightGeometryFingerprint(raw, RENDER_UNITS_PER_CM), enumerable: false,
   });
   const revisionFor = (rawSpaceConfig) => resolveLightBarrierRevision({
-    rawSpaceConfig, space, openings: [], cellCm: 5, gridPitch: 5, openingAmount: () => 0,
+    rawSpaceConfig, space, openings: [], openingAmount: () => 0,
   });
   const revision = revisionFor(raw);
   raw.led_strips[0].points[1][1] = 90;
@@ -97,7 +98,7 @@ test('LED-only edits retain the aligned shared-masonry recut fast path', () => {
   const input = {
     space, revision: edited, walls,
     zeroWalls: { contour: [], barriers: [], transmissive: [] },
-    wallKeyPitch: 1, cellCm: 5, gridPitch: 5, coordScale: 1,
+    wallKeyPitch: 1, coordScale: 1,
     physicalBodies: () => [],
   };
   const reused = buildLightBarrierScene({ ...input, sharedWallGeometry });
@@ -149,7 +150,7 @@ test('shared light revision admits only floor-to-floor architectural passages', 
     rawSpaceConfig: { id: 's', rooms: space.rooms }, space,
     openings: openings.map((candidate) => candidate.id === 'inside-door'
       ? { ...candidate, amount: 0.52 } : candidate),
-    cellCm: 5, gridPitch: 20,
+
     openingAmount: (candidate) => candidate.amount,
   });
   assert.equal(sameBucket.fingerprint, revision.fingerprint,
@@ -159,7 +160,7 @@ test('shared light revision admits only floor-to-floor architectural passages', 
     rawSpaceConfig: { id: 's', rooms: space.rooms }, space,
     openings: openings.map((candidate) => candidate.id === 'inside-door'
       ? { ...candidate, amount: 0.8 } : candidate),
-    cellCm: 5, gridPitch: 20,
+
     openingAmount: (candidate) => candidate.amount,
   });
   assert.notEqual(nextBucket.fingerprint, revision.fingerprint);
@@ -177,13 +178,13 @@ test('one shared source projection owns radius, colour and marker-stable identit
   const [candidate] = resolveGlowCandidates({
     hass: { states: {} }, devices: [device], spaceId: 's',
     defaultColor: '#ffffff', paletteAlpha: 0.7,
-    defaultRadiusUnits: 1200, cellCm: 5, gridPitch: 20,
+    defaultRadiusUnits: 1200,
     position: () => ({ x: 25, y: 75 }),
   });
   assert.equal(candidate.key, 's|lamp');
   assert.equal(candidate.sourceEid, '');
   assert.deepEqual(candidate.pos, { x: 25, y: 75 });
-  assert.equal(candidate.radius, 700);
+  assert.equal(candidate.radius, renderLengthFromCm(175));
   assert.equal(candidate.appearance.c, '#123456');
   assert.ok(candidate.appearance.alpha > 0 && candidate.appearance.alpha <= 0.7);
 });
@@ -236,7 +237,7 @@ test('space card exposes one explicit default-off visual-editor flag', () => {
   assert.match(editor, /light_pools: settingsT\(L, 'editor\.light_pools'\)/);
 });
 
-test('#850 AC4(а): the architectural fingerprint is computed once per raw floor record, epoch and scale', async () => {
+test('#850 AC4(а): the architectural fingerprint is computed once per canonical floor record and epoch', async () => {
   // The memo is the live runtime's (the View's lazy chunk); without it the card computes it every pass.
   const { LiveRuntime } = await import('../test-build/live-interaction-runtime.js');
   const host = { _mode: 'view', _cfgEpoch: 1, _sceneUnitsPerCm: 4 };
@@ -246,8 +247,8 @@ test('#850 AC4(а): the architectural fingerprint is computed once per raw floor
   const record = { id: 'f', rooms: [square('room', 0, 100)], walls: [{ key: 'w', a: [0, 0], b: [100, 0], cm: 20 }],
     openings: [], led_strips: [{ id: 'led', points: [[0, 0], [1, 0]], marker: null }] };
   const first = runtime.geometry(record);
-  assert.equal(first, lightGeometryFingerprint(record, 4));
-  // HA ticks, camera and hover passes of View: the same record, epoch and scale.
+  assert.equal(first, lightGeometryFingerprint(record, RENDER_UNITS_PER_CM));
+  // HA ticks, camera and hover passes of View: the same record and epoch.
   for (let pass = 0; pass < 100; pass++) assert.equal(runtime.geometry(record), first);
   assert.equal(builds(), 1, 'one computation for a hundred render passes');
   // Every config write bumps the epoch (`_saveConfig`): an in-place wall edit is seen.
@@ -255,28 +256,28 @@ test('#850 AC4(а): the architectural fingerprint is computed once per raw floor
   host._cfgEpoch = 2;
   const edited = runtime.geometry(record);
   assert.notEqual(edited, first, 'a wall edit is a new fingerprint');
-  assert.equal(edited, lightGeometryFingerprint(record, 4));
+  assert.equal(edited, lightGeometryFingerprint(record, RENDER_UNITS_PER_CM));
   // A config replaced from the server brings new records under the same floor id.
   const replaced = { ...record, walls: [{ ...record.walls[0], cm: 60 }] };
-  assert.equal(runtime.geometry(replaced), lightGeometryFingerprint(replaced, 4),
+  assert.equal(runtime.geometry(replaced), lightGeometryFingerprint(replaced, RENDER_UNITS_PER_CM),
     'a record of the same floor id is not the same geometry');
   const opened = { ...replaced, openings: [{ id: 'o', type: 'door', rx: 50, ry: 0, rlen: 20, angle: 0 }] };
-  assert.equal(runtime.geometry(opened), lightGeometryFingerprint(opened, 4), 'an added opening as well');
+  assert.equal(runtime.geometry(opened), lightGeometryFingerprint(opened, RENDER_UNITS_PER_CM), 'an added opening as well');
+  const buildsBeforeLegacyHint = builds();
   host._sceneUnitsPerCm = 2;
-  assert.equal(runtime.geometry(opened), lightGeometryFingerprint(opened, 2), 'a different output frame is an input');
-  host._sceneUnitsPerCm = 4;
-  assert.equal(runtime.geometry(opened), lightGeometryFingerprint(opened, 4), 'returning to the previous output frame restores the fingerprint');
+  assert.equal(runtime.geometry(opened), lightGeometryFingerprint(opened, RENDER_UNITS_PER_CM));
+  assert.equal(builds(), buildsBeforeLegacyHint, 'a retired scale hint cannot change the fingerprint');
   // An editor may mutate the record during a gesture without a new epoch:
   // every editor pass is fresh, and View never reuses what it remembered before the edit.
   const before = builds();
   host._mode = 'plan';
   opened.walls[0].cm = 80;
-  assert.equal(runtime.geometry(opened), lightGeometryFingerprint(opened, 4));
-  assert.equal(runtime.geometry(opened), lightGeometryFingerprint(opened, 4));
+  assert.equal(runtime.geometry(opened), lightGeometryFingerprint(opened, RENDER_UNITS_PER_CM));
+  assert.equal(runtime.geometry(opened), lightGeometryFingerprint(opened, RENDER_UNITS_PER_CM));
   assert.equal(builds(), before + 2, 'an editor pass never hits');
   opened.walls[0].cm = 90;
   host._mode = 'view';
-  assert.equal(runtime.geometry(opened), lightGeometryFingerprint(opened, 4), 'back in View: no stale entry');
+  assert.equal(runtime.geometry(opened), lightGeometryFingerprint(opened, RENDER_UNITS_PER_CM), 'back in View: no stale entry');
   runtime.dispose();
   const disposed = builds();
   runtime.geometry(opened);
@@ -285,7 +286,7 @@ test('#850 AC4(а): the architectural fingerprint is computed once per raw floor
   const space = { id: 's', rooms: [square('left', 0, 100), square('right', 100, 200)] };
   const door = { id: 'd', type: 'door', rx: 100, ry: 50, rlen: 40, angle: 90, contact: 'binary_sensor.d' };
   const revision = (amount) => resolveLightBarrierRevision({
-    rawSpaceConfig: { id: 's', rooms: space.rooms }, space, openings: [door], cellCm: 5, gridPitch: 20,
+    rawSpaceConfig: { id: 's', rooms: space.rooms }, space, openings: [door],
     openingAmount: () => amount, geometryFingerprint: 'remembered',
   });
   assert.equal(revision(0).geometryFingerprint, 'remembered', 'the caller remembers the architectural part');
@@ -299,7 +300,7 @@ test('#1814: a saved lamp keeps radius precedence and one linear dimmer before S
     return resolveGlowCandidates({
       hass: { states: { 'light.desk': { state, attributes: { brightness: 64, rgb_color: [255, 0, 0] } } } },
       devices, spaceId: 's', defaultColor: '#ffffff', paletteAlpha: .85,
-      defaultRadiusUnits: 1200, cellCm: 5, gridPitch: 20, position: () => ({ x: 25, y: 75 }),
+      defaultRadiusUnits: 1200,  position: () => ({ x: 25, y: 75 }),
     })[0];
   };
   const inherited = resolve('on');
@@ -307,7 +308,7 @@ test('#1814: a saved lamp keeps radius precedence and one linear dimmer before S
   assert.equal(inherited.appearance.intensity, .85 * (64 / 255));
   assert.ok(inherited.appearance.alpha > inherited.appearance.intensity);
   const local = resolve('on', { glow_radius_cm: 100, glow_color: { c: '#123456', bri: .2 } });
-  assert.equal(local.radius, 400);
+  assert.equal(local.radius, renderLengthFromCm(100));
   assert.equal(local.appearance.c, '#123456');
   assert.equal(local.appearance.intensity, .85 * .2);
   assert.equal(resolve('on', { glow_color: { c: '#00ff00' } }).appearance.intensity, inherited.appearance.intensity);

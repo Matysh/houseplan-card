@@ -29,11 +29,12 @@ const publicSymbol = Object.entries(fixture.manifest.items).filter(([, item]) =>
 const samples = ['computer_desktop', 'stairs_top_landing'].filter(id => publicSymbol.includes(id));
 const sampled = [...samples, ...publicSymbol.filter(id => !samples.includes(id))];
 const count = local ? 53 : 2;
+const inCanonicalPlan = shape => ({ ...shape, x: shape.x * 5, y: shape.y * 5, w: shape.w * 5, h: shape.h * 5 });
 const decor = Array.from({ length: count }, (_, n) => ({
   kind: 'furniture', id: 'stock-' + n, symbol: sampled[n], x: .13 + n % 8 * .095,
   y: .13 + Math.floor(n / 8) * .105, w: .055, h: .055, angle: n % 3 * 30, flip_h: n % 2 === 0,
   ...(n === 0 ? { color: '#563a2c', opacity: .8, height_cm: 84, elevation_cm: 12 } : {}),
-}));
+})).map(inCanonicalPlan);
 const { page, browser } = await launchColdView({ width: 1280, height: 800 }, 1, ['--enable-unsafe-swiftshader'], { reducedMotion: 'reduce' });
 
 try {
@@ -63,8 +64,8 @@ try {
     window.__catalogTransportFailure = false;
     const card = document.createElement('houseplan-card');
     card.setConfig({ type: 'custom:houseplan-card', default_floor: 'catalog-floor', view });
-    const room = { id: 'room', name: 'Room', poly: [[.04,.04],[.96,.04],[.96,.96],[.04,.96]] };
-    const first = { id: 'catalog-floor', title: 'Catalog floor', cell_cm: 5, view_box: [0,0,1,1],
+    const room = { id: 'room', name: 'Room', poly: [[.2,.2],[4.8,.2],[4.8,4.8],[.2,4.8]] };
+    const first = { id: 'catalog-floor', title: 'Catalog floor', coordinate_version: 1, cell_cm: 1, view_box: [0,0,5,5],
       rooms: [room], decor, settings: { show_names: false, hide_decor: false } };
     const other = { ...first, id: 'catalog-second', title: 'Other floor', decor: [] };
     localStorage.clear();
@@ -110,7 +111,7 @@ try {
   await mount('flat', [
     { kind: 'furniture', id: 'chair-in-corner', symbol: 'chair', x: .32, y: .60, w: .08, h: .09 },
     { kind: 'furniture', id: 'sectional', symbol: 'sofa_corner_right', x: .20, y: .20, w: .48, h: .57 },
-  ]);
+  ].map(inCanonicalPlan));
   const previewFor = id => page.locator(`image[data-furniture-preview="catalog"][data-id="${id}"]`);
   const toolbar = page.locator('[data-hp="toolbar"][data-kind="decor"]');
   await expect(previewFor('sectional')).toBeVisible();
