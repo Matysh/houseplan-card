@@ -5,12 +5,14 @@ import { launch, finish } from './serve.mjs';
 import { mkdirSync } from 'node:fs';
 import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
 import { editGraphFixture } from './helpers/graph-fixture.mjs';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
+const sourceScale=5;
 const wall = (id, a, b, cm = 25) => ({ id, a, b, cm });
-const config = (partitions, rooms = [], openings = []) => commitWallSegmentModel({ spaces: [{
+const config = (partitions, rooms = [], openings = []) => structuredClone(projectViewPlanPair(commitWallSegmentModel({ spaces: [{
   id: 'reliability', title: 'Nodes', view_box: [0, 0, 1, 1], rooms, partitions, openings,
   zero_wall_style: 'dashed',
-}], markers: [], settings: { filter_seeded: true, known_devices: [], new_device_ids: [] } }).config;
+}], markers: [], settings: { filter_seeded: true, known_devices: [], new_device_ids: [] } }).config,{}).config);
 const door = { id: 'door', type: 'door', x: .5, y: .4, angle: 0, length: .06,
   host: { kind: 'partition', id: 'moving', t: .75 } };
 let server, revision = 0, writes = 0;
@@ -19,7 +21,7 @@ mkdirSync('artifacts/828-node', { recursive: true });
 try {
   await page.exposeFunction('reliabilityWire', message => {
     if (message.type === 'houseplan/config/get') return { config: structuredClone(server), rev: revision,
-      can_write: true, wall_node_move_api: 1, plan_graph_api: 1 };
+      can_write: true, wall_node_move_api: 1, plan_graph_api: 1, coordinate_api: 1 };
     if (message.type === 'houseplan/layout/get') return { layout: {}, rev: 1 };
     if (message.type === 'houseplan/wall/node_move') { writes++; throw new Error('unexpected write'); }
     return null;
@@ -43,7 +45,7 @@ try {
     const svg = window.__card.renderRoot.querySelector('svg.plan-svg'), q = svg.createSVGPoint();
     q.x = p[0] * 1000; q.y = p[1] * 1000;
     const out = q.matrixTransform(svg.getScreenCTM()); return { x: out.x, y: out.y };
-  }, p);
+  }, p.map(value=>value*sourceScale));
   const move = async p => { const s = await screen(p); await page.mouse.move(s.x, s.y);
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); };
   const down = async p => { await move(p); await page.mouse.down(); };
@@ -105,13 +107,13 @@ try {
   const delta = (a, b) => a.reduce((n, x, i) => n + Math.abs(x - b[i]), 0) / a.length;
   const opaque = (pixels, label) => assert.ok(pixels.every(sample => sample
     .every((value,index) => index % 4 !== 3 || value === 255)), `${label}: every raster probe is opaque`);
-  const neighbourDOM = () => page.evaluate(() => {
+  const neighbourDOM = () => page.evaluate(scale => {
     const root = window.__card.renderRoot;
     const ordinary = element => !element.closest('[data-hp-node-live], .hp-node-source');
     const far = [...root.querySelectorAll('[data-hp="partition"][data-id="far"]')].find(ordinary);
     const walls = [...root.querySelectorAll('.wallbodies .wallbody-fill, .wallbodies [data-hp="wall"]')].filter(ordinary);
     if (!far || !walls.length) throw Error('independent neighbour DOM positive is absent');
-    if (!far.isPointInFill(new DOMPoint(700,400)))
+    if (!far.isPointInFill(new DOMPoint(700*scale,400*scale)))
       throw Error('neighbour probe is outside its real physical body/stroke');
     return [far, ...walls].map(element => {
       const style = getComputedStyle(element), matrix = element.getScreenCTM();
@@ -119,7 +121,7 @@ try {
         fillOpacity: style.fillOpacity, strokeOpacity: style.strokeOpacity, strokeWidth: style.strokeWidth,
         matrix: matrix && [matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f] };
     });
-  });
+  },sourceScale);
   for (const dark of [false, true]) for (const cm of [25, 0]) {
     const cfg = config([wall('moving', [.2, .4], [.6, .4], cm), wall('far', [.6, .4], [.9, .4], 15)], [], cm ? [door] : []);
     // Each raster variant owns its camera; the preceding zero-wall case must
@@ -197,8 +199,8 @@ try {
         `native node drag captured: dark=${dark} cm=${cm} invalid=${invalid}`);
       assert.equal(!!(await transient()).invalid, invalid);
       await tick();
-      assert.equal(await page.evaluate(() => [...window.__card.renderRoot.querySelectorAll('.plan-snap-node[cx="200"][cy="400"]')]
-        .some(e => getComputedStyle(e).opacity !== '0')), false, 'no old active snap handle');
+      assert.equal(await page.evaluate(scale => [...window.__card.renderRoot.querySelectorAll(`.plan-snap-node[cx="${200*scale}"][cy="${400*scale}"]`)]
+        .some(e => getComputedStyle(e).opacity !== '0'),sourceScale), false, 'no old active snap handle');
       assert.deepEqual(await neighbourDOM(), neighbourBefore,
         'ordinary neighbour path, paint and screen matrix remain unchanged before annotation isolation');
       if (!invalid) {

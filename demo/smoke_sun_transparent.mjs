@@ -1,8 +1,12 @@
 // #1078: canonical room chains, public room settings, real Save/Cancel and both sunlight renderers.
 import {launch,checkAll,finish} from './serve.mjs';
-import {sunTransparentConfig as fixture} from './fixtures/sun-transparent.mjs';
+import {sunTransparentConfig} from './fixtures/sun-transparent.mjs';
 import {mkdirSync} from 'node:fs';
+import {projectViewPlanPair} from '../test-build/view-source-coordinates.js';
 
+// Keep the checked-in historical fixture available to its migration/parity
+// consumers; the interactive mock here stands in for a current writer.
+const fixture=sealed=>projectViewPlanPair(sunTransparentConfig(sealed),{}).config;
 const {page,browser}=await launch({width:1200,height:900});
 const out={};mkdirSync('artifacts/sun-transparent-1078',{recursive:true});
 const capture=async name=>{

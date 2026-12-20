@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { launch, check, finish } from './serve.mjs';
 import { currentGraphFixture } from './helpers/graph-fixture.mjs';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
 const seed = JSON.parse(readFileSync(new URL('../test/fixtures/996-room-opening-host.json', import.meta.url), 'utf8'));
 const localPython = fileURLToPath(new URL('../.venv-ci/Scripts/python.exe', import.meta.url));
@@ -38,10 +39,10 @@ async function settleWrites(expected) {
 }
 async function clickPlan(x, y) {
   const point = await page.evaluate(([x, y]) => {
-    const svg = window.__card.renderRoot.querySelector('.stage svg');
+    const svg = window.__card.renderRoot.querySelector('.stage svg.plan-svg');
     const point = new DOMPoint(x * 1000, y * 1000).matrixTransform(svg.getScreenCTM());
     return { x: point.x, y: point.y };
-  }, [x, y]);
+  }, [x * seed.spaces[0].cell_cm, y * seed.spaces[0].cell_cm]);
   await page.mouse.click(point.x, point.y);
 }
 const history = kind => page.locator('[data-hp="toolbar"][data-kind="plan"] button')
@@ -58,7 +59,8 @@ try {
     if (type === 'window') for (const key of ['lock', 'flip_h', 'flip_v']) delete raw.spaces[0].openings[0][key];
     // This is a current delete/history/promotion test. First legacy migration
     // has its own tests; Undo here restores the exact accepted graph baseline.
-    const config = currentGraphFixture(raw);
+    // Drop renderer-only symbol metadata at the simulated transport boundary.
+    const config = structuredClone(projectViewPlanPair(currentGraphFixture(raw),{}).config);
     await page.evaluate(async config => {
       if (window.__roomHostBaseHass) window.__card.hass = window.__roomHostBaseHass;
       await window.__hpTest.setServerConfig(config);
@@ -68,7 +70,7 @@ try {
       window.__roomHostBaseHass = card.hass;
       const state = window.__roomHost = { saved: structuredClone(card._serverCfg), rev: card._cfgRev, accepted: 0, rejected: [] };
       card.hass = { ...card.hass, callWS: async message => {
-        if (message.type === 'houseplan/config/get') return { config: structuredClone(state.saved), rev: state.rev, can_write: true };
+        if (message.type === 'houseplan/config/get') return { config: structuredClone(state.saved), rev: state.rev, can_write: true, coordinate_api: 1 };
         if (message.type !== 'houseplan/config/set') return fallback(message);
         if (message.expected_rev !== state.rev) throw Object.assign(new Error('stale revision'), { code: 'conflict' });
         const candidate = structuredClone(message.config);
@@ -78,7 +80,7 @@ try {
           throw Object.assign(new Error(result.code), { code: result.code });
         }
         state.saved = candidate; state.accepted++;
-        return { ok: true, rev: ++state.rev };
+        return { ok: true, rev: ++state.rev, config: structuredClone(candidate) };
       } };
       await new Promise(resolve => setTimeout(resolve, 500));
     }, config);
