@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46668,
+  "revision": 46669,
   "nextTicket": 1089,
   "nextFence": 1089,
   "tasks": {
@@ -8532,7 +8532,7 @@
     "expectedBase": null,
     "phase": "sync",
     "admittedAt": 1797760440460,
-    "expiresAt": 1797760740460
+    "expiresAt": 1797760821694
   },
   "events": {
     "github:50604443271:1:label:spec-request": {
@@ -8653,6 +8653,10 @@
     },
     "github:50610012200:1:completions:message:c7ae3296558909e9b47a5a7665d49be1347f9238de746c749717fd3339f56f26": {
       "digest": "9d2519c15ab4e201c21138f3c9d1fe5bc4f20ccf450b919e1979305874d4e736",
+      "issue": 1858
+    },
+    "finish:381cbab3-19b4-4e8b-afe9-93c3e78fa27c": {
+      "digest": "60ecdff6eb515eb83dc97b9457c774534c5fa78f877c5334af262bd3a1d3ca4f",
       "issue": 1858
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
