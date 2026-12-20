@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47606,
+  "revision": 47607,
   "nextTicket": 1108,
   "nextFence": 1107,
   "tasks": {
@@ -8991,6 +8991,10 @@
       "digest": "504139a1845d2f1a2e247f4c867e0b8d3acd35ad99222a5cb2826c463243b1c8",
       "issue": 1877
     },
+    "github:50640812761:1:completions:message:7151cc6bd9488348630fe175a3b5dd8b4afcd2d774efa02fe925a32482cc7c47": {
+      "digest": "affb09c86be171a6bf1a4aedf4b335c7aaea03618192952dc2eefa095a775626",
+      "issue": 1878
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9154,7 +9158,8 @@
           "entry": 1,
           "detail": "Браузер: dialog picker 998: failed",
           "eventId": "finish:40b9d82f-a21c-4d27-b203-f176125d3e07:finish:3:return:return:1877"
-        }
+        },
+        "delivered": true
       }
     },
     "dev-build:50640169439:1:1873": {
