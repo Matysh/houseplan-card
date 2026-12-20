@@ -55,7 +55,7 @@ const load = (cfg, layout, space) => page.evaluate(async ([c2, l2, sp]) => {
 // frame either sees the marker or it does not.
 const oneRoom = (hidden) => ({
   spaces: [{
-    id: 'h1', title: 'Hidden', view_box: [0, 0, 1, 1], plan_url: null, plan_aspect: null,
+    id: 'h1', title: 'Hidden', coordinate_version: 1, view_box: [0, 0, 1, 1], plan_url: null, plan_aspect: null,
     rooms: [{ id: 'r1', name: 'Room', area: 'zx_room',
       poly: [[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9]] }],
   }],
@@ -127,7 +127,7 @@ Object.assign(out, await page.evaluate(async () => {
 // ------------------------------------------------------- 02: editor -> view
 const oneRoomAt = (x0) => ({
   spaces: [{
-    id: 'e1', title: 'Editor', view_box: [0, 0, 1, 1], plan_url: null, plan_aspect: null,
+    id: 'e1', title: 'Editor', coordinate_version: 1, view_box: [0, 0, 1, 1], plan_url: null, plan_aspect: null,
     rooms: [{ id: 'r1', name: 'Room', area: 'zx_room',
       poly: [[x0, 0.1], [x0 + 0.8, 0.1], [x0 + 0.8, 0.9], [x0, 0.9]] }],
   }],
@@ -173,7 +173,7 @@ Object.assign(out, await page.evaluate(async () => {
 // big and covered the house.
 const withFarRoom = (far) => ({
   spaces: [{
-    id: 'i1', title: 'Icons', view_box: [0, 0, 1, 1], plan_url: null, plan_aspect: null,
+    id: 'i1', title: 'Icons', coordinate_version: 1, view_box: [0, 0, 1, 1], plan_url: null, plan_aspect: null,
     rooms: [
       { id: 'r1', name: 'A', area: 'zx_a', poly: [[0.10, 0.10], [0.30, 0.10], [0.30, 0.30], [0.10, 0.30]] },
       { id: 'r2', name: 'B', area: 'zx_b', poly: [[0.30, 0.10], [0.55, 0.10], [0.55, 0.35], [0.30, 0.35]] },

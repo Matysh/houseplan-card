@@ -77,7 +77,7 @@ const out = await page.evaluate(async () => {
 
   const reset = async (title) => {
     const base = config(title, `/assets/${title}.svg`);
-    card._getAuthoritativeConfig = async () => ({ config: base, rev: 2, can_write: true });
+    card._getAuthoritativeConfig = async () => ({ config: base, rev: 2, can_write: true, coordinate_api: 1 });
     card._signer.prepareImage = async () => true;
     await card._reloadConfigOnly(true);
     await settleGeometry();
@@ -108,8 +108,8 @@ const out = await page.evaluate(async () => {
   const assetEntered = deferred();
   let requestIndex = 0;
   card._getAuthoritativeConfig = async () => (++requestIndex === 1
-    ? { config: olderAsset, rev: 3, can_write: true }
-    : { config: newerAsset, rev: 4, can_write: true });
+    ? { config: olderAsset, rev: 3, can_write: true, coordinate_api: 1 }
+    : { config: newerAsset, rev: 4, can_write: true, coordinate_api: 1 });
   card._signer.prepareImage = async (_hass, url) => {
     if (String(url).includes('race-older-asset')) {
       assetEntered.resolve();
@@ -156,7 +156,7 @@ const out = await page.evaluate(async () => {
   requestIndex = 0;
   card._getAuthoritativeConfig = async () => (++requestIndex === 1
     ? networkGate.promise
-    : { config: newerNetwork, rev: 4, can_write: true });
+    : { config: newerNetwork, rev: 4, can_write: true, coordinate_api: 1 });
   card._signer.prepareImage = async () => true;
   const olderNetworkReload = card._reloadConfigOnly(false, 3);
   await Promise.resolve();
@@ -171,7 +171,7 @@ const out = await page.evaluate(async () => {
     renders: tails.renders,
     epoch: card._cfgEpoch,
   };
-  networkGate.resolve({ config: olderNetwork, rev: 3, can_write: true });
+  networkGate.resolve({ config: olderNetwork, rev: 3, can_write: true, coordinate_api: 1 });
   await olderNetworkReload;
   await settleGeometry();
   const networkFinal = {
@@ -203,7 +203,7 @@ const out = await page.evaluate(async () => {
     title: firstTitle(card._serverCfg), rev: card._cfgRev, cache: clone(cache()),
   };
   const writeTail = tailSnapshot();
-  writeGate.resolve({ config: olderWrite, rev: 3, can_write: true });
+  writeGate.resolve({ config: olderWrite, rev: 3, can_write: true, coordinate_api: 1 });
   await staleAfterWrite;
   await settleGeometry();
   const writeFinal = {
@@ -234,7 +234,7 @@ const out = await page.evaluate(async () => {
       title: firstTitle(card._serverCfg), rev: card._cfgRev, cache: clone(cache()),
       tail: tailSnapshot(),
     };
-    gate.resolve({ config: stale, rev: 3, can_write: true });
+    gate.resolve({ config: stale, rev: 3, can_write: true, coordinate_api: 1 });
     await pending;
     await card.updateComplete;
     const after = {
@@ -269,7 +269,7 @@ const out = await page.evaluate(async () => {
   // The same element is usable in the new lifecycle after stale work was
   // discarded; lifecycle invalidation is not a permanent numeric-rev ban.
   const lifecycleWinner = config('race-lifecycle-winner', '/assets/race-lifecycle-winner.svg');
-  card._getAuthoritativeConfig = async () => ({ config: lifecycleWinner, rev: 4, can_write: true });
+  card._getAuthoritativeConfig = async () => ({ config: lifecycleWinner, rev: 4, can_write: true, coordinate_api: 1 });
   card._signer.prepareImage = async () => true;
   await card._reloadConfigOnly(false, 4);
   await card.updateComplete;
@@ -293,7 +293,7 @@ const out = await page.evaluate(async () => {
   } finally {
     window.setTimeout = nativeSetTimeout;
   }
-  card._getAuthoritativeConfig = async () => ({ config: restored, rev: 1, can_write: true });
+  card._getAuthoritativeConfig = async () => ({ config: restored, rev: 1, can_write: true, coordinate_api: 1 });
   try {
     await card._reloadConfigOnly(true);
   } finally {
@@ -305,7 +305,7 @@ const out = await page.evaluate(async () => {
   let expiredRetryReads = 0;
   card._getAuthoritativeConfig = async () => {
     expiredRetryReads += 1;
-    return { config: restored, rev: 1, can_write: true };
+    return { config: restored, rev: 1, can_write: true, coordinate_api: 1 };
   };
   await deferredEventRetry?.();
   await Promise.resolve();
@@ -317,6 +317,7 @@ const out = await page.evaluate(async () => {
       config: config('race-after-restore', '/assets/race-after-restore.svg'),
       rev: 2,
       can_write: true,
+      coordinate_api: 1,
     };
   };
   await card._reloadConfigOnly(false, 1);

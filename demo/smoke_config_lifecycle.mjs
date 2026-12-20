@@ -42,10 +42,13 @@ const observed = await page.evaluate(() => {
 });
 check('actual-config-get-loaded', observed.loaded && observed.served, true);
 check('loaded-space', observed.space, 'f1');
-check('square-frame-line-coordinate', observed.line.y, 450);
-check('pixel-identical-legacy-stroke', observed.line.width, 2);
+// The retained legacy fixture has 5 cm cells; its geometry is painted in the
+// current scene units, with the corresponding inverse camera transform.
+const legacySceneScale = fixture.expected.config.spaces.find(space => space.id === 'f1').cell_cm;
+check('square-frame-line-coordinate', observed.line.y, 450 * legacySceneScale);
+check('legacy-stroke-in-current-scene-units', observed.line.width, 2 * legacySceneScale);
 check('visible-legacy-label', observed.text.value, 'Legacy label');
-check('pixel-identical-legacy-font', Math.abs(observed.text.size - 30) < 1e-9, true);
+check('legacy-font-in-current-scene-units', Math.abs(observed.text.size - 30 * legacySceneScale) < 1e-9, true);
 check('canonical-marker-presentation', observed.marker.display, 'icon_ripple');
 check('canonical-vacuum-trail', observed.marker.vacuum.trail_mode, 'never');
 check('canonical-paired-position', observed.layout, fixture.expected.layout.d_lamp);

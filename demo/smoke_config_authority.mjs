@@ -104,7 +104,7 @@ const out = await page.evaluate(async () => {
   // server push below; isolating B must not hide that delivery.
   const foreignConnection = () => ({ ...c.hass.connection, subscribeEvents: async () => () => {} });
   c.hass = { ...c.hass, user: { ...c.hass.user, id: 'foreign-authority-890' }, connection: foreignConnection(), callWS: async (message) => {
-    if (message.type === 'houseplan/config/get') { bConfigReads++; await waitB; return { config: copy(configB), rev: 3, can_write: true }; }
+    if (message.type === 'houseplan/config/get') { bConfigReads++; await waitB; return { config: copy(configB), rev: 3, can_write: true, coordinate_api: 1 }; }
     if (message.type === 'houseplan/layout/get') { bLayoutReads++; await waitB; return { layout: {}, rev: 2 }; }
     if (message.type === 'houseplan/config/set') { bWrites++; return { rev: 4 }; }
     return base(message);
@@ -148,7 +148,7 @@ const out = await page.evaluate(async () => {
     const ownResponse = new Promise((resolve) => { releaseOwn = resolve; });
     const ownWrites = [];
     card.hass = { ...card.hass, connection: foreignConnection(), callWS: async (message) => {
-      if (message.type === 'houseplan/config/get') return { config: copy(config), rev: 3, can_write: true };
+      if (message.type === 'houseplan/config/get') return { config: copy(config), rev: 3, can_write: true, coordinate_api: 1 };
       if (message.type === 'houseplan/layout/get') return { layout: {}, rev: 2 };
       if (message.type === 'houseplan/config/set') {
         ownWrites.push(copy(message));
