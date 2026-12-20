@@ -3,7 +3,6 @@ import { renderStairSymbol, renderStairLayer } from './stairs-symbol';
 import { html, nothing, svg, type TemplateResult } from 'lit';
 import { scheduleHouseplanEditor } from './live-editor';
 import { canonicalizeConfigGeometry } from './coordinate-canonicalization';
-import { WALL_SNAP_REACH_CM } from './furniture-placement';
 import {
   furnitureWallSurfacesFor, type FurnitureWallSurface, type FurnitureWallSurfaceSource,
 } from './furniture-wall-surface';
@@ -162,7 +161,7 @@ export class StairEditorRuntime {
       && (this.owner._tool === 'select' || this.owner._tool === 'stairs');
   }
 
-  private get reach(): number { return renderLengthFromCm(WALL_SNAP_REACH_CM); }
+  private get reach(): number { return renderLengthFromCm(6); }
 
   private get minUnits(): number { return stairMinN() * NORM_W; }
 

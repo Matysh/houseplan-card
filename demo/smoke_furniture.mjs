@@ -17,7 +17,8 @@
 // kind:'furniture' не рисуется, магнита и плашек не существует. Смок при этом
 // null-safe — он показывает СПИСОК провалов, а не одно исключение.
 import { launch, checkAll, finish } from './serve.mjs';
-import { fixtureWallKey } from './fixtures/wall-key.mjs';
+import { GRID_STEP_N } from '../test-build/space-geometry.js';
+import { wallKey } from '../test-build/wall-thickness.js';
 import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
 const { page, browser } = await launch();
@@ -31,7 +32,7 @@ await page.evaluate(async ({ config, layout }) => {
 const walls = [
   { a: [.2,.7], b: [2.75,.7], cm: 20 },
   { a: [2.75,.7], b: [2.75,2.9], cm: 20 },
-].map(wall => ({ ...wall, key: fixtureWallKey(wall.a, wall.b) }));
+].map(wall => ({ ...wall, key: wallKey(wall.a, wall.b, GRID_STEP_N) }));
 const res = await page.evaluate(async walls => {
   const out = {};
   const c = window.__card;

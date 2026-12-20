@@ -45,12 +45,13 @@ const out = await page.evaluate(async () => {
     await window.__partitionNativePhysical({ from: screen(from), to: to && screen(to) });
     await update();
   };
-  const pointBeforeOpening = (partition) => {
+  const pointAfterOpening = (partition) => {
     const opening = card._curSpaceCfg.openings.find(item => item.host?.id === partition.id);
     const length = Math.hypot(partition.b[0] - partition.a[0], partition.b[1] - partition.a[1]);
-    const gapStart = opening.host.t - opening.length * 1000 / (2 * length);
-    if (!(gapStart > 0)) throw new Error('fixture needs a solid wall segment before its opening');
-    return [0, 1].map(axis => partition.a[axis] + (partition.b[axis] - partition.a[axis]) * gapStart / 2);
+    const gapEnd = opening.host.t + opening.length * 1000 / (2 * length);
+    if (!(gapEnd < 1)) throw new Error('fixture needs a solid wall segment after its opening');
+    const t = (3 + gapEnd) / 4;
+    return [0, 1].map(axis => partition.a[axis] + (partition.b[axis] - partition.a[axis]) * t);
   };
   const pointIn = (point, body) => {
     let inside = false;
@@ -69,7 +70,8 @@ const out = await page.evaluate(async () => {
       view_box: [0, 0, 1, 1],
       rooms: [{
         id: 'room', name: 'Room', area: null,
-        poly: [[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9]],
+        // Put the room settings control above the partition witness.
+        poly: [[0.1, 0.02], [0.9, 0.02], [0.9, 0.64], [0.1, 0.64]],
       }],
       partitions: [{ id: 'host', a: [0.25, 0.5], b: [0.75, 0.5], cm: 15 }],
     }],
@@ -173,6 +175,8 @@ const out = await page.evaluate(async () => {
     const opening = space.openings.find(opening => opening.id === draggedId);
     opening.host = { ...opening.host, t: .5, tq: ['1', '2'] };
     opening.x = .5; opening.y = .5;
+    // Leave room beyond the door’s padded hit target for native wall input.
+    opening.length = .25;
   });
   await authored({ kind: 'partitions', ids: ['short'] }, space => {
     space.partitions.push({ id: 'short', a: [0.2, 0.7], b: [0.29, 0.7], cm: 15 });
@@ -198,7 +202,8 @@ const out = await page.evaluate(async () => {
 
   const base = card._spaceModel().partitions.find((partition) => partition.id === 'host');
   await window.__hpTest.setTool('select');
-  const from = pointBeforeOpening(base);
+  root().querySelector('[data-hp="zoom-fit"]').click();
+  const from = pointAfterOpening(base);
   await physicalInput(from, [from[0] + 50, from[1] + 25]);
   await update();
   space = card._curSpaceCfg;
@@ -208,7 +213,7 @@ const out = await page.evaluate(async () => {
     && Math.abs(movedOpening.x - 0.55) < 1e-9
     && Math.abs(movedOpening.y - 0.525) < 1e-9;
 
-  await physicalInput(pointBeforeOpening(card._spaceModel().partitions.find(partition => partition.id === 'host')));
+  await physicalInput(pointAfterOpening(card._spaceModel().partitions.find(partition => partition.id === 'host')));
   card._deletePhysicalSelection();
   await update();
   result.deleteRequiresAccessibleListDialog = !!card._partitionDeleteDialog
@@ -218,7 +223,7 @@ const out = await page.evaluate(async () => {
   card._partitionDeleteDialog = null;
   await update();
   result.deleteCancelIsMutationFree = !!space.partitions?.length && !!space.openings?.length;
-  await physicalInput(pointBeforeOpening(card._spaceModel().partitions.find(partition => partition.id === 'host')));
+  await physicalInput(pointAfterOpening(card._spaceModel().partitions.find(partition => partition.id === 'host')));
   card._deletePhysicalSelection();
   card._confirmPartitionDelete();
   await update();

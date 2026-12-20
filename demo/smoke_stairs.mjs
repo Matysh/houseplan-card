@@ -199,9 +199,10 @@ const out = await page.evaluate(async () => {
   await clickPlan([2890, straight.y * 1000]);
   const spiral = stairs().find((stair) => stair.kind === 'spiral');
   result.spiralCreated = !!spiral && stairs().length === 2;
+  const stairContactTolerance = 1 / Math.abs(planSvg().getScreenCTM().a);
   result.stairMagnetTouchesOtherFootprint = !!straight && !!spiral
     && closeTo(Math.abs(spiral.x - straight.x) * 1000,
-      (straight.length / 2 + spiral.radius) * 1000, 0.5);
+      (straight.length / 2 + spiral.radius) * 1000, stairContactTolerance);
   result.renderedTypesAndDirections = !!root().querySelector(
     '[data-hp="stair"][data-kind="straight"] .hp-stair-arrow',
   ) && !!root().querySelector('[data-hp="stair"][data-kind="spiral"] .hp-stair-arrow');
