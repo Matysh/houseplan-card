@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46189,
+  "revision": 46190,
   "nextTicket": 1080,
   "nextFence": 1080,
   "tasks": {
@@ -7483,7 +7483,7 @@
       "ownerDecision": null,
       "ticket": 1079,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797752640364,
       "reviewEntry": 2,
       "patchId": "874633e3d2b2c4216f2564bea12b842c6bf99b64",
@@ -7591,20 +7591,15 @@
         "test/writer-fixed-point.test.mjs"
       ],
       "s6": {
-        "id": "20261220T065658544-feef7433",
-        "requestId": "s6:1855:4066a1b9769e81c5861bfbdcfe0d52cb",
-        "runId": 50593578123,
-        "materialSha": "423c622bddf613417ee4533d1a3fd3faee891ffe",
+        "id": "20261220T074438366-216ea88d",
+        "name": "Тесты для задачи #1855 (перед ревью)",
+        "reportPath": "/home/sergey/hp-1855-view-basis/.git/process-next/runs/20261220T074438366-216ea88d/report.json",
+        "materialSha": "2fe2b53c76e06d57c2c9905d37c571a80be13f83",
         "status": "passed",
-        "finishedAt": "2026-12-20T07:16:43.195Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50593578123",
-        "execution": "github"
+        "finishedAt": "2026-12-20T07:45:16.144Z",
+        "failures": []
       },
       "reviewRound": 1,
-      "reviewCorrection": {
-        "requestId": "review:1855:1:4d06b5b8aed4fcda4a65d9a25500affff4c3eafd:e30788086a868ebc8b122237c615ae62875fccac",
-        "at": 1797751680258
-      },
       "notice": {
         "key": "1:review-findings",
         "reason": "review-findings",
@@ -8560,9 +8555,9 @@
     "fence": 1079,
     "materialSha": "2fe2b53c76e06d57c2c9905d37c571a80be13f83",
     "expectedBase": "e30788086a868ebc8b122237c615ae62875fccac",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797752644936,
-    "expiresAt": 1797752954416,
+    "expiresAt": 1797756317395,
     "patchId": "874633e3d2b2c4216f2564bea12b842c6bf99b64"
   },
   "events": {
@@ -8772,6 +8767,34 @@
           "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50593578123",
           "execution": "github"
         }
+      }
+    },
+    "finish:54f78d90-9b33-4118-bacd-7bd6a3ad8587:finish:3:s6-complete": {
+      "digest": "dd5f85c21ed13eceaf32bd3306fc8f6d30cf77058f19f93a82f885c81270a560",
+      "issue": 1855,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1855,
+        "at": 1797752717395,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "2fe2b53c76e06d57c2c9905d37c571a80be13f83",
+        "phase": "review",
+        "evidence": {
+          "id": "20261220T074438366-216ea88d",
+          "name": "Тесты для задачи #1855 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1855-view-basis/.git/process-next/runs/20261220T074438366-216ea88d/report.json",
+          "materialSha": "2fe2b53c76e06d57c2c9905d37c571a80be13f83",
+          "status": "passed",
+          "finishedAt": "2026-12-20T07:45:16.144Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": true,
+        "reviewChanges": "### Цель и результат\n\nView переводит архивные планы и раскладку в сантиметровую систему на границе чтения. Текущая конфигурация сохраняет свою идентичность. Проверки сопоставляют прямой и отложенный расчёты геометрии, восстановление из кэша, View и встроенную карточку.\n\n### Исправления по предыдущему ревью\n\n[Отчёт первого раунда](https://github.com/Matysh/houseplan-card/issues/1855#issuecomment-7882621321). Материал повторной передачи — `2fe2b53c76e06d57c2c9905d37c571a80be13f83`.\n\n- Архивный проход между комнатами. Адаптер проверяет `open_spans` в единицах источника и пересчитывает обе точки вместе с комнатами. Сбой воспроизведён регрессионным тестом до исправления. После исправления проверены контур и проходимость для света, отсутствие записей и повторного пересчёта. Chromium подтвердил ширину прохода и паритет кадров 2D, 3D и встроенной карточки при DPR 1 и 2.\n- Устаревший `RoofWindowHost._cellCm` удалён из контракта хоста. Сборка TypeScript и проверка границ координат прошли.\n- Встроенная карточка без раскладки передаёт стабильный пустой объект в `ViewPlanProjection.read`. Это сохраняет ключ запоминания при повторных чтениях одного снимка. Проверены сборка, расчёты встроенной карточки и паритет её кадров.\n- Кадры радара масштабируются при тех же условиях, что и сцена View. В редакторе рендер получает кадры источника. Прошли адресные тесты радара и преобразования координат.\n\nСверены состав координат с серверными `scale_structure.py`, `scale_extras.py` и `scale_migration.py`. Сервер получает уже разобранный граф, а архивный режим просмотра дополнительно поддерживает отрезки старого формата и связи комнат.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
