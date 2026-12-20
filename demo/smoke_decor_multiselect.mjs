@@ -26,8 +26,8 @@ const seed=async decor=>{
   await page.evaluate(async decor=>{
     await window.__hpTest.waitForWrites();
     await window.__hpTest.setServerConfig(cfg=>({...cfg,spaces:[
-      {id:'group',title:'Group',cell_cm:5,view_box:[0,0,1,1],rooms:[],wall_segments:[],decor},
-      {id:'other',title:'Other',cell_cm:5,view_box:[0,0,1,1],rooms:[],decor:[{id:'foreign',kind:'text',x:.3,y:.3,text:'Other floor'}]},
+      {id:'group',title:'Group',coordinate_version:1,view_box:[0,0,1,1],rooms:[],wall_segments:[],decor},
+      {id:'other',title:'Other',coordinate_version:1,view_box:[0,0,1,1],rooms:[],decor:[{id:'foreign',kind:'text',x:.3,y:.3,text:'Other floor'}]},
     ],markers:[]}));
     if(window.__card._space!=='group')await window.__hpTest.switchSpace('group');
     await window.__hpTest.setMode('decor');await window.__hpTest.setTool('select');
@@ -65,7 +65,9 @@ const empty=async(hoverOnly=false)=>{
     receipt.preferred={x:initial.x,y:initial.y,tag:original?.tagName,classes:original?.getAttribute('class'),stage:!!original?.closest('.stage')};
     const b=c.renderRoot.querySelector('.stage').getBoundingClientRect();
     const left=Math.max(0,b.left),right=Math.min(innerWidth,b.right),top=Math.max(0,b.top),bottom=Math.min(innerHeight,b.bottom);
-    for(const fy of [.8,.65,.45,.25])for(const fx of [.2,.4,.6,.8]){
+    // At the quota the 1,000 objects occupy most of the centre rows.
+    // The safe hit is often in the fitted stage margin instead.
+    for(const fy of [.8,.65,.45,.25,.94,.06,.98,.02])for(const fx of [.2,.4,.6,.8,.05,.95,.02,.98]){
       const p={x:left+(right-left)*fx,y:top+(bottom-top)*fy},target=c.renderRoot.elementFromPoint(p.x,p.y);
       const observed={...p,tag:target?.tagName,classes:target?.getAttribute('class'),stage:!!target?.closest('.stage')};
       receipt.observed.push(observed);
