@@ -198,18 +198,24 @@ const result = await page.evaluate(async () => {
   const missing = root().querySelector(`.decorlayer .dimage-missing[data-id="${image.id}"]`);
   out.missingIsRepairableOnlyInEditor = !!missing
     && /image unavailable|изображение недоступно/i.test(missing.textContent || '');
-  c._setMode('view');
+  await window.__hpTest.setMode('view');
   await settle();
   out.missingFailsDarkInView = !root().querySelector(
     `.decorlayer [data-id="${image.id}"]`,
   );
 
   c._decorAssets = new Map([[id, asset], [id2, asset2]]);
+  c._cfgEpoch++;
+  await settle();
+  out.visibleImagesReturnAfterRestoringAssets = !!root().querySelector('.decorlayer image[data-kind="image"]');
   sp.settings = { ...(sp.settings || {}), hide_decor: true };
+  c._cfgEpoch++;
   await settle();
   out.hideDecorHidesImages = !root().querySelector('.decorlayer image[data-kind="image"]');
   sp.settings = { ...(sp.settings || {}), hide_decor: false };
+  c._cfgEpoch++;
   await settle();
+  out.showDecorRestoresImages = !!root().querySelector('.decorlayer image[data-kind="image"]');
 
   // ── #433: настоящий uploadFromInput, а не подмена callWS ──────────────────
   // Шапка этого файла честно признавалась, что путь загрузки не проверяется

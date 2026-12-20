@@ -6,14 +6,15 @@
  * an opaque room fill still erased decor from the rendered plan.
  */
 import { launch, checkAll, finish } from './serve.mjs';
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
 
 const { page, browser } = await launch({ width: 820, height: 760 });
 const stage = page.locator('houseplan-card').locator('.stage').first();
 
-const fixture = await page.evaluate(async () => {
-  const c = window.__card;
-  const root = () => c.shadowRoot || c.renderRoot;
-  const sp = c._serverCfg.spaces.find((space) => space.id === c._space);
+const spaceId = await page.evaluate(() => window.__card._space);
+const imageAssetId = '7'.repeat(64);
+const physical = await currentCoordinateFixture({config:{spaces:[makeSourceSpace(spaceId)]},layout:{}});
+function makeSourceSpace(id) {
   const pitch = 1 / 240;
   const wallKey = (a, b) => {
     const q = (value) => Math.round(value / pitch) * pitch;
@@ -27,33 +28,17 @@ const fixture = await page.evaluate(async () => {
     return `${q((a[0] + b[0]) / 2).toFixed(6)},${q((a[1] + b[1]) / 2).toFixed(6)}@${angle.toFixed(4)}`;
   };
   const wall = (a, b) => ({ key: wallKey(a, b), a, b, cm: 30 });
-  const update = async () => {
-    c._cfgEpoch++;
-    c.requestUpdate();
-    await c.updateComplete;
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    await window.__hpTest.settled();
-  };
   const roomPoly = [[0.1, 0.15], [0.9, 0.15], [0.9, 0.85], [0.1, 0.85]];
-  const imageAssetId = '7'.repeat(64);
-  c._decorAssets = new Map([[imageAssetId, {
-    asset_id: imageAssetId, name: 'layer-order.svg', mime: 'image/svg+xml',
-    width: 2, height: 1, bytes: 100,
-    url: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 1"%3E%3Cpath fill="%23ff0033" d="M0 0h2v1H0z"/%3E%3C/svg%3E',
-    used_by: [],
-  }]]);
-  sp.plan_url = null;
-  sp.view_box = [0, 0, 1, 1];
-  sp.cell_cm = 5;
-  sp.rooms = [{
+  return { id, title:'Decor composition', plan_url:null, view_box:[0, 0, 1, 1], cell_cm:5,
+    rooms: [{
     id: 'decor-order-room', name: 'Decor room', area: 'decor_order_area', poly: roomPoly,
     settings: {},
-  }];
-  sp.walls = roomPoly.map((a, index) => wall(a, roomPoly[(index + 1) % roomPoly.length]));
-  sp.openings = [
+  }],
+    walls: roomPoly.map((a, index) => wall(a, roomPoly[(index + 1) % roomPoly.length])),
+    openings: [
     { id: 'decor-order-window', type: 'window', x: 0.5, y: 0.15, angle: 0, length: 0.24 },
-  ];
-  sp.decor = [
+  ],
+    decor: [
     { id: 'decor-order-line', kind: 'line', x1: 0.5, y1: 0.04, x2: 0.5, y2: 0.96,
       color: '#ff0033', opacity: 1, width_cm: 8 },
     { id: 'decor-order-rect', kind: 'rect', x: 0.18, y: 0.27, w: 0.18, h: 0.12,
@@ -68,14 +53,43 @@ const fixture = await page.evaluate(async () => {
       x: 0.64, y: 0.61, w: 0.18, h: 0.13, color: '#ff0033', opacity: 1, width_cm: 2 },
     { id: 'decor-order-image', kind: 'image', asset_id: imageAssetId,
       x: 0.76, y: 0.72, w: 0.08, h: 0.04, opacity: 1 },
-  ];
-  sp.settings = {
-    ...(sp.settings || {}), fill_mode: 'custom', custom_fill: { c: '#2255cc', a: 1 },
+  ],
+    settings: { fill_mode: 'custom', custom_fill: { c: '#2255cc', a: 1 },
     show_borders: false, show_names: false, hide_openings: true,
     hide_decor: false, glow_enabled: false, sun_rays: false,
-  };
-  c._setMode('view');
-  await update();
+  }};
+}
+const fixture = await page.evaluate(async ({space, scale, imageAssetId}) => {
+  const c = window.__card;
+  const root = () => c.shadowRoot || c.renderRoot;
+  const imageURL='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 1"%3E%3Cpath fill="%23ff0033" d="M0 0h2v1H0z"/%3E%3C/svg%3E';
+  const asset={asset_id:imageAssetId, name:'layer-order.svg', mime:'image/svg+xml',
+    width:2, height:1, bytes:100,
+    url:`/api/houseplan/content/assets/_/${imageAssetId}.svg`,
+    used_by:[]};
+  const call=c.hass.callWS;
+  c.hass={...c.hass,callWS:async message=>{
+    if(message.type==='houseplan/assets/resolve')return {assets:[asset],missing:[]};
+    if(message.type==='houseplan/content/sign')return {urls:Object.fromEntries(
+      message.paths.map(path=>[path,path===asset.url?imageURL:path]))};
+    const reply=await call(message);
+    return message.type==='houseplan/config/get'?{...reply,decor_assets_api:1}:reply;
+  }};
+  await window.__hpTest.setServerConfig(cfg=>({...cfg,
+    spaces:cfg.spaces.map(row=>row.id===space.id?space:row),
+    markers:[...cfg.markers,{id:'d_light1',binding:'device:d_light1',space:space.id,room_id:'decor-order-room'}]}));
+  await window.__hpTest.setLayout(layout=>({...layout,
+    d_light1:{s:space.id,x:.22*scale,y:.22*scale}}));
+  await window.__hpTest.setMode('view');
+  await window.__hpTest.settled();
+  c._fitAll();
+  const deadline=performance.now()+5000;
+  while(c._cameraTransition.active||!root().querySelector('[data-id="decor-order-image"][data-kind="image"]')) {
+    if(performance.now()>deadline)throw Error('Missing settled composition camera or resolved image');
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+  }
+  await window.__hpTest.settled();
+  const sp=c._serverCfg.spaces.find(row=>row.id===space.id);
 
   const svg = root().querySelector('[data-hp="stage"]');
   const stageRect = root().querySelector('.stage').getBoundingClientRect();
@@ -101,14 +115,14 @@ const fixture = await page.evaluate(async () => {
       oneDecorLayer: root().querySelectorAll('.decorlayer').length === 1,
       dataFloorBeforeDecor: follows(room, decor),
       unifiedFloorCoversOpening: room instanceof SVGGeometryElement
-        && room.isPointInFill(new DOMPoint(500, 150))
-        && room.isPointInFill(new DOMPoint(500, 500)),
+        && room.isPointInFill(new DOMPoint(500*scale, 150*scale))
+        && room.isPointInFill(new DOMPoint(500*scale, 500*scale)),
       noRetiredDataTunnel: !dataTunnel,
     },
-    probes: { room: toStage(500, 500), tunnel: toStage(500, 150) },
+    probes: { room: toStage(500*scale, 500*scale), tunnel: toStage(500*scale, 150*scale) },
     stored: JSON.stringify(sp.decor),
   };
-});
+}, {space:physical.config.spaces[0],scale:physical.coordinateScales[spaceId],imageAssetId});
 
 const customShot = await stage.screenshot({ animations: 'disabled' });
 
@@ -259,5 +273,6 @@ const result = {
   ...parity,
 };
 
+if (Object.values(result).some(value=>!value)) console.log('composition probes', fixture.probes, decodePixels);
 checkAll(result);
 await finish(browser, result);
