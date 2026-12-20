@@ -22,6 +22,10 @@ requirePinnedBrowser('#834 connected-floor node regression and performance');
 const fixtureText = readFileSync(new URL('../test/fixtures/834-node-connected.json', import.meta.url), 'utf8');
 const fixture = JSON.parse(fixtureText);
 fixture.settings.filter_seeded = true; // no unrelated first-run device-filter write
+// This archive already uses one centimetre per grid cell; its exact physical
+// positions and independent input samples therefore need no rescaling.
+assert.equal(fixture.spaces[0].cell_cm, 1);
+fixture.spaces[0].coordinate_version = 1;
 const initial = commitWallSegmentModel(fixture).config;
 const origin = [-401 / 240, 928 / 240];
 const upper = [-401 / 240, 725 / 240];
@@ -91,7 +95,7 @@ try {
   report.bundleFingerprint = await page.evaluate(() => globalThis.__HOUSEPLAN_BUILD_FINGERPRINT__);
   await page.exposeFunction('connectedNodeWire', message => {
     if (message.type === 'houseplan/config/get') return { config: structuredClone(server), rev: revision,
-      can_write: true, wall_node_move_api: 1, plan_graph_api: 1 };
+      can_write: true, wall_node_move_api: 1, plan_graph_api: 1, coordinate_api: 1 };
     if (message.type === 'houseplan/layout/get') return { layout: {}, rev: 1 };
     if (message.type !== 'houseplan/wall/node_move') return null;
     assert.equal(message.expected_rev, revision, 'wire revision must match');

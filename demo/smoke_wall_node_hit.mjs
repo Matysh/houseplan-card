@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync,writeFileSync } from 'node:fs';
 import { launch, finish } from './serve.mjs';
 import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 import { applyNodeMove,prepareNodeMove,structuralWallNodes } from '../test-build/wall-node-move.js';
 mkdirSync('artifacts/1259',{recursive:true});
 const rows=[];
@@ -11,7 +12,7 @@ for(const scale of [1,2]) {
  let server,revision=1;const writes=[];
  try {
   await page.exposeFunction('nodeHitWire',m=>{
-   if(m.type==='houseplan/config/get')return{config:structuredClone(server),rev:revision,can_write:true,wall_node_move_api:1,wall_node_delete_api:1,plan_graph_api:1};
+   if(m.type==='houseplan/config/get')return{config:structuredClone(server),rev:revision,can_write:true,wall_node_move_api:1,wall_node_delete_api:1,plan_graph_api:1,coordinate_api:1};
    if(m.type==='houseplan/layout/get')return{layout:{},rev:1};
    if(m.type!=='houseplan/wall/node_move')return null;
    assert.equal(m.expected_rev,revision);const before=server.spaces[0],nodes=structuralWallNodes(before),node=nodes.find(n=>n.nodeId===m.intent.node_id);
@@ -21,7 +22,8 @@ for(const scale of [1,2]) {
   });
   for(const [cell,viewW,rotation] of [[1,800,0],[1,2500,90],[5,200,270],[30,1000,0]]) for(const end of [0,1]) {
    const label=`cell${cell}-w${viewW}-r${rotation}-end${end}-dpr${scale}`;
-   server=commitWallSegmentModel({model_version:10,spaces:[{id:'node-hit-floor',title:label,cell_cm:cell,rooms:[],wall_segments:[],partitions:[{id:'wall',a:[.45,.45],b:[.55,.45],cm:0}]}],markers:[],settings:{filter_seeded:true,known_devices:[],new_device_ids:[]}}).config;
+   const archived=commitWallSegmentModel({model_version:10,spaces:[{id:'node-hit-floor',title:label,cell_cm:cell,rooms:[],wall_segments:[],partitions:[{id:'wall',a:[.45,.45],b:[.55,.45],cm:0}]}],markers:[],settings:{filter_seeded:true,known_devices:[],new_device_ids:[]}}).config;
+   server=projectViewPlanPair(archived,{}).config;
    writes.length=0;revision++;
    await page.evaluate(async({label,rotation})=>{
     const previous=window.__card,hass=window.__mkHass(),old=hass.callWS.bind(hass);hass.devices={};hass.entities={};hass.states={};
@@ -31,7 +33,7 @@ for(const scale of [1,2]) {
    await page.waitForFunction(()=>!window.__card._booting&&window.__card._space==='node-hit-floor');
    await page.evaluate(async()=>{await window.__hpTest.setMode('plan');await window.__hpTest.setTool('select');});
    await page.waitForFunction(()=>!window.__card._modeTransitionBusy&&window.__card.renderRoot.querySelector('.hp-node-handle'));
-   await page.evaluate(async viewW=>{const c=window.__card,stage=c._stageEl,vb=c._baseVb(),fitW=Math.max(vb[2],vb[3]*stage.clientWidth/stage.clientHeight);c._applyView(fitW/viewW,500,500);c.requestUpdate();await c.updateComplete;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));},viewW);
+   await page.evaluate(async ({width,center})=>{const c=window.__card,stage=c._stageEl,vb=c._baseVb(),fitW=Math.max(vb[2],vb[3]*stage.clientWidth/stage.clientHeight);c._applyView(fitW/width,center,center);c.requestUpdate();await c.updateComplete;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));},{width:viewW*cell,center:500*cell});
    const target=async()=>page.evaluate(end=>{
     const c=window.__card,hs=[...c.renderRoot.querySelectorAll('.hp-node-handle')].sort((a,b)=>+a.getAttribute('cx')-+b.getAttribute('cx'));
     const h=hs[end],other=hs[1-end],m=h.getScreenCTM(),point=(x,y)=>{const q=h.ownerSVGElement.createSVGPoint();q.x=x;q.y=y;const z=q.matrixTransform(m);return{x:z.x,y:z.y};};
