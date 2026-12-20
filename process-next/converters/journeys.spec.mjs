@@ -73,9 +73,10 @@ async function editIfcSpace(page, host, original, testInfo) {
   const key='a', opposite='b';
   const handle=host.locator(hp('wall-node',{'data-node':edge.from})).first();
   await expect(handle).toBeInViewport({ratio:1});
-  // Keep the gesture meaningful after the coordinate change: a 0.01-unit
-  // shift used to be over 20 cm in this fixture, but is now only 2.4 cm.
-  const delta = candidateRoot ? 30 / (240 * (original.cell_cm ?? 5)) : 0.01;
+  // The receiving floor's wire format determines the gesture distance, not
+  // whether the IFC was downloaded from the public site or a candidate URL.
+  const cellCm = original.coordinate_version === 1 ? 1 : (original.cell_cm ?? 5);
+  const delta = 30 / (240 * cellCm);
   const start=await centreOf(handle), target=await toClient(host,(partition[key][0]+delta)*1000,(partition[key][1]+delta)*1000);
   await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(target.x,target.y,{steps:6});await page.mouse.up();
   const movedNode=await waitForConfig(c=>{
