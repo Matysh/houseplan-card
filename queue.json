@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 47340,
-  "nextTicket": 1104,
+  "revision": 47341,
+  "nextTicket": 1105,
   "nextFence": 1101,
   "tasks": {
     "934": {
@@ -7747,6 +7747,20 @@
       "status": "S6-in-progress",
       "readyAt": 1797775787142,
       "reviewEntry": 1
+    },
+    "1877": {
+      "issue": 1877,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1877-current-settings-and-save-race-fixtures",
+      "materialSha": "259593d4074b2da21a17283b2658b49cedd4fe57",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1104,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797776246296,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8710,7 +8724,8 @@
   "waiting": [
     1876,
     1875,
-    1873
+    1873,
+    1877
   ],
   "active": {
     "issue": 1874,
@@ -9041,6 +9056,19 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:40b9d82f-a21c-4d27-b203-f176125d3e07": {
+      "digest": "201d8cd45661b971e3cd9f7577c30abd9705c1e2057509bf116bada57e15342f",
+      "issue": 1877,
+      "message": {
+        "kind": "queued",
+        "issue": 1877,
+        "at": 1797776246296,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "259593d4074b2da21a17283b2658b49cedd4fe57"
       }
     }
   },
