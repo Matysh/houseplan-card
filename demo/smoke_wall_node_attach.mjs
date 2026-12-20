@@ -9,24 +9,32 @@ import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
 import { projectGraphSpace } from '../test-build/plan-graph.js';
 import { decodePoint, pointToNumbers } from '../test-build/plan-exact.js';
 import { waitForUiKitPaint } from './helpers/ui-kit-paint.mjs';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
+import { canonicalizeConfigGeometry } from '../test-build/coordinate-canonicalization.js';
 
 const cases=JSON.parse(readFileSync(new URL('../test/fixtures/1330-node-attach.json',import.meta.url)));
+const sourceScale=5;
 const make=c=>{
   const points=c.graph.nodes.map(n=>pointToNumbers(decodePoint(n.p))),xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
-  return commitWallSegmentModel({model_version:11,spaces:[projectGraphSpace({id:'f',title:'Attach',cell_cm:5,
+  const archived=commitWallSegmentModel({model_version:11,spaces:[projectGraphSpace({id:'f',title:'Attach',cell_cm:sourceScale,
     view_box:[Math.min(...xs)-.1,Math.min(...ys)-.1,Math.max(...xs)-Math.min(...xs)+.2,Math.max(...ys)-Math.min(...ys)+.2],
     rooms:c.rooms,openings:c.openings},c.graph).space],markers:[],settings:{filter_seeded:true,known_devices:[],new_device_ids:[]}}).config;
+  const physical=projectViewPlanPair(archived,{}).config;
+  // The View projection is allowed to cache approximate wall endpoints.
+  // The synthetic writer must instead supply the exact graph carrier.
+  physical.spaces=physical.spaces.map(space=>projectGraphSpace(space,space.plan_graph).space);
+  return canonicalizeConfigGeometry(physical);
 };
 let server=make(cases[0]),revision=1,capability=true,releaseAck=null;
 const writes=[],observations=[],python=process.env.PYTHON||'python3';
 const script=fileURLToPath(new URL('./helpers/wall-node-python.py',import.meta.url));
-const {page,browser}=await launch({width:1400,height:1000});
+const {page,browser}=await launch({width:1700,height:1000});
 mkdirSync('artifacts/1330',{recursive:true});
 try {
   await page.addStyleTag({content:'#host{width:100%;max-width:none;padding:0;margin:0}'});
   await page.exposeFunction('attachWire',async message=>{
     if(message.type==='houseplan/config/get')return{config:structuredClone(server),rev:revision,can_write:true,
-      wall_node_move_api:1,wall_node_delete_api:1,wall_node_merge_api:1,plan_graph_api:1,...(capability?{wall_node_attach_api:1}:{})};
+      wall_node_move_api:1,wall_node_delete_api:1,wall_node_merge_api:1,plan_graph_api:1,coordinate_api:1,...(capability?{wall_node_attach_api:1}:{})};
     if(message.type==='houseplan/layout/get')return{layout:{},rev:1};
     if(message.type==='houseplan/config/set')throw Error('attach must use the existing node operation');
     if(message.type!=='houseplan/wall/node_move')return null;
@@ -46,7 +54,7 @@ try {
     });
     await page.waitForFunction(()=>!window.__card._booting&&window.__card._space==='f');
     await page.evaluate(async()=>{await window.__hpTest.setMode('plan');await window.__hpTest.setTool('select');});
-    await page.waitForFunction(()=>!window.__card._modeTransitionBusy&&window.__card.renderRoot.querySelector('.hp-node-handle'));
+    await page.waitForFunction(()=>window.__card._mode==='plan'&&!window.__card._modeTransitionBusy);
     await waitForUiKitPaint(page);
     await page.locator('houseplan-card [data-hp="zoom-fit"]').click();
     await page.waitForFunction(()=>!window.__card._cameraTransition.active);
@@ -60,6 +68,7 @@ try {
       c._view={x:(v[0]+v[2]/2)*1000-w/2,y:(v[1]+v[3]/2)*1000-h/2,w,h};c.requestUpdate();
     });
     await page.evaluate(()=>window.__hpTest.settled());
+    await page.waitForFunction(()=>window.__card.renderRoot.querySelector('.hp-node-handle'),null,{timeout:5000});
     await page.evaluate(()=>{
       const runtime=window.__card._editorRuntime,original=runtime._junctionLimitsIntroduced.bind(runtime);
       window.__attachGuards=0;runtime._junctionLimitsIntroduced=(...args)=>{window.__attachGuards++;return original(...args);};
@@ -68,7 +77,7 @@ try {
   const screen=p=>page.evaluate(p=>{
     const svg=window.__card.renderRoot.querySelector('.hp-node-handle').ownerSVGElement,q=svg.createSVGPoint();
     q.x=p[0]*1000;q.y=p[1]*1000;const out=q.matrixTransform(svg.getScreenCTM());return{x:out.x,y:out.y};
-  },p);
+  },p.map(value=>value*sourceScale));
   const inspect=()=>page.evaluate(()=>({config:structuredClone(window.__card._serverCfg),history:window.__card._geometryHistory.size,
     target:!!window.__card.renderRoot.querySelector('[data-hp="node-attach-target"]'),
     guards:window.__attachGuards,busy:window.__card._editorRuntime.nodeMove.busy}));
@@ -151,7 +160,8 @@ try {
   capability=true;server=make(cases[0]);const graph=structuredClone(server.spaces[0].plan_graph);
   for(let i=0;i<4998;i++){
     const x=720+(i%100)*8,y=480+Math.floor(i/100)*8,key='perf-'+String(i).padStart(4,'0');
-    graph.nodes.push({id:key+'a',p:['l',String(x),String(y)]},{id:key+'b',p:['l',String(x+4),String(y)]});
+    graph.nodes.push({id:key+'a',p:['l',String(x*sourceScale),String(y*sourceScale)]},
+      {id:key+'b',p:['l',String((x+4)*sourceScale),String(y*sourceScale)]});
     graph.edges.push({kind:'wall',id:key,from:key+'a',to:key+'b',cm:0});
   }
   graph.nodes.sort((a,b)=>a.id<b.id?-1:1);
@@ -174,7 +184,9 @@ try {
  } catch(error) {
   console.log('native failure state',await page.evaluate(()=>{
     const c=window.__card,e=c._editorRuntime?.nodeMove,s=e?.session;
-    return {context:e?.port.context(),dragging:e?.dragging,session:s&&{target:s.target,node:s.plan.node,attach:!!s.attach,picker:!!s.attachPicker,invalid:s.invalid,moved:s.moved},
+    return {context:e?.port.context(),counts:{nodes:e?.nodes()?.nodes?.length, graph:c._curSpaceCfg?.plan_graph?.nodes?.length,
+      hints:c.renderRoot.querySelectorAll('.plan-snap-node').length,handles:c.renderRoot.querySelectorAll('.hp-node-handle').length},
+      dragging:e?.dragging,session:s&&{target:s.target,node:s.plan.node,attach:!!s.attach,picker:!!s.attachPicker,invalid:s.invalid,moved:s.moved},
       pending:!!e?.pendingMove,cap:c._haWallNodeAttachApi,view:c._view,stage:c._stageEl?.getBoundingClientRect().toJSON()};
   }));
   await page.screenshot({path:'artifacts/1330/failure.png'});throw error;
