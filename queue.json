@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46438,
+  "revision": 46439,
   "nextTicket": 1083,
   "nextFence": 1083,
   "tasks": {
@@ -6747,7 +6747,18 @@
         "process-next/test/s6-resources.test.mjs",
         "process-next/test/ship-review-host.test.mjs",
         "process-next/test/ship-review-job.test.mjs"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1797756717103,
+        "entry": 1,
+        "detail": "Синтаксис и типы изменённых инструментов: failed; Поведение механизма: process-next/test/background.test.mjs: failed; Поведение механизма: process-next/test/claude-review.test.mjs: failed",
+        "eventId": "finish:bcfbfc24-af3d-49d0-b9ce-0d8fa21ed9f2:finish:3:return:return:1830"
+      }
     },
     "1832": {
       "issue": 1832,
@@ -8490,18 +8501,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1830,
-    "worker": "finish",
-    "token": "1082:finish:bcfbfc24-af3d-49d0-b9ce-0d8fa21ed9f2:finish:1:admit",
-    "fence": 1082,
-    "materialSha": "d02ecd3e5df880cfda00898eb92a011e5f3652ec",
-    "expectedBase": "7a1da0a4b13cc004fdd8acdb4faf4c81495b076a",
-    "phase": "testing",
-    "admittedAt": 1797756668107,
-    "expiresAt": 1797756977311,
-    "patchId": "b9ae54e5737138aea9cc0e9c7f37253ab710603a"
-  },
+  "active": null,
   "events": {
     "github:50602174729:1:label:spec-request": {
       "digest": "907fbdf4adfecd702f8244c2b569d07d32aca7ec827bbd0a99102d861776affd",
@@ -8553,6 +8553,10 @@
     },
     "github:50604065260:1:completions:message:55a94bc8ccbc7d8992a8f5ba24d4ed2fe2b1d5a3cd0bc688124b68c2467f96a6": {
       "digest": "613724b0ab5c2d132f4edbe3b9c316f42c5c36d4caacdb582219dc36b70cf1ed",
+      "issue": 1830
+    },
+    "finish:bcfbfc24-af3d-49d0-b9ce-0d8fa21ed9f2:finish:3:return": {
+      "digest": "27d6ecdf1aedfac26d110c60e6226e7c15bebec19a8a6df1d3f4b46d6d3ad421",
       "issue": 1830
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8628,6 +8632,26 @@
         "materialSha": "5143bc0dceb6e3ba5c4aa4c5e4ab33fc99346450",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:bcfbfc24-af3d-49d0-b9ce-0d8fa21ed9f2:finish:3:return:return:1830": {
+      "digest": "27d6ecdf1aedfac26d110c60e6226e7c15bebec19a8a6df1d3f4b46d6d3ad421",
+      "issue": 1830,
+      "message": {
+        "kind": "return",
+        "issue": 1830,
+        "at": 1797756717103,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1797756717103,
+          "entry": 1,
+          "detail": "Синтаксис и типы изменённых инструментов: failed; Поведение механизма: process-next/test/background.test.mjs: failed; Поведение механизма: process-next/test/claude-review.test.mjs: failed",
+          "eventId": "finish:bcfbfc24-af3d-49d0-b9ce-0d8fa21ed9f2:finish:3:return:return:1830"
+        }
       }
     }
   },
