@@ -42,7 +42,8 @@ const zha = nodes.map(([id, n, nwk, type]) => ({ ieee: ieee(n), nwk, device_reg_
 // Chromium — общий launch проверяет запущенный браузер и отказывает как среда.
 requirePinnedBrowser('smoke_zigbee_tooltip_layout');
 for (const provider of ['z2m', 'zha']) {
-  const { page, browser } = await launch({ width: 1100, height: 900 });
+  const { page, browser } = await launch({ width: 1100, height: 900 }, 1, [], {}, undefined, undefined,
+    '/demo.html?large-coordinate-fixture');
   const root = page.locator('#host > houseplan-card');
   const marker = (id) => root.locator(`[data-hp="device"][data-id="${id}"]`);
   const bubble = root.locator('[data-hp="zigbee-topology-parent-bubble"]');
@@ -386,12 +387,26 @@ for (const provider of ['z2m', 'zha']) {
       // from under the stationary native pointer during this layout witness.
       await page.evaluate(async () => {
         const card = window.__card;
+        const [left, top, width, height] = card._baseVb();
         await window.__hpTest.setLayout({ ...card._layout,
-          d_mower: { ...card._layout.d_mower, x: .5, y: .5 } });
+          d_mower: { ...card._layout.d_mower,
+            x: (left + width / 2) / 1000, y: (top + height / 2) / 1000 } });
+        card._fitAll();
       });
+      await page.waitForFunction(() => !window.__card._cameraTransition.target && !window.__card._screenFitRequest);
       await settle();
       await hover('d_mower');
       const beforeResize = await sample('d_mower');
+      const measureStationaryHit = position => page.evaluate(position => {
+        const c = window.__card, r = c.shadowRoot, stage = r.querySelector('.stage');
+        const marker = r.querySelector('[data-hp="device"][data-id="d_mower"]');
+        const hit = r.elementFromPoint(position.x, position.y);
+        const rect = el => { const {x,y,width,height}=el.getBoundingClientRect();return [x,y,width,height]; };
+        return {position, stage:rect(stage), marker:rect(marker), core:rect(marker.querySelector('.device-core')),
+          hit:hit?.closest('[data-hp="device"]')?.dataset.id, leaf:hit?.getAttribute('class'),
+          view:c._viewOr(c._baseVb()), saved:c._layout.d_mower};
+      }, position);
+      const previousHit=await measureStationaryHit(pointer);
       await page.evaluate(() => {
         const stage = window.__card.shadowRoot.querySelector('.stage');
         stage.style.width = '95px'; stage.style.marginInline = 'auto';
@@ -400,6 +415,9 @@ for (const provider of ['z2m', 'zha']) {
       out.narrowCursorStillHitsSource = await page.evaluate(pointer =>
         window.__card.shadowRoot.elementFromPoint(pointer.x, pointer.y)
           ?.closest('[data-hp="device"]')?.dataset.id === 'd_mower', pointer);
+      if(!out.narrowCursorStillHitsSource) console.log('Stationary hit across 95px resize', JSON.stringify({
+        before:previousHit, after:await measureStationaryHit(pointer),
+      }));
       const narrow = await witness('narrowHidesOnlyOrdinaryTip', 'd_mower', { hidden: true });
       out.narrowStageIs95px = Math.abs(narrow.bounds.right - narrow.bounds.left - 95) < .1;
       await page.screenshot({ path: fileURLToPath(new URL('narrow-priority.png', artifacts)) });
@@ -435,7 +453,7 @@ for (const provider of ['z2m', 'zha']) {
       out.nonZigbeeRetainsOrdinaryTooltip = ordinary.tipVisible && ordinary.badges.length === 0;
       await page.evaluate(() => window.__hpTest.switchSpace('garden'));
       await page.evaluate(() => window.__hpTest.setLayout((layout) => ({ ...layout,
-        d_mower: { s: 'garden', x: 0.94, y: 0.12 },
+        d_mower: { s: 'garden', x: 4.7, y: 0.6 },
       })));
       await hover('d_mower');
       const edge = await witness('edgeCaption', 'd_mower');

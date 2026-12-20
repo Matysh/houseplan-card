@@ -1,11 +1,14 @@
 import { launch, check, checkAll, finish } from './serve.mjs';
-const { page, browser } = await launch();
+const { page, browser } = await launch(undefined, 1, [], {}, undefined, undefined,
+  '/demo.html?large-coordinate-fixture');
 const res = await page.evaluate(async () => {
   const out = {};
   const c = window.__card;
   const sr = () => c.shadowRoot || c.renderRoot;
   // 1) кнопка настроек комнаты в редакторе плана: заметная, фиксированного размера
-  c._setMode('plan'); await c.updateComplete;
+  await window.__hpTest.setMode('plan');
+  while (c._cameraTransition.target || c._screenFitRequest)
+    await new Promise(resolve => requestAnimationFrame(resolve));
   const btn = sr().querySelector('.rlgearbtn');
   out.gearButtonShown = !!btn;
   const cs = btn ? getComputedStyle(btn) : null;

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { launch, check, finish, requirePinnedBrowser } from './serve.mjs';
 import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
 import { makeLargeHouseFixture } from './fixtures/large-house.mjs';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
 requirePinnedBrowser();
 const { page, browser } = await launch({ width: 2000, height: 1100 });
@@ -53,7 +54,9 @@ try {
     };
   });
   for (const large of [false, true]) {
-    const fixture = commitWallSegmentModel(large ? makeLargeHouseFixture({ includeStairs: false }).config : await stored()).config;
+    const authored = large ? makeLargeHouseFixture({ includeStairs: false }).config : await stored();
+    const current = projectViewPlanPair(commitWallSegmentModel(authored).config, {});
+    const fixture = structuredClone(current.config);
     for (const space of fixture.spaces) space.decor = [];
     await page.evaluate(async fixture => {
       await window.__hpTest.setServerConfig(() => fixture);
@@ -64,15 +67,15 @@ try {
     await card.locator('[data-hp="tool"][data-tool="furniture"]').click();
     await card.locator('[data-hp="furniture-category"]').first().click();
     await card.locator('[data-hp="furniture-item"]').first().click();
-    const point = await card.evaluate(c => {
+    const point = await card.evaluate((c, scale) => {
       const matrix = c.renderRoot.querySelector('.decorlayer').getScreenCTM();
       for (const [x, y] of [[.4, .3], [.2, .15], [.6, .15], [.8, .6]]) {
-        const p = new DOMPoint(x * 1000, y * 1000).matrixTransform(matrix);
+        const p = new DOMPoint(x * scale * 1000, y * scale * 1000).matrixTransform(matrix);
         const target = c.renderRoot.elementFromPoint(p.x, p.y);
         if (target?.closest('.stage') && !target.closest('.editor-secondary')) return { x: p.x, y: p.y };
       }
       throw Error('No uncovered native placement point');
-    });
+    }, large ? 5 : 1);
     await page.mouse.click(point.x, point.y); await wait();
     const placed = await stored(), spaceId = await card.evaluate(c => c._space);
     const shape = placed.spaces.find(s => s.id === spaceId).decor[0];

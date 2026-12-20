@@ -79,11 +79,12 @@ const res = await page.evaluate(async () => {
   // The shared demo has no zero wall by default. Add one independent axis so
   // the paint assertion exercises #306 instead of passing only when another
   // fixture happens to contain a legacy open span.
-  sp.partitions ||= [];
-  sp.partitions.push({ id: 'perf-zero-wall', a: [0.1, 0.95], b: [0.2, 0.95], cm: 0 });
-  sp.zero_wall_style = 'dashed';
-  sp.settings = { ...(sp.settings || {}), show_borders: true };
-  c._cfgEpoch++; c.requestUpdate(); await window.__hpTest.settled();
+  await window.__hpTest.setServerConfig(cfg => {
+    const active = cfg.spaces.find(s => s.id === c._space);
+    active.partitions = [...(active.partitions || []), { id: 'perf-zero-wall', a: [0.1, 0.95], b: [0.2, 0.95], cm: 0 }];
+    active.zero_wall_style = 'dashed';
+    active.settings = { ...(active.settings || {}), show_borders: true };
+  });
   out.dashesStillRendered = (c.shadowRoot || c.renderRoot).querySelectorAll('.zero-wall').length > 0;
   return out;
 });

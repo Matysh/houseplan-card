@@ -4,7 +4,8 @@ import { installDeviceOfflineFixture, readDeviceOfflinePaint, readDeviceOfflineL
   setDeviceOfflineStates, waitDeviceOfflinePaint } from './helpers/device-offline.mjs';
 
 requirePinnedBrowser();
-const { page, browser } = await launch({ width: 1440, height: 1100 }, 1);
+const { page, browser } = await launch({ width: 1440, height: 1100 }, 1, [], {}, undefined, undefined,
+  '/demo.html?large-coordinate-fixture');
 const out = {}, observations = {};
 const closeTo = (a, b) => Math.abs(a - b) < .005;
 const opaque = node => !!node && closeTo(node.effective, 1);
@@ -254,7 +255,8 @@ try {
   }
   const final = await readDeviceOfflinePaint(page, ['offline-down']);
   out.haUpdatesAndCancelledPreviewHaveNoWriters = final.writes === 0 && final.services === 0;
-  const highDpi = await launch({ width: 1100, height: 950 }, 2);
+  const highDpi = await launch({ width: 1100, height: 950 }, 2, [], {}, undefined, undefined,
+    '/demo.html?large-coordinate-fixture');
   try {
     await installDeviceOfflineFixture(highDpi.page);
     const paint = await readDeviceOfflinePaint(highDpi.page, ['offline-down', 'offline-text']);

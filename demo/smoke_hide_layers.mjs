@@ -149,13 +149,20 @@ const rad = await page.evaluate(async () => {
   const sr = () => c.shadowRoot || c.renderRoot;
   c._setMode('decor'); c._decorTool = 'backdrop';
   c._cfgEpoch++; c.requestUpdate(); await window.__hpTest.settled();
+  while (c._cameraTransition.target || c._screenFitRequest)
+    await new Promise(resolve => requestAnimationFrame(resolve));
   const hit = sr().querySelector('.bdframe .bdhandle');
   const knob = sr().querySelector('.bdframe .bdknob');
   const view = c._viewOr(c._baseVb());
+  // The SVG handle radius is stored in the authored backdrop subgroup.
+  // Compare its physical canvas footprint, including that subgroup's scale.
+  const matrix = hit?.getScreenCTM(), rootMatrix = hit?.ownerSVGElement.getScreenCTM();
+  const transform = matrix && rootMatrix ? rootMatrix.inverse().multiply(matrix) : null;
+  const scale = transform ? Math.hypot(transform.a, transform.b) : 1;
   const o = {
     hasBoth: !!hit && !!knob,
-    hitR: hit ? Number(hit.getAttribute('r')) : 0,
-    knobR: knob ? Number(knob.getAttribute('r')) : 0,
+    hitR: hit ? Number(hit.getAttribute('r')) * scale : 0,
+    knobR: knob ? Number(knob.getAttribute('r')) * scale : 0,
     expectHit: Math.max(view.w, view.h) * 0.02,
     knobInert: knob ? getComputedStyle(knob).pointerEvents === 'none' : false,
     // the bead sits exactly on the handle
@@ -205,8 +212,9 @@ const pictureDrag = await page.evaluate(() => {
   const y = +image.getAttribute('y') + +image.getAttribute('height') / 2;
   const viewWidth = svg.viewBox.baseVal.width;
   const matrix = svg.getScreenCTM();
-  const start = new DOMPoint(x, y).matrixTransform(matrix);
-  const end = new DOMPoint(x + viewWidth * 0.1, y).matrixTransform(matrix);
+  const start = new DOMPoint(x, y).matrixTransform(image.getScreenCTM());
+  const dx = new DOMPoint(viewWidth * 0.1, 0).matrixTransform(matrix).x - matrix.e;
+  const end = {x: start.x + dx, y: start.y};
   return { movable: !!root.querySelector('.stage.bdgrab'),
     beforeX: c._curSpaceCfg.plan_x ?? 0,
     start: { x: start.x, y: start.y }, end: { x: end.x, y: end.y } };

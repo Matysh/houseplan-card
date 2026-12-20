@@ -21,8 +21,8 @@ try {
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.evaluate(async()=>{
   await window.__hpTest.setServerConfig({
-   spaces:[{id:'native-panel-touch',title:'Touch floor',cell_cm:5,
-    rooms:[{id:'room-touch',name:'Touch room',poly:[[.1,.2],[.9,.2],[.9,.7],[.1,.7]]}],decor:[]}],
+   spaces:[{id:'native-panel-touch',title:'Touch floor',coordinate_version:1,
+    rooms:[{id:'room-touch',name:'Touch room',poly:[[.5,1],[4.5,1],[4.5,3.5],[.5,3.5]]}],decor:[]}],
    markers:[],settings:{filter_seeded:true,known_devices:[],new_device_ids:[]},
   });
   const host=document.getElementById('host');host.style.cssText='width:320px;height:100vh;margin:0;padding:0';
@@ -45,12 +45,12 @@ try {
  });
  check('panelTouchZoomButtonsHidden',await card.locator('[data-hp^=zoom-]').evaluateAll(nodes=>
   nodes.length===3&&nodes.every(e=>e.getBoundingClientRect().width===0)));
- const stage=await card.locator('.stage').boundingBox(),before=await point([500,500]);
+ const stage=await card.locator('.stage').boundingBox(),before=await point([2500,2500]);
  const start={id:1,x:stage.x+stage.width*.5,y:stage.y+stage.height*.9};
  await touch('touchStart',[start]);
  for(let n=1;n<=8;n++)await touch('touchMove',[{id:1,x:start.x+45*n/8,y:start.y-25*n/8}]);
  await touch('touchEnd',[]);await wait();
- const after=await point([500,500]);
+ const after=await point([2500,2500]);
  check('hiddenZoomNativePanScreenAxes',Math.abs(after.x-before.x-45)<2&&Math.abs(after.y-before.y+25)<2);
  const center={x:stage.x+stage.width/2,y:stage.y+stage.height/2};
  const anchor=await card.locator('.decorlayer').evaluate((ink,center)=>{

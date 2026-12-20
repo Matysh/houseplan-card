@@ -4,7 +4,8 @@ import {waitForUiKitPaint} from './helpers/ui-kit-paint.mjs';
 // marker overlaps it. Synthetic rectangles cannot prove the CSS/DOM geometry.
 import { launch, checkAll, finish } from './serve.mjs';
 
-const { page, browser } = await launch({ width: 780, height: 720 });
+const { page, browser } = await launch({ width: 780, height: 720 }, 1, [], {}, undefined, undefined,
+  '/demo.html?large-coordinate-fixture');
 
 const setup = await page.evaluate(async () => {
   const card = window.__card;
@@ -38,7 +39,7 @@ const setup = await page.evaluate(async () => {
   ];
   card._layout = {
     ...card._layout,
-    'hit-neighbour': { s: card._space, x: 0.5, y: 0.5 },
+    'hit-neighbour': { s: card._space, x: 2.5, y: 2.5 },
   };
   card.hass = {
     ...card.hass,

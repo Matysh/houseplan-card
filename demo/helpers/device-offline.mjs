@@ -18,6 +18,7 @@ export async function installDeviceOfflineFixture(page) {
     card.hass = { ...window.__mkHass(), states };
     await window.__hpTest.settled();
     const bindings = new Set(fixture.config.markers.map(marker => marker.binding));
+    const scale = new URL(location.href).searchParams.has('large-coordinate-fixture') ? 5 : 1;
     const existing = card._devices.filter(device => !bindings.has(device.marker?.binding
       ?? (device.bindingKind === 'virtual' ? 'virtual' : `${device.bindingKind}:${device.bindingRef}`)));
     await window.__hpTest.setServerConfig(config => {
@@ -25,13 +26,18 @@ export async function installDeviceOfflineFixture(page) {
         binding: device.marker?.binding ?? (device.bindingKind === 'virtual' ? 'virtual' : `${device.bindingKind}:${device.bindingRef}`), hidden: true })),
         ...fixture.config.markers];
       const space = config.spaces.find(item => item.id === fixture.config.spaces[0].id);
-      space.led_strips = fixture.config.spaces[0].led_strips;
+      space.led_strips = fixture.config.spaces[0].led_strips.map(strip => ({
+        ...strip, points: strip.points.map(([x, y]) => [x * scale, y * scale]),
+      }));
       config.settings = { ...config.settings, filter_seeded: true, known_devices: [], new_device_ids: [],
         marker_area_snapshot: { ...config.settings?.marker_area_snapshot,
           ...Object.fromEntries(fixture.config.markers.map(marker => [marker.id, { binding: marker.binding, area }])) } };
       return config;
     });
-    await window.__hpTest.setLayout(layout => ({ ...layout, ...fixture.layout }));
+    await window.__hpTest.setLayout(layout => ({ ...layout,
+      ...Object.fromEntries(Object.entries(fixture.layout).map(([id, p]) =>
+        [id, {...p, x: p.x * scale, y: p.y * scale}])),
+    }));
     window.__offlineWrites = [];
     const callWS = card.hass.callWS;
     card.hass = { ...card.hass, callWS: async message => {

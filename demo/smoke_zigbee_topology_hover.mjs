@@ -4,7 +4,8 @@ import { launch, checkAll, finish } from './serve.mjs';
 
 const visualArtifacts = new URL('../artifacts/zigbee-topology-798/', import.meta.url);
 mkdirSync(visualArtifacts, { recursive: true });
-const { page, browser } = await launch();
+const { page, browser } = await launch(undefined, 1, [], {}, undefined, undefined,
+  '/demo.html?large-coordinate-fixture');
 const result = await page.evaluate(async () => {
   const card = window.__card;
   const root = () => card.shadowRoot || card.renderRoot;
@@ -445,7 +446,7 @@ const result = await page.evaluate(async () => {
 // Leave space for both local arrowheads between the scaled markers at 8x.
 const paletteLayout = await page.evaluate(() => window.__card._layout);
 await page.evaluate(() => window.__hpTest.setLayout(layout => ({
-  ...layout, d_tv: { ...layout.d_tv, y: .60 },
+  ...layout, d_tv: { ...layout.d_tv, y: 3 },
 })));
 // Exercise the actual rendered line/arrow pair, not the palette helper in isolation.
 // Remote and unplaced targets used to be permanently grey even with known LQI.
@@ -505,7 +506,12 @@ for (const theme of ['light', 'dark']) {
       card.requestUpdate();
       await card.updateComplete;
       for (const [zoomName, zoom] of [['min', 1 / 3], ['default', 1], ['max', 8]]) {
-        card._applyView(zoom, 0.32, 0.36);
+        const from = card._layout[markerId];
+        const to = kind === 'local' ? card._layout.d_tv : from;
+        // _applyView takes renderer units, not normalized fixture inputs.
+        // With the close-up centered on the connection, the actual route
+        // can exercise the palette at 8x rather than being clipped away.
+        card._applyView(zoom, (from.x + to.x) * 500, (from.y + to.y) * 500);
         card.requestUpdate();
         await card.updateComplete;
         await frame();
@@ -543,7 +549,7 @@ for (const theme of ['light', 'dark']) {
                 && getComputedStyle(arrow).vectorEffect === 'non-scaling-stroke'
                 && getComputedStyle(arrow).paintOrder.startsWith('stroke'))
             : casings.length === 0 && arrows.every((arrow) => getComputedStyle(arrow).stroke === 'none');
-          if (!out[`${key}_outline`]) diagnostics.push({ key, zoom, cardZoom: card._zoom, overlayZoom: overlay.zoom,
+          if (!out[`${key}_outline`] || !out[`${key}_lineAndArrowColor`]) diagnostics.push({ key, zoom, routes, expected, cardZoom: card._zoom, overlayZoom: overlay.zoom,
             cores: cores.map((line) => ({ width: getComputedStyle(line).strokeWidth, effect: getComputedStyle(line).vectorEffect })),
             casings: casings.map((line) => ({ width: getComputedStyle(line).strokeWidth, color: getComputedStyle(line).stroke,
               effect: getComputedStyle(line).vectorEffect })),

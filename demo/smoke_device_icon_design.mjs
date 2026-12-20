@@ -69,7 +69,8 @@ for (const theme of ['light', 'dark']) {
 }
 
 const { page, browser } = await launch(
-  { width: 1120, height: 900 }, 1, [], { colorScheme: 'dark' },
+  { width: 1120, height: 900 }, 1, [], { colorScheme: 'dark' }, undefined, undefined,
+  '/demo.html?large-coordinate-fixture',
 );
 
 await page.evaluate((path) => { window.__ICONS['mdi:lightbulb-spot'] = path; }, mdiLightbulbSpot);
@@ -139,6 +140,8 @@ await page.evaluate(async () => {
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 });
 
+await page.evaluate(() => window.__card._fitAll());
+await page.waitForFunction(() => !window.__card._cameraTransition.target && !window.__card._screenFitRequest);
 await page.waitForTimeout(220);
 
 const selector = (id) => `.dev[data-id="${id}"]`;

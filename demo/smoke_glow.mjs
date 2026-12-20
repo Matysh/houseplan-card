@@ -306,8 +306,12 @@ const rasterFixture = await page.evaluate(async () => {
     const angleBucket = Math.round(angle * 1800) / 1800;
     return `${q((a[0] + b[0]) / 2).toFixed(6)},${q((a[1] + b[1]) / 2).toFixed(6)}@${angleBucket.toFixed(4)}`;
   };
+  // This raster scene was authored on a 12 m plan, independent of the
+  // compact 2.4 m fixture used for the earlier animation/state checks.
+  const toCurrent = ([x, y]) => [x * 5, y * 5];
+  const rooms = (current.rooms || []).map(room => ({...room, poly: room.poly.map(toCurrent)}));
   const edges = new Map();
-  for (const room of current.rooms || []) {
+  for (const room of rooms) {
     for (let index = 0; index < room.poly.length; index++) {
       const a = room.poly[index];
       const b = room.poly[(index + 1) % room.poly.length];
@@ -321,10 +325,10 @@ const rasterFixture = await page.evaluate(async () => {
   const dynamicContact = 'cover.glow_dynamic_door';
   const openings = [
     {
-      id: 'glow-raster-east', type: 'door', x: 0.55, y: 0.32,
-      angle: 90, length: 0.09, contact: dynamicContact,
+      id: 'glow-raster-east', type: 'door', x: 2.75, y: 1.6,
+      angle: 90, length: 0.45, contact: dynamicContact,
     },
-    { id: 'glow-raster-south', type: 'door', x: 0.32, y: 0.58, angle: 0, length: 0.09 },
+    { id: 'glow-raster-south', type: 'door', x: 1.6, y: 2.9, angle: 0, length: 0.45 },
   ];
   const wallSource = [...edges.values()]
     .map(({ a, b }) => ({
@@ -344,16 +348,20 @@ const rasterFixture = await page.evaluate(async () => {
         ...(space.settings || {}), fill_mode: 'custom',
         custom_fill: { c: '#3f4854', a: 1 }, glow_enabled: true, sun_rays: false,
       },
+      rooms,
       walls,
       openings,
       open_spans: [],
       wall_columns: [{
-        id: 'glow-raster-column', shape: 'circle', cm: 60, center: [0.18, 0.30],
+        id: 'glow-raster-column', shape: 'circle', cm: 60, center: toCurrent([0.18, 0.30]),
       }],
       partitions: [],
     })),
   }));
-  await window.__hpTest.setLayout((layout) => ({ ...layout, [source.id]: { s: spaceId, x: 0.295, y: 0.36 } }));
+  await window.__hpTest.setLayout((layout) => ({ ...layout, [source.id]: { s: spaceId, x: 1.475, y: 1.8 } }));
+  c._fitAll();
+  while (c._cameraTransition.target || c._screenFitRequest)
+    await new Promise(resolve => requestAnimationFrame(resolve));
   const states = { ...c.hass.states };
   for (const [eid, state] of Object.entries(states)) {
     if (eid.startsWith('light.')) states[eid] = { ...state, state: 'off' };
@@ -412,10 +420,10 @@ const rasterFixture = await page.evaluate(async () => {
     const sourceSide = ((sourcePos.x - opening.rx) * normal[0]
       + (sourcePos.y - opening.ry) * normal[1]) >= 0 ? 1 : -1;
     const outward = [-normal[0] * sourceSide, -normal[1] * sourceSide];
-    const after = wallDepth / 2 + Math.max(6, c._gridPitch * 0.6);
+    const after = wallDepth / 2 + 30;
     const sampleCenter = [opening.rx + outward[0] * after, opening.ry + outward[1] * after];
     const scan = [];
-    for (let offset = -opening.rlen * 2.5; offset <= opening.rlen * 2.5; offset += 2) {
+    for (let offset = -opening.rlen * 2.5; offset <= opening.rlen * 2.5; offset += 10) {
       scan.push({
         offset,
         point: toStage([
@@ -443,7 +451,7 @@ const rasterFixture = await page.evaluate(async () => {
   const column = (c._curSpaceCfg.wall_columns || [])[0];
   let shadow = null;
   if (column) {
-    const centre = [column.center[0] * 1000, column.center[1] * c._spaceH];
+    const centre = column.center.map(coordinate => coordinate * 1000);
     const radius = c._cmToUnits(column.cm) / 2;
     const away = Math.hypot(centre[0] - sourcePos.x, centre[1] - sourcePos.y);
     const base = Math.atan2(centre[1] - sourcePos.y, centre[0] - sourcePos.x);
@@ -452,12 +460,12 @@ const rasterFixture = await page.evaluate(async () => {
       sourcePos.x + Math.cos(angle) * distance,
       sourcePos.y + Math.sin(angle) * distance,
     ];
-    const far = away + radius + Math.max(10, c._gridPitch);
+    const far = away + radius + 50;
     const insidePlan = [atPlan(base, far), atPlan(base, away + radius * 2.2)];
     const besidePlan = [atPlan(base + half * 4, far), atPlan(base - half * 4, far)];
     const edgePlan = Array.from({ length: 41 }, (_, index) => {
       const offset = (index - 20) * 1.0;
-      const angle = base + half + Math.atan2(offset, far);
+      const angle = base + half + Math.atan2(offset * 5, far);
       return { offset, point: atPlan(angle, far) };
     });
     const distanceToSegment = (point, a, b) => {

@@ -2,7 +2,8 @@
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {launch,check,finish,requirePinnedBrowser} from './serve.mjs';
 requirePinnedBrowser('#1132 approved UI integration');
-const {page,browser}=await launch({width:1200,height:900});
+const {page,browser}=await launch({width:1200,height:900},1,[],{},undefined,undefined,
+ '/demo.html?large-coordinate-fixture');
 const card=page.locator('#host > houseplan-card'),output='artifacts/ui-polish-1132';
 mkdirSync(output,{recursive:true});
 const evidence=[];
@@ -17,12 +18,14 @@ const measureInk=(captures,color)=>page.evaluate(async({captures,color})=>{
      const ctx=cv.getContext('2d');ctx.drawImage(img,0,0);return ctx.getImageData(0,0,cv.width,cv.height).data;};
     const [blank,signal,label,both]=await Promise.all(['blank','signal','label','both'].map(n=>decode(captures[n])));
     const rgb=color.match(/[\d.]+/g).slice(0,3).map(Number);let ink=0,collisions=0,preserved=0;
+    const deviations=[];
     for(let i=0;i<signal.length;i+=4){
      if(!rgb.every((v,k)=>Math.abs(signal[i+k]-v)<=2))continue;
      ink++;if(rgb.every((v,k)=>Math.abs(both[i+k]-v)<=5))preserved++;
+     else deviations.push({at:i/4,signal:Array.from(signal.slice(i,i+3)),mix:Array.from(both.slice(i,i+3)),label:Array.from(label.slice(i,i+3)),blank:Array.from(blank.slice(i,i+3))});
      if([0,1,2].some(k=>Math.abs(label[i+k]-blank[i+k])>15))collisions++;
     }
-    return{ink,collisions,preserved};
+    return{ink,collisions,preserved,deviations};
    },{captures,color});
 
 const nativePixels = async textLayer => {
@@ -65,27 +68,32 @@ const nativePixels = async textLayer => {
     points.push({x:index%image.width, y:Math.floor(index/image.width)});
    }
    if (!points.length) throw Error('Native signal pixels were not found');
-   return {x:Math.round((Math.min(...points.map(p=>p.x))+Math.max(...points.map(p=>p.x)))/2),
-    y:Math.round((Math.min(...points.map(p=>p.y))+Math.max(...points.map(p=>p.y)))/2)};
+   const left=Math.min(...points.map(p=>p.x)), right=Math.max(...points.map(p=>p.x));
+   const top=Math.min(...points.map(p=>p.y)), bottom=Math.max(...points.map(p=>p.y));
+   return {x:Math.round((left+right)/2), y:Math.round((top+bottom)/2), left,right,top,bottom};
   }, {signal:captures.signal,color});
   let pixels;
   // Choose the overlap solely from the isolated label and isolated signal,
   // so its paint order cannot influence which position the fixture selects.
   for (const [dx,dy] of [[0,0],[-3,0],[3,0],[0,-3],[0,3]]) {
-   await page.evaluate(({x,y,textLayer}) => {
+   await page.evaluate(({x,y,ink,textLayer}) => {
     const { host, line, label, text, metrics } = window.__lqiCollision;
     const rect = host.canvas.getBoundingClientRect();
     const camera=host.viewport.painted.camera;
     const [signalX,signalZ,signalY]=line.closest('.dev').dataset.hpWorld.split(',').map(Number);
-    const through=camera.position.clone().set(2*(x-rect.left)/rect.width-1,
-     1-2*(y-rect.top)/rect.height,.5).unproject(camera);
-    const ray=through.clone().sub(camera.position);
-    // The Zigbee ink is screen-aligned at its anchor's camera depth, so
-    // the height of the pixels below the anchor differs from signalY.
+    const rayAt=(px,py)=>camera.position.clone().set(2*(px-rect.left)/rect.width-1,
+     1-2*(py-rect.top)/rect.height,.5).unproject(camera).sub(camera.position);
+    const ray=rayAt(x,y);
     const screenNormal=camera.getWorldDirection(ray.clone());
-    const signalCentre=ray.clone().set(signalX,signalY,signalZ).sub(camera.position);
-    const fragment=camera.position.clone().addScaledVector(ray,signalCentre.dot(screenNormal)/ray.dot(screenNormal));
-    const height=fragment.y-12;
+    const signalDepth=ray.clone().set(signalX,signalY,signalZ).sub(camera.position).dot(screenNormal);
+    // The floor-plane label must be behind the whole billboard ink, not
+    // just its projected center. At this scale one subpixel at the lower
+    // edge can otherwise intersect the opaque extruded edge of the label.
+    const inkHeights=[ink.left-1,ink.right+2].flatMap(px=>[ink.top-1,ink.bottom+2].map(py=>{
+     const r=rayAt(px,py);
+     return camera.position.y+r.y*signalDepth/r.dot(screenNormal);
+    }));
+    const height=Math.min(...inkHeights)-12;
     const world=camera.position.clone().addScaledVector(ray,(height-camera.position.y)/ray.y);
     label.style.display='';
     label.style.fontSize='24px';
@@ -102,7 +110,8 @@ const nativePixels = async textLayer => {
      world.z-(source.top+source.height/2-box.top-box.height/2)/pixelsPerUnit,height].join(',');
     if (transform) label.style.setProperty('transform',transform,priority);
     else label.style.removeProperty('transform');
-   },{x:clip.x+inkBounds.x+dx,y:clip.y+inkBounds.y+dy,textLayer});
+   },{x:clip.x+inkBounds.x+dx,y:clip.y+inkBounds.y+dy,
+    ink:{left:clip.x+inkBounds.left,right:clip.x+inkBounds.right,top:clip.y+inkBounds.top,bottom:clip.y+inkBounds.bottom},textLayer});
    captures.label=await shot(false,true);
    const isolated = await measureInk({...captures,both:captures.signal},color);
    if (isolated.collisions>0) {
@@ -149,7 +158,11 @@ try {
  check('editorReducedMotion',await tab.evaluate(e=>getComputedStyle(e).transitionDuration.split(',').every(v=>parseFloat(v)===0)));
  await page.emulateMedia({reducedMotion:'no-preference'});
  for(const projection of ['flat','isometric']){
-  await page.evaluate(async projection=>{await window.__hpTest.setVolumetricView(projection==='isometric');},projection);
+  await page.evaluate(async projection=>{
+   await window.__hpTest.setVolumetricView(projection==='isometric');
+   window.__card._fitAll();
+  },projection);
+  await page.waitForFunction(()=>!window.__card._cameraTransition.target&&!window.__card._screenFitRequest);
   await settle();
   for(const theme of ['light','dark']){
    for(const textLayer of ['name','metrics']){

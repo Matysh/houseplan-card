@@ -115,7 +115,10 @@ for (const scenario of cases) {
       };
       const output = [];
       for (const scale of [1, 2, 4]) {
-        const xml = `<svg xmlns="http://www.w3.org/2000/svg" width="${w * scale}" height="${h * scale}" viewBox="${minX} ${minY} ${w} ${h}"><rect x="${minX}" y="${minY}" width="${w}" height="${h}" fill="black"/>${new XMLSerializer().serializeToString(source)}</svg>`;
+        // The SVG field consumes the current 240 cm basis. The independent
+        // oracle still measures the authored 1,200 cm square so that its
+        // original pixel density and every tolerance stay unchanged.
+        const xml = `<svg xmlns="http://www.w3.org/2000/svg" width="${w * scale}" height="${h * scale}" viewBox="${minX} ${minY} ${w} ${h}"><rect x="${minX}" y="${minY}" width="${w}" height="${h}" fill="black"/><g transform="scale(0.2)">${new XMLSerializer().serializeToString(source)}</g></svg>`;
         const image = new Image();
         image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
         await image.decode();
