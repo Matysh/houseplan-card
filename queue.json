@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 47331,
-  "nextTicket": 1103,
+  "revision": 47332,
+  "nextTicket": 1104,
   "nextFence": 1101,
   "tasks": {
     "934": {
@@ -7650,18 +7650,17 @@
       "materialSha": "46fa91fea36c454cec4d2d5813e4241b98ed3ae0",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1099,
-      "queued": false,
+      "ticket": 1103,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797775111215,
-      "reviewEntry": 1,
+      "readyAt": 1797775944956,
+      "reviewEntry": 2,
       "patchId": "c2280abdbede5c2e2af2c6a78cd283b3754db3a5",
       "changedFiles": [
         "demo/golden/closed-door-light.mjs",
         "demo/smoke_closed_door_glow.mjs",
         "demo/smoke_interior_window_light.mjs"
       ],
-      "reason": "s6-budget-expansion",
       "notice": {
         "key": "1:s6-budget-expansion",
         "reason": "s6-budget-expansion",
@@ -8673,7 +8672,8 @@
   },
   "waiting": [
     1876,
-    1875
+    1875,
+    1873
   ],
   "active": {
     "issue": 1874,
@@ -8930,6 +8930,19 @@
         "layer": "product",
         "materialSha": "b29f95ec2cfaebe96f7762bc6e4c6dd7dd9fe3c2",
         "delivered": true
+      }
+    },
+    "finish:3041c543-ac98-4758-aee3-69290c5d82d4:expanded-ready": {
+      "digest": "6e0572a01662003460b22257df06a6dfe2fa9e4d518643d69313f6687d3261ed",
+      "issue": 1873,
+      "message": {
+        "kind": "queued",
+        "issue": 1873,
+        "at": 1797775944956,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "46fa91fea36c454cec4d2d5813e4241b98ed3ae0"
       }
     }
   },
