@@ -4,34 +4,34 @@
 import assert from 'node:assert/strict';
 import {launch,reportPageErrors} from './serve.mjs';
 import {currentGraphFixture} from './helpers/graph-fixture.mjs';
+import {currentCoordinateFixture} from './golden/coordinate-fixture.mjs';
 import {wallKey} from '../test-build/wall-thickness.js';
+const poly=[[.2,.2],[.45,.2],[.45,.2+1/3],[.2,.2+1/3]];
+const {config:fixture,coordinateScales}=await currentCoordinateFixture({config:currentGraphFixture({
+  model_version:10, spaces:[{id:'f1',title:'Clear spans',cell_cm:5,view_box:[0,0,1,1],
+    rooms:[{id:'r233',name:'Clear spans',poly}],
+    walls:poly.map((a,i)=>{const b=poly[(i+1)%4];return{a,b,key:wallKey(a,b,1/240),cm:15};}),
+    partitions:[],openings:[],decor:[],stairs:[],wall_columns:[]}],markers:[],settings:{},
+})});
+const sourceScale=coordinateScales.f1;
 const {page,browser}=await launch({width:1440,height:1050});
 try {
-  await page.exposeFunction('innerDimensionsFixture',config=>{
-    config.model_version=10;
-    for(const space of config.spaces)delete space.plan_graph;
-    const space=config.spaces.find(s=>s.id==='f1');
-    const poly=[[.2,.2],[.45,.2],[.45,.2+1/3],[.2,.2+1/3]];
-    Object.assign(space,{cell_cm:5,view_box:[0,0,1,1],rooms:[{id:'r233',name:'Clear spans',poly}],
-      walls:poly.map((a,i)=>{const b=poly[(i+1)%4];return{a,b,key:wallKey(a,b,1/240),cm:15};}),
-      partitions:[],openings:[],decor:[],stairs:[],wall_columns:[]});
-    delete space.wall_segments;delete space.open_spans;delete space.plan_url;delete space.plan_asset_id;
-    return currentGraphFixture(config);
-  });
-  await page.evaluate(async()=>{
+  await page.evaluate(async fixture=>{
     const host=document.getElementById('host');host.style.width='1350px';host.style.maxWidth='none';
-    await window.__hpTest.setServerConfig(await window.innerDimensionsFixture(structuredClone(window.__card._serverCfg)));
+    await window.__hpTest.setServerConfig(fixture);
+    await window.__hpTest.setLayout({});
     await window.__hpTest.setMode('plan');await window.__hpTest.setTool('select');
-  });
+  },fixture);
   await page.waitForFunction(()=>!window.__card._modeTransitionBusy);
-  await page.evaluate(async()=>{
+  await page.evaluate(async scale=>{
     const c=window.__card,[w,h]=c._lastValidStageSize;
-    c._view={x:(1000-1000*w/h)/2,y:0,w:1000*w/h,h:1000};c.requestUpdate();await c.updateComplete;
-  });
+    const side=1000*scale;
+    c._view={x:(side-side*w/h)/2,y:0,w:side*w/h,h:side};c.requestUpdate();await c.updateComplete;
+  },sourceScale);
   const screen=point=>page.evaluate(p=>{
     const svg=window.__card.renderRoot.querySelector('svg.plan-svg'),frame=svg.querySelector('[data-hp-plan-rotation-frame]')||svg;
     const q=new DOMPoint(...p).matrixTransform(frame.getScreenCTM());return{x:q.x,y:q.y};
-  },point);
+  },point.map(axis=>axis*sourceScale));
   const rows=()=>page.locator('houseplan-card [data-hp="wall-side-dimension"]').evaluateAll(elements=>elements.map(el=>({
     cm:Number(el.dataset.lengthCm),source:el.dataset.source,text:el.querySelector('text').textContent,
     painted:el.querySelector('rect').getBoundingClientRect().height>0,

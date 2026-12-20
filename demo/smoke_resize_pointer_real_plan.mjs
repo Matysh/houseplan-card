@@ -3,6 +3,8 @@
 // exactly as it does in Home Assistant; no private Resize method is invoked.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { launch, check, finish } from './serve.mjs';
+import { currentGraphFixture } from './helpers/graph-fixture.mjs';
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
 
 const fixture = JSON.parse(readFileSync(
   new URL('../test/fixtures/real-plan-second-floor.json', import.meta.url),
@@ -23,16 +25,22 @@ sourceConfig.spaces[0].openings.push({ id: '832-fixed-window', type: 'window',
       { id: 'alias-small', name: 'Small', poly: [[1, .5], [2, .5], [2, 1], [1, 1]] },
     ] });
 }
+const {config: currentConfig, coordinateScales} = await currentCoordinateFixture({
+  config:currentGraphFixture(sourceConfig),
+});
+if (Object.values(coordinateScales).some(scale => scale !== 1))
+  throw new Error('Second floor witness is authored at the physical 1cm step');
 
-await page.evaluate(async (sourceConfig) => {
+await page.evaluate(async (currentConfig) => {
   const previous = window.__card;
   const hass = window.__mkHass();
   const callWS = hass.callWS.bind(hass);
-  let serverConfig = sourceConfig, revision = 1;
+  let serverConfig = currentConfig, revision = 1;
   window.__resizeWrites = [];
   hass.callWS = async (message) => {
     if (message.type === 'houseplan/config/get') {
-      return { config: structuredClone(serverConfig), rev: revision, can_write: true, plan_graph_api: 1, graph_change_api: 2 };
+      return { config: structuredClone(serverConfig), rev: revision, can_write: true,
+        plan_graph_api: 1, graph_change_api: 2, coordinate_api: 1 };
     }
     if (message.type === 'houseplan/layout/get') return { layout: {}, rev: 1 };
     if (message.type === 'houseplan/config/set') {
@@ -48,7 +56,7 @@ await page.evaluate(async (sourceConfig) => {
   document.getElementById('host').appendChild(card);
   window.__card = card;
   card.hass = hass;
-}, sourceConfig);
+}, currentConfig);
 
 await page.waitForFunction(() => {
   const card = window.__card;
@@ -228,7 +236,7 @@ if (target) {
       walls: state?.walls || [], open_spans: state?.open_spans || [],
     });
   });
-  check('resize_pointer.first_edit_materializes_identity', await page.evaluate(() => {
+  check('resize_pointer.first_edit_preserves_graph_identity', await page.evaluate(() => {
     const space = window.__card._serverCfg.spaces[0];
     return window.__card._serverCfg.model_version === 11
       && space.rooms.every((room) => room.wall_ids?.length === room.poly.length)

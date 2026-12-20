@@ -1510,6 +1510,15 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       await card.updateComplete;
       await settleMode(card, scenario.mode);
     }
+    if (scenario.fitEditorGeometry) {
+      if (card._mode !== 'plan' && card._mode !== 'decor')
+        throw new Error(`editor geometry fit requires the Plan or Background editor: ${scenario.id}`);
+      // These cases witness geometry/selection, not the View→editor camera
+      // handoff. Fit to the editor's settled stage before positioning probes.
+      card._fitAll();
+      await settleCamera(card);
+      await card.updateComplete;
+    }
     // Panel has no Lovelace rotation option: set the current space's turn
     // through the same toolbar controls used by the real panel.
     if (scenario.panelHost && scenario.rotation !== undefined) {
