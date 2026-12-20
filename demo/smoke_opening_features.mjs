@@ -4,9 +4,12 @@ import { launch, finish } from './serve.mjs';
 import { currentGraphFixture } from './helpers/graph-fixture.mjs';
 import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 import { wallKey } from '../test-build/wall-thickness.js';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
+import { openingHitPoint } from './helpers/opening-hit.mjs';
 
+const fixtureScale = 5;
 const poly = [[.1,.1],[.9,.1],[.9,.8],[.1,.8]];
-const config = currentGraphFixture({ spaces: [{ id: 'f1', title: 'Opening features', cell_cm: 5,
+const legacy = currentGraphFixture({ spaces: [{ id: 'f1', title: 'Opening features', cell_cm: fixtureScale,
   rooms: [{ id: 'room', name: 'Room', poly }],
   walls: poly.map((a, i) => { const b = poly[(i + 1) % poly.length]; return { a, b, cm:20, key:wallKey(a,b,1/240) }; }),
   openings: [{ id: 'window', type: 'window', x: .4, y: .1, angle: 0, length: .2 },
@@ -14,6 +17,7 @@ const config = currentGraphFixture({ spaces: [{ id: 'f1', title: 'Opening featur
     { id: 'gate', type: 'gate', x: .65, y: .8, angle: 0, length: .15,
       opening_features: { version: 1, mechanism: 'slide', slide_direction: 'start', manual: 'open' } }],
 }], markers: [], settings: { filter_seeded: true } });
+const { config } = projectViewPlanPair(legacy, {});
 const { page, browser } = await launch({ width: 1600, height: 1100 });
 page.setDefaultTimeout(10000);
 try {
@@ -34,16 +38,14 @@ try {
     window.__featureWrites = [];
   }, config);
   const card = page.locator('houseplan-card');
+  await card.locator('[data-hp="zoom-fit"]').click();
+  await page.evaluate(() => window.__hpTest.settled());
   const dialog = () => card.locator('hp-dialog[data-kind="opening"]');
   const settle = () => page.evaluate(() => window.__hpTest.settled());
   const writes = () => page.evaluate(() => window.__featureWrites.length);
   const saved = () => page.evaluate(() => structuredClone(window.__card._serverCfg.spaces.find(s => s.id === 'f1').openings));
-  const open = async (y, x = 400) => {
-    const point = await page.evaluate(({ x, y }) => {
-      const svg = window.__card.renderRoot.querySelector('svg.plan-svg');
-      const frame = svg.querySelector('[data-hp-plan-rotation-frame]') || svg;
-      const p = new DOMPoint(x, y).matrixTransform(frame.getScreenCTM()); return { x:p.x, y:p.y };
-    }, { x, y });
+  const open = async id => {
+    const point = await openingHitPoint(card.locator(`[data-hp="opening"][data-id="${id}"] > .op-hit`));
     await page.mouse.dblclick(point.x, point.y); await dialog().waitFor(); await settle();
   };
   const choose = async (field, text) => {
@@ -52,7 +54,7 @@ try {
     await control.getByRole('option', { name:text, exact:true }).click(); await settle();
   };
   const baseline = await saved();
-  await open(100);
+  await open('window');
   assert.equal(await dialog().locator('[data-action="opening-leaf-edit"]').count(), 2);
   await dialog().locator('[data-action="opening-leaf-edit"]').first().click(); await settle();
   await choose('opening-leaf-hinge', 'Opens upward');
@@ -83,11 +85,11 @@ try {
   assert.deepEqual(await saved(), baseline, 'Undo restores implicit old form');
   await page.keyboard.press('Control+y'); await page.evaluate(() => window.__hpTest.waitForWrites()); await settle();
   assert.deepEqual(await saved(), accepted, 'Redo restores the whole nested configuration');
-  await open(100);
+  await open('window');
   await dialog().locator('[data-action="opening-leaf-add"]').click(); await settle();
   await dialog().getByRole('button', { name: 'Cancel', exact: true }).click(); await settle();
   assert.deepEqual(await saved(), accepted, 'parent Cancel discards leaf count changes');
-  await open(100);
+  await open('window');
   await dialog().locator('[data-action="opening-leaf-add"]').click(); await settle();
   await dialog().locator('[data-action="opening-leaf-add"]').click(); await settle();
   assert.equal(await dialog().locator('[data-action="opening-leaf-edit"]').count(), 4);
@@ -114,11 +116,11 @@ try {
     window.__featureApi = undefined;
     await window.__hpTest.setServerConfig(structuredClone(window.__card._serverCfg));
   });
-  await open(100);
+  await open('window');
   assert.equal(await dialog().locator('[data-hp="dialog-confirm"]').isDisabled(),true);
   assert.equal(await dialog().locator('[data-action="opening-leaf-add"]').isDisabled(),true);
   await dialog().getByRole('button',{name:'Cancel',exact:true}).click();await settle();
-  await open(800);
+  await open('door');
   await dialog().locator('[data-hp="dialog-confirm"]').click();
   await page.evaluate(()=>window.__hpTest.waitForWrites());await settle();
   assert.equal('opening_features' in (await saved()).find(opening=>opening.id==='door'),false,
@@ -127,7 +129,7 @@ try {
     window.__featureApi=1;
     await window.__hpTest.setServerConfig(structuredClone(window.__card._serverCfg));
   });
-  await open(100);await dialog().locator('[data-action="opening-leaf-edit"]').first().click();await settle();
+  await open('window');await dialog().locator('[data-action="opening-leaf-edit"]').first().click();await settle();
   const beforeDelete=await writes();
   await page.evaluate(()=>window.__hpTest.setServerConfig(config=>{
     const space=config.spaces.find(space=>space.id==='f1');
@@ -171,19 +173,19 @@ try {
     'existing lateral gate still slides along the wall');
   await page.evaluate(async () => { await window.__hpTest.setMode('plan'); await window.__hpTest.setTool('select'); });
   await page.waitForFunction(() => !window.__card._modeTransitionBusy); await settle();
-  await open(800);
+  await open('door');
   await choose('opening-mechanism', 'Sliding');
   assert.deepEqual(await dialog().locator('select[name="opening-slide-direction"] option')
     .evaluateAll(options => options.map(option => option.value).filter(Boolean)), ['start', 'end']);
   await dialog().getByRole('button', { name: 'Cancel', exact: true }).click(); await settle();
-  await open(800, 650);
+  await open('gate');
   await choose('opening-slide-direction', 'Up');
   await choose('opening-position', 'Closed');
   await dialog().locator('[data-hp="dialog-confirm"]').click();
   await page.evaluate(() => window.__hpTest.waitForWrites()); await settle();
   assert.equal((await saved()).find(opening => opening.id === 'gate').opening_features.slide_direction, 'up');
   await page.evaluate(() => window.__hpTest.setServerConfig(structuredClone(window.__card._serverCfg)));
-  await open(800, 650);
+  await open('gate');
   assert.equal(await dialog().locator('select[name="opening-slide-direction"]').inputValue(), 'up');
   await choose('opening-mechanism', 'Swing');
   assert.equal(await dialog().locator('select[name="opening-slide-direction"]').count(), 0);

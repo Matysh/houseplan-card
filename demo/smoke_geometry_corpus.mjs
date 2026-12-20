@@ -14,15 +14,19 @@
 import { readFileSync } from 'node:fs';
 import { launch, check, finish } from './serve.mjs';
 import { currentGraphFixture } from './helpers/graph-fixture.mjs';
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
+import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 
 const corpus = (name) => JSON.parse(readFileSync(
   new URL(`../test/fixtures/560-corpus/${name}.json`, import.meta.url), 'utf8',
 ));
 
-const { page, browser } = await launch();
+const { page, browser } = await launch({ width: 1600, height: 900 });
+await prepareDesktopControls(page);
 
 /** Adopt one complete graph authority; never overlay projections on a previous corpus graph. */
 const loadCorpus = async (config) => {
+  const { config: current } = await currentCoordinateFixture({ config: currentGraphFixture(config) });
   await page.evaluate(async (incoming) => {
     const card = window.__card;
     await window.__hpTest.setServerConfig(incoming);
@@ -32,20 +36,21 @@ const loadCorpus = async (config) => {
     card._cfgEpoch++;
     card.requestUpdate();
     return card.updateComplete;
-  }, currentGraphFixture(config));
-  await page.waitForTimeout(60);
+  }, current);
+  await page.locator('houseplan-card [data-hp="zoom-fit"]').click();
+  await page.evaluate(() => window.__hpTest.settled());
 };
 
 const enter = async (tool) => {
-  await page.evaluate((next) => {
+  await page.evaluate(async (next) => {
     const card = window.__card;
-    if (!card._markup) card._setMode('plan');
-    card._tool = next;
+    await window.__hpTest.setMode('plan');
+    await window.__hpTest.setTool(next === 'resize' ? 'resize' : 'select');
     card._resize.reset();
     card.requestUpdate();
     return card.updateComplete;
   }, tool);
-  await page.waitForTimeout(40);
+  await page.evaluate(() => window.__hpTest.settled());
 };
 
 const settle = () => page.evaluate(() => new Promise((resolve) =>
@@ -134,7 +139,8 @@ const target = await page.evaluate(() => {
 const down = await pointer('pointerdown', target[0], target[1], { cx: target[0], cy: target[1] });
 check('corpus.c2.resize_down_sent', down.sent, true);
 check('corpus.c2.resize_dragging', await page.evaluate(() => window.__card._resize.dragging), true);
-const step = 1000 / 240;                       // один шаг решётки в единицах плана
+await page.locator('select[data-field="snap-step"]').selectOption('5');
+const step = 5 * 1000 / 240;                   // 5 см шага исходной фикстуры
 await pointer('pointermove', target[0] + step, target[1], { cx: target[0], cy: target[1] });
 await settle();
 await pointer('pointerup', target[0] + step, target[1], { cx: target[0], cy: target[1] });
