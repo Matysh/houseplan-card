@@ -1,14 +1,14 @@
-<!-- release: v2.2.0-beta.1 -->
-## House Plan 2.2.0-beta.1
+<!-- release: v2.2.0-beta.2 -->
+## House Plan 2.2.0-beta.2
 
-🧱 **Стены переднего плана не закрывают комнаты.** В 3D при низком ракурсе выберите **Настройки пространства → Настройки 3D → Скрывать стены переднего плана**. Вариант «Только наружные» опускает обращённые к камере наружные стены, «Наружные и внутренние» — ближайшие стены и перегородки, которые закрывают обзор. Стены опускаются до 15 см, когда камера остановится, и плавно возвращаются при смене ракурса. Выбор хранится для каждого пространства, по умолчанию стены не скрываются. Стыки стен разной высоты получили прямые срезы. [#1777](https://github.com/Matysh/houseplan-card/issues/1777)
+📐 **Точные размеры и настраиваемый шаг привязки.** В редакторах можно выбрать шаг от 1 мм до 1 м или от 1/16 дюйма до 3 футов. Размеры и позиции остаются точными при смене шага. Подложку можно откалибровать по двум точкам: задайте известное расстояние и проверьте масштаб перед сохранением. [#1844](https://github.com/Matysh/houseplan-card/issues/1844) · [#1845](https://github.com/Matysh/houseplan-card/issues/1845)
 
-На повёрнутом плане стены, проёмы и активный узел больше не смещаются во время перетаскивания. [#1829](https://github.com/Matysh/houseplan-card/issues/1829)
+При обновлении планы переводятся на единую сантиметровую основу с сохранением физических размеров и резервной копией исходных данных. Если frontend уже обновился, а интеграция ещё нет, план остаётся доступен для просмотра; редактирование вернётся после обновления интеграции House Plan. [#1842](https://github.com/Matysh/houseplan-card/issues/1842) · [#1858](https://github.com/Matysh/houseplan-card/issues/1858)
 
 ### English
 
-🧱 **Foreground walls no longer hide rooms.** For low 3D camera angles, open **Space settings → 3D settings → Hide foreground walls**. **Exterior only** lowers the exterior walls that face the camera; **Exterior and interior** lowers the nearest walls and partitions that block the view. Walls lower to 15 cm once the camera stops and rise again smoothly when the view changes. Each space keeps its own choice; the default is Do not hide. Junctions of walls with different heights now have straight cuts. [#1777](https://github.com/Matysh/houseplan-card/issues/1777)
+📐 **Precise dimensions and adjustable snapping.** Choose a snap step from 1 mm to 1 m or 1/16 inch to 3 feet in the editors. Dimensions and positions stay precise when you change the step. To calibrate a background drawing, pick two points, enter their known distance, and check the new scale before saving. [#1844](https://github.com/Matysh/houseplan-card/issues/1844) · [#1845](https://github.com/Matysh/houseplan-card/issues/1845)
 
-On a rotated plan, walls, openings and the active node stay in place while dragging. [#1829](https://github.com/Matysh/houseplan-card/issues/1829)
+Upgrading moves plans to a common centimetre-based system, preserving physical dimensions and backing up the original data. If the frontend updates before the integration, plans remain viewable; editing returns after updating the House Plan integration. [#1842](https://github.com/Matysh/houseplan-card/issues/1842) · [#1858](https://github.com/Matysh/houseplan-card/issues/1858)
 
-[Состав беты / Full beta changelog](https://github.com/Matysh/houseplan-card/blob/v2.2.0-beta.1/docs/CHANGELOG.md#v220-beta1--2026-12-17)
+[Состав беты / Full beta changelog](https://github.com/Matysh/houseplan-card/blob/v2.2.0-beta.2/docs/CHANGELOG.md#v220-beta2--2026-12-20)

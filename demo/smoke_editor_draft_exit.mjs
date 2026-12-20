@@ -12,14 +12,14 @@ await page.exposeFunction('__hp851SelectAfterRemount', () => page
 await page.exposeFunction('__hp851RoomFixture', (config, space) => {
   editGraphFixture(config, space, { kind: 'faces', rooms: ['room-edit'] }, draft => {
     draft.rooms.push({ id: 'room-edit', name: 'Room', settings: { fill_mode: 'temp' },
-      poly: [[.6,.2],[.85,.2],[.85,.45],[.6,.45]] });
+      poly: [[3,1],[4.25,1],[4.25,2.25],[3,2.25]] });
   });
   return config;
 });
 await page.exposeFunction('__hp851EmptySpace', (config, id) => {
   const index = config.spaces.findIndex(space => space.id === id), previous = config.spaces[index];
   config.spaces[index] = currentGraphFixture({ model_version: 10, spaces: [{
-    id, title: previous.title, cell_cm: previous.cell_cm, view_box: previous.view_box,
+    id, title: previous.title, coordinate_version: previous.coordinate_version, view_box: previous.view_box,
     rooms: [], partitions: [], openings: [],
   }], markers: [] }).spaces[0];
   return config;
@@ -79,16 +79,16 @@ const out = await page.evaluate(async () => {
   // Creation and face queue enter through real stage clicks.
   await ui.setMode('view');
   await ui.setServerConfig({ model_version: 10, spaces: [
-    { id: 'draft', title: 'Draft', cell_cm: 5, view_box: [0, 0, 1, 0.8], rooms: [], partitions: [], openings: [] },
-    { id: 'other', title: 'Other', cell_cm: 5, view_box: [0, 0, 1, 0.8], rooms: [], partitions: [], openings: [] },
+    { id: 'draft', title: 'Draft', coordinate_version: 1, view_box: [0, 0, 5, 4], rooms: [], partitions: [], openings: [] },
+    { id: 'other', title: 'Other', coordinate_version: 1, view_box: [0, 0, 5, 4], rooms: [], partitions: [], openings: [] },
   ], markers: [], settings: {} });
   await ui.setMode('plan');
   const click = async (x, y) => {
     const stage = root().querySelector('.stage'), rect = stage.getBoundingClientRect();
     const view = c._viewOr(c._baseVb());
     stage.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true,
-      clientX: rect.left + (x - view.x) / view.w * rect.width,
-      clientY: rect.top + (y - view.y) / view.h * rect.height }));
+      clientX: rect.left + (x * 5 - view.x) / view.w * rect.width,
+      clientY: rect.top + (y * 5 - view.y) / view.h * rect.height }));
     await settle();
   };
   const draw = async points => { for (const [x, y] of points) await click(x, y); };

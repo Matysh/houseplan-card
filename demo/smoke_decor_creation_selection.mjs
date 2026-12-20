@@ -17,13 +17,13 @@ const state = () => page.evaluate(() => ({
   tool: window.__card._decorTool,
 }));
 const point = (x, y) => card.locator('.decorlayer').evaluate((stage, [x,y]) => {
-  const p = new DOMPoint(x * 1000, y * 1000).matrixTransform(stage.getScreenCTM());
+  const p = new DOMPoint(x * 5000, y * 5000).matrixTransform(stage.getScreenCTM());
   return { x: p.x, y: p.y };
 }, [x,y]);
 const uncoveredPoint = () => card.evaluate(c => {
   const matrix=c.renderRoot.querySelector('.decorlayer').getScreenCTM();
   for(const [x,y] of [[.6,.15],[.2,.15],[.8,.15],[.15,.6],[.8,.6]]) {
-    const p=new DOMPoint(x*1000,y*1000).matrixTransform(matrix);
+    const p=new DOMPoint(x*5000,y*5000).matrixTransform(matrix);
     const target=c.renderRoot.elementFromPoint(p.x,p.y);
     if(target?.closest('.stage')&&!target.closest('.editor-secondary'))return {x:p.x,y:p.y};
   }
@@ -64,7 +64,7 @@ try {
   await page.evaluate(async () => {
     const c=window.__card;
     await window.__hpTest.setServerConfig(cfg=>{
-      cfg.spaces=[{id:'creation',title:'Creation',cell_cm:5,view_box:[0,0,1,1],rooms:[],decor:[]}];
+      cfg.spaces=[{id:'creation',title:'Creation',coordinate_version:1,view_box:[0,0,5,5],rooms:[],decor:[]}];
       cfg.markers=[];return cfg;
     });
     c._commitSpace('creation');await window.__hpTest.setMode('decor');
