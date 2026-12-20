@@ -1,6 +1,8 @@
 // #931: real panel controls and native selection against the persisted harness writer.
 import { launch, check, finish, requirePinnedBrowser } from './serve.mjs';
 import { mkdirSync } from 'node:fs';
+import { currentGraphFixture } from './helpers/graph-fixture.mjs';
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
 
 requirePinnedBrowser();
 const { page, browser } = await launch({ width: 1920, height: 1080 });
@@ -256,8 +258,10 @@ try {
   await page.waitForFunction(()=>!window.__card._devicePositionBusy);
   check('properties.device_undo_angle',(await page.evaluate(async()=> (await window.__card.hass.callWS({type:'houseplan/config/get'})).config.markers.find(m=>m.id==='panel-light'))).angle,0);
   check('properties.no_ha_services',await page.evaluate(()=>window.__serviceCalls.length),0);
+  await page.exposeFunction('__physicalPropertiesMatrix',async space=>
+    (await currentCoordinateFixture({config:currentGraphFixture({spaces:[space],markers:[]})})).config.spaces[0]);
   await page.evaluate(async()=>{
-    await window.__hpTest.setServerConfig(cfg=>({...cfg,spaces:[...cfg.spaces,{id:'matrix',title:'Matrix',cell_cm:5,rooms:[],wall_segments:[],
+    const matrix=await window.__physicalPropertiesMatrix({id:'matrix',title:'Matrix',cell_cm:5,rooms:[],wall_segments:[],
       plan_url:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"/>'),plan_aspect:1,
       partitions:[{id:'p',a:[.1,.1],b:[.9,.1],cm:10}],wall_columns:[{id:'c',center:[.3,.3],shape:'square',cm:20}],
       openings:['door','window','gate','passage'].map((type,i)=>({id:type,type,x:.2+i*.18,y:.1,length:.08,angle:0,host:{kind:'partition',id:'p',t:(.1+i*.18)/.8}})),
@@ -267,7 +271,8 @@ try {
         ...['rect','ellipse','image','furniture'].map(kind=>({id:kind,kind,x:.2,y:.3,w:.3,h:.2,...(kind==='image'?{asset_id:'a'.repeat(64)}:kind==='furniture'?{symbol:'sofa'}:{})})),
         {id:'text',kind:'text',x:.5,y:.5,text:'Matrix',size_cm:20}],
       led_strips:[{id:'led',points:[[.1,.7],[.3,.7]]}],
-    }]}));
+    });
+    await window.__hpTest.setServerConfig(cfg=>({...cfg,spaces:[...cfg.spaces,matrix]}));
     await window.__hpTest.switchSpace('matrix');
   });
   const beforeSelectionOnly=await page.evaluate(async()=>(await window.__card.hass.callWS({type:'houseplan/config/get'})).config);

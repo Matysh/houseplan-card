@@ -6,15 +6,17 @@ import {installScenePaintProbe} from './helpers/scene-paint-probe.mjs';
 import { launch, check, finish } from './serve.mjs';
 import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
 import { applyNodeMove, prepareNodeMove, structuralWallNodes } from '../test-build/wall-node-move.js';
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
 
 const room = id => ({ id: `${id}-room`, name: 'Room', area: null, poly: [[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9]] });
-const initial = commitWallSegmentModel({ spaces: [
+const {config:initial,coordinateScales}=await currentCoordinateFixture(commitWallSegmentModel({ spaces: [
   { id: 'node-floor', title: 'Nodes', view_box: [0, 0, 1, 1], rooms: [room('node')],
     partitions: [{ id: 'wall', a: [0.2, 0.4], b: [0.6, 0.4], cm: 25 }],
     openings: [{ id: 'door', type: 'door', x: 0.5, y: 0.4, angle: 0, length: 0.06,
       host: { kind: 'partition', id: 'wall', t: 0.75 }, flip_h: true }] },
   { id: 'second', title: 'Second', view_box: [0, 0, 1, 1], rooms: [room('second')] },
-], markers: [], settings: { filter_seeded: true, known_devices: [], new_device_ids: [] } }).config;
+], markers: [], settings: { filter_seeded: true, known_devices: [], new_device_ids: [] } }));
+const scale=coordinateScales['node-floor'];
 let server = structuredClone(initial), revision = 1;
 const log = [], gates = {}, failures = {};
 /** Hold the next request of `type` at the server until released. */
@@ -25,7 +27,8 @@ const hold = type => {
 const { page, browser } = await launch({ width: 1180, height: 920 });
 await installScenePaintProbe(page);
 await page.exposeFunction('historyWire', async message => {
-  if (message.type === 'houseplan/config/get') return { config: structuredClone(server), rev: revision, can_write: true, wall_node_move_api: 1, plan_graph_api: 1 };
+  if (message.type === 'houseplan/config/get') return { config: structuredClone(server), rev: revision,
+    can_write: true, wall_node_move_api: 1, plan_graph_api: 1, coordinate_api: 1 };
   if (message.type === 'houseplan/layout/get') return { layout: {}, rev: 1 };
   if (message.type !== 'houseplan/config/set' && message.type !== 'houseplan/wall/node_move') return null;
   const gate = gates[message.type];
@@ -75,7 +78,7 @@ await page.waitForFunction(() => !window.__card._modeTransitionBusy && window.__
 const screen = p => page.evaluate(p => {
   const svg = window.__card.renderRoot.querySelector('svg.plan-svg'), q = svg.createSVGPoint();
   q.x = p[0] * 1000; q.y = p[1] * 1000; const out = q.matrixTransform(svg.getScreenCTM()); return { x: out.x, y: out.y };
-}, p);
+}, p.map(axis=>axis*scale));
 const state = () => page.evaluate(() => {
   const card = window.__card, history = card._geometryHistory;
   const button = icon => card.renderRoot.querySelector(`[data-hp="toolbar"] ha-icon[icon="${icon}"]`)?.closest('button');

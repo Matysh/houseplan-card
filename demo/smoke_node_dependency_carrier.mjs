@@ -10,7 +10,8 @@ import {projectGraphSpace} from '../test-build/plan-graph.js';
 import {commitWallSegmentModel} from '../test-build/wall-segment-model.js';
 
 const graph=JSON.parse(readFileSync(new URL('../test/fixtures/1303-bent-carrier.json',import.meta.url)));
-const space=projectGraphSpace({id:'floor',title:'Nodes',view_box:[0,0,1,1],cell_cm:1,rooms:[],openings:[]},graph).space;
+// The witness graph was authored at 1cm already: preserve every exact node.
+const space=projectGraphSpace({id:'floor',title:'Nodes',view_box:[0,0,1,1],coordinate_version:1,cell_cm:1,rooms:[],openings:[]},graph).space;
 const initial=commitWallSegmentModel({model_version:11,spaces:[space],markers:[],
   settings:{filter_seeded:true,known_devices:[],new_device_ids:[]}}).config;
 let server=structuredClone(initial),revision=1;
@@ -21,7 +22,7 @@ const fixedPoints=source=>source.plan_graph.nodes.filter(n=>n.id!=='drag-end');
 try {
   await page.exposeFunction('nodeCarrierWire',message=>{
     if(message.type==='houseplan/config/get')return{config:structuredClone(server),rev:revision,
-      can_write:true,wall_node_move_api:1,plan_graph_api:1};
+      can_write:true,wall_node_move_api:1,plan_graph_api:1,coordinate_api:1};
     if(message.type==='houseplan/layout/get')return{layout:{},rev:1};
     if(message.type==='houseplan/config/set')throw Error('node edit must use one atomic node_move');
     if(message.type!=='houseplan/wall/node_move')return null;

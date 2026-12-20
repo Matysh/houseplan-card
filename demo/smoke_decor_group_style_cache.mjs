@@ -4,6 +4,7 @@ import { launch, check as checkValue, finish, requirePinnedBrowser } from './ser
 import { makeLargeHouseFixture } from './fixtures/large-house.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
 
 const check=(name,actual,expected=true)=> {
   if(typeof actual!=='object'&&typeof expected!=='object')return checkValue(name,actual,expected);
@@ -46,12 +47,13 @@ const checkWarm=(name,before,after)=>{
 try {
   await page.addStyleTag({content:'#host{width:100%;padding:0;margin:0}'});
   // Arrange a current persisted plan before measuring, not a migration inside Undo.
-  const fixture=commitWallSegmentModel(makeLargeHouseFixture({includeStairs:false}).config).config;
-  fixture.spaces[0].decor=[
+  const authored=commitWallSegmentModel(makeLargeHouseFixture({includeStairs:false}).config);
+  authored.config.spaces[0].decor=[
     {id:'a',kind:'furniture',x:.2,y:.3,w:.1,h:.1,symbol:'sofa',color:'#ff0000',opacity:.3},
     {id:'b',kind:'furniture',x:.4,y:.3,w:.1,h:.1,symbol:'armchair',color:'#0000ff',opacity:.8},
     {id:'foreign',kind:'rect',x:.6,y:.3,w:.1,h:.1,color:'#123456'},
   ];
+  const {config:fixture}=await currentCoordinateFixture(authored);
   await page.evaluate(async config=>{
     await window.__hpTest.setServerConfig(()=>config);
     const c=window.__card;await window.__hpTest.switchSpace(config.spaces[0].id);
