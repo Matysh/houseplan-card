@@ -8,6 +8,8 @@ import { join } from 'node:path';
 import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
 import { editGraphFixture } from './helpers/graph-fixture.mjs';
 import { applyNodeMove, prepareNodeMove, structuralWallNodes } from '../test-build/wall-node-move.js';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
+const sourceScale=5;
 const wall = (id, a, b, cm = 25) => ({ id, a, b, cm });
 const config = (partitions, rooms = []) => {
   const cfg = commitWallSegmentModel({ spaces: [{ id: 'topology', title: 'Topology',
@@ -16,7 +18,7 @@ const config = (partitions, rooms = []) => {
   if (rooms.length) editGraphFixture(cfg, 'topology', { kind: 'thickness', rooms: rooms.map(room => room.id), cm: 25 }, draft => {
     for (const wall of draft.wall_segments) wall.cm = 25;
   });
-  return commitWallSegmentModel(cfg).config;
+  return structuredClone(projectViewPlanPair(commitWallSegmentModel(cfg).config,{}).config);
 };
 const scenarios = [
   { name: 'shared', cfg: config([], [
@@ -48,7 +50,7 @@ const cameraReady = () => {
 };
 await page.exposeFunction('topologyWire', async message => {
   if (message.type === 'houseplan/config/get') {
-    const response = { config: structuredClone(server), rev: revision, can_write: canWrite,
+    const response = { config: structuredClone(server), rev: revision, can_write: canWrite, coordinate_api: 1,
       ...(capability ? { wall_node_move_api: 1, plan_graph_api: 1 } : {}) };
     // Deliberately outlive an early warm render. Visible handles alone do not
     // prove that this new legacy read has replaced the previous scenario.
@@ -113,9 +115,9 @@ const mount = async cfg => {
 const screen = p => page.evaluate(p => {
   const svg = window.__card.renderRoot.querySelector('svg.plan-svg'), q = svg.createSVGPoint();
   q.x = p[0] * 1000; q.y = p[1] * 1000; const out = q.matrixTransform(svg.getScreenCTM()); return { x: out.x, y: out.y };
-}, p);
+}, p.map(value=>value*sourceScale));
 const drag = async (point, target) => {
-  const handle = page.locator(`houseplan-card .hp-node-handle[cx="${point[0] * 1000}"][cy="${point[1] * 1000}"]`);
+  const handle = page.locator(`houseplan-card .hp-node-handle[cx="${point[0] * 1000 * sourceScale}"][cy="${point[1] * 1000 * sourceScale}"]`);
   const targetState = () => handle.evaluate(node => {
     const card = window.__card, stage = card._stageEl, rect = node.getBoundingClientRect();
     const hit = card.renderRoot.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);

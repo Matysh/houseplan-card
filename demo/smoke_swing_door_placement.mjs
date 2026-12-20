@@ -6,11 +6,12 @@ import { launch, checkAll, finish } from './serve.mjs';
 import { currentGraphFixture } from './helpers/graph-fixture.mjs';
 import { makeStaticWallOpeningsFixture } from './fixtures/static-wall-openings.mjs';
 import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
 const authored = makeStaticWallOpeningsFixture();
 const door = authored.spaces[0].openings.find(opening => opening.id === 'wall-door');
 Object.assign(door, { contact: 'binary_sensor.window', lock: 'lock.front_door' });
-const fixture = currentGraphFixture(authored);
+const fixture = structuredClone(projectViewPlanPair(currentGraphFixture(authored),{}).config);
 const { page, browser } = await launch({ width: 1280, height: 900 });
 page.setDefaultTimeout(10000);
 const results = {};

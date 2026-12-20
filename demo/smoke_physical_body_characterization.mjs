@@ -5,16 +5,18 @@
  */
 import assert from 'node:assert/strict';
 import { launch, checkAll, finish } from './serve.mjs';
+import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 
-const { page, browser } = await launch({ width: 1280, height: 960 });
+const { page, browser } = await launch({ width: 1720, height: 1000 });
+const sourceScale=5;
 const out = {};
 const settle = () => page.evaluate(() => window.__hpTest.settled());
 const writesSettled = () => page.evaluate(() => window.__hpTest.waitForWrites());
 const at = (x, y) => page.evaluate(([x, y]) => {
-  const svg = window.__card.renderRoot.querySelector('.stage svg');
+  const svg = window.__card.renderRoot.querySelector('.stage svg.plan-svg');
   const p = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM());
   return { x: p.x, y: p.y };
-}, [x, y]);
+}, [x*sourceScale, y*sourceScale]);
 const sample = () => page.evaluate(() => {
   const c = window.__card, root = c.renderRoot;
   // Observe painted live geometry, never the transparent physical hit target.
@@ -38,11 +40,13 @@ const near = (a, b, tolerance = 1e-6) => Math.abs(a - b) <= tolerance;
 const configEqual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 try {
-  await page.evaluate(async () => {
+  await prepareDesktopControls(page);
+  await page.evaluate(async scale => {
+    const point=p=>p.map(value=>value*scale);
     await window.__hpTest.setServerConfig(cfg => {
       cfg.model_version = 10;
-      cfg.spaces = [{ id: 'physical', title: 'Physical gestures', cell_cm: 5,
-        view_box: [0, 0, 1, 1], rooms: [], wall_segments: [],
+      cfg.spaces = [{ id: 'physical', title: 'Physical gestures', coordinate_version: 1,
+        view_box: [0, 0, scale, scale], rooms: [], wall_segments: [],
         partitions: [
           { id: 'p_move', a: [.2, .3], b: [.55, .3], cm: 20 },
           // Two distinct authored records with coincident ink. Identical
@@ -58,11 +62,18 @@ try {
         openings: [{ id: 'p_door', type: 'door', x: .375, y: .3, angle: 0,
           length: .08, host: { kind: 'partition', id: 'p_move', t: .5 } }],
       }];
+      const sp=cfg.spaces[0];
+      for(const row of sp.partitions){row.a=point(row.a);row.b=point(row.b);}
+      for(const row of sp.wall_columns)row.center=point(row.center);
+      for(const row of sp.openings){row.x*=scale;row.y*=scale;row.length*=scale;}
     });
     await window.__hpTest.switchSpace('physical');
     await window.__hpTest.setMode('plan');
     await window.__hpTest.setTool('select');
-  });
+  },sourceScale);
+  await page.locator('[data-field="snap-step"]').selectOption(String(sourceScale));
+  await page.locator('[data-hp="zoom-fit"]').click();
+  await page.waitForFunction(()=>!window.__card._cameraTransition.active);
   await page.waitForFunction(() => !window.__card.renderRoot.querySelector('.stage.mode-transition'));
   await settle(); await writesSettled(); await settle();
   await page.evaluate(async () => {
@@ -113,9 +124,9 @@ try {
   await writesSettled();
   const moved = await sample(), partition = moved.space.partitions.find(p => p.id === 'p_move');
   const opening = moved.space.openings[0];
-  out.partitionGridAndRigidOpening = near(partition.a[0], .25) && near(partition.a[1], .325)
-    && near(partition.b[0], .6) && near(partition.b[1], .325)
-    && near(opening.host.t, .5) && near(opening.x, .425) && near(opening.y, .325);
+  out.partitionGridAndRigidOpening = near(partition.a[0], .25*sourceScale) && near(partition.a[1], .325*sourceScale)
+    && near(partition.b[0], .6*sourceScale) && near(partition.b[1], .325*sourceScale)
+    && near(opening.host.t, .5) && near(opening.x, .425*sourceScale) && near(opening.y, .325*sourceScale);
   out.physicalRenderRouteOneZeroOne = true;
   out.acceptedGestureOneHistoryAndWrite = moved.history === original.history + 1
     && moved.writes === original.writes + 1;
