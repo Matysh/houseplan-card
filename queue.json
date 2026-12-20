@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48341,
+  "revision": 48342,
   "nextTicket": 1123,
   "nextFence": 1123,
   "tasks": {
@@ -8057,7 +8057,7 @@
       "ownerDecision": null,
       "ticket": 1122,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797794525533,
       "reviewEntry": 2,
       "patchId": "d4d1e6b833cae0052113d9f122cbc44a5d7f0d4f",
@@ -8080,6 +8080,16 @@
         "entry": 1,
         "detail": "Синтаксис и типы изменённых инструментов: failed; Поведение механизма: process-next/test/background.test.mjs: failed; Поведение механизма: test/coverage-diagnostic.test.mjs: failed",
         "eventId": "finish:4058ca28-1e25-41a6-99cf-5c940cc6ef7f:finish:3:return:return:1889"
+      },
+      "s6": {
+        "id": "20261220T192226687-92b9314d",
+        "name": "Тесты для задачи #1889 (перед ревью)",
+        "reportPath": "/home/sergey/hp-1889-coordinator-return/.git/process-next/runs/20261220T192226687-92b9314d/report.json",
+        "materialSha": "4a00f807764e04ffc62b92a96a2fd36b320f1857",
+        "status": "passed",
+        "finishedAt": "2026-12-20T19:22:33.207Z",
+        "execution": "wsl",
+        "failures": []
       }
     }
   },
@@ -9036,9 +9046,9 @@
     "fence": 1122,
     "materialSha": "4a00f807764e04ffc62b92a96a2fd36b320f1857",
     "expectedBase": "03cdc5e8759f82ab1ba2f59d4b2c8bcdb3ebf3d9",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797794530350,
-    "expiresAt": 1797794840960,
+    "expiresAt": 1797798154306,
     "patchId": "d4d1e6b833cae0052113d9f122cbc44a5d7f0d4f"
   },
   "events": {
@@ -9169,6 +9179,35 @@
         "layer": "infra",
         "materialSha": "4a00f807764e04ffc62b92a96a2fd36b320f1857",
         "phase": "sync"
+      }
+    },
+    "finish:8a063f5d-4f5d-4ec3-bb09-c460dc319d8d:finish:3:s6-complete": {
+      "digest": "3062bc6df2ed1997ccf23c9489a417815fae6c07ef188eb10c4d1972011b7e1e",
+      "issue": 1889,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1889,
+        "at": 1797794554306,
+        "entry": 2,
+        "track": "show",
+        "layer": "infra",
+        "materialSha": "4a00f807764e04ffc62b92a96a2fd36b320f1857",
+        "phase": "review",
+        "evidence": {
+          "id": "20261220T192226687-92b9314d",
+          "name": "Тесты для задачи #1889 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1889-coordinator-return/.git/process-next/runs/20261220T192226687-92b9314d/report.json",
+          "materialSha": "4a00f807764e04ffc62b92a96a2fd36b320f1857",
+          "status": "passed",
+          "finishedAt": "2026-12-20T19:22:33.207Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "- В исходном коде два обработчика одного результата воспроизводят LeaseLost. Отчёт сохранялся до возврата отдельной записью, поэтому запоздалый обработчик мог снова поставить его на публикацию.\n- Возврат после замечаний и сохранение отчёта теперь происходят в одной операции очереди. Повтор подтверждается записью о возврате с тем же допуском, номером входа, запросом ревью, SHA и попыткой запуска. Новый допуск и непроверенный возврат оставляют отдельный исход admission-lost.\n- Чтение снимка очереди повторяется при 502, 503 и 504, максимум три попытки с задержками 250 и 500 мс и общим сроком 30 с. Операция записи не получает такой повтор.\n- Локально прошли 167 тестов координатора, очереди, адаптера GitHub и удалённого запуска. Тесты сопоставляют состояние до и после повтора, включая случай уже опубликованного отчёта. Для воспроизведения использовалась имитация очереди и API.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
