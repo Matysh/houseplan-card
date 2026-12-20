@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47862,
+  "revision": 47863,
   "nextTicket": 1116,
   "nextFence": 1113,
   "tasks": {
@@ -7901,14 +7901,18 @@
       "track": "ship",
       "layer": "product",
       "branch": "codex/1885-physical-contact-zoom",
-      "materialSha": "57de06afa64d29d38b1d6c9063026f9aef33e9c4",
+      "materialSha": "d826a86eb3f6e379187f4826d5b93ad06c76f786",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1115,
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797781082338,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "e34dfc91f8c45e44532c5017c9237053e8250c2a",
+      "changedFiles": [
+        "demo/smoke_device_contact_zoom.mjs"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -8866,11 +8870,12 @@
     "worker": "finish",
     "token": "1112:finish:fd9201e8-d962-499a-8947-ccd3a73b3da4:finish:1:admit",
     "fence": 1112,
-    "materialSha": "57de06afa64d29d38b1d6c9063026f9aef33e9c4",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "d826a86eb3f6e379187f4826d5b93ad06c76f786",
+    "expectedBase": "8487a990dfd901586f5d4721bf8433e7e682b354",
+    "phase": "testing",
     "admittedAt": 1797781372965,
-    "expiresAt": 1797781672965
+    "expiresAt": 1797781705842,
+    "patchId": "e34dfc91f8c45e44532c5017c9237053e8250c2a"
   },
   "events": {
     "finish:c1dca420-2cbf-4fb0-a795-a6cc649ace3e:finish:1:synchronized": {
@@ -8988,6 +8993,10 @@
     "github:50643166191:1:completions:notice:985e976aff0a79c40f6da285c4f25b00e8db73655c5c09c23fee35df0ad10924": {
       "digest": "4daf7c5dde102c3ab15cdb6e0b2d377c7c1a0a609bf1aa053bc8ca5f7578effc",
       "issue": 1882
+    },
+    "finish:ea766bcf-6bc5-4418-9246-0253a164d7a9:finish:1:synchronized": {
+      "digest": "3db4504ff5979b0d87d4d409248cd85618ac77e506b6b34dbf3348079b343d22",
+      "issue": 1885
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
