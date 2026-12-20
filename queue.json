@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47923,
+  "revision": 47924,
   "nextTicket": 1118,
   "nextFence": 1115,
   "tasks": {
@@ -7760,6 +7760,99 @@
         "at": 1797782157307,
         "runId": null,
         "runAttempt": null
+      },
+      "review": {
+        "version": 1,
+        "issue": 1877,
+        "requestId": "review:1877:2:ede5dd79b6637d1e66f4669badb89945dcbfe757:8487a990dfd901586f5d4721bf8433e7e682b354",
+        "kind": "code",
+        "base": "8487a990dfd901586f5d4721bf8433e7e682b354",
+        "materialSha": "3ac22fd8c1587751110a8c33f23591afaf5a5092",
+        "patchId": "ede5dd79b6637d1e66f4669badb89945dcbfe757",
+        "workflowRunId": 50646903984,
+        "workflowRunAttempt": 1,
+        "materialDigest": "02cad7035e18bf7775449cb4fcff3ae6c974e7aead20036e09bac00645416241",
+        "verdict": "accepted",
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "Изменение затрагивает только тестовые фикстуры и закрывает оба дефекта из issue #1877. Код продукта, теги и эталоны не тронуты. (1) Из общей сцены настройки пространства убран противоречивый `cell_cm=5` у версионированного `f1`, а старые настройки оформления и проверки интерфейса сохранены. (2) В `smoke_save_race.mjs` подменяются только `config/set` и `config/get`. При этом `config/get` сохраняет capabilities из исходного ответа, остальные сообщения уходят в настоящий транспорт, ожидание ограничено 12 с, а три исходные проверки не изменились. Третья правка, `dialog-picker-extra-998.mjs`, выходит за список из issue, но обоснована: этот смоук подключает исправленную фикстуру 945, на нём упала адресная проверка S6 («dialog picker 998: failed»), и в нём был такой же устаревший старый масштаб. Перевод сцены picker-998 в coordinate_version 1 повторяет продуктовую проекцию `viewSpace` с коэффициентом 5 и сохраняет физические размеры. Блокеров нет. Есть одно необязательное улучшение: при срабатывании тайм-аута в журнале печатается `OK`.",
+          "understanding": "Проблема. Stable-прогон на v2.2.0-beta.2 упал на двух старых фикстурах.\n1) `installSettingsSpaceFixture` дописывал `cell_cm=5` к пространству `f1`, которое по ТЗ уже версионировано (coordinate_version 1). Текущий контракт (`src/physical-coordinates.ts`: `hasCurrentCoordinateMetadata`, `validatedSourceCoordinateFactor`) считает такую запись противоречивой (`inconsistent coordinate version`). Из-за этого этаж пропадал из View, и проверки цвета, размеров и формы не выполнялись.\n2) `smoke_save_race.mjs` целиком заменял `hass.callWS`: на любое постороннее сообщение возвращал `{}`, а на `config/get` — только `{config, rev}` без capabilities. Ожидание ничем не было ограничено.\n\nПосле исправления.\n1) Фикстура 945 больше не задаёт `cell_cm`. Все визуальные настройки (`settings`, `zero_wall_style`, `plan_url`) остались, добавлен комментарий о причине.\n2) Перехватчик гонки обрабатывает только `config/set` (журнал и имитация сервера) и `config/get`: ответ строится из исходного, а `config` и `rev` подменяются серверной копией. Все прочие сообщения передаются в `original`. Вызов `page.evaluate` обёрнут в `Promise.race` с тайм-аутом 12 с, `try/finally` снимает таймер и закрывает браузер через `finish`.\n3) Сцену picker-998 в `smoke_dialog_picker_998` (этот смоук сначала вызывает `installSettingsSpaceFixture`) перевели из старого вида (`cell_cm: 5`, координаты 0..1) в текущий: `coordinate_version: 1`, все плановые координаты, `view_box` и масштаб подложки умножены на 5.\n\nЧто разобрано: тело смоука гонки и `finish`/`checkAll` в `demo/serve.mjs`; кто использует фикстуру 945 (смоуки 998, 955, room_appearance, settings_scroll, space_settings_form); `smoke_dialog_picker_998.mjs` целиком; `planRect` в `src/space-geometry.ts`; продуктовая проекция старых данных `viewSpace`/`scaleBackdrop`/`scaleDecor` в `src/view-source-coordinates.ts`.",
+          "analysis": [
+            {
+              "topic": "Фикстура 945: убран только ложный масштаб",
+              "assessment": "Правка минимальна и соответствует ТЗ. Убран только `space.cell_cm=5`, а все старые параметры оформления, ради проверки совместимости которых существует фикстура, остались. Комментарий объясняет неочевидную причину: при противоречивом размере клетки этаж пропадает из View. Такой комментарий полезен.",
+              "evidence": "demo/helpers/settings-space-945-fixture.mjs:12-15. Контракт: src/physical-coordinates.ts:49-62 — у версионированной записи `cell_cm` может быть только 1, иначе `RangeError('inconsistent coordinate version')`."
+            },
+            {
+              "topic": "Сцена picker-998: перевод в текущие координаты",
+              "assessment": "Перевод совпадает с тем, что делает сам продукт при чтении старых данных с коэффициентом cell_cm=5. Точки стен и колонн, x/y/length/width лестницы и x/y/w/h декора умножены на 5, `view_box` [0,0,1,1]→[0,0,5,5]. При `plan_aspect: 1` смещение подложки равно 0, поэтому `plan_x/plan_y` не нужны, а `plan_scale_x/y` = 1×5. Величины в сантиметрах (`cm: 12`, `cm: 30`, `size_cm: 20`) не масштабируются, и это правильно. Физическая сцена и подложка, которую видят диалоги, остались прежними, а пространство стало обычным версионированным, то есть редактируемым. Выход за список файлов из issue обоснован: смоук 998 сначала ставит исправленную фикстуру 945, адресная проверка S6 упала именно на нём, и дефект того же рода — старый масштаб в фикстуре. Код продукта не затронут.",
+              "evidence": "demo/helpers/dialog-picker-extra-998.mjs:37-48; src/view-source-coordinates.ts:47-58 (scaleBackdrop: `plan_scale_axis = scale*factor`, `origin*(factor-1)` = 0 при aspect 1), :76-107 (viewSpace); src/space-geometry.ts:60-84 (planRect: w = base.w*kx). Использование: demo/smoke_dialog_picker_998.mjs:11,30,95."
+            },
+            {
+              "topic": "Гонка сохранения: узкий перехват и capabilities",
+              "assessment": "Подход верный. Без капабилити из настоящего ответа `_reloadConfigOnly` фактически отключал возможности (summary/assets API и т.п.), а `{}` на посторонние запросы создавал искусственные отказы. Теперь `config/get` строится как `{...await original(msg), config, rev}`: capabilities берутся из настоящего ответа, конфигурация и ревизия — из имитации сервера, поэтому сценарий «правка в очереди переживает перечитывание и уходит на сервер» сохранён. Подход такой же, как в `dialog-picker-extra-998.mjs:23-35` (там `...await original(message)`). Три проверки (`editSent`, `editInMemory`, `serverHasIt`) и `pending` не изменились. Перехват `config/set` по-прежнему полный, поэтому настоящий демо-бэкенд не получает тестовую запись. Замена `JSON.parse(JSON.stringify())` на `structuredClone` в ветке get на результат не влияет.",
+              "evidence": "demo/smoke_save_race.mjs:8, 12-23, 35-37."
+            },
+            {
+              "topic": "Ограничение ожидания и завершение",
+              "assessment": "Зависание теперь ограничено 12 с. Проигравший промис в `Promise.race` уже имеет обработчик, поэтому закрытие браузера в `finally` не порождает необработанное отклонение. `clearTimeout` в `finally` не даёт таймеру удерживать процесс. Слабое место только одно, косметическое: при тайм-auте или исключении в `evaluate` `finish(browser)` не видит ошибку, `_failures` пуст, и в журнале печатается `OK`, а следом приходит отклонение верхнего уровня. Код выхода всё равно ненулевой (необработанное отклонение top-level await в ESM завершает процесс с кодом 1), так что ложного зелёного прогона нет, но журнал вводит в заблуждение.",
+              "evidence": "demo/smoke_save_race.mjs:39-47; demo/serve.mjs:112-131 (`finish` печатает `OK`, если `_failures` пуст)."
+            },
+            {
+              "topic": "Доказательства S6",
+              "assessment": "Чтение исходников не заменяет прогон, поэтому для поведения в браузере я опираюсь на квитанцию S6. Набор «Тесты для задачи #1877 (перед ревью)» на материале 3ac22fd8 прошёл без отказов, после того как ранее отклонённая проверка `dialog picker 998` была исправлена.",
+              "evidence": "receipts[0]: id 20261220T155125536-00d83646, status passed, materialSha 3ac22fd8c1587751110a8c33f23591afaf5a5092, failures []. Комментарий issue 7888943052 — предыдущий отказ «Браузер: dialog picker 998: failed»."
+            }
+          ],
+          "blockers": [],
+          "improvements": [
+            "demo/smoke_save_race.mjs:42-47: при тайм-ауте или исключении внутри `page.evaluate` `finish(browser)` печатает `OK` до того, как всплывёт ошибка. Код выхода всё равно ненулевой, но журнал противоречит сам себе. Можно добавить `catch (error) { check('save race settled', String(error?.message ?? error), 'ok'); }` или иначе положить отказ в `_failures` до `finish`: тогда `finish` напечатает `FAILED` с причиной и выставит `exitCode`. Это 1–2 строки без изменения проверок."
+          ],
+          "boundaries": "Сборку, смоуки и Validate я не запускал (правило S7). Поведение в браузере принято по квитанции S6 20261220T155125536-00d83646 (passed на 3ac22fd8). По исходникам изучены: три изменённых файла целиком, `demo/smoke_dialog_picker_998.mjs`, `demo/serve.mjs` (`check`/`checkAll`/`finish`), `src/physical-coordinates.ts`, `planRect` в `src/space-geometry.ts`, `viewSpace`/`scaleBackdrop`/`scaleDecor` в `src/view-source-coordinates.ts`, список потребителей фикстуры 945 и история коммитов задачи. То, что `f1` в демо-конфигурации product.html версионирован, взято из формулировки ТЗ: в данных product.html поиском я этого не нашёл (конфигурация, видимо, собирается в другом месте). Причину первоначального отказа `dialog picker 998` я восстановил по коду (старый масштаб сцены picker-998 в смоуке, который использует исправленную фикстуру), а не по журналу отказа."
+        },
+        "usage": {
+          "input_tokens": 36,
+          "cache_creation_input_tokens": 62717,
+          "cache_read_input_tokens": 627184,
+          "output_tokens": 10105,
+          "output_tokens_details": {
+            "thinking_tokens": 3297
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 62717,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИзменение затрагивает только тестовые фикстуры и закрывает оба дефекта из issue #1877. Код продукта, теги и эталоны не тронуты. (1) Из общей сцены настройки пространства убран противоречивый `cell_cm=5` у версионированного `f1`, а старые настройки оформления и проверки интерфейса сохранены. (2) В `smoke_save_race.mjs` подменяются только `config/set` и `config/get`. При этом `config/get` сохраняет capabilities из исходного ответа, остальные сообщения уходят в настоящий транспорт, ожидание ограничено 12 с, а три исходные проверки не изменились. Третья правка, `dialog-picker-extra-998.mjs`, выходит за список из issue, но обоснована: этот смоук подключает исправленную фикстуру 945, на нём упала адресная проверка S6 («dialog picker 998: failed»), и в нём был такой же устаревший старый масштаб. Перевод сцены picker-998 в coordinate_version 1 повторяет продуктовую проекцию `viewSpace` с коэффициентом 5 и сохраняет физические размеры. Блокеров нет. Есть одно необязательное улучшение: при срабатывании тайм-аута в журнале печатается `OK`.\n\n## Понимание решения\n\nПроблема. Stable-прогон на v2.2.0-beta.2 упал на двух старых фикстурах.\n1) `installSettingsSpaceFixture` дописывал `cell_cm=5` к пространству `f1`, которое по ТЗ уже версионировано (coordinate_version 1). Текущий контракт (`src/physical-coordinates.ts`: `hasCurrentCoordinateMetadata`, `validatedSourceCoordinateFactor`) считает такую запись противоречивой (`inconsistent coordinate version`). Из-за этого этаж пропадал из View, и проверки цвета, размеров и формы не выполнялись.\n2) `smoke_save_race.mjs` целиком заменял `hass.callWS`: на любое постороннее сообщение возвращал `{}`, а на `config/get` — только `{config, rev}` без capabilities. Ожидание ничем не было ограничено.\n\nПосле исправления.\n1) Фикстура 945 больше не задаёт `cell_cm`. Все визуальные настройки (`settings`, `zero_wall_style`, `plan_url`) остались, добавлен комментарий о причине.\n2) Перехватчик гонки обрабатывает только `config/set` (журнал и имитация сервера) и `config/get`: ответ строится из исходного, а `config` и `rev` подменяются серверной копией. Все прочие сообщения передаются в `original`. Вызов `page.evaluate` обёрнут в `Promise.race` с тайм-аутом 12 с, `try/finally` снимает таймер и закрывает браузер через `finish`.\n3) Сцену picker-998 в `smoke_dialog_picker_998` (этот смоук сначала вызывает `installSettingsSpaceFixture`) перевели из старого вида (`cell_cm: 5`, координаты 0..1) в текущий: `coordinate_version: 1`, все плановые координаты, `view_box` и масштаб подложки умножены на 5.\n\nЧто разобрано: тело смоука гонки и `finish`/`checkAll` в `demo/serve.mjs`; кто использует фикстуру 945 (смоуки 998, 955, room_appearance, settings_scroll, space_settings_form); `smoke_dialog_picker_998.mjs` целиком; `planRect` в `src/space-geometry.ts`; продуктовая проекция старых данных `viewSpace`/`scaleBackdrop`/`scaleDecor` в `src/view-source-coordinates.ts`.\n\n## Разбор решения\n\n### Фикстура 945: убран только ложный масштаб\n\nПравка минимальна и соответствует ТЗ. Убран только `space.cell_cm=5`, а все старые параметры оформления, ради проверки совместимости которых существует фикстура, остались. Комментарий объясняет неочевидную причину: при противоречивом размере клетки этаж пропадает из View. Такой комментарий полезен.\n\nОснование: demo/helpers/settings-space-945-fixture.mjs:12-15. Контракт: src/physical-coordinates.ts:49-62 — у версионированной записи `cell_cm` может быть только 1, иначе `RangeError('inconsistent coordinate version')`.\n\n### Сцена picker-998: перевод в текущие координаты\n\nПеревод совпадает с тем, что делает сам продукт при чтении старых данных с коэффициентом cell_cm=5. Точки стен и колонн, x/y/length/width лестницы и x/y/w/h декора умножены на 5, `view_box` [0,0,1,1]→[0,0,5,5]. При `plan_aspect: 1` смещение подложки равно 0, поэтому `plan_x/plan_y` не нужны, а `plan_scale_x/y` = 1×5. Величины в сантиметрах (`cm: 12`, `cm: 30`, `size_cm: 20`) не масштабируются, и это правильно. Физическая сцена и подложка, которую видят диалоги, остались прежними, а пространство стало обычным версионированным, то есть редактируемым. Выход за список файлов из issue обоснован: смоук 998 сначала ставит исправленную фикстуру 945, адресная проверка S6 упала именно на нём, и дефект того же рода — старый масштаб в фикстуре. Код продукта не затронут.\n\nОснование: demo/helpers/dialog-picker-extra-998.mjs:37-48; src/view-source-coordinates.ts:47-58 (scaleBackdrop: `plan_scale_axis = scale*factor`, `origin*(factor-1)` = 0 при aspect 1), :76-107 (viewSpace); src/space-geometry.ts:60-84 (planRect: w = base.w*kx). Использование: demo/smoke_dialog_picker_998.mjs:11,30,95.\n\n### Гонка сохранения: узкий перехват и capabilities\n\nПодход верный. Без капабилити из настоящего ответа `_reloadConfigOnly` фактически отключал возможности (summary/assets API и т.п.), а `{}` на посторонние запросы создавал искусственные отказы. Теперь `config/get` строится как `{...await original(msg), config, rev}`: capabilities берутся из настоящего ответа, конфигурация и ревизия — из имитации сервера, поэтому сценарий «правка в очереди переживает перечитывание и уходит на сервер» сохранён. Подход такой же, как в `dialog-picker-extra-998.mjs:23-35` (там `...await original(message)`). Три проверки (`editSent`, `editInMemory`, `serverHasIt`) и `pending` не изменились. Перехват `config/set` по-прежнему полный, поэтому настоящий демо-бэкенд не получает тестовую запись. Замена `JSON.parse(JSON.stringify())` на `structuredClone` в ветке get на результат не влияет.\n\nОснование: demo/smoke_save_race.mjs:8, 12-23, 35-37.\n\n### Ограничение ожидания и завершение\n\nЗависание теперь ограничено 12 с. Проигравший промис в `Promise.race` уже имеет обработчик, поэтому закрытие браузера в `finally` не порождает необработанное отклонение. `clearTimeout` в `finally` не даёт таймеру удерживать процесс. Слабое место только одно, косметическое: при тайм-auте или исключении в `evaluate` `finish(browser)` не видит ошибку, `_failures` пуст, и в журнале печатается `OK`, а следом приходит отклонение верхнего уровня. Код выхода всё равно ненулевой (необработанное отклонение top-level await в ESM завершает процесс с кодом 1), так что ложного зелёного прогона нет, но журнал вводит в заблуждение.\n\nОснование: demo/smoke_save_race.mjs:39-47; demo/serve.mjs:112-131 (`finish` печатает `OK`, если `_failures` пуст).\n\n### Доказательства S6\n\nЧтение исходников не заменяет прогон, поэтому для поведения в браузере я опираюсь на квитанцию S6. Набор «Тесты для задачи #1877 (перед ревью)» на материале 3ac22fd8 прошёл без отказов, после того как ранее отклонённая проверка `dialog picker 998` была исправлена.\n\nОснование: receipts[0]: id 20261220T155125536-00d83646, status passed, materialSha 3ac22fd8c1587751110a8c33f23591afaf5a5092, failures []. Комментарий issue 7888943052 — предыдущий отказ «Браузер: dialog picker 998: failed».\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- demo/smoke_save_race.mjs:42-47: при тайм-ауте или исключении внутри `page.evaluate` `finish(browser)` печатает `OK` до того, как всплывёт ошибка. Код выхода всё равно ненулевой, но журнал противоречит сам себе. Можно добавить `catch (error) { check('save race settled', String(error?.message ?? error), 'ok'); }` или иначе положить отказ в `_failures` до `finish`: тогда `finish` напечатает `FAILED` с причиной и выставит `exitCode`. Это 1–2 строки без изменения проверок.\n\n## Границы анализа\n\nСборку, смоуки и Validate я не запускал (правило S7). Поведение в браузере принято по квитанции S6 20261220T155125536-00d83646 (passed на 3ac22fd8). По исходникам изучены: три изменённых файла целиком, `demo/smoke_dialog_picker_998.mjs`, `demo/serve.mjs` (`check`/`checkAll`/`finish`), `src/physical-coordinates.ts`, `planRect` в `src/space-geometry.ts`, `viewSpace`/`scaleBackdrop`/`scaleDecor` в `src/view-source-coordinates.ts`, список потребителей фикстуры 945 и история коммитов задачи. То, что `f1` в демо-конфигурации product.html версионирован, взято из формулировки ТЗ: в данных product.html поиском я этого не нашёл (конфигурация, видимо, собирается в другом месте). Причину первоначального отказа `dialog picker 998` я восстановил по коду (старый масштаб сцены picker-998 в смоуке, который использует исправленную фикстуру), а не по журналу отказа.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 8487a990dfd901586f5d4721bf8433e7e682b354 → 3ac22fd8c1587751110a8c33f23591afaf5a5092\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
+        "createdAt": "2026-12-20T16:00:19.002Z",
+        "authorContext": {
+          "status": "not-provided",
+          "source": {
+            "kind": "issue-body",
+            "issue": 1877,
+            "url": "https://github.com/Matysh/houseplan-card/issues/1877",
+            "heading": "Контекст исполнителя для ревью"
+          },
+          "text": ""
+        },
+        "artifactId": 17374157657,
+        "runId": 50646903984,
+        "runAttempt": 1,
+        "completedAt": "2026-12-20T16:00:25Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50646903984",
+        "runStatus": "completed",
+        "publicationPending": true,
+        "expectedBase": "8487a990dfd901586f5d4721bf8433e7e682b354"
       }
     },
     "1878": {
@@ -8949,9 +9042,9 @@
     "fence": 1114,
     "materialSha": "3ac22fd8c1587751110a8c33f23591afaf5a5092",
     "expectedBase": "8487a990dfd901586f5d4721bf8433e7e682b354",
-    "phase": "review",
+    "phase": "ready-to-merge",
     "admittedAt": 1797781867963,
-    "expiresAt": 1797785728369,
+    "expiresAt": 1797786054597,
     "patchId": "ede5dd79b6637d1e66f4669badb89945dcbfe757",
     "reviewRequest": "review:1877:2:ede5dd79b6637d1e66f4669badb89945dcbfe757:8487a990dfd901586f5d4721bf8433e7e682b354"
   },
@@ -9202,6 +9295,10 @@
     },
     "github:50647347477:1:tick:0:review-presentation": {
       "digest": "ac9d38c73a48c7801a783692a789b522cc641cdfa648abe03bba2565cfc0c95f",
+      "issue": 1877
+    },
+    "github:50647347477:1:tick:0:review-complete": {
+      "digest": "cbefc358f5fc6b74b47f29c0572ddddc3171f35776b321e6e096e12bb114e2f0",
       "issue": 1877
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
