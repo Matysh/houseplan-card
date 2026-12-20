@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46643,
+  "revision": 46644,
   "nextTicket": 1089,
   "nextFence": 1088,
   "tasks": {
@@ -7584,152 +7584,25 @@
     },
     "1860": {
       "issue": 1860,
+      "branch": "codex/1860-compat-audit",
       "track": "show",
       "layer": "infra",
-      "branch": "codex/1860-compat-audit",
-      "materialSha": "491d111f84fb49cb887a311598cdafaabb1ec59f",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1087,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797759529621,
-      "reviewEntry": 1,
-      "patchId": "9e93329a27138844418d41ca720628360ef84daf",
-      "changedFiles": [
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/CONFIG-COMPATIBILITY-INVENTORY.md",
-        "scripts/config-compatibility-boundaries.mjs",
-        "scripts/config-compatibility-catalog.mjs",
-        "scripts/config-compatibility-report.mjs",
-        "scripts/config-published-releases.json",
-        "test/config-lifecycle.test.mjs"
-      ],
-      "s6": {
-        "id": "20261220T094715493-bf27f73e",
-        "name": "Тесты для задачи #1860 (перед ревью)",
-        "reportPath": "/home/sergey/hp-set-1860/.git/process-next/runs/20261220T094715493-bf27f73e/report.json",
-        "materialSha": "491d111f84fb49cb887a311598cdafaabb1ec59f",
-        "status": "passed",
-        "finishedAt": "2026-12-20T09:47:19.939Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
+      "mergedSha": "491d111f84fb49cb887a311598cdafaabb1ec59f",
+      "mergedAt": 1797760433408,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1860:1:9e93329a27138844418d41ca720628360ef84daf:6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
-      "reviewMaterial": {
-        "materialSha": "491d111f84fb49cb887a311598cdafaabb1ec59f",
-        "expectedBase": "6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
-        "patchId": "9e93329a27138844418d41ca720628360ef84daf"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1860:1:9e93329a27138844418d41ca720628360ef84daf:6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
-        "eventId": "github:50609466103:1:tick:0:review-retry",
-        "at": 1797760072670,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1860,
-        "requestId": "review:1860:1:9e93329a27138844418d41ca720628360ef84daf:6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
-        "kind": "code",
-        "base": "6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
-        "materialSha": "491d111f84fb49cb887a311598cdafaabb1ec59f",
-        "patchId": "9e93329a27138844418d41ca720628360ef84daf",
-        "workflowRunId": 50609498990,
-        "workflowRunAttempt": 1,
-        "materialDigest": "203eb91bdb6d0e539d405633108901c7fe613554398c55e9055060fb324822e6",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Аудит можно принимать. Он заново фиксирует исходные показатели совместимости (932 совпадения, sha256, деревья `src`, `custom_components/houseplan` и `scripts/sh3d-convert`) и сверяет каталог #1015 со свежим снимком опубликованных stable: 125 релизов до v2.1.3. По 28 зарегистрированным механизмам и 6 отдельно проверенным границам записаны производитель, входы, потребители, значения при отсутствии, нуле и неизвестном значении, доказательства или пробел, срок и условие снятия. Есть адресный список для #1861–#1865. Код продукта не менялся: изменены только документация, скрипты аудита, снимок релизов и тест. Даты stable, перенесённые из «unproven» в «stable» (v1.83.0, v1.84.0, v1.85.2, v1.86.1), сходятся с CHANGELOG. Решение `keep` от этого не меняется, потому что в `lifecycleState` право на удаление (eligible) по-прежнему требует `decision.kind === 'remove'`. Единственный кандидат на удаление — дублирующее TS-удаление `spaces[].segments`. Он подтверждается кодом (`geometry-cleanup.ts:165` и `plan-optimizer.ts:378`) и описан вместе с недостающим тестом. Блокеров нет. Есть несколько неточностей в генерируемом тексте и в отдельных утверждениях о значениях. Их стоит исправить, но они не мешают использовать аудит на следующих этапах.",
-          "understanding": "Задача — этап 1 из 6 для #1859: заново проверить старые формы конфигурации и плана и решить, какие ветки можно удалить, какие нужно нормализовать на входе и какие остаются обязательными. Продуктовое поведение менять нельзя.\n\n**До.** `docs/CONFIG-COMPATIBILITY-INVENTORY.md` устарел: в нём было «987 lines», снимок релизов на 2026-10-26 с последним v1.82.0 и таблица по файлам. При этом `scripts/config-compatibility-inventory.json` уже содержал 932 совпадения с sha `f1d9…`. Несколько веток (`opening-features`, `external-screen-*`, `room-appearance`, `full-card-rotation-fallback`) были помечены как unproven, хотя после этого их замены вышли в stable.\n\n**После.**\n1. `config-published-releases.json` дополнен 14 stable от v1.83.0 до v2.1.3.\n2. В каталоге пять веток получили `stable(commit, release)`; `until` вычисляется прежним `sunsetUntil`.\n3. Новый `config-compatibility-boundaries.mjs` задаёт 9 входов (store, wsRead, wsWrite, transfer, backup, card, cache, standalone, converters) с якорями и тестами-свидетелями. Там же описаны 3 места размещения (runtime-duplicate, entry-adapter, versioned-migration), 5 решений и подробности по каждому механизму (BRANCH_AUDIT), а также 6 отдельных проверок границ: Store 1.1, portable-конверт, ZIP, кэши, смешанные хосты, совместимый выход конвертера.\n4. `COMPATIBILITY_AUDIT` объединяет зарегистрированные ветки и эти границы.\n5. `config-compatibility-report.mjs` проверяет полноту записей, существование файлов якорей и свидетелей и покрытие всех входов, а затем выводит раздел документа между маркерами. Тест следит, чтобы документ совпадал с выводом генератора.\n\n**Что я проверил по исходникам:**\n- `lifecycleState` и `lifecycleWarnings` (единственный потребитель предупреждений — `legacy/process-v1`);\n- `normalizeLegacyGeometryInPlace` и `plan-optimizer` для `segments`;\n- `vacTrailMode`, `planRect` и схему `plan_scale_x`;\n- `decorStrokeCm`, `spaceDialogSettings` (сохранение `card_font_scale`), `spaceDisplayOf` для glow;\n- `fullCardPresentationConfig`;\n- `documentForDownload` и `DEFAULT_DOWNLOAD_TARGET` в `scripts/sh3d-convert/output.mjs`;\n- разделы CHANGELOG для v1.84.0, v1.85.2, v1.86.1, Unreleased и v2.2.0-beta.1, чтобы сверить даты публикации и то, что #1842 не вышел в stable.",
-          "analysis": [
-            {
-              "topic": "Сроки и история stable",
-              "assessment": "Подход верный. Дату «since» даёт первый опубликованный stable, который содержит коммит замены. Срок считается по двум следующим stable. Решение `keep` не превращается в разрешение удалить: `eligible` по-прежнему требует `decision.kind==='remove'` и `allInputsCanonical`. Новые сроки (например, v1.86.1 для opening-features, v1.84.0 для room-appearance) только помечают срок как наступивший. Это и есть смысл фразы «дата не даёт разрешения на удаление». Добавочная v2 окон (v2.1.0) хранится отдельно в `additive`, поэтому v2 не подменяет происхождение v1 — это удачное решение, его стоит сохранить. Для #1842 и coordinate v1 указано unproven/keep, и это верно: #1842 находится в Unreleased после v2.2.0-beta.1.",
-              "evidence": "`scripts/config-compatibility-catalog.mjs:10-17` (`sunsetUntil`); `scripts/config-lifecycle.mjs:41-48`; CHANGELOG.md:588 (#1024 в v1.85.2), :760 (#1165 в v1.84.0), :397/:465 (#1516 в v1.86.1), :26 (#1842 в Unreleased); в снимке 111+14=125 stable. `ancestry` (проверку `git tag --contains`) я не воспроизводил: инструменты ревью этого не позволяют."
-            },
-            {
-              "topic": "Кандидат на удаление `derived-segments`",
-              "assessment": "Классификация обоснована. TS удаляет `segments` в двух местах: при подготовке записи в редакторе (`normalizeLegacyGeometryInPlace`) и в Optimize, где удаление ещё и учитывается в отчёте об изменениях. Сервер отдельно убирает поле строгой схемой и `_scalars_v1`. Граница кандидата сформулирована точно: только дублирующее удаление при записи, без декодера и без отчёта Optimize. Недостающий тест назван: фикстура со старыми сегментами, проходящая через все входы, с проверкой отчёта Optimize и сохранённого графа.",
-              "evidence": "`src/geometry-cleanup.ts:165`, `src/plan-optimizer.ts:378`, вызов `src/houseplan-editor-runtime.ts:1916`; `BRANCH_AUDIT['derived-segments']` содержит `proofGap`; тест `#1860 audit…` проверяет, что кандидат ровно один и не помечен `eligible`."
-            },
-            {
-              "topic": "Разделение Store, portable/house/ZIP и версий координат",
-              "assessment": "Автор явно разводит Store 1.2, модель 11, coordinate v1, portable 1–3, мебель 4/5, house 4 и версии ZIP-манифестов. Отдельной записью выделен совместимый выход конвертера: `export_version:2`, без `coordinate_version`, с `cell_cm:1`. Это подтверждается кодом: `documentForDownload` удаляет `coordinate_version`, а `DEFAULT_DOWNLOAD_TARGET='compatible'`. Так закрыт главный риск, который назвал сам автор, — смешать версии разных конвертов.",
-              "evidence": "`scripts/sh3d-convert/output.mjs:12,146,167-179`; ADDITIONAL_COMPATIBILITY: `portable-envelope`, `backup-and-transfer-zips`, `converter-compatible-output`; абзац о #1846 в `docs/CONFIG-COMPATIBILITY-INVENTORY.md`."
-            },
-            {
-              "topic": "Точность описаний значений (отсутствие, ноль, неизвестное значение)",
-              "assessment": "Выборочная сверка в основном подтверждает текст: `vacTrailMode`, `decorStrokeCm` (выигрывает только положительный `width_cm`), сохранение `card_font_scale` через `...previous`, `glow_enabled` только при типе boolean, `plan_rotation` 0 как допустимый угол. Нашлись две неточности. (1) Для plan-scale сказано «Axes inherit independently only when missing/null». На деле `planRect` переходит к общему масштабу при любом нечисловом значении и при значении ≤0, а значения вне диапазона зажимает. Серверная схема такие значения отвергает, поэтому для данных из HA расхождения нет. Но для standalone и конвертеров, указанных среди входов, описание неточно, а #1861 будет опираться именно на этот текст. (2) У display-ripple в потребителях указан `normalizeLegacyGeometryInPlace`, хотя ripple там уже не обрабатывается: это убрали в #1015, остался только устаревший комментарий в строке 22. Реальная нормализация при записи находится в `houseplan-editor-runtime.ts:8322` (`display: normalizeDeviceDisplay(...)`). Это якорь, перенесённый из старого каталога, но новый аудит выдаёт его за потребителя.",
-              "evidence": "`src/space-geometry.ts:60-71`; `custom_components/houseplan/core/validation.py:2349-2354`; `src/geometry-cleanup.ts:22,162-189`; `src/houseplan-editor-runtime.ts:8322`; `scripts/config-compatibility-catalog.mjs:94`."
-            },
-            {
-              "topic": "Генератор отчёта и проверки",
-              "assessment": "Сам механизм простой и оправданный: данные лежат в одном модуле, генератор выводит раздел, тест сверяет документ с выводом, и ручной таблице не дают разойтись с кодом. Слабости небольшие. Якоря проверяются только наличием подстроки в файле, но это унаследованный и уже принятый в #1015 уровень строгости. Есть косметическая ошибка: `.replace(/\\\\.$/,'')` в шаблоне — это регулярное выражение «обратный слеш плюс любой символ», а не «точка в конце». Поэтому в документе остаются двойные точки («does not exist.. Until», «through v2.1.3.. Until»). Кроме того, `newForm` у дополнительных границ уже заканчивается точкой, и генератор добавляет вторую («authored behavior..»). Функция `renderLifecycleTable` больше нигде не используется: её таблица в документе заменена.",
-              "evidence": "`scripts/config-compatibility-report.mjs:91,94`; сгенерированный раздел документа: записи decor-live-link, centimetre-coordinates, store-background-1.1, portable-envelope; `scripts/config-lifecycle.mjs:62`."
-            },
-            {
-              "topic": "Соответствие приёмке",
-              "assessment": "Все три пункта приёмки выполнены по существу. (1) Для каждого механизма есть решение, якоря, свидетели или пробел, входы и условие снятия; неизвестный срок отображается как «not scheduled (keep)». (2) Исходные показатели для 3.0.0 записаны: 932 совпадения, разбивки 623/309 и 527/405, sha, деревья исходников; отдельно посчитаны runtime-duplicate 14, entry-adapter 20 и versioned-migration 15. (3) Адресный список для #1861–#1865 есть. Ветки, нужные только для чтения архивов, выделены (`square-canvas`, `store-background-1.1`). Пользователи, пропускающие релизы, учтены в абзаце о #1846 и в условиях снятия. Из Markdown исчезли определения категорий исключений, хотя на них приходится 405 совпадений. В JSON-инвентаре и в `COMPATIBILITY_EXCLUSIONS` они сохранились, но читателю документа без них трудно понять, что такое 405 исключений.",
-              "evidence": "`docs/CONFIG-COMPATIBILITY-INVENTORY.md`: разделы Baseline, Handoff и сгенерированный раздел; `scripts/config-compatibility-catalog.mjs` (`COMPATIBILITY_EXCLUSIONS`)."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Исправить в `scripts/config-compatibility-report.mjs:94` регулярное выражение на `/\\.$/`. Убирать конечную точку перед добавлением своей также в строке Form (`newForm` у ADDITIONAL_COMPATIBILITY уже заканчивается точкой). После этого перегенерировать раздел документа. Польза: в отчёте, который будет сравнительной базой для 3.0.0, исчезнут двойные точки; цена — одна строка и перегенерация.",
-            "Уточнить `values` для plan-scale в `config-compatibility-boundaries.mjs`. TS переходит к общему масштабу при любом нечисловом значении и при значении ≤0 и зажимает значения вне диапазона `PLAN_SCALE_MIN..MAX`; серверная схема такие значения не пропускает. Сейчас фраза «only when missing/null» может привести к нормализации на входе в #1861, которая разойдётся с текущим рендером для standalone и конвертеров.",
-            "Для display-ripple заменить или дополнить якорь `normalizeLegacyGeometryInPlace` (он больше не трогает ripple) реальным местом нормализации при записи `src/houseplan-editor-runtime.ts:8322`. Тогда #1862 и #1863 будут сравнивать настоящий дубль, а не устаревший якорь. Устаревшую фразу про `display: ripple` в комментарии `src/geometry-cleanup.ts:22` можно убрать в той же правке.",
-            "Вернуть в `docs/CONFIG-COMPATIBILITY-INVENTORY.md` короткий список категорий исключений (current-feature, provider-api, session-state, transport, word-only) с одной строкой определения или выводить его генератором из `COMPATIBILITY_EXCLUSIONS`. Тогда 405 исключений в базовом показателе будут понятны без чтения JSON."
-          ],
-          "boundaries": "Сборку, тесты и скрипты я не запускал (правила S7). Опираюсь на отчёт S6 `20261220T094715493-bf27f73e` (passed, WSL) и на заявление автора: 6 тестов аудита, 41 Node-тест, 501 pytest, проверка инвентаря PASS. Сам отчёт S6 мне недоступен, только его статус. По исходникам изучены все изменённые скрипты и тест, `config-lifecycle.mjs`, ключевые якоря (geometry-cleanup, plan-optimizer, vacuum, space-geometry, decor geometry, space-dialog-draft, card-editor-validation, sh3d-convert/output) и разделы CHANGELOG. Не проверены: полнота GitHub Releases API (взята из снимка в репозитории), `git tag --contains` для каждого коммита замены (сверял только по записям CHANGELOG), подсчёт 223 файлов и разбивки 623/309, а также существование задач #1861–#1865. Описания значений для остальных механизмов (vacuum-map-calibration, layout-owner-repair, content-url, кэши) я не перепроверял построчно."
-        },
-        "usage": {
-          "input_tokens": 80,
-          "cache_creation_input_tokens": 161475,
-          "cache_read_input_tokens": 4391162,
-          "output_tokens": 19896,
-          "output_tokens_details": {
-            "thinking_tokens": 8103
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 161475,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nАудит можно принимать. Он заново фиксирует исходные показатели совместимости (932 совпадения, sha256, деревья `src`, `custom_components/houseplan` и `scripts/sh3d-convert`) и сверяет каталог #1015 со свежим снимком опубликованных stable: 125 релизов до v2.1.3. По 28 зарегистрированным механизмам и 6 отдельно проверенным границам записаны производитель, входы, потребители, значения при отсутствии, нуле и неизвестном значении, доказательства или пробел, срок и условие снятия. Есть адресный список для #1861–#1865. Код продукта не менялся: изменены только документация, скрипты аудита, снимок релизов и тест. Даты stable, перенесённые из «unproven» в «stable» (v1.83.0, v1.84.0, v1.85.2, v1.86.1), сходятся с CHANGELOG. Решение `keep` от этого не меняется, потому что в `lifecycleState` право на удаление (eligible) по-прежнему требует `decision.kind === 'remove'`. Единственный кандидат на удаление — дублирующее TS-удаление `spaces[].segments`. Он подтверждается кодом (`geometry-cleanup.ts:165` и `plan-optimizer.ts:378`) и описан вместе с недостающим тестом. Блокеров нет. Есть несколько неточностей в генерируемом тексте и в отдельных утверждениях о значениях. Их стоит исправить, но они не мешают использовать аудит на следующих этапах.\n\n## Понимание решения\n\nЗадача — этап 1 из 6 для #1859: заново проверить старые формы конфигурации и плана и решить, какие ветки можно удалить, какие нужно нормализовать на входе и какие остаются обязательными. Продуктовое поведение менять нельзя.\n\n**До.** `docs/CONFIG-COMPATIBILITY-INVENTORY.md` устарел: в нём было «987 lines», снимок релизов на 2026-10-26 с последним v1.82.0 и таблица по файлам. При этом `scripts/config-compatibility-inventory.json` уже содержал 932 совпадения с sha `f1d9…`. Несколько веток (`opening-features`, `external-screen-*`, `room-appearance`, `full-card-rotation-fallback`) были помечены как unproven, хотя после этого их замены вышли в stable.\n\n**После.**\n1. `config-published-releases.json` дополнен 14 stable от v1.83.0 до v2.1.3.\n2. В каталоге пять веток получили `stable(commit, release)`; `until` вычисляется прежним `sunsetUntil`.\n3. Новый `config-compatibility-boundaries.mjs` задаёт 9 входов (store, wsRead, wsWrite, transfer, backup, card, cache, standalone, converters) с якорями и тестами-свидетелями. Там же описаны 3 места размещения (runtime-duplicate, entry-adapter, versioned-migration), 5 решений и подробности по каждому механизму (BRANCH_AUDIT), а также 6 отдельных проверок границ: Store 1.1, portable-конверт, ZIP, кэши, смешанные хосты, совместимый выход конвертера.\n4. `COMPATIBILITY_AUDIT` объединяет зарегистрированные ветки и эти границы.\n5. `config-compatibility-report.mjs` проверяет полноту записей, существование файлов якорей и свидетелей и покрытие всех входов, а затем выводит раздел документа между маркерами. Тест следит, чтобы документ совпадал с выводом генератора.\n\n**Что я проверил по исходникам:**\n- `lifecycleState` и `lifecycleWarnings` (единственный потребитель предупреждений — `legacy/process-v1`);\n- `normalizeLegacyGeometryInPlace` и `plan-optimizer` для `segments`;\n- `vacTrailMode`, `planRect` и схему `plan_scale_x`;\n- `decorStrokeCm`, `spaceDialogSettings` (сохранение `card_font_scale`), `spaceDisplayOf` для glow;\n- `fullCardPresentationConfig`;\n- `documentForDownload` и `DEFAULT_DOWNLOAD_TARGET` в `scripts/sh3d-convert/output.mjs`;\n- разделы CHANGELOG для v1.84.0, v1.85.2, v1.86.1, Unreleased и v2.2.0-beta.1, чтобы сверить даты публикации и то, что #1842 не вышел в stable.\n\n## Разбор решения\n\n### Сроки и история stable\n\nПодход верный. Дату «since» даёт первый опубликованный stable, который содержит коммит замены. Срок считается по двум следующим stable. Решение `keep` не превращается в разрешение удалить: `eligible` по-прежнему требует `decision.kind==='remove'` и `allInputsCanonical`. Новые сроки (например, v1.86.1 для opening-features, v1.84.0 для room-appearance) только помечают срок как наступивший. Это и есть смысл фразы «дата не даёт разрешения на удаление». Добавочная v2 окон (v2.1.0) хранится отдельно в `additive`, поэтому v2 не подменяет происхождение v1 — это удачное решение, его стоит сохранить. Для #1842 и coordinate v1 указано unproven/keep, и это верно: #1842 находится в Unreleased после v2.2.0-beta.1.\n\nОснование: `scripts/config-compatibility-catalog.mjs:10-17` (`sunsetUntil`); `scripts/config-lifecycle.mjs:41-48`; CHANGELOG.md:588 (#1024 в v1.85.2), :760 (#1165 в v1.84.0), :397/:465 (#1516 в v1.86.1), :26 (#1842 в Unreleased); в снимке 111+14=125 stable. `ancestry` (проверку `git tag --contains`) я не воспроизводил: инструменты ревью этого не позволяют.\n\n### Кандидат на удаление `derived-segments`\n\nКлассификация обоснована. TS удаляет `segments` в двух местах: при подготовке записи в редакторе (`normalizeLegacyGeometryInPlace`) и в Optimize, где удаление ещё и учитывается в отчёте об изменениях. Сервер отдельно убирает поле строгой схемой и `_scalars_v1`. Граница кандидата сформулирована точно: только дублирующее удаление при записи, без декодера и без отчёта Optimize. Недостающий тест назван: фикстура со старыми сегментами, проходящая через все входы, с проверкой отчёта Optimize и сохранённого графа.\n\nОснование: `src/geometry-cleanup.ts:165`, `src/plan-optimizer.ts:378`, вызов `src/houseplan-editor-runtime.ts:1916`; `BRANCH_AUDIT['derived-segments']` содержит `proofGap`; тест `#1860 audit…` проверяет, что кандидат ровно один и не помечен `eligible`.\n\n### Разделение Store, portable/house/ZIP и версий координат\n\nАвтор явно разводит Store 1.2, модель 11, coordinate v1, portable 1–3, мебель 4/5, house 4 и версии ZIP-манифестов. Отдельной записью выделен совместимый выход конвертера: `export_version:2`, без `coordinate_version`, с `cell_cm:1`. Это подтверждается кодом: `documentForDownload` удаляет `coordinate_version`, а `DEFAULT_DOWNLOAD_TARGET='compatible'`. Так закрыт главный риск, который назвал сам автор, — смешать версии разных конвертов.\n\nОснование: `scripts/sh3d-convert/output.mjs:12,146,167-179`; ADDITIONAL_COMPATIBILITY: `portable-envelope`, `backup-and-transfer-zips`, `converter-compatible-output`; абзац о #1846 в `docs/CONFIG-COMPATIBILITY-INVENTORY.md`.\n\n### Точность описаний значений (отсутствие, ноль, неизвестное значение)\n\nВыборочная сверка в основном подтверждает текст: `vacTrailMode`, `decorStrokeCm` (выигрывает только положительный `width_cm`), сохранение `card_font_scale` через `...previous`, `glow_enabled` только при типе boolean, `plan_rotation` 0 как допустимый угол. Нашлись две неточности. (1) Для plan-scale сказано «Axes inherit independently only when missing/null». На деле `planRect` переходит к общему масштабу при любом нечисловом значении и при значении ≤0, а значения вне диапазона зажимает. Серверная схема такие значения отвергает, поэтому для данных из HA расхождения нет. Но для standalone и конвертеров, указанных среди входов, описание неточно, а #1861 будет опираться именно на этот текст. (2) У display-ripple в потребителях указан `normalizeLegacyGeometryInPlace`, хотя ripple там уже не обрабатывается: это убрали в #1015, остался только устаревший комментарий в строке 22. Реальная нормализация при записи находится в `houseplan-editor-runtime.ts:8322` (`display: normalizeDeviceDisplay(...)`). Это якорь, перенесённый из старого каталога, но новый аудит выдаёт его за потребителя.\n\nОснование: `src/space-geometry.ts:60-71`; `custom_components/houseplan/core/validation.py:2349-2354`; `src/geometry-cleanup.ts:22,162-189`; `src/houseplan-editor-runtime.ts:8322`; `scripts/config-compatibility-catalog.mjs:94`.\n\n### Генератор отчёта и проверки\n\nСам механизм простой и оправданный: данные лежат в одном модуле, генератор выводит раздел, тест сверяет документ с выводом, и ручной таблице не дают разойтись с кодом. Слабости небольшие. Якоря проверяются только наличием подстроки в файле, но это унаследованный и уже принятый в #1015 уровень строгости. Есть косметическая ошибка: `.replace(/\\\\.$/,'')` в шаблоне — это регулярное выражение «обратный слеш плюс любой символ», а не «точка в конце». Поэтому в документе остаются двойные точки («does not exist.. Until», «through v2.1.3.. Until»). Кроме того, `newForm` у дополнительных границ уже заканчивается точкой, и генератор добавляет вторую («authored behavior..»). Функция `renderLifecycleTable` больше нигде не используется: её таблица в документе заменена.\n\nОснование: `scripts/config-compatibility-report.mjs:91,94`; сгенерированный раздел документа: записи decor-live-link, centimetre-coordinates, store-background-1.1, portable-envelope; `scripts/config-lifecycle.mjs:62`.\n\n### Соответствие приёмке\n\nВсе три пункта приёмки выполнены по существу. (1) Для каждого механизма есть решение, якоря, свидетели или пробел, входы и условие снятия; неизвестный срок отображается как «not scheduled (keep)». (2) Исходные показатели для 3.0.0 записаны: 932 совпадения, разбивки 623/309 и 527/405, sha, деревья исходников; отдельно посчитаны runtime-duplicate 14, entry-adapter 20 и versioned-migration 15. (3) Адресный список для #1861–#1865 есть. Ветки, нужные только для чтения архивов, выделены (`square-canvas`, `store-background-1.1`). Пользователи, пропускающие релизы, учтены в абзаце о #1846 и в условиях снятия. Из Markdown исчезли определения категорий исключений, хотя на них приходится 405 совпадений. В JSON-инвентаре и в `COMPATIBILITY_EXCLUSIONS` они сохранились, но читателю документа без них трудно понять, что такое 405 исключений.\n\nОснование: `docs/CONFIG-COMPATIBILITY-INVENTORY.md`: разделы Baseline, Handoff и сгенерированный раздел; `scripts/config-compatibility-catalog.mjs` (`COMPATIBILITY_EXCLUSIONS`).\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Исправить в `scripts/config-compatibility-report.mjs:94` регулярное выражение на `/\\.$/`. Убирать конечную точку перед добавлением своей также в строке Form (`newForm` у ADDITIONAL_COMPATIBILITY уже заканчивается точкой). После этого перегенерировать раздел документа. Польза: в отчёте, который будет сравнительной базой для 3.0.0, исчезнут двойные точки; цена — одна строка и перегенерация.\n- Уточнить `values` для plan-scale в `config-compatibility-boundaries.mjs`. TS переходит к общему масштабу при любом нечисловом значении и при значении ≤0 и зажимает значения вне диапазона `PLAN_SCALE_MIN..MAX`; серверная схема такие значения не пропускает. Сейчас фраза «only when missing/null» может привести к нормализации на входе в #1861, которая разойдётся с текущим рендером для standalone и конвертеров.\n- Для display-ripple заменить или дополнить якорь `normalizeLegacyGeometryInPlace` (он больше не трогает ripple) реальным местом нормализации при записи `src/houseplan-editor-runtime.ts:8322`. Тогда #1862 и #1863 будут сравнивать настоящий дубль, а не устаревший якорь. Устаревшую фразу про `display: ripple` в комментарии `src/geometry-cleanup.ts:22` можно убрать в той же правке.\n- Вернуть в `docs/CONFIG-COMPATIBILITY-INVENTORY.md` короткий список категорий исключений (current-feature, provider-api, session-state, transport, word-only) с одной строкой определения или выводить его генератором из `COMPATIBILITY_EXCLUSIONS`. Тогда 405 исключений в базовом показателе будут понятны без чтения JSON.\n\n## Границы анализа\n\nСборку, тесты и скрипты я не запускал (правила S7). Опираюсь на отчёт S6 `20261220T094715493-bf27f73e` (passed, WSL) и на заявление автора: 6 тестов аудита, 41 Node-тест, 501 pytest, проверка инвентаря PASS. Сам отчёт S6 мне недоступен, только его статус. По исходникам изучены все изменённые скрипты и тест, `config-lifecycle.mjs`, ключевые якоря (geometry-cleanup, plan-optimizer, vacuum, space-geometry, decor geometry, space-dialog-draft, card-editor-validation, sh3d-convert/output) и разделы CHANGELOG. Не проверены: полнота GitHub Releases API (взята из снимка в репозитории), `git tag --contains` для каждого коммита замены (сверял только по записям CHANGELOG), подсчёт 223 файлов и разбивки 623/309, а также существование задач #1861–#1865. Описания значений для остальных механизмов (vacuum-map-calibration, layout-owner-repair, content-url, кэши) я не перепроверял построчно.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 6f8e6bbb6f4bdc0c7a30a25416260485b0663395 → 491d111f84fb49cb887a311598cdafaabb1ec59f\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1860, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nАудит фиксирует 28 существующих правил + 6 отдельно проверенных границ, 932 точных совпадения исходного сканера и 125 published stable до v2.1.3. Сверены релизы и commit ancestry замен. Принимаемые форматы и код продукта не менялись. В реестре отдельно описаны производитель, входы, потребители, значения/отсутствие, доказательство или пробел, срок и условие снятия; дата не даёт разрешения на удаление. Кандидат — только дублирующее TS-удаление obsolete segments после недостающего теста, без изменения Optimize и текущих стен. Исходная версия coordinate 1 на момент аудита не выпущена в stable; выделены действующий compatible-выход конвертеров и старый View. Риски для ревью: не смешать Store, portable/house/ZIP и coordinate versions; различить неисполняемый исторический код и действующий ingress. Локально в WSL: 6 тестов аудита, 41 адресный Node-тест (профили/карточка/координаты View/кэш/выход конвертера), 501 pytest (миграции, геометрия, HA Store, portable import/export и архивы); проверка точного инвентаря PASS. Оформление и выборка S6 — штатно; без релиза.\n```\n\n</details>\n",
-        "createdAt": "2026-12-20T09:53:08.499Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1860,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1860",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "Аудит фиксирует 28 существующих правил + 6 отдельно проверенных границ, 932 точных совпадения исходного сканера и 125 published stable до v2.1.3. Сверены релизы и commit ancestry замен. Принимаемые форматы и код продукта не менялись. В реестре отдельно описаны производитель, входы, потребители, значения/отсутствие, доказательство или пробел, срок и условие снятия; дата не даёт разрешения на удаление. Кандидат — только дублирующее TS-удаление obsolete segments после недостающего теста, без изменения Optimize и текущих стен. Исходная версия coordinate 1 на момент аудита не выпущена в stable; выделены действующий compatible-выход конвертеров и старый View. Риски для ревью: не смешать Store, portable/house/ZIP и coordinate versions; различить неисполняемый исторический код и действующий ingress. Локально в WSL: 6 тестов аудита, 41 адресный Node-тест (профили/карточка/координаты View/кэш/выход конвертера), 501 pytest (миграции, геометрия, HA Store, portable import/export и архивы); проверка точного инвентаря PASS. Оформление и выборка S6 — штатно; без релиза."
-        },
-        "artifactId": 17358509832,
-        "runId": 50609498990,
-        "runAttempt": 1,
-        "completedAt": "2026-12-20T09:53:14Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50609498990",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "6f8e6bbb6f4bdc0c7a30a25416260485b0663395"
+      "devBuild": {
+        "status": "not-required"
       }
     }
   },
@@ -8695,19 +8568,7 @@
   "waiting": [
     1858
   ],
-  "active": {
-    "issue": 1860,
-    "worker": "github-coordinator",
-    "token": "1087:github:50609349328:1:tick:0:admit",
-    "fence": 1087,
-    "materialSha": "491d111f84fb49cb887a311598cdafaabb1ec59f",
-    "expectedBase": "6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797759992376,
-    "expiresAt": 1797764029770,
-    "patchId": "9e93329a27138844418d41ca720628360ef84daf",
-    "reviewRequest": "review:1860:1:9e93329a27138844418d41ca720628360ef84daf:6f8e6bbb6f4bdc0c7a30a25416260485b0663395"
-  },
+  "active": null,
   "events": {
     "github:50604443271:1:label:spec-request": {
       "digest": "2bd1aae0d97de4f48fee09a111790cd1f1f2033df15016712b5547e9654e9a2a",
@@ -8817,41 +8678,9 @@
       "digest": "e55ef6c2768c83a4a90246b650890a03ae23a4930f3bc0a80896f39cf23e4bb6",
       "issue": 1858
     },
-    "github:50609349328:1:completions:message:f27a56de85640848389074fbb8ec490aff5c2cc4498819b80fb978b17ab8e96a": {
-      "digest": "36bdd82fa5718aa6df103d41fe51e613f08a6d9409da8413182daa4db929de22",
-      "issue": 1860
-    },
     "github:50609349328:1:completions:metadata:ece8567a-282a-4841-a9d1-bc82d5f5120b:task-notice:1858::": {
       "digest": "1435bd0eca504ec5300460cfc618f87ee624fadcdbf8ab7f9c45119db525d1de",
       "issue": 1858
-    },
-    "finish:675761a0-6c6e-492b-8587-ef4ad4593228:finish:1:synchronized": {
-      "digest": "42baf05803703d48097fb2372f14ba6ef21fc51980ea5bac02922ba709dac665",
-      "issue": 1860
-    },
-    "finish:675761a0-6c6e-492b-8587-ef4ad4593228:finish:2:s6-label": {
-      "digest": "d1a440d860417627118369286e285e567eb13bdfcd80d144f971ad7da105df95",
-      "issue": 1860
-    },
-    "finish:675761a0-6c6e-492b-8587-ef4ad4593228:finish:3:review-requested": {
-      "digest": "28201071372b63111780d97999e78f0e42a4e14c4d630ef5bcc0906cb8f390c8",
-      "issue": 1860
-    },
-    "github:50609466103:1:tick:0:review-retry": {
-      "digest": "95284edb49fdf9da16bffe75ac62cc490b2984279e5395caac500637243f1cfd",
-      "issue": 1860
-    },
-    "github:50609466103:1:completions:message:6f2649b520bd0a43979cc2c3986de96ae12cb557e0df07740cdf58605b95ed26": {
-      "digest": "fff3398cb0b29e4ccf5e72af7b209dea4fe386a6854a8d3a50369d9ac7bfb07c",
-      "issue": 1860
-    },
-    "github:50610012200:1:tick:0:review-presentation": {
-      "digest": "effb96b1983aa1ae801693592aabbe9e39599effc99cf86293604adf9a3e5020",
-      "issue": 1860
-    },
-    "github:50610012200:1:tick:0:review-complete": {
-      "digest": "76242e9c2dfeb0c63cd2605c1d1fab6beb5148871c94058ca0e30f67e87e5cd2",
-      "issue": 1860
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -8953,66 +8782,6 @@
         "newReview": true,
         "resubmission": false,
         "reviewChanges": "Проверка допуска привязана к принятой паре config/layout по нативному пути HA. Отдельно проверяются вход в редакторы, отправка команд изменения плана и HTTP-запросы. Просмотр использует существующую проекцию, а управление устройствами идёт через прежний сервисный порт. Для повторной проверки сравниваются ревизии и содержимое двух принятых документов. Разрыв останавливает отправку, а новое соединение не может принять запоздавший ответ за текущий.\n\nНа исходном `7a1da0a4b1` синтетический Chromium подтвердил открытие всех трёх редакторов и выход `config/set` на старый HA. На кандидате сценарий подтверждает 4,80 м, отправку ровно 120 см на v1, отказ без допуска через WS и HTTP, смешанную пару, кэш до живого ответа, читателя, переходы между старым и новым сервером и сохранение ожидающей правки после короткого разрыва. Отдельно запущен сценарий восстановления View с проверкой числа чтений и изоляции запоздавших ответов. Штатный набор S6 передаётся координатором.\n\n### Исправления по предыдущему ревью\n\nВременный разрыв с тем же HA приостанавливает запись. При совпадении свежей авторитетной пары продолжается отложенное сохранение при прежних правах. При смене владельца и несовместимой паре очередь сбрасывается, пользователю показывается сообщение при потере ожидающей правки. Прямые команды и HTTP проверяются отдельно от редакторского интерфейса. Тесты исходной ветки дополнены только новым паспортом ранее добавленной фикстуры #1856 и точными ожидаемыми значениями существующего сантиметрового шага.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:675761a0-6c6e-492b-8587-ef4ad4593228": {
-      "digest": "db66a0bee85746025ecef41cd66ca057c8eaba17e225c98d7218375ad7d04699",
-      "issue": 1860,
-      "message": {
-        "kind": "queued",
-        "issue": 1860,
-        "at": 1797759529621,
-        "entry": 1,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "491d111f84fb49cb887a311598cdafaabb1ec59f",
-        "delivered": true
-      }
-    },
-    "github:50609349328:1:tick:0:admit": {
-      "digest": "bf4f623746474610913920743152486114fe3844d26e0a6bbc70a7c8d247dbfe",
-      "issue": 1860,
-      "message": {
-        "kind": "admitted",
-        "issue": 1860,
-        "at": 1797759992376,
-        "entry": 1,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "491d111f84fb49cb887a311598cdafaabb1ec59f",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:675761a0-6c6e-492b-8587-ef4ad4593228:finish:2:s6-complete": {
-      "digest": "fc237da4a99dcec08ef1f882d89d8a1fb27f71d4ebe643bea5bf1191d7e927fd",
-      "issue": 1860,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1860,
-        "at": 1797760040876,
-        "entry": 1,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "491d111f84fb49cb887a311598cdafaabb1ec59f",
-        "phase": "review",
-        "evidence": {
-          "id": "20261220T094715493-bf27f73e",
-          "name": "Тесты для задачи #1860 (перед ревью)",
-          "reportPath": "/home/sergey/hp-set-1860/.git/process-next/runs/20261220T094715493-bf27f73e/report.json",
-          "materialSha": "491d111f84fb49cb887a311598cdafaabb1ec59f",
-          "status": "passed",
-          "finishedAt": "2026-12-20T09:47:19.939Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "Аудит фиксирует 28 существующих правил + 6 отдельно проверенных границ, 932 точных совпадения исходного сканера и 125 published stable до v2.1.3. Сверены релизы и commit ancestry замен. Принимаемые форматы и код продукта не менялись. В реестре отдельно описаны производитель, входы, потребители, значения/отсутствие, доказательство или пробел, срок и условие снятия; дата не даёт разрешения на удаление. Кандидат — только дублирующее TS-удаление obsolete segments после недостающего теста, без изменения Optimize и текущих стен. Исходная версия coordinate 1 на момент аудита не выпущена в stable; выделены действующий compatible-выход конвертеров и старый View. Риски для ревью: не смешать Store, portable/house/ZIP и coordinate versions; различить неисполняемый исторический код и действующий ingress. Локально в WSL: 6 тестов аудита, 41 адресный Node-тест (профили/карточка/координаты View/кэш/выход конвертера), 501 pytest (миграции, геометрия, HA Store, portable import/export и архивы); проверка точного инвентаря PASS. Оформление и выборка S6 — штатно; без релиза.",
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
