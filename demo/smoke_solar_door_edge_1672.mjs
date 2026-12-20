@@ -52,32 +52,37 @@ try {
       if (ignoreCasters) plan.light.shadows.uniforms.uHpShadowsReady.value = false;
     };
     const viewport = new Plan3dViewport(canvas, error => { throw error || Error('WebGL scene failed'); }, () => paint());
-    const rect = (x0, x1, z0, z1) => [[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]];
+    // This frozen recipe was in the old 5 cm-cell scene. Project both the
+    // geometry and the camera to the canonical scene; otherwise the current
+    // light kernel covers 5 times the intended area of the same threshold.
+    const scale=5;
+    const s=value=>value*scale;
+    const rect = (x0, x1, z0, z1) => [[[x0,z0],[x1,z0],[x1,z1],[x0,z1]].map(p=>p.map(s))];
     const door = buildIsoOpeningBasis({ id: 'door', sourceIndex: 0, type: 'door', x: 0, y: 0,
-      length: 90, angle: 0, swingDepth: 13, height_cm: 210, flipH: false, flipV: false,
-      face: { ox: 0, oy: 15, side: 1, cm: 30 } }, 225);
+      length:s(90),angle:0,swingDepth:s(13),height_cm:210,topShift:s(20),flipH:false,flipV:false,
+      face:{ox:0,oy:s(15),side:1,cm:30} },s(225));
     const input = {
       physical: { walls: [rect(-180,-45,-15,15), rect(45,180,-15,15)],
-        floor: [rect(-500,300,-40,900)], wallHeight: 225, openings: [door],
+        floor: [rect(-500,300,-40,900)], wallHeight:s(225),openings:[door],
         openingSurfaces: projectIsoOpeningStructure(door, undefined, true).map(s => ({ ...s, id: door.id })) },
       display: { color:'#516676', opacity:1, wallFill:{ c:'#31343a', a:1 } },
-      paper:'#202020', rooms:[], furniture:[], cellCm:5, visualScale:1, decorWidth:1000, decorHeight:1000,
+      paper:'#202020',rooms:[],furniture:[],visualScale:scale,decorWidth:s(1000),decorHeight:s(1000),
     };
     const turn = 25 * Math.PI / 180;
     const shadows = plan.light.shadows.uniforms;
-    const camera = new T.OrthographicCamera(-36,36,36,-36,1,700);
+    const camera = new T.OrthographicCamera(s(-36),s(36),s(36),s(-36),s(1),s(700));
     const panels = projectIsoOpening(door, 0, undefined, true, true);
     function setup(angle, half) {
       const elevation = angle * Math.PI / 180;
       const zEdge = 13 + 8.1 * Math.cos(turn) / Math.tan(elevation);
       const edgeX = -Math.tan(turn)*(zEdge - 15);
-      camera.left = camera.bottom = -half;
-      camera.right = camera.top = half;
-      camera.position.set(edgeX, 300, zEdge); camera.up.set(0,0,-1); camera.lookAt(edgeX,0,zEdge);
+      camera.left = camera.bottom = s(-half);
+      camera.right = camera.top = s(half);
+      camera.position.set(s(edgeX),s(300),s(zEdge));camera.up.set(0,0,-1);camera.lookAt(s(edgeX),0,s(zEdge));
       camera.updateProjectionMatrix();
-      return { id:'sun:door', points:[[-45,15],[45,15]], height:0, radius:420, color:'#fff0cd', intensity:1,
-        visible: ['M -420 0 H 200 V 750 H -420 Z'],
-        sun:{ inward:[0,1], direction:[Math.sin(turn), Math.tan(elevation), -Math.cos(turn)], bottom:0, top:210 } };
+      return { id:'sun:door',points:[[-45,15],[45,15]].map(p=>p.map(s)),height:0,radius:s(420),color:'#fff0cd',intensity:1,
+        visible:[`M ${s(-420)} 0 H ${s(200)} V ${s(750)} H ${s(-420)} Z`],
+        sun:{inward:[0,1],direction:[Math.sin(turn),Math.tan(elevation),-Math.cos(turn)],bottom:0,top:s(210)} };
     }
     async function frame(light, casters = true, leaf = panels) {
       ignoreCasters = !casters;

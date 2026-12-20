@@ -12,7 +12,7 @@ import { launch, check, finish } from './serve.mjs';
 import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 const { page, browser } = await launch({width:1720,height:1000});
 await prepareDesktopControls(page);
-const scale=5; // physical width in metres of the original 5 cm-cell witness
+const scale=5; // coordinate factor of the original 5 cm-cell witness (12 m side)
 
 // Isolate one eligible non-shared rectangle. The demo house's x=550 boundary
 // is intentionally partial-shared and therefore disabled by #277.

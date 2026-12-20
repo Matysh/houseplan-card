@@ -3,8 +3,11 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import {launchColdView,check,checkAll,finish,requirePinnedBrowser} from './serve.mjs';
 import {waitForUiKitPaint} from './helpers/ui-kit-paint.mjs';
 import {devicePointerPoint} from './helpers/device-pointer-point.mjs';
+import {prepareDesktopControls} from './helpers/desktop-controls.mjs';
 requirePinnedBrowser('device tooltip dwell and motion');
-const {page,browser}=await launchColdView({width:1200,height:900});
+const {page,browser}=await launchColdView({width:1200,height:900},1,[],{},undefined,undefined,
+  '/demo.html?large-coordinate-fixture');
+await prepareDesktopControls(page);
 const out={}, evidence=[];
 const marker=id=>page.locator(`[data-hp="device"][data-id="${id}"]`).first();
 const point=id=>devicePointerPoint(page,marker(id));
@@ -33,7 +36,7 @@ try {
   await window.__hpTest.setServerConfig(cfg=>({...cfg,markers:[...cfg.markers.filter(m=>!['d_light1','d_lamp'].includes(m.id)),
    {id:'d_light1',binding:'device:d_light1',space:'f1',name:'Hover A',model:'Very long model for the device tooltip resize witness'},
    {id:'d_lamp',binding:'device:d_lamp',space:'f1',name:'Hover B'}]}));
-  await window.__hpTest.setLayout(layout=>({...layout,d_light1:{s:'f1',x:.45,y:.5},d_lamp:{s:'f1',x:.58,y:.5}}));
+  await window.__hpTest.setLayout(layout=>({...layout,d_light1:{s:'f1',x:2.25,y:2.5},d_lamp:{s:'f1',x:2.9,y:2.5}}));
   await window.__hpTest.settled();
   window.__hoverMotions=[];
   const animate=Element.prototype.animate;
@@ -76,7 +79,7 @@ try {
  out.returnSurvivesOldExit=!(await sample()).hidden&&(await sample()).title==='Hover A';
 
  await outside();await hidden();
- await page.evaluate(async()=>{await window.__hpTest.setLayout(l=>({...l,d_light1:{s:'f1',x:.94,y:.88}}));await window.__hpTest.settled();});
+ await page.evaluate(async()=>{await window.__hpTest.setLayout(l=>({...l,d_light1:{s:'f1',x:4.7,y:4.4}}));await window.__hpTest.settled();});
  const edge=await open('d_light1'),edgePoint=await point('d_light1');
  await page.mouse.move(edgePoint.x-2,edgePoint.y-2);const edgeMove=await sample();
  out.edgeStable=sameAnchor(edge,edgeMove)&&edge.motions===edgeMove.motions;

@@ -1,8 +1,8 @@
 // #1050: real View input and the existing content-hashed editor loader.
 // Public HA/config/layout inputs only; private card fields are observations.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { launchColdView, check, finish, requirePinnedBrowser } from './serve.mjs';
-import { installBatteryFixture, patchBatteryMarker } from './helpers/device-battery-fixture.mjs';
+import { check, finish, requirePinnedBrowser } from './serve.mjs';
+import { installBatteryFixture, launchColdBatteryView, patchBatteryMarker } from './helpers/device-battery-fixture.mjs';
 
 requirePinnedBrowser('smoke_device_settings_action');
 const manifest = JSON.parse(readFileSync('dist/houseplan-assets.json', 'utf8'));
@@ -20,7 +20,7 @@ const ready = page => page.waitForFunction(() => window.__card._loadOk
   && !window.__card._modeTransitionBusy && !window.__card._modeTransitionPreparing);
 
 async function open({ touch = false } = {}) {
-  const session = await launchColdView({ width: 1200, height: 900 }, 1, [], { hasTouch: touch });
+  const session = await launchColdBatteryView({width:1200,height:900},{hasTouch:touch});
   const { page } = session;
   session.requests = [];
   page.on('request', request => {
@@ -281,7 +281,7 @@ for (const kind of retirementCases) {
     else if (kind === 'delete') await page.evaluate(() => window.__hpTest.setServerConfig(cfg => ({
       ...cfg, markers: cfg.markers.filter(row => row.id !== 'd_temp') })));
     else if (kind === 'move') await page.evaluate(() => window.__hpTest.setLayout(layout => ({
-      ...layout, d_temp: { ...layout.d_temp, x: 0.48 } })));
+      ...layout,d_temp:{...layout.d_temp,x:window.__batteryPose(.48,0).x} })));
     else if (kind === 'rebind') {
       await patchBatteryMarker(page, { binding: 'entity:sensor.living_temp' });
       await page.evaluate(() => window.__hpTest.waitForWrites());

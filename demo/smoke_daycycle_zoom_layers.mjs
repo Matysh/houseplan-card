@@ -12,7 +12,7 @@ import { launch, checkAll, finish } from './serve.mjs';
 import { installHpTestOnPage } from './helpers/hp-test.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
-// Reproduce a full-size floor: a 1 m mock floor magnifies an ordinary device
+// Reproduce a full-size floor: the 2.4 m mock floor magnifies an ordinary device
 // into a near-white patch covering the flash detector, even in a valid frame.
 const { page, browser } = await launch({ width: 820, height: 760 },2,[],{},undefined,undefined,
   '/demo.html?large-coordinate-fixture');
