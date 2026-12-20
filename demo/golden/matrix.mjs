@@ -627,7 +627,7 @@ export const GOLDEN_SCENARIOS = Object.freeze([
   { id: 'room-label-parity-view-light', fixture: 'visual', space: 'golden-lighting', mode: 'view',
     roomLabelParity: true, theme: 'light', viewport: { width: 1000, height: 900 }, ...page },
   { id: 'room-label-parity-plan-light', fixture: 'visual', space: 'golden-lighting', mode: 'plan',
-    roomLabelParity: true, theme: 'light', viewport: { width: 1000, height: 900 }, ...page },
+    roomLabelParity: true, fitEditorGeometry: true, theme: 'light', viewport: { width: 1000, height: 900 }, ...page },
   { id: 'washer-active-cycle-dark', fixture: 'visual', applianceLifecycle: true,
     space: 'golden-appliance', mode: 'view',
     stateOverrides: { 'sensor.golden_washer_status': { state: 'start' } },

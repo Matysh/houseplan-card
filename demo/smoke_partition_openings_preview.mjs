@@ -8,7 +8,9 @@ import { fileURLToPath } from 'node:url';
 import { bundledProducers, callsFor } from './performance/opening-drag-coverage.mjs';
 import { launch, checkAll, finish } from './serve.mjs';
 import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
+import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
+const scale=5; // physical source factor for the 5 cm-cell recipe below
 const { page, browser } = await launch({ width: 1280, height: 960 });
 const out = {}, trace = [];
 const coverageTargets = bundledProducers(fileURLToPath(new URL('../dist', import.meta.url)));
@@ -23,7 +25,7 @@ const at = (x, y) => page.evaluate(([x, y]) => {
   const svg = window.__card.renderRoot.querySelector('.stage svg');
   const point = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM());
   return { x: point.x, y: point.y };
-}, [x, y]);
+}, [x*scale, y*scale]);
 
 const sample = () => page.evaluate((ids) => {
   const c = window.__card, root = c.renderRoot, proof = window.__partitionPreviewProof;
@@ -114,8 +116,8 @@ const unchangedBeforeRelease = (state, before) => {
 const paintedAt = (state, baseline, dx, dy, live) => {
   for (const id of allIds) {
     const painted = one(state, id), initial = one(baseline, id), moving = hostedIds.includes(id);
-    near(painted.origin[0] - initial.origin[0], moving ? dx : 0);
-    near(painted.origin[1] - initial.origin[1], moving ? dy : 0);
+    near(painted.origin[0] - initial.origin[0], moving ? dx*scale : 0);
+    near(painted.origin[1] - initial.origin[1], moving ? dy*scale : 0);
     assert.equal(painted.shape, initial.shape, `${id}: original painted dimensions, angle and flips`);
     assert.equal(painted.kind, initial.kind);
     assert.equal(painted.live, moving && live, `${id}: only exact hosted ids belong to live preview`);
@@ -141,7 +143,7 @@ try {
   await coverageSession.send('Profiler.startPreciseCoverage', {callCount:true,detailed:true});
   // This is a steady-state preview/history test, not a first-use migration.
   // Seed the canonical graph, including exact opening host fractions, before input.
-  const fixture = commitWallSegmentModel({ model_version: 10, markers: [], spaces: [{ id: 'opening-preview', title: 'Hosted opening preview', cell_cm: 5,
+  const legacy = commitWallSegmentModel({ model_version: 10, markers: [], spaces: [{ id: 'opening-preview', title: 'Hosted opening preview', cell_cm: scale,
         // No columns: omit the optional empty field, as ordinary write cleanup
         // canonicalises it. Keep the full exact Undo equality below unchanged.
         view_box: [0, 0, 1, 1], rooms: [], wall_segments: [],
@@ -161,6 +163,7 @@ try {
             host: { kind: 'partition', id: 'p_static', t: .5 } },
         ],
       }] }).config;
+  const fixture=projectViewPlanPair(legacy,{}).config;
   await page.evaluate(async fixture => {
     await window.__hpTest.setServerConfig((cfg) => {
       cfg.model_version = fixture.model_version;
@@ -170,7 +173,9 @@ try {
     await window.__hpTest.setMode('plan');
     await window.__hpTest.setTool('select');
   }, fixture);
-  await page.waitForFunction(() => !window.__card.renderRoot.querySelector('.stage.mode-transition'));
+  await page.evaluate(()=>window.__card._fitAll());
+  await page.waitForFunction(() => !window.__card.renderRoot.querySelector('.stage.mode-transition')
+    && !window.__card._cameraTransition.active);
   await writesSettled(); await settle();
   await page.evaluate(async () => {
     const c = window.__card;
@@ -201,9 +206,9 @@ try {
     assert.equal(painted.live, false);
     assert.ok(painted.shape?.includes('op-leaf'), `${id}: fixture paints a real leaf`);
   }
-  near(one(baseline, 'held_door').origin[0], 325);
-  near(one(baseline, 'held_window').origin[0], 575);
-  near(one(baseline, 'static_window').origin[0], 800);
+  near(one(baseline, 'held_door').origin[0], 325*scale);
+  near(one(baseline, 'held_window').origin[0], 575*scale);
+  near(one(baseline, 'static_window').origin[0], 800*scale);
   out.canonicalFixturePaintsDoorWindowAndStaticOther = true;
 
   const start = await at(250, 300), first = await at(300, 325), second = await at(325, 350);
@@ -255,12 +260,12 @@ try {
   assert.equal(released.acceptedWrites, accepted.before.acceptedWrites + 1);
   assert.equal(released.history, accepted.before.history + 1);
   const movedPartition = released.space.partitions.find((p) => p.id === 'p_move');
-  near(movedPartition.a[0], .275); near(movedPartition.a[1], .35);
-  near(movedPartition.b[0], .775); near(movedPartition.b[1], .35);
+  near(movedPartition.a[0], .275*scale); near(movedPartition.a[1], .35*scale);
+  near(movedPartition.b[0], .775*scale); near(movedPartition.b[1], .35*scale);
   for (const id of hostedIds) {
     const old = baseline.space.openings.find((opening) => opening.id === id);
     const current = released.space.openings.find((opening) => opening.id === id);
-    near(current.x, old.x + .075); near(current.y, old.y + .05);
+    near(current.x, old.x + .075*scale); near(current.y, old.y + .05*scale);
     assert.deepEqual({ ...current, x: old.x, y: old.y }, old, `${id}: release retains every non-position setting`);
   }
   assert.deepEqual(released.space.partitions.find((p) => p.id === 'p_static'),
@@ -352,7 +357,9 @@ try {
       assert.equal(frame.openingCut?.centerEmpty, true, 'the local cut follows across live and normal host paint');
       assert.equal(frame.openingCut.shoulderSolid, true);
     }
-    assert.equal(one(frame, 'held_door').origin[0], one(openingDown, 'held_door').origin[0]);
+    // Both origins come from composed screen matrices; a viewport change
+    // may change the last floating-point bit without changing plan geometry.
+    near(one(frame, 'held_door').origin[0],one(openingDown, 'held_door').origin[0]);
   }
   const heldCoverage = (await coverageSession.send('Profiler.takePreciseCoverage')).result;
   assert.equal(callsFor(heldCoverage, coverageTargets.physical), 0, 'no direct physical producer, including constructor work');
@@ -368,11 +375,11 @@ try {
   assert.ok(Math.abs(viewportFrames[0].stageWidth - viewportFrames[1].stageWidth) > 1,
     'real viewport changes reached the host frame while the opening remained held');
   assert.ok(openingHeld.full > openingDown.full, 'real host resizing exercises ordinary body paint during the held opening');
-  near(one(openingHeld, 'held_window').origin[0], 625);
+  near(one(openingHeld, 'held_window').origin[0], 625*scale);
   await page.mouse.up(); await writesSettled(); await settle();
   const openingReleased = await sample();
   const changedOpening = openingReleased.space.openings.find(o => o.id === 'held_window');
-  assert.deepEqual(changedOpening, { ...openingBefore, x: .625, host: { ...openingBefore.host, t: .85, tq: ['17', '20'] } },
+  assert.deepEqual(changedOpening, { ...openingBefore, x: .625*scale, host: { ...openingBefore.host, t: .85, tq: ['17', '20'] } },
     'same saved position, host.t, angle and every non-position field');
   assert.equal(openingReleased.writes, openingDown.writes + 1);
   assert.equal(openingReleased.history, openingDown.history + 1);
