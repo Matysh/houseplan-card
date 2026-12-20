@@ -5,6 +5,7 @@ import { readFileSync, mkdirSync } from 'node:fs';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { launchPanelCold, finish, check, watchPage } from './serve.mjs';
 import { convertEasy } from '../scripts/sh3d-convert/easy.mjs';
+import { documentForDownload } from '../scripts/sh3d-convert/output.mjs';
 
 const { page, browser } = await launchPanelCold({ width: 1280, height: 800 });
 const artifacts = new URL('../artifacts/easy-converter-openings/', import.meta.url);
@@ -18,11 +19,22 @@ try {
   const source = readFileSync(new URL('../scripts/sh3d-convert/fixtures/easy-content.json', import.meta.url), 'utf8');
   await converter.locator('#paste').fill(source);
   await converter.locator('#convert-paste').click();
-  const downloading = converter.waitForEvent('download');
-  await converter.locator('.level button').click();
-  const download = await downloading;
-  const document = JSON.parse(readFileSync(await download.path(), 'utf8'));
+  const downloadDocument = async () => {
+    const downloading = converter.waitForEvent('download');
+    await converter.locator('.level button').click();
+    const download = await downloading;
+    return JSON.parse(readFileSync(await download.path(), 'utf8'));
+  };
+  const target = converter.locator('#download-target');
+  assert.equal(await target.inputValue(), 'compatible');
+  const compatible = await downloadDocument();
+  assert.deepEqual(compatible, documentForDownload(
+    convertEasy(source, { now: compatible.created_at }).documents[0], 'compatible'));
+  assert.equal(Object.hasOwn(compatible.payload.config.spaces[0], 'coordinate_version'), false);
+  await target.selectOption('current');
+  const document = await downloadDocument();
   assert.deepEqual(document, convertEasy(source, { now: document.created_at }).documents[0]);
+  assert.equal(document.payload.config.spaces[0].coordinate_version, 1);
   await converter.close();
 
   const mount = async () => {
@@ -31,7 +43,7 @@ try {
       hass.callWS = async message => {
         if (message.type === 'houseplan/config/get') return {
           config: { ...structuredClone(document.payload.config), model_version: document.model_version },
-          rev: 1, can_write: false,
+          rev: 1, can_write: false, coordinate_api: 1,
         };
         if (message.type === 'houseplan/layout/get') return { layout: structuredClone(document.payload.layout), rev: 1 };
         if (message.type === 'houseplan/config/set') throw Error('View must not write');
