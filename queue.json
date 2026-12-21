@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 49205,
-  "nextTicket": 1136,
+  "revision": 49206,
+  "nextTicket": 1137,
   "nextFence": 1136,
   "tasks": {
     "934": {
@@ -8159,14 +8159,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1893-editor-targets",
-      "materialSha": "80cc02b92de8e8eb9f649e59fee81bc2395d1262",
+      "materialSha": "4a6c79c4db2906352ac48ed5133ff4cbfa69e9b6",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1133,
-      "queued": false,
+      "ticket": 1136,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797868786912,
-      "reviewEntry": 2,
+      "readyAt": 1797871124042,
+      "reviewEntry": 3,
       "patchId": "f0062627241844a67b7deff6ae698846abdc089c",
       "changedFiles": [
         "demo/golden/baselines/baselines-index.json",
@@ -8243,20 +8243,6 @@
         },
         "transitionConfirmed": true
       },
-      "reviewRequest": "review:1893:2:f0062627241844a67b7deff6ae698846abdc089c:67fb80f799293e54c7e3ff30f47e1bc516f9c477",
-      "reviewMaterial": {
-        "materialSha": "80cc02b92de8e8eb9f649e59fee81bc2395d1262",
-        "expectedBase": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
-        "patchId": "f0062627241844a67b7deff6ae698846abdc089c"
-      },
-      "reviewRetry": {
-        "requestId": "review:1893:2:f0062627241844a67b7deff6ae698846abdc089c:67fb80f799293e54c7e3ff30f47e1bc516f9c477",
-        "eventId": "github:50842454195:1:tick:0:review-retry",
-        "at": 1797869406655,
-        "runId": null,
-        "runAttempt": null
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1893:2:f0062627241844a67b7deff6ae698846abdc089c:67fb80f799293e54c7e3ff30f47e1bc516f9c477",
         "at": 1797869710739
@@ -9260,7 +9246,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1893
+  ],
   "active": {
     "issue": 1839,
     "worker": "github-coordinator",
@@ -9912,6 +9900,29 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:1a7872f9-d2d9-4362-b043-989986f6bb3f": {
+      "digest": "78d9b59255f5d2c128f5c5d5477def0dc2e3bad9fffc6d77350623796ec3bb64",
+      "issue": 1893,
+      "message": {
+        "kind": "queued",
+        "issue": 1893,
+        "at": 1797871124042,
+        "entry": 3,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "4a6c79c4db2906352ac48ed5133ff4cbfa69e9b6",
+        "evidence": {
+          "id": "20261221T154911764-545032bd",
+          "name": "Тесты для задачи #1893 (перед ревью)",
+          "reportPath": "/home/matysh/hp-1812/.git/process-next/runs/20261221T154911764-545032bd/report.json",
+          "materialSha": "80cc02b92de8e8eb9f649e59fee81bc2395d1262",
+          "status": "passed",
+          "finishedAt": "2026-12-21T15:59:43.619Z",
+          "execution": "wsl",
+          "failures": []
+        }
       }
     }
   },
