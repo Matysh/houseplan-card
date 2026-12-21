@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50205,
+  "revision": 50206,
   "nextTicket": 1155,
   "nextFence": 1154,
   "tasks": {
@@ -8340,122 +8340,25 @@
     },
     "1905": {
       "issue": 1905,
+      "branch": "codex/1905-shadow-shader-parity-fixture",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1905-shadow-shader-parity-fixture",
-      "materialSha": "eae03daaad7c88b071e759455885a88ff499eba7",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1153,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797893513275,
-      "reviewEntry": 1,
-      "patchId": "4da819fa617b1afd1819b61342c2d1d25e5270d2",
-      "changedFiles": [
-        "demo/smoke_plan_3d_shadow_shader.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md"
-      ],
-      "s6": {
-        "id": "20261221T225211953-73925d67",
-        "name": "Тесты для задачи #1905 (перед ревью)",
-        "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T225211953-73925d67/report.json",
-        "materialSha": "eae03daaad7c88b071e759455885a88ff499eba7",
-        "status": "passed",
-        "finishedAt": "2026-12-21T22:53:34.005Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab",
+      "mergedSha": "eae03daaad7c88b071e759455885a88ff499eba7",
+      "mergedAt": 1797893880000,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1905:1:4da819fa617b1afd1819b61342c2d1d25e5270d2:dfc96eee969c9630cac15601fd1e1a335c3ba6ab",
-      "reviewMaterial": {
-        "materialSha": "eae03daaad7c88b071e759455885a88ff499eba7",
-        "expectedBase": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab",
-        "patchId": "4da819fa617b1afd1819b61342c2d1d25e5270d2"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "review": {
-        "version": 1,
-        "issue": 1905,
-        "requestId": "review:1905:1:4da819fa617b1afd1819b61342c2d1d25e5270d2:dfc96eee969c9630cac15601fd1e1a335c3ba6ab",
-        "kind": "code",
-        "base": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab",
-        "materialSha": "eae03daaad7c88b071e759455885a88ff499eba7",
-        "patchId": "4da819fa617b1afd1819b61342c2d1d25e5270d2",
-        "workflowRunId": 50919244268,
-        "workflowRunAttempt": 1,
-        "materialDigest": "20aebe72c65360ca66eeb1587329f3b63084bcf5c01abfa0e8601866cc2a7a46",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Можно принимать. Тестовая подстановка снова находит в шейдере ту ветку, ради которой она написана: раннюю проверку маски приёмника для точечных источников. Сам шейдер (GLSL), эталоны и опубликованная бета не менялись. Проверка эквивалентности не ослаблена: проверки на наличие ветки и на `texture2D(uHpMasks,maskUv)` в ней сохранены, перестановка блоков работает как прежде. Набор тестов S6 на этом SHA прошёл. Блокеров нет.",
-          "understanding": "Задача. После #1838 сценарий `demo/smoke_plan_3d_shadow_shader.mjs` начал падать с ошибкой `missing early receiver mask branch`. Режим `lateUv` строит эталонный шейдер: переносит раннюю ветку маски точечных источников за чтение `optical` и эмиттера, а затем требует, чтобы результат совпадал с поставляемым шейдером пиксель в пиксель. После #1838 в `src/plan-3d-light-field.ts` объявление стало `vec4 maskData = hpData(index+7);` (стр. 438), а условие ветки — `if (!solar && !stripDepth) {` (стр. 439): LED с картой глубины теперь идут отдельным путём. Тест же искал старые `vec4 maskData;` и `if (!solar) {`, поэтому не находил ветку и падал.\n\nПосле изменения подстановка ищет новое объявление и новое условие. Остальная логика без изменений: `end` — это `      vec4 optical =` (стр. 454), `opticalEnd` — `      if (solar) {` (стр. 463), диапазон ветки по-прежнему должен содержать `texture2D(uHpMasks,maskUv)`, блоки переставляются так же.\n\nЧто я разобрал. Полностью прочитал функцию `hpLit`/`hpModelLight` в head и тело `render()` вместе со сравнением `lateUv`. Через поиск убедился, что строка `if (!solar && !stripDepth) {` встречается в шейдере дважды (стр. 439 и 583), а якорь выбирает нужное вхождение.",
-          "analysis": [
-            {
-              "topic": "Подстановка находит нужную ветку",
-              "assessment": "Поиск идёт от якоря `vec4 maskData = hpData(index+7);`, поэтому первым найденным `if (!solar && !stripDepth) {` будет ранняя ветка маски, а не второе такое же условие (проверки `hpLowWallBlocks`/`hpOpeningBlocks`). Отступ в шесть пробелов совпадает с исходником, как и в прежней версии теста. Проверка на `texture2D(uHpMasks,maskUv)` в диапазоне `begin..end` защищает от того, что поиск молча зацепит не тот блок.",
-              "evidence": "src/plan-3d-light-field.ts:438-454 (ранняя ветка), :583-588 (второе вхождение условия, идёт после `optical` и `if (solar)`, в диапазон не попадает); demo/smoke_plan_3d_shadow_shader.mjs:215-219."
-            },
-            {
-              "topic": "Эталон после перестановки по-прежнему корректен",
-              "assessment": "`maskData` теперь объявляется до ветки (стр. 438), а блок `optical`..`if (solar)` (стр. 454-462) не зависит от результатов ветки. Поэтому перенос ветки за этот блок компилируется и не меняет смысла: блок с `optical` и эмиттером (стр. 454-462) только читает данные, а `continue` в ветке пропускает тот же набор приёмников. В сценарии участвуют только `lamp` и `sun`, LED нет, так что `stripDepth` всегда false и ветка ведёт себя как прежнее `!solar`. Если LED появятся, подстановка останется верной: условие перенесено из исходника без изменений.",
-              "evidence": "demo/smoke_plan_3d_shadow_shader.mjs:221 (перестановка), :256 (режимы dark/lamp/sun); src/plan-3d-light-field.ts:422-425 (stripDepth)."
-            },
-            {
-              "topic": "Проверки и границы задачи",
-              "assessment": "Требование «не менять GLSL, эталоны и бету» выполнено: изменены только тестовое преобразование и записи CHANGELOG. Проверки всех режимов, нулевой разницы, depth atlas и фильтров (`rewritten`, `wallProbe`, `pointFilter`) не тронуты. Новый комментарий объясняет неочевидное: точечные маски не применяются к солнцу и к LED с картой глубины.",
-              "evidence": "Диффы трёх файлов; receipt 20261221T225211953-73925d67, статус passed, materialSha совпадает с head; в issue приведён результат на beta.4: 65514 выборок, 0 mismatches, 0 wrongPath (это данные исполнителя, сам я их не воспроизводил)."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Необязательно: стоит явно проверять, что якорь `vec4 maskData = hpData(index+7);` найден. Если его нет, `indexOf` вернёт -1, поиск `begin` начнётся с начала строки, и об изменении объявления никто не узнает. Сейчас это ни на что не влияет: первое вхождение условия и так верное. Явная проверка обойдётся в одно условие в существующем `if` и сразу покажет, где разошлись тест и шейдер."
-          ],
-          "boundaries": "Сборку, тесты и браузерный сценарий я не запускал. Опирался на receipt S6 «Тесты для задачи #1905 (перед ревью)» (passed, SHA совпадает с head) и на цифры из issue. Исходники шейдера и теста изучал по head-снимку. Состав набора тестов S6 и сам report.json мне недоступны, поэтому то, что в этот прогон вошёл именно smoke_plan_3d_shadow_shader, я принимаю на основании данных исполнителя. Записи CHANGELOG сверил только по тексту."
-        },
-        "usage": {
-          "input_tokens": 10,
-          "cache_creation_input_tokens": 24446,
-          "cache_read_input_tokens": 64206,
-          "output_tokens": 4615,
-          "output_tokens_details": {
-            "thinking_tokens": 1125
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 24446,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nМожно принимать. Тестовая подстановка снова находит в шейдере ту ветку, ради которой она написана: раннюю проверку маски приёмника для точечных источников. Сам шейдер (GLSL), эталоны и опубликованная бета не менялись. Проверка эквивалентности не ослаблена: проверки на наличие ветки и на `texture2D(uHpMasks,maskUv)` в ней сохранены, перестановка блоков работает как прежде. Набор тестов S6 на этом SHA прошёл. Блокеров нет.\n\n## Понимание решения\n\nЗадача. После #1838 сценарий `demo/smoke_plan_3d_shadow_shader.mjs` начал падать с ошибкой `missing early receiver mask branch`. Режим `lateUv` строит эталонный шейдер: переносит раннюю ветку маски точечных источников за чтение `optical` и эмиттера, а затем требует, чтобы результат совпадал с поставляемым шейдером пиксель в пиксель. После #1838 в `src/plan-3d-light-field.ts` объявление стало `vec4 maskData = hpData(index+7);` (стр. 438), а условие ветки — `if (!solar && !stripDepth) {` (стр. 439): LED с картой глубины теперь идут отдельным путём. Тест же искал старые `vec4 maskData;` и `if (!solar) {`, поэтому не находил ветку и падал.\n\nПосле изменения подстановка ищет новое объявление и новое условие. Остальная логика без изменений: `end` — это `      vec4 optical =` (стр. 454), `opticalEnd` — `      if (solar) {` (стр. 463), диапазон ветки по-прежнему должен содержать `texture2D(uHpMasks,maskUv)`, блоки переставляются так же.\n\nЧто я разобрал. Полностью прочитал функцию `hpLit`/`hpModelLight` в head и тело `render()` вместе со сравнением `lateUv`. Через поиск убедился, что строка `if (!solar && !stripDepth) {` встречается в шейдере дважды (стр. 439 и 583), а якорь выбирает нужное вхождение.\n\n## Разбор решения\n\n### Подстановка находит нужную ветку\n\nПоиск идёт от якоря `vec4 maskData = hpData(index+7);`, поэтому первым найденным `if (!solar && !stripDepth) {` будет ранняя ветка маски, а не второе такое же условие (проверки `hpLowWallBlocks`/`hpOpeningBlocks`). Отступ в шесть пробелов совпадает с исходником, как и в прежней версии теста. Проверка на `texture2D(uHpMasks,maskUv)` в диапазоне `begin..end` защищает от того, что поиск молча зацепит не тот блок.\n\nОснование: src/plan-3d-light-field.ts:438-454 (ранняя ветка), :583-588 (второе вхождение условия, идёт после `optical` и `if (solar)`, в диапазон не попадает); demo/smoke_plan_3d_shadow_shader.mjs:215-219.\n\n### Эталон после перестановки по-прежнему корректен\n\n`maskData` теперь объявляется до ветки (стр. 438), а блок `optical`..`if (solar)` (стр. 454-462) не зависит от результатов ветки. Поэтому перенос ветки за этот блок компилируется и не меняет смысла: блок с `optical` и эмиттером (стр. 454-462) только читает данные, а `continue` в ветке пропускает тот же набор приёмников. В сценарии участвуют только `lamp` и `sun`, LED нет, так что `stripDepth` всегда false и ветка ведёт себя как прежнее `!solar`. Если LED появятся, подстановка останется верной: условие перенесено из исходника без изменений.\n\nОснование: demo/smoke_plan_3d_shadow_shader.mjs:221 (перестановка), :256 (режимы dark/lamp/sun); src/plan-3d-light-field.ts:422-425 (stripDepth).\n\n### Проверки и границы задачи\n\nТребование «не менять GLSL, эталоны и бету» выполнено: изменены только тестовое преобразование и записи CHANGELOG. Проверки всех режимов, нулевой разницы, depth atlas и фильтров (`rewritten`, `wallProbe`, `pointFilter`) не тронуты. Новый комментарий объясняет неочевидное: точечные маски не применяются к солнцу и к LED с картой глубины.\n\nОснование: Диффы трёх файлов; receipt 20261221T225211953-73925d67, статус passed, materialSha совпадает с head; в issue приведён результат на beta.4: 65514 выборок, 0 mismatches, 0 wrongPath (это данные исполнителя, сам я их не воспроизводил).\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Необязательно: стоит явно проверять, что якорь `vec4 maskData = hpData(index+7);` найден. Если его нет, `indexOf` вернёт -1, поиск `begin` начнётся с начала строки, и об изменении объявления никто не узнает. Сейчас это ни на что не влияет: первое вхождение условия и так верное. Явная проверка обойдётся в одно условие в существующем `if` и сразу покажет, где разошлись тест и шейдер.\n\n## Границы анализа\n\nСборку, тесты и браузерный сценарий я не запускал. Опирался на receipt S6 «Тесты для задачи #1905 (перед ревью)» (passed, SHA совпадает с head) и на цифры из issue. Исходники шейдера и теста изучал по head-снимку. Состав набора тестов S6 и сам report.json мне недоступны, поэтому то, что в этот прогон вошёл именно smoke_plan_3d_shadow_shader, я принимаю на основании данных исполнителя. Записи CHANGELOG сверил только по тексту.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: dfc96eee969c9630cac15601fd1e1a335c3ba6ab → eae03daaad7c88b071e759455885a88ff499eba7\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-21T22:57:24.763Z",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1905,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1905",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "artifactId": 17489930160,
-        "runId": 50919244268,
-        "runAttempt": 1,
-        "completedAt": "2026-12-21T22:57:27Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50919244268",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab"
+      "devBuild": {
+        "status": "pending"
       }
     },
     "1909": {
@@ -9435,68 +9338,8 @@
   "waiting": [
     1909
   ],
-  "active": {
-    "issue": 1905,
-    "worker": "finish",
-    "token": "1153:finish:27cdb104-a256-4943-aa93-75f20a3e7f85:finish:1:admit",
-    "fence": 1153,
-    "materialSha": "eae03daaad7c88b071e759455885a88ff499eba7",
-    "expectedBase": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797893517976,
-    "expiresAt": 1797897476901,
-    "patchId": "4da819fa617b1afd1819b61342c2d1d25e5270d2",
-    "reviewRequest": "review:1905:1:4da819fa617b1afd1819b61342c2d1d25e5270d2:dfc96eee969c9630cac15601fd1e1a335c3ba6ab"
-  },
+  "active": null,
   "events": {
-    "finish:27cdb104-a256-4943-aa93-75f20a3e7f85:finish:2:synchronized": {
-      "digest": "167a0e7f073603e714fee22d938453e222ea42945d0cee876f805e243b07bfa8",
-      "issue": 1905
-    },
-    "finish:4714731a-9bc4-4523-8041-976a64b53f7b": {
-      "digest": "6b948d29a79d27a44e38d69044e196847dd9718a715e21b2032922fe7f52bb32",
-      "issue": 1905
-    },
-    "finish:4f2f68d1-ef88-451c-91d4-40a53270bbb0": {
-      "digest": "242ff7f6d199f03e57301b3a1a3e59163c9db9e870a3ad8181bf06204a311940",
-      "issue": 1905
-    },
-    "finish:27cdb104-a256-4943-aa93-75f20a3e7f85:finish:3:s6-label": {
-      "digest": "da9932111b8d7aaee334c98dc73d65fe6e676e9cc7a30a15e108f9b05886f217",
-      "issue": 1905
-    },
-    "finish:27cdb104-a256-4943-aa93-75f20a3e7f85:finish:4:review-requested": {
-      "digest": "e1a039e80d6a270f7bdaa4f61c15d7e09e3f1d950ccf97a5c6c11c9df58e0f82",
-      "issue": 1905
-    },
-    "github:50919172325:1:completions:message:27dc8e228b9027d53bdb59058e4632ea3ff7dd957237d7d261aa4a525aacafe4": {
-      "digest": "427d4e48bc30f3d084ca73326fea218ec196b0452999374d3e0df1c00abb9041",
-      "issue": 1905
-    },
-    "github:50919172325:1:completions:message:ebf4e43baace62730e3ee10e09071420c7d51c3c9958bfe46d55bc1a343ae253": {
-      "digest": "c64e1b44bc98e94fd9089a4c537356ca316be371836eacfb845466fe74621e57",
-      "issue": 1905
-    },
-    "github:50919172325:1:completions:message:7b4a5b066819819f5a3d1d45f83e344f7324443562d75de987f81f69438e8220": {
-      "digest": "f4859afb32372ab692f151a2c3a8653bdc34ff0ebfd49dde0a746ff021e1e1e3",
-      "issue": 1905
-    },
-    "github:50919172325:1:completions:message:ba57063734daf0d9f7b15b38eb66b032071b5e239712af960232f49d61fee794": {
-      "digest": "3c518ec881be861a6876f6bc73e2a014470f2641c7cdc3ba862bfc0c06035865",
-      "issue": 1905
-    },
-    "github:50919172325:1:completions:message:4d2ce0ab17265ef0e73d07cd3b5f0135f3928061d1be4efa521cc8ed38ce4db3": {
-      "digest": "34094bfb56f2afa4201531a28bb71f711f850cf3e9082c6e1f792afa7ab29e88",
-      "issue": 1905
-    },
-    "github:50919844935:1:tick:0:review-presentation": {
-      "digest": "3c0d6a2047c05f5dd719b433316116cb1def87ae484047acc451ca2fc59cbd10",
-      "issue": 1905
-    },
-    "github:50919844935:1:tick:0:review-complete": {
-      "digest": "4c5d5d12bc4bad128836d242034786062393c554bd2742d3e26cdf87a2c1fe9b",
-      "issue": 1905
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9523,66 +9366,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:27cdb104-a256-4943-aa93-75f20a3e7f85": {
-      "digest": "9063101a7c08e2ad22d6a17316d9f562e2e54495257fb90161ed4bd1344e7da3",
-      "issue": 1905,
-      "message": {
-        "kind": "queued",
-        "issue": 1905,
-        "at": 1797893513275,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "eae03daaad7c88b071e759455885a88ff499eba7",
-        "delivered": true
-      }
-    },
-    "finish:27cdb104-a256-4943-aa93-75f20a3e7f85:finish:1:admit": {
-      "digest": "e282acf9c69382726c662ddd5db0547b058e7364000ff2af8e19ae43c7ffdac2",
-      "issue": 1905,
-      "message": {
-        "kind": "admitted",
-        "issue": 1905,
-        "at": 1797893517976,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "eae03daaad7c88b071e759455885a88ff499eba7",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:27cdb104-a256-4943-aa93-75f20a3e7f85:finish:3:s6-complete": {
-      "digest": "216d82ed6c911359c14e643b046b746a243713625b214296ee35f626b9fd89b8",
-      "issue": 1905,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1905,
-        "at": 1797893615399,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "eae03daaad7c88b071e759455885a88ff499eba7",
-        "phase": "review",
-        "evidence": {
-          "id": "20261221T225211953-73925d67",
-          "name": "Тесты для задачи #1905 (перед ревью)",
-          "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T225211953-73925d67/report.json",
-          "materialSha": "eae03daaad7c88b071e759455885a88ff499eba7",
-          "status": "passed",
-          "finishedAt": "2026-12-21T22:53:34.005Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     },
