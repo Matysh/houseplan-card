@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50596,
+  "revision": 50597,
   "nextTicket": 1161,
   "nextFence": 1161,
   "tasks": {
@@ -8487,134 +8487,25 @@
     },
     "1910": {
       "issue": 1910,
+      "branch": "codex/1910-decor-golden-pointer",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1910-decor-golden-pointer",
-      "materialSha": "99c1c94621bf12097a3154f675d5163342702a0d",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1160,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797896666683,
-      "reviewEntry": 1,
-      "patchId": "fa1128a1ee0105f1a4f035767402e715d21442db",
-      "changedFiles": [
-        "demo/golden/harness.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md"
-      ],
-      "s6": {
-        "id": "20261221T234549179-74426930",
-        "name": "Тесты для задачи #1910 (перед ревью)",
-        "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T234549179-74426930/report.json",
-        "materialSha": "99c1c94621bf12097a3154f675d5163342702a0d",
-        "status": "passed",
-        "finishedAt": "2026-12-21T23:46:59.702Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "fb39b2580b56ba74d06bb316534017a6ff63d158",
+      "mergedSha": "99c1c94621bf12097a3154f675d5163342702a0d",
+      "mergedAt": 1797897054609,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1910:1:fa1128a1ee0105f1a4f035767402e715d21442db:fb39b2580b56ba74d06bb316534017a6ff63d158",
-      "reviewMaterial": {
-        "materialSha": "99c1c94621bf12097a3154f675d5163342702a0d",
-        "expectedBase": "fb39b2580b56ba74d06bb316534017a6ff63d158",
-        "patchId": "fa1128a1ee0105f1a4f035767402e715d21442db"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1910:1:fa1128a1ee0105f1a4f035767402e715d21442db:fb39b2580b56ba74d06bb316534017a6ff63d158",
-        "eventId": "github:50928535277:1:tick:0:review-retry",
-        "at": 1797896855566,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1910,
-        "requestId": "review:1910:1:fa1128a1ee0105f1a4f035767402e715d21442db:fb39b2580b56ba74d06bb316534017a6ff63d158",
-        "kind": "code",
-        "base": "fb39b2580b56ba74d06bb316534017a6ff63d158",
-        "materialSha": "99c1c94621bf12097a3154f675d5163342702a0d",
-        "patchId": "fa1128a1ee0105f1a4f035767402e715d21442db",
-        "workflowRunId": 50928595149,
-        "workflowRunAttempt": 1,
-        "materialDigest": "b90aa4929e3b0e2cb5d21e4afacb5e9375137693c4eb9383d16afd5fb604a5ff",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Исправление подходит для задачи. Раньше харнес эталонов вызывал приватный `_decorShapeDbl` с синтетическим `MouseEvent('dblclick')`, у которого `clientX/clientY` равны 0. После #1893 владелец фигуры определяется по экранной точке, поэтому такой вызов не находил линию и диалог не открывался. Теперь харнес отправляет настоящий `dblclick` на отрисованный `<line>` с координатами середины линии, пересчитанными через `getScreenCTM`. Событие проходит штатный путь `@dblclick → _decorShapeDbl → interaction.decorOwner`. Продукт и эталоны не тронуты. Блокеров нет. Есть одно мелкое пожелание к селектору.",
-          "understanding": "Проблема: сценарии `decor-color-popover-mobile-ru/desktop-en` падали до захвата. Новый `EditorInteraction.decorOwner` (src/editor-interaction.ts:158-161) для мышиных событий ищет фигуры через `DecorHitIndex.at` по `event.clientX/clientY`. Для события без координат он возвращает `''`, и `_decorShapeDbl` (src/houseplan-editor-runtime.ts:4843-4853) выходит на `if (!owner) return`. В итоге `hp-dialog`/`.trigger` не появлялись, и харнес бросал `golden decor color trigger missing`.\nПосле исправления (demo/golden/harness.mjs:2713-2720) харнес находит `line[data-hp=\"decor\"][data-id=…]` внутри `.decorlayer`. Он проверяет, что у линии есть `getScreenCTM` и ненулевая длина: иначе сразу понятно, что линия не отрисована. Затем берёт середину через `getPointAtLength(len/2)`, переводит её в экранные координаты матрицей и отправляет на сам элемент `dblclick` с флагами `bubbles/cancelable/composed`, `button: 0`, `detail: 2`.\nРазобранный путь: lit-обработчик `@dblclick=${dbl}` на `<line>` (src/houseplan-card.ts:12382-12392) → `_decorShapeDbl` → `decorOwner`. Событие не PointerEvent, поэтому проверка `mouse()` даёт true, а `_decorTool === 'select'` выставлен харнесом. Дальше `DecorHitIndex.at` по геометрии `.stage .decorlayer` (src/decor-hit-index.ts:180-200) → `preferred` → `_openDecorProperties` → `_decorShapeDialog`.",
-          "analysis": [
-            {
-              "topic": "Соответствие новой маршрутизации #1893",
-              "assessment": "Решение исправляет саму причину сбоя: событие теперь несёт ту экранную точку, по которой продукт ищет владельца. Поведение продукта не обходится. Харнес по-прежнему не вызывает `_decorShapeDbl` напрямую, событие идёт через реальный слушатель на элементе, поэтому кадр снимается в том же состоянии, что и при пользовательском двойном клике. Не нужно ни менять продукт, ни добавлять специальную ветку для тестов.",
-              "evidence": "src/editor-interaction.ts:21 (`point` берёт `clientX/clientY`), :158-161 (`decorOwner`); src/houseplan-editor-runtime.ts:4845-4847; demo/golden/harness.mjs:2716-2720."
-            },
-            {
-              "topic": "Выбор точки и устойчивость к перекрытиям",
-              "assessment": "Середина линии вычисляется так же, как зонды в `DecorHitIndex`: `getPointAtLength` и экранная матрица. Поэтому точка гарантированно лежит на геометрии линии. Если в фикстуре на середине линии окажется другая фигура, `preferred` возьмёт верхнюю по порядку отрисовки, и откроется не тот диалог. Сейчас этого не происходит: по задаче оба кадра совпадают с эталонами при diff=0. Ранняя ошибка `golden decor line is not painted` при нулевой длине или отсутствии матрицы полезна для диагностики.",
-              "evidence": "src/decor-hit-index.ts:112-114, 196-199; src/editor-interaction.ts:88-91."
-            },
-            {
-              "topic": "Выбор DOM-узла",
-              "assessment": "`querySelector` берёт первый `<line>` с нужным id в порядке документа, то есть видимую линию, а не `dselecthit` (тот идёт следом, src/houseplan-card.ts:12387-12396). У обоих есть `@dblclick`, так что результат одинаков. Сам hit-index ищет фигуры только в `.stage .decorlayer`, а харнес — во всех `.decorlayer`. Сейчас вторая `.decorlayer` из src/space-render.ts:1051 содержит только картинки, поэтому сбоя нет. Это расхождение отмечено в improvements.",
-              "evidence": "src/decor-hit-index.ts:181; src/space-render.ts:1051; demo/golden/harness.mjs:2713."
-            },
-            {
-              "topic": "Changelog",
-              "assessment": "Запись о #1910 сделана в том же стиле, что соседние записи о проверках (#1905–#1908) в невыпущенном разделе. EN и RU согласованы.",
-              "evidence": "docs/CHANGELOG.md:16; docs/CHANGELOG.ru.md:22."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "В demo/golden/harness.mjs:2713 сузить селектор до `.stage .decorlayer line[...]`, как в `DecorHitIndex.at` (src/decor-hit-index.ts:181). Тогда харнес измеряет тот же слой, по которому продукт ищет владельца, и не сломается, если когда-нибудь в другой `.decorlayer` (например, в src/space-render.ts) появится линия с тем же id. Изменение в одну строку, риска почти нет."
-          ],
-          "boundaries": "Код изучен по исходникам на head 99c1c946: харнес, `_decorShapeDbl`/`_openDecorProperties`, `EditorInteraction.decorOwner`/`preferred`, `DecorHitIndex.at`/`probes`, рендер линии декора. Сборку, тесты и захват эталонов я не запускал. Опирался на квитанцию S6 «Тесты для задачи #1910 (перед ревью)» (20261221T234549179-74426930, статус passed, materialSha совпадает с head) и на заявление в задаче, что оба кадра сняты при diff=0. Из квитанции не видно, какие именно сценарии golden в неё вошли, поэтому попиксельное совпадение двух кадров принято по описанию задачи, а не по отчёту, который я видел сам."
-        },
-        "usage": {
-          "input_tokens": 18,
-          "cache_creation_input_tokens": 27764,
-          "cache_read_input_tokens": 138703,
-          "output_tokens": 5005,
-          "output_tokens_details": {
-            "thinking_tokens": 778
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 27764,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИсправление подходит для задачи. Раньше харнес эталонов вызывал приватный `_decorShapeDbl` с синтетическим `MouseEvent('dblclick')`, у которого `clientX/clientY` равны 0. После #1893 владелец фигуры определяется по экранной точке, поэтому такой вызов не находил линию и диалог не открывался. Теперь харнес отправляет настоящий `dblclick` на отрисованный `<line>` с координатами середины линии, пересчитанными через `getScreenCTM`. Событие проходит штатный путь `@dblclick → _decorShapeDbl → interaction.decorOwner`. Продукт и эталоны не тронуты. Блокеров нет. Есть одно мелкое пожелание к селектору.\n\n## Понимание решения\n\nПроблема: сценарии `decor-color-popover-mobile-ru/desktop-en` падали до захвата. Новый `EditorInteraction.decorOwner` (src/editor-interaction.ts:158-161) для мышиных событий ищет фигуры через `DecorHitIndex.at` по `event.clientX/clientY`. Для события без координат он возвращает `''`, и `_decorShapeDbl` (src/houseplan-editor-runtime.ts:4843-4853) выходит на `if (!owner) return`. В итоге `hp-dialog`/`.trigger` не появлялись, и харнес бросал `golden decor color trigger missing`.\nПосле исправления (demo/golden/harness.mjs:2713-2720) харнес находит `line[data-hp=\"decor\"][data-id=…]` внутри `.decorlayer`. Он проверяет, что у линии есть `getScreenCTM` и ненулевая длина: иначе сразу понятно, что линия не отрисована. Затем берёт середину через `getPointAtLength(len/2)`, переводит её в экранные координаты матрицей и отправляет на сам элемент `dblclick` с флагами `bubbles/cancelable/composed`, `button: 0`, `detail: 2`.\nРазобранный путь: lit-обработчик `@dblclick=${dbl}` на `<line>` (src/houseplan-card.ts:12382-12392) → `_decorShapeDbl` → `decorOwner`. Событие не PointerEvent, поэтому проверка `mouse()` даёт true, а `_decorTool === 'select'` выставлен харнесом. Дальше `DecorHitIndex.at` по геометрии `.stage .decorlayer` (src/decor-hit-index.ts:180-200) → `preferred` → `_openDecorProperties` → `_decorShapeDialog`.\n\n## Разбор решения\n\n### Соответствие новой маршрутизации #1893\n\nРешение исправляет саму причину сбоя: событие теперь несёт ту экранную точку, по которой продукт ищет владельца. Поведение продукта не обходится. Харнес по-прежнему не вызывает `_decorShapeDbl` напрямую, событие идёт через реальный слушатель на элементе, поэтому кадр снимается в том же состоянии, что и при пользовательском двойном клике. Не нужно ни менять продукт, ни добавлять специальную ветку для тестов.\n\nОснование: src/editor-interaction.ts:21 (`point` берёт `clientX/clientY`), :158-161 (`decorOwner`); src/houseplan-editor-runtime.ts:4845-4847; demo/golden/harness.mjs:2716-2720.\n\n### Выбор точки и устойчивость к перекрытиям\n\nСередина линии вычисляется так же, как зонды в `DecorHitIndex`: `getPointAtLength` и экранная матрица. Поэтому точка гарантированно лежит на геометрии линии. Если в фикстуре на середине линии окажется другая фигура, `preferred` возьмёт верхнюю по порядку отрисовки, и откроется не тот диалог. Сейчас этого не происходит: по задаче оба кадра совпадают с эталонами при diff=0. Ранняя ошибка `golden decor line is not painted` при нулевой длине или отсутствии матрицы полезна для диагностики.\n\nОснование: src/decor-hit-index.ts:112-114, 196-199; src/editor-interaction.ts:88-91.\n\n### Выбор DOM-узла\n\n`querySelector` берёт первый `<line>` с нужным id в порядке документа, то есть видимую линию, а не `dselecthit` (тот идёт следом, src/houseplan-card.ts:12387-12396). У обоих есть `@dblclick`, так что результат одинаков. Сам hit-index ищет фигуры только в `.stage .decorlayer`, а харнес — во всех `.decorlayer`. Сейчас вторая `.decorlayer` из src/space-render.ts:1051 содержит только картинки, поэтому сбоя нет. Это расхождение отмечено в improvements.\n\nОснование: src/decor-hit-index.ts:181; src/space-render.ts:1051; demo/golden/harness.mjs:2713.\n\n### Changelog\n\nЗапись о #1910 сделана в том же стиле, что соседние записи о проверках (#1905–#1908) в невыпущенном разделе. EN и RU согласованы.\n\nОснование: docs/CHANGELOG.md:16; docs/CHANGELOG.ru.md:22.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- В demo/golden/harness.mjs:2713 сузить селектор до `.stage .decorlayer line[...]`, как в `DecorHitIndex.at` (src/decor-hit-index.ts:181). Тогда харнес измеряет тот же слой, по которому продукт ищет владельца, и не сломается, если когда-нибудь в другой `.decorlayer` (например, в src/space-render.ts) появится линия с тем же id. Изменение в одну строку, риска почти нет.\n\n## Границы анализа\n\nКод изучен по исходникам на head 99c1c946: харнес, `_decorShapeDbl`/`_openDecorProperties`, `EditorInteraction.decorOwner`/`preferred`, `DecorHitIndex.at`/`probes`, рендер линии декора. Сборку, тесты и захват эталонов я не запускал. Опирался на квитанцию S6 «Тесты для задачи #1910 (перед ревью)» (20261221T234549179-74426930, статус passed, materialSha совпадает с head) и на заявление в задаче, что оба кадра сняты при diff=0. Из квитанции не видно, какие именно сценарии golden в неё вошли, поэтому попиксельное совпадение двух кадров принято по описанию задачи, а не по отчёту, который я видел сам.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: fb39b2580b56ba74d06bb316534017a6ff63d158 → 99c1c94621bf12097a3154f675d5163342702a0d\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-21T23:50:21.449Z",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1910,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1910",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "artifactId": 17493306815,
-        "runId": 50928595149,
-        "runAttempt": 1,
-        "completedAt": "2026-12-21T23:50:24Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50928595149",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "fb39b2580b56ba74d06bb316534017a6ff63d158"
+      "devBuild": {
+        "status": "pending"
       }
     },
     "1911": {
@@ -9615,60 +9506,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1910,
-    "worker": "github-coordinator",
-    "token": "1160:github:50928006876:1:tick:0:admit",
-    "fence": 1160,
-    "materialSha": "99c1c94621bf12097a3154f675d5163342702a0d",
-    "expectedBase": "fb39b2580b56ba74d06bb316534017a6ff63d158",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797896734094,
-    "expiresAt": 1797900651853,
-    "patchId": "fa1128a1ee0105f1a4f035767402e715d21442db",
-    "reviewRequest": "review:1910:1:fa1128a1ee0105f1a4f035767402e715d21442db:fb39b2580b56ba74d06bb316534017a6ff63d158"
-  },
+  "active": null,
   "events": {
-    "finish:1422a5c4-975b-41f9-a1a6-7904fec55671:finish:1:synchronized": {
-      "digest": "7b3c0c1b489db4d7aa3ad3d9003521b16fff370378713f6643340f0698442617",
-      "issue": 1910
-    },
-    "github:50928006876:1:completions:message:6a5b1ae5448861a4004d74426009c865b272fb77ed76919d4070d375f19d8e08": {
-      "digest": "3ea16a9552cbe6d3d1f7b98c899975f1e2623c76cf26f67d5ba3dee121cc20e3",
-      "issue": 1910
-    },
-    "github:50928006876:1:completions:message:94dbc8df6774e01ee579739021f35181030c7cdd2ba51bda9188c6c05c75bdd8": {
-      "digest": "47c8edc7675584d137d01479123911db95269aee589d32b856d959ecb8e57718",
-      "issue": 1910
-    },
-    "finish:4c36e79d-4ea6-451b-ac1a-301898752139": {
-      "digest": "24624df60f9774ce09e1ea5c96728bc6a61aa7b69c6a5ef50ba2e6ca00257d39",
-      "issue": 1910
-    },
-    "finish:1422a5c4-975b-41f9-a1a6-7904fec55671:finish:2:s6-label": {
-      "digest": "85077db9d24af6235cc61c76ca77571054db97cfd0af816ec2714d36a70ac19d",
-      "issue": 1910
-    },
-    "finish:1422a5c4-975b-41f9-a1a6-7904fec55671:finish:3:review-requested": {
-      "digest": "63875e4a1ed6d0c989f33a891f5bead66a6f9c1b8974c3a063f64e671a169caa",
-      "issue": 1910
-    },
-    "github:50928535277:1:tick:0:review-retry": {
-      "digest": "6f0bb86e81addad82933a6fca28122b73ee0b41a8a5aa4ad4fefa74350e20022",
-      "issue": 1910
-    },
-    "github:50928535277:1:completions:message:88b1655b2bad19d79c49a15e6a8209f015edacfcf23a0e5a07276f0b2e18920e": {
-      "digest": "54c27916d7c5c7e18ee9a3b17974d8f0b4d2dc855404a67bf82b2841997eda32",
-      "issue": 1910
-    },
-    "github:50929084434:1:tick:0:review-presentation": {
-      "digest": "b8b4ad651424a2a6fcb9bf6e166499e069700e23cf5c72652f8bf227df893798",
-      "issue": 1910
-    },
-    "github:50929084434:1:tick:0:review-complete": {
-      "digest": "03bf63a353a742d0777e1fde2f1943255e22174d65b369ba2d3ab1ee0f5522aa",
-      "issue": 1910
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9695,66 +9534,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:7cd6acad-74c8-4089-ae8b-086660a1d756": {
-      "digest": "2bbb0d37b4ef3317b9d85cdf6dfbdea02a2969a2e91ee14b37a973e6e6114db5",
-      "issue": 1910,
-      "message": {
-        "kind": "queued",
-        "issue": 1910,
-        "at": 1797896666683,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "99c1c94621bf12097a3154f675d5163342702a0d",
-        "delivered": true
-      }
-    },
-    "github:50928006876:1:tick:0:admit": {
-      "digest": "de33ba0b28e149c36cd22631f93a5eb2d1b6517fe17bb5f025c596e9be3118da",
-      "issue": 1910,
-      "message": {
-        "kind": "admitted",
-        "issue": 1910,
-        "at": 1797896734094,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "99c1c94621bf12097a3154f675d5163342702a0d",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:1422a5c4-975b-41f9-a1a6-7904fec55671:finish:2:s6-complete": {
-      "digest": "3b56dfbbd81599debf450542f9c52d40f4062387c86dcf317d11959ed98870e4",
-      "issue": 1910,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1910,
-        "at": 1797896821079,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "99c1c94621bf12097a3154f675d5163342702a0d",
-        "phase": "review",
-        "evidence": {
-          "id": "20261221T234549179-74426930",
-          "name": "Тесты для задачи #1910 (перед ревью)",
-          "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T234549179-74426930/report.json",
-          "materialSha": "99c1c94621bf12097a3154f675d5163342702a0d",
-          "status": "passed",
-          "finishedAt": "2026-12-21T23:46:59.702Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     },
