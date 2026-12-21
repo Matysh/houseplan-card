@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 49230,
-  "nextTicket": 1137,
+  "revision": 49231,
+  "nextTicket": 1138,
   "nextFence": 1137,
   "tasks": {
     "934": {
@@ -6406,6 +6406,20 @@
         "sourceSha": "c8a7f398199dd837be3440cd40d8562b5ce87668"
       }
     },
+    "1838": {
+      "issue": 1838,
+      "track": "ask",
+      "layer": "product",
+      "branch": "codex/1838-led-node-height",
+      "materialSha": "746eeccf8bf29871218a7ff8e3803092998637cc",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1137,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797871450051,
+      "reviewEntry": 1
+    },
     "1839": {
       "issue": 1839,
       "branch": "codex/1839-stairs-opening",
@@ -9188,7 +9202,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1838
+  ],
   "active": {
     "issue": 1893,
     "worker": "github-coordinator",
@@ -9578,6 +9594,19 @@
           "failures": []
         },
         "delivered": true
+      }
+    },
+    "finish:10e85070-52c1-4437-b3e8-d0439497e8b9": {
+      "digest": "627b63c93184f2ed6b374c398d8ad0e01f10c8453c1258ef41b1732db0e792ab",
+      "issue": 1838,
+      "message": {
+        "kind": "queued",
+        "issue": 1838,
+        "at": 1797871450051,
+        "entry": 1,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "746eeccf8bf29871218a7ff8e3803092998637cc"
       }
     }
   },
