@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.2.0-beta.3 — 2026-12-21
+
 - Fixed the frame of plans without walls, migrated window dimensions when enabling sections, and artifacts at room fill edges, LED strips and Zigbee links. Restored browser coverage for physical coordinates. [#1883](https://github.com/Matysh/houseplan-card/issues/1883)
 
 - The finish coordinator recognizes duplicate review returns and retries transient GitHub queue reads. [#1889](https://github.com/Matysh/houseplan-card/issues/1889)

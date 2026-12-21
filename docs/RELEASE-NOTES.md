@@ -1,14 +1,10 @@
-<!-- release: v2.2.0-beta.2 -->
-## House Plan 2.2.0-beta.2
+<!-- release: v2.2.0-beta.3 -->
+## House Plan 2.2.0-beta.3
 
-📐 **Точные размеры и настраиваемый шаг привязки.** В редакторах можно выбрать шаг от 1 мм до 1 м или от 1/16 дюйма до 3 футов. Размеры и позиции остаются точными при смене шага. Подложку можно откалибровать по двум точкам: задайте известное расстояние и проверьте масштаб перед сохранением. [#1844](https://github.com/Matysh/houseplan-card/issues/1844) · [#1845](https://github.com/Matysh/houseplan-card/issues/1845)
-
-При обновлении планы переводятся на единую сантиметровую основу с сохранением физических размеров и резервной копией исходных данных. Если frontend уже обновился, а интеграция ещё нет, план остаётся доступен для просмотра; редактирование вернётся после обновления интеграции House Plan. [#1842](https://github.com/Matysh/houseplan-card/issues/1842) · [#1858](https://github.com/Matysh/houseplan-card/issues/1858)
+Уточнили отрисовку планов после перехода на единые сантиметровые координаты. Исправили рамку плана без стен, белые участки у диагональных проходов и артефакты на LED-лентах и коротких связях Zigbee в 3D. При включении секций старого окна сохраняются его точные размеры. Кнопки в шапке сохраняют положение при входе в редактор на двухрядной раскладке. [#1883](https://github.com/Matysh/houseplan-card/issues/1883) · [#1880](https://github.com/Matysh/houseplan-card/issues/1880) · [#1876](https://github.com/Matysh/houseplan-card/issues/1876)
 
 ### English
 
-📐 **Precise dimensions and adjustable snapping.** Choose a snap step from 1 mm to 1 m or 1/16 inch to 3 feet in the editors. Dimensions and positions stay precise when you change the step. To calibrate a background drawing, pick two points, enter their known distance, and check the new scale before saving. [#1844](https://github.com/Matysh/houseplan-card/issues/1844) · [#1845](https://github.com/Matysh/houseplan-card/issues/1845)
+Refined plan rendering after the move to centimetre coordinates. Fixed the frame of plans without walls, white patches by diagonal openings, and artifacts on LED strips and short Zigbee links in 3D. Enabling sections on an older window preserves its exact dimensions. Header controls stay in place when opening an editor on a two-row layout. [#1883](https://github.com/Matysh/houseplan-card/issues/1883) · [#1880](https://github.com/Matysh/houseplan-card/issues/1880) · [#1876](https://github.com/Matysh/houseplan-card/issues/1876)
 
-Upgrading moves plans to a common centimetre-based system, preserving physical dimensions and backing up the original data. If the frontend updates before the integration, plans remain viewable; editing returns after updating the House Plan integration. [#1842](https://github.com/Matysh/houseplan-card/issues/1842) · [#1858](https://github.com/Matysh/houseplan-card/issues/1858)
-
-[Состав беты / Full beta changelog](https://github.com/Matysh/houseplan-card/blob/v2.2.0-beta.2/docs/CHANGELOG.md#v220-beta2--2026-12-20)
+[Состав беты / Full beta changelog](https://github.com/Matysh/houseplan-card/blob/v2.2.0-beta.3/docs/CHANGELOG.md#v220-beta3--2026-12-21)
