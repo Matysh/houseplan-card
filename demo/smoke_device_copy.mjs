@@ -56,6 +56,10 @@ const snapshot = () => page.evaluate(async () => {
   return { cfg: cfg.config, layout: layout.layout, cr: cfg.rev, lr: layout.rev,
     writes: window.__copyWrites.length, services: window.__serviceCalls.length, toast: c._toast };
 });
+// Exit animations retain an inert surface in the DOM. LED commands may
+// open in the generic editor target menu; follow only the active copy action.
+const activeMenu = card.locator('.hpf-context-menu:not([inert])');
+const copyAction = activeMenu.locator('[data-hp="device-copy"]');
 const open = async id => {
   const target=card.locator(`[data-hp="device"][data-id="${id}"], [data-hp="led-device-select"][data-id="${id}"]`);
   if(await target.evaluate(el=>el.tagName.toLowerCase()==='path')) {
@@ -64,7 +68,7 @@ const open = async id => {
       const s=new DOMPoint(p.x,p.y).matrixTransform(el.getScreenCTM());return{x:s.x,y:s.y};});
     await page.mouse.click(point.x,point.y,{button:'right'});
   } else await target.click({ button: 'right' });
-  try { await card.locator('[data-hp="device-context-menu"]').waitFor({ state: 'visible', timeout: 5000 }); }
+  try { await copyAction.waitFor({ state: 'visible', timeout: 5000 }); }
   catch(error) {
     console.log('copy-menu-diagnostic',await page.evaluate(id=>{
       const c=window.__card;return {id,mode:c._mode,load:c._loadOk,norm:c._norm,canEdit:c._canEdit,kiosk:c._kiosk,
@@ -72,12 +76,12 @@ const open = async id => {
     },id));throw error;
   }
 };
-const copy = async id => { await open(id); await card.locator('[data-hp="device-copy"]').click(); await settled(); };
+const copy = async id => { await open(id); await copyAction.click(); await settled(); };
 const before = await snapshot();
 await open('v_source');
-check('four-ordered-menu-items', await card.locator('[role="menuitem"]').count(), 4);
-check('copy-label', await card.locator('[data-hp="device-copy"]').innerText(), 'Copy device');
-check('menu-inside-viewport', await card.locator('[data-hp="device-context-menu"]').evaluate(el => {
+check('four-ordered-menu-items', await activeMenu.locator('[role="menuitem"]').count(), 4);
+check('copy-label', await copyAction.innerText(), 'Copy device');
+check('menu-inside-viewport', await activeMenu.evaluate(el => {
   const r = el.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
 }), true);
 await page.keyboard.press('Escape');
@@ -138,12 +142,15 @@ if (!check('led-context-menu-retires-scene-pan', await page.evaluate(() => JSON.
 
 // Stale menu, current permission and a real rejected transport all preserve the pair.
 await open('v_source');
+const staleAction = await copyAction.elementHandle();
 await page.evaluate(async()=>{await window.__hpTest.setServerConfig(cfg=>({...cfg,settings:{...cfg.settings,copy_fixture:1}}));});
-const staleBefore = await snapshot(); await card.locator('[data-hp="device-copy"]').click(); await settled();
+const staleBefore = await snapshot();
+// Keep the exact old owner: a queued click must not retarget a newer action.
+await staleAction.evaluate(button=>button.click()); await staleAction.dispose(); await settled();
 check('stale-config-menu-no-write',(await snapshot()).writes,staleBefore.writes);
 await open('v_source');
 await page.evaluate(async()=>{window.__copyWriter=false;await window.__hpTest.setServerConfig(cfg=>cfg);});
-await card.locator('[data-hp="device-context-menu"]').waitFor({state:'detached'});
+await copyAction.waitFor({state:'hidden'});
 check('permission-loss-closes-menu-no-write',(await snapshot()).writes,staleBefore.writes);
 await page.evaluate(async()=>{window.__copyWriter=true;await window.__hpTest.setServerConfig(cfg=>cfg);await window.__hpTest.setMode('devices');});
 await settled();
@@ -154,7 +161,7 @@ checkAll({ rejectedNoMarker:JSON.stringify(rejectedBefore.cfg)===JSON.stringify(
 
 await page.evaluate(()=>{window.__copyFault='hold';});
 const heldBefore=await snapshot();await open('v_source');
-await card.locator('[data-hp="device-copy"]').click();
+await copyAction.click();
 await page.waitForFunction(()=>typeof window.__copyRelease==='function');
 await card.locator('[data-hp="device"][data-id="v_source"]').click({button:'right'});
 check('pending-copy-cannot-open-second-command',await card.locator('.hpf-context-menu:not([inert]) [data-hp="device-copy"]').count(),0);
@@ -171,7 +178,7 @@ await settled();
 check('mode-change-closes-menu',await card.locator('[data-hp="device-context-menu"]:not([inert])').count(),0);
 const viewBefore=(await snapshot()).writes;
 await card.locator('[data-hp="device"][data-id="v_source"]').click({button:'right'});
-check('view-keeps-more-info-not-copy-menu',await card.locator('[data-hp="device-copy"]').count(),0);
+check('view-keeps-more-info-not-copy-menu',await copyAction.count(),0);
 check('view-context-no-copy-write',(await snapshot()).writes,viewBefore);
 await page.keyboard.press('Escape');
 await settled();
