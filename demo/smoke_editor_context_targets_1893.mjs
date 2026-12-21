@@ -304,10 +304,17 @@ try {
   await menus.locator('[data-action="room-settings"]').click(); await settle();
   const input = card.locator('hp-dialog #room-name'), inputBox = await input.boundingBox();
   assert.ok(inputBox);
-  await page.mouse.click(inputBox.x+12,inputBox.y+10,{button:'right'});
-  await menus.locator('[data-action="editor-context-select-all"]').click();
-  assert.equal(await input.evaluate(el=>el.selectionEnd-el.selectionStart), await input.inputValue().then(v=>v.length));
-  assert.equal(await card.locator('hp-dialog [data-hp="editor-target-menu"]:not([inert])').count(),0);
+  const roomName = await input.inputValue();
+  assert.equal(roomName,'Room');
+  for (let attempt=0; attempt<3; attempt++) {
+    if (attempt) await input.press('End');
+    await page.mouse.click(inputBox.x+12,inputBox.y+10,{button:'right'});
+    await menus.locator('[data-action="editor-context-select-all"]').click();
+    assert.deepEqual(await input.evaluate(el=>({
+      start:el.selectionStart, end:el.selectionEnd, length:el.value.length,
+    })),{start:0,end:roomName.length,length:roomName.length});
+    assert.equal(await card.locator('hp-dialog [data-hp="editor-target-menu"]:not([inert])').count(),0);
+  }
   facts.modalOwnsTextOperations = true;
   await card.locator('hp-dialog[data-kind="room"] .btn[data-hp="dialog-cancel"]').click();
   await settle();

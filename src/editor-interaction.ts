@@ -286,7 +286,9 @@ export class EditorInteraction {
     const modal = path.find(node => node.matches('hp-dialog')) ?? path.find(node => node.matches('[role=dialog]'));
     const control = path.find(node => node.matches(inputSelector));
     if (control instanceof HTMLElement) {
-      this.show(event, this.textCommands(control), undefined, modal, undefined, control);
+      // Text operations belong to the connected field, even when an
+      // unrelated server acknowledgement increments a config revision.
+      this.show(event, this.textCommands(control), undefined, modal, undefined, control, false);
       return;
     }
     if (path.some(node => node.matches('.radarsetup'))) {
@@ -380,8 +382,15 @@ export class EditorInteraction {
     const perform = (name: string) => {
       if (control.isConnected) { control.focus({ preventScroll: true }); document.execCommand(name); }
     };
+    const selectAll = () => {
+      if (!control.isConnected) return;
+      if (control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement) {
+        control.focus({ preventScroll: true });
+        control.select();
+      } else perform('selectAll');
+    };
     return [
-      this.item('select-all', this.text('Select all', 'Выделить всё'), () => perform('selectAll')),
+      this.item('select-all', this.text('Select all', 'Выделить всё'), selectAll),
       this.item('copy', this.text('Copy', 'Копировать'), () => perform('copy'), control.matches('[type=password]')),
       this.item('cut', this.text('Cut', 'Вырезать'), () => perform('cut'), readOnly || control.matches('[type=password]')),
       this.item('paste', this.text('Paste', 'Вставить'), () => {
@@ -414,7 +423,7 @@ export class EditorInteraction {
       token: {}, hp: 'editor-target-menu', targetId: id, anchor, label,
       items: items.length ? items : [this.item('none', this.text('No available actions', 'Нет доступных действий'), () => {}, true)],
       returnFocus: source ?? this.host.renderRoot.querySelector('[data-hp="editor-close"]'),
-      current: () => this.menu === owner && this.valid(scope, revision) && (!id || !source || source.isConnected),
+      current: () => this.menu === owner && this.valid(scope, revision) && (!(id || editingText) || !source || source.isConnected),
       close: () => { if (this.menu === owner) this.close(); }, outside: this.outside,
     };
     this.menu = owner;
