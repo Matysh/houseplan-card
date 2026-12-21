@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2663,
+  "revision": 2664,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -797588,6 +797588,36 @@
         "assetName": "houseplan.zip",
         "bytes": 4962876,
         "observedAt": "2026-12-21T06:58:41.177Z"
+      },
+      "completion": {
+        "issues": {
+          "status": "running",
+          "eligible": [
+            1867,
+            1869,
+            1870,
+            1871,
+            1872,
+            1873,
+            1874,
+            1875,
+            1876,
+            1877,
+            1878,
+            1879,
+            1880,
+            1882,
+            1883,
+            1884,
+            1885,
+            1886,
+            1887,
+            1888,
+            1889
+          ],
+          "waitingForS8": [],
+          "completed": []
+        }
       }
     }
   },
@@ -805517,7 +805547,8 @@
     "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:prepared:4983a651-9f64-419c-9eef-5422b86f949f": "ba51d6c5ea0c9bd1ba6095d2423e524b3b19ce1e3c5bd0cd5e327c2bf63cd1b1",
     "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:started:2660": "8531792db3893ba09a9666571f6dfef39f78c6a87f0da4230cfd0432f3cf5421",
     "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:published": "6a1d839a87aea93cfed8f6acfd98705171aae76c2cd074c43379b5f2018e227e",
-    "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:completion:bf4fd16f-d8f7-46ea-a7b7-f261bf12e5d8": "c977552691bcf155b60a8e8b2cd9db65088829abcf2f0c932fbf29d3170654a4"
+    "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:completion:bf4fd16f-d8f7-46ea-a7b7-f261bf12e5d8": "c977552691bcf155b60a8e8b2cd9db65088829abcf2f0c932fbf29d3170654a4",
+    "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:completion:c02d9ce0-f7e3-4deb-9cbb-fa23a971449d": "f525af4ab8602fae57f00af802e76c9db949311b3eafc9345dc76ada640739b7"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
