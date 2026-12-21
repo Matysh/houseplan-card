@@ -165,6 +165,6 @@ from .core.constants import (
     SUPPORT_RELAY_URL as SUPPORT_RELAY_URL,
 )
 
-VERSION = '2.2.0-beta.2'
+VERSION = '2.2.0-beta.3'
 
 CONF_AGENT_FLOOR = "agent_floor"
