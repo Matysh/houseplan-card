@@ -79,7 +79,19 @@ try{
   await clickHeaderAction(card,'mode-plan');
   await card.locator('[data-hp="tool"][data-tool="select"]').click();
   await waitForUiKitPaint(page);
-  await card.locator('[data-hp="partition"][data-id="wall"]').click();
+  const wall=card.locator('[data-hp="partition"][data-id="wall"]');
+  const wallPoint=await wall.evaluate(path=>{
+    const box=path.getBBox(), matrix=path.getScreenCTM(), root=path.getRootNode();
+    // A hosted opening's hit area can own the wall's bounding-box centre.
+    // Use a real painted shoulder, and prove that the wall receives the hit.
+    for(const fraction of [.17,.87,.15,.85]){
+      const p=new DOMPoint(box.x+box.width*fraction,box.y+box.height/2).matrixTransform(matrix);
+      if(root.elementFromPoint(p.x,p.y)===path)return {x:p.x,y:p.y};
+    }
+    return null;
+  });
+  assert.ok(wallPoint,'standalone fixture exposes a painted wall shoulder outside opening targets');
+  await page.mouse.click(wallPoint.x,wallPoint.y);
   const properties=card.locator('[data-hp="properties-panel"]');
   await properties.locator('[data-property="cm"] input').fill('14');
   await properties.locator('[data-property="cm"] input').press('Enter');
