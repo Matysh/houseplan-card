@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "188c4f80cab94ca39ab64213af8fbcb16e7bd0a4763dc0002e87d75ad2a68e7d",
+  "matchesSha256": "0c0fe952764014f610b379e4531c732b9a517b60540190b7bb9e3749df403eb1",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -3119,26 +3119,6 @@
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
-      "id": "f17af3d2a2b513e7054570fd",
-      "path": "src/backdrop-frame-gesture.ts",
-      "line": 59,
-      "text": "const legacy = Number(plan?.plan_scale);",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "plan-scale",
-      "reason": "Persisted representation: plan_scale uniform, per-axis overrides optional. View also supports a newer frontend with an older backend; version mismatch does not gate reads. That backend cannot run the new canonical decoder."
-    },
-    {
-      "id": "965536d1831e178ed3bd98fd",
-      "path": "src/backdrop-frame-gesture.ts",
-      "line": 61,
-      "text": "const baseScale = Number.isFinite(legacy) && legacy > 0 ? legacy : 1;",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "plan-scale",
-      "reason": "Persisted representation: plan_scale uniform, per-axis overrides optional. View also supports a newer frontend with an older backend; version mismatch does not gate reads. That backend cannot run the new canonical decoder."
-    },
-    {
       "id": "500ec6ff71ac31a6ec3e1d09",
       "path": "src/backup-archive-client.ts",
       "line": 27,
@@ -6249,16 +6229,6 @@
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
-      "id": "506ec13c367e595d7a78fb9c",
-      "path": "src/logic.ts",
-      "line": 1401,
-      "text": "const legacyGlow = s.fill_mode === 'glow';",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "space-glow",
-      "reason": "Persisted representation: fill_mode:glow. View also supports a newer frontend with an older backend; version mismatch does not gate reads. That backend cannot run the new canonical decoder."
-    },
-    {
       "id": "1cbdca1e47242bc13d8d812a",
       "path": "src/logic.ts",
       "line": 1402,
@@ -6277,16 +6247,6 @@
       "kind": "branch",
       "owner": "space-font-scale",
       "reason": "Persisted representation: card_font_scale common multiplier. Absent current keys intentionally inherit old value until explicit form Save. Keep read inheritance and rollback mirror; not an orphaned decoder."
-    },
-    {
-      "id": "05e7c0e95a8bfb97dd66153d",
-      "path": "src/logic.ts",
-      "line": 1415,
-      "text": "glow: typeof s.glow_enabled === 'boolean' ? s.glow_enabled : legacyGlow,",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "space-glow",
-      "reason": "Persisted representation: fill_mode:glow. View also supports a newer frontend with an older backend; version mismatch does not gate reads. That backend cannot run the new canonical decoder."
     },
     {
       "id": "cb3a74be24d8178fff701101",
@@ -8517,16 +8477,6 @@
       "kind": "exclusion",
       "owner": "provider-api",
       "reason": "HA/device/provider/API capability or telemetry compatibility, not House Plan config-form decoding."
-    },
-    {
-      "id": "db26dac96ab51aec56711cb1",
-      "path": "src/vacuum.ts",
-      "line": 612,
-      "text": "/** marker.vacuum → display mode; legacy bool maps in (false = never). */",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "vacuum-trail",
-      "reason": "Persisted representation: trail:boolean|null. View also supports a newer frontend with an older backend; version mismatch does not gate reads. That backend cannot run the new canonical decoder."
     },
     {
       "id": "5ead4e8f8c9d2172f36219b4",

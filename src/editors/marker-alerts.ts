@@ -12,7 +12,7 @@ import { alertOperand, normalizeMarkerAlert, normalizeMarkerAlerts, MAX_MARKER_A
 import { ConfirmedMarkerAlerts, type AlertObservation } from '../marker-alert-runtime';
 import { markerAlertFields, readMarkerAlertSource, type MarkerAlertField } from '../marker-alert-source';
 import { ALERT_OPERATOR_LABELS, alertOperandText, thresholdIssues } from '../marker-alert-presentation';
-import { displayIsNeutral, normalizeDeviceDisplay } from '../logic';
+import { displayIsNeutral } from '../logic';
 
 interface AlertEditOwner { session: object; authority: object; binding: string }
 interface ConstructorDraft extends AlertEditOwner {
@@ -70,7 +70,7 @@ export class MarkerAlertsEditor implements ReactiveController {
     }
     const enabled = planHostOf(host).capabilities.alarms && !!device && !!session && host.isConnected && host._canEdit && !host._kiosk
       && host._config?.live_states !== false && !host._connectionWasLost
-      && !displayIsNeutral(normalizeDeviceDisplay(device.marker?.display))
+      && !displayIsNeutral(device.marker?.display)
       && host._configWriteContext.current(claim, planHostOf(host));
     const inputs: AlertObservation[] = enabled ? (this.rows() || []).map(rule => {
       const signature = JSON.stringify(rule);
@@ -79,7 +79,7 @@ export class MarkerAlertsEditor implements ReactiveController {
           const current = this.device();
           if (!current || this.previewSession !== session || dialogSession(host, 'marker') !== session
             || !host.isConnected || !host._canEdit || host._kiosk || host._connectionWasLost
-            || host._config?.live_states === false || displayIsNeutral(normalizeDeviceDisplay(current.marker?.display))
+            || host._config?.live_states === false || displayIsNeutral(current.marker?.display)
             || !host._configWriteContext.current(claim, planHostOf(host))
             || current.id !== device!.id || current.marker?.binding !== device!.marker?.binding || current.space !== device!.space
             || !(this.rows() || []).some(candidate => candidate.id === rule.id && JSON.stringify(candidate) === signature)) return { permitted: false };

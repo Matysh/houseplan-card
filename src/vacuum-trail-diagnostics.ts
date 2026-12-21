@@ -2,7 +2,7 @@
 import type { HouseplanEditorHostPort } from './houseplan-editor-runtime';
 import type { DevItem } from './types';
 import type { I18nKey } from './i18n';
-import { displayIsNeutral, normalizeDeviceDisplay } from './logic';
+import { displayIsNeutral } from './logic';
 import { vacTrailMode, type VacPath } from './vacuum';
 import { planVacuumOverlay, type VacuumRouteResolution } from './vacuum-routes';
 import { VAC_RENDER_POINT_BUDGET } from './vacuum-path-geometry';
@@ -34,7 +34,7 @@ function routeDisplayReason(resolution: VacuumRouteResolution, unavailable: bool
 function modeDisplayReason(host: Host, device: DevItem, moving: boolean): I18nKey | null {
   const mode = vacTrailMode(device.marker?.vacuum);
   if (device.hidden || !host._isVacDev(device) || device.marker?.vacuum?.live === false
-    || displayIsNeutral(normalizeDeviceDisplay(device.marker?.display)) || mode === 'never') {
+    || displayIsNeutral(device.marker?.display) || mode === 'never') {
     return 'vac.trail_display_mode';
   }
   return mode === 'cleaning' && !moving ? 'vac.trail_display_stopped' : null;

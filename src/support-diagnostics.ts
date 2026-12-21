@@ -6,7 +6,8 @@ import type { RenderDeviceSnapshot } from './render-device-snapshot';
 import { presentationSnapshotKey } from './render-device-snapshot';
 import { resolvedLightSources } from './devices';
 import { projectedTapAction, resolveToggleIntent, toggleDefaultDomain } from './device-toggle';
-import { roomFillModeOf, roomGlowOf, spaceDisplayOf, displayIsNeutral } from './logic';
+import { roomFillModeOf, roomGlowOverrideOf, roomStoredDataFill,
+  spaceDisplayOf, spaceGlowOverrideOf, displayIsNeutral } from './logic';
 import { contentFingerprint } from './visual-continuity';
 import { sunRaysOn } from './sun';
 import { planVacuumOverlay } from './vacuum-routes';
@@ -106,7 +107,7 @@ export function vacuumSupportReasons(device: DevItem, frame: VacuumFrame | undef
   renderSpace: string, sourceStatus: string): { reasons: string[]; plan: ReturnType<typeof planVacuumOverlay> | null } {
   const reasons: string[] = [];
   if (device.hidden) reasons.push('hidden');
-  if (displayIsNeutral(device.marker?.display === 'ripple' ? 'icon_ripple' : device.marker?.display || 'badge')) reasons.push('static_display');
+  if (displayIsNeutral(device.marker?.display)) reasons.push('static_display');
   if (device.marker?.vacuum?.live === false) reasons.push('live_disabled');
   const mode = vacTrailMode(device.marker?.vacuum);
   if (mode === 'never') reasons.push('mode_never');
@@ -224,13 +225,14 @@ export function collectSupportDiagnostics(host: Host): SupportDiagnosticInput {
   const rooms: Row[] = [], resources: Row[] = [];
   for (const space of host._serverCfg?.spaces || []) {
     const disp = spaceDisplayOf(space);
+    const spaceGlow = spaceGlowOverrideOf(space.settings);
     for (const room of space.rooms || []) {
       if (rooms.length >= 2000) { limited = true; break; }
+      const roomGlow = roomGlowOverrideOf(room.settings);
       rooms.push({ space: space.id, room: room.id ?? null, fill: roomFillModeOf(disp.fill, room),
-        glow: roomGlowOf(disp.glow, room), sun_rays: sunRaysOn(host._settings, space.settings),
-        fill_origin: room.settings?.fill_mode != null && room.settings.fill_mode !== 'glow' ? 'room' : space.settings?.fill_mode != null ? 'space' : 'default',
-        glow_origin: typeof room.settings?.glow === 'boolean' || room.settings?.fill_mode === 'glow' ? 'room'
-          : typeof space.settings?.glow_enabled === 'boolean' || space.settings?.fill_mode === 'glow' ? 'space' : 'default' });
+        glow: roomGlow ?? disp.glow, sun_rays: sunRaysOn(host._settings, space.settings),
+        fill_origin: roomStoredDataFill(room.settings) !== undefined ? 'room' : space.settings?.fill_mode != null ? 'space' : 'default',
+        glow_origin: roomGlow !== undefined ? 'room' : spaceGlow !== undefined ? 'space' : 'default' });
     }
     if (space.plan_url) resources.push({ kind: 'plan', space: space.id, status: 'unobserved' });
     for (const item of space.decor || []) {

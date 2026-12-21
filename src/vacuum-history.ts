@@ -5,7 +5,7 @@ import type {DevItem,ServerConfig} from './types';
 import type {ConfigAdoption} from './config-adoption';
 import type {ConfigWriteContext} from './config-write-context';
 import {effectiveRoutes,type VacuumMapRoute} from './vacuum-routes';
-import {displayIsNeutral,normalizeDeviceDisplay} from './logic';
+import {displayIsNeutral} from './logic';
 import {historyCatalog,historyLabels,historyMaterial,type HistoryCatalog,type HistoryMaterial,type HistoryRecord} from './vacuum-history-values';
 
 interface HistoryHass {
@@ -60,7 +60,7 @@ export class VacuumHistory {
     if(!id||!h.hass||!h._canEdit||h._kiosk||!h._loadOk||h._haVacuumHistoryApi!==1)return null;
     const config:ServerConfig|undefined=h._adoption.snapshot(null)?.config;
     const marker=config?.markers?.find(m=>m.id===id&&!m.removed),device=h._devices.find(d=>d.id===id);
-    if(!marker||!device||device.hidden||marker.hidden||displayIsNeutral(normalizeDeviceDisplay(marker.display))
+    if(!marker||!device||device.hidden||marker.hidden||displayIsNeutral(marker.display)
       ||marker.vacuum?.live===false)return null;
     const vacuum=h._vacEntity(device),source=h._vacSource({...device,marker});
     if(!vacuum)return null;

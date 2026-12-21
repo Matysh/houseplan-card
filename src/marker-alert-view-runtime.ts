@@ -3,7 +3,7 @@ import { planHostOf } from './ha-plan-host';
 import { ConfirmedMarkerAlerts, type AlertClock, type AlertObservation, type ConfirmedMarkerAlert } from './marker-alert-runtime';
 import { normalizeMarkerAlerts, type MarkerThresholdAlert } from './marker-alert';
 import { readMarkerAlertSource, type MarkerAlertHass } from './marker-alert-source';
-import { displayIsNeutral, normalizeDeviceDisplay } from './logic';
+import { displayIsNeutral } from './logic';
 import type { ConfigWriteContext } from './config-write-context';
 import type { HaRegistrySnapshot } from './ha-binding-status';
 import type { DevItem, Marker } from './types';
@@ -79,7 +79,7 @@ export class MarkerAlertViewRuntime {
     const marker = this.host._markers.find(item => item.id === id);
     const device = this.host._devices.find(item => item.id === id);
     if (!marker || !device || marker.removed || device.marker?.removed
-      || displayIsNeutral(normalizeDeviceDisplay(marker.display))
+      || displayIsNeutral(marker.display)
       || this.identity(device, marker) !== identity) return null;
     const registry = this.host._haRegistry;
     // The roster may intentionally lag while hidden. Recheck exact authority
@@ -104,7 +104,7 @@ export class MarkerAlertViewRuntime {
     const inputs: AlertObservation[] = [], owners = new Map<string, string>();
     if (this.permitted(owner)) for (const device of host._devices) {
       const marker = host._markers.find(item => item.id === device.id);
-      if (!marker || marker.removed || displayIsNeutral(normalizeDeviceDisplay(marker.display))) continue;
+      if (!marker || marker.removed || displayIsNeutral(marker.display)) continue;
       const rules = normalizeMarkerAlerts(marker.alert_sources);
       if (!rules?.length) continue;
       const identity = this.identity(device, marker);

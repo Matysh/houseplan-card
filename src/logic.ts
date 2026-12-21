@@ -932,16 +932,21 @@ export type DeviceDisplayMode = typeof DISPLAY_MODES[number];
 export const displayWantsValue = (display: DeviceDisplayMode): boolean =>
   display === 'value' || display === 'value_static_icon';
 /** State, alarm, availability, live colour and activity never touch the face. */
-export const displayIsNeutral = (display: DeviceDisplayMode): boolean =>
+export const displayIsNeutral = (display: unknown): boolean =>
   display === 'static_icon' || display === 'value_static_icon';
+
+/** Decode only the known old token. Other data is still for the caller to validate. */
+export function storedDisplayToken<T>(value: T): T | 'icon_ripple' {
+  return value === 'ripple' ? 'icon_ripple' : value;
+}
 
 /** One read boundary for persisted/legacy display values. Unknown manual data
  * safely falls back to the default dynamic badge; the backend still rejects it
- * on write. Keep every renderer and editor on this normalizer. */
+ * on write. Neutral-only consumers can use displayIsNeutral without decoding. */
 export function normalizeDeviceDisplay(value: unknown): DeviceDisplayMode {
-  if (value === 'ripple') return 'icon_ripple';
-  return (DISPLAY_MODES as readonly unknown[]).includes(value)
-    ? value as DeviceDisplayMode : 'badge';
+  const current = storedDisplayToken(value);
+  return (DISPLAY_MODES as readonly unknown[]).includes(current)
+    ? current as DeviceDisplayMode : 'badge';
 }
 /** Current editor choices. `cover` remains a read/backend compatibility token. */
 export const TAP_ACTIONS = ['info', 'more-info', 'settings', 'toggle', 'run', 'none'] as const;
@@ -1393,6 +1398,8 @@ export function roomTempRangeOf(
 interface SpaceDisplayInput {
   plan_url?: unknown;
   settings?: {
+    fill_mode?: unknown;
+    glow_enabled?: unknown;
     show_borders?: boolean;
     show_names?: boolean;
     show_lqi?: unknown;
@@ -1414,7 +1421,6 @@ export function foregroundCutMode(
 export function spaceDisplayOf(spaceCfg: unknown, general?: unknown): SpaceDisplay {
   const s = (spaceCfg as SpaceDisplayInput | null | undefined)?.settings || {};
   const noPlan = !(spaceCfg as SpaceDisplayInput | null | undefined)?.plan_url;
-  const legacyGlow = s.fill_mode === 'glow';
   const legacyFontScale = typeof s.card_font_scale === 'number' && s.card_font_scale > 0
     ? Math.min(3, Math.max(0.5, s.card_font_scale)) : 1;
   const fontScale = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value > 0
@@ -1432,7 +1438,7 @@ export function spaceDisplayOf(spaceCfg: unknown, general?: unknown): SpaceDispl
     fill: ['lqi', 'light', 'temp', 'custom'].includes(s.fill_mode as string) ? s.fill_mode as RoomFillMode : 'none',
     customFill: customFillOf(s.custom_fill),
     // Explicit new data wins. Reading an old config never writes it back.
-    glow: typeof s.glow_enabled === 'boolean' ? s.glow_enabled : legacyGlow,
+    glow: spaceGlowOverrideOf(s) ?? false,
     tempMin: typeof s.temp_min === 'number' ? s.temp_min : DEFAULT_TEMP_MIN,
     tempMax: typeof s.temp_max === 'number' ? s.temp_max : DEFAULT_TEMP_MAX,
     showLqi: signalVisibilityOverrideOf(signalVisibilityModeOf(s)),
@@ -2001,6 +2007,30 @@ export function contentUrl(url: string | null | undefined): string {
 
 // ---------------- room-level settings (tier 3) ----------------
 
+/** Stored Glow has a separate override; the old fill token is not a data fill. */
+export function isStoredGlowFill(fill: unknown): boolean {
+  return fill === 'glow';
+}
+
+type RoomAppearanceInput = { fill_mode?: string | null; glow?: unknown };
+type SpaceGlowInput = { fill_mode?: unknown; glow_enabled?: unknown };
+
+export function spaceGlowOverrideOf(settings: SpaceGlowInput | null | undefined): boolean | undefined {
+  if (typeof settings?.glow_enabled === 'boolean') return settings.glow_enabled;
+  return isStoredGlowFill(settings?.fill_mode) ? true : undefined;
+}
+
+export function roomGlowOverrideOf(settings: RoomAppearanceInput | null | undefined): boolean | undefined {
+  if (typeof settings?.glow === 'boolean') return settings.glow;
+  return isStoredGlowFill(settings?.fill_mode) ? true : undefined;
+}
+
+/** Preserve unrecognized stored tokens for the editor and support provenance. */
+export function roomStoredDataFill(settings: RoomAppearanceInput | null | undefined): string | undefined {
+  const value = settings?.fill_mode;
+  return value == null || isStoredGlowFill(value) ? undefined : value;
+}
+
 /**
  * Effective fill mode of a room: its own override wins, otherwise the space's.
  * Four settings tiers (owner's principle, 2026-07-26): global > space > room >
@@ -2020,12 +2050,9 @@ export function roomFillModeOf(
 /** Effective room Glow, independently of its data fill. */
 export function roomGlowOf(
   spaceGlow: boolean,
-  room: { settings?: { fill_mode?: string | null; glow?: boolean | null } | null } | null | undefined,
+  room: { settings?: RoomAppearanceInput | null } | null | undefined,
 ): boolean {
-  const settings = room?.settings;
-  if (typeof settings?.glow === 'boolean') return settings.glow;
-  if (settings?.fill_mode === 'glow') return true;
-  return spaceGlow;
+  return roomGlowOverrideOf(room?.settings) ?? spaceGlow;
 }
 
 // ---------------- marker files ----------------

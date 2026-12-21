@@ -1,16 +1,17 @@
 /** Scalar part of config_migrations.py:v1, projected onto View only.
  * The server owns persisted migrations, paired revisions and write validation.
  * Keep cross-runtime selections in agreement with the shared fixtures. */
-import { DECOR_TEXT_BASE, DECOR_TEXT_SCALE_MIN, DECOR_TEXT_SCALE_MAX, decorTextScale } from './logic';
+import { DECOR_TEXT_BASE, DECOR_TEXT_SCALE_MIN, DECOR_TEXT_SCALE_MAX, decorTextScale,
+  isStoredGlowFill, roomGlowOverrideOf, spaceGlowOverrideOf, storedDisplayToken } from './logic';
 import { renderLengthToCm } from './physical-coordinates';
 import type { ServerConfig } from './types';
+import { isVacTrailMode, vacTrailMode } from './vacuum-input';
 
 type Data = Record<string, any>;
 const own = (value: object, key: string): boolean => Object.prototype.hasOwnProperty.call(value, key);
 const record = (value: unknown): value is Data => !!value && typeof value === 'object' && !Array.isArray(value);
 const bounded = (value: unknown, min: number, max: number): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;
-const trailModes = ['never', 'cleaning', 'always'];
 type SourceFactor = (space: Data) => number | undefined;
 
 /** Rebuild a list lazily; untouched records and unknown fields retain identity. */
@@ -30,21 +31,22 @@ function records(value: unknown, project: (row: Data) => Data): unknown {
 
 function marker(source: Data): Data {
   let result = source;
-  if (source.display === 'ripple') result = { ...result, display: 'icon_ripple' };
+  const display = storedDisplayToken(source.display);
+  if (!Object.is(display, source.display)) result = { ...result, display };
   const vacuum = source.vacuum;
   if (!record(vacuum) || !own(vacuum, 'trail')
       || vacuum.trail !== null && typeof vacuum.trail !== 'boolean'
-      || vacuum.trail_mode != null && !trailModes.includes(vacuum.trail_mode)) return result;
-  const { trail, ...values } = vacuum;
-  return { ...result, vacuum: { ...values, trail_mode: values.trail_mode ?? (trail === false ? 'never' : 'cleaning') } };
+      || vacuum.trail_mode != null && !isVacTrailMode(vacuum.trail_mode)) return result;
+  const { trail: _trail, ...values } = vacuum;
+  return { ...result, vacuum: { ...values, trail_mode: vacTrailMode(vacuum) } };
 }
 
 function room(source: Data): Data {
   const settings = source.settings;
-  if (!record(settings) || settings.fill_mode !== 'glow'
+  if (!record(settings) || !isStoredGlowFill(settings.fill_mode)
       || settings.glow != null && typeof settings.glow !== 'boolean') return source;
   const { fill_mode: _mode, ...rest } = settings;
-  return { ...source, settings: { ...rest, glow: settings.glow ?? true } };
+  return { ...source, settings: { ...rest, glow: roomGlowOverrideOf(settings) } };
 }
 
 function decor(source: Data, cell: number): Data {
@@ -83,9 +85,9 @@ function space(source: Data, sourceFactor: SourceFactor): Data {
     result = { ...rest, plan_scale_x: source.plan_scale_x ?? uniform ?? 1, plan_scale_y: source.plan_scale_y ?? uniform ?? 1 };
   }
   const settings = source.settings;
-  if (record(settings) && settings.fill_mode === 'glow'
+  if (record(settings) && isStoredGlowFill(settings.fill_mode)
       && (!own(settings, 'glow_enabled') || typeof settings.glow_enabled === 'boolean')) {
-    result = { ...result, settings: { ...settings, fill_mode: 'none', glow_enabled: settings.glow_enabled ?? true } };
+    result = { ...result, settings: { ...settings, fill_mode: 'none', glow_enabled: spaceGlowOverrideOf(settings) } };
   }
   const rooms = records(source.rooms, room);
   if (rooms !== source.rooms) result = { ...result, rooms };

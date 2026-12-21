@@ -127,7 +127,7 @@ import {
   type FloorInfo, parseRoomRef, resolveGlowValues, normalizeGlowColorOverride, isControllable,
   spaceDisplayOf, DEFAULT_FILL_COLORS, customFillOf, type FillColors,
   type FillColorEntry, type SpaceDisplay, RUN_TARGET_DOMAINS, stageBgOf,
-  showRoomTooltipOf, volumetricViewOf, normalizeDeviceDisplay,
+  showRoomTooltipOf, volumetricViewOf, normalizeDeviceDisplay, roomStoredDataFill,
   type DeviceDisplayMode, liveTextReference, liveTextToken, DECOR_TEXT_BASE,
 } from './logic';
 import {
@@ -10856,9 +10856,7 @@ public _openRoomEdit(r: RoomCfg): void {
     this.host._roomEditId = r.id;
     this.host._nameSel = r.name || '';
     this.host._areaSel = r.area || '';
-    this.host._roomFill = r.settings?.fill_mode === 'glow'
-      ? ''
-      : ((r.settings?.fill_mode as any) || '');
+    this.host._roomFill = (roomStoredDataFill(r.settings) || '') as typeof this.host._roomFill;
     // #581: a colour stored without the room's own custom mode is an orphan and stays out of the draft
     const rawCustom = this.host._roomFill === 'custom' ? r.settings?.custom_fill : null;
     this.host._roomCustomFill = rawCustom && typeof rawCustom === 'object'

@@ -4,7 +4,7 @@ import { backdropDistance } from './backdrop-distance';
 import { rotationAngle } from './rotation-angle';
 import { nothing, svg, type TemplateResult } from 'lit';
 import { cancelHouseplanPointerMove, flushHouseplanPointerMove, queueHouseplanPointerMove } from './pointer-move-queue';
-import { clampCanvasN, fitInSquare, NORM_W, planRect, PLAN_SCALE_MAX, PLAN_SCALE_MIN, type Rect } from './space-geometry';
+import { backdropScaleOf, clampCanvasN, fitInSquare, NORM_W, planRect, PLAN_SCALE_MAX, PLAN_SCALE_MIN, type Rect } from './space-geometry';
 import { normalizeAngle, resizeDecorBox, resizedBoxTopLeft, type DecorBox } from './editors/decor/geometry';
 import type { SpaceGeometryState } from './geometry-history-state';
 import {backdropPaintBox} from './backdrop-paint';
@@ -111,12 +111,8 @@ export class BackdropFrameGestureRuntime {
   public get params(): BackdropParams {
     const plan = this.port.plan();
     const dx = Number(plan?.plan_x), dy = Number(plan?.plan_y);
-    const legacy = Number(plan?.plan_scale);
-    const sx = Number(plan?.plan_scale_x), sy = Number(plan?.plan_scale_y);
-    const baseScale = Number.isFinite(legacy) && legacy > 0 ? legacy : 1;
     return { dx: Number.isFinite(dx) ? dx : 0, dy: Number.isFinite(dy) ? dy : 0,
-      sx: Number.isFinite(sx) && sx > 0 ? sx : baseScale,
-      sy: Number.isFinite(sy) && sy > 0 ? sy : baseScale, angle: normalizeAngle(plan?.plan_angle) };
+      ...backdropScaleOf(plan), angle: normalizeAngle(plan?.plan_angle) };
   }
   public get frameActive(): boolean {
     return this.port.mode() === 'decor' && !!this.rect && this.port.tool() === 'backdrop';

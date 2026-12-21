@@ -127,7 +127,7 @@ Evidence links are named existing witnesses, not a claim that every referred tes
 
 - Form: trail:boolean|null → trail_mode:never|cleaning|always.
 - Producer: Older HA and archived marker settings use trail; current vacuum editor writes trail_mode. Inputs: [store](#input-store), [wsRead](#input-wsread), [wsWrite](#input-wswrite), [transfer](#input-transfer), [backup](#input-backup), [standalone](#input-standalone), [cache](#input-cache).
-- Consumers/boundaries: [vacTrailMode](../src/vacuum.ts), [_scalars_v1](../custom_components/houseplan/core/config_migrations.py). Values: Explicit valid trail_mode wins; false is never, old true/omission otherwise use cleaning. An unknown current mode is validated, not a numeric/boolean alias.
+- Consumers/boundaries: [vacTrailMode](../src/vacuum.ts), [vacTrailMode](../src/vacuum-input.ts), [_scalars_v1](../custom_components/houseplan/core/config_migrations.py). Values: Explicit valid trail_mode wins; false is never, old true/omission otherwise use cleaning. An unknown current mode is validated, not a numeric/boolean alias.
 - First stable: [v1.54.0](https://github.com/Matysh/houseplan-card/releases/tag/v1.54.0) ([75524d9d](https://github.com/Matysh/houseplan-card/commit/75524d9d853710dbde2672c6c0bf87e4b84e03fa)). Until: **v1.54.2 (inclusive)**.
 - Removal gate: Prove that mixed-backend View, standalone source and transferred snapshots reach the same lossless canonical reader before removing the working fallback. Evidence: [test_config_migrations.py](../tests_backend/test_config_migrations.py), [test_ha_config_migrations.py](../tests_backend/test_ha_config_migrations.py).
 
@@ -135,7 +135,7 @@ Evidence links are named existing witnesses, not a claim that every referred tes
 
 - Form: plan_scale uniform, per-axis overrides optional → plan_scale_x/y independent.
 - Producer: Old drawings and transfers with uniform plan_scale; current backdrop editor writes independent scales. Inputs: [store](#input-store), [wsRead](#input-wsread), [wsWrite](#input-wswrite), [transfer](#input-transfer), [backup](#input-backup), [standalone](#input-standalone), [cache](#input-cache), [converters](#input-converters).
-- Consumers/boundaries: [planRect](../src/space-geometry.ts), [baseScale](../src/backdrop-frame-gesture.ts), [_scalars_v1](../custom_components/houseplan/core/config_migrations.py). Values: Axes inherit independently only when missing/null. Explicit numbers are not tested by truthiness; invalid scales still follow schema/geometry bounds.
+- Consumers/boundaries: [planRect](../src/space-geometry.ts), [backdropScaleOf](../src/space-geometry.ts), [...backdropScaleOf(plan)](../src/backdrop-frame-gesture.ts), [_scalars_v1](../custom_components/houseplan/core/config_migrations.py). Values: Axes inherit independently only when missing/null. Explicit numbers are not tested by truthiness; invalid scales still follow schema/geometry bounds.
 - First stable: [v1.60.0](https://github.com/Matysh/houseplan-card/releases/tag/v1.60.0) ([29fb9deb](https://github.com/Matysh/houseplan-card/commit/29fb9deb43f59f9c2477ae4b11391dc76b0efb15)). Until: **v1.60.3 (inclusive)**.
 - Removal gate: Prove both axes, backdrop origin/aspect and older-source rendering after normalization; do not touch authored non-uniform axes. Evidence: [test_config_migrations.py](../tests_backend/test_config_migrations.py), [test_ha_config_migrations.py](../tests_backend/test_ha_config_migrations.py).
 
@@ -143,7 +143,7 @@ Evidence links are named existing witnesses, not a claim that every referred tes
 
 - Form: fill_mode:glow → fill_mode:none + glow_enabled.
 - Producer: Old space fill_mode:glow in saved configs/exports; current settings separate fill and Glow. Inputs: [store](#input-store), [wsRead](#input-wsread), [wsWrite](#input-wswrite), [transfer](#input-transfer), [backup](#input-backup), [standalone](#input-standalone), [cache](#input-cache).
-- Consumers/boundaries: [spaceDisplayOf](../src/logic.ts), [_scalars_v1](../custom_components/houseplan/core/config_migrations.py). Values: Explicit glow_enabled:false wins. No flag is not an explicit off; unknown fill token is not Glow.
+- Consumers/boundaries: [spaceGlowOverrideOf](../src/logic.ts), [_scalars_v1](../custom_components/houseplan/core/config_migrations.py). Values: Explicit glow_enabled:false wins. No flag is not an explicit off; unknown fill token is not Glow.
 - First stable: [v1.61.0](https://github.com/Matysh/houseplan-card/releases/tag/v1.61.0) ([fb382bfa](https://github.com/Matysh/houseplan-card/commit/fb382bfa11d4bf7bbd826c01ae7330757e836b90)). Until: **v1.63.0 (inclusive)**.
 - Removal gate: Prove that mixed-backend View, standalone source and transferred snapshots reach the same lossless canonical reader before removing the working fallback. Evidence: [test_config_migrations.py](../tests_backend/test_config_migrations.py), [test_ha_config_migrations.py](../tests_backend/test_ha_config_migrations.py).
 
@@ -151,7 +151,7 @@ Evidence links are named existing witnesses, not a claim that every referred tes
 
 - Form: room fill_mode:glow → inherited fill + room glow boolean.
 - Producer: Old room fill_mode:glow in room settings or transfer; room editor writes a separate override on top of space inheritance. Inputs: [store](#input-store), [wsRead](#input-wsread), [wsWrite](#input-wswrite), [transfer](#input-transfer), [backup](#input-backup), [standalone](#input-standalone), [cache](#input-cache).
-- Consumers/boundaries: [roomGlowOf](../src/logic.ts), [_scalars_v1](../custom_components/houseplan/core/config_migrations.py). Values: Explicit false stays off; omission inherits where applicable. Do not turn inherited fill into an explicit fill mode.
+- Consumers/boundaries: [roomGlowOverrideOf](../src/logic.ts), [_scalars_v1](../custom_components/houseplan/core/config_migrations.py). Values: Explicit false stays off; omission inherits where applicable. Do not turn inherited fill into an explicit fill mode.
 - First stable: [v1.61.0](https://github.com/Matysh/houseplan-card/releases/tag/v1.61.0) ([fb382bfa](https://github.com/Matysh/houseplan-card/commit/fb382bfa11d4bf7bbd826c01ae7330757e836b90)). Until: **v1.63.0 (inclusive)**.
 - Removal gate: Test room versus space inheritance and false/absent through transfer and old View before simplifying runtime. Evidence: [test_config_migrations.py](../tests_backend/test_config_migrations.py), [test_ha_config_migrations.py](../tests_backend/test_ha_config_migrations.py).
 

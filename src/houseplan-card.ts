@@ -16401,7 +16401,7 @@ export class HouseplanCard extends LitElement {
         continue;
       }
       if (robots && !robots.has(this._vacEntity(d) || '')) continue;
-      if (displayIsNeutral(normalizeDeviceDisplay(d.marker?.display))) {
+      if (displayIsNeutral(d.marker?.display)) {
         this._vacRt.delete(d.id);
         continue;
       }
@@ -16649,7 +16649,7 @@ export class HouseplanCard extends LitElement {
     for (const d of devs) {
       if (d.hidden || !this._isVacDev(d)) continue;
       const trailStyle = vacuumTrailCss(previewVacuumTrailStyle(d.id, d.marker?.vacuum, this._markerDialog));
-      if (displayIsNeutral(normalizeDeviceDisplay(d.marker?.display))) continue;
+      if (displayIsNeutral(d.marker?.display)) continue;
       const fact = this._renderDeviceSnapshot?.facts.get(`vacuum:${d.id}`) as any;
       const selected = fact ?? this._vacRuntimeSource(d, this._renderPlanHass);
       const { telemetry: tele, routes, resolution } = selected;
@@ -16894,7 +16894,7 @@ export class HouseplanCard extends LitElement {
    */
   private _vacRouteBadge(d: DevItem): TemplateResult | typeof nothing {
     if (!this._isVacDev(d) || d.hidden) return nothing;
-    if (displayIsNeutral(normalizeDeviceDisplay(d.marker?.display))) return nothing;
+    if (displayIsNeutral(d.marker?.display)) return nothing;
     const fact = this._renderDeviceSnapshot?.facts.get(`vacuum:${d.id}`) as
       { resolution?: VacuumRouteResolution } | undefined;
     const reason = routeWarningKey(fact?.resolution, this._vacRt.get(d.id)?.moving ?? false);

@@ -57,18 +57,26 @@ export const PLAN_SCALE_MAX = 100_000;
  */
 export type PlanRect = Rect & { angle?: number; opacity?: number };
 
+type StoredBackdropScale = { plan_scale?: unknown; plan_scale_x?: unknown; plan_scale_y?: unknown };
+
+/** One stored input reader for backdrop display and editing. Callers own their
+ * existing bounds: the gesture draft is unbounded, whereas paint is clamped. */
+export function backdropScaleOf(space?: StoredBackdropScale | null): { sx: number; sy: number } {
+  const positive = (value: unknown) => {
+    const number = Number(value);
+    return Number.isFinite(number) && number > 0 ? number : undefined;
+  };
+  const sx = positive(space?.plan_scale_x), sy = positive(space?.plan_scale_y);
+  if (sx !== undefined && sy !== undefined) return { sx, sy };
+  const uniform = positive(space?.plan_scale) ?? 1;
+  return { sx: sx ?? uniform, sy: sy ?? uniform };
+}
+
 export function planRect(space: any, side = NORM_W): PlanRect {
   const base = fitInSquare(space?.plan_aspect, side);
-  const raw = Number(space?.plan_scale);
-  const k = Number.isFinite(raw) && raw > 0
-    ? Math.min(PLAN_SCALE_MAX, Math.max(PLAN_SCALE_MIN, raw))
-    : 1;
-  const kxRaw = Number(space?.plan_scale_x);
-  const kyRaw = Number(space?.plan_scale_y);
-  const kx = Number.isFinite(kxRaw) && kxRaw > 0
-    ? Math.min(PLAN_SCALE_MAX, Math.max(PLAN_SCALE_MIN, kxRaw)) : k;
-  const ky = Number.isFinite(kyRaw) && kyRaw > 0
-    ? Math.min(PLAN_SCALE_MAX, Math.max(PLAN_SCALE_MIN, kyRaw)) : k;
+  const { sx, sy } = backdropScaleOf(space);
+  const kx = Math.min(PLAN_SCALE_MAX, Math.max(PLAN_SCALE_MIN, sx));
+  const ky = Math.min(PLAN_SCALE_MAX, Math.max(PLAN_SCALE_MIN, sy));
   const dx = Number(space?.plan_x);
   const dy = Number(space?.plan_y);
   const angle = normalizeAngle(space?.plan_angle);

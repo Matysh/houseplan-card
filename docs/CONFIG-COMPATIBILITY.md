@@ -2421,3 +2421,27 @@ there is no client validation-waiver flag or persistent exemption. A later
 direct geometry edit uses the existing D/2 and junction-delta rules. No stored
 model or wire format changes. An older backend may still reject a near-end
 copy; the existing write refusal/rollback remains safe.
+
+## Bounded reader cleanup (#1862)
+
+This removes duplicate interpretation, not the old-source reader or a stored
+field. The #1015 window for each replacement below has elapsed. The ingress
+fixtures still exercise v1 migration and View against the same old/current
+forms; the working readers must also preserve the accepted source pair.
+
+| Input | First stable and the next two | Reader no longer needed | What stays |
+|---|---|---|---|
+| Marker display | v1.59.0 → v1.59.1 → v1.59.2 | Neutral-face gates in alarms, vacuum overlay, history, editor and support diagnostics no longer decode ripple. Both spellings are dynamic. | The known alias at stored token ingress; normal display selection still validates unknowns independently. |
+| Vacuum trail | v1.54.0 → v1.54.1 → v1.54.2 | View projection no longer maintains a second list/default for trail modes. | The stored-mode resolver for raw editor and runtime inputs; malformed current fields are not rewritten in View, and false is preserved when there is no valid current mode. |
+| Space and room Glow | v1.61.0 → v1.62.0 → v1.63.0 | View, appearance, support provenance and room draft no longer have separate legacy-Glow interpretations. | Explicit false, room inheritance, unknown stored fill tokens, and the original settings for confirmed saves. |
+| Backdrop scale | v1.60.0 → v1.60.2 → v1.60.3 | Paint and gesture draft no longer resolve the uniform fallback independently. | Per-axis values, paint/gesture bounds, and strict v1 ingress; schema-invalid old values are not repaired by editing the document on read. |
+
+Flat View, 3D and PDF continue to use effective appearance and backdrop
+geometry; no renderer, cache payload, HA action or save/ACK protocol takes
+ownership of the configuration. The read-only coordinate admission is unchanged.
+Old physical-coordinate, decor-width/text-size, external-screen, optional-field,
+and converter decoders remain where an accepted source can still supply an
+old value or exact projection is not established. Optimize/report accounting,
+workspace write preparation and archived restore remain outside this cleanup.
+New material readers (#1797, #1831) should use the existing working geometry
+and appearance projections, not inspect historic stored tokens.

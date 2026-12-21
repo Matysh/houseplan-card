@@ -104,3 +104,85 @@ test('1861 embedded roster preserves unseeded discovery and respects seeded hidd
   assert.equal(projected.settings.show_all,undefined);
   assert.deepEqual(roster(seeded),roster(projected));
 });
+
+test('#1862 old and current device presentation and vacuum modes agree after View ingress', async () => {
+  const { normalizeDeviceDisplay, displayIsNeutral } = await import('../test-build/logic.js');
+  const { vacTrailMode } = await import('../test-build/vacuum.js');
+  const { vacuumSupportReasons } = await import('../test-build/support-diagnostics.js');
+  const markers = [
+    { display: 'ripple', vacuum: { trail: false } },
+    { display: 'static_icon', vacuum: { trail: false, trail_mode: 'always' } },
+    { display: 'value_static_icon', vacuum: { trail: null } },
+    { display: 'future', vacuum: { trail: false, trail_mode: 'future' } },
+    { display: 0, vacuum: { trail: true } },
+    {},
+  ];
+  const raw = { markers, spaces: [] };
+  const current = projectViewConfigScalars(raw, factor);
+  const facts = source => source.markers.map(marker => [
+    normalizeDeviceDisplay(marker.display), displayIsNeutral(marker.display),
+    vacTrailMode(marker.vacuum), vacuumSupportReasons({ marker }, undefined, 'floor', 'ready').reasons,
+  ]);
+  assert.deepEqual(facts(raw), facts(current));
+  assert.deepEqual(facts(current), [
+    ['icon_ripple', false, 'never', ['mode_never', 'runtime_unavailable']],
+    ['static_icon', true, 'always', ['static_display', 'runtime_unavailable']],
+    ['value_static_icon', true, 'cleaning', ['static_display', 'runtime_unavailable']],
+    ['badge', false, 'never', ['mode_never', 'runtime_unavailable']],
+    ['badge', false, 'cleaning', ['runtime_unavailable']],
+    ['badge', false, 'cleaning', ['runtime_unavailable']],
+  ]);
+  assert.equal(current.markers[0].display, 'icon_ripple');
+  assert.equal(current.markers[3].display, 'future');
+  assert.deepEqual(current.markers[3].vacuum, { trail: false, trail_mode: 'future' });
+  assert.equal(current.markers[4].display, 0);
+  assert.equal(raw.markers[0].display, 'ripple');
+});
+
+test('#1862 old and current Glow share effective fill and preserve an explicit off', async () => {
+  const { roomFillModeOf, roomGlowOf, roomStoredDataFill, spaceDisplayOf, spaceGlowOverrideOf,
+    roomGlowOverrideOf } = await import('../test-build/logic.js');
+  const raw = { spaces: [
+    { settings: { fill_mode: 'glow', glow_enabled: false }, rooms: [
+      { settings: { fill_mode: 'glow' } }, { settings: { fill_mode: 'glow', glow: false } }, {},
+    ] },
+    { settings: { fill_mode: 'temp', glow_enabled: true }, rooms: [
+      { settings: { fill_mode: 'glow', glow: null } }, { settings: { fill_mode: 'future' } }, {},
+    ] },
+  ] };
+  const facts = cfg => cfg.spaces.map(space => {
+    const appearance = spaceDisplayOf(space);
+    return [appearance.fill, appearance.glow, spaceGlowOverrideOf(space.settings), space.rooms.map(room => [
+      roomFillModeOf(appearance.fill, room), roomGlowOf(appearance.glow, room),
+      roomStoredDataFill(room.settings), roomGlowOverrideOf(room.settings),
+    ])];
+  });
+  const current = projectViewConfigScalars(raw, factor);
+  assert.deepEqual(facts(raw), facts(current));
+  assert.deepEqual(facts(current), [
+    ['none', false, false, [['none', true, undefined, true], ['none', false, undefined, false], ['none', false, undefined, undefined]]],
+    ['temp', true, true, [['temp', true, undefined, true], ['temp', true, 'future', undefined], ['temp', true, undefined, undefined]]],
+  ]);
+  assert.equal(raw.spaces[0].rooms[0].settings.fill_mode, 'glow');
+});
+
+test('#1862 backdrop paint and editor resolve the same axes without changing bounds on read', async () => {
+  const { BackdropFrameGestureRuntime } = await import('../test-build/backdrop-frame-gesture.js');
+  const { planRect, PLAN_SCALE_MAX } = await import('../test-build/space-geometry.js');
+  for (const [scales, sx, sy, paintY] of [
+    [{ plan_scale: 2, plan_scale_x: 3, plan_scale_y: null }, 3, 2, 2],
+    [{ plan_scale: null }, 1, 1, 1],
+    [{ plan_scale: 4, plan_scale_x: 0, plan_scale_y: PLAN_SCALE_MAX * 2 }, 4, PLAN_SCALE_MAX * 2, PLAN_SCALE_MAX],
+  ]) {
+    const raw = { spaces: [{ id: 'a', plan_aspect: 1, plan_x: 0, plan_y: 0, plan_angle: 0, ...scales }] };
+    const copy = structuredClone(raw);
+    const current = projectViewConfigScalars(raw, factor);
+    for (const [space] of [raw.spaces, current.spaces]) {
+      const { w, h } = planRect(space, 1);
+      assert.deepEqual([w, h], [sx, paintY]);
+      const { sx: x, sy: y } = new BackdropFrameGestureRuntime({ plan: () => space }).params;
+      assert.deepEqual([x, y], [sx, sy]);
+    }
+    assert.deepEqual(raw, copy);
+  }
+});

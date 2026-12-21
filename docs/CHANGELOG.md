@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The plan, editors and diagnostics now share how they read older display, Glow and backdrop settings without changing saved plans. [#1862](https://github.com/Matysh/houseplan-card/issues/1862)
+
 - Python CI uses the Bluetooth dependency declared by its Home Assistant version so backend fixtures load on clean runners. [#1890](https://github.com/Matysh/houseplan-card/issues/1890)
 
 ## v2.2.0-beta.3 — 2026-12-21
