@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2712,
+  "revision": 2713,
   "active": "beta220b4-20261221",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -798301,7 +798301,7 @@
         "sha": "c68ef864a26540fd3e40bce3cbcdec67baa03fe2",
         "requestId": "ship-review:2c629a04804d956964732a4304e6d7dfdbb2b6b1ef8d30c1193e1a6a1fb96ecb",
         "selectionDigest": "35295cde3698dc557c07e04954065c502a322b6ef8812fcb919ffb3b319012d2",
-        "status": "pending",
+        "status": "accepted",
         "inventoryComplete": true
       }
     }
@@ -806281,7 +806281,8 @@
     "release:5839d905-96b9-4f98-897c-6e6059e2d9de:completion:412d533f-8f1a-4dca-9315-dfe4baf81907": "1d75849b1a29461ffad906d3c575d1571ce9ba4121a1e668039350b855147a13",
     "beta220b4-20261221:create": "badfc303fbff348c5a0d71ac9e9629002115ad38024c58a8be1b1f96a8194891",
     "beta220b4-20261221:freeze:c68ef864a26540fd3e40bce3cbcdec67baa03fe2": "7da7380d33930348eb7c76ecff4d6f43fce5f156168744ba420de389b9a65672",
-    "ship-review:prepare:aeaa5f8a-b90a-4cb4-b371-e279e1c3e454": "743214b4a271991a29ceea932ea8a7242e340a7cbb0f8a69f8ae7b59b6e6d28c"
+    "ship-review:prepare:aeaa5f8a-b90a-4cb4-b371-e279e1c3e454": "743214b4a271991a29ceea932ea8a7242e340a7cbb0f8a69f8ae7b59b6e6d28c",
+    "ship-review:result:d8a31342-e2b2-4b39-8b94-2fca67bbb50c": "8a9400906bf63d0340f04f6f2d1ab981f3da692543ed79f67bb779a0f6856424"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
@@ -838627,7 +838628,84 @@
         ],
         "unclassified": []
       },
-      "result": null
+      "result": {
+        "version": 1,
+        "kind": "ship-batch",
+        "requestId": "ship-review:2c629a04804d956964732a4304e6d7dfdbb2b6b1ef8d30c1193e1a6a1fb96ecb",
+        "candidateId": "beta220b4-20261221",
+        "base": "c2c5542ada1de9ed2399acaf60001211bcfd0086",
+        "materialSha": "c68ef864a26540fd3e40bce3cbcdec67baa03fe2",
+        "selectionDigest": "35295cde3698dc557c07e04954065c502a322b6ef8812fcb919ffb3b319012d2",
+        "releaseVersion": "v2.2.0-beta.4",
+        "workflowRunId": 50884662263,
+        "workflowRunAttempt": 1,
+        "materialDigest": "2657c3c625d5eccb59bb40e5321bdd88e055a7fec1ab8adc9d6c36b668688000",
+        "verdict": "accepted",
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "В пакете на разбор одна задача — #1890. Это инфраструктурная правка тестового окружения бэкенда: в `tests_backend/requirements.txt` закреплён `habluetooth==6.26.5`, добавлены пояснение, записи в оба CHANGELOG и файл release-ledger. Продуктовый код, тесты и реестр мутаций не менялись, поэтому изменение не может нарушить поведение интеграции у пользователя. Решение подходит для проблемы: гард `integrity_cache_invalidates_changed_signature_and_rejects_mid_read_change` падал на исправном коде, а в чистом окружении pip без пина ставил свежий `habluetooth`, несовместимый с фикстурами закреплённого HA-харнесса. Блокеров High нет. Ограничение одно: версию 6.26.5 из манифеста bluetooth HA 2026.8.3 и удаление `recover_adapter` в более новых релизах я не мог сверить с внешними источниками. В снимке задачи нет и результата S6 после исправления. Это стоит подтвердить следующим фоновым прогоном части 5/7 или при тестировании беты.",
+          "understanding": "Проблема. Ночной мутационный прогон (часть 5/7, материал `4d06090e03b0`) показал гард `node scripts/backend-test-guard.mjs integrity_cache_invalidates_changed_signature_and_rejects_mid_read_change tests_backend/test_decor_assets.py`, который краснеет без мутанта. Сам тест (`tests_backend/test_decor_assets.py:494`) проверяет кеш целостности ассетов и с Bluetooth не связан. Поэтому причина отказа в окружении: pytest загружает плагин `pytest-homeassistant-custom-component` / HA-харнесс, а тот, по словам автора, патчит `recover_adapter` в `habluetooth`. `habluetooth` не был закреплён и подтягивался транзитивно в последней версии, где этого символа уже нет.\n\nДо правки: `pip install -r tests_backend/requirements.txt` ставил на чистом раннере произвольную свежую версию `habluetooth`, и сбор тестов бэкенда ломался независимо от кода.\nПосле правки: версия закреплена явно, по тому же принципу, что `home-assistant-frontend` (из `package_constraints.txt`) и `PyTurboJPEG` (из манифеста camera). Источник — манифест интеграции bluetooth закреплённого `homeassistant==2026.8.3`.\n\nРазобранные пути: где используется `tests_backend/requirements.txt` — `.github/workflows/process-next-background.yml:44`, `process-next-fallback.yml:65`, шаблоны `process-next/templates/*`, `scripts/wsl-setup.sh:72`, `process-next/lib/catalog.mjs:37,238,290`, `scripts/toolchain-pins.mjs`. Проверено, что новая строка не мешает тесту `test/backend-pins.test.mjs` (он ищет только строки `homeassistant==` и `home-assistant-frontend==` плюс упоминание `package_constraints.txt`). Новая строка не задевает и мутацию `frontend-pin-drifts-from-ha` (`scripts/mutation-registry.mjs:7784-7792`, поиск по точной строке фронтенда). Запись `asset-integrity-post-read-signature-ignored` (`scripts/mutation-registry.mjs:13299-13310`) не менялась: гард по-прежнему нацелен на корректную мутацию в `asset_integrity.py`.",
+          "analysis": [
+            {
+              "topic": "Соответствие решения причине отказа",
+              "assessment": "Отказ «красный без мутанта» на тесте, не связанном с Bluetooth, указывает на поломку окружения, а не логики. Самое узкое и правильное исправление — закрепить транзитивную зависимость на версию, согласованную с закреплённым HA. Продукт, тест и гард не тронуты, проверка не ослаблена. Подход совпадает с политикой файла (#392): версии берутся из источников закреплённого HA, а не выбираются вручную.",
+              "evidence": "`tests_backend/requirements.txt:38-40`; политика в строках 1-31 того же файла; аналогичный пин `PyTurboJPEG==1.8.3` со ссылкой на манифест camera (строки 41-44)."
+            },
+            {
+              "topic": "Взаимодействие с соседними проверками и реестром мутаций",
+              "assessment": "Регрессий не видно. `test/backend-pins.test.mjs` выбирает строки по префиксу `name==` и новую строку не затрагивает. Мутация `frontend-pin-drifts-from-ha` патчит точную подстроку `home-assistant-frontend==20260729.7`, которая не изменилась. Входы каталога (`process-next/lib/catalog.mjs:37`) уже включают `tests_backend/requirements.txt`, поэтому изменение корректно инвалидирует переиспользование результатов бэкенд-шагов.",
+              "evidence": "`test/backend-pins.test.mjs:19-41`, `scripts/mutation-registry.mjs:7784-7792`, `process-next/lib/catalog.mjs:37`."
+            },
+            {
+              "topic": "Документация и release-ledger",
+              "assessment": "Запись ledger по схеме и категории `infra` совпадает с соседними записями цикла (например, `1828.json`). Обоснование верное: зависимость ставится только в тестовом харнессе. Записи CHANGELOG на двух языках согласованы, как требует правило проекта.",
+              "evidence": "`docs/release-ledger/v2.1.3/1890.json`, `docs/release-ledger/v2.1.3/1828.json`, `docs/CHANGELOG.md:5`, `docs/CHANGELOG.ru.md:11`."
+            },
+            {
+              "topic": "Проверяемость факта о версии",
+              "assessment": "Чтением репозитория не проверить, что `habluetooth==6.26.5` — версия из манифеста bluetooth HA 2026.8.3 и что в более новых релизах удалён `recover_adapter`. Это внешние данные, и в снимке задачи нет ссылки на них или результата прогона после исправления. Неверная версия проявилась бы сразу как красный бэкенд-набор или ошибка резолвера pip, а не скрытой поломкой продукта. Поэтому риск ограничен инфраструктурой и не блокирует бету.",
+              "evidence": "В issue #1890 нет разделов «Исправление»/«Проверки» с прогоном. Комментарий в `tests_backend/requirements.txt:38-39` — единственное обоснование версии."
+            }
+          ],
+          "blockers": [],
+          "improvements": [
+            "Указать в комментарии к пину точный источник версии, по аналогии с фронтендом: путь `homeassistant/components/bluetooth/manifest.json` тега 2026.8.3. Тогда при подъёме HA версию будет проще обновить, а не угадывать. Цена — одна строка комментария.",
+            "Добавить в `test/backend-pins.test.mjs` ожидание `habluetooth: '6.26.5'` рядом с `EXPECTED`, чтобы при смене `homeassistant==` тест напоминал обновить и этот пин (как сейчас для фронтенда). Польза — согласованность пинов из одного источника поддерживается механически. Цена — ещё одно значение, которое нужно обновлять при подъёме HA. Необязательно: без этого бэкенд-набор и так покраснеет при несовместимости.",
+            "Приложить к задаче фактический результат: зелёный адресный гард `integrity_cache_invalidates_changed_signature_and_rejects_mid_read_change` и красный под мутантом `asset-integrity-post-read-signature-ignored` после чистой установки. Подойдёт и ссылка на успешный фоновый прогон части 5/7. В снимке такого доказательства нет."
+          ],
+          "boundaries": "Разобрана только задача #1890 из `batch.pending` (коммит `a073adc32d` от родителя `f7a089afe9`). Задачи из `batch.reused` повторно не рассматривались. Прочитаны: `tests_backend/requirements.txt` целиком, `test/backend-pins.test.mjs`, нужные записи `scripts/mutation-registry.mjs`, заголовок `tests_backend/test_decor_assets.py`, вызовы установки зависимостей в workflow и каталоге process-next, а также соседняя запись ledger. Тесты, pip, сборку и Validate не запускал. Внешние факты — версия habluetooth в манифесте HA 2026.8.3 и удаление `recover_adapter` — не проверены, источников в снимке нет. Результата S6 или фонового прогона после исправления в материале нет: отсутствие доказательства не засчитано как успех, но и не считается дефектом, потому что изменение ограничено тестовой инфраструктурой."
+        },
+        "usage": {
+          "input_tokens": 16,
+          "cache_creation_input_tokens": 55858,
+          "cache_read_input_tokens": 278999,
+          "output_tokens": 6361,
+          "output_tokens_details": {
+            "thinking_tokens": 1389
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 55858,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Пакетное код-ревью ship перед v2.2.0-beta.4 — принято\n\n## Вывод\n\nВ пакете на разбор одна задача — #1890. Это инфраструктурная правка тестового окружения бэкенда: в `tests_backend/requirements.txt` закреплён `habluetooth==6.26.5`, добавлены пояснение, записи в оба CHANGELOG и файл release-ledger. Продуктовый код, тесты и реестр мутаций не менялись, поэтому изменение не может нарушить поведение интеграции у пользователя. Решение подходит для проблемы: гард `integrity_cache_invalidates_changed_signature_and_rejects_mid_read_change` падал на исправном коде, а в чистом окружении pip без пина ставил свежий `habluetooth`, несовместимый с фикстурами закреплённого HA-харнесса. Блокеров High нет. Ограничение одно: версию 6.26.5 из манифеста bluetooth HA 2026.8.3 и удаление `recover_adapter` в более новых релизах я не мог сверить с внешними источниками. В снимке задачи нет и результата S6 после исправления. Это стоит подтвердить следующим фоновым прогоном части 5/7 или при тестировании беты.\n\n## Понимание решения\n\nПроблема. Ночной мутационный прогон (часть 5/7, материал `4d06090e03b0`) показал гард `node scripts/backend-test-guard.mjs integrity_cache_invalidates_changed_signature_and_rejects_mid_read_change tests_backend/test_decor_assets.py`, который краснеет без мутанта. Сам тест (`tests_backend/test_decor_assets.py:494`) проверяет кеш целостности ассетов и с Bluetooth не связан. Поэтому причина отказа в окружении: pytest загружает плагин `pytest-homeassistant-custom-component` / HA-харнесс, а тот, по словам автора, патчит `recover_adapter` в `habluetooth`. `habluetooth` не был закреплён и подтягивался транзитивно в последней версии, где этого символа уже нет.\n\nДо правки: `pip install -r tests_backend/requirements.txt` ставил на чистом раннере произвольную свежую версию `habluetooth`, и сбор тестов бэкенда ломался независимо от кода.\nПосле правки: версия закреплена явно, по тому же принципу, что `home-assistant-frontend` (из `package_constraints.txt`) и `PyTurboJPEG` (из манифеста camera). Источник — манифест интеграции bluetooth закреплённого `homeassistant==2026.8.3`.\n\nРазобранные пути: где используется `tests_backend/requirements.txt` — `.github/workflows/process-next-background.yml:44`, `process-next-fallback.yml:65`, шаблоны `process-next/templates/*`, `scripts/wsl-setup.sh:72`, `process-next/lib/catalog.mjs:37,238,290`, `scripts/toolchain-pins.mjs`. Проверено, что новая строка не мешает тесту `test/backend-pins.test.mjs` (он ищет только строки `homeassistant==` и `home-assistant-frontend==` плюс упоминание `package_constraints.txt`). Новая строка не задевает и мутацию `frontend-pin-drifts-from-ha` (`scripts/mutation-registry.mjs:7784-7792`, поиск по точной строке фронтенда). Запись `asset-integrity-post-read-signature-ignored` (`scripts/mutation-registry.mjs:13299-13310`) не менялась: гард по-прежнему нацелен на корректную мутацию в `asset_integrity.py`.\n\n## Разбор решения\n\n### Соответствие решения причине отказа\n\nОтказ «красный без мутанта» на тесте, не связанном с Bluetooth, указывает на поломку окружения, а не логики. Самое узкое и правильное исправление — закрепить транзитивную зависимость на версию, согласованную с закреплённым HA. Продукт, тест и гард не тронуты, проверка не ослаблена. Подход совпадает с политикой файла (#392): версии берутся из источников закреплённого HA, а не выбираются вручную.\n\nОснование: `tests_backend/requirements.txt:38-40`; политика в строках 1-31 того же файла; аналогичный пин `PyTurboJPEG==1.8.3` со ссылкой на манифест camera (строки 41-44).\n\n### Взаимодействие с соседними проверками и реестром мутаций\n\nРегрессий не видно. `test/backend-pins.test.mjs` выбирает строки по префиксу `name==` и новую строку не затрагивает. Мутация `frontend-pin-drifts-from-ha` патчит точную подстроку `home-assistant-frontend==20260729.7`, которая не изменилась. Входы каталога (`process-next/lib/catalog.mjs:37`) уже включают `tests_backend/requirements.txt`, поэтому изменение корректно инвалидирует переиспользование результатов бэкенд-шагов.\n\nОснование: `test/backend-pins.test.mjs:19-41`, `scripts/mutation-registry.mjs:7784-7792`, `process-next/lib/catalog.mjs:37`.\n\n### Документация и release-ledger\n\nЗапись ledger по схеме и категории `infra` совпадает с соседними записями цикла (например, `1828.json`). Обоснование верное: зависимость ставится только в тестовом харнессе. Записи CHANGELOG на двух языках согласованы, как требует правило проекта.\n\nОснование: `docs/release-ledger/v2.1.3/1890.json`, `docs/release-ledger/v2.1.3/1828.json`, `docs/CHANGELOG.md:5`, `docs/CHANGELOG.ru.md:11`.\n\n### Проверяемость факта о версии\n\nЧтением репозитория не проверить, что `habluetooth==6.26.5` — версия из манифеста bluetooth HA 2026.8.3 и что в более новых релизах удалён `recover_adapter`. Это внешние данные, и в снимке задачи нет ссылки на них или результата прогона после исправления. Неверная версия проявилась бы сразу как красный бэкенд-набор или ошибка резолвера pip, а не скрытой поломкой продукта. Поэтому риск ограничен инфраструктурой и не блокирует бету.\n\nОснование: В issue #1890 нет разделов «Исправление»/«Проверки» с прогоном. Комментарий в `tests_backend/requirements.txt:38-39` — единственное обоснование версии.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Указать в комментарии к пину точный источник версии, по аналогии с фронтендом: путь `homeassistant/components/bluetooth/manifest.json` тега 2026.8.3. Тогда при подъёме HA версию будет проще обновить, а не угадывать. Цена — одна строка комментария.\n- Добавить в `test/backend-pins.test.mjs` ожидание `habluetooth: '6.26.5'` рядом с `EXPECTED`, чтобы при смене `homeassistant==` тест напоминал обновить и этот пин (как сейчас для фронтенда). Польза — согласованность пинов из одного источника поддерживается механически. Цена — ещё одно значение, которое нужно обновлять при подъёме HA. Необязательно: без этого бэкенд-набор и так покраснеет при несовместимости.\n- Приложить к задаче фактический результат: зелёный адресный гард `integrity_cache_invalidates_changed_signature_and_rejects_mid_read_change` и красный под мутантом `asset-integrity-post-read-signature-ignored` после чистой установки. Подойдёт и ссылка на успешный фоновый прогон части 5/7. В снимке такого доказательства нет.\n\n## Границы анализа\n\nРазобрана только задача #1890 из `batch.pending` (коммит `a073adc32d` от родителя `f7a089afe9`). Задачи из `batch.reused` повторно не рассматривались. Прочитаны: `tests_backend/requirements.txt` целиком, `test/backend-pins.test.mjs`, нужные записи `scripts/mutation-registry.mjs`, заголовок `tests_backend/test_decor_assets.py`, вызовы установки зависимостей в workflow и каталоге process-next, а также соседняя запись ledger. Тесты, pip, сборку и Validate не запускал. Внешние факты — версия habluetooth в манифесте HA 2026.8.3 и удаление `recover_adapter` — не проверены, источников в снимке нет. Результата S6 или фонового прогона после исправления в материале нет: отсутствие доказательства не засчитано как успех, но и не считается дефектом, потому что изменение ограничено тестовой инфраструктурой.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: c2c5542ada1de9ed2399acaf60001211bcfd0086 → c68ef864a26540fd3e40bce3cbcdec67baa03fe2\n\n## Переданный контекст исполнителя\n\nЗамороженные требования и контекст исполнителей переданы отдельно для каждой задачи пакета.\n\nПроверены задачи: #1890.\n\nКоммиты: a073adc32d2db863b940594cd04154aff4e47f66.\n\nРанее принятое ревью сохранено для задач: #1819, #1821, #1822, #1823, #1824, #1827, #1828, #1829, #1857, #1866, #1867, #1869, #1871, #1872, #1879, #1884, #1885, #1886.\n\n</details>\n",
+        "createdAt": "2026-12-21T19:53:20.324Z",
+        "artifactId": 17475165200,
+        "runId": 50884662263,
+        "runAttempt": 1,
+        "completedAt": "2026-12-21T19:53:25Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50884662263"
+      }
     }
   }
 }
