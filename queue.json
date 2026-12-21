@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49435,
+  "revision": 49436,
   "nextTicket": 1142,
   "nextFence": 1142,
   "tasks": {
@@ -6381,12 +6381,14 @@
       "status": "S6-in-progress",
       "readyAt": 1797875055183,
       "reviewEntry": 4,
-      "patchId": "5b9bccb21a7bbd562d45cff19f98e36e8e1c7cd9",
+      "patchId": "e385612b2ec894eae45c3068e394f85656199054",
       "changedFiles": [
         "custom_components/houseplan/core/led_strips.py",
         "custom_components/houseplan/core/marker_height.py",
         "custom_components/houseplan/support_config_projection.py",
         "custom_components/houseplan/support_wire_schema.py",
+        "demo/golden/baselines/baselines-index.json",
+        "demo/golden/baselines/iso-led-strip-dark.png",
         "demo/smoke_led_strip_3d.mjs",
         "demo/smoke_plan_3d_gpu.mjs",
         "demo/smoke_plan_3d_marker_height.mjs",
@@ -6402,6 +6404,7 @@
         "src/editors/properties/patch.ts",
         "src/editors/properties/strings.ts",
         "src/houseplan-card.ts",
+        "src/houseplan-editor-runtime.ts",
         "src/i18n/led/de.json",
         "src/i18n/led/en.json",
         "src/i18n/led/fr.json",
@@ -9190,10 +9193,11 @@
     "token": "1141:finish:24027f01-8fb1-43d3-b1c3-f6076ed90f22:finish:1:admit",
     "fence": 1141,
     "materialSha": "6b6b9e0be5e95dc5e9b8ea3b488d79eb69fef23d",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "f087976e135e649c9cda0db5f13feac60241d07b",
+    "phase": "testing",
     "admittedAt": 1797875060191,
-    "expiresAt": 1797875360191
+    "expiresAt": 1797875367297,
+    "patchId": "e385612b2ec894eae45c3068e394f85656199054"
   },
   "events": {
     "github:50833707153:1:label:spec-request": {
@@ -9410,6 +9414,10 @@
     },
     "github:50858773031:1:completions:metadata:ddf29b53-be7c-4461-b515-5413cc0333ae:task-notice:1838::": {
       "digest": "b0bb25fb3da2ded822273c6f91f6d6182317d46df5b3ddf0d650ae7143b764a0",
+      "issue": 1838
+    },
+    "finish:24027f01-8fb1-43d3-b1c3-f6076ed90f22:finish:2:synchronized": {
+      "digest": "13ffc48845d820162a3dd01698366bce6dad5135457ec385a799da78b3a3cbb4",
       "issue": 1838
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
