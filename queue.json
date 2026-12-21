@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49143,
+  "revision": 49144,
   "nextTicket": 1136,
   "nextFence": 1135,
   "tasks": {
@@ -8302,7 +8302,7 @@
       "ownerDecision": null,
       "ticket": 1134,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797868809404,
       "reviewEntry": 2,
       "patchId": "3ddada9e9326d0e184cbfaed656e6ebcc499c9d6",
@@ -8326,6 +8326,16 @@
         "at": 1797868664652,
         "entry": 1,
         "eventId": "finish:d48b9bba-4247-4a9c-b6bb-47ef7f2b6414:finish:3:return:return:1895"
+      },
+      "s6": {
+        "id": "20261221T161706028-a1006132",
+        "requestId": "s6:1895:58b6aa9c898eba788a7e411058b80b08",
+        "runId": 50843755776,
+        "materialSha": "e603e7c44d23c2318248536e9c2b2d34e8e16a96",
+        "status": "passed",
+        "finishedAt": "2026-12-21T16:21:43.479Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50843755776",
+        "execution": "github"
       }
     }
   },
@@ -9284,9 +9294,9 @@
     "fence": 1134,
     "materialSha": "e603e7c44d23c2318248536e9c2b2d34e8e16a96",
     "expectedBase": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797869715461,
-    "expiresAt": 1797870361924,
+    "expiresAt": 1797873717081,
     "patchId": "3ddada9e9326d0e184cbfaed656e6ebcc499c9d6"
   },
   "events": {
@@ -9981,6 +9991,35 @@
         "materialSha": "e603e7c44d23c2318248536e9c2b2d34e8e16a96",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:7167d721-ae13-44f3-a21b-2d50521f879e:finish:2:s6-complete": {
+      "digest": "65940383de422b12fbc563368c91ee7d4c4905ebd16839ec2e11b8f01e8f51f0",
+      "issue": 1895,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1895,
+        "at": 1797870117081,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "e603e7c44d23c2318248536e9c2b2d34e8e16a96",
+        "phase": "review",
+        "evidence": {
+          "id": "20261221T161706028-a1006132",
+          "requestId": "s6:1895:58b6aa9c898eba788a7e411058b80b08",
+          "runId": 50843755776,
+          "materialSha": "e603e7c44d23c2318248536e9c2b2d34e8e16a96",
+          "status": "passed",
+          "finishedAt": "2026-12-21T16:21:43.479Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50843755776",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "- На синтетическом плане воспроизведён исходный отказ `_saveOpening`: у старого окна нет host, его проём пересекает стык двух прямых участков стены, Save без изменений выдаёт `toast.opening_no_wall`.\n- Диалог модели 11 теперь проверяет полный непрерывный участок по существующим метаданным графа. Существующая точная привязка сохраняется, если подходит. Устаревшая привязка восстанавливается лишь при одном подходящем участке, с точным параметром на сегменте, содержащем центр. Граф стен не меняется. При отказе диалог остаётся открытым, текст предлагает уменьшить ширину или пересоздать проём на прямом участке.\n- Подтверждено на Windows четырьмя сценариями через реальный обработчик сохранения и графовый commit: восстановление на стыке без сдвига, сохранение точного host при изменении высоты подоконника, отказ у угла и на границе толщин. Регрессия, соседние проверки continuity/host и i18n прошли, **49/49 тестов**. Для штатного S6 переданы также браузерные сценарии редактирования окна. Экспорт исходного плана пользователя отсутствует. Серверный формат и проверка перекрытий не менялись.\n\nПервый [прогон S6](https://github.com/Matysh/houseplan-card/actions/runs/50838680032) завершил весь набор. Единственный отказ — `test/config-lifecycle.test.mjs`: два новых комментария попали в текстовый инвентарь веток совместимости. Комментарии уточнены без изменения исполняемого кода, адресная проверка прошла 6/6. Сборка, регрессия и браузерные шаги первого прогона прошли.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
