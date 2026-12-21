@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50227,
+  "revision": 50228,
   "nextTicket": 1155,
   "nextFence": 1155,
   "tasks": {
@@ -8379,14 +8379,24 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1909-zigbee-led-spatial-anchor",
-      "materialSha": "da5efb9f59ca4ec08208708ebd79b9ff61f3d4a2",
+      "materialSha": "690a84d3609d21236f8f53b9aba5be71ba86882e",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1154,
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797893626031,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "837239d3480f9b18695cc66095873c33f7f0ba98",
+      "changedFiles": [
+        "demo/smoke_zigbee_3d_rotation.mjs",
+        "demo/smoke_zigbee_led_topology.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/release-ledger/v2.1.3/1909.json",
+        "src/plan-3d-host.ts",
+        "src/plan-3d-world.ts"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -9340,15 +9350,20 @@
     "worker": "github-coordinator",
     "token": "1154:github:50919844935:1:tick:2:admit",
     "fence": 1154,
-    "materialSha": "da5efb9f59ca4ec08208708ebd79b9ff61f3d4a2",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "690a84d3609d21236f8f53b9aba5be71ba86882e",
+    "expectedBase": "eae03daaad7c88b071e759455885a88ff499eba7",
+    "phase": "testing",
     "admittedAt": 1797893886627,
-    "expiresAt": 1797894186627
+    "expiresAt": 1797894264603,
+    "patchId": "837239d3480f9b18695cc66095873c33f7f0ba98"
   },
   "events": {
     "github:50919844935:1:completions:message:a3c6ddcafe9b29d59adb8b749ad492ae8abd3702d95f93f04adc2fcf4acd7d6b": {
       "digest": "67873eb7c4a217dfd2ec7a67994c4f2d428abcfb5e7da7ffc3ba2f6552d646d4",
+      "issue": 1909
+    },
+    "finish:cf9431b2-2904-4503-8110-9d357217ef9a:finish:1:synchronized": {
+      "digest": "679354168c64d7ff666a848f550dbb38a750eb23e4319d9ef06f00f92be22c70",
       "issue": 1909
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
