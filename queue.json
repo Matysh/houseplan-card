@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50394,
+  "revision": 50395,
   "nextTicket": 1159,
   "nextFence": 1158,
   "tasks": {
@@ -8412,7 +8412,14 @@
       },
       "automationError": "automation-error",
       "automationSince": 1797895339074,
-      "automationDetail": "S6 needs its successful selected set; documentation has no runs"
+      "automationDetail": "S6 needs its successful selected set; documentation has no runs",
+      "reviewRetry": {
+        "requestId": "review:1907:1:8bdbcd0e06b35c513729ee4d8910423be3aeb024:436ef3960ea3674fd91c78a0037529c7878c8710",
+        "eventId": "github:50924232940:1:tick:0:review-retry",
+        "at": 1797895348857,
+        "runId": null,
+        "runAttempt": null
+      }
     },
     "1909": {
       "issue": 1909,
@@ -9504,6 +9511,10 @@
     },
     "finish:37f416f0-4c95-41ec-89ff-dd1f86a70a0e:finish:2:automation-pending": {
       "digest": "fec15652f169f6669d8c1db9b849275a967faf2a47e9ac8ba8f31f1637c91936",
+      "issue": 1907
+    },
+    "github:50924232940:1:tick:0:review-retry": {
+      "digest": "2ff82963324bcf69c17b965d0fc3fa4f6ea2746c32aed0591b624110ecbe4ce9",
       "issue": 1907
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
