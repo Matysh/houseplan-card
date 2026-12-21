@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49116,
+  "revision": 49117,
   "nextTicket": 1135,
   "nextFence": 1134,
   "tasks": {
@@ -3330,8 +3330,7 @@
         "comment": true,
         "status": "pending",
         "errors": {
-          "milestone": "Issue already belongs to another milestone; keep it until the owner resolves the conflict",
-          "issue": "GitHub GET failed (503)"
+          "milestone": "Issue already belongs to another milestone; keep it until the owner resolves the conflict"
         },
         "labelsFrom": "S7-code-review",
         "removedToRelease": false,
