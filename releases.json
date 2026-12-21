@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2707,
+  "revision": 2708,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -797592,7 +797592,7 @@
       },
       "completion": {
         "issues": {
-          "status": "pending",
+          "status": "running",
           "eligible": [
             1867,
             1869,
@@ -797660,21 +797660,8 @@
             1886,
             1887,
             1888,
-            1889
-          ],
-          "errors": [
-            {
-              "issue": 1869,
-              "reason": "GitHub PUT failed (502)"
-            },
-            {
-              "issue": 1874,
-              "reason": "GitHub PUT failed (502)"
-            },
-            {
-              "issue": 1884,
-              "reason": "GitHub PUT failed (502)"
-            }
+            1889,
+            1884
           ]
         },
         "retire-beta": {
@@ -805663,7 +805650,8 @@
     "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:completion:592848bb-8182-44ae-8826-6a11b629132c": "b12fe3f0d4b25963f6100935a859a561404c4a84ac965aacefecf03f2bfc0bbe",
     "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:completion:6d20e81a-b4c9-48a2-919a-aad5d484e83f": "9485e329c572cd17b1e6ca6fe26e568aa64632383d49db6928c4ae3e809d4a32",
     "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:completion:57025789-1ba1-4062-9d2c-d4d4bbf4328a": "2815145bb99cdb27c130a5a8be885a963197687624916b4d4130849a540c0e8d",
-    "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:completion:8c1dd97f-3eef-4d9a-b3b3-7497f982cc5d": "066010690c2109247c2c901b0578126b1e51ff5fb65899af86025b445af7ab5f"
+    "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:completion:8c1dd97f-3eef-4d9a-b3b3-7497f982cc5d": "066010690c2109247c2c901b0578126b1e51ff5fb65899af86025b445af7ab5f",
+    "release:5839d905-96b9-4f98-897c-6e6059e2d9de:completion:ad8f98ad-4527-4997-a28f-dc8cd5af4d4e": "a4dd023e480292cbcf7c8b55199af3aee1b5604bedc0a9c283587c6421bebebb"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
