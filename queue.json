@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49199,
+  "revision": 49200,
   "nextTicket": 1136,
   "nextFence": 1136,
   "tasks": {
@@ -6416,7 +6416,7 @@
       "ownerDecision": null,
       "ticket": 1135,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797869600923,
       "reviewEntry": 2,
       "patchId": "349fb8ee10b3a6d59a5b591399547ad960b9e50d",
@@ -6447,20 +6447,16 @@
         "tests_backend/test_validation.py"
       ],
       "s6": {
-        "id": "20261221T155843631-dcdc891f",
+        "id": "20261221T163310261-b2b0def8",
         "name": "Тесты для задачи #1839 (перед ревью)",
-        "reportPath": "/home/sergey/hp-1839-stairs-opening/.git/process-next/runs/20261221T155843631-dcdc891f/report.json",
-        "materialSha": "812a3582d3fe9162fc2f5fad24aa50ef5ac93cd2",
+        "reportPath": "/home/sergey/hp-1839-stairs-opening/.git/process-next/runs/20261221T163310261-b2b0def8/report.json",
+        "materialSha": "be2d8b4e615a9dc39be1eab31738441dc5bdb49a",
         "status": "passed",
-        "finishedAt": "2026-12-21T16:01:05.974Z",
+        "finishedAt": "2026-12-21T16:35:24.031Z",
         "execution": "wsl",
         "failures": []
       },
       "reviewRound": 1,
-      "reviewCorrection": {
-        "requestId": "review:1839:1:2914da37791923edfc014c904f8854e1020b02a9:67fb80f799293e54c7e3ff30f47e1bc516f9c477",
-        "at": 1797869329909
-      },
       "notice": {
         "key": "1:review-findings",
         "reason": "review-findings",
@@ -9246,9 +9242,9 @@
     "fence": 1135,
     "materialSha": "be2d8b4e615a9dc39be1eab31738441dc5bdb49a",
     "expectedBase": "e603e7c44d23c2318248536e9c2b2d34e8e16a96",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797870610671,
-    "expiresAt": 1797871211499,
+    "expiresAt": 1797874525297,
     "patchId": "349fb8ee10b3a6d59a5b591399547ad960b9e50d"
   },
   "events": {
@@ -9850,6 +9846,35 @@
         "track": "show",
         "layer": "product",
         "materialSha": "e603e7c44d23c2318248536e9c2b2d34e8e16a96"
+      }
+    },
+    "finish:b6c0f3c2-1e24-4cca-95bd-712ec133c3cb:finish:3:s6-complete": {
+      "digest": "0d9866189b2ff4bd3496cf65e1bbe40482f08f02053b1dc55adce776275985e3",
+      "issue": 1839,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1839,
+        "at": 1797870925297,
+        "entry": 2,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "be2d8b4e615a9dc39be1eab31738441dc5bdb49a",
+        "phase": "review",
+        "evidence": {
+          "id": "20261221T163310261-b2b0def8",
+          "name": "Тесты для задачи #1839 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1839-stairs-opening/.git/process-next/runs/20261221T163310261-b2b0def8/report.json",
+          "materialSha": "be2d8b4e615a9dc39be1eab31738441dc5bdb49a",
+          "status": "passed",
+          "finishedAt": "2026-12-21T16:35:24.031Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": true,
+        "reviewChanges": "Замечания S4: короткий вырез с перилами → явно задан предел надпольной части и добавлен AC4; риск потери скрытой настройки → сервер проверяет только абсолютный диапазон, эффективный размер не переписывает сохранённый. Описаны стык и край здания, неизменность старых проёмов, plan-only экспорт и кэш. UI Lab остаётся визуальным эталоном. #1839 реализует общий край перекрытия, который затем использует #1838.\n\nКод-ревью, раунд 1: открытое сечение под тонкой губой → добавлена обращённая внутрь декоративная грань от губы до последней видимой проступи, не добавляющая физическую стену для света. Выступающие поручни → все видимые балки отсекаются по той же плоскости независимо от высоты. Лучи по видимому сечению на трёх длинах (60, 183,3 и 300 см) и все вершины перил на коротком/длинном вырезе с четырьмя поворотами проверяются тестами. Поле в обеих формах показывает эффективную длину и использует строгий числовой разбор, ресайз без правки поля не переписывает сохранённое число. Документация вынесена в отдельный раздел.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
