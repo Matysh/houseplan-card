@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50335,
+  "revision": 50336,
   "nextTicket": 1159,
   "nextFence": 1157,
   "tasks": {
@@ -8428,148 +8428,26 @@
     },
     "1909": {
       "issue": 1909,
+      "branch": "codex/1909-zigbee-led-spatial-anchor",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1909-zigbee-led-spatial-anchor",
-      "materialSha": "436ef3960ea3674fd91c78a0037529c7878c8710",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1156,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797894352199,
-      "reviewEntry": 2,
-      "patchId": "7e9d55ee2f87045daf7674a2a462b365039be922",
-      "changedFiles": [
-        "demo/smoke_zigbee_3d_rotation.mjs",
-        "demo/smoke_zigbee_led_topology.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.1.3/1909.json",
-        "src/plan-3d-host.ts",
-        "src/plan-3d-world.ts"
-      ],
-      "notice": {
-        "key": "1:checks-failed",
-        "reason": "checks-failed",
-        "status": "delivered",
-        "fromStatus": "S6-in-progress",
-        "at": 1797894108230,
-        "entry": 1,
-        "detail": "Браузер: zigbee led topology: failed",
-        "eventId": "finish:cf9431b2-2904-4503-8110-9d357217ef9a:finish:2:return:return:1909"
-      },
-      "s6": {
-        "id": "20261221T231214154-fc37b306",
-        "name": "Тесты для задачи #1909 (перед ревью)",
-        "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T231214154-fc37b306/report.json",
-        "materialSha": "436ef3960ea3674fd91c78a0037529c7878c8710",
-        "status": "passed",
-        "finishedAt": "2026-12-21T23:13:27.249Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": null,
+      "status": "S8-merged",
+      "expectedBase": "cad161410e7a605526b4c315658e8eca0aa203e7",
+      "mergedSha": "436ef3960ea3674fd91c78a0037529c7878c8710",
+      "mergedAt": 1797895081385,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1909:2:7e9d55ee2f87045daf7674a2a462b365039be922:cad161410e7a605526b4c315658e8eca0aa203e7",
-      "reviewMaterial": {
-        "materialSha": "436ef3960ea3674fd91c78a0037529c7878c8710",
-        "expectedBase": "cad161410e7a605526b4c315658e8eca0aa203e7",
-        "patchId": "7e9d55ee2f87045daf7674a2a462b365039be922"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "review": {
-        "version": 1,
-        "issue": 1909,
-        "requestId": "review:1909:2:7e9d55ee2f87045daf7674a2a462b365039be922:cad161410e7a605526b4c315658e8eca0aa203e7",
-        "kind": "code",
-        "base": "cad161410e7a605526b4c315658e8eca0aa203e7",
-        "materialSha": "436ef3960ea3674fd91c78a0037529c7878c8710",
-        "patchId": "7e9d55ee2f87045daf7674a2a462b365039be922",
-        "workflowRunId": 50922794508,
-        "workflowRunAttempt": 1,
-        "materialDigest": "aef2fc5726880dedcf2a44a225a9098a4c69521c15ffbeed2581a43aa4c1932e",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Исправление решает задачу правильно, принимаю. Конец маршрута Zigbee у LED-ленты теперь считается по той же трёхмерной оси, по которой строится трубка: берётся середина её 3D-длины, а не точка горизонтальной середины на высоте первого узла. Стрелка начинается с верха трубки над этой точкой. Экранный якорь, по которому наводится указатель и позиционируется подсказка, проецирует саму ось, а не верхнюю кромку. Для плоской ленты старое поведение сохранилось без изменений. Блокеров нет. Набор S6 «Тесты для задачи #1909 (перед ревью)» на этом SHA прошёл. По словам исполнителя, на исходном коде beta.4 есть детерминированный RED. Сам я тесты не запускал.",
-          "understanding": "Проблема: в #1838 у LED-ленты появились узлы на разной высоте (`levels`), и трубка строится по трёхмерной оси. При этом `Plan3dHost.zigbeeAnchor` искал середину по `ribbon.path.points` с горизонтальной длиной и задавал ей `y = ribbon.height`, а это `levels[0] + tubeDiameter/2`, то есть верх трубки у первого узла (`led-strip-runtime.ts:318-319`). На ленте 60/120/100 см стрелка начиналась в воздухе или внутри геометрии, а `screenRouteAnchor` указывал на точку, которая проецировалась мимо трубки. Отсюда ненадёжное попадание в WebGL pick и зависание smoke при смене владельца под неподвижной мышью.\n\nПосле исправления из `ledTube` вынесена функция `plan3dLedTubeAxis(ribbon, top)` (`plan-3d-world.ts:357-371`): она строит дедуплицированную ось, включая снятие замыкающего дубля у замкнутого контура. Эту ось используют и `ledTube`, и `zigbeeAnchor` (`plan-3d-host.ts:974-998`). Середина берётся по 3D-длине сегментов, условие замкнутости `closed && axis.length > 2` совпадает с `ledTube`. Параметр `ribbonTop` разделяет потребителей. Стрелки получают `point.y += width/2` (вызов `present` по умолчанию, `plan-3d-host.ts:1031`), а `Plan3dZigbeeRoutes` дополнительно поднимает их на `shaftRadius` (`plan-3d-zigbee.ts:71`). `screenRouteAnchor` передаёт `false` и проецирует центр оси. Его используют позиционирование endpoint/подсказки в `hp-zigbee-topology-overlay.ts:583` (через `houseplan-card.ts:7680`), golden и smoke.\n\nРазобранные пути: построение ribbon в `led-strip-runtime.ts` (`levels` есть всегда, `width === depth`), `updateRibbons` → `ledTube`, `zigbeeAnchor` → `Plan3dZigbeeRoutes.present`, включая цель-точку экрана, где высота берётся у origin (`plan-3d-zigbee.ts:63-64`), `screenRouteAnchor` → overlay `_position`, а также вызовы `screenRouteAnchor` в golden `zigbee-led.mjs` и `smoke_device_battery_zigbee.mjs`.",
-          "analysis": [
-            {
-              "topic": "Единый источник геометрии оси",
-              "assessment": "Это главное достоинство решения, его стоит сохранить. Раньше трубку и якорь маршрута считали два независимых алгоритма, и регрессия появилась ровно из-за их расхождения. Теперь у них общая функция с одинаковыми дедупликацией и правилом замкнутости, поэтому якорь не может съехать с трубки при будущих изменениях её оси. Вертикальные участки (одинаковые x/z, разная высота) теперь тоже учитываются в длине, что физически верно: раньше их горизонтальная длина была нулевой.",
-              "evidence": "`plan-3d-world.ts:357-382`: `ledTube` вызывает `plan3dLedTubeAxis` и сохраняет прежнее `closed = ribbon.path.closed && count > 2`. `plan-3d-host.ts:979-985`: та же ось и то же правило замкнутости, длина считается через `a.distanceTo(b)`."
-            },
-            {
-              "topic": "Плоская лента: обратная совместимость",
-              "assessment": "В продуктовом пути ribbon всегда приходит с `levels` и `width === depth`. Поэтому у плоской ленты ось лежит на высоте `levels[0]`, а точка стрелки на `levels[0] + width/2 = ribbon.height`, как и до правки. Экранный якорь сместился с верхней кромки на центр трубки (на радиус трубки в мире, это несколько пикселей). Так и задумано, ТЗ требует отдельный центр для попадания. По данным S6, снимок `zigbee-led-iso-dark` побайтно совпал с beta.4.",
-              "evidence": "`led-strip-runtime.ts:318-319` (`width:tubeDiameter, depth:tubeDiameter, height:axis.levels[0]+tubeDiameter/2`); запасная формула `top - depth + radius` в `plan-3d-world.ts:365`; комментарий исполнителя в issue о побайтном совпадении PNG."
-            },
-            {
-              "topic": "Разделение «центр для попадания / верх для стрелки»",
-              "assessment": "Флаг `ribbonTop` прост и соответствует формулировке ТЗ. Значение по умолчанию `true` используется только в `presentZigbeeRoutes`, а единственный внешний экранный путь явно передаёт `false`. Подъём стрелки вертикальный, на `width/2`. На наклонном участке вертикальная полутолщина трубки равна `r/cosθ`, поэтому основание стрелки при большом уклоне слегка уходит в трубку, а на вертикальном участке начинается внутри неё. На практике это незаметно: стрелка просто выходит из поверхности трубки. ТЗ запрещает менять геометрию стрелок и трубки, так что текущий компромисс приемлем.",
-              "evidence": "`plan-3d-host.ts:990-992, 1012, 1031`; `plan-3d-zigbee.ts:68-72`."
-            },
-            {
-              "topic": "Тестовые свидетельства",
-              "assessment": "`smoke_zigbee_3d_rotation` теперь использует ленту 60/120/100. Ожидаемый источник в нём считается напрямую из `anchors`/`levels` по 3D-длине. Есть проверка, что фикстура действительно наклонная, и проверка, что результат отличается от высоты первого узла больше чем на 30, поэтому старый код на этой фикстуре не пройдёт. Формула в тесте повторяет алгоритм продукта, но для трёхточечной фикстуры это и есть физическое определение середины, так что такое свидетельство годится. В `smoke_zigbee_led_topology` наведение в iso теперь ищет пиксель с настоящим WebGL pick около `screenRouteAnchor`, а не DOM-обводку `.led-hit`. Это точнее отражает реальный путь наведения в 3D (`_zigbeeNative.pick` → `pickPaintedDevice`). Планарный свидетель явно отказывается работать на наклонной ленте, чтобы его не применяли к чужому случаю.",
-              "evidence": "`demo/smoke_zigbee_3d_rotation.mjs:109-147, 179-191`; `demo/smoke_zigbee_led_topology.mjs:75-95, 259-269`; квитанция S6 `20261221T231214154-fc37b306`, статус passed, `materialSha` совпадает с head."
-            },
-            {
-              "topic": "Затраты и жизненный цикл",
-              "assessment": "`zigbeeAnchor` при каждом вызове заново строит ось: несколько `Vector3` на ленту. Вызывается только при показе маршрутов и при позиционировании overlay, по нескольку раз на endpoint. Это пренебрежимо мало и не требует кэша. Состояние нигде не хранится, так что после смены presentation устаревших данных не остаётся.",
-              "evidence": "`plan-3d-host.ts:974-998`, `1018-1033`; `hp-zigbee-topology-overlay.ts:578-599, 620-622`."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сам ничего не запускал: ни сборку, ни smoke, ни golden. Опирался на квитанцию S6 `20261221T231214154-fc37b306` (passed на `436ef396…`) и на описание RED/GREEN и побайтного совпадения PNG из комментария исполнителя; сам это не перепроверял. По исходникам изучены `plan-3d-world.ts` (`plan3dLedTubeAxis`, `ledTube`, `updateRibbons`), `plan-3d-host.ts` (`zigbeeAnchor`, `screenRouteAnchor`, `presentZigbeeRoutes`), `plan-3d-zigbee.ts`, построение ribbon в `led-strip-runtime.ts`, позиционирование в overlay, а также вызовы `screenRouteAnchor` в golden и smoke. Внутренности `stripAxis` (вставку промежуточных точек на переходах граней) подробно не разбирал: изменение использует её результат так же, как трубка, поэтому от неё не зависит. Контекст исполнителя для ревью не предоставлен."
-        },
-        "usage": {
-          "input_tokens": 28,
-          "cache_creation_input_tokens": 49961,
-          "cache_read_input_tokens": 362462,
-          "output_tokens": 9306,
-          "output_tokens_details": {
-            "thinking_tokens": 3399
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 49961,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИсправление решает задачу правильно, принимаю. Конец маршрута Zigbee у LED-ленты теперь считается по той же трёхмерной оси, по которой строится трубка: берётся середина её 3D-длины, а не точка горизонтальной середины на высоте первого узла. Стрелка начинается с верха трубки над этой точкой. Экранный якорь, по которому наводится указатель и позиционируется подсказка, проецирует саму ось, а не верхнюю кромку. Для плоской ленты старое поведение сохранилось без изменений. Блокеров нет. Набор S6 «Тесты для задачи #1909 (перед ревью)» на этом SHA прошёл. По словам исполнителя, на исходном коде beta.4 есть детерминированный RED. Сам я тесты не запускал.\n\n## Понимание решения\n\nПроблема: в #1838 у LED-ленты появились узлы на разной высоте (`levels`), и трубка строится по трёхмерной оси. При этом `Plan3dHost.zigbeeAnchor` искал середину по `ribbon.path.points` с горизонтальной длиной и задавал ей `y = ribbon.height`, а это `levels[0] + tubeDiameter/2`, то есть верх трубки у первого узла (`led-strip-runtime.ts:318-319`). На ленте 60/120/100 см стрелка начиналась в воздухе или внутри геометрии, а `screenRouteAnchor` указывал на точку, которая проецировалась мимо трубки. Отсюда ненадёжное попадание в WebGL pick и зависание smoke при смене владельца под неподвижной мышью.\n\nПосле исправления из `ledTube` вынесена функция `plan3dLedTubeAxis(ribbon, top)` (`plan-3d-world.ts:357-371`): она строит дедуплицированную ось, включая снятие замыкающего дубля у замкнутого контура. Эту ось используют и `ledTube`, и `zigbeeAnchor` (`plan-3d-host.ts:974-998`). Середина берётся по 3D-длине сегментов, условие замкнутости `closed && axis.length > 2` совпадает с `ledTube`. Параметр `ribbonTop` разделяет потребителей. Стрелки получают `point.y += width/2` (вызов `present` по умолчанию, `plan-3d-host.ts:1031`), а `Plan3dZigbeeRoutes` дополнительно поднимает их на `shaftRadius` (`plan-3d-zigbee.ts:71`). `screenRouteAnchor` передаёт `false` и проецирует центр оси. Его используют позиционирование endpoint/подсказки в `hp-zigbee-topology-overlay.ts:583` (через `houseplan-card.ts:7680`), golden и smoke.\n\nРазобранные пути: построение ribbon в `led-strip-runtime.ts` (`levels` есть всегда, `width === depth`), `updateRibbons` → `ledTube`, `zigbeeAnchor` → `Plan3dZigbeeRoutes.present`, включая цель-точку экрана, где высота берётся у origin (`plan-3d-zigbee.ts:63-64`), `screenRouteAnchor` → overlay `_position`, а также вызовы `screenRouteAnchor` в golden `zigbee-led.mjs` и `smoke_device_battery_zigbee.mjs`.\n\n## Разбор решения\n\n### Единый источник геометрии оси\n\nЭто главное достоинство решения, его стоит сохранить. Раньше трубку и якорь маршрута считали два независимых алгоритма, и регрессия появилась ровно из-за их расхождения. Теперь у них общая функция с одинаковыми дедупликацией и правилом замкнутости, поэтому якорь не может съехать с трубки при будущих изменениях её оси. Вертикальные участки (одинаковые x/z, разная высота) теперь тоже учитываются в длине, что физически верно: раньше их горизонтальная длина была нулевой.\n\nОснование: `plan-3d-world.ts:357-382`: `ledTube` вызывает `plan3dLedTubeAxis` и сохраняет прежнее `closed = ribbon.path.closed && count > 2`. `plan-3d-host.ts:979-985`: та же ось и то же правило замкнутости, длина считается через `a.distanceTo(b)`.\n\n### Плоская лента: обратная совместимость\n\nВ продуктовом пути ribbon всегда приходит с `levels` и `width === depth`. Поэтому у плоской ленты ось лежит на высоте `levels[0]`, а точка стрелки на `levels[0] + width/2 = ribbon.height`, как и до правки. Экранный якорь сместился с верхней кромки на центр трубки (на радиус трубки в мире, это несколько пикселей). Так и задумано, ТЗ требует отдельный центр для попадания. По данным S6, снимок `zigbee-led-iso-dark` побайтно совпал с beta.4.\n\nОснование: `led-strip-runtime.ts:318-319` (`width:tubeDiameter, depth:tubeDiameter, height:axis.levels[0]+tubeDiameter/2`); запасная формула `top - depth + radius` в `plan-3d-world.ts:365`; комментарий исполнителя в issue о побайтном совпадении PNG.\n\n### Разделение «центр для попадания / верх для стрелки»\n\nФлаг `ribbonTop` прост и соответствует формулировке ТЗ. Значение по умолчанию `true` используется только в `presentZigbeeRoutes`, а единственный внешний экранный путь явно передаёт `false`. Подъём стрелки вертикальный, на `width/2`. На наклонном участке вертикальная полутолщина трубки равна `r/cosθ`, поэтому основание стрелки при большом уклоне слегка уходит в трубку, а на вертикальном участке начинается внутри неё. На практике это незаметно: стрелка просто выходит из поверхности трубки. ТЗ запрещает менять геометрию стрелок и трубки, так что текущий компромисс приемлем.\n\nОснование: `plan-3d-host.ts:990-992, 1012, 1031`; `plan-3d-zigbee.ts:68-72`.\n\n### Тестовые свидетельства\n\n`smoke_zigbee_3d_rotation` теперь использует ленту 60/120/100. Ожидаемый источник в нём считается напрямую из `anchors`/`levels` по 3D-длине. Есть проверка, что фикстура действительно наклонная, и проверка, что результат отличается от высоты первого узла больше чем на 30, поэтому старый код на этой фикстуре не пройдёт. Формула в тесте повторяет алгоритм продукта, но для трёхточечной фикстуры это и есть физическое определение середины, так что такое свидетельство годится. В `smoke_zigbee_led_topology` наведение в iso теперь ищет пиксель с настоящим WebGL pick около `screenRouteAnchor`, а не DOM-обводку `.led-hit`. Это точнее отражает реальный путь наведения в 3D (`_zigbeeNative.pick` → `pickPaintedDevice`). Планарный свидетель явно отказывается работать на наклонной ленте, чтобы его не применяли к чужому случаю.\n\nОснование: `demo/smoke_zigbee_3d_rotation.mjs:109-147, 179-191`; `demo/smoke_zigbee_led_topology.mjs:75-95, 259-269`; квитанция S6 `20261221T231214154-fc37b306`, статус passed, `materialSha` совпадает с head.\n\n### Затраты и жизненный цикл\n\n`zigbeeAnchor` при каждом вызове заново строит ось: несколько `Vector3` на ленту. Вызывается только при показе маршрутов и при позиционировании overlay, по нескольку раз на endpoint. Это пренебрежимо мало и не требует кэша. Состояние нигде не хранится, так что после смены presentation устаревших данных не остаётся.\n\nОснование: `plan-3d-host.ts:974-998`, `1018-1033`; `hp-zigbee-topology-overlay.ts:578-599, 620-622`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСам ничего не запускал: ни сборку, ни smoke, ни golden. Опирался на квитанцию S6 `20261221T231214154-fc37b306` (passed на `436ef396…`) и на описание RED/GREEN и побайтного совпадения PNG из комментария исполнителя; сам это не перепроверял. По исходникам изучены `plan-3d-world.ts` (`plan3dLedTubeAxis`, `ledTube`, `updateRibbons`), `plan-3d-host.ts` (`zigbeeAnchor`, `screenRouteAnchor`, `presentZigbeeRoutes`), `plan-3d-zigbee.ts`, построение ribbon в `led-strip-runtime.ts`, позиционирование в overlay, а также вызовы `screenRouteAnchor` в golden и smoke. Внутренности `stripAxis` (вставку промежуточных точек на переходах граней) подробно не разбирал: изменение использует её результат так же, как трубка, поэтому от неё не зависит. Контекст исполнителя для ревью не предоставлен.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: cad161410e7a605526b4c315658e8eca0aa203e7 → 436ef3960ea3674fd91c78a0037529c7878c8710\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-21T23:17:21.348Z",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1909,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1909",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "artifactId": 17489952304,
-        "runId": 50922794508,
-        "runAttempt": 1,
-        "completedAt": "2026-12-21T23:17:25Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50922794508",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "cad161410e7a605526b4c315658e8eca0aa203e7"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1797895072648,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     },
     "1911": {
       "issue": 1911,
@@ -9549,132 +9427,8 @@
     1907,
     1911
   ],
-  "active": {
-    "issue": 1909,
-    "worker": "github-coordinator",
-    "token": "1156:github:50921825489:1:tick:2:admit",
-    "fence": 1156,
-    "materialSha": "436ef3960ea3674fd91c78a0037529c7878c8710",
-    "expectedBase": "cad161410e7a605526b4c315658e8eca0aa203e7",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797894561662,
-    "expiresAt": 1797898668875,
-    "patchId": "7e9d55ee2f87045daf7674a2a462b365039be922",
-    "reviewRequest": "review:1909:2:7e9d55ee2f87045daf7674a2a462b365039be922:cad161410e7a605526b4c315658e8eca0aa203e7"
-  },
+  "active": null,
   "events": {
-    "github:50919844935:1:completions:message:a3c6ddcafe9b29d59adb8b749ad492ae8abd3702d95f93f04adc2fcf4acd7d6b": {
-      "digest": "67873eb7c4a217dfd2ec7a67994c4f2d428abcfb5e7da7ffc3ba2f6552d646d4",
-      "issue": 1909
-    },
-    "finish:cf9431b2-2904-4503-8110-9d357217ef9a:finish:1:synchronized": {
-      "digest": "679354168c64d7ff666a848f550dbb38a750eb23e4319d9ef06f00f92be22c70",
-      "issue": 1909
-    },
-    "finish:12d9e161-5859-420f-954d-76a9603a838c": {
-      "digest": "4d3285e86872f52a7e55d983716c0698487efaf811146aa1cdecb5340b501c74",
-      "issue": 1909
-    },
-    "finish:338171c6-145d-4c89-b0a7-b072986f15b5": {
-      "digest": "ae2b3cbe8982ec9597a775dd5c0369dc5e2b91bccb269abbd0bd44728f2c346b",
-      "issue": 1909
-    },
-    "finish:596d8dfe-19ee-4ccc-bbb7-d2f617e05aa2": {
-      "digest": "cbdaedfc87132a9a5c251df9d21fa56fe917a55f8499a3405e06dd33690420b7",
-      "issue": 1909
-    },
-    "github:50920279941:1:completions:message:a457fa0f9aea8ac65a0c6bebc85ad791cfbfac59ce90564eb2b04281272cf6d8": {
-      "digest": "3c6040595215acdc8f49b90821d10b1c75563c7efdb88b618bbb5a520ad153cd",
-      "issue": 1909
-    },
-    "finish:cf9431b2-2904-4503-8110-9d357217ef9a:finish:2:return": {
-      "digest": "83c1fed793d2fb0430007153e72293ec17e553ecb97f60b70bc6570a8ee96742",
-      "issue": 1909
-    },
-    "github:50921124780:1:completions:notice:9dcf08b0b343a8b5c7653ebd13bb72d903c53d18122452162bbfcae03c59989d": {
-      "digest": "30039f1d658111c0350d8a9526f6ae0bac950554ef55feb6807a95335d654e8e",
-      "issue": 1909
-    },
-    "github:50921825489:1:completions:message:254279c7db1a2ed4ee65553434d4eceee7a47a3ec2d0eeda2f6c847751cc5d43": {
-      "digest": "2f0605d78472fcc5024001897e090304152a029e4188acba8641d705ca831b2e",
-      "issue": 1909
-    },
-    "finish:18afd729-ca1a-454c-8159-8a59b635664e": {
-      "digest": "c5e6434632810443a61624c7591de0eb1eddccccca616eb6d0033438c2a296fc",
-      "issue": 1909
-    },
-    "finish:a5a57d0c-09e5-4fed-ac97-081ed0673c54:finish:1:automation-pending": {
-      "digest": "229fafc0828bb886716ed3f0fea3e75eed5f4203780f12e67798ed39e51df024",
-      "issue": 1909
-    },
-    "finish:21aa3e92-acbd-4f8f-86bb-780fb2cd8b82": {
-      "digest": "a9361e9990d9503f0bfacf4fb8fd6587be22a75cc9aefac659557c27e8fb2c5d",
-      "issue": 1909
-    },
-    "finish:86d02661-2492-4ba9-b562-7aafaaae9911:finish:1:synchronized": {
-      "digest": "1259a14e1c5dcbbedf55bd371bbcffebcacbf0f8495be06f9f5f2ec95f847791",
-      "issue": 1909
-    },
-    "finish:a5a57d0c-09e5-4fed-ac97-081ed0673c54:finish:2:automation-pending": {
-      "digest": "26064ac5d6a0b1f80ef660bd48bdddd4ac4cae7c937791945b4f21c0aace0fa9",
-      "issue": 1909
-    },
-    "github:50922237649:1:completions:message:23c5ce07f224a38c984f024c77246f1559a493dd4b1886e0bc34e729e8f1014a": {
-      "digest": "28013e213727f54b1859d4c49ef81b3f45da6cc679f610c84b627f486e554a17",
-      "issue": 1909
-    },
-    "finish:91fba5d1-1bbc-4592-b3a0-e13cb977de1f": {
-      "digest": "1e7c3003212add6dd4e8848a3622d7a851bce1f7e9e4b2d70b7c7e7fd63a5bda",
-      "issue": 1909
-    },
-    "finish:2bfcf30d-7fb0-496b-85c8-d52cc9a965a7": {
-      "digest": "2b5b4f2de207fb371a170977024b9796771e25246a35dc14ca434b9021fee130",
-      "issue": 1909
-    },
-    "finish:86d02661-2492-4ba9-b562-7aafaaae9911:finish:2:s6-label": {
-      "digest": "b99046745a4f83babf6d53f82927facd95ecece65797ff5699506b8d5a5e6092",
-      "issue": 1909
-    },
-    "finish:86d02661-2492-4ba9-b562-7aafaaae9911:finish:3:review-requested": {
-      "digest": "1b9cdea67af4981a037b7146fd066c2516f55bc326bf2c9db75868f7350909f6",
-      "issue": 1909
-    },
-    "finish:e8145403-e36d-401e-ac74-def6b71991e9": {
-      "digest": "b85974515303b76fa8f48708737f611bb0b1a4ee5cdefba538bba6a4aa0d2604",
-      "issue": 1909
-    },
-    "finish:a5a57d0c-09e5-4fed-ac97-081ed0673c54:finish:3:automation-pending": {
-      "digest": "318e4338a24a1508051bf4bca757e49a1760e260ea103b213dba904386d11adc",
-      "issue": 1909
-    },
-    "github:50922725627:1:tick:0:heartbeat": {
-      "digest": "fe3df6f92b6e11f7145160778d9e91a8b94984173aa7ec9a5133ec36fef81778",
-      "issue": 1909
-    },
-    "finish:10f99643-fd11-4a6d-95ea-c12414cc6aff": {
-      "digest": "b7cd50c3cda2c061d54cb169aa053a2f6c3700c8b166bf3fc4307e2e2ea90d0a",
-      "issue": 1909
-    },
-    "github:50922725627:1:completions:message:f08547b6ed8544762d7b76653b0d2f984c8ae20d6fbacee09a2cc892bfb4acc6": {
-      "digest": "0603f29a0dcd0e14dd629c72d57c6e180b4046e99b9958faebc5ad6c73651aef",
-      "issue": 1909
-    },
-    "github:50922725627:1:completions:message:c57ce49309e54f3bcdc79926beafe9235064a57aa9171756245c17465f734d23": {
-      "digest": "1efc672eb9d64cb3fac47015f09d39b7ffa08915cdb92b7e74906f387401e408",
-      "issue": 1909
-    },
-    "finish:a5a57d0c-09e5-4fed-ac97-081ed0673c54:finish:6:review-presentation": {
-      "digest": "cafcc060ae580b727900c5c4471db880dcbafdc0f3d571867ad5c931ec4e9c6d",
-      "issue": 1909
-    },
-    "finish:a5a57d0c-09e5-4fed-ac97-081ed0673c54:finish:6:review-complete": {
-      "digest": "31261f4ba72936d27850a0dbc13756cd068ad69d9b43feddf3921e1c4dda795c",
-      "issue": 1909
-    },
-    "github:50923425903:1:tick:0:automation-pending": {
-      "digest": "421339a68f25a03c1c389eaa07e86aeedab3bd693c21ff9e60855ffa0750e9c8",
-      "issue": 1909
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9704,85 +9458,6 @@
         "delivered": true
       }
     },
-    "finish:cf9431b2-2904-4503-8110-9d357217ef9a": {
-      "digest": "a98919fc9ef22f40e3d9ab0bbad8d424c67ab963195d6d1bdfc45840b92ea4fe",
-      "issue": 1909,
-      "message": {
-        "kind": "queued",
-        "issue": 1909,
-        "at": 1797893626031,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "da5efb9f59ca4ec08208708ebd79b9ff61f3d4a2",
-        "delivered": true
-      }
-    },
-    "github:50919844935:1:tick:2:admit": {
-      "digest": "e133da5cc8a47092514f3af5144f645bcab7727f9d685814338aca166600803f",
-      "issue": 1909,
-      "message": {
-        "kind": "admitted",
-        "issue": 1909,
-        "at": 1797893886627,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "da5efb9f59ca4ec08208708ebd79b9ff61f3d4a2",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:cf9431b2-2904-4503-8110-9d357217ef9a:finish:2:return:return:1909": {
-      "digest": "83c1fed793d2fb0430007153e72293ec17e553ecb97f60b70bc6570a8ee96742",
-      "issue": 1909,
-      "message": {
-        "kind": "return",
-        "issue": 1909,
-        "at": 1797894108230,
-        "entry": 1,
-        "notice": {
-          "key": "1:checks-failed",
-          "reason": "checks-failed",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1797894108230,
-          "entry": 1,
-          "detail": "Браузер: zigbee led topology: failed",
-          "eventId": "finish:cf9431b2-2904-4503-8110-9d357217ef9a:finish:2:return:return:1909"
-        },
-        "delivered": true
-      }
-    },
-    "finish:a5a57d0c-09e5-4fed-ac97-081ed0673c54": {
-      "digest": "4fc14621d101c4e2169a73cfd3a9e8847cc0415a267dc315f539556891be7976",
-      "issue": 1909,
-      "message": {
-        "kind": "queued",
-        "issue": 1909,
-        "at": 1797894352199,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "fd8f4e1b5c494e7f83ab81860703a431e13ad92d",
-        "delivered": true
-      }
-    },
-    "github:50921825489:1:tick:2:admit": {
-      "digest": "088d2c5e05d81793af057b61af67c7241094e411abc4c1b708aaaf1e02176755",
-      "issue": 1909,
-      "message": {
-        "kind": "admitted",
-        "issue": 1909,
-        "at": 1797894561662,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "fd8f4e1b5c494e7f83ab81860703a431e13ad92d",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
     "finish:cddf7005-d0eb-4d31-b531-6c13e658b3e9": {
       "digest": "c42a0d41f60f9c0c2a15a44895d3a0e4230fd36018a269010e90d493f3526bf9",
       "issue": 1907,
@@ -9794,37 +9469,6 @@
         "track": "show",
         "layer": "product",
         "materialSha": "67ae0cd853ffeb7be12a1492a1dc3d1cd13529cf",
-        "delivered": true
-      }
-    },
-    "finish:86d02661-2492-4ba9-b562-7aafaaae9911:finish:2:s6-complete": {
-      "digest": "2d71280541d02239ec4135c257bfab1dad6c753b6ce83ce7e8b6f203fa7d7c7c",
-      "issue": 1909,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1909,
-        "at": 1797894808604,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "436ef3960ea3674fd91c78a0037529c7878c8710",
-        "phase": "review",
-        "evidence": {
-          "id": "20261221T231214154-fc37b306",
-          "name": "Тесты для задачи #1909 (перед ревью)",
-          "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T231214154-fc37b306/report.json",
-          "materialSha": "436ef3960ea3674fd91c78a0037529c7878c8710",
-          "status": "passed",
-          "finishedAt": "2026-12-21T23:13:27.249Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     },
