@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50250,
+  "revision": 50251,
   "nextTicket": 1156,
   "nextFence": 1155,
   "tasks": {
@@ -8410,7 +8410,18 @@
         "docs/release-ledger/v2.1.3/1909.json",
         "src/plan-3d-host.ts",
         "src/plan-3d-world.ts"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1797894108230,
+        "entry": 1,
+        "detail": "Браузер: zigbee led topology: failed",
+        "eventId": "finish:cf9431b2-2904-4503-8110-9d357217ef9a:finish:2:return:return:1909"
+      }
     }
   },
   "ownerDecisions": {},
@@ -9361,18 +9372,7 @@
   "waiting": [
     1906
   ],
-  "active": {
-    "issue": 1909,
-    "worker": "github-coordinator",
-    "token": "1154:github:50919844935:1:tick:2:admit",
-    "fence": 1154,
-    "materialSha": "690a84d3609d21236f8f53b9aba5be71ba86882e",
-    "expectedBase": "eae03daaad7c88b071e759455885a88ff499eba7",
-    "phase": "testing",
-    "admittedAt": 1797893886627,
-    "expiresAt": 1797894391808,
-    "patchId": "837239d3480f9b18695cc66095873c33f7f0ba98"
-  },
+  "active": null,
   "events": {
     "github:50919844935:1:completions:message:a3c6ddcafe9b29d59adb8b749ad492ae8abd3702d95f93f04adc2fcf4acd7d6b": {
       "digest": "67873eb7c4a217dfd2ec7a67994c4f2d428abcfb5e7da7ffc3ba2f6552d646d4",
@@ -9396,6 +9396,10 @@
     },
     "github:50920279941:1:completions:message:a457fa0f9aea8ac65a0c6bebc85ad791cfbfac59ce90564eb2b04281272cf6d8": {
       "digest": "3c6040595215acdc8f49b90821d10b1c75563c7efdb88b618bbb5a520ad153cd",
+      "issue": 1909
+    },
+    "finish:cf9431b2-2904-4503-8110-9d357217ef9a:finish:2:return": {
+      "digest": "83c1fed793d2fb0430007153e72293ec17e553ecb97f60b70bc6570a8ee96742",
       "issue": 1909
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -9468,6 +9472,26 @@
         "layer": "product",
         "materialSha": "cad161410e7a605526b4c315658e8eca0aa203e7",
         "delivered": true
+      }
+    },
+    "finish:cf9431b2-2904-4503-8110-9d357217ef9a:finish:2:return:return:1909": {
+      "digest": "83c1fed793d2fb0430007153e72293ec17e553ecb97f60b70bc6570a8ee96742",
+      "issue": 1909,
+      "message": {
+        "kind": "return",
+        "issue": 1909,
+        "at": 1797894108230,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1797894108230,
+          "entry": 1,
+          "detail": "Браузер: zigbee led topology: failed",
+          "eventId": "finish:cf9431b2-2904-4503-8110-9d357217ef9a:finish:2:return:return:1909"
+        }
       }
     }
   },
