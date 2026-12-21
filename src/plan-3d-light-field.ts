@@ -346,7 +346,7 @@ const LIGHT_GLSL = `
   // with the same softened distance weighting as the continuous line. Keep
   // one power curve for the entire strip, including around bends.
   vec4 hpStripLight(vec4 meta, vec3 N, float size2, bool softFace,
-                    vec2 walls, vec4 portals, out float fraction) {
+                    bool floorReceiver, out float fraction) {
     vec3 receiver=vHpWorld+N*uHpLedBias;
     float total=0.0, possible=0.0, lit=0.0;
     vec3 direction=vec3(0.0);
@@ -357,7 +357,7 @@ const LIGHT_GLSL = `
       float weight=1.0/(dot(delta,delta)+size2);
       total+=weight;
       float front=dot(N,delta);
-      if (front < (softFace ? -uHpNormalOffset : 0.0)) continue;
+      if ((floorReceiver && delta.y < 0.0) || front < (softFace ? -uHpNormalOffset : 0.0)) continue;
       float cosine=sqrt((front*front+(softFace?size2:0.0))*weight);
       float contribution=weight*cosine;
       possible+=contribution;
@@ -506,22 +506,31 @@ const LIGHT_GLSL = `
         } else if (count > 1) {
           vec3 prev = hpData(start).xzy;
           emitter = prev;
-          float best = dot(prev-vHpWorld,prev-vHpWorld);
+          float best = ribbon && floorReceiver && !stripDepth ? 1.e30 : dot(prev-vHpWorld,prev-vHpWorld);
           for (int segment=1;segment<count;segment++) {
-            vec3 b=hpData(start+segment).xzy;
+            vec3 a=prev, b=hpData(start+segment).xzy;
+            prev=b;
+            // Only the above-floor part can illuminate the top of solid
+            // flooring in the fallback. Preserve valid crossing segments.
+            if (ribbon && floorReceiver && !stripDepth) {
+              if (max(a.y,b.y) < vHpWorld.y) continue;
+              if (a.y < vHpWorld.y) a=mix(a,b,(vHpWorld.y-a.y)/(b.y-a.y));
+              else if (b.y < vHpWorld.y) b=mix(b,a,(vHpWorld.y-b.y)/(a.y-b.y));
+            }
             #if !defined(HP_MODEL_PBR) && !defined(HP_ARCHITECTURAL_RECEIVER)
               if (ribbon && !floorReceiver)
-                stripResponse += hpStripIncidence(prev-vHpWorld,b-vHpWorld,N,a2);
+                stripResponse += hpStripIncidence(a-vHpWorld,b-vHpWorld,N,a2);
             #endif
-            vec3 ab=b-prev;
-            float t=clamp(dot(vHpWorld-prev,ab)/max(dot(ab,ab),.000001),0.0,1.0);
-            vec3 point=prev+t*ab; float dd=dot(point-vHpWorld,point-vHpWorld);
+            vec3 ab=b-a;
+            float t=clamp(dot(vHpWorld-a,ab)/max(dot(ab,ab),.000001),0.0,1.0);
+            vec3 point=a+t*ab; float dd=dot(point-vHpWorld,point-vHpWorld);
             if (dd<best) { best=dd; emitter=point; }
-            prev=b;
           }
+          if (best==1.e30) continue;
         }
         #endif
         delta=emitter-vHpWorld;
+        if (ribbon && floorReceiver && !stripDepth && delta.y < 0.0) continue;
         if (!stripDepth && wall && stripResponse.y == 0.0 && dot(N.xz,delta.xz)<(ribbon ? -uHpNormalOffset : .00001)) continue;
         // A 25 cm effective source softens the inverse square singularity.
         // Use the nearest point once for falloff, even with multiple shadow origins.
@@ -534,7 +543,7 @@ const LIGHT_GLSL = `
           #ifdef HP_ARCHITECTURAL_RECEIVER
             softFace=softFace || wall;
           #endif
-          vec4 response=hpStripLight(hpLedData(i),N,a2,softFace,maskData.zw,hpData(index+5),fraction);
+          vec4 response=hpStripLight(hpLedData(i),N,a2,softFace,floorReceiver,fraction);
           if (fraction<=0.0) continue;
           #ifdef HP_MODEL_PBR
             visible*=fraction;

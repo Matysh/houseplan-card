@@ -571,6 +571,7 @@ export interface HouseplanEditorHostPort {
   /** #780: the LED tool lives in its own lazy chunk; the card owns its loader. */
   _ledEditor: import('./led-strip-editor').LedStripEditor | null;
   _ledButton(): TemplateResult;
+  _planLedAtStair?(event: MouseEvent): { id: string; marker: string; node?: number } | null;
   _editorDeviceHits(x: number, y: number): import('./device-hit-owner').DeviceHitCandidate[];
   _fitAll(): void;
   _ledSection(devId?: string): TemplateResult | typeof nothing;
@@ -1130,6 +1131,15 @@ export class HouseplanEditorRuntime {
   public readonly stairs = new StairEditorRuntime(this.host as unknown as StairEditorHostPort, {
     select: id => this.properties.select('stair', id),
     beforeDialog: retry => this.properties.beforeIntent(retry, true),
+    preferLed: (event, select) => {
+      const hit = this.host._planLedAtStair?.(event);
+      if (!hit) return false;
+      if (select && this.properties.select('led', hit.id, hit.marker)) {
+        this.stairs.select(null);
+        this.host._ledEditor?.selectPlanNode(hit.id, hit.node);
+      }
+      return true;
+    },
   });
   private _junctionBaselineCache = new Map<string, {
     fingerprint: string; violations: JunctionLimitViolation[];

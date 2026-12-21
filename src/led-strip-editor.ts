@@ -20,7 +20,7 @@ import { planHostOf } from './ha-plan-host';
 import { html, nothing, svg, type TemplateResult } from 'lit';
 import { helpLabel, unitInput } from './editors/form-kit';
 import { sceneHeightInput, sceneHeightText } from './editors/scene-height-input';
-import { setLedNodeHeight } from './led-node-height';
+import { setLedNodeHeight, withLedStripPoints } from './led-node-height';
 import { dialogPresence } from './dialog-presence';
 import { NORM_W } from './space-geometry';
 import { RENDER_UNITS_PER_CM } from './physical-coordinates';
@@ -646,6 +646,15 @@ export class LedStripEditor {
   // -------------------------------------------------------------------------
   // Rendering
 
+  selectPlanNode(id: string, node?: number): void {
+    this.select(id);
+    if (node != null && node !== this.nodeIndex) {
+      this.nodeIndex = node;
+      this.heightInvalid = false;
+      this.host.requestUpdate();
+    }
+  }
+
   /** The SVG layer of the Devices editor: unbound strips, hit paths, handles, the chain. */
   layer(space: SpaceModel): TemplateResult | typeof nothing {
     if (space.id !== this.spaceId) {
@@ -675,7 +684,7 @@ export class LedStripEditor {
         pointer-events="none"></path>` : nothing}
       ${this.tool ? nothing : strips.map((strip) => svg`<path class="led-select-hit" data-led-select="${strip.id}"
         data-hp=${strip.marker ? 'led-device-select' : nothing} data-id=${strip.marker || nothing}
-        d="${geometry(strip)}" fill="none" stroke="transparent" stroke-width="${(this.host._mode === 'plan' ? 16 : 2 * HIT_PX) / per}"
+        d="${geometry(strip)}" fill="none" stroke="transparent" stroke-width="${2 * HIT_PX / per}"
         stroke-linecap="round" stroke-linejoin="round" pointer-events="stroke" style="cursor:pointer"
         @pointerdown=${(e: PointerEvent) => {
           // The context-menu press belongs to the LED, never to scene pan.
@@ -683,7 +692,6 @@ export class LedStripEditor {
         }} @click=${(e: MouseEvent) => {
           e.stopPropagation();
           if (!this.host._suppressClick && this.rt.properties?.select('led', strip.id, strip.marker ?? '') !== false) {
-            if (this.host._mode === 'plan') this.rt.stairs?.select(null);
             this.select(strip.id);
           }
         }} @contextmenu=${(e: MouseEvent) => {
@@ -747,7 +755,7 @@ export class LedStripEditor {
     const stored = drag.points.map(scaleOut);
     if (!drag.moved || !validStripPoints(stored)) { this.host.requestUpdate(); return; }
     await this.write(this.t('led.history_shape'), this.host._space, drag.id,
-      (strip) => (strip ? { ...strip, points: stored } : null));
+      (strip) => (strip ? withLedStripPoints(strip, stored) : null));
   }
 
   private handleCancel(): void {

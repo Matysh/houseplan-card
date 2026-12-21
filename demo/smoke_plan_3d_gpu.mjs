@@ -132,6 +132,8 @@ try {
       all: await ledReceiverFrames([{ ...physicalLed, visible: ['M -100 -100 H 100 V 100 H -100 Z'] }]),
       restricted: await ledReceiverFrames([{ ...physicalLed, wallClip: visible }]),
     };
+    const fallbackBelowFloor = await ledReceiverFrames([{ ...physicalLed, levels: undefined, height: -8 }]);
+    const fallbackAboveFloor = await ledReceiverFrames([{ ...physicalLed, levels: undefined }]);
     const roomHover = await (async () => {
       const shape = { bounds: { x: -100, y: -100, w: 200, h: 200 }, accent: '#ec4030',
         fillD: 'M -35 -30 H 30 V 30 H -35 Z M -8 -8 H 8 V 8 H -8 Z',
@@ -944,7 +946,7 @@ try {
     const deadline = performance.now() + 6500;
     while (cards.some(card => !card.failures()) && performance.now() < deadline)
       await new Promise(resolve => requestAnimationFrame(resolve));
-    return { contexts, contextsBeforePaint, pixels, picking, frames, roomHover, paperHeight, windowJamb, transparentIntersection, largeRadius, ledReceivers, wallLighting, windowLight, revealSunlight, restoredLight, staticSize, backdropReady, backdropPixel,
+    return { contexts, contextsBeforePaint, pixels, picking, frames, roomHover, paperHeight, windowJamb, transparentIntersection, largeRadius, ledReceivers, fallbackBelowFloor, fallbackAboveFloor, wallLighting, windowLight, revealSunlight, restoredLight, staticSize, backdropReady, backdropPixel,
       invalidBackdropReady, stairPixel, stairWithoutBackdrop, stairHit, floorLayers, worldBlending, modelBlending, markerIcon, markerBody, markerHit, markerChanged, furnitureOcclusion, unshadowed, shadowed,
       fullPixels, motionPixels, motionHit, settledPixels, hollowIcon, valueInk, coincident, atlas, steppedAtlas,
       roomColor, ribbonColor, ribbonHit, solidRim, dashedRim, fading, settled, belowThreshold, withLamp, darkSun, risingSun, disabledSun, configuredRibbon,
@@ -1159,6 +1161,8 @@ try {
   const receivers = evidence.ledReceivers;
   assert.ok(receivers.all.every((pixel,i) => pixel[1] > receivers.dark[i][1] + 30),
     'the unrestricted physical LED lights both rooms: ' + JSON.stringify(receivers));
+  assert.deepEqual(evidence.fallbackBelowFloor, receivers.dark, 'a solid floor blocks a below-floor LED even without depth maps');
+  assert.ok(evidence.fallbackAboveFloor[1][1] > receivers.dark[1][1] + 30, 'the same fallback lights the top from above the floor');
   assert.deepEqual(receivers.restricted, [receivers.dark[0], receivers.all[1]],
     'room preferences suppress only the disallowed receiver: ' + JSON.stringify(receivers));
   assert.ok(red[2][0] > 100, 'a short radius reaches the floor inside its spatial footprint');

@@ -159,7 +159,7 @@ export class Plan3dPhysicalShadows {
     if (key === this.sourceKey) return;
     this.sourceKey = key;
     this.stripBudget = allocation;
-    if (this.sources.some(s=>s.ribbon) !== sources.some(s=>s.ribbon)) this.geometryRequested = true;
+    if (this.stripsOnly && this.sources.some(s=>s.ribbon) !== sources.some(s=>s.ribbon)) this.geometryRequested = true;
     this.sources = key ? sources : [];
     if (!key) {
       this.clearCasters();
@@ -180,7 +180,7 @@ export class Plan3dPhysicalShadows {
 
   private prepareGeometry(): void {
     this.geometryRequested = false;
-    const includeStripCasters = this.sources.some(s=>s.ribbon);
+    const includeStripCasters = this.stripsOnly && this.sources.some(s=>s.ribbon);
     const meshes: Mesh[] = [];
     for (const group of this.groups) {
       group.updateWorldMatrix(true, true);

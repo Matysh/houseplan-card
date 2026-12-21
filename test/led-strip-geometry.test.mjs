@@ -430,6 +430,16 @@ test('#1838 exact authored heights survive planar subdivisions, vertical runs an
   assert.equal(setLedNodeHeight({ ...closed,heights_cm:[0,null,null,null,0] },0).heights_cm,undefined);
 });
 
+test('#1838 closing with the existing drag keeps exactly one height at the shared node', async () => {
+  const { withLedStripPoints } = await import('../test-build/led-node-height.js');
+  const open = { id: 'strip', marker: null, points: [[0,0],[1,0],[1,1],[0,1]], heights_cm: [0,null,null,43] };
+  const closed = [[0,0],[1,0],[1,1],[0,0]];
+  assert.deepEqual(withLedStripPoints(open,closed).heights_cm,[0,null,null,0]);
+  assert.equal(withLedStripPoints({...open,heights_cm:[null,null,null,43]},closed).heights_cm,undefined);
+  assert.deepEqual(withLedStripPoints(open,open.points).heights_cm,open.heights_cm);
+  assert.equal(open.heights_cm[3],43);
+});
+
 test('#1838 shadow probe budget is independent of lamps, sun and camera', async () => {
   const { ledShadowBudget, stripShadowOrigins } = await import('../test-build/plan-3d-physical-shadows.js');
   const strip = (id,intensity) => ({id,ribbon:true,intensity,height:0,levels:[0,-100,200],points:[[0,0],[0,0],[2000,0]]});

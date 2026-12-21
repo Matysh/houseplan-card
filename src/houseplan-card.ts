@@ -14675,6 +14675,14 @@ export class HouseplanCard extends LitElement {
   /** #780: the Devices-editor LED tool, its own lazy chunk (src/led-strip-card.ts). */
   public _ledEditor: import('./led-strip-editor').LedStripEditor | null = null;
   private _ledEd(entry: string) { return ledEditorFor(this as never, entry); }
+  public _planLedAtStair(event: MouseEvent) {
+    if (!hasMarkers(this.planHost.capabilities) || this._mode !== 'plan' || this._tool !== 'select' || this._suppressClick) return null;
+    const space = this._spaceModel();
+    if (!space || !this._ledEditor) return null;
+    const [x,y] = this._svgPoint(event);
+    const a = this._screenToVb(0,0), b = this._screenToVb(8,0);
+    return this._ledRt(space)?.pickPlanLed(this as never, [x,y], Math.hypot(b[0]-a[0],b[1]-a[1])) ?? null;
+  }
   public _ledButton() { return ledButton(this as never); }
   public _ledSection(devId?: string) { return devId ? ledSection(this as never, devId) : nothing; }
   public _ledNote(preview?: { unbound_led_strips?: number }) { return preview ? ledImportNote(this as never, preview.unbound_led_strips) : ledWallsNote(this as never); }
@@ -15251,6 +15259,8 @@ export class HouseplanCard extends LitElement {
     let view = this._authoredView(this._viewOr(this._baseVb(projection, isoScene)), projection);
     let isoFrame: ReturnType<typeof import('./plan-3d-runtime').preparePlan3dFrame> | null = null;
     const currentWallLights: PlanLightFieldSource[] = [];
+    if (this._mode === 'plan' && this._tool === 'select' && hasMarkers(this.planHost.capabilities)
+      && space.led_strips?.some(strip => strip.marker && strip.active !== false)) this._ledEd(space.id);
     this._spatial.resetPresentation();
     this._flatExportScene = undefined;
     const viewBasis = CANONICAL_VIEW_BASIS;
@@ -15777,7 +15787,7 @@ export class HouseplanCard extends LitElement {
                 ? nothing
                 : this._renderOpenings(disp)}` },
       { id: "led", inputs: [...sceneInputs, this._mode, this._tool, this._ledEditor, this._ledEditor?.sel, this._ledEditor?.nodeIndex], render: () => svg`${this._ledRt(space)?.renderLedLayerFor(this as never, space, disp.glow, view) ?? nothing}
-            ${(this._mode === 'devices' || (this._mode === 'plan' && this._tool === 'select' && hasMarkers(this.planHost.capabilities))) && (this._ledEditor || space.led_strips?.some((s) => s.active !== false))
+            ${this._mode === 'devices' && (this._ledEditor || space.led_strips?.some((s) => s.active !== false))
               ? this._ledEd(space.id)?.layer(space) : nothing}` },
       { id: "editor-top", inputs: [calibration, this._roofWindows.version, ...sceneInputs, ...[this._mode, this._tool, view.x, view.y, view.w, view.h, roofStageWidth]], render: () => svg`${this._roofWindows.render(view, roofStageWidth, disp.hideOpenings, disp.color)}
             ${this._renderWallThickUi()}

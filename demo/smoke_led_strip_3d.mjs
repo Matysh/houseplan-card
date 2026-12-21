@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { launch, finish } from './serve.mjs';
 import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
+import { openingHitPoint } from './helpers/opening-hit.mjs';
 
 const evidence = process.env.HOUSEPLAN_LED_EVIDENCE;
 const control = process.env.HP_1838_CONTROL === '1';
@@ -172,6 +173,50 @@ try {
   if (!control && !profile) {
     await setup(1);
     await prepareDesktopControls(page);
+    await page.evaluate(async () => {
+      const hp = window.__hpTest;
+      await hp.setServerConfig(cfg => {
+        const space = cfg.spaces[0];
+        const marker = { ...cfg.markers[5], id: 'mounted-led', binding:'virtual' };
+        cfg.markers.push(marker);
+        space.led_strips.push({
+          id: 'mounted', marker: marker.id, points: [[.3 + 10 / 240, 1.65], [.3 + 10 / 240, 3.2]],
+        });
+      });
+      await hp.setLayout(layout => ({ ...layout, 'mounted-led':{ s:'f1', x:.55, y:1.55 } }));
+      await hp.setMode('plan');
+    });
+    const stair = page.locator('[data-hp="stair"][data-id="stairs"] .hp-stair-hit').first();
+    const mounted = page.locator('.led-passive [data-led-strip="mounted"] .led-core');
+    await mounted.waitFor({state:'attached'});
+    await stair.waitFor({state:'visible'});
+    const onStrip = (id, fraction, dx = 0) => page.locator('.led-passive [data-led-strip="'+id+'"] .led-core')
+      .evaluate((path, [fraction,dx]) => {
+        const pt = path.getPointAtLength(path.getTotalLength()*fraction).matrixTransform(path.getScreenCTM());
+        return { x:pt.x+dx, y:pt.y };
+      }, [fraction,dx]);
+    const selected = () => page.evaluate(() => {
+      const prop = window.__card._editorRuntime.properties.identity;
+      return prop && [prop.kind,prop.objectId];
+    });
+    const insideWall = await onStrip('mounted', .08, -6);
+    await page.mouse.click(insideWall.x,insideWall.y);
+    assert.deepEqual(await selected(), ['contour','west'], 'adjacent mounted LED must not intercept wall selection');
+    const portal = await openingHitPoint(page.locator('[data-hp="opening"][data-id="sun-window"] > .op-hit'));
+    await page.mouse.click(portal.x,portal.y);
+    assert.deepEqual(await selected(), ['opening','sun-window'], 'window over a mounted LED keeps its hit area');
+    const onStair = await onStrip('strip0', 1/3);
+    await page.mouse.click(onStair.x,onStair.y);
+    assert.deepEqual(await selected(), ['led','strip0'], 'the visible LED only supersedes the underlying stair');
+    assert.equal(await page.evaluate(()=>window.__card._ledEditor.nodeIndex),1,'the overlapped authored node is selected');
+    assert.equal(await page.locator('.led-editor .led-handle').count(),0,'plan selection does not arm route editing');
+    const otherStair = await stair.evaluate(element => {
+      const box = element.getBBox();
+      const p = new DOMPoint(box.x + box.width/2, box.y + box.height * .85).matrixTransform(element.getScreenCTM());
+      return { x:p.x, y:p.y };
+    });
+    await page.mouse.click(otherStair.x,otherStair.y);
+    assert.deepEqual(await selected(), ['stair','stairs'], 'uncovered tread still selects the stairs');
     await page.evaluate(()=>window.__hpTest.setMode('devices'));
     const shape=page.locator('[data-led-select="strip0"]');
     await shape.waitFor({state:'attached'});

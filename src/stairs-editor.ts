@@ -129,6 +129,7 @@ export class StairEditorRuntime {
 
   public constructor(private readonly owner: StairEditorHostPort, private readonly properties?: {
     select(id: string): boolean; beforeDialog(retry: () => void): boolean;
+    preferLed?(event: MouseEvent, select: boolean): boolean;
   }) {}
 
   public get selected(): string | null { return this.selectedId; }
@@ -667,6 +668,7 @@ export class StairEditorRuntime {
     const select = (event: Event): void => {
       if (this.owner._mode === 'plan') {
         event.stopPropagation();
+        if (event instanceof MouseEvent && !draft && this.properties?.preferLed?.(event, true)) return;
         if (this.properties && !this.properties.select(stair.id)) return;
         this.selectedId = stair.id;
         this.owner.requestUpdate();
@@ -677,9 +679,16 @@ export class StairEditorRuntime {
       classes: (selected ? 'selected' : '') + ' ' + (inputEnabled ? 'input-enabled' : '') + ' ' + (draft ? 'draft' : ''),
       targetState, style: stairStyleVars(stair, this.creationVisualStyle()),
       role: 'img', label: this.owner._t('markup.stairs'),
-      down: event => this.pointerDown(event, stair, 'move'), click: select,
+      down: event => {
+        if (!draft && event.button === 0 && this.properties?.preferLed?.(event, false)) {
+          event.stopPropagation();
+          return;
+        }
+        this.pointerDown(event, stair, 'move');
+      }, click: select,
       doubleClick: event => {
         event.stopPropagation();
+        if (!draft && this.properties?.preferLed?.(event, false)) return;
         if (this.owner._mode === 'plan' && !draft) this.openDialog(stair);
       },
     });

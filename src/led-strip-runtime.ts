@@ -33,7 +33,7 @@ import type { VirtualLightSnapshot } from './virtual-light-state';
 import { geometryAllRings, pointInPhysicalBody, pointInPhysicalGeometry } from './physical-geometry';
 import {
   LED_DEFAULT_RADIUS_CM, LED_EPSILON_CM, LED_THICKNESS_D,
-  pathD, stripAnchor, stripAxis, stripHitOwner,
+  distanceToScreenStrip, pathD, stripAnchor, stripAxis, stripHitOwner,
   stripHitRadiusPx, validStripPoints, visibleStripPath,
   type BodyFace, type FaceContext, type Pt,
 } from './led-strip-geometry';
@@ -654,6 +654,30 @@ export function ledFrameFor(host: LedCardHost, space: SpaceModel, spaceGlow: boo
   // A disconnected card keeps nothing (a pending update after disconnect, r1 M5).
   if (host.isConnected !== false) frames.set(host, { pass, key, frame });
   return frame;
+}
+
+/** Narrow priority check inside an actual stair hit; never create a picking
+ * layer above the rest of the plan. Use the already painted flat path. */
+export function pickPlanLed(host: LedCardHost, point: Pt, slop: number) {
+  const frame = frames.get(host)?.frame;
+  if (!frame) return null;
+  let hit: { id: string; marker: string; node?: number } | null = null;
+  let best = Infinity;
+  for (const { strip, device } of frame.views) {
+    const { path, t } = ledStripePath(strip, frame.faces, frame.d);
+    const distance = distanceToScreenStrip(point, { id: strip.id, ...path, thicknessPx: 0 });
+    const reach = Math.max(slop, t / 2);
+    if (distance > reach || distance > best || (distance === best && hit && strip.id > hit.id)) continue;
+    let node: number | undefined, nearest = reach;
+    for (let i = 0; i < strip.points.length - Number(path.closed); i++) {
+      const [x,y] = strip.points[i];
+      const d = Math.hypot(point[0] - x, point[1] - y);
+      if (d <= nearest) { node = i; nearest = d; }
+    }
+    hit = { id: strip.id, marker: device.id, node };
+    best = distance;
+  }
+  return hit;
 }
 
 /** The stripes and hit paths; actions only in View (the Devices editor selects). */
