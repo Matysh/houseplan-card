@@ -2710,7 +2710,14 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       await settleMode(card);
       const shape = card._decorList.find((item) => item.kind === 'line');
       if (!shape) throw new Error('golden decor line missing');
-      card._decorShapeDbl(new MouseEvent('dblclick'), shape);
+      const line = card.renderRoot.querySelector(`.decorlayer line[data-hp="decor"][data-id="${CSS.escape(shape.id)}"]`);
+      const matrix = line?.getScreenCTM();
+      if (!matrix || !line.getTotalLength()) throw new Error('golden decor line is not painted');
+      const p = line.getPointAtLength(line.getTotalLength()/2).matrixTransform(matrix);
+      line.dispatchEvent(new MouseEvent('dblclick', {
+        bubbles: true, cancelable: true, composed: true, button: 0, detail: 2,
+        clientX: p.x, clientY: p.y,
+      }));
       await card.updateComplete;
       const dialog = card.renderRoot.querySelector('hp-dialog');
       const picker = dialog?.querySelector('hp-color-opacity');
