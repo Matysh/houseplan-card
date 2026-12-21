@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50271,
+  "revision": 50272,
   "nextTicket": 1157,
   "nextFence": 1156,
   "tasks": {
@@ -8377,137 +8377,26 @@
     },
     "1906": {
       "issue": 1906,
+      "branch": "codex/1906-standalone-wall-hit-fixture",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1906-standalone-wall-hit-fixture",
-      "materialSha": "cad161410e7a605526b4c315658e8eca0aa203e7",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1155,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797894052066,
-      "reviewEntry": 1,
-      "patchId": "86d36f60b0503bb767d20db08dccda96d561944e",
-      "changedFiles": [
-        "demo/smoke_standalone_entry.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md"
-      ],
-      "s6": {
-        "id": "20261221T230212949-2128a26c",
-        "name": "Тесты для задачи #1906 (перед ревью)",
-        "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T230212949-2128a26c/report.json",
-        "materialSha": "cad161410e7a605526b4c315658e8eca0aa203e7",
-        "status": "passed",
-        "finishedAt": "2026-12-21T23:04:41.276Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "eae03daaad7c88b071e759455885a88ff499eba7",
+      "mergedSha": "cad161410e7a605526b4c315658e8eca0aa203e7",
+      "mergedAt": 1797894553941,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1906:1:86d36f60b0503bb767d20db08dccda96d561944e:eae03daaad7c88b071e759455885a88ff499eba7",
-      "reviewMaterial": {
-        "materialSha": "cad161410e7a605526b4c315658e8eca0aa203e7",
-        "expectedBase": "eae03daaad7c88b071e759455885a88ff499eba7",
-        "patchId": "86d36f60b0503bb767d20db08dccda96d561944e"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1906:1:86d36f60b0503bb767d20db08dccda96d561944e:eae03daaad7c88b071e759455885a88ff499eba7",
-        "eventId": "github:50921124780:1:tick:0:review-retry",
-        "at": 1797894310360,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1906,
-        "requestId": "review:1906:1:86d36f60b0503bb767d20db08dccda96d561944e:eae03daaad7c88b071e759455885a88ff499eba7",
-        "kind": "code",
-        "base": "eae03daaad7c88b071e759455885a88ff499eba7",
-        "materialSha": "cad161410e7a605526b4c315658e8eca0aa203e7",
-        "patchId": "86d36f60b0503bb767d20db08dccda96d561944e",
-        "workflowRunId": 50921195914,
-        "workflowRunAttempt": 1,
-        "materialDigest": "8b8824852de8cb53300fd20a2d3f40727670896fddce26cb98f9ac2c2f8f7e74",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Изменение решает задачу узко и правильно. Smoke-тест автономного редактора больше не кликает в центр рамки перегородки `wall`, где сверху лежит область захвата (`.op-hit`) проёма. Он ищет точку на отрисованном участке той же перегородки, перед кликом проверяет через `elementFromPoint`, что верхним элементом там действительно является `path` перегородки, и кликает обычным `page.mouse.click`, без force-click. Оба проёма в фикстуре, приоритет проёма в продукте и все дальнейшие проверки импорта, сохранения и защиты от записи остаются без изменений. Перед ревью набор тестов для этого SHA прошёл: receipt `20261221T230212949-2128a26c`, `passed`. Блокеров нет.",
-          "understanding": "Проблема: в фикстуре `demo/standalone/fixture.mjs` к перегородке `wall` (горизонталь от x=.2 до x=.8 при y=.85) привязаны дверь (t=1/3, x=.4) и окно (t=2/3, x=.6). Раньше тест вызывал `locator.click()`: Playwright целится в центр рамки элемента, проверяет, что клик дойдёт до цели, и обнаруживал, что точку перекрывает `.op-hit` проёма. Для продукта это правильное поведение, так что сломан был тест, а не редактор.\n\nПосле изменения тест в контексте страницы берёт `getBBox()` и `getScreenCTM()` у `path` перегородки и перебирает точки на средней линии на долях .17/.87/.15/.85 длины, то есть в промежутках между ручкой узла и областью проёма. Подходящей считается первая точка, где `root.elementFromPoint` у корня shadow-дерева возвращает сам `path`. Если такой точки нет, тест падает с понятным сообщением. Затем следует настоящий клик мышью, ввод толщины 14 и ожидание `cm===14` в снимке Python core.\n\nРазобранные пути. Рендер перегородки в `src/houseplan-editor-runtime.ts:11999-12015`: `path.physical-hit` с обработчиком `@pointerdown` → `physicalGesture.begin`, поэтому событие от клика в проверенной точке попадает именно в этот обработчик. Фикстура. Последующая часть smoke-теста: сохранение комнаты, импорт и экспорт, отклонённые импорты, сбой записи, смена контекста.",
-          "analysis": [
-            {
-              "topic": "Корректность выбора точки клика",
-              "assessment": "Самое надёжное место решения: точка не просто вычисляется из геометрии, её проверяют тем же способом, которым браузер направит событие, то есть `elementFromPoint` у корня shadow-дерева. Даже если `getScreenCTM` где-то разойдётся с CSS-трансформациями камеры, ложного успеха не будет: проверка и клик используют одни и те же координаты. Если перегородку закроет другой элемент, тест упадёт на assert, а не тихо выберет не тот объект.",
-              "evidence": "`demo/smoke_standalone_entry.mjs:83-94`. Сначала `if(root.elementFromPoint(p.x,p.y)===path)`, затем `page.mouse.click(wallPoint.x,wallPoint.y)`."
-            },
-            {
-              "topic": "Доказательство сохранения не ослаблено",
-              "assessment": "Даже при попадании не в тот объект тест не пройдёт ложно: ожидание проверяет `cm===14` именно у перегородки `wall` в снимке core, а при другом выделении сработает таймаут. Последующие проверки (`saved.config.spaces[0].openings[0].contact`, импорт и экспорт, отказ от записи, смена контекста) не изменены, оба проёма остались в фикстуре.",
-              "evidence": "`demo/smoke_standalone_entry.mjs:95-98`, `:113`, `:120-200`. Фикстура `demo/standalone/fixture.mjs:7-13` в diff не входит."
-            },
-            {
-              "topic": "Соответствие ограничениям задачи",
-              "assessment": "Требования ТЗ выполнены: force-click не используется, продукт и приоритет `.op-hit` не тронуты, изменён только тест и CHANGELOG (EN и RU). Доли .17/.87 с запасными .15/.85 — эмпирические константы, но их назначение объяснено комментарием, а неудача диагностируется явным assert. Для единственной фикстуры такая сложность оправдана.",
-              "evidence": "changedFiles: `demo/smoke_standalone_entry.mjs`, `docs/CHANGELOG.md`, `docs/CHANGELOG.ru.md`. Комментарий в `:85-86`."
-            },
-            {
-              "topic": "Предположение о горизонтальной перегородке",
-              "assessment": "Точки перебираются по `box.width` на высоте `box.y+box.height/2`, то есть код рассчитан на горизонтальную перегородку. Для этой фикстуры это верно (a=[.2,.85], b=[.8,.85]). Если фикстуру поменяют, тест упадёт на понятном assert, а не пройдёт ложно, поэтому замечанием это не считаю.",
-              "evidence": "`demo/standalone/fixture.mjs:7`, `demo/smoke_standalone_entry.mjs:88`."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сам я ничего не запускал: тесты, сборку и Playwright не прогонял. Изучил по исходникам diff, весь участок `demo/smoke_standalone_entry.mjs` до строки 200, фикстуру `demo/standalone/fixture.mjs` и рендер перегородки в `src/houseplan-editor-runtime.ts:11990-12015`. Из результатов S6 использовал receipt `20261221T230212949-2128a26c` (`passed`, материал `cad161410e7a605526b4c315658e8eca0aa203e7`) и комментарий владельца об успешном прогоне всего smoke с толщиной 14. Есть похожие вызовы `.click()` по `wall` в `demo/smoke_plan_host.mjs:105` и `demo/smoke_properties_panel.mjs:48`. Их фикстуры я не проверял, это вне объёма задачи, и дефектом их не считаю.",
-          "outsideFindings": []
-        },
-        "usage": {
-          "input_tokens": 12,
-          "cache_creation_input_tokens": 23514,
-          "cache_read_input_tokens": 87325,
-          "output_tokens": 5159,
-          "output_tokens_details": {
-            "thinking_tokens": 1741
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 23514,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИзменение решает задачу узко и правильно. Smoke-тест автономного редактора больше не кликает в центр рамки перегородки `wall`, где сверху лежит область захвата (`.op-hit`) проёма. Он ищет точку на отрисованном участке той же перегородки, перед кликом проверяет через `elementFromPoint`, что верхним элементом там действительно является `path` перегородки, и кликает обычным `page.mouse.click`, без force-click. Оба проёма в фикстуре, приоритет проёма в продукте и все дальнейшие проверки импорта, сохранения и защиты от записи остаются без изменений. Перед ревью набор тестов для этого SHA прошёл: receipt `20261221T230212949-2128a26c`, `passed`. Блокеров нет.\n\n## Понимание решения\n\nПроблема: в фикстуре `demo/standalone/fixture.mjs` к перегородке `wall` (горизонталь от x=.2 до x=.8 при y=.85) привязаны дверь (t=1/3, x=.4) и окно (t=2/3, x=.6). Раньше тест вызывал `locator.click()`: Playwright целится в центр рамки элемента, проверяет, что клик дойдёт до цели, и обнаруживал, что точку перекрывает `.op-hit` проёма. Для продукта это правильное поведение, так что сломан был тест, а не редактор.\n\nПосле изменения тест в контексте страницы берёт `getBBox()` и `getScreenCTM()` у `path` перегородки и перебирает точки на средней линии на долях .17/.87/.15/.85 длины, то есть в промежутках между ручкой узла и областью проёма. Подходящей считается первая точка, где `root.elementFromPoint` у корня shadow-дерева возвращает сам `path`. Если такой точки нет, тест падает с понятным сообщением. Затем следует настоящий клик мышью, ввод толщины 14 и ожидание `cm===14` в снимке Python core.\n\nРазобранные пути. Рендер перегородки в `src/houseplan-editor-runtime.ts:11999-12015`: `path.physical-hit` с обработчиком `@pointerdown` → `physicalGesture.begin`, поэтому событие от клика в проверенной точке попадает именно в этот обработчик. Фикстура. Последующая часть smoke-теста: сохранение комнаты, импорт и экспорт, отклонённые импорты, сбой записи, смена контекста.\n\n## Разбор решения\n\n### Корректность выбора точки клика\n\nСамое надёжное место решения: точка не просто вычисляется из геометрии, её проверяют тем же способом, которым браузер направит событие, то есть `elementFromPoint` у корня shadow-дерева. Даже если `getScreenCTM` где-то разойдётся с CSS-трансформациями камеры, ложного успеха не будет: проверка и клик используют одни и те же координаты. Если перегородку закроет другой элемент, тест упадёт на assert, а не тихо выберет не тот объект.\n\nОснование: `demo/smoke_standalone_entry.mjs:83-94`. Сначала `if(root.elementFromPoint(p.x,p.y)===path)`, затем `page.mouse.click(wallPoint.x,wallPoint.y)`.\n\n### Доказательство сохранения не ослаблено\n\nДаже при попадании не в тот объект тест не пройдёт ложно: ожидание проверяет `cm===14` именно у перегородки `wall` в снимке core, а при другом выделении сработает таймаут. Последующие проверки (`saved.config.spaces[0].openings[0].contact`, импорт и экспорт, отказ от записи, смена контекста) не изменены, оба проёма остались в фикстуре.\n\nОснование: `demo/smoke_standalone_entry.mjs:95-98`, `:113`, `:120-200`. Фикстура `demo/standalone/fixture.mjs:7-13` в diff не входит.\n\n### Соответствие ограничениям задачи\n\nТребования ТЗ выполнены: force-click не используется, продукт и приоритет `.op-hit` не тронуты, изменён только тест и CHANGELOG (EN и RU). Доли .17/.87 с запасными .15/.85 — эмпирические константы, но их назначение объяснено комментарием, а неудача диагностируется явным assert. Для единственной фикстуры такая сложность оправдана.\n\nОснование: changedFiles: `demo/smoke_standalone_entry.mjs`, `docs/CHANGELOG.md`, `docs/CHANGELOG.ru.md`. Комментарий в `:85-86`.\n\n### Предположение о горизонтальной перегородке\n\nТочки перебираются по `box.width` на высоте `box.y+box.height/2`, то есть код рассчитан на горизонтальную перегородку. Для этой фикстуры это верно (a=[.2,.85], b=[.8,.85]). Если фикстуру поменяют, тест упадёт на понятном assert, а не пройдёт ложно, поэтому замечанием это не считаю.\n\nОснование: `demo/standalone/fixture.mjs:7`, `demo/smoke_standalone_entry.mjs:88`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСам я ничего не запускал: тесты, сборку и Playwright не прогонял. Изучил по исходникам diff, весь участок `demo/smoke_standalone_entry.mjs` до строки 200, фикстуру `demo/standalone/fixture.mjs` и рендер перегородки в `src/houseplan-editor-runtime.ts:11990-12015`. Из результатов S6 использовал receipt `20261221T230212949-2128a26c` (`passed`, материал `cad161410e7a605526b4c315658e8eca0aa203e7`) и комментарий владельца об успешном прогоне всего smoke с толщиной 14. Есть похожие вызовы `.click()` по `wall` в `demo/smoke_plan_host.mjs:105` и `demo/smoke_properties_panel.mjs:48`. Их фикстуры я не проверял, это вне объёма задачи, и дефектом их не считаю.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: eae03daaad7c88b071e759455885a88ff499eba7 → cad161410e7a605526b4c315658e8eca0aa203e7\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-21T23:08:33.877Z",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1906,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1906",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "artifactId": 17488862959,
-        "runId": 50921195914,
-        "runAttempt": 1,
-        "completedAt": "2026-12-21T23:08:37Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50921195914",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "eae03daaad7c88b071e759455885a88ff499eba7"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1797894549518,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     },
     "1909": {
       "issue": 1909,
@@ -9506,19 +9395,7 @@
   "waiting": [
     1909
   ],
-  "active": {
-    "issue": 1906,
-    "worker": "finish",
-    "token": "1155:finish:bb966766-cc48-44e9-b1fa-7d2ab99607c2:finish:1:admit",
-    "fence": 1155,
-    "materialSha": "cad161410e7a605526b4c315658e8eca0aa203e7",
-    "expectedBase": "eae03daaad7c88b071e759455885a88ff499eba7",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797894118571,
-    "expiresAt": 1797898145311,
-    "patchId": "86d36f60b0503bb767d20db08dccda96d561944e",
-    "reviewRequest": "review:1906:1:86d36f60b0503bb767d20db08dccda96d561944e:eae03daaad7c88b071e759455885a88ff499eba7"
-  },
+  "active": null,
   "events": {
     "github:50919844935:1:completions:message:a3c6ddcafe9b29d59adb8b749ad492ae8abd3702d95f93f04adc2fcf4acd7d6b": {
       "digest": "67873eb7c4a217dfd2ec7a67994c4f2d428abcfb5e7da7ffc3ba2f6552d646d4",
@@ -9548,69 +9425,9 @@
       "digest": "83c1fed793d2fb0430007153e72293ec17e553ecb97f60b70bc6570a8ee96742",
       "issue": 1909
     },
-    "finish:bb966766-cc48-44e9-b1fa-7d2ab99607c2:finish:2:synchronized": {
-      "digest": "45410a0cf70df0636268213a9fa93e7637ec3f8ef5d8435a697244005121789b",
-      "issue": 1906
-    },
-    "finish:3cfa8982-4474-458a-8684-b409fe239aa5": {
-      "digest": "4353f79fa74578cc61f637fe12959ea898668e48d4b4c131c91579dbe549e5aa",
-      "issue": 1906
-    },
-    "finish:c5258d75-58d0-4625-9663-01951c8dbb3f": {
-      "digest": "112a51518f8a444d28946d63bf4e864b4e2e3b2009b6d50323ba5169969645c2",
-      "issue": 1906
-    },
-    "finish:6449201c-2a16-49cf-9f33-f5d62384e869": {
-      "digest": "49ac538f21c9a9ed018aad9c4c8b4acd45bca1b145b67d68beef05dfc93c28a1",
-      "issue": 1906
-    },
-    "finish:bb966766-cc48-44e9-b1fa-7d2ab99607c2:finish:3:s6-label": {
-      "digest": "8ecf697a1c80b4650a700f616c8ef0de42b8c564f13ce287abb7518954c455e5",
-      "issue": 1906
-    },
-    "finish:bb966766-cc48-44e9-b1fa-7d2ab99607c2:finish:4:review-requested": {
-      "digest": "28b1fc0f526fec934d100b321db32657ea1683e23b28be04955929d93430ed4b",
-      "issue": 1906
-    },
-    "github:50921124780:1:tick:0:review-retry": {
-      "digest": "e0ffea69d9bc934d0f3940cee7e00c32894817f2bb2d5f833894c92e55023db9",
-      "issue": 1906
-    },
     "github:50921124780:1:completions:notice:9dcf08b0b343a8b5c7653ebd13bb72d903c53d18122452162bbfcae03c59989d": {
       "digest": "30039f1d658111c0350d8a9526f6ae0bac950554ef55feb6807a95335d654e8e",
       "issue": 1909
-    },
-    "github:50921124780:1:completions:message:9dcf08b0b343a8b5c7653ebd13bb72d903c53d18122452162bbfcae03c59989d": {
-      "digest": "010cf4999951d68ddf799a2efc8563a5a9b0715e545c33e728f6c89a88731e8c",
-      "issue": 1906
-    },
-    "github:50921124780:1:completions:message:660113b68e9fa65ab5708f3571e45e2f4a9118f10262b8a31f48b9cd1a5ed9c9": {
-      "digest": "84f55b5b88c6e7786f5150940cdfbf363e95ca6a98250d1beddf4f2b97118488",
-      "issue": 1906
-    },
-    "github:50921124780:1:completions:message:8d604668936d6ed653939b6235df5c4b7614516b86b255122185c77c09966ed1": {
-      "digest": "1a94b0707ceeb8f5016119104ceeabb836201571bcfacc3c2b98b34873f46b75",
-      "issue": 1906
-    },
-    "github:50921124780:1:completions:message:047f5b0f7fd4714af11f8835b4fe0b04e7dbef84e6726f3733b01c839e0db808": {
-      "digest": "2080484a7a2db601af4055e8edfb6add5e16601b644ee17a781830e7b14b231e",
-      "issue": 1906
-    },
-    "github:50921124780:1:completions:message:166e3ca1a9b575b7a171df4eddb394b810db1888ab743ff29775fe2e69e60183": {
-      "digest": "e6649dad76f1202d4a6e7d93751395ff94df03c764cb4ec5c70e640f50d7179e",
-      "issue": 1906
-    },
-    "github:50921825489:1:tick:0:review-presentation": {
-      "digest": "32853f18e9ef6f6d39dde01ab475f2d991cf640cb17038dfdc46bd0cb18fcdab",
-      "issue": 1906
-    },
-    "github:50921825489:1:tick:0:review-complete": {
-      "digest": "438f052afb3c9769a302f8d474d0337280216cfc4f5e7dc81016bb561e9f0937",
-      "issue": 1906
-    },
-    "finish:bb966766-cc48-44e9-b1fa-7d2ab99607c2:finish:7:automation-pending": {
-      "digest": "3478cb47b636932b277542e9120774aa2be75afdcab470e2959f51df525f9bc0",
-      "issue": 1906
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -9670,20 +9487,6 @@
         "delivered": true
       }
     },
-    "finish:bb966766-cc48-44e9-b1fa-7d2ab99607c2": {
-      "digest": "d49437ca2b73566130b5aec9d1ad063e80d16a4f80e870002b61f715faf59904",
-      "issue": 1906,
-      "message": {
-        "kind": "queued",
-        "issue": 1906,
-        "at": 1797894052066,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "cad161410e7a605526b4c315658e8eca0aa203e7",
-        "delivered": true
-      }
-    },
     "finish:cf9431b2-2904-4503-8110-9d357217ef9a:finish:2:return:return:1909": {
       "digest": "83c1fed793d2fb0430007153e72293ec17e553ecb97f60b70bc6570a8ee96742",
       "issue": 1909,
@@ -9702,52 +9505,6 @@
           "detail": "Браузер: zigbee led topology: failed",
           "eventId": "finish:cf9431b2-2904-4503-8110-9d357217ef9a:finish:2:return:return:1909"
         },
-        "delivered": true
-      }
-    },
-    "finish:bb966766-cc48-44e9-b1fa-7d2ab99607c2:finish:1:admit": {
-      "digest": "760e6c097daa5749e4742c8921e89021d1105b78433d3bd3a993d6c384064a32",
-      "issue": 1906,
-      "message": {
-        "kind": "admitted",
-        "issue": 1906,
-        "at": 1797894118571,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "cad161410e7a605526b4c315658e8eca0aa203e7",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:bb966766-cc48-44e9-b1fa-7d2ab99607c2:finish:3:s6-complete": {
-      "digest": "01602fdf23c4bba465112f841b3f3d54a0c2eed8525426d21ff8f63fdc2d7f85",
-      "issue": 1906,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1906,
-        "at": 1797894282595,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "cad161410e7a605526b4c315658e8eca0aa203e7",
-        "phase": "review",
-        "evidence": {
-          "id": "20261221T230212949-2128a26c",
-          "name": "Тесты для задачи #1906 (перед ревью)",
-          "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T230212949-2128a26c/report.json",
-          "materialSha": "cad161410e7a605526b4c315658e8eca0aa203e7",
-          "status": "passed",
-          "finishedAt": "2026-12-21T23:04:41.276Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     },
