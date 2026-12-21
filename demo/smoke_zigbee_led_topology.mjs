@@ -238,10 +238,16 @@ try {
       const centre = camera ? { x: nativePoint?.[0], y: nativePoint?.[1] }
         : { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
       const ribbon = host?.presentation.world.ribbons.find(item => item.owner === id);
-      // Independent witness: the native ribbon model fixes the world height.
+      // These planar fixtures keep the same midpoint in SVG and in 3D.
+      // The hit projects the tube axis; the native route lifts off the top.
+      // A sloped independent witness runs in smoke_zigbee_3d_rotation.
+      if (camera && ribbon?.levels?.some(level=>level!==ribbon.levels[0]))
+        throw Error('Planar LED topology witness unexpectedly contains a slope');
+      const top = ribbon?.height ?? host?.presentation.sectionHeight;
+      const axisHeight = ribbon && (ribbon.levels?.[0] ?? top-ribbon.depth+ribbon.width/2);
       const native = camera && ribbon && camera.position.clone()
-        .set(half.x, ribbon.height ?? host.presentation.sectionHeight, half.y).project(camera);
-      const world = camera && ribbon && [half.x, ribbon.height ?? host.presentation.sectionHeight, half.y];
+        .set(half.x, axisHeight, half.y).project(camera);
+      const world = camera && ribbon && [half.x, axisHeight+ribbon.width/2, half.y];
       const physicalError = native && distance(centre, {
         x: canvas.left + (native.x + 1) * canvas.width / 2,
         y: canvas.top + (1 - native.y) * canvas.height / 2,
