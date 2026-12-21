@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 49433,
-  "nextTicket": 1141,
+  "revision": 49434,
+  "nextTicket": 1142,
   "nextFence": 1141,
   "tasks": {
     "934": {
@@ -6373,14 +6373,14 @@
       "track": "ask",
       "layer": "product",
       "branch": "codex/1838-led-node-height",
-      "materialSha": "ea06fa15d09027c3255fc201c39ecd3eab2d5ec2",
+      "materialSha": "6b6b9e0be5e95dc5e9b8ea3b488d79eb69fef23d",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1140,
-      "queued": false,
+      "ticket": 1141,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797873058648,
-      "reviewEntry": 3,
+      "readyAt": 1797875055183,
+      "reviewEntry": 4,
       "patchId": "5b9bccb21a7bbd562d45cff19f98e36e8e1c7cd9",
       "changedFiles": [
         "custom_components/houseplan/core/led_strips.py",
@@ -6450,20 +6450,6 @@
         "failures": []
       },
       "reviewRound": null,
-      "reviewRequest": "review:1838:3:5b9bccb21a7bbd562d45cff19f98e36e8e1c7cd9:f087976e135e649c9cda0db5f13feac60241d07b",
-      "reviewMaterial": {
-        "materialSha": "ea06fa15d09027c3255fc201c39ecd3eab2d5ec2",
-        "expectedBase": "f087976e135e649c9cda0db5f13feac60241d07b",
-        "patchId": "5b9bccb21a7bbd562d45cff19f98e36e8e1c7cd9"
-      },
-      "reviewRetry": {
-        "requestId": "review:1838:3:5b9bccb21a7bbd562d45cff19f98e36e8e1c7cd9:f087976e135e649c9cda0db5f13feac60241d07b",
-        "eventId": "github:50856730631:1:tick:0:review-retry",
-        "at": 1797873689965,
-        "runId": null,
-        "runAttempt": null
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1838:3:5b9bccb21a7bbd562d45cff19f98e36e8e1c7cd9:f087976e135e649c9cda0db5f13feac60241d07b",
         "at": 1797874324515
@@ -9197,7 +9183,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1838
+  ],
   "active": null,
   "events": {
     "github:50833707153:1:label:spec-request": {
@@ -9619,6 +9607,29 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:24027f01-8fb1-43d3-b1c3-f6076ed90f22": {
+      "digest": "e6781eeefb231c0c2d921a5faa3d0dbbb79faa59863f3e58cee75473b0dc865a",
+      "issue": 1838,
+      "message": {
+        "kind": "queued",
+        "issue": 1838,
+        "at": 1797875055183,
+        "entry": 4,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "6b6b9e0be5e95dc5e9b8ea3b488d79eb69fef23d",
+        "evidence": {
+          "id": "20261221T171124735-05fac916",
+          "name": "Тесты для задачи #1838 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1838-led-node-height/.git/process-next/runs/20261221T171124735-05fac916/report.json",
+          "materialSha": "ea06fa15d09027c3255fc201c39ecd3eab2d5ec2",
+          "status": "passed",
+          "finishedAt": "2026-12-21T17:20:55.511Z",
+          "execution": "wsl",
+          "failures": []
+        }
       }
     }
   },
