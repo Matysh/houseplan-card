@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2722,
+  "revision": 2723,
   "active": "beta220b4-20261221",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -798026,7 +798026,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.2.0-beta.4",
@@ -811644,7 +811644,8 @@
           "en": "## v2.2.0-beta.4 — 2026-12-21\n\n- Save legacy windows across a continuous wall seam and explain when the opening cannot be attached to a wall. [#1895](https://github.com/Matysh/houseplan-card/issues/1895)\n- Straight descending stairs can have a shorter floor opening without changing the flight. [#1839](https://github.com/Matysh/houseplan-card/issues/1839)\n- Editors let you select obscured objects from the list under the pointer. Right-click opens commands for the selected object or the active tool. [#1893](https://github.com/Matysh/houseplan-card/issues/1893)\n- Set the 3D height of individual LED strip nodes. Tubes and their light follow the slope and respect the floor opening and other obstacles. [#1838](https://github.com/Matysh/houseplan-card/issues/1838)\n\n- Ordinary saves drop an obsolete derived wall list at the shared write boundary without changing real walls, undo or old-plan support. [#1863](https://github.com/Matysh/houseplan-card/issues/1863)\n\n- The plan, editors and diagnostics now share how they read older display, Glow and backdrop settings without changing saved plans. [#1862](https://github.com/Matysh/houseplan-card/issues/1862)\n\n- Python CI uses the Bluetooth dependency declared by its Home Assistant version so backend fixtures load on clean runners. [#1890](https://github.com/Matysh/houseplan-card/issues/1890)"
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.2.0-beta.4"
     }
   },
   "published": {
@@ -819632,7 +819633,8 @@
     "beta220b4-20261221:accepted:50890232322": "5d5bd4664c9adb128a63dd25a50ebef9b2a86b0998b56e4f3002d1d550751acd",
     "beta220b4-20261221:publish:runner-report": "b7ff63970470daee562cb78fbc0b97ca1f3d3043cfda0f7065859ccb0367fc18",
     "beta220b4-20261221:publish:metrics": "634cb02bb371cb10f744554307ded385110275d43343d56937b1e29e5f1d269f",
-    "beta220b4-20261221:publish:prepared:bc8bc8eb-521c-4219-b63b-ab6ca1ab2c4d": "700eb80296b15afb9c86f873afc3367d7d92739aa7f899edeea9e6a2e4ee0eef"
+    "beta220b4-20261221:publish:prepared:bc8bc8eb-521c-4219-b63b-ab6ca1ab2c4d": "700eb80296b15afb9c86f873afc3367d7d92739aa7f899edeea9e6a2e4ee0eef",
+    "beta220b4-20261221:publish:started:2722": "d5232019a47c27f02e581fb600537a9881cf94e6899ef406e985e1d3a31664f5"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
