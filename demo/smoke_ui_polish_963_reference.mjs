@@ -128,6 +128,32 @@ try{
     group.fields.push({key:'swing_position',box:[x,y+height+rowGap,width,fullField.box[3]]});
     group.box[3]+=rowGap+fullField.box[3];
    }
+   if(scene==='led'){
+    // #1838 adds an untitled, full-width node chooser and height input before
+    // Position. Use the immutable prototype for insets, gaps and old fields;
+    // the UI Kit segmented choice control is 35 px instead of the 36 px input.
+    const [position,geometry,,details]=expected.groups;
+    const [gx,gy,gw]=position.box;
+    const [left,,width,hintHeight]=position.hint[0].box;
+    const {box:[,,,inputHeight]}=position.fields[0];
+    const rowGap=geometry.fields[2].box[1]-geometry.fields[0].box[1]-inputHeight;
+    const top=details.fields[0].box[1]-details.box[1];
+    const hintGap=position.hint[0].box[1]-position.fields[0].box[1]-inputHeight;
+    const bottom=position.box[1]+position.box[3]-position.hint[0].box[1]-hintHeight;
+    const choiceHeight=inputHeight-1, firstY=gy+top, secondY=firstY+choiceHeight+rowGap;
+    const hintY=secondY+inputHeight+hintGap;
+    const height=hintY+hintHeight+bottom-gy;
+    for(const group of expected.groups){
+      group.box[1]+=height;
+      for(const row of [...group.fields,...group.hint])row.box[1]+=height;
+    }
+    const hint={text:'Выберите точку ленты, чтобы изменить её высоту в 3D.',box:[left,hintY,width,hintHeight]};
+    expected.groups.unshift({box:[gx,gy,gw,height],hint:[hint],fields:[
+      {key:'led_node',box:[left,firstY,width,choiceHeight]},{key:'led_height_0',box:[left,secondY,width,inputHeight]},
+    ]});
+    out[prefix+'_led_height_hint']=actual.groups[0].hint.length===1
+      &&actual.groups[0].hint[0].text===hint.text&&near(hint.box,actual.groups[0].hint[0].box);
+   }
    out[prefix+'_section_geometry']=expected.groups.length===actual.groups.length&&expected.groups.every((group,i)=>near(group.box,actual.groups[i].box));
    out[prefix+'_field_geometry']=expected.groups.every((group,i)=>group.fields.length===actual.groups[i]?.fields.length&&group.fields.every((f,j)=>f.key===actual.groups[i].fields[j].key&&near(f.box,actual.groups[i].fields[j].box)));
    const addedKeys=mode==='decor'?['properties-decor-front','properties-decor-back']:[];
