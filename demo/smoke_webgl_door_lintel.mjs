@@ -79,7 +79,12 @@ try {
       });
     await page.waitForFunction(active => {
       const card = window.__goldenCard;
-      return !!card._plan3dHost?.viewport.painted && !!card._plan3dPresentation.world.lights.length === active;
+      // An off LED can reserve depth samples without emitting any light.
+      // Wait for illumination, not the length of the geometry reservation list.
+      const lights = card._plan3dPresentation?.world.lights ?? [];
+      const lit = lights.filter(source => source.intensity > 0);
+      return !!card._plan3dHost?.viewport.painted && (lit.length > 0) === active
+        && (!lit.some(source=>source.ribbon) || card._plan3dHost.world.light.ledShadows.uniforms.uHpShadowsReady.value);
     }, active);
     const result = await page.evaluate(async ({back, planScale}) => {
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -107,7 +112,7 @@ try {
       const z = (wallHeight + apertureTop) / 2;
       const jamb = [-16, -12, -7, -4, 1, 20].map(step => -span + step * planScale);
       return { center, start, end, tangent, face: face.offset, wallHeight, camera: camera.position.toArray(),
-        lights: h.presentation.world.lights.map(({ id, points, height, ribbon }) => ({ id, points, height, ribbon })),
+        lights: h.presentation.world.lights.filter(source=>source.intensity > 0).map(({ id, points, height, ribbon }) => ({ id, points, height, ribbon })),
         lintel: [...jamb, -28 * planScale, 0, 28 * planScale, ...jamb.slice().reverse().map(offset => -offset)]
           .map(offset => receiver(offset, z)),
         floor: [[520,540],[480,540],[458,564],[390,615],[390,653],[380,699]]
