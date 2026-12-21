@@ -3,5 +3,6 @@
   "issue": 1899,
   "baseStable": "v2.1.3",
   "category": "line-fix",
-  "introducedBy": 1893, "rationale": "Avoids a redundant paint from the overlap chooser introduced after stable 2.1.3."
+  "introducedBy": 1893,
+  "rationale": "Avoids a redundant paint from the overlap chooser introduced after stable 2.1.3."
 }

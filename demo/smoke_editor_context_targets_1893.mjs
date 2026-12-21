@@ -51,6 +51,7 @@ const legacy = { model_version: 10, settings: {}, markers: [
     shape('part-a',.12,.45,.17,.12), shape('part-b',.24,.49,.18,.12),
     shape('covered',.50,.50,.30,.13), shape('cover-l',.48,.46,.20,.22), shape('cover-r',.66,.47,.18,.22),
     { id: 'alpha-image', kind: 'image', asset_id: imageAsset, x: .46, y: .20, w: .075, h: .0375, opacity: 1 },
+    shape('alpha-cover',.454,.19,.053,.06),
     shape('turn-under',.71,.15,.13,.14),
     shape('turned',.74,.19,.075,.075,{kind:'ellipse',angle:36}),
     shape('chair',.63,.37,.075,.11,{kind:'furniture',symbol:'chair'}),
@@ -117,6 +118,28 @@ const state = () => page.evaluate(() => ({
   epoch:window.__card._cfgEpoch,
 }));
 try {
+  // Hold just this asset's alpha-decoder callback; its native SVG painting
+  // still completes. The two clicks use the same camera and DOM geometry.
+  await page.evaluate(()=>{
+    const NativeImage=window.Image;
+    const pending=[];
+    window.__pendingEditorAlpha=pending;
+    window.__releaseEditorAlpha=()=>{
+      window.Image=NativeImage;
+      for (const complete of pending.splice(0)) complete();
+    };
+    window.Image=new Proxy(NativeImage,{construct(target,args){
+      const image=Reflect.construct(target,args);
+      Object.defineProperty(image,'onload',{configurable:true,set(handler) {
+        image.addEventListener('load',event=>{
+          const complete=()=>handler.call(image,event);
+          if(image.src.startsWith('data:image/svg+xml')&&image.src.includes('%23ca8'))pending.push(complete);
+          else complete();
+        },{once:true});
+      }});
+      return image;
+    }});
+  });
   await page.evaluate(async ({fixture, imageAsset}) => {
     const c = window.__card;
     c.setConfig({ ...c._config, language:'en' });
@@ -192,7 +215,11 @@ try {
   }, fraction);
   const paintedImage = await imagePoint(.25), clearImage = await imagePoint(.8);
   await page.mouse.move(paintedImage.x,paintedImage.y);
+  await page.waitForFunction(()=>window.__pendingEditorAlpha.length>0);
+  await right(paintedImage,'alpha-cover'); await escape();
+  await page.evaluate(()=>window.__releaseEditorAlpha());
   await right(paintedImage,'alpha-image'); await escape();
+  facts.containmentUsesDecodedAlphaWithoutCameraMovement = true;
   await page.waitForFunction(({x,y}) => window.__card._editorRuntime.interaction.decor.at(
     window.__card.renderRoot,{x,y}).every(hit => hit.id !== 'alpha-image'), clearImage);
   await right(clearImage,null); await escape();
@@ -432,6 +459,26 @@ try {
   assert.equal(await deviceSelect(),'m-middle');
   await right(p,'m-middle'); await escape();
   facts.narrowLayoutKeepsCandidateChoice = true;
+  await page.setViewportSize({width:1800,height:900});
+  await mode('decor');
+  await page.evaluate(()=>window.__card._fitAll());
+  await settle();
+  const priorPoint=await bodyPoint('part-a',.2,.25);
+  const hitsAt=pt=>page.evaluate(p=>{
+    const c=window.__card;
+    return c._editorRuntime.interaction.decor.at(c.renderRoot,p).map(hit=>hit.id);
+  },pt);
+  assert.ok((await hitsAt(priorPoint)).includes('part-a'));
+  await page.evaluate(()=>window.__hpTest.setServerConfig(config=>{
+    const decor=config.spaces.find(s=>s.id==='edt').decor;
+    decor.find(shape=>shape.id==='part-a').y+=.7;
+    return config;
+  }));
+  await settle();
+  const movedPoint=await bodyPoint('part-a',.2,.25);
+  assert.equal((await hitsAt(priorPoint)).includes('part-a'),false);
+  assert.ok((await hitsAt(movedPoint)).includes('part-a'));
+  facts.localDecorUpdateInvalidatesTheMovedHit = true;
 
   checkAll(facts);
 } finally { await finish(browser); }

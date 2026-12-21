@@ -30,12 +30,20 @@ function query(tree: HitBranch, point: EditorPoint, hits: Part[]): void {
 type AlphaMask = { width: number; height: number; data: Uint8ClampedArray };
 class DecorImageAlpha {
   private readonly images = new Map<string, AlphaMask | null>();
-  constructor(private readonly onDecoded: () => void) {}
+  private epoch = 0;
+  get generation(): number { return this.epoch; }
+  constructor(private readonly onChange: () => void) {}
+  private changed(): void { this.epoch++; this.onChange(); }
   contains(node: SVGImageElement, x: number, y: number): boolean {
     const source = node.href.baseVal;
     if (!source) return false;
     if (!this.images.has(source)) {
-      if (this.images.size === 64) this.images.delete(this.images.keys().next().value!);
+      if (this.images.size === 64) {
+        const oldest = this.images.keys().next().value!;
+        const decoded = this.images.get(oldest);
+        this.images.delete(oldest);
+        if (decoded) this.changed();
+      }
       this.images.set(source, null);
       const image = new Image();
       image.onload = () => {
@@ -50,7 +58,7 @@ class DecorImageAlpha {
           paint.drawImage(image, 0, 0, surface.width, surface.height);
           this.images.set(source, { width: surface.width, height: surface.height,
             data: paint.getImageData(0, 0, surface.width, surface.height).data });
-          this.onDecoded();
+          this.changed();
         } catch { /* An unreadable image still owns its editable frame. */ }
       };
       image.src = source;
@@ -91,8 +99,14 @@ function measure(node: SVGGraphicsElement, id: string, paint: number, alpha: Dec
           && alpha.contains(node, (local.x - bbox.x) / bbox.width, (local.y - bbox.y) / bbox.height));
   };
   let samples: EditorPoint[] | undefined;
-  const probes = () => samples ??= (() => {
-    if (!geometry && !(node instanceof SVGImageElement)) return corners;
+  let sampleGeneration = -1;
+  const probes = (): EditorPoint[] => {
+    // The projected box is still valid when a PNG mask arrives, but samples
+    // qualified by the old (undecoded) alpha must not survive it.
+    const generation = node instanceof SVGImageElement ? alpha.generation : -1;
+    if (samples && sampleGeneration === generation) return samples;
+    sampleGeneration = generation;
+    if (!geometry && !(node instanceof SVGImageElement)) return samples = corners;
     // Include both the actual outline and interior witnesses. Outer contours
     // are also checked in the reverse direction to catch enclosed holes.
     const length = geometry?.getTotalLength() ?? 0;
@@ -102,8 +116,8 @@ function measure(node: SVGGraphicsElement, id: string, paint: number, alpha: Dec
       const probe = client(bbox.x + bbox.width * x / 8, bbox.y + bbox.height * y / 8);
       if (contains(probe)) points.push(probe);
     }
-    return points;
-  })();
+    return samples = points;
+  };
   return { id, node, box, paint, margin, contains, probes };
 }
 
