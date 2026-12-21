@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48748,
+  "revision": 48749,
   "nextTicket": 1128,
   "nextFence": 1128,
   "tasks": {
@@ -9180,6 +9180,10 @@
       "digest": "55b4d968fe0d9e34b019092115035448db03454d6df0647507c56e32d844fc1a",
       "issue": 1862
     },
+    "github:50772573050:1:completions:message:96202c85439293f9eaa56d90cff6df625365f0f668b17f38336df053e9a14811": {
+      "digest": "e6c8539d11eba854dc745d7b51c645ec824dc6ddc80c222d3d2e78c12508e6e2",
+      "issue": 1862
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9255,7 +9259,8 @@
           "entry": 1,
           "detail": "Поведение: test/mutation-gate.test.mjs: failed",
           "eventId": "finish:83fce7d9-5064-4e99-8417-46bd9b0a91cc:finish:4:return:return:1862"
-        }
+        },
+        "delivered": true
       }
     },
     "finish:eed25350-f8a3-4c67-a903-a677779a968a": {
