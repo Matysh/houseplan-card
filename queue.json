@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48832,
+  "revision": 48833,
   "nextTicket": 1129,
   "nextFence": 1129,
   "tasks": {
@@ -7184,7 +7184,26 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797847950579,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "7e8dd2a8f45e11fde91a20fa8e216f775a3575a6",
+      "changedFiles": [
+        "demo/smoke_floor_geometry_cache.mjs",
+        "demo/smoke_wall_thickness.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/CONFIG-COMPATIBILITY-INVENTORY.md",
+        "docs/CONFIG-COMPATIBILITY.md",
+        "scripts/config-compatibility-boundaries.mjs",
+        "scripts/config-compatibility-catalog.mjs",
+        "scripts/config-compatibility-inventory.json",
+        "src/coordinate-canonicalization.ts",
+        "src/geometry-cleanup.ts",
+        "src/houseplan-card.ts",
+        "src/houseplan-editor-runtime.ts",
+        "test/config-lifecycle.test.mjs",
+        "test/geometry-cleanup-842.test.mjs",
+        "tests_backend/test_ha_standalone_core_transport.py"
+      ]
     },
     "1866": {
       "issue": 1866,
@@ -9042,10 +9061,11 @@
     "token": "1128:finish:0bbabddd-1b81-456f-ba70-720be68051ec:finish:1:admit",
     "fence": 1128,
     "materialSha": "908658b83124e562ae8e783134a99babf2fe15c4",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "61c7c40f621182953a08570c633a7c415c7ba58c",
+    "phase": "testing",
     "admittedAt": 1797847955117,
-    "expiresAt": 1797848255117
+    "expiresAt": 1797848261659,
+    "patchId": "7e8dd2a8f45e11fde91a20fa8e216f775a3575a6"
   },
   "events": {
     "github:50775470251:1:label:spec-request": {
@@ -9066,6 +9086,10 @@
     },
     "github:50776843703:1:completions:report:18204f56ebd1578250fb76747bb8f9905ea9735ddb8ba0443b0518de7a36b537": {
       "digest": "a13c48fe42e0647f4ce0ad2900c7a1fd6f1c4086278c49e2acef61416530268a",
+      "issue": 1863
+    },
+    "finish:0bbabddd-1b81-456f-ba70-720be68051ec:finish:2:synchronized": {
+      "digest": "6fc60c98b11ff9dfa9ddcc7234f2286616577accb7915753dcd39988a43a2192",
       "issue": 1863
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
