@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50117,
+  "revision": 50118,
   "nextTicket": 1153,
   "nextFence": 1153,
   "tasks": {
@@ -8314,7 +8314,7 @@
       "status": "S6-in-progress",
       "readyAt": 1797892947813,
       "reviewEntry": 2,
-      "patchId": "53d5b6b431568c20a73b5e89b2509c3c0fc1123f",
+      "patchId": "be7cd25575e35808ede703d1704fab9fc342489f",
       "changedFiles": [
         "demo/smoke_furniture.mjs",
         "demo/smoke_furniture_pan.mjs",
@@ -9307,10 +9307,11 @@
     "token": "1152:finish:1929aa3c-eb4a-4d41-baf7-d89c30e644b0:finish:1:admit",
     "fence": 1152,
     "materialSha": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4",
+    "phase": "testing",
     "admittedAt": 1797892951632,
-    "expiresAt": 1797893251632
+    "expiresAt": 1797893257213,
+    "patchId": "be7cd25575e35808ede703d1704fab9fc342489f"
   },
   "events": {
     "github:50913871617:1:completions:message:00f2c8a387bed393fe1894b5ca07355457ab6da6448679a15b64f6a5b54bf70f": {
@@ -9363,6 +9364,10 @@
     },
     "github:50915715097:1:completions:metadata:12d6aaf4-bfa7-43c0-aab9-84f7aae0b6c0:task-notice:1904::": {
       "digest": "2262afbbd57cf17418595fa6753c9283326ca3800b748fc98bece51bd5d38483",
+      "issue": 1904
+    },
+    "finish:1929aa3c-eb4a-4d41-baf7-d89c30e644b0:finish:2:synchronized": {
+      "digest": "439e941cc43934430f0fcabfb0199040b4b1fe7cbc0a9f30ac5689bfacf6dc7e",
       "issue": 1904
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
