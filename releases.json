@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2706,
+  "revision": 2707,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -796652,7 +796652,8 @@
           "from": "4d06090e03b0c7ff6afe36a70aa8f4d3247adfb8",
           "to": "b5d0b97a70b9e4491b56a8387805752596509fd0",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "ported",
+          "devSha": "f7a089afe99cbe70d211470e62ae0e96e5db3b4a"
         }
       ],
       "diagnostics": [],
@@ -797682,7 +797683,8 @@
           "sha": "6865449c92dc89e84290f1bb9317fca7af61f390"
         },
         "return-to-dev": {
-          "status": "running",
+          "status": "completed",
+          "devSha": "f7a089afe99cbe70d211470e62ae0e96e5db3b4a",
           "issue": 1891,
           "branch": "issue/1891-release-return-b5d0b97a70b9",
           "worktree": "/home/matysh/hp-1812/artifacts/process-next/return-worktrees/b5d0b97a70b9",
@@ -805660,7 +805662,8 @@
     "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:completion:2c0f3863-03e2-4f5a-b550-29c049a84364": "78ec820a39925e86bac5b0bc7a2f97791a7a718183ea477edd298a151df960d9",
     "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:completion:592848bb-8182-44ae-8826-6a11b629132c": "b12fe3f0d4b25963f6100935a859a561404c4a84ac965aacefecf03f2bfc0bbe",
     "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:completion:6d20e81a-b4c9-48a2-919a-aad5d484e83f": "9485e329c572cd17b1e6ca6fe26e568aa64632383d49db6928c4ae3e809d4a32",
-    "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:completion:57025789-1ba1-4062-9d2c-d4d4bbf4328a": "2815145bb99cdb27c130a5a8be885a963197687624916b4d4130849a540c0e8d"
+    "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:completion:57025789-1ba1-4062-9d2c-d4d4bbf4328a": "2815145bb99cdb27c130a5a8be885a963197687624916b4d4130849a540c0e8d",
+    "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:completion:8c1dd97f-3eef-4d9a-b3b3-7497f982cc5d": "066010690c2109247c2c901b0578126b1e51ff5fb65899af86025b445af7ab5f"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
