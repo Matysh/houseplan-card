@@ -80,15 +80,21 @@ def validate_marker_height_changes(config: dict, previous: dict | None) -> None:
             continue
         _, strip, section = _marker_range(marker, placement)
         _assert_limit(height, index, strip, section)
-    old_strips = {(space["id"], strip["id"]): strip.get("heights_cm") or ()
+    # Legacy marker-only strip records do not carry node heights or an ID.
+    # Only an identified strip can inherit previously authorized node heights.
+    old_strips = {(space["id"], strip["id"]): strip["heights_cm"]
                   for space in (previous or {}).get("spaces", [])
-                  for strip in space.get("led_strips", [])}
+                  for strip in space.get("led_strips", [])
+                  if strip.get("id") and strip.get("heights_cm")}
     for floor_index, space in enumerate(config.get("spaces", [])):
         section = (space.get("settings") or {}).get("wall_section_height_cm", _DEFAULT_SECTION_CM)
         limit = max(0, section - _LED_THICKNESS_CM)
         for strip_index, strip in enumerate(space.get("led_strips", [])):
-            before = old_strips.get((space["id"], strip["id"]), ())
-            for index, height in enumerate(strip.get("heights_cm") or []):
+            heights = strip.get("heights_cm")
+            if not heights:
+                continue
+            before = old_strips.get((space["id"], strip.get("id")), ())
+            for index, height in enumerate(heights):
                 if height is None or index < len(before) and height == before[index]:
                     continue
                 if height > limit + 8e-13:
