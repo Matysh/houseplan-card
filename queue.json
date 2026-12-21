@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50474,
+  "revision": 50475,
   "nextTicket": 1160,
   "nextFence": 1159,
   "tasks": {
@@ -8464,128 +8464,25 @@
     },
     "1911": {
       "issue": 1911,
+      "branch": "codex/1911-bounded-stable-goldens",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1911-bounded-stable-goldens",
-      "materialSha": "38fa8013ae41b32296ec4149b7cea4aca4e54cea",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1158,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797894968452,
-      "reviewEntry": 1,
-      "patchId": "8d3f5a958528fe6cba882f16eab0d6f19b7c0347",
-      "changedFiles": [
-        "demo/golden/baselines/baselines-index.json",
-        "demo/golden/baselines/hidden-devices-iso-dark.png",
-        "demo/golden/baselines/node-menu-walls-1075.png",
-        "demo/golden/baselines/zigbee-led-iso-dark.png"
-      ],
-      "s6": {
-        "id": "20261221T232758636-c175070c",
-        "name": "Тесты для задачи #1911 (перед ревью)",
-        "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T232758636-c175070c/report.json",
-        "materialSha": "38fa8013ae41b32296ec4149b7cea4aca4e54cea",
-        "status": "passed",
-        "finishedAt": "2026-12-21T23:30:29.696Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "96598c3b2ea2ca0b7a5b835d2f727d8ffdda54d5",
+      "mergedSha": "38fa8013ae41b32296ec4149b7cea4aca4e54cea",
+      "mergedAt": 1797896082907,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1911:1:8d3f5a958528fe6cba882f16eab0d6f19b7c0347:96598c3b2ea2ca0b7a5b835d2f727d8ffdda54d5",
-      "reviewMaterial": {
-        "materialSha": "38fa8013ae41b32296ec4149b7cea4aca4e54cea",
-        "expectedBase": "96598c3b2ea2ca0b7a5b835d2f727d8ffdda54d5",
-        "patchId": "8d3f5a958528fe6cba882f16eab0d6f19b7c0347"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1911:1:8d3f5a958528fe6cba882f16eab0d6f19b7c0347:96598c3b2ea2ca0b7a5b835d2f727d8ffdda54d5",
-        "eventId": "github:50925716883:1:tick:0:review-retry",
-        "at": 1797895863416,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1911,
-        "requestId": "review:1911:1:8d3f5a958528fe6cba882f16eab0d6f19b7c0347:96598c3b2ea2ca0b7a5b835d2f727d8ffdda54d5",
-        "kind": "code",
-        "base": "96598c3b2ea2ca0b7a5b835d2f727d8ffdda54d5",
-        "materialSha": "38fa8013ae41b32296ec4149b7cea4aca4e54cea",
-        "patchId": "8d3f5a958528fe6cba882f16eab0d6f19b7c0347",
-        "workflowRunId": 50925787202,
-        "workflowRunAttempt": 1,
-        "materialDigest": "69aa6275549aee2567969e089fcda1592c30c950ddb4d4d58ef4b6a9aaf89d18",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Изменение укладывается в решение владельца. Обновлены ровно три эталона: hidden-devices-iso-dark, zigbee-led-iso-dark и node-menu-walls-1075. Для каждого заменён PNG и соответствующая запись в demo/golden/baselines/baselines-index.json. Хэши в карте индекса совпадают с SHA-256 из issue. Другие PNG и записи индекса в diff не затронуты, код продукта не менялся. Блокеров нет.",
-          "understanding": "Проблема: в локальном stable-аудите опубликованной v2.2.0-beta.4 (8f761b6) три кадра отличались от эталонов. Причина — намеренные изменения в продукте: новая форма физической LED-трубки (#1838) в двух iso-dark сценах и пункт перехода к перегородке в меню узла (#1893). Владелец проверил галерею (review.json 5be25f58…) и принял только эти три кадра. До изменения у них были хэши и происхождение от #1824 и #1883. После изменения в индексе для этих трёх ключей указаны новые хэши. В метаданных стоят acceptedAt и одинаковый decision со ссылкой на review.json и #1911, reportSha256, sourceSha/capture.sourceSha = 8f761b6… и общий buildFingerprint 0857e72d… Для двух LED-сцен harnessIconsSha256 сменился на 40fcfcd3…; это значение уже было у node-menu-walls-1075 после #1883, то есть все три кадра сняты на одном и том же наборе иконок harness. Изучены: полный diff, история индекса (git_log), описание сцены в demo/golden/matrix.mjs:1654 и scripts/capture-environment.mjs, где считается harnessIconsSha256.",
-          "analysis": [
-            {
-              "topic": "Соответствие границе решения владельца",
-              "assessment": "В изменении ровно три ключа, их хэши совпадают с указанными в issue. Записи двух палитровых сцен из #1910 и остальные эталоны не тронуты.",
-              "evidence": "diff baselines-index.json: строки ~160, ~165, ~298 карты хэшей и три блока метаданных (~3471, ~3511, ~5731). a9341801…, defe8d98…, 7a96f32a… совпадают с текстом issue. changedFiles содержит только три PNG и индекс."
-            },
-            {
-              "topic": "Происхождение и согласованность метаданных",
-              "assessment": "Метаданные согласованы между собой: sourceSha и capture.sourceSha указывают на коммит beta.4, у всех трёх записей одинаковые buildFingerprint и reportSha256, а decision ссылается на конкретный review.json и issue. Значит, эталоны принимались одним пакетом из одного прогона. Набор иконок harness выровнен со значением, уже принятым в #1883, а matrixVersion и chromium не изменились.",
-              "evidence": "У всех трёх записей sourceSha 8f761b6bec65…, buildFingerprint 0857e72d…, reportSha256 94b4faba…. harnessIconsSha256 40fcfcd3… совпадает с прежней записью node-menu-walls-1075."
-            },
-            {
-              "topic": "Проверки",
-              "assessment": "Набор тестов перед ревью для материала 38fa801 завершился успешно. Владелец описал проверки в комментарии: SHA-256 сверены, diff индекса без этих трёх ключей пуст, адресные прогоны на перебазированном кандидате дали 0 изменённых пикселей. Сами прогоны я не запускал, по правилам S7 это не требуется.",
-              "evidence": "Отчёт 20261221T232758636-c175070c, status passed, failures []. Комментарий 7930317929."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Содержимое PNG я визуально не сравнивал, потому что инструменты не показывают бинарные изображения. Совпадение с галереей и решением владельца принято по хэшам в индексе и по комментарию владельца. Доступа к локальным review.json и report.json нет. Сборки и тесты не запускались; использован результат прогона S6 20261221T232758636-c175070c (passed)."
-        },
-        "usage": {
-          "input_tokens": 10,
-          "cache_creation_input_tokens": 16149,
-          "cache_read_input_tokens": 63435,
-          "output_tokens": 3002,
-          "output_tokens_details": {
-            "thinking_tokens": 522
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 16149,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИзменение укладывается в решение владельца. Обновлены ровно три эталона: hidden-devices-iso-dark, zigbee-led-iso-dark и node-menu-walls-1075. Для каждого заменён PNG и соответствующая запись в demo/golden/baselines/baselines-index.json. Хэши в карте индекса совпадают с SHA-256 из issue. Другие PNG и записи индекса в diff не затронуты, код продукта не менялся. Блокеров нет.\n\n## Понимание решения\n\nПроблема: в локальном stable-аудите опубликованной v2.2.0-beta.4 (8f761b6) три кадра отличались от эталонов. Причина — намеренные изменения в продукте: новая форма физической LED-трубки (#1838) в двух iso-dark сценах и пункт перехода к перегородке в меню узла (#1893). Владелец проверил галерею (review.json 5be25f58…) и принял только эти три кадра. До изменения у них были хэши и происхождение от #1824 и #1883. После изменения в индексе для этих трёх ключей указаны новые хэши. В метаданных стоят acceptedAt и одинаковый decision со ссылкой на review.json и #1911, reportSha256, sourceSha/capture.sourceSha = 8f761b6… и общий buildFingerprint 0857e72d… Для двух LED-сцен harnessIconsSha256 сменился на 40fcfcd3…; это значение уже было у node-menu-walls-1075 после #1883, то есть все три кадра сняты на одном и том же наборе иконок harness. Изучены: полный diff, история индекса (git_log), описание сцены в demo/golden/matrix.mjs:1654 и scripts/capture-environment.mjs, где считается harnessIconsSha256.\n\n## Разбор решения\n\n### Соответствие границе решения владельца\n\nВ изменении ровно три ключа, их хэши совпадают с указанными в issue. Записи двух палитровых сцен из #1910 и остальные эталоны не тронуты.\n\nОснование: diff baselines-index.json: строки ~160, ~165, ~298 карты хэшей и три блока метаданных (~3471, ~3511, ~5731). a9341801…, defe8d98…, 7a96f32a… совпадают с текстом issue. changedFiles содержит только три PNG и индекс.\n\n### Происхождение и согласованность метаданных\n\nМетаданные согласованы между собой: sourceSha и capture.sourceSha указывают на коммит beta.4, у всех трёх записей одинаковые buildFingerprint и reportSha256, а decision ссылается на конкретный review.json и issue. Значит, эталоны принимались одним пакетом из одного прогона. Набор иконок harness выровнен со значением, уже принятым в #1883, а matrixVersion и chromium не изменились.\n\nОснование: У всех трёх записей sourceSha 8f761b6bec65…, buildFingerprint 0857e72d…, reportSha256 94b4faba…. harnessIconsSha256 40fcfcd3… совпадает с прежней записью node-menu-walls-1075.\n\n### Проверки\n\nНабор тестов перед ревью для материала 38fa801 завершился успешно. Владелец описал проверки в комментарии: SHA-256 сверены, diff индекса без этих трёх ключей пуст, адресные прогоны на перебазированном кандидате дали 0 изменённых пикселей. Сами прогоны я не запускал, по правилам S7 это не требуется.\n\nОснование: Отчёт 20261221T232758636-c175070c, status passed, failures []. Комментарий 7930317929.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСодержимое PNG я визуально не сравнивал, потому что инструменты не показывают бинарные изображения. Совпадение с галереей и решением владельца принято по хэшам в индексе и по комментарию владельца. Доступа к локальным review.json и report.json нет. Сборки и тесты не запускались; использован результат прогона S6 20261221T232758636-c175070c (passed).\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 96598c3b2ea2ca0b7a5b835d2f727d8ffdda54d5 → 38fa8013ae41b32296ec4149b7cea4aca4e54cea\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-21T23:33:51.697Z",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1911,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1911",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "artifactId": 17492266763,
-        "runId": 50925787202,
-        "runAttempt": 1,
-        "completedAt": "2026-12-21T23:33:57Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50925787202",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "96598c3b2ea2ca0b7a5b835d2f727d8ffdda54d5"
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -9551,72 +9448,8 @@
   "waiting": [
     1908
   ],
-  "active": {
-    "issue": 1911,
-    "worker": "github-coordinator",
-    "token": "1158:github:50924925747:1:tick:2:admit",
-    "fence": 1158,
-    "materialSha": "38fa8013ae41b32296ec4149b7cea4aca4e54cea",
-    "expectedBase": "96598c3b2ea2ca0b7a5b835d2f727d8ffdda54d5",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797895599563,
-    "expiresAt": 1797899679567,
-    "patchId": "8d3f5a958528fe6cba882f16eab0d6f19b7c0347",
-    "reviewRequest": "review:1911:1:8d3f5a958528fe6cba882f16eab0d6f19b7c0347:96598c3b2ea2ca0b7a5b835d2f727d8ffdda54d5"
-  },
+  "active": null,
   "events": {
-    "github:50924925747:1:completions:message:5761a6acdb3bcc41187a7212af5d1f53a51cf1b19afb8a057b7590cf291649ca": {
-      "digest": "28625ecd80d3562b0dd4c43c50dbf19fc0e51773dc2a635cfedc24e16152e731",
-      "issue": 1911
-    },
-    "finish:137ea48a-4a33-439f-b109-49a05802968b:finish:2:synchronized": {
-      "digest": "a9d200a0e58b8bba41ed80487b46e14487d557cf63047ddaffd40a719a889fd0",
-      "issue": 1911
-    },
-    "finish:71e520f5-0493-4bf0-92e6-ab273080797d": {
-      "digest": "d8d7362ae81c8a95409e23fb91d4408ded29071b4eedad29183e58df8cd836f3",
-      "issue": 1911
-    },
-    "github:50925046598:1:completions:message:5d626ce10cb6f0a0f76baf1edda7b892e8e136723250017a78326bd2b0e6ec3e": {
-      "digest": "7c38c015d3d3c66afe99aa4d7f62ea3ae18a6467462f12e319f4989673c1b97b",
-      "issue": 1911
-    },
-    "finish:65d10535-113e-42d8-bc11-b9b6722504e3": {
-      "digest": "bd3b0f72fa994bf63f7419b8498298b5fa3e03741bfe0825dec0cb8e2437ccec",
-      "issue": 1911
-    },
-    "finish:361561f2-3850-4fde-9290-a82b669b9abc": {
-      "digest": "c0b75daeb5dc8a988e001c6c2be65cbfd90e6effb5a8914402da08bc97672030",
-      "issue": 1911
-    },
-    "finish:137ea48a-4a33-439f-b109-49a05802968b:finish:3:s6-label": {
-      "digest": "9711a398f66fb2406434a0bc2fec01a9be15df146562939bdb5358bbc50d74c1",
-      "issue": 1911
-    },
-    "finish:137ea48a-4a33-439f-b109-49a05802968b:finish:4:review-requested": {
-      "digest": "0d6ab547325fe991d90919eff86e29bd269680964b134b0ec6168b540af97de6",
-      "issue": 1911
-    },
-    "github:50925716883:1:tick:0:review-retry": {
-      "digest": "abee94ef9a1e437d1d5d39ebd8aef0326c9e9c60b61269e4d8de64279b66083a",
-      "issue": 1911
-    },
-    "github:50925716883:1:completions:message:6d7d8ad95ad27155f4762172df34c8a17dae2775dc0c3b2525c72d2a44850188": {
-      "digest": "338372bb969588072429335e90db6ecc9cfcaef99e57d7700fbed724dc094453",
-      "issue": 1911
-    },
-    "github:50925716883:1:completions:message:38477a4b4bbe408d2a339291cc39edcec70f627d51beaf5586d4194dd610c270": {
-      "digest": "db48cdec77df85bce9689c5d460fadf89a4e711e6fc53e18dde5ac7c11d3676d",
-      "issue": 1911
-    },
-    "github:50926307420:1:tick:0:review-presentation": {
-      "digest": "cff609d3529aab1c9299e688a536720da6e9218993a1cbd539761597d1fa6900",
-      "issue": 1911
-    },
-    "github:50926307420:1:tick:0:review-complete": {
-      "digest": "a95017a1135fb13366bf09cfe99f07ad24985c2e2956191a415b29f480ae4671",
-      "issue": 1911
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9646,35 +9479,6 @@
         "delivered": true
       }
     },
-    "finish:137ea48a-4a33-439f-b109-49a05802968b": {
-      "digest": "db41df8bb5404f5773a412715bb8db5b80e1670315057add2481e026849235fd",
-      "issue": 1911,
-      "message": {
-        "kind": "queued",
-        "issue": 1911,
-        "at": 1797894968452,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "9675f852768c362eed633e3f2c6b40f9af891558",
-        "delivered": true
-      }
-    },
-    "github:50924925747:1:tick:2:admit": {
-      "digest": "87ad62ae3e7da7d63b32b50284e3f51a6f7f03a1d805ddce0f6f4de1a25b9f3d",
-      "issue": 1911,
-      "message": {
-        "kind": "admitted",
-        "issue": 1911,
-        "at": 1797895599563,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "9675f852768c362eed633e3f2c6b40f9af891558",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
     "finish:3157b675-97d8-4e23-8625-65af42d02975": {
       "digest": "c5ec13854bf3d35b1ef30968c77fa2f3e792798826b2bb7e9ae1abe971112f00",
       "issue": 1908,
@@ -9686,37 +9490,6 @@
         "track": "show",
         "layer": "product",
         "materialSha": "d056cf31985a99d54fbf91b9818e8a5ea34384d4",
-        "delivered": true
-      }
-    },
-    "finish:137ea48a-4a33-439f-b109-49a05802968b:finish:3:s6-complete": {
-      "digest": "fd2d9c1fdd1c734b5de4eab8ad0174a9840128a4d82a30938e4f960960889168",
-      "issue": 1911,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1911,
-        "at": 1797895830988,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "38fa8013ae41b32296ec4149b7cea4aca4e54cea",
-        "phase": "review",
-        "evidence": {
-          "id": "20261221T232758636-c175070c",
-          "name": "Тесты для задачи #1911 (перед ревью)",
-          "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T232758636-c175070c/report.json",
-          "materialSha": "38fa8013ae41b32296ec4149b7cea4aca4e54cea",
-          "status": "passed",
-          "finishedAt": "2026-12-21T23:30:29.696Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
