@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49951,
+  "revision": 49952,
   "nextTicket": 1151,
   "nextFence": 1150,
   "tasks": {
@@ -8271,7 +8271,7 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1901-decor-hit-measurement-cache",
-      "materialSha": "252ce6dbbf8ae3dd142fc5e804d1b67d940ec84b",
+      "materialSha": "210a44c881a973e83dd5c1df7bfccff4750e45b2",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1149,
@@ -8279,8 +8279,9 @@
       "status": "S6-in-progress",
       "readyAt": 1797890449689,
       "reviewEntry": 2,
-      "patchId": "0601d3547c3f6c59ffb5be2a7c0725bb6c602630",
+      "patchId": "0bb03d6a87d038e020afb5c9eaee119c590096e9",
       "changedFiles": [
+        "demo/smoke_editor_context_targets_1893.mjs",
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md",
         "docs/release-ledger/v2.1.3/1899.json",
@@ -9323,11 +9324,12 @@
     "worker": "github-coordinator",
     "token": "1149:github:50909770450:1:tick:0:admit",
     "fence": 1149,
-    "materialSha": "252ce6dbbf8ae3dd142fc5e804d1b67d940ec84b",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "210a44c881a973e83dd5c1df7bfccff4750e45b2",
+    "expectedBase": "83724b7b5b82eab40f3eb530969e34dfaf381b17",
+    "phase": "testing",
     "admittedAt": 1797890669570,
-    "expiresAt": 1797890969570
+    "expiresAt": 1797891069224,
+    "patchId": "0bb03d6a87d038e020afb5c9eaee119c590096e9"
   },
   "events": {
     "finish:aa9843ca-beef-419d-b544-0825c391b837:finish:1:synchronized": {
@@ -9384,6 +9386,10 @@
     },
     "github:50909770450:1:completions:message:329b41da2f6e4030815b43b0bb0b505754d7f81be26d9ed7540acbad33da49e7": {
       "digest": "a9dd16343f02450ca160d1338fceaa177efa4b3b8e52c54a09280019eecea4d3",
+      "issue": 1901
+    },
+    "finish:cda385b8-ea39-4487-beb4-8ee14237350a:finish:1:synchronized": {
+      "digest": "3a3796800a8cfdc6824bfe4515318e117a1d9ca5caa00f66a1b526c0b0128661",
       "issue": 1901
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
