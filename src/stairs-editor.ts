@@ -43,6 +43,7 @@ type StairDialog = {
   height: string;
   opening: string;
   openingBad?: boolean;
+  openingEdited?: boolean;
   heightBadInput?: boolean;
   undercut: boolean;
   railing?: Stair['railing'];
@@ -422,7 +423,7 @@ export class StairEditorRuntime {
       };
       // Only a new edit changes the authored value; resizing or converting
       // the staircase can limit its effective length but must preserve it.
-      if (next.direction === 'backward' && dialog.opening !== sceneHeightText(current.opening_cm, imperial)) {
+      if (next.direction === 'backward' && dialog.openingEdited) {
         if (!dialog.opening.trim()) delete next.opening_cm;
         else {
           const value = strictNumber(dialog.opening);
@@ -750,6 +751,13 @@ export class StairEditorRuntime {
     const heightLabel = this.owner._t(dialog.descending ? 'stairs.depth_3d' : 'stairs.height_3d');
     const cutLabel = this.owner._t('stairs.opening_length');
     const showCut = dialog.kind === 'straight' && dialog.descending;
+    const currentCut = this.stairs.find(stair => stair.id === dialog.id);
+    const storedCut = currentCut?.opening_cm;
+    const authoredLength = currentCut?.kind === 'straight' ? currentCut.length : (currentCut?.radius ?? 0)*2;
+    const baseLength = stairSizeFromField(dialog.length,dialog.opened.length,authoredLength,imperial);
+    const cutBounds = baseLength != null && baseLength > 0
+      ? stairCut({ kind:'straight', direction:'backward', length:baseLength,
+        opening_cm:storedCut } as Stair) : null;
     const invalidCut = showCut && (dialog.openingBad || !!dialog.opening.trim() && strictNumber(dialog.opening) == null);
     const invalidHeight = !!dialog.heightBadInput || !sceneHeightInput(dialog.height, imperial, [1, 10000]).ok;
     const automaticHeight = isoDisplayWallHeight(this.owner._curSpaceCfg as Parameters<typeof isoDisplayWallHeight>[0])
@@ -808,10 +816,10 @@ export class StairEditorRuntime {
           ${invalidHeight ? html`<p class="hpf-error" role="alert">${this.owner._t('stairs.height_3d_error')}</p>` : nothing}
         ${showCut ? html`
           <label for="stair-cut">${helpLabel(cutLabel,html`<hp-help instant .ariaLabel=${cutLabel} .text=${this.owner._t('stairs.opening_length_hint')}></hp-help>`)}</label>
-          ${unitInput({id:'stair-cut',fieldId:'stair-cut',value:dialog.opening,placeholder:dialog.length,
-            min:0,max:Number(dialog.length),step:'any',invalid:!!invalidCut,preserveBadInput:dialog.openingBad,
+          ${unitInput({id:'stair-cut',fieldId:'stair-cut',value:dialog.openingEdited ? dialog.opening : sceneHeightText(storedCut == null ? undefined : cutBounds?.length ?? storedCut,imperial),
+            placeholder:dialog.length,min:cutBounds ? Number(bound(cutBounds.min)) : 0,max:Number(dialog.length),step:'any',invalid:!!invalidCut,preserveBadInput:dialog.openingBad,
             unit:this.owner._t(imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm'),
-            onInput:(opening,input)=>this.updateDialog({opening,openingBad:input.validity.badInput})})}` : nothing}
+            onInput:(opening,input)=>this.updateDialog({opening,openingEdited:true,openingBad:input.validity.badInput})})}` : nothing}
         ${dialog.kind === 'straight' && !dialog.descending ? html`
           <label for="stair-underside">${this.owner._t('stairs.shape_3d')}</label>
           <hp-settings-select><select id="stair-underside" class="areasel" data-hp="stair-underside"

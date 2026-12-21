@@ -149,17 +149,15 @@ export function physicalStairVolume(stair: Stair, wallHeight = 5 * isoDisplayWal
   return result;
 }
 
-/** Physical boundaries before triangulation. A straight flank is a single
- * concave profile: triangle adjacency is not a reliable source of its ink.
- * Preserve the cross-stair tread/riser edges, but emit each shared edge once. */
-/** The hidden flight remains part of the physical model, even at the outer edge. */
+/** Clip visible faces at the opening and close the cut to the last visible tread. */
 export function visibleStairFaces(volume: PhysicalStairVolume): readonly StairVolumeFace[] {
   if (volume.openingRatio == null || !volume.opening) return volume.faces;
-  const [a, b] = volume.opening;
+  const [a, b, c] = volume.opening;
   const d = [b[0] - a[0], b[1] - a[1]], norm = Math.hypot(...d);
   const distance = (v: Vertex) => ((v[0] - b[0]) * d[0] + (v[1] - b[1]) * d[1]) / norm;
-  return volume.faces.flatMap(face => {
+  const visible = volume.faces.flatMap(face => {
     const ds = face.vertices.map(distance);
+    if (face.name.startsWith('riser-') && ds.every(t => Math.abs(t) <= 1e-7)) return [];
     if (ds.every(t => t <= 1e-7)) return [face];
     if (ds.every(t => t >= -1e-7)) return [];
     const ring: Vertex[] = [];
@@ -173,6 +171,16 @@ export function visibleStairFaces(volume: PhysicalStairVolume): readonly StairVo
     }
     return ring.length >= 3 ? [{...face, vertices: ring}] : [];
   });
+  const lip = volume.faces.find(face => face.name === 'well-landing')?.vertices[2][2] ?? 0;
+  const treads = visibleStairTreadEdges(volume);
+  const tread = treads[treads.length-1]?.vertices[0][2] ?? lip;
+  // This is a visual section closure, not a physical wall under the floor.
+  // Inward winding faces the viewer looking down the flight. Its shared
+  // edge with the landing lip and tread prevents light from the void behind.
+  if (tread < lip) visible.push({name:'well-section', cap:false, vertices:[
+    [b[0],b[1],lip], [c[0],c[1],lip], [c[0],c[1],tread], [b[0],b[1],tread],
+  ]});
+  return visible;
 }
 
 export function visibleStairTreadEdges(volume: PhysicalStairVolume): StairVolumeFace[] {
@@ -180,6 +188,9 @@ export function visibleStairTreadEdges(volume: PhysicalStairVolume): StairVolume
   return volume.faces.filter(face => face.cap && Number(face.name.slice(6)) <= Math.ceil(exposed - 1e-8));
 }
 
+/** Physical boundaries before triangulation. A straight flank is a single
+ * concave profile: triangle adjacency is not a reliable source of its ink.
+ * Preserve the cross-stair tread/riser edges, but emit each shared edge once. */
 export function straightStairInk(faces: readonly StairVolumeFace[]): number[] {
   const result: number[] = [], edges = new Set<string>();
   // Independently generated faces can differ by arithmetic roundoff.

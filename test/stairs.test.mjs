@@ -845,19 +845,49 @@ test('#1839 a 300 cm cut keeps the 360 cm flight and exposes ten of twelve tread
   assert.notStrictEqual(physicalStairVolume(shape),physical,'a same-object write invalidates the opening cache');
 });
 
-test('#1839 short openings clip above-floor rails across both sides and rotated flights', async () => {
+test('#1839 short and long cuts clip all rails across both sides and rotated flights', async () => {
   const { physicalStairVolume } = await import('../test-build/stairs-volume.js');
   const { planLengthFromCm, renderLengthFromCm, renderLengthToCm } = await import('../test-build/physical-coordinates.js');
   const { stairRail } = await import('../test-build/stair-rail.js');
-  for (const angle of [0,90,183,270]) {
+  for (const cut of [60,300]) for (const angle of [0,90,183,270]) {
     const shape = { id:'s', kind:'straight', direction:'backward', railing:'both', x:.42, y:.55, angle,
-      length:planLengthFromCm(360), width:planLengthFromCm(130), height_cm:210, opening_cm:60 };
+      length:planLengthFromCm(360), width:planLengthFromCm(130), height_cm:210, opening_cm:cut };
     const volume=physicalStairVolume(shape), [p,q]=volume.opening, dir=[q[0]-p[0],q[1]-p[1]];
     const parts=stairRail(volume,renderLengthFromCm(1)).flat(2);
     assert.ok(parts.some(v=>v[2]>0));
-    for (const v of parts.filter(v=>v[2]>1e-8)) {
+    for (const v of parts) {
       const length=((v[0]-p[0])*dir[0]+(v[1]-p[1])*dir[1])/Math.hypot(...dir);
-      assert.ok(renderLengthToCm(length)<=60+1e-8);
+      assert.ok(renderLengthToCm(length)<=cut+1e-8);
     }
+  }
+});
+
+test('#1839 the section across the void meets the lip and last exposed tread from the inside', async () => {
+  const { physicalStairVolume, visibleStairFaces } = await import('../test-build/stairs-volume.js');
+  const { planLengthFromCm, renderLengthFromCm } = await import('../test-build/physical-coordinates.js');
+  const { planFaceMesh } = await import('../test-build/plan-3d-mesh.js');
+  const { Mesh, MeshBasicMaterial, Raycaster, Vector3 } = await import('three');
+  const ideal=renderLengthFromCm;
+  for (const cut of [60,183.3,300]) {
+    const shape = { id:'s', kind:'straight', direction:'backward', railing:'both', x:0, y:0, angle:0,
+      length:planLengthFromCm(360), width:planLengthFromCm(130), height_cm:210, opening_cm:cut };
+    const volume=physicalStairVolume(shape), visible=visibleStairFaces(volume);
+    const section=visible.find(face=>face.name==='well-section');
+    const lip=visible.find(face=>face.name==='well-landing');
+    const treads=visible.filter(face=>face.cap);
+    assert.ok(section && lip);
+    assert.equal(section.vertices[0][2],lip.vertices[2][2]);
+    assert.equal(section.vertices[2][2],treads[treads.length-1].vertices[0][2]);
+    assert.ok(!volume.faces.includes(section),'visual section is not a real wall for physical light');
+    const mesh=new Mesh(planFaceMesh([ [lip.vertices], [section.vertices] ]),new MeshBasicMaterial());
+    // Rays from the viewer side cannot escape through a partly covered
+    // flight, including the middle of the opening below the thin lip.
+    const x=ideal(cut-180);
+    for (const height of [lip.vertices[2][2]/2,(section.vertices[0][2]+section.vertices[2][2])/2]) {
+      const rays=new Raycaster(new Vector3(x-ideal(20),height,0),new Vector3(1,0,0));
+      const [hit]=rays.intersectObject(mesh);
+      assert.ok(hit && Math.abs(hit.point.x-x)<1e-4);
+    }
+    mesh.geometry.dispose(); mesh.material.dispose();
   }
 });

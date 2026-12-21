@@ -632,14 +632,16 @@ downgrade; keep the original backup for an exact old appearance.
 
 ## Straight stair underside (#1653)
 
-The optional physical length `spaces[].stairs[].opening_cm` shortens the floor opening of a straight descending stair, not the flight. Its raw value survives resizing, type changes, coordinate migration and plan-only export. Missing means the full length; a saved value is limited to one tread through the full length when rendered.
-
 The optional boolean `spaces[].stairs[].undercut` belongs to straight stairs.
 Only `true` on an ascending stair selects the stepped underside in 3D. Missing
 or false means solid. Reversing a straight stair keeps the saved choice, while
 converting to spiral removes it. Full backups and both kinds of single-space
 transfer carry the field. No schema, Store or archive version changes, and
 existing plans do not require a rewrite.
+
+## Straight stair floor opening (#1839)
+
+The optional physical length `spaces[].stairs[].opening_cm` shortens the floor opening of a straight descending stair, not the flight. Its raw value survives resizing, type changes, coordinate migration and plan-only export. Missing means the full length; a saved value is limited to one tread through the full length when rendered.
 
 ## Marker ordinary state source (#977)
 

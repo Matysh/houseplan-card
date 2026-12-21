@@ -243,7 +243,7 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
       if (stair.kind === 'straight' && down) {
         const {full,min,length} = stairCut(stair);
         features.push({key:'stair_cut', label:'stair_cut', unit:'cm', min, max:full, wide:true,
-          value:stair.opening_cm == null ? null : +length.toFixed(3), placeholder:+full.toFixed(3), reason:'stair_cut_hint'});
+          value:stair.opening_cm == null ? null : length, placeholder:full, reason:'stair_cut_hint'});
         featureHint = 'stair_cut_hint';
       }
     } else if (target.kind === 'device') {
