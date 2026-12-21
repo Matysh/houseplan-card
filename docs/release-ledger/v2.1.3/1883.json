@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1883,
+  "baseStable": "v2.1.3",
+  "category": "line-fix",
+  "rationale": "Repairs and verifies the 2.2.0 prerelease after the physical-coordinate migration.",
+  "summary": {
+    "ru": "Исправили рамку плана без стен, размеры старых окон при включении секций и артефакты на стыках заливки комнат, LED-лент и линий Zigbee. Восстановили проверки браузера для физических координат.",
+    "en": "Fixed the frame of plans without walls, migrated window dimensions when enabling sections, and artifacts at room fill edges, LED strips and Zigbee links. Restored browser coverage for physical coordinates."
+  }
+}

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed the frame of plans without walls, migrated window dimensions when enabling sections, and artifacts at room fill edges, LED strips and Zigbee links. Restored browser coverage for physical coordinates. [#1883](https://github.com/Matysh/houseplan-card/issues/1883)
+
 - The finish coordinator recognizes duplicate review returns and retries transient GitHub queue reads. [#1889](https://github.com/Matysh/houseplan-card/issues/1889)
 
 - The white floor backing follows the room outline while you resize it. [#1880](https://github.com/Matysh/houseplan-card/issues/1880)
