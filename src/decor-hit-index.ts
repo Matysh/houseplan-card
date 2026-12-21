@@ -30,6 +30,7 @@ function query(tree: HitBranch, point: EditorPoint, hits: Part[]): void {
 type AlphaMask = { width: number; height: number; data: Uint8ClampedArray };
 class DecorImageAlpha {
   private readonly images = new Map<string, AlphaMask | null>();
+  constructor(private readonly onDecoded: () => void) {}
   contains(node: SVGImageElement, x: number, y: number): boolean {
     const source = node.href.baseVal;
     if (!source) return false;
@@ -49,6 +50,7 @@ class DecorImageAlpha {
           paint.drawImage(image, 0, 0, surface.width, surface.height);
           this.images.set(source, { width: surface.width, height: surface.height,
             data: paint.getImageData(0, 0, surface.width, surface.height).data });
+          this.onDecoded();
         } catch { /* An unreadable image still owns its editable frame. */ }
       };
       image.src = source;
@@ -126,7 +128,8 @@ export class DecorHitIndex {
   private frame = '';
   private tree: HitBranch | undefined;
   private readonly owners = new Map<string, DecorHit>();
-  private readonly alpha = new DecorImageAlpha();
+  private readonly containment = new WeakMap<DecorHit, WeakMap<DecorHit, boolean>>();
+  private readonly alpha = new DecorImageAlpha(() => { this.frame = ''; });
 
   clear(): void {
     this.observer?.disconnect();
@@ -153,8 +156,22 @@ export class DecorHitIndex {
     if (this.tree) query(this.tree, point, local);
     const drawn = local.filter(part => !part.margin);
     const hits = [...new Set((drawn.length ? drawn : local).map(part => part.id))].map(id => this.owners.get(id)!);
-    return orderEditorHits(hits.sort((a, b) => b.paint - a.paint), encloses);
+    return orderEditorHits(hits.sort((a, b) => b.paint - a.paint), this.encloses);
   }
+
+  private encloses = (outer: DecorHit, inner: DecorHit): boolean => {
+    // Rebuild replaces the hit objects, so old pairs can be collected.
+    let pairs = this.containment.get(outer);
+    if (!pairs) {
+      pairs = new WeakMap();
+      this.containment.set(outer, pairs);
+    }
+    const cached = pairs.get(inner);
+    if (cached !== undefined) return cached;
+    const result = encloses(outer, inner);
+    pairs.set(inner, result);
+    return result;
+  };
 
   private rebuild(layer: SVGGraphicsElement, frame: string): void {
     this.frame = frame;

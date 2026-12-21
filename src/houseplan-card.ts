@@ -3574,7 +3574,7 @@ export class HouseplanCard extends LitElement {
   });
   private readonly _deviceHits = new DeviceHitController((before, after) => {
     this._plan3dHost?.refreshMarkerFaces([before, after]);
-  }, () => this._mode === 'devices' ? this._editorRuntime?.interaction.preferredDeviceId ?? null : undefined); private _deviceHitScrollUnsub?: () => void;
+  }, event => this._mode === 'devices' ? this._editorRuntime?.interaction.preferredDeviceId(event) ?? null : undefined); private _deviceHitScrollUnsub?: () => void;
   private _pointers = new Map<number, { x: number; y: number }>();
   private _panStart: { sx: number; sy: number; vx: number; vy: number } | null = null;
   private _freeDrag: {x:number;y:number;button:number}|null=null;
@@ -15899,7 +15899,7 @@ export class HouseplanCard extends LitElement {
             this._gestureHover ??= this._nativeHoverPointer;
             if (this._gestureHover) this._resumeCameraHover();
           }}
-          @wheel=${(e: WheelEvent) => { this._editorRuntime?.interaction.leave(); this._onWheel(e); }}
+          @wheel=${(e: WheelEvent) => { this._editorRuntime?.interaction.cameraChanged(); this._onWheel(e); }}
           @contextmenu=${this._plan3dPresentation ? (e: MouseEvent) => { if (e.button === 2) e.preventDefault(); } : nothing}
           @pointerdown=${(e: PointerEvent) => { this._notePointer(e); this._stagePointerDown(e); }}
           @pointermove=${(e: PointerEvent) => { this._editorRuntime?.interaction.hover(e); this._stagePointerMove(e); }}

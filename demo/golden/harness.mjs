@@ -3173,7 +3173,10 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       if (scenario.uiKit1051 === 'menu') {
         const node=card.renderRoot.querySelector('.decorlayer [data-id="ui-rect"]');
         const rect=node.getBoundingClientRect();
-        card._editorRuntime.decorOrder.open(new MouseEvent('contextmenu',{clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2}));
+        node.dispatchEvent(new MouseEvent('contextmenu', {
+          bubbles: true, cancelable: true, composed: true, button: 2,
+          clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2,
+        }));
         await card.updateComplete; await frame();
       }
       const target=card.renderRoot.querySelector(scenario.uiKit1051==='color'?'.hp-properties'

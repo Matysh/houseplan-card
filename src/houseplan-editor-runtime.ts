@@ -4528,7 +4528,7 @@ public _decorPointerDown(ev: PointerEvent): boolean {
     const onShape = (t === 'select' || t === 'erase')
       ? ((ev.target as HTMLElement).closest?.('.dshape') as SVGElement | null)
       : null;
-    if (onShape) return true; // the shape's own handler deals with it
+    if (onShape && (t === 'erase' || ev.pointerType !== 'mouse')) return true;
     if (t === 'select' && ev.pointerType === 'mouse') {
       const id = this.interaction.decorOwner(ev, '');
       const shape = this.host._decorList.find(item => item.id === id);
@@ -4684,7 +4684,9 @@ public _decorShapeDown(ev: PointerEvent, shape: DecorShape): void {
     if (t !== 'select' && t !== 'erase') return;
     if (t === 'select') {
       const id = this.interaction.decorOwner(ev, shape.id);
-      shape = this.host._decorList.find(item => item.id === id) ?? shape;
+      const owner = this.host._decorList.find(item => item.id === id);
+      if (!owner) return; // Let the stage handle transparent pixels.
+      shape = owner;
     }
     ev.stopPropagation();
     ev.preventDefault();
@@ -4825,14 +4827,15 @@ public _selectDecorShortcut(furniture: boolean): void {
   }
 
 public _decorShapeDbl(ev: MouseEvent, shape: DecorShape): void {
-    const id = this.interaction.decorOwner(ev, shape.id);
-    shape = this.host._decorList.find(item => item.id === id) ?? shape;
     if (this.host._mode !== 'decor' || this.host._decorTool !== 'select') return;
+    const id = this.interaction.decorOwner(ev, shape.id);
+    const owner = this.host._decorList.find(item => item.id === id);
+    if (!owner) return;
     ev.preventDefault();
     ev.stopPropagation();
     this.host._decorMove = null;
-    this.host._decorSel = shape.id;
-    this._openDecorProperties(shape);
+    this.host._decorSel = owner.id;
+    this._openDecorProperties(owner);
   }
 
 public _openDecorProperties(shape: DecorShape): void {

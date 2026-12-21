@@ -326,13 +326,14 @@ export class DeviceHitController {
   /** Optional geometry installed by the fingerprinted live renderer. */
   public contactGeometry?: (marker: HTMLElement, candidate: DeviceHitCandidate, width: number, height: number) => void;
   private index: DeviceHitIndex | null = null;
+  private editorIndex = false;
   private readonly pointers = new DevicePointerOwnerLatch();
   private hoverId: string | null = null;
   private hoverElement: Element | null = null;
 
   constructor(
     private readonly afterHover?: (before: Element | null, after: Element | null) => void,
-    private readonly editorChoice?: () => string | null | undefined,
+    private readonly editorChoice?: (event?: MouseEvent) => string | null | undefined,
   ) {}
 
   public invalidate(): void {
@@ -358,9 +359,9 @@ export class DeviceHitController {
   }
 
   private indexFor(root: ParentNode): DeviceHitIndex {
-    if (this.index) return this.index;
-    const candidates: DeviceHitCandidate[] = [];
     const editor = this.editorChoice?.() !== undefined;
+    if (this.index && this.editorIndex === editor) return this.index;
+    const candidates: DeviceHitCandidate[] = [];
     for (const marker of root.querySelectorAll<HTMLElement>(
       '.devlayer > .dev[data-hp="device"][data-id]',
     )) {
@@ -384,6 +385,7 @@ export class DeviceHitController {
       this.contactGeometry?.(marker, candidate, core.width, core.height);
       candidates.push(candidate);
     }
+    this.editorIndex = editor;
     this.index = new DeviceHitIndex(candidates);
     return this.index;
   }
@@ -406,7 +408,7 @@ export class DeviceHitController {
   private atEvent<T extends RenderedDeviceHitItem>(
     root: ParentNode, devices: readonly T[], space: string | null, ev: MouseEvent,
   ): T | null {
-    const choice = this.editorChoice?.();
+    const choice = this.editorChoice?.(ev);
     if (choice !== undefined && (!('pointerType' in ev) || ev.pointerType === 'mouse')) {
       const hits = this.editorAt(root, ev.clientX, ev.clientY);
       return this.byId(devices, space, (hits.find(hit => hit.id === choice) ?? hits[0])?.id ?? null);

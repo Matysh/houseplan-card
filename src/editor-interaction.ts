@@ -19,6 +19,8 @@ type Choice = { event: MouseEvent; scope: Scope; hits: EditorTarget[]; selected:
 type Mode = 'plan' | 'devices' | 'decor';
 const identity = (target: EditorTarget) => target.kind + ':' + target.id;
 const point = (event: MouseEvent): EditorPoint => ({ x: event.clientX, y: event.clientY });
+const hasPlanDrag = (target: EditorTarget) =>
+  ['partition', 'column', 'opening', 'stair', 'roof'].includes(target.kind);
 const mouse = (event: MouseEvent) => !('pointerType' in event) || !event.pointerType || event.pointerType === 'mouse';
 const menuSelector = '.hpf-context-menu,[data-hp="editor-hit-choices"]';
 const handles = '.dthandle,.dtrotate,.dtrot,.dtframe:not(.hp-stair-frame),.rlhandle,.rlgearbtn,.rszhandle,'
@@ -31,7 +33,7 @@ export class EditorInteraction {
   private readonly presentation = new EditorContextMenu(() => this.host.requestUpdate());
   private menu: EditorMenuModel | null = null;
   private choice: Choice | null = null;
-  private preference: { target: EditorTarget; scope: Scope } | null = null;
+  private preference: { target: EditorTarget; scope: Scope; point: EditorPoint } | null = null;
   private outline: HTMLElement | null = null;
   private portal: HTMLElement | null = null;
   private outlineFrame = '';
@@ -66,17 +68,23 @@ export class EditorInteraction {
       && (scope.surface ? scope.surface.isConnected : !h._editorSecondaryDialogBlocked);
   }
   private currentChoice(): Choice | null { return this.choice && this.valid(this.choice.scope, false) ? this.choice : null; }
-  private preferred(hits: EditorTarget[]): EditorTarget | undefined {
+  private preferenceAt(event: MouseEvent) {
     const preference = this.preference;
-    return (preference && this.valid(preference.scope, false)
-      ? hits.find(hit => identity(hit) === identity(preference.target)) : undefined) ?? hits[0];
+    return preference && this.valid(preference.scope, false)
+      && Math.hypot(event.clientX - preference.point.x, event.clientY - preference.point.y) <= 6
+      ? preference.target : null;
+  }
+  private preferred(hits: EditorTarget[], event: MouseEvent): EditorTarget | undefined {
+    const target = this.preferenceAt(event);
+    return (target ? hits.find(hit => identity(hit) === identity(target)) : undefined) ?? hits[0];
   }
   hasDeviceChoice(id: string): boolean {
     const current = this.currentChoice();
     return current?.selected.kind === 'device' && current.selected.id === id;
   }
-  get preferredDeviceId(): string | null {
-    return this.preference?.target.kind === 'device' && this.valid(this.preference.scope, false) ? this.preference.target.id : null;
+  preferredDeviceId(event?: MouseEvent): string | null {
+    const target = event && this.preferenceAt(event);
+    return target?.kind === 'device' ? target.id : null;
   }
 
   private decorHits(p: EditorPoint): EditorTarget[] {
@@ -122,7 +130,7 @@ export class EditorInteraction {
 
   decorOwner(event: MouseEvent, fallback: string): string {
     if (!mouse(event) || this.host._decorTool !== 'select') return fallback;
-    return this.preferred(this.decorHits(point(event)))?.id ?? fallback;
+    return this.preferred(this.decorHits(point(event)), event)?.id ?? '';
   }
 
   primary(event: PointerEvent): void {
@@ -142,12 +150,14 @@ export class EditorInteraction {
       return;
     }
     const hits = this.hits(event, path);
-    const selected = this.preferred(hits);
+    const selected = this.preferred(hits, event);
     if (selected && hits.length > 1) this.choice = { event, scope: this.snapshot(), hits, selected };
-    if (!selected || !this.preference || identity(this.preference.target) !== identity(selected)) this.preference = null;
+    if (this.preference && (!selected || identity(this.preference.target) !== identity(selected)
+      || !this.preferenceAt(event))) {
+      this.preference = null;
+    }
     if (this.host._mode === 'plan' && selected && selected !== hits[0] && this.preference) {
       this.runtime.editorAlternatePlanPress(event, selected);
-      event.stopPropagation();
     }
     this.host.requestUpdate();
   }
@@ -166,10 +176,16 @@ export class EditorInteraction {
     if (!path.includes(h._stageEl!) || path.some(node => node.matches(handles + ',' + menuSelector))
       || h._mode === 'decor' && h._decorTool !== 'select' || h._mode === 'devices' && h._ledEditor?.tool
       || h._mode === 'plan' && h._tool !== 'select') { this.highlight(null); return; }
-    this.highlight(this.preferred(this.hits(event, path)) ?? null);
+    this.highlight(this.preferred(this.hits(event, path), event) ?? null);
   }
 
   leave(): void { if (!this.menu) this.highlight(null); }
+  cameraChanged(): void {
+    this.choice = null;
+    this.preference = null;
+    this.leave();
+    this.host.requestUpdate();
+  }
   private highlight(target: EditorTarget | null): void {
     const bounds = target?.shell?.painted ?? target?.node?.getBoundingClientRect();
     const frame = bounds ? [bounds.left, bounds.top, bounds.right, bounds.bottom].join(',') : '';
@@ -230,7 +246,10 @@ export class EditorInteraction {
         const live = currentHits.find(candidate => identity(candidate) === identity(target));
         if (!live) { this.choice = null; this.host.requestUpdate(); return; }
         const currentScope = this.snapshot();
-        this.preference = { scope: currentScope, target: live };
+        // A room or wall face can open its commands, but it does not own
+        // a subsequent primary drag through the objects it contains.
+        this.preference = currentScope.mode !== 'plan' || hasPlanDrag(live)
+          ? { scope: currentScope, target: live, point: position } : null;
         this.choice = { ...choice, scope: currentScope, hits: currentHits, selected: live };
         if (context) this.openTarget(event, live, this.choice);
         else this.select(live);
@@ -288,7 +307,7 @@ export class EditorInteraction {
       if (controls.length) { this.show(event, controls); return; }
     }
     const hits = priority ? [priority] : this.hits(event, path);
-    const selected = this.preferred(hits);
+    const selected = this.preferred(hits, event);
     const other = !priority && (!selected || selected.kind === 'room' || selected.kind === 'backdrop')
       ? this.foreign(event, path) : undefined;
     if (other) {

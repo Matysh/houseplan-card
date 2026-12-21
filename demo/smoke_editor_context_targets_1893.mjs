@@ -16,6 +16,7 @@ const card = page.locator('houseplan-card');
 const menus = card.locator('.hpf-context-menu:not([inert])');
 const choice = card.locator('[data-hp="editor-hit-choices"]');
 const facts = {};
+const imageAsset = "e".repeat(64);
 const shape = (id, x, y, w, h, extra = {}) => ({ id, kind: 'rect', x, y, w, h, color: '#67a', fill: true, fill_opacity: 1, fill_color: '#abc', ...extra });
 const legacy = { model_version: 10, settings: {}, markers: [
   { id: 'm-small', binding: 'virtual', name: 'Small marker', space: 'edt', display: 'static_icon', size: .62 },
@@ -43,6 +44,7 @@ const legacy = { model_version: 10, settings: {}, markers: [
     shape('identical-a',.55,.14,.12,.12), shape('identical-b',.55,.14,.12,.12),
     shape('part-a',.12,.45,.17,.12), shape('part-b',.24,.49,.18,.12),
     shape('covered',.50,.50,.30,.13), shape('cover-l',.48,.46,.20,.22), shape('cover-r',.66,.47,.18,.22),
+    { id: 'alpha-image', kind: 'image', asset_id: imageAsset, x: .46, y: .20, w: .075, h: .0375, opacity: 1 },
     shape('turn-under',.71,.15,.13,.14),
     shape('turned',.74,.19,.075,.075,{kind:'ellipse',angle:36}),
     shape('chair',.63,.37,.075,.11,{kind:'furniture',symbol:'chair'}),
@@ -96,21 +98,27 @@ const state = () => page.evaluate(() => ({
   epoch:window.__card._cfgEpoch,
 }));
 try {
-  await page.evaluate(async fixture => {
+  await page.evaluate(async ({fixture, imageAsset}) => {
     const c = window.__card;
     c.setConfig({ ...c._config, language:'en' });
     const call = c.hass.callWS.bind(c.hass);
+    const asset = { asset_id: imageAsset, name: 'half-painted.svg', mime: 'image/svg+xml',
+      width: 40, height: 20, bytes: 130, url: '/api/houseplan/content/assets/_/' + imageAsset + '.svg', used_by: [] };
+    const artwork = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="20" height="20" fill="#ca8"/></svg>';
     c.hass = { ...c.hass, callWS: async message => {
+      if (message.type === 'houseplan/assets/resolve') return { assets: [asset], missing: [] };
+      if (message.type === 'houseplan/content/sign') return { urls: Object.fromEntries(message.paths.map(path =>
+        [path, path === asset.url ? 'data:image/svg+xml,' + encodeURIComponent(artwork) : path])) };
       const result = await call(message);
       return message.type === 'houseplan/config/get'
-        ? { ...result, wall_node_move_api:1, wall_node_delete_api:1 } : result;
+        ? { ...result, wall_node_move_api:1, wall_node_delete_api:1, decor_assets_api:1 } : result;
     } };
     await window.__hpTest.setServerConfig(fixture.config);
     await window.__hpTest.setLayout(fixture.layout);
     await window.__hpTest.switchSpace('edt');
     window.__contextRecords = [];
     c.addEventListener('contextmenu', event => setTimeout(() => window.__contextRecords.push({ prevented:event.defaultPrevented }),0), true);
-  }, fixture);
+  }, {fixture, imageAsset});
   await fitVisibleView(page);
   await mode('decor');
   await settle();
@@ -148,6 +156,24 @@ try {
   await right(p,'cover-l'); await alternative.click(); await candidate('covered').click();
   assert.equal(await current(),'covered'); await escape();
   facts.identicalPartialRotatedAndCovered = true;
+
+  const image = card.locator('.decorlayer image[data-id="alpha-image"], .decorlayer [data-id="alpha-image"] image').first();
+  await image.waitFor();
+  const imagePoint = (fraction) => image.evaluate((node, at) => {
+    const box = node.getBBox();
+    return new DOMPoint(box.x + at * box.width, box.y + box.height / 2).matrixTransform(node.getScreenCTM()).toJSON();
+  }, fraction);
+  const paintedImage = await imagePoint(.25), clearImage = await imagePoint(.8);
+  await page.mouse.move(paintedImage.x,paintedImage.y);
+  await right(paintedImage,'alpha-image'); await escape();
+  await page.waitForFunction(({x,y}) => window.__card._editorRuntime.interaction.decor.at(
+    window.__card.renderRoot,{x,y}).every(hit => hit.id !== 'alpha-image'), clearImage);
+  await right(clearImage,null); await escape();
+  await page.mouse.click(clearImage.x,clearImage.y); await settle();
+  assert.notEqual(await decorSelect(),'alpha-image');
+  await page.mouse.click(paintedImage.x,paintedImage.y); await settle();
+  assert.equal(await decorSelect(),'alpha-image');
+  facts.transparentImagePixelHasNoOwner = true;
 
   p = await bodyPoint('chair');
   await right(p,'chair'); await escape();
@@ -230,6 +256,21 @@ try {
     assert.ok(await menus.locator('[data-action=' + action + ']').count());
     await escape();
   }
+  const segmentPoint = await stagePoint(.27,.73);
+  await right(segmentPoint,'segment');
+  await alternative.click(); await candidate('r').click();
+  assert.equal(await current(),'r');
+  await escape();
+  await right(segmentPoint,'segment'); await escape();
+  await page.mouse.click(segmentPoint.x,segmentPoint.y); await settle();
+  await choice.click(); await candidate('r').click(); await settle();
+  const partitionBefore = await page.evaluate(() => JSON.stringify(window.__card._spaceModel().partitions));
+  await page.mouse.move(segmentPoint.x,segmentPoint.y); await page.mouse.down();
+  await page.mouse.move(segmentPoint.x+14,segmentPoint.y+18,{steps:5});
+  await page.mouse.up(); await settle();
+  assert.notEqual(await page.evaluate(() => JSON.stringify(window.__card._spaceModel().partitions)), partitionBefore,
+    'choosing a room must leave a partition draggable even at the same point');
+  facts.roomChoiceDoesNotOwnPlanPress = true;
   const handle = card.locator('.hp-node-handle').first();
   const corner = await handle.evaluate(node => {
     const p = new DOMPoint(+node.getAttribute('cx'),+node.getAttribute('cy')).matrixTransform(node.getScreenCTM());
