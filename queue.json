@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50022,
+  "revision": 50023,
   "nextTicket": 1151,
   "nextFence": 1151,
   "tasks": {
@@ -8274,7 +8274,7 @@
       "ownerDecision": null,
       "ticket": 1150,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797890571991,
       "reviewEntry": 1,
       "patchId": "c9fa72ce8e351c278cf8061de0c46fbe1e5f3be8",
@@ -8283,7 +8283,17 @@
         "demo/smoke_hidden_device_toggle.mjs",
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md"
-      ]
+      ],
+      "s6": {
+        "id": "20261221T221737238-e7ea0862",
+        "name": "Тесты для задачи #1903 (перед ревью)",
+        "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T221737238-e7ea0862/report.json",
+        "materialSha": "ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4",
+        "status": "passed",
+        "finishedAt": "2026-12-21T22:18:58.166Z",
+        "execution": "wsl",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -9239,9 +9249,9 @@
     "fence": 1150,
     "materialSha": "ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4",
     "expectedBase": "210a44c881a973e83dd5c1df7bfccff4750e45b2",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797891256802,
-    "expiresAt": 1797891803904,
+    "expiresAt": 1797895139341,
     "patchId": "c9fa72ce8e351c278cf8061de0c46fbe1e5f3be8"
   },
   "events": {
@@ -9333,6 +9343,35 @@
         "track": "show",
         "layer": "product",
         "materialSha": "210a44c881a973e83dd5c1df7bfccff4750e45b2"
+      }
+    },
+    "finish:5307e01f-d315-4931-a79e-bb11c49ab979:finish:2:s6-complete": {
+      "digest": "3dcafbf3915f24d234facba83a25804b2f2aab89f1dcf1ac9d2e7cf6bf5ce0a0",
+      "issue": 1903,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1903,
+        "at": 1797891539341,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4",
+        "phase": "review",
+        "evidence": {
+          "id": "20261221T221737238-e7ea0862",
+          "name": "Тесты для задачи #1903 (перед ревью)",
+          "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T221737238-e7ea0862/report.json",
+          "materialSha": "ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4",
+          "status": "passed",
+          "finishedAt": "2026-12-21T22:18:58.166Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
