@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49370,
+  "revision": 49371,
   "nextTicket": 1141,
   "nextFence": 1141,
   "tasks": {
@@ -6381,18 +6381,22 @@
       "status": "S6-in-progress",
       "readyAt": 1797873058648,
       "reviewEntry": 3,
-      "patchId": "ddf03723a28d6971bf6d2209c81991c60db98b91",
+      "patchId": "5b9bccb21a7bbd562d45cff19f98e36e8e1c7cd9",
       "changedFiles": [
         "custom_components/houseplan/core/led_strips.py",
         "custom_components/houseplan/core/marker_height.py",
         "custom_components/houseplan/support_config_projection.py",
         "custom_components/houseplan/support_wire_schema.py",
         "demo/smoke_led_strip_3d.mjs",
+        "demo/smoke_plan_3d_gpu.mjs",
+        "demo/smoke_plan_3d_marker_height.mjs",
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md",
         "docs/CONFIG-COMPATIBILITY.md",
         "docs/LIGHT.md",
         "scripts/config-schema.json",
+        "scripts/mutation-registry.mjs",
+        "scripts/support-relay/hp_relay/support_wire_schema.py",
         "src/editors/properties/catalog.ts",
         "src/editors/properties/editor.ts",
         "src/editors/properties/patch.ts",
@@ -9164,10 +9168,11 @@
     "token": "1140:finish:d8ae6a7a-e9e5-44d0-a6b3-f56a13d3aec2:finish:1:admit",
     "fence": 1140,
     "materialSha": "ea06fa15d09027c3255fc201c39ecd3eab2d5ec2",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "f087976e135e649c9cda0db5f13feac60241d07b",
+    "phase": "testing",
     "admittedAt": 1797873063081,
-    "expiresAt": 1797873363081
+    "expiresAt": 1797873370215,
+    "patchId": "5b9bccb21a7bbd562d45cff19f98e36e8e1c7cd9"
   },
   "events": {
     "github:50833707153:1:label:spec-request": {
@@ -9280,6 +9285,10 @@
     },
     "finish:7c3a1a26-1d45-4ab9-8d0d-0c1539910f57:finish:2:return": {
       "digest": "2a3fe114d1e42d9ee8820f3cbc9d58f6b06e6a21a996bbdbd0afc966cd9a14b9",
+      "issue": 1838
+    },
+    "finish:d8ae6a7a-e9e5-44d0-a6b3-f56a13d3aec2:finish:2:synchronized": {
+      "digest": "84318b6a23261b8177e9fb6d533004187beb0b4318294136f95350b04e37b02e",
       "issue": 1838
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
