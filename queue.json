@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49638,
+  "revision": 49639,
   "nextTicket": 1145,
   "nextFence": 1145,
   "tasks": {
@@ -8230,7 +8230,17 @@
         "test/geometry-history-refusal.test.mjs",
         "test/led-strip-editor.test.mjs",
         "tests_backend/test_marker_height.py"
-      ]
+      ],
+      "s6": {
+        "id": "20261221T204841973-8ded6d83",
+        "name": "Короткий S6: возврат опубликованного тега · #1898",
+        "reportPath": "/home/sergey/hp-beta220b4-wsl/.git/process-next/runs/20261221T204841973-8ded6d83/report.json",
+        "materialSha": "675c750bd453d4b40dc6a1313c70dd0b1b191114",
+        "status": "passed",
+        "finishedAt": "2026-12-21T20:48:42.955Z",
+        "execution": "wsl",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -9186,14 +9196,18 @@
     "fence": 1144,
     "materialSha": "675c750bd453d4b40dc6a1313c70dd0b1b191114",
     "expectedBase": "f625ed4dcb9e904e206d56e2fd4d766191608362",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1797886108937,
-    "expiresAt": 1797886417700,
+    "expiresAt": 1797889724342,
     "patchId": "66069d7ef6b0d2d25f16766a7702eb059e4785da"
   },
   "events": {
     "release-return-finish:f1887693-8bdc-4d20-81ce-c39587d45523:finish:2:synchronized": {
       "digest": "1c7c10228fb6fe6068af5570d4d1b07955a26b36f62ea13256e595f02d0a16fc",
+      "issue": 1898
+    },
+    "release-return-finish:f1887693-8bdc-4d20-81ce-c39587d45523:finish:3:s6-complete": {
+      "digest": "ff5960aecd278b1e0bf3af1309e0abfe8f1c27a23880c987567b8cf0443098c3",
       "issue": 1898
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
