@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 49878,
+  "revision": 49879,
   "nextTicket": 1149,
-  "nextFence": 1148,
+  "nextFence": 1149,
   "tasks": {
     "934": {
       "issue": 934,
@@ -8329,7 +8329,7 @@
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1148,
-      "queued": true,
+      "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797889617209,
       "reviewEntry": 1
@@ -9294,10 +9294,18 @@
       "runId": 50907014336
     }
   },
-  "waiting": [
-    1902
-  ],
-  "active": null,
+  "waiting": [],
+  "active": {
+    "issue": 1902,
+    "worker": "finish",
+    "token": "1148:finish:aa9843ca-beef-419d-b544-0825c391b837:finish:9:admit",
+    "fence": 1148,
+    "materialSha": "83724b7b5b82eab40f3eb530969e34dfaf381b17",
+    "expectedBase": null,
+    "phase": "sync",
+    "admittedAt": 1797890113643,
+    "expiresAt": 1797890413643
+  },
   "events": {
     "finish:aa9843ca-beef-419d-b544-0825c391b837:finish:1:synchronized": {
       "digest": "422551701c623fb2a757fd28bb27bff4a3b17ea7970244928d78ea9d8bce9602",
@@ -9435,6 +9443,20 @@
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
         "delivered": true
+      }
+    },
+    "finish:aa9843ca-beef-419d-b544-0825c391b837:finish:9:admit": {
+      "digest": "3e9b7169db42e734655cbe5581071cecbc90f2cb45b74d206a2fc6758d95463b",
+      "issue": 1902,
+      "message": {
+        "kind": "admitted",
+        "issue": 1902,
+        "at": 1797890113643,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "83724b7b5b82eab40f3eb530969e34dfaf381b17",
+        "phase": "sync"
       }
     }
   },
