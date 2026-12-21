@@ -3020,8 +3020,12 @@ public editorHandleTarget(path: Element[]): EditorTarget | undefined {
       }
       case 'led': {
         const commands = h._ledEditor?.contextActions(target.id) ?? [];
+        const markerCommands = target.device
+          ? this.deviceCopy.contextItems(target.device).filter(command => command.key !== 'settings').map(command =>
+            command.key === 'delete' ? { ...command, label: t('Remove device from plan', 'Убрать устройство с плана') } : command)
+          : [];
         return [property(), ...commands.map(command => item('led-' + command.key, command.label, command.invoke, command.disabled)),
-          ...(target.device ? this.deviceCopy.contextItems(target.device).filter(command => command.key !== 'settings') : [])];
+          ...markerCommands];
       }
       default: return [property()];
     }

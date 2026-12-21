@@ -1905,6 +1905,7 @@ export class HouseplanCard extends LitElement {
    *  short structural transition first so two controllers never write `_view`
    *  in the same frame. */
   private _prepareCameraCommand(): void {
+    this._editorRuntime?.interaction.cameraChanged();
     this._rotationMotion.cancel();
     ++this._viewDeviceMenuRequest;
     this._bootSoftCancel(); if (this._modeTransitionBusy) this._cancelModeTransition(true);
@@ -5020,6 +5021,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private _onKey(e: KeyboardEvent): void {
+    if (e.key === 'Escape') this._editorRuntime?.interaction.dismissChoices();
     if (this._mode !== 'view' && this._revalidatingCoordinates) {
       if (e.key === 'Escape') this._leaveCoordinatePause();
       return;
@@ -9703,6 +9705,7 @@ export class HouseplanCard extends LitElement {
   private _rotatePlan(direction: -1 | 1): void {
     ++this._viewDeviceMenuRequest;
     if (this._kiosk || !this._space) return;
+    this._editorRuntime?.interaction.cameraChanged();
     const host=this._isoFloorCamera ? this._plan3dHost : undefined;
     if(host) {
       const yaw=host.freeAzimuth;
@@ -15899,7 +15902,7 @@ export class HouseplanCard extends LitElement {
             this._gestureHover ??= this._nativeHoverPointer;
             if (this._gestureHover) this._resumeCameraHover();
           }}
-          @wheel=${(e: WheelEvent) => { this._editorRuntime?.interaction.cameraChanged(); this._onWheel(e); }}
+          @wheel=${(e: WheelEvent) => this._onWheel(e)}
           @contextmenu=${this._plan3dPresentation ? (e: MouseEvent) => { if (e.button === 2) e.preventDefault(); } : nothing}
           @pointerdown=${(e: PointerEvent) => { this._notePointer(e); this._stagePointerDown(e); }}
           @pointermove=${(e: PointerEvent) => { this._editorRuntime?.interaction.hover(e); this._stagePointerMove(e); }}

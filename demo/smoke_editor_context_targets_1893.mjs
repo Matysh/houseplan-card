@@ -8,7 +8,7 @@ import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 import { waitForUiKitPaint } from './helpers/ui-kit-paint.mjs';
 
 requirePinnedBrowser('1893-editor-targets');
-const { browser, page } = await launch({ width: 1400, height: 900 }, 1, [], { reducedMotion: 'reduce' });
+const { browser, page } = await launch({ width: 1800, height: 900 }, 1, [], { reducedMotion: 'reduce' });
 page.setDefaultTimeout(7500);
 await prepareDesktopControls(page);
 await page.addStyleTag({ content:'#host{width:100%;padding:0;margin:0}' });
@@ -22,6 +22,9 @@ const legacy = { model_version: 10, settings: {}, markers: [
   { id: 'm-small', binding: 'virtual', name: 'Small marker', space: 'edt', display: 'static_icon', size: .62 },
   { id: 'm-middle', binding: 'virtual', name: 'Middle marker', space: 'edt', display: 'static_icon', size: 1.15 },
   { id: 'm-big', binding: 'virtual', name: 'Big marker', space: 'edt', display: 'static_icon', size: 2 },
+  { id: 'm-hidden', binding: 'virtual', name: 'Hidden marker', space: 'edt', display: 'static_icon', hidden: true },
+  { id: 'm-foreign', binding: 'virtual', name: 'Other floor marker', space: 'other', display: 'static_icon' },
+  { id: 'led-marker', binding: 'virtual', name: 'Strip marker', space: 'edt', display: 'static_icon', is_light: true },
 ], spaces: [{
   id: 'edt', title: 'Editors', cell_cm: 5, view_box: [0, 0, 1, .9],
   rooms: [
@@ -38,7 +41,10 @@ const legacy = { model_version: 10, settings: {}, markers: [
   wall_columns: [{ id: 'post', center: [.8,.52], shape:'square', cm:50, angle:20 }],
   stairs: [{id:'steps',kind:'straight',x:.73,y:.7,length:.095,width:.055,angle:0,direction:'forward'}],
   roof_windows: [{id:'roof',room_id:'r',x:.82,y:.25,width:.075,height:.04,angle:14,appearance:'outline'}],
-  led_strips: [{id:'unbound-led',marker:null,points:[[.19,.67],[.29,.67]],active:true}],
+  led_strips: [
+    {id:'unbound-led',marker:null,points:[[.19,.67],[.29,.67]],active:true},
+    {id:'bound-led',marker:'led-marker',points:[[.51,.77],[.62,.77]],active:true},
+  ],
   decor: [
     shape('inner',.23,.20,.10,.08), shape('middle',.20,.17,.16,.15), shape('outer',.13,.13,.30,.24),
     shape('identical-a',.55,.14,.12,.12), shape('identical-b',.55,.14,.12,.12),
@@ -50,11 +56,17 @@ const legacy = { model_version: 10, settings: {}, markers: [
     shape('chair',.63,.37,.075,.11,{kind:'furniture',symbol:'chair'}),
     shape('table',.56,.34,.23,.17,{kind:'furniture',symbol:'table'}),
   ],
+},{
+  id: 'other', title: 'Other floor', cell_cm: 5, view_box: [0, 0, 1, .9],
+  rooms: [{ id: 'other-room', name: 'Other room', poly: [[.06,.08],[.92,.08],[.92,.82],[.06,.82]] }],
 }] };
 const initialLayout = {
   'm-small': {s:'edt',x:.35,y:.34},
   'm-middle': {s:'edt',x:.35,y:.34},
   'm-big': {s:'edt',x:.35,y:.34},
+  'm-hidden': {s:'edt',x:.35,y:.34},
+  'm-foreign': {s:'other',x:.35,y:.34},
+  'led-marker': {s:'edt',x:.62,y:.77},
 };
 const migrated = await currentCoordinateFixture({config: legacy, layout: initialLayout});
 const fixture = { ...migrated, config: currentGraphFixture(migrated.config) };
@@ -93,6 +105,13 @@ const right = async (pt, expected) => {
 };
 const candidate = id => menus.locator('[data-action="editor-context-candidate"][data-value=' + id + ']');
 const alternative = menus.locator('[data-action="editor-context-other-targets"]');
+const candidateIDs = () => menus.locator('[data-action="editor-context-candidate"]')
+  .evaluateAll(rows => rows.map(row => row.getAttribute('data-value')).sort());
+const hiddenToggle = card.locator('[data-hp="hidden-devices"]');
+const stripMidpoint = id => card.locator('[data-led-select="' + id + '"]').evaluate(node => {
+  const p = node.getPointAtLength(node.getTotalLength() / 2).matrixTransform(node.getScreenCTM());
+  return {x:p.x,y:p.y};
+});
 const state = () => page.evaluate(() => ({
   config:JSON.stringify(window.__card._serverCfg), layout:JSON.stringify(window.__card._layout),
   epoch:window.__card._cfgEpoch,
@@ -102,6 +121,7 @@ try {
     const c = window.__card;
     c.setConfig({ ...c._config, language:'en' });
     const call = c.hass.callWS.bind(c.hass);
+    window.__editorWrites = [];
     const asset = { asset_id: imageAsset, name: 'half-painted.svg', mime: 'image/svg+xml',
       width: 40, height: 20, bytes: 130, url: '/api/houseplan/content/assets/_/' + imageAsset + '.svg', used_by: [] };
     const artwork = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="20" height="20" fill="#ca8"/></svg>';
@@ -109,6 +129,9 @@ try {
       if (message.type === 'houseplan/assets/resolve') return { assets: [asset], missing: [] };
       if (message.type === 'houseplan/content/sign') return { urls: Object.fromEntries(message.paths.map(path =>
         [path, path === asset.url ? 'data:image/svg+xml,' + encodeURIComponent(artwork) : path])) };
+      if (/^houseplan\/(config|layout|plan|geometry)\/(set|update|delete|repair)$/.test(message.type)) {
+        window.__editorWrites.push(message.type);
+      }
       const result = await call(message);
       return message.type === 'houseplan/config/get'
         ? { ...result, wall_node_move_api:1, wall_node_delete_api:1, decor_assets_api:1 } : result;
@@ -117,7 +140,11 @@ try {
     await window.__hpTest.setLayout(fixture.layout);
     await window.__hpTest.switchSpace('edt');
     window.__contextRecords = [];
-    c.addEventListener('contextmenu', event => setTimeout(() => window.__contextRecords.push({ prevented:event.defaultPrevented }),0), true);
+    c.addEventListener('contextmenu', event => {
+      const source = event.composedPath().find(node=>node instanceof Element && node.matches('[data-hp="device"]'));
+      setTimeout(() => window.__contextRecords.push({ prevented:event.defaultPrevented, pointerType:event.pointerType,
+        button:event.button, buttons:event.buttons, detail:event.detail, source:source?.getAttribute('data-id') }),0);
+    }, true);
   }, {fixture, imageAsset});
   await fitVisibleView(page);
   await mode('decor');
@@ -202,14 +229,73 @@ try {
   await settle();
   facts.pickerFollowsCamera = true;
 
+  p = await bodyPoint('identical-b');
+  await page.mouse.click(p.x,p.y); await choice.waitFor();
+  await page.keyboard.press('Escape');
+  await choice.waitFor({state:'hidden'});
+  await page.mouse.click(p.x,p.y); await choice.waitFor();
+  const zoomIn = card.locator('[data-hp="zoom-in"]:visible');
+  await zoomIn.waitFor();
+  const zoomBeforeKey = await page.evaluate(() => window.__card._zoom);
+  await zoomIn.focus();
+  assert.equal(await zoomIn.evaluate(button=>button.matches(':focus')),true);
+  await page.keyboard.press('Space');
+  await choice.waitFor({state:'hidden'}); await settle();
+  assert.ok(await page.evaluate(() => window.__card._zoom) > zoomBeforeKey);
+  await page.evaluate(() => window.__card._fitAll());
+  await settle();
+  facts.escapeAndKeyboardCameraDismissChoice = true;
+
+  p = await bodyPoint('cover-l',.5,.7);
+  await page.mouse.click(p.x,p.y); await choice.click();
+  await candidate('cover-l').waitFor();
+  await page.evaluate(()=>window.__hpTest.waitForWrites());
+  const writesBeforeDeletion = await page.evaluate(() => window.__editorWrites.length);
+  await page.evaluate(() => window.__hpTest.setServerConfig(cfg => {
+    const space = cfg.spaces.find(item=>item.id==='edt');
+    space.decor = space.decor.filter(item=>item.id!=='cover-l');
+  }));
+  await candidate('cover-l').waitFor({state:'hidden'});
+  assert.equal(await page.evaluate(() => window.__editorWrites.length), writesBeforeDeletion);
+  p = await bodyPoint('covered',.2,.65);
+  await right(p,'covered'); await escape();
+  facts.chooserDropsDeletedCandidate = true;
 
   await mode('devices');
   await settle();
+  if (await page.evaluate(() => window.__card._showAll)) {
+    await hiddenToggle.click(); await settle();
+  }
   const marker = card.locator('.dev[data-id="m-small"]');
   const bounds = await marker.boundingBox();
   assert.ok(bounds);
   p = {x:bounds.x+bounds.width/2,y:bounds.y+bounds.height/2};
-  await right(p,'m-small'); await escape();
+  await right(p,'m-small'); await alternative.click();
+  assert.deepEqual(await candidateIDs(),['m-big','m-middle','m-small']);
+  assert.ok(await page.evaluate(() => window.__card._serverCfg.markers.some(item=>item.id==='m-foreign' && item.space==='other')));
+  await escape();
+  const focusedMarker = card.locator('.dev[data-id="m-middle"]');
+  await focusedMarker.focus();
+  assert.equal(await focusedMarker.evaluate(node=>node.matches(':focus-within')),true);
+  await page.keyboard.press('Shift+F10');
+  await menus.first().waitFor();
+  await settle();
+  assert.equal(await current(),'m-middle', JSON.stringify(await page.evaluate(() => window.__contextRecords.slice(-2))));
+  await escape();
+  assert.equal(await card.locator('.dev[data-id="m-middle"]').evaluate(node=>node.matches(':focus-within')),true);
+  await hiddenToggle.click(); await settle();
+  const visibleBounds = await marker.boundingBox();
+  assert.ok(visibleBounds);
+  p = {x:visibleBounds.x+visibleBounds.width/2,y:visibleBounds.y+visibleBounds.height/2};
+  await page.mouse.click(p.x,p.y); await choice.click();
+  assert.deepEqual(await candidateIDs(),['m-big','m-hidden','m-middle','m-small']);
+  await escape();
+  await hiddenToggle.click(); await settle();
+  const visibleAgain = await marker.boundingBox();
+  assert.ok(visibleAgain);
+  p = {x:visibleAgain.x+visibleAgain.width/2,y:visibleAgain.y+visibleAgain.height/2};
+  facts.chooserFiltersHiddenAndOtherFloors = true;
+  facts.keyboardTargetsFocusedMarker = true;
   await page.mouse.click(p.x,p.y);
   await settle();
   assert.equal(await deviceSelect(),'m-small');
@@ -229,12 +315,12 @@ try {
   await page.mouse.up(); await settle();
   facts.markerAgreementAndDrag = true;
 
-  const strip = card.locator('[data-led-select="unbound-led"]');
-  const stripPoint = await strip.evaluate(node => {
-    const p = node.getPointAtLength(node.getTotalLength() / 2).matrixTransform(node.getScreenCTM());
-    return {x:p.x,y:p.y};
-  });
-  await right(stripPoint,'unbound-led');
+  await right(await stripMidpoint('bound-led'),'bound-led');
+  assert.match(await menus.locator('[data-action="editor-context-led-delete"]').innerText(),/Delete strip/);
+  assert.match(await menus.locator('[data-action="device-context-delete"]').innerText(),/Remove device from plan/);
+  await escape();
+  facts.boundStripSeparatesRemovalCommands = true;
+  await right(await stripMidpoint('unbound-led'),'unbound-led');
   assert.equal(await menus.locator('[data-action="editor-context-led-bind"]').count(),1);
   assert.equal(await menus.locator('[data-action="editor-context-led-delete"]').count(),1);
   await escape();
@@ -247,6 +333,19 @@ try {
   facts.unboundStripAndDrawing = true;
 
   await mode('plan');
+  const chairPaint = await card.locator('.decorlayer path.dfurn[data-id="chair"]').first().evaluate(node => {
+    const length = node.getTotalLength(), matrix = node.getScreenCTM();
+    for (const fraction of [.25,.375,.5,.625,.75]) {
+      const probe = node.getPointAtLength(length * fraction);
+      if (node.isPointInStroke(probe)) return new DOMPoint(probe.x,probe.y).matrixTransform(matrix).toJSON();
+    }
+    throw Error('The Plan fixture must expose the painted chair outline');
+  });
+  await right(chairPaint,'r');
+  assert.equal(await menus.locator('[data-action="room-settings"]').count(),1);
+  assert.equal(await menus.locator('[data-action="editor-context-switch-editor"]').count(),1);
+  await escape();
+  facts.roomKeepsCommandsOnForeignDecor = true;
   for (const [name, x, y, action] of [
     ['door',.37,.08,'opening-settings'], ['r',.26,.66,'room-settings'],
     ['segment',.27,.73,'editor-context-properties'], ['post',.8,.52,'editor-context-properties'],

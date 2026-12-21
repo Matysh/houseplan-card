@@ -67,7 +67,18 @@ export class EditorInteraction {
       && this.runtime.navigationIntent === scope.navigation && scope.current()
       && (scope.surface ? scope.surface.isConnected : !h._editorSecondaryDialogBlocked);
   }
-  private currentChoice(): Choice | null { return this.choice && this.valid(this.choice.scope, false) ? this.choice : null; }
+  private choiceAvailable(choice: Choice): boolean {
+    const h = this.host;
+    return this.valid(choice.scope, false) && choice.hits.every(hit => {
+      if (hit.kind === 'decor') return h._decorList.some(shape => shape.id === hit.id);
+      if (hit.kind === 'device') return !!this.visibleDevice(hit.id);
+      return hit.node?.isConnected ?? true;
+    });
+  }
+  private currentChoice(): Choice | null {
+    if (this.choice && !this.choiceAvailable(this.choice)) this.choice = null;
+    return this.choice;
+  }
   private preferenceAt(event: MouseEvent) {
     const preference = this.preference;
     return preference && this.valid(preference.scope, false)
@@ -101,16 +112,32 @@ export class EditorInteraction {
         node: hit.nodes[0], nodes: hit.nodes }];
     });
   }
-  private devices(p: EditorPoint, paintedOnly = false): EditorTarget[] {
+  private visibleDevice(id: string): DevItem | undefined {
     const h = this.host;
-    return h._editorDeviceHits(p.x, p.y).flatMap(shell => {
+    return h._devices.find(item => item.id === id && item.space === h._space && (!item.hidden || h._showAll));
+  }
+  private deviceTarget(id: string, node?: Element, shell?: DeviceHitCandidate): EditorTarget | undefined {
+    const device = this.visibleDevice(id);
+    if (!device) return;
+    return { kind: 'device', id, label: device.name,
+      detail: device.bindingRef || this.text('Virtual device', 'Виртуальное устройство'),
+      node: node ?? this.host.renderRoot.querySelector('[data-hp="device"][data-id=' + CSS.escape(id) + ']') ?? undefined,
+      device, shell };
+  }
+  private devices(p: EditorPoint, paintedOnly = false): EditorTarget[] {
+    return this.host._editorDeviceHits(p.x, p.y).flatMap(shell => {
       if (paintedOnly && !deviceHitPainted(shell, p)) return [];
-      const device = h._devices.find(item => item.id === shell.id && item.space === h._space && (!item.hidden || h._showAll));
-      if (!device) return [];
-      const node = h.renderRoot.querySelector('[data-hp="device"][data-id=' + CSS.escape(device.id) + ']') ?? undefined;
-      return [{ kind: 'device', id: device.id, label: device.name,
-        detail: device.bindingRef || this.text('Virtual device', 'Виртуальное устройство'), node, device, shell }];
+      const target = this.deviceTarget(shell.id, undefined, shell);
+      return target ? [target] : [];
     });
+  }
+  private focusedDevice(event: MouseEvent, path: Element[]): EditorTarget | undefined {
+    if (this.host._mode !== 'devices' || event.buttons) return;
+    // Chromium reports keyboard contextmenu with pointerType "mouse",
+    // button -1 and no buttons pressed. Other browsers can report button 0.
+    if (event.button !== -1 && (event.button !== 0 || event instanceof PointerEvent && event.pointerType)) return;
+    const node = path.find(element => element.matches('[data-hp="device"][data-id]:focus-within'));
+    return node ? this.deviceTarget(node.getAttribute('data-id')!, node) : undefined;
   }
 
   private hits(event: MouseEvent, path: Element[]): EditorTarget[] {
@@ -180,11 +207,16 @@ export class EditorInteraction {
   }
 
   leave(): void { if (!this.menu) this.highlight(null); }
-  cameraChanged(): void {
+  dismissChoices(): void {
+    if (!this.choice) return;
     this.choice = null;
-    this.preference = null;
-    this.leave();
     this.host.requestUpdate();
+  }
+  cameraChanged(): void {
+    this.dismissChoices();
+    this.preference = null;
+    if (this.menu) this.close();
+    else this.leave();
   }
   private highlight(target: EditorTarget | null): void {
     const bounds = target?.shell?.painted ?? target?.node?.getBoundingClientRect();
@@ -260,7 +292,8 @@ export class EditorInteraction {
   }
   private menuEntry(choice: Choice | null): EditorMenuItem[] {
     return choice && choice.hits.length > 1 ? [this.item('other-targets', this.label(choice.hits),
-      () => this.show(choice.event, this.variants(choice, true), choice.selected.id, undefined, this.label(choice.hits)))] : [];
+      () => this.show(choice.event, this.variants(choice, true), choice.selected.id, undefined,
+        this.label(choice.hits), undefined, true, choice))] : [];
   }
 
   private select(target: EditorTarget): void {
@@ -282,6 +315,7 @@ export class EditorInteraction {
     const path = event.composedPath().filter((node): node is Element => node instanceof Element);
     event.preventDefault(); event.stopPropagation();
     if (path.some(node => node.matches('.hpf-context-menu'))) return;
+    this.dismissChoices();
     this.closeActive();
     const modal = path.find(node => node.matches('hp-dialog')) ?? path.find(node => node.matches('[role=dialog]'));
     const control = path.find(node => node.matches(inputSelector));
@@ -303,7 +337,7 @@ export class EditorInteraction {
     if (this.host._editorSecondaryDialogBlocked) return;
     const operation = this.runtime.editorOperationCommands();
     if (operation.length) { this.show(event, operation, 'operation'); return; }
-    const priority = this.runtime.editorHandleTarget(path);
+    const priority = this.focusedDevice(event, path) ?? this.runtime.editorHandleTarget(path);
     if (!priority && path.some(node => node.matches('.editor-secondary,.editor-tray,.furnpane,.imagepalette,button,select'))) {
       const controls = this.controls(path);
       if (controls.length) { this.show(event, controls); return; }
@@ -312,16 +346,13 @@ export class EditorInteraction {
     const selected = this.preferred(hits, event);
     const other = !priority && (!selected || selected.kind === 'room' || selected.kind === 'backdrop')
       ? this.foreign(event, path) : undefined;
-    if (other) {
-      this.show(event, [this.item('switch-editor', other.label, other.open)], other.id);
-      return;
-    }
+    const extra = other ? [this.item('switch-editor', other.label, other.open)] : [];
     if (selected) {
       const choice = { event, scope: this.snapshot(), hits, selected };
-      this.openTarget(event, selected, choice);
+      this.openTarget(event, selected, choice, extra);
       return;
     }
-    this.show(event, this.runtime.editorFieldCommands());
+    this.show(event, other ? extra : this.runtime.editorFieldCommands(), other?.id);
   }
 
   private foreign(event: MouseEvent, path: Element[]): { label: string; id: string; open: () => void } | undefined {
@@ -343,9 +374,9 @@ export class EditorInteraction {
     this.runtime.deviceCopy.close(); this.runtime.decorOrder.close();
     this.runtime.openingMenu.close(); this.runtime.roomMenu.close();
   }
-  private openTarget(event: MouseEvent, target: EditorTarget, choice: Choice | null): void {
+  private openTarget(event: MouseEvent, target: EditorTarget, choice: Choice, additional: EditorMenuItem[] = []): void {
     this.closeActive();
-    const extra = this.menuEntry(choice);
+    const extra = [...additional, ...this.menuEntry(choice)];
     const group = target.kind === 'decor' && this.runtime.properties.decorSelectionIds.length > 1
       && this.runtime.properties.decorSelectionIds.includes(target.id);
     if (group) {
@@ -404,7 +435,8 @@ export class EditorInteraction {
     ];
   }
 
-  private show(event: MouseEvent, items: EditorMenuItem[], id?: string, surface?: Element, label?: string, preferred?: Element, revision = true): void {
+  private show(event: MouseEvent, items: EditorMenuItem[], id?: string, surface?: Element, label?: string,
+    preferred?: Element, revision = true, chooser?: Choice): void {
     const scope = this.snapshot(surface);
     if (!this.valid(scope)) return;
     if (surface && this.portal?.parentElement !== surface) {
@@ -423,8 +455,12 @@ export class EditorInteraction {
       token: {}, hp: 'editor-target-menu', targetId: id, anchor, label,
       items: items.length ? items : [this.item('none', this.text('No available actions', 'Нет доступных действий'), () => {}, true)],
       returnFocus: source ?? this.host.renderRoot.querySelector('[data-hp="editor-close"]'),
-      current: () => this.menu === owner && this.valid(scope, revision) && (!(id || editingText) || !source || source.isConnected),
-      close: () => { if (this.menu === owner) this.close(); }, outside: this.outside,
+      current: () => this.menu === owner && this.valid(scope, revision)
+        && (!(id || editingText) || !source || source.isConnected) && (!chooser || this.choiceAvailable(chooser)),
+      close: focus => {
+        if (focus && chooser) this.dismissChoices();
+        if (this.menu === owner) this.close();
+      }, outside: this.outside,
     };
     this.menu = owner;
     if (this.portal) render(this.presentation.render(owner), this.portal);
@@ -475,7 +511,7 @@ export class EditorInteraction {
       ${choice && !this.host._deviceDrag && !this.host._decorMove ? html`<button class="btn editor-hit-choices"
         data-hp="editor-hit-choices" style=${'left:' + x + 'px;top:' + y + 'px'} type="button" aria-haspopup="menu"
         @click=${(event: MouseEvent) => { event.stopPropagation(); this.show(event, this.variants(choice, false), choice.selected.id,
-          undefined, this.label(choice.hits), undefined, false); }}>${this.label(choice.hits)}</button>` : nothing}
+          undefined, this.label(choice.hits), undefined, false, choice); }}>${this.label(choice.hits)}</button>` : nothing}
       ${this.portal ? nothing : this.presentation.render(this.menu)}
     `;
   }
