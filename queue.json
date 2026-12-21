@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 48733,
-  "nextTicket": 1127,
+  "revision": 48734,
+  "nextTicket": 1128,
   "nextFence": 1127,
   "tasks": {
     "934": {
@@ -7140,14 +7140,14 @@
       "track": "ask",
       "layer": "product",
       "branch": "codex/1862-compat-read",
-      "materialSha": "0901765526f56f230e9e7ad9d5ad11f4bd352b1b",
+      "materialSha": "61c7c40f621182953a08570c633a7c415c7ba58c",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1126,
-      "queued": false,
+      "ticket": 1127,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797845467451,
-      "reviewEntry": 1,
+      "readyAt": 1797845951608,
+      "reviewEntry": 2,
       "patchId": "2167e74ac9f44e18d7d3057abad23c10981c5e80",
       "changedFiles": [
         "docs/CHANGELOG.md",
@@ -7171,7 +7171,6 @@
         "src/view-config-compatibility.ts",
         "test/view-config-compatibility.test.mjs"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -9032,7 +9031,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1862
+  ],
   "active": null,
   "events": {
     "github:50767597062:1:label:spec-request": {
@@ -9157,6 +9158,19 @@
           "detail": "Поведение: test/mutation-gate.test.mjs: failed",
           "eventId": "finish:83fce7d9-5064-4e99-8417-46bd9b0a91cc:finish:4:return:return:1862"
         }
+      }
+    },
+    "finish:eed25350-f8a3-4c67-a903-a677779a968a": {
+      "digest": "d343d72f0df28f117674d903ed6ea428af298b55cd0b9b975f2b821dc30fbaf6",
+      "issue": 1862,
+      "message": {
+        "kind": "queued",
+        "issue": 1862,
+        "at": 1797845951608,
+        "entry": 2,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "61c7c40f621182953a08570c633a7c415c7ba58c"
       }
     }
   },
