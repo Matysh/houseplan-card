@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50127,
+  "revision": 50128,
   "nextTicket": 1153,
   "nextFence": 1153,
   "tasks": {
@@ -8303,155 +8303,25 @@
     },
     "1904": {
       "issue": 1904,
+      "branch": "codex/1904-furniture-input-fixtures",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1904-furniture-input-fixtures",
-      "materialSha": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1152,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797892947813,
-      "reviewEntry": 2,
-      "patchId": "be7cd25575e35808ede703d1704fab9fc342489f",
-      "changedFiles": [
-        "demo/smoke_furniture.mjs",
-        "demo/smoke_furniture_pan.mjs",
-        "demo/smoke_plan_device_landmarks.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md"
-      ],
-      "s6": {
-        "id": "20261221T224244004-e659b755",
-        "name": "Тесты для задачи #1904 (перед ревью)",
-        "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T224244004-e659b755/report.json",
-        "materialSha": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab",
-        "status": "passed",
-        "finishedAt": "2026-12-21T22:42:57.746Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 2,
-      "notice": {
-        "key": "1:review-findings",
-        "reason": "review-findings",
-        "status": "delivered",
-        "fromStatus": "S7-code-review",
-        "at": 1797892499704,
-        "entry": 1,
-        "requestId": "review:1904:1:53d5b6b431568c20a73b5e89b2509c3c0fc1123f:ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4",
-        "reviewReturn": {
-          "token": "1151:github:50913871617:1:tick:0:admit",
-          "materialSha": "ce2d40f55c96dea8c8a99eefc3b08dc3ea587d09",
-          "runId": 50914692701,
-          "runAttempt": 1
-        },
-        "transitionConfirmed": true
-      },
+      "status": "S8-merged",
+      "expectedBase": "ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4",
+      "mergedSha": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab",
+      "mergedAt": 1797893251134,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1904:2:be7cd25575e35808ede703d1704fab9fc342489f:ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4",
-      "reviewMaterial": {
-        "materialSha": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab",
-        "expectedBase": "ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4",
-        "patchId": "be7cd25575e35808ede703d1704fab9fc342489f"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1904:2:be7cd25575e35808ede703d1704fab9fc342489f:ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4",
-        "eventId": "github:50917280802:1:tick:0:review-retry",
-        "at": 1797893008702,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1904,
-        "requestId": "review:1904:2:be7cd25575e35808ede703d1704fab9fc342489f:ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4",
-        "kind": "code",
-        "base": "ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4",
-        "materialSha": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab",
-        "patchId": "be7cd25575e35808ede703d1704fab9fc342489f",
-        "workflowRunId": 50917348975,
-        "workflowRunAttempt": 1,
-        "materialDigest": "a4a34cb04b9b7c8638e70e1324cc0fc97068dddc92c1679df0850aee18397077",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Блокер прошлого раунда устранён. Свидетель контекстного меню в `smoke_plan_device_landmarks` больше не попадает в меню незавершённой операции «Стены». Перед правыми кликами тест выходит из Draw и переходит в Plan/Select. Отдельное утверждение `selectWithoutPendingWallOperation` проверяет три условия: цепочка стен пуста, `editorOperationCommands()` пуст, а геометрический индекс устройств действительно видит значок в этой точке. После этого сравниваются три правых клика: синтетический по значку, реальный по видимому значку и реальный по скрытому значку после `invalidate()`. Во всех трёх случаях меню принадлежит комнате `r1`. Единственное допустимое отличие — ссылка `editor-context-switch-editor` по замыслу #1893. Теперь тест различает поведение: если пассивный значок снова станет целью Plan, сменятся владелец или цель меню, и тест упадёт. Оба улучшения из прошлого отчёта тоже закрыты. Закрытие меню инструмента левым кликом проверено по мебели, истории, записям и выбранному символу. Комментарий в заголовке `smoke_furniture` теперь соответствует поведению `furnitureHit`, который бросает исключение. Набор S6 на dfc96eee прошёл. Продуктовый код не менялся. Ничто не мешает принять работу.",
-          "understanding": "Задача обновляет браузерные смоки под маршрутизацию мыши beta.4: выбор декора по видимой форме (`decorOwner` → `DecorHitIndex`) и общий capture-обработчик правого клика `EditorInteraction.context`. Этот обработчик всегда вызывает `preventDefault` и открывает меню операции, объекта или инструмента. В прошлом раунде `smoke_furniture` и Escape-ветку `smoke_furniture_pan` я принял. Блокером был свидетель в landmarks: правый клик выполнялся при активном Draw с `_path.length === 1`, поэтому `context` сразу показывал меню 'operation' (src/editor-interaction.ts:341-342) и вообще не смотрел, что под курсором.\nЧто изменилось в этом раунде:\n(1) landmarks, строки 210-258. Escape, затем `setTool('select')` и `settled()`. Проверяется предусловие `beforeContext`: режим plan, инструмент select, пустой `_path`, пустой `editorOperationCommands()`, `_editorDeviceHits` содержит id значка. Затем синтетический `contextmenu` по значку и реальный правый клик в центр значка. После этого значок скрывается через `display:none` вместе с `_deviceHits.invalidate()` и выполняется ещё один реальный клик. Ожидания: владелец `room-context-menu`, цель `r1`, «без значка» есть `room-settings` и нет switch-editor, «со значком» = «без значка» + switch-editor. Синтетическое меню должно совпасть с физическим.\n(2) pan, строки 85-92. Меню инструмента открывается правым кликом и закрывается левым кликом по пустому холсту. Количество мебели, история, запись конфига и выбранный символ не меняются. Следующий клик ставит мебель (строки 93-94).\n(3) `smoke_furniture`: заголовок (строки 16-18) описывает ранний отказ с диагнозом вместо обещания null-safe.\nРазобранные пути: `context` → `focusedDevice`/`hits`/`preferred` → `foreign` → `openTarget` → `roomMenu.openAt(extra)` (src/editor-interaction.ts:316-396). Ветка `outside`/`tail` поглощает левый клик, закрывающий меню (473-479). Обёртки `_editorDeviceHits` и `_deviceHits.invalidate` на карточке (src/houseplan-card.ts:3576, 8715, 8776-8777). Модель `room-context-menu` (src/room-context-menu.ts:117).",
-          "analysis": [
-            {
-              "topic": "Блокер раунда 1: свидетель landmarks теперь различает поведение",
-              "assessment": "Устранён по существу. Главное — явное предусловие `beforeContext`: оно не позволяет тесту молча снова оказаться в меню операции. Если Escape или `setTool` перестанут сбрасывать цепочку, тест упадёт на `selectWithoutPendingWallOperation`, а не пройдёт впустую. Условие `_editorDeviceHits(...).some(id)` подтверждает, что значок действительно лежит в точке клика по геометрическому индексу. Поэтому сравнение «со значком / без значка» осмысленно. Регрессии, которые тест теперь ловит: (а) устройство снова попадает в цели Plan — тогда `preferred` выберет устройство, откроется `deviceCopy` или меню с другим `data-hp`/`data-id`, и проверка `roomOwnsContextUnderLandmark` упадёт; (б) значок начинает влиять на выбор цели комнаты — тогда не совпадут цель или команды. Контракт #1893 (ссылка «Показать в редакторе» в Plan над устройством) зафиксирован явно как единственная допустимая разница, а не скрыт состоянием теста. Именно это я предлагал в прошлом раунде. Сброс кэша после `display:none` добавлен, комментарий объясняет причину (строки 243-245). Это полезный комментарий: он сохраняет неочевидное ограничение.",
-              "evidence": "demo/smoke_plan_device_landmarks.mjs:210-221 (выход из Draw и предусловие), 233-248 (три клика), 250-257 (утверждения); src/editor-interaction.ts:341-358 (операция → hits → foreign → openTarget с extra), 394 (`roomMenu.openAt(event, id, extra)`); src/houseplan-card.ts:8715, 8776-8777."
-            },
-            {
-              "topic": "Синтетический contextmenu на inert-значке",
-              "assessment": "Корректно. `dispatchEvent` работает и на inert-элементе: inert влияет только на hit-testing пользовательского ввода. Composed path проходит через `.stage`, поэтому срабатывает тот же capture-обработчик, а цель определяется по `clientX/clientY`. Проверка `syntheticMatchesPhysicalContext` подтверждает, что прямой dispatch на значок ничего не меняет по сравнению с реальным кликом. Это прямой наследник прежней проверки #687 `contextMenuNotClaimed`, теперь с осмысленным оракулом вместо `defaultPrevented`. Удалять старый dispatch из блока `inert` правильно: там он только оставлял бы открытое меню.",
-              "evidence": "demo/smoke_plan_device_landmarks.mjs:194-204 (блок inert без contextmenu), 233-236, 252."
-            },
-            {
-              "topic": "smoke_furniture_pan: закрытие меню мышью",
-              "assessment": "Улучшение из раунда 1 реализовано полностью. Проверяется именно путь `outside` → `tail`, который поглощает pointerdown/click. В одном утверждении собраны количество, история, счётчик `houseplan/config/set` и выбранный символ. Базой служит `panBefore`, снятый после первой постановки, поэтому сравнение корректно. Затем следующий клик ставит мебель — это подтверждает, что `tail` не «залипает». Перед чтением состояния вызывается `waitForWrites`, поэтому отложенная запись не останется незамеченной.",
-              "evidence": "demo/smoke_furniture_pan.mjs:8-10 (state с history/writes), 28-33 (счётчик записей), 85-94; src/editor-interaction.ts:473-479."
-            },
-            {
-              "topic": "smoke_furniture: заголовок и furnitureHit",
-              "assessment": "Выбран второй из предложенных вариантов: обновлён комментарий, null-safe возврат не вводился. Это допустимо: подмена жеста при ненайденной отрисованной цели действительно бессмысленна, и ранний отказ с понятным сообщением ('No painted hit for …') честнее. Основная часть — выбор точки, которая принадлежит и DOM-цели, и `DecorHitIndex`, а также пересчёт смещения переноса от точки нажатия — не менялась с прошлого раунда, и её я тогда принял.",
-              "evidence": "demo/smoke_furniture.mjs:16-18, 65-83, 466-485."
-            },
-            {
-              "topic": "CHANGELOG",
-              "assessment": "Записи на обоих языках теперь соответствуют фактическим проверкам: отрисованные цели и меню инструментов.",
-              "evidence": "docs/CHANGELOG.md:10; docs/CHANGELOG.ru.md:16."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сам ничего не запускал: ни смоки, ни сборку, ни Validate. Опирался на результат S6: набор «Тесты для задачи #1904 (перед ревью)» на dfc96eee, статус passed, без провалов. Конкретных значений `synthetic`/`withMarker`/`withoutMarker` я не видел, report.json недоступен. Поэтому вывод о том, что тест различает поведение, основан на чтении маршрута `context` и на том, что утверждения прошли. Порядок команд «без значка + switch-editor» зависит от того, как `RoomContextMenu` размещает `extra`; это подтверждается только прошедшим прогоном. Изучены по исходникам: изменённые участки трёх смоков, src/editor-interaction.ts:310-479, обёртки `_deviceHits`/`_editorDeviceHits` в src/houseplan-card.ts, src/room-context-menu.ts:117, src/editor-context-menu.ts:16. Внутренности `DeviceHitController.editorAt`/`indexFor` в этом раунде заново не перечитывал: в прошлом раунде я разобрал их кэш, а сброс кэша теперь вызывается явно."
-        },
-        "usage": {
-          "input_tokens": 10,
-          "cache_creation_input_tokens": 55754,
-          "cache_read_input_tokens": 171979,
-          "output_tokens": 7298,
-          "output_tokens_details": {
-            "thinking_tokens": 2259
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 55754,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nБлокер прошлого раунда устранён. Свидетель контекстного меню в `smoke_plan_device_landmarks` больше не попадает в меню незавершённой операции «Стены». Перед правыми кликами тест выходит из Draw и переходит в Plan/Select. Отдельное утверждение `selectWithoutPendingWallOperation` проверяет три условия: цепочка стен пуста, `editorOperationCommands()` пуст, а геометрический индекс устройств действительно видит значок в этой точке. После этого сравниваются три правых клика: синтетический по значку, реальный по видимому значку и реальный по скрытому значку после `invalidate()`. Во всех трёх случаях меню принадлежит комнате `r1`. Единственное допустимое отличие — ссылка `editor-context-switch-editor` по замыслу #1893. Теперь тест различает поведение: если пассивный значок снова станет целью Plan, сменятся владелец или цель меню, и тест упадёт. Оба улучшения из прошлого отчёта тоже закрыты. Закрытие меню инструмента левым кликом проверено по мебели, истории, записям и выбранному символу. Комментарий в заголовке `smoke_furniture` теперь соответствует поведению `furnitureHit`, который бросает исключение. Набор S6 на dfc96eee прошёл. Продуктовый код не менялся. Ничто не мешает принять работу.\n\n## Понимание решения\n\nЗадача обновляет браузерные смоки под маршрутизацию мыши beta.4: выбор декора по видимой форме (`decorOwner` → `DecorHitIndex`) и общий capture-обработчик правого клика `EditorInteraction.context`. Этот обработчик всегда вызывает `preventDefault` и открывает меню операции, объекта или инструмента. В прошлом раунде `smoke_furniture` и Escape-ветку `smoke_furniture_pan` я принял. Блокером был свидетель в landmarks: правый клик выполнялся при активном Draw с `_path.length === 1`, поэтому `context` сразу показывал меню 'operation' (src/editor-interaction.ts:341-342) и вообще не смотрел, что под курсором.\nЧто изменилось в этом раунде:\n(1) landmarks, строки 210-258. Escape, затем `setTool('select')` и `settled()`. Проверяется предусловие `beforeContext`: режим plan, инструмент select, пустой `_path`, пустой `editorOperationCommands()`, `_editorDeviceHits` содержит id значка. Затем синтетический `contextmenu` по значку и реальный правый клик в центр значка. После этого значок скрывается через `display:none` вместе с `_deviceHits.invalidate()` и выполняется ещё один реальный клик. Ожидания: владелец `room-context-menu`, цель `r1`, «без значка» есть `room-settings` и нет switch-editor, «со значком» = «без значка» + switch-editor. Синтетическое меню должно совпасть с физическим.\n(2) pan, строки 85-92. Меню инструмента открывается правым кликом и закрывается левым кликом по пустому холсту. Количество мебели, история, запись конфига и выбранный символ не меняются. Следующий клик ставит мебель (строки 93-94).\n(3) `smoke_furniture`: заголовок (строки 16-18) описывает ранний отказ с диагнозом вместо обещания null-safe.\nРазобранные пути: `context` → `focusedDevice`/`hits`/`preferred` → `foreign` → `openTarget` → `roomMenu.openAt(extra)` (src/editor-interaction.ts:316-396). Ветка `outside`/`tail` поглощает левый клик, закрывающий меню (473-479). Обёртки `_editorDeviceHits` и `_deviceHits.invalidate` на карточке (src/houseplan-card.ts:3576, 8715, 8776-8777). Модель `room-context-menu` (src/room-context-menu.ts:117).\n\n## Разбор решения\n\n### Блокер раунда 1: свидетель landmarks теперь различает поведение\n\nУстранён по существу. Главное — явное предусловие `beforeContext`: оно не позволяет тесту молча снова оказаться в меню операции. Если Escape или `setTool` перестанут сбрасывать цепочку, тест упадёт на `selectWithoutPendingWallOperation`, а не пройдёт впустую. Условие `_editorDeviceHits(...).some(id)` подтверждает, что значок действительно лежит в точке клика по геометрическому индексу. Поэтому сравнение «со значком / без значка» осмысленно. Регрессии, которые тест теперь ловит: (а) устройство снова попадает в цели Plan — тогда `preferred` выберет устройство, откроется `deviceCopy` или меню с другим `data-hp`/`data-id`, и проверка `roomOwnsContextUnderLandmark` упадёт; (б) значок начинает влиять на выбор цели комнаты — тогда не совпадут цель или команды. Контракт #1893 (ссылка «Показать в редакторе» в Plan над устройством) зафиксирован явно как единственная допустимая разница, а не скрыт состоянием теста. Именно это я предлагал в прошлом раунде. Сброс кэша после `display:none` добавлен, комментарий объясняет причину (строки 243-245). Это полезный комментарий: он сохраняет неочевидное ограничение.\n\nОснование: demo/smoke_plan_device_landmarks.mjs:210-221 (выход из Draw и предусловие), 233-248 (три клика), 250-257 (утверждения); src/editor-interaction.ts:341-358 (операция → hits → foreign → openTarget с extra), 394 (`roomMenu.openAt(event, id, extra)`); src/houseplan-card.ts:8715, 8776-8777.\n\n### Синтетический contextmenu на inert-значке\n\nКорректно. `dispatchEvent` работает и на inert-элементе: inert влияет только на hit-testing пользовательского ввода. Composed path проходит через `.stage`, поэтому срабатывает тот же capture-обработчик, а цель определяется по `clientX/clientY`. Проверка `syntheticMatchesPhysicalContext` подтверждает, что прямой dispatch на значок ничего не меняет по сравнению с реальным кликом. Это прямой наследник прежней проверки #687 `contextMenuNotClaimed`, теперь с осмысленным оракулом вместо `defaultPrevented`. Удалять старый dispatch из блока `inert` правильно: там он только оставлял бы открытое меню.\n\nОснование: demo/smoke_plan_device_landmarks.mjs:194-204 (блок inert без contextmenu), 233-236, 252.\n\n### smoke_furniture_pan: закрытие меню мышью\n\nУлучшение из раунда 1 реализовано полностью. Проверяется именно путь `outside` → `tail`, который поглощает pointerdown/click. В одном утверждении собраны количество, история, счётчик `houseplan/config/set` и выбранный символ. Базой служит `panBefore`, снятый после первой постановки, поэтому сравнение корректно. Затем следующий клик ставит мебель — это подтверждает, что `tail` не «залипает». Перед чтением состояния вызывается `waitForWrites`, поэтому отложенная запись не останется незамеченной.\n\nОснование: demo/smoke_furniture_pan.mjs:8-10 (state с history/writes), 28-33 (счётчик записей), 85-94; src/editor-interaction.ts:473-479.\n\n### smoke_furniture: заголовок и furnitureHit\n\nВыбран второй из предложенных вариантов: обновлён комментарий, null-safe возврат не вводился. Это допустимо: подмена жеста при ненайденной отрисованной цели действительно бессмысленна, и ранний отказ с понятным сообщением ('No painted hit for …') честнее. Основная часть — выбор точки, которая принадлежит и DOM-цели, и `DecorHitIndex`, а также пересчёт смещения переноса от точки нажатия — не менялась с прошлого раунда, и её я тогда принял.\n\nОснование: demo/smoke_furniture.mjs:16-18, 65-83, 466-485.\n\n### CHANGELOG\n\nЗаписи на обоих языках теперь соответствуют фактическим проверкам: отрисованные цели и меню инструментов.\n\nОснование: docs/CHANGELOG.md:10; docs/CHANGELOG.ru.md:16.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСам ничего не запускал: ни смоки, ни сборку, ни Validate. Опирался на результат S6: набор «Тесты для задачи #1904 (перед ревью)» на dfc96eee, статус passed, без провалов. Конкретных значений `synthetic`/`withMarker`/`withoutMarker` я не видел, report.json недоступен. Поэтому вывод о том, что тест различает поведение, основан на чтении маршрута `context` и на том, что утверждения прошли. Порядок команд «без значка + switch-editor» зависит от того, как `RoomContextMenu` размещает `extra`; это подтверждается только прошедшим прогоном. Изучены по исходникам: изменённые участки трёх смоков, src/editor-interaction.ts:310-479, обёртки `_deviceHits`/`_editorDeviceHits` в src/houseplan-card.ts, src/room-context-menu.ts:117, src/editor-context-menu.ts:16. Внутренности `DeviceHitController.editorAt`/`indexFor` в этом раунде заново не перечитывал: в прошлом раунде я разобрал их кэш, а сброс кэша теперь вызывается явно.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4 → dfc96eee969c9630cac15601fd1e1a335c3ba6ab\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-21T22:47:12.525Z",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1904,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1904",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "artifactId": 17488271377,
-        "runId": 50917348975,
-        "runAttempt": 1,
-        "completedAt": "2026-12-21T22:43:34Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50917348975",
-        "runStatus": "in_progress",
-        "publicationPending": true,
-        "expectedBase": "ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4"
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -9415,108 +9285,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1904,
-    "worker": "finish",
-    "token": "1152:finish:1929aa3c-eb4a-4d41-baf7-d89c30e644b0:finish:1:admit",
-    "fence": 1152,
-    "materialSha": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab",
-    "expectedBase": "ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797892951632,
-    "expiresAt": 1797896845821,
-    "patchId": "be7cd25575e35808ede703d1704fab9fc342489f",
-    "reviewRequest": "review:1904:2:be7cd25575e35808ede703d1704fab9fc342489f:ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4"
-  },
+  "active": null,
   "events": {
-    "github:50913871617:1:completions:message:00f2c8a387bed393fe1894b5ca07355457ab6da6448679a15b64f6a5b54bf70f": {
-      "digest": "b8c704347c627fa37568819e18968b3f223edd7f38fa5f7d34355f839c104f39",
-      "issue": 1904
-    },
-    "github:50913871617:1:completions:message:5dba36a1f06139ec37170b5957213d43ab8283975fbb870a1798248634fdd5c5": {
-      "digest": "452386c208d20fc870ecfa4a414e6307fa56900d3ef92941cb0cb296f3b57810",
-      "issue": 1904
-    },
-    "finish:b02df5cd-44ec-4fec-ba20-be9dade823bd:finish:2:synchronized": {
-      "digest": "0fccee1ab8087ad6599fa7b017c406e72d321f48108966b4bf24d97f5a9ca0e4",
-      "issue": 1904
-    },
-    "finish:0cedd0d0-8c4b-4c6e-85fc-49b9ce4d0c5b": {
-      "digest": "06ee9d3bfd95b003f79bf5f0f04d52254016ffdd007c2735229c482e5cfc87a4",
-      "issue": 1904
-    },
-    "finish:b02df5cd-44ec-4fec-ba20-be9dade823bd:finish:3:s6-label": {
-      "digest": "d1ad5464af595bc7cc846f3f23315fb22476ff6eea72fb5ba5b9b6771a9cf4db",
-      "issue": 1904
-    },
-    "finish:b02df5cd-44ec-4fec-ba20-be9dade823bd:finish:4:review-requested": {
-      "digest": "b0643c9e25ab37f6e76fd6ba60e49c24bcba7e24a152f977b39b5c8b5cd3b395",
-      "issue": 1904
-    },
-    "github:50914629193:1:tick:0:review-retry": {
-      "digest": "781ae20b230c2d622da9904eb4564f02c38c052ed6dd02dca615f9bb75836965",
-      "issue": 1904
-    },
-    "github:50914629193:1:completions:message:ca105207ee99e5be5bec549e1a41d7038d9cdefff70354fb837987a209be0dec": {
-      "digest": "3bdea73fdd065c6387682c10f937a2b41badb677459ce707fe6095cd8c9cf429",
-      "issue": 1904
-    },
-    "github:50914629193:1:completions:message:6dd11f08e8282291f425a3e1121af2bedb0c3e9380110d86b9fd49acdd88c875": {
-      "digest": "2c531d97463b206d990d179202f94c5eec1c5d531bae046fecafeff95976123f",
-      "issue": 1904
-    },
-    "github:50915715097:1:tick:0:review-return": {
-      "digest": "0382c10fc93b4d6f83a9dbaee64693d552f656b6b135b05bf985523af1b94577",
-      "issue": 1904
-    },
-    "github:50915715097:1:tick:0:return-label": {
-      "digest": "31be5954921970d764a25e9facbce6a3b5274f21d3f44c5912fcb6a5e406ef65",
-      "issue": 1904
-    },
-    "github:50915715097:1:completions:report:6bc7e8c3266115d55043e9adbba85a27611931a9d36b421c4d5d7eae5357cfdb": {
-      "digest": "5ce0393c2f5b710f941ef48cd6b2d8fa69a88595c84380f0ef6d5b644f1a4576",
-      "issue": 1904
-    },
-    "github:50915715097:1:completions:metadata:12d6aaf4-bfa7-43c0-aab9-84f7aae0b6c0:task-notice:1904::": {
-      "digest": "2262afbbd57cf17418595fa6753c9283326ca3800b748fc98bece51bd5d38483",
-      "issue": 1904
-    },
-    "finish:1929aa3c-eb4a-4d41-baf7-d89c30e644b0:finish:2:synchronized": {
-      "digest": "439e941cc43934430f0fcabfb0199040b4b1fe7cbc0a9f30ac5689bfacf6dc7e",
-      "issue": 1904
-    },
-    "finish:1929aa3c-eb4a-4d41-baf7-d89c30e644b0:finish:3:s6-label": {
-      "digest": "7246701049ae43cd0495002fd9ab7226b007970fdfe7da7e439c1e2df95ecf0a",
-      "issue": 1904
-    },
-    "finish:1929aa3c-eb4a-4d41-baf7-d89c30e644b0:finish:4:review-requested": {
-      "digest": "27346549775ea0d8147567c0810c29c1feaedb857ae831d61820fa221e087d24",
-      "issue": 1904
-    },
-    "github:50917280802:1:tick:0:review-retry": {
-      "digest": "a6ee950571e2f11dd3022fa4a47886b2e14794b84de2bc87f636578c0b9cebef",
-      "issue": 1904
-    },
-    "github:50917280802:1:completions:message:9acc6d012ba863064e856f466e1465a19bcba6dafa91039790ba2a113497787c": {
-      "digest": "95848f9d85fce4c21e2b657b221605cf3a650a9c41322ee46b0b41463bf4f0ba",
-      "issue": 1904
-    },
-    "github:50917280802:1:completions:message:d8e512cf6ef62f0126d61f568962dbfcdcbc271c51f638f567ddca362f9d36dd": {
-      "digest": "a4616b959bdbe19c10438be80992807713b28f67b90cf9ee1dc5697e1d7c67c1",
-      "issue": 1904
-    },
-    "github:50917280802:1:completions:message:5d6bce9af9730d6c6a0847897e8d3eb609e080baaa97aec1ad5bd6187fdf7038": {
-      "digest": "6d943e14bd55fdcc6b534284e72dc090f17986f45212192c0113a4b7315b0afe",
-      "issue": 1904
-    },
-    "finish:1929aa3c-eb4a-4d41-baf7-d89c30e644b0:finish:7:review-presentation": {
-      "digest": "189a8f2cc0897f17523f77d820848624fa9361b99f67a6e6c0a92881f5d267b2",
-      "issue": 1904
-    },
-    "finish:1929aa3c-eb4a-4d41-baf7-d89c30e644b0:finish:7:review-complete": {
-      "digest": "c93129458a71b78bd09faf28bb180fd3efdc1de37ee1e9d037a6d370ba64efd9",
-      "issue": 1904
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9543,146 +9313,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:3502f3b4-f81c-46b1-8d00-c6b7338e6181": {
-      "digest": "aaaca15169615199949abcfbfe83b67ffc0ecb16b9ea0c91c3f47306faf2e996",
-      "issue": 1904,
-      "message": {
-        "kind": "queued",
-        "issue": 1904,
-        "at": 1797891889930,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "ce2d40f55c96dea8c8a99eefc3b08dc3ea587d09",
-        "delivered": true
-      }
-    },
-    "github:50913871617:1:tick:0:admit": {
-      "digest": "f32058aba8062ef57cb0f2b84451da918b394e6a8a6492c2a20445ea29e8bd2c",
-      "issue": 1904,
-      "message": {
-        "kind": "admitted",
-        "issue": 1904,
-        "at": 1797891954516,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "ce2d40f55c96dea8c8a99eefc3b08dc3ea587d09",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:b02df5cd-44ec-4fec-ba20-be9dade823bd:finish:3:s6-complete": {
-      "digest": "8c34f9ad84779886eebfe39bc52bcd921393994e5c6e464a2f572471a88780ac",
-      "issue": 1904,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1904,
-        "at": 1797892105231,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "ce2d40f55c96dea8c8a99eefc3b08dc3ea587d09",
-        "phase": "review",
-        "evidence": {
-          "id": "20261221T222709704-460da67a",
-          "name": "Тесты для задачи #1904 (перед ревью)",
-          "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T222709704-460da67a/report.json",
-          "materialSha": "ce2d40f55c96dea8c8a99eefc3b08dc3ea587d09",
-          "status": "passed",
-          "finishedAt": "2026-12-21T22:28:24.002Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:1929aa3c-eb4a-4d41-baf7-d89c30e644b0": {
-      "digest": "12a18b3982982a6c3bf7a4a6aafeff49eb325afebd621b94e0479a3ab8b947d5",
-      "issue": 1904,
-      "message": {
-        "kind": "queued",
-        "issue": 1904,
-        "at": 1797892947813,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab",
-        "evidence": {
-          "id": "20261221T222709704-460da67a",
-          "name": "Тесты для задачи #1904 (перед ревью)",
-          "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T222709704-460da67a/report.json",
-          "materialSha": "ce2d40f55c96dea8c8a99eefc3b08dc3ea587d09",
-          "status": "passed",
-          "finishedAt": "2026-12-21T22:28:24.002Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:1929aa3c-eb4a-4d41-baf7-d89c30e644b0:finish:1:admit": {
-      "digest": "0bf6fd911ed51bc0c3461ea2b5417579641923facdf4bdb569fc0cc6155fd80f",
-      "issue": 1904,
-      "message": {
-        "kind": "admitted",
-        "issue": 1904,
-        "at": 1797892951632,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab",
-        "phase": "sync",
-        "evidence": {
-          "id": "20261221T222709704-460da67a",
-          "name": "Тесты для задачи #1904 (перед ревью)",
-          "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T222709704-460da67a/report.json",
-          "materialSha": "ce2d40f55c96dea8c8a99eefc3b08dc3ea587d09",
-          "status": "passed",
-          "finishedAt": "2026-12-21T22:28:24.002Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:1929aa3c-eb4a-4d41-baf7-d89c30e644b0:finish:3:s6-complete": {
-      "digest": "f49210472e97ab4aed17cdb600c9c6f1c572a7a3bb4c6161d6883bbf0b3d5428",
-      "issue": 1904,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1904,
-        "at": 1797892978708,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab",
-        "phase": "review",
-        "evidence": {
-          "id": "20261221T224244004-e659b755",
-          "name": "Тесты для задачи #1904 (перед ревью)",
-          "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T224244004-e659b755/report.json",
-          "materialSha": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab",
-          "status": "passed",
-          "finishedAt": "2026-12-21T22:42:57.746Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": true,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
