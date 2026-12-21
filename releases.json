@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 2723,
-  "active": "beta220b4-20261221",
+  "revision": 2724,
+  "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
       "id": "v1.84.0-beta.2",
@@ -798026,7 +798026,7 @@
         ]
       },
       "running": null,
-      "status": "publishing",
+      "status": "published",
       "membership": {
         "schema": 1,
         "tag": "v2.2.0-beta.4",
@@ -811645,28 +811645,411 @@
         },
         "userChangelog": null
       },
-      "tag": "v2.2.0-beta.4"
+      "tag": "v2.2.0-beta.4",
+      "publication": {
+        "tag": "v2.2.0-beta.4",
+        "sha": "8f761b6bec65291e5bce4039c5f222f58d8ff6ef",
+        "artifactDigest": "52000ebdbd42ab41d594a0da7e7823f6707733327182ff67ce73b1f82ad54cd6",
+        "releaseId": 491826734,
+        "assetId": 917779371,
+        "assetName": "houseplan.zip"
+      },
+      "retiredBeta": {
+        "id": "beta220b3-4d06090e",
+        "sha": "b5d0b97a70b9e4491b56a8387805752596509fd0",
+        "tag": "v2.2.0-beta.3",
+        "branch": "release/2.2.0-beta.3",
+        "runner": {
+          "id": "20261221T064035895-9e6fb8cd",
+          "sha": "b5d0b97a70b9e4491b56a8387805752596509fd0",
+          "event": "beta",
+          "status": "passed",
+          "path": "/home/matysh/hp-1812/.git/process-next/runs/20261221T064035895-9e6fb8cd/report.json",
+          "digest": "c64ee51a3844baae7c29c38fc3f7ea8769e9d5e098ffc72c17a393e6c2a42b77",
+          "finishedAt": "2026-12-21T06:54:45.554Z",
+          "materialClean": true,
+          "ready": true,
+          "required": 33,
+          "failed": [],
+          "reused": 24,
+          "checks": [
+            {
+              "id": "product-build",
+              "name": "Сборка и типы продукта",
+              "status": "passed",
+              "diagnostic": false
+            },
+            {
+              "id": "test-build",
+              "name": "Подготовка модулей для тестов",
+              "status": "passed",
+              "diagnostic": false
+            },
+            {
+              "id": "demo-assets",
+              "name": "Подготовка карточки для браузера",
+              "status": "passed",
+              "diagnostic": false
+            },
+            {
+              "id": "product-node:devices",
+              "name": "Поведение: Устройства и действия",
+              "status": "passed",
+              "diagnostic": false,
+              "counts": {
+                "tests": 1097,
+                "passed": 1097,
+                "failed": 0,
+                "skipped": 0,
+                "cancelled": 0,
+                "todo": 0
+              }
+            },
+            {
+              "id": "product-node:geometry",
+              "name": "Поведение: Геометрия и стены",
+              "status": "passed",
+              "diagnostic": false,
+              "counts": {
+                "tests": 1413,
+                "passed": 1412,
+                "failed": 0,
+                "skipped": 1,
+                "cancelled": 0,
+                "todo": 0
+              }
+            },
+            {
+              "id": "product-node:view",
+              "name": "Поведение: Отрисовка View",
+              "status": "reused",
+              "diagnostic": false,
+              "counts": {
+                "tests": 461,
+                "passed": 461,
+                "failed": 0,
+                "skipped": 0,
+                "cancelled": 0,
+                "todo": 0
+              },
+              "sourceRun": "20261221T050538202-ed041f5b"
+            },
+            {
+              "id": "product-node:new-product",
+              "name": "Поведение: Новые продуктовые проверки",
+              "status": "passed",
+              "diagnostic": false,
+              "counts": {
+                "tests": 1230,
+                "passed": 1230,
+                "failed": 0,
+                "skipped": 0,
+                "cancelled": 0,
+                "todo": 0
+              }
+            },
+            {
+              "id": "product-node:data",
+              "name": "Поведение: Данные и сохранение",
+              "status": "reused",
+              "diagnostic": false,
+              "counts": {
+                "tests": 386,
+                "passed": 386,
+                "failed": 0,
+                "skipped": 0,
+                "cancelled": 0,
+                "todo": 0
+              },
+              "sourceRun": "20261221T050538202-ed041f5b"
+            },
+            {
+              "id": "product-node:core",
+              "name": "Поведение: Общие функции",
+              "status": "passed",
+              "diagnostic": false,
+              "counts": {
+                "tests": 249,
+                "passed": 249,
+                "failed": 0,
+                "skipped": 0,
+                "cancelled": 0,
+                "todo": 0
+              }
+            },
+            {
+              "id": "product-node:editor",
+              "name": "Поведение: Редактор и история",
+              "status": "reused",
+              "diagnostic": false,
+              "counts": {
+                "tests": 393,
+                "passed": 393,
+                "failed": 0,
+                "skipped": 0,
+                "cancelled": 0,
+                "todo": 0
+              },
+              "sourceRun": "20261221T050538202-ed041f5b"
+            },
+            {
+              "id": "product-node:ui",
+              "name": "Поведение: Интерфейс и ввод",
+              "status": "reused",
+              "diagnostic": false,
+              "counts": {
+                "tests": 158,
+                "passed": 158,
+                "failed": 0,
+                "skipped": 0,
+                "cancelled": 0,
+                "todo": 0
+              },
+              "sourceRun": "20261221T050538202-ed041f5b"
+            },
+            {
+              "id": "product-node:lighting",
+              "name": "Поведение: Свет и солнце",
+              "status": "reused",
+              "diagnostic": false,
+              "counts": {
+                "tests": 214,
+                "passed": 214,
+                "failed": 0,
+                "skipped": 0,
+                "cancelled": 0,
+                "todo": 0
+              },
+              "sourceRun": "20261221T050538202-ed041f5b"
+            },
+            {
+              "id": "product-node:text",
+              "name": "Поведение: Текст и локализация",
+              "status": "reused",
+              "diagnostic": false,
+              "counts": {
+                "tests": 44,
+                "passed": 44,
+                "failed": 0,
+                "skipped": 0,
+                "cancelled": 0,
+                "todo": 0
+              },
+              "sourceRun": "20261221T050538202-ed041f5b"
+            },
+            {
+              "id": "product-node:export",
+              "name": "Поведение: Экспорт и PDF",
+              "status": "reused",
+              "diagnostic": false,
+              "counts": {
+                "tests": 75,
+                "passed": 75,
+                "failed": 0,
+                "skipped": 0,
+                "cancelled": 0,
+                "todo": 0
+              },
+              "sourceRun": "20261221T050538202-ed041f5b"
+            },
+            {
+              "id": "product-backend",
+              "name": "Backend и сбор покрытия",
+              "status": "reused",
+              "diagnostic": false,
+              "counts": {
+                "tests": 4122,
+                "passed": 4121,
+                "failed": 0,
+                "skipped": 1
+              },
+              "sourceRun": "20261221T050538202-ed041f5b"
+            },
+            {
+              "id": "release-package",
+              "name": "Подготовка проверяемого ZIP и кандидата",
+              "status": "passed",
+              "diagnostic": false
+            },
+            {
+              "id": "release-measurements",
+              "name": "Размеры пакета и парный замер времени относительно последнего stable",
+              "status": "passed",
+              "diagnostic": true
+            },
+            {
+              "id": "smoke:smoke_readonly_cold_start",
+              "name": "Браузер: Сохранённый план при первом открытии без прав редактирования",
+              "status": "reused",
+              "diagnostic": false,
+              "sourceRun": "20261221T040450901-5c64b06d"
+            },
+            {
+              "id": "smoke:smoke_cold_view_toggle",
+              "name": "Браузер: Команда устройству сразу после холодного открытия View",
+              "status": "reused",
+              "diagnostic": false,
+              "sourceRun": "20261221T040450901-5c64b06d"
+            },
+            {
+              "id": "smoke:smoke_view_edit_permissions",
+              "name": "Браузер: Поздний ответ и смена прав пользователя",
+              "status": "reused",
+              "diagnostic": false,
+              "sourceRun": "20261221T050538202-ed041f5b"
+            },
+            {
+              "id": "smoke:smoke_toggle_confirmation",
+              "name": "Браузер: Подтверждение команды устройству",
+              "status": "reused",
+              "diagnostic": false,
+              "sourceRun": "20261221T050538202-ed041f5b"
+            },
+            {
+              "id": "smoke:smoke_editor_gestures",
+              "name": "Браузер: Жесты редактора без случайного клика или команды",
+              "status": "reused",
+              "diagnostic": false,
+              "sourceRun": "20261221T040450901-5c64b06d"
+            },
+            {
+              "id": "smoke:smoke_canvas_surface_gestures",
+              "name": "Браузер: Жесты на поверхности плана",
+              "status": "reused",
+              "diagnostic": false,
+              "sourceRun": "20261221T050538202-ed041f5b"
+            },
+            {
+              "id": "smoke:smoke_editor_draft_exit",
+              "name": "Браузер: Выход из редактора и несохранённые изменения",
+              "status": "reused",
+              "diagnostic": false,
+              "sourceRun": "20261221T050538202-ed041f5b"
+            },
+            {
+              "id": "smoke:smoke_geometry_history_refusal",
+              "name": "Браузер: Отказ операции и целостность истории геометрии",
+              "status": "reused",
+              "diagnostic": false,
+              "sourceRun": "20261221T040450901-5c64b06d"
+            },
+            {
+              "id": "smoke:smoke_decor_creation_selection",
+              "name": "Браузер: Создание декора и выбор созданного объекта",
+              "status": "reused",
+              "diagnostic": false,
+              "sourceRun": "20261221T040450901-5c64b06d"
+            },
+            {
+              "id": "smoke:smoke_space_switch_transitions",
+              "name": "Браузер: Переключение между этажами",
+              "status": "reused",
+              "diagnostic": false,
+              "sourceRun": "20261221T040450901-5c64b06d"
+            },
+            {
+              "id": "smoke:smoke_live_text",
+              "name": "Браузер: Обновление живого текста",
+              "status": "reused",
+              "diagnostic": false,
+              "sourceRun": "20261221T050538202-ed041f5b"
+            },
+            {
+              "id": "smoke:smoke_isometric_live_touch",
+              "name": "Браузер: Живое состояние и касания в изометрии",
+              "status": "reused",
+              "diagnostic": false,
+              "sourceRun": "20261221T040450901-5c64b06d"
+            },
+            {
+              "id": "smoke:smoke_view_recovery",
+              "name": "Браузер: Восстановление View после задержки или сбоя",
+              "status": "reused",
+              "diagnostic": false,
+              "sourceRun": "20261221T040450901-5c64b06d"
+            },
+            {
+              "id": "golden-beta",
+              "name": "78 визуальных кадров: панель 64, Lovelace 13, Static 1",
+              "status": "reused",
+              "diagnostic": false,
+              "counts": {
+                "tests": 78,
+                "passed": 78,
+                "failed": 0,
+                "skipped": 0
+              },
+              "sourceRun": "20261221T050538202-ed041f5b"
+            },
+            {
+              "id": "e2e-beta-journeys",
+              "name": "HA E2E beta: journeys",
+              "status": "reused",
+              "diagnostic": false,
+              "counts": {
+                "tests": 10,
+                "passed": 10,
+                "failed": 0,
+                "skipped": 0
+              },
+              "sourceRun": "20261221T050538202-ed041f5b"
+            },
+            {
+              "id": "e2e-beta-first-run",
+              "name": "HA E2E beta: first-run",
+              "status": "reused",
+              "diagnostic": false,
+              "counts": {
+                "tests": 2,
+                "passed": 2,
+                "failed": 0,
+                "skipped": 0
+              },
+              "sourceRun": "20261221T050538202-ed041f5b"
+            },
+            {
+              "id": "e2e-beta-upgrade",
+              "name": "HA E2E beta: upgrade",
+              "status": "passed",
+              "diagnostic": false,
+              "counts": {
+                "tests": 1,
+                "passed": 1,
+                "failed": 0,
+                "skipped": 0
+              }
+            }
+          ]
+        },
+        "shipReview": {
+          "sha": "b5d0b97a70b9e4491b56a8387805752596509fd0",
+          "requestId": "ship-review:cec0effeddc37644d1e5e8c82506a67c42f1f60766be5d0d49bd60995e368d1e",
+          "selectionDigest": "eca0649b476d07a86b622f194772fdc4539acf00353558312cb81aaeb8f790ea",
+          "status": "accepted",
+          "inventoryComplete": true
+        }
+      }
     }
   },
   "published": {
     "beta": {
-      "id": "beta220b3-4d06090e",
-      "sha": "b5d0b97a70b9e4491b56a8387805752596509fd0",
-      "tag": "v2.2.0-beta.3",
-      "branch": "release/2.2.0-beta.3",
+      "id": "beta220b4-20261221",
+      "sha": "8f761b6bec65291e5bce4039c5f222f58d8ff6ef",
+      "tag": "v2.2.0-beta.4",
+      "branch": "release/2.2.0-beta.4",
       "runner": {
-        "id": "20261221T064035895-9e6fb8cd",
-        "sha": "b5d0b97a70b9e4491b56a8387805752596509fd0",
+        "id": "20261221T202041965-44b472c9",
+        "sha": "8f761b6bec65291e5bce4039c5f222f58d8ff6ef",
         "event": "beta",
         "status": "passed",
-        "path": "/home/matysh/hp-1812/.git/process-next/runs/20261221T064035895-9e6fb8cd/report.json",
-        "digest": "c64ee51a3844baae7c29c38fc3f7ea8769e9d5e098ffc72c17a393e6c2a42b77",
-        "finishedAt": "2026-12-21T06:54:45.554Z",
+        "path": "/home/sergey/hp-beta220b4-wsl/.git/process-next/runs/20261221T202041965-44b472c9/report.json",
+        "digest": "203894bea9c92e0dcec2a7b59f4d8c2ff5cadbdb6e86311e19ca58ecf57b8983",
+        "finishedAt": "2026-12-21T20:36:13.299Z",
         "materialClean": true,
         "ready": true,
         "required": 33,
         "failed": [],
-        "reused": 24,
+        "reused": 2,
         "checks": [
           {
             "id": "product-build",
@@ -811692,8 +812075,8 @@
             "status": "passed",
             "diagnostic": false,
             "counts": {
-              "tests": 1097,
-              "passed": 1097,
+              "tests": 1099,
+              "passed": 1099,
               "failed": 0,
               "skipped": 0,
               "cancelled": 0,
@@ -811706,8 +812089,8 @@
             "status": "passed",
             "diagnostic": false,
             "counts": {
-              "tests": 1413,
-              "passed": 1412,
+              "tests": 1420,
+              "passed": 1419,
               "failed": 0,
               "skipped": 1,
               "cancelled": 0,
@@ -811717,7 +812100,7 @@
           {
             "id": "product-node:view",
             "name": "Поведение: Отрисовка View",
-            "status": "reused",
+            "status": "passed",
             "diagnostic": false,
             "counts": {
               "tests": 461,
@@ -811726,8 +812109,7 @@
               "skipped": 0,
               "cancelled": 0,
               "todo": 0
-            },
-            "sourceRun": "20261221T050538202-ed041f5b"
+            }
           },
           {
             "id": "product-node:new-product",
@@ -811735,8 +812117,8 @@
             "status": "passed",
             "diagnostic": false,
             "counts": {
-              "tests": 1230,
-              "passed": 1230,
+              "tests": 1239,
+              "passed": 1239,
               "failed": 0,
               "skipped": 0,
               "cancelled": 0,
@@ -811746,7 +812128,7 @@
           {
             "id": "product-node:data",
             "name": "Поведение: Данные и сохранение",
-            "status": "reused",
+            "status": "passed",
             "diagnostic": false,
             "counts": {
               "tests": 386,
@@ -811755,8 +812137,7 @@
               "skipped": 0,
               "cancelled": 0,
               "todo": 0
-            },
-            "sourceRun": "20261221T050538202-ed041f5b"
+            }
           },
           {
             "id": "product-node:core",
@@ -811775,7 +812156,7 @@
           {
             "id": "product-node:editor",
             "name": "Поведение: Редактор и история",
-            "status": "reused",
+            "status": "passed",
             "diagnostic": false,
             "counts": {
               "tests": 393,
@@ -811784,13 +812165,12 @@
               "skipped": 0,
               "cancelled": 0,
               "todo": 0
-            },
-            "sourceRun": "20261221T050538202-ed041f5b"
+            }
           },
           {
             "id": "product-node:ui",
             "name": "Поведение: Интерфейс и ввод",
-            "status": "reused",
+            "status": "passed",
             "diagnostic": false,
             "counts": {
               "tests": 158,
@@ -811799,28 +812179,26 @@
               "skipped": 0,
               "cancelled": 0,
               "todo": 0
-            },
-            "sourceRun": "20261221T050538202-ed041f5b"
+            }
           },
           {
             "id": "product-node:lighting",
             "name": "Поведение: Свет и солнце",
-            "status": "reused",
+            "status": "passed",
             "diagnostic": false,
             "counts": {
-              "tests": 214,
-              "passed": 214,
+              "tests": 218,
+              "passed": 218,
               "failed": 0,
               "skipped": 0,
               "cancelled": 0,
               "todo": 0
-            },
-            "sourceRun": "20261221T050538202-ed041f5b"
+            }
           },
           {
             "id": "product-node:text",
             "name": "Поведение: Текст и локализация",
-            "status": "reused",
+            "status": "passed",
             "diagnostic": false,
             "counts": {
               "tests": 44,
@@ -811829,8 +812207,7 @@
               "skipped": 0,
               "cancelled": 0,
               "todo": 0
-            },
-            "sourceRun": "20261221T050538202-ed041f5b"
+            }
           },
           {
             "id": "product-node:export",
@@ -811845,7 +812222,7 @@
               "cancelled": 0,
               "todo": 0
             },
-            "sourceRun": "20261221T050538202-ed041f5b"
+            "sourceRun": "20261221T194606661-fcd922dc"
           },
           {
             "id": "product-backend",
@@ -811853,12 +812230,12 @@
             "status": "reused",
             "diagnostic": false,
             "counts": {
-              "tests": 4122,
-              "passed": 4121,
+              "tests": 4128,
+              "passed": 4127,
               "failed": 0,
               "skipped": 1
             },
-            "sourceRun": "20261221T050538202-ed041f5b"
+            "sourceRun": "20261221T201537679-1cc2740d"
           },
           {
             "id": "release-package",
@@ -811875,132 +812252,116 @@
           {
             "id": "smoke:smoke_readonly_cold_start",
             "name": "Браузер: Сохранённый план при первом открытии без прав редактирования",
-            "status": "reused",
-            "diagnostic": false,
-            "sourceRun": "20261221T040450901-5c64b06d"
+            "status": "passed",
+            "diagnostic": false
           },
           {
             "id": "smoke:smoke_cold_view_toggle",
             "name": "Браузер: Команда устройству сразу после холодного открытия View",
-            "status": "reused",
-            "diagnostic": false,
-            "sourceRun": "20261221T040450901-5c64b06d"
+            "status": "passed",
+            "diagnostic": false
           },
           {
             "id": "smoke:smoke_view_edit_permissions",
             "name": "Браузер: Поздний ответ и смена прав пользователя",
-            "status": "reused",
-            "diagnostic": false,
-            "sourceRun": "20261221T050538202-ed041f5b"
+            "status": "passed",
+            "diagnostic": false
           },
           {
             "id": "smoke:smoke_toggle_confirmation",
             "name": "Браузер: Подтверждение команды устройству",
-            "status": "reused",
-            "diagnostic": false,
-            "sourceRun": "20261221T050538202-ed041f5b"
+            "status": "passed",
+            "diagnostic": false
           },
           {
             "id": "smoke:smoke_editor_gestures",
             "name": "Браузер: Жесты редактора без случайного клика или команды",
-            "status": "reused",
-            "diagnostic": false,
-            "sourceRun": "20261221T040450901-5c64b06d"
+            "status": "passed",
+            "diagnostic": false
           },
           {
             "id": "smoke:smoke_canvas_surface_gestures",
             "name": "Браузер: Жесты на поверхности плана",
-            "status": "reused",
-            "diagnostic": false,
-            "sourceRun": "20261221T050538202-ed041f5b"
+            "status": "passed",
+            "diagnostic": false
           },
           {
             "id": "smoke:smoke_editor_draft_exit",
             "name": "Браузер: Выход из редактора и несохранённые изменения",
-            "status": "reused",
-            "diagnostic": false,
-            "sourceRun": "20261221T050538202-ed041f5b"
+            "status": "passed",
+            "diagnostic": false
           },
           {
             "id": "smoke:smoke_geometry_history_refusal",
             "name": "Браузер: Отказ операции и целостность истории геометрии",
-            "status": "reused",
-            "diagnostic": false,
-            "sourceRun": "20261221T040450901-5c64b06d"
+            "status": "passed",
+            "diagnostic": false
           },
           {
             "id": "smoke:smoke_decor_creation_selection",
             "name": "Браузер: Создание декора и выбор созданного объекта",
-            "status": "reused",
-            "diagnostic": false,
-            "sourceRun": "20261221T040450901-5c64b06d"
+            "status": "passed",
+            "diagnostic": false
           },
           {
             "id": "smoke:smoke_space_switch_transitions",
             "name": "Браузер: Переключение между этажами",
-            "status": "reused",
-            "diagnostic": false,
-            "sourceRun": "20261221T040450901-5c64b06d"
+            "status": "passed",
+            "diagnostic": false
           },
           {
             "id": "smoke:smoke_live_text",
             "name": "Браузер: Обновление живого текста",
-            "status": "reused",
-            "diagnostic": false,
-            "sourceRun": "20261221T050538202-ed041f5b"
+            "status": "passed",
+            "diagnostic": false
           },
           {
             "id": "smoke:smoke_isometric_live_touch",
             "name": "Браузер: Живое состояние и касания в изометрии",
-            "status": "reused",
-            "diagnostic": false,
-            "sourceRun": "20261221T040450901-5c64b06d"
+            "status": "passed",
+            "diagnostic": false
           },
           {
             "id": "smoke:smoke_view_recovery",
             "name": "Браузер: Восстановление View после задержки или сбоя",
-            "status": "reused",
-            "diagnostic": false,
-            "sourceRun": "20261221T040450901-5c64b06d"
+            "status": "passed",
+            "diagnostic": false
           },
           {
             "id": "golden-beta",
             "name": "78 визуальных кадров: панель 64, Lovelace 13, Static 1",
-            "status": "reused",
+            "status": "passed",
             "diagnostic": false,
             "counts": {
               "tests": 78,
               "passed": 78,
               "failed": 0,
               "skipped": 0
-            },
-            "sourceRun": "20261221T050538202-ed041f5b"
+            }
           },
           {
             "id": "e2e-beta-journeys",
             "name": "HA E2E beta: journeys",
-            "status": "reused",
+            "status": "passed",
             "diagnostic": false,
             "counts": {
               "tests": 10,
               "passed": 10,
               "failed": 0,
               "skipped": 0
-            },
-            "sourceRun": "20261221T050538202-ed041f5b"
+            }
           },
           {
             "id": "e2e-beta-first-run",
             "name": "HA E2E beta: first-run",
-            "status": "reused",
+            "status": "passed",
             "diagnostic": false,
             "counts": {
               "tests": 2,
               "passed": 2,
               "failed": 0,
               "skipped": 0
-            },
-            "sourceRun": "20261221T050538202-ed041f5b"
+            }
           },
           {
             "id": "e2e-beta-upgrade",
@@ -812017,10 +812378,10 @@
         ]
       },
       "shipReview": {
-        "sha": "b5d0b97a70b9e4491b56a8387805752596509fd0",
-        "requestId": "ship-review:cec0effeddc37644d1e5e8c82506a67c42f1f60766be5d0d49bd60995e368d1e",
-        "selectionDigest": "eca0649b476d07a86b622f194772fdc4539acf00353558312cb81aaeb8f790ea",
-        "status": "accepted",
+        "sha": "8f761b6bec65291e5bce4039c5f222f58d8ff6ef",
+        "requestId": "ship-review:a778f56f0ab1dde99994616d93fab524abb0b10de5a4d91598319bd2b488e33f",
+        "selectionDigest": "35295cde3698dc557c07e04954065c502a322b6ef8812fcb919ffb3b319012d2",
+        "status": "not-required",
         "inventoryComplete": true
       }
     },
@@ -819634,7 +819995,8 @@
     "beta220b4-20261221:publish:runner-report": "b7ff63970470daee562cb78fbc0b97ca1f3d3043cfda0f7065859ccb0367fc18",
     "beta220b4-20261221:publish:metrics": "634cb02bb371cb10f744554307ded385110275d43343d56937b1e29e5f1d269f",
     "beta220b4-20261221:publish:prepared:bc8bc8eb-521c-4219-b63b-ab6ca1ab2c4d": "700eb80296b15afb9c86f873afc3367d7d92739aa7f899edeea9e6a2e4ee0eef",
-    "beta220b4-20261221:publish:started:2722": "d5232019a47c27f02e581fb600537a9881cf94e6899ef406e985e1d3a31664f5"
+    "beta220b4-20261221:publish:started:2722": "d5232019a47c27f02e581fb600537a9881cf94e6899ef406e985e1d3a31664f5",
+    "beta220b4-20261221:publish:published": "83cabd3ae218efa8332434cb3241a20ec85ba63abad655a635694155698b5b65"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
