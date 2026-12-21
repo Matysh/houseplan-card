@@ -30,6 +30,9 @@ try {
       for (const [i, d] of window.__card._devices.filter(d => d.space === 'f1').entries()) {
         next[d.id] = { s: 'f1', x: (24 + i * 12) / 240, y: (32 + i * 11) / 240 };
       }
+      // Test retirement of a known drag owner, not how overlapping icons
+      // are resolved. Leave the reference roster fixed and isolate the lamp.
+      next.d_lamp = { s: 'f1', x: 162 / 240, y: 62 / 240 };
       return next;
     });
     await window.__hpTest.settled();

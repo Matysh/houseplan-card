@@ -58,8 +58,9 @@ await page.evaluate(async () => {
     space.led_strips = [{ id: 'hidden-strip', marker: 'hidden-led', points: [[.25,.65],[.55,.65]] }];
     return cfg;
   });
+  // The revealed lamp's face is isolated from other hit owners in the drag check.
   await window.__hpTest.setLayout(layout => ({ ...layout,
-    [lamp.id]: { s: c._space, x: .35, y: .35 }, 'hidden-virtual': { s: c._space, x: .65, y: .35 } }));
+    [lamp.id]: { s: c._space, x: 162 / 240, y: 62 / 240 }, 'hidden-virtual': { s: c._space, x: .85, y: .55 } }));
   window.__setRegistryDisabled('device', disabled.bindingRef, 'user');
   c.hass = window.__mkHass();
   await window.__hpTest.settled();
