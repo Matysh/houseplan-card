@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49172,
+  "revision": 49173,
   "nextTicket": 1136,
   "nextFence": 1136,
   "tasks": {
@@ -6515,7 +6515,10 @@
           "runAttempt": 1
         },
         "transitionConfirmed": true
-      }
+      },
+      "automationError": "automation-error",
+      "automationSince": 1797870690775,
+      "automationDetail": "Queue remained busy; retry the same event ID"
     },
     "1842": {
       "issue": 1842,
@@ -9531,6 +9534,10 @@
     },
     "github:50846499537:1:completions:message:7cf891773dcab9ecd586ff524b2a8ea181af2b90680b3dc1e732e2a92ef9555d": {
       "digest": "e4767551b0d5c3cfe5d792acabb82a33faae5f2c87f4e6e54dfb74ef151ff9c1",
+      "issue": 1839
+    },
+    "finish:b6c0f3c2-1e24-4cca-95bd-712ec133c3cb:finish:1:automation-pending": {
+      "digest": "bfd3ca6e4af0552d35d265432e4e420dc765f1298a3e1454d1fb070457bbf8a6",
       "issue": 1839
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
