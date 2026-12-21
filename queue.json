@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 49272,
-  "nextTicket": 1138,
+  "revision": 49273,
+  "nextTicket": 1139,
   "nextFence": 1138,
   "tasks": {
     "934": {
@@ -8181,11 +8181,11 @@
       "materialSha": "f087976e135e649c9cda0db5f13feac60241d07b",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1136,
-      "queued": false,
+      "ticket": 1138,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797871124042,
-      "reviewEntry": 3,
+      "readyAt": 1797872199558,
+      "reviewEntry": 4,
       "patchId": "52fc8497e102576863f774e0049e3ca3e550661f",
       "changedFiles": [
         "demo/golden/baselines/baselines-index.json",
@@ -8258,8 +8258,7 @@
       "reviewCorrection": {
         "requestId": "review:1893:2:f0062627241844a67b7deff6ae698846abdc089c:67fb80f799293e54c7e3ff30f47e1bc516f9c477",
         "at": 1797869710739
-      },
-      "reason": "s6-material-changed"
+      }
     },
     "1895": {
       "issue": 1895,
@@ -9246,7 +9245,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1893
+  ],
   "active": null,
   "events": {
     "finish:8696b6f9-d710-4b96-9042-e4dfb73eb771:finish:2:synchronized": {
@@ -9782,6 +9783,29 @@
           "entry": 1,
           "detail": "Ruff + mypy: изменённые исходники бэкенда: failed; Поведение: test/mutation-gate.test.mjs: failed; Backend: tests_backend/test_plan_graph_support.py: failed; Браузер: plan 3d gpu: failed; Браузер: plan 3d marker height: failed",
           "eventId": "finish:10e85070-52c1-4437-b3e8-d0439497e8b9:finish:2:return:return:1838"
+        }
+      }
+    },
+    "finish:58a95321-42d2-48ec-8e47-5676e949c887": {
+      "digest": "ccde3c1a1ec2d0c7ab7b98e9eea9f84e3682900f969217ba4cea0ec51a9aa6c7",
+      "issue": 1893,
+      "message": {
+        "kind": "queued",
+        "issue": 1893,
+        "at": 1797872199558,
+        "entry": 4,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "f087976e135e649c9cda0db5f13feac60241d07b",
+        "evidence": {
+          "id": "20261221T154911764-545032bd",
+          "name": "Тесты для задачи #1893 (перед ревью)",
+          "reportPath": "/home/matysh/hp-1812/.git/process-next/runs/20261221T154911764-545032bd/report.json",
+          "materialSha": "80cc02b92de8e8eb9f649e59fee81bc2395d1262",
+          "status": "passed",
+          "finishedAt": "2026-12-21T15:59:43.619Z",
+          "execution": "wsl",
+          "failures": []
         }
       }
     }
