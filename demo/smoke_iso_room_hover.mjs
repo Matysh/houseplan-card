@@ -24,7 +24,7 @@ try {
   });
   await ready();
 
-  const probes = () => page.evaluate(() => {
+  const probes = (leftProbe = [1300, 1400]) => page.evaluate(leftProbe => {
     const card = window.__card, host = card._plan3dHost;
     const { camera } = host.viewport.painted, height = card._plan3dPresentation.sectionHeight;
     const box = host.canvas.getBoundingClientRect();
@@ -49,8 +49,8 @@ try {
       }
       if (side) break;
     }
-    return { left: point(1300, 1400), right: point(3650, 2000), top: point(2500, 1750), side, farRoom };
-  });
+    return { left: point(...leftProbe), right: point(3650, 2000), top: point(2500, 1750), side, farRoom };
+  }, leftProbe);
   const hover = async p => {
     await page.mouse.move(p.x, p.y);
     return page.evaluate(async () => {
@@ -168,10 +168,13 @@ try {
   await page.mouse.wheel(0, -130);
   await page.waitForFunction(previous => {
     const card = window.__card, host = card._plan3dHost;
-    return host?.freeCamera === true && !card._cameraGestureActive
-      && host.viewport.painted.camera.position.toArray().some((part, index) => Math.abs(part - previous[index]) > 1e-6);
+    const frame = host?.viewport.painted;
+    return host?.freeCamera === true && !card._cameraGestureActive && frame && !frame.motion
+      && frame.camera.position.toArray().some((part, index) => Math.abs(part - previous[index]) > 1e-6);
   }, previousEye);
-  const zoomed = await probes();
+  // The original floor point can overlap the elevated native light button
+  // after rotation. Exercise room picking at a fixed point away from it.
+  const zoomed = await probes([1300, 3200]);
   const afterZoom = await hover(zoomed.left);
   result.rotatedTransparentWall = !room.tipRoom && room.room === 'right' && room.outline;
   result.zoomKeepsSectionAlignment = afterZoom.room === 'left' && afterZoom.outline;
