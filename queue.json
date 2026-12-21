@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49236,
+  "revision": 49237,
   "nextTicket": 1138,
   "nextFence": 1138,
   "tasks": {
@@ -8199,7 +8199,7 @@
       "notice": {
         "key": "3:s6-material-changed",
         "reason": "s6-material-changed",
-        "status": "pending",
+        "status": "delivered",
         "fromStatus": "S6-in-progress",
         "at": 1797871459549,
         "entry": 3,
@@ -9368,6 +9368,10 @@
     "github:50849375327:1:completions:message:23c685f6160b804041932a735dac5ca4cc027db5206228febcfdd682d6c9393a": {
       "digest": "a354d0dc0d14c761d8fc7f82c4dfdf9083ae4e7e8b4d695503f2b6016cd297d9",
       "issue": 1838
+    },
+    "github:50849375327:1:completions:notice:f209bb6a4ca9b2764602d53e90272d39c706ce672ae52c32dbad40ea8ada9fff": {
+      "digest": "ec385b97fcc1f6fbc1459a9a55fb06b6630ef537a0d3ccd4a8f31106992ef5c2",
+      "issue": 1893
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
