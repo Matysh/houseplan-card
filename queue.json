@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50473,
+  "revision": 50474,
   "nextTicket": 1160,
   "nextFence": 1159,
   "tasks": {
@@ -8505,6 +8505,87 @@
         "at": 1797895863416,
         "runId": null,
         "runAttempt": null
+      },
+      "review": {
+        "version": 1,
+        "issue": 1911,
+        "requestId": "review:1911:1:8d3f5a958528fe6cba882f16eab0d6f19b7c0347:96598c3b2ea2ca0b7a5b835d2f727d8ffdda54d5",
+        "kind": "code",
+        "base": "96598c3b2ea2ca0b7a5b835d2f727d8ffdda54d5",
+        "materialSha": "38fa8013ae41b32296ec4149b7cea4aca4e54cea",
+        "patchId": "8d3f5a958528fe6cba882f16eab0d6f19b7c0347",
+        "workflowRunId": 50925787202,
+        "workflowRunAttempt": 1,
+        "materialDigest": "69aa6275549aee2567969e089fcda1592c30c950ddb4d4d58ef4b6a9aaf89d18",
+        "verdict": "accepted",
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "Изменение укладывается в решение владельца. Обновлены ровно три эталона: hidden-devices-iso-dark, zigbee-led-iso-dark и node-menu-walls-1075. Для каждого заменён PNG и соответствующая запись в demo/golden/baselines/baselines-index.json. Хэши в карте индекса совпадают с SHA-256 из issue. Другие PNG и записи индекса в diff не затронуты, код продукта не менялся. Блокеров нет.",
+          "understanding": "Проблема: в локальном stable-аудите опубликованной v2.2.0-beta.4 (8f761b6) три кадра отличались от эталонов. Причина — намеренные изменения в продукте: новая форма физической LED-трубки (#1838) в двух iso-dark сценах и пункт перехода к перегородке в меню узла (#1893). Владелец проверил галерею (review.json 5be25f58…) и принял только эти три кадра. До изменения у них были хэши и происхождение от #1824 и #1883. После изменения в индексе для этих трёх ключей указаны новые хэши. В метаданных стоят acceptedAt и одинаковый decision со ссылкой на review.json и #1911, reportSha256, sourceSha/capture.sourceSha = 8f761b6… и общий buildFingerprint 0857e72d… Для двух LED-сцен harnessIconsSha256 сменился на 40fcfcd3…; это значение уже было у node-menu-walls-1075 после #1883, то есть все три кадра сняты на одном и том же наборе иконок harness. Изучены: полный diff, история индекса (git_log), описание сцены в demo/golden/matrix.mjs:1654 и scripts/capture-environment.mjs, где считается harnessIconsSha256.",
+          "analysis": [
+            {
+              "topic": "Соответствие границе решения владельца",
+              "assessment": "В изменении ровно три ключа, их хэши совпадают с указанными в issue. Записи двух палитровых сцен из #1910 и остальные эталоны не тронуты.",
+              "evidence": "diff baselines-index.json: строки ~160, ~165, ~298 карты хэшей и три блока метаданных (~3471, ~3511, ~5731). a9341801…, defe8d98…, 7a96f32a… совпадают с текстом issue. changedFiles содержит только три PNG и индекс."
+            },
+            {
+              "topic": "Происхождение и согласованность метаданных",
+              "assessment": "Метаданные согласованы между собой: sourceSha и capture.sourceSha указывают на коммит beta.4, у всех трёх записей одинаковые buildFingerprint и reportSha256, а decision ссылается на конкретный review.json и issue. Значит, эталоны принимались одним пакетом из одного прогона. Набор иконок harness выровнен со значением, уже принятым в #1883, а matrixVersion и chromium не изменились.",
+              "evidence": "У всех трёх записей sourceSha 8f761b6bec65…, buildFingerprint 0857e72d…, reportSha256 94b4faba…. harnessIconsSha256 40fcfcd3… совпадает с прежней записью node-menu-walls-1075."
+            },
+            {
+              "topic": "Проверки",
+              "assessment": "Набор тестов перед ревью для материала 38fa801 завершился успешно. Владелец описал проверки в комментарии: SHA-256 сверены, diff индекса без этих трёх ключей пуст, адресные прогоны на перебазированном кандидате дали 0 изменённых пикселей. Сами прогоны я не запускал, по правилам S7 это не требуется.",
+              "evidence": "Отчёт 20261221T232758636-c175070c, status passed, failures []. Комментарий 7930317929."
+            }
+          ],
+          "blockers": [],
+          "improvements": [],
+          "boundaries": "Содержимое PNG я визуально не сравнивал, потому что инструменты не показывают бинарные изображения. Совпадение с галереей и решением владельца принято по хэшам в индексе и по комментарию владельца. Доступа к локальным review.json и report.json нет. Сборки и тесты не запускались; использован результат прогона S6 20261221T232758636-c175070c (passed)."
+        },
+        "usage": {
+          "input_tokens": 10,
+          "cache_creation_input_tokens": 16149,
+          "cache_read_input_tokens": 63435,
+          "output_tokens": 3002,
+          "output_tokens_details": {
+            "thinking_tokens": 522
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 16149,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИзменение укладывается в решение владельца. Обновлены ровно три эталона: hidden-devices-iso-dark, zigbee-led-iso-dark и node-menu-walls-1075. Для каждого заменён PNG и соответствующая запись в demo/golden/baselines/baselines-index.json. Хэши в карте индекса совпадают с SHA-256 из issue. Другие PNG и записи индекса в diff не затронуты, код продукта не менялся. Блокеров нет.\n\n## Понимание решения\n\nПроблема: в локальном stable-аудите опубликованной v2.2.0-beta.4 (8f761b6) три кадра отличались от эталонов. Причина — намеренные изменения в продукте: новая форма физической LED-трубки (#1838) в двух iso-dark сценах и пункт перехода к перегородке в меню узла (#1893). Владелец проверил галерею (review.json 5be25f58…) и принял только эти три кадра. До изменения у них были хэши и происхождение от #1824 и #1883. После изменения в индексе для этих трёх ключей указаны новые хэши. В метаданных стоят acceptedAt и одинаковый decision со ссылкой на review.json и #1911, reportSha256, sourceSha/capture.sourceSha = 8f761b6… и общий buildFingerprint 0857e72d… Для двух LED-сцен harnessIconsSha256 сменился на 40fcfcd3…; это значение уже было у node-menu-walls-1075 после #1883, то есть все три кадра сняты на одном и том же наборе иконок harness. Изучены: полный diff, история индекса (git_log), описание сцены в demo/golden/matrix.mjs:1654 и scripts/capture-environment.mjs, где считается harnessIconsSha256.\n\n## Разбор решения\n\n### Соответствие границе решения владельца\n\nВ изменении ровно три ключа, их хэши совпадают с указанными в issue. Записи двух палитровых сцен из #1910 и остальные эталоны не тронуты.\n\nОснование: diff baselines-index.json: строки ~160, ~165, ~298 карты хэшей и три блока метаданных (~3471, ~3511, ~5731). a9341801…, defe8d98…, 7a96f32a… совпадают с текстом issue. changedFiles содержит только три PNG и индекс.\n\n### Происхождение и согласованность метаданных\n\nМетаданные согласованы между собой: sourceSha и capture.sourceSha указывают на коммит beta.4, у всех трёх записей одинаковые buildFingerprint и reportSha256, а decision ссылается на конкретный review.json и issue. Значит, эталоны принимались одним пакетом из одного прогона. Набор иконок harness выровнен со значением, уже принятым в #1883, а matrixVersion и chromium не изменились.\n\nОснование: У всех трёх записей sourceSha 8f761b6bec65…, buildFingerprint 0857e72d…, reportSha256 94b4faba…. harnessIconsSha256 40fcfcd3… совпадает с прежней записью node-menu-walls-1075.\n\n### Проверки\n\nНабор тестов перед ревью для материала 38fa801 завершился успешно. Владелец описал проверки в комментарии: SHA-256 сверены, diff индекса без этих трёх ключей пуст, адресные прогоны на перебазированном кандидате дали 0 изменённых пикселей. Сами прогоны я не запускал, по правилам S7 это не требуется.\n\nОснование: Отчёт 20261221T232758636-c175070c, status passed, failures []. Комментарий 7930317929.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСодержимое PNG я визуально не сравнивал, потому что инструменты не показывают бинарные изображения. Совпадение с галереей и решением владельца принято по хэшам в индексе и по комментарию владельца. Доступа к локальным review.json и report.json нет. Сборки и тесты не запускались; использован результат прогона S6 20261221T232758636-c175070c (passed).\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 96598c3b2ea2ca0b7a5b835d2f727d8ffdda54d5 → 38fa8013ae41b32296ec4149b7cea4aca4e54cea\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
+        "createdAt": "2026-12-21T23:33:51.697Z",
+        "authorContext": {
+          "status": "not-provided",
+          "source": {
+            "kind": "issue-body",
+            "issue": 1911,
+            "url": "https://github.com/Matysh/houseplan-card/issues/1911",
+            "heading": "Контекст исполнителя для ревью"
+          },
+          "text": ""
+        },
+        "artifactId": 17492266763,
+        "runId": 50925787202,
+        "runAttempt": 1,
+        "completedAt": "2026-12-21T23:33:57Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50925787202",
+        "runStatus": "completed",
+        "publicationPending": true,
+        "expectedBase": "96598c3b2ea2ca0b7a5b835d2f727d8ffdda54d5"
       }
     }
   },
@@ -9477,9 +9558,9 @@
     "fence": 1158,
     "materialSha": "38fa8013ae41b32296ec4149b7cea4aca4e54cea",
     "expectedBase": "96598c3b2ea2ca0b7a5b835d2f727d8ffdda54d5",
-    "phase": "review",
+    "phase": "ready-to-merge",
     "admittedAt": 1797895599563,
-    "expiresAt": 1797899430988,
+    "expiresAt": 1797899679567,
     "patchId": "8d3f5a958528fe6cba882f16eab0d6f19b7c0347",
     "reviewRequest": "review:1911:1:8d3f5a958528fe6cba882f16eab0d6f19b7c0347:96598c3b2ea2ca0b7a5b835d2f727d8ffdda54d5"
   },
@@ -9530,6 +9611,10 @@
     },
     "github:50926307420:1:tick:0:review-presentation": {
       "digest": "cff609d3529aab1c9299e688a536720da6e9218993a1cbd539761597d1fa6900",
+      "issue": 1911
+    },
+    "github:50926307420:1:tick:0:review-complete": {
+      "digest": "a95017a1135fb13366bf09cfe99f07ad24985c2e2956191a415b29f480ae4671",
       "issue": 1911
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
