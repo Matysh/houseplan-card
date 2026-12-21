@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 50251,
+  "revision": 50252,
   "nextTicket": 1156,
-  "nextFence": 1155,
+  "nextFence": 1156,
   "tasks": {
     "934": {
       "issue": 934,
@@ -8383,7 +8383,7 @@
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1155,
-      "queued": true,
+      "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797894052066,
       "reviewEntry": 1
@@ -9369,10 +9369,18 @@
       }
     }
   },
-  "waiting": [
-    1906
-  ],
-  "active": null,
+  "waiting": [],
+  "active": {
+    "issue": 1906,
+    "worker": "finish",
+    "token": "1155:finish:bb966766-cc48-44e9-b1fa-7d2ab99607c2:finish:1:admit",
+    "fence": 1155,
+    "materialSha": "cad161410e7a605526b4c315658e8eca0aa203e7",
+    "expectedBase": null,
+    "phase": "sync",
+    "admittedAt": 1797894118571,
+    "expiresAt": 1797894418571
+  },
   "events": {
     "github:50919844935:1:completions:message:a3c6ddcafe9b29d59adb8b749ad492ae8abd3702d95f93f04adc2fcf4acd7d6b": {
       "digest": "67873eb7c4a217dfd2ec7a67994c4f2d428abcfb5e7da7ffc3ba2f6552d646d4",
@@ -9492,6 +9500,20 @@
           "detail": "Браузер: zigbee led topology: failed",
           "eventId": "finish:cf9431b2-2904-4503-8110-9d357217ef9a:finish:2:return:return:1909"
         }
+      }
+    },
+    "finish:bb966766-cc48-44e9-b1fa-7d2ab99607c2:finish:1:admit": {
+      "digest": "760e6c097daa5749e4742c8921e89021d1105b78433d3bd3a993d6c384064a32",
+      "issue": 1906,
+      "message": {
+        "kind": "admitted",
+        "issue": 1906,
+        "at": 1797894118571,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "cad161410e7a605526b4c315658e8eca0aa203e7",
+        "phase": "sync"
       }
     }
   },
