@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 49111,
+  "revision": 49112,
   "nextTicket": 1135,
-  "nextFence": 1133,
+  "nextFence": 1134,
   "tasks": {
     "934": {
       "issue": 934,
@@ -8208,7 +8208,7 @@
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1133,
-      "queued": true,
+      "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797868786912,
       "reviewEntry": 2,
@@ -9284,10 +9284,19 @@
     }
   },
   "waiting": [
-    1893,
     1895
   ],
-  "active": null,
+  "active": {
+    "issue": 1893,
+    "worker": "finish",
+    "token": "1133:finish:40542fb2-07f2-446d-b0a4-ed946cf3afa6:finish:1:admit",
+    "fence": 1133,
+    "materialSha": "80cc02b92de8e8eb9f649e59fee81bc2395d1262",
+    "expectedBase": null,
+    "phase": "sync",
+    "admittedAt": 1797869343797,
+    "expiresAt": 1797869643797
+  },
   "events": {
     "finish:8696b6f9-d710-4b96-9042-e4dfb73eb771:finish:2:synchronized": {
       "digest": "ef3a7396fd4e6f10d8aa8c943113e5554aee29a7fbd4215f641ed78d382d4712",
@@ -9801,6 +9810,30 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:40542fb2-07f2-446d-b0a4-ed946cf3afa6:finish:1:admit": {
+      "digest": "a4972ead97886f6c6a840f627fe9ebe9b5da35bf3324690ba677f2e66ad2bd94",
+      "issue": 1893,
+      "message": {
+        "kind": "admitted",
+        "issue": 1893,
+        "at": 1797869343797,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "80cc02b92de8e8eb9f649e59fee81bc2395d1262",
+        "phase": "sync",
+        "evidence": {
+          "id": "20261221T145735753-59428d25",
+          "name": "Тесты для задачи #1893 (перед ревью)",
+          "reportPath": "/home/matysh/hp-1812/.git/process-next/runs/20261221T145735753-59428d25/report.json",
+          "materialSha": "30cc0c84a4b8504270031764fb70a92abab8097b",
+          "status": "passed",
+          "finishedAt": "2026-12-21T15:06:59.830Z",
+          "execution": "wsl",
+          "failures": []
+        }
       }
     }
   },
