@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 49755,
-  "nextTicket": 1146,
+  "revision": 49756,
+  "nextTicket": 1147,
   "nextFence": 1146,
   "tasks": {
     "934": {
@@ -8222,6 +8222,20 @@
       "devBuild": {
         "status": "pending"
       }
+    },
+    "1900": {
+      "issue": 1900,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1900-decor-double-click-fixture",
+      "materialSha": "0f6a410283854ae7450371995e8165ea854729da",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1146,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797889033975,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -9169,7 +9183,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1900
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -9199,6 +9215,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:e17c7c67-7809-4afa-9187-317259e7df50": {
+      "digest": "8c0665c4058bf68db9b6f8117a95eaa68913adaaee50252299a154e25779f9db",
+      "issue": 1900,
+      "message": {
+        "kind": "queued",
+        "issue": 1900,
+        "at": 1797889033975,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "0f6a410283854ae7450371995e8165ea854729da"
       }
     }
   },
