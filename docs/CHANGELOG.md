@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Save legacy windows across a continuous wall seam and explain when the opening cannot be attached to a wall. [#1895](https://github.com/Matysh/houseplan-card/issues/1895)
+
 - Ordinary saves drop an obsolete derived wall list at the shared write boundary without changing real walls, undo or old-plan support. [#1863](https://github.com/Matysh/houseplan-card/issues/1863)
 
 - The plan, editors and diagnostics now share how they read older display, Glow and backdrop settings without changing saved plans. [#1862](https://github.com/Matysh/houseplan-card/issues/1862)

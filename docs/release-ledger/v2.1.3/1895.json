@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1895,
+  "baseStable": "v2.1.3",
+  "category": "stable-fix",
+  "rationale": "Repairs window settings saves for legacy openings across a continuous wall seam in stable 2.1.3."
+}

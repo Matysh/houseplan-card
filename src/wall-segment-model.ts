@@ -11,6 +11,7 @@ import {
   canonicalizeConfigGeometryInPlace, canonicalizeLatticeCoordinate, LATTICE_NOISE_STEPS,
 } from './coordinate-canonicalization';
 import { compareCodePoints } from './codepoint-order';
+import { graphOpeningRun, graphOpeningRunCenter, graphOpeningRunTarget } from './graph-opening-run';
 import { transportOpeningOrientations } from './opening-orientation';
 import { jsonValueEqual } from './json-value-equal';
 import { assertFiniteColumnInputs } from './column-input';
@@ -659,6 +660,52 @@ export const resolveRoomOpeningHost = (
     t: Math.max(0, Math.min(1, projectT(centre, host.a, host.b))),
   };
 };
+
+/** Resolve a dialog's wall host against the physical run rather than the
+ * individual graph atom. An existing exact anchor wins when it still fits;
+ * legacy coordinates may recover only one compatible run. */
+export function resolveGraphRoomOpeningHost(
+  opening: OpeningCfg, segments: readonly WallSegmentEntry[],
+): { host: WallOpeningHost; center: readonly [number, number] } | null {
+  const centre: [number, number] = [opening.x, opening.y];
+  const half = opening.length / 2;
+  if (!centre.every(Number.isFinite) || !(half > 0) || !Number.isFinite(half)) return null;
+
+  // Match the server's wall-centre tolerance. A restored anchor must not
+  // relocate an opening to a nearby parallel carrier or clamp it to an end.
+  const centerTolerance = 2e-8;
+  const sameCentre = (point: readonly [number, number]) =>
+    Math.abs(point[0] - centre[0]) <= centerTolerance && Math.abs(point[1] - centre[1]) <= centerTolerance;
+  const fits = (a: [number, number], b: [number, number], point: readonly [number, number]) => {
+    const length = lengthOf(a, b);
+    if (!(length > 0) || !wallAngleMatches(a, b, opening.angle)) return false;
+    const along = projectT([...point], a, b) * length;
+    return along - half >= -EPS && along + half <= length + EPS;
+  };
+  const existing = opening.host?.kind === 'wall' ? opening.host : undefined;
+  const anchor = existing && graphOpeningRun(segments.find(segment => segment.id === existing.id));
+  if (existing && anchor?.kind === 'wall') {
+    const point = graphOpeningRunCenter(anchor, existing);
+    if (point && sameCentre(point) && fits([...anchor.a], [...anchor.b], point))
+      return { host: existing, center: point };
+  }
+
+  const candidates = new Map<string, string>();
+  for (const segment of segments) {
+    const run = graphOpeningRun(segment);
+    if (run?.kind !== 'wall' || !fits([...run.a], [...run.b], centre)
+        || distanceToSegment(centre, [...run.a], [...run.b]) > Math.SQRT2 * centerTolerance) continue;
+    const known = candidates.get(run.key);
+    if (known === undefined || compareCodePoints(segment.id, known) < 0)
+      candidates.set(run.key, segment.id);
+  }
+  if (candidates.size !== 1) return null;
+  const anchorId = candidates.values().next().value;
+  if (anchorId === undefined) return null;
+  const target = graphOpeningRunTarget(segments, anchorId, centre);
+  if (!target || target.host.kind !== 'wall' || !sameCentre(target.normalized)) return null;
+  return { host: { ...target.host, kind: 'wall' }, center: target.normalized };
+}
 
 /** #316 §3.2/§3.3: deterministic migration-time host resolution. Returns null
  * only when the space has no usable carrier at all — the opening then persists

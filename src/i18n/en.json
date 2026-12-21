@@ -390,6 +390,7 @@
   "opening.state_unknown": "unavailable",
   "opening.no_entities": "No sensors bound — a static symbol on the plan.",
   "toast.opening_no_wall": "Click next to a room wall or independent wall",
+  "toast.opening_wall_binding_failed": "Could not attach the opening to a single continuous wall. Try reducing its width or recreate it on a straight wall section.",
   "opening.host_partition": "Independent wall",
   "opening.partition_orphan": "The independent wall for this opening no longer exists",
   "opening.partition_jamb_margin": "Leave at least {distance} between the opening and the end of the wall",

@@ -390,6 +390,7 @@
   "opening.state_unknown": "indisponible",
   "opening.no_entities": "Aucun capteur associé — symbole statique sur le plan.",
   "toast.opening_no_wall": "Cliquez près d’un mur de pièce ou d’un mur indépendant",
+  "toast.opening_wall_binding_failed": "Impossible de rattacher l’ouverture à un seul mur continu. Réduisez sa largeur ou recréez l’ouverture sur une section droite du mur.",
   "opening.host_partition": "Mur indépendant",
   "opening.partition_orphan": "Le mur indépendant de cette ouverture n’existe plus",
   "opening.partition_jamb_margin": "Laissez au moins {distance} entre l’ouverture et l’extrémité du mur",

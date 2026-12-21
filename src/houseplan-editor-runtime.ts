@@ -297,7 +297,7 @@ import {
 import {
   WALL_SEGMENT_MODEL_VERSION,
   commitWallSegmentModel,
-  resolveRoomOpeningHost, WallSegmentModelError,
+  resolveGraphRoomOpeningHost, resolveRoomOpeningHost, WallSegmentModelError,
 } from './wall-segment-model';
 import { zeroWallHasOpening, zeroWallStyleOf } from './zero-walls';
 import { KeyboardNudge } from './editors/keyboard-nudge';
@@ -6958,13 +6958,27 @@ public _saveOpening(): void {
       }
       Object.assign(o, materializePartitionOpening(o, resolution.resolved, NORM_W));
     } else if (Number(this.host._serverCfg?.model_version || 0) >= 9) {
-      const host = previous?.host?.kind === 'wall' && previous.x === o.x && previous.y === o.y
-        ? { ...previous.host } : resolveRoomOpeningHost(o, sp.wall_segments || []);
-      if (!host) {
-        this.host._showToast(this.host._t('toast.opening_no_wall'), 'toast.opening_no_wall');
-        return;
+      const segments = sp.wall_segments || [];
+      if (sp.plan_graph) {
+        // The settings dialog edits the opening in place. For a legacy row
+        // use the saved centre, avoiding a render-coordinate round trip.
+        if (previous) { o.x = previous.x; o.y = previous.y; }
+        const binding = resolveGraphRoomOpeningHost(o, segments);
+        if (!binding) {
+          this.host._showToast(this.host._t('toast.opening_wall_binding_failed'), 'toast.opening_wall_binding_failed');
+          return;
+        }
+        o.host = binding.host;
+        [o.x, o.y] = binding.center;
+      } else {
+        const host = previous?.host?.kind === 'wall' && previous.x === o.x && previous.y === o.y
+          ? { ...previous.host } : resolveRoomOpeningHost(o, segments);
+        if (!host) {
+          this.host._showToast(this.host._t('toast.opening_wall_binding_failed'), 'toast.opening_wall_binding_failed');
+          return;
+        }
+        o.host = host;
       }
-      o.host = host;
     } else {
       delete o.host;
     }

@@ -390,6 +390,7 @@
   "opening.state_unknown": "nicht verfügbar",
   "opening.no_entities": "Keine Sensoren gebunden — ein statisches Symbol auf dem Plan.",
   "toast.opening_no_wall": "Neben eine Raumwand oder eine unabhängige Wand klicken",
+  "toast.opening_wall_binding_failed": "Die Öffnung konnte keiner durchgehenden Wand eindeutig zugeordnet werden. Verringern Sie die Breite oder erstellen Sie die Öffnung auf einem geraden Wandabschnitt neu.",
   "opening.host_partition": "Unabhängige Wand",
   "opening.partition_orphan": "Die unabhängige Wand für diese Öffnung existiert nicht mehr",
   "opening.partition_jamb_margin": "Mindestens {distance} zwischen der Öffnung und dem Wandende lassen",
