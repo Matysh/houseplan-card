@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 49910,
-  "nextTicket": 1149,
+  "revision": 49911,
+  "nextTicket": 1150,
   "nextFence": 1149,
   "tasks": {
     "934": {
@@ -8266,14 +8266,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1901-decor-hit-measurement-cache",
-      "materialSha": "1f67de6d31bdbd6e4e169ebd4b554aa211d5bdc1",
+      "materialSha": "252ce6dbbf8ae3dd142fc5e804d1b67d940ec84b",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1147,
-      "queued": false,
+      "ticket": 1149,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797889466721,
-      "reviewEntry": 1,
+      "readyAt": 1797890449689,
+      "reviewEntry": 2,
       "patchId": "0601d3547c3f6c59ffb5be2a7c0725bb6c602630",
       "changedFiles": [
         "docs/CHANGELOG.md",
@@ -8293,13 +8293,6 @@
         "failures": []
       },
       "reviewRound": 1,
-      "reviewRequest": "review:1901:1:0601d3547c3f6c59ffb5be2a7c0725bb6c602630:0f6a410283854ae7450371995e8165ea854729da",
-      "reviewMaterial": {
-        "materialSha": "1f67de6d31bdbd6e4e169ebd4b554aa211d5bdc1",
-        "expectedBase": "0f6a410283854ae7450371995e8165ea854729da",
-        "patchId": "0601d3547c3f6c59ffb5be2a7c0725bb6c602630"
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1901:1:0601d3547c3f6c59ffb5be2a7c0725bb6c602630:0f6a410283854ae7450371995e8165ea854729da",
         "at": 1797890110846
@@ -9324,7 +9317,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1901
+  ],
   "active": {
     "issue": 1902,
     "worker": "finish",
@@ -9565,6 +9560,29 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:6f906965-9e80-4617-a905-cdcf9a0e5065": {
+      "digest": "ebebaffdbbd9039d82b7b7f041e0f95fdfad818891ed6a5a91f853128c334e92",
+      "issue": 1901,
+      "message": {
+        "kind": "queued",
+        "issue": 1901,
+        "at": 1797890449689,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "252ce6dbbf8ae3dd142fc5e804d1b67d940ec84b",
+        "evidence": {
+          "id": "20261221T214545196-3cc0c742",
+          "name": "Тесты для задачи #1901 (перед ревью)",
+          "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T214545196-3cc0c742/report.json",
+          "materialSha": "1f67de6d31bdbd6e4e169ebd4b554aa211d5bdc1",
+          "status": "passed",
+          "finishedAt": "2026-12-21T21:47:18.125Z",
+          "execution": "wsl",
+          "failures": []
+        }
       }
     }
   },
