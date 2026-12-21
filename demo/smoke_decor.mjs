@@ -455,8 +455,14 @@ const res = await page.evaluate(async () => {
   // Double click in Select is the universal properties gesture for every
   // object, not only text. It must go through the rendered listener so this
   // also pins the event wiring, then persist the common colour/width fields.
-  probe().dispatchEvent(new MouseEvent('dblclick', {
+  // The editor resolves the actual object under the screen-space point, not
+  // merely the element the fixture dispatches to.
+  const lineForDialog = probe();
+  const lineMidpoint = lineForDialog.getPointAtLength(lineForDialog.getTotalLength() / 2)
+    .matrixTransform(lineForDialog.getScreenCTM());
+  lineForDialog.dispatchEvent(new MouseEvent('dblclick', {
     bubbles: true, composed: true, cancelable: true, button: 0,
+    clientX: lineMidpoint.x, clientY: lineMidpoint.y,
   }));
   await c.updateComplete;
   out.doubleClickOpensObjectDialog = c._decorShapeDialog?.id === 'dcprobe'

@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Remove a redundant full render when starting to drag a backdrop image or pressing elsewhere with no overlap chooser to update. [#1899](https://github.com/Matysh/houseplan-card/issues/1899)
+- Make the line-style browser check double-click the rendered line's actual screen position. [#1900](https://github.com/Matysh/houseplan-card/issues/1900)
 
 ## v2.2.0-beta.4 — 2026-12-21
 
