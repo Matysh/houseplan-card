@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49639,
+  "revision": 49640,
   "nextTicket": 1145,
   "nextFence": 1145,
   "tasks": {
@@ -8190,56 +8190,24 @@
     "1898": {
       "issue": 1898,
       "branch": "issue/1898-release-return-8f761b6bec65",
-      "layer": "product",
       "track": "show",
-      "ownerAssigned": false,
-      "syncMode": "merge",
-      "mergeSourceSha": "8f761b6bec65291e5bce4039c5f222f58d8ff6ef",
-      "releaseTag": "v2.2.0-beta.4",
-      "materialSha": "675c750bd453d4b40dc6a1313c70dd0b1b191114",
-      "ownerDecision": null,
-      "ticket": 1144,
-      "queued": false,
-      "status": "S6-in-progress",
-      "readyAt": 1797886100197,
-      "reviewEntry": 1,
-      "patchId": "66069d7ef6b0d2d25f16766a7702eb059e4785da",
-      "review": {
-        "source": "published-release",
-        "sourceSha": "8f761b6bec65291e5bce4039c5f222f58d8ff6ef",
-        "tag": "v2.2.0-beta.4",
-        "verdict": "accepted",
-        "expectedBase": "f625ed4dcb9e904e206d56e2fd4d766191608362",
-        "patchId": "66069d7ef6b0d2d25f16766a7702eb059e4785da",
-        "materialSha": "675c750bd453d4b40dc6a1313c70dd0b1b191114"
+      "layer": "product",
+      "status": "S8-merged",
+      "expectedBase": "f625ed4dcb9e904e206d56e2fd4d766191608362",
+      "mergedSha": "675c750bd453d4b40dc6a1313c70dd0b1b191114",
+      "mergedAt": 1797886130602,
+      "mergedFromStatus": "S6-in-progress",
+      "branchDeleted": true,
+      "removedToRelease": false,
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "changedFiles": [
-        "custom_components/houseplan/const.py",
-        "custom_components/houseplan/core/marker_height.py",
-        "custom_components/houseplan/manifest.json",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/RELEASE-NOTES.md",
-        "package-lock.json",
-        "package.json",
-        "src/editors/properties/editor.ts",
-        "src/editors/properties/patch.ts",
-        "src/houseplan-card.ts",
-        "src/houseplan-editor-runtime.ts",
-        "src/led-strip-editor.ts",
-        "test/geometry-history-refusal.test.mjs",
-        "test/led-strip-editor.test.mjs",
-        "tests_backend/test_marker_height.py"
-      ],
-      "s6": {
-        "id": "20261221T204841973-8ded6d83",
-        "name": "Короткий S6: возврат опубликованного тега · #1898",
-        "reportPath": "/home/sergey/hp-beta220b4-wsl/.git/process-next/runs/20261221T204841973-8ded6d83/report.json",
-        "materialSha": "675c750bd453d4b40dc6a1313c70dd0b1b191114",
-        "status": "passed",
-        "finishedAt": "2026-12-21T20:48:42.955Z",
-        "execution": "wsl",
-        "failures": []
+      "releaseTag": "v2.2.0-beta.4",
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -9189,27 +9157,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1898,
-    "worker": "finish",
-    "token": "1144:release-return-finish:f1887693-8bdc-4d20-81ce-c39587d45523:finish:1:admit",
-    "fence": 1144,
-    "materialSha": "675c750bd453d4b40dc6a1313c70dd0b1b191114",
-    "expectedBase": "f625ed4dcb9e904e206d56e2fd4d766191608362",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797886108937,
-    "expiresAt": 1797889724342,
-    "patchId": "66069d7ef6b0d2d25f16766a7702eb059e4785da"
-  },
+  "active": null,
   "events": {
-    "release-return-finish:f1887693-8bdc-4d20-81ce-c39587d45523:finish:2:synchronized": {
-      "digest": "1c7c10228fb6fe6068af5570d4d1b07955a26b36f62ea13256e595f02d0a16fc",
-      "issue": 1898
-    },
-    "release-return-finish:f1887693-8bdc-4d20-81ce-c39587d45523:finish:3:s6-complete": {
-      "digest": "ff5960aecd278b1e0bf3af1309e0abfe8f1c27a23880c987567b8cf0443098c3",
-      "issue": 1898
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
