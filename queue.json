@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48899,
+  "revision": 48900,
   "nextTicket": 1130,
   "nextFence": 1130,
   "tasks": {
@@ -7238,6 +7238,105 @@
         "at": 1797848818017,
         "runId": null,
         "runAttempt": null
+      },
+      "review": {
+        "version": 1,
+        "issue": 1863,
+        "requestId": "review:1863:2:d5e5cc5c649c2c14c35d532fe6cc40789f04cb16:61c7c40f621182953a08570c633a7c415c7ba58c",
+        "kind": "code",
+        "base": "61c7c40f621182953a08570c633a7c415c7ba58c",
+        "materialSha": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
+        "patchId": "d5e5cc5c649c2c14c35d532fe6cc40789f04cb16",
+        "workflowRunId": 50780255312,
+        "workflowRunAttempt": 1,
+        "materialDigest": "9b5e6152fa37d2b23b47b8b529e84af8716da6edff4750e1f02a7963540fe67f",
+        "verdict": "accepted",
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "Работу можно принять. Изменение узкое и сделано правильно. Устаревший `spaces[].segments` больше не удаляется на месте из живого `_serverCfg` в ранней подготовке редактора. Теперь его убирает единая клиентская граница записи `canonicalizeConfigWrite`: она работает только с исходящей копией и одинакова для писателя редактора, писателя View и standalone. Серверная схема (`vol.Remove`), шаг v1 `derived-segments`, отдельный учёт удаления в Optimize, нормализация колонн, проверка R по #842, CAS и capabilities не изменились. По вызывающим путям (keyboard-nudge, properties, сохранение маркера, копирование пространства, led/vacuum, `_writeConfig` и `_sendConfigCandidate`) я не нашёл сценария, где новое поведение расходилось бы с прежним в части Undo/Redo, отката оптимистичной записи, отказа по R или принятия ACK с телом и без него. Набор S6 на head прошёл. Блокеров нет. Остались небольшие неточности в комментариях и в реестре: «осиротевший» JSDoc от удалённого метода в `houseplan-card.ts` до сих пор числится в реестре как ветка `derived-segments`. Заголовок `geometry-cleanup.ts` описывает full-режим как «standalone utility», хотя production-вызывающих у этого режима нет.",
+          "understanding": "Проблема. Поле `spaces[].segments` удалялось в нескольких местах: в редакторе (`_prepareConfigCandidate` → `_dropLegacySegments` → `normalizeLegacyGeometryInPlace`, на месте в живом `_serverCfg`), в серверной схеме, в миграции v1 и в Optimize с учётом в отчёте. Писатель View (`houseplan-card.ts` `_writeConfig`) поле не удалял и полагался на сервер.\n\nПосле изменения:\n- `normalizeLegacyGeometryInPlace` больше не трогает `segments`. Остались канонизация колонн, а в full-режиме ещё partitions и walls.\n- `canonicalizeConfigWrite` удаляет `segments` из клона `canonicalizeConfigGeometry`, то есть только в исходящем кандидате. Её вызывают оба `_writeConfig` и повторно `_sendConfigCandidate`; функция идемпотентна.\n- В редакторе `_dropLegacySegments` удалён. `_prepareConfigCandidate` сохраняет прежнюю условность: при непустом R только `canonicalizeConfigWrite`, иначе `normalizeLegacyGeometryInPlace(config, true)` + `canonicalizeConfigWrite`.\n- Внутри `_writeConfig` после уже выполненного `findGeometryRemoval` вызывается `_prepareCandidateWithIntactGeometry` без второй синхронной проверки R. На том же объекте без await между вызовами она всегда давала null, так что это эквивалентно.\n\nРазобранные пути:\n- `_writeConfig` редактора: fingerprint живого конфига → кандидат → обновление attempt → `stageConfigCandidate` → `_sendConfigCandidate` → `acceptConfigWrite`;\n- писатель View;\n- `_stageOptimisticConfig`/`beginOptimistic`/`rollbackOptimistic`;\n- вызывающие `_prepareConfigCandidate`: keyboard-nudge:155, properties/editor:140/665/720/748, сохранение маркера:8869, marker-deletion, led-strip, vacuum;\n- копирование пространства (`space-copy-runtime.ts:197-201`);\n- `spacePhysicalGeometryFingerprint` (поле `segments` в нём не участвует);\n- `graph-write-change` (`segments` не читает);\n- Optimize (`plan-optimizer.ts:378`);\n- Python `_scalar_edits_v1`/`needs_canonical_config`;\n- изменения реестра и тестов.",
+          "analysis": [
+            {
+              "topic": "Перенос удаления на исходящую копию и эквивалентность для оптимистичных записей",
+              "assessment": "Решение корректно и проще прежнего: живой `_serverCfg` до CAS больше не теряет поле, это и был риск «мутации авторитетного снимка раньше CAS» из ТЗ. Для оптимистичных путей кандидат уже без `segments`, и он сам становится `_serverCfg`, поэтому `attemptedFingerprint`, `candidateCurrent` и `rollbackOptimistic` сравнивают одинаковые формы. Для пути без attempt (debounce) `stageConfigCandidate` заменяет корень на кандидат, потому что отпечатки различаются. Раньше корень оставался прежним, а изменялся на месте. Это разовая замена только для конфигов, где ещё есть `segments`. Ложного конфликта она не порождает: при прежней мутации на месте `contentFingerprint(cfg) !== baseContent` в сохранении маркера тоже срабатывал.",
+              "evidence": "src/houseplan-editor-runtime.ts:1949-1975, 2006, 8864-8870, 10892-10896; src/config-adoption.ts:201-224, 294-312; src/editors/keyboard-nudge.ts:148-159; src/space-copy-runtime.ts:197-201"
+            },
+            {
+              "topic": "ACK с телом и без тела",
+              "assessment": "Удаление поля из кандидата, а не из ответа сервера, оправдано. При ACK без тела (`{ok, rev}` у no-op или при model<11) принятой формой становится кандидат, и он уже канонический. При ACK с телом и последующей локальной правке `acceptConfigWrite` сохраняет черновик и записывает отпечаток принятого тела. Оба варианта покрыты отдельным тестом. Это ровно тот свидетель, которого просил S4.",
+              "evidence": "test/geometry-cleanup-842.test.mjs: тест «#1863 an ACK without a body…» (циклы laterEdit=false/true); src/config-adoption.ts:212-224"
+            },
+            {
+              "topic": "Сохранённые обязанности #842 и колонны",
+              "assessment": "Канонизация колонн по-прежнему выполняется только при пустом R, отказ и диалог K3 не тронуты. Тест прямо проверяет, что `normalizeLegacyGeometryInPlace(…, true)` больше не удаляет `segments` и что `wall_segments`, `room_drafts[].segments`, partitions, openings и неизвестные поля доходят до исходящего кандидата без изменений.",
+              "evidence": "src/geometry-cleanup.ts:162-189; test/geometry-cleanup-842.test.mjs: тест «#1863 ordinary outbound config discards only the obsolete derived list…»"
+            },
+            {
+              "topic": "Серверная граница, старая вкладка, standalone",
+              "assessment": "Python не менялся. Старая вкладка, которая присылает `segments`, попадает на полный проход схемы через `needs_canonical_config` (`validation`/`config_migrations.py:180`). Новый тест сравнивает старый и текущий запрос через живой HA и общий core, затем проверяет no-op с ответом без тела, отказ по устаревшей ревизии без изменения config и layout и сохранение неизвестного поля. Standalone проверяется с общим Python core, как и было уточнено на S4.",
+              "evidence": "custom_components/houseplan/core/config_migrations.py:84-86, 160-189; tests_backend/test_ha_standalone_core_transport.py: test_retired_derived_segments_in_ordinary_cached_client_write"
+            },
+            {
+              "topic": "Optimize",
+              "assessment": "Учёт удаления в отчёте Optimize сохранён и проверен: при наличии поля сырой вход даёт `changed=true` и `migrated+1`, а граф и `wall_segments` у обоих входов одинаковы. Источник Optimize — живой конфиг, а исходящий очиститель туда не подмешивается, как и требует документ.",
+              "evidence": "src/plan-optimizer.ts:378; test/geometry-cleanup-842.test.mjs: тест «#1863 Optimize still reports the retired field…»"
+            },
+            {
+              "topic": "Реестр и документация",
+              "assessment": "Перевод `derived-segments` в `retired-runtime`, перенос якоря `display-ripple` на `storedDisplayToken` и описание оставшихся границ в CONFIG-COMPATIBILITY.md соответствуют коду и замечаниям S4. Мелкий недочёт: над `_writesPending` в `houseplan-card.ts` остался JSDoc удалённого `_dropLegacySegments`, и реестр по-прежнему держит две его строки как branch-хиты `derived-segments`. Ещё одна неточность — заголовок `geometry-cleanup.ts` называет full-режим «standalone utility», хотя production-вызывающих у него нет (только тесты и `demo/smoke_wall_thickness.mjs`). Кроме того, docstring `normalizeLegacyGeometryInPlace` обещает «exactly the historical result», что после изменения уже неверно.",
+              "evidence": "src/houseplan-card.ts:11499-11503; scripts/config-compatibility-inventory.json:4911-4930; src/geometry-cleanup.ts:21-24, 157-161"
+            }
+          ],
+          "blockers": [],
+          "improvements": [
+            "Удалить осиротевший JSDoc «Room-boundary walls are derived from rooms…» в `src/houseplan-card.ts:11499-11503`: метода, который он описывал, больше нет, и комментарий теперь стоит перед JSDoc `_writesPending`. Заодно убрать две соответствующие branch-записи `derived-segments` из `scripts/config-compatibility-inventory.json` (id 603bbd10…, 62a7fb12…). Тогда реестр не будет ссылаться на комментарий как на рабочую ветку снятого механизма (AC4).",
+            "Уточнить комментарии в `src/geometry-cleanup.ts`. Вместо «The standalone utility's full mode» написать, что full-режим используется только тестами и demo-фикстурами. В docstring `normalizeLegacyGeometryInPlace` (157-161) убрать «exactly the historical result» или пояснить, что исторический результат теперь получается вместе с `canonicalizeConfigWrite`, которая удаляет `segments`."
+          ],
+          "boundaries": "Сборку, тесты и браузерные проверки я не запускал. Опираюсь на квитанцию S6 `20261221T102115830-a194746c` (статус passed, материал 67fb80f7). Первый вход S6 упал на подготовке окружения, а не на тестах, повторный прошёл. Цифры «117 Node / 102 Python» взяты из контекста исполнителя, отдельно я их не проверял. Изучено по исходникам: пути записи редактора и View, адаптер принятия и оптимистичные попытки, вызывающие `_prepareConfigCandidate`, копирование пространства, отпечаток физической геометрии, `graph-write-change`, Python-селекторы миграции. Не разбирал заново серверные обработчики прав и Undo/Redo — этот код не менялся, а их общие сценарии входят в набор S6 (view edit permissions, view recovery и др.). Внешние данные о публикации релизов v1.21.x взяты из реестра."
+        },
+        "usage": {
+          "input_tokens": 44,
+          "cache_creation_input_tokens": 102061,
+          "cache_read_input_tokens": 1534117,
+          "output_tokens": 17110,
+          "output_tokens_details": {
+            "thinking_tokens": 9350
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 102061,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРаботу можно принять. Изменение узкое и сделано правильно. Устаревший `spaces[].segments` больше не удаляется на месте из живого `_serverCfg` в ранней подготовке редактора. Теперь его убирает единая клиентская граница записи `canonicalizeConfigWrite`: она работает только с исходящей копией и одинакова для писателя редактора, писателя View и standalone. Серверная схема (`vol.Remove`), шаг v1 `derived-segments`, отдельный учёт удаления в Optimize, нормализация колонн, проверка R по #842, CAS и capabilities не изменились. По вызывающим путям (keyboard-nudge, properties, сохранение маркера, копирование пространства, led/vacuum, `_writeConfig` и `_sendConfigCandidate`) я не нашёл сценария, где новое поведение расходилось бы с прежним в части Undo/Redo, отката оптимистичной записи, отказа по R или принятия ACK с телом и без него. Набор S6 на head прошёл. Блокеров нет. Остались небольшие неточности в комментариях и в реестре: «осиротевший» JSDoc от удалённого метода в `houseplan-card.ts` до сих пор числится в реестре как ветка `derived-segments`. Заголовок `geometry-cleanup.ts` описывает full-режим как «standalone utility», хотя production-вызывающих у этого режима нет.\n\n## Понимание решения\n\nПроблема. Поле `spaces[].segments` удалялось в нескольких местах: в редакторе (`_prepareConfigCandidate` → `_dropLegacySegments` → `normalizeLegacyGeometryInPlace`, на месте в живом `_serverCfg`), в серверной схеме, в миграции v1 и в Optimize с учётом в отчёте. Писатель View (`houseplan-card.ts` `_writeConfig`) поле не удалял и полагался на сервер.\n\nПосле изменения:\n- `normalizeLegacyGeometryInPlace` больше не трогает `segments`. Остались канонизация колонн, а в full-режиме ещё partitions и walls.\n- `canonicalizeConfigWrite` удаляет `segments` из клона `canonicalizeConfigGeometry`, то есть только в исходящем кандидате. Её вызывают оба `_writeConfig` и повторно `_sendConfigCandidate`; функция идемпотентна.\n- В редакторе `_dropLegacySegments` удалён. `_prepareConfigCandidate` сохраняет прежнюю условность: при непустом R только `canonicalizeConfigWrite`, иначе `normalizeLegacyGeometryInPlace(config, true)` + `canonicalizeConfigWrite`.\n- Внутри `_writeConfig` после уже выполненного `findGeometryRemoval` вызывается `_prepareCandidateWithIntactGeometry` без второй синхронной проверки R. На том же объекте без await между вызовами она всегда давала null, так что это эквивалентно.\n\nРазобранные пути:\n- `_writeConfig` редактора: fingerprint живого конфига → кандидат → обновление attempt → `stageConfigCandidate` → `_sendConfigCandidate` → `acceptConfigWrite`;\n- писатель View;\n- `_stageOptimisticConfig`/`beginOptimistic`/`rollbackOptimistic`;\n- вызывающие `_prepareConfigCandidate`: keyboard-nudge:155, properties/editor:140/665/720/748, сохранение маркера:8869, marker-deletion, led-strip, vacuum;\n- копирование пространства (`space-copy-runtime.ts:197-201`);\n- `spacePhysicalGeometryFingerprint` (поле `segments` в нём не участвует);\n- `graph-write-change` (`segments` не читает);\n- Optimize (`plan-optimizer.ts:378`);\n- Python `_scalar_edits_v1`/`needs_canonical_config`;\n- изменения реестра и тестов.\n\n## Разбор решения\n\n### Перенос удаления на исходящую копию и эквивалентность для оптимистичных записей\n\nРешение корректно и проще прежнего: живой `_serverCfg` до CAS больше не теряет поле, это и был риск «мутации авторитетного снимка раньше CAS» из ТЗ. Для оптимистичных путей кандидат уже без `segments`, и он сам становится `_serverCfg`, поэтому `attemptedFingerprint`, `candidateCurrent` и `rollbackOptimistic` сравнивают одинаковые формы. Для пути без attempt (debounce) `stageConfigCandidate` заменяет корень на кандидат, потому что отпечатки различаются. Раньше корень оставался прежним, а изменялся на месте. Это разовая замена только для конфигов, где ещё есть `segments`. Ложного конфликта она не порождает: при прежней мутации на месте `contentFingerprint(cfg) !== baseContent` в сохранении маркера тоже срабатывал.\n\nОснование: src/houseplan-editor-runtime.ts:1949-1975, 2006, 8864-8870, 10892-10896; src/config-adoption.ts:201-224, 294-312; src/editors/keyboard-nudge.ts:148-159; src/space-copy-runtime.ts:197-201\n\n### ACK с телом и без тела\n\nУдаление поля из кандидата, а не из ответа сервера, оправдано. При ACK без тела (`{ok, rev}` у no-op или при model<11) принятой формой становится кандидат, и он уже канонический. При ACK с телом и последующей локальной правке `acceptConfigWrite` сохраняет черновик и записывает отпечаток принятого тела. Оба варианта покрыты отдельным тестом. Это ровно тот свидетель, которого просил S4.\n\nОснование: test/geometry-cleanup-842.test.mjs: тест «#1863 an ACK without a body…» (циклы laterEdit=false/true); src/config-adoption.ts:212-224\n\n### Сохранённые обязанности #842 и колонны\n\nКанонизация колонн по-прежнему выполняется только при пустом R, отказ и диалог K3 не тронуты. Тест прямо проверяет, что `normalizeLegacyGeometryInPlace(…, true)` больше не удаляет `segments` и что `wall_segments`, `room_drafts[].segments`, partitions, openings и неизвестные поля доходят до исходящего кандидата без изменений.\n\nОснование: src/geometry-cleanup.ts:162-189; test/geometry-cleanup-842.test.mjs: тест «#1863 ordinary outbound config discards only the obsolete derived list…»\n\n### Серверная граница, старая вкладка, standalone\n\nPython не менялся. Старая вкладка, которая присылает `segments`, попадает на полный проход схемы через `needs_canonical_config` (`validation`/`config_migrations.py:180`). Новый тест сравнивает старый и текущий запрос через живой HA и общий core, затем проверяет no-op с ответом без тела, отказ по устаревшей ревизии без изменения config и layout и сохранение неизвестного поля. Standalone проверяется с общим Python core, как и было уточнено на S4.\n\nОснование: custom_components/houseplan/core/config_migrations.py:84-86, 160-189; tests_backend/test_ha_standalone_core_transport.py: test_retired_derived_segments_in_ordinary_cached_client_write\n\n### Optimize\n\nУчёт удаления в отчёте Optimize сохранён и проверен: при наличии поля сырой вход даёт `changed=true` и `migrated+1`, а граф и `wall_segments` у обоих входов одинаковы. Источник Optimize — живой конфиг, а исходящий очиститель туда не подмешивается, как и требует документ.\n\nОснование: src/plan-optimizer.ts:378; test/geometry-cleanup-842.test.mjs: тест «#1863 Optimize still reports the retired field…»\n\n### Реестр и документация\n\nПеревод `derived-segments` в `retired-runtime`, перенос якоря `display-ripple` на `storedDisplayToken` и описание оставшихся границ в CONFIG-COMPATIBILITY.md соответствуют коду и замечаниям S4. Мелкий недочёт: над `_writesPending` в `houseplan-card.ts` остался JSDoc удалённого `_dropLegacySegments`, и реестр по-прежнему держит две его строки как branch-хиты `derived-segments`. Ещё одна неточность — заголовок `geometry-cleanup.ts` называет full-режим «standalone utility», хотя production-вызывающих у него нет (только тесты и `demo/smoke_wall_thickness.mjs`). Кроме того, docstring `normalizeLegacyGeometryInPlace` обещает «exactly the historical result», что после изменения уже неверно.\n\nОснование: src/houseplan-card.ts:11499-11503; scripts/config-compatibility-inventory.json:4911-4930; src/geometry-cleanup.ts:21-24, 157-161\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Удалить осиротевший JSDoc «Room-boundary walls are derived from rooms…» в `src/houseplan-card.ts:11499-11503`: метода, который он описывал, больше нет, и комментарий теперь стоит перед JSDoc `_writesPending`. Заодно убрать две соответствующие branch-записи `derived-segments` из `scripts/config-compatibility-inventory.json` (id 603bbd10…, 62a7fb12…). Тогда реестр не будет ссылаться на комментарий как на рабочую ветку снятого механизма (AC4).\n- Уточнить комментарии в `src/geometry-cleanup.ts`. Вместо «The standalone utility's full mode» написать, что full-режим используется только тестами и demo-фикстурами. В docstring `normalizeLegacyGeometryInPlace` (157-161) убрать «exactly the historical result» или пояснить, что исторический результат теперь получается вместе с `canonicalizeConfigWrite`, которая удаляет `segments`.\n\n## Границы анализа\n\nСборку, тесты и браузерные проверки я не запускал. Опираюсь на квитанцию S6 `20261221T102115830-a194746c` (статус passed, материал 67fb80f7). Первый вход S6 упал на подготовке окружения, а не на тестах, повторный прошёл. Цифры «117 Node / 102 Python» взяты из контекста исполнителя, отдельно я их не проверял. Изучено по исходникам: пути записи редактора и View, адаптер принятия и оптимистичные попытки, вызывающие `_prepareConfigCandidate`, копирование пространства, отпечаток физической геометрии, `graph-write-change`, Python-селекторы миграции. Не разбирал заново серверные обработчики прав и Undo/Redo — этот код не менялся, а их общие сценарии входят в набор S6 (view edit permissions, view recovery и др.). Внешние данные о публикации релизов v1.21.x взяты из реестра.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 61c7c40f621182953a08570c633a7c415c7ba58c → 67fb80f799293e54c7e3ff30f47e1bc516f9c477\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1863, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nВ #1862 общий View уже читает маркеры и Glow без дублирующей интерпретации; исходный конфиг по-прежнему хранится отдельно. Теперь проверяем именно пишущие границы. `_dropLegacySegments` в ранней подготовке редактора удаляет мёртвое поле, но также приводит колонки к канонической форме и условно исключает опасный путь. Последние обязанности не заменяются схемой и сохраняются. Сначала доказываем поведение без Python на автономном хосте и проверяем холодный/кэшированный путь; способность Python удалить поле не доказывает покрытие всех входов. Убрать доказанный повтор, а не объединять команды с разными гарантиями.\n\n### Реализация для S7\n\nУточнения S4: standalone проверяем с общим Python core, а v1.21.1 → v1.21.2 → v1.21.3 — срок замены формы, не новой версии мигратора. Оба клиентских писателя используют canonicalizeConfigWrite. Список убирается только из кандидата, чтобы при ACK без тела, в том числе у no-op или модели ниже 11, не принять обратно лишнее поле. Старая вкладка всё равно защищена Python: наличие selectors отправляет на полный проход, CAS и capabilities не менялись. Убрана только повторная синхронная проверка R внутри уже проверенного текущего dispatch, отдельная ранняя подготовка и финальный барьер сохранены. 117 адресных Node и 102 Python зелёные; есть тесты на ACK с телом и без него, позднюю правку, фиксированную точку Optimize и живой HA/standalone CAS. Закрытые в реестре повторы не являются разрешением удалять входной декодер.\n```\n\n</details>\n",
+        "createdAt": "2026-12-21T10:31:59.710Z",
+        "authorContext": {
+          "status": "provided",
+          "source": {
+            "kind": "issue-body",
+            "issue": 1863,
+            "url": "https://github.com/Matysh/houseplan-card/issues/1863",
+            "heading": "Контекст исполнителя для ревью"
+          },
+          "text": "В #1862 общий View уже читает маркеры и Glow без дублирующей интерпретации; исходный конфиг по-прежнему хранится отдельно. Теперь проверяем именно пишущие границы. `_dropLegacySegments` в ранней подготовке редактора удаляет мёртвое поле, но также приводит колонки к канонической форме и условно исключает опасный путь. Последние обязанности не заменяются схемой и сохраняются. Сначала доказываем поведение без Python на автономном хосте и проверяем холодный/кэшированный путь; способность Python удалить поле не доказывает покрытие всех входов. Убрать доказанный повтор, а не объединять команды с разными гарантиями.\n\n### Реализация для S7\n\nУточнения S4: standalone проверяем с общим Python core, а v1.21.1 → v1.21.2 → v1.21.3 — срок замены формы, не новой версии мигратора. Оба клиентских писателя используют canonicalizeConfigWrite. Список убирается только из кандидата, чтобы при ACK без тела, в том числе у no-op или модели ниже 11, не принять обратно лишнее поле. Старая вкладка всё равно защищена Python: наличие selectors отправляет на полный проход, CAS и capabilities не менялись. Убрана только повторная синхронная проверка R внутри уже проверенного текущего dispatch, отдельная ранняя подготовка и финальный барьер сохранены. 117 адресных Node и 102 Python зелёные; есть тесты на ACK с телом и без него, позднюю правку, фиксированную точку Optimize и живой HA/standalone CAS. Закрытые в реестре повторы не являются разрешением удалять входной декодер."
+        },
+        "artifactId": 17429650326,
+        "runId": 50780255312,
+        "runAttempt": 1,
+        "completedAt": "2026-12-21T10:27:06Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50780255312",
+        "runStatus": "in_progress",
+        "publicationPending": true,
+        "expectedBase": "61c7c40f621182953a08570c633a7c415c7ba58c"
       }
     },
     "1866": {
@@ -9111,9 +9210,9 @@
     "fence": 1129,
     "materialSha": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
     "expectedBase": "61c7c40f621182953a08570c633a7c415c7ba58c",
-    "phase": "review",
+    "phase": "ready-to-merge",
     "admittedAt": 1797848457898,
-    "expiresAt": 1797852388908,
+    "expiresAt": 1797852735876,
     "patchId": "d5e5cc5c649c2c14c35d532fe6cc40789f04cb16",
     "reviewRequest": "review:1863:2:d5e5cc5c649c2c14c35d532fe6cc40789f04cb16:61c7c40f621182953a08570c633a7c415c7ba58c"
   },
@@ -9244,6 +9343,10 @@
     },
     "finish:390cf81d-0fc1-40d0-b32d-796ca3933434:finish:8:review-presentation": {
       "digest": "14ce9884b57e2584978b54b1b8e4471a606c640b166ee39cc55fb5e42f88c5ad",
+      "issue": 1863
+    },
+    "finish:390cf81d-0fc1-40d0-b32d-796ca3933434:finish:8:review-complete": {
+      "digest": "a7f56f4a2dfff8ad3d3808ff9c41c7859ce51ea54788dca81bbd1ada6e5ddc62",
       "issue": 1863
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
