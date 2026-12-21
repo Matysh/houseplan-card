@@ -219,6 +219,10 @@ async def test_retired_derived_segments_in_ordinary_cached_client_write(hass, ha
     assert "segments" not in floor
     assert floor["plan_graph"] == canonical["spaces"][0]["plan_graph"]
     assert floor["future_test_field"] == {"zero": 0, "disabled": False}
+    # A cached request can differ from the accepted document only by this old
+    # list. The successful no-op returns a revision, not a canonical body.
+    noop = await send(client, {**stale_form, "expected_rev": reread["rev"]})
+    assert noop["success"] and noop["result"] == {"ok": True, "rev": reread["rev"]}
     stale_form["config"]["spaces"][0]["title"] = "Must not replace the accepted pair"
     assert (await send(client, stale_form))["error"]["code"] == "conflict"
     assert (await send(client, {"type": "houseplan/config/get"}))["result"]["config"] == reread["config"]

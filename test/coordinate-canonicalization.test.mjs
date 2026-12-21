@@ -230,8 +230,14 @@ test('frontend write paths adopt canonical candidates before persistence (#224)'
   );
   assert.match(source, /enqueueSerializedWrite\(this\._writeChain, async \(\) =>/);
   assert.match(
-    source,
-    /const candidate = this\._prepareConfigCandidate\(this\._serverCfg\);/,
+    editorSource,
+    /const removal = findGeometryRemoval\(this\.host\._serverCfg\);\s*if \(removal\) throw refuseGeometryWrite\(this, removal\);\s*const liveFingerprint = contentFingerprint\(this\.host\._serverCfg\);\s*const candidate = this\._prepareCandidateWithIntactGeometry\(this\.host\._serverCfg\);/,
+    'the serialized editor write rejects unsafe geometry before preparing the current candidate',
+  );
+  assert.match(
+    editorSource,
+    /private _prepareCandidateWithIntactGeometry\(config: ServerConfig\): ServerConfig \{\s*normalizeLegacyGeometryInPlace\(config, true\);\s*return canonicalizeConfigWrite\(config\);/,
+    'the editor uses the same canonical wire format after column preparation',
   );
   assert.match(
     eagerCardSource,
