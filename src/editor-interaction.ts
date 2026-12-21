@@ -170,10 +170,13 @@ export class EditorInteraction {
     const selecting = this.host._mode === 'devices' && !this.host._ledEditor?.tool
       || this.host._mode === 'decor' && this.host._decorTool === 'select'
       || this.host._mode === 'plan' && this.host._tool === 'select';
+    const previousChoice = this.choice;
     this.choice = null;
     if (!stage || !selecting || path.some(node => node.matches(handles))) {
       if (!stage) this.preference = null;
-      this.host.requestUpdate();
+      // Capture runs before the gesture owner. When nothing was visible, an
+      // update here can paint the whole scene before the gesture even begins.
+      if (previousChoice) this.host.requestUpdate();
       return;
     }
     const hits = this.hits(event, path);
@@ -186,7 +189,7 @@ export class EditorInteraction {
     if (this.host._mode === 'plan' && selected && selected !== hits[0] && this.preference) {
       this.runtime.editorAlternatePlanPress(event, selected);
     }
-    this.host.requestUpdate();
+    if (previousChoice || this.choice) this.host.requestUpdate();
   }
 
   hover(event: PointerEvent): void {

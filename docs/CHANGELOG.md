@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Remove a redundant full render when starting to drag a backdrop image or pressing elsewhere with no overlap chooser to update. [#1899](https://github.com/Matysh/houseplan-card/issues/1899)
+
 ## v2.2.0-beta.4 — 2026-12-21
 
 - Save legacy windows across a continuous wall seam and explain when the opening cannot be attached to a wall. [#1895](https://github.com/Matysh/houseplan-card/issues/1895)
