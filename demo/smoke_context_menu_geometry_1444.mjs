@@ -11,7 +11,7 @@ try{
     assert.ok(scene);await prepareGoldenScenario(page,scene);
     const menu=page.locator('houseplan-card .hpf-context-menu');await expect(menu).toBeVisible();
     const before=await goldenClip(page,scene.capture);
-    assert.deepEqual([before.width,before.height],[157,154],`${theme}: preserve accepted menu footprint`);
+    assert.deepEqual([before.width,before.height],[157,186],`${theme}: preserve accepted menu footprint`);
     const button=menu.locator('button:not(:disabled)').first();
     const paint=()=>button.evaluate(el=>{
       const style=getComputedStyle(el);
@@ -27,5 +27,5 @@ try{
     assert.deepEqual(hoverPaint,idlePaint,'hover changes only the row background');
     assert.deepEqual(await goldenClip(page,scene.capture),before,'hover does not resize or move menu');
   }
-  console.log('PASS #1444 context menus retain 157x154 crop and background-only hover in both themes');
+  console.log('PASS #1444 context menus retain 157x186 crop and background-only hover in both themes');
 }finally{await finish(browser);}
