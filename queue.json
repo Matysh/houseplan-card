@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50442,
+  "revision": 50443,
   "nextTicket": 1160,
   "nextFence": 1159,
   "tasks": {
@@ -8466,14 +8466,21 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1911-bounded-stable-goldens",
-      "materialSha": "9675f852768c362eed633e3f2c6b40f9af891558",
+      "materialSha": "38fa8013ae41b32296ec4149b7cea4aca4e54cea",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1158,
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797894968452,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "8d3f5a958528fe6cba882f16eab0d6f19b7c0347",
+      "changedFiles": [
+        "demo/golden/baselines/baselines-index.json",
+        "demo/golden/baselines/hidden-devices-iso-dark.png",
+        "demo/golden/baselines/node-menu-walls-1075.png",
+        "demo/golden/baselines/zigbee-led-iso-dark.png"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -9429,15 +9436,20 @@
     "worker": "github-coordinator",
     "token": "1158:github:50924925747:1:tick:2:admit",
     "fence": 1158,
-    "materialSha": "9675f852768c362eed633e3f2c6b40f9af891558",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "38fa8013ae41b32296ec4149b7cea4aca4e54cea",
+    "expectedBase": "96598c3b2ea2ca0b7a5b835d2f727d8ffdda54d5",
+    "phase": "testing",
     "admittedAt": 1797895599563,
-    "expiresAt": 1797895899563
+    "expiresAt": 1797895972263,
+    "patchId": "8d3f5a958528fe6cba882f16eab0d6f19b7c0347"
   },
   "events": {
     "github:50924925747:1:completions:message:5761a6acdb3bcc41187a7212af5d1f53a51cf1b19afb8a057b7590cf291649ca": {
       "digest": "28625ecd80d3562b0dd4c43c50dbf19fc0e51773dc2a635cfedc24e16152e731",
+      "issue": 1911
+    },
+    "finish:137ea48a-4a33-439f-b109-49a05802968b:finish:2:synchronized": {
+      "digest": "a9d200a0e58b8bba41ed80487b46e14487d557cf63047ddaffd40a719a889fd0",
       "issue": 1911
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
