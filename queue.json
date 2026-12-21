@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49811,
+  "revision": 49812,
   "nextTicket": 1148,
   "nextFence": 1147,
   "tasks": {
@@ -8226,137 +8226,26 @@
     },
     "1900": {
       "issue": 1900,
+      "branch": "codex/1900-decor-double-click-fixture",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1900-decor-double-click-fixture",
-      "materialSha": "0f6a410283854ae7450371995e8165ea854729da",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1146,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797889033975,
-      "reviewEntry": 1,
-      "patchId": "0a97ad89cf09e181865f339527d4a6045da433b2",
-      "changedFiles": [
-        "demo/smoke_decor.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md"
-      ],
-      "s6": {
-        "id": "20261221T213923874-72956912",
-        "name": "Тесты для задачи #1900 (перед ревью)",
-        "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T213923874-72956912/report.json",
-        "materialSha": "0f6a410283854ae7450371995e8165ea854729da",
-        "status": "passed",
-        "finishedAt": "2026-12-21T21:40:43.157Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d",
+      "mergedSha": "0f6a410283854ae7450371995e8165ea854729da",
+      "mergedAt": 1797889520053,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1900:1:0a97ad89cf09e181865f339527d4a6045da433b2:74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d",
-      "reviewMaterial": {
-        "materialSha": "0f6a410283854ae7450371995e8165ea854729da",
-        "expectedBase": "74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d",
-        "patchId": "0a97ad89cf09e181865f339527d4a6045da433b2"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1900:1:0a97ad89cf09e181865f339527d4a6045da433b2:74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d",
-        "eventId": "github:50905699003:1:tick:0:review-retry",
-        "at": 1797889272791,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1900,
-        "requestId": "review:1900:1:0a97ad89cf09e181865f339527d4a6045da433b2:74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d",
-        "kind": "code",
-        "base": "74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d",
-        "materialSha": "0f6a410283854ae7450371995e8165ea854729da",
-        "patchId": "0a97ad89cf09e181865f339527d4a6045da433b2",
-        "workflowRunId": 50905772241,
-        "workflowRunAttempt": 1,
-        "materialDigest": "1532f150e638dcad819f125017693c1db1908601ff7c29075b589dde84dad5f9",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Работу можно принять. Исправление узкое и делает ровно то, что указано в ТЗ. Раньше фикстура `demo/smoke_decor.mjs` отправляла `dblclick` на линию `dcprobe` без координат, то есть в точку (0, 0). После #1893 редактор выбирает объект по экранной точке, поэтому диалог свойств не открывался, и вслед за ним падали 9 зависимых проверок. Теперь событие получает экранную середину реально отрисованной линии, вычисленную через `getPointAtLength` и `getScreenCTM`. Клиент продукта и ожидания сценария не менялись. Набор S6 «Тесты для задачи #1900 (перед ревью)» на материале `0f6a410` прошёл успешно. Блокеров нет.",
-          "understanding": "Проблема. Начиная с #1893, обработчик `_decorShapeDbl` в `src/houseplan-editor-runtime.ts:4843` сам по событию цель не берёт. Он вызывает `interaction.decorOwner(ev, shape.id)` из `src/editor-interaction.ts:158`. Для мыши этот метод ищет объекты в экранной точке события через `decorHits(point(event))`, и только для немышиных указателей использует резервный id. `MouseEvent` без `pointerType` распознаётся как мышь (`mouse`, строка 24), поэтому событие без координат проверяло точку (0, 0). Там линии нет, `decorOwner` возвращал `''`, и диалог не открывался. В результате `doubleClickOpensObjectDialog` и зависящие от него проверки стиля линии, сохранения, Undo/Redo и стирания падали.\n\nПосле исправления фикстура переводит середину линии из пользовательских координат SVG в экранные через `getPointAtLength(total/2).matrixTransform(getScreenCTM())` и передаёт полученную точку в `clientX`/`clientY`. Событие по-прежнему отправляется на отрисованную линию, то есть по-прежнему проверяется связка шаблонного `@dblclick` с обработчиком (`src/houseplan-card.ts:12392`). При этом выбор объекта теперь идёт по реальной точке, как при настоящем клике. Изучены вызывающие пути: шаблон линии в `_renderDecorLayer`, `_decorShapeDbl`, `_openDecorProperties`, `decorOwner` и `mouse`.",
-          "analysis": [
-            {
-              "topic": "Соответствие причине и границам ТЗ",
-              "assessment": "Исправление устраняет установленную причину: событию не хватало экранных координат, а продукт после #1893 их использует. Код продукта и ожидания сценария не тронуты, как и требует ТЗ. Проверка сохраняет смысл: двойной клик проходит через отрисованный обработчик, а цель определяется так же, как при реальном вводе.",
-              "evidence": "diff `demo/smoke_decor.mjs:458-466`; `src/editor-interaction.ts:158-161` (`decorOwner` для мыши берёт цель по точке события); `src/houseplan-editor-runtime.ts:4843-4852`."
-            },
-            {
-              "topic": "Корректность вычисления точки",
-              "assessment": "`probe()` возвращает окрашенную линию `line.dshape[data-id=\"dcprobe\"]:not(.dselecthit)`, которая относится к `SVGGeometryElement`, так что `getTotalLength` и `getPointAtLength` у неё есть. `getScreenCTM` учитывает transform, viewBox и камеру. Тот же приём уже используется в этом файле для проверки пропусков пунктира (строки 506-509), так что подход согласован с остальной фикстурой. Середина линии лучше конца: маркеры выделения у концов перекрывают прокси попадания (комментарий в строках 499-500). На концах точка могла бы попасть в маркер, а на середине такого риска нет.",
-              "evidence": "`demo/smoke_decor.mjs:385`, `:460-462`, `:503-509`."
-            },
-            {
-              "topic": "Доказательство проверки",
-              "assessment": "Само чтение исходников не доказывает, что проверка проходит. В качестве доказательства использован результат S6: набор задачи завершился со статусом passed без ошибок на том же SHA, что и материал ревью. Это согласуется с описанием в ТЗ, где на официальной сборке все проверки проходят при переданной экранной середине.",
-              "evidence": "receipt `20261221T213923874-72956912`, materialSha `0f6a410283854ae7450371995e8165ea854729da`, status passed, failures []."
-            },
-            {
-              "topic": "Записи в CHANGELOG",
-              "assessment": "Изменение касается только тестов, но записи в английском и русском CHANGELOG краткие, точные и согласованы между собой. Это не мешает принятию.",
-              "evidence": "`docs/CHANGELOG.md:6`, `docs/CHANGELOG.ru.md:12`."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сборку, тесты и браузерный smoke я не запускал, так как это правило S7. О прохождении проверок сужу по receipt S6 `20261221T213923874-72956912` (passed, на SHA материала). По исходникам изучены: изменённый блок фикстуры и его окружение (строки 385-530), шаблон линии в `src/houseplan-card.ts:12384-12399`, `_decorShapeDbl` и `_openDecorProperties` в `src/houseplan-editor-runtime.ts`, `decorOwner`, `decorHits` и `mouse` в `src/editor-interaction.ts`. Внутреннюю реализацию `this.decor.at`, то есть сам геометрический hit-test, подробно не разбирал: для этой задачи достаточно того, что тест проходит. Других фикстур, где `dblclick` тоже может отправляться без координат, я не искал: это вне объёма задачи.",
-          "outsideFindings": []
-        },
-        "usage": {
-          "input_tokens": 20,
-          "cache_creation_input_tokens": 23686,
-          "cache_read_input_tokens": 151569,
-          "output_tokens": 4316,
-          "output_tokens_details": {
-            "thinking_tokens": 563
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 23686,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРаботу можно принять. Исправление узкое и делает ровно то, что указано в ТЗ. Раньше фикстура `demo/smoke_decor.mjs` отправляла `dblclick` на линию `dcprobe` без координат, то есть в точку (0, 0). После #1893 редактор выбирает объект по экранной точке, поэтому диалог свойств не открывался, и вслед за ним падали 9 зависимых проверок. Теперь событие получает экранную середину реально отрисованной линии, вычисленную через `getPointAtLength` и `getScreenCTM`. Клиент продукта и ожидания сценария не менялись. Набор S6 «Тесты для задачи #1900 (перед ревью)» на материале `0f6a410` прошёл успешно. Блокеров нет.\n\n## Понимание решения\n\nПроблема. Начиная с #1893, обработчик `_decorShapeDbl` в `src/houseplan-editor-runtime.ts:4843` сам по событию цель не берёт. Он вызывает `interaction.decorOwner(ev, shape.id)` из `src/editor-interaction.ts:158`. Для мыши этот метод ищет объекты в экранной точке события через `decorHits(point(event))`, и только для немышиных указателей использует резервный id. `MouseEvent` без `pointerType` распознаётся как мышь (`mouse`, строка 24), поэтому событие без координат проверяло точку (0, 0). Там линии нет, `decorOwner` возвращал `''`, и диалог не открывался. В результате `doubleClickOpensObjectDialog` и зависящие от него проверки стиля линии, сохранения, Undo/Redo и стирания падали.\n\nПосле исправления фикстура переводит середину линии из пользовательских координат SVG в экранные через `getPointAtLength(total/2).matrixTransform(getScreenCTM())` и передаёт полученную точку в `clientX`/`clientY`. Событие по-прежнему отправляется на отрисованную линию, то есть по-прежнему проверяется связка шаблонного `@dblclick` с обработчиком (`src/houseplan-card.ts:12392`). При этом выбор объекта теперь идёт по реальной точке, как при настоящем клике. Изучены вызывающие пути: шаблон линии в `_renderDecorLayer`, `_decorShapeDbl`, `_openDecorProperties`, `decorOwner` и `mouse`.\n\n## Разбор решения\n\n### Соответствие причине и границам ТЗ\n\nИсправление устраняет установленную причину: событию не хватало экранных координат, а продукт после #1893 их использует. Код продукта и ожидания сценария не тронуты, как и требует ТЗ. Проверка сохраняет смысл: двойной клик проходит через отрисованный обработчик, а цель определяется так же, как при реальном вводе.\n\nОснование: diff `demo/smoke_decor.mjs:458-466`; `src/editor-interaction.ts:158-161` (`decorOwner` для мыши берёт цель по точке события); `src/houseplan-editor-runtime.ts:4843-4852`.\n\n### Корректность вычисления точки\n\n`probe()` возвращает окрашенную линию `line.dshape[data-id=\"dcprobe\"]:not(.dselecthit)`, которая относится к `SVGGeometryElement`, так что `getTotalLength` и `getPointAtLength` у неё есть. `getScreenCTM` учитывает transform, viewBox и камеру. Тот же приём уже используется в этом файле для проверки пропусков пунктира (строки 506-509), так что подход согласован с остальной фикстурой. Середина линии лучше конца: маркеры выделения у концов перекрывают прокси попадания (комментарий в строках 499-500). На концах точка могла бы попасть в маркер, а на середине такого риска нет.\n\nОснование: `demo/smoke_decor.mjs:385`, `:460-462`, `:503-509`.\n\n### Доказательство проверки\n\nСамо чтение исходников не доказывает, что проверка проходит. В качестве доказательства использован результат S6: набор задачи завершился со статусом passed без ошибок на том же SHA, что и материал ревью. Это согласуется с описанием в ТЗ, где на официальной сборке все проверки проходят при переданной экранной середине.\n\nОснование: receipt `20261221T213923874-72956912`, materialSha `0f6a410283854ae7450371995e8165ea854729da`, status passed, failures [].\n\n### Записи в CHANGELOG\n\nИзменение касается только тестов, но записи в английском и русском CHANGELOG краткие, точные и согласованы между собой. Это не мешает принятию.\n\nОснование: `docs/CHANGELOG.md:6`, `docs/CHANGELOG.ru.md:12`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСборку, тесты и браузерный smoke я не запускал, так как это правило S7. О прохождении проверок сужу по receipt S6 `20261221T213923874-72956912` (passed, на SHA материала). По исходникам изучены: изменённый блок фикстуры и его окружение (строки 385-530), шаблон линии в `src/houseplan-card.ts:12384-12399`, `_decorShapeDbl` и `_openDecorProperties` в `src/houseplan-editor-runtime.ts`, `decorOwner`, `decorHits` и `mouse` в `src/editor-interaction.ts`. Внутреннюю реализацию `this.decor.at`, то есть сам геометрический hit-test, подробно не разбирал: для этой задачи достаточно того, что тест проходит. Других фикстур, где `dblclick` тоже может отправляться без координат, я не искал: это вне объёма задачи.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d → 0f6a410283854ae7450371995e8165ea854729da\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-21T21:44:26.748Z",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1900,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1900",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "artifactId": 17483002663,
-        "runId": 50905772241,
-        "runAttempt": 1,
-        "completedAt": "2026-12-21T21:44:32Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50905772241",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1797889515561,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     },
     "1901": {
       "issue": 1901,
@@ -9335,88 +9224,8 @@
   "waiting": [
     1901
   ],
-  "active": {
-    "issue": 1900,
-    "worker": "finish",
-    "token": "1146:finish:e17c7c67-7809-4afa-9187-317259e7df50:finish:1:admit",
-    "fence": 1146,
-    "materialSha": "0f6a410283854ae7450371995e8165ea854729da",
-    "expectedBase": "74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797889038238,
-    "expiresAt": 1797893111813,
-    "patchId": "0a97ad89cf09e181865f339527d4a6045da433b2",
-    "reviewRequest": "review:1900:1:0a97ad89cf09e181865f339527d4a6045da433b2:74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d"
-  },
+  "active": null,
   "events": {
-    "finish:3d4eb237-fcfb-4c48-af45-24e5e807d4bf": {
-      "digest": "78726de60b0e6bbcf47bc6c0424286d18304c8797ba5aaf55603306387f2a605",
-      "issue": 1900
-    },
-    "finish:e17c7c67-7809-4afa-9187-317259e7df50:finish:2:automation-pending": {
-      "digest": "00a1becbd4df16727c99e3b61e6b6ca640a05d2f4b5a12ab5a63be763fbf05d2",
-      "issue": 1900
-    },
-    "finish:569d1c3a-4b84-46f7-8449-b9fb86ed14b1": {
-      "digest": "f2d68b001f89545263be8b6778924fe1baba02b25729d03b99e6565e75aaf64b",
-      "issue": 1900
-    },
-    "finish:e17c7c67-7809-4afa-9187-317259e7df50:finish:3:synchronized": {
-      "digest": "fa9fd1d0113da33d3e6286d629911aa9456936062da2d1b593ba719e856e41b2",
-      "issue": 1900
-    },
-    "finish:ec18c750-7484-4a0b-b7a1-ce83f5a20d85": {
-      "digest": "4020de080669ee9581753d73af04b028ceb3d8910762760782713e3b97ec361a",
-      "issue": 1900
-    },
-    "dev-build:50904575306:1:webhook": {
-      "digest": "f3ad6f16d9f61a6fd81ae3d500a9227249670968fea41fddecd66b4bf5c5aabe",
-      "issue": 1900
-    },
-    "dev-build:50904575306:1:webhook:7f71f50f-3932-4f42-895f-2a7abaa113fe:delivered": {
-      "digest": "91fe360c795b97af3cf44979b3d5e8bf5d3391223d212cf9d2d6999c87dafb92",
-      "issue": 1900
-    },
-    "finish:e17c7c67-7809-4afa-9187-317259e7df50:finish:4:s6-label": {
-      "digest": "736df12af3d69f92bda32a77c62356835355a31bc8310890b46d7fc231dd702b",
-      "issue": 1900
-    },
-    "finish:e17c7c67-7809-4afa-9187-317259e7df50:finish:5:review-requested": {
-      "digest": "6c2b565f1c6d3ba6b93be3f13b6e196a9d60a9ec00ea21747b775fc912432ccd",
-      "issue": 1900
-    },
-    "github:50905699003:1:tick:0:review-retry": {
-      "digest": "8742290b15f3a7bab2a482fd962bf7b869bd1f5a33a6130ab1183f9868334424",
-      "issue": 1900
-    },
-    "github:50905699003:1:completions:message:ef39523c365295a0c7e860c52013a63e9f18b9f0e09858fb21edc89a03677933": {
-      "digest": "59c0a16ae9548ee44f8afe229b7c4d1602df73dbb3c114dc5ab2af1097668049",
-      "issue": 1900
-    },
-    "github:50905699003:1:completions:message:088fdc1741a68193f7f0e9609c6fb731c06abd309cabcb6fcfac3c289ed04241": {
-      "digest": "893ab058294241806b215d2fb12eb8c3d3fd0ffc8b4fdebac44edf597d3b25bd",
-      "issue": 1900
-    },
-    "github:50905699003:1:completions:message:4ab696f2d8b0c096ec519cc0ec7ebd3335c0fa69ae0e79b331d2a4380def4905": {
-      "digest": "fce86ef547783468f3c27d4dd0a3386d08cfc481cfc5037747f01ab9669c0f27",
-      "issue": 1900
-    },
-    "github:50905699003:1:completions:message:67ab0cc27b272956934df5c358693391069c9897d0c6bdf411f2ef8bd1f36635": {
-      "digest": "dfb2f6c33d687e9c9bf89ee429d810204f0c80d5b2c661bece619029afc12f64",
-      "issue": 1900
-    },
-    "finish:e17c7c67-7809-4afa-9187-317259e7df50:finish:8:review-presentation": {
-      "digest": "85e3d6b13d2e898edc59c9c7cd6279cc2d0867aa87ef5814d73cbfa36dcf005d",
-      "issue": 1900
-    },
-    "github:50906406868:1:tick:0:review-complete": {
-      "digest": "39663f27d6211206d888e44cf4249b2ccd70dadc5adf4f77debb8597830e27f5",
-      "issue": 1900
-    },
-    "finish:e17c7c67-7809-4afa-9187-317259e7df50:finish:8:automation-pending": {
-      "digest": "c6f6a9540560dfb42021b083728f4df029c38dd439df81ea3b2bf153901d0cb7",
-      "issue": 1900
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9443,66 +9252,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:e17c7c67-7809-4afa-9187-317259e7df50": {
-      "digest": "8c0665c4058bf68db9b6f8117a95eaa68913adaaee50252299a154e25779f9db",
-      "issue": 1900,
-      "message": {
-        "kind": "queued",
-        "issue": 1900,
-        "at": 1797889033975,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "0f6a410283854ae7450371995e8165ea854729da",
-        "delivered": true
-      }
-    },
-    "finish:e17c7c67-7809-4afa-9187-317259e7df50:finish:1:admit": {
-      "digest": "c908908d6166b87dc409753a367945a43f420e387c0947a3c92b3b1ad2698dff",
-      "issue": 1900,
-      "message": {
-        "kind": "admitted",
-        "issue": 1900,
-        "at": 1797889038238,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "0f6a410283854ae7450371995e8165ea854729da",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:e17c7c67-7809-4afa-9187-317259e7df50:finish:4:s6-complete": {
-      "digest": "1b00a40d63ee487fa6c885bfe328a5c862307e22a8899b32e42142ff3088707c",
-      "issue": 1900,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1900,
-        "at": 1797889244217,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "0f6a410283854ae7450371995e8165ea854729da",
-        "phase": "review",
-        "evidence": {
-          "id": "20261221T213923874-72956912",
-          "name": "Тесты для задачи #1900 (перед ревью)",
-          "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T213923874-72956912/report.json",
-          "materialSha": "0f6a410283854ae7450371995e8165ea854729da",
-          "status": "passed",
-          "finishedAt": "2026-12-21T21:40:43.157Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     },
