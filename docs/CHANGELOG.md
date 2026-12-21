@@ -8,6 +8,7 @@
 - Make the device-copy browser check use the active context menu while the old one animates out. [#1902](https://github.com/Matysh/houseplan-card/issues/1902)
 - Keep the guide and revealed-device drag fixtures clear of overlapping icons. [#1903](https://github.com/Matysh/houseplan-card/issues/1903)
 - Update furniture and inert device landmark witnesses for painted hit targets and tool context menus. [#1904](https://github.com/Matysh/houseplan-card/issues/1904)
+- Keep the shadow shader parity test aligned with the distinct LED and point receiver branches. [#1905](https://github.com/Matysh/houseplan-card/issues/1905)
 
 ## v2.2.0-beta.4 — 2026-12-21
 

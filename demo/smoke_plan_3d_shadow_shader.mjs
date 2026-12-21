@@ -211,7 +211,8 @@ try {
           // Also compare the PBR result to the original unconditional BRDF.
           source = source.replace('if (!solar && dot(geometryNormal,lightDir) <= 0.0) continue;', '')
             .replace('if (visible == 0.0) continue;', '');
-          const begin = source.indexOf('      if (!solar) {', source.indexOf('      vec4 maskData;'));
+          // Point masks do not apply to solar or depth-mapped LED paths.
+          const begin = source.indexOf('      if (!solar && !stripDepth) {', source.indexOf('      vec4 maskData = hpData(index+7);'));
           const end = source.indexOf('      vec4 optical =', begin);
           const opticalEnd = source.indexOf('      if (solar) {', end);
           if (begin < 0 || end < 0 || opticalEnd < 0 || !source.slice(begin,end).includes('texture2D(uHpMasks,maskUv)'))
