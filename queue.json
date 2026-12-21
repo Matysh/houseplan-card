@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49118,
+  "revision": 49119,
   "nextTicket": 1135,
   "nextFence": 1134,
   "tasks": {
@@ -8270,7 +8270,7 @@
         "execution": "wsl",
         "failures": []
       },
-      "reviewRound": 1,
+      "reviewRound": 2,
       "notice": {
         "key": "1:review-findings",
         "reason": "review-findings",
@@ -8286,6 +8286,12 @@
           "runAttempt": 1
         },
         "transitionConfirmed": true
+      },
+      "reviewRequest": "review:1893:2:f0062627241844a67b7deff6ae698846abdc089c:67fb80f799293e54c7e3ff30f47e1bc516f9c477",
+      "reviewMaterial": {
+        "materialSha": "80cc02b92de8e8eb9f649e59fee81bc2395d1262",
+        "expectedBase": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
+        "patchId": "f0062627241844a67b7deff6ae698846abdc089c"
       }
     },
     "1895": {
@@ -9268,6 +9274,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "code:1893:review:1893:2:f0062627241844a67b7deff6ae698846abdc089c:67fb80f799293e54c7e3ff30f47e1bc516f9c477": {
+      "issue": 1893,
+      "kind": "code",
+      "requestId": "review:1893:2:f0062627241844a67b7deff6ae698846abdc089c:67fb80f799293e54c7e3ff30f47e1bc516f9c477",
+      "materialSha": "80cc02b92de8e8eb9f649e59fee81bc2395d1262",
+      "expectedBase": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
+      "patchId": "f0062627241844a67b7deff6ae698846abdc089c",
+      "status": "pending",
+      "presentation": {
+        "round": 2,
+        "occurredAt": "2026-12-21T16:09:38.946Z"
+      }
     }
   },
   "waiting": [
@@ -9283,7 +9302,8 @@
     "phase": "review",
     "admittedAt": 1797869343797,
     "expiresAt": 1797872961159,
-    "patchId": "f0062627241844a67b7deff6ae698846abdc089c"
+    "patchId": "f0062627241844a67b7deff6ae698846abdc089c",
+    "reviewRequest": "review:1893:2:f0062627241844a67b7deff6ae698846abdc089c:67fb80f799293e54c7e3ff30f47e1bc516f9c477"
   },
   "events": {
     "finish:8696b6f9-d710-4b96-9042-e4dfb73eb771:finish:2:synchronized": {
@@ -9544,6 +9564,10 @@
     },
     "finish:40542fb2-07f2-446d-b0a4-ed946cf3afa6:finish:3:s6-label": {
       "digest": "1b4295d667b98ac204f7f03c3b93d3c4a29cd937a6d2c39cfcca88d3da98b752",
+      "issue": 1893
+    },
+    "finish:40542fb2-07f2-446d-b0a4-ed946cf3afa6:finish:4:review-requested": {
+      "digest": "c8477d21b704b67472cdeaaa8f9dec1dedb4f632ed7a2fbc125e8ed1edbce068",
       "issue": 1893
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
