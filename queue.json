@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48739,
+  "revision": 48740,
   "nextTicket": 1128,
   "nextFence": 1128,
   "tasks": {
@@ -7145,7 +7145,7 @@
       "ownerDecision": null,
       "ticket": 1127,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797845951608,
       "reviewEntry": 2,
       "patchId": "01364e8e979301c6c03c8e300213a73b80299be0",
@@ -7181,6 +7181,16 @@
         "entry": 1,
         "detail": "Поведение: test/mutation-gate.test.mjs: failed",
         "eventId": "finish:83fce7d9-5064-4e99-8417-46bd9b0a91cc:finish:4:return:return:1862"
+      },
+      "s6": {
+        "id": "20261221T093935901-233f2e5d",
+        "name": "Тесты для задачи #1862 (перед ревью)",
+        "reportPath": "/home/sergey/hp-1862-compat-read/.git/process-next/runs/20261221T093935901-233f2e5d/report.json",
+        "materialSha": "61c7c40f621182953a08570c633a7c415c7ba58c",
+        "status": "passed",
+        "finishedAt": "2026-12-21T09:42:19.263Z",
+        "execution": "wsl",
+        "failures": []
       }
     },
     "1866": {
@@ -9040,9 +9050,9 @@
     "fence": 1127,
     "materialSha": "61c7c40f621182953a08570c633a7c415c7ba58c",
     "expectedBase": "a073adc32d2db863b940594cd04154aff4e47f66",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797845956543,
-    "expiresAt": 1797846417312,
+    "expiresAt": 1797849740318,
     "patchId": "01364e8e979301c6c03c8e300213a73b80299be0"
   },
   "events": {
@@ -9211,6 +9221,35 @@
         "layer": "product",
         "materialSha": "61c7c40f621182953a08570c633a7c415c7ba58c",
         "phase": "sync"
+      }
+    },
+    "finish:eed25350-f8a3-4c67-a903-a677779a968a:finish:3:s6-complete": {
+      "digest": "61e029d0640319ce6e5f76b82b83f464563b5d6c75313fd0832e0f914bca63a6",
+      "issue": 1862,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1862,
+        "at": 1797846140318,
+        "entry": 2,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "61c7c40f621182953a08570c633a7c415c7ba58c",
+        "phase": "review",
+        "evidence": {
+          "id": "20261221T093935901-233f2e5d",
+          "name": "Тесты для задачи #1862 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1862-compat-read/.git/process-next/runs/20261221T093935901-233f2e5d/report.json",
+          "materialSha": "61c7c40f621182953a08570c633a7c415c7ba58c",
+          "status": "passed",
+          "finishedAt": "2026-12-21T09:42:19.263Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "На актуальном dev после v2.2.0-beta.3 последняя стабильная публикация — v2.1.3. Простые старые токены из каталога #1015 имеют давние stable-якоря; у новых физических форм и миграции #1861 другая история. View использует проекцию для геометрии, но рабочие устройства приходят из отдельного реестра, а редактор и часть диагностик пользуются авторитетным снимком. Поэтому проверяем реальные входы каждого читателя. Исторический segments не часть рендера; отдельное удаление из write-prepare относится к #1863, а учёт в Optimize остаётся.\n\n### Реализация для S7\n\nКоммит 0901765526f: нейтральные поверхности не декодируют ripple; проекция и рабочие читатели используют общие селекторы настроек пылесоса, Glow и масштаба подложки. Скан #1015 показывает 945 классифицированных мест, в адресном локальном наборе прошли 145 тестов. В первую очередь сверить неизвестные токены, явный false, наследование, отсутствие изменений в сохранении и сохранение разных границ масштаба для отрисовки и черновика редактора. #1863, оптимизация и эталоны не затронуты.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
