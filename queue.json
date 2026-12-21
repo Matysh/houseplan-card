@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 50423,
-  "nextTicket": 1159,
+  "revision": 50424,
+  "nextTicket": 1160,
   "nextFence": 1159,
   "tasks": {
     "934": {
@@ -8396,6 +8396,20 @@
         "status": "pending"
       }
     },
+    "1908": {
+      "issue": 1908,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1908-led-properties-layout-reference",
+      "materialSha": "d056cf31985a99d54fbf91b9818e8a5ea34384d4",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1159,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797895630719,
+      "reviewEntry": 1
+    },
     "1909": {
       "issue": 1909,
       "branch": "codex/1909-zigbee-led-spatial-anchor",
@@ -9408,7 +9422,9 @@
       "runId": 50924305427
     }
   },
-  "waiting": [],
+  "waiting": [
+    1908
+  ],
   "active": {
     "issue": 1911,
     "worker": "github-coordinator",
@@ -9481,6 +9497,19 @@
         "materialSha": "9675f852768c362eed633e3f2c6b40f9af891558",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:3157b675-97d8-4e23-8625-65af42d02975": {
+      "digest": "c5ec13854bf3d35b1ef30968c77fa2f3e792798826b2bb7e9ae1abe971112f00",
+      "issue": 1908,
+      "message": {
+        "kind": "queued",
+        "issue": 1908,
+        "at": 1797895630719,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "d056cf31985a99d54fbf91b9818e8a5ea34384d4"
       }
     }
   },
