@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 50541,
-  "nextTicket": 1160,
+  "revision": 50542,
+  "nextTicket": 1161,
   "nextFence": 1160,
   "tasks": {
     "934": {
@@ -8471,6 +8471,20 @@
         "sourceSha": "436ef3960ea3674fd91c78a0037529c7878c8710"
       }
     },
+    "1910": {
+      "issue": 1910,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1910-decor-golden-pointer",
+      "materialSha": "99c1c94621bf12097a3154f675d5163342702a0d",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1160,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797896666683,
+      "reviewEntry": 1
+    },
     "1911": {
       "issue": 1911,
       "branch": "codex/1911-bounded-stable-goldens",
@@ -9468,7 +9482,9 @@
       "runId": 50927204002
     }
   },
-  "waiting": [],
+  "waiting": [
+    1910
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -9498,6 +9514,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:7cd6acad-74c8-4089-ae8b-086660a1d756": {
+      "digest": "2bbb0d37b4ef3317b9d85cdf6dfbdea02a2969a2e91ee14b37a973e6e6114db5",
+      "issue": 1910,
+      "message": {
+        "kind": "queued",
+        "issue": 1910,
+        "at": 1797896666683,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "99c1c94621bf12097a3154f675d5163342702a0d"
       }
     }
   },
