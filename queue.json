@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49915,
+  "revision": 49916,
   "nextTicket": 1150,
   "nextFence": 1149,
   "tasks": {
@@ -9458,7 +9458,8 @@
           "finishedAt": "2026-12-21T21:47:18.125Z",
           "execution": "wsl",
           "failures": []
-        }
+        },
+        "delivered": true
       }
     }
   },
