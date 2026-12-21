@@ -550,6 +550,18 @@ export class LedStripEditor {
     }
   }
 
+  /** Both property surfaces record the same strip-scoped command. */
+  async editNodeHeight(spaceId: string, stripId: string, index: number, height: number | undefined,
+    lane: 'properties' | 'standalone' = 'standalone'): Promise<boolean> {
+    const name = this.t('led.history_shape');
+    const next = (strip: LedStripModel | null) => strip ? setLedNodeHeight(strip,index,height) : null;
+    if (!stripsOf(this.host._serverCfg, spaceId).some(strip => strip.id === stripId && strip.points[index]))
+      return false;
+    // Wide properties already owns the visual command lane; enqueueing again deadlocks its draft.
+    return lane === 'properties' ? this.writeNow(name,spaceId,stripId,next)
+      : this.write(name,spaceId,stripId,next);
+  }
+
   /**
    * Undo/Redo of an LED command: restore only this strip's record, and only
    * while the current record is still the one the command left — a newer
@@ -790,8 +802,7 @@ export class LedStripEditor {
           this.heightInvalid = input.validity.badInput || !next.ok;
           this.host.requestUpdate();
           if (!next.ok || input.validity.badInput) return;
-          void this.write(this.t('led.history_shape'),this.host._space,selected.id,strip =>
-            strip ? setLedNodeHeight(strip,i,next.value) : null);
+          void this.editNodeHeight(this.host._space,selected.id,i,next.value);
         }}>${unitInput({id:'led-small-height',fieldId:'led-small-height',
           value:sceneHeightText(selected.heights_cm?.[i]??undefined,imperial),
           unit:imperial?'in':'cm',min:imperial?-600/2.54:-600,max:imperial?max/2.54:max,

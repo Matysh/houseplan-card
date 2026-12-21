@@ -641,6 +641,12 @@ export class PropertiesEditor {
       return failure('opening_sections_dont_fit');
     }
     if (target.kind === 'device') return this.commitDevice(identity, target.value, target.marker, field, value, current);
+    if (target.kind === 'led' && field.startsWith('led_height_')) {
+      if (value !== undefined && (typeof value !== 'number' || !Number.isFinite(value))) return failure('invalid_number');
+      const saved = await host._ledEditor?.editNodeHeight(identity.spaceId,target.value.id,
+        Number(field.slice('led_height_'.length)),value as number | undefined,'properties');
+      return saved ? ok : failure('save_error');
+    }
     const previous: ServerConfig = structuredClone(host._serverCfg!);
     const previousStyle = { ...host._decorStyle };
     const snapshot = this.runtime._geometrySnapshot(identity.spaceId);
