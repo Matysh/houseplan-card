@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2715,
+  "revision": 2716,
   "active": "beta220b4-20261221",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -797684,14 +797684,14 @@
       "kind": "beta",
       "branch": "release/2.2.0-beta.4",
       "sourceSha": "f625ed4dcb9e904e206d56e2fd4d766191608362",
-      "sha": "e42e9ee8d783847ac93108b8ec4a42cfd4ed56f2",
+      "sha": "8f761b6bec65291e5bce4039c5f222f58d8ff6ef",
       "runner": null,
       "running": null,
       "status": "prepared",
       "membership": {
         "schema": 1,
         "tag": null,
-        "candidate": "e42e9ee8d783847ac93108b8ec4a42cfd4ed56f2",
+        "candidate": "8f761b6bec65291e5bce4039c5f222f58d8ff6ef",
         "base": "c2c5542ada1de9ed2399acaf60001211bcfd0086",
         "issues": [
           {
@@ -798304,6 +798304,12 @@
         {
           "from": "014c6b4165345fe254e65fd071dd8ba09edcfc34",
           "to": "e42e9ee8d783847ac93108b8ec4a42cfd4ed56f2",
+          "syncMode": "merge",
+          "status": "pending"
+        },
+        {
+          "from": "e42e9ee8d783847ac93108b8ec4a42cfd4ed56f2",
+          "to": "8f761b6bec65291e5bce4039c5f222f58d8ff6ef",
           "syncMode": "merge",
           "status": "pending"
         }
@@ -806289,7 +806295,8 @@
     "ship-review:prepare:aeaa5f8a-b90a-4cb4-b371-e279e1c3e454": "743214b4a271991a29ceea932ea8a7242e340a7cbb0f8a69f8ae7b59b6e6d28c",
     "ship-review:result:d8a31342-e2b2-4b39-8b94-2fca67bbb50c": "8a9400906bf63d0340f04f6f2d1ab981f3da692543ed79f67bb779a0f6856424",
     "beta220b4-20261221:fix:014c6b4165345fe254e65fd071dd8ba09edcfc34": "517011d40686f270135b62659f218263b30b6a27e7e5e0a70a4f3be8a63cea5b",
-    "beta220b4-20261221:fix:e42e9ee8d783847ac93108b8ec4a42cfd4ed56f2": "d9e16788490e4594e511ec9bb2b59c56976add7832ede1f3b6af72afb02a54e4"
+    "beta220b4-20261221:fix:e42e9ee8d783847ac93108b8ec4a42cfd4ed56f2": "d9e16788490e4594e511ec9bb2b59c56976add7832ede1f3b6af72afb02a54e4",
+    "beta220b4-20261221:fix:8f761b6bec65291e5bce4039c5f222f58d8ff6ef": "e2685685c39e9e71597804740bdbd5e29a882bc6818f962b0967f3853cf82b88"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
