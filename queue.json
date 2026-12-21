@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 50261,
-  "nextTicket": 1156,
+  "revision": 50262,
+  "nextTicket": 1157,
   "nextFence": 1156,
   "tasks": {
     "934": {
@@ -8424,14 +8424,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1909-zigbee-led-spatial-anchor",
-      "materialSha": "690a84d3609d21236f8f53b9aba5be71ba86882e",
+      "materialSha": "fd8f4e1b5c494e7f83ab81860703a431e13ad92d",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1154,
-      "queued": false,
+      "ticket": 1156,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797893626031,
-      "reviewEntry": 1,
+      "readyAt": 1797894352199,
+      "reviewEntry": 2,
       "patchId": "837239d3480f9b18695cc66095873c33f7f0ba98",
       "changedFiles": [
         "demo/smoke_zigbee_3d_rotation.mjs",
@@ -8442,7 +8442,6 @@
         "src/plan-3d-host.ts",
         "src/plan-3d-world.ts"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -9413,7 +9412,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1909
+  ],
   "active": {
     "issue": 1906,
     "worker": "finish",
@@ -9630,6 +9631,19 @@
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
         "transitionConfirmed": true
+      }
+    },
+    "finish:a5a57d0c-09e5-4fed-ac97-081ed0673c54": {
+      "digest": "4fc14621d101c4e2169a73cfd3a9e8847cc0415a267dc315f539556891be7976",
+      "issue": 1909,
+      "message": {
+        "kind": "queued",
+        "issue": 1909,
+        "at": 1797894352199,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "fd8f4e1b5c494e7f83ab81860703a431e13ad92d"
       }
     }
   },
