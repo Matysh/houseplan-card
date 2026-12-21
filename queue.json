@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48850,
+  "revision": 48851,
   "nextTicket": 1130,
   "nextFence": 1130,
   "tasks": {
@@ -7182,7 +7182,7 @@
       "ownerDecision": null,
       "ticket": 1129,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797848453307,
       "reviewEntry": 2,
       "patchId": "d5e5cc5c649c2c14c35d532fe6cc40789f04cb16",
@@ -7214,6 +7214,16 @@
         "entry": 1,
         "detail": "Сборка и типы продукта: cancelled; Подготовка карточки для браузера: Подготовка не завершена успешно; Открытие сохранённого плана в View: Подготовка не завершена успешно; Поведение: process-next/test/s6-budget.test.mjs: Подготовка не завершена успешно; Поведение: test/bundle-assets.test.mjs: Подготовка не завершена успешно; Поведение: test/data-hp-contract.test.mjs: cancelled; Поведение: test/editor-dialog-modules.test.mjs: Подготовка не завершена успешно; Поведение: test/editor-runtime-loader.test.mjs: Подготовка не завершена успешно; Поведение: test/furniture-stroke-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/furniture-transform-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/geometry-cleanup-842.test.mjs: Подготовка не завершена успешно; Поведение: test/geometry-history-refusal.test.mjs: Подготовка не завершена успешно; Поведение: test/graph-authority-adoption.test.mjs: Подготовка не завершена успешно; Поведение: test/isometric-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/mutation-gate.test.mjs: Подготовка не завершена успешно; Поведение: test/smoke-exception-guard.test.mjs: Подготовка не завершена успешно; Поведение: test/smoke-harness-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/unified-wall-tool-source.test.mjs: Подготовка не завершена успешно; Поведение: test/version-recovery-card-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/write-authority-snapshot.test.mjs: Подготовка не завершена успешно; Backend: tests_backend/test_backend_quality.py: Подготовка не завершена успешно; Backend: tests_backend/test_ha_config_set_scoped.py: Подготовка не завершена успешно; Backend: tests_backend/test_ha_standalone_core_transport.py: Подготовка не завершена успешно; Браузер: device save placement: Подготовка не завершена успешно; Браузер: floor geometry cache: Подготовка не завершена успешно; Браузер: lazy editor chunk: Подготовка не завершена успешно; Браузер: legacy coordinates readonly: Подготовка не завершена успешно; Браузер: opening drag: Подготовка не завершена успешно; Браузер: readonly cold start: Подготовка не завершена успешно; Браузер: standalone entry: Подготовка не завершена успешно; Браузер: view edit permissions: Подготовка не завершена успешно; Браузер: view recovery: Подготовка не завершена успешно; Браузер: wall thickness: Подготовка не завершена успешно",
         "eventId": "finish:0bbabddd-1b81-456f-ba70-720be68051ec:finish:4:return:return:1863"
+      },
+      "s6": {
+        "id": "20261221T102115830-a194746c",
+        "name": "Тесты для задачи #1863 (перед ревью)",
+        "reportPath": "/home/sergey/hp-1863-write-cleanup/.git/process-next/runs/20261221T102115830-a194746c/report.json",
+        "materialSha": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
+        "status": "passed",
+        "finishedAt": "2026-12-21T10:26:27.420Z",
+        "execution": "wsl",
+        "failures": []
       }
     },
     "1866": {
@@ -9073,9 +9083,9 @@
     "fence": 1129,
     "materialSha": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
     "expectedBase": "61c7c40f621182953a08570c633a7c415c7ba58c",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797848457898,
-    "expiresAt": 1797849041871,
+    "expiresAt": 1797852388908,
     "patchId": "d5e5cc5c649c2c14c35d532fe6cc40789f04cb16"
   },
   "events": {
@@ -9264,6 +9274,35 @@
         "layer": "product",
         "materialSha": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
         "phase": "sync"
+      }
+    },
+    "finish:390cf81d-0fc1-40d0-b32d-796ca3933434:finish:3:s6-complete": {
+      "digest": "59f676d55eb1a6bba1dd8531563ea21a1da9da26fcb0bd30c77e82d636eba5d7",
+      "issue": 1863,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1863,
+        "at": 1797848788908,
+        "entry": 2,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
+        "phase": "review",
+        "evidence": {
+          "id": "20261221T102115830-a194746c",
+          "name": "Тесты для задачи #1863 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1863-write-cleanup/.git/process-next/runs/20261221T102115830-a194746c/report.json",
+          "materialSha": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
+          "status": "passed",
+          "finishedAt": "2026-12-21T10:26:27.420Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "В #1862 общий View уже читает маркеры и Glow без дублирующей интерпретации; исходный конфиг по-прежнему хранится отдельно. Теперь проверяем именно пишущие границы. `_dropLegacySegments` в ранней подготовке редактора удаляет мёртвое поле, но также приводит колонки к канонической форме и условно исключает опасный путь. Последние обязанности не заменяются схемой и сохраняются. Сначала доказываем поведение без Python на автономном хосте и проверяем холодный/кэшированный путь; способность Python удалить поле не доказывает покрытие всех входов. Убрать доказанный повтор, а не объединять команды с разными гарантиями.\n\n### Реализация для S7\n\nУточнения S4: standalone проверяем с общим Python core, а v1.21.1 → v1.21.2 → v1.21.3 — срок замены формы, не новой версии мигратора. Оба клиентских писателя используют canonicalizeConfigWrite. Список убирается только из кандидата, чтобы при ACK без тела, в том числе у no-op или модели ниже 11, не принять обратно лишнее поле. Старая вкладка всё равно защищена Python: наличие selectors отправляет на полный проход, CAS и capabilities не менялись. Убрана только повторная синхронная проверка R внутри уже проверенного текущего dispatch, отдельная ранняя подготовка и финальный барьер сохранены. 117 адресных Node и 102 Python зелёные; есть тесты на ACK с телом и без него, позднюю правку, фиксированную точку Optimize и живой HA/standalone CAS. Закрытые в реестре повторы не являются разрешением удалять входной декодер.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
