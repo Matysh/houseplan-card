@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49953,
+  "revision": 49954,
   "nextTicket": 1151,
   "nextFence": 1150,
   "tasks": {
@@ -8276,7 +8276,7 @@
       "ownerDecision": null,
       "ticket": 1149,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797890449689,
       "reviewEntry": 2,
       "patchId": "0bb03d6a87d038e020afb5c9eaee119c590096e9",
@@ -8289,20 +8289,16 @@
         "src/decor-hit-index.ts"
       ],
       "s6": {
-        "id": "20261221T214545196-3cc0c742",
+        "id": "20261221T220618739-b037e01c",
         "name": "Тесты для задачи #1901 (перед ревью)",
-        "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T214545196-3cc0c742/report.json",
-        "materialSha": "1f67de6d31bdbd6e4e169ebd4b554aa211d5bdc1",
+        "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T220618739-b037e01c/report.json",
+        "materialSha": "210a44c881a973e83dd5c1df7bfccff4750e45b2",
         "status": "passed",
-        "finishedAt": "2026-12-21T21:47:18.125Z",
+        "finishedAt": "2026-12-21T22:07:58.329Z",
         "execution": "wsl",
         "failures": []
       },
       "reviewRound": 1,
-      "reviewCorrection": {
-        "requestId": "review:1901:1:0601d3547c3f6c59ffb5be2a7c0725bb6c602630:0f6a410283854ae7450371995e8165ea854729da",
-        "at": 1797890110846
-      },
       "notice": {
         "key": "1:review-findings",
         "reason": "review-findings",
@@ -9326,9 +9322,9 @@
     "fence": 1149,
     "materialSha": "210a44c881a973e83dd5c1df7bfccff4750e45b2",
     "expectedBase": "83724b7b5b82eab40f3eb530969e34dfaf381b17",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797890669570,
-    "expiresAt": 1797891122254,
+    "expiresAt": 1797894479641,
     "patchId": "0bb03d6a87d038e020afb5c9eaee119c590096e9"
   },
   "events": {
@@ -9545,6 +9541,35 @@
           "failures": []
         },
         "delivered": true
+      }
+    },
+    "finish:cda385b8-ea39-4487-beb4-8ee14237350a:finish:2:s6-complete": {
+      "digest": "25292b26d1eb4d695c02675002d8016ae38aa2e44e144bb005e7705a3c5a080e",
+      "issue": 1901,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1901,
+        "at": 1797890879641,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "210a44c881a973e83dd5c1df7bfccff4750e45b2",
+        "phase": "review",
+        "evidence": {
+          "id": "20261221T220618739-b037e01c",
+          "name": "Тесты для задачи #1901 (перед ревью)",
+          "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T220618739-b037e01c/report.json",
+          "materialSha": "210a44c881a973e83dd5c1df7bfccff4750e45b2",
+          "status": "passed",
+          "finishedAt": "2026-12-21T22:07:58.329Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": true,
+        "reviewChanges": "",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
