@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48994,
+  "revision": 48995,
   "nextTicket": 1131,
   "nextFence": 1131,
   "tasks": {
@@ -8186,10 +8186,7 @@
         "at": 1797865673547,
         "runId": null,
         "runAttempt": null
-      },
-      "automationError": "automation-error",
-      "automationSince": 1797865741295,
-      "automationDetail": "fetch failed"
+      }
     }
   },
   "ownerDecisions": {},
@@ -9160,7 +9157,7 @@
     "expectedBase": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
     "phase": "review",
     "admittedAt": 1797865627659,
-    "expiresAt": 1797869243611,
+    "expiresAt": 1797869364502,
     "patchId": "ad8ff62768dbb396e50f947a17af03a38457a566",
     "reviewRequest": "review:1893:1:ad8ff62768dbb396e50f947a17af03a38457a566:67fb80f799293e54c7e3ff30f47e1bc516f9c477"
   },
@@ -9199,6 +9196,10 @@
     },
     "finish:8696b6f9-d710-4b96-9042-e4dfb73eb771:finish:5:automation-pending": {
       "digest": "a98b7d8827b7d43c27041b70a735f751bd6809d8612ee921d525b75d41265917",
+      "issue": 1893
+    },
+    "github:50830000071:1:tick:0:heartbeat": {
+      "digest": "55205321041f5344a82762f671e9d67ca1091d8b683b712c69bde2a66dfe1a9b",
       "issue": 1893
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
