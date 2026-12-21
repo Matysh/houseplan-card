@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 50316,
-  "nextTicket": 1157,
+  "revision": 50317,
+  "nextTicket": 1158,
   "nextFence": 1157,
   "tasks": {
     "934": {
@@ -8411,6 +8411,20 @@
         "status": "pending"
       }
     },
+    "1907": {
+      "issue": 1907,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1907-decor-menu-selection-witnesses",
+      "materialSha": "67ae0cd853ffeb7be12a1492a1dc3d1cd13529cf",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1157,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797894732347,
+      "reviewEntry": 1
+    },
     "1909": {
       "issue": 1909,
       "track": "show",
@@ -9391,7 +9405,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1907
+  ],
   "active": {
     "issue": 1909,
     "worker": "github-coordinator",
@@ -9563,6 +9579,19 @@
         "materialSha": "fd8f4e1b5c494e7f83ab81860703a431e13ad92d",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:cddf7005-d0eb-4d31-b531-6c13e658b3e9": {
+      "digest": "c42a0d41f60f9c0c2a15a44895d3a0e4230fd36018a269010e90d493f3526bf9",
+      "issue": 1907,
+      "message": {
+        "kind": "queued",
+        "issue": 1907,
+        "at": 1797894732347,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "67ae0cd853ffeb7be12a1492a1dc3d1cd13529cf"
       }
     }
   },
