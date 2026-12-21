@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50327,
+  "revision": 50328,
   "nextTicket": 1158,
   "nextFence": 1157,
   "tasks": {
@@ -8475,10 +8475,7 @@
         "materialSha": "436ef3960ea3674fd91c78a0037529c7878c8710",
         "expectedBase": "cad161410e7a605526b4c315658e8eca0aa203e7",
         "patchId": "7e9d55ee2f87045daf7674a2a462b365039be922"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1797894826910,
-      "automationDetail": "S6 needs its successful selected set; documentation has no runs"
+      }
     }
   },
   "ownerDecisions": {},
@@ -9451,7 +9448,7 @@
     "expectedBase": "cad161410e7a605526b4c315658e8eca0aa203e7",
     "phase": "review",
     "admittedAt": 1797894561662,
-    "expiresAt": 1797898423176,
+    "expiresAt": 1797898457169,
     "patchId": "7e9d55ee2f87045daf7674a2a462b365039be922",
     "reviewRequest": "review:1909:2:7e9d55ee2f87045daf7674a2a462b365039be922:cad161410e7a605526b4c315658e8eca0aa203e7"
   },
@@ -9538,6 +9535,10 @@
     },
     "finish:a5a57d0c-09e5-4fed-ac97-081ed0673c54:finish:3:automation-pending": {
       "digest": "318e4338a24a1508051bf4bca757e49a1760e260ea103b213dba904386d11adc",
+      "issue": 1909
+    },
+    "github:50922725627:1:tick:0:heartbeat": {
+      "digest": "fe3df6f92b6e11f7145160778d9e91a8b94984173aa7ec9a5133ec36fef81778",
       "issue": 1909
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
