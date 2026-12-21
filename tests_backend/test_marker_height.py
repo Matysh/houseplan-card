@@ -44,6 +44,17 @@ def test_per_space_and_representation_can_save_the_actual_top():
         assert exc.value.path == ["markers", row, "height_cm"]
 
 
+def test_legacy_marker_only_strip_never_grandfathers_new_led_node_heights():
+    previous = _plan()
+    edited = copy.deepcopy(previous)
+    edited["spaces"][1]["led_strips"][0].update({"id": "new-trace", "heights_cm": [278.50, None]})
+    with pytest.raises(vol.Invalid, match="LED node height") as exc:
+        validate_marker_height_changes(edited, previous)
+    assert exc.value.path == ["spaces", 1, "led_strips", 0, "heights_cm", 0]
+    edited["spaces"][1]["led_strips"][0]["heights_cm"] = [277, None]
+    validate_marker_height_changes(edited, previous)
+
+
 def test_disabling_the_led_validates_its_restored_icon():
     config = _plan()
     edited = copy.deepcopy(config)

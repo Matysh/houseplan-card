@@ -1,10 +1,21 @@
-<!-- release: v2.2.0-beta.3 -->
-## House Plan 2.2.0-beta.3
+<!-- release: v2.2.0-beta.4 -->
 
-Уточнили отрисовку планов после перехода на единые сантиметровые координаты. Исправили рамку плана без стен, белые участки у диагональных проходов и артефакты на LED-лентах и коротких связях Zigbee в 3D. При включении секций старого окна сохраняются его точные размеры. Кнопки в шапке сохраняют положение при входе в редактор на двухрядной раскладке. [#1883](https://github.com/Matysh/houseplan-card/issues/1883) · [#1880](https://github.com/Matysh/houseplan-card/issues/1880) · [#1876](https://github.com/Matysh/houseplan-card/issues/1876)
+## Русский
 
-### English
+💡 **LED-ленты на скатах и лестницах.** Задавайте высоту каждого узла отдельно. В 3D лента повторяет уклон, а свет и тени учитывают стены и перекрытия.
 
-Refined plan rendering after the move to centimetre coordinates. Fixed the frame of plans without walls, white patches by diagonal openings, and artifacts on LED strips and short Zigbee links in 3D. Enabling sections on an older window preserves its exact dimensions. Header controls stay in place when opening an editor on a two-row layout. [#1883](https://github.com/Matysh/houseplan-card/issues/1883) · [#1880](https://github.com/Matysh/houseplan-card/issues/1880) · [#1876](https://github.com/Matysh/houseplan-card/issues/1876)
+🪜 **Размер проёма независимо от лестницы.** У прямой лестницы вниз можно укоротить проём в полу, не меняя длину марша.
 
-[Состав беты / Full beta changelog](https://github.com/Matysh/houseplan-card/blob/v2.2.0-beta.3/docs/CHANGELOG.md#v220-beta3--2026-12-21)
+В редакторах можно выбирать перекрытые объекты из списка под курсором. Правый клик показывает команды для выбранного объекта или инструмента. Также исправлено сохранение старых окон на стыках стен.
+
+Это тестовый выпуск. Перед обновлением сохраните резервную копию плана.
+
+## English
+
+💡 **LED strips on slopes and stairs.** Set the height of each node separately. The strip follows the slope in 3D, and its light and shadows respect walls and floors.
+
+🪜 **Set the floor opening independently of the stairs.** Shorten the opening above a straight descending stair without changing the flight.
+
+In the editors, choose an obscured object from the list under the pointer. Right-click for commands for the selected object or tool. This beta also fixes saving legacy windows that cross a wall seam.
+
+This is a pre-release. Back up your plan before upgrading.

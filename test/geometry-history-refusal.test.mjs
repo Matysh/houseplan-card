@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 const previousWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
 const previousFrame = globalThis.requestAnimationFrame;
 const previousDOM = new Map(['ShadowRoot', 'HTMLElement'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
-globalThis.window = { customCards: [] };
+globalThis.window = Object.assign(new EventTarget(), { customCards: [] });
 globalThis.requestAnimationFrame = callback => setImmediate(() => callback(0));
 after(() => {
   if (previousWindow) Object.defineProperty(globalThis, 'window', previousWindow); else delete globalThis.window;

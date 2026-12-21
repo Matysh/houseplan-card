@@ -478,6 +478,7 @@ export class LedStripEditor {
   private async writeNow(
     name: string, spaceId: string, stripId: string,
     next: (current: LedStripModel | null) => LedStripModel | null, record = true,
+    fieldError?: (error: unknown) => void,
   ): Promise<boolean> {
     const showToast = captureToast(this.host);
     const cfg = this.host._serverCfg;
@@ -542,12 +543,33 @@ export class LedStripEditor {
       restoreDeferred(this.host._rollbackOptimistic(attempt));
       this.host._regSignature = '';
       this.host._maybeRebuildDevices();
-      if (!isGeometryCleanupRefusal(error)) showToast(this.t('led.save_failed', { err: this.host._errText(error) }), 'led.save_failed');
+      if (fieldError) fieldError(error);
+      else if (!isGeometryCleanupRefusal(error)) showToast(this.t('led.save_failed', { err: this.host._errText(error) }), 'led.save_failed');
       return false;
     } finally {
       this.busy = false;
       this.host.requestUpdate();
     }
+  }
+
+  /** Both property surfaces record the same strip-scoped command. */
+  async editNodeHeight(spaceId: string, stripId: string, index: number, height: number | undefined,
+    lane: 'properties' | 'standalone' = 'standalone'): Promise<'ok' | 'conflict' | 'failed'> {
+    const name = this.t('led.history_shape');
+    const next = (strip: LedStripModel | null) => strip ? setLedNodeHeight(strip,index,height) : null;
+    if (!stripsOf(this.host._serverCfg, spaceId).some(strip => strip.id === stripId && strip.points[index]))
+      return 'failed';
+    if (lane === 'standalone') return await this.write(name,spaceId,stripId,next) ? 'ok' : 'failed';
+    // Wide properties already owns the lane: queueing again deadlocks its draft.
+    // It also presents errors on the field, so the shared writer must not toast.
+    const isConflict = (error: unknown) => (error as {code?:string} | null)?.code === 'conflict';
+    let conflict = false;
+    try {
+      if (await this.writeNow(name,spaceId,stripId,next,true,error=>{ conflict=isConflict(error); })) return 'ok';
+    } catch (error) {
+      conflict=isConflict(error);
+    }
+    return conflict ? 'conflict' : 'failed';
   }
 
   /**
@@ -790,8 +812,7 @@ export class LedStripEditor {
           this.heightInvalid = input.validity.badInput || !next.ok;
           this.host.requestUpdate();
           if (!next.ok || input.validity.badInput) return;
-          void this.write(this.t('led.history_shape'),this.host._space,selected.id,strip =>
-            strip ? setLedNodeHeight(strip,i,next.value) : null);
+          void this.editNodeHeight(this.host._space,selected.id,i,next.value);
         }}>${unitInput({id:'led-small-height',fieldId:'led-small-height',
           value:sceneHeightText(selected.heights_cm?.[i]??undefined,imperial),
           unit:imperial?'in':'cm',min:imperial?-600/2.54:-600,max:imperial?max/2.54:max,
