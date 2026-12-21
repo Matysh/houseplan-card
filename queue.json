@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50259,
+  "revision": 50260,
   "nextTicket": 1156,
   "nextFence": 1156,
   "tasks": {
@@ -8403,6 +8403,13 @@
         "finishedAt": "2026-12-21T23:04:41.276Z",
         "execution": "wsl",
         "failures": []
+      },
+      "reviewRound": 1,
+      "reviewRequest": "review:1906:1:86d36f60b0503bb767d20db08dccda96d561944e:eae03daaad7c88b071e759455885a88ff499eba7",
+      "reviewMaterial": {
+        "materialSha": "cad161410e7a605526b4c315658e8eca0aa203e7",
+        "expectedBase": "eae03daaad7c88b071e759455885a88ff499eba7",
+        "patchId": "86d36f60b0503bb767d20db08dccda96d561944e"
       }
     },
     "1909": {
@@ -9384,6 +9391,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "code:1906:review:1906:1:86d36f60b0503bb767d20db08dccda96d561944e:eae03daaad7c88b071e759455885a88ff499eba7": {
+      "issue": 1906,
+      "kind": "code",
+      "requestId": "review:1906:1:86d36f60b0503bb767d20db08dccda96d561944e:eae03daaad7c88b071e759455885a88ff499eba7",
+      "materialSha": "cad161410e7a605526b4c315658e8eca0aa203e7",
+      "expectedBase": "eae03daaad7c88b071e759455885a88ff499eba7",
+      "patchId": "86d36f60b0503bb767d20db08dccda96d561944e",
+      "status": "pending",
+      "presentation": {
+        "round": 1,
+        "occurredAt": "2026-12-21T23:04:52.299Z"
+      }
     }
   },
   "waiting": [],
@@ -9397,7 +9417,8 @@
     "phase": "review",
     "admittedAt": 1797894118571,
     "expiresAt": 1797897882595,
-    "patchId": "86d36f60b0503bb767d20db08dccda96d561944e"
+    "patchId": "86d36f60b0503bb767d20db08dccda96d561944e",
+    "reviewRequest": "review:1906:1:86d36f60b0503bb767d20db08dccda96d561944e:eae03daaad7c88b071e759455885a88ff499eba7"
   },
   "events": {
     "github:50919844935:1:completions:message:a3c6ddcafe9b29d59adb8b749ad492ae8abd3702d95f93f04adc2fcf4acd7d6b": {
@@ -9446,6 +9467,10 @@
     },
     "finish:bb966766-cc48-44e9-b1fa-7d2ab99607c2:finish:3:s6-label": {
       "digest": "8ecf697a1c80b4650a700f616c8ef0de42b8c564f13ce287abb7518954c455e5",
+      "issue": 1906
+    },
+    "finish:bb966766-cc48-44e9-b1fa-7d2ab99607c2:finish:4:review-requested": {
+      "digest": "28b1fc0f526fec934d100b321db32657ea1683e23b28be04955929d93430ed4b",
       "issue": 1906
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
