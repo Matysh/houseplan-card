@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49112,
+  "revision": 49113,
   "nextTicket": 1135,
   "nextFence": 1134,
   "tasks": {
@@ -8212,8 +8212,19 @@
       "status": "S6-in-progress",
       "readyAt": 1797868786912,
       "reviewEntry": 2,
-      "patchId": "ad8ff62768dbb396e50f947a17af03a38457a566",
+      "patchId": "f0062627241844a67b7deff6ae698846abdc089c",
       "changedFiles": [
+        "demo/golden/baselines/baselines-index.json",
+        "demo/golden/baselines/panel-context-menu-decor-dark-hover-first-1608.png",
+        "demo/golden/baselines/panel-context-menu-decor-dark-hover-middle-1608.png",
+        "demo/golden/baselines/panel-context-menu-decor-dark-idle-1608.png",
+        "demo/golden/baselines/panel-context-menu-decor-light-hover-first-1608.png",
+        "demo/golden/baselines/panel-context-menu-decor-light-hover-middle-1608.png",
+        "demo/golden/baselines/panel-context-menu-decor-light-idle-1608.png",
+        "demo/golden/baselines/ui-1051-menu-dark.png",
+        "demo/golden/baselines/ui-1051-menu-light.png",
+        "demo/golden/harness.mjs",
+        "demo/smoke_context_menu_geometry_1444.mjs",
         "demo/smoke_decor_order.mjs",
         "demo/smoke_editor_context_targets_1893.mjs",
         "demo/smoke_opening_entity_search.mjs",
@@ -9292,10 +9303,11 @@
     "token": "1133:finish:40542fb2-07f2-446d-b0a4-ed946cf3afa6:finish:1:admit",
     "fence": 1133,
     "materialSha": "80cc02b92de8e8eb9f649e59fee81bc2395d1262",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
+    "phase": "testing",
     "admittedAt": 1797869343797,
-    "expiresAt": 1797869643797
+    "expiresAt": 1797869650879,
+    "patchId": "f0062627241844a67b7deff6ae698846abdc089c"
   },
   "events": {
     "finish:8696b6f9-d710-4b96-9042-e4dfb73eb771:finish:2:synchronized": {
@@ -9541,6 +9553,10 @@
     "github:50842244051:1:tick:0:return-label": {
       "digest": "eab16576fd211119c3d2e4bbf74141d827e08515cc38bd7fc6a0d631ba9929f9",
       "issue": 1839
+    },
+    "finish:40542fb2-07f2-446d-b0a4-ed946cf3afa6:finish:2:synchronized": {
+      "digest": "93d26c259690e2fbc669561cd9bcf1774c0b667e3588b339877c853fad528c98",
+      "issue": 1893
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
