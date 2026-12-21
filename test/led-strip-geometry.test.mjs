@@ -449,11 +449,12 @@ test('#1838 shadow probe budget is independent of lamps, sun and camera', async 
   assert.equal(budget.size,10);
   assert.equal([...budget.values()].reduce((a,b)=>a+b,0),32);
   assert.ok([...budget.values()].every(n=>1<=n && n<=8));
-  const many=Array.from({length:50},(_,i)=>strip('s'+i,i+1));
+  const many=Array.from({length:50},(_,i)=>({ ...strip('s'+i,i+1), points:[[0,0],[0,0],[2000+i,0]] }));
   const bounded=ledShadowBudget(many);
   assert.equal(bounded.size,32);
   assert.equal(bounded.get(49),1);
   assert.equal(bounded.has(0),false);
+  assert.deepEqual(ledShadowBudget(many.map((s,i)=>({...s,intensity:i%2?0:100-i}))),bounded);
   const source = {id:'vertical',ribbon:true,height:0,levels:[0,1000,2000],points:[[0,0],[0,0],[0,0]]};
   const origins = stripShadowOrigins(source,8);
   assert.equal(origins.length,8);

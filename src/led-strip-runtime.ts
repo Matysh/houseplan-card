@@ -742,17 +742,20 @@ export function renderLedFieldFor(host: LedCardHost, space: SpaceModel, spaceGlo
   const frame = ledFrameFor(host, space, spaceGlow);
   const module = frame.scene && (fieldWanted(frame.views) || field?.hasLedField(host))
     ? field || ledField(space.id, () => host.isConnected !== false && host.requestUpdate()) : null;
-  if (!module) return svg`` as unknown as TemplateResult;
-  return module.renderLedField({
+  const captured = capture ? new Set<string>() : null;
+  const publish = capture && ((source: import('./plan-3d-light-field').PlanLightFieldSource, view: LedStripView) => {
+    const placement = ledHeight(host, view.device, frame.d);
+    const { points,levels } = ledAxis(host,view,frame);
+    if (points.length < 2) return;
+    captured!.add(view.strip.id);
+    capture({ ...source, points, ribbon: { levels, height: levels[0], automatic: placement.level === 'auto' } });
+  });
+  const painted = module?.renderLedField({
     // Keep the 30 cm strip's 7.5 cm sampling interval at every power.
     spatialStep: capture ? renderLengthFromCm(LED_DEFAULT_RADIUS_CM / 4) : undefined,
-    capture: capture && ((source, device) => {
-      const placement = ledHeight(host, device, frame.d);
+    capture: publish && ((source, device) => {
       const view = frame.views.find(v=>v.device.id===device.id);
-      if (!view) return;
-      const { points,levels } = ledAxis(host,view,frame);
-      if (points.length < 2) return;
-      capture({ ...source, points, ribbon: { levels, height: levels[0], automatic: placement.level === 'auto' } });
+      if (view) publish(source, view);
     }),
     views: frame.views,
     scene: frame.scene,
@@ -763,6 +766,14 @@ export function renderLedFieldFor(host: LedCardHost, space: SpaceModel, spaceGlo
     requestUpdate: () => host.requestUpdate(),
     isConnected: () => host.isConnected !== false,
   });
+  if (publish) for (const view of frame.views) {
+    if (!view.glow || captured!.has(view.strip.id)) continue;
+    // Reserve the existing physical axis without constructing the expensive
+    // planar transport fans or loading the field chunk for an unlit plan.
+    publish({ key: `led:${space.id}|${view.strip.id}`, color: '#000000', intensity: 0,
+      radius: view.radius, points: [], visible: [], shadowOnly: true, entering: false, leaving: false }, view);
+  }
+  return painted ?? svg`` as unknown as TemplateResult;
 }
 
 // ---------------------------------------------------------------------------

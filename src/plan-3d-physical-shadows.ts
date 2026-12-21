@@ -60,9 +60,9 @@ export function ledShadowBudget(sources: readonly Plan3dLight[]): Map<number, nu
         (source.levels?.[i] ?? source.height) - (source.levels?.[i-1] ?? source.height));
     },0);
     if (!(length > 1e-8)) return [];
-    return [{index,length,weight:source.intensity,id:source.id ?? '',
+    return [{index,length,id:source.id ?? '',
       limit:Math.min(LED_SHADOW_MAX_PROBES_PER_STRIP,Math.max(1,Math.ceil(length / renderLengthFromCm(7.5))))}];
-  }).sort((a,b) => b.weight-a.weight || a.id.localeCompare(b.id) || a.index-b.index).slice(0, LED_SHADOW_MAX_PROBES);
+  }).sort((a,b) => Math.round(b.length * 1e6)-Math.round(a.length * 1e6) || a.id.localeCompare(b.id) || a.index-b.index).slice(0, LED_SHADOW_MAX_PROBES);
   const budget = new Map(strips.map(strip => [strip.index,1]));
   for (let remaining = LED_SHADOW_MAX_PROBES - strips.length; remaining > 0; remaining--) {
     let best: typeof strips[number] | undefined;
@@ -80,7 +80,7 @@ function activeCaster(source: Plan3dLight, stripsOnly: boolean): boolean {
   // Only an authored 3D axis can replace the planar transport mask.
   // Older/direct light adapters can still supply an explicitly clipped 2D
   // Ribbon with one scalar height and no physical axis; it keeps its mask.
-  return (stripsOnly ? !!source.ribbon && source.levels?.length === source.points.length && source.intensity > .001 : !source.ribbon && (!source.sun || source.intensity > .001))
+  return (stripsOnly ? !!source.ribbon && source.levels?.length === source.points.length : !source.ribbon && (!source.sun || source.intensity > .001))
     && (!!source.surfaces?.length || source.points.length > 0);
 }
 
@@ -135,7 +135,7 @@ export class Plan3dPhysicalShadows {
   readonly uniforms = {
     uHpShadowAtlas: { value: null as DepthTexture | null },
     uHpShadowData: { value: null as DataTexture | null },
-    uHpShadowTexel: { value: 1 },
+    uHpShadowTexel: { value: 0 },
     uHpShadowBias: { value: .01 },
     uHpPointDepthBias: { value: .000004 },
     uHpShadowSoftness: { value: 2 },
@@ -152,7 +152,7 @@ export class Plan3dPhysicalShadows {
   setSources(sources: readonly Plan3dLight[]): void {
     // Metadata is indexed by the light shader's source order. Other emitters
     // reserve a slot, but changes to their optical state don't affect depth.
-    const allocation = this.stripsOnly ? ledShadowBudget(sources) : new Map<number,number>();
+    const allocation = this.stripsOnly && (this.active || sources.some(source => source.ribbon && source.intensity > 0)) ? ledShadowBudget(sources) : new Map<number,number>();
     const recipes = sources.map((s,i) => activeCaster(s,this.stripsOnly) && (!this.stripsOnly || allocation.has(i)) ?
       [s.points, s.height, allocation.get(i), s.levels, s.surfaces?.map(part => part.center), s.sun?.direction, s.sun?.bottom, s.sun?.top] : null);
     const key = recipes.some(Boolean) ? JSON.stringify(recipes) : '';
@@ -286,6 +286,7 @@ export class Plan3dPhysicalShadows {
     this.renderedSlots.clear();
     this.uniforms.uHpShadowAtlas.value = null;
     this.uniforms.uHpShadowData.value = null;
+    this.uniforms.uHpShadowTexel.value = 0;
     this.uniforms.uHpShadowsReady.value = false;
     this.dirty = false;
   }
@@ -419,10 +420,8 @@ export class Plan3dPhysicalShadows {
       this.data = new DataTexture(new Float32Array(WIDTH*rows*4),WIDTH,rows,RGBAFormat,FloatType);
       this.data.minFilter=this.data.magFilter=NearestFilter;
     }
-    (this.data.image.data as Float32Array).set(values);
-    this.data.needsUpdate=true;
     // Keep planned slots stable while filling a generation incrementally.
-    // Metadata becomes visible only after every referenced slot was drawn.
+    // A strip can use completed depth while a different one is still filling.
     const rendered = new Map(shots.flatMap(({key},i) => update[i] ? [] : [[key,tiles[i]] as const]));
     let pending = false;
     if (update.some(Boolean)) {
@@ -461,6 +460,14 @@ export class Plan3dPhysicalShadows {
         renderer.setScissorTest(scissorTest); renderer.setClearColor(clearColor,clearAlpha); renderer.autoClear=autoClear;
       }
     }
+    for (const [light, origins] of stripData) {
+      const first = starts[light][0];
+      for (let i = first; i < first + origins.length * 6; i++) {
+        if (!rendered.has(shots[i].key)) { values[light * 4 + 3] = 0; break; }
+      }
+    }
+    (this.data.image.data as Float32Array).set(values);
+    this.data.needsUpdate=true;
     this.format = format;
     this.renderedSlots = rendered;
     this.uniforms.uHpShadowAtlas.value=this.target.depthTexture;
@@ -582,7 +589,6 @@ export const PHYSICAL_SHADOW_GLSL = `
   uniform float uHpLedTexel;
   uniform float uHpLedBias;
   uniform float uHpLedPointBias;
-  uniform bool uHpLedReady;
   vec4 hpLedData(int i) { return texelFetch(uHpLedData, ivec2(i % ${WIDTH}, i / ${WIDTH}),0); }
   float hpStripTap(int base, vec3 ray, vec3 normal, vec2 depthAB) {
     vec3 a=abs(ray);

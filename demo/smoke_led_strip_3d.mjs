@@ -9,7 +9,7 @@ const evidence = process.env.HOUSEPLAN_LED_EVIDENCE;
 const control = process.env.HP_1838_CONTROL === '1';
 const hardware = process.env.HOUSEPLAN_LED_HW_BROWSER;
 const {page,browser}=await launch({width:1320,height:900},1,hardware ? ['--use-angle=d3d11','--enable-unsafe-swiftshader'] : [],
-  {reducedMotion:'reduce', ...(hardware ? {launchOptions:{executablePath:hardware}} : {})});
+  {reducedMotion:'reduce', hasTouch:true, ...(hardware ? {launchOptions:{executablePath:hardware}} : {})});
 const shaderErrors=[];
 const shaderWarnings=[];
 page.on('console',message=>{
@@ -23,7 +23,7 @@ const setup = count => page.evaluate(async count => {
     wall_ids:['north','east','south','west'],
     settings:{glow_enabled:true,fill_mode:'custom',custom_fill:{c:'#374f65',a:1}}};
   const markers=Array.from({length:5+count},(_,i)=>({id:'m'+i,binding:'entity:light.led_'+i,space:'f1',
-    is_light:true,height_cm:110, room_id:'light-room', glow_radius_cm:400}));
+    is_light:true,tap_action:'info',height_cm:110, room_id:'light-room', glow_radius_cm:400}));
   const states={...c.hass.states,'sun.sun':{entity_id:'sun.sun',state:'above_horizon',
     attributes:{azimuth:270,elevation:25,rising:false}}};
   for (const [i] of markers.entries()) {
@@ -68,6 +68,74 @@ const reading = () => page.evaluate(() => {
     maxFaces:window.__ledFaceMax??0, turns:window.__ledFaceTurns??0,
     axis:h.presentation.world.ribbons?.[0]?.levels };
 });
+
+const nativePicks = async () => {
+  await page.evaluate(async () => {
+    const card = window.__card, hp = window.__hpTest;
+    await hp.setServerConfig(cfg => {
+      const space = cfg.spaces[0];
+      space.led_strips[0].heights_cm = [75,75,75,75];
+      cfg.markers.push({ ...cfg.markers[5], id:'covered-led', binding:'virtual' });
+      space.led_strips.push({
+        id:'covered', marker:'covered-led', points:[[3.5,3.8],[4.15,3.8]], heights_cm:[-70,-70],
+      });
+    });
+    await hp.setLayout(layout => ({ ...layout, 'covered-led':{ s:'f1', x:3.85, y:3.8 } }));
+    await card.updateComplete;
+  });
+  await ready();
+  const picked3d = () => page.evaluate(() => {
+    const card = window.__card, h = card._plan3dHost;
+    const { camera } = h.viewport.painted, box = h.canvas.getBoundingClientRect();
+    const read = (x,y) => h.viewport.pick((x-box.left)/box.width,(y-box.top)/box.height);
+    const points = strip => {
+      const {anchors,levels} = h.presentation.world.ribbons.find(item=>item.id===strip);
+      const a = camera.position.clone();
+      return anchors.slice(1).flatMap((q,i) => {
+        const p = anchors[i];
+        return [.1,.25,.5,.75,.9].map(t=>{
+          a.set(p[0]+(q[0]-p[0])*t,levels[i]+(levels[i+1]-levels[i])*t,p[1]+(q[1]-p[1])*t);
+          // Ray crossing of the authored solid floor, independent of the picker.
+          const blend = camera.position.y / (camera.position.y - a.y);
+          const floorPoint = camera.position.clone().lerp(a,blend);
+          a.project(camera);
+          return { x:Math.floor(box.left+(1+a.x)*box.width/2), y:Math.floor(box.top+(1-a.y)*box.height/2),
+            floor:[floorPoint.x,floorPoint.z], depth:a.z, below:blend>0&&blend<1 };
+        });
+      });
+    };
+    const visible = points('strip0').filter(({x,y})=>read(x,y)==='m5');
+    const overStair = visible.flatMap(({x,y})=>[[3,0],[-3,0],[0,3],[0,-3],[4,2],[-4,-2],[0,5],[0,-5]]
+      .map(([dx,dy])=>({x:Math.floor(x+dx),y:Math.floor(y+dy)}))).find(({x,y})=>read(x,y)==='stair:stairs' && h.pickRibbon(x,y)==='m5');
+    const room = card._spaceModel().rooms[0].poly;
+    const [[minX,minZ],,[maxX,maxZ]] = room;
+    const covered = points('covered').find(({x,y,floor:[fx,fz],depth,below}) => below
+      && depth>-1 && depth<1 && fx>minX && fx<maxX && fz>minZ && fz<maxZ
+      && (fz>maxZ*.72 || fx>maxX*.75 || fz<maxZ*.34) && read(x,y)==null);
+    const floorWitness = points('covered').map(({x,y,floor,below}) => ({floor,below,raw:read(x,y)}));
+    return { overStair, covered, floorWitness, visible:visible.length,
+      underCursor:overStair && h.pickRibbon(overStair.x,overStair.y),
+      blocked:covered && !h.pickRibbon(covered.x,covered.y,12) };
+  });
+  for (const touch of [false,true]) {
+    if (touch) {
+      await page.setViewportSize({width:700,height:900});
+      await page.evaluate(()=>window.__card._fitAll());
+      await ready();
+    }
+    const targets = await picked3d();
+    assert.ok(targets.overStair && targets.covered && targets.blocked, JSON.stringify(targets));
+    assert.equal(targets.underCursor,'m5','a visible LED wins over an exact stair hit');
+    const click = ({x,y}) => touch ? page.touchscreen.tap(x,y) : page.mouse.click(x,y);
+    await click(targets.overStair);
+    await page.waitForFunction(()=>window.__card._infoCard?.id === 'm5', null, {timeout:5000});
+    await page.evaluate(async ()=>{ const c=window.__card; c._closeInfoCard(); await c.updateComplete; });
+    await click(targets.covered);
+    await page.evaluate(()=>window.__card.updateComplete);
+    assert.equal(await page.evaluate(()=>window.__card._infoCard ?? null),null,'cannot interact with the LED through the floor');
+  }
+
+};
 
 try {
   if (evidence) await mkdir(evidence,{recursive:true});
@@ -132,6 +200,40 @@ try {
       });
     });
   }
+  if (!control && !hardware && process.env.HP_1838_PROFILE !== '1') {
+    const power = await page.evaluate(async () => {
+      const card = window.__card, h = card._plan3dHost;
+      const atlas = h.world.light.ledShadows, key = atlas.sourceKey, texture = atlas.target.depthTexture;
+      const initial = window.__ledFaceTurns;
+      const neighbor = 'led:f1|strip1', target = 'led:f1|strip0';
+      const sample = () => {
+        const lights = h.light.frame(performance.now()).sources;
+        const index = lights.findIndex(light => light.id === neighbor);
+        const probed = atlas.data.image.data[index*4+3];
+        return { probed, same: atlas.sourceKey === key && atlas.target.depthTexture === texture, ready: atlas.uniforms.uHpShadowsReady.value };
+      };
+      const samples = [];
+      for (const [state,brightness] of [['on',45],['off',0],['on',243]]) {
+        const id='light.led_5', old=card.hass;
+        const paint = h.light.frame(performance.now()).sources.find(light=>light.id===target).intensity;
+        card.hass = { ...old, states: { ...old.states, [id]: { ...old.states[id], state, attributes:{...old.states[id].attributes,brightness} } } };
+        await card.updateComplete;
+        const started = performance.now();
+        let changed = false;
+        do {
+          await new Promise(requestAnimationFrame);
+          const light = h.light.frame(performance.now()).sources.find(light=>light.id===target);
+          changed ||= !!light && Math.abs(light.intensity-paint)>.001;
+          samples.push(sample());
+        } while (performance.now()-started < 650);
+        if (!changed) throw Error('Fixture did not change LED optical power: '+state);
+      }
+      return { samples, additional:window.__ledFaceTurns-initial };
+    });
+    assert.ok(power.samples.every(sample=>sample.probed>0 && sample.same && sample.ready),
+      'dimming and toggling a different strip must retain every frame of the neighbor’s physical shadows');
+    assert.equal(power.additional,0,'optical-only changes render zero new depth faces');
+  }
   const rotationStart=await reading();
   const profile=hardware || process.env.HP_1838_PROFILE==='1';
   const rotation = await page.evaluate(async ({repeats,frames}) => {
@@ -171,6 +273,9 @@ try {
     await writeFile(join(evidence,'run.json'),JSON.stringify(result,null,2));
   }
   if (!control && !profile) {
+    await setup(1);
+    await nativePicks();
+    await page.setViewportSize({width:1320,height:900});
     await setup(1);
     await prepareDesktopControls(page);
     await page.evaluate(async () => {

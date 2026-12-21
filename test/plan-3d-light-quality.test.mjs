@@ -234,3 +234,56 @@ test('#1814: changing power fades continuously, including retarget and removal',
   assert.equal(motion.frame(850).sources[0].intensity, .375);
   assert.deepEqual(motion.frame(1100), { sources: [], active: false });
 });
+
+test('#1838 an unlit LED retains its axis and crossfades to and from a light footprint', () => {
+  const motion = new Plan3dLightMotion();
+  const rest = { id:'strip', ribbon:true, height:50, points:[[0,0],[50,0]], levels:[50,60], radius:20,
+    color:'#000000', visible:[], intensity:0, shadowOnly:true };
+  const lit = { ...rest, color:'#ffffff', visible:['M 0 0 H 50 V 50 Z'], intensity:1, shadowOnly:undefined };
+  motion.set([rest], 'same-floor', 0, true);
+  motion.set([lit], 'same-floor', 100, true);
+  const halfwayIn = motion.frame(350).sources[0];
+  assert.equal(halfwayIn.intensity,.5);
+  assert.deepEqual(halfwayIn.visible,lit.visible);
+  motion.set([rest], 'same-floor', 350, true);
+  const halfwayOut = motion.frame(600).sources[0];
+  assert.equal(halfwayOut.intensity,.25);
+  assert.deepEqual(halfwayOut.visible,lit.visible);
+  assert.deepEqual(halfwayOut.levels,rest.levels);
+  assert.deepEqual(motion.frame(850).sources,[rest]);
+});
+
+test('#1838 an edit exposes completed depth per strip without reading pending tiles', () => {
+  const { group, renderer, passes } = shadowFixture();
+  const shadows = new Plan3dPhysicalShadows(true);
+  const strip = (id, z, intensity) => ({...point,id,intensity,ribbon:true,points:[[0,z],[500,z]],levels:[50,60]});
+  const a = strip('a',100,0), b = strip('b',200,0);
+  group.add(shadowTriangle());
+  shadows.setGeometry([group]);
+  shadows.setSources([a,b]);
+  shadows.prepare(renderer);
+  assert.equal(passes.length,0,'a cold scene with no emitting LED never allocates depth');
+  shadows.setSources([{...a,intensity:1},b]);
+  while (shadows.pending) {
+    shadows.prepare(renderer);
+    assert.ok(shadows.lastFaceCount<=16);
+  }
+  const depth = shadows.uniforms.uHpShadowAtlas.value;
+  assert.equal(passes.length,96,'both geometries are reserved after the first real light');
+  const counts = () => {
+    const data=shadows.uniforms.uHpShadowData.value.image.data;
+    return [data[3],data[7]];
+  };
+  assert.deepEqual(counts(),[8,8]);
+  shadows.setSources([a,{...b,intensity:.2}]);
+  shadows.prepare(renderer);
+  assert.equal(shadows.lastFaceCount,0,'brightness and on/off changes do not replace depth');
+  shadows.setSources([{...a,levels:[70,80],intensity:1},b]);
+  shadows.prepare(renderer);
+  assert.equal(shadows.uniforms.uHpShadowAtlas.value,depth);
+  assert.equal(shadows.pending,true);
+  assert.deepEqual(counts(),[0,8],'only the edited strip is temporarily on the fallback');
+  while (shadows.pending) shadows.prepare(renderer);
+  assert.deepEqual(counts(),[8,8]);
+  shadows.dispose();
+});

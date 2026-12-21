@@ -17,6 +17,7 @@ export interface PlanLightFieldSource {
   radius: number;
   /** One point for a lamp; a continuous polyline for an LED strip. */
   points: readonly (readonly number[])[];
+  shadowOnly?: boolean;
   /** Emission height in world units; absent for ordinary Glow. */
   ribbon?: { levels?: number[]; height: number; automatic: boolean };
   visible: readonly string[];
@@ -57,6 +58,8 @@ export interface Plan3dLight {
   wallVisible?: readonly string[];
   wallClip?: readonly string[] | null;
   ribbon?: boolean;
+  /** Dark reservation for an LED whose geometric samples must stay in the atlas. */
+  shadowOnly?: boolean;
   /** Placement mode only. Auto uses the same spatial falloff. */
   automaticRibbon?: boolean;
   rule?: CanvasFillRule;
@@ -418,7 +421,7 @@ const LIGHT_GLSL = `
       bool ribbon = sun.w < 0.0;
       bool stripDepth = false;
       #if defined(HP_PHYSICAL_SHADOWS) && defined(HP_EXTENDED_EMITTERS)
-        if (ribbon && uHpLedReady) stripDepth = hpLedData(i).w > 0.0;
+        if (ribbon && uHpLedTexel > 0.0) stripDepth = hpLedData(i).w > 0.0;
       #endif
       // Room preferences limit who receives light, not what blocks a ray.
       // Use this independent mask only when the physical path is active.
@@ -429,6 +432,9 @@ const LIGHT_GLSL = `
             || texture2D(uHpLedReceiverMask,uv).a < .5) continue;
       }
       float visible = 1.0;
+      // A dark reservation retains geometry but never samples the light masks.
+      vec4 pigment = hpData(index + 2);
+      if (pigment.a <= 0.0) continue;
       vec4 maskData = hpData(index+7);
       if (!solar && !stripDepth) {
         vec4 bounds = hpData(index + (wall || cap ? 4 : 0));
@@ -446,8 +452,6 @@ const LIGHT_GLSL = `
         if (visible < .001) continue;
       }
       vec4 optical = hpData(index + 1);
-      vec4 pigment = hpData(index + 2);
-      if (pigment.a <= 0.0) continue;
       int start = int(optical.z), count = int(optical.w);
       vec2 next = hpData(start).xy;
       vec3 emitter = vec3(next.x, optical.y, next.y);
@@ -681,7 +685,6 @@ export class Plan3dLightField {
       uHpLedTexel: this.ledShadows.uniforms.uHpShadowTexel,
       uHpLedBias: this.ledShadows.uniforms.uHpShadowBias,
       uHpLedPointBias: this.ledShadows.uniforms.uHpPointDepthBias,
-      uHpLedReady: this.ledShadows.uniforms.uHpShadowsReady,
       uHpLedReceiversRestricted: { value:false },
       uHpLedReceiverMask: { value:this.ledReceiverTexture },
       uHpLedReceiverBounds: { value:new Vector4(0,0,1,1) },

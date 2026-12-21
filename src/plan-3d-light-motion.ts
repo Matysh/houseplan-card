@@ -36,9 +36,12 @@ export class Plan3dLightMotion {
       if (next && planned && planned.color === to.color && planned.intensity === to.intensity && planned.radius === to.radius
         && geometry(planned) === geometry(to) && !current?.retire) continue;
       let from = current ? sample(current, time) : stable ?? { ...to, intensity: 0 };
+      if (to.ribbon && !to.shadowOnly && from.shadowOnly) from = { ...to, intensity: 0 };
       if (to.sun && to.intensity > 0 && planned?.intensity === 0) from = { ...to, intensity: from.intensity };
       this.stable.delete(id);
-      if (geometry(from) === geometry(to)) {
+      if (to.shadowOnly && !from.shadowOnly && from.intensity > 0 && sameRibbonAxis(from, to)) {
+        this.blends.set(id, { from, to, start: time, duration: LAMP_FADE_MS, retire: false });
+      } else if (geometry(from) === geometry(to)) {
         this.blends.set(id, { from, to, start: time, duration: to.sun ? RAY_FADE_MS : LAMP_FADE_MS, retire: !next });
       } else {
         this.blends.delete(id);
@@ -69,6 +72,9 @@ export class Plan3dLightMotion {
   }
 }
 
+const sameRibbonAxis = (a: Plan3dLight, b: Plan3dLight) =>
+  a.ribbon && b.ribbon && a.height === b.height
+  && JSON.stringify([a.points,a.levels]) === JSON.stringify([b.points,b.levels]);
 const keyed = (sources: readonly Plan3dLight[]) => new Map(sources.map((source, i) => [source.id ?? String(i), source]));
 const geometry = ({ points, levels, surfaces, height, receivers, radius, visible, rule, floorClip, wallVisible, wallClip, ribbon, automaticRibbon, sun, lowWalls }: Plan3dLight) =>
   JSON.stringify([points, levels, surfaces, height, receivers, sun && radius, visible, rule, floorClip, wallVisible, wallClip, ribbon, automaticRibbon, sun, lowWalls]);
@@ -76,5 +82,5 @@ const geometry = ({ points, levels, surfaces, height, receivers, radius, visible
 function sample({ from, to, start, duration }: Blend, time: number): Plan3dLight {
   const t = Math.min(1, Math.max(0, (time - start) / duration));
   const color = from.color === to.color ? to.color : '#' + new Color(from.color).lerp(new Color(to.color), t).getHexString();
-  return { ...to, color, radius: from.radius + t * (to.radius - from.radius), intensity: from.intensity + t * (to.intensity - from.intensity) };
+  return { ...(to.shadowOnly ? from : to), color, radius: from.radius + t * (to.radius - from.radius), intensity: from.intensity + t * (to.intensity - from.intensity) };
 }
