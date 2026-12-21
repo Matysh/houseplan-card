@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49523,
+  "revision": 49524,
   "nextTicket": 1144,
   "nextFence": 1144,
   "tasks": {
@@ -9623,6 +9623,10 @@
       "digest": "f905c736d07a911c8e4c83d0a8326bfbd0c7fbb794e23506c8d16f577a8864d0",
       "issue": 1838
     },
+    "github:50870543664:1:completions:message:38e75234eeee029a729a707da45d63595d15bb35b1ac49845a3e83e6ff60dd3f": {
+      "digest": "97ffdc16ee1217678f320d13f14846110169fa3ed0c402a8c4808e8e6765fd69",
+      "issue": 1838
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9974,7 +9978,8 @@
           "entry": 5,
           "detail": "Браузер: webgl door lintel: failed",
           "eventId": "finish:edc4bd12-bf40-4479-a634-4e6ee3e078ff:finish:3:return:return:1838"
-        }
+        },
+        "delivered": true
       }
     },
     "finish:84182b63-9092-4466-919c-274fcea31b75": {
