@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48859,
+  "revision": 48860,
   "nextTicket": 1130,
   "nextFence": 1130,
   "tasks": {
@@ -9233,6 +9233,10 @@
       "digest": "8e216b5b1cf405fb723298c3b79b59e13dbf6c4a5027939fd4dc350f161f567a",
       "issue": 1863
     },
+    "github:50780188724:1:completions:message:d4c02565fb41d14395fa92c7d181f17173ad8d1b0fd4417aad508732e146b442": {
+      "digest": "a1d11cc9e75d1c445ea810969891d8c0fc396d57a4f88a5fd41916015b356237",
+      "issue": 1863
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9308,7 +9312,8 @@
           "entry": 1,
           "detail": "Сборка и типы продукта: cancelled; Подготовка карточки для браузера: Подготовка не завершена успешно; Открытие сохранённого плана в View: Подготовка не завершена успешно; Поведение: process-next/test/s6-budget.test.mjs: Подготовка не завершена успешно; Поведение: test/bundle-assets.test.mjs: Подготовка не завершена успешно; Поведение: test/data-hp-contract.test.mjs: cancelled; Поведение: test/editor-dialog-modules.test.mjs: Подготовка не завершена успешно; Поведение: test/editor-runtime-loader.test.mjs: Подготовка не завершена успешно; Поведение: test/furniture-stroke-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/furniture-transform-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/geometry-cleanup-842.test.mjs: Подготовка не завершена успешно; Поведение: test/geometry-history-refusal.test.mjs: Подготовка не завершена успешно; Поведение: test/graph-authority-adoption.test.mjs: Подготовка не завершена успешно; Поведение: test/isometric-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/mutation-gate.test.mjs: Подготовка не завершена успешно; Поведение: test/smoke-exception-guard.test.mjs: Подготовка не завершена успешно; Поведение: test/smoke-harness-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/unified-wall-tool-source.test.mjs: Подготовка не завершена успешно; Поведение: test/version-recovery-card-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/write-authority-snapshot.test.mjs: Подготовка не завершена успешно; Backend: tests_backend/test_backend_quality.py: Подготовка не завершена успешно; Backend: tests_backend/test_ha_config_set_scoped.py: Подготовка не завершена успешно; Backend: tests_backend/test_ha_standalone_core_transport.py: Подготовка не завершена успешно; Браузер: device save placement: Подготовка не завершена успешно; Браузер: floor geometry cache: Подготовка не завершена успешно; Браузер: lazy editor chunk: Подготовка не завершена успешно; Браузер: legacy coordinates readonly: Подготовка не завершена успешно; Браузер: opening drag: Подготовка не завершена успешно; Браузер: readonly cold start: Подготовка не завершена успешно; Браузер: standalone entry: Подготовка не завершена успешно; Браузер: view edit permissions: Подготовка не завершена успешно; Браузер: view recovery: Подготовка не завершена успешно; Браузер: wall thickness: Подготовка не завершена успешно",
           "eventId": "finish:0bbabddd-1b81-456f-ba70-720be68051ec:finish:4:return:return:1863"
-        }
+        },
+        "delivered": true
       }
     },
     "finish:390cf81d-0fc1-40d0-b32d-796ca3933434": {
