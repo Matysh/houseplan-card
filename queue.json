@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 49152,
+  "revision": 49153,
   "nextTicket": 1136,
-  "nextFence": 1135,
+  "nextFence": 1136,
   "tasks": {
     "934": {
       "issue": 934,
@@ -6454,7 +6454,7 @@
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1135,
-      "queued": true,
+      "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797869600923,
       "reviewEntry": 2,
@@ -9275,10 +9275,18 @@
       "runId": 50845102029
     }
   },
-  "waiting": [
-    1839
-  ],
-  "active": null,
+  "waiting": [],
+  "active": {
+    "issue": 1839,
+    "worker": "github-coordinator",
+    "token": "1135:github:50846499537:1:tick:2:admit",
+    "fence": 1135,
+    "materialSha": "d38af7c1ba38fbce2fc2ae24fdeff16b2b7163ca",
+    "expectedBase": null,
+    "phase": "sync",
+    "admittedAt": 1797870610671,
+    "expiresAt": 1797870910671
+  },
   "events": {
     "finish:8696b6f9-d710-4b96-9042-e4dfb73eb771:finish:2:synchronized": {
       "digest": "ef3a7396fd4e6f10d8aa8c943113e5554aee29a7fbd4215f641ed78d382d4712",
@@ -9805,6 +9813,30 @@
           "failures": []
         },
         "delivered": true
+      }
+    },
+    "github:50846499537:1:tick:2:admit": {
+      "digest": "f61402a490f29d93cf85baf484125d562e29d5611d9abbe304afbc59a3a4de16",
+      "issue": 1839,
+      "message": {
+        "kind": "admitted",
+        "issue": 1839,
+        "at": 1797870610671,
+        "entry": 2,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "d38af7c1ba38fbce2fc2ae24fdeff16b2b7163ca",
+        "phase": "sync",
+        "evidence": {
+          "id": "20261221T155843631-dcdc891f",
+          "name": "Тесты для задачи #1839 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1839-stairs-opening/.git/process-next/runs/20261221T155843631-dcdc891f/report.json",
+          "materialSha": "812a3582d3fe9162fc2f5fad24aa50ef5ac93cd2",
+          "status": "passed",
+          "finishedAt": "2026-12-21T16:01:05.974Z",
+          "execution": "wsl",
+          "failures": []
+        }
       }
     }
   },
