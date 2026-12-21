@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49283,
+  "revision": 49284,
   "nextTicket": 1139,
   "nextFence": 1139,
   "tasks": {
@@ -9534,6 +9534,10 @@
       "digest": "161f1051195d2d8b7c4b4ebd417c6751541d3341b9e997e31bb6fbab7281f4e1",
       "issue": 1838
     },
+    "github:50851973043:1:completions:message:806c155e42e02f2ebe5259f688aba4b65058408c06e2a8166d990488dbcd28b4": {
+      "digest": "704ffbae718fee68ecee8222cf15d58cfdcff4ee4db1e921d78dcce1ef858b18",
+      "issue": 1893
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9835,7 +9839,8 @@
           "entry": 1,
           "detail": "Ruff + mypy: изменённые исходники бэкенда: failed; Поведение: test/mutation-gate.test.mjs: failed; Backend: tests_backend/test_plan_graph_support.py: failed; Браузер: plan 3d gpu: failed; Браузер: plan 3d marker height: failed",
           "eventId": "finish:10e85070-52c1-4437-b3e8-d0439497e8b9:finish:2:return:return:1838"
-        }
+        },
+        "delivered": true
       }
     },
     "finish:58a95321-42d2-48ec-8e47-5676e949c887": {
