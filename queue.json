@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50126,
+  "revision": 50127,
   "nextTicket": 1153,
   "nextFence": 1153,
   "tasks": {
@@ -8361,6 +8361,97 @@
         "at": 1797893008702,
         "runId": null,
         "runAttempt": null
+      },
+      "review": {
+        "version": 1,
+        "issue": 1904,
+        "requestId": "review:1904:2:be7cd25575e35808ede703d1704fab9fc342489f:ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4",
+        "kind": "code",
+        "base": "ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4",
+        "materialSha": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab",
+        "patchId": "be7cd25575e35808ede703d1704fab9fc342489f",
+        "workflowRunId": 50917348975,
+        "workflowRunAttempt": 1,
+        "materialDigest": "a4a34cb04b9b7c8638e70e1324cc0fc97068dddc92c1679df0850aee18397077",
+        "verdict": "accepted",
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "Блокер прошлого раунда устранён. Свидетель контекстного меню в `smoke_plan_device_landmarks` больше не попадает в меню незавершённой операции «Стены». Перед правыми кликами тест выходит из Draw и переходит в Plan/Select. Отдельное утверждение `selectWithoutPendingWallOperation` проверяет три условия: цепочка стен пуста, `editorOperationCommands()` пуст, а геометрический индекс устройств действительно видит значок в этой точке. После этого сравниваются три правых клика: синтетический по значку, реальный по видимому значку и реальный по скрытому значку после `invalidate()`. Во всех трёх случаях меню принадлежит комнате `r1`. Единственное допустимое отличие — ссылка `editor-context-switch-editor` по замыслу #1893. Теперь тест различает поведение: если пассивный значок снова станет целью Plan, сменятся владелец или цель меню, и тест упадёт. Оба улучшения из прошлого отчёта тоже закрыты. Закрытие меню инструмента левым кликом проверено по мебели, истории, записям и выбранному символу. Комментарий в заголовке `smoke_furniture` теперь соответствует поведению `furnitureHit`, который бросает исключение. Набор S6 на dfc96eee прошёл. Продуктовый код не менялся. Ничто не мешает принять работу.",
+          "understanding": "Задача обновляет браузерные смоки под маршрутизацию мыши beta.4: выбор декора по видимой форме (`decorOwner` → `DecorHitIndex`) и общий capture-обработчик правого клика `EditorInteraction.context`. Этот обработчик всегда вызывает `preventDefault` и открывает меню операции, объекта или инструмента. В прошлом раунде `smoke_furniture` и Escape-ветку `smoke_furniture_pan` я принял. Блокером был свидетель в landmarks: правый клик выполнялся при активном Draw с `_path.length === 1`, поэтому `context` сразу показывал меню 'operation' (src/editor-interaction.ts:341-342) и вообще не смотрел, что под курсором.\nЧто изменилось в этом раунде:\n(1) landmarks, строки 210-258. Escape, затем `setTool('select')` и `settled()`. Проверяется предусловие `beforeContext`: режим plan, инструмент select, пустой `_path`, пустой `editorOperationCommands()`, `_editorDeviceHits` содержит id значка. Затем синтетический `contextmenu` по значку и реальный правый клик в центр значка. После этого значок скрывается через `display:none` вместе с `_deviceHits.invalidate()` и выполняется ещё один реальный клик. Ожидания: владелец `room-context-menu`, цель `r1`, «без значка» есть `room-settings` и нет switch-editor, «со значком» = «без значка» + switch-editor. Синтетическое меню должно совпасть с физическим.\n(2) pan, строки 85-92. Меню инструмента открывается правым кликом и закрывается левым кликом по пустому холсту. Количество мебели, история, запись конфига и выбранный символ не меняются. Следующий клик ставит мебель (строки 93-94).\n(3) `smoke_furniture`: заголовок (строки 16-18) описывает ранний отказ с диагнозом вместо обещания null-safe.\nРазобранные пути: `context` → `focusedDevice`/`hits`/`preferred` → `foreign` → `openTarget` → `roomMenu.openAt(extra)` (src/editor-interaction.ts:316-396). Ветка `outside`/`tail` поглощает левый клик, закрывающий меню (473-479). Обёртки `_editorDeviceHits` и `_deviceHits.invalidate` на карточке (src/houseplan-card.ts:3576, 8715, 8776-8777). Модель `room-context-menu` (src/room-context-menu.ts:117).",
+          "analysis": [
+            {
+              "topic": "Блокер раунда 1: свидетель landmarks теперь различает поведение",
+              "assessment": "Устранён по существу. Главное — явное предусловие `beforeContext`: оно не позволяет тесту молча снова оказаться в меню операции. Если Escape или `setTool` перестанут сбрасывать цепочку, тест упадёт на `selectWithoutPendingWallOperation`, а не пройдёт впустую. Условие `_editorDeviceHits(...).some(id)` подтверждает, что значок действительно лежит в точке клика по геометрическому индексу. Поэтому сравнение «со значком / без значка» осмысленно. Регрессии, которые тест теперь ловит: (а) устройство снова попадает в цели Plan — тогда `preferred` выберет устройство, откроется `deviceCopy` или меню с другим `data-hp`/`data-id`, и проверка `roomOwnsContextUnderLandmark` упадёт; (б) значок начинает влиять на выбор цели комнаты — тогда не совпадут цель или команды. Контракт #1893 (ссылка «Показать в редакторе» в Plan над устройством) зафиксирован явно как единственная допустимая разница, а не скрыт состоянием теста. Именно это я предлагал в прошлом раунде. Сброс кэша после `display:none` добавлен, комментарий объясняет причину (строки 243-245). Это полезный комментарий: он сохраняет неочевидное ограничение.",
+              "evidence": "demo/smoke_plan_device_landmarks.mjs:210-221 (выход из Draw и предусловие), 233-248 (три клика), 250-257 (утверждения); src/editor-interaction.ts:341-358 (операция → hits → foreign → openTarget с extra), 394 (`roomMenu.openAt(event, id, extra)`); src/houseplan-card.ts:8715, 8776-8777."
+            },
+            {
+              "topic": "Синтетический contextmenu на inert-значке",
+              "assessment": "Корректно. `dispatchEvent` работает и на inert-элементе: inert влияет только на hit-testing пользовательского ввода. Composed path проходит через `.stage`, поэтому срабатывает тот же capture-обработчик, а цель определяется по `clientX/clientY`. Проверка `syntheticMatchesPhysicalContext` подтверждает, что прямой dispatch на значок ничего не меняет по сравнению с реальным кликом. Это прямой наследник прежней проверки #687 `contextMenuNotClaimed`, теперь с осмысленным оракулом вместо `defaultPrevented`. Удалять старый dispatch из блока `inert` правильно: там он только оставлял бы открытое меню.",
+              "evidence": "demo/smoke_plan_device_landmarks.mjs:194-204 (блок inert без contextmenu), 233-236, 252."
+            },
+            {
+              "topic": "smoke_furniture_pan: закрытие меню мышью",
+              "assessment": "Улучшение из раунда 1 реализовано полностью. Проверяется именно путь `outside` → `tail`, который поглощает pointerdown/click. В одном утверждении собраны количество, история, счётчик `houseplan/config/set` и выбранный символ. Базой служит `panBefore`, снятый после первой постановки, поэтому сравнение корректно. Затем следующий клик ставит мебель — это подтверждает, что `tail` не «залипает». Перед чтением состояния вызывается `waitForWrites`, поэтому отложенная запись не останется незамеченной.",
+              "evidence": "demo/smoke_furniture_pan.mjs:8-10 (state с history/writes), 28-33 (счётчик записей), 85-94; src/editor-interaction.ts:473-479."
+            },
+            {
+              "topic": "smoke_furniture: заголовок и furnitureHit",
+              "assessment": "Выбран второй из предложенных вариантов: обновлён комментарий, null-safe возврат не вводился. Это допустимо: подмена жеста при ненайденной отрисованной цели действительно бессмысленна, и ранний отказ с понятным сообщением ('No painted hit for …') честнее. Основная часть — выбор точки, которая принадлежит и DOM-цели, и `DecorHitIndex`, а также пересчёт смещения переноса от точки нажатия — не менялась с прошлого раунда, и её я тогда принял.",
+              "evidence": "demo/smoke_furniture.mjs:16-18, 65-83, 466-485."
+            },
+            {
+              "topic": "CHANGELOG",
+              "assessment": "Записи на обоих языках теперь соответствуют фактическим проверкам: отрисованные цели и меню инструментов.",
+              "evidence": "docs/CHANGELOG.md:10; docs/CHANGELOG.ru.md:16."
+            }
+          ],
+          "blockers": [],
+          "improvements": [],
+          "boundaries": "Сам ничего не запускал: ни смоки, ни сборку, ни Validate. Опирался на результат S6: набор «Тесты для задачи #1904 (перед ревью)» на dfc96eee, статус passed, без провалов. Конкретных значений `synthetic`/`withMarker`/`withoutMarker` я не видел, report.json недоступен. Поэтому вывод о том, что тест различает поведение, основан на чтении маршрута `context` и на том, что утверждения прошли. Порядок команд «без значка + switch-editor» зависит от того, как `RoomContextMenu` размещает `extra`; это подтверждается только прошедшим прогоном. Изучены по исходникам: изменённые участки трёх смоков, src/editor-interaction.ts:310-479, обёртки `_deviceHits`/`_editorDeviceHits` в src/houseplan-card.ts, src/room-context-menu.ts:117, src/editor-context-menu.ts:16. Внутренности `DeviceHitController.editorAt`/`indexFor` в этом раунде заново не перечитывал: в прошлом раунде я разобрал их кэш, а сброс кэша теперь вызывается явно."
+        },
+        "usage": {
+          "input_tokens": 10,
+          "cache_creation_input_tokens": 55754,
+          "cache_read_input_tokens": 171979,
+          "output_tokens": 7298,
+          "output_tokens_details": {
+            "thinking_tokens": 2259
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 55754,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nБлокер прошлого раунда устранён. Свидетель контекстного меню в `smoke_plan_device_landmarks` больше не попадает в меню незавершённой операции «Стены». Перед правыми кликами тест выходит из Draw и переходит в Plan/Select. Отдельное утверждение `selectWithoutPendingWallOperation` проверяет три условия: цепочка стен пуста, `editorOperationCommands()` пуст, а геометрический индекс устройств действительно видит значок в этой точке. После этого сравниваются три правых клика: синтетический по значку, реальный по видимому значку и реальный по скрытому значку после `invalidate()`. Во всех трёх случаях меню принадлежит комнате `r1`. Единственное допустимое отличие — ссылка `editor-context-switch-editor` по замыслу #1893. Теперь тест различает поведение: если пассивный значок снова станет целью Plan, сменятся владелец или цель меню, и тест упадёт. Оба улучшения из прошлого отчёта тоже закрыты. Закрытие меню инструмента левым кликом проверено по мебели, истории, записям и выбранному символу. Комментарий в заголовке `smoke_furniture` теперь соответствует поведению `furnitureHit`, который бросает исключение. Набор S6 на dfc96eee прошёл. Продуктовый код не менялся. Ничто не мешает принять работу.\n\n## Понимание решения\n\nЗадача обновляет браузерные смоки под маршрутизацию мыши beta.4: выбор декора по видимой форме (`decorOwner` → `DecorHitIndex`) и общий capture-обработчик правого клика `EditorInteraction.context`. Этот обработчик всегда вызывает `preventDefault` и открывает меню операции, объекта или инструмента. В прошлом раунде `smoke_furniture` и Escape-ветку `smoke_furniture_pan` я принял. Блокером был свидетель в landmarks: правый клик выполнялся при активном Draw с `_path.length === 1`, поэтому `context` сразу показывал меню 'operation' (src/editor-interaction.ts:341-342) и вообще не смотрел, что под курсором.\nЧто изменилось в этом раунде:\n(1) landmarks, строки 210-258. Escape, затем `setTool('select')` и `settled()`. Проверяется предусловие `beforeContext`: режим plan, инструмент select, пустой `_path`, пустой `editorOperationCommands()`, `_editorDeviceHits` содержит id значка. Затем синтетический `contextmenu` по значку и реальный правый клик в центр значка. После этого значок скрывается через `display:none` вместе с `_deviceHits.invalidate()` и выполняется ещё один реальный клик. Ожидания: владелец `room-context-menu`, цель `r1`, «без значка» есть `room-settings` и нет switch-editor, «со значком» = «без значка» + switch-editor. Синтетическое меню должно совпасть с физическим.\n(2) pan, строки 85-92. Меню инструмента открывается правым кликом и закрывается левым кликом по пустому холсту. Количество мебели, история, запись конфига и выбранный символ не меняются. Следующий клик ставит мебель (строки 93-94).\n(3) `smoke_furniture`: заголовок (строки 16-18) описывает ранний отказ с диагнозом вместо обещания null-safe.\nРазобранные пути: `context` → `focusedDevice`/`hits`/`preferred` → `foreign` → `openTarget` → `roomMenu.openAt(extra)` (src/editor-interaction.ts:316-396). Ветка `outside`/`tail` поглощает левый клик, закрывающий меню (473-479). Обёртки `_editorDeviceHits` и `_deviceHits.invalidate` на карточке (src/houseplan-card.ts:3576, 8715, 8776-8777). Модель `room-context-menu` (src/room-context-menu.ts:117).\n\n## Разбор решения\n\n### Блокер раунда 1: свидетель landmarks теперь различает поведение\n\nУстранён по существу. Главное — явное предусловие `beforeContext`: оно не позволяет тесту молча снова оказаться в меню операции. Если Escape или `setTool` перестанут сбрасывать цепочку, тест упадёт на `selectWithoutPendingWallOperation`, а не пройдёт впустую. Условие `_editorDeviceHits(...).some(id)` подтверждает, что значок действительно лежит в точке клика по геометрическому индексу. Поэтому сравнение «со значком / без значка» осмысленно. Регрессии, которые тест теперь ловит: (а) устройство снова попадает в цели Plan — тогда `preferred` выберет устройство, откроется `deviceCopy` или меню с другим `data-hp`/`data-id`, и проверка `roomOwnsContextUnderLandmark` упадёт; (б) значок начинает влиять на выбор цели комнаты — тогда не совпадут цель или команды. Контракт #1893 (ссылка «Показать в редакторе» в Plan над устройством) зафиксирован явно как единственная допустимая разница, а не скрыт состоянием теста. Именно это я предлагал в прошлом раунде. Сброс кэша после `display:none` добавлен, комментарий объясняет причину (строки 243-245). Это полезный комментарий: он сохраняет неочевидное ограничение.\n\nОснование: demo/smoke_plan_device_landmarks.mjs:210-221 (выход из Draw и предусловие), 233-248 (три клика), 250-257 (утверждения); src/editor-interaction.ts:341-358 (операция → hits → foreign → openTarget с extra), 394 (`roomMenu.openAt(event, id, extra)`); src/houseplan-card.ts:8715, 8776-8777.\n\n### Синтетический contextmenu на inert-значке\n\nКорректно. `dispatchEvent` работает и на inert-элементе: inert влияет только на hit-testing пользовательского ввода. Composed path проходит через `.stage`, поэтому срабатывает тот же capture-обработчик, а цель определяется по `clientX/clientY`. Проверка `syntheticMatchesPhysicalContext` подтверждает, что прямой dispatch на значок ничего не меняет по сравнению с реальным кликом. Это прямой наследник прежней проверки #687 `contextMenuNotClaimed`, теперь с осмысленным оракулом вместо `defaultPrevented`. Удалять старый dispatch из блока `inert` правильно: там он только оставлял бы открытое меню.\n\nОснование: demo/smoke_plan_device_landmarks.mjs:194-204 (блок inert без contextmenu), 233-236, 252.\n\n### smoke_furniture_pan: закрытие меню мышью\n\nУлучшение из раунда 1 реализовано полностью. Проверяется именно путь `outside` → `tail`, который поглощает pointerdown/click. В одном утверждении собраны количество, история, счётчик `houseplan/config/set` и выбранный символ. Базой служит `panBefore`, снятый после первой постановки, поэтому сравнение корректно. Затем следующий клик ставит мебель — это подтверждает, что `tail` не «залипает». Перед чтением состояния вызывается `waitForWrites`, поэтому отложенная запись не останется незамеченной.\n\nОснование: demo/smoke_furniture_pan.mjs:8-10 (state с history/writes), 28-33 (счётчик записей), 85-94; src/editor-interaction.ts:473-479.\n\n### smoke_furniture: заголовок и furnitureHit\n\nВыбран второй из предложенных вариантов: обновлён комментарий, null-safe возврат не вводился. Это допустимо: подмена жеста при ненайденной отрисованной цели действительно бессмысленна, и ранний отказ с понятным сообщением ('No painted hit for …') честнее. Основная часть — выбор точки, которая принадлежит и DOM-цели, и `DecorHitIndex`, а также пересчёт смещения переноса от точки нажатия — не менялась с прошлого раунда, и её я тогда принял.\n\nОснование: demo/smoke_furniture.mjs:16-18, 65-83, 466-485.\n\n### CHANGELOG\n\nЗаписи на обоих языках теперь соответствуют фактическим проверкам: отрисованные цели и меню инструментов.\n\nОснование: docs/CHANGELOG.md:10; docs/CHANGELOG.ru.md:16.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСам ничего не запускал: ни смоки, ни сборку, ни Validate. Опирался на результат S6: набор «Тесты для задачи #1904 (перед ревью)» на dfc96eee, статус passed, без провалов. Конкретных значений `synthetic`/`withMarker`/`withoutMarker` я не видел, report.json недоступен. Поэтому вывод о том, что тест различает поведение, основан на чтении маршрута `context` и на том, что утверждения прошли. Порядок команд «без значка + switch-editor» зависит от того, как `RoomContextMenu` размещает `extra`; это подтверждается только прошедшим прогоном. Изучены по исходникам: изменённые участки трёх смоков, src/editor-interaction.ts:310-479, обёртки `_deviceHits`/`_editorDeviceHits` в src/houseplan-card.ts, src/room-context-menu.ts:117, src/editor-context-menu.ts:16. Внутренности `DeviceHitController.editorAt`/`indexFor` в этом раунде заново не перечитывал: в прошлом раунде я разобрал их кэш, а сброс кэша теперь вызывается явно.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4 → dfc96eee969c9630cac15601fd1e1a335c3ba6ab\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
+        "createdAt": "2026-12-21T22:47:12.525Z",
+        "authorContext": {
+          "status": "not-provided",
+          "source": {
+            "kind": "issue-body",
+            "issue": 1904,
+            "url": "https://github.com/Matysh/houseplan-card/issues/1904",
+            "heading": "Контекст исполнителя для ревью"
+          },
+          "text": ""
+        },
+        "artifactId": 17488271377,
+        "runId": 50917348975,
+        "runAttempt": 1,
+        "completedAt": "2026-12-21T22:43:34Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50917348975",
+        "runStatus": "in_progress",
+        "publicationPending": true,
+        "expectedBase": "ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4"
       }
     }
   },
@@ -9331,9 +9422,9 @@
     "fence": 1152,
     "materialSha": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab",
     "expectedBase": "ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4",
-    "phase": "review",
+    "phase": "ready-to-merge",
     "admittedAt": 1797892951632,
-    "expiresAt": 1797896578708,
+    "expiresAt": 1797896845821,
     "patchId": "be7cd25575e35808ede703d1704fab9fc342489f",
     "reviewRequest": "review:1904:2:be7cd25575e35808ede703d1704fab9fc342489f:ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4"
   },
@@ -9420,6 +9511,10 @@
     },
     "finish:1929aa3c-eb4a-4d41-baf7-d89c30e644b0:finish:7:review-presentation": {
       "digest": "189a8f2cc0897f17523f77d820848624fa9361b99f67a6e6c0a92881f5d267b2",
+      "issue": 1904
+    },
+    "finish:1929aa3c-eb4a-4d41-baf7-d89c30e644b0:finish:7:review-complete": {
+      "digest": "c93129458a71b78bd09faf28bb180fd3efdc1de37ee1e9d037a6d370ba64efd9",
       "issue": 1904
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
