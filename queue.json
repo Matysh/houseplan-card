@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50125,
+  "revision": 50126,
   "nextTicket": 1153,
   "nextFence": 1153,
   "tasks": {
@@ -9319,7 +9319,8 @@
       "presentation": {
         "round": 2,
         "occurredAt": "2026-12-21T22:43:08.039Z"
-      }
+      },
+      "runId": 50917348975
     }
   },
   "waiting": [],
@@ -9415,6 +9416,10 @@
     },
     "github:50917280802:1:completions:message:5d6bce9af9730d6c6a0847897e8d3eb609e080baaa97aec1ad5bd6187fdf7038": {
       "digest": "6d943e14bd55fdcc6b534284e72dc090f17986f45212192c0113a4b7315b0afe",
+      "issue": 1904
+    },
+    "finish:1929aa3c-eb4a-4d41-baf7-d89c30e644b0:finish:7:review-presentation": {
+      "digest": "189a8f2cc0897f17523f77d820848624fa9361b99f67a6e6c0a92881f5d267b2",
       "issue": 1904
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
