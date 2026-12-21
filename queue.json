@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49020,
+  "revision": 49021,
   "nextTicket": 1131,
   "nextFence": 1131,
   "tasks": {
@@ -9042,6 +9042,14 @@
         "confirmed": true
       }
     },
+    "1838": {
+      "requestId": "spec:1838:9d3b9552cec6bff3080f57b9b3b360632708aff257afd332c2c5c740410363ab",
+      "contextDigest": "9d3b9552cec6bff3080f57b9b3b360632708aff257afd332c2c5c740410363ab",
+      "base": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
+      "round": 1,
+      "status": "pending",
+      "updatedAt": 1797866770582
+    },
     "1853": {
       "requestId": "spec:1853:144c4d684e3b65432a2b6a0dc95b5757de221354a25cd51fcbe468b8d29237b6",
       "contextDigest": "144c4d684e3b65432a2b6a0dc95b5757de221354a25cd51fcbe468b8d29237b6",
@@ -9153,6 +9161,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "spec:1838:spec:1838:9d3b9552cec6bff3080f57b9b3b360632708aff257afd332c2c5c740410363ab": {
+      "issue": 1838,
+      "kind": "spec",
+      "requestId": "spec:1838:9d3b9552cec6bff3080f57b9b3b360632708aff257afd332c2c5c740410363ab",
+      "materialSha": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
+      "expectedBase": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
+      "patchId": "9d3b9552cec6bff3080f57b9b3b360632708aff257afd332c2c5c740410363ab",
+      "status": "pending",
+      "presentation": {
+        "round": 1,
+        "occurredAt": "2026-12-21T15:26:10.582Z"
+      }
     }
   },
   "waiting": [],
@@ -9213,6 +9234,10 @@
     "github:50832072370:1:completions:metadata:8233facd-21e0-4370-8d82-e8fa9c9b5099:task-notice:1893::": {
       "digest": "b3af0961b58afdaaebe6c63daee8ea9bdfe97d86f171c5f6105b9a25a6f9d054",
       "issue": 1893
+    },
+    "github:50833707153:1:label:spec-request": {
+      "digest": "2cbb2f5135ecf313043feeca9fae5b311460425333696a4fc1b470f23214de5e",
+      "issue": 1838
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
