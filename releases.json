@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2660,
+  "revision": 2661,
   "active": "beta220b3-4d06090e",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -784418,7 +784418,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.2.0-beta.3",
@@ -797210,7 +797210,8 @@
           "en": "## v2.2.0-beta.3 — 2026-12-21\n\n- Fixed the frame of plans without walls, migrated window dimensions when enabling sections, and artifacts at room fill edges, LED strips and Zigbee links. Restored browser coverage for physical coordinates. [#1883](https://github.com/Matysh/houseplan-card/issues/1883)\n\n- The finish coordinator recognizes duplicate review returns and retries transient GitHub queue reads. [#1889](https://github.com/Matysh/houseplan-card/issues/1889)\n\n- The white floor backing follows the room outline while you resize it. [#1880](https://github.com/Matysh/houseplan-card/issues/1880)\n\n- Header controls keep their position when opening an editor on a two-row layout. [#1876](https://github.com/Matysh/houseplan-card/issues/1876)\n\n- The snap-step selector now uses the same tooltip as the other editor controls. [#1869](https://github.com/Matysh/houseplan-card/issues/1869)"
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.2.0-beta.3"
     }
   },
   "published": {
@@ -805119,7 +805120,8 @@
     "ship-review:result:f8aafa63-3751-4ad2-9dc3-27b6c171ff47": "cc84f00ff5f3c84eb6595b29b4843883532a092c8b3ff7f1793af14ccfd7f2cf",
     "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:runner-report": "e25f0698df0a43a58a20bd95febc90206a3a2d8a0121fc577aa6699b5fbc673e",
     "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:metrics": "4c2e8e75a5a4b76b6017d99347cbc7eca4bba01bc59d71ceb535d0100085a71d",
-    "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:prepared:4983a651-9f64-419c-9eef-5422b86f949f": "ba51d6c5ea0c9bd1ba6095d2423e524b3b19ce1e3c5bd0cd5e327c2bf63cd1b1"
+    "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:prepared:4983a651-9f64-419c-9eef-5422b86f949f": "ba51d6c5ea0c9bd1ba6095d2423e524b3b19ce1e3c5bd0cd5e327c2bf63cd1b1",
+    "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:started:2660": "8531792db3893ba09a9666571f6dfef39f78c6a87f0da4230cfd0432f3cf5421"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
