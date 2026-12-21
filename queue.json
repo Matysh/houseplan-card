@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 49916,
-  "nextTicket": 1150,
+  "revision": 49917,
+  "nextTicket": 1151,
   "nextFence": 1149,
   "tasks": {
     "934": {
@@ -8336,6 +8336,20 @@
       "devBuild": {
         "status": "pending"
       }
+    },
+    "1903": {
+      "issue": 1903,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1903-device-drag-fixtures",
+      "materialSha": "ddd8f74a3bf75d04a3d555912182435ed9ef2841",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1150,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797890571991,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -9298,7 +9312,8 @@
     }
   },
   "waiting": [
-    1901
+    1901,
+    1903
   ],
   "active": null,
   "events": {
@@ -9460,6 +9475,19 @@
           "failures": []
         },
         "delivered": true
+      }
+    },
+    "finish:96c77475-a61c-4cf3-8c5a-c10a1a49ebe9": {
+      "digest": "b10eeae201595bf11291df4d22fe410944ba6ca968c7d3413983c3065327fe05",
+      "issue": 1903,
+      "message": {
+        "kind": "queued",
+        "issue": 1903,
+        "at": 1797890571991,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "ddd8f74a3bf75d04a3d555912182435ed9ef2841"
       }
     }
   },
