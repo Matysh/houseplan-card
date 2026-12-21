@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 50115,
-  "nextTicket": 1152,
+  "revision": 50116,
+  "nextTicket": 1153,
   "nextFence": 1152,
   "tasks": {
     "934": {
@@ -8306,14 +8306,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1904-furniture-input-fixtures",
-      "materialSha": "ce2d40f55c96dea8c8a99eefc3b08dc3ea587d09",
+      "materialSha": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1151,
-      "queued": false,
+      "ticket": 1152,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797891889930,
-      "reviewEntry": 1,
+      "readyAt": 1797892947813,
+      "reviewEntry": 2,
       "patchId": "53d5b6b431568c20a73b5e89b2509c3c0fc1123f",
       "changedFiles": [
         "demo/smoke_furniture.mjs",
@@ -8333,20 +8333,6 @@
         "failures": []
       },
       "reviewRound": 1,
-      "reviewRequest": "review:1904:1:53d5b6b431568c20a73b5e89b2509c3c0fc1123f:ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4",
-      "reviewMaterial": {
-        "materialSha": "ce2d40f55c96dea8c8a99eefc3b08dc3ea587d09",
-        "expectedBase": "ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4",
-        "patchId": "53d5b6b431568c20a73b5e89b2509c3c0fc1123f"
-      },
-      "reviewRetry": {
-        "requestId": "review:1904:1:53d5b6b431568c20a73b5e89b2509c3c0fc1123f:ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4",
-        "eventId": "github:50914629193:1:tick:0:review-retry",
-        "at": 1797892136687,
-        "runId": null,
-        "runAttempt": null
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1904:1:53d5b6b431568c20a73b5e89b2509c3c0fc1123f:ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4",
         "at": 1797892499704
@@ -9314,7 +9300,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1904
+  ],
   "active": null,
   "events": {
     "github:50913871617:1:completions:message:00f2c8a387bed393fe1894b5ca07355457ab6da6448679a15b64f6a5b54bf70f": {
@@ -9456,6 +9444,29 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:1929aa3c-eb4a-4d41-baf7-d89c30e644b0": {
+      "digest": "12a18b3982982a6c3bf7a4a6aafeff49eb325afebd621b94e0479a3ab8b947d5",
+      "issue": 1904,
+      "message": {
+        "kind": "queued",
+        "issue": 1904,
+        "at": 1797892947813,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab",
+        "evidence": {
+          "id": "20261221T222709704-460da67a",
+          "name": "Тесты для задачи #1904 (перед ревью)",
+          "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T222709704-460da67a/report.json",
+          "materialSha": "ce2d40f55c96dea8c8a99eefc3b08dc3ea587d09",
+          "status": "passed",
+          "finishedAt": "2026-12-21T22:28:24.002Z",
+          "execution": "wsl",
+          "failures": []
+        }
       }
     }
   },
