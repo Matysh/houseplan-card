@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 50040,
-  "nextTicket": 1151,
+  "revision": 50041,
+  "nextTicket": 1152,
   "nextFence": 1151,
   "tasks": {
     "934": {
@@ -8286,6 +8286,20 @@
       "devBuild": {
         "status": "pending"
       }
+    },
+    "1904": {
+      "issue": 1904,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1904-furniture-input-fixtures",
+      "materialSha": "ce2d40f55c96dea8c8a99eefc3b08dc3ea587d09",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1151,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797891889930,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -9247,7 +9261,9 @@
       "runId": 50912944725
     }
   },
-  "waiting": [],
+  "waiting": [
+    1904
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -9277,6 +9293,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:3502f3b4-f81c-46b1-8d00-c6b7338e6181": {
+      "digest": "aaaca15169615199949abcfbfe83b67ffc0ecb16b9ea0c91c3f47306faf2e996",
+      "issue": 1904,
+      "message": {
+        "kind": "queued",
+        "issue": 1904,
+        "at": 1797891889930,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "ce2d40f55c96dea8c8a99eefc3b08dc3ea587d09"
       }
     }
   },
