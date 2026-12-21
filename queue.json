@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49044,
+  "revision": 49045,
   "nextTicket": 1131,
   "nextFence": 1131,
   "tasks": {
@@ -9023,18 +9023,12 @@
       "updatedAt": 1797867503976
     },
     "1839": {
-      "requestId": "spec:1839:e11da5e64907a47259fef918f963c63685b54a75032ef625257d5e542774a322",
-      "contextDigest": "e11da5e64907a47259fef918f963c63685b54a75032ef625257d5e542774a322",
+      "requestId": "spec:1839:38d5e46468b612be1163dfc5e66444f5837808e937894a2fb8839c5d8066af20",
+      "contextDigest": "38d5e46468b612be1163dfc5e66444f5837808e937894a2fb8839c5d8066af20",
       "base": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
-      "round": 1,
-      "status": "changes_requested",
-      "updatedAt": 1797867352845,
-      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50834419155",
-      "transition": {
-        "from": "S4-spec-review",
-        "to": "S3-spec",
-        "confirmed": true
-      }
+      "round": 2,
+      "status": "pending",
+      "updatedAt": 1797867595334
     },
     "1853": {
       "requestId": "spec:1853:144c4d684e3b65432a2b6a0dc95b5757de221354a25cd51fcbe468b8d29237b6",
@@ -9160,6 +9154,19 @@
         "round": 2,
         "occurredAt": "2026-12-21T15:38:23.976Z"
       }
+    },
+    "spec:1839:spec:1839:38d5e46468b612be1163dfc5e66444f5837808e937894a2fb8839c5d8066af20": {
+      "issue": 1839,
+      "kind": "spec",
+      "requestId": "spec:1839:38d5e46468b612be1163dfc5e66444f5837808e937894a2fb8839c5d8066af20",
+      "materialSha": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
+      "expectedBase": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
+      "patchId": "38d5e46468b612be1163dfc5e66444f5837808e937894a2fb8839c5d8066af20",
+      "status": "pending",
+      "presentation": {
+        "round": 2,
+        "occurredAt": "2026-12-21T15:39:55.334Z"
+      }
     }
   },
   "waiting": [],
@@ -9265,6 +9272,10 @@
       "digest": "5274a2a87e3c1ddf8e81c3f51a64a909c8b7203d7babb7dc493b4ffb8bebdabb",
       "issue": 1838
     },
+    "spec-reconcile:369ef891-daf1-40d4-8bfd-bc624065d24a:spec-request": {
+      "digest": "e5155e2a66e2b33deef5515f632dfc367e97aca057b348676591e9b7c10129c7",
+      "issue": 1839
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9369,6 +9380,22 @@
         "toStatus": "S4-spec-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "spec-reconcile:369ef891-daf1-40d4-8bfd-bc624065d24a:spec-request:spec-resubmitted:1839": {
+      "digest": "e5155e2a66e2b33deef5515f632dfc367e97aca057b348676591e9b7c10129c7",
+      "issue": 1839,
+      "message": {
+        "kind": "spec-resubmitted",
+        "issue": 1839,
+        "at": 1797867595334,
+        "previousRound": 1,
+        "round": 2,
+        "requestId": "spec:1839:38d5e46468b612be1163dfc5e66444f5837808e937894a2fb8839c5d8066af20",
+        "reviewChanges": "Замечания S4: короткий вырез с перилами → явно задан предел надпольной части и добавлен AC4; риск потери скрытой настройки → сервер проверяет только абсолютный диапазон, эффективный размер не переписывает сохранённый. Описаны стык и край здания, неизменность старых проёмов, plan-only экспорт и кэш. UI Lab остаётся визуальным эталоном. #1839 реализует общий край перекрытия, который затем использует #1838.",
+        "fromStatus": "S3-spec",
+        "toStatus": "S4-spec-review",
+        "transitionConfirmed": true
       }
     }
   },
