@@ -72,8 +72,26 @@ try {
   await root.locator('.led-hit[data-id="d_light1"]').waitFor();
   const hover = async (id, strip = false) => {
     await page.mouse.move(2, 2);
-    const { observation, ...point } = await devicePointerPoint(page,
-      root.locator(`[data-hp="device"][data-id="${id}"]`), { strip });
+    const native = strip && await page.evaluate(() => window.__card._effectiveProjection() === 'iso');
+    // A native lamp/ribbon may paint at a different height from the SVG
+    // editor hit floor. In WebGL, use the actual painted scene's hit;
+    // do not infer a 3D ribbon's hover from a coincident DOM stroke.
+    const pointer = native ? await page.waitForFunction(id => {
+      const host=window.__card._plan3dHost;
+      if (!host || host.routeMotionActive) return false;
+      const p=host.screenRouteAnchor(id);
+      if (!p) return false;
+      const box=host.canvas.getBoundingClientRect();
+      for (const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]) {
+        const x=Math.round(p[0])+dx,y=Math.round(p[1])+dy;
+        if (host.viewport.pick((x-box.left)/box.width,(y-box.top)/box.height)===id)
+          return {x,y,observation:[{point:p,native:true}]};
+      }
+      return false;
+    },id).then(async handle=>{
+      try { return await handle.jsonValue(); } finally { await handle.dispose(); }
+    }) : await devicePointerPoint(page, root.locator(`[data-hp="device"][data-id="${id}"]`), {strip});
+    const {observation,...point}=pointer;
     await page.mouse.move(point.x, point.y);
     await page.evaluate(() => window.__hpTest.settled());
     await page.waitForTimeout(160);
