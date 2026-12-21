@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50540,
+  "revision": 50541,
   "nextTicket": 1160,
   "nextFence": 1160,
   "tasks": {
@@ -8412,139 +8412,25 @@
     },
     "1908": {
       "issue": 1908,
+      "branch": "codex/1908-led-properties-layout-reference",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1908-led-properties-layout-reference",
-      "materialSha": "fb39b2580b56ba74d06bb316534017a6ff63d158",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1159,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797895630719,
-      "reviewEntry": 1,
-      "patchId": "afa8ef415021e32e027c6a976bda29c8aeef86e3",
-      "changedFiles": [
-        "demo/smoke_ui_polish_963_reference.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md"
-      ],
-      "s6": {
-        "id": "20261221T233842280-bfc47f2d",
-        "name": "Тесты для задачи #1908 (перед ревью)",
-        "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T233842280-bfc47f2d/report.json",
-        "materialSha": "fb39b2580b56ba74d06bb316534017a6ff63d158",
-        "status": "passed",
-        "finishedAt": "2026-12-21T23:38:45.764Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "38fa8013ae41b32296ec4149b7cea4aca4e54cea",
+      "mergedSha": "fb39b2580b56ba74d06bb316534017a6ff63d158",
+      "mergedAt": 1797896630968,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1908:1:afa8ef415021e32e027c6a976bda29c8aeef86e3:38fa8013ae41b32296ec4149b7cea4aca4e54cea",
-      "reviewMaterial": {
-        "materialSha": "fb39b2580b56ba74d06bb316534017a6ff63d158",
-        "expectedBase": "38fa8013ae41b32296ec4149b7cea4aca4e54cea",
-        "patchId": "afa8ef415021e32e027c6a976bda29c8aeef86e3"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1908:1:afa8ef415021e32e027c6a976bda29c8aeef86e3:38fa8013ae41b32296ec4149b7cea4aca4e54cea",
-        "eventId": "github:50927143018:1:tick:0:review-retry",
-        "at": 1797896357230,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1908,
-        "requestId": "review:1908:1:afa8ef415021e32e027c6a976bda29c8aeef86e3:38fa8013ae41b32296ec4149b7cea4aca4e54cea",
-        "kind": "code",
-        "base": "38fa8013ae41b32296ec4149b7cea4aca4e54cea",
-        "materialSha": "fb39b2580b56ba74d06bb316534017a6ff63d158",
-        "patchId": "afa8ef415021e32e027c6a976bda29c8aeef86e3",
-        "workflowRunId": 50927204002,
-        "workflowRunAttempt": 1,
-        "materialDigest": "1618f007794280e59ecd7410814c9add280eeb64c6eff5b0fbf3798de44fe312",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Изменение решает задачу правильно и в нужных границах. В сравнении панели LED с независимым эталоном #963 перед группами прототипа добавлена секция «узел ленты + высота» без заголовка. Её отступы, межстрочный интервал, отступ подсказки и нижний отступ берутся из неизменного прототипа. Высота сегментированного выбора (35 px вместо поля ввода 36 px) взята из UI Kit. Все старые группы, поля и подсказки сдвигаются ровно на высоту новой секции, допуск 1px не ослаблен, эталон не модифицирован. Подсказка новой секции проверяется отдельным ключом `_led_height_hint`. Существенных дефектов не нашёл. Есть одно хрупкое место: высота новой подсказки принята равной высоте однострочной подсказки «Положение» и не измеряется в шрифте прототипа, как сделано для стены/контура. Принятию это не мешает, но улучшение полезно.",
-          "understanding": "Проблема. #1838 добавил в панель свойств LED-ленты верхнюю группу `led-node` без заголовка: поле `led_node` (choices при ≤5 узлах, иначе select) и поле `led_height_<index>` (unit input), обе на всю ширину, плюс подсказка `led_node_hint` (src/editors/properties/catalog.ts:391-404). Smoke `smoke_ui_polish_963_reference.mjs` сравнивает метрики панели продукта с эталоном: старый публичный бандл 33a364d плюс замороженный прототип. До изменения число групп и все Y-координаты расходились, тест краснел в обеих темах. После изменения тест строит ожидаемую геометрию: клонирует метрики эталона, сдвигает все группы, поля и подсказки на высоту новой секции и вставляет её первой с полями `led_node`/`led_height_0` и подсказкой. Сравнение групп и полей идёт тем же `near` (≤1px).\n\nРазобранные пути:\n- `metrics()` измеряет `.hp-prop-group`, `.hp-prop-hint` и `[data-property]`. `data-property` висит на обёртке `.hp-prop-field`, то есть бокс поля включает label 16px + 5px и сам контрол (surface.ts:178-181). Поэтому `inputHeight-1` даёт ровно разницу контролов 36→35 при одинаковом label.\n- В исходнике эталона 33a364d у LED группа `features` не имеет `featureTitle`, это группа без заголовка. Поэтому `top = details.fields[0].y - details.y` равен padding-top (16px) именно для группы без заголовка, как у новой секции.\n- `rowGap` берётся из второй строки сетки geometry (row-gap 10), `hintGap` и `bottom` — из группы position (margin 12, padding 16) (styles.ts:30,35,40).\n- Фикстура LED имеет 3 узла (ui-polish-963-fixture.mjs:16), поэтому контрол — `choices` (min 35px, settings-action.styles.ts:55), а ключ — `led_height_0`.\n- Текст подсказки совпадает с RU-строкой `led_node_hint` (strings.ts:118).",
-          "analysis": [
-            {
-              "topic": "Независимость эталона и допуск",
-              "assessment": "Правильно: эталон не правится, продуктовая геометрия не используется как ожидание. Все величины для новой секции выводятся из метрик прототипа (`approved`), продукт участвует только как `actual`. Допуск `near` ≤1px общий для старых и новых элементов. Это повторяет уже принятый паттерн для двери (#1348/#1475) и стены (#1381/#1399).",
-              "evidence": "demo/smoke_ui_polish_963_reference.mjs:95,131-156; сравнение — 157-158."
-            },
-            {
-              "topic": "Корректность выведенных отступов",
-              "assessment": "Каждая величина соответствует реальному CSS продукта. `top` берётся из группы без заголовка (features у LED в эталоне без title), а не из position с заголовком, поэтому первый ряд не получает лишний отступ на высоту заголовка. `rowGap` равен row-gap сетки, `hintGap` — margin-top подсказки, `bottom` — padding-bottom группы. Сдвиг применяется ко всем группам, полям и подсказкам, включая `hint`, которые в ветке для двери не трогаются.",
-              "evidence": "catalog.ts@33a364d: группа features для led без `featureTitle`; surface.ts:197 (заголовок рисуется только при `group.title`); styles.ts:30,35,40."
-            },
-            {
-              "topic": "Высота сегментированного выбора: константа из UI Kit",
-              "assessment": "`choiceHeight=inputHeight-1` — это зашитая разница UI Kit (`property-choice` min 35px против поля 36px), а не вывод из прототипа. В прототипе LED нет сегментированного контрола на всю ширину, из которого высоту можно было бы измерить, поэтому для этой задачи приём оправдан, и комментарий объясняет причину. Ограничение: при смене плотности в UI Kit тест покраснеет, но это скорее желательный сигнал. Если узлов станет больше 5, контрол сменится на select и `-1` станет неверным; для фиксированной фикстуры с тремя узлами это не актуально.",
-              "evidence": "src/styles/settings-action.styles.ts:55; catalog.ts:399; ui-polish-963-fixture.mjs:16."
-            },
-            {
-              "topic": "Высота новой подсказки",
-              "assessment": "Слабое место. `hintHeight` взят из подсказки группы position («Положение определяется точками ленты.», короткая, одна строка). Новая строка «Выберите точку ленты, чтобы изменить её высоту в 3D.» примерно на 50% длиннее при ширине около 314px. Тест молча предполагает, что она тоже займёт одну строку. Для стены/контура в этом же файле высоту новой копии честно измеряют клоном подсказки в шрифте и ширине прототипа (строки 103-107). При другом шрифте (`HP_QA_SEGOE_DIR` против `applyHaDialogTypography`) или небольшом изменении метрик перенос на вторую строку даст расхождение около 16px в `_led_height_hint`, `_section_geometry` и всех последующих группах. При этом сам эталон не изменится, и источник ошибки будет неочевиден. Результат S6 говорит, что сейчас всё зелёное, то есть в текущей типографике текст помещается.",
-              "evidence": "demo/smoke_ui_polish_963_reference.mjs:137,150 против 100-108; strings.ts:118,147."
-            },
-            {
-              "topic": "Сопровождение",
-              "assessment": "Блок компактный, комментарий объясняет неочевидное: какая секция добавлена, что берётся из прототипа и почему 35 px. Деструктуризация `[position,geometry,,details]` держится на фиксированном порядке групп эталона. Для неизменного pinned-эталона это допустимо. Записи в CHANGELOG (en/ru) соответствуют сути.",
-              "evidence": "demo/smoke_ui_polish_963_reference.mjs:132-135; docs/CHANGELOG.md, docs/CHANGELOG.ru.md."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Высоту подсказки `led_node_hint` лучше измерять так же, как копию для стены/контура (строки 103-107): клон `.hp-prop-hint` группы position эталона с новым текстом, `width` равной ширине оригинала и `height:auto`. Полученное значение использовать вместо `position.hint[0].box[3]`. Выгода: ожидание выводится из шрифта и ширины прототипа и не зависит от догадки, что текст поместится в одну строку. Возможный перенос при другой типографике станет корректным ожиданием, а не ложным провалом всех последующих групп. Цена: один `evaluate` и несколько строк, паттерн уже есть в файле."
-          ],
-          "boundaries": "Сборку, тесты и smoke я не запускал (S7). Анализ сделан по исходникам head fb39b25: smoke, catalog/surface/styles/strings свойств, settings-action.styles, фикстура #963 и helper эталона. Для сравнения прочитан исходник catalog.ts на 33a364d (база эталона). Замороженный прототип `app.mjs`/`houseplan-card.css` не читал: я исхожу из того, что `syncSidebarGroups` не меняет порядок групп и отсутствие заголовка у features для LED. Из S6 использован только квиток «Тесты для задачи #1908 (перед ревью)» со статусом passed и пустым списком failures для этого же SHA. Сам report.json мне недоступен, поэтому я не могу подтвердить, что в набор входил этот smoke на неизменном beta.4 в обеих темах и что `_led_height_hint` был true. Требование issue о зелёном прогоне принимаю на основании этого квитка."
-        },
-        "usage": {
-          "input_tokens": 26,
-          "cache_creation_input_tokens": 55239,
-          "cache_read_input_tokens": 362907,
-          "output_tokens": 8312,
-          "output_tokens_details": {
-            "thinking_tokens": 2823
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 55239,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИзменение решает задачу правильно и в нужных границах. В сравнении панели LED с независимым эталоном #963 перед группами прототипа добавлена секция «узел ленты + высота» без заголовка. Её отступы, межстрочный интервал, отступ подсказки и нижний отступ берутся из неизменного прототипа. Высота сегментированного выбора (35 px вместо поля ввода 36 px) взята из UI Kit. Все старые группы, поля и подсказки сдвигаются ровно на высоту новой секции, допуск 1px не ослаблен, эталон не модифицирован. Подсказка новой секции проверяется отдельным ключом `_led_height_hint`. Существенных дефектов не нашёл. Есть одно хрупкое место: высота новой подсказки принята равной высоте однострочной подсказки «Положение» и не измеряется в шрифте прототипа, как сделано для стены/контура. Принятию это не мешает, но улучшение полезно.\n\n## Понимание решения\n\nПроблема. #1838 добавил в панель свойств LED-ленты верхнюю группу `led-node` без заголовка: поле `led_node` (choices при ≤5 узлах, иначе select) и поле `led_height_<index>` (unit input), обе на всю ширину, плюс подсказка `led_node_hint` (src/editors/properties/catalog.ts:391-404). Smoke `smoke_ui_polish_963_reference.mjs` сравнивает метрики панели продукта с эталоном: старый публичный бандл 33a364d плюс замороженный прототип. До изменения число групп и все Y-координаты расходились, тест краснел в обеих темах. После изменения тест строит ожидаемую геометрию: клонирует метрики эталона, сдвигает все группы, поля и подсказки на высоту новой секции и вставляет её первой с полями `led_node`/`led_height_0` и подсказкой. Сравнение групп и полей идёт тем же `near` (≤1px).\n\nРазобранные пути:\n- `metrics()` измеряет `.hp-prop-group`, `.hp-prop-hint` и `[data-property]`. `data-property` висит на обёртке `.hp-prop-field`, то есть бокс поля включает label 16px + 5px и сам контрол (surface.ts:178-181). Поэтому `inputHeight-1` даёт ровно разницу контролов 36→35 при одинаковом label.\n- В исходнике эталона 33a364d у LED группа `features` не имеет `featureTitle`, это группа без заголовка. Поэтому `top = details.fields[0].y - details.y` равен padding-top (16px) именно для группы без заголовка, как у новой секции.\n- `rowGap` берётся из второй строки сетки geometry (row-gap 10), `hintGap` и `bottom` — из группы position (margin 12, padding 16) (styles.ts:30,35,40).\n- Фикстура LED имеет 3 узла (ui-polish-963-fixture.mjs:16), поэтому контрол — `choices` (min 35px, settings-action.styles.ts:55), а ключ — `led_height_0`.\n- Текст подсказки совпадает с RU-строкой `led_node_hint` (strings.ts:118).\n\n## Разбор решения\n\n### Независимость эталона и допуск\n\nПравильно: эталон не правится, продуктовая геометрия не используется как ожидание. Все величины для новой секции выводятся из метрик прототипа (`approved`), продукт участвует только как `actual`. Допуск `near` ≤1px общий для старых и новых элементов. Это повторяет уже принятый паттерн для двери (#1348/#1475) и стены (#1381/#1399).\n\nОснование: demo/smoke_ui_polish_963_reference.mjs:95,131-156; сравнение — 157-158.\n\n### Корректность выведенных отступов\n\nКаждая величина соответствует реальному CSS продукта. `top` берётся из группы без заголовка (features у LED в эталоне без title), а не из position с заголовком, поэтому первый ряд не получает лишний отступ на высоту заголовка. `rowGap` равен row-gap сетки, `hintGap` — margin-top подсказки, `bottom` — padding-bottom группы. Сдвиг применяется ко всем группам, полям и подсказкам, включая `hint`, которые в ветке для двери не трогаются.\n\nОснование: catalog.ts@33a364d: группа features для led без `featureTitle`; surface.ts:197 (заголовок рисуется только при `group.title`); styles.ts:30,35,40.\n\n### Высота сегментированного выбора: константа из UI Kit\n\n`choiceHeight=inputHeight-1` — это зашитая разница UI Kit (`property-choice` min 35px против поля 36px), а не вывод из прототипа. В прототипе LED нет сегментированного контрола на всю ширину, из которого высоту можно было бы измерить, поэтому для этой задачи приём оправдан, и комментарий объясняет причину. Ограничение: при смене плотности в UI Kit тест покраснеет, но это скорее желательный сигнал. Если узлов станет больше 5, контрол сменится на select и `-1` станет неверным; для фиксированной фикстуры с тремя узлами это не актуально.\n\nОснование: src/styles/settings-action.styles.ts:55; catalog.ts:399; ui-polish-963-fixture.mjs:16.\n\n### Высота новой подсказки\n\nСлабое место. `hintHeight` взят из подсказки группы position («Положение определяется точками ленты.», короткая, одна строка). Новая строка «Выберите точку ленты, чтобы изменить её высоту в 3D.» примерно на 50% длиннее при ширине около 314px. Тест молча предполагает, что она тоже займёт одну строку. Для стены/контура в этом же файле высоту новой копии честно измеряют клоном подсказки в шрифте и ширине прототипа (строки 103-107). При другом шрифте (`HP_QA_SEGOE_DIR` против `applyHaDialogTypography`) или небольшом изменении метрик перенос на вторую строку даст расхождение около 16px в `_led_height_hint`, `_section_geometry` и всех последующих группах. При этом сам эталон не изменится, и источник ошибки будет неочевиден. Результат S6 говорит, что сейчас всё зелёное, то есть в текущей типографике текст помещается.\n\nОснование: demo/smoke_ui_polish_963_reference.mjs:137,150 против 100-108; strings.ts:118,147.\n\n### Сопровождение\n\nБлок компактный, комментарий объясняет неочевидное: какая секция добавлена, что берётся из прототипа и почему 35 px. Деструктуризация `[position,geometry,,details]` держится на фиксированном порядке групп эталона. Для неизменного pinned-эталона это допустимо. Записи в CHANGELOG (en/ru) соответствуют сути.\n\nОснование: demo/smoke_ui_polish_963_reference.mjs:132-135; docs/CHANGELOG.md, docs/CHANGELOG.ru.md.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Высоту подсказки `led_node_hint` лучше измерять так же, как копию для стены/контура (строки 103-107): клон `.hp-prop-hint` группы position эталона с новым текстом, `width` равной ширине оригинала и `height:auto`. Полученное значение использовать вместо `position.hint[0].box[3]`. Выгода: ожидание выводится из шрифта и ширины прототипа и не зависит от догадки, что текст поместится в одну строку. Возможный перенос при другой типографике станет корректным ожиданием, а не ложным провалом всех последующих групп. Цена: один `evaluate` и несколько строк, паттерн уже есть в файле.\n\n## Границы анализа\n\nСборку, тесты и smoke я не запускал (S7). Анализ сделан по исходникам head fb39b25: smoke, catalog/surface/styles/strings свойств, settings-action.styles, фикстура #963 и helper эталона. Для сравнения прочитан исходник catalog.ts на 33a364d (база эталона). Замороженный прототип `app.mjs`/`houseplan-card.css` не читал: я исхожу из того, что `syncSidebarGroups` не меняет порядок групп и отсутствие заголовка у features для LED. Из S6 использован только квиток «Тесты для задачи #1908 (перед ревью)» со статусом passed и пустым списком failures для этого же SHA. Сам report.json мне недоступен, поэтому я не могу подтвердить, что в набор входил этот smoke на неизменном beta.4 в обеих темах и что `_led_height_hint` был true. Требование issue о зелёном прогоне принимаю на основании этого квитка.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 38fa8013ae41b32296ec4149b7cea4aca4e54cea → fb39b2580b56ba74d06bb316534017a6ff63d158\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-21T23:43:14.091Z",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1908,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1908",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "artifactId": 17491758430,
-        "runId": 50927204002,
-        "runAttempt": 1,
-        "completedAt": "2026-12-21T23:43:17Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50927204002",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "38fa8013ae41b32296ec4149b7cea4aca4e54cea"
+      "devBuild": {
+        "status": "pending"
       }
     },
     "1909": {
@@ -9583,72 +9469,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1908,
-    "worker": "github-coordinator",
-    "token": "1159:github:50926307420:1:tick:2:admit",
-    "fence": 1159,
-    "materialSha": "fb39b2580b56ba74d06bb316534017a6ff63d158",
-    "expectedBase": "38fa8013ae41b32296ec4149b7cea4aca4e54cea",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797896091826,
-    "expiresAt": 1797900227466,
-    "patchId": "afa8ef415021e32e027c6a976bda29c8aeef86e3",
-    "reviewRequest": "review:1908:1:afa8ef415021e32e027c6a976bda29c8aeef86e3:38fa8013ae41b32296ec4149b7cea4aca4e54cea"
-  },
+  "active": null,
   "events": {
-    "github:50926307420:1:completions:message:a4e296a001107cbe6f296ca109ce68a3a7f3c3b671660e773906405176e5154e": {
-      "digest": "51f7387406e17f75ee9a3d56f819b66c14d9e3b3d64c3ff2d283e3601b33cf83",
-      "issue": 1908
-    },
-    "finish:3157b675-97d8-4e23-8625-65af42d02975:finish:1:synchronized": {
-      "digest": "d0b019c3af41c1f268e0e66a6868e213820fd052f75b52ad940e9fdc189caaad",
-      "issue": 1908
-    },
-    "finish:d75a9d5a-ea60-4f93-9b57-15d3de125077": {
-      "digest": "270273740bd55f1f7a19b1e5a12ec0eed479c5380d2e62beb69a670a43762582",
-      "issue": 1908
-    },
-    "finish:eeb79ce6-eab8-4585-854c-0f9e4d83249d": {
-      "digest": "b78b173542f1fc8902ef6040220cbfbcc14bfec7c159f4b56f677e4268c7eb9c",
-      "issue": 1908
-    },
-    "finish:3157b675-97d8-4e23-8625-65af42d02975:finish:2:automation-pending": {
-      "digest": "40da0e3406aa146403affff03932ed92810640ae2d7c08af39c5958c8f26f93f",
-      "issue": 1908
-    },
-    "finish:3b957e4c-28be-46aa-b93c-58839913c2e5": {
-      "digest": "e38fbe359199f6b9ad5765f343c95d299726652a96b0be77e6e369236e7bc876",
-      "issue": 1908
-    },
-    "finish:3157b675-97d8-4e23-8625-65af42d02975:finish:3:s6-label": {
-      "digest": "d5ae4c8138e4a46504714a1d1b82b92927d41338e227f9b420cbe66a84690e94",
-      "issue": 1908
-    },
-    "finish:3157b675-97d8-4e23-8625-65af42d02975:finish:4:review-requested": {
-      "digest": "6e804a948bd0bb72f90abf342302cff7bb1998a8d13a13571f8653de0f9391cb",
-      "issue": 1908
-    },
-    "github:50927143018:1:tick:0:review-retry": {
-      "digest": "48a8bde42a8bda682bf2eb1d2fa1b5f200dc3e0d1365e0fc40e7ee377b64cd99",
-      "issue": 1908
-    },
-    "github:50927143018:1:completions:message:0e9f12a6512dfbd356d55d814c66308dea9c78f6c5dd70222682473fb3df648c": {
-      "digest": "e1d2ba685bf96d8d15442e6156a27cff064e5767d4360b264b772787ccf7bda4",
-      "issue": 1908
-    },
-    "github:50927143018:1:completions:message:2148744aecae231c6b1ac265fd33038ed08c1b15fbf1a4d0b01dd16a99d402f9": {
-      "digest": "c8e84dd4c3a8b37768426e388bd6c4445200fb1d89575e3010daf2f200f11638",
-      "issue": 1908
-    },
-    "github:50927895690:1:tick:0:review-presentation": {
-      "digest": "8258042513cb28db21cbca704b8f76a1c25a6e897a2853e58482858a15856252",
-      "issue": 1908
-    },
-    "github:50927895690:1:tick:0:review-complete": {
-      "digest": "6c9246b348e551c6f05acabbd4d88fe7e8cbf671e99a923ccbb31f0d2b6e67bd",
-      "issue": 1908
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9675,66 +9497,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:3157b675-97d8-4e23-8625-65af42d02975": {
-      "digest": "c5ec13854bf3d35b1ef30968c77fa2f3e792798826b2bb7e9ae1abe971112f00",
-      "issue": 1908,
-      "message": {
-        "kind": "queued",
-        "issue": 1908,
-        "at": 1797895630719,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "d056cf31985a99d54fbf91b9818e8a5ea34384d4",
-        "delivered": true
-      }
-    },
-    "github:50926307420:1:tick:2:admit": {
-      "digest": "1f1574af4426fe22688589e7a614c9253ad357e9a71c4fea51c51c3518b3f01f",
-      "issue": 1908,
-      "message": {
-        "kind": "admitted",
-        "issue": 1908,
-        "at": 1797896091826,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "d056cf31985a99d54fbf91b9818e8a5ea34384d4",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:3157b675-97d8-4e23-8625-65af42d02975:finish:3:s6-complete": {
-      "digest": "c6c2a845492f14d9f00620cd1b8cc0d272d1824356a7ee708b04c04f456fc06b",
-      "issue": 1908,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1908,
-        "at": 1797896326868,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "fb39b2580b56ba74d06bb316534017a6ff63d158",
-        "phase": "review",
-        "evidence": {
-          "id": "20261221T233842280-bfc47f2d",
-          "name": "Тесты для задачи #1908 (перед ревью)",
-          "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T233842280-bfc47f2d/report.json",
-          "materialSha": "fb39b2580b56ba74d06bb316534017a6ff63d158",
-          "status": "passed",
-          "finishedAt": "2026-12-21T23:38:45.764Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
