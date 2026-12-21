@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 49128,
-  "nextTicket": 1135,
+  "revision": 49129,
+  "nextTicket": 1136,
   "nextFence": 1134,
   "tasks": {
     "934": {
@@ -6450,14 +6450,14 @@
       "track": "ask",
       "layer": "product",
       "branch": "codex/1839-stairs-opening",
-      "materialSha": "812a3582d3fe9162fc2f5fad24aa50ef5ac93cd2",
+      "materialSha": "d38af7c1ba38fbce2fc2ae24fdeff16b2b7163ca",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1132,
-      "queued": false,
+      "ticket": 1135,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797868397010,
-      "reviewEntry": 1,
+      "readyAt": 1797869600923,
+      "reviewEntry": 2,
       "patchId": "2914da37791923edfc014c904f8854e1020b02a9",
       "changedFiles": [
         "custom_components/houseplan/core/import_export.py",
@@ -6496,20 +6496,6 @@
         "failures": []
       },
       "reviewRound": 1,
-      "reviewRequest": "review:1839:1:2914da37791923edfc014c904f8854e1020b02a9:67fb80f799293e54c7e3ff30f47e1bc516f9c477",
-      "reviewMaterial": {
-        "materialSha": "812a3582d3fe9162fc2f5fad24aa50ef5ac93cd2",
-        "expectedBase": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
-        "patchId": "2914da37791923edfc014c904f8854e1020b02a9"
-      },
-      "reviewRetry": {
-        "requestId": "review:1839:1:2914da37791923edfc014c904f8854e1020b02a9:67fb80f799293e54c7e3ff30f47e1bc516f9c477",
-        "eventId": "github:50840781816:1:tick:0:review-retry",
-        "at": 1797868904586,
-        "runId": null,
-        "runAttempt": null
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1839:1:2914da37791923edfc014c904f8854e1020b02a9:67fb80f799293e54c7e3ff30f47e1bc516f9c477",
         "at": 1797869329909
@@ -9297,7 +9283,8 @@
     }
   },
   "waiting": [
-    1895
+    1895,
+    1839
   ],
   "active": {
     "issue": 1893,
@@ -9913,6 +9900,29 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:b6c0f3c2-1e24-4cca-95bd-712ec133c3cb": {
+      "digest": "e159bb6d4306539a5ed6a6ad183b7552e863193db89499af67cea6a11cae15b5",
+      "issue": 1839,
+      "message": {
+        "kind": "queued",
+        "issue": 1839,
+        "at": 1797869600923,
+        "entry": 2,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "d38af7c1ba38fbce2fc2ae24fdeff16b2b7163ca",
+        "evidence": {
+          "id": "20261221T155843631-dcdc891f",
+          "name": "Тесты для задачи #1839 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1839-stairs-opening/.git/process-next/runs/20261221T155843631-dcdc891f/report.json",
+          "materialSha": "812a3582d3fe9162fc2f5fad24aa50ef5ac93cd2",
+          "status": "passed",
+          "finishedAt": "2026-12-21T16:01:05.974Z",
+          "execution": "wsl",
+          "failures": []
+        }
       }
     }
   },
