@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2690,
+  "revision": 2691,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -797630,7 +797630,8 @@
             1878,
             1879,
             1880,
-            1882
+            1882,
+            1883
           ],
           "completed": [
             1867,
@@ -805605,7 +805606,8 @@
     "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:completion:3bc982b5-c339-475b-b580-0bba0a7bfd8e": "5e599f0a9c31c2deb477537fabb4d47c9dbd3fb31d2bd4466cf9fb19bc54769c",
     "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:completion:c94cdc49-b18c-4368-ab92-b619ce00f901": "9959f4ae92346eb02b4b83dea5b3ca5d9f6a3c235affad89977b338731213592",
     "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:completion:3eb5fdd8-dd77-457c-b432-b27549e31ea3": "eed91a7b38ccd927f31baaa63a90fbad31252e123c86b0ea6832812cf50fe849",
-    "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:completion:cebd1123-ab59-4b14-9919-8ed25b58c2ce": "2ffa8aa5ebb6c3bea021e00a39549c68ead6b9aa9bdd1e7504309fcecf1bc121"
+    "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:completion:cebd1123-ab59-4b14-9919-8ed25b58c2ce": "2ffa8aa5ebb6c3bea021e00a39549c68ead6b9aa9bdd1e7504309fcecf1bc121",
+    "release:b1ed4f30-924a-4ec1-8e43-a9650d2d5927:completion:7ad04f93-b8f9-438c-b826-2f586dae8e3a": "a47fe1e710132cb85066fda3533e3fa923df3a484f8264f098a152aca7996e22"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
