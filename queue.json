@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50315,
+  "revision": 50316,
   "nextTicket": 1157,
   "nextFence": 1157,
   "tasks": {
@@ -8416,7 +8416,7 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1909-zigbee-led-spatial-anchor",
-      "materialSha": "fd8f4e1b5c494e7f83ab81860703a431e13ad92d",
+      "materialSha": "436ef3960ea3674fd91c78a0037529c7878c8710",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1156,
@@ -8424,7 +8424,7 @@
       "status": "S6-in-progress",
       "readyAt": 1797894352199,
       "reviewEntry": 2,
-      "patchId": "837239d3480f9b18695cc66095873c33f7f0ba98",
+      "patchId": "7e9d55ee2f87045daf7674a2a462b365039be922",
       "changedFiles": [
         "demo/smoke_zigbee_3d_rotation.mjs",
         "demo/smoke_zigbee_led_topology.mjs",
@@ -8443,10 +8443,7 @@
         "entry": 1,
         "detail": "Браузер: zigbee led topology: failed",
         "eventId": "finish:cf9431b2-2904-4503-8110-9d357217ef9a:finish:2:return:return:1909"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1797894647039,
-      "automationDetail": "Queue remained busy; retry the same event ID"
+      }
     }
   },
   "ownerDecisions": {},
@@ -9400,11 +9397,12 @@
     "worker": "github-coordinator",
     "token": "1156:github:50921825489:1:tick:2:admit",
     "fence": 1156,
-    "materialSha": "fd8f4e1b5c494e7f83ab81860703a431e13ad92d",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "436ef3960ea3674fd91c78a0037529c7878c8710",
+    "expectedBase": "cad161410e7a605526b4c315658e8eca0aa203e7",
+    "phase": "testing",
     "admittedAt": 1797894561662,
-    "expiresAt": 1797895019519
+    "expiresAt": 1797895024031,
+    "patchId": "7e9d55ee2f87045daf7674a2a462b365039be922"
   },
   "events": {
     "github:50919844935:1:completions:message:a3c6ddcafe9b29d59adb8b749ad492ae8abd3702d95f93f04adc2fcf4acd7d6b": {
@@ -9453,6 +9451,10 @@
     },
     "finish:21aa3e92-acbd-4f8f-86bb-780fb2cd8b82": {
       "digest": "a9361e9990d9503f0bfacf4fb8fd6587be22a75cc9aefac659557c27e8fb2c5d",
+      "issue": 1909
+    },
+    "finish:86d02661-2492-4ba9-b562-7aafaaae9911:finish:1:synchronized": {
+      "digest": "1259a14e1c5dcbbedf55bd371bbcffebcacbf0f8495be06f9f5f2ec95f847791",
       "issue": 1909
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
