@@ -202,37 +202,60 @@ const inert = await page.evaluate(async ({ core, id }) => {
     && c._tip === before.tip && c._infoCard === before.info
     && c._deviceDrag === before.drag && c._selId === before.sel;
   out.noDeviceHoverAttribute = !sr().querySelector('.dev[data-hp-device-hover]');
-  const ctx = new MouseEvent('contextmenu', { ...opts, button: 2 });
-  dev?.dispatchEvent(ctx);
-  await c.updateComplete;
-  // The shared editor context owner may legitimately prevent the browser menu
-  // at this plan point. It must not treat a marker as a device target in Plan.
-  const syntheticMenu = sr().querySelector('.hpf-context-menu:not([inert])');
-  out.syntheticContextDidNotTargetDevice = !!dev && syntheticMenu?.dataset.hp === 'editor-target-menu'
-    && syntheticMenu.dataset.id !== id && serviceCalls === 0 && wsCalls === 0;
   c.hass.callService = oldCallService;
   c.hass.callWS = oldCallWS;
   return out;
 }, { core: probe.core, id: probe.id });
 
-const menus = '.hpf-context-menu:not([inert])';
+// Leave Draw before probing secondary actions, or its pending wall operation
+// consumes the click before hit routing. Keep the world point and camera.
 await page.keyboard.press('Escape');
-await page.locator(menus).waitFor({ state: 'hidden' });
-const contextAtMarker = async () => {
-  if (!probe.core) return null;
-  await page.mouse.click(probe.core.x, probe.core.y, { button: 'right' });
+await page.evaluate(() => window.__hpTest.setTool('select'));
+await page.evaluate(() => window.__hpTest.settled());
+const menus = '.hpf-context-menu:not([inert])';
+const beforeContext = await page.evaluate(({core,id}) => {
+  const c=window.__card;
+  return !!core && c._mode==='plan' && c._tool==='select' && !c._path.length
+    && c._editorRuntime.editorOperationCommands().length===0
+    && c._editorDeviceHits(core.x,core.y).some(hit=>hit.id===id);
+},probe);
+const readContext = async () => {
   const menu = page.locator(menus);
   await menu.waitFor();
   return menu.evaluate(el => ({ owner: el.dataset.hp, target: el.dataset.id ?? null,
     commands: [...el.querySelectorAll('[role="menuitem"]')].map(item => item.dataset.action) }));
 };
-const withMarker = await contextAtMarker();
-await page.keyboard.press('Escape');
-await page.locator(menus).waitFor({ state: 'hidden' });
-await page.locator(`.devlayer [data-hp="device"][data-id="${probe.id}"]`).evaluate(el => { el.style.display = 'none'; });
-const withoutMarker = await contextAtMarker();
-const contexts = { contextBelongsToPlan: withMarker?.owner === 'editor-target-menu' && withMarker.commands.length > 0,
-  markerDoesNotChangePlanContext: JSON.stringify(withMarker) === JSON.stringify(withoutMarker) };
+const closeContext = async () => {
+  await page.keyboard.press('Escape');
+  await page.locator(menus).waitFor({state:'hidden'});
+};
+const marker = page.locator(`.devlayer [data-hp="device"][data-id="${probe.id}"]`);
+await marker.evaluate((el,p)=>el.dispatchEvent(new MouseEvent('contextmenu',{
+  bubbles:true,composed:true,cancelable:true,button:2,clientX:p.x,clientY:p.y,
+})),probe.core);
+const synthetic=await readContext();
+await closeContext();
+await page.mouse.click(probe.core.x,probe.core.y,{button:'right'});
+const withMarker=await readContext();
+await closeContext();
+await marker.evaluate(el=>{
+  el.style.display='none';
+  // The probe changes presentation directly, so invalidate the same index
+  // that an ordinary marker re-render would invalidate.
+  window.__card._deviceHits.invalidate();
+});
+await page.mouse.click(probe.core.x,probe.core.y,{button:'right'});
+const withoutMarker=await readContext();
+const switchEditor='editor-context-switch-editor';
+const contexts={
+  selectWithoutPendingWallOperation:beforeContext,
+  syntheticMatchesPhysicalContext:JSON.stringify(synthetic)===JSON.stringify(withMarker),
+  roomOwnsContextUnderLandmark:withMarker.owner==='room-context-menu'
+    && withMarker.target==='r1' && withoutMarker.owner===withMarker.owner && withoutMarker.target===withMarker.target
+    && withoutMarker.commands.includes('room-settings') && !withoutMarker.commands.includes(switchEditor),
+  landmarkOnlyAddsEditorSwitch:JSON.stringify(withMarker.commands)===JSON.stringify([...withoutMarker.commands,switchEditor]),
+};
+if(!Object.values(contexts).every(Boolean))console.error('plan context witness',{synthetic,withMarker,withoutMarker});
 const res = { ...probe.out, ...gear, ...inert, ...contexts };
 checkAll(res);
 await finish(browser, res);

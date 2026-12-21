@@ -82,6 +82,14 @@ try {
   await toolMenu.waitFor({state:'hidden'});
   check('furniture.dismissed_tool_menu_adds_nothing', (await state()).count, panBefore.count);
   check('furniture.dismissed_tool_menu_retains_symbol', (await state()).armed, true);
+  await page.mouse.click(empty.x, empty.y, {button:'right'});
+  await toolMenu.waitFor({state:'visible'});
+  await page.mouse.click(empty.x, empty.y);
+  await toolMenu.waitFor({state:'hidden'});
+  await page.evaluate(async () => window.__hpTest.waitForWrites());
+  const dismissed=await state();
+  check('furniture.mouse_dismiss_only', [dismissed.count,dismissed.history,dismissed.writes,dismissed.armed],
+    [panBefore.count,panBefore.history,panBefore.writes,true]);
   await page.mouse.click(empty.x, empty.y); await page.evaluate(async () => window.__hpTest.waitForWrites());
   check('furniture.next_deliberate_click_works', (await state()).count, panBefore.count + 1);
   await arm(); const contextBefore = await state();
