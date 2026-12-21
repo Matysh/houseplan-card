@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49503,
+  "revision": 49504,
   "nextTicket": 1143,
   "nextFence": 1143,
   "tasks": {
@@ -6428,20 +6428,14 @@
         "tests_backend/test_led_strips.py"
       ],
       "notice": {
-        "key": "4:review-findings",
-        "reason": "review-findings",
-        "status": "delivered",
-        "fromStatus": "S7-code-review",
-        "at": 1797875959199,
-        "entry": 4,
-        "requestId": "review:1838:4:e385612b2ec894eae45c3068e394f85656199054:f087976e135e649c9cda0db5f13feac60241d07b",
-        "reviewReturn": {
-          "token": "1141:finish:24027f01-8fb1-43d3-b1c3-f6076ed90f22:finish:1:admit",
-          "materialSha": "6b6b9e0be5e95dc5e9b8ea3b488d79eb69fef23d",
-          "runId": 50862986557,
-          "runAttempt": 1
-        },
-        "transitionConfirmed": true
+        "key": "5:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1797877446554,
+        "entry": 5,
+        "detail": "Браузер: webgl door lintel: failed",
+        "eventId": "finish:edc4bd12-bf40-4479-a634-4e6ee3e078ff:finish:3:return:return:1838"
       },
       "s6": {
         "id": "20261221T174441515-4d043659",
@@ -6457,7 +6451,8 @@
       "reviewCorrection": {
         "requestId": "review:1838:4:e385612b2ec894eae45c3068e394f85656199054:f087976e135e649c9cda0db5f13feac60241d07b",
         "at": 1797875959199
-      }
+      },
+      "reason": "checks-failed"
     },
     "1839": {
       "issue": 1839,
@@ -9188,18 +9183,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1838,
-    "worker": "finish",
-    "token": "1142:finish:edc4bd12-bf40-4479-a634-4e6ee3e078ff:finish:1:admit",
-    "fence": 1142,
-    "materialSha": "8ab27b8d6c76d23db2867e967cd54a6c9c352589",
-    "expectedBase": "f087976e135e649c9cda0db5f13feac60241d07b",
-    "phase": "testing",
-    "admittedAt": 1797876867756,
-    "expiresAt": 1797877687849,
-    "patchId": "1a3561591668667bec9c986d5a4f915cb9f451cc"
-  },
+  "active": null,
   "events": {
     "github:50833707153:1:label:spec-request": {
       "digest": "2cbb2f5135ecf313043feeca9fae5b311460425333696a4fc1b470f23214de5e",
@@ -9537,6 +9521,10 @@
       "digest": "b563b6e066fb88005975c668970bdf2f5694e948dae29ebb246aad04985ad41b",
       "issue": 1838
     },
+    "finish:edc4bd12-bf40-4479-a634-4e6ee3e078ff:finish:3:return": {
+      "digest": "1837ac69c11dcb469483a512a326e687cfb8dd8e63901f88da9fe1d756a1abb5",
+      "issue": 1838
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9866,6 +9854,26 @@
           "finishedAt": "2026-12-21T17:53:37.304Z",
           "execution": "wsl",
           "failures": []
+        }
+      }
+    },
+    "finish:edc4bd12-bf40-4479-a634-4e6ee3e078ff:finish:3:return:return:1838": {
+      "digest": "1837ac69c11dcb469483a512a326e687cfb8dd8e63901f88da9fe1d756a1abb5",
+      "issue": 1838,
+      "message": {
+        "kind": "return",
+        "issue": 1838,
+        "at": 1797877446554,
+        "entry": 5,
+        "notice": {
+          "key": "5:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1797877446554,
+          "entry": 5,
+          "detail": "Браузер: webgl door lintel: failed",
+          "eventId": "finish:edc4bd12-bf40-4479-a634-4e6ee3e078ff:finish:3:return:return:1838"
         }
       }
     }
