@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 50189,
-  "nextTicket": 1153,
+  "revision": 50190,
+  "nextTicket": 1154,
   "nextFence": 1153,
   "tasks": {
     "934": {
@@ -8337,6 +8337,20 @@
         "status": "published",
         "sourceSha": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab"
       }
+    },
+    "1905": {
+      "issue": 1905,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1905-shadow-shader-parity-fixture",
+      "materialSha": "eae03daaad7c88b071e759455885a88ff499eba7",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1153,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797893513275,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -9284,7 +9298,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1905
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -9326,6 +9342,19 @@
         "track": "show",
         "layer": "product",
         "materialSha": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab"
+      }
+    },
+    "finish:27cdb104-a256-4943-aa93-75f20a3e7f85": {
+      "digest": "9063101a7c08e2ad22d6a17316d9f562e2e54495257fb90161ed4bd1344e7da3",
+      "issue": 1905,
+      "message": {
+        "kind": "queued",
+        "issue": 1905,
+        "at": 1797893513275,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "eae03daaad7c88b071e759455885a88ff499eba7"
       }
     }
   },
