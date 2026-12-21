@@ -91,6 +91,7 @@ export interface StairEditorHostPort {
   hass: unknown;
   _mode: 'view' | 'plan' | 'devices' | 'decor';
   _tool: MarkupTool;
+  _ledEditor?: { sel: string | null; select(id: string | null): void } | null;
   _curSpaceCfg: unknown;
   _cfgEpoch: number;
   _modelCache: unknown;
@@ -505,6 +506,7 @@ export class StairEditorRuntime {
     event.preventDefault();
     event.stopPropagation();
     if (this.properties && !this.properties.select(stair.id)) return;
+    if (this.owner._ledEditor?.sel) this.owner._ledEditor.select(null);
     this.selectedId = stair.id;
     this.drag = {
       pid: event.pointerId,

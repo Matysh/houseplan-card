@@ -1,4 +1,7 @@
 {
+  "led.node_height": "Point {n} · Hauteur",
+  "led.node_height_hint": "Hauteur du dessous du ruban au-dessus du sol. Laissez vide pour utiliser la hauteur de l’appareil.",
+  "led.node_height_error": "Saisissez une hauteur dans la plage affichée.",
   "led.icon_height_conflict": "Réduisez la hauteur dans les réglages de l’appareil avant de remplacer le ruban LED par une icône.",
   "led.tool": "Ruban LED",
   "led.hint": "Tracez le ruban point par point le long des faces des murs ou sur le sol ; il s’aimante à la grille et aux faces des murs. Ensuite, choisissez l’appareil qu’il représente.",

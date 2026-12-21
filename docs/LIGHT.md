@@ -629,7 +629,18 @@ only the geometry differs:
   before any detached render. Its connection-only negative case retains the old
   lifecycle despite suppressing late updates; `smoke_led_strip_glow` separately
   keeps the browser's visible fade/transition-event coverage (#794).
-- **Visibility.** Classify and sample the full polyline at intervals up to
+- **WebGL node heights and shadows (#1838).** The Ø 2 cm tube, hit path and
+  light share one 3D axis. Offset each original segment on its free side
+  and interpolate elevation before joining it. Node elevations are ignored
+  by 2D and the SVG projection. The WebGL LED shadow atlas has a separate
+  budget: 32 probes per floor, at most eight per strip and 16 cube faces per
+  frame, independently of lamps and sun. Prefer a probe per active strip
+  and then fill longer sampling gaps; once exhausted use the planar field
+  below for sources without a probe. No camera movement repacks the atlas.
+  When a complete generation is available, real wall, floor, furniture and
+  stair geometry owns visibility, not the planar masks. A visual cutaway
+  shell or stair section is not a light blocker.
+- **SVG / budget fallback visibility.** Classify and sample the full polyline at intervals up to
   one quarter of the SVG radius in 2D and Static, or 7.5 cm in WebGL,
   retaining every actual vertex and both ends; never thin a short final run
   or an acute corner. The continuous field is clipped to the union of the

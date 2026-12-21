@@ -2284,7 +2284,10 @@ prefixes, so there is no storage migration.
 ## LED strips: `space.led_strips` (#780)
 
 ```ts
-led_strips?: Array<{ id: string; points: [number, number][]; marker: string | null; active?: boolean }>;
+led_strips?: Array<{
+  id: string; points: [number, number][]; marker: string | null; active?: boolean;
+  heights_cm?: Array<number | null>;
+}>;
 ```
 
 - Optional; absent = no strips; no `model_version` bump. Coordinates are the
@@ -2295,6 +2298,13 @@ led_strips?: Array<{ id: string; points: [number, number][]; marker: string | nu
   **including** hidden shapes; unique `id` per space; at most one record per
   marker in the whole config. `active` is a strict boolean; `false` needs a
   marker.
+- **Node elevations (#1838).** The optional array parallels `points` exactly.
+  Each number is the bottom elevation in centimetres (−600 to 600); zero
+  is explicit and null inherits the general marker height. A closed contour
+  repeats the first elevation at the final point. All-null data is omitted.
+  New edits obey the current wall-cut limit; lowering the cut does not
+  erase a stored height. Both exports and the anonymised geometry projection
+  preserve these centimetres without coordinate scaling.
 - **Write-path normalisation** (`led_strips.py`, after structure/duplicate
   checks, before referential validation, one transaction): a link to a marker
   that is missing (deleted, tombstoned) becomes `marker: null, active: true`

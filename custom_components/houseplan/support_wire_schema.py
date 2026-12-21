@@ -539,6 +539,7 @@ SPACE = Object(
                     **fields("id marker", REF_OR_NULL),
                     "active": nullable(BOOL),
                     "points": Array(POINT),
+                    "heights_cm": Array(nullable(NUMBER)),
                 }
             )
         ),

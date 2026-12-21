@@ -8745,7 +8745,7 @@ export class HouseplanCard extends LitElement {
     return this._mode === 'view' && target instanceof Element
       && (target.hasAttribute('data-hp-3d-native') || !!(
         this._plan3dHost?.canvas.hasAttribute('data-hp-plan-3d-ready')
-        && target.matches('.led-hit') && target.closest('[data-hp-iso-perspective-floor]')
+        && target.matches('.led-hit') && target.closest('.iso-scene-surface')
       ));
   }
 
@@ -8756,7 +8756,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private _nativeDeviceAt(x: number, y: number): DevItem | undefined {
-    const id = this._plan3dHost?.pick(x, y);
+    const id = this._plan3dHost?.pickRibbon(x, y) ?? this._plan3dHost?.pick(x, y);
     return id ? this._renderDevices.find(device => device.id === id && device.space === this._space) : undefined;
   }
 
@@ -8805,7 +8805,7 @@ export class HouseplanCard extends LitElement {
     this._viewRuntimes.openDeviceMenu({ current, target, x, y });
   }
 
-  private _clickDevice(ev: Event, d: DevItem): void {
+  private _clickDevice(ev: Event, d: DevItem, pickedRibbon = false): void {
     const showToast = this._captureToast();
     // Devices are passive landmarks in Plan/Background. Guard before stopping
     // propagation so a Background tool still owns the same canvas point even
@@ -8815,7 +8815,7 @@ export class HouseplanCard extends LitElement {
     const picked = this._nativeDeviceForAction(ev, d);
     if (!picked) return;
     ev.stopPropagation();
-    d = this._nativeDeviceTarget(ev.currentTarget) ? picked : this._deviceForClickEvent(ev, picked);
+    d = pickedRibbon || this._nativeDeviceTarget(ev.currentTarget) ? picked : this._deviceForClickEvent(ev, picked);
     if (this._deviceDrag?.moved || this._suppressClick || this._holdFired) return;
     if (this._mode === 'devices') {
       const properties = this._editorRuntime?.properties;
@@ -10377,6 +10377,14 @@ export class HouseplanCard extends LitElement {
       && this._model.length > 1;
   }
 
+  private _ribbonHover = false;
+  private _leaveRibbon(): void {
+    if (!this._ribbonHover) return;
+    this._ribbonHover = false;
+    this._stageEl?.removeAttribute('data-ribbon-hover');
+    this._clearPointerHover();
+  }
+
   private _stagePointerMove(ev: PointerEvent): void {
     this._roofWindows.hover(ev);
     const path = ev.composedPath();
@@ -10386,6 +10394,17 @@ export class HouseplanCard extends LitElement {
       ? ev : null;
     if (this._navigation3d && !this._nativeHoverPointer) this._gestureHover = null;
     if (this._mode === 'view' && this._plan3dPresentation && !this._pointers.has(ev.pointerId)) {
+      const stripId = sceneInput && ev.pointerType === 'mouse' && !this._cameraGestureActive
+        && this._plan3dHost?.pickRibbon(ev.clientX, ev.clientY, 6, true);
+      const strip = stripId && this._renderDevices.find(d => d.id === stripId && d.space === this._space && !d.hidden);
+      if (strip) {
+        this._clearSpatialRoomHover();
+        this._ribbonHover = true;
+        this._stageEl?.setAttribute('data-ribbon-hover', '');
+        this._showDeviceTip(ev, strip);
+        return;
+      }
+      this._leaveRibbon();
       if (sceneInput && planGestureOwnerFromPath(path).kind !== 'interactive') this._moveSpatialRoomHover(ev);
       else this._clearSpatialRoomHover();
     }
@@ -10535,6 +10554,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private _stagePointerLeave(ev: PointerEvent): void {
+    this._leaveRibbon();
     this._roofWindows.leave();
     this._gestureHover = null;
     this._nativeHoverPointer = null;
@@ -15452,7 +15472,7 @@ export class HouseplanCard extends LitElement {
           decorWidth: NORM_W, decorHeight: this._decorH,
           lights: [...currentWallLights.map(({ ribbon, ...source }) => ({
             ...source, id: source.key, points: source.points.map(([x, y]) => [x, y]), wallClip,
-            ribbon: !!ribbon, automaticRibbon: ribbon?.automatic,
+            ribbon: !!ribbon, levels: ribbon?.levels, automaticRibbon: ribbon?.automatic,
             height: ribbon?.height ?? lampHeights.get(source.key) ?? sectionHeight,
           } as import('./plan-3d-light-field').Plan3dLight)),
           ...sun3d.map(beam => ({
@@ -15756,8 +15776,8 @@ export class HouseplanCard extends LitElement {
               : isoLayers && !isoLayers.floorSymbols
                 ? nothing
                 : this._renderOpenings(disp)}` },
-      { id: "led", inputs: [...sceneInputs, this._mode], render: () => svg`${this._ledRt(space)?.renderLedLayerFor(this as never, space, disp.glow, view) ?? nothing}
-            ${this._mode === 'devices' && (this._ledEditor || space.led_strips?.some((s) => s.active !== false))
+      { id: "led", inputs: [...sceneInputs, this._mode, this._tool, this._ledEditor, this._ledEditor?.sel, this._ledEditor?.nodeIndex], render: () => svg`${this._ledRt(space)?.renderLedLayerFor(this as never, space, disp.glow, view) ?? nothing}
+            ${(this._mode === 'devices' || (this._mode === 'plan' && this._tool === 'select' && hasMarkers(this.planHost.capabilities))) && (this._ledEditor || space.led_strips?.some((s) => s.active !== false))
               ? this._ledEd(space.id)?.layer(space) : nothing}` },
       { id: "editor-top", inputs: [calibration, this._roofWindows.version, ...sceneInputs, ...[this._mode, this._tool, view.x, view.y, view.w, view.h, roofStageWidth]], render: () => svg`${this._roofWindows.render(view, roofStageWidth, disp.hideOpenings, disp.color)}
             ${this._renderWallThickUi()}
@@ -16595,6 +16615,15 @@ export class HouseplanCard extends LitElement {
     // The projected room link has a larger invisible hit area. A visible
     // stair beneath that margin still belongs to the linked flight.
     if (control && !control.matches('[data-hp="room-area-link"]')) return;
+    if (this._plan3dPresentation?.world.ribbons?.length) {
+      const touch = (event as PointerEvent).pointerType === 'touch';
+      const id = this._plan3dHost?.pickRibbon(event.clientX, event.clientY, touch ? 12 : 6);
+      const strip = id && this._renderDevices.find(d => d.id === id && d.space === this._space && !d.hidden);
+      if (strip) {
+        this._clickDevice(event, strip, true);
+        return;
+      }
+    }
     // In free orbit the fixed SVG proxies are hidden. Use the actual visible
     // stair surface and retain the same target and touch guards as in 2D.
     const stairId = this._nativeStairAt(event);

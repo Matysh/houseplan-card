@@ -1,3 +1,4 @@
+import { setLedNodeHeight } from '../../led-node-height';
 import { planLengthFromCm, RENDER_UNITS_PER_CM } from '../../physical-coordinates';
 import { stairCut } from '../../stairs';
 import { isRailingSide } from '../../stair-railing-options';
@@ -56,6 +57,14 @@ export function patchPropertiesTarget(
     };
     if (target.kind === 'contour') space.wall_segments = space.wall_segments?.map(setHeight);
     else space.partitions = space.partitions?.map(setHeight);
+    return true;
+  }
+  if (target.kind === 'led' && field.startsWith('led_height_')) {
+    const index = Number(field.slice('led_height_'.length));
+    if (!target.value.points[index] || value !== undefined && !finite(value)) return false;
+    const changed = setLedNodeHeight(target.value,index,value as number | undefined);
+    if (changed === target.value) return false;
+    space.led_strips = space.led_strips?.map(s=>s.id===changed.id ? changed : s);
     return true;
   }
   if (target.kind === 'device' || target.kind === 'led' || target.kind === 'contour') return false;

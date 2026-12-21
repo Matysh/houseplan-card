@@ -1235,6 +1235,13 @@
       "opaque": "<function _strict_bool>",
       "required": false
     },
+    "config.spaces[].led_strips[].heights_cm": {
+      "required": false
+    },
+    "config.spaces[].led_strips[].heights_cm[]": {
+      "nullable": true,
+      "opaque": "<function _node_height>"
+    },
     "config.spaces[].led_strips[].id": {
       "opaque": "<function _strip_id>",
       "required": true

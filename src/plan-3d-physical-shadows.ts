@@ -2,6 +2,7 @@ import { Box3, BufferAttribute, BufferGeometry, Camera, Color, DataTexture, Dept
   FloatType, Matrix4, Mesh, MeshBasicMaterial, NearestFilter, NoBlending, OrthographicCamera, PerspectiveCamera,
   RedFormat, RGBAFormat, Scene, Texture, UnsignedIntType, Vector3, Vector4, WebGLRenderTarget,
   type Group, type Material, type WebGLRenderer } from 'three';
+import { renderLengthFromCm } from './physical-coordinates';
 import type { Plan3dLight } from './plan-3d-light-field';
 import { assertPlan3dFramebuffer, Plan3dRenderError } from './plan-3d-failure';
 
@@ -25,8 +26,59 @@ for (let i = 0; i < SHADOW_FILTER_SIZE; i++) {
   SHADOW_FILTER[i * 2 + 1] = Number((Math.sin(angle) * radius).toFixed(8));
 }
 
-function activeCaster(source: Plan3dLight): boolean {
-  return (!source.sun || source.intensity > .001) && !source.ribbon && (!!source.surfaces?.length || source.points.length > 0);
+// Equal arc-length strata in 3D. A small fixed offset breaks up aliasing
+// against regularly spaced posts without introducing camera-dependent noise.
+export function stripShadowOrigins(source: Plan3dLight, budget: number): number[][] {
+  const path = source.points.map(([x,z],i) => new Vector3(x,source.levels?.[i] ?? source.height,z));
+  const lengths = [0];
+  for (let i=1;i<path.length;i++) lengths.push(lengths[i-1]+path[i].distanceTo(path[i-1]));
+  const total = lengths[lengths.length-1];
+  if (!total) return [path[0].toArray()];
+  const count = Math.min(budget, Math.max(2,Math.ceil(total / renderLengthFromCm(7.5))));
+  let end = 1;
+  return Array.from({length: count}, (_,i) => {
+    const jitter = ((i * .61803398875 + .5) % 1 - .5) * .55;
+    const at = total * (i + .5 + jitter) / count;
+    while (end < path.length - 1 && lengths[end] <= at) end++;
+    return path[end-1].clone().lerp(path[end],(at-lengths[end-1])/(lengths[end]-lengths[end-1])).toArray();
+  });
+}
+
+export const LED_SHADOW_MAX_PROBES = 32;
+export const LED_SHADOW_MAX_PROBES_PER_STRIP = 8;
+export const LED_SHADOW_FACES_PER_FRAME = 16;
+
+/** Give each active strip one probe before increasing density. Stable plan
+ * data, not the camera or list order, decides who receives extra probes. */
+export function ledShadowBudget(sources: readonly Plan3dLight[]): Map<number, number> {
+  const strips = sources.flatMap((source,index) => {
+    if (!source.ribbon || source.intensity <= .001 || source.points.length < 2) return [];
+    const length = source.points.reduce((sum,p,i) => {
+      if (!i) return sum;
+      const prev = source.points[i - 1];
+      return sum + Math.hypot(p[0] - prev[0], p[1] - prev[1],
+        (source.levels?.[i] ?? source.height) - (source.levels?.[i-1] ?? source.height));
+    },0);
+    if (!(length > 1e-8)) return [];
+    return [{index,length,weight:source.intensity,id:source.id ?? '',
+      limit:Math.min(LED_SHADOW_MAX_PROBES_PER_STRIP,Math.max(1,Math.ceil(length / renderLengthFromCm(7.5))))}];
+  }).sort((a,b) => b.weight-a.weight || a.id.localeCompare(b.id) || a.index-b.index).slice(0, LED_SHADOW_MAX_PROBES);
+  const budget = new Map(strips.map(strip => [strip.index,1]));
+  for (let remaining = LED_SHADOW_MAX_PROBES - strips.length; remaining > 0; remaining--) {
+    let best: typeof strips[number] | undefined;
+    for (const strip of strips) {
+      const count = budget.get(strip.index)!;
+      if (count < strip.limit && (!best || strip.length / count > best.length / budget.get(best.index)!)) best = strip;
+    }
+    if (!best) break;
+    budget.set(best.index,budget.get(best.index)! + 1);
+  }
+  return budget;
+}
+
+function activeCaster(source: Plan3dLight, stripsOnly: boolean): boolean {
+  return (stripsOnly ? !!source.ribbon && source.intensity > .001 : !source.ribbon && (!source.sun || source.intensity > .001))
+    && (!!source.surfaces?.length || source.points.length > 0);
 }
 
 function cutoutTexture(source: Material, key: 'map' | 'alphaMap'): Texture | null {
@@ -64,11 +116,13 @@ export class Plan3dPhysicalShadows {
   private scene = new Scene();
   private box = new Box3();
   private groups: readonly Group[] = [];
+  private floor?: Mesh;
   private geometryRequested = true;
   private geometryKey = '';
   private sourceKey = '';
   private dirty = true;
   private sources: readonly Plan3dLight[] = [];
+  private stripBudget = new Map<number,number>();
   private readonly ownedGeometry = new Set<BufferGeometry>();
   private target?: WebGLRenderTarget;
   private data?: DataTexture;
@@ -86,16 +140,23 @@ export class Plan3dPhysicalShadows {
     uHpShadowFilter: { value: SHADOW_FILTER },
   };
 
+  constructor(private readonly stripsOnly = false) {}
+  get pending(): boolean { return this.active && this.dirty; }
+  lastFaceCount = 0;
+
   get active(): boolean { return this.sourceKey !== ''; }
 
   setSources(sources: readonly Plan3dLight[]): void {
     // Metadata is indexed by the light shader's source order. Other emitters
     // reserve a slot, but changes to their optical state don't affect depth.
-    const recipes = sources.map(s => activeCaster(s) ?
-      [s.points, s.height, s.surfaces?.map(part => part.center), s.sun?.direction, s.sun?.bottom, s.sun?.top] : null);
+    const allocation = this.stripsOnly ? ledShadowBudget(sources) : new Map<number,number>();
+    const recipes = sources.map((s,i) => activeCaster(s,this.stripsOnly) && (!this.stripsOnly || allocation.has(i)) ?
+      [s.points, s.height, allocation.get(i), s.levels, s.surfaces?.map(part => part.center), s.sun?.direction, s.sun?.bottom, s.sun?.top] : null);
     const key = recipes.some(Boolean) ? JSON.stringify(recipes) : '';
     if (key === this.sourceKey) return;
     this.sourceKey = key;
+    this.stripBudget = allocation;
+    if (this.sources.some(s=>s.ribbon) !== sources.some(s=>s.ribbon)) this.geometryRequested = true;
     this.sources = key ? sources : [];
     if (!key) {
       this.clearCasters();
@@ -106,7 +167,8 @@ export class Plan3dPhysicalShadows {
     }
   }
 
-  setGeometry(groups: readonly Group[]): void {
+  setGeometry(groups: readonly Group[], floor?: Mesh): void {
+    this.floor = floor;
     // Keep references only. The first active source sees the latest world
     // matrices even when all preceding scene updates had no physical light.
     this.groups = groups;
@@ -115,12 +177,18 @@ export class Plan3dPhysicalShadows {
 
   private prepareGeometry(): void {
     this.geometryRequested = false;
+    const includeStripCasters = this.sources.some(s=>s.ribbon);
     const meshes: Mesh[] = [];
     for (const group of this.groups) {
       group.updateWorldMatrix(true, true);
       group.traverseVisible(object => {
-        if (object instanceof Mesh && !object.userData.hpLightTransparent) meshes.push(object);
+        if (object instanceof Mesh && (!object.userData.hpLightTransparent || (includeStripCasters && object.userData.hpStripCaster))) meshes.push(object);
       });
+    }
+    // The full floor mesh already has the actual stairwell opening cut out.
+    if (includeStripCasters && this.floor) {
+      this.floor.updateWorldMatrix(true,false);
+      meshes.push(this.floor);
     }
     const key = meshes.map(({ uuid, geometry, material, matrixWorld }) => {
       const paint = (source: Material) => {
@@ -149,12 +217,13 @@ export class Plan3dPhysicalShadows {
     const individual = (mesh: Mesh) => {
       const copy = new Mesh(mesh.geometry, Array.isArray(mesh.material)
         ? mesh.material.map(depthMaterial) : depthMaterial(mesh.material));
+      if (mesh === this.floor || mesh.userData.hpStripCaster) copy.layers.set(1);
       copy.matrixAutoUpdate = false;
       copy.matrix.copy(mesh.matrixWorld);
       this.scene.add(copy);
     };
     for (const mesh of meshes) {
-      const position = cell > 0 ? batchPosition(mesh) : undefined;
+      const position = cell > 0 && mesh !== this.floor && !mesh.userData.hpStripCaster ? batchPosition(mesh) : undefined;
       const bounds = mesh.geometry.boundingBox;
       if (!position || !bounds || bounds.isEmpty()
         || bounds.max.x - bounds.min.x > cell || bounds.max.z - bounds.min.z > cell) {
@@ -219,6 +288,7 @@ export class Plan3dPhysicalShadows {
   }
 
   prepare(renderer: WebGLRenderer): void {
+    this.lastFaceCount = 0;
     if (!this.active) return;
     if (this.geometryRequested) this.prepareGeometry();
     if (!this.dirty) return;
@@ -227,8 +297,10 @@ export class Plan3dPhysicalShadows {
     const diagonal = Math.max(1, extent.length());
     const shots: Shot[] = [], starts: Array<[number,number]> = [], suns = new Map<string,number>();
     const pointCopies = new Map<string, number>();
-    for (const source of this.sources) {
-      if (!activeCaster(source)) { starts.push([-1, 0]); continue; }
+    const stripData = new Map<number, readonly (readonly number[])[]>();
+    for (const [index,source] of this.sources.entries()) {
+      const probeCount = this.stripBudget.get(index);
+      if (!activeCaster(source,this.stripsOnly) || (this.stripsOnly && !probeCount)) { starts.push([-1, 0]); continue; }
       if (source.sun) {
         // A house-wide map makes a narrow window only a handful of texels.
         // Parallel rays preserve their light-space XY through the aperture:
@@ -273,17 +345,19 @@ export class Plan3dPhysicalShadows {
         starts.push([first,1]);
       } else {
         starts.push([shots.length,6]);
-        // Approximate each shade's shadow by its center, independently of
-        // the attachment point. Six contiguous depth faces per part.
-        const origins = source.surfaces?.length ? source.surfaces.map(part => part.center)
+        // Six contiguous depth faces for each strip sample or shade centre.
+        const origins = source.ribbon ? stripShadowOrigins(source,probeCount!)
+          : source.surfaces?.length ? source.surfaces.map(part => part.center)
           : [[source.points[0][0], source.height, source.points[0][1]]];
+        if (source.ribbon) stripData.set(starts.length-1, origins);
         for (const origin of origins) {
           const position = new Vector3().fromArray(origin);
-          const recipe = JSON.stringify(origin);
+          const recipe = (source.ribbon ? 'strip:' : '') + JSON.stringify(origin);
           const copy = pointCopies.get(recipe) ?? 0;
           pointCopies.set(recipe, copy + 1);
           for (let i=0;i<6;i++) {
             const camera = new PerspectiveCamera(90,1,Math.max(.01,diagonal*.0005),diagonal*3+position.distanceTo(center));
+            if (source.ribbon) camera.layers.enable(1);
             camera.position.copy(position); camera.up.fromArray(UPS[i]);
             camera.lookAt(position.clone().add(new Vector3().fromArray(AXES[i]))); camera.updateMatrixWorld(true);
             shots.push({key: `${recipe}:${copy}:${i}`, camera});
@@ -297,7 +371,7 @@ export class Plan3dPhysicalShadows {
     // not empty space around the house. Keep the shared atlas bounded.
     const { dimension, tiles: packed } = packShadowAtlas(shots.map(shot => !!shot.sun));
     // Depth32 + the unused R8 color attachment stay within 20 MiB per view.
-    const maximumEdge = Math.min(2048, renderer.capabilities.maxTextureSize);
+    const maximumEdge = Math.min(this.stripsOnly ? 1536 : 2048, renderer.capabilities.maxTextureSize);
     if (dimension > maximumEdge) throw new Plan3dRenderError('resource');
     const tile = Math.min(512, 2 ** Math.floor(Math.log2(maximumEdge / dimension)));
     const edge = dimension * tile;
@@ -325,6 +399,17 @@ export class Plan3dPhysicalShadows {
       values.push(...projection.elements, x / dimension, y / dimension, span / dimension, span / dimension,
         ...projection.clone().invert().transpose().elements);
     }
+    // Two extra header fields address the contiguous strip origins and
+    // their perspective coefficients. Keep regular lights' matrix layout.
+    for (const [light, origins] of stripData) {
+      values[light*4+2] = values.length/4;
+      values[light*4+3] = origins.length;
+      origins.forEach((origin,j) => {
+        const {near,far} = shots[starts[light][0]+j*6].camera as PerspectiveCamera;
+        const A = far/(far-near);
+        values.push(...origin,A,near*A,0,0,0);
+      });
+    }
     const rows = Math.max(1,Math.ceil(values.length/(WIDTH*4)));
     if (this.data?.image.height !== rows) {
       this.data?.dispose();
@@ -333,6 +418,10 @@ export class Plan3dPhysicalShadows {
     }
     (this.data.image.data as Float32Array).set(values);
     this.data.needsUpdate=true;
+    // Keep planned slots stable while filling a generation incrementally.
+    // Metadata becomes visible only after every referenced slot was drawn.
+    const rendered = new Map(shots.flatMap(({key},i) => update[i] ? [] : [[key,tiles[i]] as const]));
+    let pending = false;
     if (update.some(Boolean)) {
       const previous = renderer.getRenderTarget(), viewport = renderer.getViewport(new Vector4()), scissor = renderer.getScissor(new Vector4());
       const scissorTest=renderer.getScissorTest(), autoClear=renderer.autoClear;
@@ -351,12 +440,18 @@ export class Plan3dPhysicalShadows {
         renderer.setClearColor(0xffffff,1);
         for (const [i,{camera}] of shots.entries()) {
           if (!update[i]) continue;
+          if (this.stripsOnly && this.lastFaceCount >= LED_SHADOW_FACES_PER_FRAME) {
+            pending = true;
+            continue;
+          }
           const [column, row, span] = tiles[i], x = column * tile, y = row * tile, size = span * tile;
           renderer.setViewport(x,y,size,size); renderer.setScissor(x,y,size,size);
           // A reused physical slot must start with an empty depth buffer.
           // Clearing the whole target would discard still-current neighbours.
           renderer.clear(true,true,true);
           renderer.render(this.scene,camera);
+          this.lastFaceCount++;
+          rendered.set(shots[i].key,tiles[i]);
         }
       } finally {
         renderer.setRenderTarget(previous); renderer.setViewport(viewport); renderer.setScissor(scissor);
@@ -364,11 +459,11 @@ export class Plan3dPhysicalShadows {
       }
     }
     this.format = format;
-    this.renderedSlots = new Map(shots.map(({key}, i) => [key, tiles[i]]));
+    this.renderedSlots = rendered;
     this.uniforms.uHpShadowAtlas.value=this.target.depthTexture;
     this.uniforms.uHpShadowData.value=this.data; this.uniforms.uHpShadowTexel.value=1/edge;
     this.uniforms.uHpShadowBias.value=diagonal*.0001;
-    this.uniforms.uHpShadowsReady.value=true; this.dirty=false;
+    this.uniforms.uHpShadowsReady.value=!pending; this.dirty=pending;
   }
 
   dispose(): void { this.clearCasters(); this.clearAtlas(); }
@@ -475,6 +570,53 @@ export const PHYSICAL_SHADOW_GLSL = `
     vec4 lit=step(receiver,stored);
     vec2 rows=mix(lit.xz,lit.yw,fraction.x);
     return mix(rows.x,rows.y,fraction.y);
+  }
+  // Match the six fixed AXES/UPS cameras directly. A strip takes one
+  // bilinear PCF footprint per stratum; the penumbra comes from integrating
+  // the emitter itself. Avoid loading nine matrix texels for every ray.
+  uniform sampler2D uHpLedAtlas;
+  uniform sampler2D uHpLedData;
+  uniform float uHpLedTexel;
+  uniform float uHpLedBias;
+  uniform float uHpLedPointBias;
+  uniform bool uHpLedReady;
+  vec4 hpLedData(int i) { return texelFetch(uHpLedData, ivec2(i % ${WIDTH}, i / ${WIDTH}),0); }
+  float hpStripTap(int base, vec3 ray, vec3 normal, vec2 depthAB) {
+    vec3 a=abs(ray);
+    int face;
+    vec3 local, n;
+    if (a.x>=a.y && a.x>=a.z) {
+      face=ray.x>=0.0?0:1;
+      local=vec3(-sign(ray.x)*ray.z,-ray.y,a.x);
+      n=vec3(-sign(ray.x)*normal.z,-normal.y,sign(ray.x)*normal.x);
+    } else if (a.y>=a.z) {
+      face=ray.y>=0.0?2:3;
+      local=vec3(ray.x,sign(ray.y)*ray.z,a.y);
+      n=vec3(normal.x,sign(ray.y)*normal.z,sign(ray.y)*normal.y);
+    } else {
+      face=ray.z>=0.0?4:5;
+      local=vec3(sign(ray.z)*ray.x,-ray.y,a.z);
+      n=vec3(sign(ray.z)*normal.x,-normal.y,sign(ray.z)*normal.z);
+    }
+    if (local.z*depthAB.x<=depthAB.y) return 1.0;
+    vec4 tile=hpLedData(base+face*9+4);
+    float z=max(local.z,1.e-6);
+    vec2 uv=(.5+.5*local.xy/z)*tile.zw;
+    float depth=depthAB.x-depthAB.y/z;
+    float plane=dot(n,local);
+    vec2 slope=(-2.0*depthAB.y*sign(plane)/max(abs(plane),1.e-6))*n.xy;
+    float bias=uHpLedPointBias+.5*dot(abs(slope),vec2(uHpLedTexel)/tile.zw);
+    vec2 samplePixel=uv/uHpLedTexel-.5;
+    vec2 cell=floor(samplePixel), f=fract(samplePixel);
+    vec2 bound=tile.zw/uHpLedTexel-1.0;
+    ivec2 p=ivec2(tile.xy/uHpLedTexel+.5), lo=ivec2(clamp(cell,vec2(0.0),bound)),
+      hi=ivec2(clamp(cell+1.0,vec2(0.0),bound));
+    vec4 stored=vec4(texelFetch(uHpLedAtlas,p+lo,0).r,texelFetch(uHpLedAtlas,p+ivec2(hi.x,lo.y),0).r,
+      texelFetch(uHpLedAtlas,p+ivec2(lo.x,hi.y),0).r,texelFetch(uHpLedAtlas,p+hi,0).r);
+    vec2 grad=slope*uHpLedTexel/tile.zw;
+    vec4 test=vec4(depth-bias-dot(f,grad))+vec4(0.0,grad.x,grad.y,grad.x+grad.y);
+    vec4 hit=step(test,stored);
+    return mix(mix(hit.x,hit.y,f.x),mix(hit.z,hit.w,f.x),f.y);
   }
   // ±2 texels plus both bilinear corners fit in 6 x 6. Keep the patch
   // inside the face and clamp taps to its edge, never into another slot.

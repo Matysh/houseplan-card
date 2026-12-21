@@ -430,6 +430,10 @@ def extend_config_projection(config: dict, projected: dict, ids: DiagnosticIds) 
                     ],
                     **_scalars(strip, booleans=("active",)),
                 }
+                heights = strip.get("heights_cm")
+                if (isinstance(heights, (list, tuple)) and len(heights) == len(row["points"])
+                        and all(h is None or finite(h) and -600 <= h <= 600 for h in heights)):
+                    row["heights_cm"] = list(heights)
                 safe["led_strips"].append(row)
         decor = {
             ids.get("decor", item.get("id")): item

@@ -5,7 +5,7 @@ import type { LoadedModelAsset } from './model-assets';
 import { ICON_DEPTH_RATIO } from './marker-height';
 import { BoxGeometry, BufferGeometry, CanvasTexture, Color, CustomBlending, DoubleSide, EdgesGeometry, Float32BufferAttribute,
   FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, OneFactor, OneMinusSrcAlphaFactor,
-  PlaneGeometry, Scene, SRGBColorSpace, SrcAlphaFactor, Texture, type Camera, type Object3D, type WebGLRenderer } from 'three';
+  PlaneGeometry, Quaternion, Vector3, Scene, SRGBColorSpace, SrcAlphaFactor, Texture, type Camera, type Object3D, type WebGLRenderer } from 'three';
 import { difference, intersection, union, type Geom } from 'polyclip-ts';
 import { geometryArea } from './physical-geometry';
 import { CANONICAL_VIEW_BASIS } from './view-coordinate-basis';
@@ -77,6 +77,8 @@ export interface Plan3dImage {
 }
 
 export interface Plan3dLedRibbon {
+  levels?: number[];
+  anchors?: number[][];
   height?: number;
   id: string;
   owner: string;
@@ -352,24 +354,95 @@ function revealInk(surfaces: readonly IsoOpeningSurface[], side: Paint): LineSeg
   return faces.length ? [faceInk(faces, edgeTone(side.color), .4 * side.opacity)] : [];
 }
 
-function ribbonFloor({ points, closed }: Plan3dLedRibbon['path'], width: number): Polygon[] {
-  const n = points.length;
-  const radius = width / 2;
-  const parts: Geom[] = [];
-  for (let i = 0; i < n - (closed ? 0 : 1); i++) {
-    const [ax, ay] = points[i], [bx, by] = points[(i + 1) % n];
-    const length = Math.hypot(bx - ax, by - ay);
-    if (!length) continue;
-    const dx = (by - ay) / length * radius, dy = (ax - bx) / length * radius;
-    parts.push([[[ax + dx, ay + dy], [bx + dx, by + dy], [bx - dx, by - dy], [ax - dx, ay - dy]]]);
+/** A continuous LED tube. Cut each section on the joint bisector so both
+ * cylinders meet at the same ellipse, including changes in elevation. */
+function ledTube(ribbon: Plan3dLedRibbon, top: number): BufferGeometry {
+  const { anchors, levels, path, width, depth } = ribbon;
+  const radius = width / 2, sides = 32;
+  const source = levels && anchors ? anchors : path.points;
+  const nodes: Vector3[] = [];
+  for (let i = 0; i < source.length; i++) {
+    const [x, z] = source[i];
+    const y = levels?.[i] ?? (top - depth + radius);
+    const p = new Vector3(x, y, z);
+    if (!nodes.length || p.distanceToSquared(nodes[nodes.length - 1]) > 1e-12) nodes.push(p);
   }
-  for (const [x, y] of points) {
-    parts.push([Array.from({ length: 16 }, (_, i): [number, number] => {
-      const angle = i * Math.PI / 8;
-      return [x + radius * Math.cos(angle), y + radius * Math.sin(angle)];
-    })]);
+  if (path.closed && nodes.length > 1 && nodes[0].distanceToSquared(nodes[nodes.length - 1]) < 1e-12) nodes.pop();
+  const count = nodes.length, closed = path.closed && count > 2;
+  const geometry = new BufferGeometry();
+  if (count < 2) return geometry;
+  const axes = nodes.slice(0, closed ? count : count - 1).map((p, i) =>
+    nodes[(i + 1) % count].clone().sub(p).normalize());
+  const positions: number[] = [], colors: number[] = [], triangles: number[] = [];
+  function vertex(p: Vector3, shade: number) {
+    positions.push(p.x, p.y, p.z);
+    colors.push(shade, shade, shade);
+    return positions.length / 3 - 1;
   }
-  return parts.length ? union(parts[0], ...parts.slice(1)) : [];
+  const up = new Vector3(0, 1, 0);
+  const light = new Vector3(-.25, .92, .3).normalize();
+  const frame = Math.abs(axes[0].y) < .99 ? up.clone() : new Vector3(1, 0, 0);
+  frame.projectOnPlane(axes[0]).normalize();
+  const turn = new Quaternion();
+  const radial = new Vector3();
+  for (let i = 0; i < count; i++) {
+    const incoming = axes[(i + axes.length - 1) % axes.length];
+    const outgoing = axes[i % axes.length];
+    const end = !closed && (i === 0 || i === count - 1);
+    const axis = end && i > 0 ? incoming : outgoing;
+    if (i > 0) frame.applyQuaternion(turn.setFromUnitVectors(incoming, axis));
+    const across = axis.clone().cross(frame).normalize();
+    const plane = end ? axis : incoming.clone().add(outgoing).normalize();
+    const cosine = Math.max(.25, plane.dot(axis));
+    for (let k = 0; k < sides; k++) {
+      const angle = k * 2 * Math.PI / sides;
+      radial.copy(frame).multiplyScalar(Math.cos(angle)).addScaledVector(across, Math.sin(angle));
+      const p = nodes[i].clone().addScaledVector(radial, radius)
+        .addScaledVector(axis, -radius * radial.dot(plane) / cosine);
+      const diffuse = Math.max(0, radial.dot(light));
+      vertex(p, .32 + .55 * diffuse + .24 * diffuse ** 10);
+    }
+  }
+  // With a non-planar loop the transported frame can return rotated.
+  let seam = 0;
+  if (closed) {
+    frame.applyQuaternion(turn.setFromUnitVectors(axes[axes.length - 1], axes[0]));
+    let best = -Infinity;
+    for (let k = 0; k < sides; k++) {
+      const dot = radial.fromArray(positions, k * 3).sub(nodes[0]).dot(frame);
+      if (dot > best) { best = dot; seam = k; }
+    }
+  }
+  for (let i = 0; i < axes.length; i++) {
+    const next = (i + 1) % count, shift = next ? 0 : seam;
+    for (let k = 0; k < sides; k++) {
+      const a = i * sides + k, b = i * sides + (k + 1) % sides;
+      const c = next * sides + (k + shift) % sides, d = next * sides + (k + shift + 1) % sides;
+      triangles.push(a, b, c, b, d, c);
+    }
+  }
+  // Flat circular cuts, with a thin casing around the luminous diffuser.
+  if (!closed) for (const i of [0, count - 1]) {
+    const center = vertex(nodes[i], .94);
+    const ring = center + 1;
+    for (let k = 0; k < sides; k++) {
+      const edge = radial.fromArray(positions, (i * sides + k) * 3);
+      vertex(edge, .17);
+      edge.lerp(nodes[i], .13);
+      vertex(edge, .17);
+      vertex(edge, .82);
+    }
+    for (let k = 0; k < sides; k++) {
+      const a = ring + k * 3, b = ring + (k + 1) % sides * 3;
+      if (i) triangles.push(a, b, b + 1, a, b + 1, a + 1, center, a + 2, b + 2);
+      else triangles.push(a, b + 1, b, a, a + 1, b + 1, center, b + 2, a + 2);
+    }
+  }
+  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
+  geometry.setIndex(triangles);
+  geometry.computeVertexNormals();
+  return geometry;
 }
 
 function dashedRim(points: readonly PlanPoint[], diameter: number): PlanPoint[][] {
@@ -527,8 +600,10 @@ export class Plan3dWorld {
   private furnitureKey: readonly unknown[] = [];
   private furnitureLoading = false;
   private renderedBy?: WebGLRenderer;
+  private ledShadowRepaint = false;
   private stairKey: readonly unknown[] = [];
-  private readonly ribbonMeshes = new Map<string, { geometry: readonly unknown[]; body: Mesh; core: Mesh<BufferGeometry, MeshBasicMaterial> }>();
+  private readonly ledStairCasters = new Group();
+  private readonly ribbonMeshes = new Map<string, { geometry: readonly unknown[]; body: Mesh<BufferGeometry, MeshBasicMaterial> }>();
 
   constructor(private readonly document: Document, normalOffset: number, private readonly changed?: () => void,
     createGrain?: typeof grainTexture) {
@@ -561,7 +636,19 @@ export class Plan3dWorld {
       this.renderedBy = _renderer;
       // A geometry-only bootstrap frame would allocate a depth atlas and
       // immediately replace its contents when the furniture catalogue arrives.
-      if (!this.furnitureLoading) this.light.shadows.prepare(_renderer);
+      if (!this.furnitureLoading) {
+        this.light.shadows.prepare(_renderer);
+        this.light.ledShadows.prepare(_renderer);
+        if (this.light.ledShadows.pending && this.changed && !this.ledShadowRepaint) {
+          this.ledShadowRepaint = true;
+          // draw() already queues one animation frame. A second RAF here
+          // would leave alternating frames idle during a shadow refresh.
+          queueMicrotask(() => {
+            this.ledShadowRepaint = false;
+            if (this.light.ledShadows.pending) this.changed?.();
+          });
+        }
+      }
       this.light.prepareModels(_renderer);
       this.labModels.prepareAmbient(_renderer);
       this.labModels.instances.prepare(camera);
@@ -572,7 +659,7 @@ export class Plan3dWorld {
     };
   }
 
-  invalidatePhysicalShadows(): void { this.light.shadows.invalidate(); this.light.invalidateModels(); this.labModels.invalidateAmbient(); }
+  invalidatePhysicalShadows(): void { this.light.shadows.invalidate(); this.light.ledShadows.invalidate(); this.light.invalidateModels(); this.labModels.invalidateAmbient(); }
 
   presentMarkers(markers: readonly Plan3dMarker[], density: number, raster?: MarkerRaster): void {
     this.markers.present(markers, density, raster);
@@ -940,8 +1027,18 @@ export class Plan3dWorld {
       ? this.wells.floorColor(volume.footprint, rooms, floor.color) : undefined);
     if (this.wells.outlines.length) key.push(wall.color, wall.lit, floor.grain, ...treads);
     if (same(key, this.stairKey)) return;
+    const ledCasters: Mesh[] = [];
     const meshes = stairs.flatMap(({ id, volume, color, finishes, catalog }, flight) => {
       if (catalog && !volume.descending) return [];
+      if (volume.descending) {
+        // The visual section at the rim is not a wall. Use the complete
+        // physical stair rather than the visible slice, but never its mask.
+        const geometry = planFaceMesh(volume.faces.map(face => [face.vertices]));
+        const caster = new Mesh(geometry,new MeshBasicMaterial());
+        caster.userData.hpStripCaster = true;
+        caster.userData.hpLightTransparent = true;
+        ledCasters.push(caster);
+      }
       const pigment = new Color(color);
       const top = colorString(new Color('#f7fbfc').lerp(pigment, .12));
       const side = colorString(new Color('#e4edf0').lerp(pigment, .16));
@@ -1023,32 +1120,27 @@ export class Plan3dWorld {
       return [...solid, ...rails, ink];
     });
     this.replace(this.stairs, meshes);
+    this.replace(this.ledStairCasters,ledCasters);
     this.stairKey = key;
   }
 
   private updateRibbons(ribbons: readonly Plan3dLedRibbon[], height: number): void {
     const live = new Set<string>();
     for (const ribbon of ribbons) {
-      const { id, owner, path, width, depth, outline, color, opacity, height: top = height } = ribbon;
+      const { id, owner, path, width, depth, color, opacity, height: top = height } = ribbon;
       live.add(id);
-      const key = [owner, path, width, top, depth, outline];
+      const key = [owner, path, width, top, depth, ribbon.levels?.join(',')];
       let paint = this.ribbonMeshes.get(id);
       if (!paint || !same(paint.geometry, key)) {
         if (paint) this.disposeRibbon(paint);
-        const edge = { color: '#808080', opacity: 1 };
-        const body = this.mesh(planPrismMesh(ribbonFloor(path, width), top - depth, top),
-          [{ color: outline, opacity: 1 }, edge, edge]);
+        const body = new Mesh(ledTube(ribbon, top), new MeshBasicMaterial({
+          vertexColors: true, toneMapped: false,
+        }));
         body.userData.plan3dPick = { id: owner };
-        const core = new Mesh(planFaceMesh(ribbonFloor(path, width / 2).map(polygon => horizontal(polygon, top))),
-          new MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true,
-            polygonOffsetFactor: -1, polygonOffsetUnits: -1, toneMapped: false }));
-        core.userData.plan3dPick = { occludes: false };
-        this.ribbons.add(body, core);
-        this.transparencyDirty = true;
-        this.ribbonMeshes.set(id, paint = { geometry: key, body, core });
+        this.ribbons.add(body);
+        this.ribbonMeshes.set(id, paint = { geometry: key, body });
       }
-      paint.core.material.color.set(color);
-      paint.core.material.opacity = opacity;
+      paint.body.material.color.set(color).multiplyScalar(opacity);
     }
     for (const [id, paint] of this.ribbonMeshes) if (!live.has(id)) {
       this.disposeRibbon(paint);
@@ -1056,12 +1148,10 @@ export class Plan3dWorld {
     }
   }
 
-  private disposeRibbon({ body, core }: { body: Mesh; core: Mesh<BufferGeometry, MeshBasicMaterial> }): void {
-    this.ribbons.remove(body, core);
-    this.transparencyDirty = true;
-    body.geometry.dispose(); core.geometry.dispose(); core.material.dispose();
-    const materials = Array.isArray(body.material) ? body.material : [body.material];
-    for (const material of materials) material.dispose();
+  private disposeRibbon({ body }: { body: Mesh<BufferGeometry, MeshBasicMaterial> }): void {
+    this.ribbons.remove(body);
+    body.geometry.dispose();
+    body.material.dispose();
   }
 
   private updateFloor(base: Mesh, floor: unknown, paint: Paint, rooms: readonly Plan3dRoom[]): void {
@@ -1664,7 +1754,9 @@ export class Plan3dWorld {
   }
 
   private updateShadowGeometry(): void {
-    this.light.shadows.setGeometry([...(this.cut?[this.shadowBody,this.shadowPanels,this.shadowGates]:[this.structure,this.openings,this.gateLifts]),this.furniture,this.stairs,this.labModels.group,this.labModels.stockShadowCasters]);
+    const groups = [...(this.cut?[this.shadowBody,this.shadowPanels,this.shadowGates]:[this.structure,this.openings,this.gateLifts]),this.furniture,this.stairs,this.labModels.group,this.labModels.stockShadowCasters];
+    this.light.shadows.setGeometry(groups);
+    this.light.ledShadows.setGeometry([...groups,this.ledStairCasters], this.structure.children[0] as Mesh | undefined);
   }
 
   present(input: Plan3dWorldInput, time = 0, animateGates = false): void {
@@ -1848,6 +1940,7 @@ export class Plan3dWorld {
   }
 
   dispose(): void {
+    this.replace(this.ledStairCasters,[]);
     this.renderedBy = undefined;
     this.furnitureBatches.dispose();
     this.transparency.clear();

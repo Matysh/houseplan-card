@@ -247,7 +247,7 @@ class Plan3dOutput {
     if (!light) return;
     this.warmed.add(scene);
     const win = this.document.defaultView;
-    if (light.shadows.active || REVISION !== '187' || !win?.requestIdleCallback ||
+    if (light.shadows.active || light.ledShadows.active || REVISION !== '187' || !win?.requestIdleCallback ||
         !renderer.extensions.has('KHR_parallel_shader_compile')) return;
     const generation = this.warmed;
     // An idle callback can outlive the floor or wait through a hidden tab.

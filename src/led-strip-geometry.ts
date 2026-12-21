@@ -522,3 +522,50 @@ export function stripHitOwner(p: Pt, strips: readonly ScreenStrip[]): string | n
   }
   return owner;
 }
+
+export type StripAxis = { points: [number, number][]; levels: number[]; closed: boolean };
+
+/** Lift the line by each original segment's parameter before any subdivision
+ * or face shift. Zero-length planar spans still carry a vertical segment. */
+export function stripAxis(points: readonly Pt[], levels: readonly number[], ctx: FaceContext | null,
+  radius: number, endpointNoise = 0): StripAxis {
+  const closed = isClosedStrip(points);
+  const axis: StripAxis = { points: [], levels: [], closed };
+  const push = (p: Pt, height: number) => {
+    const last = axis.points.length-1;
+    if (last < 0 || !same(axis.points[last],p) || axis.levels[last] !== height) {
+      axis.points.push([p[0],p[1]]);
+      axis.levels.push(height);
+    }
+  };
+  type Span = { part: StripPiece; first: number; last: number };
+  const spans: Span[]=[];
+  for (let i=1;i<points.length;i++) {
+    const a=points[i-1], b=points[i], dx=b[0]-a[0], dy=b[1]-a[1], length2=dx*dx+dy*dy;
+    if (!length2) {
+      if (levels[i] !== levels[i-1]) spans.push({part:{a:[...a],b:[...b],free:null}, first:levels[i-1], last:levels[i]});
+      continue;
+    }
+    const lift = (p: Pt) => {
+      const t = Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/length2));
+      return levels[i-1]+t*(levels[i]-levels[i-1]);
+    };
+    for (const part of stripPieces([a,b],ctx,endpointNoise))
+      spans.push({part,first:lift(part.a),last:lift(part.b)});
+  }
+  const shift = (p: Pt, piece: StripPiece): Pt => piece.free
+    ? [p[0]+piece.free[0]*radius,p[1]+piece.free[1]*radius] : p;
+  const joints = spans.map((span,i) => {
+    const next = spans[i+1] ?? (closed ? spans[0] : null);
+    return next && span.last === next.first
+      ? shiftedLineIntersection(span.part,next.part,radius) : null;
+  });
+  for (const [i,span] of spans.entries()) {
+    const {part,first,last}=span;
+    const a = joints[i-1] ?? (i===0 && closed ? joints[joints.length-1] : null);
+    push(a ?? shift(part.a,part),first);
+    push(joints[i] ?? shift(part.b,part),last);
+  }
+  if (closed && axis.points.length) push(axis.points[0],axis.levels[0]);
+  return axis;
+}

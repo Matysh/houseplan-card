@@ -1,0 +1,196 @@
+import assert from 'node:assert/strict';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { launch, finish } from './serve.mjs';
+import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
+
+const evidence = process.env.HOUSEPLAN_LED_EVIDENCE;
+const control = process.env.HP_1838_CONTROL === '1';
+const hardware = process.env.HOUSEPLAN_LED_HW_BROWSER;
+const {page,browser}=await launch({width:1320,height:900},1,hardware ? ['--use-angle=d3d11','--enable-unsafe-swiftshader'] : [],
+  {reducedMotion:'reduce', ...(hardware ? {launchOptions:{executablePath:hardware}} : {})});
+const shaderErrors=[];
+const shaderWarnings=[];
+page.on('console',message=>{
+  const text=message.text();
+  if (/Program Info Log:.*warning X4000:.*f_hpPointFilterLod0/.test(text)) shaderWarnings.push(text);
+  else if (/THREE\.WebGLProgram|VALIDATE_STATUS|GL_INVALID_OPERATION|Shader Error/i.test(text)) shaderErrors.push(text);
+});
+const setup = count => page.evaluate(async count => {
+  const c=window.__card, hp=window.__hpTest;
+  const room={id:'light-room',name:'Room',poly:[[.3,.3],[4.7,.3],[4.7,4.7],[.3,4.7]],
+    wall_ids:['north','east','south','west'],
+    settings:{glow_enabled:true,fill_mode:'custom',custom_fill:{c:'#374f65',a:1}}};
+  const markers=Array.from({length:5+count},(_,i)=>({id:'m'+i,binding:'entity:light.led_'+i,space:'f1',
+    is_light:true,height_cm:110, room_id:'light-room', glow_radius_cm:400}));
+  const states={...c.hass.states,'sun.sun':{entity_id:'sun.sun',state:'above_horizon',
+    attributes:{azimuth:270,elevation:25,rising:false}}};
+  for (const [i] of markers.entries()) {
+    const id='light.led_'+i;
+    states[id]={entity_id:id,state:'on',attributes:{rgb_color:i<5?[242,216,180]:[255,226,152],brightness:255}};
+  }
+  c.hass={...c.hass,states};
+  await hp.setServerConfig(cfg=>{
+    cfg.markers=markers;
+    cfg.settings={...cfg.settings,sun_rays:true,north_deg:0,bg_mode:'static'};
+    cfg.spaces=[{id:'f1',title:'Stair and LED',coordinate_version:1,view_box:[0,0,5,5],
+      settings:{glow_enabled:true,show_names:false,show_borders:true,sun_rays:true},
+      rooms:[room],
+      wall_segments:room.wall_ids.map((id,i)=>({id,a:room.poly[i],b:room.poly[(i+1)%4],cm:20})),
+      openings:[{id:'sun-window',type:'window',x:.3,y:2.5,angle:90,length:.5,host:{kind:'wall',id:'west',t:.5}}],
+      stairs:[{id:'stairs',kind:'straight',direction:'backward',x:2.5,y:2.5,angle:0,
+        width:130/240,length:360/240,opening_cm:300,height_cm:210,railing:'both'}],
+      led_strips:Array.from({length:count},(_,i)=>({id:'strip'+i,marker:'m'+(i+5),
+        points:Array.from({length:count===1?4:12},(_,j)=>[1.82+(count===1?.4:.110)*j,2.25+i*.12]),
+        heights_cm:count===1 ? [80,null,-25,-77.5] : Array.from({length:12},(_,j)=>80-j*10)})),
+    }];
+    if (count===1) cfg.markers[5].height_cm=27.5;
+  });
+  const layout=Object.fromEntries(markers.map(({id},i)=>[id,{s:'f1',x:.52+.42*(i%4),y:.58+.6*((i/4)|0)}]));
+  await hp.setLayout(layout);
+  await hp.switchSpace('f1');
+  await hp.setMode('view');
+  await hp.setVolumetricView(true);
+  c._fitAll();
+},count);
+const ready = () => page.waitForFunction(() => {
+  const c=window.__card, h=c._plan3dHost;
+  return h?.canvas.hasAttribute('data-hp-plan-3d-ready') && h.viewport.painted?.camera && !c._cameraTransition.target;
+});
+const reading = () => page.evaluate(() => {
+  const h=window.__card._plan3dHost, l=h.world.light;
+  const width = light => light?.uniforms.uHpShadowAtlas.value?.image.width ?? 0;
+  const data = l.shadows.uniforms.uHpShadowData.value?.image.data;
+  return { lampAtlas:width(l.shadows), ledAtlas:width(l.ledShadows),
+    current:!!l.ledShadows?.uniforms.uHpShadowsReady.value, exact: data ? data[0] : null,
+    sun:h.presentation.world.lights.filter(source=>source.sun && source.intensity>.001).length,
+    maxFaces:window.__ledFaceMax??0, turns:window.__ledFaceTurns??0,
+    axis:h.presentation.world.ribbons?.[0]?.levels };
+});
+
+try {
+  if (evidence) await mkdir(evidence,{recursive:true});
+  await setup(0);
+  await ready();
+  await page.waitForFunction(()=>window.__card._plan3dHost.world.light.shadows.uniforms.uHpShadowsReady.value);
+  const lamps = await reading();
+  assert.ok(lamps.lampAtlas);
+  assert.ok(lamps.sun > 0,'the comparative fixture includes an active solar aperture');
+  if (!control) {
+    await page.evaluate(()=>{
+      const led=window.__card._plan3dHost.world.light.ledShadows;
+      const prepare=led.prepare.bind(led);
+      led.prepare=renderer=>{
+        prepare(renderer);
+        window.__ledFaceMax=Math.max(window.__ledFaceMax??0,led.lastFaceCount);
+        window.__ledFaceTurns=(window.__ledFaceTurns??0)+led.lastFaceCount;
+      };
+    });
+  }
+  await setup(1);
+  await ready();
+  if (!control) {
+    await page.waitForFunction(()=>window.__card._plan3dHost.world.light.ledShadows.uniforms.uHpShadowsReady.value);
+    const active=await reading();
+    assert.equal(active.lampAtlas,lamps.lampAtlas,'LED must not cut lamp atlas resolution');
+    assert.ok(active.ledAtlas>0 && active.ledAtlas<=1536);
+    assert.ok(active.maxFaces>0 && active.maxFaces<=16);
+    // Rejoining pieces near the edge of the stair can introduce samples
+    // without changing the four authored elevations.
+    for (const height of [81,28.5,-24,-76.5]) {
+      assert.ok(active.axis.some(y=>Math.abs(y * .24-height)<1e-6),JSON.stringify(active.axis));
+    }
+  }
+  if (evidence) await page.screenshot({path:join(evidence,'single-strip.png')});
+  await setup(10);
+  await ready();
+  if (!control) await page.waitForFunction(()=>window.__card._plan3dHost.world.light.ledShadows.uniforms.uHpShadowsReady.value);
+  const before=await reading();
+  const renderer = await page.evaluate(()=>{
+    const gl=document.createElement('canvas').getContext('webgl2');
+    const extension=gl?.getExtension('WEBGL_debug_renderer_info');
+    return extension ? gl.getParameter(extension.UNMASKED_RENDERER_WEBGL) : gl?.getParameter(gl.RENDERER);
+  });
+  let settleTime=null;
+  if (!control) {
+    // Measure a single authored height edit, not a simultaneous cold restart.
+    settleTime=await page.evaluate(async()=>{
+      const h=window.__card._plan3dHost, led=h.world.light.ledShadows;
+      const current=led.sourceKey;
+      const start=performance.now();
+      await window.__hpTest.setServerConfig(cfg=>{
+        cfg.spaces[0].led_strips[0].heights_cm[0]=62.5;
+      });
+      return await new Promise((resolve,reject)=>{
+        const check=()=>{
+          if (led.sourceKey!==current && led.uniforms.uHpShadowsReady.value) resolve(performance.now()-start);
+          else if (performance.now()-start>20000) reject(Error('LED atlas did not settle'));
+          else requestAnimationFrame(check);
+        };
+        requestAnimationFrame(check);
+      });
+    });
+  }
+  const rotationStart=await reading();
+  const profile=hardware || process.env.HP_1838_PROFILE==='1';
+  const rotation = await page.evaluate(async ({repeats,frames}) => {
+    const h=window.__card._plan3dHost, out=h.viewport.output, frame=h.viewport.painted, shot=[];
+    const surface=document.createElement('canvas');
+    surface.width=h.canvas.width; surface.height=h.canvas.height;
+    const context=surface.getContext('2d'), size={width:surface.width,height:surface.height};
+    const pose=frame.camera, orbit=pose.clone();
+    const center=pose.position.clone().add(pose.getWorldDirection(pose.position.clone()).multiplyScalar(3000));
+    const offset=pose.position.clone().sub(center);
+    const ax=offset.clone().set(0,1,0);
+    const passes=[];
+    for(let repeat=0;repeat<repeats;repeat++) {
+    const from=shot.length;
+    for(let i=0;i<frames;i++) {
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+      orbit.position.copy(offset).applyAxisAngle(ax,(i-17)*.004).add(center);
+      orbit.lookAt(center); orbit.updateMatrixWorld(true);
+      const start=performance.now();
+      out.draw({...frame,camera:orbit},context,size);
+      if (repeats>1) out.renderer.getContext().finish(); // compare complete GPU frames, not queued CPU work
+      if(i>=6) shot.push(performance.now()-start);
+    }
+    const ordered=shot.slice(from).sort((a,b)=>a-b);
+    passes.push(ordered[Math.ceil(.95*ordered.length)-1]);
+    }
+    return {passP95:passes, frames:shot, p95:shot.slice().sort((a,b)=>a-b)[Math.ceil(.95*shot.length)-1]};
+  },{repeats:profile?5:1,frames:profile?36:14});
+  const after=await reading();
+  assert.equal(after.turns,rotationStart.turns,'camera-only motion must not regenerate LED shadow maps');
+  assert.equal(after.lampAtlas,lamps.lampAtlas);
+  assert.equal(after.sun,lamps.sun,'LED must not drop sunlight sources');
+  assert.deepEqual(shaderErrors,[]);
+  const result={control,renderer,lamps,before,after,settleTime,driverWarnings:shaderWarnings.length,...rotation};
+  if (evidence) {
+    await page.screenshot({path:join(evidence,'ten-strips.png')});
+    await writeFile(join(evidence,'run.json'),JSON.stringify(result,null,2));
+  }
+  if (!control && !profile) {
+    await setup(1);
+    await prepareDesktopControls(page);
+    await page.evaluate(()=>window.__hpTest.setMode('devices'));
+    const shape=page.locator('[data-led-select="strip0"]');
+    await shape.waitFor({state:'attached'});
+    await shape.dispatchEvent('click');
+    await page.locator('[data-field="properties-led_node"][data-value="2"]').click();
+    const field=page.locator('input[data-field="properties-led_height_2"]');
+    assert.equal(await field.inputValue(),'-25');
+    await field.fill('-17.5');
+    await field.press('Enter');
+    await page.waitForFunction(()=>window.__card._serverCfg.spaces[0].led_strips[0].heights_cm[2]===-17.5);
+    await page.setViewportSize({width:680,height:940});
+    const compact=page.locator('#led-small-height');
+    await compact.waitFor({state:'visible'});
+    await compact.fill('0');
+    await compact.press('Enter');
+    await page.waitForFunction(()=>window.__card._serverCfg.spaces[0].led_strips[0].heights_cm[2]===0);
+    if (evidence) await page.screenshot({path:join(evidence,'compact-node.png')});
+  }
+  console.log(JSON.stringify(result));
+} finally {
+  await finish(browser);
+}

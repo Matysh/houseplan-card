@@ -33,7 +33,7 @@ import type { VirtualLightSnapshot } from './virtual-light-state';
 import { geometryAllRings, pointInPhysicalBody, pointInPhysicalGeometry } from './physical-geometry';
 import {
   LED_DEFAULT_RADIUS_CM, LED_EPSILON_CM, LED_THICKNESS_D,
-  pathD, stripAnchor, stripHitOwner,
+  pathD, stripAnchor, stripAxis, stripHitOwner,
   stripHitRadiusPx, validStripPoints, visibleStripPath,
   type BodyFace, type FaceContext, type Pt,
 } from './led-strip-geometry';
@@ -260,7 +260,10 @@ const TUBE_ENDPOINT_QUANTIZATION = Math.SQRT2 * NORM_W * 1001 / COORDINATE_FACTO
 
 /** Camera changes affect hit width, not the physical stripe or its SVG path. */
 export function ledStripePath(strip: LedStripModel, faces: FaceContext | null, diameter: number): StripePath {
-  const t = stripeThickness(diameter);
+  return stripePathForWidth(strip, faces, stripeThickness(diameter));
+}
+
+function stripePathForWidth(strip: LedStripModel, faces: FaceContext | null, t: number): StripePath {
   const hit = stripePaths.get(strip);
   if (hit && hit.faces === faces && hit.epsilon === faces?.epsilon && hit.value.t === t
     && hit.points.length === strip.points.length
@@ -277,22 +280,46 @@ export function ledStripePath(strip: LedStripModel, faces: FaceContext | null, d
   return value;
 }
 
-function ledHeight(host: LedCardHost, device: DevItem, diameter: number) {
+function ledHeight(host: LedCardHost, device: DevItem, diameter: number, override?:number|null) {
   const basis = CANONICAL_VIEW_BASIS;
-  return markerHeightGeometry(device.marker?.height_cm, basis.sceneUnitsPerCm,
+  return markerHeightGeometry(override ?? device.marker?.height_cm, basis.sceneUnitsPerCm,
     sceneWallSectionHeight(basis, (host as any)._curSpaceCfg), diameter, true);
+}
+
+const tubeDiameter = renderLengthFromCm(2);
+
+// Match the light source to the tube axis, including points below the floor.
+function nodeAxis(host: LedCardHost, device: DevItem, diameter: number, cm?: number | null) {
+  if (cm != null && Number.isFinite(cm) && cm < 0) return renderLengthFromCm(cm) + tubeDiameter / 2;
+  const placement = ledHeight(host, device, diameter, cm);
+  return placement.level === 'auto' ? placement.top - tubeDiameter / 2
+    : placement.top - placement.thickness + tubeDiameter / 2;
+}
+
+const axes = new WeakMap<LedStripModel, {
+  faces: FaceContext | null; levels: number[]; axis: ReturnType<typeof stripAxis>;
+}>();
+
+function ledAxis(host: LedCardHost, view: LedStripView, frame: LedFrame) {
+  const levels = view.strip.points.map((_,i) => nodeAxis(host,view.device,frame.d,view.strip.heights_cm?.[i]));
+  const previous = axes.get(view.strip);
+  if (previous?.faces === frame.faces && levels.every((height,i)=>height===previous.levels[i]))
+    return previous.axis;
+  const axis = stripAxis(pts(view.strip.points),levels,frame.faces,tubeDiameter/2,TUBE_ENDPOINT_QUANTIZATION);
+  axes.set(view.strip,{faces:frame.faces,levels,axis});
+  return axis;
 }
 
 export function plan3dLedRibbons(host: LedCardHost, space: SpaceModel, spaceGlow: boolean) {
   const frame = ledFrameFor(host, space, spaceGlow);
-  const diameter = frame.d * ISO_ICON_SCALE;
   return frame.views.flatMap(view => {
-    const { t, path } = ledStripePath(view.strip, frame.faces, diameter);
-    if (path.points.length < 2) return [];
-    const height = ledHeight(host, view.device, frame.d);
-    return [{ id: view.strip.id, owner: view.device.id, path, width: t, depth: height.thickness, height: height.top,
-      outline: OUTLINE, color: view.state === 'on' && view.appearance ? view.appearance.c : CORE_IDLE,
-      opacity: view.state === 'off' ? .7 : 1 }];
+    const axis = ledAxis(host,view,frame);
+    if (axis.points.length < 2) return [];
+    const {top,thickness} = ledHeight(host,view.device,frame.d);
+    return [{ levels:axis.levels, anchors:axis.points, id:view.strip.id, owner:view.device.id,
+      path:axis, width:tubeDiameter, depth:thickness, height:top,
+      outline:OUTLINE, color:view.state==='on' && view.appearance ? view.appearance.c : CORE_IDLE,
+      opacity:view.state==='off' ? .7 : 1 }];
   });
 }
 
@@ -486,7 +513,8 @@ export function ledFrame(input: LedFrameInput, previous?: LedFrame | null): LedF
     // Stored strips are normalised like the layout; the plan draws render units.
     const points = stored.points.map((p) => [p[0] * NORM_W, p[1] * NORM_W]);
     const old = prior.get(stored.id);
-    const strip: LedStripModel = old && old.marker === stored.marker && old.points.length === points.length
+    const strip: LedStripModel = old && old.marker === stored.marker && (old.heights_cm===stored.heights_cm || !!old.heights_cm && !!stored.heights_cm && old.heights_cm.length===stored.heights_cm.length
+      && old.heights_cm.every((height,i)=>height===stored.heights_cm?.[i])) && old.points.length === points.length
       && old.points.every((p, i) => p[0] === points[i][0] && p[1] === points[i][1])
       ? old : { ...stored, points };
     const device = byId.get(strip.marker as string);
@@ -697,7 +725,11 @@ export function renderLedFieldFor(host: LedCardHost, space: SpaceModel, spaceGlo
     spatialStep: capture ? renderLengthFromCm(LED_DEFAULT_RADIUS_CM / 4) : undefined,
     capture: capture && ((source, device) => {
       const placement = ledHeight(host, device, frame.d);
-      capture({ ...source, ribbon: { height: placement.top, automatic: placement.level === 'auto' } });
+      const view = frame.views.find(v=>v.device.id===device.id);
+      if (!view) return;
+      const { points,levels } = ledAxis(host,view,frame);
+      if (points.length < 2) return;
+      capture({ ...source, points, ribbon: { levels, height: levels[0], automatic: placement.level === 'auto' } });
     }),
     views: frame.views,
     scene: frame.scene,

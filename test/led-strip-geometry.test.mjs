@@ -415,3 +415,37 @@ test('AC12: nearest visible stripe wins; an exact tie goes to the stable id', ()
   const loop = { id: 'loop', points: [[0, 0], [100, 0], [100, 100], [0, 100]], closed: true, thicknessPx: 6 };
   assert.equal(stripHitOwner([-10, 50], [loop]), 'loop', 'the closing edge is hit');
 });
+
+test('#1838 exact authored heights survive planar subdivisions, vertical runs and closure', async () => {
+  const { stripAxis } = await import('../test-build/led-strip-geometry.js');
+  const { setLedNodeHeight } = await import('../test-build/led-node-height.js');
+  const closed = {id:'led',marker:null,points:[[0,0],[20,0],[20,0],[20,20],[0,0]],heights_cm:[0,20,-40,15,0]};
+  const axis = stripAxis(closed.points,closed.heights_cm,null,1);
+  assert.deepEqual(axis.points,closed.points);
+  assert.deepEqual(axis.levels,closed.heights_cm);
+  assert.equal(axis.closed,true);
+  assert.deepEqual(setLedNodeHeight(closed,0,-12.5).heights_cm,[-12.5,20,-40,15,-12.5]);
+  assert.strictEqual(setLedNodeHeight(closed,4,0),closed);
+  assert.strictEqual(setLedNodeHeight(closed,1,Infinity),closed);
+  assert.equal(setLedNodeHeight({ ...closed,heights_cm:[0,null,null,null,0] },0).heights_cm,undefined);
+});
+
+test('#1838 shadow probe budget is independent of lamps, sun and camera', async () => {
+  const { ledShadowBudget, stripShadowOrigins } = await import('../test-build/plan-3d-physical-shadows.js');
+  const strip = (id,intensity) => ({id,ribbon:true,intensity,height:0,levels:[0,-100,200],points:[[0,0],[0,0],[2000,0]]});
+  const few = [...Array(10)].map((_,i)=>strip('a'+i,1));
+  const lights = [{id:'sun',sun:{},points:[[0,0]],intensity:3},{id:'lamp',points:[[0,0]],intensity:1}];
+  const budget=ledShadowBudget([...lights,...few]);
+  assert.equal(budget.size,10);
+  assert.equal([...budget.values()].reduce((a,b)=>a+b,0),32);
+  assert.ok([...budget.values()].every(n=>1<=n && n<=8));
+  const many=Array.from({length:50},(_,i)=>strip('s'+i,i+1));
+  const bounded=ledShadowBudget(many);
+  assert.equal(bounded.size,32);
+  assert.equal(bounded.get(49),1);
+  assert.equal(bounded.has(0),false);
+  const source = {id:'vertical',ribbon:true,height:0,levels:[0,1000,2000],points:[[0,0],[0,0],[0,0]]};
+  const origins = stripShadowOrigins(source,8);
+  assert.equal(origins.length,8);
+  assert.ok(origins.every(([x,y,z])=>x===0 && z===0 && y>0 && y<2000));
+});

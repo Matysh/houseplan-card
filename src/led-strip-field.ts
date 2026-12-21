@@ -435,14 +435,14 @@ export function renderLedField(input: LedFieldInput): TemplateResult {
       faces: input.faces,
       spaceId: input.spaceId,
     }));
-    return geometry ? [{ view: { ...view, appearance }, geometry, transition }] : [];
+    return geometry || input.capture ? [{ view: { ...view, appearance }, geometry, transition }] : [];
   });
   pruneGlowSources(lifecycle.state, lifecycle.host, input.spaceId, seen);
   if (!fields.length) return svg`` as unknown as TemplateResult;
   for (const { view, geometry, transition } of fields) input.capture?.({
     lowWalls: scene.lowWalls,
     key: `led:${input.spaceId}|${view.strip.id}`, color: view.appearance.c, intensity: view.appearance.intensity, receivers,
-    radius: view.radius, points: view.strip.points, visible: geometry.pieces.map(piece => piece.clip),
+    radius: view.radius, points: view.strip.points, visible: geometry?.pieces.map(piece => piece.clip) ?? [],
     rule: 'nonzero', floorClip: fieldFloor(scene), entering: transition.entering, leaving: transition.leaving,
   }, view.device);
   if (input.capture) return svg`` as unknown as TemplateResult;
@@ -462,24 +462,24 @@ export function renderLedField(input: LedFieldInput): TemplateResult {
     ${repeat(fields, ({ view }) => view.strip.id, ({ view, geometry, transition }) => {
       const id = `${cache.id(view.strip.id)}`;
       const r = view.radius;
-      const box = geometry.box;
+      const box = geometry!.box;
       const closed = isClosedStrip(pts(view.strip.points));
       return memo([geometry, transition.entering, transition.leaving, view.appearance.c,
         view.appearance.alpha, r, id], () => svg`<g
           class="glow-spot led-field ${transition.entering ? 'is-entering' : ''} ${transition.leaving ? 'is-leaving' : ''}"
           data-led-field="${view.strip.id}" data-led-phase="${transition.entering ? 'entering' : transition.leaving ? 'leaving' : 'visible'}"
-          data-pieces="${geometry.pieces.length}" data-bands="${LED_FIELD_BANDS}"
+          data-pieces="${geometry!.pieces.length}" data-bands="${LED_FIELD_BANDS}"
           data-closed="${closed ? 'true' : 'false'}">
         <defs>
           <clipPath id="hp-led-visible-${id}">
-            <path d="${geometry.pieces.map((piece) => piece.clip).join(' ')}" clip-rule="nonzero"></path>
+            <path d="${geometry!.pieces.map((piece) => piece.clip).join(' ')}" clip-rule="nonzero"></path>
           </clipPath>
           <mask id="hp-led-mask-${id}" maskUnits="userSpaceOnUse"
             x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}"
             color-interpolation="sRGB" style="mask-type:luminance">
             <rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" fill="black"></rect>
             <g class="led-field-bands" clip-path="url(#hp-led-visible-${id})">
-              ${bands.map((band) => svg`<path d="${geometry.d}" fill="none" stroke="${grey(band.value)}"
+              ${bands.map((band) => svg`<path d="${geometry!.d}" fill="none" stroke="${grey(band.value)}"
                 style=${band.coarse === null ? nothing : `--hp-led-coarse-stroke:${band.coarse}`}
                 stroke-width="${2 * band.half * r}" stroke-linecap="round" stroke-linejoin="round"></path>`)}
             </g>

@@ -70,8 +70,8 @@ export class Plan3dLightMotion {
 }
 
 const keyed = (sources: readonly Plan3dLight[]) => new Map(sources.map((source, i) => [source.id ?? String(i), source]));
-const geometry = ({ points, surfaces, height, receivers, radius, visible, rule, floorClip, wallVisible, wallClip, ribbon, automaticRibbon, sun, lowWalls }: Plan3dLight) =>
-  JSON.stringify([points, surfaces, height, receivers, sun && radius, visible, rule, floorClip, wallVisible, wallClip, ribbon, automaticRibbon, sun, lowWalls]);
+const geometry = ({ points, levels, surfaces, height, receivers, radius, visible, rule, floorClip, wallVisible, wallClip, ribbon, automaticRibbon, sun, lowWalls }: Plan3dLight) =>
+  JSON.stringify([points, levels, surfaces, height, receivers, sun && radius, visible, rule, floorClip, wallVisible, wallClip, ribbon, automaticRibbon, sun, lowWalls]);
 
 function sample({ from, to, start, duration }: Blend, time: number): Plan3dLight {
   const t = Math.min(1, Math.max(0, (time - start) / duration));

@@ -826,6 +826,55 @@ export class Plan3dHost {
     });
   }
 
+  /** Project the same sloping centre line as the mesh. Allow a small
+   * screen-space margin, but never activate a hidden section of tube. */
+  pickRibbon(clientX: number, clientY: number, margin = 6, hover = false): string | undefined {
+    const ribbons = this.presentation?.world.ribbons;
+    if (!ribbons?.length || !this.canvas.hasAttribute('data-hp-plan-3d-ready')) return;
+    const box = this.canvas.getBoundingClientRect();
+    const x = clientX - box.left, y = clientY - box.top;
+    const frame = this.viewport.interactiveFrame(x / box.width, y / box.height);
+    if (!frame) return;
+    const exact = hover ? undefined : this.exactPick(x / box.width, y / box.height);
+    if (exact && !exact.startsWith('stair:')) return ribbons.some(r => r.owner === exact) ? exact : undefined;
+    if (exact === null) return;
+    let best = margin * margin;
+    let nearest: { id: string; u: number; v: number } | undefined;
+    for (const r of ribbons) {
+      const points = r.levels && r.anchors ? r.anchors : r.path.points;
+      const axis = (r.height ?? frame.sectionHeight ?? 0) - r.depth + r.width / 2;
+      const project = (i: number) => {
+        const p = new Vector3(points[i][0], r.levels?.[i] ?? axis, points[i][1]).project(frame.camera);
+        if (p.z < -1 || p.z > 1) return;
+        return { x: (1 + p.x) * box.width / 2, y: (1 - p.y) * box.height / 2 };
+      };
+      if (points.length < 2) continue;
+      let a = project(0);
+      for (let i = 1; i < points.length + Number(r.path.closed); i++) {
+        const b = project(i % points.length);
+        if (a && b) {
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const t = Math.max(0, Math.min(1, ((x-a.x)*dx + (y-a.y)*dy) / (dx*dx + dy*dy || 1)));
+          const px = a.x + dx*t, py = a.y + dy*t;
+          const d = (x-px)**2 + (y-py)**2;
+          if (d <= best) {
+            best = d;
+            nearest = { id: r.owner, u: px / box.width, v: py / box.height };
+          }
+        }
+        a = b;
+      }
+    }
+    if (!nearest) return;
+    if (hover) {
+      const hit = this.exactPick(x / box.width, y / box.height);
+      if (hit === nearest.id) return hit;
+      if (hit === null || (hit && !hit.startsWith('stair:'))) return;
+    }
+    if (this.viewport.pick(nearest.u, nearest.v) === nearest.id) return nearest.id;
+    return;
+  }
+
   pick(clientX: number, clientY: number): string | undefined {
     const box = this.canvas.getBoundingClientRect();
     const x = (clientX - box.left) / box.width, y = (clientY - box.top) / box.height;

@@ -62,6 +62,8 @@ export const planStyles = css`
     .stage.mode-decor {
       background: #ffffff;
     }
+    .stage.mode-view[data-ribbon-hover] .iso-scene-surface,
+    .stage.mode-view[data-ribbon-hover] .iso-scene-surface * { cursor: pointer; }
     .stage.mode-plan.markup.tool-select { cursor: default; }
     .stage.mode-plan.markup.tool-select[data-plan-select-hit] { cursor: pointer; }
     .stage {
@@ -1664,4 +1666,10 @@ export const planStyles = css`
     }
     .roof-glazing-rail-top { top: 0; }
     .roof-glazing-rail-bottom { top: 100%; }
+
+    .led-node-height{position:absolute;z-index:5;inset:auto 12px 12px auto;display:flex;align-items:center;
+      gap:10px;flex-wrap:wrap;max-width:calc(100% - 24px);padding:8px 12px;border:1px solid var(--divider-color);
+      border-radius:var(--ha-card-border-radius,12px);background:var(--card-background-color);}
+    .led-node-height-input{display:block;width:94px;}
+    .led-node-height .hpf-error{flex-basis:100%;}
 `;

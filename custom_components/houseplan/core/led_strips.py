@@ -113,6 +113,13 @@ def _strip_id(value: Any) -> str:
     return value
 
 
+def _node_height(value: Any) -> float:
+    if type(value) not in (int, float) or not -600 <= value <= 600:
+        raise vol.Invalid("LED node height must be a finite number in centimetres")
+    return float(value)
+
+
+_NODE_HEIGHT = vol.Any(None, _node_height)
 _POINT = vol.All([_coordinate], vol.Length(min=2, max=2))
 
 LED_STRIP_SCHEMA = vol.Schema(
@@ -123,6 +130,7 @@ LED_STRIP_SCHEMA = vol.Schema(
         ),
         vol.Optional("marker", default=None): _marker_ref,
         vol.Optional("active"): _strict_bool,
+        vol.Optional("heights_cm"): vol.All(list, vol.Length(min=2, max=MAX_LED_POINTS), [_NODE_HEIGHT]),
     },
     extra=vol.ALLOW_EXTRA,
 )
@@ -157,6 +165,14 @@ def _distinct_vertices(points: list[Any]) -> int:
 def validate_strip_shape(strip: dict[str, Any]) -> None:
     """Geometry invariants that the type schema cannot express."""
     points = strip["points"]
+    heights = strip.get("heights_cm")
+    if heights is not None:
+        if len(heights) != len(points):
+            raise vol.Invalid("LED node heights must match the strip points")
+        if strip_is_closed(points) and heights[0] != heights[-1]:
+            raise vol.Invalid("a closed LED strip has one height at its shared endpoint")
+        if all(height is None for height in heights):
+            del strip["heights_cm"]
     if _distinct_vertices(points) < 2 or not polyline_length(points) > 0:
         raise vol.Invalid("LED strip needs at least two distinct points")
     if _same(points[0], points[-1]) and len(points) > 2:
@@ -325,6 +341,7 @@ def plan_only_strips(space: dict[str, Any]) -> list[dict[str, Any]] | None:
         projected.append({
             "id": strip.get("id"),
             "points": [list(point) for point in strip.get("points") or []],
+            **({"heights_cm": list(strip["heights_cm"])} if "heights_cm" in strip else {}),
             "marker": None,
             "active": True,
         })

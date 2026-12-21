@@ -319,3 +319,37 @@ def test_support_summary_counts_strips_without_coordinates_or_ids() -> None:
     text = json.dumps(summary)
     for secret in ("led-secret-id", "0.123", "0.789", "light.kitchen", "light.hall"):
         assert secret not in text
+
+
+def test_node_height_schema_and_transfer():
+    open_strip = _strip(heights_cm=[0, None, -25.5])
+    checked = _strips_of(_check(_config([open_strip])))[0]
+    assert checked["heights_cm"] == [0, None, -25.5]
+    assert led.plan_only_strips({"led_strips": [checked]})[0] == {
+        "id": checked["id"], "points": checked["points"],
+        "heights_cm": [0, None, -25.5], "marker": None, "active": True,
+    }
+    empty = _strips_of(_check(_config([_strip(heights_cm=[None, None, None])])))[0]
+    assert "heights_cm" not in empty
+    for bad in ([0, None], [True, None, -25.5], ["0", None, -25.5], [float("nan"), 0, 0], [0, -601, 0]):
+        with pytest.raises(vol.Invalid):
+            _check(_config([_strip(heights_cm=bad)]))
+    closed = {**open_strip, "points": [*open_strip["points"], open_strip["points"][0]]}
+    with pytest.raises(vol.Invalid):
+        _check(_config([{**closed, "heights_cm": [0, None, -25.5, 1]}]))
+    assert _strips_of(_check(_config([{**closed, "heights_cm": [0, None, -25.5, 0]}])))[0]["heights_cm"][-1] == 0
+
+
+def test_node_height_cut_limits_validate_only_authored_writes():
+    from custom_components.houseplan.core.marker_height import validate_marker_height_changes
+    before = _check(_config([_strip(heights_cm=[80, None, -25.5])]))
+    lowered = copy.deepcopy(before)
+    lowered["spaces"][0].setdefault("settings", {})["wall_section_height_cm"] = 60
+    validate_marker_height_changes(lowered, before)
+    assert _strips_of(lowered)[0]["heights_cm"] == [80, None, -25.5]
+    edited = copy.deepcopy(lowered)
+    _strips_of(edited)[0]["heights_cm"][0] = 81
+    with pytest.raises(vol.Invalid):
+        validate_marker_height_changes(edited, lowered)
+    _strips_of(edited)[0]["heights_cm"][0] = 0
+    validate_marker_height_changes(edited, lowered)
