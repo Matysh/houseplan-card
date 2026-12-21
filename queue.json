@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48732,
+  "revision": 48733,
   "nextTicket": 1127,
   "nextFence": 1127,
   "tasks": {
@@ -7170,7 +7170,18 @@
         "src/vacuum.ts",
         "src/view-config-compatibility.ts",
         "test/view-config-compatibility.test.mjs"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1797845868193,
+        "entry": 1,
+        "detail": "Поведение: test/mutation-gate.test.mjs: failed",
+        "eventId": "finish:83fce7d9-5064-4e99-8417-46bd9b0a91cc:finish:4:return:return:1862"
+      }
     },
     "1866": {
       "issue": 1866,
@@ -9022,18 +9033,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1862,
-    "worker": "finish",
-    "token": "1126:finish:83fce7d9-5064-4e99-8417-46bd9b0a91cc:finish:1:admit",
-    "fence": 1126,
-    "materialSha": "0901765526f56f230e9e7ad9d5ad11f4bd352b1b",
-    "expectedBase": "a073adc32d2db863b940594cd04154aff4e47f66",
-    "phase": "testing",
-    "admittedAt": 1797845472143,
-    "expiresAt": 1797846114604,
-    "patchId": "2167e74ac9f44e18d7d3057abad23c10981c5e80"
-  },
+  "active": null,
   "events": {
     "github:50767597062:1:label:spec-request": {
       "digest": "f94d12796ab0a68d6abafe32b5f8c2b5e8d4965cbe855372f9695380540720c6",
@@ -9077,6 +9077,10 @@
     },
     "finish:5c898fd9-e1ad-4ea3-b8f7-4fdc13456c46": {
       "digest": "73649e648abec64c70eb87d9dda4b36b1d19fbe9798e24e47f2a0880c2581199",
+      "issue": 1862
+    },
+    "finish:83fce7d9-5064-4e99-8417-46bd9b0a91cc:finish:4:return": {
+      "digest": "1af80914bb572e1a26358aaf335675b35e0baabb5afa0b9980a44764f8be2f77",
       "issue": 1862
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -9133,6 +9137,26 @@
         "layer": "product",
         "materialSha": "0901765526f56f230e9e7ad9d5ad11f4bd352b1b",
         "phase": "sync"
+      }
+    },
+    "finish:83fce7d9-5064-4e99-8417-46bd9b0a91cc:finish:4:return:return:1862": {
+      "digest": "1af80914bb572e1a26358aaf335675b35e0baabb5afa0b9980a44764f8be2f77",
+      "issue": 1862,
+      "message": {
+        "kind": "return",
+        "issue": 1862,
+        "at": 1797845868193,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1797845868193,
+          "entry": 1,
+          "detail": "Поведение: test/mutation-gate.test.mjs: failed",
+          "eventId": "finish:83fce7d9-5064-4e99-8417-46bd9b0a91cc:finish:4:return:return:1862"
+        }
       }
     }
   },
