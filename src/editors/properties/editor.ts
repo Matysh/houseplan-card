@@ -645,7 +645,7 @@ export class PropertiesEditor {
       if (value !== undefined && (typeof value !== 'number' || !Number.isFinite(value))) return failure('invalid_number');
       const saved = await host._ledEditor?.editNodeHeight(identity.spaceId,target.value.id,
         Number(field.slice('led_height_'.length)),value as number | undefined,'properties');
-      return saved ? ok : failure('save_error');
+      return saved === 'ok' ? ok : failure(saved === 'conflict' ? 'external_change' : 'save_error');
     }
     const previous: ServerConfig = structuredClone(host._serverCfg!);
     const previousStyle = { ...host._decorStyle };

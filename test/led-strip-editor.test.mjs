@@ -40,7 +40,7 @@ function setup({ strips = [], markers = [], devices = [], fail = false, pending 
       _svgPoint: (ev) => [ev.clientX, ev.clientY],
       _snap: (p) => p,
       _prepareConfigCandidate: (c) => c,
-      _saveConfigNow: async (attempt) => { saves.push(attempt.candidate); if (fail) throw new Error('offline'); },
+      _saveConfigNow: async (attempt) => { saves.push(attempt.candidate); if (fail) throw fail instanceof Error ? fail : new Error('offline'); },
       _openMarkerDialog: (d) => { dialogs.push(d); host._markerDialog = { devId: d?.id }; },
     },
   };
@@ -63,7 +63,7 @@ test('#1897 both height editors record an accepted strip-only device history com
     const { led, host, pushed, saves } = setup({ strips: [first,other] });
     let queued = 0;
     host._editorRuntime._visualCommand = async run => { queued++; return run(); };
-    assert.equal(await led.editNodeHeight('s','one',1,0,lane),true);
+    assert.equal(await led.editNodeHeight('s','one',1,0,lane),'ok');
     assert.equal(queued,enqueueCount,'wide properties already owns the lane');
     assert.deepEqual(stripsOf(host)[0].heights_cm,[null,0]);
     assert.deepEqual(stripsOf(host)[1],other);
@@ -78,10 +78,16 @@ test('#1897 both height editors record an accepted strip-only device history com
     assert.deepEqual(stripsOf(host)[1],other);
     assert.equal(pushed.length,1,'history replay does not record again');
   }
-  const {led,host,pushed} = setup({ strips: [first,other], fail: true });
-  assert.equal(await led.editNodeHeight('s','one',1,0,'properties'),false);
-  assert.deepEqual(stripsOf(host),[first,other]);
-  assert.equal(pushed.length,0);
+  const conflict = Object.assign(new Error('updated elsewhere'),{code:'conflict'});
+  for (const [lane,fail,result,toastCount] of [
+    ['properties',true,'failed',0],['properties',conflict,'conflict',0],['standalone',true,'failed',1],
+  ]) {
+    const {led,host,pushed,toasts} = setup({ strips: [first,other], fail });
+    assert.equal(await led.editNodeHeight('s','one',1,0,lane),result);
+    assert.deepEqual(stripsOf(host),[first,other]);
+    assert.equal(pushed.length,0);
+    assert.equal(toasts.length,toastCount,'only the owning UI reports the error');
+  }
 });
 
 test('ТЗ §4 п.2, п.6: only a clean click adds a point — drag, second finger, cancel and synthetic clicks do not', () => {
