@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 49089,
-  "nextTicket": 1134,
+  "revision": 49090,
+  "nextTicket": 1135,
   "nextFence": 1133,
   "tasks": {
     "934": {
@@ -8241,14 +8241,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1895-legacy-window-save",
-      "materialSha": "010a913ece55501bc4a0b33e484bb698c63b1d05",
+      "materialSha": "e603e7c44d23c2318248536e9c2b2d34e8e16a96",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1131,
-      "queued": false,
+      "ticket": 1134,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797868209717,
-      "reviewEntry": 1,
+      "readyAt": 1797868809404,
+      "reviewEntry": 2,
       "patchId": "6dea356476c3f973df5278afa8ba48dfaf1b687f",
       "changedFiles": [
         "docs/CHANGELOG.md",
@@ -8262,7 +8262,6 @@
         "src/wall-segment-model.ts",
         "test/opening-wall-save.test.mjs"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -9220,7 +9219,8 @@
     }
   },
   "waiting": [
-    1893
+    1893,
+    1895
   ],
   "active": {
     "issue": 1839,
@@ -9651,6 +9651,19 @@
           "execution": "wsl",
           "failures": []
         }
+      }
+    },
+    "finish:7167d721-ae13-44f3-a21b-2d50521f879e": {
+      "digest": "c719f5e2f543c0ae2147aeb6a859bc3d37f5fdaf06847f80e7739af2ce508e8b",
+      "issue": 1895,
+      "message": {
+        "kind": "queued",
+        "issue": 1895,
+        "at": 1797868809404,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "e603e7c44d23c2318248536e9c2b2d34e8e16a96"
       }
     }
   },
