@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.2.0-beta.4 — 2026-12-21
+
 - Save legacy windows across a continuous wall seam and explain when the opening cannot be attached to a wall. [#1895](https://github.com/Matysh/houseplan-card/issues/1895)
 - Straight descending stairs can have a shorter floor opening without changing the flight. [#1839](https://github.com/Matysh/houseplan-card/issues/1839)
 - Editors let you select obscured objects from the list under the pointer. Right-click opens commands for the selected object or the active tool. [#1893](https://github.com/Matysh/houseplan-card/issues/1893)
