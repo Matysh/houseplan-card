@@ -1,4 +1,5 @@
 import { planLengthFromCm, RENDER_UNITS_PER_CM } from '../../physical-coordinates';
+import { stairCut } from '../../stairs';
 import { isRailingSide } from '../../stair-railing-options';
 import { resizeTv, TV_DIAGONALS } from '../../tv-size';
 import {parseSurfaceEdit,editSurface} from '../../furniture-patterns';
@@ -141,6 +142,11 @@ export function patchPropertiesTarget(
       patch = { ...stair };
       if (value === 'open') patch.undercut = true;
       else delete patch.undercut;
+    } else if (field === 'stair_cut' && stair.kind === 'straight' && stair.direction === 'backward') {
+      patch = {...stair};
+      if (value === undefined) delete patch.opening_cm;
+      else if (finite(value)) patch.opening_cm = stairCut({ ...stair, opening_cm: value }).length;
+      else return false;
     } else if (field === 'stair_height') {
       if (value !== undefined && !sceneHeightContains(value, [1, 10000])) return false;
       patch = { ...stair };

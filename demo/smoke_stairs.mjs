@@ -516,6 +516,16 @@ const out = await page.evaluate(async () => {
   dialog = await openStairDialog(straight.id);
   const depthShown = () => dialog.querySelector('label[for="stair-height-3d"]')?.textContent.includes('Stair depth');
   result.straightDepth = depthShown() && !dialog.querySelector('#stair-underside');
+  const openingField = dialog.querySelector('#stair-cut');
+  result.floorOpeningInDialog = openingField instanceof HTMLInputElement && openingField.value === '';
+  openingField.value = '1';
+  openingField.dispatchEvent(new Event('input',{bubbles:true,composed:true}));
+  await saveDialog(dialog);
+  const withOpening = stairs().find(stair => stair.id === straight.id);
+  result.floorOpeningClampedToFirstTread = withOpening.opening_cm > 1
+    && withOpening.opening_cm < withOpening.length * 240
+    && !!stairNode(straight.id)?.querySelector('path[stroke-dasharray][vector-effect="non-scaling-stroke"]');
+  dialog = await openStairDialog(straight.id);
   setDialogSelect(dialog.querySelector('[data-field="stair-type"]'), 'spiral');
   await settled();
   result.spiralDepth = depthShown();
@@ -540,6 +550,8 @@ const out = await page.evaluate(async () => {
   setDialogSelect(dialog.querySelector('[data-field="stair-target"]'), 'garden');
   await saveDialog(dialog);
   const linked = stairs().find((stair) => stair.id === straight.id);
+  result.floorOpeningSurvivesKindSwitch = linked?.opening_cm === withOpening.opening_cm
+    && converted?.opening_cm === withOpening.opening_cm;
   result.kindSwitchKeepsIdentityAndLink = converted?.kind === 'spiral'
     && linked?.kind === 'straight' && linked.direction === 'backward' && !('descending' in linked)
     && linked.target_space_id === 'garden'

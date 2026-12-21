@@ -1,5 +1,5 @@
 /** Derived stair solids; authored dimensions and navigation stay native. */
-import { cachedStairRenderGeometry, type Stair } from './stairs';
+import { stairCut, cachedStairRenderGeometry, type Stair } from './stairs';
 import { NORM_W } from './canvas-constants';
 import { renderLengthFromCm } from './physical-coordinates';
 import { isoCameraDepth, isoDisplayWallHeight, projectPlanPoint, unprojectIsoAffine,
@@ -10,6 +10,7 @@ type Vertex = readonly [number,number,number];
 export interface StairVolumeFace { name: string; vertices: readonly Vertex[]; cap: boolean; }
 export interface PhysicalStairVolume {
   kind: Stair['kind'];
+  openingRatio?: number;
   descending?: boolean;
   faces: readonly StairVolumeFace[];
   footprint: PlanPoint[];
@@ -24,7 +25,7 @@ export interface StairVolume {
   mesh: FurnitureMesh; footprint: PlanPoint[]; height: number; hit: string; steps: number;
 }
 const cache=new WeakMap<PhysicalStairVolume,Map<IsoCamera,StairVolume>>();
-const physicalCache = new WeakMap<object, { height: number; undercut: boolean; volume: PhysicalStairVolume }>();
+const physicalCache = new WeakMap<object, { cut: number; height: number; undercut: boolean; volume: PhysicalStairVolume }>();
 const path=(points:readonly PlanPoint[])=>`M ${points.map(p=>p.map(v=>+v.toFixed(5)).join(' ')).join(' L ')} Z`;
 
 export function physicalStairVolume(stair: Stair, wallHeight = 5 * isoDisplayWallHeight()): PhysicalStairVolume | null {
@@ -35,7 +36,8 @@ export function physicalStairVolume(stair: Stair, wallHeight = 5 * isoDisplayWal
   const height = explicit ? renderLengthFromCm(stair.height_cm!) : wallHeight;
   const previous = physicalCache.get(geometry);
   const undercut = stair.kind === 'straight' && !descending && stair.undercut === true;
-  if (previous?.height === height && previous.undercut === undercut && previous.volume.railing===stair.railing
+  const cut = stairCut(stair).ratio;
+  if (previous?.cut === cut && previous.height === height && previous.undercut === undercut && previous.volume.railing===stair.railing
     && !!previous.volume.descending === descending) return previous.volume;
   let footprint = geometry.outline.map(p => [p[0], p[1]] as PlanPoint);
   let opening: PlanPoint[] | undefined;
@@ -49,6 +51,12 @@ export function physicalStairVolume(stair: Stair, wallHeight = 5 * isoDisplayWal
     // Both flights follow the 2D arrow. Below the floor the same stepped
     // profile forms the lining of the well, closed up to its rim at z = 0.
     const length=stair.length*NORM_W,width=stair.width*NORM_W,dx=length/steps;
+    const rim = length*(cut-.5), lip = Math.min(height/steps*.85,height*.08);
+    if (cut < 1) {
+      opening = [[-length/2,-width/2],[rim,-width/2],[rim,width/2],[-length/2,width/2]]
+        .map(([x,y]):PlanPoint => { const [u,v]=world(x,y,0); return [u,v]; });
+      add('well-landing',[world(rim,-width/2,0),world(rim,width/2,0),world(rim,width/2,-lip),world(rim,-width/2,-lip)]);
+    }
     const endHeight = descending ? -height : height, dz = endHeight / steps;
     // Keep an overlap at every riser so the stepped lower profile is connected.
     const slab = Math.max(dz * 1.5, height * .08);
@@ -78,14 +86,15 @@ export function physicalStairVolume(stair: Stair, wallHeight = 5 * isoDisplayWal
           profile.push(world(x, y, bottom(i - 1)), world(x, y, lower));
         }
       }
-      profile.push(world(length / 2, y, bottom(steps - 1)));
+      if (cut < 1) profile.push(world(rim,y,0),world(rim,y,-lip),world(length/2,y,-lip));
+      else profile.push(world(length / 2, y, bottom(steps - 1)));
       for (let i = steps - 1; i >= 0; i--) {
         const x = -length / 2 + i * dx, z = (i + 1) * dz;
         profile.push(world(x + dx, y, z), world(x, y, z));
       }
       add(side < 0 ? 'left-flank' : 'right-flank', side < 0 ? profile : profile.reverse());
     }
-    const lastBottom = bottom(steps - 1);
+    const lastBottom = cut < 1 ? -lip : bottom(steps - 1);
     add(descending ? 'well-end' : 'upper-end', [world(length / 2, -width / 2, lastBottom), world(length / 2, width / 2, lastBottom),
       world(length / 2, width / 2, endHeight), world(length / 2, -width / 2, endHeight)]);
   } else {
@@ -135,13 +144,42 @@ export function physicalStairVolume(stair: Stair, wallHeight = 5 * isoDisplayWal
   const result:PhysicalStairVolume = { kind: stair.kind, railing:stair.railing, faces, height, steps, ...(stair.kind==='spiral'?{helix:{cx:stair.x*NORM_W,cy:stair.y*NORM_W,radius:stair.radius*NORM_W,angle,sign:stair.direction==='clockwise'?1:-1}}:{}), footprint };
   if (descending) result.descending = true;
   if (opening) result.opening = opening;
-  physicalCache.set(geometry, { height, undercut, volume: result });
+  if (stair.kind === 'straight' && cut < 1) result.openingRatio = cut;
+  physicalCache.set(geometry, { cut, height, undercut, volume: result });
   return result;
 }
 
 /** Physical boundaries before triangulation. A straight flank is a single
  * concave profile: triangle adjacency is not a reliable source of its ink.
  * Preserve the cross-stair tread/riser edges, but emit each shared edge once. */
+/** The hidden flight remains part of the physical model, even at the outer edge. */
+export function visibleStairFaces(volume: PhysicalStairVolume): readonly StairVolumeFace[] {
+  if (volume.openingRatio == null || !volume.opening) return volume.faces;
+  const [a, b] = volume.opening;
+  const d = [b[0] - a[0], b[1] - a[1]], norm = Math.hypot(...d);
+  const distance = (v: Vertex) => ((v[0] - b[0]) * d[0] + (v[1] - b[1]) * d[1]) / norm;
+  return volume.faces.flatMap(face => {
+    const ds = face.vertices.map(distance);
+    if (ds.every(t => t <= 1e-7)) return [face];
+    if (ds.every(t => t >= -1e-7)) return [];
+    const ring: Vertex[] = [];
+    for (let i = 0; i < ds.length; i++) {
+      const j = (i + 1) % ds.length, v = face.vertices[i], w = face.vertices[j];
+      if (ds[i] <= 0) ring.push(v);
+      if ((ds[i] < 0 && ds[j] > 0) || (ds[i] > 0 && ds[j] < 0)) {
+        const t = ds[i] / (ds[i] - ds[j]);
+        ring.push([v[0] + (w[0] - v[0]) * t, v[1] + (w[1] - v[1]) * t, v[2] + (w[2] - v[2]) * t]);
+      }
+    }
+    return ring.length >= 3 ? [{...face, vertices: ring}] : [];
+  });
+}
+
+export function visibleStairTreadEdges(volume: PhysicalStairVolume): StairVolumeFace[] {
+  const exposed = (volume.openingRatio ?? 1) * volume.steps;
+  return volume.faces.filter(face => face.cap && Number(face.name.slice(6)) <= Math.ceil(exposed - 1e-8));
+}
+
 export function straightStairInk(faces: readonly StairVolumeFace[]): number[] {
   const result: number[] = [], edges = new Set<string>();
   // Independently generated faces can differ by arithmetic roundoff.
@@ -168,7 +206,7 @@ export function stairVolume(stair:Stair,camera:IsoCamera,wallHeight = 5 * isoDis
   const previous = cache.get(physical)?.get(camera);
   if (previous) return previous;
   const { height, footprint, steps } = physical, parts: FurnitureMeshPart[] = [];
-  for (const { name, vertices, cap } of physical.faces) {
+  for (const { name, vertices, cap } of visibleStairFaces(physical)) {
     const screen=vertices.map(([x,y,z])=>projectPlanPoint([x,y],z,camera));
     const area=screen.reduce((sum,p,i)=>{const q=screen[(i+1)%screen.length];return sum+p[0]*q[1]-q[0]*p[1];},0);
     if(area<=1e-8)continue;

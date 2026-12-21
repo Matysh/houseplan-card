@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Save legacy windows across a continuous wall seam and explain when the opening cannot be attached to a wall. [#1895](https://github.com/Matysh/houseplan-card/issues/1895)
+- Straight descending stairs can have a shorter floor opening without changing the flight. [#1839](https://github.com/Matysh/houseplan-card/issues/1839)
 
 - Ordinary saves drop an obsolete derived wall list at the shared write boundary without changing real walls, undo or old-plan support. [#1863](https://github.com/Matysh/houseplan-card/issues/1863)
 

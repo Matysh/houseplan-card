@@ -1988,6 +1988,7 @@ STAIR_SCHEMA = vol.All(
             vol.Optional("radius"): _FURN_SIZE,
             vol.Optional("railing"): _RAILING,
             vol.Optional("height_cm"): STAIR_HEIGHT_CM,
+            vol.Optional("opening_cm"): vol.All(_finite_number, vol.Range(min=0.000001, max=CANVAS_LIMIT * 240)),
             vol.Optional("material_colors"): vol.Schema({
                 vol.Optional(key): _COLOR for key in ("stair.tread", "stair.riser", "stair.frame", "stair.posts", "stair.handrail")
             }),

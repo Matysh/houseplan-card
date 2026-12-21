@@ -26,7 +26,7 @@ import type { SpaceModel } from './types';
 import { helpLabel, unitInput } from './editors/form-kit';
 import { sceneHeightInput, sceneHeightText } from './editors/scene-height-input';
 import { isoDisplayWallHeight } from './iso-projection';
-import { STAIR_FINISHES } from './stairs';
+import { stairCut, STAIR_FINISHES } from './stairs';
 import { isRailingSide, railingSides } from './stair-railing-options';
 import { finishFields } from './editors/finish-fields';
 import { langOf } from './i18n';
@@ -41,6 +41,8 @@ type StairDialog = {
   radius: string;
   angle: string;
   height: string;
+  opening: string;
+  openingBad?: boolean;
   heightBadInput?: boolean;
   undercut: boolean;
   railing?: Stair['railing'];
@@ -380,6 +382,7 @@ export class StairEditorRuntime {
       id: stair.id,
       kind: stair.kind,
       ...fields,
+      opening: sceneHeightText(stair.opening_cm, imperial),
       direction: stair.direction,
       descending: stair.kind === 'spiral' ? stair.descending === true : stair.direction === 'backward',
       railing: stair.railing,
@@ -417,6 +420,16 @@ export class StairEditorRuntime {
         ...next, length, width,
         direction: dialog.direction === 'backward' ? 'backward' : 'forward',
       };
+      // Only a new edit changes the authored value; resizing or converting
+      // the staircase can limit its effective length but must preserve it.
+      if (next.direction === 'backward' && dialog.opening !== sceneHeightText(current.opening_cm, imperial)) {
+        if (!dialog.opening.trim()) delete next.opening_cm;
+        else {
+          const value = strictNumber(dialog.opening);
+          if (value == null || dialog.openingBad) return;
+          next.opening_cm = stairCut({ ...next, opening_cm: value * (imperial ? 2.54 : 1) }).length;
+        }
+      }
       if (dialog.undercut) next.undercut = true;
       else if (next.undercut === true) delete next.undercut;
     } else {
@@ -735,6 +748,9 @@ export class StairEditorRuntime {
     const imperial = this.owner._imperial;
     const bound = (cm: number): string => String(Math.round((imperial ? cm / 2.54 : cm) * 100) / 100);
     const heightLabel = this.owner._t(dialog.descending ? 'stairs.depth_3d' : 'stairs.height_3d');
+    const cutLabel = this.owner._t('stairs.opening_length');
+    const showCut = dialog.kind === 'straight' && dialog.descending;
+    const invalidCut = showCut && (dialog.openingBad || !!dialog.opening.trim() && strictNumber(dialog.opening) == null);
     const invalidHeight = !!dialog.heightBadInput || !sceneHeightInput(dialog.height, imperial, [1, 10000]).ok;
     const automaticHeight = isoDisplayWallHeight(this.owner._curSpaceCfg as Parameters<typeof isoDisplayWallHeight>[0])
       / isoDisplayWallHeight() * 140;
@@ -790,6 +806,12 @@ export class StairEditorRuntime {
             unit:this.owner._t(imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm'),
             onInput:(height,input)=>this.updateDialog({height,heightBadInput:input.validity.badInput})})}
           ${invalidHeight ? html`<p class="hpf-error" role="alert">${this.owner._t('stairs.height_3d_error')}</p>` : nothing}
+        ${showCut ? html`
+          <label for="stair-cut">${helpLabel(cutLabel,html`<hp-help instant .ariaLabel=${cutLabel} .text=${this.owner._t('stairs.opening_length_hint')}></hp-help>`)}</label>
+          ${unitInput({id:'stair-cut',fieldId:'stair-cut',value:dialog.opening,placeholder:dialog.length,
+            min:0,max:Number(dialog.length),step:'any',invalid:!!invalidCut,preserveBadInput:dialog.openingBad,
+            unit:this.owner._t(imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm'),
+            onInput:(opening,input)=>this.updateDialog({opening,openingBad:input.validity.badInput})})}` : nothing}
         ${dialog.kind === 'straight' && !dialog.descending ? html`
           <label for="stair-underside">${this.owner._t('stairs.shape_3d')}</label>
           <hp-settings-select><select id="stair-underside" class="areasel" data-hp="stair-underside"
@@ -857,7 +879,7 @@ export class StairEditorRuntime {
         <span class="spacer"></span>
         <button class="btn ghost" data-hp="dialog-cancel"
           @click=${() => this.closeDialog()}>${this.owner._t('btn.cancel')}</button>
-        <button class="btn on" data-hp="dialog-confirm" ?disabled=${invalidHeight} @click=${() => this.saveDialog()}>
+        <button class="btn on" data-hp="dialog-confirm" ?disabled=${invalidHeight || invalidCut} @click=${() => this.saveDialog()}>
           <ha-icon icon="mdi:check"></ha-icon>${this.owner._t('btn.save')}</button>
       </div>
     </hp-dialog>`;

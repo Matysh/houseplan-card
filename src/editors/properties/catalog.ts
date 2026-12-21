@@ -10,7 +10,7 @@ import type { DecorShape } from '../decor/types';
 import { decorStyleOf } from '../decor/geometry';
 import { decorSelectionMembers, homogeneousDecorKind } from '../decor/selection';
 import { decorGroupColorState } from '../decor/group-edit';
-import { STAIR_FINISHES, stairVisualStyle, type Stair, type StairVisualStyle } from '../../stairs';
+import { stairCut, STAIR_FINISHES, stairVisualStyle, type Stair, type StairVisualStyle } from '../../stairs';
 import type { PropertiesIdentity } from './controller';
 import type { PropertiesField, PropertiesGroup, PropertiesSurface, PropertiesAction } from './surface';
 import type { PropertiesString } from './strings';
@@ -240,6 +240,12 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
       features.push({key:'stair_height', label:down ? 'stair_depth' : 'stair_height', value:stair.height_cm ?? null, unit:'cm',
         min:1, max:10000, reason:down ? 'stair_depth_hint' : 'stair_height_hint',
         placeholder:isoDisplayWallHeight(space as Parameters<typeof isoDisplayWallHeight>[0]) / isoDisplayWallHeight() * 140, wide:true});
+      if (stair.kind === 'straight' && down) {
+        const {full,min,length} = stairCut(stair);
+        features.push({key:'stair_cut', label:'stair_cut', unit:'cm', min, max:full, wide:true,
+          value:stair.opening_cm == null ? null : +length.toFixed(3), placeholder:+full.toFixed(3), reason:'stair_cut_hint'});
+        featureHint = 'stair_cut_hint';
+      }
     } else if (target.kind === 'device') {
       kind = 'device'; title = target.value.name;
       const pos = context.position(target.value);

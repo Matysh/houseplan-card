@@ -2309,6 +2309,12 @@
       "opaque": "<function _finite>",
       "required": false
     },
+    "config.spaces[].stairs[].opening_cm": {
+      "max": 1200000000.0,
+      "min": 1e-06,
+      "opaque": "<function _finite_number>",
+      "required": false
+    },
     "config.spaces[].stairs[].radius": {
       "max": 5000000.0,
       "min": 1e-08,

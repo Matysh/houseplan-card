@@ -819,3 +819,45 @@ test('#1714 handrails follow the climb without changing the stair volume', () =>
   const start = ([x, y]) => Math.hypot(x - 500, y - 500);
   assert.ok(Math.abs(start(stairRail(clockwise, .4)[1][0][0]) - start(stairRail(counterclockwise, .4)[1][0][0])) < 1e-8);
 });
+
+test('#1839 a 300 cm cut keeps the 360 cm flight and exposes ten of twelve treads', async () => {
+  const { stairCut } = await import('../test-build/stairs.js');
+  const { physicalStairVolume, visibleStairFaces, visibleStairTreadEdges } = await import('../test-build/stairs-volume.js');
+  const { planLengthFromCm, renderLengthToCm } = await import('../test-build/physical-coordinates.js');
+  const { convertStairKind } = await import('../test-build/stairs-editor-model.js');
+  const shape = { id:'s', kind:'straight', direction:'backward', x:0, y:0, angle:90,
+    length:planLengthFromCm(360), width:planLengthFromCm(130), height_cm:210, opening_cm:300 };
+  const physical = physicalStairVolume(shape);
+  assert.equal(physical.steps, 12);
+  assert.equal(physical.faces.filter(f => f.cap).length, 12);
+  assert.equal(visibleStairTreadEdges(physical).length, 10);
+  assert.equal(visibleStairFaces(physical).filter(f => f.cap).length, 10);
+  assert.ok(Math.abs(renderLengthToCm(Math.hypot(
+    physical.opening[1][0]-physical.opening[0][0],physical.opening[1][1]-physical.opening[0][1]))-300)<1e-8);
+  assert.ok(Math.abs(renderLengthToCm(physical.height)-210)<1e-8);
+  assert.equal(stairCut({...shape,opening_cm:1}).length,30);
+  assert.equal(stairCut({...shape,opening_cm:999}).ratio,1);
+  assert.equal(stairCut({...shape,opening_cm:undefined}).ratio,1);
+  assert.equal(physicalStairVolume({...shape,opening_cm:undefined}).opening,undefined);
+  assert.equal(stairCut({...shape,direction:'forward'}).ratio,1);
+  assert.equal(convertStairKind(convertStairKind(shape,'spiral'),'straight').opening_cm,300);
+  shape.opening_cm=150;
+  assert.notStrictEqual(physicalStairVolume(shape),physical,'a same-object write invalidates the opening cache');
+});
+
+test('#1839 short openings clip above-floor rails across both sides and rotated flights', async () => {
+  const { physicalStairVolume } = await import('../test-build/stairs-volume.js');
+  const { planLengthFromCm, renderLengthFromCm, renderLengthToCm } = await import('../test-build/physical-coordinates.js');
+  const { stairRail } = await import('../test-build/stair-rail.js');
+  for (const angle of [0,90,183,270]) {
+    const shape = { id:'s', kind:'straight', direction:'backward', railing:'both', x:.42, y:.55, angle,
+      length:planLengthFromCm(360), width:planLengthFromCm(130), height_cm:210, opening_cm:60 };
+    const volume=physicalStairVolume(shape), [p,q]=volume.opening, dir=[q[0]-p[0],q[1]-p[1]];
+    const parts=stairRail(volume,renderLengthFromCm(1)).flat(2);
+    assert.ok(parts.some(v=>v[2]>0));
+    for (const v of parts.filter(v=>v[2]>1e-8)) {
+      const length=((v[0]-p[0])*dir[0]+(v[1]-p[1])*dir[1])/Math.hypot(...dir);
+      assert.ok(renderLengthToCm(length)<=60+1e-8);
+    }
+  }
+});

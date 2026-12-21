@@ -544,6 +544,9 @@ export class PropertiesEditor {
     if (field.control === 'select' || field.control === 'choices') return field.options?.some(o => o.value === raw)
       ? { ok: true, value: raw } : { ok: false, error: { key: 'geometry_error' } };
     const imperial = field.unit === 'cm' && this.host._imperial;
+    if (key === 'stair_cut' && raw.trim() && Number.isFinite(Number(raw))) {
+      return {ok:true,value:Math.max(field.min!, Math.min(field.max!, Number(raw)*(imperial?2.54:1)))};
+    }
     if (field.placeholder !== undefined && field.min !== undefined && field.max !== undefined) {
       const height = sceneHeightInput(raw, imperial, [field.min, field.max]);
       if (height.ok) return { ok: true, value: height.value };

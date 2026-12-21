@@ -102,6 +102,20 @@ export function stairRail(volume: PhysicalStairVolume, unit: number): [V[][], V[
     t0: number,
     t1: number,
   ) {
+    // Above-floor railing cannot continue into a shortened floor cutout.
+    // Clip the beam itself (not just the post centres), so its width and end
+    // cap cannot penetrate the covering floor.
+    if (volume.openingRatio != null && x1 > L * volume.openingRatio) {
+      const rim = L * volume.openingRatio;
+      const t = Math.max(0, (rim - x0) / (x1 - x0));
+      const cutTop = t0 + (t1 - t0) * t;
+      if (Math.max(t1, cutTop) > 0) {
+        if (x0 >= rim) return;
+        b1 = b0 + (b1 - b0) * t;
+        t1 = cutTop;
+        x1 = rim;
+      }
+    }
     const vs = [
       pos(x0, y - r, b0),
       pos(x1, y - r, b1),

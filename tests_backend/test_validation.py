@@ -3041,3 +3041,31 @@ def test_issue_945_display_normalization_is_idempotent_and_keeps_geometry():
     for mode in ("static", "daynight"):
         result = v.normalize_space_display({"settings": {"bg_mode": mode}, "spaces": [{"settings": {"bg_color": "#123456"}}]})
         assert result["spaces"][0]["settings"].get("bg_mode") == ("static" if mode == "static" else None)
+
+
+def test_stair_opening_length_is_strict_and_survives_inactive_direction():
+    import voluptuous as vol
+    from custom_components.houseplan.core.validation import STAIR_SCHEMA
+
+    stair = {"id": "st", "kind": "straight", "direction": "backward",
+             "x": 0.1, "y": 0.2, "angle": 0, "length": 1.5, "width": 0.5}
+    assert "opening_cm" not in STAIR_SCHEMA(stair)
+    assert STAIR_SCHEMA({**stair, "opening_cm": 300.25})["opening_cm"] == 300.25
+    assert STAIR_SCHEMA({**stair, "direction": "forward", "opening_cm": 300.25})["opening_cm"] == 300.25
+    for invalid in [True, "300", -1, 0, float("inf"), float("nan")]:
+        with pytest.raises(vol.Invalid):
+            STAIR_SCHEMA({**stair, "opening_cm": invalid})
+
+
+def test_stair_opening_length_survives_plan_only_export_and_shorter_flight():
+    from custom_components.houseplan.core.import_export import _project_plan_only_space
+    from custom_components.houseplan.core.validation import STAIR_SCHEMA
+
+    stair = {"id": "st", "kind": "straight", "direction": "backward",
+             "x": 0.1, "y": 0.2, "angle": 0, "length": 0.5, "width": 0.5,
+             "opening_cm": 300.25}
+    space = {"id": "s1", "title": "Room", "stairs": [STAIR_SCHEMA(stair)]}
+    assert _project_plan_only_space(space)["stairs"][0]["opening_cm"] == 300.25
+    spiral = {k: v for k, v in stair.items() if k not in ("length", "width")}
+    spiral.update(kind="spiral", direction="clockwise", radius=0.25)
+    assert STAIR_SCHEMA(spiral)["opening_cm"] == 300.25

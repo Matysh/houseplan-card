@@ -111,6 +111,30 @@ try {
   await page.mouse.move(x + 65, y + 32, { steps: 4 });
   await page.mouse.up();
   assert.equal(await page.evaluate(() => window.__card._space), 'f1', 'drag must not navigate');
+  await page.evaluate(async () => {
+    await window.__hpTest.setServerConfig(cfg => {
+      Object.assign(cfg.spaces.find(s => s.id === 'f1').stairs.find(s => s.id === 'flight'),
+        { length: 1.5, width: 130 / 240, height_cm: 210, opening_cm: 60, railing:'both' });
+    });
+  });
+  await page.waitForFunction(() => window.__card._plan3dHost?.presentation.world.stairs
+    ?.some(s => s.id === 'flight' && s.volume.openingRatio != null));
+  const covered = await page.evaluate(() => {
+    const host = window.__card._plan3dHost, rect = host.canvas.getBoundingClientRect();
+    const { camera } = host.viewport.painted;
+    const { volume } = host.presentation.world.stairs.find(s => s.id === 'flight');
+    const [a,b,c,d] = volume.footprint;
+    const t = .72;
+    const point = camera.position.clone().set(
+      ((a[0]+d[0])*(1-t)+(b[0]+c[0])*t)/2, 0,
+      ((a[1]+d[1])*(1-t)+(b[1]+c[1])*t)/2).project(camera);
+    const pick = host.pickPaintedDevice(rect.left + (point.x+1)*rect.width/2, rect.top + (1-point.y)*rect.height/2);
+    return { pick, steps:volume.steps, openingRatio:volume.openingRatio };
+  });
+  assert.equal(covered.steps,12);
+  assert.ok(Math.abs(covered.openingRatio-1/6)<1e-8);
+  assert.notEqual(covered.pick,'stair:flight','the closed part of the floor does not pick the hidden flight');
+  await shot('1839-short-opening');
   assert.ok(loads > 0);
   console.log('PASS #1787: fallback, catalog, two-way visible WebGL stairs', loads);
 } finally {

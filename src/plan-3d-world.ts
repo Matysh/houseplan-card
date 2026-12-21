@@ -25,7 +25,7 @@ import type { DecorFurniture, DecorModel3d, StockFurnitureModel } from './editor
 import { foregroundCutMode, type SpaceDisplay } from './logic';
 import { stairRail } from './stair-rail';
 import type { stairFinishes } from './stairs';
-import { straightStairInk, type PhysicalStairVolume } from './stairs-volume';
+import { visibleStairFaces, visibleStairTreadEdges, straightStairInk, type PhysicalStairVolume } from './stairs-volume';
 import type { grainTexture, SurfaceGrain } from './plan-3d-surface-grain';
 import { Plan3dLightField, type Plan3dLight } from './plan-3d-light-field';
 import { planFaceMesh, planPrismMesh, type Plan3dVertex } from './plan-3d-mesh';
@@ -945,11 +945,12 @@ export class Plan3dWorld {
       const pigment = new Color(color);
       const top = colorString(new Color('#f7fbfc').lerp(pigment, .12));
       const side = colorString(new Color('#e4edf0').lerp(pigment, .16));
-      const faces = [true, false].map(cap => volume.faces.filter(face => face.cap === cap).map(face => [face.vertices]));
-      const finishedFaces = catalog ? [[], [], volume.faces.filter(face => face.name.startsWith('well-')).map(face => [face.vertices])]
-        : finishes || volume.descending ? [volume.faces.filter(face => face.name.startsWith('tread-') && face.cap),
-        volume.faces.filter(face => face.name.startsWith('riser-') || face.name.startsWith('tread-') && !face.cap),
-        volume.faces.filter(face => !face.name.startsWith('riser-') && !face.name.startsWith('tread-'))]
+      const visibleFaces = visibleStairFaces(volume);
+      const faces = [true, false].map(cap => visibleFaces.filter(face => face.cap === cap).map(face => [face.vertices]));
+      const finishedFaces = catalog ? [[], [], visibleFaces.filter(face => face.name.startsWith('well-')).map(face => [face.vertices])]
+        : finishes || volume.descending ? [visibleFaces.filter(face => face.name.startsWith('tread-') && face.cap),
+        visibleFaces.filter(face => face.name.startsWith('riser-') || face.name.startsWith('tread-') && !face.cap),
+        visibleFaces.filter(face => !face.name.startsWith('riser-') && !face.name.startsWith('tread-'))]
         .map(group => group.map(face => [face.vertices])) : faces;
       const solid: Mesh[] = finishedFaces.flatMap((surfaces, index) => {
         if (!surfaces.length) return [];
@@ -991,12 +992,12 @@ export class Plan3dWorld {
         // Mirror the actual well on the outside. A full-height cylinder
         // would still write a hairline of depth through the landing.
         let shell: BufferGeometry;
-        if (volume.opening) {
+        if (volume.opening && volume.kind === 'spiral') {
           shell = planFaceMesh(volume.faces
             .filter(face => face.name === 'well-side' || face.name === 'well-bottom')
             .map(face => [[...face.vertices].reverse()]));
         } else {
-          shell = planPrismMesh([[volume.footprint]], -volume.height, 0);
+          shell = planPrismMesh([[volume.opening ?? volume.footprint]], -volume.height, 0);
           const top = shell.groups[0].count;
           shell.setDrawRange(top, shell.getAttribute('position').count - top);
         }
@@ -1008,7 +1009,7 @@ export class Plan3dWorld {
       if (catalog) return solid;
       const ink = volume.kind === 'straight'
         ? lineInk(new BufferGeometry().setAttribute('position',
-          new Float32BufferAttribute(volume.descending ? volume.faces.filter(f => f.cap).flatMap(({ vertices }) =>
+          new Float32BufferAttribute(volume.descending ? visibleStairTreadEdges(volume).flatMap(({ vertices }) =>
             [vertices[0], vertices[3]].flatMap(([x,y,z]) => [x,z,y])) : straightStairInk(volume.faces), 3)), color, .3)
         : faceInk(volume.faces.filter(face => !face.name.startsWith('well-')).map(face => [face.vertices]), color, .3);
       const rails = stairRail(volume, unit).flatMap((surfaces, index) => {
