@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50296,
+  "revision": 50297,
   "nextTicket": 1157,
   "nextFence": 1157,
   "tasks": {
@@ -8443,7 +8443,10 @@
         "entry": 1,
         "detail": "Браузер: zigbee led topology: failed",
         "eventId": "finish:cf9431b2-2904-4503-8110-9d357217ef9a:finish:2:return:return:1909"
-      }
+      },
+      "automationError": "automation-error",
+      "automationSince": 1797894647039,
+      "automationDetail": "Queue remained busy; retry the same event ID"
     }
   },
   "ownerDecisions": {},
@@ -9442,6 +9445,10 @@
     },
     "finish:18afd729-ca1a-454c-8159-8a59b635664e": {
       "digest": "c5e6434632810443a61624c7591de0eb1eddccccca616eb6d0033438c2a296fc",
+      "issue": 1909
+    },
+    "finish:a5a57d0c-09e5-4fed-ac97-081ed0673c54:finish:1:automation-pending": {
+      "digest": "229fafc0828bb886716ed3f0fea3e75eed5f4203780f12e67798ed39e51df024",
       "issue": 1909
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
