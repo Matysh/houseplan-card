@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49367,
+  "revision": 49368,
   "nextTicket": 1140,
   "nextFence": 1140,
   "tasks": {
@@ -6420,15 +6420,15 @@
         "tests_backend/test_led_strips.py"
       ],
       "notice": {
-        "key": "1:checks-failed",
-        "reason": "checks-failed",
-        "status": "delivered",
+        "key": "2:rebase-conflict",
+        "reason": "rebase-conflict",
+        "status": "pending",
         "fromStatus": "S6-in-progress",
-        "at": 1797872054462,
-        "entry": 1,
-        "detail": "Ruff + mypy: изменённые исходники бэкенда: failed; Поведение: test/mutation-gate.test.mjs: failed; Backend: tests_backend/test_plan_graph_support.py: failed; Браузер: plan 3d gpu: failed; Браузер: plan 3d marker height: failed",
-        "eventId": "finish:10e85070-52c1-4437-b3e8-d0439497e8b9:finish:2:return:return:1838"
-      }
+        "at": 1797872915652,
+        "entry": 2,
+        "eventId": "finish:7c3a1a26-1d45-4ab9-8d0d-0c1539910f57:finish:2:return:return:1838"
+      },
+      "reason": "rebase-conflict"
     },
     "1839": {
       "issue": 1839,
@@ -9159,17 +9159,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1838,
-    "worker": "finish",
-    "token": "1139:finish:7c3a1a26-1d45-4ab9-8d0d-0c1539910f57:finish:1:admit",
-    "fence": 1139,
-    "materialSha": "edee3c4416ce04f8c00a71f1e6612ad5c2ca6890",
-    "expectedBase": null,
-    "phase": "sync",
-    "admittedAt": 1797872908772,
-    "expiresAt": 1797873208772
-  },
+  "active": null,
   "events": {
     "github:50833707153:1:label:spec-request": {
       "digest": "2cbb2f5135ecf313043feeca9fae5b311460425333696a4fc1b470f23214de5e",
@@ -9277,6 +9267,10 @@
     },
     "github:50851973043:1:completions:notice:806c155e42e02f2ebe5259f688aba4b65058408c06e2a8166d990488dbcd28b4": {
       "digest": "161f1051195d2d8b7c4b4ebd417c6751541d3341b9e997e31bb6fbab7281f4e1",
+      "issue": 1838
+    },
+    "finish:7c3a1a26-1d45-4ab9-8d0d-0c1539910f57:finish:2:return": {
+      "digest": "2a3fe114d1e42d9ee8820f3cbc9d58f6b06e6a21a996bbdbd0afc966cd9a14b9",
       "issue": 1838
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -9412,6 +9406,25 @@
         "layer": "product",
         "materialSha": "edee3c4416ce04f8c00a71f1e6612ad5c2ca6890",
         "phase": "sync"
+      }
+    },
+    "finish:7c3a1a26-1d45-4ab9-8d0d-0c1539910f57:finish:2:return:return:1838": {
+      "digest": "2a3fe114d1e42d9ee8820f3cbc9d58f6b06e6a21a996bbdbd0afc966cd9a14b9",
+      "issue": 1838,
+      "message": {
+        "kind": "return",
+        "issue": 1838,
+        "at": 1797872915652,
+        "entry": 2,
+        "notice": {
+          "key": "2:rebase-conflict",
+          "reason": "rebase-conflict",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1797872915652,
+          "entry": 2,
+          "eventId": "finish:7c3a1a26-1d45-4ab9-8d0d-0c1539910f57:finish:2:return:return:1838"
+        }
       }
     }
   },
