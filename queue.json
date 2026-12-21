@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 48842,
-  "nextTicket": 1129,
+  "revision": 48843,
+  "nextTicket": 1130,
   "nextFence": 1129,
   "tasks": {
     "934": {
@@ -7177,14 +7177,14 @@
       "track": "ask",
       "layer": "product",
       "branch": "codex/1863-write-cleanup",
-      "materialSha": "908658b83124e562ae8e783134a99babf2fe15c4",
+      "materialSha": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1128,
-      "queued": false,
+      "ticket": 1129,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797847950579,
-      "reviewEntry": 1,
+      "readyAt": 1797848453307,
+      "reviewEntry": 2,
       "patchId": "7e8dd2a8f45e11fde91a20fa8e216f775a3575a6",
       "changedFiles": [
         "demo/smoke_floor_geometry_cache.mjs",
@@ -7204,9 +7204,6 @@
         "test/geometry-cleanup-842.test.mjs",
         "tests_backend/test_ha_standalone_core_transport.py"
       ],
-      "automationError": "checks-unavailable",
-      "automationSince": 1797848296827,
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -9067,7 +9064,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1863
+  ],
   "active": null,
   "events": {
     "github:50775470251:1:label:spec-request": {
@@ -9204,6 +9203,19 @@
           "detail": "Сборка и типы продукта: cancelled; Подготовка карточки для браузера: Подготовка не завершена успешно; Открытие сохранённого плана в View: Подготовка не завершена успешно; Поведение: process-next/test/s6-budget.test.mjs: Подготовка не завершена успешно; Поведение: test/bundle-assets.test.mjs: Подготовка не завершена успешно; Поведение: test/data-hp-contract.test.mjs: cancelled; Поведение: test/editor-dialog-modules.test.mjs: Подготовка не завершена успешно; Поведение: test/editor-runtime-loader.test.mjs: Подготовка не завершена успешно; Поведение: test/furniture-stroke-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/furniture-transform-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/geometry-cleanup-842.test.mjs: Подготовка не завершена успешно; Поведение: test/geometry-history-refusal.test.mjs: Подготовка не завершена успешно; Поведение: test/graph-authority-adoption.test.mjs: Подготовка не завершена успешно; Поведение: test/isometric-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/mutation-gate.test.mjs: Подготовка не завершена успешно; Поведение: test/smoke-exception-guard.test.mjs: Подготовка не завершена успешно; Поведение: test/smoke-harness-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/unified-wall-tool-source.test.mjs: Подготовка не завершена успешно; Поведение: test/version-recovery-card-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/write-authority-snapshot.test.mjs: Подготовка не завершена успешно; Backend: tests_backend/test_backend_quality.py: Подготовка не завершена успешно; Backend: tests_backend/test_ha_config_set_scoped.py: Подготовка не завершена успешно; Backend: tests_backend/test_ha_standalone_core_transport.py: Подготовка не завершена успешно; Браузер: device save placement: Подготовка не завершена успешно; Браузер: floor geometry cache: Подготовка не завершена успешно; Браузер: lazy editor chunk: Подготовка не завершена успешно; Браузер: legacy coordinates readonly: Подготовка не завершена успешно; Браузер: opening drag: Подготовка не завершена успешно; Браузер: readonly cold start: Подготовка не завершена успешно; Браузер: standalone entry: Подготовка не завершена успешно; Браузер: view edit permissions: Подготовка не завершена успешно; Браузер: view recovery: Подготовка не завершена успешно; Браузер: wall thickness: Подготовка не завершена успешно",
           "eventId": "finish:0bbabddd-1b81-456f-ba70-720be68051ec:finish:4:return:return:1863"
         }
+      }
+    },
+    "finish:390cf81d-0fc1-40d0-b32d-796ca3933434": {
+      "digest": "6ffbf4d8520a8d9c532287708a791bcd93eaea4d99eeea93a4918ceb58aff533",
+      "issue": 1863,
+      "message": {
+        "kind": "queued",
+        "issue": 1863,
+        "at": 1797848453307,
+        "entry": 2,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "67fb80f799293e54c7e3ff30f47e1bc516f9c477"
       }
     }
   },
