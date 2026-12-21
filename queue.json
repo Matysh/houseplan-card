@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 48843,
+  "revision": 48844,
   "nextTicket": 1130,
-  "nextFence": 1129,
+  "nextFence": 1130,
   "tasks": {
     "934": {
       "issue": 934,
@@ -7181,7 +7181,7 @@
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1129,
-      "queued": true,
+      "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797848453307,
       "reviewEntry": 2,
@@ -9064,10 +9064,18 @@
       }
     }
   },
-  "waiting": [
-    1863
-  ],
-  "active": null,
+  "waiting": [],
+  "active": {
+    "issue": 1863,
+    "worker": "finish",
+    "token": "1129:finish:390cf81d-0fc1-40d0-b32d-796ca3933434:finish:1:admit",
+    "fence": 1129,
+    "materialSha": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
+    "expectedBase": null,
+    "phase": "sync",
+    "admittedAt": 1797848457898,
+    "expiresAt": 1797848757898
+  },
   "events": {
     "github:50775470251:1:label:spec-request": {
       "digest": "bf2fb845bb3d1294b905c26e5ba6c854b23a0a4988e0cde9a82e73bf2b711239",
@@ -9216,6 +9224,20 @@
         "track": "ask",
         "layer": "product",
         "materialSha": "67fb80f799293e54c7e3ff30f47e1bc516f9c477"
+      }
+    },
+    "finish:390cf81d-0fc1-40d0-b32d-796ca3933434:finish:1:admit": {
+      "digest": "360bd4e6c0135d74dfee5e2d1aadab2ea39be5c07962ab7986df31b46db1b6a8",
+      "issue": 1863,
+      "message": {
+        "kind": "admitted",
+        "issue": 1863,
+        "at": 1797848457898,
+        "entry": 2,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
+        "phase": "sync"
       }
     }
   },
