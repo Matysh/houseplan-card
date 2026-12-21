@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49937,
+  "revision": 49938,
   "nextTicket": 1151,
   "nextFence": 1149,
   "tasks": {
@@ -7596,7 +7596,8 @@
         "comment": true,
         "status": "pending",
         "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
+          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)",
+          "issue": "GitHub GET failed (503)"
         },
         "labelsFrom": "S7-code-review",
         "removedToRelease": false,
