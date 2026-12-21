@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50361,
+  "revision": 50362,
   "nextTicket": 1159,
   "nextFence": 1158,
   "tasks": {
@@ -8424,7 +8424,10 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797894732347,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "automationError": "automation-error",
+      "automationSince": 1797895160939,
+      "automationDetail": "Queue remained busy; retry the same event ID"
     },
     "1909": {
       "issue": 1909,
@@ -9448,6 +9451,10 @@
     },
     "finish:ac533118-5fa2-47e9-aba5-88fbd2f8c8ed": {
       "digest": "f5f516a32fcd547eaa96677731b36a13f37a830d4809e72c0137a05b3b5d3bb7",
+      "issue": 1907
+    },
+    "finish:cddf7005-d0eb-4d31-b531-6c13e658b3e9:finish:1:automation-pending": {
+      "digest": "0af58ee635c66bca4de7a8776c2b721185cfa5008d60c3c6af9b9574ac490f2d",
       "issue": 1907
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
