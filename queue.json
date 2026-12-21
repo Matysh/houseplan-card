@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48810,
+  "revision": 48811,
   "nextTicket": 1128,
   "nextFence": 1128,
   "tasks": {
@@ -8140,20 +8140,6 @@
         "confirmed": true
       }
     },
-    "1239": {
-      "requestId": "spec:1239:76dbc469a77fbca792979f04fd95dec533850ba7c8285aed7eaff4c348aed2e4",
-      "contextDigest": "76dbc469a77fbca792979f04fd95dec533850ba7c8285aed7eaff4c348aed2e4",
-      "base": "0c7e8838681f68d5d908d9d6e76f8b1d874b58cf",
-      "round": 2,
-      "status": "accepted",
-      "updatedAt": 1793935278684,
-      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/42155706808",
-      "transition": {
-        "from": "S4-spec-review",
-        "to": "S5-ready",
-        "confirmed": true
-      }
-    },
     "1330": {
       "requestId": "spec:1330:150260ee3c4ba845d41581fc9071249b59c0adf29eff28aed8ca5f94d3c4f133",
       "contextDigest": "150260ee3c4ba845d41581fc9071249b59c0adf29eff28aed8ca5f94d3c4f133",
@@ -9033,25 +9019,6 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
-    },
-    "spec:1863:spec:1863:28f38eaa5b0a239af8e60106de069da21aed57af1d9ddacd7f10d5356a886f22": {
-      "issue": 1863,
-      "kind": "spec",
-      "requestId": "spec:1863:28f38eaa5b0a239af8e60106de069da21aed57af1d9ddacd7f10d5356a886f22",
-      "materialSha": "61c7c40f621182953a08570c633a7c415c7ba58c",
-      "expectedBase": "61c7c40f621182953a08570c633a7c415c7ba58c",
-      "patchId": "28f38eaa5b0a239af8e60106de069da21aed57af1d9ddacd7f10d5356a886f22",
-      "status": "pending",
-      "presentation": {
-        "round": 1,
-        "occurredAt": "2026-12-21T09:59:42.470Z",
-        "transition": {
-          "from": "S4-spec-review",
-          "to": "S5-ready",
-          "confirmed": true
-        }
-      },
-      "runId": 50775600820
     }
   },
   "waiting": [],
@@ -9071,6 +9038,10 @@
     },
     "github:50776843703:1:spec:1863:spec-label": {
       "digest": "a7a1adafeef26b402623012bd5c055d1aa920e2a713f98cbed9c49505ba089ba",
+      "issue": 1863
+    },
+    "github:50776843703:1:completions:report:18204f56ebd1578250fb76747bb8f9905ea9735ddb8ba0443b0518de7a36b537": {
+      "digest": "a13c48fe42e0647f4ce0ad2900c7a1fd6f1c4086278c49e2acef61416530268a",
       "issue": 1863
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
