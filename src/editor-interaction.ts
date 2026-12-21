@@ -270,6 +270,10 @@ export class EditorInteraction {
       this.show(event, this.textCommands(control), undefined, modal, undefined, control);
       return;
     }
+    if (path.some(node => node.matches('.radarsetup'))) {
+      this.show(event, this.runtime.editorRadarCommands(), 'radar', modal);
+      return;
+    }
     if (!path.includes(this.host._stageEl!) || modal) {
       if (path.some(node => node.matches('[data-hp="device-catalog-row"]')) && this.runtime.openEditorCatalogRowMenu(event, path)) return;
       this.show(event, this.controls(path, modal), path.find(node => node.hasAttribute('data-id'))?.getAttribute('data-id') ?? undefined, modal);

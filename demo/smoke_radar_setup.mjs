@@ -2,6 +2,7 @@
 import { launch, checkAll, finish } from './serve.mjs';
 
 const { page, browser } = await launch();
+await page.exposeFunction('rightClickRadar', ([x,y]) => page.mouse.click(x,y,{button:'right'}));
 const out = await page.evaluate(async () => {
   const card = window.__card;
   const root = () => card.shadowRoot || card.renderRoot;
@@ -44,6 +45,8 @@ const out = await page.evaluate(async () => {
   const state = () => card._editorRuntime?._radarSetup?.active;
   // #812: independently map scene coordinates through the measured xMidYMid
   // meet viewport. An active wizard alone says nothing about accepted clicks.
+  planSvg?.scrollIntoView({block:'center',inline:'nearest'});
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   const rect = planSvg?.getBoundingClientRect();
   const [vx, vy, vw, vh] = (planSvg?.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
   const scale = Math.min(rect?.width / vw, rect?.height / vh);
@@ -69,6 +72,7 @@ const out = await page.evaluate(async () => {
     }
     return realCallWS.call(hass, message);
   };
+  let rightClickDoesNotSelectOrSave = false;
   let nonPrimaryIgnored = false;
   let oneGestureIncomplete = false;
   let installationDrafted = false;
@@ -85,6 +89,15 @@ const out = await page.evaluate(async () => {
       oneGestureIncomplete = state()?.phase === 'heading'
         && near(state()?.mount, mount.map((value) => value / 1000))
         && state()?.headingPoint === null && !root().querySelector('.radarsetup line.heading');
+      await window.rightClickRadar(client(ahead));
+      await update();
+      const menu = root().querySelector('[data-hp="editor-target-menu"][data-id="radar"]:not([inert])');
+      const repeat = menu?.querySelector('[data-action="editor-context-radar-repeat"]');
+      const unchanged = state()?.phase === 'heading' && !state()?.headingPoint && radarWrites.length === 0;
+      if (repeat) { repeat.click(); await update(); }
+      rightClickDoesNotSelectOrSave = !!repeat && unchanged && state()?.phase === 'mount'
+        && !state()?.mount && radarWrites.length === 0;
+      if (repeat) { press(client(mount), true); await update(); }
       press(client(ahead), true);
     }
     await update();
@@ -148,7 +161,7 @@ const out = await page.evaluate(async () => {
   card._setMode('view');
   return {
     noAutomaticSection, manualToggleVisible: !!manualToggle, declared, setupOpened,
-    nonPrimaryIgnored, oneGestureIncomplete, installationDrafted, cancelReleased, savedReopensInline, savedOffKeepsOriginal,
+    nonPrimaryIgnored, oneGestureIncomplete, rightClickDoesNotSelectOrSave, installationDrafted, cancelReleased, savedReopensInline, savedOffKeepsOriginal,
     savedOnRestoresOriginal, virtualHasNoEntry,
   };
 });

@@ -268,12 +268,14 @@ try {
   assert.equal(await input.evaluate(el=>el.selectionEnd-el.selectionStart), await input.inputValue().then(v=>v.length));
   assert.equal(await card.locator('hp-dialog [data-hp="editor-target-menu"]:not([inert])').count(),0);
   facts.modalOwnsTextOperations = true;
-  await card.locator('hp-dialog[data-kind="room"] [data-hp="dialog-cancel"]').click();
+  await card.locator('hp-dialog[data-kind="room"] .btn[data-hp="dialog-cancel"]').click();
   await settle();
   await page.setViewportSize({width:720,height:760});
+  await page.evaluate(async layout => window.__hpTest.setLayout(layout), fixture.layout);
   await mode('devices');
   await page.evaluate(() => window.__card._fitAll());
   await settle();
+  assert.equal(await page.evaluate(() => window.__card._editorRuntime.properties.wide), false);
   const narrow = await marker.boundingBox();
   assert.ok(narrow);
   p = {x:narrow.x+narrow.width/2,y:narrow.y+narrow.height/2};

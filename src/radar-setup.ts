@@ -208,7 +208,7 @@ export class RadarSetupController {
     const state = this.active;
     const point = state?.projection.plan(event.clientX, event.clientY,
       (event.currentTarget as Element).getBoundingClientRect());
-    if (!state || !point || event.isPrimary === false
+    if (!state || !point || event.button > 0 || event.isPrimary === false
         || state.phase === 'capture' || state.phase === 'checking') return;
     state.error = undefined;
     if (state.phase === 'mount') {
@@ -422,6 +422,28 @@ export class RadarSetupController {
     this.reset();
     this.host.apply(draft);
     this.host.requestUpdate();
+  }
+
+  public contextSteps() {
+    const state = this.active;
+    if (!state) return undefined;
+    const selectReference = ['reference_1', 'reference_2', 'check_reference'].includes(state.phase);
+    const retryMount = state.phase === 'heading' && !state.headingPoint;
+    const retryHeading = state.phase === 'solved' && !this.coordinateProfile();
+    return {
+      repeat: retryMount || retryHeading || selectReference && !!state.pendingPlan ? () => {
+        if (this.active !== state) return;
+        if (retryMount) { state.mount = null; state.phase = 'mount'; }
+        else if (retryHeading) { state.headingPoint = null; state.phase = 'heading'; }
+        else state.pendingPlan = null;
+        state.error = undefined;
+        this.host.requestUpdate();
+      } : undefined,
+      measure: selectReference && state.pendingPlan ? () => this.startCapture() : undefined,
+      check: state.phase === 'solved' && this.coordinateProfile() ? () => this.beginCheck() : undefined,
+      apply: state.phase === 'solved' || state.phase === 'checked' ? () => this.apply() : undefined,
+      cancel: () => { void this.cancel(); },
+    };
   }
 
   private instruction(state: ActiveSetup): string {

@@ -540,7 +540,7 @@ const MUTANT_DEFINITIONS = [
     id: 'keyboard-device-selection-keeps-old-control-focus-1025',
     guard: compiledNodeSmoke('smoke_editor_nudge'),
     because: '#1025 AC6/8: trusted device pointer input suppresses native focus transfer; only mounted browser focus and real subsequent arrows expose a retained toolbar button incorrectly owning the keys. Nightly execution only.',
-    patches: [{file:'src/houseplan-card.ts',find:'    (ev.currentTarget as HTMLElement | null)?.focus({ preventScroll: true });',replace:'    void ev.currentTarget;'}],
+    patches: [{file:'src/houseplan-card.ts',find:'    owner?.focus({ preventScroll: true });',replace:'    void owner;'}],
   },
   {
     id: 'form-kit-inline-opacity-input-dropped-1018',

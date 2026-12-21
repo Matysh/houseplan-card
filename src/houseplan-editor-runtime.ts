@@ -3040,6 +3040,19 @@ public editorHandleTarget(path: Element[]): EditorTarget | undefined {
     h.requestUpdate();
   }
 
+  public editorRadarCommands(): EditorMenuItem[] {
+    const commands = this._radarSetup.contextSteps();
+    if (!commands) return [];
+    const h = this.host, i = this.interaction;
+    const labels = {
+      repeat: i.text('Pick the point again', 'Повторить выбор точки'),
+      measure: h._t('radar.start_measure'), check: h._t('radar.check_third'),
+      apply: h._t('btn.save'), cancel: h._t('btn.cancel'),
+    };
+    return (['repeat', 'measure', 'check', 'apply', 'cancel'] as const).flatMap(key => commands[key]
+      ? [i.item('radar-' + key, labels[key], commands[key]!)] : []);
+  }
+
   public editorOperationCommands(): EditorMenuItem[] {
     const h = this.host, item = this.interaction.item.bind(this.interaction), t = this.interaction.text.bind(this.interaction);
     if (h._mode === 'devices' && h._ledEditor?.tool)
@@ -3051,8 +3064,13 @@ public editorHandleTarget(path: Element[]): EditorTarget | undefined {
       return [item('cancel-shape', h._t('btn.cancel'), () => {
         this.decorLine.reset(); h._decorDraft = null; h.requestUpdate();
       })];
-    if (h._vacFit) return [item('apply-fit', t('Apply alignment', 'Применить подгонку'), () => void this._vacFitSave()),
-      item('cancel-fit', h._t('btn.cancel'), () => { h._vacFit = null; h.requestUpdate(); })];
+    const fit = h._vacFit;
+    if (fit) return [
+      item('rotate-fit', h._t('vac.fit_rotate'), () => this._vacFitTurn({ rot: ((fit.p.rot + 90) % 360) as FitParams['rot'] }), !!fit.busy),
+      item('mirror-fit', h._t('vac.fit_mirror'), () => this._vacFitTurn({ mir: !fit.p.mir }), !!fit.busy),
+      item('apply-fit', t('Apply alignment', 'Применить подгонку'), () => void this._vacFitSave(), !!fit.busy),
+      item('cancel-fit', h._t('btn.cancel'), () => { h._vacFit = null; h.requestUpdate(); }, !!fit.busy),
+    ];
     return [];
   }
 
