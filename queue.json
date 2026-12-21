@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50317,
+  "revision": 50318,
   "nextTicket": 1158,
   "nextFence": 1157,
   "tasks": {
@@ -8457,7 +8457,10 @@
         "entry": 1,
         "detail": "Браузер: zigbee led topology: failed",
         "eventId": "finish:cf9431b2-2904-4503-8110-9d357217ef9a:finish:2:return:return:1909"
-      }
+      },
+      "automationError": "automation-error",
+      "automationSince": 1797894734963,
+      "automationDetail": "Invalid final synchronization"
     }
   },
   "ownerDecisions": {},
@@ -9471,6 +9474,10 @@
     },
     "finish:86d02661-2492-4ba9-b562-7aafaaae9911:finish:1:synchronized": {
       "digest": "1259a14e1c5dcbbedf55bd371bbcffebcacbf0f8495be06f9f5f2ec95f847791",
+      "issue": 1909
+    },
+    "finish:a5a57d0c-09e5-4fed-ac97-081ed0673c54:finish:2:automation-pending": {
+      "digest": "26064ac5d6a0b1f80ef660bd48bdddd4ac4cae7c937791945b4f21c0aace0fa9",
       "issue": 1909
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
