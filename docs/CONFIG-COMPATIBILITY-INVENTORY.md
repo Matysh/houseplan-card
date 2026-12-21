@@ -16,12 +16,12 @@ This is the follow-through audit for [#1859](https://github.com/Matysh/houseplan
 | Stage | Concrete follow-up |
 |---|---|
 | [#1861](https://github.com/Matysh/houseplan-card/issues/1861) — ingress | Normalize editable scalar/display/scale/Glow/appearance forms before working consumers, where the audit says `normalize-on-input`. Exercise old Store, older-backend View, config/layout WS and portable/ZIP restores, standalone and converter input that reaches them. Keep absence, zero, explicit false, opaque compatibility fields and unknown-version refusal distinct. Materialize only the authorized owner/roster or represented subset; verify skipped upgrades, original-pair recovery and no-op reopening. |
-| [#1862](https://github.com/Matysh/houseplan-card/issues/1862) — working code | First narrow candidate: duplicated disposal of obsolete `spaces[].segments` in TS, **not** the structural graph, current walls or Optimize's reported-change behavior. Compare old/new Optimize and retained migration before deletion; then take only working readers proven unreachable after #1861. |
+| [#1862](https://github.com/Matysh/houseplan-card/issues/1862) — working code | Removed duplicate interpretation of persisted device, Glow and backdrop settings in working readers. The separate derived-segments write cleanup belongs to #1863. |
 | [#1863](https://github.com/Matysh/houseplan-card/issues/1863) — writes | Compare strict stale writers, paired CAS and current clients/snapshots before removing duplicate cleanup. Preserve explicit old-backend read-only and standalone capability boundaries, transport guards, canonical shadow and supported compatible converter output. |
 | [#1864](https://github.com/Matysh/houseplan-card/issues/1864) — old restores | Preserve/install a single versioned upgrade/import route for square-canvas, Store 1.1 background and known old scalar/structural forms. Exercise full/space/plan-only archives, files, positions, state and unknown fields. Verify existing archive-only transformations stay reachable and the current renderer no longer invokes them. |
 | [#1865](https://github.com/Matysh/houseplan-card/issues/1865) — comparison | Rerun the same bounded scan and published-release check; compare named mechanisms/locations, deleted versus kept readers, and document file/fixture evidence for each decision. Keep unproven forms with their reason, not a calendar deadline. |
 
-The only narrow cleanup candidate in this audit is the duplicated obsolete segment disposal; it still has a named proof gap. The `weather-option` working duplicate was already retired in #1015, not by this task. An archive/read-only adapter, an opaque stored value or a supported **current** compatible wire writer is not dead code.
+The audit’s candidate for duplicate obsolete segment disposal was resolved by #1863: the outbound boundary owns the current write, while old input and Optimize still have their explicit readers. The `weather-option` working duplicate was already retired in #1015, not by this task. An archive/read-only adapter, an opaque stored value or a supported **current** compatible wire writer is not dead code.
 
 ## Evidence by mechanism
 
@@ -53,17 +53,17 @@ Locations overlap: count a mechanism once per location, not per file, consumer o
 
 | Location | Mechanisms | Meaning |
 |---|---:|---|
-| runtime-duplicate | 14 | Historical decoding or cleanup still present in ordinary TS/Python working code; count mechanisms, not each call site. |
+| runtime-duplicate | 13 | Historical decoding or cleanup still present in ordinary TS/Python working code; count mechanisms, not each call site. |
 | entry-adapter | 30 | Required source/transport/ingress projection or validation, including a deliberately compatible writer. |
 | versioned-migration | 15 | Named upgrade, recovery or historical-import migration code; never remove solely because the working reader is gone. |
 
 | Audit disposition | Mechanisms | Meaning |
 |---|---:|---|
-| cleanup-candidate | 1 | Narrow working-code cleanup to prove in a follow-up; no permission to delete. |
+| cleanup-candidate | 0 | Narrow working-code cleanup to prove in a follow-up; no permission to delete. |
 | normalize-on-input | 11 | Move or complete canonicalization at owning ingress before simplifying working code. |
 | retain | 19 | Required supported input, current contract, non-equivalent representation or explicit fallback. |
 | upgrade-archive-only | 2 | Historical transformation already belongs to upgrade/restore; keep that reader for skipped updates and backups. |
-| retired-runtime | 1 | Working duplicate already removed; historical ingress support remains. |
+| retired-runtime | 2 | Working duplicate already removed; historical ingress support remains. |
 
 ### Input paths
 
@@ -119,7 +119,7 @@ Evidence links are named existing witnesses, not a claim that every referred tes
 
 - Form: display:ripple → display:icon_ripple.
 - Producer: Historical marker display:ripple from older HA and restores; current writers use icon_ripple. Inputs: [store](#input-store), [wsRead](#input-wsread), [wsWrite](#input-wswrite), [transfer](#input-transfer), [backup](#input-backup), [standalone](#input-standalone), [cache](#input-cache).
-- Consumers/boundaries: [normalizeDeviceDisplay](../src/logic.ts), [normalizeLegacyGeometryInPlace](../src/geometry-cleanup.ts), [_scalars_v1](../custom_components/houseplan/core/config_migrations.py). Values: Only the known token ripple is an alias. Missing display uses normal defaults; numeric zero or an unknown token is not this migration.
+- Consumers/boundaries: [normalizeDeviceDisplay](../src/logic.ts), [storedDisplayToken](../src/view-config-compatibility.ts), [_scalars_v1](../custom_components/houseplan/core/config_migrations.py). Values: Only the known token ripple is an alias. Missing display uses normal defaults; numeric zero or an unknown token is not this migration.
 - First stable: [v1.59.0](https://github.com/Matysh/houseplan-card/releases/tag/v1.59.0) ([d2bec266](https://github.com/Matysh/houseplan-card/commit/d2bec266ed2c2c01167a15c910c028cc3bfa17fa)). Until: **v1.59.2 (inclusive)**.
 - Removal gate: Prove that mixed-backend View, standalone source and transferred snapshots reach the same lossless canonical reader before removing the working fallback. Evidence: [test_config_migrations.py](../tests_backend/test_config_migrations.py), [test_ha_config_migrations.py](../tests_backend/test_ha_config_migrations.py).
 
@@ -187,13 +187,13 @@ Evidence links are named existing witnesses, not a claim that every referred tes
 - First stable: [v1.49.0](https://github.com/Matysh/houseplan-card/releases/tag/v1.49.0) ([94b29896](https://github.com/Matysh/houseplan-card/commit/94b298962a34baf8da16b15484304092bcfe191c)). Until: **v1.50.1 (inclusive)**.
 - Removal gate: Keep versioned conversion and interrupted-pair recovery through skipped releases; stale-write schema is independent of working rendering. Evidence: [test_config_migrations.py](../tests_backend/test_config_migrations.py), [test_ha_config_migrations.py](../tests_backend/test_ha_config_migrations.py).
 
-#### derived-segments — cleanup-candidate
+#### derived-segments — retired-runtime
 
 - Form: standalone per-space segments → walls derived from room contours.
-- Producer: Obsolete spaces[].segments can still be submitted by stale clients or backups. No current renderer consumes that collection; cleanup and optimizer both strip it. Inputs: [store](#input-store), [wsRead](#input-wsread), [wsWrite](#input-wswrite), [transfer](#input-transfer), [backup](#input-backup), [standalone](#input-standalone), [cache](#input-cache).
-- Consumers/boundaries: [normalizeLegacyGeometryInPlace](../src/geometry-cleanup.ts), [SPACE_SCHEMA](../custom_components/houseplan/core/validation.py), [_scalars_v1](../custom_components/houseplan/core/config_migrations.py). Values: Absent, empty or populated historical segment lists do not stand in for wall_segments, partitions, walls or the graph.
+- Producer: Stale clients or backups can still submit obsolete spaces[].segments. Current writes discard only that list on the outbound copy; no current renderer consumes it. Inputs: [store](#input-store), [wsRead](#input-wsread), [wsWrite](#input-wswrite), [transfer](#input-transfer), [backup](#input-backup), [standalone](#input-standalone), [cache](#input-cache).
+- Consumers/boundaries: [canonicalizeConfigWrite](../src/coordinate-canonicalization.ts), [migrateLosslessly](../src/plan-optimizer.ts), [SPACE_SCHEMA](../custom_components/houseplan/core/validation.py), [_scalars_v1](../custom_components/houseplan/core/config_migrations.py). Values: Absent, empty or populated historical segment lists do not stand in for wall_segments, partitions, draft segments, walls or the graph.
 - First stable: [v1.21.1](https://github.com/Matysh/houseplan-card/releases/tag/v1.21.1) ([65268a79](https://github.com/Matysh/houseplan-card/commit/65268a798524531d7d7ff10d1454fe5f1b27bd4f)). Until: **v1.21.3 (inclusive)**.
-- Removal gate: Candidate is only the redundant frontend disposal, not the decoder or Optimize’s visible change accounting. Prove older frontend input, current config/transfer, Optimize report and exact wall inventory before deleting. Evidence: [test_config_migrations.py](../tests_backend/test_config_migrations.py), [test_ha_config_migrations.py](../tests_backend/test_ha_config_migrations.py). Missing proof: Add a cross-entrance previous-segment fixture that also checks Optimize’s change report and preserved current graph.
+- Removal gate: Keep v1 decoding, the stale-input schema and the explicit Optimize report. #1863 removed only the ordinary editor duplicate; retain the named outbound boundary. Evidence: [test_config_migrations.py](../tests_backend/test_config_migrations.py), [test_ha_config_migrations.py](../tests_backend/test_ha_config_migrations.py).
 
 #### zero-wall-boundaries — retain
 

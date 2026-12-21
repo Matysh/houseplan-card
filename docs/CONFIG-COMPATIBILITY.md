@@ -2445,3 +2445,32 @@ old value or exact projection is not established. Optimize/report accounting,
 workspace write preparation and archived restore remain outside this cleanup.
 New material readers (#1797, #1831) should use the existing working geometry
 and appearance projections, not inspect historic stored tokens.
+
+## Write cleanup and retained guards (#1863)
+
+The retired spaces[].segments list was replaced in **v1.21.1** and
+supported through the next two published stables (**v1.21.2**, **v1.21.3**).
+This change retires the editor's in-place scrubber, not support for a saved
+old plan. canonicalizeConfigWrite drops the list on the outbound copy for
+both HA and standalone. The documented standalone host still validates with
+the shared Python core; arbitrary hosts without this validation are out of
+contract. Removing the list on the outbound copy also keeps the client
+canonical if an unchanged save returns only a revision, not a document.
+Accepted source and cache remain separate. The
+queued editor save proves the #842 no-removal condition once on its current
+candidate; the early preparation and actual dispatch remain separate
+because the live revision/owner can change between them.
+
+| Write path | Disposition |
+|---|---|
+| Current ordinary config/save and current standalone | One outbound form. Column normalization and the #842 destructive-change confirmation remain. |
+| Old tab / old HA / reconnect | Keep the stale-input Python schema, v1 conversion and compatibility barriers. Old HA stays read-only; a tab outside its capability/revision cannot erase newer data. |
+| Layout and structural node commands, history / Undo/Redo | Keep their own source/config rev, exact-graph proof, position owner, capabilities and rollback. Config and layout are not interchangeable. |
+| Copy/delete, transfer and restore | Keep their existing geometry and user-intent validation; archive decoding and paired recovery still own supported old input. |
+| Optimize/Undo | Keep explicit cleanup and user-facing migration counts, and the paired snapshot/revisions. Do not reuse the ordinary outbound scrubber before Optimize measures raw differences. |
+
+wall_segments, graph, partitions and room_drafts[].segments are **not**
+the obsolete field. The cross-entrance witnesses use an old request and a
+current request, verify equal accepted geometry, reject a stale revision,
+and compare the old and current Optimize reports. The schema and protocol
+versions do not change.

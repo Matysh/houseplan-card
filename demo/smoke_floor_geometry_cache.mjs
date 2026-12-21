@@ -194,8 +194,8 @@ const res = await page.evaluate(async (fixture) => {
 
   // ---- fixture: walls on every room edge, a partition and a column per floor -
   // The demo record still carries the legacy `segments: []`, and the first
-  // write of the card canonicalises EVERY floor (`_dropLegacySegments` drops
-  // it and gives a square column its `angle`): a real, one-time change of
+  // write of the card canonicalises EVERY floor (it drops the derived list
+  // and gives a square column its `angle`): a real, one-time change of
   // garden's record. The fixture starts canonical, so the rename below is
   // the only change.
   await hp.setServerConfig((cfg) => {

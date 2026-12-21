@@ -335,7 +335,6 @@ const res = await page.evaluate(async () => {
     out.disabledResizeKeepsWalls = JSON.stringify(sp().walls || []) === wallsBefore;
     out.disabledResizeCreatesNoHistory = c._geometryHistory.size === historyBefore;
   } else {
-    c._dropLegacySegments();
     out.mixedThicknessResizeDisabled = false;
     out.disabledResizeKeepsWalls = false;
     out.disabledResizeCreatesNoHistory = false;

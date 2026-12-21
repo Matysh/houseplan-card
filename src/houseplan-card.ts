@@ -11501,10 +11501,6 @@ export class HouseplanCard extends LitElement {
    * `segments` array is dead weight. Independent walls live in the typed
    * `partitions` collection and must never be confused with that legacy field.
    */
-  private _dropLegacySegments(): void {
-    return this._editorRuntimeOrThrow()._dropLegacySegments();
-  }
-
   /**
    * Config writes are serialized (HP-1454-03).
    *

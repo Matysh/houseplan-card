@@ -1908,15 +1908,6 @@ public _samePt(a: readonly number[], b: readonly number[]): boolean {
     return samePoint(a, b);
   }
 
-/**
- * Write-time normalisation of `config` in place (#842 K1). It deletes nothing:
- * while preparing would remove plan objects (R), the config stays as it is and
- * `_writeConfig` refuses the write instead (src/geometry-cleanup.ts).
- */
-public _dropLegacySegments(config = this.host._serverCfg): void {
-    if (config && !findGeometryRemoval(config)) normalizeLegacyGeometryInPlace(config, true);
-  }
-
 public _rollbackRejectedPhysicalWrites(
     entries: Array<[string, { fingerprint: string; before: SpaceGeometryState }]>,
     proof = false,
@@ -1955,7 +1946,15 @@ public async _reloadRejectedPhysicalWrite(showToast = captureToast(this.host)): 
     await this.host._reloadConfigOnly(true, undefined, undefined, showToast);
   }
 
-public _prepareConfigCandidate(config: ServerConfig): ServerConfig { this._dropLegacySegments(config); return canonicalizeConfigWrite(config); }
+/** Keep #842's column normalization after the no-removal check. */
+private _prepareCandidateWithIntactGeometry(config: ServerConfig): ServerConfig {
+    normalizeLegacyGeometryInPlace(config, true);
+    return canonicalizeConfigWrite(config);
+  }
+
+public _prepareConfigCandidate(config: ServerConfig): ServerConfig {
+    return findGeometryRemoval(config) ? canonicalizeConfigWrite(config) : this._prepareCandidateWithIntactGeometry(config);
+  }
 
 public _writeConfig(attempt: OptimisticAttempt<ServerConfig> | null = null, candidateCurrent?: () => boolean, acknowledgementCurrent?:()=>boolean, showToast = captureToast(this.host), appendedPositions?: DeviceLayout): Promise<void> {
     this.host._writesPending++;
@@ -1971,7 +1970,7 @@ public _writeConfig(attempt: OptimisticAttempt<ServerConfig> | null = null, cand
       const removal = findGeometryRemoval(this.host._serverCfg);
       if (removal) throw refuseGeometryWrite(this, removal);
       const liveFingerprint = contentFingerprint(this.host._serverCfg);
-      const candidate = this._prepareConfigCandidate(this.host._serverCfg);
+      const candidate = this._prepareCandidateWithIntactGeometry(this.host._serverCfg);
       const candidateFingerprint = contentFingerprint(candidate);
       if (attempt && liveFingerprint === attempt.attemptedFingerprint) Object.assign(attempt, { revision: this.host._cfgRev, attempted: candidate, attemptedFingerprint: candidateFingerprint });
       const strictEntries = [...this.host._pendingPhysicalWrites.entries()];

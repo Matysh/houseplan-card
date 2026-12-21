@@ -61,7 +61,11 @@ test('#1860 audit covers current mechanisms and every named input; rendered evid
   assert.equal(auditTotals().mechanisms.registered,COMPATIBILITY_BRANCHES.length);
   assert.equal(new Set(PUBLISHED_STABLES).size,PUBLISHED_STABLES.length);
   const candidates=audit.filter(row=>row.decision==='cleanup-candidate');
-  assert.deepEqual(candidates.map(row=>row.id),['derived-segments']);
+  assert.deepEqual(candidates.map(row=>row.id),[]);
+  const derived=audit.find(row=>row.id==='derived-segments');
+  assert.equal(derived.decision,'retired-runtime');
+  assert.deepEqual(derived.locations,['entry-adapter','versioned-migration']);
+  assert.equal(lifecycleState(COMPATIBILITY_BRANCHES.find(branch=>branch.id===derived.id)).eligible,false,'retained old inputs still need a decoder');
   assert.ok(candidates.every(row=>row.proofGap && !lifecycleState(COMPATIBILITY_BRANCHES.find(branch=>branch.id===row.id)).eligible));
   const room=audit.find(x=>x.id==='room-appearance');
   assert.deepEqual([room.since.release,room.until.release],['v1.83.0','v1.84.0']);

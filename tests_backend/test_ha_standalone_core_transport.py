@@ -195,3 +195,31 @@ async def test_plan_catalog_delete_matches_real_ha_content_port(hass, hass_ws_cl
     assert actual["result"] == await core.request(command) == {"ok": True, "removed": True}
     assert (await send(client, {"type": "houseplan/plans/list"}))["result"]["total"] == 0
     assert (await core.request({"type": "houseplan/plans/list"}))["total"] == 0
+
+
+async def test_retired_derived_segments_in_ordinary_cached_client_write(hass, hass_ws_client, tmp_path):
+    _, client, before = await setup(hass, hass_ws_client)
+    initial_layout = (await send(client, {"type": "houseplan/layout/get"}))["result"]
+    core = local(before, tmp_path, initial_layout)
+    canonical = copy.deepcopy(before["config"])
+    canonical["spaces"][0]["title"] = "Updated without a derived wall list"
+    canonical["spaces"][0]["future_test_field"] = {"zero": 0, "disabled": False}
+    old = copy.deepcopy(canonical)
+    old["spaces"][0]["segments"] = [{"a": [0, 0], "b": [1, 0]}]
+    stale_form = {"type": "houseplan/config/set", "config": old, "expected_rev": before["rev"],
+                  "opening_features_api": 1, "coordinate_api": 1}
+    current_form = {**stale_form, "config": canonical}
+    expected = await core.request(current_form)
+    result = await send(client, stale_form)
+    assert result["success"], result
+    reread = (await send(client, {"type": "houseplan/config/get"}))["result"]
+    assert reread["config"] == expected["config"]
+    assert reread["rev"] == expected["rev"]
+    floor = reread["config"]["spaces"][0]
+    assert "segments" not in floor
+    assert floor["plan_graph"] == canonical["spaces"][0]["plan_graph"]
+    assert floor["future_test_field"] == {"zero": 0, "disabled": False}
+    stale_form["config"]["spaces"][0]["title"] = "Must not replace the accepted pair"
+    assert (await send(client, stale_form))["error"]["code"] == "conflict"
+    assert (await send(client, {"type": "houseplan/config/get"}))["result"]["config"] == reread["config"]
+    assert (await send(client, {"type": "houseplan/layout/get"}))["result"] == initial_layout

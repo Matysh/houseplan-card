@@ -304,7 +304,12 @@ export function canonicalizeConfigGeometry<T>(config: T): T {
 export function canonicalizeConfigWrite<T>(config: T): T {
   const result = canonicalizeConfigGeometry(config);
   const source = record(config), target = record(result);
-  if (target) repairMarkerSpacesInPlace(target as import('./marker-placement').MarkerPlacementConfig);
+  if (target) {
+    // A discarded cache of derived lines, not wall_segments or draft segments.
+    // Apply this only to the outbound copy, for both HA and standalone writers.
+    for (const space of records(target.spaces)) delete space.segments;
+    repairMarkerSpacesInPlace(target as import('./marker-placement').MarkerPlacementConfig);
+  }
   if (!source || !target || Number(source.model_version || 0) >= 11) return result;
   const copy = (from: JsonRecord, to: JsonRecord, fields: readonly string[]) => {
     for (const field of fields) {

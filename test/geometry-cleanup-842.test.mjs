@@ -288,3 +288,87 @@ test('#842 F57: a boundary restored only as wall-degraded-extra is strictly chec
   assert.ok(h.toasts.includes('toast.geometry_unsafe'));
   assert.equal(h.host._serverCfg.spaces[0].wall_columns[0].center[0], 0.7, 'the last strictly checked state is back');
 });
+
+test('#1863 ordinary outbound config discards only the obsolete derived list, not the accepted source', async () => {
+  const { canonicalizeConfigWrite } = await import('../test-build/coordinate-canonicalization.js');
+  const { normalizeLegacyGeometryInPlace } = await cleanupModule();
+  const raw = plan();
+  const floor = raw.spaces[0];
+  floor.segments = [{ a: [0, 0], b: [1, 0], future: 'obsolete calculated output' }];
+  floor.wall_segments = [{ id: 'real', a: [0, 0], b: [1, 0], cm: 0 }];
+  floor.room_drafts = [{ id: 'draft', points: [[0, 0], [1, 0]], segments: [{ cm: 0 }] }];
+  floor.future = { zero: 0, hidden: false };
+  const before = clone(raw);
+  const preparedGeometry = clone(raw);
+  normalizeLegacyGeometryInPlace(preparedGeometry, true);
+  assert.deepEqual(preparedGeometry.spaces[0].segments, floor.segments, 'legacy geometry prep is not a second output scrubber');
+  const outbound = canonicalizeConfigWrite(raw);
+  assert.equal(Object.hasOwn(outbound.spaces[0], 'segments'), false);
+  for (const key of ['wall_segments', 'room_drafts', 'partitions', 'openings', 'future']) {
+    assert.deepEqual(outbound.spaces[0][key], before.spaces[0][key], key);
+  }
+  assert.deepEqual(canonicalizeConfigWrite(outbound), outbound, 'already current saves are a fixed point');
+  assert.deepEqual(raw, before, 'wire preparation never replaces the accepted pair');
+});
+
+test('#1863 normal editor save strips the retired field on the wire and preserves actual geometry on reopen', async () => {
+  const cfg = plan();
+  cfg.spaces[0].segments = { old_fixture: true };
+  const h = markerSave(cfg);
+  await h.runtime._saveMarker();
+  await settle();
+  assert.equal(h.server.sets.length, 1);
+  assert.equal(Object.hasOwn(h.server.sets[0].spaces[0], 'segments'), false);
+  assert.equal(h.server.sets[0].markers[0].name, 'Lamp renamed');
+  await h.host._reloadConfigOnly();
+  assert.deepEqual(composition(h.host._serverCfg), composition(cfg));
+  assert.equal(h.host._serverCfg.spaces[0].wall_columns[0].finish, 'brick');
+  assert.equal(h.activeConfirm(), null);
+});
+
+test('#1863 an ACK without a body accepts a canonical pair, and an ACK with a body cannot erase a later draft', async () => {
+  const { canonicalizeConfigWrite } = await import('../test-build/coordinate-canonicalization.js');
+  const { createConfigAdoption } = await import('../test-build/config-adoption.js');
+  const { contentFingerprint } = await import('../test-build/visual-continuity.js');
+  for (const laterEdit of [false, true]) {
+    const raw = plan();
+    raw.spaces[0].segments = [];
+    const layout = { v_842: { s: 'f1', x: .25, y: .5 } };
+    const adoption = createConfigAdoption();
+    assert.ok(adoption.restoreCached({ config: raw, rev: 5, layout, layout_rev: 8 }));
+    const outbound = canonicalizeConfigWrite(adoption.config);
+    adoption.stageConfigCandidate(outbound);
+    assert.equal(Object.hasOwn(adoption.config.spaces[0], 'segments'), false);
+    const newer = canonicalizeConfigWrite(outbound);
+    newer.spaces[0].title = 'Later draft';
+    const normalized = clone(outbound);
+    normalized.spaces[0].title = 'Server form';
+    if (laterEdit) adoption.stageConfigCandidate(newer);
+    const accepted = laterEdit ? normalized : outbound;
+    adoption.acceptConfigWrite(outbound, laterEdit ? { rev: 7, config: normalized } : { rev: 6 });
+    const snapshot = adoption.snapshot(null);
+    assert.deepEqual(snapshot.config, accepted);
+    assert.equal(adoption.configFingerprint, contentFingerprint(accepted));
+    assert.equal(adoption.config.spaces[0].title, laterEdit ? 'Later draft' : outbound.spaces[0].title);
+    assert.deepEqual(snapshot.layout, layout);
+    assert.equal(snapshot.layout_rev, 8);
+  }
+});
+
+test('#1863 Optimize still reports the retired field on raw input but not on the current form', async () => {
+  const { optimizePlans } = await import('../test-build/plan-optimizer.js');
+  const cfg = { ...plan(), spaces: [{ id: 'floor', cell_cm: 1, coordinate_version: 1,
+    title: 'Floor', rooms: [], partitions: [{ id: 'partition', cm: 15, a: [0, 0], b: [1, 0] }] }], markers: [] };
+  const current = optimizePlans(cfg, {}).config;
+  const raw = clone(current);
+  raw.spaces[0].segments = [];
+  const absent = optimizePlans(current, {});
+  const present = optimizePlans(raw, {});
+  assert.deepEqual(present.config, absent.config);
+  assert.deepEqual(present.config.spaces[0].plan_graph, current.spaces[0].plan_graph);
+  assert.deepEqual(present.config.spaces[0].wall_segments, current.spaces[0].wall_segments);
+  assert.equal(absent.changed, false);
+  assert.equal(present.changed, true);
+  assert.equal(present.report.migrated, absent.report.migrated + 1);
+  assert.deepEqual(raw.spaces[0].segments, [], 'reporting did not edit the source');
+});

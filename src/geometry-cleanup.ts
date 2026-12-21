@@ -18,10 +18,10 @@ import { captureToast } from './toast-presentation';
  * - A non-empty R refuses the write: nothing is sent, the live config is not
  *   touched, and the destructive confirmation (K3) names the counts. Teardown
  *   has no interface to ask in, so it only refuses.
- * - Normalisation that deletes nothing (column canonical fields with unknown
- *   fields kept, partition `cm`, legacy `segments`, `display: ripple`, and the
- *   canonical `walls` degradation of thickness records for vanished edges)
- *   runs only once R is empty, i.e. once the write is decided.
+ * - Ordinary editor saves normalize column fields (preserving unknown fields)
+ *   only after proving R is empty. The standalone utility's full mode also
+ *   preserves the historical column, partition and wall projection behavior.
+ *   Presentation decoding is independent of geometry preparation.
  *
  * Lives in the lazy editor graph: View never prepares an editor candidate.
  */
@@ -162,7 +162,6 @@ function canonicalColumn(column: AnyRecord): AnyRecord {
 export function normalizeLegacyGeometryInPlace(config: ServerConfig, preserveStructure = false): void {
   for (const sp of config?.spaces || []) {
     const space = sp as AnyRecord;
-    delete space.segments;
     const currentGraph = Number(config.model_version || 0) >= 11 && !!space.plan_graph;
     if (!preserveStructure && !currentGraph && Array.isArray(space.partitions)) {
       space.partitions = space.partitions.map((partition: AnyRecord) => ({
