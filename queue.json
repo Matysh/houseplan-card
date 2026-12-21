@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49733,
+  "revision": 49734,
   "nextTicket": 1146,
   "nextFence": 1146,
   "tasks": {
@@ -8229,6 +8229,87 @@
         "at": 1797888695206,
         "runId": null,
         "runAttempt": null
+      },
+      "review": {
+        "version": 1,
+        "issue": 1899,
+        "requestId": "review:1899:1:f2fd39353faf25d4e1a77f1ab4c9c54e7eb64a63:675c750bd453d4b40dc6a1313c70dd0b1b191114",
+        "kind": "code",
+        "base": "675c750bd453d4b40dc6a1313c70dd0b1b191114",
+        "materialSha": "74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d",
+        "patchId": "f2fd39353faf25d4e1a77f1ab4c9c54e7eb64a63",
+        "workflowRunId": 50903911414,
+        "workflowRunAttempt": 1,
+        "materialDigest": "07dcf06361db3097321c5d5bb71df4aea3c014253b1a2634eb426e5f61667ac0",
+        "verdict": "accepted",
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "Правка устраняет первопричину лишнего полного рендера. `EditorInteraction.primary`, обработчик в capture-фазе, больше не вызывает `requestUpdate()` без условий. Теперь он делает это только когда видимый выбор перекрытых объектов появляется или пропадает (`previousChoice || this.choice`). При нажатии на тело подложки под инструментом «Изображение» выбора не было и не появляется, поэтому кадр перед `BackdropFrameGestureRuntime.begin` больше не рисуется. Контекстное меню и кнопка выбора перекрытых объектов продолжают обновляться: в render они зависят только от `choice`. Блокеров нет. Набор S6 «Тесты для задачи #1899 (перед ревью)» на материале 74f5b6e прошёл.",
+          "understanding": "Проблема. Слушатель `_editorContextInput` (`houseplan-card.ts:3643-3650`) работает в capture-фазе и при pointerdown вызывает `interaction.primary(ev)`. До правки `primary` всегда сбрасывал `choice` и вызывал `host.requestUpdate()`: и в ветке раннего выхода (вне сцены, режим без выбора, нажатие на ручку), и в конце. Lit успевал перерисовать сцену ещё до того, как владелец жеста подложки начинал перенос. Начало жеста затем рисовало второй кадр, и `smoke_backdrop` видел 2 полных рендера вместо 1.\n\nПосле правки. Перед сбросом сохраняется `previousChoice`. В ветке раннего выхода обновление запрашивается только если до этого был выбор. В основной ветке — только если выбор был или только что появился (`hits.length > 1`).\n\nРазобранные пути:\n1) Тело подложки под инструментом `backdrop`. `selecting` = false (decor, но `_decorTool !== 'select'`), выбора не было, значит обновления нет. Это сценарий `demo/smoke_backdrop.mjs:151-178`.\n2) Режим выбора, одно попадание. `choice` остаётся null, обновления нет.\n3) Перекрытие (`hits.length > 1`). Выбор создаётся, обновление есть.\n4) Альтернативное нажатие по плану через `editorAlternatePlanPress`. Оно требует `selected !== hits[0]`, то есть `hits.length > 1`, значит `choice` не null и обновление сохраняется.\n5) Снятие выбора повторным нажатием или нажатием вне сцены. `previousChoice` не null, обновление есть.",
+          "analysis": [
+            {
+              "topic": "Корректность условия обновления",
+              "assessment": "`render()` в `EditorInteraction` зависит от `this.currentChoice()` и `this.menu`. `primary` меню не трогает, а `choice` учитывается условием `previousChoice || this.choice`. Значит, пропущенное обновление не может оставить на экране устаревшую кнопку выбора. Если `previousChoice` уже был невалиден (не прошёл `choiceAvailable`), будет одно лишнее обновление. Это безвредно и не тот сценарий, о котором задача. Новые объекты выбора при каждом нажатии создаются заново (новые координаты события), поэтому сравнивать их по идентичности не нужно — достаточно проверки «был или есть».",
+              "evidence": "`src/editor-interaction.ts:173-192` и `507-519`. Кнопка `editor-hit-choices` рендерится только при `choice`."
+            },
+            {
+              "topic": "Побочные зависимости от удалённого requestUpdate",
+              "assessment": "Кроме `choice`, `primary` меняет ещё `preference`. Но `preference` читается только во время событий (`preferenceAt`, `preferredDeviceId`, `decorOwner`), а не в render. `hasDeviceChoice` вызывается из обработчика клика (`houseplan-card.ts:8824`) и тоже не участвует в рендере. `editorAlternatePlanPress` вызывается только при существующем `choice`, так что прежнее обновление там сохраняется. Других признаков, что жесты полагались на случайный `requestUpdate` из capture-фазы, в исходниках не нашёл. Полностью исключить такую неявную зависимость по одному чтению кода нельзя, поэтому важны пройденные смоук-проверки S6.",
+              "evidence": "`src/editor-interaction.ts:82-99`, `158-161`, `185-191`; `src/houseplan-editor-runtime.ts:2907-2922`; `src/houseplan-card.ts:3648`."
+            },
+            {
+              "topic": "Соответствие ТЗ и цена решения",
+              "assessment": "ТЗ просит обновлять интерфейс выбора только при появлении или снятии видимого выбора. Ровно это и сделано минимальной правкой без нового механизма. Комментарий в коде объясняет неочевидную причину (capture-фаза срабатывает раньше владельца жеста), а не пересказывает строку. Записи в CHANGELOG на двух языках точны. Эталоны не менялись — в diff только `src` и `docs`.",
+              "evidence": "diff: `docs/CHANGELOG.md`, `docs/CHANGELOG.ru.md`, `src/editor-interaction.ts`; проверка `demo/smoke_backdrop.mjs:178` ожидает 1."
+            }
+          ],
+          "blockers": [],
+          "improvements": [],
+          "boundaries": "Код изучен по исходникам: `src/editor-interaction.ts` целиком, точка вызова в `src/houseplan-card.ts`, `editorAlternatePlanPress`/`selectEditorTarget` в `src/houseplan-editor-runtime.ts`, сценарий `demo/smoke_backdrop.mjs:140-199`. Сам я ничего не запускал. Использован результат S6: набор «Тесты для задачи #1899 (перед ревью)», статус passed, материал 74f5b6e, без падений. Состав набора — входят ли в него `smoke_backdrop` и `smoke_editor_context_targets_1893` — по снимку проверить не удалось: локальный `report.json` мне недоступен."
+        },
+        "usage": {
+          "input_tokens": 20,
+          "cache_creation_input_tokens": 33242,
+          "cache_read_input_tokens": 193816,
+          "output_tokens": 5030,
+          "output_tokens_details": {
+            "thinking_tokens": 1077
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 33242,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nПравка устраняет первопричину лишнего полного рендера. `EditorInteraction.primary`, обработчик в capture-фазе, больше не вызывает `requestUpdate()` без условий. Теперь он делает это только когда видимый выбор перекрытых объектов появляется или пропадает (`previousChoice || this.choice`). При нажатии на тело подложки под инструментом «Изображение» выбора не было и не появляется, поэтому кадр перед `BackdropFrameGestureRuntime.begin` больше не рисуется. Контекстное меню и кнопка выбора перекрытых объектов продолжают обновляться: в render они зависят только от `choice`. Блокеров нет. Набор S6 «Тесты для задачи #1899 (перед ревью)» на материале 74f5b6e прошёл.\n\n## Понимание решения\n\nПроблема. Слушатель `_editorContextInput` (`houseplan-card.ts:3643-3650`) работает в capture-фазе и при pointerdown вызывает `interaction.primary(ev)`. До правки `primary` всегда сбрасывал `choice` и вызывал `host.requestUpdate()`: и в ветке раннего выхода (вне сцены, режим без выбора, нажатие на ручку), и в конце. Lit успевал перерисовать сцену ещё до того, как владелец жеста подложки начинал перенос. Начало жеста затем рисовало второй кадр, и `smoke_backdrop` видел 2 полных рендера вместо 1.\n\nПосле правки. Перед сбросом сохраняется `previousChoice`. В ветке раннего выхода обновление запрашивается только если до этого был выбор. В основной ветке — только если выбор был или только что появился (`hits.length > 1`).\n\nРазобранные пути:\n1) Тело подложки под инструментом `backdrop`. `selecting` = false (decor, но `_decorTool !== 'select'`), выбора не было, значит обновления нет. Это сценарий `demo/smoke_backdrop.mjs:151-178`.\n2) Режим выбора, одно попадание. `choice` остаётся null, обновления нет.\n3) Перекрытие (`hits.length > 1`). Выбор создаётся, обновление есть.\n4) Альтернативное нажатие по плану через `editorAlternatePlanPress`. Оно требует `selected !== hits[0]`, то есть `hits.length > 1`, значит `choice` не null и обновление сохраняется.\n5) Снятие выбора повторным нажатием или нажатием вне сцены. `previousChoice` не null, обновление есть.\n\n## Разбор решения\n\n### Корректность условия обновления\n\n`render()` в `EditorInteraction` зависит от `this.currentChoice()` и `this.menu`. `primary` меню не трогает, а `choice` учитывается условием `previousChoice || this.choice`. Значит, пропущенное обновление не может оставить на экране устаревшую кнопку выбора. Если `previousChoice` уже был невалиден (не прошёл `choiceAvailable`), будет одно лишнее обновление. Это безвредно и не тот сценарий, о котором задача. Новые объекты выбора при каждом нажатии создаются заново (новые координаты события), поэтому сравнивать их по идентичности не нужно — достаточно проверки «был или есть».\n\nОснование: `src/editor-interaction.ts:173-192` и `507-519`. Кнопка `editor-hit-choices` рендерится только при `choice`.\n\n### Побочные зависимости от удалённого requestUpdate\n\nКроме `choice`, `primary` меняет ещё `preference`. Но `preference` читается только во время событий (`preferenceAt`, `preferredDeviceId`, `decorOwner`), а не в render. `hasDeviceChoice` вызывается из обработчика клика (`houseplan-card.ts:8824`) и тоже не участвует в рендере. `editorAlternatePlanPress` вызывается только при существующем `choice`, так что прежнее обновление там сохраняется. Других признаков, что жесты полагались на случайный `requestUpdate` из capture-фазы, в исходниках не нашёл. Полностью исключить такую неявную зависимость по одному чтению кода нельзя, поэтому важны пройденные смоук-проверки S6.\n\nОснование: `src/editor-interaction.ts:82-99`, `158-161`, `185-191`; `src/houseplan-editor-runtime.ts:2907-2922`; `src/houseplan-card.ts:3648`.\n\n### Соответствие ТЗ и цена решения\n\nТЗ просит обновлять интерфейс выбора только при появлении или снятии видимого выбора. Ровно это и сделано минимальной правкой без нового механизма. Комментарий в коде объясняет неочевидную причину (capture-фаза срабатывает раньше владельца жеста), а не пересказывает строку. Записи в CHANGELOG на двух языках точны. Эталоны не менялись — в diff только `src` и `docs`.\n\nОснование: diff: `docs/CHANGELOG.md`, `docs/CHANGELOG.ru.md`, `src/editor-interaction.ts`; проверка `demo/smoke_backdrop.mjs:178` ожидает 1.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nКод изучен по исходникам: `src/editor-interaction.ts` целиком, точка вызова в `src/houseplan-card.ts`, `editorAlternatePlanPress`/`selectEditorTarget` в `src/houseplan-editor-runtime.ts`, сценарий `demo/smoke_backdrop.mjs:140-199`. Сам я ничего не запускал. Использован результат S6: набор «Тесты для задачи #1899 (перед ревью)», статус passed, материал 74f5b6e, без падений. Состав набора — входят ли в него `smoke_backdrop` и `smoke_editor_context_targets_1893` — по снимку проверить не удалось: локальный `report.json` мне недоступен.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 675c750bd453d4b40dc6a1313c70dd0b1b191114 → 74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
+        "createdAt": "2026-12-21T21:35:03.567Z",
+        "authorContext": {
+          "status": "not-provided",
+          "source": {
+            "kind": "issue-body",
+            "issue": 1899,
+            "url": "https://github.com/Matysh/houseplan-card/issues/1899",
+            "heading": "Контекст исполнителя для ревью"
+          },
+          "text": ""
+        },
+        "artifactId": 17480719583,
+        "runId": 50903911414,
+        "runAttempt": 1,
+        "completedAt": "2026-12-21T21:31:36Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50903911414",
+        "runStatus": "in_progress",
+        "publicationPending": true,
+        "expectedBase": "675c750bd453d4b40dc6a1313c70dd0b1b191114"
       }
     }
   },
@@ -9199,9 +9280,9 @@
     "fence": 1145,
     "materialSha": "74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d",
     "expectedBase": "675c750bd453d4b40dc6a1313c70dd0b1b191114",
-    "phase": "review",
+    "phase": "ready-to-merge",
     "admittedAt": 1797888544420,
-    "expiresAt": 1797892258238,
+    "expiresAt": 1797892526332,
     "patchId": "f2fd39353faf25d4e1a77f1ab4c9c54e7eb64a63",
     "reviewRequest": "review:1899:1:f2fd39353faf25d4e1a77f1ab4c9c54e7eb64a63:675c750bd453d4b40dc6a1313c70dd0b1b191114"
   },
@@ -9244,6 +9325,10 @@
     },
     "finish:6a22f881-87d6-4011-b3bd-1388b501f177:finish:7:review-presentation": {
       "digest": "735750a0089ec02ebfe4a9a9a4780ffb618153887273061f246f6da898d9969d",
+      "issue": 1899
+    },
+    "finish:6a22f881-87d6-4011-b3bd-1388b501f177:finish:7:review-complete": {
+      "digest": "f0b7ab1b7c549fb5285a279fe4051e0cdcce9253a7e59531b526942bd323b679",
       "issue": 1899
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
