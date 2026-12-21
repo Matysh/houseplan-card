@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50326,
+  "revision": 50327,
   "nextTicket": 1158,
   "nextFence": 1157,
   "tasks": {
@@ -8475,7 +8475,10 @@
         "materialSha": "436ef3960ea3674fd91c78a0037529c7878c8710",
         "expectedBase": "cad161410e7a605526b4c315658e8eca0aa203e7",
         "patchId": "7e9d55ee2f87045daf7674a2a462b365039be922"
-      }
+      },
+      "automationError": "automation-error",
+      "automationSince": 1797894826910,
+      "automationDetail": "S6 needs its successful selected set; documentation has no runs"
     }
   },
   "ownerDecisions": {},
@@ -9531,6 +9534,10 @@
     },
     "finish:e8145403-e36d-401e-ac74-def6b71991e9": {
       "digest": "b85974515303b76fa8f48708737f611bb0b1a4ee5cdefba538bba6a4aa0d2604",
+      "issue": 1909
+    },
+    "finish:a5a57d0c-09e5-4fed-ac97-081ed0673c54:finish:3:automation-pending": {
+      "digest": "318e4338a24a1508051bf4bca757e49a1760e260ea103b213dba904386d11adc",
       "issue": 1909
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
