@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48735,
+  "revision": 48736,
   "nextTicket": 1128,
   "nextFence": 1128,
   "tasks": {
@@ -7148,7 +7148,7 @@
       "status": "S6-in-progress",
       "readyAt": 1797845951608,
       "reviewEntry": 2,
-      "patchId": "2167e74ac9f44e18d7d3057abad23c10981c5e80",
+      "patchId": "01364e8e979301c6c03c8e300213a73b80299be0",
       "changedFiles": [
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md",
@@ -7156,6 +7156,7 @@
         "docs/CONFIG-COMPATIBILITY.md",
         "scripts/config-compatibility-catalog.mjs",
         "scripts/config-compatibility-inventory.json",
+        "scripts/mutation-registry.mjs",
         "src/backdrop-frame-gesture.ts",
         "src/editors/marker-alerts.ts",
         "src/houseplan-card.ts",
@@ -9038,10 +9039,11 @@
     "token": "1127:finish:eed25350-f8a3-4c67-a903-a677779a968a:finish:1:admit",
     "fence": 1127,
     "materialSha": "61c7c40f621182953a08570c633a7c415c7ba58c",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "a073adc32d2db863b940594cd04154aff4e47f66",
+    "phase": "testing",
     "admittedAt": 1797845956543,
-    "expiresAt": 1797846256543
+    "expiresAt": 1797846262704,
+    "patchId": "01364e8e979301c6c03c8e300213a73b80299be0"
   },
   "events": {
     "github:50767597062:1:label:spec-request": {
@@ -9090,6 +9092,10 @@
     },
     "finish:83fce7d9-5064-4e99-8417-46bd9b0a91cc:finish:4:return": {
       "digest": "1af80914bb572e1a26358aaf335675b35e0baabb5afa0b9980a44764f8be2f77",
+      "issue": 1862
+    },
+    "finish:eed25350-f8a3-4c67-a903-a677779a968a:finish:2:synchronized": {
+      "digest": "a710bb41b0bb12311327d73ded4cdf09ed3dc98f9aa29cb501b71533aa4f938e",
       "issue": 1862
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
