@@ -197,19 +197,42 @@ const inert = await page.evaluate(async ({ core, id }) => {
   dev?.dispatchEvent(new PointerEvent('pointerdown', { ...opts, pointerId: 688, pointerType: 'mouse', button: 0, isPrimary: true }));
   dev?.dispatchEvent(new PointerEvent('pointerup', { ...opts, pointerId: 688, pointerType: 'mouse', button: 0, isPrimary: true }));
   dev?.dispatchEvent(new MouseEvent('click', { ...opts, button: 0 }));
-  const ctx = new MouseEvent('contextmenu', { ...opts, button: 2 });
-  dev?.dispatchEvent(ctx);
   await c.updateComplete;
   out.handlersFailClosed = serviceCalls === 0 && wsCalls === 0
     && c._tip === before.tip && c._infoCard === before.info
     && c._deviceDrag === before.drag && c._selId === before.sel;
   out.noDeviceHoverAttribute = !sr().querySelector('.dev[data-hp-device-hover]');
-  out.contextMenuNotClaimed = !ctx.defaultPrevented;
+  const ctx = new MouseEvent('contextmenu', { ...opts, button: 2 });
+  dev?.dispatchEvent(ctx);
+  await c.updateComplete;
+  // The shared editor context owner may legitimately prevent the browser menu
+  // at this plan point. It must not treat a marker as a device target in Plan.
+  const syntheticMenu = sr().querySelector('.hpf-context-menu:not([inert])');
+  out.syntheticContextDidNotTargetDevice = !!dev && syntheticMenu?.dataset.hp === 'editor-target-menu'
+    && syntheticMenu.dataset.id !== id && serviceCalls === 0 && wsCalls === 0;
   c.hass.callService = oldCallService;
   c.hass.callWS = oldCallWS;
   return out;
 }, { core: probe.core, id: probe.id });
 
-const res = { ...probe.out, ...gear, ...inert };
+const menus = '.hpf-context-menu:not([inert])';
+await page.keyboard.press('Escape');
+await page.locator(menus).waitFor({ state: 'hidden' });
+const contextAtMarker = async () => {
+  if (!probe.core) return null;
+  await page.mouse.click(probe.core.x, probe.core.y, { button: 'right' });
+  const menu = page.locator(menus);
+  await menu.waitFor();
+  return menu.evaluate(el => ({ owner: el.dataset.hp, target: el.dataset.id ?? null,
+    commands: [...el.querySelectorAll('[role="menuitem"]')].map(item => item.dataset.action) }));
+};
+const withMarker = await contextAtMarker();
+await page.keyboard.press('Escape');
+await page.locator(menus).waitFor({ state: 'hidden' });
+await page.locator(`.devlayer [data-hp="device"][data-id="${probe.id}"]`).evaluate(el => { el.style.display = 'none'; });
+const withoutMarker = await contextAtMarker();
+const contexts = { contextBelongsToPlan: withMarker?.owner === 'editor-target-menu' && withMarker.commands.length > 0,
+  markerDoesNotChangePlanContext: JSON.stringify(withMarker) === JSON.stringify(withoutMarker) };
+const res = { ...probe.out, ...gear, ...inert, ...contexts };
 checkAll(res);
 await finish(browser, res);

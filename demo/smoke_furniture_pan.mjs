@@ -60,9 +60,8 @@ try {
     await page.mouse.up(); await page.evaluate(async () => window.__hpTest.waitForWrites());
     check(`furniture.${terminal}_late_up_adds_nothing`, (await state()).count, panBefore.count);
   }
-  // An existing object's right-click now intentionally selects it and opens
-  // the context menu (#1035). Keep the primary-button placement witness on
-  // actual empty canvas, independently verified against rendered object bounds.
+  // Right-click opens a tool menu on empty canvas, or an object menu on
+  // painted decor. Verify the empty area independently of the menu.
   const empty = await card.locator('.stage').evaluate(stage => {
     const root = stage.getRootNode(), b = stage.getBoundingClientRect();
     const shapes = [...stage.querySelectorAll('[data-hp="decor"]')].map(n => n.getBoundingClientRect());
@@ -77,6 +76,12 @@ try {
   await page.mouse.click(empty.x, empty.y, { button: 'right' });
   check('furniture.right_button_adds_nothing', (await state()).count, panBefore.count);
   check('furniture.empty_right_button_retains_symbol', (await state()).armed, true);
+  const toolMenu=card.locator('[data-hp="editor-target-menu"]:not([inert])');
+  await toolMenu.waitFor({state:'visible'});
+  await page.keyboard.press('Escape');
+  await toolMenu.waitFor({state:'hidden'});
+  check('furniture.dismissed_tool_menu_adds_nothing', (await state()).count, panBefore.count);
+  check('furniture.dismissed_tool_menu_retains_symbol', (await state()).armed, true);
   await page.mouse.click(empty.x, empty.y); await page.evaluate(async () => window.__hpTest.waitForWrites());
   check('furniture.next_deliberate_click_works', (await state()).count, panBefore.count + 1);
   await arm(); const contextBefore = await state();

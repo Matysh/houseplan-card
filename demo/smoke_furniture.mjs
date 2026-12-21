@@ -62,6 +62,24 @@ const res = await page.evaluate(async walls => {
     target.dispatchEvent(new PointerEvent(type, { bubbles: true, composed: true,
       cancelable: true, pointerId: 11, clientX, clientY, button: 0, isPrimary: true, ...extra }));
   };
+  // Context selection is screen-based: select a point actually owned by
+  // the painted furniture rather than dispatching to an arbitrary SVG node.
+  const furnitureHit = id => {
+    const node=el(id), box=node?.getBoundingClientRect();
+    if (!box) throw Error('Missing painted furniture '+id);
+    for (const fx of [.5,.4,.6,.25,.75,.1,.9]) for (const fy of [.5,.4,.6,.25,.75,.1,.9]) {
+      const x=box.left+box.width*fx,y=box.top+box.height*fy;
+      const target=sr().elementFromPoint(x,y);
+      if (target?.closest('[data-hp="decor"]')?.getAttribute('data-id') === id
+          && c._editorRuntime.interaction.decor.at(sr(),{x,y})[0]?.id===id)
+        return {target,surface:{clientX:x,clientY:y}};
+    }
+    throw Error('No painted hit for '+id);
+  };
+  const furnitureDialog = id => {
+    const {target,surface}=furnitureHit(id);
+    target.dispatchEvent(new MouseEvent('dblclick',{bubbles:true,composed:true,cancelable:true,button:0,...surface}));
+  };
   const PITCH = 1000 / 240;           // GRID_PITCH — одна клетка сетки
   const sourceCm = 5;
   const cmToUnits = (cm) => (cm / sourceCm) * PITCH;
@@ -445,20 +463,25 @@ const res = await page.evaluate(async walls => {
   c._decorTool = 'select'; c._furnPalette = null; c._furnCategory = null;
   c._decorSel = sofaId; c.requestUpdate();
   await c.updateComplete; await sleep(40); await c.updateComplete;
-  ev('pointerdown', el(sofaId), 300, 300);
+  const sofaPress=furnitureHit(sofaId);
+  ev('pointerdown', sofaPress.target, 300, 300, sofaPress.surface);
   out.dragStarted = !!sofaId && c._decorMove?.id === sofaId;
-  ev('pointermove', stageEl(), 540, 300);
+  const sceneStart=toScreen(300,300), sceneEnd=toScreen(540,300);
+  ev('pointermove', stageEl(), 540, 300, {
+    clientX:sofaPress.surface.clientX+sceneEnd.clientX-sceneStart.clientX,
+    clientY:sofaPress.surface.clientY+sceneEnd.clientY-sceneStart.clientY,
+  });
   await settleLive();
   const pulled = sofaNow();
   out.dragMagnetTurnsItToTheWall = Math.abs(Math.abs(pulled.angle || 0) - 90) < 1e-6;
   out.dragMagnetPressesTheBack =
     near((pulled.x + pulled.w / 2) * sourceSide,
       550 - wallHalf - cmToUnits(90) / 2, 1e-6);
-  ev('pointermove', stageEl(), 300, 300, { shiftKey: true });
+  ev('pointermove', stageEl(), 300, 300, { shiftKey: true, ...sofaPress.surface });
   await settleLive();
   const shiftDragGridIndex = (sofaNow().x * sourceSide) / PITCH;
   out.shiftDragRemainsGridBound = near(shiftDragGridIndex, Math.round(shiftDragGridIndex), 1e-6);
-  ev('pointerup', stageEl(), 300, 300, { shiftKey: true });
+  ev('pointerup', stageEl(), 300, 300, { shiftKey: true, ...sofaPress.surface });
   await c.updateComplete;
 
   // ================= 7. рамка, углы, плашки, поворот =======================
@@ -615,7 +638,7 @@ const res = await page.evaluate(async walls => {
     && near(after.x, stored.x, 1e-12) && near(after.y, stored.y, 1e-12);
   out.stillRenderedAfterRebuild = !!el(sofaId);
   c._decorTool = 'select';
-  c._decorShapeDbl({ preventDefault() {}, stopPropagation() {} }, after);
+  furnitureDialog(after.id);
   await c.updateComplete;
   out.objectDialogSelectsStoredSymbol = sr().querySelector(
     '.body select.namein option:checked',
@@ -698,7 +721,7 @@ const res = await page.evaluate(async walls => {
   c._curSpaceCfg.decor = [legacy]; c._cfgEpoch++; c.requestUpdate(); await window.__hpTest.settled();
   await window.__hpTest.setMode('decor');
   while (c._modeTransitionBusy || c._refitRaf || c._pendingRefitSize) await new Promise(requestAnimationFrame);
-  c._decorTool = 'select'; c._decorShapeDbl({ preventDefault() {}, stopPropagation() {} }, legacy);
+  c._decorTool = 'select'; await c.updateComplete; furnitureDialog(legacy.id);
   await c.updateComplete;
   const symbolSelect = () => sr().querySelector('hp-dialog select.namein');
   out.legacyPropertiesShowExercise = symbolSelect()?.selectedOptions[0]?.value === 'exercise'
@@ -710,7 +733,7 @@ const res = await page.evaluate(async walls => {
       .every((key) => near(Number(savedLegacy[key]), Number(legacy[key]), 1e-8)
         || savedLegacy[key] === legacy[key]);
   if (savedLegacy) {
-    c._decorShapeDbl({ preventDefault() {}, stopPropagation() {} }, savedLegacy);
+    furnitureDialog(savedLegacy.id);
     await c.updateComplete;
     if (symbolSelect()) {
       symbolSelect().value = 'plant';

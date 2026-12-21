@@ -7,6 +7,7 @@
 - Make the line-style browser check double-click the rendered line's actual screen position. [#1900](https://github.com/Matysh/houseplan-card/issues/1900)
 - Make the device-copy browser check use the active context menu while the old one animates out. [#1902](https://github.com/Matysh/houseplan-card/issues/1902)
 - Keep the guide and revealed-device drag fixtures clear of overlapping icons. [#1903](https://github.com/Matysh/houseplan-card/issues/1903)
+- Update furniture and inert device landmark witnesses for painted hit targets and tool context menus. [#1904](https://github.com/Matysh/houseplan-card/issues/1904)
 
 ## v2.2.0-beta.4 — 2026-12-21
 
