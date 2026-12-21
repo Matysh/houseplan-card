@@ -67,9 +67,17 @@ const result = await page.evaluate(async () => {
     width: 100, height: 200, bytes: 100, url: rawUrl2, used_by: [],
   };
 
+  let availableAssets = [asset, asset2];
   const originalCallWS = c.hass.callWS.bind(c.hass);
   c.hass = { ...c.hass, callWS: async (message) => {
+    if (message.type === 'houseplan/config/get') {
+      return { ...(await originalCallWS(message)), decor_assets_api: 1 };
+    }
     if (message.type === 'houseplan/assets/list') return { assets: [asset, asset2] };
+    if (message.type === 'houseplan/assets/resolve') {
+      const assets = availableAssets.filter(row => message.asset_ids.includes(row.asset_id));
+      return { assets, missing: message.asset_ids.filter(id => !assets.some(row => row.asset_id === id)) };
+    }
     if (message.type === 'houseplan/content/sign') return { urls: Object.fromEntries(
       message.paths.map((path) => [path, path === rawUrl ? url : path === rawUrl2 ? url2 : path]),
     ) };
@@ -192,7 +200,9 @@ const result = await page.evaluate(async () => {
     && replacedNode.getAttribute('transform')?.includes('rotate(45)')
     && replacedNode.getAttribute('transform')?.includes('scale(-1 1)');
 
+  await window.__hpTest.waitForWrites();
   c._decorTool = 'select';
+  availableAssets = [];
   c._decorAssets = new Map();
   await settle();
   const missing = root().querySelector(`.decorlayer .dimage-missing[data-id="${image.id}"]`);
@@ -204,18 +214,23 @@ const result = await page.evaluate(async () => {
     `.decorlayer [data-id="${image.id}"]`,
   );
 
+  availableAssets = [asset, asset2];
   c._decorAssets = new Map([[id, asset], [id2, asset2]]);
   c._cfgEpoch++;
   await settle();
   out.visibleImagesReturnAfterRestoringAssets = !!root().querySelector('.decorlayer image[data-kind="image"]');
-  sp.settings = { ...(sp.settings || {}), hide_decor: true };
-  c._cfgEpoch++;
-  await settle();
+  const setHideDecor = hide_decor => window.__hpTest.setServerConfig(cfg => {
+    const currentSpace = cfg.spaces.find(space => space.id === c._space);
+    currentSpace.settings = { ...currentSpace.settings, hide_decor };
+  });
+  await setHideDecor(true);
   out.hideDecorHidesImages = !root().querySelector('.decorlayer image[data-kind="image"]');
-  sp.settings = { ...(sp.settings || {}), hide_decor: false };
-  c._cfgEpoch++;
-  await settle();
-  out.showDecorRestoresImages = !!root().querySelector('.decorlayer image[data-kind="image"]');
+  await setHideDecor(false);
+  // Config delivery and signed image URLs settle separately.
+  const projectedImage = () => root().querySelector(`.decorlayer image[data-id="${image.id}"]`);
+  const restoreDeadline = Date.now() + 5000;
+  while (projectedImage()?.getAttribute('href') !== url2 && Date.now() < restoreDeadline) await sleep(50);
+  out.showDecorRestoresImages = projectedImage()?.getAttribute('href') === url2;
 
   // ── #433: настоящий uploadFromInput, а не подмена callWS ──────────────────
   // Шапка этого файла честно признавалась, что путь загрузки не проверяется

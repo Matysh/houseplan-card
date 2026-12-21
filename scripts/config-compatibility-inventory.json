@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "query": "legacy|deprecated|compat|fallback for old",
-  "sourceBase": "759ff053090317b430cdee3dca12fba18892de4b",
+  "sourceBase": "79285dfa5b74a828df837c42fa26ee90e139e849",
   "sourceScope": [
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "f3c79e4e650bd7b45adc0090bfb489d6036621d76c952c5521de3c64ac98de4d",
+  "matchesSha256": "188c4f80cab94ca39ab64213af8fbcb16e7bd0a4763dc0002e87d75ad2a68e7d",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -6059,6 +6059,16 @@
       "reason": "GLB material adaptation for the SketchUp PBR specular-glossiness extension."
     },
     {
+      "id": "b2b5c186b9649f0b07cdd17f",
+      "path": "src/led-strip-runtime.ts",
+      "line": 255,
+      "text": "// Points and exact wall carriers can be rounded independently. A legacy",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1883 keeps the painted LED tube continuous across rounded endpoints when old plans are converted to centimetre coordinates."
+    },
+    {
       "id": "048bcf8624db6991c9b6c8ca",
       "path": "src/logic.ts",
       "line": 395,
@@ -6407,6 +6417,16 @@
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
+    },
+    {
+      "id": "bf54f42f04d11579aadb8b43",
+      "path": "src/opening-dialog-model.ts",
+      "line": 54,
+      "text": "// Legacy lengths were rounded to nine decimal places before multiplication",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "opening-features",
+      "reason": "#1883 recovers the authored width within the old storage rounding interval when a migrated window switches to explicit v2 sections."
     },
     {
       "id": "9f47fd30daa9d3745b943b79",
@@ -9490,7 +9510,7 @@
     }
   ],
   "sourceTrees": {
-    "src": "22655ecb08f00d9b1f6c8381a1a3d3c9c51487cb",
-    "backend": "0019b652824aaad42fd0e6f5372cb595e8a41dc7"
+    "src": "0e77d5dec8c7a5dd1ebd42f2f182661b9e98745a",
+    "backend": "950875a9a24c4da53cf52b9c8a028d3c7dbc213d"
   }
 }

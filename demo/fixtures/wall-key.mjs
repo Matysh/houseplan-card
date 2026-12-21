@@ -2,9 +2,8 @@
  * Ключ записи толщины стены — один на все фикстуры проекта.
  *
  * Копия формулы из `src/wall-thickness.ts`, и копия здесь неизбежна. Фикстуры
- * обязаны оставаться без внешних импортов: бэкенд-гейт запускает их как
- * `node --input-type=module --eval "import * as f from './demo/fixtures/…'"`
- * в job без `npm ci` и без `test-build/` (`.github/workflows/validate.yml`,
+ * обязаны оставаться без внешних импортов: бэкенд-гейт импортирует их напрямую
+ * в Node.js без `npm ci` и без `test-build/` (`.github/workflows/validate.yml`,
  * job `backend`), а `scripts/source-fingerprint.mjs` хеширует только `src/**`
  * и `.mjs` из `demo/fixtures` и `demo/golden` — код, втянутый из `scripts/`,
  * менял бы поведение фикстуры при неизменном отпечатке, на котором стоят и
