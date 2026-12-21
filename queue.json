@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49213,
+  "revision": 49214,
   "nextTicket": 1137,
   "nextFence": 1137,
   "tasks": {
@@ -9173,20 +9173,6 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
-    },
-    "code:1839:review:1839:2:349fb8ee10b3a6d59a5b591399547ad960b9e50d:e603e7c44d23c2318248536e9c2b2d34e8e16a96": {
-      "issue": 1839,
-      "kind": "code",
-      "requestId": "review:1839:2:349fb8ee10b3a6d59a5b591399547ad960b9e50d:e603e7c44d23c2318248536e9c2b2d34e8e16a96",
-      "materialSha": "be2d8b4e615a9dc39be1eab31738441dc5bdb49a",
-      "expectedBase": "e603e7c44d23c2318248536e9c2b2d34e8e16a96",
-      "patchId": "349fb8ee10b3a6d59a5b591399547ad960b9e50d",
-      "status": "pending",
-      "presentation": {
-        "round": 2,
-        "occurredAt": "2026-12-21T16:35:37.512Z"
-      },
-      "runId": 50847799537
     }
   },
   "waiting": [],
