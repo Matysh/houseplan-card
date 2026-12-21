@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 50196,
-  "nextTicket": 1154,
+  "revision": 50197,
+  "nextTicket": 1155,
   "nextFence": 1154,
   "tasks": {
     "934": {
@@ -8367,6 +8367,20 @@
         "execution": "wsl",
         "failures": []
       }
+    },
+    "1909": {
+      "issue": 1909,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1909-zigbee-led-spatial-anchor",
+      "materialSha": "da5efb9f59ca4ec08208708ebd79b9ff61f3d4a2",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1154,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797893626031,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -9314,7 +9328,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1909
+  ],
   "active": {
     "issue": 1905,
     "worker": "finish",
@@ -9440,6 +9456,19 @@
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
         "transitionConfirmed": true
+      }
+    },
+    "finish:cf9431b2-2904-4503-8110-9d357217ef9a": {
+      "digest": "a98919fc9ef22f40e3d9ab0bbad8d424c67ab963195d6d1bdfc45840b92ea4fe",
+      "issue": 1909,
+      "message": {
+        "kind": "queued",
+        "issue": 1909,
+        "at": 1797893626031,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "da5efb9f59ca4ec08208708ebd79b9ff61f3d4a2"
       }
     }
   },
