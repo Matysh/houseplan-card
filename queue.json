@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49231,
+  "revision": 49232,
   "nextTicket": 1138,
   "nextFence": 1137,
   "tasks": {
@@ -8128,7 +8128,7 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1893-editor-targets",
-      "materialSha": "4a6c79c4db2906352ac48ed5133ff4cbfa69e9b6",
+      "materialSha": "f087976e135e649c9cda0db5f13feac60241d07b",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1136,
@@ -8136,7 +8136,7 @@
       "status": "S6-in-progress",
       "readyAt": 1797871124042,
       "reviewEntry": 3,
-      "patchId": "f0062627241844a67b7deff6ae698846abdc089c",
+      "patchId": "52fc8497e102576863f774e0049e3ca3e550661f",
       "changedFiles": [
         "demo/golden/baselines/baselines-index.json",
         "demo/golden/baselines/panel-context-menu-decor-dark-hover-first-1608.png",
@@ -9210,11 +9210,12 @@
     "worker": "github-coordinator",
     "token": "1136:github:50849007678:1:tick:2:admit",
     "fence": 1136,
-    "materialSha": "4a6c79c4db2906352ac48ed5133ff4cbfa69e9b6",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "f087976e135e649c9cda0db5f13feac60241d07b",
+    "expectedBase": "be2d8b4e615a9dc39be1eab31738441dc5bdb49a",
+    "phase": "testing",
     "admittedAt": 1797871372622,
-    "expiresAt": 1797871672622
+    "expiresAt": 1797871754086,
+    "patchId": "52fc8497e102576863f774e0049e3ca3e550661f"
   },
   "events": {
     "finish:8696b6f9-d710-4b96-9042-e4dfb73eb771:finish:2:synchronized": {
@@ -9359,6 +9360,10 @@
     },
     "github:50849007678:1:completions:message:eb58d3da7501703e1f9a11d91adc04f67d43dbfded0201640f505cd8b01dd269": {
       "digest": "0422e9810ad09e68facee4bf0770546d1f4521cc1b0c2c6857d7f67e645fdeeb",
+      "issue": 1893
+    },
+    "finish:1a7872f9-d2d9-4362-b043-989986f6bb3f:finish:2:synchronized": {
+      "digest": "1c788c63461b5b4e7fa51cd86d30bbbafc965abb4a7fa504f454c4afd7ee74dc",
       "issue": 1893
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
