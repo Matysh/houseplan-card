@@ -103,7 +103,7 @@ try {
   await card.locator('.hp-properties').screenshot({path:'artifacts/browser-selected/ui-1051/inline-color.png'});
   // Real right click on visible geometry; retired DOM cannot invoke a command.
   await clickAt(260,450,{button:'right'}); await menu.waitFor(); await page.waitForTimeout(200);
-  out.menu_order=JSON.stringify(await menu.locator('button').evaluateAll(els=>els.map(el=>el.dataset.action)))===JSON.stringify(['decor-front','decor-back','decor-copy','decor-delete']);
+  out.menu_order=JSON.stringify(await menu.locator('button').evaluateAll(els=>els.map(el=>el.dataset.action)))===JSON.stringify(['editor-properties','decor-front','decor-back','decor-copy','decor-delete']);
   out.menu_delete_last=await menu.locator('button').last().getAttribute('data-action')==='decor-delete';
   out.menu_geometry=await menu.evaluate(el=>{const s=getComputedStyle(el),items=[...el.querySelectorAll('button')];return s.borderRadius==='10px'&&s.borderTopWidth==='1px'&&s.boxShadow!=='none'&&s.padding==='0px'&&s.gap==='0px'&&s.fontSize==='12px'&&items.every(item=>getComputedStyle(item).minHeight==='32px');});
   // Theme tokens, disabled ink and keyboard focus share the actual command menu.

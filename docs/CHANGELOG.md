@@ -11,6 +11,7 @@
 - Update furniture and inert device landmark witnesses for painted hit targets and tool context menus. [#1904](https://github.com/Matysh/houseplan-card/issues/1904)
 - Keep the shadow shader parity test aligned with the distinct LED and point receiver branches. [#1905](https://github.com/Matysh/houseplan-card/issues/1905)
 - Use an unobstructed wall hit to verify thickness saves in the standalone editor. [#1906](https://github.com/Matysh/houseplan-card/issues/1906)
+- Check the Properties command and choose the cabinet via actual overlapping furniture targets. [#1907](https://github.com/Matysh/houseplan-card/issues/1907)
 
 ## v2.2.0-beta.4 — 2026-12-21
 

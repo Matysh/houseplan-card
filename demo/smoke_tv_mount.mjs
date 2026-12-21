@@ -47,11 +47,18 @@ async function viewStand() {
 async function selectCabinet() {
   await page.locator(furniture).waitFor();
   const point = await page.locator(furniture).evaluate(path => {
-    const center = path.getPointAtLength(0).matrixTransform(path.getScreenCTM());
-    return { x:center.x, y:center.y };
+    const p = path.getPointAtLength(0).matrixTransform(path.getScreenCTM());
+    return { x:p.x, y:p.y };
   });
   await page.mouse.click(point.x, point.y);
   await page.evaluate(() => window.__hpTest.settled());
+  // The legacy TV is painted over the cabinet by design. Use the public
+  // overlap chooser to select the cabinet rather than relying on SVG order.
+  if (await page.evaluate(() => window.__card._decorSel) !== 'cabinet') {
+    await page.locator('[data-hp="editor-hit-choices"]').click();
+    await page.locator('.hpf-context-menu:not([inert]) [data-action="editor-context-candidate"][data-value="cabinet"]').click();
+    await page.evaluate(() => window.__hpTest.settled());
+  }
   check('cabinet selection owns the context actions', await page.evaluate(() => window.__card._decorSel), 'cabinet');
 }
 
