@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 49087,
-  "nextTicket": 1133,
+  "revision": 49088,
+  "nextTicket": 1134,
   "nextFence": 1133,
   "tasks": {
     "934": {
@@ -8158,14 +8158,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1893-editor-targets",
-      "materialSha": "30cc0c84a4b8504270031764fb70a92abab8097b",
+      "materialSha": "80cc02b92de8e8eb9f649e59fee81bc2395d1262",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1130,
-      "queued": false,
+      "ticket": 1133,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797865623058,
-      "reviewEntry": 1,
+      "readyAt": 1797868786912,
+      "reviewEntry": 2,
       "patchId": "ad8ff62768dbb396e50f947a17af03a38457a566",
       "changedFiles": [
         "demo/smoke_decor_order.mjs",
@@ -8215,20 +8215,6 @@
         "failures": []
       },
       "reviewRound": 1,
-      "reviewRequest": "review:1893:1:ad8ff62768dbb396e50f947a17af03a38457a566:67fb80f799293e54c7e3ff30f47e1bc516f9c477",
-      "reviewMaterial": {
-        "materialSha": "30cc0c84a4b8504270031764fb70a92abab8097b",
-        "expectedBase": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
-        "patchId": "ad8ff62768dbb396e50f947a17af03a38457a566"
-      },
-      "reviewRetry": {
-        "requestId": "review:1893:1:ad8ff62768dbb396e50f947a17af03a38457a566:67fb80f799293e54c7e3ff30f47e1bc516f9c477",
-        "eventId": "github:50829996927:1:tick:0:review-retry",
-        "at": 1797865673547,
-        "runId": null,
-        "runAttempt": null
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1893:1:ad8ff62768dbb396e50f947a17af03a38457a566:67fb80f799293e54c7e3ff30f47e1bc516f9c477",
         "at": 1797866285463
@@ -9233,7 +9219,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1893
+  ],
   "active": {
     "issue": 1839,
     "worker": "finish",
@@ -9636,6 +9624,29 @@
         "layer": "product",
         "materialSha": "812a3582d3fe9162fc2f5fad24aa50ef5ac93cd2",
         "phase": "sync"
+      }
+    },
+    "finish:40542fb2-07f2-446d-b0a4-ed946cf3afa6": {
+      "digest": "02e88faba1ff55c118c44d0bee56b4fec883925b48a5b9295d2bccabe4b1c477",
+      "issue": 1893,
+      "message": {
+        "kind": "queued",
+        "issue": 1893,
+        "at": 1797868786912,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "80cc02b92de8e8eb9f649e59fee81bc2395d1262",
+        "evidence": {
+          "id": "20261221T145735753-59428d25",
+          "name": "Тесты для задачи #1893 (перед ревью)",
+          "reportPath": "/home/matysh/hp-1812/.git/process-next/runs/20261221T145735753-59428d25/report.json",
+          "materialSha": "30cc0c84a4b8504270031764fb70a92abab8097b",
+          "status": "passed",
+          "finishedAt": "2026-12-21T15:06:59.830Z",
+          "execution": "wsl",
+          "failures": []
+        }
       }
     }
   },
