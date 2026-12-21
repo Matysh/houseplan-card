@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49735,
+  "revision": 49736,
   "nextTicket": 1146,
   "nextFence": 1146,
   "tasks": {
@@ -8189,131 +8189,26 @@
     },
     "1899": {
       "issue": 1899,
+      "branch": "codex/1899-editor-capture-render",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1899-editor-capture-render",
-      "materialSha": "74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1145,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797888539443,
-      "reviewEntry": 1,
-      "patchId": "f2fd39353faf25d4e1a77f1ab4c9c54e7eb64a63",
-      "changedFiles": [
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "src/editor-interaction.ts"
-      ],
-      "s6": {
-        "id": "20261221T212916927-4c4bde7b",
-        "name": "Тесты для задачи #1899 (перед ревью)",
-        "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T212916927-4c4bde7b/report.json",
-        "materialSha": "74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d",
-        "status": "passed",
-        "finishedAt": "2026-12-21T21:30:57.475Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "675c750bd453d4b40dc6a1313c70dd0b1b191114",
+      "mergedSha": "74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d",
+      "mergedAt": 1797888932124,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1899:1:f2fd39353faf25d4e1a77f1ab4c9c54e7eb64a63:675c750bd453d4b40dc6a1313c70dd0b1b191114",
-      "reviewMaterial": {
-        "materialSha": "74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d",
-        "expectedBase": "675c750bd453d4b40dc6a1313c70dd0b1b191114",
-        "patchId": "f2fd39353faf25d4e1a77f1ab4c9c54e7eb64a63"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1899:1:f2fd39353faf25d4e1a77f1ab4c9c54e7eb64a63:675c750bd453d4b40dc6a1313c70dd0b1b191114",
-        "eventId": "github:50903838081:1:tick:0:review-retry",
-        "at": 1797888695206,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1899,
-        "requestId": "review:1899:1:f2fd39353faf25d4e1a77f1ab4c9c54e7eb64a63:675c750bd453d4b40dc6a1313c70dd0b1b191114",
-        "kind": "code",
-        "base": "675c750bd453d4b40dc6a1313c70dd0b1b191114",
-        "materialSha": "74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d",
-        "patchId": "f2fd39353faf25d4e1a77f1ab4c9c54e7eb64a63",
-        "workflowRunId": 50903911414,
-        "workflowRunAttempt": 1,
-        "materialDigest": "07dcf06361db3097321c5d5bb71df4aea3c014253b1a2634eb426e5f61667ac0",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Правка устраняет первопричину лишнего полного рендера. `EditorInteraction.primary`, обработчик в capture-фазе, больше не вызывает `requestUpdate()` без условий. Теперь он делает это только когда видимый выбор перекрытых объектов появляется или пропадает (`previousChoice || this.choice`). При нажатии на тело подложки под инструментом «Изображение» выбора не было и не появляется, поэтому кадр перед `BackdropFrameGestureRuntime.begin` больше не рисуется. Контекстное меню и кнопка выбора перекрытых объектов продолжают обновляться: в render они зависят только от `choice`. Блокеров нет. Набор S6 «Тесты для задачи #1899 (перед ревью)» на материале 74f5b6e прошёл.",
-          "understanding": "Проблема. Слушатель `_editorContextInput` (`houseplan-card.ts:3643-3650`) работает в capture-фазе и при pointerdown вызывает `interaction.primary(ev)`. До правки `primary` всегда сбрасывал `choice` и вызывал `host.requestUpdate()`: и в ветке раннего выхода (вне сцены, режим без выбора, нажатие на ручку), и в конце. Lit успевал перерисовать сцену ещё до того, как владелец жеста подложки начинал перенос. Начало жеста затем рисовало второй кадр, и `smoke_backdrop` видел 2 полных рендера вместо 1.\n\nПосле правки. Перед сбросом сохраняется `previousChoice`. В ветке раннего выхода обновление запрашивается только если до этого был выбор. В основной ветке — только если выбор был или только что появился (`hits.length > 1`).\n\nРазобранные пути:\n1) Тело подложки под инструментом `backdrop`. `selecting` = false (decor, но `_decorTool !== 'select'`), выбора не было, значит обновления нет. Это сценарий `demo/smoke_backdrop.mjs:151-178`.\n2) Режим выбора, одно попадание. `choice` остаётся null, обновления нет.\n3) Перекрытие (`hits.length > 1`). Выбор создаётся, обновление есть.\n4) Альтернативное нажатие по плану через `editorAlternatePlanPress`. Оно требует `selected !== hits[0]`, то есть `hits.length > 1`, значит `choice` не null и обновление сохраняется.\n5) Снятие выбора повторным нажатием или нажатием вне сцены. `previousChoice` не null, обновление есть.",
-          "analysis": [
-            {
-              "topic": "Корректность условия обновления",
-              "assessment": "`render()` в `EditorInteraction` зависит от `this.currentChoice()` и `this.menu`. `primary` меню не трогает, а `choice` учитывается условием `previousChoice || this.choice`. Значит, пропущенное обновление не может оставить на экране устаревшую кнопку выбора. Если `previousChoice` уже был невалиден (не прошёл `choiceAvailable`), будет одно лишнее обновление. Это безвредно и не тот сценарий, о котором задача. Новые объекты выбора при каждом нажатии создаются заново (новые координаты события), поэтому сравнивать их по идентичности не нужно — достаточно проверки «был или есть».",
-              "evidence": "`src/editor-interaction.ts:173-192` и `507-519`. Кнопка `editor-hit-choices` рендерится только при `choice`."
-            },
-            {
-              "topic": "Побочные зависимости от удалённого requestUpdate",
-              "assessment": "Кроме `choice`, `primary` меняет ещё `preference`. Но `preference` читается только во время событий (`preferenceAt`, `preferredDeviceId`, `decorOwner`), а не в render. `hasDeviceChoice` вызывается из обработчика клика (`houseplan-card.ts:8824`) и тоже не участвует в рендере. `editorAlternatePlanPress` вызывается только при существующем `choice`, так что прежнее обновление там сохраняется. Других признаков, что жесты полагались на случайный `requestUpdate` из capture-фазы, в исходниках не нашёл. Полностью исключить такую неявную зависимость по одному чтению кода нельзя, поэтому важны пройденные смоук-проверки S6.",
-              "evidence": "`src/editor-interaction.ts:82-99`, `158-161`, `185-191`; `src/houseplan-editor-runtime.ts:2907-2922`; `src/houseplan-card.ts:3648`."
-            },
-            {
-              "topic": "Соответствие ТЗ и цена решения",
-              "assessment": "ТЗ просит обновлять интерфейс выбора только при появлении или снятии видимого выбора. Ровно это и сделано минимальной правкой без нового механизма. Комментарий в коде объясняет неочевидную причину (capture-фаза срабатывает раньше владельца жеста), а не пересказывает строку. Записи в CHANGELOG на двух языках точны. Эталоны не менялись — в diff только `src` и `docs`.",
-              "evidence": "diff: `docs/CHANGELOG.md`, `docs/CHANGELOG.ru.md`, `src/editor-interaction.ts`; проверка `demo/smoke_backdrop.mjs:178` ожидает 1."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Код изучен по исходникам: `src/editor-interaction.ts` целиком, точка вызова в `src/houseplan-card.ts`, `editorAlternatePlanPress`/`selectEditorTarget` в `src/houseplan-editor-runtime.ts`, сценарий `demo/smoke_backdrop.mjs:140-199`. Сам я ничего не запускал. Использован результат S6: набор «Тесты для задачи #1899 (перед ревью)», статус passed, материал 74f5b6e, без падений. Состав набора — входят ли в него `smoke_backdrop` и `smoke_editor_context_targets_1893` — по снимку проверить не удалось: локальный `report.json` мне недоступен."
-        },
-        "usage": {
-          "input_tokens": 20,
-          "cache_creation_input_tokens": 33242,
-          "cache_read_input_tokens": 193816,
-          "output_tokens": 5030,
-          "output_tokens_details": {
-            "thinking_tokens": 1077
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 33242,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nПравка устраняет первопричину лишнего полного рендера. `EditorInteraction.primary`, обработчик в capture-фазе, больше не вызывает `requestUpdate()` без условий. Теперь он делает это только когда видимый выбор перекрытых объектов появляется или пропадает (`previousChoice || this.choice`). При нажатии на тело подложки под инструментом «Изображение» выбора не было и не появляется, поэтому кадр перед `BackdropFrameGestureRuntime.begin` больше не рисуется. Контекстное меню и кнопка выбора перекрытых объектов продолжают обновляться: в render они зависят только от `choice`. Блокеров нет. Набор S6 «Тесты для задачи #1899 (перед ревью)» на материале 74f5b6e прошёл.\n\n## Понимание решения\n\nПроблема. Слушатель `_editorContextInput` (`houseplan-card.ts:3643-3650`) работает в capture-фазе и при pointerdown вызывает `interaction.primary(ev)`. До правки `primary` всегда сбрасывал `choice` и вызывал `host.requestUpdate()`: и в ветке раннего выхода (вне сцены, режим без выбора, нажатие на ручку), и в конце. Lit успевал перерисовать сцену ещё до того, как владелец жеста подложки начинал перенос. Начало жеста затем рисовало второй кадр, и `smoke_backdrop` видел 2 полных рендера вместо 1.\n\nПосле правки. Перед сбросом сохраняется `previousChoice`. В ветке раннего выхода обновление запрашивается только если до этого был выбор. В основной ветке — только если выбор был или только что появился (`hits.length > 1`).\n\nРазобранные пути:\n1) Тело подложки под инструментом `backdrop`. `selecting` = false (decor, но `_decorTool !== 'select'`), выбора не было, значит обновления нет. Это сценарий `demo/smoke_backdrop.mjs:151-178`.\n2) Режим выбора, одно попадание. `choice` остаётся null, обновления нет.\n3) Перекрытие (`hits.length > 1`). Выбор создаётся, обновление есть.\n4) Альтернативное нажатие по плану через `editorAlternatePlanPress`. Оно требует `selected !== hits[0]`, то есть `hits.length > 1`, значит `choice` не null и обновление сохраняется.\n5) Снятие выбора повторным нажатием или нажатием вне сцены. `previousChoice` не null, обновление есть.\n\n## Разбор решения\n\n### Корректность условия обновления\n\n`render()` в `EditorInteraction` зависит от `this.currentChoice()` и `this.menu`. `primary` меню не трогает, а `choice` учитывается условием `previousChoice || this.choice`. Значит, пропущенное обновление не может оставить на экране устаревшую кнопку выбора. Если `previousChoice` уже был невалиден (не прошёл `choiceAvailable`), будет одно лишнее обновление. Это безвредно и не тот сценарий, о котором задача. Новые объекты выбора при каждом нажатии создаются заново (новые координаты события), поэтому сравнивать их по идентичности не нужно — достаточно проверки «был или есть».\n\nОснование: `src/editor-interaction.ts:173-192` и `507-519`. Кнопка `editor-hit-choices` рендерится только при `choice`.\n\n### Побочные зависимости от удалённого requestUpdate\n\nКроме `choice`, `primary` меняет ещё `preference`. Но `preference` читается только во время событий (`preferenceAt`, `preferredDeviceId`, `decorOwner`), а не в render. `hasDeviceChoice` вызывается из обработчика клика (`houseplan-card.ts:8824`) и тоже не участвует в рендере. `editorAlternatePlanPress` вызывается только при существующем `choice`, так что прежнее обновление там сохраняется. Других признаков, что жесты полагались на случайный `requestUpdate` из capture-фазы, в исходниках не нашёл. Полностью исключить такую неявную зависимость по одному чтению кода нельзя, поэтому важны пройденные смоук-проверки S6.\n\nОснование: `src/editor-interaction.ts:82-99`, `158-161`, `185-191`; `src/houseplan-editor-runtime.ts:2907-2922`; `src/houseplan-card.ts:3648`.\n\n### Соответствие ТЗ и цена решения\n\nТЗ просит обновлять интерфейс выбора только при появлении или снятии видимого выбора. Ровно это и сделано минимальной правкой без нового механизма. Комментарий в коде объясняет неочевидную причину (capture-фаза срабатывает раньше владельца жеста), а не пересказывает строку. Записи в CHANGELOG на двух языках точны. Эталоны не менялись — в diff только `src` и `docs`.\n\nОснование: diff: `docs/CHANGELOG.md`, `docs/CHANGELOG.ru.md`, `src/editor-interaction.ts`; проверка `demo/smoke_backdrop.mjs:178` ожидает 1.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nКод изучен по исходникам: `src/editor-interaction.ts` целиком, точка вызова в `src/houseplan-card.ts`, `editorAlternatePlanPress`/`selectEditorTarget` в `src/houseplan-editor-runtime.ts`, сценарий `demo/smoke_backdrop.mjs:140-199`. Сам я ничего не запускал. Использован результат S6: набор «Тесты для задачи #1899 (перед ревью)», статус passed, материал 74f5b6e, без падений. Состав набора — входят ли в него `smoke_backdrop` и `smoke_editor_context_targets_1893` — по снимку проверить не удалось: локальный `report.json` мне недоступен.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 675c750bd453d4b40dc6a1313c70dd0b1b191114 → 74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-21T21:35:03.567Z",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1899,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1899",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "artifactId": 17480719583,
-        "runId": 50903911414,
-        "runAttempt": 1,
-        "completedAt": "2026-12-21T21:31:36Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50903911414",
-        "runStatus": "in_progress",
-        "publicationPending": true,
-        "expectedBase": "675c750bd453d4b40dc6a1313c70dd0b1b191114"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1797888929377,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     }
   },
   "ownerDecisions": {},
@@ -9276,68 +9171,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1899,
-    "worker": "finish",
-    "token": "1145:finish:6a22f881-87d6-4011-b3bd-1388b501f177:finish:1:admit",
-    "fence": 1145,
-    "materialSha": "74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d",
-    "expectedBase": "675c750bd453d4b40dc6a1313c70dd0b1b191114",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797888544420,
-    "expiresAt": 1797892526332,
-    "patchId": "f2fd39353faf25d4e1a77f1ab4c9c54e7eb64a63",
-    "reviewRequest": "review:1899:1:f2fd39353faf25d4e1a77f1ab4c9c54e7eb64a63:675c750bd453d4b40dc6a1313c70dd0b1b191114"
-  },
+  "active": null,
   "events": {
-    "finish:6a22f881-87d6-4011-b3bd-1388b501f177:finish:2:synchronized": {
-      "digest": "aedca885a54d59a350d90c39d637d709740a50995a592acd10f29bc844f21981",
-      "issue": 1899
-    },
-    "github:50903375494:1:completions:message:cd14090ea2e7e5bfa18de8077a5b62878281e051c6f3e1878cd37fbe414652b7": {
-      "digest": "9c2739e32d0b966f351bb9c26b931a8e4ec1ab36b7a26182d78fdba3cee2d8c3",
-      "issue": 1899
-    },
-    "github:50903375494:1:completions:message:adab4b9e40520011b13b1dcfe535e2da88c32ca4a8e01bad09fd90ec84baae20": {
-      "digest": "96f0ee76cc9a4a0c83424349b0da6a28a7e60c1e4fa9c3bab0c9b09675012761",
-      "issue": 1899
-    },
-    "github:50903375494:1:completions:message:fedcd07e47dd4e83c11ef7becdccc1a40f5a4d01cf9b746dcc42b59bb023bf25": {
-      "digest": "77c6b2f512912a46fdb9df55a4a83c1f7467c60a76754cdc219b8522f71ac252",
-      "issue": 1899
-    },
-    "finish:2ff85b6e-58c4-4f4c-8e26-99f0be364560": {
-      "digest": "08be980a8761522628412f046bf38270a2e2faaea1de2130e02b0e541f92b40a",
-      "issue": 1899
-    },
-    "finish:6a22f881-87d6-4011-b3bd-1388b501f177:finish:3:s6-label": {
-      "digest": "0160aa87032fed8f7a71ad7b6e1a0eab49ab93afd204697f029795abdcb75c15",
-      "issue": 1899
-    },
-    "finish:6a22f881-87d6-4011-b3bd-1388b501f177:finish:4:review-requested": {
-      "digest": "503aa356391400a54d9eb7f8c4ee50ed616f7c0084c2fb4764c0ab34a4b6a85a",
-      "issue": 1899
-    },
-    "github:50903838081:1:tick:0:review-retry": {
-      "digest": "6da2342ad749410160915731c250a855d66a8e18322a56a476616db55e4fb86f",
-      "issue": 1899
-    },
-    "github:50903838081:1:completions:message:0161e5b806770e71ffff637057a5b66f4f6cf88163ff2b0120a5184bce8f1ee5": {
-      "digest": "d85b050087b5eb3795cfa3ff23d88976b00bec42fe280f1fda1b5c211b9225ac",
-      "issue": 1899
-    },
-    "finish:6a22f881-87d6-4011-b3bd-1388b501f177:finish:7:review-presentation": {
-      "digest": "735750a0089ec02ebfe4a9a9a4780ffb618153887273061f246f6da898d9969d",
-      "issue": 1899
-    },
-    "finish:6a22f881-87d6-4011-b3bd-1388b501f177:finish:7:review-complete": {
-      "digest": "f0b7ab1b7c549fb5285a279fe4051e0cdcce9253a7e59531b526942bd323b679",
-      "issue": 1899
-    },
-    "github:50904575306:1:tick:0:automation-pending": {
-      "digest": "2579c50592501e0ac862eb4821ab95686825387df70a8038a27ac0421a0f3d15",
-      "issue": 1899
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9364,66 +9199,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:6a22f881-87d6-4011-b3bd-1388b501f177": {
-      "digest": "50f1a9bf9bc51da8ca8e7efd4ab4f2203f58d7f674c8f0091552eb5d9eb9f1ca",
-      "issue": 1899,
-      "message": {
-        "kind": "queued",
-        "issue": 1899,
-        "at": 1797888539443,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d",
-        "delivered": true
-      }
-    },
-    "finish:6a22f881-87d6-4011-b3bd-1388b501f177:finish:1:admit": {
-      "digest": "5612dc343118a050d786ccee48d375b8d4c6180baf8fa27d294d7c7452cb857e",
-      "issue": 1899,
-      "message": {
-        "kind": "admitted",
-        "issue": 1899,
-        "at": 1797888544420,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:6a22f881-87d6-4011-b3bd-1388b501f177:finish:3:s6-complete": {
-      "digest": "89f5331cdf0a6ce4e843ef23a01c7a9bbfcac4d84a7c67c96b4e1e2a094fcb34",
-      "issue": 1899,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1899,
-        "at": 1797888658238,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d",
-        "phase": "review",
-        "evidence": {
-          "id": "20261221T212916927-4c4bde7b",
-          "name": "Тесты для задачи #1899 (перед ревью)",
-          "reportPath": "/home/sergey/hp-stable220b4-audit/.git/process-next/runs/20261221T212916927-4c4bde7b/report.json",
-          "materialSha": "74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d",
-          "status": "passed",
-          "finishedAt": "2026-12-21T21:30:57.475Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
