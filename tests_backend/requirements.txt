@@ -35,6 +35,9 @@ home-assistant-frontend==20260729.7
 # Ставится транзитивно из phcc; закреплён явно, чтобы версия была видна тому,
 # кто читает этот файл, а не только тому, кто читает лог.
 homeassistant==2026.8.3
+# Match the Bluetooth manifest of HA 2026.8.3. The pytest HA fixture
+# patches recover_adapter, which newer habluetooth releases removed.
+habluetooth==6.26.5
 # #872 imports the real public HA camera helper. Core/phcc do not install
 # optional integration requirements: this exact pin comes from the camera
 # manifest of the same HA 2026.8.3, not from an unrelated latest codec.

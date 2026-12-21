@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Python CI uses the Bluetooth dependency declared by its Home Assistant version so backend fixtures load on clean runners. [#1890](https://github.com/Matysh/houseplan-card/issues/1890)
+
 ## v2.2.0-beta.3 — 2026-12-21
 
 - Fixed the frame of plans without walls, migrated window dimensions when enabling sections, and artifacts at room fill edges, LED strips and Zigbee links. Restored browser coverage for physical coordinates. [#1883](https://github.com/Matysh/houseplan-card/issues/1883)

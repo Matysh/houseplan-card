@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1890,
+  "baseStable": "v2.1.3",
+  "category": "infra",
+  "rationale": "The dependency is installed only in the backend test harness. Match the Bluetooth manifest of Home Assistant 2026.8.3 to keep its pytest fixtures compatible.",
+  "summary": {
+    "ru": "Закреплена совместимая версия habluetooth для Python CI.",
+    "en": "Pin the compatible habluetooth version for Python CI."
+  }
+}
