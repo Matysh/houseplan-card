@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48654,
+  "revision": 48655,
   "nextTicket": 1126,
   "nextFence": 1126,
   "tasks": {
@@ -8008,33 +8008,24 @@
     },
     "1890": {
       "issue": 1890,
+      "branch": "codex/1890-decor-asset-guard",
       "track": "ship",
       "layer": "product",
-      "branch": "codex/1890-decor-asset-guard",
-      "materialSha": "a073adc32d2db863b940594cd04154aff4e47f66",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1125,
-      "queued": false,
-      "status": "S6-in-progress",
-      "readyAt": 1797839386249,
-      "reviewEntry": 1,
-      "patchId": "3561c70ef4c569678630e4a0c5c0a2dd06602dfa",
-      "changedFiles": [
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.1.3/1890.json",
-        "tests_backend/requirements.txt"
-      ],
-      "s6": {
-        "id": "20261221T074229842-11771dc3",
-        "name": "Тесты для задачи #1890 (перед слиянием)",
-        "reportPath": "/home/matysh/hp-1812/.git/process-next/runs/20261221T074229842-11771dc3/report.json",
-        "materialSha": "a073adc32d2db863b940594cd04154aff4e47f66",
-        "status": "passed",
-        "finishedAt": "2026-12-21T07:49:40.081Z",
-        "execution": "wsl",
-        "failures": []
+      "status": "S8-merged",
+      "expectedBase": "f7a089afe99cbe70d211470e62ae0e96e5db3b4a",
+      "mergedSha": "a073adc32d2db863b940594cd04154aff4e47f66",
+      "mergedAt": 1797839416012,
+      "mergedFromStatus": "S6-in-progress",
+      "branchDeleted": true,
+      "removedToRelease": false,
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
+      },
+      "devBuild": {
+        "status": "pending"
       }
     },
     "1891": {
@@ -9018,31 +9009,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1890,
-    "worker": "finish",
-    "token": "1125:finish:6fbe8adf-cee5-4c65-9102-dadee5e7cf58:finish:1:admit",
-    "fence": 1125,
-    "materialSha": "a073adc32d2db863b940594cd04154aff4e47f66",
-    "expectedBase": "f7a089afe99cbe70d211470e62ae0e96e5db3b4a",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797839391492,
-    "expiresAt": 1797843013089,
-    "patchId": "3561c70ef4c569678630e4a0c5c0a2dd06602dfa"
-  },
+  "active": null,
   "events": {
-    "finish:6fbe8adf-cee5-4c65-9102-dadee5e7cf58:finish:2:synchronized": {
-      "digest": "2f1b993932f2c3a20fb6a8f39e075d5b292570f1f321bec7eda6005b1ee93274",
-      "issue": 1890
-    },
-    "finish:6fbe8adf-cee5-4c65-9102-dadee5e7cf58:finish:3:s6-complete": {
-      "digest": "06fb79b780e17871d5fff5191ac8fb16d25205d0910aa9d8532d3733f6fe1f3c",
-      "issue": 1890
-    },
-    "finish:70285174-094e-4c1e-af02-3ec2fb437f6e": {
-      "digest": "ffe4b8ee3081fcf7fcc74ed38b84fd25fd36da9c5792d451401be510d5831a5c",
-      "issue": 1890
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
