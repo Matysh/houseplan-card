@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49271,
+  "revision": 49272,
   "nextTicket": 1138,
   "nextFence": 1138,
   "tasks": {
@@ -6456,7 +6456,18 @@
         "src/types.ts",
         "test/led-strip-geometry.test.mjs",
         "tests_backend/test_led_strips.py"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1797872054462,
+        "entry": 1,
+        "detail": "Ruff + mypy: изменённые исходники бэкенда: failed; Поведение: test/mutation-gate.test.mjs: failed; Backend: tests_backend/test_plan_graph_support.py: failed; Браузер: plan 3d gpu: failed; Браузер: plan 3d marker height: failed",
+        "eventId": "finish:10e85070-52c1-4437-b3e8-d0439497e8b9:finish:2:return:return:1838"
+      }
     },
     "1839": {
       "issue": 1839,
@@ -9236,18 +9247,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1838,
-    "worker": "github-coordinator",
-    "token": "1137:github:50849375327:1:tick:0:admit",
-    "fence": 1137,
-    "materialSha": "746eeccf8bf29871218a7ff8e3803092998637cc",
-    "expectedBase": "be2d8b4e615a9dc39be1eab31738441dc5bdb49a",
-    "phase": "testing",
-    "admittedAt": 1797871469670,
-    "expiresAt": 1797872334522,
-    "patchId": "ddf03723a28d6971bf6d2209c81991c60db98b91"
-  },
+  "active": null,
   "events": {
     "finish:8696b6f9-d710-4b96-9042-e4dfb73eb771:finish:2:synchronized": {
       "digest": "ef3a7396fd4e6f10d8aa8c943113e5554aee29a7fbd4215f641ed78d382d4712",
@@ -9463,6 +9463,10 @@
     },
     "finish:832faabc-7717-4a5d-9a60-ef80893cd2ca": {
       "digest": "38d555bc8680af3422bcee9db2a09581980832b3dcfdaef962cd406ba96e1543",
+      "issue": 1838
+    },
+    "finish:10e85070-52c1-4437-b3e8-d0439497e8b9:finish:2:return": {
+      "digest": "97b8b277743d228516f0ed37969bfddde77179e5b7819d9453060f27f0ee4210",
       "issue": 1838
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -9759,6 +9763,26 @@
         "track": "ask",
         "layer": "product",
         "materialSha": "be2d8b4e615a9dc39be1eab31738441dc5bdb49a"
+      }
+    },
+    "finish:10e85070-52c1-4437-b3e8-d0439497e8b9:finish:2:return:return:1838": {
+      "digest": "97b8b277743d228516f0ed37969bfddde77179e5b7819d9453060f27f0ee4210",
+      "issue": 1838,
+      "message": {
+        "kind": "return",
+        "issue": 1838,
+        "at": 1797872054462,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1797872054462,
+          "entry": 1,
+          "detail": "Ruff + mypy: изменённые исходники бэкенда: failed; Поведение: test/mutation-gate.test.mjs: failed; Backend: tests_backend/test_plan_graph_support.py: failed; Браузер: plan 3d gpu: failed; Браузер: plan 3d marker height: failed",
+          "eventId": "finish:10e85070-52c1-4437-b3e8-d0439497e8b9:finish:2:return:return:1838"
+        }
       }
     }
   },
