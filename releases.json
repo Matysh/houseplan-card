@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2744,
+  "revision": 2745,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -811011,25 +811011,29 @@
           "from": "f625ed4dcb9e904e206d56e2fd4d766191608362",
           "to": "c68ef864a26540fd3e40bce3cbcdec67baa03fe2",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "superseded",
+          "supersededBy": "8f761b6bec65291e5bce4039c5f222f58d8ff6ef"
         },
         {
           "from": "c68ef864a26540fd3e40bce3cbcdec67baa03fe2",
           "to": "014c6b4165345fe254e65fd071dd8ba09edcfc34",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "superseded",
+          "supersededBy": "8f761b6bec65291e5bce4039c5f222f58d8ff6ef"
         },
         {
           "from": "014c6b4165345fe254e65fd071dd8ba09edcfc34",
           "to": "e42e9ee8d783847ac93108b8ec4a42cfd4ed56f2",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "superseded",
+          "supersededBy": "8f761b6bec65291e5bce4039c5f222f58d8ff6ef"
         },
         {
           "from": "e42e9ee8d783847ac93108b8ec4a42cfd4ed56f2",
           "to": "8f761b6bec65291e5bce4039c5f222f58d8ff6ef",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "ported",
+          "devSha": "675c750bd453d4b40dc6a1313c70dd0b1b191114"
         }
       ],
       "diagnostics": [],
@@ -812078,7 +812082,8 @@
           "sha": "b5d0b97a70b9e4491b56a8387805752596509fd0"
         },
         "return-to-dev": {
-          "status": "running",
+          "status": "completed",
+          "devSha": "675c750bd453d4b40dc6a1313c70dd0b1b191114",
           "issue": 1898,
           "branch": "issue/1898-release-return-8f761b6bec65",
           "worktree": "/home/sergey/hp-beta220b4-wsl/artifacts/process-next/return-worktrees/8f761b6bec65",
@@ -820072,7 +820077,8 @@
     "beta220b4-20261221:publish:completion:44fa91ad-c7e8-486f-8d34-e068a98e54db": "687c1b0f20da6d724d39f35a0a385e173060f6413b7bbda7d10776f9911e6ad0",
     "beta220b4-20261221:publish:completion:46d3e430-f9b3-42de-8d8c-82d6d0558465": "155fa9ccb0a9a7f62c339a526aaf582434b9fcc35d74f96fca378ba2a8d4be64",
     "beta220b4-20261221:publish:completion:b5651f6a-2b70-4068-a7e6-45518c56d58e": "adbdf5d8bfee68604530181aa555b9e87de96e9aa0f1a4fc44408de7681df127",
-    "beta220b4-20261221:publish:completion:903a4601-a96f-431a-8ad3-22656fa73e3c": "43d34e8e878e1f0fb12f88733256b9c073913a148e5ec04fb79aa868e2abf61e"
+    "beta220b4-20261221:publish:completion:903a4601-a96f-431a-8ad3-22656fa73e3c": "43d34e8e878e1f0fb12f88733256b9c073913a148e5ec04fb79aa868e2abf61e",
+    "beta220b4-20261221:publish:completion:439ecf9f-655d-486d-9c70-455d398805d3": "da0e2c9b04709252a3255d49fcd8ecc777054ed2003e047916e66d284aab7000"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
