@@ -478,8 +478,7 @@ relative order of their supported decor images.
 The selected object's Properties footer has the two order buttons in one row
 immediately above Delete, like the reflection pair. Narrow editors retain the
 commands in the existing secondary actions. Right-click selects the invoked
-object and shows its properties, then opens exactly Bring to front, Send to
-back, Delete, Create a copy. Order and dismissal preserve that selection.
+object and opens Properties, Bring to front, Send to back, Create a copy and Delete. When more than one object occupies the point, Objects under the pointer lists every candidate. A contained object takes priority over its cover. Partial overlaps use paint order. Order and dismissal preserve the selection.
 Escape/outside click dismiss without editing; a dismissing canvas press cannot
 draw or drag. Mode/space/write authority/revision changes retire callbacks.
 

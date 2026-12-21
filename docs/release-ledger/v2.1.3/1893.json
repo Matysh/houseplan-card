@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1893,
+  "baseStable": "v2.1.3",
+  "category": "major",
+  "rationale": "Makes obscured plan objects selectable and provides contextual editing commands across all three editors.",
+  "summary": {
+    "ru": "В редакторах можно выбрать перекрытый объект из списка под курсором. Правый клик открывает команды для выбранного объекта или текущего инструмента.",
+    "en": "Editors let you select obscured objects from the list under the pointer. Right-click opens commands for the selected object or the active tool."
+  }
+}

@@ -118,8 +118,8 @@ try {
   await select('image'); await open('red',.65,.65);
   check('order.right_selects_invoked_object',(await state()).selected,'red');
   check('order.right_shows_invoked_properties',await panel.locator('.hp-prop-title').innerText(),'Прямоугольник');
-  check('order.menu_four',(await menu.locator('[role="menuitem"]').allTextContents()).map(s=>s.trim()),[
-    'На передний план','На задний план','Создать копию','Удалить']);
+  check('order.menu_commands_and_candidate_picker',(await menu.locator('[role="menuitem"]').allTextContents()).map(s=>s.trim()),[
+    'Свойства','На передний план','На задний план','Создать копию','Удалить','Объекты под курсором (3)']);
   check('order.right_does_not_start_gesture',await page.evaluate(()=>!window.__card._decorMove&&!window.__card._decorDraft));
   await menu.locator('[data-action="decor-back"]').click(); await settle();
   check('order.menu_target_not_previous_selection',(await state()).ids,original.ids);
@@ -127,7 +127,7 @@ try {
   check('order.back_pixels_blue',await colorAt('red',.65,.65),[0,0,255]);
   check('order.menu_one_history',(await state()).history,original.history+2);
   await open('red',.65,.65);
-  check('order.back_hit_targets_visible_top_of_three',(await state()).selected,'blue');
+  check('order.back_hit_targets_contained_object',(await state()).selected,'green');
   await page.keyboard.press('Escape');
   await card.locator('[data-action="geometry-undo"]').click(); await settle();
   check('order.undo_front',(await state()).ids,[...original.ids.slice(1),'red']);
@@ -232,7 +232,7 @@ try {
   check('order.english_front',await panel.locator('[data-action="properties-decor-front"]').innerText(),'Bring to front');
   check('order.english_back',await panel.locator('[data-action="properties-decor-back"]').innerText(),'Send to back');
   await open('blue',.8,.8);
-  check('order.english_menu',(await menu.locator('button').allTextContents()).map(s=>s.trim()),['Bring to front','Send to back','Create a copy','Delete']);
+  check('order.english_menu',(await menu.locator('button').allTextContents()).map(s=>s.trim()),['Properties','Bring to front','Send to back','Create a copy','Delete']);
   await page.keyboard.press('Escape');
 
   // External configuration updates and leaving the editor revoke open menus.

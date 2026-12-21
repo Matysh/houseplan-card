@@ -692,7 +692,7 @@ export class LedStripEditor {
     const points = this.drag?.id === strip.id ? this.drag.points : strip.points.map(scaleIn);
     const count = isClosedStrip(points) ? points.length - 1 : points.length;
     return svg`${points.slice(0, count).map((p, index) => svg`<circle class="led-handle"
-      data-led-handle="${index}" cx="${p[0]}" cy="${p[1]}" r="${HANDLE_PX / per}" fill="white"
+      data-led-handle="${index}" data-editor-strip=${strip.id} cx="${p[0]}" cy="${p[1]}" r="${HANDLE_PX / per}" fill="white"
       stroke="var(--primary-color, #03a9f4)" stroke-width="${2 / per}" style="cursor:grab;touch-action:none"
       @pointerdown=${(e: PointerEvent) => this.handleDown(e, strip, index)}
       @pointermove=${(e: PointerEvent) => this.handleMove(e)}
@@ -760,6 +760,38 @@ export class LedStripEditor {
       @click=${(e: MouseEvent) => e.stopPropagation()}
       @dblclick=${(e: MouseEvent) => e.stopPropagation()}
       @contextmenu=${(e: MouseEvent) => e.preventDefault()}></div>` : nothing}${dialogPresence(this.pickerDialog())}`;
+  }
+
+  contextTarget(id: string) {
+    const strip = stripsOf(this.host._serverCfg, this.host._space).find(item => item.id === id && item.active !== false);
+    if (!strip) return;
+    const device = this.device(strip.marker);
+    return { id, device, name: device?.name || this.t('led.unbound') };
+  }
+  contextDrawing() {
+    return [
+      { key: 'led-finish', label: this.t('led.finish'), invoke: () => void this.finish(),
+        disabled: this.busy || (this.chain?.points.length ?? 0) < 2 },
+      { key: 'led-cancel', label: this.t('led.cancel'), invoke: () => this.close(), disabled: this.busy },
+    ];
+  }
+  contextActions(id: string) {
+    const strip = stripsOf(this.host._serverCfg, this.host._space).find(item => item.id === id && item.active !== false);
+    if (!strip) return [];
+    const device = this.device(strip.marker);
+    const command = (key: string, label: string, invoke: () => void) => ({
+      key, label, disabled: this.busy, invoke: () => {
+        if (this.busy || this.host._mode !== 'devices' || !this.contextTarget(id)) return;
+        invoke();
+      },
+    });
+    return [
+      ...(device ? [command('settings', this.t('led.settings'), () => this.rt._openMarkerDialog(device))] : []),
+      command('bind', this.t(device ? 'led.change' : 'led.bind'), () => { this.picker = id; this.host.requestUpdate(); }),
+      ...(strip.marker ? [command('unbind', this.t('led.unbind'), () => void this.bind(id, null))] : []),
+      ...(device ? [command('icon', this.t('led.show_icon'), () => void this.setActive(id, false))] : []),
+      command('delete', this.t('led.delete'), () => void this.remove(id)),
+    ];
   }
 
   /** The tray (ТЗ §4 п.7): the drawing operation, or the selected strip. */

@@ -1,3 +1,5 @@
+import { orderEditorHits } from './editor-hit-order';
+
 /** Screen-space ownership for overlapping device marker hit targets (#564). */
 
 export interface DeviceHitPoint {
@@ -19,6 +21,7 @@ export interface DeviceHitCandidate {
   painted: DeviceHitRect;
   /** Radius of the invisible core-centred minimum target. */
   floorRadius: number;
+  paintOrder?: number;
   /** Optional Flat contact contour; never a shared component's bounding box. */
   contains?: (point: DeviceHitPoint) => boolean;
 }
@@ -168,19 +171,57 @@ function nearest(
   return best;
 }
 
+export function deviceHitPainted(candidate: DeviceHitCandidate, point: DeviceHitPoint): boolean {
+  return candidate.contains ? candidate.contains(point) : pointInDeviceCapsule(point, candidate.painted);
+}
+
 /** Resolve painted areas first, then the invisible minimum floors. */
 export function resolveDeviceHitOwner(
   candidates: readonly DeviceHitCandidate[],
   point: DeviceHitPoint,
 ): DeviceHitCandidate | null {
-  const painted = candidates.filter((candidate) => candidate.contains
-    ? candidate.contains(point) : pointInDeviceCapsule(point, candidate.painted));
+  const painted = candidates.filter(candidate => deviceHitPainted(candidate, point));
   if (painted.length) return nearest(painted, point);
   const floor = candidates.filter((candidate) => {
     const radius = Math.max(0, candidate.floorRadius);
     return distanceSquared(point, candidate.center) <= radius * radius + EPSILON;
   });
   return nearest(floor, point);
+}
+
+const capsule = (rect: DeviceHitRect) => {
+  const { left, top, right, bottom } = rect;
+  const radius = Math.min(right - left, bottom - top) / 2;
+  return { radius, a: { x: left + radius, y: top + radius }, b: { x: right - radius, y: bottom - radius } };
+};
+
+function capsuleContains(outer: DeviceHitCandidate, inner: DeviceHitCandidate): boolean {
+  const { a, b, radius } = capsule(inner.painted);
+  if (!outer.contains && !inner.contains) {
+    const rect = outer.painted;
+    const inset = { left: rect.left + radius, top: rect.top + radius,
+      right: rect.right - radius, bottom: rect.bottom - radius };
+    if (inset.right < inset.left || inset.bottom < inset.top) return false;
+    const spine = capsule(inset);
+    return [a, b].every(p => distanceSquared(p, {
+      x: Math.max(spine.a.x, Math.min(spine.b.x, p.x)),
+      y: Math.max(spine.a.y, Math.min(spine.b.y, p.y)),
+    }) <= spine.radius * spine.radius + EPSILON);
+  }
+  const contains = outer.contains ?? (p => pointInDeviceCapsule(p, outer.painted));
+  return [a, b].every(p => Array.from({ length: 16 }, (_, i) => i * Math.PI / 8).every(angle => {
+    const point = { x: p.x + radius * Math.cos(angle), y: p.y + radius * Math.sin(angle) };
+    return inner.contains?.(point) === false || contains(point);
+  })) && contains(inner.center);
+}
+
+export function editorDeviceHits(candidates: readonly DeviceHitCandidate[], point: DeviceHitPoint): DeviceHitCandidate[] {
+  const painted = candidates.filter(candidate => deviceHitPainted(candidate, point));
+  if (painted.length) {
+    return orderEditorHits(painted.sort((a, b) => (b.paintOrder ?? 0) - (a.paintOrder ?? 0)), capsuleContains);
+  }
+  return candidates.filter(candidate => distanceSquared(point, candidate.center) <= candidate.floorRadius ** 2 + EPSILON)
+    .sort((a, b) => distanceSquared(point, a.center) - distanceSquared(point, b.center) || a.id.localeCompare(b.id));
 }
 
 /**
@@ -214,9 +255,17 @@ export class DeviceHitIndex {
     }
   }
 
-  public resolve(point: DeviceHitPoint): DeviceHitCandidate | null {
+  private local(point: DeviceHitPoint): DeviceHitCandidate[] {
     const key = `${Math.floor(point.x / this.cellSize)}:${Math.floor(point.y / this.cellSize)}`;
-    return resolveDeviceHitOwner(this.buckets.get(key) || [], point);
+    return this.buckets.get(key) ?? [];
+  }
+
+  public resolve(point: DeviceHitPoint): DeviceHitCandidate | null {
+    return resolveDeviceHitOwner(this.local(point), point);
+  }
+
+  public editorHits(point: DeviceHitPoint): DeviceHitCandidate[] {
+    return editorDeviceHits(this.local(point), point);
   }
 }
 
@@ -281,7 +330,10 @@ export class DeviceHitController {
   private hoverId: string | null = null;
   private hoverElement: Element | null = null;
 
-  constructor(private readonly afterHover?: (before: Element | null, after: Element | null) => void) {}
+  constructor(
+    private readonly afterHover?: (before: Element | null, after: Element | null) => void,
+    private readonly editorChoice?: () => string | null | undefined,
+  ) {}
 
   public invalidate(): void {
     this.index = null;
@@ -308,6 +360,7 @@ export class DeviceHitController {
   private indexFor(root: ParentNode): DeviceHitIndex {
     if (this.index) return this.index;
     const candidates: DeviceHitCandidate[] = [];
+    const editor = this.editorChoice?.() !== undefined;
     for (const marker of root.querySelectorAll<HTMLElement>(
       '.devlayer > .dev[data-hp="device"][data-id]',
     )) {
@@ -326,6 +379,7 @@ export class DeviceHitController {
         // The painted shell's short side is the CSS shell size. The floor is
         // exactly max(44 px, shell size), so no pseudo-style read is needed.
         floorRadius: Math.max(22, Math.min(painted.width, painted.height) / 2),
+        paintOrder: candidates.length + (editor ? (Number(getComputedStyle(marker).zIndex) || 0) * 1_000_000 : 0),
       };
       this.contactGeometry?.(marker, candidate, core.width, core.height);
       candidates.push(candidate);
@@ -345,6 +399,21 @@ export class DeviceHitController {
     return id ? devices.find((item) => item.id === id && item.space === space) || null : null;
   }
 
+  public editorAt(root: ParentNode, clientX: number, clientY: number): DeviceHitCandidate[] {
+    return this.indexFor(root).editorHits({ x: clientX, y: clientY });
+  }
+
+  private atEvent<T extends RenderedDeviceHitItem>(
+    root: ParentNode, devices: readonly T[], space: string | null, ev: MouseEvent,
+  ): T | null {
+    const choice = this.editorChoice?.();
+    if (choice !== undefined && (!('pointerType' in ev) || ev.pointerType === 'mouse')) {
+      const hits = this.editorAt(root, ev.clientX, ev.clientY);
+      return this.byId(devices, space, (hits.find(hit => hit.id === choice) ?? hits[0])?.id ?? null);
+    }
+    return this.at(root, devices, space, ev.clientX, ev.clientY);
+  }
+
   private byId<T extends RenderedDeviceHitItem>(
     devices: readonly T[], space: string | null, id: string | null,
   ): T | null {
@@ -354,7 +423,7 @@ export class DeviceHitController {
   public begin<T extends RenderedDeviceHitItem>(
     root: ParentNode, devices: readonly T[], space: string | null, ev: PointerEvent, fallback: T,
   ): T {
-    const owner = this.at(root, devices, space, ev.clientX, ev.clientY) || fallback;
+    const owner = this.atEvent(root, devices, space, ev) || fallback;
     this.pointers.begin(ev.pointerId, owner.id);
     return owner;
   }
@@ -366,7 +435,7 @@ export class DeviceHitController {
     const pointerId = (ev as PointerEvent).pointerId;
     const latched = Number.isFinite(pointerId)
       ? this.byId(devices, space, this.pointers.owner(pointerId)) : null;
-    return latched || this.at(root, devices, space, ev.clientX, ev.clientY) || fallback;
+    return latched || this.atEvent(root, devices, space, ev) || fallback;
   }
 
   public click<T extends RenderedDeviceHitItem>(
@@ -378,7 +447,7 @@ export class DeviceHitController {
     const point = ev;
     const id = Number.isFinite(point.pointerId) ? this.pointers.consumeClick(point.pointerId) : null;
     return this.byId(devices, space, id)
-      || this.at(root, devices, space, point.clientX, point.clientY)
+      || this.atEvent(root, devices, space, point)
       || fallback;
   }
 

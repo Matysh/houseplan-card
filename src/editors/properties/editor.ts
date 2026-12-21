@@ -271,6 +271,7 @@ export class PropertiesEditor {
     this.selected = null; this.variable = null; this.fields.invalidate(); this.groupText.clear();
     this.lane.retire(); this.laneAuthority = null; this.handoff = null;
   }
+  focusContextField(field: string): void { this.focus(field); }
   private focus(field: string): void {
     if (!this.wide) return;
     void this.host.updateComplete.then(() => {

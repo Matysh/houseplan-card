@@ -56,7 +56,7 @@ export function createWallNodeEditor<TState extends { nodeMove?: NodeCommandHist
     canShow(space: string): boolean;
     show(space: string): void;
     afterPaint?():void;
-    delete?: { beforeIntent(retry: () => void): boolean; navigation(): number; blocked(): boolean };
+    delete?: { beforeIntent(retry: () => void): boolean; navigation(): number; blocked(): boolean; adjacent?: import('./wall-node-delete-menu').NodeDeleteMenuPort['adjacent'] };
   },
 ): WallNodeEditor {
   const language = () => langOf(planHostOf(host).environment.presentation, host._config?.language);
@@ -198,7 +198,7 @@ export function createWallNodeEditor<TState extends { nodeMove?: NodeCommandHist
     delete: callbacks.delete ? {
       context: () => ({ ...context(), enabled: deleteEnabled(),
         api: host._haWallNodeDeleteApi === 1 }),
-      navigation: callbacks.delete.navigation, beforeIntent: callbacks.delete.beforeIntent,
+      navigation: callbacks.delete.navigation, beforeIntent: callbacks.delete.beforeIntent, adjacent: callbacks.delete.adjacent,
       claim: () => host._configWriteGuard(), epoch: () => nodeAdoptionEpoch(host),
       basis: space => nodeWriteBasis(host, space),
       validate: (space, before) => validate(space, before, host._haWallNodeDeleteApi === 1, true),

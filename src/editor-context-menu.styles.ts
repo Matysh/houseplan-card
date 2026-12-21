@@ -38,5 +38,12 @@ export const editorContextMenuStyles = unsafeCSS(css`
   .hpf-context-menu-disclosure .header-menu-label > :is(ha-icon,svg) { --mdc-icon-size:18px; display:inline-flex; align-items:center; justify-content:center; flex:0 0 18px; width:18px; height:18px; pointer-events:none; }
   .hpf-context-menu-disclosure > button[data-action='summary-toggle'] { font-weight:inherit; color:var(--primary-text-color); }
   .hpf-context-menu-scrim { position:fixed; inset:0; z-index:1; background:transparent; }
+  .editor-hit-choices { position:fixed; z-index:9998; max-width:calc(100vw - 16px); }
+  .editor-hit-outline { position:fixed; inset:0; pointer-events:none; z-index:9997; }
+  .editor-hit-outline svg { width:100%; height:100%; overflow:visible; }
+  .editor-hit-outline :is(.editor-hit-capsule,.editor-hit-box) {
+    position:absolute; box-sizing:border-box; outline:2px solid var(--primary-color, #03a9f4);
+  }
+  .editor-hit-outline .editor-hit-capsule { border-radius:9999px; }
   .hpf-context-menu[inert] { pointer-events: none; }
 `.cssText + floatingSurfaceCss('.hpf-context-menu', '0') + controlReducedMotionCss('.hpf-context-menu > button'));

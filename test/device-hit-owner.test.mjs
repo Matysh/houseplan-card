@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   DeviceHitIndex, DevicePointerOwnerLatch, deviceHitScrollSources, deviceLayerMutated,
-  observeDeviceHitGeometryScroll, pointInDeviceCapsule, resolveDeviceHitOwner,
+  observeDeviceHitGeometryScroll, pointInDeviceCapsule, resolveDeviceHitOwner, editorDeviceHits,
 } from '../test-build/device-hit-owner.js';
 
 const candidate = (id, x, y, width = 12, height = 12, floorRadius = 22) => ({
@@ -198,4 +198,29 @@ test('#694 AC1 a device layer is still found in targets, added and removed nodes
   assert.equal(deviceLayerMutated([record(plain(), [probeNode('floor', { holdsDevice: true })])], none), true);
   assert.equal(deviceLayerMutated([record(plain(), [], [probeNode('old', { holdsDevice: true })])], none), true);
   assert.equal(deviceLayerMutated([record({ nodeType: 3 }, [{ nodeType: 3 }])], none), false);
+});
+
+
+test('#1893 nested and offset icon capsules are selectable before their larger cover', () => {
+  const small = { ...candidate('small', 106, 100, 8, 8), paintOrder: 1 };
+  const middle = { ...candidate('middle', 102, 100, 24, 18), paintOrder: 2 };
+  const large = { ...candidate('large', 100, 100, 40, 30), paintOrder: 3 };
+  const kinds = (xs, x, y = 100) => editorDeviceHits(xs, { x, y }).map(hit => hit.id);
+  for (const list of [[small, middle, large], [large, small, middle]]) {
+    assert.deepEqual(kinds(list, 106), ['small', 'middle', 'large']);
+    assert.deepEqual(kinds(list, 96), ['middle', 'large']);
+    assert.deepEqual(kinds(list, 82), ['large']);
+  }
+  assert.equal(resolveDeviceHitOwner([large, middle, small], { x: 100, y: 100 })?.id, 'large');
+});
+
+test('#1893 partial and identical overlaps follow paint order and hit floors yield to paint', () => {
+  const a = { ...candidate('a', 100, 100, 20, 20), paintOrder: 1 };
+  const b = { ...candidate('b', 110, 100, 20, 20), paintOrder: 3 };
+  const c = { ...candidate('c', 110, 100, 20, 20), paintOrder: 5 };
+  const at = (x, y) => editorDeviceHits([a, b, c], { x, y }).map(hit => hit.id);
+  assert.deepEqual(at(103, 100), ['c', 'b', 'a']);
+  assert.deepEqual(at(94, 100), ['a']);
+  assert.deepEqual(at(105, 110), ['a', 'b', 'c']);
+  assert.deepEqual(at(108, 108), ['c', 'b']);
 });

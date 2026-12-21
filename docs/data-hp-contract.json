@@ -58,6 +58,8 @@
     "vacuum-map-preview": { "elements": ["image"], "since": "1.82.0", "audience": ["test"] },
     "ecovacs-source-hint": { "elements": ["div"], "since": "1.82.0", "audience": ["test"] },
     "properties-panel": { "elements": ["aside"], "since": "1.82.0", "audience": ["styling", "test"] },
+    "editor-target-menu": { "elements": ["div"], "since": "2.2.0", "audience": ["test"] },
+    "editor-hit-choices": { "elements": ["button"], "since": "2.2.0", "audience": ["test"] },
     "opening-context-menu": { "elements": ["div"], "since": "2.0.1-beta.2", "audience": ["test"] },
     "roof-window": { "elements": ["g", "div"], "since": "2.0.1-beta.2", "audience": ["test"] },
     "roof-aperture": { "elements": ["rect", "div"], "since": "2.0.1-beta.2", "audience": ["test"] },

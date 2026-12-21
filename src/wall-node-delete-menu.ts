@@ -1,12 +1,12 @@
 /** The existing node editor owns this menu and its cancellable intent. The
  * common menu owns presentation; the common node writer/history own changes. */
 import { html, nothing, type TemplateResult } from 'lit';
-import { EditorContextMenu, menuPoint } from './editor-context-menu';
+import { EditorContextMenu, menuPoint, type EditorMenuItem } from './editor-context-menu';
 import { applyNodeDelete, type NodeDeleteIntent } from './wall-node-delete';
 import { canonicalizeConfigGeometryInPlace } from './coordinate-canonicalization';
 import { nodeDeleteRefusalKey } from './wall-node-refusal';
 import type { NodeDeleteHistory } from './wall-node-editor';
-import type { NodeMoveSpace, NodePoint, WallNode } from './wall-node-move';
+import type { NodeMoveSpace, NodePoint, NodeWall, WallNode } from './wall-node-move';
 import { sameNodePoint } from './wall-node-move';
 import type { NodeWriteBasis } from './wall-node-write';
 import type { ServerConfig } from './types';
@@ -30,6 +30,7 @@ export interface NodeDeleteMenuPort {
   setBusy(value: boolean): void;
   changed(): void;
   text(key: string): string;
+  adjacent?(wall: NodeWall): EditorMenuItem;
   toast(message: string, key: string): void;
 }
 interface Target {
@@ -38,7 +39,7 @@ interface Target {
 }
 interface Menu extends Target {
   config: ServerConfig; revision: number; source: NodeMoveSpace; basis: NodeWriteBasis;
-  reason: string | null; api: boolean;
+  reason: string | null; api: boolean; node?: WallNode;
 }
 export class WallNodeDeleteMenu {
   private menu: Menu | null = null;
@@ -95,7 +96,7 @@ export class WallNodeDeleteMenu {
       const config = this.port.config(), data = this.port.topology();
       if (!config || !data) { this.cancel(); return; }
       const menu: Menu = { ...target, config, source: data.source, revision: this.port.context().revision,
-        basis: this.port.basis(target.space), reason: null, api: this.port.context().api };
+        basis: this.port.basis(target.space), node: target.point ? data.nodes.find(node => sameNodePoint(node.point, target.point!)) : undefined, reason: null, api: this.port.context().api };
       menu.reason = !this.port.context().api ? 'node_delete_update_required' : this.reason(menu);
       this.unlisten(); this.intent = null; this.menu = menu; this.port.changed();
     };
@@ -158,13 +159,13 @@ export class WallNodeDeleteMenu {
         || this.port.context().api !== this.menu.api)) this.cancel();
     const menu = this.menu;
     if (!menu) return this.presentation.render(null);
-    return this.presentation.render({ token: menu, hp: 'node-context-menu', anchor: menuPoint(menu.x, menu.y),
+    return this.presentation.render({ token: menu, hp: 'node-context-menu', targetId: menu.node?.nodeId ?? menu.node?.key, anchor: menuPoint(menu.x, menu.y),
       returnFocus: this.port.root().querySelector('[data-hp="editor-close"]'),
       current: () => this.menu === menu && this.current(menu) && this.port.config() === menu.config
         && this.port.context().revision === menu.revision && this.port.context().api === menu.api,
       close: () => this.cancel(), outside: this.outside,
       items: [{ key: 'delete', action: 'node-delete', disabled: !!menu.reason,
         label: menu.reason ? html`<span>${this.port.text('node_delete')}<br>${this.port.text(menu.reason)}</span>` : this.port.text('node_delete'),
-        invoke: () => this.choose(menu) }] });
+        invoke: () => this.choose(menu) }, ...menu.node?.walls.flatMap(wall => this.port.adjacent ? [this.port.adjacent(wall)] : []) ?? []] });
   }
 }

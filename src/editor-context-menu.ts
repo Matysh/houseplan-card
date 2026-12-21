@@ -8,11 +8,14 @@ export interface EditorMenuItem {
   key: string; label: string | TemplateResult; disabled?: boolean;
   hp?: 'action' | 'device-copy'; action?: string; value?: string; title?: string;
   current?: boolean; pressed?: boolean;
+  preview?(active: boolean): void;
   invoke(): void;
 }
 export interface EditorMenuModel {
   /** A new opening always gets a new owner token, even for the same object. */
-  token: object; hp: 'device-context-menu' | 'decor-context-menu' | 'catalog-context-menu' | 'node-context-menu' | 'room-context-menu' | 'opening-context-menu' | 'header-actions-menu'; items: EditorMenuItem[];
+  token: object; hp: 'device-context-menu' | 'decor-context-menu' | 'catalog-context-menu' | 'node-context-menu' | 'room-context-menu' | 'opening-context-menu' | 'header-actions-menu' | 'editor-target-menu'; items: EditorMenuItem[];
+  targetId?: string;
+  autofocus?: boolean;
   density?: 'compact' | 'touch'; label?: string;
   presentation?: 'disclosure';
   anchor: RectLike | (() => RectLike); gap?: number; minWidth?: number; viewport?: () => FloatingViewport;
@@ -24,6 +27,8 @@ export interface EditorMenuModel {
   close(focus: boolean): void;
   outside?(event: PointerEvent): void;
 }
+
+const mountedMenus = new WeakMap<Node, EditorContextMenu>();
 
 /** Shared presentation only. Commands, revisions and write authority stay with
  * the caller. Retiring a menu revokes all callbacks before the exit can paint. */
@@ -41,6 +46,8 @@ export class EditorContextMenu {
 
   retire(): void {
     this.active = false;
+    const root = this.element?.getRootNode();
+    if (root && mountedMenus.get(root) === this) mountedMenus.delete(root);
     if (this.element) { this.element.inert = true; this.element.setAttribute('aria-hidden', 'true'); }
     this.unlisten();
   }
@@ -99,6 +106,12 @@ export class EditorContextMenu {
     if (!(element instanceof HTMLElement) || this.model?.token !== token || !this.active) return;
     const fresh = this.element !== element;
     this.element = element;
+    const root = element.getRootNode();
+    const previous = mountedMenus.get(root);
+    if (previous !== this) {
+      previous?.close(false);
+      mountedMenus.set(root, this);
+    }
     element.inert = false; element.removeAttribute('aria-hidden');
     this.place();
     if (!this.listening) {
@@ -120,7 +133,8 @@ export class EditorContextMenu {
       }
       queueMicrotask(() => {
         if (this.active && this.model?.token === token && element.isConnected) {
-          this.place(); focusCompositeButton(element.querySelector<HTMLButtonElement>('button:not(:disabled)'));
+          this.place();
+          if (this.model.autofocus !== false) focusCompositeButton(element.querySelector<HTMLButtonElement>('button:not(:disabled)'));
         }
       });
     }
@@ -180,15 +194,22 @@ export class EditorContextMenu {
     this.view = html`<div class="hpf-context-menu ${model.density === 'touch' ? 'hpf-context-menu-touch' : ''} ${model.presentation === 'disclosure' ? 'hpf-context-menu-disclosure' : ''}"
       data-hp=${model.hp === 'device-context-menu' ? 'device-context-menu' : model.hp === 'decor-context-menu' ? 'decor-context-menu'
           : model.hp === 'catalog-context-menu' ? 'catalog-context-menu' : model.hp === 'header-actions-menu' ? 'header-actions-menu'
-          : model.hp === 'room-context-menu' ? 'room-context-menu' : model.hp === 'opening-context-menu' ? 'opening-context-menu' : 'node-context-menu'}
-      role="menu" aria-label=${model.label ?? nothing}
+          : model.hp === 'room-context-menu' ? 'room-context-menu' : model.hp === 'opening-context-menu' ? 'opening-context-menu'
+          : model.hp === 'editor-target-menu' ? 'editor-target-menu' : 'node-context-menu'}
+      role="menu" data-id=${model.targetId ?? nothing} aria-label=${model.label ?? nothing}
       ${ref(element => this.mount(element, token))}
       @pointerdown=${(event: Event) => event.stopPropagation()} @click=${(event: Event) => event.stopPropagation()}
-      @contextmenu=${(event: Event) => event.preventDefault()}>
+      @contextmenu=${(event: Event) => { event.preventDefault(); event.stopPropagation(); }}>
       ${model.items.map(item => html`<button type="button" role="menuitem"
         aria-current=${item.current ? 'true' : nothing} aria-pressed=${item.pressed === undefined ? nothing : String(item.pressed)}
         data-hp=${item.hp === 'device-copy' ? 'device-copy' : 'action'} data-action=${item.action ?? nothing}
         data-value=${item.value ?? nothing} title=${item.title ?? nothing} ?disabled=${!!item.disabled}
+        @pointerenter=${() => item.preview?.(true)} @pointerleave=${(event: Event) => {
+          if (!(event.currentTarget as HTMLElement).matches(':focus')) item.preview?.(false);
+        }}
+        @focus=${() => item.preview?.(true)} @blur=${(event: Event) => {
+          if (!(event.currentTarget as HTMLElement).matches(':hover')) item.preview?.(false);
+        }}
         @click=${() => {
           if (!this.active || this.invoked || this.model?.token !== token || item.disabled) return;
           if (!this.model.current()) { this.close(false); return; }

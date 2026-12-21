@@ -1,6 +1,6 @@
 import { planHostOf } from './ha-plan-host';
 import { html, nothing, type TemplateResult } from 'lit';
-import { EditorContextMenu, type EditorMenuModel, type EditorMenuItem } from './editor-context-menu';
+import { EditorContextMenu, menuPoint, type EditorMenuModel, type EditorMenuItem } from './editor-context-menu';
 import { inboxMenuViewport } from './device-inbox-menu';
 import { floatingViewport } from './floating-surface';
 import type { HouseplanEditorRuntime } from './houseplan-editor-runtime';
@@ -25,15 +25,16 @@ export class CatalogContextMenu {
   render(key: string): TemplateResult | typeof nothing {
     return this.owner?.key === key ? this.presentation.render(this.owner.active ? this.owner.model : null) : nothing;
   }
-  open(event: MouseEvent, row: DeviceInboxRow): void {
-    const target = event.currentTarget as HTMLButtonElement, local = target.parentElement!;
+  open(event: MouseEvent, row: DeviceInboxRow, source?: HTMLButtonElement, primary?: HTMLButtonElement): void {
+    const target = source ?? event.currentTarget as HTMLButtonElement, local = target.parentElement!;
     const dialog = this.host._deviceInbox;
     if (!dialog || dialog.busy || !this.host._canEdit || this.host._kiosk) return;
-    if (this.isOpen(row.key)) { this.close(); return; }
+    if (!source && this.isOpen(row.key)) { this.close(); return; }
     const authority = this.host._configWriteContext.claim(), revision = this.host._cfgRev, navigation = this.runtime.navigationIntent;
     const item = (key: string, label: string | TemplateResult, invoke: () => void, disabled = false, title?: string): EditorMenuItem =>
       ({ key, label, invoke, disabled, title, action: `device-catalog-${key}`, value: row.key });
-    const items: EditorMenuItem[] = [];
+    const items: EditorMenuItem[] = primary ? [item('primary', primary.textContent?.trim() || row.name,
+      () => primary.click(), primary.disabled, primary.title)] : [];
     if (row.canEdit && !(row.category === 'on_plan' && !row.canFind)) items.push(item('edit', this.host._t('device_inbox.edit'), () => this.runtime._openInboxMarker(row)));
     if (row.canHide) items.push(item('hide', this.host._t('device_inbox.hide'), () => this.runtime._setInboxHidden(row, true)));
     if (row.category === 'available') items.push(item('disable', this.host._t('device_inbox.hide_available'), () => this.runtime._setInboxHidden(row, true)));
@@ -45,7 +46,7 @@ export class CatalogContextMenu {
       && this.host._cfgRev === revision && this.runtime.navigationIntent === navigation && target.isConnected
       && this.host._configWriteContext.current(authority, planHostOf(this.host));
     this.owner = { key: row.key, active: true, model: { token, hp: 'catalog-context-menu', items,
-      anchor: () => target.getBoundingClientRect(), localTo: local, gap: 4, minWidth: 180, returnFocus: target,
+      targetId: row.key, anchor: source ? menuPoint(event.clientX, event.clientY) : () => target.getBoundingClientRect(), localTo: local, gap: 4, minWidth: 180, returnFocus: target,
       current, close: () => this.close(), viewport: () => {
         const shell = target.closest('hp-dialog');
         const header = shell?.shadowRoot?.querySelector<HTMLElement>('.header');

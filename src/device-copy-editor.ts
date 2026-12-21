@@ -5,7 +5,7 @@ import { waitForPriorConfigWrite } from './prior-config-write';
 import { sendHouseplanWrite } from './large-write-transport';
 /** Devices-only command/menu, deliberately outside the initial View graph (#935). */
 import { nothing, type TemplateResult } from 'lit';
-import { EditorContextMenu, menuPoint } from './editor-context-menu';
+import { EditorContextMenu, menuPoint, type EditorMenuItem } from './editor-context-menu';
 import type { HouseplanEditorHostPort } from './houseplan-editor-runtime';
 import { deviceEditorAllowed } from './device-editor-access';
 import { deviceCopyFileGroups, deviceCopyIncoming, deviceCopyPosition, deviceCopyRadius, nextDeviceCopyName, rewriteDeviceCopyFiles, virtualDeviceCopy } from './device-copy';
@@ -23,7 +23,7 @@ import type { DeviceStructureHistory } from './device-structure-history';
 
 interface Menu {
   id: string; space: string; context: object; cr: number; lr: number; cfg: string; layout: string;
-  x: number; y: number; target: Element | null;
+  x: number; y: number; target: Element | null; additional?: EditorMenuItem[];
 }
 interface CopyResponse { config: ServerConfig; layout: DeviceLayout; config_rev: number; layout_rev: number; history_token?: string }
 interface DeviceMenuCommands {
@@ -62,41 +62,49 @@ export class DeviceCopyEditor {
     if (focus && target?.isConnected && 'focus' in target) (target as HTMLElement).focus({ preventScroll: true });
     this.host.requestUpdate();
   }
-  open(event: MouseEvent, source: DevItem): void {
-    if (!this.allowed()) return;
+  open(event: MouseEvent, source: DevItem, additional: EditorMenuItem[] = [], anchor?: Element): boolean {
+    if (!this.allowed()) return false;
     event.preventDefault(); event.stopPropagation();
     const h = this.host, current = h._devices.find(d => d.id === source.id && d.space === h._space);
     if (this.busyContext && !h._configWriteContext.owns(this.busyContext)) { this.busy = false; this.operation++; }
-    if (this.busy || h._devicePositionBusy || h._deviceDrag || !current || current.hidden && !h._showAll) return;
+    if (this.busy || h._devicePositionBusy || h._deviceDrag || !current || current.hidden && !h._showAll) return false;
     this.close();
     this.menu = { id: current.id, space: h._space, context: h._configWriteContext.claim(), cr: h._cfgRev, lr: h._layoutRev,
       cfg: contentFingerprint(h._serverCfg), layout: contentFingerprint(h._layout),
-      x: event.clientX, y: event.clientY, target: event.currentTarget as Element | null };
+      x: event.clientX, y: event.clientY, target: anchor ?? event.currentTarget as Element | null, additional };
     h.requestUpdate();
+    return true;
   }
   render(): TemplateResult | typeof nothing {
     let m = this.menu;
-    if (m && !this.contextCurrent(m)) { this.close(); m = null; }
+    if (m && (!this.unchanged(m) || !this.host._devices.some(d => d.id === m!.id && d.space === m!.space))) { this.close(); m = null; }
     const owner = m;
     const device = owner && this.host._devices.find(d => d.id === owner.id && d.space === owner.space);
-    const active = !!device && (!device.bindingStatus || device.bindingStatus.kind === 'active');
+    return this.presentation.render(owner && device ? { token: owner, hp: 'device-context-menu', anchor: menuPoint(owner.x, owner.y), minWidth: 180,
+      targetId: owner.id, returnFocus: owner.target, current: () => this.menu === owner && this.unchanged(owner), close: focus => this.close(focus),
+      items: [...this.contextItems(device, owner), ...(owner.additional ?? [])],
+    } : null);
+  }
+  contextItems(device: DevItem, menu?: Menu): EditorMenuItem[] {
+    const h = this.host;
+    const owner = menu ?? { id: device.id, space: h._space, context: h._configWriteContext.claim(), cr: h._cfgRev, lr: h._layoutRev,
+      cfg: contentFingerprint(h._serverCfg), layout: contentFingerprint(h._layout), x: 0, y: 0, target: null };
+    const active = !device.bindingStatus || device.bindingStatus.kind === 'active';
     const invoke = (command: keyof DeviceMenuCommands) => {
-      if (!owner || !this.unchanged(owner)) return;
-      const current = this.host._devices.find(d => d.id === owner.id && d.space === owner.space);
+      if (!this.unchanged(owner)) return;
+      const current = h._devices.find(d => d.id === owner.id && d.space === owner.space);
       if (!current) return;
       this.close();
       if (command === 'visibility') void this.commands?.visibility(current, !current.hidden);
       else void this.commands?.[command](current, () => this.unchanged(owner));
     };
-    return this.presentation.render(owner ? { token: owner, hp: 'device-context-menu', anchor: menuPoint(owner.x, owner.y), minWidth: 180,
-      returnFocus: owner.target, current: () => this.menu === owner && this.unchanged(owner), close: focus => this.close(focus),
-      items: [
-        { key: 'settings', action: 'device-context-settings', label: this.t('device.settings'), invoke: () => invoke('settings') },
-        { key: 'copy', hp: 'device-copy', label: this.t('device.copy'), disabled: !active, invoke: () => void this.copy(owner) },
-        { key: 'visibility', action: 'device-context-visibility', label: this.t(device?.hidden ? 'device.show_on_plan' : 'device.hide'),
-          disabled: !active, title: active ? '' : this.host._t('device_inbox.show_disabled'), invoke: () => invoke('visibility') },
-        { key: 'delete', action: 'device-context-delete', label: this.host._t('btn.delete'), invoke: () => invoke('remove') },
-      ] } : null);
+    return [
+      { key: 'settings', action: 'device-context-settings', label: this.t('device.settings'), invoke: () => invoke('settings') },
+      { key: 'copy', hp: 'device-copy', label: this.t('device.copy'), disabled: !active, invoke: () => void this.copy(owner) },
+      { key: 'visibility', action: 'device-context-visibility', label: this.t(device.hidden ? 'device.show_on_plan' : 'device.hide'),
+        disabled: !active, title: active ? '' : h._t('device_inbox.show_disabled'), invoke: () => invoke('visibility') },
+      { key: 'delete', action: 'device-context-delete', label: h._t('btn.delete'), invoke: () => invoke('remove') },
+    ];
   }
   /** Same guarded command as the context menu; no synthetic pointer event. */
   async copyDevice(source: DevItem): Promise<void> {

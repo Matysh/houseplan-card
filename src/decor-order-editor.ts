@@ -1,7 +1,7 @@
 import { planHostOf } from './ha-plan-host';
 /** Background-only commands and menu. No asset/file operation belongs here. */
 import { nothing, type TemplateResult } from 'lit';
-import { EditorContextMenu, menuPoint } from './editor-context-menu';
+import { EditorContextMenu, menuPoint, type EditorMenuItem } from './editor-context-menu';
 import type { HouseplanEditorRuntime } from './houseplan-editor-runtime';
 import { copyDecor, reorderDecor, type DecorOrder } from './editors/decor/order';
 import { propertiesT } from './editors/properties/strings';
@@ -10,7 +10,9 @@ import { toolsT, type ToolsI18nKey } from './i18n/tools';
 
 type Command = DecorOrder | 'delete' | 'copy';
 interface Target { id: string; space: string; context: object; navigation: number; revision: number }
-interface Menu extends Target { x: number; y: number }
+interface Menu extends Target {
+  x: number; y: number; source: Element | null; additional: EditorMenuItem[];
+}
 
 export class DecorOrderEditor {
   private menu: Menu | null = null;
@@ -83,25 +85,8 @@ export class DecorOrderEditor {
       event.preventDefault(); event.stopImmediatePropagation();
     }
   };
-  /** Read the actual SVG geometry in reverse paint order, even under a drawing tool. */
-  private pick(event: MouseEvent): string | null {
-    const nodes = [...this.host.renderRoot.querySelectorAll<SVGGraphicsElement>('.decorlayer [data-hp="decor"]')];
-    for (const node of nodes.reverse()) {
-      const matrix = node.getScreenCTM(); if (!matrix) continue;
-      const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
-      if (node instanceof SVGGeometryElement) {
-        if (node.isPointInStroke(point) || (getComputedStyle(node).fill !== 'none' && node.isPointInFill(point))) return node.dataset.id ?? null;
-      } else {
-        const box = node.getBBox();
-        if (point.x >= box.x && point.x <= box.x + box.width && point.y >= box.y && point.y <= box.y + box.height) return node.dataset.id ?? null;
-      }
-    }
-    return null;
-  }
-  open(event: MouseEvent): void {
-    if (!this.allowed || this.gesturing || ('pointerType' in event && event.pointerType !== 'mouse')) return;
-    const id = this.pick(event); if (!id) return;
-    event.preventDefault(); event.stopPropagation();
+  open(event: MouseEvent, id: string, additional: EditorMenuItem[] = []): boolean {
+    if (!this.allowed || this.gesturing || !this.host._decorList.some(shape => shape.id === id)) return false;
     const target = this.target(id);
     const show = () => {
       if (!this.current(target)) return;
@@ -110,10 +95,13 @@ export class DecorOrderEditor {
       const shape = this.host._decorList.find(item => item.id === id)!;
       if (!this.runtime.properties.select(shape.kind, id)) return;
       this.host._decorSel = id;
-      this.menu = { ...this.target(id), x: event.clientX, y: event.clientY };
+      this.menu = { ...this.target(id), x: event.clientX, y: event.clientY,
+        source: event.composedPath().find(node => node instanceof Element && node.matches('[data-hp="decor"]')) as Element ?? null,
+        additional };
       this.host.requestUpdate();
     };
     if (this.runtime.properties.beforeIntent(show)) show();
+    return true;
   }
   render(): TemplateResult | typeof nothing {
     let menu = this.menu;
@@ -124,11 +112,15 @@ export class DecorOrderEditor {
     const disabled = (command: Command) => command === 'front' ? items[items.length - 1]?.id === owner.id
       : command === 'back' ? items[0]?.id === owner.id : false;
     return this.presentation.render({ token: owner, hp: 'decor-context-menu', anchor: menuPoint(owner.x, owner.y),
-      returnFocus: this.host.renderRoot.querySelector('[data-hp="editor-close"]'),
+      targetId: owner.id,
+      returnFocus: owner.source ?? this.host.renderRoot.querySelector('[data-hp="editor-close"]'),
       current: () => this.menu === owner && this.current(owner, true), close: () => this.close(), outside: this.outside,
-      items: (['front', 'back', 'copy', 'delete'] as const).map(command => ({ key: command, label: this.label(command),
+      items: [{
+        key: 'properties', action: 'editor-properties', label: this.runtime.properties.t('title'),
+        invoke: () => { const shape = items.find(item => item.id === owner.id); if (shape) this.runtime._openDecorProperties(shape); },
+      }, ...(['front', 'back', 'copy', 'delete'] as const).map(command => ({ key: command, label: this.label(command),
         action: `decor-${command}`, disabled: disabled(command), invoke: () => {
           this.close(); this.command(owner.id, command, owner);
-        } })) });
+        } })), ...owner.additional] });
   }
 }

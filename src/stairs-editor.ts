@@ -145,6 +145,11 @@ export class StairEditorRuntime {
     this.owner.requestUpdate();
   }
 
+  public openProperties(id: string): void {
+    const stair = this.stairs.find(item => item.id === id);
+    if (stair && this.owner._mode === 'plan') this.openDialog(stair);
+  }
+
   public clearSelection(): void {
     this.clearPlacementPreview();
     this.selectedId = null;
@@ -482,11 +487,17 @@ export class StairEditorRuntime {
     return true;
   }
 
+  public beginSelectedMove(event: PointerEvent, id: string, source: Element): void {
+    const stair = this.stairs.find(item => item.id === id);
+    if (stair) this.pointerDown(event, stair, 'move', undefined, source);
+  }
+
   private pointerDown(
     event: PointerEvent,
     stair: Stair,
     mode: 'move' | 'resize' | 'rotate',
     handle: StairHandleSign = { sx: 0, sy: 0 },
+    source = event.currentTarget as Element,
   ): void {
     if (!this.inputEnabled || this.draft) return;
     this.clearPlacementPreview();
@@ -508,7 +519,7 @@ export class StairEditorRuntime {
       moved: false,
       surfaces: this.surfaces(),
     };
-    try { (event.currentTarget as Element).setPointerCapture(event.pointerId); }
+    try { source.setPointerCapture(event.pointerId); }
     catch { /* synthetic event */ }
     this.owner.requestUpdate();
   }

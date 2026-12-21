@@ -3574,7 +3574,7 @@ export class HouseplanCard extends LitElement {
   });
   private readonly _deviceHits = new DeviceHitController((before, after) => {
     this._plan3dHost?.refreshMarkerFaces([before, after]);
-  }); private _deviceHitScrollUnsub?: () => void;
+  }, () => this._mode === 'devices' ? this._editorRuntime?.interaction.preferredDeviceId ?? null : undefined); private _deviceHitScrollUnsub?: () => void;
   private _pointers = new Map<number, { x: number; y: number }>();
   private _panStart: { sx: number; sy: number; vx: number; vy: number } | null = null;
   private _freeDrag: {x:number;y:number;button:number}|null=null;
@@ -3638,6 +3638,14 @@ export class HouseplanCard extends LitElement {
   private readonly _touchGestureGuard = {
     capture: true,
     handleEvent: (ev: Event): void => this._guardTouchGesture(ev),
+  };
+  private readonly _editorContextInput = {
+    capture: true,
+    handleEvent: (ev: MouseEvent): void => {
+      this._guardTouchGesture(ev);
+      if (ev.type === 'contextmenu') this._editorRuntime?.interaction.context(ev);
+      else if (!ev.defaultPrevented && ev instanceof PointerEvent) this._editorRuntime?.interaction.primary(ev);
+    },
   };
   private _roViewport?: ResizeObserver;
   private _roHdr?: ResizeObserver;
@@ -8763,6 +8771,10 @@ export class HouseplanCard extends LitElement {
   private _hideDeviceFocusTip(deviceId: string): void { this._liveRt?.deviceBlur(deviceId); }
   private _clearPointerHover(): void { this._liveRt ? this._liveRt.pointerLeave() : this._clearTransientHover(); }
 
+  private _editorDeviceHits(x: number, y: number) {
+    return this._deviceHits.editorAt(this.renderRoot, x, y);
+  }
+
   /** View and Devices context menus keep the same screen-space hit owner. */
   private _ctxDevice(ev: MouseEvent, d: DevItem): void {
     const picked = this._nativeDeviceForAction(ev, d);
@@ -8807,6 +8819,9 @@ export class HouseplanCard extends LitElement {
       const properties = this._editorRuntime?.properties;
       if (properties?.wide) {
         if (properties.selectDevice(d) && (ev as MouseEvent).detail >= 2) this._openMarkerDialog(d);
+      } else if ((ev as MouseEvent).detail < 2 && this._editorRuntime?.interaction.hasDeviceChoice(d.id)) {
+        this._selId = d.id;
+        this.requestUpdate();
       } else this._openMarkerDialog(d);
       return;
     }
@@ -10644,14 +10659,15 @@ export class HouseplanCard extends LitElement {
     if (ev.button !== 0) return; // context-menu input must not arm a drag or hold
     const picked = this._nativeDeviceForAction(ev, d);
     if (!picked) { ev.preventDefault(); return; }
-    if (this._mode === 'devices' && this._editorRuntime?.properties.wide && !this._editorRuntime.properties.selectDevice(d)) {
-      ev.preventDefault(); ev.stopPropagation(); return;
-    }
     this._deviceDragRetirement.begin(ev.pointerId);
     if (this._mode === 'view' && ev.pointerType === 'touch' && this._touchSequenceMultitouch) return;
     d = this._nativeDeviceTarget(ev.currentTarget) ? picked : this._deviceHits.begin(
       this.renderRoot, this._renderDevices, this._space, ev, picked,
     );
+    if (this._mode === 'devices' && this._editorRuntime?.properties.wide && !this._editorRuntime.properties.selectDevice(d)) {
+      this._deviceHits.cancel(ev.pointerId);
+      ev.preventDefault(); ev.stopPropagation(); return;
+    }
     if (this._mode === 'view') {
       // view: no drag, no capture — panning may start on an icon; only the
       // long-press timer runs (cancelled by stage movement)
@@ -12436,7 +12452,7 @@ export class HouseplanCard extends LitElement {
         const selectSilhouette = original && preparedSelect
           ? this._editorRuntime?._furnitureSelectSilhouette(sh.symbol) : undefined;
         const draw = (d: string, transform: string | typeof nothing, hitD?: string) => svg`<path class="${cls} dfurn" data-hp="decor" data-id="${sh.id}"
-          data-kind="${sh.kind}" data-symbol="${sh.symbol}" d="${d}" transform=${transform}
+          data-kind="${sh.kind}" data-symbol="${sh.symbol}" data-editor-owner=${owner.id} d="${d}" transform=${transform}
           data-hp-startup-stroke=${staticOnly ? strokeWidth : nothing}
           stroke="${style.color}" stroke-opacity="${style.opacity}"
           stroke-width="${visibleStrokePx}" fill="none"
@@ -12444,7 +12460,7 @@ export class HouseplanCard extends LitElement {
           @pointerdown=${down} @dblclick=${dbl}></path>
           ${preparedSelect ? svg`<path
             class="dshape dfurniturehit" data-hp="decor" data-id="${owner.id}"
-            data-kind="${sh.kind}" data-symbol="${sh.symbol}" d="${d}" transform=${transform}
+            data-kind="${sh.kind}" data-symbol="${sh.symbol}" data-editor-owner=${owner.id} d="${d}" transform=${transform}
             stroke-width="${selectStrokePx}" fill="none" stroke-linecap="round"
             stroke-linejoin="round" vector-effect="non-scaling-stroke"
             @pointerdown=${down} @dblclick=${dbl}></path>
@@ -12452,7 +12468,7 @@ export class HouseplanCard extends LitElement {
               data-kind="${sh.kind}" data-symbol="${sh.symbol}" d="${hitD}" transform=${transform}
               @pointerdown=${down} @dblclick=${dbl}></path>` : nothing}` : nothing}
           ${erasing ? svg`<path class="dshape derasehit" data-hp="decor" data-id="${record.id}"
-            data-kind="${sh.kind}" data-symbol="${sh.symbol}" d="${d}" transform=${transform}
+            data-kind="${sh.kind}" data-symbol="${sh.symbol}" data-editor-owner=${owner.id} d="${d}" transform=${transform}
             vector-effect="non-scaling-stroke"
             @pointerdown=${down}></path>` : nothing}`;
         const outline = () => {
@@ -15880,13 +15896,11 @@ export class HouseplanCard extends LitElement {
             this._gestureHover ??= this._nativeHoverPointer;
             if (this._gestureHover) this._resumeCameraHover();
           }}
-          @wheel=${(e: WheelEvent) => this._onWheel(e)}
-          @contextmenu=${this._mode === 'decor' ? (e: MouseEvent) => this._editorRuntime?.decorOrder.open(e)
-            : this._mode === 'plan' ? (e: MouseEvent) => { this._editorRuntime?.openingMenu.open(e); this._editorRuntime?.roomMenu.open(e); }
-            : this._plan3dPresentation ? (e: MouseEvent) => { if (e.button === 2) e.preventDefault(); } : nothing}
+          @wheel=${(e: WheelEvent) => { this._editorRuntime?.interaction.leave(); this._onWheel(e); }}
+          @contextmenu=${this._plan3dPresentation ? (e: MouseEvent) => { if (e.button === 2) e.preventDefault(); } : nothing}
           @pointerdown=${(e: PointerEvent) => { this._notePointer(e); this._stagePointerDown(e); }}
-          @pointermove=${(e: PointerEvent) => this._stagePointerMove(e)}
-          @pointerleave=${(e: PointerEvent) => { this._editorRuntime?.properties.clearPlanHover(); this._stagePointerLeave(e); }}
+          @pointermove=${(e: PointerEvent) => { this._editorRuntime?.interaction.hover(e); this._stagePointerMove(e); }}
+          @pointerleave=${(e: PointerEvent) => { this._editorRuntime?.interaction.leave(); this._editorRuntime?.properties.clearPlanHover(); this._stagePointerLeave(e); }}
           @pointerup=${(e: PointerEvent) => this._stagePointerUp(e)}
           @lostpointercapture=${(e: PointerEvent) => {
             if (this._decorDraft?.pid === e.pointerId) this._stagePointerCancel(e);
@@ -16033,13 +16047,13 @@ export class HouseplanCard extends LitElement {
         data-ha-disabled-bindings=${diagnostics.bindings.ha_disabled}
         data-ha-unverified-bindings=${diagnostics.bindings.unverified}
         @pointerover=${(event: PointerEvent) => this._notePointer(event)}
-        @pointerdown=${this._touchGestureGuard}
+        @pointerdown=${this._editorContextInput}
         @pointermove=${this._touchGestureGuard}
         @pointerup=${this._touchGestureGuard}
         @pointercancel=${this._touchGestureGuard}
         @lostpointercapture=${this._touchGestureGuard}
         @keydown=${this._touchGestureGuard}
-        @contextmenu=${this._touchGestureGuard}
+        @contextmenu=${this._editorContextInput}
         @click=${this._touchGestureGuard}>
         ${this._renderPlanHeader()}
         ${this._renderCoordinateUpdateNotice()}
@@ -16052,6 +16066,7 @@ export class HouseplanCard extends LitElement {
         ${this._editorRuntime?.decorOrder.render()}
         ${this._editorRuntime?.roomMenu.render()}
         ${this._editorRuntime?.openingMenu.render()}
+        ${this._editorRuntime?.interaction.render()}
         ${this._editorRuntime?.nodeMove?.renderMenu()}
         ${dialogPresence(this._roomDialog ? this._editorRuntime ? this._renderRoomDialog() : nothing : nothing, animateDialogExit(this, 'room'))}
         ${dialogPresence(this._mergeDialog ? this._editorRuntime ? this._renderMergeDialog() : nothing : nothing)}

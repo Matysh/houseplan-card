@@ -159,6 +159,21 @@ export class RoofWindowRuntime {
     this.message = null;
     this.changed();
   }
+  public select(id: string): boolean {
+    if (!this.canEdit || !this.items.some(window => window.id === id)) return false;
+    if (!this.canSelect) this.host._activateMarkupTool('select');
+    if (!this.canSelect) return false;
+    this.selectedId = id;
+    this.selectionSpace = this.host._space;
+    this.preview = null;
+    this.message = null;
+    this.changed();
+    return true;
+  }
+  public focusEditorField(key: WindowField): void {
+    if (!this.selected) return;
+    requestAnimationFrame(() => this.host.renderRoot.querySelector<HTMLElement>('#roof-' + key)?.focus());
+  }
   public activate(): void {
     if (!this.canEdit) return;
     this.host._activateMarkupTool('skylight');
@@ -263,6 +278,12 @@ export class RoofWindowRuntime {
     this.roomGearActivation = null;
     event.stopPropagation();
     return true;
+  }
+
+  public beginSelectedMove(event: PointerEvent, id: string, source: Element): void {
+    const window = this.items.find(item => item.id === id);
+    const pane = source.querySelector('[data-hp="roof-aperture"]');
+    if (window && pane) this.down(event, window, 'move', pane);
   }
 
   private down(event: PointerEvent, window: RoofWindow, mode: DragMode, target = event.currentTarget as Element): void {

@@ -1,11 +1,11 @@
-import { EditorContextMenu, menuPoint } from './editor-context-menu';
+import { EditorContextMenu, menuPoint, type EditorMenuItem } from './editor-context-menu';
 import { planHostOf } from './ha-plan-host';
 import { changeOpeningOrientation, openingOrientationActions } from './opening-features';
 import type { OpeningCfg } from './types';
 import type { HouseplanEditorRuntime } from './houseplan-editor-runtime';
 
 type Target = { id: string; space: string; authority: object; revision: number; epoch: number; navigation: number };
-type Menu = Target & { x: number; y: number };
+type Menu = Target & { x: number; y: number; extra: EditorMenuItem[] };
 type Command = 'settings' | 'hinges' | 'side' | 'delete';
 
 /** The plan menu shares the selection and configuration writer with the opening editor. */
@@ -36,20 +36,19 @@ export class OpeningContextMenu {
     this.presentation.retire(); this.menu = null; this.host.requestUpdate();
   }
   dispose(): void { this.close(); this.presentation.dispose(); }
-  open(event: MouseEvent): void {
-    if (event.defaultPrevented || !this.allowed) return;
-    const opening = this.runtime._openingAt(this.runtime._svgPoint(event));
-    if (!opening) return;
-    event.preventDefault(); event.stopPropagation();
+  openAt(event: MouseEvent, id: string, extra: EditorMenuItem[] = []): boolean {
+    if (!this.allowed) return false;
     const h = this.host;
-    const target: Menu = { id: opening.id, space: h._space, authority: h._configWriteContext.claim(),
+    const target: Menu = { id, space: h._space, authority: h._configWriteContext.claim(),
       revision: h._cfgRev, epoch: h._cfgEpoch, navigation: this.runtime.navigationIntent,
-      x: event.clientX, y: event.clientY };
+      x: event.clientX, y: event.clientY, extra };
+    if (!this.current(target)) return false;
     const show = () => {
       if (!this.current(target) || !this.runtime.properties.select('opening', target.id)) return;
       this.runtime.roomMenu.close(); this.menu = target; h.requestUpdate();
     };
     if (this.runtime.properties.beforeIntent(show)) show();
+    return true;
   }
   private command(target: Menu, command: Command = 'settings'): void {
     if (!this.menuCurrent(target)) return;
@@ -84,7 +83,7 @@ export class OpeningContextMenu {
     const actions = openingOrientationActions(owner ? this.host._openingsR.find(o => o.id === owner.id) : undefined,
       this.host._haOpeningFeaturesApi);
     return this.presentation.render(owner ? {
-      token: owner, hp: 'opening-context-menu', anchor: menuPoint(owner.x, owner.y),
+      token: owner, hp: 'opening-context-menu', targetId: owner.id, anchor: menuPoint(owner.x, owner.y),
       label: this.runtime.properties.t('opening_settings'),
       returnFocus: this.host.renderRoot.querySelector('[data-hp="editor-close"]'),
       current: () => this.menuCurrent(owner), close: () => this.close(),
@@ -95,6 +94,7 @@ export class OpeningContextMenu {
         ...(actions.side ? [{ key: 'side', action: 'opening-change-side', label: this.runtime.properties.t('change_opening_side'),
           disabled: actions.disabled, invoke: () => this.command(owner, 'side') }] : []),
         { key: 'delete', action: 'opening-delete', label: this.host._t('btn.delete'), invoke: () => this.command(owner, 'delete') },
+        ...owner.extra,
       ],
     } : null);
   }

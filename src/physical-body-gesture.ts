@@ -66,18 +66,18 @@ export class PhysicalBodyGestureRuntime {
   owns(pid: number): boolean { return this._drag?.pid === pid || this._rotation?.pid === pid; }
 
   begin(ev: PointerEvent, kind: PhysicalKind, id: string,
-    hit?: { active: PhysicalSelection | null; contour: string | null }): void {
+    hit?: { active: PhysicalSelection | null; contour: string | null; source?: Element }): void {
     const model = this.port.space();
     if (!model) return;
     ev.stopPropagation();
     const point = this.port.point(ev);
     const unitsPerCm = this.port.sceneUnitsPerCm();
     const candidates: PhysicalSelection[] = [];
-    for (const column of [...model.wall_columns].reverse()) {
+    for (const column of hit?.source ? [] : [...model.wall_columns].reverse()) {
       if (pointInPhysicalBody(point, columnBody(column, unitsPerCm)))
         candidates.push({ kind: 'column', id: column.id });
     }
-    for (const partition of [...model.partitions].reverse()) {
+    for (const partition of hit?.source ? [] : [...model.partitions].reverse()) {
       const body = partitionBody(partition.a, partition.b, partition.cm, unitsPerCm);
       if (body && pointInPhysicalBody(point, body))
         candidates.push({ kind: 'partition', id: partition.id });
@@ -113,7 +113,9 @@ export class PhysicalBodyGestureRuntime {
       : model.wall_columns.find((item) => item.id === id);
     if (!base) return;
     if (this.port.select({ kind, id }) === false) return;
-    capturePointer(ev);
+    if (hit?.source) {
+      try { hit.source.setPointerCapture(ev.pointerId); } catch { /* pointer retired */ }
+    } else capturePointer(ev);
     this._drag = {
       pid: ev.pointerId, kind, id, start: this.port.point(ev), nextTap,
       startClient: [ev.clientX, ev.clientY], before: this.port.snapshot(), moved: false,

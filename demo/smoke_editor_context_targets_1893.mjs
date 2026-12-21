@@ -1,0 +1,286 @@
+// #1893: real pointer sequences, real SVG hit regions and configured fixture writes.
+import assert from 'node:assert/strict';
+import { launch, checkAll, finish, requirePinnedBrowser } from './serve.mjs';
+import { currentGraphFixture } from '../test/helpers/graph-fixture.mjs';
+import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
+import { fitVisibleView } from './helpers/view-controls.mjs';
+import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
+import { waitForUiKitPaint } from './helpers/ui-kit-paint.mjs';
+
+requirePinnedBrowser('1893-editor-targets');
+const { browser, page } = await launch({ width: 1400, height: 900 }, 1, [], { reducedMotion: 'reduce' });
+page.setDefaultTimeout(7500);
+await prepareDesktopControls(page);
+await page.addStyleTag({ content:'#host{width:100%;padding:0;margin:0}' });
+const card = page.locator('houseplan-card');
+const menus = card.locator('.hpf-context-menu:not([inert])');
+const choice = card.locator('[data-hp="editor-hit-choices"]');
+const facts = {};
+const shape = (id, x, y, w, h, extra = {}) => ({ id, kind: 'rect', x, y, w, h, color: '#67a', fill: true, fill_opacity: 1, fill_color: '#abc', ...extra });
+const legacy = { model_version: 10, settings: {}, markers: [
+  { id: 'm-small', binding: 'virtual', name: 'Small marker', space: 'edt', display: 'static_icon', size: .62 },
+  { id: 'm-middle', binding: 'virtual', name: 'Middle marker', space: 'edt', display: 'static_icon', size: 1.15 },
+  { id: 'm-big', binding: 'virtual', name: 'Big marker', space: 'edt', display: 'static_icon', size: 2 },
+], spaces: [{
+  id: 'edt', title: 'Editors', cell_cm: 5, view_box: [0, 0, 1, .9],
+  rooms: [
+    { id: 'r', name: 'Room', poly: [[.06,.08],[.92,.08],[.92,.82],[.06,.82]] },
+  ],
+  openings: [{ id: 'door', type: 'door', x: .37, y: .08, angle: 0, length: .08 }],
+  wall_segments: [
+    { id: 'top', a: [.06,.08], b: [.92,.08], cm: 20 },
+    { id: 'right', a: [.92,.08], b: [.92,.82], cm: 20 },
+    { id: 'bottom', a: [.92,.82], b: [.06,.82], cm: 20 },
+    { id: 'left', a: [.06,.82], b: [.06,.08], cm: 20 },
+  ],
+  partitions: [{ id: 'segment', a: [.15,.73], b: [.4,.73], cm: 20 }],
+  wall_columns: [{ id: 'post', center: [.8,.52], shape:'square', cm:50, angle:20 }],
+  stairs: [{id:'steps',kind:'straight',x:.73,y:.7,length:.095,width:.055,angle:0,direction:'forward'}],
+  roof_windows: [{id:'roof',room_id:'r',x:.82,y:.25,width:.075,height:.04,angle:14,appearance:'outline'}],
+  led_strips: [{id:'unbound-led',marker:null,points:[[.19,.67],[.29,.67]],active:true}],
+  decor: [
+    shape('inner',.23,.20,.10,.08), shape('middle',.20,.17,.16,.15), shape('outer',.13,.13,.30,.24),
+    shape('identical-a',.55,.14,.12,.12), shape('identical-b',.55,.14,.12,.12),
+    shape('part-a',.12,.45,.17,.12), shape('part-b',.24,.49,.18,.12),
+    shape('covered',.50,.50,.30,.13), shape('cover-l',.48,.46,.20,.22), shape('cover-r',.66,.47,.18,.22),
+    shape('turn-under',.71,.15,.13,.14),
+    shape('turned',.74,.19,.075,.075,{kind:'ellipse',angle:36}),
+    shape('chair',.63,.37,.075,.11,{kind:'furniture',symbol:'chair'}),
+    shape('table',.56,.34,.23,.17,{kind:'furniture',symbol:'table'}),
+  ],
+}] };
+const initialLayout = {
+  'm-small': {s:'edt',x:.35,y:.34},
+  'm-middle': {s:'edt',x:.35,y:.34},
+  'm-big': {s:'edt',x:.35,y:.34},
+};
+const migrated = await currentCoordinateFixture({config: legacy, layout: initialLayout});
+const fixture = { ...migrated, config: currentGraphFixture(migrated.config) };
+const settle = () => page.evaluate(() => window.__hpTest.settled());
+const stagePoint = (x,y) => page.evaluate(([x,y]) => {
+  const c = window.__card, stage = c.renderRoot.querySelector('[data-hp="stage"]');
+  const p = new DOMPoint(x * 5000, y * 5000).matrixTransform(stage.getScreenCTM());
+  return {x:p.x,y:p.y};
+}, [x,y]);
+const bodyPoint = (id, fx = .5, fy = .5) => card.locator('.decorlayer [data-id=' + id + ']').first().evaluate((element, [fx,fy]) => {
+  const b = element.getBBox();
+  const p = new DOMPoint(b.x + fx*b.width, b.y + fy*b.height).matrixTransform(element.getScreenCTM());
+  return {x:p.x,y:p.y};
+}, [fx,fy]);
+const current = () => menus.first().getAttribute('data-id');
+const deviceSelect = () => page.evaluate(() => window.__card._editorRuntime.properties.identity?.objectId ?? window.__card._selId);
+const decorSelect = () => page.evaluate(() => window.__card._decorSel);
+const escape = async () => { await page.keyboard.press('Escape'); await settle(); assert.equal(await menus.count(),0); };
+const mode = async mode => {
+  await page.evaluate(async m => {
+    await window.__hpTest.setMode(m);
+    if (m === 'plan') await window.__hpTest.setTool('select');
+  }, mode);
+  await waitForUiKitPaint(page);
+};
+const right = async (pt, expected) => {
+  const before = await page.evaluate(() => window.__contextRecords.length);
+  await page.mouse.click(pt.x,pt.y,{button:'right'});
+  await menus.first().waitFor();
+  await settle();
+  assert.equal(await menus.count(),1,`menu count for ${expected}`);
+  const observed = await page.evaluate(() => window.__contextRecords.at(-1));
+  assert.equal(await page.evaluate(() => window.__contextRecords.length), before+1);
+  assert.equal(observed.prevented,true,`native menu for ${expected}`);
+  assert.equal(await current(), expected);
+};
+const candidate = id => menus.locator('[data-action="editor-context-candidate"][data-value=' + id + ']');
+const alternative = menus.locator('[data-action="editor-context-other-targets"]');
+const state = () => page.evaluate(() => ({
+  config:JSON.stringify(window.__card._serverCfg), layout:JSON.stringify(window.__card._layout),
+  epoch:window.__card._cfgEpoch,
+}));
+try {
+  await page.evaluate(async fixture => {
+    const c = window.__card;
+    c.setConfig({ ...c._config, language:'en' });
+    const call = c.hass.callWS.bind(c.hass);
+    c.hass = { ...c.hass, callWS: async message => {
+      const result = await call(message);
+      return message.type === 'houseplan/config/get'
+        ? { ...result, wall_node_move_api:1, wall_node_delete_api:1 } : result;
+    } };
+    await window.__hpTest.setServerConfig(fixture.config);
+    await window.__hpTest.setLayout(fixture.layout);
+    await window.__hpTest.switchSpace('edt');
+    window.__contextRecords = [];
+    c.addEventListener('contextmenu', event => setTimeout(() => window.__contextRecords.push({ prevented:event.defaultPrevented }),0), true);
+  }, fixture);
+  await fitVisibleView(page);
+  await mode('decor');
+  await settle();
+  let p = await bodyPoint('inner');
+  const baseline = await state();
+  await page.mouse.move(p.x,p.y);
+  assert.equal(await card.locator('.editor-hit-outline').getAttribute('data-id'),'inner');
+  await right(p,'inner'); await escape();
+  await page.mouse.click(p.x,p.y); await settle();
+  assert.equal(await decorSelect(),'inner');
+  await choice.click();
+  await menus.first().waitFor();
+  assert.equal(await menus.locator('[data-action="editor-context-candidate"]').count(),3);
+  assert.equal(await candidate('inner').getAttribute('aria-current'),'true');
+  await candidate('outer').hover();
+  assert.equal(await card.locator('.editor-hit-outline').getAttribute('data-id'),'outer');
+  await candidate('outer').click();
+  assert.equal(await decorSelect(),'outer');
+  assert.deepEqual(await state(),baseline);
+  await right(p,'outer');
+  await alternative.click(); await candidate('middle').click();
+  assert.equal(await current(),'middle'); await escape();
+  await page.mouse.move(p.x,p.y); await page.mouse.down(); await page.mouse.move(p.x+32,p.y+18,{steps:5});
+  const moved = await page.evaluate(() => window.__card._decorMove?.id);
+  assert.equal(moved,'middle'); await page.mouse.up(); await settle();
+  facts.nestedThreePointerMenuListAndDrag = true;
+
+  for (const [id, fx, fy] of [['identical-b',.5,.5],['part-b',.1,.1],['turn-under',.25,.25]]) {
+    p = await bodyPoint(id,fx,fy);
+    await right(p,id); await escape();
+    await page.mouse.click(p.x,p.y); await settle();
+    assert.equal(await decorSelect(),id);
+  }
+  p = await bodyPoint('cover-l',.5,.7);
+  await right(p,'cover-l'); await alternative.click(); await candidate('covered').click();
+  assert.equal(await current(),'covered'); await escape();
+  facts.identicalPartialRotatedAndCovered = true;
+
+  p = await bodyPoint('chair');
+  await right(p,'chair'); await escape();
+  await page.mouse.click(p.x,p.y); await settle();
+  assert.equal(await decorSelect(),'chair');
+  const originals = await state();
+  await right(p,'chair');
+  await menus.locator('[data-action="decor-front"]').click(); await settle();
+  const last = await page.evaluate(() => window.__card._decorList.at(-1).id);
+  assert.equal(last,'chair');
+  assert.notDeepEqual(await state(),originals);
+  await right(p,'chair'); await escape();
+  facts.furnitureAndOrder = true;
+  // Read new screen-space positions after the production camera has rotated
+  // and zoomed. The picker must not reuse the previous DOM transform.
+  await card.locator('[data-hp="rotate-right"]').evaluate(button => button.click());
+  await page.waitForFunction(() => window.__card._rotation !== 0 && !window.__card._rotationMotion.blocksInput);
+  const rotatePoint = await bodyPoint('inner');
+  await page.mouse.move(rotatePoint.x,rotatePoint.y);
+  await page.mouse.wheel(0,-110); await settle();
+  p = await bodyPoint('inner');
+  await right(p,'inner'); await escape();
+  await card.locator('[data-hp="rotate-left"]').evaluate(button => button.click());
+  await page.waitForFunction(() => window.__card._rotation === 0 && !window.__card._rotationMotion.blocksInput);
+  facts.pickerFollowsCamera = true;
+
+
+  await mode('devices');
+  await settle();
+  const marker = card.locator('.dev[data-id="m-small"]');
+  const bounds = await marker.boundingBox();
+  assert.ok(bounds);
+  p = {x:bounds.x+bounds.width/2,y:bounds.y+bounds.height/2};
+  await right(p,'m-small'); await escape();
+  await page.mouse.click(p.x,p.y);
+  await settle();
+  assert.equal(await deviceSelect(),'m-small');
+  await choice.click(); await candidate('m-big').click();
+  await settle();
+  assert.equal(await deviceSelect(),'m-big', JSON.stringify(await page.evaluate(() => {
+    const h = window.__card, r = h._editorRuntime, i = r.interaction;
+    const c = i.choice;
+    return {selected:r.properties.identity, native:h._selId, preference:i.preference?.target.id,
+      current:c && i.valid(c.scope), choice:c?.selected.id, scope:c?.scope, rev:h._cfgRev, layout:h._layoutRev,
+      mode:h._mode, wide:r.properties.wide, draft:r.properties.fields.draft, blocking:h._editorSecondaryDialogBlocked};
+  })));
+  await right(p,'m-big'); await escape();
+  await page.mouse.move(p.x,p.y); await page.mouse.down();
+  await page.mouse.move(p.x+48,p.y+22,{steps:5});
+  assert.equal(await page.evaluate(() => window.__card._deviceDrag?.id),'m-big');
+  await page.mouse.up(); await settle();
+  facts.markerAgreementAndDrag = true;
+
+  const strip = card.locator('[data-led-select="unbound-led"]');
+  const stripPoint = await strip.evaluate(node => {
+    const p = node.getPointAtLength(node.getTotalLength() / 2).matrixTransform(node.getScreenCTM());
+    return {x:p.x,y:p.y};
+  });
+  await right(stripPoint,'unbound-led');
+  assert.equal(await menus.locator('[data-action="editor-context-led-bind"]').count(),1);
+  assert.equal(await menus.locator('[data-action="editor-context-led-delete"]').count(),1);
+  await escape();
+  await card.locator('[data-tool="led-strip"]').click(); await settle();
+  const free = await stagePoint(.36,.67);
+  await right(free,'operation');
+  assert.equal(await menus.locator('[data-action="editor-context-led-finish"]').isDisabled(),true);
+  await menus.locator('[data-action="editor-context-led-cancel"]').click(); await settle();
+  assert.equal(await page.evaluate(()=>window.__card._ledEditor.tool),false);
+  facts.unboundStripAndDrawing = true;
+
+  await mode('plan');
+  for (const [name, x, y, action] of [
+    ['door',.37,.08,'opening-settings'], ['r',.26,.66,'room-settings'],
+    ['segment',.27,.73,'editor-context-properties'], ['post',.8,.52,'editor-context-properties'],
+    ['steps',.73,.7,'editor-context-properties'], ['roof',.82,.25,'editor-context-width'],
+  ]) {
+    p = await stagePoint(x,y); await right(p,name);
+    assert.ok(await menus.locator('[data-action=' + action + ']').count());
+    await escape();
+  }
+  const handle = card.locator('.hp-node-handle').first();
+  const corner = await handle.evaluate(node => {
+    const p = new DOMPoint(+node.getAttribute('cx'),+node.getAttribute('cy')).matrixTransform(node.getScreenCTM());
+    return {x:p.x,y:p.y};
+  });
+  await page.mouse.click(corner.x,corner.y,{button:'right'});
+  await menus.first().waitFor(); assert.equal(await menus.first().getAttribute('data-hp'),'node-context-menu');
+  assert.ok(await menus.locator('[data-action^="editor-context-adjacent-wall"]').count());
+  await escape();
+  p = await page.evaluate(() => {
+    const h = window.__card, stage = h._stageEl, box = stage.getBoundingClientRect();
+    const model = h._spaceModel();
+    for (const fx of [.04,.10,.25,.5,.75,.9]) for (const fy of [.10,.24,.55,.72,.90]) {
+      const x = box.left + fx*box.width, y = box.top + fy*box.height;
+      const paint = h.renderRoot.elementFromPoint(x,y);
+      if (!(paint instanceof Element) || !paint.closest('.zoomwrap') || paint.closest('button,.physical-hit,.roomlabel')) continue;
+      const world = h._editorRuntime._svgPoint({clientX:x,clientY:y});
+      if (!model.rooms.some(room => h._editorRuntime._pointInRoom(world,room))
+          && !h._editorRuntime.properties.planHit(world)) return {x,y};
+    }
+    throw Error('Fixture must expose an actual visible empty part of the stage');
+  });
+  const emptySnapshot=await state();
+  await page.mouse.click(p.x,p.y,{button:'right'});
+  await menus.first().waitFor();
+  assert.equal(await menus.locator('[data-action="editor-context-fit"]').count(),1);
+  await escape();
+  assert.deepEqual(await state(),emptySnapshot);
+  facts.planTargetsAndEmptyField = true;
+  await right(await stagePoint(.25,.68),'r');
+  await menus.locator('[data-action="room-settings"]').click(); await settle();
+  const input = card.locator('hp-dialog #room-name'), inputBox = await input.boundingBox();
+  assert.ok(inputBox);
+  await page.mouse.click(inputBox.x+12,inputBox.y+10,{button:'right'});
+  await menus.locator('[data-action="editor-context-select-all"]').click();
+  assert.equal(await input.evaluate(el=>el.selectionEnd-el.selectionStart), await input.inputValue().then(v=>v.length));
+  assert.equal(await card.locator('hp-dialog [data-hp="editor-target-menu"]:not([inert])').count(),0);
+  facts.modalOwnsTextOperations = true;
+  await card.locator('hp-dialog[data-kind="room"] [data-hp="dialog-cancel"]').click();
+  await settle();
+  await page.setViewportSize({width:720,height:760});
+  await mode('devices');
+  await page.evaluate(() => window.__card._fitAll());
+  await settle();
+  const narrow = await marker.boundingBox();
+  assert.ok(narrow);
+  p = {x:narrow.x+narrow.width/2,y:narrow.y+narrow.height/2};
+  await page.mouse.click(p.x,p.y); await settle();
+  assert.equal(await page.evaluate(() => !!window.__card._markerDialog), false);
+  await choice.click(); await candidate('m-middle').click(); await settle();
+  assert.equal(await deviceSelect(),'m-middle');
+  await right(p,'m-middle'); await escape();
+  facts.narrowLayoutKeepsCandidateChoice = true;
+
+  checkAll(facts);
+} finally { await finish(browser); }

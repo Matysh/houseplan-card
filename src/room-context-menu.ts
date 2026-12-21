@@ -1,12 +1,12 @@
 import { nothing, type TemplateResult } from 'lit';
-import { EditorContextMenu, menuPoint } from './editor-context-menu';
+import { EditorContextMenu, menuPoint, type EditorMenuItem } from './editor-context-menu';
 import { planHostOf } from './ha-plan-host';
 import { requestRoomClose } from './editors/draft-actions';
 import type { HouseplanEditorRuntime } from './houseplan-editor-runtime';
 
 type Command = 'settings' | 'resize' | 'split' | 'merge' | 'delete';
 interface Target { id: string; space: string; context: object; navigation: number; revision: number; epoch: number }
-interface Menu extends Target { x: number; y: number }
+interface Menu extends Target { x: number; y: number; extra: EditorMenuItem[] }
 
 /** Room commands are entry points into the existing tools, never a geometry writer. */
 export class RoomContextMenu {
@@ -66,21 +66,16 @@ export class RoomContextMenu {
       window.addEventListener('keydown', this.dismissTail, true);
     }
   };
-  open(event: MouseEvent): void {
-    if (event.defaultPrevented || !this.allowed || this.gesturing
-      || ('pointerType' in event && event.pointerType !== 'mouse')) return;
-    const point = this.runtime._svgPoint(event);
-    if (this.runtime._roomFaceObjectHit(point, event.composedPath())) return;
-    const room = [...(this.host._spaceModel()?.rooms ?? [])].reverse().find(room => this.runtime._pointInRoom(point, room));
-    if (!room?.id) return;
-    event.preventDefault(); event.stopPropagation();
-    const target = this.target(room.id);
+  openAt(event: MouseEvent, id: string, extra: EditorMenuItem[] = []): boolean {
+    const target = this.target(id);
+    if (!this.current(target)) return false;
     const show = () => {
       if (!this.current(target)) return;
-      this.menu = { ...target, x: event.clientX, y: event.clientY };
+      this.menu = { ...target, x: event.clientX, y: event.clientY, extra };
       this.host.requestUpdate();
     };
     if (this.runtime.properties.beforeIntent(show)) show();
+    return true;
   }
   private command(target: Target, command: Command): void {
     if (!this.current(target)) return;
@@ -119,13 +114,13 @@ export class RoomContextMenu {
       settings: `${t('room.settings_short')}…`, resize: t('markup.resize'), split: `${t('markup.split')}…`,
       merge: t('room.context_merge'), delete: t('room.delete'),
     };
-    return this.presentation.render({ token: owner, hp: 'room-context-menu', anchor: menuPoint(owner.x, owner.y),
+    return this.presentation.render({ token: owner, hp: 'room-context-menu', targetId: owner.id, anchor: menuPoint(owner.x, owner.y),
       label: this.host._spaceModel()?.rooms.find(room => room.id === owner.id)?.name || t('room.default_name'),
       returnFocus: this.host.renderRoot.querySelector('[data-hp="editor-close"]'),
       current: () => this.menu === owner && this.current(owner), close: () => this.close(), outside: this.outside,
-      items: (['settings', 'resize', 'split', 'merge', 'delete'] as const).map(command => ({
+      items: [...(['settings', 'resize', 'split', 'merge', 'delete'] as const).map(command => ({
         key: command, label: labels[command], action: `room-${command}`, invoke: () => this.command(owner, command),
-      })),
+      })), ...owner.extra],
     });
   }
 }
