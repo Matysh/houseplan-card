@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 49837,
-  "nextTicket": 1148,
+  "revision": 49838,
+  "nextTicket": 1149,
   "nextFence": 1148,
   "tasks": {
     "934": {
@@ -8281,6 +8281,20 @@
         "docs/release-ledger/v2.1.3/1901.json",
         "src/decor-hit-index.ts"
       ]
+    },
+    "1902": {
+      "issue": 1902,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1902-device-copy-active-menu-fixture",
+      "materialSha": "83724b7b5b82eab40f3eb530969e34dfaf381b17",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1148,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797889617209,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -9228,7 +9242,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1902
+  ],
   "active": {
     "issue": 1901,
     "worker": "github-coordinator",
@@ -9310,6 +9326,19 @@
         "materialSha": "61686623eaeaa06ea4d69517d72dc5902a8c4600",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:38b98adc-c14f-4bfd-b810-39db4f859a22": {
+      "digest": "6d33802bca07377eb034ca45e7db82255b057ebd88c9801a92d10ac8e9fb8188",
+      "issue": 1902,
+      "message": {
+        "kind": "queued",
+        "issue": 1902,
+        "at": 1797889617209,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "83724b7b5b82eab40f3eb530969e34dfaf381b17"
       }
     }
   },
