@@ -18,6 +18,7 @@ import { planHostOf } from './ha-plan-host';
  * Stored points are normalised (render units / NORM_W), like the layout.
  */
 import { html, nothing, svg, type TemplateResult } from 'lit';
+import { unitInput } from './editors/form-kit';
 import { dialogPresence } from './dialog-presence';
 import { NORM_W } from './space-geometry';
 import { RENDER_UNITS_PER_CM } from './physical-coordinates';
@@ -61,6 +62,7 @@ export interface LedEditorHost {
   _curSpaceCfg: { walls?: unknown } | null | undefined;
   _space: string;
   _mode: string;
+  _tool?: string;
   _devices: DevItem[];
   _suppressClick: boolean;
   _markerDialog: { devId?: string } | null;
@@ -95,7 +97,8 @@ export interface LedEditorHost {
 
 /** The editor runtime methods the tool calls. */
 export interface LedEditorRuntime {
-  properties?: { select(kind: string, id: string, binding?: string): boolean };
+  stairs?: { select(id: string | null): void };
+  properties?: { wide?: boolean; select(kind: string, id: string, binding?: string): boolean };
   _visualCommand?<T>(command: () => Promise<T>): Promise<T>;
   deviceCopy?: { open(event: MouseEvent, device: DevItem): void };
   _svgPoint(ev: MouseEvent): number[];
@@ -176,6 +179,7 @@ export class LedStripEditor {
   chain: { points: Pt[]; convert: string | null; space: string } | null = null;
   hover: Pt | null = null;
   stopped = false;
+  nodeIndex = 0;
   sel: string | null = null;
   picker: string | null = null;
   /** A strip waiting for "New device…" (bound in that dialog's write). */
@@ -319,13 +323,14 @@ export class LedStripEditor {
   }
 
   select(id: string | null): void {
+    if (this.sel !== id) this.nodeIndex = 0;
     this.sel = id;
     this.host.requestUpdate();
   }
 
   /** A clean click on the free background drops the selection (ТЗ §4 п.8). */
   backgroundClick(ev: MouseEvent): void {
-    if (!this.sel || this.tool || this.host._suppressClick || this.host._mode !== 'devices') return;
+    if (!this.sel || this.tool || this.host._suppressClick || (this.host._mode !== 'devices' && this.host._mode !== 'plan')) return;
     const path = (ev.composedPath?.() || []) as Element[];
     // Only the plan itself is background: not the tray, a dialog, a strip or a handle.
     if (!path.some((node) => node?.classList?.contains?.('zoomwrap'))
@@ -666,14 +671,17 @@ export class LedStripEditor {
         pointer-events="none"></path>` : nothing}
       ${this.tool ? nothing : strips.map((strip) => svg`<path class="led-select-hit" data-led-select="${strip.id}"
         data-hp=${strip.marker ? 'led-device-select' : nothing} data-id=${strip.marker || nothing}
-        d="${geometry(strip)}" fill="none" stroke="transparent" stroke-width="${(2 * HIT_PX) / per}"
+        d="${geometry(strip)}" fill="none" stroke="transparent" stroke-width="${(this.host._mode === 'plan' ? 16 : 2 * HIT_PX) / per}"
         stroke-linecap="round" stroke-linejoin="round" pointer-events="stroke" style="cursor:pointer"
         @pointerdown=${(e: PointerEvent) => {
           // The context-menu press belongs to the LED, never to scene pan.
           if (e.button === 2) e.stopPropagation();
         }} @click=${(e: MouseEvent) => {
           e.stopPropagation();
-          if (!this.host._suppressClick && this.rt.properties?.select('led', strip.id, strip.marker ?? '') !== false) this.select(strip.id);
+          if (!this.host._suppressClick && this.rt.properties?.select('led', strip.id, strip.marker ?? '') !== false) {
+            if (this.host._mode === 'plan') this.rt.stairs?.select(null);
+            this.select(strip.id);
+          }
         }} @contextmenu=${(e: MouseEvent) => {
           const device = this.device(strip.marker);
           if (device) this.host._editorRuntime?.deviceCopy?.open(e, device);
@@ -692,7 +700,9 @@ export class LedStripEditor {
     const points = this.drag?.id === strip.id ? this.drag.points : strip.points.map(scaleIn);
     const count = isClosedStrip(points) ? points.length - 1 : points.length;
     return svg`${points.slice(0, count).map((p, index) => svg`<circle class="led-handle"
-      data-led-handle="${index}" cx="${p[0]}" cy="${p[1]}" r="${HANDLE_PX / per}" fill="white"
+      data-led-handle="${index}" cx="${p[0]}" cy="${p[1]}" r="${(index === this.nodeIndex ? HANDLE_PX + 2 : HANDLE_PX) / per}"
+      fill=${index === this.nodeIndex ? 'var(--primary-color, #03a9f4)' : strip.heights_cm?.[index] != null ? '#ffe4ad' : 'white'}
+      @click=${(e:MouseEvent)=>e.stopPropagation()}
       stroke="var(--primary-color, #03a9f4)" stroke-width="${2 / per}" style="cursor:grab;touch-action:none"
       @pointerdown=${(e: PointerEvent) => this.handleDown(e, strip, index)}
       @pointermove=${(e: PointerEvent) => this.handleMove(e)}
@@ -705,6 +715,8 @@ export class LedStripEditor {
     if (e.button !== 0 || this.busy) return;
     e.stopPropagation();
     (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
+    this.nodeIndex = index;
+    this.host.requestUpdate();
     this.drag = { id: strip.id, index, pointerId: e.pointerId, points: strip.points.map(scaleIn), moved: false };
   }
 
@@ -748,8 +760,27 @@ export class LedStripEditor {
     if (!dialog) this.pendingBind = null;
     else if (this.sel && !this.pendingBind && dialog.devId !== stripsOf(this.host._serverCfg, this.host._space)
       .find((item) => item.id === this.sel)?.marker) this.sel = null;
-    if (this.host._mode !== 'devices') return nothing;
-    return html`${this.tool ? html`<div class="led-capture" data-hp-led-capture="1"
+    if (this.host._mode !== 'devices' && !(this.host._mode === 'plan' && this.host._tool === 'select')) return nothing;
+    const selected = !this.tool && !this.rt.properties?.wide && this.sel
+      ? stripsOf(this.host._serverCfg,this.host._space).find(s=>s.id===this.sel) : null;
+    const i = this.nodeIndex;
+    const max = markerHeightLimitCm(true, this.host._curSpaceCfg as Strips);
+    const common = selected && this.device(selected.marker)?.marker?.height_cm;
+    return html`${selected ? html`<div class="led-node-height" style="position:absolute;z-index:5;right:12px;top:12px;display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--divider-color);border-radius:var(--ha-card-border-radius,12px);background:var(--card-background-color);box-shadow:0 2px 8px #0002" @pointerdown=${(e:Event)=>e.stopPropagation()} @click=${(e:Event)=>e.stopPropagation()}>
+      <label for="led-small-height">Узел ${i+1} · Высота</label>
+      <span style="display:block;width:94px" @keydown=${(e:KeyboardEvent)=>{if(e.key==='Enter')(e.target as HTMLInputElement).blur()}}
+        @change=${(e:Event)=>{
+          const input=e.target as HTMLInputElement;
+          if(input.validity.badInput) return;
+          const value=input.value===''?null:Math.min(max,Number(input.value));
+          void this.write(this.t('led.history_shape'),this.host._space,selected.id,strip=>{
+            if(!strip)return null;
+            const heights_cm=strip.points.map((_,j)=>i===j?value:strip.heights_cm?.[j]??null);
+            if(i===0 && isClosedStrip(strip.points.map(scaleIn))) heights_cm[heights_cm.length-1]=value;
+            return {...strip,heights_cm};
+          });
+        }}>${unitInput({id:'led-small-height',value:String(selected.heights_cm?.[i]??''),unit:'см',max,step:'any',placeholder:String(common??+max.toFixed(2)),onInput:()=>{}})}</span>
+    </div>` : nothing}${this.tool ? html`<div class="led-capture" data-hp-led-capture="1"
       style="position:absolute;inset:0;z-index:4;cursor:crosshair;touch-action:none"
       @pointerdown=${(e: PointerEvent) => this.onDown(e)}
       @pointermove=${(e: PointerEvent) => this.onMove(e)}

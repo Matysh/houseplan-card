@@ -1,0 +1,549 @@
+{
+  "config": {
+    "model_version": 11,
+    "spaces": [
+      {
+        "id": "lab_steps",
+        "title": "Лестница",
+        "plan_url": null,
+        "view_box": [
+          0,
+          0,
+          3,
+          2
+        ],
+        "coordinate_version": 1,
+        "cell_cm": 1,
+        "plan_aspect": null,
+        "settings": {
+          "show_borders": true,
+          "show_names": false,
+          "room_color": "#717171",
+          "room_opacity": 0.52,
+          "fill_mode": "custom",
+          "temp_min": 24,
+          "temp_max": 26,
+          "label_temp": true,
+          "label_hum": true,
+          "label_lqi": true,
+          "label_light": true,
+          "bg_color": "#ededed",
+          "bg_mode": "daynight",
+          "glow_enabled": true,
+          "custom_fill": {
+            "c": "#637285",
+            "a": 1
+          },
+          "card_name_scale": 1,
+          "card_label_scale": 1,
+          "label_co2": true,
+          "name_color": {
+            "c": "#f2f2f2",
+            "a": 1
+          },
+          "wall_fill": {
+            "c": "#303030",
+            "a": 0.63
+          },
+          "opening_accent_3d": {
+            "c": "#6f4112",
+            "a": 0.6
+          },
+          "transparent_walls_3d": false,
+          "wall_section_height_cm": 140
+        },
+        "rooms": [
+          {
+            "id": "steps_room",
+            "name": "Лестничный холл",
+            "poly": [
+              [
+                0.20833333333333334,
+                0.20833333333333334
+              ],
+              [
+                2.7083333333333335,
+                0.20833333333333334
+              ],
+              [
+                2.7083333333333335,
+                1.6666666666666667
+              ],
+              [
+                0.20833333333333334,
+                1.6666666666666667
+              ]
+            ],
+            "wall_ids": [
+              "step_edge_0",
+              "step_edge_1",
+              "step_edge_2",
+              "step_edge_3"
+            ]
+          }
+        ],
+        "walls": [
+          {
+            "a": [
+              0.20833333333333334,
+              0.20833333333333334
+            ],
+            "b": [
+              2.7083333333333335,
+              0.20833333333333334
+            ],
+            "cm": 12,
+            "key": "1.458333,0.208333@0.0000"
+          },
+          {
+            "a": [
+              2.7083333333333335,
+              0.20833333333333334
+            ],
+            "b": [
+              2.7083333333333335,
+              1.6666666666666667
+            ],
+            "cm": 12,
+            "key": "2.708333,0.937500@1.5706"
+          },
+          {
+            "a": [
+              2.7083333333333335,
+              1.6666666666666667
+            ],
+            "b": [
+              0.20833333333333334,
+              1.6666666666666667
+            ],
+            "cm": 0,
+            "key": "1.458333,1.666667@0.0000"
+          },
+          {
+            "a": [
+              0.20833333333333334,
+              1.6666666666666667
+            ],
+            "b": [
+              0.20833333333333334,
+              0.20833333333333334
+            ],
+            "cm": 12,
+            "key": "0.208333,0.937500@1.5706"
+          }
+        ],
+        "wall_segments": [
+          {
+            "id": "step_edge_0",
+            "a": [
+              0.20833333333333334,
+              0.20833333333333334
+            ],
+            "b": [
+              2.7083333333333335,
+              0.20833333333333334
+            ],
+            "cm": 12,
+            "height_cm": 18
+          },
+          {
+            "id": "step_edge_1",
+            "a": [
+              2.7083333333333335,
+              0.20833333333333334
+            ],
+            "b": [
+              2.7083333333333335,
+              1.6666666666666667
+            ],
+            "cm": 12,
+            "height_cm": 18
+          },
+          {
+            "id": "step_edge_2",
+            "a": [
+              2.7083333333333335,
+              1.6666666666666667
+            ],
+            "b": [
+              0.20833333333333334,
+              1.6666666666666667
+            ],
+            "cm": 0,
+            "height_cm": 18
+          },
+          {
+            "id": "step_edge_3",
+            "a": [
+              0.20833333333333334,
+              1.6666666666666667
+            ],
+            "b": [
+              0.20833333333333334,
+              0.20833333333333334
+            ],
+            "cm": 12,
+            "height_cm": 18
+          }
+        ],
+        "plan_graph": {
+          "version": 1,
+          "nodes": [
+            {
+              "id": "step_node_0",
+              "p": [
+                "l",
+                "50",
+                "50"
+              ]
+            },
+            {
+              "id": "step_node_1",
+              "p": [
+                "l",
+                "650",
+                "50"
+              ]
+            },
+            {
+              "id": "step_node_2",
+              "p": [
+                "l",
+                "650",
+                "400"
+              ]
+            },
+            {
+              "id": "step_node_3",
+              "p": [
+                "l",
+                "50",
+                "400"
+              ]
+            }
+          ],
+          "edges": [
+            {
+              "kind": "wall",
+              "id": "step_edge_0",
+              "from": "step_node_0",
+              "to": "step_node_1",
+              "cm": 12,
+              "props": {
+                "height_cm": 18
+              }
+            },
+            {
+              "kind": "wall",
+              "id": "step_edge_1",
+              "from": "step_node_1",
+              "to": "step_node_2",
+              "cm": 12,
+              "props": {
+                "height_cm": 18
+              }
+            },
+            {
+              "kind": "wall",
+              "id": "step_edge_2",
+              "from": "step_node_2",
+              "to": "step_node_3",
+              "cm": 0,
+              "props": {
+                "height_cm": 18
+              }
+            },
+            {
+              "kind": "wall",
+              "id": "step_edge_3",
+              "from": "step_node_3",
+              "to": "step_node_0",
+              "cm": 12,
+              "props": {
+                "height_cm": 18
+              }
+            }
+          ],
+          "rooms": [
+            {
+              "room": "steps_room",
+              "edges": [
+                {
+                  "id": "step_edge_0",
+                  "kind": "wall",
+                  "reverse": false
+                },
+                {
+                  "id": "step_edge_1",
+                  "kind": "wall",
+                  "reverse": false
+                },
+                {
+                  "id": "step_edge_2",
+                  "kind": "wall",
+                  "reverse": false
+                },
+                {
+                  "id": "step_edge_3",
+                  "kind": "wall",
+                  "reverse": false
+                }
+              ]
+            }
+          ],
+          "dependencies": []
+        },
+        "stairs": [
+          {
+            "id": "step_flight",
+            "kind": "straight",
+            "x": 1.4583333333333333,
+            "y": 1,
+            "length": 1.5,
+            "width": 0.5416666666666666,
+            "angle": 0,
+            "direction": "backward",
+            "height_cm": 210,
+            "opening_cm": 300,
+            "railing": "right",
+            "color": "#223043",
+            "opacity": 1,
+            "fill_color": "#a9bacc",
+            "fill_opacity": 0.22,
+            "target_space_id": null
+          }
+        ],
+        "led_strips": [
+          {
+            "id": "step_strip",
+            "marker": "lab_step_light",
+            "active": true,
+            "points": [
+              [
+                0.7083333333333334,
+                0.8125
+              ],
+              [
+                1.0833333333333333,
+                0.8125
+              ],
+              [
+                1.4583333333333333,
+                0.8125
+              ],
+              [
+                1.8333333333333333,
+                0.8125
+              ]
+            ],
+            "heights_cm": [
+              80,
+              null,
+              -25,
+              -77.5
+            ]
+          }
+        ]
+      }
+    ],
+    "settings": {
+      "exclude_integrations": [
+        "hacs",
+        "sun",
+        "backup",
+        "hassio",
+        "met",
+        "telegram_bot",
+        "mobile_app",
+        "systemmonitor",
+        "better_thermostat",
+        "adaptive_lighting",
+        "yandex_pogoda",
+        "upnp_serial_number"
+      ],
+      "group_lights": true,
+      "fill_colors": {
+        "light_on": {
+          "c": "#ffd45c",
+          "a": 0.3
+        },
+        "light_off": {
+          "c": "#383838",
+          "a": 0.75
+        },
+        "light_none": {
+          "c": "#383838",
+          "a": 0.2
+        },
+        "temp_cold": {
+          "c": "#4fc3f7",
+          "a": 0.18
+        },
+        "temp_ok": {
+          "c": "#66d17a",
+          "a": 0.18
+        },
+        "temp_hot": {
+          "c": "#ffd45c",
+          "a": 0.18
+        },
+        "lqi_low": {
+          "c": "#f25a4a",
+          "a": 0.18
+        },
+        "lqi_high": {
+          "c": "#4bd28f",
+          "a": 0.18
+        },
+        "glow_light": {
+          "c": "#ffd9a0",
+          "a": 0.85
+        },
+        "wall_fill": {
+          "c": "#303030",
+          "a": 1
+        }
+      },
+      "filter_seeded": true,
+      "north_deg": 198,
+      "sun_rays": true,
+      "bg_color": "#610000",
+      "bg_mode": "daynight",
+      "decor_default_style": {
+        "color": "#434343",
+        "opacity": 1,
+        "width_cm": 2,
+        "fill": false,
+        "fill_color": "#ffae2c",
+        "fill_opacity": 0.25
+      },
+      "radar": {
+        "version": 1
+      },
+      "sun_ray_origin": "outer",
+      "moon": true,
+      "show_device_battery": "low",
+      "center_summary": true,
+      "zigbee_topology": {
+        "enabled": true,
+        "z2m_base_topics": []
+      },
+      "real_3d": true,
+      "volumetric_view": true
+    },
+    "markers": [
+      {
+        "id": "lab_step_light",
+        "vacuum": null,
+        "binding": "entity:light.lab_step_light",
+        "name": "Подсветка лестницы",
+        "icon": null,
+        "display": null,
+        "ripple_color": null,
+        "ripple_size": null,
+        "size": null,
+        "angle": null,
+        "tap_action": "toggle",
+        "tap_target": null,
+        "tap_confirm": null,
+        "controls": null,
+        "is_light": true,
+        "value_badge": null,
+        "use_climate_temp": null,
+        "glow_radius_cm": 130,
+        "model": null,
+        "hidden": false,
+        "space": "lab_steps",
+        "area": null,
+        "room_id": "steps_room",
+        "height_cm": 27.5
+      }
+    ]
+  },
+  "layout": {
+    "rl_steps_room": {
+      "s": "lab_steps",
+      "x": 1.4583333333333333,
+      "y": 1.45
+    },
+    "lab_step_light": {
+      "s": "lab_steps",
+      "x": 1.2708333333333333,
+      "y": 0.8125
+    }
+  },
+  "states": {
+    "light.lab_step_light": {
+      "entity_id": "light.lab_step_light",
+      "state": "on",
+      "attributes": {
+        "friendly_name": "Подсветка лестницы",
+        "supported_color_modes": [
+          "rgb"
+        ],
+        "color_mode": "rgb",
+        "rgb_color": [
+          255,
+          190,
+          88
+        ],
+        "brightness": 255,
+        "supported_features": 0
+      },
+      "last_changed": "2026-01-01T12:00:00Z",
+      "last_updated": "2026-01-01T12:00:00Z"
+    }
+  },
+  "devices": {},
+  "entities": {
+    "light.lab_step_light": {
+      "entity_id": "light.lab_step_light",
+      "name": "Подсветка лестницы",
+      "uses_device_name": false,
+      "original_name": "Подсветка лестницы",
+      "icon": null,
+      "area_id": null,
+      "disabled_by": null,
+      "hidden_by": null,
+      "enabled": true,
+      "hidden": false,
+      "device_class": null,
+      "original_device_class": null,
+      "device_id": null,
+      "area": null,
+      "floor": "1-й этаж",
+      "original_icon": null,
+      "entity_category": null,
+      "platform": "demo",
+      "config_entry_id": "lab_demo_entry",
+      "unique_id": "lab_step_light"
+    }
+  },
+  "areas": {},
+  "floors": {},
+  "virtualLightsOff": [],
+  "integrations": [
+    {
+      "entry_id": "lab_demo_entry",
+      "domain": "demo",
+      "title": "Демонстрационные устройства"
+    }
+  ],
+  "manifests": [
+    {
+      "domain": "demo",
+      "name": "Демонстрационные устройства"
+    }
+  ],
+  "assets": [],
+  "hostConfig": {
+    "latitude": 52,
+    "longitude": 13,
+    "time_zone": "Europe/Moscow",
+    "unit_system": {
+      "temperature": "°C",
+      "length": "km",
+      "mass": "kg"
+    }
+  }
+}

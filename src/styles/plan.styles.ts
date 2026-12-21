@@ -62,6 +62,8 @@ export const planStyles = css`
     .stage.mode-decor {
       background: #ffffff;
     }
+    .stage.mode-view[data-ribbon-hover] .iso-scene-surface,
+    .stage.mode-view[data-ribbon-hover] .iso-scene-surface * { cursor: pointer; }
     .stage.mode-plan.markup.tool-select { cursor: default; }
     .stage.mode-plan.markup.tool-select[data-plan-select-hit] { cursor: pointer; }
     .stage {

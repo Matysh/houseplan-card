@@ -34,6 +34,7 @@ interface StairCommon {
   target_space_id?: string | null;
   /** Height of the upper tread in 3D; absent follows the space's wall cut. */
   height_cm?: number;
+  opening_cm?: number;
   color?: string;
   opacity?: number;
   fill_color?: string;
@@ -245,6 +246,14 @@ export function stairRailPlan(stair:Stair,scale=NORM_W):string[] {
     return 'M '+pts.map(p=>p.join(' ')).join(' L ');
   });
 }
+export function stairCut(stair: Stair) {
+  const full = stair.kind === 'straight' ? planLengthToCm(stair.length) : 0;
+  const min = full / Math.max(1, stairIntervalCount(full));
+  const length = stair.kind === 'straight' && stair.direction === 'backward'
+    ? Math.max(min, Math.min(full, stair.opening_cm ?? full)) : full;
+  return {full, min, length, ratio: full ? length / full : 1};
+}
+
 export function stairOutline(stair: Stair, scale = NORM_W, circleSegments = 64): number[][] {
   if (stair.kind === 'straight') {
     const halfLength = stair.length * scale / 2;

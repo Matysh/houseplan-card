@@ -10,7 +10,8 @@ import type { DecorShape } from '../decor/types';
 import { decorStyleOf } from '../decor/geometry';
 import { decorSelectionMembers, homogeneousDecorKind } from '../decor/selection';
 import { decorGroupColorState } from '../decor/group-edit';
-import { STAIR_FINISHES, stairVisualStyle, type Stair, type StairVisualStyle } from '../../stairs';
+import { markerHeightLimitCm } from '../../marker-height';
+import { stairCut, STAIR_FINISHES, stairVisualStyle, type Stair, type StairVisualStyle } from '../../stairs';
 import type { PropertiesIdentity } from './controller';
 import type { PropertiesField, PropertiesGroup, PropertiesSurface, PropertiesAction } from './surface';
 import type { PropertiesString } from './strings';
@@ -81,6 +82,7 @@ export function resolvePropertiesTarget(
 }
 
 export interface PropertiesCatalogContext {
+  nodeIndex?: number;
   space: PropertiesSpace;
   t(key: PropertiesString, vars?: Record<string, string | number>): string;
   position(device: DevItem): { x: number; y: number };
@@ -240,6 +242,12 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
       features.push({key:'stair_height', label:down ? 'stair_depth' : 'stair_height', value:stair.height_cm ?? null, unit:'cm',
         min:1, max:10000, reason:down ? 'stair_depth_hint' : 'stair_height_hint',
         placeholder:isoDisplayWallHeight(space as Parameters<typeof isoDisplayWallHeight>[0]) / isoDisplayWallHeight() * 140, wide:true});
+      if (stair.kind === 'straight' && down) {
+        const {full,min,length} = stairCut(stair);
+        features.push({key:'stair_cut', label:'stair_cut', unit:'cm', min, max:full, wide:true,
+          value:stair.opening_cm == null ? null : +length.toFixed(3), placeholder:+full.toFixed(3), reason:'stair_cut_hint'});
+        featureHint = 'stair_cut_hint';
+      }
     } else if (target.kind === 'device') {
       kind = 'device'; title = target.value.name;
       const pos = context.position(target.value);
@@ -379,6 +387,20 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
       field.mode = 'readonly'; field.reason = 'opening_features_unavailable';
     }
     for (const item of actions) item.disabled = 'opening_features_unavailable';
+  }
+  if (target?.kind === 'led') {
+    const {points,heights_cm} = target.value;
+    const closed = points.length >= 4 && points[0].every((v,i)=>v===points[points.length-1][i]);
+    const nodes = closed ? points.slice(0,-1) : points;
+    const index = Math.min(context.nodeIndex ?? 0,nodes.length-1);
+    const max = markerHeightLimitCm(true,space);
+    const common = target.device?.marker?.height_cm;
+    groups.unshift({key:'led-node',icon:'geometry',hint:'led_node_hint',fields:[
+      {key:'led_node',label:'led_node',control:nodes.length<=5?'choices':'select',wide:true,value:String(index),
+        options:nodes.map((_,i)=>({value:String(i),label:nodes.length<=5 ? String(i+1) : t('led_node_number',{n:i+1})}))},
+      {key:'led_height_'+index,label:'led_node_height',unit:'cm',max,wide:true,
+        value:heights_cm?.[index]??null,placeholder:common!=null && common<=max ? common : +max.toFixed(2)}
+    ]});
   }
   const owners = target?.kind === 'contour' ? propertiesContourRooms(target.value, space.rooms ?? []) : [];
   const meta = !target ? '' : target.kind === 'partition' ? t('wall_meta', {space:space.title})

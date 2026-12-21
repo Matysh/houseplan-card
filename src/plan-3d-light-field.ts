@@ -18,7 +18,7 @@ export interface PlanLightFieldSource {
   /** One point for a lamp; a continuous polyline for an LED strip. */
   points: readonly (readonly number[])[];
   /** Emission height in world units; absent for ordinary Glow. */
-  ribbon?: { height: number; automatic: boolean };
+  ribbon?: { levels?: number[]; height: number; automatic: boolean };
   visible: readonly string[];
   /** Bare transport. LED fan paths already represent transport. */
   wallVisible?: readonly string[];
@@ -39,6 +39,7 @@ export interface LightSurface {
 }
 
 export interface Plan3dLight {
+  levels?: number[];
   lowWalls?: readonly LowLightWall[];
   id?: string;
   /** A model replaces the marker with its luminous parts, never its mount.
@@ -195,6 +196,7 @@ const LIGHT_GLSL = `
   uniform float uHpCentimeter;
   uniform float uHpMeter;
   uniform float uHpNormalOffset;
+  uniform bool uHpStripOcclusion;
   uniform float uHpSideShade;
   uniform bool uHpFloorPaint;
   uniform bool uHpGlassReceiver;
@@ -309,6 +311,64 @@ const LIGHT_GLSL = `
     }
     return false;
   }
+  #if defined(HP_EXTENDED_EMITTERS) && !defined(HP_MODEL_PBR) && !defined(HP_ARCHITECTURAL_RECEIVER)
+  // Ordinary faces see an extended strip, even when its nearest point
+  // passes behind the face. Integrate the positive incidence over each
+  // segment, weighted by 1/(distance^2 + sourceSize^2). The denominator
+  // makes the result independent of subdivisions and keeps one falloff.
+  vec2 hpStripIncidence(vec3 a, vec3 b, vec3 N, float size2) {
+    vec3 span = b - a;
+    float len = length(span);
+    if (len < .000001) return vec2(0.0);
+    vec3 axis = span / len;
+    float lo = dot(a, axis), hi = lo + len;
+    vec3 offset = a - axis * lo;
+    float h2 = dot(offset, offset) + size2;
+    float h = sqrt(h2);
+    float weight = atan(h * len, h2 + lo * hi) / h;
+    float na = dot(N, a), nb = dot(N, b);
+    if (max(na,nb) <= 0.0) return vec2(0.0,weight);
+    // Clip only the part behind the receiver's tangent plane.
+    if (na < 0.0) lo = mix(lo,hi,na/(na-nb));
+    else if (nb < 0.0) hi = mix(lo,hi,na/(na-nb));
+    vec2 ends = vec2(lo,hi);
+    vec2 inv = inversesqrt(h2 + ends * ends);
+    float integral = dot(N,offset) * (hi * inv.y - lo * inv.x) / h2
+                   + dot(N,axis) * (inv.x - inv.y);
+    return vec2(clamp(integral,0.0,weight),weight);
+  }
+  #endif
+  #if defined(HP_PHYSICAL_SHADOWS) && defined(HP_EXTENDED_EMITTERS)
+  // Each stratum owns equal emitter length. Integrate its geometric visibility
+  // with the same softened distance weighting as the continuous line. Keep
+  // one power curve for the entire strip, including around bends.
+  vec4 hpStripLight(vec4 meta, vec3 N, float size2, bool softFace,
+                    vec2 walls, vec4 portals, out float fraction) {
+    vec3 receiver=vHpWorld+N*uHpShadowBias;
+    float total=0.0, possible=0.0, lit=0.0;
+    vec3 direction=vec3(0.0);
+    for (int j=0;j<int(meta.w);j++) {
+      int row=int(meta.z)+2*j;
+      vec4 origin=hpShadowData(row);
+      vec3 delta=origin.xyz-vHpWorld;
+      float weight=1.0/(dot(delta,delta)+size2);
+      total+=weight;
+      float front=dot(N,delta);
+      if (front < (softFace ? -uHpNormalOffset : 0.0)) continue;
+      float cosine=sqrt((front*front+(softFace?size2:0.0))*weight);
+      float contribution=weight*cosine;
+      possible+=contribution;
+      if (hpLowWallBlocks(origin.xyz,vHpWorld,walls) ||
+          hpOpeningBlocks(origin.xz,vHpWorld.xz,origin.y,vHpWorld.y,portals)) continue;
+      vec2 depthAB=vec2(origin.w,hpShadowData(row+1).x);
+      float unblocked=uHpStripOcclusion ? hpStripTap(int(meta.x)+54*j,receiver-origin.xyz,N,depthAB) : 1.0;
+      lit+=contribution*unblocked;
+      direction+=delta*(weight*sqrt(weight)*unblocked);
+    }
+    fraction=possible>0.0 ? lit/possible : 0.0;
+    return vec4(direction,total>0.0 ? lit/total : 0.0);
+  }
+  #endif
   vec2 hpArtificialMaskUv(vec2 position, vec2 probe, vec3 N, vec4 bounds, bool wall, bool ribbon) {
     vec2 samplePoint = probe;
     if (wall) {
@@ -379,6 +439,7 @@ const LIGHT_GLSL = `
       vec2 next = hpData(start).xy;
       vec3 emitter = vec3(next.x, optical.y, next.y);
       vec3 delta;
+      bool stripDepth = false;
       int shadowPart = 0;
       vec3 shadowOrigin = emitter;
       float fall = 1.0, incidence = 1.0, solarSoftness = 0.0;
@@ -412,6 +473,8 @@ const LIGHT_GLSL = `
         delta = direction;
         incidence = uHpGlassReceiver ? abs(dot(N,direction)) : max(dot(N,direction),0.0);
       } else {
+        float a2=.0625*uHpMeter*uHpMeter;
+        vec2 stripResponse = vec2(0.0);
         #ifdef HP_EXTENDED_EMITTERS
         if (sun.w > 0.0) {
           // A compound emitter contributes once, from the closest luminous
@@ -429,31 +492,62 @@ const LIGHT_GLSL = `
             }
           }
         } else if (count > 1) {
-          // All segments of an LED strip share one elevation.
-          float best = dot(next-position,next-position);
+          vec3 prev = hpData(start).xzy;
+          emitter = prev;
+          float best = dot(prev-vHpWorld,prev-vHpWorld);
           for (int segment=1;segment<count;segment++) {
-            vec2 a=next; next=hpData(start+segment).xy;
-            vec2 ab=next-a;
-            float t=clamp(dot(position-a,ab)/max(dot(ab,ab),.000001),0.0,1.0);
-            vec2 point=a+t*ab; float dd=dot(point-position,point-position);
-            if (dd<best) { best=dd; emitter.xz=point; }
+            vec3 b=hpData(start+segment).xzy;
+            #if !defined(HP_MODEL_PBR) && !defined(HP_ARCHITECTURAL_RECEIVER)
+              if (ribbon && !floorReceiver)
+                stripResponse += hpStripIncidence(prev-vHpWorld,b-vHpWorld,N,a2);
+            #endif
+            vec3 ab=b-prev;
+            float t=clamp(dot(vHpWorld-prev,ab)/max(dot(ab,ab),.000001),0.0,1.0);
+            vec3 point=prev+t*ab; float dd=dot(point-vHpWorld,point-vHpWorld);
+            if (dd<best) { best=dd; emitter=point; }
+            prev=b;
           }
         }
         #endif
         delta=emitter-vHpWorld;
-        if (wall && dot(N.xz,delta.xz)<(ribbon ? -uHpNormalOffset : .00001)) continue;
+        #if defined(HP_PHYSICAL_SHADOWS) && defined(HP_EXTENDED_EMITTERS)
+          if (ribbon && uHpShadowsReady) {
+            vec4 meta=hpShadowData(i);
+            stripDepth=meta.w>0.0;
+          }
+        #endif
+        if (!stripDepth && wall && stripResponse.y == 0.0 && dot(N.xz,delta.xz)<(ribbon ? -uHpNormalOffset : .00001)) continue;
         // A 25 cm effective source softens the inverse square singularity.
-        // Keep the true emitter for every obstruction and shadow test.
+        // Use the nearest point once for falloff, even with multiple shadow origins.
         float d2=dot(delta,delta);
-        float a2=.0625*uHpMeter*uHpMeter;
         fall=optical.x/(d2+a2);
+        #if defined(HP_PHYSICAL_SHADOWS) && defined(HP_EXTENDED_EMITTERS)
+        if (stripDepth) {
+          float fraction;
+          bool softFace=floorReceiver;
+          #ifdef HP_ARCHITECTURAL_RECEIVER
+            softFace=softFace || wall;
+          #endif
+          vec4 response=hpStripLight(hpShadowData(i),N,a2,softFace,maskData.zw,hpData(index+5),fraction);
+          if (fraction<=0.0) continue;
+          #ifdef HP_MODEL_PBR
+            visible*=fraction;
+            delta=response.xyz/max(length(response.xyz),1.e-24);
+          #else
+            incidence=stripResponse.y>0.0 ? fraction*stripResponse.x/stripResponse.y : response.w;
+          #endif
+        }
+        #endif
         #ifndef HP_MODEL_PBR
           // At grazing incidence a finite source still subtends an angle.
           // Coplanar masonry tops, including door heads, must remain dark.
           float front=max(dot(N,delta),0.0);
-          incidence=floorReceiver || (wall && ribbon)
-            ? sqrt((front*front+a2)/(d2+a2))
-            : front*inversesqrt(max(d2,1.e-12));
+          if (!stripDepth) {
+            if (stripResponse.y > 0.0) incidence = stripResponse.x / stripResponse.y;
+            else incidence=floorReceiver || (wall && ribbon)
+              ? sqrt((front*front+a2)/(d2+a2))
+              : front*inversesqrt(max(d2,1.e-12));
+          }
         #endif
       }
       // Avoid a power-dependent cutoff. Even weak lights can add up.
@@ -467,7 +561,7 @@ const LIGHT_GLSL = `
       #else
         if (solar ? incidence*visible < .001 : incidence <= 0.0) continue;
       #endif
-      if (!solar) {
+      if (!solar && !stripDepth) {
         // A finite wall or aperture can block even a point light:
         // the depth filter alone cannot resolve every grazing ray.
         if (hpLowWallBlocks(emitter,vHpWorld,maskData.zw)) continue;
@@ -476,7 +570,7 @@ const LIGHT_GLSL = `
       // Both emitter kinds use the same geometry depth test and material
       // response. Blocking one source never darkens light from another.
       #ifdef HP_PHYSICAL_SHADOWS
-        visible *= hpPhysicalVisibility(i,shadowPart,vHpWorld,N,shadowOrigin,solarSoftness,receiverPixel,solarFloorY);
+        if (!stripDepth) visible *= hpPhysicalVisibility(i,shadowPart,vHpWorld,N,shadowOrigin,solarSoftness,receiverPixel,solarFloorY);
       #endif
       float energy = 1.20*pigment.a*visible*fall;
       #ifdef HP_MODEL_PBR
@@ -566,6 +660,8 @@ export class Plan3dLightField {
       uHpCentimeter: { value: 1 },
       uHpMeter: { value: 100 },
       uHpNormalOffset: { value: normalOffset },
+      // Local UI Lab A/B: hold light transport and geometry constant.
+      uHpStripOcclusion: { value: document.documentElement?.dataset?.labLedShadows !== 'off' },
     };
   }
 
@@ -628,8 +724,8 @@ export class Plan3dLightField {
     }
     const recipes = usable.map(({ points, surfaces, receivers, radius, visible, rule, floorClip, wallVisible, wallClip, sun }) =>
       JSON.stringify([points, surfaces, receivers, sun && radius, visible, rule, floorClip, wallVisible, wallClip, !!sun]));
-    const opticalKey = JSON.stringify(usable.map(({ color, height, radius, intensity, sun, ribbon, automaticRibbon, lowWalls }) =>
-      [color, height, radius, intensity, sun, ribbon, automaticRibbon, lowWalls]));
+    const opticalKey = JSON.stringify(usable.map(({ color, levels, height, radius, intensity, sun, ribbon, automaticRibbon, lowWalls }) =>
+      [color, levels, height, radius, intensity, sun, ribbon, automaticRibbon, lowWalls]));
     const sameMask = !this.maskFormatDirty && recipes.length === this.maskRecipes.length
       && recipes.every((recipe, i) => recipe === this.maskRecipes[i]);
     const openingChanged = openings !== this.openings;
@@ -728,7 +824,7 @@ export class Plan3dLightField {
             points.push(...axis, length2 ? 1 / length2 : 0);
           }
         }
-      } else for (const [x, y] of source.points) points.push(x, y, 0, 0);
+      } else source.points.forEach(([x,y],i)=>points.push(x,y,source.levels?.[i] ?? source.height,0));
       const firstHead = payloadBase + points.length / 4;
       const heads = sun ? [] : this.nearbyHeads[index];
       let lowest = Infinity;

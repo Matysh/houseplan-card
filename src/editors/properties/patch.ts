@@ -57,6 +57,17 @@ export function patchPropertiesTarget(
     else space.partitions = space.partitions?.map(setHeight);
     return true;
   }
+  if (target.kind === 'led' && field.startsWith('led_height_')) {
+    const index = Number(field.slice('led_height_'.length));
+    const {points,heights_cm} = target.value;
+    if (!points[index] || value !== undefined && !finite(value)) return false;
+    const heights = points.map((_,i)=>i === index ? (value as number | undefined) ?? null : heights_cm?.[i] ?? null);
+    if (index===0 && points.length>=4 && points[0].every((v,i)=>v===points[points.length-1][i])) heights[points.length-1]=heights[0];
+    const changed = {...target.value,heights_cm:heights};
+    if (heights.every(h=>h==null)) Reflect.deleteProperty(changed,'heights_cm');
+    space.led_strips = space.led_strips?.map(s=>s.id===changed.id ? changed : s);
+    return true;
+  }
   if (target.kind === 'device' || target.kind === 'led' || target.kind === 'contour') return false;
   if (target.kind === 'backdrop') {
     if (!finite(value) || (!geometries.has(field) && field !== 'opacity')) return false;
@@ -141,6 +152,11 @@ export function patchPropertiesTarget(
       patch = { ...stair };
       if (value === 'open') patch.undercut = true;
       else delete patch.undercut;
+    } else if (field === 'stair_cut' && stair.kind==='straight') {
+      patch = {...stair};
+      if (value === undefined) delete patch.opening_cm;
+      else if (finite(value)) patch.opening_cm = value;
+      else return false;
     } else if (field === 'stair_height') {
       if (value !== undefined && !sceneHeightContains(value, [1, 10000])) return false;
       patch = { ...stair };

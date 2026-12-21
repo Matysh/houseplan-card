@@ -1,1 +1,11 @@
-/* Local experiments in the houseplan-card shadow root. Empty by default. */
+/* #1838 — keep the compact control clear of the tool strip. */
+.led-node-height {
+  top: auto !important;
+  bottom: 16px;
+  color: var(--primary-text-color, #eee);
+  border-radius: 12px !important;
+}
+.led-node-height .hpf-unit {
+  box-sizing: border-box;
+  width: 100%;
+}

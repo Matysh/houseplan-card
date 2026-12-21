@@ -299,6 +299,9 @@ export class PropertiesEditor {
     const target = this.target();
     this.ratio = target?.kind === 'decor' && isImageBox(target.value) ? target.value.w / target.value.h : null;
     this.nativeSelection(identity); this.host.requestUpdate();
+    if (identity?.kind === 'led') void this.host.updateComplete.then(() => {
+      if (this.selected === identity) this.host.renderRoot.querySelector('.hp-prop-scroll')?.scrollTo(0, 0);
+    });
   }
   /** False consumes a dirty-field press. A delayed success selects, never replays a drag. */
   select(kind: string, objectId: string, binding?: string): boolean {
@@ -509,6 +512,7 @@ export class PropertiesEditor {
       }
     }
     return propertiesCatalog(target, {
+      nodeIndex: host._ledEditor?.nodeIndex,
       space: host._curSpaceCfg as PropertiesSpace, t: this.t,
       position: d => { const raw=host._livePos(d),p=host._deviceContacts?.position(d.id,raw)??raw; return { x: p.x / NORM_W, y: p.y / NORM_W }; },
       textBox: shape => host._dtBox?.id === shape.id ? { w: host._dtBox.w / NORM_W, h: host._dtBox.h / NORM_W } : { w: 0, h: 0 },
@@ -544,6 +548,10 @@ export class PropertiesEditor {
     if (field.control === 'select' || field.control === 'choices') return field.options?.some(o => o.value === raw)
       ? { ok: true, value: raw } : { ok: false, error: { key: 'geometry_error' } };
     const imperial = field.unit === 'cm' && this.host._imperial;
+    if (key.startsWith('led_height_') && !raw.trim()) return {ok:true, value:undefined};
+    if (key === 'stair_cut' && raw.trim() && Number.isFinite(Number(raw))) {
+      return {ok:true,value:Math.max(field.min!, Math.min(field.max!, Number(raw)*(imperial?2.54:1)))};
+    }
     if (field.placeholder !== undefined && field.min !== undefined && field.max !== undefined) {
       const height = sceneHeightInput(raw, imperial, [field.min, field.max]);
       if (height.ok) return { ok: true, value: height.value };
@@ -563,6 +571,11 @@ export class PropertiesEditor {
   }
   private edit(field: PropertiesField, raw: string, finish = false): void {
     if (!this.wide || this.variable || this.host._editorSecondaryDialogBlocked || field.mode) return;
+    if (field.key === 'led_node' && this.host._ledEditor) {
+      this.host._ledEditor.nodeIndex = Number(raw);
+      this.host.requestUpdate();
+      return;
+    }
     if (field.key === 'ratio') {
       if (!this.fields.draft) {
         this.ratioLocked = raw === 'true'; const target = this.target();

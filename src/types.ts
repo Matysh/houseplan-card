@@ -102,6 +102,7 @@ export interface SpaceModel {
 
 /** #780: one stored LED strip (normalised units), see led_strips.py. */
 export interface LedStripModel {
+  heights_cm?: (number | null)[];
   id: string;
   points: number[][];
   marker: string | null;

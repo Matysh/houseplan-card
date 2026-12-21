@@ -1,6 +1,10 @@
 import { installNetworkGuard, MAX_SESSION_BYTES, parseSession, saveBrowserSession, resetBrowserSession, serializeSession } from './session.mjs';
 
 installNetworkGuard(window);
+if (new URLSearchParams(location.search).get('ledShadows') === 'off') {
+  document.documentElement.dataset.labLedShadows = 'off';
+  document.title += ' · Без теней LED';
+}
 const notice = document.querySelector('#lab-notice');
 let noticeTimer;
 function notify(text) {
@@ -26,11 +30,43 @@ try {
   mock.setDarkMode(document.documentElement.dataset.theme !== 'light');
   await import('/assets/houseplan-panel.js');
   const panel = document.createElement('houseplan-panel');
+  panel.route = {prefix:'/HousePlan',path:''};
   panel.hass = mock.hass; panel.narrow = matchMedia('(max-width: 870px)').matches;
   document.querySelector('#product').replaceChildren(panel); mock.attach(panel);
   await panel.updateComplete;
   const card = panel.shadowRoot.querySelector('houseplan-card');
   window.__lab = { panel, card, mock, notify, safety: window.__labSafety };
+  const preview = new URLSearchParams(location.search).get('preview');
+  if (preview === '1838' || preview === '1839') {
+    const led = preview === '1838', mode = led ? 'devices' : 'plan';
+    let requested = false;
+    const start = performance.now();
+    const open = () => {
+      if (performance.now()-start>30000 || !card.isConnected) return;
+      if (card._loadOk && card._canEdit && !requested) {
+        requested = true;
+        if (card._space !== 'lab_steps') card._commitSpace('lab_steps');
+        card._setMode(mode,false);
+      }
+      if (card._mode === mode && card._editorRuntime?.properties && !card._modeTransitionBusy &&
+          card.renderRoot.querySelector(led ? '[data-led-select="step_strip"]' : '[data-hp="stair"][data-id="step_flight"]')) {
+        const props = card._editorRuntime.properties;
+        if (led) {
+          props.select('led','step_strip','lab_step_light');
+          card._ledEditor?.select('step_strip');
+          if (card._ledEditor) card._ledEditor.nodeIndex = 2;
+        } else if (props.wide) props.select('stair','step_flight');
+        else card.renderRoot.querySelector('[data-hp="stair"][data-id="step_flight"]')?.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));
+        card.requestUpdate();
+        card.updateComplete.then(()=>requestAnimationFrame(()=>{
+          card.renderRoot.querySelector('[data-property="'+(led?'led_node':'stair_cut')+'"]')?.scrollIntoView({block:led?'nearest':'center'});
+        }));
+        return;
+      }
+      requestAnimationFrame(open);
+    };
+    requestAnimationFrame(open);
+  }
   const provenance = await (await fetch('/provenance.json')).json();
   document.querySelector('#lab-provenance').textContent = `House Plan ${provenance.productVersion}\nCommit ${provenance.productCommit}\nFingerprint ${provenance.productFingerprint}\nHA Frontend ${provenance.frontendVersion}\nFurniture catalog ${provenance.furnitureCatalog?.version ?? 'unavailable'}\nDataset ${provenance.datasetId}\n${provenance.privateDataset ? 'Частный локальный снимок' : 'Синтетический демонстрационный план'}\nПодключение к HA отсутствует`;
   // #1826: simplified furniture is not a loaded catalog; say why and how to recover.

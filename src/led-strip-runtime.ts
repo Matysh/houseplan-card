@@ -260,7 +260,10 @@ const TUBE_ENDPOINT_QUANTIZATION = Math.SQRT2 * NORM_W * 1001 / COORDINATE_FACTO
 
 /** Camera changes affect hit width, not the physical stripe or its SVG path. */
 export function ledStripePath(strip: LedStripModel, faces: FaceContext | null, diameter: number): StripePath {
-  const t = stripeThickness(diameter);
+  return stripePathForWidth(strip, faces, stripeThickness(diameter));
+}
+
+function stripePathForWidth(strip: LedStripModel, faces: FaceContext | null, t: number): StripePath {
   const hit = stripePaths.get(strip);
   if (hit && hit.faces === faces && hit.epsilon === faces?.epsilon && hit.value.t === t
     && hit.points.length === strip.points.length
@@ -277,20 +280,32 @@ export function ledStripePath(strip: LedStripModel, faces: FaceContext | null, d
   return value;
 }
 
-function ledHeight(host: LedCardHost, device: DevItem, diameter: number) {
+function ledHeight(host: LedCardHost, device: DevItem, diameter: number, override?:number|null) {
   const basis = CANONICAL_VIEW_BASIS;
-  return markerHeightGeometry(device.marker?.height_cm, basis.sceneUnitsPerCm,
+  return markerHeightGeometry(override ?? device.marker?.height_cm, basis.sceneUnitsPerCm,
     sceneWallSectionHeight(basis, (host as any)._curSpaceCfg), diameter, true);
+}
+
+const tubeDiameter = renderLengthFromCm(2);
+
+// Match the light source to the tube axis, including points below the floor.
+function nodeAxis(host: LedCardHost, device: DevItem, diameter: number, cm?: number | null) {
+  if (cm != null && Number.isFinite(cm) && cm < 0) return renderLengthFromCm(cm) + tubeDiameter / 2;
+  const placement = ledHeight(host, device, diameter, cm);
+  return placement.level === 'auto' ? placement.top - tubeDiameter / 2
+    : placement.top - placement.thickness + tubeDiameter / 2;
 }
 
 export function plan3dLedRibbons(host: LedCardHost, space: SpaceModel, spaceGlow: boolean) {
   const frame = ledFrameFor(host, space, spaceGlow);
-  const diameter = frame.d * ISO_ICON_SCALE;
+
   return frame.views.flatMap(view => {
-    const { t, path } = ledStripePath(view.strip, frame.faces, diameter);
+    const { t, path } = stripePathForWidth(view.strip, frame.faces, tubeDiameter);
     if (path.points.length < 2) return [];
     const height = ledHeight(host, view.device, frame.d);
-    return [{ id: view.strip.id, owner: view.device.id, path, width: t, depth: height.thickness, height: height.top,
+    const levels = view.strip.heights_cm?.length ? view.strip.points.map((_,i) =>
+      nodeAxis(host,view.device,frame.d,view.strip.heights_cm?.[i])) : undefined;
+    return [{ levels, anchors: view.strip.points, id: view.strip.id, owner: view.device.id, path, width: t, depth: height.thickness, height: height.top,
       outline: OUTLINE, color: view.state === 'on' && view.appearance ? view.appearance.c : CORE_IDLE,
       opacity: view.state === 'off' ? .7 : 1 }];
   });
@@ -486,7 +501,7 @@ export function ledFrame(input: LedFrameInput, previous?: LedFrame | null): LedF
     // Stored strips are normalised like the layout; the plan draws render units.
     const points = stored.points.map((p) => [p[0] * NORM_W, p[1] * NORM_W]);
     const old = prior.get(stored.id);
-    const strip: LedStripModel = old && old.marker === stored.marker && old.points.length === points.length
+    const strip: LedStripModel = old && old.marker === stored.marker && JSON.stringify(old.heights_cm)===JSON.stringify(stored.heights_cm) && old.points.length === points.length
       && old.points.every((p, i) => p[0] === points[i][0] && p[1] === points[i][1])
       ? old : { ...stored, points };
     const device = byId.get(strip.marker as string);
@@ -697,7 +712,9 @@ export function renderLedFieldFor(host: LedCardHost, space: SpaceModel, spaceGlo
     spatialStep: capture ? renderLengthFromCm(LED_DEFAULT_RADIUS_CM / 4) : undefined,
     capture: capture && ((source, device) => {
       const placement = ledHeight(host, device, frame.d);
-      capture({ ...source, ribbon: { height: placement.top, automatic: placement.level === 'auto' } });
+      const strip = frame.views.find(v=>v.device.id===device.id)?.strip;
+      const levels = strip?.heights_cm?.length ? source.points.map((_,i)=>nodeAxis(host,device,frame.d,strip.heights_cm?.[i])) : undefined;
+      capture({ ...source, ribbon: { levels, height: placement.top, automatic: placement.level === 'auto' } });
     }),
     views: frame.views,
     scene: frame.scene,
