@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 49077,
-  "nextTicket": 1132,
+  "revision": 49078,
+  "nextTicket": 1133,
   "nextFence": 1132,
   "tasks": {
     "934": {
@@ -6445,6 +6445,20 @@
         "sourceSha": "c8a7f398199dd837be3440cd40d8562b5ce87668"
       }
     },
+    "1839": {
+      "issue": 1839,
+      "track": "ask",
+      "layer": "product",
+      "branch": "codex/1839-stairs-opening",
+      "materialSha": "812a3582d3fe9162fc2f5fad24aa50ef5ac93cd2",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1132,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797868397010,
+      "reviewEntry": 1
+    },
     "1842": {
       "issue": 1842,
       "branch": "codex/1842-centimetre-migration",
@@ -9182,7 +9196,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1839
+  ],
   "active": {
     "issue": 1895,
     "worker": "github-coordinator",
@@ -9506,6 +9522,19 @@
         "materialSha": "010a913ece55501bc4a0b33e484bb698c63b1d05",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:37f899e1-2ba1-4b2e-baba-a95211de1ce7": {
+      "digest": "2b9ec200c747bfb30270c69bcd3293bb5fafe580b4826f1b4c9b5e3bbe59cab0",
+      "issue": 1839,
+      "message": {
+        "kind": "queued",
+        "issue": 1839,
+        "at": 1797868397010,
+        "entry": 1,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "812a3582d3fe9162fc2f5fad24aa50ef5ac93cd2"
       }
     }
   },
