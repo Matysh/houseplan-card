@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2718,
+  "revision": 2719,
   "active": "beta220b4-20261221",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -798285,7 +798285,10 @@
         1895
       ],
       "reviewRequired": true,
-      "review": null,
+      "review": {
+        "sha": "8f761b6bec65291e5bce4039c5f222f58d8ff6ef",
+        "report": "https://github.com/Matysh/houseplan-card/actions/runs/50890232322"
+      },
       "metrics": null,
       "metricsAcceptedSha": null,
       "portToDev": [
@@ -806305,7 +806308,8 @@
     "beta220b4-20261221:fix:e42e9ee8d783847ac93108b8ec4a42cfd4ed56f2": "d9e16788490e4594e511ec9bb2b59c56976add7832ede1f3b6af72afb02a54e4",
     "beta220b4-20261221:fix:8f761b6bec65291e5bce4039c5f222f58d8ff6ef": "e2685685c39e9e71597804740bdbd5e29a882bc6818f962b0967f3853cf82b88",
     "ship-review:prepare:1780d270-78b0-4aa4-98de-5de7d8ac0ac9": "4b832b9d9000a5a356161fc1aeb204d95b938f70e67c3054b30deb26b5a72aa6",
-    "ship-review:result:74be493d-d44a-4a22-841d-f9dece51cd24": "ee09462d56afc003df4aa9b6403880ee5f844a32f4d9832277ecb6bf7c58d11d"
+    "ship-review:result:74be493d-d44a-4a22-841d-f9dece51cd24": "ee09462d56afc003df4aa9b6403880ee5f844a32f4d9832277ecb6bf7c58d11d",
+    "beta220b4-20261221:accepted:50890232322": "5d5bd4664c9adb128a63dd25a50ebef9b2a86b0998b56e4f3002d1d550751acd"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
