@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Reuse geometry of unchanged decoration when resolving overlap clicks; keep picking aligned with pan, zoom and rotation. [#1901](https://github.com/Matysh/houseplan-card/issues/1901)
 - Remove a redundant full render when starting to drag a backdrop image or pressing elsewhere with no overlap chooser to update. [#1899](https://github.com/Matysh/houseplan-card/issues/1899)
 - Make the line-style browser check double-click the rendered line's actual screen position. [#1900](https://github.com/Matysh/houseplan-card/issues/1900)
 - Make the device-copy browser check use the active context menu while the old one animates out. [#1902](https://github.com/Matysh/houseplan-card/issues/1902)

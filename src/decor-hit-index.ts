@@ -120,23 +120,47 @@ function encloses(outer: DecorHit, inner: DecorHit): boolean {
     })));
 }
 
-/** Screen geometry is rebuilt on actual layer/camera changes. Each press or
- * hover checks one BVH query, followed by ordering only those objects hit. */
+/** Camera changes invalidate screen geometry. Local edits rebuild the tree
+ * without asking the browser to measure unaffected SVG nodes again. */
 export class DecorHitIndex {
   private layer: SVGGraphicsElement | null = null;
   private observer: MutationObserver | undefined;
   private frame = '';
+  private dirty = true;
+  private measurements = new WeakMap<Element, Part | null>();
   private tree: HitBranch | undefined;
   private readonly owners = new Map<string, DecorHit>();
   private readonly containment = new WeakMap<DecorHit, WeakMap<DecorHit, boolean>>();
-  private readonly alpha = new DecorImageAlpha(() => { this.frame = ''; });
+  private readonly alpha = new DecorImageAlpha(() => { this.dirty = true; });
 
   clear(): void {
     this.observer?.disconnect();
     this.layer = null;
     this.frame = '';
+    this.dirty = true;
+    this.measurements = new WeakMap();
     this.tree = undefined;
     this.owners.clear();
+  }
+
+  private forgetSubtree(node: Element): void {
+    this.measurements.delete(node);
+    for (const child of node.querySelectorAll('*')) this.measurements.delete(child);
+  }
+
+  private invalidate(records: readonly MutationRecord[]): void {
+    if (!records.length) return;
+    this.dirty = true;
+    for (const record of records) {
+      const target = record.target instanceof Element ? record.target : record.target.parentElement;
+      // Style/transforms flow down the SVG tree; text or bounds changes can
+      // flow up. A reparented child may also inherit a different transform.
+      if (target && record.type === 'attributes') this.forgetSubtree(target);
+      for (let parent = target; parent && parent !== this.layer; parent = parent.parentElement)
+        this.measurements.delete(parent);
+      if (record.type === 'childList')
+        for (const added of record.addedNodes) if (added instanceof Element) this.forgetSubtree(added);
+    }
   }
 
   at(root: ParentNode, point: EditorPoint): DecorHit[] {
@@ -146,12 +170,14 @@ export class DecorHitIndex {
     if (this.layer !== layer) {
       this.clear();
       this.layer = layer;
-      this.observer ??= new MutationObserver(() => { this.frame = ''; });
+      this.observer ??= new MutationObserver(records => this.invalidate(records));
       this.observer.observe(layer, { attributes: true, childList: true, subtree: true, characterData: true });
     }
-    if (this.observer?.takeRecords().length) this.frame = '';
-    const frame = matrix.toString();
-    if (frame !== this.frame) this.rebuild(layer, frame);
+    if (this.observer) this.invalidate(this.observer.takeRecords());
+    // A browser may return an SVGMatrix whose string carries no coefficients.
+    const frame = [matrix.a,matrix.b,matrix.c,matrix.d,matrix.e,matrix.f].join(',');
+    if (frame !== this.frame) this.measurements = new WeakMap();
+    if (this.dirty || frame !== this.frame) this.rebuild(layer, frame);
     const local: Part[] = [];
     if (this.tree) query(this.tree, point, local);
     const drawn = local.filter(part => !part.margin);
@@ -175,6 +201,7 @@ export class DecorHitIndex {
 
   private rebuild(layer: SVGGraphicsElement, frame: string): void {
     this.frame = frame;
+    this.dirty = false;
     this.owners.clear();
     const parts: Part[] = [];
     for (const node of layer.querySelectorAll<SVGGraphicsElement>('[data-hp="decor"][data-id]')) {
@@ -182,8 +209,13 @@ export class DecorHitIndex {
       if (!id) continue;
       const children = node instanceof SVGGElement ? [...node.querySelectorAll<SVGGraphicsElement>('image, rect:not(.dselecthit)')] : [node];
       for (const element of children) {
-        const part = measure(element, id, parts.length, this.alpha);
-        if (!part) continue;
+        let measurement = this.measurements.get(element);
+        if (measurement === undefined || measurement && measurement.id !== id) {
+          measurement = measure(element, id, parts.length, this.alpha);
+          this.measurements.set(element, measurement);
+        }
+        if (!measurement) continue;
+        const part = measurement.paint === parts.length ? measurement : { ...measurement, paint: parts.length };
         parts.push(part);
         const owner = this.owners.get(id);
         if (!owner) {

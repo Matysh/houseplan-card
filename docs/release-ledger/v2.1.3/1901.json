@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 1901,
+  "baseStable": "v2.1.3",
+  "category": "line-fix",
+  "introducedBy": 1893,
+  "rationale": "Repairs unnecessary SVG measurement and camera invalidation in overlap picking added after stable 2.1.3."
+}
