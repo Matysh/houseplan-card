@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 49365,
-  "nextTicket": 1139,
+  "revision": 49366,
+  "nextTicket": 1140,
   "nextFence": 1139,
   "tasks": {
     "934": {
@@ -6373,14 +6373,14 @@
       "track": "ask",
       "layer": "product",
       "branch": "codex/1838-led-node-height",
-      "materialSha": "746eeccf8bf29871218a7ff8e3803092998637cc",
+      "materialSha": "edee3c4416ce04f8c00a71f1e6612ad5c2ca6890",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1137,
-      "queued": false,
+      "ticket": 1139,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797871450051,
-      "reviewEntry": 1,
+      "readyAt": 1797872903902,
+      "reviewEntry": 2,
       "patchId": "ddf03723a28d6971bf6d2209c81991c60db98b91",
       "changedFiles": [
         "custom_components/houseplan/core/led_strips.py",
@@ -6419,7 +6419,6 @@
         "test/led-strip-geometry.test.mjs",
         "tests_backend/test_led_strips.py"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -9159,7 +9158,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1838
+  ],
   "active": null,
   "events": {
     "github:50833707153:1:label:spec-request": {
@@ -9376,6 +9377,19 @@
         "track": "show",
         "layer": "product",
         "materialSha": "f087976e135e649c9cda0db5f13feac60241d07b"
+      }
+    },
+    "finish:7c3a1a26-1d45-4ab9-8d0d-0c1539910f57": {
+      "digest": "79be4c17ae30f21df01c24f3bf1a1f929d3072ac36c2e9fd3510474d1d5c44db",
+      "issue": 1838,
+      "message": {
+        "kind": "queued",
+        "issue": 1838,
+        "at": 1797872903902,
+        "entry": 2,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "edee3c4416ce04f8c00a71f1e6612ad5c2ca6890"
       }
     }
   },
