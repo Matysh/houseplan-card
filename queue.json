@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48838,
+  "revision": 48839,
   "nextTicket": 1129,
   "nextFence": 1129,
   "tasks": {
@@ -7203,7 +7203,9 @@
         "test/config-lifecycle.test.mjs",
         "test/geometry-cleanup-842.test.mjs",
         "tests_backend/test_ha_standalone_core_transport.py"
-      ]
+      ],
+      "automationError": "checks-unavailable",
+      "automationSince": 1797848296827
     },
     "1866": {
       "issue": 1866,
@@ -9110,6 +9112,10 @@
     },
     "finish:45624b1b-a24d-4541-a9f6-244fa003ac05": {
       "digest": "474ab913fbe45a4bedc78bacdbe1034120b65e49dfb345024498282ad8589990",
+      "issue": 1863
+    },
+    "finish:0bbabddd-1b81-456f-ba70-720be68051ec:finish:3:automation-pending": {
+      "digest": "01caec0cc2b9c2bf49cbee0237d8d770b51baf58b112f6a3812c3e3776e1f4d2",
       "issue": 1863
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
