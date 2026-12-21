@@ -1,5 +1,5 @@
 import { InstancedMesh, Mesh, Scene, type Camera, CanvasTexture, Color, DataTexture, EquirectangularReflectionMapping, FloatType, LinearFilter, MeshBasicMaterial, NearestFilter, RGBAFormat, RGFormat,
-  PMREMGenerator, type WebGLRenderTarget, type WebGLRenderer, type MeshStandardMaterial, type MeshBasicMaterialParameters } from 'three';
+  PMREMGenerator, Vector4, type WebGLRenderTarget, type WebGLRenderer, type MeshStandardMaterial, type MeshBasicMaterialParameters } from 'three';
 import type { LightBounds, LowLightWall } from './glow-scene';
 import type { PlanPoint } from './iso-projection';
 import { isoOpeningMasonry, type IsoOpeningBasis } from './iso-openings';
@@ -65,6 +65,7 @@ export interface Plan3dLight {
 }
 
 const INITIAL_TILE = 128;
+const LED_RECEIVER_MASK_SIDE = 512;
 const PAD = LIGHT_MASK_PAD;
 const SOLAR_FEATHER_TEXELS = 4;
 const STRIDE = 1024;
@@ -196,6 +197,9 @@ const LIGHT_GLSL = `
   uniform float uHpCentimeter;
   uniform float uHpMeter;
   uniform float uHpNormalOffset;
+  uniform bool uHpLedReceiversRestricted;
+  uniform sampler2D uHpLedReceiverMask;
+  uniform vec4 uHpLedReceiverBounds;
   uniform float uHpSideShade;
   uniform bool uHpFloorPaint;
   uniform bool uHpGlassReceiver;
@@ -416,6 +420,14 @@ const LIGHT_GLSL = `
       #if defined(HP_PHYSICAL_SHADOWS) && defined(HP_EXTENDED_EMITTERS)
         if (ribbon && uHpLedReady) stripDepth = hpLedData(i).w > 0.0;
       #endif
+      // Room preferences limit who receives light, not what blocks a ray.
+      // Use this independent mask only when the physical path is active.
+      if (stripDepth && uHpLedReceiversRestricted) {
+        vec2 receiver = position + (wall ? N.xz * uHpNormalOffset : vec2(0.0));
+        vec2 uv = (receiver-uHpLedReceiverBounds.xy)/uHpLedReceiverBounds.zw;
+        if (any(lessThan(uv,vec2(0.0))) || any(greaterThan(uv,vec2(1.0)))
+            || texture2D(uHpLedReceiverMask,uv).a < .5) continue;
+      }
       float visible = 1.0;
       vec4 maskData = hpData(index+7);
       if (!solar && !stripDepth) {
@@ -618,6 +630,9 @@ export class Plan3dLightField {
   private nearbyHeads: readonly (readonly PortalLimit[])[] = [];
   readonly shadows = new Plan3dPhysicalShadows();
   readonly ledShadows = new Plan3dPhysicalShadows(true);
+  private readonly ledReceiverContext: CanvasRenderingContext2D;
+  private readonly ledReceiverTexture: CanvasTexture;
+  private ledReceiverKey = '';
   private readonly materials = new Set<MeshBasicMaterial | MeshStandardMaterial>();
   private readonly uniforms;
   // A shader can consume depth data even when no atlas is currently bound.
@@ -644,6 +659,12 @@ export class Plan3dLightField {
     this.floorContext = floorContext;
     this.masks = this.floorMaskTexture(this.tile);
     this.wallMasks = this.maskTexture(wallContext.canvas);
+    const policy = document.createElement('canvas');
+    policy.width = policy.height = LED_RECEIVER_MASK_SIDE;
+    const policyContext = policy.getContext('2d');
+    if (!policyContext) throw Error('Unable to prepare the LED receiver mask');
+    this.ledReceiverContext = policyContext;
+    this.ledReceiverTexture = this.maskTexture(policy);
     this.uniforms = {
       ...this.shadows.uniforms,
       uHpLedAtlas: this.ledShadows.uniforms.uHpShadowAtlas,
@@ -652,6 +673,9 @@ export class Plan3dLightField {
       uHpLedBias: this.ledShadows.uniforms.uHpShadowBias,
       uHpLedPointBias: this.ledShadows.uniforms.uHpPointDepthBias,
       uHpLedReady: this.ledShadows.uniforms.uHpShadowsReady,
+      uHpLedReceiversRestricted: { value:false },
+      uHpLedReceiverMask: { value:this.ledReceiverTexture },
+      uHpLedReceiverBounds: { value:new Vector4(0,0,1,1) },
       uHpMasks: { value: this.masks },
       uHpWallMasks: { value: this.wallMasks },
       uHpLights: { value: null as DataTexture | null },
@@ -710,10 +734,34 @@ export class Plan3dLightField {
     ctx.restore();
   }
 
+  private setLedReceiverPolicy(sources: readonly Plan3dLight[]): void {
+    // Houseplan supplies one room preference mask per space. It is
+    // independent of source colour, orientation, occlusion and camera.
+    const reference = sources.find(source => source.ribbon && source.levels && source.wallClip != null);
+    this.uniforms.uHpLedReceiversRestricted.value = !!reference;
+    if (!reference?.wallClip) return;
+    const bounds = reference.receivers ?? sourceBounds(reference);
+    const key = JSON.stringify([bounds,reference.wallClip]);
+    if (key === this.ledReceiverKey) return;
+    this.ledReceiverKey = key;
+    const [x,y,w,h] = bounds;
+    const context = this.ledReceiverContext;
+    const side = LED_RECEIVER_MASK_SIDE;
+    // Three can keep immutable GPU storage for an already uploaded texture.
+    context.resetTransform();
+    context.clearRect(0,0,side,side);
+    context.setTransform(side/w,0,0,side/h,-x*side/w,-y*side/h);
+    context.fillStyle = '#fff';
+    for (const path of reference.wallClip) context.fill(new Path2D(path),'evenodd');
+    this.uniforms.uHpLedReceiverBounds.value.set(x,y,w,h);
+    this.ledReceiverTexture.needsUpdate = true;
+  }
+
   set(sources: readonly Plan3dLight[], openings = this.openings): void {
     const usable = sources.filter(source => source.radius > 0 && (source.surfaces?.length || source.points.length) && (source.sun || source.ribbon || source.visible.length || source.wallVisible?.length));
     this.shadows.setSources(usable);
     this.ledShadows.setSources(usable);
+    this.setLedReceiverPolicy(usable);
     const addDepth = !this.depthProgram && (this.shadows.active || this.ledShadows.active);
     const addExtended = !this.extendedEmitters && usable.some(s =>
       !s.sun && (s.ribbon || s.surfaces?.length || s.points.length > 1));
@@ -1031,6 +1079,7 @@ export class Plan3dLightField {
   dispose(): void {
     this.shadows.dispose();
     this.ledShadows.dispose();
+    this.ledReceiverTexture.dispose();
     for (const texture of Object.values(this.grains)) texture.dispose();
     this.materials.clear();
     this.invalidateModels();

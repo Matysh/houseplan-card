@@ -315,9 +315,8 @@ export function plan3dLedRibbons(host: LedCardHost, space: SpaceModel, spaceGlow
   return frame.views.flatMap(view => {
     const axis = ledAxis(host,view,frame);
     if (axis.points.length < 2) return [];
-    const {top,thickness} = ledHeight(host,view.device,frame.d);
     return [{ levels:axis.levels, anchors:axis.points, id:view.strip.id, owner:view.device.id,
-      path:axis, width:tubeDiameter, depth:thickness, height:top,
+      path:axis, width:tubeDiameter, depth:tubeDiameter, height:axis.levels[0]+tubeDiameter/2,
       outline:OUTLINE, color:view.state==='on' && view.appearance ? view.appearance.c : CORE_IDLE,
       opacity:view.state==='off' ? .7 : 1 }];
   });

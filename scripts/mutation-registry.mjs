@@ -8220,8 +8220,8 @@ const MUTANT_DEFINITIONS = [
     patches: [
       {
         "file": "src/plan-3d-world.ts",
-        "find": "    this.light.shadows.setGeometry([...(this.cut?[this.shadowBody,this.shadowPanels,this.shadowGates]:[this.structure,this.openings,this.gateLifts]),this.furniture,this.stairs,this.labModels.group,this.labModels.stockShadowCasters]);",
-        "replace": "    this.light.shadows.setGeometry([...(this.cut?[this.shadowBody,this.shadowPanels,this.shadowGates]:[this.openings,this.gateLifts]),this.furniture,this.stairs,this.labModels.group,this.labModels.stockShadowCasters]);"
+        "find": "    this.light.shadows.setGeometry(groups);",
+        "replace": "    this.light.shadows.setGeometry(groups.filter(group => group !== this.structure));"
       }
     ],
   },
@@ -17692,8 +17692,8 @@ const MUTANT_DEFINITIONS = [
     because: '#788: Chromium rasterizes several compound clip children with direction-dependent bright holes',
     patches: [{
       file: 'src/led-strip-field.ts',
-      find: '<path d="${geometry.pieces.map((piece) => piece.clip).join(\' \')}" clip-rule="nonzero"></path>',
-      replace: '${geometry.pieces.map((piece) => svg`<path d="${piece.clip}" clip-rule="nonzero"></path>`)}',
+      find: '<path d="${geometry!.pieces.map((piece) => piece.clip).join(\' \')}" clip-rule="nonzero"></path>',
+      replace: '${geometry!.pieces.map((piece) => svg`<path d="${piece.clip}" clip-rule="nonzero"></path>`)}',
     }],
   },
   {

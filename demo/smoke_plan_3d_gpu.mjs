@@ -121,6 +121,17 @@ try {
     const led = { ribbon: true, points: [[15, 20], [15, 50]], height: 2, radius: 10, color: '#00ff00', intensity: 1, visible };
     const frames = [await lightFrame([]), await lightFrame([lamp, led]),
       await lightFrame([{ ...lamp, color: '#0000ff' }, led])];
+    const physicalLed = { ...led, intensity: 3, radius: 40, height: 15, levels: [15, 15], receivers: [-100, -100, 200, 200] };
+    async function ledReceiverFrames(lights) {
+      // The physical atlas submits a bounded amount of work each frame.
+      for (let i = 0; i < 5; i++) await lightFrame(lights);
+      return [[98,135], [122,135]].map(([x,y]) => pixel(canvas,x,y));
+    }
+    const ledReceivers = {
+      dark: await ledReceiverFrames([]),
+      all: await ledReceiverFrames([{ ...physicalLed, visible: ['M -100 -100 H 100 V 100 H -100 Z'] }]),
+      restricted: await ledReceiverFrames([{ ...physicalLed, wallClip: visible }]),
+    };
     const roomHover = await (async () => {
       const shape = { bounds: { x: -100, y: -100, w: 200, h: 200 }, accent: '#ec4030',
         fillD: 'M -35 -30 H 30 V 30 H -35 Z M -8 -8 H 8 V 8 H -8 Z',
@@ -562,7 +573,7 @@ try {
       const prop = { id: 'furniture', kind: 'furniture', symbol: 'fridge', x: .3, y: .3, w: .05, h: .05 };
       const furniture = [{ record: prop, shape: prop, color: '#215443', opacity: .65, liftCm: 0 }];
       const ribbon = { id: 'ribbon', owner: 'ribbon-owner', path: { points: [[28, 0], [50, 0]], closed: false },
-        width: 6, depth: 2, outline: '#555555', color: '#ffce12', opacity: .45 };
+        width: 6, depth: 6, outline: '#555555', color: '#ffce12', opacity: .45 };
       const outline = { id: 'outline', members: ['marker'], virtual: false, diameter: 8, outline: 'M 42 -6 L 52 -6 L 52 6 L 42 6 Z' };
       const p = new T.OrthographicCamera(-85, 85, 85, -85, 1, 300);
       p.position.set(0, 55, 100);
@@ -586,16 +597,22 @@ try {
       ));
       const picked = lit.pick(.5, .5);
       const unchangedInput = plan.transparency.sources;
-      // World updates a live ribbon's material in place, including from zero
-      // opacity. The combined pass must still reference that material.
-      const packedCore = plan.ribbonMeshes.get(ribbon.id).core.material;
+      // Keep the zero-alpha reference test on an actual transparent surface.
+      // The new LED cylinder is solid and belongs to the ordinary depth pass.
+      const glass = unchangedInput.find(mesh => plan.markerGlass.children.includes(mesh));
+      const livePaint = glass.material;
+      const tube = plan.ribbonMeshes.get(ribbon.id).body;
+      const material = tube.material;
+      livePaint.opacity = 0;
       plan.present({ ...input, physical: fullPhysical, display, furniture, stairs: [stair],
         lights: [], ribbons: [{ ...ribbon, opacity: 0 }] });
       lit.present({ scene: plan.scene, camera: p }, true);
-      const coreTracked = order.material.includes(packedCore) && packedCore.opacity === 0;
-      const stillActive = order === plan.transparency.mesh && plan.transparency.sources.some(mesh => mesh.material === packedCore);
+      const glassTracked = order.material.includes(livePaint) && livePaint.opacity === 0;
+      const stillActive = order === plan.transparency.mesh && plan.transparency.sources.includes(glass);
+      const solidTube = !order.material.includes(material) && plan.ribbonMeshes.get(ribbon.id).body === tube
+        && tube.material === material && material.color.getHex() === 0;
       plan.dispose();
-      return { rear, forward, step, composite, included, picked, coreTracked, stillActive,
+      return { rear, forward, step, composite, included, picked, glassTracked, stillActive, solidTube,
         hadPhysicalPickSource: unchangedInput.some(mesh => mesh.userData.plan3dPick?.id === 'stair:stairs') };
     })();
     const sampleModelBlending = async physical => {
@@ -894,7 +911,7 @@ try {
     world.present({ ...input, lights: [], rooms: [{ id: 'room', color: '#a07832', opacity: 1,
       geometry: [[[[-95, -95], [-95, 95], [95, 95], [95, -95]]]] }],
       ribbons: [{ id: 'strip-1', owner: 'switch-1', path: { points: [[-25, 30], [45, 30]], closed: false }, width: 8,
-        depth: 1, outline: '#222222', color: '#ffff00', opacity: 1 }] });
+        depth: 8, outline: '#222222', color: '#ffff00', opacity: 1 }] });
     const ribbonCamera = camera.clone();
     ribbonCamera.position.y = 1000;
     ribbonCamera.far = 1500;
@@ -927,7 +944,7 @@ try {
     const deadline = performance.now() + 6500;
     while (cards.some(card => !card.failures()) && performance.now() < deadline)
       await new Promise(resolve => requestAnimationFrame(resolve));
-    return { contexts, contextsBeforePaint, pixels, picking, frames, roomHover, paperHeight, windowJamb, transparentIntersection, largeRadius, wallLighting, windowLight, revealSunlight, restoredLight, staticSize, backdropReady, backdropPixel,
+    return { contexts, contextsBeforePaint, pixels, picking, frames, roomHover, paperHeight, windowJamb, transparentIntersection, largeRadius, ledReceivers, wallLighting, windowLight, revealSunlight, restoredLight, staticSize, backdropReady, backdropPixel,
       invalidBackdropReady, stairPixel, stairWithoutBackdrop, stairHit, floorLayers, worldBlending, modelBlending, markerIcon, markerBody, markerHit, markerChanged, furnitureOcclusion, unshadowed, shadowed,
       fullPixels, motionPixels, motionHit, settledPixels, hollowIcon, valueInk, coincident, atlas, steppedAtlas,
       roomColor, ribbonColor, ribbonHit, solidRim, dashedRim, fading, settled, belowThreshold, withLamp, darkSun, risingSun, disabledSun, configuredRibbon,
@@ -1004,14 +1021,14 @@ try {
       }
     }
   }
-  const { forward, rear, step, composite, picked, included, coreTracked, stillActive, hadPhysicalPickSource } = evidence.worldBlending;
+  const { forward, rear, step, composite, picked, included, glassTracked, stillActive, solidTube, hadPhysicalPickSource } = evidence.worldBlending;
   assert.ok([forward, rear, step].every(layer => layer[3] > 0 && layer[3] < 255),
     'all three independent depth samples must be translucent: ' + JSON.stringify(evidence.worldBlending));
   assert.ok(composite.every((channel, i) => Math.abs(channel - over(forward, over(step, rear))[i]) <= 5),
     'the near wall is in front of the stair while the far wall is behind: ' + JSON.stringify(evidence.worldBlending));
   assert.equal(picked, 'stair:stairs', 'color pass does not consume original stair pick geometry');
-  assert.deepEqual(included, [true, true, true], 'stairs, marker glass and LED cores share wall depth');
-  assert.ok(coreTracked && stillActive && hadPhysicalPickSource, 'live ribbon state reuses the referenced physical paint');
+  assert.deepEqual(included, [true, true, false], 'translucent stairs and marker glass share wall depth; LED casing is opaque');
+  assert.ok(glassTracked && stillActive && solidTube && hadPhysicalPickSource, 'unchanged glass paint is retained while an opaque ribbon repaints in place');
   assert.deepEqual(evidence.markerIcon, [255, 255, 255, 255]);
   assert.deepEqual(evidence.markerBody, [32, 80, 32, 255]);
   assert.equal(evidence.markerHit, 'thermometer');
@@ -1053,7 +1070,9 @@ try {
     assert.ok(r >= 130 && r <= 180 && Math.abs(g - r * .75) <= 2 && Math.abs(b - r * .3125) <= 4,
       'grain keeps the hue of #a07832 at ' + [r,g,b]);
   }
-  assert.deepEqual(evidence.ribbonColor, [255, 255, 0, 255]);
+  const [ledR,ledG,ledB,ledA] = evidence.ribbonColor;
+  assert.ok(ledR >= 180 && Math.abs(ledR-ledG) <= 1 && ledB === 0 && ledA === 255,
+    'the diffuse tube retains its saturated yellow source colour: ' + JSON.stringify(evidence.ribbonColor));
   assert.equal(evidence.ribbonHit, 'switch-1');
   assert.ok(evidence.unshadowed[0][0] - evidence.shadowed[0][0] > 25, 'the contact shadow softens the floor under the anchor');
   assert.deepEqual(evidence.shadowed[1], evidence.unshadowed[1], 'the contact shadow stays local');
@@ -1136,7 +1155,12 @@ try {
   assert.equal(evidence.restoredLight.held, true, 'hidden light changes do not paint');
   assert.equal(evidence.restoredLight.turnedOn, true, 'returning before the fade ends resumes it with no new state updates');
   assert.equal(evidence.restoredLight.turnedOff, true, 'returning after the fade ends paints the final dark floor');
-  assert.deepEqual(red[1], unlit[1], 'the optical mask keeps the adjacent room dark');
+  assert.deepEqual(red[1], unlit[1], 'the planar optical mask keeps the adjacent room dark');
+  const receivers = evidence.ledReceivers;
+  assert.ok(receivers.all.every((pixel,i) => pixel[1] > receivers.dark[i][1] + 30),
+    'the unrestricted physical LED lights both rooms: ' + JSON.stringify(receivers));
+  assert.deepEqual(receivers.restricted, [receivers.dark[0], receivers.all[1]],
+    'room preferences suppress only the disallowed receiver: ' + JSON.stringify(receivers));
   assert.ok(red[2][0] > 100, 'a short radius reaches the floor inside its spatial footprint');
   assert.ok(red[3][0] > unlit[3][0] && red[3][0] < red[2][0],
     'beyond the nominal power radius the floor stays lit with weaker intensity: ' + JSON.stringify({red,unlit}));

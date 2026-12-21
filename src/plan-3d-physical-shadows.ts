@@ -52,7 +52,7 @@ export const LED_SHADOW_FACES_PER_FRAME = 16;
  * data, not the camera or list order, decides who receives extra probes. */
 export function ledShadowBudget(sources: readonly Plan3dLight[]): Map<number, number> {
   const strips = sources.flatMap((source,index) => {
-    if (!source.ribbon || source.intensity <= .001 || source.points.length < 2) return [];
+    if (!activeCaster(source,true) || source.points.length < 2) return [];
     const length = source.points.reduce((sum,p,i) => {
       if (!i) return sum;
       const prev = source.points[i - 1];
@@ -77,7 +77,10 @@ export function ledShadowBudget(sources: readonly Plan3dLight[]): Map<number, nu
 }
 
 function activeCaster(source: Plan3dLight, stripsOnly: boolean): boolean {
-  return (stripsOnly ? !!source.ribbon && source.intensity > .001 : !source.ribbon && (!source.sun || source.intensity > .001))
+  // Only an authored 3D axis can replace the planar transport mask.
+  // Older/direct light adapters can still supply an explicitly clipped 2D
+  // Ribbon with one scalar height and no physical axis; it keeps its mask.
+  return (stripsOnly ? !!source.ribbon && source.levels?.length === source.points.length && source.intensity > .001 : !source.ribbon && (!source.sun || source.intensity > .001))
     && (!!source.surfaces?.length || source.points.length > 0);
 }
 

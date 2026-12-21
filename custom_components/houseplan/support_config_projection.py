@@ -32,7 +32,8 @@ def _scalars(
         elif key in booleans and isinstance(value, bool):
             out[key] = value
         elif (
-            key in (enums or {})
+            enums is not None
+            and key in enums
             and isinstance(value, (str, int))
             and not isinstance(value, bool)
             and value in enums[key]
@@ -47,6 +48,12 @@ def _refs(out: dict, source: dict, ids: DiagnosticIds, fields: dict[str, str]) -
             out[key] = ids.get(kind, source[key])
 
 
+def _marker_ref(ids: DiagnosticIds, raw: str) -> str:
+    value = ids.get("marker", raw)
+    assert value is not None  # DiagnosticIds maps every string, including "".
+    return "marker:" + value
+
+
 def _value_source(value: object, ids: DiagnosticIds) -> dict | None:
     if not isinstance(value, dict):
         return None
@@ -59,7 +66,7 @@ def _value_source(value: object, ids: DiagnosticIds) -> dict | None:
             return None
         return {
             "kind": kind,
-            "ref": "marker:" + ids.get("marker", raw.removeprefix("marker:")),
+            "ref": _marker_ref(ids, raw.removeprefix("marker:")),
         }
     if kind not in {"entity_state", "entity_attribute"}:
         return None
@@ -269,7 +276,7 @@ def _summary(value: object, ids: DiagnosticIds) -> dict | None:
         for row in block.get("values") or []:
             if not isinstance(row, dict):
                 continue
-            item = {
+            item: dict[str, Any] = {
                 "id": ids.get("summary-value", row.get("id")),
                 "label": "[redacted text]",
             }
@@ -363,7 +370,7 @@ def extend_config_projection(config: dict, projected: dict, ids: DiagnosticIds) 
         if "controls" in source:
             safe["controls"] = (
                 [
-                    ("marker:" + ids.get("marker", item[7:]))
+                    _marker_ref(ids, item[7:])
                     if isinstance(item, str) and item.startswith("marker:")
                     else ids.get("entity", item)
                     for item in source["controls"]
