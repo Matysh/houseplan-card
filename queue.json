@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 50246,
-  "nextTicket": 1155,
+  "revision": 50247,
+  "nextTicket": 1156,
   "nextFence": 1155,
   "tasks": {
     "934": {
@@ -8374,6 +8374,20 @@
         "status": "pending"
       }
     },
+    "1906": {
+      "issue": 1906,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1906-standalone-wall-hit-fixture",
+      "materialSha": "cad161410e7a605526b4c315658e8eca0aa203e7",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1155,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797894052066,
+      "reviewEntry": 1
+    },
     "1909": {
       "issue": 1909,
       "track": "show",
@@ -9344,7 +9358,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1906
+  ],
   "active": {
     "issue": 1909,
     "worker": "github-coordinator",
@@ -9426,6 +9442,19 @@
         "materialSha": "da5efb9f59ca4ec08208708ebd79b9ff61f3d4a2",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:bb966766-cc48-44e9-b1fa-7d2ab99607c2": {
+      "digest": "d49437ca2b73566130b5aec9d1ad063e80d16a4f80e870002b61f715faf59904",
+      "issue": 1906,
+      "message": {
+        "kind": "queued",
+        "issue": 1906,
+        "at": 1797894052066,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "cad161410e7a605526b4c315658e8eca0aa203e7"
       }
     }
   },
