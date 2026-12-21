@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 49807,
-  "nextTicket": 1147,
+  "revision": 49808,
+  "nextTicket": 1148,
   "nextFence": 1147,
   "tasks": {
     "934": {
@@ -8267,6 +8267,20 @@
         "runId": null,
         "runAttempt": null
       }
+    },
+    "1901": {
+      "issue": 1901,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1901-decor-hit-measurement-cache",
+      "materialSha": "61686623eaeaa06ea4d69517d72dc5902a8c4600",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1147,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797889466721,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -9227,7 +9241,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1901
+  ],
   "active": {
     "issue": 1900,
     "worker": "finish",
@@ -9385,6 +9401,19 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:aa9843ca-beef-419d-b544-0825c391b837": {
+      "digest": "721848597fefbbd0be4b06bb2add87ce2cd3a0eb0dfaff9ee031be9722b7fe57",
+      "issue": 1901,
+      "message": {
+        "kind": "queued",
+        "issue": 1901,
+        "at": 1797889466721,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "61686623eaeaa06ea4d69517d72dc5902a8c4600"
       }
     }
   },
