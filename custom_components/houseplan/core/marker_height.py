@@ -80,7 +80,7 @@ def validate_marker_height_changes(config: dict, previous: dict | None) -> None:
             continue
         _, strip, section = _marker_range(marker, placement)
         _assert_limit(height, index, strip, section)
-    # Legacy marker-only strip records do not carry node heights or an ID.
+    # Records containing only a marker do not carry node heights or an ID.
     # Only an identified strip can inherit previously authorized node heights.
     old_strips = {(space["id"], strip["id"]): strip["heights_cm"]
                   for space in (previous or {}).get("spaces", [])

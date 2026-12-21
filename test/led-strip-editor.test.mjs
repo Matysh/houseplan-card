@@ -56,6 +56,34 @@ const click = (led, x, y, extra = {}) => {
 const stripsOf = (host, id = 's') => host._serverCfg.spaces.find((space) => space.id === id).led_strips;
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
+test('#1897 both height editors record an accepted strip-only device history command', async () => {
+  const first = { id: 'one', marker: null, points: [[.1, .2], [.4, .2]], heights_cm: [null,-25] };
+  const other = { id: 'two', marker: null, points: [[.1, .4], [.4, .4]], heights_cm: [-15,null] };
+  for (const [lane, enqueueCount] of [['properties',0],['standalone',1]]) {
+    const { led, host, pushed, saves } = setup({ strips: [first,other] });
+    let queued = 0;
+    host._editorRuntime._visualCommand = async run => { queued++; return run(); };
+    assert.equal(await led.editNodeHeight('s','one',1,0,lane),true);
+    assert.equal(queued,enqueueCount,'wide properties already owns the lane');
+    assert.deepEqual(stripsOf(host)[0].heights_cm,[null,0]);
+    assert.deepEqual(stripsOf(host)[1],other);
+    assert.equal(saves.length,1);
+    assert.equal(pushed.length,1);
+    const {before,after} = pushed[0];
+    assert.equal(before.kind,'led');
+    assert.equal(await led.applyHistory(before,after),'ok');
+    assert.deepEqual(stripsOf(host)[0],first);
+    assert.equal(await led.applyHistory(after,before),'ok');
+    assert.deepEqual(stripsOf(host)[0].heights_cm,[null,0]);
+    assert.deepEqual(stripsOf(host)[1],other);
+    assert.equal(pushed.length,1,'history replay does not record again');
+  }
+  const {led,host,pushed} = setup({ strips: [first,other], fail: true });
+  assert.equal(await led.editNodeHeight('s','one',1,0,'properties'),false);
+  assert.deepEqual(stripsOf(host),[first,other]);
+  assert.equal(pushed.length,0);
+});
+
 test('ТЗ §4 п.2, п.6: only a clean click adds a point — drag, second finger, cancel and synthetic clicks do not', () => {
   const { led, host } = setup();
   led.open();
