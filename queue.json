@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49092,
+  "revision": 49093,
   "nextTicket": 1135,
   "nextFence": 1133,
   "tasks": {
@@ -9445,6 +9445,10 @@
       "digest": "038778d1a8147170f16652e8a375d5c748c580e3fcf54decbd8c6a59e5fd349d",
       "issue": 1839
     },
+    "finish:37f899e1-2ba1-4b2e-baba-a95211de1ce7:finish:3:s6-label": {
+      "digest": "1aa8c01b2a52b408a214892e057d65ea28913a62c5e065355a9c4586f1ef007b",
+      "issue": 1839
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9706,7 +9710,8 @@
         "resubmission": false,
         "reviewChanges": "Замечания S4: короткий вырез с перилами → явно задан предел надпольной части и добавлен AC4; риск потери скрытой настройки → сервер проверяет только абсолютный диапазон, эффективный размер не переписывает сохранённый. Описаны стык и край здания, неизменность старых проёмов, plan-only экспорт и кэш. UI Lab остаётся визуальным эталоном. #1839 реализует общий край перекрытия, который затем использует #1838.",
         "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review"
+        "toStatus": "S7-code-review",
+        "transitionConfirmed": true
       }
     }
   },
