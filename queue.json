@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49209,
+  "revision": 49210,
   "nextTicket": 1137,
   "nextFence": 1136,
   "tasks": {
@@ -6408,185 +6408,26 @@
     },
     "1839": {
       "issue": 1839,
+      "branch": "codex/1839-stairs-opening",
       "track": "ask",
       "layer": "product",
-      "branch": "codex/1839-stairs-opening",
-      "materialSha": "be2d8b4e615a9dc39be1eab31738441dc5bdb49a",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1135,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797869600923,
-      "reviewEntry": 2,
-      "patchId": "349fb8ee10b3a6d59a5b591399547ad960b9e50d",
-      "changedFiles": [
-        "custom_components/houseplan/core/import_export.py",
-        "custom_components/houseplan/core/validation.py",
-        "demo/smoke_stair_wells.mjs",
-        "demo/smoke_stairs.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/CONFIG-COMPATIBILITY.md",
-        "scripts/config-schema.json",
-        "src/editors/properties/catalog.ts",
-        "src/editors/properties/editor.ts",
-        "src/editors/properties/patch.ts",
-        "src/editors/properties/strings.ts",
-        "src/i18n/de.json",
-        "src/i18n/en.json",
-        "src/i18n/fr.json",
-        "src/i18n/ru.json",
-        "src/plan-3d-world.ts",
-        "src/stair-rail.ts",
-        "src/stairs-editor.ts",
-        "src/stairs-symbol.ts",
-        "src/stairs-volume.ts",
-        "src/stairs.ts",
-        "test/stairs.test.mjs",
-        "tests_backend/test_validation.py"
-      ],
-      "s6": {
-        "id": "20261221T163310261-b2b0def8",
-        "name": "Тесты для задачи #1839 (перед ревью)",
-        "reportPath": "/home/sergey/hp-1839-stairs-opening/.git/process-next/runs/20261221T163310261-b2b0def8/report.json",
-        "materialSha": "be2d8b4e615a9dc39be1eab31738441dc5bdb49a",
-        "status": "passed",
-        "finishedAt": "2026-12-21T16:35:24.031Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 2,
-      "notice": {
-        "key": "1:review-findings",
-        "reason": "review-findings",
-        "status": "delivered",
-        "fromStatus": "S7-code-review",
-        "at": 1797869329909,
-        "entry": 1,
-        "requestId": "review:1839:1:2914da37791923edfc014c904f8854e1020b02a9:67fb80f799293e54c7e3ff30f47e1bc516f9c477",
-        "reviewReturn": {
-          "token": "1132:finish:37f899e1-2ba1-4b2e-baba-a95211de1ce7:finish:1:admit",
-          "materialSha": "812a3582d3fe9162fc2f5fad24aa50ef5ac93cd2",
-          "runId": 50840866257,
-          "runAttempt": 1
-        },
-        "transitionConfirmed": true
-      },
+      "status": "S8-merged",
+      "expectedBase": "e603e7c44d23c2318248536e9c2b2d34e8e16a96",
+      "mergedSha": "be2d8b4e615a9dc39be1eab31738441dc5bdb49a",
+      "mergedAt": 1797871364651,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1839:2:349fb8ee10b3a6d59a5b591399547ad960b9e50d:e603e7c44d23c2318248536e9c2b2d34e8e16a96",
-      "reviewMaterial": {
-        "materialSha": "be2d8b4e615a9dc39be1eab31738441dc5bdb49a",
-        "expectedBase": "e603e7c44d23c2318248536e9c2b2d34e8e16a96",
-        "patchId": "349fb8ee10b3a6d59a5b591399547ad960b9e50d"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1839:2:349fb8ee10b3a6d59a5b591399547ad960b9e50d:e603e7c44d23c2318248536e9c2b2d34e8e16a96",
-        "eventId": "github:50847713196:1:tick:0:review-retry",
-        "at": 1797870958867,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1839,
-        "requestId": "review:1839:2:349fb8ee10b3a6d59a5b591399547ad960b9e50d:e603e7c44d23c2318248536e9c2b2d34e8e16a96",
-        "kind": "code",
-        "base": "e603e7c44d23c2318248536e9c2b2d34e8e16a96",
-        "materialSha": "be2d8b4e615a9dc39be1eab31738441dc5bdb49a",
-        "patchId": "349fb8ee10b3a6d59a5b591399547ad960b9e50d",
-        "workflowRunId": 50847799537,
-        "workflowRunAttempt": 1,
-        "materialDigest": "235fb633d1d250a2d12f3520e5801af1ddca21fe2394b6fd8dd30db7867aaba7",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Блокер первого раунда устранён. Открытого торца под перекрытием больше нет, перила не висят за границей проёма. `visibleStairFaces` теперь добавляет обращённую к зрителю грань `well-section`. Она идёт от нижней кромки «губы» до уровня последней видимой проступи и делит рёбра с `well-landing` и с этой проступью. Поэтому луч, вошедший в проём и идущий вниз по направлению спуска, упирается либо в губу, либо в сечение, либо в сами ступени, а не в фон. Перила отсекаются той же плоскостью при любой высоте. Новый тест проверяет закрытие сечения лучами с учётом одностороннего материала на трёх длинах: 60, 183,3 и 300 см. Второй тест проверяет перила на коротком и длинном проёме при четырёх поворотах.\n\nВсе пять улучшений прошлого отчёта тоже закрыты:\n- обе формы показывают эффективную длину;\n- панель разбирает ввод через `strictNumber`;\n- рельс отсекается по границе всегда, так что вопрос порога −lip отпал;\n- docblock `straightStairInk` вернулся на место;\n- в CONFIG-COMPATIBILITY появился отдельный раздел #1839.\n\nНовых существенных рисков не нашёл. Путь данных (схема, экспорт, конверсия типа, сохранение авторского числа при ресайзе) с прошлого раунда не ухудшился. Работу можно принимать. Визуальное соответствие кадрам UI Lab по-прежнему проверяется только на приёмке.",
-          "understanding": "Задача: у прямой лестницы «Вниз» появляется необязательное поле `opening_cm` — длина выреза в полу от верхнего края. Марш, наклон, 2D-символ и навигация не меняются. Физический вырез, отделка, пунктир в 2D и 3D-hit строятся по одной границе.\n\nКак это устроено на head be2d8b4:\n- `stairCut` (src/stairs.ts) возвращает эффективную длину в пределах [одна проступь, длина марша]. Сократить проём можно только у прямого спуска.\n- `physicalStairVolume` при `cut<1` выдаёт:\n  - прямоугольник `opening`;\n  - губу `well-landing` от 0 до −lip на плоскости границы;\n  - боковины, у которых за границей верх идёт по −lip;\n  - `openingRatio`.\n- Пол, обрезка комнат и hit переходят на `opening` через уже существующий `volume.opening ?? volume.footprint`.\n- В рендер (plan-3d-world `updateStairs` и изометрический `stairVolume`) грани попадают через `visibleStairFaces`. Функция отсекает всё за вертикальной плоскостью границы. Подступенок, лежащий ровно на этой плоскости, она убирает. Затем добавляет визуальную грань `well-section` на всю ширину марша: от −lip до z последней видимой проступи (`visibleStairTreadEdges`).\n- Маска — призма по `opening`. Ветка спирали отключена условием `kind === 'spiral'`.\n- Чернила спуска берутся только у открытых проступей.\n- `stairRail` в `beam` отсекает каждую балку (стойку или поручень) плоскостью `L*openingRatio`. Высота значения не имеет.\n\nЧто сверил в этом раунде:\n- блокер и пять улучшений прошлого отчёта с конкретным кодом;\n- сечение по плоскости границы для двух случаев: граница на стыке ступеней (300/360) и посреди проступи (183,3/360). Проверил клиппинг боковин и проступи, удаление подступенка на плоскости и общие рёбра губы, сечения и проступи;\n- направление обхода `well-section` при материале `front: volume.descending`;\n- поведение маски и сечения со стороны закрытой части и у края здания;\n- клиппинг стоек и поручня;\n- панель: `parse` для `stair_cut`, `patchPropertiesTarget`, каталог;\n- диалог: `openDialog`, `saveDialog`, разметку поля;\n- кэши `physicalCache`, `stairKey`, `guard`;\n- новые тесты.",
-          "analysis": [
-            {
-              "topic": "Блокер раунда 1: открытый торец под перекрытием — устранён",
-              "assessment": "Выбран вариант (б) из прошлого отчёта: всё за границей отсекается, а плоскость границы закрывается полностью. На плоскости границы сверху вниз идут губа (0…−lip), затем `well-section` (−lip…z последней видимой проступи), а ниже лежит сама проступь. Сечение использует ту же z, что и губа (`well-landing.vertices[2][2]`), и ту же z, что и проступь. Поэтому швов по высоте нет. Ниже последней видимой проступи плоскость не закрыта. Но луч из проёма может попасть туда, только пройдя ступенчатую поверхность (проступи и подступенки непрерывны до границы), поэтому просвета не возникает. Разобрал оба случая. (1) Сценарий 300/360: граница x=120 совпадает с подступенком 11. Он удаляется по условию `riser-` с |d|≤1e-7, сечение доходит до −175 и сходится с передней половиной проступи 10. (2) Граница посреди проступи, 183,3: проступь 7 обрезается до [0; 3,3], сечение опускается до −122,5, боковины дают вертикальную кромку от −lip до −122,5 на границе. При lip = min(H/steps·0,85, 0,08H) всегда |lip| < |dz|, поэтому условие `tread < lip` выполняется и сечение создаётся при любой допустимой длине, включая одну проступь. Решение проще варианта (а) с ограничением по силуэту пола и честно закрывает край здания: за границей ничего не рисуется, искусственного пола нет. Сохранить.",
-              "evidence": "src/stairs-volume.ts:54-59, 89, 97, 153-184 (клиппинг, удаление подступенка на плоскости, `well-section`), 186-189; src/plan-3d-world.ts:948-963 (сечение входит в группу облицовки с `front: volume.descending`, vertex colors по глубине, `polygonOffset` как у спирали). Тест test/stairs.test.mjs «#1839 the section across the void…» на длинах 60, 183,3 и 300 бросает лучи `Raycaster` по +x на половине высоты губы и в середине сечения, материал `MeshBasicMaterial` по умолчанию FrontSide. Значит, тест проверяет и замкнутость, и направление обхода."
-            },
-            {
-              "topic": "Перила за границей — устранено",
-              "assessment": "`beam` теперь отсекает любую балку, конец которой выходит за `L*openingRatio`, независимо от высоты верха. Стойки за границей не строятся, стойка на границе и поручень обрезаются по плоскости, а интерполяция b1/t1 сохраняет наклон. Висящих под перекрытием перил и попаданий вне проёма больше нет, у края здания тоже. Вопрос порога 0 против −lip из прошлого улучшения отпал сам собой. Торцы поручня и стойки на границе лежат в плоскости сечения, но со стороны зрителя их закрывает сама балка, поэтому z-fighting не будет виден. Тест проверяет все вершины обоих наборов перил для проёмов 60 и 300 см при углах 0/90/183/270, а не только надпольные, как раньше.",
-              "evidence": "src/stair-rail.ts:105-115, 138-153; test/stairs.test.mjs «#1839 short and long cuts clip all rails…»."
-            },
-            {
-              "topic": "Маска, край здания, hit и чернила",
-              "assessment": "Со стороны закрытой части и снаружи силуэта `well-section` повёрнута к наблюдателю обратной стороной и отбрасывается. Её место занимает внешняя грань маски-призмы по `opening` (только запись глубины, FrontSide), которая скрывает внутренность колодца. Там, где пол есть, обзор и так перекрывает пол. Hit спуска строится по `opening`, поэтому клик над закрытой частью лестнице не достаётся (смоук проверяет t=0,72). Сечение кликабельно только как часть видимого колодца. Чернила берутся только у открытых проступей, и их передние кромки всегда лежат до границы.",
-              "evidence": "src/plan-3d-world.ts:988-1008, 1010-1014; src/stairs-volume.ts:186-189; demo/smoke_stair_wells.mjs (новый блок)."
-            },
-            {
-              "topic": "Регрессия пустого поля и кэши",
-              "assessment": "Без изменений и корректно. При `cut===1` нет ни `opening`, ни `openingRatio`, ни губы. `visibleStairFaces` возвращает исходный массив, `beam` ничего не обрезает, маска строится по `footprint`, боковины и `lastBottom` идут прежней веткой. Кэш объёма учитывает `cut`. Новый объём меняет `stairKey` в plan-3d-world, а в 2D `cut.ratio` входит в `guard`. Тест подтверждает инвалидацию при записи в тот же объект.",
-              "evidence": "src/stairs-volume.ts:39-41, 89-90, 97, 147-148, 154; src/stairs-symbol.ts:42; test/stairs.test.mjs (`notStrictEqual`)."
-            },
-            {
-              "topic": "Редакторы и контракт хранения",
-              "assessment": "Прежнее расхождение форм устранено: обе показывают эффективную длину. Панель берёт `stairCut(stair).length`, а при пустом ключе — null с плейсхолдером полной длины. Диалог показывает `cutBounds.length` от текущего значения поля длины, пока поле не правили. Авторское число переписывается только при явной правке: в диалоге по флагу `openingEdited`, в панели только при commit поля. Ресайз и смена типа или направления его сохраняют, `convertStairKind` переносит его через `...common`. Обе формы разбирают ввод через `strictNumber` и зажимают значение в [проступь, длина]. Мелочь: в панели `featureHint='stair_cut_hint'` выводит подсказку абзацем под группой, и тот же текст повторяется во `title` поля. По ТЗ подсказка нужна, так что на поведение это не влияет.",
-              "evidence": "src/editors/properties/catalog.ts:243-248; src/editors/properties/editor.ts:548-553; src/editors/properties/patch.ts (ветка `stair_cut`); src/stairs-editor.ts:386, 424-433, 752-761, 816-822; src/editors/properties/surface.ts:179, 199-200; src/stairs-editor-model.ts:41."
-            },
-            {
-              "topic": "Сопровождаемость",
-              "assessment": "Docblock «Physical boundaries before triangulation…» снова стоит над `straightStairInk`. У `visibleStairFaces` теперь точное описание, а комментарий у `well-section` объясняет неочевидное: это визуальное закрытие, а не физическая стена. Раздел документации вынесен отдельно. Есть одно слабое место. Утверждение теста `!volume.faces.includes(section)` тавтологично: сечение создаётся новым объектом. Отсутствие влияния на свет реально обеспечивает `hpLightTransparent` у всех мешей спуска, а не этот assert.",
-              "evidence": "src/stairs-volume.ts:152, 177-179, 191-194; docs/CONFIG-COMPATIBILITY.md (раздел #1839); test/stairs.test.mjs:881; src/plan-3d-world.ts:983."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "В тесте «#1839 the section across the void…» заменить тавтологичный `assert.ok(!volume.faces.includes(section))` проверкой, которая действительно защищает договорённость. Например, убедиться, что в `volume.faces` нет грани с именем `well-section`, или что меш облицовки спуска помечен `hpLightTransparent`. Цена — одна строка. Выгода: тест будет ловить регрессию, если сечение когда-нибудь перенесут в физическую модель."
-          ],
-          "boundaries": "Сборку, тесты и рендер я не запускал. Использован отчёт S6 «Тесты для задачи #1839 (перед ревью)» на be2d8b4 со статусом passed, без failures. По описанию исполнителя он включает новые Node-тесты (лучи по сечению и вершины перил), Python-тесты схемы и экспорта и смоуки. Вывод о замкнутости сечения сделан чтением геометрии в src/stairs-volume.ts для границы на стыке ступеней и посреди проступи. Его подтверждает логика raycast-теста, но не его фактический прогон.\n\nИзучены по исходникам head:\n- src/stairs-volume.ts: `physicalStairVolume`, `visibleStairFaces`, `visibleStairTreadEdges`, `stairVolume`;\n- src/stair-rail.ts: прямая ветка;\n- src/plan-3d-world.ts: `updateStairs`;\n- src/editors/properties: catalog, editor.parse, surface;\n- src/stairs-editor.ts: `openDialog`, `saveDialog`, разметка;\n- `strictNumber` в src/space-dialog.ts;\n- полный diff, включая схему, экспорт и тесты.\n\nPNG-кадры эталона UI Lab не открывались, поэтому визуальное соответствие, вид «откос, а не уходящие под плиту ступени» и отсутствие артефактов при реальных углах камеры остаются на ручной приёмке. Копирование и undo/redo отдельно не трассировал: они общие и не содержат пофилдовых списков для лестниц. Реализацию #1838 не анализировал."
-        },
-        "usage": {
-          "input_tokens": 28,
-          "cache_creation_input_tokens": 120500,
-          "cache_read_input_tokens": 1216540,
-          "output_tokens": 18163,
-          "output_tokens_details": {
-            "thinking_tokens": 10847
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 120500,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nБлокер первого раунда устранён. Открытого торца под перекрытием больше нет, перила не висят за границей проёма. `visibleStairFaces` теперь добавляет обращённую к зрителю грань `well-section`. Она идёт от нижней кромки «губы» до уровня последней видимой проступи и делит рёбра с `well-landing` и с этой проступью. Поэтому луч, вошедший в проём и идущий вниз по направлению спуска, упирается либо в губу, либо в сечение, либо в сами ступени, а не в фон. Перила отсекаются той же плоскостью при любой высоте. Новый тест проверяет закрытие сечения лучами с учётом одностороннего материала на трёх длинах: 60, 183,3 и 300 см. Второй тест проверяет перила на коротком и длинном проёме при четырёх поворотах.\n\nВсе пять улучшений прошлого отчёта тоже закрыты:\n- обе формы показывают эффективную длину;\n- панель разбирает ввод через `strictNumber`;\n- рельс отсекается по границе всегда, так что вопрос порога −lip отпал;\n- docblock `straightStairInk` вернулся на место;\n- в CONFIG-COMPATIBILITY появился отдельный раздел #1839.\n\nНовых существенных рисков не нашёл. Путь данных (схема, экспорт, конверсия типа, сохранение авторского числа при ресайзе) с прошлого раунда не ухудшился. Работу можно принимать. Визуальное соответствие кадрам UI Lab по-прежнему проверяется только на приёмке.\n\n## Понимание решения\n\nЗадача: у прямой лестницы «Вниз» появляется необязательное поле `opening_cm` — длина выреза в полу от верхнего края. Марш, наклон, 2D-символ и навигация не меняются. Физический вырез, отделка, пунктир в 2D и 3D-hit строятся по одной границе.\n\nКак это устроено на head be2d8b4:\n- `stairCut` (src/stairs.ts) возвращает эффективную длину в пределах [одна проступь, длина марша]. Сократить проём можно только у прямого спуска.\n- `physicalStairVolume` при `cut<1` выдаёт:\n  - прямоугольник `opening`;\n  - губу `well-landing` от 0 до −lip на плоскости границы;\n  - боковины, у которых за границей верх идёт по −lip;\n  - `openingRatio`.\n- Пол, обрезка комнат и hit переходят на `opening` через уже существующий `volume.opening ?? volume.footprint`.\n- В рендер (plan-3d-world `updateStairs` и изометрический `stairVolume`) грани попадают через `visibleStairFaces`. Функция отсекает всё за вертикальной плоскостью границы. Подступенок, лежащий ровно на этой плоскости, она убирает. Затем добавляет визуальную грань `well-section` на всю ширину марша: от −lip до z последней видимой проступи (`visibleStairTreadEdges`).\n- Маска — призма по `opening`. Ветка спирали отключена условием `kind === 'spiral'`.\n- Чернила спуска берутся только у открытых проступей.\n- `stairRail` в `beam` отсекает каждую балку (стойку или поручень) плоскостью `L*openingRatio`. Высота значения не имеет.\n\nЧто сверил в этом раунде:\n- блокер и пять улучшений прошлого отчёта с конкретным кодом;\n- сечение по плоскости границы для двух случаев: граница на стыке ступеней (300/360) и посреди проступи (183,3/360). Проверил клиппинг боковин и проступи, удаление подступенка на плоскости и общие рёбра губы, сечения и проступи;\n- направление обхода `well-section` при материале `front: volume.descending`;\n- поведение маски и сечения со стороны закрытой части и у края здания;\n- клиппинг стоек и поручня;\n- панель: `parse` для `stair_cut`, `patchPropertiesTarget`, каталог;\n- диалог: `openDialog`, `saveDialog`, разметку поля;\n- кэши `physicalCache`, `stairKey`, `guard`;\n- новые тесты.\n\n## Разбор решения\n\n### Блокер раунда 1: открытый торец под перекрытием — устранён\n\nВыбран вариант (б) из прошлого отчёта: всё за границей отсекается, а плоскость границы закрывается полностью. На плоскости границы сверху вниз идут губа (0…−lip), затем `well-section` (−lip…z последней видимой проступи), а ниже лежит сама проступь. Сечение использует ту же z, что и губа (`well-landing.vertices[2][2]`), и ту же z, что и проступь. Поэтому швов по высоте нет. Ниже последней видимой проступи плоскость не закрыта. Но луч из проёма может попасть туда, только пройдя ступенчатую поверхность (проступи и подступенки непрерывны до границы), поэтому просвета не возникает. Разобрал оба случая. (1) Сценарий 300/360: граница x=120 совпадает с подступенком 11. Он удаляется по условию `riser-` с |d|≤1e-7, сечение доходит до −175 и сходится с передней половиной проступи 10. (2) Граница посреди проступи, 183,3: проступь 7 обрезается до [0; 3,3], сечение опускается до −122,5, боковины дают вертикальную кромку от −lip до −122,5 на границе. При lip = min(H/steps·0,85, 0,08H) всегда |lip| < |dz|, поэтому условие `tread < lip` выполняется и сечение создаётся при любой допустимой длине, включая одну проступь. Решение проще варианта (а) с ограничением по силуэту пола и честно закрывает край здания: за границей ничего не рисуется, искусственного пола нет. Сохранить.\n\nОснование: src/stairs-volume.ts:54-59, 89, 97, 153-184 (клиппинг, удаление подступенка на плоскости, `well-section`), 186-189; src/plan-3d-world.ts:948-963 (сечение входит в группу облицовки с `front: volume.descending`, vertex colors по глубине, `polygonOffset` как у спирали). Тест test/stairs.test.mjs «#1839 the section across the void…» на длинах 60, 183,3 и 300 бросает лучи `Raycaster` по +x на половине высоты губы и в середине сечения, материал `MeshBasicMaterial` по умолчанию FrontSide. Значит, тест проверяет и замкнутость, и направление обхода.\n\n### Перила за границей — устранено\n\n`beam` теперь отсекает любую балку, конец которой выходит за `L*openingRatio`, независимо от высоты верха. Стойки за границей не строятся, стойка на границе и поручень обрезаются по плоскости, а интерполяция b1/t1 сохраняет наклон. Висящих под перекрытием перил и попаданий вне проёма больше нет, у края здания тоже. Вопрос порога 0 против −lip из прошлого улучшения отпал сам собой. Торцы поручня и стойки на границе лежат в плоскости сечения, но со стороны зрителя их закрывает сама балка, поэтому z-fighting не будет виден. Тест проверяет все вершины обоих наборов перил для проёмов 60 и 300 см при углах 0/90/183/270, а не только надпольные, как раньше.\n\nОснование: src/stair-rail.ts:105-115, 138-153; test/stairs.test.mjs «#1839 short and long cuts clip all rails…».\n\n### Маска, край здания, hit и чернила\n\nСо стороны закрытой части и снаружи силуэта `well-section` повёрнута к наблюдателю обратной стороной и отбрасывается. Её место занимает внешняя грань маски-призмы по `opening` (только запись глубины, FrontSide), которая скрывает внутренность колодца. Там, где пол есть, обзор и так перекрывает пол. Hit спуска строится по `opening`, поэтому клик над закрытой частью лестнице не достаётся (смоук проверяет t=0,72). Сечение кликабельно только как часть видимого колодца. Чернила берутся только у открытых проступей, и их передние кромки всегда лежат до границы.\n\nОснование: src/plan-3d-world.ts:988-1008, 1010-1014; src/stairs-volume.ts:186-189; demo/smoke_stair_wells.mjs (новый блок).\n\n### Регрессия пустого поля и кэши\n\nБез изменений и корректно. При `cut===1` нет ни `opening`, ни `openingRatio`, ни губы. `visibleStairFaces` возвращает исходный массив, `beam` ничего не обрезает, маска строится по `footprint`, боковины и `lastBottom` идут прежней веткой. Кэш объёма учитывает `cut`. Новый объём меняет `stairKey` в plan-3d-world, а в 2D `cut.ratio` входит в `guard`. Тест подтверждает инвалидацию при записи в тот же объект.\n\nОснование: src/stairs-volume.ts:39-41, 89-90, 97, 147-148, 154; src/stairs-symbol.ts:42; test/stairs.test.mjs (`notStrictEqual`).\n\n### Редакторы и контракт хранения\n\nПрежнее расхождение форм устранено: обе показывают эффективную длину. Панель берёт `stairCut(stair).length`, а при пустом ключе — null с плейсхолдером полной длины. Диалог показывает `cutBounds.length` от текущего значения поля длины, пока поле не правили. Авторское число переписывается только при явной правке: в диалоге по флагу `openingEdited`, в панели только при commit поля. Ресайз и смена типа или направления его сохраняют, `convertStairKind` переносит его через `...common`. Обе формы разбирают ввод через `strictNumber` и зажимают значение в [проступь, длина]. Мелочь: в панели `featureHint='stair_cut_hint'` выводит подсказку абзацем под группой, и тот же текст повторяется во `title` поля. По ТЗ подсказка нужна, так что на поведение это не влияет.\n\nОснование: src/editors/properties/catalog.ts:243-248; src/editors/properties/editor.ts:548-553; src/editors/properties/patch.ts (ветка `stair_cut`); src/stairs-editor.ts:386, 424-433, 752-761, 816-822; src/editors/properties/surface.ts:179, 199-200; src/stairs-editor-model.ts:41.\n\n### Сопровождаемость\n\nDocblock «Physical boundaries before triangulation…» снова стоит над `straightStairInk`. У `visibleStairFaces` теперь точное описание, а комментарий у `well-section` объясняет неочевидное: это визуальное закрытие, а не физическая стена. Раздел документации вынесен отдельно. Есть одно слабое место. Утверждение теста `!volume.faces.includes(section)` тавтологично: сечение создаётся новым объектом. Отсутствие влияния на свет реально обеспечивает `hpLightTransparent` у всех мешей спуска, а не этот assert.\n\nОснование: src/stairs-volume.ts:152, 177-179, 191-194; docs/CONFIG-COMPATIBILITY.md (раздел #1839); test/stairs.test.mjs:881; src/plan-3d-world.ts:983.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- В тесте «#1839 the section across the void…» заменить тавтологичный `assert.ok(!volume.faces.includes(section))` проверкой, которая действительно защищает договорённость. Например, убедиться, что в `volume.faces` нет грани с именем `well-section`, или что меш облицовки спуска помечен `hpLightTransparent`. Цена — одна строка. Выгода: тест будет ловить регрессию, если сечение когда-нибудь перенесут в физическую модель.\n\n## Границы анализа\n\nСборку, тесты и рендер я не запускал. Использован отчёт S6 «Тесты для задачи #1839 (перед ревью)» на be2d8b4 со статусом passed, без failures. По описанию исполнителя он включает новые Node-тесты (лучи по сечению и вершины перил), Python-тесты схемы и экспорта и смоуки. Вывод о замкнутости сечения сделан чтением геометрии в src/stairs-volume.ts для границы на стыке ступеней и посреди проступи. Его подтверждает логика raycast-теста, но не его фактический прогон.\n\nИзучены по исходникам head:\n- src/stairs-volume.ts: `physicalStairVolume`, `visibleStairFaces`, `visibleStairTreadEdges`, `stairVolume`;\n- src/stair-rail.ts: прямая ветка;\n- src/plan-3d-world.ts: `updateStairs`;\n- src/editors/properties: catalog, editor.parse, surface;\n- src/stairs-editor.ts: `openDialog`, `saveDialog`, разметка;\n- `strictNumber` в src/space-dialog.ts;\n- полный diff, включая схему, экспорт и тесты.\n\nPNG-кадры эталона UI Lab не открывались, поэтому визуальное соответствие, вид «откос, а не уходящие под плиту ступени» и отсутствие артефактов при реальных углах камеры остаются на ручной приёмке. Копирование и undo/redo отдельно не трассировал: они общие и не содержат пофилдовых списков для лестниц. Реализацию #1838 не анализировал.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: e603e7c44d23c2318248536e9c2b2d34e8e16a96 → be2d8b4e615a9dc39be1eab31738441dc5bdb49a\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1839, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nЗамечания S4: короткий вырез с перилами → явно задан предел надпольной части и добавлен AC4; риск потери скрытой настройки → сервер проверяет только абсолютный диапазон, эффективный размер не переписывает сохранённый. Описаны стык и край здания, неизменность старых проёмов, plan-only экспорт и кэш. UI Lab остаётся визуальным эталоном. #1839 реализует общий край перекрытия, который затем использует #1838.\n\nКод-ревью, раунд 1: открытое сечение под тонкой губой → добавлена обращённая внутрь декоративная грань от губы до последней видимой проступи, не добавляющая физическую стену для света. Выступающие поручни → все видимые балки отсекаются по той же плоскости независимо от высоты. Лучи по видимому сечению на трёх длинах (60, 183,3 и 300 см) и все вершины перил на коротком/длинном вырезе с четырьмя поворотами проверяются тестами. Поле в обеих формах показывает эффективную длину и использует строгий числовой разбор, ресайз без правки поля не переписывает сохранённое число. Документация вынесена в отдельный раздел.\n```\n\n</details>\n",
-        "createdAt": "2026-12-21T16:41:57.314Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1839,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1839",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "Замечания S4: короткий вырез с перилами → явно задан предел надпольной части и добавлен AC4; риск потери скрытой настройки → сервер проверяет только абсолютный диапазон, эффективный размер не переписывает сохранённый. Описаны стык и край здания, неизменность старых проёмов, plan-only экспорт и кэш. UI Lab остаётся визуальным эталоном. #1839 реализует общий край перекрытия, который затем использует #1838.\n\nКод-ревью, раунд 1: открытое сечение под тонкой губой → добавлена обращённая внутрь декоративная грань от губы до последней видимой проступи, не добавляющая физическую стену для света. Выступающие поручни → все видимые балки отсекаются по той же плоскости независимо от высоты. Лучи по видимому сечению на трёх длинах (60, 183,3 и 300 см) и все вершины перил на коротком/длинном вырезе с четырьмя поворотами проверяются тестами. Поле в обеих формах показывает эффективную длину и использует строгий числовой разбор, ресайз без правки поля не переписывает сохранённое число. Документация вынесена в отдельный раздел."
-        },
-        "artifactId": 17458542532,
-        "runId": 50847799537,
-        "runAttempt": 1,
-        "completedAt": "2026-12-21T16:42:04Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50847799537",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "e603e7c44d23c2318248536e9c2b2d34e8e16a96"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1797871360801,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     },
     "1842": {
       "issue": 1842,
@@ -9351,19 +9192,7 @@
   "waiting": [
     1893
   ],
-  "active": {
-    "issue": 1839,
-    "worker": "github-coordinator",
-    "token": "1135:github:50846499537:1:tick:2:admit",
-    "fence": 1135,
-    "materialSha": "be2d8b4e615a9dc39be1eab31738441dc5bdb49a",
-    "expectedBase": "e603e7c44d23c2318248536e9c2b2d34e8e16a96",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797870610671,
-    "expiresAt": 1797874956420,
-    "patchId": "349fb8ee10b3a6d59a5b591399547ad960b9e50d",
-    "reviewRequest": "review:1839:2:349fb8ee10b3a6d59a5b591399547ad960b9e50d:e603e7c44d23c2318248536e9c2b2d34e8e16a96"
-  },
+  "active": null,
   "events": {
     "finish:8696b6f9-d710-4b96-9042-e4dfb73eb771:finish:2:synchronized": {
       "digest": "ef3a7396fd4e6f10d8aa8c943113e5554aee29a7fbd4215f641ed78d382d4712",
@@ -9425,10 +9254,6 @@
       "digest": "2cbb2f5135ecf313043feeca9fae5b311460425333696a4fc1b470f23214de5e",
       "issue": 1838
     },
-    "spec-reconcile:b09a34db-5267-4589-88ce-cad88ff50869:spec-request": {
-      "digest": "b799d18a9374aa947a7612b5c463c3e9f0d1d2cfaec3ef11a540d2cf99e62158",
-      "issue": 1839
-    },
     "github:50835200960:1:spec:1838:spec-presentation": {
       "digest": "bcdc8ae7b0d820b63aa3c408fe8da58cdf611d66460f68511ab392508ac2fd86",
       "issue": 1838
@@ -9445,29 +9270,9 @@
       "digest": "59d04844eb9ebc1dcc8d97e321b3f80e588dd933ec6d800971d194292b701f54",
       "issue": 1838
     },
-    "github:50835615598:1:spec:1839:spec-presentation": {
-      "digest": "1a0be931b01d69a71bfccb423ae52f336a57d499f8f5fb65f56df760ea4c2dad",
-      "issue": 1839
-    },
-    "github:50835615598:1:spec:1839:spec-complete": {
-      "digest": "81206ade915c2a75d4f4b8585d418d807f563066f16ea3696ebf111195c095e6",
-      "issue": 1839
-    },
-    "github:50835615598:1:spec:1839:spec-label": {
-      "digest": "b4b4621bb208620d574f0c62cd4050fe998ada6c7f70f5d12a9f207b3ca73d93",
-      "issue": 1839
-    },
-    "github:50835615598:1:completions:report:c2e7854ea7861c1888c0f1065a8c9e2b3193322009814fd6f37ce5d5df6a083a": {
-      "digest": "4709279a36489f0c1419117878b3ef829428eab2f32796e34eb60be4cd735855",
-      "issue": 1839
-    },
     "github:50836155949:1:label:spec-request": {
       "digest": "5274a2a87e3c1ddf8e81c3f51a64a909c8b7203d7babb7dc493b4ffb8bebdabb",
       "issue": 1838
-    },
-    "spec-reconcile:369ef891-daf1-40d4-8bfd-bc624065d24a:spec-request": {
-      "digest": "e5155e2a66e2b33deef5515f632dfc367e97aca057b348676591e9b7c10129c7",
-      "issue": 1839
     },
     "github:50837449538:1:spec:1838:spec-presentation": {
       "digest": "9d8a0c1b876f57843accb9a0d785bc5cd6fb1b5f27803067f5044a1b377738c1",
@@ -9485,89 +9290,9 @@
       "digest": "855b087d5b577b5ef9c0bf1c1dcdbd9d173b48f3a6d6d61afdc17fc3395ac35d",
       "issue": 1838
     },
-    "spec-reconcile:fb71c882-7246-4fdc-9cac-73798a1aaef9:spec-presentation": {
-      "digest": "856397993a45e0da237e2c407474879087555e8c951212ab94bfc4049f5e8e5c",
-      "issue": 1839
-    },
-    "spec-reconcile:fb71c882-7246-4fdc-9cac-73798a1aaef9:spec-complete": {
-      "digest": "90bed0974c11e9373f09bc7b9c0e9ba1b353b1f6d07e6d3ffef51b0148b4c9e1",
-      "issue": 1839
-    },
-    "spec-reconcile:fb71c882-7246-4fdc-9cac-73798a1aaef9:spec-label": {
-      "digest": "90d93a7afe7f74abfe3b34c95b9ed86620db55af7c1477b3524dd72f124a1582",
-      "issue": 1839
-    },
-    "github:50837715331:1:completions:report:ec69a4fd2fd2bbd6bb6e597d4f7a8da5943f4bae956d5f9ece78a197060097cc": {
-      "digest": "267e3d7a19300bb2a03ff2d2eed3ac0f97d62b33e4c525a0cd7fb644f59a0f2c",
-      "issue": 1839
-    },
-    "finish:37f899e1-2ba1-4b2e-baba-a95211de1ce7:finish:2:synchronized": {
-      "digest": "cbf5813b9ce621e6ccc3591606d86909694997a687d5443e3355d259f08f208c",
-      "issue": 1839
-    },
-    "finish:f1985a44-40d7-43af-96f1-3d588a3c7fc6": {
-      "digest": "bce756efc233aedff2e1090836fb0ce735e7771e9752bbbc2d35b328a7da30db",
-      "issue": 1839
-    },
-    "finish:70531087-f771-44c4-9fa9-667a17463604": {
-      "digest": "d260a77a5457e25472b92813deacdeaa6ad0276658da2e7b89db4889077a3471",
-      "issue": 1839
-    },
-    "finish:c431cfab-eb41-409b-a1e2-f57c1b439c42": {
-      "digest": "038778d1a8147170f16652e8a375d5c748c580e3fcf54decbd8c6a59e5fd349d",
-      "issue": 1839
-    },
-    "finish:37f899e1-2ba1-4b2e-baba-a95211de1ce7:finish:3:s6-label": {
-      "digest": "1aa8c01b2a52b408a214892e057d65ea28913a62c5e065355a9c4586f1ef007b",
-      "issue": 1839
-    },
-    "finish:37f899e1-2ba1-4b2e-baba-a95211de1ce7:finish:4:review-requested": {
-      "digest": "adee5f9118331edc4304eae69e3cc0a6d064464889450480b467422a607f6b69",
-      "issue": 1839
-    },
-    "github:50840781816:1:tick:0:review-retry": {
-      "digest": "aeed83d552022a455caa0b95735cb9d81443eec5a1c116490e0d65a242d41bae",
-      "issue": 1839
-    },
-    "github:50840781816:1:completions:message:47dd04ab547b5bee51a9dec13f4e8cf2ca499fa88156a4dc61e022f675b895f0": {
-      "digest": "ee0afa1bd788dccf5445e77a291c8f35d98d86b46c251a3bf9f2ff19882a2c22",
-      "issue": 1839
-    },
-    "github:50840781816:1:completions:message:adddedc01d9eb06ae4f7df8ae00252caae1aab39d52cd50bf451ccdb91a4fdc2": {
-      "digest": "2902efddb19b36da40dd0ac4879f358b2b953d73950beac70fac6dcc4b78bff9",
-      "issue": 1839
-    },
-    "github:50840781816:1:completions:message:5b7b8774547c1b2744c76aafaccb6e55115c7a77f86c75fcbbb07f4e858e302d": {
-      "digest": "365699e98f2e0aae5cd773ee2420ce2a472e2cbb601caeafbb64b68b526cb086",
-      "issue": 1839
-    },
-    "github:50840781816:1:completions:message:06ad1292be3dbcd40697988a6da77f68ed8c22bc44c8dfb6d8ec4fb30dcf1415": {
-      "digest": "a13fdc1144d1cf2341677702e5f028c1ac5e1ada2452aa762ad85e4390e796cf",
-      "issue": 1839
-    },
-    "github:50840781816:1:completions:message:e3cd5cdd3d0829fc8046ddcedd39bcc7ca10302c68e140e317d081fdffa6d005": {
-      "digest": "4695f696ba75e80ef3c9733553b55f563acbf4831d5750567c63f3f8706cacb0",
-      "issue": 1839
-    },
-    "github:50842244051:1:tick:0:review-return": {
-      "digest": "87615f36371b4bdc091d4b46158d8bae1bcca0e6d96ab0de4a15d150a7e8a75e",
-      "issue": 1839
-    },
-    "github:50842244051:1:tick:0:return-label": {
-      "digest": "eab16576fd211119c3d2e4bbf74141d827e08515cc38bd7fc6a0d631ba9929f9",
-      "issue": 1839
-    },
     "finish:40542fb2-07f2-446d-b0a4-ed946cf3afa6:finish:2:synchronized": {
       "digest": "93d26c259690e2fbc669561cd9bcf1774c0b667e3588b339877c853fad528c98",
       "issue": 1893
-    },
-    "github:50842244051:1:completions:report:67d2e4a1d766390bcb2b294850f579606416d59fd147d01ed68924a0ee30ef36": {
-      "digest": "cfa1e50078a3bf6067b8c0ebb652510cfb20eb43a6540223b5c89fde28fc0a35",
-      "issue": 1839
-    },
-    "github:50842244051:1:completions:metadata:623d8647-4628-4bb7-a9d9-765fd94816e8:task-notice:1839::": {
-      "digest": "06484863f1d416a8f8f10d811d1e5ddfb27494d332c8511ea570d7b5bc0035e3",
-      "issue": 1839
     },
     "finish:40542fb2-07f2-446d-b0a4-ed946cf3afa6:finish:3:s6-label": {
       "digest": "1b4295d667b98ac204f7f03c3b93d3c4a29cd937a6d2c39cfcca88d3da98b752",
@@ -9604,74 +9329,6 @@
     "github:50843595676:1:completions:metadata:fd73a70a-87e4-4392-ab98-c155243d3297:task-notice:1893::": {
       "digest": "2a7d08b67fd68dd43444c1bfb67c1a1a134bbbd69cc0bb047fc5994ecf1d428a",
       "issue": 1893
-    },
-    "github:50846499537:1:completions:message:7cf891773dcab9ecd586ff524b2a8ea181af2b90680b3dc1e732e2a92ef9555d": {
-      "digest": "e4767551b0d5c3cfe5d792acabb82a33faae5f2c87f4e6e54dfb74ef151ff9c1",
-      "issue": 1839
-    },
-    "finish:b6c0f3c2-1e24-4cca-95bd-712ec133c3cb:finish:1:automation-pending": {
-      "digest": "bfd3ca6e4af0552d35d265432e4e420dc765f1298a3e1454d1fb070457bbf8a6",
-      "issue": 1839
-    },
-    "finish:3aab36fd-cb2e-4c90-b8c4-904df80ed410": {
-      "digest": "032032b65a163521835a7886bce86c8c95765d71e72b3645e711ac0c619960e4",
-      "issue": 1839
-    },
-    "finish:b6c0f3c2-1e24-4cca-95bd-712ec133c3cb:finish:2:synchronized": {
-      "digest": "c11c71cd9a4637bc998472a14893b333bfb1260365028525ddfa607453a45f51",
-      "issue": 1839
-    },
-    "finish:a8ae1712-9784-4dd1-b391-2f5b71703e1a": {
-      "digest": "687e55d06aac16b5d450a7c6d6415188a580da9a1d81396d28f67ac9c013823a",
-      "issue": 1839
-    },
-    "dev-build:50846499537:1:webhook": {
-      "digest": "ed354acd8fbb34e2470d278710b2f6aa91877e2a5753290838103956ae1cfe5d",
-      "issue": 1839
-    },
-    "dev-build:50846499537:1:webhook:02a57e62-63fc-4159-88f6-bb345c376e8c:delivered": {
-      "digest": "ba8a0406e0deb68b9ee341deec6ca8acca6b2884fd2804fc8248856094704e1f",
-      "issue": 1839
-    },
-    "finish:d4d0107c-56d9-49c9-b503-e603d864d8aa": {
-      "digest": "1ea563d44ff45d2f051a79b6e05ea48174e2ddad4238cb2c07bea17195b2e3ad",
-      "issue": 1839
-    },
-    "finish:5417e27d-8e61-486d-9f7f-0f2ab0526086": {
-      "digest": "a0d04c8f8cb6d67601b8d7e69931f7493f8275f2cfbc5952047bfc6562e30d4c",
-      "issue": 1839
-    },
-    "finish:b6c0f3c2-1e24-4cca-95bd-712ec133c3cb:finish:3:s6-label": {
-      "digest": "b264404f65cfaea87977a0fe06f3e32b7f46474df8c0910ff83b7973f3d5d3f3",
-      "issue": 1839
-    },
-    "finish:b6c0f3c2-1e24-4cca-95bd-712ec133c3cb:finish:4:review-requested": {
-      "digest": "49a927ef1278e0a2350ab298fd97526933bd7d074dfec388de3b22d45c060e38",
-      "issue": 1839
-    },
-    "github:50847713196:1:tick:0:review-retry": {
-      "digest": "df1c076c0fbaf86b3486ae53c1e50c7d469075e8cdcb5556d6e37439565998cb",
-      "issue": 1839
-    },
-    "github:50847713196:1:completions:message:2c43a33ada59b622b37f58c7b4005122daee68851dc8ef5b070127429fdb0dca": {
-      "digest": "5eadac4f9a7790259f5659b1adcb5a9315be65e41d8adb15bdd8034e2ddead6d",
-      "issue": 1839
-    },
-    "github:50847713196:1:completions:message:c54bf0148fe57945f683e4b5eddf215e0af3b3a4d99e5461aa61d56628187826": {
-      "digest": "d32d3f50e109c6a7290af9104c411424bce98034db4398490085e4943560e09d",
-      "issue": 1839
-    },
-    "finish:b6c0f3c2-1e24-4cca-95bd-712ec133c3cb:finish:9:review-presentation": {
-      "digest": "d167413a83ce44b32703acddcfbc48affb88be0503ea34e6267201f7a3b5c117",
-      "issue": 1839
-    },
-    "github:50849007678:1:tick:0:review-complete": {
-      "digest": "a9144321bca1d1bad4d744db750ba083cdeb912ed49ad042bb542e7482cfd9ac",
-      "issue": 1839
-    },
-    "finish:b6c0f3c2-1e24-4cca-95bd-712ec133c3cb:finish:9:automation-pending": {
-      "digest": "cdc9a82a5ff039403cbb9539426ac32be66e82c8bf197ce6bda0a467a5c25334",
-      "issue": 1839
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -9779,52 +9436,6 @@
         "delivered": true
       }
     },
-    "spec-reconcile:369ef891-daf1-40d4-8bfd-bc624065d24a:spec-request:spec-resubmitted:1839": {
-      "digest": "e5155e2a66e2b33deef5515f632dfc367e97aca057b348676591e9b7c10129c7",
-      "issue": 1839,
-      "message": {
-        "kind": "spec-resubmitted",
-        "issue": 1839,
-        "at": 1797867595334,
-        "previousRound": 1,
-        "round": 2,
-        "requestId": "spec:1839:38d5e46468b612be1163dfc5e66444f5837808e937894a2fb8839c5d8066af20",
-        "reviewChanges": "Замечания S4: короткий вырез с перилами → явно задан предел надпольной части и добавлен AC4; риск потери скрытой настройки → сервер проверяет только абсолютный диапазон, эффективный размер не переписывает сохранённый. Описаны стык и край здания, неизменность старых проёмов, plan-only экспорт и кэш. UI Lab остаётся визуальным эталоном. #1839 реализует общий край перекрытия, который затем использует #1838.",
-        "fromStatus": "S3-spec",
-        "toStatus": "S4-spec-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:37f899e1-2ba1-4b2e-baba-a95211de1ce7": {
-      "digest": "2b9ec200c747bfb30270c69bcd3293bb5fafe580b4826f1b4c9b5e3bbe59cab0",
-      "issue": 1839,
-      "message": {
-        "kind": "queued",
-        "issue": 1839,
-        "at": 1797868397010,
-        "entry": 1,
-        "track": "ask",
-        "layer": "product",
-        "materialSha": "812a3582d3fe9162fc2f5fad24aa50ef5ac93cd2",
-        "delivered": true
-      }
-    },
-    "finish:37f899e1-2ba1-4b2e-baba-a95211de1ce7:finish:1:admit": {
-      "digest": "cfc08d4e4ae0c3f1d36c76cbc2005fabfa126d2f07e6128362df0aba52f8ada8",
-      "issue": 1839,
-      "message": {
-        "kind": "admitted",
-        "issue": 1839,
-        "at": 1797868707745,
-        "entry": 1,
-        "track": "ask",
-        "layer": "product",
-        "materialSha": "812a3582d3fe9162fc2f5fad24aa50ef5ac93cd2",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
     "finish:40542fb2-07f2-446d-b0a4-ed946cf3afa6": {
       "digest": "02e88faba1ff55c118c44d0bee56b4fec883925b48a5b9295d2bccabe4b1c477",
       "issue": 1893,
@@ -9846,37 +9457,6 @@
           "execution": "wsl",
           "failures": []
         },
-        "delivered": true
-      }
-    },
-    "finish:37f899e1-2ba1-4b2e-baba-a95211de1ce7:finish:3:s6-complete": {
-      "digest": "ddc9af02958c0ee74ad373fe50e74f1801831938666876dd0fd14598efb7d0fd",
-      "issue": 1839,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1839,
-        "at": 1797868867188,
-        "entry": 1,
-        "track": "ask",
-        "layer": "product",
-        "materialSha": "812a3582d3fe9162fc2f5fad24aa50ef5ac93cd2",
-        "phase": "review",
-        "evidence": {
-          "id": "20261221T155843631-dcdc891f",
-          "name": "Тесты для задачи #1839 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1839-stairs-opening/.git/process-next/runs/20261221T155843631-dcdc891f/report.json",
-          "materialSha": "812a3582d3fe9162fc2f5fad24aa50ef5ac93cd2",
-          "status": "passed",
-          "finishedAt": "2026-12-21T16:01:05.974Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "Замечания S4: короткий вырез с перилами → явно задан предел надпольной части и добавлен AC4; риск потери скрытой настройки → сервер проверяет только абсолютный диапазон, эффективный размер не переписывает сохранённый. Описаны стык и край здания, неизменность старых проёмов, plan-only экспорт и кэш. UI Lab остаётся визуальным эталоном. #1839 реализует общий край перекрытия, который затем использует #1838.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     },
@@ -9930,86 +9510,6 @@
         "newReview": true,
         "resubmission": true,
         "reviewChanges": "Выбор цели и список перекрытий входят через один маршрут для трёх редакторов. Проверьте отдельно приоритет ручек и активных инструментов, выбор команд ПКМ без записи, сохранение цели до конца начатого жеста и отсутствие изменений View и touch.\n\n### Исправления по предыдущему ревью\n\n- Выбор комнаты блокировал следующую работу с перегородками и другими объектами → предпочтение в «Плане» сохраняется только для объектов с собственным перетаскиванием и действует рядом с точкой выбора. Если альтернативный обработчик не забрал событие, оно доходит до обычного маршрута. Chromium проверяет выбор комнаты в обоих списках, затем ПКМ и реальный перенос перегородки с той же точки.\n- UI‑1051 вызывал прежний внутренний API и не показывал меню → обе сцены проходят через рабочий обработчик контекстного меню. Владелец принял восемь кадров с пунктом «Свойства». Повторная адресная проверка прошла на 14 из 14 сцен, включая шесть соседних кадров меню устройств. Проверка геометрии подтверждает принятый размер карточного меню 157 × 186 px и прежний контракт наведения без изменения размеров, положения и цвета текста.\n- Прозрачная часть картинки перехватывала ЛКМ → обе кнопки используют тот же результат проверки пикселя. Браузерный сценарий проверяет окрашенную и прозрачную половины. Порядок вложения кешируется для текущей геометрии, после декодирования альфы кеш обновляется. Индекс маркеров перестраивается при смене режима, где учитывается порядок отрисовки.\n- В общем прогоне обнаружилось нестабильное «Выделить всё» в поле настроек комнаты → команда выделяет текст напрямую в целевом поле. Постороннее подтверждение записи не отзывает меню живого поля. Три независимых запуска Chromium прошли, в каждом выполнены три последовательных выделения. После исправления повторно прошли 14 из 14 кадров меню.\n\nАдресно прошли браузерный сценарий редакторов и 36 модульных тестов для маркеров, мебели и радара. Восемь принятых PNG совпали с повторными снимками побайтно. [Первый раунд ревью](https://github.com/Matysh/houseplan-card/issues/1893#issuecomment-7916958036).",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:b6c0f3c2-1e24-4cca-95bd-712ec133c3cb": {
-      "digest": "e159bb6d4306539a5ed6a6ad183b7552e863193db89499af67cea6a11cae15b5",
-      "issue": 1839,
-      "message": {
-        "kind": "queued",
-        "issue": 1839,
-        "at": 1797869600923,
-        "entry": 2,
-        "track": "ask",
-        "layer": "product",
-        "materialSha": "d38af7c1ba38fbce2fc2ae24fdeff16b2b7163ca",
-        "evidence": {
-          "id": "20261221T155843631-dcdc891f",
-          "name": "Тесты для задачи #1839 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1839-stairs-opening/.git/process-next/runs/20261221T155843631-dcdc891f/report.json",
-          "materialSha": "812a3582d3fe9162fc2f5fad24aa50ef5ac93cd2",
-          "status": "passed",
-          "finishedAt": "2026-12-21T16:01:05.974Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "github:50846499537:1:tick:2:admit": {
-      "digest": "f61402a490f29d93cf85baf484125d562e29d5611d9abbe304afbc59a3a4de16",
-      "issue": 1839,
-      "message": {
-        "kind": "admitted",
-        "issue": 1839,
-        "at": 1797870610671,
-        "entry": 2,
-        "track": "ask",
-        "layer": "product",
-        "materialSha": "d38af7c1ba38fbce2fc2ae24fdeff16b2b7163ca",
-        "phase": "sync",
-        "evidence": {
-          "id": "20261221T155843631-dcdc891f",
-          "name": "Тесты для задачи #1839 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1839-stairs-opening/.git/process-next/runs/20261221T155843631-dcdc891f/report.json",
-          "materialSha": "812a3582d3fe9162fc2f5fad24aa50ef5ac93cd2",
-          "status": "passed",
-          "finishedAt": "2026-12-21T16:01:05.974Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:b6c0f3c2-1e24-4cca-95bd-712ec133c3cb:finish:3:s6-complete": {
-      "digest": "0d9866189b2ff4bd3496cf65e1bbe40482f08f02053b1dc55adce776275985e3",
-      "issue": 1839,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1839,
-        "at": 1797870925297,
-        "entry": 2,
-        "track": "ask",
-        "layer": "product",
-        "materialSha": "be2d8b4e615a9dc39be1eab31738441dc5bdb49a",
-        "phase": "review",
-        "evidence": {
-          "id": "20261221T163310261-b2b0def8",
-          "name": "Тесты для задачи #1839 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1839-stairs-opening/.git/process-next/runs/20261221T163310261-b2b0def8/report.json",
-          "materialSha": "be2d8b4e615a9dc39be1eab31738441dc5bdb49a",
-          "status": "passed",
-          "finishedAt": "2026-12-21T16:35:24.031Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": true,
-        "reviewChanges": "Замечания S4: короткий вырез с перилами → явно задан предел надпольной части и добавлен AC4; риск потери скрытой настройки → сервер проверяет только абсолютный диапазон, эффективный размер не переписывает сохранённый. Описаны стык и край здания, неизменность старых проёмов, plan-only экспорт и кэш. UI Lab остаётся визуальным эталоном. #1839 реализует общий край перекрытия, который затем использует #1838.\n\nКод-ревью, раунд 1: открытое сечение под тонкой губой → добавлена обращённая внутрь декоративная грань от губы до последней видимой проступи, не добавляющая физическую стену для света. Выступающие поручни → все видимые балки отсекаются по той же плоскости независимо от высоты. Лучи по видимому сечению на трёх длинах (60, 183,3 и 300 см) и все вершины перил на коротком/длинном вырезе с четырьмя поворотами проверяются тестами. Поле в обеих формах показывает эффективную длину и использует строгий числовой разбор, ресайз без правки поля не переписывает сохранённое число. Документация вынесена в отдельный раздел.",
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
