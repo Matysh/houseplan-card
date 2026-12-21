@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 48649,
-  "nextTicket": 1125,
+  "revision": 48650,
+  "nextTicket": 1126,
   "nextFence": 1125,
   "tasks": {
     "934": {
@@ -8006,6 +8006,20 @@
         "status": "not-required"
       }
     },
+    "1890": {
+      "issue": 1890,
+      "track": "ship",
+      "layer": "product",
+      "branch": "codex/1890-decor-asset-guard",
+      "materialSha": "a073adc32d2db863b940594cd04154aff4e47f66",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1125,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797839386249,
+      "reviewEntry": 1
+    },
     "1891": {
       "issue": 1891,
       "branch": "issue/1891-release-return-b5d0b97a70b9",
@@ -8986,7 +9000,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1890
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -9016,6 +9032,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:6fbe8adf-cee5-4c65-9102-dadee5e7cf58": {
+      "digest": "d14fd9eb26189470cb990554b766fee788b4107b706eaebe310e3026a33f10b2",
+      "issue": 1890,
+      "message": {
+        "kind": "queued",
+        "issue": 1890,
+        "at": 1797839386249,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "a073adc32d2db863b940594cd04154aff4e47f66"
       }
     }
   },
