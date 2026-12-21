@@ -3,7 +3,7 @@ import { plan3dCamera, plan3dFloorFrustum, plan3dPaintBounds, plan3dPointAtHeigh
 import { Plan3dFreeCamera, type FreeCameraState, type Plan3dNavigation } from './plan-3d-free-camera';
 import { orbitCoastStep, orbitReleaseVelocity, type OrbitSample } from './plan-3d-inertia';
 import { RENDER_UNITS_PER_CM } from './physical-coordinates';
-import { Plan3dWorld, type Plan3dContactShadow, type Plan3dOutline, type Plan3dRoomHover, type Plan3dWorldInput } from './plan-3d-world';
+import { plan3dLedTubeAxis, Plan3dWorld, type Plan3dContactShadow, type Plan3dOutline, type Plan3dRoomHover, type Plan3dWorldInput } from './plan-3d-world';
 import { Plan3dViewport, type Plan3dFrame, type Plan3dOutputEvent } from './plan-3d-viewport';
 import { readPlan3dMarkerFaces, type Plan3dMarker } from './plan-3d-markers';
 import { Plan3dLightMotion } from './plan-3d-light-motion';
@@ -971,22 +971,26 @@ export class Plan3dHost {
     return this.world.screenCoreSilhouettes(ids, camera, this.canvas.getBoundingClientRect());
   }
 
-  private zigbeeAnchor(id: string): ZigbeeWorldAnchor | undefined {
+  private zigbeeAnchor(id: string, ribbonTop = true): ZigbeeWorldAnchor | undefined {
     const presentation = this.presentation;
     if (!presentation) return;
     const ribbon = presentation.world.ribbons?.find(item => item.owner === id);
     if (ribbon) {
-      const { points, closed } = ribbon.path;
-      const segments = points.slice(0, closed ? points.length : -1).map((a, index) => {
-        const b = points[(index + 1) % points.length];
-        return { a, b, length: Math.hypot(b[0] - a[0], b[1] - a[1]) };
+      const axis = plan3dLedTubeAxis(ribbon, ribbon.height ?? presentation.sectionHeight);
+      if (axis.length < 2) return;
+      const closed = ribbon.path.closed && axis.length > 2;
+      const segments = axis.slice(0, closed ? axis.length : -1).map((a, index) => {
+        const b = axis[(index + 1) % axis.length];
+        return { a, b, length: a.distanceTo(b) };
       });
       let half = segments.reduce((sum, segment) => sum + segment.length, 0) / 2;
       for (const { a, b, length } of segments) {
         if (length > 0 && half <= length) {
-          const t = half / length;
-          return { point: new Vector3(a[0] + (b[0] - a[0]) * t, ribbon.height ?? presentation.sectionHeight,
-            a[1] + (b[1] - a[1]) * t), clearance: 0 };
+          const point = a.clone().lerp(b, half / length);
+          // Arrow ink lifts off the tube, but the projected hit/tooltip
+          // anchor stays on its centreline, never on a grazing edge.
+          if (ribbonTop) point.y += ribbon.width / 2;
+          return { point, clearance: 0 };
         }
         half -= length;
       }
@@ -1005,7 +1009,7 @@ export class Plan3dHost {
   screenRouteAnchor(id: string): PlanPoint | undefined {
     const camera = this.viewport.interactiveFrame(.5, .5)?.camera;
     if (!camera || !this.canvas.hasAttribute('data-hp-plan-3d-ready')) return;
-    const point = this.zigbeeAnchor(id)?.point.project(camera);
+    const point = this.zigbeeAnchor(id, false)?.point.project(camera);
     if (!point || ![point.x, point.y, point.z].every(Number.isFinite) || point.z < -1 || point.z > 1) return;
     const box = this.canvas.getBoundingClientRect();
     return [box.left + (point.x + 1) * box.width / 2, box.top + (1 - point.y) * box.height / 2];

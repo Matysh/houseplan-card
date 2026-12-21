@@ -31,7 +31,7 @@ try {
       space.view_box = [0, 0, 5, 5];
       space.settings = { ...space.settings, show_names: false, glow_enabled: false };
       space.led_strips = [{ id: 'zigbee-3d-led', marker: 'd_light1', active: true,
-        points: [[3.2, 3.1], [4, 3.1], [4, 3.5]] }];
+        points: [[3.2, 3.1], [4, 3.1], [4, 3.5]], heights_cm: [60, 120, 100] }];
       const shown = ['d_lamp', 'd_light1'];
       cfg.markers = cfg.markers.map(m => ({ ...m, hidden: !shown.includes(m.id) }));
       const present = new Set(cfg.markers.map(m => m.id));
@@ -110,13 +110,20 @@ try {
     const host = window.__card._plan3dHost;
     const lamp = host.paintedMarkers.find(item => item.id === 'd_lamp'), face = lamp.faces[0];
     const ribbon = host.presentation.world.ribbons.find(item => item.owner === 'd_light1');
-    const [a, b, c] = ribbon.path.points;
-    const t = (1 + Math.hypot(c[0] - b[0], c[1] - b[1]) / Math.hypot(b[0] - a[0], b[1] - a[1])) / 2;
+    const [a, b, c] = ribbon.anchors;
+    const [ha,hb,hc] = ribbon.levels;
+    const ab = Math.hypot(b[0]-a[0],hb-ha,b[1]-a[1]);
+    const bc = Math.hypot(c[0]-b[0],hc-hb,c[1]-b[1]);
+    const t = (ab+bc)/(2*ab);
+    if (!(ha<hb && hc<hb && t<1)) throw Error('Fixture must contain a sloped first leg holding the physical midpoint');
+    const axisHeight=ha+(hb-ha)*t;
+    const top=axisHeight+ribbon.width/2;
     return {
       lamp: [lamp.center[0] + (face.left + face.right) * lamp.diameter / 2, lamp.height,
         lamp.center[1] + (face.top + face.bottom) * lamp.diameter / 2],
       lampRadius: Math.max(face.right - face.left, face.bottom - face.top) * lamp.diameter / 2,
-      led: [a[0] + (b[0] - a[0]) * t, ribbon.height ?? host.presentation.sectionHeight, a[1] + (b[1] - a[1]) * t],
+      led: [a[0]+(b[0]-a[0])*t, top, a[1]+(b[1]-a[1])*t],
+      ledFirstNodeTop: ribbon.height,
     };
   });
 
@@ -132,6 +139,8 @@ try {
   assert.equal(initial.svg, 0);
   assert.equal(initial.halos, 0);
   assert.ok(distance(arrow.joint, arrow.base) < .001, 'shaft ends exactly at the cone base');
+  assert.ok(Math.abs(anchors.led[1]-anchors.ledFirstNodeTop)>30,
+    'the route source must differ materially from the first LED node height');
   assert.ok(distance(arrow.start, [anchors.led[0],anchors.led[1]+arrow.radii[0],anchors.led[2]]) < .001,
     'direction starts just above the physical LED');
   assert.ok(Math.abs(Math.hypot(arrow.tip[0]-anchors.lamp[0],arrow.tip[2]-anchors.lamp[2])

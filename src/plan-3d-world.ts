@@ -354,11 +354,10 @@ function revealInk(surfaces: readonly IsoOpeningSurface[], side: Paint): LineSeg
   return faces.length ? [faceInk(faces, edgeTone(side.color), .4 * side.opacity)] : [];
 }
 
-/** A continuous LED tube. Cut each section on the joint bisector so both
- * cylinders meet at the same ellipse, including changes in elevation. */
-function ledTube(ribbon: Plan3dLedRibbon, top: number): BufferGeometry {
+/** The same deduplicated centreline owns tube paint and spatial anchors. */
+export function plan3dLedTubeAxis(ribbon: Plan3dLedRibbon, top: number): Vector3[] {
   const { anchors, levels, path, width, depth } = ribbon;
-  const radius = width / 2, sides = 32;
+  const radius = width / 2;
   const source = levels && anchors ? anchors : path.points;
   const nodes: Vector3[] = [];
   for (let i = 0; i < source.length; i++) {
@@ -368,7 +367,15 @@ function ledTube(ribbon: Plan3dLedRibbon, top: number): BufferGeometry {
     if (!nodes.length || p.distanceToSquared(nodes[nodes.length - 1]) > 1e-12) nodes.push(p);
   }
   if (path.closed && nodes.length > 1 && nodes[0].distanceToSquared(nodes[nodes.length - 1]) < 1e-12) nodes.pop();
-  const count = nodes.length, closed = path.closed && count > 2;
+  return nodes;
+}
+
+/** A continuous LED tube. Cut each section on the joint bisector so both
+ * cylinders meet at the same ellipse, including changes in elevation. */
+function ledTube(ribbon: Plan3dLedRibbon, top: number): BufferGeometry {
+  const nodes = plan3dLedTubeAxis(ribbon, top);
+  const radius = ribbon.width / 2, sides = 32;
+  const count = nodes.length, closed = ribbon.path.closed && count > 2;
   const geometry = new BufferGeometry();
   if (count < 2) return geometry;
   const axes = nodes.slice(0, closed ? count : count - 1).map((p, i) =>
