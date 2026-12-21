@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49855,
+  "revision": 49856,
   "nextTicket": 1149,
   "nextFence": 1148,
   "tasks": {
@@ -8257,7 +8257,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "0f6a410283854ae7450371995e8165ea854729da"
       }
     },
     "1901": {
@@ -9417,6 +9418,18 @@
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
         "delivered": true
+      }
+    },
+    "dev-build:50906406868:1:1900": {
+      "digest": "f07297cbf952bff87b1656bb190c189b49084e07d115a5e6a6b0b9a6dc4ab36d",
+      "issue": 1900,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1900,
+        "at": 1797889778921,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "0f6a410283854ae7450371995e8165ea854729da"
       }
     }
   },
