@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49042,
+  "revision": 49043,
   "nextTicket": 1131,
   "nextFence": 1131,
   "tasks": {
@@ -9015,18 +9015,12 @@
       }
     },
     "1838": {
-      "requestId": "spec:1838:9d3b9552cec6bff3080f57b9b3b360632708aff257afd332c2c5c740410363ab",
-      "contextDigest": "9d3b9552cec6bff3080f57b9b3b360632708aff257afd332c2c5c740410363ab",
+      "requestId": "spec:1838:ed8b3a1475447359834e65aa4a029ef9b5ac1a22c3109d29063914dc66855721",
+      "contextDigest": "ed8b3a1475447359834e65aa4a029ef9b5ac1a22c3109d29063914dc66855721",
       "base": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
-      "round": 1,
-      "status": "changes_requested",
-      "updatedAt": 1797867238023,
-      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50833888315",
-      "transition": {
-        "from": "S4-spec-review",
-        "to": "S3-spec",
-        "confirmed": true
-      }
+      "round": 2,
+      "status": "pending",
+      "updatedAt": 1797867503976
     },
     "1839": {
       "requestId": "spec:1839:e11da5e64907a47259fef918f963c63685b54a75032ef625257d5e542774a322",
@@ -9153,6 +9147,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "spec:1838:spec:1838:ed8b3a1475447359834e65aa4a029ef9b5ac1a22c3109d29063914dc66855721": {
+      "issue": 1838,
+      "kind": "spec",
+      "requestId": "spec:1838:ed8b3a1475447359834e65aa4a029ef9b5ac1a22c3109d29063914dc66855721",
+      "materialSha": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
+      "expectedBase": "67fb80f799293e54c7e3ff30f47e1bc516f9c477",
+      "patchId": "ed8b3a1475447359834e65aa4a029ef9b5ac1a22c3109d29063914dc66855721",
+      "status": "pending",
+      "presentation": {
+        "round": 2,
+        "occurredAt": "2026-12-21T15:38:23.976Z"
+      }
     }
   },
   "waiting": [],
@@ -9254,6 +9261,10 @@
       "digest": "4709279a36489f0c1419117878b3ef829428eab2f32796e34eb60be4cd735855",
       "issue": 1839
     },
+    "github:50836155949:1:label:spec-request": {
+      "digest": "5274a2a87e3c1ddf8e81c3f51a64a909c8b7203d7babb7dc493b4ffb8bebdabb",
+      "issue": 1838
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9341,6 +9352,22 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "github:50836155949:1:label:spec-request:spec-resubmitted:1838": {
+      "digest": "5274a2a87e3c1ddf8e81c3f51a64a909c8b7203d7babb7dc493b4ffb8bebdabb",
+      "issue": 1838,
+      "message": {
+        "kind": "spec-resubmitted",
+        "issue": 1838,
+        "at": 1797867503976,
+        "previousRound": 1,
+        "round": 2,
+        "requestId": "spec:1838:ed8b3a1475447359834e65aa4a029ef9b5ac1a22c3109d29063914dc66855721",
+        "reviewChanges": "Замечания S4: риск общего атласа и безграничного пересчёта → отдельный лимит ресурсов LED, сроки и критерии деградации; ожидание несуществующих действий → никаких новых операций с топологией в UI; двусмысленность высоты → отсчёт по низу, числовая канонизация и сохранение при понижении среза. Описаны 2D/старый 2.5D, выбор в режиме плана, полный/plan-only перенос, служебная маска лестницы и привязка высот к исходным сегментам. UI Lab остаётся визуальным эталоном. #1839 сливается первым: #1838 использует реальный край перекрытия для света и попадания без дублирования геометрии.",
+        "fromStatus": "S3-spec",
+        "toStatus": "S4-spec-review",
+        "transitionConfirmed": true
       }
     }
   },
