@@ -6960,8 +6960,8 @@ public _saveOpening(): void {
     } else if (Number(this.host._serverCfg?.model_version || 0) >= 9) {
       const segments = sp.wall_segments || [];
       if (sp.plan_graph) {
-        // The settings dialog edits the opening in place. For a legacy row
-        // use the saved centre, avoiding a render-coordinate round trip.
+        // The settings dialog edits the opening in place. Use the saved
+        // centre for existing openings, avoiding a render-coordinate round trip.
         if (previous) { o.x = previous.x; o.y = previous.y; }
         const binding = resolveGraphRoomOpeningHost(o, segments);
         if (!binding) {

@@ -663,7 +663,7 @@ export const resolveRoomOpeningHost = (
 
 /** Resolve a dialog's wall host against the physical run rather than the
  * individual graph atom. An existing exact anchor wins when it still fits;
- * legacy coordinates may recover only one compatible run. */
+ * an unbound opening must fit exactly one wall run. */
 export function resolveGraphRoomOpeningHost(
   opening: OpeningCfg, segments: readonly WallSegmentEntry[],
 ): { host: WallOpeningHost; center: readonly [number, number] } | null {
