@@ -2982,7 +2982,8 @@ public editorHandleTarget(path: Element[]): EditorTarget | undefined {
         return [item('properties', h._t('btn.properties'), () => this.stairs.openProperties(target.id)),
           ...(this.properties.wide ? [field(stair.kind === 'straight' ? 'length' : 'radius', t('Dimensions', 'Размеры')),
             field('angle', t('Rotate', 'Поворот')), field('direction', this.properties.t(stair.kind === 'spiral' ? 'winding' : 'direction')),
-            field('railing', t('Railing', 'Перила'))] : []),
+            field('stair_railing', t('Railing', 'Перила')),
+            ...(stair.kind === 'spiral' ? [field('stair_travel', this.properties.t('direction'))] : [])] : []),
           remove(() => ready(() => { if (this.selectEditorTarget(target)) this.stairs.deleteSelected(); }))];
       }
       case 'roof':
@@ -2991,12 +2992,15 @@ public editorHandleTarget(path: Element[]): EditorTarget | undefined {
             if (h._roofWindows.select(target.id)) h._roofWindows.focusEditorField(key);
           })), remove(() => ready(() => { if (h._roofWindows.select(target.id)) h._roofWindows.remove(); }))];
       case 'room-label': {
-        const open = () => ready(() => {
+        const open = (focusSize = false) => ready(() => {
           const room = h._spaceModel()?.rooms.find(row => row.id === target.id);
-          if (room) this._openRoomEdit(room);
+          if (!room) return;
+          this._openRoomEdit(room);
+          if (focusSize) void h.updateComplete.then(() =>
+            h.renderRoot.querySelector<HTMLElement>('#room-label-scale')?.focus());
         });
-        return [item('room-settings', h._t('room.settings_short'), open),
-          item('label-size', t('Label and indicator size', 'Размер подписи и показателей'), open),
+        return [item('room-settings', h._t('room.settings_short'), () => open()),
+          item('label-size', t('Label and indicator size', 'Размер подписи и показателей'), () => open(true)),
           item('reset-label', h._t('btn.reset'), () => ready(() => this.resetContextRoomLabel(target.id)))];
       }
       case 'room-resize':

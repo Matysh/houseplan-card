@@ -126,7 +126,7 @@ const out = await page.evaluate(async (fixture) => {
   await settle();
 
   const result = {
-    menuOpeningOrder: doorMenuOrder === 'opening-settings,opening-swap-hinges,opening-change-side,opening-delete',
+    menuOpeningOrder: doorMenuOrder === 'opening-settings,opening-swap-hinges,opening-change-side,opening-delete,editor-context-other-targets',
     hingeWasReversed, hingeKeepsOtherFields, hingeUndoWorks, hingeRedoWorks,
     menuOpensExistingDialog: c._openingDialog?.id === opening.id,
     realDoorFixtureExists: true,

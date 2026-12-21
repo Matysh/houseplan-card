@@ -247,7 +247,11 @@ export class EditorInteraction {
   private select(target: EditorTarget): void {
     const h = this.host;
     if (target.kind === 'device' && target.device) {
-      if (this.runtime.properties.selectDevice(target.device)) { h._selId = target.id; h.requestUpdate(); }
+      if (this.runtime.properties.selectDevice(target.device)) {
+        h._selId = target.id;
+        if (target.node instanceof HTMLElement) target.node.focus({ preventScroll: true });
+        h.requestUpdate();
+      }
     } else if (target.kind === 'decor') {
       const shape = h._decorList.find(item => item.id === target.id);
       if (shape && this.runtime.properties.select(shape.kind, shape.id)) { h._decorSel = shape.id; h.requestUpdate(); }

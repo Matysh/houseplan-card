@@ -138,7 +138,7 @@ try {
   assert.equal(moved,'middle'); await page.mouse.up(); await settle();
   facts.nestedThreePointerMenuListAndDrag = true;
 
-  for (const [id, fx, fy] of [['identical-b',.5,.5],['part-b',.1,.1],['turn-under',.25,.25]]) {
+  for (const [id, fx, fy] of [['identical-b',.5,.5],['part-b',.1,.1],['turn-under',.26,.31]]) {
     p = await bodyPoint(id,fx,fy);
     await right(p,id); await escape();
     await page.mouse.click(p.x,p.y); await settle();
@@ -165,13 +165,15 @@ try {
   // and zoomed. The picker must not reuse the previous DOM transform.
   await card.locator('[data-hp="rotate-right"]').evaluate(button => button.click());
   await page.waitForFunction(() => window.__card._rotation !== 0 && !window.__card._rotationMotion.blocksInput);
-  const rotatePoint = await bodyPoint('inner');
+  const rotatePoint = await bodyPoint('identical-b');
   await page.mouse.move(rotatePoint.x,rotatePoint.y);
   await page.mouse.wheel(0,-110); await settle();
-  p = await bodyPoint('inner');
-  await right(p,'inner'); await escape();
+  p = await bodyPoint('identical-b');
+  await right(p,'identical-b'); await escape();
   await card.locator('[data-hp="rotate-left"]').evaluate(button => button.click());
   await page.waitForFunction(() => window.__card._rotation === 0 && !window.__card._rotationMotion.blocksInput);
+  await page.evaluate(() => window.__card._fitAll());
+  await settle();
   facts.pickerFollowsCamera = true;
 
 

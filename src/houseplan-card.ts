@@ -10692,7 +10692,10 @@ export class HouseplanCard extends LitElement {
     ev.preventDefault();
     // Preventing the drag default also suppresses the browser's focus transfer.
     // The selected canvas marker must own subsequent keys, not an old toolbar control.
-    (ev.currentTarget as HTMLElement | null)?.focus({ preventScroll: true });
+    const source = ev.currentTarget as HTMLElement | null;
+    const owner = source?.dataset.id === d.id ? source : this.renderRoot.querySelector<HTMLElement>(
+      '.dev[data-id=' + CSS.escape(d.id) + ']');
+    owner?.focus({ preventScroll: true });
     const p = this._pos(d);
     this._deviceDrag = {
       id: d.id,
@@ -12452,7 +12455,7 @@ export class HouseplanCard extends LitElement {
         const selectSilhouette = original && preparedSelect
           ? this._editorRuntime?._furnitureSelectSilhouette(sh.symbol) : undefined;
         const draw = (d: string, transform: string | typeof nothing, hitD?: string) => svg`<path class="${cls} dfurn" data-hp="decor" data-id="${sh.id}"
-          data-kind="${sh.kind}" data-symbol="${sh.symbol}" data-editor-owner=${owner.id} d="${d}" transform=${transform}
+          data-kind="${sh.kind}" data-editor-owner=${owner.id} data-symbol="${sh.symbol}" d="${d}" transform=${transform}
           data-hp-startup-stroke=${staticOnly ? strokeWidth : nothing}
           stroke="${style.color}" stroke-opacity="${style.opacity}"
           stroke-width="${visibleStrokePx}" fill="none"
@@ -12460,7 +12463,7 @@ export class HouseplanCard extends LitElement {
           @pointerdown=${down} @dblclick=${dbl}></path>
           ${preparedSelect ? svg`<path
             class="dshape dfurniturehit" data-hp="decor" data-id="${owner.id}"
-            data-kind="${sh.kind}" data-symbol="${sh.symbol}" data-editor-owner=${owner.id} d="${d}" transform=${transform}
+            data-kind="${sh.kind}" data-editor-owner=${owner.id} data-symbol="${sh.symbol}" d="${d}" transform=${transform}
             stroke-width="${selectStrokePx}" fill="none" stroke-linecap="round"
             stroke-linejoin="round" vector-effect="non-scaling-stroke"
             @pointerdown=${down} @dblclick=${dbl}></path>
@@ -12468,7 +12471,7 @@ export class HouseplanCard extends LitElement {
               data-kind="${sh.kind}" data-symbol="${sh.symbol}" d="${hitD}" transform=${transform}
               @pointerdown=${down} @dblclick=${dbl}></path>` : nothing}` : nothing}
           ${erasing ? svg`<path class="dshape derasehit" data-hp="decor" data-id="${record.id}"
-            data-kind="${sh.kind}" data-symbol="${sh.symbol}" data-editor-owner=${owner.id} d="${d}" transform=${transform}
+            data-kind="${sh.kind}" data-editor-owner=${owner.id} data-symbol="${sh.symbol}" d="${d}" transform=${transform}
             vector-effect="non-scaling-stroke"
             @pointerdown=${down}></path>` : nothing}`;
         const outline = () => {
