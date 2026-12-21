@@ -16589,8 +16589,8 @@ const MUTANT_DEFINITIONS = [
       + 'они оставляют над «неизменным» маркером едущий puck, след и бейдж маршрута',
     patches: [{
       file: 'src/houseplan-card.ts',
-      find: "      if (displayIsNeutral(normalizeDeviceDisplay(d.marker?.display))) {\n        this._vacRt.delete(d.id);",
-      replace: "      if (normalizeDeviceDisplay(d.marker?.display) === 'static_icon') {\n        this._vacRt.delete(d.id);",
+      find: "      if (displayIsNeutral(d.marker?.display)) {\n        this._vacRt.delete(d.id);",
+      replace: "      if (d.marker?.display === 'static_icon') {\n        this._vacRt.delete(d.id);",
     }],
   },
   {
@@ -16601,8 +16601,8 @@ const MUTANT_DEFINITIONS = [
       + 'робот',
     patches: [{
       file: 'src/houseplan-card.ts',
-      find: '      if (displayIsNeutral(normalizeDeviceDisplay(d.marker?.display))) continue;',
-      replace: "      if (normalizeDeviceDisplay(d.marker?.display) === 'static_icon') continue;",
+      find: '      if (displayIsNeutral(d.marker?.display)) continue;',
+      replace: "      if (d.marker?.display === 'static_icon') continue;",
     }],
   },
   {
@@ -16613,8 +16613,8 @@ const MUTANT_DEFINITIONS = [
       + 'совпадающей калибровке маршрут `ready` и бейджа нет ни в одном режиме',
     patches: [{
       file: 'src/houseplan-card.ts',
-      find: '    if (displayIsNeutral(normalizeDeviceDisplay(d.marker?.display))) return nothing;',
-      replace: "    if (normalizeDeviceDisplay(d.marker?.display) === 'static_icon') return nothing;",
+      find: '    if (displayIsNeutral(d.marker?.display)) return nothing;',
+      replace: "    if (d.marker?.display === 'static_icon') return nothing;",
     }],
   },
   {
