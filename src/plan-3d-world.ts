@@ -227,7 +227,7 @@ class StairWells {
 /** Straight apertures have four orthogonal edges. Give their colour-only
  * backing a narrow overlap on both sides of the actual cut, without moving
  * that cut or supplying a second depth/picking surface. */
-function straightRimBand([a, b, c, d]: readonly PlanPoint[]): Geom {
+function straightRimBand([a, b, c, d]: readonly PlanPoint[]): [number, number][][][] {
   const u = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const v = Math.hypot(d[0] - a[0], d[1] - a[1]);
   if (!(u > 0 && v > 0)) return [];
