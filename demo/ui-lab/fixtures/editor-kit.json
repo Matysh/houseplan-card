@@ -8,10 +8,10 @@
         "view_box": [
           0,
           0,
-          1,
-          1
+          5,
+          5
         ],
-        "cell_cm": 5,
+        "cell_cm": 1,
         "settings": {
           "fill_mode": "custom",
           "show_borders": true,
@@ -32,72 +32,33 @@
         },
         "rooms": [
           {
-            "id": "geo-nw",
-            "name": "Kitchen-living room",
-            "area": "golden_geo_nw",
-            "poly": [
-              [
-                0.06,
-                0.08
-              ],
-              [
-                0.48,
-                0.08
-              ],
-              [
-                0.48,
-                0.15
-              ],
-              [
-                0.48,
-                0.27
-              ],
-              [
-                0.48,
-                0.48
-              ],
-              [
-                0.06,
-                0.48
-              ]
-            ],
-            "wall_ids": [
-              "wall-4xqim4uuxt2hyi4fhrko",
-              "wall-y3aen57adebtt6s2slvu",
-              "wall-jpr7xmfel3obl54g7bxd",
-              "wall-yylsmsx5pmmwkz7irprk",
-              "wall-ho2pudi6xixfy4arlrfr",
-              "wall-234wojzxcmub2itpixmi"
-            ]
-          },
-          {
             "id": "geo-ne",
             "name": "Guest bedroom",
             "area": "golden_geo_ne",
             "poly": [
               [
-                0.48,
-                0.08
+                2.4,
+                0.4
               ],
               [
-                0.94,
-                0.08
+                4.7,
+                0.4
               ],
               [
-                0.94,
-                0.48
+                4.7,
+                2.4
               ],
               [
-                0.48,
-                0.48
+                2.4,
+                2.4
               ],
               [
-                0.48,
-                0.27
+                2.4,
+                1.35
               ],
               [
-                0.48,
-                0.15
+                2.4,
+                0.75
               ]
             ],
             "wall_ids": [
@@ -110,32 +71,42 @@
             ]
           },
           {
-            "id": "geo-sw",
-            "name": "Hallway",
-            "area": "golden_geo_sw",
+            "id": "geo-nw",
+            "name": "Kitchen-living room",
+            "area": "golden_geo_nw",
             "poly": [
               [
-                0.06,
-                0.48
+                0.3,
+                0.4
               ],
               [
-                0.48,
-                0.48
+                2.4,
+                0.4
               ],
               [
-                0.48,
-                0.92
+                2.4,
+                0.75
               ],
               [
-                0.06,
-                0.92
+                2.4,
+                1.35
+              ],
+              [
+                2.4,
+                2.4
+              ],
+              [
+                0.3,
+                2.4
               ]
             ],
             "wall_ids": [
+              "wall-4xqim4uuxt2hyi4fhrko",
+              "wall-y3aen57adebtt6s2slvu",
+              "wall-jpr7xmfel3obl54g7bxd",
+              "wall-yylsmsx5pmmwkz7irprk",
               "wall-ho2pudi6xixfy4arlrfr",
-              "wall-y4pcrvfw3sb5myiywcxs",
-              "wall-tnbeif2wbwiyr6jicbmv",
-              "wall-f36sijjyusy7axuflnak"
+              "wall-234wojzxcmub2itpixmi"
             ]
           },
           {
@@ -144,20 +115,20 @@
             "area": "golden_geo_se",
             "poly": [
               [
-                0.48,
-                0.48
+                2.4,
+                2.4
               ],
               [
-                0.94,
-                0.48
+                4.7,
+                2.4
               ],
               [
-                0.94,
-                0.92
+                4.7,
+                4.6
               ],
               [
-                0.48,
-                0.92
+                2.4,
+                4.6
               ]
             ],
             "wall_ids": [
@@ -166,237 +137,278 @@
               "wall-6p3anhzhdjqjpmzdioan",
               "wall-y4pcrvfw3sb5myiywcxs"
             ]
+          },
+          {
+            "id": "geo-sw",
+            "name": "Hallway",
+            "area": "golden_geo_sw",
+            "poly": [
+              [
+                0.3,
+                2.4
+              ],
+              [
+                2.4,
+                2.4
+              ],
+              [
+                2.4,
+                4.6
+              ],
+              [
+                0.3,
+                4.6
+              ]
+            ],
+            "wall_ids": [
+              "wall-ho2pudi6xixfy4arlrfr",
+              "wall-y4pcrvfw3sb5myiywcxs",
+              "wall-tnbeif2wbwiyr6jicbmv",
+              "wall-f36sijjyusy7axuflnak"
+            ]
           }
         ],
         "walls": [
           {
-            "key": "0.058333,0.279167@1.5706",
-            "cm": 15,
+            "key": "0.300000,1.400000@1.5706",
             "a": [
-              0.06,
-              0.08
+              0.3,
+              0.4
             ],
             "b": [
-              0.06,
-              0.48
-            ]
+              0.3,
+              2.4
+            ],
+            "cm": 15
           },
           {
-            "key": "0.270833,0.079167@0.0000",
-            "cm": 10,
+            "key": "1.350000,0.400000@0.0000",
             "a": [
-              0.06,
-              0.08
+              0.3,
+              0.4
             ],
             "b": [
-              0.48,
-              0.08
-            ]
+              2.4,
+              0.4
+            ],
+            "cm": 10
           },
           {
-            "key": "0.058333,0.700000@1.5706",
-            "cm": 15,
+            "key": "4.700000,1.400000@1.5706",
             "a": [
-              0.06,
-              0.48
+              4.7,
+              0.4
             ],
             "b": [
-              0.06,
-              0.92
-            ]
+              4.7,
+              2.4
+            ],
+            "cm": 15
           },
           {
-            "key": "0.270833,0.479167@0.0000",
-            "cm": 15,
+            "key": "3.550000,4.600000@0.0000",
             "a": [
-              0.06,
-              0.48
+              2.4,
+              4.6
             ],
             "b": [
-              0.48,
-              0.48
-            ]
+              4.7,
+              4.6
+            ],
+            "cm": 15
           },
           {
-            "key": "0.270833,0.920833@0.0000",
-            "cm": 10,
+            "key": "0.300000,3.500000@1.5706",
             "a": [
-              0.06,
-              0.92
+              0.3,
+              2.4
             ],
             "b": [
-              0.48,
-              0.92
-            ]
+              0.3,
+              4.6
+            ],
+            "cm": 15
           },
           {
-            "key": "0.479167,0.116667@1.5706",
-            "cm": 25,
+            "key": "3.550000,2.400000@0.0000",
             "a": [
-              0.48,
-              0.08
+              2.4,
+              2.4
             ],
             "b": [
-              0.48,
-              0.15
-            ]
+              4.7,
+              2.4
+            ],
+            "cm": 15
           },
           {
-            "key": "0.708333,0.079167@0.0000",
-            "cm": 10,
+            "key": "1.350000,2.400000@0.0000",
             "a": [
-              0.48,
-              0.08
+              0.3,
+              2.4
             ],
             "b": [
-              0.94,
-              0.08
-            ]
+              2.4,
+              2.4
+            ],
+            "cm": 15
           },
           {
-            "key": "0.479167,0.375000@1.5706",
-            "cm": 25,
+            "key": "3.550000,0.400000@0.0000",
             "a": [
-              0.48,
-              0.27
+              2.4,
+              0.4
             ],
             "b": [
-              0.48,
-              0.48
-            ]
+              4.7,
+              0.4
+            ],
+            "cm": 10
           },
           {
-            "key": "0.479167,0.700000@1.5706",
-            "cm": 25,
+            "key": "1.350000,4.600000@0.0000",
             "a": [
-              0.48,
-              0.48
+              0.3,
+              4.6
             ],
             "b": [
-              0.48,
-              0.92
-            ]
+              2.4,
+              4.6
+            ],
+            "cm": 10
           },
           {
-            "key": "0.708333,0.479167@0.0000",
-            "cm": 15,
+            "key": "4.700000,3.500000@1.5706",
             "a": [
-              0.48,
-              0.48
+              4.7,
+              2.4
             ],
             "b": [
-              0.94,
-              0.48
-            ]
+              4.7,
+              4.6
+            ],
+            "cm": 15
           },
           {
-            "key": "0.708333,0.920833@0.0000",
-            "cm": 15,
+            "key": "2.400000,0.575000@1.5706",
             "a": [
-              0.48,
-              0.92
+              2.4,
+              0.4
             ],
             "b": [
-              0.94,
-              0.92
-            ]
+              2.4,
+              0.75
+            ],
+            "cm": 25
           },
           {
-            "key": "0.941667,0.279167@1.5706",
-            "cm": 15,
+            "key": "2.400000,3.500000@1.5706",
             "a": [
-              0.94,
-              0.08
+              2.4,
+              2.4
             ],
             "b": [
-              0.94,
-              0.48
-            ]
+              2.4,
+              4.6
+            ],
+            "cm": 25
           },
           {
-            "key": "0.941667,0.700000@1.5706",
-            "cm": 15,
+            "key": "2.400000,1.875000@1.5706",
             "a": [
-              0.94,
-              0.48
+              2.4,
+              1.35
             ],
             "b": [
-              0.94,
-              0.92
-            ]
+              2.4,
+              2.4
+            ],
+            "cm": 25
           }
         ],
         "openings": [
           {
             "id": "geo-window",
             "type": "window",
-            "x": 0.26,
-            "y": 0.08,
+            "x": 1.3,
+            "y": 0.4,
             "angle": 0,
-            "length": 0.12,
+            "length": 0.6,
             "host": {
               "kind": "wall",
               "id": "wall-4xqim4uuxt2hyi4fhrko",
-              "t": 0.476190476
+              "t": 0.47619047619047616,
+              "tq": [
+                "10",
+                "21"
+              ]
             }
           },
           {
             "id": "geo-door",
             "type": "door",
-            "x": 0.48,
-            "y": 0.37,
+            "x": 2.4,
+            "y": 1.85,
             "angle": 90,
-            "length": 0.12,
+            "length": 0.6,
             "host": {
               "kind": "wall",
               "id": "wall-yylsmsx5pmmwkz7irprk",
-              "t": 0.476190476
+              "t": 0.47619047619047616,
+              "tq": [
+                "10",
+                "21"
+              ]
             }
           },
           {
             "id": "geo-gate",
             "type": "gate",
-            "x": 0.72,
-            "y": 0.92,
+            "x": 3.6,
+            "y": 4.6,
             "angle": 0,
-            "length": 0.2,
+            "length": 1.0,
             "host": {
               "kind": "wall",
               "id": "wall-6p3anhzhdjqjpmzdioan",
-              "t": 0.52173913
+              "t": 0.5217391304347826,
+              "tq": [
+                "12",
+                "23"
+              ]
             }
           },
           {
             "id": "geo-diagonal-window",
             "type": "window",
-            "x": 0.78,
-            "y": 0.2,
+            "x": 3.9000000000000004,
+            "y": 1.0,
             "angle": 45,
-            "length": 0.08
+            "length": 0.4
           }
         ],
         "partitions": [
           {
             "id": "geo-partition-h",
             "a": [
-              0.14,
-              0.68
+              0.7,
+              3.4
             ],
             "b": [
-              0.4,
-              0.68
+              2.0,
+              3.4
             ],
             "cm": 12
           },
           {
             "id": "geo-partition-v",
             "a": [
-              0.75,
-              0.56
+              3.75,
+              2.8
             ],
             "b": [
-              0.75,
-              0.82
+              3.75,
+              4.1
             ],
             "cm": 20
           }
@@ -406,8 +418,8 @@
             "id": "geo-column-square",
             "shape": "square",
             "center": [
-              0.63,
-              0.67
+              3.15,
+              3.35
             ],
             "cm": 35,
             "angle": 30
@@ -416,8 +428,8 @@
             "id": "geo-column-circle",
             "shape": "circle",
             "center": [
-              0.86,
-              0.72
+              4.3,
+              3.5999999999999996
             ],
             "cm": 40
           }
@@ -427,10 +439,10 @@
             "id": "lab-sofa",
             "kind": "furniture",
             "symbol": "sofa",
-            "x": 0.17,
-            "y": 0.27,
-            "w": 0.23,
-            "h": 0.12,
+            "x": 0.8500000000000001,
+            "y": 1.35,
+            "w": 1.1500000000000001,
+            "h": 0.6,
             "angle": 0,
             "color": "#343941",
             "opacity": 0.65
@@ -439,10 +451,10 @@
             "id": "lab-table",
             "kind": "furniture",
             "symbol": "coffee_table",
-            "x": 0.22,
-            "y": 0.2,
-            "w": 0.12,
-            "h": 0.07,
+            "x": 1.1,
+            "y": 1.0,
+            "w": 0.6,
+            "h": 0.35000000000000003,
             "angle": 0,
             "color": "#343941",
             "opacity": 0.65
@@ -451,10 +463,10 @@
             "id": "lab-bed",
             "kind": "furniture",
             "symbol": "bed_double",
-            "x": 0.65,
-            "y": 0.22,
-            "w": 0.18,
-            "h": 0.2,
+            "x": 3.25,
+            "y": 1.1,
+            "w": 0.8999999999999999,
+            "h": 1.0,
             "angle": 0,
             "color": "#343941",
             "opacity": 0.65
@@ -462,10 +474,10 @@
           {
             "id": "kit-rectangle",
             "kind": "rect",
-            "x": 0.15,
-            "y": 0.4,
-            "w": 0.2,
-            "h": 0.1,
+            "x": 0.75,
+            "y": 2.0,
+            "w": 1.0,
+            "h": 0.5,
             "angle": 0,
             "color": "#718B82",
             "opacity": 1,
@@ -477,8 +489,8 @@
           {
             "id": "kit-text",
             "kind": "text",
-            "x": 0.3,
-            "y": 0.58,
+            "x": 1.5,
+            "y": 2.9,
             "text": "Synthetic reading {sensor.lab_temperature}",
             "color": "#526871",
             "size_cm": 12
@@ -486,10 +498,10 @@
           {
             "id": "kit-image",
             "kind": "image",
-            "x": 0.7,
-            "y": 0.6,
-            "w": 0.2,
-            "h": 0.125,
+            "x": 3.5,
+            "y": 3.0,
+            "w": 1.0,
+            "h": 0.625,
             "angle": 0,
             "asset_id": "be3acb4303715acddbd27614be85f95f070e6852e3732f99023720df687a2497",
             "opacity": 0.8
@@ -499,170 +511,170 @@
           {
             "id": "wall-234wojzxcmub2itpixmi",
             "a": [
-              0.06,
-              0.08
+              0.3,
+              0.4
             ],
             "b": [
-              0.06,
-              0.48
+              0.3,
+              2.4
             ],
             "cm": 15
           },
           {
             "id": "wall-4xqim4uuxt2hyi4fhrko",
             "a": [
-              0.06,
-              0.08
+              0.3,
+              0.4
             ],
             "b": [
-              0.48,
-              0.08
+              2.4,
+              0.4
             ],
             "cm": 10
           },
           {
-            "id": "wall-f36sijjyusy7axuflnak",
+            "id": "wall-6keyaycibpqabuvyzqsi",
             "a": [
-              0.06,
-              0.48
+              4.7,
+              0.4
             ],
             "b": [
-              0.06,
-              0.92
-            ],
-            "cm": 15
-          },
-          {
-            "id": "wall-ho2pudi6xixfy4arlrfr",
-            "a": [
-              0.06,
-              0.48
-            ],
-            "b": [
-              0.48,
-              0.48
-            ],
-            "cm": 15
-          },
-          {
-            "id": "wall-tnbeif2wbwiyr6jicbmv",
-            "a": [
-              0.06,
-              0.92
-            ],
-            "b": [
-              0.48,
-              0.92
-            ],
-            "cm": 10
-          },
-          {
-            "id": "wall-y3aen57adebtt6s2slvu",
-            "a": [
-              0.48,
-              0.08
-            ],
-            "b": [
-              0.48,
-              0.15
-            ],
-            "cm": 25
-          },
-          {
-            "id": "wall-izxhkrx3naqu33unzfb4",
-            "a": [
-              0.48,
-              0.08
-            ],
-            "b": [
-              0.94,
-              0.08
-            ],
-            "cm": 10
-          },
-          {
-            "id": "wall-jpr7xmfel3obl54g7bxd",
-            "a": [
-              0.48,
-              0.15
-            ],
-            "b": [
-              0.48,
-              0.27
-            ],
-            "cm": 0
-          },
-          {
-            "id": "wall-yylsmsx5pmmwkz7irprk",
-            "a": [
-              0.48,
-              0.27
-            ],
-            "b": [
-              0.48,
-              0.48
-            ],
-            "cm": 25
-          },
-          {
-            "id": "wall-y4pcrvfw3sb5myiywcxs",
-            "a": [
-              0.48,
-              0.48
-            ],
-            "b": [
-              0.48,
-              0.92
-            ],
-            "cm": 25
-          },
-          {
-            "id": "wall-gberlzbc5ksacvvuznpd",
-            "a": [
-              0.48,
-              0.48
-            ],
-            "b": [
-              0.94,
-              0.48
+              4.7,
+              2.4
             ],
             "cm": 15
           },
           {
             "id": "wall-6p3anhzhdjqjpmzdioan",
             "a": [
-              0.48,
-              0.92
+              2.4,
+              4.6
             ],
             "b": [
-              0.94,
-              0.92
+              4.7,
+              4.6
             ],
             "cm": 15
           },
           {
-            "id": "wall-6keyaycibpqabuvyzqsi",
+            "id": "wall-f36sijjyusy7axuflnak",
             "a": [
-              0.94,
-              0.08
+              0.3,
+              2.4
             ],
             "b": [
-              0.94,
-              0.48
+              0.3,
+              4.6
             ],
             "cm": 15
+          },
+          {
+            "id": "wall-gberlzbc5ksacvvuznpd",
+            "a": [
+              2.4,
+              2.4
+            ],
+            "b": [
+              4.7,
+              2.4
+            ],
+            "cm": 15
+          },
+          {
+            "id": "wall-ho2pudi6xixfy4arlrfr",
+            "a": [
+              0.3,
+              2.4
+            ],
+            "b": [
+              2.4,
+              2.4
+            ],
+            "cm": 15
+          },
+          {
+            "id": "wall-izxhkrx3naqu33unzfb4",
+            "a": [
+              2.4,
+              0.4
+            ],
+            "b": [
+              4.7,
+              0.4
+            ],
+            "cm": 10
+          },
+          {
+            "id": "wall-jpr7xmfel3obl54g7bxd",
+            "a": [
+              2.4,
+              0.75
+            ],
+            "b": [
+              2.4,
+              1.35
+            ],
+            "cm": 0
+          },
+          {
+            "id": "wall-tnbeif2wbwiyr6jicbmv",
+            "a": [
+              0.3,
+              4.6
+            ],
+            "b": [
+              2.4,
+              4.6
+            ],
+            "cm": 10
           },
           {
             "id": "wall-twi5ghx7cqgu4hwnt6nw",
             "a": [
-              0.94,
-              0.48
+              4.7,
+              2.4
             ],
             "b": [
-              0.94,
-              0.92
+              4.7,
+              4.6
             ],
             "cm": 15
+          },
+          {
+            "id": "wall-y3aen57adebtt6s2slvu",
+            "a": [
+              2.4,
+              0.4
+            ],
+            "b": [
+              2.4,
+              0.75
+            ],
+            "cm": 25
+          },
+          {
+            "id": "wall-y4pcrvfw3sb5myiywcxs",
+            "a": [
+              2.4,
+              2.4
+            ],
+            "b": [
+              2.4,
+              4.6
+            ],
+            "cm": 25
+          },
+          {
+            "id": "wall-yylsmsx5pmmwkz7irprk",
+            "a": [
+              2.4,
+              1.35
+            ],
+            "b": [
+              2.4,
+              2.4
+            ],
+            "cm": 25
           }
         ],
         "led_strips": [
@@ -672,20 +684,383 @@
             "active": true,
             "points": [
               [
-                0.6,
-                0.2
+                3.0,
+                1.0
               ],
               [
-                0.85,
-                0.2
+                4.25,
+                1.0
               ],
               [
-                0.85,
-                0.3
+                4.25,
+                1.5
               ]
             ]
           }
-        ]
+        ],
+        "plan_graph": {
+          "version": 1,
+          "nodes": [
+            {
+              "id": "n:%5B%22partition%22%2C%22geo-partition-h%22%2C0%5D",
+              "p": [
+                "l",
+                "168",
+                "816"
+              ]
+            },
+            {
+              "id": "n:%5B%22partition%22%2C%22geo-partition-h%22%2C1%5D",
+              "p": [
+                "l",
+                "480",
+                "816"
+              ]
+            },
+            {
+              "id": "n:%5B%22partition%22%2C%22geo-partition-v%22%2C0%5D",
+              "p": [
+                "l",
+                "900",
+                "672"
+              ]
+            },
+            {
+              "id": "n:%5B%22partition%22%2C%22geo-partition-v%22%2C1%5D",
+              "p": [
+                "l",
+                "900",
+                "984"
+              ]
+            },
+            {
+              "id": "n:%5B%22room%22%2C%22geo-ne%22%2C%22%5B%5C%22q%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "p": [
+                "l",
+                "576",
+                "576"
+              ]
+            },
+            {
+              "id": "n:%5B%22room%22%2C%22geo-ne%22%2C%22%5B%5C%22q%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%2C%5C%222%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "p": [
+                "l",
+                "576",
+                "96"
+              ]
+            },
+            {
+              "id": "n:%5B%22room%22%2C%22geo-ne%22%2C%22%5B%5C%22q%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%2C%5C%2227%5C%22%2C%5C%22100%5C%22%5D%22%5D",
+              "p": [
+                "l",
+                "576",
+                "324"
+              ]
+            },
+            {
+              "id": "n:%5B%22room%22%2C%22geo-ne%22%2C%22%5B%5C%22q%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%2C%5C%223%5C%22%2C%5C%2220%5C%22%5D%22%5D",
+              "p": [
+                "l",
+                "576",
+                "180"
+              ]
+            },
+            {
+              "id": "n:%5B%22room%22%2C%22geo-ne%22%2C%22%5B%5C%22q%5C%22%2C%5C%2247%5C%22%2C%5C%2250%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "p": [
+                "l",
+                "1128",
+                "576"
+              ]
+            },
+            {
+              "id": "n:%5B%22room%22%2C%22geo-ne%22%2C%22%5B%5C%22q%5C%22%2C%5C%2247%5C%22%2C%5C%2250%5C%22%2C%5C%222%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "p": [
+                "l",
+                "1128",
+                "96"
+              ]
+            },
+            {
+              "id": "n:%5B%22room%22%2C%22geo-nw%22%2C%22%5B%5C%22q%5C%22%2C%5C%223%5C%22%2C%5C%2250%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "p": [
+                "l",
+                "72",
+                "576"
+              ]
+            },
+            {
+              "id": "n:%5B%22room%22%2C%22geo-nw%22%2C%22%5B%5C%22q%5C%22%2C%5C%223%5C%22%2C%5C%2250%5C%22%2C%5C%222%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "p": [
+                "l",
+                "72",
+                "96"
+              ]
+            },
+            {
+              "id": "n:%5B%22room%22%2C%22geo-se%22%2C%22%5B%5C%22q%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%2C%5C%2223%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "p": [
+                "l",
+                "576",
+                "1104"
+              ]
+            },
+            {
+              "id": "n:%5B%22room%22%2C%22geo-se%22%2C%22%5B%5C%22q%5C%22%2C%5C%2247%5C%22%2C%5C%2250%5C%22%2C%5C%2223%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "p": [
+                "l",
+                "1128",
+                "1104"
+              ]
+            },
+            {
+              "id": "n:%5B%22room%22%2C%22geo-sw%22%2C%22%5B%5C%22q%5C%22%2C%5C%223%5C%22%2C%5C%2250%5C%22%2C%5C%2223%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "p": [
+                "l",
+                "72",
+                "1104"
+              ]
+            }
+          ],
+          "edges": [
+            {
+              "id": "geo-partition-h",
+              "kind": "partition",
+              "from": "n:%5B%22partition%22%2C%22geo-partition-h%22%2C0%5D",
+              "to": "n:%5B%22partition%22%2C%22geo-partition-h%22%2C1%5D",
+              "cm": 12
+            },
+            {
+              "id": "geo-partition-v",
+              "kind": "partition",
+              "from": "n:%5B%22partition%22%2C%22geo-partition-v%22%2C0%5D",
+              "to": "n:%5B%22partition%22%2C%22geo-partition-v%22%2C1%5D",
+              "cm": 20
+            },
+            {
+              "id": "wall-234wojzxcmub2itpixmi",
+              "kind": "wall",
+              "from": "n:%5B%22room%22%2C%22geo-nw%22%2C%22%5B%5C%22q%5C%22%2C%5C%223%5C%22%2C%5C%2250%5C%22%2C%5C%222%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "to": "n:%5B%22room%22%2C%22geo-nw%22%2C%22%5B%5C%22q%5C%22%2C%5C%223%5C%22%2C%5C%2250%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "cm": 15
+            },
+            {
+              "id": "wall-4xqim4uuxt2hyi4fhrko",
+              "kind": "wall",
+              "from": "n:%5B%22room%22%2C%22geo-nw%22%2C%22%5B%5C%22q%5C%22%2C%5C%223%5C%22%2C%5C%2250%5C%22%2C%5C%222%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "to": "n:%5B%22room%22%2C%22geo-ne%22%2C%22%5B%5C%22q%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%2C%5C%222%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "cm": 10
+            },
+            {
+              "id": "wall-6keyaycibpqabuvyzqsi",
+              "kind": "wall",
+              "from": "n:%5B%22room%22%2C%22geo-ne%22%2C%22%5B%5C%22q%5C%22%2C%5C%2247%5C%22%2C%5C%2250%5C%22%2C%5C%222%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "to": "n:%5B%22room%22%2C%22geo-ne%22%2C%22%5B%5C%22q%5C%22%2C%5C%2247%5C%22%2C%5C%2250%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "cm": 15
+            },
+            {
+              "id": "wall-6p3anhzhdjqjpmzdioan",
+              "kind": "wall",
+              "from": "n:%5B%22room%22%2C%22geo-se%22%2C%22%5B%5C%22q%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%2C%5C%2223%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "to": "n:%5B%22room%22%2C%22geo-se%22%2C%22%5B%5C%22q%5C%22%2C%5C%2247%5C%22%2C%5C%2250%5C%22%2C%5C%2223%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "cm": 15
+            },
+            {
+              "id": "wall-f36sijjyusy7axuflnak",
+              "kind": "wall",
+              "from": "n:%5B%22room%22%2C%22geo-nw%22%2C%22%5B%5C%22q%5C%22%2C%5C%223%5C%22%2C%5C%2250%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "to": "n:%5B%22room%22%2C%22geo-sw%22%2C%22%5B%5C%22q%5C%22%2C%5C%223%5C%22%2C%5C%2250%5C%22%2C%5C%2223%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "cm": 15
+            },
+            {
+              "id": "wall-gberlzbc5ksacvvuznpd",
+              "kind": "wall",
+              "from": "n:%5B%22room%22%2C%22geo-ne%22%2C%22%5B%5C%22q%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "to": "n:%5B%22room%22%2C%22geo-ne%22%2C%22%5B%5C%22q%5C%22%2C%5C%2247%5C%22%2C%5C%2250%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "cm": 15
+            },
+            {
+              "id": "wall-ho2pudi6xixfy4arlrfr",
+              "kind": "wall",
+              "from": "n:%5B%22room%22%2C%22geo-nw%22%2C%22%5B%5C%22q%5C%22%2C%5C%223%5C%22%2C%5C%2250%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "to": "n:%5B%22room%22%2C%22geo-ne%22%2C%22%5B%5C%22q%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "cm": 15
+            },
+            {
+              "id": "wall-izxhkrx3naqu33unzfb4",
+              "kind": "wall",
+              "from": "n:%5B%22room%22%2C%22geo-ne%22%2C%22%5B%5C%22q%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%2C%5C%222%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "to": "n:%5B%22room%22%2C%22geo-ne%22%2C%22%5B%5C%22q%5C%22%2C%5C%2247%5C%22%2C%5C%2250%5C%22%2C%5C%222%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "cm": 10
+            },
+            {
+              "id": "wall-jpr7xmfel3obl54g7bxd",
+              "kind": "wall",
+              "from": "n:%5B%22room%22%2C%22geo-ne%22%2C%22%5B%5C%22q%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%2C%5C%223%5C%22%2C%5C%2220%5C%22%5D%22%5D",
+              "to": "n:%5B%22room%22%2C%22geo-ne%22%2C%22%5B%5C%22q%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%2C%5C%2227%5C%22%2C%5C%22100%5C%22%5D%22%5D",
+              "cm": 0
+            },
+            {
+              "id": "wall-tnbeif2wbwiyr6jicbmv",
+              "kind": "wall",
+              "from": "n:%5B%22room%22%2C%22geo-sw%22%2C%22%5B%5C%22q%5C%22%2C%5C%223%5C%22%2C%5C%2250%5C%22%2C%5C%2223%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "to": "n:%5B%22room%22%2C%22geo-se%22%2C%22%5B%5C%22q%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%2C%5C%2223%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "cm": 10
+            },
+            {
+              "id": "wall-twi5ghx7cqgu4hwnt6nw",
+              "kind": "wall",
+              "from": "n:%5B%22room%22%2C%22geo-ne%22%2C%22%5B%5C%22q%5C%22%2C%5C%2247%5C%22%2C%5C%2250%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "to": "n:%5B%22room%22%2C%22geo-se%22%2C%22%5B%5C%22q%5C%22%2C%5C%2247%5C%22%2C%5C%2250%5C%22%2C%5C%2223%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "cm": 15
+            },
+            {
+              "id": "wall-y3aen57adebtt6s2slvu",
+              "kind": "wall",
+              "from": "n:%5B%22room%22%2C%22geo-ne%22%2C%22%5B%5C%22q%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%2C%5C%222%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "to": "n:%5B%22room%22%2C%22geo-ne%22%2C%22%5B%5C%22q%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%2C%5C%223%5C%22%2C%5C%2220%5C%22%5D%22%5D",
+              "cm": 25
+            },
+            {
+              "id": "wall-y4pcrvfw3sb5myiywcxs",
+              "kind": "wall",
+              "from": "n:%5B%22room%22%2C%22geo-ne%22%2C%22%5B%5C%22q%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "to": "n:%5B%22room%22%2C%22geo-se%22%2C%22%5B%5C%22q%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%2C%5C%2223%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "cm": 25
+            },
+            {
+              "id": "wall-yylsmsx5pmmwkz7irprk",
+              "kind": "wall",
+              "from": "n:%5B%22room%22%2C%22geo-ne%22%2C%22%5B%5C%22q%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%2C%5C%2227%5C%22%2C%5C%22100%5C%22%5D%22%5D",
+              "to": "n:%5B%22room%22%2C%22geo-ne%22%2C%22%5B%5C%22q%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%2C%5C%2212%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "cm": 25
+            }
+          ],
+          "rooms": [
+            {
+              "room": "geo-ne",
+              "edges": [
+                {
+                  "kind": "wall",
+                  "id": "wall-izxhkrx3naqu33unzfb4",
+                  "reverse": false
+                },
+                {
+                  "kind": "wall",
+                  "id": "wall-6keyaycibpqabuvyzqsi",
+                  "reverse": false
+                },
+                {
+                  "kind": "wall",
+                  "id": "wall-gberlzbc5ksacvvuznpd",
+                  "reverse": true
+                },
+                {
+                  "kind": "wall",
+                  "id": "wall-yylsmsx5pmmwkz7irprk",
+                  "reverse": true
+                },
+                {
+                  "kind": "wall",
+                  "id": "wall-jpr7xmfel3obl54g7bxd",
+                  "reverse": true
+                },
+                {
+                  "kind": "wall",
+                  "id": "wall-y3aen57adebtt6s2slvu",
+                  "reverse": true
+                }
+              ]
+            },
+            {
+              "room": "geo-nw",
+              "edges": [
+                {
+                  "kind": "wall",
+                  "id": "wall-4xqim4uuxt2hyi4fhrko",
+                  "reverse": false
+                },
+                {
+                  "kind": "wall",
+                  "id": "wall-y3aen57adebtt6s2slvu",
+                  "reverse": false
+                },
+                {
+                  "kind": "wall",
+                  "id": "wall-jpr7xmfel3obl54g7bxd",
+                  "reverse": false
+                },
+                {
+                  "kind": "wall",
+                  "id": "wall-yylsmsx5pmmwkz7irprk",
+                  "reverse": false
+                },
+                {
+                  "kind": "wall",
+                  "id": "wall-ho2pudi6xixfy4arlrfr",
+                  "reverse": true
+                },
+                {
+                  "kind": "wall",
+                  "id": "wall-234wojzxcmub2itpixmi",
+                  "reverse": true
+                }
+              ]
+            },
+            {
+              "room": "geo-se",
+              "edges": [
+                {
+                  "kind": "wall",
+                  "id": "wall-gberlzbc5ksacvvuznpd",
+                  "reverse": false
+                },
+                {
+                  "kind": "wall",
+                  "id": "wall-twi5ghx7cqgu4hwnt6nw",
+                  "reverse": false
+                },
+                {
+                  "kind": "wall",
+                  "id": "wall-6p3anhzhdjqjpmzdioan",
+                  "reverse": true
+                },
+                {
+                  "kind": "wall",
+                  "id": "wall-y4pcrvfw3sb5myiywcxs",
+                  "reverse": true
+                }
+              ]
+            },
+            {
+              "room": "geo-sw",
+              "edges": [
+                {
+                  "kind": "wall",
+                  "id": "wall-ho2pudi6xixfy4arlrfr",
+                  "reverse": false
+                },
+                {
+                  "kind": "wall",
+                  "id": "wall-y4pcrvfw3sb5myiywcxs",
+                  "reverse": false
+                },
+                {
+                  "kind": "wall",
+                  "id": "wall-tnbeif2wbwiyr6jicbmv",
+                  "reverse": true
+                },
+                {
+                  "kind": "wall",
+                  "id": "wall-f36sijjyusy7axuflnak",
+                  "reverse": true
+                }
+              ]
+            }
+          ],
+          "dependencies": []
+        },
+        "coordinate_version": 1
       },
       {
         "id": "golden-lighting",
@@ -694,10 +1069,10 @@
         "view_box": [
           0,
           0,
-          1,
-          1
+          5,
+          5
         ],
-        "cell_cm": 5,
+        "cell_cm": 1,
         "settings": {
           "fill_mode": "custom",
           "glow_enabled": true,
@@ -726,20 +1101,20 @@
             "area": "golden_light_left",
             "poly": [
               [
-                0.07,
-                0.1
+                0.35,
+                0.5
               ],
               [
-                0.5,
-                0.1
+                2.5,
+                0.5
               ],
               [
-                0.5,
-                0.88
+                2.5,
+                4.4
               ],
               [
-                0.07,
-                0.88
+                0.35,
+                4.4
               ]
             ],
             "wall_ids": [
@@ -755,20 +1130,20 @@
             "area": "golden_light_right",
             "poly": [
               [
-                0.5,
-                0.1
+                2.5,
+                0.5
               ],
               [
-                0.93,
-                0.1
+                4.65,
+                0.5
               ],
               [
-                0.93,
-                0.88
+                4.65,
+                4.4
               ],
               [
-                0.5,
-                0.88
+                2.5,
+                4.4
               ]
             ],
             "wall_ids": [
@@ -781,128 +1156,140 @@
         ],
         "walls": [
           {
-            "key": "0.070833,0.491667@1.5706",
-            "cm": 15,
+            "key": "2.500000,2.450000@1.5706",
             "a": [
-              0.07,
-              0.1
+              2.5,
+              0.5
             ],
             "b": [
-              0.07,
-              0.88
-            ]
+              2.5,
+              4.4
+            ],
+            "cm": 25
           },
           {
-            "key": "0.283333,0.100000@0.0000",
-            "cm": 15,
+            "key": "4.650000,2.450000@1.5706",
             "a": [
-              0.07,
-              0.1
+              4.65,
+              0.5
             ],
             "b": [
-              0.5,
-              0.1
-            ]
+              4.65,
+              4.4
+            ],
+            "cm": 15
           },
           {
-            "key": "0.283333,0.879167@0.0000",
-            "cm": 15,
+            "key": "3.575000,4.400000@0.0000",
             "a": [
-              0.07,
-              0.88
+              2.5,
+              4.4
             ],
             "b": [
-              0.5,
-              0.88
-            ]
+              4.65,
+              4.4
+            ],
+            "cm": 15
           },
           {
-            "key": "0.500000,0.491667@1.5706",
-            "cm": 25,
+            "key": "3.575000,0.500000@0.0000",
             "a": [
-              0.5,
-              0.1
+              2.5,
+              0.5
             ],
             "b": [
-              0.5,
-              0.88
-            ]
+              4.65,
+              0.5
+            ],
+            "cm": 15
           },
           {
-            "key": "0.716667,0.100000@0.0000",
-            "cm": 15,
+            "key": "1.425000,0.500000@0.0000",
             "a": [
-              0.5,
-              0.1
+              0.35,
+              0.5
             ],
             "b": [
-              0.93,
-              0.1
-            ]
+              2.5,
+              0.5
+            ],
+            "cm": 15
           },
           {
-            "key": "0.716667,0.879167@0.0000",
-            "cm": 15,
+            "key": "1.425000,4.400000@0.0000",
             "a": [
-              0.5,
-              0.88
+              0.35,
+              4.4
             ],
             "b": [
-              0.93,
-              0.88
-            ]
+              2.5,
+              4.4
+            ],
+            "cm": 15
           },
           {
-            "key": "0.929167,0.491667@1.5706",
-            "cm": 15,
+            "key": "0.350000,2.450000@1.5706",
             "a": [
-              0.93,
-              0.1
+              0.35,
+              0.5
             ],
             "b": [
-              0.93,
-              0.88
-            ]
+              0.35,
+              4.4
+            ],
+            "cm": 15
           }
         ],
         "openings": [
           {
             "id": "light-window",
             "type": "window",
-            "x": 0.27,
-            "y": 0.1,
+            "x": 1.35,
+            "y": 0.5,
             "angle": 0,
-            "length": 0.14,
+            "length": 0.7000000000000001,
             "host": {
               "kind": "wall",
               "id": "wall-sl7eewmku44wdzltoxsn",
-              "t": 0.465116279
+              "t": 0.46511627906976744,
+              "tq": [
+                "20",
+                "43"
+              ]
             }
           },
           {
             "id": "light-door",
             "type": "door",
-            "x": 0.5,
-            "y": 0.54,
+            "x": 2.5,
+            "y": 2.7,
             "angle": 90,
-            "length": 0.15,
+            "length": 0.75,
             "host": {
               "kind": "wall",
               "id": "wall-c7epzaor4sw4zyr2tarl",
-              "t": 0.564102564
+              "t": 0.5641025641025641,
+              "tq": [
+                "22",
+                "39"
+              ]
             }
           },
           {
             "id": "light-gate",
             "type": "gate",
-            "x": 0.74,
-            "y": 0.88,
+            "x": 3.7,
+            "y": 4.4,
             "angle": 0,
-            "length": 0.22,
+            "length": 1.1,
             "host": {
               "kind": "wall",
               "id": "wall-cldcpera6bj22trb2qrr",
-              "t": 0.558139535
+              "t": 0.5581395348837209,
+              "tq": [
+                "24",
+                "43"
+              ]
             }
           }
         ],
@@ -910,12 +1297,12 @@
           {
             "id": "light-partition",
             "a": [
-              0.7,
-              0.22
+              3.5,
+              1.1
             ],
             "b": [
-              0.7,
-              0.7
+              3.5,
+              3.5
             ],
             "cm": 18
           }
@@ -925,8 +1312,8 @@
             "id": "light-column",
             "shape": "circle",
             "center": [
-              0.38,
-              0.64
+              1.9,
+              3.2
             ],
             "cm": 45
           }
@@ -934,90 +1321,271 @@
         "decor": [],
         "wall_segments": [
           {
-            "id": "wall-yelrzrqcufu3yvswihmt",
-            "a": [
-              0.07,
-              0.1
-            ],
-            "b": [
-              0.07,
-              0.88
-            ],
-            "cm": 15
-          },
-          {
-            "id": "wall-sl7eewmku44wdzltoxsn",
-            "a": [
-              0.07,
-              0.1
-            ],
-            "b": [
-              0.5,
-              0.1
-            ],
-            "cm": 15
-          },
-          {
-            "id": "wall-y6omndwig3vfx5ysy7ga",
-            "a": [
-              0.07,
-              0.88
-            ],
-            "b": [
-              0.5,
-              0.88
-            ],
-            "cm": 15
-          },
-          {
             "id": "wall-c7epzaor4sw4zyr2tarl",
             "a": [
-              0.5,
-              0.1
+              2.5,
+              0.5
             ],
             "b": [
-              0.5,
-              0.88
+              2.5,
+              4.4
             ],
             "cm": 25
           },
           {
-            "id": "wall-skh5bxslmjjwi2yx34fm",
+            "id": "wall-cebm26jxie4vzdhyvgom",
             "a": [
-              0.5,
-              0.1
+              4.65,
+              0.5
             ],
             "b": [
-              0.93,
-              0.1
+              4.65,
+              4.4
             ],
             "cm": 15
           },
           {
             "id": "wall-cldcpera6bj22trb2qrr",
             "a": [
-              0.5,
-              0.88
+              2.5,
+              4.4
             ],
             "b": [
-              0.93,
-              0.88
+              4.65,
+              4.4
             ],
             "cm": 15
           },
           {
-            "id": "wall-cebm26jxie4vzdhyvgom",
+            "id": "wall-skh5bxslmjjwi2yx34fm",
             "a": [
-              0.93,
-              0.1
+              2.5,
+              0.5
             ],
             "b": [
-              0.93,
-              0.88
+              4.65,
+              0.5
+            ],
+            "cm": 15
+          },
+          {
+            "id": "wall-sl7eewmku44wdzltoxsn",
+            "a": [
+              0.35,
+              0.5
+            ],
+            "b": [
+              2.5,
+              0.5
+            ],
+            "cm": 15
+          },
+          {
+            "id": "wall-y6omndwig3vfx5ysy7ga",
+            "a": [
+              0.35,
+              4.4
+            ],
+            "b": [
+              2.5,
+              4.4
+            ],
+            "cm": 15
+          },
+          {
+            "id": "wall-yelrzrqcufu3yvswihmt",
+            "a": [
+              0.35,
+              0.5
+            ],
+            "b": [
+              0.35,
+              4.4
             ],
             "cm": 15
           }
-        ]
+        ],
+        "plan_graph": {
+          "version": 1,
+          "nodes": [
+            {
+              "id": "n:%5B%22partition%22%2C%22light-partition%22%2C0%5D",
+              "p": [
+                "l",
+                "840",
+                "264"
+              ]
+            },
+            {
+              "id": "n:%5B%22partition%22%2C%22light-partition%22%2C1%5D",
+              "p": [
+                "l",
+                "840",
+                "840"
+              ]
+            },
+            {
+              "id": "n:%5B%22room%22%2C%22light-left%22%2C%22%5B%5C%22l%5C%22%2C%5C%22120%5C%22%2C%5C%2224%5C%22%5D%22%5D",
+              "p": [
+                "l",
+                "600",
+                "120"
+              ]
+            },
+            {
+              "id": "n:%5B%22room%22%2C%22light-left%22%2C%22%5B%5C%22q%5C%22%2C%5C%221%5C%22%2C%5C%222%5C%22%2C%5C%2222%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "p": [
+                "l",
+                "600",
+                "1056"
+              ]
+            },
+            {
+              "id": "n:%5B%22room%22%2C%22light-left%22%2C%22%5B%5C%22q%5C%22%2C%5C%227%5C%22%2C%5C%22100%5C%22%2C%5C%221%5C%22%2C%5C%2210%5C%22%5D%22%5D",
+              "p": [
+                "l",
+                "84",
+                "120"
+              ]
+            },
+            {
+              "id": "n:%5B%22room%22%2C%22light-left%22%2C%22%5B%5C%22q%5C%22%2C%5C%227%5C%22%2C%5C%22100%5C%22%2C%5C%2222%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "p": [
+                "l",
+                "84",
+                "1056"
+              ]
+            },
+            {
+              "id": "n:%5B%22room%22%2C%22light-right%22%2C%22%5B%5C%22q%5C%22%2C%5C%2293%5C%22%2C%5C%22100%5C%22%2C%5C%221%5C%22%2C%5C%2210%5C%22%5D%22%5D",
+              "p": [
+                "l",
+                "1116",
+                "120"
+              ]
+            },
+            {
+              "id": "n:%5B%22room%22%2C%22light-right%22%2C%22%5B%5C%22q%5C%22%2C%5C%2293%5C%22%2C%5C%22100%5C%22%2C%5C%2222%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "p": [
+                "l",
+                "1116",
+                "1056"
+              ]
+            }
+          ],
+          "edges": [
+            {
+              "id": "light-partition",
+              "kind": "partition",
+              "from": "n:%5B%22partition%22%2C%22light-partition%22%2C0%5D",
+              "to": "n:%5B%22partition%22%2C%22light-partition%22%2C1%5D",
+              "cm": 18
+            },
+            {
+              "id": "wall-c7epzaor4sw4zyr2tarl",
+              "kind": "wall",
+              "from": "n:%5B%22room%22%2C%22light-left%22%2C%22%5B%5C%22l%5C%22%2C%5C%22120%5C%22%2C%5C%2224%5C%22%5D%22%5D",
+              "to": "n:%5B%22room%22%2C%22light-left%22%2C%22%5B%5C%22q%5C%22%2C%5C%221%5C%22%2C%5C%222%5C%22%2C%5C%2222%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "cm": 25
+            },
+            {
+              "id": "wall-cebm26jxie4vzdhyvgom",
+              "kind": "wall",
+              "from": "n:%5B%22room%22%2C%22light-right%22%2C%22%5B%5C%22q%5C%22%2C%5C%2293%5C%22%2C%5C%22100%5C%22%2C%5C%221%5C%22%2C%5C%2210%5C%22%5D%22%5D",
+              "to": "n:%5B%22room%22%2C%22light-right%22%2C%22%5B%5C%22q%5C%22%2C%5C%2293%5C%22%2C%5C%22100%5C%22%2C%5C%2222%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "cm": 15
+            },
+            {
+              "id": "wall-cldcpera6bj22trb2qrr",
+              "kind": "wall",
+              "from": "n:%5B%22room%22%2C%22light-left%22%2C%22%5B%5C%22q%5C%22%2C%5C%221%5C%22%2C%5C%222%5C%22%2C%5C%2222%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "to": "n:%5B%22room%22%2C%22light-right%22%2C%22%5B%5C%22q%5C%22%2C%5C%2293%5C%22%2C%5C%22100%5C%22%2C%5C%2222%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "cm": 15
+            },
+            {
+              "id": "wall-skh5bxslmjjwi2yx34fm",
+              "kind": "wall",
+              "from": "n:%5B%22room%22%2C%22light-left%22%2C%22%5B%5C%22l%5C%22%2C%5C%22120%5C%22%2C%5C%2224%5C%22%5D%22%5D",
+              "to": "n:%5B%22room%22%2C%22light-right%22%2C%22%5B%5C%22q%5C%22%2C%5C%2293%5C%22%2C%5C%22100%5C%22%2C%5C%221%5C%22%2C%5C%2210%5C%22%5D%22%5D",
+              "cm": 15
+            },
+            {
+              "id": "wall-sl7eewmku44wdzltoxsn",
+              "kind": "wall",
+              "from": "n:%5B%22room%22%2C%22light-left%22%2C%22%5B%5C%22q%5C%22%2C%5C%227%5C%22%2C%5C%22100%5C%22%2C%5C%221%5C%22%2C%5C%2210%5C%22%5D%22%5D",
+              "to": "n:%5B%22room%22%2C%22light-left%22%2C%22%5B%5C%22l%5C%22%2C%5C%22120%5C%22%2C%5C%2224%5C%22%5D%22%5D",
+              "cm": 15
+            },
+            {
+              "id": "wall-y6omndwig3vfx5ysy7ga",
+              "kind": "wall",
+              "from": "n:%5B%22room%22%2C%22light-left%22%2C%22%5B%5C%22q%5C%22%2C%5C%227%5C%22%2C%5C%22100%5C%22%2C%5C%2222%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "to": "n:%5B%22room%22%2C%22light-left%22%2C%22%5B%5C%22q%5C%22%2C%5C%221%5C%22%2C%5C%222%5C%22%2C%5C%2222%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "cm": 15
+            },
+            {
+              "id": "wall-yelrzrqcufu3yvswihmt",
+              "kind": "wall",
+              "from": "n:%5B%22room%22%2C%22light-left%22%2C%22%5B%5C%22q%5C%22%2C%5C%227%5C%22%2C%5C%22100%5C%22%2C%5C%221%5C%22%2C%5C%2210%5C%22%5D%22%5D",
+              "to": "n:%5B%22room%22%2C%22light-left%22%2C%22%5B%5C%22q%5C%22%2C%5C%227%5C%22%2C%5C%22100%5C%22%2C%5C%2222%5C%22%2C%5C%2225%5C%22%5D%22%5D",
+              "cm": 15
+            }
+          ],
+          "rooms": [
+            {
+              "room": "light-left",
+              "edges": [
+                {
+                  "kind": "wall",
+                  "id": "wall-sl7eewmku44wdzltoxsn",
+                  "reverse": false
+                },
+                {
+                  "kind": "wall",
+                  "id": "wall-c7epzaor4sw4zyr2tarl",
+                  "reverse": false
+                },
+                {
+                  "kind": "wall",
+                  "id": "wall-y6omndwig3vfx5ysy7ga",
+                  "reverse": true
+                },
+                {
+                  "kind": "wall",
+                  "id": "wall-yelrzrqcufu3yvswihmt",
+                  "reverse": true
+                }
+              ]
+            },
+            {
+              "room": "light-right",
+              "edges": [
+                {
+                  "kind": "wall",
+                  "id": "wall-skh5bxslmjjwi2yx34fm",
+                  "reverse": false
+                },
+                {
+                  "kind": "wall",
+                  "id": "wall-cebm26jxie4vzdhyvgom",
+                  "reverse": false
+                },
+                {
+                  "kind": "wall",
+                  "id": "wall-cldcpera6bj22trb2qrr",
+                  "reverse": true
+                },
+                {
+                  "kind": "wall",
+                  "id": "wall-c7epzaor4sw4zyr2tarl",
+                  "reverse": true
+                }
+              ]
+            }
+          ],
+          "dependencies": []
+        },
+        "coordinate_version": 1
       }
     ],
     "markers": [
@@ -1338,7 +1906,7 @@
         ]
       }
     },
-    "model_version": 10
+    "model_version": 11
   },
   "devices": {
     "golden-light-one": {
@@ -2157,123 +2725,123 @@
   "layout": {
     "golden-light-one": {
       "s": "golden-lighting",
-      "x": 0.2,
-      "y": 0.34
+      "x": 1.0,
+      "y": 1.7000000000000002
     },
     "golden-light-two": {
       "s": "golden-lighting",
-      "x": 0.35,
-      "y": 0.72
+      "x": 1.75,
+      "y": 3.5999999999999996
     },
     "golden-light-three": {
       "s": "golden-lighting",
-      "x": 0.82,
-      "y": 0.3
+      "x": 4.1,
+      "y": 1.5
     },
     "golden-presence": {
       "s": "golden-lighting",
-      "x": 0.82,
-      "y": 0.62
+      "x": 4.1,
+      "y": 3.1
     },
     "golden-climate": {
       "s": "golden-lighting",
-      "x": 0.6,
-      "y": 0.28
+      "x": 3.0,
+      "y": 1.4000000000000001
     },
     "golden-left-temperature": {
       "s": "golden-lighting",
-      "x": 0.19,
-      "y": 0.54
+      "x": 0.95,
+      "y": 2.7
     },
     "golden-right-temperature": {
       "s": "golden-lighting",
-      "x": 0.81,
-      "y": 0.48
+      "x": 4.050000000000001,
+      "y": 2.4
     },
     "golden-left-linkquality": {
       "s": "golden-lighting",
-      "x": 0.34,
-      "y": 0.54
+      "x": 1.7000000000000002,
+      "y": 2.7
     },
     "golden-right-linkquality": {
       "s": "golden-lighting",
-      "x": 0.66,
-      "y": 0.7
+      "x": 3.3000000000000003,
+      "y": 3.5
     },
     "lab_ceiling": {
       "s": "golden-geometry",
-      "x": 0.18,
-      "y": 0.15
+      "x": 0.8999999999999999,
+      "y": 0.75
     },
     "lab_switch": {
       "s": "golden-geometry",
-      "x": 0.12,
-      "y": 0.43
+      "x": 0.6,
+      "y": 2.15
     },
     "lab_temperature": {
       "s": "golden-geometry",
-      "x": 0.28,
-      "y": 0.43
+      "x": 1.4000000000000001,
+      "y": 2.15
     },
     "lab_humidity": {
       "s": "golden-geometry",
-      "x": 0.39,
-      "y": 0.43
+      "x": 1.9500000000000002,
+      "y": 2.15
     },
     "lab_co2": {
       "s": "golden-geometry",
-      "x": 0.39,
-      "y": 0.2
+      "x": 1.9500000000000002,
+      "y": 1.0
     },
     "lab_motion": {
       "s": "golden-geometry",
-      "x": 0.42,
-      "y": 0.15
+      "x": 2.1,
+      "y": 0.75
     },
     "lab_cover": {
       "s": "golden-geometry",
-      "x": 0.3,
-      "y": 0.12
+      "x": 1.5,
+      "y": 0.6
     },
     "lab_leak": {
       "s": "golden-geometry",
-      "x": 0.11,
-      "y": 0.54
+      "x": 0.55,
+      "y": 2.7
     },
     "lab_washer": {
       "s": "golden-geometry",
-      "x": 0.2,
-      "y": 0.7
+      "x": 1.0,
+      "y": 3.5
     },
     "lab_unavailable": {
       "s": "golden-geometry",
-      "x": 0.36,
-      "y": 0.71
+      "x": 1.7999999999999998,
+      "y": 3.55
     },
     "lab_robot": {
       "s": "golden-geometry",
-      "x": 0.6,
-      "y": 0.73
+      "x": 3.0,
+      "y": 3.65
     },
     "lab_lock": {
       "s": "golden-geometry",
-      "x": 0.12,
-      "y": 0.84
+      "x": 0.6,
+      "y": 4.2
     },
     "lab_virtual": {
       "s": "golden-geometry",
-      "x": 0.39,
-      "y": 0.3
+      "x": 1.9500000000000002,
+      "y": 1.5
     },
     "kit-device": {
       "s": "golden-geometry",
-      "x": 0.65,
-      "y": 0.72
+      "x": 3.25,
+      "y": 3.5999999999999996
     },
     "kit-led-marker": {
       "s": "golden-geometry",
-      "x": 0.65,
-      "y": 0.72
+      "x": 3.25,
+      "y": 3.5999999999999996
     }
   },
   "areas": {

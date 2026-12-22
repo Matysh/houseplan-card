@@ -50,6 +50,14 @@ try {
       const page = await context.newPage(); page.on('pageerror', e => errors.push({ profile: profile.id, message: e.message }));
       await page.goto(origin); await page.waitForFunction(() => window.__lab?.card?.shadowRoot?.querySelector('ha-card[data-hp-state=ready]'));
       profile.fingerprint = await assertFreshDemoBundle(page, root);
+      const unavailable = await page.evaluate(() => {
+        const card = window.__lab.card;
+        const notice = card.shadowRoot.querySelector('[data-hp="coordinate-update-notice"]');
+        return card._canEdit === false ? notice?.textContent?.trim() || 'Editing is unavailable' : null;
+      });
+      // This is a prerequisite failure, not a failed UI assertion. The
+      // mutation runner must never treat an uneditable fixture as a kill.
+      if (unavailable) throw new Error(`Editor audit setup (${profile.id}): ${unavailable}. Check the fixture and runtime coordinates: ${fixture}`);
       await page.locator('#lab-launcher').click(); await page.locator('#lab-theme').selectOption(theme); await page.locator('#lab-close').click();
       const panel = page.locator('[data-hp=properties-panel]');
       const mode = async value => {

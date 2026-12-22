@@ -14,6 +14,21 @@ import { modelGlbFixture } from '../demo/helpers/model-glb-fixture.mjs';
 import { createRequire } from 'node:module';
 import { mdiPalette } from '@mdi/js';
 
+test('#1916 editor audit fixture uses writable coordinates without changing physical dimensions', () => {
+  const { config, layout } = JSON.parse(readFileSync(new URL('../demo/ui-lab/fixtures/editor-kit.json', import.meta.url), 'utf8'));
+  assert.deepEqual(config.spaces.map(({ id, coordinate_version, cell_cm, view_box }) =>
+    [id, coordinate_version, cell_cm, view_box]), [
+    ['golden-geometry', 1, 1, [0, 0, 5, 5]],
+    ['golden-lighting', 1, 1, [0, 0, 5, 5]],
+  ]);
+  const space = config.spaces[0];
+  const window = space.openings.find(item => item.id === 'geo-window');
+  assert.equal(window.length * 240, 144, 'window still measures 144 cm');
+  assert.ok(space.wall_segments.some(wall => wall.id === window.host.id));
+  assert.deepEqual(space.led_strips.find(strip => strip.id === 'kit-led').points, [[3, 1], [4.25, 1], [4.25, 1.5]]);
+  assert.equal(layout['kit-device'].x, 3.25);
+});
+
 function write(root, name, value) {
   const path = join(root, name);
   mkdirSync(dirname(path), { recursive: true });
