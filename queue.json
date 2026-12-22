@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50910,
+  "revision": 50911,
   "nextTicket": 1167,
   "nextFence": 1167,
   "tasks": {
@@ -8565,7 +8565,7 @@
       "status": "S6-in-progress",
       "readyAt": 1797919244603,
       "reviewEntry": 2,
-      "patchId": "9dfab0cd0c1705b7981072915eca80d69ab8cb99",
+      "patchId": "11c64f2dcec981879123fec9e5102036011302ea",
       "changedFiles": [
         "demo/smoke_stair_well_seams.mjs",
         "docs/CHANGELOG.md",
@@ -9560,10 +9560,11 @@
     "token": "1166:finish:530248e1-22ba-4ceb-b20c-f553c71ab970:finish:1:admit",
     "fence": 1166,
     "materialSha": "4491c6674f3845f6e0eba174e665f188bd22bb5e",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "b6fd0ff1a0703300b6841d350c0889367488f748",
+    "phase": "testing",
     "admittedAt": 1797919249159,
-    "expiresAt": 1797919549159
+    "expiresAt": 1797919555675,
+    "patchId": "11c64f2dcec981879123fec9e5102036011302ea"
   },
   "events": {
     "finish:4e4a54f9-a5c3-4dd4-8262-9757d8e1c0f5:finish:2:synchronized": {
@@ -9616,6 +9617,10 @@
     },
     "github:50985624207:1:completions:metadata:074d903f-72fe-4919-add7-266766ae506d:task-notice:1915::": {
       "digest": "d758d1c54f0e68cd01b231b35d0a5cc0b79d5cf1d7b65ed309912e9c7cb35f17",
+      "issue": 1915
+    },
+    "finish:530248e1-22ba-4ceb-b20c-f553c71ab970:finish:2:synchronized": {
+      "digest": "c073049834c2fc2497834f6433657c349ecfa2a33fd57b0c376fb42ce15cb385",
       "issue": 1915
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
