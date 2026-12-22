@@ -171,6 +171,7 @@ import { WALL_SNAP_REACH_CM, resolveFurniturePlacement, snapFurnitureToWall, typ
 import { FURNITURE_ART_RUNTIME } from './furniture-art-runtime';
 import { FURNITURE_ART_FINGERPRINT, GENERATED_FURNITURE_ART } from './furniture-plan-art.generated';
 import { GENERATED_FURNITURE_SELECT_ART } from './furniture-select-art.generated';
+import { catalogFootprints } from './furniture-catalog-footprints';
 import { canonicalFurnitureId } from './furniture-id';
 import { furnitureWallSurfacesFor, type FurnitureWallSurface } from './furniture-wall-surface';
 import {
@@ -5690,6 +5691,11 @@ public _decorImagePlace(raw: number[], pointerType = 'mouse'): void {
 
 public _renderDecorImagePlacementPreview(): TemplateResult | typeof nothing {
   return this._decorImages.renderPlacementPreview();
+}
+
+public _catalogFootprint(symbol: string): string | undefined {
+  return Object.prototype.hasOwnProperty.call(catalogFootprints, symbol)
+    ? catalogFootprints[symbol] : undefined;
 }
 
 public _furnitureSelectSilhouette(symbol: string): string | undefined {

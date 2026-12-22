@@ -17,6 +17,8 @@ const makeFixture = () => {
     fallback: [{ x: 0, y: 0, w: 1, h: 1, radius: .04, bottom: 0, top: 100 }] };
   return { manifest: { format: 1, version: reference.version, features: ['material-finishes'], items: {
     chair: item, future_chair: item, sofa_corner_right: { ...item, hidden: true },
+    salon_modular: { ...item, category: 'sofa', name: { en: 'Modular sofa', ru: 'Модульный диван' } },
+    dock_wash: { ...item, category: 'vacuums', name: { en: 'Washing dock', ru: 'Моющая станция' } },
   },
     objects: { [row.asset_id]: { bytes: row.bytes, kind: 'glb', model: row.model } } },
   files: { [row.asset_id]: [...bytes] } };
@@ -27,13 +29,19 @@ const fixture = local ? {
 } : makeFixture();
 const publicSymbol = Object.entries(fixture.manifest.items).filter(([, item]) => !item.hidden).map(([id]) => id);
 const samples = ['computer_desktop', 'stairs_top_landing'].filter(id => publicSymbol.includes(id));
-const sampled = [...samples, ...publicSymbol.filter(id => !samples.includes(id))];
-const count = local ? 53 : 2;
+// A release candidate can exercise the exact added models instead of sampling
+// the old catalog. The normal smoke still uses its deterministic small fixture.
+const chosen = process.env.HP_FURNITURE_SYMBOLS?.split(',');
+if (chosen) assert.ok(local && chosen.length && new Set(chosen).size === chosen.length
+  && chosen.every(id => publicSymbol.includes(id)), 'requested symbols must be public and present in the local catalog');
+const sampled = chosen ?? [...samples, ...publicSymbol.filter(id => !samples.includes(id))];
+const count = chosen?.length ?? (local ? 53 : 2);
 const inCanonicalPlan = shape => ({ ...shape, x: shape.x * 5, y: shape.y * 5, w: shape.w * 5, h: shape.h * 5 });
 const decor = Array.from({ length: count }, (_, n) => ({
   kind: 'furniture', id: 'stock-' + n, symbol: sampled[n], x: .13 + n % 8 * .095,
   y: .13 + Math.floor(n / 8) * .105, w: .055, h: .055, angle: n % 3 * 30, flip_h: n % 2 === 0,
   ...(n === 0 ? { color: '#563a2c', opacity: .8, height_cm: 84, elevation_cm: 12 } : {}),
+  ...(chosen && sampled[n] === 'vacuum_wash' ? { material_colors: { 'furn.body': '#286c8d' } } : {}),
 })).map(inCanonicalPlan);
 const { page, browser } = await launchColdView({ width: 1280, height: 800 }, 1, ['--enable-unsafe-swiftshader'], { reducedMotion: 'reduce' });
 
@@ -86,8 +94,9 @@ try {
       if (path.startsWith('/api/houseplan/furniture/catalog')) {
         return Response.json({ automatic: true, loading: false, error: null, reference: ref, manifest });
       }
-      if (path.startsWith('/api/houseplan/content/furniture/') && path.endsWith('.glb')) {
-        if (window.__catalogTransportFailure) throw new TypeError('Fixture transport unavailable');
+      if (path.startsWith('/api/houseplan/content/furniture/')) {
+        if (path.endsWith('.glb') && window.__catalogTransportFailure)
+          throw new TypeError('Fixture transport unavailable');
         return fetch('/fixture-catalog/' + path.split('/').pop(), init);
       }
       return new Response(null, { status: 404 });
@@ -102,6 +111,17 @@ try {
     return !card._booting && !card._bootFading && !card._floorPreparation?.pending
       && card.renderRoot.querySelectorAll('image[data-furniture-preview="catalog"]').length === count;
   }, count);
+  if (chosen?.includes('vacuum_wash')) {
+    // A real package uses the same authored finish and its mask on the plan.
+    const robot = decor.find(shape => shape.symbol === 'vacuum_wash');
+    assert.deepEqual(fixture.manifest.items.vacuum_wash.finishes.map(slot => [slot.key, slot.color]),
+      [['furn.body', '#ffffff']]);
+    await page.waitForFunction(shape => {
+      const catalog = window.__card._furnitureCatalog;
+      const preview = catalog.preview(shape);
+      return preview?.startsWith('data:image/png;base64,');
+    }, robot);
+  }
   assert.ok((await page.evaluate(() => window.__catalogCalls)).every(path => !path.includes('?view=3d')));
   if (out) {
     await mkdir(out, { recursive: true });
@@ -140,6 +160,38 @@ try {
   await confirm.locator('[data-hp="dialog-confirm"]').click();
   await expect(previewFor('sectional')).toHaveCount(0);
   await expect(previewFor('chair-in-corner')).toBeVisible();
+
+  if (fixture.manifest.items.salon_modular && fixture.manifest.items.dock_wash) {
+    // #1918: the colour preview does not supply hit geometry, and the empty
+    // corner of a new catalog-only model must not cover an object underneath.
+    await mount('flat', [
+      { kind: 'rect', id: 'under-sofa', x: .57, y: .60, w: .08, h: .09, fill: true },
+      { kind: 'furniture', id: 'module', symbol: 'salon_modular', x: .20, y: .20, w: .56, h: .57 },
+    ].map(inCanonicalPlan));
+    const preview = previewFor('module');
+    await expect(preview).toBeVisible();
+    await page.locator('[data-hp="mode-tab"][data-mode="decor"]').click();
+    await toolbar.locator('[data-tool="select"]').click();
+    await expect(toolbar.locator('[data-tool="select"]')).toHaveClass(/\bon\b/);
+    const point = (x, y) => preview.evaluate((image, [x, y]) =>
+      new DOMPoint(image.width.baseVal.value * x, image.height.baseVal.value * y)
+        .matrixTransform(image.getScreenCTM()).toJSON(), [x, y]);
+    const select = async (x, y, id) => {
+      const target = await point(x, y);
+      await page.mouse.click(target.x, target.y);
+      await expect.poll(() => page.evaluate(() => window.__card._decorSel)).toBe(id);
+    };
+    await select(.73, .78, 'under-sofa');
+    await select(.22, .78, 'module');
+    await toolbar.locator('[data-tool="furniture"]').click();
+    const vacuums = page.locator('button[data-category="vacuums"]');
+    await expect(vacuums.locator('svg path[stroke="currentColor"]')).toHaveCount(1);
+    await vacuums.click();
+    const dock = page.locator('[data-hp="furniture-item"][data-id="dock_wash"]');
+    await expect(dock.locator('svg path[stroke="currentColor"]')).toHaveCount(1);
+    await expect(dock.locator('img, image')).toHaveCount(0);
+    if (out) await page.screenshot({ path: join(out, 'vacuum-menu.png') });
+  }
 
   const bundle = JSON.parse(await readFile(new URL('./srv/assets/houseplan-assets.json', import.meta.url), 'utf8'));
   const runtime = bundle.files.find(file => /(?:^|\/)plan-3d-runtime-[^/]+\.js$/.test(file.path)).path;

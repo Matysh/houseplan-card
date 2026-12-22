@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1918,
+  "baseStable": "v2.1.3",
+  "category": "major",
+  "rationale": "Expands the furniture picker and stock catalog with 59 new static models, preserving existing objects and finishes.",
+  "summary": {
+    "ru": "В каталог добавлены 59 статичных 3D-моделей, включая светильники, мебель и роботы-пылесосы. В меню у них линейные иконки, на плане — цветные превью.",
+    "en": "The catalog gains 59 static 3D models, including lights, furniture and robot vacuums, with line icons in the picker and color previews on the plan."
+  }
+}

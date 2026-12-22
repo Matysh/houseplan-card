@@ -13,6 +13,7 @@ import {
 import { GENERATED_FURNITURE_MENU } from './furniture-menu-art.generated';
 import { CATALOG_FURNITURE_MENU } from './furniture-catalog-menu';
 import { furniturePaletteGraphic } from './furniture-palette-art';
+import { catalogSections } from './furniture-catalog-outlines';
 import { canonicalFurnitureId } from './furniture-id';
 import type { HouseplanEditorHostPort } from './houseplan-editor-runtime';
 import { langOf, type I18nKey } from './i18n';
@@ -356,6 +357,12 @@ export class DecorImageEditor<Snapshot> {
 
   private furnitureName(id: string): string {
     if (id === 'computer_desktop') return this._tool('furn.sym_computer_desktop');
+    if (id === 'desk_mounted' || id === 'desk_corner_mounted' || id === 'computer_tower') {
+      const ru = langOf(this.host._presentation, this.host._config?.language) === 'ru';
+      if (id === 'computer_tower') return ru ? 'Системный блок' : 'Computer tower';
+      if (id === 'desk_corner_mounted') return ru ? 'Угловой стол с ПК' : 'Corner desk with PC';
+      return ru ? 'Прямой стол с ПК' : 'Straight desk with PC';
+    }
     const item = this.host._furnitureCatalog?.item(id);
     return item ? item.name[langOf(this.host._presentation, this.host._config?.language) === 'ru' ? 'ru' : 'en']
       : this._tool(('furn.sym_' + id) as ToolsI18nKey);
@@ -367,7 +374,9 @@ export class DecorImageEditor<Snapshot> {
       if (categories.has(symbol.category)) continue;
       const item = GENERATED_FURNITURE_MENU.find(category => category.id === symbol.category)
         ?? CATALOG_FURNITURE_MENU.find(category => category.id === symbol.category);
-      categories.set(symbol.category, { id: symbol.category, group: symbol.group, art: item?.art, cover: symbol.id });
+      const outline = Object.prototype.hasOwnProperty.call(catalogSections, symbol.category) ? catalogSections[symbol.category] : undefined;
+      const art = item?.art ?? (outline ? { viewW: 110, viewH: 110, d: outline.d } : undefined);
+      categories.set(symbol.category, { id: symbol.category, group: symbol.group, art, cover: symbol.id });
     }
     const order: readonly string[] = [...GENERATED_FURNITURE_MENU, ...CATALOG_FURNITURE_MENU].map(item => item.id);
     return [...categories.values()].sort((a, b) => {
@@ -377,6 +386,8 @@ export class DecorImageEditor<Snapshot> {
   }
 
   private categoryName(item: ReturnType<DecorImageEditor<Snapshot>['furnitureCategories']>[number]): string {
+    const section = Object.prototype.hasOwnProperty.call(catalogSections, item.id) ? catalogSections[item.id] : undefined;
+    if (section) return section[langOf(this.host._presentation, this.host._config?.language) === 'ru' ? 'ru' : 'en'];
     if (item.id === 'holiday') return this._tool('furn.cat_holiday');
     return item.art ? this._tool(('furn.cat_' + item.id) as ToolsI18nKey) : this.furnitureName(item.cover);
   }

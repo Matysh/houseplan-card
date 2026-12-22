@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add 59 static 3D catalog models with line icons in the furniture picker and color previews on the plan. [#1918](https://github.com/Matysh/houseplan-card/issues/1918)
 - Reduce the per-pixel cost of 3D LED lighting by packing the existing shadow samples into a compact texture. [#1917](https://github.com/Matysh/houseplan-card/issues/1917)
 
 - Remove faint speckles and gaps at the rim of straight descending stairs in 3D. [#1915](https://github.com/Matysh/houseplan-card/issues/1915)

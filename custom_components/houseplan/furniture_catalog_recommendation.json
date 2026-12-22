@@ -1,9 +1,9 @@
 {
   "format": 1,
-  "version": "2026.12.15.1",
-  "sha256": "e5054fac5f17c9a92365fc398ed4ee739a812a966b15e1bbaebec4bdf7934a73",
+  "version": "2026.12.22.1",
+  "sha256": "0f78e21b1615f7882bb8baf577ce9334dfda7a0041b493b0d90f21f395fc17d9",
   "archive": {
-    "bytes": 9914547,
-    "sha256": "4da84f5d904f46af90994950f24a6efc5b997a3ecc449ef67cc598f95ce5be54"
+    "bytes": 12800680,
+    "sha256": "e37bb5a7d0fb1b5704bed9c29414eaeaf9f3710ff2e3e1f3175c35b4a51fd0e7"
   }
 }

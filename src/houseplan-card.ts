@@ -12463,10 +12463,12 @@ export class HouseplanCard extends LitElement {
         // scaled to the user's stored box; vector-effect rejects that local
         // non-uniform transform while furnitureScreenScale restores the outer
         // physical plan zoom.
-        // An unknown symbol renders as nothing: a plan from a newer card must
-        // open in an older one, not break it.
+        // Catalog additions need editor hit paths independent of their signed
+        // colour preview. Older/unknown symbols retain the box fallback.
         const original = furnitureGraphic(sh.symbol, this);
-        const art = original ?? { d: 'M0 0 H100 V100 H0 Z', viewW: 100, viewH: 100 };
+        const footprint = !original && (preparedSelect || erasing)
+          ? this._editorRuntime?._catalogFootprint(sh.symbol) : undefined;
+        const art = original ?? { d: footprint ?? 'M0 0 H100 V100 H0 Z', viewW: 100, viewH: 100 };
         const tower = sh.symbol === 'computer' && sh.workstation === 'tower';
         const tr = furnitureRenderTransform(sh, W, H, tower ? TOWER_BOX.width : art.viewW,
           tower ? TOWER_BOX.height : art.viewH);
@@ -12476,7 +12478,7 @@ export class HouseplanCard extends LitElement {
           furnitureScreenScale,
         );
         const selectSilhouette = original && preparedSelect
-          ? this._editorRuntime?._furnitureSelectSilhouette(sh.symbol) : undefined;
+          ? this._editorRuntime?._furnitureSelectSilhouette(sh.symbol) : footprint;
         const draw = (d: string, transform: string | typeof nothing, hitD?: string) => svg`<path class="${cls} dfurn" data-hp="decor" data-id="${sh.id}"
           data-kind="${sh.kind}" data-editor-owner=${owner.id} data-symbol="${sh.symbol}" d="${d}" transform=${transform}
           data-hp-startup-stroke=${staticOnly ? strokeWidth : nothing}

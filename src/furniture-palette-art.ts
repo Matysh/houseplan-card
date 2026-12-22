@@ -1,4 +1,5 @@
 import { furnitureGraphic, type FurnitureGraphic } from './furniture';
+import { catalogOutlines } from './furniture-catalog-outlines';
 import { GENERATED_FURNITURE_MENU } from './furniture-menu-art.generated';
 import { CATALOG_FURNITURE_MENU } from './furniture-catalog-menu';
 
@@ -49,12 +50,23 @@ const art: Record<string,string> = {
   winter_wreath_bow: circle(55,53,31)+circle(55,53,20)+'M34 30 L29 21 M43 25 L42 16 M56 23 L59 15 M69 26 L76 19 M79 37 L88 34 M85 49 L94 49 M84 62 L94 66 M76 75 L82 83 M31 72 L23 80 M25 59 L16 61 M25 45 L16 42 M47 77 L55 82 L63 77 L66 88 L55 84 L44 88 Z M51 86 L47 98 M59 86 L63 98 '+circle(34,40,2)+circle(76,51,2)+circle(41,68,2),
 };
 
-const aliases: Record<string,string> = { desk_mounted:'desk', desk_corner_mounted:'desk_corner' };
+// The main variant can share its existing category illustration. Avoid
+// reducing dishwashers, ovens, etc. to plan rectangles in this view.
+const coverBySymbol: Record<string,string> = {
+  armchair:'armchair',chair:'chair',coffee_table:'coffee_table',nightstand:'nightstand',
+  sofa:'sofa',wardrobe:'wardrobe',ac:'air_conditioner',water_heater:'boiler',
+  stove:'cooktop',dishwasher:'dishwasher',dryer:'dryer',fridge:'fridge',hood:'hood',
+  oven:'oven',washer:'washer',bathtub:'bathtub',bidet:'bidet',kitchen_sink:'kitchen_sink',
+  shower:'shower',sink:'sink',toilet:'toilet',exercise:'exercise',fireplace:'fireplace',
+};
 
 export function furniturePaletteGraphic(id: string, category?: string): FurnitureGraphic & { padding?: number } {
-  const drawing=art[id];
+  const drawing = Object.prototype.hasOwnProperty.call(catalogOutlines, id) ? catalogOutlines[id] : art[id];
   if(drawing) return { d:drawing,viewW:110,viewH:110 };
-  const base=furnitureGraphic(aliases[id]??id);
+  const cover = coverBySymbol[id];
+  const illustrated = cover && GENERATED_FURNITURE_MENU.find(item => item.id === cover)?.art;
+  if (illustrated) return illustrated;
+  const base=furnitureGraphic(id);
   // Match the padded category canvas, including for large top-view plan symbols.
   if(base) return {...base,padding:.18};
   const fallback=GENERATED_FURNITURE_MENU.find(item=>item.id===category)
