@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Remove bright seams around descending stairwells in 3D without hiding the stair treads or the room highlight. [#1913](https://github.com/Matysh/houseplan-card/issues/1913)
+- The overlap chooser opens only for two or more selectable objects. Room floors stay out of the list. [#1914](https://github.com/Matysh/houseplan-card/issues/1914)
 
 ## v2.2.0-beta.5 — 2026-12-22
 

@@ -1,4 +1,4 @@
-// #1893: real pointer sequences, real SVG hit regions and configured fixture writes.
+// #1893, #1914: real pointer sequences, real SVG hit regions and configured fixture writes.
 import assert from 'node:assert/strict';
 import { launch, checkAll, finish, requirePinnedBrowser } from './serve.mjs';
 import { currentGraphFixture } from '../test/helpers/graph-fixture.mjs';
@@ -22,6 +22,7 @@ const legacy = { model_version: 10, settings: {}, markers: [
   { id: 'm-small', binding: 'virtual', name: 'Small marker', space: 'edt', display: 'static_icon', size: .62 },
   { id: 'm-middle', binding: 'virtual', name: 'Middle marker', space: 'edt', display: 'static_icon', size: 1.15 },
   { id: 'm-big', binding: 'virtual', name: 'Big marker', space: 'edt', display: 'static_icon', size: 2 },
+  { id: 'm-only', binding: 'virtual', name: 'Single marker', space: 'edt', display: 'static_icon' },
   { id: 'm-hidden', binding: 'virtual', name: 'Hidden marker', space: 'edt', display: 'static_icon', hidden: true },
   { id: 'm-foreign', binding: 'virtual', name: 'Other floor marker', space: 'other', display: 'static_icon' },
   { id: 'led-marker', binding: 'virtual', name: 'Strip marker', space: 'edt', display: 'static_icon', is_light: true },
@@ -29,6 +30,7 @@ const legacy = { model_version: 10, settings: {}, markers: [
   id: 'edt', title: 'Editors', cell_cm: 5, view_box: [0, 0, 1, .9],
   rooms: [
     { id: 'r', name: 'Room', poly: [[.06,.08],[.92,.08],[.92,.82],[.06,.82]] },
+    { id: 'adjacent', name: 'Adjacent room', poly: [[.06,.02],[.92,.02],[.92,.08],[.06,.08]] },
   ],
   openings: [{ id: 'door', type: 'door', x: .37, y: .08, angle: 0, length: .08 }],
   wall_segments: [
@@ -54,6 +56,7 @@ const legacy = { model_version: 10, settings: {}, markers: [
     shape('alpha-cover',.454,.19,.053,.06),
     shape('turn-under',.71,.15,.13,.14),
     shape('turned',.74,.19,.075,.075,{kind:'ellipse',angle:36}),
+    shape('solo-chair',.46,.34,.075,.09,{kind:'furniture',symbol:'chair'}),
     shape('chair',.63,.37,.075,.11,{kind:'furniture',symbol:'chair'}),
     shape('table',.56,.34,.23,.17,{kind:'furniture',symbol:'table'}),
   ],
@@ -65,6 +68,7 @@ const initialLayout = {
   'm-small': {s:'edt',x:.35,y:.34},
   'm-middle': {s:'edt',x:.35,y:.34},
   'm-big': {s:'edt',x:.35,y:.34},
+  'm-only': {s:'edt',x:.65,y:.26},
   'm-hidden': {s:'edt',x:.35,y:.34},
   'm-foreign': {s:'other',x:.35,y:.34},
   'led-marker': {s:'edt',x:.62,y:.77},
@@ -84,6 +88,7 @@ const bodyPoint = (id, fx = .5, fy = .5) => card.locator('.decorlayer [data-id='
 }, [fx,fy]);
 const current = () => menus.first().getAttribute('data-id');
 const deviceSelect = () => page.evaluate(() => window.__card._editorRuntime.properties.identity?.objectId ?? window.__card._selId);
+const propertySelect = () => page.evaluate(() => window.__card._editorRuntime.properties.identity?.objectId);
 const decorSelect = () => page.evaluate(() => window.__card._decorSel);
 const escape = async () => { await page.keyboard.press('Escape'); await settle(); assert.equal(await menus.count(),0); };
 const mode = async mode => {
@@ -108,6 +113,22 @@ const candidate = id => menus.locator('[data-action="editor-context-candidate"][
 const alternative = menus.locator('[data-action="editor-context-other-targets"]');
 const candidateIDs = () => menus.locator('[data-action="editor-context-candidate"]')
   .evaluateAll(rows => rows.map(row => row.getAttribute('data-value')).sort());
+const chooserLabel = count => 'Objects under the pointer (' + count + ')';
+const assertChoices = async (trigger, ids) => {
+  assert.equal((await trigger.innerText()).trim(), chooserLabel(ids.length));
+  await trigger.click();
+  assert.deepEqual(await candidateIDs(), [...ids].sort());
+};
+const singleTarget = async (pt, id, action, selected) => {
+  await right(pt,id);
+  assert.equal(await alternative.count(),0, 'right click: ' + id);
+  assert.equal(await menus.locator('[data-action=' + action + ']').count(),1);
+  await escape();
+  await page.mouse.click(pt.x,pt.y);
+  await settle();
+  assert.equal(await choice.count(),0, 'left click: ' + id);
+  assert.equal(await selected(), id);
+};
 const hiddenToggle = card.locator('[data-hp="hidden-devices"]');
 const stripMidpoint = id => card.locator('[data-led-select="' + id + '"]').evaluate(node => {
   const p = node.getPointAtLength(node.getTotalLength() / 2).matrixTransform(node.getScreenCTM());
@@ -203,8 +224,11 @@ try {
     assert.equal(await decorSelect(),id);
   }
   p = await bodyPoint('cover-l',.5,.7);
-  await right(p,'cover-l'); await alternative.click(); await candidate('covered').click();
+  await right(p,'cover-l'); await assertChoices(alternative,['cover-l','covered']); await candidate('covered').click();
   assert.equal(await current(),'covered'); await escape();
+  await page.mouse.click(p.x,p.y); await settle();
+  await assertChoices(choice,['cover-l','covered']); await candidate('covered').click(); await settle();
+  assert.equal(await decorSelect(),'covered');
   facts.identicalPartialRotatedAndCovered = true;
 
   const image = card.locator('.decorlayer image[data-id="alpha-image"], .decorlayer [data-id="alpha-image"] image').first();
@@ -229,6 +253,14 @@ try {
   assert.equal(await decorSelect(),'alpha-image');
   facts.transparentImagePixelHasNoOwner = true;
 
+  const chairPaintPoint = (id = 'chair') => card.locator('.decorlayer path.dfurn[data-id=' + id + ']').first().evaluate(node => {
+    const length = node.getTotalLength(), matrix = node.getScreenCTM();
+    for (const fraction of [.25,.375,.5,.625,.75]) {
+      const probe = node.getPointAtLength(length * fraction);
+      if (node.isPointInStroke(probe)) return new DOMPoint(probe.x,probe.y).matrixTransform(matrix).toJSON();
+    }
+    throw Error('The Plan fixture must expose the painted chair outline');
+  });
   p = await bodyPoint('chair');
   await right(p,'chair'); await escape();
   await page.mouse.click(p.x,p.y); await settle();
@@ -240,6 +272,11 @@ try {
   assert.equal(last,'chair');
   assert.notDeepEqual(await state(),originals);
   await right(p,'chair'); await escape();
+  await singleTarget(await chairPaintPoint('solo-chair'),'solo-chair','decor-front',decorSelect);
+  const emptyDecor = await stagePoint(.4,.65);
+  await right(emptyDecor,null); assert.equal(await alternative.count(),0); await escape();
+  await page.mouse.click(emptyDecor.x,emptyDecor.y); await settle(); assert.equal(await choice.count(),0);
+  facts.decorShowsOnlyRealOverlapsForBothButtons = true;
   facts.furnitureAndOrder = true;
   // Read new screen-space positions after the production camera has rotated
   // and zoomed. The picker must not reuse the previous DOM transform.
@@ -297,8 +334,7 @@ try {
   const bounds = await marker.boundingBox();
   assert.ok(bounds);
   p = {x:bounds.x+bounds.width/2,y:bounds.y+bounds.height/2};
-  await right(p,'m-small'); await alternative.click();
-  assert.deepEqual(await candidateIDs(),['m-big','m-middle','m-small']);
+  await right(p,'m-small'); await assertChoices(alternative,['m-big','m-middle','m-small']);
   assert.ok(await page.evaluate(() => window.__card._serverCfg.markers.some(item=>item.id==='m-foreign' && item.space==='other')));
   await escape();
   const focusedMarker = card.locator('.dev[data-id="m-middle"]');
@@ -326,7 +362,7 @@ try {
   await page.mouse.click(p.x,p.y);
   await settle();
   assert.equal(await deviceSelect(),'m-small');
-  await choice.click(); await candidate('m-big').click();
+  await assertChoices(choice,['m-big','m-middle','m-small']); await candidate('m-big').click();
   await settle();
   assert.equal(await deviceSelect(),'m-big', JSON.stringify(await page.evaluate(() => {
     const h = window.__card, r = h._editorRuntime, i = r.interaction;
@@ -335,11 +371,21 @@ try {
       current:c && i.valid(c.scope), choice:c?.selected.id, scope:c?.scope, rev:h._cfgRev, layout:h._layoutRev,
       mode:h._mode, wide:r.properties.wide, draft:r.properties.fields.draft, blocking:h._editorSecondaryDialogBlocked};
   })));
-  await right(p,'m-big'); await escape();
+  await right(p,'m-big');
+  await assertChoices(alternative,['m-big','m-middle','m-small']); await candidate('m-big').click();
+  assert.equal(await current(),'m-big'); await escape();
   await page.mouse.move(p.x,p.y); await page.mouse.down();
   await page.mouse.move(p.x+48,p.y+22,{steps:5});
   assert.equal(await page.evaluate(() => window.__card._deviceDrag?.id),'m-big');
   await page.mouse.up(); await settle();
+  const singleBounds = await card.locator('.dev[data-id="m-only"]').boundingBox();
+  assert.ok(singleBounds);
+  await singleTarget({x:singleBounds.x+singleBounds.width/2,y:singleBounds.y+singleBounds.height/2},
+    'm-only','device-context-settings',deviceSelect);
+  const emptyDevices = await stagePoint(.4,.65);
+  await right(emptyDevices,null); assert.equal(await alternative.count(),0); await escape();
+  await page.mouse.click(emptyDevices.x,emptyDevices.y); await settle(); assert.equal(await choice.count(),0);
+  facts.devicesShowOnlyRealOverlapsForBothButtons = true;
   facts.markerAgreementAndDrag = true;
 
   await right(await stripMidpoint('bound-led'),'bound-led');
@@ -360,14 +406,7 @@ try {
   facts.unboundStripAndDrawing = true;
 
   await mode('plan');
-  const chairPaint = await card.locator('.decorlayer path.dfurn[data-id="chair"]').first().evaluate(node => {
-    const length = node.getTotalLength(), matrix = node.getScreenCTM();
-    for (const fraction of [.25,.375,.5,.625,.75]) {
-      const probe = node.getPointAtLength(length * fraction);
-      if (node.isPointInStroke(probe)) return new DOMPoint(probe.x,probe.y).matrixTransform(matrix).toJSON();
-    }
-    throw Error('The Plan fixture must expose the painted chair outline');
-  });
+  const chairPaint = await chairPaintPoint();
   await right(chairPaint,'r');
   assert.equal(await menus.locator('[data-action="room-settings"]').count(),1);
   assert.equal(await menus.locator('[data-action="editor-context-switch-editor"]').count(),1);
@@ -382,21 +421,45 @@ try {
     assert.ok(await menus.locator('[data-action=' + action + ']').count());
     await escape();
   }
-  const segmentPoint = await stagePoint(.27,.73);
-  await right(segmentPoint,'segment');
-  await alternative.click(); await candidate('r').click();
-  assert.equal(await current(),'r');
+  const roomPoint = await stagePoint(.26,.66);
+  await right(roomPoint,'r');
+  assert.equal(await alternative.count(),0);
+  assert.equal(await menus.locator('[data-action="room-settings"]').count(),1);
   await escape();
-  await right(segmentPoint,'segment'); await escape();
-  await page.mouse.click(segmentPoint.x,segmentPoint.y); await settle();
-  await choice.click(); await candidate('r').click(); await settle();
+  await page.mouse.click(roomPoint.x,roomPoint.y); await settle();
+  assert.equal(await choice.count(),0);
+  await page.evaluate(() => window.__hpTest.setTool('resize'));
+  await page.mouse.click(roomPoint.x,roomPoint.y); await settle();
+  assert.equal(await page.evaluate(() => window.__card._resize.selectedRoomId),'r');
+  assert.equal(await choice.count(),0);
+  await page.evaluate(() => window.__hpTest.setTool('select'));
+  const segmentPoint = await stagePoint(.27,.73);
+  await singleTarget(segmentPoint,'segment','editor-context-properties',propertySelect);
+  assert.deepEqual(await page.evaluate(() => window.__card._spaceModel().rooms
+    .filter(room => room.wall_ids?.includes('top')).map(room => room.id).sort()), ['adjacent','r']);
+  const sharedWall = await stagePoint(.53,.08);
+  await singleTarget(sharedWall,'top','editor-context-properties',propertySelect);
+
+  // The door is painted in the wall. Probe the room side of the door so a
+  // room would also qualify under the previous chooser logic.
+  const doorPoint = await stagePoint(.37,.0805);
+  await right(doorPoint,'door'); await assertChoices(alternative,['door','top']);
+  await candidate('top').click();
+  assert.equal(await current(),'top'); await escape();
+  await page.mouse.click(doorPoint.x,doorPoint.y); await settle();
+  await assertChoices(choice,['door','top']);
+  await candidate('door').click(); await settle();
+  assert.equal(await propertySelect(),'door');
+  await escape();
+  facts.planShowsOnlyRealOverlapsForBothButtons = true;
+
   const partitionBefore = await page.evaluate(() => JSON.stringify(window.__card._spaceModel().partitions));
   await page.mouse.move(segmentPoint.x,segmentPoint.y); await page.mouse.down();
   await page.mouse.move(segmentPoint.x+14,segmentPoint.y+18,{steps:5});
   await page.mouse.up(); await settle();
   assert.notEqual(await page.evaluate(() => JSON.stringify(window.__card._spaceModel().partitions)), partitionBefore,
-    'choosing a room must leave a partition draggable even at the same point');
-  facts.roomChoiceDoesNotOwnPlanPress = true;
+    'single-object selection must leave the partition draggable');
+  facts.singlePartitionRemainsDraggable = true;
   const handle = card.locator('.hp-node-handle').first();
   const corner = await handle.evaluate(node => {
     const p = new DOMPoint(+node.getAttribute('cx'),+node.getAttribute('cy')).matrixTransform(node.getScreenCTM());
@@ -424,6 +487,8 @@ try {
   await menus.first().waitFor();
   assert.equal(await menus.locator('[data-action="editor-context-fit"]').count(),1);
   await escape();
+  await page.mouse.click(p.x,p.y); await settle();
+  assert.equal(await choice.count(),0);
   assert.deepEqual(await state(),emptySnapshot);
   facts.planTargetsAndEmptyField = true;
   await right(await stagePoint(.25,.68),'r');

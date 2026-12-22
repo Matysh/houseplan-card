@@ -67,6 +67,12 @@ export class EditorInteraction {
       && this.runtime.navigationIntent === scope.navigation && scope.current()
       && (scope.surface ? scope.surface.isConnected : !h._editorSecondaryDialogBlocked);
   }
+  private overlapChoice(event: MouseEvent, hits: EditorTarget[], selected: EditorTarget, scope?: Scope): Choice | null {
+    if (hits.length < 2) return null;
+    // The room floor remains a normal hit for commands on free space.
+    const objects = hits.filter(target => target.kind !== 'room');
+    return objects.length > 1 ? { event, scope: scope ?? this.snapshot(), hits: objects, selected } : null;
+  }
   private choiceAvailable(choice: Choice): boolean {
     const h = this.host;
     return this.valid(choice.scope, false) && choice.hits.every(hit => {
@@ -181,7 +187,7 @@ export class EditorInteraction {
     }
     const hits = this.hits(event, path);
     const selected = this.preferred(hits, event);
-    if (selected && hits.length > 1) this.choice = { event, scope: this.snapshot(), hits, selected };
+    if (selected) this.choice = this.overlapChoice(event, hits, selected);
     if (this.preference && (!selected || identity(this.preference.target) !== identity(selected)
       || !this.preferenceAt(event))) {
       this.preference = null;
@@ -281,11 +287,11 @@ export class EditorInteraction {
         const live = currentHits.find(candidate => identity(candidate) === identity(target));
         if (!live) { this.choice = null; this.host.requestUpdate(); return; }
         const currentScope = this.snapshot();
-        // A room or wall face can open its commands, but it does not own
+        // A wall face can open its commands, but it does not own
         // a subsequent primary drag through the objects it contains.
         this.preference = currentScope.mode !== 'plan' || hasPlanDrag(live)
           ? { scope: currentScope, target: live, point: position } : null;
-        this.choice = { ...choice, scope: currentScope, hits: currentHits, selected: live };
+        this.choice = this.overlapChoice(event, currentHits, live, currentScope);
         if (context) this.openTarget(event, live, this.choice);
         else this.select(live);
       }),
@@ -294,7 +300,7 @@ export class EditorInteraction {
     }));
   }
   private menuEntry(choice: Choice | null): EditorMenuItem[] {
-    return choice && choice.hits.length > 1 ? [this.item('other-targets', this.label(choice.hits),
+    return choice ? [this.item('other-targets', this.label(choice.hits),
       () => this.show(choice.event, this.variants(choice, true), choice.selected.id, undefined,
         this.label(choice.hits), undefined, true, choice))] : [];
   }
@@ -351,8 +357,7 @@ export class EditorInteraction {
       ? this.foreign(event, path) : undefined;
     const extra = other ? [this.item('switch-editor', other.label, other.open)] : [];
     if (selected) {
-      const choice = { event, scope: this.snapshot(), hits, selected };
-      this.openTarget(event, selected, choice, extra);
+      this.openTarget(event, selected, this.overlapChoice(event, hits, selected), extra);
       return;
     }
     this.show(event, other ? extra : this.runtime.editorFieldCommands(), other?.id);
@@ -377,7 +382,7 @@ export class EditorInteraction {
     this.runtime.deviceCopy.close(); this.runtime.decorOrder.close();
     this.runtime.openingMenu.close(); this.runtime.roomMenu.close();
   }
-  private openTarget(event: MouseEvent, target: EditorTarget, choice: Choice, additional: EditorMenuItem[] = []): void {
+  private openTarget(event: MouseEvent, target: EditorTarget, choice: Choice | null, additional: EditorMenuItem[] = []): void {
     this.closeActive();
     const extra = [...additional, ...this.menuEntry(choice)];
     const group = target.kind === 'decor' && this.runtime.properties.decorSelectionIds.length > 1

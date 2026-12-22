@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 1914,
+  "baseStable": "v2.1.3",
+  "category": "line-fix",
+  "introducedBy": 1893,
+  "rationale": "Limits the overlap chooser introduced after stable 2.1.3 to multiple selectable objects, excluding room floors."
+}
