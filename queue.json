@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 50821,
-  "nextTicket": 1164,
+  "revision": 50822,
+  "nextTicket": 1165,
   "nextFence": 1164,
   "tasks": {
     "934": {
@@ -8600,11 +8600,11 @@
       "materialSha": "b6fd0ff1a0703300b6841d350c0889367488f748",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1163,
-      "queued": false,
+      "ticket": 1164,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797916905806,
-      "reviewEntry": 1,
+      "readyAt": 1797917577939,
+      "reviewEntry": 2,
       "patchId": "b56e87e06a29eed57c0c26a38423549fdd83601c",
       "changedFiles": [
         "demo/smoke_editor_context_targets_1893.mjs",
@@ -8616,7 +8616,6 @@
         "docs/release-ledger/v2.1.3/1914.json",
         "src/editor-interaction.ts"
       ],
-      "reason": "s6-material-changed",
       "notice": {
         "key": "1:s6-material-changed",
         "reason": "s6-material-changed",
@@ -9573,7 +9572,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1914
+  ],
   "active": null,
   "events": {
     "finish:78ced470-bce8-439e-b415-a93085dbce5b:finish:1:synchronized": {
@@ -9668,6 +9669,19 @@
           "eventId": "finish:78ced470-bce8-439e-b415-a93085dbce5b:finish:2:return:return:1914"
         },
         "delivered": true
+      }
+    },
+    "finish:577c1091-b80f-4a39-95d6-2cab87bfb69f": {
+      "digest": "b005366c1fe0e3ed42a2dc3e6345a50e87c08bd00c26385c6f7cbea9fb199bf0",
+      "issue": 1914,
+      "message": {
+        "kind": "queued",
+        "issue": 1914,
+        "at": 1797917577939,
+        "entry": 2,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "b6fd0ff1a0703300b6841d350c0889367488f748"
       }
     }
   },
