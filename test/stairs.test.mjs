@@ -240,7 +240,30 @@ test('#1787 a wall continues down the well without a seam, preserving corners an
   ]);
   const move = dy => outline.map(([x,y]) => [x,y+dy]);
   assert.deepEqual(plan3dWallInk(bands, false, [move(0.0000002)]), joined);
+  assert.deepEqual(plan3dWallInk(bands, false, [move(0.000008)]), joined,
+    'camera-cut rounding must not restore the seam');
+  assert.deepEqual(plan3dWallInk(bands, false, [move(-.5)]), joined,
+    'the portion of the wall line inside the opening also loses its ink');
   assert.deepEqual(plan3dWallInk(bands, false, [move(1)]), full);
+});
+
+test('#1913 a partial corner contact removes only the wall spans inside the well', () => {
+  const bands = [{low:0,high:200,polygons:[[
+    [[-10,-10],[310,-10],[310,310],[-10,310]],
+    [[0,0],[0,300],[300,300],[300,0]],
+  ]]}];
+  const full = plan3dWallInk(bands);
+  const well = [[-1,-1],[83,-1],[123,119],[-1,119]];
+  const corner = plan3dWallInk(bands,false,[well]);
+  assert.deepEqual(corner.cap,full.cap);
+  assert.deepEqual(corner.vertical,full.vertical);
+  assert.deepEqual(corner.base.slice(0,24),full.base.slice(0,24),'exterior outline is untouched');
+  assert.deepEqual(corner.base.slice(24).map(v=>+v.toFixed(8)),[
+    0,0,119,0,0,300, 0,0,300,300,0,300, 300,0,300,300,0,0, 300,0,0,83.33333333,0,0,
+  ]);
+  const touchingVertex = [[0,135],[30,115],[50,155]];
+  assert.deepEqual(plan3dWallInk(bands,false,[touchingVertex]),full,'tangency does not leave a notch');
+  assert.deepEqual(plan3dWallInk(bands,false,[well.map(([x,y])=>[x+20,y+20])]),full,'freestanding cut keeps all wall ink');
 });
 
 test('#1787 the floor, room and rotated image share one opening and recover after edits', () => {

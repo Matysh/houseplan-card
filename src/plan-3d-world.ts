@@ -1164,6 +1164,9 @@ export class Plan3dWorld {
   private updateFloor(base: Mesh, floor: unknown, paint: Paint, rooms: readonly Plan3dRoom[]): void {
     // Only cut under a top-facing fill. updateRooms uses horizontal() to
     // orient every outer ring upward, even for reversed input contours.
+    // Use the room before the stair cut for the overlap: eroding a hole
+    // in the room would leave a bright strip of bare base floor along the
+    // rim. The shared aperture is already applied to the floor itself.
     const solid = rooms.filter(room => room.opacity === 1).map(room => room.geometry);
     const key = [base, ...solid];
     if (same(this.floorKey, key)) return;
@@ -1876,7 +1879,7 @@ export class Plan3dWorld {
       this.replace(this.architecture, edges);
       this.structureKey = structureKey;
     }
-    this.updateFloor(this.structure.children[0] as Mesh, this.wells.cut(physical.floor), floor, rooms);
+    this.updateFloor(this.structure.children[0] as Mesh, this.wells.cut(physical.floor), floor, contrastColors ? [] : input.rooms);
 
     const staticPanels = this.liftingGates.size || panels.some(panel => panel.lift)
       ? panels.filter(panel => !panel.lift) : panels;

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Remove bright seams around descending stairwells in 3D without hiding the stair treads or the room highlight. [#1913](https://github.com/Matysh/houseplan-card/issues/1913)
+
 ## v2.2.0-beta.5 — 2026-12-22
 
 - Anchor 3D Zigbee routes to the middle of sloped LED strips and keep their hover target on the tube. [#1909](https://github.com/Matysh/houseplan-card/issues/1909)

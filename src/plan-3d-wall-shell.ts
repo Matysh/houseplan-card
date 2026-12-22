@@ -223,19 +223,45 @@ export function plan3dWallCaps(bands: readonly Band[], varied = false): Band[] {
 
 // The wall continues below floor level beside a stairwell. Only the part
 // of the base that still meets the floor should have an outline.
-function floorEdge([x, y]: PlanPoint, [bx, by]: PlanPoint, wells: readonly (readonly PlanPoint[])[]): number[] {
+// The camera-cut wall union rounds each plan coordinate to 1e-5 scene units.
+// Allow that roundoff, not a physical gap between the wall and the stair.
+const WELL_CONTACT_ROUNDOFF = 1e-5;
+
+interface WellBounds {
+  ring: readonly PlanPoint[];
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+function floorEdge([x, y]: PlanPoint, [bx, by]: PlanPoint, wells: readonly WellBounds[]): number[] {
   const length = Math.hypot(bx - x, by - y);
   if (length <= SIDE_TOLERANCE) return [];
   const dx = (bx - x) / length, dy = (by - y) / length;
-  const aligned = ([u, v]: PlanPoint) => Math.abs((u - x) * dy - (v - y) * dx) <= SIDE_TOLERANCE;
-  const along = ([u, v]: PlanPoint) => (u - x) * dx + (v - y) * dy;
   const cuts: [number, number][] = [];
-  for (const ring of wells) for (let i = 0; i < ring.length; i++) {
-    const a = ring[i], b = ring[(i + 1) % ring.length];
-    if (!aligned(a) || !aligned(b)) continue;
-    const t = along(a), u = along(b);
-    const start = Math.max(0, Math.min(t, u)), end = Math.min(length, Math.max(t, u));
+  const cut = (a: number, b: number) => {
+    const start = Math.max(0, Math.min(a, b)), end = Math.min(length, Math.max(a, b));
     if (end - start > SIDE_TOLERANCE) cuts.push([start, end]);
+  };
+  for (const { ring, left, right, top, bottom } of wells) {
+    if (left > Math.max(x, bx) || right < Math.min(x, bx)
+        || top > Math.max(y, by) || bottom < Math.min(y, by)) continue;
+    const crossings: number[] = [];
+    const projected = ring.map(([u, v]) => {
+      const across = (u - x) * dy - (v - y) * dx;
+      return { t: (u - x) * dx + (v - y) * dy,
+        n: Math.abs(across) <= WELL_CONTACT_ROUNDOFF ? 0 : across };
+    });
+    for (let i = 0; i < projected.length; i++) {
+      const a = projected[i], b = projected[(i + 1) % projected.length];
+      if (a.n === 0 && b.n === 0) cut(a.t, b.t);
+      // Half-open vertex rule: touching a corner alone consumes no ink.
+      else if ((a.n > 0) !== (b.n > 0))
+        crossings.push(a.t + (b.t - a.t) * a.n / (a.n - b.n));
+    }
+    crossings.sort((a, b) => a - b);
+    for (let i = 1; i < crossings.length; i += 2) cut(crossings[i - 1], crossings[i]);
   }
   if (!cuts.length) return [x, 0, y, bx, 0, by];
   const ink: number[] = [];
@@ -251,10 +277,19 @@ function floorEdge([x, y]: PlanPoint, [bx, by]: PlanPoint, wells: readonly (read
 
 export function plan3dWallInk(bands: readonly Band[], varied = false, wells: readonly (readonly PlanPoint[])[] = [],
   caps = plan3dWallCaps(bands, varied)) {
+  const bounds = wells.map(ring => {
+    let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+    for (const [x, y] of ring) {
+      left = Math.min(left, x); right = Math.max(right, x);
+      top = Math.min(top, y); bottom = Math.max(bottom, y);
+    }
+    const margin = WELL_CONTACT_ROUNDOFF;
+    return { ring, left: left - margin, right: right + margin, top: top - margin, bottom: bottom + margin };
+  });
   const contour = (band: Band | undefined, height: number): number[] => band ? rings(band.polygons).flatMap(ring =>
     ring.flatMap(([x, y], i) => {
       const [bx, by] = ring[(i + 1) % ring.length];
-      if (height === 0 && wells.length) return floorEdge([x, y], [bx, by], wells);
+      if (height === 0 && bounds.length) return floorEdge([x, y], [bx, by], bounds);
       return [x, height, y, bx, height, by];
     })) : [];
   const vertical: number[] = [];
