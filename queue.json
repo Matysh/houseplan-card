@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51018,
+  "revision": 51019,
   "nextTicket": 1170,
   "nextFence": 1169,
   "tasks": {
@@ -8580,7 +8580,9 @@
         "finishedAt": "2026-12-22T07:36:34.738Z",
         "execution": "wsl",
         "failures": []
-      }
+      },
+      "automationError": "queue-metadata-busy",
+      "automationSince": 1797925017991
     },
     "1917": {
       "issue": 1917,
@@ -9576,6 +9578,10 @@
     },
     "github:51001733165:1:completions:message:0b6f0413fb41825394a1fab04549d32bf3572fe517941a76b7c3bbbed1978408": {
       "digest": "4df139c2107c90c3b8c3dd7f44fbad7f817a6db35c7cf28d19008fe53adf80bd",
+      "issue": 1916
+    },
+    "finish:e91dfbbe-fbf8-41ee-8d2a-208aba293598:finish:4:automation-pending": {
+      "digest": "cfb508392da0119a3b6e48227ecba3a8b3d8fbc50376ad0b0b43cfac2fa7fe22",
       "issue": 1916
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
