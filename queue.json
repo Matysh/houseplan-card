@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51009,
+  "revision": 51010,
   "nextTicket": 1170,
   "nextFence": 1169,
   "tasks": {
@@ -8570,7 +8570,17 @@
         "demo/ui-lab/editor-kit-audit.mjs",
         "demo/ui-lab/fixtures/editor-kit.json",
         "test/ui-lab-server.test.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261222T073615179-71982bd7",
+        "name": "Тесты для задачи #1916 (перед слиянием)",
+        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261222T073615179-71982bd7/report.json",
+        "materialSha": "efb279930d7fd76b731524668bcc1db265e66091",
+        "status": "passed",
+        "finishedAt": "2026-12-22T07:36:34.738Z",
+        "execution": "wsl",
+        "failures": []
+      }
     },
     "1917": {
       "issue": 1917,
@@ -9542,14 +9552,18 @@
     "fence": 1168,
     "materialSha": "efb279930d7fd76b731524668bcc1db265e66091",
     "expectedBase": "b4d5a79cb36ebdb6751f02dc5c394ee05808e565",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1797924961652,
-    "expiresAt": 1797925268100,
+    "expiresAt": 1797928595876,
     "patchId": "4798f2687918cd97864584f899ad1c366a8c6001"
   },
   "events": {
     "finish:e91dfbbe-fbf8-41ee-8d2a-208aba293598:finish:2:synchronized": {
       "digest": "e6c7d7e1703f2757cf58b7e9c59d789206c10d099010a869a79ff3f9d1806950",
+      "issue": 1916
+    },
+    "finish:e91dfbbe-fbf8-41ee-8d2a-208aba293598:finish:3:s6-complete": {
+      "digest": "60c63045622a01a138ee6c80e8dd1c7bc9d85a9acf30727a4c3fb40ba533bd92",
       "issue": 1916
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
