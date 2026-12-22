@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 50743,
-  "nextTicket": 1162,
+  "revision": 50744,
+  "nextTicket": 1163,
   "nextFence": 1162,
   "tasks": {
     "934": {
@@ -8553,6 +8553,20 @@
         "status": "published",
         "sourceSha": "46e9e6ae0d23d439993fe3a4ef271a4e00e58137"
       }
+    },
+    "1913": {
+      "issue": 1913,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1913-stair-well-seams",
+      "materialSha": "bde46035e8d96e97852642e8824ff8f27b4f31ac",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1162,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797916743595,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -9500,7 +9514,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1913
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -9530,6 +9546,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:951e9a79-3e46-4ad7-8a30-a4c4c90e0950": {
+      "digest": "842787d1a07aaf6041ff899e72879215aac6f93035dfac687417fcd2b3235707",
+      "issue": 1913,
+      "message": {
+        "kind": "queued",
+        "issue": 1913,
+        "at": 1797916743595,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "bde46035e8d96e97852642e8824ff8f27b4f31ac"
       }
     }
   },
