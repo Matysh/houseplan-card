@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Remove faint speckles and gaps at the rim of straight descending stairs in 3D. [#1915](https://github.com/Matysh/houseplan-card/issues/1915)
 - Remove bright seams around descending stairwells in 3D without hiding the stair treads or the room highlight. [#1913](https://github.com/Matysh/houseplan-card/issues/1913)
 - The overlap chooser opens only for two or more selectable objects. Room floors stay out of the list. [#1914](https://github.com/Matysh/houseplan-card/issues/1914)
 

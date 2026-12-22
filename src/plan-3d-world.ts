@@ -224,6 +224,27 @@ class StairWells {
   }
 }
 
+/** Straight apertures have four orthogonal edges. Give their colour-only
+ * backing a narrow overlap on both sides of the actual cut, without moving
+ * that cut or supplying a second depth/picking surface. */
+function straightRimBand([a, b, c, d]: readonly PlanPoint[]): Geom {
+  const u = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const v = Math.hypot(d[0] - a[0], d[1] - a[1]);
+  if (!(u > 0 && v > 0)) return [];
+  const lap = Math.min(2 * GRID_PITCH, u / 4, v / 4);
+  const center: PlanPoint = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2];
+  const rectangle = (amount: number) => {
+    const along = (u / 2 + amount) / u;
+    const across = (v / 2 + amount) / v;
+    return [[-along, -across], [along, -across], [along, across], [-along, across]]
+      .map(([s, t]): [number, number] => [
+        center[0] + s * (b[0] - a[0]) + t * (d[0] - a[0]),
+        center[1] + s * (b[1] - a[1]) + t * (d[1] - a[1]),
+      ]);
+  };
+  return [[rectangle(lap), rectangle(-lap).reverse()]];
+}
+
 // Keep a narrow overlap along every cut, including holes and door tunnels.
 // Independently triangulated edges can otherwise miss an MSAA sample when
 // viewed obliquely. Intersection with the original never expands coverage.
@@ -557,6 +578,9 @@ export class Plan3dWorld {
   private readonly glassMeshes = new Map<string, { key: string; meshes: Mesh[] }>();
   private readonly rooms = new Group();
   private readonly exposedFloor = new Group();
+  private readonly stairRimBacking = new Group();
+  private stairRimBackingKey: readonly unknown[] = [];
+  private stairRimMasonry: readonly Polygon[] = [];
   private floorKey: readonly unknown[] = [];
   private wells = new StairWells();
   private readonly roomMeshes = new Map<string, { geometry: unknown; mesh: Mesh<BufferGeometry, MeshBasicMaterial> }>();
@@ -632,7 +656,8 @@ export class Plan3dWorld {
       return true;
     });
     this.markers = new Plan3dMarkerLayer(document);
-    this.scene.add(this.ground, this.joinedCut, this.structure, this.architecture, this.backdrop, this.openings, this.gateLifts, this.furniture, this.stairs, this.rooms, this.exposedFloor, this.contacts,
+    this.scene.add(this.ground, this.joinedCut, this.structure, this.architecture, this.backdrop, this.openings, this.gateLifts, this.furniture, this.stairs, this.rooms, this.exposedFloor,
+      this.stairRimBacking, this.contacts,
       this.floorInk, this.wallBase, this.roomHover, this.ribbons, this.markers.group, this.markerGlass, this.furnitureBatches.group);
     this.scene.onBeforeRender = (_renderer, _scene, camera) => {
       // Reconfiguring the shared context keeps CPU scenes and presentation
@@ -1159,6 +1184,56 @@ export class Plan3dWorld {
     this.ribbons.remove(body);
     body.geometry.dispose();
     body.material.dispose();
+  }
+
+  private updateStairRimBacking(stairs: NonNullable<Plan3dWorldInput['stairs']>,
+    footprint: unknown, masonry: unknown, floor: Paint, wall: Paint, rooms: readonly Plan3dRoom[]): void {
+    const flights = stairs.filter(({ volume }) => volume.kind === 'straight' && volume.descending);
+    const solid = flights.length ? rooms.filter(room => room.opacity === 1) : [];
+    const colors = flights.map(({ volume }) => this.wells.floorColor(volume.footprint, solid, floor.color));
+    const rims = flights.map(({ volume }) => volume.opening ?? volume.footprint);
+    const key = rims.length ? [footprint, masonry, wall.lit, wall.color, wall.opacity, floor.grain, ...rims, ...colors] : [];
+    if (same(key, this.stairRimBackingKey)) return;
+    this.stairRimBackingKey = key;
+    this.replace(this.stairRimBacking, []);
+    if (!rims.length) return;
+
+    const shell = polygons(footprint) as Geom;
+    const walls = wall.opacity === 1 ? polygons(masonry) as Geom : [];
+    if (!shell.length) return;
+    const colorsAtRim = new Map<string, Face[]>();
+    const masonryFaces: Face[] = [];
+    for (const [index, rim] of rims.entries()) {
+      if (rim.length !== 4) continue;
+      try {
+        const band = intersection(shell, straightRimBand(rim));
+        const joins = band.length && walls.length ? intersection(band, walls) : [];
+        const color = colors[index];
+        let faces = colorsAtRim.get(color);
+        if (!faces) colorsAtRim.set(color, faces = []);
+        for (const polygon of band) faces.push(horizontal(polygon, 0));
+        for (const polygon of joins) masonryFaces.push(horizontal(polygon, 0));
+      } catch {
+        // This is only a colour backing; let a degenerate imported ring
+        // keep the original floor and stairs rather than fail the frame.
+      }
+    }
+    // A pixel can miss the separately tessellated floor and lining samples,
+    // even with coincident edges. Cover that narrow region behind both
+    // surfaces with their own pigment: floor on the free rim, masonry where
+    // opaque walls cover it. This is colour only and cannot fill the hole in
+    // depth, cast a shadow, or become the hit target of the stairs.
+    const add = (faces: readonly Face[], paint: Paint, order: number) => {
+      if (!faces.length) return;
+      const mesh = this.mesh(planFaceMesh(faces), [paint]);
+      (mesh.material as MeshBasicMaterial).depthWrite = false;
+      mesh.renderOrder = order;
+      mesh.userData.plan3dPick = { occludes: false };
+      this.stairRimBacking.add(mesh);
+    };
+    for (const [color, faces] of colorsAtRim) add(faces, { ...floor, color }, -1.9);
+    add(masonryFaces, { color: wall.color, lit: wall.lit, grain: wall.grain,
+      opacity: 1 }, -1.8);
   }
 
   private updateFloor(base: Mesh, floor: unknown, paint: Paint, rooms: readonly Plan3dRoom[]): void {
@@ -1834,6 +1909,9 @@ export class Plan3dWorld {
       const footprints = physical.wallHeightFootprints?.map(footprint => ({ ...footprint, polygons: polygons(footprint.geometry) }));
       const lowWallHeights = new Set(footprints?.map(({ height }) => height).filter(height => height < wallHeight));
       const shell = plan3dWallShell(walls, physical.openings.filter(opening => authoredMasonry.has(opening.id)), wallHeight, footprints);
+      // Use the masonry at the floor, not the uncut footprints at a
+      // threshold or a gate. The undercoat must not colour the doorway.
+      this.stairRimMasonry = shell.bands.find(band => band.low === 0)?.polygons ?? [];
       const surfaces = plan3dOpeningSurfaces(shell.bands, physical.openingSurfaces.filter(surface =>
         !(shell.joined && (surface.kind === 'window-apron-side' || surface.kind === 'opening-lintel-side'
           || (shell.varied ? surface.kind === 'window-apron-top' || surface.kind === 'opening-lintel-top'
@@ -1880,6 +1958,8 @@ export class Plan3dWorld {
       this.structureKey = structureKey;
     }
     this.updateFloor(this.structure.children[0] as Mesh, this.wells.cut(physical.floor), floor, contrastColors ? [] : input.rooms);
+    this.updateStairRimBacking(input.stairs ?? [], physical.floor, this.stairRimMasonry, floor, side,
+      contrastColors ? [] : input.rooms);
 
     const staticPanels = this.liftingGates.size || panels.some(panel => panel.lift)
       ? panels.filter(panel => !panel.lift) : panels;
@@ -1960,6 +2040,7 @@ export class Plan3dWorld {
     this.replace(this.shadowBody,[]);this.replace(this.shadowPanels,[]);this.replace(this.shadowGates,[]);
     this.cut=undefined;this.gateSteps.clear();
     this.replace(this.exposedFloor, []);
+    this.replace(this.stairRimBacking, []);
     this.floorKey = [];
     this.replace(this.architecture, []);
     this.replace(this.ground, []);

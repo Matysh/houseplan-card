@@ -30,6 +30,9 @@ Where the wall continues into a well, its floor-level stroke stops at the
 opening and resumes past it. The opaque room and base floor share the same
 rim; the floor undercoat must not form a bright border on the cut. The
 remaining wall contours and room hover still render normally.
+A straight opening also has a narrow colour-only backing behind its rim:
+floor colour on the free edge and masonry colour under opaque walls. It
+covers missed antialiasing samples without adding a surface to depth or picking.
 
 The dialog and Properties use the same optional `height_cm` for both kinds:
 height above the floor on ascent and depth below it on descent. Clear the

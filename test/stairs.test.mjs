@@ -266,6 +266,40 @@ test('#1913 a partial corner contact removes only the wall spans inside the well
   assert.deepEqual(plan3dWallInk(bands,false,[well.map(([x,y])=>[x+20,y+20])]),full,'freestanding cut keeps all wall ink');
 });
 
+test('#1915 straight rim backing stays local, belongs to its surfaces, and never writes depth or picks', () => {
+  const world = new Plan3dWorld({ createElement: () => ({ getContext() { return { canvas: this }; } }) }, 0);
+  const rect = (x,y,w,h) => [[[[x,y],[x+w,y],[x+w,y+h],[x,y+h]]]];
+  const volume=physicalStairVolume(straight({direction:'backward'}));
+  const flight={id:'flight',volume,color:'#666666'};
+  const floor=rect(0,0,1000,1000);
+  const walls=rect(0,0,1000,450);
+  const rooms=[{id:'room',geometry:rect(0,450,1000,550),color:'#334455',opacity:1}];
+  const paper={color:'#fafafa',opacity:1};
+  const masonry={color:'#282929',opacity:1};
+  world.updateStairRimBacking([flight],floor,walls,paper,masonry,rooms);
+  const [floorBacking,wallBacking]=world.stairRimBacking.children;
+  assert.equal(world.stairRimBacking.children.length,2);
+  assert.equal(floorBacking.material.color.getHexString(),'334455');
+  assert.equal(wallBacking.material.color.getHexString(),'282929');
+  const hit = (mesh,x,z) => new Raycaster(new Vector3(x,10,z),new Vector3(0,-1,0)).intersectObject(mesh).length>0;
+  for(const mesh of [floorBacking,wallBacking]){
+    assert.equal(mesh.material.depthWrite,false);
+    assert.equal(mesh.userData.plan3dPick.occludes,false);
+    assert.equal(hit(mesh,500,500),false,'the middle of the opening has no backing');
+    assert.equal(hit(mesh,500,425),false,'the backing stays next to the rim');
+  }
+  assert.ok(hit(floorBacking,500,451) && hit(floorBacking,500,449));
+  assert.ok(hit(wallBacking,500,449) && !hit(wallBacking,500,451));
+  assert.equal(hit(wallBacking,500,550),false,'the free rim is not painted with the masonry colour');
+  world.updateStairRimBacking([flight],floor,walls,paper,masonry,rooms);
+  assert.equal(world.stairRimBacking.children[0],floorBacking,'unchanged frame reuses the backing');
+  world.updateStairRimBacking([flight],floor,walls,paper,{...masonry,opacity:.4},rooms);
+  assert.equal(world.stairRimBacking.children.length,1,'no opaque masonry paint under translucent walls');
+  world.updateStairRimBacking([],floor,walls,paper,masonry,rooms);
+  assert.equal(world.stairRimBacking.children.length,0);
+  world.dispose();
+});
+
 test('#1787 the floor, room and rotated image share one opening and recover after edits', () => {
   const world = new Plan3dWorld({ createElement: () => ({ getContext() { return { canvas: this }; } }) }, 0);
   world.groundShadow = () => {}; // No canvas rasterizer needed for ray tests.
