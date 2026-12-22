@@ -637,6 +637,9 @@ only the geometry differs:
   frame, independently of lamps and sun. Prefer a probe per active strip
   and then fill longer sampling gaps; once exhausted use the planar field
   below for sources without a probe. No camera movement repacks the atlas.
+  A probe stores its origin and the six face tiles in texel coordinates.
+  The receiver derives the cube projection directly and keeps the same
+  four depth comparisons and bilinear interpolation per probe.
   When a complete generation is available, real wall, floor, furniture and
   stair geometry owns visibility, not the planar masks. A visual cutaway
   shell or stair section is not a light blocker.

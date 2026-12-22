@@ -253,6 +253,39 @@ test('#1838 an unlit LED retains its axis and crossfades to and from a light foo
   assert.deepEqual(motion.frame(850).sources,[rest]);
 });
 
+test('LED shader metadata addresses each rendered face of every probe', () => {
+  const { group, renderer } = shadowFixture();
+  const shadows = new Plan3dPhysicalShadows(true);
+  const views = [];
+  let tile;
+  renderer.setViewport = (x, y, w, h) => { tile = [x, y, w, h]; };
+  renderer.render = (_scene, camera) => {
+    views.push({ tile, origin: camera.position.toArray(), near: camera.near, far: camera.far });
+  };
+  group.add(shadowTriangle());
+  shadows.setGeometry([group]);
+  const strip = { ...point, ribbon: true, points: [[0, 0], [300, 400]], levels: [50, -30] };
+  shadows.setSources([point, strip]);
+  while (shadows.pending) shadows.prepare(renderer);
+
+  const data = shadows.uniforms.uHpShadowData.value.image.data;
+  assert.equal(data[3], 0, 'ordinary lights have no LED probes');
+  assert.equal(data[7], 8);
+  assert.equal(views.length, 48);
+  for (let probe = 0; probe < data[7]; probe++) {
+    const row = (data[6] + probe * 7) * 4;
+    const { origin, near, far } = views[probe * 6];
+    const A = far / (far - near), B = near * A;
+    assert.deepEqual([...data.slice(row, row + 4)], [...origin, A].map(Math.fround));
+    for (let face = 0; face < 6; face++) {
+      const [x, y, side, height] = views[probe * 6 + face].tile;
+      assert.equal(height, side);
+      assert.deepEqual([...data.slice(row + 4 + face * 4, row + 8 + face * 4)], [x, y, Math.fround(B), side]);
+    }
+  }
+  shadows.dispose();
+});
+
 test('#1838 an edit exposes completed depth per strip without reading pending tiles', () => {
   const { group, renderer, passes } = shadowFixture();
   const shadows = new Plan3dPhysicalShadows(true);

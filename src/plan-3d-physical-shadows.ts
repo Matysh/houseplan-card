@@ -7,6 +7,7 @@ import type { Plan3dLight } from './plan-3d-light-field';
 import { assertPlan3dFramebuffer, Plan3dRenderError } from './plan-3d-failure';
 
 const WIDTH = 1024;
+export const LED_SHADOW_PROBE_TEXELS = 7; // Emitter position and six cube face tiles.
 const AXES = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 const UPS = [[0,-1,0],[0,-1,0],[0,0,1],[0,0,-1],[0,-1,0],[0,-1,0]];
 const IDENTITY = new Matrix4();
@@ -397,22 +398,30 @@ export class Plan3dPhysicalShadows {
     }
     const values: number[] = [];
     for (const [first,count] of starts) values.push(first < 0 ? -1 : starts.length+first*9,count,0,0);
-    for (const [i,{camera}] of shots.entries()) {
-      const projection=new Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
-      const [x, y, span] = tiles[i];
-      values.push(...projection.elements, x / dimension, y / dimension, span / dimension, span / dimension,
-        ...projection.clone().invert().transpose().elements);
-    }
-    // Two extra header fields address the contiguous strip origins and
-    // their perspective coefficients. Keep regular lights' matrix layout.
-    for (const [light, origins] of stripData) {
-      values[light*4+2] = values.length/4;
-      values[light*4+3] = origins.length;
-      origins.forEach((origin,j) => {
-        const {near,far} = shots[starts[light][0]+j*6].camera as PerspectiveCamera;
-        const A = far/(far-near);
-        values.push(...origin,A,near*A,0,0,0);
-      });
+    if (this.stripsOnly) {
+      // The fixed 90° LED cube faces need no camera matrices in the shader.
+      // Keep each probe with its tile coordinates and depth terms in texels.
+      for (const [light, origins] of stripData) {
+        values[light*4+2] = values.length/4;
+        values[light*4+3] = origins.length;
+        origins.forEach((origin,j) => {
+          const first = starts[light][0]+j*6;
+          const {near,far} = shots[first].camera as PerspectiveCamera;
+          const A = far/(far-near), B = near*A;
+          values.push(...origin,A);
+          for (let face = 0; face < 6; face++) {
+            const [column,row] = tiles[first+face];
+            values.push(column*tile,row*tile,B,tile);
+          }
+        });
+      }
+    } else {
+      for (const [i,{camera}] of shots.entries()) {
+        const projection = new Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+        const [x,y,span] = tiles[i];
+        values.push(...projection.elements, x / dimension, y / dimension, span / dimension, span / dimension,
+          ...projection.clone().invert().transpose().elements);
+      }
     }
     const rows = Math.max(1,Math.ceil(values.length/(WIDTH*4)));
     if (this.data?.image.height !== rows) {
@@ -590,7 +599,7 @@ export const PHYSICAL_SHADOW_GLSL = `
   uniform float uHpLedBias;
   uniform float uHpLedPointBias;
   vec4 hpLedData(int i) { return texelFetch(uHpLedData, ivec2(i % ${WIDTH}, i / ${WIDTH}),0); }
-  float hpStripTap(int base, vec3 ray, vec3 normal, vec2 depthAB) {
+  float hpStripTap(int base, vec3 ray, vec3 normal, float depthA) {
     vec3 a=abs(ray);
     int face;
     vec3 local, n;
@@ -607,22 +616,20 @@ export const PHYSICAL_SHADOW_GLSL = `
       local=vec3(sign(ray.z)*ray.x,-ray.y,a.z);
       n=vec3(sign(ray.z)*normal.x,-normal.y,sign(ray.z)*normal.z);
     }
-    if (local.z*depthAB.x<=depthAB.y) return 1.0;
-    vec4 tile=hpLedData(base+face*9+4);
-    float z=max(local.z,1.e-6);
-    vec2 uv=(.5+.5*local.xy/z)*tile.zw;
-    float depth=depthAB.x-depthAB.y/z;
+    vec4 tile=hpLedData(base+face);
+    float depthB=tile.z, side=tile.w;
+    if (local.z*depthA<=depthB) return 1.0;
+    float invZ=1.0/max(local.z,1.e-6);
+    float depth=depthA-depthB*invZ;
     float plane=dot(n,local);
-    vec2 slope=(-2.0*depthAB.y*sign(plane)/max(abs(plane),1.e-6))*n.xy;
-    float bias=uHpLedPointBias+.5*dot(abs(slope),vec2(uHpLedTexel)/tile.zw);
-    vec2 samplePixel=uv/uHpLedTexel-.5;
-    vec2 cell=floor(samplePixel), f=fract(samplePixel);
-    vec2 bound=tile.zw/uHpLedTexel-1.0;
-    ivec2 p=ivec2(tile.xy/uHpLedTexel+.5), lo=ivec2(clamp(cell,vec2(0.0),bound)),
-      hi=ivec2(clamp(cell+1.0,vec2(0.0),bound));
+    vec2 grad=(-2.0*depthB*sign(plane)/max(abs(plane),1.e-6))*n.xy/side;
+    float bias=uHpLedPointBias+.5*(abs(grad.x)+abs(grad.y));
+    vec2 pixel=(.5+.5*local.xy*invZ)*side-.5;
+    vec2 cell=floor(pixel), f=fract(pixel);
+    ivec2 p=ivec2(tile.xy), lo=ivec2(clamp(cell,0.0,side-1.0)),
+      hi=ivec2(clamp(cell+1.0,0.0,side-1.0));
     vec4 stored=vec4(texelFetch(uHpLedAtlas,p+lo,0).r,texelFetch(uHpLedAtlas,p+ivec2(hi.x,lo.y),0).r,
       texelFetch(uHpLedAtlas,p+ivec2(lo.x,hi.y),0).r,texelFetch(uHpLedAtlas,p+hi,0).r);
-    vec2 grad=slope*uHpLedTexel/tile.zw;
     vec4 test=vec4(depth-bias-dot(f,grad))+vec4(0.0,grad.x,grad.y,grad.x+grad.y);
     vec4 hit=step(test,stored);
     return mix(mix(hit.x,hit.y,f.x),mix(hit.z,hit.w,f.x),f.y);

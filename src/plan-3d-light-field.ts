@@ -5,7 +5,7 @@ import type { PlanPoint } from './iso-projection';
 import { isoOpeningMasonry, type IsoOpeningBasis } from './iso-openings';
 import { packFloorMask } from './plan-3d-floor-mask';
 import { grainShader, grainTexture, type SurfaceGrain } from './plan-3d-surface-grain';
-import { Plan3dPhysicalShadows, PHYSICAL_SHADOW_GLSL } from './plan-3d-physical-shadows';
+import { Plan3dPhysicalShadows, PHYSICAL_SHADOW_GLSL, LED_SHADOW_PROBE_TEXELS } from './plan-3d-physical-shadows';
 import { relativeLightPower, lightMaskTileSize, LIGHT_MASK_PAD, POINT_SHADOW_SOFTNESS_CM } from './plan-3d-light-quality';
 
 export interface PlanLightFieldSource {
@@ -354,7 +354,7 @@ const LIGHT_GLSL = `
     float total=0.0, possible=0.0, lit=0.0;
     vec3 direction=vec3(0.0);
     for (int j=0;j<int(meta.w);j++) {
-      int row=int(meta.z)+2*j;
+      int row=int(meta.z)+${LED_SHADOW_PROBE_TEXELS}*j;
       vec4 origin=hpLedData(row);
       vec3 delta=origin.xyz-vHpWorld;
       float weight=1.0/(dot(delta,delta)+size2);
@@ -364,8 +364,7 @@ const LIGHT_GLSL = `
       float cosine=sqrt((front*front+(softFace?size2:0.0))*weight);
       float contribution=weight*cosine;
       possible+=contribution;
-      vec2 depthAB=vec2(origin.w,hpLedData(row+1).x);
-      float unblocked=hpStripTap(int(meta.x)+54*j,receiver-origin.xyz,N,depthAB);
+      float unblocked=hpStripTap(row+1,receiver-origin.xyz,N,origin.w);
       lit+=contribution*unblocked;
       direction+=delta*(weight*sqrt(weight)*unblocked);
     }
@@ -419,9 +418,14 @@ const LIGHT_GLSL = `
       vec4 sun = hpData(index + 3);
       bool solar = sun.z > 0.0;
       bool ribbon = sun.w < 0.0;
+      // A dark reservation retains geometry but never samples the light masks.
+      vec4 pigment = hpData(index + 2);
+      if (pigment.a <= 0.0) continue;
       bool stripDepth = false;
       #if defined(HP_PHYSICAL_SHADOWS) && defined(HP_EXTENDED_EMITTERS)
-        if (ribbon && uHpLedTexel > 0.0) stripDepth = hpLedData(i).w > 0.0;
+        vec4 strip = vec4(0.0);
+        if (ribbon && uHpLedTexel > 0.0) strip = hpLedData(i);
+        stripDepth = strip.w > 0.0;
       #endif
       // Room preferences limit who receives light, not what blocks a ray.
       // Use this independent mask only when the physical path is active.
@@ -432,9 +436,6 @@ const LIGHT_GLSL = `
             || texture2D(uHpLedReceiverMask,uv).a < .5) continue;
       }
       float visible = 1.0;
-      // A dark reservation retains geometry but never samples the light masks.
-      vec4 pigment = hpData(index + 2);
-      if (pigment.a <= 0.0) continue;
       vec4 maskData = hpData(index+7);
       if (!solar && !stripDepth) {
         vec4 bounds = hpData(index + (wall || cap ? 4 : 0));
@@ -490,6 +491,20 @@ const LIGHT_GLSL = `
         incidence = uHpGlassReceiver ? abs(dot(N,direction)) : max(dot(N,direction),0.0);
       } else {
         float a2=.0625*uHpMeter*uHpMeter;
+        #if defined(HP_PHYSICAL_SHADOWS) && defined(HP_EXTENDED_EMITTERS)
+          vec4 stripLight=vec4(0.0);
+          float stripFraction=0.0;
+          if (stripDepth) {
+            bool softFace=floorReceiver;
+            #ifdef HP_ARCHITECTURAL_RECEIVER
+              softFace=softFace || wall;
+            #endif
+            stripLight=hpStripLight(strip,N,a2,softFace,floorReceiver,stripFraction);
+            // Falloff and continuous line incidence cannot contribute when
+            // every probe is blocked or points away from this receiver.
+            if (stripFraction<=0.0) continue;
+          }
+        #endif
         vec2 stripResponse = vec2(0.0);
         #ifdef HP_EXTENDED_EMITTERS
         if (sun.w > 0.0) {
@@ -542,18 +557,11 @@ const LIGHT_GLSL = `
         fall=optical.x/(d2+a2);
         #if defined(HP_PHYSICAL_SHADOWS) && defined(HP_EXTENDED_EMITTERS)
         if (stripDepth) {
-          float fraction;
-          bool softFace=floorReceiver;
-          #ifdef HP_ARCHITECTURAL_RECEIVER
-            softFace=softFace || wall;
-          #endif
-          vec4 response=hpStripLight(hpLedData(i),N,a2,softFace,floorReceiver,fraction);
-          if (fraction<=0.0) continue;
           #ifdef HP_MODEL_PBR
-            visible*=fraction;
-            delta=response.xyz/max(length(response.xyz),1.e-24);
+            visible*=stripFraction;
+            delta=stripLight.xyz/max(length(stripLight.xyz),1.e-24);
           #else
-            incidence=stripResponse.y>0.0 ? fraction*stripResponse.x/max(stripResponse.y,1.e-20) : response.w;
+            incidence=stripResponse.y>0.0 ? stripFraction*stripResponse.x/max(stripResponse.y,1.e-20) : stripLight.w;
           #endif
         }
         #endif
