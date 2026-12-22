@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 50753,
-  "nextTicket": 1163,
+  "revision": 50754,
+  "nextTicket": 1164,
   "nextFence": 1163,
   "tasks": {
     "934": {
@@ -8596,6 +8596,20 @@
         "expectedBase": "46e9e6ae0d23d439993fe3a4ef271a4e00e58137",
         "patchId": "9aeefe0750263fc81edfec8ea297de6e805ac2fc"
       }
+    },
+    "1914": {
+      "issue": 1914,
+      "track": "ship",
+      "layer": "product",
+      "branch": "fix/1914-overlap-without-rooms",
+      "materialSha": "357eeb325c3c414fecad01c3d439a0d582a5ff50",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1163,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797916905806,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -9556,7 +9570,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1914
+  ],
   "active": {
     "issue": 1913,
     "worker": "finish",
@@ -9685,6 +9701,19 @@
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
         "transitionConfirmed": true
+      }
+    },
+    "finish:78ced470-bce8-439e-b415-a93085dbce5b": {
+      "digest": "38af908ffab74a600f947f3907bc0fff939c019a689c55b2bc610b8a3992bf51",
+      "issue": 1914,
+      "message": {
+        "kind": "queued",
+        "issue": 1914,
+        "at": 1797916905806,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "357eeb325c3c414fecad01c3d439a0d582a5ff50"
       }
     }
   },
