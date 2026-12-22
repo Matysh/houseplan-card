@@ -1,0 +1,2739 @@
+[
+  {
+    "id": "light_orbit",
+    "name": {
+      "ru": "Люстра «Орбита»",
+      "en": "Orbit chandelier"
+    },
+    "group": "furniture",
+    "category": "lighting",
+    "width": 95,
+    "depth": 95,
+    "height": 84,
+    "elevation": 196,
+    "kind": "light",
+    "anchorAt": "ceiling",
+    "mount": [
+      -0.026251392174558106,
+      0.84,
+      0.026251392174558106
+    ],
+    "source": [
+      -0.026251392174558106,
+      0.14341463414634148,
+      0.026251392174558106
+    ],
+    "emitters": [
+      [
+        0.38327042247457255,
+        0.08195121951219513,
+        0.1359824316927206
+      ],
+      [
+        0.0694115653540964,
+        0.2151219512195122,
+        0.3832704100738003
+      ],
+      [
+        -0.3260421673055262,
+        0.08195121951219513,
+        0.3260421673055262
+      ],
+      [
+        -0.3832704100738002,
+        0.2151219512195122,
+        -0.06941156535409633
+      ],
+      [
+        -0.13598243169272087,
+        0.08195121951219513,
+        -0.3832704224745725
+      ],
+      [
+        0.23510466819602954,
+        0.2151219512195122,
+        -0.23510466819602957
+      ]
+    ],
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#363d42"
+      },
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#c49e69"
+      },
+      {
+        "key": "furn.lights",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#fff5da"
+      }
+    ],
+    "packets": 3,
+    "triangles": 5264
+  },
+  {
+    "id": "light_pendant",
+    "name": {
+      "ru": "Подвес с куполом",
+      "en": "Dome pendant"
+    },
+    "group": "furniture",
+    "category": "lighting",
+    "width": 42,
+    "depth": 42,
+    "height": 90,
+    "elevation": 190,
+    "kind": "light",
+    "anchorAt": "ceiling",
+    "mount": [
+      0,
+      0.9,
+      0
+    ],
+    "source": [
+      0,
+      0.01,
+      0
+    ],
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#996349"
+      },
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#bc9868"
+      },
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#353b42"
+      },
+      {
+        "key": "furn.lights",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#fff5da"
+      }
+    ],
+    "packets": 4,
+    "triangles": 1920
+  },
+  {
+    "id": "light_linear",
+    "name": {
+      "ru": "Линейный подвес",
+      "en": "Bar pendant"
+    },
+    "group": "furniture",
+    "category": "lighting",
+    "width": 128,
+    "depth": 7,
+    "height": 82,
+    "elevation": 198,
+    "kind": "light",
+    "anchorAt": "ceiling",
+    "mount": [
+      0,
+      0.82,
+      0
+    ],
+    "source": [
+      0,
+      0.020000000465206988,
+      0
+    ],
+    "emitters": [
+      [
+        -0.43,
+        0.010000000471022077,
+        0
+      ],
+      [
+        0,
+        0.010000000471022077,
+        0
+      ],
+      [
+        0.43,
+        0.010000000471022077,
+        0
+      ]
+    ],
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#363d42"
+      },
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#20262a"
+      },
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#c49e69"
+      },
+      {
+        "key": "furn.lights",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#fff5da"
+      }
+    ],
+    "packets": 4,
+    "triangles": 772
+  },
+  {
+    "id": "light_flush",
+    "name": {
+      "ru": "Потолочный плафон",
+      "en": "Flush ceiling light"
+    },
+    "group": "furniture",
+    "category": "lighting",
+    "width": 43,
+    "depth": 43,
+    "height": 9,
+    "elevation": 271,
+    "kind": "light",
+    "anchorAt": "ceiling",
+    "mount": [
+      0,
+      0.09,
+      0
+    ],
+    "source": [
+      0,
+      0.018000000000000002,
+      0
+    ],
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#e5ded2"
+      },
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#b58954"
+      },
+      {
+        "key": "furn.lights",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#fff5da"
+      }
+    ],
+    "packets": 3,
+    "triangles": 656
+  },
+  {
+    "id": "light_down",
+    "name": {
+      "ru": "Встраиваемый спот",
+      "en": "Recessed downlight"
+    },
+    "group": "furniture",
+    "category": "lighting",
+    "width": 13,
+    "depth": 13,
+    "height": 1,
+    "elevation": 279,
+    "kind": "light",
+    "anchorAt": "ceiling",
+    "mount": [
+      0,
+      0.01,
+      0
+    ],
+    "source": [
+      0,
+      0.00135,
+      0
+    ],
+    "axis": [
+      0,
+      -1,
+      0
+    ],
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#e5ded2"
+      },
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#6c5847"
+      },
+      {
+        "key": "furn.lights",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#fff5da"
+      }
+    ],
+    "packets": 3,
+    "triangles": 2448
+  },
+  {
+    "id": "light_spot",
+    "name": {
+      "ru": "Поворотный спот",
+      "en": "Adjustable spot"
+    },
+    "group": "furniture",
+    "category": "lighting",
+    "width": 13,
+    "depth": 18,
+    "height": 23,
+    "elevation": 257,
+    "kind": "light",
+    "anchorAt": "ceiling",
+    "mount": [
+      0,
+      0.22999999999999995,
+      -0.016207347170336322
+    ],
+    "source": [
+      0,
+      0.014400658976650202,
+      0.04850313300336873
+    ],
+    "axis": [
+      0,
+      -0.8,
+      0.6
+    ],
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#363d42"
+      },
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#c49e69"
+      },
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#20262a"
+      },
+      {
+        "key": "furn.lights",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#fff5da"
+      }
+    ],
+    "packets": 4,
+    "triangles": 704
+  },
+  {
+    "id": "light_wall",
+    "name": {
+      "ru": "Бра с опаловым шаром",
+      "en": "Opal wall sconce"
+    },
+    "group": "furniture",
+    "category": "lighting",
+    "width": 22,
+    "depth": 31,
+    "height": 34,
+    "elevation": 152,
+    "kind": "light",
+    "anchorAt": "wall",
+    "mount": [
+      -1.7763568394002505e-17,
+      0.114347761775141,
+      -0.15762968099609967
+    ],
+    "source": [
+      -1.7763568394002505e-17,
+      0.21691696492048557,
+      0.04222607470747601
+    ],
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#353e3e"
+      },
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#bc9868"
+      },
+      {
+        "key": "furn.lights",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#fff5da"
+      }
+    ],
+    "packets": 3,
+    "triangles": 1056
+  },
+  {
+    "id": "light_wall_spot",
+    "name": {
+      "ru": "Настенный спот",
+      "en": "Wall spotlight"
+    },
+    "group": "furniture",
+    "category": "lighting",
+    "width": 13,
+    "depth": 24,
+    "height": 21,
+    "elevation": 166,
+    "kind": "light",
+    "anchorAt": "wall",
+    "mount": [
+      0,
+      0.14056944939513497,
+      -0.12
+    ],
+    "source": [
+      0,
+      0.033753217695342584,
+      0.07827641614428515
+    ],
+    "axis": [
+      0,
+      -0.76,
+      0.65
+    ],
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#363d42"
+      },
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#c49e69"
+      },
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#20262a"
+      },
+      {
+        "key": "furn.lights",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#fff5da"
+      }
+    ],
+    "packets": 4,
+    "triangles": 592
+  },
+  {
+    "id": "light_floor",
+    "name": {
+      "ru": "Торшер с абажуром",
+      "en": "Linen floor lamp"
+    },
+    "group": "furniture",
+    "category": "lighting",
+    "width": 44,
+    "depth": 44,
+    "height": 164,
+    "elevation": 0,
+    "kind": "light",
+    "anchorAt": "floor",
+    "mount": [
+      0,
+      -0.00019961040449798979,
+      0
+    ],
+    "source": [
+      0,
+      1.3571519290002818,
+      0
+    ],
+    "finishes": [
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#47433d"
+      },
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#bc9868"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#dacea9"
+      },
+      {
+        "key": "furn.lights",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#fff5da"
+      }
+    ],
+    "packets": 4,
+    "triangles": 2792
+  },
+  {
+    "id": "light_table",
+    "name": {
+      "ru": "Настольная лампа «Гриб»",
+      "en": "Mushroom table lamp"
+    },
+    "group": "furniture",
+    "category": "lighting",
+    "width": 30,
+    "depth": 30,
+    "height": 39,
+    "elevation": 0,
+    "kind": "light",
+    "anchorAt": "table",
+    "mount": [
+      0,
+      0,
+      0
+    ],
+    "source": [
+      0,
+      0.26,
+      0
+    ],
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#a36545"
+      },
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#bc9868"
+      },
+      {
+        "key": "furn.lights",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#fff5da"
+      }
+    ],
+    "packets": 3,
+    "triangles": 1192
+  },
+  {
+    "id": "light_task",
+    "name": {
+      "ru": "Рабочая лампа",
+      "en": "Articulated desk lamp"
+    },
+    "group": "furniture",
+    "category": "lighting",
+    "width": 46,
+    "depth": 21,
+    "height": 56,
+    "elevation": 0,
+    "kind": "light",
+    "anchorAt": "table",
+    "mount": [
+      -0.031151853540644724,
+      0,
+      0
+    ],
+    "source": [
+      0.10857927640376708,
+      0.43916213392719966,
+      0
+    ],
+    "axis": [
+      0.3,
+      -1,
+      0
+    ],
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#678077"
+      },
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#363f3c"
+      },
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#bc9868"
+      },
+      {
+        "key": "furn.lights",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#fff5da"
+      }
+    ],
+    "packets": 4,
+    "triangles": 864
+  },
+  {
+    "id": "light_monitor",
+    "name": {
+      "ru": "Лампа для монитора",
+      "en": "Monitor light bar"
+    },
+    "group": "furniture",
+    "category": "lighting",
+    "width": 46,
+    "depth": 11,
+    "height": 6,
+    "elevation": 120,
+    "kind": "light",
+    "anchorAt": "desk",
+    "mount": [
+      0,
+      0,
+      0
+    ],
+    "source": [
+      0,
+      0.03,
+      0.04
+    ],
+    "axis": [
+      0,
+      -0.9,
+      0.4
+    ],
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#363d42"
+      },
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#20262a"
+      },
+      {
+        "key": "furn.lights",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#fff5da"
+      }
+    ],
+    "packets": 3,
+    "triangles": 436
+  },
+  {
+    "id": "light_track",
+    "name": {
+      "ru": "Трек с тремя спотами",
+      "en": "Three-head track"
+    },
+    "group": "furniture",
+    "category": "lighting",
+    "width": 142,
+    "depth": 22,
+    "height": 25,
+    "elevation": 255,
+    "kind": "light",
+    "anchorAt": "ceiling",
+    "mount": [
+      0,
+      0.24999999999999997,
+      -0.03131789805853376
+    ],
+    "source": [
+      0,
+      0.02331117523215287,
+      0.05937060866059575
+    ],
+    "emitters": [
+      [
+        -0.52,
+        0.02331117523215287,
+        0.05937060866059575
+      ],
+      [
+        0,
+        0.02331117523215287,
+        0.05937060866059575
+      ],
+      [
+        0.52,
+        0.02331117523215287,
+        0.05937060866059575
+      ]
+    ],
+    "axis": [
+      0,
+      -0.9,
+      0.45
+    ],
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#363d42"
+      },
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#20262a"
+      },
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#c49e69"
+      },
+      {
+        "key": "furn.lights",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#fff5da"
+      }
+    ],
+    "packets": 4,
+    "triangles": 1872
+  },
+  {
+    "id": "fan_walnut",
+    "name": {
+      "ru": "Потолочный вентилятор",
+      "en": "Ceiling fan"
+    },
+    "group": "appliance",
+    "category": "climate_lab",
+    "width": 126,
+    "depth": 126,
+    "height": 37,
+    "elevation": 243,
+    "kind": "fan",
+    "pivot": [
+      -7.105427357601002e-17,
+      0.09,
+      -7.105427357601002e-17
+    ],
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#343940"
+      },
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#bc9868"
+      },
+      {
+        "key": "furn.top",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#b57b4b"
+      }
+    ],
+    "packets": 3,
+    "triangles": 1504
+  },
+  {
+    "id": "cool_wine",
+    "name": {
+      "ru": "Винный шкаф",
+      "en": "Wine cabinet"
+    },
+    "group": "appliance",
+    "category": "fridge",
+    "width": 59,
+    "depth": 60,
+    "height": 86,
+    "elevation": 0,
+    "kind": "door",
+    "doorStyle": "single",
+    "finishes": [
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ffffff"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#383d42"
+      },
+      {
+        "key": "furn.fronts",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#252c32"
+      },
+      {
+        "key": "furn.top",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#c39970"
+      },
+      {
+        "key": "furn.glass",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#75949c"
+      }
+    ],
+    "packets": 7,
+    "triangles": 6792
+  },
+  {
+    "id": "cool_beer",
+    "name": {
+      "ru": "Холодильник для напитков",
+      "en": "Beverage cooler"
+    },
+    "group": "appliance",
+    "category": "fridge",
+    "width": 54,
+    "depth": 60,
+    "height": 85,
+    "elevation": 0,
+    "kind": "door",
+    "doorStyle": "single",
+    "finishes": [
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ffffff"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#383d42"
+      },
+      {
+        "key": "furn.fronts",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#9cabb0"
+      },
+      {
+        "key": "furn.glass",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#75949c"
+      }
+    ],
+    "packets": 6,
+    "triangles": 3936
+  },
+  {
+    "id": "cool_mini",
+    "name": {
+      "ru": "Однокамерный холодильник",
+      "en": "Single-door fridge"
+    },
+    "group": "appliance",
+    "category": "fridge",
+    "width": 56,
+    "depth": 60,
+    "height": 87,
+    "elevation": 0,
+    "kind": "door",
+    "doorStyle": "single",
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#b2babc"
+      },
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#495354"
+      },
+      {
+        "key": "furn.screen",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#121c26"
+      },
+      {
+        "key": "furn.frame",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#a6afb1"
+      },
+      {
+        "key": "furn.fronts",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#e1e3df"
+      }
+    ],
+    "packets": 6,
+    "triangles": 900
+  },
+  {
+    "id": "cool_duo",
+    "name": {
+      "ru": "Двухкамерный холодильник",
+      "en": "Fridge freezer"
+    },
+    "group": "appliance",
+    "category": "fridge",
+    "width": 69,
+    "depth": 72,
+    "height": 198,
+    "elevation": 0,
+    "kind": "door",
+    "doorStyle": "single",
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#b2babc"
+      },
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ffffff"
+      },
+      {
+        "key": "furn.fronts",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#e1e3df"
+      }
+    ],
+    "packets": 6,
+    "triangles": 1272
+  },
+  {
+    "id": "cool_side",
+    "name": {
+      "ru": "Холодильник с двумя дверями",
+      "en": "Side-by-side fridge"
+    },
+    "group": "appliance",
+    "category": "fridge",
+    "width": 94,
+    "depth": 72,
+    "height": 182,
+    "elevation": 0,
+    "kind": "door",
+    "doorStyle": "pair",
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#b2babc"
+      },
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ffffff"
+      },
+      {
+        "key": "furn.fronts",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#859297"
+      }
+    ],
+    "packets": 6,
+    "triangles": 1560
+  },
+  {
+    "id": "closet_oak",
+    "name": {
+      "ru": "Шкаф с открытой нишей",
+      "en": "Wardrobe with open shelves"
+    },
+    "group": "furniture",
+    "category": "wardrobe",
+    "width": 162,
+    "depth": 67,
+    "height": 220,
+    "elevation": 0,
+    "kind": "door",
+    "doorStyle": "niche",
+    "span": 0.7407407407407407,
+    "finishes": [
+      {
+        "key": "furn.shelves",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#a9886c"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#d6c6b0"
+      },
+      {
+        "key": "furn.top",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#c39970"
+      },
+      {
+        "key": "furn.fronts",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#63756e"
+      },
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#353b42"
+      }
+    ],
+    "packets": 7,
+    "triangles": 1068
+  },
+  {
+    "id": "closet_slide",
+    "name": {
+      "ru": "Шкаф-купе",
+      "en": "Sliding wardrobe"
+    },
+    "group": "furniture",
+    "category": "wardrobe",
+    "width": 192,
+    "depth": 72,
+    "height": 228,
+    "elevation": 0,
+    "kind": "door",
+    "doorStyle": "slide",
+    "span": 1,
+    "finishes": [
+      {
+        "key": "furn.shelves",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#4b5255"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#958777"
+      },
+      {
+        "key": "furn.top",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#c39970"
+      },
+      {
+        "key": "furn.fronts",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ded5c7"
+      },
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#968b7b"
+      }
+    ],
+    "packets": 7,
+    "triangles": 924
+  },
+  {
+    "id": "closet_glass",
+    "name": {
+      "ru": "Витрина со стеклом",
+      "en": "Glass cabinet"
+    },
+    "group": "furniture",
+    "category": "wardrobe",
+    "width": 96,
+    "depth": 46,
+    "height": 174,
+    "elevation": 0,
+    "kind": "door",
+    "doorStyle": "glass",
+    "span": 1,
+    "finishes": [
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ffffff"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#605249"
+      },
+      {
+        "key": "furn.fronts",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#363535"
+      },
+      {
+        "key": "furn.glass",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#75949c"
+      }
+    ],
+    "packets": 8,
+    "triangles": 1860
+  },
+  {
+    "id": "closet_low",
+    "name": {
+      "ru": "Низкий буфет",
+      "en": "Sideboard"
+    },
+    "group": "furniture",
+    "category": "wardrobe",
+    "width": 174,
+    "depth": 50,
+    "height": 78,
+    "elevation": 0,
+    "kind": "door",
+    "doorStyle": "low",
+    "span": 1,
+    "finishes": [
+      {
+        "key": "furn.shelves",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ceb398"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#9c775a"
+      },
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#353b42"
+      },
+      {
+        "key": "furn.top",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#c39970"
+      },
+      {
+        "key": "furn.fronts",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#8b5143"
+      },
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#bc9868"
+      }
+    ],
+    "packets": 8,
+    "triangles": 4328
+  },
+  {
+    "id": "bath_floating",
+    "name": {
+      "ru": "Подвесная тумба с раковиной",
+      "en": "Floating vanity"
+    },
+    "group": "sanitary",
+    "category": "cabinet_sink",
+    "width": 82,
+    "depth": 55,
+    "height": 67,
+    "elevation": 26,
+    "kind": "door",
+    "doorStyle": "drawer",
+    "finishes": [
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ffffff"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#d7d0c4"
+      },
+      {
+        "key": "furn.fronts",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#9e7a5f"
+      },
+      {
+        "key": "furn.ceramic",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#fdfbf4"
+      }
+    ],
+    "packets": 7,
+    "triangles": 2720
+  },
+  {
+    "id": "bath_twin",
+    "name": {
+      "ru": "Тумба с двумя раковинами",
+      "en": "Double vanity"
+    },
+    "group": "sanitary",
+    "category": "cabinet_sink",
+    "width": 144,
+    "depth": 55,
+    "height": 67,
+    "elevation": 26,
+    "kind": "door",
+    "doorStyle": "drawer",
+    "finishes": [
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ffffff"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#d7d0c4"
+      },
+      {
+        "key": "furn.fronts",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#48656b"
+      },
+      {
+        "key": "furn.ceramic",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#fdfbf4"
+      }
+    ],
+    "packets": 7,
+    "triangles": 4384
+  },
+  {
+    "id": "cook_range",
+    "name": {
+      "ru": "Индукционная плита с духовкой",
+      "en": "Induction range"
+    },
+    "group": "appliance",
+    "category": "stove",
+    "width": 60,
+    "depth": 64,
+    "height": 88,
+    "elevation": 0,
+    "kind": "oven",
+    "pivot": [
+      0,
+      0.1396192236883368,
+      0.27746834721784536
+    ],
+    "finishes": [
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ffffff"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#d8dcdb"
+      },
+      {
+        "key": "furn.glass",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#354c5c"
+      },
+      {
+        "key": "furn.fronts",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#849390"
+      }
+    ],
+    "packets": 5,
+    "triangles": 7292
+  },
+  {
+    "id": "cook_column",
+    "name": {
+      "ru": "Пенал с духовкой и СВЧ",
+      "en": "Oven and microwave tower"
+    },
+    "group": "appliance",
+    "category": "builtins",
+    "width": 60,
+    "depth": 64,
+    "height": 212,
+    "elevation": 0,
+    "kind": "oven",
+    "pivot": [
+      0,
+      0.67,
+      0.27746834721784536
+    ],
+    "finishes": [
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ffffff"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#6c807c"
+      },
+      {
+        "key": "furn.glass",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#354c5c"
+      },
+      {
+        "key": "furn.fronts",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#849390"
+      }
+    ],
+    "packets": 5,
+    "triangles": 2184
+  },
+  {
+    "id": "cook_dish",
+    "name": {
+      "ru": "Встроенная посудомойка",
+      "en": "Integrated dishwasher"
+    },
+    "group": "appliance",
+    "category": "builtins",
+    "width": 60,
+    "depth": 64,
+    "height": 82,
+    "elevation": 0,
+    "kind": "oven",
+    "pivot": [
+      0,
+      0.07,
+      0.2890322580645161
+    ],
+    "finishes": [
+      {
+        "key": "furn.inner",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#4b5255"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#d8dcdb"
+      },
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#353b42"
+      },
+      {
+        "key": "furn.frame",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#a6afb1"
+      },
+      {
+        "key": "furn.fronts",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#718897"
+      }
+    ],
+    "packets": 7,
+    "triangles": 996
+  },
+  {
+    "id": "bath_floor",
+    "name": {
+      "ru": "Напольная тумба с раковиной",
+      "en": "Floor vanity"
+    },
+    "group": "sanitary",
+    "category": "cabinet_sink",
+    "width": 80,
+    "depth": 52,
+    "height": 106,
+    "elevation": 0,
+    "kind": "door",
+    "doorStyle": "drawer",
+    "finishes": [
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ffffff"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#dce1e0"
+      },
+      {
+        "key": "furn.fronts",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#758799"
+      },
+      {
+        "key": "furn.ceramic",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#fdfbf4"
+      }
+    ],
+    "packets": 7,
+    "triangles": 3208
+  },
+  {
+    "id": "bath_floor_twin",
+    "name": {
+      "ru": "Напольная тумба на две раковины",
+      "en": "Double floor vanity"
+    },
+    "group": "sanitary",
+    "category": "cabinet_sink",
+    "width": 140,
+    "depth": 55,
+    "height": 106,
+    "elevation": 0,
+    "kind": "door",
+    "doorStyle": "swing",
+    "hinges": [
+      -1,
+      1
+    ],
+    "finishes": [
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ffffff"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#e4e1d8"
+      },
+      {
+        "key": "furn.fronts",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#89a59e"
+      },
+      {
+        "key": "furn.ceramic",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#fdfbf4"
+      }
+    ],
+    "packets": 7,
+    "triangles": 4932
+  },
+  {
+    "id": "cook_base",
+    "name": {
+      "ru": "Тумба с варочной панелью",
+      "en": "Induction hob cabinet"
+    },
+    "group": "furniture",
+    "category": "kitchen_cabinet",
+    "width": 80,
+    "depth": 62,
+    "height": 90,
+    "elevation": 0,
+    "kind": "door",
+    "doorStyle": "drawer",
+    "finishes": [
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ffffff"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#d9ddd9"
+      },
+      {
+        "key": "furn.fronts",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#617a8d"
+      },
+      {
+        "key": "furn.top",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#c9a677"
+      }
+    ],
+    "packets": 8,
+    "triangles": 5948
+  },
+  {
+    "id": "media_projector",
+    "name": {
+      "ru": "Проектор с оптическим зумом",
+      "en": "Home projector"
+    },
+    "group": "appliance",
+    "category": "tv",
+    "width": 31,
+    "depth": 24,
+    "height": 12,
+    "elevation": 0,
+    "kind": "projector",
+    "finishes": [
+      {
+        "key": "furn.controls",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#242830"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#fafbff"
+      },
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#66707f"
+      },
+      {
+        "key": "furn.frame",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#b8c2d1"
+      },
+      {
+        "key": "furn.screen",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#0c111c"
+      },
+      {
+        "key": "furn.glass",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#435777"
+      },
+      {
+        "key": "furn.lights",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#eef4ff"
+      }
+    ],
+    "packets": 7,
+    "triangles": 6996
+  },
+  {
+    "id": "media_easel",
+    "name": {
+      "ru": "Телевизор на треноге",
+      "en": "Tripod TV"
+    },
+    "group": "appliance",
+    "category": "tv",
+    "width": 124,
+    "depth": 59,
+    "height": 145,
+    "elevation": 0,
+    "kind": "tv",
+    "finishes": [
+      {
+        "key": "furn.top",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#c39970"
+      },
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#353b42"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ebe8e1"
+      },
+      {
+        "key": "furn.screen",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#121c26"
+      }
+    ],
+    "packets": 4,
+    "triangles": 372
+  },
+  {
+    "id": "media_soundbar",
+    "name": {
+      "ru": "Саундбар",
+      "en": "Soundbar"
+    },
+    "group": "appliance",
+    "category": "tv",
+    "width": 94,
+    "depth": 10,
+    "height": 7,
+    "elevation": 0,
+    "kind": "speaker",
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#383d42"
+      },
+      {
+        "key": "furn.screen",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#121c26"
+      },
+      {
+        "key": "furn.inner",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#192127"
+      },
+      {
+        "key": "furn.frame",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#a6afb1"
+      }
+    ],
+    "packets": 4,
+    "triangles": 808
+  },
+  {
+    "id": "smart_speaker",
+    "name": {
+      "ru": "Умная колонка",
+      "en": "Smart speaker"
+    },
+    "group": "appliance",
+    "category": "smart_home",
+    "width": 12.3,
+    "depth": 9.9,
+    "height": 19.9,
+    "elevation": 0,
+    "kind": "speaker",
+    "finishes": [
+      {
+        "key": "furn.controls",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#242331"
+      },
+      {
+        "key": "furn.fabric",
+        "pattern": "solid",
+        "surface": "fabric",
+        "color": "#494953"
+      },
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ac99fc"
+      },
+      {
+        "key": "furn.frame",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#e4e0fa"
+      }
+    ],
+    "packets": 4,
+    "triangles": 10956
+  },
+  {
+    "id": "smart_vacuum",
+    "name": {
+      "ru": "Робот-пылесос",
+      "en": "Robot vacuum"
+    },
+    "group": "appliance",
+    "category": "vacuums",
+    "width": 35,
+    "depth": 35,
+    "height": 10,
+    "elevation": 0,
+    "kind": "vacuum",
+    "station": null,
+    "cleaner": true,
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ffffff"
+      }
+    ],
+    "packets": 1,
+    "triangles": 4912
+  },
+  {
+    "id": "vacuum_charge",
+    "name": {
+      "ru": "Робот с зарядкой",
+      "en": "Robot with charging dock"
+    },
+    "group": "appliance",
+    "category": "vacuums",
+    "width": 35,
+    "depth": 50,
+    "height": 29.4,
+    "elevation": 0,
+    "kind": "vacuum",
+    "station": "charge",
+    "cleaner": true,
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ffffff"
+      }
+    ],
+    "packets": 2,
+    "triangles": 5776
+  },
+  {
+    "id": "vacuum_wash",
+    "name": {
+      "ru": "Робот с моющей базой",
+      "en": "Robot with wash dock"
+    },
+    "group": "appliance",
+    "category": "vacuums",
+    "width": 39,
+    "depth": 45.4,
+    "height": 45,
+    "elevation": 0,
+    "kind": "vacuum",
+    "station": "wash",
+    "cleaner": true,
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ffffff"
+      }
+    ],
+    "packets": 4,
+    "triangles": 10960
+  },
+  {
+    "id": "dock_charge",
+    "name": {
+      "ru": "Зарядная станция",
+      "en": "Charging dock"
+    },
+    "group": "appliance",
+    "category": "vacuums",
+    "width": 30,
+    "depth": 15.3,
+    "height": 29.4,
+    "elevation": 0,
+    "kind": "dock",
+    "station": "charge",
+    "cleaner": false,
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ffffff"
+      }
+    ],
+    "packets": 1,
+    "triangles": 864
+  },
+  {
+    "id": "dock_wash",
+    "name": {
+      "ru": "Моющая станция",
+      "en": "Wash dock"
+    },
+    "group": "appliance",
+    "category": "vacuums",
+    "width": 39,
+    "depth": 45.4,
+    "height": 45,
+    "elevation": 0,
+    "kind": "dock",
+    "station": "wash",
+    "cleaner": false,
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ffffff"
+      }
+    ],
+    "packets": 3,
+    "triangles": 5656
+  },
+  {
+    "id": "smart_camera",
+    "name": {
+      "ru": "Камера с поворотной головкой",
+      "en": "Pan camera"
+    },
+    "group": "appliance",
+    "category": "smart_home",
+    "width": 11,
+    "depth": 11,
+    "height": 16,
+    "elevation": 0,
+    "kind": "camera",
+    "pivot": [
+      0,
+      0.10640136353332755,
+      0.0007277900697804717
+    ],
+    "finishes": [
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ffffff"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#f8f8f6"
+      }
+    ],
+    "packets": 4,
+    "triangles": 9432
+  },
+  {
+    "id": "ride_bike",
+    "name": {
+      "ru": "Городской велосипед",
+      "en": "City bicycle"
+    },
+    "group": "other",
+    "category": "mobility",
+    "width": 178,
+    "depth": 54,
+    "height": 112,
+    "elevation": 0,
+    "kind": "static",
+    "finishes": [
+      {
+        "key": "furn.legs",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#292932"
+      },
+      {
+        "key": "furn.frame",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#a6afb1"
+      },
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#353b42"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#44776c"
+      },
+      {
+        "key": "furn.top",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#965632"
+      }
+    ],
+    "packets": 5,
+    "triangles": 6168
+  },
+  {
+    "id": "ride_stroller",
+    "name": {
+      "ru": "Детская коляска",
+      "en": "Baby carriage"
+    },
+    "group": "other",
+    "category": "mobility",
+    "width": 103,
+    "depth": 62,
+    "height": 112,
+    "elevation": 0,
+    "kind": "static",
+    "finishes": [
+      {
+        "key": "furn.legs",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#292932"
+      },
+      {
+        "key": "furn.frame",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#a6afb1"
+      },
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#353b42"
+      },
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#bc8462"
+      },
+      {
+        "key": "furn.fabric",
+        "pattern": "solid",
+        "surface": "fabric",
+        "color": "#6b867e"
+      },
+      {
+        "key": "furn.cuff",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#fdfbf4"
+      }
+    ],
+    "packets": 6,
+    "triangles": 9940
+  },
+  {
+    "id": "heat_panel",
+    "name": {
+      "ru": "Панельный радиатор",
+      "en": "Panel radiator"
+    },
+    "group": "appliance",
+    "category": "climate_lab",
+    "width": 100,
+    "depth": 12,
+    "height": 56,
+    "elevation": 12,
+    "kind": "static",
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ebe8e1"
+      },
+      {
+        "key": "furn.cuff",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#fdfbf4"
+      },
+      {
+        "key": "furn.frame",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#a6afb1"
+      }
+    ],
+    "packets": 3,
+    "triangles": 3980
+  },
+  {
+    "id": "salon_modular",
+    "name": {
+      "ru": "Модульный диван «Терра»",
+      "en": "Terra modular sectional"
+    },
+    "group": "furniture",
+    "category": "sofa",
+    "width": 285,
+    "depth": 181,
+    "height": 77,
+    "elevation": 0,
+    "kind": "static",
+    "finishes": [
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#353b42"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#d4b8a3"
+      },
+      {
+        "key": "furn.fabric",
+        "pattern": "solid",
+        "surface": "fabric",
+        "color": "#c07852"
+      },
+      {
+        "key": "furn.pillows",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#e3c9b0"
+      }
+    ],
+    "packets": 4,
+    "triangles": 2268
+  },
+  {
+    "id": "salon_club",
+    "name": {
+      "ru": "Кресло «Кокон»",
+      "en": "Cocoon armchair"
+    },
+    "group": "furniture",
+    "category": "armchair",
+    "width": 89,
+    "depth": 87,
+    "height": 76,
+    "elevation": 0,
+    "kind": "static",
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#64807a"
+      },
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#353b42"
+      },
+      {
+        "key": "furn.fabric",
+        "pattern": "solid",
+        "surface": "fabric",
+        "color": "#759088"
+      },
+      {
+        "key": "furn.pillows",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#e3c9b0"
+      }
+    ],
+    "packets": 4,
+    "triangles": 8712
+  },
+  {
+    "id": "salon_coffee",
+    "name": {
+      "ru": "Журнальный стол «Капсула»",
+      "en": "Capsule coffee table"
+    },
+    "group": "furniture",
+    "category": "coffee_table",
+    "width": 126,
+    "depth": 52,
+    "height": 40,
+    "elevation": 0,
+    "kind": "static",
+    "finishes": [
+      {
+        "key": "furn.top",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ccab83"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#bc936b"
+      },
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#947456"
+      },
+      {
+        "key": "furn.cuff",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#fdfbf4"
+      },
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#504940"
+      },
+      {
+        "key": "furn.inner",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ba9670"
+      }
+    ],
+    "packets": 6,
+    "triangles": 2772
+  },
+  {
+    "id": "salon_console",
+    "name": {
+      "ru": "ТВ-тумба с нишей",
+      "en": "Media console with open niche"
+    },
+    "group": "furniture",
+    "category": "nightstand",
+    "width": 208,
+    "depth": 43,
+    "height": 48,
+    "elevation": 0,
+    "kind": "door",
+    "doorStyle": "pair",
+    "finishes": [
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#504940"
+      },
+      {
+        "key": "furn.top",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ccab83"
+      },
+      {
+        "key": "furn.inner",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ba9670"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#cbb293"
+      },
+      {
+        "key": "furn.fronts",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#e3ddd1"
+      },
+      {
+        "key": "furn.screen",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#121c26"
+      },
+      {
+        "key": "furn.frame",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#a6afb1"
+      }
+    ],
+    "packets": 8,
+    "triangles": 1280
+  },
+  {
+    "id": "salon_tv",
+    "name": {
+      "ru": "Телевизор 55″ на двух опорах",
+      "en": "55 inch twin-foot TV"
+    },
+    "group": "appliance",
+    "category": "tv",
+    "width": 123,
+    "depth": 26,
+    "height": 77,
+    "elevation": 0,
+    "kind": "tv",
+    "finishes": [
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#353b42"
+      },
+      {
+        "key": "furn.screen",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#121c26"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ebe8e1"
+      }
+    ],
+    "packets": 3,
+    "triangles": 420
+  },
+  {
+    "id": "salon_arc",
+    "name": {
+      "ru": "Дуговой торшер",
+      "en": "Arc reading light"
+    },
+    "group": "furniture",
+    "category": "lighting",
+    "width": 150,
+    "depth": 43,
+    "height": 201,
+    "elevation": 0,
+    "kind": "light",
+    "source": [
+      0.5355708199640133,
+      1.5141059726357906,
+      0
+    ],
+    "mount": [
+      -0.5491295593806229,
+      0,
+      0
+    ],
+    "anchorAt": "floor",
+    "finishes": [
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#8c775d"
+      },
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#bd955d"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#e5d6b7"
+      },
+      {
+        "key": "furn.lights",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#fff5da"
+      }
+    ],
+    "packets": 4,
+    "triangles": 1968
+  },
+  {
+    "id": "salon_table",
+    "name": {
+      "ru": "Стол с нижней полкой",
+      "en": "Dining table with slatted shelf"
+    },
+    "group": "furniture",
+    "category": "dining_table",
+    "width": 166,
+    "depth": 83,
+    "height": 75,
+    "elevation": 0,
+    "kind": "static",
+    "finishes": [
+      {
+        "key": "furn.top",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ccab83"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#bc936b"
+      },
+      {
+        "key": "furn.trim",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#947456"
+      }
+    ],
+    "packets": 3,
+    "triangles": 1976
+  },
+  {
+    "id": "salon_shell",
+    "name": {
+      "ru": "Стул с гнутой спинкой",
+      "en": "Bentwood shell chair"
+    },
+    "group": "furniture",
+    "category": "chair",
+    "width": 51,
+    "depth": 54,
+    "height": 79,
+    "elevation": 0,
+    "kind": "static",
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#bc936b"
+      },
+      {
+        "key": "furn.fabric",
+        "pattern": "solid",
+        "surface": "fabric",
+        "color": "#cebda6"
+      }
+    ],
+    "packets": 2,
+    "triangles": 2904
+  },
+  {
+    "id": "salon_wire",
+    "name": {
+      "ru": "Стул с сетчатой спинкой",
+      "en": "Wire lounge chair"
+    },
+    "group": "furniture",
+    "category": "chair",
+    "width": 54,
+    "depth": 56,
+    "height": 83,
+    "elevation": 0,
+    "kind": "static",
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#343b41"
+      },
+      {
+        "key": "furn.fabric",
+        "pattern": "solid",
+        "surface": "fabric",
+        "color": "#bec5bb"
+      }
+    ],
+    "packets": 2,
+    "triangles": 9356
+  },
+  {
+    "id": "salon_laptop",
+    "name": {
+      "ru": "Рабочий стол с ноутбуком",
+      "en": "Laptop work desk"
+    },
+    "group": "furniture",
+    "category": "work_table",
+    "width": 147,
+    "depth": 71,
+    "height": 100,
+    "elevation": 0,
+    "kind": "static",
+    "finishes": [
+      {
+        "key": "furn.top",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ccab83"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ebe8e3"
+      },
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#485457"
+      },
+      {
+        "key": "furn.controls",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#262b30"
+      },
+      {
+        "key": "furn.frame",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#a6afb1"
+      },
+      {
+        "key": "furn.screen",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#425a79"
+      },
+      {
+        "key": "furn.cuff",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#fdfbf4"
+      },
+      {
+        "key": "furn.inner",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ba9670"
+      }
+    ],
+    "packets": 8,
+    "triangles": 3776
+  },
+  {
+    "id": "sound_mini",
+    "name": {
+      "ru": "Умная колонка «Мини»",
+      "en": "Mini smart speaker"
+    },
+    "group": "appliance",
+    "category": "smart_home",
+    "width": 10.2,
+    "depth": 10.2,
+    "height": 6.05,
+    "elevation": 0,
+    "kind": "speaker",
+    "finishes": [
+      {
+        "key": "furn.controls",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#24232c"
+      },
+      {
+        "key": "furn.fabric",
+        "pattern": "solid",
+        "surface": "fabric",
+        "color": "#8c7bb5"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#f3edff"
+      },
+      {
+        "key": "furn.lights",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ca9fff"
+      }
+    ],
+    "packets": 4,
+    "triangles": 7460
+  },
+  {
+    "id": "sound_display",
+    "name": {
+      "ru": "Умная колонка с часами",
+      "en": "Smart clock speaker"
+    },
+    "group": "appliance",
+    "category": "smart_home",
+    "width": 14,
+    "depth": 14,
+    "height": 12,
+    "elevation": 0,
+    "kind": "speaker",
+    "finishes": [
+      {
+        "key": "furn.fabric",
+        "pattern": "solid",
+        "surface": "fabric",
+        "color": "#375451"
+      },
+      {
+        "key": "furn.controls",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#1b3030"
+      },
+      {
+        "key": "furn.lights",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#98d7c6"
+      },
+      {
+        "key": "furn.frame",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#a6afb1"
+      },
+      {
+        "key": "furn.cuff",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#fdfbf4"
+      }
+    ],
+    "packets": 5,
+    "triangles": 1952
+  },
+  {
+    "id": "air_exterior",
+    "name": {
+      "ru": "Наружный блок кондиционера",
+      "en": "Outdoor AC fan"
+    },
+    "group": "appliance",
+    "category": "air_conditioner",
+    "width": 82,
+    "depth": 32,
+    "height": 55,
+    "elevation": 50,
+    "kind": "fan",
+    "pivot": [
+      -0.12,
+      0.275,
+      0.12714327936810477
+    ],
+    "horizontal": true,
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#d8dad7"
+      },
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#667074"
+      },
+      {
+        "key": "furn.frame",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#a6afb1"
+      },
+      {
+        "key": "furn.inner",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#4b5255"
+      }
+    ],
+    "packets": 5,
+    "triangles": 7388
+  },
+  {
+    "id": "heat_tall",
+    "name": {
+      "ru": "Вертикальный радиатор",
+      "en": "Vertical radiator"
+    },
+    "group": "appliance",
+    "category": "climate_lab",
+    "width": 48,
+    "depth": 10,
+    "height": 170,
+    "elevation": 11,
+    "kind": "static",
+    "finishes": [
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#353b42"
+      },
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#505858"
+      },
+      {
+        "key": "furn.frame",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#a6afb1"
+      }
+    ],
+    "packets": 3,
+    "triangles": 1300
+  },
+  {
+    "id": "camera_dome",
+    "name": {
+      "ru": "Купольная камера",
+      "en": "Dome camera"
+    },
+    "group": "appliance",
+    "category": "smart_home",
+    "width": 20,
+    "depth": 20,
+    "height": 15,
+    "elevation": 265,
+    "kind": "camera",
+    "pivot": [
+      0,
+      0.05844155875521419,
+      0
+    ],
+    "finishes": [
+      {
+        "key": "furn.body",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#ebe8e1"
+      },
+      {
+        "key": "furn.fittings",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#353b42"
+      },
+      {
+        "key": "furn.controls",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#262b30"
+      },
+      {
+        "key": "furn.screen",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#121c26"
+      },
+      {
+        "key": "furn.lights",
+        "pattern": "solid",
+        "surface": "hard",
+        "color": "#50969d"
+      }
+    ],
+    "packets": 6,
+    "triangles": 1776
+  }
+]

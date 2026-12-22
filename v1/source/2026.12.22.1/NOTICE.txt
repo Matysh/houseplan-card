@@ -1,0 +1,10 @@
+House Plan Catalog Stage 1 (#1918)
+=================================
+
+59 new models, their line icons and previews by the House Plan project owner
+(JB / Matysh), contributed for this expansion:
+https://github.com/Matysh/houseplan-card/issues/1918
+
+The author has confirmed public distribution in the official House Plan
+catalog. This notice records that permission; it does not change the license
+or attribution of any entry already present in the base catalog.
