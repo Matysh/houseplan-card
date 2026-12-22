@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50824,
+  "revision": 50825,
   "nextTicket": 1165,
   "nextFence": 1165,
   "tasks": {
@@ -8624,6 +8624,16 @@
         "at": 1797917418742,
         "entry": 1,
         "eventId": "finish:78ced470-bce8-439e-b415-a93085dbce5b:finish:2:return:return:1914"
+      },
+      "s6": {
+        "id": "20261222T053114029-59261b25",
+        "name": "Тесты для задачи #1914 (перед слиянием)",
+        "reportPath": "/home/sergey/hp-1914/.git/process-next/runs/20261222T053114029-59261b25/report.json",
+        "materialSha": "b6fd0ff1a0703300b6841d350c0889367488f748",
+        "status": "passed",
+        "finishedAt": "2026-12-22T05:32:54.526Z",
+        "execution": "wsl",
+        "failures": []
       }
     }
   },
@@ -9580,9 +9590,9 @@
     "fence": 1164,
     "materialSha": "b6fd0ff1a0703300b6841d350c0889367488f748",
     "expectedBase": "bde46035e8d96e97852642e8824ff8f27b4f31ac",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1797917582635,
-    "expiresAt": 1797917892704,
+    "expiresAt": 1797921203186,
     "patchId": "b56e87e06a29eed57c0c26a38423549fdd83601c"
   },
   "events": {
@@ -9604,6 +9614,10 @@
     },
     "finish:577c1091-b80f-4a39-95d6-2cab87bfb69f:finish:2:synchronized": {
       "digest": "59e8240638863ccf27f1cf7cc5956355d748bde05c6725e647aa24021059a7dd",
+      "issue": 1914
+    },
+    "finish:577c1091-b80f-4a39-95d6-2cab87bfb69f:finish:3:s6-complete": {
+      "digest": "79cb73ec93fa1834244365395e34b28d0c26a65d8d4a7e7ae2dcfb058423e60a",
       "issue": 1914
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
