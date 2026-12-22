@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51338,
+  "revision": 51339,
   "nextTicket": 1173,
   "nextFence": 1173,
   "tasks": {
@@ -8638,7 +8638,7 @@
       "ownerDecision": null,
       "ticket": 1172,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797980962162,
       "reviewEntry": 1,
       "patchId": "6b4caff1956003e2783e19a3d1cafc84e02450b7",
@@ -8657,7 +8657,17 @@
         "process-next/test/ci-status.test.mjs",
         "process-next/test/e2e.test.mjs",
         "process-next/test/evidence.test.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261222T230945675-67a52afa",
+        "name": "Тесты для задачи #1920 (перед ревью)",
+        "reportPath": "/home/claude/hp/.git/process-next/runs/20261222T230945675-67a52afa/report.json",
+        "materialSha": "f6c6ddf7a16c3cfce5d78cfc395ac949a33e12ad",
+        "status": "passed",
+        "finishedAt": "2026-12-22T23:09:49.514Z",
+        "execution": "wsl",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -9613,9 +9623,9 @@
     "fence": 1172,
     "materialSha": "f6c6ddf7a16c3cfce5d78cfc395ac949a33e12ad",
     "expectedBase": "e43ea10f9ec782040db4cedc9b74dbb5b0063590",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797980969210,
-    "expiresAt": 1797981277836,
+    "expiresAt": 1797984590458,
     "patchId": "6b4caff1956003e2783e19a3d1cafc84e02450b7"
   },
   "events": {
@@ -9677,6 +9687,35 @@
         "layer": "infra",
         "materialSha": "f6c6ddf7a16c3cfce5d78cfc395ac949a33e12ad",
         "phase": "sync"
+      }
+    },
+    "finish:23099f6f-c813-4474-a124-b57481a89d92:finish:3:s6-complete": {
+      "digest": "92dca70054fe4b264185e2d605426fd5be6628e865374c5230536c5265b08f5d",
+      "issue": 1920,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1920,
+        "at": 1797980990458,
+        "entry": 1,
+        "track": "show",
+        "layer": "infra",
+        "materialSha": "f6c6ddf7a16c3cfce5d78cfc395ac949a33e12ad",
+        "phase": "review",
+        "evidence": {
+          "id": "20261222T230945675-67a52afa",
+          "name": "Тесты для задачи #1920 (перед ревью)",
+          "reportPath": "/home/claude/hp/.git/process-next/runs/20261222T230945675-67a52afa/report.json",
+          "materialSha": "f6c6ddf7a16c3cfce5d78cfc395ac949a33e12ad",
+          "status": "passed",
+          "finishedAt": "2026-12-22T23:09:49.514Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "### Цель и результат\n\nРаньше релизные проверки снимали кадры E2E, но ни с чем их не сравнивали: эталон застрял на v1.83.1. Теперь после сценариев E2E беты и stable `process-next` сравнивает кадры с последними принятыми, хранит галерею и `diff.json` рядом с отчётом и переносит неразобранные отличия из выпуска в выпуск вместе с версией, в которой они появились.\n\nПо критериям приёмки:\n\n- отличие видно в галерее, в выводе прогона и в `EVIDENCE.md` ветки `process-release-state`;\n- на готовность выпуска отличия не влияют (`release.mjs`, решение владельца «не останавливать stable»);\n- база меняется только ручным workflow «Принять кадры E2E» в `houseplan-e2e`, выпуск stable её не трогает;\n- сбой сравнения показывается как незавершённая проверка.\n\n### Решение и альтернативы\n\n- Сравнивает companion (`scripts/evidence-diff.mjs`), `process-next` только запускает его и читает `diff.json`. Второй реализации сравнения в продукте нет.\n- `process-next/lib/evidence.mjs` — чистые функции: чтение результата, перенос старых отличий, отрисовка раздела. Отличие закрывается, когда кадр снова совпал с базой или когда принят ровно тот файл (sha256), который был показан. Если кадр в этом выпуске не снимался, отличие остаётся с пометкой «не проверялся».\n- Принятые кадры лежат в `houseplan-e2e/evidence/accepted`, в `index.json` — версия, решение, дата, окружение и sha256. Отдельное хранилище (Release asset, LFS) не заводил: в базе 162 кадра. История git будет расти с каждым принятием; если это станет заметно, хранение можно вынести.\n- Прежняя job `evidence-baseline` и папка `evidence/stable` удалены, источник базы один.\n- Часть в companion: [houseplan-e2e#228](https://github.com/Matysh/houseplan-e2e/pull/228), слита в `main`.\n\n### Риски и места для внимания\n\n- `releaseEvidence` в `evidence.mjs`: перенос `since` и закрытие по sha256.\n- `runner.mjs`: сохранение `evidence` при зачёте уже пройденного шага.\n- `ci-status.mjs` и `remote.mjs`: какой выпуск выбирается для `EVIDENCE.md`.\n- База снята в GitHub Actions, а релизные проверки идут в WSL. Совпадают ли там шрифты, не проверено. При другом окружении отчёт об этом пишет, но отличий может быть много.\n- Из сравнения исключены 26 кадров, причина у каждого записана в `scripts/evidence-policy.mjs`; ещё 21 кадр 3D — только для просмотра.\n\n### Проверки и ограничения\n\n- `process-next`, набор задачи: 473 проверки прошли. Модульные тесты companion: 77 из 77.\n- Настоящий HA, House Plan v2.1.3, четыре успешных полных прогона в GitHub Actions. Два последних — [51184295842](https://github.com/Matysh/houseplan-e2e/actions/runs/51184295842) и [51184544565](https://github.com/Matysh/houseplan-e2e/actions/runs/51184544565).\n- База — 162 кадра прогона 51184295842, просмотрены перед [принятием](https://github.com/Matysh/houseplan-e2e/actions/runs/51193159766). Просматривал исполнитель (Claude), не владелец.\n- Шум: два прогона до остановки солнца совпали между собой в 162 кадрах из 162. Из двух последних второй совпал с базой в 154 кадрах, 8 отличаются одинаково: виртуальная лампа осталась включённой, потому что тест `static-sync` упал и прошёл с повтора. В релизных прогонах повторов нет.\n- Весь путь настоящего выпуска (WSL → отчёт → `EVIDENCE.md`) проверен только тестами. Первая реальная проверка — ближайшая бета.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
