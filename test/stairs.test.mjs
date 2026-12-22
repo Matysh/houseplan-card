@@ -273,28 +273,34 @@ test('#1915 straight rim backing stays local, belongs to its surfaces, and never
   const flight={id:'flight',volume,color:'#666666'};
   const floor=rect(0,0,1000,1000);
   const walls=rect(0,0,1000,450);
-  const rooms=[{id:'room',geometry:rect(0,450,1000,550),color:'#334455',opacity:1}];
+  const rooms=[{id:'room',geometry:rect(500,445,500,555),color:'#334455',opacity:1}];
   const paper={color:'#fafafa',opacity:1};
   const masonry={color:'#282929',opacity:1};
   world.updateStairRimBacking([flight],floor,walls,paper,masonry,rooms);
-  const [floorBacking,wallBacking]=world.stairRimBacking.children;
-  assert.equal(world.stairRimBacking.children.length,2);
+  const [baseBacking,floorBacking,wallBacking]=world.stairRimBacking.children;
+  assert.equal(world.stairRimBacking.children.length,3);
+  assert.equal(baseBacking.material.color.getHexString(),'fafafa');
   assert.equal(floorBacking.material.color.getHexString(),'334455');
   assert.equal(wallBacking.material.color.getHexString(),'282929');
   const hit = (mesh,x,z) => new Raycaster(new Vector3(x,10,z),new Vector3(0,-1,0)).intersectObject(mesh).length>0;
-  for(const mesh of [floorBacking,wallBacking]){
+  for(const mesh of [baseBacking,floorBacking,wallBacking]){
     assert.equal(mesh.material.depthWrite,false);
     assert.equal(mesh.userData.plan3dPick.occludes,false);
     assert.equal(hit(mesh,500,500),false,'the middle of the opening has no backing');
     assert.equal(hit(mesh,500,425),false,'the backing stays next to the rim');
   }
-  assert.ok(hit(floorBacking,500,451) && hit(floorBacking,500,449));
+  assert.ok(hit(baseBacking,480,451) && hit(baseBacking,520,449));
+  assert.ok(hit(floorBacking,520,451));
+  assert.equal(hit(floorBacking,480,451),false,'unpainted floor keeps the paper backing');
+  assert.equal(hit(floorBacking,520,449),false,'room pigment stops at the actual masonry');
   assert.ok(hit(wallBacking,500,449) && !hit(wallBacking,500,451));
   assert.equal(hit(wallBacking,500,550),false,'the free rim is not painted with the masonry colour');
   world.updateStairRimBacking([flight],floor,walls,paper,masonry,rooms);
-  assert.equal(world.stairRimBacking.children[0],floorBacking,'unchanged frame reuses the backing');
+  assert.equal(world.stairRimBacking.children[0],baseBacking,'unchanged frame reuses the backing');
   world.updateStairRimBacking([flight],floor,walls,paper,{...masonry,opacity:.4},rooms);
-  assert.equal(world.stairRimBacking.children.length,1,'no opaque masonry paint under translucent walls');
+  assert.equal(world.stairRimBacking.children.length,2,'no opaque masonry paint under translucent walls');
+  assert.ok(hit(world.stairRimBacking.children[0],520,449),'the translucent wall sits over paper');
+  assert.equal(hit(world.stairRimBacking.children[1],520,449),false);
   world.updateStairRimBacking([],floor,walls,paper,masonry,rooms);
   assert.equal(world.stairRimBacking.children.length,0);
   world.dispose();

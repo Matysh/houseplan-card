@@ -1190,29 +1190,57 @@ export class Plan3dWorld {
     footprint: unknown, masonry: unknown, floor: Paint, wall: Paint, rooms: readonly Plan3dRoom[]): void {
     const flights = stairs.filter(({ volume }) => volume.kind === 'straight' && volume.descending);
     const solid = flights.length ? rooms.filter(room => room.opacity === 1) : [];
-    const colors = flights.map(({ volume }) => this.wells.floorColor(volume.footprint, solid, floor.color));
     const rims = flights.map(({ volume }) => volume.opening ?? volume.footprint);
-    const key = rims.length ? [footprint, masonry, wall.lit, wall.color, wall.opacity, floor.grain, ...rims, ...colors] : [];
+    const key = rims.length ? [footprint, masonry, wall.lit, wall.color, wall.opacity, floor.color, floor.grain,
+      rims.length, ...rims, ...solid.flatMap(room => [room.geometry, room.color])] : [];
     if (same(key, this.stairRimBackingKey)) return;
     this.stairRimBackingKey = key;
     this.replace(this.stairRimBacking, []);
     if (!rims.length) return;
 
     const shell = polygons(footprint) as Geom;
-    const walls = wall.opacity === 1 ? polygons(masonry) as Geom : [];
+    const walls = polygons(masonry) as Geom;
     if (!shell.length) return;
-    const colorsAtRim = new Map<string, Face[]>();
+    const bounds = (points: Iterable<PlanPoint>) => {
+      let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+      for (const [x, y] of points) {
+        left = Math.min(left, x); right = Math.max(right, x);
+        top = Math.min(top, y); bottom = Math.max(bottom, y);
+      }
+      return { left, right, top, bottom };
+    };
+    const coatings = solid.filter(room => room.color !== floor.color).map(room => {
+      const geometry = polygons(room.geometry);
+      return { color: room.color, geometry: geometry as Geom, ...bounds(geometry.flatMap(poly => poly[0] ?? [])) };
+    });
+    const paperFaces: Face[] = [];
+    const roomFaces = new Map<string, Face[]>();
     const masonryFaces: Face[] = [];
-    for (const [index, rim] of rims.entries()) {
+    for (const rim of rims) {
       if (rim.length !== 4) continue;
       try {
-        const band = intersection(shell, straightRimBand(rim));
-        const joins = band.length && walls.length ? intersection(band, walls) : [];
-        const color = colors[index];
-        let faces = colorsAtRim.get(color);
-        if (!faces) colorsAtRim.set(color, faces = []);
-        for (const polygon of band) faces.push(horizontal(polygon, 0));
-        for (const polygon of joins) masonryFaces.push(horizontal(polygon, 0));
+        const border = straightRimBand(rim);
+        if (!border.length) continue;
+        const band = intersection(shell, border);
+        if (!band.length) continue;
+        const joins = walls.length ? intersection(band, walls) : [];
+        const walkable = joins.length ? difference(band, joins) : band;
+        // Keep the continuous base colour under the whole rim so there is
+        // no alpha gap between the separately tessellated colour patches.
+        for (const polygon of band) paperFaces.push(horizontal(polygon, 0));
+        if (wall.opacity === 1)
+          for (const polygon of joins) masonryFaces.push(horizontal(polygon, 0));
+        if (!walkable.length || !coatings.length) continue;
+        const area = bounds(border[0][0]);
+        for (const room of coatings) {
+          if (room.left > area.right || room.right < area.left
+              || room.top > area.bottom || room.bottom < area.top) continue;
+          const fill = intersection(walkable, room.geometry);
+          if (!fill.length) continue;
+          let faces = roomFaces.get(room.color);
+          if (!faces) roomFaces.set(room.color, faces = []);
+          for (const polygon of fill) faces.push(horizontal(polygon, 0));
+        }
       } catch {
         // This is only a colour backing; let a degenerate imported ring
         // keep the original floor and stairs rather than fail the frame.
@@ -1231,7 +1259,8 @@ export class Plan3dWorld {
       mesh.userData.plan3dPick = { occludes: false };
       this.stairRimBacking.add(mesh);
     };
-    for (const [color, faces] of colorsAtRim) add(faces, { ...floor, color }, -1.9);
+    add(paperFaces, floor, -1.9);
+    for (const [color, faces] of roomFaces) add(faces, { ...floor, color }, -1.85);
     add(masonryFaces, { color: wall.color, lit: wall.lit, grain: wall.grain,
       opacity: 1 }, -1.8);
   }

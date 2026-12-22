@@ -6,10 +6,14 @@ import { launch, finish } from './serve.mjs';
 import { makeInteriorWindowFixture } from './fixtures/interior-window-light.mjs';
 import { fixtureWallKey } from './fixtures/visual-matrix.mjs';
 
-const output = process.env.HOUSEPLAN_STAIR_SEAM_EVIDENCE;
-// Optional secondary placements for the same visual witness.
-const placement = process.env.HOUSEPLAN_STAIR_SEAM_PLACEMENT ?? 'corner';
-assert.ok(['corner','wall','free'].includes(placement),'Unknown stair well placement');
+const placements = ['corner','wall','free'];
+const only = process.env.HOUSEPLAN_STAIR_SEAM_PLACEMENT;
+assert.ok(!only || placements.includes(only),'Unknown stair well placement');
+for (const placement of only ? [only] : placements) await checkPlacement(placement);
+
+async function checkPlacement(placement) {
+const evidence = process.env.HOUSEPLAN_STAIR_SEAM_EVIDENCE;
+const output = evidence && (placement==='corner' ? evidence : join(evidence,placement));
 const offset = [placement === 'corner' ? 0 : .27, placement === 'free' ? .27 : 0];
 const {page,browser}=await launch({width:1320,height:920},1,[],{reducedMotion:'reduce'},
   undefined,undefined,'/demo.html?large-coordinate-fixture');
@@ -131,7 +135,7 @@ try {
       records.push({hovered,pose,...stats});
     }
   }
-  console.log(JSON.stringify(records));
+  console.log(JSON.stringify({placement,records}));
   for(const {rim,wallBase,pose,hovered} of records){
     assert.ok(rim.every(edge=>edge.bright<=3),`Unexpected bright rim at pose ${pose}, hover=${hovered}`);
     const seams = rim.reduce((n,edge)=>n+edge.seam,0);
@@ -141,4 +145,5 @@ try {
   }
 } finally {
   await finish(browser);
+}
 }
