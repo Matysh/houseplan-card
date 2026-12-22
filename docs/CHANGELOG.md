@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.2.0-beta.5 — 2026-12-22
+
 - Anchor 3D Zigbee routes to the middle of sloped LED strips and keep their hover target on the tube. [#1909](https://github.com/Matysh/houseplan-card/issues/1909)
 - Reuse geometry of unchanged decoration when resolving overlap clicks; keep picking aligned with pan, zoom and rotation. [#1901](https://github.com/Matysh/houseplan-card/issues/1901)
 - Remove a redundant full render when starting to drag a backdrop image or pressing elsewhere with no overlap chooser to update. [#1899](https://github.com/Matysh/houseplan-card/issues/1899)
@@ -14,6 +16,7 @@
 - Check the Properties command and choose the cabinet via actual overlapping furniture targets. [#1907](https://github.com/Matysh/houseplan-card/issues/1907)
 - Extend the independent properties layout witness to cover LED node elevation controls. [#1908](https://github.com/Matysh/houseplan-card/issues/1908)
 - Open line color popovers at their painted screen coordinates in the visual checks. [#1910](https://github.com/Matysh/houseplan-card/issues/1910)
+- Update only the three reviewed visual references for hidden LED strips, the wall-node menu, and Zigbee over LED strips. [#1911](https://github.com/Matysh/houseplan-card/issues/1911)
 
 ## v2.2.0-beta.4 — 2026-12-21
 
