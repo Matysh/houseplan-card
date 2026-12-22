@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 50871,
-  "nextTicket": 1165,
+  "revision": 50872,
+  "nextTicket": 1166,
   "nextFence": 1165,
   "tasks": {
     "934": {
@@ -8551,6 +8551,20 @@
         "status": "published",
         "sourceSha": "b6fd0ff1a0703300b6841d350c0889367488f748"
       }
+    },
+    "1915": {
+      "issue": 1915,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1915-stair-well-dots",
+      "materialSha": "b5fb03f3b62ff290023dcc09c7a2d98f3b2dfb39",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1165,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797918517262,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -9498,7 +9512,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1915
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -9540,6 +9556,19 @@
         "track": "ship",
         "layer": "product",
         "materialSha": "b6fd0ff1a0703300b6841d350c0889367488f748"
+      }
+    },
+    "finish:4e4a54f9-a5c3-4dd4-8262-9757d8e1c0f5": {
+      "digest": "7ca0c8c6ff2faa33cdc4640845224bca25eec99ddc8c7b8b3c7b2f8b4c343f46",
+      "issue": 1915,
+      "message": {
+        "kind": "queued",
+        "issue": 1915,
+        "at": 1797918517262,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "b5fb03f3b62ff290023dcc09c7a2d98f3b2dfb39"
       }
     }
   },
