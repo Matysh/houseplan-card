@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50925,
+  "revision": 50926,
   "nextTicket": 1168,
   "nextFence": 1168,
   "tasks": {
@@ -9684,6 +9684,10 @@
       "digest": "d84ffbbbcc41bbf3481ff1a9f6d568832c0c417af8b1975fc07fb4b0cf7e1ca4",
       "issue": 1915
     },
+    "github:50986727180:1:completions:message:515437587aff1f06272ab0e0ac510b755edd9b5614da1d585d651259921a043a": {
+      "digest": "5e5eb42e07d8b12ab0084c434a91e3ea7711d1f2460beff9b1c9b77e56c89771",
+      "issue": 1915
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9839,7 +9843,8 @@
           "entry": 2,
           "detail": "Сборка и типы продукта: failed; Подготовка модулей для тестов: failed; Подготовка карточки для браузера: Подготовка не завершена успешно; Критичные данные, сохранение и права: Подготовка не завершена успешно; Открытие сохранённого плана в View: Подготовка не завершена успешно; Поведение: test/config-lifecycle.test.mjs: Подготовка не завершена успешно; Поведение: test/isometric-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/mutation-browser-offload.test.mjs: Подготовка не завершена успешно; Поведение: test/plan-3d-cutaway.test.mjs: Подготовка не завершена успешно; Поведение: test/smoke-exception-guard.test.mjs: Подготовка не завершена успешно; Поведение: test/smoke-harness-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/stairs.test.mjs: Подготовка не завершена успешно; Браузер: stair well seams: Подготовка не завершена успешно",
           "eventId": "finish:530248e1-22ba-4ceb-b20c-f553c71ab970:finish:3:return:return:1915"
-        }
+        },
+        "delivered": true
       }
     },
     "finish:4062db29-df8b-441f-b6af-84ec6eb533b8": {
