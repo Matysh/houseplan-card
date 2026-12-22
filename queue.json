@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50800,
+  "revision": 50801,
   "nextTicket": 1164,
   "nextFence": 1164,
   "tasks": {
@@ -8620,7 +8620,7 @@
       "notice": {
         "key": "1:s6-material-changed",
         "reason": "s6-material-changed",
-        "status": "pending",
+        "status": "delivered",
         "fromStatus": "S6-in-progress",
         "at": 1797917418742,
         "entry": 1,
@@ -9586,6 +9586,10 @@
     },
     "finish:78ced470-bce8-439e-b415-a93085dbce5b:finish:2:return": {
       "digest": "74dd551cad3dda022ec6ac217d3b15477d6415735b06aee1036f4c11f9211aec",
+      "issue": 1914
+    },
+    "github:50981448644:1:completions:notice:3ae957f8a60fa613a8a1ae2ba2e29637e42bb5a586d7a7bef57e7a65d10853d5": {
+      "digest": "c109e16b88f8251b60fb0879c0656db6c424c7a08924b3ab168d7d1ead342823",
       "issue": 1914
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
