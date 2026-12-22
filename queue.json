@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 50908,
-  "nextTicket": 1166,
+  "revision": 50909,
+  "nextTicket": 1167,
   "nextFence": 1166,
   "tasks": {
     "934": {
@@ -8557,14 +8557,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1915-stair-well-dots",
-      "materialSha": "b5fb03f3b62ff290023dcc09c7a2d98f3b2dfb39",
+      "materialSha": "4491c6674f3845f6e0eba174e665f188bd22bb5e",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1165,
-      "queued": false,
+      "ticket": 1166,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797918517262,
-      "reviewEntry": 1,
+      "readyAt": 1797919244603,
+      "reviewEntry": 2,
       "patchId": "9dfab0cd0c1705b7981072915eca80d69ab8cb99",
       "changedFiles": [
         "demo/smoke_stair_well_seams.mjs",
@@ -8586,20 +8586,6 @@
         "failures": []
       },
       "reviewRound": 1,
-      "reviewRequest": "review:1915:1:9dfab0cd0c1705b7981072915eca80d69ab8cb99:b6fd0ff1a0703300b6841d350c0889367488f748",
-      "reviewMaterial": {
-        "materialSha": "b5fb03f3b62ff290023dcc09c7a2d98f3b2dfb39",
-        "expectedBase": "b6fd0ff1a0703300b6841d350c0889367488f748",
-        "patchId": "9dfab0cd0c1705b7981072915eca80d69ab8cb99"
-      },
-      "reviewRetry": {
-        "requestId": "review:1915:1:9dfab0cd0c1705b7981072915eca80d69ab8cb99:b6fd0ff1a0703300b6841d350c0889367488f748",
-        "eventId": "github:50984534870:1:tick:0:review-retry",
-        "at": 1797918637911,
-        "runId": null,
-        "runAttempt": null
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1915:1:9dfab0cd0c1705b7981072915eca80d69ab8cb99:b6fd0ff1a0703300b6841d350c0889367488f748",
         "at": 1797919063487
@@ -9567,7 +9553,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1915
+  ],
   "active": null,
   "events": {
     "finish:4e4a54f9-a5c3-4dd4-8262-9757d8e1c0f5:finish:2:synchronized": {
@@ -9709,6 +9697,29 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:530248e1-22ba-4ceb-b20c-f553c71ab970": {
+      "digest": "5a5e0782c106be77e7be21fd7758b2de30a8d54715e613e4f1617fe0843df098",
+      "issue": 1915,
+      "message": {
+        "kind": "queued",
+        "issue": 1915,
+        "at": 1797919244603,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "4491c6674f3845f6e0eba174e665f188bd22bb5e",
+        "evidence": {
+          "id": "20261222T054855403-3f349aa2",
+          "name": "Тесты для задачи #1915 (перед ревью)",
+          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261222T054855403-3f349aa2/report.json",
+          "materialSha": "b5fb03f3b62ff290023dcc09c7a2d98f3b2dfb39",
+          "status": "passed",
+          "finishedAt": "2026-12-22T05:49:59.960Z",
+          "execution": "wsl",
+          "failures": []
+        }
       }
     }
   },
