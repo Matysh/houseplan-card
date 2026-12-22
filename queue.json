@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50825,
+  "revision": 50826,
   "nextTicket": 1165,
   "nextFence": 1165,
   "tasks": {
@@ -8594,46 +8594,24 @@
     },
     "1914": {
       "issue": 1914,
+      "branch": "fix/1914-overlap-without-rooms",
       "track": "ship",
       "layer": "product",
-      "branch": "fix/1914-overlap-without-rooms",
-      "materialSha": "b6fd0ff1a0703300b6841d350c0889367488f748",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1164,
-      "queued": false,
-      "status": "S6-in-progress",
-      "readyAt": 1797917577939,
-      "reviewEntry": 2,
-      "patchId": "b56e87e06a29eed57c0c26a38423549fdd83601c",
-      "changedFiles": [
-        "demo/smoke_editor_context_targets_1893.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/DECOR-EDITOR.md",
-        "docs/USER-GUIDE.md",
-        "docs/USER-GUIDE.ru.md",
-        "docs/release-ledger/v2.1.3/1914.json",
-        "src/editor-interaction.ts"
-      ],
-      "notice": {
-        "key": "1:s6-material-changed",
-        "reason": "s6-material-changed",
-        "status": "delivered",
-        "fromStatus": "S6-in-progress",
-        "at": 1797917418742,
-        "entry": 1,
-        "eventId": "finish:78ced470-bce8-439e-b415-a93085dbce5b:finish:2:return:return:1914"
+      "status": "S8-merged",
+      "expectedBase": "bde46035e8d96e97852642e8824ff8f27b4f31ac",
+      "mergedSha": "b6fd0ff1a0703300b6841d350c0889367488f748",
+      "mergedAt": 1797917610813,
+      "mergedFromStatus": "S6-in-progress",
+      "branchDeleted": true,
+      "removedToRelease": false,
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "s6": {
-        "id": "20261222T053114029-59261b25",
-        "name": "Тесты для задачи #1914 (перед слиянием)",
-        "reportPath": "/home/sergey/hp-1914/.git/process-next/runs/20261222T053114029-59261b25/report.json",
-        "materialSha": "b6fd0ff1a0703300b6841d350c0889367488f748",
-        "status": "passed",
-        "finishedAt": "2026-12-22T05:32:54.526Z",
-        "execution": "wsl",
-        "failures": []
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -9583,43 +9561,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1914,
-    "worker": "finish",
-    "token": "1164:finish:577c1091-b80f-4a39-95d6-2cab87bfb69f:finish:1:admit",
-    "fence": 1164,
-    "materialSha": "b6fd0ff1a0703300b6841d350c0889367488f748",
-    "expectedBase": "bde46035e8d96e97852642e8824ff8f27b4f31ac",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797917582635,
-    "expiresAt": 1797921203186,
-    "patchId": "b56e87e06a29eed57c0c26a38423549fdd83601c"
-  },
+  "active": null,
   "events": {
-    "finish:78ced470-bce8-439e-b415-a93085dbce5b:finish:1:synchronized": {
-      "digest": "5e182882df944adbc58ddffe5249530035a32f0919c67f13034062a42fc3341f",
-      "issue": 1914
-    },
-    "github:50981339919:1:completions:message:5936d410a3130ee6953ffbd2d8d1d9d84d5ff1542e8623a2072304d4d2de8034": {
-      "digest": "0321683798767ca4634289ce26c054921d7eb8ce590baf7cf882a228b464ca25",
-      "issue": 1914
-    },
-    "finish:78ced470-bce8-439e-b415-a93085dbce5b:finish:2:return": {
-      "digest": "74dd551cad3dda022ec6ac217d3b15477d6415735b06aee1036f4c11f9211aec",
-      "issue": 1914
-    },
-    "github:50981448644:1:completions:notice:3ae957f8a60fa613a8a1ae2ba2e29637e42bb5a586d7a7bef57e7a65d10853d5": {
-      "digest": "c109e16b88f8251b60fb0879c0656db6c424c7a08924b3ab168d7d1ead342823",
-      "issue": 1914
-    },
-    "finish:577c1091-b80f-4a39-95d6-2cab87bfb69f:finish:2:synchronized": {
-      "digest": "59e8240638863ccf27f1cf7cc5956355d748bde05c6725e647aa24021059a7dd",
-      "issue": 1914
-    },
-    "finish:577c1091-b80f-4a39-95d6-2cab87bfb69f:finish:3:s6-complete": {
-      "digest": "79cb73ec93fa1834244365395e34b28d0c26a65d8d4a7e7ae2dcfb058423e60a",
-      "issue": 1914
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9646,55 +9589,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:78ced470-bce8-439e-b415-a93085dbce5b": {
-      "digest": "38af908ffab74a600f947f3907bc0fff939c019a689c55b2bc610b8a3992bf51",
-      "issue": 1914,
-      "message": {
-        "kind": "queued",
-        "issue": 1914,
-        "at": 1797916905806,
-        "entry": 1,
-        "track": "ship",
-        "layer": "product",
-        "materialSha": "357eeb325c3c414fecad01c3d439a0d582a5ff50",
-        "delivered": true
-      }
-    },
-    "github:50981339919:1:tick:2:admit": {
-      "digest": "f47682ec68426f0987d1e79562f19d6b99d10b88d7749935a91c41f8b1ef8e1f",
-      "issue": 1914,
-      "message": {
-        "kind": "admitted",
-        "issue": 1914,
-        "at": 1797917387946,
-        "entry": 1,
-        "track": "ship",
-        "layer": "product",
-        "materialSha": "357eeb325c3c414fecad01c3d439a0d582a5ff50",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:78ced470-bce8-439e-b415-a93085dbce5b:finish:2:return:return:1914": {
-      "digest": "74dd551cad3dda022ec6ac217d3b15477d6415735b06aee1036f4c11f9211aec",
-      "issue": 1914,
-      "message": {
-        "kind": "return",
-        "issue": 1914,
-        "at": 1797917418742,
-        "entry": 1,
-        "notice": {
-          "key": "1:s6-material-changed",
-          "reason": "s6-material-changed",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1797917418742,
-          "entry": 1,
-          "eventId": "finish:78ced470-bce8-439e-b415-a93085dbce5b:finish:2:return:return:1914"
-        },
         "delivered": true
       }
     },
