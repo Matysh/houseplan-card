@@ -5,6 +5,7 @@ import { cyclePath, verifyReleaseCycle } from './release-cycle.mjs';
 import { publishedChangelogsMatch, repairReturnChangelogs } from './return-changelog.mjs';
 import { membershipIssueNumbers } from './release-data.mjs';
 import { SITE_RELEASE_STEP } from './site-release.mjs';
+import { previousEvidence, releaseEvidence } from './evidence.mjs';
 
 const sha = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
 const copy = value => structuredClone(value);
@@ -114,12 +115,16 @@ export function reduceRelease(previous, event) {
       if (['publishing', 'published'].includes(item.status) || state.active !== item.id
         || run && (run.sha !== item.sha || run.id && run.id !== event.report?.id)) throw Error('Run result identity differs');
       item.runner = runnerReceipt(event.report, item);
+      const evidence = releaseEvidence(event.report, { previous: previousEvidence(state, item.id),
+        version: event.report.version ?? item.releaseData?.tag ?? item.id });
+      if (evidence) item.evidence = evidence; else delete item.evidence;
       item.running = null; item.status = 'results'; break;
     }
     case 'fix': {
       const item = candidate(); editable(item);
       if (state.active !== item.id || !sha(event.sha) || event.sha === item.sha) throw Error('A fix needs a new immutable candidate');
       item.portToDev.push({ from: item.sha, to: event.sha, syncMode: 'merge', status: 'pending' });
+      delete item.evidence;
       item.sha = event.sha; item.runner = null; item.reviewRequired = event.productChanged !== false;
       item.membership = event.membership ? copy(event.membership) : null;
       item.includedIssues = event.membership ? membershipIssueNumbers(event.membership, event.sha) : [];

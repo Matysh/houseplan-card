@@ -28,6 +28,7 @@ import { returnPublishedHistory } from './lib/return-worker.mjs';
 import { ensureShipReview } from './lib/ship-review-host.mjs';
 import { preparePublicationShipReviewArtifacts } from './lib/ship-review-artifacts.mjs';
 import { publishCiStatus } from './lib/ci-status.mjs';
+import { previousEvidence, renderEvidence } from './lib/evidence.mjs';
 
 const sha = value => /^[a-f0-9]{40}$/.test(value ?? '');
 const component = encodeURIComponent;
@@ -717,10 +718,13 @@ export async function executeRemoteCommand({ command, config = {}, event = {}, e
   const releaseStore = dependencies.releaseStore ?? new GitHubQueueStore(api, {
     branch: config.release?.branch ?? 'process-release-state', path: config.release?.path ?? 'releases.json', initial: initialReleaseState });
   const review = dependencies.review ?? new WorkflowReviewAdapter({ api, ...config.review });
-  const refreshCiStatus = async () => (dependencies.publishCiStatus ?? publishCiStatus)({ api, git,
-    published: (await releaseStore.read()).state.published.stable,
-    branch: config.release?.branch ?? 'process-release-state',
-    legacyEvidence: JSON.parse(await readFile(new URL('./evidence/ci-v1.83.1.json', import.meta.url), 'utf8')) });
+  const refreshCiStatus = async () => {
+    const { state } = await releaseStore.read();
+    return (dependencies.publishCiStatus ?? publishCiStatus)({ api, git,
+      published: state.published.stable, evidence: previousEvidence(state),
+      branch: config.release?.branch ?? 'process-release-state',
+      legacyEvidence: JSON.parse(await readFile(new URL('./evidence/ci-v1.83.1.json', import.meta.url), 'utf8')) });
+  };
   const owner = config.ownerLogin ?? config.owner;
   if (command === 'ci-status') return refreshCiStatus();
   if (command === 'status') { const state = (await queue.store.read()).state; return { summary: queueSummary(state), task: event.issue ? state.tasks[event.issue] ?? null : undefined }; }
@@ -854,11 +858,12 @@ export async function executeRemoteCommand({ command, config = {}, event = {}, e
           fetchImpl: dependencies.fetchImpl });
       }) });
     let ciStatus;
-    if (['stable', 'hotfix'].includes(item.kind)) {
+    if (['stable', 'hotfix'].includes(item.kind) || item.evidence) {
       try { ciStatus = await refreshCiStatus(); }
       catch (error) { ciStatus = { status: 'unavailable', diagnostic: true, reason: String(error?.message ?? error).slice(0, 1200) }; }
     }
-    return { published: true, completion, ...(ciStatus ? { ciStatus } : {}), state: (await releaseStore.read()).state };
+    return { published: true, completion, ...(ciStatus ? { ciStatus } : {}),
+      ...(item.evidence ? { evidence: renderEvidence(item.evidence) } : {}), state: (await releaseStore.read()).state };
   };
   if (command === 'complete-release' || command === 'close-included'
     || command === 'publish-prepared' && candidate.status === 'published') return complete(candidate);

@@ -1,6 +1,7 @@
 import { PUBLIC_PRODUCT_INPUTS } from './catalog.mjs';
 import { matchesInputs } from './storage.mjs';
 import { checkedRef, sha256 } from './github.mjs';
+import { renderEvidence } from './evidence.mjs';
 
 const sha = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
 const successful = value => ['passed', 'reused', 'not-required'].includes(value);
@@ -127,8 +128,8 @@ export async function buildCiStatus({ api, git, published, legacyEvidence } = {}
   return { badge, report: lines.join('\n') + '\n', mainSha };
 }
 
-/** Both files share one commit. A concurrent release-state write is retained by rebuilding on its new tree. */
-export async function publishCiStatus({ api, git, published, branch = 'process-release-state', legacyEvidence } = {}) {
+/** The files share one commit. A concurrent release-state write is retained by rebuilding on its new tree. */
+export async function publishCiStatus({ api, git, published, evidence = null, branch = 'process-release-state', legacyEvidence } = {}) {
   checkedRef(branch);
   if (!api.activated) throw Error('CI publication requires activated GitHub writes');
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -137,7 +138,8 @@ export async function publishCiStatus({ api, git, published, branch = 'process-r
     const commit = await api.request('GET', `${api.root}/git/commits/${head}`);
     const tree = await api.request('GET', `${api.root}/git/trees/${commit.tree.sha}`);
     if (tree.truncated) throw Error('CI publication tree is incomplete');
-    const files = { 'ci.json': serialized(result.badge), 'CI.md': result.report };
+    const files = { 'ci.json': serialized(result.badge), 'CI.md': result.report,
+      ...(evidence ? { 'EVIDENCE.md': `# ${text(evidence.version)}\n\n${renderEvidence(evidence)}` } : {}) };
     const changes = [];
     for (const [path, content] of Object.entries(files)) {
       const old = tree.tree.find(entry => entry.path === path);

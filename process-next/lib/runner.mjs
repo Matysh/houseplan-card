@@ -3,7 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { createWriteStream, mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { s6PlanIdentity } from './s6-budget.mjs';
-import { digest, inputIdentity, outputIdentity, matchesInputs, defaultStateDir, ResultStore, stepIdentity, writeJson } from './storage.mjs';
+import { digest, inputIdentity, outputIdentity, matchesInputs, defaultStateDir, ResultStore, readJson, stepIdentity, writeJson } from './storage.mjs';
+import { acceptedFrames } from './evidence.mjs';
 
 const implementation = digest(readFileSync(new URL('./runner.mjs', import.meta.url)) + readFileSync(new URL('./storage.mjs', import.meta.url)));
 
@@ -117,12 +118,14 @@ export async function executeStep(step, { cwd, logPath, signal, onOutput = () =>
   clearTimeout(timer); clearTimeout(killTimer); signal?.removeEventListener('abort', terminate);
   await new Promise(resolve => log.end(resolve));
   const counts = parseCounts(tail);
+  let evidence;
   let status = signal?.aborted ? 'cancelled' : timedOut ? 'timed-out' : launchError ? 'unavailable' : outcome.code === 0 ? 'passed' : 'failed';
   if (counts.failed > 0) status = 'failed';
   const structured = [...tail.matchAll(/^PROCESS_NEXT_RESULT (.+)$/gm)].at(-1);
   if (structured) {
     try {
       const result = JSON.parse(structured[1]);
+      if (result.evidence && typeof result.evidence === 'object') evidence = result.evidence;
       if (result.counts) Object.assign(counts, result.counts);
       else if (Number.isFinite(result.tests)) for (const key of ['tests','passed','failed','skipped']) if (Number.isFinite(result[key])) counts[key] = result[key];
       if (status === 'passed' && result.status === 'not-required') status = step.allowEmpty ? 'not-required' : 'failed';
@@ -131,7 +134,7 @@ export async function executeStep(step, { cwd, logPath, signal, onOutput = () =>
   }
   if (status === 'passed' && step.expectedNonempty && (!(counts.tests > 0) || !Number.isFinite(counts.passed) || !Number.isFinite(counts.failed)
     || counts.passed + counts.failed + (counts.skipped ?? 0) + (counts.cancelled ?? 0) + (counts.todo ?? 0) !== counts.tests)) status = 'failed';
-  return { ...outcome, status, counts, durationMs: Date.now() - start, error: launchError, logPath };
+  return { ...outcome, status, counts, ...(evidence ? { evidence } : {}), durationMs: Date.now() - start, error: launchError, logPath };
 }
 function stepContext(root, cwd, step, identityEnvironment, results) {
   const dependencies = (step.requires ?? []).filter(id => !(step.preparationOnlyRequires ?? []).includes(id)).map(id => {
@@ -184,6 +187,7 @@ export async function runPlan(plan, { root, e2eRoot, stateDir, jobs = 2,
   }
   const reachedDeadline = () => budgetSignal.signal.aborted || deadline !== undefined && performance.now() >= deadline;
   const report = { schema: 1, id, name: plan.name, event: plan.event, issue: plan.issue, startedAt: new Date().toISOString(), status: 'running', results: [], environment: identityEnvironment };
+  if (plan.scope?.version) report.version = plan.scope.version;
   if(plan.selection)report.selection=plan.selection;
   if(plan.s6)report.s6Plan=s6PlanIdentity(plan);
   writeJson(join(directory, 'plan.json'), plan); store.save(report);
@@ -206,7 +210,8 @@ export async function runPlan(plan, { root, e2eRoot, stateDir, jobs = 2,
     const prior = reuse && !step.alwaysRun && store.find(identity.hash);
     if (prior && !output.complete && store.restoreReports(prior, cwd, step.reusableReports)) output = outputIdentity(cwd, step.outputs);
     if (prior?.status === 'passed' && output.complete && (!step.outputs?.length || prior.cacheOutputHash === output.hash))
-      return { ...common, status: 'reused', fingerprint: identity.hash, outputHash: prior.outputHash, cacheOutputHash: prior.cacheOutputHash, sourceRun: prior.runId, counts: prior.counts, durationMs: 0 };
+      return { ...common, status: 'reused', fingerprint: identity.hash, outputHash: prior.outputHash, cacheOutputHash: prior.cacheOutputHash, sourceRun: prior.runId, counts: prior.counts,
+        ...(prior.evidence ? { evidence: prior.evidence } : {}), durationMs: 0 };
     if (reachedDeadline() || executed >= (budget?.steps ?? Infinity))
       return { ...common, status: step.s6Optional ? 'not-required' : 'budget-exceeded', reason: 'Исчерпан бюджет штатного S6', durationMs: 0 };
     executed++;
@@ -268,6 +273,11 @@ export async function runPlan(plan, { root, e2eRoot, stateDir, jobs = 2,
   }
   report.results = plan.steps.map(s => results.get(s.id));
   report.status = classifyRun(report.results);
+  if (roots.e2e && plan.steps.some(step => step.cwd === 'e2e')) {
+    // Read once at the end: a reused result may be older than an acceptance.
+    try { report.evidenceAccepted = acceptedFrames(readJson(join(roots.e2e, 'evidence/accepted/index.json'))); }
+    catch { report.evidenceAccepted = null; }
+  }
   if (budget) {
     const realFailure = report.results.some(step => !step.diagnostic && ['failed', 'error', 'timed-out', 'unavailable', 'invalidated'].includes(step.status));
     if (!realFailure && !externalSignal?.aborted && report.results.some(step => !step.diagnostic && step.status === 'budget-exceeded'))

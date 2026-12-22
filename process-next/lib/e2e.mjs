@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { BETA_E2E, selectExact } from '../catalog/selections.mjs';
 import { CONVERTER_CASES } from '../converters/cases.mjs';
 import { prepareConverterSuite } from '../converters/prepare.mjs';
+import { incompleteEvidence, readEvidenceDiff } from './evidence.mjs';
 
 const SUITES = {
   journeys: { projects: ['admin', 'viewer', 'mobile'], variant: 'house' },
@@ -188,6 +189,17 @@ function selectedConfig(selected, baseConfig = './playwright.config.mjs') {
   return `import original from '${baseConfig}';\nconst selected = ${JSON.stringify(groups)};\nconst setups = new Set(${JSON.stringify(setups)});\nconst escape = ${literal.toString()};\nexport default { ...original, retries: 0, workers: 1, fullyParallel: false,\n projects: original.projects.filter(p => setups.has(p.name) || selected[p.name]).map(p => ({ ...p, retries: 0,\n ...(selected[p.name] ? { testMatch: selected[p.name].map(t => new RegExp(escape(t.file) + '$')), grep: new RegExp('(?:^| )(' + selected[p.name].map(t => escape(t.title)).join('|') + ')$') } : {}),\n dependencies: (p.dependencies || []).filter(n => setups.has(n) || selected[n]) })) };\n`;
 }
 
+async function compareEvidence({ call, opts, artifacts, reportFile }) {
+  const out = path.join(artifacts, 'evidence-diff'), diffFile = path.join(out, 'diff.json');
+  try {
+    if (!existsSync(path.join(opts.source, 'evidence/accepted/index.json'))) return incompleteEvidence('в houseplan-e2e нет индекса принятых кадров');
+    const run = await call(['node', 'scripts/evidence-diff.mjs', `--current=${path.join(artifacts, 'evidence')}`,
+      `--accepted=${path.join(opts.source, 'evidence/accepted')}`, `--results=${reportFile}`, `--out=${out}`], {}, true);
+    if (run.code !== 0 || !existsSync(diffFile)) return incompleteEvidence('сравнение кадров завершилось ошибкой');
+    return readEvidenceDiff(json(diffFile));
+  } catch { return incompleteEvidence('сравнение кадров завершилось ошибкой'); }
+}
+
 /** Actual execution is opt-in. No HA_URL input: this owns its generated seed, container and copied checkout. */
 export async function runE2E(options, { execute = executeE2ECommand, environment = process.env, signal, onProgress = () => {}, choosePort = reserveLoopbackPort } = {}) {
   const opts = validateOptions(options);
@@ -294,7 +306,10 @@ export async function runE2E(options, { execute = executeE2ECommand, environment
     const execution = await call([...testArgs, '--reporter=list,json', `--output=${path.join(artifacts, 'test-results')}`], { PLAYWRIGHT_JSON_OUTPUT_FILE: reportFile }, true);
     if (!existsSync(reportFile)) throw Error('E2E did not produce a complete test report');
     const actual = listedTests(json(reportFile));
+    // Diagnostic only: neither a difference nor a broken comparison changes the test outcome.
+    const evidence = opts.suite === 'converters' ? null : await compareEvidence({ call, opts, artifacts, reportFile });
     const result = { ...summarizeE2EResults(actual, selected, execution.code), suite: opts.suite, selection: opts.selection,
+      ...(evidence ? { evidence } : {}),
       reportFile, workspace, targetRef: opts.targetRef ?? null, preparedCandidate: !!opts.candidateRoot, haVersion: opts.haVersion };
     save(path.join(artifacts, 'summary.json'), result);
     return result;

@@ -145,3 +145,14 @@ test('a main change observed before publication recomputes neutral status instea
   assert.equal(result.badge.message, 'not tested'); assert.equal(result.mainSha, changed);
   assert.equal(JSON.parse(remote.files()['ci.json']).message, 'not tested'); assert.equal(remote.patches(), 1);
 });
+
+test('the latest comparison is published beside CI status; without one no empty report appears', async t => {
+  const f = fixture(t), remote = publicationApi(f);
+  await publishCiStatus({ api: remote.api, git: f.git, published: f.published });
+  assert.equal(remote.files()['EVIDENCE.md'], undefined);
+  const evidence = { schema: 1, version: 'v2.2.0-beta.6', status: 'complete', incomplete: [],
+    counts: { same: 3, changed: 1, size: 0, new: 0, missing: 0, 'view-only': 0, excluded: 0 },
+    unresolved: [{ frame: 'admin/plan/a.png', status: 'changed', since: 'v2.2.0-beta.5', checked: true }] };
+  await publishCiStatus({ api: remote.api, git: f.git, published: f.published, evidence });
+  assert.match(remote.files()['EVIDENCE.md'], /v2\.2\.0-beta\.6[\s\S]*Не разобрано: \*\*1\*\*[\s\S]*v2\.2\.0-beta\.5/);
+});

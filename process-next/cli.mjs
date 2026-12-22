@@ -17,6 +17,7 @@ import { executeRemoteCommand, readReleaseMetrics } from './remote.mjs';
 import { randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { acceptGolden } from './catalog/golden-accept.mjs';
+import { releaseEvidence, renderEvidence } from './lib/evidence.mjs';
 import { prepareFurnitureCatalogPin, prepareReleaseVersions, prepareReleaseNotes } from './lib/release-preparation.mjs';
 
 export function parseArguments(argv) {
@@ -195,6 +196,8 @@ export async function main(argv = process.argv.slice(2)) {
       process.stdout.write(`\n${report.name}: ${report.status}\n`);
       if(plan.selection)process.stdout.write(selectionText({...plan.selection,reasons:{}},report)+'\n');
       for (const r of report.results) process.stdout.write(`  ${r.status}: ${r.name}${r.diagnostic ? ' [диагностика]' : ''}${r.counts?.tests !== undefined ? ` · ${r.counts.tests} кейсов` : ''}${r.reason || r.error ? ' · ' + (r.reason || r.error) : ''}\n`);
+      const evidence = releaseEvidence(report, { version: report.version });
+      if (evidence) process.stdout.write('\n' + renderEvidence(evidence) + '\n');
       process.stdout.write(`Отчёт: ${report.reportPath}\n`);
     }
     if (o['keep-open'] && process.stdin.isTTY) { const prompt = createInterface({ input: process.stdin, output: process.stdout }); await prompt.question('Готово. Enter — закрыть окно.'); prompt.close(); }

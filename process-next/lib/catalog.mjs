@@ -336,7 +336,7 @@ export async function planProfile({ root, event = 'task', issue, track = 'show',
     for (const item of external.steps) { item.requires.push('release-package'); item.dependencyOutputOnlyRequires = ['release-package']; }
     // The runner hashes these in the main checkout even though cwd is E2E.
     for (const item of external.steps) {
-      item.rootInputs = ['process-next/lib/e2e.mjs', 'process-next/catalog/selections.mjs'];
+      item.rootInputs = ['process-next/lib/e2e.mjs', 'process-next/lib/evidence.mjs', 'process-next/catalog/selections.mjs'];
       if (item.command && !item.id.endsWith('-upgrade') && (!candidateRoot || resolve(candidateRoot) === resolve(root, 'artifacts/process-next/candidate'))) {
         item.reuseReleaseVersion = true;
         item.preparationOnlyRequires = ['release-package'];

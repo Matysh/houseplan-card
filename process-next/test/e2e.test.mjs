@@ -339,3 +339,29 @@ test('an evidence collection exception still removes the already-verified owned 
   await assert.rejects(runE2E(opts, { execute, choosePort: async () => 45678 }), /log transport failed/);
   assert.equal(fake.calls.filter(c => c.command[1] === 'rm').length, 1);
 });
+
+test('frame comparison runs after the scenarios against the source checkout and never changes their outcome', async t => {
+  const outcome = async ({ accepted = true, diff, code = 0, failure = false }) => {
+    const { opts, e2eRoot } = fixture(t), fake = fakeExecutor(opts, { failure }), order = [];
+    if (accepted) put(path.join(e2eRoot, 'evidence/accepted/index.json'), '{"schema":1,"frames":{}}');
+    const execute = async (command, context) => {
+      if (command.includes('--reporter=list,json')) order.push('tests');
+      if (command[1] !== 'scripts/evidence-diff.mjs') return fake.execute(command, context);
+      order.push('diff');
+      assert.ok(command.includes(`--accepted=${path.join(e2eRoot, 'evidence/accepted')}`));
+      assert.ok(command.some(arg => arg.startsWith('--results=')));
+      if (diff) put(path.join(command.find(arg => arg.startsWith('--out=')).slice(6), 'diff.json'), diff);
+      return { code, stdout: '', stderr: '' };
+    };
+    return { ...await runE2E(opts, { execute }), order };
+  };
+  const changed = JSON.stringify({ schema: 2, frames: [{ frame: 'admin/a/b.png', status: 'changed', sha256: 'a'.repeat(64), ratio: 0.5 }] });
+  const open = await outcome({ diff: changed });
+  assert.equal(open.status, 'passed'); assert.deepEqual(open.order, ['tests', 'diff']); assert.equal(open.evidence.unresolved.length, 1);
+  for (const broken of [{ accepted: false }, { code: 1, diff: changed }, {}, { diff: '{broken' }]) {
+    const result = await outcome(broken);
+    assert.equal(result.status, 'passed'); assert.equal(result.evidence.status, 'incomplete');
+  }
+  const failed = await outcome({ diff: changed, failure: true });
+  assert.equal(failed.status, 'failed'); assert.equal(failed.evidence.status, 'complete');
+});
