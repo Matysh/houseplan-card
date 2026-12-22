@@ -14,6 +14,36 @@ import { modelGlbFixture } from '../demo/helpers/model-glb-fixture.mjs';
 import { createRequire } from 'node:module';
 import { mdiPalette } from '@mdi/js';
 
+test('#1919 the default two-floor scene is writable and keeps its physical scale and layout', () => {
+  const { fixture, privateDataset } = resolveOptions();
+  const { config, layout } = JSON.parse(readFileSync(fixture, 'utf8'));
+  assert.equal(privateDataset, false, 'exercise the default launch, not an explicit fixture');
+  assert.deepEqual(config.spaces.map(({ id, title, coordinate_version, cell_cm, view_box }) =>
+    [id, title, coordinate_version, cell_cm, view_box]), [
+    ['lab_ground', 'Ground floor', 1, 1, [0, 0, 5, 5]],
+    ['lab_upper', '2nd floor', 1, 1, [0, 0, 1, 1]],
+  ]);
+  const [ground, upper] = config.spaces;
+  const cm = (renderUnits) => Math.round(renderUnits * 240);
+  for (const [space, wallId, openingId, wallCm, openingCm] of [
+    [ground, 'lab_object_2012', 'lab_object_1962', 135, 80],
+    [upper, 'lab_object_2092', 'lab_object_2064', 120, 160],
+  ]) {
+    const wall = space.wall_segments.find(item => item.id === wallId);
+    assert.equal(cm(Math.hypot(wall.b[0] - wall.a[0], wall.b[1] - wall.a[1])), wallCm);
+    assert.equal(cm(space.openings.find(item => item.id === openingId).length), openingCm);
+  }
+  // Independent landmarks for scaled positions, unscaled positions and the
+  // upper-floor backdrop; metadata-only edits must fail these numbers.
+  const table = ground.decor.find(item => item.id === 'lab_object_1991');
+  assert.deepEqual([cm(table.x), cm(table.y), cm(table.w)], [625, 75, 204]);
+  assert.deepEqual([cm(layout.lab_marker_002.x), cm(layout.lab_marker_002.y)], [320, 830]);
+  assert.equal(layout.lab_marker_002.s, ground.id);
+  const image = upper.decor.find(item => item.id === 'lab_object_2113');
+  assert.deepEqual([cm(image.x), cm(image.y), cm(image.w)], [31, 652, 100]);
+  assert.ok(image.asset_id);
+});
+
 test('#1916 editor audit fixture uses writable coordinates without changing physical dimensions', () => {
   const { config, layout } = JSON.parse(readFileSync(new URL('../demo/ui-lab/fixtures/editor-kit.json', import.meta.url), 'utf8'));
   assert.deepEqual(config.spaces.map(({ id, coordinate_version, cell_cm, view_box }) =>

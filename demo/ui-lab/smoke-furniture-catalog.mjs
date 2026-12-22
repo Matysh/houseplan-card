@@ -2,13 +2,14 @@
 /**
  * #1826: the default two-floor plan draws stock furniture from the recommended
  * catalog package served by UI Lab itself, across floor changes and a reload.
+ * #1919: the same unmodified default launch allows edits on both floors.
  * Prerequisites: npm run build, npm run ui-lab:prepare (HA runtime and catalog).
  */
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { chromium } from 'playwright/test';
+import { chromium, expect } from 'playwright/test';
 import { createLabServer } from './server.mjs';
 
 const { values } = parseArgs({ options: { 'ha-cache': { type: 'string' }, 'furniture-cache': { type: 'string' } } });
@@ -44,9 +45,17 @@ try {
     const path = new URL(response.url()).pathname;
     if (/^\/api\/houseplan\/(?:furniture\/catalog|content\/furniture\/)/.test(path)) models.set(path, response.status());
   });
+  const card = page.locator('houseplan-card');
+  const selectFloor = async floor => {
+    await card.locator(`[data-hp="space-tab"][data-space="${floor.id}"]`).first().click();
+    await page.waitForFunction(id => {
+      const selected = window.__lab?.card;
+      return selected?._space === id && !selected._floorPreparation?.pending && !selected._booting;
+    }, floor.id, { timeout: 60000 });
+  };
   // Every placement is a loaded catalog model; none falls back to simplified geometry.
   const drawn = async (floor, label) => {
-    await page.locator(`houseplan-card [data-hp="space-tab"][data-space="${floor.id}"]`).first().click();
+    await selectFloor(floor);
     await page.waitForFunction(count => {
       const host = window.__lab?.card?._plan3dHost;
       return host?.world && host.viewport.painted && host.world.labModels.group.children.length === count
@@ -71,6 +80,30 @@ try {
   await page.reload();
   await ready();
   await drawn(ground, `${ground.title} after reload`);
+  for (const floor of floors) {
+    await selectFloor(floor);
+    await expect(card.locator('[data-hp="coordinate-update-notice"]')).toHaveCount(0);
+    for (const [mode, kind] of [['plan', 'plan'], ['devices', 'device'], ['decor', 'decor']]) {
+      await card.locator(`[data-hp="mode-tab"][data-mode="${mode}"]`).click({ timeout: 10000 });
+      await expect(card.locator(`[data-hp="toolbar"][data-kind="${kind}"]`)).toBeVisible();
+      await card.locator('[data-hp="editor-close"]').first().click();
+      await expect(card.locator('ha-card[data-hp-mode="view"]')).toBeVisible();
+    }
+    await card.locator(`[data-hp="space-settings"][data-id="${floor.id}"]`).first().click();
+    const dialog = card.locator('hp-dialog[data-kind="space"][settings-layout]');
+    await dialog.locator('#space-title').fill(`${floor.title} edited locally`);
+    await dialog.locator('[data-hp="dialog-confirm"]').click();
+    await expect(dialog).toHaveCount(0);
+  }
+  await page.reload();
+  await ready();
+  for (const floor of floors) {
+    await selectFloor(floor);
+    await expect(card.locator(`[data-hp="space-tab"][data-space="${floor.id}"]`).first())
+      .toContainText(`${floor.title} edited locally`);
+    console.log(`PASS ${floor.title}: all three editors are writable and the local edit survives reload`);
+  }
+  await selectFloor(ground);
   // The 2D plan shows catalog previews; recoloured finishes compose the base, mask and neutral images.
   await page.locator('houseplan-card [data-hp="view-3d"]').click();
   await page.waitForFunction(count => {
