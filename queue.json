@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 50912,
-  "nextTicket": 1167,
+  "revision": 50913,
+  "nextTicket": 1168,
   "nextFence": 1167,
   "tasks": {
     "934": {
@@ -8557,14 +8557,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1915-stair-well-dots",
-      "materialSha": "4491c6674f3845f6e0eba174e665f188bd22bb5e",
+      "materialSha": "b4d5a79cb36ebdb6751f02dc5c394ee05808e565",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1166,
-      "queued": false,
+      "ticket": 1167,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797919244603,
-      "reviewEntry": 2,
+      "readyAt": 1797919370854,
+      "reviewEntry": 3,
       "patchId": "11c64f2dcec981879123fec9e5102036011302ea",
       "changedFiles": [
         "demo/smoke_stair_well_seams.mjs",
@@ -8599,8 +8599,7 @@
         "entry": 2,
         "detail": "Сборка и типы продукта: failed; Подготовка модулей для тестов: failed; Подготовка карточки для браузера: Подготовка не завершена успешно; Критичные данные, сохранение и права: Подготовка не завершена успешно; Открытие сохранённого плана в View: Подготовка не завершена успешно; Поведение: test/config-lifecycle.test.mjs: Подготовка не завершена успешно; Поведение: test/isometric-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/mutation-browser-offload.test.mjs: Подготовка не завершена успешно; Поведение: test/plan-3d-cutaway.test.mjs: Подготовка не завершена успешно; Поведение: test/smoke-exception-guard.test.mjs: Подготовка не завершена успешно; Поведение: test/smoke-harness-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/stairs.test.mjs: Подготовка не завершена успешно; Браузер: stair well seams: Подготовка не завершена успешно",
         "eventId": "finish:530248e1-22ba-4ceb-b20c-f553c71ab970:finish:3:return:return:1915"
-      },
-      "reason": "checks-failed"
+      }
     }
   },
   "ownerDecisions": {},
@@ -9548,7 +9547,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1915
+  ],
   "active": null,
   "events": {
     "finish:4e4a54f9-a5c3-4dd4-8262-9757d8e1c0f5:finish:2:synchronized": {
@@ -9764,6 +9765,29 @@
           "entry": 2,
           "detail": "Сборка и типы продукта: failed; Подготовка модулей для тестов: failed; Подготовка карточки для браузера: Подготовка не завершена успешно; Критичные данные, сохранение и права: Подготовка не завершена успешно; Открытие сохранённого плана в View: Подготовка не завершена успешно; Поведение: test/config-lifecycle.test.mjs: Подготовка не завершена успешно; Поведение: test/isometric-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/mutation-browser-offload.test.mjs: Подготовка не завершена успешно; Поведение: test/plan-3d-cutaway.test.mjs: Подготовка не завершена успешно; Поведение: test/smoke-exception-guard.test.mjs: Подготовка не завершена успешно; Поведение: test/smoke-harness-contract.test.mjs: Подготовка не завершена успешно; Поведение: test/stairs.test.mjs: Подготовка не завершена успешно; Браузер: stair well seams: Подготовка не завершена успешно",
           "eventId": "finish:530248e1-22ba-4ceb-b20c-f553c71ab970:finish:3:return:return:1915"
+        }
+      }
+    },
+    "finish:4062db29-df8b-441f-b6af-84ec6eb533b8": {
+      "digest": "d51ffd315fc1175c24d9190e905752f1dbaea620bad4aa78dcb9001474979bbb",
+      "issue": 1915,
+      "message": {
+        "kind": "queued",
+        "issue": 1915,
+        "at": 1797919370854,
+        "entry": 3,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "b4d5a79cb36ebdb6751f02dc5c394ee05808e565",
+        "evidence": {
+          "id": "20261222T054855403-3f349aa2",
+          "name": "Тесты для задачи #1915 (перед ревью)",
+          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261222T054855403-3f349aa2/report.json",
+          "materialSha": "b5fb03f3b62ff290023dcc09c7a2d98f3b2dfb39",
+          "status": "passed",
+          "finishedAt": "2026-12-22T05:49:59.960Z",
+          "execution": "wsl",
+          "failures": []
         }
       }
     }
