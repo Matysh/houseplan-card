@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50868,
+  "revision": 50869,
   "nextTicket": 1165,
   "nextFence": 1165,
   "tasks": {
@@ -4900,45 +4900,6 @@
         "sourceSha": "2fb3fc05ac51b8498d81c4f3ade734af0031f6c7"
       }
     },
-    "1786": {
-      "issue": 1786,
-      "branch": "codex/1786-pbr",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "4d5bd51147fc528f04a9c2bae41e7fabd4638b00",
-      "mergedSha": "3beee975e8d91ea60d59dbebee8f64ae78319fc6",
-      "mergedAt": 1797197186400,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1786:6:6f25715aa192f79be30af88a6a46aa41dd80f1d0:4d5bd51147fc528f04a9c2bae41e7fabd4638b00",
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": 25,
-          "cycleMilestone": 25
-        },
-        "milestoneTitle": "2.1.3",
-        "commentCurrent": true,
-        "commentDigest": "7da3a1255fedba3351d0",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": 25
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "3beee975e8d91ea60d59dbebee8f64ae78319fc6"
-      }
-    },
     "1787": {
       "issue": 1787,
       "branch": "codex/1787-stairs",
@@ -8589,7 +8550,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "bde46035e8d96e97852642e8824ff8f27b4f31ac"
       }
     },
     "1914": {
