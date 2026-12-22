@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51008,
+  "revision": 51009,
   "nextTicket": 1170,
   "nextFence": 1169,
   "tasks": {
@@ -8564,7 +8564,13 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797924956418,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "4798f2687918cd97864584f899ad1c366a8c6001",
+      "changedFiles": [
+        "demo/ui-lab/editor-kit-audit.mjs",
+        "demo/ui-lab/fixtures/editor-kit.json",
+        "test/ui-lab-server.test.mjs"
+      ]
     },
     "1917": {
       "issue": 1917,
@@ -9535,12 +9541,17 @@
     "token": "1168:finish:e91dfbbe-fbf8-41ee-8d2a-208aba293598:finish:1:admit",
     "fence": 1168,
     "materialSha": "efb279930d7fd76b731524668bcc1db265e66091",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "b4d5a79cb36ebdb6751f02dc5c394ee05808e565",
+    "phase": "testing",
     "admittedAt": 1797924961652,
-    "expiresAt": 1797925261652
+    "expiresAt": 1797925268100,
+    "patchId": "4798f2687918cd97864584f899ad1c366a8c6001"
   },
   "events": {
+    "finish:e91dfbbe-fbf8-41ee-8d2a-208aba293598:finish:2:synchronized": {
+      "digest": "e6c7d7e1703f2757cf58b7e9c59d789206c10d099010a869a79ff3f9d1806950",
+      "issue": 1916
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
