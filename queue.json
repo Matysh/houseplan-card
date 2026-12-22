@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51151,
+  "revision": 51152,
   "nextTicket": 1171,
   "nextFence": 1171,
   "tasks": {
@@ -8597,7 +8597,7 @@
       "ownerDecision": null,
       "ticket": 1170,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797934625860,
       "reviewEntry": 1,
       "patchId": "e4019c9fc97b44cf7b201ad9ba9905a3bea7e55e",
@@ -8614,7 +8614,17 @@
         "src/houseplan-card.ts",
         "src/houseplan-editor-runtime.ts",
         "tools/furniture-catalog/extend.py"
-      ]
+      ],
+      "s6": {
+        "id": "20261222T101034092-519f42b4",
+        "name": "Тесты для задачи #1918 (перед ревью)",
+        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261222T101034092-519f42b4/report.json",
+        "materialSha": "052765167bcdf29fcc97d3c303e12a779da66ff8",
+        "status": "passed",
+        "finishedAt": "2026-12-22T10:17:02.330Z",
+        "execution": "wsl",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -9570,9 +9580,9 @@
     "fence": 1170,
     "materialSha": "052765167bcdf29fcc97d3c303e12a779da66ff8",
     "expectedBase": "7bf83bb81a96a4415b644a590a0eb424708662ec",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797934630766,
-    "expiresAt": 1797934941266,
+    "expiresAt": 1797938246757,
     "patchId": "e4019c9fc97b44cf7b201ad9ba9905a3bea7e55e"
   },
   "events": {
@@ -9638,6 +9648,35 @@
         "layer": "product",
         "materialSha": "052765167bcdf29fcc97d3c303e12a779da66ff8",
         "phase": "sync"
+      }
+    },
+    "finish:5054f2a1-729b-4cac-8351-d07841852236:finish:3:s6-complete": {
+      "digest": "12d2e28878f8a976c8509f76426b0b0c57f8efe0194f9194e7f64aaeb226b5bd",
+      "issue": 1918,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1918,
+        "at": 1797934646757,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "052765167bcdf29fcc97d3c303e12a779da66ff8",
+        "phase": "review",
+        "evidence": {
+          "id": "20261222T101034092-519f42b4",
+          "name": "Тесты для задачи #1918 (перед ревью)",
+          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261222T101034092-519f42b4/report.json",
+          "materialSha": "052765167bcdf29fcc97d3c303e12a779da66ff8",
+          "status": "passed",
+          "finishedAt": "2026-12-22T10:17:02.330Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "- Каталог 2026.12.22.1 добавляет 59 статичных моделей, не редактируя прежние 106 записей и их ассеты. В dev зафиксирован хеш нового пакета; общий latest-material-finishes.json и legacy latest.json прежние, чтобы выпущенные версии не предлагали набор без нужных иконок. Отдельная публикация immutable ZIP/манифеста: https://github.com/Matysh/houseplan-card/commit/ea27804d715191d2c6b27ad3b5e62b5b7bbe1869.\n- В меню — линейные SVG, на плане — цветной WebP. Выбор и удаление новых моделей используют силуэт вместо прямоугольника. В 3D применяется существующий рендерер каталога и штатные слоты отделки. У пяти роботов/баз один белый слот корпуса. Никаких анимаций, свечения, привязок к устройствам или изменения управления.\n- Исходные GLB и specs.json сохранены без переработки; sidecar не читается в runtime и не попадает в пользовательский ZIP. Автор разрешил публичную раздачу. В ZIP сохранена прежняя лицензия и добавлена атрибуция новой партии.\n- Импорт исходного и объединённого ZIP проверен штатным CatalogStore без сети. Браузерная проверка отрисовала все 59 новых GLB в первом полноценном 3D-кадре (без заглушек), проверила цветной 2D и перекраску робота через маску, а также выбор через пустой угол дивана и SVG-плитку моющей станции. Эталоны и релизы House Plan не изменяются.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
