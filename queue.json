@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52290,
+  "revision": 52291,
   "nextTicket": 1200,
   "nextFence": 1200,
   "tasks": {
@@ -1824,7 +1824,7 @@
       "ownerDecision": null,
       "ticket": 1199,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798029627897,
       "reviewEntry": 2,
       "patchId": "0ea7543d76029da8c73756a224379403644ec89e",
@@ -1842,20 +1842,16 @@
         "test/data-hp-contract.test.mjs"
       ],
       "s6": {
-        "id": "20261223T122417251-dd60b363",
-        "requestId": "s6:1922:402b9e496976d7561e1b0a343cd19361",
-        "runId": 51331258290,
-        "materialSha": "05cc4f6e14160221d0d50d9ba5ad9a9e10e5b52c",
+        "id": "20261223T130854015-d9c53254",
+        "requestId": "s6:1922:0910207169e19cfe635c10c4dff40867",
+        "runId": 51339774739,
+        "materialSha": "e308cfdbc6f801ac834f6de27fc5039ae67a1fb2",
         "status": "passed",
-        "finishedAt": "2026-12-23T12:26:48.975Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51331258290",
+        "finishedAt": "2026-12-23T13:10:59.384Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51339774739",
         "execution": "github"
       },
       "reviewRound": 1,
-      "reviewCorrection": {
-        "requestId": "review:1922:1:7ca9218826ce28ed2a406e4f392132293de5f399:4cbb12ec7eeec4fb9cedbf084c642b4e1970f047",
-        "at": 1798029257416
-      },
       "notice": {
         "key": "1:review-findings",
         "reason": "review-findings",
@@ -3490,9 +3486,9 @@
     "fence": 1199,
     "materialSha": "e308cfdbc6f801ac834f6de27fc5039ae67a1fb2",
     "expectedBase": "052a7e90816c2a018d51a1053b12513f8972dbd7",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798031223276,
-    "expiresAt": 1798031782033,
+    "expiresAt": 1798035092664,
     "patchId": "0ea7543d76029da8c73756a224379403644ec89e"
   },
   "events": {
@@ -3832,6 +3828,35 @@
           "execution": "github"
         },
         "delivered": true
+      }
+    },
+    "finish:86516c6a-6c96-4f9c-b623-e1fa032d696a:finish:4:s6-complete": {
+      "digest": "82947e0638447b90f2c70380cc830b65d8b810d2bbfee5260cd6d5c97ac50f6b",
+      "issue": 1922,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1922,
+        "at": 1798031492664,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "e308cfdbc6f801ac834f6de27fc5039ae67a1fb2",
+        "phase": "review",
+        "evidence": {
+          "id": "20261223T130854015-d9c53254",
+          "requestId": "s6:1922:0910207169e19cfe635c10c4dff40867",
+          "runId": 51339774739,
+          "materialSha": "e308cfdbc6f801ac834f6de27fc5039ae67a1fb2",
+          "status": "passed",
+          "finishedAt": "2026-12-23T13:10:59.384Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51339774739",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": true,
+        "reviewChanges": "### Цель и результат\n\nТаблица «объект × действие» с короткими независимыми проверками в настоящем Home Assistant. Сами проверки и таблица лежат в [houseplan-e2e](https://github.com/Matysh/houseplan-e2e/blob/main/tests/actions/README.md): 21 вид объектов на плане и 11 в 3D, 105 проверок. В этом репозитории — выбор: какие файлы таблицы идут в бете, и дополнение DOM-контракта.\n\n### Решение и альтернативы\n\n- `process-next/lib/e2e-actions.mjs`: изменённые с последнего опубликованного тега исходники → области (`domainsOf`) → файлы таблицы (`ACTION_FILES` в `selections.mjs`). Общий или неразобранный исходник запускает все файлы, без изменений продукта шага нет. Если git не может ответить — тоже все.\n- Набор `actions` в `e2e.mjs` берёт файлы целиком, без списка заголовков: список из ста строк в двух репозиториях расходился бы. Для stable остаток считается от того, что есть в компаньоне, поэтому новый файл не потеряется.\n- Отдельный набор, а не добавка к `journeys`: тот уже идёт около 40 минут при пределе шага 45.\n- Контракт: не хватало 18 действий редакторов и вида `model3d`. Добавлены вместе с проверкой, которая сверяет литеральные значения исходников с контрактом. Без вида `model3d` новая таблица не увидела бы пробел.\n\n### Риски и места для внимания\n\n- `EVERYWHERE` и `ELSEWHERE` в `e2e-actions.mjs`: какие области запускают всё, а какие ничего.\n- Большая бета, как beta.5 или beta.6, меняет общий код, и идут все файлы. Выбор экономит время на небольших бетах.\n- `changedSinceRelease` исключает тег собственной версии, чтобы повтор после публикации не сравнивал выпуск с самим собой.\n- Кадры 3D показываются, но не сравниваются, как и раньше.\n\n### Проверки и ограничения\n\n- Модульные проверки `process-next` и контракта зелёные; набор пройден локально на 2.2.0-beta.6: 105 из 105.\n- Прогон компаньона в CI: https://github.com/Matysh/houseplan-e2e/actions/runs/51320163940 — все четыре набора зелёные, `actions` 20 минут без повторов. Слито в houseplan-e2e#230.\n- Найдено: при объединении комнат с дверью в общей стене дверь остаётся висеть без стены и видна в просмотре. В таблице это открытый вопрос, здесь не исправляется.\n- Не проверялся сам выпуск беты с новым шагом: он впервые пойдёт в следующей бете.\n\n### Исправления по предыдущему ревью\n\n- **Выбор по областям не срабатывал на кандидате выпуска.** Подтверждено: `prepareReleaseVersions` меняет версию в трёх общих исходниках. Теперь файл, который отличается от прошлого тега только номером версии, изменением не считается (`onlyVersionDiffers` рядом со списком этих файлов). Тест создаёт репозиторий, готовит кандидата настоящей `prepareReleaseVersions` и проверяет: одна версия — ничего, версия и лестница — `stairs` и `view-3d`, повтор после публикации — то же, правка рядом с версией — всё.\n- **Общие модули, отнесённые только к геометрии.** Координаты, сетка, выравнивание, холст и единицы (`MEASURES`) запускают все файлы.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
