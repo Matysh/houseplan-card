@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51899,
+  "revision": 51900,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -317,42 +317,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "a2ab12d74261ff9b337332ff4e872483c668eb86"
-      }
-    },
-    "1312": {
-      "issue": 1312,
-      "branch": "codex/issue-1312-glow-floor-smoke",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "dc2b12dd9231abb9b6aa037d6ea69314a804a756",
-      "mergedSha": "f019def1923379ee8333669eff389f59b92375da",
-      "mergedAt": 1793883103499,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "classificationAt": "cdf6c1f3ba19f706b241a4cead87fbb5f6e2818a",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "f019def1923379ee8333669eff389f59b92375da"
       }
     },
     "1313": {
