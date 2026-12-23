@@ -48,6 +48,14 @@ const sourceFiles = [
   ['src/houseplan-editor-runtime.ts', /(\bCARD_VERSION\s*=\s*)["'][^"']+["']/],
 ];
 
+/** Is the version number all that differs between two texts of a file? Only
+ * files whose version a release rewrites can answer yes. */
+export function onlyVersionDiffers(path, before, after) {
+  const pattern = sourceFiles.find(([file]) => file === path)?.[1];
+  const bare = text => text.replace(/\r\n/g, '\n').replace(pattern, '$1');
+  return !!pattern && pattern.test(before) && bare(before) === bare(after);
+}
+
 /** Explicit author preparation before committing/testing a release; no Git, tests or publication. */
 export function prepareReleaseVersions({ root, version, write = false }) {
   if (!versionPattern.test(version ?? '')) throw Error('A release version X.Y.Z[-beta.N] is required');

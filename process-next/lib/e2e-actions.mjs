@@ -3,6 +3,7 @@
 // release. The nightly and stable run all of them.
 import { execFileSync } from 'node:child_process';
 import { ACTION_FILES } from '../catalog/selections.mjs';
+import { onlyVersionDiffers } from './release-preparation.mjs';
 import { domainsOf } from './task-selection.mjs';
 
 const ALL = Object.freeze(ACTION_FILES.map(row => row.file));
@@ -14,6 +15,8 @@ const product = path => /^src\/|^assets\/|^custom_components\/houseplan\//.test(
 const ELSEWHERE = ['climate', 'summary', 'vacuum', 'zigbee', 'radar', 'pdf', 'i18n'];
 /** Areas every object goes through, whatever else a path belongs to. */
 const EVERYWHERE = ['shared', 'storage', 'history', 'runtime'];
+/** Counted as geometry, but every object is measured and placed with them. */
+const MEASURES = /(?:coordinate|canvas|grid|align|snap|units?)[a-z-]*\.(?:ts|py)$/;
 
 /**
  * Files for a list of changed paths. A path of one kind of object adds that
@@ -26,18 +29,24 @@ export function actionFilesFor(changedFiles) {
     const domains = domainsOf(path);
     const own = ACTION_FILES.filter(row => row.domains.some(domain => domains.includes(domain))).map(row => row.file);
     const known = own.length || domains.some(domain => ELSEWHERE.includes(domain));
-    for (const file of !known || domains.some(domain => EVERYWHERE.includes(domain)) ? ALL : own) chosen.add(file);
+    for (const file of !known || MEASURES.test(path) || domains.some(domain => EVERYWHERE.includes(domain)) ? ALL : own) chosen.add(file);
   }
   return ALL.filter(file => chosen.has(file));
 }
 
-/** Paths changed since the last published release that HEAD contains; null when git cannot tell. */
+/**
+ * Paths changed since the last published release that HEAD contains; null when
+ * git cannot tell. A release candidate rewrites its version in three sources
+ * that every object depends on: a file with no other change is not a change.
+ */
 export function changedSinceRelease(root, version) {
   const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
   try {
     const own = version ? [`--exclude=v${version.replace(/^v/, '')}`] : [];
     const tag = git('describe', '--tags', '--abbrev=0', '--match=v[0-9]*', ...own, 'HEAD').trim();
-    return { tag, files: git('diff', '--name-only', '--no-renames', '-z', tag, 'HEAD').split('\0').filter(Boolean) };
+    const paths = git('diff', '--name-only', '--no-renames', '-z', tag, 'HEAD').split('\0').filter(Boolean);
+    const text = (ref, path) => { try { return git('show', `${ref}:${path}`); } catch { return ''; } };
+    return { tag, files: paths.filter(path => !product(path) || !onlyVersionDiffers(path, text(tag, path), text('HEAD', path))) };
   } catch { return null; }
 }
 

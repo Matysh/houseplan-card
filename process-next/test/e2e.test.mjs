@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, existsSync, symlinkSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ACTION_FILES, BETA_E2E } from '../catalog/selections.mjs';
+import { prepareReleaseVersions } from '../lib/release-preparation.mjs';
 import { actionFilesFor, betaActionFiles } from '../lib/e2e-actions.mjs';
 import { CONVERTER_CASES } from '../converters/cases.mjs';
 import { chooseE2ETests, listedTests, makeE2ESteps, reserveLoopbackPort, runE2E, summarizeE2EResults, testListText, verifyE2ESelection } from '../lib/e2e.mjs';
@@ -396,6 +398,7 @@ test('#1922 changed paths choose action files: own area, shared code, other page
   assert.deepEqual(pick('src/decor-image-editor.ts'), ['decor', 'view-3d'], 'the editor of one kind of object');
   assert.deepEqual(pick('src/plan-3d-world.ts'), ['view-3d']);
   assert.deepEqual(pick('src/types.ts'), all);
+  assert.deepEqual(pick('src/physical-coordinates.ts'), all, 'every object is measured with it');
   assert.deepEqual(pick('custom_components/houseplan/store.py'), all);
   assert.deepEqual(pick('src/no-such-area-xyz.ts'), all, 'an unknown path is never silently left out');
   assert.deepEqual(pick('src/hp-zigbee-topology-overlay.ts', 'src/i18n/en.json'), []);
@@ -410,6 +413,28 @@ test('#1922 the action step names its files and disappears from a beta without t
   assert.match(step(files)('beta').name, /stairs, view-3d/);
   assert.equal(step([])('beta'), undefined);
   assert.ok(step([])('remainder').command, 'stable still runs everything');
+});
+
+test('#1922 a release candidate: its version number chooses nothing, the change beside it does', t => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'hp-candidate-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: root, stdio: 'ignore' });
+  const commit = message => { git('add', '-A'); git('commit', '-qm', message); };
+  const json = version => JSON.stringify({ version, packages: { '': { version } } }, null, 2) + '\n';
+  for (const file of ['package.json', 'package-lock.json', 'custom_components/houseplan/manifest.json']) put(path.join(root, file), json('9.0.0-beta.1'));
+  put(path.join(root, 'custom_components/houseplan/const.py'), "VERSION = '9.0.0-beta.1'\nLIMIT = 5\n");
+  for (const file of ['src/houseplan-card.ts', 'src/houseplan-editor-runtime.ts']) put(path.join(root, file), "const CARD_VERSION = '9.0.0-beta.1';\nconst a = 1;\n");
+  put(path.join(root, 'src/stairs-box.ts'), 'export const steps = 1;\n');
+  git('init', '-q'); commit('beta.1'); git('tag', 'v9.0.0-beta.1');
+  // the real preparation of a release, so that a source it starts to rewrite is noticed here
+  prepareReleaseVersions({ root, version: '9.0.0-beta.2', write: true }); commit('candidate');
+  assert.deepEqual(betaActionFiles(root, '9.0.0-beta.2'), []);
+  put(path.join(root, 'src/stairs-box.ts'), 'export const steps = 2;\n'); commit('stairs');
+  assert.deepEqual(betaActionFiles(root, '9.0.0-beta.2'), [actionFile('stairs'), actionFile('view-3d')]);
+  git('tag', 'v9.0.0-beta.2'); // published, and the set is run again
+  assert.deepEqual(betaActionFiles(root, '9.0.0-beta.2'), [actionFile('stairs'), actionFile('view-3d')]);
+  put(path.join(root, 'src/houseplan-card.ts'), "const CARD_VERSION = '9.0.0-beta.3';\nconst a = 2;\n"); commit('card');
+  assert.equal(betaActionFiles(root, '9.0.0-beta.3').length, ACTION_FILES.length, 'a real change beside the version counts');
 });
 
 test('#1922 without a readable history a beta runs every action file', () => {
