@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52771,
-  "nextTicket": 1227,
+  "revision": 52772,
+  "nextTicket": 1228,
   "nextFence": 1227,
   "tasks": {
     "1210": {
@@ -2428,6 +2428,20 @@
         "status": "published",
         "sourceSha": "5058078c24878bd3fcbb601a7b608eb894160270"
       }
+    },
+    "1964": {
+      "issue": 1964,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1964-cold-stage-camera",
+      "materialSha": "8e5d0e669152297efa8a58157f9924e3cd9a5bdd",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1227,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798060383759,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -3375,7 +3389,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1964
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3405,6 +3421,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:cc61f6bc-44f8-44bd-8bcd-f8ef7745e4f1": {
+      "digest": "470008683dcbbbe7a1292ea07f2a939568e9b6cb05bfc678968bca133ffc5f31",
+      "issue": 1964,
+      "message": {
+        "kind": "queued",
+        "issue": 1964,
+        "at": 1798060383759,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "8e5d0e669152297efa8a58157f9924e3cd9a5bdd"
       }
     }
   },
