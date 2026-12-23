@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52715,
+  "revision": 52716,
   "nextTicket": 1224,
   "nextFence": 1224,
   "tasks": {
@@ -2523,6 +2523,13 @@
         "finishedAt": "2026-12-23T18:53:36.564Z",
         "execution": "wsl",
         "failures": []
+      },
+      "reviewRound": 1,
+      "reviewRequest": "review:1961:1:9af610c56f23173275d63356aa87ea9dad031e8a:c8f0a55360abaa485d3e98a8bb33b50e7177e392",
+      "reviewMaterial": {
+        "materialSha": "5058078c24878bd3fcbb601a7b608eb894160270",
+        "expectedBase": "c8f0a55360abaa485d3e98a8bb33b50e7177e392",
+        "patchId": "9af610c56f23173275d63356aa87ea9dad031e8a"
       }
     }
   },
@@ -3469,6 +3476,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "code:1961:review:1961:1:9af610c56f23173275d63356aa87ea9dad031e8a:c8f0a55360abaa485d3e98a8bb33b50e7177e392": {
+      "issue": 1961,
+      "kind": "code",
+      "requestId": "review:1961:1:9af610c56f23173275d63356aa87ea9dad031e8a:c8f0a55360abaa485d3e98a8bb33b50e7177e392",
+      "materialSha": "5058078c24878bd3fcbb601a7b608eb894160270",
+      "expectedBase": "c8f0a55360abaa485d3e98a8bb33b50e7177e392",
+      "patchId": "9af610c56f23173275d63356aa87ea9dad031e8a",
+      "status": "pending",
+      "presentation": {
+        "round": 1,
+        "occurredAt": "2026-12-23T18:53:49.339Z"
+      }
     }
   },
   "waiting": [],
@@ -3482,7 +3502,8 @@
     "phase": "review",
     "admittedAt": 1798051856829,
     "expiresAt": 1798055625278,
-    "patchId": "9af610c56f23173275d63356aa87ea9dad031e8a"
+    "patchId": "9af610c56f23173275d63356aa87ea9dad031e8a",
+    "reviewRequest": "review:1961:1:9af610c56f23173275d63356aa87ea9dad031e8a:c8f0a55360abaa485d3e98a8bb33b50e7177e392"
   },
   "events": {
     "finish:ba86154c-c4cb-435a-aa57-aa083fb9d22f": {
@@ -3563,6 +3584,10 @@
     },
     "finish:79f8d7c7-622d-44fe-a49b-7c8bd4c05d5d": {
       "digest": "2ea1aa0da1c24db02298bffe271f51a7a52e6cd6da0c29ac06df028faf1ffeef",
+      "issue": 1961
+    },
+    "finish:751aa570-56ec-47b3-a55b-8c7771fc80ff:finish:4:review-requested": {
+      "digest": "7c3818457861783102f356318e049cdbb49c58e54ed0a312d287b759acf5b3d1",
       "issue": 1961
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
