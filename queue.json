@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51744,
+  "revision": 51745,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -8731,6 +8731,13 @@
         "finishedAt": "2026-12-23T07:58:05.392Z",
         "execution": "wsl",
         "failures": []
+      },
+      "reviewRound": 1,
+      "reviewRequest": "review:1927:1:b22172a13ae754c93488c35b5ce3a12a68c889bc:a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
+      "reviewMaterial": {
+        "materialSha": "b43039b559556f21325ae0ad14b4317bb60b1054",
+        "expectedBase": "a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
+        "patchId": "b22172a13ae754c93488c35b5ce3a12a68c889bc"
       }
     }
   },
@@ -9677,6 +9684,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "code:1927:review:1927:1:b22172a13ae754c93488c35b5ce3a12a68c889bc:a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398": {
+      "issue": 1927,
+      "kind": "code",
+      "requestId": "review:1927:1:b22172a13ae754c93488c35b5ce3a12a68c889bc:a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
+      "materialSha": "b43039b559556f21325ae0ad14b4317bb60b1054",
+      "expectedBase": "a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
+      "patchId": "b22172a13ae754c93488c35b5ce3a12a68c889bc",
+      "status": "pending",
+      "presentation": {
+        "round": 1,
+        "occurredAt": "2026-12-23T07:58:39.111Z"
+      }
     }
   },
   "waiting": [],
@@ -9690,7 +9710,8 @@
     "phase": "review",
     "admittedAt": 1798012618502,
     "expiresAt": 1798016309647,
-    "patchId": "b22172a13ae754c93488c35b5ce3a12a68c889bc"
+    "patchId": "b22172a13ae754c93488c35b5ce3a12a68c889bc",
+    "reviewRequest": "review:1927:1:b22172a13ae754c93488c35b5ce3a12a68c889bc:a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398"
   },
   "events": {
     "github:51280984290:1:completions:message:82a1013c3e2a249c817ec222e5f5c12112227fb74987d68e391bd80f6f9d37d9": {
@@ -9711,6 +9732,10 @@
     },
     "finish:7eb65409-cc61-404d-96e3-f5d4a77942b9:finish:2:s6-label": {
       "digest": "17048f734c9d7cd74f1b344e71731eac561807289f3fdd0b196209e339d1ed26",
+      "issue": 1927
+    },
+    "finish:7eb65409-cc61-404d-96e3-f5d4a77942b9:finish:3:review-requested": {
+      "digest": "9f80f30bc02771fc40babfb428a6e1116d4010f889453873a05a7dac4731601d",
       "issue": 1927
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
