@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52111,
+  "revision": 52112,
   "nextTicket": 1193,
   "nextFence": 1191,
   "tasks": {
@@ -2496,7 +2496,7 @@
       "ownerDecision": null,
       "ticket": 1190,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798025759026,
       "reviewEntry": 1,
       "patchId": "a7170266bfb826a507177bd835f066e8d0a11f27",
@@ -2506,7 +2506,17 @@
         "docs/CHANGELOG.ru.md",
         "docs/release-ledger/v2.1.3/1937.json",
         "src/houseplan-editor-runtime.ts"
-      ]
+      ],
+      "s6": {
+        "id": "20261223T114737814-a7653277",
+        "name": "Тесты для задачи #1937 (перед ревью)",
+        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T114737814-a7653277/report.json",
+        "materialSha": "c68d408f6c7084b6114d72cf6f6fc033d1063ba1",
+        "status": "passed",
+        "finishedAt": "2026-12-23T11:50:30.562Z",
+        "execution": "wsl",
+        "failures": []
+      }
     },
     "1938": {
       "issue": 1938,
@@ -3493,9 +3503,9 @@
     "fence": 1190,
     "materialSha": "c68d408f6c7084b6114d72cf6f6fc033d1063ba1",
     "expectedBase": "ad4947c10ed2ce544dae1df32f088809573e86e1",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798026429407,
-    "expiresAt": 1798026891300,
+    "expiresAt": 1798030231565,
     "patchId": "a7170266bfb826a507177bd835f066e8d0a11f27"
   },
   "events": {
@@ -3808,6 +3818,35 @@
         "track": "show",
         "layer": "product",
         "materialSha": "059f7b47b280dd291a78ce0759cc36e10c35d228"
+      }
+    },
+    "finish:7a9c1350-3e62-44d1-b039-a36a7b2ac67a:finish:2:s6-complete": {
+      "digest": "9a8046e39efd83eef155d109f017bc384a3923cc88256bdabea1257dd651e1ed",
+      "issue": 1937,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1937,
+        "at": 1798026631565,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "c68d408f6c7084b6114d72cf6f6fc033d1063ba1",
+        "phase": "review",
+        "evidence": {
+          "id": "20261223T114737814-a7653277",
+          "name": "Тесты для задачи #1937 (перед ревью)",
+          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T114737814-a7653277/report.json",
+          "materialSha": "c68d408f6c7084b6114d72cf6f6fc033d1063ba1",
+          "status": "passed",
+          "finishedAt": "2026-12-23T11:50:30.562Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "При активном ручном совмещении `_renderEditorSecondary` скрывает вторичную панель контекстных действий. Выделение и отдельная панель калибровки остаются в своём прежнем состоянии. После Cancel возвращаются действия того же устройства; тест проверяет его id.\n\nЛокально: `npm run bundle:sync` и `node demo/smoke_vacuum_ecovacs.mjs` — OK. Сценарий использует реальные Rotate, Mirror и Cancel и сохраняет проверки отказа, повторной попытки и устаревшей карты. Пиксельный свидетель сравнивает один кадр с тем же кадром, где прозрачным сделан только растр карты: 74 955 синих пикселей от карты, 0 для прозрачного контрольного PNG, исходный порог 1000 сохранён. Источники света и геометрия калибровки не менялись.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
