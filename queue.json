@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51876,
+  "revision": 51877,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -2220,39 +2220,6 @@
         "sourceSha": "2fb3fc05ac51b8498d81c4f3ade734af0031f6c7"
       }
     },
-    "1821": {
-      "issue": 1821,
-      "branch": "codex/1821-radius-help",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "961a270e2d53fd5c7461e46b891a8747102263ca",
-      "mergedSha": "526aed360ac9593a88f0da39baa93b136687f946",
-      "mergedAt": 1797399866023,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "526aed360ac9593a88f0da39baa93b136687f946"
-      }
-    },
     "1822": {
       "issue": 1822,
       "branch": "codex/1822-hover-accent",
@@ -2333,20 +2300,17 @@
       "removedToRelease": false,
       "completion": {
         "labels": true,
-        "milestone": false,
+        "milestone": "not-required",
         "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
+        "status": "complete",
+        "errors": {},
         "labelsFrom": "S6-in-progress",
         "removedToRelease": false,
-        "classificationAt": "5d933d504e9926092797d51799351196a6ad5276",
         "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
+        "commentDigest": "34c7bc28ce5c545336ab",
         "commentFacts": {
           "labels": true,
-          "milestone": false,
+          "milestone": "not-required",
           "target": null
         }
       },
