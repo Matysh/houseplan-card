@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52660,
+  "revision": 52661,
   "nextTicket": 1220,
   "nextFence": 1220,
   "tasks": {
@@ -2375,7 +2375,17 @@
         "docs/release-ledger/v2.1.3/1955.json",
         "src/houseplan-card.ts",
         "src/houseplan-editor-runtime.ts"
-      ]
+      ],
+      "reason": "Hosted S6 wait interrupted; its existing run remains discoverable",
+      "notice": {
+        "key": "1:Hosted S6 wait interrupted; its existing run remains discoverable",
+        "reason": "Hosted S6 wait interrupted; its existing run remains discoverable",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1798050710760,
+        "entry": 1,
+        "eventId": "finish:456c752d-d608-4a26-b57a-ad251d2956b4:finish:3:return:return:1955"
+      }
     },
     "1956": {
       "issue": 1956,
@@ -3429,18 +3439,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1955,
-    "worker": "finish",
-    "token": "1219:finish:456c752d-d608-4a26-b57a-ad251d2956b4:finish:1:admit",
-    "fence": 1219,
-    "materialSha": "0c658a70f6847b9872e774b89ac91afbf3514ce7",
-    "expectedBase": "c7374295281db9b14415846733939a0945882677",
-    "phase": "testing",
-    "admittedAt": 1798050649533,
-    "expiresAt": 1798051006741,
-    "patchId": "eb0f1a1ea48784a1c2a7ae79bd079885b383464d"
-  },
+  "active": null,
   "events": {
     "finish:ba86154c-c4cb-435a-aa57-aa083fb9d22f": {
       "digest": "2c4f8bd8ef35c950c20c944ab4cad2848518582606a442a0ec823f80ac282437",
@@ -3476,6 +3475,10 @@
     },
     "finish:d956ba04-d4ef-46f4-ba32-c5e12128d56d": {
       "digest": "d8ed395ff75c2c9e2d184d8e7e22ff5f98e36b8d8b526fb5bfe9fbed92916d0a",
+      "issue": 1955
+    },
+    "finish:456c752d-d608-4a26-b57a-ad251d2956b4:finish:3:return": {
+      "digest": "799cd91a854fae89abbca0310d2b39f8ec98ced56432e3f9e509f75271bd39d2",
       "issue": 1955
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3583,6 +3586,25 @@
         "materialSha": "0c658a70f6847b9872e774b89ac91afbf3514ce7",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:456c752d-d608-4a26-b57a-ad251d2956b4:finish:3:return:return:1955": {
+      "digest": "799cd91a854fae89abbca0310d2b39f8ec98ced56432e3f9e509f75271bd39d2",
+      "issue": 1955,
+      "message": {
+        "kind": "return",
+        "issue": 1955,
+        "at": 1798050710760,
+        "entry": 1,
+        "notice": {
+          "key": "1:Hosted S6 wait interrupted; its existing run remains discoverable",
+          "reason": "Hosted S6 wait interrupted; its existing run remains discoverable",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1798050710760,
+          "entry": 1,
+          "eventId": "finish:456c752d-d608-4a26-b57a-ad251d2956b4:finish:3:return:return:1955"
+        }
       }
     }
   },
