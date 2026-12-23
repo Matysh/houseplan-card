@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore the Houseplan tooltip on the drawing color swatch in the background editor. [#1940](https://github.com/Matysh/houseplan-card/issues/1940)
+
 - Keep manual vacuum-map calibration controls clear of the selected device's toolbar. [#1937](https://github.com/Matysh/houseplan-card/issues/1937)
 - Keep unfinished color input when Properties switches to the compact panel. [#1939](https://github.com/Matysh/houseplan-card/issues/1939)
 

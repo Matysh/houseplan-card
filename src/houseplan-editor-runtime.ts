@@ -6012,7 +6012,7 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
       }),
       content: html`
         ${draws ? html`
-          <hp-color-opacity class="decor-default-color" data-hp="field" data-field="decor-color" .label=${this.host._t('decor.color')} .color=${this.host._decorStyle.color}
+          <hp-color-opacity class="decor-default-color" data-hp="field" data-field="decor-color" chrome-tooltip .label=${this.host._t('decor.color')} .color=${this.host._decorStyle.color}
             .opacity=${this.host._decorStyle.opacity} .opacityLabel=${this.host._t('space.opacity')}
             .pickerLabels=${this.host._colorPickerLabels}
             @hp-color-opacity-change=${(e: CustomEvent<{ color: string; opacity: number }>) =>

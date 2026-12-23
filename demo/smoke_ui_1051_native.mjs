@@ -34,13 +34,19 @@ try {
   await page.mouse.click(sofaPoint.x,sofaPoint.y);await settle();
   const tray=card.locator('.editor-secondary[data-layout=actions]');await tray.waitFor();
   await tray.evaluate(el=>Promise.allSettled(el.getAnimations({subtree:true}).map(animation=>animation.finished)));
-  out.tray_order=JSON.stringify(await tray.locator('button').evaluateAll(els=>els.map(el=>el.dataset.action)))===JSON.stringify(['decor-front','decor-back','decor-properties','decor-delete']);
-  out.tray_geometry=await tray.evaluate(el=>{const s=getComputedStyle(el),head=getComputedStyle(el.querySelector('.editor-context-label')),buttons=[...el.querySelectorAll('button')];
-    return Math.round(el.getBoundingClientRect().width)===352&&s.padding==='16px'&&s.gap==='12px'
-      &&head.fontSize==='16px'&&head.lineHeight==='24px'&&head.fontWeight==='600'&&buttons.every(button=>Math.round(button.getBoundingClientRect().height)===44);
+  out.tray_order=JSON.stringify(await tray.locator('.decor-quick button').evaluateAll(els=>els.map(el=>el.dataset.action)))===JSON.stringify(['decor-properties','decor-copy','decor-front','decor-back','decor-delete']);
+  out.tray_geometry=await tray.evaluate(el=>{
+    const style=getComputedStyle(el),r=el.getBoundingClientRect(),quick=el.querySelector('.decor-quick');
+    const buttons=[...quick.querySelectorAll('button')];
+    return style.padding==='7px'&&getComputedStyle(quick).gap==='6px'
+      &&r.width<=642&&r.left>=0&&r.right<=innerWidth
+      &&buttons.every(button=>{const b=button.getBoundingClientRect();return b.height>=36&&b.left>=r.left&&b.right<=r.right;});
   });
   await tray.screenshot({path:'artifacts/browser-selected/ui-1051-native/tray.png'});
-  await tray.locator('[data-action=decor-properties]').click();
+  // Quick Properties now opens compact Properties. Use the independent
+  // context-menu entry to exercise the still-supported native HA form.
+  await page.mouse.click(sofaPoint.x,sofaPoint.y,{button:'right'});
+  await card.locator('[data-hp=decor-context-menu][data-id=sofa]:not([inert]) [data-action=editor-properties]').click();
   const furniture=card.locator('hp-dialog[data-kind=decor]');await furniture.waitFor();
   out.authentic_ha_shell=await furniture.locator('ha-dialog').count()===1;
   out.furniture_first_frame_kit=await furniture.evaluate(el=>el.hasAttribute('form-shell')&&el.hasAttribute('settings-layout')&&el.hasAttribute('compact')
@@ -72,9 +78,15 @@ try {
   await close(furniture);
   out.furniture_cancel_preserves_plan=await page.evaluate(before=>JSON.stringify(window.__card._serverCfg)===before,before);
   await page.setViewportSize({width:1440,height:1000});await mode('decor');
+  await card.locator('.decorbar [data-editor-group=shapes]').click();
+  await card.locator('[data-hp=tray] [data-tool=line]').click();await settle();
   const swatch=card.locator('.decor-default-color .trigger');
-  await swatch.hover();await page.waitForTimeout(380);
-  out.toolbar_chrome_tooltip=await card.locator('.hp-chrome-tooltip').isVisible()&&await swatch.getAttribute('title')===null;
+  const tooltip=card.locator('.hp-chrome-tooltip');
+  await swatch.hover();await tooltip.waitFor({state:'visible',timeout:5000});
+  const expectedHint=await swatch.getAttribute('data-hp-tooltip');
+  out.toolbar_chrome_tooltip=!!expectedHint
+    &&(await tooltip.innerText()).trim()===expectedHint
+    &&await swatch.getAttribute('title')===null;
   await page.screenshot({path:'artifacts/browser-selected/ui-1051-native/toolbar-tooltip.png'});
   await page.mouse.move(0,0);await mode('view');
   await card.locator('[data-hp=settings]').click();
