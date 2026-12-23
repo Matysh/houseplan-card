@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52552,
-  "nextTicket": 1214,
+  "revision": 52553,
+  "nextTicket": 1215,
   "nextFence": 1214,
   "tasks": {
     "1210": {
@@ -2421,6 +2421,20 @@
         "sourceSha": "401d2e12da31bcbaa6eace35efbf8d5a260e40fd"
       }
     },
+    "1956": {
+      "issue": 1956,
+      "track": "show",
+      "layer": "product",
+      "branch": "issue/1956-flat-after-3d",
+      "materialSha": "83b2aa74a48dcf2a13a840ddf9adc67500ed57a7",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1214,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798047465591,
+      "reviewEntry": 1
+    },
     "1958": {
       "issue": 1958,
       "branch": "issue/1958-release-return-bf4861a2879a",
@@ -3398,7 +3412,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1956
+  ],
   "active": null,
   "events": {
     "release-return-finish:4ab58292-9e0b-4320-88f9-27c14652d3c5:finish:1:automation-pending": {
@@ -3633,6 +3649,19 @@
           "detail": "Resolve docs/CHANGELOG.md against published v2.2.0-beta.7 before returning the release",
           "eventId": "release-return-finish:4ab58292-9e0b-4320-88f9-27c14652d3c5:finish:29:automation-pending:return:1958"
         }
+      }
+    },
+    "finish:cebcc1d2-21b1-4675-a326-9f612223612c": {
+      "digest": "d079fa2b42ee150a6b91e9e3d7a2a8b2974cbb62550499d64bb55727e6d40db3",
+      "issue": 1956,
+      "message": {
+        "kind": "queued",
+        "issue": 1956,
+        "at": 1798047465591,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "83b2aa74a48dcf2a13a840ddf9adc67500ed57a7"
       }
     }
   },
