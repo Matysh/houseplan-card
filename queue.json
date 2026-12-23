@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52516,
+  "revision": 52517,
   "nextTicket": 1214,
   "nextFence": 1214,
   "tasks": {
@@ -329,40 +329,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "e760f083ca7cc01b9bf56a1ae79b4cd2597c01b9"
-      }
-    },
-    "1882": {
-      "issue": 1882,
-      "branch": "codex/1882-physical-golden-probes",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "ccb2edc46afbd25834036ba7ae84ad762ea6db00",
-      "mergedSha": "fb507c6bd8cebc67b576bd192a11846ca42551a3",
-      "mergedAt": 1797783419850,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1882:2:dbf747a90711a61815bc5a63b866d2f1d8458316:ccb2edc46afbd25834036ba7ae84ad762ea6db00",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "fb507c6bd8cebc67b576bd192a11846ca42551a3"
       }
     },
     "1883": {
@@ -2436,10 +2402,20 @@
       "branchDeleted": true,
       "removedToRelease": false,
       "completion": {
-        "status": "pending",
-        "labels": false,
-        "milestone": false,
-        "comment": false
+        "labels": true,
+        "milestone": "not-required",
+        "comment": true,
+        "status": "complete",
+        "errors": {},
+        "labelsFrom": "S6-in-progress",
+        "removedToRelease": false,
+        "commentCurrent": true,
+        "commentDigest": "34c7bc28ce5c545336ab",
+        "commentFacts": {
+          "labels": true,
+          "milestone": "not-required",
+          "target": null
+        }
       },
       "devBuild": {
         "status": "not-required"
