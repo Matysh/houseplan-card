@@ -19,8 +19,20 @@ for (const [motion, center] of [['no-preference', false], ['reduce', false], ['n
       await t.settled();
     };
     const show = async target => {
-      const button = c.renderRoot.querySelector('[data-hp="view-3d"]');
+      const button = c.renderRoot.querySelector('[data-hp="view-3d"]'), source = c._renderProjection;
+      // Until the middle of the fade the outgoing projection is the only one:
+      // asked at the start, where the end is measured, and after every frame.
+      const early = [], prepare = c._modePresenter.prepare;
+      c._modePresenter.prepare = function (...args) { early.push(c._effectiveProjection()); return prepare.apply(this, args); };
       button.click();
+      for (const end = performance.now() + 1500; performance.now() < end && c._renderProjection === source;) {
+        await new Promise(requestAnimationFrame);
+        if (c._modeProjectionSource) early.push(c._renderProjection, c._effectiveProjection());
+      }
+      c._modePresenter.prepare = prepare;
+      const smooth = motion !== 'reduce';
+      rows[`${name}: the outgoing ${source} plan is left alone`] = (rows[`${name}: the outgoing ${source} plan is left alone`] ?? true)
+        && (smooth ? early.length > 2 && early.every(projection => projection === source) : !early.length);
       await wait(() => c._renderProjection === target && !c._modeTransitionBusy && !button.disabled, target);
     };
     // What a person sees: the frame of the content against the painted box.

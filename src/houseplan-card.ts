@@ -4568,8 +4568,10 @@ export class HouseplanCard extends LitElement {
       && !this._modeTransitionBusy && !this._floorSwitch && !this._floorPassive
       && !this._floorPreparation?.pending && !this._spatial.recovering) {
       this._cancelCameraTransition(false);
-      this._modeProjectionFitted = this._cameraFitted();
+      // The source is declared first: whatever reads the projection from here
+      // on, the fit included, must see the one still on the screen.
       this._modeProjectionSource = from;
+      this._modeProjectionFitted = this._cameraFitted();
       const visual = this._currentModeVisual('view');
       if (visual) {
         this._clearRoomFocus(true);
@@ -4582,7 +4584,7 @@ export class HouseplanCard extends LitElement {
         this._modePresenter.prepare(++this._modeTransitionRequest, visual, 'view', 360);
         return;
       }
-      this._modeProjectionSource = null;
+      this._modeProjectionSource = null; this._modeProjectionFitted = false;
       this._isoProjectionSnapshot = null;
     }
     this._convertProjectionView(from, this._effectiveProjection());
