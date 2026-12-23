@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52797,
+  "revision": 52798,
   "nextTicket": 1229,
   "nextFence": 1229,
   "tasks": {
@@ -2454,7 +2454,18 @@
         "src/houseplan-editor-runtime.ts",
         "src/live-viewport.ts",
         "test/canvas-surface-gestures.test.mjs"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1798061126473,
+        "entry": 1,
+        "detail": "Поведение: test/mutation-gate.test.mjs: failed",
+        "eventId": "finish:48c7809e-3b35-47fb-85a2-43975cec7ecd:finish:2:return:return:1963"
+      }
     },
     "1964": {
       "issue": 1964,
@@ -3440,18 +3451,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1963,
-    "worker": "github-coordinator",
-    "token": "1228:github:51440909451:1:tick:2:admit",
-    "fence": 1228,
-    "materialSha": "886214eb6c84a9fe2749a59feef0c4c3857352fa",
-    "expectedBase": "8e5d0e669152297efa8a58157f9924e3cd9a5bdd",
-    "phase": "testing",
-    "admittedAt": 1798060907361,
-    "expiresAt": 1798061410947,
-    "patchId": "028a34f93662612bd5d4751738ddd15c70388297"
-  },
+  "active": null,
   "events": {
     "github:51440909451:1:completions:message:89eabc99f916c870f1d3570af539e8d74ad0a0e37abb55eb093dbb2572d8165f": {
       "digest": "52f12d7216b9fa07303bb6a645a0858c097179c23f89679c711144a502d53f31",
@@ -3475,6 +3475,10 @@
     },
     "finish:377744ea-794f-4b33-b99a-be89412ebe39": {
       "digest": "0ae0442afbf4c84e887945d892374b69a35d69400411d0fa6faa84bcf43d5ee4",
+      "issue": 1963
+    },
+    "finish:48c7809e-3b35-47fb-85a2-43975cec7ecd:finish:2:return": {
+      "digest": "42d67ee58b0dfbdfffd858d7384adf15241fe7f6d84c397ca06d3d8fc62825bd",
       "issue": 1963
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3533,6 +3537,26 @@
         "materialSha": "1e0a8740ba3411fe6bede47c43d906975a237749",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:48c7809e-3b35-47fb-85a2-43975cec7ecd:finish:2:return:return:1963": {
+      "digest": "42d67ee58b0dfbdfffd858d7384adf15241fe7f6d84c397ca06d3d8fc62825bd",
+      "issue": 1963,
+      "message": {
+        "kind": "return",
+        "issue": 1963,
+        "at": 1798061126473,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1798061126473,
+          "entry": 1,
+          "detail": "Поведение: test/mutation-gate.test.mjs: failed",
+          "eventId": "finish:48c7809e-3b35-47fb-85a2-43975cec7ecd:finish:2:return:return:1963"
+        }
       }
     }
   },
