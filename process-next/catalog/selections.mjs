@@ -135,6 +135,10 @@ export const ACTION_FILES = Object.freeze([
   { file: 'tests/actions/camera-view.spec.mjs', domains: ['navigation'] },
   { file: 'tests/actions/camera-editors.spec.mjs', domains: ['navigation'] },
   { file: 'tests/actions/camera-3d.spec.mjs', domains: ['navigation', 'isometry'] },
+  // By touch on a phone (#1954): View in Chromium and WebKit, and the common edits.
+  { file: 'tests/actions/phone-view.spec.mjs', domains: ['navigation', 'isometry', 'devices'] },
+  { file: 'tests/actions/phone-editors.spec.mjs', domains: ['navigation', 'geometry', 'openings', 'decor', 'devices'] },
+  { file: 'tests/actions/phone-webkit.spec.mjs', domains: ['navigation', 'isometry', 'devices'] },
 ]);
 
 /** Reject fuzzy names, duplicate selectors and cross-product file/title matches. */

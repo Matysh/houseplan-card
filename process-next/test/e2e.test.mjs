@@ -395,9 +395,10 @@ test('#1922 changed paths choose action files: own area, shared code, other page
   const pick = (...paths) => actionFilesFor(paths).map(file => file.slice('tests/actions/'.length, -'.spec.mjs'.length));
   const all = ACTION_FILES.map(row => row.file.slice('tests/actions/'.length, -'.spec.mjs'.length));
   assert.deepEqual(pick('src/stairs-box.ts'), ['stairs', 'view-3d']);
-  assert.deepEqual(pick('src/decor-image-editor.ts'), ['decor', 'view-3d'], 'the editor of one kind of object');
-  assert.deepEqual(pick('src/plan-3d-world.ts'), ['view-3d', 'camera-3d']);
-  assert.deepEqual(pick('src/screen-camera.ts'), ['camera-view', 'camera-editors', 'camera-3d']);
+  assert.ok(pick('src/view-hold.ts').includes('phone-view'), 'a gesture of a finger is checked on a phone');
+  assert.deepEqual(pick('src/decor-image-editor.ts'), ['decor', 'view-3d', 'phone-editors'], 'the editor of one kind of object');
+  assert.deepEqual(pick('src/plan-3d-world.ts'), ['view-3d', 'camera-3d', 'phone-view', 'phone-webkit']);
+  assert.deepEqual(pick('src/screen-camera.ts'), ['camera-view', 'camera-editors', 'camera-3d', 'phone-view', 'phone-editors', 'phone-webkit']);
   assert.deepEqual(pick('src/houseplan-editor-runtime.ts'), all, 'an editor drives every object and the camera');
   assert.deepEqual(pick('src/types.ts'), all);
   assert.deepEqual(pick('src/physical-coordinates.ts'), all, 'every object is measured with it');

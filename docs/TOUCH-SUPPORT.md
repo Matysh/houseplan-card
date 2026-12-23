@@ -359,6 +359,14 @@ still protect individual touch workflows that the product intentionally keeps;
 removing such a guarantee requires an explicit scope/documentation change, not
 just deletion of the failing test.
 
+The companion Home Assistant suite does this on an emulated phone, upright and
+on its side, with touches alone (#1954). View, 3D, the header and its dialogs
+are checked as fully supported; taps are also checked in WebKit. In the editors
+it protects the common edits that work today — drawing a room, placing, moving
+and deleting a door, placing and moving furniture, adding and moving a device,
+typing a number in Properties — and the safety floor for pinch and pan. This
+does not extend the best-effort promise to other editor operations.
+
 Stable-release manual coverage must include at least one phone/Companion View
 and one wall-tablet/kiosk View. Editor smoke coverage on touch is scoped to
 safe entry/exit, no accidental mutation during multi-touch, and any separately
