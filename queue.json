@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51924,
+  "revision": 51925,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -977,42 +977,6 @@
         "src/houseplan-editor-runtime.ts"
       ],
       "reason": "owner-stopped"
-    },
-    "1503": {
-      "issue": 1503,
-      "branch": "codex/1503-zigbee-topology-hover",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "2ad43cbdbb12b82bf81df09bd249977f82a31050",
-      "mergedSha": "c4cb576ca6e1e19b6836fb3863657e174d174877",
-      "mergedAt": 1795211363888,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "classificationAt": "cdf6c1f3ba19f706b241a4cead87fbb5f6e2818a",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "c4cb576ca6e1e19b6836fb3863657e174d174877"
-      }
     },
     "1508": {
       "issue": 1508,
