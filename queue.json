@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52818,
+  "revision": 52819,
   "nextTicket": 1232,
   "nextFence": 1231,
   "tasks": {
@@ -2440,11 +2440,12 @@
       "status": "S6-in-progress",
       "readyAt": 1798061510948,
       "reviewEntry": 2,
-      "patchId": "028a34f93662612bd5d4751738ddd15c70388297",
+      "patchId": "3f652a57523bdef2dc47297099d1bef33ac20ed9",
       "changedFiles": [
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md",
         "docs/release-ledger/v2.1.3/1963.json",
+        "scripts/mutation-registry.mjs",
         "src/canvas-surface-gestures.ts",
         "src/editor-quick-actions.ts",
         "src/editor-secondary.styles.ts",
@@ -3457,10 +3458,11 @@
     "token": "1230:finish:4369af34-d300-4a56-9df7-2f1b0e9c4bc2:finish:1:admit",
     "fence": 1230,
     "materialSha": "8337885bd1d0eec7fff617e9d929e1c94c20ba18",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "8e5d0e669152297efa8a58157f9924e3cd9a5bdd",
+    "phase": "testing",
     "admittedAt": 1798061808300,
-    "expiresAt": 1798062108300
+    "expiresAt": 1798062122164,
+    "patchId": "3f652a57523bdef2dc47297099d1bef33ac20ed9"
   },
   "events": {
     "github:51440909451:1:completions:message:89eabc99f916c870f1d3570af539e8d74ad0a0e37abb55eb093dbb2572d8165f": {
@@ -3538,6 +3540,10 @@
     "finish:9834e08f-753d-488e-afb9-97c297be943e:finish:3:return": {
       "digest": "0faa9f0d6346472a14ee97400366ebbacefe08a3284e91496ba44bf92f5902f3",
       "issue": 1962
+    },
+    "finish:12bedca0-f5c0-403f-86e5-14124a26e80d:finish:1:synchronized": {
+      "digest": "06ce8e75c305d724ef68825190ed3b014beafc683630055f812925d96357689b",
+      "issue": 1963
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
