@@ -444,6 +444,7 @@ try {
   const panelElevation = page.locator('[data-hp="properties-panel"] [data-property="furniture_elevation"] input');
   await panelElevation.fill('37.5');
   await panelElevation.press('Enter');
+  await page.locator('[data-hp="properties-panel"] [data-action="properties-save"]').click();
   await page.waitForFunction(() => !window.__card._editorRuntime.properties.fields.draft);
   await expectMountedElevation(37.5);
 
@@ -469,6 +470,7 @@ try {
     assert.equal(await wallHeight.getAttribute('placeholder'), '225');
     await wallHeight.fill(String(height));
     await wallHeight.press('Enter');
+    await page.locator('[data-hp="properties-panel"] [data-action="properties-save"]').click();
     await page.waitForFunction(() => !window.__card._editorRuntime.properties.fields.draft);
     const saved = await savedSpace();
     assert.deepEqual(wall(saved), { ...wall(baseline), height_cm: height });
@@ -481,6 +483,7 @@ try {
     assert.equal(await wallHeight.inputValue(), String(height));
     await wallHeight.fill('');
     await wallHeight.press('Enter');
+    await page.locator('[data-hp="properties-panel"] [data-action="properties-save"]').click();
     await page.waitForFunction(() => !window.__card._editorRuntime.properties.fields.draft);
     assert.deepEqual(wall(await savedSpace()), wall(baseline));
   }

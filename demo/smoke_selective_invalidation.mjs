@@ -183,12 +183,14 @@ try {
   await card.locator('[data-hp="device"][data-id="load-0"]').click();
   const size=panel.locator('[data-property="size"] input');
   await size.fill('110');await size.press('Enter');
+  await panel.locator('[data-action="properties-save"]').click();
   await page.waitForFunction(()=>!window.__card._editorRuntime.properties.fields.draft);await tick();
   assert.equal((await saved()).markers.find(m=>m.id==='load-0').size,1.1,'Properties accepts a new edit after historical refusal');
   results.propertiesAfterRefusal=true;
   const originalMarker=(await saved()).markers.find(m=>m.id==='load-0');
   await page.evaluate(()=>{window.__release1093=null;window.__hold1093=true;window.__reject1093=true;});
   await size.fill('120');await size.press('Enter');
+  await panel.locator('[data-action="properties-save"]').click();
   await page.waitForFunction(()=>typeof window.__release1093==='function'&&window.__card._writesPending>0,null,{timeout:6000});
   const pairedBefore=await page.evaluate(()=>window.__paired1093.length);
   await card.locator('[data-hp="device"][data-id="load-0"]').click({button:'right'});
