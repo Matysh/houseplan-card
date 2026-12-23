@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52216,
-  "nextTicket": 1198,
+  "revision": 52217,
+  "nextTicket": 1199,
   "nextFence": 1196,
   "tasks": {
     "1210": {
@@ -2522,6 +2522,20 @@
       "status": "S6-in-progress",
       "readyAt": 1798029311828,
       "reviewEntry": 1
+    },
+    "1944": {
+      "issue": 1944,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1944-group-style-golden-capture",
+      "materialSha": "0103e6ddb8947087f22d2c5adb7d3f1778c245b6",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1198,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798029446597,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -3471,7 +3485,8 @@
   },
   "waiting": [
     1941,
-    1943
+    1943,
+    1944
   ],
   "active": {
     "issue": 1940,
@@ -3714,6 +3729,19 @@
         "layer": "product",
         "materialSha": "c171f00071a64b20f687293dabcd9960ea473b74",
         "delivered": true
+      }
+    },
+    "finish:5dd4be9c-7793-4e93-832a-99d6f87ce458": {
+      "digest": "361d3113b171597b3a421a99496e06eb45afb826d3c5762fa258ccb86f3e01c2",
+      "issue": 1944,
+      "message": {
+        "kind": "queued",
+        "issue": 1944,
+        "at": 1798029446597,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "0103e6ddb8947087f22d2c5adb7d3f1778c245b6"
       }
     }
   },
