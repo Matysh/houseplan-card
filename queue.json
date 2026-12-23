@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52438,
+  "revision": 52439,
   "nextTicket": 1209,
   "nextFence": 1209,
   "tasks": {
@@ -2423,13 +2423,14 @@
       "status": "S6-in-progress",
       "readyAt": 1798037479917,
       "reviewEntry": 3,
-      "patchId": "e9bc8b8f618f90ec4f3dcf31047058454ddd1e07",
+      "patchId": "fc4c3e415dd6bbd3a7857c22b909fdd71cbde7fc",
       "changedFiles": [
         "demo/smoke_space_delete_with_devices.mjs",
         "demo/smoke_view_floor_fit_1949.mjs",
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md",
         "docs/release-ledger/v2.1.3/1949.json",
+        "docs/testing-notes/mutation-browser-guards.md",
         "scripts/mutation-registry.mjs",
         "src/editors/space-delete.ts",
         "src/houseplan-card.ts",
@@ -3420,10 +3421,11 @@
     "token": "1208:finish:d9611c30-c2d7-4d1c-a000-4398016d046e:finish:1:admit",
     "fence": 1208,
     "materialSha": "cb1a86e526292dfc8a55ad42b2d8cdad37e3ff12",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "ae9225f74b43ebd8f4344b4552d8d347039ed9be",
+    "phase": "testing",
     "admittedAt": 1798037484093,
-    "expiresAt": 1798037784093
+    "expiresAt": 1798037790290,
+    "patchId": "fc4c3e415dd6bbd3a7857c22b909fdd71cbde7fc"
   },
   "events": {
     "finish:92320101-c875-4e36-8899-63106162402b:finish:2:synchronized": {
@@ -3556,6 +3558,10 @@
     },
     "github:51360108758:1:completions:metadata:74924196-d059-4710-a12a-ad26b0e8ee04:task-notice:1949::": {
       "digest": "91e5aa7b22cbcf5d369b64e894620542ed6b07f1d7c2dc05a9665d001a3009d9",
+      "issue": 1949
+    },
+    "finish:d9611c30-c2d7-4d1c-a000-4398016d046e:finish:2:synchronized": {
+      "digest": "510c76e893919d75e4803f0072cd9c40f605aebdfd6b4db62a372bd77ef7f03f",
       "issue": 1949
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
