@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51955,
+  "revision": 51956,
   "nextTicket": 1183,
   "nextFence": 1183,
   "tasks": {
@@ -71,42 +71,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "3e9402596333ea619fffad7d7ec9babe8dd77beb"
-      }
-    },
-    "1341": {
-      "issue": 1341,
-      "branch": "codex/zigbee-lqi-malformed-identifiers",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "b01159e90270a4a454be4d7acbca9d90a51760f7",
-      "mergedSha": "7b3b408a0d796fd126ed8e84bc295183f2de8e15",
-      "mergedAt": 1793989019029,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "classificationAt": "b43039b559556f21325ae0ad14b4317bb60b1054",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "7b3b408a0d796fd126ed8e84bc295183f2de8e15"
       }
     },
     "1344": {
