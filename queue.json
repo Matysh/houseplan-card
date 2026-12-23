@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52416,
+  "revision": 52417,
   "nextTicket": 1207,
   "nextFence": 1207,
   "tasks": {
@@ -2420,7 +2420,7 @@
       "ownerDecision": null,
       "ticket": 1206,
       "queued": false,
-      "status": "S7-code-review",
+      "status": "S6-in-progress",
       "readyAt": 1798035642854,
       "reviewEntry": 1,
       "patchId": "a4151bd75e180a5636615335b8810ffbd3e3c96e",
@@ -2456,6 +2456,26 @@
         "at": 1798036148362,
         "runId": null,
         "runAttempt": null
+      },
+      "reason": "review-findings",
+      "reviewCorrection": {
+        "requestId": "review:1949:1:a4151bd75e180a5636615335b8810ffbd3e3c96e:ae9225f74b43ebd8f4344b4552d8d347039ed9be",
+        "at": 1798036544314
+      },
+      "notice": {
+        "key": "1:review-findings",
+        "reason": "review-findings",
+        "status": "pending",
+        "fromStatus": "S7-code-review",
+        "at": 1798036544314,
+        "entry": 1,
+        "requestId": "review:1949:1:a4151bd75e180a5636615335b8810ffbd3e3c96e:ae9225f74b43ebd8f4344b4552d8d347039ed9be",
+        "reviewReturn": {
+          "token": "1206:finish:92320101-c875-4e36-8899-63106162402b:finish:1:admit",
+          "materialSha": "f14c4e626c39a3d1b28dd7f0d6efe930e1d327de",
+          "runId": 51356302474,
+          "runAttempt": 1
+        }
       }
     }
   },
@@ -3414,23 +3434,12 @@
       "presentation": {
         "round": 1,
         "occurredAt": "2026-12-23T14:28:41.364Z"
-      }
+      },
+      "runId": 51356302474
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1949,
-    "worker": "finish",
-    "token": "1206:finish:92320101-c875-4e36-8899-63106162402b:finish:1:admit",
-    "fence": 1206,
-    "materialSha": "f14c4e626c39a3d1b28dd7f0d6efe930e1d327de",
-    "expectedBase": "ae9225f74b43ebd8f4344b4552d8d347039ed9be",
-    "phase": "review",
-    "admittedAt": 1798035646703,
-    "expiresAt": 1798039713266,
-    "patchId": "a4151bd75e180a5636615335b8810ffbd3e3c96e",
-    "reviewRequest": "review:1949:1:a4151bd75e180a5636615335b8810ffbd3e3c96e:ae9225f74b43ebd8f4344b4552d8d347039ed9be"
-  },
+  "active": null,
   "events": {
     "finish:92320101-c875-4e36-8899-63106162402b:finish:2:synchronized": {
       "digest": "14397cea9f441c9b1aa251ccd70f46047c7c6160964deb9c3b376baf965883ca",
@@ -3494,6 +3503,10 @@
     },
     "github:51356213166:1:completions:message:b1c47bb6dbed131e9c40b99d5559c13626b59ed055a0c478ff93c1f45f5f2c84": {
       "digest": "fd3d28f8a1d062209a807e2c9986925f58f9d7257fb3a026788e080118ff7003",
+      "issue": 1949
+    },
+    "finish:04e0e955-c8fc-43c7-924f-9aab2a8376fc:finish:7:review-return": {
+      "digest": "a9c6a3471fb9047f0cfd181d396ee9e8c0fb1e0b12d01a9b5c820e47756856f9",
       "issue": 1949
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
