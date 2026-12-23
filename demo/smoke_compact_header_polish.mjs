@@ -138,6 +138,18 @@ for(const language of ['en','ru','de','fr']){
  for(const width of [1440,800,390]){await resize(width);const row=await readHeader();assert.equal(row.overflow,false);assert.ok(row.rows<=2);}
 }
 check('longNamesAndFourLocalesStayWithinTwoRows',true);
+// #1957: HA assigns `narrow` and hass separately. With the ordinary docked
+// sidebar the native menu appears only through `narrow`; the first unrelated
+// hass tick after that width change must not retire an already open menu.
+await page.evaluate(()=>{const p=window.__polishPanel;p.narrow=false;p.hass={...p.hass,dockedSidebar:'auto'};});await resize(1440);
+await page.evaluate(()=>{window.__polishPanel.narrow=true;});await resize(390);
+assert.deepEqual((await readHeader()).buttons,['panel-menu','header-actions-trigger']);
+await trigger.click();await menu.waitFor();
+await page.evaluate(()=>{const p=window.__polishPanel;p.hass={...p.hass};});await settle();
+assert.equal(await menu.count(),1,'an unrelated hass tick keeps the open compact menu');
+assert.equal(await trigger.getAttribute('aria-expanded'),'true');
+await page.keyboard.press('Escape');await page.waitForFunction(()=>!window.__card._headerActionsMenu.open);
+check('hassTickAfterNarrowKeepsCompactMenu',true);
 await page.emulateMedia({reducedMotion:'reduce'});await resize(390);await trigger.click();await menu.waitFor();
 assert.equal(await menu.evaluate(el=>el.getAnimations().length),0);await page.keyboard.press('Escape');
 assert.equal(await card.locator('[data-hp="header-actions-menu"]').count(),0);check('reducedMotionRetiresWithoutAnimation',true);

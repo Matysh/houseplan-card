@@ -731,6 +731,12 @@ export class HouseplanCard extends LitElement {
       }
       return;
     }
+    // The projection also reads `narrow`, which HA assigns separately from
+    // hass. Refresh it with the width change: otherwise the first unrelated
+    // hass tick afterwards rewrites the header content key and retires a
+    // compact actions menu opened in between (#1957).
+    if (name === 'narrow' && this.panelHost)
+      this._panelMenuHassKey = panelMenuKey(this.hass, !!this.narrow, this._t('panel.sidebar_menu'));
     if (name === undefined && !this._modeScenePhaseRequest
         && (this._modeTransitionPreparing || this._modeSceneFinishPending || this._modeTransition?.active))
       this._modeSceneRefreshRequested = true;

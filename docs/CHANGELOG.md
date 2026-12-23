@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Keep the compact header actions menu open when Home Assistant sends an unrelated update right after the panel narrows. [#1957](https://github.com/Matysh/houseplan-card/issues/1957)
 - Keep the whole plan fitted at 100% when switching between 2D and 3D, instead of storing a scale nobody chose. [#1956](https://github.com/Matysh/houseplan-card/issues/1956)
 - Keep the selection in the background editor when the plan is panned or zoomed by empty space. A click or tap there still clears it. [#1955](https://github.com/Matysh/houseplan-card/issues/1955)
 - Keep the camera from unexpectedly zooming in when returning to an editor after the floor geometry changed. [#1961](https://github.com/Matysh/houseplan-card/issues/1961)

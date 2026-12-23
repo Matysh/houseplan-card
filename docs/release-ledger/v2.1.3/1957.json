@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1957,
+  "baseStable": "v2.1.3",
+  "category": "stable-fix",
+  "rationale": "The header content key kept the pre-narrow panel-menu projection until the next hass update, which retired an open compact actions menu.",
+  "summary": {
+    "ru": "Компактное меню действий в шапке остаётся открытым, когда Home Assistant присылает обновление сразу после сужения панели.",
+    "en": "The compact header actions menu stays open when Home Assistant sends an update right after the panel narrows."
+  }
+}
