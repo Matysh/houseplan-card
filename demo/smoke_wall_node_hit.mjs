@@ -7,6 +7,9 @@ import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 import { applyNodeMove,prepareNodeMove,structuralWallNodes } from '../test-build/wall-node-move.js';
 mkdirSync('artifacts/1259',{recursive:true});
 const rows=[];
+// SVG getScreenCTM() rounds the composed matrix at extreme fit scales.
+// A tenth of a millipixel covers that round-off, not a smaller hit target.
+const matrixRoundoffCss=1e-4;
 for(const scale of [1,2]) {
  const {page,browser}=await launch({width:1500,height:1000},scale);
  let server,revision=1;const writes=[];
@@ -43,7 +46,10 @@ for(const scale of [1,2]) {
     const radius=+painted.getAttribute('r')*Math.hypot(m.a,m.b),hit=+h.getAttribute('r')*Math.hypot(m.a,m.b),len=Math.hypot(b.x-p.x,b.y-p.y),dx=(b.x-p.x)/len,dy=(b.y-p.y)/len;
     return{key:h.dataset.node,x,y,p,radius,hit,edge:{x:p.x+dx*(radius+.4),y:p.y+dy*(radius+.4)},outside:{x:p.x+dx*(hit+3),y:p.y+dy*(hit+3)},goal:point(x,y+40/Math.hypot(m.a,m.b))};
    },end);
-   const t=await target();assert.ok(t.hit>=12-1e-5);assert.ok(t.hit>=t.radius+2-1e-5);assert.ok(t.edge.x>0&&t.edge.x<1500&&t.edge.y>0&&t.edge.y<1000,JSON.stringify(t));
+   const t=await target();
+   assert.ok(t.hit>=12-matrixRoundoffCss,`${label}: hit radius ${t.hit} CSS px`);
+   assert.ok(t.hit>=t.radius+2-matrixRoundoffCss,`${label}: padding ${t.hit-t.radius} CSS px`);
+   assert.ok(t.edge.x>0&&t.edge.x<1500&&t.edge.y>0&&t.edge.y<1000,JSON.stringify(t));
    const before=structuredClone(server),rev=revision;
    await page.mouse.move(t.edge.x,t.edge.y);await page.mouse.down();
    assert.equal(await page.evaluate(key=>window.__card._editorRuntime.nodeMove.session?.plan.node.key===key,t.key),true,`${label}: painted edge captures this node`);
