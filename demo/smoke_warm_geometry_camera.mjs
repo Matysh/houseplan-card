@@ -34,17 +34,22 @@ async function scenario(name, sameSnapshot, fastRead) {
       }
       return reply ?? null;
     });
-    const mount = async () => {
-      await page.evaluate(() => {
+    const mount = async (changedWidth = null) => {
+      await page.evaluate(width => {
         const old = window.__card, hass = window.__mkHass(), base = hass.callWS.bind(hass);
         hass.devices = {}; hass.entities = {}; hass.states = {};
         hass.callWS = async message => message.type.endsWith('registry/list') ? []
           : await window.warmCameraWire(message) ?? base(message);
         const card = document.createElement('houseplan-card');
         card.setConfig({ type: 'custom:houseplan-card', language: 'en' });
-        old.remove(); document.getElementById('host').appendChild(card);
+        const host = document.getElementById('host');
+        old.remove();
+        // Same window and route, but Lovelace changed the placement width
+        // while replacing the card. Only the new editor can measure it.
+        if (width !== null) host.style.width = `${width}px`;
+        host.appendChild(card);
         window.__card = card; card.hass = hass;
-      });
+      }, changedWidth);
       await page.waitForFunction(revision => {
         const c = window.__card;
         return c?._loadOk && !c._booting && c._cfgRev === revision && c._space === 'topology';
@@ -68,8 +73,18 @@ async function scenario(name, sameSnapshot, fastRead) {
         stage: [window.__card._stageEl.clientWidth, window.__card._stageEl.clientHeight], header: window.__card._hdrH }));
     }
     store.pushConfig(sameSnapshot ? before : after); slowRead = !fastRead;
-    await mount(); // Observe real readiness; never force a refit from the fixture.
+    // Force the placement-size reflow on the fast, changed-geometry path.
+    // Never force a camera refit from the fixture.
+    await mount(fastRead && !sameSnapshot ? 640 : null);
     out[`${name}:camera-ready`] = true;
+    if (fastRead && !sameSnapshot) {
+      out[`${name}:card-placement-resized`] = await page.evaluate(() => window.__card._stageEl.clientWidth === 640);
+      out[`${name}:zoom-uses-current-fit`] = await page.evaluate(() => {
+        const c = window.__card, [,,width,height] = c._baseVb(), view = c._view;
+        const currentFitWidth = Math.max(width, height * view.w / view.h);
+        return Math.abs(c._zoom - currentFitWidth / view.w) < 1e-6;
+      });
+    }
     if (sameSnapshot) out[`${name}:user-camera-preserved`] = await page.evaluate(saved => {
       const c = window.__card;
       return Math.abs(c._zoom - saved.zoom) < 1e-9

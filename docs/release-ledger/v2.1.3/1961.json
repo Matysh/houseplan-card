@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1961,
+  "baseStable": "v2.1.3",
+  "category": "line-fix",
+  "rationale": "The warm editor witness passed on v2.2.0-beta.6 and regressed in beta.7 as zero-width wall geometry began affecting the fit reference."
+}

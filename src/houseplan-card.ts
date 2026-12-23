@@ -4495,8 +4495,12 @@ export class HouseplanCard extends LitElement {
       // A passive cache preview can have a different fit reference for the
       // same painted rectangle. Keep the adopted warm zoom through that
       // handoff while the saved viewport still matches the displayed one.
+      // Once the new floor is authoritative, the saved zoom is relative to
+      // the old fit. Keeping it would shrink the view about the old centre
+      // when the restored editor's measured stage reconciles its aspect.
       const warm = this._warmCameraAdopted ? this._warmVp : null;
-      this._zoom = warm && warmCameraUnchanged(next.viewBox, warm) ? warm.zoom : next.zoom;
+      this._zoom = this._floorPassive && warm && warmCameraUnchanged(next.viewBox, warm)
+        ? warm.zoom : next.zoom;
     }
     this._viewPlane = plane; this._viewPlaneKnown = !!target;
     this._viewFrame = target; this._viewFrameSpace = this._space;
