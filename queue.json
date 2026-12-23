@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52696,
+  "revision": 52697,
   "nextTicket": 1223,
   "nextFence": 1223,
   "tasks": {
@@ -2512,7 +2512,17 @@
       "patchId": "3597087e6bb2e746b0ea0cadec9f9e1af4e0a786",
       "changedFiles": [
         "demo/smoke_wall_node_hit.mjs"
-      ]
+      ],
+      "reason": "s6-expanded-invalid-proof",
+      "notice": {
+        "key": "1:s6-expanded-invalid-proof",
+        "reason": "s6-expanded-invalid-proof",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1798051773859,
+        "entry": 1,
+        "eventId": "finish:3d5f0f82-b0a3-429a-877f-9b9af244fcdd:finish:2:return:return:1960"
+      }
     }
   },
   "ownerDecisions": {},
@@ -3461,18 +3471,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1960,
-    "worker": "github-coordinator",
-    "token": "1222:github:51410957466:1:tick:0:admit",
-    "fence": 1222,
-    "materialSha": "7917c80a87497e793e078baac9e3e5ae6e023fb9",
-    "expectedBase": "c8f0a55360abaa485d3e98a8bb33b50e7177e392",
-    "phase": "testing",
-    "admittedAt": 1798051755394,
-    "expiresAt": 1798052067991,
-    "patchId": "3597087e6bb2e746b0ea0cadec9f9e1af4e0a786"
-  },
+  "active": null,
   "events": {
     "finish:ba86154c-c4cb-435a-aa57-aa083fb9d22f": {
       "digest": "2c4f8bd8ef35c950c20c944ab4cad2848518582606a442a0ec823f80ac282437",
@@ -3500,6 +3499,10 @@
     },
     "finish:3d5f0f82-b0a3-429a-877f-9b9af244fcdd:finish:1:synchronized": {
       "digest": "826f5e33f4289577a5c55a5a04e6f0dc0f3758cfd92ee4b3003b250e70b3613f",
+      "issue": 1960
+    },
+    "finish:3d5f0f82-b0a3-429a-877f-9b9af244fcdd:finish:2:return": {
+      "digest": "dea578431920611f49cc8cc45a49b593e7492474c31c6a9658c65e5206e58feb",
       "issue": 1960
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3654,6 +3657,25 @@
         "layer": "product",
         "materialSha": "f1d7efd53795293a78b7578be1e6008a118e95a3",
         "phase": "sync"
+      }
+    },
+    "finish:3d5f0f82-b0a3-429a-877f-9b9af244fcdd:finish:2:return:return:1960": {
+      "digest": "dea578431920611f49cc8cc45a49b593e7492474c31c6a9658c65e5206e58feb",
+      "issue": 1960,
+      "message": {
+        "kind": "return",
+        "issue": 1960,
+        "at": 1798051773859,
+        "entry": 1,
+        "notice": {
+          "key": "1:s6-expanded-invalid-proof",
+          "reason": "s6-expanded-invalid-proof",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1798051773859,
+          "entry": 1,
+          "eventId": "finish:3d5f0f82-b0a3-429a-877f-9b9af244fcdd:finish:2:return:return:1960"
+        }
       }
     }
   },
