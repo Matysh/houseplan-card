@@ -9148,7 +9148,14 @@ export class HouseplanCard extends LitElement {
       extra.push({ minX: p.x, minY: p.y, maxX: p.x, maxY: p.y });
     }
     if (m.id === this._space) {
-      const index = this._openingWallIndexFor(m, this._openCuts()).value;
+      const zeroWalls = this._zeroWalls();
+      // These visible axes have no masonry bodies to contribute to the fit.
+      // Use the rendered lines so compatibility cuts and hidden atoms agree.
+      for (const [x1, y1, x2, y2] of zeroWalls.lines) {
+        const item = itemOf([[x1, y1], [x2, y2]]);
+        if (item) extra.push(item);
+      }
+      const index = this._openingWallIndexFor(m, zeroWalls.contour).value;
       for (const o of this._openingsR) {
         if (!o.orphanReason && o.type !== 'passage') {
           const face = this._openingFace(o, index, o.type === 'gate' ? !o.flip_v : !!o.flip_v);

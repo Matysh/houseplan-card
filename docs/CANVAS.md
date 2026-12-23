@@ -252,6 +252,7 @@ tested. Input is a list of **items**, one per drawn/placed object:
 * every room (its own bounding box — polygon or legacy rect);
 * the backdrop image rectangle, when the space has one;
 * every opening (door/window/gate) end-to-end segment;
+* every drawn zero-thickness wall axis, using its two endpoints in place of a masonry body;
 * every decor shape;
 * every stair, using its complete rotated rectangle or circular footprint;
 * every device the layout actually places in this space **and that the card

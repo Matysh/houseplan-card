@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "issue": 1951,
+  "baseStable": "v2.1.3",
+  "category": "stable-fix",
+  "rationale": "Stable already excluded zero-thickness axes from fitting the copied floor; physical coordinates made the existing omission more visible in 2.2.0.",
+  "evidence": [
+    {
+      "frames": ["admin/space-copy-lifecycle/copy-composition-10-after-reload.png"],
+      "change": "После перезагрузки виден весь контур из стен нулевой толщины; диван расположен внутри и не занимает весь кадр."
+    }
+  ]
+}

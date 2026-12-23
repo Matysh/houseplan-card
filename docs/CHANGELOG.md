@@ -4,6 +4,7 @@
 
 - Start new text labels at 30 cm on every floor. [#1950](https://github.com/Matysh/houseplan-card/issues/1950)
 
+- Include zero-thickness walls when fitting the plan, so a copied floor with furniture still shows its entire outline. [#1951](https://github.com/Matysh/houseplan-card/issues/1951)
 - Restore the View camera from the prepared floor instead of the temporary empty frame when opening, deleting a floor, or using kiosk mode. [#1949](https://github.com/Matysh/houseplan-card/issues/1949)
 - Refresh derived walls from the authoritative UI Lab graph before timing lowered 3D walls. [#1932](https://github.com/Matysh/houseplan-card/issues/1932)
 - List and remove shared-wall openings when merging rooms. Mark openings left without a wall in the plan editor and hide them in 2D and 3D View. [#1948](https://github.com/Matysh/houseplan-card/issues/1948)
