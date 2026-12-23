@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51690,
+  "revision": 51691,
   "nextTicket": 1181,
   "nextFence": 1181,
   "tasks": {
@@ -8596,7 +8596,7 @@
       "status": "S6-in-progress",
       "readyAt": 1798012280111,
       "reviewEntry": 2,
-      "patchId": "0f7a9b1a7b0550ae750760c2cb2d29d58a275e9b",
+      "patchId": "577bd51317a3f3a28de0aa82fd0ca1c06b21bb47",
       "changedFiles": [
         "demo/helpers/hp-test.mjs",
         "demo/smoke_canvas_surface_gestures.mjs",
@@ -8643,6 +8643,7 @@
         "src/editors/properties/styles.ts",
         "src/editors/properties/surface.ts",
         "src/floating-surface.ts",
+        "src/graph-edit-intent.ts",
         "src/header-motion.ts",
         "src/houseplan-card.ts",
         "src/houseplan-editor-runtime.ts",
@@ -8675,6 +8676,7 @@
         "test/device-contact-1003.test.mjs",
         "test/floating-surface.test.mjs",
         "test/furniture-workstation.test.mjs",
+        "test/graph-edit-intent.test.mjs",
         "test/iso-openings.test.mjs",
         "test/isometric-contract.test.mjs",
         "test/led-strip-runtime.test.mjs",
@@ -9739,10 +9741,11 @@
     "token": "1180:finish:49ebf1d4-8638-4cb7-b5c8-48a12551a3cf:finish:1:admit",
     "fence": 1180,
     "materialSha": "a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "cdf6c1f3ba19f706b241a4cead87fbb5f6e2818a",
+    "phase": "testing",
     "admittedAt": 1798012284671,
-    "expiresAt": 1798012584671
+    "expiresAt": 1798012592806,
+    "patchId": "577bd51317a3f3a28de0aa82fd0ca1c06b21bb47"
   },
   "events": {
     "finish:f4b0709f-e0ff-45a4-8af2-11210bea6079:finish:2:synchronized": {
@@ -9795,6 +9798,10 @@
     },
     "github:51273590432:1:completions:metadata:011eb81c-76a4-4adc-bf51-3af734b3440c:task-notice:1924::": {
       "digest": "6facbc3eaedc176ec6e89c9083ab8939534d3a3067a4d8f7c06d83f58618589a",
+      "issue": 1924
+    },
+    "finish:49ebf1d4-8638-4cb7-b5c8-48a12551a3cf:finish:2:synchronized": {
+      "digest": "a44f2c2f3540b79bbf429bcc9dacee3aac6e0bdf2a92ec5e3d36401ea7a77258",
       "issue": 1924
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
