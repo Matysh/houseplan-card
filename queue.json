@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52686,
+  "revision": 52687,
   "nextTicket": 1223,
   "nextFence": 1221,
   "tasks": {
@@ -2355,157 +2355,25 @@
     },
     "1955": {
       "issue": 1955,
+      "branch": "issue/1955-decor-pan-selection",
       "track": "show",
       "layer": "product",
-      "branch": "issue/1955-decor-pan-selection",
-      "materialSha": "c8f0a55360abaa485d3e98a8bb33b50e7177e392",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1220,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798050857970,
-      "reviewEntry": 2,
-      "patchId": "40a0241bf4f920c083295ea62a1ebb64df4b0912",
-      "changedFiles": [
-        "demo/smoke_decor_pan_selection.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/DECOR-EDITOR.md",
-        "docs/release-ledger/v2.1.3/1955.json",
-        "src/houseplan-card.ts",
-        "src/houseplan-editor-runtime.ts"
-      ],
-      "notice": {
-        "key": "1:Hosted S6 wait interrupted; its existing run remains discoverable",
-        "reason": "Hosted S6 wait interrupted; its existing run remains discoverable",
-        "status": "delivered",
-        "fromStatus": "S6-in-progress",
-        "at": 1798050710760,
-        "entry": 1,
-        "eventId": "finish:456c752d-d608-4a26-b57a-ad251d2956b4:finish:3:return:return:1955"
-      },
-      "s6": {
-        "id": "20261223T183800924-d69cdbe1",
-        "requestId": "s6:1955:d6ed01796c26820839e804dcaa6b988b",
-        "runId": 51408215593,
-        "materialSha": "c8f0a55360abaa485d3e98a8bb33b50e7177e392",
-        "status": "passed",
-        "finishedAt": "2026-12-23T18:42:11.180Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51408215593",
-        "execution": "github"
-      },
-      "reviewRound": null,
+      "status": "S8-merged",
+      "expectedBase": "c7374295281db9b14415846733939a0945882677",
+      "mergedSha": "c8f0a55360abaa485d3e98a8bb33b50e7177e392",
+      "mergedAt": 1798051687006,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1955:2:40a0241bf4f920c083295ea62a1ebb64df4b0912:c7374295281db9b14415846733939a0945882677",
-      "reviewMaterial": {
-        "materialSha": "c8f0a55360abaa485d3e98a8bb33b50e7177e392",
-        "expectedBase": "c7374295281db9b14415846733939a0945882677",
-        "patchId": "40a0241bf4f920c083295ea62a1ebb64df4b0912"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1955:2:40a0241bf4f920c083295ea62a1ebb64df4b0912:c7374295281db9b14415846733939a0945882677",
-        "eventId": "github:51409870386:1:tick:0:review-retry",
-        "at": 1798051399357,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1955,
-        "requestId": "review:1955:2:40a0241bf4f920c083295ea62a1ebb64df4b0912:c7374295281db9b14415846733939a0945882677",
-        "kind": "code",
-        "base": "c7374295281db9b14415846733939a0945882677",
-        "materialSha": "c8f0a55360abaa485d3e98a8bb33b50e7177e392",
-        "patchId": "40a0241bf4f920c083295ea62a1ebb64df4b0912",
-        "workflowRunId": 51409969160,
-        "workflowRunAttempt": 1,
-        "materialDigest": "823932d299fc8c994fb91b7efe3eb4609fa27d494fa8d275ce2f9d84c1f10183",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Правка небольшая, точная и закрывает проблему из issue. Раньше в редакторе подложки выделение снималось уже в момент нажатия на пустое место. Теперь нажатие только запоминается, а решение принимается при отпускании. Признак «это был тап» берётся из уже существующего `blockedRoomTap`, им же пользуются комнаты. Поэтому сдвиг, щипок и удержание выделение и «Свойства» сохраняют, а щелчок или касание по пустому месту снимают его, как и раньше. Что нажимает пользователь до поворотной точки, не изменилось: правая кнопка до `_decorPointerDown` не доходит, ластик и инструменты рисования возвращают управление раньше, `properties.clear()` по-прежнему идёт через `fields.finishThen`. Блокеров нет. Третий критерий (проверка в `houseplan-e2e` без `known(…)`) относится к соседнему репозиторию, отсюда его не проверить. Это подтверждено только словами исполнителя.",
-          "understanding": "Проблема: в `_decorPointerDown` при инструменте «Выбор» нажатие на пустое место сразу вызывало `properties.clear()` и `_decorSel = null`. Нажатие могло дальше стать сдвигом или щипком, но выделение к этому моменту уже пропадало. В редакторах плана и устройств выделение снимается только по завершённому клику. После правки `_decorPointerDown` в начале сбрасывает `_decorEmptyPress`, а дойдя до бывшей ветки очистки (то есть мимо предмета, без инструмента-штампа или рисования), запоминает `ev.pointerId` при `t === 'select'`. `_stagePointerUp` вызывает `decorEmptyRelease(ev, !blockedRoomTap)`, где `blockedRoomTap = _suppressClick || _pinchStart || _panLock !== null || _holdFired || _touchSequenceMultitouch`. Выделение снимается, только если совпал указатель, жест был тапом и по-прежнему открыт режим decor с инструментом select. `_stagePointerCancel` в runtime вызывает `decorEmptyRelease(ev, false)`: указатель забывается, выделение не трогается. Что я разобрал: вход в `_stagePointerDown` (ранние выходы по правой кнопке, `_drag`, `_vacFit`, `cameraOnly`), все ветки `_decorPointerDown` до и после точки установки, порядок вызовов в `_stagePointerUp` (`decorEmptyRelease` стоит до ранних `return` для stairs/backdrop/draft/move/furn и до `_pointers.delete`, `_pinchStart` в этот момент ещё действителен), путь `pointercancel` и `lostpointercapture`, `properties.clear()`, `backdropGesture.movable`, а также правки в истории изменений и в release-ledger.",
-          "analysis": [
-            {
-              "topic": "Выбор места решения: отпускание вместо click",
-              "assessment": "Подход удачный, его стоит сохранить. Признак «тап» не изобретается заново, а берётся тот же, что у комнат. Значит, порог сдвига (`STAGE_TAP_DISTANCE_PX`), щипок и удержание трактуются в редакторе подложки так же, как в остальных местах карточки. Отказ от `click` автор обосновал убедительно: предмет подложки под мышью определяется по точке (`interaction.decorOwner`), а не по DOM-элементу, и для `click` пришлось бы заводить отдельный список селекторов.",
-              "evidence": "src/houseplan-card.ts:10678-10684; src/houseplan-editor-runtime.ts:4556-4563, 4655-4658."
-            },
-            {
-              "topic": "Многопальцевые жесты и порядок отпускания",
-              "assessment": "Второй палец тоже проходит через `_decorPointerDown` и перезаписывает `_decorEmptyPress` своим id, так что первый палец при отпускании уже не совпадёт. Для второго пальца очистку блокирует `_touchSequenceMultitouch`, флаг всей последовательности касаний (`TouchGestureClickGuard.sequenceMultitouch`). Поэтому выделение сохраняется при любом порядке, в котором поднимаются пальцы, а не только пока жив `_pinchStart`.",
-              "evidence": "src/houseplan-card.ts:3647-3649 (флаг последовательности), 10431 (каждое нажатие доходит до `_decorPointerDown`), 10443-10460."
-            },
-            {
-              "topic": "Пути, которые не должны были измениться",
-              "assessment": "Регрессий не нашёл. Правая кнопка в decor отсекается раньше (`ev.button === 2` → return), как и до правки. В инструментах ластика, рисования, текста и штампов `_decorEmptyPress` сбрасывается в null в начале метода и больше не устанавливается. При перетаскивании картинки `backdropGesture.movable` требует инструмента `backdrop`, поэтому выделение подложки, сделанное при нажатии, при отпускании не снимается. В режиме калибровки нажатие при select раньше снимало выделение сразу, теперь при тапе снимает при отпускании, итог тот же. `properties.clear()` по-прежнему идёт через `fields.finishThen`, так что несохранённые «Свойства» обрабатываются прежним механизмом, просто в момент отпускания.",
-              "evidence": "src/houseplan-card.ts:10377; src/backdrop-frame-gesture.ts:120-122; src/editors/properties/editor.ts:513; src/houseplan-editor-runtime.ts:4566, 4581-4587, 4607-4650."
-            },
-            {
-              "topic": "Устаревшее состояние указателя",
-              "assessment": "`_decorEmptyPress` может остаться устаревшим, если `pointerup` потерян: например, мышь отпущена за пределами stage без захвата указателя, или `stairs.pointerCancel` вернул true раньше вызова runtime. Последствия ограничены: любое следующее нажатие, дошедшее до `_decorPointerDown`, состояние сбрасывает, а очистка дополнительно требует совпадения id, тапа и режима decor/select. Такая же устаревшая запись при этом остаётся и в `_pointers`, то есть проблема старше этой правки. Это гипотетический крайний случай, а не установленный дефект.",
-              "evidence": "src/houseplan-card.ts:11888-11889, 16105-16115; src/houseplan-editor-runtime.ts:4558, 4566."
-            },
-            {
-              "topic": "Новый smoke-тест",
-              "assessment": "Тест полезный: доверенный ввод (мышь Playwright и касания через CDP), один предмет и группа, состояние проверяется и во время сдвига, а не только после. Проверяет щипок, отмену касания, щелчок и касание по пустому месту, сверяет и `decorSelectionIds`, и `_decorSel`, и наличие панели «Свойства», и очищенный `_pointers`. Ограничение: в щипке первым поднимается второй палец. Обратный порядок защищён тем же `_touchSequenceMultitouch`, но тестом не покрыт.",
-              "evidence": "demo/smoke_decor_pan_selection.mjs:59-88; результат S6: run 51408215593 — passed."
-            },
-            {
-              "topic": "Документация и история изменений",
-              "assessment": "Строка в DECOR-EDITOR.md точно описывает новое правило. Перенос строки #1956 из раздела beta.7 в «Не выпущено» — исправление побочного эффекта переноса ветки, а не расширение объёма. Я сверил раздел beta.7 с коммитом подготовки релиза 094c3bb6: совпадает. В release-ledger задача отнесена к `stable-fix` для v2.1.3, по формату это соответствует соседним записям.",
-              "evidence": "docs/CHANGELOG.md:3-16 на head и на 094c3bb6ca925d0d609216177b72687619968bd4; docs/DECOR-EDITOR.md:35-37; docs/release-ledger/v2.1.3/1955.json."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "В `demo/smoke_decor_pan_selection.mjs` стоит добавить вариант щипка, в котором первым поднимается первый палец, а второй остаётся и отпускается без движения. Сейчас поднимается сначала второй, и сохранение выделения в этом случае обеспечивает уже `_pinchStart`. Обратный порядок держится только на `_touchSequenceMultitouch`, а именно его легче всего сломать будущей правкой `blockedRoomTap`. Цена — пара строк в существующем цикле."
-          ],
-          "boundaries": "Сборку, тесты и smoke я не запускал. Опирался на успешный прогон S6 (run 51408215593, материал c8f0a553) и на описание исполнителя: без правки 10 строк из 16 красные, а часть smoke-тестов прошла локально без проверки версии Chromium. Третий критерий (`camera decor · pan with a selection` без `known(…)` в `houseplan-e2e`) относится к другому репозиторию, отсюда недоступен и подтверждён только словами автора. По исходникам изучил: `_stagePointerDown`, `_stagePointerUp`, `_stagePointerCancel` (карточка и runtime), обработчики на stage (`lostpointercapture`, `pointercancel`), `_decorPointerDown` целиком, `properties.clear`, `backdropGesture.movable` и `_touchSequenceMultitouch`. Раздел beta.7 истории изменений сверил с коммитом подготовки релиза. Поведение в реальном браузере при отпускании мыши за пределами окна не проверял."
-        },
-        "usage": {
-          "input_tokens": 38,
-          "cache_creation_input_tokens": 72192,
-          "cache_read_input_tokens": 873897,
-          "output_tokens": 12588,
-          "output_tokens_details": {
-            "thinking_tokens": 6130
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 72192,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nПравка небольшая, точная и закрывает проблему из issue. Раньше в редакторе подложки выделение снималось уже в момент нажатия на пустое место. Теперь нажатие только запоминается, а решение принимается при отпускании. Признак «это был тап» берётся из уже существующего `blockedRoomTap`, им же пользуются комнаты. Поэтому сдвиг, щипок и удержание выделение и «Свойства» сохраняют, а щелчок или касание по пустому месту снимают его, как и раньше. Что нажимает пользователь до поворотной точки, не изменилось: правая кнопка до `_decorPointerDown` не доходит, ластик и инструменты рисования возвращают управление раньше, `properties.clear()` по-прежнему идёт через `fields.finishThen`. Блокеров нет. Третий критерий (проверка в `houseplan-e2e` без `known(…)`) относится к соседнему репозиторию, отсюда его не проверить. Это подтверждено только словами исполнителя.\n\n## Понимание решения\n\nПроблема: в `_decorPointerDown` при инструменте «Выбор» нажатие на пустое место сразу вызывало `properties.clear()` и `_decorSel = null`. Нажатие могло дальше стать сдвигом или щипком, но выделение к этому моменту уже пропадало. В редакторах плана и устройств выделение снимается только по завершённому клику. После правки `_decorPointerDown` в начале сбрасывает `_decorEmptyPress`, а дойдя до бывшей ветки очистки (то есть мимо предмета, без инструмента-штампа или рисования), запоминает `ev.pointerId` при `t === 'select'`. `_stagePointerUp` вызывает `decorEmptyRelease(ev, !blockedRoomTap)`, где `blockedRoomTap = _suppressClick || _pinchStart || _panLock !== null || _holdFired || _touchSequenceMultitouch`. Выделение снимается, только если совпал указатель, жест был тапом и по-прежнему открыт режим decor с инструментом select. `_stagePointerCancel` в runtime вызывает `decorEmptyRelease(ev, false)`: указатель забывается, выделение не трогается. Что я разобрал: вход в `_stagePointerDown` (ранние выходы по правой кнопке, `_drag`, `_vacFit`, `cameraOnly`), все ветки `_decorPointerDown` до и после точки установки, порядок вызовов в `_stagePointerUp` (`decorEmptyRelease` стоит до ранних `return` для stairs/backdrop/draft/move/furn и до `_pointers.delete`, `_pinchStart` в этот момент ещё действителен), путь `pointercancel` и `lostpointercapture`, `properties.clear()`, `backdropGesture.movable`, а также правки в истории изменений и в release-ledger.\n\n## Разбор решения\n\n### Выбор места решения: отпускание вместо click\n\nПодход удачный, его стоит сохранить. Признак «тап» не изобретается заново, а берётся тот же, что у комнат. Значит, порог сдвига (`STAGE_TAP_DISTANCE_PX`), щипок и удержание трактуются в редакторе подложки так же, как в остальных местах карточки. Отказ от `click` автор обосновал убедительно: предмет подложки под мышью определяется по точке (`interaction.decorOwner`), а не по DOM-элементу, и для `click` пришлось бы заводить отдельный список селекторов.\n\nОснование: src/houseplan-card.ts:10678-10684; src/houseplan-editor-runtime.ts:4556-4563, 4655-4658.\n\n### Многопальцевые жесты и порядок отпускания\n\nВторой палец тоже проходит через `_decorPointerDown` и перезаписывает `_decorEmptyPress` своим id, так что первый палец при отпускании уже не совпадёт. Для второго пальца очистку блокирует `_touchSequenceMultitouch`, флаг всей последовательности касаний (`TouchGestureClickGuard.sequenceMultitouch`). Поэтому выделение сохраняется при любом порядке, в котором поднимаются пальцы, а не только пока жив `_pinchStart`.\n\nОснование: src/houseplan-card.ts:3647-3649 (флаг последовательности), 10431 (каждое нажатие доходит до `_decorPointerDown`), 10443-10460.\n\n### Пути, которые не должны были измениться\n\nРегрессий не нашёл. Правая кнопка в decor отсекается раньше (`ev.button === 2` → return), как и до правки. В инструментах ластика, рисования, текста и штампов `_decorEmptyPress` сбрасывается в null в начале метода и больше не устанавливается. При перетаскивании картинки `backdropGesture.movable` требует инструмента `backdrop`, поэтому выделение подложки, сделанное при нажатии, при отпускании не снимается. В режиме калибровки нажатие при select раньше снимало выделение сразу, теперь при тапе снимает при отпускании, итог тот же. `properties.clear()` по-прежнему идёт через `fields.finishThen`, так что несохранённые «Свойства» обрабатываются прежним механизмом, просто в момент отпускания.\n\nОснование: src/houseplan-card.ts:10377; src/backdrop-frame-gesture.ts:120-122; src/editors/properties/editor.ts:513; src/houseplan-editor-runtime.ts:4566, 4581-4587, 4607-4650.\n\n### Устаревшее состояние указателя\n\n`_decorEmptyPress` может остаться устаревшим, если `pointerup` потерян: например, мышь отпущена за пределами stage без захвата указателя, или `stairs.pointerCancel` вернул true раньше вызова runtime. Последствия ограничены: любое следующее нажатие, дошедшее до `_decorPointerDown`, состояние сбрасывает, а очистка дополнительно требует совпадения id, тапа и режима decor/select. Такая же устаревшая запись при этом остаётся и в `_pointers`, то есть проблема старше этой правки. Это гипотетический крайний случай, а не установленный дефект.\n\nОснование: src/houseplan-card.ts:11888-11889, 16105-16115; src/houseplan-editor-runtime.ts:4558, 4566.\n\n### Новый smoke-тест\n\nТест полезный: доверенный ввод (мышь Playwright и касания через CDP), один предмет и группа, состояние проверяется и во время сдвига, а не только после. Проверяет щипок, отмену касания, щелчок и касание по пустому месту, сверяет и `decorSelectionIds`, и `_decorSel`, и наличие панели «Свойства», и очищенный `_pointers`. Ограничение: в щипке первым поднимается второй палец. Обратный порядок защищён тем же `_touchSequenceMultitouch`, но тестом не покрыт.\n\nОснование: demo/smoke_decor_pan_selection.mjs:59-88; результат S6: run 51408215593 — passed.\n\n### Документация и история изменений\n\nСтрока в DECOR-EDITOR.md точно описывает новое правило. Перенос строки #1956 из раздела beta.7 в «Не выпущено» — исправление побочного эффекта переноса ветки, а не расширение объёма. Я сверил раздел beta.7 с коммитом подготовки релиза 094c3bb6: совпадает. В release-ledger задача отнесена к `stable-fix` для v2.1.3, по формату это соответствует соседним записям.\n\nОснование: docs/CHANGELOG.md:3-16 на head и на 094c3bb6ca925d0d609216177b72687619968bd4; docs/DECOR-EDITOR.md:35-37; docs/release-ledger/v2.1.3/1955.json.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- В `demo/smoke_decor_pan_selection.mjs` стоит добавить вариант щипка, в котором первым поднимается первый палец, а второй остаётся и отпускается без движения. Сейчас поднимается сначала второй, и сохранение выделения в этом случае обеспечивает уже `_pinchStart`. Обратный порядок держится только на `_touchSequenceMultitouch`, а именно его легче всего сломать будущей правкой `blockedRoomTap`. Цена — пара строк в существующем цикле.\n\n## Границы анализа\n\nСборку, тесты и smoke я не запускал. Опирался на успешный прогон S6 (run 51408215593, материал c8f0a553) и на описание исполнителя: без правки 10 строк из 16 красные, а часть smoke-тестов прошла локально без проверки версии Chromium. Третий критерий (`camera decor · pan with a selection` без `known(…)` в `houseplan-e2e`) относится к другому репозиторию, отсюда недоступен и подтверждён только словами автора. По исходникам изучил: `_stagePointerDown`, `_stagePointerUp`, `_stagePointerCancel` (карточка и runtime), обработчики на stage (`lostpointercapture`, `pointercancel`), `_decorPointerDown` целиком, `properties.clear`, `backdropGesture.movable` и `_touchSequenceMultitouch`. Раздел beta.7 истории изменений сверил с коммитом подготовки релиза. Поведение в реальном браузере при отпускании мыши за пределами окна не проверял.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: c7374295281db9b14415846733939a0945882677 → c8f0a55360abaa485d3e98a8bb33b50e7177e392\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1955, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n### Цель и результат\nВ редакторе подложки сдвиг и масштабирование плана за пустое место сохраняют выделение (один предмет или группу) и «Свойства», мышью и пальцем. Щелчок или касание по пустому месту снимает выделение, как и раньше.\n\n### Решение и альтернативы\n- `_decorPointerDown` больше не снимает выделение, а запоминает указатель, нажатый на пустом месте с инструментом «Выбор». Решает отпускание: `decorEmptyRelease` вызывается из `_stagePointerUp` с тем же признаком «это был тап», которым пользуются комнаты (`blockedRoomTap`: нет сдвига, щипка, удержания).\n- Отвергнуто: снимать по событию `click`, как в редакторе устройств. Там пришлось бы перечислять селекторы, на которых щелчок не считается пустым, а предмет подложки под мышью определяется по точке, а не по элементу.\n\n### Риски и места для внимания\n- Отменённое нажатие (`pointercancel`) сбрасывает запомненный указатель и выделение не трогает.\n- Пока шло ревью #1956, вышла beta.7, и при переносе ветки строка #1956 попала в раздел beta.7 обеих историй изменений. В beta.7 этой правки нет; строка возвращена в «Не выпущено», раздел beta.7 совпадает с тегом побуквенно.\n- Правая кнопка, ластик, инструменты рисования и несохранённые «Свойства» идут прежними путями.\n\n### Проверки и ограничения\n- Новый `demo/smoke_decor_pan_selection.mjs`: один предмет и группа; сдвиг мышью и пальцем, щипок, отменённое нажатие, щелчок и касание. Без правки 10 строк из 16 красные, с правкой всё зелёное.\n- Home Assistant, сборка с правкой: все 15 проверок `camera decor` прошли, `pan with a selection` — без `known(…)`. Правка в `houseplan-e2e` готова и вливается следом: до слияния кода проверка обязана работать и на beta.6.\n- Прошли `properties_draft_pan`, `editor_drawing_pan`, `decor`. `decor_multiselect`, `decor_creation_selection`, `decor_line_click`, `decor_text`, `decor_images`, `furniture_pan`, `furniture_select`, `properties_panel`, `backdrop`, `backdrop_distance` прошли локально без проверки версии браузера: в этой среде другой Chromium.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n```\n\n</details>\n",
-        "createdAt": "2026-12-23T18:47:21.040Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1955,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1955",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "### Цель и результат\nВ редакторе подложки сдвиг и масштабирование плана за пустое место сохраняют выделение (один предмет или группу) и «Свойства», мышью и пальцем. Щелчок или касание по пустому месту снимает выделение, как и раньше.\n\n### Решение и альтернативы\n- `_decorPointerDown` больше не снимает выделение, а запоминает указатель, нажатый на пустом месте с инструментом «Выбор». Решает отпускание: `decorEmptyRelease` вызывается из `_stagePointerUp` с тем же признаком «это был тап», которым пользуются комнаты (`blockedRoomTap`: нет сдвига, щипка, удержания).\n- Отвергнуто: снимать по событию `click`, как в редакторе устройств. Там пришлось бы перечислять селекторы, на которых щелчок не считается пустым, а предмет подложки под мышью определяется по точке, а не по элементу.\n\n### Риски и места для внимания\n- Отменённое нажатие (`pointercancel`) сбрасывает запомненный указатель и выделение не трогает.\n- Пока шло ревью #1956, вышла beta.7, и при переносе ветки строка #1956 попала в раздел beta.7 обеих историй изменений. В beta.7 этой правки нет; строка возвращена в «Не выпущено», раздел beta.7 совпадает с тегом побуквенно.\n- Правая кнопка, ластик, инструменты рисования и несохранённые «Свойства» идут прежними путями.\n\n### Проверки и ограничения\n- Новый `demo/smoke_decor_pan_selection.mjs`: один предмет и группа; сдвиг мышью и пальцем, щипок, отменённое нажатие, щелчок и касание. Без правки 10 строк из 16 красные, с правкой всё зелёное.\n- Home Assistant, сборка с правкой: все 15 проверок `camera decor` прошли, `pan with a selection` — без `known(…)`. Правка в `houseplan-e2e` готова и вливается следом: до слияния кода проверка обязана работать и на beta.6.\n- Прошли `properties_draft_pan`, `editor_drawing_pan`, `decor`. `decor_multiselect`, `decor_creation_selection`, `decor_line_click`, `decor_text`, `decor_images`, `furniture_pan`, `furniture_select`, `properties_panel`, `backdrop`, `backdrop_distance` прошли локально без проверки версии браузера: в этой среде другой Chromium.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_"
-        },
-        "artifactId": 17693973824,
-        "runId": 51409969160,
-        "runAttempt": 1,
-        "completedAt": "2026-12-23T18:47:25Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51409969160",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "c7374295281db9b14415846733939a0945882677"
+      "devBuild": {
+        "status": "pending"
       }
     },
     "1956": {
@@ -3590,19 +3458,7 @@
     1959,
     1960
   ],
-  "active": {
-    "issue": 1955,
-    "worker": "finish",
-    "token": "1220:finish:49613d91-d8bd-4c88-9a9c-e71a1b987ff5:finish:1:admit",
-    "fence": 1220,
-    "materialSha": "c8f0a55360abaa485d3e98a8bb33b50e7177e392",
-    "expectedBase": "c7374295281db9b14415846733939a0945882677",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798050862556,
-    "expiresAt": 1798055283774,
-    "patchId": "40a0241bf4f920c083295ea62a1ebb64df4b0912",
-    "reviewRequest": "review:1955:2:40a0241bf4f920c083295ea62a1ebb64df4b0912:c7374295281db9b14415846733939a0945882677"
-  },
+  "active": null,
   "events": {
     "finish:ba86154c-c4cb-435a-aa57-aa083fb9d22f": {
       "digest": "2c4f8bd8ef35c950c20c944ab4cad2848518582606a442a0ec823f80ac282437",
@@ -3619,110 +3475,6 @@
     "github:51406410395:1:completions:notice:4db1ba527daf1b4117d6a6357eb3ed98f2683461c7f7937c5704dd882e374057": {
       "digest": "2d78e9d50f9672184669a15028724d9815f7dda657a137a495f80ce55710a2f3",
       "issue": 1959
-    },
-    "finish:456c752d-d608-4a26-b57a-ad251d2956b4:finish:2:synchronized": {
-      "digest": "4b1f465ad043ff0b17bec913c7945e104fc99d9386c71f802333883db9fe266b",
-      "issue": 1955
-    },
-    "github:51407400369:1:completions:message:a2a4c67cab714e9038f765d1d68cbe24c4ef782ca19a2a51a67cbcb40a52d230": {
-      "digest": "e05edd75d3b8d2c65567e486414b2e190e61c4f957fc62fdcf4c1b22822d4a33",
-      "issue": 1955
-    },
-    "github:51407400369:1:completions:message:6e13d004d15379d16cf9d25b71a940ae19674ad1c87883240696eb42232b7aa8": {
-      "digest": "abd3d06cbe67bd963d2c00b084a73598597fc407cc5963f78abce70ece64a0f3",
-      "issue": 1955
-    },
-    "github:51407400369:1:completions:message:930c196b3e2cb648bb9bb2825641e44c2678b84c0bdf7a45709b96dd5252f8b5": {
-      "digest": "6207decacdf69455678111244b3d11d3b41610b48c45ce8fca481be407e9e0b6",
-      "issue": 1955
-    },
-    "finish:d956ba04-d4ef-46f4-ba32-c5e12128d56d": {
-      "digest": "d8ed395ff75c2c9e2d184d8e7e22ff5f98e36b8d8b526fb5bfe9fbed92916d0a",
-      "issue": 1955
-    },
-    "finish:456c752d-d608-4a26-b57a-ad251d2956b4:finish:3:return": {
-      "digest": "799cd91a854fae89abbca0310d2b39f8ec98ced56432e3f9e509f75271bd39d2",
-      "issue": 1955
-    },
-    "finish:49613d91-d8bd-4c88-9a9c-e71a1b987ff5:finish:2:synchronized": {
-      "digest": "28b85f70610e3f111bac16de75c64e1f322fcc2c244ada6fabd9673e2ff6dfab",
-      "issue": 1955
-    },
-    "finish:53b72523-4aef-45b4-a025-ed4f62892c7d": {
-      "digest": "2bb50f67ce447be451e769511f5d2817116622b50ff6f1e6ff7b89d78de4ccc0",
-      "issue": 1955
-    },
-    "finish:b586dd44-f2fa-4dd8-8ef0-b79ef91c2771": {
-      "digest": "ef60d5e4a6d4382d761025555168822032c4fb73ad67dd14654e3879ac19251a",
-      "issue": 1955
-    },
-    "finish:4308e3f5-a850-4c4d-b2da-d54c5e4530bb": {
-      "digest": "c6333d41291e250373bf3c271f14230be747ab461596e4f316f56f3dcea97d39",
-      "issue": 1955
-    },
-    "finish:2b13e942-c000-4a65-9db2-666696a4b360": {
-      "digest": "bfd77c97c917e83c3d3dbaac7bd4b3a2c652c3dd0bdef2e16e09f560215b2209",
-      "issue": 1955
-    },
-    "finish:8020d403-7038-43b3-8c91-514a604957e4": {
-      "digest": "6ae3ab916a6dc95100483f964cea31023f77ce17da1fb6c4703d22c7a0797edc",
-      "issue": 1955
-    },
-    "github:51408967263:1:completions:notice:dd13469d126d3db9aa456d6c4a7d5c3bcb68c9dd570b55b3fcfca91abcd0fbca": {
-      "digest": "cc973ba057671540499cc04bf8875f187f29c519fed16d6a875fe5bb309c9c19",
-      "issue": 1955
-    },
-    "github:51408967263:1:completions:message:dd13469d126d3db9aa456d6c4a7d5c3bcb68c9dd570b55b3fcfca91abcd0fbca": {
-      "digest": "1c310ee482d0f5b66563809e8538863cd65c1d10f0bfeccc233d370aa20c662a",
-      "issue": 1955
-    },
-    "github:51408967263:1:completions:message:44ace054f621fc7ab5829c060a80437b8fb97f9e830766f9fec789f5ddc98ebe": {
-      "digest": "646bfa843682256178e4de17537fe5faeb0cc9f80e982f13478a6f8b60748472",
-      "issue": 1955
-    },
-    "github:51408967263:1:completions:message:b59973ca4e758e16cdec0c7bada1c4a15b0b40c758b6c622a12f47b600ac72da": {
-      "digest": "d19ee62a0d80762f5426f2185db3a0818668c51cad57d388c426a0f97a06a3c3",
-      "issue": 1955
-    },
-    "github:51408967263:1:completions:message:c81a1505321de6139c45dea9eb9f82673f95ae54979fc94929f73be222acd3dd": {
-      "digest": "3ed31b4578b2f1f3e2a8dc4831fddee6c9d10d0983256df6fdd6bc3e34748bb4",
-      "issue": 1955
-    },
-    "finish:fd08b825-5c71-459a-a4c8-1b13d4067b39": {
-      "digest": "3832ae376da3c3124b79a1f2ead5f202e8ad6e2c4b426aef9ba5339da87d04d3",
-      "issue": 1955
-    },
-    "finish:7f6459cc-545e-4cfe-aadb-8595f50ccef1": {
-      "digest": "d98b23f4ce2ab1cb39c8b75128f69f442906e1c60c43c1403b748526e5e546c8",
-      "issue": 1955
-    },
-    "finish:3432593d-6027-4e76-a53c-dd714afce970": {
-      "digest": "b6b549b918b7b44136294fc5d069d76d89eb25fa91a72d9f3fc63847a2801fb2",
-      "issue": 1955
-    },
-    "finish:49613d91-d8bd-4c88-9a9c-e71a1b987ff5:finish:3:s6-label": {
-      "digest": "05e0ca2efa88f1a260757e54c74154f6a62be49bdbb0f54a08ffa5f9dec5a6d2",
-      "issue": 1955
-    },
-    "finish:49613d91-d8bd-4c88-9a9c-e71a1b987ff5:finish:4:review-requested": {
-      "digest": "22f1eae4a136cb527836badb0f3a6b39a71aeb10885d593c835e5b814e3b63ec",
-      "issue": 1955
-    },
-    "github:51409870386:1:tick:0:review-retry": {
-      "digest": "f5a1d7a78cf02a325cc188633e0d4c819ada1757a66f6eeb54f6443256ea76b3",
-      "issue": 1955
-    },
-    "github:51409870386:1:completions:message:457503606f9f081d8f04caa7cb71ef7b0efc324e79c9741fea990d954ddefdc3": {
-      "digest": "646f910826546e53baa25386b55ace52234c1269a1b28e2e7d0be171cc57ddba",
-      "issue": 1955
-    },
-    "github:51410796827:1:tick:0:review-presentation": {
-      "digest": "c9b8187013bfdec41440ceaf1faff83b24ef6a014b744fae0ceb1896b9c1df23",
-      "issue": 1955
-    },
-    "github:51410796827:1:tick:0:review-complete": {
-      "digest": "51144aad68ba53d4a17f64c2bcfdf3611e2fee14755177f06a1c66422d02bdbf",
-      "issue": 1955
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -3802,84 +3554,6 @@
         "delivered": true
       }
     },
-    "finish:456c752d-d608-4a26-b57a-ad251d2956b4": {
-      "digest": "72baf22beb9b274d5733292ae7da0ce3012f566319fa04fc00902511965f5f76",
-      "issue": 1955,
-      "message": {
-        "kind": "queued",
-        "issue": 1955,
-        "at": 1798050644553,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "0c658a70f6847b9872e774b89ac91afbf3514ce7",
-        "delivered": true
-      }
-    },
-    "finish:456c752d-d608-4a26-b57a-ad251d2956b4:finish:1:admit": {
-      "digest": "e641a209bd0840b5bec50385f5308401f8152d133de96676b4c29e57d343abcb",
-      "issue": 1955,
-      "message": {
-        "kind": "admitted",
-        "issue": 1955,
-        "at": 1798050649533,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "0c658a70f6847b9872e774b89ac91afbf3514ce7",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:456c752d-d608-4a26-b57a-ad251d2956b4:finish:3:return:return:1955": {
-      "digest": "799cd91a854fae89abbca0310d2b39f8ec98ced56432e3f9e509f75271bd39d2",
-      "issue": 1955,
-      "message": {
-        "kind": "return",
-        "issue": 1955,
-        "at": 1798050710760,
-        "entry": 1,
-        "notice": {
-          "key": "1:Hosted S6 wait interrupted; its existing run remains discoverable",
-          "reason": "Hosted S6 wait interrupted; its existing run remains discoverable",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1798050710760,
-          "entry": 1,
-          "eventId": "finish:456c752d-d608-4a26-b57a-ad251d2956b4:finish:3:return:return:1955"
-        },
-        "delivered": true
-      }
-    },
-    "finish:49613d91-d8bd-4c88-9a9c-e71a1b987ff5": {
-      "digest": "05140717c5b9547dd62100d261ffe4450cf22e95b62eb4d043ae55cec5945ab5",
-      "issue": 1955,
-      "message": {
-        "kind": "queued",
-        "issue": 1955,
-        "at": 1798050857970,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "c8f0a55360abaa485d3e98a8bb33b50e7177e392",
-        "delivered": true
-      }
-    },
-    "finish:49613d91-d8bd-4c88-9a9c-e71a1b987ff5:finish:1:admit": {
-      "digest": "cc181699ed14c0169c4bd1ed160d65b5f1d309d91655c5f7b4fb1fa0ef383d9e",
-      "issue": 1955,
-      "message": {
-        "kind": "admitted",
-        "issue": 1955,
-        "at": 1798050862556,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "c8f0a55360abaa485d3e98a8bb33b50e7177e392",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
     "finish:7e448fbf-b329-4685-86eb-ab7eb2d2635e": {
       "digest": "a1be1bec232fc4c28120ae78fa3aa03d90d11fc2de74f88f1804ecb076f02bbc",
       "issue": 1959,
@@ -3891,37 +3565,6 @@
         "track": "ship",
         "layer": "product",
         "materialSha": "858f171765a897ddee3fb75b34e1185f12c1e172",
-        "delivered": true
-      }
-    },
-    "finish:49613d91-d8bd-4c88-9a9c-e71a1b987ff5:finish:3:s6-complete": {
-      "digest": "fba129ea51304462b01e575a8e728ddd3d3c3c98efbafcb82c80344116cf56f3",
-      "issue": 1955,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1955,
-        "at": 1798051364779,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "c8f0a55360abaa485d3e98a8bb33b50e7177e392",
-        "phase": "review",
-        "evidence": {
-          "id": "20261223T183800924-d69cdbe1",
-          "requestId": "s6:1955:d6ed01796c26820839e804dcaa6b988b",
-          "runId": 51408215593,
-          "materialSha": "c8f0a55360abaa485d3e98a8bb33b50e7177e392",
-          "status": "passed",
-          "finishedAt": "2026-12-23T18:42:11.180Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51408215593",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "### Цель и результат\nВ редакторе подложки сдвиг и масштабирование плана за пустое место сохраняют выделение (один предмет или группу) и «Свойства», мышью и пальцем. Щелчок или касание по пустому месту снимает выделение, как и раньше.\n\n### Решение и альтернативы\n- `_decorPointerDown` больше не снимает выделение, а запоминает указатель, нажатый на пустом месте с инструментом «Выбор». Решает отпускание: `decorEmptyRelease` вызывается из `_stagePointerUp` с тем же признаком «это был тап», которым пользуются комнаты (`blockedRoomTap`: нет сдвига, щипка, удержания).\n- Отвергнуто: снимать по событию `click`, как в редакторе устройств. Там пришлось бы перечислять селекторы, на которых щелчок не считается пустым, а предмет подложки под мышью определяется по точке, а не по элементу.\n\n### Риски и места для внимания\n- Отменённое нажатие (`pointercancel`) сбрасывает запомненный указатель и выделение не трогает.\n- Пока шло ревью #1956, вышла beta.7, и при переносе ветки строка #1956 попала в раздел beta.7 обеих историй изменений. В beta.7 этой правки нет; строка возвращена в «Не выпущено», раздел beta.7 совпадает с тегом побуквенно.\n- Правая кнопка, ластик, инструменты рисования и несохранённые «Свойства» идут прежними путями.\n\n### Проверки и ограничения\n- Новый `demo/smoke_decor_pan_selection.mjs`: один предмет и группа; сдвиг мышью и пальцем, щипок, отменённое нажатие, щелчок и касание. Без правки 10 строк из 16 красные, с правкой всё зелёное.\n- Home Assistant, сборка с правкой: все 15 проверок `camera decor` прошли, `pan with a selection` — без `known(…)`. Правка в `houseplan-e2e` готова и вливается следом: до слияния кода проверка обязана работать и на beta.6.\n- Прошли `properties_draft_pan`, `editor_drawing_pan`, `decor`. `decor_multiselect`, `decor_creation_selection`, `decor_line_click`, `decor_text`, `decor_images`, `furniture_pan`, `furniture_select`, `properties_panel`, `backdrop`, `backdrop_distance` прошли локально без проверки версии браузера: в этой среде другой Chromium.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     },
