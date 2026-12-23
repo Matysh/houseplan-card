@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52783,
-  "nextTicket": 1228,
+  "revision": 52784,
+  "nextTicket": 1229,
   "nextFence": 1228,
   "tasks": {
     "1210": {
@@ -2429,6 +2429,20 @@
         "sourceSha": "5058078c24878bd3fcbb601a7b608eb894160270"
       }
     },
+    "1963": {
+      "issue": 1963,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1963-quick-action-placement",
+      "materialSha": "1e0a8740ba3411fe6bede47c43d906975a237749",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1228,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798060880350,
+      "reviewEntry": 1
+    },
     "1964": {
       "issue": 1964,
       "track": "show",
@@ -3434,7 +3448,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1963
+  ],
   "active": {
     "issue": 1964,
     "worker": "finish",
@@ -3572,6 +3588,19 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:48c7809e-3b35-47fb-85a2-43975cec7ecd": {
+      "digest": "08e87d3befcf67310088423358d5901bf5edd5e292dcebe1074f1908d4b49180",
+      "issue": 1963,
+      "message": {
+        "kind": "queued",
+        "issue": 1963,
+        "at": 1798060880350,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "1e0a8740ba3411fe6bede47c43d906975a237749"
       }
     }
   },
