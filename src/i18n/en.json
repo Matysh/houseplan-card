@@ -921,7 +921,6 @@
   "marker.glow_radius.help.aria": "Help: glow radius",
   "markup.wallthick": "Thickness",
   "markup.select": "Select",
-  "title.markup_wallthick": "Thickness — click a wall to set its thickness from 0 to 100 cm.",
   "markup.hint_wallthick": "click a wall · Esc closes without applying",
   "wallthick.field": "Thickness",
   "wallthick.unit_cm": "cm",

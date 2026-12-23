@@ -3,10 +3,10 @@ import { css } from 'lit';
 export const panelHeaderStyles = css`
 /* #1184: one intrinsic header for panel and Lovelace. */
 .hdr[data-panel-flow] .header-actions > .snap-step {
-  flex:none; width:96px; height:44px; font-variant-numeric:tabular-nums;
+  flex:none; width:72px; height:44px; font-variant-numeric:tabular-nums;
 }
 /* Standalone field, unlike the space selector joined to its settings button. */
-.hdr[data-panel-flow] .header-actions > .snap-step::part(control) { border-radius:7px; }
+.hdr[data-panel-flow] .header-actions > .snap-step::part(control) { border-radius:7px; gap:4px; padding-inline:7px; }
 .panel-header-metrics .panel-icon-metric { display:inline-flex; flex:none; }
 .hdr[data-panel-flow] > .head {
   display:flex; flex-wrap:nowrap; gap:10px; padding:10px 12px;

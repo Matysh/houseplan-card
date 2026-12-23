@@ -614,8 +614,8 @@ const MUTANT_DEFINITIONS = [
     guard: 'npx tsc -p tsconfig.test.json && node scripts/fix-test-build.mjs && node --test test/properties-color-draft.test.mjs',
     because: '#1051 AC2/8: replacing user authority or the selected floor immediately removes render-only colour preview; ordinary controller negative inputs exercise the public draft API.',
     patches: [{file:'src/editors/properties/controller.ts',
-      find:"return draft && this.owns(draft) && draft.error?.key !== 'external_change'",
-      replace:"return draft && draft.error?.key !== 'external_change'"}],
+      find:"if (!owner || !this.owns(owner)) return [];",
+      replace:"if (!owner) return [];"}],
   },
   {
     id: 'decor-created-text-frame-unmeasured-1047',
@@ -1712,7 +1712,7 @@ const MUTANT_DEFINITIONS = [
     id: 'surface-stage-pointer-guard-removed',
     guard: compiledNodeSmoke('smoke_canvas_surface_gestures'),
     because: '#900 AC9 depends on trusted native field selection in a mounted stage without local stoppers; only real pointer routing exposes camera pan.',
-    patches: [{ file: 'src/houseplan-card.ts', find: '  private _stagePointerDown(ev: PointerEvent): void {\n    if (!sceneGestureFromPath(ev.composedPath())) return;', replace: '  private _stagePointerDown(ev: PointerEvent): void {' }],
+    patches: [{ file: 'src/houseplan-card.ts', find: '  private _stagePointerDown(ev: PointerEvent, cameraOnly?: \'drawing\' | \'draft\'): void {\n    if (!sceneGestureFromPath(ev.composedPath())) return;', replace: '  private _stagePointerDown(ev: PointerEvent, cameraOnly?: \'drawing\' | \'draft\'): void {' }],
   },
   {
     id: 'surface-contact-enters-view-pinch',
@@ -4759,9 +4759,9 @@ const MUTANT_DEFINITIONS = [
       replace: '    // mutant: the click is free to reach the stage\n',
     }, {
       file: 'src/stairs-editor.ts',
-      find: '        @pointerdown=${(event: PointerEvent) => this.pointerDown(event, stair, \'resize\', { sx: handle.sx, sy: handle.sy })}\n'
+      find: '        @pointerdown=${(event: PointerEvent) => this.pointerDown(event, source, \'resize\', { sx: handle.sx, sy: handle.sy })}\n'
         + '        @click=${stop}></circle>\n',
-      replace: '        @pointerdown=${(event: PointerEvent) => this.pointerDown(event, stair, \'resize\', { sx: handle.sx, sy: handle.sy })}></circle>\n',
+      replace: '        @pointerdown=${(event: PointerEvent) => this.pointerDown(event, source, \'resize\', { sx: handle.sx, sy: handle.sy })}></circle>\n',
     }],
   },
   {
@@ -8346,11 +8346,11 @@ const MUTANT_DEFINITIONS = [
     patches: [{
       file: 'src/houseplan-card.ts',
       find: '    const moved = nudgeDecorShape(\n'
-        + '      selected, renderDx, renderDy, NORM_W, this._decorH, CANVAS_LIMIT,\n'
+        + '      start, renderDx, renderDy, NORM_W, this._decorH, CANVAS_LIMIT,\n'
         + '    );',
       replace: "    this._decorSnap([renderDx, renderDy], 'mouse', selected.id);\n"
         + '    const moved = nudgeDecorShape(\n'
-        + '      selected, renderDx, renderDy, NORM_W, this._decorH, CANVAS_LIMIT,\n'
+        + '      start, renderDx, renderDy, NORM_W, this._decorH, CANVAS_LIMIT,\n'
         + '    );',
     }],
   },
@@ -8500,7 +8500,7 @@ const MUTANT_DEFINITIONS = [
     because: '#369e: both the card routing fence and the armed-tool fence reject a secondary mouse button. Bypassing both must not silently stamp furniture; the browser observes unchanged count and a later successful primary click.',
     patches: [{
       file: 'src/houseplan-card.ts',
-      find: "    if ((this._mode === 'decor' || this._mode === 'plan') && ev.button === 2) return;",
+      find: "    if (!cameraOnly && (this._mode === 'decor' || this._mode === 'plan') && ev.button === 2) return;",
       replace: '    // mutant: forward secondary decor input to the armed tool',
     }, {
       file: 'src/houseplan-editor-runtime.ts',
@@ -15457,8 +15457,8 @@ const MUTANT_DEFINITIONS = [
       + 'bringing the hidden collinear seams back into durable config (#477)',
     patches: [{
       file: 'src/houseplan-editor-runtime.ts',
-      find: '    const target = this._canonicalWallChainHistoryState(state);\n      if (target === \'state\') return target;',
-      replace: '    const target = state; // mutant: finished-chain history is restored literally',
+      find: '    let target = this._canonicalWallChainHistoryState(state);\n      if (target === \'state\') return target;',
+      replace: '    let target: typeof state = state; // mutant: finished-chain history is restored literally',
     }],
   },
   {
@@ -17769,11 +17769,11 @@ const MUTANT_DEFINITIONS = [
       + 'without losing a valid neighbouring strip; the executable frame boundary needs no browser',
     patches: [{
       file: 'src/led-strip-runtime.ts',
-      find: '    const device = byId.get(strip.marker as string);\n'
+      find: '    const device = byId.get(stored.marker);\n'
         + '    if (!device || device.space !== input.space.id) continue;',
       // Keep the mutant type-correct: the non-null assertion erases at runtime,
       // so the Node oracle must catch the missing-owner crash, not a tsc error.
-      replace: '    const device = byId.get(strip.marker as string)!;\n'
+      replace: '    const device = byId.get(stored.marker)!;\n'
         + '    if (device && device.space !== input.space.id) continue;',
     }],
   },
@@ -18450,7 +18450,7 @@ const MUTANT_DEFINITIONS = [
       + 'every tube it holds, or the card retains LED entries after it is gone',
     patches: [{
       file: 'src/led-strip-runtime.ts',
-      find: '  for (const view of frames.get(owner)?.frame.views ?? []) stripePaths.delete(view.strip);\n  frames.delete(owner);\n',
+      find: '  for (const view of frames.get(owner)?.frame.stripes ?? []) stripePaths.delete(view.strip);\n  frames.delete(owner);\n',
       replace: '',
     }],
   },
@@ -18580,8 +18580,12 @@ const MUTANT_DEFINITIONS = [
     guard: 'npx tsc -p tsconfig.test.json && node scripts/fix-test-build.mjs && node --test test/properties-controller.test.mjs',
     because: '#931 AC5/AC12: a same-field external edit cannot be overwritten by finishing an obsolete draft.',
     patches: [{file:'src/editors/properties/controller.ts',
-      find:"    if (draft.error?.key === 'external_change'\n      || !samePropertiesValue(draft.before, this.port.read(draft.identity, draft.field))) {",
-      replace:'    if (false) {'}],
+      find:"if (!this.unchanged(draft)) return Promise.resolve(reject({ key: 'external_change' }, draft));",
+      replace:"if (false) return Promise.resolve(reject({ key: 'external_change' }, draft));"}, {
+      file: 'src/editors/properties/controller.ts',
+      find:'this.owns(first) && drafts.every(draft => this.unchanged(draft))',
+      replace:'this.owns(first)'
+    }],
   },
   {
     id: 'properties-image-ratio-ignored',
@@ -18648,8 +18652,8 @@ const MUTANT_DEFINITIONS = [
     guard: 'node demo/smoke_properties_panel.mjs',
     because: '#931 r1 AC2: only computed custom-element paint reveals a cover-swatch overriding the solid plate and leaking checkerboard/alpha through the properties swatch.',
     patches: [{file:'src/editors/properties/surface.ts',
-      find:'.pickerLabels=${port.pickerLabels} .disabled=${pending} hide-label flat-swatch compact-swatch\n          @hp-color-opacity-open=${() => port.edit(field, JSON.stringify(color))}',
-      replace:'.pickerLabels=${port.pickerLabels} .disabled=${pending} hide-label flat-swatch compact-swatch cover-swatch\n          @hp-color-opacity-open=${() => port.edit(field, JSON.stringify(color))}'}],
+      find:'.pickerLabels=${port.pickerLabels} .disabled=${pending} hide-label flat-swatch compact-swatch\n          @hp-color-opacity-change=${(e: CustomEvent) => port.edit(field, JSON.stringify(e.detail))}',
+      replace:'.pickerLabels=${port.pickerLabels} .disabled=${pending} hide-label flat-swatch compact-swatch cover-swatch\n          @hp-color-opacity-change=${(e: CustomEvent) => port.edit(field, JSON.stringify(e.detail))}'}],
   },
   {
     id: 'properties-decor-dialog-skips-draft-gate',
@@ -19141,7 +19145,7 @@ const decorGroup1038Cases = [
     patches:[{file:'src/editors/properties/catalog.ts',find:"value: state, control: 'group-color', wide: true",replace:"value: state, control: 'group-color', wide: false"}]},
   {id:'decor-group-invalid-popup-dismissed-by-navigation-1038',guard:'node demo/smoke_decor_multiselect.mjs',
     because:'#1038 AC4/6: document-capture outside pointer delivery must not discard an invalid mounted group picker before the real canvas selection owner sees it.',
-    patches:[{file:'src/hp-color-opacity.ts',find:'      if (this.reportTouched && !this.prepareCompletion()) {',replace:'      if (false && this.reportTouched && !this.prepareCompletion()) {'}]},
+    patches:[{file:'src/hp-color-opacity.ts',find:'      if ((this.reportTouched || save) && !this.prepareCompletion()) {',replace:'      if (false && (this.reportTouched || save) && !this.prepareCompletion()) {'}]},
   {id:'decor-group-same-revision-selection-stays-retired-1038',guard:'node --test test/properties-editor.test.mjs',
     because:'#1038 AC1/6: a same-content external revision retires selection but a fresh explicit same-ID selection must establish a new current owner.',
     patches:[{file:'src/editors/properties/editor.ts',find:'      && (!identity || this.identity === this.selected)) return;',replace:'      ) return;'}]},

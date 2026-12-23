@@ -81,8 +81,8 @@ const chromeCoreStyles = unsafeCSS(css`
       .hdr .decorbar .editbar-tools { align-content: center; gap: 5px 4px; padding: 6px; }
       .hdr .decorbar .editbar-tools > .btn { min-height: 38px; padding-inline: 5px; }
       .hdr .decorbar .editbar-tools > .btn[data-tool="erase"] { min-width: 38px; }
-      .hdr .decorbar .editbar-end { display: grid; grid-template-columns: 38px 38px; gap: 4px; padding: 6px; align-content: center; }
-      .hdr .decorbar .editbar-end > .btn { height: 38px; min-height: 38px; width: 38px; min-width: 38px; }
+      .hdr .decorbar .editbar-end { display: grid; grid-template-columns: 40px 40px; gap: 4px; padding: 6px; align-content: center; }
+      .hdr .decorbar .editbar-end > .btn { height: 40px; min-height: 40px; width: 40px; min-width: 40px; }
       .hdr .decorbar .editbar-end > .barclose { order: -1; grid-column: 1 / -1; justify-self: end; }
     }
     @container hp-decor-tools (max-width: 380px) {

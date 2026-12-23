@@ -86,14 +86,18 @@ try {
       check(`${width}-${mode}-tools-not-clipped`, idle.controls.every(control => control.width > 0
         && control.y >= idle.bar.y && control.bottom <= idle.bar.bottom));
       if (mode === 'decor') {
-        check(`${width}-compact-colour-trigger`, idle.color.width === 40 && idle.color.height === 40);
+        check(`${width}-no-global-colour-trigger`, idle.color === null);
       }
       bars.push(idle.bar.height);
     }
     if (width >= 1000) check(`${width}-equal-single-row-toolbar-heights`, bars.every(height => Math.abs(height - bars[0]) < .5));
     console.log(JSON.stringify({ editorChrome: { width, toolbarHeights: bars } }));
   }
-  const picker = card.locator('hp-color-opacity[data-field="decor-color"]');
+  await page.evaluate(() => window.__hpTest.setTool('line'));
+  const picker = card.locator('.editor-secondary hp-color-opacity[data-field="decor-color"]');
+  await picker.waitFor();
+  const layout = await picker.locator('[data-field="colour-open"]').boundingBox();
+  check('drawing colour has an operable trigger', layout.width >= 40 && layout.height >= 40);
   await picker.locator('[data-field="colour-open"]').click();
   await picker.locator('[data-field="colour-hex"]').fill('#13579b');
   await picker.locator('[data-field="colour-hex"]').press('Tab');

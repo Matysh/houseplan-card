@@ -324,8 +324,8 @@ export function installHpTest(selectors) {
       }
       target.click();
       await settled();
-      if (deviceId !== undefined && find(c, 'propertiesPanel') && !find(c, 'dialogOfKind', { kind: 'marker' })) {
-        // #931: a single click now selects; the native double-click keeps the
+      if (deviceId !== undefined && !find(c, 'dialogOfKind', { kind: 'marker' })) {
+        // #1924: a single click selects at any width; the double-click keeps the
         // full settings entrypoint. Never bypass that handler via private state.
         const selected = findAction(c, 'device', { id: deviceId });
         if (!selected) throw missing('openMarkerDialog', c, 'device', { id: deviceId });

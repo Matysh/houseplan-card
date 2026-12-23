@@ -921,7 +921,6 @@
   "marker.glow_radius.help.aria": "Aide : rayon du halo",
   "markup.wallthick": "Épaisseur",
   "markup.select": "Sélectionner",
-  "title.markup_wallthick": "Épaisseur — cliquez sur un mur pour définir son épaisseur de 0 à 100 cm.",
   "markup.hint_wallthick": "cliquez sur un mur · Échap ferme sans appliquer",
   "wallthick.field": "Épaisseur",
   "wallthick.unit_cm": "cm",

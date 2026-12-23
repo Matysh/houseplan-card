@@ -921,7 +921,6 @@
   "marker.glow_radius.help.aria": "Hilfe: Leuchtradius",
   "markup.wallthick": "Dicke",
   "markup.select": "Auswählen",
-  "title.markup_wallthick": "Dicke — klicken Sie auf eine Wand, um ihre Dicke von 0 bis 100 cm festzulegen.",
   "markup.hint_wallthick": "klicken Sie auf eine Wand · Esc schließt ohne Anwendung",
   "wallthick.field": "Dicke",
   "wallthick.unit_cm": "cm",

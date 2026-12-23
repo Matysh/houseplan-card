@@ -701,6 +701,7 @@ export const planStyles = css`
     .rlhandle.bl { left: -6px; bottom: -6px; cursor: nesw-resize; }
     :host([data-pointer-hover]) .stage.markup .roomlabel:hover .rlhandle { display: block; }
     .stage.markup .roomlabel { pointer-events: auto; }
+    .stage.markup .roomlabel[data-room-picked] { outline: 2px solid var(--primary-color); outline-offset: 3px; border-radius: 6px; }
     .stage.mode-view .roomlabel {
       pointer-events: auto;
       cursor: pointer;

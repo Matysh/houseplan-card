@@ -161,9 +161,9 @@ test('#676 stair gestures swallow the synthesized click and the View tooltip kee
       + '    setTimeout(() => { this.owner._suppressClick = false; }, 0);\n',
     '      this.draft = null;\n      this.swallowNextClick();\n',
     '    if (!drag || drag.pid !== event.pointerId) return false;\n    this.swallowNextClick();\n',
-    "@pointerdown=${(event: PointerEvent) => this.pointerDown(event, stair, 'resize', { sx: handle.sx, sy: handle.sy })}\n"
+    "@pointerdown=${(event: PointerEvent) => this.pointerDown(event, source, 'resize', { sx: handle.sx, sy: handle.sy })}\n"
       + '        @click=${stop}></circle>',
-    "@pointerdown=${(event: PointerEvent) => this.pointerDown(event, stair, 'rotate')}\n"
+    "@pointerdown=${(event: PointerEvent) => this.pointerDown(event, source, 'rotate')}\n"
       + '          @click=${stop}></circle>',
   );
   assert.equal((editor.match(/@click=\$\{stop\}/g) || []).length, 2, 'both handle kinds stop their click');

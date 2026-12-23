@@ -150,10 +150,13 @@ test('#489 dialog actions, editor tool vocabulary and panel hooks remain represe
 
   const toolValues = new Set(contract.hooks.tool.attributes['data-tool']);
   for (const required of [
-    'select', 'draw', 'column', 'merge', 'split', 'resize', 'wall-thickness',
+    'select', 'draw', 'column', 'merge', 'split', 'resize',
     'delete-room', 'opening', 'add-device', 'device-inbox', 'icon-rules',
     'backdrop', 'line', 'rect', 'ellipse', 'text', 'furniture', 'image', 'erase',
   ]) assert.ok(toolValues.has(required), `missing data-tool ${required}`);
+  assert.equal(toolValues.has('wall-thickness'), false, '#1924 moves wall thickness out of the tool strip');
+  assert.match(all, /fieldId: 'selection-wall-thickness'/);
+  assert.match(all, /data-action="selection-wall-apply"/);
 
   const menu = sources.find((entry) => entry.relative === 'panel-header-menu.ts')?.text || '';
   assert.deepEqual([...templateAttributeValues(menu, 'data-hp', 'panel-header-menu.ts')], ['panel-menu']);

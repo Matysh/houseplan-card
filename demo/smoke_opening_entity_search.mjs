@@ -126,7 +126,8 @@ const out = await page.evaluate(async (fixture) => {
   await settle();
 
   const result = {
-    menuOpeningOrder: doorMenuOrder === 'opening-settings,opening-swap-hinges,opening-change-side,opening-delete,editor-context-other-targets',
+    // A door and its carrier are not two independent hit targets (#1924).
+    menuOpeningOrder: doorMenuOrder === 'opening-settings,opening-swap-hinges,opening-change-side,opening-delete',
     hingeWasReversed, hingeKeepsOtherFields, hingeUndoWorks, hingeRedoWorks,
     menuOpensExistingDialog: c._openingDialog?.id === opening.id,
     realDoorFixtureExists: true,

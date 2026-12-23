@@ -921,7 +921,6 @@
   "marker.glow_radius.help.aria": "Подсказка: радиус свечения",
   "markup.wallthick": "Толщина",
   "markup.select": "Выбрать",
-  "title.markup_wallthick": "Толщина — клик по стене задаёт толщину от 0 до 100 см.",
   "markup.hint_wallthick": "клик по стене · Esc закрывает без применения",
   "wallthick.field": "Толщина",
   "wallthick.unit_cm": "см",

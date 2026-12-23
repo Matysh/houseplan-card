@@ -82,7 +82,14 @@ for(const mode of ['plan','devices','decor']){
  await clickHeaderAction(card,'mode-'+mode);await settle();
  const controls=await card.locator('.editbar-end').evaluate(el=>[...el.querySelectorAll(':scope > .btn')].map(b=>{const r=b.getBoundingClientRect();return {hp:b.dataset.hp,close:b.classList.contains('barclose'),x:r.x,y:r.y,w:r.width,h:r.height};}).sort((a,b)=>a.y-b.y));
  assert.equal(controls.length,3);assert.equal(controls[0].close,true);
- assert.ok(controls.every(b=>b.w===40&&b.h===40&&b.x===controls[0].x));assert.equal(controls[1].y-controls[0].y,44);assert.equal(controls[2].y-controls[1].y,44);
+ assert.ok(controls.every(b=>b.w===40&&b.h===40));
+ assert.equal(controls[1].y-controls[0].y,44);
+ if (mode === 'decor') {
+   assert.equal(controls[2].y, controls[1].y, 'undo and redo share the compact row');
+   assert.equal(Math.abs(controls[2].x-controls[1].x),44);
+ } else {
+   assert.ok(controls.every(b=>b.x===controls[0].x));assert.equal(controls[2].y-controls[1].y,44);
+ }
  evidence.editors.push({mode,controls});
  await card.locator('.editbar-end .barclose').click();await settle();assert.equal(await page.evaluate(()=>window.__card._mode),'view');
 }
