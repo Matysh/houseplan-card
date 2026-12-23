@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52253,
+  "revision": 52254,
   "nextTicket": 1200,
   "nextFence": 1198,
   "tasks": {
@@ -2514,14 +2514,24 @@
       "ownerDecision": null,
       "ticket": 1197,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798029311828,
       "reviewEntry": 1,
       "patchId": "d584cc56c13a5f643c6781cb22d2cb69b65bdab4",
       "changedFiles": [
         "demo/fixtures/ui-polish-1924-properties-reference.json",
         "demo/smoke_ui_polish_963_reference.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261223T125144924-dfbfdf6f",
+        "name": "Тесты для задачи #1943 (перед ревью)",
+        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T125144924-dfbfdf6f/report.json",
+        "materialSha": "052a7e90816c2a018d51a1053b12513f8972dbd7",
+        "status": "passed",
+        "finishedAt": "2026-12-23T12:53:19.702Z",
+        "execution": "wsl",
+        "failures": []
+      }
     },
     "1944": {
       "issue": 1944,
@@ -3494,9 +3504,9 @@
     "fence": 1197,
     "materialSha": "052a7e90816c2a018d51a1053b12513f8972dbd7",
     "expectedBase": "e112e0fc91f0f4b8ad09585d2c90bb318c6e365e",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798030272354,
-    "expiresAt": 1798030684171,
+    "expiresAt": 1798034000658,
     "patchId": "d584cc56c13a5f643c6781cb22d2cb69b65bdab4"
   },
   "events": {
@@ -3734,6 +3744,35 @@
         "materialSha": "c171f00071a64b20f687293dabcd9960ea473b74",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:647356e2-bbfe-4bc5-af10-2ae08bd7888f:finish:2:s6-complete": {
+      "digest": "a7621f66e2742c80b5429184c5cd9e782e430d7c126ad4f4f3102116c7f58287",
+      "issue": 1943,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1943,
+        "at": 1798030400658,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "052a7e90816c2a018d51a1053b12513f8972dbd7",
+        "phase": "review",
+        "evidence": {
+          "id": "20261223T125144924-dfbfdf6f",
+          "name": "Тесты для задачи #1943 (перед ревью)",
+          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T125144924-dfbfdf6f/report.json",
+          "materialSha": "052a7e90816c2a018d51a1053b12513f8972dbd7",
+          "status": "passed",
+          "finishedAt": "2026-12-23T12:53:19.702Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Числовая фикстура измерена на отдельно собранном прототипе #1924 из `5238c3efb00bafd576b0c18b059c112b0fb87829`, на точной базе `052765167bcdf29fcc97d3c303e12a779da66ff8` с заявленным SHA-256 патча `939b3ce74838951b1d8b59b1458a90d6a37d803f84a39b7ae23ec0f988f12701`. Все 18 пар совпали с бетой по измеряемым геометрии и оформлению; документ происхождения зафиксирован рядом с числовыми данными. `node demo/smoke_ui_polish_963_reference.mjs` локально — OK. Отдельный PNG-набор stable не утверждается этой задачей.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
