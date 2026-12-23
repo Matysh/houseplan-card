@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52483,
-  "nextTicket": 1211,
+  "revision": 52484,
+  "nextTicket": 1212,
   "nextFence": 1211,
   "tasks": {
     "1210": {
@@ -2422,6 +2422,20 @@
         "status": "published",
         "sourceSha": "85d37d5ccab2eb9f6c1aaeeff907b0a3651c9a79"
       }
+    },
+    "1953": {
+      "issue": 1953,
+      "track": "show",
+      "layer": "product",
+      "branch": "issue/1953-e2e-camera",
+      "materialSha": "401d2e12da31bcbaa6eace35efbf8d5a260e40fd",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1211,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798042884069,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -3369,7 +3383,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1953
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3399,6 +3415,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:e675820e-1d3d-4a1e-b84c-1553e0b4f653": {
+      "digest": "563425ab8377e0b05ecf48837ed5b516983e9556f7311ec4955f0c815e5751ad",
+      "issue": 1953,
+      "message": {
+        "kind": "queued",
+        "issue": 1953,
+        "at": 1798042884069,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "401d2e12da31bcbaa6eace35efbf8d5a260e40fd"
       }
     }
   },
