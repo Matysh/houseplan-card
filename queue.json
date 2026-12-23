@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52035,
-  "nextTicket": 1188,
+  "revision": 52036,
+  "nextTicket": 1189,
   "nextFence": 1187,
   "tasks": {
     "1210": {
@@ -2346,11 +2346,11 @@
       "materialSha": "5cd442543c7544085c27889721ddc3f257b17142",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1185,
-      "queued": false,
+      "ticket": 1188,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1798023779014,
-      "reviewEntry": 1,
+      "readyAt": 1798024695408,
+      "reviewEntry": 2,
       "patchId": "eb9159f2dbb7777fcea2d42f99b634220489ab0b",
       "changedFiles": [
         "demo/helpers/dialog-picker-extra-998.mjs",
@@ -2371,7 +2371,6 @@
         "demo/smoke_marker_write_rollback.mjs",
         "demo/smoke_opening_light_transparent.mjs"
       ],
-      "reason": "s6-budget-expansion",
       "notice": {
         "key": "1:s6-budget-expansion",
         "reason": "s6-budget-expansion",
@@ -3471,7 +3470,8 @@
     }
   },
   "waiting": [
-    1935
+    1935,
+    1930
   ],
   "active": {
     "issue": 1934,
@@ -3702,6 +3702,19 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:4e9e1fa9-35d5-48da-b18e-1c3075acc3a0:expanded-ready": {
+      "digest": "ab88964b9cb01310452f76234d93a0f478992e43132b473731014c487898e558",
+      "issue": 1930,
+      "message": {
+        "kind": "queued",
+        "issue": 1930,
+        "at": 1798024695408,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "5cd442543c7544085c27889721ddc3f257b17142"
       }
     }
   },
