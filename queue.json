@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52501,
+  "revision": 52502,
   "nextTicket": 1213,
   "nextFence": 1212,
   "tasks": {
@@ -2592,7 +2592,10 @@
         "runStatus": "completed",
         "publicationPending": true,
         "expectedBase": "85d37d5ccab2eb9f6c1aaeeff907b0a3651c9a79"
-      }
+      },
+      "automationError": "automation-error",
+      "automationSince": 1798043593956,
+      "automationDetail": "Git push failed (exit 1)"
     }
   },
   "ownerDecisions": {},
@@ -3625,6 +3628,10 @@
     },
     "finish:e675820e-1d3d-4a1e-b84c-1553e0b4f653:finish:9:review-complete": {
       "digest": "f9008894f9efea4ed7d39c05481e73b3dae41d250d95323c8099b5491bd4e61b",
+      "issue": 1953
+    },
+    "finish:e675820e-1d3d-4a1e-b84c-1553e0b4f653:finish:10:automation-pending": {
+      "digest": "09da9d89cafd39807a74237c8cb8fa5f429b4fd043f913bc21f9be92b27b94aa",
       "issue": 1953
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
