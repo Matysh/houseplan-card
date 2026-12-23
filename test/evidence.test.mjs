@@ -183,6 +183,7 @@ test('an announced change is accepted only as announced and looked at; everythin
   const plan = lab.review([item('expected', 'announced', { declared: 50 }), { kind: 'expected', scenario: 'houseplan-e2e#7', what: 'two new scenarios', frames: ['admin/plan/fresh.png', 'upgrade/start/fresh.png'] }]);
   assert.deepEqual(plan.accepted, ['admin/plan/announced.png', 'admin/plan/fresh.png', 'upgrade/start/fresh.png']);
   assert.deepEqual(plan.unreviewed, ['admin/plan/defect.png', 'admin/plan/doubt.png', 'admin/plan/gone.png', 'admin/plan/wavers.png']);
+  assert.deepEqual(lab.review([item('noise', 'wavers')], { execute: false }).unreviewed, ['admin/plan/defect.png', 'admin/plan/doubt.png', 'admin/plan/gone.png'], 'accepted since this comparison');
   const row = readAccepted(join(lab.evidence, 'accepted')).frames['admin/plan/announced.png'];
   assert.equal(row.decision, 'houseplan-card#50 (agent): a dot in the corner'); assert.equal(row.version, 'v2.2.0-beta.1');
 });
