@@ -10090,7 +10090,15 @@ export class HouseplanCard extends LitElement {
       this._pendingRefitSize = null;
       // A hidden-stage restore can deliberately leave no camera. The size is
       // familiar, but its first valid delivery still has to finish that restore.
-      if (!this._view) this._applyView(this._zoom);
+      const view = this._view;
+      if (!view) this._applyView(this._zoom, undefined, undefined, size);
+      // During cold startup a header reflow can publish the stage size before
+      // a camera fitted to its old height is adopted. The recorded size is
+      // then correct but the camera is not; SVG letterboxes while HTML does not.
+      else if (!this._cameraTransition.active && view.w > 0 && view.h > 0
+          && Math.abs(view.h - view.w * size[1] / size[0]) * size[0] / view.w >= 0.5) {
+        if (this._applyView(this._zoom, view.x + view.w / 2, view.y + view.h / 2, size)) this.requestUpdate();
+      }
       return;
     }
     // A real resize is structural and owns the new stage geometry.

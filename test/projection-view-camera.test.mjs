@@ -8,7 +8,7 @@ import {isoCameraFor, unprojectFloorPoint, projectedFrame} from '../test-build/i
 import {turnRect, turnPoint, inversePlanRotation} from '../test-build/view-frame.js';
 
 const close = (a,b) => assert.ok(Math.abs(a-b)<1e-8, `${a} != ${b}`);
-test('#1469 same measured size completes a missing camera but never interrupts an existing command',()=>{
+test('#1469/#1964 same measured size reconciles missing or stale cameras without interrupting an active command',()=>{
   const source=ts.createSourceFile('houseplan-card.ts',readFileSync(new URL('../src/houseplan-card.ts',import.meta.url),'utf8'),ts.ScriptTarget.Latest,true);
   let method;
   const find=node=>{
@@ -23,12 +23,28 @@ test('#1469 same measured size completes a missing camera but never interrupts a
   Object.assign(card,{_recoveryViewport:null,_warmViewportPending:null,_floorPreparation:{pending:false},
     _modeTransitionBusy:false,_warmModeRequest:null,_usesScreenCamera:false,_bootSoft:false,
     _stageEl:{clientWidth:1280,clientHeight:655},_lastValidStageSize:[1280,655],_zoom:2.18,_view:null,
-    _cancelCameraTransition(){cancellations++;},_applyView(zoom){applied.push(zoom);this._view={x:1,y:2,w:3,h:4};}});
-  card._refitView();assert.deepEqual(applied,[2.18]);assert.ok(card._view);
+    updates:0, requestUpdate(){this.updates++;}, _cameraTransition:{active:false},
+    _cancelCameraTransition(){cancellations++;},
+    _applyView(zoom,x=0,y=0,size=[1280,655]){
+      applied.push([zoom,x,y,size]);
+      const w=2600*size[0]/size[1],h=2600;
+      this._view={x:x-w/2,y:y-h/2,w,h};return true;
+    }});
+  card._refitView();assert.deepEqual(applied,[[2.18,0,0,[1280,655]]]);assert.ok(card._view);
   const accepted=card._view;card._cameraTransition={active:true};
   card._refitView();assert.strictEqual(card._view,accepted);
-  assert.deepEqual(applied,[2.18]);assert.equal(cancellations,0);
+  assert.equal(applied.length,1);assert.equal(cancellations,0);
   assert.equal(card._cameraTransition.active,true);
+  // The new two-row header's scene size has already been accepted. An older
+  // 844×325 startup fit then arrived; no further resize is required to fix it.
+  card._stageEl={clientWidth:844,clientHeight:271};card._lastValidStageSize=[844,271];
+  card._view={x:100,y:200,w:6752,h:2600};
+  const stale=card._view;card._refitView();assert.strictEqual(card._view,stale);
+  card._cameraTransition.active=false;card._refitView();
+  assert.deepEqual(applied[1],[2.18,3476,1500,[844,271]]);
+  close(card._view.w/card._view.h,844/271);
+  assert.equal(card.updates,1);
+  card._refitView();assert.equal(applied.length,2,'a coherent camera is a no-op');
 });
 test('#1469 a cold camera cannot accept an absent, zero-axis or non-finite stage',()=>{
   for(const size of [null,undefined,[0,655],[1280,0],[-1,655],[NaN,655],[1280,Infinity]])
