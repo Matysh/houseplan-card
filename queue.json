@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51587,
+  "revision": 51588,
   "nextTicket": 1179,
   "nextFence": 1179,
   "tasks": {
@@ -8864,7 +8864,17 @@
         "docs/LIGHT.md",
         "docs/release-ledger/v2.1.3/1926.json",
         "scripts/mutation-registry.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261223T071017092-469eceb0",
+        "name": "Тесты для задачи #1926 (перед слиянием)",
+        "reportPath": "/home/sergey/hp-1914/.git/process-next/runs/20261223T071017092-469eceb0/report.json",
+        "materialSha": "9be5e85e4af73720b61b23d9f4146a8358644f39",
+        "status": "passed",
+        "finishedAt": "2026-12-23T07:17:37.027Z",
+        "execution": "wsl",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -9820,9 +9830,9 @@
     "fence": 1178,
     "materialSha": "9be5e85e4af73720b61b23d9f4146a8358644f39",
     "expectedBase": "5d933d504e9926092797d51799351196a6ad5276",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1798010264916,
-    "expiresAt": 1798010579419,
+    "expiresAt": 1798013883194,
     "patchId": "d7225e9cd98b767bf599407116561f3eb667a5a2"
   },
   "events": {
@@ -9900,6 +9910,10 @@
     },
     "finish:84e433b9-36fb-4137-ae23-ee3fef3c0653": {
       "digest": "a641dad4cbfffd798b282d6b38be290c73e28b00d208163ee4c0b7bdda9756d3",
+      "issue": 1926
+    },
+    "finish:0f7897f5-73b6-448f-958e-972d36fe5b6e:finish:3:s6-complete": {
+      "digest": "b0c2781fdec8912a4994360251b171411b7f5711584c38362b673848fcdcb73e",
       "issue": 1926
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
