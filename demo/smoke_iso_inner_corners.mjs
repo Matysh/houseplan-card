@@ -5,6 +5,7 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { finish } from './serve.mjs';
 import { startIsoPaintScene, settleIsoPaint, zoomIsoPaint } from './helpers/iso-paint-scene.mjs';
+import { projectGraphSpace } from '../test-build/plan-graph.js';
 
 const { config: lab } = JSON.parse(readFileSync(new URL('./ui-lab/default-plan/fixture.json', import.meta.url), 'utf8'));
 const reviewDir = process.env.HP_INNER_CORNERS_REVIEW_DIR;
@@ -13,9 +14,14 @@ const { page, browser } = await startIsoPaintScene({
   width: 860, height: 640, dpr: 2, browserArgs: ['--enable-unsafe-swiftshader'],
   configureFixture(fixture) {
     fixture.config.model_version = lab.model_version;
-    fixture.config.spaces = lab.spaces.map(space => space.id !== 'lab_ground' ? space : {
-      ...space, settings: { ...space.settings, show_names: false, transparent_walls_3d: true,
-        room_opacity: .38, wall_fill: { c: '#7d98a8', a: .36 }, glow_enabled: false },
+    // The exported lab snapshot has archived projections. This scene paints
+    // the same authoritative graph, with its current derived wall coordinates.
+    fixture.config.spaces = lab.spaces.map(space => {
+      const projected = projectGraphSpace(space, space.plan_graph).space;
+      return space.id !== 'lab_ground' ? projected : {
+        ...projected, settings: { ...space.settings, show_names: false, transparent_walls_3d: true,
+          room_opacity: .38, wall_fill: { c: '#7d98a8', a: .36 }, glow_enabled: false },
+      };
     });
   },
 });
