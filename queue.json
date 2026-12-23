@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51875,
+  "revision": 51876,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -2220,43 +2220,6 @@
         "sourceSha": "2fb3fc05ac51b8498d81c4f3ade734af0031f6c7"
       }
     },
-    "1819": {
-      "issue": 1819,
-      "branch": "fix/1819-furniture-corner-guard",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "495936eb57f33fb84a96981891110530bce22067",
-      "mergedSha": "961a270e2d53fd5c7461e46b891a8747102263ca",
-      "mergedAt": 1797399035343,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": null,
-          "cycleMilestone": 25
-        },
-        "commentCurrent": true,
-        "commentDigest": "d1c65df9ac3a3cbebb03",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "961a270e2d53fd5c7461e46b891a8747102263ca"
-      }
-    },
     "1821": {
       "issue": 1821,
       "branch": "codex/1821-radius-help",
@@ -2337,20 +2300,17 @@
       "removedToRelease": false,
       "completion": {
         "labels": true,
-        "milestone": false,
+        "milestone": "not-required",
         "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
+        "status": "complete",
+        "errors": {},
         "labelsFrom": "S6-in-progress",
         "removedToRelease": false,
-        "classificationAt": "5d933d504e9926092797d51799351196a6ad5276",
         "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
+        "commentDigest": "34c7bc28ce5c545336ab",
         "commentFacts": {
           "labels": true,
-          "milestone": false,
+          "milestone": "not-required",
           "target": null
         }
       },
