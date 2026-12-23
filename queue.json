@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51889,
+  "revision": 51890,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -2214,44 +2214,6 @@
         "status": "not-required"
       }
     },
-    "1833": {
-      "issue": 1833,
-      "branch": "codex/1833-window-reveals",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "c8a7f398199dd837be3440cd40d8562b5ce87668",
-      "mergedSha": "20e23e7d014bbd2f0f3c3ef08522b193268eea8c",
-      "mergedAt": 1797669470755,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": true,
-      "reviewRequest": "review:1833:1:a4b9a9cca1e1726b764bff8af6c2a5defa82975d:c8a7f398199dd837be3440cd40d8562b5ce87668",
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": true,
-        "milestoneTarget": {
-          "milestone": null,
-          "cycleMilestone": 24
-        },
-        "commentCurrent": true,
-        "commentDigest": "d1c65df9ac3a3cbebb03",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "20e23e7d014bbd2f0f3c3ef08522b193268eea8c"
-      }
-    },
     "1835": {
       "issue": 1835,
       "branch": "codex/1835-hidden-columns",
@@ -3630,20 +3592,17 @@
       "removedToRelease": false,
       "completion": {
         "labels": true,
-        "milestone": false,
+        "milestone": "not-required",
         "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
+        "status": "complete",
+        "errors": {},
         "labelsFrom": "S6-in-progress",
         "removedToRelease": false,
-        "classificationAt": "cdf6c1f3ba19f706b241a4cead87fbb5f6e2818a",
         "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
+        "commentDigest": "34c7bc28ce5c545336ab",
         "commentFacts": {
           "labels": true,
-          "milestone": false,
+          "milestone": "not-required",
           "target": null
         }
       },
