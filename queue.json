@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51863,
+  "revision": 51864,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -2179,43 +2179,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "5923f94b1ddf65af4bd80f40cb2cb5c2a95c7f05"
-      }
-    },
-    "1654": {
-      "issue": 1654,
-      "branch": "codex/1654-iso-sun-witness",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "fc1f4c60561d8b729f83c567dc770d5d228b130c",
-      "mergedSha": "cb6dbce1a5e35a5a86c9526eca3eaebba1665573",
-      "mergedAt": 1796275245546,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1654:1:6c1132e1ffbc87f76509b8acbfb7ad84a3c3c1b9:fc1f4c60561d8b729f83c567dc770d5d228b130c",
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "classificationAt": "f6c6ddf7a16c3cfce5d78cfc395ac949a33e12ad",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "cb6dbce1a5e35a5a86c9526eca3eaebba1665573"
       }
     },
     "1676": {
