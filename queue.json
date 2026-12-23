@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52900,
+  "revision": 52901,
   "nextTicket": 1235,
   "nextFence": 1235,
   "tasks": {
@@ -2079,7 +2079,17 @@
         "process-next/catalog/selections.mjs",
         "process-next/lib/e2e.mjs",
         "process-next/test/e2e.test.mjs"
-      ]
+      ],
+      "reason": "Hosted preparation failed after its one automatic retry; inspect the linked Actions run",
+      "notice": {
+        "key": "1:Hosted preparation failed after its one automatic retry; inspect the linked Actions run",
+        "reason": "Hosted preparation failed after its one automatic retry; inspect the linked Actions run",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1798065068690,
+        "entry": 1,
+        "eventId": "finish:fefe4803-99ad-40c7-a40e-8d54cae1512a:finish:2:return:return:1954"
+      }
     },
     "1955": {
       "issue": 1955,
@@ -3398,18 +3408,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1954,
-    "worker": "github-coordinator",
-    "token": "1234:github:51452861255:1:tick:2:admit",
-    "fence": 1234,
-    "materialSha": "658241f51f334e6e6778980cd482406efb512d33",
-    "expectedBase": "23fc6cf0add65eb4e4c6af8df58dd5ab6962fe88",
-    "phase": "testing",
-    "admittedAt": 1798064768289,
-    "expiresAt": 1798065329356,
-    "patchId": "a8ce739b021b86f2dfb5015f9ca961de3602c160"
-  },
+  "active": null,
   "events": {
     "github:51452861255:1:completions:message:7f5f0c4ca95603b766ccc5224208eafe4e2c5c44ca9600ed2da98ea72b5eae15": {
       "digest": "2d1220b1e312a1895294614a409e86257c016a013ef1eb725ae4ce5a6ff5c55c",
@@ -3445,6 +3444,10 @@
     },
     "finish:5eb13604-d0e6-4e87-ba6f-5b5974847c33": {
       "digest": "4241988c84d86100ff0301605a79d34da7bf9ead4a6e12ae1b2915e120b85f2d",
+      "issue": 1954
+    },
+    "finish:fefe4803-99ad-40c7-a40e-8d54cae1512a:finish:2:return": {
+      "digest": "c17a9c66735efab5ba8620c0f6450dccce13abcf7c409a9c59374a6252ea0b26",
       "issue": 1954
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3515,6 +3518,25 @@
         "track": "show",
         "layer": "product",
         "materialSha": "23fc6cf0add65eb4e4c6af8df58dd5ab6962fe88"
+      }
+    },
+    "finish:fefe4803-99ad-40c7-a40e-8d54cae1512a:finish:2:return:return:1954": {
+      "digest": "c17a9c66735efab5ba8620c0f6450dccce13abcf7c409a9c59374a6252ea0b26",
+      "issue": 1954,
+      "message": {
+        "kind": "return",
+        "issue": 1954,
+        "at": 1798065068690,
+        "entry": 1,
+        "notice": {
+          "key": "1:Hosted preparation failed after its one automatic retry; inspect the linked Actions run",
+          "reason": "Hosted preparation failed after its one automatic retry; inspect the linked Actions run",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1798065068690,
+          "entry": 1,
+          "eventId": "finish:fefe4803-99ad-40c7-a40e-8d54cae1512a:finish:2:return:return:1954"
+        }
       }
     }
   },
