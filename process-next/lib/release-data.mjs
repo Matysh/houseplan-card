@@ -1,3 +1,5 @@
+import { declarationProblems } from './evidence.mjs';
+
 /** Small readers for existing release facts. Missing bookkeeping never rejects a task merge. */
 const sha = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
 const categories = new Set(['major', 'stable-fix', 'infra', 'line-fix']);
@@ -42,6 +44,15 @@ export async function missingReleaseEntry({ git, issue, materialSha, changedFile
   try {
     const path = `docs/release-ledger/${await baseStableAt(git, materialSha)}/${issue}.json`;
     return await git.git(['ls-tree', '--name-only', materialSha, path]) ? null : path;
+  } catch { return null; }
+}
+
+/** What is wrong with the announced frame changes of this task (#1923), or null.
+ * Having none is fine: a task that does not change the picture says nothing. */
+export async function frameAnnouncementProblem({ git, issue, materialSha }) {
+  try {
+    const path = `docs/release-ledger/${await baseStableAt(git, materialSha)}/${issue}.json`;
+    return declarationProblems(JSON.parse(await git.git(['show', `${materialSha}:${path}`]))).join('; ') || null;
   } catch { return null; }
 }
 

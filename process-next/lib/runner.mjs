@@ -1,10 +1,10 @@
 import { spawn, execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { createWriteStream, mkdirSync, readFileSync } from 'node:fs';
+import { createWriteStream, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { s6PlanIdentity } from './s6-budget.mjs';
 import { digest, inputIdentity, outputIdentity, matchesInputs, defaultStateDir, ResultStore, readJson, stepIdentity, writeJson } from './storage.mjs';
-import { acceptedFrames } from './evidence.mjs';
+import { acceptedFrames, declaredFrames, reviewedFrames } from './evidence.mjs';
 
 const implementation = digest(readFileSync(new URL('./runner.mjs', import.meta.url)) + readFileSync(new URL('./storage.mjs', import.meta.url)));
 
@@ -275,8 +275,13 @@ export async function runPlan(plan, { root, e2eRoot, stateDir, jobs = 2,
   report.status = classifyRun(report.results);
   if (roots.e2e && plan.steps.some(step => step.cwd === 'e2e')) {
     // Read once at the end: a reused result may be older than an acceptance.
-    try { report.evidenceAccepted = acceptedFrames(readJson(join(roots.e2e, 'evidence/accepted/index.json'))); }
-    catch { report.evidenceAccepted = null; }
+    const read = path => { try { return readJson(path); } catch { return null; } };
+    const accepted = read(join(roots.e2e, 'evidence/accepted/index.json'));
+    report.evidenceAccepted = acceptedFrames(accepted);
+    report.evidenceReviews = reviewedFrames(accepted, read(join(roots.e2e, 'evidence/open/index.json')));
+    let ledger = [];
+    try { ledger = readdirSync(join(roots.root, 'docs/release-ledger'), { recursive: true }).filter(name => /(^|[\\/])\d+\.json$/.test(name)); } catch { /* no entries, no announcements */ }
+    report.evidenceDeclared = declaredFrames(ledger.map(name => read(join(roots.root, 'docs/release-ledger', name))));
   }
   if (budget) {
     const realFailure = report.results.some(step => !step.diagnostic && ['failed', 'error', 'timed-out', 'unavailable', 'invalidated'].includes(step.status));

@@ -5,6 +5,7 @@
 - Refresh derived walls from the authoritative UI Lab graph before timing lowered 3D walls. [#1932](https://github.com/Matysh/houseplan-card/issues/1932)
 - List and remove shared-wall openings when merging rooms. Mark openings left without a wall in the plan editor and hide them in 2D and 3D View. [#1948](https://github.com/Matysh/houseplan-card/issues/1948)
 
+- Review every E2E screenshot difference as expected, a bug, disputed or capture noise. A task announces its visual change in the release entry; without an announcement or an owner decision no frame is accepted, and the owner sees only the disputed frames. [#1923](https://github.com/Matysh/houseplan-card/issues/1923)
 - Restore the Houseplan tooltip on the drawing color swatch in the background editor. [#1940](https://github.com/Matysh/houseplan-card/issues/1940)
 
 - Keep manual vacuum-map calibration controls clear of the selected device's toolbar. [#1937](https://github.com/Matysh/houseplan-card/issues/1937)

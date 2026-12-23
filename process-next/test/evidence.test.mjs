@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { acceptedFrames, evidenceGalleries, previousEvidence, readEvidenceDiff, releaseEvidence, renderEvidence, renderGalleries } from '../lib/evidence.mjs';
+import { acceptedFrames, declarationProblems, declaredFrames, evidenceGalleries, previousEvidence, readEvidenceDiff, releaseEvidence, renderEvidence, renderGalleries, reviewedFrames } from '../lib/evidence.mjs';
+import { frameAnnouncementProblem } from '../lib/release-data.mjs';
 import { initialReleaseState, reduceRelease } from '../lib/release.mjs';
 import { runPlan } from '../lib/runner.mjs';
 
@@ -123,8 +124,51 @@ test('runner keeps comparison data through result reuse and reads the current ac
   const options = { root: work, e2eRoot, stateDir: join(root, 'state') };
   const first = await runPlan(plan, options);
   assert.equal(first.status, 'passed'); assert.equal(first.evidenceAccepted, null); assert.equal(first.version, 'v1');
+  mkdirSync(join(e2eRoot, 'evidence/open')); mkdirSync(join(work, 'docs/release-ledger/v1'), { recursive: true });
+  writeFileSync(join(e2eRoot, 'evidence/open/index.json'), JSON.stringify(open([{ kind: 'bug', issue: 6, what: 'broken', version: 'v1', frames: { 'admin/plan/b.png': {} } }])));
+  writeFileSync(join(work, 'docs/release-ledger/v1/50.json'), JSON.stringify({ issue: 50, evidence: [{ frames: ['admin/plan/a.png'], change: 'the wall is thicker' }] }));
   writeFileSync(join(e2eRoot, 'evidence/accepted/index.json'), JSON.stringify({ schema: 1, frames: { 'admin/plan/a.png': { sha256: H('2') } } }));
   const second = await runPlan(plan, options);
   assert.equal(second.results[0].status, 'reused'); assert.deepEqual(second.results[0].evidence, evidence);
+  assert.deepEqual(second.evidenceDeclared, [{ issue: 50, frames: ['admin/plan/a.png'] }]); assert.equal(second.evidenceReviews['admin/plan/b.png'].issue, 6);
   assert.deepEqual(releaseEvidence(second, { version: 'v1' }).unresolved, []);
+});
+
+const open = items => ({ schema: 1, items });
+test('every open difference has a kind or says that it is unreviewed; an announcement alone accepts nothing', () => {
+  const frames = ['bug', 'disputed', 'noise'].map((kind, i) => frame(kind, 'changed', H('2'), { ratio: 0.01, review: { kind, what: `what ${kind} is`, version: 'v2', ...(kind === 'bug' ? { issue: 60 } : {}) } }));
+  frames.push(frame('announced', 'changed', H('2')), frame('silent', 'new', H('2')), frame('forged', 'changed', H('2'), { review: { kind: 'accepted', what: 'x' } }));
+  const evidence = releaseEvidence({ ...report([step(readEvidenceDiff(diff(frames)))]), evidenceDeclared: declaredFrames([null, { issue: 5 },
+    { issue: 50, evidence: [{ frames: ['admin/plan/ann*.png'], change: 'the wall is thicker' }] }]) }, { version: 'v2' });
+  assert.equal(evidence.unresolved.length, 6);
+  const text = renderEvidence(evidence), of = name => text.split('\n').find(row => row.includes(`/${name}.png`));
+  assert.match(text, /Открытых отличий: \*\*6\*\*\. Не разобрано: \*\*3\*\*; ждут решения владельца: 1; ошибки: 1; шум съёмки: 1\./);
+  assert.match(text, /houseplan-e2e\/blob\/main\/evidence\/open\/README\.md/);
+  assert.match(of('bug'), /ошибка #60: what bug is \|$/); assert.match(of('disputed'), /спорное: what disputed is/); assert.match(of('noise'), /шум съёмки: what noise is/);
+  assert.match(of('announced'), /не разобрано; изменение объявлено в #50 \|$/); assert.match(of('silent'), /не разобрано \|$/); assert.match(of('forged'), /не разобрано \|$/);
+});
+
+test('a review made after the run reaches the next report; it belongs to the version whose picture was looked at', () => {
+  const first = releaseEvidence(report([step(readEvidenceDiff(diff(['a', 'b', 'c'].map(name => frame(name, 'changed', H('2'))))))], { 'admin/plan/a.png': H('1'), 'admin/plan/b.png': H('1'), 'admin/plan/c.png': H('1') }), { version: 'beta.1' });
+  // Accepted from another machine: other bytes of the same version.
+  const accepted = { schema: 1, frames: { 'admin/plan/a.png': { sha256: H('7'), version: 'beta.1' }, 'admin/plan/b.png': { sha256: H('1'), version: 'v1' }, 'admin/plan/c.png': { sha256: H('1'), version: 'v1' } } };
+  const next = (reviews, steps = []) => releaseEvidence({ ...report([step(readEvidenceDiff(diff(steps)))], acceptedFrames(accepted)), evidenceReviews: reviewedFrames(accepted, reviews) }, { previous: first, version: 'beta.2' }).unresolved.map(row => [row.frame.split('/').at(-1), row.review?.kind ?? null, row.seen]);
+  const item = version => open([{ kind: 'disputed', what: 'a wider wall', version, frames: { 'admin/plan/b.png': {} } }]);
+  assert.deepEqual(next(item('beta.1')), [['b.png', 'disputed', 'beta.1'], ['c.png', null, 'beta.1']]);
+  assert.deepEqual(next(item('beta.0')), [['b.png', null, 'beta.1'], ['c.png', null, 'beta.1']]);
+  assert.deepEqual(next(item('beta.1'), [frame('a', 'changed', H('2')), frame('b', 'changed', H('3'))]), [['a.png', null, 'beta.2'], ['b.png', null, 'beta.2'], ['c.png', null, 'beta.1']],
+    'a frame checked now is judged by its own comparison');
+  assert.deepEqual(reviewedFrames(null, { schema: 9 }), {});
+});
+
+test('announcements name frames and what they will show; every committed one is readable', async () => {
+  const good = { frames: ['admin/editor-plan/walls-*.png', 'mobile/panel-kiosk/native-mobile-kiosk.png'], change: 'the grid is finer' };
+  assert.deepEqual(declarationProblems({ issue: 1 }), []); assert.deepEqual(declarationProblems({ evidence: [good] }), []);
+  for (const bad of [[], {}, [null], [{ ...good, frames: [] }], [{ ...good, frames: ['*'] }], [{ ...good, frames: ['admin/*/a.png'] }], [{ ...good, change: 'new' }]])
+    assert.ok(declarationProblems({ evidence: bad }).length, JSON.stringify(bad));
+  const root = new URL('../../docs/release-ledger/', import.meta.url).pathname;
+  for (const name of readdirSync(root, { recursive: true })) if (/\d+\.json$/.test(name)) assert.deepEqual(declarationProblems(JSON.parse(readFileSync(join(root, name), 'utf8'))), [], name);
+  const git = entry => ({ git: async ([, path]) => JSON.stringify(path.endsWith('cycle.json') ? { baseStable: 'v1.0.0' } : entry) });
+  const ask = entry => frameAnnouncementProblem({ git: git(entry), issue: 9, materialSha: sha });
+  assert.equal(await ask({ issue: 9 }), null); assert.match(await ask({ issue: 9, evidence: [{ frames: ['all'], change: 'the grid is finer' }] }), /frames:/);
 });
