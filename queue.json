@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52024,
-  "nextTicket": 1187,
+  "revision": 52025,
+  "nextTicket": 1188,
   "nextFence": 1187,
   "tasks": {
     "1210": {
@@ -2504,6 +2504,20 @@
         "docs/release-ledger/v2.1.3/1934.json",
         "src/houseplan-card.ts"
       ]
+    },
+    "1935": {
+      "issue": 1935,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1935-save-heights-and-invalidation",
+      "materialSha": "aa6a865200f71443d519a33298885eec98ac596f",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1187,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798024348512,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -3451,7 +3465,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1935
+  ],
   "active": {
     "issue": 1934,
     "worker": "finish",
@@ -3603,6 +3619,19 @@
         "materialSha": "4519e25bd794b16cf126ac1755abc9106d8add0e",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:6f6b30d8-8269-4750-9e36-132e2a5220ea": {
+      "digest": "2601462c53220cb1fbedc6b93f15fcfc911846bb643279df0dc6681b8b1e832f",
+      "issue": 1935,
+      "message": {
+        "kind": "queued",
+        "issue": 1935,
+        "at": 1798024348512,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "aa6a865200f71443d519a33298885eec98ac596f"
       }
     }
   },
