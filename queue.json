@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51946,
+  "revision": 51947,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -34,42 +34,6 @@
       },
       "devBuild": {
         "status": "not-required"
-      }
-    },
-    "1223": {
-      "issue": 1223,
-      "branch": "codex/1223-relay-low",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "cb1431ea65055b5d327e574c4fe2d567ba0a0d52",
-      "mergedSha": "a2ab12d74261ff9b337332ff4e872483c668eb86",
-      "mergedAt": 1793703560817,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "classificationAt": "a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "a2ab12d74261ff9b337332ff4e872483c668eb86"
       }
     },
     "1320": {
