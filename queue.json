@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52494,
+  "revision": 52495,
   "nextTicket": 1213,
   "nextFence": 1212,
   "tasks": {
@@ -2447,7 +2447,7 @@
       "ownerDecision": null,
       "ticket": 1211,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798042884069,
       "reviewEntry": 1,
       "patchId": "79be55acfe0b77ec23e4bf777b18eb2dbd8f94d2",
@@ -2458,7 +2458,17 @@
         "process-next/catalog/selections.mjs",
         "process-next/lib/e2e.mjs",
         "process-next/test/e2e.test.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261223T162345337-24195acb",
+        "requestId": "s6:1953:ca7324dc5ddc7a0a938ee82926dc34e3",
+        "runId": 51380482466,
+        "materialSha": "401d2e12da31bcbaa6eace35efbf8d5a260e40fd",
+        "status": "passed",
+        "finishedAt": "2026-12-23T16:25:36.044Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51380482466",
+        "execution": "github"
+      }
     }
   },
   "ownerDecisions": {},
@@ -3416,9 +3426,9 @@
     "fence": 1211,
     "materialSha": "401d2e12da31bcbaa6eace35efbf8d5a260e40fd",
     "expectedBase": "85d37d5ccab2eb9f6c1aaeeff907b0a3651c9a79",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798042889461,
-    "expiresAt": 1798043418652,
+    "expiresAt": 1798046751167,
     "patchId": "79be55acfe0b77ec23e4bf777b18eb2dbd8f94d2"
   },
   "events": {
@@ -3524,6 +3534,35 @@
         "layer": "docs",
         "materialSha": "89236eda03d48a5c34ea0aba48ac231d29774fdc",
         "delivered": true
+      }
+    },
+    "finish:e675820e-1d3d-4a1e-b84c-1553e0b4f653:finish:3:s6-complete": {
+      "digest": "3bc06de26dd5c6f6fad7339380ff7867a29151394c44914537cf162eedb37d89",
+      "issue": 1953,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1953,
+        "at": 1798043151167,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "401d2e12da31bcbaa6eace35efbf8d5a260e40fd",
+        "phase": "review",
+        "evidence": {
+          "id": "20261223T162345337-24195acb",
+          "requestId": "s6:1953:ca7324dc5ddc7a0a938ee82926dc34e3",
+          "runId": 51380482466,
+          "materialSha": "401d2e12da31bcbaa6eace35efbf8d5a260e40fd",
+          "status": "passed",
+          "finishedAt": "2026-12-23T16:25:36.044Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51380482466",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "### Цель и результат\nДо задачи камеру в HA E2E прямо проверяли три сценария, в редакторах — ни один. Теперь в наборе `actions` 62 проверки: View, киоск, 3D и работа с каждым инструментом трёх редакторов. Таблица с пробелами — `tests/actions/CAMERA.md` в `houseplan-e2e`.\n\nПроверки (PR houseplan-e2e#238) сразу нашли две новые ошибки продукта: #1955 (сдвиг плана снимает выделение в редакторе подложки) и #1956 (после открытия в 3D план в 2D показан на 77 %). Они же ловят #1949 на 2.2.0-beta.6 и проходят на `dev`, где она исправлена.\n\n### Решение и альтернативы\n- **Проверки — в `houseplan-e2e`** (файлы `camera-view`, `camera-editors`, `camera-3d`, библиотека `tests/lib/camera.mjs`): квартира, стенд и сверка плана те же, что в #1922. Отдельный набор не заводили: он потребовал бы второй подготовки HA.\n- **В этом репозитории** — только выбор файлов (`ACTION_FILES`), предел времени шага `actions` 75 минут вместо 45, PROCESS и changelog.\n- **Не полный перебор.** Все инструменты проверены на колесо, а где инструмент не забирает нажатие — и на сдвиг. Повороты 90, 180 и 270° распределены по разным инструментам. Полное произведение заняло бы часы.\n- **Редактор посреди работы:** действие начинают, план двигают, действие завершают, и сверяют сантиметры в сохранённом плане. Так видно сразу и потерю черновика, и расхождение курсора с планом.\n- **Известная ошибка** обёрнута в `known({ issue, until })`: прогон не краснеет, ошибка видна в отчёте. После исправления указывается последний выпуск с ней, на более новых и на сборке из исходников проверка работает всерьёз. Обычный `test.fail` не подошёл: `process-next` засчитал бы его как провал.\n\n### Риски и места для внимания\n- `ACTION_FILES`: путь только с областью `navigation` раньше запускал все файлы, теперь — три файла камеры. Общие пути, пути редактора и геометрии координат по-прежнему запускают всё; это закреплено тестом.\n- `known(…)` может скрыть вторую ошибку в той же проверке, пока первая не исправлена. Поэтому обёрнуты только сами сверки, а не весь тест, где это возможно.\n- Набор `actions` стал длиннее примерно на 16 минут.\n- Положение в 3D читается у нарисованной камеры, как в #1922: у холста нет элементов.\n\n### Проверки и ограничения\n- Локальный настоящий Home Assistant 2026.12.3, 2.2.0-beta.6: 62 из 62, 15,8 минуты. Сборка `dev` (85d37d5): 62 из 62, 15,6 минуты.\n- Юнит-тест таблицы: каждая проверка есть в таблице, у каждого инструмента из контракта есть строка, у пробела — причина.\n- Не проверено: пальцы в редакторах (#1954), сводка вместе с камерой, WebKit. Причины — в таблице.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
