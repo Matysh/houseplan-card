@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 51995,
-  "nextTicket": 1185,
+  "revision": 51996,
+  "nextTicket": 1186,
   "nextFence": 1185,
   "tasks": {
     "1210": {
@@ -2371,6 +2371,20 @@
         "sourceSha": "794f4e09424403431f488e658f8e1080d74b0a5a"
       }
     },
+    "1930": {
+      "issue": 1930,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1930-stable-editor-witnesses",
+      "materialSha": "c85bae6051614ee27abcc1f68ca4691637defd4f",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1185,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798023779014,
+      "reviewEntry": 1
+    },
     "1931": {
       "issue": 1931,
       "branch": "codex/1931-stable-iso-graph-fixture",
@@ -3365,7 +3379,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1930
+  ],
   "active": {
     "issue": 1933,
     "worker": "finish",
@@ -3432,6 +3448,19 @@
         "layer": "product",
         "materialSha": "28ede22aca167820ce5b296fc0ea8b59a83938fc",
         "phase": "sync"
+      }
+    },
+    "finish:4e9e1fa9-35d5-48da-b18e-1c3075acc3a0": {
+      "digest": "0160245c3c23a000699fc3b892fa3efd0a0133919a8c0312b96010dfadee905f",
+      "issue": 1930,
+      "message": {
+        "kind": "queued",
+        "issue": 1930,
+        "at": 1798023779014,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "c85bae6051614ee27abcc1f68ca4691637defd4f"
       }
     }
   },
