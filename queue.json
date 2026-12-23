@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 51532,
-  "nextTicket": 1177,
+  "revision": 51533,
+  "nextTicket": 1178,
   "nextFence": 1177,
   "tasks": {
     "934": {
@@ -8777,6 +8777,20 @@
         "expectedBase": "5d933d504e9926092797d51799351196a6ad5276",
         "patchId": "0f7a9b1a7b0550ae750760c2cb2d29d58a275e9b"
       }
+    },
+    "1925": {
+      "issue": 1925,
+      "track": "show",
+      "layer": "infra",
+      "branch": "issue/1925-evidence-report",
+      "materialSha": "1af6dcb588acb8b19fdf5a2a25a9817f8f718887",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1177,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798009545529,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -9737,7 +9751,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1925
+  ],
   "active": {
     "issue": 1924,
     "worker": "finish",
@@ -9852,6 +9868,19 @@
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
         "transitionConfirmed": true
+      }
+    },
+    "finish:0c48c611-8b95-4322-a005-3d59c2d2306a": {
+      "digest": "cd5cd0753846ae4ce9e7accc5e532cf0957ac9f120ecc185c8488425083aa140",
+      "issue": 1925,
+      "message": {
+        "kind": "queued",
+        "issue": 1925,
+        "at": 1798009545529,
+        "entry": 1,
+        "track": "show",
+        "layer": "infra",
+        "materialSha": "1af6dcb588acb8b19fdf5a2a25a9817f8f718887"
       }
     }
   },
