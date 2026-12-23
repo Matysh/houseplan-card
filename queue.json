@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51799,
+  "revision": 51800,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -4863,40 +4863,6 @@
         "sourceSha": "2bdbb64b851c70e42940f1e106335695945eb261"
       }
     },
-    "1815": {
-      "issue": 1815,
-      "branch": "issue/1815-release-return-0e38425052cb",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "82335487cfe3133e50b8fef5f794c19a57af92f8",
-      "mergedSha": "e5b7daf42bdf053d6d6f1dc1879ac2f11e3805a3",
-      "mergedAt": 1797337680038,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "releaseTag": "v2.1.3-beta.3",
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "e5b7daf42bdf053d6d6f1dc1879ac2f11e3805a3"
-      }
-    },
     "1816": {
       "issue": 1816,
       "branch": "codex/1816-camera-light",
@@ -6108,21 +6074,22 @@
       "reviewRequest": "review:1852:3:03d8dd34fb60781ed6991edd953111d591467c92:7842b208ee6e5321ff7a36009b8be1f88489374f",
       "completion": {
         "labels": true,
-        "milestone": false,
+        "milestone": true,
         "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
+        "status": "complete",
+        "errors": {},
         "labelsFrom": "S7-code-review",
         "removedToRelease": false,
-        "classificationAt": "cdf6c1f3ba19f706b241a4cead87fbb5f6e2818a",
         "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
+        "commentDigest": "d1c65df9ac3a3cbebb03",
         "commentFacts": {
           "labels": true,
-          "milestone": false,
+          "milestone": true,
           "target": null
+        },
+        "milestoneTarget": {
+          "milestone": null,
+          "cycleMilestone": 24
         }
       },
       "devBuild": {
