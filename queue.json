@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51870,
+  "revision": 51871,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -2179,42 +2179,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "5923f94b1ddf65af4bd80f40cb2cb5c2a95c7f05"
-      }
-    },
-    "1763": {
-      "issue": 1763,
-      "branch": "codex/1763-clean-space-dialog",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "e1633ee66c1ad849062b6a76d4ed8cbedc6b0e22",
-      "mergedSha": "58d4e0ba56a54d6ce9258233ce84addf181399f9",
-      "mergedAt": 1796941747229,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "classificationAt": "5d933d504e9926092797d51799351196a6ad5276",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "58d4e0ba56a54d6ce9258233ce84addf181399f9"
       }
     },
     "1765": {
