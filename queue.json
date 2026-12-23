@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52379,
-  "nextTicket": 1205,
+  "revision": 52380,
+  "nextTicket": 1206,
   "nextFence": 1205,
   "tasks": {
     "1210": {
@@ -1677,14 +1677,14 @@
       "track": "show",
       "layer": "infra",
       "branch": "issue/1923-evidence-review",
-      "materialSha": "24309186e3bcd81ff2d4d651d7e7d2eb34bb5852",
+      "materialSha": "ae9225f74b43ebd8f4344b4552d8d347039ed9be",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1204,
-      "queued": false,
+      "ticket": 1205,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1798034364422,
-      "reviewEntry": 1,
+      "readyAt": 1798034944402,
+      "reviewEntry": 2,
       "patchId": "1d2dc1cef9c6b92b3e79ae44e2a23ca52c5b189d",
       "changedFiles": [
         "PROCESS.md",
@@ -1708,13 +1708,6 @@
         "failures": []
       },
       "reviewRound": 1,
-      "reviewRequest": "review:1923:1:1d2dc1cef9c6b92b3e79ae44e2a23ca52c5b189d:460ec3bb0337644f3a1c9073dacbe8d2de4eb860",
-      "reviewMaterial": {
-        "materialSha": "24309186e3bcd81ff2d4d651d7e7d2eb34bb5852",
-        "expectedBase": "460ec3bb0337644f3a1c9073dacbe8d2de4eb860",
-        "patchId": "1d2dc1cef9c6b92b3e79ae44e2a23ca52c5b189d"
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1923:1:1d2dc1cef9c6b92b3e79ae44e2a23ca52c5b189d:460ec3bb0337644f3a1c9073dacbe8d2de4eb860",
         "at": 1798034804998
@@ -3421,7 +3414,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1923
+  ],
   "active": null,
   "events": {
     "finish:c65798ab-25bc-4bf4-8412-fd33fa4190ac:finish:2:synchronized": {
@@ -3567,6 +3562,29 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:0313739d-eb9e-433c-ace0-f84989d0ae96": {
+      "digest": "724fb19883bb3370e43a4a9b0ac2c86e034034fc66051f8f8782358dc1a6e6cc",
+      "issue": 1923,
+      "message": {
+        "kind": "queued",
+        "issue": 1923,
+        "at": 1798034944402,
+        "entry": 2,
+        "track": "show",
+        "layer": "infra",
+        "materialSha": "ae9225f74b43ebd8f4344b4552d8d347039ed9be",
+        "evidence": {
+          "id": "20261223T135943247-3bc52255",
+          "name": "Тесты для задачи #1923 (перед ревью)",
+          "reportPath": "/home/claude/hp/.git/process-next/runs/20261223T135943247-3bc52255/report.json",
+          "materialSha": "24309186e3bcd81ff2d4d651d7e7d2eb34bb5852",
+          "status": "passed",
+          "finishedAt": "2026-12-23T14:01:07.237Z",
+          "execution": "wsl",
+          "failures": []
+        }
       }
     }
   },
