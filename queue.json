@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 52279,
+  "revision": 52280,
   "nextTicket": 1200,
-  "nextFence": 1199,
+  "nextFence": 1200,
   "tasks": {
     "1210": {
       "issue": 1210,
@@ -1823,7 +1823,7 @@
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1199,
-      "queued": true,
+      "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1798029627897,
       "reviewEntry": 2,
@@ -3500,10 +3500,18 @@
       "runId": 51338670472
     }
   },
-  "waiting": [
-    1922
-  ],
-  "active": null,
+  "waiting": [],
+  "active": {
+    "issue": 1922,
+    "worker": "finish",
+    "token": "1199:finish:86516c6a-6c96-4f9c-b623-e1fa032d696a:finish:2:admit",
+    "fence": 1199,
+    "materialSha": "bc67e7877f178501d4821a3b6f396b41e8ab6b52",
+    "expectedBase": null,
+    "phase": "sync",
+    "admittedAt": 1798031223276,
+    "expiresAt": 1798031523276
+  },
   "events": {
     "finish:f8324e56-e74c-4895-b06f-bf71bfebadfe:finish:1:synchronized": {
       "digest": "f1069e62ce002c9d04c1fabece6cbf618e1bc1f5bb1808c04eb6161cd63f5384",
@@ -3788,6 +3796,30 @@
         "track": "show",
         "layer": "product",
         "materialSha": "052a7e90816c2a018d51a1053b12513f8972dbd7"
+      }
+    },
+    "finish:86516c6a-6c96-4f9c-b623-e1fa032d696a:finish:2:admit": {
+      "digest": "2338132198534a110d86ee1e0f83be1720ed7aa7c513fce3dd0c8e343d21c6e4",
+      "issue": 1922,
+      "message": {
+        "kind": "admitted",
+        "issue": 1922,
+        "at": 1798031223276,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "bc67e7877f178501d4821a3b6f396b41e8ab6b52",
+        "phase": "sync",
+        "evidence": {
+          "id": "20261223T122417251-dd60b363",
+          "requestId": "s6:1922:402b9e496976d7561e1b0a343cd19361",
+          "runId": 51331258290,
+          "materialSha": "05cc4f6e14160221d0d50d9ba5ad9a9e10e5b52c",
+          "status": "passed",
+          "finishedAt": "2026-12-23T12:26:48.975Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51331258290",
+          "execution": "github"
+        }
       }
     }
   },
