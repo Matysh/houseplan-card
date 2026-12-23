@@ -214,11 +214,31 @@ const res = await page.evaluate(async () => {
   out.textToolDoesNotSelect = c._decorSel === null;
   c._decorTextDialog = null; await c.updateComplete;
 
+  const newTextSizeField = () => sr().querySelector('hp-dialog input[data-field="decor-text-size"]');
+  const saveNewText = async (label, manualSize) => {
+    const field = sr().querySelector('hp-dialog textarea.dtarea');
+    field.value = label;
+    field.dispatchEvent(new Event('input'));
+    await c.updateComplete;
+    if (manualSize !== undefined) {
+      const sizeField = newTextSizeField();
+      sizeField.value = String(manualSize);
+      sizeField.dispatchEvent(new Event('input'));
+      await c.updateComplete;
+    }
+    sr().querySelector('hp-dialog [data-hp="dialog-confirm"]').click();
+    await window.__hpTest.settled();
+    return c._decorList.find(shape => shape.text === label)?.size_cm;
+  };
+
   // по пустому месту — новая надпись
   ev('pointerdown', stageEl(), 60, 940);
   await c.updateComplete;
   out.textToolOnEmptyCreates = !!c._decorTextDialog && !c._decorTextDialog.id;
-  c._decorTextDialog = null; await c.updateComplete;
+  out.newTextSizeFieldDefaultsTo30Cm = newTextSizeField()?.value === '30';
+  out.newTextStores30Cm = await saveNewText('Default size') === 30;
+  c._decorTool = 'text';
+  await c.updateComplete;
 
   // по НЕтекстовой фигуре — тоже новая надпись: она осталась инертной
   const lineEl = sr().querySelector('.decorlayer line.dshape');
@@ -227,7 +247,7 @@ const res = await page.evaluate(async () => {
   await c.updateComplete;
   out.textToolOnAShapeCreates = !!c._decorTextDialog && !c._decorTextDialog.id
     && c._decorSel === null;
-  c._decorTextDialog = null;
+  out.newTextStoresManualSize = await saveNewText('Manual size', 45.5) === 45.5;
   return out;
 });
 checkAll(res);

@@ -1624,7 +1624,7 @@ If you remove a marker and the target has no remaining placement, its signal is 
 
 &emsp;&emsp;New shapes respect their minimum physical size. The created object stays selected. Arrow keys in **Select** move the chosen decor by exactly one selected snap step without re-running wall/decor magnetism; `Shift` does not accelerate the step, and each press is one Undo command. The backdrop is fully opaque outside this editor and at 0.5 opacity here unless Backdrop itself is selected.
 
-&emsp;&emsp;The main toolbar colour applies only to new objects; selecting an existing object's colour makes it the next default without recolouring other objects. Outline and text sizes are physical centimetres/inches, so zoom changes their on-screen width consistently rather than changing the saved line weight.
+&emsp;&emsp;The main toolbar colour applies only to new objects; selecting an existing object's colour makes it the next default without recolouring other objects. Outline and text sizes are physical centimetres/inches, so zoom changes their on-screen width consistently rather than changing the saved line weight. New text starts at 30 cm, and you can change the size in its dialog.
 
 ### Calibrate a drawing
 

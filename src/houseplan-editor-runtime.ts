@@ -131,7 +131,7 @@ import {
   spaceDisplayOf, DEFAULT_FILL_COLORS, customFillOf, type FillColors,
   type FillColorEntry, type SpaceDisplay, RUN_TARGET_DOMAINS, stageBgOf,
   showRoomTooltipOf, volumetricViewOf, normalizeDeviceDisplay, roomStoredDataFill,
-  type DeviceDisplayMode, liveTextReference, liveTextToken, DECOR_TEXT_BASE,
+  type DeviceDisplayMode, liveTextReference, liveTextToken,
 } from './logic';
 import {
   resolveSafeResize,
@@ -4585,7 +4585,7 @@ public _decorPointerDown(ev: PointerEvent): boolean {
       this.host._decorTextDialog = {
         x: clampCanvasN(p[0] / NORM_W), y: clampCanvasN(p[1] / this.host._decorH),
         text: '', color: this.host._decorStyle.color, opacity: this.host._decorStyle.opacity,
-        angle: '0', sizeCm: renderLengthToCm(DECOR_TEXT_BASE),
+        angle: '0', sizeCm: 30,
       };
       this.host._decorTextSelection = { start: 0, end: 0 };
       return true;
