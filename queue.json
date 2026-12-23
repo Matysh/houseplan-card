@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52218,
+  "revision": 52219,
   "nextTicket": 1199,
   "nextFence": 1196,
   "tasks": {
@@ -3595,6 +3595,10 @@
       "digest": "8572bff0202c21f570cba7a8563c5a176b91024964b92d128e9d75686629d5b0",
       "issue": 1940
     },
+    "finish:f9f94e10-49c0-480d-800d-aa1e037ef5be:finish:4:s6-label": {
+      "digest": "67f1e1210912b3b58fb0e90c3ab7f11d86315563a07f430876143349462a1ba7",
+      "issue": 1940
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3780,7 +3784,8 @@
         "resubmission": false,
         "reviewChanges": "`npm run bundle:sync` — OK. На актуальном UI без восстановления `chrome-tooltip` подлинный сценарий падал только по `toolbar_chrome_tooltip`; с восстановленным атрибутом и строгой проверкой текста `node demo/smoke_ui_1051_native.mjs` — OK.",
         "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review"
+        "toStatus": "S7-code-review",
+        "transitionConfirmed": true
       }
     }
   },
