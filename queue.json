@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51896,
+  "revision": 51897,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -317,42 +317,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "a2ab12d74261ff9b337332ff4e872483c668eb86"
-      }
-    },
-    "1268": {
-      "issue": 1268,
-      "branch": "fix/1268-snap-test-contracts",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "56872284363b3821aec59b5b5bcb046f3cc7ba57",
-      "mergedSha": "c8d8e8548d0135db5e46bcc409d06f8a3aba8532",
-      "mergedAt": 1793789144468,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "classificationAt": "a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "c8d8e8548d0135db5e46bcc409d06f8a3aba8532"
       }
     },
     "1270": {
