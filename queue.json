@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52352,
-  "nextTicket": 1203,
+  "revision": 52353,
+  "nextTicket": 1204,
   "nextFence": 1203,
   "tasks": {
     "1210": {
@@ -2411,6 +2411,20 @@
         "status": "published",
         "sourceSha": "da1579adf4352057d75786b92290740a135127d5"
       }
+    },
+    "1948": {
+      "issue": 1948,
+      "track": "ship",
+      "layer": "product",
+      "branch": "issue/1948-room-merge-openings",
+      "materialSha": "460ec3bb0337644f3a1c9073dacbe8d2de4eb860",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1203,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798034117245,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -3358,7 +3372,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1948
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3400,6 +3416,19 @@
         "track": "ship",
         "layer": "product",
         "materialSha": "b7ee2577c1c716a522b3fda1c29b6a948084b93f"
+      }
+    },
+    "finish:698927a7-beba-417c-baf1-6b3bb7b73e56": {
+      "digest": "ee8dfa959074c3a368f10c23a222c2dec445e664f871ce61cc212d9c7ca78445",
+      "issue": 1948,
+      "message": {
+        "kind": "queued",
+        "issue": 1948,
+        "at": 1798034117245,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "460ec3bb0337644f3a1c9073dacbe8d2de4eb860"
       }
     }
   },
