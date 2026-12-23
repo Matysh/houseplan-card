@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52907,
+  "revision": 52908,
   "nextTicket": 1236,
   "nextFence": 1236,
   "tasks": {
@@ -2083,7 +2083,7 @@
       "notice": {
         "key": "1:Hosted preparation failed after its one automatic retry; inspect the linked Actions run",
         "reason": "Hosted preparation failed after its one automatic retry; inspect the linked Actions run",
-        "status": "pending",
+        "status": "delivered",
         "fromStatus": "S6-in-progress",
         "at": 1798065068690,
         "entry": 1,
@@ -3474,6 +3474,10 @@
     },
     "github:51454314724:1:completions:message:1baf03fa828e18158fc2acf855c53381f06772dd9f36d9321268069759176ff0": {
       "digest": "09440743c592bfadd33233e88c30da9c4fc638f8fb6277315dedf9b0b04ae829",
+      "issue": 1954
+    },
+    "github:51454314724:1:completions:notice:1ecc6f8e7844d23242a806a2c538d6dfd6d6e6f878f95b6a9848d80574a14af9": {
+      "digest": "16074c556214c72b044ca6b6f68f2bc1903823259b551b614dfb86355f588073",
       "issue": 1954
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
