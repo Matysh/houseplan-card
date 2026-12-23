@@ -273,10 +273,20 @@ export class EditorSecondaryController {
     if (!tray) return;
     const bar = selector ? tray.querySelector<HTMLElement>('.editor-quick,.decor-quick')?.closest('.editor-secondary') : null;
     const stage = bar ? tray.closest('.stage') : null;
-    const anchor = stage && selector ? stage.querySelector(selector) : null;
+    // Resizing a room has several separate handles instead of a single outline.
+    const anchors = stage && selector ? stage.querySelectorAll(selector) : [];
+    let bounds: Pick<DOMRectReadOnly, 'left' | 'right' | 'top' | 'bottom'> | null = null;
+    for (const anchor of anchors) {
+      if (!anchor.getClientRects().length) continue;
+      const rect = anchor.getBoundingClientRect();
+      bounds = bounds ? {
+        left: Math.min(bounds.left, rect.left), right: Math.max(bounds.right, rect.right),
+        top: Math.min(bounds.top, rect.top), bottom: Math.max(bounds.bottom, rect.bottom),
+      } : rect;
+    }
     const current = tray.hasAttribute('data-selection-above') ? 'top' : 'bottom';
-    const side = anchor && bar && stage
-      ? selectionTraySide(stage.getBoundingClientRect(), bar.getBoundingClientRect(), anchor.getBoundingClientRect(), current)
+    const side = bounds && bar && stage
+      ? selectionTraySide(stage.getBoundingClientRect(), bar.getBoundingClientRect(), bounds, current)
       : 'bottom';
     if (side !== current) tray.toggleAttribute('data-selection-above', side === 'top');
   }

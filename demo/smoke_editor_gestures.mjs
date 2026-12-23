@@ -423,4 +423,56 @@ out.tapStillDraws = await page.evaluate(() => {
   return drew;
 });
 
+// The compact tray uses actual selection ink even when Properties does not
+// paint its desktop outline. Move the selected object with the camera, not
+// the DOM, so the viewport and full-render paths both have to place the tray.
+const compact = await launch({ width: 390, height: 780 }, 1);
+await compact.page.evaluate(async () => {
+  const c = window.__card, hp = window.__hpTest;
+  await hp.setServerConfig(cfg => {
+    const space = cfg.spaces.find(s => s.id === c._space);
+    space.led_strips = [{ id: 'low-strip', points: [[.15,.22],[.45,.22]], marker: null }];
+    Object.assign(space, { plan_angle: 0, plan_scale_x: .3, plan_scale_y: .25 });
+  });
+  await hp.setMode('devices');
+  await hp.settled();
+});
+const card = compact.page.locator('houseplan-card');
+await card.locator('[data-led-select="low-strip"]').dispatchEvent('click');
+async function checkCompactAnchor(kind, anchor) {
+  const quick = card.locator(`.editor-quick[data-selection="${kind}"]`);
+  await quick.waitFor();
+  await card.locator(anchor).waitFor({ state: 'attached' });
+  return compact.page.evaluate(async ({ kind, anchor }) => {
+    const c = window.__card, stage = c._stageEl, hp = window.__hpTest;
+    const object = stage.querySelector(anchor), rect = stage.getBoundingClientRect();
+    const tray = stage.querySelector(`.editor-quick[data-selection="${kind}"]`).closest('.editor-secondary');
+    const move = async (targetY) => {
+      const box = object.getBoundingClientRect(), view = c._view;
+      const dx = rect.x + rect.width / 2 - (box.left + box.right) / 2;
+      const dy = targetY - (box.top + box.bottom) / 2;
+      c._applyView(c._zoom, view.x + view.w / 2 - dx / rect.width * view.w,
+        view.y + view.h / 2 - dy / rect.height * view.h);
+      await hp.settled();
+    };
+    await move(rect.bottom - 34);
+    const low = object.getBoundingClientRect(), upper = tray.getBoundingClientRect();
+    const clearBelow = low.top > rect.top + rect.height / 2 && upper.bottom < low.top
+      && upper.top >= rect.top && !stage.querySelector('.hp-prop-selection');
+    await move(rect.top + 55);
+    const high = object.getBoundingClientRect(), lower = tray.getBoundingClientRect();
+    return clearBelow && high.bottom < lower.top && lower.bottom <= rect.bottom
+      && lower.top > rect.top + rect.height / 2;
+  }, { kind, anchor });
+}
+out.compactLedKeepsSelectionClear = await checkCompactAnchor('led', '.led-selected');
+await compact.page.evaluate(async () => {
+  const hp = window.__hpTest;
+  await hp.setMode('decor');
+  await hp.setTool('backdrop');
+  await hp.settled();
+});
+out.compactBackdropKeepsSelectionClear = await checkCompactAnchor('backdrop', '.bdframe .bdbox');
+await compact.browser.close();
+
 await finish(browser, checkAll(out));
