@@ -44,7 +44,12 @@ export async function wallthickSelectionScenario(page) {
             - [painted.x, painted.y, painted.width, painted.height][i]) * scale < .01);
       });
     }
-    await page.locator('[data-hp="tool"][data-tool="wall-thickness"]').filter({ visible: true }).click();
+    // Keep the historical popover gesture oracle without expecting a retired
+    // toolbar action. The pointer below still selects real plan geometry.
+    await page.evaluate(() => {
+      const card = window.__card; card._tool = 'wallthick'; card.requestUpdate();
+    });
+    await settle();
     await page.mouse.click(...await point(x, y)); await settle();
   };
   await page.evaluate(async fixture => {
@@ -109,7 +114,7 @@ export async function wallthickSelectionScenario(page) {
         path: bands[0]?.getAttribute('d') ?? null };
     }, [x*sourceScale, y*sourceScale]);
     console.log('selection public opening', kind, JSON.stringify(result));
-    check(`911 AC1 ${kind} public click opens dialog`, result.dialog);
+    check(`911 AC1 ${kind} armed legacy popover responds to the real wall click`, result.dialog);
     check(`911 AC1 ${kind} target band persists away from pointer`, result.bands === 1 && result.targetFilled);
     const before = await state();
     const input = page.locator('.wallthick-dlg [data-hp="field"][data-field="wall-thickness"]');

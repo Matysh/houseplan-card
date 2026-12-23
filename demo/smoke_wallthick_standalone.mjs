@@ -42,7 +42,10 @@ const out = await page.evaluate(async scale => {
   await window.__hpTest.setLayout({});
   await window.__hpTest.switchSpace('wt');
   await window.__hpTest.setMode('plan');
-  await window.__hpTest.setTool('wall-thickness');
+  // Retained popover geometry witness. The toolbar no longer offers this tool;
+  // the user-facing compact and wide properties are tested by #1893.
+  card._tool = 'wallthick';
+  card.requestUpdate();
   await window.__hpTest.settled();
 
   const result = {};

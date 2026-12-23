@@ -103,8 +103,7 @@ const res = await page.evaluate(async () => {
   c._tool = 'wallthick';
   await upd();
   out.toolArmed = c._tool === 'wallthick';
-  out.toolBtn = !!sr().querySelector('.editbar .btn.on ha-icon[icon="mdi:wall"]')
-    || [...sr().querySelectorAll('.editbar .btn')].some((b) => b.classList.contains('on') && c._tool === 'wallthick');
+  out.retiredThicknessToolIsNotPublished = !sr().querySelector('[data-hp="tool"][data-tool="wall-thickness"]');
 
   const outer = [50, 250];
   c._cursorPt = outer;
