@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 51420,
-  "nextTicket": 1174,
+  "revision": 51421,
+  "nextTicket": 1175,
   "nextFence": 1174,
   "tasks": {
     "934": {
@@ -8630,11 +8630,11 @@
       "materialSha": "5d933d504e9926092797d51799351196a6ad5276",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1173,
-      "queued": false,
+      "ticket": 1174,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1798006828938,
-      "reviewEntry": 1,
+      "readyAt": 1798007057728,
+      "reviewEntry": 2,
       "patchId": "66cb5a5ce178c7b75e366b1efd11f3c91f3f60f1",
       "changedFiles": [
         "PROCESS.md",
@@ -8644,7 +8644,6 @@
         "process-next/test/catalog.test.mjs",
         "process-next/test/e2e.test.mjs"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -9602,7 +9601,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1921
+  ],
   "active": null,
   "events": {
     "finish:1f289df7-d4c8-4b8e-ab66-265b400a0f5d:finish:2:synchronized": {
@@ -9695,6 +9696,19 @@
           "detail": "Открытие сохранённого плана в View: failed; Браузер: editor gestures: failed",
           "eventId": "finish:1f289df7-d4c8-4b8e-ab66-265b400a0f5d:finish:3:return:return:1921"
         }
+      }
+    },
+    "finish:693f7387-9e81-4fdd-8beb-75ca9112a3f0": {
+      "digest": "3282aae47bafb9866e0647d5d2c3cf3f22be49a9634575526a45566257f66069",
+      "issue": 1921,
+      "message": {
+        "kind": "queued",
+        "issue": 1921,
+        "at": 1798007057728,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "5d933d504e9926092797d51799351196a6ad5276"
       }
     }
   },
