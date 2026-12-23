@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51809,
+  "revision": 51810,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -1997,46 +1997,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "893ca7a80b33a14a4a9b18ebc23cc507bbf07b26"
-      }
-    },
-    "1400": {
-      "issue": 1400,
-      "branch": "codex/1400-grid-paint",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "893ca7a80b33a14a4a9b18ebc23cc507bbf07b26",
-      "mergedSha": "098e1eb656dcdf2478915476251449972232d814",
-      "mergedAt": 1794547411936,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1400:1:fe6d476e384a85cd7147fd3ac8c396269bb8fa5f:893ca7a80b33a14a4a9b18ebc23cc507bbf07b26",
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Issue already belongs to another milestone; keep it until the owner resolves the conflict"
-        },
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": 15,
-          "cycleMilestone": 15
-        },
-        "commentCurrent": true,
-        "commentDigest": "aac2fe83b173813c8b52",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": 15
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "098e1eb656dcdf2478915476251449972232d814"
       }
     },
     "1401": {
