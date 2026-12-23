@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52130,
+  "revision": 52131,
   "nextTicket": 1194,
   "nextFence": 1192,
   "tasks": {
@@ -2519,7 +2519,7 @@
       "ownerDecision": null,
       "ticket": 1191,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798026140220,
       "reviewEntry": 1,
       "patchId": "094629e68b9d137f04a9a4b0ef1474d099aab280",
@@ -2531,7 +2531,17 @@
         "demo/smoke_vacuum_route_draft.mjs",
         "demo/smoke_wall_node_delete.mjs",
         "demo/smoke_warm_dialogs.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261223T115554015-43504c77",
+        "name": "Тесты для задачи #1938 (перед ревью)",
+        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T115554015-43504c77/report.json",
+        "materialSha": "3830a762544bbeaa1d292a5737cc1d6c38a7a42f",
+        "status": "passed",
+        "finishedAt": "2026-12-23T11:58:00.300Z",
+        "execution": "wsl",
+        "failures": []
+      }
     },
     "1939": {
       "issue": 1939,
@@ -3504,9 +3514,9 @@
     "fence": 1191,
     "materialSha": "3830a762544bbeaa1d292a5737cc1d6c38a7a42f",
     "expectedBase": "c68d408f6c7084b6114d72cf6f6fc033d1063ba1",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798026918567,
-    "expiresAt": 1798027332635,
+    "expiresAt": 1798030681391,
     "patchId": "094629e68b9d137f04a9a4b0ef1474d099aab280"
   },
   "events": {
@@ -3814,6 +3824,35 @@
         "materialSha": "4d0649e5a1e7f8de923ef3104c410b78ac7e9b12",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:a8040f7f-3ae7-4f38-84d7-059c978a5a58:finish:2:s6-complete": {
+      "digest": "15d67a4aab173fe0c4171be20440deab44adcc5da3ee163bf6d6718610c7c00b",
+      "issue": 1938,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1938,
+        "at": 1798027081391,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "3830a762544bbeaa1d292a5737cc1d6c38a7a42f",
+        "phase": "review",
+        "evidence": {
+          "id": "20261223T115554015-43504c77",
+          "name": "Тесты для задачи #1938 (перед ревью)",
+          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T115554015-43504c77/report.json",
+          "materialSha": "3830a762544bbeaa1d292a5737cc1d6c38a7a42f",
+          "status": "passed",
+          "finishedAt": "2026-12-23T11:58:00.300Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Локально — зелёные `smoke_swing_door_placement`, `smoke_ui_1051`, `smoke_ui_polish_963`, `smoke_vacuum_firstuse`, `smoke_vacuum_route_draft`, `smoke_wall_node_delete`, `smoke_warm_dialogs`. Продуктовое перекрытие панели ручной калибровки рассматривается отдельно в #1937.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
