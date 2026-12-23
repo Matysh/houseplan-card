@@ -179,7 +179,7 @@ import { vacuumTrailSvg, type VacuumSvgFrame } from './vacuum-trail-render';
 import { VacuumHistory, type VacuumHistoryHost } from './vacuum-history';
 import { renderVacuumHistoryBanner } from './vacuum-history-banner';
 import { diagnoseVacuumTrail, type VacuumTrailDiagnostic } from './vacuum-trail-diagnostics';
-import type { HouseplanEditorHostPort } from './houseplan-editor-runtime';
+import type { HouseplanEditorHostPort, RoomMergeDialog } from './houseplan-editor-runtime';
 import {
   buildDevices, seedHiddenBindings, areaLqi, tempFor, climateTempFor, effectiveExcludedIntegrations,
   sourceValue, roomClimateKey, roomClimateMap, resolvedLightSources, resolvedLightState,
@@ -433,7 +433,7 @@ import { currentOpeningContext, openingInfoEligible, openingBindingsEqual, openi
 import { WarmMarkerRestore } from './warm-marker-restore';
 import { kioskPlacementKey, nonCarouselKiosk, saveKioskViewport, takeKioskViewport, type KioskViewport } from './kiosk-viewport-recovery';
 import type {
-  DeviceDragState, OpeningPlacementCandidate, OpMeasure, RenderOpening, RoomMergeDialog,
+  DeviceDragState, OpeningPlacementCandidate, OpMeasure, RenderOpening,
 } from './interaction-types';
 import { wallThickHoverHalfUnits } from './grid-scale';
 import {backdropPaintBox} from './backdrop-paint';
@@ -12023,7 +12023,7 @@ export class HouseplanCard extends LitElement {
       // Contour-wall hosts are identity metadata; their materialised x/y/angle
       // stay the legacy render input until the Stage 4 graph renderer.
       if (sp?.plan_graph && !o.host) {
-        return this._mode === 'plan' ? [{ ...fallback, orphanReason: 'missing-wall' }] : [];
+        return this._mode === 'plan' ? [{ ...fallback, orphanReason: 'invalid-host' }] : [];
       }
       if (!o.host || o.host.kind === 'wall') return [fallback];
       const resolution = resolvePartitionOpeningCompat(
@@ -17588,7 +17588,7 @@ export class HouseplanCard extends LitElement {
     return svg`<g class="openinglayer">${keyed(space.id, repeat(items, (o) => o.id, (o) => {
       if (o.orphanReason) return svg`<g class="opening orphan" data-hp="opening-orphan"
         data-id=${o.id} role="button" tabindex="0"
-        aria-label=${this._t(o.orphanReason === 'missing-wall' ? 'opening.wall_orphan' : 'opening.partition_orphan')}
+        aria-label=${this._t(!o.host ? 'opening.wall_orphan' : 'opening.partition_orphan')}
         transform="translate(${o.rx} ${o.ry})"
         @click=${(event: MouseEvent) => { event.stopPropagation();
           const properties = this._editorRuntime?.properties;

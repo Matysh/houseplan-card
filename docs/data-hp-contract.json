@@ -242,6 +242,11 @@
       "audience": ["test"],
       "attributes": { "data-mode": ["plan", "devices", "decor"] }
     },
+    "merge-removed-openings": {
+      "elements": ["ul"],
+      "since": "2.2.0-beta.7",
+      "audience": ["test"]
+    },
     "opening": {
       "elements": ["g"],
       "since": "1.59.0-beta.3",

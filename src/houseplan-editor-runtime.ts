@@ -402,7 +402,7 @@ import {
   buildOpeningDimensionContext, resolveOpeningDimensions,
   type OpeningDimensionContext,
 } from './opening-dimensions';
-import type { OpeningPlacementCandidate, OpMeasure, RenderOpening, RoomMergeDialog, OpeningDragState } from './interaction-types';
+import type { OpeningPlacementCandidate, OpMeasure, RenderOpening, OpeningDragState } from './interaction-types';
 import { OpeningDragWalls, renderOpeningDragGeometry, type OpeningDragViewport } from './opening-drag-preview';
 import { safeStoredColor } from './color';
 import { wallNodeRadius } from './grid-scale';
@@ -440,6 +440,15 @@ type ResizeLiveLabel = {
 };
 type ResizePreview = { space: string; sp: any; roomIds: readonly string[]; graphBase?: PlanGraph };
 type StructuralEditIntent = GraphEditIntent | { kind: 'prepared'; base: PlanGraph };
+
+export interface RoomMergeDialog {
+  aId: string;
+  bId: string;
+  poly: number[][];
+  pick: 'a' | 'b';
+  geometryFingerprint: string;
+  removedOpenings: Pick<OpeningCfg, 'id' | 'type' | 'length'>[];
+}
 type ResizeWallUnion = ReturnType<typeof wallBodiesUnionPath>;
 type ResizeWallArtifact = ReturnType<typeof wallBodiesGeometry>;
 /** Keeps every previously valid scale at the maximum 20 cm grid scale lossless. */
@@ -6986,7 +6995,7 @@ public _editOpening(o: RenderOpening): void {
       flipV: !!o.flip_v,
       ...(o.opening_features ? { openingFeatures: structuredClone(o.opening_features) } : {}),
       ...(o.host?.kind === 'partition' ? { host: { ...o.host } } : {}),
-      ...(o.orphanReason === 'missing-wall' ? { missingWall: true } : {}),
+      ...(o.orphanReason && !o.host ? { missingWall: true } : {}),
       x: o.rx, y: o.ry, angle: o.angle,
     };
   }
@@ -13439,7 +13448,7 @@ public _renderMergeDialog(): TemplateResult {
           ${opt(d.bId, 'b')}
           ${d.removedOpenings.length ? html`
             <p>${this.host._t('merge.remove_openings')}</p>
-            <ul>
+            <ul data-hp="merge-removed-openings">
               ${d.removedOpenings.map(opening => html`<li>${this.host._t(
                 'confirm.delete_partition_openings_item', {
                   type: this.host._t(`opening.${opening.type}` as I18nKey),
