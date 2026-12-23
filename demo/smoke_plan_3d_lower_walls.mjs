@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { finish } from './serve.mjs';
 import { startIsoPaintScene } from './helpers/iso-paint-scene.mjs';
+import { projectGraphSpace } from '../test-build/plan-graph.js';
 
 const { config: lab } = JSON.parse(readFileSync(new URL('./ui-lab/default-plan/fixture.json', import.meta.url), 'utf8'));
 const canvas = 'houseplan-card canvas[data-hp-plan-3d-ready]';
@@ -32,8 +33,13 @@ function scene(mode, saturated = false) {
         return;
       }
       fixture.config.model_version = lab.model_version;
-      fixture.config.spaces = lab.spaces.map(space => space.id !== 'lab_ground' ? space
-        : { ...space, settings: { ...space.settings, ...extra } });
+      // Keep the authoritative lab graph; refresh its archived derived walls
+      // before the paint fixture validates the current model.
+      fixture.config.spaces = lab.spaces.map(space => {
+        const projected = projectGraphSpace(space, space.plan_graph).space;
+        return space.id !== 'lab_ground' ? projected
+          : { ...projected, settings: { ...projected.settings, ...extra } };
+      });
     },
   });
 }

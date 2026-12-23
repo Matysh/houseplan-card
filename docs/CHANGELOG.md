@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Refresh derived walls from the authoritative UI Lab graph before timing lowered 3D walls. [#1932](https://github.com/Matysh/houseplan-card/issues/1932)
+
 - Restore the Houseplan tooltip on the drawing color swatch in the background editor. [#1940](https://github.com/Matysh/houseplan-card/issues/1940)
 
 - Keep manual vacuum-map calibration controls clear of the selected device's toolbar. [#1937](https://github.com/Matysh/houseplan-card/issues/1937)
