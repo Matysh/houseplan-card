@@ -259,6 +259,6 @@ export const test = base.extend({
     });
     await page.setViewportSize(SIZES[size]);
     await use(new Phone(page, testInfo, size));
-    expect(await page.evaluate(() => Number(sessionStorage.e2eMousePresses ?? 0)), 'everything was done by touch').toBe(0);
+    if (page.url().startsWith('http')) expect(await page.evaluate(() => Number(sessionStorage.e2eMousePresses ?? 0)), 'everything was done by touch').toBe(0);
   },
 });

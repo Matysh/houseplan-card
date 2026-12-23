@@ -43,7 +43,7 @@
 | Изменить число в «Свойствах», пока клавиатура занимает низ экрана, и сохранить | change a number | оба |
 | Добавить устройство | add a device | оба |
 | Переместить устройство | move a device | оба |
-| Быстрые действия на экране, по размеру пальца, не закрывают предмет | 🐞 [#1963](https://github.com/Matysh/houseplan-card/issues/1963) quick actions | оба |
+| Быстрые действия на экране, по размеру пальца, не закрывают предмет | quick actions. До v2.2.0-beta.7 включительно ловит [#1963](https://github.com/Matysh/houseplan-card/issues/1963) | оба |
 | Касание выделяет предмет и не нажимает кнопку, которая появилась под пальцем | 🐞 [#1965](https://github.com/Matysh/houseplan-card/issues/1965) a tap only selects | оба |
 | Щипок и сдвиг посреди рисования стен ничего не меняют, стена продолжается | look around with a tool | оба |
 | Щипок и сдвиг при выделенной мебели ничего не меняют | look around with a selection. До v2.2.0-beta.7 включительно ловит [#1955](https://github.com/Matysh/houseplan-card/issues/1955) | оба |

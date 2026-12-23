@@ -4,6 +4,7 @@
 // on any device — looking around changes nothing in the plan.
 import { expect, near } from '../lib/actions.mjs';
 import { known, stageBox } from '../lib/camera.mjs';
+import { restorePlan } from '../lib/ha-ws.mjs';
 import { HP, hp } from '../lib/hooks.mjs';
 import { field } from '../lib/plan.mjs';
 import { fits, PHONE, SIZES, test } from '../lib/phone.mjs';
@@ -150,18 +151,21 @@ for (const size of Object.keys(SIZES)) test.describe(() => {
   });
 
   test(`phone · a tap only selects · ${size}`, async ({ plan }) => {
-    // an object that lies where «Delete» of the quick actions appears: the tap that calls the button must not press it
-    await plan.open('decor');
-    await plan.click([110, 510]);
+    // on an object that fills the screen the buttons appear under the finger:
+    // the tap that calls «Delete» must not press it
+    const wide = structuredClone(await plan.read()), [space] = wide.config.spaces;
+    const rect = space.decor.find((d) => d.id === 'rect');
+    Object.assign(rect, { x: -300 / 240, y: -500 / 240, w: 1300 / 240, h: 1500 / 240 });
+    space.decor = [rect];
+    await restorePlan(wide);
+    await plan.open('decor', { show: [200, 150, 500, 350] });
+    await plan.click([300, 250]);
     const box = await plan.quick.getByRole('button', { name: 'Delete' }).boundingBox();
-    const button = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-    await plan.open('decor');
-    const [hand, sofa] = [await plan.camera.pixel([240, 340]), await plan.camera.pixel([110, 510])];
-    await plan.camera.pan({ dx: Math.round(button.x - sofa.x), dy: Math.round(button.y - sofa.y) }, { at: hand });
+    await plan.open('decor', { show: [200, 150, 500, 350] });
     const before = await plan.read();
-    await plan.click([110, 510]);
+    await plan.tapAt({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
     await known({ issue: 'houseplan-card#1965' }, async () => {
-      await expect(plan.quick).toBeVisible({ timeout: 5_000 });
+      await expect(plan.quick, 'the object is selected').toBeVisible({ timeout: 5_000 });
       await plan.page.waitForTimeout(700);
       expect(await plan.read(), 'the tap changes nothing in the plan').toEqual(before);
     });
@@ -192,7 +196,7 @@ for (const size of Object.keys(SIZES)) test.describe(() => {
         expect(Math.min(box.width, box.height), `«${name}» is large enough for a finger`).toBeGreaterThanOrEqual(39);
       }
     }
-    await known({ issue: 'houseplan-card#1963' }, async () => {
+    await known({ issue: 'houseplan-card#1963', until: 'v2.2.0-beta.7' }, async () => {
       for (const [editor, object] of Object.entries(objects)) expect(await select(editor, object, true), `${editor}: the actions lie over an object low on the screen`).toBe(false);
     });
   });
