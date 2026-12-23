@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52745,
+  "revision": 52746,
   "nextTicket": 1226,
   "nextFence": 1226,
   "tasks": {
@@ -332,40 +332,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "a073adc32d2db863b940594cd04154aff4e47f66"
-      }
-    },
-    "1891": {
-      "issue": 1891,
-      "branch": "issue/1891-release-return-b5d0b97a70b9",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "4d06090e03b0c7ff6afe36a70aa8f4d3247adfb8",
-      "mergedSha": "f7a089afe99cbe70d211470e62ae0e96e5db3b4a",
-      "mergedAt": 1797837715746,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "releaseTag": "v2.2.0-beta.3",
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "f7a089afe99cbe70d211470e62ae0e96e5db3b4a"
       }
     },
     "1893": {
@@ -2424,7 +2390,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "e49dc01ff197b06957c2fb66666b26a266b0b885"
       }
     },
     "1960": {
