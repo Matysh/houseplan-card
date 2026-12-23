@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52702,
+  "revision": 52703,
   "nextTicket": 1224,
   "nextFence": 1224,
   "tasks": {
@@ -2529,14 +2529,23 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1961-warm-camera-fit-basis",
-      "materialSha": "fa18bb1012d63dc0e38c8b3be3c856b9e93912d6",
+      "materialSha": "5058078c24878bd3fcbb601a7b608eb894160270",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1223,
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1798051852643,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "9af610c56f23173275d63356aa87ea9dad031e8a",
+      "changedFiles": [
+        "demo/smoke_warm_geometry_camera.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/WARM-REMOUNT.md",
+        "docs/release-ledger/v2.1.3/1961.json",
+        "src/houseplan-card.ts"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -3490,11 +3499,12 @@
     "worker": "finish",
     "token": "1223:finish:751aa570-56ec-47b3-a55b-8c7771fc80ff:finish:1:admit",
     "fence": 1223,
-    "materialSha": "fa18bb1012d63dc0e38c8b3be3c856b9e93912d6",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "5058078c24878bd3fcbb601a7b608eb894160270",
+    "expectedBase": "c8f0a55360abaa485d3e98a8bb33b50e7177e392",
+    "phase": "testing",
     "admittedAt": 1798051856829,
-    "expiresAt": 1798052156829
+    "expiresAt": 1798052165498,
+    "patchId": "9af610c56f23173275d63356aa87ea9dad031e8a"
   },
   "events": {
     "finish:ba86154c-c4cb-435a-aa57-aa083fb9d22f": {
@@ -3532,6 +3542,10 @@
     "github:51410957466:1:completions:notice:5c9b5e939a595842a6f61a10e6af73b6cd664444221b7f0f797badfd86028601": {
       "digest": "53dd15d250dde3b85c4721f5ce40524f47d0dffe74239d6b659cc94487836b68",
       "issue": 1959
+    },
+    "finish:751aa570-56ec-47b3-a55b-8c7771fc80ff:finish:2:synchronized": {
+      "digest": "3f6df7770e66980de110dd1f80d1be6389d41465fb5c8a1fa8d8854397563894",
+      "issue": 1961
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
