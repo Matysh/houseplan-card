@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51911,
+  "revision": 51912,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -903,43 +903,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "39fb169dd97c34ecb4e56c885e67d54e7f5b94c0"
-      }
-    },
-    "1443": {
-      "issue": 1443,
-      "branch": "codex/1443-summary-weather-fixture",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "662309e6efe19b5187841aa0eeaca0b6047f0388",
-      "mergedSha": "56f51be8175594bb994bc9c5af159ab071dd0999",
-      "mergedAt": 1794692542866,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1443:1:12b15c2dc6916cf61fa83d7ba0209dd39647c08e:662309e6efe19b5187841aa0eeaca0b6047f0388",
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "classificationAt": "e43ea10f9ec782040db4cedc9b74dbb5b0063590",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "56f51be8175594bb994bc9c5af159ab071dd0999"
       }
     },
     "1455": {
