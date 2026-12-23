@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51979,
+  "revision": 51980,
   "nextTicket": 1184,
   "nextFence": 1184,
   "tasks": {
@@ -2414,13 +2414,23 @@
       "ownerDecision": null,
       "ticket": 1183,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798022818832,
       "reviewEntry": 1,
       "patchId": "6cbc90e0283a49f49705d6f33ab1ee3093156a8c",
       "changedFiles": [
         "demo/smoke_iso_inner_corners.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261223T104715101-8f0551d5",
+        "name": "Тесты для задачи #1931 (перед ревью)",
+        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T104715101-8f0551d5/report.json",
+        "materialSha": "38e13185ac79cc597267ca88118e0b7fb039f337",
+        "status": "passed",
+        "finishedAt": "2026-12-23T10:48:39.427Z",
+        "execution": "wsl",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -3376,9 +3386,9 @@
     "fence": 1183,
     "materialSha": "38e13185ac79cc597267ca88118e0b7fb039f337",
     "expectedBase": "794f4e09424403431f488e658f8e1080d74b0a5a",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798022822535,
-    "expiresAt": 1798023171523,
+    "expiresAt": 1798026520390,
     "patchId": "6cbc90e0283a49f49705d6f33ab1ee3093156a8c"
   },
   "events": {
@@ -3444,6 +3454,35 @@
         "layer": "product",
         "materialSha": "38e13185ac79cc597267ca88118e0b7fb039f337",
         "phase": "sync"
+      }
+    },
+    "finish:9738d623-ad95-4d5e-aa5e-0226e3e594fd:finish:3:s6-complete": {
+      "digest": "3ee563da53c6bc96890402b2aaa22037ee6ac6ab1339d0e9f593ea05de9aa4ec",
+      "issue": 1931,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1931,
+        "at": 1798022920390,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "38e13185ac79cc597267ca88118e0b7fb039f337",
+        "phase": "review",
+        "evidence": {
+          "id": "20261223T104715101-8f0551d5",
+          "name": "Тесты для задачи #1931 (перед ревью)",
+          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T104715101-8f0551d5/report.json",
+          "materialSha": "38e13185ac79cc597267ca88118e0b7fb039f337",
+          "status": "passed",
+          "finishedAt": "2026-12-23T10:48:39.427Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Исправлен только `demo/smoke_iso_inner_corners.mjs`: импортированный план UI Lab передаётся существующему строгому guard с производными полями, пересчитанными `projectGraphSpace` из исходного графа. Общий helper, сам экспорт UI Lab и код продукта не менялись.\n\nЛокально, штатный Chromium 151.0.7922.34 из Playwright 1.62.0: `node demo/smoke_iso_inner_corners.mjs` — OK; все восемь ракурсов (0°–315°, шаг 45°), все проверки линий, глубины и пикселей прошли. `git diff --check` — без ошибок.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
