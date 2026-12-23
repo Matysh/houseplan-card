@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52375,
+  "revision": 52376,
   "nextTicket": 1205,
   "nextFence": 1205,
   "tasks": {
@@ -1682,7 +1682,7 @@
       "ownerDecision": null,
       "ticket": 1204,
       "queued": false,
-      "status": "S7-code-review",
+      "status": "S6-in-progress",
       "readyAt": 1798034364422,
       "reviewEntry": 1,
       "patchId": "1d2dc1cef9c6b92b3e79ae44e2a23ca52c5b189d",
@@ -1713,6 +1713,26 @@
         "materialSha": "24309186e3bcd81ff2d4d651d7e7d2eb34bb5852",
         "expectedBase": "460ec3bb0337644f3a1c9073dacbe8d2de4eb860",
         "patchId": "1d2dc1cef9c6b92b3e79ae44e2a23ca52c5b189d"
+      },
+      "reason": "review-findings",
+      "reviewCorrection": {
+        "requestId": "review:1923:1:1d2dc1cef9c6b92b3e79ae44e2a23ca52c5b189d:460ec3bb0337644f3a1c9073dacbe8d2de4eb860",
+        "at": 1798034804998
+      },
+      "notice": {
+        "key": "1:review-findings",
+        "reason": "review-findings",
+        "status": "pending",
+        "fromStatus": "S7-code-review",
+        "at": 1798034804998,
+        "entry": 1,
+        "requestId": "review:1923:1:1d2dc1cef9c6b92b3e79ae44e2a23ca52c5b189d:460ec3bb0337644f3a1c9073dacbe8d2de4eb860",
+        "reviewReturn": {
+          "token": "1204:finish:c65798ab-25bc-4bf4-8412-fd33fa4190ac:finish:1:admit",
+          "materialSha": "24309186e3bcd81ff2d4d651d7e7d2eb34bb5852",
+          "runId": 51350592223,
+          "runAttempt": 1
+        }
       }
     },
     "1924": {
@@ -3410,23 +3430,12 @@
       "presentation": {
         "round": 1,
         "occurredAt": "2026-12-23T14:01:20.089Z"
-      }
+      },
+      "runId": 51350592223
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1923,
-    "worker": "finish",
-    "token": "1204:finish:c65798ab-25bc-4bf4-8412-fd33fa4190ac:finish:1:admit",
-    "fence": 1204,
-    "materialSha": "24309186e3bcd81ff2d4d651d7e7d2eb34bb5852",
-    "expectedBase": "460ec3bb0337644f3a1c9073dacbe8d2de4eb860",
-    "phase": "review",
-    "admittedAt": 1798034370523,
-    "expiresAt": 1798038068288,
-    "patchId": "1d2dc1cef9c6b92b3e79ae44e2a23ca52c5b189d",
-    "reviewRequest": "review:1923:1:1d2dc1cef9c6b92b3e79ae44e2a23ca52c5b189d:460ec3bb0337644f3a1c9073dacbe8d2de4eb860"
-  },
+  "active": null,
   "events": {
     "finish:c65798ab-25bc-4bf4-8412-fd33fa4190ac:finish:2:synchronized": {
       "digest": "3e0377afaac8620c20950bf23ff41caf11df7a4646845eca507ae59b08019157",
@@ -3466,6 +3475,10 @@
     },
     "github:51350501346:1:completions:message:786e279febe6e10412a682f8b0518ac05bc0d426a1e31a5f9dfe2a36b46b82c7": {
       "digest": "6bdbf9589c08ef9edb4cb3bf824f135da59df6e78116aff32fd6cfba24e9fe0d",
+      "issue": 1923
+    },
+    "github:51351515763:1:tick:0:review-return": {
+      "digest": "2eaac7aaf67dcdeb9b16a9ccb3d181b1e482ef46b08401854fcd7b69ab018f62",
       "issue": 1923
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
