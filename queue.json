@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52225,
+  "revision": 52226,
   "nextTicket": 1200,
   "nextFence": 1196,
   "tasks": {
@@ -2503,6 +2503,100 @@
         "materialSha": "59e011caee0b30b6da0be4a65310ed81d9680162",
         "expectedBase": "4cbb12ec7eeec4fb9cedbf084c642b4e1970f047",
         "patchId": "e5727b41ad435b08c9d9bcea04d476a904b1730e"
+      },
+      "review": {
+        "version": 1,
+        "issue": 1940,
+        "requestId": "review:1940:1:e5727b41ad435b08c9d9bcea04d476a904b1730e:4cbb12ec7eeec4fb9cedbf084c642b4e1970f047",
+        "kind": "code",
+        "base": "4cbb12ec7eeec4fb9cedbf084c642b4e1970f047",
+        "materialSha": "59e011caee0b30b6da0be4a65310ed81d9680162",
+        "patchId": "e5727b41ad435b08c9d9bcea04d476a904b1730e",
+        "workflowRunId": 51334209574,
+        "workflowRunAttempt": 1,
+        "materialDigest": "1e6008b9fcc3281b34c88e1ac0bf81f016e33512272bbf61ef38e31687fd3cbd",
+        "verdict": "accepted",
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "Исправление точечное и корректное. В #1924 образец цвета `.decor-default-color` перенесли из верхней панели редактора подложки в панель инструмента, и при переносе потерялся атрибут `chrome-tooltip`. Из-за этого `hp-color-opacity` снова выводил браузерный `title`. Коммит возвращает атрибут в `_renderDecorSecondary`. Текст подсказки собирается из той же `.label=decor.color`, что и до #1924. Цвет, стиль и расположение не меняются. Browser-smoke теперь проходит настоящий путь «Фигуры → Линия», дожидается видимой подсказки Houseplan, сверяет её текст с `data-hp-tooltip` и проверяет, что `title` отсутствует. Устаревшие проверки мебельной панели переписаны под текущий UI, а полный HA-диалог открывается через контекстное меню. Блокеров нет.",
+          "understanding": "До #1924 в `_renderDecorBar` (коммит 052765167b, строки 6171–6179) панель `.decorbar` содержала `<hp-color-opacity class=\"decor-default-color\" ... chrome-tooltip>`. В панели инструмента (`_renderDecorSecondary`) был второй образец, без класса и без `chrome-tooltip`. В #1924 образец из верхней панели убрали, а класс перенесли на образец в панели инструмента, не перенеся `chrome-tooltip`. В `hp-color-opacity` по умолчанию `nativeTooltip=true` и `chromeTooltip=false` (`src/hp-color-opacity.ts:51-52`). Поэтому кнопка-триггер получала `title`, но не `data-hp-tooltip` (строки 1150–1151), и `LazyChromeTooltips` (`src/chrome-tooltip-lazy.ts`) не находил владельца подсказки по `composedPath`.\n\nПосле исправления атрибут `chrome-tooltip` включает свойство `chromeTooltip`. Триггер получает `data-hp-tooltip=title` и теряет `title`. Тот же общий контроллер показывает `.hp-chrome-tooltip`. Текст `title` строится из `label` (`decor.color`) и цвета, как и прежде.\n\nРазобраны пути:\n- рендер панели инструмента для line/rect/ellipse;\n- контроллер lazy-подсказки (`pointerover` → `composedPath` → `data-hp-tooltip`);\n- текущая панель действий мебели (`.decor-quick`: properties, copy, front, back, delete; строки 5980–5998);\n- контекстное меню мебели (`decor-order-editor.ts:114-124`): пункт `editor-properties` вызывает `_openDecorProperties`, то есть открывает полный HA-диалог;\n- лаунчер группы `data-editor-group` (`editor-secondary.ts:176-178`).",
+          "analysis": [
+            {
+              "topic": "Исправление в продукте",
+              "assessment": "Это минимальное и правильное исправление: подсказка возвращается тем же механизмом, который был у этого образца до #1924. Новых путей нет. Текст подсказки не изменился, потому что `label` прежний и параметры `showOpacity`/`alphaOnly` не задаются ни в старой, ни в новой разметке. При включённом `chromeTooltip` браузерный `title` гарантированно не выводится: условие `nativeTooltip && !chromeTooltip`.",
+              "evidence": "src/houseplan-editor-runtime.ts:6015; до #1924 — та же разметка в 052765167b:src/houseplan-editor-runtime.ts:6171-6179; src/hp-color-opacity.ts:1142-1151."
+            },
+            {
+              "topic": "Образец цвета заливки рядом",
+              "assessment": "`decor-fill-color` (rect/ellipse) в той же панели по-прежнему показывает браузерный `title`. Это не регрессия: до #1924 у него тоже не было `chrome-tooltip`, и приёмка #1940 говорит только об образце цвета рисуемых фигур. Поэтому замечание вынесено в improvements, а не в блокеры.",
+              "evidence": "src/houseplan-editor-runtime.ts:6033-6039 (head) и 052765167b:6017-6023 — атрибута нет в обеих версиях."
+            },
+            {
+              "topic": "Строгость browser-проверки подсказки",
+              "assessment": "Новая проверка сильнее прежней. Раньше хватало любой видимой `.hp-chrome-tooltip` после фиксированного `waitForTimeout(380)`. Теперь smoke физически открывает «Фигуры → Линия», ждёт подсказку через `waitFor({state:'visible'})`, сравнивает её текст с атрибутом `data-hp-tooltip` (атрибут обязан быть непустым) и проверяет отсутствие `title`. Без исправления проверка падает: `data-hp-tooltip` пуст, а `title` есть. По словам автора, на актуальном UI без исправления падала только эта проверка. Ограничение: эталон текста берётся из того же DOM, а не из i18n. Поэтому подмену локализованного текста тест не поймает, но такой риск в задаче не возникает.",
+              "evidence": "demo/smoke_ui_1051_native.mjs:80-89; контекст исполнителя в issue."
+            },
+            {
+              "topic": "Обновление проверок мебели",
+              "assessment": "Ожидания приведены к текущему UI после #1924. Порядок кнопок `.decor-quick` совпадает с рендером. Кнопка «Свойства» в панели теперь открывает компактную панель (`properties.openCompact`), поэтому полный HA-диалог открывается через контекстное меню: его пункт `editor-properties` ведёт в `_openDecorProperties`. Это соответствует требованию приёмки «открывает полный HA-диалог через реально доступное контекстное меню», и остальные 40+ проверок продолжают выполняться в том же сценарии. Геометрия теперь проверяется по диапазонам (`r.width<=642`, высота кнопок `>=36`, кнопки не выходят за панель) вместо точных 352/44 px. Это слабее, но соответствует новому компактному дизайну.",
+              "evidence": "src/houseplan-editor-runtime.ts:5980-5998; src/decor-order-editor.ts:114-124; src/editor-context-menu.ts:194-206; demo/smoke_ui_1051_native.mjs:37-50."
+            },
+            {
+              "topic": "Документация и release-ledger",
+              "assessment": "Записи в CHANGELOG на двух языках согласованы. Ledger-запись по форме совпадает с соседними (`line-fix`, `introducedBy: 1924`, как в 1939.json).",
+              "evidence": "docs/CHANGELOG.md, docs/CHANGELOG.ru.md, docs/release-ledger/v2.1.3/1940.json и 1939.json."
+            }
+          ],
+          "blockers": [],
+          "improvements": [
+            "Можно добавить `chrome-tooltip` и образцу `decor-fill-color` (src/houseplan-editor-runtime.ts:6033). Тогда два образца в одной панели будут вести себя одинаково и браузерный `title` не будет соседствовать с подсказкой Houseplan. Цена — одна строка и, по желанию, расширение той же проверки на rect/ellipse. Это не регрессия и не входит в приёмку #1940, поэтому решать по своему усмотрению или отдельной задачей.",
+            "Можно добавить статическую проверку `chrome-tooltip` рядом с имеющейся в test/color-picker.test.mjs:74-81 проверкой фрагмента `decor-default-color`. Тогда повторная потеря атрибута при следующей перестройке панели будет поймана unit-тестом без браузера, а не только authentic-HA smoke."
+          ],
+          "boundaries": "Код изучен только по исходникам. Сборку, тесты и smoke я не запускал. Использованы результаты S6: прогон «Тесты для задачи #1940 (перед ревью)» `20261223T123509136-0c2c8ea9` со статусом passed для материала 59e011c. По контексту исполнителя `npm run bundle:sync` и `node demo/smoke_ui_1051_native.mjs` прошли, а без исправления падала проверка `toolbar_chrome_tooltip`. Отчёт об этом прогоне и скриншоты я не видел.\n\nИсходную разметку до #1924 восстановил по коммиту 052765167b. Наличие селекторов `[data-hp=tray] [data-tool=line]` в рендере проверил лишь косвенно: на них опирается прошедший smoke. Визуальную форму подсказки и её позицию не проверял."
+        },
+        "usage": {
+          "input_tokens": 42,
+          "cache_creation_input_tokens": 76337,
+          "cache_read_input_tokens": 1014331,
+          "output_tokens": 9016,
+          "output_tokens_details": {
+            "thinking_tokens": 2024
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 76337,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИсправление точечное и корректное. В #1924 образец цвета `.decor-default-color` перенесли из верхней панели редактора подложки в панель инструмента, и при переносе потерялся атрибут `chrome-tooltip`. Из-за этого `hp-color-opacity` снова выводил браузерный `title`. Коммит возвращает атрибут в `_renderDecorSecondary`. Текст подсказки собирается из той же `.label=decor.color`, что и до #1924. Цвет, стиль и расположение не меняются. Browser-smoke теперь проходит настоящий путь «Фигуры → Линия», дожидается видимой подсказки Houseplan, сверяет её текст с `data-hp-tooltip` и проверяет, что `title` отсутствует. Устаревшие проверки мебельной панели переписаны под текущий UI, а полный HA-диалог открывается через контекстное меню. Блокеров нет.\n\n## Понимание решения\n\nДо #1924 в `_renderDecorBar` (коммит 052765167b, строки 6171–6179) панель `.decorbar` содержала `<hp-color-opacity class=\"decor-default-color\" ... chrome-tooltip>`. В панели инструмента (`_renderDecorSecondary`) был второй образец, без класса и без `chrome-tooltip`. В #1924 образец из верхней панели убрали, а класс перенесли на образец в панели инструмента, не перенеся `chrome-tooltip`. В `hp-color-opacity` по умолчанию `nativeTooltip=true` и `chromeTooltip=false` (`src/hp-color-opacity.ts:51-52`). Поэтому кнопка-триггер получала `title`, но не `data-hp-tooltip` (строки 1150–1151), и `LazyChromeTooltips` (`src/chrome-tooltip-lazy.ts`) не находил владельца подсказки по `composedPath`.\n\nПосле исправления атрибут `chrome-tooltip` включает свойство `chromeTooltip`. Триггер получает `data-hp-tooltip=title` и теряет `title`. Тот же общий контроллер показывает `.hp-chrome-tooltip`. Текст `title` строится из `label` (`decor.color`) и цвета, как и прежде.\n\nРазобраны пути:\n- рендер панели инструмента для line/rect/ellipse;\n- контроллер lazy-подсказки (`pointerover` → `composedPath` → `data-hp-tooltip`);\n- текущая панель действий мебели (`.decor-quick`: properties, copy, front, back, delete; строки 5980–5998);\n- контекстное меню мебели (`decor-order-editor.ts:114-124`): пункт `editor-properties` вызывает `_openDecorProperties`, то есть открывает полный HA-диалог;\n- лаунчер группы `data-editor-group` (`editor-secondary.ts:176-178`).\n\n## Разбор решения\n\n### Исправление в продукте\n\nЭто минимальное и правильное исправление: подсказка возвращается тем же механизмом, который был у этого образца до #1924. Новых путей нет. Текст подсказки не изменился, потому что `label` прежний и параметры `showOpacity`/`alphaOnly` не задаются ни в старой, ни в новой разметке. При включённом `chromeTooltip` браузерный `title` гарантированно не выводится: условие `nativeTooltip && !chromeTooltip`.\n\nОснование: src/houseplan-editor-runtime.ts:6015; до #1924 — та же разметка в 052765167b:src/houseplan-editor-runtime.ts:6171-6179; src/hp-color-opacity.ts:1142-1151.\n\n### Образец цвета заливки рядом\n\n`decor-fill-color` (rect/ellipse) в той же панели по-прежнему показывает браузерный `title`. Это не регрессия: до #1924 у него тоже не было `chrome-tooltip`, и приёмка #1940 говорит только об образце цвета рисуемых фигур. Поэтому замечание вынесено в improvements, а не в блокеры.\n\nОснование: src/houseplan-editor-runtime.ts:6033-6039 (head) и 052765167b:6017-6023 — атрибута нет в обеих версиях.\n\n### Строгость browser-проверки подсказки\n\nНовая проверка сильнее прежней. Раньше хватало любой видимой `.hp-chrome-tooltip` после фиксированного `waitForTimeout(380)`. Теперь smoke физически открывает «Фигуры → Линия», ждёт подсказку через `waitFor({state:'visible'})`, сравнивает её текст с атрибутом `data-hp-tooltip` (атрибут обязан быть непустым) и проверяет отсутствие `title`. Без исправления проверка падает: `data-hp-tooltip` пуст, а `title` есть. По словам автора, на актуальном UI без исправления падала только эта проверка. Ограничение: эталон текста берётся из того же DOM, а не из i18n. Поэтому подмену локализованного текста тест не поймает, но такой риск в задаче не возникает.\n\nОснование: demo/smoke_ui_1051_native.mjs:80-89; контекст исполнителя в issue.\n\n### Обновление проверок мебели\n\nОжидания приведены к текущему UI после #1924. Порядок кнопок `.decor-quick` совпадает с рендером. Кнопка «Свойства» в панели теперь открывает компактную панель (`properties.openCompact`), поэтому полный HA-диалог открывается через контекстное меню: его пункт `editor-properties` ведёт в `_openDecorProperties`. Это соответствует требованию приёмки «открывает полный HA-диалог через реально доступное контекстное меню», и остальные 40+ проверок продолжают выполняться в том же сценарии. Геометрия теперь проверяется по диапазонам (`r.width<=642`, высота кнопок `>=36`, кнопки не выходят за панель) вместо точных 352/44 px. Это слабее, но соответствует новому компактному дизайну.\n\nОснование: src/houseplan-editor-runtime.ts:5980-5998; src/decor-order-editor.ts:114-124; src/editor-context-menu.ts:194-206; demo/smoke_ui_1051_native.mjs:37-50.\n\n### Документация и release-ledger\n\nЗаписи в CHANGELOG на двух языках согласованы. Ledger-запись по форме совпадает с соседними (`line-fix`, `introducedBy: 1924`, как в 1939.json).\n\nОснование: docs/CHANGELOG.md, docs/CHANGELOG.ru.md, docs/release-ledger/v2.1.3/1940.json и 1939.json.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Можно добавить `chrome-tooltip` и образцу `decor-fill-color` (src/houseplan-editor-runtime.ts:6033). Тогда два образца в одной панели будут вести себя одинаково и браузерный `title` не будет соседствовать с подсказкой Houseplan. Цена — одна строка и, по желанию, расширение той же проверки на rect/ellipse. Это не регрессия и не входит в приёмку #1940, поэтому решать по своему усмотрению или отдельной задачей.\n- Можно добавить статическую проверку `chrome-tooltip` рядом с имеющейся в test/color-picker.test.mjs:74-81 проверкой фрагмента `decor-default-color`. Тогда повторная потеря атрибута при следующей перестройке панели будет поймана unit-тестом без браузера, а не только authentic-HA smoke.\n\n## Границы анализа\n\nКод изучен только по исходникам. Сборку, тесты и smoke я не запускал. Использованы результаты S6: прогон «Тесты для задачи #1940 (перед ревью)» `20261223T123509136-0c2c8ea9` со статусом passed для материала 59e011c. По контексту исполнителя `npm run bundle:sync` и `node demo/smoke_ui_1051_native.mjs` прошли, а без исправления падала проверка `toolbar_chrome_tooltip`. Отчёт об этом прогоне и скриншоты я не видел.\n\nИсходную разметку до #1924 восстановил по коммиту 052765167b. Наличие селекторов `[data-hp=tray] [data-tool=line]` в рендере проверил лишь косвенно: на них опирается прошедший smoke. Визуальную форму подсказки и её позицию не проверял.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 4cbb12ec7eeec4fb9cedbf084c642b4e1970f047 → 59e011caee0b30b6da0be4a65310ed81d9680162\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1940, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n`npm run bundle:sync` — OK. На актуальном UI без восстановления `chrome-tooltip` подлинный сценарий падал только по `toolbar_chrome_tooltip`; с восстановленным атрибутом и строгой проверкой текста `node demo/smoke_ui_1051_native.mjs` — OK.\n```\n\n</details>\n",
+        "createdAt": "2026-12-23T12:42:54.539Z",
+        "authorContext": {
+          "status": "provided",
+          "source": {
+            "kind": "issue-body",
+            "issue": 1940,
+            "url": "https://github.com/Matysh/houseplan-card/issues/1940",
+            "heading": "Контекст исполнителя для ревью"
+          },
+          "text": "`npm run bundle:sync` — OK. На актуальном UI без восстановления `chrome-tooltip` подлинный сценарий падал только по `toolbar_chrome_tooltip`; с восстановленным атрибутом и строгой проверкой текста `node demo/smoke_ui_1051_native.mjs` — OK."
+        },
+        "artifactId": 17661964782,
+        "runId": 51334209574,
+        "runAttempt": 1,
+        "completedAt": "2026-12-23T12:42:58Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51334209574",
+        "runStatus": "completed",
+        "publicationPending": true,
+        "expectedBase": "4cbb12ec7eeec4fb9cedbf084c642b4e1970f047"
       }
     },
     "1941": {
@@ -3520,9 +3614,9 @@
     "fence": 1195,
     "materialSha": "59e011caee0b30b6da0be4a65310ed81d9680162",
     "expectedBase": "4cbb12ec7eeec4fb9cedbf084c642b4e1970f047",
-    "phase": "review",
+    "phase": "ready-to-merge",
     "admittedAt": 1798029291022,
-    "expiresAt": 1798033087304,
+    "expiresAt": 1798033411091,
     "patchId": "e5727b41ad435b08c9d9bcea04d476a904b1730e",
     "reviewRequest": "review:1940:1:e5727b41ad435b08c9d9bcea04d476a904b1730e:4cbb12ec7eeec4fb9cedbf084c642b4e1970f047"
   },
@@ -3633,6 +3727,10 @@
     },
     "github:51335066387:1:tick:0:review-presentation": {
       "digest": "ad1f2d388c86e885868c80f3edfbbbb2884f77f9942186c7c1a8005923fc02e5",
+      "issue": 1940
+    },
+    "github:51335066387:1:tick:0:review-complete": {
+      "digest": "e8fae7ac4526f2efcfe3787f4294142f9e195e8005666e51213568a600f84013",
       "issue": 1940
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
