@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51776,
+  "revision": 51777,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -8662,167 +8662,26 @@
     },
     "1927": {
       "issue": 1927,
+      "branch": "issue/1927-release-bookkeeping",
       "track": "show",
       "layer": "infra",
-      "branch": "issue/1927-release-bookkeeping",
-      "materialSha": "b43039b559556f21325ae0ad14b4317bb60b1054",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1181,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798012581855,
-      "reviewEntry": 1,
-      "patchId": "b22172a13ae754c93488c35b5ce3a12a68c889bc",
-      "changedFiles": [
-        "PROCESS.md",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/process/AUTHOR.md",
-        "docs/release-ledger/v2.1.3/1838.json",
-        "docs/release-ledger/v2.1.3/1839.json",
-        "docs/release-ledger/v2.1.3/1852.json",
-        "docs/release-ledger/v2.1.3/1862.json",
-        "docs/release-ledger/v2.1.3/1863.json",
-        "docs/release-ledger/v2.1.3/1896.json",
-        "docs/release-ledger/v2.1.3/1897.json",
-        "process-next/lib/release-data.mjs",
-        "process-next/lib/task-completion.mjs",
-        "process-next/remote.mjs",
-        "process-next/test/task-completion.test.mjs"
-      ],
-      "s6": {
-        "id": "20261223T075739358-58667f58",
-        "name": "Тесты для задачи #1927 (перед ревью)",
-        "reportPath": "/home/claude/hp/.git/process-next/runs/20261223T075739358-58667f58/report.json",
-        "materialSha": "b43039b559556f21325ae0ad14b4317bb60b1054",
-        "status": "passed",
-        "finishedAt": "2026-12-23T07:58:05.392Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
+      "mergedSha": "b43039b559556f21325ae0ad14b4317bb60b1054",
+      "mergedAt": 1798013721357,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1927:1:b22172a13ae754c93488c35b5ce3a12a68c889bc:a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
-      "reviewMaterial": {
-        "materialSha": "b43039b559556f21325ae0ad14b4317bb60b1054",
-        "expectedBase": "a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
-        "patchId": "b22172a13ae754c93488c35b5ce3a12a68c889bc"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1927:1:b22172a13ae754c93488c35b5ce3a12a68c889bc:a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
-        "eventId": "github:51281099108:1:tick:0:review-retry",
-        "at": 1798012740174,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1927,
-        "requestId": "review:1927:1:b22172a13ae754c93488c35b5ce3a12a68c889bc:a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
-        "kind": "code",
-        "base": "a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
-        "materialSha": "b43039b559556f21325ae0ad14b4317bb60b1054",
-        "patchId": "b22172a13ae754c93488c35b5ce3a12a68c889bc",
-        "workflowRunId": 51281422461,
-        "workflowRunAttempt": 1,
-        "materialDigest": "a65f6228e8d5941bf5ebb94b2d359d2a1d57e82af298ecaa5db7ec14310c6c19",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Решение соответствует ТЗ и двум решениям владельца, существенных дефектов не нашёл. Изменение отделяет правило учёта выпуска (`shippedFiles`) от слоя S6. Задача, которая не меняет поставку, завершается с результатом `not-required`. Закрытая задача уже выпущенного цикла получает `cycle-released`. Назначенный другой milestone сохраняется с результатом `kept`. В закрытые задачи новые комментарии не пишутся, а у закрытых задач с записью `infra` milestone больше не снимается. Задачи, у которых в `dev` появилась запись, идут в проход первыми. Семь добавленных записей цикла v2.1.3 по формату совпадают с существующими. Слабые места не блокируют приёмку. Список поставки `SHIPPED` написан вручную и уже расходится с репозиторным списком входов сборки: в нём нет `scripts/floor-worker-bundle.mjs`. Есть ещё два мелких расхождения: в приоритизации и в предупреждении `finish`. Все три пункта — в improvements.",
-          "understanding": "**Проблема.** 168 слитых задач навсегда оставались в незавершённом оформлении: после слияния не закрывался шаг с milestone. Причины: S6 считает продуктовыми и задачи, меняющие только `test/` или `demo/`, поэтому ждёт для них запись в `docs/release-ledger`; другой назначенный milestone считался конфликтом; выпущенные циклы нельзя было закрыть. Ротация по 20 задач за проход задерживала даже исправленные записи, например #1921.\n\n**Было.** `assignMilestone` при отсутствии записи бросал ошибку и закреплял `classificationAt` за текущим `dev`. Другой milestone тоже давал ошибку. Закрытый milestone цели оставлял задачу ожидающей. Записи `infra`/`line-fix` снимали milestone цикла и у закрытых задач. Каждое изменение фактов порождало комментарий «Оформление после слияния обновлено», в том числе в закрытых задачах.\n\n**Стало** (`process-next/lib/task-completion.mjs:140-237`, `process-next/lib/release-data.mjs:5-46`):\n1. Если записи нет, `taskChangesProduct` смотрит `git diff expectedBase..mergedSha` через `SHIPPED`. Результат `false` даёт `not-required`. Затем `released()`: закрытая задача, у которой `baseStable` в момент слияния отличается от текущего в `dev`, получает `cycle-released`. Иначе задача остаётся ожидающей; к `dev` она закрепляется только при определённом ответе от git.\n2. Другой назначенный milestone получает `kept` без записи в GitHub.\n3. Если цель закрыта, а цикл выпущен и задача закрыта, — тоже `cycle-released`.\n4. У закрытой задачи с записью без milestone (`infra`/`line-fix`) milestone не снимается.\n5. Если основной комментарий у закрытой задачи уже есть, digest просто помечается актуальным, новый комментарий не пишется.\n6. Если ожидающих больше лимита, порядок такой: rank 0 — есть запись в `dev`, rank 1 — остальные, rank 2 — уже проверенные на этом `dev`.\n7. `finish` (`process-next/remote.mjs:483-484`) предупреждает о недостающей записи и не останавливает слияние.\n\n**Разобранные пути.** Полный цикл `reconcileTaskCompletions` от выбора партии до сохранения, включая `classificationUnchanged` и публикацию комментария/отчёта. Откуда берутся `expectedBase`/`mergedSha` (`queue.mjs:423`). `inspectTaskMaterial` и `taskLayerFromDiff` (`coordinator.mjs:45-70`). Валидация `task-completion` в очереди (`queue.mjs:367-372`) — новые строковые значения milestone она пропускает. `GitAdapter.git/remoteHead/ensureCommit` (`github.mjs:265-278`). Список входов сборки (`rollup.config.mjs`, `scripts/source-fingerprint.mjs:15-25`, `process-next/lib/catalog.mjs:22-36`). Новые записи ledger сопоставил с существующими (`1899.json`, `1924.json`) и с `cycle.json`.",
-          "analysis": [
-            {
-              "topic": "Порядок решений в assignMilestone",
-              "assessment": "Порядок «запись есть → ставим milestone; записи нет → поставка не менялась? → цикл выпущен? → ждём» правильный. Запись, если она есть, всегда важнее эвристики: задача, которая меняет только тесты, но имеет запись `major`, всё равно получит milestone. Неопределённый результат (`null`) к `dev` не закрепляется и проверяется повторно. Это лучше прежнего поведения: тогда ошибка чтения закреплялась так же, как настоящий ответ. Для закрытой задачи выпущенного цикла `null` не мешает: она завершается через `released()`.",
-              "evidence": "`task-completion.mjs:199-206`. Тест `a merge that ships nothing needs no release entry; an unknown diff does not pretend so` проверяет, что при `Error('no object')` значение `classificationAt` остаётся `undefined`."
-            },
-            {
-              "topic": "Правило поставки SHIPPED и его расхождение со списком сборки",
-              "assessment": "Решение не трогать слой S6 и завести отдельное правило учёта верное: так проверки не урезаются (автор явно отклонил вариант «считать тесты слоем infra»). Но `SHIPPED` — третий вручную написанный список входов сборки, наряду с `BUILD_INPUTS` и `productInputs`/`buildSourceInputs`, и он уже расходится с репозиторным. Нет `scripts/floor-worker-bundle.mjs`: его импортирует `rollup.config.mjs`, и он сам собирает и минифицирует воркер `houseplan-assets/floor-worker-*.js`, который входит в поставку. Нет и `scripts/coverage-maps.mjs`: его `replaceChunkSource` вызывается при каждой сборке воркера, не только в режиме покрытия. Задачу, которая меняет только эти файлы, автоматика молча завершит с `not-required`, и `finish` о записи не напомнит. На сегодняшние 168 задач это не влияет, правка редкая, а последствие ограничено учётом: состав анонса по-прежнему берётся из коммитов с `Issue:`. Поэтому это улучшение, а не блокер.",
-              "evidence": "`release-data.mjs:7`. `rollup.config.mjs:8,73`. `scripts/floor-worker-bundle.mjs:23-43`. `scripts/source-fingerprint.mjs:15-25` (`BUILD_INPUTS` содержит оба файла)."
-            },
-            {
-              "topic": "Сохранение назначенного milestone и молчание в закрытых задачах",
-              "assessment": "Оба решения владельца реализованы минимально. `kept` перехватывает бывшую ошибку конфликта без вызова `updateIssue`. Условие `current.state !== 'closed'` убирает снятие milestone у закрытых задач, у открытых поведение прежнее. Молчание сделано через пометку digest актуальным до блока публикации. Первый комментарий о слиянии (`!result.comment`) и уже подготовленный `pendingComment` по-прежнему отправляются, отчёт ревью тоже публикуется. Обратная сторона: в закрытой задаче остаётся старый текст «ожидает исправления». ТЗ это прямо допускает («без сотен новых комментариев»).",
-              "evidence": "`task-completion.mjs:212-215`, `224-226`, `234-237`. Тесты `another assigned milestone is the owner's answer…` (`f.writes.milestone === 0`, один комментарий за пять проходов) и `repairing a closed issue adds no comment and does not take away its milestone`."
-            },
-            {
-              "topic": "Завершение выпущенных циклов",
-              "assessment": "`taskCycleIsReleased` сравнивает `baseStable` в `cycle.json` на момент слияния и на текущем `dev`. Для этого не нужны ни теги, ни GitHub API, и результат стабилен. Ограничение закрытыми задачами разумно: открытые S8 текущего выпуска закроет `release publish`, после чего сработает этот же путь. Ветка, где цель закрыта (`#1736`), тоже уходит в `cycle-released` только при выпущенном цикле. Если цикл текущий, остаётся прежняя ошибка. Это согласуется с дописанным абзацем PROCESS.md.",
-              "evidence": "`release-data.mjs:20-29`, `task-completion.mjs:186`, `218-221`. Тест `a closed issue of a published release is finished with a reason…` покрывает три случая: закрыта и выпущена, закрыта и текущий цикл, открыта и выпущена, — а также закрытый milestone цели."
-            },
-            {
-              "topic": "Приоритет исправленных записей",
-              "assessment": "Ранжирование включается только при переполнении и строится из одного `ls-tree` по `dev`. Это дёшево и не требует новых полей в состоянии. Строки, уже проверенные на этом `dev` (rank 2), раньше всё равно ничего не делали (`continue` на строке 166), так что отправлять их в конец безопасно: после смены `dev` они перестают быть rank 2. Слабое место: `releaseEntryIssues` читает `head`, полученный через `ls-remote`, без `ensureCommit`. Если `dev` сдвинулся после checkout координатора, а такой сдвиг и есть сценарий «запись только что добавлена», `ls-tree` падает, получается пустое множество, и в этом проходе приоритета нет. Так как воркфлоу делает `fetch-depth: 0` на старте, окно гонки небольшое, а следующий проход его закрывает. Это укладывается в критерий «один-два прохода».",
-              "evidence": "`task-completion.mjs:143-152`. `release-data.mjs:32-37`. `github.mjs:266-278`. `.github/workflows/process-next-coordinator.yml:32`. Тест `a repaired entry is handled in the next pass ahead of a backlog that cannot move` при трёх положениях окна ротации."
-            },
-            {
-              "topic": "Предупреждение в finish",
-              "assessment": "Предупреждение ни к чему не обязывает и при ошибке git возвращает `null`, поэтому слияние оно не ломает. Но оно считается для любого слоя. А после слияния задачи слоя `infra`/`docs` всегда получают `not-required` (`task-completion.mjs:158`), даже если меняли `hacs.json` или файлы `custom_components` с типом `product-meta`/`converter`. Получается, что `finish` просит запись, которую учёт потом не потребует. Это несогласованность сообщений, не дефект учёта.",
-              "evidence": "`remote.mjs:483-485`. `coordinator.mjs:45-59`. `task-completion.mjs:158-161`."
-            },
-            {
-              "topic": "Записи v2.1.3",
-              "assessment": "Формат совпадает с существующими: `major` — с `summary` ru/en, `infra`/`line-fix` — без него, у `line-fix` есть `introducedBy`. Запись #1852 как `infra` согласуется с уточнением в issue: в коде продукта менялся только комментарий. Записи #1896/#1897 как `line-fix` с `introducedBy: 1838` верны, потому что высота узлов появилась после 2.1.3. #1862/#1863 отнесены к `infra` по смыслу (рефакторинг без видимых изменений). Это классификация автора, по исходникам этих задач я её не перепроверял.",
-              "evidence": "`docs/release-ledger/v2.1.3/{1838,1839,1852,1862,1863,1896,1897}.json`, сравнение с `1899.json`, `1924.json`, `cycle.json` (`baseStable` v2.1.3, milestone 24)."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Привести `SHIPPED` в `process-next/lib/release-data.mjs:7` в соответствие с реальным рецептом сборки. Минимум — добавить `scripts/floor-worker-bundle.mjs` и `scripts/coverage-maps.mjs`. Надёжнее — экспортировать `BUILD_INPUTS` из `scripts/source-fingerprint.mjs` и строить правило из него без `package.json`, добавив `src/`, `assets/`, интеграцию и `hacs.json`. Выгода: появится один источник списка входов сборки, и новый плагин rollup не выпадет из учёта молча. Цена — одна строка импорта и правка теста.",
-            "Перед `releaseEntryIssues` в `task-completion.mjs:148` вызывать `git.ensureCommit?.(head)`, как это уже сделано перед `readMilestone` на строке 194. Без этого запись, появившаяся в `dev` после checkout координатора, в первом проходе не получает приоритета: `ls-tree` падает, получается пустой `Set`.",
-            "Показывать предупреждение `finish` (`remote.mjs:483`) только для `material.layer === 'product'`. Для слоёв `infra` и `docs` учёт после слияния всегда ставит `not-required` (`task-completion.mjs:158`), так что напоминание о записи для них вводит в заблуждение."
-          ],
-          "boundaries": "Сборку, тесты и прогоны я не запускал. Использован результат S6: receipt `20261223T075739358-58667f58` со статусом `passed` для `b43039b5`. Сообщение автора о 639/641 в полном наборе `process-next` и о прогоне на копии настоящего состояния очереди (168/168 за 9 проходов) я этим не подтверждаю, это его утверждения. Не проверял, что 168 реальных записей очереди содержат корректные `expectedBase`/`mergedSha`. Классификацию #1862/#1863 по коду этих задач не перепроверял. Не проверял фактический состав `v2.1.3..dev` против записей. Код и тесты изучены по исходникам: `task-completion.mjs`, `release-data.mjs`, `remote.mjs` (`finishTask`, `finishBookkeeping`), `coordinator.mjs` (слой и материал), `queue.mjs` (`task-completion`, слияние), `github.mjs` (`GitAdapter`), `rollup.config.mjs`, `scripts/floor-worker-bundle.mjs`, `scripts/source-fingerprint.mjs`, `catalog.mjs`, а также изменённые PROCESS.md и AUTHOR.md."
-        },
-        "usage": {
-          "input_tokens": 72,
-          "cache_creation_input_tokens": 107153,
-          "cache_read_input_tokens": 2167225,
-          "output_tokens": 23492,
-          "output_tokens_details": {
-            "thinking_tokens": 13317
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 107153,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРешение соответствует ТЗ и двум решениям владельца, существенных дефектов не нашёл. Изменение отделяет правило учёта выпуска (`shippedFiles`) от слоя S6. Задача, которая не меняет поставку, завершается с результатом `not-required`. Закрытая задача уже выпущенного цикла получает `cycle-released`. Назначенный другой milestone сохраняется с результатом `kept`. В закрытые задачи новые комментарии не пишутся, а у закрытых задач с записью `infra` milestone больше не снимается. Задачи, у которых в `dev` появилась запись, идут в проход первыми. Семь добавленных записей цикла v2.1.3 по формату совпадают с существующими. Слабые места не блокируют приёмку. Список поставки `SHIPPED` написан вручную и уже расходится с репозиторным списком входов сборки: в нём нет `scripts/floor-worker-bundle.mjs`. Есть ещё два мелких расхождения: в приоритизации и в предупреждении `finish`. Все три пункта — в improvements.\n\n## Понимание решения\n\n**Проблема.** 168 слитых задач навсегда оставались в незавершённом оформлении: после слияния не закрывался шаг с milestone. Причины: S6 считает продуктовыми и задачи, меняющие только `test/` или `demo/`, поэтому ждёт для них запись в `docs/release-ledger`; другой назначенный milestone считался конфликтом; выпущенные циклы нельзя было закрыть. Ротация по 20 задач за проход задерживала даже исправленные записи, например #1921.\n\n**Было.** `assignMilestone` при отсутствии записи бросал ошибку и закреплял `classificationAt` за текущим `dev`. Другой milestone тоже давал ошибку. Закрытый milestone цели оставлял задачу ожидающей. Записи `infra`/`line-fix` снимали milestone цикла и у закрытых задач. Каждое изменение фактов порождало комментарий «Оформление после слияния обновлено», в том числе в закрытых задачах.\n\n**Стало** (`process-next/lib/task-completion.mjs:140-237`, `process-next/lib/release-data.mjs:5-46`):\n1. Если записи нет, `taskChangesProduct` смотрит `git diff expectedBase..mergedSha` через `SHIPPED`. Результат `false` даёт `not-required`. Затем `released()`: закрытая задача, у которой `baseStable` в момент слияния отличается от текущего в `dev`, получает `cycle-released`. Иначе задача остаётся ожидающей; к `dev` она закрепляется только при определённом ответе от git.\n2. Другой назначенный milestone получает `kept` без записи в GitHub.\n3. Если цель закрыта, а цикл выпущен и задача закрыта, — тоже `cycle-released`.\n4. У закрытой задачи с записью без milestone (`infra`/`line-fix`) milestone не снимается.\n5. Если основной комментарий у закрытой задачи уже есть, digest просто помечается актуальным, новый комментарий не пишется.\n6. Если ожидающих больше лимита, порядок такой: rank 0 — есть запись в `dev`, rank 1 — остальные, rank 2 — уже проверенные на этом `dev`.\n7. `finish` (`process-next/remote.mjs:483-484`) предупреждает о недостающей записи и не останавливает слияние.\n\n**Разобранные пути.** Полный цикл `reconcileTaskCompletions` от выбора партии до сохранения, включая `classificationUnchanged` и публикацию комментария/отчёта. Откуда берутся `expectedBase`/`mergedSha` (`queue.mjs:423`). `inspectTaskMaterial` и `taskLayerFromDiff` (`coordinator.mjs:45-70`). Валидация `task-completion` в очереди (`queue.mjs:367-372`) — новые строковые значения milestone она пропускает. `GitAdapter.git/remoteHead/ensureCommit` (`github.mjs:265-278`). Список входов сборки (`rollup.config.mjs`, `scripts/source-fingerprint.mjs:15-25`, `process-next/lib/catalog.mjs:22-36`). Новые записи ledger сопоставил с существующими (`1899.json`, `1924.json`) и с `cycle.json`.\n\n## Разбор решения\n\n### Порядок решений в assignMilestone\n\nПорядок «запись есть → ставим milestone; записи нет → поставка не менялась? → цикл выпущен? → ждём» правильный. Запись, если она есть, всегда важнее эвристики: задача, которая меняет только тесты, но имеет запись `major`, всё равно получит milestone. Неопределённый результат (`null`) к `dev` не закрепляется и проверяется повторно. Это лучше прежнего поведения: тогда ошибка чтения закреплялась так же, как настоящий ответ. Для закрытой задачи выпущенного цикла `null` не мешает: она завершается через `released()`.\n\nОснование: `task-completion.mjs:199-206`. Тест `a merge that ships nothing needs no release entry; an unknown diff does not pretend so` проверяет, что при `Error('no object')` значение `classificationAt` остаётся `undefined`.\n\n### Правило поставки SHIPPED и его расхождение со списком сборки\n\nРешение не трогать слой S6 и завести отдельное правило учёта верное: так проверки не урезаются (автор явно отклонил вариант «считать тесты слоем infra»). Но `SHIPPED` — третий вручную написанный список входов сборки, наряду с `BUILD_INPUTS` и `productInputs`/`buildSourceInputs`, и он уже расходится с репозиторным. Нет `scripts/floor-worker-bundle.mjs`: его импортирует `rollup.config.mjs`, и он сам собирает и минифицирует воркер `houseplan-assets/floor-worker-*.js`, который входит в поставку. Нет и `scripts/coverage-maps.mjs`: его `replaceChunkSource` вызывается при каждой сборке воркера, не только в режиме покрытия. Задачу, которая меняет только эти файлы, автоматика молча завершит с `not-required`, и `finish` о записи не напомнит. На сегодняшние 168 задач это не влияет, правка редкая, а последствие ограничено учётом: состав анонса по-прежнему берётся из коммитов с `Issue:`. Поэтому это улучшение, а не блокер.\n\nОснование: `release-data.mjs:7`. `rollup.config.mjs:8,73`. `scripts/floor-worker-bundle.mjs:23-43`. `scripts/source-fingerprint.mjs:15-25` (`BUILD_INPUTS` содержит оба файла).\n\n### Сохранение назначенного milestone и молчание в закрытых задачах\n\nОба решения владельца реализованы минимально. `kept` перехватывает бывшую ошибку конфликта без вызова `updateIssue`. Условие `current.state !== 'closed'` убирает снятие milestone у закрытых задач, у открытых поведение прежнее. Молчание сделано через пометку digest актуальным до блока публикации. Первый комментарий о слиянии (`!result.comment`) и уже подготовленный `pendingComment` по-прежнему отправляются, отчёт ревью тоже публикуется. Обратная сторона: в закрытой задаче остаётся старый текст «ожидает исправления». ТЗ это прямо допускает («без сотен новых комментариев»).\n\nОснование: `task-completion.mjs:212-215`, `224-226`, `234-237`. Тесты `another assigned milestone is the owner's answer…` (`f.writes.milestone === 0`, один комментарий за пять проходов) и `repairing a closed issue adds no comment and does not take away its milestone`.\n\n### Завершение выпущенных циклов\n\n`taskCycleIsReleased` сравнивает `baseStable` в `cycle.json` на момент слияния и на текущем `dev`. Для этого не нужны ни теги, ни GitHub API, и результат стабилен. Ограничение закрытыми задачами разумно: открытые S8 текущего выпуска закроет `release publish`, после чего сработает этот же путь. Ветка, где цель закрыта (`#1736`), тоже уходит в `cycle-released` только при выпущенном цикле. Если цикл текущий, остаётся прежняя ошибка. Это согласуется с дописанным абзацем PROCESS.md.\n\nОснование: `release-data.mjs:20-29`, `task-completion.mjs:186`, `218-221`. Тест `a closed issue of a published release is finished with a reason…` покрывает три случая: закрыта и выпущена, закрыта и текущий цикл, открыта и выпущена, — а также закрытый milestone цели.\n\n### Приоритет исправленных записей\n\nРанжирование включается только при переполнении и строится из одного `ls-tree` по `dev`. Это дёшево и не требует новых полей в состоянии. Строки, уже проверенные на этом `dev` (rank 2), раньше всё равно ничего не делали (`continue` на строке 166), так что отправлять их в конец безопасно: после смены `dev` они перестают быть rank 2. Слабое место: `releaseEntryIssues` читает `head`, полученный через `ls-remote`, без `ensureCommit`. Если `dev` сдвинулся после checkout координатора, а такой сдвиг и есть сценарий «запись только что добавлена», `ls-tree` падает, получается пустое множество, и в этом проходе приоритета нет. Так как воркфлоу делает `fetch-depth: 0` на старте, окно гонки небольшое, а следующий проход его закрывает. Это укладывается в критерий «один-два прохода».\n\nОснование: `task-completion.mjs:143-152`. `release-data.mjs:32-37`. `github.mjs:266-278`. `.github/workflows/process-next-coordinator.yml:32`. Тест `a repaired entry is handled in the next pass ahead of a backlog that cannot move` при трёх положениях окна ротации.\n\n### Предупреждение в finish\n\nПредупреждение ни к чему не обязывает и при ошибке git возвращает `null`, поэтому слияние оно не ломает. Но оно считается для любого слоя. А после слияния задачи слоя `infra`/`docs` всегда получают `not-required` (`task-completion.mjs:158`), даже если меняли `hacs.json` или файлы `custom_components` с типом `product-meta`/`converter`. Получается, что `finish` просит запись, которую учёт потом не потребует. Это несогласованность сообщений, не дефект учёта.\n\nОснование: `remote.mjs:483-485`. `coordinator.mjs:45-59`. `task-completion.mjs:158-161`.\n\n### Записи v2.1.3\n\nФормат совпадает с существующими: `major` — с `summary` ru/en, `infra`/`line-fix` — без него, у `line-fix` есть `introducedBy`. Запись #1852 как `infra` согласуется с уточнением в issue: в коде продукта менялся только комментарий. Записи #1896/#1897 как `line-fix` с `introducedBy: 1838` верны, потому что высота узлов появилась после 2.1.3. #1862/#1863 отнесены к `infra` по смыслу (рефакторинг без видимых изменений). Это классификация автора, по исходникам этих задач я её не перепроверял.\n\nОснование: `docs/release-ledger/v2.1.3/{1838,1839,1852,1862,1863,1896,1897}.json`, сравнение с `1899.json`, `1924.json`, `cycle.json` (`baseStable` v2.1.3, milestone 24).\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Привести `SHIPPED` в `process-next/lib/release-data.mjs:7` в соответствие с реальным рецептом сборки. Минимум — добавить `scripts/floor-worker-bundle.mjs` и `scripts/coverage-maps.mjs`. Надёжнее — экспортировать `BUILD_INPUTS` из `scripts/source-fingerprint.mjs` и строить правило из него без `package.json`, добавив `src/`, `assets/`, интеграцию и `hacs.json`. Выгода: появится один источник списка входов сборки, и новый плагин rollup не выпадет из учёта молча. Цена — одна строка импорта и правка теста.\n- Перед `releaseEntryIssues` в `task-completion.mjs:148` вызывать `git.ensureCommit?.(head)`, как это уже сделано перед `readMilestone` на строке 194. Без этого запись, появившаяся в `dev` после checkout координатора, в первом проходе не получает приоритета: `ls-tree` падает, получается пустой `Set`.\n- Показывать предупреждение `finish` (`remote.mjs:483`) только для `material.layer === 'product'`. Для слоёв `infra` и `docs` учёт после слияния всегда ставит `not-required` (`task-completion.mjs:158`), так что напоминание о записи для них вводит в заблуждение.\n\n## Границы анализа\n\nСборку, тесты и прогоны я не запускал. Использован результат S6: receipt `20261223T075739358-58667f58` со статусом `passed` для `b43039b5`. Сообщение автора о 639/641 в полном наборе `process-next` и о прогоне на копии настоящего состояния очереди (168/168 за 9 проходов) я этим не подтверждаю, это его утверждения. Не проверял, что 168 реальных записей очереди содержат корректные `expectedBase`/`mergedSha`. Классификацию #1862/#1863 по коду этих задач не перепроверял. Не проверял фактический состав `v2.1.3..dev` против записей. Код и тесты изучены по исходникам: `task-completion.mjs`, `release-data.mjs`, `remote.mjs` (`finishTask`, `finishBookkeeping`), `coordinator.mjs` (слой и материал), `queue.mjs` (`task-completion`, слияние), `github.mjs` (`GitAdapter`), `rollup.config.mjs`, `scripts/floor-worker-bundle.mjs`, `scripts/source-fingerprint.mjs`, `catalog.mjs`, а также изменённые PROCESS.md и AUTHOR.md.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398 → b43039b559556f21325ae0ad14b4317bb60b1054\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1927, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n### Цель и результат\n\nОформление больше не копится там, где делать нечего.\n\n- Запись нужна, только если слияние меняло поставку: `src/`, `assets/`, интеграцию или рецепт сборки. Список изменений берётся из git по `expectedBase..mergedSha`.\n- Закрытая задача уже выпущенного цикла завершается с результатом `cycle-released`, другой назначенный milestone — с результатом `kept`.\n- Закрытым задачам после основного комментария о слиянии новые комментарии не пишутся, milestone у них не снимается.\n- Если ожидающих больше, чем помещается в проход, первыми идут задачи с записью в `dev`. Последними — уже проверенные на этом же `dev`.\n- `finish` до слияния предупреждает о недостающей записи и не останавливается.\n\n### Решение и альтернативы\n\n- S6 не тронут: слой `product` по-прежнему решает, какие проверки запускать. Правило поставки (`shippedFiles` в `release-data.mjs`) отдельное и относится только к учёту.\n- Вариант «считать тесты слоем infra» отклонён: он урезал бы проверки.\n- `package.json` в поставку не включён, потому что чаще меняются команды тестов. Изменение зависимостей видно по `package-lock.json`.\n- Записи задним числом для выпущенных циклов не добавляются.\n\n### Риски и места для внимания\n\n- `assignMilestone` в `task-completion.mjs`: порядок «нет изменений поставки → цикл выпущен → ждём запись».\n- Если git не смог прочитать изменения, задача остаётся ожидающей и проверяется снова, без привязки к текущему `dev`.\n- Завершённые задачи старше 64 последних очередь удаляет. На состав 2.2.0 это не влияет: его дают коммиты с `Issue:` и сохранённый состав последней беты.\n- Раньше запись `infra` снимала milestone цикла. Для открытых задач это сохранено, для закрытых — нет: владелец ставил его вручную.\n\n### Проверки и ограничения\n\n- Полный набор `process-next`: 639 из 641. Два падения (#1193 и #1314) — в контейнере нет нужной сборки Chromium.\n- Новая логика прогнана на копии настоящего состояния очереди с отключённой записью: 168 из 168 задач завершаются за 9 проходов, #1921 — в первом. Итог: 115 `not-required`, 32 `cycle-released`, 15 `kept`, 6 по записи. Milestone не меняется ни у одной, комментарии получат только открытые #1916, #1919 и #1921.\n- Настоящий координатор проверит это после слияния.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n```\n\n</details>\n",
-        "createdAt": "2026-12-23T08:05:02.293Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1927,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1927",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "### Цель и результат\n\nОформление больше не копится там, где делать нечего.\n\n- Запись нужна, только если слияние меняло поставку: `src/`, `assets/`, интеграцию или рецепт сборки. Список изменений берётся из git по `expectedBase..mergedSha`.\n- Закрытая задача уже выпущенного цикла завершается с результатом `cycle-released`, другой назначенный milestone — с результатом `kept`.\n- Закрытым задачам после основного комментария о слиянии новые комментарии не пишутся, milestone у них не снимается.\n- Если ожидающих больше, чем помещается в проход, первыми идут задачи с записью в `dev`. Последними — уже проверенные на этом же `dev`.\n- `finish` до слияния предупреждает о недостающей записи и не останавливается.\n\n### Решение и альтернативы\n\n- S6 не тронут: слой `product` по-прежнему решает, какие проверки запускать. Правило поставки (`shippedFiles` в `release-data.mjs`) отдельное и относится только к учёту.\n- Вариант «считать тесты слоем infra» отклонён: он урезал бы проверки.\n- `package.json` в поставку не включён, потому что чаще меняются команды тестов. Изменение зависимостей видно по `package-lock.json`.\n- Записи задним числом для выпущенных циклов не добавляются.\n\n### Риски и места для внимания\n\n- `assignMilestone` в `task-completion.mjs`: порядок «нет изменений поставки → цикл выпущен → ждём запись».\n- Если git не смог прочитать изменения, задача остаётся ожидающей и проверяется снова, без привязки к текущему `dev`.\n- Завершённые задачи старше 64 последних очередь удаляет. На состав 2.2.0 это не влияет: его дают коммиты с `Issue:` и сохранённый состав последней беты.\n- Раньше запись `infra` снимала milestone цикла. Для открытых задач это сохранено, для закрытых — нет: владелец ставил его вручную.\n\n### Проверки и ограничения\n\n- Полный набор `process-next`: 639 из 641. Два падения (#1193 и #1314) — в контейнере нет нужной сборки Chromium.\n- Новая логика прогнана на копии настоящего состояния очереди с отключённой записью: 168 из 168 задач завершаются за 9 проходов, #1921 — в первом. Итог: 115 `not-required`, 32 `cycle-released`, 15 `kept`, 6 по записи. Milestone не меняется ни у одной, комментарии получат только открытые #1916, #1919 и #1921.\n- Настоящий координатор проверит это после слияния.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_"
-        },
-        "artifactId": 17641311970,
-        "runId": 51281422461,
-        "runAttempt": 1,
-        "completedAt": "2026-12-23T07:59:06Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51281422461",
-        "runStatus": "in_progress",
-        "publicationPending": true,
-        "expectedBase": "a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1798013138366,
-      "automationDetail": "Git push failed (exit 1)"
+      "devBuild": {
+        "status": "not-required"
+      }
     }
   },
   "ownerDecisions": {},
@@ -9785,84 +9644,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1927,
-    "worker": "github-coordinator",
-    "token": "1181:github:51280984290:1:tick:2:admit",
-    "fence": 1181,
-    "materialSha": "b43039b559556f21325ae0ad14b4317bb60b1054",
-    "expectedBase": "a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798012618502,
-    "expiresAt": 1798016727762,
-    "patchId": "b22172a13ae754c93488c35b5ce3a12a68c889bc",
-    "reviewRequest": "review:1927:1:b22172a13ae754c93488c35b5ce3a12a68c889bc:a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398"
-  },
+  "active": null,
   "events": {
-    "github:51280984290:1:completions:message:82a1013c3e2a249c817ec222e5f5c12112227fb74987d68e391bd80f6f9d37d9": {
-      "digest": "b3478c28c29f94fab4885bb58e27821ccc9b9a8b139e2ebdc29db2905cd80451",
-      "issue": 1927
-    },
-    "github:51280984290:1:completions:message:743f23ec8441e19b2ad270cf7a3b832cf0c6fefac344e28032f658912839c981": {
-      "digest": "2eb17eb5f37248a98b76da6c989e5a77b44f41654eca4c9ddc6e8519f2546db4",
-      "issue": 1927
-    },
-    "finish:7eb65409-cc61-404d-96e3-f5d4a77942b9:finish:1:synchronized": {
-      "digest": "d235453b0519460f0a13474d33dc20288a6a968a85ff04ba4c876341fc4f3e9e",
-      "issue": 1927
-    },
-    "finish:47ccfb22-5755-43a4-ab55-71baa6b8e0dc": {
-      "digest": "857fc2260b6b4b4e17705844c4aa459d76bcd657cf67dcb62e509b38c0f5efde",
-      "issue": 1927
-    },
-    "finish:7eb65409-cc61-404d-96e3-f5d4a77942b9:finish:2:s6-label": {
-      "digest": "17048f734c9d7cd74f1b344e71731eac561807289f3fdd0b196209e339d1ed26",
-      "issue": 1927
-    },
-    "finish:7eb65409-cc61-404d-96e3-f5d4a77942b9:finish:3:review-requested": {
-      "digest": "9f80f30bc02771fc40babfb428a6e1116d4010f889453873a05a7dac4731601d",
-      "issue": 1927
-    },
-    "github:51281099108:1:tick:0:review-retry": {
-      "digest": "82eff68e3c8b9681568437ba3df52b9474e278a465ae125628dbfe08382f605c",
-      "issue": 1927
-    },
-    "github:51281099108:1:completions:message:0bd3a27dc41bea95bb809e70e9463e844c7b1dddedc40b461fb0eb4b6d1c8861": {
-      "digest": "743b9366a9f5d66e739e55d91d40925f8fcca0f7d021b4eef1da5650c42fd695",
-      "issue": 1927
-    },
-    "dev-build:51280984290:1:webhook": {
-      "digest": "38eada40110c94ee04e197d4f3449cd3365151313b431ba005a36cba83470f87",
-      "issue": 1927
-    },
-    "dev-build:51280984290:1:webhook:a1de2776-eeba-4998-99db-b32bcf1c9b16:delivered": {
-      "digest": "e21ad0110f73fee8f47d7c9648875ec796ce19f2190d118f25df6a75acd35160",
-      "issue": 1927
-    },
-    "finish:7eb65409-cc61-404d-96e3-f5d4a77942b9:finish:8:review-presentation": {
-      "digest": "6f4bdbd33200e0a0fcf1a4993f23b8591b349a40bb811bf946f1101dac4e321a",
-      "issue": 1927
-    },
-    "finish:7eb65409-cc61-404d-96e3-f5d4a77942b9:finish:8:review-complete": {
-      "digest": "1b1b2bbdba6831ddf64977a132752f2ecff5cc277d0f6033fb596d0a8fb5ff45",
-      "issue": 1927
-    },
-    "finish:7eb65409-cc61-404d-96e3-f5d4a77942b9:finish:9:automation-pending": {
-      "digest": "1ab033763e5a061a6b10800e49fe81ccb328e7b2ace3771c3233612e2324589c",
-      "issue": 1927
-    },
-    "github:51282527539:1:tick:0:automation-pending": {
-      "digest": "d709372b5132c832cebfcc05b65412305ec6ede8580b3771c1979e2cb897f71f",
-      "issue": 1927
-    },
-    "github:51282527539:1:completions:message:c9bca3255324ed7e18ad7f9fad1293ef738c60e70709dfe2bf83f911dd203c84": {
-      "digest": "9c1600b7501505d9dbdf35eafe7efa2556042ce85ad3fe65dc50cb0d6182a962",
-      "issue": 1927
-    },
-    "finish:7eb65409-cc61-404d-96e3-f5d4a77942b9:finish:10:automation-pending": {
-      "digest": "bf15bffae506acb76deb8c6a04a0917d68d177afda03c53923d757bac31c072c",
-      "issue": 1927
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9889,66 +9672,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:7eb65409-cc61-404d-96e3-f5d4a77942b9": {
-      "digest": "0211d1776865a3fde3efcc7de58518a416cc4558acc64bf8a752a5b4cf89dd74",
-      "issue": 1927,
-      "message": {
-        "kind": "queued",
-        "issue": 1927,
-        "at": 1798012581855,
-        "entry": 1,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "70c219661c51bdb76b5008c54d9d4daca7fd57cc",
-        "delivered": true
-      }
-    },
-    "github:51280984290:1:tick:2:admit": {
-      "digest": "32e4496ed38f573c2b0f93b058640ba4246eb4acfb8e84c2ef74a3c5ed32010e",
-      "issue": 1927,
-      "message": {
-        "kind": "admitted",
-        "issue": 1927,
-        "at": 1798012618502,
-        "entry": 1,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "70c219661c51bdb76b5008c54d9d4daca7fd57cc",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:7eb65409-cc61-404d-96e3-f5d4a77942b9:finish:2:s6-complete": {
-      "digest": "9ecd49e79dcd75de90cd3e0a712de8e46a662e82141449b9e81cb173b988d4a6",
-      "issue": 1927,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1927,
-        "at": 1798012709647,
-        "entry": 1,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "b43039b559556f21325ae0ad14b4317bb60b1054",
-        "phase": "review",
-        "evidence": {
-          "id": "20261223T075739358-58667f58",
-          "name": "Тесты для задачи #1927 (перед ревью)",
-          "reportPath": "/home/claude/hp/.git/process-next/runs/20261223T075739358-58667f58/report.json",
-          "materialSha": "b43039b559556f21325ae0ad14b4317bb60b1054",
-          "status": "passed",
-          "finishedAt": "2026-12-23T07:58:05.392Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "### Цель и результат\n\nОформление больше не копится там, где делать нечего.\n\n- Запись нужна, только если слияние меняло поставку: `src/`, `assets/`, интеграцию или рецепт сборки. Список изменений берётся из git по `expectedBase..mergedSha`.\n- Закрытая задача уже выпущенного цикла завершается с результатом `cycle-released`, другой назначенный milestone — с результатом `kept`.\n- Закрытым задачам после основного комментария о слиянии новые комментарии не пишутся, milestone у них не снимается.\n- Если ожидающих больше, чем помещается в проход, первыми идут задачи с записью в `dev`. Последними — уже проверенные на этом же `dev`.\n- `finish` до слияния предупреждает о недостающей записи и не останавливается.\n\n### Решение и альтернативы\n\n- S6 не тронут: слой `product` по-прежнему решает, какие проверки запускать. Правило поставки (`shippedFiles` в `release-data.mjs`) отдельное и относится только к учёту.\n- Вариант «считать тесты слоем infra» отклонён: он урезал бы проверки.\n- `package.json` в поставку не включён, потому что чаще меняются команды тестов. Изменение зависимостей видно по `package-lock.json`.\n- Записи задним числом для выпущенных циклов не добавляются.\n\n### Риски и места для внимания\n\n- `assignMilestone` в `task-completion.mjs`: порядок «нет изменений поставки → цикл выпущен → ждём запись».\n- Если git не смог прочитать изменения, задача остаётся ожидающей и проверяется снова, без привязки к текущему `dev`.\n- Завершённые задачи старше 64 последних очередь удаляет. На состав 2.2.0 это не влияет: его дают коммиты с `Issue:` и сохранённый состав последней беты.\n- Раньше запись `infra` снимала milestone цикла. Для открытых задач это сохранено, для закрытых — нет: владелец ставил его вручную.\n\n### Проверки и ограничения\n\n- Полный набор `process-next`: 639 из 641. Два падения (#1193 и #1314) — в контейнере нет нужной сборки Chromium.\n- Новая логика прогнана на копии настоящего состояния очереди с отключённой записью: 168 из 168 задач завершаются за 9 проходов, #1921 — в первом. Итог: 115 `not-required`, 32 `cycle-released`, 15 `kept`, 6 по записи. Milestone не меняется ни у одной, комментарии получат только открытые #1916, #1919 и #1921.\n- Настоящий координатор проверит это после слияния.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
