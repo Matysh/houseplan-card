@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52954,
+  "revision": 52955,
   "nextTicket": 1237,
   "nextFence": 1237,
   "tasks": {
@@ -142,45 +142,6 @@
         "src/houseplan-editor-runtime.ts"
       ],
       "reason": "owner-stopped"
-    },
-    "1838": {
-      "issue": 1838,
-      "branch": "codex/1838-led-node-height",
-      "track": "ask",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "f087976e135e649c9cda0db5f13feac60241d07b",
-      "mergedSha": "f625ed4dcb9e904e206d56e2fd4d766191608362",
-      "mergedAt": 1797878364221,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1838:6:c74e89eae94eab1b96d5cab1bd671022e74f07a7:f087976e135e649c9cda0db5f13feac60241d07b",
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "40b158c1f9ac78125afa",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": 24
-        },
-        "milestoneTarget": {
-          "milestone": 24,
-          "cycleMilestone": 24
-        },
-        "milestoneTitle": "2.2.0"
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "f625ed4dcb9e904e206d56e2fd4d766191608362"
-      }
     },
     "1898": {
       "issue": 1898,
@@ -2453,7 +2414,8 @@
       },
       "releaseTag": "v2.2.0-beta.8",
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "8d83c37fa0c1a7c3adff80856c13d887bebb4b8b"
       }
     }
   },
@@ -3432,6 +3394,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:51466989843:1:1966": {
+      "digest": "3f8032a653363bfa5bb646129931987157b3794a3d9f52ec77c2af426023cda9",
+      "issue": 1966,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1966,
+        "at": 1798069980247,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "8d83c37fa0c1a7c3adff80856c13d887bebb4b8b"
       }
     }
   },
