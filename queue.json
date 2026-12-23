@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51838,
+  "revision": 51839,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -500,42 +500,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "477af68e102d42f95372f7e50f8974565a15b6e6"
-      }
-    },
-    "1275": {
-      "issue": 1275,
-      "branch": "fix/1275-legacy-cleanup-fixture",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "bc7c230157200797a0439bdd1e64800c2871f522",
-      "mergedSha": "56872284363b3821aec59b5b5bcb046f3cc7ba57",
-      "mergedAt": 1793788634725,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "classificationAt": "a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "56872284363b3821aec59b5b5bcb046f3cc7ba57"
       }
     },
     "1276": {
