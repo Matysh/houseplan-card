@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 52612,
+  "revision": 52613,
   "nextTicket": 1218,
-  "nextFence": 1217,
+  "nextFence": 1218,
   "tasks": {
     "1210": {
       "issue": 1210,
@@ -2430,7 +2430,7 @@
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1217,
-      "queued": true,
+      "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1798049124800,
       "reviewEntry": 2,
@@ -3460,10 +3460,18 @@
       "runId": 51402585252
     }
   },
-  "waiting": [
-    1956
-  ],
-  "active": null,
+  "waiting": [],
+  "active": {
+    "issue": 1956,
+    "worker": "github-coordinator",
+    "token": "1217:github:51403315269:1:tick:2:admit",
+    "fence": 1217,
+    "materialSha": "3a2ccbf56c6a2bdc405b66a354e8b1bc1b76e8cc",
+    "expectedBase": null,
+    "phase": "sync",
+    "admittedAt": 1798049496245,
+    "expiresAt": 1798049796245
+  },
   "events": {
     "finish:cebcc1d2-21b1-4675-a326-9f612223612c:finish:2:synchronized": {
       "digest": "ca5e14bd29884f1c61eba754d8a04fd9244aca7b69bbbcba2a17f71fc5642e95",
@@ -3656,6 +3664,30 @@
           "execution": "github"
         },
         "delivered": true
+      }
+    },
+    "github:51403315269:1:tick:2:admit": {
+      "digest": "3406c3c538613b688626bf5ac293c6c6dab8ed95fe2e03f01310bea3384e9a25",
+      "issue": 1956,
+      "message": {
+        "kind": "admitted",
+        "issue": 1956,
+        "at": 1798049496245,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "3a2ccbf56c6a2bdc405b66a354e8b1bc1b76e8cc",
+        "phase": "sync",
+        "evidence": {
+          "id": "20261223T173918905-abcc3c4c",
+          "requestId": "s6:1956:e687e1adac15a7cf8fc8f4e7ee5e2269",
+          "runId": 51396601674,
+          "materialSha": "83b2aa74a48dcf2a13a840ddf9adc67500ed57a7",
+          "status": "passed",
+          "finishedAt": "2026-12-23T17:44:08.471Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51396601674",
+          "execution": "github"
+        }
       }
     }
   },
