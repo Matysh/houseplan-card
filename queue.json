@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51927,
+  "revision": 51928,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -1087,45 +1087,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "be2d8b4e615a9dc39be1eab31738441dc5bdb49a"
-      }
-    },
-    "1844": {
-      "issue": 1844,
-      "branch": "codex/1844-snap-step",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "722dcd1e1fb46711b48d58dcd41d1005f0594e96",
-      "mergedSha": "544ad4f854cbb395971fac4f6ead0cba00e73304",
-      "mergedAt": 1797698684006,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1844:1:eff3ac8f348a03a6d33762b2348ae6a70c4fbc5f:722dcd1e1fb46711b48d58dcd41d1005f0594e96",
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": 24,
-          "cycleMilestone": 24
-        },
-        "milestoneTitle": "2.2.0",
-        "commentCurrent": true,
-        "commentDigest": "40b158c1f9ac78125afa",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": 24
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "544ad4f854cbb395971fac4f6ead0cba00e73304"
       }
     },
     "1845": {
@@ -2798,20 +2759,17 @@
       "reviewRequest": "review:1900:1:0a97ad89cf09e181865f339527d4a6045da433b2:74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d",
       "completion": {
         "labels": true,
-        "milestone": false,
+        "milestone": "not-required",
         "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
+        "status": "complete",
+        "errors": {},
         "labelsFrom": "S7-code-review",
         "removedToRelease": false,
-        "classificationAt": "5d933d504e9926092797d51799351196a6ad5276",
         "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
+        "commentDigest": "34c7bc28ce5c545336ab",
         "commentFacts": {
           "labels": true,
-          "milestone": false,
+          "milestone": "not-required",
           "target": null
         }
       },
