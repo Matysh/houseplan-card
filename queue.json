@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52397,
-  "nextTicket": 1206,
+  "revision": 52398,
+  "nextTicket": 1207,
   "nextFence": 1206,
   "tasks": {
     "1210": {
@@ -2409,6 +2409,20 @@
         "status": "published",
         "sourceSha": "460ec3bb0337644f3a1c9073dacbe8d2de4eb860"
       }
+    },
+    "1949": {
+      "issue": 1949,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1949-camera-fit",
+      "materialSha": "f051283d89fb8ef3788a9d2e735336e0a1bb96c0",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1206,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798035642854,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -3356,7 +3370,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1949
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3386,6 +3402,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:92320101-c875-4e36-8899-63106162402b": {
+      "digest": "190542bd2624228c78544f4228d794ca92e6fe418f4cef165b91895ff04e043e",
+      "issue": 1949,
+      "message": {
+        "kind": "queued",
+        "issue": 1949,
+        "at": 1798035642854,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "f051283d89fb8ef3788a9d2e735336e0a1bb96c0"
       }
     }
   },
