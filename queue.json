@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51824,
+  "revision": 51825,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -3272,43 +3272,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "55d6b21782f947114e40fcbfadcca1771a2869ed"
-      }
-    },
-    "1627": {
-      "issue": 1627,
-      "branch": "codex/1627-model-acceptance",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "e18e6016929a06c6f1af96cb7f48604ea68f5e0a",
-      "mergedSha": "b4a6c13d800c0b39b57f615a732345daabd6b462",
-      "mergedAt": 1796015296812,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": true,
-      "reviewRequest": "review:1627:1:7282b1d7a92c2ff3e6391e6623d393f9e76ed242:e18e6016929a06c6f1af96cb7f48604ea68f5e0a",
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Release cycle has no explicit base and milestone"
-        },
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": true,
-        "classificationAt": "a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "b4a6c13d800c0b39b57f615a732345daabd6b462"
       }
     },
     "1629": {
