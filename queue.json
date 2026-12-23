@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52338,
+  "revision": 52339,
   "nextTicket": 1202,
   "nextFence": 1202,
   "tasks": {
@@ -2413,204 +2413,26 @@
     },
     "1945": {
       "issue": 1945,
+      "branch": "codex/1945-approved-editor-goldens",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1945-approved-editor-goldens",
-      "materialSha": "da1579adf4352057d75786b92290740a135127d5",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1201,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798032792250,
-      "reviewEntry": 1,
-      "patchId": "8911859b3c898e44c482117df52cb69808e98668",
-      "changedFiles": [
-        "demo/golden/baselines/baselines-index.json",
-        "demo/golden/baselines/css-migration-rules-invalid-dark.png",
-        "demo/golden/baselines/decor-color-popover-desktop-en.png",
-        "demo/golden/baselines/decor-color-popover-mobile-ru.png",
-        "demo/golden/baselines/decor-group-style-applied-dark.png",
-        "demo/golden/baselines/decor-group-style-applied-light.png",
-        "demo/golden/baselines/decor-multiselect-light.png",
-        "demo/golden/baselines/decor-preview-handoff-1080.png",
-        "demo/golden/baselines/device-alert-form-empty.png",
-        "demo/golden/baselines/device-dialog-desktop-de.png",
-        "demo/golden/baselines/device-dialog-desktop-en.png",
-        "demo/golden/baselines/device-help-popover-light-ru.png",
-        "demo/golden/baselines/device-inbox-desktop-en-light.png",
-        "demo/golden/baselines/device-inbox-desktop-ru-dark.png",
-        "demo/golden/baselines/device-state-source-manual-ru.png",
-        "demo/golden/baselines/device-state-source-protected-ru.png",
-        "demo/golden/baselines/device-state-source-standard-en.png",
-        "demo/golden/baselines/furniture-categories-light.png",
-        "demo/golden/baselines/furniture-transform-light.png",
-        "demo/golden/baselines/furniture-variants-dark.png",
-        "demo/golden/baselines/furniture-variants-light.png",
-        "demo/golden/baselines/hidden-wall-diagnostics-plan-dark.png",
-        "demo/golden/baselines/hidden-wall-diagnostics-plan-light.png",
-        "demo/golden/baselines/junction-patch-resilience-plan-dark.png",
-        "demo/golden/baselines/more-info-dialog-desktop-en.png",
-        "demo/golden/baselines/node-menu-walls-1075.png",
-        "demo/golden/baselines/opening-placement-passage-thick-wall-dark.png",
-        "demo/golden/baselines/opening-placement-passage-thick-wall-light.png",
-        "demo/golden/baselines/panel-device-contact-resize-flat-individual-larger.png",
-        "demo/golden/baselines/panel-device-contact-resize-flat-profile-larger-rotation-180.png",
-        "demo/golden/baselines/panel-device-contact-resize-flat-profile-larger-rotation-270.png",
-        "demo/golden/baselines/panel-device-contact-resize-flat-profile-larger.png",
-        "demo/golden/baselines/panel-device-contact-resize-iso-base.png",
-        "demo/golden/baselines/panel-device-contact-resize-iso-individual-larger.png",
-        "demo/golden/baselines/panel-device-contact-resize-iso-individual-smaller.png",
-        "demo/golden/baselines/panel-device-contact-resize-iso-profile-larger-rotation-180.png",
-        "demo/golden/baselines/panel-device-contact-resize-iso-profile-larger-rotation-270.png",
-        "demo/golden/baselines/panel-device-contact-resize-iso-profile-larger-rotation-90.png",
-        "demo/golden/baselines/panel-device-contact-resize-iso-profile-larger.png",
-        "demo/golden/baselines/plan-rotation-phone-editor-320-1070.png",
-        "demo/golden/baselines/plan-rotation-phone-editor-360-1070.png",
-        "demo/golden/baselines/plan-snap-line-gaps-dark.png",
-        "demo/golden/baselines/room-label-parity-plan-light.png",
-        "demo/golden/baselines/safe-resize-handles-clamp-light.png",
-        "demo/golden/baselines/space-tab-drop-after-dark.png",
-        "demo/golden/baselines/space-tab-drop-before-light.png",
-        "demo/golden/baselines/stairs-flat-selected-light.png",
-        "demo/golden/baselines/toggle-entity-dialog-desktop-en.png",
-        "demo/golden/baselines/tray-medium-group-en.png",
-        "demo/golden/baselines/tray-medium-selection-ru.png",
-        "demo/golden/baselines/tray-narrow-palette-en.png",
-        "demo/golden/baselines/tray-wide-selection-en.png",
-        "demo/golden/baselines/tray-wide-tool-ru.png",
-        "demo/golden/baselines/ui-1051-color-dark.png",
-        "demo/golden/baselines/ui-1051-color-light.png",
-        "demo/golden/baselines/ui-1051-menu-dark.png",
-        "demo/golden/baselines/ui-1051-menu-light.png",
-        "demo/golden/baselines/ui-1081-device-confirm-dark.png",
-        "demo/golden/baselines/ui-1081-device-confirm-light.png",
-        "demo/golden/baselines/ui-1081-device-confirm-narrow-dark.png",
-        "demo/golden/baselines/ui-1081-device-confirm-narrow-light.png",
-        "demo/golden/baselines/ui-1081-device-menu-dark.png",
-        "demo/golden/baselines/ui-1081-device-menu-light.png",
-        "demo/golden/baselines/ui-1081-grid-pan-dark.png",
-        "demo/golden/baselines/ui-1081-grid-pan-light.png",
-        "demo/golden/baselines/ui-1081-new-space-dark.png",
-        "demo/golden/baselines/ui-1081-new-space-light.png",
-        "demo/golden/baselines/vacuum-history-dst-light.png",
-        "demo/golden/baselines/vacuum-retained-path-diagnostics-dark.png",
-        "demo/golden/baselines/wall-junctions-plan-preview-light.png",
-        "demo/golden/baselines/wall-junctions-plan-t-dark.png"
-      ],
-      "s6": {
-        "id": "20261223T133329940-bfe75b27",
-        "name": "Тесты для задачи #1945 (перед ревью)",
-        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T133329940-bfe75b27/report.json",
-        "materialSha": "da1579adf4352057d75786b92290740a135127d5",
-        "status": "passed",
-        "finishedAt": "2026-12-23T13:35:46.720Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+      "mergedSha": "da1579adf4352057d75786b92290740a135127d5",
+      "mergedAt": 1798033223620,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1945:1:8911859b3c898e44c482117df52cb69808e98668:4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "reviewMaterial": {
-        "materialSha": "da1579adf4352057d75786b92290740a135127d5",
-        "expectedBase": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-        "patchId": "8911859b3c898e44c482117df52cb69808e98668"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1945:1:8911859b3c898e44c482117df52cb69808e98668:4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-        "eventId": "github:51345436751:1:tick:0:review-retry",
-        "at": 1798032982194,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1945,
-        "requestId": "review:1945:1:8911859b3c898e44c482117df52cb69808e98668:4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-        "kind": "code",
-        "base": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-        "materialSha": "da1579adf4352057d75786b92290740a135127d5",
-        "patchId": "8911859b3c898e44c482117df52cb69808e98668",
-        "workflowRunId": 51345519741,
-        "workflowRunAttempt": 1,
-        "materialDigest": "34ab04456f50a7486a8c5378e782d841f5cd75e79ece6b6b690a9ed7c7d5239a",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Коммит da1579ad обновляет ровно 70 визуальных эталонов: 70 PNG и их записи в `demo/golden/baselines/baselines-index.json`. Состав совпадает с ТЗ: 11 кадров `panel-device-contact-resize-*` (обводки групп устройств после #1924) и 59 кадров редакторов и диалогов. Во втором наборе есть оба кадра `decor-group-style-applied-*`, которые снова снимаются после исправления #1944. Происхождение всех 70 записей единообразно указывает на актуальный dev `4ef8a016` и на оба SHA манифестов из ТЗ. Допуски, другие эталоны, метаданные остальных кадров и код продукта не менялись. Блокеров нет. Попиксельное совпадение PNG с галереями я по снимку проверить не могу: здесь я опираюсь на утверждение исполнителя и на успешный прогон S6.",
-          "understanding": "Проблема: stable-аудит опубликованной v2.2.0-beta.6 провалил 68 расширенных визуальных проверок, ещё два кадра не снимались из-за сценария #1944. Разбор, на который ссылается ТЗ, показал, что расхождения — ожидаемые изменения. 11 кадров объясняются новым рендером обводок групп (#1924). 59 кадров редакторов и диалогов совпадают с утверждённым прототипом #1924 или укладываются в допуск. Владелец согласовал оба набора манифестами d0cf12e8… и 52673a3c….\nДо изменения в индексе для этих 70 сцен лежали старые хэши PNG с решениями из #1883, #1893, #1911, #1401, #1277 и других. После изменения их PNG и метаданные заново сняты на dev 4ef8a016 штатным `golden-accept`. Каждая запись получила `sourceSha`/`capture.sourceSha` = 4ef8a016, общий `reportSha256` db829ff1…, `buildFingerprint` 5a8d52d3…, текущий `harnessIconsSha256` 0ba06d18… и `decision` со ссылкой на #1945 и оба SHA манифестов.\nЧто я разобрал: список изменённых файлов (1 JSON и 70 PNG), видимую часть diff индекса (карта хэшей и записи происхождения до `device-state-source-*`), записи в хвосте файла после обрезки diff (`more-info`/`toggle`/`help`/`decor-color-popover`, `ui-1081-grid-pan-*`, блок `panel-device-contact-resize-*`). Поиском по head проверил, сколько записей несут новый `reportSha256`, а также историю коммитов перед базой (#1944).",
-          "analysis": [
-            {
-              "topic": "Состав обновлённых кадров против ТЗ",
-              "assessment": "Набор полностью совпадает с ТЗ. Изменены ровно 70 PNG и ровно 70 записей происхождения, лишних нет. Группа 11 — это все `panel-device-contact-resize-*`, кроме `flat-base`, `flat-individual-smaller`, `flat-profile-smaller`, `iso-profile-smaller` и `flat-profile-larger-rotation-90`. Видимо, у этих пяти крупный значок не соседствует с меньшим или он выровнен так, что скругление не меняется. Это согласуется с описанием #1924, но выбор кадров определяет манифест, а не я.",
-              "evidence": "changedFiles: 70 `*.png` и `baselines-index.json`. Поиск `db829ff1…` в head находит ровно 70 записей (строки 2154 … 7654). Поиск `sourceSceneId: panel-device-contact-resize` даёт 16 сцен; новый report у 11 из них (строки 7374, 7414, 7454, 7474, 7494, 7514, 7574, 7594, 7614, 7634, 7654)."
-            },
-            {
-              "topic": "Кадры, зависящие от #1944",
-              "assessment": "`decor-group-style-applied-light/dark` сняты с базы 4ef8a016, то есть уже после двух коммитов #1944 (bed61cef — снимок после явного Save, 4ef8a016 — ожидание сохранённого стиля группы). Значит, эталон отражает исправленный сценарий, а не прежнее несохранённое состояние. Это закрывает пункт ТЗ о двух ранее не снимавшихся кадрах.",
-              "evidence": "git_log: 4ef8a016 «Require persisted group style before capturing furniture (#1944)», bed61cef «Capture grouped furniture styling after explicit Save (#1944)». В diff у обеих записей `capture.sourceSha` = 4ef8a016…"
-            },
-            {
-              "topic": "Целостность происхождения и отсутствие побочных изменений",
-              "assessment": "Метаданные согласованы и прослеживаемы. Версия матрицы у трёх старых записей (`device-inbox-*`, `css-migration-rules-invalid-dark` — 113, `ui-1051-color-*` — 110) поднялась до текущей 117: это естественное следствие пересъёмки. `harnessIconsSha256` 0ba06d18… совпадает со значением в других свежих записях индекса (например, строки 775–975), то есть это текущий хэш тестовой обвязки, а не случайный. Заголовок индекса (schema/matrixVersion/acceptedAt на строках 1–12) в diff не попал. Полей допусков в индексе нет, а других файлов коммит не трогает, так что пороги не менялись.",
-              "evidence": "Hunks diff начинаются с карты хэшей (строка 43+) и записей сцен, верхний блок не затронут. Поиск `tolerance` в индексе пуст. Новый `harnessIconsSha256` найден в head в том числе вне 70 записей (строки 775, 795, 815, 855, 915…1845)."
-            },
-            {
-              "topic": "Поле `decision`",
-              "assessment": "Решение ссылается на #1945 и оба SHA манифестов, но не на конкретный комментарий или ответ владельца, как в части прежних записей. Согласование зафиксировано в ТЗ #1945 с теми же SHA, так что цепочка прослеживается. На принятие это не влияет.",
-              "evidence": "`decision`: \"Houseplan #1945: approved gallery manifests d0cf12e8… and 52673a3c…\". Тело задачи содержит те же два SHA-256."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сборку, тесты и проверку сам не запускал. Содержимое PNG и галереи (манифесты d0cf12e8… и 52673a3c…) в снимке недоступны, поэтому не проверял ни побайтное совпадение 70 PNG с показанными владельцу кадрами, ни то, что список сцен в манифестах совпадает с изменёнными файлами. Совпадение 70 = 11 + 59 и разбиение по группам я установил по именам файлов и индексу. Diff индекса в инструменте обрезан (~106 тыс. символов в одну строку); хвостовую часть я проверил чтением head-версии файла и литеральным поиском, а не построчным сравнением с базой. Использованы результаты S6 из `receipts`: прогон 20261223T133329940-bfe75b27 «Тесты для задачи #1945 (перед ревью)», status passed, на материале da1579ad. Цифра 71/71 и отсутствие новых расхождений взяты из контекста исполнителя и прогоном S6 не подтверждены сверх его общего статуса."
-        },
-        "usage": {
-          "input_tokens": 14,
-          "cache_creation_input_tokens": 109068,
-          "cache_read_input_tokens": 525438,
-          "output_tokens": 7365,
-          "output_tokens_details": {
-            "thinking_tokens": 2789
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 109068,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nКоммит da1579ad обновляет ровно 70 визуальных эталонов: 70 PNG и их записи в `demo/golden/baselines/baselines-index.json`. Состав совпадает с ТЗ: 11 кадров `panel-device-contact-resize-*` (обводки групп устройств после #1924) и 59 кадров редакторов и диалогов. Во втором наборе есть оба кадра `decor-group-style-applied-*`, которые снова снимаются после исправления #1944. Происхождение всех 70 записей единообразно указывает на актуальный dev `4ef8a016` и на оба SHA манифестов из ТЗ. Допуски, другие эталоны, метаданные остальных кадров и код продукта не менялись. Блокеров нет. Попиксельное совпадение PNG с галереями я по снимку проверить не могу: здесь я опираюсь на утверждение исполнителя и на успешный прогон S6.\n\n## Понимание решения\n\nПроблема: stable-аудит опубликованной v2.2.0-beta.6 провалил 68 расширенных визуальных проверок, ещё два кадра не снимались из-за сценария #1944. Разбор, на который ссылается ТЗ, показал, что расхождения — ожидаемые изменения. 11 кадров объясняются новым рендером обводок групп (#1924). 59 кадров редакторов и диалогов совпадают с утверждённым прототипом #1924 или укладываются в допуск. Владелец согласовал оба набора манифестами d0cf12e8… и 52673a3c….\nДо изменения в индексе для этих 70 сцен лежали старые хэши PNG с решениями из #1883, #1893, #1911, #1401, #1277 и других. После изменения их PNG и метаданные заново сняты на dev 4ef8a016 штатным `golden-accept`. Каждая запись получила `sourceSha`/`capture.sourceSha` = 4ef8a016, общий `reportSha256` db829ff1…, `buildFingerprint` 5a8d52d3…, текущий `harnessIconsSha256` 0ba06d18… и `decision` со ссылкой на #1945 и оба SHA манифестов.\nЧто я разобрал: список изменённых файлов (1 JSON и 70 PNG), видимую часть diff индекса (карта хэшей и записи происхождения до `device-state-source-*`), записи в хвосте файла после обрезки diff (`more-info`/`toggle`/`help`/`decor-color-popover`, `ui-1081-grid-pan-*`, блок `panel-device-contact-resize-*`). Поиском по head проверил, сколько записей несут новый `reportSha256`, а также историю коммитов перед базой (#1944).\n\n## Разбор решения\n\n### Состав обновлённых кадров против ТЗ\n\nНабор полностью совпадает с ТЗ. Изменены ровно 70 PNG и ровно 70 записей происхождения, лишних нет. Группа 11 — это все `panel-device-contact-resize-*`, кроме `flat-base`, `flat-individual-smaller`, `flat-profile-smaller`, `iso-profile-smaller` и `flat-profile-larger-rotation-90`. Видимо, у этих пяти крупный значок не соседствует с меньшим или он выровнен так, что скругление не меняется. Это согласуется с описанием #1924, но выбор кадров определяет манифест, а не я.\n\nОснование: changedFiles: 70 `*.png` и `baselines-index.json`. Поиск `db829ff1…` в head находит ровно 70 записей (строки 2154 … 7654). Поиск `sourceSceneId: panel-device-contact-resize` даёт 16 сцен; новый report у 11 из них (строки 7374, 7414, 7454, 7474, 7494, 7514, 7574, 7594, 7614, 7634, 7654).\n\n### Кадры, зависящие от #1944\n\n`decor-group-style-applied-light/dark` сняты с базы 4ef8a016, то есть уже после двух коммитов #1944 (bed61cef — снимок после явного Save, 4ef8a016 — ожидание сохранённого стиля группы). Значит, эталон отражает исправленный сценарий, а не прежнее несохранённое состояние. Это закрывает пункт ТЗ о двух ранее не снимавшихся кадрах.\n\nОснование: git_log: 4ef8a016 «Require persisted group style before capturing furniture (#1944)», bed61cef «Capture grouped furniture styling after explicit Save (#1944)». В diff у обеих записей `capture.sourceSha` = 4ef8a016…\n\n### Целостность происхождения и отсутствие побочных изменений\n\nМетаданные согласованы и прослеживаемы. Версия матрицы у трёх старых записей (`device-inbox-*`, `css-migration-rules-invalid-dark` — 113, `ui-1051-color-*` — 110) поднялась до текущей 117: это естественное следствие пересъёмки. `harnessIconsSha256` 0ba06d18… совпадает со значением в других свежих записях индекса (например, строки 775–975), то есть это текущий хэш тестовой обвязки, а не случайный. Заголовок индекса (schema/matrixVersion/acceptedAt на строках 1–12) в diff не попал. Полей допусков в индексе нет, а других файлов коммит не трогает, так что пороги не менялись.\n\nОснование: Hunks diff начинаются с карты хэшей (строка 43+) и записей сцен, верхний блок не затронут. Поиск `tolerance` в индексе пуст. Новый `harnessIconsSha256` найден в head в том числе вне 70 записей (строки 775, 795, 815, 855, 915…1845).\n\n### Поле `decision`\n\nРешение ссылается на #1945 и оба SHA манифестов, но не на конкретный комментарий или ответ владельца, как в части прежних записей. Согласование зафиксировано в ТЗ #1945 с теми же SHA, так что цепочка прослеживается. На принятие это не влияет.\n\nОснование: `decision`: \"Houseplan #1945: approved gallery manifests d0cf12e8… and 52673a3c…\". Тело задачи содержит те же два SHA-256.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСборку, тесты и проверку сам не запускал. Содержимое PNG и галереи (манифесты d0cf12e8… и 52673a3c…) в снимке недоступны, поэтому не проверял ни побайтное совпадение 70 PNG с показанными владельцу кадрами, ни то, что список сцен в манифестах совпадает с изменёнными файлами. Совпадение 70 = 11 + 59 и разбиение по группам я установил по именам файлов и индексу. Diff индекса в инструменте обрезан (~106 тыс. символов в одну строку); хвостовую часть я проверил чтением head-версии файла и литеральным поиском, а не построчным сравнением с базой. Использованы результаты S6 из `receipts`: прогон 20261223T133329940-bfe75b27 «Тесты для задачи #1945 (перед ревью)», status passed, на материале da1579ad. Цифра 71/71 и отсутствие новых расхождений взяты из контекста исполнителя и прогоном S6 не подтверждены сверх его общего статуса.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 4ef8a016f5ab6b8f86f9c6ada3267457aff2de18 → da1579adf4352057d75786b92290740a135127d5\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1945, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nНа dev `4ef8a016f5ab6b8f86f9c6ada3267457aff2de18` адресно пересняты только эти 70 сцен. Все 70 PNG побайтно совпали с показанными галереями. Никаких новых расхождений нет. Штатный `golden-accept` обновил 70 PNG и их записи происхождения; ещё 361 эталон и их метаданные не менялись. Проверка матрицы и инструмента приёмки: 71/71. Порог отличий не менялся, релизы не выпускались.\n```\n\n</details>\n",
-        "createdAt": "2026-12-23T13:39:41.769Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1945,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1945",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "На dev `4ef8a016f5ab6b8f86f9c6ada3267457aff2de18` адресно пересняты только эти 70 сцен. Все 70 PNG побайтно совпали с показанными галереями. Никаких новых расхождений нет. Штатный `golden-accept` обновил 70 PNG и их записи происхождения; ещё 361 эталон и их метаданные не менялись. Проверка матрицы и инструмента приёмки: 71/71. Порог отличий не менялся, релизы не выпускались."
-        },
-        "artifactId": 17666144775,
-        "runId": 51345519741,
-        "runAttempt": 1,
-        "completedAt": "2026-12-23T13:39:45Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51345519741",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1798033220765,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     }
   },
   "ownerDecisions": {},
@@ -3573,68 +3395,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1945,
-    "worker": "finish",
-    "token": "1201:finish:0c0b8b41-b373-4306-a173-7d4e1f83d9e1:finish:1:admit",
-    "fence": 1201,
-    "materialSha": "da1579adf4352057d75786b92290740a135127d5",
-    "expectedBase": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798032796419,
-    "expiresAt": 1798036817064,
-    "patchId": "8911859b3c898e44c482117df52cb69808e98668",
-    "reviewRequest": "review:1945:1:8911859b3c898e44c482117df52cb69808e98668:4ef8a016f5ab6b8f86f9c6ada3267457aff2de18"
-  },
+  "active": null,
   "events": {
-    "finish:0c0b8b41-b373-4306-a173-7d4e1f83d9e1:finish:2:synchronized": {
-      "digest": "08adf11f927c64ea5d5e776831d081725c3f67f3de84e22bd4e8dd3f6ffdab7a",
-      "issue": 1945
-    },
-    "finish:d89d282a-2255-4e37-be0c-3e8104755bfc": {
-      "digest": "f3d01a0ec4085576d8c37ca74f1244b7e8952e580450a73a2e62ffc1fe0a8b17",
-      "issue": 1945
-    },
-    "github:51345072440:1:completions:message:0e4ddba605fdea93b1fb8bc76ad0f3c7b4abf6f795b3f24f2648a3f8aed24970": {
-      "digest": "ea82198b92914ebd9d0e2295097e19efe974df1ec08bdd63a6fc88503c585e6f",
-      "issue": 1945
-    },
-    "github:51345072440:1:completions:message:9f50b8cc466cf51414e1f4104ecb522bf326f581ce544a366fa47205c5a09871": {
-      "digest": "8f6773d0576906a49bbc18235d9fd08e32c4bbdffa34b4ee6fde617926a68d01",
-      "issue": 1945
-    },
-    "finish:87f0d042-e6e6-4c4f-9728-88d4e5556fcf": {
-      "digest": "92eb90eb2cd319ebf24508ee67ad80702b8a7c8e94e38bb6c7beeffec997f1cf",
-      "issue": 1945
-    },
-    "finish:0c0b8b41-b373-4306-a173-7d4e1f83d9e1:finish:3:s6-label": {
-      "digest": "10106c0cb7fc3eaeeb490590456cadcda32bb1d501233d485a596145438f3568",
-      "issue": 1945
-    },
-    "finish:0c0b8b41-b373-4306-a173-7d4e1f83d9e1:finish:4:review-requested": {
-      "digest": "e0eefb08ca21e12e0c24d94e131df7f5f9b4a2a111b86c477dc20b3e034ead09",
-      "issue": 1945
-    },
-    "github:51345436751:1:tick:0:review-retry": {
-      "digest": "fd28640f53485edf0df0a44f5156c3e6f5e97b551cba39e12237bc0c4ef11a19",
-      "issue": 1945
-    },
-    "github:51345436751:1:completions:message:274ae0671ca3e469fc55f54b881b1069543f6cfc2c7eca38d8e09569bf763ade": {
-      "digest": "6eaa0f63e99ed87147568d2efafdadf9b93d321ee765695f54fad2130500fa8f",
-      "issue": 1945
-    },
-    "github:51346208235:1:tick:0:review-presentation": {
-      "digest": "01666cf98503df6c0d4aa0ff04356eb88c25c36aa00e69d73d0fa5a62d7c6b78",
-      "issue": 1945
-    },
-    "github:51346208235:1:tick:0:review-complete": {
-      "digest": "8ee4020c932a59f7c0ad42631c16a9a2867efaa11275afa10f82b0d504bb5cd6",
-      "issue": 1945
-    },
-    "finish:0c0b8b41-b373-4306-a173-7d4e1f83d9e1:finish:7:automation-pending": {
-      "digest": "ca4adf1ea81a3ab7b28b30f296ab0455ca974e77a6c199695b90f7fc0332c6a3",
-      "issue": 1945
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3661,66 +3423,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:0c0b8b41-b373-4306-a173-7d4e1f83d9e1": {
-      "digest": "8060481a092c5e4a093ecf0004c1ed24497f7729a034c2cf65b51217e492d2e7",
-      "issue": 1945,
-      "message": {
-        "kind": "queued",
-        "issue": 1945,
-        "at": 1798032792250,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "da1579adf4352057d75786b92290740a135127d5",
-        "delivered": true
-      }
-    },
-    "finish:0c0b8b41-b373-4306-a173-7d4e1f83d9e1:finish:1:admit": {
-      "digest": "6ca328297bde89d0582a63b10e854aa6675d5a1f17cacabe00e7ac4341ba24dd",
-      "issue": 1945,
-      "message": {
-        "kind": "admitted",
-        "issue": 1945,
-        "at": 1798032796419,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "da1579adf4352057d75786b92290740a135127d5",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:0c0b8b41-b373-4306-a173-7d4e1f83d9e1:finish:3:s6-complete": {
-      "digest": "5da5cbaf9dbda2bdd0b0432dd0f80c123992a2ce68ae11653f47a8e1766801c9",
-      "issue": 1945,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1945,
-        "at": 1798032948383,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "da1579adf4352057d75786b92290740a135127d5",
-        "phase": "review",
-        "evidence": {
-          "id": "20261223T133329940-bfe75b27",
-          "name": "Тесты для задачи #1945 (перед ревью)",
-          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T133329940-bfe75b27/report.json",
-          "materialSha": "da1579adf4352057d75786b92290740a135127d5",
-          "status": "passed",
-          "finishedAt": "2026-12-23T13:35:46.720Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "На dev `4ef8a016f5ab6b8f86f9c6ada3267457aff2de18` адресно пересняты только эти 70 сцен. Все 70 PNG побайтно совпали с показанными галереями. Никаких новых расхождений нет. Штатный `golden-accept` обновил 70 PNG и их записи происхождения; ещё 361 эталон и их метаданные не менялись. Проверка матрицы и инструмента приёмки: 71/71. Порог отличий не менялся, релизы не выпускались.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
