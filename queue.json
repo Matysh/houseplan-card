@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52857,
+  "revision": 52858,
   "nextTicket": 1233,
   "nextFence": 1233,
   "tasks": {
@@ -2438,7 +2438,7 @@
       "ownerDecision": null,
       "ticket": 1232,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798062861382,
       "reviewEntry": 3,
       "patchId": "d778e1ff62be1fe973cf851bb54076884ae12fde",
@@ -2472,20 +2472,16 @@
         "transitionConfirmed": true
       },
       "s6": {
-        "id": "20261223T213710700-762db19d",
+        "id": "20261223T220145802-7df0f128",
         "name": "Тесты для задачи #1963 (перед ревью)",
-        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T213710700-762db19d/report.json",
-        "materialSha": "8337885bd1d0eec7fff617e9d929e1c94c20ba18",
+        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T220145802-7df0f128/report.json",
+        "materialSha": "4c9f5c5de2734c09fb0e4dd4ed0fdb63e9c85363",
         "status": "passed",
-        "finishedAt": "2026-12-23T21:39:27.054Z",
+        "finishedAt": "2026-12-23T22:04:32.556Z",
         "execution": "wsl",
         "failures": []
       },
-      "reviewRound": null,
-      "reviewCorrection": {
-        "requestId": "review:1963:2:3f652a57523bdef2dc47297099d1bef33ac20ed9:8e5d0e669152297efa8a58157f9924e3cd9a5bdd",
-        "at": 1798062434762
-      }
+      "reviewRound": null
     },
     "1964": {
       "issue": 1964,
@@ -3479,9 +3475,9 @@
     "fence": 1232,
     "materialSha": "4c9f5c5de2734c09fb0e4dd4ed0fdb63e9c85363",
     "expectedBase": "28b0f310fda3c75dfbdf1412a07b7c736680daf4",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798063273124,
-    "expiresAt": 1798063753001,
+    "expiresAt": 1798067073537,
     "patchId": "d778e1ff62be1fe973cf851bb54076884ae12fde"
   },
   "events": {
@@ -3783,6 +3779,35 @@
           "failures": []
         },
         "delivered": true
+      }
+    },
+    "finish:cdc4a921-a910-463b-8f5e-7c3a04b53e9a:finish:2:s6-complete": {
+      "digest": "635bd6143a7b7c130ed992fa6f2b990a005bcc3e9143cde27aa3484e1b982a8a",
+      "issue": 1963,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1963,
+        "at": 1798063473537,
+        "entry": 3,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "4c9f5c5de2734c09fb0e4dd4ed0fdb63e9c85363",
+        "phase": "review",
+        "evidence": {
+          "id": "20261223T220145802-7df0f128",
+          "name": "Тесты для задачи #1963 (перед ревью)",
+          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T220145802-7df0f128/report.json",
+          "materialSha": "4c9f5c5de2734c09fb0e4dd4ed0fdb63e9c85363",
+          "status": "passed",
+          "finishedAt": "2026-12-23T22:04:32.556Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": true,
+        "reviewChanges": "Панель быстрых действий сравнивает фактическое выделение с обоими свободными краями сцены; при равенстве остаётся снизу. Камера не меняется при выборе стороны. Обновление при движении камеры работает в существующем кадре отрисовки, без отдельного таймера.\n\n### Исправления по предыдущему ревью\n\n[Отчёт ревью](https://github.com/Matysh/houseplan-card/issues/1963#issuecomment-8010100026), материал исправления `2629179595a`.\n\n- LED и подложка → вместо отсутствующего узкого контура Properties используются реально отрисованные `.led-selected` и `.bdframe .bdbox`. На 390×780 новый сценарий `demo/smoke_editor_gestures.mjs` размещает каждый объект сначала у нижнего, затем у верхнего края и проверяет, что панель не пересекается с выделением. Оба сценария прошли.\n- Изменение размера комнаты → якорь теперь объединяет прямоугольники доступных ручек выбранной комнаты, а не использует подпись. Геометрия разворота панели для большого выделения отдельно покрыта в `test/canvas-surface-gestures.test.mjs`; отдельного мобильного E2E для ручек в этом раунде не добавлял.\n- Проверка якорей → предыдущие мобильные E2E для двери, мебели и устройства сохранены в [ветке с регрессиями](https://github.com/Matysh/houseplan-e2e/commit/b62ae9a0690e378678e5b80ab18ddca312bcfced). У LED и подложки смок убеждается, что правильная рамка существует и работает в отсутствие контура Properties.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
