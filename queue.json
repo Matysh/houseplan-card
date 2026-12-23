@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52653,
-  "nextTicket": 1219,
+  "revision": 52654,
+  "nextTicket": 1220,
   "nextFence": 1219,
   "tasks": {
     "1210": {
@@ -2353,6 +2353,20 @@
         "sourceSha": "401d2e12da31bcbaa6eace35efbf8d5a260e40fd"
       }
     },
+    "1955": {
+      "issue": 1955,
+      "track": "show",
+      "layer": "product",
+      "branch": "issue/1955-decor-pan-selection",
+      "materialSha": "0c658a70f6847b9872e774b89ac91afbf3514ce7",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1219,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798050644553,
+      "reviewEntry": 1
+    },
     "1956": {
       "issue": 1956,
       "branch": "issue/1956-flat-after-3d",
@@ -3404,7 +3418,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1955
+  ],
   "active": null,
   "events": {
     "finish:ba86154c-c4cb-435a-aa57-aa083fb9d22f": {
@@ -3511,6 +3527,19 @@
         "track": "show",
         "layer": "product",
         "materialSha": "c7374295281db9b14415846733939a0945882677"
+      }
+    },
+    "finish:456c752d-d608-4a26-b57a-ad251d2956b4": {
+      "digest": "72baf22beb9b274d5733292ae7da0ce3012f566319fa04fc00902511965f5f76",
+      "issue": 1955,
+      "message": {
+        "kind": "queued",
+        "issue": 1955,
+        "at": 1798050644553,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "0c658a70f6847b9872e774b89ac91afbf3514ce7"
       }
     }
   },
