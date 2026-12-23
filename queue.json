@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51796,
+  "revision": 51797,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -4603,45 +4603,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "f134863de54080e56968f54b57811bc1e8c20cd3"
-      }
-    },
-    "1736": {
-      "issue": 1736,
-      "branch": "codex/1736-fixed-window-shade",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "3775856155db2b306837801bec9d7ee88fd7c77d",
-      "mergedSha": "f0166b0217ffc32fb5a4d1ad11006f145cc35452",
-      "mergedAt": 1796824217218,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Milestone 22 is not open; assignment skipped, this task's release cycle is pinned to its merge commit and needs manual bookkeeping correction"
-        },
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": 22,
-          "cycleMilestone": 22
-        },
-        "commentCurrent": true,
-        "commentDigest": "7432692a92e5cc77c8fd",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": 22
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "f0166b0217ffc32fb5a4d1ad11006f145cc35452"
       }
     },
     "1760": {
