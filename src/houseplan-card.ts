@@ -9150,7 +9150,6 @@ export class HouseplanCard extends LitElement {
     if (m.id === this._space) {
       const zeroWalls = this._zeroWalls();
       // These visible axes have no masonry bodies to contribute to the fit.
-      // Use the rendered lines so compatibility cuts and hidden atoms agree.
       for (const [x1, y1, x2, y2] of zeroWalls.lines) {
         const item = itemOf([[x1, y1], [x2, y2]]);
         if (item) extra.push(item);
