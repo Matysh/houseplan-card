@@ -16,7 +16,28 @@
 //      пространств), поэтому дверь в двух пространствах готовит сам смок.
 import { launch, checkAll, finish } from './serve.mjs';
 import { emptySpaceHomeArrow } from './helpers/empty-space-home-arrow.mjs';
+import { hostedRoomOpening } from './helpers/hosted-opening.mjs';
+import { currentGraphFixture, editGraphFixture } from './helpers/graph-fixture.mjs';
 const { page, browser } = await launch();
+await page.exposeFunction('__hpDoorTransitionFixture', (initial, doors) => {
+  const config = currentGraphFixture(initial);
+  for (const [spaceId, id, contact] of doors) {
+    const space = config.spaces.find(item => item.id === spaceId);
+    space.settings = { ...space.settings, show_borders: true };
+    editGraphFixture(config, spaceId,
+      { kind: 'thickness', rooms: space.rooms.map(room => room.id), cm: 15 },
+      draft => { for (const wall of draft.wall_segments) wall.cm = 15; });
+    editGraphFixture(config, spaceId, { kind: 'openings', ids: [id] }, draft => {
+      // Both floors expose the same witness on their top contour wall. The
+      // garden is offset in Y; a shared raw coordinate makes its door an orphan.
+      const y = Math.min(...draft.rooms[0].poly.map(point => point[1]));
+      draft.openings = [hostedRoomOpening(draft, {
+        id, type: 'door', x: 0.2, y, angle: 0, length: 0.08, contact,
+      })];
+    });
+  }
+  return config;
+});
 /** DEFAULT_CUSTOM_FILL (`src/logic.ts`) в вычисленном стиле: цвет / `fill-opacity`. */
 const FINAL_FILL = 'rgb(96, 125, 139) / 0.18';
 
@@ -74,7 +95,7 @@ const res = await page.evaluate(async () => {
   // `.room` переводит все свойства за 0,12 с. Пока список фигур был голым
   // `map()`, узел комнаты прежнего этажа доставался комнате нового, и заливка
   // ехала от чужого значения: кадр белой бумаги, потом темнее итога.
-  // Раздел стоит ДО physicalize: после толстых стен первая комната рисуется
+  // Раздел стоит до установки дверной фикстуры: после утолщения стен комната рисуется
   // другой веткой шаблона, Lit создаёт её узел заново, и свидетель молчит
   // даже на сломанном коде. Здесь первые комнаты обоих этажей — `polygon`
   // по `r.poly`: на f1 подложка и `room overlay` без заливки, второму этажу
@@ -193,20 +214,6 @@ const res = await page.evaluate(async () => {
   await pickSpace(initialSpace);
 
   // ---- фикстура: дверь на одном месте в двух пространствах ---------------
-  const physicalize = (space) => {
-    space.settings = { ...space.settings, show_borders: true };
-    for (const room of [...(space.rooms || [])]) {
-      const rendered = c._spaceModelById(space.id)?.rooms?.find((item) => item.id === room.id);
-      if (!rendered?.poly?.length) continue;
-      c._wallDialog = {
-        a: rendered.poly[0], b: rendered.poly[1], value: '15', roomId: room.id,
-        source: { kind: 'room' }, sx: 0, sy: 0,
-      };
-      c._wallThickApply(true);
-    }
-  };
-  for (const id of ids) physicalize(c._serverCfg.spaces.find((space) => space.id === id));
-  c._geometryHistory.length = 0;
   const contactOpen = 'binary_sensor.probe_door_open';
   const contactShut = 'binary_sensor.probe_door_shut';
   const withContacts = (openState) => ({
@@ -223,14 +230,10 @@ const res = await page.evaluate(async () => {
     },
   });
   c.hass = withContacts('on');
-  const door = (id, contact) => ({
-    id, type: 'door', x: 0.2, y: 0.14, angle: 0, length: 0.08, contact,
-  });
-  c._serverCfg.spaces.find((space) => space.id === ids[0]).openings = [door('opA', contactOpen)];
-  c._serverCfg.spaces.find((space) => space.id === ids[1]).openings = [door('opB', contactShut)];
-  c._cfgEpoch++;
-  c.requestUpdate();
-  await c.updateComplete;
+  const doorFixture = await window.__hpDoorTransitionFixture(initialCfg, [
+    [ids[0], 'opA', contactOpen], [ids[1], 'opB', contactShut],
+  ]);
+  await T.setServerConfig(doorFixture);
 
   // ---- 1) штатное переключение не анимирует чужую створку ----------------
   c._pickSpace(ids[0]);
@@ -336,6 +339,7 @@ const res = await page.evaluate(async () => {
   await c.updateComplete;
   await settle();
   const openingsKept = byId(openingNodes());
+  out.validOpeningStaysVisibleBeforeModeSwitch = openingsKept.has(donor.id);
   c._setMode('plan');
   await c.updateComplete;
   await frame();

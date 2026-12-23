@@ -2,6 +2,7 @@
 import { launch, checkAll, finish } from './serve.mjs';
 import {commitWallSegmentModel} from '../test-build/wall-segment-model.js';
 import {editGraphFixture} from './helpers/graph-fixture.mjs';
+import {hostedRoomOpening} from './helpers/hosted-opening.mjs';
 import { testSurfaceReady } from './helpers/test-surface-ready.mjs';
 
 const { page, browser } = await launch(
@@ -13,6 +14,7 @@ const { page, browser } = await launch(
 const solidConfig=commitWallSegmentModel(await page.evaluate(()=>structuredClone(window.__card._serverCfg))).config;
 editGraphFixture(solidConfig,'f1',{kind:'thickness',rooms:solidConfig.spaces.find(space=>space.id==='f1').rooms.map(room=>room.id),cm:15},
   draft=>{for(const wall of draft.wall_segments)wall.cm=15;});
+await page.exposeFunction('__hpHostedRoomOpening', hostedRoomOpening);
 await page.evaluate(config=>window.__hpTest.setServerConfig(()=>config),solidConfig);
 await page.addScriptTag({ content: `window.__hp3dInputReady = ${testSurfaceReady.toString()};` });
 const out = await page.evaluate(async () => {
@@ -42,14 +44,14 @@ const out = await page.evaluate(async () => {
   configSpace.rooms[0].settings = {
     ...(configSpace.rooms[0].settings || {}), fill_mode: 'none', glow: true,
   };
-  configSpace.openings = [
+  configSpace.openings = await Promise.all([
     { id: 'iso-window', type: 'window', x: at(0.28), y: at(0.14), angle: 0, length: at(0.12),
       contact: 'binary_sensor.window' },
     { id: 'iso-door', type: 'door', x: at(0.55), y: at(0.36), angle: 90, length: at(0.12),
       contact: 'binary_sensor.window', lock: 'lock.front_door' },
     { id: 'iso-gate', type: 'gate', x: at(0.72), y: at(0.14), angle: 0, length: at(0.16),
       contact: 'binary_sensor.gate', lock: 'lock.front_door' },
-  ];
+  ].map(opening => window.__hpHostedRoomOpening(configSpace, opening)));
   configSpace.partitions = [{
     id: 'iso-live-wall', a: [0.15, 0.12].map(at), b: [0.85, 0.12].map(at), cm: 15,
   }];
