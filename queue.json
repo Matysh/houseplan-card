@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51419,
+  "revision": 51420,
   "nextTicket": 1174,
   "nextFence": 1174,
   "tasks": {
@@ -8643,7 +8643,18 @@
         "process-next/catalog/selections.mjs",
         "process-next/test/catalog.test.mjs",
         "process-next/test/e2e.test.mjs"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1798007001373,
+        "entry": 1,
+        "detail": "Открытие сохранённого плана в View: failed; Браузер: editor gestures: failed",
+        "eventId": "finish:1f289df7-d4c8-4b8e-ab66-265b400a0f5d:finish:3:return:return:1921"
+      }
     }
   },
   "ownerDecisions": {},
@@ -9592,18 +9603,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1921,
-    "worker": "finish",
-    "token": "1173:finish:1f289df7-d4c8-4b8e-ab66-265b400a0f5d:finish:1:admit",
-    "fence": 1173,
-    "materialSha": "5d933d504e9926092797d51799351196a6ad5276",
-    "expectedBase": "f6c6ddf7a16c3cfce5d78cfc395ac949a33e12ad",
-    "phase": "testing",
-    "admittedAt": 1798006839788,
-    "expiresAt": 1798007241562,
-    "patchId": "66cb5a5ce178c7b75e366b1efd11f3c91f3f60f1"
-  },
+  "active": null,
   "events": {
     "finish:1f289df7-d4c8-4b8e-ab66-265b400a0f5d:finish:2:synchronized": {
       "digest": "184088620feed5b5dbe9e9a819a1ad1f206d5682ee2a79807a82771778f141c2",
@@ -9615,6 +9615,10 @@
     },
     "finish:e4ae21db-08bc-4f9e-bd0b-920c057f1d5b": {
       "digest": "c03b1386589d2705f595ca62dea31b7a6819d66af4ec98bce92eec5585bedb90",
+      "issue": 1921
+    },
+    "finish:1f289df7-d4c8-4b8e-ab66-265b400a0f5d:finish:3:return": {
+      "digest": "b34b81354b671929fd214e7b3a6bde5bf296856fbf663c28b19634916d344b86",
       "issue": 1921
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -9671,6 +9675,26 @@
         "layer": "product",
         "materialSha": "5d933d504e9926092797d51799351196a6ad5276",
         "phase": "sync"
+      }
+    },
+    "finish:1f289df7-d4c8-4b8e-ab66-265b400a0f5d:finish:3:return:return:1921": {
+      "digest": "b34b81354b671929fd214e7b3a6bde5bf296856fbf663c28b19634916d344b86",
+      "issue": 1921,
+      "message": {
+        "kind": "return",
+        "issue": 1921,
+        "at": 1798007001373,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1798007001373,
+          "entry": 1,
+          "detail": "Открытие сохранённого плана в View: failed; Браузер: editor gestures: failed",
+          "eventId": "finish:1f289df7-d4c8-4b8e-ab66-265b400a0f5d:finish:3:return:return:1921"
+        }
       }
     }
   },
