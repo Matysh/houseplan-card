@@ -38,23 +38,36 @@ export async function prepareDecorMultiselect(page,scenario) {
     await picker.locator('[data-field="colour-hex"]').fill('#CA24EF');
     await picker.locator('.palette-close').click();
     await root.locator('[data-hp="properties-panel"] [data-action="properties-save"]').click();
-    await page.waitForFunction(async()=>{
-      const c=window.__goldenCard,config=(await c.hass.callWS({type:'houseplan/config/get'})).config;
-      const decor=config.spaces.find(s=>s.id===c._space)?.decor;
-      const paths=[...c.renderRoot.querySelectorAll('.decorlayer path.dshape[data-kind="furniture"][stroke]')];
-      return decor?.length===2&&decor.every(s=>s.color==='#ca24ef')&&decor[0].opacity===.3&&decor[1].opacity===.8
-        &&paths.length===2&&paths.every(p=>p.getAttribute('stroke')==='#ca24ef')
-        &&paths[0].getAttribute('stroke-opacity')==='0.3'&&paths[1].getAttribute('stroke-opacity')==='0.8'
-        &&!c._writesPending&&!c._editorRuntime.properties.fields.draft;
-    }).catch(async error => {
-      const diagnostic=await page.evaluate(async()=>{
+    // waitForFunction must not be handed an async predicate: a Promise is
+    // truthy before the server reply. Poll explicitly and wait for both the
+    // saved document and the final rendered state before taking the frame.
+    await page.evaluate(async expected=>{
+      const deadline=performance.now()+5000;
+      const readback=async()=>{
         const c=window.__goldenCard,config=(await c.hass.callWS({type:'houseplan/config/get'})).config;
-        return {decor:config.spaces.find(s=>s.id===c._space)?.decor,
-          paths:[...c.renderRoot.querySelectorAll('.decorlayer path.dshape[data-kind="furniture"][stroke]')].map(p=>({stroke:p.getAttribute('stroke'),opacity:p.getAttribute('stroke-opacity')})),
-          writesPending:c._writesPending,draft:c._editorRuntime.properties.fields.draft};
-      });
-      error.message+='; decor group style readback: '+JSON.stringify(diagnostic);throw error;
-    });
+        const decor=config.spaces.find(s=>s.id===c._space)?.decor?.map(({id,color,opacity})=>({id,color,opacity}));
+        const paths=[...c.renderRoot.querySelectorAll('.decorlayer path.dshape[data-kind="furniture"][stroke]')]
+          .map(p=>({id:p.getAttribute('data-id'),color:p.getAttribute('stroke'),opacity:Number(p.getAttribute('stroke-opacity'))}));
+        return {decor,paths,selected:c.renderRoot.querySelectorAll('.hp-prop-group-contour').length,
+          writesPending:!!c._writesPending,draft:!!c._editorRuntime.properties.fields.draft};
+      };
+      const matches=rows=>rows?.length===expected.length&&expected.every(item=>rows.some(row=>
+        row.id===item.id&&row.color===item.color&&row.opacity===item.opacity));
+      let state;
+      for(;;){
+        let timer;
+        try {
+          state=await Promise.race([readback(),new Promise((_,reject)=>{
+            timer=setTimeout(()=>reject(Error('decor group style readback: config/get did not settle')),
+              Math.max(0,deadline-performance.now()));
+          })]);
+        } finally { clearTimeout(timer); }
+        if(matches(state.decor)&&matches(state.paths)&&state.selected===expected.length
+           &&!state.writesPending&&!state.draft)return;
+        if(performance.now()>=deadline)throw Error('decor group style readback: '+JSON.stringify({expected,actual:state}));
+        await new Promise(resolve=>setTimeout(resolve,30));
+      }
+    },[{id:'group-a',color:'#ca24ef',opacity:.3},{id:'group-b',color:'#ca24ef',opacity:.8}]);
   }
   await page.mouse.move(4,4);
   return {selected:await root.locator('.hp-prop-group-contour').count()};
