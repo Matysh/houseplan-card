@@ -220,6 +220,8 @@ export function geometryOpenings(
 ): GeometryOpeningProjection[] {
   const raw = Array.isArray(spaceConfig?.openings) ? spaceConfig.openings : [];
   return raw.flatMap((opening: OpeningCfg) => {
+    // A canonical hostless record is retained for editor repair only.
+    if (spaceConfig.plan_graph && !opening.host) return [];
     const fallback: GeometryOpeningProjection = {
       ...opening,
       rx: Number(opening.x) * coordScale,
@@ -263,7 +265,7 @@ export function geometryPartitionOpeningCuts(
  * rule used by the production card. Ordinary openings always remain inputs.
  */
 export function geometryRoomOpeningInputs(
-  openings: readonly GeometryOpeningProjection[],
+  openings: readonly (GeometryOpeningProjection & { orphanReason?: string })[],
   space: Pick<SpaceModel, 'rooms'>,
   walls: readonly WallEntry[],
   openCuts: number[][],
@@ -276,6 +278,7 @@ export function geometryRoomOpeningInputs(
     wallKeyPitch, unitsPerCm, coordScale,
   );
   return openings.flatMap((opening) => {
+    if (opening.orphanReason) return [];
     const input = {
       x: opening.rx,
       y: opening.ry,

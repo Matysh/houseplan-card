@@ -32,8 +32,17 @@ export type OpeningPlacementCandidate = Omit<OpeningPlacementCore, 'measure'> & 
 export type RenderOpening = OpeningCfg & {
   rx: number; ry: number; rlen: number;
   partitionHost?: ResolvedPartitionOpening;
-  orphanReason?: PartitionOpeningOrphanReason;
+  orphanReason?: PartitionOpeningOrphanReason | 'missing-wall';
 };
+
+export interface RoomMergeDialog {
+  aId: string;
+  bId: string;
+  poly: number[][];
+  pick: 'a' | 'b';
+  geometryFingerprint: string;
+  removedOpenings: Pick<OpeningCfg, 'id' | 'type' | 'length'>[];
+}
 
 export interface DeviceDragState {
   id: string;

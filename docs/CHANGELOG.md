@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Refresh derived walls from the authoritative UI Lab graph before timing lowered 3D walls. [#1932](https://github.com/Matysh/houseplan-card/issues/1932)
+- List and remove shared-wall openings when merging rooms. Mark openings left without a wall in the plan editor and hide them in 2D and 3D View. [#1948](https://github.com/Matysh/houseplan-card/issues/1948)
 
 - Restore the Houseplan tooltip on the drawing color swatch in the background editor. [#1940](https://github.com/Matysh/houseplan-card/issues/1940)
 

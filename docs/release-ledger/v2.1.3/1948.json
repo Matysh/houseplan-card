@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1948,
+  "baseStable": "v2.1.3",
+  "category": "stable-fix",
+  "rationale": "Room merges already retain openings detached from the removed divider on stable 2.1.3."
+}

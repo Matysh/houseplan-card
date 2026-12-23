@@ -6,6 +6,9 @@ import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
 import { CommandStack } from '../test-build/command-stack.js';
 import { PhysicalWriteHistory } from '../test-build/physical-write-history.js';
 import { optimizePlans } from '../test-build/plan-optimizer.js';
+import { geometryOpenings } from '../test-build/plan-geometry-preflight.js';
+import { spaceModels } from '../test-build/space-geometry.js';
+import { wallKey } from '../test-build/wall-thickness.js';
 
 const interval = (patch = {}) => ({
   a: [0, 0], b: [100, 0], key: 'outer', kind: 'outer', cm: 20, open: false, ...patch,
@@ -150,4 +153,62 @@ test('#1287 a layout refresh before deferred Delete cannot turn its null label p
   h.host._sendConfigCandidate = async (_config, _contact, _current, patch) => { labels = patch; };
   await h.runtime._writeConfig();
   assert.deepEqual(labels, { [key]: null }, 'a removed room always owns a deletion, never an illegal restoration');
+});
+
+test('#1948 room merge previews, removes and restores all divider openings in one edit', () => {
+  const rooms = [
+    { id: 'a', poly: [[0, 0], [.5, 0], [.5, 1], [0, 1]] },
+    { id: 'b', poly: [[.5, 0], [1, 0], [1, 1], [.5, 1]] },
+  ];
+  const walls = rooms.flatMap(({ poly }) => poly.map((a, i) => {
+    const b = poly[(i + 1) % poly.length];
+    return { a, b, key: wallKey(a, b, 1 / 240), cm: 10 };
+  }));
+  const types = ['door', 'window', 'gate', 'passage'];
+  const openings = types.map((type, i) => ({
+    id: type, type, x: .5, y: .14 + i * .24, length: .1, angle: 90,
+    ...(type === 'door' ? { contact: 'binary_sensor.door', lock: 'lock.door' } : {}),
+  })).concat([
+    { id: 'outer-window', type: 'window', x: .25, y: 0, length: .1, angle: 0 },
+    { id: 'outer-door', type: 'door', x: .75, y: 0, length: .1, angle: 0 },
+    { id: 'previously-detached', type: 'door', x: .75, y: .5, length: .1, angle: 0 },
+  ]);
+  const input = commitWallSegmentModel({ model_version: 10, spaces: [
+    { id: 'f', cell_cm: 5, rooms, walls, openings },
+  ], markers: [], settings: {} }).config;
+  for (const opening of input.spaces[0].openings.slice(0, -1)) assert.ok(opening.host, opening.id);
+  assert.equal(input.spaces[0].openings.at(-1).host, undefined);
+
+  const { host, runtime, toasts } = runtimeHistory(input);
+  Object.defineProperty(host, '_curSpaceCfg', { get: () => host._serverCfg.spaces[0] });
+  host._spaceModel = () => spaceModels(host._serverCfg)[0];
+  host._spaceH = 1000;
+  const selectRooms = () => {
+    runtime._mergeClick([250, 500]);
+    runtime._mergeClick([750, 500]);
+    assert.deepEqual(host._mergeDialog?.removedOpenings.map(item => item.id), types, JSON.stringify(toasts));
+  };
+  selectRooms();
+  assert.deepEqual(host._serverCfg, input, 'preview does not modify the plan');
+  host._mergeDialog = null;
+  assert.equal(host._geometryHistory.size, 0);
+
+  selectRooms();
+  host._mergeDialog.pick = 'b';
+  runtime._commitMerge();
+  assert.equal(host._geometryHistory.size, 1, JSON.stringify(toasts));
+  assert.deepEqual(host._curSpaceCfg.rooms.map(room => room.id), ['b']);
+  const remaining = () => host._curSpaceCfg.openings.map(({ id, x, y }) => [id, x, y]);
+  const expected = [['outer-window', .25, 0], ['outer-door', .75, 0], ['previously-detached', .75, .5]];
+  assert.deepEqual(remaining(), expected);
+  assert.equal(host._curSpaceCfg.openings[0].host.id, host._curSpaceCfg.openings[1].host.id);
+  assert.deepEqual(geometryOpenings(host._curSpaceCfg, host._spaceModel(), 1000 / 240)
+    .map(opening => opening.id), ['outer-window', 'outer-door']);
+
+  const command = host._geometryHistory.peekUndo();
+  assert.equal(runtime._applyGeometryState(command.before), true);
+  assert.deepEqual(host._curSpaceCfg.openings, input.spaces[0].openings);
+  assert.equal(host._curSpaceCfg.rooms.length, 2);
+  assert.equal(runtime._applyGeometryState(command.after), true);
+  assert.deepEqual(remaining(), expected);
 });

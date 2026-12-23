@@ -402,7 +402,7 @@ import {
   buildOpeningDimensionContext, resolveOpeningDimensions,
   type OpeningDimensionContext,
 } from './opening-dimensions';
-import type { OpeningPlacementCandidate, OpMeasure, RenderOpening, OpeningDragState } from './interaction-types';
+import type { OpeningPlacementCandidate, OpMeasure, RenderOpening, RoomMergeDialog, OpeningDragState } from './interaction-types';
 import { OpeningDragWalls, renderOpeningDragGeometry, type OpeningDragViewport } from './opening-drag-preview';
 import { safeStoredColor } from './color';
 import { wallNodeRadius } from './grid-scale';
@@ -783,7 +783,7 @@ export interface HouseplanEditorHostPort {
   _markers: Marker[];
   _markup: boolean;
   _maybeRebuildDevices: (createdRooms?: readonly CreatedAreaRoom[]) => void;
-  _mergeDialog: { aId: string; bId: string; poly: number[][]; pick: "a" | "b"; } | null;
+  _mergeDialog: RoomMergeDialog | null;
   _mergeSel: string | null;
   _mode: "view" | "plan" | "devices" | "decor";
   _modeTransitionBusy: boolean;
@@ -6986,6 +6986,7 @@ public _editOpening(o: RenderOpening): void {
       flipV: !!o.flip_v,
       ...(o.opening_features ? { openingFeatures: structuredClone(o.opening_features) } : {}),
       ...(o.host?.kind === 'partition' ? { host: { ...o.host } } : {}),
+      ...(o.orphanReason === 'missing-wall' ? { missingWall: true } : {}),
       x: o.rx, y: o.ry, angle: o.angle,
     };
   }
@@ -7603,16 +7604,52 @@ public _mergeClick(raw: number[]): void {
       this.host._mergeSel = null;
       return;
     }
-    this.host._mergeDialog = { aId: this.host._mergeSel, bId: hitId, poly: merged, pick: 'a' };
+    const aId = this.host._mergeSel;
     this.host._mergeSel = null;
+    const sp = this.host._curSpaceCfg;
+    const config = this.host._serverCfg;
+    if (!sp || !config) return;
+    const poly = merged.map(([x, y]) => [x / NORM_W, y / this.host._spaceH]);
+    let removedOpenings: RoomMergeDialog['removedOpenings'] = [];
+    if (sp.openings?.length) {
+      try {
+        const migration = Number(config.model_version || 0) < WALL_SEGMENT_MODEL_VERSION
+          ? commitWallSegmentModel(config) : null;
+        const baseline = migration?.config.spaces.find(item => item.id === sp.id) ?? sp;
+        const preview = commitGraphEditResult(baseline, {
+          ...sp, rooms: this._mergedRooms(sp.rooms, aId, hitId, poly),
+        }, { kind: 'merge-rooms', keep: aId, drop: hitId },
+        migration ? { ...sp, graphMapping: migration.graphMappings?.get(sp.id) } : undefined);
+        const remaining = new Set((preview.space.openings || []).map((opening: OpeningCfg) => opening.id));
+        removedOpenings = sp.openings.filter((opening: OpeningCfg) => !remaining.has(opening.id));
+      } catch (error) {
+        this._showWallModelMigrationBlocked(error);
+        return;
+      }
+    }
+    this.host._mergeDialog = {
+      aId, bId: hitId, poly, pick: 'a', geometryFingerprint: spacePhysicalGeometryFingerprint(sp), removedOpenings,
+    };
+  }
+
+private _mergedRooms(rooms: RoomCfg[], keepId: string, dropId: string, poly: number[][]): RoomCfg[] {
+    return rooms.filter(room => room.id !== dropId).map(room => {
+      if (room.id !== keepId) return room;
+      const { x, y, w, h, ...kept } = room;
+      return { ...kept, poly };
+    });
   }
 
 public _commitMerge(): void {
     const d = this.host._mergeDialog;
     const sp = this.host._curSpaceCfg;
     if (!d || !sp || !this.host._spaceModel()) return;
+    if (d.geometryFingerprint !== spacePhysicalGeometryFingerprint(sp)) {
+      this.host._mergeDialog = null;
+      this.host._showToast(this.host._t('merge.plan_changed'), 'merge.plan_changed');
+      return;
+    }
     const before = this._geometrySnapshot();
-    const H = this.host._spaceH;
     const keepId = d.pick === 'a' ? d.aId : d.bId;
     const dropId = d.pick === 'a' ? d.bId : d.aId;
     const referenceRewrite = rewriteMarkerRoomReferences(
@@ -7625,14 +7662,13 @@ public _commitMerge(): void {
       return;
     }
     // the kept room keeps its id, so its label position and devices stay put
-    keep.poly = d.poly.map((p) => [p[0] / NORM_W, p[1] / H]);
-    delete keep.x; delete keep.y; delete keep.w; delete keep.h; // a merged room is never a rect
-    sp.rooms = sp.rooms.filter((r: any) => r.id !== dropId);
+    sp.rooms = this._mergedRooms(sp.rooms, keepId, dropId, d.poly);
     if (referenceRewrite.changed && this.host._serverCfg) {
       this.host._serverCfg.markers = referenceRewrite.markers;
     }
     const committed = this._commitPhysicalGeometry(this.host._t('history.merge_rooms'), before, [], true,
-      { kind: 'merge-rooms', keep: keepId, drop: dropId });
+      { kind: 'merge-rooms', keep: keepId, drop: dropId,
+        confirmedOpeningIds: d.removedOpenings.map(opening => opening.id) });
     this.host._mergeDialog = null;
     this.host._regSignature = '';
     this.host._maybeRebuildDevices();
@@ -11860,7 +11896,10 @@ public _renderOpeningDialog(): TemplateResult {
           : this.host._t(d.type === 'window' ? 'opening.features.window_title' : 'opening.new')} icon=${icon}
       @hp-close=${() => this._closeOpeningDialog()}>
         <div class="body">
-          ${!leafEdit ? html`${orphan || jambInvalid ? html`<label>${this.host._t('opening.host_partition')}</label>
+          ${!leafEdit ? html`${d.missingWall ? html`<div class="habindingbanner" role="status">
+            <ha-icon icon="mdi:alert-outline"></ha-icon>
+            <span>${this.host._t('opening.wall_orphan')}</span>
+          </div>` : nothing}${orphan || jambInvalid ? html`<label>${this.host._t('opening.host_partition')}</label>
             <div class="habindingbanner" role="status">
               <ha-icon icon="mdi:alert-outline"></ha-icon>
               <span>${orphan
@@ -11964,15 +12003,15 @@ public _renderOpeningDialog(): TemplateResult {
                 </button>
               </div>`
             : nothing}
-          ${orphan
+          ${(orphan || d.missingWall)
             && !leafEdit ? html`<button data-hp="action" data-action="opening-rebind" class="btn ghost" ?disabled=${stale} @click=${() => this._rebindPartitionOpening()}>
-                ${this.host._t('opening.rebind_partition')}
+                ${this.host._t(d.missingWall ? 'opening.rebind_wall' : 'opening.rebind_partition')}
               </button>`
             : nothing}
           <div class="dialog-action-group dialog-action-commit">
             <button class="btn ghost" data-hp="dialog-cancel" @click=${() => this._closeOpeningDialog()}>${this.host._t('btn.cancel')}</button>
             <button class="btn on" data-hp="dialog-confirm"
-              ?disabled=${stale || openingLeafDraftInvalid(d) || !leafEdit && (openingWidthDraftInvalid(d)
+              ?disabled=${stale || d.missingWall || openingLeafDraftInvalid(d) || !leafEdit && (openingWidthDraftInvalid(d)
                 || d.lengthTouched && !(d.lengthCm >= 20 && d.lengthCm <= 600)
                 || verticalFields.some(field => openingHeightDraftInvalid(d,field,this.host._imperial)))}
               @click=${() => this._saveOpening()}>
@@ -13398,6 +13437,16 @@ public _renderMergeDialog(): TemplateResult {
           <label>${this.host._t('merge.keep')}</label>
           ${opt(d.aId, 'a')}
           ${opt(d.bId, 'b')}
+          ${d.removedOpenings.length ? html`
+            <p>${this.host._t('merge.remove_openings')}</p>
+            <ul>
+              ${d.removedOpenings.map(opening => html`<li>${this.host._t(
+                'confirm.delete_partition_openings_item', {
+                  type: this.host._t(`opening.${opening.type}` as I18nKey),
+                  length: formatLength(renderLengthToCm(opening.length * NORM_W), this.host._imperial),
+                },
+              )}</li>`)}
+            </ul>` : nothing}
         </div>
         <div class="row" slot="footer">
           <span class="spacer"></span>

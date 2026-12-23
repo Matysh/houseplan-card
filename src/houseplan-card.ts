@@ -433,7 +433,7 @@ import { currentOpeningContext, openingInfoEligible, openingBindingsEqual, openi
 import { WarmMarkerRestore } from './warm-marker-restore';
 import { kioskPlacementKey, nonCarouselKiosk, saveKioskViewport, takeKioskViewport, type KioskViewport } from './kiosk-viewport-recovery';
 import type {
-  DeviceDragState, OpeningPlacementCandidate, OpMeasure, RenderOpening,
+  DeviceDragState, OpeningPlacementCandidate, OpMeasure, RenderOpening, RoomMergeDialog,
 } from './interaction-types';
 import { wallThickHoverHalfUnits } from './grid-scale';
 import {backdropPaintBox} from './backdrop-paint';
@@ -3534,7 +3534,7 @@ export class HouseplanCard extends LitElement {
   private _opDrag: import('./interaction-types').OpeningDragState | null = null;
   // live ruler badges + the "centered on the wall" tick while an opening is dragged
   private _opMeasure: OpMeasure | null = null;
-  private _mergeDialog: { aId: string; bId: string; poly: number[][]; pick: 'a' | 'b' } | null = null;
+  private _mergeDialog: RoomMergeDialog | null = null;
   private _splitSel: { roomId: string; pts: number[][] } | null = null; // room being cut + the cut path so far
   // a split is applied only when the new room's dialog is confirmed — cancel leaves the room intact
   private _pendingSplit: { roomId: string; mainPoly: number[][]; newPoly: number[][] } | null = null;
@@ -12022,6 +12022,9 @@ export class HouseplanCard extends LitElement {
       };
       // Contour-wall hosts are identity metadata; their materialised x/y/angle
       // stay the legacy render input until the Stage 4 graph renderer.
+      if (sp?.plan_graph && !o.host) {
+        return this._mode === 'plan' ? [{ ...fallback, orphanReason: 'missing-wall' }] : [];
+      }
       if (!o.host || o.host.kind === 'wall') return [fallback];
       const resolution = resolvePartitionOpeningCompat(
         o, space.partitions, NORM_W, RENDER_UNITS_PER_CM,
@@ -13107,7 +13110,7 @@ export class HouseplanCard extends LitElement {
     if ((!viewEndpoint && this._markup && !this._modeTransitionBusy) || (!hasTunnels && !visibleUnderMasonry))
       return new Map();
     const openCuts = this._openCuts();
-    const geometryInputs = this._openingsR.map(opening => ({
+    const geometryInputs = this._openingsR.filter(opening => !opening.orphanReason).map(opening => ({
       x: opening.rx, y: opening.ry, angle: opening.angle, length: opening.rlen,
     }));
     const geometryFingerprint = geometryInputs.map(o => `${o.x},${o.y},${o.angle},${o.length}`).join(';');
@@ -17585,7 +17588,7 @@ export class HouseplanCard extends LitElement {
     return svg`<g class="openinglayer">${keyed(space.id, repeat(items, (o) => o.id, (o) => {
       if (o.orphanReason) return svg`<g class="opening orphan" data-hp="opening-orphan"
         data-id=${o.id} role="button" tabindex="0"
-        aria-label=${this._t('opening.partition_orphan')}
+        aria-label=${this._t(o.orphanReason === 'missing-wall' ? 'opening.wall_orphan' : 'opening.partition_orphan')}
         transform="translate(${o.rx} ${o.ry})"
         @click=${(event: MouseEvent) => { event.stopPropagation();
           const properties = this._editorRuntime?.properties;

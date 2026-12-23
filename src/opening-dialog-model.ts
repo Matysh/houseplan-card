@@ -43,6 +43,7 @@ export interface OpeningDialogDraft {
   flipH: boolean;
   flipV: boolean;
   host?: OpeningHost;
+  missingWall?: boolean;
   x: number; y: number; angle: number;
   openingFeatures?: OpeningFeatures;
   featuresTouched?: boolean;

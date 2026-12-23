@@ -25,7 +25,8 @@ export type GraphEditIntent =
   | { kind: 'faces'; rooms: readonly string[]; removeRooms?: readonly string[];
       consumedPartitionIds?: readonly string[]; sourceEdges?: readonly GraphEdgeRef[] }
   | { kind: 'delete-room'; room: string; keepWalls: boolean }
-  | { kind: 'merge-rooms'; keep: string; drop: string | readonly string[]; sourceEdges?: readonly GraphEdgeRef[] };
+  | { kind: 'merge-rooms'; keep: string; drop: string | readonly string[]; sourceEdges?: readonly GraphEdgeRef[];
+      confirmedOpeningIds?: readonly string[] };
 export interface GraphEditResult<T> { space: T; graph: PlanGraph; mapping: GraphMapping; operations: GraphOperation[];
   resizeWallRecords?: GraphWallRecordProof }
 const clone=<T>(value:T):T=>JSON.parse(JSON.stringify(value));
@@ -1170,6 +1171,18 @@ function commitGraphEditStep<T extends Record<string,any>>(beforeNormalizedSpace
   const metadata=new Map<string,any>((before.rooms||[]).map((r:any)=>[r.id,r]));
   for(const room of draft.rooms||[])metadata.set(room.id,{...(metadata.get(room.id)||{}),...room});
   draft.rooms=[...metadata.values()];
+  if (intent.kind === 'merge-rooms') {
+    // Removed divider hosts belong to the same edit; pre-existing hostless records remain repairable.
+    const removed = (draft.openings || []).filter((opening: { id: string }) => mapping.hosts[opening.id] === null);
+    const confirmed = intent.confirmedOpeningIds;
+    if (confirmed && (confirmed.length !== removed.length
+        || removed.some((opening: { id: string }) => !confirmed.includes(opening.id)))) {
+      failure('merge-openings-changed');
+    }
+    if (removed.length) {
+      draft.openings = draft.openings.filter((opening: { id: string }) => mapping.hosts[opening.id] !== null);
+    }
+  }
   for(const opening of draft.openings||[])if(Object.prototype.hasOwnProperty.call(mapping.hosts,opening.id)){
     const host=mapping.hosts[opening.id];if(host)opening.host=clone(host);else delete opening.host;
   }

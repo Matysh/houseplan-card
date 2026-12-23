@@ -779,7 +779,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 ### Merge
 
 - Rooms must share a boundary.
-- Choose which room keeps its identity, name and HA area.
+- Choose which room keeps its identity, name and HA area. The dialog lists any openings that will be removed with the shared wall. A single Undo restores the rooms, wall and openings together.
 - The other room's name, HA area and area-discovered devices are not silently
   copied. Assign the area elsewhere if those devices should reappear.
 - Nested or geometrically incompatible candidates may be refused.
@@ -2460,7 +2460,7 @@ cycle: 30
 
 &emsp;&emsp;Export performs the same checks on a copy without changing the working plan. When repairs are needed, review the report and choose **Download repaired backup**. This downloads the prepared snapshot, not newly read live data. Source files are not rewritten. Unsafe/corrupt archives, invalid types and impossible sizes (zero or negative) are still refused without changing the accepted plan.
 
-&emsp;&emsp;A door, window, gate or open passage that no longer fits its wall or partition is repaired instead of refusing the whole file — it may be the only copy of the plan. An opening next to a free wall is put back onto it (it moves by at most 1/50 of a grid step). Otherwise it stays where it was without a wall: it is drawn in place, cuts no wall, and you can move it onto a wall in the plan editor.
+&emsp;&emsp;A door, window, gate or open passage that no longer fits its wall or partition is repaired instead of refusing the whole file — it may be the only copy of the plan. An opening next to a free wall is put back onto it (it moves by at most 1/50 of a grid step). Otherwise it stays where it was without a wall: the plan editor marks it in place with an exclamation mark. It stays hidden in 2D and 3D View, and you can use **Attach to a wall** to recover it.
 
 &emsp;&emsp;The import preview counts both and lists the openings under **Show openings**; keeping openings off walls needs the confirmation box. Of two overlapping openings the one earlier in the file keeps its wall. House Plan never puts an opening without a wall over another opening on the same wall.
 
