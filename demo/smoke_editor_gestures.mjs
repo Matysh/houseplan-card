@@ -3,6 +3,7 @@
 // Рисование кликается, жесты двигаются — они совместимы; палец с движением
 // панорамирует, два пальца зумируют, отпускание после жеста не рисует точку.
 import { launch, checkAll, finish } from './serve.mjs';
+import { compactSelectionAnchors } from './helpers/compact-selection-witness.mjs';
 const { page, browser } = await launch();
 const out = {};
 
@@ -472,7 +473,8 @@ await compact.page.evaluate(async () => {
   await hp.setTool('backdrop');
   await hp.settled();
 });
-out.compactBackdropKeepsSelectionClear = await checkCompactAnchor('backdrop', '.bdframe .bdbox');
+out.compactBackdropKeepsSelectionClear = await checkCompactAnchor('backdrop', '.bdframe');
+Object.assign(out, await compactSelectionAnchors(compact.page));
 await compact.browser.close();
 
 await finish(browser, checkAll(out));

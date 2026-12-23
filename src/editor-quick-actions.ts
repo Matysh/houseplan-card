@@ -95,8 +95,10 @@ export function compactSelection(rt: HouseplanEditorRuntime): EditorSecondaryMod
       kind === 'column' || kind === 'partition' ? '.physical-hit.selected' :
       kind === 'contour' ? '.hp-prop-wall-band' :
       kind === 'group' ? '.hp-prop-group-selection' :
-      kind === 'backdrop' ? '.bdframe .bdbox' :
-      kind === 'led' ? '.led-selected' :
+      kind === 'backdrop' ? '.bdframe' :
+      kind === 'led' ? (h._mode === 'plan' && led?.sel
+        ? `.led-passive [data-led-strip="${CSS.escape(led.sel)}"] .led-core`
+        : '.led-selected') :
       kind === 'roof' && h._roofWindows.selected ? `[data-hp="roof-window"][data-id="${CSS.escape(h._roofWindows.selected.id)}"] [data-hp="roof-aperture"]` :
       roomId && kind === 'room-resize' ? `[data-hp="room-resize"][data-room="${CSS.escape(roomId)}"]:not(.disabled)` :
       roomId && (kind === 'room' || kind === 'room-label')
