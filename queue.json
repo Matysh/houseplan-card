@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52551,
+  "revision": 52552,
   "nextTicket": 1214,
   "nextFence": 1214,
   "tasks": {
@@ -2439,7 +2439,18 @@
       "reviewEntry": 1,
       "automationError": "automation-error",
       "automationSince": 1798043762688,
-      "automationDetail": "Resolve docs/CHANGELOG.md against published v2.2.0-beta.7 before returning the release"
+      "automationDetail": "Resolve docs/CHANGELOG.md against published v2.2.0-beta.7 before returning the release",
+      "reason": "automation-timeout:automation-error",
+      "notice": {
+        "key": "1:automation-timeout:automation-error",
+        "reason": "automation-timeout:automation-error",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1798045617685,
+        "entry": 1,
+        "detail": "Resolve docs/CHANGELOG.md against published v2.2.0-beta.7 before returning the release",
+        "eventId": "release-return-finish:4ab58292-9e0b-4320-88f9-27c14652d3c5:finish:29:automation-pending:return:1958"
+      }
     }
   },
   "ownerDecisions": {},
@@ -3388,17 +3399,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1958,
-    "worker": "github-coordinator",
-    "token": "1213:github:51383237076:1:tick:1:admit",
-    "fence": 1213,
-    "materialSha": "71ba6f7d99d2e5e276d208e432c29888a6688920",
-    "expectedBase": null,
-    "phase": "sync",
-    "admittedAt": 1798043734833,
-    "expiresAt": 1798045914548
-  },
+  "active": null,
   "events": {
     "release-return-finish:4ab58292-9e0b-4320-88f9-27c14652d3c5:finish:1:automation-pending": {
       "digest": "d373b0023387de544ab802754c4be404ef35725cefbec3ddad2a774b3238877b",
@@ -3540,6 +3541,10 @@
       "digest": "44de5c656b68759e8dfefd7ef477985d258d4edd1359cf451035f9a19dfe0169",
       "issue": 1958
     },
+    "release-return-finish:4ab58292-9e0b-4320-88f9-27c14652d3c5:finish:29:automation-pending": {
+      "digest": "ee6eb994a718ba0b6fdd9b5557ea54284b28871e60fc705e69d43669ca1f1811",
+      "issue": 1958
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3608,6 +3613,26 @@
         "track": "show",
         "layer": "product",
         "materialSha": "401d2e12da31bcbaa6eace35efbf8d5a260e40fd"
+      }
+    },
+    "release-return-finish:4ab58292-9e0b-4320-88f9-27c14652d3c5:finish:29:automation-pending:return:1958": {
+      "digest": "ee6eb994a718ba0b6fdd9b5557ea54284b28871e60fc705e69d43669ca1f1811",
+      "issue": 1958,
+      "message": {
+        "kind": "return",
+        "issue": 1958,
+        "at": 1798045617685,
+        "entry": 1,
+        "notice": {
+          "key": "1:automation-timeout:automation-error",
+          "reason": "automation-timeout:automation-error",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1798045617685,
+          "entry": 1,
+          "detail": "Resolve docs/CHANGELOG.md against published v2.2.0-beta.7 before returning the release",
+          "eventId": "release-return-finish:4ab58292-9e0b-4320-88f9-27c14652d3c5:finish:29:automation-pending:return:1958"
+        }
       }
     }
   },
