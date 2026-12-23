@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2898,
+  "revision": 2899,
   "active": "beta220b8-20261224",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -856456,7 +856456,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.2.0-beta.8",
@@ -871174,7 +871174,8 @@
           "en": "## v2.2.0-beta.8 — 2026-12-24\n\n- Keep devices and openings aligned with the plan when opening Houseplan on an iPhone in landscape. [#1964](https://github.com/Matysh/houseplan-card/issues/1964)\n- Move the compact selection actions away from the selected object on narrow screens. [#1963](https://github.com/Matysh/houseplan-card/issues/1963)\n- Keep the compact header actions menu open when Home Assistant sends an unrelated update right after the panel narrows. [#1957](https://github.com/Matysh/houseplan-card/issues/1957)\n- Keep the whole plan fitted at 100% when switching between 2D and 3D, instead of storing a scale nobody chose. [#1956](https://github.com/Matysh/houseplan-card/issues/1956)\n- Keep the selection in the background editor when the plan is panned or zoomed by empty space. A click or tap there still clears it. [#1955](https://github.com/Matysh/houseplan-card/issues/1955)\n- Pinch the plan in mobile editors without saving a move or resize when a finger starts on an object. [#1962](https://github.com/Matysh/houseplan-card/issues/1962)\n- Keep the camera from unexpectedly zooming in when returning to an editor after the floor geometry changed. [#1961](https://github.com/Matysh/houseplan-card/issues/1961)\n- Check zoom, pan and rotation with Home Assistant E2E tests in View, kiosk, 3D and in the middle of an edit with every editor tool, and that the whole plan is on the screen after opening, changing floors and turning the screen. [#1953](https://github.com/Matysh/houseplan-card/issues/1953)"
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.2.0-beta.8"
     }
   },
   "published": {
@@ -879343,7 +879344,8 @@
     "ship-review:result:ae41e004-f161-4197-9a1c-5e0b2f5e51c3": "25c95b69b1c2eb57e59d163be1b4a25c925612d4f10b5aec730c18a1a548af38",
     "beta220b8-20261224:publish:runner-report": "005f52e31f2ddbdaaccb1dca528c2d1856c2e1d725484e7fbfed4d9ae976dcac",
     "beta220b8-20261224:publish:metrics": "dfe3a2c52786fc98f9dc11cfdebb76b14b852a4adf31ff96f45ada7736a0b7db",
-    "beta220b8-20261224:publish:prepared:af722c85-dba0-4904-a6ca-48b4ea7a9c70": "cc04cb5eccf9f8810c630fb7fc628d526e56044a1d31c72e92c0228ba38d63d2"
+    "beta220b8-20261224:publish:prepared:af722c85-dba0-4904-a6ca-48b4ea7a9c70": "cc04cb5eccf9f8810c630fb7fc628d526e56044a1d31c72e92c0228ba38d63d2",
+    "beta220b8-20261224:publish:started:2898": "00269d13f88d923a2143785971392b3ba488332f82fbd0c40d662ba6f6c5a92d"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
