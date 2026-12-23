@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52060,
+  "revision": 52061,
   "nextTicket": 1190,
   "nextFence": 1188,
   "tasks": {
@@ -2451,131 +2451,25 @@
     },
     "1935": {
       "issue": 1935,
+      "branch": "codex/1935-save-heights-and-invalidation",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1935-save-heights-and-invalidation",
-      "materialSha": "1c3e129458067e8e3e9e7f34d1019b4661eacd0b",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1187,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798024348512,
-      "reviewEntry": 1,
-      "patchId": "e25963cd6300529076b49a03e92a4e151191e845",
-      "changedFiles": [
-        "demo/smoke_scene_heights.mjs",
-        "demo/smoke_selective_invalidation.mjs"
-      ],
-      "s6": {
-        "id": "20261223T111950957-d8c00b7e",
-        "name": "Тесты для задачи #1935 (перед ревью)",
-        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T111950957-d8c00b7e/report.json",
-        "materialSha": "1c3e129458067e8e3e9e7f34d1019b4661eacd0b",
-        "status": "passed",
-        "finishedAt": "2026-12-23T11:21:39.170Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "64b651f6b12b8693cecc78772652ef33ca850879",
+      "mergedSha": "1c3e129458067e8e3e9e7f34d1019b4661eacd0b",
+      "mergedAt": 1798025124741,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1935:1:e25963cd6300529076b49a03e92a4e151191e845:64b651f6b12b8693cecc78772652ef33ca850879",
-      "reviewMaterial": {
-        "materialSha": "1c3e129458067e8e3e9e7f34d1019b4661eacd0b",
-        "expectedBase": "64b651f6b12b8693cecc78772652ef33ca850879",
-        "patchId": "e25963cd6300529076b49a03e92a4e151191e845"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1935:1:e25963cd6300529076b49a03e92a4e151191e845:64b651f6b12b8693cecc78772652ef33ca850879",
-        "eventId": "github:51319729330:1:tick:0:review-retry",
-        "at": 1798024938560,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1935,
-        "requestId": "review:1935:1:e25963cd6300529076b49a03e92a4e151191e845:64b651f6b12b8693cecc78772652ef33ca850879",
-        "kind": "code",
-        "base": "64b651f6b12b8693cecc78772652ef33ca850879",
-        "materialSha": "1c3e129458067e8e3e9e7f34d1019b4661eacd0b",
-        "patchId": "e25963cd6300529076b49a03e92a4e151191e845",
-        "workflowRunId": 51319799958,
-        "workflowRunAttempt": 1,
-        "materialDigest": "11e96f436d6b16c9c223e61ee8bdec3e4e19a34a9d1eb1aec868577566bed195",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Изменение затрагивает только два smoke-теста и соответствует ТЗ #1935. Раньше тесты ждали, что Enter сохраняет значение. В #1924 сохранение стало явным: Enter в поле ввода теперь только снимает с него фокус. Тесты подстроены под это поведение: после Enter добавлено нажатие кнопки `properties-save`. Все прежние проверки остались на месте: точное сохранение и сброс высот, отсутствие лишней инвалидации, барьер при отложенном отказе записи и безопасный повтор после него. Код продукта и визуальные эталоны не менялись. Блокеров нет.",
-          "understanding": "Проблема. После #1924 нажатие Enter в поле панели свойств не вызывает `controller.finish()`. Обработчик в `src/editors/properties/surface.ts:254` делает для input только `preventDefault()` и `blur()`. Сохраняют кнопка Save (`surface.ts:291-294`) и сочетания Ctrl/Meta+Enter (`surface.ts:250-251`). Тесты `smoke_scene_heights` и `smoke_selective_invalidation` после Enter ждали, когда исчезнет черновик (`!properties.fields.draft`). Черновик не исчезал, и тесты устаревали либо зависали. В `smoke_selective_invalidation` отказ записи к тому же не запускался вовсе.\n\nЧто сделано. Сразу после каждого `press('Enter')` добавлен `click()` по `[data-action=\"properties-save\"]` внутри панели свойств. Таких мест три в `smoke_scene_heights`: высота подвеса ТВ, установка высоты стены и её сброс. И два в `smoke_selective_invalidation`: успешная правка размера и правка, которая получит отказ, пока запись удерживается.\n\nКакие пути разобраны. `PropertiesController.finish()` (`controller.ts:205-255`) убирает черновик (`invalidate()`) только после успешного `port.commit`. При отказе черновик остаётся, у него сбрасывается `pending` и выставляется ошибка. Поэтому ожидание `!draft` после Save — настоящий признак записанного значения. Во втором сценарии `__release1093` появляется только после того, как `commit` реально начался. Кнопка Save неактивна при `!controller.draft`. Черновик создаётся уже на `fill`, а Playwright перед `click` всё равно дожидается, пока элемент станет активным, так что гонки между созданием черновика и нажатием нет. Последующий `size.press('Escape')` (`smoke_selective_invalidation.mjs:204`) отменяет черновик, оставшийся после отказа: `cancel()` работает при `draft && !pending`. Значит, сценарий с повторным копированием после отказа тоже согласован с новой моделью.",
-          "analysis": [
-            {
-              "topic": "Соответствие новой модели явного сохранения",
-              "assessment": "Тесты повторяют то, что делает пользователь: ввод, Enter (выход из поля) и Save. Enter оставлен намеренно: он снимает фокус и проверяет, что выход из поля не теряет черновик. Без него тест тоже работал бы, но так он ближе к реальному вводу. Ожидание после Save не изменилось, и оно по-прежнему означает завершённую запись, а не появление «оптимистичного» значения в интерфейсе.",
-              "evidence": "`surface.ts:250-254` (Enter → blur, Ctrl/Meta+Enter → finish); `surface.ts:291-294` (Save → `controller.finish()`); `controller.ts:231-249` (черновик удаляется только после `result.ok`)."
-            },
-            {
-              "topic": "Отказ записи, барьер и повтор в smoke_selective_invalidation",
-              "assessment": "Без Save правка размера до 120 не доходила до `commit`, поэтому ожидание `__release1093` не дожидалось записи и проверка барьера теряла смысл. Теперь отказ действительно запускается и удерживается. Копирование уходит в `refused-or-unknown`, парный запрос не отправляется, старый маркер остаётся без изменений. После отказа черновик с ошибкой сохраняется, `Escape` его отменяет, и следующее копирование проходит. Утверждения теста не ослаблены.",
-              "evidence": "`demo/smoke_selective_invalidation.mjs:191-209`; `controller.ts:212-218` (при отказе `pending=false`, черновик остаётся); `controller.ts:197-201` (`cancel`)."
-            },
-            {
-              "topic": "Высоты в smoke_scene_heights",
-              "assessment": "Проверки высоты подвеса (`expectMountedElevation(37.5)`), сохранения `height_cm` для каждого вида стены, повторного открытия со значением и сброса к baseline остались без изменений. Изменились только способ подтверждения и локатор, ограниченный панелью свойств, чтобы не попасть в чужую кнопку.",
-              "evidence": "`demo/smoke_scene_heights.mjs:443-490`."
-            },
-            {
-              "topic": "Объём изменения",
-              "assessment": "Минимальное точечное изменение, без лишней сложности. Такой же шаблон уже используется в соседних тестах (`smoke_plan_host.mjs:108`, `smoke_properties_draft_pan.mjs:114`), так что приём единообразен.",
-              "evidence": "diff: 5 добавленных строк в двух файлах `demo/`."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сам я сборку и тесты не запускал. Использованы результаты S6: квитанция `20261223T111950957-d8c00b7e` («Тесты для задачи #1935 (перед ревью)», статус passed, материал `1c3e1294`) и слова исполнителя о том, что оба скрипта локально завершились с exit 0. Какие именно тесты входят в эту квитанцию, по снимку не видно. Исходники изучены по pinned-материалу: обработка клавиш и кнопок в `surface.ts`, жизненный цикл черновика в `controller.ts` и затронутые участки обоих тестов. Остальные smoke-тесты, которые тоже могли устареть после #1924, в рамках этой задачи не проверялись."
-        },
-        "usage": {
-          "input_tokens": 16,
-          "cache_creation_input_tokens": 26267,
-          "cache_read_input_tokens": 133151,
-          "output_tokens": 5282,
-          "output_tokens_details": {
-            "thinking_tokens": 1583
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 26267,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИзменение затрагивает только два smoke-теста и соответствует ТЗ #1935. Раньше тесты ждали, что Enter сохраняет значение. В #1924 сохранение стало явным: Enter в поле ввода теперь только снимает с него фокус. Тесты подстроены под это поведение: после Enter добавлено нажатие кнопки `properties-save`. Все прежние проверки остались на месте: точное сохранение и сброс высот, отсутствие лишней инвалидации, барьер при отложенном отказе записи и безопасный повтор после него. Код продукта и визуальные эталоны не менялись. Блокеров нет.\n\n## Понимание решения\n\nПроблема. После #1924 нажатие Enter в поле панели свойств не вызывает `controller.finish()`. Обработчик в `src/editors/properties/surface.ts:254` делает для input только `preventDefault()` и `blur()`. Сохраняют кнопка Save (`surface.ts:291-294`) и сочетания Ctrl/Meta+Enter (`surface.ts:250-251`). Тесты `smoke_scene_heights` и `smoke_selective_invalidation` после Enter ждали, когда исчезнет черновик (`!properties.fields.draft`). Черновик не исчезал, и тесты устаревали либо зависали. В `smoke_selective_invalidation` отказ записи к тому же не запускался вовсе.\n\nЧто сделано. Сразу после каждого `press('Enter')` добавлен `click()` по `[data-action=\"properties-save\"]` внутри панели свойств. Таких мест три в `smoke_scene_heights`: высота подвеса ТВ, установка высоты стены и её сброс. И два в `smoke_selective_invalidation`: успешная правка размера и правка, которая получит отказ, пока запись удерживается.\n\nКакие пути разобраны. `PropertiesController.finish()` (`controller.ts:205-255`) убирает черновик (`invalidate()`) только после успешного `port.commit`. При отказе черновик остаётся, у него сбрасывается `pending` и выставляется ошибка. Поэтому ожидание `!draft` после Save — настоящий признак записанного значения. Во втором сценарии `__release1093` появляется только после того, как `commit` реально начался. Кнопка Save неактивна при `!controller.draft`. Черновик создаётся уже на `fill`, а Playwright перед `click` всё равно дожидается, пока элемент станет активным, так что гонки между созданием черновика и нажатием нет. Последующий `size.press('Escape')` (`smoke_selective_invalidation.mjs:204`) отменяет черновик, оставшийся после отказа: `cancel()` работает при `draft && !pending`. Значит, сценарий с повторным копированием после отказа тоже согласован с новой моделью.\n\n## Разбор решения\n\n### Соответствие новой модели явного сохранения\n\nТесты повторяют то, что делает пользователь: ввод, Enter (выход из поля) и Save. Enter оставлен намеренно: он снимает фокус и проверяет, что выход из поля не теряет черновик. Без него тест тоже работал бы, но так он ближе к реальному вводу. Ожидание после Save не изменилось, и оно по-прежнему означает завершённую запись, а не появление «оптимистичного» значения в интерфейсе.\n\nОснование: `surface.ts:250-254` (Enter → blur, Ctrl/Meta+Enter → finish); `surface.ts:291-294` (Save → `controller.finish()`); `controller.ts:231-249` (черновик удаляется только после `result.ok`).\n\n### Отказ записи, барьер и повтор в smoke_selective_invalidation\n\nБез Save правка размера до 120 не доходила до `commit`, поэтому ожидание `__release1093` не дожидалось записи и проверка барьера теряла смысл. Теперь отказ действительно запускается и удерживается. Копирование уходит в `refused-or-unknown`, парный запрос не отправляется, старый маркер остаётся без изменений. После отказа черновик с ошибкой сохраняется, `Escape` его отменяет, и следующее копирование проходит. Утверждения теста не ослаблены.\n\nОснование: `demo/smoke_selective_invalidation.mjs:191-209`; `controller.ts:212-218` (при отказе `pending=false`, черновик остаётся); `controller.ts:197-201` (`cancel`).\n\n### Высоты в smoke_scene_heights\n\nПроверки высоты подвеса (`expectMountedElevation(37.5)`), сохранения `height_cm` для каждого вида стены, повторного открытия со значением и сброса к baseline остались без изменений. Изменились только способ подтверждения и локатор, ограниченный панелью свойств, чтобы не попасть в чужую кнопку.\n\nОснование: `demo/smoke_scene_heights.mjs:443-490`.\n\n### Объём изменения\n\nМинимальное точечное изменение, без лишней сложности. Такой же шаблон уже используется в соседних тестах (`smoke_plan_host.mjs:108`, `smoke_properties_draft_pan.mjs:114`), так что приём единообразен.\n\nОснование: diff: 5 добавленных строк в двух файлах `demo/`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСам я сборку и тесты не запускал. Использованы результаты S6: квитанция `20261223T111950957-d8c00b7e` («Тесты для задачи #1935 (перед ревью)», статус passed, материал `1c3e1294`) и слова исполнителя о том, что оба скрипта локально завершились с exit 0. Какие именно тесты входят в эту квитанцию, по снимку не видно. Исходники изучены по pinned-материалу: обработка клавиш и кнопок в `surface.ts`, жизненный цикл черновика в `controller.ts` и затронутые участки обоих тестов. Остальные smoke-тесты, которые тоже могли устареть после #1924, в рамках этой задачи не проверялись.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 64b651f6b12b8693cecc78772652ef33ca850879 → 1c3e129458067e8e3e9e7f34d1019b4661eacd0b\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1935, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nЛокально, штатный Chromium: `node demo/smoke_scene_heights.mjs` и `node demo/smoke_selective_invalidation.mjs` — оба exit 0. В diff только нажатия явной команды Save. Сохранены проверки истории, отката, кэшей и старого значения; код продукта и эталоны не менялись.\n```\n\n</details>\n",
-        "createdAt": "2026-12-23T11:24:46.907Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1935,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1935",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "Локально, штатный Chromium: `node demo/smoke_scene_heights.mjs` и `node demo/smoke_selective_invalidation.mjs` — оба exit 0. В diff только нажатия явной команды Save. Сохранены проверки истории, отката, кэшей и старого значения; код продукта и эталоны не менялись."
-        },
-        "artifactId": 17656783820,
-        "runId": 51319799958,
-        "runAttempt": 1,
-        "completedAt": "2026-12-23T11:24:50Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51319799958",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "64b651f6b12b8693cecc78772652ef33ca850879"
+      "devBuild": {
+        "status": "pending"
       }
     },
     "1936": {
@@ -3556,19 +3450,7 @@
     1930,
     1936
   ],
-  "active": {
-    "issue": 1935,
-    "worker": "github-coordinator",
-    "token": "1187:github:51319183803:1:tick:2:admit",
-    "fence": 1187,
-    "materialSha": "1c3e129458067e8e3e9e7f34d1019b4661eacd0b",
-    "expectedBase": "64b651f6b12b8693cecc78772652ef33ca850879",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798024770762,
-    "expiresAt": 1798028721628,
-    "patchId": "e25963cd6300529076b49a03e92a4e151191e845",
-    "reviewRequest": "review:1935:1:e25963cd6300529076b49a03e92a4e151191e845:64b651f6b12b8693cecc78772652ef33ca850879"
-  },
+  "active": null,
   "events": {
     "finish:4e9e1fa9-35d5-48da-b18e-1c3075acc3a0:finish:1:synchronized": {
       "digest": "2e3d0c829ad34d3a7ca8799d432cbf0105af86058ebde42d0ac2b92a83b67622",
@@ -3585,66 +3467,6 @@
     "github:51317306842:1:completions:notice:1f9386a6196fe1732c9b04c183aad88805c57534f1ccb1d47940ede5c64f7b27": {
       "digest": "0665e7a51e71d464fbf9c0679fd7bf048c930833b07a0e9994198a757dd72653",
       "issue": 1930
-    },
-    "finish:6f6b30d8-8269-4750-9e36-132e2a5220ea:finish:1:synchronized": {
-      "digest": "2e450d9c694c56685568fea068179a06b19b91702fee6742c3b4257c2e2aa32d",
-      "issue": 1935
-    },
-    "github:51319183803:1:completions:message:84c30da4de1e6a9891a5313550cb00d69baddc4392c6ed2459c7f9141be00a12": {
-      "digest": "2d64e8aafccf7d3563bc5d1041f1f0312d2f1e789a6a106c51a3e8ea39f44f1f",
-      "issue": 1935
-    },
-    "github:51319183803:1:completions:message:81bc658b75851c0e223580e19f562e65333a420f1962d1511635990cb2fa0be8": {
-      "digest": "03c8ca4f012645656e3566479de04fcca3f7590fb1591e34d9df394629bd1c3d",
-      "issue": 1935
-    },
-    "finish:fe4fcb42-ec1f-4103-af44-e53d14801fbf": {
-      "digest": "d64c13c14692cee6181ad52006eeb69b1d69e9666f33cf1aeda8572757651b2e",
-      "issue": 1935
-    },
-    "finish:b608233e-63f4-4b0a-95cc-fb44bc206ea8": {
-      "digest": "df4ecda259843cfe818fb1f6602db26cf735952ecbd4dfb548e172eddb405767",
-      "issue": 1935
-    },
-    "finish:6f6b30d8-8269-4750-9e36-132e2a5220ea:finish:2:s6-label": {
-      "digest": "568b40f023890772aefbe6899cbc1e2abf7914a0e5ca9275f571696878bbac14",
-      "issue": 1935
-    },
-    "finish:6f6b30d8-8269-4750-9e36-132e2a5220ea:finish:3:review-requested": {
-      "digest": "70c0206726dd7c574273f795b3730e8d92c0c0e150b19eb359465a3c935c2e40",
-      "issue": 1935
-    },
-    "github:51319729330:1:tick:0:review-retry": {
-      "digest": "1f6a27563d958933cdfe69124b95652b71fa1269e678bf40f2cc727537f4b85c",
-      "issue": 1935
-    },
-    "github:51319729330:1:completions:message:160e0addecc31233ac51116ca99dbcefd600d4b37051a5d6a777099d8f531e57": {
-      "digest": "cb8cf664793427d2958fbd3b5526faba00558c60c5406395411f2011d7cabb4a",
-      "issue": 1935
-    },
-    "dev-build:51319183803:1:webhook": {
-      "digest": "bd7144c2451fa950c42fb629571caf9a9475bff02b01b812eddb21a9915d5bee",
-      "issue": 1935
-    },
-    "dev-build:51319183803:1:webhook:fc1e934b-d3f8-4251-84b1-dbaa37c6dbbf:delivered": {
-      "digest": "48b555105a98dd6dab206d202cea1d4389102314909cbd58f8487023f8eb7308",
-      "issue": 1935
-    },
-    "github:51319909451:1:completions:message:1b109d7e7c87b043aaf9cf24c8bf6e8ab4a1a31a50a996893ae5e834f8b2aa2c": {
-      "digest": "fc904e3d8c1ebf474172a78cfc378bf398be578f1d8cd5a3281f8bd0be77db23",
-      "issue": 1935
-    },
-    "github:51319909451:1:completions:message:34c1368c9831b345fb017cdbebc9de5932685407766ecedf102e31a98724f5a3": {
-      "digest": "c024e07eafd4bb9495837670b5c2a628e73114027a28de84d2000b5235af35a1",
-      "issue": 1935
-    },
-    "github:51320324191:1:tick:0:review-presentation": {
-      "digest": "db8dec2e46d739aa3891bb6b45f675ac043bd3ed4a9c9f4bcfdc5a83e526c5eb",
-      "issue": 1935
-    },
-    "github:51320324191:1:tick:0:review-complete": {
-      "digest": "eaa954140155e31d67050216918efef0077d88431a9c6c348ee44c9590fc6682",
-      "issue": 1935
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -3725,20 +3547,6 @@
         "delivered": true
       }
     },
-    "finish:6f6b30d8-8269-4750-9e36-132e2a5220ea": {
-      "digest": "2601462c53220cb1fbedc6b93f15fcfc911846bb643279df0dc6681b8b1e832f",
-      "issue": 1935,
-      "message": {
-        "kind": "queued",
-        "issue": 1935,
-        "at": 1798024348512,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "aa6a865200f71443d519a33298885eec98ac596f",
-        "delivered": true
-      }
-    },
     "finish:4e9e1fa9-35d5-48da-b18e-1c3075acc3a0:expanded-ready": {
       "digest": "ab88964b9cb01310452f76234d93a0f478992e43132b473731014c487898e558",
       "issue": 1930,
@@ -3750,52 +3558,6 @@
         "track": "show",
         "layer": "product",
         "materialSha": "5cd442543c7544085c27889721ddc3f257b17142",
-        "delivered": true
-      }
-    },
-    "github:51319183803:1:tick:2:admit": {
-      "digest": "e6427487d5d9ae83bec0d1b570c3be40ad250d06c1287874481eec2fbbb525c1",
-      "issue": 1935,
-      "message": {
-        "kind": "admitted",
-        "issue": 1935,
-        "at": 1798024770762,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "aa6a865200f71443d519a33298885eec98ac596f",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:6f6b30d8-8269-4750-9e36-132e2a5220ea:finish:2:s6-complete": {
-      "digest": "5ebb6b8bda3b2979fbd4b186ee54ad069d04fed07715e7869ba66a47fa7f0a87",
-      "issue": 1935,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1935,
-        "at": 1798024900255,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "1c3e129458067e8e3e9e7f34d1019b4661eacd0b",
-        "phase": "review",
-        "evidence": {
-          "id": "20261223T111950957-d8c00b7e",
-          "name": "Тесты для задачи #1935 (перед ревью)",
-          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T111950957-d8c00b7e/report.json",
-          "materialSha": "1c3e129458067e8e3e9e7f34d1019b4661eacd0b",
-          "status": "passed",
-          "finishedAt": "2026-12-23T11:21:39.170Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "Локально, штатный Chromium: `node demo/smoke_scene_heights.mjs` и `node demo/smoke_selective_invalidation.mjs` — оба exit 0. В diff только нажатия явной команды Save. Сохранены проверки истории, отката, кэшей и старого значения; код продукта и эталоны не менялись.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     },
