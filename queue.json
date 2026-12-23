@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51897,
+  "revision": 51898,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -317,42 +317,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "a2ab12d74261ff9b337332ff4e872483c668eb86"
-      }
-    },
-    "1270": {
-      "issue": 1270,
-      "branch": "fix/1270-weather-smoke-readiness",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "0b2f502bb9570bf9b3c68c29beb0d323ce4f4a72",
-      "mergedSha": "bdb7c83edfea4c3c963b31dba21dc36752f5414a",
-      "mergedAt": 1793779936129,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "classificationAt": "a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "bdb7c83edfea4c3c963b31dba21dc36752f5414a"
       }
     },
     "1271": {
