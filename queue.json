@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52176,
+  "revision": 52177,
   "nextTicket": 1195,
   "nextFence": 1194,
   "tasks": {
@@ -3577,6 +3577,10 @@
       "digest": "1fc94e179ca117bae84ecbd4f36a49c8ee94d86d319e8d14636607872916c2f4",
       "issue": 1930
     },
+    "finish:0ca026e7-d187-4fbc-bd26-c27fdd9c3c86:finish:3:s6-label": {
+      "digest": "cd5d5cfeebc72095bd2b0983f9e65809dd4bfff285c738d02c514b1f2dfe5e47",
+      "issue": 1930
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3817,7 +3821,8 @@
         "resubmission": true,
         "reviewChanges": "Только тесты и один тестовый helper; код продукта и эталоны не менялись. Вместо сохранения на Enter или смене поля используются Save / Ctrl+Enter. Добавлены проверки отсутствия записи до Save. Проверки свойств и диалогов используют видимые пункты меню, выбора и контекстных действий. Вариант после отменённого drag по-прежнему проверяет первый Enter, позиций, истории и защиты от запоздалого события. Первые кадры стилей проверяются на тех же поверхностях, включая поповер толщины и диагностику пылесоса; грязный радарный черновик явно отменяется.\n\nАдресные локальные прогоны — OK:\n\n- `smoke_approved_ui_1207`, `smoke_decor`, `smoke_decor_group_style_cache`, `smoke_decor_line_click`, `smoke_decor_multiselect`, `smoke_decor_order`.\n- `smoke_device_icon_design`, `smoke_device_structure_history`, `smoke_dialog_picker_998` (включая Chromium, WebKit и настоящий MDI), `smoke_editor_guides_lifecycle`, `smoke_editor_styles_lazy`.\n- `smoke_editor_dimensions`, `smoke_furniture_showrooms`, `smoke_geometry_cleanup_842`, `smoke_legacy_coordinates_readonly`, `smoke_marker_write_rollback`, `smoke_opening_light_transparent`.\n\nОтдельный smoke 3D-углов исправлен в #1931. Необъяснённые отказы общего прогона не объявлены исправленными и не входят в этот diff.\n\n### Исправления по предыдущему ревью\n\n[Отчёт ревью](https://github.com/Matysh/houseplan-card/issues/1930#issuecomment-7991104659), материал `3d35779b3754`.\n\n- Барьер после отмены drag → явно проверяем, что drag действительно уже выделил `d_lamp`, снимаем выделение через Escape без нового нажатия указателя, ждём отсутствия выделения в Devices и лишь затем требуем, чтобы первый Enter снова выделил устройство. Поздний физический указатель и отсутствие записи/истории по-прежнему проверяются. `smoke_editor_guides_lifecycle` — OK.\n- Аналогичная предпосылка в дизайне иконок → до Enter устройство `d_light1` не выделено. `smoke_device_icon_design` — OK.\n- Шаг привязки → выбирается 5 см через видимый триггер и вариант публичного header picker, без приватной записи.\n- Поверхность действий → проверяется только текущий компактный лоток и его реальные действия, без альтернативного поиска; эта фикстура узкая, широкая панель проверяется отдельно в `smoke_decor_order` и `smoke_decor_group_style_cache`.\n- Палитра после смены темы → открываем и измеряем только узел текущего рендера. `smoke_decor` — OK, включая все три последних уточнения.",
         "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review"
+        "toStatus": "S7-code-review",
+        "transitionConfirmed": true
       }
     }
   },
