@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52613,
+  "revision": 52614,
   "nextTicket": 1218,
   "nextFence": 1218,
   "tasks": {
@@ -2426,7 +2426,7 @@
       "track": "show",
       "layer": "product",
       "branch": "issue/1956-flat-after-3d",
-      "materialSha": "3a2ccbf56c6a2bdc405b66a354e8b1bc1b76e8cc",
+      "materialSha": "c7374295281db9b14415846733939a0945882677",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1217,
@@ -2434,7 +2434,7 @@
       "status": "S6-in-progress",
       "readyAt": 1798049124800,
       "reviewEntry": 2,
-      "patchId": "297c59de84bbb20d267eabb413a6dabaf24f04b7",
+      "patchId": "971017c1e5a35ba730d95c655f57b88d97ea8bac",
       "changedFiles": [
         "demo/smoke_projection_fit.mjs",
         "docs/CANVAS.md",
@@ -3466,11 +3466,12 @@
     "worker": "github-coordinator",
     "token": "1217:github:51403315269:1:tick:2:admit",
     "fence": 1217,
-    "materialSha": "3a2ccbf56c6a2bdc405b66a354e8b1bc1b76e8cc",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "c7374295281db9b14415846733939a0945882677",
+    "expectedBase": "b4a8fc5f2c4c409f24ff48b8c614f5b1a6545717",
+    "phase": "testing",
     "admittedAt": 1798049496245,
-    "expiresAt": 1798049796245
+    "expiresAt": 1798049807933,
+    "patchId": "971017c1e5a35ba730d95c655f57b88d97ea8bac"
   },
   "events": {
     "finish:cebcc1d2-21b1-4675-a326-9f612223612c:finish:2:synchronized": {
@@ -3551,6 +3552,10 @@
     },
     "github:51399597833:1:completions:metadata:7d01e82e-bd9f-4bb8-b6b1-270dd018f5c0:task-notice:1956::": {
       "digest": "e6268894b2f9c95bdf75e26ac1bf49c8456bafbc84cf994c1668b1395980dc49",
+      "issue": 1956
+    },
+    "finish:e8872e00-8fae-4836-a586-4b0d17272cbc:finish:2:synchronized": {
+      "digest": "be4c7f31c16076604aebc3727827e13e449980696e51a8e0390e7334d903e6d4",
       "issue": 1956
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
