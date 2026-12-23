@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52690,
+  "revision": 52691,
   "nextTicket": 1223,
   "nextFence": 1222,
   "tasks": {
@@ -3586,7 +3586,8 @@
         "entry": 1,
         "track": "ship",
         "layer": "product",
-        "materialSha": "f1d7efd53795293a78b7578be1e6008a118e95a3"
+        "materialSha": "f1d7efd53795293a78b7578be1e6008a118e95a3",
+        "delivered": true
       }
     },
     "github:51410796827:1:tick:2:admit": {
