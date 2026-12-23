@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52496,
+  "revision": 52497,
   "nextTicket": 1213,
   "nextFence": 1212,
   "tasks": {
@@ -2468,6 +2468,13 @@
         "finishedAt": "2026-12-23T16:25:36.044Z",
         "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51380482466",
         "execution": "github"
+      },
+      "reviewRound": 1,
+      "reviewRequest": "review:1953:1:79be55acfe0b77ec23e4bf777b18eb2dbd8f94d2:85d37d5ccab2eb9f6c1aaeeff907b0a3651c9a79",
+      "reviewMaterial": {
+        "materialSha": "401d2e12da31bcbaa6eace35efbf8d5a260e40fd",
+        "expectedBase": "85d37d5ccab2eb9f6c1aaeeff907b0a3651c9a79",
+        "patchId": "79be55acfe0b77ec23e4bf777b18eb2dbd8f94d2"
       }
     }
   },
@@ -3414,6 +3421,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "code:1953:review:1953:1:79be55acfe0b77ec23e4bf777b18eb2dbd8f94d2:85d37d5ccab2eb9f6c1aaeeff907b0a3651c9a79": {
+      "issue": 1953,
+      "kind": "code",
+      "requestId": "review:1953:1:79be55acfe0b77ec23e4bf777b18eb2dbd8f94d2:85d37d5ccab2eb9f6c1aaeeff907b0a3651c9a79",
+      "materialSha": "401d2e12da31bcbaa6eace35efbf8d5a260e40fd",
+      "expectedBase": "85d37d5ccab2eb9f6c1aaeeff907b0a3651c9a79",
+      "patchId": "79be55acfe0b77ec23e4bf777b18eb2dbd8f94d2",
+      "status": "pending",
+      "presentation": {
+        "round": 1,
+        "occurredAt": "2026-12-23T16:26:01.889Z"
+      }
     }
   },
   "waiting": [
@@ -3429,7 +3449,8 @@
     "phase": "review",
     "admittedAt": 1798042889461,
     "expiresAt": 1798046751167,
-    "patchId": "79be55acfe0b77ec23e4bf777b18eb2dbd8f94d2"
+    "patchId": "79be55acfe0b77ec23e4bf777b18eb2dbd8f94d2",
+    "reviewRequest": "review:1953:1:79be55acfe0b77ec23e4bf777b18eb2dbd8f94d2:85d37d5ccab2eb9f6c1aaeeff907b0a3651c9a79"
   },
   "events": {
     "finish:e675820e-1d3d-4a1e-b84c-1553e0b4f653:finish:2:synchronized": {
@@ -3466,6 +3487,10 @@
     },
     "finish:e675820e-1d3d-4a1e-b84c-1553e0b4f653:finish:3:s6-label": {
       "digest": "29fbddc839c15da551f356cd8f3d039353d12cded05b7a3e036e9d6f28091b74",
+      "issue": 1953
+    },
+    "finish:e675820e-1d3d-4a1e-b84c-1553e0b4f653:finish:4:review-requested": {
+      "digest": "5eba9fac4688cc5a2752321881b12e7f1ff8e3d8a12a86a25722b139b8445ea1",
       "issue": 1953
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
