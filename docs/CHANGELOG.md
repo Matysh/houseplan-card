@@ -2,9 +2,12 @@
 
 ## Unreleased
 
+- Check House Plan by touch on a phone, upright and on its side, with Home Assistant E2E tests: View, 3D, the header, dialogs and the common edits, with taps also in the engine of an iPhone. [#1954](https://github.com/Matysh/houseplan-card/issues/1954)
+
+## v2.2.0-beta.8 — 2026-12-24
+
 - Keep devices and openings aligned with the plan when opening Houseplan on an iPhone in landscape. [#1964](https://github.com/Matysh/houseplan-card/issues/1964)
 - Move the compact selection actions away from the selected object on narrow screens. [#1963](https://github.com/Matysh/houseplan-card/issues/1963)
-- Check House Plan by touch on a phone, upright and on its side, with Home Assistant E2E tests: View, 3D, the header, dialogs and the common edits, with taps also in the engine of an iPhone. [#1954](https://github.com/Matysh/houseplan-card/issues/1954)
 - Keep the compact header actions menu open when Home Assistant sends an unrelated update right after the panel narrows. [#1957](https://github.com/Matysh/houseplan-card/issues/1957)
 - Keep the whole plan fitted at 100% when switching between 2D and 3D, instead of storing a scale nobody chose. [#1956](https://github.com/Matysh/houseplan-card/issues/1956)
 - Keep the selection in the background editor when the plan is panned or zoomed by empty space. A click or tap there still clears it. [#1955](https://github.com/Matysh/houseplan-card/issues/1955)
