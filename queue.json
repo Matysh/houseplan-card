@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52741,
+  "revision": 52742,
   "nextTicket": 1226,
   "nextFence": 1226,
   "tasks": {
@@ -2429,39 +2429,24 @@
     },
     "1960": {
       "issue": 1960,
+      "branch": "codex/1960-node-hit-svg-roundoff",
       "track": "ship",
       "layer": "product",
-      "branch": "codex/1960-node-hit-svg-roundoff",
-      "materialSha": "8ed93f9fff5eb2018f1e6d65b38a5c56598df48b",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1225,
-      "queued": false,
-      "status": "S6-in-progress",
-      "readyAt": 1798052885597,
-      "reviewEntry": 2,
-      "patchId": "3597087e6bb2e746b0ea0cadec9f9e1af4e0a786",
-      "changedFiles": [
-        "demo/smoke_wall_node_hit.mjs"
-      ],
-      "notice": {
-        "key": "1:s6-expanded-invalid-proof",
-        "reason": "s6-expanded-invalid-proof",
-        "status": "delivered",
-        "fromStatus": "S6-in-progress",
-        "at": 1798051773859,
-        "entry": 1,
-        "eventId": "finish:3d5f0f82-b0a3-429a-877f-9b9af244fcdd:finish:2:return:return:1960"
+      "status": "S8-merged",
+      "expectedBase": "e49dc01ff197b06957c2fb66666b26a266b0b885",
+      "mergedSha": "8ed93f9fff5eb2018f1e6d65b38a5c56598df48b",
+      "mergedAt": 1798052907536,
+      "mergedFromStatus": "S6-in-progress",
+      "branchDeleted": true,
+      "removedToRelease": false,
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "s6": {
-        "id": "20261223T190630364-ecae5316",
-        "name": "Тесты для задачи #1960 (перед слиянием)",
-        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T190630364-ecae5316/report.json",
-        "materialSha": "8ed93f9fff5eb2018f1e6d65b38a5c56598df48b",
-        "status": "passed",
-        "finishedAt": "2026-12-23T19:08:02.704Z",
-        "execution": "wsl",
-        "failures": []
+      "devBuild": {
+        "status": "pending"
       }
     },
     "1961": {
@@ -3449,43 +3434,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1960,
-    "worker": "finish",
-    "token": "1225:finish:d3d5a711-4edc-48ed-86ee-6461eaa0b0fb:finish:1:admit",
-    "fence": 1225,
-    "materialSha": "8ed93f9fff5eb2018f1e6d65b38a5c56598df48b",
-    "expectedBase": "e49dc01ff197b06957c2fb66666b26a266b0b885",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798052889914,
-    "expiresAt": 1798056502493,
-    "patchId": "3597087e6bb2e746b0ea0cadec9f9e1af4e0a786"
-  },
+  "active": null,
   "events": {
-    "finish:3d5f0f82-b0a3-429a-877f-9b9af244fcdd:finish:1:synchronized": {
-      "digest": "826f5e33f4289577a5c55a5a04e6f0dc0f3758cfd92ee4b3003b250e70b3613f",
-      "issue": 1960
-    },
-    "finish:3d5f0f82-b0a3-429a-877f-9b9af244fcdd:finish:2:return": {
-      "digest": "dea578431920611f49cc8cc45a49b593e7492474c31c6a9658c65e5206e58feb",
-      "issue": 1960
-    },
-    "github:51411356501:1:completions:notice:c1d79c287292f4eea8f19f2b102c5e4b46a48bbe0cb57bd5760493a305fb2ba3": {
-      "digest": "51cf56dcf8936e28a7ea401469e5cefe5fc209f71ce2b64a2f4a591e07e3494a",
-      "issue": 1960
-    },
-    "finish:d3d5a711-4edc-48ed-86ee-6461eaa0b0fb:finish:2:synchronized": {
-      "digest": "2249d94d96a1554f8e86fcde5dfa72ef8e5854c4179857ee28b58f50507ee5f3",
-      "issue": 1960
-    },
-    "finish:dfe10ac7-5e0b-4790-97c5-6e2505a822ec": {
-      "digest": "4ac9a999d6c63f888533b81fb6e77d63d6f2c20f4f3fc633f2910d5eeb623dac",
-      "issue": 1960
-    },
-    "finish:d3d5a711-4edc-48ed-86ee-6461eaa0b0fb:finish:3:s6-complete": {
-      "digest": "6f7f94ead397c2f46bdec3d21139d6b9fd2149818d7f1b3d22e5a287d2e7c469",
-      "issue": 1960
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3512,55 +3462,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:3d5f0f82-b0a3-429a-877f-9b9af244fcdd": {
-      "digest": "b9041de2b331ad4a067098ee8786532c03c8a11e6b213c90e4384c1ddc3a7f2d",
-      "issue": 1960,
-      "message": {
-        "kind": "queued",
-        "issue": 1960,
-        "at": 1798051637822,
-        "entry": 1,
-        "track": "ship",
-        "layer": "product",
-        "materialSha": "f1d7efd53795293a78b7578be1e6008a118e95a3",
-        "delivered": true
-      }
-    },
-    "github:51410957466:1:tick:0:admit": {
-      "digest": "346721e2a90c930667cbede91cbede7005c41c8e42bc029f4547ff51ec352ede",
-      "issue": 1960,
-      "message": {
-        "kind": "admitted",
-        "issue": 1960,
-        "at": 1798051755394,
-        "entry": 1,
-        "track": "ship",
-        "layer": "product",
-        "materialSha": "f1d7efd53795293a78b7578be1e6008a118e95a3",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:3d5f0f82-b0a3-429a-877f-9b9af244fcdd:finish:2:return:return:1960": {
-      "digest": "dea578431920611f49cc8cc45a49b593e7492474c31c6a9658c65e5206e58feb",
-      "issue": 1960,
-      "message": {
-        "kind": "return",
-        "issue": 1960,
-        "at": 1798051773859,
-        "entry": 1,
-        "notice": {
-          "key": "1:s6-expanded-invalid-proof",
-          "reason": "s6-expanded-invalid-proof",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1798051773859,
-          "entry": 1,
-          "eventId": "finish:3d5f0f82-b0a3-429a-877f-9b9af244fcdd:finish:2:return:return:1960"
-        },
         "delivered": true
       }
     },
