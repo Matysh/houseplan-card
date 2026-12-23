@@ -3649,7 +3649,9 @@ export class HouseplanCard extends LitElement {
    * a synthetic tap on a device, room link, opening badge or editor control.
    */
   private _touchContacts = new Map<number, { x: number; y: number; inStage: boolean }>();
-  private readonly _touchClickGuard = new TouchGestureClickGuard(); private _roomGearTouchNavigation = false;
+  private readonly _touchClickGuard = new TouchGestureClickGuard();
+  // Once the editor yields to navigation, neither surviving finger can resume an edit.
+  private _editorTouchNavigation = false;
   private get _touchSequenceMultitouch(): boolean {
     return this._touchClickGuard.sequenceMultitouch;
   }
@@ -4338,6 +4340,10 @@ export class HouseplanCard extends LitElement {
       this._interruptViewGesture();
       this._holdFired = false;
       return;
+    }
+    if (this._touchContacts.size) {
+      this._editorRuntime?.cancelTouchLabelGestures();
+      this._abandonViewInput();
     }
     if (this._cancelDeviceDrag()) return;
     if (this._pointers.size || this._kioskHold.pointerId !== null) this._interruptViewGesture();
@@ -5081,7 +5087,7 @@ export class HouseplanCard extends LitElement {
     // #369(д) r2-H1: the Shift listeners hold the runtime (and the card) in
     // their closure — a disconnected card must not stay pinned to window.
     this._editorRuntime?._furnShiftDetach();
-    this._touchContacts.clear(); this._roomGearTouchNavigation = false;
+    this._touchContacts.clear(); this._editorTouchNavigation = false;
     this._touchClickGuard.abandon();
     this._resetDeviceHitState();
     this._clearTransientHover(true);
@@ -8800,7 +8806,7 @@ export class HouseplanCard extends LitElement {
     this._nativeHoverPointer = null;
     this._touchClickGuard.abandon();
     this._touchContacts.clear();
-    this._roomGearTouchNavigation = false;
+    this._editorTouchNavigation = false;
     this._interruptViewGesture();
     this._holdFired = false;
   }
@@ -11125,9 +11131,11 @@ export class HouseplanCard extends LitElement {
       if (ev.defaultPrevented) return;
     }
     const draftPress = ev.type === 'pointerdown' && this._editorRuntime?.properties.fields.draft;
-    if (!draftPress && this._editorRuntime?.nodeMove?.guardEvent(ev)) return;
-    if (ev.type === 'contextmenu' || this._touchClickGuard.handleActivation(ev, this._suppressClick)) return;
     const pointer = ev as PointerEvent;
+    const touch = pointer.pointerType === 'touch' &&
+      (ev.type.startsWith('pointer') || ev.type === 'lostpointercapture');
+    if (!touch && !draftPress && this._editorRuntime?.nodeMove?.guardEvent(ev)) return;
+    if (ev.type === 'contextmenu' || this._touchClickGuard.handleActivation(ev, this._suppressClick)) return;
     this._notePointer(pointer);
     if (ev.type === 'pointercancel' || ev.type === 'lostpointercapture') {
       // Implicit capture loss AFTER an accepted up is not a cancelled tap.
@@ -11153,19 +11161,33 @@ export class HouseplanCard extends LitElement {
         inStage: sceneGestureFromPath(pointer.composedPath())
           && !!(pointer.target as Element | null)?.closest?.('.stage'),
       });
-      if (this._touchContacts.size >= 2) { if (this._editorRuntime?._cancelRoomGearForMultitouch()) this._roomGearTouchNavigation = true;
-        if (this._decorMove?.selection || this._decorMove?.draft) this._cancelDecorGesture();
+      if (this._touchContacts.size >= 2) {
+        const contacts = [...this._touchContacts.values()];
+        const editor = this._editorRuntime;
+        if (this._mode !== 'view' && editor && !this._vacFit && contacts.some(contact => contact.inStage)
+            && !this._editorTouchNavigation) {
+          // A child (including a wall node) may have captured the first press
+          // and painted a preview. Roll it back before claiming either press.
+          this._editorTouchNavigation = true;
+          this._clearPlanTapSequence();
+          this._roomPointer = null;
+          this._bootSoftCancel();
+          this._cancelCameraTransition(false, true);
+          editor.cancelTouchPreviews();
+          this._roofWindows.cancelTouchPreview();
+          this._ledEditor?.cancelTouchPreview();
+          if (this._deviceDrag) this._cancelDeviceDrag();
+        }
         this._deviceHits.clearPointers();
         this._clearRoomFocus(true);
         this._clearTransientHover();
         this._viewHold.cancel();
         this._kioskHold.cancel();
         this._swipeStart = null;
-        // Viewing is the guaranteed touch surface. Seed its existing stage
-        // pinch pipeline even when a child swallowed the first pointerdown.
-        const contacts = [...this._touchContacts.values()];
-        if ((this._mode === 'view' || this._roomGearTouchNavigation) && !this._vacFit
+        // Seed the same pinch in View and editors, including after child capture.
+        if ((this._mode === 'view' || this._editorTouchNavigation) && !this._vacFit
             && contacts.every((contact) => contact.inStage)) {
+          this._gestureStage = null;
           this._pointers = new Map([...this._touchContacts].map(([id, contact]) => [
             id, { x: contact.x, y: contact.y },
           ]));
@@ -11181,6 +11203,12 @@ export class HouseplanCard extends LitElement {
           this._panLock = null;
         }
       }
+      if (this._editorTouchNavigation && this._touchContacts.get(pointer.pointerId)?.inStage) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+      } else if (!draftPress) {
+        this._editorRuntime?.nodeMove?.guardEvent(ev);
+      }
       return;
     }
     if (ev.type === 'pointermove') {
@@ -11188,7 +11216,13 @@ export class HouseplanCard extends LitElement {
       if (!contact) return;
       const next = { ...contact, x: pointer.clientX, y: pointer.clientY };
       this._touchContacts.set(pointer.pointerId, next);
-      if (this._touchSequenceMultitouch && (this._mode === 'view' || this._roomGearTouchNavigation) && !this._vacFit && this._pinchStart
+      if (this._editorTouchNavigation && contact.inStage) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+      } else if (this._editorRuntime?.nodeMove?.guardEvent(ev)) {
+        return;
+      }
+      if (this._touchSequenceMultitouch && (this._mode === 'view' || this._editorTouchNavigation) && !this._vacFit && this._pinchStart
           && [...this._touchContacts.values()].every((item) => item.inStage)) {
         this._activateSafeDayCycleOutline(); this._pointers.set(pointer.pointerId, { x: pointer.clientX, y: pointer.clientY });
         const contacts = [...this._touchContacts.values()];
@@ -11214,13 +11248,23 @@ export class HouseplanCard extends LitElement {
     }
     if (ev.type !== 'pointerup' && ev.type !== 'pointercancel'
         && ev.type !== 'lostpointercapture') return;
+    const contact = this._touchContacts.get(pointer.pointerId);
+    if (this._editorTouchNavigation && contact?.inStage) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      // Releasing a child's capture during the handoff does not lift the finger.
+      if (ev.type === 'lostpointercapture') return;
+    } else if (touch && this._editorRuntime?.nodeMove?.guardEvent(ev)) {
+      if (ev.type !== 'lostpointercapture') this._touchContacts.delete(pointer.pointerId);
+      return;
+    }
     if (ev.type === 'pointerup' && this._spatialPinchFrame) this._flushSpatialPinch();
     else this._cancelSpatialPinchFrame();
     this._clearTransientHover();
     // Capture is routing, not a physical release (F84). Keep this contact so a
     // second finger cannot become a clean marker tap while the first is down.
     if (ev.type !== 'lostpointercapture') this._touchContacts.delete(pointer.pointerId);
-    if (!this._touchContacts.size) this._roomGearTouchNavigation = false;
+    if (!this._touchContacts.size) this._editorTouchNavigation = false;
     if (wasMultitouch) {
       this._pointers.delete(pointer.pointerId);
       if (!this._vacFit && this._pointers.size >= 2) {
@@ -17266,9 +17310,9 @@ export class HouseplanCard extends LitElement {
     return this._editorRuntimeOrThrow()._labelMove(ev, r, spaceId);
   }
 
-  private _labelUp(r: RoomCfg): void {
+  private _labelUp(r: RoomCfg, ev?: PointerEvent): void {
     if (!this._editorRuntime) return;
-    return this._editorRuntimeOrThrow()._labelUp(r);
+    return this._editorRuntimeOrThrow()._labelUp(r, ev);
   }
 
   /** Saved room-card scale (layout key rl_<roomId>, field k), clamped 0.5..3. */
@@ -17286,8 +17330,8 @@ export class HouseplanCard extends LitElement {
     return this._editorRuntimeOrThrow()._rlResizeMove(ev);
   }
 
-  private _rlResizeUp(): void {
-    return this._editorRuntimeOrThrow()._rlResizeUp();
+  private _rlResizeUp(ev?: PointerEvent): void {
+    return this._editorRuntimeOrThrow()._rlResizeUp(ev);
   }
 
   /** The room-settings button: detached from the (movable) label, always at
@@ -17402,8 +17446,9 @@ export class HouseplanCard extends LitElement {
         ? (e: PointerEvent) => this._labelDown(e, r, space.id) : nothing}
       @pointermove=${this._markup
         ? (e: PointerEvent) => this._labelMove(e, r, space.id) : nothing}
-      @pointerup=${this._markup ? () => this._labelUp(r) : nothing}
-      @pointercancel=${this._markup ? () => this._labelUp(r) : nothing}
+      @pointerup=${this._markup ? (e: PointerEvent) => this._labelUp(r, e) : nothing}
+      @pointercancel=${this._markup ? (e: PointerEvent) => this._labelUp(r, e) : nothing}
+      @lostpointercapture=${this._markup ? (e: PointerEvent) => this._labelUp(r, e) : nothing}
     ><span class="rlname"><span class="rlfit"
         data-id=${separateAreaAction && r.id ? r.id : nothing}
         role=${separateAreaAction ? 'button' : nothing}
@@ -17429,8 +17474,9 @@ export class HouseplanCard extends LitElement {
             (c) => html`<span class="rlhandle ${c}"
               @pointerdown=${(e: PointerEvent) => this._rlResizeDown(e, r, space.id)}
               @pointermove=${(e: PointerEvent) => this._rlResizeMove(e)}
-              @pointerup=${() => this._rlResizeUp()}
-              @pointercancel=${() => this._rlResizeUp()}></span>`,
+              @pointerup=${(e: PointerEvent) => this._rlResizeUp(e)}
+              @pointercancel=${(e: PointerEvent) => this._rlResizeUp(e)}
+              @lostpointercapture=${(e: PointerEvent) => this._rlResizeUp(e)}></span>`,
           )
         : nothing}
     </div>`;

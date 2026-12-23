@@ -785,6 +785,15 @@ export class LedStripEditor {
       (strip) => (strip ? withLedStripPoints(strip, stored) : null));
   }
 
+  cancelTouchPreview(): void {
+    this.down.clear();
+    this.handleCancel();
+    if (this.hover) {
+      this.hover = null;
+      this.host.requestUpdate();
+    }
+  }
+
   private handleCancel(): void {
     if (!this.drag) return;
     this.drag = null; // a cancelled gesture writes nothing and records nothing

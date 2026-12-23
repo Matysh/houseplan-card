@@ -153,6 +153,12 @@ export class RoofWindowRuntime {
     this.drag = null;
     if (drag.target.hasPointerCapture(drag.pointerId)) drag.target.releasePointerCapture(drag.pointerId);
   }
+  public cancelTouchPreview(): void {
+    if (!this.drag && !this.preview) return;
+    this.cancelDrag();
+    this.preview = null;
+    this.changed();
+  }
   public compactOpen = false;
   public openCompact(): void {
     if (!this.selected) return;

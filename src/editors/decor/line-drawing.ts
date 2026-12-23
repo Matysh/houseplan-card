@@ -122,6 +122,12 @@ export class DecorLineDrawing {
     this.contacts.delete(event.pointerId); this.press = null; this.ready = null;
     this.port.cancelQueue(); this.port.preview(null);
   }
+
+  yieldToCamera(): void {
+    if (!this.session && !this.contacts.size && !this.ready) return;
+    this.contacts.clear(); this.press = null; this.ready = null; this.raw = null;
+    this.port.cancelQueue(); this.port.preview(null);
+  }
   click(event: MouseEvent, suppressed: boolean): void {
     const ready = this.ready; this.ready = null;
     if (!ready || suppressed || !this.sync() || this.port.blocked()

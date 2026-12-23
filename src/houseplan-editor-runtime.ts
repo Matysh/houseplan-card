@@ -2496,6 +2496,7 @@ public _commitPhysicalGeometry(
   }
 
 public _clearGeometryGesture(preserveWallChainRedo = false): void {
+    this.cancelTouchLabelGestures();
     this._cancelOpeningDrag();
     this.keyboardNudge.retire();
     this.decorLine.reset();
@@ -2535,6 +2536,29 @@ public _clearGeometryGesture(preserveWallChainRedo = false): void {
     this.host._decorMove = null;
     this.host._dtDrag = null; this._decorRotationInput=null;
     this.backdropGesture.reset();
+  }
+
+/** Retire only in-flight pointers; the active tool and its committed chain stay. */
+public cancelTouchPreviews(): void {
+    const host = this.host;
+    this.roomGear.cancelForMultitouch();
+    if (this.nodeMove?.dragging) this.nodeMove.cancel();
+    this._cancelOpeningDrag();
+    if (this.physicalGesture.drag || this.physicalGesture.rotation) this.physicalGesture.cancel();
+    if (host._resize.dragging) this._rszCancelDrag();
+    this.stairs.undoActiveDrag();
+    this.stairs.clearPlacementPreview();
+    this.decorLine.yieldToCamera();
+    this._decorEmptyPress = null;
+    if (host._decorMove || host._dtDrag || this.backdropGesture.active) this._cancelDecorGesture();
+    if (host._furnTouchPending) this._clearFurniturePreview();
+    if (host._decorDraft) host._decorDraft = null;
+    this.cancelTouchLabelGestures();
+    this._clearPlanSnapHover();
+    this._clearOpeningPlacement(false);
+    this._cancelPointerMove('markup-hover');
+    this.interaction.cameraChanged();
+    host.requestUpdate();
   }
 
 public _stagePointerCancel(ev: PointerEvent): void {
@@ -11443,8 +11467,28 @@ public _roomSrcLabel(src: string): string {
       || this.host.planHost.environment.states[ref]?.attributes?.friendly_name || ref;
   }
 
+// A touch move is provisional: a second finger can still turn it into navigation.
+private touchLabel: { pointerId: number; id: string; space: string; position?: DeviceLayout[string] } | null = null;
+private touchLabelResize: { pointerId: number; position?: DeviceLayout[string] } | null = null;
+
+public cancelTouchLabelGestures(): void {
+    if (!this.touchLabel && !this.touchLabelResize) return;
+    if (this.touchLabel && this.host._drag?.id === this.touchLabel.id) {
+      this.host._endRoomLabelGesture(this.touchLabel.id, this.host._drag.labelGesture);
+      this.host._drag = null;
+    }
+    if (this.touchLabelResize && this.host._rlResize) {
+      this.host._endRoomLabelGesture(this.host._rlResize.id, this.host._rlResize.labelGesture);
+      this.host._rlResize = null;
+    }
+    this.touchLabel = this.touchLabelResize = null;
+    this.host.requestUpdate();
+  }
+
 public _labelPos(r: RoomCfg, spaceId: string, defaultPosition = false): { x: number; y: number } {
-    const saved = this.host._layout['rl_' + (r.id || '')];
+    const id = 'rl_' + (r.id || '');
+    const saved = this.touchLabel?.id === id && this.touchLabel.space === spaceId
+      ? this.touchLabel.position ?? this.host._layout[id] : this.host._layout[id];
     if (!defaultPosition && saved && saved.s === spaceId) {
       return { x: saved.x * NORM_W, y: saved.y * NORM_W };
     }
@@ -11464,6 +11508,7 @@ public _labelDown(ev: PointerEvent, r: RoomCfg, spaceId: string): void {
     if (labelGesture === null) return;
     const p = this._labelPos(r, spaceId);
     this.host._drag = { id, sx: ev.clientX, sy: ev.clientY, ox: p.x, oy: p.y, moved: false, labelGesture };
+    if (ev.pointerType === 'touch') this.touchLabel = { pointerId: ev.pointerId, id, space: spaceId };
     capturePointer(ev);
     this.host._tip = null;
   }
@@ -11471,6 +11516,7 @@ public _labelDown(ev: PointerEvent, r: RoomCfg, spaceId: string): void {
 public _labelMove(ev: PointerEvent, r: RoomCfg, spaceId: string): void {
     const id = 'rl_' + (r.id || '');
     if (!this.host._drag || this.host._drag.id !== id) return;
+    if (this.touchLabel && this.touchLabel.pointerId !== ev.pointerId) return;
     const stage = this.host._stageEl;
     if (!stage) return;
     const space = this.host._spaceModelById(spaceId);
@@ -11489,7 +11535,11 @@ public _labelMove(ev: PointerEvent, r: RoomCfg, spaceId: string): void {
     const nx = clampCanvasR(this.host._drag.ox + dx);
     const ny = clampCanvasR(this.host._drag.oy + dy);
     const label = { id, space: spaceId } as DevItem;
-    if (this.host._standaloneLayoutWrite) {
+    if (this.touchLabel?.pointerId === ev.pointerId) {
+      const pos = this.host._devicePlacementForCanvas(label, nx, ny);
+      this.touchLabel.position = { ...this.host._layout[id], ...pos, s: spaceId };
+      this.host.requestUpdate();
+    } else if (this.host._standaloneLayoutWrite) {
       const pos = this.host._devicePlacementForCanvas(label, nx, ny);
       this.host._stageRoomLabelPosition(id, { ...this.host._layout[id], ...pos, s: spaceId }, this.host._drag.labelGesture);
       this.host._persistLayout();
@@ -11498,9 +11548,24 @@ public _labelMove(ev: PointerEvent, r: RoomCfg, spaceId: string): void {
     }
   }
 
-public _labelUp(r: RoomCfg): void {
+public _labelUp(r: RoomCfg, ev?: PointerEvent): void {
+    if (ev?.type === 'lostpointercapture' && !this.touchLabel) return;
     const id = 'rl_' + (r.id || '');
     if (!this.host._drag || this.host._drag.id !== id) return;
+    if (this.touchLabel) {
+      if (this.touchLabel.pointerId !== ev?.pointerId) return;
+      const { position, space } = this.touchLabel;
+      this.touchLabel = null;
+      if (position && ev.type === 'pointerup') {
+        if (this.host._standaloneLayoutWrite) {
+          this.host._stageRoomLabelPosition(id, position, this.host._drag.labelGesture);
+          this.host._persistLayout();
+        } else {
+          this.host._savePos({ id, space } as DevItem, position.x * NORM_W, position.y * NORM_W);
+        }
+      }
+      this.host.requestUpdate();
+    }
     this.host._endRoomLabelGesture(id, this.host._drag.labelGesture);
     const moved = this.host._drag.moved;
     this.host._drag = moved ? this.host._drag : null;
@@ -11508,7 +11573,9 @@ public _labelUp(r: RoomCfg): void {
   }
 
 public _labelScale(r: RoomCfg): number {
-    const k = (this.host._layout['rl_' + (r.id || '')] as any)?.k;
+    const id = 'rl_' + (r.id || '');
+    const k = (this.host._rlResize?.id === id ? this.touchLabelResize?.position?.k : undefined)
+      ?? this.host._layout[id]?.k;
     return typeof k === 'number' && Number.isFinite(k) ? Math.min(3, Math.max(0.5, k)) : 1;
   }
 
@@ -11526,12 +11593,18 @@ public _rlResizeDown(ev: PointerEvent, r: RoomCfg, spaceId: string): void {
     const cy = b.top + b.height / 2;
     const d0 = Math.max(8, Math.hypot(ev.clientX - cx, ev.clientY - cy));
     this.host._rlResize = { id, space: spaceId, k0: this._labelScale(r), cx, cy, d0, labelGesture };
+    if (ev.pointerType === 'touch') this.touchLabelResize = { pointerId: ev.pointerId };
     capturePointer(ev);
   }
 
 public _rlResizeMove(ev: PointerEvent): void {
     const rs = this.host._rlResize;
     if (!rs) return;
+    if (this.touchLabelResize && this.touchLabelResize.pointerId !== ev.pointerId) return;
+    const apply = (position: DeviceLayout[string]) => {
+      if (!this.touchLabelResize) this.host._stageRoomLabelPosition(rs.id, position, rs.labelGesture);
+      else { this.touchLabelResize.position = position; this.host.requestUpdate(); }
+    };
     ev.stopPropagation();
     const dist = Math.max(8, Math.hypot(ev.clientX - rs.cx, ev.clientY - rs.cy));
     const k = Math.min(3, Math.max(0.5, rs.k0 * (dist / rs.d0)));
@@ -11545,20 +11618,27 @@ public _rlResizeMove(ev: PointerEvent): void {
       if (!room) return;
       const p = this._labelPos(room, rs.space);
 
-      this.host._stageRoomLabelPosition(rs.id, { ...rec, s: rs.space, x: p.x / NORM_W, y: p.y / NORM_W, k }, rs.labelGesture);
+      apply({ ...rec, s: rs.space, x: p.x / NORM_W, y: p.y / NORM_W, k });
     } else {
-      this.host._stageRoomLabelPosition(rs.id, { ...rec, k }, rs.labelGesture);
+      apply({ ...rec, k });
     }
   }
 
-public _rlResizeUp(): void {
-    if (!this.host._rlResize) return;
-    this.host._endRoomLabelGesture(this.host._rlResize.id, this.host._rlResize.labelGesture);
+public _rlResizeUp(ev?: PointerEvent): void {
+    if (ev?.type === 'lostpointercapture' && !this.touchLabelResize) return;
+    const rs = this.host._rlResize;
+    if (!rs) return;
+    if (this.touchLabelResize) {
+      if (this.touchLabelResize.pointerId !== ev?.pointerId) return;
+      const { position } = this.touchLabelResize;
+      this.touchLabelResize = null;
+      if (position && ev.type === 'pointerup') this.host._stageRoomLabelPosition(rs.id, position, rs.labelGesture);
+      this.host.requestUpdate();
+    }
+    this.host._endRoomLabelGesture(rs.id, rs.labelGesture);
     this.host._rlResize = null;
     this.host._persistLayout();
   }
-
-public _cancelRoomGearForMultitouch(): boolean { return this.roomGear.cancelForMultitouch(); }
 
 public _renderRoomGears(space: SpaceModel, view: { x: number; y: number; w: number; h: number }) {
     this.roomGear.adoptPlan(space);
