@@ -10,7 +10,7 @@
 #   journeys-dev — the journeys suite against the dev branch snapshot (frontend built from it)
 #
 # Every scenario leaves evidence frames; each job diffs them against the accepted
-# frames (evidence/accepted, changed only by evidence-accept.yml after a review).
+# frames (evidence/accepted, changed only by evidence-review.yml).
 # Material to look at, not a gate: the diff never fails a job and never notifies.
 name: E2E на реальном Home Assistant
 
@@ -168,7 +168,7 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-      # frames and diffs live longer than the report: raw/ is what evidence-accept.yml
+      # frames and diffs live longer than the report: raw/ is what evidence-review.yml
       # accepts from, diff/index.html is the gallery to open
       - name: Артефакт кадров (90 дней)
         if: always()

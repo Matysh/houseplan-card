@@ -1,0 +1,69 @@
+# Record what the frame differences of a finished E2E run are
+# (houseplan-card#1920, #1923). Nothing else changes evidence/.
+name: Разобрать кадры E2E
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "ID прогона E2E, кадры которого просмотрены"
+        required: true
+      review:
+        description: "Разбор в JSON (формат — в scripts/evidence-review.mjs)"
+        required: true
+      execute:
+        description: "Записать; без галочки — только проверка"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: evidence-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Кадры прогона (HA stable) и разбор
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          REVIEW: ${{ inputs.review }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]] || { echo "run_id: только цифры"; exit 1; }
+          jq --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" '.run = $run' <<< "$REVIEW" > "$RUNNER_TEMP/review.json"
+          version=$(jq -r .version "$RUNNER_TEMP/review.json")
+          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]] || { echo "version: тег House Plan на кадрах"; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts?per_page=100" \
+            --jq '.artifacts[].name | select(test("^evidence-[0-9]+-(journeys|first-run|actions|upgrade)-ha-stable$"))' > "$RUNNER_TEMP/names.txt"
+          test -s "$RUNNER_TEMP/names.txt"
+          while read -r name; do
+            gh run download "$RUN_ID" -n "$name" -D "$RUNNER_TEMP/run/$name"
+          done < "$RUNNER_TEMP/names.txt"
+          # the changes announced by the tasks of this very version
+          git clone -q --depth 1 --branch "$version" --filter=blob:none --sparse https://github.com/Matysh/houseplan-card.git "$RUNNER_TEMP/card"
+          git -C "$RUNNER_TEMP/card" sparse-checkout set docs/release-ledger
+      - name: Проверить и записать разбор
+        env:
+          EXECUTE: ${{ inputs.execute && '--execute' || '' }}
+        run: |
+          set -o pipefail
+          node scripts/evidence-review.mjs --run="$RUNNER_TEMP/run" --review="$RUNNER_TEMP/review.json" \
+            --declarations="$RUNNER_TEMP/card/docs/release-ledger" $EXECUTE | tee -a "$GITHUB_STEP_SUMMARY"
+          [ -n "$EXECUTE" ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A evidence
+          git commit -q -m "evidence: review the frames of $(jq -r .version "$RUNNER_TEMP/review.json")" -m "Run $(jq -r .run "$RUNNER_TEMP/review.json")."
+          git push origin "HEAD:$GITHUB_REF_NAME"
