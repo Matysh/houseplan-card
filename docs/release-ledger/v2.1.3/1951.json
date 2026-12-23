@@ -7,7 +7,15 @@
   "evidence": [
     {
       "frames": ["admin/space-copy-lifecycle/copy-composition-10-after-reload.png"],
-      "change": "После перезагрузки виден весь контур из стен нулевой толщины; диван расположен внутри и не занимает весь кадр."
+      "change": "После перезагрузки вписан весь контур из стен нулевой толщины вместе с диваном в его исходном положении. Меняется кадрирование, а не размещение или вид мебели."
+    },
+    {
+      "frames": [
+        "admin/space-copy-lifecycle/copy-composition-00-after-reload.png",
+        "admin/space-copy-lifecycle/copy-composition-01-after-reload.png",
+        "admin/space-copy-lifecycle/copy-composition-11-after-reload.png"
+      ],
+      "change": "Остальные сочетания копирования также центрируются с учётом полного контура из стен нулевой толщины. Меняются только масштаб и центр кадра; расположение и оформление декора и мебели не меняются."
     }
   ]
 }
