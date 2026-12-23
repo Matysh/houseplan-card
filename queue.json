@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51827,
+  "revision": 51828,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -3019,42 +3019,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "74a1f34a97cb4e307401db06ad9a96d1ef88966a"
-      }
-    },
-    "1558": {
-      "issue": 1558,
-      "branch": "codex/1558-linked-glow-smoke",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "facb8a447b6a137bbb6d2e05f5f87b9311ad80c8",
-      "mergedSha": "226632dad25303d8067e1bb4bb5b2d967a6d1891",
-      "mergedAt": 1795560867556,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "classificationAt": "a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "226632dad25303d8067e1bb4bb5b2d967a6d1891"
       }
     },
     "1559": {
