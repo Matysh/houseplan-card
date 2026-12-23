@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51958,
+  "revision": 51959,
   "nextTicket": 1183,
   "nextFence": 1183,
   "tasks": {
@@ -105,43 +105,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "f7b252d8f0c63e6fa3c87712099b5f06bac010e5"
-      }
-    },
-    "1348": {
-      "issue": 1348,
-      "branch": "codex/1348-glass-doors",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "890a4ada80b4d379aaa523f0c18f96cbb6e046e5",
-      "mergedSha": "48775e5f10c9c0696ca7a5d3bc877481a1e281d1",
-      "mergedAt": 1794080956119,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1348:2:37118ec9e6d990a0196d83cf0f652bb233e48769:890a4ada80b4d379aaa523f0c18f96cbb6e046e5",
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "classificationAt": "b43039b559556f21325ae0ad14b4317bb60b1054",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "48775e5f10c9c0696ca7a5d3bc877481a1e281d1"
       }
     },
     "1350": {
