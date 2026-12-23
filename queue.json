@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52096,
+  "revision": 52097,
   "nextTicket": 1192,
   "nextFence": 1190,
   "tasks": {
@@ -3654,6 +3654,10 @@
       "digest": "41ece61c83ffdc73cce0678a6b29a330c4e9324ef8468bc2090b7ba2311f1756",
       "issue": 1936
     },
+    "github:51323436511:1:completions:message:75bf6638d74f22d8802dd5554ffd87130484b02a6d60b902c3993a8f0d4498a9": {
+      "digest": "053f5cb48586bffcf07bf0cac9cf61c1a2b16077573569a7124c1ef2260033c8",
+      "issue": 1936
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3863,7 +3867,8 @@
         "reviewChanges": "Локально — exit 0 по всем четырём сценариям. `smoke_standalone_entry` собрал автономный frontend и проверил запись через настоящее локальное Python-ядро; проверка байтов HA-бандлов, переоткрытие и экспорт не изменены. Код продукта и визуальные эталоны не менялись.",
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
-        "transitionConfirmed": true
+        "transitionConfirmed": true,
+        "delivered": true
       }
     },
     "finish:a8040f7f-3ae7-4f38-84d7-059c978a5a58": {
