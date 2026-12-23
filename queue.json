@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51885,
+  "revision": 51886,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -2181,40 +2181,6 @@
         "sourceSha": "5923f94b1ddf65af4bd80f40cb2cb5c2a95c7f05"
       }
     },
-    "1826": {
-      "issue": 1826,
-      "branch": "claude/1826-ui-lab-furniture-catalog",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "2d948acce163a26503fc129b97af31339aa8b7fb",
-      "mergedSha": "a60ff98764c3bc2a64e2aa76404b09c8367ad946",
-      "mergedAt": 1797489386929,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1826:1:ffb9edc20a397a568a5ded07f5dd6f49d6fd6ee3:2d948acce163a26503fc129b97af31339aa8b7fb",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "a60ff98764c3bc2a64e2aa76404b09c8367ad946"
-      }
-    },
     "1830": {
       "issue": 1830,
       "branch": "codex/1830-local-expanded-s6",
@@ -3592,20 +3558,17 @@
       "reviewRequest": "review:1874:1:6cffbfd3a11c940385bc57b2a1b6e949fbe461e4:9f0d3071b1334710b79cf92c1be3b25dea5b717c",
       "completion": {
         "labels": true,
-        "milestone": false,
+        "milestone": "not-required",
         "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
+        "status": "complete",
+        "errors": {},
         "labelsFrom": "S7-code-review",
         "removedToRelease": false,
-        "classificationAt": "cdf6c1f3ba19f706b241a4cead87fbb5f6e2818a",
         "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
+        "commentDigest": "34c7bc28ce5c545336ab",
         "commentFacts": {
           "labels": true,
-          "milestone": false,
+          "milestone": "not-required",
           "target": null
         }
       },
