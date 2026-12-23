@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52815,
+  "revision": 52816,
   "nextTicket": 1231,
   "nextFence": 1230,
   "tasks": {
@@ -2415,7 +2415,18 @@
         "src/houseplan-editor-runtime.ts",
         "src/led-strip-editor.ts",
         "src/roof-windows.ts"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1798061759414,
+        "entry": 1,
+        "detail": "Браузер: room gear drag: failed",
+        "eventId": "finish:9834e08f-753d-488e-afb9-97c297be943e:finish:3:return:return:1962"
+      }
     },
     "1963": {
       "issue": 1963,
@@ -3441,18 +3452,7 @@
   "waiting": [
     1963
   ],
-  "active": {
-    "issue": 1962,
-    "worker": "finish",
-    "token": "1229:finish:9834e08f-753d-488e-afb9-97c297be943e:finish:1:admit",
-    "fence": 1229,
-    "materialSha": "619e46922ed790d78477d380cd823a91a387dc47",
-    "expectedBase": "8e5d0e669152297efa8a58157f9924e3cd9a5bdd",
-    "phase": "testing",
-    "admittedAt": 1798061507669,
-    "expiresAt": 1798062032214,
-    "patchId": "782d46eeff3f0160050a205996dd9f9bd43a13a8"
-  },
+  "active": null,
   "events": {
     "github:51440909451:1:completions:message:89eabc99f916c870f1d3570af539e8d74ad0a0e37abb55eb093dbb2572d8165f": {
       "digest": "52f12d7216b9fa07303bb6a645a0858c097179c23f89679c711144a502d53f31",
@@ -3524,6 +3524,10 @@
     },
     "finish:4c79aeff-24e1-4e62-b595-e09fde6ee728": {
       "digest": "702db144e5b67a28bab44458334110b79055fa1df2c2232677eb9c957cf69e04",
+      "issue": 1962
+    },
+    "finish:9834e08f-753d-488e-afb9-97c297be943e:finish:3:return": {
+      "digest": "0faa9f0d6346472a14ee97400366ebbacefe08a3284e91496ba44bf92f5902f3",
       "issue": 1962
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3646,6 +3650,26 @@
         "layer": "product",
         "materialSha": "8337885bd1d0eec7fff617e9d929e1c94c20ba18",
         "delivered": true
+      }
+    },
+    "finish:9834e08f-753d-488e-afb9-97c297be943e:finish:3:return:return:1962": {
+      "digest": "0faa9f0d6346472a14ee97400366ebbacefe08a3284e91496ba44bf92f5902f3",
+      "issue": 1962,
+      "message": {
+        "kind": "return",
+        "issue": 1962,
+        "at": 1798061759414,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1798061759414,
+          "entry": 1,
+          "detail": "Браузер: room gear drag: failed",
+          "eventId": "finish:9834e08f-753d-488e-afb9-97c297be943e:finish:3:return:return:1962"
+        }
       }
     }
   },
