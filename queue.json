@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 51414,
-  "nextTicket": 1173,
+  "revision": 51415,
+  "nextTicket": 1174,
   "nextFence": 1173,
   "tasks": {
     "934": {
@@ -8621,6 +8621,20 @@
       "devBuild": {
         "status": "not-required"
       }
+    },
+    "1921": {
+      "issue": 1921,
+      "track": "show",
+      "layer": "product",
+      "branch": "issue/1921-house-journey",
+      "materialSha": "5d933d504e9926092797d51799351196a6ad5276",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1173,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798006828938,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -9568,7 +9582,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1921
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -9598,6 +9614,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:1f289df7-d4c8-4b8e-ab66-265b400a0f5d": {
+      "digest": "d47f74837b72d8d1a1517d236577475003f505d0ced012f36bb829bb729cb231",
+      "issue": 1921,
+      "message": {
+        "kind": "queued",
+        "issue": 1921,
+        "at": 1798006828938,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "5d933d504e9926092797d51799351196a6ad5276"
       }
     }
   },
