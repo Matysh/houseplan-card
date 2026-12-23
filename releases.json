@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2919,
+  "revision": 2920,
   "active": "stable220-20261224",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -871600,7 +871600,8 @@
             1957,
             1959,
             1960,
-            1961
+            1961,
+            1962
           ],
           "completed": [
             1952,
@@ -880848,7 +880849,8 @@
     "beta220b8-20261224:publish:completion:2415e5db-6ce0-4e19-983d-37b851a56a5a": "d5acfd4fd624846578f57273d11e2933f919c7ee19be79a0c204c222038d258c",
     "beta220b8-20261224:publish:completion:73ffcae7-5ec2-4ce8-a778-7fe057538f48": "84fcb7221d4eed1b6c58e29011e6bf9738d08894c3fff862c237688f08cb254a",
     "beta220b8-20261224:publish:completion:e731f787-e5dc-4fb2-8d7d-21603510fd3b": "4ab8e3b9e87531956e091b5b9fae7780a7428c50fb1d073d92d8e7a76c373359",
-    "beta220b8-20261224:publish:completion:5aded1ef-2f54-4c97-95ff-a743282f1d1b": "c515563410cdd58ae7431017457ba1fb214095910cb969395bc6072c588194a2"
+    "beta220b8-20261224:publish:completion:5aded1ef-2f54-4c97-95ff-a743282f1d1b": "c515563410cdd58ae7431017457ba1fb214095910cb969395bc6072c588194a2",
+    "beta220b8-20261224:publish:completion:b85cdb9f-70a5-44bf-a9cd-cf0552a686c2": "0803c5b00cbe891947f0b025ecd9714110191f1984395f661f7641a0a07a155a"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
