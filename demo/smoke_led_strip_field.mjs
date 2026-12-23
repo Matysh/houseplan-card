@@ -89,8 +89,14 @@ for (const scenario of cases) {
       await exact48(`${scenario.name}-r${radiusCm}-${reversed ? 'reverse' : 'forward'}`,
         radiusCm === 60 && !reversed && ['acute outer turn', 'mixed free and blocked fans'].includes(scenario.name));
     }
-    const raster = await page.evaluate(async ({ points, wall, radiusCm }) => {
+    const { raster, unionClip } = await page.evaluate(async ({ points, wall, radiusCm }) => {
       const source = window.__card.shadowRoot.querySelector('.led-fields').cloneNode(true);
+      // A set of separately painted clip children is not equivalent to
+      // the single documented nonzero union of open and occluded fans.
+      const clip = source.querySelector('clipPath[id^="hp-led-visible-"]');
+      const pathChild = clip?.firstElementChild;
+      const unionClip = clip?.children.length === 1 && pathChild.matches('path[clip-rule="nonzero"]')
+        && Boolean(pathChild.getAttribute('d'));
       // Isolate geometry/falloff from colour/brightness/animation, whose
       // user-facing lifecycle is independently covered by smoke_led_strip_glow.
       source.querySelectorAll('.led-pool').forEach(el => {
@@ -149,8 +155,9 @@ for (const scenario of cases) {
         }
         output.push({ scale, checked, bad, worst, witness });
       }
-      return output;
+      return { raster: output, unionClip };
     }, { points, wall: scenario.wall, radiusCm });
+    check(`${scenario.name}, radius=${radiusCm}cm, reverse=${reversed}: one nonzero visibility path`, unionClip);
     for (const row of raster) check(`${scenario.name}, radius=${radiusCm}cm, reverse=${reversed}, raster=${row.scale}: smooth field and opaque wall`, row.bad, 0);
     results.push({ name: scenario.name, radiusCm, reversed, raster });
   }
