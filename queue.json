@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52394,
+  "revision": 52395,
   "nextTicket": 1206,
   "nextFence": 1206,
   "tasks": {
@@ -1674,158 +1674,26 @@
     },
     "1923": {
       "issue": 1923,
+      "branch": "issue/1923-evidence-review",
       "track": "show",
       "layer": "infra",
-      "branch": "issue/1923-evidence-review",
-      "materialSha": "ae9225f74b43ebd8f4344b4552d8d347039ed9be",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1205,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798034944402,
-      "reviewEntry": 2,
-      "patchId": "214ce78bea6bf851f04e395f7a65f650fe9d4fca",
-      "changedFiles": [
-        "PROCESS.md",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/process/AUTHOR.md",
-        "process-next/lib/evidence.mjs",
-        "process-next/lib/release-data.mjs",
-        "process-next/lib/runner.mjs",
-        "process-next/remote.mjs",
-        "process-next/test/evidence.test.mjs"
-      ],
-      "s6": {
-        "id": "20261223T140922027-bd6f2868",
-        "name": "Тесты для задачи #1923 (перед ревью)",
-        "reportPath": "/home/claude/hp/.git/process-next/runs/20261223T140922027-bd6f2868/report.json",
-        "materialSha": "ae9225f74b43ebd8f4344b4552d8d347039ed9be",
-        "status": "passed",
-        "finishedAt": "2026-12-23T14:10:45.097Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 2,
-      "notice": {
-        "key": "1:review-findings",
-        "reason": "review-findings",
-        "status": "delivered",
-        "fromStatus": "S7-code-review",
-        "at": 1798034804998,
-        "entry": 1,
-        "requestId": "review:1923:1:1d2dc1cef9c6b92b3e79ae44e2a23ca52c5b189d:460ec3bb0337644f3a1c9073dacbe8d2de4eb860",
-        "reviewReturn": {
-          "token": "1204:finish:c65798ab-25bc-4bf4-8412-fd33fa4190ac:finish:1:admit",
-          "materialSha": "24309186e3bcd81ff2d4d651d7e7d2eb34bb5852",
-          "runId": 51350592223,
-          "runAttempt": 1
-        },
-        "transitionConfirmed": true
-      },
+      "status": "S8-merged",
+      "expectedBase": "460ec3bb0337644f3a1c9073dacbe8d2de4eb860",
+      "mergedSha": "ae9225f74b43ebd8f4344b4552d8d347039ed9be",
+      "mergedAt": 1798035465363,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1923:2:214ce78bea6bf851f04e395f7a65f650fe9d4fca:460ec3bb0337644f3a1c9073dacbe8d2de4eb860",
-      "reviewMaterial": {
-        "materialSha": "ae9225f74b43ebd8f4344b4552d8d347039ed9be",
-        "expectedBase": "460ec3bb0337644f3a1c9073dacbe8d2de4eb860",
-        "patchId": "214ce78bea6bf851f04e395f7a65f650fe9d4fca"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1923:2:214ce78bea6bf851f04e395f7a65f650fe9d4fca:460ec3bb0337644f3a1c9073dacbe8d2de4eb860",
-        "eventId": "github:51352502456:1:tick:0:review-retry",
-        "at": 1798035080267,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1923,
-        "requestId": "review:1923:2:214ce78bea6bf851f04e395f7a65f650fe9d4fca:460ec3bb0337644f3a1c9073dacbe8d2de4eb860",
-        "kind": "code",
-        "base": "460ec3bb0337644f3a1c9073dacbe8d2de4eb860",
-        "materialSha": "ae9225f74b43ebd8f4344b4552d8d347039ed9be",
-        "patchId": "214ce78bea6bf851f04e395f7a65f650fe9d4fca",
-        "workflowRunId": 51352590178,
-        "workflowRunAttempt": 1,
-        "materialDigest": "ec0b42521fddab12c5e3a09dd3542d7e6f0dc5b9c7f2858d9d9cc0560a519aad",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Блокер первого раунда устранён, работу можно принять. Объявления изменений кадров теперь берутся только из каталога текущего цикла `docs/release-ledger/<baseStable из cycle.json>/`. Запись прошлого stable больше не подписывает новое неразобранное отличие «изменение объявлено в #N». Улучшение по тесту тоже выполнено: в тесте runner есть `cycle.json` и запись прошлого цикла на тот же кадр, и проверено, что она в отчёт не попадает. Остальная часть решения с прошлого раунда не менялась. Объявление само кадр не принимает, а вид отличия привязан к версии просмотренной картинки. Новых существенных рисков исправление не внесло.",
-          "understanding": "Задача #1923 даёт каждому отличию скриншотов E2E вид: ожидаемое, ошибка, спорное или шум съёмки. Если вида нет, отличие помечается «не разобрано». Кадр принимается только с основанием, а неразобранное не блокирует выпуск. В этом репозитории для этого сделано:\n- необязательное поле `evidence` в записи ledger и мягкое предупреждение в `finish`;\n- сбор в runner принятых кадров, разборов из `houseplan-e2e/evidence/open` и объявлений;\n- `releaseEvidence`/`renderEvidence` с колонкой «Разбор» и ссылкой на страницу спорных кадров.\n\nВ первом раунде я вернул работу из-за одного дефекта: runner рекурсивно читал весь `docs/release-ledger`, и объявления прошлых циклов приписывались новым отличиям.\n\nТеперь в `runner.mjs:282-286` runner читает `cycle.json`, берёт `baseStable` и перечисляет только файлы `^\\d+\\.json$` в этом каталоге. Если `cycle.json` нет или он нечитаем, получается каталог `-`: объявлений нет, и ничего не падает.\n\nПо исходникам я проследил, когда сдвигается цикл. `planStableCycle` в `release-cycle.mjs` меняет `baseStable` на опубликованный тег только при возврате stable в dev, то есть после публикации. Значит, прогон stable на кандидате ещё видит объявления своего цикла, а первая бета следующего цикла уже не видит. Именно это и требовалось. В `releaseEvidence` подпись `declared` у перенесённых строк каждый раз удаляется и вычисляется заново, поэтому старая подпись из прошлого отчёта тоже не переживает смену цикла.",
-          "analysis": [
-            {
-              "topic": "Исправление блокера: объявления только текущего цикла",
-              "assessment": "Исправлено. Выбран тот вариант, который я предлагал как минимальный: каталог `baseStable` из `cycle.json`. Он согласован с тем, как цикл задаётся для автора (`AUTHOR.md`: запись лежит в `docs/release-ledger/<baseStable>/<issue>.json`) и как его читает `frameAnnouncementProblem` (`baseStableAt`). `cycle.json` сдвигается только после публикации stable (`planStableCycle`), поэтому граница проходит ровно по выпуску stable. Записи в ledger содержат поле `issue`, которое требует `declaredFrames`. Это видно, например, в `v2.1.3/1948.json`.",
-              "evidence": "`process-next/lib/runner.mjs:282-286`; `process-next/lib/release-cycle.mjs:13-30`; `docs/release-ledger/cycle.json` (`baseStable: v2.1.3`); `docs/release-ledger/v2.1.3/1948.json`; `process-next/lib/evidence.mjs`: в цикле по `unresolved` есть `delete row.declared` перед пересчётом."
-            },
-            {
-              "topic": "Тест на запись прошлого цикла",
-              "assessment": "Улучшение из прошлого отчёта выполнено. Тест кладёт `cycle.json` с `baseStable: v1`, запись `v0/40.json` и запись `v1/50.json` на тот же кадр `admin/plan/a.png`. Затем он проверяет, что `evidenceDeclared` содержит только #50. Так закрытие блокера подтверждено проверкой, а не только кодом.",
-              "evidence": "`process-next/test/evidence.test.mjs`, тест 'runner keeps comparison data through result reuse…': утверждение `assert.deepEqual(second.evidenceDeclared, [{ issue: 50, … }], 'only the current cycle')`. Набор S6 «Тесты для задачи #1923 (перед ревью)» на `ae9225f7…` имеет статус passed."
-            },
-            {
-              "topic": "Документация правила цикла",
-              "assessment": "В PROCESS.md в шаге 1 порядка разбора добавлено «Объявление действует в своём цикле: после stable оно новых изменений не объясняет». Текст совпадает с поведением кода.",
-              "evidence": "`PROCESS.md`, раздел «Порядок разбора отличий», п. 1."
-            },
-            {
-              "topic": "Остальная часть решения (без изменений с раунда 1)",
-              "assessment": "Выводы первого раунда остаются в силе, повторять их не нужно. Привязка разбора к версии картинки (`seen`) удачна, её стоит сохранить. `kind: 'accepted'` из `diff.json` не распознаётся как вид, а `declared` остаётся только подписью. Предупреждение в `finish` не останавливает слияние. Исполнитель сообщил, что шаг кадра в `houseplan-e2e` ограничен `[a-z0-9-]`. Это совпадает с шаблоном в `declarationProblems`, но я видел это только с его слов: сам код `houseplan-e2e` в материале отсутствует.",
-              "evidence": "`process-next/lib/evidence.mjs` (`reviewOf`, `releaseEvidence`, `verdict`); `process-next/remote.mjs:484-487`."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сборку и тесты я не запускал: это S7. Использован результат S6: набор «Тесты для задачи #1923 (перед ревью)» на `ae9225f74b…`, статус passed. Прогон workflow 51328182559 и исправление в ветке `houseplan-e2e` `issue/1923-unreviewed` известны только со слов исполнителя: этого кода в материале нет, и я его не проверял. А на нём держится фактическое принятие кадров и сверка объявления с тегом. Совместимость шаблона кадров с реальными именами шагов тоже известна только со слов исполнителя.\n\nИзучены по исходникам:\n- изменённый фрагмент `runner.mjs` и определение `roots`;\n- `release-cycle.mjs`, где видно, когда сдвигается `baseStable`;\n- текущий `cycle.json` и пример записи ledger;\n- обновлённый тест runner;\n- diff целиком в сравнении с отчётом раунда 1."
-        },
-        "usage": {
-          "input_tokens": 14,
-          "cache_creation_input_tokens": 52356,
-          "cache_read_input_tokens": 292747,
-          "output_tokens": 5044,
-          "output_tokens_details": {
-            "thinking_tokens": 1185
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 52356,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nБлокер первого раунда устранён, работу можно принять. Объявления изменений кадров теперь берутся только из каталога текущего цикла `docs/release-ledger/<baseStable из cycle.json>/`. Запись прошлого stable больше не подписывает новое неразобранное отличие «изменение объявлено в #N». Улучшение по тесту тоже выполнено: в тесте runner есть `cycle.json` и запись прошлого цикла на тот же кадр, и проверено, что она в отчёт не попадает. Остальная часть решения с прошлого раунда не менялась. Объявление само кадр не принимает, а вид отличия привязан к версии просмотренной картинки. Новых существенных рисков исправление не внесло.\n\n## Понимание решения\n\nЗадача #1923 даёт каждому отличию скриншотов E2E вид: ожидаемое, ошибка, спорное или шум съёмки. Если вида нет, отличие помечается «не разобрано». Кадр принимается только с основанием, а неразобранное не блокирует выпуск. В этом репозитории для этого сделано:\n- необязательное поле `evidence` в записи ledger и мягкое предупреждение в `finish`;\n- сбор в runner принятых кадров, разборов из `houseplan-e2e/evidence/open` и объявлений;\n- `releaseEvidence`/`renderEvidence` с колонкой «Разбор» и ссылкой на страницу спорных кадров.\n\nВ первом раунде я вернул работу из-за одного дефекта: runner рекурсивно читал весь `docs/release-ledger`, и объявления прошлых циклов приписывались новым отличиям.\n\nТеперь в `runner.mjs:282-286` runner читает `cycle.json`, берёт `baseStable` и перечисляет только файлы `^\\d+\\.json$` в этом каталоге. Если `cycle.json` нет или он нечитаем, получается каталог `-`: объявлений нет, и ничего не падает.\n\nПо исходникам я проследил, когда сдвигается цикл. `planStableCycle` в `release-cycle.mjs` меняет `baseStable` на опубликованный тег только при возврате stable в dev, то есть после публикации. Значит, прогон stable на кандидате ещё видит объявления своего цикла, а первая бета следующего цикла уже не видит. Именно это и требовалось. В `releaseEvidence` подпись `declared` у перенесённых строк каждый раз удаляется и вычисляется заново, поэтому старая подпись из прошлого отчёта тоже не переживает смену цикла.\n\n## Разбор решения\n\n### Исправление блокера: объявления только текущего цикла\n\nИсправлено. Выбран тот вариант, который я предлагал как минимальный: каталог `baseStable` из `cycle.json`. Он согласован с тем, как цикл задаётся для автора (`AUTHOR.md`: запись лежит в `docs/release-ledger/<baseStable>/<issue>.json`) и как его читает `frameAnnouncementProblem` (`baseStableAt`). `cycle.json` сдвигается только после публикации stable (`planStableCycle`), поэтому граница проходит ровно по выпуску stable. Записи в ledger содержат поле `issue`, которое требует `declaredFrames`. Это видно, например, в `v2.1.3/1948.json`.\n\nОснование: `process-next/lib/runner.mjs:282-286`; `process-next/lib/release-cycle.mjs:13-30`; `docs/release-ledger/cycle.json` (`baseStable: v2.1.3`); `docs/release-ledger/v2.1.3/1948.json`; `process-next/lib/evidence.mjs`: в цикле по `unresolved` есть `delete row.declared` перед пересчётом.\n\n### Тест на запись прошлого цикла\n\nУлучшение из прошлого отчёта выполнено. Тест кладёт `cycle.json` с `baseStable: v1`, запись `v0/40.json` и запись `v1/50.json` на тот же кадр `admin/plan/a.png`. Затем он проверяет, что `evidenceDeclared` содержит только #50. Так закрытие блокера подтверждено проверкой, а не только кодом.\n\nОснование: `process-next/test/evidence.test.mjs`, тест 'runner keeps comparison data through result reuse…': утверждение `assert.deepEqual(second.evidenceDeclared, [{ issue: 50, … }], 'only the current cycle')`. Набор S6 «Тесты для задачи #1923 (перед ревью)» на `ae9225f7…` имеет статус passed.\n\n### Документация правила цикла\n\nВ PROCESS.md в шаге 1 порядка разбора добавлено «Объявление действует в своём цикле: после stable оно новых изменений не объясняет». Текст совпадает с поведением кода.\n\nОснование: `PROCESS.md`, раздел «Порядок разбора отличий», п. 1.\n\n### Остальная часть решения (без изменений с раунда 1)\n\nВыводы первого раунда остаются в силе, повторять их не нужно. Привязка разбора к версии картинки (`seen`) удачна, её стоит сохранить. `kind: 'accepted'` из `diff.json` не распознаётся как вид, а `declared` остаётся только подписью. Предупреждение в `finish` не останавливает слияние. Исполнитель сообщил, что шаг кадра в `houseplan-e2e` ограничен `[a-z0-9-]`. Это совпадает с шаблоном в `declarationProblems`, но я видел это только с его слов: сам код `houseplan-e2e` в материале отсутствует.\n\nОснование: `process-next/lib/evidence.mjs` (`reviewOf`, `releaseEvidence`, `verdict`); `process-next/remote.mjs:484-487`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСборку и тесты я не запускал: это S7. Использован результат S6: набор «Тесты для задачи #1923 (перед ревью)» на `ae9225f74b…`, статус passed. Прогон workflow 51328182559 и исправление в ветке `houseplan-e2e` `issue/1923-unreviewed` известны только со слов исполнителя: этого кода в материале нет, и я его не проверял. А на нём держится фактическое принятие кадров и сверка объявления с тегом. Совместимость шаблона кадров с реальными именами шагов тоже известна только со слов исполнителя.\n\nИзучены по исходникам:\n- изменённый фрагмент `runner.mjs` и определение `roots`;\n- `release-cycle.mjs`, где видно, когда сдвигается `baseStable`;\n- текущий `cycle.json` и пример записи ledger;\n- обновлённый тест runner;\n- diff целиком в сравнении с отчётом раунда 1.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 460ec3bb0337644f3a1c9073dacbe8d2de4eb860 → ae9225f74b43ebd8f4344b4552d8d347039ed9be\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1923, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n### Цель и результат\nРаньше отчёт показывал отличия скриншотов E2E одним списком, и принять можно было любой кадр со ссылкой на что угодно. Теперь у каждого отличия есть вид или пометка «не разобрано», а принять кадр можно только с основанием. Выпуск разбор не останавливает.\n\nПроба на 2.2.0-beta.6: 94 отличия сведены к 10 вопросам владельцу, одной ошибке (#1949) и одному случаю шума съёмки. Ни один кадр не принят: изменения beta.6 никто не объявлял. Результат — [страница спорных кадров](https://github.com/Matysh/houseplan-e2e/blob/main/evidence/open/README.md).\n\n### Решение и альтернативы\n- **Объявление** — необязательное поле `evidence` в записи `docs/release-ledger`, которую продуктовая задача и так пишет. Отдельная анкета или раздел issue не нужны; объявление проходит ревью вместе с кодом. `finish` предупреждает только о нечитаемом поле.\n- **Разбор** хранится в `houseplan-e2e` рядом с эталонами (`evidence/open`), принимает кадры только `scripts/evidence-review.mjs` через workflow «Разобрать кадры E2E» (PR houseplan-e2e#234 и следующий с исправлением списка). Скрипт сверяет кадр с объявлением на теге проверенной версии. Без объявления нужна ссылка на решение владельца; кадр, который добавил или убрал сценарий, принимается по PR сценария.\n- **Отчёт** (`process-next/lib/evidence.mjs`) показывает вид, а для неразобранного — задачу, которая объявила изменение.\n- `golden-accept` не объединён с этим порядком: его эталоны лежат здесь и служат тестами. Правило записано общее.\n\n### Риски и места для внимания\n- Разбор относится к картинке. На другой машине кадр той же версии отличается отдельными пикселями, поэтому свежее сравнение узнаёт разобранную картинку попиксельно (до 0,01 %), а не по хешу.\n- Кадр, который в этом выпуске не снимали, закрывается принятием картинки той же версии. Для кадра, снятого сейчас, это правило не действует: иначе повторный прогон версии закрыл бы настоящее отличие.\n- Что агент посмотрел на картинку, программой не проверить: скрипт требует описание увиденного, но не его правдивость.\n- Объявление принимается только с тега: добавленное после выпуска не считается.\n\n### Проверки и ограничения\n- Тесты отчёта и объявлений — `process-next/test/evidence.test.mjs`; разбор, страница и группы — `test/evidence.test.mjs` в `houseplan-e2e`.\n- Workflow запущен на настоящем прогоне 51328182559 без записи и с записью. Разбор совпал с двумя другими прогонами beta.6: новых неразобранных среди этих кадров нет.\n- Принятие по объявлению проверено только тестами: в beta.6 объявлений ещё нет.\n- Локально в `process-next` падают #1193 и #1314 — как и до изменения, только в этом контейнере.\n\n### Исправления по предыдущему ревью\nПервый раунд, материал `24309186`. Новый материал — `ae9225f74b`.\n\n- Блокер «объявления из прошлых циклов» → runner читает только каталог `baseStable` из `cycle.json`. Тот же недостаток был в `houseplan-e2e`, где он опаснее: старое объявление могло стать основанием для принятия кадра. Он исправлен в ветке `issue/1923-unreviewed`.\n- Предложение по тесту runner → в тесте есть `cycle.json` и запись прошлого цикла на тот же кадр; в отчёт она не попадает.\n- PROCESS: записано, что объявление действует в своём цикле.\n- Совместимость имён кадров: `houseplan-e2e` допускает в шаге только `[a-z0-9-]` (`evidence()` в `tests/lib/ha-page.mjs`), это уже проверка здесь.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n```\n\n</details>\n",
-        "createdAt": "2026-12-23T14:14:47.680Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1923,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1923",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "### Цель и результат\nРаньше отчёт показывал отличия скриншотов E2E одним списком, и принять можно было любой кадр со ссылкой на что угодно. Теперь у каждого отличия есть вид или пометка «не разобрано», а принять кадр можно только с основанием. Выпуск разбор не останавливает.\n\nПроба на 2.2.0-beta.6: 94 отличия сведены к 10 вопросам владельцу, одной ошибке (#1949) и одному случаю шума съёмки. Ни один кадр не принят: изменения beta.6 никто не объявлял. Результат — [страница спорных кадров](https://github.com/Matysh/houseplan-e2e/blob/main/evidence/open/README.md).\n\n### Решение и альтернативы\n- **Объявление** — необязательное поле `evidence` в записи `docs/release-ledger`, которую продуктовая задача и так пишет. Отдельная анкета или раздел issue не нужны; объявление проходит ревью вместе с кодом. `finish` предупреждает только о нечитаемом поле.\n- **Разбор** хранится в `houseplan-e2e` рядом с эталонами (`evidence/open`), принимает кадры только `scripts/evidence-review.mjs` через workflow «Разобрать кадры E2E» (PR houseplan-e2e#234 и следующий с исправлением списка). Скрипт сверяет кадр с объявлением на теге проверенной версии. Без объявления нужна ссылка на решение владельца; кадр, который добавил или убрал сценарий, принимается по PR сценария.\n- **Отчёт** (`process-next/lib/evidence.mjs`) показывает вид, а для неразобранного — задачу, которая объявила изменение.\n- `golden-accept` не объединён с этим порядком: его эталоны лежат здесь и служат тестами. Правило записано общее.\n\n### Риски и места для внимания\n- Разбор относится к картинке. На другой машине кадр той же версии отличается отдельными пикселями, поэтому свежее сравнение узнаёт разобранную картинку попиксельно (до 0,01 %), а не по хешу.\n- Кадр, который в этом выпуске не снимали, закрывается принятием картинки той же версии. Для кадра, снятого сейчас, это правило не действует: иначе повторный прогон версии закрыл бы настоящее отличие.\n- Что агент посмотрел на картинку, программой не проверить: скрипт требует описание увиденного, но не его правдивость.\n- Объявление принимается только с тега: добавленное после выпуска не считается.\n\n### Проверки и ограничения\n- Тесты отчёта и объявлений — `process-next/test/evidence.test.mjs`; разбор, страница и группы — `test/evidence.test.mjs` в `houseplan-e2e`.\n- Workflow запущен на настоящем прогоне 51328182559 без записи и с записью. Разбор совпал с двумя другими прогонами beta.6: новых неразобранных среди этих кадров нет.\n- Принятие по объявлению проверено только тестами: в beta.6 объявлений ещё нет.\n- Локально в `process-next` падают #1193 и #1314 — как и до изменения, только в этом контейнере.\n\n### Исправления по предыдущему ревью\nПервый раунд, материал `24309186`. Новый материал — `ae9225f74b`.\n\n- Блокер «объявления из прошлых циклов» → runner читает только каталог `baseStable` из `cycle.json`. Тот же недостаток был в `houseplan-e2e`, где он опаснее: старое объявление могло стать основанием для принятия кадра. Он исправлен в ветке `issue/1923-unreviewed`.\n- Предложение по тесту runner → в тесте есть `cycle.json` и запись прошлого цикла на тот же кадр; в отчёт она не попадает.\n- PROCESS: записано, что объявление действует в своём цикле.\n- Совместимость имён кадров: `houseplan-e2e` допускает в шаге только `[a-z0-9-]` (`evidence()` в `tests/lib/ha-page.mjs`), это уже проверка здесь.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_"
-        },
-        "artifactId": 17670488106,
-        "runId": 51352590178,
-        "runAttempt": 1,
-        "completedAt": "2026-12-23T14:14:52Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51352590178",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "460ec3bb0337644f3a1c9073dacbe8d2de4eb860"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1798035326874,
-      "automationDetail": "Git push failed (exit 1)"
+      "devBuild": {
+        "status": "not-required"
+      }
     },
     "1924": {
       "issue": 1924,
@@ -3527,124 +3395,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1923,
-    "worker": "finish",
-    "token": "1205:finish:0313739d-eb9e-433c-ace0-f84989d0ae96:finish:1:admit",
-    "fence": 1205,
-    "materialSha": "ae9225f74b43ebd8f4344b4552d8d347039ed9be",
-    "expectedBase": "460ec3bb0337644f3a1c9073dacbe8d2de4eb860",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798034949175,
-    "expiresAt": 1798038922086,
-    "patchId": "214ce78bea6bf851f04e395f7a65f650fe9d4fca",
-    "reviewRequest": "review:1923:2:214ce78bea6bf851f04e395f7a65f650fe9d4fca:460ec3bb0337644f3a1c9073dacbe8d2de4eb860"
-  },
+  "active": null,
   "events": {
-    "finish:c65798ab-25bc-4bf4-8412-fd33fa4190ac:finish:2:synchronized": {
-      "digest": "3e0377afaac8620c20950bf23ff41caf11df7a4646845eca507ae59b08019157",
-      "issue": 1923
-    },
-    "dev-build:51349482721:1:webhook": {
-      "digest": "85409e096cada431dc85ffa9e31c669bf44f585cd91dae8a8f117a64748283b8",
-      "issue": 1923
-    },
-    "dev-build:51349482721:1:webhook:e52812a2-34a7-43d5-8c04-e350f6f7b2ac:delivered": {
-      "digest": "5eb47f703009e30537575fdf18c37ee69c59683e3478b94beff21401f2e3085b",
-      "issue": 1923
-    },
-    "finish:31955ef9-73d0-4f19-9ac5-72d87d982fdc": {
-      "digest": "047974d77012f374006c40c2db0e141f279633d8ed3a02f39c5986fc96b95751",
-      "issue": 1923
-    },
-    "github:51350040117:1:completions:message:9163f79bcc373da13530a9f5515c0ec67082ccc9ac30b372c8b4f5467ec08f53": {
-      "digest": "b41dd3bbcb6722590bd6bb04b4acbcf2e762f0253575101fbea4372b1f3116f9",
-      "issue": 1923
-    },
-    "github:51350040117:1:completions:message:10d991eb05b3e5e4112d2cc6b6d9866f0d72c7b79a50af34c691fe4893b1f7cb": {
-      "digest": "30ae25e0622b22b71d4e8d5e290475d1221ac6ec5ba49609f206535863765d4b",
-      "issue": 1923
-    },
-    "finish:c65798ab-25bc-4bf4-8412-fd33fa4190ac:finish:3:s6-label": {
-      "digest": "b7a836e51e3fddbc9d426c2f58cd9c926f8cdc3422714b1a848ffd3d03be5669",
-      "issue": 1923
-    },
-    "finish:c65798ab-25bc-4bf4-8412-fd33fa4190ac:finish:4:review-requested": {
-      "digest": "f800ec072d14de5a961cd246041ab5a91db9705f5a1f915cc48cee969ef4e639",
-      "issue": 1923
-    },
-    "github:51350257707:1:completions:message:895e867f34f44fa470c493a33294814332ea33d1a002f8f480c56dada9624657": {
-      "digest": "71a5aa96ce3068e1c6808d9ca7b27a41214682fcca87458a00b22eeb5d3a6918",
-      "issue": 1923
-    },
-    "github:51350501346:1:completions:message:786e279febe6e10412a682f8b0518ac05bc0d426a1e31a5f9dfe2a36b46b82c7": {
-      "digest": "6bdbf9589c08ef9edb4cb3bf824f135da59df6e78116aff32fd6cfba24e9fe0d",
-      "issue": 1923
-    },
-    "github:51351515763:1:tick:0:review-return": {
-      "digest": "2eaac7aaf67dcdeb9b16a9ccb3d181b1e482ef46b08401854fcd7b69ab018f62",
-      "issue": 1923
-    },
-    "github:51351515763:1:tick:0:return-label": {
-      "digest": "f60c862d6c5471201e0a4e0125fbfe69009d05a4ecb8a81e4ab9f16715fae7f3",
-      "issue": 1923
-    },
-    "github:51351515763:1:completions:report:f817a6878abd4eea9dd97add337cada39bbbff62db988e7e2fa8015eeb0de19b": {
-      "digest": "175eeaa821ba9623058bf3aa325fb249b0a39e050df5391f6662f0aaa85e08f5",
-      "issue": 1923
-    },
-    "github:51351515763:1:completions:metadata:7c58cd2c-dd11-4787-aff8-35e874317e71:task-notice:1923::": {
-      "digest": "9a000629544b5fce1cbace9ee9e3c4d4796cb0f4615cb63f68f3ee90e12534b1",
-      "issue": 1923
-    },
-    "finish:0313739d-eb9e-433c-ace0-f84989d0ae96:finish:2:synchronized": {
-      "digest": "1a6dab9699deb1b15a192e99a88769dcf3720f3f833cbf0815889cd64425e3e7",
-      "issue": 1923
-    },
-    "finish:be66b585-84d1-43d8-b243-bb7666958ec9": {
-      "digest": "07c58cf219672f15c07ed1f07f309b67b4f8c7f73d24446185973d2a9207e284",
-      "issue": 1923
-    },
-    "finish:0313739d-eb9e-433c-ace0-f84989d0ae96:finish:3:s6-label": {
-      "digest": "3c1d2ca3e13ece2aab2f1067ee41873ed315377129591e42122b1aff58d3b676",
-      "issue": 1923
-    },
-    "finish:0313739d-eb9e-433c-ace0-f84989d0ae96:finish:4:review-requested": {
-      "digest": "64686253a14a94a86a58f0436a0387d5bd53c967d42580235292d55d7a38c7b5",
-      "issue": 1923
-    },
-    "github:51352502456:1:tick:0:review-retry": {
-      "digest": "79f69f518c2f50f92e4aabd6b4323ea5ab4332b2024b04637e58fdfd68bccd64",
-      "issue": 1923
-    },
-    "github:51352502456:1:completions:message:716ef12ec2b6dbd1a41d8bd10e1bf652c2d802a9a4f367ac70c3309c6df57844": {
-      "digest": "4c319c4763de34dc2cd722766db6d49adf456fa8a968686238a7c1a3c759ca8f",
-      "issue": 1923
-    },
-    "github:51352502456:1:completions:message:2ad5e14fade807dfcb44022a59ecd7eac3e7d70801e8a9051423fb16271bf524": {
-      "digest": "5bc6d992399e14d7e6abb0c9bc97772808c7ce3a8d72eb0160c0c04e1fca9a58",
-      "issue": 1923
-    },
-    "github:51352502456:1:completions:message:19ef6cb49d63801d801024e7ea1b292576a81084a50ae8387c811ced194c6a52": {
-      "digest": "47ef70c24a444bbdcc215463ae34bfbe37c197bec349d1dc01826d9c98d8f732",
-      "issue": 1923
-    },
-    "finish:0313739d-eb9e-433c-ace0-f84989d0ae96:finish:7:review-presentation": {
-      "digest": "f270ff7180cef0f7214b3a30f129aeb71c3b7ffbe447230e8a0a93684ee1bb92",
-      "issue": 1923
-    },
-    "finish:0313739d-eb9e-433c-ace0-f84989d0ae96:finish:7:review-complete": {
-      "digest": "4b209afcaaf5f55ea9eb5c610860cbafb52475497f2dd0752a050f385dea997c",
-      "issue": 1923
-    },
-    "github:51353346090:1:tick:0:automation-pending": {
-      "digest": "7c14ed26f03cc69fc26d58ec5ad61b2f4193a80fff1a312e903966a3f64693e9",
-      "issue": 1923
-    },
-    "finish:0313739d-eb9e-433c-ace0-f84989d0ae96:finish:8:automation-pending": {
-      "digest": "15c00fe79e596b6b346236af83a35914900564c96984e555d4c27bf9d318ab0a",
-      "issue": 1923
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3671,146 +3423,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:c65798ab-25bc-4bf4-8412-fd33fa4190ac": {
-      "digest": "71963a67eb100f61a322ce69b4b8c00b82a301b8e3bbf9436b73b9de275d44e9",
-      "issue": 1923,
-      "message": {
-        "kind": "queued",
-        "issue": 1923,
-        "at": 1798034364422,
-        "entry": 1,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "24309186e3bcd81ff2d4d651d7e7d2eb34bb5852",
-        "delivered": true
-      }
-    },
-    "finish:c65798ab-25bc-4bf4-8412-fd33fa4190ac:finish:1:admit": {
-      "digest": "5a4febcb04a637e2b9ede13e80d076fd337f0f25a51bdb8732367314f19555db",
-      "issue": 1923,
-      "message": {
-        "kind": "admitted",
-        "issue": 1923,
-        "at": 1798034370523,
-        "entry": 1,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "24309186e3bcd81ff2d4d651d7e7d2eb34bb5852",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:c65798ab-25bc-4bf4-8412-fd33fa4190ac:finish:3:s6-complete": {
-      "digest": "b7ff04ddaa170338d5bd9c0504b4454e8b58caa16b6d0b51f098c06b8cc0e7b3",
-      "issue": 1923,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1923,
-        "at": 1798034468288,
-        "entry": 1,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "24309186e3bcd81ff2d4d651d7e7d2eb34bb5852",
-        "phase": "review",
-        "evidence": {
-          "id": "20261223T135943247-3bc52255",
-          "name": "Тесты для задачи #1923 (перед ревью)",
-          "reportPath": "/home/claude/hp/.git/process-next/runs/20261223T135943247-3bc52255/report.json",
-          "materialSha": "24309186e3bcd81ff2d4d651d7e7d2eb34bb5852",
-          "status": "passed",
-          "finishedAt": "2026-12-23T14:01:07.237Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "### Цель и результат\nРаньше отчёт показывал отличия скриншотов E2E одним списком, и принять можно было любой кадр со ссылкой на что угодно. Теперь у каждого отличия есть вид или пометка «не разобрано», а принять кадр можно только с основанием. Выпуск разбор не останавливает.\n\nПроба на 2.2.0-beta.6: 94 отличия сведены к 10 вопросам владельцу, одной ошибке (#1949) и одному случаю шума съёмки. Ни один кадр не принят: изменения beta.6 никто не объявлял. Результат — [страница спорных кадров](https://github.com/Matysh/houseplan-e2e/blob/main/evidence/open/README.md).\n\n### Решение и альтернативы\n- **Объявление** — необязательное поле `evidence` в записи `docs/release-ledger`, которую продуктовая задача и так пишет. Отдельная анкета или раздел issue не нужны; объявление проходит ревью вместе с кодом. `finish` предупреждает только о нечитаемом поле.\n- **Разбор** хранится в `houseplan-e2e` рядом с эталонами (`evidence/open`), принимает кадры только `scripts/evidence-review.mjs` через workflow «Разобрать кадры E2E» (PR houseplan-e2e#234 и следующий с исправлением списка). Скрипт сверяет кадр с объявлением на теге проверенной версии. Без объявления нужна ссылка на решение владельца; кадр, который добавил или убрал сценарий, принимается по PR сценария.\n- **Отчёт** (`process-next/lib/evidence.mjs`) показывает вид, а для неразобранного — задачу, которая объявила изменение.\n- `golden-accept` не объединён с этим порядком: его эталоны лежат здесь и служат тестами. Правило записано общее.\n\n### Риски и места для внимания\n- Разбор относится к картинке. На другой машине кадр той же версии отличается отдельными пикселями, поэтому свежее сравнение узнаёт разобранную картинку попиксельно (до 0,01 %), а не по хешу.\n- Кадр, который в этом выпуске не снимали, закрывается принятием картинки той же версии. Для кадра, снятого сейчас, это правило не действует: иначе повторный прогон версии закрыл бы настоящее отличие.\n- Что агент посмотрел на картинку, программой не проверить: скрипт требует описание увиденного, но не его правдивость.\n- Объявление принимается только с тега: добавленное после выпуска не считается.\n\n### Проверки и ограничения\n- Тесты отчёта и объявлений — `process-next/test/evidence.test.mjs`; разбор, страница и группы — `test/evidence.test.mjs` в `houseplan-e2e`.\n- Workflow запущен на настоящем прогоне 51328182559 без записи и с записью. Разбор совпал с двумя другими прогонами beta.6: новых неразобранных среди этих кадров нет.\n- Принятие по объявлению проверено только тестами: в beta.6 объявлений ещё нет.\n- Локально в `process-next` падают #1193 и #1314 — как и до изменения, только в этом контейнере.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:0313739d-eb9e-433c-ace0-f84989d0ae96": {
-      "digest": "724fb19883bb3370e43a4a9b0ac2c86e034034fc66051f8f8782358dc1a6e6cc",
-      "issue": 1923,
-      "message": {
-        "kind": "queued",
-        "issue": 1923,
-        "at": 1798034944402,
-        "entry": 2,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "ae9225f74b43ebd8f4344b4552d8d347039ed9be",
-        "evidence": {
-          "id": "20261223T135943247-3bc52255",
-          "name": "Тесты для задачи #1923 (перед ревью)",
-          "reportPath": "/home/claude/hp/.git/process-next/runs/20261223T135943247-3bc52255/report.json",
-          "materialSha": "24309186e3bcd81ff2d4d651d7e7d2eb34bb5852",
-          "status": "passed",
-          "finishedAt": "2026-12-23T14:01:07.237Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:0313739d-eb9e-433c-ace0-f84989d0ae96:finish:1:admit": {
-      "digest": "c1063d64bea5f6ac2302b4cadfb99105fef37710b291c130eabf59ffa8595c45",
-      "issue": 1923,
-      "message": {
-        "kind": "admitted",
-        "issue": 1923,
-        "at": 1798034949175,
-        "entry": 2,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "ae9225f74b43ebd8f4344b4552d8d347039ed9be",
-        "phase": "sync",
-        "evidence": {
-          "id": "20261223T135943247-3bc52255",
-          "name": "Тесты для задачи #1923 (перед ревью)",
-          "reportPath": "/home/claude/hp/.git/process-next/runs/20261223T135943247-3bc52255/report.json",
-          "materialSha": "24309186e3bcd81ff2d4d651d7e7d2eb34bb5852",
-          "status": "passed",
-          "finishedAt": "2026-12-23T14:01:07.237Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:0313739d-eb9e-433c-ace0-f84989d0ae96:finish:3:s6-complete": {
-      "digest": "0b18002d892d1a74328e28dfe75680394d0301e4bccaeb9cfa234704e2f5bb1f",
-      "issue": 1923,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1923,
-        "at": 1798035046037,
-        "entry": 2,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "ae9225f74b43ebd8f4344b4552d8d347039ed9be",
-        "phase": "review",
-        "evidence": {
-          "id": "20261223T140922027-bd6f2868",
-          "name": "Тесты для задачи #1923 (перед ревью)",
-          "reportPath": "/home/claude/hp/.git/process-next/runs/20261223T140922027-bd6f2868/report.json",
-          "materialSha": "ae9225f74b43ebd8f4344b4552d8d347039ed9be",
-          "status": "passed",
-          "finishedAt": "2026-12-23T14:10:45.097Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": true,
-        "reviewChanges": "### Цель и результат\nРаньше отчёт показывал отличия скриншотов E2E одним списком, и принять можно было любой кадр со ссылкой на что угодно. Теперь у каждого отличия есть вид или пометка «не разобрано», а принять кадр можно только с основанием. Выпуск разбор не останавливает.\n\nПроба на 2.2.0-beta.6: 94 отличия сведены к 10 вопросам владельцу, одной ошибке (#1949) и одному случаю шума съёмки. Ни один кадр не принят: изменения beta.6 никто не объявлял. Результат — [страница спорных кадров](https://github.com/Matysh/houseplan-e2e/blob/main/evidence/open/README.md).\n\n### Решение и альтернативы\n- **Объявление** — необязательное поле `evidence` в записи `docs/release-ledger`, которую продуктовая задача и так пишет. Отдельная анкета или раздел issue не нужны; объявление проходит ревью вместе с кодом. `finish` предупреждает только о нечитаемом поле.\n- **Разбор** хранится в `houseplan-e2e` рядом с эталонами (`evidence/open`), принимает кадры только `scripts/evidence-review.mjs` через workflow «Разобрать кадры E2E» (PR houseplan-e2e#234 и следующий с исправлением списка). Скрипт сверяет кадр с объявлением на теге проверенной версии. Без объявления нужна ссылка на решение владельца; кадр, который добавил или убрал сценарий, принимается по PR сценария.\n- **Отчёт** (`process-next/lib/evidence.mjs`) показывает вид, а для неразобранного — задачу, которая объявила изменение.\n- `golden-accept` не объединён с этим порядком: его эталоны лежат здесь и служат тестами. Правило записано общее.\n\n### Риски и места для внимания\n- Разбор относится к картинке. На другой машине кадр той же версии отличается отдельными пикселями, поэтому свежее сравнение узнаёт разобранную картинку попиксельно (до 0,01 %), а не по хешу.\n- Кадр, который в этом выпуске не снимали, закрывается принятием картинки той же версии. Для кадра, снятого сейчас, это правило не действует: иначе повторный прогон версии закрыл бы настоящее отличие.\n- Что агент посмотрел на картинку, программой не проверить: скрипт требует описание увиденного, но не его правдивость.\n- Объявление принимается только с тега: добавленное после выпуска не считается.\n\n### Проверки и ограничения\n- Тесты отчёта и объявлений — `process-next/test/evidence.test.mjs`; разбор, страница и группы — `test/evidence.test.mjs` в `houseplan-e2e`.\n- Workflow запущен на настоящем прогоне 51328182559 без записи и с записью. Разбор совпал с двумя другими прогонами beta.6: новых неразобранных среди этих кадров нет.\n- Принятие по объявлению проверено только тестами: в beta.6 объявлений ещё нет.\n- Локально в `process-next` падают #1193 и #1314 — как и до изменения, только в этом контейнере.\n\n### Исправления по предыдущему ревью\nПервый раунд, материал `24309186`. Новый материал — `ae9225f74b`.\n\n- Блокер «объявления из прошлых циклов» → runner читает только каталог `baseStable` из `cycle.json`. Тот же недостаток был в `houseplan-e2e`, где он опаснее: старое объявление могло стать основанием для принятия кадра. Он исправлен в ветке `issue/1923-unreviewed`.\n- Предложение по тесту runner → в тесте есть `cycle.json` и запись прошлого цикла на тот же кадр; в отчёт она не попадает.\n- PROCESS: записано, что объявление действует в своём цикле.\n- Совместимость имён кадров: `houseplan-e2e` допускает в шаге только `[a-z0-9-]` (`evidence()` в `tests/lib/ha-page.mjs`), это уже проверка здесь.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
