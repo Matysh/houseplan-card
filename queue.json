@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52550,
+  "revision": 52551,
   "nextTicket": 1214,
   "nextFence": 1214,
   "tasks": {
@@ -3397,7 +3397,7 @@
     "expectedBase": null,
     "phase": "sync",
     "admittedAt": 1798043734833,
-    "expiresAt": 1798045854772
+    "expiresAt": 1798045914548
   },
   "events": {
     "release-return-finish:4ab58292-9e0b-4320-88f9-27c14652d3c5:finish:1:automation-pending": {
@@ -3534,6 +3534,10 @@
     },
     "finish:4ce5bd8b-b3aa-45c8-bd85-252e2a7eb355": {
       "digest": "2837ee1e003581829bab56c50729965b7a1227e8f82df51449884717f3fffd15",
+      "issue": 1958
+    },
+    "finish:d7774f72-abeb-4f54-8cbf-ce99b8a9070d": {
+      "digest": "44de5c656b68759e8dfefd7ef477985d258d4edd1359cf451035f9a19dfe0169",
       "issue": 1958
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
