@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52689,
+  "revision": 52690,
   "nextTicket": 1223,
   "nextFence": 1222,
   "tasks": {
@@ -2471,14 +2471,15 @@
         "demo/smoke_plan_rotation_editors.mjs"
       ],
       "notice": {
-        "key": "1:s6-expanded-invalid-proof",
+        "key": "2:s6-expanded-invalid-proof",
         "reason": "s6-expanded-invalid-proof",
-        "status": "delivered",
+        "status": "pending",
         "fromStatus": "S6-in-progress",
-        "at": 1798050395817,
-        "entry": 1,
-        "eventId": "finish:78ff5fc8-a214-428f-942a-b2f0f20cef50:finish:3:return:return:1959"
-      }
+        "at": 1798051727029,
+        "entry": 2,
+        "eventId": "finish:7e448fbf-b329-4685-86eb-ab7eb2d2635e:finish:2:return:return:1959"
+      },
+      "reason": "s6-expanded-invalid-proof"
     },
     "1960": {
       "issue": 1960,
@@ -3457,18 +3458,7 @@
   "waiting": [
     1960
   ],
-  "active": {
-    "issue": 1959,
-    "worker": "github-coordinator",
-    "token": "1221:github:51410796827:1:tick:2:admit",
-    "fence": 1221,
-    "materialSha": "1613c48dffa174627f4c2b081305f9b584c4a287",
-    "expectedBase": "c8f0a55360abaa485d3e98a8bb33b50e7177e392",
-    "phase": "testing",
-    "admittedAt": 1798051694777,
-    "expiresAt": 1798052021111,
-    "patchId": "5e1bfbf24d195874e9c0883b2d33a0640b593fb3"
-  },
+  "active": null,
   "events": {
     "finish:ba86154c-c4cb-435a-aa57-aa083fb9d22f": {
       "digest": "2c4f8bd8ef35c950c20c944ab4cad2848518582606a442a0ec823f80ac282437",
@@ -3488,6 +3478,10 @@
     },
     "finish:7e448fbf-b329-4685-86eb-ab7eb2d2635e:finish:1:synchronized": {
       "digest": "7f2f8bd6db2f27afb15661e562620f42490cb0f5a625c9620732807cc034142d",
+      "issue": 1959
+    },
+    "finish:7e448fbf-b329-4685-86eb-ab7eb2d2635e:finish:2:return": {
+      "digest": "d8cda3c00fda1260377b0d0faf7f698a9af3278eba529b5476997c953052ae70",
       "issue": 1959
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3607,6 +3601,25 @@
         "layer": "product",
         "materialSha": "858f171765a897ddee3fb75b34e1185f12c1e172",
         "phase": "sync"
+      }
+    },
+    "finish:7e448fbf-b329-4685-86eb-ab7eb2d2635e:finish:2:return:return:1959": {
+      "digest": "d8cda3c00fda1260377b0d0faf7f698a9af3278eba529b5476997c953052ae70",
+      "issue": 1959,
+      "message": {
+        "kind": "return",
+        "issue": 1959,
+        "at": 1798051727029,
+        "entry": 2,
+        "notice": {
+          "key": "2:s6-expanded-invalid-proof",
+          "reason": "s6-expanded-invalid-proof",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1798051727029,
+          "entry": 2,
+          "eventId": "finish:7e448fbf-b329-4685-86eb-ab7eb2d2635e:finish:2:return:return:1959"
+        }
       }
     }
   },
