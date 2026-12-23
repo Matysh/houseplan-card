@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.2.0-beta.6 — 2026-12-23
+
 - Run the independent LED light geometry checks directly in the nightly mutation guards. [#1926](https://github.com/Matysh/houseplan-card/issues/1926)
 
 - Require a release entry only from tasks that change the shipped product, finish the bookkeeping of published releases, and handle repaired entries first. [#1927](https://github.com/Matysh/houseplan-card/issues/1927)

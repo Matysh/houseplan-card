@@ -138,7 +138,11 @@ export class PropertiesEditor {
       },
       parse: (field, raw) => this.parse(field, raw),
       commit: (identity, changes, current) => this.commit(identity, changes, current),
-      changed: () => this.host.requestUpdate(), focus: field => this.focus(field),
+      // The canvas-only draft painter owns pointer frames, not the inspector.
+      // While Draw still owns a preview, an unnamed update would leave Save
+      // and the field errors painted from the previous draft.
+      changed: () => this.host.requestUpdate('propertiesDraft', null),
+      focus: field => this.focus(field),
       beforeFinish: field => {
         const control = [...this.host.renderRoot.querySelectorAll<HTMLElement>('[data-property]')].find(node=>node.dataset.property===field);
         const picker = control?.querySelector<HpColorOpacity>('hp-color-opacity')

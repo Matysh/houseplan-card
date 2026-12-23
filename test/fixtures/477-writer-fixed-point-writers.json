@@ -13,7 +13,7 @@
     { "owner": "_physicalRotateUp", "class": "fixed-point", "witness": "test/plan-optimizer.test.mjs" },
     { "owner": "_rszUp", "class": "fixed-point", "witness": "test/resize-optimize.test.mjs" },
     { "owner": "_confirmRoomDelete", "class": "fixed-point-references", "witness": "test/writer-fixed-point.test.mjs" },
-    { "owner": "_wallThickApply", "class": "fixed-point", "witness": "test/wall-thickness.test.mjs" },
+    { "owner": "applyWallThickness", "class": "fixed-point", "witness": "test/wall-thickness.test.mjs" },
     { "owner": "_opPointerUp", "class": "fixed-point", "witness": "test/partition-openings.test.mjs" },
     { "owner": "_saveOpening", "class": "fixed-point", "witness": "test/partition-openings.test.mjs" },
     { "owner": "_deleteOpening", "class": "fixed-point", "witness": "test/partition-openings.test.mjs" },

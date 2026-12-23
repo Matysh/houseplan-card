@@ -16,12 +16,12 @@ const state = () => page.evaluate(() => ({
   identity: window.__card._editorRuntime.properties.identity?.objectId ?? null,
   tool: window.__card._decorTool,
 }));
-const point = (x, y) => card.locator('.decorlayer').evaluate((stage, [x,y]) => {
+const point = (x, y) => card.locator('.decorlayer:not(.hp-live-decor *)').evaluate((stage, [x,y]) => {
   const p = new DOMPoint(x * 5000, y * 5000).matrixTransform(stage.getScreenCTM());
   return { x: p.x, y: p.y };
 }, [x,y]);
 const uncoveredPoint = () => card.evaluate(c => {
-  const matrix=c.renderRoot.querySelector('.decorlayer').getScreenCTM();
+  const matrix=c.renderRoot.querySelector('.decorlayer:not(.hp-live-decor *)').getScreenCTM();
   for(const [x,y] of [[.6,.15],[.2,.15],[.8,.15],[.15,.6],[.8,.6]]) {
     const p=new DOMPoint(x*5000,y*5000).matrixTransform(matrix);
     const target=c.renderRoot.elementFromPoint(p.x,p.y);
@@ -80,7 +80,11 @@ try {
       check(`${name}.one_created`,(await state()).decor.length,before.decor.length+1);
       check(`${name}.tool_retained`,(await state()).tool,kind);
       const input=panel.locator('[data-property="x"] input');
-      await input.fill(String(700+index*10));await input.press('Enter');await settle();
+      const oldX=Number(await input.inputValue());
+      await input.fill(String(oldX+31));
+      await card.locator('[data-hp="properties-panel"][data-draft]').waitFor();
+      check(`${name}.editing_keeps_draft`,(await state()).decor.at(-1),last);
+      await panel.locator('[data-action="properties-save"]').click();await settle();
       const after=await state();
       check(`${name}.property_changes_new`,JSON.stringify(after.decor.at(-1))!==JSON.stringify(last));
       check(`${name}.older_unchanged`,after.decor.slice(0,-1),before.decor);
@@ -91,6 +95,8 @@ try {
   await drag();
   check('creation.invalid_field_blocks_new_object',(await state()).decor,dirtyBefore.decor);
   check('creation.invalid_field_keeps_owner',(await state()).identity,dirtyBefore.identity);
+  await panel.locator('[data-action="properties-save"]').click();
+  await settle();
   check('creation.invalid_field_keeps_error',await panel.locator('[role="alert"]').count(),1);
   await width.press('Escape');
   // Invalid/cancelled gestures keep both the prior identity and the stored data.
