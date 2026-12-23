@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51854,
+  "revision": 51855,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -500,42 +500,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "477af68e102d42f95372f7e50f8974565a15b6e6"
-      }
-    },
-    "1311": {
-      "issue": 1311,
-      "branch": "codex/issue-1311-decor-floor-smoke",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "f8e3b1ae60bca7b8283ff857a75be45aaac9ed48",
-      "mergedSha": "5dc83437f0ddc0b29b923aea7e077f90b8c283e8",
-      "mergedAt": 1793882316117,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "classificationAt": "9be5e85e4af73720b61b23d9f4146a8358644f39",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "5dc83437f0ddc0b29b923aea7e077f90b8c283e8"
       }
     },
     "1312": {
