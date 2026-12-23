@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52721,
+  "revision": 52722,
   "nextTicket": 1224,
   "nextFence": 1224,
   "tasks": {
@@ -2494,140 +2494,25 @@
     },
     "1961": {
       "issue": 1961,
+      "branch": "codex/1961-warm-camera-fit-basis",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1961-warm-camera-fit-basis",
-      "materialSha": "5058078c24878bd3fcbb601a7b608eb894160270",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1223,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798051852643,
-      "reviewEntry": 1,
-      "patchId": "9af610c56f23173275d63356aa87ea9dad031e8a",
-      "changedFiles": [
-        "demo/smoke_warm_geometry_camera.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/WARM-REMOUNT.md",
-        "docs/release-ledger/v2.1.3/1961.json",
-        "src/houseplan-card.ts"
-      ],
-      "s6": {
-        "id": "20261223T185113543-8780b65c",
-        "name": "Тесты для задачи #1961 (перед ревью)",
-        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T185113543-8780b65c/report.json",
-        "materialSha": "5058078c24878bd3fcbb601a7b608eb894160270",
-        "status": "passed",
-        "finishedAt": "2026-12-23T18:53:36.564Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "c8f0a55360abaa485d3e98a8bb33b50e7177e392",
+      "mergedSha": "5058078c24878bd3fcbb601a7b608eb894160270",
+      "mergedAt": 1798052358981,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1961:1:9af610c56f23173275d63356aa87ea9dad031e8a:c8f0a55360abaa485d3e98a8bb33b50e7177e392",
-      "reviewMaterial": {
-        "materialSha": "5058078c24878bd3fcbb601a7b608eb894160270",
-        "expectedBase": "c8f0a55360abaa485d3e98a8bb33b50e7177e392",
-        "patchId": "9af610c56f23173275d63356aa87ea9dad031e8a"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1961:1:9af610c56f23173275d63356aa87ea9dad031e8a:c8f0a55360abaa485d3e98a8bb33b50e7177e392",
-        "eventId": "github:51412038915:1:tick:0:review-retry",
-        "at": 1798052048374,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1961,
-        "requestId": "review:1961:1:9af610c56f23173275d63356aa87ea9dad031e8a:c8f0a55360abaa485d3e98a8bb33b50e7177e392",
-        "kind": "code",
-        "base": "c8f0a55360abaa485d3e98a8bb33b50e7177e392",
-        "materialSha": "5058078c24878bd3fcbb601a7b608eb894160270",
-        "patchId": "9af610c56f23173275d63356aa87ea9dad031e8a",
-        "workflowRunId": 51412124086,
-        "workflowRunAttempt": 1,
-        "materialDigest": "26c6ab8c596df591b6701a1e6930f55ef07d9218a2fcc75266d92e1632a7be20",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Исправление точечное и попадает в причину дефекта. Раньше `_adoptViewPlane` брал сохранённый относительный зум из warm-памятки каждый раз, когда прямоугольник камеры совпадал с сохранённым. Этот зум считался от старой рамки вписывания (fit-базы) и оставался в силе даже после того, как сервер присылал актуальную геометрию с другой рамкой. Затем при согласовании размера редактора камера сжималась вокруг прежнего центра, и узлы уходили за кадр. Теперь сохранённый зум используется только на пассивном превью (`_floorPassive`). На готовой геометрии зум пересчитывается по новой рамке (`next.zoom` из `canonicalPhysicalCamera`), а физическая камера остаётся прежней. При неизменной геометрии оба значения совпадают, поэтому пользовательское приближение не сбрасывается. В адресном smoke-тесте теперь три случая: задержанная смена геометрии, задержанный неизменный снимок и быстрая смена с изменением ширины места карточки. Набор S6 прошёл. Блокеров нет.",
-          "understanding": "Проблема. После тёплого пересоздания карточки в редакторе `_warmAdoptViewport` восстанавливает `_zoom = vp.zoom` и `_view = vp.view` из памятки (стр. 5696–5700). Затем в `_adoptViewPlane` (стр. 4483–4507) рамка `_viewFrame` перестраивается под актуальную: `shouldRebaseViewFrame` срабатывает, потому что изменились `base`/`display`. Физическая камера (центр и пиксели на единицу) переводится в новую рамку через `canonicalPhysicalCamera`, и прямоугольник `next.viewBox` выходит тем же. До исправления в этом случае брался `warm.zoom` — коэффициент относительно старой рамки (около 961 единицы), хотя новая рамка — 660. Позже при согласовании размера редактора (сохраняются центр и зум) ширина считалась как fit/zoom, и вид сжимался до ~596. При другом порядке загрузки проверка `warmCameraUnchanged` не срабатывала, и зум пересчитывался правильно.\n\nПосле исправления (стр. 4502) `warm.zoom` используется только при `_floorPassive`, то есть на кадре пассивного превью кэша. Ради этого случая в e6d8764b99 и ввели сохранение: у превью может быть другая рамка для того же нарисованного прямоугольника. На готовой геометрии берётся `next.zoom = fit(target.base).w / w`, что согласовано с текущей `_baseVb()`.\n\nРазобранные пути: все вызовы `_adoptViewPlane`.\n- `_renderPendingFloor` (стр. 15144): `_floorPassive=true` выставляется прямо перед вызовом, сохранённый зум сохраняется.\n- `_syncFloorPreviewCamera` (стр. 15084): срабатывает, только если в DOM есть `[data-hp-cache-preview]`, то есть последний рендер был пассивным.\n- Полный рендер (стр. 15415): `_renderBody` в начале сбрасывает `_floorPassive=false` (стр. 15181), используется пересчитанный зум.\n- `_convertProjectionView` (стр. 4522/4527): флаг остаётся от последнего рендера. На готовом кадре берётся `next.zoom`, что корректно для целевой рамки.\n\nТакже просмотрел `physicalViewCamera`/`canonicalPhysicalCamera`/`shouldRebaseViewFrame` (src/projection-view-camera.ts), `fitView` (src/logic.ts:847) и `warmCameraUnchanged` (src/card-runtime.ts:120).",
-          "analysis": [
-            {
-              "topic": "Корректность условия `_floorPassive`",
-              "assessment": "Условие разделяет ровно два случая. На пассивном превью рамка может отличаться от рамки, к которой привязан сохранённый зум, поэтому сохранение там оправдано (исходная причина e6d8764b99). На готовой геометрии единственно правильное значение — зум, нормализованный по текущей `_baseVb()`, и именно его даёт `canonicalPhysicalCamera`: `(rotation ? displayFit : fit).w / w`. Физическая камера при этом не меняется: `_view = next.viewBox` присваивается без условий, как и до правки. Поэтому требование «не сжимать восстановленную камеру» выполнено по устройству решения, а не за счёт частной подстройки под тест.",
-              "evidence": "src/houseplan-card.ts:4491-4503; src/projection-view-camera.ts:67-81; `_floorPassive` выставляется в 15140 и сбрасывается в 15181."
-            },
-            {
-              "topic": "Неизменная геометрия и пользовательское приближение",
-              "assessment": "Если база и display не изменились, `canonicalPhysicalCamera` даёт тот же прямоугольник и тот же нормализованный зум, что и сохранённый, с точностью до плавающей точки. Значит, для неизменного снимка отказ от `warm.zoom` на готовом кадре ничего не меняет. Это подтверждает сценарий `late-same` с допуском 1e-9 после пользовательского колеса мыши. Для повёрнутого плана (`rotation≠0`, путь `displayFit`) возможна лишь ничтожная погрешность плавающей точки, но адресно этот случай не проверен.",
-              "evidence": "demo/smoke_warm_geometry_camera.mjs:65-74, 88-96; результат S6 «Тесты для задачи #1961 (перед ревью)» — passed, failures пусты."
-            },
-            {
-              "topic": "Вызов вне рендера (`_convertProjectionView`)",
-              "assessment": "Флаг `_floorPassive` — состояние последнего рендера, и вне рендера он может быть устаревшим. Для `_convertProjectionView` это не опасно. Если последним был пассивный кадр, поведение такое же, как до правки. Если готовый — берётся зум, нормализованный по целевой рамке, и это правильнее прежнего. Ранний выход на стр. 4531 при `_warmCameraAdopted` не затронут.",
-              "evidence": "src/houseplan-card.ts:4516-4551."
-            },
-            {
-              "topic": "Адресный smoke-тест",
-              "assessment": "Сценарий `fast-change` теперь при пересоздании меняет ширину хоста на 640px. Так моделируется смена места карточки, которую может измерить только новый редактор: это переход между временным и финальным размером сцены. Тест проверяет, что ширина действительно применилась (`card-placement-resized`), что зум нормализован по текущей рамке (`zoom-uses-current-fit`, формула совпадает с `fitView`), что узел захватывается обычным нажатием мыши, что Escape отменяет перетаскивание и что на сервер ничего не записано. Камеру фикстура не перевписывает. Вместе с `late-change` и `late-same` это покрывает быстрый и задержанный ответ, а также неизменный снимок из требований. Утверждение исполнителя, что на исходной бете тест падает, я не проверял: это отмечено как ограничение.",
-              "evidence": "demo/smoke_warm_geometry_camera.mjs:37-52, 76-87, 104-113, 126."
-            },
-            {
-              "topic": "Документация и реестр выпуска",
-              "assessment": "Абзац в WARM-REMOUNT.md точно описывает новую договорённость: на готовой геометрии относительный зум пересчитывается, сохранённый допустим только на пассивном превью. Записи в CHANGELOG (en/ru) понятны пользователю. Запись `line-fix` в docs/release-ledger/v2.1.3/1961.json по формату совпадает с соседними. Её обоснование (регресс в beta.7 из-за влияния стен нулевой толщины на рамку вписывания) я по истории не проверял.",
-              "evidence": "docs/WARM-REMOUNT.md:257-260; docs/CHANGELOG.md, docs/CHANGELOG.ru.md; docs/release-ledger/v2.1.3/1961.json."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сборку и тесты не запускал (S7). Использовал результат S6 `20261223T185113543-8780b65c` (passed, failures пусты) для материала 5058078c24. Содержимое report.json недоступно, поэтому точный состав набора и падение теста на исходной бете знаю только со слов исполнителя. По исходникам изучил: `_adoptViewPlane` и все пять мест его вызова, `_warmAdoptViewport`, `_renderPendingFloor`/`_renderBody` (жизненный цикл `_floorPassive`), `_convertProjectionView`, src/projection-view-camera.ts целиком, `fitView`, `warmCameraUnchanged` и тест целиком. Адресно не проверены: повёрнутый план и ISO-проекция при тёплом возврате со сменой геометрии; сценарий быстрого ответа с неизменным снимком; вызов `_syncFloorPreviewCamera` в момент, когда превью уже снято, но `_floorPassive` ещё не сброшен. Последний считаю безопасным, потому что вызов требует наличия SVG превью в DOM. Обоснование в release-ledger по истории коммитов не проверял."
-        },
-        "usage": {
-          "input_tokens": 32,
-          "cache_creation_input_tokens": 51017,
-          "cache_read_input_tokens": 470223,
-          "output_tokens": 10045,
-          "output_tokens_details": {
-            "thinking_tokens": 3800
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 51017,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИсправление точечное и попадает в причину дефекта. Раньше `_adoptViewPlane` брал сохранённый относительный зум из warm-памятки каждый раз, когда прямоугольник камеры совпадал с сохранённым. Этот зум считался от старой рамки вписывания (fit-базы) и оставался в силе даже после того, как сервер присылал актуальную геометрию с другой рамкой. Затем при согласовании размера редактора камера сжималась вокруг прежнего центра, и узлы уходили за кадр. Теперь сохранённый зум используется только на пассивном превью (`_floorPassive`). На готовой геометрии зум пересчитывается по новой рамке (`next.zoom` из `canonicalPhysicalCamera`), а физическая камера остаётся прежней. При неизменной геометрии оба значения совпадают, поэтому пользовательское приближение не сбрасывается. В адресном smoke-тесте теперь три случая: задержанная смена геометрии, задержанный неизменный снимок и быстрая смена с изменением ширины места карточки. Набор S6 прошёл. Блокеров нет.\n\n## Понимание решения\n\nПроблема. После тёплого пересоздания карточки в редакторе `_warmAdoptViewport` восстанавливает `_zoom = vp.zoom` и `_view = vp.view` из памятки (стр. 5696–5700). Затем в `_adoptViewPlane` (стр. 4483–4507) рамка `_viewFrame` перестраивается под актуальную: `shouldRebaseViewFrame` срабатывает, потому что изменились `base`/`display`. Физическая камера (центр и пиксели на единицу) переводится в новую рамку через `canonicalPhysicalCamera`, и прямоугольник `next.viewBox` выходит тем же. До исправления в этом случае брался `warm.zoom` — коэффициент относительно старой рамки (около 961 единицы), хотя новая рамка — 660. Позже при согласовании размера редактора (сохраняются центр и зум) ширина считалась как fit/zoom, и вид сжимался до ~596. При другом порядке загрузки проверка `warmCameraUnchanged` не срабатывала, и зум пересчитывался правильно.\n\nПосле исправления (стр. 4502) `warm.zoom` используется только при `_floorPassive`, то есть на кадре пассивного превью кэша. Ради этого случая в e6d8764b99 и ввели сохранение: у превью может быть другая рамка для того же нарисованного прямоугольника. На готовой геометрии берётся `next.zoom = fit(target.base).w / w`, что согласовано с текущей `_baseVb()`.\n\nРазобранные пути: все вызовы `_adoptViewPlane`.\n- `_renderPendingFloor` (стр. 15144): `_floorPassive=true` выставляется прямо перед вызовом, сохранённый зум сохраняется.\n- `_syncFloorPreviewCamera` (стр. 15084): срабатывает, только если в DOM есть `[data-hp-cache-preview]`, то есть последний рендер был пассивным.\n- Полный рендер (стр. 15415): `_renderBody` в начале сбрасывает `_floorPassive=false` (стр. 15181), используется пересчитанный зум.\n- `_convertProjectionView` (стр. 4522/4527): флаг остаётся от последнего рендера. На готовом кадре берётся `next.zoom`, что корректно для целевой рамки.\n\nТакже просмотрел `physicalViewCamera`/`canonicalPhysicalCamera`/`shouldRebaseViewFrame` (src/projection-view-camera.ts), `fitView` (src/logic.ts:847) и `warmCameraUnchanged` (src/card-runtime.ts:120).\n\n## Разбор решения\n\n### Корректность условия `_floorPassive`\n\nУсловие разделяет ровно два случая. На пассивном превью рамка может отличаться от рамки, к которой привязан сохранённый зум, поэтому сохранение там оправдано (исходная причина e6d8764b99). На готовой геометрии единственно правильное значение — зум, нормализованный по текущей `_baseVb()`, и именно его даёт `canonicalPhysicalCamera`: `(rotation ? displayFit : fit).w / w`. Физическая камера при этом не меняется: `_view = next.viewBox` присваивается без условий, как и до правки. Поэтому требование «не сжимать восстановленную камеру» выполнено по устройству решения, а не за счёт частной подстройки под тест.\n\nОснование: src/houseplan-card.ts:4491-4503; src/projection-view-camera.ts:67-81; `_floorPassive` выставляется в 15140 и сбрасывается в 15181.\n\n### Неизменная геометрия и пользовательское приближение\n\nЕсли база и display не изменились, `canonicalPhysicalCamera` даёт тот же прямоугольник и тот же нормализованный зум, что и сохранённый, с точностью до плавающей точки. Значит, для неизменного снимка отказ от `warm.zoom` на готовом кадре ничего не меняет. Это подтверждает сценарий `late-same` с допуском 1e-9 после пользовательского колеса мыши. Для повёрнутого плана (`rotation≠0`, путь `displayFit`) возможна лишь ничтожная погрешность плавающей точки, но адресно этот случай не проверен.\n\nОснование: demo/smoke_warm_geometry_camera.mjs:65-74, 88-96; результат S6 «Тесты для задачи #1961 (перед ревью)» — passed, failures пусты.\n\n### Вызов вне рендера (`_convertProjectionView`)\n\nФлаг `_floorPassive` — состояние последнего рендера, и вне рендера он может быть устаревшим. Для `_convertProjectionView` это не опасно. Если последним был пассивный кадр, поведение такое же, как до правки. Если готовый — берётся зум, нормализованный по целевой рамке, и это правильнее прежнего. Ранний выход на стр. 4531 при `_warmCameraAdopted` не затронут.\n\nОснование: src/houseplan-card.ts:4516-4551.\n\n### Адресный smoke-тест\n\nСценарий `fast-change` теперь при пересоздании меняет ширину хоста на 640px. Так моделируется смена места карточки, которую может измерить только новый редактор: это переход между временным и финальным размером сцены. Тест проверяет, что ширина действительно применилась (`card-placement-resized`), что зум нормализован по текущей рамке (`zoom-uses-current-fit`, формула совпадает с `fitView`), что узел захватывается обычным нажатием мыши, что Escape отменяет перетаскивание и что на сервер ничего не записано. Камеру фикстура не перевписывает. Вместе с `late-change` и `late-same` это покрывает быстрый и задержанный ответ, а также неизменный снимок из требований. Утверждение исполнителя, что на исходной бете тест падает, я не проверял: это отмечено как ограничение.\n\nОснование: demo/smoke_warm_geometry_camera.mjs:37-52, 76-87, 104-113, 126.\n\n### Документация и реестр выпуска\n\nАбзац в WARM-REMOUNT.md точно описывает новую договорённость: на готовой геометрии относительный зум пересчитывается, сохранённый допустим только на пассивном превью. Записи в CHANGELOG (en/ru) понятны пользователю. Запись `line-fix` в docs/release-ledger/v2.1.3/1961.json по формату совпадает с соседними. Её обоснование (регресс в beta.7 из-за влияния стен нулевой толщины на рамку вписывания) я по истории не проверял.\n\nОснование: docs/WARM-REMOUNT.md:257-260; docs/CHANGELOG.md, docs/CHANGELOG.ru.md; docs/release-ledger/v2.1.3/1961.json.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСборку и тесты не запускал (S7). Использовал результат S6 `20261223T185113543-8780b65c` (passed, failures пусты) для материала 5058078c24. Содержимое report.json недоступно, поэтому точный состав набора и падение теста на исходной бете знаю только со слов исполнителя. По исходникам изучил: `_adoptViewPlane` и все пять мест его вызова, `_warmAdoptViewport`, `_renderPendingFloor`/`_renderBody` (жизненный цикл `_floorPassive`), `_convertProjectionView`, src/projection-view-camera.ts целиком, `fitView`, `warmCameraUnchanged` и тест целиком. Адресно не проверены: повёрнутый план и ISO-проекция при тёплом возврате со сменой геометрии; сценарий быстрого ответа с неизменным снимком; вызов `_syncFloorPreviewCamera` в момент, когда превью уже снято, но `_floorPassive` ещё не сброшен. Последний считаю безопасным, потому что вызов требует наличия SVG превью в DOM. Обоснование в release-ledger по истории коммитов не проверял.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: c8f0a55360abaa485d3e98a8bb33b50e7177e392 → 5058078c24878bd3fcbb601a7b608eb894160270\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-23T18:58:41.872Z",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1961,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1961",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "artifactId": 17695933411,
-        "runId": 51412124086,
-        "runAttempt": 1,
-        "completedAt": "2026-12-23T18:58:46Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51412124086",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "c8f0a55360abaa485d3e98a8bb33b50e7177e392"
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -3591,19 +3476,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1961,
-    "worker": "finish",
-    "token": "1223:finish:751aa570-56ec-47b3-a55b-8c7771fc80ff:finish:1:admit",
-    "fence": 1223,
-    "materialSha": "5058078c24878bd3fcbb601a7b608eb894160270",
-    "expectedBase": "c8f0a55360abaa485d3e98a8bb33b50e7177e392",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798051856829,
-    "expiresAt": 1798055956127,
-    "patchId": "9af610c56f23173275d63356aa87ea9dad031e8a",
-    "reviewRequest": "review:1961:1:9af610c56f23173275d63356aa87ea9dad031e8a:c8f0a55360abaa485d3e98a8bb33b50e7177e392"
-  },
+  "active": null,
   "events": {
     "finish:ba86154c-c4cb-435a-aa57-aa083fb9d22f": {
       "digest": "2c4f8bd8ef35c950c20c944ab4cad2848518582606a442a0ec823f80ac282437",
@@ -3641,73 +3514,9 @@
       "digest": "53dd15d250dde3b85c4721f5ce40524f47d0dffe74239d6b659cc94487836b68",
       "issue": 1959
     },
-    "finish:751aa570-56ec-47b3-a55b-8c7771fc80ff:finish:2:synchronized": {
-      "digest": "3f6df7770e66980de110dd1f80d1be6389d41465fb5c8a1fa8d8854397563894",
-      "issue": 1961
-    },
     "github:51411356501:1:completions:notice:c1d79c287292f4eea8f19f2b102c5e4b46a48bbe0cb57bd5760493a305fb2ba3": {
       "digest": "51cf56dcf8936e28a7ea401469e5cefe5fc209f71ce2b64a2f4a591e07e3494a",
       "issue": 1960
-    },
-    "github:51411356501:1:completions:message:c1d79c287292f4eea8f19f2b102c5e4b46a48bbe0cb57bd5760493a305fb2ba3": {
-      "digest": "cc8db6bc34462c54e7fdb6c898e68d3cc64fbb1643d8f5e61822b96ba33f20fc",
-      "issue": 1961
-    },
-    "github:51411356501:1:completions:message:a9cfc5b38973b17cab59b7325de591bfb85c3c81961b2bbc2672963bfeecfe93": {
-      "digest": "134d1ab6ac4961c6d4bc62151d68f1b76804a6650319ac0dcc324ecc19f238d7",
-      "issue": 1961
-    },
-    "github:51411356501:1:completions:message:284fa31c244527f3426d5fa50c44dccf61b7578e5a3c9173dc6557083677cb9e": {
-      "digest": "ff4405d59443dd1bf8bce8c6b321bfbf2ac73c3cbec586896c39bf42ddc04345",
-      "issue": 1961
-    },
-    "finish:234140c5-8f4b-4ab5-923a-7f5fc6c9eaf8": {
-      "digest": "8997d0b654396a13e8df692d8cdd7f568922a066babf399910bf4ac714b10ab9",
-      "issue": 1961
-    },
-    "dev-build:51410796827:1:webhook": {
-      "digest": "94765ed0b84520dd5a7eee7e1e352cb9c0ab4a1b13e0ec3857af5f07b63917a9",
-      "issue": 1961
-    },
-    "dev-build:51410796827:1:webhook:7d50c7f8-b5a5-4442-86eb-184942865ec2:delivered": {
-      "digest": "ea825ff2f7952fb926d3f3ce4edeaf9a919043f550e11c22a7f0e2313064f338",
-      "issue": 1961
-    },
-    "finish:e4ae06fe-8d8b-4ba8-a1ea-7e5fa4bd8933": {
-      "digest": "4b638a7ba6d0ad2f0eb0de93ffe8e2a9e11753763539012ba123613214260338",
-      "issue": 1961
-    },
-    "finish:751aa570-56ec-47b3-a55b-8c7771fc80ff:finish:3:s6-label": {
-      "digest": "9ec6739626890c03c99cad4a406e6a88d7c0351d76aaabb51c67fcae613ebda1",
-      "issue": 1961
-    },
-    "finish:79f8d7c7-622d-44fe-a49b-7c8bd4c05d5d": {
-      "digest": "2ea1aa0da1c24db02298bffe271f51a7a52e6cd6da0c29ac06df028faf1ffeef",
-      "issue": 1961
-    },
-    "finish:751aa570-56ec-47b3-a55b-8c7771fc80ff:finish:4:review-requested": {
-      "digest": "7c3818457861783102f356318e049cdbb49c58e54ed0a312d287b759acf5b3d1",
-      "issue": 1961
-    },
-    "github:51412038915:1:tick:0:review-retry": {
-      "digest": "c85d296ffeaaa4d877ca463ae585b8ebebdf1e98b5a5929ec1940f23270c00a4",
-      "issue": 1961
-    },
-    "github:51412038915:1:completions:message:4c976e27a966f8ba5706a87541aad2e288fd5cfce634ccc36285b904ffde7d9b": {
-      "digest": "52ecc49495258f1102eaf08700fd79873d2a10908e432ef42583cbf05b60b50a",
-      "issue": 1961
-    },
-    "github:51412038915:1:completions:message:57fc327dd72d9e48ee67c84246a4b85674c7dac531aee846c6e6a4983ac44def": {
-      "digest": "48789ce0d206a3ed7caa81092fb7f6056b82b0faa59e112ea7a3a326c02b01bb",
-      "issue": 1961
-    },
-    "github:51413038072:1:tick:0:review-presentation": {
-      "digest": "38a7884ff5e4f16757f06e50251ae1ae2d024d8117079bb8ed9fb604e07d38d6",
-      "issue": 1961
-    },
-    "github:51413038072:1:tick:0:review-complete": {
-      "digest": "0df3f4a31dc9dd31bd9d2e1cb5978dee3a5398b42924173b29a1120be9b22f5e",
-      "issue": 1961
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -3882,66 +3691,6 @@
           "entry": 1,
           "eventId": "finish:3d5f0f82-b0a3-429a-877f-9b9af244fcdd:finish:2:return:return:1960"
         },
-        "delivered": true
-      }
-    },
-    "finish:751aa570-56ec-47b3-a55b-8c7771fc80ff": {
-      "digest": "78e398d8344a319221debb3f0391922b543de5b7ca21dedcb17e4d6a4354704b",
-      "issue": 1961,
-      "message": {
-        "kind": "queued",
-        "issue": 1961,
-        "at": 1798051852643,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "fa18bb1012d63dc0e38c8b3be3c856b9e93912d6",
-        "delivered": true
-      }
-    },
-    "finish:751aa570-56ec-47b3-a55b-8c7771fc80ff:finish:1:admit": {
-      "digest": "be7b7bfcbad18785cc1a130a7cbf5071fdb38911b286a200abbf26acda724976",
-      "issue": 1961,
-      "message": {
-        "kind": "admitted",
-        "issue": 1961,
-        "at": 1798051856829,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "fa18bb1012d63dc0e38c8b3be3c856b9e93912d6",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:751aa570-56ec-47b3-a55b-8c7771fc80ff:finish:3:s6-complete": {
-      "digest": "4d6a4cac38a815c5c633ab5f233d4db9878a07223bfb38549acc14ab615e8d77",
-      "issue": 1961,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1961,
-        "at": 1798052017477,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "5058078c24878bd3fcbb601a7b608eb894160270",
-        "phase": "review",
-        "evidence": {
-          "id": "20261223T185113543-8780b65c",
-          "name": "Тесты для задачи #1961 (перед ревью)",
-          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T185113543-8780b65c/report.json",
-          "materialSha": "5058078c24878bd3fcbb601a7b608eb894160270",
-          "status": "passed",
-          "finishedAt": "2026-12-23T18:53:36.564Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
