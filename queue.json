@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51898,
+  "revision": 51899,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -317,42 +317,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "a2ab12d74261ff9b337332ff4e872483c668eb86"
-      }
-    },
-    "1271": {
-      "issue": 1271,
-      "branch": "fix/1271-zigbee-narrow-fixture",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "07492ec135e83bb6bc79114d9a7005e2820d2e63",
-      "mergedSha": "477af68e102d42f95372f7e50f8974565a15b6e6",
-      "mergedAt": 1793781222819,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "classificationAt": "a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "477af68e102d42f95372f7e50f8974565a15b6e6"
       }
     },
     "1312": {
