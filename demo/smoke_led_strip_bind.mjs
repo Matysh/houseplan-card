@@ -133,11 +133,18 @@ const toScreen = (x, y) => evaluate(([x, y]) => {
   return [r.left + (x - a[0]) / (b[0] - a[0]) * 1000, r.top + (y - a[1]) / (b[1] - a[1]) * 1000];
 }, [x, y]);
 for (const [x, y] of [[150, 480], [380, 480]]) { const [sx, sy] = await toScreen(x, y); await page.mouse.click(sx, sy); await page.waitForTimeout(80); }
-await page.keyboard.press('Escape'); await page.waitForTimeout(500);
+check('the selected device remains behind an active two-point conversion', await evaluate(() => {
+  const c = window.__card;
+  return c._editorRuntime.properties.identity?.objectId === 'd_lamp'
+    && c._ledEditor.chain?.convert === 'd_lamp' && c._ledEditor.chain.points.length === 2;
+}));
+const beforeEscape = await evaluate(() => window.__ledSaves);
+await page.keyboard.press('Escape'); await evaluate(() => window.__hpTest.waitForWrites());
 check('drawing converted the lamp in one write, no picker', await evaluate(() => {
   const c = window.__card; const strip = c._serverCfg.spaces[0].led_strips.find((s) => s.marker === 'd_lamp');
-  return !!strip && strip.active === true && !c._ledEditor.picker && c._serverCfg.markers.filter((m) => m.id === 'd_lamp').length === 1;
+  return !!strip && strip.active === true && !c._ledEditor.tool && !c._ledEditor.picker && c._serverCfg.markers.filter((m) => m.id === 'd_lamp').length === 1;
 }));
+check('the first Escape persists exactly one config write', await evaluate(() => window.__ledSaves), beforeEscape + 1);
 
 // Deleting the bound marker leaves an unbound strip with its geometry —
 // through the strip's own «Device settings» and the dialog's Delete + confirm.

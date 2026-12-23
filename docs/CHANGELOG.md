@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Finish converting a device icon into an LED strip on the first Escape after drawing. [#1934](https://github.com/Matysh/houseplan-card/issues/1934)
+
 ## v2.2.0-beta.6 — 2026-12-23
 
 - Run the independent LED light geometry checks directly in the nightly mutation guards. [#1926](https://github.com/Matysh/houseplan-card/issues/1926)

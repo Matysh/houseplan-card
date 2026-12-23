@@ -5120,6 +5120,12 @@ export class HouseplanCard extends LitElement {
     if (!inField && e.key === 'Escape' && this._editorRuntime?.decorLine.active) {
       e.preventDefault(); this._editorRuntime.decorLine.reset(); return;
     }
+    // A selected device can remain behind the LED drawing tool during conversion.
+    // Finish the active tool before Escape can clear the underlying selection.
+    if (!inField && e.key === 'Escape' && this._mode === 'devices'
+        && this._ledEditor?.tool && this._ledEditor.key(e, false)) {
+      e.preventDefault(); return;
+    }
     if (!inField && this._editorRuntime?.properties.escape(e)) return;
     const mod = e.ctrlKey || e.metaKey;
     const key = e.key.toLowerCase();
