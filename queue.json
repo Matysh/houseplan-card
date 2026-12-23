@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51844,
+  "revision": 51845,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -500,43 +500,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "477af68e102d42f95372f7e50f8974565a15b6e6"
-      }
-    },
-    "1294": {
-      "issue": 1294,
-      "branch": "codex/1294-stable-browser-oracles",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "0bba0ce459b95291ffbe590b9827cc412fa85819",
-      "mergedSha": "c79e51d426861a701b7fea047dfb8f0a23ee2e2f",
-      "mergedAt": 1793844646358,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1294:2:f14918010fb6d54d9d05c12e0553c540bc8d020b:0bba0ce459b95291ffbe590b9827cc412fa85819",
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "classificationAt": "9be5e85e4af73720b61b23d9f4146a8358644f39",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "c79e51d426861a701b7fea047dfb8f0a23ee2e2f"
       }
     },
     "1295": {
