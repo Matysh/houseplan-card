@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2890,
+  "revision": 2891,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -856087,11 +856087,12 @@
           "sha": "d735921643cc91278e812d91b5bb4a381924b5f4"
         },
         "return-to-dev": {
-          "status": "running",
+          "status": "pending",
           "issue": 1958,
           "branch": "issue/1958-release-return-bf4861a2879a",
           "worktree": "/home/sergey/hp-release220b7/artifacts/process-next/return-worktrees/bf4861a2879a",
-          "nextCycle": null
+          "nextCycle": null,
+          "reason": "automation-timeout:automation-error"
         }
       }
     }
@@ -864254,7 +864255,8 @@
     "beta220b7-20261223:publish:completion:c996c9a3-eff9-4a91-a80a-3610661917c5": "8ec9911cc6a6ea04f06e9faaf25c1ddc67fcdc7f1788ddf892db6fe018b246b8",
     "beta220b7-20261223:publish:completion:8c08f744-89ae-42f1-be0b-e071a2d992f9": "89dd7b54b532687a37854d611806c2a4a2be1cc36ee2e36bb6570bf427633b83",
     "beta220b7-20261223:publish:completion:117f161c-fee3-415b-893c-d9377e829feb": "679a713ef5044fe1a41806ba61ec64fa90c56384c4bfa91aa3df064cfb221749",
-    "beta220b7-20261223:publish:completion:44c24954-13fb-4fcf-be46-0121d8528ee7": "384ba39f6abc9b1a298f61240c6b4e1eedc3e5f4bbad3d77fb9539502816f7cf"
+    "beta220b7-20261223:publish:completion:44c24954-13fb-4fcf-be46-0121d8528ee7": "384ba39f6abc9b1a298f61240c6b4e1eedc3e5f4bbad3d77fb9539502816f7cf",
+    "beta220b7-20261223:publish:completion:bc029aa4-d844-4bbb-8187-e7d6e6a67510": "5489a3ddbffef1d86538849b4bce1b1d55a01f3c4ba79c0ba2fc467fb7cda18c"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
