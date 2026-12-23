@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52017,
+  "revision": 52018,
   "nextTicket": 1186,
   "nextFence": 1186,
   "tasks": {
@@ -3523,7 +3523,8 @@
           "entry": 1,
           "detail": "прогноз 624 с при лимите 420 с",
           "eventId": "finish:4e9e1fa9-35d5-48da-b18e-1c3075acc3a0:finish:2:return:return:1930"
-        }
+        },
+        "delivered": true
       }
     }
   },
