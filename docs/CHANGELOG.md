@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Stop a tap that selects an object in an editor from also pressing the quick action that appears under the finger, such as Delete. [#1965](https://github.com/Matysh/houseplan-card/issues/1965)
 - Check House Plan by touch on a phone, upright and on its side, with Home Assistant E2E tests: View, 3D, the header, dialogs and the common edits, with taps also in the engine of an iPhone. [#1954](https://github.com/Matysh/houseplan-card/issues/1954)
 
 ## v2.2.0-beta.8 — 2026-12-24

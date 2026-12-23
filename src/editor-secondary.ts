@@ -68,6 +68,10 @@ const eventPathHas = (event: Event, predicate: (element: Element) => boolean): b
   (event.composedPath?.() || [event.target]).some((target) =>
     isElementTarget(target) && predicate(target));
 
+/** Editor surfaces that a press on the plan can bring up under itself. */
+const inEditorSurface = (event: Event): boolean => eventPathHas(event, (element) =>
+  element.classList?.contains('editor-secondary') || element.classList?.contains('hp-properties'));
+
 /** Shared lifecycle and rendering for the one contextual editor surface.
  *
  * Product-specific model builders and actions deliberately stay in the card.
@@ -85,6 +89,8 @@ export class EditorSecondaryController {
   private _blocked = false;
   private _dismissPointerTarget: EventTarget | null = null;
   private _dismissTimer?: number;
+  /** The latest press began outside the editor surfaces and still owes a click. */
+  private _pressElsewhere = false;
   private _globalDismissListening = false;
   private readonly _globalDismissGuard = (event: Event): void => {
     this.handleOutsideDismiss(event);
@@ -113,6 +119,7 @@ export class EditorSecondaryController {
     this._focusOwned = false;
     this._currentModel = null;
     this._blocked = false;
+    this._pressElsewhere = false;
     this._dismissPointerTarget = null;
     clearTimeout(this._dismissTimer);
     this._dismissTimer = undefined;
@@ -253,6 +260,7 @@ export class EditorSecondaryController {
         }}
         @pointerenter=${() => this.host.clearTip()}
         @pointerdown=${stopPropagation}
+        @mousedown=${(event: MouseEvent) => { if (this._pressElsewhere) event.preventDefault(); }}
         @pointerup=${stopPropagation}
         @pointercancel=${stopPropagation}
         @click=${stopPropagation}
@@ -330,8 +338,28 @@ export class EditorSecondaryController {
     if (!launcher || launcher.offsetParent === null) this.closeGroup(true);
   }
 
+  /**
+   * A press selects an object at once, so the actions for it can appear under
+   * the finger, and a browser sends the click of a tap to whatever is there by
+   * then. A button works only for a press that began on its own surface (#1965).
+   * Activation without a press (keyboard, assistive technology) is left alone.
+   */
+  private _strayClick(event: Event): boolean {
+    if (event.type === 'pointerdown') this._pressElsewhere = !inEditorSurface(event);
+    else if (event.type === 'keydown') this._pressElsewhere = false;
+    if (event.type !== 'click') return false;
+    const stray = this._pressElsewhere && (event as MouseEvent).detail > 0 && inEditorSurface(event);
+    this._pressElsewhere = false;
+    if (!stray) return false;
+    this._clearDismissClick();
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    return true;
+  }
+
   /** Consume the first outside press and its synthetic click while a group is open. */
   handleOutsideDismiss(event: Event): boolean {
+    if (this._strayClick(event)) return true;
     const onNavigation = eventPathHas(event, (element) =>
       (element as HTMLElement).hasAttribute('data-editor-navigation'));
     const onToolIntent = !this._blocked && eventPathHas(event, (element) =>

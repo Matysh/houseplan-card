@@ -269,7 +269,10 @@ control.
 The shared editor context tray follows this safety floor: its visible surface
 owns its pointer events, narrow action rows scroll internally, and a press used
 only to dismiss an explicit group/palette is consumed instead of falling
-through to the plan. Pinch/pan outside the tray remains scene-owned. This is a
+through to the plan. A button of the tray or of Properties works only for a
+press that began on that surface: the tap that selected an object never presses
+the action that appeared under the finger (#1965); the next tap works at once.
+Pinch/pan outside the tray remains scene-owned. This is a
 safety guarantee, not a promise of full touch parity for editor precision work.
 
 The same ownership applies to the wall-thickness dialog and LED picker (#900):

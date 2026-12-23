@@ -99,3 +99,28 @@ test('#976 disabled or inert tools do not gain the explicit-tool exception', t =
     assert.equal(input.prevented, true);
   }
 });
+
+test('#1965 a click works only on the surface where its press began', t => {
+  const { controller, event } = dismissFixture(t);
+  const on = (...classes) => ({ matches: () => false, hasAttribute: () => false, closest: () => null,
+    classList: { contains: name => classes.includes(name) }, dataset: {} });
+  const plan = on('stage'), tray = on('editor-secondary'), form = on('hp-properties');
+  const send = (type, target, detail = type === 'click' ? 1 : 0) => {
+    const input = Object.assign(event(type, target), { detail });
+    controller.handleOutsideDismiss(input);
+    return input.prevented && input.stopped;
+  };
+  for (const surface of [tray, form]) {
+    send('pointerdown', plan);
+    assert.equal(send('click', surface), true, 'the tap that selected an object presses nothing');
+    send('pointerdown', surface);
+    assert.equal(send('click', surface), false, 'the next tap works at once');
+    send('pointerdown', plan);
+    assert.equal(send('click', plan), false, 'a click on the plan is not touched');
+    assert.equal(send('click', surface), false, 'a click without a press is a command');
+    send('pointerdown', plan);
+    assert.equal(send('click', surface, 0), false, 'activation by a keyboard or a script is a command');
+    send('pointerdown', plan); send('keydown', surface);
+    assert.equal(send('click', surface), false, 'a key retires the old press');
+  }
+});
