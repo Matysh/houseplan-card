@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51925,
+  "revision": 51926,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -977,43 +977,6 @@
         "src/houseplan-editor-runtime.ts"
       ],
       "reason": "owner-stopped"
-    },
-    "1508": {
-      "issue": 1508,
-      "branch": "codex/1508-mutation-witnesses",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "d6756f108caf162b987bc3e217ac7492ab113e66",
-      "mergedSha": "646c31987cf144d9676b827403321a6e91e7a92a",
-      "mergedAt": 1795258300663,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1508:1:fb787474ff09bb854bb8b59e3522cdefadbb764b:d6756f108caf162b987bc3e217ac7492ab113e66",
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "classificationAt": "cdf6c1f3ba19f706b241a4cead87fbb5f6e2818a",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "646c31987cf144d9676b827403321a6e91e7a92a"
-      }
     },
     "1533": {
       "issue": 1533,
