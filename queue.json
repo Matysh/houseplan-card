@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52825,
+  "revision": 52826,
   "nextTicket": 1232,
   "nextFence": 1231,
   "tasks": {
@@ -2437,7 +2437,7 @@
       "ownerDecision": null,
       "ticket": 1230,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798061510948,
       "reviewEntry": 2,
       "patchId": "3f652a57523bdef2dc47297099d1bef33ac20ed9",
@@ -2463,6 +2463,16 @@
         "entry": 1,
         "detail": "Поведение: test/mutation-gate.test.mjs: failed",
         "eventId": "finish:48c7809e-3b35-47fb-85a2-43975cec7ecd:finish:2:return:return:1963"
+      },
+      "s6": {
+        "id": "20261223T213710700-762db19d",
+        "name": "Тесты для задачи #1963 (перед ревью)",
+        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T213710700-762db19d/report.json",
+        "materialSha": "8337885bd1d0eec7fff617e9d929e1c94c20ba18",
+        "status": "passed",
+        "finishedAt": "2026-12-23T21:39:27.054Z",
+        "execution": "wsl",
+        "failures": []
       }
     },
     "1964": {
@@ -3459,9 +3469,9 @@
     "fence": 1230,
     "materialSha": "8337885bd1d0eec7fff617e9d929e1c94c20ba18",
     "expectedBase": "8e5d0e669152297efa8a58157f9924e3cd9a5bdd",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798061808300,
-    "expiresAt": 1798062217838,
+    "expiresAt": 1798065567929,
     "patchId": "3f652a57523bdef2dc47297099d1bef33ac20ed9"
   },
   "events": {
@@ -3739,6 +3749,35 @@
         "materialSha": "8337885bd1d0eec7fff617e9d929e1c94c20ba18",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:12bedca0-f5c0-403f-86e5-14124a26e80d:finish:2:s6-complete": {
+      "digest": "f8010b46926a56af483867bd1716798249b686bccadb9eb9a223eb57d43bcce4",
+      "issue": 1963,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1963,
+        "at": 1798061967929,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "8337885bd1d0eec7fff617e9d929e1c94c20ba18",
+        "phase": "review",
+        "evidence": {
+          "id": "20261223T213710700-762db19d",
+          "name": "Тесты для задачи #1963 (перед ревью)",
+          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T213710700-762db19d/report.json",
+          "materialSha": "8337885bd1d0eec7fff617e9d929e1c94c20ba18",
+          "status": "passed",
+          "finishedAt": "2026-12-23T21:39:27.054Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
