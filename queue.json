@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51861,
+  "revision": 51862,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -2179,43 +2179,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "5923f94b1ddf65af4bd80f40cb2cb5c2a95c7f05"
-      }
-    },
-    "1642": {
-      "issue": 1642,
-      "branch": "codex/1642-3d-reconnect",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "63d0e575226a299a97d3ebdca89b86aa825cd611",
-      "mergedSha": "8b8af78d85e5a520035cfc9913b0e2d5bd8bd967",
-      "mergedAt": 1796032890456,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1642:2:72328f96d23dec709e9897efc636992e80931b8b:63d0e575226a299a97d3ebdca89b86aa825cd611",
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Release cycle has no explicit base and milestone"
-        },
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "classificationAt": "a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "8b8af78d85e5a520035cfc9913b0e2d5bd8bd967"
       }
     },
     "1645": {
