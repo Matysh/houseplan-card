@@ -1025,8 +1025,8 @@ const MUTANT_DEFINITIONS = [
     guard: compiledNodeSmoke('smoke_wall_node_topology'),
     because: '#976: a real host resize followed by warm legacy remount must align the painted camera and input before the first native node press.',
     patches: [{ file: 'src/houseplan-card.ts',
-      find: 'Math.abs(view.h - view.w * size[1] / size[0]) * size[0] / view.w >= 0.5',
-      replace: 'Math.abs(view.h - view.w * size[1] / size[0]) * size[0] / view.w >= Number.POSITIVE_INFINITY',
+      find: 'if (size && view && view.w > 0 && view.h > 0\n        && Math.abs(view.h - view.w * size[1] / size[0]) * size[0] / view.w >= 0.5)',
+      replace: 'if (size && view && view.w > 0 && view.h > 0\n        && Math.abs(view.h - view.w * size[1] / size[0]) * size[0] / view.w >= Number.POSITIVE_INFINITY)',
     }],
   },
   {
@@ -7878,8 +7878,8 @@ const MUTANT_DEFINITIONS = [
       + 'persisting it is the v1.69.0 regression #396 B1 closes',
     patches: [{
       file: 'src/houseplan-card.ts',
-      find: '    this._cancelCameraTransition(false, true);',
-      replace: '    this._cancelCameraTransition(false);',
+      find: '\n    this._cancelCameraTransition(false, true);\n    if (!this._pointers.size) this._gestureStage = null;',
+      replace: '\n    this._cancelCameraTransition(false);\n    if (!this._pointers.size) this._gestureStage = null;',
     }],
   },
   {
@@ -17228,9 +17228,9 @@ const MUTANT_DEFINITIONS = [
       + 'the sequence becomes pinch navigation; skipping this hook leaves the capsule grabbed '
       + 'and may also activate it at gesture end',
     patches: [{
-      file: 'src/houseplan-card.ts',
-      find: 'if (this._editorRuntime?._cancelRoomGearForMultitouch()) this._roomGearTouchNavigation = true;',
-      replace: '        void this._editorRuntime; // mutant: room-button drag survives second touch',
+      file: 'src/houseplan-editor-runtime.ts',
+      find: 'this.roomGear.cancelForMultitouch();',
+      replace: 'void this.roomGear; // mutant: room-button drag survives second touch',
     }],
   },
   {
