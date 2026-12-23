@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { acceptedFrames, previousEvidence, readEvidenceDiff, releaseEvidence, renderEvidence } from '../lib/evidence.mjs';
+import { acceptedFrames, evidenceGalleries, previousEvidence, readEvidenceDiff, releaseEvidence, renderEvidence, renderGalleries } from '../lib/evidence.mjs';
 import { initialReleaseState, reduceRelease } from '../lib/release.mjs';
 import { runPlan } from '../lib/runner.mjs';
 
@@ -42,6 +42,38 @@ test('open differences keep their first version, survive releases that did not c
   assert.ok(unresolved(other).some(row => row[0] === 'b.png'));
 });
 
+test('a difference that appears after an earlier one was accepted belongs to the release where it appeared', () => {
+  const changed = hash => step(readEvidenceDiff(diff([frame('a', 'changed', hash)])));
+  const first = releaseEvidence(report([changed(H('2'))], { 'admin/plan/a.png': H('1') }), { version: 'beta.1' });
+  const after = accepted => unresolved(releaseEvidence(report([changed(H('4'))], accepted), { previous: first, version: 'beta.2' }));
+  assert.deepEqual(after({ 'admin/plan/a.png': H('2') }), [['a.png', 'changed', 'beta.2', true]], 'the first picture was accepted');
+  assert.deepEqual(after({ 'admin/plan/a.png': H('1') }), [['a.png', 'changed', 'beta.1', true]], 'nothing was accepted');
+  assert.deepEqual(after(null), [['a.png', 'changed', 'beta.1', true]], 'an unavailable index proves no acceptance');
+});
+
+test('removing a frame from the accepted ones closes what an earlier release left of it, not a frame checked now', () => {
+  const frames = [frame('a', 'changed', H('2')), frame('b', 'size', H('3')), frame('c', 'new', H('5'))];
+  const known = { 'admin/plan/a.png': H('1'), 'admin/plan/b.png': H('1') };
+  const first = releaseEvidence(report([step(readEvidenceDiff(diff(frames)))], known), { version: 'beta.1' });
+  const later = (accepted, now = []) => unresolved(releaseEvidence(report([step(readEvidenceDiff(diff(now)))], accepted), { previous: first, version: 'beta.2' }));
+  // A new frame was never accepted: its absence from the index says nothing.
+  assert.deepEqual(later({}), [['c.png', 'new', 'beta.1', false]]);
+  assert.equal(later(known).length, 3); assert.equal(later(null).length, 3);
+  assert.deepEqual(later({}, [frame('a', 'changed', H('2'))])[0], ['a.png', 'changed', 'beta.2', true]);
+});
+
+test('galleries are named for the run and stay out of release data', () => {
+  const gallery = '/home/me/work/artifacts/evidence-diff/index.html';
+  const run = report([step({ ...readEvidenceDiff(diff([frame('a', 'changed', H('2'))])), gallery }),
+    step({ schema: 1, status: 'incomplete', reason: 'сбой' }, { id: 'e2e-beta-upgrade' })]);
+  assert.deepEqual(evidenceGalleries(run), [{ step: 'e2e-beta-journeys', path: gallery }]);
+  assert.match(renderGalleries(evidenceGalleries(run)), /e2e-beta-journeys: \/home\/me\/work\/artifacts\/evidence-diff\/index\.html\n$/);
+  assert.match(renderGalleries(evidenceGalleries(run), { exists: () => false }), /index\.html \(файл прежнего прогона удалён\)/);
+  assert.equal(renderGalleries(evidenceGalleries(report([step(undefined)]))), '');
+  const evidence = releaseEvidence(run, { version: 'v' });
+  assert.doesNotMatch(JSON.stringify(evidence) + renderEvidence(evidence), /home\/me|evidence-diff/);
+});
+
 test('a reused result honours a later acceptance; an unavailable index is incomplete and closes nothing', () => {
   const evidence = readEvidenceDiff(diff([frame('a', 'changed', H('2'))]));
   assert.deepEqual(releaseEvidence(report([step(evidence, { status: 'reused' })], { 'admin/plan/a.png': H('2') }), { version: 'v' }).unresolved, []);
@@ -57,7 +89,7 @@ test('the report names incomplete comparisons, unchecked differences and version
   assert.match(text, /Сравнение не завершено/); assert.match(text, /e2e-beta-upgrade/); assert.doesNotMatch(text, /^Неразобранных отличий нет/m);
   const open = releaseEvidence(report([step(readEvidenceDiff(diff([frame('a', 'changed', H('2'), { ratio: 0.0123 })])))]), { version: 'v2.2.0-beta.6' });
   assert.match(renderEvidence(open), /admin\/plan\/a\.png \| изменился, 1\.23 % \| v2\.2\.0-beta\.6/);
-  assert.match(renderEvidence(releaseEvidence(report([step(readEvidenceDiff(diff([])))]), { previous: open, version: 'next' })), /в этом выпуске не проверялся/);
+  assert.match(renderEvidence(releaseEvidence(report([step(readEvidenceDiff(diff([])))], { 'admin/plan/a.png': H('1') }), { previous: open, version: 'next' })), /в этом выпуске не проверялся/);
 });
 
 test('release state carries differences from beta to stable without affecting readiness; publication accepts nothing', () => {
@@ -65,9 +97,10 @@ test('release state carries differences from beta to stable without affecting re
   const event = (candidate, value) => { state = reduceRelease(state, { id: `e${++id}`, candidate, ...value }); };
   const evidence = readEvidenceDiff(diff([frame('a', 'changed', H('2'))]));
   const run = (kind, version) => ({ schema: 1, id: `run-${kind}`, event: kind, version, materialSha: sha, materialClean: true, finishedAt: '2026-12-23T00:00:00Z',
-    reportPath: 'report.json', status: 'passed', results: [step(evidence)], evidenceAccepted: { 'admin/plan/a.png': H('1') } });
+    reportPath: 'report.json', status: 'passed', results: [step({ ...evidence, gallery: '/private-workspace/index.html' })], evidenceAccepted: { 'admin/plan/a.png': H('1') } });
   event('beta', { type: 'create', kind: 'beta', branch: 'release/beta', sourceSha: sha });
   event('beta', { type: 'runner-report', report: run('beta', 'v1-beta.1') });
+  assert.doesNotMatch(JSON.stringify(state), /private-workspace/, 'local gallery paths do not reach the published state');
   assert.equal(state.candidates.beta.runner.ready, true); assert.deepEqual(state.candidates.beta.runner.failed, []);
   assert.equal(previousEvidence(state, 'stable'), null, 'an unpublished candidate is not history');
   Object.assign(state.candidates.beta, { status: 'published' }); state.active = null;

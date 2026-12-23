@@ -190,14 +190,16 @@ function selectedConfig(selected, baseConfig = './playwright.config.mjs') {
 }
 
 async function compareEvidence({ call, opts, artifacts, reportFile }) {
-  const out = path.join(artifacts, 'evidence-diff'), diffFile = path.join(out, 'diff.json');
+  const out = path.join(artifacts, 'evidence-diff'), diffFile = path.join(out, 'diff.json'), gallery = path.join(out, 'index.html');
+  // Even a comparison that could not be read may have left something to look at.
+  const located = value => existsSync(gallery) ? { ...value, gallery } : value;
   try {
     if (!existsSync(path.join(opts.source, 'evidence/accepted/index.json'))) return incompleteEvidence('в houseplan-e2e нет индекса принятых кадров');
     const run = await call(['node', 'scripts/evidence-diff.mjs', `--current=${path.join(artifacts, 'evidence')}`,
       `--accepted=${path.join(opts.source, 'evidence/accepted')}`, `--results=${reportFile}`, `--out=${out}`], {}, true);
-    if (run.code !== 0 || !existsSync(diffFile)) return incompleteEvidence('сравнение кадров завершилось ошибкой');
-    return readEvidenceDiff(json(diffFile));
-  } catch { return incompleteEvidence('сравнение кадров завершилось ошибкой'); }
+    if (run.code !== 0 || !existsSync(diffFile)) return located(incompleteEvidence('сравнение кадров завершилось ошибкой'));
+    return located(readEvidenceDiff(json(diffFile)));
+  } catch { return located(incompleteEvidence('сравнение кадров завершилось ошибкой')); }
 }
 
 /** Actual execution is opt-in. No HA_URL input: this owns its generated seed, container and copied checkout. */

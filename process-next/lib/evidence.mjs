@@ -58,14 +58,34 @@ export function releaseEvidence(report, { previous = null, version = null } = {}
   // Acceptance is by exact bytes; accepting a disappearance removes the frame.
   const resolved = row => Boolean(accepted) && (row.status === 'missing' ? !Object.hasOwn(accepted, row.frame)
     : accepted[row.frame] === row.sha256);
+  // A difference left from an earlier release also closes when its frame is no
+  // longer accepted: its scenario was removed or renamed. A frame checked now
+  // stays open, and a new one never had an accepted picture to remove.
+  const closed = row => resolved(row) || Boolean(accepted) && ['changed', 'size'].includes(row.status) && !Object.hasOwn(accepted, row.frame);
   const older = new Map((previous?.unresolved ?? []).map(row => [row.frame, row])), unresolved = [];
-  for (const row of current.values()) if (!resolved(row))
-    unresolved.push({ ...row, since: older.get(row.frame)?.since ?? version, checked: true });
-  for (const row of older.values()) if (!current.has(row.frame) && !settled.has(row.frame) && !resolved(row))
+  for (const row of current.values()) if (!resolved(row)) {
+    // Only a difference that is still open is the same story; after its
+    // acceptance another picture is a new difference of this release.
+    const earlier = older.get(row.frame);
+    unresolved.push({ ...row, since: earlier && !closed(earlier) ? earlier.since : version, checked: true });
+  }
+  for (const row of older.values()) if (!current.has(row.frame) && !settled.has(row.frame) && !closed(row))
     unresolved.push({ ...row, checked: false });
   unresolved.sort((a, b) => a.frame.localeCompare(b.frame));
   return { schema: 1, version, status: incomplete.length ? 'incomplete' : 'complete', counts, incomplete, unresolved,
     ...(foreignEnvironment ? { foreignEnvironment: true } : {}) };
+}
+
+/** Where each suite of this run keeps its gallery and diff.json. Local paths:
+ * for the run's own output only, never for release state or a public report. */
+export const evidenceGalleries = report => (report?.results ?? [])
+  .filter(row => E2E_STEP.test(row.id ?? '') && typeof row.evidence?.gallery === 'string')
+  .map(row => ({ step: row.id, path: row.evidence.gallery }));
+
+export function renderGalleries(galleries, { exists = () => true } = {}) {
+  if (!galleries.length) return '';
+  return ['Галереи кадров, рядом с каждой лежит diff.json:',
+    ...galleries.map(row => `  ${row.step}: ${row.path}${exists(row.path) ? '' : ' (файл прежнего прогона удалён)'}`)].join('\n') + '\n';
 }
 
 export function previousEvidence(state, candidateId) {
