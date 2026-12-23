@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51817,
+  "revision": 51818,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -3615,42 +3615,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "71dfabc09f0ba09366007fe4d4b27fefbe1cbf02"
-      }
-    },
-    "1633": {
-      "issue": 1633,
-      "branch": "codex/1632-room-hover-golden",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "7074511190d8cc67705b39b3cb960dea36ba8618",
-      "mergedSha": "08d74090286e0fcd69be8d002978bfb6b889b502",
-      "mergedAt": 1795897324175,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Release cycle has no explicit base and milestone"
-        },
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "classificationAt": "a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "08d74090286e0fcd69be8d002978bfb6b889b502"
       }
     },
     "1634": {
