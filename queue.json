@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52034,
+  "revision": 52035,
   "nextTicket": 1188,
   "nextFence": 1187,
   "tasks": {
@@ -3547,6 +3547,10 @@
       "digest": "4ab2fa649c68aec478002f6210b49c7de75f2decf10fda8b8f579e674dc4494b",
       "issue": 1934
     },
+    "github:51318319608:1:completions:message:f53c2ee6ce4096c30e716496b9e3c9e472e6ce793f109a6b574b6d33c9934cbd": {
+      "digest": "534a7b5f5194d9b1f0cdc7a65aeb78e66b6dbe12ccdd0b98c4a16e562b49f94f",
+      "issue": 1934
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3696,7 +3700,8 @@
         "reviewChanges": "После существующих обработчиков диалогов и перед общим сбросом Properties Escape передаётся уже активному LED-инструменту в режиме Devices, когда фокус не в поле. Завершение, проверка геометрии, запись и обработка ошибок остаются в существующем LED runtime. Никаких изменений хранения и рендера.\n\nВ браузерном свидетеле зафиксированы исходное выделение устройства и две точки; первый Escape создаёт одну запись, выключает инструмент и не открывает picker. Локально на свежей сборке прошли `smoke_led_strip_bind`, `smoke_led_strip_draw` и обновлённый в #1930 `smoke_editor_guides_lifecycle`. Эталоны не менялись.",
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
-        "transitionConfirmed": true
+        "transitionConfirmed": true,
+        "delivered": true
       }
     }
   },
