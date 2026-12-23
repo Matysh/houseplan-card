@@ -1,49 +1,9 @@
 {
   "schema": 1,
-  "revision": 51804,
+  "revision": 51805,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
-    "1024": {
-      "issue": 1024,
-      "branch": "codex/opening-features-1024",
-      "track": "ask",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "827cae041114db2a478951d658566a718e6f8393",
-      "mergedSha": "c1ed7d9a32b8cdb22670dd51df45705d8b01f240",
-      "mergedAt": 1794526077385,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1024:3:ed50349ba0774fa1df145009db62c27c78a42ea3:827cae041114db2a478951d658566a718e6f8393",
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Issue already belongs to another milestone; keep it until the owner resolves the conflict"
-        },
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": 15,
-          "cycleMilestone": 15
-        },
-        "commentCurrent": true,
-        "commentDigest": "aac2fe83b173813c8b52",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": 15
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "c1ed7d9a32b8cdb22670dd51df45705d8b01f240"
-      }
-    },
     "1129": {
       "issue": 1129,
       "branch": "codex/1129-pulse",
