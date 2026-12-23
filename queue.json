@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52830,
+  "revision": 52831,
   "nextTicket": 1232,
   "nextFence": 1231,
   "tasks": {
@@ -2437,7 +2437,7 @@
       "ownerDecision": null,
       "ticket": 1230,
       "queued": false,
-      "status": "S7-code-review",
+      "status": "S6-in-progress",
       "readyAt": 1798061510948,
       "reviewEntry": 2,
       "patchId": "3f652a57523bdef2dc47297099d1bef33ac20ed9",
@@ -2455,14 +2455,19 @@
         "test/canvas-surface-gestures.test.mjs"
       ],
       "notice": {
-        "key": "1:checks-failed",
-        "reason": "checks-failed",
-        "status": "delivered",
-        "fromStatus": "S6-in-progress",
-        "at": 1798061126473,
-        "entry": 1,
-        "detail": "Поведение: test/mutation-gate.test.mjs: failed",
-        "eventId": "finish:48c7809e-3b35-47fb-85a2-43975cec7ecd:finish:2:return:return:1963"
+        "key": "2:review-findings",
+        "reason": "review-findings",
+        "status": "pending",
+        "fromStatus": "S7-code-review",
+        "at": 1798062434762,
+        "entry": 2,
+        "requestId": "review:1963:2:3f652a57523bdef2dc47297099d1bef33ac20ed9:8e5d0e669152297efa8a58157f9924e3cd9a5bdd",
+        "reviewReturn": {
+          "token": "1230:finish:4369af34-d300-4a56-9df7-2f1b0e9c4bc2:finish:1:admit",
+          "materialSha": "8337885bd1d0eec7fff617e9d929e1c94c20ba18",
+          "runId": 51444427627,
+          "runAttempt": 1
+        }
       },
       "s6": {
         "id": "20261223T213710700-762db19d",
@@ -2487,6 +2492,11 @@
         "at": 1798061999269,
         "runId": null,
         "runAttempt": null
+      },
+      "reason": "review-findings",
+      "reviewCorrection": {
+        "requestId": "review:1963:2:3f652a57523bdef2dc47297099d1bef33ac20ed9:8e5d0e669152297efa8a58157f9924e3cd9a5bdd",
+        "at": 1798062434762
       }
     },
     "1964": {
@@ -3483,25 +3493,14 @@
       "presentation": {
         "round": null,
         "occurredAt": "2026-12-23T21:39:36.118Z"
-      }
+      },
+      "runId": 51444427627
     }
   },
   "waiting": [
     1962
   ],
-  "active": {
-    "issue": 1963,
-    "worker": "finish",
-    "token": "1230:finish:4369af34-d300-4a56-9df7-2f1b0e9c4bc2:finish:1:admit",
-    "fence": 1230,
-    "materialSha": "8337885bd1d0eec7fff617e9d929e1c94c20ba18",
-    "expectedBase": "8e5d0e669152297efa8a58157f9924e3cd9a5bdd",
-    "phase": "review",
-    "admittedAt": 1798061808300,
-    "expiresAt": 1798065567929,
-    "patchId": "3f652a57523bdef2dc47297099d1bef33ac20ed9",
-    "reviewRequest": "review:1963:2:3f652a57523bdef2dc47297099d1bef33ac20ed9:8e5d0e669152297efa8a58157f9924e3cd9a5bdd"
-  },
+  "active": null,
   "events": {
     "github:51440909451:1:completions:message:89eabc99f916c870f1d3570af539e8d74ad0a0e37abb55eb093dbb2572d8165f": {
       "digest": "52f12d7216b9fa07303bb6a645a0858c097179c23f89679c711144a502d53f31",
@@ -3621,6 +3620,10 @@
     },
     "github:51444356558:1:completions:message:cc7da465bde2bcabfd198622f39ef3dfa9c271ed573cfbe5e3d0f0bf8bb2c6d6": {
       "digest": "d8c9a748a150d031ba2a7ca572fa441e5bb2ba442bcd0de4149f3860bd9259b6",
+      "issue": 1963
+    },
+    "github:51445722567:1:tick:0:review-return": {
+      "digest": "cb3fa20af3209759e9b9b040cbdf9ae9471e2a6a2da88ffdad7d183c16aa3f4c",
       "issue": 1963
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
