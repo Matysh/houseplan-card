@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.2.0-beta.8 — 2026-12-24
+
 - Keep devices and openings aligned with the plan when opening Houseplan on an iPhone in landscape. [#1964](https://github.com/Matysh/houseplan-card/issues/1964)
 - Move the compact selection actions away from the selected object on narrow screens. [#1963](https://github.com/Matysh/houseplan-card/issues/1963)
 - Keep the compact header actions menu open when Home Assistant sends an unrelated update right after the panel narrows. [#1957](https://github.com/Matysh/houseplan-card/issues/1957)
