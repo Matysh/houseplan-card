@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52315,
+  "revision": 52316,
   "nextTicket": 1201,
   "nextFence": 1201,
   "tasks": {
@@ -2412,140 +2412,25 @@
     },
     "1944": {
       "issue": 1944,
+      "branch": "codex/1944-group-style-golden-capture",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1944-group-style-golden-capture",
-      "materialSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1200,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798031910923,
-      "reviewEntry": 2,
-      "patchId": "34776181413ccd41653cd1f735723d849fb03047",
-      "changedFiles": [
-        "demo/golden/decor-multiselect.mjs"
-      ],
-      "s6": {
-        "id": "20261223T131849354-39a08030",
-        "name": "Тесты для задачи #1944 (перед ревью)",
-        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T131849354-39a08030/report.json",
-        "materialSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-        "status": "passed",
-        "finishedAt": "2026-12-23T13:20:13.576Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 2,
-      "notice": {
-        "key": "1:review-findings",
-        "reason": "review-findings",
-        "status": "delivered",
-        "fromStatus": "S7-code-review",
-        "at": 1798031215424,
-        "entry": 1,
-        "requestId": "review:1944:1:dae04c17824f0a8559b00fe74f3017a89f2a2a44:052a7e90816c2a018d51a1053b12513f8972dbd7",
-        "reviewReturn": {
-          "token": "1198:finish:5dd4be9c-7793-4e93-832a-99d6f87ce458:finish:1:admit",
-          "materialSha": "abdd35e2ce4ee399e9a8ff3db8cd46eec4b29a64",
-          "runId": 51338670472,
-          "runAttempt": 1
-        },
-        "transitionConfirmed": true
-      },
+      "status": "S8-merged",
+      "expectedBase": "e308cfdbc6f801ac834f6de27fc5039ae67a1fb2",
+      "mergedSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+      "mergedAt": 1798032289984,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1944:2:34776181413ccd41653cd1f735723d849fb03047:e308cfdbc6f801ac834f6de27fc5039ae67a1fb2",
-      "reviewMaterial": {
-        "materialSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-        "expectedBase": "e308cfdbc6f801ac834f6de27fc5039ae67a1fb2",
-        "patchId": "34776181413ccd41653cd1f735723d849fb03047"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "review": {
-        "version": 1,
-        "issue": 1944,
-        "requestId": "review:1944:2:34776181413ccd41653cd1f735723d849fb03047:e308cfdbc6f801ac834f6de27fc5039ae67a1fb2",
-        "kind": "code",
-        "base": "e308cfdbc6f801ac834f6de27fc5039ae67a1fb2",
-        "materialSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-        "patchId": "34776181413ccd41653cd1f735723d849fb03047",
-        "workflowRunId": 51342382113,
-        "workflowRunAttempt": 1,
-        "materialDigest": "96737bfb36e6ed0ad5c8eff70dce9ba214f71a3163dced4eeba15c4c65943a4a",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Блокер раунда 1 устранён. Раньше `page.waitForFunction(async()=>…)` не мог упасть: асинхронный предикат возвращал Promise, а Promise всегда истинен. Теперь вместо него в `page.evaluate` работает явный опрос с дедлайном 5 с. Перед кадром проверяются одновременно: сохранённый ответ `houseplan/config/get`, видимые SVG-пути, оба предмета по ID с цветом #ca24ef и прежними .3/.8, что выделено ровно два предмета, что запись завершена и черновик закрыт. Если условие не выполнено к дедлайну, проверка бросает ошибку с ожидаемым и фактическим состоянием. Если `config/get` завис, срабатывает отдельный таймаут. Пользовательские шаги (выбор двух предметов, ввод цвета, `.palette-close`, `properties-save`) не менялись и правильны. По данным S6 негативный контроль упал до съёмки с диагностикой. Позитивный контроль дал побайтно те же кадры, что и прежний прогон, поэтому прежнее пиксельное расхождение не было промежуточным состоянием. PNG и допуски не менялись. Препятствий для приёмки нет.",
-          "understanding": "Проблема: после редактора свойств #1924 сценарии `decor-group-style-applied-light/dark` нажимали кнопку `.confirm` старого пикера и не доходили до съёмки. В раунде 1 шаги заменили на `.palette-close` и `[data-action=\"properties-save\"]`. Но readback перед кадром оставался асинхронным предикатом в `waitForFunction`: Playwright считает возвращённый Promise истинным значением, поэтому проверка не могла провалиться.\n\nПосле правки (`demo/golden/decor-multiselect.mjs:41-70`):\n- `page.evaluate` опрашивает состояние с шагом 30 мс до дедлайна `performance.now()+5000`;\n- каждый вызов `config/get` идёт в `Promise.race` с таймером на остаток времени, поэтому зависший ответ тоже даёт ошибку, а не бесконечное ожидание (у `page.evaluate` своего таймаута нет);\n- `matches` сравнивает строки из хранилища и SVG с ожидаемым списком `{id,color,opacity}` по ID, поэтому порядок элементов не важен;\n- дополнительно проверяются `selected===2`, `!writesPending` и `!draft`;\n- по дедлайну бросается ошибка с JSON `{expected,actual}`.\n\nЧто разобрано:\n- файл сцены целиком;\n- разметка видимого пути мебели (`src/houseplan-card.ts:12566-12572`): у него есть `data-id`, `stroke` и `stroke-opacity`, а у hit-путей (`12573-12581`) нет атрибута `stroke`, поэтому селектор `path.dshape[data-kind=\"furniture\"][stroke]` берёт ровно по одному видимому пути на предмет;\n- источник `.hp-prop-group-contour` (`src/editors/properties/selection.ts:22`);\n- эталонный путь смоука `demo/smoke_decor_group_style_cache.mjs:69-81,102-113`.",
-          "analysis": [
-            {
-              "topic": "Исправление блокера раунда 1: readback действительно может провалиться",
-              "assessment": "Механизм теперь рабочий. Цикл в `page.evaluate` ждёт каждый `config/get` и возвращается только при истинном составном условии; иначе после дедлайна бросает `Error` с диагностикой. Решение повторяет обходной путь, уже принятый в смоуке, но строже: проверяет ID, хранилище и SVG вместе, выделение, `_writesPending` и черновик, а не одно поле. `Promise.race` с таймером закрывает случай зависшего WS-ответа. Комментарий в строках 41-43 объясняет неочевидную причину (почему нельзя `waitForFunction` с async), его стоит сохранить. По сравнению с прежним вариантом пропала только одна мелочь: при таймауте самого `config/get` диагностика содержит лишь текст «did not settle», без последнего `state`. Это не дефект: такой случай сам по себе однозначен.",
-              "evidence": "`demo/golden/decor-multiselect.mjs:44-70`; эталон: `demo/smoke_decor_group_style_cache.mjs:102-113`. Отрицательный контроль S6 из контекста исполнителя: ожидался `#c00000` у `group-a` при сохранённом `#ca24ef`, проверка упала до съёмки с выводом ожидаемого и фактического состояния."
-            },
-            {
-              "topic": "Корректность условий сравнения",
-              "assessment": "Число из `stroke-opacity` переводится через `Number(...)`, поэтому строка '0.3' совпадает с .3 из модели. Сравнение `color` с '#ca24ef' в нижнем регистре соответствует нормализации, которую видно и в смоуке (`sidebar.popup.actual_svg`). Проверка `selected===expected.length` добавлена и согласуется с итоговым `{selected}`, который сцена возвращает в harness. Длина списков сверяется отдельно, поэтому посторонний путь или лишний предмет тоже провалят проверку.",
-              "evidence": "`demo/golden/decor-multiselect.mjs:48-55,65-66`; `src/houseplan-card.ts:12566-12581` (stroke только на видимом пути); `src/editors/properties/selection.ts:22`; фикстура `decor-multiselect.mjs:4-6` (только два предмета мебели)."
-            },
-            {
-              "topic": "Пользовательские шаги и границы приёмки",
-              "assessment": "Шаги остались реальными действиями в интерфейсе: клик и Ctrl+клик по открытым точкам, ввод hex, закрытие палитры, «Сохранить». Записи в модель в обход UI нет. Изменён только `.mjs`; PNG, индекс эталонов и допуски не тронуты, а согласование различий честно вынесено в отдельную работу (#1945).",
-              "evidence": "`demo/golden/decor-multiselect.mjs:14-40`; `changedFiles` содержит только `demo/golden/decor-multiselect.mjs`."
-            },
-            {
-              "topic": "Улучшение раунда 1: перепроверка пиксельного расхождения",
-              "assessment": "Закрыто по существу. С рабочей проверкой S6 переснял оба кадра, и их SHA-256 совпали с прежними (`c65f01be11d7…`, `4326a9d0b33c…`). Значит, расхождение 228 534 и 209 719 пикселей не вызвано съёмкой промежуточного состояния, числа остаются верными, и согласовывать PNG можно на подтверждённом кадре.",
-              "evidence": "Контекст исполнителя в issue #1944 («Положительный контроль»); квитанция `20261223T131849354-39a08030` (passed, без failures) на материале `4ef8a016`."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сборку, golden verify, смоуки и тесты я не запускал. По исходникам изучены: `demo/golden/decor-multiselect.mjs` целиком, разметка путей мебели в `src/houseplan-card.ts:12550-12594`, `src/editors/properties/selection.ts:22` и эталонный путь в `demo/smoke_decor_group_style_cache.mjs:40-127`. Использованы результаты S6: квитанция `20261223T131849354-39a08030` (passed) и описание исполнителя — воспроизведение поведения `waitForFunction(async()=>false)` на Chromium 151.0.7922.34, позитивный контроль с совпадением SHA и негативный контроль с `#c00000`. Логи этих прогонов и `report.json` мне недоступны, поэтому выводы о контролях опираются на слова исполнителя.",
-          "outsideFindings": []
-        },
-        "usage": {
-          "input_tokens": 10,
-          "cache_creation_input_tokens": 37372,
-          "cache_read_input_tokens": 120043,
-          "output_tokens": 4878,
-          "output_tokens_details": {
-            "thinking_tokens": 670
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 37372,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nБлокер раунда 1 устранён. Раньше `page.waitForFunction(async()=>…)` не мог упасть: асинхронный предикат возвращал Promise, а Promise всегда истинен. Теперь вместо него в `page.evaluate` работает явный опрос с дедлайном 5 с. Перед кадром проверяются одновременно: сохранённый ответ `houseplan/config/get`, видимые SVG-пути, оба предмета по ID с цветом #ca24ef и прежними .3/.8, что выделено ровно два предмета, что запись завершена и черновик закрыт. Если условие не выполнено к дедлайну, проверка бросает ошибку с ожидаемым и фактическим состоянием. Если `config/get` завис, срабатывает отдельный таймаут. Пользовательские шаги (выбор двух предметов, ввод цвета, `.palette-close`, `properties-save`) не менялись и правильны. По данным S6 негативный контроль упал до съёмки с диагностикой. Позитивный контроль дал побайтно те же кадры, что и прежний прогон, поэтому прежнее пиксельное расхождение не было промежуточным состоянием. PNG и допуски не менялись. Препятствий для приёмки нет.\n\n## Понимание решения\n\nПроблема: после редактора свойств #1924 сценарии `decor-group-style-applied-light/dark` нажимали кнопку `.confirm` старого пикера и не доходили до съёмки. В раунде 1 шаги заменили на `.palette-close` и `[data-action=\"properties-save\"]`. Но readback перед кадром оставался асинхронным предикатом в `waitForFunction`: Playwright считает возвращённый Promise истинным значением, поэтому проверка не могла провалиться.\n\nПосле правки (`demo/golden/decor-multiselect.mjs:41-70`):\n- `page.evaluate` опрашивает состояние с шагом 30 мс до дедлайна `performance.now()+5000`;\n- каждый вызов `config/get` идёт в `Promise.race` с таймером на остаток времени, поэтому зависший ответ тоже даёт ошибку, а не бесконечное ожидание (у `page.evaluate` своего таймаута нет);\n- `matches` сравнивает строки из хранилища и SVG с ожидаемым списком `{id,color,opacity}` по ID, поэтому порядок элементов не важен;\n- дополнительно проверяются `selected===2`, `!writesPending` и `!draft`;\n- по дедлайну бросается ошибка с JSON `{expected,actual}`.\n\nЧто разобрано:\n- файл сцены целиком;\n- разметка видимого пути мебели (`src/houseplan-card.ts:12566-12572`): у него есть `data-id`, `stroke` и `stroke-opacity`, а у hit-путей (`12573-12581`) нет атрибута `stroke`, поэтому селектор `path.dshape[data-kind=\"furniture\"][stroke]` берёт ровно по одному видимому пути на предмет;\n- источник `.hp-prop-group-contour` (`src/editors/properties/selection.ts:22`);\n- эталонный путь смоука `demo/smoke_decor_group_style_cache.mjs:69-81,102-113`.\n\n## Разбор решения\n\n### Исправление блокера раунда 1: readback действительно может провалиться\n\nМеханизм теперь рабочий. Цикл в `page.evaluate` ждёт каждый `config/get` и возвращается только при истинном составном условии; иначе после дедлайна бросает `Error` с диагностикой. Решение повторяет обходной путь, уже принятый в смоуке, но строже: проверяет ID, хранилище и SVG вместе, выделение, `_writesPending` и черновик, а не одно поле. `Promise.race` с таймером закрывает случай зависшего WS-ответа. Комментарий в строках 41-43 объясняет неочевидную причину (почему нельзя `waitForFunction` с async), его стоит сохранить. По сравнению с прежним вариантом пропала только одна мелочь: при таймауте самого `config/get` диагностика содержит лишь текст «did not settle», без последнего `state`. Это не дефект: такой случай сам по себе однозначен.\n\nОснование: `demo/golden/decor-multiselect.mjs:44-70`; эталон: `demo/smoke_decor_group_style_cache.mjs:102-113`. Отрицательный контроль S6 из контекста исполнителя: ожидался `#c00000` у `group-a` при сохранённом `#ca24ef`, проверка упала до съёмки с выводом ожидаемого и фактического состояния.\n\n### Корректность условий сравнения\n\nЧисло из `stroke-opacity` переводится через `Number(...)`, поэтому строка '0.3' совпадает с .3 из модели. Сравнение `color` с '#ca24ef' в нижнем регистре соответствует нормализации, которую видно и в смоуке (`sidebar.popup.actual_svg`). Проверка `selected===expected.length` добавлена и согласуется с итоговым `{selected}`, который сцена возвращает в harness. Длина списков сверяется отдельно, поэтому посторонний путь или лишний предмет тоже провалят проверку.\n\nОснование: `demo/golden/decor-multiselect.mjs:48-55,65-66`; `src/houseplan-card.ts:12566-12581` (stroke только на видимом пути); `src/editors/properties/selection.ts:22`; фикстура `decor-multiselect.mjs:4-6` (только два предмета мебели).\n\n### Пользовательские шаги и границы приёмки\n\nШаги остались реальными действиями в интерфейсе: клик и Ctrl+клик по открытым точкам, ввод hex, закрытие палитры, «Сохранить». Записи в модель в обход UI нет. Изменён только `.mjs`; PNG, индекс эталонов и допуски не тронуты, а согласование различий честно вынесено в отдельную работу (#1945).\n\nОснование: `demo/golden/decor-multiselect.mjs:14-40`; `changedFiles` содержит только `demo/golden/decor-multiselect.mjs`.\n\n### Улучшение раунда 1: перепроверка пиксельного расхождения\n\nЗакрыто по существу. С рабочей проверкой S6 переснял оба кадра, и их SHA-256 совпали с прежними (`c65f01be11d7…`, `4326a9d0b33c…`). Значит, расхождение 228 534 и 209 719 пикселей не вызвано съёмкой промежуточного состояния, числа остаются верными, и согласовывать PNG можно на подтверждённом кадре.\n\nОснование: Контекст исполнителя в issue #1944 («Положительный контроль»); квитанция `20261223T131849354-39a08030` (passed, без failures) на материале `4ef8a016`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСборку, golden verify, смоуки и тесты я не запускал. По исходникам изучены: `demo/golden/decor-multiselect.mjs` целиком, разметка путей мебели в `src/houseplan-card.ts:12550-12594`, `src/editors/properties/selection.ts:22` и эталонный путь в `demo/smoke_decor_group_style_cache.mjs:40-127`. Использованы результаты S6: квитанция `20261223T131849354-39a08030` (passed) и описание исполнителя — воспроизведение поведения `waitForFunction(async()=>false)` на Chromium 151.0.7922.34, позитивный контроль с совпадением SHA и негативный контроль с `#c00000`. Логи этих прогонов и `report.json` мне недоступны, поэтому выводы о контролях опираются на слова исполнителя.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: e308cfdbc6f801ac834f6de27fc5039ae67a1fb2 → 4ef8a016f5ab6b8f86f9c6ada3267457aff2de18\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1944, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nПосле замены шагов оба кадра сняты адресным golden verify на опубликованном исходнике (реплика изолирована). Сравнение с PNG показывает 228 534 изменившихся пикселя в светлом кадре и 209 719 в тёмном; это больше допуска и не выдаётся за PASS. Оригинальные PNG и допуски не менялись.\n\n### Исправления по предыдущему ревью\n\n[Ревью, раунд 1](https://github.com/Matysh/houseplan-card/issues/1944#issuecomment-7993729888): на закреплённом Chromium 151.0.7922.34 воспроизвёл, что `waitForFunction(async()=>false)` завершается со значением false вместо таймаута. Заменил предикат на явный опрос с дедлайном. Перед кадром одновременно проверяются сохранённый ответ `config/get`, SVG, два элемента выбранной группы по их ID, исходные непрозрачности, завершение записи и закрытие черновика.\n\n- Положительный контроль: оба кадра на точном исходнике beta.6 повторились побайтно (SHA-256 светлого начинается `c65f01be11d7`, тёмного — `4326a9d0b33c`). Согласовываемые файлы в галерее #1945 не поменялись.\n- Отрицательный контроль в отдельной временной копии: ожидался цвет `#c00000` у `group-a` при правильно сохранённом `#ca24ef`. Проверка завершилась ошибкой **до съёмки**, диагностика показала ожидаемый и фактический цвет в хранилище и SVG, оба ID, сохранённые .3/.8 и отсутствие ожидающих записей/черновика. Отрицательная правка в рабочую ветку не вошла.\n```\n\n</details>\n",
-        "createdAt": "2026-12-23T13:24:31.241Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1944,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1944",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "После замены шагов оба кадра сняты адресным golden verify на опубликованном исходнике (реплика изолирована). Сравнение с PNG показывает 228 534 изменившихся пикселя в светлом кадре и 209 719 в тёмном; это больше допуска и не выдаётся за PASS. Оригинальные PNG и допуски не менялись.\n\n### Исправления по предыдущему ревью\n\n[Ревью, раунд 1](https://github.com/Matysh/houseplan-card/issues/1944#issuecomment-7993729888): на закреплённом Chromium 151.0.7922.34 воспроизвёл, что `waitForFunction(async()=>false)` завершается со значением false вместо таймаута. Заменил предикат на явный опрос с дедлайном. Перед кадром одновременно проверяются сохранённый ответ `config/get`, SVG, два элемента выбранной группы по их ID, исходные непрозрачности, завершение записи и закрытие черновика.\n\n- Положительный контроль: оба кадра на точном исходнике beta.6 повторились побайтно (SHA-256 светлого начинается `c65f01be11d7`, тёмного — `4326a9d0b33c`). Согласовываемые файлы в галерее #1945 не поменялись.\n- Отрицательный контроль в отдельной временной копии: ожидался цвет `#c00000` у `group-a` при правильно сохранённом `#ca24ef`. Проверка завершилась ошибкой **до съёмки**, диагностика показала ожидаемый и фактический цвет в хранилище и SVG, оба ID, сохранённые .3/.8 и отсутствие ожидающих записей/черновика. Отрицательная правка в рабочую ветку не вошла."
-        },
-        "artifactId": 17666683475,
-        "runId": 51342382113,
-        "runAttempt": 1,
-        "completedAt": "2026-12-23T13:20:49Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51342382113",
-        "runStatus": "in_progress",
-        "publicationPending": true,
-        "expectedBase": "e308cfdbc6f801ac834f6de27fc5039ae67a1fb2"
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -3509,112 +3394,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1944,
-    "worker": "finish",
-    "token": "1200:finish:aa2c85ff-c78c-4e46-8a9a-74388a6bcb5c:finish:1:admit",
-    "fence": 1200,
-    "materialSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-    "expectedBase": "e308cfdbc6f801ac834f6de27fc5039ae67a1fb2",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798031914793,
-    "expiresAt": 1798035885978,
-    "patchId": "34776181413ccd41653cd1f735723d849fb03047",
-    "reviewRequest": "review:1944:2:34776181413ccd41653cd1f735723d849fb03047:e308cfdbc6f801ac834f6de27fc5039ae67a1fb2"
-  },
+  "active": null,
   "events": {
-    "finish:5dd4be9c-7793-4e93-832a-99d6f87ce458:finish:2:synchronized": {
-      "digest": "24ea3c30b6be6949a5acea25efcc295904eec2d28fefc992460efa9b671c67f3",
-      "issue": 1944
-    },
-    "finish:ba836c48-71bc-4e28-9f4e-449643788f18": {
-      "digest": "1ac1992dbd1c5b1d714eed96cb709b2b896f16b85818e1aae25c8cc69754253c",
-      "issue": 1944
-    },
-    "github:51338178047:1:completions:message:7b98911bca6c3887bf512d08de6264b61f0ca665ecd6cc23d5593cb41e94253a": {
-      "digest": "4610171c1f7d85dcbe7a00e88c19aaee7bbfe90161d7d8a79d77f4b6647d0d0b",
-      "issue": 1944
-    },
-    "finish:c5926fc7-b9e7-414e-8922-e429834efac4": {
-      "digest": "a0a7520a8622ed71470ae60175dbdd8a0b5333f0a66d823924a4f612f04cb949",
-      "issue": 1944
-    },
-    "finish:5dd4be9c-7793-4e93-832a-99d6f87ce458:finish:3:s6-label": {
-      "digest": "99af09b0442685a3483f85b7823ed04187d567f0578de11b91b3299a649a0c6e",
-      "issue": 1944
-    },
-    "finish:5dd4be9c-7793-4e93-832a-99d6f87ce458:finish:4:review-requested": {
-      "digest": "5d6998e54c1f9a843b26a0180cde1ee5b8021f6632682791eb550cb57092e630",
-      "issue": 1944
-    },
-    "github:51338595549:1:tick:0:review-retry": {
-      "digest": "2bf8a5d99428a93aa6fbcd95dc09b6dfd93901206999371502928328ff955083",
-      "issue": 1944
-    },
-    "github:51338595549:1:completions:message:fc73ea7bc2dcc63f2382429032aa314011d993bc3698f55396ac9ca9f3b4fb34": {
-      "digest": "6537f88fd792a5a4739f4bc8ccc9d10f0cca27a83dd52edd1093d39eeed8c4ed",
-      "issue": 1944
-    },
-    "github:51339587300:1:tick:0:review-return": {
-      "digest": "08659a178f32a2edf1ee275227c3a5a6822fe150d8e08056b41b98e6afa5e3ad",
-      "issue": 1944
-    },
-    "github:51339587300:1:tick:0:return-label": {
-      "digest": "1d1a480256d0fa38d36c59a7dac9e57059012c204aeea51d162af505dca2ef32",
-      "issue": 1944
-    },
-    "github:51339587300:1:completions:report:762d68108780138281e0da1440682ff5d76a9189b6dd75a52c80962716871a09": {
-      "digest": "f1dd9f0313b761a7620316e579e4c9d3dff1d88cd4a1dd7384a6fe07bba4376d",
-      "issue": 1944
-    },
-    "github:51339587300:1:completions:metadata:b91875a5-e556-4ca2-b91c-ee636a18ffa8:task-notice:1944::": {
-      "digest": "41a7685241006c6f2d593b9f1dfbb4895028a4ae50665ef97b45385de7ebbc69",
-      "issue": 1944
-    },
-    "finish:aa2c85ff-c78c-4e46-8a9a-74388a6bcb5c:finish:2:synchronized": {
-      "digest": "dd50de48f43764a3a93275d410129c2734f12fdf7d46079dc45896a14e0c34e8",
-      "issue": 1944
-    },
-    "github:51341825607:1:completions:message:f45dfdcec7bc02d568d0213c9f07aacdb37c383d8772379eff0c1b04de621e22": {
-      "digest": "c754571298a08e81db476da52ab39d2f6b326b2290eadf9d542b9d46054867f8",
-      "issue": 1944
-    },
-    "github:51341825607:1:completions:message:78efe271bc1cf561f200f3071c3aee9d4d2184cc053207d024b7120e7531460c": {
-      "digest": "b33bfb2c0289c224975431cc9b5437f0e340da6f23bef1cc89d871f9991485fd",
-      "issue": 1944
-    },
-    "finish:c6aaff83-0b75-42d9-8b8b-920b9fbc6755": {
-      "digest": "89fb5cf392a4c1af2feae31de457f59417c349a4792b616e5692945751ef19eb",
-      "issue": 1944
-    },
-    "finish:aa2c85ff-c78c-4e46-8a9a-74388a6bcb5c:finish:3:s6-label": {
-      "digest": "6caf47419906217f55882600bea8b335fb3ac67d233d766e54c3a494d98dcb45",
-      "issue": 1944
-    },
-    "github:51342264472:1:tick:0:review-requested": {
-      "digest": "053da3345b9df2e7dc7e8038bfb67a1306f775aae2be20b1bf6f67ae4f2d7d61",
-      "issue": 1944
-    },
-    "github:51342264472:1:completions:message:4074afef777e8c498062a4c3c01858c412559648585c78b3c50da65f9400b949": {
-      "digest": "72dea44f084fbda3998d0641c72e8f3dcdc70b96ce4e3152c279943e9ea2fbf1",
-      "issue": 1944
-    },
-    "dev-build:51341764640:1:webhook": {
-      "digest": "428014fb8cab22253406ed3344a5ccc86949d3e8b2448ca9659a350d4653ed8a",
-      "issue": 1944
-    },
-    "dev-build:51341764640:1:webhook:b7d257fa-abe7-48da-9086-cc4d8d1d34ff:delivered": {
-      "digest": "a9dd15656fcddc16b3844323699fefaf330f01de21958a40511bc5d4fa572400",
-      "issue": 1944
-    },
-    "finish:aa2c85ff-c78c-4e46-8a9a-74388a6bcb5c:finish:7:review-presentation": {
-      "digest": "4c0a29c75caec5c47c428500a80af87760729c73d41748e336a737d0d1cbbbfd",
-      "issue": 1944
-    },
-    "finish:aa2c85ff-c78c-4e46-8a9a-74388a6bcb5c:finish:7:review-complete": {
-      "digest": "4cef8f06754c900448cacfb0e814b3bbbca53468ff40cd2bc55baffa2f39ddaf",
-      "issue": 1944
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3641,146 +3422,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:5dd4be9c-7793-4e93-832a-99d6f87ce458": {
-      "digest": "361d3113b171597b3a421a99496e06eb45afb826d3c5762fa258ccb86f3e01c2",
-      "issue": 1944,
-      "message": {
-        "kind": "queued",
-        "issue": 1944,
-        "at": 1798029446597,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "0103e6ddb8947087f22d2c5adb7d3f1778c245b6",
-        "delivered": true
-      }
-    },
-    "finish:5dd4be9c-7793-4e93-832a-99d6f87ce458:finish:1:admit": {
-      "digest": "d4d1bbadde1be3941c4fbf6ffe36d0c78dcfa63e453833f8cf3e2f59a28f6887",
-      "issue": 1944,
-      "message": {
-        "kind": "admitted",
-        "issue": 1944,
-        "at": 1798030791409,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "0103e6ddb8947087f22d2c5adb7d3f1778c245b6",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:5dd4be9c-7793-4e93-832a-99d6f87ce458:finish:3:s6-complete": {
-      "digest": "6629fbf51451056428169186555bf237c73d8521437b3ca703004bad095e22fd",
-      "issue": 1944,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1944,
-        "at": 1798030883938,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "abdd35e2ce4ee399e9a8ff3db8cd46eec4b29a64",
-        "phase": "review",
-        "evidence": {
-          "id": "20261223T130004856-74246545",
-          "name": "Тесты для задачи #1944 (перед ревью)",
-          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T130004856-74246545/report.json",
-          "materialSha": "abdd35e2ce4ee399e9a8ff3db8cd46eec4b29a64",
-          "status": "passed",
-          "finishedAt": "2026-12-23T13:01:21.897Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "После замены шагов оба кадра сняты адресным golden verify на опубликованном исходнике (реплика изолирована). Сравнение с PNG показывает 228 534 изменившихся пикселя в светлом кадре и 209 719 в тёмном; это больше допуска и не выдаётся за PASS. Семантические проверки прошли, оригинальные PNG и допуски не менялись.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:aa2c85ff-c78c-4e46-8a9a-74388a6bcb5c": {
-      "digest": "9e9357a0d4bbf96bbe62b4ee4b573bb035deff9e1b0d9818fe057987a8ab608b",
-      "issue": 1944,
-      "message": {
-        "kind": "queued",
-        "issue": 1944,
-        "at": 1798031910923,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "8fa37a9f6e433e0bd02a4696b71e6f516cdeb85d",
-        "evidence": {
-          "id": "20261223T130004856-74246545",
-          "name": "Тесты для задачи #1944 (перед ревью)",
-          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T130004856-74246545/report.json",
-          "materialSha": "abdd35e2ce4ee399e9a8ff3db8cd46eec4b29a64",
-          "status": "passed",
-          "finishedAt": "2026-12-23T13:01:21.897Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:aa2c85ff-c78c-4e46-8a9a-74388a6bcb5c:finish:1:admit": {
-      "digest": "a8d4de9e4b4615f5be17a06ad6d24d112cb5207194dfb23951336ddaa0429efb",
-      "issue": 1944,
-      "message": {
-        "kind": "admitted",
-        "issue": 1944,
-        "at": 1798031914793,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "8fa37a9f6e433e0bd02a4696b71e6f516cdeb85d",
-        "phase": "sync",
-        "evidence": {
-          "id": "20261223T130004856-74246545",
-          "name": "Тесты для задачи #1944 (перед ревью)",
-          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T130004856-74246545/report.json",
-          "materialSha": "abdd35e2ce4ee399e9a8ff3db8cd46eec4b29a64",
-          "status": "passed",
-          "finishedAt": "2026-12-23T13:01:21.897Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:aa2c85ff-c78c-4e46-8a9a-74388a6bcb5c:finish:3:s6-complete": {
-      "digest": "b82b65a3b9fcc210b8607f092626173b73a25ce632506923c522e8efce839488",
-      "issue": 1944,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1944,
-        "at": 1798032014758,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-        "phase": "review",
-        "evidence": {
-          "id": "20261223T131849354-39a08030",
-          "name": "Тесты для задачи #1944 (перед ревью)",
-          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T131849354-39a08030/report.json",
-          "materialSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-          "status": "passed",
-          "finishedAt": "2026-12-23T13:20:13.576Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": true,
-        "reviewChanges": "После замены шагов оба кадра сняты адресным golden verify на опубликованном исходнике (реплика изолирована). Сравнение с PNG показывает 228 534 изменившихся пикселя в светлом кадре и 209 719 в тёмном; это больше допуска и не выдаётся за PASS. Оригинальные PNG и допуски не менялись.\n\n### Исправления по предыдущему ревью\n\n[Ревью, раунд 1](https://github.com/Matysh/houseplan-card/issues/1944#issuecomment-7993729888): на закреплённом Chromium 151.0.7922.34 воспроизвёл, что `waitForFunction(async()=>false)` завершается со значением false вместо таймаута. Заменил предикат на явный опрос с дедлайном. Перед кадром одновременно проверяются сохранённый ответ `config/get`, SVG, два элемента выбранной группы по их ID, исходные непрозрачности, завершение записи и закрытие черновика.\n\n- Положительный контроль: оба кадра на точном исходнике beta.6 повторились побайтно (SHA-256 светлого начинается `c65f01be11d7`, тёмного — `4326a9d0b33c`). Согласовываемые файлы в галерее #1945 не поменялись.\n- Отрицательный контроль в отдельной временной копии: ожидался цвет `#c00000` у `group-a` при правильно сохранённом `#ca24ef`. Проверка завершилась ошибкой **до съёмки**, диагностика показала ожидаемый и фактический цвет в хранилище и SVG, оба ID, сохранённые .3/.8 и отсутствие ожидающих записей/черновика. Отрицательная правка в рабочую ветку не вошла.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     },
