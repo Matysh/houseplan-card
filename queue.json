@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52009,
+  "revision": 52010,
   "nextTicket": 1186,
   "nextFence": 1185,
   "tasks": {
@@ -2421,130 +2421,26 @@
     },
     "1933": {
       "issue": 1933,
+      "branch": "codex/stable-audit-220b6-followup",
       "track": "show",
       "layer": "product",
-      "branch": "codex/stable-audit-220b6-followup",
-      "materialSha": "28ede22aca167820ce5b296fc0ea8b59a83938fc",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1184,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798023771454,
-      "reviewEntry": 1,
-      "patchId": "81c89611bf0a605128e9e5191fde86a7c02c11a0",
-      "changedFiles": [
-        "demo/smoke_opening_sections_1669.mjs",
-        "demo/smoke_plan_host.mjs"
-      ],
-      "s6": {
-        "id": "20261223T110309381-3e87847f",
-        "name": "Тесты для задачи #1933 (перед ревью)",
-        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T110309381-3e87847f/report.json",
-        "materialSha": "28ede22aca167820ce5b296fc0ea8b59a83938fc",
-        "status": "passed",
-        "finishedAt": "2026-12-23T11:04:25.143Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "38e13185ac79cc597267ca88118e0b7fb039f337",
+      "mergedSha": "28ede22aca167820ce5b296fc0ea8b59a83938fc",
+      "mergedAt": 1798024134941,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1933:1:81c89611bf0a605128e9e5191fde86a7c02c11a0:38e13185ac79cc597267ca88118e0b7fb039f337",
-      "reviewMaterial": {
-        "materialSha": "28ede22aca167820ce5b296fc0ea8b59a83938fc",
-        "expectedBase": "38e13185ac79cc597267ca88118e0b7fb039f337",
-        "patchId": "81c89611bf0a605128e9e5191fde86a7c02c11a0"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1933:1:81c89611bf0a605128e9e5191fde86a7c02c11a0:38e13185ac79cc597267ca88118e0b7fb039f337",
-        "eventId": "github:51316412111:1:tick:0:review-retry",
-        "at": 1798023894529,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1933,
-        "requestId": "review:1933:1:81c89611bf0a605128e9e5191fde86a7c02c11a0:38e13185ac79cc597267ca88118e0b7fb039f337",
-        "kind": "code",
-        "base": "38e13185ac79cc597267ca88118e0b7fb039f337",
-        "materialSha": "28ede22aca167820ce5b296fc0ea8b59a83938fc",
-        "patchId": "81c89611bf0a605128e9e5191fde86a7c02c11a0",
-        "workflowRunId": 51316485779,
-        "workflowRunAttempt": 1,
-        "materialDigest": "08aa830d6caa07633dcd4000f44dd0aff8daeed6f1f6fa16b1c460996e9d0e7c",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Изменение подходит для задачи, принимаю. После #1924 нажатие Enter в поле боковой панели свойств больше ничего не сохраняет: поле только теряет фокус, а значение остаётся в черновике. Запись и проверка допустимости новой длины проёма происходят при нажатии Save. В двух сценариях браузерных проверок (smoke) по одному месту для каждой сохраняемой правки добавлен клик по `[data-action=\"properties-save\"]`. Все прежние утверждения не тронуты. Это проверки хранилища, истории, прав доступа и повторной загрузки в `smoke_plan_host`, а также той же ошибки, отсутствия записи и исходной длины в `smoke_opening_sections_1669`. Блокеров нет.",
-          "understanding": "Проблема. В #1924 свойства перевели на явное сохранение, а два сценария продолжали ждать, что запись случится по Enter. `smoke_plan_host` зависал на `waitForFunction(() => !...fields.draft)`: черновик сам не закрывается. `smoke_opening_sections_1669` ждал текст ошибки `opening_sections_dont_fit`, который теперь появляется только при попытке сохранения.\n\nКак работает сейчас. В `src/editors/properties/surface.ts:245-255` обработчик keydown по Enter без Ctrl/Meta только убирает фокус с поля. Сохранение запускают Ctrl/Meta+Enter или кнопка `properties-save` (строки 291-294), и обе ведут в `controller.finish()`. Ширину составного проёма проверяет `commit` в `src/editors/properties/editor.ts:842-845`, ещё до подготовки и отправки записи. Поэтому при ошибке `failure('opening_sections_dont_fit')` в хранилище ничего не уходит.\n\nЧто меняется. В `smoke_plan_host` клик Save добавлен для правки стены, проёма и декора, дальше проверки идут как раньше. В `smoke_opening_sections_1669` клик Save добавлен перед ожиданием текста ошибки, после чего прежние проверки подтверждают, что записей по-прежнему одна (`writes().length === 1`) и `length === .75`. Затем Escape отменяет оставшийся черновик, а в строке 259 проверяется, что `opening_features` не изменились.\n\nЧто разобрано. Я прочитал обработчик клавиш и кнопки панели, путь `commit` с проверкой ширины проёма и полный контекст обоих сценариев вокруг изменённых строк. Тот же приём уже используется в других проверках: `smoke_decor_creation_selection.mjs:87,98`, `smoke_editor_context_targets_1893.mjs:689`.",
-          "analysis": [
-            {
-              "topic": "Соответствие новому контракту явного сохранения",
-              "assessment": "Правка точная: клик Save добавлен ровно там, где тест ждёт записи или ошибки сохранения. Ожидания не ослаблены, таймауты и обходы через внутренние API не добавлены. Используется настоящая кнопка панели, поэтому проходит и `port.mayFinish()` — тот же путь, что у пользователя.",
-              "evidence": "surface.ts:254 (Enter только убирает фокус), surface.ts:291-293 (Save → controller.finish); diff: smoke_plan_host.mjs:108,115,136; smoke_opening_sections_1669.mjs:248"
-            },
-            {
-              "topic": "Недопустимая ширина составного проёма",
-              "assessment": "Критерий приёмки выполнен. Ошибку теперь вызывает попытка сохранения, и это точно соответствует месту проверки в `commit`. Утверждения, что записи нет, длина исходная, а секции после отмены остаются прежними, сохранены. Тест стал строже, чем раньше: он подтверждает, что проверка срабатывает именно на сохранении, а не просто на вводе значения.",
-              "evidence": "editor.ts:842-845; smoke_opening_sections_1669.mjs:249-252, 259"
-            },
-            {
-              "topic": "Утверждения автономного хоста",
-              "assessment": "Проверки `host.wall_saved`, `host.opening_saved`, `host.opening_history`, `host.decor_saved`, перезагрузки и прав доступа остались без изменений. Ожидание закрытия черновика теперь имеет смысл: черновик закрывается после успешного `finish()`.",
-              "evidence": "smoke_plan_host.mjs:109-121, 137-141, 159-162"
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сам я ничего не запускал. Код изучен только по исходникам: обработчик панели свойств, `commit` в editor.ts, контекст обоих сценариев. Результаты прогонов взяты из материалов исполнителя (S6): набор «Тесты для задачи #1933 (перед ревью)» на 28ede22a завершился со статусом passed. Исполнитель также сообщает, что адресные прогоны обоих сценариев, включая plan-only, прошли с кодом выхода 0. Файл report.json мне недоступен. Продуктовый код в diff не менялся."
-        },
-        "usage": {
-          "input_tokens": 14,
-          "cache_creation_input_tokens": 22308,
-          "cache_read_input_tokens": 94190,
-          "output_tokens": 3839,
-          "output_tokens_details": {
-            "thinking_tokens": 637
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 22308,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИзменение подходит для задачи, принимаю. После #1924 нажатие Enter в поле боковой панели свойств больше ничего не сохраняет: поле только теряет фокус, а значение остаётся в черновике. Запись и проверка допустимости новой длины проёма происходят при нажатии Save. В двух сценариях браузерных проверок (smoke) по одному месту для каждой сохраняемой правки добавлен клик по `[data-action=\"properties-save\"]`. Все прежние утверждения не тронуты. Это проверки хранилища, истории, прав доступа и повторной загрузки в `smoke_plan_host`, а также той же ошибки, отсутствия записи и исходной длины в `smoke_opening_sections_1669`. Блокеров нет.\n\n## Понимание решения\n\nПроблема. В #1924 свойства перевели на явное сохранение, а два сценария продолжали ждать, что запись случится по Enter. `smoke_plan_host` зависал на `waitForFunction(() => !...fields.draft)`: черновик сам не закрывается. `smoke_opening_sections_1669` ждал текст ошибки `opening_sections_dont_fit`, который теперь появляется только при попытке сохранения.\n\nКак работает сейчас. В `src/editors/properties/surface.ts:245-255` обработчик keydown по Enter без Ctrl/Meta только убирает фокус с поля. Сохранение запускают Ctrl/Meta+Enter или кнопка `properties-save` (строки 291-294), и обе ведут в `controller.finish()`. Ширину составного проёма проверяет `commit` в `src/editors/properties/editor.ts:842-845`, ещё до подготовки и отправки записи. Поэтому при ошибке `failure('opening_sections_dont_fit')` в хранилище ничего не уходит.\n\nЧто меняется. В `smoke_plan_host` клик Save добавлен для правки стены, проёма и декора, дальше проверки идут как раньше. В `smoke_opening_sections_1669` клик Save добавлен перед ожиданием текста ошибки, после чего прежние проверки подтверждают, что записей по-прежнему одна (`writes().length === 1`) и `length === .75`. Затем Escape отменяет оставшийся черновик, а в строке 259 проверяется, что `opening_features` не изменились.\n\nЧто разобрано. Я прочитал обработчик клавиш и кнопки панели, путь `commit` с проверкой ширины проёма и полный контекст обоих сценариев вокруг изменённых строк. Тот же приём уже используется в других проверках: `smoke_decor_creation_selection.mjs:87,98`, `smoke_editor_context_targets_1893.mjs:689`.\n\n## Разбор решения\n\n### Соответствие новому контракту явного сохранения\n\nПравка точная: клик Save добавлен ровно там, где тест ждёт записи или ошибки сохранения. Ожидания не ослаблены, таймауты и обходы через внутренние API не добавлены. Используется настоящая кнопка панели, поэтому проходит и `port.mayFinish()` — тот же путь, что у пользователя.\n\nОснование: surface.ts:254 (Enter только убирает фокус), surface.ts:291-293 (Save → controller.finish); diff: smoke_plan_host.mjs:108,115,136; smoke_opening_sections_1669.mjs:248\n\n### Недопустимая ширина составного проёма\n\nКритерий приёмки выполнен. Ошибку теперь вызывает попытка сохранения, и это точно соответствует месту проверки в `commit`. Утверждения, что записи нет, длина исходная, а секции после отмены остаются прежними, сохранены. Тест стал строже, чем раньше: он подтверждает, что проверка срабатывает именно на сохранении, а не просто на вводе значения.\n\nОснование: editor.ts:842-845; smoke_opening_sections_1669.mjs:249-252, 259\n\n### Утверждения автономного хоста\n\nПроверки `host.wall_saved`, `host.opening_saved`, `host.opening_history`, `host.decor_saved`, перезагрузки и прав доступа остались без изменений. Ожидание закрытия черновика теперь имеет смысл: черновик закрывается после успешного `finish()`.\n\nОснование: smoke_plan_host.mjs:109-121, 137-141, 159-162\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСам я ничего не запускал. Код изучен только по исходникам: обработчик панели свойств, `commit` в editor.ts, контекст обоих сценариев. Результаты прогонов взяты из материалов исполнителя (S6): набор «Тесты для задачи #1933 (перед ревью)» на 28ede22a завершился со статусом passed. Исполнитель также сообщает, что адресные прогоны обоих сценариев, включая plan-only, прошли с кодом выхода 0. Файл report.json мне недоступен. Продуктовый код в diff не менялся.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 38e13185ac79cc597267ca88118e0b7fb039f337 → 28ede22aca167820ce5b296fc0ea8b59a83938fc\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1933, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nАдресные локальные прогоны — OK, exit 0: `node demo/smoke_plan_host.mjs` (включая plan-only) и `node demo/smoke_opening_sections_1669.mjs` (включая смешанные ширины, HID/touch, повторную загрузку и v1 gate). В diff только нажатия явной команды Save и существующие проверки.\n```\n\n</details>\n",
-        "createdAt": "2026-12-23T11:08:02.876Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1933,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1933",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "Адресные локальные прогоны — OK, exit 0: `node demo/smoke_plan_host.mjs` (включая plan-only) и `node demo/smoke_opening_sections_1669.mjs` (включая смешанные ширины, HID/touch, повторную загрузку и v1 gate). В diff только нажатия явной команды Save и существующие проверки."
-        },
-        "artifactId": 17654144228,
-        "runId": 51316485779,
-        "runAttempt": 1,
-        "completedAt": "2026-12-23T11:08:07Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51316485779",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "38e13185ac79cc597267ca88118e0b7fb039f337"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1798024130989,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     }
   },
   "ownerDecisions": {},
@@ -3509,68 +3405,8 @@
   "waiting": [
     1930
   ],
-  "active": {
-    "issue": 1933,
-    "worker": "finish",
-    "token": "1184:finish:8d54cba3-a358-4970-8e9b-a8d74249d596:finish:1:admit",
-    "fence": 1184,
-    "materialSha": "28ede22aca167820ce5b296fc0ea8b59a83938fc",
-    "expectedBase": "38e13185ac79cc597267ca88118e0b7fb039f337",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798023775849,
-    "expiresAt": 1798027724242,
-    "patchId": "81c89611bf0a605128e9e5191fde86a7c02c11a0",
-    "reviewRequest": "review:1933:1:81c89611bf0a605128e9e5191fde86a7c02c11a0:38e13185ac79cc597267ca88118e0b7fb039f337"
-  },
+  "active": null,
   "events": {
-    "finish:8d54cba3-a358-4970-8e9b-a8d74249d596:finish:2:synchronized": {
-      "digest": "928060e35f265a2e948f8c80c2295dbde445d71220a81a3b7f0abc6863688a13",
-      "issue": 1933
-    },
-    "finish:24af4236-11f3-497d-a1d3-595d38d8bf07": {
-      "digest": "064e3a5134a0db0fe9e4706fb50620c2f359f64662cb63f187c8944d9d1a03f3",
-      "issue": 1933
-    },
-    "finish:8d54cba3-a358-4970-8e9b-a8d74249d596:finish:3:s6-label": {
-      "digest": "66197a26d83126b54514780345f2983614f3f3c56beae629679431bc36b81e44",
-      "issue": 1933
-    },
-    "finish:8d54cba3-a358-4970-8e9b-a8d74249d596:finish:4:review-requested": {
-      "digest": "d18124ea1566a71ffb97cac6f04c2bd84848d838cdc7c87e55fdf0edd6ff202f",
-      "issue": 1933
-    },
-    "github:51316412111:1:tick:0:review-retry": {
-      "digest": "8b41720fe77681c5aa38a67f00f7706843e6885c15218a7745e52503b40edc29",
-      "issue": 1933
-    },
-    "github:51316412111:1:completions:message:f5a382ceaccb9e10160c49fe15226330360a26bd23773acaede11a8f0e09ee48": {
-      "digest": "ba1b07f830c7ad59ec23c76b69f7482edaea9d70081643eaa45af1a647656a7e",
-      "issue": 1933
-    },
-    "github:51316412111:1:completions:message:49f38fcb51a35e9633551320e6e3f39064ddb418782b7df0a953cf28021ea4f2": {
-      "digest": "c9c77d6d3e984aae8f4f4275ccd8dbae6efc48245081f47d249ecc81ce1d0fd7",
-      "issue": 1933
-    },
-    "github:51316412111:1:completions:message:a0f0df55ff90ae74834888aa8cbd2e24ed9f4c308528e3e1240e9f2457e6de3c": {
-      "digest": "734e9e673415a14be3866958fa7f3dcfed3992dffbfdfc3e85768bee396e1786",
-      "issue": 1933
-    },
-    "github:51316412111:1:completions:message:7b86fd73201c7f460211329eb47fa0d9adfda833fe7ffbe4fbbffe8f789662bd": {
-      "digest": "996263636650e0221b5b3de5063746a7f01a05e36b079133b5838add51a3d39a",
-      "issue": 1933
-    },
-    "github:51317132615:1:tick:0:review-presentation": {
-      "digest": "75457eb15ac2f56c04c5a04ab7bce1741d04967af96216d60b7298095532f70c",
-      "issue": 1933
-    },
-    "github:51317132615:1:tick:0:review-complete": {
-      "digest": "5876673bc43ee6127a1e8977734e96deab0d0dac2bdd1ef3cc6a4f3ddbaf9efc",
-      "issue": 1933
-    },
-    "finish:8d54cba3-a358-4970-8e9b-a8d74249d596:finish:7:automation-pending": {
-      "digest": "062cfbff86ff17c302b0899d0e2f1b7cd52b28aaf59447b8256ed3b369338e11",
-      "issue": 1933
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3600,35 +3436,6 @@
         "delivered": true
       }
     },
-    "finish:8d54cba3-a358-4970-8e9b-a8d74249d596": {
-      "digest": "2ef637b80da909cb8f22ed8dc9a61115dc3ff9cab9f5a65add2ef6056dded3c4",
-      "issue": 1933,
-      "message": {
-        "kind": "queued",
-        "issue": 1933,
-        "at": 1798023771454,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "28ede22aca167820ce5b296fc0ea8b59a83938fc",
-        "delivered": true
-      }
-    },
-    "finish:8d54cba3-a358-4970-8e9b-a8d74249d596:finish:1:admit": {
-      "digest": "a5d94de2864265840c1319dfa0fef2a6646594b0f914298604b83a7ab41cd20f",
-      "issue": 1933,
-      "message": {
-        "kind": "admitted",
-        "issue": 1933,
-        "at": 1798023775849,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "28ede22aca167820ce5b296fc0ea8b59a83938fc",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
     "finish:4e9e1fa9-35d5-48da-b18e-1c3075acc3a0": {
       "digest": "0160245c3c23a000699fc3b892fa3efd0a0133919a8c0312b96010dfadee905f",
       "issue": 1930,
@@ -3640,37 +3447,6 @@
         "track": "show",
         "layer": "product",
         "materialSha": "c85bae6051614ee27abcc1f68ca4691637defd4f",
-        "delivered": true
-      }
-    },
-    "finish:8d54cba3-a358-4970-8e9b-a8d74249d596:finish:3:s6-complete": {
-      "digest": "ae930e4e11c64aa20b4c5527a2fdb95c8533419511643089101a2154ba4700b5",
-      "issue": 1933,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1933,
-        "at": 1798023866107,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "28ede22aca167820ce5b296fc0ea8b59a83938fc",
-        "phase": "review",
-        "evidence": {
-          "id": "20261223T110309381-3e87847f",
-          "name": "Тесты для задачи #1933 (перед ревью)",
-          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T110309381-3e87847f/report.json",
-          "materialSha": "28ede22aca167820ce5b296fc0ea8b59a83938fc",
-          "status": "passed",
-          "finishedAt": "2026-12-23T11:04:25.143Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "Адресные локальные прогоны — OK, exit 0: `node demo/smoke_plan_host.mjs` (включая plan-only) и `node demo/smoke_opening_sections_1669.mjs` (включая смешанные ширины, HID/touch, повторную загрузку и v1 gate). В diff только нажатия явной команды Save и существующие проверки.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
