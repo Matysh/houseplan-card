@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52163,
+  "revision": 52164,
   "nextTicket": 1195,
   "nextFence": 1194,
   "tasks": {
@@ -2180,7 +2180,7 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1930-stable-editor-witnesses",
-      "materialSha": "fd8bff98337d8083c133eb499de0e2adb815ae64",
+      "materialSha": "4cbb12ec7eeec4fb9cedbf084c642b4e1970f047",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1193,
@@ -2188,7 +2188,7 @@
       "status": "S6-in-progress",
       "readyAt": 1798026644242,
       "reviewEntry": 3,
-      "patchId": "eb9159f2dbb7777fcea2d42f99b634220489ab0b",
+      "patchId": "55b8bf533d092cfdfda6c0bd44c919c88b28ef03",
       "changedFiles": [
         "demo/helpers/dialog-picker-extra-998.mjs",
         "demo/smoke_approved_ui_1207.mjs",
@@ -3482,11 +3482,12 @@
     "worker": "github-coordinator",
     "token": "1193:github:51328962338:1:tick:2:admit",
     "fence": 1193,
-    "materialSha": "fd8bff98337d8083c133eb499de0e2adb815ae64",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "4cbb12ec7eeec4fb9cedbf084c642b4e1970f047",
+    "expectedBase": "edd1c32ce4b3cf44f32ba8a4c546b7557d50505b",
+    "phase": "testing",
     "admittedAt": 1798027910195,
-    "expiresAt": 1798028210195
+    "expiresAt": 1798028242762,
+    "patchId": "55b8bf533d092cfdfda6c0bd44c919c88b28ef03"
   },
   "events": {
     "finish:4e9e1fa9-35d5-48da-b18e-1c3075acc3a0:finish:1:synchronized": {
@@ -3575,6 +3576,10 @@
     },
     "github:51328962338:1:completions:message:553609001cdd70d7a44f73504600b88b4526b2d2f58b0f78d97d43d5fe3c9b86": {
       "digest": "41fd3a4b4dc323ffcabde101832278d66ffb241aecc4e0da6f1992d38ab77c1a",
+      "issue": 1930
+    },
+    "finish:0ca026e7-d187-4fbc-bd26-c27fdd9c3c86:finish:2:synchronized": {
+      "digest": "bd84d718730e5de610dc182c982ddde35cc64c884605e7a2cdcbda97f092c079",
       "issue": 1930
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
