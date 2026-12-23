@@ -2341,6 +2341,8 @@ export class HouseplanCard extends LitElement {
       // when Lit coalesces the intermediate space out of the paint.
       this._retireStartupFloor();
       this._floorPendingMode = null;
+      this._floorRestoreZoom = null;
+      ++this._zoomRestoreSequence;
       if (!authority) { this._warmViewportPending = null; this._warmCameraAdopted = false; this._warmVp = null; }
       this._stairsView.clearArrival();
       this._modeEditorInk.clear();
@@ -2882,6 +2884,7 @@ export class HouseplanCard extends LitElement {
   private _floorPublishing = false;
   private _floorPaintObserving = false;
   private _floorRestoreZoom: boolean | null = null;
+  private _zoomRestoreSequence = 0;
   private _floorCompleteSpace = '';
   private _floorCompleteAuthority?: object;
   private _floorHolding = false;
@@ -10274,6 +10277,7 @@ export class HouseplanCard extends LitElement {
 
   /** Restore the saved space zoom and center the plan. */
   private _restoreZoom(carousel = false): void {
+    const sequence = ++this._zoomRestoreSequence;
     if (!this._ensureFloorPreparation()) {
       this._floorRestoreZoom = carousel;
       this._zoom = this._zoomBySpace[this._space] || 1; this._view = null; this.requestUpdate(); return;
@@ -10310,12 +10314,15 @@ export class HouseplanCard extends LitElement {
     // correct) _zoom on the first layout, then center on the plan
     this._view = null;
     requestAnimationFrame(() => {
+      if (sequence !== this._zoomRestoreSequence || !this.isConnected
+          || this._warmViewportPending || this._recoveryViewport) return;
       const stage = this._stageEl;
       const size = stage ? [stage.clientWidth, stage.clientHeight] as const : null;
       if (!hasMeasuredViewSize(size)) return;
-      const vb = this._baseVb();
-      this._applyView(z, vb[0] + vb[2] / 2, vb[1] + vb[3] / 2, size);
-      this.requestUpdate();
+      // Measuring the shell does not certify the floor: its render can have
+      // started geometry preparation since the restore was scheduled. Retry
+      // through the same gate, without adopting the empty fallback as a camera.
+      this._restoreZoom(carousel);
     });
   }
 

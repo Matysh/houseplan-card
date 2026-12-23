@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1949,
+  "baseStable": "v2.1.3",
+  "category": "line-fix",
+  "rationale": "The audited camera cropping is a regression of the 2.2.0 beta line; the same three HA journeys fit on v2.1.3."
+}
