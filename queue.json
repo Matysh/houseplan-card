@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52803,
-  "nextTicket": 1230,
+  "revision": 52804,
+  "nextTicket": 1231,
   "nextFence": 1230,
   "tasks": {
     "1210": {
@@ -2410,14 +2410,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1963-quick-action-placement",
-      "materialSha": "886214eb6c84a9fe2749a59feef0c4c3857352fa",
+      "materialSha": "8337885bd1d0eec7fff617e9d929e1c94c20ba18",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1228,
-      "queued": false,
+      "ticket": 1230,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1798060880350,
-      "reviewEntry": 1,
+      "readyAt": 1798061510948,
+      "reviewEntry": 2,
       "patchId": "028a34f93662612bd5d4751738ddd15c70388297",
       "changedFiles": [
         "docs/CHANGELOG.md",
@@ -2431,7 +2431,6 @@
         "src/live-viewport.ts",
         "test/canvas-surface-gestures.test.mjs"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -3427,7 +3426,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1963
+  ],
   "active": {
     "issue": 1962,
     "worker": "finish",
@@ -3583,6 +3584,19 @@
         "layer": "product",
         "materialSha": "619e46922ed790d78477d380cd823a91a387dc47",
         "phase": "sync"
+      }
+    },
+    "finish:12bedca0-f5c0-403f-86e5-14124a26e80d": {
+      "digest": "6343d55054746fe56d088d4b0579430feae39542a616e894c0e20cd008db296c",
+      "issue": 1963,
+      "message": {
+        "kind": "queued",
+        "issue": 1963,
+        "at": 1798061510948,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "8337885bd1d0eec7fff617e9d929e1c94c20ba18"
       }
     }
   },
