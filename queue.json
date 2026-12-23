@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51987,
+  "revision": 51988,
   "nextTicket": 1184,
   "nextFence": 1184,
   "tasks": {
@@ -2444,6 +2444,106 @@
         "at": 1798022951353,
         "runId": null,
         "runAttempt": null
+      },
+      "review": {
+        "version": 1,
+        "issue": 1931,
+        "requestId": "review:1931:1:6cbc90e0283a49f49705d6f33ab1ee3093156a8c:794f4e09424403431f488e658f8e1080d74b0a5a",
+        "kind": "code",
+        "base": "794f4e09424403431f488e658f8e1080d74b0a5a",
+        "materialSha": "38e13185ac79cc597267ca88118e0b7fb039f337",
+        "patchId": "6cbc90e0283a49f49705d6f33ab1ee3093156a8c",
+        "workflowRunId": 51313502516,
+        "workflowRunAttempt": 1,
+        "materialDigest": "7f8e5f3cf1d2812882b9a0cc83ecaf5122f11f45ef6685c0c0f18046e19ebf06",
+        "verdict": "accepted",
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "Исправление узкое и решает именно описанную проблему. `smoke_iso_inner_corners` больше не подаёт в строгий барьер `commitWallSegmentModel` устаревшие производные поля из экспортированного снимка UI Lab. Перед сборкой сцены они пересчитываются `projectGraphSpace` из того же авторитетного `plan_graph`. Исходный граф, общий барьер, helper сцены, экспорт UI Lab и эталоны не менялись. Все проверки глубины, вертикалей и пикселей на восьми ракурсах сохранены без изменений. Блокеров нет. Вне объёма задачи нашлась одна проблема: в режиме `--timing` сценарий `smoke_plan_3d_lower_walls.mjs` собирает ту же фикстуру тем же старым способом и по коду должен падать с той же ошибкой.",
+          "understanding": "Проблема. `startIsoPaintScene` после `configureFixture` вызывает `currentGraphFixture` → `commitWallSegmentModel`. Для model_version текущей версии барьер (`src/wall-segment-model.ts:1043-1047`) заново проецирует `plan_graph` и требует точного совпадения `rooms/wall_segments/walls/partitions` с переданными. Если поля не совпадают, он бросает `projection-only-write`. В `demo/ui-lab/default-plan/fixture.json` граф валиден, но производные `walls` у `lab_ground` записаны со старыми крайними разрядами, например 4.333333333333334. Поэтому сценарий падал ещё до запуска браузера.\n\nДо исправления в сцену передавались исходные `lab.spaces` (у `lab_ground` менялись только settings). После исправления каждый space пропускается через `projectGraphSpace(space, space.plan_graph).space`, а затем для `lab_ground` поверх накладываются прежние settings. Барьер при этом не ослаблен: он по-прежнему проверяет полную проекцию, просто теперь получает уже согласованные данные. Это ровно то, чего требует приёмка: «обновить производные координаты из того же графа», не трогая барьер и эталоны.\n\nРазобранные пути: `demo/smoke_iso_inner_corners.mjs` целиком, `demo/helpers/iso-paint-scene.mjs`, `demo/helpers/graph-fixture.mjs` → `test/helpers/graph-fixture.mjs`, `projectGraphSpace` (`src/plan-graph.ts:211-248`), ветка текущей версии в `commitWallSegmentModel` (`src/wall-segment-model.ts:997-1074`), а также другие потребители той же фикстуры.",
+          "analysis": [
+            {
+              "topic": "Соответствие приёмке и сохранность барьера",
+              "assessment": "Решение корректное: производные поля строятся той же функцией, которой барьер сверяет проекцию. Поэтому без операции графа сравнение на строке 1044 проходит без ослабления правил. Граф не меняется: `projectGraphSpace` клонирует его в `space.plan_graph`. Общий код и экспорт не затронуты.",
+              "evidence": "`src/wall-segment-model.ts:1043-1047` сравнивает с `projectGraphSpace(space, graph).space`; `demo/smoke_iso_inner_corners.mjs:19-25` подаёт тот же результат. По `changedFiles` изменён только этот файл."
+            },
+            {
+              "topic": "Побочные эффекты проекции для сцены",
+              "assessment": "`projectGraphSpace` также пересобирает `rooms` (метаданные комнат сохраняются), пересчитывает x/y привязанных проёмов и удаляет `open_spans`. Барьер всё равно применил бы ту же проекцию (`config.spaces[i] = projected`), поэтому итоговая сцена совпадает с той, что получилась бы при свежих производных полях. Скрытой подмены данных нет. Settings для `lab_ground` берутся из `space.settings` исходника, а не из `projected.settings`. Это эквивалентно, потому что проекция клонирует settings без изменений.",
+              "evidence": "`src/plan-graph.ts:213-247`; `src/wall-segment-model.ts:1048`."
+            },
+            {
+              "topic": "Сохранность самой проверки 3D",
+              "assessment": "Блок проверок (вертикали совпадают с реальными углами, depthTest без depthWrite, полупрозрачность, больше 12 изменённых пикселей, 8 уникальных ракурсов, неизменность геометрии при зуме, отсутствие записей) не изменён, поэтому сила сценария не снижена. Комментарий в строках 17-18 объясняет неочевидную причину пересчёта — это полезно.",
+              "evidence": "`demo/smoke_iso_inner_corners.mjs:31-108` не входит в diff."
+            },
+            {
+              "topic": "Зависимость от test-build",
+              "assessment": "Импорт `../test-build/plan-graph.js` — устоявшийся шаблон для demo-сценариев (например, `smoke_write_authority.mjs`, `smoke_plan_graph_cold.mjs`, `smoke_wall_node_merge.mjs`). Новой инфраструктурной связности он не добавляет.",
+              "evidence": "Поиск по `demo` нашёл больше десятка таких же импортов."
+            },
+            {
+              "topic": "Альтернатива: перегенерировать fixture.json",
+              "assessment": "Можно было бы перезаписать производные поля в самом экспорте UI Lab. Но приёмка прямо запрещает менять эталоны, а фикстура используется и в `test/ui-lab-session.test.mjs`. Пересчёт на стороне сцены локален и устойчив к будущим изменениям числового представления проекции. Цена: сцена больше не сигнализирует об устаревании экспорта, но это и не её задача.",
+              "evidence": "Потребители fixture.json: `demo/smoke_iso_inner_corners.mjs`, `demo/smoke_plan_3d_lower_walls.mjs`, `test/plan-3d-cutaway.test.mjs:301` (идёт через `projectViewPlanPair`, а не через барьер), `test/ui-lab-session.test.mjs:164`."
+            }
+          ],
+          "blockers": [],
+          "improvements": [],
+          "boundaries": "Сборки, тесты и браузерные сценарии я не запускал, по правилам S7. В качестве доказательств использованы данные S6: успешный набор «Тесты для задачи #1931 (перед ревью)» (receipt 20261223T104715101-8f0551d5, material 38e13185) и заявление исполнителя о прохождении `node demo/smoke_iso_inner_corners.mjs` на Chromium 151.0.7922.34 по всем восьми ракурсам. Расхождение крайних разрядов в fixture.json взято из описания issue; сам JSON целиком я не сверял. Остальное изучено по исходникам при head 38e13185: helper сцены, барьер `commitWallSegmentModel` и `projectGraphSpace`. Вывод о `smoke_plan_3d_lower_walls.mjs --timing` получен чтением кода, без запуска.",
+          "outsideFindings": [
+            {
+              "title": "smoke_plan_3d_lower_walls --timing собирает устаревшую фикстуру UI Lab и должен падать с projection-only-write",
+              "kind": "bug",
+              "problem": "В режиме `--timing` функция `scene(mode, true)` передаёт в `startIsoPaintScene` исходные `lab.spaces` из `demo/ui-lab/default-plan/fixture.json` с текущим `model_version`. В них остаются устаревшие производные `walls` у `lab_ground`. `currentGraphFixture` → `commitWallSegmentModel` в этом случае бросает `projection-only-write`, поэтому замер стоимости кадров для issue-доказательств невозможен. Обычный режим (лёгкая фикстура) не затронут.",
+              "evidence": "`demo/smoke_plan_3d_lower_walls.mjs:34-36` (тот же шаблон, что был в `smoke_iso_inner_corners.mjs` до #1931) и строки 246-249 (вызов при `--timing`); барьер — `src/wall-segment-model.ts:1043-1047`; факт устаревших координат `lab_ground` — из описания #1931.",
+              "suggestedFix": "Применить тот же приём, что в #1931: перед наложением settings пропускать каждый space через `projectGraphSpace(space, space.plan_graph).space`."
+            }
+          ]
+        },
+        "usage": {
+          "input_tokens": 24,
+          "cache_creation_input_tokens": 36795,
+          "cache_read_input_tokens": 205760,
+          "output_tokens": 6506,
+          "output_tokens_details": {
+            "thinking_tokens": 1150
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 36795,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИсправление узкое и решает именно описанную проблему. `smoke_iso_inner_corners` больше не подаёт в строгий барьер `commitWallSegmentModel` устаревшие производные поля из экспортированного снимка UI Lab. Перед сборкой сцены они пересчитываются `projectGraphSpace` из того же авторитетного `plan_graph`. Исходный граф, общий барьер, helper сцены, экспорт UI Lab и эталоны не менялись. Все проверки глубины, вертикалей и пикселей на восьми ракурсах сохранены без изменений. Блокеров нет. Вне объёма задачи нашлась одна проблема: в режиме `--timing` сценарий `smoke_plan_3d_lower_walls.mjs` собирает ту же фикстуру тем же старым способом и по коду должен падать с той же ошибкой.\n\n## Понимание решения\n\nПроблема. `startIsoPaintScene` после `configureFixture` вызывает `currentGraphFixture` → `commitWallSegmentModel`. Для model_version текущей версии барьер (`src/wall-segment-model.ts:1043-1047`) заново проецирует `plan_graph` и требует точного совпадения `rooms/wall_segments/walls/partitions` с переданными. Если поля не совпадают, он бросает `projection-only-write`. В `demo/ui-lab/default-plan/fixture.json` граф валиден, но производные `walls` у `lab_ground` записаны со старыми крайними разрядами, например 4.333333333333334. Поэтому сценарий падал ещё до запуска браузера.\n\nДо исправления в сцену передавались исходные `lab.spaces` (у `lab_ground` менялись только settings). После исправления каждый space пропускается через `projectGraphSpace(space, space.plan_graph).space`, а затем для `lab_ground` поверх накладываются прежние settings. Барьер при этом не ослаблен: он по-прежнему проверяет полную проекцию, просто теперь получает уже согласованные данные. Это ровно то, чего требует приёмка: «обновить производные координаты из того же графа», не трогая барьер и эталоны.\n\nРазобранные пути: `demo/smoke_iso_inner_corners.mjs` целиком, `demo/helpers/iso-paint-scene.mjs`, `demo/helpers/graph-fixture.mjs` → `test/helpers/graph-fixture.mjs`, `projectGraphSpace` (`src/plan-graph.ts:211-248`), ветка текущей версии в `commitWallSegmentModel` (`src/wall-segment-model.ts:997-1074`), а также другие потребители той же фикстуры.\n\n## Разбор решения\n\n### Соответствие приёмке и сохранность барьера\n\nРешение корректное: производные поля строятся той же функцией, которой барьер сверяет проекцию. Поэтому без операции графа сравнение на строке 1044 проходит без ослабления правил. Граф не меняется: `projectGraphSpace` клонирует его в `space.plan_graph`. Общий код и экспорт не затронуты.\n\nОснование: `src/wall-segment-model.ts:1043-1047` сравнивает с `projectGraphSpace(space, graph).space`; `demo/smoke_iso_inner_corners.mjs:19-25` подаёт тот же результат. По `changedFiles` изменён только этот файл.\n\n### Побочные эффекты проекции для сцены\n\n`projectGraphSpace` также пересобирает `rooms` (метаданные комнат сохраняются), пересчитывает x/y привязанных проёмов и удаляет `open_spans`. Барьер всё равно применил бы ту же проекцию (`config.spaces[i] = projected`), поэтому итоговая сцена совпадает с той, что получилась бы при свежих производных полях. Скрытой подмены данных нет. Settings для `lab_ground` берутся из `space.settings` исходника, а не из `projected.settings`. Это эквивалентно, потому что проекция клонирует settings без изменений.\n\nОснование: `src/plan-graph.ts:213-247`; `src/wall-segment-model.ts:1048`.\n\n### Сохранность самой проверки 3D\n\nБлок проверок (вертикали совпадают с реальными углами, depthTest без depthWrite, полупрозрачность, больше 12 изменённых пикселей, 8 уникальных ракурсов, неизменность геометрии при зуме, отсутствие записей) не изменён, поэтому сила сценария не снижена. Комментарий в строках 17-18 объясняет неочевидную причину пересчёта — это полезно.\n\nОснование: `demo/smoke_iso_inner_corners.mjs:31-108` не входит в diff.\n\n### Зависимость от test-build\n\nИмпорт `../test-build/plan-graph.js` — устоявшийся шаблон для demo-сценариев (например, `smoke_write_authority.mjs`, `smoke_plan_graph_cold.mjs`, `smoke_wall_node_merge.mjs`). Новой инфраструктурной связности он не добавляет.\n\nОснование: Поиск по `demo` нашёл больше десятка таких же импортов.\n\n### Альтернатива: перегенерировать fixture.json\n\nМожно было бы перезаписать производные поля в самом экспорте UI Lab. Но приёмка прямо запрещает менять эталоны, а фикстура используется и в `test/ui-lab-session.test.mjs`. Пересчёт на стороне сцены локален и устойчив к будущим изменениям числового представления проекции. Цена: сцена больше не сигнализирует об устаревании экспорта, но это и не её задача.\n\nОснование: Потребители fixture.json: `demo/smoke_iso_inner_corners.mjs`, `demo/smoke_plan_3d_lower_walls.mjs`, `test/plan-3d-cutaway.test.mjs:301` (идёт через `projectViewPlanPair`, а не через барьер), `test/ui-lab-session.test.mjs:164`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Отдельные дефекты вне задачи\n\n### smoke_plan_3d_lower_walls --timing собирает устаревшую фикстуру UI Lab и должен падать с projection-only-write\n\nВ режиме `--timing` функция `scene(mode, true)` передаёт в `startIsoPaintScene` исходные `lab.spaces` из `demo/ui-lab/default-plan/fixture.json` с текущим `model_version`. В них остаются устаревшие производные `walls` у `lab_ground`. `currentGraphFixture` → `commitWallSegmentModel` в этом случае бросает `projection-only-write`, поэтому замер стоимости кадров для issue-доказательств невозможен. Обычный режим (лёгкая фикстура) не затронут.\n\nОснование: `demo/smoke_plan_3d_lower_walls.mjs:34-36` (тот же шаблон, что был в `smoke_iso_inner_corners.mjs` до #1931) и строки 246-249 (вызов при `--timing`); барьер — `src/wall-segment-model.ts:1043-1047`; факт устаревших координат `lab_ground` — из описания #1931.\n\nНаправление исправления: Применить тот же приём, что в #1931: перед наложением settings пропускать каждый space через `projectGraphSpace(space, space.plan_graph).space`.\n\n## Границы анализа\n\nСборки, тесты и браузерные сценарии я не запускал, по правилам S7. В качестве доказательств использованы данные S6: успешный набор «Тесты для задачи #1931 (перед ревью)» (receipt 20261223T104715101-8f0551d5, material 38e13185) и заявление исполнителя о прохождении `node demo/smoke_iso_inner_corners.mjs` на Chromium 151.0.7922.34 по всем восьми ракурсам. Расхождение крайних разрядов в fixture.json взято из описания issue; сам JSON целиком я не сверял. Остальное изучено по исходникам при head 38e13185: helper сцены, барьер `commitWallSegmentModel` и `projectGraphSpace`. Вывод о `smoke_plan_3d_lower_walls.mjs --timing` получен чтением кода, без запуска.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 794f4e09424403431f488e658f8e1080d74b0a5a → 38e13185ac79cc597267ca88118e0b7fb039f337\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1931, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nИсправлен только `demo/smoke_iso_inner_corners.mjs`: импортированный план UI Lab передаётся существующему строгому guard с производными полями, пересчитанными `projectGraphSpace` из исходного графа. Общий helper, сам экспорт UI Lab и код продукта не менялись.\n\nЛокально, штатный Chromium 151.0.7922.34 из Playwright 1.62.0: `node demo/smoke_iso_inner_corners.mjs` — OK; все восемь ракурсов (0°–315°, шаг 45°), все проверки линий, глубины и пикселей прошли. `git diff --check` — без ошибок.\n```\n\n</details>\n",
+        "createdAt": "2026-12-23T10:52:10.326Z",
+        "authorContext": {
+          "status": "provided",
+          "source": {
+            "kind": "issue-body",
+            "issue": 1931,
+            "url": "https://github.com/Matysh/houseplan-card/issues/1931",
+            "heading": "Контекст исполнителя для ревью"
+          },
+          "text": "Исправлен только `demo/smoke_iso_inner_corners.mjs`: импортированный план UI Lab передаётся существующему строгому guard с производными полями, пересчитанными `projectGraphSpace` из исходного графа. Общий helper, сам экспорт UI Lab и код продукта не менялись.\n\nЛокально, штатный Chromium 151.0.7922.34 из Playwright 1.62.0: `node demo/smoke_iso_inner_corners.mjs` — OK; все восемь ракурсов (0°–315°, шаг 45°), все проверки линий, глубины и пикселей прошли. `git diff --check` — без ошибок."
+        },
+        "artifactId": 17653912435,
+        "runId": 51313502516,
+        "runAttempt": 1,
+        "completedAt": "2026-12-23T10:52:13Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51313502516",
+        "runStatus": "completed",
+        "publicationPending": true,
+        "expectedBase": "794f4e09424403431f488e658f8e1080d74b0a5a"
       }
     }
   },
@@ -3414,9 +3514,9 @@
     "fence": 1183,
     "materialSha": "38e13185ac79cc597267ca88118e0b7fb039f337",
     "expectedBase": "794f4e09424403431f488e658f8e1080d74b0a5a",
-    "phase": "review",
+    "phase": "ready-to-merge",
     "admittedAt": 1798022822535,
-    "expiresAt": 1798026520390,
+    "expiresAt": 1798026770577,
     "patchId": "6cbc90e0283a49f49705d6f33ab1ee3093156a8c",
     "reviewRequest": "review:1931:1:6cbc90e0283a49f49705d6f33ab1ee3093156a8c:794f4e09424403431f488e658f8e1080d74b0a5a"
   },
@@ -3455,6 +3555,10 @@
     },
     "github:51314075455:1:tick:0:review-presentation": {
       "digest": "93b589487e077171a1975b0be0c3ee4169632f448fafe3fb9bf29a996b5246b7",
+      "issue": 1931
+    },
+    "github:51314075455:1:tick:0:review-complete": {
+      "digest": "a65d6e428f308ae120d6737dd2095510183b1f93101ee7754748e7964c79ba85",
       "issue": 1931
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
