@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52698,
+  "revision": 52699,
   "nextTicket": 1223,
   "nextFence": 1223,
   "tasks": {
@@ -3646,7 +3646,8 @@
           "at": 1798051727029,
           "entry": 2,
           "eventId": "finish:7e448fbf-b329-4685-86eb-ab7eb2d2635e:finish:2:return:return:1959"
-        }
+        },
+        "delivered": true
       }
     },
     "github:51410957466:1:tick:0:admit": {
