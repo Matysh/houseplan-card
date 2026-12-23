@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2844,
+  "revision": 2845,
   "active": "beta220b7-20261223",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -841656,7 +841656,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.2.0-beta.7",
@@ -855593,7 +855593,8 @@
           "en": "## v2.2.0-beta.7 — 2026-12-23\n\n- Start new text labels at 30 cm on every floor. [#1950](https://github.com/Matysh/houseplan-card/issues/1950)\n\n- Include zero-thickness walls when fitting the plan, so a copied floor with furniture still shows its entire outline. [#1951](https://github.com/Matysh/houseplan-card/issues/1951)\n- Restore the View camera from the prepared floor instead of the temporary empty frame when opening, deleting a floor, or using kiosk mode. [#1949](https://github.com/Matysh/houseplan-card/issues/1949)\n- Refresh derived walls from the authoritative UI Lab graph before timing lowered 3D walls. [#1932](https://github.com/Matysh/houseplan-card/issues/1932)\n- List and remove shared-wall openings when merging rooms. Mark openings left without a wall in the plan editor and hide them in 2D and 3D View. [#1948](https://github.com/Matysh/houseplan-card/issues/1948)\n\n- Review every E2E screenshot difference as expected, a bug, disputed or capture noise. A task announces its visual change in the release entry; without an announcement or an owner decision no frame is accepted, and the owner sees only the disputed frames. [#1923](https://github.com/Matysh/houseplan-card/issues/1923)\n- Restore the Houseplan tooltip on the drawing color swatch in the background editor. [#1940](https://github.com/Matysh/houseplan-card/issues/1940)\n\n- Keep manual vacuum-map calibration controls clear of the selected device's toolbar. [#1937](https://github.com/Matysh/houseplan-card/issues/1937)\n- Keep unfinished color input when Properties switches to the compact panel. [#1939](https://github.com/Matysh/houseplan-card/issues/1939)\n\n- Finish converting a device icon into an LED strip on the first Escape after drawing. [#1934](https://github.com/Matysh/houseplan-card/issues/1934)\n- Check every kind of plan object with short independent Home Assistant E2E tests, one action each, including the 3D view; a beta runs the ones whose sources changed, stable runs all. Declare the missing editor actions and the 3D model kind in the DOM contract. [#1922](https://github.com/Matysh/houseplan-card/issues/1922)"
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.2.0-beta.7"
     }
   },
   "published": {
@@ -863710,7 +863711,8 @@
     "ship-review:result:c3c1e9cf-7829-419a-bace-dd30fa2b42bf": "018d35b4c5428599a647c7f056922a09b4c94d0d73a1d8b0ed00a5dbaa21a8a7",
     "beta220b7-20261223:publish:runner-report": "7744bc3f77f04dc570afe0afd540576721c44077fc605baea750112de72f5a98",
     "beta220b7-20261223:publish:metrics": "c0e585b5761150e6a02021e349be7877f28e82eb6a79e9671333b5f11cf5e7c1",
-    "beta220b7-20261223:publish:prepared:625f1877-43e5-48ed-a8ea-f5cc0a92f711": "83d7febf931f7f722c520b210b815a8b1b2e073fed39a8f3346b62f6dd1a7ed4"
+    "beta220b7-20261223:publish:prepared:625f1877-43e5-48ed-a8ea-f5cc0a92f711": "83d7febf931f7f722c520b210b815a8b1b2e073fed39a8f3346b62f6dd1a7ed4",
+    "beta220b7-20261223:publish:started:2844": "5591dcd4525e4accef276286259eaff520b4f08e54d6aac9f8953fde35a2003e"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
