@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52112,
+  "revision": 52113,
   "nextTicket": 1193,
   "nextFence": 1191,
   "tasks": {
@@ -3613,6 +3613,10 @@
       "digest": "9fb4c7b1a5a34431c4b03db04ecb0321dc2e9d522a80bf8cf0f918377f471abc",
       "issue": 1937
     },
+    "finish:7a9c1350-3e62-44d1-b039-a36a7b2ac67a:finish:2:s6-label": {
+      "digest": "4c50fa36c0e9d13380d02795a3f1c31f10b052cf895e0cdc00a560434105f722",
+      "issue": 1937
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3846,7 +3850,8 @@
         "resubmission": false,
         "reviewChanges": "При активном ручном совмещении `_renderEditorSecondary` скрывает вторичную панель контекстных действий. Выделение и отдельная панель калибровки остаются в своём прежнем состоянии. После Cancel возвращаются действия того же устройства; тест проверяет его id.\n\nЛокально: `npm run bundle:sync` и `node demo/smoke_vacuum_ecovacs.mjs` — OK. Сценарий использует реальные Rotate, Mirror и Cancel и сохраняет проверки отказа, повторной попытки и устаревшей карты. Пиксельный свидетель сравнивает один кадр с тем же кадром, где прозрачным сделан только растр карты: 74 955 синих пикселей от карты, 0 для прозрачного контрольного PNG, исходный порог 1000 сохранён. Источники света и геометрия калибровки не менялись.",
         "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review"
+        "toStatus": "S7-code-review",
+        "transitionConfirmed": true
       }
     }
   },
