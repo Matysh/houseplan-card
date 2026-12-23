@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52047,
+  "revision": 52048,
   "nextTicket": 1189,
   "nextFence": 1188,
   "tasks": {
@@ -2497,14 +2497,24 @@
       "ownerDecision": null,
       "ticket": 1187,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798024348512,
       "reviewEntry": 1,
       "patchId": "e25963cd6300529076b49a03e92a4e151191e845",
       "changedFiles": [
         "demo/smoke_scene_heights.mjs",
         "demo/smoke_selective_invalidation.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261223T111950957-d8c00b7e",
+        "name": "Тесты для задачи #1935 (перед ревью)",
+        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T111950957-d8c00b7e/report.json",
+        "materialSha": "1c3e129458067e8e3e9e7f34d1019b4661eacd0b",
+        "status": "passed",
+        "finishedAt": "2026-12-23T11:21:39.170Z",
+        "execution": "wsl",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -3462,9 +3472,9 @@
     "fence": 1187,
     "materialSha": "1c3e129458067e8e3e9e7f34d1019b4661eacd0b",
     "expectedBase": "64b651f6b12b8693cecc78772652ef33ca850879",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798024770762,
-    "expiresAt": 1798025175366,
+    "expiresAt": 1798028500255,
     "patchId": "e25963cd6300529076b49a03e92a4e151191e845"
   },
   "events": {
@@ -3624,6 +3634,35 @@
         "materialSha": "aa6a865200f71443d519a33298885eec98ac596f",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:6f6b30d8-8269-4750-9e36-132e2a5220ea:finish:2:s6-complete": {
+      "digest": "5ebb6b8bda3b2979fbd4b186ee54ad069d04fed07715e7869ba66a47fa7f0a87",
+      "issue": 1935,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1935,
+        "at": 1798024900255,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "1c3e129458067e8e3e9e7f34d1019b4661eacd0b",
+        "phase": "review",
+        "evidence": {
+          "id": "20261223T111950957-d8c00b7e",
+          "name": "Тесты для задачи #1935 (перед ревью)",
+          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T111950957-d8c00b7e/report.json",
+          "materialSha": "1c3e129458067e8e3e9e7f34d1019b4661eacd0b",
+          "status": "passed",
+          "finishedAt": "2026-12-23T11:21:39.170Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Локально, штатный Chromium: `node demo/smoke_scene_heights.mjs` и `node demo/smoke_selective_invalidation.mjs` — оба exit 0. В diff только нажатия явной команды Save. Сохранены проверки истории, отката, кэшей и старого значения; код продукта и эталоны не менялись.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
