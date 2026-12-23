@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.2.0-beta.7 — 2026-12-23
+
 - Start new text labels at 30 cm on every floor. [#1950](https://github.com/Matysh/houseplan-card/issues/1950)
 
 - Include zero-thickness walls when fitting the plan, so a copied floor with furniture still shows its entire outline. [#1951](https://github.com/Matysh/houseplan-card/issues/1951)
