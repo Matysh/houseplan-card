@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52276,
+  "revision": 52277,
   "nextTicket": 1200,
   "nextFence": 1199,
   "tasks": {
@@ -329,40 +329,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "eae589f720d30833bd085b6c163a11bb9c7cf030"
-      }
-    },
-    "1874": {
-      "issue": 1874,
-      "branch": "codex/1874-stable-interaction-fixtures",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "9f0d3071b1334710b79cf92c1be3b25dea5b717c",
-      "mergedSha": "4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c",
-      "mergedAt": 1797776351379,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1874:1:6cffbfd3a11c940385bc57b2a1b6e949fbe461e4:9f0d3071b1334710b79cf92c1be3b25dea5b717c",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c"
       }
     },
     "1875": {
@@ -2502,7 +2468,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "052a7e90816c2a018d51a1053b12513f8972dbd7"
       }
     },
     "1944": {
@@ -3786,6 +3753,18 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "dev-build:51338062241:1:1943": {
+      "digest": "a589ad7449626535ed9e51a3d912e5b410b7a7c5cf66a352d838bb9cc0b44ef4",
+      "issue": 1943,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1943,
+        "at": 1798031010378,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "052a7e90816c2a018d51a1053b12513f8972dbd7"
       }
     }
   },
