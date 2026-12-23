@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52396,
+  "revision": 52397,
   "nextTicket": 1206,
   "nextFence": 1206,
   "tasks": {
@@ -363,40 +363,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "3ac22fd8c1587751110a8c33f23591afaf5a5092"
-      }
-    },
-    "1878": {
-      "issue": 1878,
-      "branch": "codex/1878-opening-and-corpus-smoke-fixtures",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "fa9d60b9d39b3c048ce0c6418b7dd71dedbab12b",
-      "mergedSha": "8487a990dfd901586f5d4721bf8433e7e682b354",
-      "mergedAt": 1797781333640,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1878:2:4615cb7fe46139cf9b06dc7c68bba56e2cc5d861:fa9d60b9d39b3c048ce0c6418b7dd71dedbab12b",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "8487a990dfd901586f5d4721bf8433e7e682b354"
       }
     },
     "1882": {
@@ -1686,10 +1652,20 @@
       "removedToRelease": false,
       "reviewRequest": "review:1923:2:214ce78bea6bf851f04e395f7a65f650fe9d4fca:460ec3bb0337644f3a1c9073dacbe8d2de4eb860",
       "completion": {
-        "status": "pending",
-        "labels": false,
-        "milestone": false,
-        "comment": false
+        "labels": true,
+        "milestone": "not-required",
+        "comment": true,
+        "status": "complete",
+        "errors": {},
+        "labelsFrom": "S7-code-review",
+        "removedToRelease": false,
+        "commentCurrent": true,
+        "commentDigest": "34c7bc28ce5c545336ab",
+        "commentFacts": {
+          "labels": true,
+          "milestone": "not-required",
+          "target": null
+        }
       },
       "devBuild": {
         "status": "not-required"
