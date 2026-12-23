@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52503,
+  "revision": 52504,
   "nextTicket": 1213,
   "nextFence": 1212,
   "tasks": {
@@ -2439,163 +2439,26 @@
     },
     "1953": {
       "issue": 1953,
+      "branch": "issue/1953-e2e-camera",
       "track": "show",
       "layer": "product",
-      "branch": "issue/1953-e2e-camera",
-      "materialSha": "401d2e12da31bcbaa6eace35efbf8d5a260e40fd",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1211,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798042884069,
-      "reviewEntry": 1,
-      "patchId": "79be55acfe0b77ec23e4bf777b18eb2dbd8f94d2",
-      "changedFiles": [
-        "PROCESS.md",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "process-next/catalog/selections.mjs",
-        "process-next/lib/e2e.mjs",
-        "process-next/test/e2e.test.mjs"
-      ],
-      "s6": {
-        "id": "20261223T162345337-24195acb",
-        "requestId": "s6:1953:ca7324dc5ddc7a0a938ee82926dc34e3",
-        "runId": 51380482466,
-        "materialSha": "401d2e12da31bcbaa6eace35efbf8d5a260e40fd",
-        "status": "passed",
-        "finishedAt": "2026-12-23T16:25:36.044Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51380482466",
-        "execution": "github"
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "85d37d5ccab2eb9f6c1aaeeff907b0a3651c9a79",
+      "mergedSha": "401d2e12da31bcbaa6eace35efbf8d5a260e40fd",
+      "mergedAt": 1798043662979,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1953:1:79be55acfe0b77ec23e4bf777b18eb2dbd8f94d2:85d37d5ccab2eb9f6c1aaeeff907b0a3651c9a79",
-      "reviewMaterial": {
-        "materialSha": "401d2e12da31bcbaa6eace35efbf8d5a260e40fd",
-        "expectedBase": "85d37d5ccab2eb9f6c1aaeeff907b0a3651c9a79",
-        "patchId": "79be55acfe0b77ec23e4bf777b18eb2dbd8f94d2"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1953:1:79be55acfe0b77ec23e4bf777b18eb2dbd8f94d2:85d37d5ccab2eb9f6c1aaeeff907b0a3651c9a79",
-        "eventId": "github:51381308771:1:tick:0:review-retry",
-        "at": 1798043184358,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1953,
-        "requestId": "review:1953:1:79be55acfe0b77ec23e4bf777b18eb2dbd8f94d2:85d37d5ccab2eb9f6c1aaeeff907b0a3651c9a79",
-        "kind": "code",
-        "base": "85d37d5ccab2eb9f6c1aaeeff907b0a3651c9a79",
-        "materialSha": "401d2e12da31bcbaa6eace35efbf8d5a260e40fd",
-        "patchId": "79be55acfe0b77ec23e4bf777b18eb2dbd8f94d2",
-        "workflowRunId": 51381486575,
-        "workflowRunAttempt": 1,
-        "materialDigest": "eac13ff369c5c65a4bac58fb0d4cb2082ecb48ede26008c83e69082a7b7e4c64",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Изменение в этом репозитории узкое и корректное. Оно подключает три файла камеры из `houseplan-e2e` к выбору `ACTION_FILES`, поднимает предел времени шага `actions` до 75 минут, добавляет абзац в PROCESS и записи в changelog. Блокеров в этом diff я не нашёл. Новые строки встраиваются в существующую логику `actionFilesFor` без новых веток. Тест фиксирует главные случаи: исходник камеры, 3D, общий код и путь редактора. Поднять предел было необходимо: около 30 минут прежнего набора плюс около 16 минут камеры уже больше старых 45 минут.\n\nВажная граница: основная часть задачи — сами проверки, таблица `tests/actions/CAMERA.md`, обёртка `known()` и доказательство поимки #1949 — находится в houseplan-e2e#238. Этого PR нет в закреплённом материале. Поэтому принятие касается только подключения со стороны `houseplan-card`, а не содержимого набора.\n\nЕщё одно условие порядка слияния. Если подготовленный checkout `houseplan-e2e` не содержит этих трёх файлов, любая бета с общим изменением упадёт на `Companion has no tests in …` (`process-next/lib/e2e.mjs:52-55`). Ошибка будет явной, а не тихой, но #238 должен попасть в companion раньше этого изменения.\n\nУ выбора файлов по областям есть неточности в обе стороны. Ниже они вынесены в improvements: они не мешают принятию, потому что ночной прогон и stable идут полностью.",
-          "understanding": "Проблема: в HA E2E камера (зум, сдвиг, поворот) почти не проверялась, в редакторах — совсем. Ошибки вроде #1949 находили по скриншотам. Решение задачи — новые проверки в companion-репозитории `houseplan-e2e` (PR #238): `camera-view`, `camera-editors`, `camera-3d` в наборе `actions`. Со стороны `houseplan-card` нужно, чтобы process-next знал эти файлы и выбирал их в бете по затронутой области, а в stable и ночью гонял весь набор.\n\nДо изменения: путь, у которого из областей была только `navigation` (`houseplan-panel.ts`, `kiosk-*`, `space-*`, `screen-camera.ts` и т. п.), не находил своей строки в `ACTION_FILES`. Он считался «неразобранным» (`known = false`) и запускал все файлы `actions`.\n\nПосле изменения: у `navigation` есть три своих файла. Такой путь запускает только файлы камеры, а путь с `isometry` дополнительно запускает `camera-3d`. Остальное не изменилось: пути редактора без `navigation`, общие (`EVERYWHERE`) и измерительные (`MEASURES`) по-прежнему запускают всё. `houseplan-card.ts` по границе агрегации относится к `runtime`, поэтому исправления камеры в нём (#1949, #1951 меняли именно его) запускают весь набор.\n\nЧто разобрал: `actionFilesFor` и `betaActionFiles` (`process-next/lib/e2e-actions.mjs`), таксономию `DOMAINS` и `AGGREGATION_BOUNDARIES` (`process-next/lib/task-selection.mjs`), `chooseE2ETests` и `makeE2ESteps`/`runE2E` (`process-next/lib/e2e.mjs`), тест `process-next/test/e2e.test.mjs:394-418`. По регулярным выражениям областей прошёл список файлов `src/`: искал пути, у которых выбор сузился или расширился.",
-          "analysis": [
-            {
-              "topic": "Встраивание файлов камеры в выбор по областям",
-              "assessment": "Решение простое: новые строки в существующей таблице, механизм выбора не меняется. Проверено, что ключевые пути ведут себя как заявлено: `src/screen-camera.ts` → только файлы камеры; `src/plan-3d-world.ts` → `view-3d` и `camera-3d`; `src/houseplan-editor-runtime.ts` (область `editors` без строки) → всё. Комментарий в `selections.mjs` («An editor-only path has no row: it runs all files») точен именно для путей «только редактор».",
-              "evidence": "`process-next/catalog/selections.mjs:134-137`; `process-next/lib/e2e-actions.mjs:26-35` (`own`/`known`/`ALL`); `process-next/test/e2e.test.mjs:399-401`."
-            },
-            {
-              "topic": "Сужение выбора для путей навигации",
-              "assessment": "Раньше путь только с `navigation` запускал весь набор, теперь — три файла камеры. Автор назвал этот риск. По содержимому файлов сужение разумно: `houseplan-panel.ts` — тонкая оболочка панели; `space-editor.ts` — GUI-редактор Lovelace; `space-model-selection.ts` и `space-content.ts` — небольшие функции; `space-render.ts` — статический рендер `houseplan-space-card`, который набор `actions` вряд ли открывает. Файлы камеры сами проходят через панель и все инструменты редакторов, так что поломку оболочки они тоже заметят. Однако тест это сужение не фиксирует: в нём нет утверждения для `src/houseplan-panel.ts` или `src/editors/space-*.ts`. Тезис автора «пути редактора по-прежнему запускают всё» неточен для путей из обеих областей, `editors` и `navigation` (`src/editors/space-dialog-draft.ts`, `src/editors/external-screens.ts`, `src/editors/space-delete.ts`): они теперь запускают только камеру.",
-              "evidence": "`domainsOf` (`task-selection.mjs:45`), регулярное выражение `navigation` (`task-selection.mjs:21`: `panel|route|…|screen|viewport|space[-_]|…`), граница агрегации `src/houseplan-panel.ts → ['navigation']` (`task-selection.mjs:63`)."
-            },
-            {
-              "topic": "Ложные срабатывания: камера запускается для сводки, пылесоса и Zigbee",
-              "assessment": "Раньше пути, отнесённые к `ELSEWHERE` (`summary`, `vacuum`, `zigbee`), не запускали ни одного файла `actions`. Теперь подстроки `route` и `panel` из регулярного выражения `navigation` добавляют им область `navigation`, и бета запускает три файла камеры, то есть около 16 минут. Затронуты `src/vacuum-routes.ts`, `src/vacuum-route-edit.ts`, `src/zigbee-provider-routes.ts` и около десятка `src/summary-panel*.ts`. Для сводки это хотя бы связано с темой («план вписан после открытия и скрытия сводки»), но в таблице автора сводка вместе с камерой помечена как непроверенная, так что прогон ничего не проверяет. Для маршрутов пылесоса и Zigbee это чистая потеря времени беты. Дефектом корректности это не является.",
-              "evidence": "`e2e-actions.mjs:30-32`: `own` вычисляется до учёта `ELSEWHERE`, поэтому любая строка `navigation` перекрывает «другую страницу». `task-selection.mjs:21` (`route`, `panel`), `:32-34` (`summary`/`vacuum`/`zigbee`)."
-            },
-            {
-              "topic": "Пропуски: исходники поворота и вписывания не выбирают тесты камеры",
-              "assessment": "`src/plan-rotation-motion.ts` («One owner for the accepted 280ms plan-turn presentation») — это и есть поворот на 90°, который проверяет `camera-view`. Его области — `geometry` и `presentation`, поэтому бета выбирает `walls`, `openings`, `view-3d`, но не камеру. То же у `src/room-fit.ts` (границы вписывания комнаты в камеру): область `geometry`, камера не выбирается. Значит, утверждение PROCESS «в бете её файлы идут при изменении камеры» выполняется не для всех исходников камеры. Ночной прогон и stable это закрывают, поэтому это не блокер. Но в задаче цена ошибки камеры как раз в том, что её находят поздно.",
-              "evidence": "`src/plan-rotation-motion.ts:1`, `src/room-fit.ts:1-15`; `DOMAINS` `geometry` (`plan-rotation`, `room`) — `task-selection.mjs:15`; `ACTION_FILES` для `geometry` — `selections.mjs:128-133`."
-            },
-            {
-              "topic": "Предел времени шага actions",
-              "assessment": "Повышение обосновано: по данным автора набор шёл около 30 минут и вырос примерно на 16, то есть превысил бы старые 45 минут. 75 минут дают около 60 % запаса. Это не скрывает зависание: таймаут по-прежнему ограничивает шаг. Изменение точечное: остальные наборы остались на 45 минутах.",
-              "evidence": "`process-next/lib/e2e.mjs:123-124`. Тестов на `timeoutMs` шагов E2E нет, поиск по `process-next/test` находит только тесты runner и release."
-            },
-            {
-              "topic": "Зависимость от состава companion",
-              "assessment": "`chooseE2ETests` бросает ошибку, если выбранного файла нет в companion. Это хорошо: отсутствие файла не останется незамеченным. Но выбор `ALL` теперь включает три новых файла, поэтому любая бета с общим изменением упадёт, если подготовленный checkout `houseplan-e2e` ещё не содержит #238. Есть ли #238 в main companion, по закреплённому материалу проверить нельзя. В stable (`remainder`) лишний файл companion запускается и без списка (тест `e2e.test.mjs:389-391`), так что обратный порядок безопасен.",
-              "evidence": "`process-next/lib/e2e.mjs:51-56`; `e2e.test.mjs:388` (`/no tests in/`)."
-            },
-            {
-              "topic": "PROCESS.md и известные ошибки (`known`)",
-              "assessment": "Текст PROCESS понятен и соответствует коду выбора, кроме неточностей из темы о пропусках. Правило про `known({ issue, until })` держится на дисциплине: задача-исправление должна сама проставить `until`. Сказано ли прогону, что обёрнутая проверка неожиданно прошла (иначе после исправления она останется «мягкой» навсегда), видно только по коду в #238, которого здесь нет. Это вопрос к ревью companion, а не дефект этого diff.",
-              "evidence": "`PROCESS.md:395-396` (новые строки)."
-            },
-            {
-              "topic": "Changelog",
-              "assessment": "Записи на EN и RU по смыслу совпадают и стоят в списке текущего выпуска рядом с соседними тестовыми записями (#1932) — это согласуется с практикой репозитория.",
-              "evidence": "`docs/CHANGELOG.md`, `docs/CHANGELOG.ru.md` (diff)."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Закрыть пропуск поворота и вписывания в бете. Добавить в `ACTION_FILES` возможность привязать файл к конкретным путям (например, поле `paths: /plan-rotation-motion|room-fit/` рядом с `domains`) и подключить так `camera-view` (и `camera-editors` для поворота). Выгода: правка поворота на 90° или вписывания комнаты запускает в бете именно проверки камеры, а не только `walls`/`openings`. Это проще, чем добавлять `geometry` к строкам камеры: тогда любая правка стен добавляла бы около 16 минут. Цена — одно поле и две строки теста (`pick('src/plan-rotation-motion.ts')` содержит `camera-view`).",
-            "Убрать ложный запуск камеры для чужих страниц. Для пути, у которого есть область из `ELSEWHERE` (`vacuum`, `zigbee`, `summary`), не брать строки `navigation` либо уточнить шаблон `route`, чтобы `vacuum-routes.ts` и `zigbee-provider-routes.ts` не считались навигацией. Затем закрепить это тестом (`pick('src/vacuum-routes.ts')` → `[]`). Выгода: около 16 минут беты на правках пылесоса, Zigbee и сводки, которые камера сейчас не проверяет (сводка с камерой в таблице — пробел). Если сводку решено гонять осознанно, оставить её и закрепить в тесте явным утверждением.",
-            "Закрепить в тесте намеренное сужение для навигации: `pick('src/houseplan-panel.ts')` и `pick('src/editors/space-dialog-draft.ts')` → три файла камеры. Поправить комментарий в `selections.mjs:134`: путь, который относится и к редактору, и к навигации, теперь запускает только камеру. Выгода: следующая правка таксономии не изменит выбор незаметно, а утверждение «пути редактора запускают всё» перестанет вводить в заблуждение."
-          ],
-          "boundaries": "Изучено по исходникам на head 401d2e12: diff всех шести файлов, `process-next/lib/e2e-actions.mjs`, `process-next/lib/task-selection.mjs` (`DOMAINS`, `domainsOf`, `AGGREGATION_BOUNDARIES`), `process-next/lib/e2e.mjs` (`chooseE2ETests`, `makeE2ESteps`, `runE2E`), тест `process-next/test/e2e.test.mjs:380-446`. Список `src/` прошёл вручную по регулярным выражениям областей. Классификацию путей я выводил чтением регулярных выражений, без запуска.\n\nНичего не запускал. Из результатов S6 использована квитанция прогона 51380482466 (passed) на том же SHA: это адресные проверки process-next. Цифры автора (62/62 на 2.2.0-beta.6 и на `dev`, 15,6–15,8 минуты) взяты из его контекста как заявление, не как проверенный мной результат.\n\nНе проверено и недоступно в закреплённом материале: houseplan-e2e#238 — сами проверки, `tests/actions/CAMERA.md`, `tests/lib/camera.mjs`, обёртка `known()`, юнит-тест таблицы и доказательство, что группа «план виден и вписан» падает на 2.2.0-beta.6. Критерии приёмки про таблицу, покрытие инструментов, независимость от анимации и поимку #1949 можно подтвердить только ревью того PR. Слит ли #238 в main companion (условие безопасного порядка слияния), отсюда тоже проверить нельзя. Задачи #1955 и #1956 упомянуты автором, их содержимое я не проверял."
-        },
-        "usage": {
-          "input_tokens": 44,
-          "cache_creation_input_tokens": 101059,
-          "cache_read_input_tokens": 1124811,
-          "output_tokens": 19739,
-          "output_tokens_details": {
-            "thinking_tokens": 10864
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 101059,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИзменение в этом репозитории узкое и корректное. Оно подключает три файла камеры из `houseplan-e2e` к выбору `ACTION_FILES`, поднимает предел времени шага `actions` до 75 минут, добавляет абзац в PROCESS и записи в changelog. Блокеров в этом diff я не нашёл. Новые строки встраиваются в существующую логику `actionFilesFor` без новых веток. Тест фиксирует главные случаи: исходник камеры, 3D, общий код и путь редактора. Поднять предел было необходимо: около 30 минут прежнего набора плюс около 16 минут камеры уже больше старых 45 минут.\n\nВажная граница: основная часть задачи — сами проверки, таблица `tests/actions/CAMERA.md`, обёртка `known()` и доказательство поимки #1949 — находится в houseplan-e2e#238. Этого PR нет в закреплённом материале. Поэтому принятие касается только подключения со стороны `houseplan-card`, а не содержимого набора.\n\nЕщё одно условие порядка слияния. Если подготовленный checkout `houseplan-e2e` не содержит этих трёх файлов, любая бета с общим изменением упадёт на `Companion has no tests in …` (`process-next/lib/e2e.mjs:52-55`). Ошибка будет явной, а не тихой, но #238 должен попасть в companion раньше этого изменения.\n\nУ выбора файлов по областям есть неточности в обе стороны. Ниже они вынесены в improvements: они не мешают принятию, потому что ночной прогон и stable идут полностью.\n\n## Понимание решения\n\nПроблема: в HA E2E камера (зум, сдвиг, поворот) почти не проверялась, в редакторах — совсем. Ошибки вроде #1949 находили по скриншотам. Решение задачи — новые проверки в companion-репозитории `houseplan-e2e` (PR #238): `camera-view`, `camera-editors`, `camera-3d` в наборе `actions`. Со стороны `houseplan-card` нужно, чтобы process-next знал эти файлы и выбирал их в бете по затронутой области, а в stable и ночью гонял весь набор.\n\nДо изменения: путь, у которого из областей была только `navigation` (`houseplan-panel.ts`, `kiosk-*`, `space-*`, `screen-camera.ts` и т. п.), не находил своей строки в `ACTION_FILES`. Он считался «неразобранным» (`known = false`) и запускал все файлы `actions`.\n\nПосле изменения: у `navigation` есть три своих файла. Такой путь запускает только файлы камеры, а путь с `isometry` дополнительно запускает `camera-3d`. Остальное не изменилось: пути редактора без `navigation`, общие (`EVERYWHERE`) и измерительные (`MEASURES`) по-прежнему запускают всё. `houseplan-card.ts` по границе агрегации относится к `runtime`, поэтому исправления камеры в нём (#1949, #1951 меняли именно его) запускают весь набор.\n\nЧто разобрал: `actionFilesFor` и `betaActionFiles` (`process-next/lib/e2e-actions.mjs`), таксономию `DOMAINS` и `AGGREGATION_BOUNDARIES` (`process-next/lib/task-selection.mjs`), `chooseE2ETests` и `makeE2ESteps`/`runE2E` (`process-next/lib/e2e.mjs`), тест `process-next/test/e2e.test.mjs:394-418`. По регулярным выражениям областей прошёл список файлов `src/`: искал пути, у которых выбор сузился или расширился.\n\n## Разбор решения\n\n### Встраивание файлов камеры в выбор по областям\n\nРешение простое: новые строки в существующей таблице, механизм выбора не меняется. Проверено, что ключевые пути ведут себя как заявлено: `src/screen-camera.ts` → только файлы камеры; `src/plan-3d-world.ts` → `view-3d` и `camera-3d`; `src/houseplan-editor-runtime.ts` (область `editors` без строки) → всё. Комментарий в `selections.mjs` («An editor-only path has no row: it runs all files») точен именно для путей «только редактор».\n\nОснование: `process-next/catalog/selections.mjs:134-137`; `process-next/lib/e2e-actions.mjs:26-35` (`own`/`known`/`ALL`); `process-next/test/e2e.test.mjs:399-401`.\n\n### Сужение выбора для путей навигации\n\nРаньше путь только с `navigation` запускал весь набор, теперь — три файла камеры. Автор назвал этот риск. По содержимому файлов сужение разумно: `houseplan-panel.ts` — тонкая оболочка панели; `space-editor.ts` — GUI-редактор Lovelace; `space-model-selection.ts` и `space-content.ts` — небольшие функции; `space-render.ts` — статический рендер `houseplan-space-card`, который набор `actions` вряд ли открывает. Файлы камеры сами проходят через панель и все инструменты редакторов, так что поломку оболочки они тоже заметят. Однако тест это сужение не фиксирует: в нём нет утверждения для `src/houseplan-panel.ts` или `src/editors/space-*.ts`. Тезис автора «пути редактора по-прежнему запускают всё» неточен для путей из обеих областей, `editors` и `navigation` (`src/editors/space-dialog-draft.ts`, `src/editors/external-screens.ts`, `src/editors/space-delete.ts`): они теперь запускают только камеру.\n\nОснование: `domainsOf` (`task-selection.mjs:45`), регулярное выражение `navigation` (`task-selection.mjs:21`: `panel|route|…|screen|viewport|space[-_]|…`), граница агрегации `src/houseplan-panel.ts → ['navigation']` (`task-selection.mjs:63`).\n\n### Ложные срабатывания: камера запускается для сводки, пылесоса и Zigbee\n\nРаньше пути, отнесённые к `ELSEWHERE` (`summary`, `vacuum`, `zigbee`), не запускали ни одного файла `actions`. Теперь подстроки `route` и `panel` из регулярного выражения `navigation` добавляют им область `navigation`, и бета запускает три файла камеры, то есть около 16 минут. Затронуты `src/vacuum-routes.ts`, `src/vacuum-route-edit.ts`, `src/zigbee-provider-routes.ts` и около десятка `src/summary-panel*.ts`. Для сводки это хотя бы связано с темой («план вписан после открытия и скрытия сводки»), но в таблице автора сводка вместе с камерой помечена как непроверенная, так что прогон ничего не проверяет. Для маршрутов пылесоса и Zigbee это чистая потеря времени беты. Дефектом корректности это не является.\n\nОснование: `e2e-actions.mjs:30-32`: `own` вычисляется до учёта `ELSEWHERE`, поэтому любая строка `navigation` перекрывает «другую страницу». `task-selection.mjs:21` (`route`, `panel`), `:32-34` (`summary`/`vacuum`/`zigbee`).\n\n### Пропуски: исходники поворота и вписывания не выбирают тесты камеры\n\n`src/plan-rotation-motion.ts` («One owner for the accepted 280ms plan-turn presentation») — это и есть поворот на 90°, который проверяет `camera-view`. Его области — `geometry` и `presentation`, поэтому бета выбирает `walls`, `openings`, `view-3d`, но не камеру. То же у `src/room-fit.ts` (границы вписывания комнаты в камеру): область `geometry`, камера не выбирается. Значит, утверждение PROCESS «в бете её файлы идут при изменении камеры» выполняется не для всех исходников камеры. Ночной прогон и stable это закрывают, поэтому это не блокер. Но в задаче цена ошибки камеры как раз в том, что её находят поздно.\n\nОснование: `src/plan-rotation-motion.ts:1`, `src/room-fit.ts:1-15`; `DOMAINS` `geometry` (`plan-rotation`, `room`) — `task-selection.mjs:15`; `ACTION_FILES` для `geometry` — `selections.mjs:128-133`.\n\n### Предел времени шага actions\n\nПовышение обосновано: по данным автора набор шёл около 30 минут и вырос примерно на 16, то есть превысил бы старые 45 минут. 75 минут дают около 60 % запаса. Это не скрывает зависание: таймаут по-прежнему ограничивает шаг. Изменение точечное: остальные наборы остались на 45 минутах.\n\nОснование: `process-next/lib/e2e.mjs:123-124`. Тестов на `timeoutMs` шагов E2E нет, поиск по `process-next/test` находит только тесты runner и release.\n\n### Зависимость от состава companion\n\n`chooseE2ETests` бросает ошибку, если выбранного файла нет в companion. Это хорошо: отсутствие файла не останется незамеченным. Но выбор `ALL` теперь включает три новых файла, поэтому любая бета с общим изменением упадёт, если подготовленный checkout `houseplan-e2e` ещё не содержит #238. Есть ли #238 в main companion, по закреплённому материалу проверить нельзя. В stable (`remainder`) лишний файл companion запускается и без списка (тест `e2e.test.mjs:389-391`), так что обратный порядок безопасен.\n\nОснование: `process-next/lib/e2e.mjs:51-56`; `e2e.test.mjs:388` (`/no tests in/`).\n\n### PROCESS.md и известные ошибки (`known`)\n\nТекст PROCESS понятен и соответствует коду выбора, кроме неточностей из темы о пропусках. Правило про `known({ issue, until })` держится на дисциплине: задача-исправление должна сама проставить `until`. Сказано ли прогону, что обёрнутая проверка неожиданно прошла (иначе после исправления она останется «мягкой» навсегда), видно только по коду в #238, которого здесь нет. Это вопрос к ревью companion, а не дефект этого diff.\n\nОснование: `PROCESS.md:395-396` (новые строки).\n\n### Changelog\n\nЗаписи на EN и RU по смыслу совпадают и стоят в списке текущего выпуска рядом с соседними тестовыми записями (#1932) — это согласуется с практикой репозитория.\n\nОснование: `docs/CHANGELOG.md`, `docs/CHANGELOG.ru.md` (diff).\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Закрыть пропуск поворота и вписывания в бете. Добавить в `ACTION_FILES` возможность привязать файл к конкретным путям (например, поле `paths: /plan-rotation-motion|room-fit/` рядом с `domains`) и подключить так `camera-view` (и `camera-editors` для поворота). Выгода: правка поворота на 90° или вписывания комнаты запускает в бете именно проверки камеры, а не только `walls`/`openings`. Это проще, чем добавлять `geometry` к строкам камеры: тогда любая правка стен добавляла бы около 16 минут. Цена — одно поле и две строки теста (`pick('src/plan-rotation-motion.ts')` содержит `camera-view`).\n- Убрать ложный запуск камеры для чужих страниц. Для пути, у которого есть область из `ELSEWHERE` (`vacuum`, `zigbee`, `summary`), не брать строки `navigation` либо уточнить шаблон `route`, чтобы `vacuum-routes.ts` и `zigbee-provider-routes.ts` не считались навигацией. Затем закрепить это тестом (`pick('src/vacuum-routes.ts')` → `[]`). Выгода: около 16 минут беты на правках пылесоса, Zigbee и сводки, которые камера сейчас не проверяет (сводка с камерой в таблице — пробел). Если сводку решено гонять осознанно, оставить её и закрепить в тесте явным утверждением.\n- Закрепить в тесте намеренное сужение для навигации: `pick('src/houseplan-panel.ts')` и `pick('src/editors/space-dialog-draft.ts')` → три файла камеры. Поправить комментарий в `selections.mjs:134`: путь, который относится и к редактору, и к навигации, теперь запускает только камеру. Выгода: следующая правка таксономии не изменит выбор незаметно, а утверждение «пути редактора запускают всё» перестанет вводить в заблуждение.\n\n## Границы анализа\n\nИзучено по исходникам на head 401d2e12: diff всех шести файлов, `process-next/lib/e2e-actions.mjs`, `process-next/lib/task-selection.mjs` (`DOMAINS`, `domainsOf`, `AGGREGATION_BOUNDARIES`), `process-next/lib/e2e.mjs` (`chooseE2ETests`, `makeE2ESteps`, `runE2E`), тест `process-next/test/e2e.test.mjs:380-446`. Список `src/` прошёл вручную по регулярным выражениям областей. Классификацию путей я выводил чтением регулярных выражений, без запуска.\n\nНичего не запускал. Из результатов S6 использована квитанция прогона 51380482466 (passed) на том же SHA: это адресные проверки process-next. Цифры автора (62/62 на 2.2.0-beta.6 и на `dev`, 15,6–15,8 минуты) взяты из его контекста как заявление, не как проверенный мной результат.\n\nНе проверено и недоступно в закреплённом материале: houseplan-e2e#238 — сами проверки, `tests/actions/CAMERA.md`, `tests/lib/camera.mjs`, обёртка `known()`, юнит-тест таблицы и доказательство, что группа «план виден и вписан» падает на 2.2.0-beta.6. Критерии приёмки про таблицу, покрытие инструментов, независимость от анимации и поимку #1949 можно подтвердить только ревью того PR. Слит ли #238 в main companion (условие безопасного порядка слияния), отсюда тоже проверить нельзя. Задачи #1955 и #1956 упомянуты автором, их содержимое я не проверял.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 85d37d5ccab2eb9f6c1aaeeff907b0a3651c9a79 → 401d2e12da31bcbaa6eace35efbf8d5a260e40fd\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1953, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n### Цель и результат\nДо задачи камеру в HA E2E прямо проверяли три сценария, в редакторах — ни один. Теперь в наборе `actions` 62 проверки: View, киоск, 3D и работа с каждым инструментом трёх редакторов. Таблица с пробелами — `tests/actions/CAMERA.md` в `houseplan-e2e`.\n\nПроверки (PR houseplan-e2e#238) сразу нашли две новые ошибки продукта: #1955 (сдвиг плана снимает выделение в редакторе подложки) и #1956 (после открытия в 3D план в 2D показан на 77 %). Они же ловят #1949 на 2.2.0-beta.6 и проходят на `dev`, где она исправлена.\n\n### Решение и альтернативы\n- **Проверки — в `houseplan-e2e`** (файлы `camera-view`, `camera-editors`, `camera-3d`, библиотека `tests/lib/camera.mjs`): квартира, стенд и сверка плана те же, что в #1922. Отдельный набор не заводили: он потребовал бы второй подготовки HA.\n- **В этом репозитории** — только выбор файлов (`ACTION_FILES`), предел времени шага `actions` 75 минут вместо 45, PROCESS и changelog.\n- **Не полный перебор.** Все инструменты проверены на колесо, а где инструмент не забирает нажатие — и на сдвиг. Повороты 90, 180 и 270° распределены по разным инструментам. Полное произведение заняло бы часы.\n- **Редактор посреди работы:** действие начинают, план двигают, действие завершают, и сверяют сантиметры в сохранённом плане. Так видно сразу и потерю черновика, и расхождение курсора с планом.\n- **Известная ошибка** обёрнута в `known({ issue, until })`: прогон не краснеет, ошибка видна в отчёте. После исправления указывается последний выпуск с ней, на более новых и на сборке из исходников проверка работает всерьёз. Обычный `test.fail` не подошёл: `process-next` засчитал бы его как провал.\n\n### Риски и места для внимания\n- `ACTION_FILES`: путь только с областью `navigation` раньше запускал все файлы, теперь — три файла камеры. Общие пути, пути редактора и геометрии координат по-прежнему запускают всё; это закреплено тестом.\n- `known(…)` может скрыть вторую ошибку в той же проверке, пока первая не исправлена. Поэтому обёрнуты только сами сверки, а не весь тест, где это возможно.\n- Набор `actions` стал длиннее примерно на 16 минут.\n- Положение в 3D читается у нарисованной камеры, как в #1922: у холста нет элементов.\n\n### Проверки и ограничения\n- Локальный настоящий Home Assistant 2026.12.3, 2.2.0-beta.6: 62 из 62, 15,8 минуты. Сборка `dev` (85d37d5): 62 из 62, 15,6 минуты.\n- Юнит-тест таблицы: каждая проверка есть в таблице, у каждого инструмента из контракта есть строка, у пробела — причина.\n- Не проверено: пальцы в редакторах (#1954), сводка вместе с камерой, WebKit. Причины — в таблице.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n```\n\n</details>\n",
-        "createdAt": "2026-12-23T16:32:25.761Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1953,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1953",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "### Цель и результат\nДо задачи камеру в HA E2E прямо проверяли три сценария, в редакторах — ни один. Теперь в наборе `actions` 62 проверки: View, киоск, 3D и работа с каждым инструментом трёх редакторов. Таблица с пробелами — `tests/actions/CAMERA.md` в `houseplan-e2e`.\n\nПроверки (PR houseplan-e2e#238) сразу нашли две новые ошибки продукта: #1955 (сдвиг плана снимает выделение в редакторе подложки) и #1956 (после открытия в 3D план в 2D показан на 77 %). Они же ловят #1949 на 2.2.0-beta.6 и проходят на `dev`, где она исправлена.\n\n### Решение и альтернативы\n- **Проверки — в `houseplan-e2e`** (файлы `camera-view`, `camera-editors`, `camera-3d`, библиотека `tests/lib/camera.mjs`): квартира, стенд и сверка плана те же, что в #1922. Отдельный набор не заводили: он потребовал бы второй подготовки HA.\n- **В этом репозитории** — только выбор файлов (`ACTION_FILES`), предел времени шага `actions` 75 минут вместо 45, PROCESS и changelog.\n- **Не полный перебор.** Все инструменты проверены на колесо, а где инструмент не забирает нажатие — и на сдвиг. Повороты 90, 180 и 270° распределены по разным инструментам. Полное произведение заняло бы часы.\n- **Редактор посреди работы:** действие начинают, план двигают, действие завершают, и сверяют сантиметры в сохранённом плане. Так видно сразу и потерю черновика, и расхождение курсора с планом.\n- **Известная ошибка** обёрнута в `known({ issue, until })`: прогон не краснеет, ошибка видна в отчёте. После исправления указывается последний выпуск с ней, на более новых и на сборке из исходников проверка работает всерьёз. Обычный `test.fail` не подошёл: `process-next` засчитал бы его как провал.\n\n### Риски и места для внимания\n- `ACTION_FILES`: путь только с областью `navigation` раньше запускал все файлы, теперь — три файла камеры. Общие пути, пути редактора и геометрии координат по-прежнему запускают всё; это закреплено тестом.\n- `known(…)` может скрыть вторую ошибку в той же проверке, пока первая не исправлена. Поэтому обёрнуты только сами сверки, а не весь тест, где это возможно.\n- Набор `actions` стал длиннее примерно на 16 минут.\n- Положение в 3D читается у нарисованной камеры, как в #1922: у холста нет элементов.\n\n### Проверки и ограничения\n- Локальный настоящий Home Assistant 2026.12.3, 2.2.0-beta.6: 62 из 62, 15,8 минуты. Сборка `dev` (85d37d5): 62 из 62, 15,6 минуты.\n- Юнит-тест таблицы: каждая проверка есть в таблице, у каждого инструмента из контракта есть строка, у пробела — причина.\n- Не проверено: пальцы в редакторах (#1954), сводка вместе с камерой, WebKit. Причины — в таблице.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_"
-        },
-        "artifactId": 17684655753,
-        "runId": 51381486575,
-        "runAttempt": 1,
-        "completedAt": "2026-12-23T16:32:31Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51381486575",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "85d37d5ccab2eb9f6c1aaeeff907b0a3651c9a79"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1798043593956,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     }
   },
   "ownerDecisions": {},
@@ -3560,84 +3423,8 @@
   "waiting": [
     1952
   ],
-  "active": {
-    "issue": 1953,
-    "worker": "finish",
-    "token": "1211:finish:e675820e-1d3d-4a1e-b84c-1553e0b4f653:finish:1:admit",
-    "fence": 1211,
-    "materialSha": "401d2e12da31bcbaa6eace35efbf8d5a260e40fd",
-    "expectedBase": "85d37d5ccab2eb9f6c1aaeeff907b0a3651c9a79",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798042889461,
-    "expiresAt": 1798047181731,
-    "patchId": "79be55acfe0b77ec23e4bf777b18eb2dbd8f94d2",
-    "reviewRequest": "review:1953:1:79be55acfe0b77ec23e4bf777b18eb2dbd8f94d2:85d37d5ccab2eb9f6c1aaeeff907b0a3651c9a79"
-  },
+  "active": null,
   "events": {
-    "finish:e675820e-1d3d-4a1e-b84c-1553e0b4f653:finish:2:synchronized": {
-      "digest": "34835659b894c18c7946005bf1c4df784150690d0978be571ba47ea41d670de4",
-      "issue": 1953
-    },
-    "finish:f0f1d517-75c4-4154-ae9e-295b2cfb6ba0": {
-      "digest": "345a930bb9d7b2706be7dcc262140c895920d5f3fbe196ca6ef5ce8b935d3819",
-      "issue": 1953
-    },
-    "github:51380391648:1:completions:message:c27b80054226516079d63548b51f655f9608c005da50526d431a3a906dee3a03": {
-      "digest": "a9db0c46b627a5a51c57cb86c386d3668df8ef0734505754b45347ddd80213c9",
-      "issue": 1953
-    },
-    "github:51380391648:1:completions:message:243a961a6fc162b4b089f00c8ef7c60ec1e9b2352329724828164e4a7f309643": {
-      "digest": "348c4bbc760529030054f3649a03bafb626f3b92481ecb35342d766237125617",
-      "issue": 1953
-    },
-    "github:51380391648:1:completions:message:f0dd1b600ec2dc2dea6c20604dc39e7e631d0e2e3f10a020d44878535c64e4aa": {
-      "digest": "e43cd7cebd0cca15f991b9d97a50d1001ae3a356f958182a61e7c8124efcb35e",
-      "issue": 1953
-    },
-    "finish:746b0103-da74-465c-95ff-376d038c0261": {
-      "digest": "8344f9523f478b091c851ea675b8822e664128cc64061113878a61831a103ebe",
-      "issue": 1953
-    },
-    "finish:9b3584d7-c361-4d73-94dd-4fdcb4e8642c": {
-      "digest": "8332180d8982347663eaca9d38111d3cec9fdf5e5f751de613e19f599f3862e5",
-      "issue": 1953
-    },
-    "finish:eeef9ee0-34a3-4a5b-827f-f669151a5c55": {
-      "digest": "03259effa4495d0e9e775f79f44df26e95ac198073857141958683e7388be86f",
-      "issue": 1953
-    },
-    "finish:e675820e-1d3d-4a1e-b84c-1553e0b4f653:finish:3:s6-label": {
-      "digest": "29fbddc839c15da551f356cd8f3d039353d12cded05b7a3e036e9d6f28091b74",
-      "issue": 1953
-    },
-    "finish:e675820e-1d3d-4a1e-b84c-1553e0b4f653:finish:4:review-requested": {
-      "digest": "5eba9fac4688cc5a2752321881b12e7f1ff8e3d8a12a86a25722b139b8445ea1",
-      "issue": 1953
-    },
-    "github:51381308771:1:tick:0:review-retry": {
-      "digest": "faa7b2e4ed3f8b5c79683afa749fd59f1be19af84ef13fddca52792048041d74",
-      "issue": 1953
-    },
-    "github:51381308771:1:completions:message:b00bb84dca660a584209493d2287a87eb5ce6559e08fe3c39f207d83f2487e65": {
-      "digest": "2cb986f4fd648ed94480db508587a21529639ec6e6630d00577214f0bc23d572",
-      "issue": 1953
-    },
-    "finish:e675820e-1d3d-4a1e-b84c-1553e0b4f653:finish:9:review-presentation": {
-      "digest": "30b6bdb4cd7d684480b6b8982c2a6770c6fd3f33d285f23c8ef325bcdf7fc1c6",
-      "issue": 1953
-    },
-    "finish:e675820e-1d3d-4a1e-b84c-1553e0b4f653:finish:9:review-complete": {
-      "digest": "f9008894f9efea4ed7d39c05481e73b3dae41d250d95323c8099b5491bd4e61b",
-      "issue": 1953
-    },
-    "finish:e675820e-1d3d-4a1e-b84c-1553e0b4f653:finish:10:automation-pending": {
-      "digest": "09da9d89cafd39807a74237c8cb8fa5f429b4fd043f913bc21f9be92b27b94aa",
-      "issue": 1953
-    },
-    "github:51382817529:1:tick:0:automation-pending": {
-      "digest": "9dc795d32fc41a0aba8ee2ec04c923d57587fda8e7736873c4ce6e50af744ccb",
-      "issue": 1953
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3667,35 +3454,6 @@
         "delivered": true
       }
     },
-    "finish:e675820e-1d3d-4a1e-b84c-1553e0b4f653": {
-      "digest": "563425ab8377e0b05ecf48837ed5b516983e9556f7311ec4955f0c815e5751ad",
-      "issue": 1953,
-      "message": {
-        "kind": "queued",
-        "issue": 1953,
-        "at": 1798042884069,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "401d2e12da31bcbaa6eace35efbf8d5a260e40fd",
-        "delivered": true
-      }
-    },
-    "finish:e675820e-1d3d-4a1e-b84c-1553e0b4f653:finish:1:admit": {
-      "digest": "0d724c6809aa18f7a9ff8983409c09fd7e079db0cfe5e64bd3de8fc57ec67959",
-      "issue": 1953,
-      "message": {
-        "kind": "admitted",
-        "issue": 1953,
-        "at": 1798042889461,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "401d2e12da31bcbaa6eace35efbf8d5a260e40fd",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
     "finish:59589d14-721e-49f1-8827-ebef5d27ac20": {
       "digest": "f82d7220c1a4ae8aa4b54527818fd7122236ea27b219ba45a9b0a1a67c069210",
       "issue": 1952,
@@ -3707,37 +3465,6 @@
         "track": "ship",
         "layer": "docs",
         "materialSha": "89236eda03d48a5c34ea0aba48ac231d29774fdc",
-        "delivered": true
-      }
-    },
-    "finish:e675820e-1d3d-4a1e-b84c-1553e0b4f653:finish:3:s6-complete": {
-      "digest": "3bc06de26dd5c6f6fad7339380ff7867a29151394c44914537cf162eedb37d89",
-      "issue": 1953,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1953,
-        "at": 1798043151167,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "401d2e12da31bcbaa6eace35efbf8d5a260e40fd",
-        "phase": "review",
-        "evidence": {
-          "id": "20261223T162345337-24195acb",
-          "requestId": "s6:1953:ca7324dc5ddc7a0a938ee82926dc34e3",
-          "runId": 51380482466,
-          "materialSha": "401d2e12da31bcbaa6eace35efbf8d5a260e40fd",
-          "status": "passed",
-          "finishedAt": "2026-12-23T16:25:36.044Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51380482466",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "### Цель и результат\nДо задачи камеру в HA E2E прямо проверяли три сценария, в редакторах — ни один. Теперь в наборе `actions` 62 проверки: View, киоск, 3D и работа с каждым инструментом трёх редакторов. Таблица с пробелами — `tests/actions/CAMERA.md` в `houseplan-e2e`.\n\nПроверки (PR houseplan-e2e#238) сразу нашли две новые ошибки продукта: #1955 (сдвиг плана снимает выделение в редакторе подложки) и #1956 (после открытия в 3D план в 2D показан на 77 %). Они же ловят #1949 на 2.2.0-beta.6 и проходят на `dev`, где она исправлена.\n\n### Решение и альтернативы\n- **Проверки — в `houseplan-e2e`** (файлы `camera-view`, `camera-editors`, `camera-3d`, библиотека `tests/lib/camera.mjs`): квартира, стенд и сверка плана те же, что в #1922. Отдельный набор не заводили: он потребовал бы второй подготовки HA.\n- **В этом репозитории** — только выбор файлов (`ACTION_FILES`), предел времени шага `actions` 75 минут вместо 45, PROCESS и changelog.\n- **Не полный перебор.** Все инструменты проверены на колесо, а где инструмент не забирает нажатие — и на сдвиг. Повороты 90, 180 и 270° распределены по разным инструментам. Полное произведение заняло бы часы.\n- **Редактор посреди работы:** действие начинают, план двигают, действие завершают, и сверяют сантиметры в сохранённом плане. Так видно сразу и потерю черновика, и расхождение курсора с планом.\n- **Известная ошибка** обёрнута в `known({ issue, until })`: прогон не краснеет, ошибка видна в отчёте. После исправления указывается последний выпуск с ней, на более новых и на сборке из исходников проверка работает всерьёз. Обычный `test.fail` не подошёл: `process-next` засчитал бы его как провал.\n\n### Риски и места для внимания\n- `ACTION_FILES`: путь только с областью `navigation` раньше запускал все файлы, теперь — три файла камеры. Общие пути, пути редактора и геометрии координат по-прежнему запускают всё; это закреплено тестом.\n- `known(…)` может скрыть вторую ошибку в той же проверке, пока первая не исправлена. Поэтому обёрнуты только сами сверки, а не весь тест, где это возможно.\n- Набор `actions` стал длиннее примерно на 16 минут.\n- Положение в 3D читается у нарисованной камеры, как в #1922: у холста нет элементов.\n\n### Проверки и ограничения\n- Локальный настоящий Home Assistant 2026.12.3, 2.2.0-beta.6: 62 из 62, 15,8 минуты. Сборка `dev` (85d37d5): 62 из 62, 15,6 минуты.\n- Юнит-тест таблицы: каждая проверка есть в таблице, у каждого инструмента из контракта есть строка, у пробела — причина.\n- Не проверено: пальцы в редакторах (#1954), сводка вместе с камерой, WebKit. Причины — в таблице.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
