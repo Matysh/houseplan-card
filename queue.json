@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52866,
+  "revision": 52867,
   "nextTicket": 1233,
   "nextFence": 1233,
   "tasks": {
@@ -2400,7 +2400,7 @@
       "ownerDecision": null,
       "ticket": 1232,
       "queued": false,
-      "status": "S7-code-review",
+      "status": "S6-in-progress",
       "readyAt": 1798062861382,
       "reviewEntry": 3,
       "patchId": "d778e1ff62be1fe973cf851bb54076884ae12fde",
@@ -2418,20 +2418,19 @@
         "test/canvas-surface-gestures.test.mjs"
       ],
       "notice": {
-        "key": "2:review-findings",
+        "key": "3:review-findings",
         "reason": "review-findings",
-        "status": "delivered",
+        "status": "pending",
         "fromStatus": "S7-code-review",
-        "at": 1798062434762,
-        "entry": 2,
-        "requestId": "review:1963:2:3f652a57523bdef2dc47297099d1bef33ac20ed9:8e5d0e669152297efa8a58157f9924e3cd9a5bdd",
+        "at": 1798063803758,
+        "entry": 3,
+        "requestId": "review:1963:3:d778e1ff62be1fe973cf851bb54076884ae12fde:28b0f310fda3c75dfbdf1412a07b7c736680daf4",
         "reviewReturn": {
-          "token": "1230:finish:4369af34-d300-4a56-9df7-2f1b0e9c4bc2:finish:1:admit",
-          "materialSha": "8337885bd1d0eec7fff617e9d929e1c94c20ba18",
-          "runId": 51444427627,
+          "token": "1232:github:51448167161:1:tick:2:admit",
+          "materialSha": "4c9f5c5de2734c09fb0e4dd4ed0fdb63e9c85363",
+          "runId": 51449062893,
           "runAttempt": 1
-        },
-        "transitionConfirmed": true
+        }
       },
       "s6": {
         "id": "20261223T220145802-7df0f128",
@@ -2456,6 +2455,11 @@
         "at": 1798063505933,
         "runId": null,
         "runAttempt": null
+      },
+      "reason": "review-findings",
+      "reviewCorrection": {
+        "requestId": "review:1963:3:d778e1ff62be1fe973cf851bb54076884ae12fde:28b0f310fda3c75dfbdf1412a07b7c736680daf4",
+        "at": 1798063803758
       }
     },
     "1964": {
@@ -3452,23 +3456,12 @@
       "presentation": {
         "round": null,
         "occurredAt": "2026-12-23T22:04:42.699Z"
-      }
+      },
+      "runId": 51449062893
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1963,
-    "worker": "github-coordinator",
-    "token": "1232:github:51448167161:1:tick:2:admit",
-    "fence": 1232,
-    "materialSha": "4c9f5c5de2734c09fb0e4dd4ed0fdb63e9c85363",
-    "expectedBase": "28b0f310fda3c75dfbdf1412a07b7c736680daf4",
-    "phase": "review",
-    "admittedAt": 1798063273124,
-    "expiresAt": 1798067073537,
-    "patchId": "d778e1ff62be1fe973cf851bb54076884ae12fde",
-    "reviewRequest": "review:1963:3:d778e1ff62be1fe973cf851bb54076884ae12fde:28b0f310fda3c75dfbdf1412a07b7c736680daf4"
-  },
+  "active": null,
   "events": {
     "github:51440909451:1:completions:message:89eabc99f916c870f1d3570af539e8d74ad0a0e37abb55eb093dbb2572d8165f": {
       "digest": "52f12d7216b9fa07303bb6a645a0858c097179c23f89679c711144a502d53f31",
@@ -3608,6 +3601,10 @@
     },
     "github:51448986290:1:completions:message:dcfabe54f3ea0c0d3ca4628aba1e1488e905299dd3f677ed223aa7e91bcf654e": {
       "digest": "7f2f065650ea5ac01c3dc311b166619495e408f0d5a2f4a90e2d481c18e0c3bd",
+      "issue": 1963
+    },
+    "github:51449914146:1:tick:0:review-return": {
+      "digest": "bef5c8781316b9a183a85cfc1a2f339e1087455fb823c1c4e5c6a6e2c2ced654",
       "issue": 1963
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
