@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52822,
+  "revision": 52823,
   "nextTicket": 1232,
   "nextFence": 1231,
   "tasks": {
@@ -3557,6 +3557,10 @@
       "digest": "559882ba7f83c540c1d86a38764f3e9176d6603f0ec0e8304d1b5256692d0dc9",
       "issue": 1963
     },
+    "github:51443937324:1:completions:message:17e03017ea79377763a49d9f7e0ee00dc0852bbb85bcec4a1d797a3277d07870": {
+      "digest": "a3cba27aaaacb6d905a830ac40020a046d278d444d629a75bd13d46d79349091",
+      "issue": 1963
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3710,7 +3714,8 @@
         "entry": 2,
         "track": "show",
         "layer": "product",
-        "materialSha": "28b0f310fda3c75dfbdf1412a07b7c736680daf4"
+        "materialSha": "28b0f310fda3c75dfbdf1412a07b7c736680daf4",
+        "delivered": true
       }
     },
     "finish:4369af34-d300-4a56-9df7-2f1b0e9c4bc2:finish:1:admit": {
