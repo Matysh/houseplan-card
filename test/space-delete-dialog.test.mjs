@@ -36,9 +36,12 @@ function harness(markers = []) {
       host._layout = options.layResp.layout;
       host._cfgRev = options.cfgResp.rev;
       host._layoutRev = options.layResp.rev;
+      options.afterAdopt?.();
+      events.push('adoption-complete');
       return { status: 'adopted' };
     },
     _commitSpace: (id) => { events.push(['space', id]); host._space = id; },
+    _restoreZoom: () => events.push(['camera', host._space]),
     _maybeRebuildDevices: () => events.push('rebuild'),
     requestUpdate: () => events.push('render'),
     _reloadConfigOnly: async (force) => events.push(['reload-config', force]),
@@ -62,13 +65,24 @@ test('#819 shared completion keeps ordinary delete and authoritative post-write 
   ]);
   assert.deepEqual(events[0], ['adopt', {
     cfgResp: configResponse, layResp: layoutResponse, reason: 'space-delete', profile: 'post-write', isCurrent: events[0][1].isCurrent,
+    afterAdopt: events[0][1].afterAdopt,
   }]);
   assert.equal(host._spaceDialog, null);
   assert.equal(host._space, 'f2');
   assert.equal(host._regSignature, '');
   assert.equal(host._cfgRev, 8, 'never adopt the delete reply revision');
   assert.equal(host._layoutRev, 10);
-  assert.deepEqual(events.slice(1), [['space', 'f2'], 'rebuild', ['toast', 'toast.space_deleted']]);
+  assert.deepEqual(events.slice(1), [
+    ['space', 'f2'], 'rebuild', ['camera', 'f2'], 'adoption-complete', ['toast', 'toast.space_deleted'],
+  ], 'the destination and its camera are committed before the adoption resolves');
+});
+
+test('#1949 deleting an inactive floor keeps the active floor camera', async () => {
+  const { host, events, dependencies } = harness();
+  host._space = 'f2';
+  await completeSpaceDeletion(host, 'f1', dependencies);
+  assert.equal(host._space, 'f2');
+  assert.deepEqual(events.slice(1), ['rebuild', 'adoption-complete', ['toast', 'toast.space_deleted']]);
 });
 
 test('#819 shared completion sends bulk flag only for the confirmed marker set', async () => {
