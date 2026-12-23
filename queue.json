@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52950,
+  "revision": 52951,
   "nextTicket": 1237,
   "nextFence": 1237,
   "tasks": {
@@ -2425,140 +2425,25 @@
     "1966": {
       "issue": 1966,
       "branch": "issue/1966-release-return-8e7c406fcee4",
-      "layer": "product",
       "track": "show",
-      "ownerAssigned": false,
-      "syncMode": "merge",
-      "mergeSourceSha": "8e7c406fcee40ac4c0c8a76ad07fde3489911003",
-      "releaseTag": "v2.2.0-beta.8",
-      "materialSha": "8d83c37fa0c1a7c3adff80856c13d887bebb4b8b",
-      "ownerDecision": null,
-      "ticket": 1236,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798068777735,
-      "reviewEntry": 1,
-      "patchId": "cfeb0caccfec2728f75bef5b7986e15f4398b694",
-      "changedFiles": [
-        "custom_components/houseplan/const.py",
-        "custom_components/houseplan/manifest.json",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/RELEASE-NOTES.md",
-        "package-lock.json",
-        "package.json",
-        "src/houseplan-card.ts",
-        "src/houseplan-editor-runtime.ts"
-      ],
-      "s6": {
-        "id": "20261223T233319608-df026acc",
-        "name": "Тесты для задачи #1966 (перед ревью)",
-        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T233319608-df026acc/report.json",
-        "materialSha": "8d83c37fa0c1a7c3adff80856c13d887bebb4b8b",
-        "status": "passed",
-        "finishedAt": "2026-12-23T23:44:12.480Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "layer": "product",
+      "status": "S8-merged",
+      "expectedBase": "658241f51f334e6e6778980cd482406efb512d33",
+      "mergedSha": "8d83c37fa0c1a7c3adff80856c13d887bebb4b8b",
+      "mergedAt": 1798069765824,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1966:1:cfeb0caccfec2728f75bef5b7986e15f4398b694:658241f51f334e6e6778980cd482406efb512d33",
-      "reviewMaterial": {
-        "materialSha": "8d83c37fa0c1a7c3adff80856c13d887bebb4b8b",
-        "expectedBase": "658241f51f334e6e6778980cd482406efb512d33",
-        "patchId": "cfeb0caccfec2728f75bef5b7986e15f4398b694"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1966:1:cfeb0caccfec2728f75bef5b7986e15f4398b694:658241f51f334e6e6778980cd482406efb512d33",
-        "eventId": "github:51466255927:1:tick:0:review-retry",
-        "at": 1798069484278,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1966,
-        "requestId": "review:1966:1:cfeb0caccfec2728f75bef5b7986e15f4398b694:658241f51f334e6e6778980cd482406efb512d33",
-        "kind": "code",
-        "base": "658241f51f334e6e6778980cd482406efb512d33",
-        "materialSha": "8d83c37fa0c1a7c3adff80856c13d887bebb4b8b",
-        "patchId": "cfeb0caccfec2728f75bef5b7986e15f4398b694",
-        "workflowRunId": 51466321412,
-        "workflowRunAttempt": 1,
-        "materialDigest": "d396229f0a9908018ec1f54a5834d6b7b686a82652844e86e54894ddd0bb0619",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Опубликованный v2.2.0-beta.8 вернулся в dev правильно, работу можно принимать. Версия 2.2.0-beta.8 одинакова во всех местах, где задаётся версия продукта. Раздел beta.8 в обоих технических changelog и `docs/RELEASE-NOTES.md` слово в слово совпадают с релизным коммитом 8e7c406. Запись #1954 попала в dev после того, как релиз отделился от него, поэтому она правильно оставлена в «Unreleased» / «Не выпущено». Опубликованная история сохранена, лишнего в diff нет, блокеров нет.",
-          "understanding": "Задача служебная: релизный коммит 8e7c406 («Prepare Houseplan 2.2.0-beta.8») нужно вернуть в dev. В base (658241f) версия ещё 2.2.0-beta.7, а все записи beta.8 вместе с #1954 лежат в «Unreleased». В релизе раздел `## v2.2.0-beta.8 — 2026-12-24` уже есть, но без #1954: коммит #1954 (658241f) вошёл в dev после того, как от него отделился релиз. Head 8d83c37 — merge, который включает релиз в dev. Это видно по blame: строка `## v2.2.0-beta.8` в head пришла из 8e7c406. После merge версия поднята до beta.8 в `package.json`, `package-lock.json`, `manifest.json`, `const.py`, а также в двух `CARD_VERSION` (card и editor-runtime). `RELEASE-NOTES.md` взят из релиза, раздел beta.8 в обоих changelog — тоже, а #1954 остаётся над ним в «Unreleased». Конфликт в changelog разрешали вручную, то есть автоматический merge не был чистым. Поэтому, как и требует issue, нужно обычное ревью, а не зачёт прежнего.",
-          "analysis": [
-            {
-              "topic": "Совпадение с опубликованным релизом",
-              "assessment": "Опубликованная история сохранена без изменений: состав и порядок записей beta.8 (#1964, #1963, #1957, #1956, #1955, #1962, #1961, #1953) и текст release notes дословно совпадают с релизом.",
-              "evidence": "Сравнил с 8e7c406: `docs/CHANGELOG.md` (head, строки 7–16, и релиз, строки 5–14), `docs/CHANGELOG.ru.md` (head, строки 13–22, и релиз, строки 11–20), `docs/RELEASE-NOTES.md` (head совпадает с релизом целиком). Число строк в head ровно на две больше, чем в релизе: это запись #1954 и пустая строка после неё."
-            },
-            {
-              "topic": "Где оставлена #1954",
-              "assessment": "Решение верное. Записи #1954 нет в опубликованном разделе beta.8, поэтому переносить её туда было бы искажением истории. Она остаётся в «Unreleased» и войдёт в следующий выпуск. Английский и русский файлы разрешены одинаково.",
-              "evidence": "В разделе beta.8 релиза 8e7c406 записи #1954 нет. В base она стояла в Unreleased, в строке 7. В head она в строке 5 (EN) и в строке 11 (RU), над заголовком beta.8."
-            },
-            {
-              "topic": "Полнота смены версии",
-              "assessment": "Версия поднята во всех местах. Упоминания beta.7, которые остались, относятся к истории и тестам, их менять не нужно: заголовок прошлого выпуска, поле `since` в `docs/data-hp-contract.json` и фикстура `targetRef` в `process-next/test/e2e.test.mjs`.",
-              "evidence": "Поиск `2.2.0-beta.8` по head находит версию в `const.py`, `manifest.json`, `package.json`, `package-lock.json` (два места) и в двух `CARD_VERSION`. Поиск `2.2.0-beta.7` находит только перечисленные исторические упоминания."
-            },
-            {
-              "topic": "Код продукта",
-              "assessment": "Поведение продукта в diff не меняется: в `src/` изменены только константы версии. Исправления #1962, #1963, #1964 уже были в dev до base.",
-              "evidence": "diff для `src/houseplan-card.ts:454` и `src/houseplan-editor-runtime.ts:420`."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сборку и тесты я не запускал. Из результатов S6 использовал только итог набора «Тесты для задачи #1966 (перед ревью)» (20261223T233319608-df026acc, статус passed, на материале 8d83c37). Ни один из этих результатов я не перепроверял. Сам опубликованный тег и GitHub Release не смотрел, сверял только с коммитом 8e7c406. Родителей merge-коммита напрямую не видел; что релиз входит в историю head, вывел из blame."
-        },
-        "usage": {
-          "input_tokens": 14,
-          "cache_creation_input_tokens": 25831,
-          "cache_read_input_tokens": 105835,
-          "output_tokens": 4641,
-          "output_tokens_details": {
-            "thinking_tokens": 1134
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 25831,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nОпубликованный v2.2.0-beta.8 вернулся в dev правильно, работу можно принимать. Версия 2.2.0-beta.8 одинакова во всех местах, где задаётся версия продукта. Раздел beta.8 в обоих технических changelog и `docs/RELEASE-NOTES.md` слово в слово совпадают с релизным коммитом 8e7c406. Запись #1954 попала в dev после того, как релиз отделился от него, поэтому она правильно оставлена в «Unreleased» / «Не выпущено». Опубликованная история сохранена, лишнего в diff нет, блокеров нет.\n\n## Понимание решения\n\nЗадача служебная: релизный коммит 8e7c406 («Prepare Houseplan 2.2.0-beta.8») нужно вернуть в dev. В base (658241f) версия ещё 2.2.0-beta.7, а все записи beta.8 вместе с #1954 лежат в «Unreleased». В релизе раздел `## v2.2.0-beta.8 — 2026-12-24` уже есть, но без #1954: коммит #1954 (658241f) вошёл в dev после того, как от него отделился релиз. Head 8d83c37 — merge, который включает релиз в dev. Это видно по blame: строка `## v2.2.0-beta.8` в head пришла из 8e7c406. После merge версия поднята до beta.8 в `package.json`, `package-lock.json`, `manifest.json`, `const.py`, а также в двух `CARD_VERSION` (card и editor-runtime). `RELEASE-NOTES.md` взят из релиза, раздел beta.8 в обоих changelog — тоже, а #1954 остаётся над ним в «Unreleased». Конфликт в changelog разрешали вручную, то есть автоматический merge не был чистым. Поэтому, как и требует issue, нужно обычное ревью, а не зачёт прежнего.\n\n## Разбор решения\n\n### Совпадение с опубликованным релизом\n\nОпубликованная история сохранена без изменений: состав и порядок записей beta.8 (#1964, #1963, #1957, #1956, #1955, #1962, #1961, #1953) и текст release notes дословно совпадают с релизом.\n\nОснование: Сравнил с 8e7c406: `docs/CHANGELOG.md` (head, строки 7–16, и релиз, строки 5–14), `docs/CHANGELOG.ru.md` (head, строки 13–22, и релиз, строки 11–20), `docs/RELEASE-NOTES.md` (head совпадает с релизом целиком). Число строк в head ровно на две больше, чем в релизе: это запись #1954 и пустая строка после неё.\n\n### Где оставлена #1954\n\nРешение верное. Записи #1954 нет в опубликованном разделе beta.8, поэтому переносить её туда было бы искажением истории. Она остаётся в «Unreleased» и войдёт в следующий выпуск. Английский и русский файлы разрешены одинаково.\n\nОснование: В разделе beta.8 релиза 8e7c406 записи #1954 нет. В base она стояла в Unreleased, в строке 7. В head она в строке 5 (EN) и в строке 11 (RU), над заголовком beta.8.\n\n### Полнота смены версии\n\nВерсия поднята во всех местах. Упоминания beta.7, которые остались, относятся к истории и тестам, их менять не нужно: заголовок прошлого выпуска, поле `since` в `docs/data-hp-contract.json` и фикстура `targetRef` в `process-next/test/e2e.test.mjs`.\n\nОснование: Поиск `2.2.0-beta.8` по head находит версию в `const.py`, `manifest.json`, `package.json`, `package-lock.json` (два места) и в двух `CARD_VERSION`. Поиск `2.2.0-beta.7` находит только перечисленные исторические упоминания.\n\n### Код продукта\n\nПоведение продукта в diff не меняется: в `src/` изменены только константы версии. Исправления #1962, #1963, #1964 уже были в dev до base.\n\nОснование: diff для `src/houseplan-card.ts:454` и `src/houseplan-editor-runtime.ts:420`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСборку и тесты я не запускал. Из результатов S6 использовал только итог набора «Тесты для задачи #1966 (перед ревью)» (20261223T233319608-df026acc, статус passed, на материале 8d83c37). Ни один из этих результатов я не перепроверял. Сам опубликованный тег и GitHub Release не смотрел, сверял только с коммитом 8e7c406. Родителей merge-коммита напрямую не видел; что релиз входит в историю head, вывел из blame.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 658241f51f334e6e6778980cd482406efb512d33 → 8d83c37fa0c1a7c3adff80856c13d887bebb4b8b\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-23T23:48:46.269Z",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1966,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1966",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "artifactId": 17718807528,
-        "runId": 51466321412,
-        "runAttempt": 1,
-        "completedAt": "2026-12-23T23:48:50Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51466321412",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "658241f51f334e6e6778980cd482406efb512d33"
+      "releaseTag": "v2.2.0-beta.8",
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -3522,100 +3407,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1966,
-    "worker": "finish",
-    "token": "1236:release-return-finish:315283f9-d7cd-4ac1-aa0a-e6f483b367c9:finish:1:admit",
-    "fence": 1236,
-    "materialSha": "8d83c37fa0c1a7c3adff80856c13d887bebb4b8b",
-    "expectedBase": "658241f51f334e6e6778980cd482406efb512d33",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798068782971,
-    "expiresAt": 1798073362545,
-    "patchId": "cfeb0caccfec2728f75bef5b7986e15f4398b694",
-    "reviewRequest": "review:1966:1:cfeb0caccfec2728f75bef5b7986e15f4398b694:658241f51f334e6e6778980cd482406efb512d33"
-  },
+  "active": null,
   "events": {
-    "release-return-finish:315283f9-d7cd-4ac1-aa0a-e6f483b367c9:finish:2:synchronized": {
-      "digest": "bf31d0ada5d5571de2cfc9138ab007dba20ca7e794d6f7934cd512bc194060a8",
-      "issue": 1966
-    },
-    "finish:ed07af54-2d8c-41d3-bd36-770f48345b4a": {
-      "digest": "384b0597e1dd1c55cba59ba9984d29dbfb0caf954cbc135ee3725fd213c49700",
-      "issue": 1966
-    },
-    "finish:d5e3bc24-9083-4903-8af6-79c38c180304": {
-      "digest": "eb6228f7509747aa7c31cca62dd598ec1374a180c0e5bb008085cc772fecd2bc",
-      "issue": 1966
-    },
-    "finish:d6b87e47-331f-42f3-9c37-56c759e50f03": {
-      "digest": "e275f26ce68c7356101f8d910c86b7684a0a0a57c624b21629559cbfca4689c6",
-      "issue": 1966
-    },
-    "finish:bde8e92f-4f66-4ba3-9f24-bec89b0c5153": {
-      "digest": "1215f2bd3dc897839b05427a6f6713ba77a627a4b756bce12ce2f8fb0bb2779d",
-      "issue": 1966
-    },
-    "finish:99ba8a6b-1039-4d5b-a874-f3701d7ecb37": {
-      "digest": "97ab0d6855f0aa448426c60c530fa5cd97b087475326ee620031b39307e5f209",
-      "issue": 1966
-    },
-    "finish:322c63a9-6727-4e59-9de8-41c71ed1b01e": {
-      "digest": "4275e944141359fd4823c82324f8b0d5eba3fb128d904f584e37c907d1db4479",
-      "issue": 1966
-    },
-    "github:51465292379:1:completions:message:49ec5c5fa65679b0a37395f3af7adcf7c44f7d9c02128aa08b065ab0bef874ca": {
-      "digest": "fddf1e1cc2b5008269b219fb33cdcc4045ea051a95587bcb190966ccfc2e3e2b",
-      "issue": 1966
-    },
-    "github:51465292379:1:completions:message:5c8bb0473de9f3630bde7476c90105b7d3da834c9e09e3e7256585cbc6bf8013": {
-      "digest": "2812f01e6b01006e11a0871636a5701242ca8e294b5febf31c074899968ae8ea",
-      "issue": 1966
-    },
-    "finish:d59c1355-d4c2-41a1-b860-99eb3d6e8e27": {
-      "digest": "45959fa74af14def67d30ad92f5dd4aa8caf8174994d82555a2f2e63b6c587c3",
-      "issue": 1966
-    },
-    "finish:aa957186-fe2d-4743-aba9-01bfcad9e257": {
-      "digest": "885cc5e31deffd1102c19279ef6f026df75fbe47e8de2a0bcff69ae5b28cdcb0",
-      "issue": 1966
-    },
-    "finish:4d472b16-7ebf-479c-9851-d285ea113005": {
-      "digest": "e51c9894039d742c17eb2a1f2fb1d1a1f9d9c264e8adedd605c915d80d864ce6",
-      "issue": 1966
-    },
-    "finish:963f11cc-8544-4e50-b826-3983badb025e": {
-      "digest": "33164adbd8ca1856489b78c4eb4bf69618260d45c383a472d81620058572cd11",
-      "issue": 1966
-    },
-    "finish:0bf02411-7b9f-402f-95a6-5826735e225c": {
-      "digest": "f8f7d5f655e6cbf8969d1a22b218b080a050b2348950e05ca4cb5c93a7a7ddde",
-      "issue": 1966
-    },
-    "release-return-finish:315283f9-d7cd-4ac1-aa0a-e6f483b367c9:finish:3:s6-label": {
-      "digest": "23b2b1f56ee4a9821579e9d7cd31e7a86ddfc32173f58acb93fc7aad493cde4f",
-      "issue": 1966
-    },
-    "release-return-finish:315283f9-d7cd-4ac1-aa0a-e6f483b367c9:finish:4:review-requested": {
-      "digest": "f9ab4f4e4ce4d6bb87fca136799b019a7826b2ed164e250a7c2bf5fe5fc3fb26",
-      "issue": 1966
-    },
-    "github:51466255927:1:tick:0:review-retry": {
-      "digest": "44edb8e5796007ffd65cea065ce0a8df335d404fbbf6e214f841fe7e78d8d2f8",
-      "issue": 1966
-    },
-    "github:51466255927:1:completions:message:6327937436a7900729d945532ae0205c6cddf1691015390701c016710de987da": {
-      "digest": "a1dad7525786868dd6debfe65a8f855fb7f362427b7b092a6124299352f348a7",
-      "issue": 1966
-    },
-    "github:51466989843:1:tick:0:review-presentation": {
-      "digest": "187782d5e25cf9a8a02e95f73e1984ed9726e35b9c442381ae5ffc1ec1273463",
-      "issue": 1966
-    },
-    "github:51466989843:1:tick:0:review-complete": {
-      "digest": "47054c5f49901894c92b64b15eb1d9a13f2f031e8445316479146f0355c85620",
-      "issue": 1966
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3642,66 +3435,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "release-return:315283f9-d7cd-4ac1-aa0a-e6f483b367c9": {
-      "digest": "bf25b3bdfc0b913201b4044674ac5d37608eba05547613744a1c31b6f2e5373a",
-      "issue": 1966,
-      "message": {
-        "kind": "queued",
-        "issue": 1966,
-        "at": 1798068777735,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "8d83c37fa0c1a7c3adff80856c13d887bebb4b8b",
-        "delivered": true
-      }
-    },
-    "release-return-finish:315283f9-d7cd-4ac1-aa0a-e6f483b367c9:finish:1:admit": {
-      "digest": "87bebd1ed44bb72b8afbe5df84a2914d2caaf6d6aebd38b75e02a3411f501598",
-      "issue": 1966,
-      "message": {
-        "kind": "admitted",
-        "issue": 1966,
-        "at": 1798068782971,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "8d83c37fa0c1a7c3adff80856c13d887bebb4b8b",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "release-return-finish:315283f9-d7cd-4ac1-aa0a-e6f483b367c9:finish:3:s6-complete": {
-      "digest": "8063ee3b212b67f861d78dbc74483aab902717ce04259c458b4ea531d4bff056",
-      "issue": 1966,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1966,
-        "at": 1798069453599,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "8d83c37fa0c1a7c3adff80856c13d887bebb4b8b",
-        "phase": "review",
-        "evidence": {
-          "id": "20261223T233319608-df026acc",
-          "name": "Тесты для задачи #1966 (перед ревью)",
-          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T233319608-df026acc/report.json",
-          "materialSha": "8d83c37fa0c1a7c3adff80856c13d887bebb4b8b",
-          "status": "passed",
-          "finishedAt": "2026-12-23T23:44:12.480Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
