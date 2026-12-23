@@ -161,6 +161,7 @@ const result = await page.evaluate(async () => {
   // A second touch cancels/reverts the capsule drag and hands the sequence to
   // the viewport gesture guard rather than opening room settings.
   const touchBefore = position();
+  const zoomBefore = card._zoom;
   const touchRect = gear().getBoundingClientRect();
   const touchX = touchRect.left + touchRect.width / 2;
   const touchY = touchRect.top + touchRect.height / 2;
@@ -175,18 +176,30 @@ const result = await page.evaluate(async () => {
   fire(stage, 'pointerdown', touchMoveX + 50, touchMoveY + 50, {
     pointerId: 650, pointerType: 'touch', isPrimary: false,
   });
+  fire(gear(), 'pointermove', touchMoveX - 40, touchMoveY - 40, {
+    pointerId: 649, pointerType: 'touch', isPrimary: true,
+  });
+  fire(stage, 'pointermove', touchMoveX + 75, touchMoveY + 75, {
+    pointerId: 650, pointerType: 'touch', isPrimary: false,
+  });
   await update();
   out.secondTouchCancels = JSON.stringify(position()) === JSON.stringify(touchBefore)
     && card._editorRuntime.roomGear.drag === null
-    && card._roomGearTouchNavigation === true
+    && card._zoom > zoomBefore * 1.1
     && card._roomDialog !== true;
-  fire(stage, 'pointercancel', touchMoveX + 50, touchMoveY + 50, {
+  fire(stage, 'pointerup', touchMoveX + 75, touchMoveY + 75, {
     pointerId: 650, pointerType: 'touch', isPrimary: false,
   });
-  fire(stage, 'pointercancel', touchMoveX, touchMoveY, {
+  // The surviving finger still cannot change the room control or open it.
+  fire(gear(), 'pointermove', touchMoveX - 65, touchMoveY - 65, {
+    pointerId: 649, pointerType: 'touch', isPrimary: true,
+  });
+  fire(gear(), 'pointerup', touchMoveX - 65, touchMoveY - 65, {
     pointerId: 649, pointerType: 'touch', isPrimary: true,
   });
   await update();
+  out.secondTouchCancels &&= JSON.stringify(position()) === JSON.stringify(touchBefore)
+    && card._roomDialog !== true;
   out.dragDoesNotWriteModel = JSON.stringify(card._serverCfg) === configBaseline
     && JSON.stringify(card._layout) === layoutBaseline;
 
