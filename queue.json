@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51850,
+  "revision": 51851,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -500,42 +500,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "477af68e102d42f95372f7e50f8974565a15b6e6"
-      }
-    },
-    "1304": {
-      "issue": 1304,
-      "branch": "codex/1304-i18n-mutation-baseline",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "ba1d05fc7a6eb86594e57cbacd333ededb603373",
-      "mergedSha": "5588345f143ab6ef1a5a6b7dc0a2ec69288b5743",
-      "mergedAt": 1793869401867,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "classificationAt": "9be5e85e4af73720b61b23d9f4146a8358644f39",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "5588345f143ab6ef1a5a6b7dc0a2ec69288b5743"
       }
     },
     "1307": {
