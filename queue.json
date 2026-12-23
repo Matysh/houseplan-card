@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52600,
+  "revision": 52601,
   "nextTicket": 1218,
   "nextFence": 1217,
   "tasks": {
@@ -2526,6 +2526,13 @@
         "finishedAt": "2026-12-23T18:06:45.849Z",
         "execution": "wsl",
         "failures": []
+      },
+      "reviewRound": null,
+      "reviewRequest": "review:1958:3:3f799147bce4926fb807ac15bd61b58883d28913:b162e31060a13e6aef9ae06eeddd7d3aea97d190",
+      "reviewMaterial": {
+        "materialSha": "b4a8fc5f2c4c409f24ff48b8c614f5b1a6545717",
+        "expectedBase": "b162e31060a13e6aef9ae06eeddd7d3aea97d190",
+        "patchId": "3f799147bce4926fb807ac15bd61b58883d28913"
       }
     }
   },
@@ -3472,6 +3479,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "code:1958:review:1958:3:3f799147bce4926fb807ac15bd61b58883d28913:b162e31060a13e6aef9ae06eeddd7d3aea97d190": {
+      "issue": 1958,
+      "kind": "code",
+      "requestId": "review:1958:3:3f799147bce4926fb807ac15bd61b58883d28913:b162e31060a13e6aef9ae06eeddd7d3aea97d190",
+      "materialSha": "b4a8fc5f2c4c409f24ff48b8c614f5b1a6545717",
+      "expectedBase": "b162e31060a13e6aef9ae06eeddd7d3aea97d190",
+      "patchId": "3f799147bce4926fb807ac15bd61b58883d28913",
+      "status": "pending",
+      "presentation": {
+        "round": null,
+        "occurredAt": "2026-12-23T18:06:58.105Z"
+      }
     }
   },
   "waiting": [
@@ -3487,7 +3507,8 @@
     "phase": "review",
     "admittedAt": 1798048574262,
     "expiresAt": 1798052807265,
-    "patchId": "3f799147bce4926fb807ac15bd61b58883d28913"
+    "patchId": "3f799147bce4926fb807ac15bd61b58883d28913",
+    "reviewRequest": "review:1958:3:3f799147bce4926fb807ac15bd61b58883d28913:b162e31060a13e6aef9ae06eeddd7d3aea97d190"
   },
   "events": {
     "release-return-finish:4ab58292-9e0b-4320-88f9-27c14652d3c5:finish:1:automation-pending": {
@@ -3788,6 +3809,10 @@
     },
     "finish:21a17bcd-f0d3-428d-9001-973d165e6e92:finish:3:s6-label": {
       "digest": "6193c9ccf610580bc14d9dec71e26d6114ea073ca33059ba13b19e11231f2913",
+      "issue": 1958
+    },
+    "finish:21a17bcd-f0d3-428d-9001-973d165e6e92:finish:4:review-requested": {
+      "digest": "a98dc3deb5caaf6f3468cbdd87e3beaf061ff54d7c562b669c21ddb1b98f9448",
       "issue": 1958
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
