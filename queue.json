@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51808,
+  "revision": 51809,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -1960,46 +1960,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "3c29bb9c7c6a8626a472c7d978f32963c704cc8a"
-      }
-    },
-    "1398": {
-      "issue": 1398,
-      "branch": "codex/unified-editor-dimensions-1398",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "0b8b0d847f8c72182ef16494f5482c0dbc153d63",
-      "mergedSha": "827cae041114db2a478951d658566a718e6f8393",
-      "mergedAt": 1794505850738,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1398:4:e9a9e12628fa13d3351fb23372c57010435c4793:0b8b0d847f8c72182ef16494f5482c0dbc153d63",
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Issue already belongs to another milestone; keep it until the owner resolves the conflict"
-        },
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": 15,
-          "cycleMilestone": 15
-        },
-        "commentCurrent": true,
-        "commentDigest": "aac2fe83b173813c8b52",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": 15
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "827cae041114db2a478951d658566a718e6f8393"
       }
     },
     "1399": {
