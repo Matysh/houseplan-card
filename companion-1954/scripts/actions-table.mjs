@@ -127,7 +127,7 @@ const PHONES = resolve(dirname(FILE), 'PHONE.md');
 /** PHONE.md from phone-matrix.mjs (houseplan-card#1954). */
 export function phoneReadme() {
   const section = ({ name, rows }) => `## ${name}\n\n| Что | Проверка \`phone · …\` | Положение |\n|---|---|---|\n${rows.map((r) =>
-    `| ${r.what} | ${r.defect ? `🐞 [#${r.defect}](https://github.com/Matysh/houseplan-card/issues/${r.defect}) ` : ''}${r.title} | ${r.sizes ? 'оба' : 'одно или поворот'} |`).join('\n')}`;
+    `| ${r.what} | ${r.defect && !r.until ? `🐞 [#${r.defect}](https://github.com/Matysh/houseplan-card/issues/${r.defect}) ` : ''}${r.title}${r.until ? `. До ${r.until} включительно ловит [#${r.defect}](https://github.com/Matysh/houseplan-card/issues/${r.defect})` : ''} | ${r.sizes ? 'оба' : 'одно или поворот'} |`).join('\n')}`;
   return `# Телефон: действия пальцем
 
 Основные действия на экране телефона в настоящем Home Assistant

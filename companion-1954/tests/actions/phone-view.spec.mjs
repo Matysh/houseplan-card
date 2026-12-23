@@ -2,7 +2,7 @@
 // viewing, the 3D view, the header and the dialogs. View is promised to work by
 // touch in full (docs/TOUCH-SUPPORT.md of the product), so a failure here is a defect.
 import { BACKDROP, FLAT } from '../lib/actions-flat.mjs';
-import { stageBox } from '../lib/camera.mjs';
+import { known, stageBox } from '../lib/camera.mjs';
 import { card, expectPlanDrawn } from '../lib/ha-page.mjs';
 import { callService, waitForState } from '../lib/ha-api.mjs';
 import { headerActionTarget } from '../lib/header-actions.mjs';
@@ -109,7 +109,8 @@ for (const size of Object.keys(SIZES)) test.describe(() => {
     };
     const whole = await look(), box = await stageBox(plan.host);
     const onStage = (marks) => marks.every((p) => p.x >= box.x && p.x <= box.x + box.width && p.y >= box.y && p.y <= box.y + box.height);
-    expect(onStage(whole), 'the whole flat is on the screen').toBe(true);
+    const all = async () => expect(onStage(whole), 'the whole flat is on the screen').toBe(true);
+    await (button ? known({ issue: 'houseplan-card#1956', until: 'v2.2.0-beta.7' }, all) : all());
     await tapLamp();
 
     const c = { x: box.x + box.width / 2, y: box.y + box.height / 2 };

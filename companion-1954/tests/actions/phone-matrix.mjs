@@ -1,10 +1,11 @@
 /**
  * What a finger does on a phone and which test does it (houseplan-card#1954).
  * A row names the test `phone · <title>`; `sizes: true` runs it upright and on
- * its side. test/actions-matrix.test.mjs keeps the list honest; PHONE.md is made
+ * its side. `defect` is a filed one the test meets, `until` the last release that
+ * has it. test/actions-matrix.test.mjs keeps the list honest; PHONE.md is made
  * from this file by `npm run actions:table`.
  */
-const both = (title, what, defect) => ({ title, what, sizes: true, defect });
+const both = (title, what, defect, until) => ({ title, what, sizes: true, defect, until });
 const one = (title, what, defect) => ({ title, what, defect });
 export const PHONE = [
   { name: 'Просмотр', rows: [
@@ -12,7 +13,7 @@ export const PHONE = [
     both('the card of a device', 'Карточка устройства помещается на экран и закрывается, следующее нажатие срабатывает сразу'),
     both('another floor', 'Другой этаж и обратно, план вписан'),
     both('pinch, pan and double tap', 'Щипок (и поверх устройств), сдвиг, двойной тап и возврат'),
-    both('3d', '3D: щипок с правильной чувствительностью (#1775), сдвиг двумя пальцами, поворот одним, двойной тап, нажатие на устройство'),
+    both('3d', '3D: щипок с правильной чувствительностью (#1775), сдвиг двумя пальцами, поворот одним, двойной тап, нажатие на устройство', 1956, 'v2.2.0-beta.7'),
     one('turned in the hand', 'Поворот телефона: план вписан, карточка остаётся открытой'),
   ] },
   { name: 'Шапка и диалоги', rows: [
@@ -31,7 +32,7 @@ export const PHONE = [
     both('move a device', 'Переместить устройство'),
     both('quick actions', 'Быстрые действия на экране, по размеру пальца, не закрывают предмет', 1963),
     both('look around with a tool', 'Щипок и сдвиг посреди рисования стен ничего не меняют, стена продолжается'),
-    both('look around with a selection', 'Щипок и сдвиг при выделенной мебели ничего не меняют'),
+    both('look around with a selection', 'Щипок и сдвиг при выделенной мебели ничего не меняют', 1955, 'v2.2.0-beta.7'),
     both('a pinch that begins on an object', 'Щипок, начатый на объекте, не двигает его', 1962),
     one('an edit survives a turn of the phone', 'Поворот телефона сохраняет введённое число и выделение'),
   ] },

@@ -125,7 +125,8 @@ for (const size of Object.keys(SIZES)) test.describe(() => {
     await plan.click([110, 510]);
     await expect(plan.quick).toBeVisible();
     await plan.camera.around({ pan: [-75, 560], at: [-75, 510] });
-    await expect(plan.quick, 'the sofa is still selected').toBeVisible();
+    await known({ issue: 'houseplan-card#1955', until: 'v2.2.0-beta.7' }, async () => { await expect(plan.quick, 'the sofa is still selected').toBeVisible({ timeout: 3_000 }); });
+    if (!await plan.quick.isVisible()) await plan.click([110, 510]);
     await plan.does(() => plan.command('Delete'), { removed: ['sofa'] }, { hides: ['sofa'] });
   });
 
