@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52095,
-  "nextTicket": 1191,
+  "revision": 52096,
+  "nextTicket": 1192,
   "nextFence": 1190,
   "tasks": {
     "1210": {
@@ -2542,6 +2542,20 @@
       "status": "S6-in-progress",
       "readyAt": 1798025759026,
       "reviewEntry": 1
+    },
+    "1938": {
+      "issue": 1938,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1938-stable-dialog-witnesses",
+      "materialSha": "4d0649e5a1e7f8de923ef3104c410b78ac7e9b12",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1191,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798026140220,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -3503,7 +3517,8 @@
     }
   },
   "waiting": [
-    1937
+    1937,
+    1938
   ],
   "active": {
     "issue": 1936,
@@ -3849,6 +3864,19 @@
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
         "transitionConfirmed": true
+      }
+    },
+    "finish:a8040f7f-3ae7-4f38-84d7-059c978a5a58": {
+      "digest": "ba56a74c124612d3d3748f0f877ec4613d67ed7cd9b45d560627f3c19fa00e36",
+      "issue": 1938,
+      "message": {
+        "kind": "queued",
+        "issue": 1938,
+        "at": 1798026140220,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "4d0649e5a1e7f8de923ef3104c410b78ac7e9b12"
       }
     }
   },
