@@ -1,4 +1,5 @@
 /** #939: genuine image-only source, raster fit and server native path in View. */
+import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {launchColdView,requirePinnedBrowser,checkAll,finish} from './serve.mjs';
 const {PNG}=createRequire(import.meta.url)('playwright-core/lib/utilsBundle');
@@ -71,26 +72,44 @@ try {
   await page.locator('hp-dialog[data-kind="marker"]').waitFor({state:'detached'});
  };
  await start();
+ const selectionTray = page.locator('.editor-secondary-host.open .editor-quick');
+ out.calibrationOwnsCommands = await selectionTray.count() === 0;
+ const fitAction = (action) => page.locator(`[data-hp="vacuum-calibration-action"][data-action="${action}"]`);
  out.fourHandles=await page.locator('.vacfithandle').count()===4;
  out.noGuessedRooms=await page.locator('.vacfit polygon,.vacfit text').count()===0;
  const raster=page.locator('[data-hp="vacuum-map-preview"]');
  const bluePixels=async()=>{
   const shot=PNG.sync.read(await raster.screenshot());
-  let blue=0;for(let i=0;i<shot.data.length;i+=4)if(shot.data[i+2]-shot.data[i]>50&&shot.data[i+2]-shot.data[i+1]>40)blue++;
+  // Subtract the same camera/handles/plan with only the preview made
+  // transparent. Blue in the underlying plan is not map paint.
+  const opacity = await raster.getAttribute('opacity');
+  await raster.evaluate(el=>el.setAttribute('opacity','0'));
+  let backing;
+  try { backing=PNG.sync.read(await raster.screenshot()); }
+  finally { await raster.evaluate((el,value)=>el.setAttribute('opacity',value),opacity); }
+  assert.equal(shot.width,backing.width);assert.equal(shot.height,backing.height);
+  let blue=0;
+  for(let i=0;i<shot.data.length;i+=4) {
+    const b=shot.data[i+2], r=shot.data[i], g=shot.data[i+1];
+    if(b-r>50&&b-g>40&&b-r-(backing.data[i+2]-backing.data[i])>25)blue++;
+  }
   return blue;
  };
  const blue=await bluePixels();
  out.rasterReallyPainted=blue>1000;
  const before=await raster.getAttribute('transform');
- await page.locator('.vaccalbar button').nth(0).click();
+ await fitAction('rotate').click();
  out.rotateChangesMatrix=before!==await raster.getAttribute('transform');
- await page.locator('.vaccalbar button').nth(1).click();
+ await fitAction('mirror').click();
  out.mirrorKeepsRaster=await raster.isVisible();
  const box=await raster.boundingBox();
  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
  await page.mouse.move(box.x+box.width/2+30,box.y+box.height/2+20);await page.mouse.up();
  const writes=await page.evaluate(()=>window.__ecovacs.writes);
- await page.locator('.vaccalbar button').nth(3).click();
+ await fitAction('cancel').click();
+ await selectionTray.waitFor();
+ out.deviceSelectionReturnsAfterCancel=await selectionTray.locator('[data-action="device-context-settings"]').isVisible()
+  && await page.evaluate(()=>window.__card._editorRuntime.properties.identity?.objectId==='e_vacuum_ecovacs');
  out.cancelDoesNotSave=await page.evaluate(n=>window.__ecovacs.writes===n,writes);
  // Ordinary negative preview input: DOM bounds/handles still exist, but the
  // transparent PNG must fail the very same pixel predicate as the blue map.

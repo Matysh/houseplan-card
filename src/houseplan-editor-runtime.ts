@@ -6089,6 +6089,9 @@ public _withBackdropReset(model: EditorSecondaryModel | null): EditorSecondaryMo
 
 public _renderEditorSecondary(): TemplateResult | typeof nothing {
     if (!this.host._editing) return nothing;
+    // Manual vacuum alignment owns the canvas and its command bar. Keep
+    // selection, but retire its ordinary tray until alignment finishes.
+    if (this.host._vacFit) return this.host._editorSecondary.render(null, true);
     const group = this.host._editorSecondary.activeGroup(this.host._editorToolbarGroups);
     let model: EditorSecondaryModel | null = null;
     if (group) model = this._renderEditorGroupModel(group);

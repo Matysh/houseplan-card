@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 1937,
+  "baseStable": "v2.1.3",
+  "category": "line-fix",
+  "introducedBy": 1924,
+  "rationale": "Retires the beta editor's normal device tray while manual vacuum alignment owns the stage."
+}
