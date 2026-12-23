@@ -41,15 +41,19 @@ try {
   await panel.waitFor({ state: 'visible' });
   check('properties.empty_title', await panel.locator('.hp-prop-title').innerText(), 'Ничего не выбрано');
   check('properties.fixed_width', Math.round((await panel.boundingBox()).width), 360);
-  check('properties.empty_keeps_three_groups', await panel.locator('.hp-prop-group').count(), 3);
-  check('properties.empty_disabled_delete', await panel.locator('.delete').getAttribute('aria-disabled'), 'true');
+  check('properties.empty_shows_hint_only', await panel.locator('.hp-prop-hint').isVisible());
+  check('properties.empty_has_no_edit_or_delete', await panel.locator('[data-property],[data-action="properties-delete"],[data-action="properties-save"]').count(), 0);
+  const save = () => panel.locator('[data-action="properties-save"]').click();
   await card.locator('[data-hp="zoom-fit"]').click();
-  await card.locator('select[data-field="snap-step"]').selectOption('10');
+  const snap = card.locator('hp-settings-select:has(select[data-field="snap-step"])');
+  await snap.locator('[data-hp="select-trigger"]').click();
+  await snap.locator('[role="option"][data-id="10"]').click();
   await card.locator('[data-hp="partition"][data-id="wall"]').click();
   await page.waitForFunction(() => window.__card.renderRoot.querySelector('.hp-prop-title')?.textContent === 'Независимая стена');
   check('properties.wall_hosted_width_label', await panel.locator('[data-property="cm"] label').innerText(), 'Толщина стены');
   const thickness = panel.locator('[data-property="cm"] input');
   await thickness.fill('14'); await thickness.press('Enter');
+  await save();
   await page.waitForFunction(() => !window.__card._editorRuntime.properties.fields.draft);
   check('properties.wall_saved', await page.evaluate(async () => (await window.__card.hass.callWS({ type: 'houseplan/config/get' })).config.spaces.find(s => s.id === 'properties').partitions[0].cm), 14);
   const history = await page.evaluate(() => window.__card._geometryHistory.size);
@@ -66,6 +70,7 @@ try {
   check('properties.opening_single_click_no_dialog',await card.locator('hp-dialog').count(),0);
   await panel.locator('[data-property="length"] input').fill('80');
   await panel.locator('[data-property="length"] input').press('Enter');
+  await save();
   await page.waitForFunction(()=>!window.__card._editorRuntime.properties.fields.draft);
   const door=await page.evaluate(async()=>(await window.__card.hass.callWS({type:'houseplan/config/get'})).config.spaces.find(s=>s.id==='properties').openings[0]);
   check('properties.opening_width_keeps_centre',Math.abs(door.x-1.5)<1e-9);
@@ -73,8 +78,11 @@ try {
   await card.locator('[data-hp="wall-column"][data-id="column"]').click();
   check('properties.column_selected',await panel.locator('.hp-prop-title').innerText(),'Колонна');
   await panel.locator('[data-property="shape"] button').last().click();
+  await save();
   await page.waitForFunction(()=>!window.__card._editorRuntime.properties.fields.draft);
-  check('properties.circle_disables_angle',await panel.locator('[data-property="angle"]').evaluate(el=>el.classList.contains('disabled')),true);
+  check('properties.circle_has_no_angle_input', await panel.locator('[data-property="angle"] input:not(:disabled)').count(), 0);
+  check('properties.circle_shape_saved', await page.evaluate(async () =>
+    (await window.__card.hass.callWS({type:'houseplan/config/get'})).config.spaces.find(s=>s.id==='properties').wall_columns[0].shape), 'circle');
   await page.setViewportSize({ width: 1023, height: 1080 });
   await panel.waitFor({ state: 'hidden' });
   check('properties.narrow_absent', await panel.count(), 0);
@@ -90,6 +98,7 @@ try {
   check('properties.single_click_no_dialog', await card.locator('hp-dialog[data-kind="marker"]').count(), 0);
   const x = panel.locator('[data-property="x"] input');
   await x.fill('123'); await x.press('Enter');
+  await save();
   await page.waitForFunction(() => !window.__card._editorRuntime.properties.fields.draft);
   const position = await page.evaluate(async () => (await window.__card.hass.callWS({ type: 'houseplan/layout/get' })).layout['panel-light']);
   check('properties.device_x', Math.abs(position.x - 123/240) < 1e-6);
@@ -97,6 +106,7 @@ try {
   check('properties.device_layout_sibling', position.k, 1.3);
   const scale = panel.locator('[data-property="size"] input');
   await scale.fill('120'); await scale.press('Enter');
+  await save();
   await page.waitForFunction(() => !window.__card._editorRuntime.properties.fields.draft);
   const saved = await page.evaluate(async () => (await window.__card.hass.callWS({ type: 'houseplan/config/get' })).config.markers.find(m => m.id === 'panel-light'));
   check('properties.device_scale', saved.size, 1.2); check('properties.marker_sibling', saved.description, 'keep');
@@ -108,6 +118,7 @@ try {
   await page.evaluate(async () => { await window.__hpTest.setMode('decor'); window.__card._editorRuntime.properties.select('rect','rect'); });
   await panel.locator('[data-property="w"] input').fill('360');
   await panel.locator('[data-property="w"] input').press('Enter');
+  await save();
   await page.waitForFunction(() => !window.__card._editorRuntime.properties.fields.draft);
   const rect = await page.evaluate(async () => (await window.__card.hass.callWS({ type: 'houseplan/config/get' })).config.spaces.find(s=>s.id==='properties').decor.find(s=>s.id==='rect'));
   check('properties.decor_centre_preserved', Math.abs(rect.x + rect.w/2 - 1.375) < 1e-12);
@@ -124,32 +135,39 @@ try {
   const finishField=async(key,value)=>{
     const field=panel.locator(`[data-property="${key}"] input`);
     await field.fill(String(value));await field.press('Enter');
+    await save();
     await page.waitForFunction(()=>!window.__card._editorRuntime.properties.fields.draft);
   };
   const savedSpace=()=>page.evaluate(async()=> (await window.__card.hass.callWS({type:'houseplan/config/get'})).config.spaces.find(s=>s.id==='properties'));
   // Pure resize must neither commit nor discard a number draft.
   await panel.locator('[data-property="w"] input').fill('400');
-  await page.setViewportSize({width:1023,height:1080});await panel.waitFor({state:'hidden'});
+  await page.setViewportSize({width:1023,height:1080});
+  await card.locator('[data-hp="properties-panel"][data-compact]').waitFor();
+  check('properties.responsive_draft_retained_in_compact',await panel.locator('[data-property="w"] input').inputValue(),'400');
   check('properties.responsive_draft_not_written',(await savedSpace()).decor[0].w,rect.w);
-  await page.setViewportSize({width:1920,height:1080});await panel.waitFor();
+  await page.setViewportSize({width:1920,height:1080});await card.locator('[data-hp="properties-panel"]:not([data-compact])').waitFor();
   check('properties.responsive_draft_retained',await panel.locator('[data-property="w"] input').inputValue(),'400');
   await panel.locator('[data-property="w"] input').press('Escape');
   // The existing picker previews locally; even invalid internal HEX must survive suspension.
   let picker=panel.locator('[data-property="stroke"] hp-color-opacity');
   await picker.locator('.trigger').click();
   await picker.locator('input[type="text"]').fill('#12');
-  await page.setViewportSize({width:1023,height:1080});await panel.waitFor({state:'hidden'});
-  await page.setViewportSize({width:1920,height:1080});await panel.waitFor();
+  await page.setViewportSize({width:1023,height:1080});
+  await card.locator('[data-hp="properties-panel"][data-compact]').waitFor();
+  check('properties.compact_hex_retained',await picker.locator('input[type="text"]').inputValue(),'#12');
+  check('properties.compact_hex_invalid',await picker.locator('input[type="text"]').getAttribute('aria-invalid'),'true');
+  await page.setViewportSize({width:1920,height:1080});await card.locator('[data-hp="properties-panel"]:not([data-compact])').waitFor();
   picker=panel.locator('[data-property="stroke"] hp-color-opacity');
-  await picker.locator('.trigger').click();
+  if(await picker.locator('.trigger').getAttribute('aria-expanded')!=='true')await picker.locator('.trigger').click();
   check('properties.responsive_hex_retained',await picker.locator('input[type="text"]').inputValue(),'#12');
-  await picker.locator('.confirm').click();
+  await picker.locator('input[type="text"]').press('Control+Enter');
   check('properties.invalid_hex_blocks_confirmation',await picker.locator('.trigger').getAttribute('aria-expanded'),'true');
   check('properties.invalid_hex_no_write',(await savedSpace()).decor[0].color,rect.color);
   await picker.locator('input[type="text"]').fill('#123456');
   check('properties.colour_preview_no_write',(await savedSpace()).decor[0].color,rect.color);
   const beforeColor=await page.evaluate(()=>window.__card._geometryHistory.size);
-  await picker.locator('.confirm').click();await page.waitForFunction(()=>!window.__card._editorRuntime.properties.fields.draft);
+  await picker.locator('.palette-close').click(); await save();
+  await page.waitForFunction(()=>!window.__card._editorRuntime.properties.fields.draft);
   check('properties.confirm_colour_one_command',await page.evaluate(()=>window.__card._geometryHistory.size),beforeColor+1);
   check('properties.confirm_colour_value',(await savedSpace()).decor[0].color,'#123456');
   await select('decor','image','image');await finishField('w',360);
@@ -185,6 +203,8 @@ try {
   await variable.locator('.hpf-cand').filter({hasText:'sensor.kitchen_temperature'}).click();
   await variable.locator('.hp-prop-variable-footer .insert').click();
   await variable.waitFor({state:'hidden'});
+  check('properties.variable_insert_remains_a_draft',(await savedSpace()).decor.find(s=>s.id==='text').text,'На кухне \nСтрока');
+  await save();
   check('properties.variable_insert_saved',(await savedSpace()).decor.find(s=>s.id==='text').text,'Значение: {sensor.kitchen_temperature}');
   check('properties.variable_insert_caret',await text.evaluate(el=>el.selectionStart),'Значение: {sensor.kitchen_temperature}'.length);
   await page.evaluate(()=>{
@@ -221,6 +241,7 @@ try {
   const initialStair = await readStair();
   check('stairs1653_legacy_solid_in_properties', await propertyShape.inputValue(), 'solid');
   await propertyShape.selectOption('open');
+  await save();
   await page.waitForFunction(() => !window.__card._editorRuntime.properties.fields.draft);
   check('stairs1653_property_write', await readStair(), { ...initialStair, undercut: true });
   await page.evaluate(() => window.__card._reloadConfigOnly(true));
@@ -237,6 +258,7 @@ try {
     [initialStair.height_cm, initialStair.x, initialStair.y, initialStair.length, initialStair.width]);
   await stairHit.click();
   await panel.locator('[data-field="properties-direction"][data-value="backward"]').click();
+  await save();
   await propertyShape.waitFor({ state: 'hidden' });
   await stairHit.dblclick();
   await stairDialog.waitFor();
@@ -284,7 +306,8 @@ try {
     await select(mode,kind,id,kind==='led'?'':undefined);
     if(kind==='backdrop')await page.evaluate(()=>window.__hpTest.setTool('backdrop'));
     check(`properties.matrix_${id}_selected`,await panel.locator('.hp-prop-title').innerText()!=='Ничего не выбрано',true);
-    check(`properties.matrix_${id}_three_common_groups`,await panel.locator('.position,.geometry,.appearance').count(),3);
+    check(`properties.matrix_${id}_shows_relevant_groups`,await panel.locator('.hp-prop-group').evaluateAll(groups=>
+      groups.length>0&&groups.every(group=>!!group.querySelector('.hp-prop-field')||!!group.querySelector('.hp-prop-hint')?.textContent.trim())));
     check(`properties.matrix_${id}_no_error`,await panel.locator('[role="alert"]').count(),0);
     if(kind!=='led') {
       console.log('dialog matrix',mode,kind,id);
@@ -307,9 +330,14 @@ try {
       check(`properties.dialog_${id}_wide_inert`,await panel.getAttribute('inert'),'');
       await page.keyboard.press('Escape');await card.locator('hp-dialog').waitFor({state:'hidden'});
       await input.fill('');
-      await page.setViewportSize({width:1023,height:1080});await panel.waitFor({state:'hidden'});
+      await page.setViewportSize({width:1023,height:1080});
+      await card.locator('[data-hp="properties-panel"][data-compact]').waitFor();
+      await openFull();await page.waitForFunction(()=>!window.__card._editorRuntime.properties.handoff);
+      check(`properties.dialog_${id}_compact_invalid_blocks`,await card.locator('hp-dialog').count(),0);
+      check(`properties.dialog_${id}_compact_invalid_retained`,await input.inputValue(),'');
+      await input.press('Escape');
       await openFull();await card.locator('hp-dialog').waitFor();
-      check(`properties.dialog_${id}_narrow_discards_hidden_draft`,await page.evaluate(()=>window.__card._editorRuntime.properties.fields.draft),null);
+      check(`properties.dialog_${id}_compact_can_open_after_cancel`,await page.evaluate(()=>window.__card._editorRuntime.properties.fields.draft),null);
       await page.keyboard.press('Escape');await card.locator('hp-dialog').waitFor({state:'hidden'});
       await page.setViewportSize({width:1920,height:1080});await panel.waitFor();
     }

@@ -344,14 +344,16 @@ export class PropertiesEditor {
       const width = card.getBoundingClientRect().width;
       const changed = (width >= PROPERTIES_MIN_WIDTH) !== (this.width >= PROPERTIES_MIN_WIDTH);
       const switchSide = !!this.compactSide && (width >= 720) !== (this.width >= 720);
+      // Raw invalid colour input belongs to the mounted picker, not fields.draft.
+      const keepEditing = changed && width < PROPERTIES_MIN_WIDTH && (!!this.fields.draft || this.colorPickerOpen);
       this.width = width;
       if (width >= PROPERTIES_MIN_WIDTH) {
         this.compactSide = null;
         this.pickedRoom = null;
         if (this.host._roofWindows?.compactOpen) this.host._roofWindows.compactOpen = false;
       }
-      else if (switchSide || (changed && this.fields.draft)) this.compactSide = this.sideForSelection();
-      if (changed && width < PROPERTIES_MIN_WIDTH && !this.fields.draft) {
+      else if (switchSide || keepEditing) this.compactSide = this.sideForSelection();
+      if (changed && width < PROPERTIES_MIN_WIDTH && !keepEditing) {
         const hadFocus = (this.host.renderRoot as ShadowRoot).activeElement?.closest('.hp-properties');
         this.closeTransient();
         if (hadFocus) this.host.renderRoot.querySelector<HTMLElement>('[data-hp="editor-close"]')?.focus({preventScroll:true});
