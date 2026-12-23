@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52267,
+  "revision": 52268,
   "nextTicket": 1200,
   "nextFence": 1199,
   "tasks": {
@@ -2510,14 +2510,18 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1944-group-style-golden-capture",
-      "materialSha": "0103e6ddb8947087f22d2c5adb7d3f1778c245b6",
+      "materialSha": "abdd35e2ce4ee399e9a8ff3db8cd46eec4b29a64",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1198,
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1798029446597,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "dae04c17824f0a8559b00fe74f3017a89f2a2a44",
+      "changedFiles": [
+        "demo/golden/decor-multiselect.mjs"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -3473,11 +3477,12 @@
     "worker": "finish",
     "token": "1198:finish:5dd4be9c-7793-4e93-832a-99d6f87ce458:finish:1:admit",
     "fence": 1198,
-    "materialSha": "0103e6ddb8947087f22d2c5adb7d3f1778c245b6",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "abdd35e2ce4ee399e9a8ff3db8cd46eec4b29a64",
+    "expectedBase": "052a7e90816c2a018d51a1053b12513f8972dbd7",
+    "phase": "testing",
     "admittedAt": 1798030791409,
-    "expiresAt": 1798031091409
+    "expiresAt": 1798031099664,
+    "patchId": "dae04c17824f0a8559b00fe74f3017a89f2a2a44"
   },
   "events": {
     "finish:f8324e56-e74c-4895-b06f-bf71bfebadfe:finish:1:synchronized": {
@@ -3539,6 +3544,10 @@
     "github:51333330760:1:completions:metadata:cc6f0477-c593-4d68-ac8e-ce62cb47a9d9:task-notice:1922::": {
       "digest": "d866e79f79ff42cfe10c7de6714f80d4b750f9a2e216c3867f3f0a3fd773c14c",
       "issue": 1922
+    },
+    "finish:5dd4be9c-7793-4e93-832a-99d6f87ce458:finish:2:synchronized": {
+      "digest": "24ea3c30b6be6949a5acea25efcc295904eec2d28fefc992460efa9b671c67f3",
+      "issue": 1944
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
