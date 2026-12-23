@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52234,
+  "revision": 52235,
   "nextTicket": 1200,
   "nextFence": 1197,
   "tasks": {
@@ -2513,7 +2513,7 @@
       "ownerDecision": null,
       "ticket": 1196,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798028372248,
       "reviewEntry": 1,
       "patchId": "8f82ec2dc5b656065ed0e3f92b692a208a507973",
@@ -2521,7 +2521,17 @@
         "demo/smoke_wall_thickness.mjs",
         "demo/smoke_wallthick_standalone.mjs",
         "demo/wallthick-selection-scenario.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261223T124415972-9610de02",
+        "name": "Тесты для задачи #1941 (перед ревью)",
+        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T124415972-9610de02/report.json",
+        "materialSha": "e112e0fc91f0f4b8ad09585d2c90bb318c6e365e",
+        "status": "passed",
+        "finishedAt": "2026-12-23T12:45:38.518Z",
+        "execution": "wsl",
+        "failures": []
+      }
     },
     "1943": {
       "issue": 1943,
@@ -3509,9 +3519,9 @@
     "fence": 1196,
     "materialSha": "e112e0fc91f0f4b8ad09585d2c90bb318c6e365e",
     "expectedBase": "59e011caee0b30b6da0be4a65310ed81d9680162",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798029821245,
-    "expiresAt": 1798030221941,
+    "expiresAt": 1798033539419,
     "patchId": "8f82ec2dc5b656065ed0e3f92b692a208a507973"
   },
   "events": {
@@ -3759,6 +3769,35 @@
         "materialSha": "9c5026053d27f00d68329fa891ccd4dd015571cb",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:dca6cfbf-233b-4009-88e4-1d36212c2f82:finish:3:s6-complete": {
+      "digest": "03e4ad94abd7ea485f1f676495028f6bb3eafb72a4d0d29bdf9fbf807617e3df",
+      "issue": 1941,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1941,
+        "at": 1798029939419,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "e112e0fc91f0f4b8ad09585d2c90bb318c6e365e",
+        "phase": "review",
+        "evidence": {
+          "id": "20261223T124415972-9610de02",
+          "name": "Тесты для задачи #1941 (перед ревью)",
+          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T124415972-9610de02/report.json",
+          "materialSha": "e112e0fc91f0f4b8ad09585d2c90bb318c6e365e",
+          "status": "passed",
+          "finishedAt": "2026-12-23T12:45:38.518Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "`smoke_wall_thickness` и `smoke_wallthick_standalone` с адресной правкой прошли локально. Жест включается в фикстуре после перехода в режим плана; сам диалог, проверяемые проёмы и действия остаются реальными.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
