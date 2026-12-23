@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52883,
-  "nextTicket": 1234,
+  "revision": 52884,
+  "nextTicket": 1235,
   "nextFence": 1234,
   "tasks": {
     "1210": {
@@ -2096,6 +2096,20 @@
         "sourceSha": "401d2e12da31bcbaa6eace35efbf8d5a260e40fd"
       }
     },
+    "1954": {
+      "issue": 1954,
+      "track": "show",
+      "layer": "product",
+      "branch": "issue/1954-phone",
+      "materialSha": "2af2f3cbdbacaaec9aaacd63ddf09092bfb83c38",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1234,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798064675332,
+      "reviewEntry": 1
+    },
     "1955": {
       "issue": 1955,
       "branch": "issue/1955-decor-pan-selection",
@@ -3456,7 +3470,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1954
+  ],
   "active": {
     "issue": 1963,
     "worker": "finish",
@@ -3964,6 +3980,19 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:fefe4803-99ad-40c7-a40e-8d54cae1512a": {
+      "digest": "e72b5a41cfe2db85a3491f9c6a7ec25ac0155749b70b14e4f2e77c70f9599c5c",
+      "issue": 1954,
+      "message": {
+        "kind": "queued",
+        "issue": 1954,
+        "at": 1798064675332,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "2af2f3cbdbacaaec9aaacd63ddf09092bfb83c38"
       }
     }
   },
