@@ -153,6 +153,8 @@ function reviewed() {
   shot(raw.upgrade, 'upgrade/start/fresh.png', png(20, 20));
   write(join(root, 'ledger'), 'v2.1.3/50.json', JSON.stringify({ issue: 50, evidence: [{ frames: ['admin/plan/ann*'], change: 'a dot appears' }] }));
   write(join(root, 'ledger'), 'v2.1.3/51.json', JSON.stringify({ issue: 51 }));
+  write(join(root, 'ledger'), 'cycle.json', JSON.stringify({ baseStable: 'v2.1.3' }));
+  write(join(root, 'ledger'), 'v2.1.2/40.json', JSON.stringify({ issue: 40, evidence: [{ frames: ['admin/plan/*'], change: 'an older change' }] }));
   const compare = () => Object.fromEntries(Object.entries(raw).map(([suite, current]) => [suite, diffEvidence({ current, accepted: join(evidence, 'accepted'), out: join(run, suite, 'diff'), excluded: {} })]));
   compare();
   const declared = readDeclarations(join(root, 'ledger'));
@@ -167,7 +169,7 @@ test('an announced change is accepted only as announced and looked at; everythin
   assert.deepEqual(announcedBy(lab.declared, 'admin/plan/announced.png'), [{ issue: 50, change: 'a dot appears' }]);
   for (const [bad, error] of [
     [item('expected', 'doubt', { declared: 50 }), /did not announce a change of admin\/plan\/doubt\.png: the owner decides/],
-    [item('expected', 'announced', { declared: 51 }), /did not announce/],
+    [item('expected', 'announced', { declared: 51 }), /did not announce/], [item('expected', 'announced', { declared: 40 }), /did not announce/],
     [item('expected', 'announced'), /exactly one of declared, owner, scenario/],
     [item('expected', 'announced', { declared: 50, owner: 'houseplan-card#1' }), /exactly one/],
     [item('expected', 'announced', { declared: 50, what: '' }), /say what is different/],

@@ -35,14 +35,15 @@ const GROUNDS = { declared: (v) => Number.isSafeInteger(v) && v > 0, owner: (v) 
 /** `*` stands for any part of a frame name. */
 export const matchesFrame = (pattern, frame) => new RegExp(`^${pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`).test(frame);
 
-/** Announced changes by issue, from docs/release-ledger of House Plan (every
- * cycle: a difference may wait for its review into the next one). */
+/** Changes announced in the current cycle, by issue, from docs/release-ledger of
+ * House Plan. An announcement of a published stable explains nothing new. */
 export function readDeclarations(root) {
   const declared = new Map();
-  if (root && !existsSync(root)) throw new Error(`no release entries under ${root}`);
-  for (const file of root ? readdirSync(root, { recursive: true }) : []) {
-    if (!/(^|[\\/])\d+\.json$/.test(file)) continue;
-    const entry = JSON.parse(readFileSync(join(root, file), 'utf8'));
+  if (!root) return declared;
+  const cycle = join(root, JSON.parse(readFileSync(join(root, 'cycle.json'), 'utf8')).baseStable);
+  for (const file of existsSync(cycle) ? readdirSync(cycle) : []) {
+    if (!/^\d+\.json$/.test(file)) continue;
+    const entry = JSON.parse(readFileSync(join(cycle, file), 'utf8'));
     if (Array.isArray(entry.evidence)) declared.set(entry.issue, entry.evidence);
   }
   return declared;
