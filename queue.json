@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52847,
+  "revision": 52848,
   "nextTicket": 1233,
   "nextFence": 1232,
   "tasks": {
@@ -2393,173 +2393,25 @@
     },
     "1962": {
       "issue": 1962,
+      "branch": "codex/1962-touch-editor-pinch",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1962-touch-editor-pinch",
-      "materialSha": "28b0f310fda3c75dfbdf1412a07b7c736680daf4",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1231,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798061803693,
-      "reviewEntry": 2,
-      "patchId": "dec11345473bef4c797c189d7c4d6a432d8cde57",
-      "changedFiles": [
-        "demo/smoke_room_gear_drag.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.1.3/1962.json",
-        "scripts/mutation-registry.mjs",
-        "src/editors/decor/line-drawing.ts",
-        "src/houseplan-card.ts",
-        "src/houseplan-editor-runtime.ts",
-        "src/led-strip-editor.ts",
-        "src/roof-windows.ts"
-      ],
-      "notice": {
-        "key": "1:checks-failed",
-        "reason": "checks-failed",
-        "status": "delivered",
-        "fromStatus": "S6-in-progress",
-        "at": 1798061759414,
-        "entry": 1,
-        "detail": "Браузер: room gear drag: failed",
-        "eventId": "finish:9834e08f-753d-488e-afb9-97c297be943e:finish:3:return:return:1962"
-      },
-      "s6": {
-        "id": "20261223T214818944-c0c62fd0",
-        "name": "Тесты для задачи #1962 (перед ревью)",
-        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T214818944-c0c62fd0/report.json",
-        "materialSha": "28b0f310fda3c75dfbdf1412a07b7c736680daf4",
-        "status": "passed",
-        "finishedAt": "2026-12-23T21:50:08.409Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": null,
+      "status": "S8-merged",
+      "expectedBase": "8e5d0e669152297efa8a58157f9924e3cd9a5bdd",
+      "mergedSha": "28b0f310fda3c75dfbdf1412a07b7c736680daf4",
+      "mergedAt": 1798063260871,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1962:2:dec11345473bef4c797c189d7c4d6a432d8cde57:8e5d0e669152297efa8a58157f9924e3cd9a5bdd",
-      "reviewMaterial": {
-        "materialSha": "28b0f310fda3c75dfbdf1412a07b7c736680daf4",
-        "expectedBase": "8e5d0e669152297efa8a58157f9924e3cd9a5bdd",
-        "patchId": "dec11345473bef4c797c189d7c4d6a432d8cde57"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1962:2:dec11345473bef4c797c189d7c4d6a432d8cde57:8e5d0e669152297efa8a58157f9924e3cd9a5bdd",
-        "eventId": "github:51446351661:1:tick:0:review-retry",
-        "at": 1798062639076,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1962,
-        "requestId": "review:1962:2:dec11345473bef4c797c189d7c4d6a432d8cde57:8e5d0e669152297efa8a58157f9924e3cd9a5bdd",
-        "kind": "code",
-        "base": "8e5d0e669152297efa8a58157f9924e3cd9a5bdd",
-        "materialSha": "28b0f310fda3c75dfbdf1412a07b7c736680daf4",
-        "patchId": "dec11345473bef4c797c189d7c4d6a432d8cde57",
-        "workflowRunId": 51446428388,
-        "workflowRunAttempt": 1,
-        "materialDigest": "970b1e9b139db09035b1fa52052a8c7bb94bcffd87a2834b89d8369c780dc510",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Рекомендую принять. Причина бага устранена в общем месте, а не в каждом объекте по отдельности. На втором касании в редакторе карточка в фазе перехвата на `ha-card` откатывает все незавершённые предпросмотры трёх редакторов. После этого она полностью забирает события обоих пальцев и сама ведёт щипок. Почти все перетаскивания и до правки писали изменения только на pointerup, поэтому отмена предпросмотра действительно означает «ничего не сохранено и нет записи в истории». Единственное исключение — подпись комнаты: она сохранялась на каждом движении. Для касаний её перемещение и изменение размера переведены в предварительный режим с записью на pointerup. Перетаскивание одним пальцем по исходникам не меняется, кроме момента записи подписи: раньше на каждом движении, теперь при отпускании. Блокирующих дефектов не нашёл. Есть три пробела, которые не мешают принять работу. Во-первых, классификация в release-ledger (`line-fix`) не подтверждена фактом: в задаче прямо сказано, что на 2.1.3 не проверялось. Во-вторых, в этом репозитории нет автоматической регрессии для нового пути, кроме обновлённого smoke кнопки комнаты. В-третьих, выполнение критерия о houseplan-e2e без `known(…)` из присланных материалов проверить нельзя.",
-          "understanding": "Проблема. До правки на второе касание в редакторе реагировали только две вещи. `_cancelRoomGearForMultitouch` отменял перетаскивание кнопки комнаты, а `_cancelDecorGesture` срабатывал только при групповом выделении или черновике подложки. Готовый щипок поверх дочернего элемента запускался лишь в View или после отмены кнопки комнаты (`_roomGearTouchNavigation`). Объекты захватывают указатель (`setPointerCapture`) и останавливают всплытие. Поэтому лестница, колонна, перегородка, проём, мебель, устройство, узел LED и подпись продолжали ехать за первым пальцем и при отпускании записывали результат. Второй палец, попав на другой объект, мог начать там собственное перетаскивание: так в задаче колонна утащила за собой лестницу.\n\nПосле правки. В `_guardTouchGesture` (src/houseplan-card.ts:11164–11211) при втором касании в редакторе, если хотя бы один контакт лежит в `.stage` вне служебных поверхностей, выставляется `_editorTouchNavigation`. Затем вызываются `cancelTouchPreviews()` из runtime, `_roofWindows.cancelTouchPreview()`, `_ledEditor.cancelTouchPreview()` и `_cancelDeviceDrag()`. Если все контакты на сцене, `_pointers`/`_pinchStart` заполняются так же, как в View. Начиная с этого касания и до подъёма последнего пальца pointerdown, pointermove и pointerup/pointercancel каждого контакта на сцене гасятся через `preventDefault` и `stopImmediatePropagation` в фазе перехвата. Дочерние обработчики и `_stagePointer*` их не получают, масштаб меняет сама ветка pointermove охранника. `lostpointercapture`, возникший из-за отпущенного захвата, не считается подъёмом пальца. Флаг сбрасывается, когда контактов не остаётся, а также в `_abandonViewInput` и при отключении карточки. Вызов `nodeMove.guardEvent` для touch перенесён после записи контакта. Узлы стен принимают только мышь (wall-node-editor.ts:204), поэтому на мышь это не влияет.\n\nРазобранные пути отмены:\n- стены и колонны: `physicalGesture.cancel`, предпросмотр в `_drag.delta`, запись только в `end`;\n- лестницы: `stairs.undoActiveDrag`, запись в `endDrag`, отмена ещё и черновика;\n- проёмы: `_cancelOpeningDrag`;\n- размеры комнат: `_rszCancelDrag`;\n- подложка: `_cancelDecorGesture` восстанавливает `_serverCfg` из `before`, запись в `_dmUp`;\n- черновик подложки, мебель в ожидании, линия: новый `yieldToCamera`, незавершённая цепочка сохраняется;\n- устройства: `_cancelDeviceDrag` возвращает `drag.before`;\n- LED: `handleCancel` ничего не пишет;\n- кнопка комнаты, окна в крыше.\n\nПодписи комнат: `touchLabel` и `touchLabelResize` хранят предварительную позицию и масштаб, `_labelPos` и `_labelScale` их отображают. Запись происходит только в `_labelUp`/`_rlResizeUp` при pointerup. `cancelTouchLabelGestures` вызывается при передаче жеста камере, в `_clearGeometryGesture` и при blur. Проверил также `_syncEmptySpaceState` (обнуляет `_drag`, затем `_clearGeometryGesture` очищает `touchLabel`), внешние завершения касаний через `_onViewPointerTerminal` и обработку `lostpointercapture` в `TouchGestureClickGuard.pointerTerminal`.",
-          "analysis": [
-            {
-              "topic": "Подход: общий перехват вместо правок в каждом объекте",
-              "assessment": "Удачное решение, его стоит сохранить. Охранник в фазе перехвата на `ha-card` видит касание раньше любого дочернего обработчика, в том числе захвативших указатель. Поэтому правило «второе касание превращает жест в навигацию» действует одинаково для объектов, которые ещё появятся. Отдельно перечислять приходится только откат предпросмотров. Цена в том, что `cancelTouchPreviews` нужно дополнять при каждом новом виде перетаскивания: забытое перетаскивание не запишется, потому что его pointerup тоже будет погашен, но предпросмотр может остаться на экране до следующего события. Для такого контракта это разумный компромисс.",
-              "evidence": "src/houseplan-card.ts:16317–16324 (`@pointerdown=${this._editorContextInput}`, остальные через `_touchGestureGuard` с `capture: true`, 3681–3684); 11206–11211, 11219–11224, 11252–11256 — гашение событий; src/houseplan-editor-runtime.ts:2542–2562 — `cancelTouchPreviews`."
-            },
-            {
-              "topic": "Отмена правки не оставляет записи",
-              "assessment": "Требование «ничего не сохраняется, в истории нет записи» выполняется: до pointerup всё перечисленное в задаче держится как предпросмотр, а запись и `_recordGeometry` вызываются только при отпускании, которое теперь гасится. Единственная запись на каждом движении (подписи комнат) для касаний переведена в предварительный режим. Мышь по-прежнему идёт старым путём, ветка `touchLabel` для неё не включается.",
-              "evidence": "physical-body-gesture.ts:161–217 (commit только в `end`), stairs-editor.ts:567–593, houseplan-editor-runtime.ts:4837–4860 (`_dmUp`), houseplan-card.ts:8477–8495 (`_cancelDeviceDrag` → `drag.before`), led-strip-editor.ts:798–801; подписи: houseplan-editor-runtime.ts:11538–11541 и 11555–11568."
-            },
-            {
-              "topic": "Щипок в редакторах теперь всегда идёт через охранника",
-              "assessment": "Флаг выставляется при любом втором касании на сцене, в том числе когда оба пальца на пустом месте. Поэтому весь щипок в редакторах ведёт охранник, а не `_stagePointerMove`. Сравнил оба пути: масштабирование одинаковое (`_zoomAt` по середине между пальцами, `_markPinchZoomDirty`, `_finishViewportGesture`). Очистка подсветки привязки, `_cursorPt` и тапов выполняется в `cancelTouchPreviews` через `_clearPlanSnapHover()`, `_clearOpeningPlacement(false)` и `_clearPlanTapSequence()`. В охраннике нет `_suppressClick = true`, но синтетические щелчки после касания несколькими пальцами и так блокирует `TouchGestureClickGuard`, а `_suppressClick` сбрасывается при следующем pointerdown на сцене. Регрессии не вижу. Поведение View не изменилось, кроме принудительного повторного замера сцены (`_gestureStage = null`).",
-              "evidence": "houseplan-card.ts:10584–10603 и 11225–11245; editor-runtime.ts:1935–1941; touch-gesture-click-guard.ts:86–129."
-            },
-            {
-              "topic": "Жизненный цикл `_editorTouchNavigation` и риск зависания",
-              "assessment": "Флаг снимается, когда не остаётся контактов. Завершение касания за пределами карточки доходит до охранника через `_onViewPointerTerminal`, поскольку указатель числится в `_touchClickGuard`. `lostpointercapture` контакт не удаляет, и `pointerTerminal` в этом случае тоже ничего не снимает. Blur в редакторе при наличии контактов теперь вызывает `_abandonViewInput`, и устаревшие контакты не застревают. Сценария, при котором флаг остаётся навсегда и блокирует ввод касанием, по исходникам не нашёл.",
-              "evidence": "houseplan-card.ts:4344–4359, 4857–4859, 8804–8812, 11266–11267; touch-gesture-click-guard.ts:114–129."
-            },
-            {
-              "topic": "Подписи комнат: предварительное перемещение",
-              "assessment": "Устроено корректно, но это единственное заметное изменение одиночного жеста: перемещение и масштаб подписи касанием теперь пишутся один раз при pointerup, а не на каждом движении. Повторная привязка к сетке при `_savePos` идемпотентна, потому что `_drag` с тем же origin ещё жив. Pointercancel или потеря захвата без pointerup теперь отбрасывают предпросмотр, что соответствует правилу «отмена ничего не пишет». На touch-pointercancel `_rlResizeUp` всё равно вызывает `_persistLayout()` без изменений. Это безвредно, хотя и не обязательно.",
-              "evidence": "houseplan-editor-runtime.ts:11470–11486, 11551–11573, 11627–11641; houseplan-card.ts:17449–17451, 17477–17479 (новые слушатели `lostpointercapture`, для мыши сразу выходят)."
-            },
-            {
-              "topic": "Перенос `nodeMove.guardEvent` для touch",
-              "assessment": "Нужен, чтобы второй палец сначала записался в контакты и мог быть погашен. Сессии узлов стен начинаются только мышью, поэтому для touch `guardEvent` возвращает true лишь при `busy` на pointerdown. Тогда он сам гасит событие, а контакт к этому моменту уже записан. Это даже аккуратнее прежнего раннего выхода. Для мыши и пера порядок не изменился.",
-              "evidence": "houseplan-card.ts:11133–11138, 11209–11211, 11222, 11257–11260; wall-node-editor.ts:177–204."
-            },
-            {
-              "topic": "Реестр мутантов и smoke",
-              "assessment": "Правки в `scripts/mutation-registry.mjs` нужны, чтобы строки для поиска остались однозначными: появилось второе вхождение `this._cancelCameraTransition(false, true);`, а проверка `>= 0.5` теперь встречается в двух местах. Мутант #645 перенесён на `this.roomGear.cancelForMultitouch()`. Smoke кнопки комнаты теперь проверяет, что после второго касания действительно меняется масштаб, а оставшийся палец не сдвигает кнопку и не открывает настройки. Новых проверок, которые защищали бы сам путь #1962 (объект, подпись, устройство), в этом репозитории нет.",
-              "evidence": "scripts/mutation-registry.mjs:1024–1031, 7877–7884, 17227–17235; demo/smoke_room_gear_drag.mjs:160–205."
-            },
-            {
-              "topic": "Release-ledger",
-              "assessment": "Обоснование `line-fix` («reported against … 2.2.0 release line») описывает, где ошибку заметили, а не где её внесли. Задача прямо говорит: «На стабильной 2.1.3 не проверялось». По базовому коду механизм дефекта выглядит давним: щипок поверх дочернего элемента подхватывался только в View и для кнопки комнаты. Если ошибка есть в 2.1.3, она должна попасть в стабильные заметки как `stable-fix` с `summary`. Это вопрос учёта релиза, а не поведения продукта.",
-              "evidence": "docs/release-ledger/v2.1.3/1962.json:5–6; docs/feature-notes.md:5616–5621 (обоснование привязывается к предыдущей стабильной версии, для `line-fix` указывается `introducedBy`)."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Добавить в этот репозиторий регрессионный smoke для нового пути, а не только для кнопки комнаты. Сценарий 1: касание лестницы или предмета подложки, затем второй палец, затем движение. Проверить, что `_serverCfg`, `_layout` и история не изменились, а `_zoom` вырос. Сценарий 2: подпись комнаты одним пальцем. Проверить, что до pointerup `_layout` не меняется, а после pointerup новая позиция записана. Сценарий 3: то же для подписи со вторым пальцем — ничего не записано. Связать с этими проверками мутанты, например удаление `editor.cancelTouchPreviews()` и гашения в ветке pointermove. Польза: главная гарантия задачи сейчас держится на внешнем E2E и ручных прогонах, а будущий вид перетаскивания, не добавленный в `cancelTouchPreviews`, локально никто не поймает. Цена — один smoke-файл.",
-            "Исправить release-ledger `docs/release-ledger/v2.1.3/1962.json`. Либо проверить сценарий на v2.1.3 и, если дефект там есть, классифицировать его как `stable-fix` с `summary {ru, en}`. Либо указать фактическую причину внесения в линии 2.2 (`introducedBy`). Сейчас обоснование не привязано к предыдущей стабильной версии, и при ошибке в классификации исправление выпадет из заметок к стабильному выпуску.",
-            "В задаче приложить ссылку на изменение в houseplan-e2e, где у проверки `phone · a pinch that begins on an object` снята обёртка `known(…)`, и на её прогон. Это отдельный критерий приёмки, и комментарий «10 из 10 сценариев» его не заменяет: из комментария не видно, что обёртку действительно сняли."
-          ],
-          "boundaries": "Изучил по исходникам head 28b0f310 и базе 8e5d0e66:\n- `_guardTouchGesture` целиком, точки подключения на `ha-card` и `window`, `_onWindowBlur`, `_abandonViewInput`, `_stagePointerDown`/`_stagePointerMove`;\n- `cancelTouchPreviews` и все вызываемые из него отмены: physical-body-gesture, stairs-editor, `_cancelOpeningDrag`, `_rszCancelDrag`, `_cancelDecorGesture`/`_dmUp`, line-drawing, LED, roof-windows, `_cancelDeviceDrag`;\n- wall-node-editor (`guardEvent`/`down`), `TouchGestureClickGuard`, путь подписей комнат, `_savePos`, `_stageRoomLabelPosition`.\n\nНичего не запускал. Использован только результат S6 `20261223T214818944-c0c62fd0` («Тесты для задачи #1962 (перед ревью)», passed, без отказов) и комментарий исполнителя о 10 из 10 локальных сценариях Chromium на HA. Сами прогоны и их состав не видел. Не проверил репозиторий houseplan-e2e: снятие `known(…)` (последний критерий приёмки) в предоставленном материале отсутствует. Не проверял реальные устройства iOS/Android, поведение `touch-action` и системный щипок браузера. Не определял, воспроизводится ли дефект на v2.1.3: тег недоступен через инструменты, история ограничена 20 коммитами. Контекст исполнителя для ревью не предоставлен."
-        },
-        "usage": {
-          "input_tokens": 138,
-          "cache_creation_input_tokens": 182811,
-          "cache_read_input_tokens": 6738333,
-          "output_tokens": 43900,
-          "output_tokens_details": {
-            "thinking_tokens": 29905
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 182811,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРекомендую принять. Причина бага устранена в общем месте, а не в каждом объекте по отдельности. На втором касании в редакторе карточка в фазе перехвата на `ha-card` откатывает все незавершённые предпросмотры трёх редакторов. После этого она полностью забирает события обоих пальцев и сама ведёт щипок. Почти все перетаскивания и до правки писали изменения только на pointerup, поэтому отмена предпросмотра действительно означает «ничего не сохранено и нет записи в истории». Единственное исключение — подпись комнаты: она сохранялась на каждом движении. Для касаний её перемещение и изменение размера переведены в предварительный режим с записью на pointerup. Перетаскивание одним пальцем по исходникам не меняется, кроме момента записи подписи: раньше на каждом движении, теперь при отпускании. Блокирующих дефектов не нашёл. Есть три пробела, которые не мешают принять работу. Во-первых, классификация в release-ledger (`line-fix`) не подтверждена фактом: в задаче прямо сказано, что на 2.1.3 не проверялось. Во-вторых, в этом репозитории нет автоматической регрессии для нового пути, кроме обновлённого smoke кнопки комнаты. В-третьих, выполнение критерия о houseplan-e2e без `known(…)` из присланных материалов проверить нельзя.\n\n## Понимание решения\n\nПроблема. До правки на второе касание в редакторе реагировали только две вещи. `_cancelRoomGearForMultitouch` отменял перетаскивание кнопки комнаты, а `_cancelDecorGesture` срабатывал только при групповом выделении или черновике подложки. Готовый щипок поверх дочернего элемента запускался лишь в View или после отмены кнопки комнаты (`_roomGearTouchNavigation`). Объекты захватывают указатель (`setPointerCapture`) и останавливают всплытие. Поэтому лестница, колонна, перегородка, проём, мебель, устройство, узел LED и подпись продолжали ехать за первым пальцем и при отпускании записывали результат. Второй палец, попав на другой объект, мог начать там собственное перетаскивание: так в задаче колонна утащила за собой лестницу.\n\nПосле правки. В `_guardTouchGesture` (src/houseplan-card.ts:11164–11211) при втором касании в редакторе, если хотя бы один контакт лежит в `.stage` вне служебных поверхностей, выставляется `_editorTouchNavigation`. Затем вызываются `cancelTouchPreviews()` из runtime, `_roofWindows.cancelTouchPreview()`, `_ledEditor.cancelTouchPreview()` и `_cancelDeviceDrag()`. Если все контакты на сцене, `_pointers`/`_pinchStart` заполняются так же, как в View. Начиная с этого касания и до подъёма последнего пальца pointerdown, pointermove и pointerup/pointercancel каждого контакта на сцене гасятся через `preventDefault` и `stopImmediatePropagation` в фазе перехвата. Дочерние обработчики и `_stagePointer*` их не получают, масштаб меняет сама ветка pointermove охранника. `lostpointercapture`, возникший из-за отпущенного захвата, не считается подъёмом пальца. Флаг сбрасывается, когда контактов не остаётся, а также в `_abandonViewInput` и при отключении карточки. Вызов `nodeMove.guardEvent` для touch перенесён после записи контакта. Узлы стен принимают только мышь (wall-node-editor.ts:204), поэтому на мышь это не влияет.\n\nРазобранные пути отмены:\n- стены и колонны: `physicalGesture.cancel`, предпросмотр в `_drag.delta`, запись только в `end`;\n- лестницы: `stairs.undoActiveDrag`, запись в `endDrag`, отмена ещё и черновика;\n- проёмы: `_cancelOpeningDrag`;\n- размеры комнат: `_rszCancelDrag`;\n- подложка: `_cancelDecorGesture` восстанавливает `_serverCfg` из `before`, запись в `_dmUp`;\n- черновик подложки, мебель в ожидании, линия: новый `yieldToCamera`, незавершённая цепочка сохраняется;\n- устройства: `_cancelDeviceDrag` возвращает `drag.before`;\n- LED: `handleCancel` ничего не пишет;\n- кнопка комнаты, окна в крыше.\n\nПодписи комнат: `touchLabel` и `touchLabelResize` хранят предварительную позицию и масштаб, `_labelPos` и `_labelScale` их отображают. Запись происходит только в `_labelUp`/`_rlResizeUp` при pointerup. `cancelTouchLabelGestures` вызывается при передаче жеста камере, в `_clearGeometryGesture` и при blur. Проверил также `_syncEmptySpaceState` (обнуляет `_drag`, затем `_clearGeometryGesture` очищает `touchLabel`), внешние завершения касаний через `_onViewPointerTerminal` и обработку `lostpointercapture` в `TouchGestureClickGuard.pointerTerminal`.\n\n## Разбор решения\n\n### Подход: общий перехват вместо правок в каждом объекте\n\nУдачное решение, его стоит сохранить. Охранник в фазе перехвата на `ha-card` видит касание раньше любого дочернего обработчика, в том числе захвативших указатель. Поэтому правило «второе касание превращает жест в навигацию» действует одинаково для объектов, которые ещё появятся. Отдельно перечислять приходится только откат предпросмотров. Цена в том, что `cancelTouchPreviews` нужно дополнять при каждом новом виде перетаскивания: забытое перетаскивание не запишется, потому что его pointerup тоже будет погашен, но предпросмотр может остаться на экране до следующего события. Для такого контракта это разумный компромисс.\n\nОснование: src/houseplan-card.ts:16317–16324 (`@pointerdown=${this._editorContextInput}`, остальные через `_touchGestureGuard` с `capture: true`, 3681–3684); 11206–11211, 11219–11224, 11252–11256 — гашение событий; src/houseplan-editor-runtime.ts:2542–2562 — `cancelTouchPreviews`.\n\n### Отмена правки не оставляет записи\n\nТребование «ничего не сохраняется, в истории нет записи» выполняется: до pointerup всё перечисленное в задаче держится как предпросмотр, а запись и `_recordGeometry` вызываются только при отпускании, которое теперь гасится. Единственная запись на каждом движении (подписи комнат) для касаний переведена в предварительный режим. Мышь по-прежнему идёт старым путём, ветка `touchLabel` для неё не включается.\n\nОснование: physical-body-gesture.ts:161–217 (commit только в `end`), stairs-editor.ts:567–593, houseplan-editor-runtime.ts:4837–4860 (`_dmUp`), houseplan-card.ts:8477–8495 (`_cancelDeviceDrag` → `drag.before`), led-strip-editor.ts:798–801; подписи: houseplan-editor-runtime.ts:11538–11541 и 11555–11568.\n\n### Щипок в редакторах теперь всегда идёт через охранника\n\nФлаг выставляется при любом втором касании на сцене, в том числе когда оба пальца на пустом месте. Поэтому весь щипок в редакторах ведёт охранник, а не `_stagePointerMove`. Сравнил оба пути: масштабирование одинаковое (`_zoomAt` по середине между пальцами, `_markPinchZoomDirty`, `_finishViewportGesture`). Очистка подсветки привязки, `_cursorPt` и тапов выполняется в `cancelTouchPreviews` через `_clearPlanSnapHover()`, `_clearOpeningPlacement(false)` и `_clearPlanTapSequence()`. В охраннике нет `_suppressClick = true`, но синтетические щелчки после касания несколькими пальцами и так блокирует `TouchGestureClickGuard`, а `_suppressClick` сбрасывается при следующем pointerdown на сцене. Регрессии не вижу. Поведение View не изменилось, кроме принудительного повторного замера сцены (`_gestureStage = null`).\n\nОснование: houseplan-card.ts:10584–10603 и 11225–11245; editor-runtime.ts:1935–1941; touch-gesture-click-guard.ts:86–129.\n\n### Жизненный цикл `_editorTouchNavigation` и риск зависания\n\nФлаг снимается, когда не остаётся контактов. Завершение касания за пределами карточки доходит до охранника через `_onViewPointerTerminal`, поскольку указатель числится в `_touchClickGuard`. `lostpointercapture` контакт не удаляет, и `pointerTerminal` в этом случае тоже ничего не снимает. Blur в редакторе при наличии контактов теперь вызывает `_abandonViewInput`, и устаревшие контакты не застревают. Сценария, при котором флаг остаётся навсегда и блокирует ввод касанием, по исходникам не нашёл.\n\nОснование: houseplan-card.ts:4344–4359, 4857–4859, 8804–8812, 11266–11267; touch-gesture-click-guard.ts:114–129.\n\n### Подписи комнат: предварительное перемещение\n\nУстроено корректно, но это единственное заметное изменение одиночного жеста: перемещение и масштаб подписи касанием теперь пишутся один раз при pointerup, а не на каждом движении. Повторная привязка к сетке при `_savePos` идемпотентна, потому что `_drag` с тем же origin ещё жив. Pointercancel или потеря захвата без pointerup теперь отбрасывают предпросмотр, что соответствует правилу «отмена ничего не пишет». На touch-pointercancel `_rlResizeUp` всё равно вызывает `_persistLayout()` без изменений. Это безвредно, хотя и не обязательно.\n\nОснование: houseplan-editor-runtime.ts:11470–11486, 11551–11573, 11627–11641; houseplan-card.ts:17449–17451, 17477–17479 (новые слушатели `lostpointercapture`, для мыши сразу выходят).\n\n### Перенос `nodeMove.guardEvent` для touch\n\nНужен, чтобы второй палец сначала записался в контакты и мог быть погашен. Сессии узлов стен начинаются только мышью, поэтому для touch `guardEvent` возвращает true лишь при `busy` на pointerdown. Тогда он сам гасит событие, а контакт к этому моменту уже записан. Это даже аккуратнее прежнего раннего выхода. Для мыши и пера порядок не изменился.\n\nОснование: houseplan-card.ts:11133–11138, 11209–11211, 11222, 11257–11260; wall-node-editor.ts:177–204.\n\n### Реестр мутантов и smoke\n\nПравки в `scripts/mutation-registry.mjs` нужны, чтобы строки для поиска остались однозначными: появилось второе вхождение `this._cancelCameraTransition(false, true);`, а проверка `>= 0.5` теперь встречается в двух местах. Мутант #645 перенесён на `this.roomGear.cancelForMultitouch()`. Smoke кнопки комнаты теперь проверяет, что после второго касания действительно меняется масштаб, а оставшийся палец не сдвигает кнопку и не открывает настройки. Новых проверок, которые защищали бы сам путь #1962 (объект, подпись, устройство), в этом репозитории нет.\n\nОснование: scripts/mutation-registry.mjs:1024–1031, 7877–7884, 17227–17235; demo/smoke_room_gear_drag.mjs:160–205.\n\n### Release-ledger\n\nОбоснование `line-fix` («reported against … 2.2.0 release line») описывает, где ошибку заметили, а не где её внесли. Задача прямо говорит: «На стабильной 2.1.3 не проверялось». По базовому коду механизм дефекта выглядит давним: щипок поверх дочернего элемента подхватывался только в View и для кнопки комнаты. Если ошибка есть в 2.1.3, она должна попасть в стабильные заметки как `stable-fix` с `summary`. Это вопрос учёта релиза, а не поведения продукта.\n\nОснование: docs/release-ledger/v2.1.3/1962.json:5–6; docs/feature-notes.md:5616–5621 (обоснование привязывается к предыдущей стабильной версии, для `line-fix` указывается `introducedBy`).\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Добавить в этот репозиторий регрессионный smoke для нового пути, а не только для кнопки комнаты. Сценарий 1: касание лестницы или предмета подложки, затем второй палец, затем движение. Проверить, что `_serverCfg`, `_layout` и история не изменились, а `_zoom` вырос. Сценарий 2: подпись комнаты одним пальцем. Проверить, что до pointerup `_layout` не меняется, а после pointerup новая позиция записана. Сценарий 3: то же для подписи со вторым пальцем — ничего не записано. Связать с этими проверками мутанты, например удаление `editor.cancelTouchPreviews()` и гашения в ветке pointermove. Польза: главная гарантия задачи сейчас держится на внешнем E2E и ручных прогонах, а будущий вид перетаскивания, не добавленный в `cancelTouchPreviews`, локально никто не поймает. Цена — один smoke-файл.\n- Исправить release-ledger `docs/release-ledger/v2.1.3/1962.json`. Либо проверить сценарий на v2.1.3 и, если дефект там есть, классифицировать его как `stable-fix` с `summary {ru, en}`. Либо указать фактическую причину внесения в линии 2.2 (`introducedBy`). Сейчас обоснование не привязано к предыдущей стабильной версии, и при ошибке в классификации исправление выпадет из заметок к стабильному выпуску.\n- В задаче приложить ссылку на изменение в houseplan-e2e, где у проверки `phone · a pinch that begins on an object` снята обёртка `known(…)`, и на её прогон. Это отдельный критерий приёмки, и комментарий «10 из 10 сценариев» его не заменяет: из комментария не видно, что обёртку действительно сняли.\n\n## Границы анализа\n\nИзучил по исходникам head 28b0f310 и базе 8e5d0e66:\n- `_guardTouchGesture` целиком, точки подключения на `ha-card` и `window`, `_onWindowBlur`, `_abandonViewInput`, `_stagePointerDown`/`_stagePointerMove`;\n- `cancelTouchPreviews` и все вызываемые из него отмены: physical-body-gesture, stairs-editor, `_cancelOpeningDrag`, `_rszCancelDrag`, `_cancelDecorGesture`/`_dmUp`, line-drawing, LED, roof-windows, `_cancelDeviceDrag`;\n- wall-node-editor (`guardEvent`/`down`), `TouchGestureClickGuard`, путь подписей комнат, `_savePos`, `_stageRoomLabelPosition`.\n\nНичего не запускал. Использован только результат S6 `20261223T214818944-c0c62fd0` («Тесты для задачи #1962 (перед ревью)», passed, без отказов) и комментарий исполнителя о 10 из 10 локальных сценариях Chromium на HA. Сами прогоны и их состав не видел. Не проверил репозиторий houseplan-e2e: снятие `known(…)` (последний критерий приёмки) в предоставленном материале отсутствует. Не проверял реальные устройства iOS/Android, поведение `touch-action` и системный щипок браузера. Не определял, воспроизводится ли дефект на v2.1.3: тег недоступен через инструменты, история ограничена 20 коммитами. Контекст исполнителя для ревью не предоставлен.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 8e5d0e669152297efa8a58157f9924e3cd9a5bdd → 28b0f310fda3c75dfbdf1412a07b7c736680daf4\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-23T22:00:12.785Z",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1962,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1962",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "artifactId": 17710659527,
-        "runId": 51446428388,
-        "runAttempt": 1,
-        "completedAt": "2026-12-23T22:00:18Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51446428388",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "8e5d0e669152297efa8a58157f9924e3cd9a5bdd"
+      "devBuild": {
+        "status": "pending"
       }
     },
     "1963": {
@@ -3622,19 +3474,7 @@
   "waiting": [
     1963
   ],
-  "active": {
-    "issue": 1962,
-    "worker": "finish",
-    "token": "1231:finish:4369af34-d300-4a56-9df7-2f1b0e9c4bc2:finish:2:admit",
-    "fence": 1231,
-    "materialSha": "28b0f310fda3c75dfbdf1412a07b7c736680daf4",
-    "expectedBase": "8e5d0e669152297efa8a58157f9924e3cd9a5bdd",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798062482693,
-    "expiresAt": 1798066857505,
-    "patchId": "dec11345473bef4c797c189d7c4d6a432d8cde57",
-    "reviewRequest": "review:1962:2:dec11345473bef4c797c189d7c4d6a432d8cde57:8e5d0e669152297efa8a58157f9924e3cd9a5bdd"
-  },
+  "active": null,
   "events": {
     "github:51440909451:1:completions:message:89eabc99f916c870f1d3570af539e8d74ad0a0e37abb55eb093dbb2572d8165f": {
       "digest": "52f12d7216b9fa07303bb6a645a0858c097179c23f89679c711144a502d53f31",
@@ -3664,53 +3504,9 @@
       "digest": "42d67ee58b0dfbdfffd858d7384adf15241fe7f6d84c397ca06d3d8fc62825bd",
       "issue": 1963
     },
-    "finish:9834e08f-753d-488e-afb9-97c297be943e:finish:2:synchronized": {
-      "digest": "8b70c0646c9fd789c850f502779c5eb455c85f741b1fa30cf70dbbab9d20f50e",
-      "issue": 1962
-    },
     "github:51442806615:1:completions:notice:2ccec2d2b273b630e25c50e1e6f20f0a483646f7d3db43fd25e323968ab65159": {
       "digest": "6b2495d426c63ef705884d6070166aed77b0a1940ced8be74ac16fae16d2d203",
       "issue": 1963
-    },
-    "github:51442806615:1:completions:message:2ccec2d2b273b630e25c50e1e6f20f0a483646f7d3db43fd25e323968ab65159": {
-      "digest": "9bcf6dff4a9a923fe6f53a2d83b3530df6d4e614f6dded866384044c5d0f539a",
-      "issue": 1962
-    },
-    "github:51442806615:1:completions:message:aee25660585fb08d4bf74a84ff9c58d9aaa61aadb3ecf80cbc16c6d48ef0cf4e": {
-      "digest": "17043a42a06e4d73cdb36cf3e72ba4ce12f01c981c1aaa3a57d70ce2dc285fb0",
-      "issue": 1962
-    },
-    "github:51442806615:1:completions:message:aab801a94fbec4b024fe9f2d676fb249b2084f7325a1084231779e1462b2e651": {
-      "digest": "6f3dd262831aac1ce9668ab5d768e257e312cbd71b8e5709691b0c06db6c8421",
-      "issue": 1962
-    },
-    "github:51442806615:1:completions:message:ca9ccacdc211ed32d7a84abee86172d7284a22812be3dfa027a8c3a540d23b94": {
-      "digest": "506ff42452e9b65576002c50176c30633a276f43d3b67730bc1824d460d2cf24",
-      "issue": 1962
-    },
-    "github:51442806615:1:completions:message:0998922fb81c2f00ee3e2bf4ddabab5c24150115d7b6ac74f00959505dae5876": {
-      "digest": "8759c258a8db41bc6e4a389e8939d8fd309d9edf0fb9d94e9f4cb15353a46027",
-      "issue": 1962
-    },
-    "finish:2f7fc4bc-c4b3-4db7-9b2e-123fc59bd64f": {
-      "digest": "dc25c027e4ace21f6b167beacba1bd760a10b20700f2a0b4749db87927020dad",
-      "issue": 1962
-    },
-    "finish:cf642232-8714-4d06-882b-3f99a307e7ca": {
-      "digest": "78ced58bd84586cba1a5e58a2ecada5bef1478f1c1ff5940ded0868f46f0d9ae",
-      "issue": 1962
-    },
-    "finish:c5d0c0c5-9a72-48bf-87e7-ffe820e337d4": {
-      "digest": "4a966249e7522e0fda44dba5decaea63cf1890d8b8a7488c9c2d93e723ba0bef",
-      "issue": 1962
-    },
-    "finish:4c79aeff-24e1-4e62-b595-e09fde6ee728": {
-      "digest": "702db144e5b67a28bab44458334110b79055fa1df2c2232677eb9c957cf69e04",
-      "issue": 1962
-    },
-    "finish:9834e08f-753d-488e-afb9-97c297be943e:finish:3:return": {
-      "digest": "0faa9f0d6346472a14ee97400366ebbacefe08a3284e91496ba44bf92f5902f3",
-      "issue": 1962
     },
     "finish:12bedca0-f5c0-403f-86e5-14124a26e80d:finish:1:synchronized": {
       "digest": "06ce8e75c305d724ef68825190ed3b014beafc683630055f812925d96357689b",
@@ -3719,10 +3515,6 @@
     "finish:4bda1bc0-59ef-4f8d-85ae-486f02444c8a": {
       "digest": "fac0b9aaa9eb41213705699148efbd7add4a3cb9b72fd2aa0b9bdaf7363e368a",
       "issue": 1963
-    },
-    "github:51443937324:1:completions:notice:f26d13ee86b6623a2cc24b59722c08b5f95d7f20803c05af53cdd6a05f045750": {
-      "digest": "17d4712f4c7b6f8d4cff0bf7d4f4d174ccdfaf34cfec7776436aad93f712b994",
-      "issue": 1962
     },
     "github:51443937324:1:completions:message:f26d13ee86b6623a2cc24b59722c08b5f95d7f20803c05af53cdd6a05f045750": {
       "digest": "559882ba7f83c540c1d86a38764f3e9176d6603f0ec0e8304d1b5256692d0dc9",
@@ -3771,46 +3563,6 @@
     "github:51445722567:1:completions:metadata:1334698a-cb8e-4fdd-b7f4-825b61381eb5:task-notice:1963::": {
       "digest": "80ad852afbd1d42b37cc6f67823991127245b7046cfc15e57349dbd1c4e564a0",
       "issue": 1963
-    },
-    "finish:4369af34-d300-4a56-9df7-2f1b0e9c4bc2:finish:3:synchronized": {
-      "digest": "3ce2e010d755a70f032343de5bd7e40e94b87bfd60fb8152dc9a1392c1af24ea",
-      "issue": 1962
-    },
-    "finish:53041c61-982f-4c7e-b563-35b5ba7665a2": {
-      "digest": "337678b5eb4fdc905d529c0d2f2fd2151fc19b15b658d09ac841e16b89056e51",
-      "issue": 1962
-    },
-    "github:51445817386:1:completions:message:534c8bbe32e7e8766c2b0e25357c4043ed0554ed2f2895a4fa4fafa766033335": {
-      "digest": "f570fd003a0f4776886fbff51f958e4c462c20f2bb78edd3eaf0db28719a8973",
-      "issue": 1962
-    },
-    "finish:7eef47ff-b6af-405b-a224-4931c4808aad": {
-      "digest": "5d892f21f2d67327dfef8734baa3b2f28cb637f8687b60489897108de4418893",
-      "issue": 1962
-    },
-    "finish:4369af34-d300-4a56-9df7-2f1b0e9c4bc2:finish:4:s6-label": {
-      "digest": "40c04a10f491841e586cdc066e625631e8956ed9a9d22c0602c0a8678ec2ffb7",
-      "issue": 1962
-    },
-    "finish:4369af34-d300-4a56-9df7-2f1b0e9c4bc2:finish:5:review-requested": {
-      "digest": "cf66e1500a77ea45e1462a1c0ac21776f3d3574a58f009cdc4e0f3c344c10c28",
-      "issue": 1962
-    },
-    "github:51446351661:1:tick:0:review-retry": {
-      "digest": "99db9ac410174c4bbd1d8b28d097fdcb20dc638b1f83bc957bb3bcb7ec16307a",
-      "issue": 1962
-    },
-    "github:51446351661:1:completions:message:ee624dae75390008f449a0d6e4925fd79da8b28273030e3c1bbac60089a08c8b": {
-      "digest": "f13667e3cf99a2867456c596fb98d1d0839d7807054512487e3d733aa48d982b",
-      "issue": 1962
-    },
-    "github:51448167161:1:tick:0:review-presentation": {
-      "digest": "297786f2f80f0fee06ee231ab2bfecd1d6342a73322f51f44df8fc4b49a5fad7",
-      "issue": 1962
-    },
-    "github:51448167161:1:tick:0:review-complete": {
-      "digest": "aafd7b5cae7f70f06b8f4453d425718a44428f0e480dcdf5d7c388399736cee4",
-      "issue": 1962
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -3891,35 +3643,6 @@
         "delivered": true
       }
     },
-    "finish:9834e08f-753d-488e-afb9-97c297be943e": {
-      "digest": "d94a3755e6a97772597b304548080b7ebdab9ea764bcb5bf0a3a8d458e72a594",
-      "issue": 1962,
-      "message": {
-        "kind": "queued",
-        "issue": 1962,
-        "at": 1798061503419,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "619e46922ed790d78477d380cd823a91a387dc47",
-        "delivered": true
-      }
-    },
-    "finish:9834e08f-753d-488e-afb9-97c297be943e:finish:1:admit": {
-      "digest": "4640cc98d6aecf166b278de7adec9c3ee03a04072515ea4f2202909d7de769f6",
-      "issue": 1962,
-      "message": {
-        "kind": "admitted",
-        "issue": 1962,
-        "at": 1798061507669,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "619e46922ed790d78477d380cd823a91a387dc47",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
     "finish:12bedca0-f5c0-403f-86e5-14124a26e80d": {
       "digest": "6343d55054746fe56d088d4b0579430feae39542a616e894c0e20cd008db296c",
       "issue": 1963,
@@ -3931,41 +3654,6 @@
         "track": "show",
         "layer": "product",
         "materialSha": "8337885bd1d0eec7fff617e9d929e1c94c20ba18",
-        "delivered": true
-      }
-    },
-    "finish:9834e08f-753d-488e-afb9-97c297be943e:finish:3:return:return:1962": {
-      "digest": "0faa9f0d6346472a14ee97400366ebbacefe08a3284e91496ba44bf92f5902f3",
-      "issue": 1962,
-      "message": {
-        "kind": "return",
-        "issue": 1962,
-        "at": 1798061759414,
-        "entry": 1,
-        "notice": {
-          "key": "1:checks-failed",
-          "reason": "checks-failed",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1798061759414,
-          "entry": 1,
-          "detail": "Браузер: room gear drag: failed",
-          "eventId": "finish:9834e08f-753d-488e-afb9-97c297be943e:finish:3:return:return:1962"
-        },
-        "delivered": true
-      }
-    },
-    "finish:4369af34-d300-4a56-9df7-2f1b0e9c4bc2": {
-      "digest": "07cd4b713121c2e94c38a37c6899f2c673f402770ac3ee9ac2334735e8c4b4c4",
-      "issue": 1962,
-      "message": {
-        "kind": "queued",
-        "issue": 1962,
-        "at": 1798061803693,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "28b0f310fda3c75dfbdf1412a07b7c736680daf4",
         "delivered": true
       }
     },
@@ -4003,52 +3691,6 @@
           "materialSha": "8337885bd1d0eec7fff617e9d929e1c94c20ba18",
           "status": "passed",
           "finishedAt": "2026-12-23T21:39:27.054Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:4369af34-d300-4a56-9df7-2f1b0e9c4bc2:finish:2:admit": {
-      "digest": "b31f18693e5667cd8274b4d514d0a13222429c89aefb61ad60f6fd9db1a90c0c",
-      "issue": 1962,
-      "message": {
-        "kind": "admitted",
-        "issue": 1962,
-        "at": 1798062482693,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "28b0f310fda3c75dfbdf1412a07b7c736680daf4",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:4369af34-d300-4a56-9df7-2f1b0e9c4bc2:finish:4:s6-complete": {
-      "digest": "10fce270c9f3729317bfd09f7a8170c95af5ea278d9a7b3bb90c06f546295f1e",
-      "issue": 1962,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1962,
-        "at": 1798062609359,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "28b0f310fda3c75dfbdf1412a07b7c736680daf4",
-        "phase": "review",
-        "evidence": {
-          "id": "20261223T214818944-c0c62fd0",
-          "name": "Тесты для задачи #1962 (перед ревью)",
-          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T214818944-c0c62fd0/report.json",
-          "materialSha": "28b0f310fda3c75dfbdf1412a07b7c736680daf4",
-          "status": "passed",
-          "finishedAt": "2026-12-23T21:50:08.409Z",
           "execution": "wsl",
           "failures": []
         },
