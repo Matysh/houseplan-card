@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52727,
-  "nextTicket": 1224,
+  "revision": 52728,
+  "nextTicket": 1225,
   "nextFence": 1224,
   "tasks": {
     "1210": {
@@ -2400,14 +2400,14 @@
       "track": "ship",
       "layer": "product",
       "branch": "codex/1959-host-opening-browser-fixtures",
-      "materialSha": "1613c48dffa174627f4c2b081305f9b584c4a287",
+      "materialSha": "e49dc01ff197b06957c2fb66666b26a266b0b885",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1221,
-      "queued": false,
+      "ticket": 1224,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1798050978155,
-      "reviewEntry": 2,
+      "readyAt": 1798052743814,
+      "reviewEntry": 3,
       "patchId": "5e1bfbf24d195874e9c0883b2d33a0640b593fb3",
       "changedFiles": [
         "demo/smoke_inert_openings.mjs",
@@ -2423,8 +2423,7 @@
         "at": 1798051727029,
         "entry": 2,
         "eventId": "finish:7e448fbf-b329-4685-86eb-ab7eb2d2635e:finish:2:return:return:1959"
-      },
-      "reason": "s6-expanded-invalid-proof"
+      }
     },
     "1960": {
       "issue": 1960,
@@ -3438,7 +3437,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1959
+  ],
   "active": null,
   "events": {
     "finish:ba86154c-c4cb-435a-aa57-aa083fb9d22f": {
@@ -3667,6 +3668,19 @@
         "track": "show",
         "layer": "product",
         "materialSha": "5058078c24878bd3fcbb601a7b608eb894160270"
+      }
+    },
+    "finish:3544cba3-e217-4ebd-a47d-7e7f75dc29d4": {
+      "digest": "2020688d424cc6313fd01986a57514b74d873ecb9c34a0e6fb4cbb1dded28911",
+      "issue": 1959,
+      "message": {
+        "kind": "queued",
+        "issue": 1959,
+        "at": 1798052743814,
+        "entry": 3,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "e49dc01ff197b06957c2fb66666b26a266b0b885"
       }
     }
   },
