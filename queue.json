@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51768,
+  "revision": 51769,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -4939,38 +4939,6 @@
         "sourceSha": "2bdbb64b851c70e42940f1e106335695945eb261"
       }
     },
-    "1811": {
-      "issue": 1811,
-      "branch": "codex/1811-ledger-1810",
-      "track": "ship",
-      "layer": "infra",
-      "status": "S8-merged",
-      "expectedBase": "d32153f6d7874c5d286abe2a6d2c4bacab103599",
-      "mergedSha": "a72f620b292842b0fca5cfbe02096e6e56a1feaa",
-      "mergedAt": 1797306337533,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "not-required"
-      }
-    },
     "1812": {
       "issue": 1812,
       "branch": "codex/1812-review-deepseek",
@@ -8618,7 +8586,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398"
       }
     },
     "1925": {
@@ -9844,6 +9813,18 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "dev-build:51280984290:1:1924": {
+      "digest": "d0c9096a9986dfdd62183deba279dd80977b270b9ced1d61aae5226fa41c19c5",
+      "issue": 1924,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1924,
+        "at": 1798012883764,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398"
       }
     }
   },
