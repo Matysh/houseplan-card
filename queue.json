@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51900,
+  "revision": 51901,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -317,42 +317,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "a2ab12d74261ff9b337332ff4e872483c668eb86"
-      }
-    },
-    "1313": {
-      "issue": 1313,
-      "branch": "codex/issue-1313-passage-floor-smoke",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "f019def1923379ee8333669eff389f59b92375da",
-      "mergedSha": "0a0df98171f2bfff4ca53317f18ec8a176d5fc7f",
-      "mergedAt": 1793883348516,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "classificationAt": "cdf6c1f3ba19f706b241a4cead87fbb5f6e2818a",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "0a0df98171f2bfff4ca53317f18ec8a176d5fc7f"
       }
     },
     "1314": {
