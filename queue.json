@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52683,
-  "nextTicket": 1222,
+  "revision": 52684,
+  "nextTicket": 1223,
   "nextFence": 1221,
   "tasks": {
     "1210": {
@@ -2513,6 +2513,20 @@
         "entry": 1,
         "eventId": "finish:78ff5fc8-a214-428f-942a-b2f0f20cef50:finish:3:return:return:1959"
       }
+    },
+    "1960": {
+      "issue": 1960,
+      "track": "ship",
+      "layer": "product",
+      "branch": "codex/1960-node-hit-svg-roundoff",
+      "materialSha": "f1d7efd53795293a78b7578be1e6008a118e95a3",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1222,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798051637822,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -3474,7 +3488,8 @@
     }
   },
   "waiting": [
-    1959
+    1959,
+    1960
   ],
   "active": {
     "issue": 1955,
@@ -3801,6 +3816,19 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:3d5f0f82-b0a3-429a-877f-9b9af244fcdd": {
+      "digest": "b9041de2b331ad4a067098ee8786532c03c8a11e6b213c90e4384c1ddc3a7f2d",
+      "issue": 1960,
+      "message": {
+        "kind": "queued",
+        "issue": 1960,
+        "at": 1798051637822,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "f1d7efd53795293a78b7578be1e6008a118e95a3"
       }
     }
   },
