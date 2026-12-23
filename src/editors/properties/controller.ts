@@ -17,7 +17,7 @@ export interface PropertiesError {
 export type PropertiesParse = { ok: true; value: unknown }
   | { ok: false; error: PropertiesError };
 export type PropertiesCommit = { ok: true }
-  | { ok: false; error: PropertiesError };
+  | { ok: false; error: PropertiesError; applied?: readonly string[] };
 
 export const propertiesIdentityKey = (value: PropertiesIdentity | null): string =>
   value ? JSON.stringify([value.spaceId, value.editor, value.kind, value.objectId, value.binding ?? null,
@@ -237,7 +237,15 @@ export class PropertiesFieldController {
       try {
         const result = await this.port.commit(first.identity, changes, current);
         if (!this.owns(first)) return false;
-        if (!result.ok) return reject(result.error);
+        if (!result.ok) {
+          // A separate writer may already have accepted part of this draft.
+          for (const draft of drafts) {
+            if (result.applied?.includes(draft.field) && this.owns(draft)) this.drafts.delete(draft.field);
+          }
+          const remaining = this.draft;
+          if (remaining) return reject(result.error, remaining);
+          this.port.changed(); return false;
+        }
         this.invalidate(); return true;
       } catch {
         return reject({ key: 'save_error' });

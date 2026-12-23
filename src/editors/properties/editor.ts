@@ -72,7 +72,8 @@ const PROPERTIES_MIN_WIDTH = 1024;
 const planCanvasSelection = (kind?: string) => kind === 'contour' || kind === 'partition' || kind === 'opening';
 const bindingOf = (device: DevItem): string => device.marker?.binding ?? (device.bindingKind === 'virtual' ? 'virtual' : `${device.bindingKind}:${device.bindingRef}`);
 const ok: PropertiesCommit = { ok: true };
-const failure = (key: PropertiesString): PropertiesCommit => ({ ok: false, error: { key } });
+const failure = (key: PropertiesString, applied?: readonly string[]): PropertiesCommit =>
+  ({ ok: false, error: { key }, ...(applied?.length ? { applied } : {}) });
 
 /** Card-local selection/drafts. All durable mutations still cross the existing writers. */
 export class PropertiesEditor {
@@ -884,9 +885,14 @@ export class PropertiesEditor {
       const partition = target.kind === 'partition' ? space.partitions?.find(w => w.id === target.value.id) ?? target.value : null;
       const authored = partition ? (['a','b'] as const).filter(key => edited.has(key+'0') || edited.has(key+'1')).map(key => partition[key]) : [];
       const thickness = changes.find(change => change.field === 'cm');
+      const height = changes.find(change => change.field === 'height_cm');
+      const wallHeight = height && (target.kind === 'partition' || target.kind === 'contour') ? {
+        edge: { kind: target.kind === 'partition' ? 'partition' as const : 'wall' as const, id: target.value.id },
+        cm: height.value as number | undefined,
+      } : undefined;
       if (physical && !this.runtime._commitPhysicalGeometry(name, snapshot, authored, false,
-        target.kind === 'partition' && !(edited.size === 1 && edited.has('height_cm')) ? { kind: 'partitions', ids: [target.value.id] }
-          : target.kind === 'contour' && thickness ? { kind: 'thickness', edges: [{ kind: 'wall', id: target.value.id }], cm: thickness.value as number }
+        target.kind === 'partition' && !(edited.size === 1 && edited.has('height_cm')) ? { kind: 'partitions', ids: [target.value.id], height: wallHeight }
+          : target.kind === 'contour' && thickness ? { kind: 'thickness', edges: [{ kind: 'wall', id: target.value.id }], cm: thickness.value as number, height: wallHeight }
             : target.kind === 'opening' ? { kind: 'openings', ids: [target.value.id] }
               : { kind: 'metadata' })) throw new Error('Invalid physical geometry');
       candidate = this.runtime._prepareConfigCandidate(host._serverCfg!);
@@ -942,6 +948,8 @@ export class PropertiesEditor {
     const authority = host._configWriteContext.claim();
     const owned = () => this.allowed && host._configWriteContext.current(authority, planHostOf(host)) && !!this.target(identity);
     const name = this.t('history', { name: device.name });
+    const applied: string[] = [];
+    const visualFailure = (key: PropertiesString): PropertiesCommit => failure(key, applied);
     if (placement.x !== undefined || placement.y !== undefined) {
       const before = devicePlacement(host._layout, device.id), raw = host._livePos(device);
       const position=host._deviceContacts?.position(device.id,raw)??raw;
@@ -949,7 +957,9 @@ export class PropertiesEditor {
       host._devicePositionBusy = true;
       try {
         await host._persistDevicePlacement(device.id, after);
-        if (!owned()) return failure('external_change');
+        // The layout writer accepts the point as a pair, including a no-op draft on either axis.
+        applied.push('x', 'y');
+        if (!owned()) return visualFailure('external_change');
         host._devicePositionHistory.push({ name, before: { deviceId: device.id, spaceId: device.space, placement: before },
           after: { deviceId: device.id, spaceId: device.space, placement: after } });
       } catch { if (owned()) host._previewDevicePlacement(device.id, before); return failure('save_error'); }
@@ -961,25 +971,29 @@ export class PropertiesEditor {
       if (change.field !== 'angle' && change.field !== 'size') return false;
       const value = this.field(identity, change.field)?.value;
       return !samePropertiesValue(change.before, change.field === 'size' && typeof value === 'number' ? value / 100 : value);
-    })) return failure('external_change');
-    const previous: ServerConfig = structuredClone(host._serverCfg!);
-    const candidate: ServerConfig = structuredClone(previous);
-    const source = candidate.markers.find(m => m.id === device.id) ?? { id: device.id, binding: bindingOf(device) };
-    const changed = { ...source, ...visual };
-    candidate.markers = candidate.markers.some(m => m.id === device.id)
-      ? candidate.markers.map(m => m.id === device.id ? changed : m) : [...candidate.markers, changed];
-    const state = (m: Marker): DeviceVisualState => ({ kind: 'visual', deviceId: device.id, spaceId: device.space,
-      binding: bindingOf(device), fields: deviceVisualFields(m, keys) });
-    const before = state(marker ?? source), after = state(changed);
-    const attempt = this.runtime._stageOptimisticConfig(previous, this.runtime._prepareConfigCandidate(candidate));
-    const restoreDeferred = supersedeDeferredWrite(host._saveConfigDebounced);
+    })) return visualFailure('external_change');
+    let rollback: (() => void) | undefined;
     try {
+      const previous: ServerConfig = structuredClone(host._serverCfg!);
+      const candidate: ServerConfig = structuredClone(previous);
+      const source = candidate.markers.find(m => m.id === device.id) ?? { id: device.id, binding: bindingOf(device) };
+      const changed = { ...source, ...visual };
+      candidate.markers = candidate.markers.some(m => m.id === device.id)
+        ? candidate.markers.map(m => m.id === device.id ? changed : m) : [...candidate.markers, changed];
+      const state = (m: Marker): DeviceVisualState => ({ kind: 'visual', deviceId: device.id, spaceId: device.space,
+        binding: bindingOf(device), fields: deviceVisualFields(m, keys) });
+      const before = state(marker ?? source), after = state(changed);
+      const attempt = this.runtime._stageOptimisticConfig(previous, this.runtime._prepareConfigCandidate(candidate));
+      const restoreDeferred = supersedeDeferredWrite(host._saveConfigDebounced);
+      rollback = () => restoreDeferred(host._rollbackOptimistic(attempt));
       await this.runtime._saveConfigNow(attempt, () => owned() && contentFingerprint(host._serverCfg) === attempt.attemptedFingerprint);
-      if (!owned()) return failure('external_change');
+      if (!owned()) return visualFailure('external_change');
       this.refreshDeviceMarkers();
       host._devicePositionHistory.push({ name, before, after }); return ok;
-    } catch (error) { if (owned()) restoreDeferred(host._rollbackOptimistic(attempt));
-      return failure((error as {code?:string})?.code === 'conflict' ? 'external_change' : 'save_error'); }
+    } catch (error) {
+      if (owned()) rollback?.();
+      return visualFailure((error as {code?:string})?.code === 'conflict' ? 'external_change' : 'save_error');
+    }
   }
 
   /** The history cursor is restored on a conflict; unrelated marker keys are not history state. */

@@ -185,7 +185,7 @@ try {
       }
       const result = await call(message);
       return message.type === 'houseplan/config/get'
-        ? { ...result, wall_node_move_api:1, wall_node_delete_api:1, decor_assets_api:1 } : result;
+        ? { ...result, wall_node_move_api:1, wall_node_delete_api:1, decor_assets_api:1, scene_heights_api:1, wall_segment_height_api:1 } : result;
     } };
     await window.__hpTest.setServerConfig(fixture.config);
     await window.__hpTest.setLayout(fixture.layout);
@@ -667,8 +667,57 @@ try {
   if (await propertySelect() !== 'divider') await narrowPick(.48,.68,'divider');
   assert.deepEqual((await readBand()).samples,[false,true,true,false]);
   await escape();
+
+  // Both edits must reach the real writer in the same commit, with one Undo.
+  await page.setViewportSize({width:1550,height:840});
+  await waitForUiKitPaint(page);
+  const wallState = id => page.evaluate(id => {
+    const c=window.__card,s=c._spaceModel();
+    return { wall:[...s.wall_segments,...s.partitions].find(w=>w.id===id),
+      writes:window.__editorWrites.filter(type=>type==='houseplan/config/set').length };
+  },id);
+  for(const [kind,id,cm,height] of [['contour','top',25,135],['partition','divider',28,145]]) {
+    await page.evaluate(()=>window.__hpTest.waitForWrites());
+    await page.evaluate(([kind,id])=>{
+      window.__card._editorRuntime.properties.select(kind,id);
+    },[kind,id]);
+    await settle();
+    const previous=await wallState(id);
+    await card.locator('[data-field="properties-cm"]').fill(String(cm));
+    await card.locator('[data-field="properties-height_cm"]').fill(String(height));
+    assert.deepEqual(await wallState(id),previous,kind+' draft is not written until Save');
+    await card.locator('[data-action="properties-save"]').click();
+    await page.evaluate(()=>window.__hpTest.waitForWrites());
+    await settle();
+    assert.deepEqual(await wallState(id),{wall:{...previous.wall,cm,height_cm:height},writes:previous.writes+1},kind+' writes both fields once');
+    await undoWidth();
+    assert.deepEqual((await wallState(id)).wall,previous.wall,kind+' one Undo restores both fields');
+  }
+  facts.atomicWallProperties = true;
+  await escape();
   assert.equal(await propertySelect(),undefined);
   assert.equal(await card.locator('.hp-prop-wall-band').count(),0);
+  await page.setViewportSize({width:720,height:760});
+  await waitForUiKitPaint(page);
+  await page.evaluate(()=>window.__card._fitAll());
+  await settle();
+  for(const [language,roomScope,openingSide] of [
+    ['de','Für den ganzen Raum ändern','Öffnungsseite'],
+    ['fr','Modifier pour toute la pièce','Côté d’ouverture'],
+  ]) {
+    await page.evaluate(language=>{
+      const c=window.__card;c.setConfig({...c._config,language});
+    },language);
+    await settle();
+    await narrowPick(.53,.08,'top');
+    assert.equal((await scope.locator('..').innerText()).trim(),roomScope);
+    await narrowPick(.37,.08,'door');
+    assert.equal(await compact.locator('[data-action="opening-change-side"] span').innerText(),openingSide);
+  }
+  await page.evaluate(()=>{const c=window.__card;c.setConfig({...c._config,language:'en'});});
+  await settle();
+  await escape();
+  facts.compactActionsLocalized = true;
   await narrowPick(.23,.08,'top');
   await narrowPick(.43,.58,undefined);
   assert.equal(await card.locator('.hp-prop-wall-band').count(),0);

@@ -194,7 +194,8 @@ const ru: Record<Key, string> = {tv_diagonal: 'Диагональ экрана',
 };
 export type PropertiesString = Key;
 const localized: Record<string, Partial<Record<Key,string>>> = {
-  de: { tv_diagonal:'Bildschirmdiagonale', tv_current:'Aktuelle Größe ({value}″)', furniture_plan_color:'Farbe und Deckkraft',
+  de: { hinge:'Türanschlag wechseln', opening_side:'Öffnungsrichtung',
+    tv_diagonal:'Bildschirmdiagonale', tv_current:'Aktuelle Größe ({value}″)', furniture_plan_color:'Farbe und Deckkraft',
   furniture_plan: 'Plandarstellung', furniture_outline_width: 'Linienstärke',
   furniture_outline_hint: 'Konturen erscheinen im PDF und bei Möbeln ohne Katalogbild.',
     duplicate:'Duplizieren', bring_front:'In den Vordergrund', send_back:'In den Hintergrund',
@@ -207,7 +208,8 @@ const localized: Record<string, Partial<Record<Key,string>>> = {
     wall_dimensions_hint:'Länge entlang der Achse. Die Maße beider Wandseiten werden im Plan angezeigt.',
     wall_dimensions_axis_hint:'Länge entlang der Achse. Die Maße beider Wandseiten werden im Plan angezeigt. Für einige Abschnitte wird die Achsenlänge angezeigt.',
     contour_context: 'A und B sind die Endpunkte der ausgewählten Wand. Verschieben Sie ihre Knoten im Plan: Verbundene Nachbarwände werden mitbewegt.', into_room: 'In den Raum „{name}“', outside: 'Nach außen' },
-  fr: { tv_diagonal:'Diagonale de l’écran', tv_current:'Taille actuelle ({value}″)', furniture_plan_color:'Couleur et opacité',
+  fr: { hinge:'Inverser les charnières', opening_side:'Sens d’ouverture',
+    tv_diagonal:'Diagonale de l’écran', tv_current:'Taille actuelle ({value}″)', furniture_plan_color:'Couleur et opacité',
   furniture_plan: 'Vue en plan', furniture_outline_width: 'Épaisseur du trait',
   furniture_outline_hint: 'Le contour apparaît dans les PDF et sur les meubles sans image du catalogue.',
     duplicate:'Dupliquer', bring_front:'Au premier plan', send_back:'À l’arrière-plan',

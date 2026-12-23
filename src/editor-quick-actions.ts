@@ -14,7 +14,7 @@ function wallThickness(rt: HouseplanEditorRuntime, kind: 'contour' | 'partition'
   if (!space || !wall) return nothing;
   const rooms = kind === 'contour' ? space.rooms.filter(room => room.wall_ids?.includes(id)) : [];
   const initial = cmToField(wall.cm, h._imperial);
-  const scopeLabel = rt.interaction.text('Change for the entire room', 'Изменить для всей комнаты');
+  const scopeLabel = h._t('editor.quick_wall_entire_room');
   const save = h._t('btn.save');
   const apply = (event: SubmitEvent) => {
     event.preventDefault();
@@ -72,18 +72,18 @@ const icons: Record<string, string> = {
 
 /** Same commands and policy as the menus, presented within the existing editor tray. */
 export function compactSelection(rt: HouseplanEditorRuntime): EditorSecondaryModel | null {
-  const h = rt.host, p = rt.properties, t = rt.interaction.text.bind(rt.interaction);
+  const h = rt.host, p = rt.properties;
   if (p.wide || p.panelOpen || !h._canEdit || h._kiosk || h._ledEditor?.tool) return null;
   const contextId = h._editorSecondaryContextId;
   const identity = p.identity, led = h._ledEditor;
   const short: Record<string, string> = {
-    settings: t('Settings', 'Настройки'), 'room-settings': t('Settings', 'Настройки'),
-    hinges: t('Swap hinges', 'Переставить петли'), side: t('Opening side', 'Сторона открывания'),
-    resize: t('Resize', 'Размер'), split: t('Split', 'Разделить'), merge: t('Merge', 'Объединить'),
-    'label-size': t('Label size', 'Размер подписи'), 'reset-label': t('Reset', 'Сбросить'),
-    bind: t('Link', 'Привязка'), unbind: t('Unlink', 'Отвязать'), icon: t('Show icon', 'Вернуть значок'),
-    distance: t('Set distance', 'Задать расстояние'), reset: t('Reset', 'Сбросить'),
-    visibility: t('Hide', 'Скрыть'), copy: p.t('duplicate'), delete: h._t('btn.delete'),
+    settings: h._t('editor.quick_settings'), 'room-settings': h._t('editor.quick_settings'),
+    hinges: p.t('hinge'), side: h._t('editor.quick_opening_side'),
+    resize: h._t('editor.quick_resize'), split: h._t('markup.split'), merge: h._t('markup.merge'),
+    'label-size': h._t('editor.quick_label_size'), 'reset-label': h._t('btn.reset'),
+    bind: h._t('editor.quick_link'), unbind: h._t('editor.quick_unlink'), icon: h._t('editor.quick_show_icon'),
+    distance: h._t('decor.set_distance'), reset: h._t('btn.reset'),
+    visibility: h._t('marker.hide'), copy: p.t('duplicate'), delete: h._t('btn.delete'),
   };
   function bar(kind: string, label: string, items: EditorMenuItem[]): EditorSecondaryModel | null {
     if (!items.length) return null;
@@ -121,8 +121,8 @@ export function compactSelection(rt: HouseplanEditorRuntime): EditorSecondaryMod
   const device = h._mode === 'devices' && identity?.kind === 'device' && h._selId
     ? h._devices.find(d => d.id === h._selId && d.space === h._space && !d.marker?.removed) : undefined;
   if (h._mode === 'decor') {
-    if (identity?.kind === 'decor-group') return bar('group', t('Selection', 'Выделение'), [
-      properties(identity.objectId), action('clear', t('Clear selection', 'Снять выделение'), () => p.selectDecorIds([])),
+    if (identity?.kind === 'decor-group') return bar('group', h._t('editor.quick_selection'), [
+      properties(identity.objectId), action('clear', h._t('device_inbox.clear_selection'), () => p.selectDecorIds([])),
     ]);
     const g = rt.backdropGesture;
     if (identity?.kind === 'backdrop' && h._decorTool === 'backdrop' && g.rect && !g.calibration) {
@@ -141,11 +141,11 @@ export function compactSelection(rt: HouseplanEditorRuntime): EditorSecondaryMod
     return bar('led', strip.name, led.contextActions(id));
   }
   if (device) {
-    if (device.hidden) short.visibility = t('Show', 'Показать');
-    short.delete = t('Remove', 'Убрать с плана');
+    if (device.hidden) short.visibility = h._t('marker.show');
+    short.delete = h._t('editor.quick_remove');
     const items = rt.deviceCopy.contextItems(device, undefined, true);
     return bar('device', device.name, items.map(item => item.key === 'delete'
-      ? { ...item, label: t('Remove device from plan', 'Убрать устройство с плана') } : item));
+      ? { ...item, label: h._t('editor.quick_remove_device') } : item));
   }
   if (h._mode !== 'plan') return null;
   const id = identity?.objectId;
@@ -153,7 +153,7 @@ export function compactSelection(rt: HouseplanEditorRuntime): EditorSecondaryMod
     const roomId = h._resize.selectedRoomId;
     return bar('room-resize', h._t('markup.resize'), [
       rt.roomMenu.actions(roomId)[0],
-      action('finish', t('Finish', 'Готово'), () => rt._activateMarkupTool('select')),
+      action('finish', h._t('editor.quick_finish'), () => rt._activateMarkupTool('select')),
     ]);
   }
   if (h._tool !== 'select') return null;
@@ -162,7 +162,7 @@ export function compactSelection(rt: HouseplanEditorRuntime): EditorSecondaryMod
     action('properties', h._t('btn.properties'), () => roof.openCompact()), remove(() => roof.remove()),
   ]);
   if (id && identity?.kind === 'opening') return bar('opening', p.t('opening_settings'), rt.openingMenu.actions(id));
-  if (id && identity?.kind === 'contour') return bar('contour', t('Contour wall', 'Стена контура'), [
+  if (id && identity?.kind === 'contour') return bar('contour', h._t('editor.quick_contour_wall'), [
     properties(id),
   ]);
   const sel = h._physicalSel;

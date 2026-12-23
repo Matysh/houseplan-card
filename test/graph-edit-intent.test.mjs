@@ -8,6 +8,42 @@ const copy=structuredClone;
 const rectangle=(id,x0=0,x1=1)=>({id,name:id,poly:[[x0,0],[x1,0],[x1,1],[x0,1]],custom:{keep:id}});
 const migrate=space=>G.migrateGraphSpace(space).space;
 const base=()=>migrate({id:'floor',rooms:[rectangle('a')],extra:{keep:1}});
+
+test('#1924 contour thickness and explicit height affect only the selected carrier',()=>{
+  const before=base(),snapshot=copy(before),draft=copy(before);
+  const [selected,...other]=draft.wall_segments,edge={kind:'wall',id:selected.id};
+  Object.assign(selected,{cm:23,height_cm:140});
+  const after=commitGraphEdit(before,draft,{kind:'thickness',edges:[edge],cm:23,height:{edge,cm:140}});
+  assert.deepEqual(after.wall_segments.find(w=>w.id===edge.id),selected);
+  assert.deepEqual(after.wall_segments.filter(w=>w.id!==edge.id),other);
+  assert.deepEqual(before,snapshot);
+});
+
+test('#1924 geometry and clearing height use one partition intent without loosening the props guard',()=>{
+  const before=migrate({id:'floor',rooms:[],partitions:[
+    {id:'p',a:[.1,.2],b:[.4,.2],cm:15,height_cm:145,custom:{keep:true}},
+  ]}),snapshot=copy(before),draft=copy(before);
+  const selected=draft.partitions[0],edge={kind:'partition',id:selected.id};
+  Object.assign(selected,{a:[.125,.2],cm:31});delete selected.height_cm;
+  const intent={kind:'partitions',ids:[edge.id],height:{edge,cm:undefined}};
+  const after=commitGraphEdit(before,draft,intent);
+  assert.deepEqual(after.partitions,[selected]);
+  selected.custom.keep=false;
+  assert.throws(()=>commitGraphEdit(before,draft,intent),/partition-props-intent/);
+  assert.deepEqual(before,snapshot);
+});
+
+test('#1924 height is present before seam compaction and does not spread to a neighbour',()=>{
+  const before=migrate({id:'floor',rooms:[],partitions:[
+    {id:'p',a:[.1,.2],b:[.4,.2],cm:15},
+    {id:'other',a:[.4,.2],b:[.7,.2],cm:31},
+  ]}),draft=copy(before);
+  const selected=draft.partitions.find(p=>p.id==='p'),edge={kind:'partition',id:selected.id};
+  Object.assign(selected,{cm:31,height_cm:145});
+  const after=commitGraphEdit(before,draft,{kind:'partitions',ids:[edge.id],height:{edge,cm:145}});
+  assert.deepEqual(after.partitions,draft.partitions);
+});
+
 test('saving the hinge hand and swing side preserves the directed axis of an existing door',()=>{
   const before=base(),wall=before.wall_segments.find(w=>w.a[0]===1 && w.b[0]===1);
   const opening={id:'door',type:'door',angle:90,x:1,y:.5,length:.12,host:{kind:'wall',id:wall.id,t:.5,tq:['1','2']}};

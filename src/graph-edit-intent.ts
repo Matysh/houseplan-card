@@ -12,14 +12,15 @@ import { contentFingerprint } from './visual-continuity';
 import { assertFiniteColumnInputs } from './column-input';
 import { graphSeamCrossedByOpening } from './graph-seam-opening';
 import type { GraphWallRecordProof } from './wall-record-preservation';
+type WallHeightEdit = { edge: GraphEdgeRef; cm: number | undefined };
 export type GraphEditIntent =
   | { kind: 'metadata' }
   | { kind: 'openings'; ids: readonly string[] }
   | { kind: 'partitions'; ids: readonly string[];
-      endpointRefs?: Record<string, readonly [TargetPointRef?, TargetPointRef?]> }
+      endpointRefs?: Record<string, readonly [TargetPointRef?, TargetPointRef?]>; height?: WallHeightEdit }
   | { kind: 'segments'; edges: readonly GraphEdgeRef[]; endpointRefs?: Record<string, readonly [TargetPointRef?, TargetPointRef?]> }
   | { kind: 'resize'; rooms: readonly string[]; shared?: boolean }
-  | { kind: 'thickness'; edges?: readonly GraphEdgeRef[]; rooms?: readonly string[]; cm: number;
+  | { kind: 'thickness'; edges?: readonly GraphEdgeRef[]; rooms?: readonly string[]; cm: number; height?: WallHeightEdit;
       selection?: { room: string; a: readonly number[]; b: readonly number[] } }
   | { kind: 'faces'; rooms: readonly string[]; removeRooms?: readonly string[];
       consumedPartitionIds?: readonly string[]; sourceEdges?: readonly GraphEdgeRef[] }
@@ -1209,6 +1210,25 @@ function commitGraphEditStep<T extends Record<string,any>>(beforeNormalizedSpace
 }
 export function commitGraphEditResult<T extends object>(beforeNormalizedSpace:T,draftSpace:T,intent:GraphEditIntent,
   sourceBefore?:object):GraphEditResult<T>{
+  if((intent.kind==='partitions'||intent.kind==='thickness')&&intent.height){
+    // Apply just the named height to the in-memory baseline before structural
+    // commands split or compact edges. Keep the opaque-props guard for every
+    // other field, and publish nothing until both parts pass preflight.
+    const height=intent.height, selected=height.edge;
+    const graph=clone((beforeNormalizedSpace as {plan_graph:PlanGraph}).plan_graph);
+    const ranges=(sourceBefore as {graphMapping?:GraphMapping}|undefined)?.graphMapping?.edges[edgeKey(selected)];
+    const refs=ranges?.length?ranges.map(range=>range.ref):[selected];
+    const index=graphIndex(graph);
+    for(const target of refs){
+      const edge=index.edges.get(edgeKey(target));
+      if(!edge||edge.kind!==selected.kind)failure('height-target',selected.id);
+      const props={...edge.props};
+      if(height.cm===undefined)delete props.height_cm;else props.height_cm=height.cm;
+      if(Object.keys(props).length)edge.props=props;else delete edge.props;
+    }
+    return commitGraphEditStep({...beforeNormalizedSpace,plan_graph:graph},draftSpace,
+      intent.kind==='thickness'?{...intent,edges:refs}:intent,sourceBefore);
+  }
   return commitGraphEditStep(beforeNormalizedSpace,draftSpace,intent,sourceBefore);
 }
 export function commitGraphEdit<T extends Record<string,any>>(beforeNormalizedSpace:T,draftSpace:T,intent:GraphEditIntent,

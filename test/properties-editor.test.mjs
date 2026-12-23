@@ -207,6 +207,37 @@ test('#931 point writer preserves the untouched legacy coordinate, scale and flo
   assert.equal(h.host._devicePositionHistory.size,1);assert.equal(h.state.writes.length,0);
 });
 
+for (const stage of ['prepare', 'write']) for (const first of ['x', 'angle']) {
+  test(`#1924 mixed device draft retries only the rejected visual write (${stage}, ${first} first)`, async () => {
+    const h = harness('device');
+    let layoutWrites = 0;
+    const persist = h.host._persistDevicePlacement;
+    h.host._persistDevicePlacement = async (...args) => { layoutWrites++; await persist(...args); };
+    if (stage === 'prepare') h.state.prepareError = true;
+    else h.state.saveError = Error('visual writer refused');
+    const fields = h.editor.fields;
+    for (const key of [first, first === 'x' ? 'angle' : 'x', 'y']) {
+      assert.equal(fields.edit(key, { x: '120', angle: '35', y: '54' }[key]), true);
+    }
+    assert.equal(await fields.finish(), false);
+    assert.equal(layoutWrites, 1);
+    assert.equal(h.host._layout.light.x, .5);
+    assert.equal(h.host._layout.light.y, .225);
+    assert.equal(h.host._markers[0].angle, 0);
+    assert.equal(h.host._devicePositionHistory.size, 1);
+    assert.equal(fields.get('x'), undefined);
+    assert.equal(fields.get('y'), undefined);
+    assert.equal(fields.draft.field, 'angle');
+    assert.equal(fields.draft.raw, '35');
+    assert.equal(fields.draft.error.key, 'save_error');
+    h.state.prepareError = false; h.state.saveError = null;
+    assert.equal(await fields.finish(), true);
+    assert.equal(layoutWrites, 1);
+    assert.equal(h.host._markers[0].angle, 35);
+    assert.equal(h.host._devicePositionHistory.size, 2);
+  });
+}
+
 test('#1854 marker input round-trips the exact physical position for every movement step', async () => {
   for (const step of [10, .1, .5, 2.54]) {
     const h = harness('device');
