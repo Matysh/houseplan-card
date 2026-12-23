@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52271,
+  "revision": 52272,
   "nextTicket": 1200,
   "nextFence": 1199,
   "tasks": {
@@ -2515,13 +2515,23 @@
       "ownerDecision": null,
       "ticket": 1198,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798029446597,
       "reviewEntry": 1,
       "patchId": "dae04c17824f0a8559b00fe74f3017a89f2a2a44",
       "changedFiles": [
         "demo/golden/decor-multiselect.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261223T130004856-74246545",
+        "name": "Тесты для задачи #1944 (перед ревью)",
+        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T130004856-74246545/report.json",
+        "materialSha": "abdd35e2ce4ee399e9a8ff3db8cd46eec4b29a64",
+        "status": "passed",
+        "finishedAt": "2026-12-23T13:01:21.897Z",
+        "execution": "wsl",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -3479,9 +3489,9 @@
     "fence": 1198,
     "materialSha": "abdd35e2ce4ee399e9a8ff3db8cd46eec4b29a64",
     "expectedBase": "052a7e90816c2a018d51a1053b12513f8972dbd7",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798030791409,
-    "expiresAt": 1798031180332,
+    "expiresAt": 1798034483938,
     "patchId": "dae04c17824f0a8559b00fe74f3017a89f2a2a44"
   },
   "events": {
@@ -3701,6 +3711,35 @@
         "materialSha": "0103e6ddb8947087f22d2c5adb7d3f1778c245b6",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:5dd4be9c-7793-4e93-832a-99d6f87ce458:finish:3:s6-complete": {
+      "digest": "6629fbf51451056428169186555bf237c73d8521437b3ca703004bad095e22fd",
+      "issue": 1944,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1944,
+        "at": 1798030883938,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "abdd35e2ce4ee399e9a8ff3db8cd46eec4b29a64",
+        "phase": "review",
+        "evidence": {
+          "id": "20261223T130004856-74246545",
+          "name": "Тесты для задачи #1944 (перед ревью)",
+          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T130004856-74246545/report.json",
+          "materialSha": "abdd35e2ce4ee399e9a8ff3db8cd46eec4b29a64",
+          "status": "passed",
+          "finishedAt": "2026-12-23T13:01:21.897Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "После замены шагов оба кадра сняты адресным golden verify на опубликованном исходнике (реплика изолирована). Сравнение с PNG показывает 228 534 изменившихся пикселя в светлом кадре и 209 719 в тёмном; это больше допуска и не выдаётся за PASS. Семантические проверки прошли, оригинальные PNG и допуски не менялись.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
