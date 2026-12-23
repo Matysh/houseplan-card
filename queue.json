@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52699,
+  "revision": 52700,
   "nextTicket": 1223,
   "nextFence": 1223,
   "tasks": {
@@ -3661,7 +3661,8 @@
         "track": "ship",
         "layer": "product",
         "materialSha": "f1d7efd53795293a78b7578be1e6008a118e95a3",
-        "phase": "sync"
+        "phase": "sync",
+        "delivered": true
       }
     },
     "finish:3d5f0f82-b0a3-429a-877f-9b9af244fcdd:finish:2:return:return:1960": {
