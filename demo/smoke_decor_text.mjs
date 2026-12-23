@@ -238,6 +238,7 @@ const res = await page.evaluate(async () => {
   out.newTextSizeFieldDefaultsTo30Cm = newTextSizeField()?.value === '30';
   out.newTextStores30Cm = await saveNewText('Default size') === 30;
   c._decorTool = 'text';
+  c._decorSel = null;
   await c.updateComplete;
 
   // по НЕтекстовой фигуре — тоже новая надпись: она осталась инертной
