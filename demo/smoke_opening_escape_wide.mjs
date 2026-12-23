@@ -1,15 +1,21 @@
 /** #1278: visible Properties must not consume an active opening's Escape. */
 import assert from 'node:assert/strict';
 import { launch, finish } from './serve.mjs';
-import { currentGraphFixture } from './helpers/graph-fixture.mjs';
+import { currentGraphFixture, editGraphFixture } from './helpers/graph-fixture.mjs';
+import { hostedRoomOpening } from './helpers/hosted-opening.mjs';
 import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 import { fitVisibleView } from './helpers/view-controls.mjs';
 import { currentCoordinateFixture } from './golden/coordinate-fixture.mjs';
 
 const {config,coordinateScales}=await currentCoordinateFixture({config:currentGraphFixture({ spaces: [{ id: 'f1', title: 'Opening Escape',
-  rooms: [{ id: 'room', name: 'Room', poly: [[.1,.1],[.9,.1],[.9,.8],[.1,.8]], wall_thickness_cm: 15 }],
+  rooms: [{ id: 'room', name: 'Room', poly: [[.1,.1],[.9,.1],[.9,.8],[.1,.8]] }],
   openings: [{ id: 'opening', type: 'window', x: .3, y: .1, angle: 0, length: .1 }],
 }], markers: [], settings: { filter_seeded: true } })});
+editGraphFixture(config, 'f1', { kind: 'thickness', rooms: ['room'], cm: 15 },
+  draft => { for (const wall of draft.wall_segments) wall.cm = 15; });
+editGraphFixture(config, 'f1', { kind: 'openings', ids: ['opening'] }, draft => {
+  draft.openings = [hostedRoomOpening(draft, draft.openings[0])];
+});
 const sourceScale=coordinateScales.f1;
 const { page, browser } = await launch({ width: 2000, height: 1000 });
 try {

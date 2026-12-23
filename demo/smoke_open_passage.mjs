@@ -3,9 +3,18 @@
 // this browser scenario proves the assembled user flow and rendered geometry.
 import { launch, checkAll, finish } from './serve.mjs';
 import { createRequire } from 'node:module';
+import { currentGraphFixture, editGraphFixture } from './helpers/graph-fixture.mjs';
+import { hostedRoomOpening } from './helpers/hosted-opening.mjs';
 const { PNG } = createRequire(import.meta.url)('playwright-core/lib/utilsBundle');
 
 const { page, browser } = await launch();
+await page.exposeFunction('__hpCurrentPassageFixture', (seed, spaceId) => {
+  const config = currentGraphFixture(seed);
+  editGraphFixture(config, spaceId, { kind: 'openings', ids: ['passage-main'] }, draft => {
+    draft.openings = [hostedRoomOpening(draft, draft.openings[0])];
+  });
+  return config;
+});
 const out = await page.evaluate(async () => {
   const c = window.__card;
   const scale = 5, point = xy => xy.map(n => n * scale);
@@ -36,9 +45,11 @@ const out = await page.evaluate(async () => {
     angle = Math.round(angle * 1800) / 1800;
     return `${q((a[0] + b[0]) / 2).toFixed(6)},${q((a[1] + b[1]) / 2).toFixed(6)}@${angle.toFixed(4)}`;
   };
-  const sp = c._serverCfg.spaces.find((space) => space.id === c._space);
+  const seed = structuredClone(c._serverCfg);
+  let sp = seed.spaces.find((space) => space.id === c._space);
   sp.rooms = [
-    { id: 'passage-left', name: 'Left', area: 'living',
+    // Keep the installed demo ceiling light bound after the config push.
+    { id: 'passage-left', name: 'Left', area: 'living_room',
       poly: [[0.1, 0.2], [0.5, 0.2], [0.5, 0.7], [0.1, 0.7]],
       settings: { fill_mode: 'none' } },
     { id: 'passage-right', name: 'Right', area: 'kitchen',
@@ -55,9 +66,11 @@ const out = await page.evaluate(async () => {
   }];
   sp.settings = { ...(sp.settings || {}), show_borders: true, hide_openings: false,
     fill_mode: 'glow', glow_enabled: true };
-  c._serverCfg.settings = {
-    ...(c._serverCfg.settings || {}), glow_radius_cm: 800,
+  seed.settings = {
+    ...(seed.settings || {}), glow_radius_cm: 800,
   };
+  await window.__hpTest.setServerConfig(await window.__hpCurrentPassageFixture(seed, sp.id));
+  sp = c._serverCfg.spaces.find((space) => space.id === c._space);
   const light = c._devices.find((device) => device.space === c._space
     && device.entities.some((entity) => entity.startsWith('light.') && c.hass.states[entity]?.state === 'on'));
   if (light) c._layout = { ...c._layout, [light.id]: { s: c._space, x: 1.5, y: 2.25 } };

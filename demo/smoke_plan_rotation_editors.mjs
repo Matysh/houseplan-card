@@ -2,6 +2,8 @@
 // #1829: inspect the painted wall geometry while the native mouse is held.
 import assert from 'node:assert/strict';
 import { launch, check, finish, requirePinnedBrowser } from './serve.mjs';
+import { editGraphFixture } from './helpers/graph-fixture.mjs';
+import { hostedRoomOpening } from './helpers/hosted-opening.mjs';
 import { createFixtureStore } from './srv/fixture-state.js';
 import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
 import { applyNodeMove, prepareNodeMove, structuralWallNodes } from '../test-build/wall-node-move.js';
@@ -15,6 +17,13 @@ const initial = commitWallSegmentModel({ spaces: [{ id: 'rotate-editor', title: 
   plan_url: '/local/1829-background.svg', zero_wall_style: 'dashed', decor: [] }],
   markers: [{ id: 'moving', binding: 'virtual', space: 'rotate-editor', name: 'Moving', icon: 'mdi:home' }],
   settings: { filter_seeded: true, known_devices: [], new_device_ids: [] } }).config;
+const carrier = initial.spaces[0].wall_segments.find(wall => wall.a[1] === .05 && wall.b[1] === .05);
+assert.ok(carrier, 'the rotation fixture needs the top contour as the window carrier');
+editGraphFixture(initial, 'rotate-editor', { kind: 'thickness', edges: [{ kind: 'wall', id: carrier.id }], cm: 15 },
+  draft => { draft.wall_segments.find(wall => wall.id === carrier.id).cm = 15; });
+editGraphFixture(initial, 'rotate-editor', { kind: 'openings', ids: ['window'] }, draft => {
+  draft.openings = [hostedRoomOpening(draft, draft.openings[0])];
+});
 let store, nodeWrites;
 const { page, browser } = await launch({ width: 1200, height: 1050 });
 const card = page.locator('houseplan-card');

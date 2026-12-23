@@ -1,20 +1,29 @@
 import { launch, checkAll, finish } from './serve.mjs';
-import { currentGraphFixture } from './helpers/graph-fixture.mjs';
+import { currentGraphFixture, editGraphFixture } from './helpers/graph-fixture.mjs';
+import { hostedRoomOpening } from './helpers/hosted-opening.mjs';
 import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 import { openingHitPoint } from './helpers/opening-hit.mjs';
 import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 
-const fixture = (locked = false) => projectViewPlanPair(currentGraphFixture({
-  spaces: [{
-    id: 'f1', title: 'Inert door', cell_cm: 5, settings: { show_borders: true },
-    rooms: [{ id: 'r1', poly: [[.1, .1], [.9, .1], [.9, .85], [.1, .85]], wall_thickness_cm: 15 }],
-    openings: [{
-      id: 'op1', type: 'door', x: .55, y: .1, angle: 0, length: 90 / 1200,
-      ...(locked ? { lock: 'lock.front_door' } : {}),
+const fixture = (locked = false) => {
+  const { config } = projectViewPlanPair(currentGraphFixture({
+    spaces: [{
+      id: 'f1', title: 'Inert door', cell_cm: 5, settings: { show_borders: true },
+      rooms: [{ id: 'r1', poly: [[.1, .1], [.9, .1], [.9, .85], [.1, .85]] }],
     }],
-  }],
-  markers: [], settings: { filter_seeded: true },
-}), {}).config;
+    markers: [], settings: { filter_seeded: true },
+  }), {});
+  // A View door must be attached to a physical carrier, not a plan-only orphan.
+  editGraphFixture(config, 'f1', { kind: 'thickness', rooms: ['r1'], cm: 15 },
+    draft => { for (const wall of draft.wall_segments) wall.cm = 15; });
+  editGraphFixture(config, 'f1', { kind: 'openings', ids: ['op1'] }, draft => {
+    draft.openings = [hostedRoomOpening(draft, {
+      id: 'op1', type: 'door', x: 2.75, y: .5, angle: 0, length: 90 / 240,
+      ...(locked ? { lock: 'lock.front_door' } : {}),
+    })];
+  });
+  return config;
+};
 const { page, browser } = await launch({ width: 1500, height: 860 });
 await prepareDesktopControls(page);
 const res = await page.evaluate(async ({ unlocked, locked }) => {
