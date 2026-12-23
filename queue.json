@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52005,
+  "revision": 52006,
   "nextTicket": 1186,
   "nextFence": 1185,
   "tasks": {
@@ -3470,6 +3470,10 @@
       "digest": "734e9e673415a14be3866958fa7f3dcfed3992dffbfdfc3e85768bee396e1786",
       "issue": 1933
     },
+    "github:51316412111:1:completions:message:7b86fd73201c7f460211329eb47fa0d9adfda833fe7ffbe4fbbffe8f789662bd": {
+      "digest": "996263636650e0221b5b3de5063746a7f01a05e36b079133b5838add51a3d39a",
+      "issue": 1933
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3569,7 +3573,8 @@
         "reviewChanges": "Адресные локальные прогоны — OK, exit 0: `node demo/smoke_plan_host.mjs` (включая plan-only) и `node demo/smoke_opening_sections_1669.mjs` (включая смешанные ширины, HID/touch, повторную загрузку и v1 gate). В diff только нажатия явной команды Save и существующие проверки.",
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
-        "transitionConfirmed": true
+        "transitionConfirmed": true,
+        "delivered": true
       }
     }
   },
