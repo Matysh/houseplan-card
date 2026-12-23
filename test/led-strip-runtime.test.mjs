@@ -26,6 +26,15 @@ test('ТЗ §13.1: only an active, bound strip with geometry is represented', ()
   assert.equal(ledStripsByMarker(null).size, 0);
 });
 
+test('an active unbound shape loads only the View renderer, without a marker', () => {
+  const shape = { id: 'a', points: [[0, 0], [1, 0]], marker: null };
+  assert.equal(ledVisible(space([shape]), [], false), true);
+  assert.equal(ledVisible(space([shape]), [], false, [], false), false);
+  assert.equal(ledVisible(space([{ ...shape, marker: 'missing' }]), [], false), false);
+  assert.equal(ledVisible(space([{ ...shape, active: false }]), [], false), false);
+  assert.equal(ledVisible(space([{ ...shape, points: [[0, 0]] }]), [], false), false);
+});
+
 test('AC2: the gate anchor equals the geometry anchor (half length) in render units', () => {
   const cases = [
     [[0, 0], [10, 0], [10, 10]], [[0, 0], [4, 0]], [[0, 0], [9, 0], [9, 1]],
@@ -444,7 +453,7 @@ test('AC17: the field cache is bounded, per space, and counts geometry rebuilds'
   assert.equal(cache.size, 0, 'another space frees the previous one');
 });
 
-test('#784/AC9: the frame gives every strip the 30 cm default, not the shared radius; unbound strips have no view', () => {
+test('#784/AC9: bound strips have the 30 cm default, unbound strips only paint', () => {
   const lamp = { id: 'm1', name: 'Lamp', primary: 'light.led', entities: ['light.led'], space: 's', marker: { id: 'm1', binding: 'device:m1' } };
   const frame = ledFrame({
     space: { id: 's', vb: [0, 0, 1000, 1000], rooms: [], led_strips: [
@@ -456,7 +465,9 @@ test('#784/AC9: the frame gives every strip the 30 cm default, not the shared ra
     defaultColor: '#ffd27b', paletteAlpha: 0.7, iconPct: 3.4,
     scene: null, polygons: [], glowFor: () => true, inRoom: () => false, showHidden: false,
   });
-  assert.equal(frame.views.length, 1, 'the unbound strip is not a View strip');
+  assert.equal(frame.views.length, 1, 'only a bound strip has a device or light source');
+  assert.deepEqual(frame.stripes.map(s => [s.strip.id, s.device?.id, s.state]), [['a','m1','on'],['b',undefined,'off']]);
+  assert.equal(frame.stripes[1].appearance, null);
   assert.equal(frame.views[0].appearance.intensity, .7, 'one palette factor before SVG gamma');
   assert.ok(Math.abs(frame.views[0].radius - renderLengthFromCm(30)) < 1e-9, `radius ${frame.views[0].radius}`);
 });
@@ -465,8 +476,7 @@ test('#791: the frame skips missing runtime owners without dropping a valid neig
   const lamp = device({ entities: ['light.led'], marker: { id: 'm1', binding: 'device:m1' } });
   const points = [[0.1, 0.1], [0.4, 0.1]];
   const strips = [
-    // A non-null reference reaches the runtime-owner guard; marker:null alone
-    // is rejected earlier and never exercised the escaped nightly mutant.
+    // A stale marker is not a saved unbound shape.
     { id: 'missing-owner', points, marker: 'absent-from-runtime' },
     { id: 'unbound', points, marker: null },
     { id: 'other-space', points, marker: 'm2' },
@@ -483,7 +493,8 @@ test('#791: the frame skips missing runtime owners without dropping a valid neig
     scene: null, polygons: [], glowFor: () => true, inRoom: () => true, showHidden: false,
   });
   assert.deepEqual(frame.views.map(view => [view.strip.id, view.device.id]), [['valid', 'm1']],
-    'only the same-space bound strip may reach stripe, light and hit rendering');
+    'only the same-space bound strip may reach light and hit rendering');
+  assert.deepEqual(frame.stripes.map(s => s.strip.id), ['unbound', 'valid']);
   assert.equal(frame.views[0].state, 'on');
   assert.equal(frame.views[0].glow, true);
   assert.equal(frame.views[0].appearance?.c, '#80d5ff', 'the valid neighbour retains its live light');

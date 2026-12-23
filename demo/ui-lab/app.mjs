@@ -36,7 +36,8 @@ try {
   // #1826: simplified furniture is not a loaded catalog; say why and how to recover.
   if (provenance.furnitureCatalog?.state !== 'ready') notify(`Каталог мебели не подключён: ${provenance.furnitureCatalog?.message ?? 'нет сведений'}`);
   const tools = document.querySelector('#lab-tools');
-  document.querySelector('#lab-launcher').onclick = () => { tools.hidden = !tools.hidden; };
+  const launcher = document.querySelector('#lab-launcher');
+  launcher.onclick = () => { tools.hidden = !tools.hidden; };
   document.querySelector('#lab-close').onclick = () => { tools.hidden = true; };
   document.addEventListener('keydown', event => {
     if (event.ctrlKey && event.shiftKey && event.code === 'KeyL') { event.preventDefault(); tools.hidden = !tools.hidden; }
@@ -128,6 +129,10 @@ try {
   const overrides = new Map(), roots = new Map();
   const enabled = document.querySelector('#lab-styles');
   const apply = () => {
+    // Keep the lab shortcut out of the product's floating touch controls.
+    const side = card.shadowRoot?.querySelector('.hp-properties[data-compact]')?.dataset.compact;
+    const dock = side || (card.shadowRoot?.querySelector('.decor-quick, .editor-quick') ? 'tools' : '');
+    if (launcher.dataset.dock !== dock) launcher.dataset.dock = dock;
     for (const [root, entry] of roots) {
       if (!tags.includes(entry.name)) continue;
       if (!entry.style || !root.contains(entry.style)) {

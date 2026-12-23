@@ -230,8 +230,9 @@ export class BackdropFrameGestureRuntime {
     if (d?.moved) { this.port.record('history.backdrop_transform', d.before); this.port.save(); }
     this.port.publish('end');
   }
-  public renderFrame(view: { x: number; y: number; w: number; h: number }): TemplateResult | typeof nothing {
-    const world = this.rect;
+  public renderFrame(view: { x: number; y: number; w: number; h: number },
+    preview?: (Rect & { angle?: number }) | null): TemplateResult | typeof nothing {
+    const world = preview ?? this.rect;
     if (!this.frameActive || !world) return nothing;
     const c = this.calibration;
     if (c) {

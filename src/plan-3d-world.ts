@@ -81,7 +81,7 @@ export interface Plan3dLedRibbon {
   anchors?: number[][];
   height?: number;
   id: string;
-  owner: string;
+  owner?: string;
   path: { points: readonly PlanPoint[]; closed: boolean };
   width: number;
   depth: number;
@@ -1168,7 +1168,7 @@ export class Plan3dWorld {
         const body = new Mesh(ledTube(ribbon, top), new MeshBasicMaterial({
           vertexColors: true, toneMapped: false,
         }));
-        body.userData.plan3dPick = { id: owner };
+        body.userData.plan3dPick = owner ? { id: owner } : { occludes: false };
         this.ribbons.add(body);
         this.ribbonMeshes.set(id, paint = { geometry: key, body });
       }

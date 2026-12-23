@@ -3,11 +3,10 @@ import { css } from 'lit';
 export const panelHeaderStyles = css`
 /* #1184: one intrinsic header for panel and Lovelace. */
 .hdr[data-panel-flow] .header-actions > .snap-step {
-  flex:0 0 auto; width:auto; min-width:64px; padding:0 6px; cursor:pointer;
-  font:inherit; font-variant-numeric:tabular-nums; color:var(--primary-text-color);
-  background:var(--card-background-color); border:1px solid var(--divider-color);
-  border-radius:8px; min-height:36px;
+  flex:none; width:96px; height:44px; font-variant-numeric:tabular-nums;
 }
+/* Standalone field, unlike the space selector joined to its settings button. */
+.hdr[data-panel-flow] .header-actions > .snap-step::part(control) { border-radius:7px; }
 .panel-header-metrics .panel-icon-metric { display:inline-flex; flex:none; }
 .hdr[data-panel-flow] > .head {
   display:flex; flex-wrap:nowrap; gap:10px; padding:10px 12px;
@@ -104,7 +103,6 @@ export const panelHeaderStyles = css`
    editor's step selector on the same row as the space and menu trigger. */
 .hdr[data-panel-flow='6'] .head > .header-actions:has(> .snap-step) { display:contents; }
 .hdr[data-panel-flow='6'] .head > .header-actions > :not(.snap-step) { display:none; }
-.hdr[data-panel-flow='6'] .head > .header-actions > .snap-step { height:44px; }
 .hdr[data-panel-flow='6'] > .head > button.panel-menu { display:inline-flex; order:-1; flex:0 0 44px; width:44px; height:44px; }
 .hdr[data-panel-flow='6'] .editbar-end { flex-direction:column; align-items:center; justify-content:flex-start; gap:4px; padding:10px 8px; }
 .hdr[data-panel-flow='6'] .editbar-end > .btn { flex:0 0 40px; width:40px; min-width:40px; height:40px; min-height:40px; padding:0; }

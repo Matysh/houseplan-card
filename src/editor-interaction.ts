@@ -228,6 +228,12 @@ export class EditorInteraction {
     else this.leave();
   }
   private highlight(target: EditorTarget | null): void {
+    // Hover and selection already paint the opening's rounded outline. For a menu
+    // preview, trace that same shape instead of boxing the entire door swing.
+    if (target?.kind === 'opening' && target.node) {
+      const outline = target.node.querySelector('.op-outline');
+      if (outline) target = target.node.matches(':hover, [data-opening-selected]') ? null : { ...target, node: outline };
+    }
     const bounds = target?.shell?.painted ?? target?.node?.getBoundingClientRect();
     const frame = bounds ? [bounds.left, bounds.top, bounds.right, bounds.bottom].join(',') : '';
     if (target && this.highlighted && identity(this.highlighted) === identity(target)
@@ -253,7 +259,8 @@ export class EditorInteraction {
           for (const name of ['x', 'y', 'width', 'height'] as const) drawing.setAttribute(name, String(box[name]));
         }
         for (const name of drawing.getAttributeNames()) if (name.startsWith('data-') || ['id', 'class', 'style', 'opacity', 'fill-opacity', 'stroke-opacity'].includes(name)) drawing.removeAttribute(name);
-        drawing.setAttribute('transform', matrix.toString());
+        const { a, b, c, d, e, f } = matrix;
+        drawing.setAttribute('transform', `matrix(${a} ${b} ${c} ${d} ${e} ${f})`);
         drawing.setAttribute('stroke', 'var(--primary-color, #03a9f4)');
         drawing.setAttribute('stroke-width', '2');
         drawing.setAttribute('fill', 'none');

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1924,
+  "baseStable": "v2.1.3",
+  "category": "major",
+  "rationale": "Brings live object drafts, narrow-screen contextual actions and improvements to wall, opening, camera and LED editor interaction.",
+  "summary": {
+    "ru": "Редактируйте мебель с живым предпросмотром. На узком экране основные действия доступны сразу после выделения, без сдвига плана.",
+    "en": "Preview furniture changes live. On narrow screens, use common editor actions right after selection without shifting the plan."
+  }
+}

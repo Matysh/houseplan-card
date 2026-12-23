@@ -30,12 +30,12 @@ test('#1051 incomplete/invalid input retains the last valid preview, never yield
   }
 });
 
-test('#1051 preview ownership, external replacement, cancellation and Enter/blur one-write receipt', async () => {
+test('#1051 preview ownership, external replacement, cancellation and repeated Save one-write receipt', async () => {
   let identity = { spaceId: 's', editor: 'decor', kind: 'rect', objectId: 'a' }, authority = {}, value = pair;
   const commits = [];
   const c = new PropertiesFieldController({ identity: () => identity, authority: () => authority,
     read: () => value, parse: (_, raw) => parsePropertiesColor(raw), changed() {}, focus() {},
-    commit: async (_, __, next, before, current) => {
+    commit: async (_, [{value: next, before}], current) => {
       assert.equal(current(), true); commits.push({ next, before }); value = next; return { ok: true };
     } });
   const raw = edit(JSON.stringify(pair), 'hex', 'f00');

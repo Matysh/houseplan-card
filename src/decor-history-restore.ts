@@ -4,6 +4,7 @@ import type { SpaceGeometryState } from './geometry-history-state';
 import type { ServerConfig } from './types';
 import { contentFingerprint } from './visual-continuity';
 import { WALL_SEGMENT_MODEL_VERSION } from './wall-segment-model';
+import { canonicalizeConfigWrite } from './coordinate-canonicalization';
 
 const withoutDecor = ({ decor: _decor, decorLineSession: _session, ...physical }: SpaceGeometryState) => physical;
 const withoutPlan = ({ plan_transform: _plan, ...unchanged }: SpaceGeometryState) => unchanged;
@@ -32,6 +33,20 @@ function restorableSpace(config: ServerConfig, before: SpaceGeometryState, targe
       || 'room_drafts' in item || 'open_spans' in item
       || item.rooms.some((room: RoomCfg) => 'open_to' in room || !Array.isArray(room.wall_ids)))) return;
   return space;
+}
+
+/** A first deferred save can round opening and column coordinates after recording a copy or reorder.
+ * Only rebase a decor-only step when the complete live snapshot matches its exact written source. */
+export function writtenDecorTarget(config: ServerConfig, live: SpaceGeometryState, source: SpaceGeometryState,
+  target: SpaceGeometryState): SpaceGeometryState {
+  if (!Array.isArray(source.decor) || !Array.isArray(target.decor) || guarded(source) || guarded(target)
+      || source.decorLineSession || target.decorLineSession || source.spaceId !== live.spaceId
+      || contentFingerprint(withoutDecor(source)) !== contentFingerprint(withoutDecor(target))
+      || !restorableSpace(config, live, target)) return target;
+  const normalize = (state: SpaceGeometryState) =>
+    canonicalizeConfigWrite({ model_version: config.model_version, spaces: [state] }).spaces[0];
+  if (contentFingerprint(normalize(source)) !== contentFingerprint(live)) return target;
+  return { ...live, decor: normalize(target).decor };
 }
 
 /** False leaves the entire candidate untouched and selects the existing strict lane. */

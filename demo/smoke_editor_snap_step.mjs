@@ -46,12 +46,22 @@ const out = await page.evaluate(async () => {
   return { first, camera, intact, noView, shared, independent, restored: c._snapCm === 0.1 };
 });
 await page.setViewportSize({width:360,height:740});
-const step = page.locator('houseplan-card select[data-field="snap-step"]');
-await step.selectOption('10', { timeout: 5000 });
-const stepBox = await step.boundingBox();
-out.phone = !!stepBox && stepBox.x >= 0 && stepBox.x + stepBox.width <= 360
-  && await page.evaluate(() => window.__card._snapCm === 10);
-await step.selectOption('0.1');
+// Measure and operate the visible UI Kit control after the responsive layout settles.
+const step = page.locator('houseplan-card hp-settings-select.snap-step');
+const trigger = step.locator('[part="control"]');
+const list = step.getByRole('listbox');
+await trigger.click({ timeout: 5000 });
+const menuBox = await list.boundingBox();
+await list.locator('[data-id="10"]').click();
+const stepBox = await trigger.boundingBox();
+out.phone = !!stepBox && stepBox.x >= 0 && stepBox.x + stepBox.width <= 360 && stepBox.height === 44
+  && !!menuBox && menuBox.x >= 0 && menuBox.x + menuBox.width <= 360
+  && await trigger.innerText() === '10 cm' && await page.evaluate(() => window.__card._snapCm === 10);
+await trigger.press('ArrowDown');
+await list.press('Escape');
+out.escape = await list.isHidden() && await page.evaluate(() => window.__card._snapCm === 10);
+await trigger.click();
+await list.locator('[data-id="0.1"]').click();
 await page.reload();
 await page.waitForFunction(() => window.__card?._booting === false && window.__card._devices.length > 0);
 out.reopened = await page.evaluate(() => {

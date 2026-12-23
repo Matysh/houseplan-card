@@ -58,7 +58,38 @@ const chromeCoreStyles = unsafeCSS(css`
     }
     .hdr.kioskhide { display: none; }
     .hdr.kioskhide ~ [data-hp='header-actions-menu'] { display: none; }
-    .decorbar hp-color-opacity { flex: 0 0 auto; --hp-color-trigger-size:40px; }
+    .decorbar .editbar-tools > .btn[data-tool="erase"] {
+      padding-inline: 0;
+      min-width: 34px;
+      justify-content: center;
+    }
+    /* The editor row is narrower than the header while Properties is open. */
+    .decorbar { container: hp-decor-tools / inline-size; }
+    @container hp-decor-tools (max-width: 900px) {
+      .decorbar .editbar-tools { column-gap: 4px; padding-inline: 8px; }
+      .decorbar .editbar-tools > .btn { padding-inline: 6px; gap: 4px; }
+      .decorbar .editbar-end { padding-inline: 8px; }
+    }
+    @container hp-decor-tools (max-width: 785px) {
+      .decorbar .editbar-tools > :is([data-tool="image"], [data-tool="model3d"]) {
+        min-width: 34px;
+        justify-content: center;
+      }
+      .decorbar :is([data-tool="image"], [data-tool="model3d"]) .ml { display: none; }
+    }
+    @container hp-decor-tools (max-width: 600px) {
+      .hdr .decorbar .editbar-tools { align-content: center; gap: 5px 4px; padding: 6px; }
+      .hdr .decorbar .editbar-tools > .btn { min-height: 38px; padding-inline: 5px; }
+      .hdr .decorbar .editbar-tools > .btn[data-tool="erase"] { min-width: 38px; }
+      .hdr .decorbar .editbar-end { display: grid; grid-template-columns: 38px 38px; gap: 4px; padding: 6px; align-content: center; }
+      .hdr .decorbar .editbar-end > .btn { height: 38px; min-height: 38px; width: 38px; min-width: 38px; }
+      .hdr .decorbar .editbar-end > .barclose { order: -1; grid-column: 1 / -1; justify-self: end; }
+    }
+    @container hp-decor-tools (max-width: 380px) {
+      .hdr .decorbar .editbar-tools { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); }
+      .hdr .decorbar .editbar-tools > .btn { padding-inline: 2px; min-width: 0; justify-content: center; }
+      .hdr .decorbar .editbar-tools > .btn .ml { display: none; }
+    }
     /* issue #220: a tab can be dragged to a new position in the editors */
     .tab[data-reorderable] { cursor: grab; }
     .tab.dragging { cursor: grabbing; opacity: 0.55; }

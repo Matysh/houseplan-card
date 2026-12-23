@@ -121,6 +121,29 @@ test('#931 decor family matrix, local image ratio and transformed backdrop centr
   assert.equal(backdrop.actions[0].disabled,'backdrop_delete_reason');
 });
 
+test('Furniture separates the plan controls from material slots with or without a catalog image',()=>{
+  const shape={id:'chair',kind:'furniture',symbol:'armchair',x:.1,y:.3,w:.2,h:.18,width_cm:2,color:'#607d8b'};
+  const selected={kind:'decor',value:shape};
+  for(const item of [undefined,{name:{ru:'Кресло',en:'Armchair'},finishes:[{key:'soft.seat'}]}]){
+    const m=propertiesCatalog(selected,{...context,furnitureItem:()=>item,space:{...space,decor:[space.decor[0],shape]}});
+    const group=m.groups.find(g=>g.key==='appearance'),f=fields(m);
+    assert.equal(propertiesT('ru',group.title),'Вид на плане');
+    assert.deepEqual(m.groups.filter(g=>g.initiallyCollapsed).map(g=>g.key),['appearance']);
+    assert.equal(propertiesT('ru',f.stroke.label),'Цвет и прозрачность');
+    assert.equal(propertiesT('ru',f.width_cm.label),'Толщина обводки');
+    assert.match(propertiesT('ru',group.hint),/PDF/);
+    assert.equal(f.width_cm.value,2);
+    assert.equal(!!f['surface_soft.seat'],!!item);
+    const actions=Object.fromEntries(m.actions.map(a=>[a.key,a]));
+    assert.equal(propertiesT('ru',actions['decor-copy'].label),'Дублировать');
+    assert.equal(actions['decor-front'].disabled,'already_front');
+    assert.equal(actions['decor-back'].disabled,undefined);
+  }
+  assert.equal(model({kind:'decor',value:space.decor[0]}).groups.find(g=>g.key==='appearance').title,'appearance');
+  assert.ok(!model({kind:'decor',value:space.decor[0]}).groups.some(g=>g.initiallyCollapsed));
+  assert.ok(!model({kind:'device',value:device}).actions.some(a=>a.key==='decor-copy'));
+});
+
 test('#1038 group kind matrix retains disabled individual fields and exposes only compatible compound channels',()=>{
   const common={id:'first',x:.1,y:.2,w:.3,h:.2,color:'#ff0000',opacity:.2};
   for(const kind of ['rect','ellipse','line','text','furniture','image']){

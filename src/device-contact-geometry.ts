@@ -215,6 +215,20 @@ export function contactContains(shape: ContactShape, point: ContactPoint,
   }
   return true;
 }
+/** A smaller neighbour confined to the straight part of a wall contact
+ * leaves the large marker's free quarter circle exposed to pointer hits. */
+export function contactSquaresHit(shape: ContactShape, neighbour: ContactShape, side: ContactSide): boolean {
+  if (neighbour.radius >= shape.radius) return true;
+  const a = contactBoxIn(shape), b = contactBoxIn(neighbour, shape.angle);
+  const { walls, radius: r } = shape;
+  if (side === 'top' || side === 'bottom') {
+    return !(walls.left && b.right <= a.right - r + CONTACT_EPS
+      || walls.right && b.left >= a.left + r - CONTACT_EPS);
+  }
+  return !(walls.top && b.bottom <= a.bottom - r + CONTACT_EPS
+    || walls.bottom && b.top >= a.top + r - CONTACT_EPS);
+}
+
 /** Normalise empty contact padding, never core centres or actual contents.
  * The returned shapes are also the individual hit geometry, not SVG-only ink. */
 export function contactContourShapes(shapes: readonly ContactShape[]): ContactShape[] {
@@ -317,6 +331,16 @@ export function contactOutline(shapes: readonly ContactShape[], stroke = false):
     }
     return Number.isFinite(local) ? local : radius;
   };
+  // At a step into a smaller shell the edge ends inside its face. That
+  // re-entrant vertex needs no arc, so the larger rim can use the whole run.
+  const arcLimit = (end: number[], length: number, vertical: boolean, r: number) => {
+    if (r <= radius || length >= 2 * r) return length / 2;
+    const [x, y] = end;
+    const step = boxes.some((b, i) => shapes[i].radius < r && (vertical
+      ? x > b.left && x < b.right && (near(y, b.top) || near(y, b.bottom))
+      : y > b.top && y < b.bottom && (near(x, b.left) || near(x, b.right))));
+    return step ? length : length / 2;
+  };
   const wallCorner = (p: number[]) => shapes.some((s, index) => {
     const b = boxes[index];
     return (s.walls.left && near(p[0], b.left)) || (s.walls.right && near(p[0], b.right))
@@ -332,7 +356,8 @@ export function contactOutline(shapes: readonly ContactShape[], stroke = false):
       const prev = points[(i + points.length - 1) % points.length], next = points[(i + 1) % points.length];
       const u: ContactPoint = [p[0] - prev[0], p[1] - prev[1]], v: ContactPoint = [next[0] - p[0], next[1] - p[1]];
       const lu = Math.hypot(...u), lv = Math.hypot(...v);
-      const r = u[0] * v[1] - u[1] * v[0] > 0 && !wallCorner(p) ? Math.min(cornerRadius(p), lu / 2, lv / 2) : 0;
+      const desired = u[0] * v[1] - u[1] * v[0] > 0 && !wallCorner(p) ? cornerRadius(p) : 0;
+      const r = Math.min(desired, arcLimit(prev, lu, u[0] === 0, desired), arcLimit(next, lv, v[0] === 0, desired));
       const entry: ContactPoint = [p[0] - u[0] * r / lu, p[1] - u[1] * r / lu];
       const exit: ContactPoint = [p[0] + v[0] * r / lv, p[1] + v[1] * r / lv];
       return {entry,exit,r};

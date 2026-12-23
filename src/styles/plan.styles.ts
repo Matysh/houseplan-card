@@ -170,6 +170,14 @@ export const planStyles = css`
     .stage.daycycle.hp-safe-daycycle-outline .plan-svg {
       will-change: opacity;
     }
+    /* In split 2D the moving camera already owns a bounded layer. Promoting
+       just the rooms SVG as well lets its visible overflow allocate a raster
+       the size of the whole floor. Newly exposed tiles can then show white
+       paper before their room fill arrives. Keep both in the camera layer
+       until the live transform ends and the SVG clips to the stage again. */
+    .stage.daycycle.hp-safe-daycycle-outline [data-hp-live-scene-exposed] .plan-svg {
+      will-change: auto;
+    }
     @media (prefers-reduced-motion: reduce) {
       .hp-day-cycle-bg,
       .hp-day-cycle-sun {
@@ -463,6 +471,7 @@ export const planStyles = css`
       transition: opacity 0.15s;
       pointer-events: none;
     }
+    .stage.markup g.opening[data-opening-selected] .op-outline,
     :host([data-pointer-hover]) .stage.markup g.opening:hover .op-outline {
       opacity: 0.9;
     }
@@ -1666,10 +1675,4 @@ export const planStyles = css`
     }
     .roof-glazing-rail-top { top: 0; }
     .roof-glazing-rail-bottom { top: 100%; }
-
-    .led-node-height{position:absolute;z-index:5;inset:auto 12px 12px auto;display:flex;align-items:center;
-      gap:10px;flex-wrap:wrap;max-width:calc(100% - 24px);padding:8px 12px;border:1px solid var(--divider-color);
-      border-radius:var(--ha-card-border-radius,12px);background:var(--card-background-color);}
-    .led-node-height-input{display:block;width:94px;}
-    .led-node-height .hpf-error{flex-basis:100%;}
 `;

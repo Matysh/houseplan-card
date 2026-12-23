@@ -39,6 +39,7 @@ test('Detaching a legacy workstation from the context menu records decoration hi
     get _curSpaceCfg(){return space;}};
   const runtime=Object.assign(Object.create(HouseplanEditorRuntime.prototype),{host,
     physicalWriteHistory:physicalHistory,decorLine:{reset(){}},decorOrder:{label:direction=>direction},
+    properties:{panelOpen:false,t:key=>key,identity:{kind:'furniture',objectId:desk.id}},
     _runEditorContext:(context,action)=>{assert.equal(context,host._editorSecondaryContextId);action();}});
   const findAction=template=>{
     if(!template||typeof template!=='object')return null;
@@ -52,6 +53,10 @@ test('Detaching a legacy workstation from the context menu records decoration hi
   const original=runtime._geometrySnapshot();
   const model = runtime._renderDecorSecondary(), action = findAction(model.content);
   assert.equal(typeof action, 'function', 'the legacy pair can be detached from the real context menu');
+  runtime.properties.panelOpen=true;
+  assert.equal(typeof findAction(runtime._renderDecorSecondary().content),'function',
+    'wide selection retains the unique detach command');
+  runtime.properties.panelOpen=false;
   action();
   const command = history.peekUndo();
   assert.notDeepEqual(command.before.decor, command.after.decor, 'a genuine decoration transaction was recorded');

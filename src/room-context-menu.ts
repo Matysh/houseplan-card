@@ -105,22 +105,26 @@ export class RoomContextMenu {
       if (this.current(target)) this.runtime._openRoomDelete(id);
     });
   }
-  render(): TemplateResult | typeof nothing {
-    if (this.menu && !this.current(this.menu)) this.close();
-    const owner = this.menu;
-    if (!owner) return this.presentation.render(null);
+  actions(id: string, owner: Target = this.target(id)): EditorMenuItem[] {
     const t = this.host._t.bind(this.host);
     const labels: Record<Command, string> = {
       settings: `${t('room.settings_short')}…`, resize: t('markup.resize'), split: `${t('markup.split')}…`,
       merge: t('room.context_merge'), delete: t('room.delete'),
     };
+    return (['settings', 'resize', 'split', 'merge', 'delete'] as const).map(command => ({
+      key: command, label: labels[command], action: `room-${command}`, invoke: () => this.command(owner, command),
+    }));
+  }
+  render(): TemplateResult | typeof nothing {
+    if (this.menu && !this.current(this.menu)) this.close();
+    const owner = this.menu;
+    if (!owner) return this.presentation.render(null);
+
     return this.presentation.render({ token: owner, hp: 'room-context-menu', targetId: owner.id, anchor: menuPoint(owner.x, owner.y),
-      label: this.host._spaceModel()?.rooms.find(room => room.id === owner.id)?.name || t('room.default_name'),
+      label: this.host._spaceModel()?.rooms.find(room => room.id === owner.id)?.name || this.host._t('room.default_name'),
       returnFocus: this.host.renderRoot.querySelector('[data-hp="editor-close"]'),
       current: () => this.menu === owner && this.current(owner), close: () => this.close(), outside: this.outside,
-      items: [...(['settings', 'resize', 'split', 'merge', 'delete'] as const).map(command => ({
-        key: command, label: labels[command], action: `room-${command}`, invoke: () => this.command(owner, command),
-      })), ...owner.extra],
+      items: [...this.actions(owner.id, owner), ...owner.extra],
     });
   }
 }

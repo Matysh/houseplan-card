@@ -841,6 +841,7 @@ export class Plan3dHost {
     let best = margin * margin;
     let nearest: { id: string; u: number; v: number } | undefined;
     for (const r of ribbons) {
+      if (!r.owner) continue;
       const points = r.levels && r.anchors ? r.anchors : r.path.points;
       const axis = (r.height ?? frame.sectionHeight ?? 0) - r.depth + r.width / 2;
       const project = (i: number) => {

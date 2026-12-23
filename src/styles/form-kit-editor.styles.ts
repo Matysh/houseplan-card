@@ -13,8 +13,9 @@ export const editorFormKitCss = cardDialogFormKitTokens.replace('hp-dialog .hpf-
   + settingsActionsCss('.editor-secondary .btn', '.on', { density:'editor' })
   + settingsActionsCss('.editor-secondary .btn.furnback', '.on', { density:'editor-back' })
   + settingsActionsCss('.editor-secondary .btn.imageassetdelete', '.on', { density:'editor-delete' })
-  + textFieldsCss({ ...CARD_DIALOG_FORM_KIT, parameterized:true }, '.editor-secondary input[type=number]', 'editor', '74px')
-  + textFieldsCss({ ...CARD_DIALOG_FORM_KIT, parameterized:true }, '.editor-secondary .drawwall input', 'editor', '4.2em')
+  // Composite fields draw their focus state on the unit wrapper only.
+  + textFieldsCss({ ...CARD_DIALOG_FORM_KIT, parameterized:true }, '.editor-secondary input[type=number]:not(.hpf-unit > input)', 'editor', '74px')
+  + textFieldsCss({ ...CARD_DIALOG_FORM_KIT, parameterized:true }, '.editor-secondary .drawwall > input', 'editor', '4.2em')
   + unitFieldsCss({ ...CARD_DIALOG_FORM_KIT, parameterized:true }, '.editor-secondary .hpf-unit', 'editor')
   + '.editor-secondary .drawwall > .hpf-unit { flex:0 0 78px; width:78px; }'
   + textFieldsCss({ ...CARD_DIALOG_FORM_KIT, parameterized:true }, '.wallthick-dlg input[type=number]', 'editor', '5.5em')

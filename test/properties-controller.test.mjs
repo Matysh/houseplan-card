@@ -12,10 +12,11 @@ function setup() {
   const controller = new PropertiesFieldController({
     identity: () => state.identity, authority: () => state.authority,
     read: (_id, key) => state.fields[key], parse: (_key, raw) => parsePropertiesNumber(raw, { min: 0, max: 100 }),
-    commit: async (id, key, value, before, current) => {
+    commit: async (id, changes, current) => {
       if (state.delay) await state.delay.promise;
       if (!current()) return { ok: false, error: { key: 'external_change' } };
-      state.commits.push({ id, key, value, before }); state.fields[key] = value;
+      state.commits.push({ id, changes });
+      for (const {field, value} of changes) state.fields[field] = value;
       return { ok: true };
     }, changed() {}, focus: key => state.focus.push(key),
   });
@@ -41,7 +42,7 @@ test('#931 field equality preserves absence/null and selection includes floor/ed
   assert.notEqual(propertiesIdentityKey(identity('a')), propertiesIdentityKey({ ...identity('a'), binding: 'entity:light.b' }));
 });
 
-test('#931 Enter and subsequent blur share one commit; no-op, invalid and Esc write nothing', async () => {
+test('#931 repeated explicit saves share one commit; no-op, invalid and Esc write nothing', async () => {
   const { state, controller: c } = setup();
   state.delay = deferred(); c.edit('x', '20');
   const enter = c.finish(), blur = c.finish(); assert.equal(enter, blur);
@@ -103,9 +104,12 @@ test('#931 pending/error field blocks duplicate writes and modal handoff; succes
   const { state, controller: c } = setup(); let opened = null;
   c.edit('x', 'bad'); assert.equal(await c.finishThen(() => { opened = state.fields.x; }), false);
   assert.equal(opened, null); c.cancel(); state.delay = deferred(); c.edit('x', '30');
+  assert.equal(await c.finishThen(() => { opened = 'unexpected'; }), false);
+  assert.equal(state.commits.length, 0); assert.equal(opened, null);
+  const save = c.finish();
   const openedLater = c.finishThen(() => { opened = state.fields.x; });
   assert.equal(c.edit('x', '40'), false); assert.equal(c.cancel(), false);
-  state.delay.resolve(); assert.equal(await openedLater, true); assert.equal(opened, 30);
+  state.delay.resolve(); assert.equal(await save, true); assert.equal(await openedLater, true); assert.equal(opened, 30);
   assert.equal(state.commits.length, 1);
 });
 
@@ -126,4 +130,18 @@ test('#931 a retired transport does not delay or finish bookkeeping for a new ow
   assert.deepEqual(events,['old-start','new']);
   old.resolve(); await pending; await lane.settled();
   assert.deepEqual(events,['old-start','new','old-end']);
+});
+
+test('validate and switch fields without writing, refuse stale siblings, and cancel the whole form', async () => {
+  const { state, controller: c } = setup();
+  c.edit('x', '12'); c.validate('x'); c.edit('y', '200');
+  assert.equal(await c.finish(), false); assert.deepEqual(state.focus, ['y']);
+  assert.deepEqual(state.commits, []); assert.equal(c.get('x').raw, '12');
+  c.edit('y', '22'); state.fields.x = 11; c.sync();
+  assert.equal(await c.finish(), false); assert.equal(c.get('x').error.key, 'external_change');
+  assert.deepEqual(state.commits, []); assert.equal(c.cancel(), true);
+  assert.equal(c.get('x'), undefined); assert.equal(c.get('y'), undefined);
+  c.edit('x', '12'); c.edit('y', '22');
+  assert.equal(await c.finish(), true); assert.equal(state.commits.length, 1);
+  assert.deepEqual(state.fields, {x: 12, y: 22});
 });

@@ -4,10 +4,9 @@
  * position, and one page-wide load of the lazy `led-strip-runtime` chunk.
  * Geometry, light and hit-testing live in the chunk.
  *
- * A strip is represented when it is active and bound; the chunk loads only
- * when such a strip is drawn — a live, visible device of that space
- * (`ledVisible`). `active: false` shapes, unbound strips, hidden or
- * HA-disabled markers and an empty array never ask for the chunk. A failed load is
+ * View also draws active strips awaiting a binding, as inert off geometry.
+ * Hidden shapes, hidden or HA-disabled markers and an empty array never
+ * ask for the chunk. A failed load is
  * fail-dark for the strips only and is retried on the next explicit entry
  * (another space or the LED tool) — never in a loop; a chunk of another build
  * is never installed.
@@ -51,16 +50,17 @@ export function ledStripsByMarker(space: SpaceModel | null | undefined): Map<str
 }
 
 /**
- * Does the space draw a strip (r1 M4, ТЗ §13.1)? An active bound strip of a
- * live device of this space that is not hidden or HA-disabled (`hidden`),
- * unless hidden devices are shown as ghosts. Decided BEFORE the chunk loads.
+ * Decide before loading the chunk. Editors handle unbound geometry separately.
+ * A stored marker with no visible device is not an unbound strip.
  */
 export function ledVisible(
   space: SpaceModel | null | undefined,
   devices: readonly (HiddenDevice & { id: string; space: string })[],
   showHidden: boolean,
   markers?: readonly { id: string; hidden?: boolean }[],
+  includeUnbound = true,
 ): boolean {
+  if (includeUnbound && space?.led_strips?.some(s => s?.active !== false && s?.marker == null && s?.points?.length > 1)) return true;
   const leds = ledStripsByMarker(space);
   // The stored marker is checked too: the device list may still be the one
   // built before this config (a just-hidden marker must not load the chunk).

@@ -6,7 +6,8 @@ import { formKitCheckboxCss, formKitErrorCss } from './styles/form-input.styles'
 import { floatingSurfaceCss } from './styles/floating-surface.styles';
 import { safeStoredColor } from './color';
 import { hexToRgb, hsvToHex, normalizeHexColor, rgbToHsv } from './color-picker';
-import { floatingViewport, placeFloatingSurface } from './floating-surface';
+import { floatingViewport, placeFloatingSurface, placeInspectorSurface } from './floating-surface';
+import { inspectorPaletteStyles, renderInspectorPalette, type InspectorPalette } from './inspector-palette';
 import { FloatingSurfaceController } from './floating-surface-controller';
 import type { HpDialog, HpOverlayCloseReason } from './hp-dialog';
 
@@ -41,6 +42,10 @@ const DEFAULT_LABELS: ColorPickerLabels = {
  */
 export class HpColorOpacity extends LitElement {
   public label = '';
+  public inspector?: InspectorPalette;
+  private _catalog = false;
+  private _pickerResize?: ResizeObserver;
+  private _paletteColors: readonly string[] = [];
   /** Optional action label for a swatch with its readout outside the control. */
   public triggerLabel = '';
   public nativeTooltip = true;
@@ -115,7 +120,7 @@ export class HpColorOpacity extends LitElement {
   /** A settings colour plate delegates to the same trigger and overlay owner. */
   public async togglePicker(): Promise<void> {
     if (this.disabled) return;
-    this.renderRoot.querySelector<HTMLButtonElement>('.trigger')?.focus();
+    this._trigger()?.focus({ preventScroll: true });
     await this._toggle();
   }
   private _pickerRaf = 0;
@@ -135,6 +140,8 @@ export class HpColorOpacity extends LitElement {
   private _activePointerId: number | null = null;
 
   static properties = {
+    inspector: { attribute: false },
+    _catalog: { state: true },
     label: { type: String },
     triggerLabel: { type: String, attribute: 'trigger-label' },
     nativeTooltip: { type: Boolean, attribute: 'native-tooltip' },
@@ -484,7 +491,7 @@ export class HpColorOpacity extends LitElement {
         forced-color-adjust: none;
       }
     }
-  `];
+  `, inspectorPaletteStyles];
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -519,6 +526,13 @@ export class HpColorOpacity extends LitElement {
   }
 
   protected updated(changed: PropertyValues): void {
+    if (this._open && changed.has('inspector')) {
+      const previous = changed.get('inspector') as InspectorPalette | undefined;
+      if (previous?.owner !== this.inspector?.owner) {
+        this._closePicker(false, 'disconnect');
+        return;
+      }
+    }
     if (changed.has('color')) {
       const normalized = normalizeHexColor(this.color);
       if (normalized && normalized !== this._lastValidColor) {
@@ -541,6 +555,16 @@ export class HpColorOpacity extends LitElement {
     return this._floating.window();
   }
 
+  private _trigger(): HTMLButtonElement | null {
+    return this.inspector?.material ? this.querySelector<HTMLButtonElement>('button')
+      : this.renderRoot.querySelector<HTMLButtonElement>('.trigger');
+  }
+
+  private _panel(): HTMLElement | null {
+    const owner = this.inspector?.material ? (this.getRootNode() as ShadowRoot).host : this;
+    return owner?.closest<HTMLElement>('.hp-properties') ?? null;
+  }
+
   private _supportsPopover(): boolean {
     return this._floating.usesPopover(this._forceFallback);
   }
@@ -549,11 +573,18 @@ export class HpColorOpacity extends LitElement {
     return this._floating.dialog();
   }
 
+  private _outsideFocus = (event: FocusEvent): void => {
+    if (this._open && this.inspector && !this._floating.containsPath(event.composedPath())) {
+      this._closePicker(false, 'outside');
+    }
+  };
+
   private _outsidePointerDown = (event: PointerEvent): void => {
     if (!this._open) return;
     const path = event.composedPath();
     if (!this._floating.containsPath(path)) {
-      if (this.reportTouched && !this.prepareCompletion()) {
+      const save = this.inspector && path.some(node => node instanceof HTMLElement && node.dataset.action === 'properties-save');
+      if ((this.reportTouched || save) && !this.prepareCompletion()) {
         event.preventDefault(); event.stopImmediatePropagation(); return;
       }
       this._closePicker(false, 'outside');
@@ -590,6 +621,11 @@ export class HpColorOpacity extends LitElement {
     this._hexNeedsValidInput = resumed?.needsValidInput ?? false;
     if (resumed) this._hexDraft = resumed.raw;
     this._activePointerId = null;
+    if (this.inspector) {
+      this._catalog = !!this.inspector.material;
+      this._paletteColors = this.inspector.colors();
+      this.toggleAttribute('data-palette-open', true);
+    }
     this._open = true;
     this.dispatchEvent(new CustomEvent('hp-color-opacity-open', { bubbles: true, composed: true }));
     await this.updateComplete;
@@ -598,6 +634,18 @@ export class HpColorOpacity extends LitElement {
     if (!this._positionPicker()) {
       this._closePicker();
       return;
+    }
+    if (this.inspector) {
+      this._floating.followAnchor(this._queuePickerPosition, () => this.closePicker(), () => this._trigger()?.getBoundingClientRect());
+      const popup = this._surface(), panel = this._panel();
+      if (popup && panel && typeof ResizeObserver !== 'undefined') {
+        this._pickerResize = new ResizeObserver(this._queuePickerPosition);
+        this._pickerResize.observe(popup);
+        this._pickerResize.observe(panel);
+        this._pickerResize.observe(this._trigger()!);
+      }
+      this.ownerDocument.addEventListener('keydown', this._keyDown, true);
+      this.ownerDocument.addEventListener('focusin', this._outsideFocus, true);
     }
     this._animatePicker(false);
     this._overlayDispose = this._dialog()?.registerOverlay({
@@ -616,6 +664,11 @@ export class HpColorOpacity extends LitElement {
     this._overlayDispose = null;
     dispose?.();
     this._open = false;
+    this._pickerResize?.disconnect(); this._pickerResize = undefined;
+    this._floating.stopFollowing();
+    this.ownerDocument.removeEventListener('keydown', this._keyDown, true);
+    this.ownerDocument.removeEventListener('focusin', this._outsideFocus, true);
+    this.removeAttribute('data-palette-open');
     this._cancelQueuedEmit();
     this._activePointerId = null;
     this._restoredFocus = true;
@@ -624,7 +677,7 @@ export class HpColorOpacity extends LitElement {
     else if (!this._closing) { this._closing = true; this._animatePicker(true); }
     if (refocus) {
       this.updateComplete.then(() => {
-        if (!this._open && this.isConnected) this.renderRoot.querySelector<HTMLButtonElement>('.trigger')?.focus({ preventScroll: true });
+        if (!this._open && this.isConnected) this._trigger()?.focus({ preventScroll: true });
       });
     }
   }
@@ -690,12 +743,13 @@ export class HpColorOpacity extends LitElement {
   private _positionPicker(): boolean {
     if (!this._open) return false;
     const win = this._window();
-    const trigger = this.renderRoot.querySelector<HTMLElement>('.trigger');
+    const trigger = this._trigger();
     let popup = this._surface() as any;
     if (!win || !trigger?.isConnected || !popup?.isConnected) return false;
     const viewport = floatingViewport(win);
-    popup.style.maxWidth = `${Math.max(0, viewport.width - 16)}px`;
-    popup.style.maxHeight = `${Math.max(0, viewport.height - 16)}px`;
+    const inset = this.inspector ? 20 : 16;
+    popup.style.maxWidth = `${Math.max(0, viewport.width - inset)}px`;
+    popup.style.maxHeight = `${Math.max(0, viewport.height - inset)}px`;
     popup.style.visibility = 'hidden';
     if (this._supportsPopover() && popup.showPopover) {
       try {
@@ -705,15 +759,23 @@ export class HpColorOpacity extends LitElement {
         this._renderFallback();
         popup = this._surface();
         if (!popup?.isConnected) return false;
-        popup.style.maxWidth = `${Math.max(0, viewport.width - 16)}px`;
-        popup.style.maxHeight = `${Math.max(0, viewport.height - 16)}px`;
+        popup.style.maxWidth = `${Math.max(0, viewport.width - inset)}px`;
+        popup.style.maxHeight = `${Math.max(0, viewport.height - inset)}px`;
         popup.style.visibility = 'hidden';
       }
     }
     const anchor = trigger.getBoundingClientRect();
     const box = popup.getBoundingClientRect();
     if (!anchor.width || !anchor.height || !box.width || !box.height) return false;
-    const placement = placeFloatingSurface(anchor, box, viewport);
+    const panel = this.inspector && this._panel();
+    if (this.inspector && !panel) return false;
+    const placement = panel
+      ? placeInspectorSurface(panel.getBoundingClientRect(), anchor, box, viewport, this.inspector?.selectionBounds?.())
+      : placeFloatingSurface(anchor, box, viewport);
+    if (panel) {
+      if (placement.maxHeight !== undefined) popup.style.maxHeight = `${placement.maxHeight}px`;
+      this._floating.recordAnchor(anchor);
+    }
     popup.style.left = `${placement.left}px`;
     popup.style.top = `${placement.top}px`;
     popup.dataset.side = placement.side;
@@ -769,7 +831,8 @@ export class HpColorOpacity extends LitElement {
 
   private _emitHsv(): void {
     this.touched.color = true;
-    if (this.reportTouched) this._hexNeedsValidInput = false;
+    if (this.inspector && this.allowNoFill) this.noFill = false;
+    if (this.reportTouched || this.inspector) this._hexNeedsValidInput = false;
     this._emit(hsvToHex({ h: this._hue, s: this._saturation, v: this._value }), this.opacity);
   }
 
@@ -881,22 +944,25 @@ export class HpColorOpacity extends LitElement {
     const normalized = normalizeHexColor(value);
     const rgb = normalized ? hexToRgb(normalized) : null;
     if (!normalized || !rgb) {
-      this._hexInvalid = this.reportTouched || this._hexNeedsValidInput;
+      this._hexInvalid = !!this.inspector || this.reportTouched || this._hexNeedsValidInput;
       return;
     }
     this._hexNeedsValidInput = false;
     this._hexInvalid = false;
+    // A three-digit shorthand can still be the start of a six-digit inspector entry.
+    if (this.inspector && value.trim().replace(/^#/, '').length === 3) return;
     const hsv = rgbToHsv(rgb);
     if (hsv.s > 0.0001) this._hue = hsv.h;
     this._saturation = hsv.s;
     this._value = hsv.v;
+    if (this.inspector && this.allowNoFill) this.noFill = false;
     this._emit(normalized, this.opacity, true);
   }
 
   private _commitHex(): void {
     const normalized = normalizeHexColor(this._hexDraft);
     if (!normalized) {
-      if (!this.reportTouched) this._hexDraft = this._lastValidColor;
+      if (!this.reportTouched && !this.inspector) this._hexDraft = this._lastValidColor;
       this._hexInvalid = true;
       this._hexNeedsValidInput = true;
       return;
@@ -907,7 +973,13 @@ export class HpColorOpacity extends LitElement {
       return;
     }
     this._hexInvalid = false;
-    if (normalized !== this._lastValidColor) this._emit(normalized, this.opacity);
+    if (normalized !== this._lastValidColor) {
+      if (this.inspector) {
+        this._syncFromColor(normalized, true);
+        if (this.allowNoFill) this.noFill = false;
+      }
+      this._emit(normalized, this.opacity);
+    }
   }
 
   private _confirm(event: Event): void {
@@ -961,14 +1033,7 @@ export class HpColorOpacity extends LitElement {
     const hue = Math.round(this._hue);
     const saturation = Math.round(this._saturation);
     const value = Math.round(this._value);
-    return html`
-      <div class="picker" popover=${usePopover ? 'manual' : nothing} role="dialog" aria-label=${labels.title}>
-        <div class="picker-head">
-          <span class="caption">${this.label || labels.title}</span>
-          ${this.alphaOnly || this.mixedColor && !this.touched.color ? html`<span class="caption">${this.alphaOnly ? this.opacityLabel : this.mixedLabel}</span>`
-            : html`<span class="preview" aria-hidden="true"><span style=${`background:${color};opacity:${pct / 100}`}></span></span>`}
-        </div>
-        ${this.alphaOnly ? nothing : html`<div class="sv-field" aria-hidden="true" data-hp="field" data-field="colour-sv"
+    const fine = html`<div class="sv-field" aria-hidden="true" data-hp="field" data-field="colour-sv"
           style=${`--hp-picker-hue:${hueColor};--hp-picker-saturation:${this._saturation}%;--hp-picker-value:${100 - this._value}%`}
           @pointerdown=${(e: PointerEvent) => this._svPointerDown(e)}
           @pointermove=${(e: PointerEvent) => this._svPointerMove(e)}
@@ -1000,8 +1065,8 @@ export class HpColorOpacity extends LitElement {
             style=${`--hp-picker-track:linear-gradient(to right,#000,${valueEnd});--hp-picker-color:${color}`}
             @input=${(e: Event) => this._setValue(Number((e.target as HTMLInputElement).value))}
             @keydown=${(e: KeyboardEvent) => this._shiftRangeKey(e, value, 0, 100, (next) => this._setValue(next))} />
-        </label>
-        <label class="control">
+        </label>`;
+    const hex = html`<label class="control">
           <span class="caption">${labels.hex}</span>
           <input data-hp="field" data-field="colour-hex" type="text" inputmode="text" autocomplete="off" spellcheck="false"
             .value=${this.mixedColor && !this.touched.color ? '' : this._hexDraft} placeholder=${this.mixedLabel} aria-label=${labels.hex}
@@ -1011,7 +1076,8 @@ export class HpColorOpacity extends LitElement {
             @blur=${() => { if (!this.reportTouched || this.touched.color) this._commitHex(); }}
             @keydown=${(e: KeyboardEvent) => this._hexKeyDown(e)} />
           ${this._hexInvalid ? html`<span id="hex-error" class="error">${labels.invalidHex}</span>` : nothing}
-        </label>`}
+        </label>`;
+    const opacity = html`
         ${this.showOpacity ? html`<div class="row">
           <span class="caption">${this.opacityLabel}</span>
           <input data-hp="field" data-field="colour-opacity" data-value="range" type="range" min="0" max="100" step="1" .value=${String(pct)}
@@ -1025,7 +1091,35 @@ export class HpColorOpacity extends LitElement {
           <span class="pct">%</span>
         </div>` : nothing}
         ${this.allowNoFill ? html`<label class="row"><input data-hp="field" data-field="colour-none" type="checkbox" .checked=${this.noFill}
-          @change=${(e: Event) => { this.noFill = (e.target as HTMLInputElement).checked; this._emit(this.color, this.opacity); }} />${this.noFillLabel}</label>` : nothing}
+          @change=${(e: Event) => { this.noFill = (e.target as HTMLInputElement).checked; this._emit(this.color, this.opacity); }} />${this.noFillLabel}</label>` : nothing}`;
+    if (this.inspector) {
+      const label = this.label || labels.title;
+      return html`<div class="picker inspector" popover=${usePopover ? 'manual' : nothing} role="dialog" aria-label=${label}>
+        ${renderInspectorPalette({ ...this.inspector, colors: () => this._paletteColors }, {
+          label, color: this._lastValidColor, catalog: this._catalog, alphaOnly: this.alphaOnly, fine, hex, opacity,
+          mixed: this.alphaOnly ? this.opacityLabel : this.mixedColor && !this.touched.color ? this.mixedLabel : '',
+          tab: catalog => { this._catalog = catalog; },
+          pick: next => {
+            this._catalog = false;
+            this._cancelQueuedEmit();
+            this._syncFromColor(next, true);
+            this.touched.color = true;
+            if (this.allowNoFill) this.noFill = false;
+            this._emit(next, this.opacity);
+          },
+          close: () => this._closePicker(true),
+        })}
+      </div>`;
+    }
+    return html`
+      <div class="picker" popover=${usePopover ? 'manual' : nothing} role="dialog" aria-label=${labels.title}>
+        <div class="picker-head">
+          <span class="caption">${this.label || labels.title}</span>
+          ${this.alphaOnly || this.mixedColor && !this.touched.color ? html`<span class="caption">${this.alphaOnly ? this.opacityLabel : this.mixedLabel}</span>`
+            : html`<span class="preview" aria-hidden="true"><span style=${`background:${color};opacity:${pct / 100}`}></span></span>`}
+        </div>
+        ${this.alphaOnly ? nothing : html`${fine}${hex}`}
+        ${opacity}
         <button class="confirm" type="button" data-hp="action" data-action="colour-confirm" @click=${(e: Event) => this._confirm(e)}>${labels.confirm}</button>
       </div>`;
   }
@@ -1040,6 +1134,8 @@ export class HpColorOpacity extends LitElement {
   }
 
   render() {
+    if (this.inspector?.material) return html`<slot></slot>
+      ${(this._open || this._closing) && !this.disabled && this._supportsPopover() ? this._pickerTemplate(true) : nothing}`;
     const pct = Math.round(Math.min(1, Math.max(0, Number(this.opacity) || 0)) * 100);
     const solid = this._solidSwatch;
     const color = safeStoredColor(this.color, '#607d8b');

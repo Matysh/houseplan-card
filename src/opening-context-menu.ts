@@ -50,10 +50,12 @@ export class OpeningContextMenu {
     if (this.runtime.properties.beforeIntent(show)) show();
     return true;
   }
-  private command(target: Menu, command: Command = 'settings'): void {
-    if (!this.menuCurrent(target)) return;
+  private command(target: Target, command: Command = 'settings'): void {
+    const current = () => (!('x' in target) || this.menu === target) && this.current(target)
+      && this.runtime.properties.selectedOpening?.id === target.id;
+    if (!current()) return;
     const run = () => {
-      if (!this.menuCurrent(target)) return;
+      if (!current()) return;
       this.close();
       if (command === 'hinges' || command === 'side') {
         const space = this.host._curSpaceCfg;
@@ -77,25 +79,30 @@ export class OpeningContextMenu {
     };
     if (this.runtime.properties.beforeIntent(run, true)) run();
   }
+  actions(id: string, menu?: Menu): EditorMenuItem[] {
+    const h = this.host;
+    const owner = menu ?? { id, space: h._space, authority: h._configWriteContext.claim(),
+      revision: h._cfgRev, epoch: h._cfgEpoch, navigation: this.runtime.navigationIntent };
+    const actions = openingOrientationActions(h._openingsR.find(o => o.id === id), h._haOpeningFeaturesApi);
+    return [
+      { key: 'settings', action: 'opening-settings', label: this.runtime.properties.t('opening_settings'), invoke: () => this.command(owner) },
+      ...(actions.hinges ? [{ key: 'hinges', action: 'opening-swap-hinges', label: this.runtime.properties.t('hinge'),
+        disabled: actions.disabled, invoke: () => this.command(owner, 'hinges') }] : []),
+      ...(actions.side ? [{ key: 'side', action: 'opening-change-side', label: this.runtime.properties.t('change_opening_side'),
+        disabled: actions.disabled, invoke: () => this.command(owner, 'side') }] : []),
+      { key: 'delete', action: 'opening-delete', label: this.host._t('btn.delete'), invoke: () => this.command(owner, 'delete') },
+    ];
+  }
   render() {
     if (this.menu && !this.menuCurrent(this.menu)) this.close();
     const owner = this.menu;
-    const actions = openingOrientationActions(owner ? this.host._openingsR.find(o => o.id === owner.id) : undefined,
-      this.host._haOpeningFeaturesApi);
+
     return this.presentation.render(owner ? {
       token: owner, hp: 'opening-context-menu', targetId: owner.id, anchor: menuPoint(owner.x, owner.y),
       label: this.runtime.properties.t('opening_settings'),
       returnFocus: this.host.renderRoot.querySelector('[data-hp="editor-close"]'),
       current: () => this.menuCurrent(owner), close: () => this.close(),
-      items: [
-        { key: 'settings', action: 'opening-settings', label: this.runtime.properties.t('opening_settings'), invoke: () => this.command(owner) },
-        ...(actions.hinges ? [{ key: 'hinges', action: 'opening-swap-hinges', label: this.runtime.properties.t('hinge'),
-          disabled: actions.disabled, invoke: () => this.command(owner, 'hinges') }] : []),
-        ...(actions.side ? [{ key: 'side', action: 'opening-change-side', label: this.runtime.properties.t('change_opening_side'),
-          disabled: actions.disabled, invoke: () => this.command(owner, 'side') }] : []),
-        { key: 'delete', action: 'opening-delete', label: this.host._t('btn.delete'), invoke: () => this.command(owner, 'delete') },
-        ...owner.extra,
-      ],
+      items: [...this.actions(owner.id, owner), ...owner.extra],
     } : null);
   }
 }

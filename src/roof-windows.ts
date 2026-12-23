@@ -16,6 +16,7 @@ import type { SpaceModel, RoomCfg } from './types';
 import type { SpaceGeometryState } from './geometry-history-state';
 
 export interface RoofWindowHost {
+  _editorRuntime?: { properties: { wide: boolean; retireSelection(): void } } | null;
   _space: string; _rotation: 0|45|90|135|180|225|270|315; _mode: string; _tool: MarkupTool; _suppressClick: boolean;
   _curSpaceCfg: { roof_windows?: RoofWindow[] } | null;
   readonly _canEdit: boolean;
@@ -152,7 +153,14 @@ export class RoofWindowRuntime {
     this.drag = null;
     if (drag.target.hasPointerCapture(drag.pointerId)) drag.target.releasePointerCapture(drag.pointerId);
   }
+  public compactOpen = false;
+  public openCompact(): void {
+    if (!this.selected) return;
+    this.compactOpen = true;
+    this.changed();
+  }
   public clear(): void {
+    this.compactOpen = false;
     this.cancelDrag();
     this.selectedId = null;
     this.preview = null;
@@ -163,6 +171,8 @@ export class RoofWindowRuntime {
     if (!this.canEdit || !this.items.some(window => window.id === id)) return false;
     if (!this.canSelect) this.host._activateMarkupTool('select');
     if (!this.canSelect) return false;
+    this.host._editorRuntime?.properties.retireSelection();
+    this.compactOpen = false;
     this.selectedId = id;
     this.selectionSpace = this.host._space;
     this.preview = null;
@@ -172,6 +182,7 @@ export class RoofWindowRuntime {
   }
   public focusEditorField(key: WindowField): void {
     if (!this.selected) return;
+    if (!this.host._editorRuntime?.properties.wide) this.openCompact();
     requestAnimationFrame(() => this.host.renderRoot.querySelector<HTMLElement>('#roof-' + key)?.focus());
   }
   public activate(): void {
@@ -248,6 +259,7 @@ export class RoofWindowRuntime {
       this.changed();
       return true;
     }
+    if (this.compactOpen) { this.compactOpen = false; this.changed(); return true; }
     this.clear();
     if (this.host._tool === 'skylight') this.host._activateMarkupTool('select');
     return true;
@@ -291,6 +303,7 @@ export class RoofWindowRuntime {
     event.stopPropagation();
     event.preventDefault();
     this.host._activateMarkupTool('select');
+    if (this.selectedId !== window.id) this.compactOpen = false;
     this.selectedId = window.id;
     this.selectionSpace = this.host._space;
     this.message = null;
@@ -447,13 +460,16 @@ export class RoofWindowRuntime {
       <span class="hp-prop-unit">${angular ? '°' : this.host._t('roof.cm')}</span></div></div>`;
   }
 
-  public panel(): TemplateResult | typeof nothing {
+  public panel(compact = false): TemplateResult | typeof nothing {
     if (!this.panelVisible) return nothing;
     const text = (key: I18nKey) => this.host._t(key);
     const window = this.selected;
     const room = this.host._spaceModel()?.rooms.find(candidate => candidate.id === window?.room_id);
-    const close = () => { this.clear(); this.host._activateMarkupTool('select'); };
-    return html`<aside class="hp-properties" data-hp="roof-properties" data-theme=${this.host.hass?.themes?.darkMode ? 'dark' : 'light'}
+    const close = () => {
+      if (compact) { this.compactOpen = false; this.changed(); return; }
+      this.clear(); this.host._activateMarkupTool('select');
+    };
+    return html`<aside class="hp-properties" data-hp="roof-properties" data-compact=${compact ? 'bottom' : nothing} data-theme=${this.host.hass?.themes?.darkMode ? 'dark' : 'light'}
       aria-label=${text('roof.title')} @pointerdown=${(e: Event) => e.stopPropagation()}
       @click=${(e: Event) => e.stopPropagation()} @wheel=${(e: Event) => e.stopPropagation()}>
       <header class="hp-prop-head">

@@ -1,6 +1,7 @@
 import { strictNumber } from '../../space-dialog';
-import { planLengthFromCm, renderLengthFromCm, RENDER_UNITS_PER_CM } from '../../physical-coordinates';
-import {parseSurfaceEdit} from '../../furniture-patterns';
+import { planLengthFromCm, planLengthToCm, renderLengthFromCm, RENDER_UNITS_PER_CM } from '../../physical-coordinates';
+import { editSurface, parseSurfaceEdit, resolveSurface } from '../../furniture-patterns';
+import type { HpFurnitureSurface } from '../furniture-surface';
 import { planHostOf } from '../../ha-plan-host';
 import { validFinishColor } from '../../model-finishes';
 import { captureToast } from '../../toast-presentation';
@@ -9,46 +10,66 @@ import { waitForPriorConfigWrite } from '../../prior-config-write';
 import { html, nothing, type TemplateResult } from 'lit';
 import { dialogPresence } from '../../dialog-presence';
 import { langOf } from '../../i18n';
-import { cmToField, setWallThickness, thicknessCmAt } from '../../wall-thickness';
+import { setWallThickness, thicknessCmAt } from '../../wall-thickness';
 import { GRID_PITCH, GRID_STEP_N, NORM_W } from '../../canvas-constants';
 import { supersedeDeferredWrite } from '../../config-adoption';
 import { devicePlacement, deviceVisualFields, applyDeviceVisualFields, type DeviceVisualState } from '../../device-position-history';
 import type { DeviceEditorHistoryState } from '../../device-position-history';
 import type { CommandPosition, NamedCommand } from '../../command-stack';
 import { normalizeHexColor } from '../../color-picker';
-import type { HpColorOpacity, ColorHexDraft } from '../../hp-color-opacity';
+import type { HpColorOpacity } from '../../hp-color-opacity';
 import { contentFingerprint } from '../../visual-continuity';
 import { buildOpeningDimensionContext, type OpeningDimension } from '../../opening-dimensions';
 import { ensureFormKitStyles } from '../form-kit';
 import { sourcePicker } from '../form-kit';
 import { liveText, liveTextToken } from '../../logic';
-import { decorStyleOf } from '../decor/geometry';
 import { decorSelectionMembers } from '../decor/selection';
-import type { DecorGroupStylePatch } from '../decor/group-edit';
 import { parseGroupColor } from './group-color-draft';
-import { PropertiesFieldController, PropertiesCommandLane, parsePropertiesNumber, propertiesIdentityKey, samePropertiesValue,
-  type PropertiesIdentity, type PropertiesCommit, type PropertiesParse, type PropertiesDraft } from './controller';
+import { displayNumber, roundedInput, PropertiesFieldController, PropertiesCommandLane, parsePropertiesNumber, propertiesIdentityKey, samePropertiesValue,
+  type PropertiesIdentity, type PropertiesCommit, type PropertiesParse, type PropertiesChange } from './controller';
 import { propertiesCatalog, resolvePropertiesTarget, type PropertiesTarget, type PropertiesSpace } from './catalog';
 import { propertiesIcon, renderPropertiesSurface, type PropertiesField, type PropertiesSurface } from './surface';
 import { propertiesT, type PropertiesString } from './strings';
-import { canonicalPropertiesAngle } from './transforms';
+import { canonicalPropertiesAngle, decorPropertiesBox } from './transforms';
 import { openingPropertiesCore, selectOpeningReference, refreshOpeningReference, propertiesOpeningSides, openingPlacementSideLabels } from './physical';
 import { motionOpeningFeatures, validOpeningSectionWidth } from '../../opening-features';
 import { swingDoorPositionInBasis } from '../../opening-symbol-placement';
 import { patchPropertiesTarget, propertiesColor } from './patch';
-import { sceneHeightInput, sceneHeightText } from '../scene-height-input';
+import { sceneHeightInput } from '../scene-height-input';
 import { renderPropertiesSelection } from './selection';
 import { PropertiesSectionMotion } from './section-motion';
 import { wallDimensionHint } from './dimension-hint';
 import { parsePropertiesColor, propertiesColorDraft } from './color-draft';
-import { isImageBox, type DecorShape, type DecorStyle } from '../decor/types';
+import type { Stair } from '../../stairs';
+import { isImageBox, type DecorShape } from '../decor/types';
 import type { DecorSelectionPress } from '../decor/group-press';
 import type { SpaceGeometryState } from '../../geometry-history-state';
 import { DecorGroupTextBoxes } from '../decor/group-selection';
 import type { DevItem, Marker, ServerConfig } from '../../types';
 import type { HouseplanEditorRuntime } from '../../houseplan-editor-runtime';
 
+export interface PropertiesPlanPreview {
+  decor?: ReadonlyMap<string, DecorShape>;
+  stair?: Stair;
+  backdrop?: PropertiesSpace;
+  device?: { id: string; x?: number; y?: number; size?: number; angle?: number };
+}
+
+/** A pointer gesture borrows the current draft. Only release edits the form. */
+export interface PropertiesDecorMove {
+  owner: PropertiesIdentity;
+  decor: Map<string, DecorShape>;
+}
+
+const previewFields = new Set([
+  'x', 'y', 'w', 'h', 'angle', 'length', 'radius', 'size', 'size_cm', 'width_cm',
+  'flip_h', 'flip_v', 'tv_diagonal', 'stair_railing', 'stair_travel', 'direction',
+  'stroke', 'fill', 'opacity', 'line_style',
+]);
+
 const PROPERTIES_MIN_WIDTH = 1024;
+// These outlines and dimensions belong to the plan even when the inspector is hidden.
+const planCanvasSelection = (kind?: string) => kind === 'contour' || kind === 'partition' || kind === 'opening';
 const bindingOf = (device: DevItem): string => device.marker?.binding ?? (device.bindingKind === 'virtual' ? 'virtual' : `${device.bindingKind}:${device.bindingRef}`);
 const ok: PropertiesCommit = { ok: true };
 const failure = (key: PropertiesString): PropertiesCommit => ({ ok: false, error: { key } });
@@ -62,32 +83,35 @@ export class PropertiesEditor {
   private selectionContext: { authority: object; adoption: number } | null = null;
   private groupTarget: { identity: PropertiesIdentity; items: readonly DecorShape[]; target: PropertiesTarget | null } | null = null;
   private readonly groupText = new DecorGroupTextBoxes();
-  private decorPreview: { draft: PropertiesDraft | null; raw: string; identity: PropertiesIdentity | null;
-    decor: readonly DecorShape[]; error?: string; pending: boolean; value: PropertiesDraft | null;
-    patch: DecorGroupStylePatch | null; ids: ReadonlySet<string> } | null = null;
   private frozenReference: OpeningDimension | null = null;
   private referenceAttempted = false;
   public openingReferenceEpoch = 0;
   private dimensionCache: { key: string; value: ReturnType<typeof buildOpeningDimensionContext> } | null = null;
   private observer: ResizeObserver | null = null;
   private observed: Element | null = null;
-  private readonly pointerGuard = (event: Event): void => {
-    if (!this.wide || this.host._editorSecondaryDialogBlocked) return;
+  /** Called by the card's capture handler, before picking and object drags.
+   * The selected decor object can still move as part of its current draft. */
+  guardStagePress(event: PointerEvent): boolean {
+    if ((!this.panelOpen && !planCanvasSelection(this.selected?.kind)) || this.host._editorSecondaryDialogBlocked) return false;
     const path = event.composedPath() as Element[];
-    if (!path.some(node=>node?.classList?.contains('stage'))) return;
-    const node = path.some(item=>item?.matches?.('.hp-node-handle'));
-    const handle = node || path.some(item=>item?.matches?.('.dthandle,.bdhandle,.rotate-handle,[data-led-handle],.roomlabel,.rlhandle'));
-    const drawing = this.host._mode === 'plan' && this.host._tool !== 'select'
-      || this.host._mode === 'decor' && this.host._decorTool !== 'select';
-    if (this.fields.draft && (handle || drawing)) {
-      event.preventDefault(); event.stopImmediatePropagation();
-      void this.fields.finishThen(() => { if (node) this.setSelection(null); });
-    } else if (node) this.setSelection(null);
-  };
+    if (!path.includes(this.host._stageEl!)) return false;
+    if (!this.fields.draft) {
+      if (event.button === 0 && path.some(item => item.matches?.('.hp-node-handle'))) this.setSelection(null);
+      return false;
+    }
+    const hit = path.find(item => item.matches?.('.dshape[data-hp="decor"]'));
+    if (hit && event.button === 0 && !event.ctrlKey && !event.metaKey && !this.host._decorMove
+        && this.canMoveDraft(hit.getAttribute('data-id'))) {
+      const active = (this.host.renderRoot as ShadowRoot).activeElement;
+      if (active instanceof HTMLElement && active.closest('.hp-properties')) active.blur();
+      return false;
+    }
+    return true;
+  }
   private width = 0;
+  private compactSide: 'left' | 'right' | 'top' | 'bottom' | null = null;
   private presentation: TemplateResult | null = null;
   private planHover: { clientX: number; clientY: number } | null = null;
-  private suspendedColor: {draft: NonNullable<PropertiesFieldController['draft']>; value: ColorHexDraft} | null = null;
   private handoff: object | null = null;
   private ratioLocked = true;
   private ratio: number | null = null;
@@ -101,16 +125,23 @@ export class PropertiesEditor {
       identity: () => this.identity,
       authority: () => this.allowed ? this.commandAuthority() : null,
       read: (identity, field) => {
-        const value = this.field(identity, field)?.value;
+        const descriptor = this.field(identity, field);
+        if (descriptor?.material) {
+          const { maps, slot } = descriptor.material;
+          return [maps.material_modes?.[slot.key], maps.material_colors?.[slot.key], maps.material_patterns?.[slot.key]];
+        }
+        const value = descriptor?.value;
+        if (value === null && descriptor?.placeholder !== undefined) return undefined;
         if (propertiesColor(value)) return { ...value, color: normalizeHexColor(value.color)! };
         return (field === 'size' || field === 'opacity') && typeof value === 'number' ? value / 100 : value;
       },
       parse: (field, raw) => this.parse(field, raw),
-      commit: (identity, field, value, before, current) => this.commit(identity, field, value, before, current),
+      commit: (identity, changes, current) => this.commit(identity, changes, current),
       changed: () => this.host.requestUpdate(), focus: field => this.focus(field),
       beforeFinish: field => {
         const control = [...this.host.renderRoot.querySelectorAll<HTMLElement>('[data-property]')].find(node=>node.dataset.property===field);
-        const picker = control?.querySelector<HpColorOpacity>('hp-color-opacity');
+        const picker = control?.querySelector<HpColorOpacity>('hp-color-opacity')
+          ?? control?.querySelector<HpFurnitureSurface>('hp-furniture-surface')?.picker;
         return picker && !picker.prepareCompletion() ? {key:picker.invalidOpacity ? 'invalid_number' : 'invalid_color'} : null;
       },
     }, this.lane);
@@ -123,6 +154,38 @@ export class PropertiesEditor {
   }
   command<T>(run: () => Promise<T>): Promise<T> { this.commandAuthority(); return this.lane.run(run); }
   private get handingOff(): boolean { this.commandAuthority(); return !!this.handoff; }
+  private canMoveDraft(id: string | null): boolean {
+    const owner = this.identity;
+    return !!owner && owner.editor === 'decor' && owner.kind !== 'backdrop' && !owner.objectIds
+      && owner.objectId === id && this.host._decorTool === 'select' && !this.host._modeTransitionBusy
+      && !this.host._editorSecondaryDialogBlocked && !this.variable && !this.handingOff
+      && !!this.fields.previewDraft && !this.fields.draft?.pending;
+  }
+
+  beginDraftMove(shape: DecorShape): PropertiesDecorMove | undefined {
+    if (!this.fields.draft || !this.canMoveDraft(shape.id)) return;
+    const projected = this.planPreview()?.decor?.get(shape.id) ?? shape;
+    return { owner: this.identity!, decor: new Map([[shape.id, projected]]) };
+  }
+
+  finishDraftMove(draft: PropertiesDecorMove, start: DecorShape, end: DecorShape): void {
+    if (draft.owner !== this.identity || !this.canMoveDraft(start.id) || start.id !== end.id) return;
+    const before = decorPropertiesBox(start), after = decorPropertiesBox(end);
+    const length = (cm: number) => displayNumber(cm / (this.host._imperial ? 2.54 : 1));
+    for (const axis of ['x', 'y'] as const) {
+      if (Math.abs(after[axis] - before[axis]) > 1e-9)
+        this.fields.edit(axis, length(planLengthToCm(after[axis])));
+    }
+    // A wall magnet can also turn furniture. A free move keeps the prior angle exact.
+    if (end.kind === 'furniture' && Math.abs(after.angle - before.angle) > 1e-9)
+      this.fields.edit('angle', displayNumber(canonicalPropertiesAngle(after.angle)));
+    if ((end.kind === 'furniture' || end.kind === 'model3d') && start.kind === end.kind
+        && end.elevation_cm !== undefined && end.elevation_cm !== start.elevation_cm) {
+      const key = end.kind === 'furniture' ? 'furniture_elevation' : 'model_elevation';
+      if (!this.fields.get(key) && this.field(draft.owner, key)) this.fields.edit(key, length(end.elevation_cm));
+    }
+  }
+
   /** A dirty/pending field consumes the press; its asynchronous completion never replays a drag. */
   beforeDecorGroupPress(): boolean {
     if (this.host._saveConfigDebounced.pending()) this.host._saveConfigDebounced.flush();
@@ -175,7 +238,38 @@ export class PropertiesEditor {
       && mode !== 'view' && !!host._serverCfg && !!host._configWriteGuard()();
   }
   private get allowed(): boolean { return this.allowedForMode(this.host._mode); }
+  /** Only a docked inspector reserves canvas width. An overlay uses the same draft and controls. */
   get wide(): boolean { return this.allowed && this.width >= PROPERTIES_MIN_WIDTH; }
+  get panelOpen(): boolean {
+    return this.allowed && (this.width >= PROPERTIES_MIN_WIDTH || !!this.compactSide || !!this.fields.draft);
+  }
+  private sideForSelection() {
+    const root = this.host.renderRoot;
+    const card = root.querySelector('ha-card')?.getBoundingClientRect();
+    const box = root.querySelector('.stage .dtframe .dtbox, .hp-prop-wall-band, .hp-prop-group-selection, .physical-hit.selected')?.getBoundingClientRect();
+    if (this.width >= 720) return card && box && box.left + box.right > card.left + card.right ? 'left' : 'right';
+    return card && box && box.top + box.bottom > card.top + card.bottom ? 'top' : 'bottom';
+  }
+  openCompact(id: string, field?: string): void {
+    const owner = this.identity;
+    if (this.wide || !owner || owner.objectId !== id || this.handingOff) return;
+    this.compactSide = this.sideForSelection();
+    this.host.requestUpdate();
+    if (field) { this.focus(field); return; }
+    void this.host.updateComplete.then(() => {
+      if (this.compactSide && owner === this.identity)
+        this.host.renderRoot.querySelector<HTMLElement>('[data-action="properties-close"]')?.focus({ preventScroll: true });
+    });
+  }
+  private closeCompact(): void {
+    if (this.fields.draft) { this.fields.guard(); this.host.requestUpdate(); return; }
+    this.closeTransient();
+    this.compactSide = null;
+    this.host.requestUpdate();
+    void this.host.updateComplete.then(() => {
+      this.host.renderRoot.querySelector<HTMLElement>('.editor-secondary .decor-selection-actions button:not(:disabled)')?.focus({ preventScroll: true });
+    });
+  }
   get cardWidth():number{return this.width;}
   reservedWidthForMode(mode:string):number{return this.allowedForMode(mode)&&this.width>=PROPERTIES_MIN_WIDTH?360:0;}
   get identity(): PropertiesIdentity | null {
@@ -209,7 +303,7 @@ export class PropertiesEditor {
   }
   retireSelection(): void { this.handoff = null; this.setSelection(null); }
   get selectedTextId(): string | null {
-    const target = this.wide && this.identity ? this.target() : null;
+    const target = this.panelOpen && this.identity ? this.target() : null;
     return target?.kind === 'decor' && target.value.kind === 'text' ? target.value.id : null;
   }
   private target(identity = this.selected): PropertiesTarget | null {
@@ -239,43 +333,50 @@ export class PropertiesEditor {
   observe(): void {
     const card = this.host.renderRoot.querySelector('ha-card');
     if (!card || card === this.observed) return;
-    this.observer?.disconnect(); this.observed?.removeEventListener('pointerdown', this.pointerGuard, true);
-    this.observed = card; card.addEventListener('pointerdown', this.pointerGuard, true);
+    this.observer?.disconnect();
+    this.observed = card;
     const update = () => {
       const width = card.getBoundingClientRect().width;
-      const changed = (width >= PROPERTIES_MIN_WIDTH) !== (this.width >= PROPERTIES_MIN_WIDTH); this.width = width;
-      if (changed && width < PROPERTIES_MIN_WIDTH) {
+      const changed = (width >= PROPERTIES_MIN_WIDTH) !== (this.width >= PROPERTIES_MIN_WIDTH);
+      const switchSide = !!this.compactSide && (width >= 720) !== (this.width >= 720);
+      this.width = width;
+      if (width >= PROPERTIES_MIN_WIDTH) {
+        this.compactSide = null;
+        this.pickedRoom = null;
+        if (this.host._roofWindows?.compactOpen) this.host._roofWindows.compactOpen = false;
+      }
+      else if (switchSide || (changed && this.fields.draft)) this.compactSide = this.sideForSelection();
+      if (changed && width < PROPERTIES_MIN_WIDTH && !this.fields.draft) {
         const hadFocus = (this.host.renderRoot as ShadowRoot).activeElement?.closest('.hp-properties');
-        const draft = this.fields.draft;
-        const picker = [...this.host.renderRoot.querySelectorAll<HTMLElement>('.hp-properties [data-property]')]
-          .find(el=>el.dataset.property===draft?.field)?.querySelector<HpColorOpacity>('hp-color-opacity');
-        const value = picker?.captureHexDraft();
-        if (draft && value) this.suspendedColor = {draft,value};
         this.closeTransient();
         if (hadFocus) this.host.renderRoot.querySelector<HTMLElement>('[data-hp="editor-close"]')?.focus({preventScroll:true});
       }
       const top = this.host.renderRoot.querySelector('.head')?.getBoundingClientRect().height ?? 64;
       (card as HTMLElement).style.setProperty('--hp-properties-top', `${top}px`);
-      if (changed) this.host.requestUpdate();
+      if (changed || switchSide) this.host.requestUpdate();
     };
     this.observer = new ResizeObserver(update); this.observer.observe(card);
     const head = this.host.renderRoot.querySelector('.head'); if (head) this.observer.observe(head);
     update();
   }
   dispose(): void {
+    this.compactSide = null;
     this.presentation = null;
     this.clearPlanHover();
     this.motionEpoch++; this.sectionMotion.dispose();
-    this.observer?.disconnect(); this.observed?.removeEventListener('pointerdown', this.pointerGuard, true);
+    this.observer?.disconnect();
     this.observer = null; this.observed = null; this.dimensionCache = null;
     this.selected = null; this.variable = null; this.fields.invalidate(); this.groupText.clear();
     this.lane.retire(); this.laneAuthority = null; this.handoff = null;
   }
   focusContextField(field: string): void { this.focus(field); }
   private focus(field: string): void {
-    if (!this.wide) return;
+    if (!this.panelOpen) return;
     void this.host.updateComplete.then(() => {
       const root = [...this.host.renderRoot.querySelectorAll<HTMLElement>('[data-property]')].find(el => el.dataset.property === field);
+      const group = root?.closest('details');
+      if (group) group.open = true;
+      root?.scrollIntoView?.({ block: 'nearest' });
       (root?.querySelector<HTMLElement>('[aria-invalid="true"]')
         ?? root?.querySelector<HTMLElement>('input,textarea,select,button,hp-color-opacity'))?.focus({ preventScroll: true });
     });
@@ -289,10 +390,12 @@ export class PropertiesEditor {
     if (host._ledEditor?.sel !== (identity?.kind === 'led' ? identity.objectId : null)) host._ledEditor?.select(identity?.kind === 'led' ? identity.objectId : null);
   }
   private setSelection(identity: PropertiesIdentity | null): void {
+    if (this.pickedRoom) { this.pickedRoom = null; this.host.requestUpdate(); }
+    if (identity?.editor === 'plan' && this.host._roofWindows?.selected) this.host._roofWindows.clear();
     if (propertiesIdentityKey(identity) === propertiesIdentityKey(this.selected)
       && (!identity || this.identity === this.selected)) return;
     this.runtime.keyboardNudge.retire();
-    this.fields.invalidate(); this.selected = identity; this.groupTarget = null;
+    this.fields.invalidate(); this.selected = identity; this.groupTarget = null; this.compactSide = null;
     this.selectionContext = identity?.editor === 'decor' ? { authority: this.host._configWriteContext.claim(), adoption: this.host._adoption.adoptionEpoch } : null;
     this.frozenReference = null; this.referenceAttempted = false;
     this.openingReferenceEpoch++;
@@ -308,10 +411,9 @@ export class PropertiesEditor {
   /** False consumes a dirty-field press. A delayed success selects, never replays a drag. */
   select(kind: string, objectId: string, binding?: string): boolean {
     if (this.handingOff) return false;
-    if (!this.wide && kind !== 'opening') {
-      if (this.selected?.kind === 'opening') this.setSelection(null);
-      return this.host._mode === 'decor' && kind !== 'backdrop' ? this.selectDecorIds([objectId]) : true;
-    }
+    // In drawing tools the native gesture owns transient segments until it commits.
+    if (!this.wide && this.host._mode === 'plan' && this.host._tool !== 'select') return true;
+    if (!this.wide && this.host._mode === 'decor' && kind !== 'backdrop') return this.selectDecorIds([objectId]);
     if (kind === 'opening') {
       const opening = (this.host._curSpaceCfg as PropertiesSpace).openings?.find(o => o.id === objectId);
       binding = JSON.stringify(opening?.host ? [opening.host.kind, opening.host.id] : null);
@@ -319,7 +421,7 @@ export class PropertiesEditor {
     const identity: PropertiesIdentity = { spaceId: this.host._space, editor: this.host._mode as PropertiesIdentity['editor'], kind, objectId, ...(binding !== undefined ? { binding } : {}) };
     if (!this.target(identity)) return false;
     if (propertiesIdentityKey(identity) === propertiesIdentityKey(this.identity)) {
-      if (this.fields.draft) { void this.fields.finish(); return false; }
+      if (this.fields.draft) { this.fields.guard(); return false; }
       return true;
     }
     if (this.fields.draft) { void this.fields.finishThen(() => this.setSelection(identity)); return false; }
@@ -338,9 +440,28 @@ export class PropertiesEditor {
       .sort((a, b) => a.d - b.d || a.wall.id.localeCompare(b.wall.id))[0];
     return hit?.wall.id ?? null;
   }
+  // Rooms use their own settings dialog and do not have an inspector identity.
+  private pickedRoom: { id: string; label: boolean; space: string } | null = null;
+  get roomSelection() {
+    const pick = this.pickedRoom;
+    return pick && !this.wide && this.host._mode === 'plan' && this.host._tool === 'select'
+      && this.host._space === pick.space && this.host._spaceModel()?.rooms.some(r => r.id === pick.id) ? pick : null;
+  }
+  selectRoom(id: string, label = false): void {
+    if (this.wide || this.host._tool !== 'select' || this.fields.draft) return;
+    this.setSelection(null);
+    if (this.host._roofWindows?.selected) this.host._roofWindows.clear();
+    this.pickedRoom = { id, label, space: this.host._space };
+    this.host.requestUpdate();
+  }
   selectPlanPoint(point: number[]): void {
     const id = this.planHit(point);
-    if (id) this.select('contour', id); else this.clear();
+    if (id) { this.select('contour', id); return; }
+    if (!this.wide) {
+      const room = [...(this.host._spaceModel()?.rooms ?? [])].reverse().find(r => this.runtime._pointInRoom(point, r));
+      if (room?.id) { this.selectRoom(room.id); return; }
+    }
+    this.clear();
   }
   hoverPlan(event: { clientX: number; clientY: number }): void {
     this.planHover = { clientX: event.clientX, clientY: event.clientY };
@@ -352,19 +473,19 @@ export class PropertiesEditor {
   }
   private paintPlanHover(): void {
     const stage = this.host.renderRoot.querySelector<HTMLElement>('.stage');
-    const hit = this.planHover && this.wide && this.host._mode === 'plan' && this.host._tool === 'select'
+    const hit = this.planHover && this.allowed && this.host._mode === 'plan' && this.host._tool === 'select'
       && !this.host._editorSecondaryDialogBlocked && !!this.planHit(this.runtime._svgPoint(this.planHover as MouseEvent));
     stage?.toggleAttribute('data-plan-select-hit', !!hit);
   }
   backgroundClick(event: MouseEvent): void {
-    if (!this.wide || this.host._suppressClick || this.host._mode !== 'devices') return;
+    if (this.host._suppressClick || this.host._mode !== 'devices') return;
     const path = event.composedPath() as Element[];
     if (path.some(node => node?.matches?.('.dev,[data-led-select],[data-led-handle],button,hp-dialog,.editor-secondary'))) return;
     this.clear();
   }
   /** Newly created native objects get the same selection owner as direct picking. */
   syncNative(): void {
-    if ((!this.wide && this.host._mode !== 'decor') || this.fields.draft) return;
+    if (!this.allowed || this.fields.draft || this.roomSelection) return;
     const host = this.host;
     if (this.identity?.kind === 'decor-group' && !host._decorSel) return;
     // Decor creation retains the drawing tool and replaces its native ID even
@@ -383,17 +504,24 @@ export class PropertiesEditor {
     }
   }
   clear(): void { if (!this.handingOff) void this.fields.finishThen(() => this.setSelection(null)); }
+  private pickers(): HpColorOpacity[] {
+    const root = this.host.renderRoot;
+    const pickers = [...root.querySelectorAll<HpColorOpacity>('.hp-properties hp-color-opacity')];
+    for (const row of root.querySelectorAll<HpFurnitureSurface>('.hp-properties hp-furniture-surface')) {
+      if (row.picker) pickers.push(row.picker);
+    }
+    return pickers;
+  }
   private closeTransient(): void {
-    for (const picker of this.host.renderRoot.querySelectorAll<HpColorOpacity>('.hp-properties hp-color-opacity')) picker.closePicker();
+    for (const picker of this.pickers()) picker.closePicker();
   }
   get colorPickerOpen(): boolean {
-    return [...this.host.renderRoot.querySelectorAll<HpColorOpacity>('.hp-properties hp-color-opacity')]
-      .some(picker => picker.pickerOpen);
+    return this.pickers().some(picker => picker.pickerOpen);
   }
   /** Modes/floors/actions and all preserved full dialogs use the same completion gate. */
   beforeIntent(action: () => void, modal = false, compactDecor = false): boolean {
-    if (this.handingOff) return false;
-    if (!this.wide && !compactDecor) { if (modal) this.fields.invalidate(); return true; }
+    if (this.handingOff || this.fields.guard()) return false;
+    if (!this.panelOpen && !compactDecor) { if (modal) this.fields.invalidate(); return true; }
     if (!this.fields.draft && !this.host._writesPending) return true;
     const showToast = captureToast(this.host);
     const authority = this.commandAuthority(), identity = this.identity, receipt = {};
@@ -412,17 +540,21 @@ export class PropertiesEditor {
   }
   invoke(action: () => void): void { if (this.beforeIntent(action)) action(); }
   toolChanged(tool: string): void {
-    if (!this.wide && this.host._mode !== 'decor' && this.identity?.kind !== 'opening') return;
     if (tool === 'backdrop') this.select('backdrop', this.host._space);
     else if (tool !== 'select') this.setSelection(null);
   }
   escape(event: KeyboardEvent): boolean {
-    if ((!this.wide && !this.decorSelectionCount && this.identity?.kind !== 'opening') || !this.identity || this.host._editorSecondaryDialogBlocked) return false;
+    if ((!this.identity && !this.roomSelection) || this.host._editorSecondaryDialogBlocked) return false;
     if (this.host._deviceDrag || this.host._opDrag || this.host._decorDraft || this.host._decorMove || this.host._dtDrag
       || this.runtime.backdropGesture.active || this.host._resize?.dragging || this.runtime.nodeMove?.dragging
       || this.runtime.physicalGesture?.active) return false;
     if (event.key !== 'Escape') return false;
-    event.preventDefault(); this.clear(); return true;
+    event.preventDefault();
+    if (!this.fields.cancel()) {
+      if (this.compactSide) this.closeCompact();
+      else this.clear();
+    }
+    return true;
   }
 
   private dimensionContext() {
@@ -515,7 +647,7 @@ export class PropertiesEditor {
     }
     return propertiesCatalog(target, {
       nodeIndex: host._ledEditor?.nodeIndex,
-      space: host._curSpaceCfg as PropertiesSpace, t: this.t,
+      space: host._curSpaceCfg as PropertiesSpace, t: this.t, language: langOf(host._presentation, host._config?.language),
       position: d => { const raw=host._livePos(d),p=host._deviceContacts?.position(d.id,raw)??raw; return { x: p.x / NORM_W, y: p.y / NORM_W }; },
       textBox: shape => host._dtBox?.id === shape.id ? { w: host._dtBox.w / NORM_W, h: host._dtBox.h / NORM_W } : { w: 0, h: 0 },
       fontCm: shape => host._decorTextSizeCm(shape), imageName: id => host._decorAssets.get(id)?.name ?? '',
@@ -532,6 +664,94 @@ export class PropertiesEditor {
       stairFallback: { color: host._decorStyle.color, opacity: host._decorStyle.opacity, fillColor: host._decorStyle.color, fillOpacity: 0 },
     });
   }
+  /** One render-only projection for the artwork and both selection frames. */
+  planPreview(): PropertiesPlanPreview | undefined {
+    if (!this.fields.draft || !this.panelOpen) return;
+    const owner = this.identity;
+    if (!owner || (owner.editor === 'plan' && owner.kind !== 'stair')) return;
+    const moving = this.host._decorMove?.draft;
+    if (moving?.owner === owner) return moving;
+    const drafts = this.fields.previewDrafts(key => previewFields.has(key)
+      || key.startsWith('surface_') || key.startsWith('finish_'));
+    if (!drafts.length) return;
+    const target = this.target(owner);
+    if (!target) return;
+
+    if (target.kind === 'device') {
+      const device: NonNullable<PropertiesPlanPreview['device']> = { id: target.value.id };
+      let changed = false;
+      for (const { field, lastValidNumber: value, before } of drafts) {
+        if (value === undefined || samePropertiesValue(value, before)) continue;
+        if (field === 'x' || field === 'y') device[field] = renderLengthFromCm(value);
+        else if (field === 'size' || field === 'angle') device[field] = value;
+        else continue;
+        changed = true;
+      }
+      return changed ? { device } : undefined;
+    }
+
+    // Reuse Save's ordered transforms on isolated records, without changing history or defaults.
+    const preview: PropertiesSpace = { id: owner.spaceId, title: '' };
+    if (target.kind === 'backdrop') Object.assign(preview, target.value);
+    else if (target.kind === 'stair') preview.stairs = [target.value];
+    else if (target.kind === 'decor') preview.decor = [target.value];
+    else if (target.kind === 'decor-group') preview.decor = target.value;
+    else return;
+    const context = { ratio: this.ratioLocked ? this.ratio : null, openingReference: null };
+    let painted = false;
+    for (const { field, raw, before, lastValidNumber } of drafts) {
+      // Keep the latest complete number or color while editing a partial token.
+      let value: unknown = lastValidNumber;
+      if (typeof before !== 'number') {
+        const pair = target.kind !== 'decor-group' && (field === 'stroke' || field === 'fill')
+          ? propertiesColorDraft(raw)?.value : undefined;
+        const parsed = pair ? { ok: true as const, value: pair } : this.parse(field, raw);
+        if (!parsed.ok) continue;
+        value = parsed.value;
+      }
+      if (value === undefined || samePropertiesValue(value, before)) continue;
+      const part = resolvePropertiesTarget(owner, preview, [], []);
+      if (part && patchPropertiesTarget(preview, part, field, value, context)) painted = true;
+    }
+    if (!painted) return;
+    if (target.kind === 'backdrop') return { backdrop: preview };
+    return preview.decor ? { decor: new Map(preview.decor.map(shape => [shape.id, shape])) }
+      : { stair: preview.stairs?.[0] };
+  }
+
+  /** Derive a small, stable palette when opening a picker, never on a drag frame. */
+  private projectColors(model: PropertiesSurface): string[] {
+    const colors = new Set<string>();
+    const add = (value?: string) => {
+      const hex = value && normalizeHexColor(value);
+      if (hex && colors.size < 16) colors.add(hex.toLowerCase());
+    };
+    for (const group of model.groups) for (const field of group.fields) {
+      const raw = this.fields.get(field.key)?.raw;
+      if (field.material) {
+        const { slot, maps } = field.material;
+        const edit = parseSurfaceEdit(raw);
+        add(resolveSurface(slot, edit ? { ...maps, ...editSurface(maps, slot.key, edit) } : maps).applied.color);
+      } else if (propertiesColor(field.value)) {
+        const draft = raw && parsePropertiesColor(raw);
+        add(draft && draft.ok && propertiesColor(draft.value) ? draft.value.color : field.value.color);
+      } else if (field.control === 'finish' && typeof field.value === 'string') add(raw ?? field.value);
+    }
+    for (const space of (this.host._serverCfg?.spaces ?? []) as PropertiesSpace[]) {
+      for (const shape of space.decor ?? []) {
+        add(shape.color);
+        if ('fill_color' in shape) add(shape.fill_color);
+        if ('material_colors' in shape) Object.values(shape.material_colors ?? {}).forEach(add);
+        if (colors.size === 16) return [...colors];
+      }
+      for (const room of space.rooms ?? []) {
+        add(room.settings?.custom_fill?.c);
+        add(room.settings?.name_color?.c);
+      }
+    }
+    return [...colors];
+  }
+
   private field(identity: PropertiesIdentity, key: string): PropertiesField | undefined {
     if (!this.target(identity)) return undefined;
     return this.model(identity).groups.flatMap(group => group.fields).find(field => field.key === key);
@@ -557,6 +777,11 @@ export class PropertiesEditor {
       return { ok:true,value:Math.max(field.min!,Math.min(field.max!,value*(imperial?2.54:1))) };
     }
     if (key.startsWith('led_height_') && !raw.trim()) return {ok:true, value:undefined};
+    raw = roundedInput(raw);
+    // Re-entering the visible, rounded value must not quantize the stored geometry.
+    if (typeof field.value === 'number' && raw === displayNumber(field.value / (imperial ? 2.54 : 1))) {
+      return { ok: true, value: key === 'size' || key === 'opacity' ? field.value / 100 : field.value };
+    }
     if (field.placeholder !== undefined && field.min !== undefined && field.max !== undefined) {
       const height = sceneHeightInput(raw, imperial, [field.min, field.max]);
       if (height.ok) return { ok: true, value: height.value };
@@ -574,81 +799,56 @@ export class PropertiesEditor {
     // The descriptor uses percentages; the storage pair uses fractions.
     return key === 'size' || key === 'opacity' ? { ok: true, value: value / 100 } : result;
   }
-  private edit(field: PropertiesField, raw: string, finish = false): void {
-    if (!this.wide || this.variable || this.host._editorSecondaryDialogBlocked || field.mode) return;
+  private edit(field: PropertiesField, raw: string): void {
+    if (!this.panelOpen || this.variable || this.host._editorSecondaryDialogBlocked || field.mode) return;
     if (field.key === 'led_node' && this.host._ledEditor) {
+      if (this.fields.draft?.pending || this.fields.guard()) return;
       this.host._ledEditor.nodeIndex = Number(raw);
       this.host.requestUpdate();
       return;
     }
     if (field.key === 'ratio') {
-      if (!this.fields.draft) {
+      if (!this.fields.draft?.pending) {
         this.ratioLocked = raw === 'true'; const target = this.target();
         this.ratio = target?.kind === 'decor' && isImageBox(target.value) && this.ratioLocked ? target.value.w / target.value.h : null;
+        if (this.ratio && this.fields.get('w')) this.fields.discard('h');
         this.host.requestUpdate();
       }
       return;
     }
-    if (this.fields.edit(field.key, raw)) {
-      const draft = this.fields.draft;
-      if ((field.control === 'color' || field.control === 'group-color') && draft && draft.error?.key !== 'external_change') {
-        const result = this.parse(field.key, raw); draft.error = result.ok ? null : result.error;
-      }
-      if (finish) void this.fields.finish();
+    if (!this.fields.edit(field.key, raw)) return;
+    if (this.ratio && (field.key === 'w' || field.key === 'h')) this.fields.discard(field.key === 'w' ? 'h' : 'w');
+    if (field.control === 'color' || field.control === 'group-color') this.fields.validate(field.key);
+    if (field.control === 'toggle' || field.control === 'select' || field.control === 'choices') {
+      this.fields.validate(field.key, true);
     }
   }
 
-  /** A field preview paints only its owned object; it never mutates configuration. */
-  previewDecorStyle(shape: DecorShape | null | undefined, style: DecorStyle): DecorStyle {
-    const current = this.fields.draft, identity = this.identity, decor = this.host._decorList;
-    let cache = this.decorPreview;
-    if (!cache || cache.draft !== current || cache.raw !== (current?.raw ?? '') || cache.identity !== identity
-      || cache.decor !== decor || cache.error !== current?.error?.key || cache.pending !== !!current?.pending) {
-      const value = this.fields.previewDraft;
-      const parsed = value?.identity.kind === 'decor-group'
-        ? parseGroupColor(value.raw, value.field === 'fill' ? 'fill' : 'stroke') : null;
-      this.decorPreview = cache = { draft: current, raw: current?.raw ?? '', identity, decor,
-        error: current?.error?.key, pending: !!current?.pending, value,
-        patch: parsed?.ok ? parsed.value as DecorGroupStylePatch : null,
-        ids: new Set(value?.identity.objectIds ?? []) };
-    }
-    const draft = cache.value;
-    if (shape && draft?.identity.kind === 'decor-group' && cache.ids.has(shape.id)) {
-      const patch = cache.patch;
-      if (!patch) return style;
-      return patch.channel === 'fill' ? { ...style,
-        ...(patch.color === undefined ? {} : { fillColor: patch.color }), ...(patch.opacity === undefined ? {} : { fillOpacity: patch.opacity }) }
-        : { ...style, ...(patch.color === undefined ? {} : { color: patch.color }), ...(patch.opacity === undefined ? {} : { opacity: patch.opacity }) };
-    }
-    if (!shape || draft?.identity.editor !== 'decor' || draft.identity.objectId !== shape.id) return style;
-    const color = propertiesColorDraft(draft.raw);
-    if (!color?.inline) return style;
-    return draft.field === 'stroke' ? { ...style, color: color.value.color, opacity: color.value.opacity }
-      : draft.field === 'fill' ? { ...style, fillColor: color.value.color, fillOpacity: color.value.opacity,
-        fill: color.value.noFill !== true } : style;
-  }
-
-  private async commit(identity: PropertiesIdentity, field: string, value: unknown, _before: unknown, current: () => boolean): Promise<PropertiesCommit> {
+  private async commit(identity: PropertiesIdentity, changes: readonly PropertiesChange[], current: () => boolean): Promise<PropertiesCommit> {
     const host = this.host;
     if (host._saveConfigDebounced.pending()) host._saveConfigDebounced.flush();
     try { await waitForPriorConfigWrite(host); } catch { return failure('save_error'); }
     if (!current() || !this.allowed) return failure('external_change');
     const target = this.target(identity);
-    const currentField = this.field(identity, field);
-    if (!target || !currentField || currentField.mode) return failure('external_change');
-    if (target.kind === 'opening' && field === 'length' && typeof value === 'number'
-      && !validOpeningSectionWidth({ ...target.value, length: planLengthFromCm(value) })) {
-      return failure('opening_sections_dont_fit');
+    if (!target) return failure('external_change');
+    for (const { field, value } of changes) {
+      const currentField = this.field(identity, field);
+      if (!currentField || currentField.mode) return failure('external_change');
+      if (target.kind === 'opening' && field === 'length' && typeof value === 'number'
+        && !validOpeningSectionWidth({ ...target.value, length: planLengthFromCm(value) })) {
+        return failure('opening_sections_dont_fit');
+      }
     }
-    if (target.kind === 'device') return this.commitDevice(identity, target.value, target.marker, field, value, current);
-    if (target.kind === 'led' && field.startsWith('led_height_')) {
+    if (target.kind === 'device') return this.commitDevice(identity, target.value, target.marker, changes, current);
+    if (target.kind === 'led') {
+      const [{ field, value }] = changes;
+      if (changes.length !== 1 || !field.startsWith('led_height_')) return failure('external_change');
       if (value !== undefined && (typeof value !== 'number' || !Number.isFinite(value))) return failure('invalid_number');
       const saved = await host._ledEditor?.editNodeHeight(identity.spaceId,target.value.id,
         Number(field.slice('led_height_'.length)),value as number | undefined,'properties');
       return saved === 'ok' ? ok : failure(saved === 'conflict' ? 'external_change' : 'save_error');
     }
     const previous: ServerConfig = structuredClone(host._serverCfg!);
-    const previousStyle = { ...host._decorStyle };
     const snapshot = this.runtime._geometrySnapshot(identity.spaceId);
     const space = host._curSpaceCfg as PropertiesSpace;
     const physical = ['partition', 'contour', 'column', 'opening'].includes(target.kind);
@@ -656,39 +856,42 @@ export class PropertiesEditor {
     // No asynchronous work here: a rejected preparer must not leave its local
     // candidate (or a newly picked default style) visible without a writer.
     try {
-    const wallHeightEdit = field === 'height_cm' && (target.kind === 'contour' || target.kind === 'partition');
-    if (target.kind === 'contour' && !wallHeightEdit) {
-      if (field !== 'cm' || typeof value !== 'number' || value < 0 || value > 100
-        || value === 0 && space.openings?.some(o => o.host?.kind === 'wall' && o.host.id === target.value.id)) return failure('geometry_error');
-      const a = target.value.a.map(n => n * NORM_W), b = target.value.b.map(n => n * NORM_W);
-      const walls = setWallThickness(host._curSpaceCfg.walls, a, b, value || null, host._wallKeyPitch, NORM_W);
-      // Remove only the selected restored zero carrier from normalization cuts.
-      const openCuts = host._openCuts().filter(cut => !value || !([a,b].every(p => {
-        const dx = cut[2] - cut[0], dy = cut[3] - cut[1], length = Math.hypot(dx,dy);
-        return length > 0 && Math.abs((p[0]-cut[0])*dy-(p[1]-cut[1])*dx)/length < GRID_PITCH*.02;
-      })));
-      const normalized = host._normalizeWalls(walls, openCuts);
-      if (normalized.length) host._curSpaceCfg.walls = normalized; else delete host._curSpaceCfg.walls;
-      for (const segment of space.wall_segments ?? []) segment.cm = thicknessCmAt(normalized, segment.a, segment.b, GRID_STEP_N, 1);
-    } else if (!patchPropertiesTarget(space, target, field, value, {
-      ratio: this.ratioLocked ? this.ratio : null, openingReference: this.reference(target) })) return failure('geometry_error');
-    if (contentFingerprint(previous) === contentFingerprint(host._serverCfg)) return ok;
-    name = this.t(target.kind === 'decor-group' ? 'group_style_history' : 'history', { name: this.model(identity).title });
-    const authored = target.kind === 'partition' && /^[ab][01]$/.test(field)
-      ? [(space.partitions?.find(w => w.id === target.value.id) ?? target.value)[field[0] as 'a' | 'b']] : [];
-    if (physical && !this.runtime._commitPhysicalGeometry(name, snapshot, authored, false,
-      wallHeightEdit ? { kind: 'metadata' }
-        : target.kind === 'partition' ? { kind: 'partitions', ids: [target.value.id] }
-        : target.kind === 'contour' ? { kind: 'thickness', edges: [{ kind: 'wall', id: target.value.id }], cm: value as number }
-          : target.kind === 'opening' ? { kind: 'openings', ids: [target.value.id] }
-            : { kind: 'metadata' })) return failure('geometry_error');
-    if (target.kind === 'decor' && target.value.kind !== 'image' && ['stroke', 'fill', 'width_cm'].includes(field)) {
-      const changed = this.target(identity);
-      if (changed?.kind === 'decor') this.runtime._updateDecorStyle(decorStyleOf(changed.value, host._decorStyle), true);
-    }
-    candidate = this.runtime._prepareConfigCandidate(host._serverCfg!);
+      // Patches replace array members. Re-resolve the latest shape before each edit.
+      for (const { field, value } of changes) {
+        const part = this.target(identity);
+        if (!part) throw new Error('Missing properties target');
+        if (part.kind === 'contour' && field !== 'height_cm') {
+          if (field !== 'cm' || typeof value !== 'number' || value < 0 || value > 100
+            || value === 0 && space.openings?.some(o => o.host?.kind === 'wall' && o.host.id === part.value.id)) throw new Error('Invalid wall thickness');
+          const a = part.value.a.map(n => n * NORM_W), b = part.value.b.map(n => n * NORM_W);
+          const walls = setWallThickness(host._curSpaceCfg.walls, a, b, value || null, host._wallKeyPitch, NORM_W);
+          // Remove only the selected restored zero carrier from normalization cuts.
+          const openCuts = host._openCuts().filter(cut => !value || !([a,b].every(p => {
+            const dx = cut[2] - cut[0], dy = cut[3] - cut[1], length = Math.hypot(dx,dy);
+            return length > 0 && Math.abs((p[0]-cut[0])*dy-(p[1]-cut[1])*dx)/length < GRID_PITCH*.02;
+          })));
+          const normalized = host._normalizeWalls(walls, openCuts);
+          if (normalized.length) host._curSpaceCfg.walls = normalized; else delete host._curSpaceCfg.walls;
+          for (const segment of space.wall_segments ?? []) segment.cm = thicknessCmAt(normalized, segment.a, segment.b, GRID_STEP_N, 1);
+        } else if (!patchPropertiesTarget(space, part, field, value, {
+          ratio: this.ratioLocked ? this.ratio : null, openingReference: this.reference(part) })) {
+          throw new Error('Invalid properties patch');
+        }
+      }
+      if (contentFingerprint(previous) === contentFingerprint(host._serverCfg)) return ok;
+      name = this.t(target.kind === 'decor-group' ? 'group_style_history' : 'history', { name: this.model(identity).title });
+      const edited = new Set(changes.map(change => change.field));
+      const partition = target.kind === 'partition' ? space.partitions?.find(w => w.id === target.value.id) ?? target.value : null;
+      const authored = partition ? (['a','b'] as const).filter(key => edited.has(key+'0') || edited.has(key+'1')).map(key => partition[key]) : [];
+      const thickness = changes.find(change => change.field === 'cm');
+      if (physical && !this.runtime._commitPhysicalGeometry(name, snapshot, authored, false,
+        target.kind === 'partition' && !(edited.size === 1 && edited.has('height_cm')) ? { kind: 'partitions', ids: [target.value.id] }
+          : target.kind === 'contour' && thickness ? { kind: 'thickness', edges: [{ kind: 'wall', id: target.value.id }], cm: thickness.value as number }
+            : target.kind === 'opening' ? { kind: 'openings', ids: [target.value.id] }
+              : { kind: 'metadata' })) throw new Error('Invalid physical geometry');
+      candidate = this.runtime._prepareConfigCandidate(host._serverCfg!);
     } catch {
-      host._adoption.stageLocalConfig(previous); host._decorStyle = previousStyle;
+      host._adoption.stageLocalConfig(previous);
       host._cfgEpoch++; host.requestUpdate(); return failure('geometry_error');
     }
     const attempt = this.runtime._stageOptimisticConfig(previous, candidate);
@@ -698,54 +901,82 @@ export class PropertiesEditor {
       await this.runtime._saveConfigNow(attempt, () => this.allowed && !!this.target(identity)
         && host._configWriteContext.current(authority, planHostOf(host)) && contentFingerprint(host._serverCfg) === attempt.attemptedFingerprint);
       if (!host._configWriteContext.current(authority, planHostOf(host)) || !this.allowed || !this.target(identity)) return failure('external_change');
-      this.runtime._recordGeometry(name, snapshot);
+      // A first save can normalize coordinates of unrelated walls and openings.
+      // Undo a presentation change against the accepted floor, keeping its physical geometry.
+      const accepted = !physical && snapshot ? this.runtime._geometrySnapshot(identity.spaceId) : null;
+      let before = snapshot;
+      if (accepted && snapshot) {
+        if (target.kind === 'decor' || target.kind === 'decor-group') before = { ...accepted, decor: snapshot.decor };
+        else if (target.kind === 'stair') before = { ...accepted, stairs: snapshot.stairs };
+        else if (target.kind === 'backdrop') before = { ...accepted, plan_transform: snapshot.plan_transform };
+      }
+      this.runtime._recordGeometry(name, before);
       host._cfgEpoch++; host.requestUpdate(); return ok;
     } catch (error) {
       if (host._configWriteContext.current(authority, planHostOf(host))) {
-        const rolledBack = host._rollbackOptimistic(attempt);
-        if (rolledBack) host._decorStyle = previousStyle;
-        restoreDeferred(rolledBack);
+        restoreDeferred(host._rollbackOptimistic(attempt));
       }
       host.requestUpdate(); return failure((error as {code?:string})?.code === 'conflict' ? 'external_change' : 'save_error');
     }
   }
 
-  private async commitDevice(identity: PropertiesIdentity, device: DevItem, marker: Marker | undefined, field: string, value: unknown,
+  /** Marker records are replaced on save. Rebind the rendered roster after the write succeeds. */
+  private refreshDeviceMarkers(): void {
+    this.host._regSignature = '';
+    this.host._maybeRebuildDevices();
+  }
+
+  private async commitDevice(identity: PropertiesIdentity, device: DevItem, marker: Marker | undefined, changes: readonly PropertiesChange[],
     current: () => boolean): Promise<PropertiesCommit> {
     const host = this.host;
-    if (!current() || device.bindingStatus?.kind === 'ha_disabled' || typeof value !== 'number') return failure('external_change');
+    if (!current() || device.bindingStatus?.kind === 'ha_disabled') return failure('external_change');
+    const placement: Partial<Record<'x'|'y', number>> = {};
+    const visual: Partial<Record<'size'|'angle', number>> = {};
+    for (const { field, value } of changes) {
+      if (typeof value !== 'number') return failure('geometry_error');
+      if (field === 'x' || field === 'y') placement[field] = planLengthFromCm(value);
+      else if (field === 'size' || field === 'angle') visual[field] = value;
+      else return failure('geometry_error');
+    }
+    const keys = (['size', 'angle'] as const).filter(key => visual[key] !== undefined);
     const authority = host._configWriteContext.claim();
     const owned = () => this.allowed && host._configWriteContext.current(authority, planHostOf(host)) && !!this.target(identity);
     const name = this.t('history', { name: device.name });
-    if (field === 'x' || field === 'y') {
+    if (placement.x !== undefined || placement.y !== undefined) {
       const before = devicePlacement(host._layout, device.id), raw = host._livePos(device);
       const position=host._deviceContacts?.position(device.id,raw)??raw;
-      const after = { x: position.x / NORM_W, y: position.y / NORM_W, s: device.space,
-        [field]: planLengthFromCm(value) };
+      const after = { x: position.x / NORM_W, y: position.y / NORM_W, s: device.space, ...placement };
       host._devicePositionBusy = true;
       try {
         await host._persistDevicePlacement(device.id, after);
         if (!owned()) return failure('external_change');
         host._devicePositionHistory.push({ name, before: { deviceId: device.id, spaceId: device.space, placement: before },
-          after: { deviceId: device.id, spaceId: device.space, placement: after } }); return ok;
+          after: { deviceId: device.id, spaceId: device.space, placement: after } });
       } catch { if (owned()) host._previewDevicePlacement(device.id, before); return failure('save_error'); }
       finally { if (host._configWriteContext.owns(authority)) { host._devicePositionBusy = false; host.requestUpdate(); } }
     }
-    if (field !== 'size' && field !== 'angle') return failure('geometry_error');
+    if (!keys.length) return ok;
+    // Layout and marker visual settings have separate persistence and history owners.
+    if (!owned() || changes.some(change => {
+      if (change.field !== 'angle' && change.field !== 'size') return false;
+      const value = this.field(identity, change.field)?.value;
+      return !samePropertiesValue(change.before, change.field === 'size' && typeof value === 'number' ? value / 100 : value);
+    })) return failure('external_change');
     const previous: ServerConfig = structuredClone(host._serverCfg!);
     const candidate: ServerConfig = structuredClone(previous);
     const source = candidate.markers.find(m => m.id === device.id) ?? { id: device.id, binding: bindingOf(device) };
-    const changed = { ...source, [field]: value };
+    const changed = { ...source, ...visual };
     candidate.markers = candidate.markers.some(m => m.id === device.id)
       ? candidate.markers.map(m => m.id === device.id ? changed : m) : [...candidate.markers, changed];
     const state = (m: Marker): DeviceVisualState => ({ kind: 'visual', deviceId: device.id, spaceId: device.space,
-      binding: bindingOf(device), fields: deviceVisualFields(m, [field]) });
+      binding: bindingOf(device), fields: deviceVisualFields(m, keys) });
     const before = state(marker ?? source), after = state(changed);
     const attempt = this.runtime._stageOptimisticConfig(previous, this.runtime._prepareConfigCandidate(candidate));
     const restoreDeferred = supersedeDeferredWrite(host._saveConfigDebounced);
     try {
       await this.runtime._saveConfigNow(attempt, () => owned() && contentFingerprint(host._serverCfg) === attempt.attemptedFingerprint);
       if (!owned()) return failure('external_change');
+      this.refreshDeviceMarkers();
       host._devicePositionHistory.push({ name, before, after }); return ok;
     } catch (error) { if (owned()) restoreDeferred(host._rollbackOptimistic(attempt));
       return failure((error as {code?:string})?.code === 'conflict' ? 'external_change' : 'save_error'); }
@@ -777,6 +1008,7 @@ export class PropertiesEditor {
         && host._devices.some(d=>d.id===target.deviceId && d.space===target.spaceId && bindingOf(d)===target.binding)
         && contentFingerprint(host._serverCfg) === attempt.attemptedFingerprint);
       if (!host._configWriteContext.current(authority, planHostOf(host))) return;
+      this.refreshDeviceMarkers();
       if (host._space !== target.spaceId) { host._commitSpace(target.spaceId); host._restoreZoom(); }
       showToast(host._t(direction === 'undo' ? 'history.undone' : 'history.redone', { name: command.name }), direction === 'undo' ? 'history.undone' : 'history.redone');
     } catch {
@@ -795,20 +1027,34 @@ export class PropertiesEditor {
     const motionEpoch = ++this.motionEpoch;
     void this.host.updateComplete.then(() => {
       this.paintPlanHover();
-      if (motionEpoch === this.motionEpoch) this.sectionMotion.update(this.wide
+      if (motionEpoch === this.motionEpoch) this.sectionMotion.update(this.panelOpen
         ? this.host.renderRoot.querySelector<HTMLElement>('.hp-properties') : null);
     });
     const owner = this.identity;
     if (this.selected && !owner) this.setSelection(null);
     this.fields.sync();
-    if (!this.wide) { this.presentation = null; return nothing; }
+    if (!this.panelOpen) { this.presentation = null; return nothing; }
     ensureFormKitStyles(this.host);
     const model = this.model(owner);
+    // Show the linked dimension without writing a second, rounded measurement.
+    const dimension = this.fields.get('w') ?? this.fields.get('h');
+    if (this.ratio && dimension?.lastValidNumber !== undefined) {
+      const value = dimension.lastValidNumber;
+      const width = dimension.field === 'w';
+      const other = model.groups.find(group => group.key === 'geometry')?.fields.find(field => field.key === (width ? 'h' : 'w'));
+      if (other) other.value = width ? value / this.ratio : value * this.ratio;
+    }
     const authority = this.host._configWriteContext.claim();
-    const current = () => this.wide && !this.host._modeTransitionBusy && !this.variable && !this.host._editorSecondaryDialogBlocked
+    const current = () => this.panelOpen && !this.host._modeTransitionBusy && !this.variable && !this.host._editorSecondaryDialogBlocked
       && this.host._configWriteContext.current(authority, planHostOf(this.host))
       && propertiesIdentityKey(this.identity) === propertiesIdentityKey(owner);
+    const language = langOf(this.host._presentation, this.host._config?.language);
     const view = renderPropertiesSurface(model, {
+      compact: this.wide ? undefined : { side: this.compactSide ?? 'bottom', close: () => { if (current()) this.closeCompact(); } },
+      inspector: {
+        owner: propertiesIdentityKey(owner), language, colors: () => this.projectColors(model),
+        selectionBounds: () => this.host.renderRoot.querySelector('.stage .dtframe .dtbox')?.getBoundingClientRect(),
+      },
       t: this.t, imperial: this.host._imperial, dark: this.host._presentation.themes?.darkMode,
       geometryHint:this.runtime.wallDimensions?key=>wallDimensionHint(this.runtime.wallDimensions,()=>{
         const dimensions=this.runtime.wallDimensions;
@@ -817,35 +1063,26 @@ export class PropertiesEditor {
           if(dimensions.sourceHint==='boundary')return this.t('wall_dimensions_boundary');
         }
         return key?this.t(key):null;
-      },()=>this.sectionMotion.update(this.wide?this.host.renderRoot.querySelector<HTMLElement>('.hp-properties'):null)):undefined,
+      },()=>this.sectionMotion.update(this.panelOpen?this.host.renderRoot.querySelector<HTMLElement>('.hp-properties'):null)):undefined,
       inlineColors: this.target(owner)?.kind === 'decor' || this.target(owner)?.kind === 'decor-group',
-      language:langOf(this.host._presentation,this.host._config?.language),decorShortcuts: this.host._mode === 'decor', controller: this.fields, pickerLabels: this.host._colorPickerLabels,
+      language, controller: this.fields, pickerLabels: this.host._colorPickerLabels,
       action: key => { if (current()) void this.fields.finishThen(() => this.action(key)); },
-      edit: (field, raw, finish) => { if (current()) this.edit(field, raw, finish); },
-      number: (field, value) => field.unit === 'cm'
-        ? field.placeholder === undefined ? cmToField(value, this.host._imperial) : sceneHeightText(value, this.host._imperial)
-        : String(Number(value.toFixed(4))),
+      edit: (field, raw) => { if (current()) this.edit(field, raw); },
+      number: (field, value) => displayNumber(value / (field.unit === 'cm' && this.host._imperial ? 2.54 : 1)),
       textSelection: input => { this.textCaret = { start: input.selectionStart, end: input.selectionEnd }; },
       insertVariable: () => { if (current()) this.openVariable(); },
-      enterField: key => {
-        if (!current() || !this.fields.draft || this.fields.draft.field === key) return;
-        const previous = this.fields.draft.field;
-        this.focus(previous);
-        void this.fields.finishThen(() => this.focus(key));
-      },
       mayFinish: current,
-      attachColor: (key,picker) => {
-        const suspended=this.suspendedColor;
-        if (suspended?.draft===this.fields.draft && suspended.draft.field===key) {
-          picker.resumeHexDraft(suspended.value); this.suspendedColor=null;
-        } else if (suspended?.draft!==this.fields.draft) this.suspendedColor=null;
-      },
     }, this.host._modeTransitionBusy || this.host._editorSecondaryDialogBlocked || !!this.variable || this.host._devicePositionBusy);
     return this.presentation = html`${view}${dialogPresence(this.renderVariable())}`;
   }
-  selection(): TemplateResult | typeof nothing {
-    if ((!this.wide && this.decorSelectionCount < 2 && this.identity?.kind !== 'opening') || !this.identity) return nothing;
+  selection(preview: PropertiesPlanPreview | undefined = this.host._decorMove?.draft): TemplateResult | typeof nothing {
+    if ((!this.wide && this.decorSelectionCount < 2 && !planCanvasSelection(this.selected?.kind)) || !this.identity) return nothing;
     let target = this.target();
+    if (target?.kind === 'decor') {
+      const projected = preview?.decor?.get(target.value.id);
+      if (projected) target = { ...target, value: projected };
+    }
+    if (target?.kind === 'backdrop' && preview?.backdrop) target = { ...target, value: preview.backdrop };
     if(target?.kind==='opening'&&this.host._opDrag?.id===target.value.id&&this.host._opDrag.preview)
       target={...target,value:this.host._opDrag.preview};
     const drag = this.runtime.physicalGesture.drag;
@@ -875,6 +1112,9 @@ export class PropertiesEditor {
     }
     if (target.kind === 'decor' && (key === 'decor-front' || key === 'decor-back')) {
       this.runtime.decorOrder.command(target.value.id, key === 'decor-front' ? 'front' : 'back'); return;
+    }
+    if (target.kind === 'decor' && key === 'decor-copy') {
+      this.runtime.decorOrder.command(target.value.id, 'copy'); return;
     }
     if (key === 'settings') {
       const device = target.kind === 'device' ? target.value : target.kind === 'led' ? target.device : undefined;
@@ -907,12 +1147,11 @@ export class PropertiesEditor {
   }
   private openVariable(): void {
     const target = this.target(), identity = this.identity;
-    if (!this.wide || !identity || target?.kind !== 'decor' || target.value.kind !== 'text' || this.variable) return;
+    if (!this.panelOpen || !identity || target?.kind !== 'decor' || target.value.kind !== 'text' || this.variable) return;
     const input = this.host.renderRoot.querySelector<HTMLTextAreaElement>('.hp-prop-text');
     if (input) this.textCaret = { start: input.selectionStart, end: input.selectionEnd };
-    const original = this.fields.draft?.field === 'text' ? this.fields.draft.raw : target.value.text;
-    if (!this.fields.draft && !this.fields.edit('text', original)) return;
-    if (this.fields.draft?.field !== 'text' || this.fields.draft.pending) return;
+    const original = this.fields.get('text')?.raw ?? target.value.text;
+    if (this.fields.draft?.pending) return;
     this.variable = { identity: propertiesIdentityKey(identity), authority: this.host._configWriteContext.claim(), original,
       start: Math.min(this.textCaret.start, original.length), end: Math.min(this.textCaret.end, original.length),
       entity: '', attribute: '', filter: '', open: false };
@@ -922,7 +1161,7 @@ export class PropertiesEditor {
     this.variable = null; this.host.requestUpdate();
     void this.host.updateComplete.then(() => {
       const input = this.host.renderRoot.querySelector<HTMLTextAreaElement>('.hp-prop-text');
-      if (input && this.wide) { input.focus({ preventScroll: true }); input.setSelectionRange(caret, end); }
+      if (input && this.panelOpen) { input.focus({ preventScroll: true }); input.setSelectionRange(caret, end); }
     });
   }
   private renderVariable(): TemplateResult | typeof nothing {
@@ -943,7 +1182,7 @@ export class PropertiesEditor {
       const value = current.attributes[key]; return value !== null && typeof value !== 'object' || Array.isArray(value);
     }).sort();
     const preview = liveText(text, null, this.host._renderPlanHass, id => this.host._planEntityAvailable(id));
-    const error = this.fields.draft?.error;
+    const error = this.fields.get('text')?.error;
     return html`<hp-dialog form-shell settings-layout compact class="ui-dialog hp-properties-variable" data-kind="properties-variable" wide
       .hass=${this.host._presentation} .title=${this.t('insert_variable')} @hp-close=${() => this.closeVariable()}>
       <div class="hp-prop-variable-body hpf-form">
@@ -969,8 +1208,7 @@ export class PropertiesEditor {
         <button data-hp="dialog-confirm" type="button" class="btn on insert" ?disabled=${!valid || !!this.fields.draft?.pending || !!error}
           @click=${async () => {
             if (this.variable !== dialog || !valid) return;
-            this.fields.edit('text', text);
-            if (await this.fields.finish() && this.variable === dialog) this.closeVariable(dialog.start + token.length, dialog.start + token.length);
+            if (this.fields.edit('text', text)) this.closeVariable(dialog.start + token.length, dialog.start + token.length);
           }}>${propertiesIcon('plus')}${this.t('insert')}</button></div>
     </hp-dialog>`;
   }

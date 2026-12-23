@@ -748,7 +748,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 | Merge | Joins adjacent rooms; a dialog chooses the surviving identity, name and area |
 | Split | Cuts a room from one wall to another; the larger part keeps the original room |
 | Resize | Moves one eligible horizontal/vertical wall without changing room topology. The common dimension layer reports changing physical intervals on both sides of both rooms' side walls; each room retains its area beside the moving wall |
-| Thickness | Changes one span or every wall of a room, including zero-thickness walls |
+| Thickness after selecting a wall | Changes one span or every wall of a room, including zero-thickness walls |
 | Height | Set the 3D height of the selected room wall segment or independent wall. Clear the field to inherit the space wall cut. An opening follows the segment it is attached to. |
 | Delete room | Deletes the room after choosing whether its exclusive physical walls remain; shared walls always remain |
 
@@ -835,7 +835,9 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 ### Wall thickness
 
-&emsp;&emsp;Select the value with the mouse to replace it. Drag the dialog by its background, label or unit to move it aside; it stays inside the stage and holds its screen position while you pan or zoom the plan. Closing it forgets that position. Wheel over the dialog changes neither the plan nor the value. Precise editing is intended for a desktop mouse; moving the dialog on touch is best effort.
+&emsp;&emsp;Choose **Select** and click a wall. Use **Thickness** in Properties on a wide editor or in the actions at the bottom of a narrow editor. For a room boundary you can apply the change to the whole room. On a shared wall, choose the room to update. Press Enter or click the checkmark in the compact actions to apply both the value and scope in one undoable step.
+
+&emsp;&emsp;The separate thickness dialog, when opened from a context command, can still be moved aside by its background, label or unit. Scrolling over it changes neither the plan nor the value.
 
 | Property | Behaviour |
 |---|---|

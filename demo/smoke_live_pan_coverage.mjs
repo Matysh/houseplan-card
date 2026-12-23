@@ -73,6 +73,8 @@ const liveState = () => page.evaluate(() => {
     }),
     marker: centre(root.querySelector('[data-hp="device"]')),
     room: centre(root.querySelector('[data-hp="room"]')),
+    floorHint: getComputedStyle(root.querySelector('.plan-svg')).willChange,
+    sharedFloorCamera: !!stage.querySelector('[data-hp-live-scene-exposed] [data-hp-mode-layer="rooms"].plan-svg'),
     effects: {
       dayCycle: [...root.querySelectorAll('.hp-day-cycle-env .hp-day-cycle-bg.active')].some(el=>window.__hpSceneOpacity(el)>0),
       glowBases: [...root.querySelectorAll('.glow-base-layer .glow-base')].filter(el=>window.__hpSceneOpacity(el)>0).length,
@@ -121,6 +123,7 @@ const compareCoverage = async (actual, reference, edge, background) => page.eval
   };
   let missing = 0;
   let referenceScenePixels = 0;
+  let filled = 0, whitePaper = 0;
   for (let y = 0; y < left.height; y += 1) {
     for (let x = 0; x < left.width; x += 1) {
       if (!inBand(x, y)) continue;
@@ -129,9 +132,15 @@ const compareCoverage = async (actual, reference, edge, background) => page.eval
       if (!referenceIsScene) continue;
       referenceScenePixels += 1;
       if (nearBackground(left.data, index)) missing += 1;
+      // The room paper is opaque white. Losing just the red fill used to
+      // pass the background-only check even when a whole strip was blank.
+      if (right.data[index] > 170 && right.data[index + 1] < 65 && right.data[index + 2] < 65) {
+        filled++;
+        if (left.data[index] > 245 && left.data[index + 1] > 245 && left.data[index + 2] > 245) whitePaper++;
+      }
     }
   }
-  return { sameSize: true, missing, referenceScenePixels };
+  return { sameSize: true, missing, referenceScenePixels, filled, whitePaper };
 }, {
   actual: actual.toString('base64'),
   reference: reference.toString('base64'),
@@ -248,6 +257,13 @@ const runPan = async ({ name, kind, dx, dy, edge, effects = null }) => {
     && heldState.allScenePromoted
     && settledState.allTemporaryStylesCleared;
   checks[`${name}TargetStableWhileHeld`] = diagnostics[name].targetStableWhileHeld;
+  if (effects?.dayCycle) {
+    checks[`${name}PaperAndFillShareCamera`] = [immediateState, heldState].every(
+      state => state.sharedFloorCamera && state.floorHint === 'auto',
+    ) && settledState.floorHint === 'opacity';
+    if (!effects.glow) checks[`${name}NoWhitePaperAtEdge`] = [immediateCoverage, heldCoverage]
+      .every(sample => sample.filled > 500 && sample.whitePaper === 0);
+  }
   if (effects) {
     const expected = (sample) => sample.roomFills > 0 && sample.hatchedWalls > 0
       && sample.customBackground

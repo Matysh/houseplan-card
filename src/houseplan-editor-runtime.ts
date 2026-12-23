@@ -1,5 +1,6 @@
 import { EditorInteraction, type EditorTarget } from './editor-interaction';
 import type { EditorMenuItem } from './editor-context-menu';
+import { compactSelection } from './editor-quick-actions';
 import { RENDER_UNITS_PER_CM, renderLengthFromCm, renderLengthToCm, renderAreaToM2 } from './physical-coordinates';
 import { markerHeightFields, markerHeightLimitCm, type MarkerHeightDraft } from './marker-height';
 import type { WallSegmentEntry } from './types';
@@ -111,7 +112,7 @@ import type { ConfigAdoption, GatedAdoptionInput, GatedAdoptionResult } from './
 import { isGeometryCleanupRefusal, supersedeDeferredWrite } from './config-adoption';
 import type { WallNodeEditor } from './wall-node-editor';
 import { type SpaceGeometryState, nodeHistoryNext } from './geometry-history-state';
-import { restoreDecorOnlyHistory, restoreNonPhysicalHistory } from './decor-history-restore';
+import { restoreDecorOnlyHistory, restoreNonPhysicalHistory, writtenDecorTarget } from './decor-history-restore';
 import { type HistoryApply, historyUnfit, runOrdinaryHistory } from './geometry-history-step';
 import { PhysicalWriteHistory, physicalHistoryChanged, physicalRollbackState } from './physical-write-history';
 import './hp-device-preview'; import './hp-zigbee-topology-settings';
@@ -346,7 +347,8 @@ import { renderBackdropGuard, renderPlanBackdropGuard, stagePlanFile, uploadPlan
 import { CommandStack } from './command-stack';
 import type { DeviceLayout, DevicePlacement, DeviceEditorHistoryState, DevicePositionState } from './device-position-history';
 import { DeviceStructureHistory } from './device-structure-history';
-import { PropertiesEditor } from './editors/properties/editor';
+import { PropertiesEditor, type PropertiesDecorMove } from './editors/properties/editor';
+import { propertiesIcon } from './editors/properties/surface';
 import { ExternalScreensEditor } from './editors/external-screens';
 import { MarkerAlertsEditor } from './editors/marker-alerts';
 import { SpacingMagnet, spacingMarkers } from './device-spacing'; // #873
@@ -671,7 +673,8 @@ export interface HouseplanEditorHostPort {
   _decorLargeCm: (value: number) => number;
   _decorLargeField: (cm: number) => number;
   _decorList: DecorShape[];
-  _decorMove: { id: string; start: number[]; screen: number[]; orig: DecorShape; pid: number; moved: boolean; before: SpaceGeometryState | null; selection?: DecorSelectionPress } | null;
+  _decorMove: { id: string; start: number[]; screen: number[]; orig: DecorShape; pid: number; moved: boolean;
+    before: SpaceGeometryState | null; selection?: DecorSelectionPress; draft?: PropertiesDecorMove } | null;
   _decorResolvedStyle: (shape?: DecorShape | null) => DecorStyle;
   _decorSel: string | null;
   _decorShapeDialog: DecorShapeDialog | null;
@@ -2573,7 +2576,7 @@ public _stagePointerCancel(ev: PointerEvent): void {
  * keeps the command on a temporary refusal and removes only it when unfit.
  */
 public _applyGeometryState(
-    state: SpaceGeometryState, allowHistoryBoundaryRepair = false,
+    state: SpaceGeometryState, allowHistoryBoundaryRepair = false, source?: SpaceGeometryState,
   ): HistoryApply {
     const host = this.host, config = host._serverCfg, ready = !!host._loadOk;
     // #843: node commands are server transactions of `_runNodeHistory`, never a local state.
@@ -2585,14 +2588,16 @@ public _applyGeometryState(
     let before: SpaceGeometryState | null = null;
     const space = host._space;
     try {
-      const target = this._canonicalWallChainHistoryState(state);
+      let target = this._canonicalWallChainHistoryState(state);
       if (target === 'state') return target;
       before = this._geometrySnapshot(target.spaceId);
       if (!before) return 'space';
       if (target.roomLabelPositions) before.roomLabelPositions = captureRoomLabelPositions(
         host._layout, Object.keys(target.roomLabelPositions));
-      const physicalChanged = spacePhysicalGeometryFingerprint(before)
-        !== spacePhysicalGeometryFingerprint(target);
+      const liveGeometry = spacePhysicalGeometryFingerprint(before);
+      if (source && !host._pendingPhysicalWrites.size && liveGeometry !== spacePhysicalGeometryFingerprint(target))
+        target = writtenDecorTarget(config, before, source, target);
+      const physicalChanged = liveGeometry !== spacePhysicalGeometryFingerprint(target);
       if (!physicalChanged && target.roof_windows?.length
           && !host._roofWindows.canRestoreHistory(before, target, host._spaceModelById(target.spaceId)))
         return 'geometry';
@@ -2704,7 +2709,7 @@ public _stepGeometryHistory(direction: 'undo' | 'redo'): HistoryApply | null {
     const position = command && host._geometryHistory.positionOf(command);
     const outcome = runOrdinaryHistory({
       stack: host._geometryHistory,
-      apply: (state) => this._applyGeometryState(state, true),
+      apply: (state) => this._applyGeometryState(state, true, direction === 'undo' ? command?.after : command?.before),
       text: (key, params) => host._t(key as I18nKey, params),
       toast: (text, id) => host._showToast(text, id),
     }, direction);
@@ -2842,6 +2847,7 @@ public editorHandleTarget(path: Element[]): EditorTarget | undefined {
     if (!space) return [];
     const raw = this._svgPoint(event), roots = h.renderRoot as ShadowRoot;
     const layers = roots.elementsFromPoint?.(event.clientX, event.clientY) ?? [];
+    const openings = h._openingsR;
     const targets = new Map<string, EditorTarget>();
     const offer = (target: EditorTarget) => {
       const key = target.kind + ':' + target.id;
@@ -2857,17 +2863,22 @@ public editorHandleTarget(path: Element[]): EditorTarget | undefined {
         offer({ kind: 'partition', id, label: h._t('markup.partition'), node });
       else if (hook === 'wall-column' && space.wall_columns.some(item => item.id === id))
         offer({ kind: 'column', id, label: h._t('markup.column'), node });
-      else if (hook === 'opening' && h._openingsR.some(item => item.id === id))
+      else if (hook === 'opening' && openings.some(item => item.id === id))
         offer({ kind: 'opening', id, label: this.properties.t('opening_settings'), node });
       else if (hook === 'stair')
         offer({ kind: 'stair', id, label: h._t('markup.stairs'), node });
       else if (hook === 'roof-window')
         offer({ kind: 'roof', id, label: h._t('roof.title'), node });
     }
-    const opening = this._openingAt(raw);
+    const opening = this._openingAt(raw, openings);
     if (opening) offer({ kind: 'opening', id: opening.id, label: this.properties.t('opening_settings') });
     const contour = this.properties.planHit(raw);
     if (contour) offer({ kind: 'contour', id: contour, label: t('Contour wall', 'Стена контура') });
+    // An opening owns its cutout. Keep unrelated hits, even at a junction.
+    for (const { id, host, orphanReason } of openings) {
+      if (host && !orphanReason && targets.has('opening:' + id))
+        targets.delete((host.kind === 'wall' ? 'contour:' : 'partition:') + host.id);
+    }
     const face = this._existingWallFaceAt(raw);
     if (face) offer({ kind: 'wall-face', id: face.key, label: t('Closed contour', 'Замкнутый контур'), point: raw });
     for (const room of [...space.rooms].reverse())
@@ -2933,6 +2944,7 @@ public editorHandleTarget(path: Element[]): EditorTarget | undefined {
     if (target.kind === 'room' || target.kind === 'room-label' || target.kind === 'room-resize') {
       if (!h._spaceModel()?.rooms.some(item => item.id === target.id)) return false;
       if (h._tool === 'resize') h._resize.selectRoom(target.id);
+      else this.properties.selectRoom(target.id, target.kind === 'room-label');
       return true;
     }
     if (!this.properties.select(target.kind, target.id)) return false;
@@ -2945,7 +2957,9 @@ public editorHandleTarget(path: Element[]): EditorTarget | undefined {
   public editorTargetCommands(target: EditorTarget): EditorMenuItem[] {
     const h = this.host, i = this.interaction, t = i.text.bind(i), item = i.item.bind(i);
     const choose = (field?: string) => {
-      if (this.selectEditorTarget(target) && field) this.properties.focusContextField(field);
+      if (!this.selectEditorTarget(target)) return;
+      if (target.kind === 'roof' && !this.properties.wide) h._roofWindows.openCompact();
+      else if (field) this.properties.focusContextField(field);
     };
     const property = (field?: string) => item('properties', h._t('btn.properties'), () => choose(field));
     const field = (key: string, label: string) => item(key, label, () => choose(key));
@@ -2976,6 +2990,7 @@ public editorHandleTarget(path: Element[]): EditorTarget | undefined {
           const readonlyWall = h._spaceModel()?.wall_segments.find(row => row.id === target.id);
           if (!readonlyWall) return;
           if (this.properties.wide) choose('cm');
+          else if (h._tool === 'select' && this.selectEditorTarget(target)) this.properties.openCompact(target.id, 'cm');
           else {
             this._activateMarkupTool('wallthick');
             if (h._tool === 'wallthick') this._wallThickClick([(wall.a[0] + wall.b[0]) / 2, (wall.a[1] + wall.b[1]) / 2]);
@@ -2990,7 +3005,7 @@ public editorHandleTarget(path: Element[]): EditorTarget | undefined {
       case 'stair': {
         const stair = h._spaceModel()?.stairs.find(row => row.id === target.id);
         if (!stair) return [];
-        return [item('properties', h._t('btn.properties'), () => this.stairs.openProperties(target.id)),
+        return [item('properties', h._t('stairs.properties'), () => this.stairs.openProperties(target.id)),
           ...(this.properties.wide ? [field(stair.kind === 'straight' ? 'length' : 'radius', t('Dimensions', 'Размеры')),
             field('angle', t('Rotate', 'Поворот')), field('direction', this.properties.t(stair.kind === 'spiral' ? 'winding' : 'direction')),
             field('stair_railing', t('Railing', 'Перила')),
@@ -3201,10 +3216,7 @@ public _markupClick(ev: MouseEvent): void {
     if (this.host._tool === 'select') {
       // Real object hits keep their normal selection/drag ownership.
       if (!this._roomFaceObjectHit(raw, path) && this._offerExistingWallFace(raw)) return;
-      if (this.properties.wide) {
-        this.properties.selectPlanPoint(raw); return;
-      }
-      this.properties.clear(); this.host._physicalSel = null; this.stairs.clearSelection();
+      this.properties.selectPlanPoint(raw);
       return;
     }
     if (this.host._tool === 'resize') {
@@ -4707,16 +4719,17 @@ public _decorShapeDown(ev: PointerEvent, shape: DecorShape): void {
     ev.preventDefault();
     const ids = this.properties.decorSelectionIds;
     const retain = t === 'select' && (ev.ctrlKey || ev.metaKey || ids.length > 1 && ids.includes(shape.id));
-    if (t === 'select' && (retain ? !this.properties.beforeDecorGroupPress() : !this.properties.select(shape.kind, shape.id))) return;
+    const draft = t === 'select' && !retain ? this.properties.beginDraftMove(shape) : undefined;
+    if (t === 'select' && !draft && (retain ? !this.properties.beforeDecorGroupPress() : !this.properties.select(shape.kind, shape.id))) return;
     if (t === 'erase') {
       this.host._decorEraseConfirm = { id: shape.id, kind: shape.kind };
       return;
     }
     if (!retain) this.host._decorSel = shape.id;
     this.host._decorMove = {
-      id: shape.id, start: this._svgPoint(ev), orig: JSON.parse(JSON.stringify(shape)),
+      id: shape.id, start: this._svgPoint(ev), orig: draft?.decor.get(shape.id) ?? structuredClone(shape),
       screen: [ev.clientX, ev.clientY],
-      pid: ev.pointerId, moved: false, before: this._geometrySnapshot(),
+      pid: ev.pointerId, moved: false, draft, before: draft ? null : this._geometrySnapshot(),
       ...(retain ? { selection: { ids: [...ids], items: structuredClone(this.host._decorList),
         screen: [ev.clientX, ev.clientY] as const, toggle: ev.ctrlKey || ev.metaKey, displaced: false, valid: true,
         authority: this.host._configWriteContext.claim(), adoption: this.host._adoption.adoptionEpoch, space: this.host._space } } : {}),
@@ -4724,14 +4737,22 @@ public _decorShapeDown(ev: PointerEvent, shape: DecorShape): void {
     capturePointer(ev);
   }
 
+/** For panel edits only the gesture layer changes until release, even during snapping. */
+private _paintDecorMove(update: (item: DecorShape) => DecorShape): void {
+    const move = this.host._decorMove;
+    if (!move) return;
+    if (move.draft) move.draft.decor.set(move.id, update(move.orig));
+    else this.host._curSpaceCfg.decor = this.host._decorList.map(item => item.id === move.id ? update(item) : item);
+    this.host.requestUpdate();
+  }
+
 public _decorMoveUpdate(ev: PointerEvent): void {
     const m = this.host._decorMove; if (!m) return;
     if (m.selection) { this._decorGroupMove(ev); return; }
     if (Math.hypot(ev.clientX - m.screen[0], ev.clientY - m.screen[1]) <= 3) {
       if (m.moved) {
-        this.host._curSpaceCfg.decor = this.host._decorList.map(item => item.id === m.id ? m.orig : item);
         m.moved = false;
-        this.host.requestUpdate();
+        this._paintDecorMove(() => m.orig);
       }
       return;
     }
@@ -4761,14 +4782,9 @@ public _decorMoveUpdate(ev: PointerEvent): void {
     dy = Math.max(-lim - curY, Math.min(lim - curY - h, dy));
     if (!dx && !dy && !m.moved) return;
     m.moved = !!(dx || dy);
-    const sp = this.host._curSpaceCfg;
-    sp.decor = this.host._decorList.map((x) => {
-      if (x.id !== m.id) return x;
-      const o: any = m.orig;
-      if (x.kind === 'line') return { ...x, x1: o.x1 + dx, y1: o.y1 + dy, x2: o.x2 + dx, y2: o.y2 + dy };
-      return { ...x, x: o.x + dx, y: o.y + dy };
-    });
-    this.host.requestUpdate();
+    this._paintDecorMove(item => item.kind === 'line'
+      ? { ...item, x1: o.x1 + dx, y1: o.y1 + dy, x2: o.x2 + dx, y2: o.y2 + dy }
+      : { ...item, x: o.x + dx, y: o.y + dy });
   }
 public _dmUp(): void {
     flushHouseplanPointerMove(this.host, 'decor-move'); const move = this.host._decorMove;
@@ -4778,7 +4794,10 @@ public _dmUp(): void {
       if (ids) this.properties.selectDecorIds(ids);
     }
     if (move?.moved && (!selection || selection.valid && this._decorSelectionPressCurrent(selection))) {
-      if (selection) this.properties.finishDecorGroupMove(move.before, selection, () => this._decorSelectionPressCurrent(selection));
+      if (move.draft) {
+        const placed = move.draft.decor.get(move.id);
+        if (placed) this.properties.finishDraftMove(move.draft, move.orig, this._raiseDecorAtPlacement(placed, move.orig));
+      } else if (selection) this.properties.finishDecorGroupMove(move.before, selection, () => this._decorSelectionPressCurrent(selection));
       else {
         const space = this.host._curSpaceCfg;
         const selected = this.host._decorList.find(item => item.id === move.id);
@@ -5159,11 +5178,6 @@ public _decorSaveShape(): void {
         } as DecorShape;
       }
       return shape;
-    });
-    if (d.kind !== 'image') this._updateDecorStyle({ ...style,
-      fill: d.kind === 'rect' || d.kind === 'ellipse' ? style.fill : this.host._decorStyle.fill,
-      fillColor: d.kind === 'rect' || d.kind === 'ellipse' ? style.fillColor : this.host._decorStyle.fillColor,
-      fillOpacity: d.kind === 'rect' || d.kind === 'ellipse' ? style.fillOpacity : this.host._decorStyle.fillOpacity,
     });
     this.host._decorShapeDialog = null;
     this._recordGeometry(this.host._t('history.decor_edit'), before);
@@ -5636,15 +5650,14 @@ public _furnMoveUpdate(ev: PointerEvent): void {
         || Math.abs(angle - (Number(o.angle) || 0)) > 1e-9;
     if (!changed && !m.moved) return;
     m.moved = changed;
-    sp.decor = this.host._decorList.map((s) => {
-      if (s.id !== m.id) return s;
-      if (!changed) return o;
-      const out: any = { ...s, x, y };
+    this._paintDecorMove(item => {
+      if (!changed) return m.orig;
+      if (item.kind !== 'furniture') return item;
+      const out = { ...item, x, y };
       if (angle) out.angle = Number(angle.toFixed(2));
       else delete out.angle;
       return out;
     });
-    this.host.requestUpdate();
   }
 
 public _decorApplyBox(id: string, box: { x: number; y: number; w: number; h: number }): void {
@@ -5814,15 +5827,6 @@ public _renderDrawWallControl(): TemplateResult {
 
 public _renderPlanSecondary(): EditorSecondaryModel | null {
     const contextId = this.host._editorSecondaryContextId;
-    const opening = this.properties.selectedOpening;
-    if (opening && !this.properties.wide && this.host._tool === 'select') return {
-      contextId, kind: 'selection', ariaLabel: this.properties.t('opening_settings'),
-      content: html`<button class="btn ghost" data-hp="action" data-action="opening-settings"
-        @click=${() => this._runEditorContext(contextId, () => {
-          const current = this.host._openingsR.find(o => o.id === opening.id);
-          if (current) this._editOpening(current);
-        })}><ha-icon icon="mdi:tune"></ha-icon>${this.properties.t('opening_settings')}</button>`,
-    };
     const sel = this.host._physicalSel;
     if (sel) {
       const exists = sel.kind === 'partition'
@@ -5925,11 +5929,14 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
         ? workstationTarget(this.host._decorList, selected) : null;
       const tvMount = this.host._canEdit && this.host._haFurnitureWorkstationApi === 2
         ? tvMountTarget(this.host._decorList, selected) : null;
+      // The inspector already owns these commands. Keep any unique detach action.
+      const inPanel = this.properties?.panelOpen && this.properties.identity?.objectId === selected.id;
+      if (inPanel && workstation?.desk.workstation !== 'mounted' && !tvMount?.mounted) return null;
       return {
         contextId,
         kind: 'selection',
         ariaLabel: this.host._t('editor.context_actions', { object: label }),
-        visibleLabel: label,
+        visibleLabel: inPanel ? label : undefined,
         layout: 'actions',
         content: html`
           <div class="decor-selection-actions">
@@ -5970,17 +5977,26 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
                   this._saveConfig();
                   this.host.requestUpdate();
                 })}>${this.host._t(tvMount.mounted ? 'decor.tv_unmount' : 'decor.tv_mount')}</button>` : nothing}
-            ${(['front', 'back'] as const).map(direction => html`<button class="btn ghost" data-hp="action" data-action=${`decor-${direction}`}
-              ?disabled=${(direction === 'front' ? this.host._decorList[this.host._decorList.length - 1] : this.host._decorList[0])?.id === selected.id}
-              @click=${() => this._runEditorContext(contextId, () => this.decorOrder.command(selected.id, direction))}>
-              ${this.decorOrder.label(direction)}</button>`)}
-          <button data-hp="action" data-action="decor-properties" class="btn ghost" @click=${() => this._runEditorContext(contextId, () => {
-            const current = this.host._dtSel;
-            if (current) this._openDecorProperties(current);
-          })}><ha-icon icon="mdi:tune"></ha-icon>${this.host._t('btn.properties')}</button>
-          <button data-hp="action" data-action="decor-delete" class="btn danger" @click=${() => this._runEditorContext(contextId, () => this._decorDeleteSel())}>
-            <ha-icon icon="mdi:delete-outline"></ha-icon>${this.host._t('btn.delete')}
-          </button></div>`,
+            ${inPanel ? nothing : html`<div class="decor-quick">
+              <button data-hp="action" data-action="decor-properties" aria-label=${this.host._t('btn.properties')} data-hp-tooltip=${this.host._t('btn.properties')} class="btn ghost"
+                @click=${() => this._runEditorContext(contextId, () => this.properties.openCompact(selected.id))}>
+                <ha-icon icon="mdi:tune"></ha-icon>${this.host._t('btn.properties')}</button>
+              <button data-hp="action" data-action="decor-copy" aria-label=${this.properties.t('duplicate')} data-hp-tooltip=${this.properties.t('duplicate')} class="btn ghost"
+                @click=${() => this._runEditorContext(contextId, () => this.decorOrder.command(selected.id, 'copy'))}>
+                ${propertiesIcon('copy')}${this.properties.t('duplicate')}</button>
+              <div class="decor-order">
+                ${(['front', 'back'] as const).map(direction => html`<button class="btn ghost" data-hp="action" data-action=${`decor-${direction}`}
+                  aria-label=${this.properties.t(direction === 'front' ? 'bring_front' : 'send_back')}
+                  data-hp-tooltip=${this.properties.t(direction === 'front' ? 'bring_front' : 'send_back')}
+                  ?disabled=${(direction === 'front' ? this.host._decorList[this.host._decorList.length - 1] : this.host._decorList[0])?.id === selected.id}
+                  @click=${() => this._runEditorContext(contextId, () => this.decorOrder.command(selected.id, direction))}>
+                  ${propertiesIcon(direction)}${this.properties.t(direction === 'front' ? 'bring_front' : 'send_back')}</button>`)}
+              </div>
+              <button data-hp="action" data-action="decor-delete" class="btn danger" aria-label=${this.host._t('btn.delete')}
+                data-hp-tooltip=${this.host._t('btn.delete')} @click=${() => this._runEditorContext(contextId, () => this._decorDeleteSel())}>
+                ${propertiesIcon('delete')}</button>
+            </div>`}
+          </div>`,
       };
     }
 
@@ -5996,7 +6012,7 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
       }),
       content: html`
         ${draws ? html`
-          <hp-color-opacity data-hp="field" data-field="decor-color" .label=${this.host._t('decor.color')} .color=${this.host._decorStyle.color}
+          <hp-color-opacity class="decor-default-color" data-hp="field" data-field="decor-color" .label=${this.host._t('decor.color')} .color=${this.host._decorStyle.color}
             .opacity=${this.host._decorStyle.opacity} .opacityLabel=${this.host._t('space.opacity')}
             .pickerLabels=${this.host._colorPickerLabels}
             @hp-color-opacity-change=${(e: CustomEvent<{ color: string; opacity: number }>) =>
@@ -6049,7 +6065,7 @@ private _distanceControls(): TemplateResult {
   }
 
 public _withBackdropReset(model: EditorSecondaryModel | null): EditorSecondaryModel | null {
-    if (this.backdropGesture.calibration) return model;
+    if (this.backdropGesture.calibration || (!this.properties.wide && model?.kind === 'selection')) return model;
     if (!this.backdropGesture.transformed || this.backdropGesture.active || model?.kind === 'palette') return model;
     const contextId = this.host._editorSecondaryContextId;
     const reset = html`<button data-hp="action" data-action="backdrop-reset" class="btn bdreset"
@@ -6074,10 +6090,16 @@ public _withBackdropReset(model: EditorSecondaryModel | null): EditorSecondaryMo
 public _renderEditorSecondary(): TemplateResult | typeof nothing {
     if (!this.host._editing) return nothing;
     const group = this.host._editorSecondary.activeGroup(this.host._editorToolbarGroups);
-    const model = group ? this._renderEditorGroupModel(group)
-      : this.host._mode === 'plan' ? this._renderPlanSecondary()
-      : this.host._mode === 'decor' ? this._withBackdropReset(this._renderDecorSecondary())
-      : this.host._ledEditor?.secondary() ?? null;
+    let model: EditorSecondaryModel | null = null;
+    if (group) model = this._renderEditorGroupModel(group);
+    else if (this.properties.wide || !this.properties.panelOpen) {
+      model = compactSelection(this);
+      if (!model) {
+        if (this.host._mode === 'plan') model = this._renderPlanSecondary();
+        else if (this.host._mode === 'decor') model = this._withBackdropReset(this._renderDecorSecondary());
+        else model = this.host._ledEditor?.secondary() ?? null;
+      }
+    }
     return this.host._editorSecondary.render(model, this.host._editorSecondaryDialogBlocked);
   }
 
@@ -6155,7 +6177,7 @@ public _renderDecorBar(): TemplateResult {
       ['furniture', 'mdi:sofa-outline', 'decor.furniture'],
       ...(this.host.planHost.capabilities.decorAssets && this.host._haDecorAssetsApi === DECOR_ASSETS_API_VERSION
         ? [['image', 'mdi:image-plus-outline', 'decor.image'] as const] : []),
-      ['erase', 'mdi:trash-can-outline', 'decor.erase'],
+      ['erase', 'mdi:eraser', 'decor.eraser'],
     ] as const;
     return html`<div class="editbar decorbar" data-hp="toolbar" data-kind="decor">
       <div class="editbar-tools" tabindex="-1" ?inert=${this.host._modeTransitionBusy}>
@@ -6163,20 +6185,14 @@ public _renderDecorBar(): TemplateResult {
         ([t, ic, k]) => html`${t === 'erase' ? renderLabModelButton(this) : nothing}${t === 'text' ? this.host._editorToolbarGroupsFor('decor').map(group => this._renderEditorGroupLauncher(group)) : nothing}<button class="btn dtool ${this.host._decorTool === t ? 'on' : ''}" data-hp="tool" data-tool=${t}
           data-editor-palette=${t === 'furniture' || t === 'image' ? t : nothing}
           ?data-editor-tool-intent=${t !== 'furniture' && t !== 'image'}
+          aria-label=${this.host._t(k)}
+          aria-pressed=${t === 'erase' ? String(this.host._decorTool === t) : nothing}
+          data-hp-tooltip=${this.host._t(k)}
           @click=${() => this._activateDecorTool(t)}
           >
-          <ha-icon icon=${ic}></ha-icon><span class="ml">${this.host._t(k)}</span>
+          <ha-icon icon=${ic} aria-hidden="true"></ha-icon>${t === 'erase' ? nothing : html`<span class="ml">${this.host._t(k)}</span>`}
         </button>`,
       )}
-      <hp-color-opacity class="decor-default-color" data-hp="field" data-field="decor-color" chrome-tooltip
-        .label=${this.host._t('decor.color')}
-        .color=${this.host._decorStyle.color}
-        .opacity=${this.host._decorStyle.opacity}
-        .opacityLabel=${this.host._t('space.opacity')}
-        .pickerLabels=${this.host._colorPickerLabels}
-        @hp-color-opacity-change=${(e: CustomEvent<{ color: string; opacity: number }>) =>
-          this._updateDecorStyle({ ...this.host._decorStyle, ...e.detail })}>
-      </hp-color-opacity>
       </div>
       <div class="editbar-end">
       ${this._renderGeometryHistory()}
@@ -6507,13 +6523,18 @@ public _wallThickClick(raw: number[]): void {
 public _wallThickApply(allRoom: boolean): void {
     const d = this.host._wallDialog;
     if (!d) return;
+    const raw = strictNumber(d.value.trim());
+    if (raw == null) { this._showPhysicalRange(100); return; }
+    this.applyWallThickness(d, this.host._imperial ? raw * 2.54 : raw, allRoom);
+  }
+
+public applyWallThickness(
+    d: { a: number[]; b: number[]; roomId: string | null; source: WallThickSource },
+    cmRaw: number, allRoom: boolean,
+  ): void {
     const sp = this.host._curSpaceCfg;
     const space = this.host._spaceModel();
-    if (!sp || !space) return;
-    const text = d.value.trim();
-    const raw = text ? strictNumber(text) : null;
-    if (raw == null) { this._showPhysicalRange(100); return; }
-    const cmRaw = this.host._imperial ? raw * 2.54 : raw;
+    if (!sp || !space || (allRoom && !d.roomId)) return;
     if (!Number.isFinite(cmRaw) || cmRaw < 0 || cmRaw > 100) {
       this._showPhysicalRange(100);
       return;
@@ -6714,9 +6735,9 @@ public _renderWallThickDialog(): TemplateResult {
     </div>`)}`;
   }
 
-public _openingAt(raw: readonly number[]): RenderOpening | null {
-    if (!this.host._openingsR.length) return null;
-    const roughHits = this.host._openingsR.flatMap((o) => {
+public _openingAt(raw: readonly number[], openings = this.host._openingsR): RenderOpening | null {
+    if (!openings.length) return null;
+    const roughHits = openings.flatMap((o) => {
       const rad = o.angle * Math.PI / 180;
       const dx = raw[0] - o.rx, dy = raw[1] - o.ry;
       const localX = dx * Math.cos(rad) + dy * Math.sin(rad);
@@ -10841,10 +10862,9 @@ public _setFillColor(key: keyof FillColors, patch: Partial<{ c: string; a: numbe
 /** #377: every UI change of the session default style flows through here —
  * the style updates instantly, the persist is debounced so a palette drag
  * produces one config write. */
-public _updateDecorStyle(next: DecorStyle, immediate = false): void {
+public _updateDecorStyle(next: DecorStyle): void {
     this.host._decorStyle = next;
     if (this._decorStylePersistTimer !== null) window.clearTimeout(this._decorStylePersistTimer);
-    if (immediate) { this._decorStylePersistTimer = null; this._persistDecorStyle(); return; }
     this._decorStylePersistTimer = window.setTimeout(() => {
       this._decorStylePersistTimer = null;
       this._persistDecorStyle();
@@ -11375,6 +11395,7 @@ public _labelDown(ev: PointerEvent, r: RoomCfg, spaceId: string): void {
     if (this.host._mode !== 'plan') return;
     ev.preventDefault();
     ev.stopPropagation();
+    if (r.id) this.properties.selectRoom(r.id, true);
     const id = 'rl_' + (r.id || '');
     const labelGesture = this.host._beginRoomLabelGesture(id);
     if (labelGesture === null) return;
@@ -11832,8 +11853,8 @@ public _renderOpeningDialog(): TemplateResult {
     };
     return html`<hp-dialog form-shell settings-layout compact class="ui-dialog" .hass=${this.host._presentation} data-kind="opening" wide
       .title=${leafEdit ? this.host._t('opening.features.leaf', { number: draftWindowFeatures(d).leaves.findIndex(leaf => leaf.id === leafEdit.id) + 1 })
-        : d.type === 'window' ? this.host._t('opening.features.window_title')
-          : d.id ? this.host._t('opening.edit') : this.host._t('opening.new')} icon=${icon}
+        : d.id ? this.host._t('opening.edit')
+          : this.host._t(d.type === 'window' ? 'opening.features.window_title' : 'opening.new')} icon=${icon}
       @hp-close=${() => this._closeOpeningDialog()}>
         <div class="body">
           ${!leafEdit ? html`${orphan || jambInvalid ? html`<label>${this.host._t('opening.host_partition')}</label>
@@ -11997,7 +12018,7 @@ private _renderPhysicalEditorLayer(layer: 'partitions' | 'columns'): TemplateRes
     const begin = (e: PointerEvent, kind: 'partition' | 'column', id: string) =>
       this.physicalGesture.begin(e, kind, id, {
         active: this.host._physicalSel,
-        contour: this.properties.wide ? this.properties.planHit(this._svgPoint(e)) : null,
+        contour: this.properties.planHit(this._svgPoint(e)),
       });
     const selected = (kind: string, id: string) =>
       (this.host._physicalSel?.kind === kind && this.host._physicalSel.id === id)
@@ -12537,11 +12558,6 @@ public _renderMarkupBar(): TemplateResult {
 
 
       ${this.host._editorToolbarGroupsFor('plan').map((group) => this._renderEditorGroupLauncher(group))}
-      <button class="btn ${this.host._tool === 'wallthick' ? 'on' : ''}" data-hp="tool" data-tool="wall-thickness" data-editor-tool-intent
-        @click=${() => this._activateMarkupTool('wallthick')}
-        data-hp-tooltip=${this.host._t('title.markup_wallthick')}>
-        <ha-icon icon="mdi:wall"></ha-icon>${this.host._t('markup.wallthick')}
-      </button>
 
       </div>
       <div class="editbar-end">

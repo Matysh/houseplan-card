@@ -171,7 +171,8 @@ export function renderLabModelButton(runtime: any) {
       if (live()) { state.busy = false; host.requestUpdate(); }
     }
   };
-  return html`<button class="btn dtool" data-hp="tool" data-tool="model3d" data-editor-palette="model3d" @click=${open}>
+  return html`<button class="btn dtool" data-hp="tool" data-tool="model3d" data-editor-palette="model3d"
+    aria-label=${label('title')} data-hp-tooltip=${label('title')} @click=${open}>
     <ha-icon icon="mdi:cube-outline"></ha-icon><span class="ml">${label('title')}</span></button>`;
 }
 

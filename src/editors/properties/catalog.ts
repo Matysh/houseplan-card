@@ -83,6 +83,7 @@ export function resolvePropertiesTarget(
 
 export interface PropertiesCatalogContext {
   nodeIndex?: number;
+  language?: string;
   space: PropertiesSpace;
   t(key: PropertiesString, vars?: Record<string, string | number>): string;
   position(device: DevItem): { x: number; y: number };
@@ -126,7 +127,7 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
   const bounds = CANVAS_LIMIT * factor;
   const numericPos = (key: 'x' | 'y', value: number, readonly = false): PropertiesField =>
     number(key, key === 'x' ? 'center_x' : 'center_y', value * factor, 'cm', { min: -bounds, max: bounds, ...(readonly ? { mode: 'readonly' } : {}) });
-  let title = t('empty'), kind: PropertiesString | null = null;
+  let title = t('empty'), kind: PropertiesString | null = null, variant = '';
   let position: PropertiesField[] = [disabled('x', 'center_x'), disabled('y', 'center_y')];
   let geometry: PropertiesField[] = [disabled('w', 'width'), disabled('h', 'height'), disabled('angle', 'angle', '°'), disabled('scale', 'scale', '%')];
   let appearance: PropertiesField[] = [
@@ -187,7 +188,7 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
           const vertical: PropertiesField = {
             key:field,label:field === 'height_cm' ? 'vertical_height' : 'sill_height',
             value:opening[field] ?? null,unit:'cm',min:field === 'height_cm' ? 1 : 0,max:600,
-            placeholder:openingHeightDefault(opening.type,field,space.settings),wide:field === 'sill_height_cm',
+            placeholder:openingHeightDefault(opening.type,field,space.settings),
           };
           if (field === 'height_cm') geometry[1] = vertical;
           else geometry.push(vertical);
@@ -335,8 +336,9 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
         geometry[0].label = 'length'; geometry[1].label = 'width';
       } else {
         const visual = decorStyleOf(shape);
-        appearance[0] = color('stroke', shape.kind === 'text' ? 'text_color' : 'stroke', visual.color, visual.opacity);
-        if (shape.kind !== 'text') appearance[2] = number('width_cm', 'stroke_width', visual.widthCm, 'cm', { min: .1, max: 100 });
+        const furniture = shape.kind === 'furniture';
+        appearance[0] = color('stroke', furniture ? 'furniture_plan_color' : shape.kind === 'text' ? 'text_color' : 'stroke', visual.color, visual.opacity);
+        if (shape.kind !== 'text') appearance[2] = number('width_cm', furniture ? 'furniture_outline_width' : 'stroke_width', visual.widthCm, 'cm', { min: .1, max: 100 });
         if (shape.kind === 'rect' || shape.kind === 'ellipse') appearance[1] = {
           ...color('fill', 'fill', visual.fillColor, visual.fillOpacity), value: { color: visual.fillColor, opacity: visual.fillOpacity, noFill: !visual.fill },
         };
@@ -344,8 +346,14 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
         if (shape.kind === 'furniture') {
           featureTitle = 'furniture'; reflection(shape);
           const item = context.furnitureItem?.(shape);
+          const name = item?.name?.[context.language === 'ru' ? 'ru' : 'en'];
+          if (name) {
+            const [subject, ...description] = name.split(', ');
+            title = subject || name;
+            const detail = description.join(', ');
+            if (detail) variant = detail[0].toUpperCase() + detail.slice(1);
+          }
           if (item?.stair_variants) geometry.unshift(railSelector(shape.railing ?? 'left'));
-          if (item) appearance[0] = color('stroke', 'furniture_plan_color', visual.color, visual.opacity);
           if (item?.finishes?.length) appearance = [...appearance, ...finishRows(item.finishes, shape)];
           if (context.sceneHeightsEditable && isTelevision(shape)) {
             geometry.unshift({key:'tv_diagonal', label:'tv_diagonal', control:'select', wide:true,
@@ -368,15 +376,18 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
         ...actions.filter(item => item.key !== 'delete').map(item => ({ ...item, wide: true })),
         action('decor-front', 'bring_front', 'front', atFront ? 'already_front' : undefined),
         action('decor-back', 'send_back', 'back', atBack ? 'already_back' : undefined),
+        action('decor-copy', 'duplicate', 'copy'),
         { ...action('delete', 'delete', 'delete'), wide: true },
       ];
     }
     if (title === t('empty') && kind) title = t(kind);
   }
+  const furniturePlan = target?.kind === 'decor' && target.value.kind === 'furniture';
   const groups: PropertiesGroup[] = [
     { key: 'position', title: 'position', fields: position, hint: positionHint },
     { key: 'geometry', title: 'geometry', fields: geometry, hint: geometryHint },
-    { key: 'appearance', title: 'appearance', fields: appearance },
+    { key: 'appearance', title: furniturePlan ? 'furniture_plan' : 'appearance', fields: appearance,
+      hint: furniturePlan ? 'furniture_outline_hint' : undefined, initiallyCollapsed: furniturePlan },
   ];
   if (features.length || featureHint) groups.push({ key: 'features', title: featureTitle,
     icon: target?.kind==='opening' ? target.value.type : target?.kind==='decor' ? (target.value.kind === 'model3d' ? 'model_3d' : target.value.kind) : undefined,
@@ -405,6 +416,7 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
   const owners = target?.kind === 'contour' ? propertiesContourRooms(target.value, space.rooms ?? []) : [];
   const meta = !target ? '' : target.kind === 'partition' ? t('wall_meta', {space:space.title})
     : target.kind === 'contour' ? owners.length ? t('contour_named_meta', {room: owners.join(' — '), space:space.title}) : t('contour_meta', {space:space.title})
+    : variant ? `${variant} · ${space.title}`
     : target.kind === 'opening' && context.openingRooms?.length ? `${space.title} · ${context.openingRooms.join(' — ')}`
     : target.kind === 'decor-group' || target.kind === 'decor' && ['rect','ellipse','line'].includes(target.value.kind) ? t('decor_meta', {space:space.title})
     : `${kind ? t(kind) + ' · ' : ''}${space.title}`;

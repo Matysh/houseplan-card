@@ -87,6 +87,14 @@ export interface LedStripView {
   radius: number;
 }
 
+/** A saved path without a marker participates only in paint, never in light or picking. */
+type LedStripe = LedStripView | {
+  strip: LedStripModel;
+  device: null;
+  state: 'off';
+  appearance: null;
+};
+
 /** Faces and the inside test of the opaque bodies, from the shared light scene. */
 export function faceContext(scene: LightBarrierScene | null, epsilon: number): FaceContext | null {
   if (!scene) return null;
@@ -213,7 +221,7 @@ export interface LedIsoStyle {
   perspective?: boolean;
   /** Screen-space lift to the common wall/device top plane. */
   lift: number;
-  liftOf?: (view: LedStripView) => number;
+  liftOf?: (view: LedStripe) => number;
   /** Shallow vertical edge, matching the room-name extrusion. */
   depth: number;
   edge: string;
@@ -221,7 +229,7 @@ export interface LedIsoStyle {
 }
 
 export interface LedStripeInput {
-  views: readonly LedStripView[];
+  views: readonly LedStripe[];
   paint?: 'all' | 'body' | 'shadow';
   iso?: LedIsoStyle | null;
   /** Base device diameter D in plan units (icon_size of this card × iconUnit). */
@@ -280,16 +288,16 @@ function stripePathForWidth(strip: LedStripModel, faces: FaceContext | null, t: 
   return value;
 }
 
-function ledHeight(host: LedCardHost, device: DevItem, diameter: number, override?:number|null) {
+function ledHeight(host: LedCardHost, device: DevItem | null, diameter: number, override?:number|null) {
   const basis = CANONICAL_VIEW_BASIS;
-  return markerHeightGeometry(override ?? device.marker?.height_cm, basis.sceneUnitsPerCm,
+  return markerHeightGeometry(override ?? device?.marker?.height_cm, basis.sceneUnitsPerCm,
     sceneWallSectionHeight(basis, (host as any)._curSpaceCfg), diameter, true);
 }
 
 const tubeDiameter = renderLengthFromCm(2);
 
 // Match the light source to the tube axis, including points below the floor.
-function nodeAxis(host: LedCardHost, device: DevItem, diameter: number, cm?: number | null) {
+function nodeAxis(host: LedCardHost, device: DevItem | null, diameter: number, cm?: number | null) {
   if (cm != null && Number.isFinite(cm) && cm < 0) return renderLengthFromCm(cm) + tubeDiameter / 2;
   const placement = ledHeight(host, device, diameter, cm);
   return placement.level === 'auto' ? placement.top - tubeDiameter / 2
@@ -300,7 +308,7 @@ const axes = new WeakMap<LedStripModel, {
   faces: FaceContext | null; levels: number[]; axis: ReturnType<typeof stripAxis>;
 }>();
 
-function ledAxis(host: LedCardHost, view: LedStripView, frame: LedFrame) {
+function ledAxis(host: LedCardHost, view: LedStripe, frame: LedFrame) {
   const levels = view.strip.points.map((_,i) => nodeAxis(host,view.device,frame.d,view.strip.heights_cm?.[i]));
   const previous = axes.get(view.strip);
   if (previous?.faces === frame.faces && levels.every((height,i)=>height===previous.levels[i]))
@@ -312,10 +320,10 @@ function ledAxis(host: LedCardHost, view: LedStripView, frame: LedFrame) {
 
 export function plan3dLedRibbons(host: LedCardHost, space: SpaceModel, spaceGlow: boolean) {
   const frame = ledFrameFor(host, space, spaceGlow);
-  return frame.views.flatMap(view => {
+  return frame.stripes.flatMap(view => {
     const axis = ledAxis(host,view,frame);
     if (axis.points.length < 2) return [];
-    return [{ levels:axis.levels, anchors:axis.points, id:view.strip.id, owner:view.device.id,
+    return [{ levels:axis.levels, anchors:axis.points, id:view.strip.id, owner:view.device?.id,
       path:axis, width:tubeDiameter, depth:tubeDiameter, height:axis.levels[0]+tubeDiameter/2,
       outline:OUTLINE, color:view.state==='on' && view.appearance ? view.appearance.c : CORE_IDLE,
       opacity:view.state==='off' ? .7 : 1 }];
@@ -326,10 +334,9 @@ export function plan3dLedRibbons(host: LedCardHost, space: SpaceModel, spaceGlow
  * The nearest stripe under a pointer (ТЗ §7): the visible derived path on
  * screen, hit radius max(22 px, t/2), ties to the stable id.
  */
-function nearestOwner(e: Event & { clientX: number; clientY: number }, fallback: LedStripView,
-  input: LedStripeInput): LedStripView {
+function nearestOwner(e: Event & { clientX: number; clientY: number }, input: LedStripeInput): DevItem | undefined {
   const target = e.currentTarget as SVGGraphicsElement | null;
-  if (!target || input.views.length < 2) return fallback;
+  if (!target || input.views.length < 2) return;
   let plan: Pt | null;
   if (input.iso?.perspective) {
     plan = readIsoPerspectiveSvg(target)?.fromScreen(e.clientX, e.clientY) ?? null;
@@ -338,8 +345,8 @@ function nearestOwner(e: Event & { clientX: number; clientY: number }, fallback:
     plan = inverse ? [inverse.a * e.clientX + inverse.c * e.clientY + inverse.e,
       inverse.b * e.clientX + inverse.d * e.clientY + inverse.f] : null;
   }
-  if (!plan) return fallback;
-  const strips = input.views.map((view) => {
+  if (!plan) return;
+  const strips = input.views.filter(view => view.device).map((view) => {
     const { t, path } = ledStripePath(view.strip, input.faces, input.d);
     return {
       id: view.strip.id,
@@ -349,14 +356,15 @@ function nearestOwner(e: Event & { clientX: number; clientY: number }, fallback:
     };
   });
   const owner = stripHitOwner([plan[0] * input.perUnit, plan[1] * input.perUnit], strips);
-  return input.views.find((view) => view.strip.id === owner) || fallback;
+  return input.views.find((view) => view.strip.id === owner)?.device ?? undefined;
 }
 
 export function renderLedStripes(input: LedStripeInput): TemplateResult {
   if (!input.views.length) return svg`` as unknown as TemplateResult;
   const h = input.handlers;
   // Smaller ids last: an exact overlap of hit paths resolves to the stable id.
-  const ordered = [...input.views].sort((a, b) => (a.strip.id < b.strip.id ? 1 : a.strip.id > b.strip.id ? -1 : 0));
+  const ordered = [...input.views].sort((a, b) => Number(!!a.device) - Number(!!b.device)
+    || (a.strip.id < b.strip.id ? 1 : a.strip.id > b.strip.id ? -1 : 0));
   const iso = input.iso;
   return svg`<g class="led-strips" data-hp-led-strips="${ordered.length}"
       data-hp-iso=${iso ? 'raised' : nothing}>
@@ -385,7 +393,6 @@ export function renderLedStripes(input: LedStripeInput): TemplateResult {
       const core = view.state === 'on' && view.appearance ? view.appearance.c : CORE_IDLE;
       const hitWidth = (2 * stripHitRadiusPx(t * input.perUnit)) / (input.perUnit || 1);
       const dev = view.device;
-      const own = (e: MouseEvent) => nearestOwner(e, view, input).device;
       // 2.5D: an inert floor shadow, the edge swept below the raised body,
       // then the body itself; the field below stays on the floor plane.
       const shift = (x: number, y: number) => {
@@ -402,14 +409,15 @@ export function renderLedStripes(input: LedStripeInput): TemplateResult {
         filter="url(#hp-led-iso-shadow)" pointer-events="none" transform=${shift(iso.shadow.dx,iso.shadow.dy)}></path>` : nothing;
       if(input.paint==='shadow')return shadow;
       return svg`${shadow}<g class="led-strip state-${view.state}" data-led-strip="${view.strip.id}"
-          ?data-hp-projective=${!!iso?.perspective} data-marker="${dev.id}" data-state="${view.state}" data-closed="${path.closed ? 'true' : 'false'}">
+          ?data-hp-projective=${!!iso?.perspective} data-marker=${dev?.id ?? nothing}
+          pointer-events=${dev ? nothing : 'none'} data-state="${view.state}" data-closed="${path.closed ? 'true' : 'false'}">
         ${off ? svg`<defs><mask id="${cutout}" maskUnits="userSpaceOnUse" x="${mx}" y="${my}" width="${mw}" height="${mh}">
           <rect x="${mx}" y="${my}" width="${mw}" height="${mh}" fill="white"></rect>
           <path d="${d}" fill="none" stroke="black" stroke-width="${t / 2}"
             stroke-linecap="round" stroke-linejoin="round"></path>
         </mask></defs>` : nothing}
         <g transform=${lifted}>
-        ${iso?.perspective && h ? svg`<defs><mask id=${halo} maskUnits="userSpaceOnUse" x=${mx} y=${my} width=${mw} height=${mh}>
+        ${iso?.perspective && h && dev ? svg`<defs><mask id=${halo} maskUnits="userSpaceOnUse" x=${mx} y=${my} width=${mw} height=${mh}>
           <path d=${d} fill="none" stroke="white" stroke-width=${t * 1.7} stroke-linecap="round" stroke-linejoin="round"></path>
           <path d=${d} fill="none" stroke="black" stroke-width=${t} stroke-linecap="round" stroke-linejoin="round"></path>
         </mask></defs><path class="led-topology-outline" d=${d} fill="none" stroke="rgba(120,190,220,.82)" stroke-width=${t * 1.7}
@@ -426,19 +434,19 @@ export function renderLedStripes(input: LedStripeInput): TemplateResult {
           stroke-linecap="round" stroke-linejoin="round"></path>
         <path class="led-focus" d="${d}" stroke-width="${t * 1.6}" stroke-linecap="round"
           stroke-linejoin="round" aria-hidden="true"></path>
-        ${h ? svg`<path class="led-hit" d="${d}" stroke-width="${hitWidth}"
+        ${h && dev ? svg`<path class="led-hit" d="${d}" stroke-width="${hitWidth}"
           stroke-linecap="round" stroke-linejoin="round" pointer-events="stroke"
           role="button" tabindex="0" aria-label="${h.label(dev)}"
           data-hp="device" data-id="${dev.id}"
-          @click=${(e: MouseEvent) => h.click(e, own(e))}
+          @click=${(e: MouseEvent) => h.click(e, nearestOwner(e, input) ?? dev)}
           @keydown=${(e: KeyboardEvent) => h.keydown(e, dev)}
-          @contextmenu=${(e: MouseEvent) => h.contextmenu(e, own(e))}
-          @pointerdown=${(e: PointerEvent) => h.pointerdown(e, own(e))}
-          @pointermove=${(e: PointerEvent) => h.pointermove(e, own(e))}
-          @pointerup=${(e: PointerEvent) => h.pointerup(e, own(e))}
+          @contextmenu=${(e: MouseEvent) => h.contextmenu(e, nearestOwner(e, input) ?? dev)}
+          @pointerdown=${(e: PointerEvent) => h.pointerdown(e, nearestOwner(e, input) ?? dev)}
+          @pointermove=${(e: PointerEvent) => h.pointermove(e, nearestOwner(e, input) ?? dev)}
+          @pointerup=${(e: PointerEvent) => h.pointerup(e, nearestOwner(e, input) ?? dev)}
           @pointercancel=${(e: PointerEvent) => h.pointercancel(e, dev)}
           @lostpointercapture=${(e: PointerEvent) => h.pointercancel(e, dev)}
-          @pointerover=${(e: PointerEvent) => h.pointerover(e, own(e))}
+          @pointerover=${(e: PointerEvent) => h.pointerover(e, nearestOwner(e, input) ?? dev)}
           @pointerleave=${() => h.pointerleave()}
           @focus=${(e: FocusEvent) => h.focus(e, dev)}
           @blur=${() => h.blur(dev)}></path>` : nothing}
@@ -470,7 +478,9 @@ export interface LedFrameInput {
 }
 
 export interface LedFrame {
+  /** Only device-backed views may feed the field, handlers or editor picking. */
   views: LedStripView[];
+  stripes: LedStripe[];
   faces: FaceContext | null;
   d: number;
   scene: LightBarrierScene | null;
@@ -493,7 +503,7 @@ export function stripRoom(
 export function ledFrame(input: LedFrameInput, previous?: LedFrame | null): LedFrame {
   // #850: a strip whose marker and exact points are unchanged keeps its model,
   // so a frame rebuilt for a state or colour reuses its tube and hit path.
-  const prior = new Map(previous?.views.map((view) => [view.strip.id, view.strip]));
+  const prior = new Map(previous?.stripes.map((view) => [view.strip.id, view.strip]));
   const byId = new Map(input.devices.map((device) => [device.id, device]));
   const radius = renderLengthFromCm(LED_DEFAULT_RADIUS_CM);
   const candidates = new Map(resolveGlowCandidates({
@@ -507,8 +517,9 @@ export function ledFrame(input: LedFrameInput, previous?: LedFrame | null): LedF
     position: () => ({ x: 0, y: 0 }),
   }).map((candidate) => [candidate.key, candidate]));
   const views: LedStripView[] = [];
+  const stripes: LedStripe[] = [];
   for (const stored of input.space.led_strips || []) {
-    if (stored?.active === false || !stored.marker || !validStripPoints(stored.points)) continue;
+    if (!stored || stored.active === false || !validStripPoints(stored.points)) continue;
     // Stored strips are normalised like the layout; the plan draws render units.
     const points = stored.points.map((p) => [p[0] * NORM_W, p[1] * NORM_W]);
     const old = prior.get(stored.id);
@@ -516,22 +527,28 @@ export function ledFrame(input: LedFrameInput, previous?: LedFrame | null): LedF
       && old.heights_cm.every((height,i)=>height===stored.heights_cm?.[i])) && old.points.length === points.length
       && old.points.every((p, i) => p[0] === points[i][0] && p[1] === points[i][1])
       ? old : { ...stored, points };
-    const device = byId.get(strip.marker as string);
+    if (stored.marker == null) {
+      stripes.push({ strip, device: null, state: 'off', appearance: null });
+      continue;
+    }
+    const device = byId.get(stored.marker);
     if (!device || device.space !== input.space.id) continue;
     if (device.hidden && !input.showHidden) continue;
     const room = stripRoom(input.space.rooms, device.marker?.room_id, stripAnchor(pts(strip.points)), input.inRoom);
-    views.push(ledStripView({
+    const view = ledStripView({
       strip,
       device,
       candidate: candidates.get(`${input.space.id}|${device.id}`) ?? null,
       hass: input.hass,
       glow: room ? input.glowFor(room) : false,
       defaultRadius: radius,
-        }));
+    });
+    views.push(view);
+    stripes.push(view);
   }
   const epsilon = renderLengthFromCm(LED_EPSILON_CM);
   return {
-    views,
+    views, stripes,
     faces: facesOf(input.scene, epsilon),
     d: (input.iconPct / 100) * iconUnit(input.space),
     scene: input.scene,
@@ -579,7 +596,7 @@ const frames = new WeakMap<object, { pass: unknown[]; key: unknown[]; frame: Led
 
 /** Disconnect (ТЗ §13.2, r1 M5): the frame and the field caches of this card are released. */
 export function releaseLed(owner: object): void {
-  for (const view of frames.get(owner)?.frame.views ?? []) stripePaths.delete(view.strip);
+  for (const view of frames.get(owner)?.frame.stripes ?? []) stripePaths.delete(view.strip);
   frames.delete(owner);
   field?.releaseLedField(owner);
 }
@@ -589,7 +606,7 @@ export function ledStats(owner: object): {
   shapes: number; visibility: number; sources: number; visibilityPaths: number; pathChars: number; recomputes: number;
   frames: number; tubes: number;
 } {
-  return { shapes: frames.get(owner)?.frame.views.length ?? 0,
+  return { shapes: frames.get(owner)?.frame.stripes.length ?? 0,
     ...(field?.ledFieldStats(owner) ?? { visibility: 0, sources: 0, visibilityPaths: 0, pathChars: 0, recomputes: 0 }),
     ...ledWork };
 }
@@ -649,8 +666,8 @@ export function ledFrameFor(host: LedCardHost, space: SpaceModel, spaceGlow: boo
   }, hit?.frame);
   ledWork.frames++;
   // Only the strips this frame no longer draws give up their tube (another floor, an edit).
-  const kept = new Set(frame.views.map((view) => view.strip));
-  for (const view of hit?.frame.views ?? []) if (!kept.has(view.strip)) stripePaths.delete(view.strip);
+  const kept = new Set(frame.stripes.map((view) => view.strip));
+  for (const view of hit?.frame.stripes ?? []) if (!kept.has(view.strip)) stripePaths.delete(view.strip);
   // A disconnected card keeps nothing (a pending update after disconnect, r1 M5).
   if (host.isConnected !== false) frames.set(host, { pass, key, frame });
   return frame;
@@ -697,7 +714,8 @@ export function renderLedLayerFor(
   const shadow = isoTileShadow(theme, lightFloor);
   const camera=host._isoFloorCamera ?? isoCameraFor(host._rotation ?? 0);
   const stripes = renderLedStripes({
-    views: markerIds ? frame.views.filter(v => markerIds.has(v.device.id)) : frame.views,
+    views: markerIds ? frame.views.filter(v => markerIds.has(v.device.id))
+      : host._mode === 'view' ? frame.stripes : frame.views,
     d,
     paint,
     iso: iso ? {
@@ -827,6 +845,8 @@ export function renderStaticLed(input: StaticLedInput): TemplateResult {
   });
   const views = input.live ? frame.views
     : frame.views.map((view) => ({ ...view, state: 'off' as const, appearance: null, glow: false }));
+  const stripes = input.live ? frame.stripes : frame.stripes.map(view =>
+    ({ ...view, state: 'off' as const, appearance: null }));
   const faces = faceContext({
     occluders: [], floor: [], fingerprint: '',
     masonryGeometry: input.bodies.masonryGeometry, opaqueBodies: input.bodies.opaqueBodies,
@@ -837,5 +857,5 @@ export function renderStaticLed(input: StaticLedInput): TemplateResult {
   return svg`${module ? module.renderLedField({
     views, scene: input.scene as LightBarrierScene, polygons, faces, spaceId: input.space.id, owner: input.owner,
     requestUpdate: input.ready, isConnected: input.isConnected,
-  }) : nothing}${renderLedStripes({ views, d: frame.d, faces, perUnit: input.perUnit, handlers: null })}` as unknown as TemplateResult;
+  }) : nothing}${renderLedStripes({ views: stripes, d: frame.d, faces, perUnit: input.perUnit, handlers: null })}` as unknown as TemplateResult;
 }

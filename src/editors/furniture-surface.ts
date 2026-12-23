@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
-import type { ColorPickerLabels } from '../hp-color-opacity';
+import type { ColorPickerLabels, HpColorOpacity } from '../hp-color-opacity';
+import type { InspectorPalette, InspectorSample } from '../inspector-palette';
 import {
   catalogChoices,
   resolveSurface,
@@ -13,6 +14,7 @@ import {
 /** One material row shared by the inspector and both furniture dialogs. */
 export class HpFurnitureSurface extends LitElement {
   static properties = {
+    inspector: { attribute: false },
     finishSlot: { attribute: false },
     maps: { attribute: false },
     label: { type: String },
@@ -21,6 +23,7 @@ export class HpFurnitureSurface extends LitElement {
     disabled: { type: Boolean },
     expanded: { state: true },
   };
+  declare inspector?: InspectorPalette;
   declare finishSlot: SurfaceSlot;
   declare maps: SurfaceMaps;
   declare label: string;
@@ -104,6 +107,21 @@ export class HpFurnitureSurface extends LitElement {
       background-blend-mode: multiply;
       background-size: 48px;
     }
+    :host([compact]) .row {
+      min-height: 36px;
+      padding: 5px 10px;
+      gap: 9px;
+      border-radius: 6px;
+    }
+    @media (max-height: 835px) {
+      :host([compact]) .row { min-height: var(--hp-material-row-height,32px); padding-block: 3px; }
+    }
+    :host([compact]) .row:hover { border-color:var(--ink2); }
+    :host([compact]) .row[aria-expanded='true'] { border-color:var(--accent); border-radius:6px; }
+    :host([compact]) .row[aria-expanded='true'] .chevron { border-color:var(--accent); transform:rotate(135deg); margin:0 1px 0 4px; }
+    :host([compact]) .part { font-size: 13px; font-weight: 500; }
+    :host([compact]) .read { font-variant-numeric: tabular-nums; }
+    :host([compact]) .chip { width: 20px; height: 20px; border-radius: 5px; }
     .panel {
       padding: 10px 12px 12px;
       border: 1px solid var(--edge);
@@ -198,7 +216,14 @@ export class HpFurnitureSurface extends LitElement {
       backgroundImage: p.pattern === 'solid' ? 'none' : `url("${tilePng[p.pattern]}")`,
     });
   }
+  get picker(): HpColorOpacity | null {
+    return this.inspector ? this.renderRoot.querySelector<HpColorOpacity>('hp-color-opacity') : null;
+  }
   private toggle() {
+    if (this.inspector) {
+      void this.picker?.togglePicker();
+      return;
+    }
     if (!this.expanded)
       (this.getRootNode() as ShadowRoot)
         .querySelectorAll<HpFurnitureSurface>('hp-furniture-surface')
@@ -214,18 +239,40 @@ export class HpFurnitureSurface extends LitElement {
       name = (p: { ru: string; en: string }) => (ru ? p.ru : p.en);
     const mode = s.mode,
       title = mode === 'color' ? s.color.toUpperCase() : name(s.preset);
-    return html`<button
+    const trigger = html`<button
         type="button"
         class="row"
         data-part=${this.finishSlot.key}
         ?disabled=${this.disabled}
         aria-expanded=${this.expanded}
-        aria-controls="surface-editor"
+        aria-haspopup=${this.inspector ? 'dialog' : nothing}
+        aria-controls=${this.inspector ? nothing : 'surface-editor'}
         @click=${() => this.toggle()}
       >
         <span class="chip" style=${this.paint(s.applied)}></span><span class="part">${this.label}</span
         ><span class="read">${title}</span><span class="chevron" aria-hidden="true"></span>
-      </button>
+      </button>`;
+    if (this.inspector) {
+      const choices = catalogChoices(this.finishSlot).map((item): InspectorSample => ({
+        id: item.id, name: name(item), color: item.color,
+        texture: item.pattern === 'solid' ? undefined : tilePng[item.pattern],
+      }));
+      const inspector: InspectorPalette = {
+        ...this.inspector,
+        material: {
+          choices,
+          current: mode === 'catalog' ? choices.find(item => item.id === s.preset.id) ?? null : null,
+          select: id => this.send('preset/' + id),
+        },
+      };
+      return html`<hp-color-opacity .inspector=${inspector} .label=${this.label}
+        .showOpacity=${false} .color=${s.applied.color} .disabled=${this.disabled} .pickerLabels=${this.pickerLabels}
+        @hp-color-opacity-open=${() => { this.expanded = true; this.toggleAttribute('data-palette-open', true); }}
+        @hp-color-opacity-close=${() => { this.expanded = false; this.removeAttribute('data-palette-open'); }}
+        @hp-color-opacity-change=${(event: CustomEvent<{color: string}>) => this.send('color/' + event.detail.color)}
+        >${trigger}</hp-color-opacity>`;
+    }
+    return html`${trigger}
       ${!this.expanded
         ? nothing
         : html`<div

@@ -354,6 +354,11 @@ export class LedStripEditor {
     const start = this.down.get(e.pointerId);
     if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > CLICK_SLOP_PX) this.gesture = true;
     if (!this.tool || (this.down.size && e.pointerType !== 'mouse')) return;
+    this.previewAt(e);
+  }
+
+  /** A captured camera drag finishes over the stage, outside the LED input layer. */
+  previewAt(e: MouseEvent): void {
     const last = this.chain?.points[this.chain.points.length - 1] || null;
     let p = this.snapPoint(this.rawPoint(e), e.shiftKey, last);
     this.stopped = false;
@@ -795,31 +800,7 @@ export class LedStripEditor {
     else if (this.sel && !this.pendingBind && dialog.devId !== stripsOf(this.host._serverCfg, this.host._space)
       .find((item) => item.id === this.sel)?.marker) this.sel = null;
     if (this.host._mode !== 'devices' && !(this.host._mode === 'plan' && this.host._tool === 'select')) return nothing;
-    const selected = !this.tool && !this.rt.properties?.wide && this.sel
-      ? stripsOf(this.host._serverCfg,this.host._space).find(s=>s.id===this.sel) : null;
-    const i = Math.min(this.nodeIndex, Math.max(0, (selected?.points.length ?? 1)-1));
-    const max = markerHeightLimitCm(true, this.host._curSpaceCfg as Strips);
-    const common = selected && this.device(selected.marker)?.marker?.height_cm;
-    const imperial = !!this.host._imperial;
-    const caption = this.t('led.node_height', {n:i+1});
-    const hint = this.t('led.node_height_hint');
-    return html`${selected ? html`<div class="led-node-height" @pointerdown=${(e:Event)=>e.stopPropagation()} @click=${(e:Event)=>e.stopPropagation()}>
-      <label for="led-small-height">${helpLabel(caption,html`<hp-help instant .ariaLabel=${caption} .text=${hint}></hp-help>`)}</label>
-      <span class="led-node-height-input" @keydown=${(e:KeyboardEvent)=>{if(e.key==='Enter')(e.target as HTMLInputElement).blur()}}
-        @change=${(e:Event)=>{
-          const input=e.target as HTMLInputElement;
-          const next=sceneHeightInput(input.value, imperial, [-600,max]);
-          this.heightInvalid = input.validity.badInput || !next.ok;
-          this.host.requestUpdate();
-          if (!next.ok || input.validity.badInput) return;
-          void this.editNodeHeight(this.host._space,selected.id,i,next.value);
-        }}>${unitInput({id:'led-small-height',fieldId:'led-small-height',
-          value:sceneHeightText(selected.heights_cm?.[i]??undefined,imperial),
-          unit:imperial?'in':'cm',min:imperial?-600/2.54:-600,max:imperial?max/2.54:max,
-          step:'any',placeholder:sceneHeightText(common!=null && common<=max ? common : max,imperial),
-          invalid:this.heightInvalid,onInput:()=>{}})}</span>
-      ${this.heightInvalid ? html`<p class="hpf-error" role="alert">${this.t('led.node_height_error')}</p>` : nothing}
-    </div>` : nothing}${this.tool ? html`<div class="led-capture" data-hp-led-capture="1"
+    return html`${this.tool ? html`<div class="led-capture" data-hp-led-capture="1"
       style="position:absolute;inset:0;z-index:4;cursor:crosshair;touch-action:none"
       @pointerdown=${(e: PointerEvent) => this.onDown(e)}
       @pointermove=${(e: PointerEvent) => this.onMove(e)}
@@ -830,6 +811,40 @@ export class LedStripEditor {
       @click=${(e: MouseEvent) => e.stopPropagation()}
       @dblclick=${(e: MouseEvent) => e.stopPropagation()}
       @contextmenu=${(e: MouseEvent) => e.preventDefault()}></div>` : nothing}${dialogPresence(this.pickerDialog())}`;
+  }
+
+  /** Inline height editor shared by the narrow Devices and Plan selection trays. */
+  compactNodeHeight(unit: string): TemplateResult | typeof nothing {
+    const space = this.host._space;
+    const strip = stripsOf(this.host._serverCfg, space).find(s => s.id === this.sel && s.active !== false);
+    if (!strip || this.tool) return nothing;
+    const i = Math.min(this.nodeIndex, strip.points.length - 1);
+    const max = markerHeightLimitCm(true, this.host._curSpaceCfg as Strips);
+    const common = this.device(strip.marker)?.marker?.height_cm;
+    const imperial = !!this.host._imperial;
+    const caption = this.t('led.node_height', {n:i+1});
+    const hint = this.t('led.node_height_hint');
+    return html`<div class="led-node-height">
+      <label for="led-small-height">${helpLabel(caption,html`<hp-help instant .ariaLabel=${caption} .text=${hint}></hp-help>`)}</label>
+      <span class="led-node-height-input" @keydown=${(e:KeyboardEvent) => {
+        if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+      }}>
+        ${unitInput({
+          id: 'led-small-height',
+          value: sceneHeightText(strip.heights_cm?.[i] ?? undefined, imperial),
+          unit, min: imperial ? -600/2.54 : -600, max: imperial ? max/2.54 : max,
+          step: 'any', placeholder: sceneHeightText(common != null && common <= max ? common : max, imperial),
+          invalid: this.heightInvalid, onInput: () => {},
+          onChange: (raw, input) => {
+            const next = sceneHeightInput(raw, imperial, [-600,max]);
+            this.heightInvalid = input.validity.badInput || !next.ok;
+            this.host.requestUpdate();
+            if (next.ok && !input.validity.badInput) void this.editNodeHeight(space, strip.id, i, next.value);
+          },
+        })}
+      </span>
+      ${this.heightInvalid ? html`<p class="hpf-error" role="alert">${this.t('led.node_height_error')}</p>` : nothing}
+    </div>`;
   }
 
   contextTarget(id: string) {

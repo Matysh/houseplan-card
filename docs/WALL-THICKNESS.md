@@ -753,8 +753,9 @@ consumed boundary atoms receive
 their source value and unconsumed atoms become independent walls with the same
 value; existing shared masonry remains authoritative. Empty / 0 leaves the new
 wall at zero thickness. Live preview follows the rubber-band while drawing.
-Split does
-not use this field. The Thickness tool remains for later edits.
+Split does not use this field. For later edits, select the wall and use the
+property field or the narrow-editor action tray. A value and its selected
+room scope are submitted together, as one edit.
 
 **Deleting a room.** The accessible confirmation offers two explicit physical
 consequences. **Keep walls** converts only that room's exclusive positive solid

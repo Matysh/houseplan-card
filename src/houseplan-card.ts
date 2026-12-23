@@ -243,7 +243,7 @@ import { LightSegment } from './light-visibility';
 import { cardStyles } from './styles';
 import { type EditorSecondaryCopy, type EditorToolbarGroup } from './editor-secondary';
 import {
-  spaceModels, contentFrame, contentItems, decorBoxItem, spaceFrame, spaceCenter,
+  spaceModels, contentFrame, contentItems, decorBoxItem, spaceFrame, spaceCenter, planRect,
   iconUnit, iconCqw, itemOf, snapPt, MIN_ZOOM, PAN_SLACK, CANVAS_LIMIT, GRID_PITCH, GRID_STEP_N,
   clampCanvasR, clampCanvasN, type ContentItem, type Rect,
 } from './space-geometry';
@@ -403,6 +403,7 @@ import {
   type HaBindingStatus, type HaRegistrySnapshot,
 } from './ha-binding-status';
 import type { DecorModel3d, DecorShape, DecorStyle } from './editors/decor/types';
+import type { PropertiesPlanPreview } from './editors/properties/editor';
 import type { DecorShapeDialog, FurniturePaletteSelection } from './decor-image-editor';
 import { StairViewRuntime, type StairViewHostPort } from './stairs-view';
 import { cleanFloorForRoom, type CleanFloorResult } from './clean-floor';
@@ -490,6 +491,7 @@ const STARTUP_FADE_FALLBACK_MS = 260;
 /** AUD-1552-02: post-reveal grace during which late chrome shifts glide
  *  (CSS height transition on the stage) instead of snapping. */
 const BOOT_SOFT_MS = 1500;
+const CAMERA_DRAG_SLOP_PX = 4;
 const CAMERA_BUTTON_MS = 180;
 const CAMERA_WHEEL_MS = 160;
 const CAMERA_ISO_WHEEL_SETTLE_MS = 230;
@@ -1417,7 +1419,7 @@ export class HouseplanCard extends LitElement {
     const header=this.renderRoot.querySelector<HTMLElement>('.hdr'),head=header?.querySelector<HTMLElement>(':scope > .head');
     return header&&head&&width>0?this._panelHeaderMemo.resolve(this._roHdr??head,this._panelHeaderContentKey(head,mode),width,
       ()=>measurePanelHeader(header,head,width,this._panelHeaderSpaces,mode,(this._editorRuntime?.properties.reservedWidthForMode(mode)??0)>0,
-        this._editorSnapStepOptions(mode))):null;
+        this._showSnapStep(mode))):null;
   }
   public async _prepareModeHeaderSelect(needed:boolean):Promise<void> {
     if(!needed||customElements.get('hp-settings-select'))return;
@@ -1446,7 +1448,7 @@ export class HouseplanCard extends LitElement {
     return width > 0 ? this._panelHeaderMemo.resolve(this._roHdr ?? head,
       this._panelHeaderContentKey(head, mode), width,
       () => measurePanelHeader(header, head, width, this._panelHeaderSpaces, mode,(this._editorRuntime?.properties.reservedWidthForMode(mode)??0)>0,
-        this._editorSnapStepOptions(mode))).height : null;
+        this._showSnapStep(mode))).height : null;
   }
   private async _settlePanelHeader(modePreparation = false): Promise<void> {
     if (this._kiosk) return;
@@ -1467,7 +1469,7 @@ export class HouseplanCard extends LitElement {
     const marker = active.closest('[data-hp]') as HTMLElement | null;
     const kind = marker?.dataset.hp;
     const mode = marker?.dataset.mode;
-    const spaceFocus = kind === 'space-tab' || !!active.closest('hp-settings-select');
+    const spaceFocus = kind === 'space-tab' || !!active.closest('[data-hp="space-select"]');
     void this.updateComplete.then(() => {
       if (!owns()) return;
       if (this._headerFocusFrame !== undefined) cancelAnimationFrame(this._headerFocusFrame);
@@ -1612,11 +1614,7 @@ export class HouseplanCard extends LitElement {
     if (raw) this._decorStyle = decorStyleFromSettings(raw, DEFAULT_DECOR_STYLE);
   }
   private _decorDraft: { kind: 'line' | 'rect' | 'ellipse'; a: number[]; b: number[]; pid: number } | null = null;
-  private _decorMove: {
-    id: string; start: number[]; screen: number[]; orig: DecorShape; pid: number; moved: boolean;
-    before: SpaceGeometryState | null;
-    selection?: import('./editors/decor/group-press').DecorSelectionPress;
-  } | null = null;
+  private _decorMove: HouseplanEditorHostPort['_decorMove'] = null;
   private _decorSel: string | null = null;
   /** Pending eraser-tool confirmation. Delete/Backspace remains the direct
    *  command for an explicitly selected object. */
@@ -2067,7 +2065,9 @@ export class HouseplanCard extends LitElement {
   private _modeSceneFinishPending = false;
 
   private get _modePresentation() { return this._modePresenter.styles; }
-  private _flatMarkerGeometryPending: { devices: readonly DevItem[]; view: ModeViewBox } | null = null;
+  private _flatMarkerGeometryPending: {
+    devices: readonly DevItem[]; view: ModeViewBox; draft?: PropertiesPlanPreview['device'];
+  } | null = null;
   private readonly _flatMarkerPositions = new WeakMap<HTMLElement, {
     left: string; top: string; actualLeft: string; actualTop: string;
   }>();
@@ -2083,7 +2083,8 @@ export class HouseplanCard extends LitElement {
     for (const device of pending.devices) {
       const node = nodes.get(device.id);
       if (!node) continue;
-      const point = this._pos(device), [x, y] = this._framePercent([point.x, point.y], view);
+      const point = this._markerPaintPosition(device, pending.draft);
+      const [x, y] = this._framePercent([point.x, point.y], view);
       const left = x + '%', top = y + '%', prior = this._flatMarkerPositions.get(node);
       if (prior?.left !== left || prior.actualLeft !== node.style.left) node.style.left = left;
       if (prior?.top !== top || prior.actualTop !== node.style.top) node.style.top = top;
@@ -3640,12 +3641,41 @@ export class HouseplanCard extends LitElement {
     capture: true,
     handleEvent: (ev: Event): void => this._guardTouchGesture(ev),
   };
+  // Mouse contextmenu can precede pointerup or follow it. Own that native
+  // event until the next press, including the tail of a cancelled drag.
+  private _drawingPanPointer: number | null = null;
+  private _editorDrawingPan(ev: PointerEvent): boolean {
+    if (ev.pointerType !== 'mouse' || ev.button !== 2 || !this._stageEl || this._pointers.size
+        || this._modeTransitionBusy || this._editorSecondaryDialogBlocked || !this._canEdit) return false;
+    if (!(this._mode === 'plan' && this._tool === 'draw' || this._mode === 'devices' && this._ledEditor?.tool)) return false;
+    const path = ev.composedPath();
+    return path.includes(this._stageEl) && sceneGestureFromPath(path)
+      && !path.some(node => node instanceof Element && node.matches('button,.editor-tray,.hpf-context-menu'));
+  }
   private readonly _editorContextInput = {
     capture: true,
     handleEvent: (ev: MouseEvent): void => {
+      if (ev.type === 'pointerdown') this._drawingPanPointer = null;
+      if (ev.type === 'contextmenu' && ev.button === 2 && this._drawingPanPointer !== null
+          && ev.composedPath().includes(this._stageEl!)) {
+        ev.preventDefault(); ev.stopPropagation(); return;
+      }
       this._guardTouchGesture(ev);
       if (ev.type === 'contextmenu') this._editorRuntime?.interaction.context(ev);
-      else if (!ev.defaultPrevented && ev instanceof PointerEvent) this._editorRuntime?.interaction.primary(ev);
+      else if (!ev.defaultPrevented && ev instanceof PointerEvent) {
+        if (this._editorRuntime?.properties.guardStagePress(ev)) {
+          // Keep the focused field and its raw text. Capture at the stage
+          // before any object can start a selection or geometry gesture.
+          ev.preventDefault(); ev.stopImmediatePropagation();
+          if (ev.button === 0 && !this._modeTransitionBusy && sceneGestureFromPath(ev.composedPath())
+              && !ev.composedPath().some(node => node instanceof Element && node.matches('button,.hpf-context-menu'))) {
+            this._stagePointerDown(ev, 'draft');
+          } else this._editorRuntime.properties.fields.guard();
+        } else if (this._editorDrawingPan(ev)) {
+          ev.stopPropagation();
+          this._stagePointerDown(ev, 'drawing');
+        } else this._editorRuntime?.interaction.primary(ev);
+      }
     },
   };
   private _roViewport?: ResizeObserver;
@@ -4281,7 +4311,8 @@ export class HouseplanCard extends LitElement {
     if (!event.composedPath().includes(this) && this._touchClickGuard.hasPointer(event.pointerId)) {
       this._guardTouchGesture(event);
     }
-    if (!event.composedPath().includes(this) && this._navigation3d && this._pointers.has(event.pointerId))
+    if (!event.composedPath().includes(this) && (this._navigation3d || this._drawingPanPointer === event.pointerId)
+        && this._pointers.has(event.pointerId))
       this._stagePointerCancel(event);
   };
   private _cyclePausedUntil = 0;
@@ -6807,7 +6838,7 @@ export class HouseplanCard extends LitElement {
           const available = panelHeaderWidth(head);
           const choice = this._panelHeaderMemo.resolve(observer, this._panelHeaderContentKey(head), available,
             () => measurePanelHeader(hdr, head, available, this._panelHeaderSpaces, this._mode, undefined,
-              this._editorSnapStepOptions(this._mode)));
+              this._showSnapStep(this._mode)));
           this._panelHeaderChoice = choice;
           applyPanelHeaderChoice(hdr, choice);
           compact = choice.phase >= PANEL_HEADER_COMPACT_SPACES_PHASE;
@@ -8327,6 +8358,12 @@ export class HouseplanCard extends LitElement {
     return !contacts || this._renderProjection==='iso' && !ISO_LAB_FLOOR_MARKERS ? point : this._deviceContacts?.position(d.id,point) ?? point;
   }
 
+  /** Keep the flat DOM correction and the initial marker render on the same draft position. */
+  private _markerPaintPosition(device: DevItem, draft?: PropertiesPlanPreview['device']): { x: number; y: number } {
+    const saved = this._pos(device);
+    return draft?.id === device.id ? { x: draft.x ?? saved.x, y: draft.y ?? saved.y } : saved;
+  }
+
   private get _isoFloorMarkerPlane(): readonly number[] | undefined {
     const camera = this._isoFloorCamera;
     return camera && ISO_LAB_FLOOR_MARKERS ? isoFloorMatrix(camera) : undefined;
@@ -8819,11 +8856,8 @@ export class HouseplanCard extends LitElement {
     if (this._deviceDrag?.moved || this._suppressClick || this._holdFired) return;
     if (this._mode === 'devices') {
       const properties = this._editorRuntime?.properties;
-      if (properties?.wide) {
+      if (properties) {
         if (properties.selectDevice(d) && (ev as MouseEvent).detail >= 2) this._openMarkerDialog(d);
-      } else if ((ev as MouseEvent).detail < 2 && this._editorRuntime?.interaction.hasDeviceChoice(d.id)) {
-        this._selId = d.id;
-        this.requestUpdate();
       } else this._openMarkerDialog(d);
       return;
     }
@@ -10279,11 +10313,11 @@ export class HouseplanCard extends LitElement {
     });
   }
 
-  private _stagePointerDown(ev: PointerEvent): void {
+  private _stagePointerDown(ev: PointerEvent, cameraOnly?: 'drawing' | 'draft'): void {
     if (!sceneGestureFromPath(ev.composedPath())) return;
     if (this._navigation3d && ev.pointerType === 'mouse' && ev.button === 1) return;
     this._editorRuntime?._clearRoomFaceHover();
-    if ((this._mode === 'decor' || this._mode === 'plan') && ev.button === 2) return;
+    if (!cameraOnly && (this._mode === 'decor' || this._mode === 'plan') && ev.button === 2) return;
     this._bootSoftCancel();
     const nativeVacuum = ev.isPrimary && ev.button === 0 && this._mode === 'view'
       && this._spatial.vacuumAt(ev.clientX, ev.clientY);
@@ -10293,7 +10327,7 @@ export class HouseplanCard extends LitElement {
     this._roomPointer = roomId
       ? { pointerId: ev.pointerId, spaceId: this._space, roomId }
       : null;
-    this._planTaps.pointerDown(ev, this._space, !nativeVacuum && this._doubleFitEnabled);
+    this._planTaps.pointerDown(ev, this._space, !cameraOnly && !nativeVacuum && this._doubleFitEnabled);
     // The gesture that starts here freezes the animated frame and keeps it on
     // screen — so the shown zoom becomes the saved one (#396 AC1).
     this._cancelCameraTransition(false, true);
@@ -10321,7 +10355,12 @@ export class HouseplanCard extends LitElement {
     }
     // do not interfere with icon and label dragging
     if (this._drag || this._deviceDrag) return;
-    if (this._markup) {
+    if (cameraOnly) {
+      if (cameraOnly === 'drawing') this._drawingPanPointer = ev.pointerId;
+      this._editorRuntime?.interaction.cameraChanged();
+      this._editorRuntime?._cancelPointerMove('markup-hover');
+      if (ev.isTrusted) this._stageEl?.setPointerCapture(ev.pointerId);
+    } else if (this._markup) {
       // Drawing is CLICK-based, so gestures coexist with it: a finger that
       // MOVES pans, two fingers pinch, and _suppressClick keeps the release
       // from feeding the active tool. The editor used to opt out of gestures
@@ -10331,8 +10370,8 @@ export class HouseplanCard extends LitElement {
       if ((ev.target as HTMLElement).closest?.('.roomlabel, .rlhandle, .rszhandle, .dev, .oplock, .op-hit, button')) return;
       if (this._editorRuntime?.stairs.stagePointerDown(ev)) return; // #676: drag-to-draw owns the press
     }
-    if (this._mode === 'devices' && (ev.target as HTMLElement).closest('.dev')) return;
-    if (this._mode === 'decor' && this._decorPointerDown(ev)) return;
+    if (!cameraOnly && this._mode === 'devices' && (ev.target as HTMLElement).closest('.dev')) return;
+    if (!cameraOnly && this._mode === 'decor' && this._decorPointerDown(ev)) return;
     this._measureGestureStage();
     this._pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     const v = this._cameraView(this._baseVb());
@@ -10460,7 +10499,7 @@ export class HouseplanCard extends LitElement {
     this._pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     if (ev.pointerType === 'touch' && this._touchSequenceMultitouch && this._navigation3d) return;
     // the tool preview (snap dot, measure label) keeps following the finger
-    if (this._markup && this._pointers.size === 1) this._markupMove(ev);
+    if (this._markup && this._pointers.size === 1 && this._drawingPanPointer !== ev.pointerId) this._markupMove(ev);
     if (this._pinchStart && this._pointers.size >= 2) {
       this._activateSafeDayCycleOutline(); this._clearRoomFocus(true);
       if (this._tool === 'opening') {
@@ -10484,7 +10523,7 @@ export class HouseplanCard extends LitElement {
     } else if (this._panStart) {
       const ddx = ev.clientX - this._panStart.sx;
       const ddy = ev.clientY - this._panStart.sy;
-      if (Math.abs(ddx) + Math.abs(ddy) > 4) {
+      if (Math.abs(ddx) + Math.abs(ddy) > CAMERA_DRAG_SLOP_PX) {
         if(this._freeDrag?.button===2&&this._plan3dHost)this._freeContextUntil=performance.now()+500;
         this._roomPointer = null;
         this._clearPlanTapSequence();
@@ -10505,9 +10544,10 @@ export class HouseplanCard extends LitElement {
       // there is no "the content already covers the scene" state that would
       // make a drag meaningless — `_clampView` alone decides how far you may
       // walk, at 400% and at 33% alike.
-      if (this._panLock === null && Math.abs(ddx) + Math.abs(ddy) > STAGE_TAP_DISTANCE_PX) {
+      const threshold = this._drawingPanPointer === ev.pointerId ? CAMERA_DRAG_SLOP_PX : STAGE_TAP_DISTANCE_PX;
+      if (this._panLock === null && Math.abs(ddx) + Math.abs(ddy) > threshold) {
         const edge = this._swipeStart?.id === ev.pointerId ? this._swipeStart.edge : null;
-        const owner = classifySpaceDrag(edge, ddx, ddy, STAGE_TAP_DISTANCE_PX);
+        const owner = classifySpaceDrag(edge, ddx, ddy, threshold);
         this._panLock = owner === 'swipe' ? 'swipe' : 'pan';
         if (this._navigation3d && ev.isTrusted && ev.pointerType === 'mouse') {
           const stage = this._stageEl;
@@ -10635,6 +10675,10 @@ export class HouseplanCard extends LitElement {
       return;
     }
     if (this._editorRuntime?._furnPointerUp(ev)) return;
+    const drawingPress = this._drawingPanPointer === ev.pointerId && this._pointers.has(ev.pointerId);
+    const drawMenu = drawingPress && ev.button === 2 && !this._suppressClick && !this._pinchStart
+      && this._panLock === null && !!this._panStart
+      && Math.abs(ev.clientX - this._panStart.sx) + Math.abs(ev.clientY - this._panStart.sy) <= CAMERA_DRAG_SLOP_PX;
     const rightClick = this._navigation3d && ev.button === 2 && this._freeDrag?.button === 2
       && this._pointers.has(ev.pointerId);
     const menuDevice = rightClick && !this._kiosk && !this._suppressClick && this._panLock === null
@@ -10653,6 +10697,17 @@ export class HouseplanCard extends LitElement {
       if (this._suppressClick) setTimeout(() => (this._suppressClick = false), 0);
     }
     if (this._pointers.size === 0 && !acceptedRoom) this._finishViewportGesture();
+    if (drawingPress) {
+      // Decide on release even on platforms that send contextmenu on down.
+      if (drawMenu) this._editorRuntime?.interaction.context(ev);
+      else {
+        const rect = this._stageEl?.getBoundingClientRect();
+        if (rect && ev.clientX >= rect.left && ev.clientX < rect.right && ev.clientY >= rect.top && ev.clientY < rect.bottom) {
+          if (this._mode === 'plan' && this._tool === 'draw') this._markupMove(ev);
+          if (this._mode === 'devices' && this._ledEditor?.tool) this._ledEditor.previewAt(ev);
+        }
+      }
+    }
     if (menuDevice) {
       const target = this.renderRoot.querySelector(`.dev[data-id="${CSS.escape(menuDevice.id)}"]`);
       this._openViewDeviceMenuAt(menuDevice, target, ev.clientX, ev.clientY);
@@ -10687,7 +10742,7 @@ export class HouseplanCard extends LitElement {
     d = this._nativeDeviceTarget(ev.currentTarget) ? picked : this._deviceHits.begin(
       this.renderRoot, this._renderDevices, this._space, ev, picked,
     );
-    if (this._mode === 'devices' && this._editorRuntime?.properties.wide && !this._editorRuntime.properties.selectDevice(d)) {
+    if (this._mode === 'devices' && this._editorRuntime && !this._editorRuntime.properties.selectDevice(d)) {
       this._deviceHits.cancel(ev.pointerId);
       ev.preventDefault(); ev.stopPropagation(); return;
     }
@@ -10993,7 +11048,8 @@ export class HouseplanCard extends LitElement {
       this._touchClickGuard.handleActivation(ev, this._suppressClick);
       if (ev.defaultPrevented) return;
     }
-    if (this._editorRuntime?.nodeMove?.guardEvent(ev)) return;
+    const draftPress = ev.type === 'pointerdown' && this._editorRuntime?.properties.fields.draft;
+    if (!draftPress && this._editorRuntime?.nodeMove?.guardEvent(ev)) return;
     if (ev.type === 'contextmenu' || this._touchClickGuard.handleActivation(ev, this._suppressClick)) return;
     const pointer = ev as PointerEvent;
     this._notePointer(pointer);
@@ -11022,7 +11078,7 @@ export class HouseplanCard extends LitElement {
           && !!(pointer.target as Element | null)?.closest?.('.stage'),
       });
       if (this._touchContacts.size >= 2) { if (this._editorRuntime?._cancelRoomGearForMultitouch()) this._roomGearTouchNavigation = true;
-        if (this._decorMove?.selection) this._cancelDecorGesture();
+        if (this._decorMove?.selection || this._decorMove?.draft) this._cancelDecorGesture();
         this._deviceHits.clearPointers();
         this._clearRoomFocus(true);
         this._clearTransientHover();
@@ -11241,25 +11297,28 @@ export class HouseplanCard extends LitElement {
     return this._snapCm * RENDER_UNITS_PER_CM;
   }
 
-  private _editorSnapStepOptions(mode: HouseplanMode) {
-    if (mode === 'view' || this._kiosk || !this._canEdit) return undefined;
-    return snapOptions(this._imperial, {
-      mm: this._t('snap.mm'), cm: this._t('wallthick.unit_cm'), m: this._t('snap.m'),
-    });
+  private _showSnapStep(mode: HouseplanMode): boolean {
+    return mode !== 'view' && !this._kiosk && this._canEdit;
   }
 
   private _renderSnapStep() {
-    const options = this._editorSnapStepOptions(this._mode);
-    if (!options) return nothing;
+    if (!this._showSnapStep(this._mode)) return nothing;
+    const options = snapOptions(this._imperial, {
+      mm: this._t('snap.mm'), cm: this._t('wallthick.unit_cm'), m: this._t('snap.m'),
+    });
     const label = this._t('title.snap_step');
     const cm = this._snapCm;
-    return html`<select class=${SNAP_STEP_CONTROL_CLASS} data-hp="field" data-field="snap-step" aria-label=${label} data-hp-tooltip=${label}
-      @change=${(e: Event) => {
-        this._snapPreference.set(this.planHost.environment.userId ?? '', this._imperial,
-          Number((e.currentTarget as HTMLSelectElement).value));
-        this._clearPlanSnapHover();
-        this.requestUpdate();
-      }}>${options.map(o => html`<option value=${String(o.cm)} .selected=${o.cm === cm}>${o.label}</option>`)}</select>`;
+    return html`<hp-settings-select class=${SNAP_STEP_CONTROL_CLASS} variant="header" fit-options label-tooltip>
+      <select data-hp="field" data-field="snap-step" aria-label=${label} .value=${String(cm)}
+        @change=${(e: Event) => {
+          this._snapPreference.set(this.planHost.environment.userId ?? '', this._imperial,
+            Number((e.currentTarget as HTMLSelectElement).value));
+          this._clearPlanSnapHover();
+          this.requestUpdate();
+        }}>
+        ${options.map(o => html`<option value=${String(o.cm)} ?selected=${o.cm === cm}>${o.label}</option>`)}
+      </select>
+    </hp-settings-select>`;
   }
 
   private get _gridPitch(): number {
@@ -11835,6 +11894,15 @@ export class HouseplanCard extends LitElement {
   private _markupClick(ev: MouseEvent): void {
     if (!sceneGestureFromPath(ev.composedPath())) return;
     if (!this._editorRuntime) return;
+    // A stationary press still hits the unsaved-changes guard. A pan never
+    // attempts to select, place, or clear an object on release.
+    const fields = this._editorRuntime.properties.fields;
+    if (fields.draft) {
+      // Only a camera press captures to the stage. A click bubbling from
+      // the selected decor after a draft move belongs to that object.
+      if (!this._suppressClick && ev.target === ev.currentTarget && fields.guard()) this.requestUpdate();
+      return;
+    }
     if (this._roofWindows.click(ev)) return;
     return this._editorRuntime._markupClick(ev);
   }
@@ -12032,8 +12100,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private _decorResolvedStyle(shape?: DecorShape | null): DecorStyle {
-    const style = decorStyleOf(shape, DEFAULT_DECOR_STYLE);
-    return this._editorRuntime?.properties.previewDecorStyle(shape, style) ?? style;
+    return decorStyleOf(shape, DEFAULT_DECOR_STYLE);
   }
 
   private _decorWidthUnits(shape?: DecorShape | null): number {
@@ -12145,10 +12212,15 @@ export class HouseplanCard extends LitElement {
     const selected = this._decorList.find((shape) => shape.id === this._decorSel);
     const sp = this._curSpaceCfg;
     if (!selected || !sp) return false;
+    const properties = this._editorRuntime?.properties;
+    const draft = properties?.beginDraftMove(selected);
+    if (properties?.fields.draft && !draft) return false;
+    const start = draft?.decor.get(selected.id) ?? selected;
     const moved = nudgeDecorShape(
-      selected, renderDx, renderDy, NORM_W, this._decorH, CANVAS_LIMIT,
+      start, renderDx, renderDy, NORM_W, this._decorH, CANVAS_LIMIT,
     );
     if (!moved) return false;
+    if (draft) { properties!.finishDraftMove(draft, start, moved); return true; }
     const before = this._geometrySnapshot();
     sp.decor = this._decorList.map((shape) => shape.id === selected.id ? moved : shape);
     this._recordGeometry(this._t('history.decor_move'), before);
@@ -12256,9 +12328,11 @@ export class HouseplanCard extends LitElement {
    * §2) — finger-sized in SCREEN terms, so it stays grabbable at any zoom —
    * and it rides the block's own rotation, so the corners stay at the corners.
    */
-  private _renderTextFrame(view: { x: number; y: number; w: number; h: number }): TemplateResult | typeof nothing {
-    const sh = this._dtSel;
-    if (!sh) return nothing;
+  private _renderTextFrame(view: { x: number; y: number; w: number; h: number },
+    projection: PropertiesPlanPreview['decor'] = this._decorMove?.draft?.decor): TemplateResult | typeof nothing {
+    const selected = this._dtSel;
+    if (!selected) return nothing;
+    const sh = projection?.get(selected.id) ?? selected;
     const isText = sh.kind === 'text';
     if (isText && this._dtBox?.id !== sh.id) return nothing;
     const b = isText ? this._dtBox : this._decorBoxOf(sh);
@@ -12332,6 +12406,7 @@ export class HouseplanCard extends LitElement {
     planView = this._viewOr(this._baseVb()),
     paint: 'all' | 'floor' | 'flat-floor' = 'all',
     staticOnly = false,
+    projection: PropertiesPlanPreview['decor'] = this._decorMove?.draft?.decor,
   ): TemplateResult {
     const W = NORM_W, H = this._decorH;
     const editing = this._mode === 'decor';
@@ -12359,7 +12434,10 @@ export class HouseplanCard extends LitElement {
         ? tvCabinet(this._decorList, record) : undefined;
       const owner = cabinet ?? record;
       if (!(onlyIds ? onlyIds.has(owner.id) : onlyId === undefined || owner.id === onlyId)) return [];
-      const shape = cabinet && record.kind === 'furniture' ? tvOnCabinet(record, cabinet) : record;
+      // Only artwork sees the draft. Pointer events still use the real owner/record.
+      const painted = projection?.get(record.id) ?? record;
+      const mount = cabinet && (projection?.get(cabinet.id) ?? cabinet);
+      const shape = mount?.kind === 'furniture' && painted.kind === 'furniture' ? tvOnCabinet(painted, mount) : painted;
       return [{ record, shape, owner, cabinet }];
     });
     if (paint !== 'all' && decorShapes.some(({shape})=>shape.kind==='furniture')) void FURNITURE_VOLUME_RUNTIME.ensure(this);
@@ -12372,7 +12450,7 @@ export class HouseplanCard extends LitElement {
         ? this._display(this._furnitureCatalog.preview(sh)) : '';
       const preview = this._furnitureCatalog.previewAvailable(signedPreview) ? signedPreview : '';
       const mask = preview && sh.kind === 'furniture' && sh.color ? this._display(this._furnitureCatalog.mask(sh)) : '';
-      return guard([preview, mask, this._furnitureCatalog.revision, this._modeSceneRevision, modelRevision(this), FURNITURE_VOLUME_RUNTIME.state(), record, cabinet, furnitureScreenScale, onlyId, paint, this._rotation, this._renderProjection, RENDER_UNITS_PER_CM,
+      return guard([preview, mask, this._furnitureCatalog.revision, this._modeSceneRevision, modelRevision(this), FURNITURE_VOLUME_RUNTIME.state(), record, sh, cabinet, furnitureScreenScale, onlyId, paint, this._rotation, this._renderProjection, RENDER_UNITS_PER_CM,
       editing && this._decorSel === owner.id, erasing, preparedSelect,
       sh.kind === 'image' && !this._decorAssets.has(sh.asset_id) && editing], () => {
       const cls = 'dshape' + (editing && this._decorSel === owner.id ? ' dsel' : '');
@@ -12624,6 +12702,13 @@ export class HouseplanCard extends LitElement {
     const group = this._editorSecondary?.activeGroup(this._editorToolbarGroups);
     if (group) return `${base}:group:${group.id}:${this._editorSecondary?.groupGeneration}`;
     if (this._mode === 'plan') {
+      const props = this._editorRuntime?.properties;
+      const room = props?.roomSelection;
+      if (room) return `${base}:room:${room.id}:${room.label}`;
+      if (this._tool === 'resize') return `${base}:resize:${this._resize.selectedRoomId}`;
+      if (this._roofWindows.selected) return `${base}:roof:${this._roofWindows.selected.id}`;
+      if (this._ledEditor?.sel) return `${base}:led:${this._ledEditor.sel}`;
+      if (props?.identity?.kind === 'contour') return `${base}:contour:${props.identity.objectId}`;
       const opening = this._editorRuntime?.properties.selectedOpening;
       if (opening) return `${base}:selection:opening:${opening.id}`;
       const sel = this._physicalSel;
@@ -12639,8 +12724,12 @@ export class HouseplanCard extends LitElement {
         return `${base}:palette:image:${this._decorImagePalette?.asset_id || 'none'}`;
       if (this._decorTool === 'select' && this._decorSel)
         return `${base}:selection:decor:${this._decorSel}`;
+      const ids = this._editorRuntime?.properties.decorSelectionIds;
+      if (ids && ids.length > 1) return `${base}:group:${JSON.stringify(ids)}`;
       return `${base}:tool:${this._decorTool}:${this._editorRuntime?.backdropGesture.transformed ? 1 : 0}:${this._editorRuntime?.backdropGesture.active ? 1 : 0}`;
     }
+    if (this._ledEditor?.sel) return `${base}:led:${this._ledEditor.sel}`;
+    if (this._selId) return `${base}:device:${this._selId}`;
     return `${base}:none`;
   }
 
@@ -14665,7 +14754,8 @@ export class HouseplanCard extends LitElement {
   /** #780: the lazy LED chunk when the space shows a strip (ТЗ §13.1). */
   private _ledRt(space: SpaceModel) {
     // A disconnected card never applies the chunk (a late import, r1 M5).
-    if (!this.isConnected || !ledVisible(space, this._renderDevices, this._mode === 'devices' && this._showAll, this._serverCfg?.markers)) {
+    if (!this.isConnected || !ledVisible(space, this._renderDevices, this._mode === 'devices' && this._showAll,
+        this._serverCfg?.markers, this._mode === 'view')) {
       // The next space may have no strips, so no field render can prune the
       // previous owner's entry frames, fade timers or cached geometry.
       ledRelease(this);
@@ -15524,7 +15614,9 @@ export class HouseplanCard extends LitElement {
     const opMeasure = this._opMeasureView;
     const backdropHref = space.bg ? this._display(space.bg.href) : '';
     const calibration = this._mode === 'decor' ? this._editorRuntime?.backdropGesture.calibration : null;
-    const previewBox = calibration ? this._editorRuntime?.backdropGesture.preview : null;
+    const propertiesPreview = !iso && !calibration ? this._editorRuntime?.properties.planPreview() : undefined;
+    const backdropDraft = propertiesPreview?.backdrop;
+    const previewBox = calibration ? this._editorRuntime?.backdropGesture.preview : backdropDraft ? planRect(backdropDraft) : null;
     const backdropPaint = space.bg ? backdropPaintBox(previewBox ?? space.bg, viewBasis) : null;
 
     const modeVisual = this._modeTransitionVisual;
@@ -15536,6 +15628,7 @@ export class HouseplanCard extends LitElement {
     const sceneSpace = space;
     const renderRooms = (roomMode: HouseplanMode, canonical = true, fills = roomFills, flat = !iso): TemplateResult => {
       const planRoom = roomMode === 'plan';
+      const roomPick = planRoom ? this._editorRuntime?.properties.roomSelection : null;
       const floorHover = flat || roomMode !== 'view';
 
               // audit L1: hoisted out of the per-room map — these depend on the
@@ -15560,7 +15653,9 @@ export class HouseplanCard extends LitElement {
               // previous floor's room node to the new floor, and `.room`'s transition drew its fill in from white.
               return svg`<g class=${floorPaint.size ? 'room-floor-paint-layer' : nothing}>${keyed(sceneSpace.id, repeat(shownRooms, (r, index) => r.id || index, (r) => {
               let cls = (canonical ? 'room ' : 'hp-mode-room ') + (sceneSpace.bg ? 'overlay' : 'yard') + (planRoom ? ' outlined' : '');
-              if (planRoom && (r.id === this._mergeSel || r.id === this._splitSel?.roomId))
+              const isPicked = planRoom && (r.id === this._mergeSel || r.id === this._splitSel?.roomId
+                || (!!r.id && r.id === roomPick?.id && !roomPick.label));
+              if (isPicked)
                 cls += ' picked';
               let style = '';
               const effFill = roomFillModeOf(disp.fill, r);
@@ -15600,7 +15695,6 @@ export class HouseplanCard extends LitElement {
               // includes exterior zero atoms, not only shared room boundaries.
               // Applies in the Plan editor too (picked rooms keep their full
               // amber highlight — the merge/split selection must stay visible).
-              const isPicked = planRoom && (r.id === this._mergeSel || r.id === this._splitSel?.roomId);
               const zeroCuts = myPoly && !isPicked
                 ? allZeroCuts.filter((cut) => {
                     const midpoint = [(cut[0] + cut[2]) / 2, (cut[1] + cut[3]) / 2];
@@ -15683,7 +15777,7 @@ export class HouseplanCard extends LitElement {
               }))}</g>`;
                 };
     if (!iso && !this._modeProjectionSource)
-      this._flatMarkerGeometryPending = { devices: this._renderDevices, view: { ...view } };
+      this._flatMarkerGeometryPending = { devices: this._renderDevices, view: { ...view }, draft: propertiesPreview?.device };
     const sceneInputs = [this._modeSceneRevision, this._space, this._cfgRev, this._layoutRev, this._cfgEpoch, contentFingerprint(disp), this._renderProjection, this._rotation];
     const activeGlow = this._mode === 'view' || this._mode === 'devices' || (modeVisual?.glowWeight ?? modeVisual?.viewWeight ?? 0) > 0;
     const glowInputs = activeGlow ? sceneInputs : this._modeGlowInputs;
@@ -15730,23 +15824,23 @@ export class HouseplanCard extends LitElement {
               : nothing}` },
       { id: "backdrop", inputs: [...sceneInputs, backdropHref, calibration], render: () => svg`${space.bg && backdropHref
               ? svg`<image class="hp-backdrop" data-hp="backdrop" href="${backdropHref}" x="${backdropPaint!.x}" y="${backdropPaint!.y}" width="${backdropPaint!.w}" height="${backdropPaint!.h}"
-                  opacity="${space.bg.opacity ?? 1}"
+                  opacity="${backdropDraft?.plan_opacity ?? space.bg.opacity ?? 1}"
                   @load=${() => this._onBackdropLoaded(space.bg!.href, backdropHref)}
                   transform=${backdropPaint!.transform ?? nothing}
                   @dblclick=${(e: Event) => this._openBackdropDialog(e)}
                   preserveAspectRatio="none" />`
               : nothing}` },
       { id: "rooms", inputs: [...sceneInputs, disp.showBorders ? 'normal' : this._modeTransitionBusy || this._mode === 'view' || this._mode === 'plan' ? 'view' : 'editor'], render: () => svg`${renderRooms(this._mode === 'plan' || this._modeTransitionBusy ? 'view' : this._mode, this._mode !== 'plan')}` },
-      { id:'room-ink', inputs:[...sceneInputs, planInk, this._mergeSel, this._splitSel], render:()=>planInk ? renderRooms('plan', this._markup) : nothing },
+      { id:'room-ink', inputs:[...sceneInputs, planInk, this._mergeSel, this._splitSel, this._editorRuntime?.properties.roomSelection], render:()=>planInk ? renderRooms('plan', this._markup) : nothing },
       { id: "decor", inputs: [modelRevision(this), ...sceneInputs, ...[this._mode === 'decor', disp.hideDecor, !!this._decorSel, this._decorList.some(item => this._mode === 'decor' && item.kind === 'image' && !this._decorAssets.has(item.asset_id)), this._decorSel, this._decorTool, this._renderPixelsPerUnit(view)]], render: () => svg`${this._renderRoomHoverFill(roomHover)}
             ${''/* Decor is one composition layer above every floor treatment
                    (room fill/hover and opening tunnels) and below
                    live lighting, physical plan geometry and devices. Keep
                    hide_decor visual-only: the decor editor must always paint
                    stored shapes so they remain editable. */}
-            ${disp.hideDecor && this._mode !== 'decor' ? nothing : this._renderDecorLayer(undefined, view)}` },
+            ${disp.hideDecor && this._mode !== 'decor' ? nothing : this._renderDecorLayer(undefined, view, 'all', false, propertiesPreview?.decor)}` },
       { id: "stairs", inputs: [...sceneInputs, ...[this._mode === 'plan', this._mode === 'view']], render: () => svg`${this._mode === 'plan' && this._editorRuntime
-              ? this._editorRuntime.stairs.renderLayer() : this._stairsView.renderLayer(stairVolumes)}
+              ? this._editorRuntime.stairs.renderLayer(propertiesPreview?.stair) : this._stairsView.renderLayer(stairVolumes)}
             ${this._mode === 'plan' ? svg`<g data-hp-live-stairs></g>` : nothing}` },
       { id: "glow", inputs: [...(glowInputs ?? []), this._effSunRays() && activeGlow], render: () => svg`${guard([...(glowInputs ?? [])], () => glowInputs ? svg`${this._renderGlowLayer(space, disp, view)}
             ${this._ledRt(space)?.renderLedFieldFor(this as never, space, disp.glow) ?? nothing}` : nothing)}
@@ -15783,7 +15877,8 @@ export class HouseplanCard extends LitElement {
                    below the snap overlay so snap highlights keep priority. */}
             ${this._editorInk('chain', this._markup, () => svg`<g class="hp-plan-only-layer">${this._renderActiveChainInk()}</g>`)}
             ${this._planControlInk('nodes', planInk, () => svg`<g class="hp-plan-only-layer hp-plan-snap-layer">${this._renderPlanSnapOverlay(true)}</g>`)}` },
-      { id: "openings", inputs: [...sceneInputs, ...[disp.hideOpenings && this._markup, disp.hideOpenings, this._markup && this._openingsR.some(opening => !!opening.orphanReason)]], render: () => svg`${disp.hideOpenings && !this._markup
+      { id: "openings", inputs: [...sceneInputs, this._selectedPlanOpeningId, disp.hideOpenings && this._markup,
+          disp.hideOpenings, this._markup && this._openingsR.some(opening => !!opening.orphanReason)], render: () => svg`${disp.hideOpenings && !this._markup
               ? nothing
               : isoLayers && !isoLayers.floorSymbols
                 ? nothing
@@ -15798,10 +15893,10 @@ export class HouseplanCard extends LitElement {
                    top of everything the plan draws so its handles stay
                    grabbable (docs/DECOR-EDITOR.md §3.2). It exists only in the
                    backdrop editor, where rooms and devices are pointer-inert. */}
-            ${this._editorRuntime?.backdropGesture.renderFrame(view)}
-            ${this._renderTextFrame(view)}
-            ${calibration ? nothing : this._editorRuntime?.properties.selection()}
-            ${this._mode === 'plan' && this._editorRuntime ? this._editorRuntime.stairs.renderFrame(view) : nothing}
+            ${this._editorRuntime?.backdropGesture.renderFrame(view, previewBox)}
+            ${this._renderTextFrame(view, propertiesPreview?.decor)}
+            ${calibration ? nothing : this._editorRuntime?.properties.selection(propertiesPreview)}
+            ${this._mode === 'plan' && this._editorRuntime ? this._editorRuntime.stairs.renderFrame(view, propertiesPreview?.stair) : nothing}
             <g data-hp-live-editor></g>` }
     ];
     const sourceRadarFrames = [...this._radarLive.frames.values()].filter((frame) => {
@@ -15879,6 +15974,7 @@ export class HouseplanCard extends LitElement {
       ${this._ledRt(space)?.renderLedLayerFor(this as never, space, disp.glow, view, 'body', false, markerIds) ?? nothing}</g>`;
     const ledPlanes = new Map<number, Set<string>>();
     for (const ribbon of this._plan3dPresentation?.world.ribbons ?? []) {
+      if (!ribbon.owner) continue;
       const height = ribbon.height ?? this._plan3dPresentation!.sectionHeight;
       const owners = ledPlanes.get(height) ?? new Set<string>();
       owners.add(ribbon.owner);
@@ -15936,12 +16032,21 @@ export class HouseplanCard extends LitElement {
           }}
           @wheel=${(e: WheelEvent) => this._onWheel(e)}
           @contextmenu=${this._plan3dPresentation ? (e: MouseEvent) => { if (e.button === 2) e.preventDefault(); } : nothing}
+          @touchstart=${this._mode === 'decor' && this._editorRuntime?.properties.fields.draft
+            ? (e: TouchEvent) => {
+              // Only the captured object owns this touch. A native fling after a fast drag
+              // would otherwise consume the next tap on Save or Cancel in Chromium.
+              if (this._decorMove?.draft && e.touches.length === 1 && e.cancelable) e.preventDefault();
+            } : nothing}
           @pointerdown=${(e: PointerEvent) => { this._notePointer(e); this._stagePointerDown(e); }}
           @pointermove=${(e: PointerEvent) => { this._editorRuntime?.interaction.hover(e); this._stagePointerMove(e); }}
           @pointerleave=${(e: PointerEvent) => { this._editorRuntime?.interaction.leave(); this._editorRuntime?.properties.clearPlanHover(); this._stagePointerLeave(e); }}
           @pointerup=${(e: PointerEvent) => this._stagePointerUp(e)}
           @lostpointercapture=${(e: PointerEvent) => {
+            if (this._pointers.has(e.pointerId) && (this._drawingPanPointer === e.pointerId
+                || this._editorRuntime?.properties.fields.draft)) this._stagePointerCancel(e);
             if (this._decorDraft?.pid === e.pointerId) this._stagePointerCancel(e);
+            if (this._decorMove?.draft && this._decorMove.pid === e.pointerId) this._stagePointerCancel(e);
             if (this._editorRuntime?.backdropGesture.owns(e.pointerId)) this._stagePointerCancel(e);
             if (this._editorRuntime?.decorLine.owns(e.pointerId)) this._stagePointerCancel(e);
             if (this._furnTouchPending?.mouse && this._furnTouchPending.pid === e.pointerId) this._stagePointerCancel(e);
@@ -16015,7 +16120,8 @@ export class HouseplanCard extends LitElement {
             ${keyed(space.id, repeat(isoOverlays ? [...devs].sort((a,b) =>
               (isoOverlays.devices.get(a.id)?.floorScene[1] ?? 0) - (isoOverlays.devices.get(b.id)?.floorScene[1] ?? 0)
                 || a.id.localeCompare(b.id)) : devs, (d) => d.id, (d) => this._renderDevice(
-              d, view, contactBaseDiameter, showLqi, isoOverlays?.devices.get(d.id),
+              d, view, contactBaseDiameter, showLqi, isoOverlays?.devices.get(d.id), undefined,
+              propertiesPreview?.device?.id === d.id ? propertiesPreview.device : undefined,
             )))}
             ${ledDevs.map((d) => this._ledBadge(d, view, isoOverlays?.devices.get(d.id)))}
             ${this._renderVacuums(this._renderVacuumDevices, view, space.id, perspectiveSize)}
@@ -16099,7 +16205,8 @@ export class HouseplanCard extends LitElement {
         ${stage}
 
         ${this._headerActionsMenu?.render() ?? nothing}
-        ${this._roofWindows.panelVisible ? this._roofWindows.panel() : this._editorRuntime?.properties.render()}
+        ${this._roofWindows.panelVisible && (this._editorRuntime?.properties.wide || this._roofWindows.compactOpen)
+          ? this._roofWindows.panel(!this._editorRuntime?.properties.wide) : this._editorRuntime?.properties.render()}
         ${dialogPresence(this._editorRuntime?.deviceCopy.render())}
         ${this._editorRuntime?.decorOrder.render()}
         ${this._editorRuntime?.roomMenu.render()}
@@ -16817,9 +16924,11 @@ export class HouseplanCard extends LitElement {
     showLqi: import('./signal-visibility').SignalVisibility = true,
     isoPlacement?: IsoOverlayPlacement,
     flatRotation?: PlanRotation,
+    draft?: PropertiesPlanPreview['device'],
   ): TemplateResult {
-    const resolved = this._devicePresentation(d, showLqi);
-    const effectiveDiameter = this._deviceContacts?.diameter(d.id, this._pos(d, false));
+    const saved = this._devicePresentation(d, showLqi);
+    const resolved = draft ? { ...saved, scale: draft.size ?? saved.scale, angle: draft.angle ?? saved.angle } : saved;
+    const effectiveDiameter = draft?.size === undefined ? this._deviceContacts?.diameter(d.id, this._pos(d, false)) : undefined;
     const requestedDiameter = contactBaseDiameter * resolved.scale;
     const limitedSize = effectiveDiameter !== undefined && Math.abs(effectiveDiameter - requestedDiameter) > 1e-6
       ? (effectiveDiameter / view.w * 100).toFixed(3) : null;
@@ -16829,7 +16938,7 @@ export class HouseplanCard extends LitElement {
       showLqi, isoPlacement, isoPlacement?.wallMask, this._rotation, flatRotation, this._selId,
       this._mode === 'devices' && this._selId === d.id], () => {
     this._modeSceneBuilds['device-shells'] = (this._modeSceneBuilds['device-shells'] || 0) + 1;
-    const pos = this._pos(d);
+    const pos = this._markerPaintPosition(d, draft);
     const point = isoPlacement
       ? isoPlacement.visualScene
       : [pos.x, pos.y];
@@ -16837,7 +16946,7 @@ export class HouseplanCard extends LitElement {
       : framePercent([point[0], point[1]], view, flatRotation);
     const rotation = flatRotation ?? this._rotation;
     const presentation = rotation && (flatRotation !== undefined || !(this._isoFloorCamera && ISO_LAB_FLOOR_MARKERS))
-      && typeof d.marker?.angle === 'number' ? { ...resolved, angle: resolved.angle + rotation } : resolved;
+      && typeof (draft?.angle ?? d.marker?.angle) === 'number' ? { ...resolved, angle: resolved.angle + rotation } : resolved;
     const st = [`left:${left}%`, `top:${top}%`, ...deviceFaceStyle(presentation)];
     if (isoPlacement?.localPlaneStyles) st.push(isoPlacement.localPlaneStyles);
     if (limitedSize !== null) st.push(`--dev-size:${limitedSize}cqw`);
@@ -17196,6 +17305,7 @@ export class HouseplanCard extends LitElement {
       worldAnchor = `${p.x},${p.y},${height}`;
     }
     return html`<div class="roomlabel ${rows.length ? 'card' : ''}"
+      ?data-room-picked=${!!r.id && this._editorRuntime?.properties.roomSelection?.label && this._editorRuntime.properties.roomSelection?.id === r.id}
       data-hp="room-label" data-id=${r.id || nothing} data-area=${r.area || nothing}
       data-hp-iso-overlay-kind=${isoPlacement?.plane === 'raised' ? 'room-label' : nothing}
       data-hp-iso-raised=${isoPlacement?.plane === 'raised' ? 'true' : nothing}
@@ -17370,7 +17480,8 @@ export class HouseplanCard extends LitElement {
     if (this._mode === 'decor') {
       if (this._decorDraft) return this._decorDraft.b;
       if (this._decorMove) {
-        const sh = this._decorList.find((x) => x.id === this._decorMove!.id);
+        const sh = this._decorMove.draft?.decor.get(this._decorMove.id)
+          ?? this._decorList.find((x) => x.id === this._decorMove!.id);
         if (!sh) return null;
         const W = NORM_W, H = this._decorH;
         if (sh.kind === 'line') return [sh.x1 * W, sh.y1 * H];
@@ -17451,7 +17562,12 @@ export class HouseplanCard extends LitElement {
     return this._editorRuntimeOrThrow()._renderOpeningPlacementPreview();
   }
 
+  private get _selectedPlanOpeningId(): string | undefined {
+    return this._markup && this._tool === 'select' ? this._editorRuntime?.properties.selectedOpening?.id : undefined;
+  }
+
   private _renderOpenings(disp: SpaceDisplay, onlyIds?: readonly string[], interactive = true, staticOnly = false): TemplateResult {
+    const selectedId = interactive ? this._selectedPlanOpeningId : undefined;
     const items = this._openingsR.filter(item => (!onlyIds || onlyIds.includes(item.id)) && (!staticOnly || !item.orphanReason));
     if (!items.length) return svg``;
     const space = this._spaceModel();
@@ -17467,7 +17583,7 @@ export class HouseplanCard extends LitElement {
         transform="translate(${o.rx} ${o.ry})"
         @click=${(event: MouseEvent) => { event.stopPropagation();
           const properties = this._editorRuntime?.properties;
-          if (this._mode === 'plan' && this._tool === 'select' && properties?.wide) {
+          if (this._mode === 'plan' && this._tool === 'select' && properties) {
             if (properties.select('opening', o.id) && event.detail >= 2) this._editOpening(o);
           } else this._editOpening(o);
         }}>
@@ -17508,6 +17624,7 @@ export class HouseplanCard extends LitElement {
       const outlinePad = 50;
       const hitPad = 60;
       return svg`<g class="opening" data-hp="opening" data-id="${o.id}" data-kind="${o.type}"
+        ?data-opening-selected=${o.id === selectedId}
         transform="translate(${o.rx} ${o.ry}) rotate(${o.angle})">
         ${renderOpeningVisibleGeometry(visibleSpec)}
         <rect class="op-outline" x="${-half - outlinePad}" y="${-outlineHalf}"

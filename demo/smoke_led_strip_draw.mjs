@@ -130,12 +130,19 @@ check('wheel scrolls the device picker', pickerAfter.scrollTop > pickerBefore.sc
 check('wheel over the picker does not zoom the plan', pickerAfter.zoom, pickerBefore.zoom);
 await page.click('[data-led-action="later"]');
 await page.setViewportSize({ width: 1000, height: 820 });
-await page.waitForTimeout(200);
-check('Later keeps the unbound strip, selected with its tray', await evaluate(() => {
+const later = await evaluate(async () => {
   const c = window.__card;
-  return c._serverCfg.spaces[0].led_strips.length === 1 && !!c._ledEditor.sel
-    && /Strip is not bound to a device/.test(c.shadowRoot.querySelector('.editor-secondary')?.textContent || '');
-}));
+  await c.updateComplete;
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const [strip] = c._serverCfg.spaces[0].led_strips;
+  const actions = c.shadowRoot.querySelector('.editor-quick[data-selection="led"]');
+  return { selected: c._ledEditor.sel, strip: strip?.id, count: c._serverCfg.spaces[0].led_strips.length,
+    marker: strip?.marker, buttons: [...actions?.querySelectorAll('[data-led-action]') || []].map(b => b.dataset.ledAction) };
+});
+check('Later keeps the single unbound strip selected: ' + JSON.stringify(later),
+  later.count === 1 && later.marker === null && later.selected === later.strip);
+check('The unbound selection offers Link, not Unlink: ' + JSON.stringify(later.buttons),
+  later.buttons.includes('bind') && !later.buttons.includes('unbind'));
 check('unbound strip is a grey dashed mark in Devices', await evaluate(() => !!window.__card.shadowRoot.querySelector('[data-led-unbound]')));
 
 // AC5: a new segment stops at the first face of the 40 cm partition.

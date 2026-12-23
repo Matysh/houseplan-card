@@ -136,7 +136,7 @@ test('3D paints one canvas under the interactive and accessible controls', () =>
 
 test('2.5D treats wall-cut overlays and their floor shadows as separate visual planes', () => {
   for (const renderer of [
-    '_renderDecorLayer(undefined, view)', '_renderRoomHoverFill(roomHover)', '_renderGlowLayer(space, disp, view)',
+    "_renderDecorLayer(undefined, view, 'all', false, propertiesPreview?.decor)", '_renderRoomHoverFill(roomHover)', '_renderGlowLayer(space, disp, view)',
     '_renderSunRays(space)', '_renderOpenings(disp)',
     '_renderVacuums(this._renderVacuumDevices, view, space.id, perspectiveSize)',
   ]) assert.ok(card.includes(renderer), `missing ${renderer}`);

@@ -129,6 +129,8 @@ try {
           };
           const result = {
             upperRadius: radius(top, cornerX, cornerY, { projected: iso }),
+            joinedRadius: radius(top, cornerX, large.marker.y + large.box.bottom, { projected: iso }),
+            joinedHitRadius: radius([device('large').querySelector('.device-contact-hit')], cornerX, large.marker.y + large.box.bottom),
             hitRadius: radius([device('large').querySelector('.device-contact-hit')], cornerX, cornerY),
             standardRadius: grouped ? radius(top, standard.marker.x + standard.box.right,
               standard.marker.y + standard.box.bottom, { projected: iso }) : null,
@@ -150,6 +152,8 @@ try {
           Math.abs(measured.sizes - 2) < .001);
         check(name + ' rounds the enlarged icon', Math.abs(measured.upperRadius - expected.radius) < .25);
         check(name + ' rounds the hit path', Math.abs(measured.hitRadius - expected.radius) < .25);
+        check(name + ' keeps both ends of the large rim round', Math.abs(measured.joinedRadius - expected.radius) < .25);
+        check(name + ' keeps the hit round beside the neighbour', Math.abs(measured.joinedHitRadius - expected.radius) < .25);
         if (iso) check(name + ' rounds the lower rim', Math.abs(measured.lowerRadius - expected.radius) < .25);
         if (grouped) check(name + ' rounds the standard icon', Math.abs(measured.standardRadius - expected.standardRadius) < .25);
       }

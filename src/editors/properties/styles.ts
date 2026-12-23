@@ -2,18 +2,22 @@ import { css, unsafeCSS } from 'lit';
 import { settingsActionsCss } from '../../styles/settings-action.styles';
 import { CARD_DIALOG_FORM_KIT, textFieldsCss, unitFieldsCss, colorFieldsCss } from '../../styles/form-kit.styles';
 import { formKitTextareaCss } from '../../styles/form-input.styles';
-import { readingTextCss, readingSidePanelCss, readingSeparatorCss, readingShortcutCss, readingGlyphCss } from '../../styles/reading-kit.styles';
+import { readingTextCss, readingSidePanelCss, readingSeparatorCss, readingGlyphCss } from '../../styles/reading-kit.styles';
 
 /** Local placement from #931/#963; fields, actions and reading paint belong to UI Kit. */
 export const propertiesStyles = unsafeCSS(css`
-  ha-card[data-hp-properties-wide] { position: relative; }
+  ha-card[data-hp-properties-wide], ha-card:has(> .hp-properties[data-compact]) { position: relative; }
   ha-card[data-hp-properties-wide] > .stage,
   ha-card[data-hp-properties-wide] .editorchrome { width: calc(100% - 360px); }
   .hdr > .head[data-hp-properties-wide] { width: calc(100% - 360px); box-sizing: border-box; }
+  /* The canvas toolbar floats over the same corner as the inspector palette. */
+  ha-card:has(.hp-properties [data-palette-open]) .editor-secondary-host.kind-selection {
+    display: none;
+  }
   .hp-properties {
     color-scheme: light dark;
     position: absolute; right: 0; top: 0; bottom: 0;
-    width: 360px; min-height: 0; display: flex; flex-direction: column;
+    width: min(360px,100%); min-height: 0; display: flex; flex-direction: column;
     z-index: 21;
     opacity: 1;
     transform: none;
@@ -21,52 +25,124 @@ export const propertiesStyles = unsafeCSS(css`
   /* View unmounts the idle surface; ModePresentation owns the outgoing fade. */
   .hp-properties[data-theme='light'] { color-scheme: light; }
   .hp-properties[data-theme='dark'] { color-scheme: dark; }
+  .hp-properties[data-compact] {
+    z-index: 75; inset: 8px 8px 8px auto; max-height: calc(100% - 16px);
+    container: hp-compact-properties / inline-size;
+    border: 1px solid var(--divider-color); border-radius: 12px; box-shadow: var(--shadow-2); overflow: hidden;
+  }
+  .hp-properties[data-compact='left'] { left: 8px; right: auto; }
+  .hp-properties:is([data-compact='top'],[data-compact='bottom']) {
+    width: min(440px,calc(100% - 16px)); margin-inline: auto; inset-inline: 8px;
+    height: clamp(244px,48%,460px);
+  }
+  .hp-properties[data-compact='top'] { bottom: auto; }
+  .hp-properties[data-compact='bottom'] { top: auto; bottom: max(8px,env(safe-area-inset-bottom)); }
+  .hp-properties[data-compact] .hp-prop-head { padding: 8px 12px; }
+  .hp-properties[data-compact] .hp-prop-group, .hp-properties[data-compact] .hp-prop-foot { padding-inline: 12px; }
+  .hp-properties[data-compact] .hp-prop-tools .hp-prop-action { width: 36px; min-height: 36px; }
+  .hp-properties[data-compact] .hp-prop-tools [data-action="properties-close"] { margin-left: 4px; border-color: transparent; }
+  .hp-properties[data-compact] .hp-prop-foot { padding-block: 8px; }
+  .hp-properties[data-compact] .hp-prop-group.position .hp-prop-action { min-height: 38px; }
+  .hp-properties[data-compact] .hp-prop-title { font-size: 15px; }
+  @container hp-compact-properties (max-width: 325px) {
+    .hp-properties[data-compact] .hp-prop-group.position .hp-prop-action { font-size: 12px; }
+    .hp-properties .hp-prop-group.position .hp-prop-action .hp-prop-icon { display: none; }
+    .hp-properties[data-compact] .hp-prop-head { gap: 5px; }
+    .hp-properties[data-compact] .hp-prop-tools { gap: 4px; }
+    .hp-properties[data-compact] .hp-prop-tools [data-action="properties-close"] { margin-left: 0; }
+  }
   .hp-properties *, .hp-properties *::before, .hp-properties *::after { box-sizing: border-box; }
   .hp-prop-icon { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  .hp-prop-head { flex: 0 0 auto; padding: 17px 23px 15px; }
+  .hp-prop-head { flex: 0 0 auto; padding: 12px 16px; display:flex; align-items:center; gap:10px; }
+  .hp-prop-name { flex:1; min-width:0; }
+  .hp-prop-tools { display:flex; gap:6px; align-items:center; }
+  .hp-properties .hp-prop-tools .hp-prop-action { width:32px; min-height:32px; padding:0; }
+  .hp-prop-tools .hp-prop-action .hp-prop-icon { width:16px; height:16px; }
   .hp-prop-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hp-prop-meta { margin-top: 3px; }
+  .hp-prop-meta { margin-top:2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .hp-prop-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-  .hp-prop-group { position: relative; padding: 16px 23px; display: flex; flex-direction: column; }
+  .hp-prop-group { position: relative; padding: 0 16px 12px; }
   .hp-prop-group { min-height: 0; height: auto; }
-  .hp-prop-group > * { flex-shrink: 0; }
-  .hp-prop-group-title { display: flex; align-items: center; gap: 7px; margin: 0 0 12px; padding: 0; border: 0; background: none; text-align: left; }
-
-.hp-prop-fields { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap: 12px; row-gap: 10px; }
+  details.hp-prop-group:not([open]) { padding-bottom: 0; }
+  .hp-prop-group-title::-webkit-details-marker { display:none; }
+  .hp-prop-group-title .hp-prop-icon:last-child { margin-left:auto; transition:transform .16s ease; }
+  .hp-prop-group:not([open]) .hp-prop-group-title .hp-prop-icon:last-child { transform:rotate(-90deg); }
+  .hp-prop-group summary:focus-visible { outline:2px solid var(--primary-color); outline-offset:-2px; }
+  .hp-prop-group summary:hover .hp-prop-icon { color:var(--primary-color); }
+  .hp-prop-group-title { display: flex; align-items: center; gap: 7px; margin:0; padding:0; min-height:39px; list-style:none; user-select:none; cursor:pointer; border: 0; background: none; text-align: left; }
+  .hp-prop-fields { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap: 10px; row-gap: 8px; }
   .hp-prop-field { min-width: 0; }
   .hp-prop-field.wide { grid-column: 1 / -1; }
-  .hp-prop-field > label { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; height: 16px; white-space: nowrap; }
+  .hp-properties .hp-prop-group.position .hp-prop-action { font-size: 13px; gap: 5px; padding-inline: 4px; }
+  .hp-prop-field > label { display: flex; align-items: center; gap: 5px; margin-bottom: 3px; min-height: 16px; overflow-wrap:anywhere; }
+  .hp-prop-field[data-edited] > label::after { content:''; width:5px; height:5px; border-radius:50%; background:var(--primary-color); }
+  .hp-properties .hp-prop-field .hpf-unit > input::placeholder { color:var(--secondary-text-color); opacity:1; }
   .hp-prop-field > label .hp-prop-icon { margin-left:auto; }
-  .hp-prop-group > .hp-prop-hint { position: static; margin: 12px 0 0; padding: 0; overflow-wrap: anywhere; }
+  .hp-prop-group > .hp-prop-hint { position: static; margin: 6px 0 0; padding: 0; overflow-wrap: anywhere; }
   .hp-properties .hp-prop-group-color .hpf-colorfield { display:grid; grid-template-columns:24px minmax(100px,1fr) minmax(100px,1fr) 8px; }
   .hp-properties .hp-prop-group-color .hpf-colorfield:not(:has(.hpf-inline-hex)) { grid-template-columns:24px minmax(100px,1fr) 8px; }
 
 .hp-prop-feature-label { grid-column: 1 / -1; margin-bottom: -4px; }
   .hp-prop-group.features .hp-prop-fields { row-gap: 8px; column-gap:8px; }
-  .hp-prop-group.features .hp-prop-group-title { margin-bottom: 10px; }
+  .hp-prop-group.materials .hp-prop-fields { row-gap:5px; }
+  .hp-prop-field.hp-prop-reflection .hp-prop-choices { gap:6px; }
+  .hp-prop-reflection .hp-prop-field { flex:1; }
+  .hp-prop-reflection button span { display:none; }
+  .hp-properties .hp-prop-reflection .hp-prop-choice { width:100%; min-height:36px; }
+  .hp-prop-reflection .hp-prop-choice .hp-prop-icon { width:17px; height:17px; }
   .hp-prop-choices { display: flex; gap: 8px; }
   .hp-prop-choices > button { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .hp-prop-group.features .hp-prop-hint { text-align: justify; text-align-last: left; }
+  .hp-prop-group.features .hp-prop-hint { text-align: left; }
   .hp-prop-variable { margin-top:9px; }
-  .hp-prop-foot { flex: 0 0 auto; min-height: 122px; padding: 15px 23px; }
-  .hp-prop-actions { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; margin-bottom: 13px; }
+  .hp-prop-foot { flex: 0 0 auto; padding: 12px 16px; display:grid; gap:8px; }
+  .hp-prop-save-row { display:grid; grid-template-columns: minmax(0,2fr) minmax(0,3fr); gap:8px; }
+  .hp-properties .hp-prop-save-row .hp-prop-action { font-size:14px; min-height:38px; }
+  .hp-properties .hp-prop-save-row .hp-prop-action.on { font-weight:600; }
+  .hp-prop-pending { text-align:center;  }
+  .hp-prop-actions { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
   .hp-prop-actions.solo { grid-template-columns: 1fr; }
   .hp-prop-action-wrap.wide { grid-column: 1 / -1; }
   .hp-prop-action-wrap { position: relative; min-width: 0; }
   .hp-prop-action.display_device span { white-space:pre-line; }
-  .hp-prop-help { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-  .hp-prop-help > div { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
   .hp-prop-error { padding-top:5px; }
   .hp-prop-selection { stroke: #078a9e; fill: none; pointer-events: none; vector-effect: non-scaling-stroke; stroke-width: 1.7px; }
   .hp-prop-selection * { pointer-events: none; vector-effect: non-scaling-stroke; }
-  @media(prefers-reduced-motion:reduce) { .hp-properties button { transition: none; } }
+  .hp-prop-selection .hp-prop-wall-band { vector-effect: none; }
+  /* A touch near the centre of a small object can be retargeted to a nearby
+     resize handle. These handles cannot commit during a form draft. */
+  ha-card:has(> .hp-properties[data-draft]) .stage.mode-decor.dtool-select .dtframe .dthandle { pointer-events: none; }
+  @media(max-height:835px) {
+    .hp-prop-head { padding-block:7px; }
+    .hp-prop-foot { padding-block:8px; }
+    .hp-prop-group { padding-bottom:8px; }
+    .hp-prop-group-title { min-height:32px; }
+    .hp-prop-field > label { margin-bottom:2px; }
+    .hp-prop-fields { row-gap:5px; }
+    .hp-prop-group.materials .hp-prop-fields { row-gap:3px; }
+    .hp-properties .hp-prop-field :is(.hp-prop-control,.hpf-unit,.hpf-colorfield,.hp-prop-choice) { height:auto; min-height:32px; }
+    .hp-properties .hp-prop-field .hpf-unit { height:32px; }
+    .hp-properties .hp-prop-field .hpf-unit > input { height:30px; }
+    .hp-properties .hp-prop-field .hpf-colorfield { height:32px; }
+    .hp-properties .hp-prop-reflection .hp-prop-choice { min-height:32px; }
+    .hp-properties .hp-prop-group.position .hp-prop-action { min-height:32px; }
+  }
+  @media(max-height:754px) {
+    .hp-properties:not([data-compact]) .hp-prop-head { padding-block: 5px; }
+    .hp-properties:not([data-compact]) .hp-prop-foot { padding-block: 6px; }
+    .hp-properties:not([data-compact]) .hp-prop-group { padding-bottom: 4px; }
+    .hp-properties:not([data-compact]) .hp-prop-group-title { min-height: 29px; }
+    .hp-properties:not([data-compact]) .hp-prop-group > .hp-prop-hint { margin-top: 3px; }
+    .hp-properties:not([data-compact]) .hp-prop-group.materials { --hp-material-row-height: 30px; }
+  }
+  @media(prefers-reduced-motion:reduce) { .hp-properties button,.hp-properties .hp-prop-group-title .hp-prop-icon { transition:none; } }
   ha-card[data-hp-properties-wide] .dtframe:not(.hp-stair-frame):not(.hp-column-frame) .dtbox,
   ha-card[data-hp-properties-wide] .dtframe:not(.hp-stair-frame):not(.hp-column-frame) .dtstem,
   ha-card[data-hp-properties-wide] .dtframe:not(.hp-stair-frame):not(.hp-column-frame) .dtknob,
   ha-card[data-hp-properties-wide] .bdframe .bdbox,
   ha-card[data-hp-properties-wide] .bdframe .dtstem,
   ha-card[data-hp-properties-wide] .bdframe .bdknob { opacity: 0; }
-  ha-card[data-hp-properties-wide] .physical-hit.selected { fill:rgb(7 138 158 / .16); }
+  ha-card[data-hp-properties-wide] .physical-hit.selected,
+  ha-card .physical-hit.selected[data-hp="partition"] { fill:rgb(7 138 158 / .16); }
   ha-card[data-hp-properties-wide] .hp-stair.selected .hp-stair-outline { stroke:#078a9e; }
   ha-card[data-hp-properties-wide] .hp-stair-frame { --hp-accent:#078a9e; }
   .hp-properties-variable { --hp-dialog-wide-width:560px; }
@@ -89,9 +165,7 @@ export const propertiesStyles = unsafeCSS(css`
   + readingTextCss('.hp-prop-field > label', 'label')
   + readingTextCss('.hp-prop-feature-label', 'feature')
   + readingTextCss('.hp-prop-hint,.hp-prop-pending', 'note')
-  + readingTextCss('.hp-prop-help', 'tiny')
   + readingTextCss('.hp-prop-error', 'note', 'error')
-  + readingShortcutCss('.hp-prop-help kbd')
   + textFieldsCss({ ...CARD_DIALOG_FORM_KIT, parameterized:true }, '.hp-properties .hp-prop-control,.hp-properties .hp-prop-text', 'property')
   + formKitTextareaCss('.hp-properties .hp-prop-text', 'property')
   + unitFieldsCss(CARD_DIALOG_FORM_KIT, '.hp-properties .hpf-unit', 'property')

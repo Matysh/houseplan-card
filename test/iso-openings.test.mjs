@@ -74,6 +74,30 @@ test('#1662 a lift gate keeps its physical aperture and clips its translating as
   assert.deepEqual(basis.axis.center, [100, 80]);
 });
 
+test('lift gate pull stays horizontal and centred below the first rail on both faces', () => {
+  for (const angle of [0, 90, 37]) {
+    const basis = buildIsoOpeningBasis(opening({ type: 'gate', angle, length: 180,
+      opening_features: { version: 1, mechanism: 'slide', slide_direction: 'up' } }));
+    const [closed] = projectIsoOpening(basis, 0, ISO_CAMERA, true);
+    const {hinge, top, bottom} = basis.leaves[0];
+    const [ux, uy] = basis.axis.tangent;
+    for (const amount of [0, .35, .75]) {
+      const surfaces = closed.lift.surfacesAt(amount);
+      const hardware = surfaces.filter(s => s.kind === 'door-handle').flatMap(s => s.points);
+      const firstRail = Math.min(...surfaces.filter(s => s.kind === 'gate-rail').flatMap(s => s.points.map(p => p.z)));
+      for (const side of [-1, 1]) {
+        const points = hardware.filter(({point:[x,y]}) => side * ((y-hinge[1])*ux - (x-hinge[0])*uy) > 0);
+        const along = points.map(({point:[x,y]}) => (x-hinge[0])*ux + (y-hinge[1])*uy);
+        const min = Math.min(...along), max = Math.max(...along);
+        const low = Math.min(...points.map(p => p.z)), high = Math.max(...points.map(p => p.z));
+        assert.ok(points.length && Math.abs((min + max)/2 - 90) < 1e-6);
+        assert.ok(max - min > high - low);
+        assert.ok(low > bottom + amount*(top-bottom) && high < firstRail);
+      }
+    }
+  }
+});
+
 test('door basis is immutable and live amount preserves the exact jamb anchor', () => {
   const basis = buildIsoOpeningBasis(opening());
   assert.equal(Object.isFrozen(basis.leaves), true);

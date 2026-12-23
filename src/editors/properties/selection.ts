@@ -14,7 +14,7 @@ export interface PropertiesSelectionContext {
   decorGroup?: DecorGroupOutlineContext;
 }
 
-/** Screen-fixed paint only. The existing native handles keep owning every gesture. */
+/** Paint only. The existing native handles keep owning every gesture. */
 export function renderPropertiesSelection(target: PropertiesTarget | null, context: PropertiesSelectionContext): TemplateResult | typeof nothing {
   if (!target || target.kind === 'device') return nothing;
   if (target.kind === 'decor-group') return context.decorGroup
@@ -30,7 +30,8 @@ export function renderPropertiesSelection(target: PropertiesTarget | null, conte
   if (target.kind === 'partition' || target.kind === 'contour') {
     const { a, b, cm } = target.value;
     const x1=a[0]*NORM_W, y1=a[1]*NORM_W, x2=b[0]*NORM_W, y2=b[1]*NORM_W;
-    content = svg`<path d="M${x1} ${y1}L${x2} ${y2}" stroke-width=${renderLengthFromCm(cm)+4*px} opacity=".2" vector-effect="none"></path>
+    // The band belongs to the wall in plan space. The axis and grips stay screen-sized.
+    content = svg`<path class="hp-prop-wall-band" d="M${x1} ${y1}L${x2} ${y2}" stroke-width=${renderLengthFromCm(cm) / 2} opacity=".2"></path>
       <path d="M${x1} ${y1}L${x2} ${y2}"></path>${handle(x1,y1)}${handle(x2,y2)}
       ${target.kind==='contour' ? svg`${tag(x1-14*px,y1-48*px,'A')}${tag(x2-14*px,y2-48*px,'B')}`
         : svg`${tag(x1-23*px,y1+24*px,'A')}${tag(x2-22*px,y2+24*px,'B')}`}`;

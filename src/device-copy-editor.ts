@@ -85,12 +85,16 @@ export class DeviceCopyEditor {
       items: [...this.contextItems(device, owner), ...(owner.additional ?? [])],
     } : null);
   }
-  contextItems(device: DevItem, menu?: Menu): EditorMenuItem[] {
+  contextItems(device: DevItem, menu?: Menu, compact = false): EditorMenuItem[] {
     const h = this.host;
-    const owner = menu ?? { id: device.id, space: h._space, context: h._configWriteContext.claim(), cr: h._cfgRev, lr: h._layoutRev,
-      cfg: contentFingerprint(h._serverCfg), layout: contentFingerprint(h._layout), x: 0, y: 0, target: null };
+    const capture = (): Menu => ({ id: device.id, space: h._space, context: h._configWriteContext.claim(), cr: h._cfgRev, lr: h._layoutRev,
+      cfg: contentFingerprint(h._serverCfg), layout: contentFingerprint(h._layout), x: 0, y: 0, target: null });
+    // The persistent toolbar repaints during a drag. Snapshot the write target only on activation.
+    const snapshot = menu ?? (compact ? null : capture());
+    const target = () => snapshot ?? capture();
     const active = !device.bindingStatus || device.bindingStatus.kind === 'active';
     const invoke = (command: keyof DeviceMenuCommands) => {
+      const owner = target();
       if (!this.unchanged(owner)) return;
       const current = h._devices.find(d => d.id === owner.id && d.space === owner.space);
       if (!current) return;
@@ -100,7 +104,7 @@ export class DeviceCopyEditor {
     };
     return [
       { key: 'settings', action: 'device-context-settings', label: this.t('device.settings'), invoke: () => invoke('settings') },
-      { key: 'copy', hp: 'device-copy', label: this.t('device.copy'), disabled: !active, invoke: () => void this.copy(owner) },
+      { key: 'copy', hp: 'device-copy', label: this.t('device.copy'), disabled: !active, invoke: () => void this.copy(target()) },
       { key: 'visibility', action: 'device-context-visibility', label: this.t(device.hidden ? 'device.show_on_plan' : 'device.hide'),
         disabled: !active, title: active ? '' : h._t('device_inbox.show_disabled'), invoke: () => invoke('visibility') },
       { key: 'delete', action: 'device-context-delete', label: h._t('btn.delete'), invoke: () => invoke('remove') },

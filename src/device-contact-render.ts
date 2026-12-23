@@ -1,7 +1,7 @@
 /** Shared Flat DOM adapter. Face geometry is measured only on metric invalidation. */
 import { nothing, render, svg } from 'lit';
 import {
-  contactContains, contactContourShapes, contactOutline, joinedContactSide,
+  contactContains, contactContourShapes, contactOutline, contactSquaresHit, joinedContactSide,
   type ContactMarker, type ContactRect, type ContactShape, type ContactWall,
 } from './device-contact-geometry';
 import { contactBounds, DeviceContactScene } from './device-contact-scene';
@@ -622,7 +622,7 @@ export class DeviceContactRenderer {
       const oriented = this.plane ? rawGroup.map(shape => this.present(shape, rawGroup.length > 1)) : rawGroup;
       const group = contactContourShapes(oriented);
       const joined = group.length > 1;
-      const members = new Set(group.map(shape => shape.marker.id));
+      const members = new Map(group.map(shape => [shape.marker.id, shape]));
       // Split the single group shell across the farthest and nearest member's
       // stacking contexts. Neither half is repainted per device.
       const [owner, frontOwner] = this.plane ? this.glassOwners(group) : [group[0], group[0]];
@@ -669,8 +669,10 @@ export class DeviceContactRenderer {
         if (!custom && !this.plane) { this.hitShapes.delete(item.element); render(nothing, item.ink); continue; }
         const sides: ContactShape['walls'] = { ...s.walls };
         for (const id of scene.edges.get(s.marker.id) || []) {
-          if (!members.has(id)) continue;
-          const side = joinedContactSide(scene.shapes.get(s.marker.id)!, scene.shapes.get(id)!,false); if (side) sides[side] = 'device';
+          const neighbour = members.get(id);
+          if (!neighbour) continue;
+          const side = joinedContactSide(scene.shapes.get(s.marker.id)!, scene.shapes.get(id)!,false);
+          if (side && contactSquaresHit(s, neighbour, side)) sides[side] = 'device';
         }
         const own = { ...s, walls: sides };
         const normalized: ContactShape = { ...own, marker: { ...s.marker, x: 0, y: 0, diameter: 1 },

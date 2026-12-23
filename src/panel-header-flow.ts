@@ -3,7 +3,7 @@ import { headerNavigationGroup, headerNavigationItem, headerNavigationIconSize }
 
 export type PanelHeaderPhase = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 export const PANEL_HEADER_COMPACT_SPACES_PHASE = 4;
-export const SNAP_STEP_CONTROL_CLASS = 'btn snap-step';
+export const SNAP_STEP_CONTROL_CLASS = 'snap-step';
 export interface PanelHeaderChoice { phase: PanelHeaderPhase; phone: boolean }
 export interface PanelHeaderMeasurement extends PanelHeaderChoice { height: number; positions?: ReadonlyMap<string,HeaderPosition> }
 export interface PanelHeaderSpaces {
@@ -96,6 +96,7 @@ function nativeMetric(node: Node, doc: Document): Node | null {
     for (const attr of node.attributes) if (attr.name.startsWith('data-')) metric.setAttribute(attr.name, attr.value);
     return metric;
   }
+  if (node.classList.contains(SNAP_STEP_CONTROL_CLASS)) return null;
   if (node.localName.includes('-')) {
     const metric = doc.createElement('span');
     if (node.classList.contains('compact-space-select')) { metric.classList.add('compact-space-select'); metric.dataset.hp='space-select'; }
@@ -153,7 +154,7 @@ function spaceMetrics(doc: Document, nav: PanelHeaderSpaces, compact: boolean, c
  * The actual controls/popup/focus never participate in candidate probing. */
 export function measurePanelHeader(
   header: HTMLElement, head: HTMLElement, available: number, nav: PanelHeaderSpaces, mode: string,
-  wide?: boolean, snapStep?: readonly { label: string }[],
+  wide?: boolean, showSnapStep = false,
 ): PanelHeaderMeasurement {
   const doc = header.ownerDocument;
   const probe = doc.createElement('div');
@@ -165,18 +166,12 @@ export function measurePanelHeader(
   const copy = nativeMetric(head, doc) as HTMLElement;
   if(wide!==undefined)copy.toggleAttribute('data-hp-properties-wide',wide);
   copy.style.height = ''; copy.style.overflow = 'visible'; copy.style.width = 'max-content';
-  // The target may be measured before Lit switches modes: keep exactly the
-  // controls of that target, including the native select's intrinsic width.
+  // The target mode can differ from the live one. Use the same fixed footprint
+  // as the UI Kit control without instantiating a second popup.
   const actions = copy.querySelector<HTMLElement>(':scope > .header-actions');
-  actions?.querySelector(':scope > .snap-step')?.remove();
-  const snapMetric = actions && snapStep ? doc.createElement('select') : null;
-  if (snapMetric && actions && snapStep) {
+  if (actions && showSnapStep) {
+    const snapMetric = doc.createElement('span');
     snapMetric.className = SNAP_STEP_CONTROL_CLASS;
-    for (const { label } of snapStep) {
-      const option = doc.createElement('option');
-      option.textContent = label;
-      snapMetric.append(option);
-    }
     actions.prepend(snapMetric);
   }
   // Prefill can run from View before the target tab has ever been selected.
@@ -226,11 +221,7 @@ export function measurePanelHeader(
     probe.toggleAttribute('data-panel-phone', choice.phone);
     replaceTabs(choice.phase >= PANEL_HEADER_COMPACT_SPACES_PHASE);
     copy.style.width = available + 'px';
-    const controlRects = (): DOMRect[] => {
-      const rects = headerControls(copy).map(([,element]) => element.getBoundingClientRect());
-      if (snapMetric) rects.push(snapMetric.getBoundingClientRect());
-      return rects;
-    };
+    const controlRects = () => headerControls(copy).map(([, element]) => element.getBoundingClientRect());
     if (choice.phase === 5 && panelHeaderRows(controlRects()) >= 3) {
       choice = { phase: 6, phone: false };
       applyPanelHeaderChoice(probe, choice);

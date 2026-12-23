@@ -330,11 +330,24 @@ try {
     const field=page.locator('input[data-field="properties-led_height_2"]');
     assert.equal(await field.inputValue(),'-25');
     await field.fill('-17.5');
+    // The #1807 inspector keeps the draft on Enter until the explicit Save action.
     await field.press('Enter');
+    assert.equal(await page.evaluate(()=>window.__card._serverCfg.spaces[0].led_strips[0].heights_cm[2]),-25);
+    await page.locator('[data-action="properties-save"]').click();
     await page.waitForFunction(()=>window.__card._serverCfg.spaces[0].led_strips[0].heights_cm[2]===-17.5);
     await page.setViewportSize({width:680,height:940});
     const compact=page.locator('#led-small-height');
     await compact.waitFor({state:'visible'});
+    const toolbar=page.locator('.editor-quick[data-selection="led"]');
+    await toolbar.waitFor({state:'visible'});
+    const tray=page.locator('.editor-secondary:has(.editor-quick[data-selection="led"])');
+    assert.equal(await tray.locator('#led-small-height').count(),1);
+    assert.equal(await compact.inputValue(),'-17.5');
+    assert.equal(await page.locator('.stage > .led-node-height').count(),0);
+    assert.equal(await toolbar.locator('.btn span:visible').count(),0,'LED actions use icons at 680px');
+    const heightBox=await compact.boundingBox(), buttonsBox=await toolbar.boundingBox();
+    assert.ok(Math.abs((heightBox.y+heightBox.height/2)-(buttonsBox.y+buttonsBox.height/2))<2,
+      'node height and actions share a single row');
     await compact.fill('0');
     await compact.press('Enter');
     await page.waitForFunction(()=>window.__card._serverCfg.spaces[0].led_strips[0].heights_cm[2]===0);

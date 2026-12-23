@@ -81,3 +81,34 @@ export function popoverSupported(win: Window): boolean {
   return typeof prototype?.showPopover === 'function'
     && typeof prototype?.hidePopover === 'function';
 }
+
+/** Keep the property rows clear, even if the picked field is in the second column. */
+export function placeInspectorSurface(
+  panel: RectLike, trigger: RectLike, popup: RectLike, viewport: FloatingViewport, selection?: RectLike,
+): { left: number; top: number; side: 'left' | 'right' | 'over'; maxHeight?: number } {
+  const edge = 10, gap = 12;
+  const minX = viewport.left + edge, minY = viewport.top + edge;
+  const maxX = Math.max(minX, viewport.left + viewport.width - popup.width - edge);
+  const maxY = Math.max(minY, viewport.top + viewport.height - popup.height - edge);
+  const before = panel.left - popup.width - gap, after = panel.right + gap;
+  const side = before >= minX ? 'left' : after <= maxX ? 'right' : 'over';
+  const preferred = side === 'left' ? before : side === 'right' ? after : (panel.left + panel.right - popup.width) / 2;
+  // Align the header swatch with the active row and slide up at the bottom edge.
+  const y = trigger.top + trigger.height / 2 - 36;
+  const left = Math.round(Math.max(minX, Math.min(preferred, maxX)));
+  const top = Math.round(Math.max(minY, Math.min(y, maxY)));
+  // If the palette would hide the live result, keep its horizontal anchor
+  // and use the larger clear area. Leave room for the header and controls.
+  if (selection && selection.right > left && selection.left < left + popup.width
+    && selection.bottom > top && selection.top < top + popup.height) {
+    const above = Math.floor(selection.top - gap - minY);
+    const below = Math.floor(viewport.top + viewport.height - edge - selection.bottom - gap);
+    const room = Math.max(above, below);
+    if (room >= Math.min(300, popup.height)) {
+      const height = Math.min(room, popup.height);
+      return { left, side, top: above >= below ? Math.floor(selection.top - gap - height) : Math.ceil(selection.bottom + gap),
+        ...(height < popup.height ? { maxHeight: height } : {}) };
+    }
+  }
+  return { left, top, side };
+}

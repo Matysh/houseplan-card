@@ -57,6 +57,26 @@ test('#1003 AC4/AC8/AC10 shared normalised contour/hit keeps wall, free end and 
   assert.ok(projected.every(s=>!contactContains(s,[250,250])),'empty L corner is not a group target');
 });
 
+test('a smaller neighbour on either side keeps both quarter circles of the large wall contact',()=>{
+  const wall={id:'top',a:[0,0],b:[500,0],normal:[0,1]};
+  const large=marker('large',200,51.5,80);
+  const offset=51.5+25.75-40*13/80;
+  for(const signs of [[-1],[1],[-1,1]]){
+    const members=[large,...signs.map(sign=>marker(String(sign),200+sign*offset,25.75))];
+    const scene=new DeviceContactScene(members,[wall]);
+    assert.equal(scene.components().length,1);
+    const group=contactContourShapes([...scene.shapes.values()]);
+    for(const stroke of [false,true]){
+      const path=contactOutline(group,stroke);
+      const radii=[...path.matchAll(/A([\d.]+)/g)].map(m=>Number(m[1])).sort((a,b)=>b-a);
+      assert.equal(radii.length,2+signs.length);
+      near(radii[0],51.5); near(radii[1],51.5);
+      for(const r of radii.slice(2)) near(r,22.5);
+      assert.equal(contactOutline([...group].reverse(),stroke),path);
+    }
+  }
+});
+
 test('#1003 AC8 open stroke removes only wall-owned edges, closed hit remains',()=>{
   const walls=[left,{id:'top',a:[0,0],b:[500,0],normal:[0,1]}];
   const shape=deriveContactShape(marker('m',25.75,25.75),walls);

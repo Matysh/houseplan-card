@@ -54,6 +54,13 @@ try{
   await page.waitForFunction(()=>!window.__card._cameraTransition.active);
   const field=host.locator('.editor-secondary.kind-tool .drawwall input');
   await field.waitFor();
+  await field.focus();
+  out.wallFocusUsesOnlyUnitFrame = await field.evaluate(input => {
+    const inner = getComputedStyle(input), outer = getComputedStyle(input.closest('.hpf-unit'));
+    return input.matches(':focus') && inner.borderTopWidth === '0px' && inner.outlineStyle === 'none'
+      && inner.boxShadow === 'none' && outer.borderTopWidth === '1px' && outer.outlineStyle === 'none'
+      && outer.boxShadow.includes('inset');
+  });
   Object.assign(out,await host.evaluate(card=>{
     const root=card.renderRoot,field=root.querySelector('.editor-secondary.kind-tool .drawwall input');
     return {fieldDefault:['15','15.0'].includes(field.value),fieldInContextTray:!!field,

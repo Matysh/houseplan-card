@@ -32,14 +32,21 @@ const legacy = { model_version: 10, settings: {}, markers: [
     { id: 'r', name: 'Room', poly: [[.06,.08],[.92,.08],[.92,.82],[.06,.82]] },
     { id: 'adjacent', name: 'Adjacent room', poly: [[.06,.02],[.92,.02],[.92,.08],[.06,.08]] },
   ],
-  openings: [{ id: 'door', type: 'door', x: .37, y: .08, angle: 0, length: .08 }],
+  openings: [
+    { id: 'door', type: 'door', x: .37, y: .08, angle: 0, length: .08 },
+    { id: 'window', type: 'window', x: .56, y: .68, angle: 0, length: .08,
+      host: { kind: 'partition', id: 'divider', t: .5 } },
+  ],
   wall_segments: [
     { id: 'top', a: [.06,.08], b: [.92,.08], cm: 20 },
     { id: 'right', a: [.92,.08], b: [.92,.82], cm: 20 },
     { id: 'bottom', a: [.92,.82], b: [.06,.82], cm: 20 },
     { id: 'left', a: [.06,.82], b: [.06,.08], cm: 20 },
   ],
-  partitions: [{ id: 'segment', a: [.15,.73], b: [.4,.73], cm: 20 }],
+  partitions: [
+    { id: 'segment', a: [.15,.73], b: [.4,.73], cm: 20 },
+    { id: 'divider', a: [.46,.68], b: [.66,.68], cm: 20 },
+  ],
   wall_columns: [{ id: 'post', center: [.8,.52], shape:'square', cm:50, angle:20 }],
   stairs: [{id:'steps',kind:'straight',x:.73,y:.7,length:.095,width:.055,angle:0,direction:'forward'}],
   roof_windows: [{id:'roof',room_id:'r',x:.82,y:.25,width:.075,height:.04,angle:14,appearance:'outline'}],
@@ -438,18 +445,33 @@ try {
   assert.deepEqual(await page.evaluate(() => window.__card._spaceModel().rooms
     .filter(room => room.wall_ids?.includes('top')).map(room => room.id).sort()), ['adjacent','r']);
   const sharedWall = await stagePoint(.53,.08);
-  await singleTarget(sharedWall,'top','editor-context-properties',propertySelect);
+  await singleTarget(await stagePoint(.23,.08),'top','editor-context-properties',propertySelect);
 
-  // The door is painted in the wall. Probe the room side of the door so a
-  // room would also qualify under the previous chooser logic.
-  const doorPoint = await stagePoint(.37,.0805);
-  await right(doorPoint,'door'); await assertChoices(alternative,['door','top']);
-  await candidate('top').click();
-  assert.equal(await current(),'top'); await escape();
-  await page.mouse.click(doorPoint.x,doorPoint.y); await settle();
-  await assertChoices(choice,['door','top']);
-  await candidate('door').click(); await settle();
-  assert.equal(await propertySelect(),'door');
+  // Both the room and the shared wall are under this door. Neither is
+  // an alternative to the opening. The solid wall remains selectable.
+  const visibleOutlines = async () => {
+    await waitForUiKitPaint(page);
+    return card.locator('[data-hp="opening"] .op-outline').evaluateAll(nodes =>
+      nodes.filter(node => +getComputedStyle(node).opacity > 0).map(node => node.parentElement.dataset.id));
+  };
+  const singleOpening = async (pt, id) => {
+    await page.mouse.move(pt.x,pt.y);
+    await settle();
+    const outline = card.locator('[data-hp="opening"][data-id="' + id + '"]:hover .op-outline');
+    assert.ok(await outline.evaluate(node => +node.getAttribute('rx') > 0 && +getComputedStyle(node).opacity > 0));
+    assert.equal(await card.locator('.editor-hit-outline').count(),0,'no duplicate hover frame for ' + id);
+    await singleTarget(pt,id,'opening-settings',propertySelect);
+    await page.mouse.move(roomPoint.x,roomPoint.y);
+    assert.deepEqual(await visibleOutlines(),[id],'keep only the selected opening outlined after pointer leave');
+  };
+  await singleOpening(await stagePoint(.37,.0805),'door');
+  await singleTarget(sharedWall,'top','editor-context-properties',propertySelect);
+  assert.deepEqual(await visibleOutlines(),[],'selecting the wall clears the door outline');
+  await singleTarget(await stagePoint(.64,.68),'divider','editor-context-properties',propertySelect);
+  await singleOpening(await stagePoint(.56,.68),'window');
+  await escape();
+  assert.deepEqual(await visibleOutlines(),[],'Escape clears the selected window outline');
+  await singleTarget(await stagePoint(.48,.68),'divider','editor-context-properties',propertySelect);
   await escape();
   facts.planShowsOnlyRealOverlapsForBothButtons = true;
 
@@ -509,7 +531,159 @@ try {
   facts.modalOwnsTextOperations = true;
   await card.locator('hp-dialog[data-kind="room"] .btn[data-hp="dialog-cancel"]').click();
   await settle();
+
+  // Probe the painted band on both horizontal 20 cm walls, not just the
+  // computed stroke width: non-scaling strokes can report the same value.
+  const readBand = () => card.locator('.hp-prop-wall-band').evaluate(path => {
+    const center = path.getPointAtLength(path.getTotalLength() / 2);
+    const matrix = path.getScreenCTM(), scale = Math.hypot(matrix.c, matrix.d);
+    const thickness = 20 * 1000 / 240;
+    const inside = fraction => path.isPointInStroke(new DOMPoint(center.x, center.y + fraction * thickness));
+    return { scale, samples: [-.26, -.24, .24, .26].map(inside),
+      axis: getComputedStyle(path.nextElementSibling).vectorEffect };
+  });
+  for (const [id, x, y, delta] of [['top', .53, .08, -110], ['divider', .48, .68, 110]]) {
+    const pt = await stagePoint(x, y);
+    await page.mouse.click(pt.x, pt.y);
+    await settle();
+    assert.equal(await propertySelect(), id);
+    const before = await readBand();
+    await page.mouse.wheel(0, delta);
+    await settle();
+    const after = await readBand();
+    assert.notEqual(after.scale, before.scale, 'zoom changed the stage transform');
+    for (const result of [before, after]) {
+      assert.deepEqual(result.samples, [false,true,true,false], 'band covers the central half of ' + id);
+      assert.equal(result.axis, 'non-scaling-stroke', 'axis stays screen-sized');
+    }
+  }
+  await escape();
+  facts.wallSelectionScalesWithThickness = true;
+
   await page.setViewportSize({width:720,height:760});
+  await waitForUiKitPaint(page);
+  await page.evaluate(() => window.__card._fitAll());
+  await settle();
+  const narrowPick = async (x,y,id) => {
+    const pt = await stagePoint(x,y);
+    await page.mouse.click(pt.x,pt.y);
+    await settle();
+    assert.equal(await propertySelect(),id,'selection without the sidebar at ' + [x,y]);
+    assert.equal(await card.locator('.hp-properties').count(),0);
+  };
+  const compact = card.locator('.editor-secondary-host.open .editor-quick');
+  const quick = async (target, commands) => {
+    await settle();
+    assert.equal(await compact.getAttribute('data-selection'),target);
+    assert.deepEqual(await compact.locator('button[data-action]').evaluateAll(nodes => nodes.map(n => n.dataset.action)),commands);
+    assert.equal(await compact.evaluate(el => {
+      const r=el.getBoundingClientRect();
+      return r.left>=0 && r.right<=innerWidth && r.bottom<=innerHeight && r.bottom>innerHeight-40
+        && [...el.querySelectorAll('button')].every(b=>b.getAttribute('aria-label') && b.clientWidth+1>=b.scrollWidth);
+    }),true,target+' actions fit at the bottom');
+  };
+  await narrowPick(.53,.08,'top');
+  const wallActions = ['contour-properties','selection-wall-apply'];
+  const thickness = compact.locator('[data-field="selection-wall-thickness"]');
+  const scope = compact.locator('[data-field="wall-entire-room"]');
+  const applyWidth = compact.locator('[data-action="selection-wall-apply"]');
+  const widths = () => page.evaluate(() => {
+    const s = window.__card._spaceModel();
+    return Object.fromEntries([...s.wall_segments,...s.partitions].map(w=>[w.id,w.cm]));
+  });
+  const undoWidth = async () => {
+    await card.locator('[data-action="geometry-undo"]').click();
+    await settle();
+  };
+  await quick('contour',wallActions);
+  const oldWidths = await widths();
+  assert.equal(await thickness.inputValue(),'20');
+  assert.equal(await scope.isChecked(),false);
+  assert.equal(await compact.locator('[data-field="wall-target-room"]').isVisible(),false);
+  await thickness.click();
+  const focusFrame = () => thickness.evaluate(input => {
+    const inner = getComputedStyle(input), outer = getComputedStyle(input.closest('.hpf-unit'));
+    return input.matches(':focus') && inner.borderTopWidth === '0px' && inner.outlineStyle === 'none'
+      && inner.boxShadow === 'none' && outer.borderTopWidth === '1px' && outer.outlineStyle === 'none'
+      && outer.boxShadow.includes('inset');
+  });
+  assert.equal(await focusFrame(),true,'mouse focus uses only the unit frame');
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  assert.equal(await focusFrame(),true,'keyboard focus uses only the unit frame');
+  await thickness.fill('101');
+  await applyWidth.click();
+  assert.deepEqual(await widths(),oldWidths);
+  assert.equal(await thickness.getAttribute('aria-invalid'),'true');
+  await thickness.fill('22.5');
+  await thickness.press('Enter');
+  await settle();
+  assert.deepEqual(await widths(),{...oldWidths,top:22.5});
+  await undoWidth();
+  assert.deepEqual(await widths(),oldWidths);
+  await narrowPick(.53,.08,'top');
+  await thickness.fill('23');
+  await scope.check();
+  assert.deepEqual(await widths(),oldWidths, 'checking the room scope does not commit');
+  const room = compact.locator('[data-field="wall-target-room"]');
+  assert.equal(await room.locator('option').count(),2);
+  await compact.locator('hp-settings-select [data-hp="select-trigger"]').click();
+  await page.getByRole('option',{name:'Room',exact:true}).click();
+  assert.equal(await room.inputValue(),'r');
+  await applyWidth.click();
+  await settle();
+  assert.deepEqual(await widths(),{...oldWidths,top:23,right:23,left:23,bottom:23});
+  await undoWidth();
+  assert.deepEqual(await widths(),oldWidths,'one undo restores the entire room');
+  await narrowPick(.53,.08,'top');
+  assert.equal(await scope.isChecked(),false);
+  await thickness.fill('0');
+  await scope.check();
+  await applyWidth.click();
+  await settle();
+  assert.deepEqual(await widths(),oldWidths,'a room containing a door cannot lose its thickness');
+  await compact.locator('[data-action="contour-properties"]').click();
+  await settle();
+  assert.equal(await card.locator('[data-field="properties-cm"]').count(),1);
+  facts.inlineThicknessScopeAndUndo = true;
+  assert.equal(await compact.count(),0);
+  await card.locator('[data-action="properties-close"]').click();
+  await quick('contour',wallActions);
+  assert.deepEqual((await readBand()).samples,[false,true,true,false]);
+  await narrowPick(.37,.08,'door');
+  assert.equal(await card.locator('.hp-prop-wall-band').count(),0);
+  assert.deepEqual(await visibleOutlines(),['door']);
+  await quick('opening',['opening-settings','opening-swap-hinges','opening-change-side','opening-delete']);
+  await narrowPick(.48,.68,'divider');
+  await quick('partition',['physical-properties','selection-wall-apply','physical-delete']);
+  assert.equal(await scope.count(),0);
+  assert.equal(await thickness.inputValue(),'20');
+  await thickness.fill('24');
+  await applyWidth.click();
+  await settle();
+  assert.deepEqual(await widths(),{...oldWidths,divider:24});
+  await undoWidth();
+  assert.deepEqual(await widths(),oldWidths);
+  if (await propertySelect() !== 'divider') await narrowPick(.48,.68,'divider');
+  assert.deepEqual((await readBand()).samples,[false,true,true,false]);
+  await escape();
+  assert.equal(await propertySelect(),undefined);
+  assert.equal(await card.locator('.hp-prop-wall-band').count(),0);
+  await narrowPick(.23,.08,'top');
+  await narrowPick(.43,.58,undefined);
+  assert.equal(await card.locator('.hp-prop-wall-band').count(),0);
+  await quick('room',['room-settings','room-resize','room-split','room-merge','room-delete']);
+  await narrowPick(.8,.52,'post');
+  await quick('column',['physical-properties','physical-delete']);
+  await narrowPick(.73,.7,'steps');
+  await quick('stair',['stair-settings','stair-delete']);
+  await narrowPick(.82,.25,undefined);
+  await quick('roof',['roof-properties','roof-delete']);
+  await compact.locator('[data-action="roof-properties"]').click();
+  await card.locator('[data-hp="roof-properties"][data-compact] .barclose').click();
+  await quick('roof',['roof-properties','roof-delete']);
+  facts.narrowWallSelectionWithoutSidebar = true;
+  facts.selectionTrayFollowsPlanTarget = true;
   await page.evaluate(async layout => window.__hpTest.setLayout(layout), fixture.layout);
   await mode('devices');
   await page.evaluate(() => window.__card._fitAll());
@@ -522,6 +696,7 @@ try {
   assert.equal(await page.evaluate(() => !!window.__card._markerDialog), false);
   await choice.click(); await candidate('m-middle').click(); await settle();
   assert.equal(await deviceSelect(),'m-middle');
+  await quick('device',['device-context-settings','device-copy','device-context-visibility','device-context-delete']);
   await right(p,'m-middle'); await escape();
   facts.narrowLayoutKeepsCandidateChoice = true;
   await page.setViewportSize({width:1800,height:900});

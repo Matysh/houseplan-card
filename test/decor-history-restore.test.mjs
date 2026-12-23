@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {restoreDecorOnlyHistory,restoreNonPhysicalHistory} from '../test-build/decor-history-restore.js';
+import {restoreDecorOnlyHistory,restoreNonPhysicalHistory,writtenDecorTarget} from '../test-build/decor-history-restore.js';
+import {canonicalizeConfigWrite} from '../test-build/coordinate-canonicalization.js';
 import {commitWallSegmentModel} from '../test-build/wall-segment-model.js';
 
 function fixture(){
@@ -12,6 +13,27 @@ function fixture(){
  const target=structuredClone(before);delete target.decor;
  return{config,before,target};
 }
+test('First decor copy or reorder can undo only across the exact coordinate normalization of its own save',()=>{
+ const {config,before}=fixture();
+ before.wall_columns=[{id:'one',center:[.70000000000001,.1234567891234],cm:20}];
+ const after=structuredClone(before);
+ after.decor.push({...before.decor[0],id:'second',x:.4000000000001});
+ const written=state=>canonicalizeConfigWrite({model_version:config.model_version,spaces:[state]}).spaces[0];
+ const live=written(after),original=structuredClone(live);
+ assert.notDeepEqual(live.wall_columns,after.wall_columns);
+ assert.deepEqual(writtenDecorTarget(config,live,after,before),written(before));
+ assert.deepEqual(writtenDecorTarget(config,written(before),before,after),live);
+ const reordered={...after,decor:[...after.decor].reverse()};
+ assert.deepEqual(writtenDecorTarget(config,live,after,reordered),written(reordered));
+ for (const change of [s=>s.wall_columns[0].cm++,s=>s.decor[0].x+=.2,s=>s.roomReferences=[],s=>s.spaceId='other']) {
+   const foreign=structuredClone(live);change(foreign);
+   assert.equal(writtenDecorTarget(config,foreign,after,before),before);
+   const mixed=structuredClone(before);change(mixed);
+   if(mixed.decor[0].x===before.decor[0].x)assert.equal(writtenDecorTarget(config,live,after,mixed),mixed);
+ }
+ assert.deepEqual(live,original);
+});
+
 test('#1075 decor-only restore changes exactly decor while retaining physical record identities',()=>{
  const {config,before,target}=fixture(),original=structuredClone(config),source=config.spaces[0];
  const refs=[source.rooms,source.wall_segments,source.walls,config.spaces[1],config.markers,config.settings];

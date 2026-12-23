@@ -2,7 +2,7 @@ import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 /**
  * #780 AC4/AC7/AC12/AC14/AC17 (ТЗ §3, §5, §7, §8, §13.1): the LED strip in
  * the View and on the static card. No LED chunk without a displayed active
- * strip (a hidden shape or an unbound strip loads nothing); an active bound
+ * strip (a hidden shape loads nothing, an unbound one is passive); a bound
  * strip replaces the icon, paints the two-stroke stripe and — with Glow — the
  * linear field; off/unavailable/unknown retain ordinary inactive ink without a field. The on
  * core takes the source colour with or without Glow. The whole length is one target: a
@@ -78,9 +78,9 @@ const painted = () => evaluate(() => {
 await settle();
 check('no strips: no LED chunk requested', ledRequests.length, 0);
 await setStrips([{ id: 'hidden', points: [[0.6, 2], [2, 2]], marker: 'd_lamp', active: false },
-  { id: 'loose', points: [[0.6, 2.25], [2, 2.25]], marker: null }], { glow_enabled: true });
+  { id: 'hidden-loose', points: [[0.6, 2.25], [2, 2.25]], marker: null, active: false }], { glow_enabled: true });
 await settle();
-check('hidden shape and unbound strip: still no LED chunk', ledRequests.length, 0);
+check('hidden shapes, bound or unbound: still no LED chunk', ledRequests.length, 0);
 check('a hidden shape leaves the ordinary icon', await evaluate(() => !!window.__card.shadowRoot.querySelector('.dev[data-id="d_lamp"]')));
 // r1 M4 (ТЗ §13.1): visibility is decided before import() — an active strip of
 // a hidden marker or of an HA-disabled device loads no LED chunk at all.
@@ -96,7 +96,16 @@ await registryDisabled('user');
 await setStrips(ceilingStrip, { glow_enabled: true });
 await settle();
 check('an HA-disabled device: its active strip loads no LED chunk', ledRequests.length, 0);
+await setStrips([{ id: 'loose', points: [[0.6, 2.25], [1.5, 2.25]], marker: null }], { glow_enabled: true });
 await registryDisabled(null);
+await settle();
+check('an unbound strip alone draws the inactive stripe without a hit path or light', await evaluate(() => {
+  const root = window.__card.shadowRoot;
+  const g = root.querySelector('[data-led-strip="loose"]');
+  return [g?.dataset.state, g?.querySelector('.led-core')?.getAttribute('stroke'),
+    g && getComputedStyle(g).pointerEvents, !!g?.querySelector('.led-hit'), !!root.querySelector('[data-led-field]')];
+}), ['off', '#FFFFFF', 'none', false, false]);
+check('no light module for unbound strips', ledRequests.some(url=>url.startsWith('led-strip-field-')), false);
 
 await setStrips([{ id: 'ceiling', points: [[0.6, 1.5], [2, 1.5], [2, 2.25]], marker: 'd_light1' },
   { id: 'loose', points: [[0.6, 2.25], [1.5, 2.25]], marker: null }], { glow_enabled: true });
@@ -104,7 +113,10 @@ await settle();
 check('a displayed active strip loads the runtime', ledRequests.some((url) => url.startsWith('led-strip-runtime-')));
 check('the editor chunk is not loaded in the View', ledRequests.some((url) => url.startsWith('led-strip-editor-')), false);
 check('the icon is replaced by the strip', await evaluate(() => !window.__card.shadowRoot.querySelector('.dev[data-id="d_light1"]')));
-check('unbound strip is absent from the View', await evaluate(() => window.__card.shadowRoot.querySelectorAll('[data-led-strip]').length), 1);
+check('both stripes paint but only the bound one has a target', await evaluate(() => {
+  const root = window.__card.shadowRoot;
+  return [root.querySelectorAll('[data-led-strip]').length, root.querySelectorAll('.led-hit').length];
+}), [2, 1]);
 check('no round pool at the anchor: the strip is the source', await evaluate(() =>
   !window.__card.shadowRoot.querySelector('[data-glow-source="light.ceiling"]')));
 check('no auto-slot reserved for the strip’s marker', await evaluate(() => !('d_light1' in (window.__card._defPos || {}))));

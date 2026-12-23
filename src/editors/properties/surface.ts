@@ -1,11 +1,11 @@
 import '../furniture-surface';
-import type {SurfaceSlot,SurfaceMaps} from '../../furniture-patterns';
+import { editSurface, parseSurfaceEdit, type SurfaceSlot, type SurfaceMaps } from '../../furniture-patterns';
 import { html, nothing, svg, type TemplateResult } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
-import { ref } from 'lit/directives/ref.js';
 import { unitInput, colorField } from '../form-kit';
-import type { ColorPickerLabels, HpColorOpacity } from '../../hp-color-opacity';
-import type { PropertiesFieldController } from './controller';
+import type { ColorPickerLabels } from '../../hp-color-opacity';
+import type { InspectorPalette } from '../../inspector-palette';
+import { roundedInput, type PropertiesFieldController } from './controller';
 import type { PropertiesString } from './strings';
 import { propertiesColorDraft, editPropertiesColor } from './color-draft';
 import { groupColorDraft, readGroupColorDraft, editGroupColor, pickerGroupColor, parseGroupColor } from './group-color-draft';
@@ -25,6 +25,7 @@ export interface PropertiesField {
 }
 export interface PropertiesGroup {
   key: string; title?: PropertiesString; icon?: string; fields: PropertiesField[]; hint?: PropertiesString;
+  initiallyCollapsed?: boolean;
 }
 export interface PropertiesAction {
   key: string; label: PropertiesString; icon: string; disabled?: PropertiesString;
@@ -34,18 +35,17 @@ export interface PropertiesSurface {
   title: string; meta: string; groups: PropertiesGroup[]; actions: PropertiesAction[];
 }
 export interface PropertiesSurfacePort {
+  compact?: { side: 'left' | 'right' | 'top' | 'bottom'; close(): void };
   t(key: PropertiesString, vars?: Record<string, string | number>): string;
   imperial: boolean; language?:string; dark?: boolean; inlineColors: boolean; controller: PropertiesFieldController; pickerLabels: ColorPickerLabels;
-  decorShortcuts?: boolean;
+  inspector: InspectorPalette;
   geometryHint?(key?:PropertiesString):unknown;
   action(key: string): void;
-  edit(field: PropertiesField, raw: string, finish?: boolean): void;
+  edit(field: PropertiesField, raw: string): void;
   number(field: PropertiesField, value: number): string;
   textSelection(input: HTMLTextAreaElement): void;
   insertVariable(): void;
   mayFinish(): boolean;
-  enterField(key: string): void;
-  attachColor(key: string, picker: HpColorOpacity): void;
 }
 
 /** Small outline icons follow the approved panel artwork, not the device icon theme. */
@@ -63,7 +63,8 @@ const paths: Record<string, string> = {
   plus: 'M12 4v16M4 12h16', temperature: 'M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0ZM12 8v10',
   text: 'M4 5V3h16v2M12 3v18M8 21h8', door: 'M5 21V3h14v18M8 21V6l8-2v17ZM13 13h.1',
   flip_h: 'M12 2v20M3 6v12l6-6Zm18 0v12l-6-6Z', flip_v: 'M2 12h20M6 3h12l-6 6Zm0 18h12l-6-6Z',
-  front: 'M3 3h12v12H3ZM9 15v6h12V9h-6', back: 'M9 9h12v12H9ZM3 15V3h12v6',
+  front: 'M4 3h16M12 21V7m-6 6 6-6 6 6', back: 'M4 21h16M12 3v14m-6-6 6 6 6-6',
+  chevron: 'm6 9 6 6 6-6', check: 'm4 12 5 5L20 6',
 };
 export function propertiesIcon(kind: string): TemplateResult {
   return svg`<svg class="hp-prop-icon" viewBox="0 0 24 24" aria-hidden="true"><path d=${paths[kind] ?? paths.geometry}></path>
@@ -78,39 +79,42 @@ export function propertiesIcon(kind: string): TemplateResult {
 
 function fieldView(field: PropertiesField, port: PropertiesSurfacePort): TemplateResult {
   const { controller, t } = port;
-  const draft = controller.draft?.field === field.key ? controller.draft : null;
+  const draft = controller.get(field.key);
   const label = t(field.label), id = `hp-property-${field.key}`;
   const disabled = field.mode === 'disabled', readonly = field.mode === 'readonly';
   const pending = !!controller.draft?.pending;
-  const keydown = (event: KeyboardEvent) => {
-    event.stopPropagation();
-    if (!port.mayFinish()) return;
-    if (event.key === 'Escape') { event.preventDefault(); controller.cancel(); }
-    else if (event.key === 'Enter' && (field.control !== 'text' || event.ctrlKey || event.metaKey)) {
-      event.preventDefault(); void controller.finish();
-    }
-  };
   const blur = (event: FocusEvent) => {
     const control = event.currentTarget as HTMLElement;
-    if (!port.mayFinish() || control.contains(event.relatedTarget as Node | null)
-      || (field.control === 'color' || field.control === 'group-color') && (!port.inlineColors || control.querySelector<HpColorOpacity>('hp-color-opacity')?.pickerOpen)) return;
-    void controller.finish();
+    if (!port.mayFinish() || control.contains(event.relatedTarget as Node | null)) return;
+    const active = controller.get(field.key);
+    if (!active || active.pending) return;
+    if (!field.control) {
+      const rounded = roundedInput(active.raw);
+      if (rounded !== active.raw) port.edit(field, rounded);
+    }
+    controller.validate(field.key, true);
   };
   const value = draft?.raw ?? (typeof field.value === 'number' ? port.number(field, field.value) : String(field.value ?? ''));
+  const hint = field.placeholder === undefined ? undefined : port.number(field, field.placeholder);
+  const placeholder = port.language === 'ru' ? hint?.replace('.', ',') : hint;
   let control: TemplateResult;
   if(field.control==='material' && field.material){
-    return html`<div class="hp-prop-field wide" data-property=${field.key}>
-      <hp-furniture-surface data-material=${field.material.slot.key} .finishSlot=${field.material.slot} .maps=${field.material.maps} .label=${label} .lang=${port.language}
+    const { slot, maps } = field.material;
+    const edit = parseSurfaceEdit(draft?.raw);
+    return html`<div class="hp-prop-field wide" data-property=${field.key} ?data-edited=${!!draft && !draft.error}>
+      <hp-furniture-surface compact .inspector=${port.inspector} data-material=${slot.key} .finishSlot=${slot}
+        .maps=${edit ? { ...maps, ...editSurface(maps, slot.key, edit) } : maps} .label=${label} .lang=${port.language}
         .pickerLabels=${port.pickerLabels} .disabled=${disabled||readonly||pending}
-        @hp-surface-edit=${(e:CustomEvent<string>)=>port.edit(field,e.detail,true)}></hp-furniture-surface></div>`;
+        @hp-surface-edit=${(e:CustomEvent<string>)=>port.edit(field,e.detail)}></hp-furniture-surface>
+      ${draft?.error ? html`<div class="hp-prop-error" role="alert">${t(draft.error.key as PropertiesString, draft.error.values)}</div>` : nothing}
+    </div>`;
   }
   if (field.control === 'finish') {
-    control = html`<div class="hp-prop-control"><hp-color-opacity id=${id} data-hp="field" data-field=${`properties-${field.key}`}
+    control = html`<div class="hp-prop-control"><hp-color-opacity .inspector=${port.inspector} id=${id} data-hp="field" data-field=${`properties-${field.key}`}
       .label=${label} .triggerLabel=${label} .color=${value} .showOpacity=${false}
       .pickerLabels=${port.pickerLabels} .readout=${value.toUpperCase()} hide-label flat-swatch
       .disabled=${disabled || readonly || pending}
-      @hp-color-opacity-close=${(e:Event) => { (e.currentTarget as HpColorOpacity).color=value; }}
-      @hp-color-opacity-commit=${(e:CustomEvent<{color:string}>) => port.edit(field,e.detail.color,true)}>
+      @hp-color-opacity-change=${(e:CustomEvent<{color:string}>) => port.edit(field,e.detail.color)}>
       </hp-color-opacity></div>`;
   } else if (field.control === 'group-color') {
     const initial = field.value as DecorGroupColorState;
@@ -118,21 +122,17 @@ function fieldView(field: PropertiesField, port: PropertiesSurfacePort): Templat
     const color = state.touchedColor ? state.hex : initial.color;
     const opacity = state.touchedOpacity ? Number(state.alpha) / 100 : initial.opacity;
     const parsed = parseGroupColor(JSON.stringify(state), field.key === 'fill' ? 'fill' : 'stroke');
-    const pickerChange = (e: CustomEvent, finish = false) => port.edit(field, pickerGroupColor(state, e.detail), finish);
     control = colorField({ hex: state.hex, opacity: opacity ?? 1, opacityLabel: t('opacity'), alphaOnly: initial.alphaOnly,
       disabled: pending, inputs: { name: field.key, hex: state.hex, opacity: state.alpha,
         hexLabel: `${label}: ${port.pickerLabels.hex}`, placeholder: t('mixed_values'),
         hexInvalid: state.touchedColor && !parsed.ok, opacityInvalid: state.touchedOpacity && !parsed.ok,
         onHex: raw => port.edit(field, editGroupColor(state, 'hex', raw)),
         onOpacity: raw => port.edit(field, editGroupColor(state, 'opacity', raw)) },
-      picker: html`<hp-color-opacity data-hp="field" data-field=${`properties-${field.key}`} ${ref(el=>{if(el)port.attachColor(field.key,el as HpColorOpacity);})}
-        .label=${label} .color=${color ?? ''} .opacity=${opacity ?? 1} .mixedColor=${color === null} .mixedOpacity=${opacity === null}
+      picker: html`<hp-color-opacity .inspector=${port.inspector} data-hp="field" data-field=${`properties-${field.key}`}
+        .label=${label} .color=${color ?? ''} .opacity=${opacity ?? 1} .opacityLabel=${t('opacity')} .mixedColor=${color === null} .mixedOpacity=${opacity === null}
         .mixedLabel=${t('mixed_values')} .alphaOnly=${initial.alphaOnly} .reportTouched=${true}
         .pickerLabels=${port.pickerLabels} .disabled=${pending} hide-label flat-swatch compact-swatch
-        @hp-color-opacity-open=${() => port.edit(field, JSON.stringify(state))}
-        @hp-color-opacity-change=${(e: CustomEvent) => pickerChange(e)}
-        @hp-color-opacity-commit=${(e: CustomEvent) => pickerChange(e, true)}
-        @hp-color-opacity-close=${() => { if (port.mayFinish() && controller.draft?.field === field.key) controller.cancel(); }}></hp-color-opacity>` });
+        @hp-color-opacity-change=${(e: CustomEvent) => port.edit(field, pickerGroupColor(state, e.detail))}></hp-color-opacity>` });
   } else if (field.control === 'color') {
     const state = propertiesColorDraft(draft?.raw ?? JSON.stringify(field.value));
     const color = state?.value;
@@ -143,25 +143,23 @@ function fieldView(field: PropertiesField, port: PropertiesSurfacePort): Templat
           hexLabel: `${label}: ${port.pickerLabels.hex}`, hexInvalid: state.hexInvalid, opacityInvalid: state.opacityInvalid,
           onHex: raw => port.edit(field, editPropertiesColor(state, 'hex', raw)),
           onOpacity: raw => port.edit(field, editPropertiesColor(state, 'opacity', raw)) } : undefined,
-        picker: html`<hp-color-opacity data-hp="field" data-field=${`properties-${field.key}`} ${ref(el=>{if(el)port.attachColor(field.key,el as HpColorOpacity);})} .label=${label} .color=${color.color} .opacity=${color.opacity}
+        picker: html`<hp-color-opacity .inspector=${port.inspector} data-hp="field" data-field=${`properties-${field.key}`} .label=${label} .color=${color.color} .opacity=${color.opacity} .opacityLabel=${t('opacity')}
           .allowNoFill=${color.noFill !== undefined} .noFill=${color.noFill ?? false} .noFillLabel=${t('no_fill')}
           .pickerLabels=${port.pickerLabels} .disabled=${pending} hide-label flat-swatch compact-swatch
-          @hp-color-opacity-open=${() => port.edit(field, JSON.stringify(color))}
-          @hp-color-opacity-change=${(e: CustomEvent) => port.edit(field, JSON.stringify(e.detail))}
-          @hp-color-opacity-commit=${(e: CustomEvent) => port.edit(field, JSON.stringify(e.detail), true)}
-          @hp-color-opacity-close=${() => { if (port.mayFinish() && controller.draft?.field === field.key) controller.cancel(); }}></hp-color-opacity>` });
-  } else if (field.control === 'action') control = html`<button data-hp="field" data-field=${`properties-${field.key}`} id=${id} type="button" class="hp-prop-settings" ?disabled=${disabled}
+          @hp-color-opacity-change=${(e: CustomEvent) => port.edit(field, JSON.stringify(e.detail))}></hp-color-opacity>` });
+  } else if (field.control === 'action') control = html`<button data-hp="field" data-field=${`properties-${field.key}`} id=${id} type="button" class="hp-prop-settings" ?disabled=${disabled || pending}
       @click=${() => port.action(field.action ?? field.key)}>${propertiesIcon(field.icon ?? 'settings')}${label}</button>`;
   else if (field.control === 'choices') control = html`<div class="hp-prop-choices" role="group" aria-label=${label}>
       ${field.options?.map(option => html`<button data-hp="field" data-field=${`properties-${field.key}`} data-value=${option.value} type="button" class="hp-prop-choice ${value === option.value ? 'active' : ''}"
         aria-pressed=${String(value === option.value)} ?disabled=${disabled || readonly || pending}
-        @click=${() => port.edit(field, option.value, true)}>${option.label}</button>`)}</div>`;
+        @click=${() => port.edit(field, option.value)}>${option.label}</button>`)}</div>`;
   else if (field.control === 'select') control = html`<select data-hp="field" data-field=${`properties-${field.key}`} id=${id} class="hp-prop-control" aria-label=${label} ?disabled=${disabled || readonly || pending}
-      .value=${value} @change=${(e: Event) => port.edit(field, (e.target as HTMLSelectElement).value, true)}>
+      .value=${value} @change=${(e: Event) => port.edit(field, (e.target as HTMLSelectElement).value)}>
       ${field.options?.map(option => html`<option value=${option.value} ?selected=${value===option.value}>${option.label}</option>`)}</select>`;
-  else if (field.control === 'toggle') control = html`<button data-hp="field" data-field=${`properties-${field.key}`} id=${id} type="button" class="hp-prop-choice ${field.value === true ? 'active' : ''}"
-      aria-label=${label} aria-pressed=${String(field.value === true)} ?disabled=${disabled || readonly || pending}
-      @click=${() => port.edit(field, String(field.value !== true), true)}>${field.icon ? propertiesIcon(field.icon) : nothing}${label}</button>`;
+  else if (field.control === 'toggle') control = html`<button data-hp="field" data-field=${`properties-${field.key}`} id=${id} type="button" class="hp-prop-choice ${value === 'true' ? 'active' : ''}"
+      aria-label=${label} aria-pressed=${String(value === 'true')} ?disabled=${disabled || readonly || pending}
+      data-hp-tooltip=${field.icon ? label : nothing}
+      @click=${() => port.edit(field, String(value !== 'true'))}>${field.icon ? propertiesIcon(field.icon) : nothing}<span>${label}</span></button>`;
   else if (field.control === 'text') control = html`<textarea data-hp="field" data-field=${`properties-${field.key}`} id=${id} class="hp-prop-text" rows="2" maxlength="200" aria-label=${label} ?disabled=${pending || disabled || readonly}
       .value=${value} @input=${(e: Event) => port.edit(field, (e.target as HTMLTextAreaElement).value)}
       @select=${(e: Event) => port.textSelection(e.target as HTMLTextAreaElement)}
@@ -169,14 +167,14 @@ function fieldView(field: PropertiesField, port: PropertiesSurfacePort): Templat
       @click=${(e: Event) => port.textSelection(e.target as HTMLTextAreaElement)}></textarea>`;
   else control = disabled || (field.value === null && field.placeholder === undefined) ? html`<div class="hp-prop-control" aria-disabled="true"><span>—</span><span class="hp-prop-unit hpf-unit-label">${field.unit === 'cm' ? t(port.imperial ? 'inch' : 'cm') : field.unit}</span></div>`
     : unitInput({ id, fieldId: `properties-${field.key}`, value,
-      placeholder: field.placeholder === undefined ? undefined : port.number(field, field.placeholder), unit: field.unit === 'cm' ? t(port.imperial ? 'inch' : 'cm') : field.unit ?? '',
+      placeholder, unit: field.unit === 'cm' ? t(port.imperial ? 'inch' : 'cm') : field.unit ?? '',
       min: field.min === undefined ? undefined : field.min / (port.imperial && field.unit === 'cm' ? 2.54 : 1),
       max: field.max === undefined ? undefined : field.max / (port.imperial && field.unit === 'cm' ? 2.54 : 1),
       step: field.step === undefined ? 'any' : field.step / (port.imperial && field.unit === 'cm' ? 2.54 : 1), ariaLabel: label,
-      readonly, invalid: !!draft?.error, disabled: pending,
-      onInput: raw => port.edit(field, raw) });
-  return html`${field.section ? html`<div class="hp-prop-feature-label">${t(field.section)}</div>` : nothing}<div class="hp-prop-field ${field.mode ?? ''} ${field.control === 'text' || field.wide ? 'wide' : ''} ${field.control === 'group-color' ? 'hp-prop-group-color' : ''}" data-property=${field.key}
-      @keydown=${keydown} @focusout=${blur} @focusin=${() => port.enterField(field.key)} title=${field.reason ? t(field.reason) : nothing}>
+      readonly, invalid: !!draft?.error, disabled: pending, preserveBadInput: value === '#invalid',
+      onInput: (raw, input) => port.edit(field, input.validity.badInput ? '#invalid' : raw) });
+  return html`${field.section ? html`<div class="hp-prop-feature-label">${t(field.section)}</div>` : nothing}<div class="hp-prop-field ${field.mode ?? ''} ${field.control === 'text' || field.wide ? 'wide' : ''} ${field.control === 'group-color' ? 'hp-prop-group-color' : ''}" data-property=${field.key} ?data-edited=${!!draft && !draft.error}
+      @focusout=${blur} title=${field.reason ? t(field.reason) : nothing}>
     ${field.control === 'text' || field.control === 'toggle' || field.control === 'action' ? nothing : html`<label for=${id}>${label}${readonly ? propertiesIcon('lock') : nothing}</label>`}
     ${control}
     ${field.control === 'text' ? html`<button data-hp="action" data-action="properties-insert-variable" type="button" class="hp-prop-variable" ?disabled=${disabled || readonly || pending} @pointerdown=${(e: Event) => e.preventDefault()}
@@ -185,30 +183,116 @@ function fieldView(field: PropertiesField, port: PropertiesSurfacePort): Templat
   </div>`;
 }
 
+/** Use the same catalog and writers as the full editor. Only regroup their controls. */
+function panelGroups(model: PropertiesSurface): PropertiesGroup[] {
+  const relevant = (field: PropertiesField) => field.mode !== 'disabled' || !!field.reason;
+  const groups = model.groups.map(group => ({ ...group, fields: group.fields.filter(relevant) }));
+  const geometry = groups.find(group => group.key === 'geometry');
+  const features = groups.find(group => group.key === 'features');
+  const appearance = groups.find(group => group.key === 'appearance');
+  if (geometry && features) {
+    const vertical = features.fields.filter(field => /^(furniture|model)_(height|elevation)$/.test(field.key));
+    const reflection = features.fields.filter(field => field.icon === 'flip_h' || field.icon === 'flip_v');
+    if (vertical.length === 2) {
+      const index = geometry.fields.findIndex(field => field.key === 'angle');
+      geometry.fields.splice(index < 0 ? geometry.fields.length : index, 0, ...vertical.map(field => ({ ...field, wide: false })));
+    }
+    if (reflection.length === 2) geometry.fields.push(...reflection);
+    features.fields = features.fields.filter(field => !(vertical.length === 2 && vertical.includes(field))
+      && !(reflection.length === 2 && reflection.includes(field)));
+  }
+  if (appearance) {
+    const materials = appearance.fields.filter(field => field.control === 'material');
+    if (materials.length) {
+      appearance.fields = appearance.fields.filter(field => field.control !== 'material');
+      groups.splice(groups.indexOf(appearance), 0, { key: 'materials', title: 'materials', icon: 'model_3d', fields: materials });
+    }
+  }
+  return groups.filter(group => group.fields.length || group.hint && group.hint !== 'center_hint');
+}
+
+function groupFields(group: PropertiesGroup, port: PropertiesSurfacePort, buttons?: TemplateResult[]): TemplateResult {
+  const reflection = group.key === 'geometry' ? group.fields.filter(field => field.icon === 'flip_h' || field.icon === 'flip_v') : [];
+  return html`<div class="hp-prop-fields">
+    ${repeat(group.fields.filter(field => !reflection.includes(field)), field => field.key, field => fieldView(field, port))}
+    ${reflection.length ? html`<div class="hp-prop-field hp-prop-reflection">
+      <label>${port.t('reflection')}</label>
+      <div class="hp-prop-choices">${reflection.map(field => fieldView({ ...field, section: undefined }, port))}</div>
+    </div>` : nothing}
+    ${buttons}
+  </div>`;
+}
+
 export function renderPropertiesSurface(model: PropertiesSurface, port: PropertiesSurfacePort, inert: boolean): TemplateResult {
   const { t, controller } = port;
-  /* css-uses {"owner":"renderPropertiesSurface","kind":"class","values":["position","geometry","appearance","features","copy","delete","replace","display_device","decor-front","decor-back"],"reason":"Finite group and footer action keys emitted by the Properties catalog"} */
-  return html`<aside class="hp-properties" data-theme=${port.dark == null ? 'auto' : port.dark ? 'dark' : 'light'} data-hp="properties-panel" aria-label=${t('title')} ?inert=${inert}
-    aria-busy=${String(!!controller.draft?.pending)} @pointerdown=${(e: Event) => e.stopPropagation()}
+  const groups = panelGroups(model);
+  const empty = model.title === t('empty') && !model.meta;
+  const pending = !!controller.draft?.pending;
+  const editable = groups.some(group => group.fields.some(field => !field.mode && field.control !== 'action'));
+  const tools: PropertiesAction[] = [], order: PropertiesAction[] = [], actions: PropertiesAction[] = [];
+  for (const action of model.actions) {
+    if (action.key === 'decor-copy' || action.key === 'delete') tools.push(action);
+    else if (action.key === 'decor-front' || action.key === 'decor-back') order.push(action);
+    else actions.push(action);
+  }
+  const actionButton = (action: PropertiesAction, compact = false) => html`
+    <button data-hp="action" data-action=${`properties-${action.key}`} type="button"
+      class="hp-prop-action ${action.key} ${action.key === 'delete' ? 'danger' : ''}"
+      aria-label=${t(action.label)} aria-disabled=${String(inert || pending || !!action.disabled)} ?disabled=${inert || pending}
+      data-hp-tooltip=${action.disabled ? t(action.disabled) : compact ? t(action.label) : nothing}
+      @click=${() => { if (!action.disabled) port.action(action.key); }}>
+      ${propertiesIcon(action.icon)}${compact ? nothing : html`<span>${t(action.label)}</span>`}</button>`;
+  const keydown = (event: KeyboardEvent) => {
+    if (!port.mayFinish() || event.defaultPrevented || event.isComposing) return;
+    const target = event.target as HTMLElement;
+    if (event.key === 'Escape' && controller.draft) {
+      event.preventDefault(); event.stopPropagation(); controller.cancel();
+    } else if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault(); event.stopPropagation(); void controller.finish();
+    } else if (target.matches('input,textarea,select')) {
+      event.stopPropagation();
+      if (event.key === 'Enter' && target.matches('input')) { event.preventDefault(); target.blur(); }
+    }
+  };
+  /* css-uses {"owner":"renderPropertiesSurface","kind":"class","values":["position","geometry","appearance","materials","features","copy","delete","replace","display_device","decor-front","decor-back","decor-copy"],"reason":"Finite group and action keys emitted by the Properties catalog"} */
+  return html`<aside class="hp-properties" data-compact=${port.compact?.side ?? nothing} ?data-draft=${!!controller.draft}
+    data-theme=${port.dark == null ? 'auto' : port.dark ? 'dark' : 'light'} data-hp="properties-panel" aria-label=${t('title')} ?inert=${inert}
+    aria-busy=${String(pending)} @keydown=${keydown} @pointerdown=${(e: Event) => e.stopPropagation()}
     @click=${(e: Event) => e.stopPropagation()} @wheel=${(e: Event) => e.stopPropagation()}>
-    <header class="hp-prop-head"><div class="hp-prop-title" title=${model.title}>${model.title}</div><div class="hp-prop-meta" title=${model.meta}>${model.meta}</div></header>
+    <header class="hp-prop-head">
+      <div class="hp-prop-name"><div class="hp-prop-title" title=${model.title}>${model.title}</div>
+        ${model.meta ? html`<div class="hp-prop-meta" title=${model.meta}>${model.meta}</div>` : nothing}
+      </div>
+      ${empty ? nothing : html`<div class="hp-prop-tools">
+        ${tools.map(action => actionButton(action, true))}
+        ${port.compact ? html`<button data-hp="action" data-action="properties-close" type="button" class="hp-prop-action"
+          ?disabled=${inert || pending} aria-label=${t('close')} data-hp-tooltip=${t('close')}
+          @click=${port.compact.close}>${propertiesIcon('close')}</button>` : nothing}
+      </div>`}
+    </header>
     <div class="hp-prop-scroll">
-      ${repeat(model.groups, group => group.key, group => html`<section class="hp-prop-group ${group.key}">
-        ${group.title ? html`<h3 class="hp-prop-group-title">${propertiesIcon(group.icon ?? group.key)}${t(group.title)}</h3>` : nothing}
-        <div class="hp-prop-fields">${repeat(group.fields, field => field.key, field => fieldView(field, port))}</div>
-        ${group.key==='geometry'&&port.geometryHint?port.geometryHint(group.hint)
-          :group.hint ? html`<p class="hp-prop-hint">${t(group.hint)}</p>` : nothing}
-      </section>`)}
+      ${empty ? html`<div class="hp-prop-group"><p class="hp-prop-hint">${t('empty_hint')}</p>
+        ${port.geometryHint?.()}</div>` : repeat(groups, group => group.key, group => html`<details ?open=${!group.initiallyCollapsed} class="hp-prop-group ${group.key}">
+        <summary class="hp-prop-group-title">${propertiesIcon(group.icon ?? group.key)}${t(group.title ?? 'title')}${propertiesIcon('chevron')}</summary>
+        ${groupFields(group, port, group.key === 'position' ? order.map(action => actionButton(action)) : undefined)}
+        ${group.key === 'geometry' && port.geometryHint ? port.geometryHint(group.hint)
+          : group.hint && group.hint !== 'center_hint' ? html`<p class="hp-prop-hint">${t(group.hint)}</p>` : nothing}
+      </details>`)}
     </div>
-    <footer class="hp-prop-foot"><div class="hp-prop-actions ${model.actions.length === 1 ? 'solo' : ''}">
-      ${model.actions.map(action => html`<div class="hp-prop-action-wrap ${action.wide ? 'wide' : ''}"><button data-hp="action" data-action=${`properties-${action.key}`} type="button" class="hp-prop-action ${action.key} ${action.key === 'delete' ? 'danger' : ''}"
-          aria-disabled=${String(inert || !!action.disabled)} ?disabled=${inert} data-hp-tooltip=${action.disabled ? t(action.disabled) : nothing}
-          @click=${() => { if (!action.disabled) port.action(action.key); }}>
-          ${propertiesIcon(action.icon)}<span>${t(action.label)}</span></button></div>`)}
-      </div><div class="hp-prop-help">${port.decorShortcuts
-        ? html`<div><kbd>Ctrl A</kbd>${t('select_all')}</div><div><kbd>Ctrl M</kbd>${t('select_furniture')}</div>`
-        : html`<div><kbd>${model.groups.some(group=>group.fields.some(field=>field.control==='text')) ? 'Ctrl Enter' : 'Enter'}</kbd>${t('apply')}</div><div><kbd>Esc</kbd>${t('cancel_input')}</div>`}<div><kbd>Ctrl Z</kbd>${t('undo')}</div></div>
-      ${controller.draft?.pending ? html`<span class="hp-prop-pending" role="status">${t('pending')}</span>` : nothing}
-    </footer>
+    ${!empty && (editable || actions.length) ? html`<footer class="hp-prop-foot">
+      ${actions.length ? html`<div class="hp-prop-actions ${actions.length === 1 ? 'solo' : ''}">
+        ${actions.map(action => html`<div class="hp-prop-action-wrap ${action.wide ? 'wide' : ''}">${actionButton(action)}</div>`)}
+      </div>` : nothing}
+      ${controller.blocked ? html`<div class="hp-prop-pending" role="status">${t('unsaved')}</div>` : nothing}
+      ${editable ? html`<div class="hp-prop-save-row">
+        <button data-hp="action" data-action="properties-cancel" class="hp-prop-action" type="button"
+          ?disabled=${!controller.draft || pending} aria-keyshortcuts="Escape" data-hp-tooltip=${t('cancel') + ' · Esc'}
+          @click=${() => { if (port.mayFinish()) controller.cancel(); }}>${t('cancel')}</button>
+        <button data-hp="action" data-action="properties-save" class="hp-prop-action on" type="button"
+          ?disabled=${!controller.draft || pending} aria-keyshortcuts="Control+Enter Meta+Enter" data-hp-tooltip=${t('save') + ' · Ctrl + Enter'}
+          @click=${() => { if (port.mayFinish()) void controller.finish(); }}>
+          ${propertiesIcon('check')}${pending ? t('pending') : t('save')}</button>
+      </div>` : nothing}
+    </footer>` : nothing}
   </aside>`;
 }

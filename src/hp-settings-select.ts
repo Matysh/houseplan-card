@@ -37,6 +37,7 @@ export class HpSettingsSelect extends LitElement {
     button:disabled { opacity:.45; cursor:not-allowed; }
     .menu { position:fixed; inset:auto; margin:0; box-sizing:border-box; z-index:10000;
       max-height:320px; overflow:auto; overscroll-behavior:contain; font:inherit; opacity:0; }
+    :host([fit-options]) .menu { scrollbar-width:thin; }
     .menu.visible { opacity:1; }
     .menu:not(.visible) { pointer-events:none; }
     [role=option] { display:flex; gap:12px; align-items:center; min-height:44px; box-sizing:border-box;
@@ -61,6 +62,7 @@ export class HpSettingsSelect extends LitElement {
   private readonly uid = `hp-select-${++sequence}`;
   private readonly floating = new FloatingSurfaceController(this, 'select', (e) => this.keydown(e));
   private observer?: MutationObserver;
+  private headerResize?: ResizeObserver;
   private dispose?: () => void;
   private closeTimer?: number;
   private motion?: Animation;
@@ -116,7 +118,11 @@ export class HpSettingsSelect extends LitElement {
     const anchor = button.getBoundingClientRect(), viewport = floatingViewport(win);
     this.floating.recordAnchor(anchor);
     surface.style.width = `${Math.min(Math.max(anchor.width, 180), viewport.width - 16)}px`;
-    surface.style.maxHeight = `${Math.min(320, viewport.height - 16)}px`;
+    // Short toolbar lists can use the space below the trigger (7px gap, 8px viewport inset).
+    const maxHeight = this.hasAttribute('fit-options')
+      ? Math.max(0, viewport.top + viewport.height - anchor.bottom - 15)
+      : 320;
+    surface.style.maxHeight = `${Math.min(maxHeight, viewport.height - 16)}px`;
     const place = placeFloatingSurface(anchor, surface.getBoundingClientRect(), viewport);
     surface.style.left = `${place.left}px`; surface.style.top = `${place.top}px`;
   };
@@ -140,10 +146,22 @@ export class HpSettingsSelect extends LitElement {
     const surface = this.surface();
     if (surface) surface.inert = false;
     this.position();
+    if (surface && this.hasAttribute('fit-options') && surface.scrollHeight > surface.clientHeight) {
+      const current = surface.querySelector<HTMLElement>('[aria-selected=true]');
+      if (current) surface.scrollTop = current.offsetTop - (surface.clientHeight - current.offsetHeight) / 2;
+    }
     this.dispose = this.floating.dialog()?.registerOverlay({ owner:this, group:'transient',
       close: reason => this.close(reason === 'escape') });
     this.ownerDocument.addEventListener('pointerdown', this.outside, true);
     this.ownerDocument.addEventListener('focusout', this.focusout);
+    // Header wrapping settles after window.resize. Follow both the row and
+    // the action group while the popup is open, including display:contents.
+    const head = this.hasAttribute('fit-options') && this.closest('.head');
+    if (head && this.parentElement) {
+      this.headerResize = new ResizeObserver(this.position);
+      this.headerResize.observe(head);
+      this.headerResize.observe(this.parentElement);
+    }
     this.floating.followAnchor(this.position, () => this.close(),
       () => this.renderRoot.querySelector('button')?.getBoundingClientRect());
     win.addEventListener('resize', this.position); win.visualViewport?.addEventListener('resize', this.position);
@@ -162,6 +180,7 @@ export class HpSettingsSelect extends LitElement {
     this._open = false; this.dispose?.(); this.dispose = undefined;
     this.ownerDocument.removeEventListener('pointerdown', this.outside, true);
     this.ownerDocument.removeEventListener('focusout', this.focusout);
+    this.headerResize?.disconnect(); this.headerResize = undefined;
     this.floating.stopFollowing();
     const win = this.floating.window();
     win?.removeEventListener('resize', this.position); win?.visualViewport?.removeEventListener('resize', this.position);
@@ -222,6 +241,7 @@ export class HpSettingsSelect extends LitElement {
   }
   render(): TemplateResult {
     return html`<slot @slotchange=${this.sync}></slot><button part="control" type="button" data-hp="select-trigger" aria-controls=${this.uid} ?disabled=${this.native?.disabled}
+      data-hp-tooltip=${this.hasAttribute('label-tooltip') && !this._open ? this.label : nothing}
       aria-label=${this.label ? `${this.label}: ${this.native?.selectedOptions[0]?.label || ''}` : nothing} aria-haspopup="listbox" aria-expanded=${String(this._open)}
       @keydown=${(e: KeyboardEvent) => this.keydown(e)} @click=${() => this._open ? this.close(true) : void this.open()}>
       <span part="label">${this.native?.selectedOptions[0]?.label || ''}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5z"/></svg>

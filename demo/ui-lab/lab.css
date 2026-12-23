@@ -1,4 +1,12 @@
 #loading { padding:32px; }
+#lab-launcher[data-dock=left] { right:12px; left:auto; }
+#lab-launcher[data-dock=bottom] { bottom:calc(16px + clamp(244px,48vh,460px)); }
+@media (max-width:1023px) {
+  #lab-launcher[data-dock=tools] { bottom:80px; }
+}
+@media (max-width:700px) {
+  #lab-launcher[data-dock=tools] { bottom:130px; left:auto; right:12px; }
+}
 #lab-launcher { position:fixed; z-index:200; bottom:12px; left:12px; padding:6px 10px; border:1px solid #e08a00; border-radius:8px; background:#17181ce8; color:#ffbb50; font:600 11px Roboto,sans-serif; cursor:pointer; opacity:.8; }
 #lab-tools { position:fixed; z-index:500; left:12px; bottom:48px; width:300px; max-height:calc(100vh - 80px); overflow:auto; padding:16px; box-sizing:border-box; border:1px solid #4c4e59; border-radius:14px; background:#1c1d21f5; color:#e4e4e7; box-shadow:0 12px 40px #0008; font:13px/1.5 Roboto,sans-serif; }
 #lab-tools[hidden],#lab-notice[hidden] { display:none; }

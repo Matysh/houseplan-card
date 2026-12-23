@@ -34,6 +34,13 @@ const point = (x, y) => page.evaluate(([x, y]) => {
   const p = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM()); return [p.x, p.y];
 }, [x * sourceScale, y * sourceScale]);
 const clickWorld = async (x, y) => { await page.mouse.click(...await point(x, y)); await pause(); };
+// This contract covers the draggable fallback surface retained for context
+// commands outside Select. The public compact editor is exercised separately
+// by smoke_editor_context_targets_1893; there is no primary Thickness tool.
+const openThicknessSurface = async () => {
+  await page.evaluate(scale => window.__card._wallThickClick([450 * scale, 150 * scale]), sourceScale);
+  await page.locator('.wallthick-dlg input').waitFor();
+};
 const box = async selector => {
   const r = await page.locator(selector).boundingBox();
   if (!r) throw Error(`missing visible ${selector}`); return r;
@@ -55,11 +62,11 @@ await page.evaluate(async fixture => {
   await window.__hpTest.setServerConfig(cfg => ({ ...cfg, model_version: fixture.model_version,
     spaces: fixture.spaces, markers: [] }));
   await window.__hpTest.setLayout({}); await window.__hpTest.setMode('plan');
-  await window.__hpTest.setTool('wall-thickness');
+  await window.__hpTest.setTool('select');
 }, fixture);
 await page.waitForFunction(() => !window.__card._modeTransitionBusy);
 await pause();
-await clickWorld(450, 150);
+await openThicknessSurface();
 const input = page.locator('.wallthick-dlg input');
 await input.fill('12.5');
 // Start before the text, then extend outside the input: native selection
@@ -162,7 +169,7 @@ const cameraChecks = async name => {
   }
 };
 await cameraChecks('moved');
-await page.keyboard.press('Escape'); await pause(); await clickWorld(450, 150);
+await page.keyboard.press('Escape'); await pause(); await openThicknessSurface();
 await input.fill('12.5'); await cameraChecks('initial');
 for (const target of ['.wallthick-dlg input', '.wallthick-dlg']) {
   await input.focus(); before = await state(); r = await box(target);
@@ -200,14 +207,14 @@ await page.locator('[data-hp="zoom-fit"]').click(); await pause();
 after = await state();
 check('AC4 fit before transactions preserves config history and writes',
   before.config === after.config && before.history === after.history && before.saves === after.saves);
-await clickWorld(450, 150); await input.fill('12.5'); before = await state();
+await openThicknessSurface(); await input.fill('12.5'); before = await state();
 await input.press('Enter'); await page.evaluate(() => window.__hpTest.waitForWrites()); await pause();
 after = await state(); check('AC6 Enter applies one thickness transaction', !after.rect && after.saves === before.saves + 1
   && after.history === before.history + 1 && await page.evaluate(() => window.__card._toast === window.__card._t('toast.wallthick_set')));
 check('AC6 Enter wire contains entered centimetres', await page.evaluate(() =>
   window.__surfaceSaves.at(-1)?.config.spaces[0].wall_segments.some(wall => wall.cm === 12.5)));
 for (const [selector, value, all] of [['.wallthick-dlg button.on', '15', false], ['.wallthick-dlg button.ghost', '18', true]]) {
-  await clickWorld(450, 150); await input.fill(value); before = await state();
+  await openThicknessSurface(); await input.fill(value); before = await state();
   await page.locator(selector).click(); await page.evaluate(() => window.__hpTest.waitForWrites()); await pause(); after = await state();
   check(`AC6 ${all ? 'apply-room' : 'checkmark'} saves one history transaction`, !after.rect
     && after.saves === before.saves + 1 && after.history === before.history + 1);

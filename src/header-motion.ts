@@ -5,7 +5,7 @@ type Position = HeaderPosition;
 export function headerControls(head: ParentNode | null): Array<[string, HTMLElement]> {
   const counts = new Map<string, number>();
   return Array.from(head?.querySelectorAll<HTMLElement>(
-    'button, hp-settings-select, span.compact-space-select[data-hp="space-select"]',
+    'button, hp-settings-select, span.compact-space-select[data-hp="space-select"], span.snap-step',
   ) ?? []).map(element => {
     const identity = element.dataset.editorNavigation || element.dataset.hp
       || element.getAttribute('aria-label') || element.className;

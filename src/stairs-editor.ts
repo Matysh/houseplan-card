@@ -658,8 +658,8 @@ export class StairEditorRuntime {
     };
   }
 
-  private renderStair(stair: Stair, spaceIds: ReadonlySet<string>, selected: boolean, draft: boolean): TemplateResult {
-    const geometry = cachedStairRenderGeometry(stair);
+  private renderStair(stair: Stair, spaceIds: ReadonlySet<string>, selected: boolean, draft: boolean, painted = stair): TemplateResult {
+    const geometry = cachedStairRenderGeometry(painted);
     const markup = cachedStairMarkup(geometry);
     const targetState = stairTargetState(
       stair, this.owner._space, spaceIds, this.owner._hasFixedFloor,
@@ -675,9 +675,9 @@ export class StairEditorRuntime {
       }
     };
     return renderStairSymbol({
-      stair, geometry, markup,
+      stair: painted, geometry, markup,
       classes: (selected ? 'selected' : '') + ' ' + (inputEnabled ? 'input-enabled' : '') + ' ' + (draft ? 'draft' : ''),
-      targetState, style: stairStyleVars(stair, this.creationVisualStyle()),
+      targetState, style: stairStyleVars(painted, this.creationVisualStyle()),
       role: 'img', label: this.owner._t('markup.stairs'),
       down: event => {
         if (!draft && event.button === 0 && this.properties?.preferLed?.(event, false)) {
@@ -707,10 +707,11 @@ export class StairEditorRuntime {
     });
   }
 
-  public renderLayer(): TemplateResult {
+  public renderLayer(projection?: Stair): TemplateResult {
     const spaceIds = new Set(this.owner._model.map((item) => item.id));
     const items = this.previewStairs.map((stair) => this.renderStair(
       stair, spaceIds, this.inputEnabled && this.selectedId === stair.id, false,
+      projection?.id === stair.id ? projection : stair,
     ));
     const draft = this.draft ? this.renderStair(this.draft.stair, spaceIds, true, true) : nothing;
     const hover = this.hoverStair;
@@ -724,10 +725,11 @@ export class StairEditorRuntime {
    * bodies, with the decor frame's chrome: finger-sized invisible hit circles,
    * quarter-size visible beads, cursors by the world bearing of each handle.
    */
-  public renderFrame(view: { w: number; h: number }): TemplateResult | typeof nothing {
+  public renderFrame(view: { w: number; h: number }, preview?: Stair): TemplateResult | typeof nothing {
     if (!this.inputEnabled) return nothing;
-    const stair = this.draft?.stair ?? this.previewStairs.find((item) => item.id === this.selectedId);
-    if (!stair) return nothing;
+    const source = this.draft?.stair ?? this.previewStairs.find((item) => item.id === this.selectedId);
+    if (!source) return nothing;
+    const stair = !this.draft && preview?.id === source.id ? preview : source;
     const hr = Math.max(view.w, view.h) * 0.018;
     const kr = hr / 4;
     const stem = stairRotateHandle(stair, hr * 2.2);
@@ -737,7 +739,7 @@ export class StairEditorRuntime {
     const handles = stairHandles(stair).map((handle) => svg`<circle
         class="dthandle hp-stair-resize dt-${resizeCursor(handle.normalDeg)}"
         cx=${handle.point[0]} cy=${handle.point[1]} r=${hr.toFixed(1)}
-        @pointerdown=${(event: PointerEvent) => this.pointerDown(event, stair, 'resize', { sx: handle.sx, sy: handle.sy })}
+        @pointerdown=${(event: PointerEvent) => this.pointerDown(event, source, 'resize', { sx: handle.sx, sy: handle.sy })}
         @click=${stop}></circle>
       <circle class="dtknob" cx=${handle.point[0]} cy=${handle.point[1]} r=${kr.toFixed(2)}></circle>`);
     const outline = stair.kind === 'spiral'
@@ -749,7 +751,7 @@ export class StairEditorRuntime {
       ${this.draft ? nothing : svg`
         <line class="dtstem" x1=${stem.from[0]} y1=${stem.from[1]} x2=${stem.to[0]} y2=${stem.to[1]}></line>
         <circle class="dthandle dtrot hp-stair-rotate" cx=${stem.to[0]} cy=${stem.to[1]} r=${hr.toFixed(1)}
-          @pointerdown=${(event: PointerEvent) => this.pointerDown(event, stair, 'rotate')}
+          @pointerdown=${(event: PointerEvent) => this.pointerDown(event, source, 'rotate')}
           @click=${stop}></circle>
         <circle class="dtknob" cx=${stem.to[0]} cy=${stem.to[1]} r=${kr.toFixed(2)}></circle>
         ${handles}`}

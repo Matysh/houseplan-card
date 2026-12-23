@@ -1093,15 +1093,21 @@ function openingHardware(basis:IsoOpeningBasis,leaf:IsoOpeningLeafBasis,tip:Plan
         'hardware','hardware',camera,'door-hinge'));
     }
   }
+  // Lift gates carry the pull across the bottom panel, halfway between
+  // its lower edge and the first rail. The lift moves both faces together.
+  const x = leaf.lifts ? length / 2 : stileWidth ? length - stileWidth / 2 : length * .84;
+  const z = leaf.bottom + h * (leaf.lifts ? .09 : .47);
+  const halfGrip = Math.min(h * .05, length / 4);
+  const plateWidth = leaf.lifts ? halfGrip * .8 : stileWidth ? Math.min(h * .012, stileWidth * .25) : h * .012;
+  const plateHeight = leaf.lifts ? h * .012 : h * .04;
   for(const side of [-1,1]) {
     const face=side*t*.5,outer=face+side*t*.35;
-    const x=stileWidth ? length-stileWidth/2 : length*.84,z=leaf.bottom+h*.47;
-    const plateWidth=stileWidth ? Math.min(h*.012,stileWidth*.25) : h*.012;
-    out.push(...box(x-plateWidth,x+plateWidth,face,outer,z-h*.04,z+h*.04,'door-handle','hardware'));
+    out.push(...box(x-plateWidth,x+plateWidth,face,outer,z-plateHeight,z+plateHeight,'door-handle','hardware'));
     if(door) out.push(...box(x-Math.min(length*.12,h*.1),x+plateWidth,outer,outer+side*t*.35,
       z-h*.009,z+h*.009,'door-handle','hardware'));
     else {
-      out.push(...box(x-h*.012,x+h*.012,outer,outer+side*t*.4,z-h*.05,z+h*.05,'door-handle','hardware'));
+      const dx = leaf.lifts ? halfGrip : h * .012, dz = leaf.lifts ? h * .012 : h * .05;
+      out.push(...box(x-dx,x+dx,outer,outer+side*t*.4,z-dz,z+dz,'door-handle','hardware'));
       for(const ratio of [.18,.38,.62,.82]) out.push(...box(0,length,face,face+side*t*.08,
         leaf.bottom+h*ratio-h*.006,leaf.bottom+h*ratio+h*.006,'gate-rail','gate-metal'));
     }

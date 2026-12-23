@@ -215,7 +215,9 @@ export function unitFieldsCss(options: FormKitCssOptions, selector?: string, den
   ${unit} > input:is(:focus,:focus-visible) { border:0; outline:none; box-shadow:none; }
   ${unit} > input::-webkit-inner-spin-button, ${unit} > input::-webkit-outer-spin-button { appearance:none; margin:0; }
   ${unit} > span, .${p}-unit-label { color:var(${tokens.muted}); margin-left:auto; font-size:11px; padding:0; white-space:nowrap; }
-  ${unit}:focus-within { border-color:var(${tokens.accent}); outline:1px solid var(${tokens.accent}); outline-offset:-1px; }
+  ${unit}:focus-within { border-color:var(${tokens.accent}); ${options.parameterized
+    ? `outline:none; box-shadow:inset 0 0 0 1px var(${tokens.accent});`
+    : `outline:1px solid var(${tokens.accent}); outline-offset:-1px;`} }
   ${unit}:has(> input[readonly]) { background:var(${tokens.surface}); color:var(${tokens.muted}); }
   ${unit}:has(> input:disabled) { opacity:.5; cursor:not-allowed; }
   ${unit}:has(> input[aria-invalid=true]) { border-color:var(${tokens.danger}); }
