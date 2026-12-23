@@ -245,6 +245,7 @@ try {
 
   const properties = card.locator('[data-property="length"] input');
   await properties.fill('145'); await properties.press('Enter');
+  await card.locator('[data-action="properties-save"]').click();
   await card.getByText('The current sections do not fit. Adjust their widths in the opening settings.', { exact: true }).waitFor();
   assert.equal((await writes()).length, 1, 'direct numeric resize must not write an invalid span');
   assert.equal((await saved()).length, .75);

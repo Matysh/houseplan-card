@@ -105,12 +105,14 @@ try {
   await card.locator('[data-hp="partition"][data-id="wall"]').click();
   await panel.locator('[data-property="cm"] input').fill('14');
   await panel.locator('[data-property="cm"] input').press('Enter');
+  await panel.locator('[data-action="properties-save"]').click();
   await page.waitForFunction(() => !window.__card._editorRuntime.properties.fields.draft); await idle();
   check('host.wall_saved', (await saved()).spaces[0].partitions.find(w => w.id === 'wall').cm, 14);
   const historyBeforeOpening = await page.evaluate(() => window.__card._geometryHistory.size);
   await card.locator('.opening[data-id="door"] .op-hit').click();
   await panel.locator('[data-property="length"] input').fill('80');
   await panel.locator('[data-property="length"] input').press('Enter');
+  await panel.locator('[data-action="properties-save"]').click();
   await page.waitForFunction(() => !window.__card._editorRuntime.properties.fields.draft); await idle();
   const openingSave = (await saved()).spaces[0];
   check('host.opening_saved', openingSave.coordinate_version === 1
@@ -131,6 +133,7 @@ try {
   await page.waitForFunction(() => !window.__card._modeTransitionBusy);
   await panel.locator('[data-property="w"] input').fill('300');
   await panel.locator('[data-property="w"] input').press('Enter');
+  await panel.locator('[data-action="properties-save"]').click();
   await page.waitForFunction(() => !window.__card._editorRuntime.properties.fields.draft); await idle();
   const decorSave = (await saved()).spaces[0];
   check('host.decor_saved', decorSave.coordinate_version === 1
