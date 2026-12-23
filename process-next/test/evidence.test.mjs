@@ -125,12 +125,14 @@ test('runner keeps comparison data through result reuse and reads the current ac
   const first = await runPlan(plan, options);
   assert.equal(first.status, 'passed'); assert.equal(first.evidenceAccepted, null); assert.equal(first.version, 'v1');
   mkdirSync(join(e2eRoot, 'evidence/open')); mkdirSync(join(work, 'docs/release-ledger/v1'), { recursive: true });
+  mkdirSync(join(work, 'docs/release-ledger/v0')); writeFileSync(join(work, 'docs/release-ledger/cycle.json'), JSON.stringify({ baseStable: 'v1' }));
+  writeFileSync(join(work, 'docs/release-ledger/v0/40.json'), JSON.stringify({ issue: 40, evidence: [{ frames: ['admin/plan/a.png'], change: 'an older change' }] }));
   writeFileSync(join(e2eRoot, 'evidence/open/index.json'), JSON.stringify(open([{ kind: 'bug', issue: 6, what: 'broken', version: 'v1', frames: { 'admin/plan/b.png': {} } }])));
   writeFileSync(join(work, 'docs/release-ledger/v1/50.json'), JSON.stringify({ issue: 50, evidence: [{ frames: ['admin/plan/a.png'], change: 'the wall is thicker' }] }));
   writeFileSync(join(e2eRoot, 'evidence/accepted/index.json'), JSON.stringify({ schema: 1, frames: { 'admin/plan/a.png': { sha256: H('2') } } }));
   const second = await runPlan(plan, options);
   assert.equal(second.results[0].status, 'reused'); assert.deepEqual(second.results[0].evidence, evidence);
-  assert.deepEqual(second.evidenceDeclared, [{ issue: 50, frames: ['admin/plan/a.png'] }]); assert.equal(second.evidenceReviews['admin/plan/b.png'].issue, 6);
+  assert.deepEqual(second.evidenceDeclared, [{ issue: 50, frames: ['admin/plan/a.png'] }], 'only the current cycle'); assert.equal(second.evidenceReviews['admin/plan/b.png'].issue, 6);
   assert.deepEqual(releaseEvidence(second, { version: 'v1' }).unresolved, []);
 });
 

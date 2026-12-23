@@ -279,9 +279,11 @@ export async function runPlan(plan, { root, e2eRoot, stateDir, jobs = 2,
     const accepted = read(join(roots.e2e, 'evidence/accepted/index.json'));
     report.evidenceAccepted = acceptedFrames(accepted);
     report.evidenceReviews = reviewedFrames(accepted, read(join(roots.e2e, 'evidence/open/index.json')));
-    let ledger = [];
-    try { ledger = readdirSync(join(roots.root, 'docs/release-ledger'), { recursive: true }).filter(name => /(^|[\\/])\d+\.json$/.test(name)); } catch { /* no entries, no announcements */ }
-    report.evidenceDeclared = declaredFrames(ledger.map(name => read(join(roots.root, 'docs/release-ledger', name))));
+    // Only this cycle: an announcement of a published stable explains nothing new.
+    const ledger = join(roots.root, 'docs/release-ledger'), cycle = join(ledger, read(join(ledger, 'cycle.json'))?.baseStable ?? '-');
+    let entries = [];
+    try { entries = readdirSync(cycle).filter(name => /^\d+\.json$/.test(name)); } catch { /* no entries, no announcements */ }
+    report.evidenceDeclared = declaredFrames(entries.map(name => read(join(cycle, name))));
   }
   if (budget) {
     const realFailure = report.results.some(step => !step.diagnostic && ['failed', 'error', 'timed-out', 'unavailable', 'invalidated'].includes(step.status));
