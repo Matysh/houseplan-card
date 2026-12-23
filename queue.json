@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52066,
+  "revision": 52067,
   "nextTicket": 1190,
   "nextFence": 1189,
   "tasks": {
@@ -2341,6 +2341,11 @@
         "entry": 1,
         "detail": "прогноз 624 с при лимите 420 с",
         "eventId": "finish:4e9e1fa9-35d5-48da-b18e-1c3075acc3a0:finish:2:return:return:1930"
+      },
+      "s6FinalAttempt": {
+        "patchId": "eb9159f2dbb7777fcea2d42f99b634220489ab0b",
+        "materialSha": "3d35779b375489a8de984d6307908f91cd0469e3",
+        "eventId": "finish:4e9e1fa9-35d5-48da-b18e-1c3075acc3a0:expanded-final"
       }
     },
     "1931": {
@@ -3480,6 +3485,10 @@
     },
     "finish:4e9e1fa9-35d5-48da-b18e-1c3075acc3a0:finish:3:synchronized": {
       "digest": "64c64ff33677557aa800c550e26513872193328b4c2bd390a5088d1a4a50d778",
+      "issue": 1930
+    },
+    "finish:4e9e1fa9-35d5-48da-b18e-1c3075acc3a0:expanded-final": {
+      "digest": "4af96dd5dc13e2c380d116aa505d85890396fd55d21df2799d636528f8debe33",
       "issue": 1930
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
