@@ -121,6 +121,18 @@ export const BETA_E2E = Object.freeze([
   ['upgrade', 'tests/upgrade/upgrade.admin.spec.mjs', 'an open browser follows an integration update after the HA restart'],
 ].map(([suite, file, title]) => ({ suite, file, title })));
 
+/** The companion's table of objects and actions (#1922), one file per kind of
+ * object. A beta runs the files of the areas it changes; stable and the nightly
+ * run all of them, whatever files the companion has by then. */
+export const ACTION_FILES = Object.freeze([
+  { file: 'tests/actions/walls.spec.mjs', domains: ['geometry'] },
+  { file: 'tests/actions/openings.spec.mjs', domains: ['openings', 'geometry'] },
+  { file: 'tests/actions/stairs.spec.mjs', domains: ['stairs'] },
+  { file: 'tests/actions/decor.spec.mjs', domains: ['decor'] },
+  { file: 'tests/actions/devices.spec.mjs', domains: ['devices', 'lighting'] },
+  { file: 'tests/actions/view-3d.spec.mjs', domains: ['isometry', 'geometry', 'openings', 'stairs', 'decor', 'lighting'] },
+]);
+
 /** Reject fuzzy names, duplicate selectors and cross-product file/title matches. */
 export function selectExact(candidates, wanted, key = item => `${item.file}\0${item.title}`) {
   const expected = wanted.map(key);

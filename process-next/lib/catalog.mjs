@@ -10,6 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { budgetForS6, optionalFitsS6 } from './s6-budget.mjs';
 import { CRITICAL_NODE, BETA_SMOKES, BETA_GOLDEN, BETA_PANEL_GOLDEN, BETA_LOVELACE_GOLDEN, BETA_STATIC_GOLDEN, BETA_E2E } from '../catalog/selections.mjs';
 import { makeE2ESteps } from './e2e.mjs';
+import { betaActionFiles } from './e2e-actions.mjs';
 import { makeConverterStep } from './converters.mjs';
 import { ordinaryStableVersion, SITE_RELEASE_STEP, siteReleasePaths } from './site-release.mjs';
 import { walk, matchesInputs } from './storage.mjs';
@@ -330,13 +331,13 @@ export async function planProfile({ root, event = 'task', issue, track = 'show',
   const e2eOptions = { e2eRoot, version, targetRef,
     candidateRoot: candidateRoot || resolve(root, 'artifacts/process-next/candidate'),
     expectedVersion: expectedVersion || JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8')).version,
-    upgradeFrom, haVersion, workRoot };
+    upgradeFrom, haVersion, workRoot, actionFiles: betaActionFiles(root, version) };
   const addE2E = selection => {
     const external = makeE2ESteps({ ...e2eOptions, selection });
     for (const item of external.steps) { item.requires.push('release-package'); item.dependencyOutputOnlyRequires = ['release-package']; }
     // The runner hashes these in the main checkout even though cwd is E2E.
     for (const item of external.steps) {
-      item.rootInputs = ['process-next/lib/e2e.mjs', 'process-next/lib/evidence.mjs', 'process-next/catalog/selections.mjs'];
+      item.rootInputs = ['process-next/lib/e2e.mjs', 'process-next/lib/e2e-actions.mjs', 'process-next/lib/evidence.mjs', 'process-next/catalog/selections.mjs'];
       if (item.command && !item.id.endsWith('-upgrade') && (!candidateRoot || resolve(candidateRoot) === resolve(root, 'artifacts/process-next/candidate'))) {
         item.reuseReleaseVersion = true;
         item.preparationOnlyRequires = ['release-package'];
@@ -364,7 +365,7 @@ export async function planProfile({ root, event = 'task', issue, track = 'show',
     steps.push(converters);
   }
   scope.nodeFiles = retained('product').length; scope.backendFiles = retained('backend').length;
-  scope.betaSmokeFiles = BETA_SMOKES.length; scope.betaGoldenFrames = BETA_GOLDEN.length; scope.betaE2EJourneys = BETA_E2E.length;
+  scope.betaSmokeFiles = BETA_SMOKES.length; scope.betaGoldenFrames = BETA_GOLDEN.length; scope.betaE2EJourneys = BETA_E2E.length; scope.betaE2EActionFiles = e2eOptions.actionFiles.length;
   result.limitations.push('Browser cases execute the complete card: their source identity is deliberately conservative, so a product source change can rerun all browser cases. Node groups use import/data closure; dynamic source readers conservatively include src/**. Planning executes no tests. Missing E2E/measurement prerequisites remain unavailable, never PASS.');
   const measurements = steps.find(item => item.id === 'release-measurements');
   // Keep timing samples out of concurrent browser/Node/HA workloads. Ordering

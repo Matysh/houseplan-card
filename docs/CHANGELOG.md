@@ -8,6 +8,7 @@
 - Keep unfinished color input when Properties switches to the compact panel. [#1939](https://github.com/Matysh/houseplan-card/issues/1939)
 
 - Finish converting a device icon into an LED strip on the first Escape after drawing. [#1934](https://github.com/Matysh/houseplan-card/issues/1934)
+- Check every kind of plan object with short independent Home Assistant E2E tests, one action each, including the 3D view; a beta runs the ones whose sources changed, stable runs all. Declare the missing editor actions and the 3D model kind in the DOM contract. [#1922](https://github.com/Matysh/houseplan-card/issues/1922)
 
 ## v2.2.0-beta.6 — 2026-12-23
 

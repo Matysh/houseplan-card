@@ -124,6 +124,7 @@
           "line",
           "image",
           "furniture",
+          "model3d",
           "path"
         ]
       },
@@ -617,7 +618,25 @@
           "wall-thickness-apply-room",
           "zigbee-incomplete-reasons",
           "zigbee-read-zha",
-          "zigbee-refresh-z2m"
+          "zigbee-refresh-z2m",
+          "backdrop-distance",
+          "background-image-gallery",
+          "background-image-pick",
+          "background-image-remove",
+          "background-image-select",
+          "decor-copy",
+          "distance-cancel",
+          "distance-save",
+          "node-delete",
+          "properties-cancel",
+          "properties-close",
+          "properties-decor-back",
+          "properties-decor-copy",
+          "properties-decor-front",
+          "properties-save",
+          "room-delete",
+          "selection-wall-apply",
+          "tv-mount"
         ]
       }
     },

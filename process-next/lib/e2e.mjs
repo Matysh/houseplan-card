@@ -13,6 +13,7 @@ const SUITES = {
   journeys: { projects: ['admin', 'viewer', 'mobile'], variant: 'house' },
   'first-run': { projects: ['first-run-viewer', 'first-run-admin'], variant: 'empty' },
   upgrade: { projects: ['upgrade'], variant: 'house' },
+  actions: { projects: ['actions'], variant: 'empty' },
   converters: { projects: ['converters'], variant: 'house' },
 };
 const ROOT_FILES = ['scripts', 'tests', 'seed', 'contract', 'fixtures', 'package.json', 'package-lock.json', 'playwright.config.mjs'];
@@ -41,12 +42,19 @@ export function listedTests(report) {
   return result;
 }
 
-export function chooseE2ETests(candidates, { suite, selection = 'beta' }) {
+export function chooseE2ETests(candidates, { suite, selection = 'beta', files = [] }) {
   if (!SUITES[suite] || !['beta', 'remainder'].includes(selection)) throw Error('Unknown E2E suite/selection');
   const business = candidates.filter(t => SUITES[suite].projects.includes(t.project));
   if (suite === 'converters') return selectExact(business, CONVERTER_CASES.map(row => ({
     project: 'converters', file: 'tests/process-next-converters.spec.mjs', title: row.title,
   })));
+  if (suite === 'actions') {
+    // Whole files of independent tests: a chosen file without a test is a broken companion.
+    const has = file => business.some(t => t.file === file);
+    const absent = files.filter(file => !has(file));
+    if (absent.length) throw Error(`Companion has no tests in ${absent.join(', ')}`);
+    return business.filter(t => files.includes(t.file) === (selection === 'beta'));
+  }
   const beta = selectExact(business, BETA_E2E.filter(t => t.suite === suite));
   return selection === 'beta' ? beta : business.filter(t => !beta.some(b => key(b) === key(t)));
 }
@@ -90,14 +98,16 @@ export function testListText(tests) {
 }
 
 export function makeE2ESteps({ e2eRoot, selection = 'beta', version, targetRef = version, candidateRoot,
-  expectedVersion = version?.replace(/^v/, ''), upgradeFrom, haVersion, workRoot } = {}) {
+  expectedVersion = version?.replace(/^v/, ''), upgradeFrom, haVersion, workRoot, actionFiles = [] } = {}) {
   const missing = [];
   if (!e2eRoot) missing.push('--e2e-root (prepared houseplan-e2e checkout with npm dependencies/Chromium)');
   if (!candidateRoot && !immutableRef(targetRef)) missing.push('exact --target-ref tag/SHA or --candidate-root with prepared release bytes');
   if (!haVersion || !/^\d+\.\d+\.\d+(?:b\d+)?$/.test(haVersion)) missing.push('--ha-version pinned numeric HA version');
   if (!workRoot) missing.push('--e2e-work-root for private disposable labs/artifacts');
   const steps = [];
-  for (const suite of ['journeys', 'first-run', 'upgrade']) {
+  for (const suite of ['journeys', 'first-run', 'upgrade', 'actions']) {
+    // A beta that changes nothing the plan is made of has no action tests to run.
+    if (suite === 'actions' && selection === 'beta' && !actionFiles.length) continue;
     const extraMissing = suite === 'upgrade' && !immutableRef(upgradeFrom) ? ['exact --upgrade-from previous stable tag/SHA'] : [];
     const reasons = [...missing, ...extraMissing];
     const args = [fileURLToPath(import.meta.url), `--suite=${suite}`, `--selection=${selection}`];
@@ -105,8 +115,9 @@ export function makeE2ESteps({ e2eRoot, selection = 'beta', version, targetRef =
       'expected-version': expectedVersion, 'upgrade-from': upgradeFrom, 'ha-version': haVersion, 'work-root': workRoot })) {
       if (value) args.push(`--${name}=${value}`);
     }
+    if (suite === 'actions' && actionFiles.length) args.push(`--files=${actionFiles.join(',')}`);
     const id = `e2e-${selection}-${suite}`;
-    steps.push({ id, name: `HA E2E ${selection}: ${suite}`, cwd: 'e2e',
+    steps.push({ id, name: `HA E2E ${selection}: ${suite}${suite === 'actions' ? ` (${selection === 'beta' ? actionFiles.map(file => file.match(/([^/]+)\.spec/)[1]).join(', ') : 'остальное'})` : ''}`, cwd: 'e2e',
       command: reasons.length ? null : ['node', ...args, '--execute'], unavailable: reasons.length ? `E2E prerequisites: ${reasons.join('; ')}` : undefined,
       inputs: ['tests/**', 'scripts/**', 'seed/**', 'contract/**', 'fixtures/**', 'package.json', 'package-lock.json', 'playwright.config.mjs'],
       requires: [], after: steps.length ? [steps.at(-1).id] : [], allowEmpty: selection === 'remainder', diagnostic: false, timeoutMs: 45 * 60_000 });
@@ -327,12 +338,12 @@ export async function runE2E(options, { execute = executeE2ECommand, environment
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const options = {};
   const mapping = { 'e2e-root': 'e2eRoot', 'target-ref': 'targetRef', 'candidate-root': 'candidateRoot', 'expected-version': 'expectedVersion',
-    'upgrade-from': 'upgradeFrom', 'ha-version': 'haVersion', 'work-root': 'workRoot', suite: 'suite', selection: 'selection' };
+    'upgrade-from': 'upgradeFrom', 'ha-version': 'haVersion', 'work-root': 'workRoot', suite: 'suite', selection: 'selection', files: 'files' };
   let execute = false;
   for (const arg of process.argv.slice(2)) {
     if (arg === '--execute') execute = true;
     else if (arg === '--list') options.listOnly = true;
-    else { const match = arg.match(/^--([^=]+)=(.+)$/); if (!match || !mapping[match[1]]) throw Error(`Unknown E2E argument ${arg}`); options[mapping[match[1]]] = match[2]; }
+    else { const match = arg.match(/^--([^=]+)=(.+)$/); if (!match || !mapping[match[1]]) throw Error(`Unknown E2E argument ${arg}`); options[mapping[match[1]]] = match[1] === 'files' ? match[2].split(',') : match[2]; }
   }
   if (!execute && !options.listOnly) throw Error('Use --list (discovery only) or --execute (own disposable HA lab)');
   const controller = new AbortController();

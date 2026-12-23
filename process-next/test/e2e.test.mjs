@@ -4,7 +4,8 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSyn
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { BETA_E2E } from '../catalog/selections.mjs';
+import { ACTION_FILES, BETA_E2E } from '../catalog/selections.mjs';
+import { actionFilesFor, betaActionFiles } from '../lib/e2e-actions.mjs';
 import { CONVERTER_CASES } from '../converters/cases.mjs';
 import { chooseE2ETests, listedTests, makeE2ESteps, reserveLoopbackPort, runE2E, summarizeE2EResults, testListText, verifyE2ESelection } from '../lib/e2e.mjs';
 
@@ -371,4 +372,47 @@ test('frame comparison runs after the scenarios against the source checkout and 
   }
   const failed = await outcome({ diff: changed, failure: true });
   assert.equal(failed.status, 'failed'); assert.equal(failed.evidence.status, 'complete');
+});
+
+const actionRows = ACTION_FILES.flatMap(({ file }) => ['move', 'delete'].map(title => ({ project: 'actions', file, title: `${file} · ${title}`, titlePath: [title] })));
+const actionFile = name => `tests/actions/${name}.spec.mjs`;
+
+test('#1922 a beta takes whole action files of the changed areas; stable takes the rest too', () => {
+  const files = [actionFile('stairs')];
+  const beta = chooseE2ETests(actionRows, { suite: 'actions', files });
+  const rest = chooseE2ETests(actionRows, { suite: 'actions', selection: 'remainder', files });
+  assert.deepEqual([...new Set(beta.map(row => row.file))], files);
+  assert.equal(beta.length + rest.length, actionRows.length);
+  assert.throws(() => chooseE2ETests(actionRows, { suite: 'actions', files: [actionFile('gone')] }), /no tests in/);
+  // a file the companion has and this list does not know yet still runs in stable
+  const fresh = { project: 'actions', file: actionFile('new'), title: 'new · move' };
+  assert.ok(chooseE2ETests([...actionRows, fresh], { suite: 'actions', selection: 'remainder', files }).includes(fresh));
+});
+
+test('#1922 changed paths choose action files: own area, shared code, other pages, no product change', () => {
+  const pick = (...paths) => actionFilesFor(paths).map(file => file.slice('tests/actions/'.length, -'.spec.mjs'.length));
+  const all = ACTION_FILES.map(row => row.file.slice('tests/actions/'.length, -'.spec.mjs'.length));
+  assert.deepEqual(pick('src/stairs-box.ts'), ['stairs', 'view-3d']);
+  assert.deepEqual(pick('src/decor-image-editor.ts'), ['decor', 'view-3d'], 'the editor of one kind of object');
+  assert.deepEqual(pick('src/plan-3d-world.ts'), ['view-3d']);
+  assert.deepEqual(pick('src/types.ts'), all);
+  assert.deepEqual(pick('custom_components/houseplan/store.py'), all);
+  assert.deepEqual(pick('src/no-such-area-xyz.ts'), all, 'an unknown path is never silently left out');
+  assert.deepEqual(pick('src/hp-zigbee-topology-overlay.ts', 'src/i18n/en.json'), []);
+  assert.deepEqual(pick('docs/CHANGELOG.md', 'test/stairs.test.mjs', 'process-next/lib/e2e.mjs', 'custom_components/houseplan/manifest.json'), []);
+});
+
+test('#1922 the action step names its files and disappears from a beta without them', () => {
+  const options = { e2eRoot: '/e2e', targetRef: 'v2.2.0-beta.7', upgradeFrom: 'v2.1.3', haVersion: '2026.12.3', workRoot: '/labs' };
+  const step = actionFiles => selection => makeE2ESteps({ ...options, selection, actionFiles }).steps.find(item => item.id === `e2e-${selection}-actions`);
+  const files = [actionFile('stairs'), actionFile('view-3d')];
+  assert.ok(step(files)('beta').command.includes(`--files=${files.join(',')}`));
+  assert.match(step(files)('beta').name, /stairs, view-3d/);
+  assert.equal(step([])('beta'), undefined);
+  assert.ok(step([])('remainder').command, 'stable still runs everything');
+});
+
+test('#1922 without a readable history a beta runs every action file', () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'hp-no-git-'));
+  try { assert.deepEqual(betaActionFiles(root, '9.9.9'), ACTION_FILES.map(row => row.file)); } finally { rmSync(root, { recursive: true, force: true }); }
 });

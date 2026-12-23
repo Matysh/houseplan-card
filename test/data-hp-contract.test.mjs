@@ -179,6 +179,16 @@ test('#1011 data-tool inventory is symmetric and rejects unknown dynamic writers
   assert.throws(() => templateAttributeValues('html`<button data-tool=${arbitrary()}>x</button>`', 'data-tool'), /Unsupported dynamic/);
 });
 
+test('#1922 literal actions and decor kinds of the source are declared, so companion tests can name them', () => {
+  const source = sources.map((entry) => entry.text).join('\n');
+  const literal = (hook, attribute) => new Set([...source.matchAll(new RegExp(`data-hp="${hook}"[^>]*?\\s${attribute}="([a-z0-9_-]+)"`, 'g'))].map((m) => m[1]));
+  for (const [hook, attribute] of [['action', 'data-action'], ['decor', 'data-kind']]) {
+    const declared = contract.hooks[hook].attributes[attribute];
+    assert.equal(new Set(declared).size, declared.length, `${attribute} values are unique`);
+    assert.deepEqual([...literal(hook, attribute)].filter((value) => !declared.includes(value)), [], `undeclared ${attribute} values`);
+  }
+});
+
 test('#1011 Lit reader keeps JS comparisons and nested templates out of tag parsing', () => {
   const source = 'html`<input data-hp="field" data-field=${id} @input=${e => e.value > 0}><div>${html`<button data-tool="draw"></button>`}</div>`';
   assert.deepEqual([...templateAttributeValues(source, 'data-hp')], ['field']);
