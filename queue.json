@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52210,
-  "nextTicket": 1197,
+  "revision": 52211,
+  "nextTicket": 1198,
   "nextFence": 1196,
   "tasks": {
     "1210": {
@@ -2508,6 +2508,20 @@
       "status": "S6-in-progress",
       "readyAt": 1798028372248,
       "reviewEntry": 1
+    },
+    "1943": {
+      "issue": 1943,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1943-approved-properties-oracle",
+      "materialSha": "c171f00071a64b20f687293dabcd9960ea473b74",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1197,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798029311828,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -3456,7 +3470,8 @@
     }
   },
   "waiting": [
-    1941
+    1941,
+    1943
   ],
   "active": {
     "issue": 1940,
@@ -3664,6 +3679,19 @@
         "layer": "product",
         "materialSha": "5ad80c9b18cf96157df8e1cbd2bf7fda9a565c39",
         "phase": "sync"
+      }
+    },
+    "finish:647356e2-bbfe-4bc5-af10-2ae08bd7888f": {
+      "digest": "0c6840243408457b1f551211dd83f7f6cf3de59896711820ab453317b2a2a334",
+      "issue": 1943,
+      "message": {
+        "kind": "queued",
+        "issue": 1943,
+        "at": 1798029311828,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "c171f00071a64b20f687293dabcd9960ea473b74"
       }
     }
   },
