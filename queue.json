@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51980,
+  "revision": 51981,
   "nextTicket": 1184,
   "nextFence": 1184,
   "tasks": {
@@ -3400,6 +3400,10 @@
       "digest": "0e62b799213466190620a3bf7cac7cca62dfd31acf83b7bd7c30bd950dd582c4",
       "issue": 1931
     },
+    "finish:9738d623-ad95-4d5e-aa5e-0226e3e594fd:finish:3:s6-label": {
+      "digest": "358bd02aa304359475f74b68f95db7d2ab27ed8d4057421271b8f04b347ce3ba",
+      "issue": 1931
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3482,7 +3486,8 @@
         "resubmission": false,
         "reviewChanges": "Исправлен только `demo/smoke_iso_inner_corners.mjs`: импортированный план UI Lab передаётся существующему строгому guard с производными полями, пересчитанными `projectGraphSpace` из исходного графа. Общий helper, сам экспорт UI Lab и код продукта не менялись.\n\nЛокально, штатный Chromium 151.0.7922.34 из Playwright 1.62.0: `node demo/smoke_iso_inner_corners.mjs` — OK; все восемь ракурсов (0°–315°, шаг 45°), все проверки линий, глубины и пикселей прошли. `git diff --check` — без ошибок.",
         "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review"
+        "toStatus": "S7-code-review",
+        "transitionConfirmed": true
       }
     }
   },
