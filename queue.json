@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52099,
+  "revision": 52100,
   "nextTicket": 1192,
   "nextFence": 1190,
   "tasks": {
@@ -2527,6 +2527,92 @@
         "at": 1798026122512,
         "runId": null,
         "runAttempt": null
+      },
+      "review": {
+        "version": 1,
+        "issue": 1936,
+        "requestId": "review:1936:1:112f74a29f55578a747949886aa489e2cdd6657f:1c3e129458067e8e3e9e7f34d1019b4661eacd0b",
+        "kind": "code",
+        "base": "1c3e129458067e8e3e9e7f34d1019b4661eacd0b",
+        "materialSha": "ad4947c10ed2ce544dae1df32f088809573e86e1",
+        "patchId": "112f74a29f55578a747949886aa489e2cdd6657f",
+        "workflowRunId": 51323505415,
+        "workflowRunAttempt": 1,
+        "materialDigest": "90028398cfabcbc664e0305448e1f498c05bfeee549f90b2a6c2f37f1e93e57b",
+        "verdict": "accepted",
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "Работу можно принять. Изменения затрагивают только тесты: четыре сценария stable-профиля приведены к правилам управления, которые действуют после #1924. Ни одна проверка не стала слабее. Две стали строже: в `smoke_modes` теперь настоящий клик Playwright вместо прямого вызова `_clickDevice`, а в `smoke_standalone_entry` толщина сверяется напрямую с локальным Python-ядром после явного Save, а не через `__lab.snapshot`. Негативный сценарий в `smoke_subarea` по-прежнему проверяет недопустимую пару «пространство + room_id из другого пространства». Код продукта не менялся, поэтому на пользователей изменение не влияет. Блокеров нет.",
+          "understanding": "После #1924 изменилась модель редакторов. В режиме Devices одиночный клик только выделяет устройство: `selectDevice` вызывается уже на pointerdown и повторно на click, а диалог маркера открывается при `detail >= 2` (`src/houseplan-card.ts:8863-8868`, `10751`). Толщина стены больше не отдельный инструмент панели (`wall-thickness`), а свойство выбранной стены. Черновик свойств записывается только по явному Save: `controller.finish()` очищает draft лишь после успешного `port.commit`, а тот ждёт `_saveConfigNow` (`src/editors/properties/controller.ts:205-255`, `src/editors/properties/editor.ts:907-924`). Диалог маркера открывается только через `properties.selectDevice`, а идентичность выделения содержит `spaceId: host._space`, поэтому устройство должно находиться на активном этаже (`src/houseplan-editor-runtime.ts:8728`, `src/editors/properties/editor.ts:426-427`).\n\nДо изменений четыре сценария проверяли старое поведение. Клик открывал диалог. В реестре инструментов ожидалась кнопка `wall-thickness`. Устройство, перенесённое на garden, открывали, оставаясь на f1. Толщина считалась записанной уже по Enter. После изменений:\n- `smoke_modes` настоящим кликом по `d_lamp` проверяет, что выделение — `d_lamp`, а `_markerDialog` пуст;\n- `smoke_styling_hooks` убирает `wall-thickness` из ожидаемых инструментов Plan;\n- `smoke_subarea` переключается на garden через `__hpTest.switchSpace` и строит недопустимую пару через `room_id:'rc'` (комната с f1) при `space: garden`;\n- `smoke_standalone_entry` нажимает `properties-save`, ждёт очистки черновика и читает значение из ядра.\n\nЯ прошёл эти пути: обработчики click/pointerdown устройства, `PropertiesEditor.select/commit`, контроллер черновиков, `_openMarkerDialog` (вычисление `room`), `checkAll` в `demo/serve.mjs` и раскладку demo (`demo/srv/demo.html`). Также проверил, что `smoke_editor_context_targets_1893` действительно покрывает толщину стены и в компактной, и в широкой форме.",
+          "analysis": [
+            {
+              "topic": "smoke_modes: обычный клик в Devices",
+              "assessment": "Замена прямого вызова `_clickDevice` на `locator.click()` приближает проверку к реальному вводу: срабатывают pointerdown, `_deviceDragRetirement` и click с `detail=1`. Проверка не пустая. Предыдущий шаг перетаскивает первое устройство f1 (`d_light1`) и выделяет его в pointerdown. Значит, выделение `d_lamp` возможно только при реальном клике по нему. `checkAll` требует `true` для каждого ключа без явного ожидания, поэтому новый ключ `devClickSelectsWithoutModal` действительно проверяется. Открытие диалога двойным кликом из этого сценария ушло, но такой путь проверяют другие сценарии.",
+              "evidence": "demo/smoke_modes.mjs:63-82; src/houseplan-card.ts:8863-8868, 10751; demo/serve.mjs:79-82; demo/srv/demo.html:71,80-81 (`d_light1` идёт раньше `d_lamp`, оба на f1); двойной клик по устройству с открытием диалога: demo/smoke_binding_ui.mjs:110, demo/golden/marker-alerts.mjs:28"
+            },
+            {
+              "topic": "smoke_styling_hooks: реестр инструментов",
+              "assessment": "Изменение минимальное и корректное: из ожидаемого набора убран только удалённый инструмент, остальные хуки не тронуты. Комментарий ссылается на `smoke_editor_context_targets_1893`. Я проверил: там действительно покрыты и компактное поле `selection-wall-thickness`, и широкое `properties-cm` с записью через Save и одним Undo. Комментарий объясняет неочевидную причину и не пересказывает строку.",
+              "evidence": "demo/smoke_styling_hooks.mjs:52-58; demo/smoke_editor_context_targets_1893.mjs:586-669 (компактная форма), 671-696 (широкая форма: `properties-cm`, `properties-save`, `writes+1`)"
+            },
+            {
+              "topic": "smoke_subarea: перенос между этажами и негативная пара",
+              "assessment": "Переключение на целевой этаж перед `_openMarkerDialog(moved)` соответствует продуктовому правилу: выделение привязано к `host._space`. Новая негативная пара `{space:'garden', room_id:'rc'}` по смыслу равна старой `{space:'f1', room_id:'garden-shed-a'}`: в обоих случаях `room` в диалоге получает значение `<space>#@<room>`, которого нет среди опций, и select показывает `''`. Старую форму на активном garden сохранить нельзя: `select()` не нашёл бы цель, и диалог не открылся бы. Проверка не стала пустой: если диалог не откроется, `invalidSelect?.value` будет `undefined`, и `invalidPairPlaceholder` упадёт. Проверка неизменности сохранённого маркера и последующий сценарий смены комнаты в том же пространстве (уже на garden) сохранены.",
+              "evidence": "demo/smoke_subarea.mjs:7-14 (`rc` на f1, `garden-shed-*` на garden), 59-91; src/houseplan-editor-runtime.ts:8728, 8833-8835; src/editors/properties/editor.ts:426-427"
+            },
+            {
+              "topic": "smoke_standalone_entry: явный Save в настоящем ядре",
+              "assessment": "Проверка стала строже и при этом детерминирована. Кнопка Save неактивна без черновика, поэтому клик подтверждает, что Enter больше не сохраняет. Черновик очищается только после того, как завершился `_saveConfigNow`. Если запись не прошла, черновик остаётся, `waitForFunction` уходит в таймаут, и ложного успеха не будет. Затем `core.rpc({op:'snapshot'})` читает значение из настоящего stdio-ядра в обход клиентского `__lab`. Проверка байтов HA-бандлов, переоткрытие и экспорт не изменены.",
+              "evidence": "demo/smoke_standalone_entry.mjs:94-101; src/editors/properties/surface.ts:291-293; src/editors/properties/controller.ts:231-255; src/editors/properties/editor.ts:907-924"
+            }
+          ],
+          "blockers": [],
+          "improvements": [],
+          "boundaries": "Сам я ничего не запускал. Пользовался чек-листом S6 «Тесты для задачи #1936 (перед ревью)» — статус passed, материал ad4947c1, отказов нет — и заявлением исполнителя об exit 0 по всем четырём сценариям. Остальное изучено по исходникам: обработчики ввода устройства, редактор и контроллер свойств, открытие диалога маркера, `checkAll`, demo-фикстура и покрытие в `smoke_editor_context_targets_1893`. Другие сценарии, которые ещё обращаются к `setTool('wall-thickness')` или `.wallthick-dlg` (`smoke_wallthick_standalone`, `wallthick-selection-scenario`, `smoke_editor_styles_lazy`), выходят за объём задачи. Их состояние я не проверял: сам `.wallthick-dlg` в runtime остался, поэтому без прогона нельзя утверждать, что они сломаны."
+        },
+        "usage": {
+          "input_tokens": 68,
+          "cache_creation_input_tokens": 84357,
+          "cache_read_input_tokens": 1609319,
+          "output_tokens": 12092,
+          "output_tokens_details": {
+            "thinking_tokens": 4378
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 84357,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРаботу можно принять. Изменения затрагивают только тесты: четыре сценария stable-профиля приведены к правилам управления, которые действуют после #1924. Ни одна проверка не стала слабее. Две стали строже: в `smoke_modes` теперь настоящий клик Playwright вместо прямого вызова `_clickDevice`, а в `smoke_standalone_entry` толщина сверяется напрямую с локальным Python-ядром после явного Save, а не через `__lab.snapshot`. Негативный сценарий в `smoke_subarea` по-прежнему проверяет недопустимую пару «пространство + room_id из другого пространства». Код продукта не менялся, поэтому на пользователей изменение не влияет. Блокеров нет.\n\n## Понимание решения\n\nПосле #1924 изменилась модель редакторов. В режиме Devices одиночный клик только выделяет устройство: `selectDevice` вызывается уже на pointerdown и повторно на click, а диалог маркера открывается при `detail >= 2` (`src/houseplan-card.ts:8863-8868`, `10751`). Толщина стены больше не отдельный инструмент панели (`wall-thickness`), а свойство выбранной стены. Черновик свойств записывается только по явному Save: `controller.finish()` очищает draft лишь после успешного `port.commit`, а тот ждёт `_saveConfigNow` (`src/editors/properties/controller.ts:205-255`, `src/editors/properties/editor.ts:907-924`). Диалог маркера открывается только через `properties.selectDevice`, а идентичность выделения содержит `spaceId: host._space`, поэтому устройство должно находиться на активном этаже (`src/houseplan-editor-runtime.ts:8728`, `src/editors/properties/editor.ts:426-427`).\n\nДо изменений четыре сценария проверяли старое поведение. Клик открывал диалог. В реестре инструментов ожидалась кнопка `wall-thickness`. Устройство, перенесённое на garden, открывали, оставаясь на f1. Толщина считалась записанной уже по Enter. После изменений:\n- `smoke_modes` настоящим кликом по `d_lamp` проверяет, что выделение — `d_lamp`, а `_markerDialog` пуст;\n- `smoke_styling_hooks` убирает `wall-thickness` из ожидаемых инструментов Plan;\n- `smoke_subarea` переключается на garden через `__hpTest.switchSpace` и строит недопустимую пару через `room_id:'rc'` (комната с f1) при `space: garden`;\n- `smoke_standalone_entry` нажимает `properties-save`, ждёт очистки черновика и читает значение из ядра.\n\nЯ прошёл эти пути: обработчики click/pointerdown устройства, `PropertiesEditor.select/commit`, контроллер черновиков, `_openMarkerDialog` (вычисление `room`), `checkAll` в `demo/serve.mjs` и раскладку demo (`demo/srv/demo.html`). Также проверил, что `smoke_editor_context_targets_1893` действительно покрывает толщину стены и в компактной, и в широкой форме.\n\n## Разбор решения\n\n### smoke_modes: обычный клик в Devices\n\nЗамена прямого вызова `_clickDevice` на `locator.click()` приближает проверку к реальному вводу: срабатывают pointerdown, `_deviceDragRetirement` и click с `detail=1`. Проверка не пустая. Предыдущий шаг перетаскивает первое устройство f1 (`d_light1`) и выделяет его в pointerdown. Значит, выделение `d_lamp` возможно только при реальном клике по нему. `checkAll` требует `true` для каждого ключа без явного ожидания, поэтому новый ключ `devClickSelectsWithoutModal` действительно проверяется. Открытие диалога двойным кликом из этого сценария ушло, но такой путь проверяют другие сценарии.\n\nОснование: demo/smoke_modes.mjs:63-82; src/houseplan-card.ts:8863-8868, 10751; demo/serve.mjs:79-82; demo/srv/demo.html:71,80-81 (`d_light1` идёт раньше `d_lamp`, оба на f1); двойной клик по устройству с открытием диалога: demo/smoke_binding_ui.mjs:110, demo/golden/marker-alerts.mjs:28\n\n### smoke_styling_hooks: реестр инструментов\n\nИзменение минимальное и корректное: из ожидаемого набора убран только удалённый инструмент, остальные хуки не тронуты. Комментарий ссылается на `smoke_editor_context_targets_1893`. Я проверил: там действительно покрыты и компактное поле `selection-wall-thickness`, и широкое `properties-cm` с записью через Save и одним Undo. Комментарий объясняет неочевидную причину и не пересказывает строку.\n\nОснование: demo/smoke_styling_hooks.mjs:52-58; demo/smoke_editor_context_targets_1893.mjs:586-669 (компактная форма), 671-696 (широкая форма: `properties-cm`, `properties-save`, `writes+1`)\n\n### smoke_subarea: перенос между этажами и негативная пара\n\nПереключение на целевой этаж перед `_openMarkerDialog(moved)` соответствует продуктовому правилу: выделение привязано к `host._space`. Новая негативная пара `{space:'garden', room_id:'rc'}` по смыслу равна старой `{space:'f1', room_id:'garden-shed-a'}`: в обоих случаях `room` в диалоге получает значение `<space>#@<room>`, которого нет среди опций, и select показывает `''`. Старую форму на активном garden сохранить нельзя: `select()` не нашёл бы цель, и диалог не открылся бы. Проверка не стала пустой: если диалог не откроется, `invalidSelect?.value` будет `undefined`, и `invalidPairPlaceholder` упадёт. Проверка неизменности сохранённого маркера и последующий сценарий смены комнаты в том же пространстве (уже на garden) сохранены.\n\nОснование: demo/smoke_subarea.mjs:7-14 (`rc` на f1, `garden-shed-*` на garden), 59-91; src/houseplan-editor-runtime.ts:8728, 8833-8835; src/editors/properties/editor.ts:426-427\n\n### smoke_standalone_entry: явный Save в настоящем ядре\n\nПроверка стала строже и при этом детерминирована. Кнопка Save неактивна без черновика, поэтому клик подтверждает, что Enter больше не сохраняет. Черновик очищается только после того, как завершился `_saveConfigNow`. Если запись не прошла, черновик остаётся, `waitForFunction` уходит в таймаут, и ложного успеха не будет. Затем `core.rpc({op:'snapshot'})` читает значение из настоящего stdio-ядра в обход клиентского `__lab`. Проверка байтов HA-бандлов, переоткрытие и экспорт не изменены.\n\nОснование: demo/smoke_standalone_entry.mjs:94-101; src/editors/properties/surface.ts:291-293; src/editors/properties/controller.ts:231-255; src/editors/properties/editor.ts:907-924\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСам я ничего не запускал. Пользовался чек-листом S6 «Тесты для задачи #1936 (перед ревью)» — статус passed, материал ad4947c1, отказов нет — и заявлением исполнителя об exit 0 по всем четырём сценариям. Остальное изучено по исходникам: обработчики ввода устройства, редактор и контроллер свойств, открытие диалога маркера, `checkAll`, demo-фикстура и покрытие в `smoke_editor_context_targets_1893`. Другие сценарии, которые ещё обращаются к `setTool('wall-thickness')` или `.wallthick-dlg` (`smoke_wallthick_standalone`, `wallthick-selection-scenario`, `smoke_editor_styles_lazy`), выходят за объём задачи. Их состояние я не проверял: сам `.wallthick-dlg` в runtime остался, поэтому без прогона нельзя утверждать, что они сломаны.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 1c3e129458067e8e3e9e7f34d1019b4661eacd0b → ad4947c10ed2ce544dae1df32f088809573e86e1\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1936, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nЛокально — exit 0 по всем четырём сценариям. `smoke_standalone_entry` собрал автономный frontend и проверил запись через настоящее локальное Python-ядро; проверка байтов HA-бандлов, переоткрытие и экспорт не изменены. Код продукта и визуальные эталоны не менялись.\n```\n\n</details>\n",
+        "createdAt": "2026-12-23T11:46:25.721Z",
+        "authorContext": {
+          "status": "provided",
+          "source": {
+            "kind": "issue-body",
+            "issue": 1936,
+            "url": "https://github.com/Matysh/houseplan-card/issues/1936",
+            "heading": "Контекст исполнителя для ревью"
+          },
+          "text": "Локально — exit 0 по всем четырём сценариям. `smoke_standalone_entry` собрал автономный frontend и проверил запись через настоящее локальное Python-ядро; проверка байтов HA-бандлов, переоткрытие и экспорт не изменены. Код продукта и визуальные эталоны не менялись."
+        },
+        "artifactId": 17659570932,
+        "runId": 51323505415,
+        "runAttempt": 1,
+        "completedAt": "2026-12-23T11:46:29Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51323505415",
+        "runStatus": "completed",
+        "publicationPending": true,
+        "expectedBase": "1c3e129458067e8e3e9e7f34d1019b4661eacd0b"
       }
     },
     "1937": {
@@ -3528,9 +3614,9 @@
     "fence": 1189,
     "materialSha": "ad4947c10ed2ce544dae1df32f088809573e86e1",
     "expectedBase": "1c3e129458067e8e3e9e7f34d1019b4661eacd0b",
-    "phase": "review",
+    "phase": "ready-to-merge",
     "admittedAt": 1798025917842,
-    "expiresAt": 1798029686477,
+    "expiresAt": 1798030019081,
     "patchId": "112f74a29f55578a747949886aa489e2cdd6657f",
     "reviewRequest": "review:1936:1:112f74a29f55578a747949886aa489e2cdd6657f:1c3e129458067e8e3e9e7f34d1019b4661eacd0b"
   },
@@ -3665,6 +3751,10 @@
     },
     "github:51324367603:1:tick:0:review-presentation": {
       "digest": "e7a3a37f178d56bf0f30d43eabc0447ae9382a30ab89e239a078fa36095d1fb0",
+      "issue": 1936
+    },
+    "github:51324367603:1:tick:0:review-complete": {
+      "digest": "38b2bb53359541659aebcfda2caf6a4ca515301c2476a34bddc2c80152651acd",
       "issue": 1936
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
