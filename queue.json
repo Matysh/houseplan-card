@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52343,
-  "nextTicket": 1202,
+  "revision": 52344,
+  "nextTicket": 1203,
   "nextFence": 1202,
   "tasks": {
     "1210": {
@@ -1987,6 +1987,20 @@
         "sourceSha": "38e13185ac79cc597267ca88118e0b7fb039f337"
       }
     },
+    "1932": {
+      "issue": 1932,
+      "track": "ship",
+      "layer": "product",
+      "branch": "codex/1932-lower-walls-timing-fixture",
+      "materialSha": "b7ee2577c1c716a522b3fda1c29b6a948084b93f",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1202,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798033619200,
+      "reviewEntry": 1
+    },
     "1933": {
       "issue": 1933,
       "branch": "codex/stable-audit-220b6-followup",
@@ -3357,7 +3371,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1932
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3387,6 +3403,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:d814688b-2ca8-426c-8dba-12aca34882c7": {
+      "digest": "dc375d7e81d8e16cb6db8e1c4af538521115745a6e1aa31e510c8e5a39d7302c",
+      "issue": 1932,
+      "message": {
+        "kind": "queued",
+        "issue": 1932,
+        "at": 1798033619200,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "b7ee2577c1c716a522b3fda1c29b6a948084b93f"
       }
     }
   },
