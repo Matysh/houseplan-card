@@ -131,6 +131,10 @@ export const ACTION_FILES = Object.freeze([
   { file: 'tests/actions/decor.spec.mjs', domains: ['decor'] },
   { file: 'tests/actions/devices.spec.mjs', domains: ['devices', 'lighting'] },
   { file: 'tests/actions/view-3d.spec.mjs', domains: ['isometry', 'geometry', 'openings', 'stairs', 'decor', 'lighting'] },
+  // Zoom, pan and turns (#1953). An editor-only path has no row: it runs all files.
+  { file: 'tests/actions/camera-view.spec.mjs', domains: ['navigation'] },
+  { file: 'tests/actions/camera-editors.spec.mjs', domains: ['navigation'] },
+  { file: 'tests/actions/camera-3d.spec.mjs', domains: ['navigation', 'isometry'] },
 ]);
 
 /** Reject fuzzy names, duplicate selectors and cross-product file/title matches. */
