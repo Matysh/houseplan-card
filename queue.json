@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52131,
+  "revision": 52132,
   "nextTicket": 1194,
   "nextFence": 1192,
   "tasks": {
@@ -3620,6 +3620,10 @@
       "digest": "7f5a471ad02ed4a76f2ac595474d2c6a7e8cd247275e3cb76c321756e109eec5",
       "issue": 1938
     },
+    "finish:a8040f7f-3ae7-4f38-84d7-059c978a5a58:finish:2:s6-label": {
+      "digest": "6e55f929b372ff0e1732e38cf897672cdcba71235a86b533e19ebba78c99b617",
+      "issue": 1938
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3852,7 +3856,8 @@
         "resubmission": false,
         "reviewChanges": "Локально — зелёные `smoke_swing_door_placement`, `smoke_ui_1051`, `smoke_ui_polish_963`, `smoke_vacuum_firstuse`, `smoke_vacuum_route_draft`, `smoke_wall_node_delete`, `smoke_warm_dialogs`. Продуктовое перекрытие панели ручной калибровки рассматривается отдельно в #1937.",
         "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review"
+        "toStatus": "S7-code-review",
+        "transitionConfirmed": true
       }
     }
   },
