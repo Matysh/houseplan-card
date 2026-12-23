@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52607,
+  "revision": 52608,
   "nextTicket": 1218,
   "nextFence": 1217,
   "tasks": {
@@ -3846,6 +3846,10 @@
       "digest": "1aef370d164b9decd88900e7111a5ffe09243ee5c539310dc0d88edc79602ff0",
       "issue": 1958
     },
+    "github:51402493690:1:completions:message:6f260431021bceb188fe276bdb1926ace9bb3341a6dc2634c5db233bbb3c7d42": {
+      "digest": "fede08dee25e716cb270f9802bb28881b4da243743fd9686672004bb9691f596",
+      "issue": 1958
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -4115,7 +4119,8 @@
         "reviewChanges": "После слияния #1953 автоматика возврата помещала её запись внутрь опубликованного раздела `beta.7`. В ветке возврата объединена актуальная история `dev`. В обоих changelog запись #1953 относится к разделу «Не выпущено», а полный раздел `v2.2.0-beta.7` взят из опубликованного тега. Перед передачей сверяются оба опубликованных блока, место записи #1953 и наличие истории тега и `dev` в предках кандидата. Штатный `finish` выполняет проверки и ревью возврата.",
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
-        "transitionConfirmed": true
+        "transitionConfirmed": true,
+        "delivered": true
       }
     }
   },
