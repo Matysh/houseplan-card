@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52661,
-  "nextTicket": 1220,
+  "revision": 52662,
+  "nextTicket": 1221,
   "nextFence": 1220,
   "tasks": {
     "1210": {
@@ -2358,14 +2358,14 @@
       "track": "show",
       "layer": "product",
       "branch": "issue/1955-decor-pan-selection",
-      "materialSha": "0c658a70f6847b9872e774b89ac91afbf3514ce7",
+      "materialSha": "c8f0a55360abaa485d3e98a8bb33b50e7177e392",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1219,
-      "queued": false,
+      "ticket": 1220,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1798050644553,
-      "reviewEntry": 1,
+      "readyAt": 1798050857970,
+      "reviewEntry": 2,
       "patchId": "eb0f1a1ea48784a1c2a7ae79bd079885b383464d",
       "changedFiles": [
         "demo/smoke_decor_pan_selection.mjs",
@@ -2376,7 +2376,6 @@
         "src/houseplan-card.ts",
         "src/houseplan-editor-runtime.ts"
       ],
-      "reason": "Hosted S6 wait interrupted; its existing run remains discoverable",
       "notice": {
         "key": "1:Hosted S6 wait interrupted; its existing run remains discoverable",
         "reason": "Hosted S6 wait interrupted; its existing run remains discoverable",
@@ -3438,7 +3437,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1955
+  ],
   "active": null,
   "events": {
     "finish:ba86154c-c4cb-435a-aa57-aa083fb9d22f": {
@@ -3605,6 +3606,19 @@
           "entry": 1,
           "eventId": "finish:456c752d-d608-4a26-b57a-ad251d2956b4:finish:3:return:return:1955"
         }
+      }
+    },
+    "finish:49613d91-d8bd-4c88-9a9c-e71a1b987ff5": {
+      "digest": "05140717c5b9547dd62100d261ffe4450cf22e95b62eb4d043ae55cec5945ab5",
+      "issue": 1955,
+      "message": {
+        "kind": "queued",
+        "issue": 1955,
+        "at": 1798050857970,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "c8f0a55360abaa485d3e98a8bb33b50e7177e392"
       }
     }
   },
