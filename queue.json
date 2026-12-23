@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52487,
-  "nextTicket": 1212,
+  "revision": 52488,
+  "nextTicket": 1213,
   "nextFence": 1212,
   "tasks": {
     "1210": {
@@ -2423,6 +2423,20 @@
         "sourceSha": "85d37d5ccab2eb9f6c1aaeeff907b0a3651c9a79"
       }
     },
+    "1952": {
+      "issue": 1952,
+      "track": "ship",
+      "layer": "docs",
+      "branch": "issue/1952-nightly-e2e-report",
+      "materialSha": "89236eda03d48a5c34ea0aba48ac231d29774fdc",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1212,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798042951197,
+      "reviewEntry": 1
+    },
     "1953": {
       "issue": 1953,
       "track": "show",
@@ -3392,7 +3406,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1952
+  ],
   "active": {
     "issue": 1953,
     "worker": "finish",
@@ -3468,6 +3484,19 @@
         "layer": "product",
         "materialSha": "401d2e12da31bcbaa6eace35efbf8d5a260e40fd",
         "phase": "sync"
+      }
+    },
+    "finish:59589d14-721e-49f1-8827-ebef5d27ac20": {
+      "digest": "f82d7220c1a4ae8aa4b54527818fd7122236ea27b219ba45a9b0a1a67c069210",
+      "issue": 1952,
+      "message": {
+        "kind": "queued",
+        "issue": 1952,
+        "at": 1798042951197,
+        "entry": 1,
+        "track": "ship",
+        "layer": "docs",
+        "materialSha": "89236eda03d48a5c34ea0aba48ac231d29774fdc"
       }
     }
   },
