@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51959,
+  "revision": 51960,
   "nextTicket": 1183,
   "nextFence": 1183,
   "tasks": {
@@ -105,43 +105,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "f7b252d8f0c63e6fa3c87712099b5f06bac010e5"
-      }
-    },
-    "1350": {
-      "issue": 1350,
-      "branch": "codex/1350-toggle-label",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "60199f149e7653417447ab7b82a0cda6d9a0a86f",
-      "mergedSha": "0d127cd038f4110e7d90cac7004f508f07717fff",
-      "mergedAt": 1794121966248,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1350:2:df5fb51eac77bd0ac0c6a7d1dba0f21e5c6f9ccb:60199f149e7653417447ab7b82a0cda6d9a0a86f",
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "classificationAt": "b43039b559556f21325ae0ad14b4317bb60b1054",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "0d127cd038f4110e7d90cac7004f508f07717fff"
       }
     },
     "1353": {
