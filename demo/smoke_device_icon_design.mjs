@@ -497,13 +497,14 @@ const result = await page.evaluate(async ({ beforeUnavailable, afterUnavailable,
   await window.__hpTest.setMode('devices');
   await c.updateComplete;
   const editorNode = node('d_light1');
+  const initiallyNotSelected = c._editorRuntime.properties.identity?.objectId !== 'd_light1';
   const activateEditor = new KeyboardEvent('keydown', {
     key: 'Enter', bubbles: true, cancelable: true,
   });
   editorNode.dispatchEvent(activateEditor);
   await window.__hpTest.settled();
   const quickSettings = c.renderRoot.querySelector('.editor-quick [data-action="device-context-settings"]');
-  const editorKeyboardSelects = activateEditor.defaultPrevented && !c._markerDialog
+  const editorKeyboardSelects = initiallyNotSelected && activateEditor.defaultPrevented && !c._markerDialog
     && c._editorRuntime.properties.identity?.objectId === 'd_light1';
   quickSettings?.click();
   await c.updateComplete;

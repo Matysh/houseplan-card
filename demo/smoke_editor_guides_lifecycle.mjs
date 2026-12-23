@@ -158,6 +158,13 @@ try {
   check('background retirement clears painted guide/RAF without a write or history step',
     [paintedAfter.guides, paintedAfter.drag, paintedAfter.paintedMatches, paintedAfter.writes - paintedBefore.writes,
       paintedAfter.history - paintedBefore.history], [0, null, true, 0, 0]);
+  // The retired pointer selected d_lamp before dragging. Clear that selection
+  // without a new pointerdown or activation key, so Enter has to select it.
+  assert.equal(await page.evaluate(() => window.__card._editorRuntime.properties.identity?.objectId), 'd_lamp');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => window.__card._mode === 'devices'
+    && !window.__card._editorRuntime.properties.identity);
+  assert.equal((await observation()).dialog, false);
   await marker('d_lamp').press('Enter');
   await page.waitForFunction(() => window.__card._editorRuntime.properties.identity?.objectId === 'd_lamp');
   check('the first deliberate keyboard activation after cancellation selects the device',

@@ -30,10 +30,12 @@ const res = await page.evaluate(async () => {
   tabs[2].click(); await settleMode();
   out.decorMode = c._mode === 'decor';
   const stepCm = 5;
-  // Fixture step; the compact header's public step selector is covered by header smokes.
-  c._snapPreference.set(c.planHost.environment.userId ?? '', c._imperial, stepCm);
-  c.requestUpdate();
-  await window.__card.updateComplete;
+  const snap = sr().querySelector('select[data-field="snap-step"]').closest('hp-settings-select');
+  snap.shadowRoot.querySelector('[data-hp="select-trigger"]').click();
+  await snap.updateComplete;
+  snap.shadowRoot.querySelector('[role="option"][data-id="5"]').click();
+  await window.__hpTest.settled();
+  out.explicitSnapStep = c._snapCm === stepCm;
   out.decorBar = !!sr().querySelector('.editbar.decorbar');
   // #362: devices in Background are one translucent landmark layer, never
   // pointer targets. Exercise both the round core and the part of a value
@@ -427,13 +429,14 @@ const res = await page.evaluate(async () => {
   out.selectMakesNoDraft = !c._decorDraft;
   c._decorMove = null;
   c.requestUpdate(); await window.__hpTest.settled();
-  const selectionSurface = sr().querySelector('[data-hp="properties-panel"]')
-    ?? sr().querySelector('.editor-secondary-host.open .editor-secondary:is(.kind-selection, .kind-mixed)');
+  // This fixture uses the compact card. Its selection surface must be the
+  // current narrow actions; wide Properties has a separate browser witness.
+  const selectionSurface = sr().querySelector('.editor-secondary-host.open .decor-quick');
   const selectionAction = selectionSurface?.querySelector(
-    'button:is([data-action="decor-properties"],[data-action="properties-decor-front"],[data-action="properties-decor-back"]):not(:disabled):not([aria-disabled="true"])',
+    'button[data-action="decor-properties"]:not(:disabled)',
   );
-  out.selectionActionsUseContextSurface = !!selectionAction?.getBoundingClientRect().width
-    && !!selectionSurface?.querySelector('button:is([data-action="decor-delete"],[data-action="properties-delete"])')
+  out.selectionActionsUseContextSurface = !c._editorRuntime.properties.wide && !c._editorRuntime.properties.panelOpen
+    && !!selectionAction?.getBoundingClientRect().width && !!selectionSurface?.querySelector('button[data-action="decor-delete"]')
     && !sr().querySelector('.decorbar .danger');
   selectionAction?.focus();
   selectionAction?.dispatchEvent(new KeyboardEvent('keydown', {
@@ -712,8 +715,6 @@ Object.assign(res, await page.evaluate(async () => {
   await window.__hpTest.setTool('line');await window.__hpTest.settled();
   const tools = sr().querySelector('.decorbar .editbar-tools');
   const end = sr().querySelector('.decorbar .editbar-end');
-  const picker = sr().querySelector('.editor-secondary [data-field="decor-color"]');
-  const trigger = picker?.shadowRoot?.querySelector('.trigger');
   const toolsRect = tools?.getBoundingClientRect();
   const endRect = end?.getBoundingClientRect();
   const themeStates = [];
@@ -725,6 +726,8 @@ Object.assign(res, await page.evaluate(async () => {
     themeStates.push(!!rect && rect.width >= 40 && rect.height >= 40
       && getComputedStyle(currentTrigger).visibility === 'visible');
   }
+  const picker = sr().querySelector('.editor-secondary [data-field="decor-color"]');
+  const trigger = picker?.shadowRoot?.querySelector('.trigger');
   trigger?.click();
   await picker?.updateComplete;
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
