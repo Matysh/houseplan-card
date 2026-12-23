@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51937,
+  "revision": 51938,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -1087,45 +1087,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "be2d8b4e615a9dc39be1eab31738441dc5bdb49a"
-      }
-    },
-    "1855": {
-      "issue": 1855,
-      "branch": "fix/1855-canonical-view-basis",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "e30788086a868ebc8b122237c615ae62875fccac",
-      "mergedSha": "2fe2b53c76e06d57c2c9905d37c571a80be13f83",
-      "mergedAt": 1797752983950,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1855:2:874633e3d2b2c4216f2564bea12b842c6bf99b64:e30788086a868ebc8b122237c615ae62875fccac",
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": 24,
-          "cycleMilestone": 24
-        },
-        "milestoneTitle": "2.2.0",
-        "commentCurrent": true,
-        "commentDigest": "40b158c1f9ac78125afa",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": 24
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "2fe2b53c76e06d57c2c9905d37c571a80be13f83"
       }
     },
     "1856": {
@@ -2974,20 +2935,17 @@
       "removedToRelease": false,
       "completion": {
         "labels": true,
-        "milestone": false,
+        "milestone": "not-required",
         "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
+        "status": "complete",
+        "errors": {},
         "labelsFrom": "S6-in-progress",
         "removedToRelease": false,
-        "classificationAt": "5d933d504e9926092797d51799351196a6ad5276",
         "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
+        "commentDigest": "34c7bc28ce5c545336ab",
         "commentFacts": {
           "labels": true,
-          "milestone": false,
+          "milestone": "not-required",
           "target": null
         }
       },
