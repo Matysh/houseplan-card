@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52639,
-  "nextTicket": 1218,
+  "revision": 52640,
+  "nextTicket": 1219,
   "nextFence": 1218,
   "tasks": {
     "1210": {
@@ -2444,6 +2444,20 @@
         "status": "published",
         "sourceSha": "b4a8fc5f2c4c409f24ff48b8c614f5b1a6545717"
       }
+    },
+    "1959": {
+      "issue": 1959,
+      "track": "ship",
+      "layer": "product",
+      "branch": "codex/1959-host-opening-browser-fixtures",
+      "materialSha": "379e20022628959a5c9de4c8185e2ea0cab828b4",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1218,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798050376614,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -3405,7 +3419,9 @@
       "runId": 51405334213
     }
   },
-  "waiting": [],
+  "waiting": [
+    1959
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3435,6 +3451,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:78ff5fc8-a214-428f-942a-b2f0f20cef50": {
+      "digest": "13597cbd502a4bb347812b50cdc4d455bd649f2bca5a0511fc9f3223aeb9e267",
+      "issue": 1959,
+      "message": {
+        "kind": "queued",
+        "issue": 1959,
+        "at": 1798050376614,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "379e20022628959a5c9de4c8185e2ea0cab828b4"
       }
     }
   },
