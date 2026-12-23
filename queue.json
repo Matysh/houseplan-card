@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51806,
+  "revision": 51807,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -392,46 +392,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "f4b8e2b38eafcfb3a1aa232f8d9d34c34eb6abe8"
-      }
-    },
-    "1255": {
-      "issue": 1255,
-      "branch": "codex/issue-1255-shift-rotate",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "fa5a1c30019811c91a6a34ee36d70de7875455c9",
-      "mergedSha": "3f778f3d9f3c1b691fce78891d71d095bb051a1e",
-      "mergedAt": 1793937234240,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1255:4:a612358f93bcf036e7cb013b7a82b9b7ac795940:fa5a1c30019811c91a6a34ee36d70de7875455c9",
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Issue already belongs to another milestone; keep it until the owner resolves the conflict"
-        },
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": 11,
-          "cycleMilestone": 11
-        },
-        "commentCurrent": true,
-        "commentDigest": "57026bebe05bc482a647",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": 11
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "3f778f3d9f3c1b691fce78891d71d095bb051a1e"
       }
     },
     "1268": {
