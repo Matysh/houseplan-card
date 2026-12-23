@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52013,
+  "revision": 52014,
   "nextTicket": 1186,
   "nextFence": 1186,
   "tasks": {
@@ -2403,7 +2403,18 @@
         "demo/smoke_legacy_coordinates_readonly.mjs",
         "demo/smoke_marker_write_rollback.mjs",
         "demo/smoke_opening_light_transparent.mjs"
-      ]
+      ],
+      "reason": "s6-budget-expansion",
+      "notice": {
+        "key": "1:s6-budget-expansion",
+        "reason": "s6-budget-expansion",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1798024173903,
+        "entry": 1,
+        "detail": "прогноз 624 с при лимите 420 с",
+        "eventId": "finish:4e9e1fa9-35d5-48da-b18e-1c3075acc3a0:finish:2:return:return:1930"
+      }
     },
     "1931": {
       "issue": 1931,
@@ -3423,18 +3434,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1930,
-    "worker": "github-coordinator",
-    "token": "1185:github:51317132615:1:tick:2:admit",
-    "fence": 1185,
-    "materialSha": "5cd442543c7544085c27889721ddc3f257b17142",
-    "expectedBase": "28ede22aca167820ce5b296fc0ea8b59a83938fc",
-    "phase": "testing",
-    "admittedAt": 1798024142128,
-    "expiresAt": 1798024457904,
-    "patchId": "eb9159f2dbb7777fcea2d42f99b634220489ab0b"
-  },
+  "active": null,
   "events": {
     "finish:4e9e1fa9-35d5-48da-b18e-1c3075acc3a0:finish:1:synchronized": {
       "digest": "2e3d0c829ad34d3a7ca8799d432cbf0105af86058ebde42d0ac2b92a83b67622",
@@ -3442,6 +3442,10 @@
     },
     "github:51317132615:1:completions:message:9a361adca05d9558bc30f10fb1788c662c4ccb0a87441c4079d355a2880f3bcd": {
       "digest": "307919683b61801be1c8c3b6764e01765c08d45cf334485b12882725b5a82a44",
+      "issue": 1930
+    },
+    "finish:4e9e1fa9-35d5-48da-b18e-1c3075acc3a0:finish:2:return": {
+      "digest": "aa08668c7704ee68910e35d1f9ec9325b133a835cae5c4e00b1f805ec444d4bc",
       "issue": 1930
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3500,6 +3504,26 @@
         "materialSha": "c85bae6051614ee27abcc1f68ca4691637defd4f",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:4e9e1fa9-35d5-48da-b18e-1c3075acc3a0:finish:2:return:return:1930": {
+      "digest": "aa08668c7704ee68910e35d1f9ec9325b133a835cae5c4e00b1f805ec444d4bc",
+      "issue": 1930,
+      "message": {
+        "kind": "return",
+        "issue": 1930,
+        "at": 1798024173903,
+        "entry": 1,
+        "notice": {
+          "key": "1:s6-budget-expansion",
+          "reason": "s6-budget-expansion",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1798024173903,
+          "entry": 1,
+          "detail": "прогноз 624 с при лимите 420 с",
+          "eventId": "finish:4e9e1fa9-35d5-48da-b18e-1c3075acc3a0:finish:2:return:return:1930"
+        }
       }
     }
   },
