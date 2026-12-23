@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52920,
+  "revision": 52921,
   "nextTicket": 1236,
   "nextFence": 1236,
   "tasks": {
@@ -2059,158 +2059,25 @@
     },
     "1954": {
       "issue": 1954,
+      "branch": "issue/1954-phone",
       "track": "show",
       "layer": "product",
-      "branch": "issue/1954-phone",
-      "materialSha": "658241f51f334e6e6778980cd482406efb512d33",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1235,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798065231608,
-      "reviewEntry": 2,
-      "patchId": "a8ce739b021b86f2dfb5015f9ca961de3602c160",
-      "changedFiles": [
-        "PROCESS.md",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/TOUCH-SUPPORT.md",
-        "process-next/catalog/selections.mjs",
-        "process-next/lib/e2e.mjs",
-        "process-next/test/e2e.test.mjs"
-      ],
-      "notice": {
-        "key": "1:Hosted preparation failed after its one automatic retry; inspect the linked Actions run",
-        "reason": "Hosted preparation failed after its one automatic retry; inspect the linked Actions run",
-        "status": "delivered",
-        "fromStatus": "S6-in-progress",
-        "at": 1798065068690,
-        "entry": 1,
-        "eventId": "finish:fefe4803-99ad-40c7-a40e-8d54cae1512a:finish:2:return:return:1954"
-      },
-      "s6": {
-        "id": "20261223T223533511-f54a57c8",
-        "requestId": "s6:1954:de5cc64daa3c6a4ba3620657a97f65b7",
-        "runId": 51454410255,
-        "materialSha": "658241f51f334e6e6778980cd482406efb512d33",
-        "status": "passed",
-        "finishedAt": "2026-12-23T22:37:47.371Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51454410255",
-        "execution": "github"
-      },
-      "reviewRound": null,
+      "status": "S8-merged",
+      "expectedBase": "23fc6cf0add65eb4e4c6af8df58dd5ab6962fe88",
+      "mergedSha": "658241f51f334e6e6778980cd482406efb512d33",
+      "mergedAt": 1798065821241,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1954:2:a8ce739b021b86f2dfb5015f9ca961de3602c160:23fc6cf0add65eb4e4c6af8df58dd5ab6962fe88",
-      "reviewMaterial": {
-        "materialSha": "658241f51f334e6e6778980cd482406efb512d33",
-        "expectedBase": "23fc6cf0add65eb4e4c6af8df58dd5ab6962fe88",
-        "patchId": "a8ce739b021b86f2dfb5015f9ca961de3602c160"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1954:2:a8ce739b021b86f2dfb5015f9ca961de3602c160:23fc6cf0add65eb4e4c6af8df58dd5ab6962fe88",
-        "eventId": "github:51455150488:1:tick:0:review-retry",
-        "at": 1798065532877,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1954,
-        "requestId": "review:1954:2:a8ce739b021b86f2dfb5015f9ca961de3602c160:23fc6cf0add65eb4e4c6af8df58dd5ab6962fe88",
-        "kind": "code",
-        "base": "23fc6cf0add65eb4e4c6af8df58dd5ab6962fe88",
-        "materialSha": "658241f51f334e6e6778980cd482406efb512d33",
-        "patchId": "a8ce739b021b86f2dfb5015f9ca961de3602c160",
-        "workflowRunId": 51455228831,
-        "workflowRunAttempt": 1,
-        "materialDigest": "43fd1388c229aa8df7d95b30f6c5b64dff65cf7d3c77400fd7d94c9ba7ceb3e5",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "В этом репозитории изменение небольшое. Три телефонных файла компаньона (`phone-view`, `phone-editors`, `phone-webkit`) добавлены в выбор файлов набора `actions`. Лимит шага `actions` поднят с 75 до 90 минут. В документах описано, что охраняют тесты и что обещание для редакторов не расширяется. Бета запускает телефонные файлы при изменении навигации, 3D, устройств и тех объектов, которые правит `phone-editors`. Код презентации, редакторов и жестов по-прежнему запускает все файлы. Stable и ночной прогон всегда запускают всё. Блокеров нет. Слабое место одно и в diff оно не попало: при подготовке компаньона резервный CI ставит только Chromium. WebKit для `phone-webkit` сейчас берётся из общего кэша Playwright: его ставит шаг продукта, и это работает, пока версии Playwright у продукта и компаньона совпадают. Это стоит закрыть явной установкой. Сами сценарии касаний живут в `houseplan-e2e`, и здесь я их не проверял.",
-          "understanding": "Задача #1954 — короткий набор действий пальцем на эмулированном телефоне в настоящем HA: просмотр, 3D, шапка, диалоги, частые правки в редакторах; телефон вертикально и лёжа; нажатия ещё и в WebKit. Сами тесты лежат в `houseplan-e2e`. В этом репозитории изменения такие:\n1) `process-next/catalog/selections.mjs` — три строки `ACTION_FILES` с областями. Через `actionFilesFor` (`process-next/lib/e2e-actions.mjs`) по изменённым путям выбирается, какие файлы запустит бета.\n2) `process-next/lib/e2e.mjs` — лимит шага `actions` 90 минут.\n3) Тест выбора в `process-next/test/e2e.test.mjs`.\n4) `PROCESS.md`, `docs/TOUCH-SUPPORT.md`, CHANGELOG.\n\nРаньше телефонных файлов в выборе не было. Теперь бета берёт их по областям, а stable/ночной — по `remainder`: это все файлы компаньона, включая ещё не перечисленные.\n\nКакие пути я разобрал:\n- выбор по областям: `domainsOf` → `own` → `ELSEWHERE`/`EVERYWHERE`/`MEASURES`;\n- `chooseE2ETests` для `actions`: ошибка при отсутствии выбранного файла, разделение beta/remainder;\n- `makeE2ESteps`: имя, аргумент `--files`, лимит;\n- `runE2E`: discovery с `--project=actions`, `selectedConfig`;\n- подготовка окружения резервного CI (`process-next-fallback.yml` / `templates/fallback.yml`, `prepare-fallback.mjs`) в части установки браузеров;\n- соответствие текста документов решениям анализа.",
-          "analysis": [
-            {
-              "topic": "Сопоставление файлов и областей",
-              "assessment": "Сопоставление разумное. `phone-editors` подключён к `geometry`/`openings`/`decor`/`devices`: в нём правки этих объектов пальцем. `phone-view` и `phone-webkit` подключены к `navigation`/`isometry`/`devices`: просмотр, 3D, карточка устройства. Касания, жесты, выделение, шапка, диалоги и «Свойства» относятся к областям `editors`/`presentation`. Строк `ACTION_FILES` у этих областей нет, поэтому такие пути по правилу `!known` запускают все файлы, и телефон тоже. Пробела в выборе для кода касаний нет. Лёгкое расхождение: `lighting` у телефонных строк не указан, хотя `phone-view` переключает свет. Путь только из `lighting` не запустит `phone-view`, но запустит `devices.spec`, где переключение уже проверено мышью. Это допустимо.",
-              "evidence": "`selections.mjs:138-141`; `e2e-actions.mjs:26-35`; `task-selection.mjs:19-21` (у `editors` regex `gesture|pointer|selection|touch`, у `presentation` — `header|dialog|menu|properties`)."
-            },
-            {
-              "topic": "Связь с компаньоном и ошибка отсутствующего файла",
-              "assessment": "Механизм уже был и не менялся. Если в закреплённом `e2eCommit` компаньона нет выбранного файла, бета падает с `Companion has no tests in …` — это намеренная громкая ошибка. В stable новые файлы компаньона подхватываются и без строки здесь. Отсюда требование автора: `phone-*` должны оказаться в `main` компаньона раньше этой ветки. Порядок слияния — операционное условие, кодом здесь он не обеспечивается. Discovery идёт только с `--project=actions`. Значит, `phone-webkit` должен быть в проекте `actions`, а движок задаваться в файле. Если бы WebKit жил в отдельном проекте Playwright, бета упала бы на этом же сообщении. По словам автора, в CI на beta.7 WebKit-проверки прошли, и это косвенно подтверждает, что тесты в проекте `actions`. Компаньон я не читал.",
-              "evidence": "`e2e.mjs:12-18` (`actions: { projects: ['actions'] }`), `e2e.mjs:51-57`, `e2e.mjs:262`."
-            },
-            {
-              "topic": "WebKit в окружении прогона",
-              "assessment": "Это слабое место, но дефект не доказан. В резервном CI шаг продукта ставит `chromium webkit`: для beta/stable `needsBrowser` истинно. Шаг компаньона ставит только `chromium` своим Playwright. `phone-webkit` запускается Playwright компаньона, поэтому нужен WebKit той ревизии, которую ожидает его версия. Сейчас это работает за счёт общего `~/.cache/ms-playwright` и совпадения версий: у продукта `playwright ^1.62.0`, версию у компаньона я не видел. Если компаньон обновит Playwright отдельно, а продукт — нет, на релизе `phone-webkit` упадёт с «Executable doesn't exist». Ещё одно расхождение: в предпосылках шага для WSL написано «pinned Chromium», а нужен и WebKit.",
-              "evidence": "`.github/workflows/process-next-fallback.yml:60-62` и `:74-80` (строка 79: `install --with-deps chromium`); то же в `process-next/templates/fallback.yml:79`; `prepare-fallback.mjs:58`; `e2e.mjs:126`."
-            },
-            {
-              "topic": "Лимит шага 75 → 90 минут",
-              "assessment": "Обоснованно. По словам автора, набор вырос примерно на 11 минут, а в CI `actions` занял 56 из 90 минут. Задача резервного CI ограничена 360 минутами, и новый лимит в неё укладывается. Отдельного теста на число нет, и он не нужен.",
-              "evidence": "`e2e.mjs:124`; `process-next-fallback.yml:38`."
-            },
-            {
-              "topic": "Тест выбора",
-              "assessment": "Обновлённые `deepEqual` для `decor-image-editor`, `plan-3d-world` и `screen-camera` фиксируют новое сопоставление. Утверждение `pick('src/view-hold.ts').includes('phone-view')` проходит тривиально: путь `view-*` относится к `presentation` и выбирает все файлы. К телефонным строкам оно отношения не имеет, хотя подпись намекает на обратное («a gesture of a finger is checked on a phone»). Вреда нет, но и строку оно почти не охраняет. По словам автора, `node --test process-next/test/e2e.test.mjs` прошёл 27 из 27, а адресная проверка S6 (run 51454410255) прошла.",
-              "evidence": "`process-next/test/e2e.test.mjs:398-401`."
-            },
-            {
-              "topic": "Документы и обещание",
-              "assessment": "Текст `docs/TOUCH-SUPPORT.md` совпадает с решением анализа. Просмотр, 3D, шапка и диалоги — полная поддержка. В редакторах охраняются перечисленные частые правки и «пол» безопасности для щипка и сдвига. Обещание прямо не расширяется. `PROCESS.md` кратко ссылается на `tests/actions/PHONE.md` и не копирует список. Это удачно: перечень живёт рядом с тестами. Запись в CHANGELOG оформлена так же, как запись #1953.",
-              "evidence": "`docs/TOUCH-SUPPORT.md:362-369`; `PROCESS.md:396`; `docs/CHANGELOG.md:13`."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Явно ставить WebKit при подготовке компаньона: в `.github/workflows/process-next-fallback.yml:79` и `process-next/templates/fallback.yml:79` заменить `install --with-deps chromium` на `install --with-deps chromium webkit`. Выгода: `phone-webkit` на beta/stable перестанет зависеть от того, что продукт и компаньон закреплены на одной версии Playwright и делят кэш. Цена — одна строка и немного времени на загрузку. Заодно поправить предпосылку в `process-next/lib/e2e.mjs:126` («pinned Chromium» → «pinned Chromium and WebKit»), чтобы локальный WSL-прогон не падал неожиданно.",
-            "В `process-next/test/e2e.test.mjs:398` заменить тривиальное `includes('phone-view')` для `src/view-hold.ts` (этот путь всё равно выбирает все файлы) на `deepEqual` для пути только из области `devices`. Тогда тест зафиксирует, что правка устройства запускает `devices`, `phone-view`, `phone-editors` и `phone-webkit`, и строки телефонных файлов будут охраняться по-настоящему."
-          ],
-          "boundaries": "Что я прочитал в исходниках: `selections.mjs`, `e2e-actions.mjs`, `e2e.mjs` целиком, тест выбора, области в `task-selection.mjs`, workflow и подготовку резервного CI, `scripts/wsl-setup.sh`, изменённые документы. Ничего не запускал, по правилам S7.\n\nСами сценарии `phone-*`, `tests/actions/PHONE.md`, обёртки `known(…)`, реальность касаний, проект Playwright для WebKit и версия Playwright компаньона находятся в `houseplan-e2e`. Их я не видел, поэтому вывод о сценариях касаний опирается только на описание автора.\n\nКакие результаты S6 и автора я использовал: квитанция S6 passed (run 51454410255, материал 658241f5); слова автора про 27/27 в `e2e.test.mjs` и прогон набора на v2.2.0-beta.7 в CI за 56 минут, включая WebKit. Сам я это не перепроверял."
-        },
-        "usage": {
-          "input_tokens": 30,
-          "cache_creation_input_tokens": 77290,
-          "cache_read_input_tokens": 644873,
-          "output_tokens": 10625,
-          "output_tokens_details": {
-            "thinking_tokens": 3850
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 77290,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nВ этом репозитории изменение небольшое. Три телефонных файла компаньона (`phone-view`, `phone-editors`, `phone-webkit`) добавлены в выбор файлов набора `actions`. Лимит шага `actions` поднят с 75 до 90 минут. В документах описано, что охраняют тесты и что обещание для редакторов не расширяется. Бета запускает телефонные файлы при изменении навигации, 3D, устройств и тех объектов, которые правит `phone-editors`. Код презентации, редакторов и жестов по-прежнему запускает все файлы. Stable и ночной прогон всегда запускают всё. Блокеров нет. Слабое место одно и в diff оно не попало: при подготовке компаньона резервный CI ставит только Chromium. WebKit для `phone-webkit` сейчас берётся из общего кэша Playwright: его ставит шаг продукта, и это работает, пока версии Playwright у продукта и компаньона совпадают. Это стоит закрыть явной установкой. Сами сценарии касаний живут в `houseplan-e2e`, и здесь я их не проверял.\n\n## Понимание решения\n\nЗадача #1954 — короткий набор действий пальцем на эмулированном телефоне в настоящем HA: просмотр, 3D, шапка, диалоги, частые правки в редакторах; телефон вертикально и лёжа; нажатия ещё и в WebKit. Сами тесты лежат в `houseplan-e2e`. В этом репозитории изменения такие:\n1) `process-next/catalog/selections.mjs` — три строки `ACTION_FILES` с областями. Через `actionFilesFor` (`process-next/lib/e2e-actions.mjs`) по изменённым путям выбирается, какие файлы запустит бета.\n2) `process-next/lib/e2e.mjs` — лимит шага `actions` 90 минут.\n3) Тест выбора в `process-next/test/e2e.test.mjs`.\n4) `PROCESS.md`, `docs/TOUCH-SUPPORT.md`, CHANGELOG.\n\nРаньше телефонных файлов в выборе не было. Теперь бета берёт их по областям, а stable/ночной — по `remainder`: это все файлы компаньона, включая ещё не перечисленные.\n\nКакие пути я разобрал:\n- выбор по областям: `domainsOf` → `own` → `ELSEWHERE`/`EVERYWHERE`/`MEASURES`;\n- `chooseE2ETests` для `actions`: ошибка при отсутствии выбранного файла, разделение beta/remainder;\n- `makeE2ESteps`: имя, аргумент `--files`, лимит;\n- `runE2E`: discovery с `--project=actions`, `selectedConfig`;\n- подготовка окружения резервного CI (`process-next-fallback.yml` / `templates/fallback.yml`, `prepare-fallback.mjs`) в части установки браузеров;\n- соответствие текста документов решениям анализа.\n\n## Разбор решения\n\n### Сопоставление файлов и областей\n\nСопоставление разумное. `phone-editors` подключён к `geometry`/`openings`/`decor`/`devices`: в нём правки этих объектов пальцем. `phone-view` и `phone-webkit` подключены к `navigation`/`isometry`/`devices`: просмотр, 3D, карточка устройства. Касания, жесты, выделение, шапка, диалоги и «Свойства» относятся к областям `editors`/`presentation`. Строк `ACTION_FILES` у этих областей нет, поэтому такие пути по правилу `!known` запускают все файлы, и телефон тоже. Пробела в выборе для кода касаний нет. Лёгкое расхождение: `lighting` у телефонных строк не указан, хотя `phone-view` переключает свет. Путь только из `lighting` не запустит `phone-view`, но запустит `devices.spec`, где переключение уже проверено мышью. Это допустимо.\n\nОснование: `selections.mjs:138-141`; `e2e-actions.mjs:26-35`; `task-selection.mjs:19-21` (у `editors` regex `gesture|pointer|selection|touch`, у `presentation` — `header|dialog|menu|properties`).\n\n### Связь с компаньоном и ошибка отсутствующего файла\n\nМеханизм уже был и не менялся. Если в закреплённом `e2eCommit` компаньона нет выбранного файла, бета падает с `Companion has no tests in …` — это намеренная громкая ошибка. В stable новые файлы компаньона подхватываются и без строки здесь. Отсюда требование автора: `phone-*` должны оказаться в `main` компаньона раньше этой ветки. Порядок слияния — операционное условие, кодом здесь он не обеспечивается. Discovery идёт только с `--project=actions`. Значит, `phone-webkit` должен быть в проекте `actions`, а движок задаваться в файле. Если бы WebKit жил в отдельном проекте Playwright, бета упала бы на этом же сообщении. По словам автора, в CI на beta.7 WebKit-проверки прошли, и это косвенно подтверждает, что тесты в проекте `actions`. Компаньон я не читал.\n\nОснование: `e2e.mjs:12-18` (`actions: { projects: ['actions'] }`), `e2e.mjs:51-57`, `e2e.mjs:262`.\n\n### WebKit в окружении прогона\n\nЭто слабое место, но дефект не доказан. В резервном CI шаг продукта ставит `chromium webkit`: для beta/stable `needsBrowser` истинно. Шаг компаньона ставит только `chromium` своим Playwright. `phone-webkit` запускается Playwright компаньона, поэтому нужен WebKit той ревизии, которую ожидает его версия. Сейчас это работает за счёт общего `~/.cache/ms-playwright` и совпадения версий: у продукта `playwright ^1.62.0`, версию у компаньона я не видел. Если компаньон обновит Playwright отдельно, а продукт — нет, на релизе `phone-webkit` упадёт с «Executable doesn't exist». Ещё одно расхождение: в предпосылках шага для WSL написано «pinned Chromium», а нужен и WebKit.\n\nОснование: `.github/workflows/process-next-fallback.yml:60-62` и `:74-80` (строка 79: `install --with-deps chromium`); то же в `process-next/templates/fallback.yml:79`; `prepare-fallback.mjs:58`; `e2e.mjs:126`.\n\n### Лимит шага 75 → 90 минут\n\nОбоснованно. По словам автора, набор вырос примерно на 11 минут, а в CI `actions` занял 56 из 90 минут. Задача резервного CI ограничена 360 минутами, и новый лимит в неё укладывается. Отдельного теста на число нет, и он не нужен.\n\nОснование: `e2e.mjs:124`; `process-next-fallback.yml:38`.\n\n### Тест выбора\n\nОбновлённые `deepEqual` для `decor-image-editor`, `plan-3d-world` и `screen-camera` фиксируют новое сопоставление. Утверждение `pick('src/view-hold.ts').includes('phone-view')` проходит тривиально: путь `view-*` относится к `presentation` и выбирает все файлы. К телефонным строкам оно отношения не имеет, хотя подпись намекает на обратное («a gesture of a finger is checked on a phone»). Вреда нет, но и строку оно почти не охраняет. По словам автора, `node --test process-next/test/e2e.test.mjs` прошёл 27 из 27, а адресная проверка S6 (run 51454410255) прошла.\n\nОснование: `process-next/test/e2e.test.mjs:398-401`.\n\n### Документы и обещание\n\nТекст `docs/TOUCH-SUPPORT.md` совпадает с решением анализа. Просмотр, 3D, шапка и диалоги — полная поддержка. В редакторах охраняются перечисленные частые правки и «пол» безопасности для щипка и сдвига. Обещание прямо не расширяется. `PROCESS.md` кратко ссылается на `tests/actions/PHONE.md` и не копирует список. Это удачно: перечень живёт рядом с тестами. Запись в CHANGELOG оформлена так же, как запись #1953.\n\nОснование: `docs/TOUCH-SUPPORT.md:362-369`; `PROCESS.md:396`; `docs/CHANGELOG.md:13`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Явно ставить WebKit при подготовке компаньона: в `.github/workflows/process-next-fallback.yml:79` и `process-next/templates/fallback.yml:79` заменить `install --with-deps chromium` на `install --with-deps chromium webkit`. Выгода: `phone-webkit` на beta/stable перестанет зависеть от того, что продукт и компаньон закреплены на одной версии Playwright и делят кэш. Цена — одна строка и немного времени на загрузку. Заодно поправить предпосылку в `process-next/lib/e2e.mjs:126` («pinned Chromium» → «pinned Chromium and WebKit»), чтобы локальный WSL-прогон не падал неожиданно.\n- В `process-next/test/e2e.test.mjs:398` заменить тривиальное `includes('phone-view')` для `src/view-hold.ts` (этот путь всё равно выбирает все файлы) на `deepEqual` для пути только из области `devices`. Тогда тест зафиксирует, что правка устройства запускает `devices`, `phone-view`, `phone-editors` и `phone-webkit`, и строки телефонных файлов будут охраняться по-настоящему.\n\n## Границы анализа\n\nЧто я прочитал в исходниках: `selections.mjs`, `e2e-actions.mjs`, `e2e.mjs` целиком, тест выбора, области в `task-selection.mjs`, workflow и подготовку резервного CI, `scripts/wsl-setup.sh`, изменённые документы. Ничего не запускал, по правилам S7.\n\nСами сценарии `phone-*`, `tests/actions/PHONE.md`, обёртки `known(…)`, реальность касаний, проект Playwright для WebKit и версия Playwright компаньона находятся в `houseplan-e2e`. Их я не видел, поэтому вывод о сценариях касаний опирается только на описание автора.\n\nКакие результаты S6 и автора я использовал: квитанция S6 passed (run 51454410255, материал 658241f5); слова автора про 27/27 в `e2e.test.mjs` и прогон набора на v2.2.0-beta.7 в CI за 56 минут, включая WebKit. Сам я это не перепроверял.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 23fc6cf0add65eb4e4c6af8df58dd5ab6962fe88 → 658241f51f334e6e6778980cd482406efb512d33\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1954, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n### Цель и результат\nВ `houseplan-e2e` появился набор `phone`: 50 проверок пальцем, 27 разных действий, почти все в двух положениях телефона. Список и пробелы — `tests/actions/PHONE.md`. В этом репозитории бета запускает эти файлы, когда меняются их области, stable и ночной прогон — всегда.\n\n### Решение и альтернативы\n- `process-next/catalog/selections.mjs`: три новые строки в `ACTION_FILES`. `phone-editors` подключён и к `decor`, `openings`, `geometry`, `devices`, потому что в нём правки этих объектов пальцем.\n- Лимит шага `actions` в `process-next/lib/e2e.mjs` — 90 минут вместо 75: набор стал длиннее примерно на 11 минут.\n- `docs/TOUCH-SUPPORT.md`: какие правки на касаниях охраняют тесты, и что это не расширяет обещание.\n- Отвергнуто: гонять всю таблицу #1922 пальцем. Это удвоило бы набор ради действий, которые на касаниях не обещаны.\n\n### Риски и места для внимания\n- Файлы `phone-*` должны быть в `main` компаньона до слияния этой ветки: выбор несуществующего файла — ошибка прогона беты.\n- Проверки, которые ловят #1962–#1965, обёрнуты в `known(…)`: прогон зелёный, ошибка видна в отчёте. #1964 проявляется не каждый раз.\n- Кадры не снимаются: видимость, размеры кнопок и отсутствие прокрутки вбок измеряются.\n\n### Проверки и ограничения\n- Локально на сборке `dev` весь набор прошёл дважды, 11 минут. В CI на v2.2.0-beta.7 прошли все телефонные проверки, включая WebKit; набор `actions` занял 56 минут из 90. Единственный отказ того прогона — ошибка в сортировке ожиданий в самих тестах, она исправлена.\n- Нажатие мыши в любом месте проверки роняет её; это проверено отдельно.\n- `node --test process-next/test/e2e.test.mjs` — 27 из 27.\n- Эмуляция не показывает настоящую клавиатуру, вырез экрана и приложение Home Assistant. Клавиатуру заменяет уменьшенное окно.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n```\n\n</details>\n",
-        "createdAt": "2026-12-23T22:43:03.981Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1954,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1954",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "### Цель и результат\nВ `houseplan-e2e` появился набор `phone`: 50 проверок пальцем, 27 разных действий, почти все в двух положениях телефона. Список и пробелы — `tests/actions/PHONE.md`. В этом репозитории бета запускает эти файлы, когда меняются их области, stable и ночной прогон — всегда.\n\n### Решение и альтернативы\n- `process-next/catalog/selections.mjs`: три новые строки в `ACTION_FILES`. `phone-editors` подключён и к `decor`, `openings`, `geometry`, `devices`, потому что в нём правки этих объектов пальцем.\n- Лимит шага `actions` в `process-next/lib/e2e.mjs` — 90 минут вместо 75: набор стал длиннее примерно на 11 минут.\n- `docs/TOUCH-SUPPORT.md`: какие правки на касаниях охраняют тесты, и что это не расширяет обещание.\n- Отвергнуто: гонять всю таблицу #1922 пальцем. Это удвоило бы набор ради действий, которые на касаниях не обещаны.\n\n### Риски и места для внимания\n- Файлы `phone-*` должны быть в `main` компаньона до слияния этой ветки: выбор несуществующего файла — ошибка прогона беты.\n- Проверки, которые ловят #1962–#1965, обёрнуты в `known(…)`: прогон зелёный, ошибка видна в отчёте. #1964 проявляется не каждый раз.\n- Кадры не снимаются: видимость, размеры кнопок и отсутствие прокрутки вбок измеряются.\n\n### Проверки и ограничения\n- Локально на сборке `dev` весь набор прошёл дважды, 11 минут. В CI на v2.2.0-beta.7 прошли все телефонные проверки, включая WebKit; набор `actions` занял 56 минут из 90. Единственный отказ того прогона — ошибка в сортировке ожиданий в самих тестах, она исправлена.\n- Нажатие мыши в любом месте проверки роняет её; это проверено отдельно.\n- `node --test process-next/test/e2e.test.mjs` — 27 из 27.\n- Эмуляция не показывает настоящую клавиатуру, вырез экрана и приложение Home Assistant. Клавиатуру заменяет уменьшенное окно.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_"
-        },
-        "artifactId": 17714827043,
-        "runId": 51455228831,
-        "runAttempt": 1,
-        "completedAt": "2026-12-23T22:43:07Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51455228831",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "23fc6cf0add65eb4e4c6af8df58dd5ab6962fe88"
+      "devBuild": {
+        "status": "pending"
       }
     },
     "1955": {
@@ -3544,124 +3411,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1954,
-    "worker": "finish",
-    "token": "1235:finish:630acc3d-f581-4b11-ae3d-2e7516ed730c:finish:1:admit",
-    "fence": 1235,
-    "materialSha": "658241f51f334e6e6778980cd482406efb512d33",
-    "expectedBase": "23fc6cf0add65eb4e4c6af8df58dd5ab6962fe88",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798065236764,
-    "expiresAt": 1798069418243,
-    "patchId": "a8ce739b021b86f2dfb5015f9ca961de3602c160",
-    "reviewRequest": "review:1954:2:a8ce739b021b86f2dfb5015f9ca961de3602c160:23fc6cf0add65eb4e4c6af8df58dd5ab6962fe88"
-  },
+  "active": null,
   "events": {
-    "github:51452861255:1:completions:message:7f5f0c4ca95603b766ccc5224208eafe4e2c5c44ca9600ed2da98ea72b5eae15": {
-      "digest": "2d1220b1e312a1895294614a409e86257c016a013ef1eb725ae4ce5a6ff5c55c",
-      "issue": 1954
-    },
-    "github:51452861255:1:completions:message:c03ba7d91b2f3974b0fbe0d683f41d71b3705ed0f766e693891215ebad867c79": {
-      "digest": "2744033218e51b63f68caf2239c339cdc91557b840af3e1f20806983dedfa7fe",
-      "issue": 1954
-    },
-    "finish:fefe4803-99ad-40c7-a40e-8d54cae1512a:finish:1:synchronized": {
-      "digest": "adf20cf51f3b7151fe0140783b9fad766850973180f3ed7dfc3597bc168760ce",
-      "issue": 1954
-    },
-    "finish:f9db91ec-5fc3-4961-ac12-65cf519d7bca": {
-      "digest": "64af27e519a2c079f572ebce44cf67acc3e57a8df539618c3ab8d57618bbbf33",
-      "issue": 1954
-    },
-    "finish:53ea1703-8cbe-4b66-bcf6-4b772c6e8743": {
-      "digest": "5f7dfc8a0a50a99516b44631b465df4be44470ca45abc429775d725bd0e424df",
-      "issue": 1954
-    },
-    "finish:ea4de955-1ca9-4e64-9a78-c3a6ce93c32f": {
-      "digest": "26889a9417f6bc368239788da9477a96868211b876e6e7e5e0c860cfe21f076d",
-      "issue": 1954
-    },
-    "dev-build:51452861255:1:webhook": {
-      "digest": "94265cd41675702a725b98417221005a3215d3247c19b5f94eaa1d8bc6796da4",
-      "issue": 1954
-    },
-    "dev-build:51452861255:1:webhook:3f7eda6d-429a-4a06-9c82-7c4c9816cf34:delivered": {
-      "digest": "0662aa610b9bdca20032d085d77b6646413fb2409569882358d4dec2de10360e",
-      "issue": 1954
-    },
-    "finish:5eb13604-d0e6-4e87-ba6f-5b5974847c33": {
-      "digest": "4241988c84d86100ff0301605a79d34da7bf9ead4a6e12ae1b2915e120b85f2d",
-      "issue": 1954
-    },
-    "finish:fefe4803-99ad-40c7-a40e-8d54cae1512a:finish:2:return": {
-      "digest": "c17a9c66735efab5ba8620c0f6450dccce13abcf7c409a9c59374a6252ea0b26",
-      "issue": 1954
-    },
-    "finish:630acc3d-f581-4b11-ae3d-2e7516ed730c:finish:2:synchronized": {
-      "digest": "5232ad8ef28405165fe1f087c342b4500e3b4b5721226f8fa52ddd5f46d128b9",
-      "issue": 1954
-    },
-    "github:51454314724:1:completions:message:fed7886835e0f626cff2324dbcd0da6b2bab2fe8b958817a6e733875f9ccadb6": {
-      "digest": "f8361481ba6a3dd3bb874245c96878c8375942c7cd86e3559f9848fb72b6bc41",
-      "issue": 1954
-    },
-    "github:51454314724:1:completions:message:9e49523f5b9047d783985a212af998c5902b2b1a18ef4804eb11fe75813b0b89": {
-      "digest": "edbdacd8f09863d49290eafb597fe191ec18b00cf073a7cbfa61ce542354be6b",
-      "issue": 1954
-    },
-    "github:51454314724:1:completions:message:1baf03fa828e18158fc2acf855c53381f06772dd9f36d9321268069759176ff0": {
-      "digest": "09440743c592bfadd33233e88c30da9c4fc638f8fb6277315dedf9b0b04ae829",
-      "issue": 1954
-    },
-    "github:51454314724:1:completions:notice:1ecc6f8e7844d23242a806a2c538d6dfd6d6e6f878f95b6a9848d80574a14af9": {
-      "digest": "16074c556214c72b044ca6b6f68f2bc1903823259b551b614dfb86355f588073",
-      "issue": 1954
-    },
-    "github:51454314724:1:completions:message:1ecc6f8e7844d23242a806a2c538d6dfd6d6e6f878f95b6a9848d80574a14af9": {
-      "digest": "3a256eec2673f22ede649fa3ece9601d0e618de44f0925acee71ba51f8fc8b15",
-      "issue": 1954
-    },
-    "finish:66c614b7-876f-465f-8714-a227107819ec": {
-      "digest": "9036fa315e242cc9799d08aaf0d66ceac14d4b7ebf8d2dec0887b80190851823",
-      "issue": 1954
-    },
-    "finish:2f26362a-8d73-40f6-9827-b17f5d1b7558": {
-      "digest": "c3ee0dcc9ec5aae1996ba002d9666a24e24965e4e3760e3ea3ce60cc290ffeab",
-      "issue": 1954
-    },
-    "finish:f38c95fe-4986-4dee-9a56-85092f668c48": {
-      "digest": "2fe753874a201c04fc1521d315ea6463418583feb9f1877033d18543bba0fdc9",
-      "issue": 1954
-    },
-    "finish:f2f6f0c4-7bfe-4c54-80e0-f55f84122ca4": {
-      "digest": "c2014bb4a76d17f58e3cc075e69a03cbf91f007b17b8a6b584bf0ed352b01e3d",
-      "issue": 1954
-    },
-    "finish:630acc3d-f581-4b11-ae3d-2e7516ed730c:finish:3:s6-label": {
-      "digest": "94f0b985f152389cfb589603c4928a5b7b4c5f43380723d4692e2cdac15db873",
-      "issue": 1954
-    },
-    "finish:630acc3d-f581-4b11-ae3d-2e7516ed730c:finish:4:review-requested": {
-      "digest": "9d9ce2281dc45e53b2028f1531752703b5244a165754d613d5abd580f4a4c7dc",
-      "issue": 1954
-    },
-    "github:51455150488:1:tick:0:review-retry": {
-      "digest": "5c103e21480c6fcad7c45c18085dd42c2b8267c30ba2b5ebe08af1565a565089",
-      "issue": 1954
-    },
-    "github:51455150488:1:completions:message:6a2b975a891fc15f62048979bf3e4fb731d51d5cc3f77f8a20f94d2583defd21": {
-      "digest": "1c22d915e5ab39857385bffcc257fc573ddf1034ca7cfe3d87137a6b940a554b",
-      "issue": 1954
-    },
-    "github:51455971023:1:tick:0:review-presentation": {
-      "digest": "c1d487c38404c2d4d137477ae7795935874462400538dd68b808444ae1ac76e0",
-      "issue": 1954
-    },
-    "github:51455971023:1:tick:0:review-complete": {
-      "digest": "cb37dfce9626d741790164032d0fa1a1cb96e444c49e8f161a4ee2adcf39cf1e",
-      "issue": 1954
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3688,115 +3439,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:fefe4803-99ad-40c7-a40e-8d54cae1512a": {
-      "digest": "e72b5a41cfe2db85a3491f9c6a7ec25ac0155749b70b14e4f2e77c70f9599c5c",
-      "issue": 1954,
-      "message": {
-        "kind": "queued",
-        "issue": 1954,
-        "at": 1798064675332,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "2af2f3cbdbacaaec9aaacd63ddf09092bfb83c38",
-        "delivered": true
-      }
-    },
-    "github:51452861255:1:tick:2:admit": {
-      "digest": "458322b72700097dfe053f67e7ae9bea74b0672ba5250a3a838bb89634b5ec9c",
-      "issue": 1954,
-      "message": {
-        "kind": "admitted",
-        "issue": 1954,
-        "at": 1798064768289,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "2af2f3cbdbacaaec9aaacd63ddf09092bfb83c38",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:fefe4803-99ad-40c7-a40e-8d54cae1512a:finish:2:return:return:1954": {
-      "digest": "c17a9c66735efab5ba8620c0f6450dccce13abcf7c409a9c59374a6252ea0b26",
-      "issue": 1954,
-      "message": {
-        "kind": "return",
-        "issue": 1954,
-        "at": 1798065068690,
-        "entry": 1,
-        "notice": {
-          "key": "1:Hosted preparation failed after its one automatic retry; inspect the linked Actions run",
-          "reason": "Hosted preparation failed after its one automatic retry; inspect the linked Actions run",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1798065068690,
-          "entry": 1,
-          "eventId": "finish:fefe4803-99ad-40c7-a40e-8d54cae1512a:finish:2:return:return:1954"
-        },
-        "delivered": true
-      }
-    },
-    "finish:630acc3d-f581-4b11-ae3d-2e7516ed730c": {
-      "digest": "940dda3804f9c1925b32a24630a312147a5d67fd6f5f57a1c18f36f0f33a6c01",
-      "issue": 1954,
-      "message": {
-        "kind": "queued",
-        "issue": 1954,
-        "at": 1798065231608,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "658241f51f334e6e6778980cd482406efb512d33",
-        "delivered": true
-      }
-    },
-    "finish:630acc3d-f581-4b11-ae3d-2e7516ed730c:finish:1:admit": {
-      "digest": "c63d4c4c36c30cffd8eef824987a32bf88b3364c07c601f9b57ff75e7ccb6b91",
-      "issue": 1954,
-      "message": {
-        "kind": "admitted",
-        "issue": 1954,
-        "at": 1798065236764,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "658241f51f334e6e6778980cd482406efb512d33",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:630acc3d-f581-4b11-ae3d-2e7516ed730c:finish:3:s6-complete": {
-      "digest": "609a069c63834a415461f01ecb688cf71577d1efe2b9cf15c8da40b148d48d54",
-      "issue": 1954,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1954,
-        "at": 1798065497387,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "658241f51f334e6e6778980cd482406efb512d33",
-        "phase": "review",
-        "evidence": {
-          "id": "20261223T223533511-f54a57c8",
-          "requestId": "s6:1954:de5cc64daa3c6a4ba3620657a97f65b7",
-          "runId": 51454410255,
-          "materialSha": "658241f51f334e6e6778980cd482406efb512d33",
-          "status": "passed",
-          "finishedAt": "2026-12-23T22:37:47.371Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51454410255",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "### Цель и результат\nВ `houseplan-e2e` появился набор `phone`: 50 проверок пальцем, 27 разных действий, почти все в двух положениях телефона. Список и пробелы — `tests/actions/PHONE.md`. В этом репозитории бета запускает эти файлы, когда меняются их области, stable и ночной прогон — всегда.\n\n### Решение и альтернативы\n- `process-next/catalog/selections.mjs`: три новые строки в `ACTION_FILES`. `phone-editors` подключён и к `decor`, `openings`, `geometry`, `devices`, потому что в нём правки этих объектов пальцем.\n- Лимит шага `actions` в `process-next/lib/e2e.mjs` — 90 минут вместо 75: набор стал длиннее примерно на 11 минут.\n- `docs/TOUCH-SUPPORT.md`: какие правки на касаниях охраняют тесты, и что это не расширяет обещание.\n- Отвергнуто: гонять всю таблицу #1922 пальцем. Это удвоило бы набор ради действий, которые на касаниях не обещаны.\n\n### Риски и места для внимания\n- Файлы `phone-*` должны быть в `main` компаньона до слияния этой ветки: выбор несуществующего файла — ошибка прогона беты.\n- Проверки, которые ловят #1962–#1965, обёрнуты в `known(…)`: прогон зелёный, ошибка видна в отчёте. #1964 проявляется не каждый раз.\n- Кадры не снимаются: видимость, размеры кнопок и отсутствие прокрутки вбок измеряются.\n\n### Проверки и ограничения\n- Локально на сборке `dev` весь набор прошёл дважды, 11 минут. В CI на v2.2.0-beta.7 прошли все телефонные проверки, включая WebKit; набор `actions` занял 56 минут из 90. Единственный отказ того прогона — ошибка в сортировке ожиданий в самих тестах, она исправлена.\n- Нажатие мыши в любом месте проверки роняет её; это проверено отдельно.\n- `node --test process-next/test/e2e.test.mjs` — 27 из 27.\n- Эмуляция не показывает настоящую клавиатуру, вырез экрана и приложение Home Assistant. Клавиатуру заменяет уменьшенное окно.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
