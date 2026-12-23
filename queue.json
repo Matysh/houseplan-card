@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51920,
+  "revision": 51921,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -977,42 +977,6 @@
         "src/houseplan-editor-runtime.ts"
       ],
       "reason": "owner-stopped"
-    },
-    "1498": {
-      "issue": 1498,
-      "branch": "codex/1498-room-label-wait",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "e9c56ea8b48fa203fe536e51a3881d3c2eda04ee",
-      "mergedSha": "4ed2f5c836a2d0f01bcfc81f588819a09eadcdf8",
-      "mergedAt": 1795200883605,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "classificationAt": "cdf6c1f3ba19f706b241a4cead87fbb5f6e2818a",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "4ed2f5c836a2d0f01bcfc81f588819a09eadcdf8"
-      }
     },
     "1499": {
       "issue": 1499,
