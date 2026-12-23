@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52018,
-  "nextTicket": 1186,
+  "revision": 52019,
+  "nextTicket": 1187,
   "nextFence": 1186,
   "tasks": {
     "1210": {
@@ -2482,6 +2482,20 @@
       "devBuild": {
         "status": "pending"
       }
+    },
+    "1934": {
+      "issue": 1934,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1934-led-escape-priority",
+      "materialSha": "4519e25bd794b16cf126ac1755abc9106d8add0e",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1186,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798024255222,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -3429,7 +3443,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1934
+  ],
   "active": null,
   "events": {
     "finish:4e9e1fa9-35d5-48da-b18e-1c3075acc3a0:finish:1:synchronized": {
@@ -3525,6 +3541,19 @@
           "eventId": "finish:4e9e1fa9-35d5-48da-b18e-1c3075acc3a0:finish:2:return:return:1930"
         },
         "delivered": true
+      }
+    },
+    "finish:5b051cbb-dd4c-46c6-87b5-c10288b10a51": {
+      "digest": "80566f8cc162bc888ff80229a340a092906d4655c089fb8fe6ea9e2382a66782",
+      "issue": 1934,
+      "message": {
+        "kind": "queued",
+        "issue": 1934,
+        "at": 1798024255222,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "4519e25bd794b16cf126ac1755abc9106d8add0e"
       }
     }
   },
