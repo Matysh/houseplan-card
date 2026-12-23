@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52801,
-  "nextTicket": 1229,
+  "revision": 52802,
+  "nextTicket": 1230,
   "nextFence": 1229,
   "tasks": {
     "1210": {
@@ -2391,6 +2391,20 @@
         "sourceSha": "5058078c24878bd3fcbb601a7b608eb894160270"
       }
     },
+    "1962": {
+      "issue": 1962,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1962-touch-editor-pinch",
+      "materialSha": "619e46922ed790d78477d380cd823a91a387dc47",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1229,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798061503419,
+      "reviewEntry": 1
+    },
     "1963": {
       "issue": 1963,
       "track": "show",
@@ -3413,7 +3427,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1962
+  ],
   "active": null,
   "events": {
     "github:51440909451:1:completions:message:89eabc99f916c870f1d3570af539e8d74ad0a0e37abb55eb093dbb2572d8165f": {
@@ -3532,6 +3548,19 @@
         "track": "show",
         "layer": "product",
         "materialSha": "8e5d0e669152297efa8a58157f9924e3cd9a5bdd"
+      }
+    },
+    "finish:9834e08f-753d-488e-afb9-97c297be943e": {
+      "digest": "d94a3755e6a97772597b304548080b7ebdab9ea764bcb5bf0a3a8d458e72a594",
+      "issue": 1962,
+      "message": {
+        "kind": "queued",
+        "issue": 1962,
+        "at": 1798061503419,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "619e46922ed790d78477d380cd823a91a387dc47"
       }
     }
   },
