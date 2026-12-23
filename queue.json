@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52280,
+  "revision": 52281,
   "nextTicket": 1200,
   "nextFence": 1200,
   "tasks": {
@@ -1819,7 +1819,7 @@
       "track": "show",
       "layer": "product",
       "branch": "issue/1922-e2e-actions",
-      "materialSha": "bc67e7877f178501d4821a3b6f396b41e8ab6b52",
+      "materialSha": "e308cfdbc6f801ac834f6de27fc5039ae67a1fb2",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1199,
@@ -1827,7 +1827,7 @@
       "status": "S6-in-progress",
       "readyAt": 1798029627897,
       "reviewEntry": 2,
-      "patchId": "7ca9218826ce28ed2a406e4f392132293de5f399",
+      "patchId": "0ea7543d76029da8c73756a224379403644ec89e",
       "changedFiles": [
         "PROCESS.md",
         "docs/CHANGELOG.md",
@@ -1837,6 +1837,7 @@
         "process-next/lib/catalog.mjs",
         "process-next/lib/e2e-actions.mjs",
         "process-next/lib/e2e.mjs",
+        "process-next/lib/release-preparation.mjs",
         "process-next/test/e2e.test.mjs",
         "test/data-hp-contract.test.mjs"
       ],
@@ -3506,11 +3507,12 @@
     "worker": "finish",
     "token": "1199:finish:86516c6a-6c96-4f9c-b623-e1fa032d696a:finish:2:admit",
     "fence": 1199,
-    "materialSha": "bc67e7877f178501d4821a3b6f396b41e8ab6b52",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "e308cfdbc6f801ac834f6de27fc5039ae67a1fb2",
+    "expectedBase": "052a7e90816c2a018d51a1053b12513f8972dbd7",
+    "phase": "testing",
     "admittedAt": 1798031223276,
-    "expiresAt": 1798031523276
+    "expiresAt": 1798031533989,
+    "patchId": "0ea7543d76029da8c73756a224379403644ec89e"
   },
   "events": {
     "finish:f8324e56-e74c-4895-b06f-bf71bfebadfe:finish:1:synchronized": {
@@ -3612,6 +3614,10 @@
     "github:51339587300:1:tick:0:return-label": {
       "digest": "1d1a480256d0fa38d36c59a7dac9e57059012c204aeea51d162af505dca2ef32",
       "issue": 1944
+    },
+    "finish:86516c6a-6c96-4f9c-b623-e1fa032d696a:finish:3:synchronized": {
+      "digest": "217824a665054c45c52f09431386ea3a8a065ce7c9c5906c2d795302ea76c87d",
+      "issue": 1922
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
