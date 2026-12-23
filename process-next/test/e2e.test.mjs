@@ -26,7 +26,7 @@ function fixture(t) {
   return { root, e2eRoot, workRoot, opts };
 }
 
-test('13 accepted cases are selected by file/title; unrelated cross matches never enter', () => {
+test('14 accepted cases are selected by file/title; unrelated cross matches never enter', () => {
   let count = 0;
   for (const suite of ['journeys', 'first-run', 'upgrade']) {
     const expected = cases(suite);
@@ -38,7 +38,7 @@ test('13 accepted cases are selected by file/title; unrelated cross matches neve
     assert.throws(() => chooseE2ETests(expected.slice(1), { suite }), /exactly one/);
     assert.throws(() => verifyE2ESelection([...expected, other], expected), /extra/);
   }
-  assert.equal(count, 13);
+  assert.equal(count, 14);
 });
 
 test('Playwright list retains nested title/project identity and rejects discovery errors', () => {
@@ -201,10 +201,10 @@ test('real Playwright discovery executes exactly selected names with setup depen
   for (const row of selected) put(path.join(e2eRoot, row.file), `import {test} from 'playwright/test';test(${JSON.stringify(row.title)},()=>{});test('extra case must stay out',()=>{});`);
   const result = await runE2E(opts);
   assert.equal(result.status, 'listed');
-  assert.equal(result.tests, 2);
+  assert.equal(result.tests, 3);
   const actual = listedTests(JSON.parse(readFileSync(path.join(result.workspace, 'artifacts/selected.json'), 'utf8')));
   assert.equal(actual.filter(t => t.project === 'setup').length, 2);
-  assert.equal(actual.filter(t => t.project !== 'setup').length, 2);
+  assert.equal(actual.filter(t => t.project !== 'setup').length, 3);
 });
 
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Check every beta with one long Home Assistant E2E journey that builds a home from an empty space and compares the whole stored plan after each step. [#1921](https://github.com/Matysh/houseplan-card/issues/1921)
 - Compare Home Assistant E2E screenshots with explicitly accepted frames after every beta and stable run; keep unreviewed differences in release reports without blocking a release. [#1920](https://github.com/Matysh/houseplan-card/issues/1920)
 - Add 59 static 3D catalog models with line icons in the furniture picker and color previews on the plan. [#1918](https://github.com/Matysh/houseplan-card/issues/1918)
 - Reduce the per-pixel cost of 3D LED lighting by packing the existing shadow samples into a compact texture. [#1917](https://github.com/Matysh/houseplan-card/issues/1917)

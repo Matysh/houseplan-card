@@ -106,6 +106,7 @@ export const BETA_GOLDEN = Object.freeze([...BETA_PANEL_GOLDEN, ...BETA_LOVELACE
 
 export const BETA_E2E = Object.freeze([
   ['first-run', 'tests/first-run/first-space.admin.spec.mjs', 'from the sidebar page to a saved first space without any image'],
+  ['first-run', 'tests/first-run/house-journey.admin.spec.mjs', 'a home is built from an empty space and survives undo, optimize and a reload'],
   ['journeys', 'tests/panel.admin.spec.mjs', 'is listed in the sidebar and shows the plan on the very first open'],
   ['journeys', 'tests/panel.mobile.spec.mjs', 'sidebar page on a phone draws the plan and opens the drawer'],
   ['journeys', 'tests/selective-invalidation.admin.spec.mjs', 'Save remains pending until its real HA ACK, then closes and survives reload'],
