@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52420,
-  "nextTicket": 1207,
+  "revision": 52421,
+  "nextTicket": 1208,
   "nextFence": 1207,
   "tasks": {
     "1210": {
@@ -2415,14 +2415,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1949-camera-fit",
-      "materialSha": "f14c4e626c39a3d1b28dd7f0d6efe930e1d327de",
+      "materialSha": "3309c886a91a2498c4bb13a5ca0e985effbc7aef",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1206,
-      "queued": false,
+      "ticket": 1207,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1798035642854,
-      "reviewEntry": 1,
+      "readyAt": 1798036799416,
+      "reviewEntry": 2,
       "patchId": "a4151bd75e180a5636615335b8810ffbd3e3c96e",
       "changedFiles": [
         "demo/smoke_space_delete_with_devices.mjs",
@@ -2444,20 +2444,6 @@
         "failures": []
       },
       "reviewRound": 1,
-      "reviewRequest": "review:1949:1:a4151bd75e180a5636615335b8810ffbd3e3c96e:ae9225f74b43ebd8f4344b4552d8d347039ed9be",
-      "reviewMaterial": {
-        "materialSha": "f14c4e626c39a3d1b28dd7f0d6efe930e1d327de",
-        "expectedBase": "ae9225f74b43ebd8f4344b4552d8d347039ed9be",
-        "patchId": "a4151bd75e180a5636615335b8810ffbd3e3c96e"
-      },
-      "reviewRetry": {
-        "requestId": "review:1949:1:a4151bd75e180a5636615335b8810ffbd3e3c96e:ae9225f74b43ebd8f4344b4552d8d347039ed9be",
-        "eventId": "github:51356213166:1:tick:0:review-retry",
-        "at": 1798036148362,
-        "runId": null,
-        "runAttempt": null
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1949:1:a4151bd75e180a5636615335b8810ffbd3e3c96e:ae9225f74b43ebd8f4344b4552d8d347039ed9be",
         "at": 1798036544314
@@ -3425,7 +3411,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1949
+  ],
   "active": null,
   "events": {
     "finish:92320101-c875-4e36-8899-63106162402b:finish:2:synchronized": {
@@ -3595,6 +3583,29 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:5a6f3a9d-14b4-406c-9a09-41c588ea1386": {
+      "digest": "0d262b884ad1f14315cfcfd273778a3e1054d3677d75635dee7538786e25a516",
+      "issue": 1949,
+      "message": {
+        "kind": "queued",
+        "issue": 1949,
+        "at": 1798036799416,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "3309c886a91a2498c4bb13a5ca0e985effbc7aef",
+        "evidence": {
+          "id": "20261223T142537828-21f5795e",
+          "name": "Тесты для задачи #1949 (перед ревью)",
+          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T142537828-21f5795e/report.json",
+          "materialSha": "f14c4e626c39a3d1b28dd7f0d6efe930e1d327de",
+          "status": "passed",
+          "finishedAt": "2026-12-23T14:28:28.590Z",
+          "execution": "wsl",
+          "failures": []
+        }
       }
     }
   },
