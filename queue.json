@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52051,
+  "revision": 52052,
   "nextTicket": 1189,
   "nextFence": 1188,
   "tasks": {
@@ -3554,6 +3554,10 @@
       "digest": "1f6a27563d958933cdfe69124b95652b71fa1269e678bf40f2cc727537f4b85c",
       "issue": 1935
     },
+    "github:51319729330:1:completions:message:160e0addecc31233ac51116ca99dbcefd600d4b37051a5d6a777099d8f531e57": {
+      "digest": "cb8cf664793427d2958fbd3b5526faba00558c60c5406395411f2011d7cabb4a",
+      "issue": 1935
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3703,7 +3707,8 @@
         "reviewChanges": "Локально, штатный Chromium: `node demo/smoke_scene_heights.mjs` и `node demo/smoke_selective_invalidation.mjs` — оба exit 0. В diff только нажатия явной команды Save. Сохранены проверки истории, отката, кэшей и старого значения; код продукта и эталоны не менялись.",
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
-        "transitionConfirmed": true
+        "transitionConfirmed": true,
+        "delivered": true
       }
     }
   },
