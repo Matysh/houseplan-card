@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52257,
+  "revision": 52258,
   "nextTicket": 1200,
   "nextFence": 1198,
   "tasks": {
@@ -3630,6 +3630,10 @@
       "digest": "3773a58a3ca3276d761ade19d3916ade445438ef8ecff00c175554342f41431b",
       "issue": 1943
     },
+    "github:51337051140:1:completions:message:d1a02473a3f227eabbdc782b09796bb5570853e89a5e05abe92e22ffc9c7510f": {
+      "digest": "23b3483c48cfcbcd0f45b746e06f25d702c7c462d1765df8b64c9b22c38215ca",
+      "issue": 1943
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3813,7 +3817,8 @@
         "reviewChanges": "Числовая фикстура измерена на отдельно собранном прототипе #1924 из `5238c3efb00bafd576b0c18b059c112b0fb87829`, на точной базе `052765167bcdf29fcc97d3c303e12a779da66ff8` с заявленным SHA-256 патча `939b3ce74838951b1d8b59b1458a90d6a37d803f84a39b7ae23ec0f988f12701`. Все 18 пар совпали с бетой по измеряемым геометрии и оформлению; документ происхождения зафиксирован рядом с числовыми данными. `node demo/smoke_ui_polish_963_reference.mjs` локально — OK. Отдельный PNG-набор stable не утверждается этой задачей.",
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
-        "transitionConfirmed": true
+        "transitionConfirmed": true,
+        "delivered": true
       }
     }
   },
