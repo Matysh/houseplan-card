@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52901,
-  "nextTicket": 1235,
+  "revision": 52902,
+  "nextTicket": 1236,
   "nextFence": 1235,
   "tasks": {
     "1210": {
@@ -2065,11 +2065,11 @@
       "materialSha": "658241f51f334e6e6778980cd482406efb512d33",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1234,
-      "queued": false,
+      "ticket": 1235,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1798064675332,
-      "reviewEntry": 1,
+      "readyAt": 1798065231608,
+      "reviewEntry": 2,
       "patchId": "a8ce739b021b86f2dfb5015f9ca961de3602c160",
       "changedFiles": [
         "PROCESS.md",
@@ -2080,7 +2080,6 @@
         "process-next/lib/e2e.mjs",
         "process-next/test/e2e.test.mjs"
       ],
-      "reason": "Hosted preparation failed after its one automatic retry; inspect the linked Actions run",
       "notice": {
         "key": "1:Hosted preparation failed after its one automatic retry; inspect the linked Actions run",
         "reason": "Hosted preparation failed after its one automatic retry; inspect the linked Actions run",
@@ -3407,7 +3406,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1954
+  ],
   "active": null,
   "events": {
     "github:51452861255:1:completions:message:7f5f0c4ca95603b766ccc5224208eafe4e2c5c44ca9600ed2da98ea72b5eae15": {
@@ -3537,6 +3538,19 @@
           "entry": 1,
           "eventId": "finish:fefe4803-99ad-40c7-a40e-8d54cae1512a:finish:2:return:return:1954"
         }
+      }
+    },
+    "finish:630acc3d-f581-4b11-ae3d-2e7516ed730c": {
+      "digest": "940dda3804f9c1925b32a24630a312147a5d67fd6f5f57a1c18f36f0f33a6c01",
+      "issue": 1954,
+      "message": {
+        "kind": "queued",
+        "issue": 1954,
+        "at": 1798065231608,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "658241f51f334e6e6778980cd482406efb512d33"
       }
     }
   },
