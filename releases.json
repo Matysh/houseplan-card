@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2895,
+  "revision": 2896,
   "active": "beta220b8-20261224",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -856102,9 +856102,361 @@
       "branch": "release/2.2.0-beta.8",
       "sourceSha": "23fc6cf0add65eb4e4c6af8df58dd5ab6962fe88",
       "sha": "8e7c406fcee40ac4c0c8a76ad07fde3489911003",
-      "runner": null,
+      "runner": {
+        "id": "20261223T222824320-b90a4531",
+        "sha": "8e7c406fcee40ac4c0c8a76ad07fde3489911003",
+        "event": "beta",
+        "status": "passed",
+        "path": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T222824320-b90a4531/report.json",
+        "digest": "5ee2de9d8c20a438813be781046cbd3101c25e5cf761911eccb868e7a66559db",
+        "finishedAt": "2026-12-23T23:12:34.535Z",
+        "materialClean": true,
+        "ready": true,
+        "required": 34,
+        "failed": [],
+        "reused": 3,
+        "checks": [
+          {
+            "id": "product-build",
+            "name": "Сборка и типы продукта",
+            "status": "passed",
+            "diagnostic": false
+          },
+          {
+            "id": "test-build",
+            "name": "Подготовка модулей для тестов",
+            "status": "passed",
+            "diagnostic": false
+          },
+          {
+            "id": "demo-assets",
+            "name": "Подготовка карточки для браузера",
+            "status": "passed",
+            "diagnostic": false
+          },
+          {
+            "id": "product-node:devices",
+            "name": "Поведение: Устройства и действия",
+            "status": "passed",
+            "diagnostic": false,
+            "counts": {
+              "tests": 1100,
+              "passed": 1100,
+              "failed": 0,
+              "skipped": 0,
+              "cancelled": 0,
+              "todo": 0
+            }
+          },
+          {
+            "id": "product-node:geometry",
+            "name": "Поведение: Геометрия и стены",
+            "status": "passed",
+            "diagnostic": false,
+            "counts": {
+              "tests": 1423,
+              "passed": 1422,
+              "failed": 0,
+              "skipped": 1,
+              "cancelled": 0,
+              "todo": 0
+            }
+          },
+          {
+            "id": "product-node:view",
+            "name": "Поведение: Отрисовка View",
+            "status": "passed",
+            "diagnostic": false,
+            "counts": {
+              "tests": 464,
+              "passed": 464,
+              "failed": 0,
+              "skipped": 0,
+              "cancelled": 0,
+              "todo": 0
+            }
+          },
+          {
+            "id": "product-node:new-product",
+            "name": "Поведение: Новые продуктовые проверки",
+            "status": "passed",
+            "diagnostic": false,
+            "counts": {
+              "tests": 1243,
+              "passed": 1243,
+              "failed": 0,
+              "skipped": 0,
+              "cancelled": 0,
+              "todo": 0
+            }
+          },
+          {
+            "id": "product-node:data",
+            "name": "Поведение: Данные и сохранение",
+            "status": "passed",
+            "diagnostic": false,
+            "counts": {
+              "tests": 387,
+              "passed": 387,
+              "failed": 0,
+              "skipped": 0,
+              "cancelled": 0,
+              "todo": 0
+            }
+          },
+          {
+            "id": "product-node:core",
+            "name": "Поведение: Общие функции",
+            "status": "passed",
+            "diagnostic": false,
+            "counts": {
+              "tests": 249,
+              "passed": 249,
+              "failed": 0,
+              "skipped": 0,
+              "cancelled": 0,
+              "todo": 0
+            }
+          },
+          {
+            "id": "product-node:editor",
+            "name": "Поведение: Редактор и история",
+            "status": "passed",
+            "diagnostic": false,
+            "counts": {
+              "tests": 421,
+              "passed": 421,
+              "failed": 0,
+              "skipped": 0,
+              "cancelled": 0,
+              "todo": 0
+            }
+          },
+          {
+            "id": "product-node:ui",
+            "name": "Поведение: Интерфейс и ввод",
+            "status": "passed",
+            "diagnostic": false,
+            "counts": {
+              "tests": 163,
+              "passed": 163,
+              "failed": 0,
+              "skipped": 0,
+              "cancelled": 0,
+              "todo": 0
+            }
+          },
+          {
+            "id": "product-node:lighting",
+            "name": "Поведение: Свет и солнце",
+            "status": "passed",
+            "diagnostic": false,
+            "counts": {
+              "tests": 219,
+              "passed": 219,
+              "failed": 0,
+              "skipped": 0,
+              "cancelled": 0,
+              "todo": 0
+            }
+          },
+          {
+            "id": "product-node:text",
+            "name": "Поведение: Текст и локализация",
+            "status": "passed",
+            "diagnostic": false,
+            "counts": {
+              "tests": 44,
+              "passed": 44,
+              "failed": 0,
+              "skipped": 0,
+              "cancelled": 0,
+              "todo": 0
+            }
+          },
+          {
+            "id": "product-node:export",
+            "name": "Поведение: Экспорт и PDF",
+            "status": "reused",
+            "diagnostic": false,
+            "counts": {
+              "tests": 75,
+              "passed": 75,
+              "failed": 0,
+              "skipped": 0,
+              "cancelled": 0,
+              "todo": 0
+            },
+            "sourceRun": "20261223T165001592-41739319"
+          },
+          {
+            "id": "product-backend",
+            "name": "Backend и сбор покрытия",
+            "status": "reused",
+            "diagnostic": false,
+            "counts": {
+              "tests": 4128,
+              "passed": 4127,
+              "failed": 0,
+              "skipped": 1
+            },
+            "sourceRun": "20261223T165001592-41739319"
+          },
+          {
+            "id": "release-package",
+            "name": "Подготовка проверяемого ZIP и кандидата",
+            "status": "passed",
+            "diagnostic": false
+          },
+          {
+            "id": "release-measurements",
+            "name": "Размеры пакета и парный замер времени относительно последнего stable",
+            "status": "passed",
+            "diagnostic": true
+          },
+          {
+            "id": "smoke:smoke_readonly_cold_start",
+            "name": "Браузер: Сохранённый план при первом открытии без прав редактирования",
+            "status": "passed",
+            "diagnostic": false
+          },
+          {
+            "id": "smoke:smoke_cold_view_toggle",
+            "name": "Браузер: Команда устройству сразу после холодного открытия View",
+            "status": "passed",
+            "diagnostic": false
+          },
+          {
+            "id": "smoke:smoke_view_edit_permissions",
+            "name": "Браузер: Поздний ответ и смена прав пользователя",
+            "status": "passed",
+            "diagnostic": false
+          },
+          {
+            "id": "smoke:smoke_toggle_confirmation",
+            "name": "Браузер: Подтверждение команды устройству",
+            "status": "passed",
+            "diagnostic": false
+          },
+          {
+            "id": "smoke:smoke_editor_gestures",
+            "name": "Браузер: Жесты редактора без случайного клика или команды",
+            "status": "reused",
+            "diagnostic": false,
+            "sourceRun": "20261223T221807337-d390b2f3"
+          },
+          {
+            "id": "smoke:smoke_canvas_surface_gestures",
+            "name": "Браузер: Жесты на поверхности плана",
+            "status": "passed",
+            "diagnostic": false
+          },
+          {
+            "id": "smoke:smoke_editor_draft_exit",
+            "name": "Браузер: Выход из редактора и несохранённые изменения",
+            "status": "passed",
+            "diagnostic": false
+          },
+          {
+            "id": "smoke:smoke_geometry_history_refusal",
+            "name": "Браузер: Отказ операции и целостность истории геометрии",
+            "status": "passed",
+            "diagnostic": false
+          },
+          {
+            "id": "smoke:smoke_decor_creation_selection",
+            "name": "Браузер: Создание декора и выбор созданного объекта",
+            "status": "passed",
+            "diagnostic": false
+          },
+          {
+            "id": "smoke:smoke_space_switch_transitions",
+            "name": "Браузер: Переключение между этажами",
+            "status": "passed",
+            "diagnostic": false
+          },
+          {
+            "id": "smoke:smoke_live_text",
+            "name": "Браузер: Обновление живого текста",
+            "status": "passed",
+            "diagnostic": false
+          },
+          {
+            "id": "smoke:smoke_isometric_live_touch",
+            "name": "Браузер: Живое состояние и касания в изометрии",
+            "status": "passed",
+            "diagnostic": false
+          },
+          {
+            "id": "smoke:smoke_view_recovery",
+            "name": "Браузер: Восстановление View после задержки или сбоя",
+            "status": "passed",
+            "diagnostic": false
+          },
+          {
+            "id": "golden-beta",
+            "name": "78 визуальных кадров: панель 64, Lovelace 13, Static 1",
+            "status": "passed",
+            "diagnostic": false,
+            "counts": {
+              "tests": 78,
+              "passed": 78,
+              "failed": 0,
+              "skipped": 0
+            }
+          },
+          {
+            "id": "e2e-beta-journeys",
+            "name": "HA E2E beta: journeys",
+            "status": "passed",
+            "diagnostic": false,
+            "counts": {
+              "tests": 10,
+              "passed": 10,
+              "failed": 0,
+              "skipped": 0
+            }
+          },
+          {
+            "id": "e2e-beta-first-run",
+            "name": "HA E2E beta: first-run",
+            "status": "passed",
+            "diagnostic": false,
+            "counts": {
+              "tests": 3,
+              "passed": 3,
+              "failed": 0,
+              "skipped": 0
+            }
+          },
+          {
+            "id": "e2e-beta-upgrade",
+            "name": "HA E2E beta: upgrade",
+            "status": "passed",
+            "diagnostic": false,
+            "counts": {
+              "tests": 1,
+              "passed": 1,
+              "failed": 0,
+              "skipped": 0
+            }
+          },
+          {
+            "id": "e2e-beta-actions",
+            "name": "HA E2E beta: actions (walls, openings, stairs, decor, devices, view-3d, camera-view, camera-editors, camera-3d)",
+            "status": "passed",
+            "diagnostic": false,
+            "counts": {
+              "tests": 168,
+              "passed": 168,
+              "failed": 0,
+              "skipped": 0
+            }
+          }
+        ]
+      },
       "running": null,
-      "status": "prepared",
+      "status": "results",
       "membership": {
         "schema": 1,
         "tag": null,
@@ -857153,6 +857505,247 @@
         "selectionDigest": "52dc18fe1cf24eef3eec42af1006c2a33b10132cb7469057077c4c832042ea16",
         "status": "accepted",
         "inventoryComplete": true
+      },
+      "evidence": {
+        "schema": 1,
+        "version": "2.2.0-beta.8",
+        "status": "complete",
+        "counts": {
+          "same": 103,
+          "changed": 24,
+          "size": 0,
+          "new": 1,
+          "missing": 0,
+          "view-only": 24,
+          "excluded": 1
+        },
+        "incomplete": [],
+        "unresolved": [
+          {
+            "frame": "actions/walls/room-merge-with-an-opening.png",
+            "status": "new",
+            "sha256": "0fbf49487b600731913b041d57288be59f0542913116d89e29c6c88ecfd0615e",
+            "since": "2.2.0-beta.7",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          },
+          {
+            "frame": "actions/walls/room-undo-and-redo.png",
+            "status": "changed",
+            "sha256": "0fbf49487b600731913b041d57288be59f0542913116d89e29c6c88ecfd0615e",
+            "ratio": 0.0008041925752631903,
+            "since": "2.2.0-beta.7",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          },
+          {
+            "frame": "admin/editor-devices/beta5-device-delete-history.png",
+            "status": "changed",
+            "sha256": "681b2b88471922af379502a160f856879476f93d82468d8754b336f4434c9a74",
+            "ratio": 0.0005540848365449732,
+            "since": "2.2.0-beta.6",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          },
+          {
+            "frame": "admin/editor-devices/device-after-reload.png",
+            "status": "changed",
+            "sha256": "7ac46c593f442bd88c91f504f94eff42089d8719570e558648c63f5c43a7d617",
+            "ratio": 0.00041284530769443906,
+            "since": "2.2.0-beta.6",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          },
+          {
+            "frame": "admin/editor-devices/device-before.png",
+            "status": "changed",
+            "sha256": "2045bf5fd13c6ffde4fd5a40764edb81d589a9164543e001fccdf7d0512484bc",
+            "ratio": 0.0006310410638428862,
+            "since": "2.2.0-beta.6",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          },
+          {
+            "frame": "admin/editor-devices/device-copied.png",
+            "status": "changed",
+            "sha256": "e35936d0c5a85a4e65ddbb33986aaa28c96f3154157ed77ead713c42d8b470cc",
+            "ratio": 0.0005627424121159884,
+            "since": "2.2.0-beta.6",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          },
+          {
+            "frame": "admin/editor-devices/device-moved.png",
+            "status": "changed",
+            "sha256": "f3292ad137f6fe211f22ffb2d8d0a961ad0fb348b6b12a0ca7b4233747809ea8",
+            "ratio": 0.0005935249030351536,
+            "since": "2.2.0-beta.6",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          },
+          {
+            "frame": "admin/editor-devices/device-settings.png",
+            "status": "changed",
+            "sha256": "9306d908f70f473efd57ac73f83c31d5c45bdaf4bd01736da548f22d80627b24",
+            "ratio": 0.00001,
+            "since": "2.2.0-beta.6",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          },
+          {
+            "frame": "admin/selective-invalidation/copy-after-refused-save.png",
+            "status": "changed",
+            "sha256": "71031d07c49762ac7245edb8651426ea0c2da62c9d03ac80b6b60a5d16ec8a97",
+            "ratio": 0.00008272794434525642,
+            "since": "2.2.0-beta.6",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          },
+          {
+            "frame": "admin/selective-invalidation/copy-move-delete-history-replayed.png",
+            "status": "changed",
+            "sha256": "9b87117b37286365a9d300c5bb72bfa3152bf491c13c6892447f683693cbbac9",
+            "ratio": 0.00007888013298036078,
+            "since": "2.2.0-beta.6",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          },
+          {
+            "frame": "admin/selective-invalidation/history-final-reloaded.png",
+            "status": "changed",
+            "sha256": "22857b92e13b1ba73cb254f44fb6f15812818512d555b94104f0ebd98f444333",
+            "ratio": 0.0000561081710121637,
+            "since": "2.2.0-beta.6",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          },
+          {
+            "frame": "admin/selective-invalidation/save-real-ack-held.png",
+            "status": "changed",
+            "sha256": "022137877d6ddbf5375ad80a3a9623f31c545fa4c2994d24dae7136ad1d68646",
+            "ratio": 0.0000054253472222222224,
+            "since": "2.2.0-beta.6",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          },
+          {
+            "frame": "admin/selective-invalidation/save-real-ack-reloaded.png",
+            "status": "changed",
+            "sha256": "c8904cfe40e1df79c5bf828768c219d60e9726f561e1cfe8e8fb424be1f43625",
+            "ratio": 0.0000054253472222222224,
+            "since": "2.2.0-beta.6",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          },
+          {
+            "frame": "admin/selective-invalidation/save-real-refusal.png",
+            "status": "changed",
+            "sha256": "91100a6218b8d76e5a27887fcb63edbe48d834cab6237997c8aa63ddeb9f7f34",
+            "ratio": 0.000002777777777777778,
+            "since": "2.2.0-beta.6",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          },
+          {
+            "frame": "admin/transfer-import/import-refused-truncated-zip.png",
+            "status": "changed",
+            "sha256": "28afbb38be805ecd46324043a53738dfe00d9155b358a52fc3de970d2e5b38ae",
+            "ratio": 0.0000054253472222222224,
+            "since": "2.2.0-beta.7",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          },
+          {
+            "frame": "admin/zz-restart/after-restart.png",
+            "status": "changed",
+            "sha256": "33131c5599d707c4640e584bc936b2869537151c5d6a3a607ed570ddc1810fda",
+            "ratio": 0.000048828125,
+            "since": "2.2.0-beta.6",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          },
+          {
+            "frame": "first-run-admin/first-space/beta5-native-diagonal-saved.png",
+            "status": "changed",
+            "sha256": "9c7b9b0d8ce3602874a849e37d280619c8d61422a46e70aa5bfb848b5f10a030",
+            "ratio": 0.000005,
+            "since": "2.2.0-beta.6",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          },
+          {
+            "frame": "first-run-admin/first-space/empty-admin.png",
+            "status": "changed",
+            "sha256": "2e3519d4a3b763235b9713b4fa1a416c2febac89c57cb82a53732063e8c1cf86",
+            "ratio": 0.0000054253472222222224,
+            "since": "2.2.0-beta.6",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          },
+          {
+            "frame": "first-run-admin/first-space/exact-first-space-moved.png",
+            "status": "changed",
+            "sha256": "36e7dd13f6684798dd73f2e2bb9485aa7f284bb622ba13cbb98b8b8ad124a3d4",
+            "ratio": 0.00001193576388888889,
+            "since": "2.2.0-beta.6",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          },
+          {
+            "frame": "first-run-admin/first-space/exact-first-space-reloaded.png",
+            "status": "changed",
+            "sha256": "da5c3514160158e6b09e4b95e33f31da493466d7376f883f21741402029f5abc",
+            "ratio": 0.00001193576388888889,
+            "since": "2.2.0-beta.6",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          },
+          {
+            "frame": "first-run-admin/first-space/first-space-created.png",
+            "status": "changed",
+            "sha256": "867951679278ac44cbee4fe956c59e86ea0a8ea13e12a09618661706cfba919f",
+            "ratio": 0.00009765625,
+            "since": "2.2.0-beta.6",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          },
+          {
+            "frame": "first-run-admin/first-space/first-space-dialog.png",
+            "status": "changed",
+            "sha256": "0add5a47896a2b9af47d0a144fc8ba5f8f1534f6cdcb24c859ce13e52b03afc8",
+            "ratio": 0.0000054253472222222224,
+            "since": "2.2.0-beta.6",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          },
+          {
+            "frame": "first-run-admin/house-journey/05-thickness.png",
+            "status": "changed",
+            "sha256": "4a3042cb35b62aff8f16ddd06ce90ff787382552f8f506f17ec19f510fe9cfd2",
+            "ratio": 0.0008426706889121467,
+            "since": "2.2.0-beta.7",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          },
+          {
+            "frame": "upgrade/upgrade/after-reload-new-bundle.png",
+            "status": "changed",
+            "sha256": "0c3914997ebf755844bd3f0292e45b9aa6373f76be853ea2ee50f44eec521edb",
+            "ratio": 0.00001193576388888889,
+            "since": "2.2.0-beta.6",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          },
+          {
+            "frame": "upgrade/upgrade/before-update.png",
+            "status": "changed",
+            "sha256": "06a300af90d3819b1177d621543eb8bfb3ba7a9cdc6c14ba2048f8871ad4856a",
+            "ratio": 0.00001193576388888889,
+            "since": "2.2.0-beta.6",
+            "seen": "2.2.0-beta.8",
+            "checked": true
+          }
+        ]
       }
     }
   },
@@ -865319,7 +865912,8 @@
     "beta220b8-20261224:create": "2d3f4666e124bd9df86b3d8eb6f430492c5ade996c1e11a01292344319a7c9d9",
     "beta220b8-20261224:freeze": "dfbf9b4825044a672032b487ba21481ec1a4063d706e889b94802490a4634a46",
     "ship-review:prepare:2b0e4d33-1f2a-4580-9fd5-957a6eadb23d": "83c5bd6f12041db837a804c9d39378356a7faffcdb77c02021ad9fb829d49e8f",
-    "ship-review:result:ae41e004-f161-4197-9a1c-5e0b2f5e51c3": "25c95b69b1c2eb57e59d163be1b4a25c925612d4f10b5aec730c18a1a548af38"
+    "ship-review:result:ae41e004-f161-4197-9a1c-5e0b2f5e51c3": "25c95b69b1c2eb57e59d163be1b4a25c925612d4f10b5aec730c18a1a548af38",
+    "beta220b8-20261224:publish:runner-report": "005f52e31f2ddbdaaccb1dca528c2d1856c2e1d725484e7fbfed4d9ae976dcac"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
