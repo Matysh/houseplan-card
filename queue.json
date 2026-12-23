@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52311,
+  "revision": 52312,
   "nextTicket": 1201,
   "nextFence": 1201,
   "tasks": {
@@ -363,44 +363,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "e760f083ca7cc01b9bf56a1ae79b4cd2597c01b9"
-      }
-    },
-    "1876": {
-      "issue": 1876,
-      "branch": "codex/1876-warm-snap-step-header",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c",
-      "mergedSha": "f8441fb5bc898bb1c76c2039fb07fdcf9b789908",
-      "mergedAt": 1797777056807,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1876:1:6e45d59fdcf9e23417cc8950b47ee987c4f84bda:4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c",
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": null,
-          "cycleMilestone": 24
-        },
-        "commentCurrent": true,
-        "commentDigest": "d1c65df9ac3a3cbebb03",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "f8441fb5bc898bb1c76c2039fb07fdcf9b789908"
       }
     },
     "1877": {
@@ -1844,7 +1806,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "e308cfdbc6f801ac834f6de27fc5039ae67a1fb2"
       }
     },
     "1924": {
@@ -3719,6 +3682,18 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "dev-build:51341764640:1:1922": {
+      "digest": "dbf2ba5afc80e8b969e767764d0699ccf29030a176ebf5b604b9bef761404ec7",
+      "issue": 1922,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1922,
+        "at": 1798032142175,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "e308cfdbc6f801ac834f6de27fc5039ae67a1fb2"
       }
     }
   },
