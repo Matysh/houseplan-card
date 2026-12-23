@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51907,
+  "revision": 51908,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -903,42 +903,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "39fb169dd97c34ecb4e56c885e67d54e7f5b94c0"
-      }
-    },
-    "1439": {
-      "issue": 1439,
-      "branch": "codex/1439-plan-picker-input",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "6a89dbe2673f6ae9a59b39c9ac8a93ae88673172",
-      "mergedSha": "5bd501fa75658b97b4d18608dec89984cfba21a6",
-      "mergedAt": 1794687080448,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "classificationAt": "e43ea10f9ec782040db4cedc9b74dbb5b0063590",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "5bd501fa75658b97b4d18608dec89984cfba21a6"
       }
     },
     "1440": {
