@@ -2538,6 +2538,7 @@ public _clearGeometryGesture(preserveWallChainRedo = false): void {
   }
 
 public _stagePointerCancel(ev: PointerEvent): void {
+    this.decorEmptyRelease(ev, false);
     this.decorLine.cancel(ev);
     this.host._kioskHold.cancel();
     if (this.host._swipeStart?.id === ev.pointerId) this.host._swipeStart = null;
@@ -4549,7 +4550,20 @@ public _cancelDecorGesture(): void {
     this.host.requestUpdate();
   }
 
+/** The pointer that went down on empty space under Select, until it is lifted. */
+private _decorEmptyPress: number | null = null;
+
+/** Empty space clears the selection when the press stayed a tap (#1955). */
+public decorEmptyRelease(ev: PointerEvent, tap: boolean): void {
+    if (this._decorEmptyPress !== ev.pointerId) return;
+    this._decorEmptyPress = null;
+    if (!tap || this.host._mode !== 'decor' || this.host._decorTool !== 'select') return;
+    this.properties.clear();
+    this.host._decorSel = null;
+  }
+
 public _decorPointerDown(ev: PointerEvent): boolean {
+    this._decorEmptyPress = null;
     const t = this.host._decorTool;
     // #369(е): only the primary mouse button places objects — a right/middle
     // click with an armed tool must not stamp furniture or start a shape.
@@ -4638,9 +4652,10 @@ public _decorPointerDown(ev: PointerEvent): boolean {
     // command: a miss must be a true no-op. With SVG text its painted glyphs
     // do not cover the whole logical label box, so clearing here made a click
     // between letters appear to erase only the selection outline.
-    if (t === 'select') {
-      this.properties.clear(); this.host._decorSel = null;
-    }
+    // The press may still become a pan or a pinch, so the release decides
+    // (decorEmptyRelease): looking at another part of the plan is not a change
+    // of selection, exactly as in the Plan and Devices editors (#1955).
+    this._decorEmptyPress = t === 'select' ? ev.pointerId : null;
     // …and under its own tool the picture is grabbable by its body
     // (docs/DECOR-EDITOR.md §3.2). Only INSIDE the image rect: press beside the
     // picture and the plane still pans with one finger.

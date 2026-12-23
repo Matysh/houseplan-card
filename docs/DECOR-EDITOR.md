@@ -33,6 +33,8 @@ selection and move; the existing wide Properties panel supplies group fields.
 At N>1, geometry, type-specific and individual action fields stay disabled with
 a reason. Arrow keys do not move a hidden singleton. Right/double click explicitly
 returns to the existing singleton flow. Empty click or idle Escape clears the set.
+The release decides: a press on empty space that became a pan or a pinch keeps
+one selected object, or the set, and its Properties (#1955).
 
 One immutable begin snapshot and one leader snap produce a literal dx/dy for
 all IDs, excluding every selected member from snap targets. A nonfinite result

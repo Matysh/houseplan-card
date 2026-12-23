@@ -10681,6 +10681,7 @@ export class HouseplanCard extends LitElement {
       ev, this._roomPointer, this._space, this._doubleFitEnabled, blockedRoomTap,
     );
     if (this._roomPointer?.pointerId === ev.pointerId) this._roomPointer = null;
+    this._editorRuntime?.decorEmptyRelease(ev, !blockedRoomTap);
     if (this._kiosk) {
       this._kioskHold.cancel();
       const ss = this._swipeStart;

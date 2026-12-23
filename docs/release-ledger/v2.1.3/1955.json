@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1955,
+  "baseStable": "v2.1.3",
+  "category": "stable-fix",
+  "rationale": "v2.1.3 clears the background selection on the same press, before it is known whether the press is a tap or a pan."
+}
