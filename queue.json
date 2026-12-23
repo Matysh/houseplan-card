@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52258,
+  "revision": 52259,
   "nextTicket": 1200,
   "nextFence": 1198,
   "tasks": {
@@ -295,39 +295,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "67fb80f799293e54c7e3ff30f47e1bc516f9c477"
-      }
-    },
-    "1872": {
-      "issue": 1872,
-      "branch": "codex/1872-current-archive-fixtures",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "7b73644eb28a6eafee118100d61980ee6a53786b",
-      "mergedSha": "9f0d3071b1334710b79cf92c1be3b25dea5b717c",
-      "mergedAt": 1797775014604,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "9f0d3071b1334710b79cf92c1be3b25dea5b717c"
       }
     },
     "1873": {
@@ -2501,7 +2468,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "e112e0fc91f0f4b8ad09585d2c90bb318c6e365e"
       }
     },
     "1943": {
@@ -3819,6 +3787,18 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "dev-build:51336512635:1:1941": {
+      "digest": "bbe9583989effb7f5ea004f599f7ce422215e3b24ed12750483c26bef981b657",
+      "issue": 1941,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1941,
+        "at": 1798030543725,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "e112e0fc91f0f4b8ad09585d2c90bb318c6e365e"
       }
     }
   },
