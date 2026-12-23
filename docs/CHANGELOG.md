@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## v2.2.0 — 2026-12-24
+
+- Migrate existing plans to a shared physical scale, independently of grid snapping, and calibrate a backdrop from a known distance. [#1842](https://github.com/Matysh/houseplan-card/issues/1842), [#1844](https://github.com/Matysh/houseplan-card/issues/1844), [#1845](https://github.com/Matysh/houseplan-card/issues/1845)
+- Update the editor toolbars and properties, support selection of overlapping objects, and refine camera and touch behavior. [#1893](https://github.com/Matysh/houseplan-card/issues/1893), [#1924](https://github.com/Matysh/houseplan-card/issues/1924), [#1962](https://github.com/Matysh/houseplan-card/issues/1962), [#1963](https://github.com/Matysh/houseplan-card/issues/1963), [#1964](https://github.com/Matysh/houseplan-card/issues/1964)
+- Add 59 catalog models and support sloped LED strips with a height at each node and matching 3D lighting. [#1918](https://github.com/Matysh/houseplan-card/issues/1918), [#1838](https://github.com/Matysh/houseplan-card/issues/1838)
+- The beta entries below preserve the complete technical history of this release cycle.
+
 ## v2.2.0-beta.8 — 2026-12-24
 
 - Keep devices and openings aligned with the plan when opening Houseplan on an iPhone in landscape. [#1964](https://github.com/Matysh/houseplan-card/issues/1964)

@@ -10,6 +10,18 @@ English. It does not rewrite the published release.
 Each entry's final link opens the milestone page by number with closed issues
 (`…/milestone/N?closed=1`), so it does not depend on the milestone title.
 
+<!-- release: v2.2.0 -->
+<!-- base: v2.1.3 -->
+## Houseplan 2.2.0 release
+
+📐 **Make an accurate plan more easily.** Set the scale of a background drawing by entering the known distance between two points. Choose the snapping step separately and change it as you work without changing the plan's dimensions. Existing plans retain their real-world dimensions when you upgrade. [#1842](https://github.com/Matysh/houseplan-card/issues/1842), [#1844](https://github.com/Matysh/houseplan-card/issues/1844), [#1845](https://github.com/Matysh/houseplan-card/issues/1845)
+
+🛠️ **Updated editors and Properties.** Pick the object you want from a list when shapes overlap. Edit dimensions and other properties in the sidebar on a wide screen or in a compact panel on a phone. [#1893](https://github.com/Matysh/houseplan-card/issues/1893), [#1924](https://github.com/Matysh/houseplan-card/issues/1924)
+
+🛋️ **More objects for your 3D plan.** The catalog adds 59 models with color previews on the plan. Set the height of each point along an LED strip so the light follows the strip's shape in 3D, even on a slope. [#1918](https://github.com/Matysh/houseplan-card/issues/1918), [#1838](https://github.com/Matysh/houseplan-card/issues/1838)
+
+[Full list of changes](https://github.com/Matysh/houseplan-card/milestone/24?closed=1)
+
 <!-- release: v2.1.3 -->
 <!-- base: v2.1.2 -->
 ## Houseplan 2.1.3 release
