@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52816,
-  "nextTicket": 1231,
+  "revision": 52817,
+  "nextTicket": 1232,
   "nextFence": 1230,
   "tasks": {
     "1210": {
@@ -2396,14 +2396,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1962-touch-editor-pinch",
-      "materialSha": "619e46922ed790d78477d380cd823a91a387dc47",
+      "materialSha": "28b0f310fda3c75dfbdf1412a07b7c736680daf4",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1229,
-      "queued": false,
+      "ticket": 1231,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1798061503419,
-      "reviewEntry": 1,
+      "readyAt": 1798061803693,
+      "reviewEntry": 2,
       "patchId": "782d46eeff3f0160050a205996dd9f9bd43a13a8",
       "changedFiles": [
         "docs/CHANGELOG.md",
@@ -2416,7 +2416,6 @@
         "src/led-strip-editor.ts",
         "src/roof-windows.ts"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -3450,7 +3449,8 @@
     }
   },
   "waiting": [
-    1963
+    1963,
+    1962
   ],
   "active": null,
   "events": {
@@ -3670,6 +3670,19 @@
           "detail": "Браузер: room gear drag: failed",
           "eventId": "finish:9834e08f-753d-488e-afb9-97c297be943e:finish:3:return:return:1962"
         }
+      }
+    },
+    "finish:4369af34-d300-4a56-9df7-2f1b0e9c4bc2": {
+      "digest": "07cd4b713121c2e94c38a37c6899f2c673f402770ac3ee9ac2334735e8c4b4c4",
+      "issue": 1962,
+      "message": {
+        "kind": "queued",
+        "issue": 1962,
+        "at": 1798061803693,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "28b0f310fda3c75dfbdf1412a07b7c736680daf4"
       }
     }
   },
