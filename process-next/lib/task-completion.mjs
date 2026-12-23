@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readTaskReleaseMilestone } from './release-data.mjs';
+import { readTaskReleaseMilestone, releaseEntryIssues, taskChangesProduct, taskCycleIsReleased } from './release-data.mjs';
 import { pendingReviewPublications } from './queue.mjs';
 
 const labelNames = issue => (issue.labels ?? []).map(label => typeof label === 'string' ? label : label.name);
@@ -28,6 +28,8 @@ function milestoneText(result, current) {
   if (result.milestone === 'not-required') return current.milestone
     ? `Сохранён ранее назначенный milestone ${code(current.milestone.title ?? current.milestone.number)}; новый пользовательский milestone для этой задачи не требуется.`
     : 'Пользовательский milestone для этой задачи не требуется.';
+  if (result.milestone === 'kept') return `Сохранён назначенный milestone ${code(result.milestoneTitle ?? current.milestone?.title ?? current.milestone?.number)}.`;
+  if (result.milestone === 'cycle-released') return 'Выпуск этой задачи уже вышел, запись о нём задним числом не добавляется. Milestone не изменён.';
   if (!result.milestone) return `Оформление milestone ожидает исправления: ${result.errors.milestone || result.errors.issue || 'нет данных'}.`;
   return result.milestoneTarget?.milestone ? `Milestone: ${code(result.milestoneTitle ?? result.milestoneTarget.milestone)}.`
     : 'Задача не включается в пользовательский milestone этого цикла.';
@@ -138,7 +140,16 @@ export async function reconcileTaskCompletions({ queue, api, git, eventId, issue
   const pendingCompletions = all.filter(task => task.status === 'S8-merged' && (task.completion?.status !== 'complete'
     || pendingPresentations.some(record => canEmbedAcceptedReview(record, task))));
   const firstComments = batch(pendingCompletions.filter(task => !task.completion?.comment));
-  const retries = batch(pendingCompletions.filter(task => task.completion?.comment), limit - firstComments.length);
+  // Rows that can move now go first: a repaired entry must not wait behind a
+  // backlog, and a row already checked against this dev only fills spare room.
+  const waiting = pendingCompletions.filter(task => task.completion?.comment), retries = [];
+  let ordered = [waiting];
+  if (waiting.length > limit - firstComments.length) {
+    const head = await devHead().catch(() => null), entries = head ? await releaseEntryIssues({ git, commit: head }) : new Set();
+    const rank = task => !task.completion.milestone && head && task.completion.classificationAt === head ? 2 : entries.has(task.issue) ? 0 : 1;
+    ordered = [0, 1, 2].map(value => waiting.filter(task => rank(task) === value));
+  }
+  for (const group of ordered) retries.push(...batch(group, limit - firstComments.length - retries.length));
   for (const task of [...firstComments, ...retries]) {
     const mergedReview = pendingPresentations.find(record => canEmbedAcceptedReview(record, task));
     const result = { labels: false, milestone: false, comment: false, ...task.completion,
@@ -168,7 +179,12 @@ export async function reconcileTaskCompletions({ queue, api, git, eventId, issue
         else if (labels.includes('to_release')) await api.removeLabel(task.issue, 'to_release');
         result.labels = true; delete result.errors.labels;
       } catch (error) { result.errors.labels = error.message; }
-      if (!result.milestone && !classificationUnchanged) try {
+      const settle = value => {
+        result.milestone = value; delete result.errors.milestone; delete result.classificationAt; delete result.milestoneTarget;
+      };
+      // Nothing is left to plan for a closed issue of a published release.
+      const released = async () => current.state === 'closed' && taskCycleIsReleased({ git, task, devSha: await devHead() });
+      const assignMilestone = async () => {
         if (!result.milestoneTarget) {
           if (git.ensureCommit) await git.ensureCommit(task.mergedSha);
           let facts = await readMilestone({ git, materialSha: task.mergedSha, issue: task.issue }), fallbackSha;
@@ -181,7 +197,11 @@ export async function reconcileTaskCompletions({ queue, api, git, eventId, issue
             }
           }
           if (facts.status !== 'ready') {
-            if (fallbackSha) result.classificationAt = fallbackSha;
+            const changesProduct = await taskChangesProduct({ git, task });
+            if (changesProduct === false) { settle('not-required'); return; }
+            if (await released()) { settle('cycle-released'); return; }
+            // Only a definite answer is pinned to this dev; a failed read is retried.
+            if (fallbackSha && changesProduct !== null) result.classificationAt = fallbackSha;
             throw Error(facts.reason || 'Release classification is missing');
           }
           result.milestoneTarget = { milestone: facts.milestone, cycleMilestone: facts.cycleMilestone };
@@ -189,22 +209,31 @@ export async function reconcileTaskCompletions({ queue, api, git, eventId, issue
         }
         const facts = result.milestoneTarget;
         const assigned = current.milestone?.number ?? null;
-        if (facts.milestone !== null && assigned !== null && assigned !== facts.milestone)
-          throw Error('Issue already belongs to another milestone; keep it until the owner resolves the conflict');
+        if (facts.milestone !== null && assigned !== null && assigned !== facts.milestone) {
+          // The owner's own assignment is the answer (#1927), not a conflict.
+          settle('kept'); result.milestoneTitle = current.milestone.title ?? assigned; return;
+        }
         if (facts.milestone !== null && assigned !== facts.milestone) {
           const target = await api.getMilestone(facts.milestone);
-          if (target.number !== facts.milestone || target.state !== 'open')
+          if (target.number !== facts.milestone || target.state !== 'open') {
+            if (await released()) { settle('cycle-released'); return; }
             throw Error(`Milestone ${facts.milestone} is not open; assignment skipped, this task's release cycle is pinned to its merge commit and needs manual bookkeeping correction`);
+          }
           result.milestoneTitle = target.title;
         }
         if (facts.milestone !== null && assigned !== facts.milestone
-          || facts.milestone === null && assigned === facts.cycleMilestone)
+          || facts.milestone === null && assigned === facts.cycleMilestone && current.state !== 'closed')
           await api.updateIssue(task.issue, { milestone: facts.milestone });
         if (current.milestone?.number === facts.milestone) result.milestoneTitle = current.milestone.title ?? facts.milestone;
         result.milestone = true; delete result.errors.milestone;
-      } catch (error) { result.errors.milestone = error.message; }
+      };
+      if (!result.milestone && !classificationUnchanged) try { await assignMilestone(); }
+      catch (error) { result.errors.milestone = error.message; }
       const facts = { labels: result.labels, milestone: result.milestone, target: result.milestoneTarget?.milestone ?? null };
       const commentDigest = keyHash(JSON.stringify(facts));
+      // A closed issue has its merge comment already; later bookkeeping stays silent.
+      if (current.state === 'closed' && result.comment && !result.pendingComment)
+        Object.assign(result, { commentDigest, commentFacts: facts });
       result.commentCurrent = !!result.comment && result.commentDigest === commentDigest;
       // Publication order affects comments only. Labels/milestone above are
       // repaired even when an earlier report or service message is unavailable.

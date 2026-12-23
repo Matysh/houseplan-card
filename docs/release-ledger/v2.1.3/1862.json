@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1862,
+  "baseStable": "v2.1.3",
+  "category": "infra",
+  "rationale": "Editors, View and diagnostics share the readers of older settings. Saved plans and visible behavior are unchanged."
+}

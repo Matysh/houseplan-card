@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 1897,
+  "baseStable": "v2.1.3",
+  "category": "line-fix",
+  "introducedBy": 1838,
+  "rationale": "Restores Undo and Redo for node heights set in the wide panel; node heights were added after stable 2.1.3."
+}

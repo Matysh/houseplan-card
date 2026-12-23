@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1852,
+  "baseStable": "v2.1.3",
+  "category": "infra",
+  "rationale": "Adds an automatic check; the only runtime file change is a source comment."
+}

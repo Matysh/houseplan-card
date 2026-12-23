@@ -27,7 +27,8 @@
 `process-next/config.json` и запросом своей задачи; команда без `--execute`
 показывает только план. Пример команды и подготовка токена — в DEVELOPMENT.
 
-Для продуктовой задачи открой `docs/release-ledger/cycle.json`. Значение
+Если задача меняет поставку (`src/`, `assets/`, интеграцию или сборку), открой
+`docs/release-ledger/cycle.json`. Значение
 `baseStable` задаёт каталог записи `docs/release-ledger/<baseStable>/<issue>.json`
 и поле `baseStable` внутри неё. Значение `targetStable` указывает целевой выпуск.
 

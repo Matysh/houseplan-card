@@ -4,6 +4,7 @@
 
 - Run the independent LED light geometry checks directly in the nightly mutation guards. [#1926](https://github.com/Matysh/houseplan-card/issues/1926)
 
+- Require a release entry only from tasks that change the shipped product, finish the bookkeeping of published releases, and handle repaired entries first. [#1927](https://github.com/Matysh/houseplan-card/issues/1927)
 - Show the gallery path of every E2E suite after a run, date a new screenshot difference by the release where it appeared, and close the ones left by removed scenarios. [#1925](https://github.com/Matysh/houseplan-card/issues/1925)
 - Check every beta with one long Home Assistant E2E journey that builds a home from an empty space and compares the whole stored plan after each step. [#1921](https://github.com/Matysh/houseplan-card/issues/1921)
 - Organize editor properties and preview furniture changes live. On narrow screens, show contextual actions without moving the plan. Improve opening selection, wall thickness controls, navigation, and LED strip rendering. [#1924](https://github.com/Matysh/houseplan-card/issues/1924)

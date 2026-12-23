@@ -2,6 +2,49 @@
 const sha = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
 const categories = new Set(['major', 'stable-fix', 'infra', 'line-fix']);
 
+// What reaches the user in the release ZIP: sources, the integration and the
+// bundle recipe. S6 has its own, wider idea of a product change (tests, demo).
+const SHIPPED = /^(?:src\/|assets\/|custom_components\/houseplan\/(?!frontend\/)|(?:rollup\.config\.mjs|tsconfig\.json|package-lock\.json|hacs\.json|scripts\/(?:bundle-manifest|css-template-minifier|source-fingerprint)\.mjs)$)/;
+export const shippedFiles = files => files.filter(file => SHIPPED.test(file));
+
+/** Did this merge change the shipped product? null when Git cannot tell. */
+export async function taskChangesProduct({ git, task }) {
+  if (!sha(task.expectedBase) || !sha(task.mergedSha)) return null;
+  try {
+    if (git.ensureCommit) for (const commit of [task.expectedBase, task.mergedSha]) await git.ensureCommit(commit);
+    const files = await git.git(['diff', '--no-renames', '--name-only', '-z', task.expectedBase, task.mergedSha]);
+    return shippedFiles(files.split('\0').filter(Boolean)).length > 0;
+  } catch { return null; }
+}
+
+const baseStableAt = async (git, commit) => JSON.parse(await git.git(['show', `${commit}:docs/release-ledger/cycle.json`])).baseStable;
+
+/** The stable that this task was merged for is out: dev already counts from a later one. */
+export async function taskCycleIsReleased({ git, task, devSha }) {
+  if (!sha(task.mergedSha) || !sha(devSha)) return false;
+  try {
+    const [merged, current] = [await baseStableAt(git, task.mergedSha), await baseStableAt(git, devSha)];
+    return /^v\d/.test(merged ?? '') && /^v\d/.test(current ?? '') && merged !== current;
+  } catch { return false; }
+}
+
+/** Issues that have any release entry in this commit; an unreadable list orders nothing. */
+export async function releaseEntryIssues({ git, commit }) {
+  try {
+    const rows = await git.git(['ls-tree', '-r', '--name-only', commit, 'docs/release-ledger']);
+    return new Set([...rows.matchAll(/\/(\d+)\.json$/gm)].map(match => Number(match[1])));
+  } catch { return new Set(); }
+}
+
+/** A reminder before the merge. Never a refusal: the entry can follow later in the same cycle. */
+export async function missingReleaseEntry({ git, issue, materialSha, changedFiles }) {
+  if (!shippedFiles(changedFiles ?? []).length) return null;
+  try {
+    const path = `docs/release-ledger/${await baseStableAt(git, materialSha)}/${issue}.json`;
+    return await git.git(['ls-tree', '--name-only', materialSha, path]) ? null : path;
+  } catch { return null; }
+}
+
 export async function readTaskReleaseMilestone({ git, materialSha, issue, fallbackSha }) {
   if (!sha(materialSha) || !Number.isSafeInteger(issue) || issue < 1)
     return { status: 'pending', issue, reason: 'Release bookkeeping needs the actual task commit and issue' };

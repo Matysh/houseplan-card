@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1863,
+  "baseStable": "v2.1.3",
+  "category": "infra",
+  "rationale": "Simplifies write preparation and drops an obsolete derived wall list on save. Real walls and visible behavior are unchanged."
+}

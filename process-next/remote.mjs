@@ -29,6 +29,7 @@ import { ensureShipReview } from './lib/ship-review-host.mjs';
 import { preparePublicationShipReviewArtifacts } from './lib/ship-review-artifacts.mjs';
 import { publishCiStatus } from './lib/ci-status.mjs';
 import { previousEvidence, renderEvidence } from './lib/evidence.mjs';
+import { missingReleaseEntry } from './lib/release-data.mjs';
 
 const sha = value => /^[a-f0-9]{40}$/.test(value ?? '');
 const component = encodeURIComponent;
@@ -479,6 +480,8 @@ export async function finishTask({ config, event, queue, api, git, review, depen
     const track = labels.find(label => /^track:(ship|show|ask)$/.test(label))?.split(':')[1] ?? 'show';
     const previous = current.tasks[event.issue];
     const releaseReturn = previous?.syncMode === 'merge' && previous.releaseTag;
+    const missingEntry = !releaseReturn && await missingReleaseEntry({ git, issue: event.issue, materialSha, changedFiles: material.changedFiles });
+    if (missingEntry) onProgress({ kind:'selection', text:`Нет записи о выпуске ${missingEntry}: без неё задача не попадёт в план анонса. Слияние это не останавливает.` });
     if (material.layer === 'product' && !releaseReturn) {
       let task = { ...material, branch, issue:event.issue, track };
       const plan = await makePlan(task), forecast = preflight(plan);

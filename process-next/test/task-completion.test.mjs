@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { QueueController, MemoryQueueStore } from '../lib/queue.mjs';
+import { missingReleaseEntry } from '../lib/release-data.mjs';
 import { reconcileTaskCompletions, notifyDevWebhook } from '../lib/task-completion.mjs';
 import { publishReviewReceipt } from '../lib/review-publication.mjs';
 import { runDevBuildDelivery } from '../templates/coordinator-dev-build.mjs';
@@ -167,6 +168,7 @@ test('six unchanged missing-ledger ticks write once and retry classification onl
   const comment = f.api.upsertComment; f.api.upsertComment = async (...args) => { commentCalls++; return comment(...args); };
   f.git.remoteHead = async () => head;
   f.git.git = async args => {
+    if (args[0] === 'diff') return 'src/card.ts\0';
     reads++;
     if (args[1].endsWith('cycle.json')) return JSON.stringify({ baseStable: 'v1.0.0', milestone: { number: 7 } });
     if (args[1].startsWith(`${C}:`)) return JSON.stringify({ issue: 9, baseStable: 'v1.0.0', category: 'major' });
@@ -185,16 +187,95 @@ test('six unchanged missing-ledger ticks write once and retry classification onl
   assert.doesNotMatch([...f.comments.values()][1], /S6 → S8|Снята личная метка/);
 });
 
-test('unchanged milestone conflict is read-only and an owner correction still resumes without a dev change', async () => {
-  const f = await fixture({ currentMilestone: 88 }); let writes = 0, reads = 0, commentCalls = 0;
-  const write = f.queue.store.compareAndSwap.bind(f.queue.store), read = f.git.git, comment = f.api.upsertComment;
+test('another assigned milestone is the owner\'s answer: it stays and the bookkeeping is finished', async () => {
+  const f = await fixture({ currentMilestone: 88 }); let writes = 0, commentCalls = 0;
+  const write = f.queue.store.compareAndSwap.bind(f.queue.store), comment = f.api.upsertComment;
   f.queue.store.compareAndSwap = (...args) => { writes++; return write(...args); };
-  f.git.git = async (...args) => { reads++; return read(...args); };
   f.api.upsertComment = async (...args) => { commentCalls++; return comment(...args); };
-  for (let tick = 0; tick < 6; tick++) await f.complete(`conflict-${tick}`);
-  assert.deepEqual({ writes, reads, commentCalls }, { writes: 1, reads: 2, commentCalls: 1 });
-  f.issue.milestone = null; await f.complete('owner-cleared-conflict');
-  assert.equal(f.issue.milestone.number, 7); assert.equal(writes, 2); assert.equal(reads, 2); assert.equal(commentCalls, 2);
+  const first = await f.complete('first');
+  assert.equal(first.completed.length, 1); assert.equal(first.completed[0].milestone, 'kept'); assert.deepEqual(first.completed[0].errors, {});
+  for (let tick = 0; tick < 4; tick++) await f.complete(`later-${tick}`);
+  assert.deepEqual({ writes, commentCalls, milestone: f.issue.milestone.number, changes: f.writes.milestone }, { writes: 1, commentCalls: 1, milestone: 88, changes: 0 });
+  assert.match([...f.comments.values()][0], /Сохранён назначенный milestone/);
+});
+
+const ledgerGit = ({ files = 'src/card.ts', mergedBase = 'v1.0.0', devBase = mergedBase, entry = null } = {}) => ({
+  remoteHead: async () => C,
+  git: async args => {
+    if (args[0] === 'diff') { if (files instanceof Error) throw files; return files + '\0'; }
+    if (args[0] === 'ls-tree') return '';
+    if (args[1].endsWith('cycle.json')) return JSON.stringify({ baseStable: args[1].startsWith(C) ? devBase : mergedBase, milestone: { number: 7 } });
+    if (entry && args[1].startsWith(C)) return JSON.stringify(entry);
+    throw Error('entry is absent');
+  } });
+const stored = async f => (await f.queue.store.read()).state.tasks[9].completion;
+
+test('a merge that ships nothing needs no release entry; an unknown diff does not pretend so', async () => {
+  for (const files of ['test/a.test.mjs', 'demo/smoke_a.mjs\0docs/CHANGELOG.md\0process-next/catalog/selections.mjs', 'custom_components/houseplan/frontend/houseplan-card.js']) {
+    const f = await fixture(); f.git = ledgerGit({ files });
+    const result = await reconcileTaskCompletions({ queue: f.queue, api: f.api, git: f.git, eventId: 'tick', activated: true });
+    assert.equal(result.completed.length, 1, files); assert.equal(result.completed[0].milestone, 'not-required'); assert.equal(f.writes.milestone, 0);
+  }
+  for (const [files, pinned] of [['test/a.test.mjs\0src/card.ts', C], ['custom_components/houseplan/manifest.json', C], ['package-lock.json', C], [Error('no object'), undefined]]) {
+    const f = await fixture();
+    const result = await reconcileTaskCompletions({ queue: f.queue, api: f.api, git: ledgerGit({ files }), eventId: 'tick', activated: true });
+    assert.equal(result.pending.length, 1); assert.match(result.pending[0].errors.milestone, /entry is absent/);
+    assert.equal((await stored(f)).classificationAt, pinned, 'a failed read is retried without waiting for dev');
+  }
+});
+
+test('a closed issue of a published release is finished with a reason; an open one or the current cycle still waits', async () => {
+  const run = async ({ state, ...git }) => {
+    const f = await fixture(); f.issue.state = state;
+    const result = await reconcileTaskCompletions({ queue: f.queue, api: f.api, git: ledgerGit(git), eventId: 'tick', activated: true });
+    return { f, result };
+  };
+  const released = await run({ state: 'closed', devBase: 'v1.1.0' });
+  assert.equal(released.result.completed[0].milestone, 'cycle-released'); assert.equal(released.f.writes.milestone, 0);
+  assert.match([...released.f.comments.values()][0], /Выпуск этой задачи уже вышел/);
+  assert.equal((await run({ state: 'closed' })).result.pending.length, 1);
+  assert.equal((await run({ state: 'open', devBase: 'v1.1.0' })).result.pending.length, 1);
+  // A closed target milestone of that release is the same finished story.
+  const f = await fixture(); f.issue.state = 'closed'; const git = ledgerGit({ devBase: 'v1.1.0' }), read = git.git;
+  git.git = async args => args[1].startsWith(`${B}:`) && !args[1].endsWith('cycle.json') ? JSON.stringify({ issue: 9, baseStable: 'v1.0.0', category: 'major' }) : read(args);
+  f.api.getMilestone = async number => ({ number, state: 'closed' });
+  assert.equal((await reconcileTaskCompletions({ queue: f.queue, api: f.api, git, eventId: 'tick', activated: true })).completed[0].milestone, 'cycle-released');
+});
+
+test('repairing a closed issue adds no comment and does not take away its milestone', async () => {
+  const f = await fixture({ currentMilestone: 7 }), complete = (id, git) => reconcileTaskCompletions({ queue: f.queue, api: f.api, git, eventId: id, activated: true });
+  assert.equal((await complete('waiting', ledgerGit())).pending.length, 1); assert.equal(f.writes.comment, 1);
+  f.issue.state = 'closed';
+  const git = ledgerGit({ entry: { issue: 9, baseStable: 'v1.0.0', category: 'infra' } }); git.remoteHead = async () => 'd'.repeat(40);
+  const read = git.git; git.git = async args => args[1]?.startsWith('d'.repeat(40)) ? read([args[0], args[1].replace('d'.repeat(40), C)]) : read(args);
+  assert.equal((await complete('repaired', git)).completed.length, 1);
+  assert.equal(f.writes.comment, 1); assert.equal(f.writes.milestone, 0); assert.equal(f.issue.milestone.number, 7);
+});
+
+test('a repaired entry is handled in the next pass ahead of a backlog that cannot move', async () => {
+  const f = await fixture(), snapshot = await f.queue.store.read(), base = snapshot.state.tasks[9];
+  const pending = { status: 'pending', labels: true, milestone: false, comment: true, commentCurrent: true, commentDigest: 'old', errors: { milestone: 'entry is absent' } };
+  for (let issue = 100; issue < 200; issue++) snapshot.state.tasks[issue] = { ...structuredClone(base), issue,
+    completion: { ...pending, ...(issue % 2 ? { classificationAt: C } : {}) } };
+  Object.assign(snapshot.state.tasks[9], { completion: { ...pending, comment: true } });
+  await f.queue.store.compareAndSwap(snapshot.version, snapshot.state);
+  const git = ledgerGit(), read = git.git;
+  git.git = async args => args[0] === 'ls-tree' ? 'docs/release-ledger/cycle.json\ndocs/release-ledger/v1.0.0/9.json\ndocs/release-ledger/v1.0.0/5000.json'
+    : args[1] === `${C}:docs/release-ledger/v1.0.0/9.json` ? JSON.stringify({ issue: 9, baseStable: 'v1.0.0', category: 'major' }) : read(args);
+  for (const clock of [0, 600_000, 7 * 600_000]) {
+    f.queue.clock = () => clock; const seen = [];
+    await reconcileTaskCompletions({ queue: f.queue, git, eventId: `t${clock}`, activated: true, limit: 5,
+      api: { ...f.api, getIssue: async number => { seen.push(number); throw Error('stop'); } } });
+    assert.equal(seen[0], 9); assert.equal(seen.length, 5); assert.ok(seen.slice(1).every(number => number % 2 === 0), 'rows checked against this dev give way');
+  }
+});
+
+test('finish names a missing entry only for shipped changes', async () => {
+  const git = { git: async args => args[0] === 'show' ? '{"baseStable":"v1.0.0"}' : args.at(-1).endsWith('/9.json') ? args.at(-1) : '' };
+  const ask = (issue, changedFiles) => missingReleaseEntry({ git, issue, materialSha: B, changedFiles });
+  assert.equal(await ask(8, ['src/card.ts']), 'docs/release-ledger/v1.0.0/8.json');
+  assert.equal(await ask(9, ['src/card.ts']), null); assert.equal(await ask(8, ['test/a.test.mjs']), null);
+  assert.equal(await missingReleaseEntry({ git: { git: async () => { throw Error('offline'); } }, issue: 8, materialSha: B, changedFiles: ['src/card.ts'] }), null);
 });
 
 test('unchanged presentation errors cause no queue churn and later rounds wait for their earlier report', async () => {
