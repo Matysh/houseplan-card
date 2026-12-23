@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51915,
+  "revision": 51916,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -903,43 +903,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "39fb169dd97c34ecb4e56c885e67d54e7f5b94c0"
-      }
-    },
-    "1466": {
-      "issue": 1466,
-      "branch": "codex/1466-nightly-witnesses",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "46c8b6a510f882687a1fa00f0fb74e707481e0cc",
-      "mergedSha": "d108e0dfc158ce0a00a22173a95292eff40fe13a",
-      "mergedAt": 1795023251063,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1466:1:ec2ac67301b591631114d788ac0b709823c32174:46c8b6a510f882687a1fa00f0fb74e707481e0cc",
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "classificationAt": "e43ea10f9ec782040db4cedc9b74dbb5b0063590",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "d108e0dfc158ce0a00a22173a95292eff40fe13a"
       }
     },
     "1467": {
