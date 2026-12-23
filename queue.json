@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52037,
+  "revision": 52038,
   "nextTicket": 1189,
   "nextFence": 1187,
   "tasks": {
@@ -2494,6 +2494,107 @@
         "at": 1798024485736,
         "runId": null,
         "runAttempt": null
+      },
+      "review": {
+        "version": 1,
+        "issue": 1934,
+        "requestId": "review:1934:1:a9c5837a8a204015008a3f99dce5083bd37f8a99:28ede22aca167820ce5b296fc0ea8b59a83938fc",
+        "kind": "code",
+        "base": "28ede22aca167820ce5b296fc0ea8b59a83938fc",
+        "materialSha": "64b651f6b12b8693cecc78772652ef33ca850879",
+        "patchId": "a9c5837a8a204015008a3f99dce5083bd37f8a99",
+        "workflowRunId": 51318388537,
+        "workflowRunAttempt": 1,
+        "materialDigest": "f38a4b73969ac96d5a7502ac0aa09661088be797c21879b03fe7ae034982d370",
+        "verdict": "accepted",
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "Исправление точечное и подходит для задачи. В `_onKey` Escape теперь отдаётся активному LED-инструменту в режиме Devices раньше, чем сбросу выделения в Properties (`properties.escape`). Поэтому при преобразовании значка в ленту первый Escape завершает цепочку через существующий `LedStripEditor.finish()`: одна запись, инструмент выключается, picker не открывается. Без активного инструмента порядок обработки прежний. Цепочка из меньше чем двух точек и ошибки записи обрабатываются прежним LED runtime. Блокеров не нашёл. Smoke-проверка `smoke_led_strip_bind` усилена: сначала проверяется исходное состояние (устройство выделено, в цепочке две точки), затем — что после Escape выполнена ровно одна запись. Набор S6 на этом SHA прошёл.",
+          "understanding": "Проблема. Начиная с #1924, после «Показать как ленту» в диалоге устройства маркер остаётся выделенным в Properties. В `_onKey` вызов `properties.escape(e)` (строка 5129) стоял раньше ветки Devices, где Escape получает `_ledEditor.key` (строка 5203). Поэтому первый Escape только снимал выделение: Properties вызывал `fields.cancel()`/`clear()` и возвращал true, а цепочка оставалась незавершённой.\n\nПосле исправления добавлена ветка (`src/houseplan-card.ts:5123-5128`). Она стоит после всех модальных обработчиков, ступенек, групп secondary toolbar и `decorLine`, но перед `properties.escape`. Условия: фокус не в поле, нажат Escape, `_mode === 'devices'`, `_ledEditor.tool` активен и `_ledEditor.key(e, false)` вернул true. Внутри `key()` порядок такой: picker → drag → завершение цепочки с точками → `close()` → сброс выделения ленты. При активном инструменте до сброса выделения ленты дело не доходит.\n\n`finish()` (`src/led-strip-editor.ts:433-465`) синхронно обнуляет цепочку, а для convert выключает `tool`. Затем идёт одна запись через `write()`/`_visualCommand`. Если точек меньше двух, `finish()` ничего не пишет и, как и раньше, возвращает пустую цепочку только обычному инструменту без convert.\n\nКакие пути разобраны: весь `_onKey` от начала до ветки Devices; `PropertiesEditor.escape` (`src/editors/properties/editor.ts:551-563`) и `fields.cancel` (`controller.ts:197`); `LedStripEditor.open/close/reset/key/finish/write`; список `_editorSecondaryDialogBlocked`; оба вызова `_ledEditor.key`; изменённый фрагмент smoke-проверки и её счётчик `__ledSaves`.",
+          "analysis": [
+            {
+              "topic": "Место новой ветки в цепочке Escape",
+              "assessment": "Место выбрано правильно. Все модалки из явного списка (строки 5067-5108), отмена ступенек и `dismissChoices()` контекстных меню (строка 5055) по-прежнему срабатывают раньше. Проверка `!inField` такая же, как у `decorLine` и `properties.escape`, поэтому обходов для полей ввода не появляется. Решение повторяет уже принятый образец: активный инструмент рисования линии декора тоже забирает Escape раньше Properties (строки 5120-5122). Альтернатива — проверять `_ledEditor.tool` внутри `PropertiesEditor.escape` — хуже: в Properties попала бы зависимость от LED.",
+              "evidence": "src/houseplan-card.ts:5054-5129; src/editors/properties/editor.ts:551-563"
+            },
+            {
+              "topic": "Модальные диалоги без явного закрытия по Escape",
+              "assessment": "Есть диалоги, которые входят в `_otherDialogsBlocked`, но не закрываются в `_onKey`: `_dangerConfirm`, `_roomDialog`, `_mergeDialog`, `_importDialog`, `_kioskDialog`, `_wallDialog`. Новая ветка их не проверяет. Регрессии это не даёт: в base `properties.escape` при `_editorSecondaryDialogBlocked` возвращал false, и Escape всё равно доходил до `_ledEditor.key` в ветке Devices. Итог для них такой же, как раньше.",
+              "evidence": "src/houseplan-card.ts:12746-12759, 5129, 5203; editor.ts:552"
+            },
+            {
+              "topic": "Смена поведения при активном инструменте без точек",
+              "assessment": "Если инструмент открыт, точек ещё нет и устройство выделено, первый Escape теперь закрывает инструмент (`close()`), а выделение в Properties остаётся. Раньше сначала снималось выделение. Это прямо следует из идеи «активный инструмент владеет Escape» и не противоречит приёмке: приоритеты меняются только при активном LED-инструменте. Для convert без точек `close()` ничего не записывает.",
+              "evidence": "src/led-strip-editor.ts:290-297, 320-326"
+            },
+            {
+              "topic": "Незакоммиченные поля Properties",
+              "assessment": "Теоретически черновик поля с ошибкой может остаться после потери фокуса. Тогда Escape при активном LED-инструменте завершит цепочку, а не отменит черновик, как раньше. Но это не обход: черновик сохраняется и остаётся заблокированным, а следующий Escape после выключения инструмента отменит его. Кроме того, переход к инструменту идёт через диалог устройства, и вероятнее всего проверку черновиков проходит ещё раньше. Дефектом не считаю.",
+              "evidence": "src/editors/properties/controller.ts:189-201; editor.ts:558"
+            },
+            {
+              "topic": "Повторный Escape и запись в процессе",
+              "assessment": "`finish()` синхронно обнуляет цепочку, а для convert ещё и `tool`. Поэтому повторный Escape во время записи до новой ветки не доходит (`tool` = false) и попадает в прежнюю обработку. Двойной записи от двух Escape нет. Для обычного рисования повторный Escape во время записи вызывает `close()` без цепочки — так было и раньше.",
+              "evidence": "src/led-strip-editor.ts:433-465, 290-297"
+            },
+            {
+              "topic": "Свидетель в smoke",
+              "assessment": "Проверка стала содержательной. Сначала доказывается исходное условие бага: устройство `d_lamp` выделено в Properties, у цепочки convert две точки. Затем вместо фиксированного таймаута ждётся `waitForWrites()`. Проверяется ровно одна запись (`__ledSaves` +1), выключенный инструмент и отсутствие picker. На base такая проверка падала бы, то есть закрепляет именно этот дефект.",
+              "evidence": "demo/smoke_led_strip_bind.mjs:136-147, 19-24"
+            },
+            {
+              "topic": "Документация и ledger",
+              "assessment": "Записи в CHANGELOG (en/ru) и в release-ledger (`line-fix`, `introducedBy: 1924`) соответствуют причине и формату соседних записей. Эталоны не менялись.",
+              "evidence": "docs/CHANGELOG*.md; docs/release-ledger/v2.1.3/1934.json"
+            }
+          ],
+          "blockers": [],
+          "improvements": [],
+          "boundaries": "Сборку, тесты и smoke-проверки не запускал: это запрещено правилами S7. Использован результат S6 — набор «Тесты для задачи #1934 (перед ревью)», запуск 20261223T111126432-bdf4fb6a, статус passed, SHA 64b651f6. Слова исполнителя о локальных прогонах `smoke_led_strip_bind`, `smoke_led_strip_draw` и `smoke_editor_guides_lifecycle` принимаю как его заявление: самих журналов я не видел. По исходникам изучил `_onKey`, Properties escape/controller и жизненный цикл LedStripEditor. Как именно Properties обрабатывает черновики при открытии диалога устройства, подробно не проверял: на вывод это не влияет."
+        },
+        "usage": {
+          "input_tokens": 42,
+          "cache_creation_input_tokens": 47583,
+          "cache_read_input_tokens": 593030,
+          "output_tokens": 9700,
+          "output_tokens_details": {
+            "thinking_tokens": 3411
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 47583,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИсправление точечное и подходит для задачи. В `_onKey` Escape теперь отдаётся активному LED-инструменту в режиме Devices раньше, чем сбросу выделения в Properties (`properties.escape`). Поэтому при преобразовании значка в ленту первый Escape завершает цепочку через существующий `LedStripEditor.finish()`: одна запись, инструмент выключается, picker не открывается. Без активного инструмента порядок обработки прежний. Цепочка из меньше чем двух точек и ошибки записи обрабатываются прежним LED runtime. Блокеров не нашёл. Smoke-проверка `smoke_led_strip_bind` усилена: сначала проверяется исходное состояние (устройство выделено, в цепочке две точки), затем — что после Escape выполнена ровно одна запись. Набор S6 на этом SHA прошёл.\n\n## Понимание решения\n\nПроблема. Начиная с #1924, после «Показать как ленту» в диалоге устройства маркер остаётся выделенным в Properties. В `_onKey` вызов `properties.escape(e)` (строка 5129) стоял раньше ветки Devices, где Escape получает `_ledEditor.key` (строка 5203). Поэтому первый Escape только снимал выделение: Properties вызывал `fields.cancel()`/`clear()` и возвращал true, а цепочка оставалась незавершённой.\n\nПосле исправления добавлена ветка (`src/houseplan-card.ts:5123-5128`). Она стоит после всех модальных обработчиков, ступенек, групп secondary toolbar и `decorLine`, но перед `properties.escape`. Условия: фокус не в поле, нажат Escape, `_mode === 'devices'`, `_ledEditor.tool` активен и `_ledEditor.key(e, false)` вернул true. Внутри `key()` порядок такой: picker → drag → завершение цепочки с точками → `close()` → сброс выделения ленты. При активном инструменте до сброса выделения ленты дело не доходит.\n\n`finish()` (`src/led-strip-editor.ts:433-465`) синхронно обнуляет цепочку, а для convert выключает `tool`. Затем идёт одна запись через `write()`/`_visualCommand`. Если точек меньше двух, `finish()` ничего не пишет и, как и раньше, возвращает пустую цепочку только обычному инструменту без convert.\n\nКакие пути разобраны: весь `_onKey` от начала до ветки Devices; `PropertiesEditor.escape` (`src/editors/properties/editor.ts:551-563`) и `fields.cancel` (`controller.ts:197`); `LedStripEditor.open/close/reset/key/finish/write`; список `_editorSecondaryDialogBlocked`; оба вызова `_ledEditor.key`; изменённый фрагмент smoke-проверки и её счётчик `__ledSaves`.\n\n## Разбор решения\n\n### Место новой ветки в цепочке Escape\n\nМесто выбрано правильно. Все модалки из явного списка (строки 5067-5108), отмена ступенек и `dismissChoices()` контекстных меню (строка 5055) по-прежнему срабатывают раньше. Проверка `!inField` такая же, как у `decorLine` и `properties.escape`, поэтому обходов для полей ввода не появляется. Решение повторяет уже принятый образец: активный инструмент рисования линии декора тоже забирает Escape раньше Properties (строки 5120-5122). Альтернатива — проверять `_ledEditor.tool` внутри `PropertiesEditor.escape` — хуже: в Properties попала бы зависимость от LED.\n\nОснование: src/houseplan-card.ts:5054-5129; src/editors/properties/editor.ts:551-563\n\n### Модальные диалоги без явного закрытия по Escape\n\nЕсть диалоги, которые входят в `_otherDialogsBlocked`, но не закрываются в `_onKey`: `_dangerConfirm`, `_roomDialog`, `_mergeDialog`, `_importDialog`, `_kioskDialog`, `_wallDialog`. Новая ветка их не проверяет. Регрессии это не даёт: в base `properties.escape` при `_editorSecondaryDialogBlocked` возвращал false, и Escape всё равно доходил до `_ledEditor.key` в ветке Devices. Итог для них такой же, как раньше.\n\nОснование: src/houseplan-card.ts:12746-12759, 5129, 5203; editor.ts:552\n\n### Смена поведения при активном инструменте без точек\n\nЕсли инструмент открыт, точек ещё нет и устройство выделено, первый Escape теперь закрывает инструмент (`close()`), а выделение в Properties остаётся. Раньше сначала снималось выделение. Это прямо следует из идеи «активный инструмент владеет Escape» и не противоречит приёмке: приоритеты меняются только при активном LED-инструменте. Для convert без точек `close()` ничего не записывает.\n\nОснование: src/led-strip-editor.ts:290-297, 320-326\n\n### Незакоммиченные поля Properties\n\nТеоретически черновик поля с ошибкой может остаться после потери фокуса. Тогда Escape при активном LED-инструменте завершит цепочку, а не отменит черновик, как раньше. Но это не обход: черновик сохраняется и остаётся заблокированным, а следующий Escape после выключения инструмента отменит его. Кроме того, переход к инструменту идёт через диалог устройства, и вероятнее всего проверку черновиков проходит ещё раньше. Дефектом не считаю.\n\nОснование: src/editors/properties/controller.ts:189-201; editor.ts:558\n\n### Повторный Escape и запись в процессе\n\n`finish()` синхронно обнуляет цепочку, а для convert ещё и `tool`. Поэтому повторный Escape во время записи до новой ветки не доходит (`tool` = false) и попадает в прежнюю обработку. Двойной записи от двух Escape нет. Для обычного рисования повторный Escape во время записи вызывает `close()` без цепочки — так было и раньше.\n\nОснование: src/led-strip-editor.ts:433-465, 290-297\n\n### Свидетель в smoke\n\nПроверка стала содержательной. Сначала доказывается исходное условие бага: устройство `d_lamp` выделено в Properties, у цепочки convert две точки. Затем вместо фиксированного таймаута ждётся `waitForWrites()`. Проверяется ровно одна запись (`__ledSaves` +1), выключенный инструмент и отсутствие picker. На base такая проверка падала бы, то есть закрепляет именно этот дефект.\n\nОснование: demo/smoke_led_strip_bind.mjs:136-147, 19-24\n\n### Документация и ledger\n\nЗаписи в CHANGELOG (en/ru) и в release-ledger (`line-fix`, `introducedBy: 1924`) соответствуют причине и формату соседних записей. Эталоны не менялись.\n\nОснование: docs/CHANGELOG*.md; docs/release-ledger/v2.1.3/1934.json\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСборку, тесты и smoke-проверки не запускал: это запрещено правилами S7. Использован результат S6 — набор «Тесты для задачи #1934 (перед ревью)», запуск 20261223T111126432-bdf4fb6a, статус passed, SHA 64b651f6. Слова исполнителя о локальных прогонах `smoke_led_strip_bind`, `smoke_led_strip_draw` и `smoke_editor_guides_lifecycle` принимаю как его заявление: самих журналов я не видел. По исходникам изучил `_onKey`, Properties escape/controller и жизненный цикл LedStripEditor. Как именно Properties обрабатывает черновики при открытии диалога устройства, подробно не проверял: на вывод это не влияет.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 28ede22aca167820ce5b296fc0ea8b59a83938fc → 64b651f6b12b8693cecc78772652ef33ca850879\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1934, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nПосле существующих обработчиков диалогов и перед общим сбросом Properties Escape передаётся уже активному LED-инструменту в режиме Devices, когда фокус не в поле. Завершение, проверка геометрии, запись и обработка ошибок остаются в существующем LED runtime. Никаких изменений хранения и рендера.\n\nВ браузерном свидетеле зафиксированы исходное выделение устройства и две точки; первый Escape создаёт одну запись, выключает инструмент и не открывает picker. Локально на свежей сборке прошли `smoke_led_strip_bind`, `smoke_led_strip_draw` и обновлённый в #1930 `smoke_editor_guides_lifecycle`. Эталоны не менялись.\n```\n\n</details>\n",
+        "createdAt": "2026-12-23T11:18:44.345Z",
+        "authorContext": {
+          "status": "provided",
+          "source": {
+            "kind": "issue-body",
+            "issue": 1934,
+            "url": "https://github.com/Matysh/houseplan-card/issues/1934",
+            "heading": "Контекст исполнителя для ревью"
+          },
+          "text": "После существующих обработчиков диалогов и перед общим сбросом Properties Escape передаётся уже активному LED-инструменту в режиме Devices, когда фокус не в поле. Завершение, проверка геометрии, запись и обработка ошибок остаются в существующем LED runtime. Никаких изменений хранения и рендера.\n\nВ браузерном свидетеле зафиксированы исходное выделение устройства и две точки; первый Escape создаёт одну запись, выключает инструмент и не открывает picker. Локально на свежей сборке прошли `smoke_led_strip_bind`, `smoke_led_strip_draw` и обновлённый в #1930 `smoke_editor_guides_lifecycle`. Эталоны не менялись."
+        },
+        "artifactId": 17656877256,
+        "runId": 51318388537,
+        "runAttempt": 1,
+        "completedAt": "2026-12-23T11:18:49Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51318388537",
+        "runStatus": "completed",
+        "publicationPending": true,
+        "expectedBase": "28ede22aca167820ce5b296fc0ea8b59a83938fc"
       }
     },
     "1935": {
@@ -3481,9 +3582,9 @@
     "fence": 1186,
     "materialSha": "64b651f6b12b8693cecc78772652ef33ca850879",
     "expectedBase": "28ede22aca167820ce5b296fc0ea8b59a83938fc",
-    "phase": "review",
+    "phase": "ready-to-merge",
     "admittedAt": 1798024259194,
-    "expiresAt": 1798028051451,
+    "expiresAt": 1798028361019,
     "patchId": "a9c5837a8a204015008a3f99dce5083bd37f8a99",
     "reviewRequest": "review:1934:1:a9c5837a8a204015008a3f99dce5083bd37f8a99:28ede22aca167820ce5b296fc0ea8b59a83938fc"
   },
@@ -3554,6 +3655,10 @@
     },
     "github:51319183803:1:tick:0:review-presentation": {
       "digest": "ddb64a7c16dd846d42595fcbfbe2cb34d167facafb870d6b0efee51c3e40665a",
+      "issue": 1934
+    },
+    "github:51319183803:1:tick:0:review-complete": {
+      "digest": "72ebb0175b45c3dcdb8816562ae8214f318cc1d4b733688920bfb5aa32cf290e",
       "issue": 1934
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
