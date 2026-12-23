@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51821,
+  "revision": 51822,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -2873,45 +2873,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "646c31987cf144d9676b827403321a6e91e7a92a"
-      }
-    },
-    "1519": {
-      "issue": 1519,
-      "branch": "codex/1519-room-name-preview",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "b6d5e3bfd099f15cbec1fff054d6bd9e84e7a585",
-      "mergedSha": "432662652229bf4bf58c2a4b94e954efa9f770c7",
-      "mergedAt": 1795334303259,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Issue already belongs to another milestone; keep it until the owner resolves the conflict"
-        },
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": 18,
-          "cycleMilestone": 18
-        },
-        "commentCurrent": true,
-        "commentDigest": "43ae9a6ed29f8d2bdd15",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": 18
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "432662652229bf4bf58c2a4b94e954efa9f770c7"
       }
     },
     "1525": {
