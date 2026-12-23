@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52764,
+  "revision": 52765,
   "nextTicket": 1227,
   "nextFence": 1227,
   "tasks": {
@@ -2291,148 +2291,26 @@
     },
     "1957": {
       "issue": 1957,
+      "branch": "fix/1957-compact-menu",
       "track": "show",
       "layer": "product",
-      "branch": "fix/1957-compact-menu",
-      "materialSha": "c6f743bb60ad321de77562f4d2cb3e9242646b20",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1226,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798055995064,
-      "reviewEntry": 1,
-      "patchId": "86e7e30bc6ce41e1392a87aad99b95679292534f",
-      "changedFiles": [
-        "demo/smoke_compact_header_polish.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.1.3/1957.json",
-        "src/houseplan-card.ts"
-      ],
-      "s6": {
-        "id": "20261223T200013430-d16d167a",
-        "name": "Тесты для задачи #1957 (перед ревью)",
-        "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261223T200013430-d16d167a/report.json",
-        "materialSha": "c6f743bb60ad321de77562f4d2cb3e9242646b20",
-        "status": "passed",
-        "finishedAt": "2026-12-23T20:02:40.686Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "8ed93f9fff5eb2018f1e6d65b38a5c56598df48b",
+      "mergedSha": "c6f743bb60ad321de77562f4d2cb3e9242646b20",
+      "mergedAt": 1798056446408,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1957:1:86e7e30bc6ce41e1392a87aad99b95679292534f:8ed93f9fff5eb2018f1e6d65b38a5c56598df48b",
-      "reviewMaterial": {
-        "materialSha": "c6f743bb60ad321de77562f4d2cb3e9242646b20",
-        "expectedBase": "8ed93f9fff5eb2018f1e6d65b38a5c56598df48b",
-        "patchId": "86e7e30bc6ce41e1392a87aad99b95679292534f"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1957:1:86e7e30bc6ce41e1392a87aad99b95679292534f:8ed93f9fff5eb2018f1e6d65b38a5c56598df48b",
-        "eventId": "github:51425870567:1:tick:0:review-retry",
-        "at": 1798056195358,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1957,
-        "requestId": "review:1957:1:86e7e30bc6ce41e1392a87aad99b95679292534f:8ed93f9fff5eb2018f1e6d65b38a5c56598df48b",
-        "kind": "code",
-        "base": "8ed93f9fff5eb2018f1e6d65b38a5c56598df48b",
-        "materialSha": "c6f743bb60ad321de77562f4d2cb3e9242646b20",
-        "patchId": "86e7e30bc6ce41e1392a87aad99b95679292534f",
-        "workflowRunId": 51425957136,
-        "workflowRunAttempt": 1,
-        "materialDigest": "44c1b9b49e24ecd3af3f8b25fa0cd1cca8b5ccf38b10ad63a8c39ea15df387e0",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Изменение можно принимать. Исправлена реальная ошибка продукта. Состояние кнопки бокового меню HA хранится в кэше `_panelMenuHassKey`, который вычисляется из `hass` и `narrow`, но до правки обновлялся только при присвоении `hass`. После сужения панели в кэше оставалось старое значение `narrow`. Если в этот момент открыть компактное меню действий, оно запоминало ключ шапки с этим устаревшим значением. Первое же обновление `hass` пересчитывало ключ, проверка `current()` давала false, и меню само закрывалось. Это совпадает с обоими отказами из задачи. Правка в одну строку пересчитывает кэш вместе с `narrow` по той же формуле `panelMenuKey`, поэтому ключ становится одинаковым до и после постороннего обновления `hass`. Smoke-случай воспроизводит именно этот сценарий. Блокеров нет.",
-          "understanding": "Задача: два редких отказа в HA E2E. В #1371 меню после сужения до 390 px не становилось активным. В #1428 у текущего пункта при клавиатурной навигации рамка была не того цвета. Исполнитель показал, что у обоих отказов одна причина: компактное меню действий закрывается само.\n\nКак устроено. `_openHeaderActions` (src/houseplan-card.ts:1370–1392) запоминает `key = _panelHeaderContentKey(head)`. Функция `current()` следит, чтобы ключ шапки не менялся. Если ключ изменился, меню закрывается и получает `inert`. `_panelHeaderContentKey` (1400–1414) включает и `this.narrow`, и кэш `_panelMenuHassKey`. Кэш до правки обновлялся только в ветке `requestUpdate('hass')` (725–731) через `panelMenuKey(hass, narrow, label)`. В `panelMenuState` видимость кнопки зависит от `narrow || dockedSidebar === 'always_hidden'`. Поэтому при обычном `dockedSidebar: 'auto'` переход `narrow` false→true оставлял в кэше `visible:false`. Следующий `hass` давал `visible:true`, ключ шапки менялся, и открытое меню закрывалось.\n\nПосле правки в `requestUpdate` при `name === 'narrow' && panelHost` кэш пересчитывается по той же формуле (строки 734–739). Отдельный `super.requestUpdate('panelMenu')` не нужен: обновление и так запрашивается из-за изменения `narrow`.\n\nРазобраны пути:\n- ветка `hass`;\n- новая ветка `narrow`;\n- ветка скрытой страницы с отложенной перерисовкой (743–747): кэш обновляется до неё, сами изменения откладываются как раньше;\n- исключение `narrow` и `panelSidebarOpen` из маршрутизации живого редактора (749);\n- инициализация в `houseplan-panel.ts:179–186`: `panelHost` ставится раньше `narrow` и `hass`;\n- smoke-сценарий и его locator меню `:not([inert])`.",
-          "analysis": [
-            {
-              "topic": "Корректность первопричины",
-              "assessment": "Объяснение исполнителя подтверждается кодом. Ключ шапки содержит `narrow` дважды: напрямую и внутри кэша `_panelMenuHassKey`. Прямое значение актуально всегда, а кэш обновлялся только по `hass`. Поэтому ключ, запомненный в окне между присвоением `narrow` и следующим `hass`, неизбежно расходился с ключом после этого `hass`. Ни на гонку, ни на нестабильность теста это не похоже: ошибка детерминированно воспроизводится при `dockedSidebar:'auto'`. При `always_hidden` она не проявлялась, потому что `visible` не зависит от `narrow`, — этим объясняется редкость в ночных прогонах.",
-              "evidence": "src/houseplan-card.ts:725–731 (только ветка `hass`), 1376–1379 (`current()` сравнивает ключ), 1408–1409 (в ключе `this.narrow` и `_panelMenuHassKey`); src/panel-header-menu.ts:21–23, 27–31."
-            },
-            {
-              "topic": "Выбор исправления",
-              "assessment": "Правка минимальная и симметрична существующей ветке `hass`: та же функция с теми же аргументами. Она не порождает лишних обновлений, потому что перерисовку запрашивает сама установка `narrow`. Отказ от альтернативы (убрать `narrow` из `panelMenuKey`) обоснован. Альтернатива чище по смыслу, так как `narrow` уже есть в ключе шапки, но меняет контракт функции и её unit-тест, а результат для пользователя тот же. Компромисс разумный. Комментарий в коде объясняет неочевидную причину — HA присваивает `narrow` и `hass` по отдельности — и не пересказывает строку.",
-              "evidence": "src/houseplan-card.ts:734–739."
-            },
-            {
-              "topic": "Жизненный цикл: скрытая страница, первичная установка, редактор",
-              "assessment": "Кэш пересчитывается до ветки скрытой страницы. Это только данные, а `narrow` по-прежнему попадает в `_hiddenRenderChanges` и будет обработан при возврате на страницу, так что отложенная перерисовка работает как раньше. В `houseplan-panel` порядок такой: `panelHost = true`, потом `narrow`, потом `hass`. При первичной установке `narrow` до появления `hass` в кэш попадает проекция с `hass` undefined, и первое присвоение `hass` её корректно перезапишет и запросит `panelMenu`; этот путь не изменился. Если `panelHost` не задан, кэш не используется, условие `&& this.panelHost` это соблюдает. Ветка `narrow` расположена до проверки маршрутизации редактора и не влияет на неё.",
-              "evidence": "src/houseplan-card.ts:738–747, 749–750; src/houseplan-panel.ts:179–186."
-            },
-            {
-              "topic": "Smoke-регрессия",
-              "assessment": "Новый случай точно воспроизводит условие: присвоение `narrow` без `hass` при `dockedSidebar:'auto'`, открытое меню, затем посторонний тик `hass`. Locator `menu` исключает `[inert]`, поэтому `count()===1` действительно отличает закрытое меню от открытого. Проверка `aria-expanded` дополняет её. Исполнитель сообщает, что без правки в src случай падает (`0 !== 1`); я это не запускал, но по коду такое поведение ожидаемо. Случай восстанавливает состояние через Escape и не ломает следующий `reducedMotion`-случай: тот снова делает `resize(390)` при `narrow=true`.",
-              "evidence": "demo/smoke_compact_header_polish.mjs:17, 26–29, 140–152 (по diff)."
-            },
-            {
-              "topic": "Требования задачи",
-              "assessment": "Ожидания исходных сценариев #1371 и #1428 не менялись, что соответствует требованию «оба исходных ожидания сохраняем». Симптом с цветом рамки исполнитель объясняет как снимок посреди CSS-перехода `border-color` на уже закрывающемся меню. Это правдоподобно: при `inert` и blur класс текущего пункта снимается, и цвет уходит в переход. Подтверждение на HA beta (2026.12.3, 3/3) и новый E2E-сценарий в отдельном репозитории известны только со слов исполнителя.",
-              "evidence": "Контекст исполнителя; diff не затрагивает E2E-ожидания в этом репозитории."
-            },
-            {
-              "topic": "Документация и ledger",
-              "assessment": "Записи CHANGELOG (en/ru) и `docs/release-ledger/v2.1.3/1957.json` описывают поведение для пользователя и оформлены как соседние записи. Категория `stable-fix` согласуется с тем, что ветка `hass` с кэшем существует с конца октября–ноября (blame ca459f31c7, 1b90acd624).",
-              "evidence": "docs/CHANGELOG.md, docs/CHANGELOG.ru.md, docs/release-ledger/v2.1.3/1957.json; git blame src/houseplan-card.ts:725–730."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сборку, smoke и E2E я не запускал. Из результатов S6 использован только receipt «Тесты для задачи #1957 (перед ревью)» на c6f743bb со статусом passed. Утверждения исполнителя о том, что smoke падает без правки, и о прогонах на HA 2026.12.3 (3/3 для пробы и для #1371 и #1428) взяты из его контекста; доказательства этих прогонов я не видел. Новый сценарий в houseplan-e2e лежит в отдельном репозитории и PR, я его не читал. Исходные ночные job по ссылкам из задачи недоступны, поэтому то, что #1428 объясняется закрытием меню, а не самой рамкой, я принимаю по описанию исполнителя и по логике кода (`inert` и blur снимают класс текущего пункта). По исходникам изучены: `requestUpdate`/`shouldUpdate`, `_openHeaderActions`, `_panelHeaderContentKey`, `panel-header-menu.ts`, инициализация в `houseplan-panel.ts`, а также начало и новый случай smoke-сценария."
-        },
-        "usage": {
-          "input_tokens": 26,
-          "cache_creation_input_tokens": 40711,
-          "cache_read_input_tokens": 251146,
-          "output_tokens": 7002,
-          "output_tokens_details": {
-            "thinking_tokens": 1478
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 40711,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИзменение можно принимать. Исправлена реальная ошибка продукта. Состояние кнопки бокового меню HA хранится в кэше `_panelMenuHassKey`, который вычисляется из `hass` и `narrow`, но до правки обновлялся только при присвоении `hass`. После сужения панели в кэше оставалось старое значение `narrow`. Если в этот момент открыть компактное меню действий, оно запоминало ключ шапки с этим устаревшим значением. Первое же обновление `hass` пересчитывало ключ, проверка `current()` давала false, и меню само закрывалось. Это совпадает с обоими отказами из задачи. Правка в одну строку пересчитывает кэш вместе с `narrow` по той же формуле `panelMenuKey`, поэтому ключ становится одинаковым до и после постороннего обновления `hass`. Smoke-случай воспроизводит именно этот сценарий. Блокеров нет.\n\n## Понимание решения\n\nЗадача: два редких отказа в HA E2E. В #1371 меню после сужения до 390 px не становилось активным. В #1428 у текущего пункта при клавиатурной навигации рамка была не того цвета. Исполнитель показал, что у обоих отказов одна причина: компактное меню действий закрывается само.\n\nКак устроено. `_openHeaderActions` (src/houseplan-card.ts:1370–1392) запоминает `key = _panelHeaderContentKey(head)`. Функция `current()` следит, чтобы ключ шапки не менялся. Если ключ изменился, меню закрывается и получает `inert`. `_panelHeaderContentKey` (1400–1414) включает и `this.narrow`, и кэш `_panelMenuHassKey`. Кэш до правки обновлялся только в ветке `requestUpdate('hass')` (725–731) через `panelMenuKey(hass, narrow, label)`. В `panelMenuState` видимость кнопки зависит от `narrow || dockedSidebar === 'always_hidden'`. Поэтому при обычном `dockedSidebar: 'auto'` переход `narrow` false→true оставлял в кэше `visible:false`. Следующий `hass` давал `visible:true`, ключ шапки менялся, и открытое меню закрывалось.\n\nПосле правки в `requestUpdate` при `name === 'narrow' && panelHost` кэш пересчитывается по той же формуле (строки 734–739). Отдельный `super.requestUpdate('panelMenu')` не нужен: обновление и так запрашивается из-за изменения `narrow`.\n\nРазобраны пути:\n- ветка `hass`;\n- новая ветка `narrow`;\n- ветка скрытой страницы с отложенной перерисовкой (743–747): кэш обновляется до неё, сами изменения откладываются как раньше;\n- исключение `narrow` и `panelSidebarOpen` из маршрутизации живого редактора (749);\n- инициализация в `houseplan-panel.ts:179–186`: `panelHost` ставится раньше `narrow` и `hass`;\n- smoke-сценарий и его locator меню `:not([inert])`.\n\n## Разбор решения\n\n### Корректность первопричины\n\nОбъяснение исполнителя подтверждается кодом. Ключ шапки содержит `narrow` дважды: напрямую и внутри кэша `_panelMenuHassKey`. Прямое значение актуально всегда, а кэш обновлялся только по `hass`. Поэтому ключ, запомненный в окне между присвоением `narrow` и следующим `hass`, неизбежно расходился с ключом после этого `hass`. Ни на гонку, ни на нестабильность теста это не похоже: ошибка детерминированно воспроизводится при `dockedSidebar:'auto'`. При `always_hidden` она не проявлялась, потому что `visible` не зависит от `narrow`, — этим объясняется редкость в ночных прогонах.\n\nОснование: src/houseplan-card.ts:725–731 (только ветка `hass`), 1376–1379 (`current()` сравнивает ключ), 1408–1409 (в ключе `this.narrow` и `_panelMenuHassKey`); src/panel-header-menu.ts:21–23, 27–31.\n\n### Выбор исправления\n\nПравка минимальная и симметрична существующей ветке `hass`: та же функция с теми же аргументами. Она не порождает лишних обновлений, потому что перерисовку запрашивает сама установка `narrow`. Отказ от альтернативы (убрать `narrow` из `panelMenuKey`) обоснован. Альтернатива чище по смыслу, так как `narrow` уже есть в ключе шапки, но меняет контракт функции и её unit-тест, а результат для пользователя тот же. Компромисс разумный. Комментарий в коде объясняет неочевидную причину — HA присваивает `narrow` и `hass` по отдельности — и не пересказывает строку.\n\nОснование: src/houseplan-card.ts:734–739.\n\n### Жизненный цикл: скрытая страница, первичная установка, редактор\n\nКэш пересчитывается до ветки скрытой страницы. Это только данные, а `narrow` по-прежнему попадает в `_hiddenRenderChanges` и будет обработан при возврате на страницу, так что отложенная перерисовка работает как раньше. В `houseplan-panel` порядок такой: `panelHost = true`, потом `narrow`, потом `hass`. При первичной установке `narrow` до появления `hass` в кэш попадает проекция с `hass` undefined, и первое присвоение `hass` её корректно перезапишет и запросит `panelMenu`; этот путь не изменился. Если `panelHost` не задан, кэш не используется, условие `&& this.panelHost` это соблюдает. Ветка `narrow` расположена до проверки маршрутизации редактора и не влияет на неё.\n\nОснование: src/houseplan-card.ts:738–747, 749–750; src/houseplan-panel.ts:179–186.\n\n### Smoke-регрессия\n\nНовый случай точно воспроизводит условие: присвоение `narrow` без `hass` при `dockedSidebar:'auto'`, открытое меню, затем посторонний тик `hass`. Locator `menu` исключает `[inert]`, поэтому `count()===1` действительно отличает закрытое меню от открытого. Проверка `aria-expanded` дополняет её. Исполнитель сообщает, что без правки в src случай падает (`0 !== 1`); я это не запускал, но по коду такое поведение ожидаемо. Случай восстанавливает состояние через Escape и не ломает следующий `reducedMotion`-случай: тот снова делает `resize(390)` при `narrow=true`.\n\nОснование: demo/smoke_compact_header_polish.mjs:17, 26–29, 140–152 (по diff).\n\n### Требования задачи\n\nОжидания исходных сценариев #1371 и #1428 не менялись, что соответствует требованию «оба исходных ожидания сохраняем». Симптом с цветом рамки исполнитель объясняет как снимок посреди CSS-перехода `border-color` на уже закрывающемся меню. Это правдоподобно: при `inert` и blur класс текущего пункта снимается, и цвет уходит в переход. Подтверждение на HA beta (2026.12.3, 3/3) и новый E2E-сценарий в отдельном репозитории известны только со слов исполнителя.\n\nОснование: Контекст исполнителя; diff не затрагивает E2E-ожидания в этом репозитории.\n\n### Документация и ledger\n\nЗаписи CHANGELOG (en/ru) и `docs/release-ledger/v2.1.3/1957.json` описывают поведение для пользователя и оформлены как соседние записи. Категория `stable-fix` согласуется с тем, что ветка `hass` с кэшем существует с конца октября–ноября (blame ca459f31c7, 1b90acd624).\n\nОснование: docs/CHANGELOG.md, docs/CHANGELOG.ru.md, docs/release-ledger/v2.1.3/1957.json; git blame src/houseplan-card.ts:725–730.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСборку, smoke и E2E я не запускал. Из результатов S6 использован только receipt «Тесты для задачи #1957 (перед ревью)» на c6f743bb со статусом passed. Утверждения исполнителя о том, что smoke падает без правки, и о прогонах на HA 2026.12.3 (3/3 для пробы и для #1371 и #1428) взяты из его контекста; доказательства этих прогонов я не видел. Новый сценарий в houseplan-e2e лежит в отдельном репозитории и PR, я его не читал. Исходные ночные job по ссылкам из задачи недоступны, поэтому то, что #1428 объясняется закрытием меню, а не самой рамкой, я принимаю по описанию исполнителя и по логике кода (`inert` и blur снимают класс текущего пункта). По исходникам изучены: `requestUpdate`/`shouldUpdate`, `_openHeaderActions`, `_panelHeaderContentKey`, `panel-header-menu.ts`, инициализация в `houseplan-panel.ts`, а также начало и новый случай smoke-сценария.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 8ed93f9fff5eb2018f1e6d65b38a5c56598df48b → c6f743bb60ad321de77562f4d2cb3e9242646b20\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1957, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n### Цель и результат\nОба старых отказа — одна ошибка продукта, а не нестабильность сценариев. После перехода панели в узкий режим `_panelMenuHassKey` (входит в `_panelHeaderContentKey`) оставался вычисленным со старым `narrow` до ближайшего обновления `hass`. Компактное меню действий, открытое в этом окне, запоминало устаревший ключ шапки. Первое постороннее `state_changed` пересчитывало ключ, `current()` возвращал false, меню получало `inert` и закрывалось само.\n- #1371 (15.12): после перехода 1800 → 390 px меню открылось (`aria-expanded=true` через ~60 мс) и тут же закрылось.\n- #1428 (17.12): через ~150–280 мс после ArrowDown у меню появились `inert` и `aria-hidden`, класс текущего пункта снялся на blur. `colorMatches:false` в отчёте — последнее значение опроса, снятое посреди перехода `border-color`; рамка и цвет акцента не виноваты.\n\nПосле исправления ключ пересчитывается вместе с `narrow`, и меню остаётся открытым. Ожидания обоих исходных сценариев не менялись.\n\n### Решение и альтернативы\n`requestUpdate('narrow')` у карточки в панели пересчитывает `_panelMenuHassKey` тем же `panelMenuKey(hass, narrow, label)`, что и путь `hass` (`src/houseplan-card.ts`). Перерисовку и так запрашивает само изменение `narrow`.\n\nАльтернатива — убрать `narrow` из проекции `panelMenuKey` и оставить в ней только поля `hass`. Это меняет контракт функции и её unit-тест #1120 и в итоге даёт то же самое: `narrow` уже отдельно входит в ключ шапки. Выбрана меньшая правка.\n\n### Риски и места для внимания\n- `requestUpdate('narrow')` приходит и в скрытом состоянии страницы, до отложенной перерисовки. Ключ здесь — только данные, перерисовку по-прежнему откладывает существующий механизм.\n- `houseplan-panel` ставит `panelHost` до `narrow` и до `hass`, поэтому первичная установка корректна.\n\n### Проверки и ограничения\n- **Fake-hass smoke** `demo/smoke_compact_header_polish.mjs`: новый случай с обычным `dockedSidebar:'auto'`, `narrow` false→true, открытое меню и посторонний тик `hass`. Без правки `src` случай падает на своей проверке (`0 !== 1`), с правкой весь smoke зелёный.\n- **Локальный HA beta 2026.12.3 + v2.2.0-beta.7:** проба детерминированно закрывает меню настоящим `state_changed` через API HA. Сборка ветки на том же HA: проба и исходные `#1371` и `#1428` проходят 3/3.\n- **houseplan-e2e:** новый сценарий `#1957 …` в `tests/compact-header-polish.admin.spec.mjs` и запись `task-impact/1957.md` (отдельный PR). На v2.2.0-beta.7 сценарий ловит дефект 3/3 как `known(…)`, на сборке ветки проходит всерьёз.\n```\n\n</details>\n",
-        "createdAt": "2026-12-23T20:06:39.426Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1957,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1957",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "### Цель и результат\nОба старых отказа — одна ошибка продукта, а не нестабильность сценариев. После перехода панели в узкий режим `_panelMenuHassKey` (входит в `_panelHeaderContentKey`) оставался вычисленным со старым `narrow` до ближайшего обновления `hass`. Компактное меню действий, открытое в этом окне, запоминало устаревший ключ шапки. Первое постороннее `state_changed` пересчитывало ключ, `current()` возвращал false, меню получало `inert` и закрывалось само.\n- #1371 (15.12): после перехода 1800 → 390 px меню открылось (`aria-expanded=true` через ~60 мс) и тут же закрылось.\n- #1428 (17.12): через ~150–280 мс после ArrowDown у меню появились `inert` и `aria-hidden`, класс текущего пункта снялся на blur. `colorMatches:false` в отчёте — последнее значение опроса, снятое посреди перехода `border-color`; рамка и цвет акцента не виноваты.\n\nПосле исправления ключ пересчитывается вместе с `narrow`, и меню остаётся открытым. Ожидания обоих исходных сценариев не менялись.\n\n### Решение и альтернативы\n`requestUpdate('narrow')` у карточки в панели пересчитывает `_panelMenuHassKey` тем же `panelMenuKey(hass, narrow, label)`, что и путь `hass` (`src/houseplan-card.ts`). Перерисовку и так запрашивает само изменение `narrow`.\n\nАльтернатива — убрать `narrow` из проекции `panelMenuKey` и оставить в ней только поля `hass`. Это меняет контракт функции и её unit-тест #1120 и в итоге даёт то же самое: `narrow` уже отдельно входит в ключ шапки. Выбрана меньшая правка.\n\n### Риски и места для внимания\n- `requestUpdate('narrow')` приходит и в скрытом состоянии страницы, до отложенной перерисовки. Ключ здесь — только данные, перерисовку по-прежнему откладывает существующий механизм.\n- `houseplan-panel` ставит `panelHost` до `narrow` и до `hass`, поэтому первичная установка корректна.\n\n### Проверки и ограничения\n- **Fake-hass smoke** `demo/smoke_compact_header_polish.mjs`: новый случай с обычным `dockedSidebar:'auto'`, `narrow` false→true, открытое меню и посторонний тик `hass`. Без правки `src` случай падает на своей проверке (`0 !== 1`), с правкой весь smoke зелёный.\n- **Локальный HA beta 2026.12.3 + v2.2.0-beta.7:** проба детерминированно закрывает меню настоящим `state_changed` через API HA. Сборка ветки на том же HA: проба и исходные `#1371` и `#1428` проходят 3/3.\n- **houseplan-e2e:** новый сценарий `#1957 …` в `tests/compact-header-polish.admin.spec.mjs` и запись `task-impact/1957.md` (отдельный PR). На v2.2.0-beta.7 сценарий ловит дефект 3/3 как `known(…)`, на сборке ветки проходит всерьёз."
-        },
-        "artifactId": 17700284420,
-        "runId": 51425957136,
-        "runAttempt": 1,
-        "completedAt": "2026-12-23T20:06:42Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51425957136",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "8ed93f9fff5eb2018f1e6d65b38a5c56598df48b"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1798056441720,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     },
     "1958": {
       "issue": 1958,
@@ -3534,72 +3412,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1957,
-    "worker": "finish",
-    "token": "1226:finish:d952100d-549b-4692-88ee-1b0e5b15ba09:finish:1:admit",
-    "fence": 1226,
-    "materialSha": "c6f743bb60ad321de77562f4d2cb3e9242646b20",
-    "expectedBase": "8ed93f9fff5eb2018f1e6d65b38a5c56598df48b",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798055998997,
-    "expiresAt": 1798060037935,
-    "patchId": "86e7e30bc6ce41e1392a87aad99b95679292534f",
-    "reviewRequest": "review:1957:1:86e7e30bc6ce41e1392a87aad99b95679292534f:8ed93f9fff5eb2018f1e6d65b38a5c56598df48b"
-  },
+  "active": null,
   "events": {
-    "finish:d952100d-549b-4692-88ee-1b0e5b15ba09:finish:2:synchronized": {
-      "digest": "9989c8d27e2dc3e953cc4ff058c1340c0020374ee1086306beb182bff1b6223f",
-      "issue": 1957
-    },
-    "github:51425269099:1:completions:message:2b52fc45a9277d36cfb0d3b351377d554a6963909d83c58c9c9ace554c887582": {
-      "digest": "1fc037f332153bd0c330450e31362d69d6e506a68f20961daec36823b078072c",
-      "issue": 1957
-    },
-    "github:51425269099:1:completions:message:87cd92c48c75a329a0c07d2c1d38548bb73aa84f2036c9ba8fce628819c11d13": {
-      "digest": "0b6afd87eb03bd3e87502b1fe09d42b76c58a73b525d7ddb56e509f6d40bfb9f",
-      "issue": 1957
-    },
-    "finish:3386e37d-2da1-408c-9372-67e3f956580b": {
-      "digest": "a2c0e96b84299c04fc6bb992a9748937fed8ee91d0e3b2b05f7098ecffcabdf4",
-      "issue": 1957
-    },
-    "finish:a323a6ce-cbc3-43b9-937d-4c53f6ff3110": {
-      "digest": "4ab68407ec2d3f810ea8da151ea9dcd595db6a40962845c8389ad9edef362402",
-      "issue": 1957
-    },
-    "finish:cdf8c0e0-ca88-4ac3-87f1-bb9e1d7811dc": {
-      "digest": "d342e2d63edcf62fd5bd9dd2850f10765ee22350dcad6254f9186a50b257232b",
-      "issue": 1957
-    },
-    "finish:d952100d-549b-4692-88ee-1b0e5b15ba09:finish:3:s6-label": {
-      "digest": "ef41d354a989c32355d5ead22ba362f1008d1a83b6af9736ed6cf7f5438e222e",
-      "issue": 1957
-    },
-    "finish:d952100d-549b-4692-88ee-1b0e5b15ba09:finish:4:review-requested": {
-      "digest": "be51c651095dc229538388d72f563b2387dde41d8a986ce472a0ebd333115d02",
-      "issue": 1957
-    },
-    "github:51425870567:1:tick:0:review-retry": {
-      "digest": "6dae2ffa83b11bd0b7e3f08d8effd94c41af54941afb435c96fa4943a0f8b432",
-      "issue": 1957
-    },
-    "github:51425870567:1:completions:message:4ad6890b8042f472d9a7990bdf1fba468bd4a34ad2d2b6f312579dda5dfb3a77": {
-      "digest": "81134d21bee9ac55588145cf3166cd4032114a582b504584cca7780d7675190f",
-      "issue": 1957
-    },
-    "github:51426656259:1:tick:0:review-presentation": {
-      "digest": "44aefd305f51c7cbcb729bcbbb239eff6005174e31463ff2f9a9eb8bc527d393",
-      "issue": 1957
-    },
-    "github:51426656259:1:tick:0:review-complete": {
-      "digest": "73ad9fe74e7a0a5b8995cebc205237e1e84c97722645a208a885f981dc653900",
-      "issue": 1957
-    },
-    "finish:d952100d-549b-4692-88ee-1b0e5b15ba09:finish:7:automation-pending": {
-      "digest": "445b36015d14e5d68168a890cdd5bf995bb946c9b28b18559b5a0d81df7ab3be",
-      "issue": 1957
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3626,66 +3440,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:d952100d-549b-4692-88ee-1b0e5b15ba09": {
-      "digest": "825613299544df3e4bda9c724549e57649dd2a2dc4b8a6a46873ba3566c64c6a",
-      "issue": 1957,
-      "message": {
-        "kind": "queued",
-        "issue": 1957,
-        "at": 1798055995064,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "c6f743bb60ad321de77562f4d2cb3e9242646b20",
-        "delivered": true
-      }
-    },
-    "finish:d952100d-549b-4692-88ee-1b0e5b15ba09:finish:1:admit": {
-      "digest": "2f0e1b1db2798c85788760b0ba61964c587c99f01d4452b2b26d2678cf393cb7",
-      "issue": 1957,
-      "message": {
-        "kind": "admitted",
-        "issue": 1957,
-        "at": 1798055998997,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "c6f743bb60ad321de77562f4d2cb3e9242646b20",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:d952100d-549b-4692-88ee-1b0e5b15ba09:finish:3:s6-complete": {
-      "digest": "31c189ec89f8a76ee66cc0649911b6a2056affc59a7f9aabe35874c48593b1bf",
-      "issue": 1957,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1957,
-        "at": 1798056161954,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "c6f743bb60ad321de77562f4d2cb3e9242646b20",
-        "phase": "review",
-        "evidence": {
-          "id": "20261223T200013430-d16d167a",
-          "name": "Тесты для задачи #1957 (перед ревью)",
-          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261223T200013430-d16d167a/report.json",
-          "materialSha": "c6f743bb60ad321de77562f4d2cb3e9242646b20",
-          "status": "passed",
-          "finishedAt": "2026-12-23T20:02:40.686Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "### Цель и результат\nОба старых отказа — одна ошибка продукта, а не нестабильность сценариев. После перехода панели в узкий режим `_panelMenuHassKey` (входит в `_panelHeaderContentKey`) оставался вычисленным со старым `narrow` до ближайшего обновления `hass`. Компактное меню действий, открытое в этом окне, запоминало устаревший ключ шапки. Первое постороннее `state_changed` пересчитывало ключ, `current()` возвращал false, меню получало `inert` и закрывалось само.\n- #1371 (15.12): после перехода 1800 → 390 px меню открылось (`aria-expanded=true` через ~60 мс) и тут же закрылось.\n- #1428 (17.12): через ~150–280 мс после ArrowDown у меню появились `inert` и `aria-hidden`, класс текущего пункта снялся на blur. `colorMatches:false` в отчёте — последнее значение опроса, снятое посреди перехода `border-color`; рамка и цвет акцента не виноваты.\n\nПосле исправления ключ пересчитывается вместе с `narrow`, и меню остаётся открытым. Ожидания обоих исходных сценариев не менялись.\n\n### Решение и альтернативы\n`requestUpdate('narrow')` у карточки в панели пересчитывает `_panelMenuHassKey` тем же `panelMenuKey(hass, narrow, label)`, что и путь `hass` (`src/houseplan-card.ts`). Перерисовку и так запрашивает само изменение `narrow`.\n\nАльтернатива — убрать `narrow` из проекции `panelMenuKey` и оставить в ней только поля `hass`. Это меняет контракт функции и её unit-тест #1120 и в итоге даёт то же самое: `narrow` уже отдельно входит в ключ шапки. Выбрана меньшая правка.\n\n### Риски и места для внимания\n- `requestUpdate('narrow')` приходит и в скрытом состоянии страницы, до отложенной перерисовки. Ключ здесь — только данные, перерисовку по-прежнему откладывает существующий механизм.\n- `houseplan-panel` ставит `panelHost` до `narrow` и до `hass`, поэтому первичная установка корректна.\n\n### Проверки и ограничения\n- **Fake-hass smoke** `demo/smoke_compact_header_polish.mjs`: новый случай с обычным `dockedSidebar:'auto'`, `narrow` false→true, открытое меню и посторонний тик `hass`. Без правки `src` случай падает на своей проверке (`0 !== 1`), с правкой весь smoke зелёный.\n- **Локальный HA beta 2026.12.3 + v2.2.0-beta.7:** проба детерминированно закрывает меню настоящим `state_changed` через API HA. Сборка ветки на том же HA: проба и исходные `#1371` и `#1428` проходят 3/3.\n- **houseplan-e2e:** новый сценарий `#1957 …` в `tests/compact-header-polish.admin.spec.mjs` и запись `task-impact/1957.md` (отдельный PR). На v2.2.0-beta.7 сценарий ловит дефект 3/3 как `known(…)`, на сборке ветки проходит всерьёз.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
