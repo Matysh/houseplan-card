@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52688,
+  "revision": 52689,
   "nextTicket": 1223,
   "nextFence": 1222,
   "tasks": {
@@ -2455,7 +2455,7 @@
       "track": "ship",
       "layer": "product",
       "branch": "codex/1959-host-opening-browser-fixtures",
-      "materialSha": "858f171765a897ddee3fb75b34e1185f12c1e172",
+      "materialSha": "1613c48dffa174627f4c2b081305f9b584c4a287",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1221,
@@ -3462,11 +3462,12 @@
     "worker": "github-coordinator",
     "token": "1221:github:51410796827:1:tick:2:admit",
     "fence": 1221,
-    "materialSha": "858f171765a897ddee3fb75b34e1185f12c1e172",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "1613c48dffa174627f4c2b081305f9b584c4a287",
+    "expectedBase": "c8f0a55360abaa485d3e98a8bb33b50e7177e392",
+    "phase": "testing",
     "admittedAt": 1798051694777,
-    "expiresAt": 1798051994777
+    "expiresAt": 1798052021111,
+    "patchId": "5e1bfbf24d195874e9c0883b2d33a0640b593fb3"
   },
   "events": {
     "finish:ba86154c-c4cb-435a-aa57-aa083fb9d22f": {
@@ -3483,6 +3484,10 @@
     },
     "github:51406410395:1:completions:notice:4db1ba527daf1b4117d6a6357eb3ed98f2683461c7f7937c5704dd882e374057": {
       "digest": "2d78e9d50f9672184669a15028724d9815f7dda657a137a495f80ce55710a2f3",
+      "issue": 1959
+    },
+    "finish:7e448fbf-b329-4685-86eb-ab7eb2d2635e:finish:1:synchronized": {
+      "digest": "7f2f8bd6db2f27afb15661e562620f42490cb0f5a625c9620732807cc034142d",
       "issue": 1959
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
