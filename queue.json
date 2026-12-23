@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51590,
+  "revision": 51591,
   "nextTicket": 1179,
   "nextFence": 1179,
   "tasks": {
@@ -10021,7 +10021,8 @@
           "entry": 1,
           "detail": "Поведение механизма: process-next/test/runner.test.mjs: failed",
           "eventId": "finish:0c48c611-8b95-4322-a005-3d59c2d2306a:finish:3:return:return:1925"
-        }
+        },
+        "delivered": true
       }
     },
     "finish:0f7897f5-73b6-448f-958e-972d36fe5b6e": {
