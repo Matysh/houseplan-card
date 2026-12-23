@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52700,
-  "nextTicket": 1223,
+  "revision": 52701,
+  "nextTicket": 1224,
   "nextFence": 1223,
   "tasks": {
     "1210": {
@@ -2523,6 +2523,20 @@
         "entry": 1,
         "eventId": "finish:3d5f0f82-b0a3-429a-877f-9b9af244fcdd:finish:2:return:return:1960"
       }
+    },
+    "1961": {
+      "issue": 1961,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1961-warm-camera-fit-basis",
+      "materialSha": "fa18bb1012d63dc0e38c8b3be3c856b9e93912d6",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1223,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798051852643,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -3470,7 +3484,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1961
+  ],
   "active": null,
   "events": {
     "finish:ba86154c-c4cb-435a-aa57-aa083fb9d22f": {
@@ -3682,6 +3698,19 @@
           "entry": 1,
           "eventId": "finish:3d5f0f82-b0a3-429a-877f-9b9af244fcdd:finish:2:return:return:1960"
         }
+      }
+    },
+    "finish:751aa570-56ec-47b3-a55b-8c7771fc80ff": {
+      "digest": "78e398d8344a319221debb3f0391922b543de5b7ca21dedcb17e4d6a4354704b",
+      "issue": 1961,
+      "message": {
+        "kind": "queued",
+        "issue": 1961,
+        "at": 1798051852643,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "fa18bb1012d63dc0e38c8b3be3c856b9e93912d6"
       }
     }
   },
