@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51435,
+  "revision": 51436,
   "nextTicket": 1176,
   "nextFence": 1176,
   "tasks": {
@@ -9675,6 +9675,10 @@
       "digest": "a04bd93b7dc7d541fdebb3b2fc0b608e847a8655ee980ec63fecf898e0309586",
       "issue": 1921
     },
+    "github:51265467239:1:completions:message:f7d173124a762ffc77bf71dd79906e7f21cdf5c9dbed0aa67aefca1d3ee9a5f5": {
+      "digest": "d5058567a563b8e316af7a431964e4dd9941c18a62634b57c6633cb911081d48",
+      "issue": 1921
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9800,7 +9804,8 @@
           "entry": 2,
           "detail": "Открытие сохранённого плана в View: failed; Браузер: editor gestures: failed",
           "eventId": "finish:693f7387-9e81-4fdd-8beb-75ca9112a3f0:finish:3:return:return:1921"
-        }
+        },
+        "delivered": true
       }
     },
     "finish:f1bc0bdc-eb29-4aca-9f03-bf98018719b7": {
