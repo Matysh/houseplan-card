@@ -50,7 +50,9 @@ const res = await page.evaluate(async () => {
   out.toastHasStableKind = q('[data-hp="toast"][data-kind="message"]')?.textContent === 'contract smoke';
 
   const modeTools = {
-    plan: ['select', 'draw', 'column', 'rooms', 'merge', 'split', 'resize', 'opening', 'wall-thickness', 'delete-room'],
+    // Wall thickness is now a selected wall property, not a toolbar tool.
+    // Its compact and wide public hooks are exercised in smoke_editor_context_targets_1893.
+    plan: ['select', 'draw', 'column', 'rooms', 'merge', 'split', 'resize', 'opening', 'delete-room'],
     devices: ['add-device', 'device-inbox', 'icon-rules'],
     decor: ['select', 'backdrop', 'shapes', 'line', 'rect', 'ellipse', 'text', 'furniture', 'erase'],
   };

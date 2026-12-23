@@ -95,7 +95,10 @@ try{
   const properties=card.locator('[data-hp="properties-panel"]');
   await properties.locator('[data-property="cm"] input').fill('14');
   await properties.locator('[data-property="cm"] input').press('Enter');
-  await page.waitForFunction(async()=>{const state=await window.__lab.snapshot();return state.config.spaces[0].partitions.find(w=>w.id==='wall').cm===14;});
+  await properties.locator('[data-action="properties-save"]').click();
+  await page.waitForFunction(()=>!window.__card._editorRuntime.properties.fields.draft);
+  assert.equal((await core.rpc({op:'snapshot'})).result.config.spaces[0].partitions.find(w=>w.id==='wall').cm,14,
+    'explicit Save writes the new wall thickness to the real core');
   // This storage witness starts the next native hit in the fitted editor.
   // Intermediate header widths deliberately omit the zoom buttons.
   await page.evaluate(()=>window.__card._fitAll());

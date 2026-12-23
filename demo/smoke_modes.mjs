@@ -56,7 +56,7 @@ out.planIconsVisible = await page.evaluate(() => {
   const dev = sr.querySelector('.dev');
   return dev ? getComputedStyle(dev).display !== 'none' : false;
 });
-// 4) режим Устройства: drag работает, клик открывает редактор
+// 4) режим Устройства: drag работает, обычный клик выделяет устройство
 await page.evaluate(() => window.__card._setMode('devices'));
 await page.waitForFunction(() => window.__card._modeTransitionBusy === false);
 out.devices = await st();
@@ -73,16 +73,13 @@ out.devDragWorks = await page.evaluate(async () => {
   const after = { ...c._pos(d) };
   return Math.abs(after.x - before.x) + Math.abs(after.y - before.y) > 0.5;
 });
-out.devClickOpensEditor = await page.evaluate(async () => {
+const markerId = 'd_lamp';
+await page.locator(`houseplan-card [data-hp="device"][data-id="${markerId}"]`).click();
+await page.evaluate(() => window.__hpTest.settled());
+out.devClickSelectsWithoutModal = await page.evaluate(id => {
   const c = window.__card;
-  c._deviceDrag = null;
-  const d = c._devices.find((x) => x.space === 'f1');
-  c._clickDevice({ stopPropagation(){} }, d);
-  await c.updateComplete;
-  const r = !!c._markerDialog;
-  c._markerDialog = null;
-  return r;
-});
+  return c._editorRuntime.properties.identity?.objectId === id && !c._markerDialog;
+}, markerId);
 // 5) назад в view
 await page.evaluate(() => window.__card._setMode('view'));
 await page.waitForFunction(() => window.__card._modeTransitionBusy === false);

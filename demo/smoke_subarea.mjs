@@ -56,6 +56,8 @@ const res = await page.evaluate(async () => {
   out.crossSpaceCentered = !!crossPos && crossPos.s === 'garden'
     && Math.abs(crossPos.x - 0.70) < 0.03 && Math.abs(crossPos.y - 0.65) < 0.03;
 
+  // Settings belong to a device on the active floor. Follow it there.
+  await window.__hpTest.switchSpace('garden');
   c._openMarkerDialog(moved); await c.updateComplete;
   out.haReopenRoom = c._markerDialog?.room === 'garden#@garden-shed-a';
   c._markerDialog = null;
@@ -64,7 +66,7 @@ const res = await page.evaluate(async () => {
   // Защитный негативный кейс: transient runtime-пара с room_id из другого
   // пространства не роняет диалог и не переписывает сохранённый marker.
   const persistedBeforeInvalidOpen = JSON.stringify(haMarker);
-  c._openMarkerDialog({ ...moved, space: 'f1' }); await c.updateComplete;
+  c._openMarkerDialog({ ...moved, marker: { ...moved.marker, room_id:'rc' } }); await c.updateComplete;
   const invalidSelect = c.shadowRoot?.querySelector('#marker-room');
   out.invalidPairPlaceholder = invalidSelect?.value === '';
   out.invalidPairReadOnly = JSON.stringify(
