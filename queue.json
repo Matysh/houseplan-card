@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52680,
+  "revision": 52681,
   "nextTicket": 1222,
   "nextFence": 1221,
   "tasks": {
@@ -2394,6 +2394,13 @@
         "finishedAt": "2026-12-23T18:42:11.180Z",
         "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51408215593",
         "execution": "github"
+      },
+      "reviewRound": null,
+      "reviewRequest": "review:1955:2:40a0241bf4f920c083295ea62a1ebb64df4b0912:c7374295281db9b14415846733939a0945882677",
+      "reviewMaterial": {
+        "materialSha": "c8f0a55360abaa485d3e98a8bb33b50e7177e392",
+        "expectedBase": "c7374295281db9b14415846733939a0945882677",
+        "patchId": "40a0241bf4f920c083295ea62a1ebb64df4b0912"
       }
     },
     "1956": {
@@ -3444,6 +3451,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "code:1955:review:1955:2:40a0241bf4f920c083295ea62a1ebb64df4b0912:c7374295281db9b14415846733939a0945882677": {
+      "issue": 1955,
+      "kind": "code",
+      "requestId": "review:1955:2:40a0241bf4f920c083295ea62a1ebb64df4b0912:c7374295281db9b14415846733939a0945882677",
+      "materialSha": "c8f0a55360abaa485d3e98a8bb33b50e7177e392",
+      "expectedBase": "c7374295281db9b14415846733939a0945882677",
+      "patchId": "40a0241bf4f920c083295ea62a1ebb64df4b0912",
+      "status": "pending",
+      "presentation": {
+        "round": null,
+        "occurredAt": "2026-12-23T18:42:56.129Z"
+      }
     }
   },
   "waiting": [
@@ -3459,7 +3479,8 @@
     "phase": "review",
     "admittedAt": 1798050862556,
     "expiresAt": 1798054964779,
-    "patchId": "40a0241bf4f920c083295ea62a1ebb64df4b0912"
+    "patchId": "40a0241bf4f920c083295ea62a1ebb64df4b0912",
+    "reviewRequest": "review:1955:2:40a0241bf4f920c083295ea62a1ebb64df4b0912:c7374295281db9b14415846733939a0945882677"
   },
   "events": {
     "finish:ba86154c-c4cb-435a-aa57-aa083fb9d22f": {
@@ -3560,6 +3581,10 @@
     },
     "finish:49613d91-d8bd-4c88-9a9c-e71a1b987ff5:finish:3:s6-label": {
       "digest": "05e0ca2efa88f1a260757e54c74154f6a62be49bdbb0f54a08ffa5f9dec5a6d2",
+      "issue": 1955
+    },
+    "finish:49613d91-d8bd-4c88-9a9c-e71a1b987ff5:finish:4:review-requested": {
+      "digest": "22f1eae4a136cb527836badb0f3a6b39a71aeb10885d593c835e5b814e3b63ec",
       "issue": 1955
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
