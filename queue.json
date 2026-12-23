@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52346,
+  "revision": 52347,
   "nextTicket": 1203,
   "nextFence": 1203,
   "tasks": {
@@ -2005,7 +2005,17 @@
         "demo/smoke_plan_3d_lower_walls.mjs",
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md"
-      ]
+      ],
+      "s6": {
+        "id": "20261223T134537232-8f0242d6",
+        "name": "Тесты для задачи #1932 (перед слиянием)",
+        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T134537232-8f0242d6/report.json",
+        "materialSha": "b7ee2577c1c716a522b3fda1c29b6a948084b93f",
+        "status": "passed",
+        "finishedAt": "2026-12-23T13:46:56.756Z",
+        "execution": "wsl",
+        "failures": []
+      }
     },
     "1933": {
       "issue": 1933,
@@ -3385,14 +3395,18 @@
     "fence": 1202,
     "materialSha": "b7ee2577c1c716a522b3fda1c29b6a948084b93f",
     "expectedBase": "da1579adf4352057d75786b92290740a135127d5",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1798033623047,
-    "expiresAt": 1798033929362,
+    "expiresAt": 1798037235883,
     "patchId": "667bb29c51e8e5947435fb1baea68031524ac275"
   },
   "events": {
     "finish:d814688b-2ca8-426c-8dba-12aca34882c7:finish:2:synchronized": {
       "digest": "eebdd51e2c9bd0ba13806c00289b10a7b80a86c5339f88b009cea199e00724ab",
+      "issue": 1932
+    },
+    "finish:d814688b-2ca8-426c-8dba-12aca34882c7:finish:3:s6-complete": {
+      "digest": "e57e164c2b49523806a7c537503eeb38162ce36c7957e2163735ba9d0da41f99",
       "issue": 1932
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
