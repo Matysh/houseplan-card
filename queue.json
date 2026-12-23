@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52079,
-  "nextTicket": 1190,
+  "revision": 52080,
+  "nextTicket": 1191,
   "nextFence": 1189,
   "tasks": {
     "1210": {
@@ -2486,6 +2486,20 @@
       "status": "S6-in-progress",
       "readyAt": 1798024998403,
       "reviewEntry": 1
+    },
+    "1937": {
+      "issue": 1937,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1937-vacuum-calibration-tray",
+      "materialSha": "6f28bc91c63ced854844858f3aac6973eee85790",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1190,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798025759026,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -3447,7 +3461,8 @@
     }
   },
   "waiting": [
-    1936
+    1936,
+    1937
   ],
   "active": {
     "issue": 1930,
@@ -3682,6 +3697,19 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:7a9c1350-3e62-44d1-b039-a36a7b2ac67a": {
+      "digest": "2e89eaed0cb50d63066c064f7b9fbb02683a1bfda339734929d41411ea755881",
+      "issue": 1937,
+      "message": {
+        "kind": "queued",
+        "issue": 1937,
+        "at": 1798025759026,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "6f28bc91c63ced854844858f3aac6973eee85790"
       }
     }
   },
