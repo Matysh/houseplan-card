@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52576,
+  "revision": 52577,
   "nextTicket": 1216,
   "nextFence": 1216,
   "tasks": {
@@ -2515,7 +2515,22 @@
         "entry": 1,
         "detail": "Resolve docs/CHANGELOG.md against published v2.2.0-beta.7 before returning the release",
         "eventId": "release-return-finish:4ab58292-9e0b-4320-88f9-27c14652d3c5:finish:29:automation-pending:return:1958"
-      }
+      },
+      "patchId": "3f799147bce4926fb807ac15bd61b58883d28913",
+      "changedFiles": [
+        "custom_components/houseplan/const.py",
+        "custom_components/houseplan/manifest.json",
+        "demo/helpers/hosted-opening.mjs",
+        "demo/smoke_isometric_live_touch.mjs",
+        "demo/smoke_space_switch_transitions.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/RELEASE-NOTES.md",
+        "package-lock.json",
+        "package.json",
+        "src/houseplan-card.ts",
+        "src/houseplan-editor-runtime.ts"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -3489,10 +3504,11 @@
     "token": "1215:finish:1778ecad-a854-48f3-9133-0ffc0e05169a:finish:1:admit",
     "fence": 1215,
     "materialSha": "b4a8fc5f2c4c409f24ff48b8c614f5b1a6545717",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "b162e31060a13e6aef9ae06eeddd7d3aea97d190",
+    "phase": "testing",
     "admittedAt": 1798048402074,
-    "expiresAt": 1798048702074
+    "expiresAt": 1798048714334,
+    "patchId": "3f799147bce4926fb807ac15bd61b58883d28913"
   },
   "events": {
     "release-return-finish:4ab58292-9e0b-4320-88f9-27c14652d3c5:finish:1:automation-pending": {
@@ -3714,6 +3730,10 @@
     "github:51399597833:1:tick:0:return-label": {
       "digest": "509cda31dfc75bf5623aa3c0f1b1fd992bab3e896ebffc0dcb9c2fd490944848",
       "issue": 1956
+    },
+    "finish:1778ecad-a854-48f3-9133-0ffc0e05169a:finish:2:synchronized": {
+      "digest": "e265741a5b6c3b296a6199392be070145bd2d35fc1400ba0548e74bac2f1d391",
+      "issue": 1958
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
