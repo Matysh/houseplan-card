@@ -508,6 +508,21 @@ test('shared application/stand aggregation does not make every scenario a reader
     assert.ok(!shell.files.includes('test/tooltip-reader.test.mjs'));
     assert.ok(!shell.files.includes('demo/smoke_vacuum_unrelated.mjs'));
 }));
+test('#1924 browser facade changes exercise the real facade and device settings', async () => fixture({
+    'demo/helpers/hp-test.mjs': 'export const x=1;',
+    'demo/smoke_test_facade.mjs': '',
+    'demo/smoke_device_icon_picker.mjs': '',
+    'test/smoke-harness-contract.test.mjs': '',
+    'test/independent-photometry.test.mjs': '',
+}, async (dir) => {
+    const path = 'demo/helpers/hp-test.mjs';
+    const p = await select(dir, { track: 'show', changedFiles: [path] });
+    assert.deepEqual(domainsOf(path), ['toolchain']);
+    for (const witness of ['demo/smoke_test_facade.mjs', 'demo/smoke_device_icon_picker.mjs', 'test/smoke-harness-contract.test.mjs'])
+        assert.ok(p.files.includes(witness), witness);
+    assert.ok(!p.files.includes('test/independent-photometry.test.mjs'));
+}));
+
 test('shared test inputs and product-contract readers participate in product changes', async () => fixture({
     'test/helpers/geometry-commit.mjs': 'export const x=1;',
     'test/fixtures/wall-model.json': '{}',

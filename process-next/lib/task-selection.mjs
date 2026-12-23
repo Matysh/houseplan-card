@@ -62,6 +62,8 @@ const AGGREGATION_BOUNDARIES = new Map([
         show: ['demo/smoke_lazy_editor_chunk.mjs','test/bundle-assets.test.mjs'], ask: ['demo/smoke_view_recovery.mjs'] }],
     ['src/houseplan-panel.ts', { domains: ['navigation'], ship: ['demo/smoke_kiosk_space_navigation.mjs'],
         show: ['demo/smoke_native_card_presentation.mjs'], ask: ['demo/smoke_space_switch_transitions.mjs'] }],
+    ['demo/helpers/hp-test.mjs', { domains: ['toolchain'], ship: ['demo/smoke_test_facade.mjs', 'test/smoke-harness-contract.test.mjs'],
+        show: ['demo/smoke_device_icon_picker.mjs'] }],
 ]);
 const ADDRESS = [
     [/^custom_components\/houseplan\/(?:core\/)?agent_floor\.py$/, ['tests_backend/test_agent_floor.py']],
