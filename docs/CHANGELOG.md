@@ -6,6 +6,7 @@
 
 ## v2.2.0-beta.7 — 2026-12-23
 
+- Keep the whole plan fitted at 100% when switching between 2D and 3D, instead of storing a scale nobody chose. [#1956](https://github.com/Matysh/houseplan-card/issues/1956)
 - Start new text labels at 30 cm on every floor. [#1950](https://github.com/Matysh/houseplan-card/issues/1950)
 
 - Include zero-thickness walls when fitting the plan, so a copied floor with furniture still shows its entire outline. [#1951](https://github.com/Matysh/houseplan-card/issues/1951)

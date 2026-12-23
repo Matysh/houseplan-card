@@ -51,6 +51,7 @@ interface ModeTransitionPresentationHost {
   readonly reducedMotion: boolean;
   readonly renderProjection: PlanProjection;
   projectionPaintReady(): boolean;
+  projectionFitViewport(width: number, height: number): ModeVisualState['viewport'] | null;
   readonly rotation: PlanRotation;
   readonly spaceSelectLoad: Promise<unknown> | null;
   readonly modeSceneRevision: number;
@@ -116,6 +117,10 @@ export class ModeTransitionPresentation {
     if (this.projectionWaiting) {
       if (!this.projectionRendered || !this.host.projectionPaintReady()) return .5;
       this.projectionWaiting = false;
+      // The destination is ready and still transparent. A whole plan stays a
+      // whole plan: each projection has a fit of its own (#1956).
+      const fit = this.host.projectionFitViewport(state.to.stageWidth, state.to.stageHeight);
+      if (fit) for (const end of ['from', 'to'] as const) state[end] = {...state[end], viewport: {...fit, viewBox: {...fit.viewBox}}};
       // Give the destination its full fade-in after its first complete frame;
       // asset loading is not allowed to consume the visible half of the motion.
       state.startedAt = performance.now() - state.duration / 2;

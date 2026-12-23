@@ -1764,6 +1764,7 @@ export class HouseplanCard extends LitElement {
   private get _modeSceneSize() { return this._modePresenter.rasterSize; }
   private _modeProjectionSource: 'flat' | 'iso' | null = null;
   private _modeProjectionCrossing = false;
+  private _modeProjectionFitted = false;
   /** Retain the actual live Lit children until the projection commit. This
    * never duplicates DOM or builds an outgoing scene in the incoming mode. */
   private _modeProjectionScene: TemplateResult | null = null;
@@ -2000,6 +2001,11 @@ export class HouseplanCard extends LitElement {
       get renderProjection() { return card._renderProjection; },
       projectionPaintReady: () => !card._isoFirstFrame.pending(card._desiredProjection, !!card._isoSceneRuntime)
         && (card._renderProjection !== 'iso' || card._floorModelsReady() && card._spatial.hasCurrentPaint()),
+      projectionFitViewport: (width, height) => {
+        const fitted = card._modeProjectionFitted;
+        card._modeProjectionFitted = false;
+        return fitted ? card._fittedViewport(width, height) : null;
+      },
       get rotation() { return card._rotation; },
       get spaceSelectLoad() { return card._spaceSelectLoad; },
       get modeSceneRevision() { return card._modeSceneRevision; },
@@ -2036,6 +2042,30 @@ export class HouseplanCard extends LitElement {
   private _physicalCamera(camera: ModeVisualState['viewport'], width: number, height: number): CameraState {
     return canonicalPhysicalCamera(camera, {...this._projectionViewFrame(),
       size: [width, height]});
+  }
+
+  /** The whole plan is on the screen and nobody has moved or scaled it. Asked
+   * of the frame that presented the camera: the projection may have changed. */
+  private _cameraFitted(): boolean {
+    const size = this._lastValidStageSize;
+    if (!this._view || !size) return false;
+    if (this._usesScreenCamera) return !!this._screenReference && !this._screenReferencePending
+      && onScreenReference(this._cameraState(), this._screenReference);
+    const fit = fitView(this._viewFrame?.base ?? this._baseVb(), size[0] / size[1]), pixel = fit.w / size[0];
+    return Math.abs(this._zoom - 1) < 0.001
+      && (['x', 'y', 'w', 'h'] as const).every(key => Math.abs(this._view![key] - fit[key]) <= pixel);
+  }
+
+  /** The fit of the projection drawn now, as a physical camera (#1956). */
+  private _fittedViewport(width: number, height: number): ModeVisualState['viewport'] | null {
+    if (!(width > 0) || !(height > 0)) return null;
+    const vb = this._baseVb(), size: [number, number] = [width, height];
+    const camera = this._usesScreenCamera
+      ? screenCameraTarget(vb, this._displayBase(vb), this._sceneRotation, size, screenFreeArea(...size,
+        this._centerSummary ? this._summary?.screenGeometry(false)?.panel ?? null : null), 1, this._sceneDepthScale)?.camera
+      : { zoom: 1, viewBox: fitView(vb, width / height) };
+    return camera ? { ...physicalViewCamera(camera.viewBox, camera.zoom, {...this._projectionViewFrame(), size}),
+      viewBox: { ...camera.viewBox } } : null;
   }
 
   /** Scene dimensions measured by the mode presenter or viewport owner. */
@@ -2222,7 +2252,7 @@ export class HouseplanCard extends LitElement {
     this._modePlanControls = null;
     this._modeTransitionPreparing = false;
     this._modeTransitionForceAtomic = false;
-    this._modeProjectionSource = null; this._modeProjectionCrossing = false; this._modePresenter.projectionOpacity = 1; this._isoProjectionSnapshot = null;
+    this._modeProjectionSource = null; this._modeProjectionCrossing = false; this._modeProjectionFitted = false; this._modePresenter.projectionOpacity = 1; this._isoProjectionSnapshot = null;
     this._modeTransition.cancel(commitTarget);
     this._modePresenter.rasterSize = null;
     this._modePresenter.clip = null;
@@ -4489,6 +4519,7 @@ export class HouseplanCard extends LitElement {
       this.requestUpdate();
       return;
     }
+    const fitted = from !== to && this._projectionShown === from && this._cameraFitted();
     this._adoptViewPlane(this._presentedViewPlane(to));
     if (from === to) return;
     // Intake can discover the requested projection after a warm camera has
@@ -4498,7 +4529,11 @@ export class HouseplanCard extends LitElement {
     // A structural change: a running camera tween stops on its presented frame.
     this._cancelCameraTransition(false);
     // Only a camera that was on screen is kept; a cold 2.5D start opens home.
-    if (this._projectionShown === from) this._rezoom();
+    const fit = fitted && this._lastValidStageSize ? this._fittedViewport(...this._lastValidStageSize) : null;
+    if (fit) {
+      const camera = this._physicalCamera(fit, ...this._lastValidStageSize!);
+      this._view = camera.viewBox; this._zoom = camera.zoom;
+    } else if (this._projectionShown === from) this._rezoom();
     else {
       // A missing stage or a measured-but-veiled Flat shell is not a user's
       // physical camera. Let the existing restore/refit owner take the first
@@ -4533,6 +4568,7 @@ export class HouseplanCard extends LitElement {
       && !this._modeTransitionBusy && !this._floorSwitch && !this._floorPassive
       && !this._floorPreparation?.pending && !this._spatial.recovering) {
       this._cancelCameraTransition(false);
+      this._modeProjectionFitted = this._cameraFitted();
       this._modeProjectionSource = from;
       const visual = this._currentModeVisual('view');
       if (visual) {

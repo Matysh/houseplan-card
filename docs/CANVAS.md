@@ -197,6 +197,9 @@ paints geometry/styles without rebuilding the scene on each animation frame.
 Header overflow is decided before motion; the real controls move by translation.
 Projection changes fade out, commit one projection, then fade in on the same
 220 ms timeline. Reduced motion commits the final state atomically.
+Each projection has its own fit. A plan that was whole on the screen is fitted
+again in the destination and stays at 100%; a plan the user moved or scaled
+keeps its physical scale and centre (#1956).
 
 Editor gestures do not update saved View intent while the editor is open.
 Exiting saves the CURRENT floor's working zoom as its new View preference;
