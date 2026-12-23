@@ -129,8 +129,24 @@ async function upload(path, fields) {
 const file = ({ name, mimeType, buffer }) => ({ name, blob: new Blob([buffer], { type: mimeType }) });
 const picture = () => file({ name: 'e2e-tile.png', mimeType: 'image/png', buffer: readFileSync(IMAGE) });
 
+/**
+ * The furniture catalog is downloaded when somebody first looks at 3D, and only
+ * then the sofa is a picture instead of an outline. Ask for it before the first
+ * test, so that no frame depends on whether a 3D test has already run. Without
+ * the internet the outline stays: the tests do not need the picture.
+ */
+async function furnitureCatalog() {
+  const headers = { Authorization: `Bearer ${await accessToken('admin')}` };
+  for (const end = Date.now() + 60_000; Date.now() < end; await new Promise((r) => setTimeout(r, 500))) {
+    const reply = await fetch(`${HA_URL}/api/houseplan/furniture/catalog?view=3d`, { headers });
+    const state = reply.ok ? await reply.json() : null;
+    if (!state || (!state.loading && (state.manifest || state.error))) return;
+  }
+}
+
 let assets; // the same content always gets the same id, so uploading again changes nothing
 async function uploaded() {
+  if (!assets) await furnitureCatalog();
   assets ??= {
     image: (await upload('/api/houseplan/assets/upload', { file: picture() })).asset.asset_id,
     model: (await upload('/api/houseplan/assets/upload', { file: file(MODEL) })).asset.asset_id,
