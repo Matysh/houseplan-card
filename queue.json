@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51904,
+  "revision": 51905,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -317,42 +317,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "a2ab12d74261ff9b337332ff4e872483c668eb86"
-      }
-    },
-    "1318": {
-      "issue": 1318,
-      "branch": "codex/issue-1318-clock-probes",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "eff0eaf61f976b854b70c8f2fdbc66f8b909b488",
-      "mergedSha": "9b3fe4a5664f05c2fa2a75a726fff9513cb3b41f",
-      "mergedAt": 1793888342706,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "classificationAt": "cdf6c1f3ba19f706b241a4cead87fbb5f6e2818a",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "9b3fe4a5664f05c2fa2a75a726fff9513cb3b41f"
       }
     },
     "1319": {
