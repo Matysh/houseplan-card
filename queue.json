@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52075,
+  "revision": 52076,
   "nextTicket": 1190,
   "nextFence": 1189,
   "tasks": {
@@ -3487,6 +3487,10 @@
       "digest": "95773978f574ace39004884acbb422a6fd0884f0da83f3ac4fba2c8b9c01fac1",
       "issue": 1930
     },
+    "finish:4e9e1fa9-35d5-48da-b18e-1c3075acc3a0:finish:4:s6-label": {
+      "digest": "d0911e70ada814b58ee20f14f92e3328ea1565c22f1d7410a328a72c81b0ec65",
+      "issue": 1930
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3635,7 +3639,8 @@
         "resubmission": false,
         "reviewChanges": "Только тесты и один тестовый helper; код продукта и эталоны не менялись. Вместо сохранения на Enter или смене поля используются Save / Ctrl+Enter. Добавлены проверки отсутствия записи до Save. Проверки свойств и диалогов используют видимые пункты меню, выбора и контекстных действий. Вариант после отменённого drag по-прежнему проверяет первый Enter, позиций, истории и защиты от запоздалого события. Первые кадры стилей проверяются на тех же поверхностях, включая поповер толщины и диагностику пылесоса; грязный радарный черновик явно отменяется.\n\nАдресные локальные прогоны — OK:\n\n- `smoke_approved_ui_1207`, `smoke_decor`, `smoke_decor_group_style_cache`, `smoke_decor_line_click`, `smoke_decor_multiselect`, `smoke_decor_order`.\n- `smoke_device_icon_design`, `smoke_device_structure_history`, `smoke_dialog_picker_998` (включая Chromium, WebKit и настоящий MDI), `smoke_editor_guides_lifecycle`, `smoke_editor_styles_lazy`.\n- `smoke_editor_dimensions`, `smoke_furniture_showrooms`, `smoke_geometry_cleanup_842`, `smoke_legacy_coordinates_readonly`, `smoke_marker_write_rollback`, `smoke_opening_light_transparent`.\n\nОтдельный smoke 3D-углов исправлен в #1931. Необъяснённые отказы общего прогона не объявлены исправленными и не входят в этот diff.",
         "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review"
+        "toStatus": "S7-code-review",
+        "transitionConfirmed": true
       }
     }
   },
