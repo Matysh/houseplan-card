@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51903,
+  "revision": 51904,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -317,42 +317,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "a2ab12d74261ff9b337332ff4e872483c668eb86"
-      }
-    },
-    "1317": {
-      "issue": 1317,
-      "branch": "codex/issue-1317-help-paint",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "cc4654b3ca8dd40f4b8238d3b0abb70612829ade",
-      "mergedSha": "7cad147df2f62544206406a5c29c67471acd84d9",
-      "mergedAt": 1793887150529,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "classificationAt": "cdf6c1f3ba19f706b241a4cead87fbb5f6e2818a",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "7cad147df2f62544206406a5c29c67471acd84d9"
       }
     },
     "1318": {
