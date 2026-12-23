@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52351,
+  "revision": 52352,
   "nextTicket": 1203,
   "nextFence": 1203,
   "tasks": {
@@ -508,38 +508,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "4d06090e03b0c7ff6afe36a70aa8f4d3247adfb8"
-      }
-    },
-    "1884": {
-      "issue": 1884,
-      "branch": "codex/1884-ifc-imported-coordinate-gesture",
-      "track": "ship",
-      "layer": "infra",
-      "status": "S8-merged",
-      "expectedBase": "eae589f720d30833bd085b6c163a11bb9c7cf030",
-      "mergedSha": "3d55b724d7696086607485a2781ebe023e1978c6",
-      "mergedAt": 1797780062916,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "not-required"
       }
     },
     "1885": {
@@ -2016,7 +1984,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "b7ee2577c1c716a522b3fda1c29b6a948084b93f"
       }
     },
     "1933": {
@@ -3419,6 +3388,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:51347751130:1:1932": {
+      "digest": "c915dd001d68c6b7e6b7594fa372d5fbdbaf04782fa78e263b22c6277046265c",
+      "issue": 1932,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1932,
+        "at": 1798033891748,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "b7ee2577c1c716a522b3fda1c29b6a948084b93f"
       }
     }
   },
