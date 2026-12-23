@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52275,
+  "revision": 52276,
   "nextTicket": 1200,
   "nextFence": 1199,
   "tasks": {
@@ -3611,6 +3611,10 @@
       "digest": "2bf8a5d99428a93aa6fbcd95dc09b6dfd93901206999371502928328ff955083",
       "issue": 1944
     },
+    "github:51338595549:1:completions:message:fc73ea7bc2dcc63f2382429032aa314011d993bc3698f55396ac9ca9f3b4fb34": {
+      "digest": "6537f88fd792a5a4739f4bc8ccc9d10f0cca27a83dd52edd1093d39eeed8c4ed",
+      "issue": 1944
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3780,7 +3784,8 @@
         "reviewChanges": "После замены шагов оба кадра сняты адресным golden verify на опубликованном исходнике (реплика изолирована). Сравнение с PNG показывает 228 534 изменившихся пикселя в светлом кадре и 209 719 в тёмном; это больше допуска и не выдаётся за PASS. Семантические проверки прошли, оригинальные PNG и допуски не менялись.",
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
-        "transitionConfirmed": true
+        "transitionConfirmed": true,
+        "delivered": true
       }
     }
   },
