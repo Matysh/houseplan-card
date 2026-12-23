@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52330,
+  "revision": 52331,
   "nextTicket": 1202,
   "nextFence": 1202,
   "tasks": {
@@ -2421,7 +2421,7 @@
       "ownerDecision": null,
       "ticket": 1201,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798032792250,
       "reviewEntry": 1,
       "patchId": "8911859b3c898e44c482117df52cb69808e98668",
@@ -2497,7 +2497,17 @@
         "demo/golden/baselines/vacuum-retained-path-diagnostics-dark.png",
         "demo/golden/baselines/wall-junctions-plan-preview-light.png",
         "demo/golden/baselines/wall-junctions-plan-t-dark.png"
-      ]
+      ],
+      "s6": {
+        "id": "20261223T133329940-bfe75b27",
+        "name": "Тесты для задачи #1945 (перед ревью)",
+        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T133329940-bfe75b27/report.json",
+        "materialSha": "da1579adf4352057d75786b92290740a135127d5",
+        "status": "passed",
+        "finishedAt": "2026-12-23T13:35:46.720Z",
+        "execution": "wsl",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -3453,9 +3463,9 @@
     "fence": 1201,
     "materialSha": "da1579adf4352057d75786b92290740a135127d5",
     "expectedBase": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798032796419,
-    "expiresAt": 1798033204552,
+    "expiresAt": 1798036548383,
     "patchId": "8911859b3c898e44c482117df52cb69808e98668"
   },
   "events": {
@@ -3535,6 +3545,35 @@
         "materialSha": "da1579adf4352057d75786b92290740a135127d5",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:0c0b8b41-b373-4306-a173-7d4e1f83d9e1:finish:3:s6-complete": {
+      "digest": "5da5cbaf9dbda2bdd0b0432dd0f80c123992a2ce68ae11653f47a8e1766801c9",
+      "issue": 1945,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1945,
+        "at": 1798032948383,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "da1579adf4352057d75786b92290740a135127d5",
+        "phase": "review",
+        "evidence": {
+          "id": "20261223T133329940-bfe75b27",
+          "name": "Тесты для задачи #1945 (перед ревью)",
+          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T133329940-bfe75b27/report.json",
+          "materialSha": "da1579adf4352057d75786b92290740a135127d5",
+          "status": "passed",
+          "finishedAt": "2026-12-23T13:35:46.720Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "На dev `4ef8a016f5ab6b8f86f9c6ada3267457aff2de18` адресно пересняты только эти 70 сцен. Все 70 PNG побайтно совпали с показанными галереями. Никаких новых расхождений нет. Штатный `golden-accept` обновил 70 PNG и их записи происхождения; ещё 361 эталон и их метаданные не менялись. Проверка матрицы и инструмента приёмки: 71/71. Порог отличий не менялся, релизы не выпускались.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
