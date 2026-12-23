@@ -53,10 +53,10 @@ const out = await page.evaluate(async () => {
   }];
   c._regSignature = '';
   c._maybeRebuildDevices();
-  c._setMode('devices');
-  await c.updateComplete;
-  c._openMarkerDialog(c._devices.find((device) => device.id === 'd_mower'));
-  await c.updateComplete;
+  await window.__hpTest.switchSpace('garden');
+  await window.__hpTest.setMode('devices');
+  await window.__hpTest.openMarkerDialog('d_mower');
+  if (c._markerDialog?.devId !== 'd_mower') throw new Error('Expected the vacuum dialog on its dock floor');
 
   const routes = () => c._serverCfg.markers.find((marker) => marker.id === 'd_mower')
     ?.vacuum?.map_routes || [];

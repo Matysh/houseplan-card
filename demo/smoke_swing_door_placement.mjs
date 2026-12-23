@@ -87,6 +87,7 @@ try {
   await properties.waitFor();
   assert.equal(await properties.inputValue(), 'positive');
   await properties.selectOption('center');
+  await page.locator('[data-hp="properties-panel"] [data-action="properties-save"]').click();
   await page.waitForFunction(() => window.__card._curSpaceCfg.openings.find(o => o.id === 'wall-door').swing_position === 'center'
     && !window.__card._editorRuntime.properties.fields.draft);
   const history = async (direction, expected) => {

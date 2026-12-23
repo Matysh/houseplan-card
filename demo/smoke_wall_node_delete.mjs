@@ -170,7 +170,8 @@ try {
   server = clone(initial); revision++; await emit();
   check('delete.tools.cold_adoption.retains_Walls', await page.evaluate(() => window.__card._tool), 'draw');
   const tools = [
-    ...['draw', 'column', 'wall-thickness'].map(id => ({ id })),
+    // Wall thickness is now a selected-wall property, not an active tool.
+    ...['draw', 'column'].map(id => ({ id })),
     ...['window', 'door', 'passage', 'gate'].map(id => ({ id, group: 'opening' })),
     ...['merge', 'split', 'resize', 'delroom'].map(id => ({ id, group: 'rooms' })),
     ...['straight', 'spiral'].map(id => ({ id, group: 'stairs' })),
@@ -365,9 +366,11 @@ try {
   // A valid field's own queued Save must finish; an outside intent retires the pending open.
   await reset();
   const fieldPoint = await screen([.22, .3]); await page.mouse.click(fieldPoint.x, fieldPoint.y);
-  const fieldGate = hold('houseplan/config/set'); await thickness.fill('10'); await rightClick([.4, .3]);
+  const fieldGate = hold('houseplan/config/set'); await thickness.fill('10');
+  await panel.locator('[data-action="properties-save"]').click();
   for (let turn = 0; !fieldGate.arrived && turn < 250; turn++) await page.waitForTimeout(10);
-  assert.equal(fieldGate.arrived, true, 'ordinary field completion reached its own writer');
+  assert.equal(fieldGate.arrived, true, 'explicit Save reached its own writer');
+  await rightClick([.4, .3]);
   const outsidePending = await screen([.85, .85]); await page.mouse.click(outsidePending.x, outsidePending.y);
   fieldGate.release(); await page.evaluate(() => window.__hpTest.waitForWrites()); await settled();
   check('delete.pending_field_open.retired_by_outside', [await menu.count(), deleteWrites().length], [0, 0]);

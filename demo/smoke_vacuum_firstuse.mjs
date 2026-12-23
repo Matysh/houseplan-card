@@ -105,8 +105,10 @@ const out = await page.evaluate(async () => {
   // it restores the accepted matrix and leaves the Device editor usable.
   const acceptedBeforeReject = [...cal0];
   for (const room of Object.values(robotRooms)) { room.x0 += 200; room.x1 += 200; }
-  c._setMode('devices'); await c.updateComplete;
-  c._openMarkerDialog(c._devices.find((x) => x.id === 'd_mower')); await c.updateComplete;
+  await window.__hpTest.switchSpace('garden');
+  await window.__hpTest.setMode('devices');
+  await window.__hpTest.openMarkerDialog('d_mower');
+  if (c._markerDialog?.devId !== 'd_mower') throw new Error('Expected the vacuum dialog on its dock floor');
   let releaseGate;
   configGate = { promise: new Promise((resolve) => { releaseGate = resolve; }) };
   rejectConfig = true;

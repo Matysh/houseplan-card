@@ -287,9 +287,13 @@ const res = await page.evaluate(async () => {
     c._applyView(3.4, 430, 380); c.requestUpdate(); await c.updateComplete;
     await waitForStableView(c);
     const ref = { zoom: c._zoom, view: rect(c) };
-    root(c).querySelector('[data-hp="device"][data-id]')?.click();
-    await waitFor(() => !!markerName(c));
-    if (markerName(c)) await window.__hpTest.input(markerName(c), name);
+    const marker = root(c).querySelector('[data-hp="device"][data-id]');
+    if (!marker) throw new Error('Expected a rendered device on the source floor');
+    marker.click();
+    await c.updateComplete;
+    marker.dispatchEvent(new MouseEvent('click', { bubbles:true, composed:true, detail:2 }));
+    if (!await waitFor(() => !!markerName(c))) throw new Error('Device settings did not open on double-click');
+    await window.__hpTest.input(markerName(c), name);
     await waitForStableView(c);
     return ref;
   };

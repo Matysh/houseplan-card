@@ -85,8 +85,10 @@ try {
   await hex.press('Escape'); await settle();
   out.escape_restores_preview=await hex.inputValue()==='#718B82'&&await history()===h;
   await hex.fill('0f0'); await alpha.fill('100'); await alpha.press('Enter'); await alpha.press('Tab'); await settle();
+  out.enter_blur_does_not_save=JSON.stringify(await model())===JSON.stringify(before)&&await history()===h;
+  await panel.locator('[data-action="properties-save"]').click();await settle();
   const saved=(await model()).decor.find(s=>s.id==='rect');
-  out.atomic_enter_blur_once=saved.color==='#00ff00'&&saved.opacity===1&&await history()===h+1;
+  out.atomic_explicit_save_once=saved.color==='#00ff00'&&saved.opacity===1&&await history()===h+1;
   await card.locator('[data-action=geometry-undo]').click(); await settle();
   await page.waitForFunction(()=>window.__card._decorList.find(s=>s.id==='rect').color!=='#00ff00',null,{timeout:5000}).catch(async error=>{
     console.log(await page.evaluate(()=>{const c=window.__card;return{draft:c._editorRuntime.properties.fields.draft,history:c._geometryHistory.commands(),gesture:[c._decorDraft,c._decorMove,c._dtDrag],toast:c._toast};})); throw error;
@@ -99,7 +101,11 @@ try {
   await page.evaluate(()=>window.__hpTest.waitForWrites());
   out.atomic_redo_restores_pair=(await model()).decor.find(s=>s.id==='rect').opacity===1;
   await hex.fill('abc'); await panel.locator('[data-property=x] input').focus(); await settle();
-  out.composite_blur_commits=(await model()).decor.find(s=>s.id==='rect').color==='#aabbcc';
+  out.composite_blur_keeps_draft=(await model()).decor.find(s=>s.id==='rect').color==='#00ff00'
+    && await card.locator('.decorlayer [data-id=rect]').first()
+      .evaluate(el=>getComputedStyle(el).stroke==='rgb(170, 187, 204)');
+  await panel.locator('[data-action="properties-save"]').click();await settle();
+  out.composite_save_commits=(await model()).decor.find(s=>s.id==='rect').color==='#aabbcc';
   await card.locator('.hp-properties').screenshot({path:'artifacts/browser-selected/ui-1051/inline-color.png'});
   // Real right click on visible geometry; retired DOM cannot invoke a command.
   await clickAt(260,450,{button:'right'}); await menu.waitFor(); await page.waitForTimeout(200);

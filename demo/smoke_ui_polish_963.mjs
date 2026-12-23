@@ -146,7 +146,9 @@ try {
   await page.emulateMedia({reducedMotion:'no-preference'});
   const point=await card.locator('.plan-svg').evaluate(el=>{const s=window.__ui963FixtureScale,p=new DOMPoint(400*s,100*s).matrixTransform(el.getScreenCTM());return {x:p.x,y:p.y};});await page.mouse.click(point.x,point.y);await settle();
   out.contour_note_in_position=await panel.locator('.hp-prop-group.position .hp-prop-hint').innerText().then(text=>text.includes('A')&&text.includes('B'));
-  out.contour_no_empty_features=await panel.locator('.hp-prop-group').count()===3;
+  out.contour_no_empty_features=await panel.locator('.hp-prop-group.features').evaluateAll(groups=>
+    groups.every(group=>!!group.querySelector('.hp-prop-field')||!!group.querySelector('.hp-prop-hint')?.textContent.trim())
+  );
   const deleteButton=panel.locator('.delete[aria-disabled=true]');await deleteButton.hover();await page.waitForTimeout(180);out.disabled_delete_delay=!(await tip.isVisible());
   await page.waitForTimeout(220);out.disabled_delete_reason=await tip.isVisible()&&(await tip.innerText()).includes('комнаты');
   out.disabled_delete_bounds=await tip.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=8&&r.right<=innerWidth-8&&r.width<=320;});
