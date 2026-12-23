@@ -306,6 +306,9 @@ const pass = (viewport) => page.evaluate(async ({ full, mustScroll }) => {
   calls.length = 0;
   structural.length = 0;
   await hp.switchSpace('attic');
+  // #1949: the outgoing zoom must not become the next floor camera.
+  for (let n = 0; n < 4; n++) root().querySelector('[data-hp="zoom-in"]').click();
+  await until(() => card._zoom > 1.5 && !card._cameraTransition.active);
   await hp.openSpaceDialog('edit', 'attic');
   await settle();
   footerDelete().click();
@@ -316,6 +319,14 @@ const pass = (viewport) => page.evaluate(async ({ full, mustScroll }) => {
   await until(() => card._spaceDialog === null);
   const plain = calls.filter((call) => call.type === 'houseplan/space/delete');
   result.plainDeleteSendsNoNewKey = plain.length === 1 && !('remove_markers' in plain[0]);
+  await hp.settled();
+  const svg = root().querySelector('svg.plan-svg');
+  const stage = svg?.getBoundingClientRect();
+  const room = svg?.querySelector('[data-hp="room"][data-id="garden-room"]')?.getBoundingClientRect();
+  result.deletedFloorOpensFittedNeighbour = card._space === 'garden'
+    && !!room && !!stage && room.width > 0 && room.height > 0
+    && room.left >= stage.left - 2 && room.right <= stage.right + 2
+    && room.top >= stage.top - 2 && room.bottom <= stage.bottom + 2;
   return result;
 }, viewport);
 

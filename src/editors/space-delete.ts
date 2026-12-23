@@ -55,6 +55,16 @@ export async function completeSpaceDeletion(
     // #500: revisions come with re-read bodies, never from the delete reply.
     const adopted = await host._adoptAuthoritative({
       cfgResp: configResponse, layResp: layoutResponse, reason: 'space-delete', profile: 'post-write', isCurrent: current,
+      afterAdopt: () => {
+        // Select the destination and request its camera in the same adoption
+        // task. Retaining the deleted floor's camera clips the fallback floor.
+        const previous = host._space;
+        host._spaceDialog = null;
+        if (previous === spaceId) host._commitSpace(host._serverCfg!.spaces[0]?.id || '');
+        host._regSignature = '';
+        host._maybeRebuildDevices();
+        if (host._space && host._space !== previous) host._restoreZoom();
+      },
     });
     // Asset wait: the scheduled reload owns the tail; nothing has been adopted.
     if (adopted.status !== 'adopted') {
@@ -62,10 +72,6 @@ export async function completeSpaceDeletion(
       host.requestUpdate();
       return;
     }
-    host._spaceDialog = null;
-    if (host._space === spaceId) host._commitSpace(host._serverCfg!.spaces[0]?.id || '');
-    host._regSignature = '';
-    host._maybeRebuildDevices();
     showToast(host._t('toast.space_deleted'), 'toast.space_deleted');
   } catch (error: unknown) {
     if (!current()) return;
