@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52572,
-  "nextTicket": 1215,
+  "revision": 52573,
+  "nextTicket": 1216,
   "nextFence": 1215,
   "tasks": {
     "1210": {
@@ -2478,17 +2478,13 @@
       "syncMode": "merge",
       "mergeSourceSha": "bf4861a2879a16822a54bd4a00e2ffc2cff00fc7",
       "releaseTag": "v2.2.0-beta.7",
-      "materialSha": "71ba6f7d99d2e5e276d208e432c29888a6688920",
+      "materialSha": "b4a8fc5f2c4c409f24ff48b8c614f5b1a6545717",
       "ownerDecision": null,
-      "ticket": 1213,
-      "queued": false,
+      "ticket": 1215,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1798043690472,
-      "reviewEntry": 1,
-      "automationError": "automation-error",
-      "automationSince": 1798043762688,
-      "automationDetail": "Resolve docs/CHANGELOG.md against published v2.2.0-beta.7 before returning the release",
-      "reason": "automation-timeout:automation-error",
+      "readyAt": 1798048151151,
+      "reviewEntry": 2,
       "notice": {
         "key": "1:automation-timeout:automation-error",
         "reason": "automation-timeout:automation-error",
@@ -3459,7 +3455,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1958
+  ],
   "active": {
     "issue": 1956,
     "worker": "finish",
@@ -3823,6 +3821,19 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:1778ecad-a854-48f3-9133-0ffc0e05169a": {
+      "digest": "9e2012c4dfdf72114c3958dd60daa4708f4a709fdc40d8212ffa10beb6ca9b26",
+      "issue": 1958,
+      "message": {
+        "kind": "queued",
+        "issue": 1958,
+        "at": 1798048151151,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "b4a8fc5f2c4c409f24ff48b8c614f5b1a6545717"
       }
     }
   },
