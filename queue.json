@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52181,
-  "nextTicket": 1195,
+  "revision": 52182,
+  "nextTicket": 1196,
   "nextFence": 1194,
   "tasks": {
     "1210": {
@@ -2503,6 +2503,20 @@
         "status": "published",
         "sourceSha": "edd1c32ce4b3cf44f32ba8a4c546b7557d50505b"
       }
+    },
+    "1940": {
+      "issue": 1940,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1940-drawing-color-tooltip",
+      "materialSha": "5ad80c9b18cf96157df8e1cbd2bf7fda9a565c39",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1195,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798028369178,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -3464,7 +3478,8 @@
     }
   },
   "waiting": [
-    1922
+    1922,
+    1940
   ],
   "active": {
     "issue": 1930,
@@ -3855,6 +3870,19 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:f9f94e10-49c0-480d-800d-aa1e037ef5be": {
+      "digest": "ea5ec8803c71927eafd04e8b01e53006386de48255cebd3e5d0de0cdce0a0186",
+      "issue": 1940,
+      "message": {
+        "kind": "queued",
+        "issue": 1940,
+        "at": 1798028369178,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "5ad80c9b18cf96157df8e1cbd2bf7fda9a565c39"
       }
     }
   },
