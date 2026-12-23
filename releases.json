@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2792,
+  "revision": 2793,
   "active": "beta220b6-20261223",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -826255,14 +826255,14 @@
       "kind": "beta",
       "branch": "release/2.2.0-beta.6",
       "sourceSha": "b43039b559556f21325ae0ad14b4317bb60b1054",
-      "sha": "eb298f1a8f7887bb0a7caaa5e76554089b2044e0",
+      "sha": "d735921643cc91278e812d91b5bb4a381924b5f4",
       "runner": null,
       "running": null,
       "status": "prepared",
       "membership": {
         "schema": 1,
         "tag": null,
-        "candidate": "eb298f1a8f7887bb0a7caaa5e76554089b2044e0",
+        "candidate": "d735921643cc91278e812d91b5bb4a381924b5f4",
         "base": "c2c5542ada1de9ed2399acaf60001211bcfd0086",
         "issues": [
           {
@@ -827047,7 +827047,7 @@
         1926,
         1927
       ],
-      "reviewRequired": false,
+      "reviewRequired": true,
       "review": null,
       "metrics": null,
       "metricsAcceptedSha": null,
@@ -827057,16 +827057,15 @@
           "to": "eb298f1a8f7887bb0a7caaa5e76554089b2044e0",
           "syncMode": "merge",
           "status": "pending"
+        },
+        {
+          "from": "eb298f1a8f7887bb0a7caaa5e76554089b2044e0",
+          "to": "d735921643cc91278e812d91b5bb4a381924b5f4",
+          "syncMode": "merge",
+          "status": "pending"
         }
       ],
-      "diagnostics": [],
-      "shipReview": {
-        "sha": "eb298f1a8f7887bb0a7caaa5e76554089b2044e0",
-        "requestId": "ship-review:798e27b0296688fc0897346601b6ceb752d8a935208e5c83deb120900b2276f4",
-        "selectionDigest": "86d03258b23ced0d3a9e58af973a337781e82a013049d04e2385d91e65b63cf7",
-        "status": "accepted",
-        "inventoryComplete": true
-      }
+      "diagnostics": []
     }
   },
   "published": {
@@ -835100,7 +835099,8 @@
     "beta220b6-20261223:create": "f7cb455b0c05cfe488c71d6990d02fee96a4c7c53574e5084dc2d3a3125314f8",
     "beta220b6-20261223:freeze:eb298f1a8f7887bb0a7caaa5e76554089b2044e0": "ce7323654d800be76500d5d47b0461c600b08bce5b62ce49d538d8ee68eaf5ae",
     "ship-review:prepare:4f0a8be1-9d40-49dd-a86d-57db4f95424b": "efbadc467821b3d23163ee606f1b404bfa1d118b51bc6b8dafbe20130ec95abb",
-    "ship-review:result:481345e7-bbc7-4762-b2bb-4c00807417aa": "c0c5cf1640fd2afb941167dc936051176e31240fd3cd4697bd31d100e538c245"
+    "ship-review:result:481345e7-bbc7-4762-b2bb-4c00807417aa": "c0c5cf1640fd2afb941167dc936051176e31240fd3cd4697bd31d100e538c245",
+    "beta220b6-20261223:fix:d735921643cc91278e812d91b5bb4a381924b5f4": "dd07c835dbc5ca598ba630ec504c5187aac0f6eb84edb2a70d2bb587b0ee055a"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
