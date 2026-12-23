@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51883,
+  "revision": 51884,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -2181,45 +2181,6 @@
         "sourceSha": "5923f94b1ddf65af4bd80f40cb2cb5c2a95c7f05"
       }
     },
-    "1777": {
-      "issue": 1777,
-      "branch": "claude/1777-lower-foreground-walls",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "42d1ab30808c0d1b3698275bce6a0d0da6c69c5a",
-      "mergedSha": "2fb3fc05ac51b8498d81c4f3ade734af0031f6c7",
-      "mergedAt": 1797479463987,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1777:2:557d5b3a09bb89f6124ad87be7b7042ee5aecdd0:42d1ab30808c0d1b3698275bce6a0d0da6c69c5a",
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": 24,
-          "cycleMilestone": 24
-        },
-        "milestoneTitle": "2.2.0",
-        "commentCurrent": true,
-        "commentDigest": "40b158c1f9ac78125afa",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": 24
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "2fb3fc05ac51b8498d81c4f3ade734af0031f6c7"
-      }
-    },
     "1826": {
       "issue": 1826,
       "branch": "claude/1826-ui-lab-furniture-catalog",
@@ -3601,20 +3562,17 @@
       "removedToRelease": false,
       "completion": {
         "labels": true,
-        "milestone": false,
+        "milestone": "not-required",
         "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
+        "status": "complete",
+        "errors": {},
         "labelsFrom": "S6-in-progress",
         "removedToRelease": false,
-        "classificationAt": "cdf6c1f3ba19f706b241a4cead87fbb5f6e2818a",
         "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
+        "commentDigest": "34c7bc28ce5c545336ab",
         "commentFacts": {
           "labels": true,
-          "milestone": false,
+          "milestone": "not-required",
           "target": null
         }
       },
