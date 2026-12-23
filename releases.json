@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2897,
+  "revision": 2898,
   "active": "beta220b8-20261224",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -856459,7 +856459,7 @@
       "status": "results",
       "membership": {
         "schema": 1,
-        "tag": null,
+        "tag": "v2.2.0-beta.8",
         "candidate": "8e7c406fcee40ac4c0c8a76ad07fde3489911003",
         "base": "c2c5542ada1de9ed2399acaf60001211bcfd0086",
         "issues": [
@@ -870136,6 +870136,1044 @@
             "checked": true
           }
         ]
+      },
+      "releaseData": {
+        "membership": {
+          "schema": 1,
+          "tag": "v2.2.0-beta.8",
+          "candidate": "8e7c406fcee40ac4c0c8a76ad07fde3489911003",
+          "base": "c2c5542ada1de9ed2399acaf60001211bcfd0086",
+          "issues": [
+            {
+              "number": 1129,
+              "commits": [
+                "33c701cf183a051f61d06cc0557515463ae2d493",
+                "52a976af7668253577596216f69bb468973decf2",
+                "812b23877d142343836693b419248cd499ceb39f"
+              ]
+            },
+            {
+              "number": 1777,
+              "commits": [
+                "2a44f8e8b6f8bcc87c1f21a3f10c83075fde6561",
+                "2fb3fc05ac51b8498d81c4f3ade734af0031f6c7",
+                "44b91242e0811f4244cf16a5453acbcee67cd9d8",
+                "a2a4be386d4ff835393efadff7beacadf8ac7508",
+                "b210ee20fe4ff23e3c546fc4fa0c65decc825895"
+              ]
+            },
+            {
+              "number": 1819,
+              "commits": [
+                "961a270e2d53fd5c7461e46b891a8747102263ca"
+              ]
+            },
+            {
+              "number": 1821,
+              "commits": [
+                "526aed360ac9593a88f0da39baa93b136687f946"
+              ]
+            },
+            {
+              "number": 1822,
+              "commits": [
+                "6bcfb2e0b88d64b47e9059e7579dafc5247b3383"
+              ]
+            },
+            {
+              "number": 1823,
+              "commits": [
+                "094891d97a9c5960c9583d041ee25db254d68982"
+              ]
+            },
+            {
+              "number": 1824,
+              "commits": [
+                "2ce71a60a52b5ce23df506ff0839c8fcf6cb8111"
+              ]
+            },
+            {
+              "number": 1826,
+              "commits": [
+                "a60ff98764c3bc2a64e2aa76404b09c8367ad946"
+              ]
+            },
+            {
+              "number": 1827,
+              "commits": [
+                "5a5b0660848f140e1d41a74eef328e383105190b"
+              ]
+            },
+            {
+              "number": 1828,
+              "commits": [
+                "42d1ab30808c0d1b3698275bce6a0d0da6c69c5a"
+              ]
+            },
+            {
+              "number": 1829,
+              "commits": [
+                "2d948acce163a26503fc129b97af31339aa8b7fb"
+              ]
+            },
+            {
+              "number": 1830,
+              "commits": [
+                "650614ddf84c0a0618ad7a65e7751521a352765a",
+                "6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
+                "d02ecd3e5df880cfda00898eb92a011e5f3652ec"
+              ]
+            },
+            {
+              "number": 1832,
+              "commits": [
+                "45bfd73b7ded214579a8a2e7422c5fe887f74c35"
+              ]
+            },
+            {
+              "number": 1833,
+              "commits": [
+                "20e23e7d014bbd2f0f3c3ef08522b193268eea8c"
+              ]
+            },
+            {
+              "number": 1835,
+              "commits": [
+                "214a323643c00fcf3dc0131f2883d85f12c2be59",
+                "b326f420a3fe89693675bea2dd5aa9e6befa51dd",
+                "d23826eb4e591beec7569c79cdeed0a2c94c9222",
+                "d82b0806e046ce412393cc0298abec8c6122a957"
+              ]
+            },
+            {
+              "number": 1836,
+              "commits": [
+                "98c2bbba176cbe00f005e26dfad950d098384a8e"
+              ]
+            },
+            {
+              "number": 1837,
+              "commits": [
+                "c8a7f398199dd837be3440cd40d8562b5ce87668"
+              ]
+            },
+            {
+              "number": 1838,
+              "commits": [
+                "f625ed4dcb9e904e206d56e2fd4d766191608362"
+              ]
+            },
+            {
+              "number": 1839,
+              "commits": [
+                "be2d8b4e615a9dc39be1eab31738441dc5bdb49a"
+              ]
+            },
+            {
+              "number": 1842,
+              "commits": [
+                "31ec93f3b60cd56296f662f63a9d5f642d061ac8",
+                "880c037a336094e4c7491d615fcbd310c4ea0d20"
+              ]
+            },
+            {
+              "number": 1843,
+              "commits": [
+                "553a5d6939707e6384784e1ae941fe7b342486cf",
+                "722dcd1e1fb46711b48d58dcd41d1005f0594e96",
+                "99da3d2e5b05e555e8455589456b91b7fe520f28",
+                "e7276bc1b55533eb060ff9a4bfe0ad917b230f6c"
+              ]
+            },
+            {
+              "number": 1844,
+              "commits": [
+                "2061dbb5660a6379a160f9bcde123c206fe559e3",
+                "21de11064f5b2c815ea4b6c5340c59915d132d32",
+                "544ad4f854cbb395971fac4f6ead0cba00e73304",
+                "a4860fab5ae835260fa8833f3297bb509e846f5c",
+                "dc17817a5d67bf780517e703ea9d571f398d33e5",
+                "ee735ceb0b4c30e0d90b211c65ab7b6c61bdbc9a"
+              ]
+            },
+            {
+              "number": 1845,
+              "commits": [
+                "0dee7dc3024a5ba1563a3b7224b17e41278886f5",
+                "40500a56e6439f571f3bf24cdc330581462d8255",
+                "435878d78800e582466da54216c937b6341d71c2",
+                "9670b241ba0637b20003f5f918745875109a9caa",
+                "bd1168664355b4219e2fe5493593ec4d5dacd539",
+                "f094e0bede5b0bb3bf12aee66bb65e9e8dd82436"
+              ]
+            },
+            {
+              "number": 1847,
+              "commits": [
+                "07dc7c9256e167b66727566e25f508afc2785b99",
+                "3b6e59040650926f821e26b573058ff0ea744fdf"
+              ]
+            },
+            {
+              "number": 1848,
+              "commits": [
+                "6ae1ff4393a82eca8f39874300926d780f7c1c9a",
+                "6f467130b19e631e62c78fd1422ecc734bc0bfd7",
+                "7b0056aef7de1b000108abd47a25a2074fd131f6",
+                "80a09a74c1e012a870820f53b7e9f7595b5fdc41",
+                "9ee9348446c679d06110ba280bbf4684b256cba6",
+                "a974c04e9f310759facd972a42e727e8452a8936"
+              ]
+            },
+            {
+              "number": 1849,
+              "commits": [
+                "0699a42096b1186b338d1faebbf1d91be7f52c87",
+                "71027fa7a68b9cd2ae16f40944d8b796bf04f56f",
+                "7e30238041271e6f89d7ec012c2c24f08f54e834",
+                "b58f4ddc38302f0144083fc118f30b9bcc715424",
+                "c0b1d0844ede18d8802322d5a22e8395b1dea017",
+                "c6436aee1b02138b3215465228d4b570e6297477",
+                "c872de2b65cc8aa5eac9c8739f08e6a8d37d4d89",
+                "cec2a4ed6320993fa11462ecfdda74373b0858ad",
+                "e8b767fbd1a3078cb92e468f59dd4f16e56dc92c"
+              ]
+            },
+            {
+              "number": 1850,
+              "commits": [
+                "182a1e8273b61cbe0bebb2d971e28029f4dbdde0",
+                "3920cbf7a0fa54663d336da5988ff044556c6a14",
+                "4e39507445a043baeaf7592376d0a040cd0c90b3",
+                "5291ea6c941475cc1cb46fc78dbb6139ce1fa0ba",
+                "5fc523a7d346f5eed458a5e168f8c5193607de76",
+                "6267686c49156a5d65549aa749c9782a8545563c",
+                "a5d273dacc791cc7899c1a66068113e4e1da6337",
+                "b762b0638ca0e848cbc4af0add127da4bbc20469",
+                "d7a9663473e316a09e184bd64cdf7e9efee50bcb",
+                "db1be45d9944694a657153c1ae97095e324d066b"
+              ]
+            },
+            {
+              "number": 1851,
+              "commits": [
+                "7842b208ee6e5321ff7a36009b8be1f88489374f",
+                "8a636fcb8274f953ce47432fb27eed3fd4b47a69",
+                "9ab16ae0337acc6b5201e1b995018a46e1f3ca35",
+                "bec18986001d1f31910c9fe84e0c8edfcf65eb96",
+                "d7c7a5a0d8abbd20d1546d1233dcec3ffbf1531b",
+                "f12552dc6762fc7e1fe2b2ccb2b6e45b55506bef",
+                "f3b2165f4302e89131552b5085b41b9bd4563eca",
+                "f855a70f20a19bdb8d47757291267b898177853e"
+              ]
+            },
+            {
+              "number": 1852,
+              "commits": [
+                "3682c2f891483c73f7852c97936a2cee439044bb",
+                "810f1abb4c51adeebc8e3532ecebd4af9d4fe702",
+                "8d057a982c57d9fd8ee97a87d2b169d4e92d4c35",
+                "960cfd2791780a3fc7ea05b902ab48109b70dc8d",
+                "a217d0f32d72f92fab6576196447856fb4568dfa"
+              ]
+            },
+            {
+              "number": 1853,
+              "commits": [
+                "9ab2225d966bd9f2281846d131d28219a99816a7"
+              ]
+            },
+            {
+              "number": 1854,
+              "commits": [
+                "e30788086a868ebc8b122237c615ae62875fccac"
+              ]
+            },
+            {
+              "number": 1855,
+              "commits": [
+                "2fe2b53c76e06d57c2c9905d37c571a80be13f83"
+              ]
+            },
+            {
+              "number": 1856,
+              "commits": [
+                "4cd5c9e29ffdaebb7b9995811c6525b791151d1d"
+              ]
+            },
+            {
+              "number": 1857,
+              "commits": [
+                "7a1da0a4b13cc004fdd8acdb4faf4c81495b076a"
+              ]
+            },
+            {
+              "number": 1858,
+              "commits": [
+                "da97c6aab3f56f7e1043f46417a87ee77ff56890"
+              ]
+            },
+            {
+              "number": 1860,
+              "commits": [
+                "491d111f84fb49cb887a311598cdafaabb1ec59f"
+              ]
+            },
+            {
+              "number": 1861,
+              "commits": [
+                "43c5381a18b9ee9547d9d0fc797c90a2fb292a80",
+                "dec32ad752794194020a048b19ec17058c47c392",
+                "f4962520dbed2e379072a78b1126730cbda04335"
+              ]
+            },
+            {
+              "number": 1862,
+              "commits": [
+                "61c7c40f621182953a08570c633a7c415c7ba58c"
+              ]
+            },
+            {
+              "number": 1863,
+              "commits": [
+                "67fb80f799293e54c7e3ff30f47e1bc516f9c477"
+              ]
+            },
+            {
+              "number": 1866,
+              "commits": [
+                "d8dea62fab524ee5adfcacfc432026c61402c3f9"
+              ]
+            },
+            {
+              "number": 1867,
+              "commits": [
+                "be649c9c74dbbc513a84102fde3a2b27e65c9859"
+              ]
+            },
+            {
+              "number": 1869,
+              "commits": [
+                "56e707f1833426441aad50ae4255837f985efb20"
+              ]
+            },
+            {
+              "number": 1870,
+              "commits": [
+                "c3a138bc1f4175d9fe616c92540b383d82df4af2"
+              ]
+            },
+            {
+              "number": 1871,
+              "commits": [
+                "7b73644eb28a6eafee118100d61980ee6a53786b"
+              ]
+            },
+            {
+              "number": 1872,
+              "commits": [
+                "9f0d3071b1334710b79cf92c1be3b25dea5b717c"
+              ]
+            },
+            {
+              "number": 1873,
+              "commits": [
+                "eae589f720d30833bd085b6c163a11bb9c7cf030"
+              ]
+            },
+            {
+              "number": 1874,
+              "commits": [
+                "4cc7502114b19b00f4f36cf3c36f9709e6e0ea6c"
+              ]
+            },
+            {
+              "number": 1875,
+              "commits": [
+                "2f436abac37fd643f86fbbbaada5fd3a0b5a8356",
+                "9ee2febe204c9bca0a737ffac462e9402a1fe57a",
+                "e760f083ca7cc01b9bf56a1ae79b4cd2597c01b9"
+              ]
+            },
+            {
+              "number": 1876,
+              "commits": [
+                "f8441fb5bc898bb1c76c2039fb07fdcf9b789908"
+              ]
+            },
+            {
+              "number": 1877,
+              "commits": [
+                "33d809e9e5c586c1109338e806b0206e15373699",
+                "3ac22fd8c1587751110a8c33f23591afaf5a5092"
+              ]
+            },
+            {
+              "number": 1878,
+              "commits": [
+                "8487a990dfd901586f5d4721bf8433e7e682b354",
+                "d5fc40ddce470201e1ceeaf612946ced31584a1d"
+              ]
+            },
+            {
+              "number": 1879,
+              "commits": [
+                "16e2018acb43cbd37530612be5321a74fa705cce"
+              ]
+            },
+            {
+              "number": 1880,
+              "commits": [
+                "a48d0247fbe7df521aea6265c0c495d83a968a40",
+                "fa9d60b9d39b3c048ce0c6418b7dd71dedbab12b"
+              ]
+            },
+            {
+              "number": 1882,
+              "commits": [
+                "b14422a91bd2d2e5e327c1fbd658f7eb731c2d2f",
+                "fb507c6bd8cebc67b576bd192a11846ca42551a3"
+              ]
+            },
+            {
+              "number": 1883,
+              "commits": [
+                "0131998bdebde9fc94f288a0a002b2ef94cd02dd",
+                "0363a9a6f01107fdd00da70ed4aa4ca2f263c0a3",
+                "04a08afb24d7967b931341cf5e1d09c8b8e23a76",
+                "05ba23986904d1135f96ef311b304c2380f3bd08",
+                "06da803c2136c7feb1dcbac0738bf74128d7c65f",
+                "0a0d770e0c994af4d5169ea3474ab176c9a5b60c",
+                "119b14ebf35c1550b716500e2df77c0a2acf2d9c",
+                "1387d596f8efce9d0bc5115c9738a79ef776f752",
+                "14efb24585f6771c2522e9794a3dca3dfb58b76b",
+                "164d7c2990add8f9dd1f5be2f142f2c3d00d4610",
+                "29ad33fa5ed606d2dbf884aa4e4f3ea12871e79a",
+                "29e9f431b2ca8958bb24f4a4f0ab0a41282a95ae",
+                "2f3a7feeede38b5f024281c2d9116e354f315c45",
+                "31576bf91403619725abde6418b3d81c29bc7cdc",
+                "3211cdbf4e8a120ef3948d816b45c77dd2c851df",
+                "38baa2f47e27018ee6f3eded9d659b5a16b0ff42",
+                "3b77320633e2db5dd869d78ae731e7e0bb79e62b",
+                "3f3adffb905b6f8cda7f0f4aff95cf9e3e8f691f",
+                "415058c8734b2992376348d1b6b64c0068a90d01",
+                "43d4cab3530f0c538e03326e725a3a45757c1395",
+                "44594a6f6af7eea6bfd7fd5e92ea4d59cc16b6e0",
+                "449a788193ccf019b1bc0bf6834dd5f91671b924",
+                "468db1a57f2b652cdb75c58dca7c863fe6681911",
+                "48ceb8c8408c91bd0f7e04d31f95c1f0dd7d2b27",
+                "4b4851b0c30eed903627e16588f102ea16acf708",
+                "4d06090e03b0c7ff6afe36a70aa8f4d3247adfb8",
+                "50daa90eb2a49cda856bcfada5237404f28abae1",
+                "55bacaf68f74c483ef97bb6074ef741da0fb8601",
+                "56d96544b3bc6aaf8990c096e92d11fcfbfb7997",
+                "6b6ab6a2fc038cf47862a658ba24b0bd91482044",
+                "6e039e2bc6c1ac9c1eaf51d0d531b02ac5adf726",
+                "6eade99a196325f5a8c20600f0b4fe65d2cf64d8",
+                "71f185531fb910d2edc0441e6f56fc1ef2caf4cc",
+                "79285dfa5b74a828df837c42fa26ee90e139e849",
+                "83013765993bfed45e337fc6ffdcaa98c3cd5e10",
+                "93a498da422cc49bccff01d56cf4bd8d5142ea78",
+                "97f5e5b6be6aec12e1ac57d782da6be7d12d516c",
+                "9dcff9c568588772dbc727e4f022660c6f169945",
+                "a06a5291fbea85cf774e813759fb98e1271ff56e",
+                "a30788321b5b0a177d1067cc07aa466763a0c5a5",
+                "ab1c871b670d833aef96dfc6f0ce73a5076284fd",
+                "ae5903e9b839e2a84d20c6bdf4273254d944062b",
+                "afd269aaaefff89f461af7bd69b19532fad19303",
+                "b683cdc369302205dcdd1f95be57f6a8d3cf78fc",
+                "b6ccb2b03c68092051a06fcef59390d1188a9586",
+                "b8093c4d0110640ad3505ba8ca565078438bbce0",
+                "b84ef8b48a4e77341f8ef9d66d04ebb464992e43",
+                "bc2243f99ffca4574fee5857aefe0112e5aca5a7",
+                "bd0f79e694ff71743cd6913ec6fc6d8d6f7fd544",
+                "c9418ef8e150b92c73713e2eb470242455ef2b9d",
+                "cb797cc4cb589aac353b2462806826a9d549aea7",
+                "ce394c8acac131975c44fa0f06470d574ed1a98e",
+                "ce9929df19450753c7244aa8a73e766f13c09043",
+                "d4837749ad633d8d876ce1e3706d8f9225ed6004",
+                "d4d9dbe2c75696f52aee6377e4b6b689c45b202b",
+                "dbe8557b226bd623f91b7b004a7ff0ff23f6fab8",
+                "dd62099ab60f87bb8f36c9251e338ba87a67d283",
+                "e52c62acf509cfb53f1aeff31751a11d83236ea7",
+                "ea3560147c4910d36dae5601c911a25b1b7a48ea",
+                "f73cb82a18526e19b70b2ad36597bd9cef761a22",
+                "f8da55ec5c9d7e7c6e44d97dc0d48f9144262782",
+                "fb7724dbabd36ce8fc720f848c1fd7b0df1314be",
+                "fdc7bd79c47c6fcec6391331ed00b20b524b3bed"
+              ]
+            },
+            {
+              "number": 1884,
+              "commits": [
+                "3d55b724d7696086607485a2781ebe023e1978c6"
+              ]
+            },
+            {
+              "number": 1885,
+              "commits": [
+                "5a9c585abf2b91a4a0f867846b8f7995f9acf3b7"
+              ]
+            },
+            {
+              "number": 1886,
+              "commits": [
+                "b18a041f6fce1709286a56c753c02d1b74d7833c",
+                "ccb2edc46afbd25834036ba7ae84ad762ea6db00"
+              ]
+            },
+            {
+              "number": 1887,
+              "commits": [
+                "03cdc5e8759f82ab1ba2f59d4b2c8bcdb3ebf3d9"
+              ]
+            },
+            {
+              "number": 1888,
+              "commits": [
+                "baa6a0cad569dad886ce8d4eff4f0f646eb39d2c"
+              ]
+            },
+            {
+              "number": 1889,
+              "commits": [
+                "4a00f807764e04ffc62b92a96a2fd36b320f1857"
+              ]
+            },
+            {
+              "number": 1890,
+              "commits": [
+                "a073adc32d2db863b940594cd04154aff4e47f66"
+              ]
+            },
+            {
+              "number": 1893,
+              "commits": [
+                "0503a6c892f0af4c6a9af29d3334b8c7536c8ce8",
+                "658a5ea65fef300ac0da22ca0d098d7f84d86124",
+                "7e5b748b687a63ff28ea6e22b8c3acaee81b55cb",
+                "94d6c418307173c6694d0b9ef191b989388708e5",
+                "aad5c27baf54aed5f2ef77765af759949da86be5",
+                "d1894509ebc232f89c268ec21be3b78389f8ccbd",
+                "e048282d34de544052c161ec3bd9fc9fe71d216a",
+                "f087976e135e649c9cda0db5f13feac60241d07b"
+              ]
+            },
+            {
+              "number": 1895,
+              "commits": [
+                "010a913ece55501bc4a0b33e484bb698c63b1d05",
+                "e603e7c44d23c2318248536e9c2b2d34e8e16a96"
+              ]
+            },
+            {
+              "number": 1899,
+              "commits": [
+                "74f5b6e47acb10919a3c03cf1dc9ed0e71ad5d0d"
+              ]
+            },
+            {
+              "number": 1900,
+              "commits": [
+                "0f6a410283854ae7450371995e8165ea854729da"
+              ]
+            },
+            {
+              "number": 1901,
+              "commits": [
+                "210a44c881a973e83dd5c1df7bfccff4750e45b2",
+                "600e013ebc50612fda3aef62be7584d2f154e139"
+              ]
+            },
+            {
+              "number": 1902,
+              "commits": [
+                "83724b7b5b82eab40f3eb530969e34dfaf381b17"
+              ]
+            },
+            {
+              "number": 1903,
+              "commits": [
+                "ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4"
+              ]
+            },
+            {
+              "number": 1904,
+              "commits": [
+                "ce2d40f55c96dea8c8a99eefc3b08dc3ea587d09",
+                "dfc96eee969c9630cac15601fd1e1a335c3ba6ab"
+              ]
+            },
+            {
+              "number": 1905,
+              "commits": [
+                "eae03daaad7c88b071e759455885a88ff499eba7"
+              ]
+            },
+            {
+              "number": 1906,
+              "commits": [
+                "cad161410e7a605526b4c315658e8eca0aa203e7"
+              ]
+            },
+            {
+              "number": 1907,
+              "commits": [
+                "96598c3b2ea2ca0b7a5b835d2f727d8ffdda54d5"
+              ]
+            },
+            {
+              "number": 1908,
+              "commits": [
+                "fb39b2580b56ba74d06bb316534017a6ff63d158"
+              ]
+            },
+            {
+              "number": 1909,
+              "commits": [
+                "436ef3960ea3674fd91c78a0037529c7878c8710",
+                "4836e258b7bbf370c794cb23a66ca0c501886f23",
+                "7a62b4c6e56629f510b18abc9f6e6361445c1975"
+              ]
+            },
+            {
+              "number": 1910,
+              "commits": [
+                "99c1c94621bf12097a3154f675d5163342702a0d"
+              ]
+            },
+            {
+              "number": 1911,
+              "commits": [
+                "38fa8013ae41b32296ec4149b7cea4aca4e54cea"
+              ]
+            },
+            {
+              "number": 1913,
+              "commits": [
+                "bde46035e8d96e97852642e8824ff8f27b4f31ac"
+              ]
+            },
+            {
+              "number": 1914,
+              "commits": [
+                "b6fd0ff1a0703300b6841d350c0889367488f748"
+              ]
+            },
+            {
+              "number": 1915,
+              "commits": [
+                "4491c6674f3845f6e0eba174e665f188bd22bb5e",
+                "b4d5a79cb36ebdb6751f02dc5c394ee05808e565",
+                "b5fb03f3b62ff290023dcc09c7a2d98f3b2dfb39"
+              ]
+            },
+            {
+              "number": 1916,
+              "commits": [
+                "efb279930d7fd76b731524668bcc1db265e66091"
+              ]
+            },
+            {
+              "number": 1917,
+              "commits": [
+                "7bf83bb81a96a4415b644a590a0eb424708662ec"
+              ]
+            },
+            {
+              "number": 1918,
+              "commits": [
+                "052765167bcdf29fcc97d3c303e12a779da66ff8"
+              ]
+            },
+            {
+              "number": 1919,
+              "commits": [
+                "e43ea10f9ec782040db4cedc9b74dbb5b0063590"
+              ]
+            },
+            {
+              "number": 1920,
+              "commits": [
+                "f6c6ddf7a16c3cfce5d78cfc395ac949a33e12ad"
+              ]
+            },
+            {
+              "number": 1921,
+              "commits": [
+                "5d933d504e9926092797d51799351196a6ad5276"
+              ]
+            },
+            {
+              "number": 1922,
+              "commits": [
+                "add2c72a04369fa6e052ea120b7ac3e2d8580ec2",
+                "e308cfdbc6f801ac834f6de27fc5039ae67a1fb2"
+              ]
+            },
+            {
+              "number": 1923,
+              "commits": [
+                "24309186e3bcd81ff2d4d651d7e7d2eb34bb5852",
+                "ae9225f74b43ebd8f4344b4552d8d347039ed9be"
+              ]
+            },
+            {
+              "number": 1924,
+              "commits": [
+                "225835e782321f77b2f7726975cfbbff10b47be0",
+                "8e803ea0e84b0cca236b970efc1b3bcebeb16d50",
+                "a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
+                "d1d51ccecf8f73d8b4fed625f3eb451fabbf0193"
+              ]
+            },
+            {
+              "number": 1925,
+              "commits": [
+                "cdf6c1f3ba19f706b241a4cead87fbb5f6e2818a"
+              ]
+            },
+            {
+              "number": 1926,
+              "commits": [
+                "9be5e85e4af73720b61b23d9f4146a8358644f39",
+                "f0acd65c17c1a3ab75e8055c889d285c65a80e19"
+              ]
+            },
+            {
+              "number": 1927,
+              "commits": [
+                "b43039b559556f21325ae0ad14b4317bb60b1054"
+              ]
+            },
+            {
+              "number": 1930,
+              "commits": [
+                "4cbb12ec7eeec4fb9cedbf084c642b4e1970f047"
+              ]
+            },
+            {
+              "number": 1931,
+              "commits": [
+                "38e13185ac79cc597267ca88118e0b7fb039f337"
+              ]
+            },
+            {
+              "number": 1932,
+              "commits": [
+                "b7ee2577c1c716a522b3fda1c29b6a948084b93f"
+              ]
+            },
+            {
+              "number": 1933,
+              "commits": [
+                "28ede22aca167820ce5b296fc0ea8b59a83938fc"
+              ]
+            },
+            {
+              "number": 1934,
+              "commits": [
+                "64b651f6b12b8693cecc78772652ef33ca850879"
+              ]
+            },
+            {
+              "number": 1935,
+              "commits": [
+                "1c3e129458067e8e3e9e7f34d1019b4661eacd0b"
+              ]
+            },
+            {
+              "number": 1936,
+              "commits": [
+                "ad4947c10ed2ce544dae1df32f088809573e86e1"
+              ]
+            },
+            {
+              "number": 1937,
+              "commits": [
+                "c68d408f6c7084b6114d72cf6f6fc033d1063ba1"
+              ]
+            },
+            {
+              "number": 1938,
+              "commits": [
+                "3830a762544bbeaa1d292a5737cc1d6c38a7a42f"
+              ]
+            },
+            {
+              "number": 1939,
+              "commits": [
+                "edd1c32ce4b3cf44f32ba8a4c546b7557d50505b"
+              ]
+            },
+            {
+              "number": 1940,
+              "commits": [
+                "59e011caee0b30b6da0be4a65310ed81d9680162"
+              ]
+            },
+            {
+              "number": 1941,
+              "commits": [
+                "e112e0fc91f0f4b8ad09585d2c90bb318c6e365e"
+              ]
+            },
+            {
+              "number": 1943,
+              "commits": [
+                "052a7e90816c2a018d51a1053b12513f8972dbd7"
+              ]
+            },
+            {
+              "number": 1944,
+              "commits": [
+                "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+                "bed61cef8b072002efed2e52db4012250d647efc"
+              ]
+            },
+            {
+              "number": 1945,
+              "commits": [
+                "da1579adf4352057d75786b92290740a135127d5"
+              ]
+            },
+            {
+              "number": 1948,
+              "commits": [
+                "460ec3bb0337644f3a1c9073dacbe8d2de4eb860",
+                "8050560341a87aed7dec2f5f6fcc83c8d2b2d2ba"
+              ]
+            },
+            {
+              "number": 1949,
+              "commits": [
+                "3309c886a91a2498c4bb13a5ca0e985effbc7aef",
+                "99297de08a628ffd7a8065c353f95d8ba2a78323",
+                "cb1a86e526292dfc8a55ad42b2d8cdad37e3ff12",
+                "d4ede2a63060a0bde24e5323598e0c390a907804",
+                "f14c4e626c39a3d1b28dd7f0d6efe930e1d327de"
+              ]
+            },
+            {
+              "number": 1950,
+              "commits": [
+                "9131721c83ef577ac10ac4cacc469643effa99f0",
+                "d833d33f76fdd965598915cd90143448fae46fdb"
+              ]
+            },
+            {
+              "number": 1951,
+              "commits": [
+                "0de304dd9a2b0256837854471b4aad3c1d27376c",
+                "33008a79ce223076d7e07b3e7bb447ed896bb232",
+                "85d37d5ccab2eb9f6c1aaeeff907b0a3651c9a79"
+              ]
+            },
+            {
+              "number": 1952,
+              "commits": [
+                "6ed75640f68da54f7e381fdc988955fd029b7b08",
+                "b162e31060a13e6aef9ae06eeddd7d3aea97d190"
+              ]
+            },
+            {
+              "number": 1953,
+              "commits": [
+                "401d2e12da31bcbaa6eace35efbf8d5a260e40fd"
+              ]
+            },
+            {
+              "number": 1955,
+              "commits": [
+                "c8f0a55360abaa485d3e98a8bb33b50e7177e392"
+              ]
+            },
+            {
+              "number": 1956,
+              "commits": [
+                "47c11a11775160f9c2855e74470274bad967519d",
+                "c7374295281db9b14415846733939a0945882677"
+              ]
+            },
+            {
+              "number": 1957,
+              "commits": [
+                "c6f743bb60ad321de77562f4d2cb3e9242646b20"
+              ]
+            },
+            {
+              "number": 1959,
+              "commits": [
+                "e49dc01ff197b06957c2fb66666b26a266b0b885"
+              ]
+            },
+            {
+              "number": 1960,
+              "commits": [
+                "8ed93f9fff5eb2018f1e6d65b38a5c56598df48b"
+              ]
+            },
+            {
+              "number": 1961,
+              "commits": [
+                "5058078c24878bd3fcbb601a7b608eb894160270"
+              ]
+            },
+            {
+              "number": 1962,
+              "commits": [
+                "28b0f310fda3c75dfbdf1412a07b7c736680daf4",
+                "619e46922ed790d78477d380cd823a91a387dc47",
+                "deb492abd1aba63058820ad87e00b5763fb7dd76"
+              ]
+            },
+            {
+              "number": 1963,
+              "commits": [
+                "23fc6cf0add65eb4e4c6af8df58dd5ab6962fe88",
+                "4c9f5c5de2734c09fb0e4dd4ed0fdb63e9c85363",
+                "f86d6d803318a972a7908b9ea13cbf5603739a8b"
+              ]
+            },
+            {
+              "number": 1964,
+              "commits": [
+                "8e5d0e669152297efa8a58157f9924e3cd9a5bdd"
+              ]
+            }
+          ]
+        },
+        "includedIssues": [
+          1129,
+          1777,
+          1819,
+          1821,
+          1822,
+          1823,
+          1824,
+          1826,
+          1827,
+          1828,
+          1829,
+          1830,
+          1832,
+          1833,
+          1835,
+          1836,
+          1837,
+          1838,
+          1839,
+          1842,
+          1843,
+          1844,
+          1845,
+          1847,
+          1848,
+          1849,
+          1850,
+          1851,
+          1852,
+          1853,
+          1854,
+          1855,
+          1856,
+          1857,
+          1858,
+          1860,
+          1861,
+          1862,
+          1863,
+          1866,
+          1867,
+          1869,
+          1870,
+          1871,
+          1872,
+          1873,
+          1874,
+          1875,
+          1876,
+          1877,
+          1878,
+          1879,
+          1880,
+          1882,
+          1883,
+          1884,
+          1885,
+          1886,
+          1887,
+          1888,
+          1889,
+          1890,
+          1893,
+          1895,
+          1899,
+          1900,
+          1901,
+          1902,
+          1903,
+          1904,
+          1905,
+          1906,
+          1907,
+          1908,
+          1909,
+          1910,
+          1911,
+          1913,
+          1914,
+          1915,
+          1916,
+          1917,
+          1918,
+          1919,
+          1920,
+          1921,
+          1922,
+          1923,
+          1924,
+          1925,
+          1926,
+          1927,
+          1930,
+          1931,
+          1932,
+          1933,
+          1934,
+          1935,
+          1936,
+          1937,
+          1938,
+          1939,
+          1940,
+          1941,
+          1943,
+          1944,
+          1945,
+          1948,
+          1949,
+          1950,
+          1951,
+          1952,
+          1953,
+          1955,
+          1956,
+          1957,
+          1959,
+          1960,
+          1961,
+          1962,
+          1963,
+          1964
+        ],
+        "version": "2.2.0-beta.8",
+        "body": "<!-- release: v2.2.0-beta.8 -->\n\n## Русский\n\nНа телефоне щипок масштабирует план, даже если первый палец на объекте, и не сохраняет случайное перемещение или изменение размера. Быстрые действия освобождают место для выделенного объекта. На iPhone в альбомной ориентации устройства и проёмы при открытии остаются на своих местах.\n\nЭто тестовый выпуск. Перед обновлением сохраните резервную копию плана.\n\n## English\n\nOn phones, pinch-to-zoom works even if the first finger lands on an object, without saving an accidental move or resize. Quick actions make room for the selection. On landscape iPhones, devices and openings remain aligned with the plan when you open it.\n\nThis is a pre-release. Back up your plan before upgrading.\n",
+        "technical": {
+          "ru": "## v2.2.0-beta.8 — 2026-12-24\n\n- При открытии Houseplan на iPhone в горизонтальном положении устройства и проёмы больше не смещаются относительно плана. [#1964](https://github.com/Matysh/houseplan-card/issues/1964)\n- На узком экране панель быстрых действий больше не закрывает выбранный объект, если у другого края есть место. [#1963](https://github.com/Matysh/houseplan-card/issues/1963)\n- Компактное меню действий в шапке больше не закрывается само, если сразу после сужения панели Home Assistant присылает постороннее обновление. [#1957](https://github.com/Matysh/houseplan-card/issues/1957)\n- При переходе между 2D и 3D вписанный план остаётся вписанным, на 100 %: масштаб, который никто не выбирал, больше не запоминается. [#1956](https://github.com/Matysh/houseplan-card/issues/1956)\n- В редакторе подложки сдвиг и масштабирование плана за пустое место больше не снимают выделение. Щелчок или касание по пустому месту снимает его по-прежнему. [#1955](https://github.com/Matysh/houseplan-card/issues/1955)\n- Щипок в мобильных редакторах масштабирует план, не сохраняя перемещение или изменение размера объекта под пальцем. [#1962](https://github.com/Matysh/houseplan-card/issues/1962)\n- При возврате в редактор после изменения геометрии этажа камера больше не приближает план неожиданно. [#1961](https://github.com/Matysh/houseplan-card/issues/1961)\n- Зум, сдвиг и вращение проверяют E2E-тесты в Home Assistant: во View, киоске, 3D и посреди работы с каждым инструментом редакторов; отдельно — что план виден и вписан после открытия, смены этажа и поворота экрана. [#1953](https://github.com/Matysh/houseplan-card/issues/1953)",
+          "en": "## v2.2.0-beta.8 — 2026-12-24\n\n- Keep devices and openings aligned with the plan when opening Houseplan on an iPhone in landscape. [#1964](https://github.com/Matysh/houseplan-card/issues/1964)\n- Move the compact selection actions away from the selected object on narrow screens. [#1963](https://github.com/Matysh/houseplan-card/issues/1963)\n- Keep the compact header actions menu open when Home Assistant sends an unrelated update right after the panel narrows. [#1957](https://github.com/Matysh/houseplan-card/issues/1957)\n- Keep the whole plan fitted at 100% when switching between 2D and 3D, instead of storing a scale nobody chose. [#1956](https://github.com/Matysh/houseplan-card/issues/1956)\n- Keep the selection in the background editor when the plan is panned or zoomed by empty space. A click or tap there still clears it. [#1955](https://github.com/Matysh/houseplan-card/issues/1955)\n- Pinch the plan in mobile editors without saving a move or resize when a finger starts on an object. [#1962](https://github.com/Matysh/houseplan-card/issues/1962)\n- Keep the camera from unexpectedly zooming in when returning to an editor after the floor geometry changed. [#1961](https://github.com/Matysh/houseplan-card/issues/1961)\n- Check zoom, pan and rotation with Home Assistant E2E tests in View, kiosk, 3D and in the middle of an edit with every editor tool, and that the whole plan is on the screen after opening, changing floors and turning the screen. [#1953](https://github.com/Matysh/houseplan-card/issues/1953)"
+        },
+        "userChangelog": null
       }
     }
   },
@@ -878304,7 +879342,8 @@
     "ship-review:prepare:2b0e4d33-1f2a-4580-9fd5-957a6eadb23d": "83c5bd6f12041db837a804c9d39378356a7faffcdb77c02021ad9fb829d49e8f",
     "ship-review:result:ae41e004-f161-4197-9a1c-5e0b2f5e51c3": "25c95b69b1c2eb57e59d163be1b4a25c925612d4f10b5aec730c18a1a548af38",
     "beta220b8-20261224:publish:runner-report": "005f52e31f2ddbdaaccb1dca528c2d1856c2e1d725484e7fbfed4d9ae976dcac",
-    "beta220b8-20261224:publish:metrics": "dfe3a2c52786fc98f9dc11cfdebb76b14b852a4adf31ff96f45ada7736a0b7db"
+    "beta220b8-20261224:publish:metrics": "dfe3a2c52786fc98f9dc11cfdebb76b14b852a4adf31ff96f45ada7736a0b7db",
+    "beta220b8-20261224:publish:prepared:af722c85-dba0-4904-a6ca-48b4ea7a9c70": "cc04cb5eccf9f8810c630fb7fc628d526e56044a1d31c72e92c0228ba38d63d2"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
