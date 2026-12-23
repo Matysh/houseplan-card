@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52849,
+  "revision": 52850,
   "nextTicket": 1233,
   "nextFence": 1233,
   "tasks": {
@@ -2419,7 +2419,7 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1963-quick-action-placement",
-      "materialSha": "2629179595a8d804a346a4202f88d0d0966476cb",
+      "materialSha": "4c9f5c5de2734c09fb0e4dd4ed0fdb63e9c85363",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1232,
@@ -2427,12 +2427,12 @@
       "status": "S6-in-progress",
       "readyAt": 1798062861382,
       "reviewEntry": 3,
-      "patchId": "3f652a57523bdef2dc47297099d1bef33ac20ed9",
+      "patchId": "d778e1ff62be1fe973cf851bb54076884ae12fde",
       "changedFiles": [
+        "demo/smoke_editor_gestures.mjs",
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md",
         "docs/release-ledger/v2.1.3/1963.json",
-        "scripts/mutation-registry.mjs",
         "src/canvas-surface-gestures.ts",
         "src/editor-quick-actions.ts",
         "src/editor-secondary.styles.ts",
@@ -3477,11 +3477,12 @@
     "worker": "github-coordinator",
     "token": "1232:github:51448167161:1:tick:2:admit",
     "fence": 1232,
-    "materialSha": "2629179595a8d804a346a4202f88d0d0966476cb",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "4c9f5c5de2734c09fb0e4dd4ed0fdb63e9c85363",
+    "expectedBase": "28b0f310fda3c75dfbdf1412a07b7c736680daf4",
+    "phase": "testing",
     "admittedAt": 1798063273124,
-    "expiresAt": 1798063573124
+    "expiresAt": 1798063597955,
+    "patchId": "d778e1ff62be1fe973cf851bb54076884ae12fde"
   },
   "events": {
     "github:51440909451:1:completions:message:89eabc99f916c870f1d3570af539e8d74ad0a0e37abb55eb093dbb2572d8165f": {
@@ -3570,6 +3571,10 @@
     },
     "github:51445722567:1:completions:metadata:1334698a-cb8e-4fdd-b7f4-825b61381eb5:task-notice:1963::": {
       "digest": "80ad852afbd1d42b37cc6f67823991127245b7046cfc15e57349dbd1c4e564a0",
+      "issue": 1963
+    },
+    "finish:cdc4a921-a910-463b-8f5e-7c3a04b53e9a:finish:1:synchronized": {
+      "digest": "75f6fabe636b560a484bf28fc9aa6b45c76d28837bda944b8d3dc6edeced47a5",
       "issue": 1963
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
