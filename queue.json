@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52628,
+  "revision": 52629,
   "nextTicket": 1218,
   "nextFence": 1218,
   "tasks": {
@@ -2397,7 +2397,7 @@
       "ownerDecision": null,
       "ticket": 1217,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798049124800,
       "reviewEntry": 2,
       "patchId": "971017c1e5a35ba730d95c655f57b88d97ea8bac",
@@ -2411,20 +2411,16 @@
         "src/mode-transition-presentation.ts"
       ],
       "s6": {
-        "id": "20261223T173918905-abcc3c4c",
-        "requestId": "s6:1956:e687e1adac15a7cf8fc8f4e7ee5e2269",
-        "runId": 51396601674,
-        "materialSha": "83b2aa74a48dcf2a13a840ddf9adc67500ed57a7",
+        "id": "20261223T181313871-2f92f9d0",
+        "requestId": "s6:1956:0be3d4fdeedad86fcec33ec3c9990ce4",
+        "runId": 51403548825,
+        "materialSha": "c7374295281db9b14415846733939a0945882677",
         "status": "passed",
-        "finishedAt": "2026-12-23T17:44:08.471Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51396601674",
+        "finishedAt": "2026-12-23T18:19:05.389Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51403548825",
         "execution": "github"
       },
       "reviewRound": 1,
-      "reviewCorrection": {
-        "requestId": "review:1956:1:297c59de84bbb20d267eabb413a6dabaf24f04b7:b162e31060a13e6aef9ae06eeddd7d3aea97d190",
-        "at": 1798048394979
-      },
       "notice": {
         "key": "1:review-findings",
         "reason": "review-findings",
@@ -3431,9 +3427,9 @@
     "fence": 1217,
     "materialSha": "c7374295281db9b14415846733939a0945882677",
     "expectedBase": "b4a8fc5f2c4c409f24ff48b8c614f5b1a6545717",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798049496245,
-    "expiresAt": 1798050259322,
+    "expiresAt": 1798053607509,
     "patchId": "971017c1e5a35ba730d95c655f57b88d97ea8bac"
   },
   "events": {
@@ -3713,6 +3709,35 @@
         "track": "show",
         "layer": "product",
         "materialSha": "b4a8fc5f2c4c409f24ff48b8c614f5b1a6545717"
+      }
+    },
+    "finish:e8872e00-8fae-4836-a586-4b0d17272cbc:finish:3:s6-complete": {
+      "digest": "3624d7c7f729cef806258e7cb9337594fdc5ae1bb0a5ebcb94cfdeedfeccc72b",
+      "issue": 1956,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1956,
+        "at": 1798050007509,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "c7374295281db9b14415846733939a0945882677",
+        "phase": "review",
+        "evidence": {
+          "id": "20261223T181313871-2f92f9d0",
+          "requestId": "s6:1956:0be3d4fdeedad86fcec33ec3c9990ce4",
+          "runId": 51403548825,
+          "materialSha": "c7374295281db9b14415846733939a0945882677",
+          "status": "passed",
+          "finishedAt": "2026-12-23T18:19:05.389Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51403548825",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": true,
+        "reviewChanges": "### Цель и результат\nЕсли план был вписан и пользователь его не трогал, после перехода между 2D и 3D (в обе стороны, с анимацией и без неё) он вписан заново в рамку новой проекции и показывает 100 %. Если пользователь менял масштаб или сдвигал план, всё как раньше: физический масштаб и центр сохраняются.\n\n### Решение и альтернативы\n- «Вписан» определяется перед сменой проекции по камере, которая была на экране (`_cameraFitted`): масштаб 1 и рамка совпадает с вписанной с точностью до пикселя; рядом со сводкой — по существующей опорной камере экрана.\n- При плавном переходе новая рамка ставится в `ModeTransitionPresentation.progress`, когда целевая проекция готова и ещё прозрачна: раньше границы 3D-сцены не известны, позже был бы виден скачок.\n- При переходе без анимации та же рамка ставится в `_convertProjectionView` вместо `_rezoom()`.\n- Отвергнуто: чинить только запись масштаба. План всё равно был бы показан на 77 %. Отвергнуто: всегда вписывать при переходе — потерялся бы масштаб, который выбрал пользователь.\n\n### Риски и места для внимания\n- `_fittedViewport` вызывается, когда рисуется уже новая проекция; флаг одноразовый и сбрасывается при отмене перехода.\n- Вход в редактор прямо из 3D по-прежнему сохраняет физический масштаб: это отдельное решение (`docs/CANVAS.md`), в критерии не входит.\n\n### Проверки и ограничения\n- Новый `demo/smoke_projection_fit.mjs`: плавно, без анимации и с центрированием рядом со сводкой. Без правки строки «3D → 2D» и «обратно» красные во всех трёх режимах, с правкой всё зелёное; выбранный масштаб сохраняется в обе стороны.\n- Home Assistant, сборка с правкой: `camera 3d · opened in 3d, then flat`, `to the flat plan and back`, `reload` проходят без `known(…)`. Правка в `houseplan-e2e` готова и вливается следом: до слияния кода проверка обязана работать и на beta.6.\n- Соседние проверки `volumetric_setting`, `mode_transition`, `zoom_flash`, `native_card_presentation` прошли. `projection_cold_view_camera`, `summary_camera*`, `screen_camera_1165` прошли локально без проверки версии браузера: в этой среде другой Chromium. `warm_geometry_camera` здесь падает по таймауту и без правки.\n\n### Исправления по предыдущему ревью\n- **Порядок вызовов в `_syncVolumetricSetting`.** Замечание верное и подтвердилось: с центрированием рядом со сводкой `_effectiveProjection()` отдавала проекцию назначения до середины перехода. Теперь `_modeProjectionSource = from` ставится раньше `_cameraFitted()`; если переход не начался, флаг вписанности сбрасывается вместе с источником.\n- **Проверка.** `demo/smoke_projection_fit.mjs` следит, что до середины перехода нарисована и отдаётся только исходная проекция: в начале, при замере конечного состояния и в каждом кадре. На прежнем порядке обе строки с центрированием красные, на новом всё зелёное.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
