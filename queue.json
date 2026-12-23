@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51820,
+  "revision": 51821,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -2873,46 +2873,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "646c31987cf144d9676b827403321a6e91e7a92a"
-      }
-    },
-    "1518": {
-      "issue": 1518,
-      "branch": "codex/1518-iso-wall-window-support",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "c633b67b1a283ef013c3497641c5bcdf41884c87",
-      "mergedSha": "3e3cb32854b080df2e9dbb87a08689b95bc81aea",
-      "mergedAt": 1795345044270,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1518:4:6524f4f698a99ad4bed19a2e386bf213a949b9a7:c633b67b1a283ef013c3497641c5bcdf41884c87",
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Issue already belongs to another milestone; keep it until the owner resolves the conflict"
-        },
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": 18,
-          "cycleMilestone": 18
-        },
-        "commentCurrent": true,
-        "commentDigest": "43ae9a6ed29f8d2bdd15",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": 18
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "3e3cb32854b080df2e9dbb87a08689b95bc81aea"
       }
     },
     "1519": {
