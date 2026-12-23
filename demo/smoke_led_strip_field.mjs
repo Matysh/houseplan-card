@@ -10,8 +10,13 @@ import { installLedZoomOracle } from './helpers/led-zoom-oracle.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-const { page, browser } = await launch({ width: 1000, height: 820 }, 1);
-await page.evaluate(installLedZoomOracle);
+const args = process.argv.slice(2);
+const geometryOnly = args.length === 1 && args[0] === '--geometry-only';
+if (args.length && !geometryOnly) throw new Error('Expected no arguments or --geometry-only');
+
+const { page, browser } = await launch({ width: 1000, height: 820 }, 1, [],
+  geometryOnly ? { reducedMotion: 'reduce' } : {});
+if (!geometryOnly) await page.evaluate(installLedZoomOracle);
 const exactResults = [];
 const outputDir = process.env.HP_LED_ZOOM_OUTPUT || 'artifacts/led-zoom-quality';
 async function exact48(label, capture = false) {
@@ -79,9 +84,11 @@ for (const scenario of cases) {
       }));
     }, { points, wall: scenario.wall, radiusCm });
     await page.waitForFunction(() => window.__card.shadowRoot.querySelector('[data-led-field="oracle"]'));
-    await page.waitForTimeout(550);
-    await exact48(`${scenario.name}-r${radiusCm}-${reversed ? 'reverse' : 'forward'}`,
-      radiusCm === 60 && !reversed && ['acute outer turn', 'mixed free and blocked fans'].includes(scenario.name));
+    if (!geometryOnly) {
+      await page.waitForTimeout(550);
+      await exact48(`${scenario.name}-r${radiusCm}-${reversed ? 'reverse' : 'forward'}`,
+        radiusCm === 60 && !reversed && ['acute outer turn', 'mixed free and blocked fans'].includes(scenario.name));
+    }
     const raster = await page.evaluate(async ({ points, wall, radiusCm }) => {
       const source = window.__card.shadowRoot.querySelector('.led-fields').cloneNode(true);
       // Isolate geometry/falloff from colour/brightness/animation, whose
@@ -151,7 +158,8 @@ for (const scenario of cases) {
 }
 // Additional complete-pixel cases: colour/alpha are NOT overwritten to white,
 // and overlap is composited over the same grey in reference and actual images.
-for (const extra of ['closed-door', 'colour-alpha', 'overlap']) {
+const exactRasterCases = geometryOnly ? [] : ['closed-door', 'colour-alpha', 'overlap'];
+for (const extra of exactRasterCases) {
   await page.evaluate(async extra => {
     const points = extra === 'closed-door'
       ? [[.2, .22], [.55, .22], [.55, .5], [.2, .5], [.2, .22]]
@@ -203,6 +211,10 @@ for (const extra of ['closed-door', 'colour-alpha', 'overlap']) {
   });
   await exact48(extra, true);
 }
-check('#789: original seven × three radii × two directions × three scales × two idle phases are covered',
-  exactResults.slice(0, 42).reduce((n, r) => n + r.idle.length + r.restored.length, 0), 252);
+check('#788: seven paths × three radii × two directions × three scales are covered',
+  results.reduce((total, result) => total + result.raster.length, 0), 126);
+if (!geometryOnly) {
+  check('#789: original seven × three radii × two directions × three scales × two idle phases are covered',
+    exactResults.slice(0, 42).reduce((n, r) => n + r.idle.length + r.restored.length, 0), 252);
+}
 await finish(browser, { distanceOracle: results, full48Oracle: exactResults });

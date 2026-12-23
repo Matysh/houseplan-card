@@ -711,7 +711,9 @@ only the geometry differs:
 `smoke_led_strip_field` compares rasterised production-field pixels with an
 independent distance/falloff oracle across three radii, both path directions
 and three raster densities: free ends, acute/reflected turns, decimal loops,
-self-crossings and an opaque wall. Unit tests pin joins, circle events and
+self-crossings and an opaque wall. The mutation guards run the same 126 geometry
+cases with `--geometry-only`. The default run also compares the 48-band raster
+before and after the zoom quality switch. Unit tests pin joins, circle events and
 doorway emitter normals. The original household export is checked locally,
 not stored as a public fixture.
 

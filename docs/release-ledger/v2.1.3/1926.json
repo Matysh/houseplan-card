@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1926,
+  "baseStable": "v2.1.3",
+  "category": "infra",
+  "rationale": "Limits nightly LED geometry mutation witnesses to their independent raster oracle while preserving the full smoke."
+}

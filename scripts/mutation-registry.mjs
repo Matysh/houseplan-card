@@ -17668,7 +17668,7 @@ const MUTANT_DEFINITIONS = [
   },
   {
     id: 'led-field-endpoint-dropped',
-    guard: 'node demo/smoke_led_strip_field.mjs',
+    guard: 'node demo/smoke_led_strip_field.mjs --geometry-only',
     because: '#788: both true ends must fade to zero, including a short residual segment in either direction',
     patches: [{
       file: 'src/led-strip-field.ts',
@@ -17678,7 +17678,7 @@ const MUTANT_DEFINITIONS = [
   },
   {
     id: 'led-field-disc-cancels-fan',
-    guard: 'node demo/smoke_led_strip_field.mjs',
+    guard: 'node demo/smoke_led_strip_field.mjs --geometry-only',
     because: '#788: positive-winding discs and blocked fans form an OR union, never subtract visible floor',
     patches: [{
       file: 'src/led-strip-field.ts',
@@ -17688,7 +17688,7 @@ const MUTANT_DEFINITIONS = [
   },
   {
     id: 'led-field-compound-clip-children',
-    guard: 'node demo/smoke_led_strip_field.mjs',
+    guard: 'node demo/smoke_led_strip_field.mjs --geometry-only',
     because: '#788: Chromium rasterizes several compound clip children with direction-dependent bright holes',
     patches: [{
       file: 'src/led-strip-field.ts',
@@ -17698,7 +17698,7 @@ const MUTANT_DEFINITIONS = [
   },
   {
     id: 'led-field-circle-events-missing',
-    guard: 'node demo/smoke_led_strip_field.mjs',
+    guard: 'node demo/smoke_led_strip_field.mjs --geometry-only',
     because: '#788: a long wall meeting the emitter radius must not replace visible floor with a coarse sweep chord',
     patches: [{
       file: 'src/led-strip-field.ts',
