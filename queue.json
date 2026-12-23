@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52182,
-  "nextTicket": 1196,
+  "revision": 52183,
+  "nextTicket": 1197,
   "nextFence": 1194,
   "tasks": {
     "1210": {
@@ -2517,6 +2517,20 @@
       "status": "S6-in-progress",
       "readyAt": 1798028369178,
       "reviewEntry": 1
+    },
+    "1941": {
+      "issue": 1941,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1941-retained-wall-thickness-checks",
+      "materialSha": "9c5026053d27f00d68329fa891ccd4dd015571cb",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1196,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798028372248,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -3479,7 +3493,8 @@
   },
   "waiting": [
     1922,
-    1940
+    1940,
+    1941
   ],
   "active": {
     "issue": 1930,
@@ -3883,6 +3898,19 @@
         "track": "show",
         "layer": "product",
         "materialSha": "5ad80c9b18cf96157df8e1cbd2bf7fda9a565c39"
+      }
+    },
+    "finish:dca6cfbf-233b-4009-88e4-1d36212c2f82": {
+      "digest": "440de5008bbf20a56b725aa6f73654922a20e5d485f822f3a42b2a7b28c92b73",
+      "issue": 1941,
+      "message": {
+        "kind": "queued",
+        "issue": 1941,
+        "at": 1798028372248,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "9c5026053d27f00d68329fa891ccd4dd015571cb"
       }
     }
   },
