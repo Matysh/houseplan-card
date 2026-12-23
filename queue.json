@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51582,
+  "revision": 51583,
   "nextTicket": 1178,
   "nextFence": 1178,
   "tasks": {
@@ -8830,7 +8830,18 @@
         "process-next/lib/evidence.mjs",
         "process-next/test/e2e.test.mjs",
         "process-next/test/evidence.test.mjs"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1798010114192,
+        "entry": 1,
+        "detail": "Поведение механизма: process-next/test/runner.test.mjs: failed",
+        "eventId": "finish:0c48c611-8b95-4322-a005-3d59c2d2306a:finish:3:return:return:1925"
+      }
     }
   },
   "ownerDecisions": {},
@@ -9779,18 +9790,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1925,
-    "worker": "finish",
-    "token": "1177:finish:0c48c611-8b95-4322-a005-3d59c2d2306a:finish:1:admit",
-    "fence": 1177,
-    "materialSha": "1af6dcb588acb8b19fdf5a2a25a9817f8f718887",
-    "expectedBase": "5d933d504e9926092797d51799351196a6ad5276",
-    "phase": "testing",
-    "admittedAt": 1798010041484,
-    "expiresAt": 1798010382929,
-    "patchId": "416726eb20e9495c0c7c7d0e5710e8c741e8a4f1"
-  },
+  "active": null,
   "events": {
     "finish:f4b0709f-e0ff-45a4-8af2-11210bea6079:finish:2:synchronized": {
       "digest": "862d70d44059dff96b5e564e171c1c2d89501cede6a12c6bf0740acc06681c7b",
@@ -9854,6 +9854,10 @@
     },
     "github:51273672001:1:completions:message:c5050bf624f5a1b0011e5258eb8a1bd34233010c569efe409d2c2d62d57f78bb": {
       "digest": "1e737840d31f4848896735c21da713d6951458fcb67166e82b7bfa4b716a8de3",
+      "issue": 1925
+    },
+    "finish:0c48c611-8b95-4322-a005-3d59c2d2306a:finish:3:return": {
+      "digest": "54da40f80c8dc75ebb10d310c3b43d0a6b8c9a8d4fe5ecb422f75a3d88611d4d",
       "issue": 1925
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -9972,6 +9976,26 @@
         "materialSha": "1af6dcb588acb8b19fdf5a2a25a9817f8f718887",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:0c48c611-8b95-4322-a005-3d59c2d2306a:finish:3:return:return:1925": {
+      "digest": "54da40f80c8dc75ebb10d310c3b43d0a6b8c9a8d4fe5ecb422f75a3d88611d4d",
+      "issue": 1925,
+      "message": {
+        "kind": "return",
+        "issue": 1925,
+        "at": 1798010114192,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1798010114192,
+          "entry": 1,
+          "detail": "Поведение механизма: process-next/test/runner.test.mjs: failed",
+          "eventId": "finish:0c48c611-8b95-4322-a005-3d59c2d2306a:finish:3:return:return:1925"
+        }
       }
     }
   },
