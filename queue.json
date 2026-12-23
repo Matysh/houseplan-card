@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51849,
+  "revision": 51850,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -500,43 +500,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "477af68e102d42f95372f7e50f8974565a15b6e6"
-      }
-    },
-    "1301": {
-      "issue": 1301,
-      "branch": "codex/1301-zigbee-pointer-readiness",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "a92688d9f216be54f499d63739fa4392dc9b6f05",
-      "mergedSha": "750d351f902f30474018b646f5e55e2462ba1b88",
-      "mergedAt": 1793859002232,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1301:1:d55cd04d80fc37560bc311492a19f545cac853a1:a92688d9f216be54f499d63739fa4392dc9b6f05",
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "classificationAt": "9be5e85e4af73720b61b23d9f4146a8358644f39",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "750d351f902f30474018b646f5e55e2462ba1b88"
       }
     },
     "1304": {
