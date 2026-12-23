@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51998,
+  "revision": 51999,
   "nextTicket": 1186,
   "nextFence": 1185,
   "tasks": {
@@ -2429,14 +2429,24 @@
       "ownerDecision": null,
       "ticket": 1184,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798023771454,
       "reviewEntry": 1,
       "patchId": "81c89611bf0a605128e9e5191fde86a7c02c11a0",
       "changedFiles": [
         "demo/smoke_opening_sections_1669.mjs",
         "demo/smoke_plan_host.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261223T110309381-3e87847f",
+        "name": "Тесты для задачи #1933 (перед ревью)",
+        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T110309381-3e87847f/report.json",
+        "materialSha": "28ede22aca167820ce5b296fc0ea8b59a83938fc",
+        "status": "passed",
+        "finishedAt": "2026-12-23T11:04:25.143Z",
+        "execution": "wsl",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -3394,9 +3404,9 @@
     "fence": 1184,
     "materialSha": "28ede22aca167820ce5b296fc0ea8b59a83938fc",
     "expectedBase": "38e13185ac79cc597267ca88118e0b7fb039f337",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798023775849,
-    "expiresAt": 1798024123771,
+    "expiresAt": 1798027466107,
     "patchId": "81c89611bf0a605128e9e5191fde86a7c02c11a0"
   },
   "events": {
@@ -3475,6 +3485,35 @@
         "track": "show",
         "layer": "product",
         "materialSha": "c85bae6051614ee27abcc1f68ca4691637defd4f"
+      }
+    },
+    "finish:8d54cba3-a358-4970-8e9b-a8d74249d596:finish:3:s6-complete": {
+      "digest": "ae930e4e11c64aa20b4c5527a2fdb95c8533419511643089101a2154ba4700b5",
+      "issue": 1933,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1933,
+        "at": 1798023866107,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "28ede22aca167820ce5b296fc0ea8b59a83938fc",
+        "phase": "review",
+        "evidence": {
+          "id": "20261223T110309381-3e87847f",
+          "name": "Тесты для задачи #1933 (перед ревью)",
+          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T110309381-3e87847f/report.json",
+          "materialSha": "28ede22aca167820ce5b296fc0ea8b59a83938fc",
+          "status": "passed",
+          "finishedAt": "2026-12-23T11:04:25.143Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Адресные локальные прогоны — OK, exit 0: `node demo/smoke_plan_host.mjs` (включая plan-only) и `node demo/smoke_opening_sections_1669.mjs` (включая смешанные ширины, HID/touch, повторную загрузку и v1 gate). В diff только нажатия явной команды Save и существующие проверки.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
