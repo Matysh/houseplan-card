@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52651,
+  "revision": 52652,
   "nextTicket": 1219,
   "nextFence": 1219,
   "tasks": {
@@ -333,40 +333,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "4d06090e03b0c7ff6afe36a70aa8f4d3247adfb8"
-      }
-    },
-    "1887": {
-      "issue": 1887,
-      "branch": "codex/1887-imported-room-geometry-witness",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "baa6a0cad569dad886ce8d4eff4f0f646eb39d2c",
-      "mergedSha": "03cdc5e8759f82ab1ba2f59d4b2c8bcdb3ebf3d9",
-      "mergedAt": 1797785432717,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1887:1:d3c3a231063382b3dce289a9099ac17c40247cce:baa6a0cad569dad886ce8d4eff4f0f646eb39d2c",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "03cdc5e8759f82ab1ba2f59d4b2c8bcdb3ebf3d9"
       }
     },
     "1889": {
@@ -2422,7 +2388,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "c7374295281db9b14415846733939a0945882677"
       }
     },
     "1958": {
@@ -3532,6 +3499,18 @@
           "eventId": "finish:78ff5fc8-a214-428f-942a-b2f0f20cef50:finish:3:return:return:1959"
         },
         "delivered": true
+      }
+    },
+    "dev-build:51406168810:1:1956": {
+      "digest": "3df714d9b93a253a2fd26e475153c47fd5a5473d29135a1e7ac97475b3decde2",
+      "issue": 1956,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1956,
+        "at": 1798050625624,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "c7374295281db9b14415846733939a0945882677"
       }
     }
   },
