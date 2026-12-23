@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52175,
+  "revision": 52176,
   "nextTicket": 1195,
   "nextFence": 1194,
   "tasks": {
@@ -2151,7 +2151,7 @@
       "ownerDecision": null,
       "ticket": 1193,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798026644242,
       "reviewEntry": 3,
       "patchId": "55b8bf533d092cfdfda6c0bd44c919c88b28ef03",
@@ -2196,20 +2196,16 @@
         "eventId": "finish:0ca026e7-d187-4fbc-bd26-c27fdd9c3c86:expanded-final"
       },
       "s6": {
-        "id": "20261223T112646901-14c2d8a8",
+        "id": "20261223T121236452-8cfb082a",
         "name": "Тесты для задачи #1930 (перед ревью)",
-        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T112646901-14c2d8a8/report.json",
-        "materialSha": "3d35779b375489a8de984d6307908f91cd0469e3",
+        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T121236452-8cfb082a/report.json",
+        "materialSha": "4cbb12ec7eeec4fb9cedbf084c642b4e1970f047",
         "status": "passed",
-        "finishedAt": "2026-12-23T11:31:42.382Z",
+        "finishedAt": "2026-12-23T12:17:40.645Z",
         "execution": "wsl",
         "failures": []
       },
-      "reviewRound": null,
-      "reviewCorrection": {
-        "requestId": "review:1930:2:eb9159f2dbb7777fcea2d42f99b634220489ab0b:1c3e129458067e8e3e9e7f34d1019b4661eacd0b",
-        "at": 1798025900656
-      }
+      "reviewRound": null
     },
     "1931": {
       "issue": 1931,
@@ -3451,9 +3447,9 @@
     "fence": 1193,
     "materialSha": "4cbb12ec7eeec4fb9cedbf084c642b4e1970f047",
     "expectedBase": "edd1c32ce4b3cf44f32ba8a4c546b7557d50505b",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798027910195,
-    "expiresAt": 1798028526526,
+    "expiresAt": 1798031861670,
     "patchId": "55b8bf533d092cfdfda6c0bd44c919c88b28ef03"
   },
   "events": {
@@ -3793,6 +3789,35 @@
         "track": "show",
         "layer": "product",
         "materialSha": "edd1c32ce4b3cf44f32ba8a4c546b7557d50505b"
+      }
+    },
+    "finish:0ca026e7-d187-4fbc-bd26-c27fdd9c3c86:finish:3:s6-complete": {
+      "digest": "943f1bfd7e407987fff1c3886f4b026fc498413296a2ea8af00e19df640aa4e8",
+      "issue": 1930,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1930,
+        "at": 1798028261670,
+        "entry": 3,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "4cbb12ec7eeec4fb9cedbf084c642b4e1970f047",
+        "phase": "review",
+        "evidence": {
+          "id": "20261223T121236452-8cfb082a",
+          "name": "Тесты для задачи #1930 (перед ревью)",
+          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T121236452-8cfb082a/report.json",
+          "materialSha": "4cbb12ec7eeec4fb9cedbf084c642b4e1970f047",
+          "status": "passed",
+          "finishedAt": "2026-12-23T12:17:40.645Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": true,
+        "reviewChanges": "Только тесты и один тестовый helper; код продукта и эталоны не менялись. Вместо сохранения на Enter или смене поля используются Save / Ctrl+Enter. Добавлены проверки отсутствия записи до Save. Проверки свойств и диалогов используют видимые пункты меню, выбора и контекстных действий. Вариант после отменённого drag по-прежнему проверяет первый Enter, позиций, истории и защиты от запоздалого события. Первые кадры стилей проверяются на тех же поверхностях, включая поповер толщины и диагностику пылесоса; грязный радарный черновик явно отменяется.\n\nАдресные локальные прогоны — OK:\n\n- `smoke_approved_ui_1207`, `smoke_decor`, `smoke_decor_group_style_cache`, `smoke_decor_line_click`, `smoke_decor_multiselect`, `smoke_decor_order`.\n- `smoke_device_icon_design`, `smoke_device_structure_history`, `smoke_dialog_picker_998` (включая Chromium, WebKit и настоящий MDI), `smoke_editor_guides_lifecycle`, `smoke_editor_styles_lazy`.\n- `smoke_editor_dimensions`, `smoke_furniture_showrooms`, `smoke_geometry_cleanup_842`, `smoke_legacy_coordinates_readonly`, `smoke_marker_write_rollback`, `smoke_opening_light_transparent`.\n\nОтдельный smoke 3D-углов исправлен в #1931. Необъяснённые отказы общего прогона не объявлены исправленными и не входят в этот diff.\n\n### Исправления по предыдущему ревью\n\n[Отчёт ревью](https://github.com/Matysh/houseplan-card/issues/1930#issuecomment-7991104659), материал `3d35779b3754`.\n\n- Барьер после отмены drag → явно проверяем, что drag действительно уже выделил `d_lamp`, снимаем выделение через Escape без нового нажатия указателя, ждём отсутствия выделения в Devices и лишь затем требуем, чтобы первый Enter снова выделил устройство. Поздний физический указатель и отсутствие записи/истории по-прежнему проверяются. `smoke_editor_guides_lifecycle` — OK.\n- Аналогичная предпосылка в дизайне иконок → до Enter устройство `d_light1` не выделено. `smoke_device_icon_design` — OK.\n- Шаг привязки → выбирается 5 см через видимый триггер и вариант публичного header picker, без приватной записи.\n- Поверхность действий → проверяется только текущий компактный лоток и его реальные действия, без альтернативного поиска; эта фикстура узкая, широкая панель проверяется отдельно в `smoke_decor_order` и `smoke_decor_group_style_cache`.\n- Палитра после смены темы → открываем и измеряем только узел текущего рендера. `smoke_decor` — OK, включая все три последних уточнения.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
