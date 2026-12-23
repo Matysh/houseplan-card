@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52241,
+  "revision": 52242,
   "nextTicket": 1200,
   "nextFence": 1197,
   "tasks": {
@@ -3617,6 +3617,10 @@
       "digest": "8b0f6e995848c116f3aa135953d71d6f63cec2b9ce167c0d044076c62db75c8d",
       "issue": 1941
     },
+    "github:51335591618:1:completions:message:fb5510e3314ef04e31ffb677176f3ed3383fb1e902d2a74898aa7494466c6f28": {
+      "digest": "2d57762006500a15de64639a99505fad872ed97bd6a007ba8cbc824f3576daff",
+      "issue": 1941
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3814,7 +3818,8 @@
         "reviewChanges": "`smoke_wall_thickness` и `smoke_wallthick_standalone` с адресной правкой прошли локально. Жест включается в фикстуре после перехода в режим плана; сам диалог, проверяемые проёмы и действия остаются реальными.",
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
-        "transitionConfirmed": true
+        "transitionConfirmed": true,
+        "delivered": true
       }
     },
     "dev-build:51335066387:1:1940": {
