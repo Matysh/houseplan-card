@@ -2072,6 +2072,27 @@ const MUTANT_DEFINITIONS = [
     }],
   },
   {
+    id: 'kiosk-camera-restores-against-unprepared-floor-1949',
+    guard: 'node demo/smoke_view_floor_fit_1949.mjs',
+    because: '#1949: the browser can measure a real panel stage before Lit accepts its prepared physical floor. '
+      + 'The rendered room bounds and saved zoom expose adopting a temporary frame on rAF.',
+    patches: [{ file: 'src/houseplan-card.ts',
+      find: '      // through the same gate, without adopting the empty fallback as a camera.\n      this._restoreZoom(carousel);',
+      replace: '      const vb = this._baseVb();\n'
+        + '      this._applyView(z, vb[0] + vb[2] / 2, vb[1] + vb[3] / 2, size);\n'
+        + '      this.requestUpdate();',
+    }],
+  },
+  {
+    id: 'space-delete-retains-removed-floor-camera-1949',
+    guard: 'node --test test/space-delete-dialog.test.mjs',
+    because: '#1949: the authoritative delete switches to the surviving floor, then must restore that floor camera before the adoption resolves.',
+    patches: [{ file: 'src/editors/space-delete.ts',
+      find: '        if (host._space && host._space !== previous) host._restoreZoom();',
+      replace: '        // mutant: retain the removed floor camera',
+    }],
+  },
+  {
     id: 'kiosk-dialog-input-does-not-pause',
     guard: 'node demo/smoke_kiosk_cycle_context.mjs',
     because: '#846 AC4: keyboard/pointer events inside the real shadow/native dialog must cross host capture, independent of stage input.',

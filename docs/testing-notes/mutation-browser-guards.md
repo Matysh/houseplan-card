@@ -84,8 +84,8 @@ that transition events alone prove disposal.
 | Paint, cascade and layer composition | 104 | The invariant depends on computed CSS, SVG paint, clipping, stacking or pixels produced by Chromium. |
 | Pointer geometry and trusted interaction | 106 | The invariant depends on hit testing, pointer capture, touch/keyboard dispatch or live DOM geometry. |
 | Responsive DOM layout | 58 | The invariant depends on measured element boxes, responsive breakpoints, native/HA dialog shells or focusable target size. |
-| Custom-element and HA browser lifecycle | 273 | The invariant crosses Lit/custom-element lifecycle, browser storage/events, lazy loading or a complete HA-card state transition. |
-| **Total** | **554 / 200** | Retained diagnostic metadata for the existing registry reader; browser-only reasons are documented below. This is not a task or release gate. |
+| Custom-element and HA browser lifecycle | 274 | The invariant crosses Lit/custom-element lifecycle, browser storage/events, lazy loading or a complete HA-card state transition. |
+| **Total** | **555 / 200** | Retained diagnostic metadata for the existing registry reader; browser-only reasons are documented below. This is not a task or release gate. |
 
 
 ## Historical measurements (2026-09-27)
@@ -1046,6 +1046,12 @@ consumers. Deadline/hold/disposal policy instead has cheap injected-clock guards
 - `kiosk-door-dispatch-trusts-stale-dom`
 - `kiosk-marker-dispatch-trusts-old-floor`
 - `kiosk-retired-confirmation-accepts-new-intent`
+
+#1949 crosses real panel layout and the asynchronous floor preparation
+handoff. The painted room bounds distinguish the temporary camera from a
+fit of the accepted floor, including a stored zoom in a cold browser mount.
+
+- `kiosk-camera-restores-against-unprepared-floor-1949`
 
 #847: actual blur and mounted hidden/pagehide consumers retain an inert old tail;
 the real custom element also disposes the live-HA sun layer fade.
