@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 51583,
-  "nextTicket": 1178,
+  "revision": 51584,
+  "nextTicket": 1179,
   "nextFence": 1178,
   "tasks": {
     "934": {
@@ -8842,6 +8842,20 @@
         "detail": "Поведение механизма: process-next/test/runner.test.mjs: failed",
         "eventId": "finish:0c48c611-8b95-4322-a005-3d59c2d2306a:finish:3:return:return:1925"
       }
+    },
+    "1926": {
+      "issue": 1926,
+      "track": "ship",
+      "layer": "product",
+      "branch": "fix/1926-led-field-witness",
+      "materialSha": "9be5e85e4af73720b61b23d9f4146a8358644f39",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1178,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798010260313,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -9789,7 +9803,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1926
+  ],
   "active": null,
   "events": {
     "finish:f4b0709f-e0ff-45a4-8af2-11210bea6079:finish:2:synchronized": {
@@ -9996,6 +10012,19 @@
           "detail": "Поведение механизма: process-next/test/runner.test.mjs: failed",
           "eventId": "finish:0c48c611-8b95-4322-a005-3d59c2d2306a:finish:3:return:return:1925"
         }
+      }
+    },
+    "finish:0f7897f5-73b6-448f-958e-972d36fe5b6e": {
+      "digest": "a79e6aca897e2fed20b957d9edaa18e92fab4c05b09dd388c66ac15dd39a3f8e",
+      "issue": 1926,
+      "message": {
+        "kind": "queued",
+        "issue": 1926,
+        "at": 1798010260313,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "9be5e85e4af73720b61b23d9f4146a8358644f39"
       }
     }
   },
