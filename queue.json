@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51480,
+  "revision": 51481,
   "nextTicket": 1176,
   "nextFence": 1176,
   "tasks": {
@@ -8624,160 +8624,26 @@
     },
     "1921": {
       "issue": 1921,
+      "branch": "issue/1921-house-journey",
       "track": "show",
       "layer": "product",
-      "branch": "issue/1921-house-journey",
-      "materialSha": "5d933d504e9926092797d51799351196a6ad5276",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1175,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798007120365,
-      "reviewEntry": 3,
-      "patchId": "66cb5a5ce178c7b75e366b1efd11f3c91f3f60f1",
-      "changedFiles": [
-        "PROCESS.md",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "process-next/catalog/selections.mjs",
-        "process-next/test/catalog.test.mjs",
-        "process-next/test/e2e.test.mjs"
-      ],
-      "notice": {
-        "key": "2:checks-failed",
-        "reason": "checks-failed",
-        "status": "delivered",
-        "fromStatus": "S6-in-progress",
-        "at": 1798007083260,
-        "entry": 2,
-        "detail": "Открытие сохранённого плана в View: failed; Браузер: editor gestures: failed",
-        "eventId": "finish:693f7387-9e81-4fdd-8beb-75ca9112a3f0:finish:3:return:return:1921"
-      },
-      "s6": {
-        "id": "20261223T062704442-6b5baccd",
-        "requestId": "s6:1921:8ee122f4cbde7c01ddeb97942ad515c1",
-        "runId": 51265647279,
-        "materialSha": "5d933d504e9926092797d51799351196a6ad5276",
-        "status": "passed",
-        "finishedAt": "2026-12-23T06:29:10.627Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51265647279",
-        "execution": "github"
-      },
-      "reviewRound": null,
+      "status": "S8-merged",
+      "expectedBase": "f6c6ddf7a16c3cfce5d78cfc395ac949a33e12ad",
+      "mergedSha": "5d933d504e9926092797d51799351196a6ad5276",
+      "mergedAt": 1798007724289,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1921:3:66cb5a5ce178c7b75e366b1efd11f3c91f3f60f1:f6c6ddf7a16c3cfce5d78cfc395ac949a33e12ad",
-      "reviewMaterial": {
-        "materialSha": "5d933d504e9926092797d51799351196a6ad5276",
-        "expectedBase": "f6c6ddf7a16c3cfce5d78cfc395ac949a33e12ad",
-        "patchId": "66cb5a5ce178c7b75e366b1efd11f3c91f3f60f1"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1921:3:66cb5a5ce178c7b75e366b1efd11f3c91f3f60f1:f6c6ddf7a16c3cfce5d78cfc395ac949a33e12ad",
-        "eventId": "github:51266326175:1:tick:0:review-retry",
-        "at": 1798007414516,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1921,
-        "requestId": "review:1921:3:66cb5a5ce178c7b75e366b1efd11f3c91f3f60f1:f6c6ddf7a16c3cfce5d78cfc395ac949a33e12ad",
-        "kind": "code",
-        "base": "f6c6ddf7a16c3cfce5d78cfc395ac949a33e12ad",
-        "materialSha": "5d933d504e9926092797d51799351196a6ad5276",
-        "patchId": "66cb5a5ce178c7b75e366b1efd11f3c91f3f60f1",
-        "workflowRunId": 51266391549,
-        "workflowRunAttempt": 1,
-        "materialDigest": "f66c3325eabacfbe44d6ddb5d18b3dd34ef1edc85f1458557b84af67f815ba52",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Принимаю. В этом репозитории задача только добавляет уже готовый сценарий из companion в обязательную проверку беты. Это одна строка в `BETA_E2E`, согласованные с ней числа в тестах `process-next` и в `PROCESS.md`, а также записи в журналах изменений. Новая строка проходит тем же путём, что и остальные проверки беты: `selectExact` выбирает её по точному file/title, она запускается в наборе `first-run` и для беты, и для stable. Если заголовок в companion разойдётся с этой строкой, проверка беты упадёт с явной ошибкой, а не пропустит сценарий молча. Блокеров нет. Сам сценарий (`house-journey.admin.spec.mjs`, houseplan-e2e#229) лежит в другом репозитории и инструментам ревью недоступен. Поэтому его соответствие критериям приёмки (сверка сервера после каждого шага, «Оптимизировать планы», кадры, имя шага при падении) я не проверял. Это ограничение ревью, а не найденный дефект.",
-          "understanding": "Задача: длинный E2E-сценарий «построить квартиру» на настоящем HA должен входить в проверку каждой беты. До изменения набор беты содержал 13 случаев: два в `first-run` (`first-space`, `empty.viewer`), десять в `journeys` и один в `upgrade`. После изменения в `first-run` добавлен `tests/first-run/house-journey.admin.spec.mjs` с заголовком «a home is built from an empty space and survives undo, optimize and a reload», всего 14 случаев.\n\nРазобранный путь. `catalog.mjs:330-351` всегда вызывает `addE2E('beta')`. Для stable дополнительно вызывается `addE2E('remainder')`, в котором случаи беты исключены, но сама бета-выборка в stable тоже выполняется. `makeE2ESteps` создаёт шаг `e2e-beta-first-run`. `chooseE2ETests` (`e2e.mjs:44-52`) отбирает из случаев проектов `first-run-viewer`/`first-run-admin` ровно один кандидат на каждую строку `BETA_E2E` через `selectExact`. `verifyE2ESelection` запрещает лишние сценарии. Файл лежит в `tests/first-run/*.admin.spec.mjs`, поэтому попадает в проект `first-run-admin`. Тесты в `process-next/test` обновлены последовательно: общий счётчик 14 в `catalog.test.mjs:122` и `e2e.test.mjs:41`, а в реальном Playwright discovery для `first-run` выбираются 3 случая (`e2e.test.mjs:198-207`, fixture явно ставит `opts.suite = 'first-run'`). Также я проверил, как `BETA_E2E` используется в `task-selection.mjs:184` для классификации inventory.",
-          "analysis": [
-            {
-              "topic": "Механизм включения в бету",
-              "assessment": "Решение минимальное и правильное. Новый механизм не нужен: существующий отбор по точному file/title закрывает требование «входит в проверку каждой беты», а также stable. Если заголовок в companion изменится или окажется неверным, `selectExact` бросит `Expected exactly one candidate` и E2E-шаг беты провалится. Сценарий не может тихо выпасть из набора.",
-              "evidence": "`process-next/catalog/selections.mjs:109`; `process-next/lib/e2e.mjs:50`, `125-134` (selectExact); `process-next/lib/catalog.mjs:351` (`addE2E('beta')` вызывается безусловно)."
-            },
-            {
-              "topic": "Выбор набора first-run вместо journeys",
-              "assessment": "Обоснование автора убедительно: в пустом HA «Оптимизировать планы» видит только построенный сценарием дом, а демо-дом из `journeys` сам требует оптимизации. Одно неявное условие: в `first-run-admin` сценарий выполняется после `first-space.admin.spec.mjs` в той же лаборатории HA. `first-space` ждёт полностью пустой HA и при обратном порядке увидел бы чужое пространство. Сейчас порядок обеспечен алфавитом (`first-space` < `house-journey`) и тем, что сценарий сам создаёт новое пространство и проверяет, что остальные не изменились. Прогоны автора и GitHub-прогон companion это подтверждают. Порядок задаётся в companion, поэтому здесь это не дефект, а граница надёжности, о которой стоит помнить при переименовании файлов.",
-              "evidence": "`process-next/lib/e2e.mjs:14` (проекты `first-run-viewer`, `first-run-admin`, вариант `empty`); fixture проектов в `process-next/test/e2e.test.mjs:199`; описание порядка в контексте исполнителя («другие пространства… должны остаться прежними»)."
-            },
-            {
-              "topic": "Числа в тестах и документации",
-              "assessment": "Счётчики изменены согласованно и отражают реальную выборку, а не подогнаны под зелёный результат. Тест discovery теперь ожидает 3 выбранных бизнес-случая `first-run` и 2 setup-случая. Строка `PROCESS.md` «14 HA E2E случаев в 8 группах» соответствует добавлению новой смысловой группы (длинный сквозной сценарий). Формального определения «групп» в коде нет, поэтому эту часть я сверил только по смыслу.",
-              "evidence": "`process-next/test/catalog.test.mjs:122`, `process-next/test/e2e.test.mjs:28-43`, `204-207`, `PROCESS.md:382`."
-            },
-            {
-              "topic": "Закреплённый inventory companion",
-              "assessment": "Снимка нового файла в `companion-inventory.json` нет. Поэтому без `--e2e-root` классификатор задач не покажет `house-journey` как случай `beta-stable/critical`. По документации снимок намеренно отражает stable 1.84.0 и обновляется по реальным отчётам. При переданном `e2eRoot` новый файл виден как явный пробел до штатного discovery. Это поведение по дизайну, а не дефект задачи. Обновлять снимок вручную вне релизного отчёта значило бы нарушить его происхождение («из реальных HA отчётов»).",
-              "evidence": "`process-next/catalog/companion-inventory.json:3-5` (sourceRun/companionCommit stable 1.84.0); `process-next/catalog/README.md:35`; `process-next/lib/task-selection.mjs:182-195`."
-            },
-            {
-              "topic": "Стоимость и тайм-аут",
-              "assessment": "Набор `first-run` по оценке автора становится дольше примерно на полторы минуты. Запас до тайм-аута шага в 45 минут большой. Новые шаги и перестройка конвейера не требуются.",
-              "evidence": "`process-next/lib/e2e.mjs:112` (`timeoutMs: 45 * 60_000`)."
-            },
-            {
-              "topic": "Использованные доказательства S6",
-              "assessment": "Опираюсь на квитанцию S6 со статусом passed для материала `5d933d5` (GitHub run 51265647279). Предыдущие возвраты (`Открытие сохранённого плана в View`, `editor gestures`) закрыты этим успешным повторным прогоном. Локальные прогоны сценария на HA, проверка намеренного падения («step 05-thickness») и прогон companion 51258028116 известны мне только со слов автора. Я их не проверял и выдаю как заявления автора, а не как свои результаты.",
-              "evidence": "receipts[0] status passed; комментарий о передаче на S7 от 2026-12-23T06:30:57Z."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Изучены по исходникам: diff задачи, `process-next/catalog/selections.mjs`, `process-next/lib/e2e.mjs` (отбор, проверка, шаги), `process-next/lib/catalog.mjs:315-374` (включение E2E в бету и stable), `process-next/lib/task-selection.mjs:165-196`, `process-next/test/e2e.test.mjs:185-208`, `companion-inventory.json` и `catalog/README.md`. Сам сценарий `tests/first-run/house-journey.admin.spec.mjs` (houseplan-e2e#229) находится вне этого репозитория, и инструменты ревью к нему не дают доступа. Поэтому я не проверял следующее: шаги сценария и их порядок, сверку сохранённых данных после каждого шага, проверку «Оптимизировать планы», совпадение после перезагрузки, снятие кадров для #1920, имя шага, кадр и данные плана при падении, а также точное совпадение заголовка теста со строкой в `BETA_E2E`. Совпадение заголовка косвенно подтверждает отказоустойчивость `selectExact` при расхождении и успешная квитанция S6. Ничего не запускал. Использована квитанция S6 passed (run 51265647279). Утверждения автора о локальных прогонах HA, о GitHub-прогоне companion и о том, что WSL ещё не запускался, приняты как контекст и не проверялись.",
-          "outsideFindings": []
-        },
-        "usage": {
-          "input_tokens": 38,
-          "cache_creation_input_tokens": 49137,
-          "cache_read_input_tokens": 515131,
-          "output_tokens": 8639,
-          "output_tokens_details": {
-            "thinking_tokens": 2496
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 49137,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nПринимаю. В этом репозитории задача только добавляет уже готовый сценарий из companion в обязательную проверку беты. Это одна строка в `BETA_E2E`, согласованные с ней числа в тестах `process-next` и в `PROCESS.md`, а также записи в журналах изменений. Новая строка проходит тем же путём, что и остальные проверки беты: `selectExact` выбирает её по точному file/title, она запускается в наборе `first-run` и для беты, и для stable. Если заголовок в companion разойдётся с этой строкой, проверка беты упадёт с явной ошибкой, а не пропустит сценарий молча. Блокеров нет. Сам сценарий (`house-journey.admin.spec.mjs`, houseplan-e2e#229) лежит в другом репозитории и инструментам ревью недоступен. Поэтому его соответствие критериям приёмки (сверка сервера после каждого шага, «Оптимизировать планы», кадры, имя шага при падении) я не проверял. Это ограничение ревью, а не найденный дефект.\n\n## Понимание решения\n\nЗадача: длинный E2E-сценарий «построить квартиру» на настоящем HA должен входить в проверку каждой беты. До изменения набор беты содержал 13 случаев: два в `first-run` (`first-space`, `empty.viewer`), десять в `journeys` и один в `upgrade`. После изменения в `first-run` добавлен `tests/first-run/house-journey.admin.spec.mjs` с заголовком «a home is built from an empty space and survives undo, optimize and a reload», всего 14 случаев.\n\nРазобранный путь. `catalog.mjs:330-351` всегда вызывает `addE2E('beta')`. Для stable дополнительно вызывается `addE2E('remainder')`, в котором случаи беты исключены, но сама бета-выборка в stable тоже выполняется. `makeE2ESteps` создаёт шаг `e2e-beta-first-run`. `chooseE2ETests` (`e2e.mjs:44-52`) отбирает из случаев проектов `first-run-viewer`/`first-run-admin` ровно один кандидат на каждую строку `BETA_E2E` через `selectExact`. `verifyE2ESelection` запрещает лишние сценарии. Файл лежит в `tests/first-run/*.admin.spec.mjs`, поэтому попадает в проект `first-run-admin`. Тесты в `process-next/test` обновлены последовательно: общий счётчик 14 в `catalog.test.mjs:122` и `e2e.test.mjs:41`, а в реальном Playwright discovery для `first-run` выбираются 3 случая (`e2e.test.mjs:198-207`, fixture явно ставит `opts.suite = 'first-run'`). Также я проверил, как `BETA_E2E` используется в `task-selection.mjs:184` для классификации inventory.\n\n## Разбор решения\n\n### Механизм включения в бету\n\nРешение минимальное и правильное. Новый механизм не нужен: существующий отбор по точному file/title закрывает требование «входит в проверку каждой беты», а также stable. Если заголовок в companion изменится или окажется неверным, `selectExact` бросит `Expected exactly one candidate` и E2E-шаг беты провалится. Сценарий не может тихо выпасть из набора.\n\nОснование: `process-next/catalog/selections.mjs:109`; `process-next/lib/e2e.mjs:50`, `125-134` (selectExact); `process-next/lib/catalog.mjs:351` (`addE2E('beta')` вызывается безусловно).\n\n### Выбор набора first-run вместо journeys\n\nОбоснование автора убедительно: в пустом HA «Оптимизировать планы» видит только построенный сценарием дом, а демо-дом из `journeys` сам требует оптимизации. Одно неявное условие: в `first-run-admin` сценарий выполняется после `first-space.admin.spec.mjs` в той же лаборатории HA. `first-space` ждёт полностью пустой HA и при обратном порядке увидел бы чужое пространство. Сейчас порядок обеспечен алфавитом (`first-space` < `house-journey`) и тем, что сценарий сам создаёт новое пространство и проверяет, что остальные не изменились. Прогоны автора и GitHub-прогон companion это подтверждают. Порядок задаётся в companion, поэтому здесь это не дефект, а граница надёжности, о которой стоит помнить при переименовании файлов.\n\nОснование: `process-next/lib/e2e.mjs:14` (проекты `first-run-viewer`, `first-run-admin`, вариант `empty`); fixture проектов в `process-next/test/e2e.test.mjs:199`; описание порядка в контексте исполнителя («другие пространства… должны остаться прежними»).\n\n### Числа в тестах и документации\n\nСчётчики изменены согласованно и отражают реальную выборку, а не подогнаны под зелёный результат. Тест discovery теперь ожидает 3 выбранных бизнес-случая `first-run` и 2 setup-случая. Строка `PROCESS.md` «14 HA E2E случаев в 8 группах» соответствует добавлению новой смысловой группы (длинный сквозной сценарий). Формального определения «групп» в коде нет, поэтому эту часть я сверил только по смыслу.\n\nОснование: `process-next/test/catalog.test.mjs:122`, `process-next/test/e2e.test.mjs:28-43`, `204-207`, `PROCESS.md:382`.\n\n### Закреплённый inventory companion\n\nСнимка нового файла в `companion-inventory.json` нет. Поэтому без `--e2e-root` классификатор задач не покажет `house-journey` как случай `beta-stable/critical`. По документации снимок намеренно отражает stable 1.84.0 и обновляется по реальным отчётам. При переданном `e2eRoot` новый файл виден как явный пробел до штатного discovery. Это поведение по дизайну, а не дефект задачи. Обновлять снимок вручную вне релизного отчёта значило бы нарушить его происхождение («из реальных HA отчётов»).\n\nОснование: `process-next/catalog/companion-inventory.json:3-5` (sourceRun/companionCommit stable 1.84.0); `process-next/catalog/README.md:35`; `process-next/lib/task-selection.mjs:182-195`.\n\n### Стоимость и тайм-аут\n\nНабор `first-run` по оценке автора становится дольше примерно на полторы минуты. Запас до тайм-аута шага в 45 минут большой. Новые шаги и перестройка конвейера не требуются.\n\nОснование: `process-next/lib/e2e.mjs:112` (`timeoutMs: 45 * 60_000`).\n\n### Использованные доказательства S6\n\nОпираюсь на квитанцию S6 со статусом passed для материала `5d933d5` (GitHub run 51265647279). Предыдущие возвраты (`Открытие сохранённого плана в View`, `editor gestures`) закрыты этим успешным повторным прогоном. Локальные прогоны сценария на HA, проверка намеренного падения («step 05-thickness») и прогон companion 51258028116 известны мне только со слов автора. Я их не проверял и выдаю как заявления автора, а не как свои результаты.\n\nОснование: receipts[0] status passed; комментарий о передаче на S7 от 2026-12-23T06:30:57Z.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nИзучены по исходникам: diff задачи, `process-next/catalog/selections.mjs`, `process-next/lib/e2e.mjs` (отбор, проверка, шаги), `process-next/lib/catalog.mjs:315-374` (включение E2E в бету и stable), `process-next/lib/task-selection.mjs:165-196`, `process-next/test/e2e.test.mjs:185-208`, `companion-inventory.json` и `catalog/README.md`. Сам сценарий `tests/first-run/house-journey.admin.spec.mjs` (houseplan-e2e#229) находится вне этого репозитория, и инструменты ревью к нему не дают доступа. Поэтому я не проверял следующее: шаги сценария и их порядок, сверку сохранённых данных после каждого шага, проверку «Оптимизировать планы», совпадение после перезагрузки, снятие кадров для #1920, имя шага, кадр и данные плана при падении, а также точное совпадение заголовка теста со строкой в `BETA_E2E`. Совпадение заголовка косвенно подтверждает отказоустойчивость `selectExact` при расхождении и успешная квитанция S6. Ничего не запускал. Использована квитанция S6 passed (run 51265647279). Утверждения автора о локальных прогонах HA, о GitHub-прогоне companion и о том, что WSL ещё не запускался, приняты как контекст и не проверялись.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: f6c6ddf7a16c3cfce5d78cfc395ac949a33e12ad → 5d933d504e9926092797d51799351196a6ad5276\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1921, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n### Цель и результат\n\nСценарий на настоящем Home Assistant строит дом с пустого пространства и входит в проверку каждой беты. 19 шагов: пространство, две комнаты с общей стеной, ресайз, толщина стены, дверь и окно, перенос двери, лестница, диван (поставить, переместить, повернуть), устройство и его перенос, отмена и повтор устройства, отмена и повтор трёх правок плана, «Оптимизировать планы», перезагрузка.\n\nПосле каждого шага с сервера читается весь план. Изменённая величина сверяется в сантиметрах. Остальные объекты, другие пространства, настройки и позиции должны остаться прежними, объекты сохраняют id. При падении в ошибке назван шаг, приложены кадр и данные плана.\n\n### Решение и альтернативы\n\n- В этом репозитории меняется состав беты: строка в `BETA_E2E`, числа в тестах, `PROCESS.md` и журналы изменений. Сам сценарий в companion: [houseplan-e2e#229](https://github.com/Matysh/houseplan-e2e/pull/229).\n- Сценарий идёт в наборе `first-run` (пустой HA), а не в `journeys`. «Оптимизировать планы» проверяет все этажи, а демо-дом сам требует оптимизации и за один проход не сходится.\n- Шаги намеренно сцеплены: окно ставится в стену, которую до этого передвинули и утолстили; правки мебели отменяются из редактора плана, когда устройство уже добавлено.\n- Лестница рисуется свободно, с точностью до пикселя. Поэтому она рисуется мышью, а точные числа вводятся в панели Properties. Поворот дивана тоже вводится там: поворот мышью уже проверяет `beta185`.\n\n### Риски и места для внимания\n\n- `selectExact` требует, чтобы сценарий был в companion. Поэтому #229 слит раньше этой задачи.\n- Число сценариев беты выросло с 13 до 14, `first-run` стал дольше примерно на полторы минуты.\n- Попутно в companion исправлен токен HA: он живёт 30 минут, а `journeys` идёт дольше, и последние тесты падали с `Invalid access token`.\n\n### Проверки и ограничения\n\n- Локально на настоящем HA 2026.12.3: v2.1.3 дважды, v2.2.0-beta.1 и `dev` (2.2.0-beta.5) — сценарий прошёл. Кадры двух прогонов v2.1.3 одинаковы побайтно; `dev` и v2.1.3 сравнение из #1920 считает одинаковыми.\n- Намеренно неверное ожидание (41 см вместо 40) даёт падение «step 05-thickness» с кадром и данными плана.\n- GitHub Actions, v2.1.3: [прогон 51258028116](https://github.com/Matysh/houseplan-e2e/actions/runs/51258028116).\n- Отбор беты проверен на настоящем списке тестов companion: сценарий находится один раз.\n- В полном прогоне тестов `process-next` 631 из 633 прошли. Два падения (#1193 и #1314) есть и на чистом `dev` в этом контейнере.\n- В WSL, где идут релизные проверки, сценарий ещё не запускался.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n```\n\n</details>\n",
-        "createdAt": "2026-12-23T06:34:18.462Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1921,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1921",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "### Цель и результат\n\nСценарий на настоящем Home Assistant строит дом с пустого пространства и входит в проверку каждой беты. 19 шагов: пространство, две комнаты с общей стеной, ресайз, толщина стены, дверь и окно, перенос двери, лестница, диван (поставить, переместить, повернуть), устройство и его перенос, отмена и повтор устройства, отмена и повтор трёх правок плана, «Оптимизировать планы», перезагрузка.\n\nПосле каждого шага с сервера читается весь план. Изменённая величина сверяется в сантиметрах. Остальные объекты, другие пространства, настройки и позиции должны остаться прежними, объекты сохраняют id. При падении в ошибке назван шаг, приложены кадр и данные плана.\n\n### Решение и альтернативы\n\n- В этом репозитории меняется состав беты: строка в `BETA_E2E`, числа в тестах, `PROCESS.md` и журналы изменений. Сам сценарий в companion: [houseplan-e2e#229](https://github.com/Matysh/houseplan-e2e/pull/229).\n- Сценарий идёт в наборе `first-run` (пустой HA), а не в `journeys`. «Оптимизировать планы» проверяет все этажи, а демо-дом сам требует оптимизации и за один проход не сходится.\n- Шаги намеренно сцеплены: окно ставится в стену, которую до этого передвинули и утолстили; правки мебели отменяются из редактора плана, когда устройство уже добавлено.\n- Лестница рисуется свободно, с точностью до пикселя. Поэтому она рисуется мышью, а точные числа вводятся в панели Properties. Поворот дивана тоже вводится там: поворот мышью уже проверяет `beta185`.\n\n### Риски и места для внимания\n\n- `selectExact` требует, чтобы сценарий был в companion. Поэтому #229 слит раньше этой задачи.\n- Число сценариев беты выросло с 13 до 14, `first-run` стал дольше примерно на полторы минуты.\n- Попутно в companion исправлен токен HA: он живёт 30 минут, а `journeys` идёт дольше, и последние тесты падали с `Invalid access token`.\n\n### Проверки и ограничения\n\n- Локально на настоящем HA 2026.12.3: v2.1.3 дважды, v2.2.0-beta.1 и `dev` (2.2.0-beta.5) — сценарий прошёл. Кадры двух прогонов v2.1.3 одинаковы побайтно; `dev` и v2.1.3 сравнение из #1920 считает одинаковыми.\n- Намеренно неверное ожидание (41 см вместо 40) даёт падение «step 05-thickness» с кадром и данными плана.\n- GitHub Actions, v2.1.3: [прогон 51258028116](https://github.com/Matysh/houseplan-e2e/actions/runs/51258028116).\n- Отбор беты проверен на настоящем списке тестов companion: сценарий находится один раз.\n- В полном прогоне тестов `process-next` 631 из 633 прошли. Два падения (#1193 и #1314) есть и на чистом `dev` в этом контейнере.\n- В WSL, где идут релизные проверки, сценарий ещё не запускался.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_"
-        },
-        "artifactId": 17634497132,
-        "runId": 51266391549,
-        "runAttempt": 1,
-        "completedAt": "2026-12-23T06:34:23Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51266391549",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "f6c6ddf7a16c3cfce5d78cfc395ac949a33e12ad"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1798007719050,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     }
   },
   "ownerDecisions": {},
@@ -9740,128 +9606,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1921,
-    "worker": "finish",
-    "token": "1175:finish:f1bc0bdc-eb29-4aca-9f03-bf98018719b7:finish:1:admit",
-    "fence": 1175,
-    "materialSha": "5d933d504e9926092797d51799351196a6ad5276",
-    "expectedBase": "f6c6ddf7a16c3cfce5d78cfc395ac949a33e12ad",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798007124673,
-    "expiresAt": 1798011316242,
-    "patchId": "66cb5a5ce178c7b75e366b1efd11f3c91f3f60f1",
-    "reviewRequest": "review:1921:3:66cb5a5ce178c7b75e366b1efd11f3c91f3f60f1:f6c6ddf7a16c3cfce5d78cfc395ac949a33e12ad"
-  },
+  "active": null,
   "events": {
-    "finish:1f289df7-d4c8-4b8e-ab66-265b400a0f5d:finish:2:synchronized": {
-      "digest": "184088620feed5b5dbe9e9a819a1ad1f206d5682ee2a79807a82771778f141c2",
-      "issue": 1921
-    },
-    "finish:98f6a776-e742-45ca-a880-a55beac58d6e": {
-      "digest": "b0149c4953512a2185af5cc38b1a88ade3b5c900fa4c259696e021cf17b131a8",
-      "issue": 1921
-    },
-    "finish:e4ae21db-08bc-4f9e-bd0b-920c057f1d5b": {
-      "digest": "c03b1386589d2705f595ca62dea31b7a6819d66af4ec98bce92eec5585bedb90",
-      "issue": 1921
-    },
-    "finish:1f289df7-d4c8-4b8e-ab66-265b400a0f5d:finish:3:return": {
-      "digest": "b34b81354b671929fd214e7b3a6bde5bf296856fbf663c28b19634916d344b86",
-      "issue": 1921
-    },
-    "finish:693f7387-9e81-4fdd-8beb-75ca9112a3f0:finish:2:synchronized": {
-      "digest": "c2a6c5f1fa067ef6ae83699c44b55d5ecaa26d3a1bcf6668be05b6e1a4f9d977",
-      "issue": 1921
-    },
-    "finish:693f7387-9e81-4fdd-8beb-75ca9112a3f0:finish:3:return": {
-      "digest": "bd2696009bce845e63699ec4ab9a0aa1927be8a214b1a7cfb38a840442b1178d",
-      "issue": 1921
-    },
-    "finish:f1bc0bdc-eb29-4aca-9f03-bf98018719b7:finish:2:synchronized": {
-      "digest": "bcde4cfef83b40a0b675876bd2eb2e409965f7c4ddf25d7fdfb5d5d442fc1dce",
-      "issue": 1921
-    },
-    "github:51265467239:1:completions:message:ee982593a1cb143a5af6f1a33649f60e7e2a38a22813f53b60228278ff752a28": {
-      "digest": "ca214ebf693047dad1946530677f083065d8dff469c424fc8ae0e5215f64554e",
-      "issue": 1921
-    },
-    "github:51265467239:1:completions:message:4299db81f092cd21e7d6ef5c69d1ba4480a690b7aa690244df7a27b754608fe4": {
-      "digest": "5b9a6522f850f2c45506347ab1ad2e6450755ca998b0fc257a6f484e4052a8de",
-      "issue": 1921
-    },
-    "github:51265467239:1:completions:message:6fbee00a0865e13524dcbf3e058bdfa12674642a5f8ec72167d37269247f537b": {
-      "digest": "68bd7d9adabb283db95426554b0187638058d1888bd9ebbf4ec4968593c4e16b",
-      "issue": 1921
-    },
-    "github:51265467239:1:completions:message:e5e7d81fbcc96e240a2d6c802e22f0fc12abcfca876cbb669eb9243de06ff60d": {
-      "digest": "778172eaccb7281c5058e83163b500b33a58077dc38791ead64f99003ad5cfc5",
-      "issue": 1921
-    },
-    "github:51265467239:1:completions:message:2a0fbb2a58d9071967fffd962ae57885288591797c833dc4d880fb89f1915ffe": {
-      "digest": "6575f4f184096af85a763b5fc721b361f8d45194541f491465e5f2833fe35f46",
-      "issue": 1921
-    },
-    "github:51265467239:1:completions:message:c92377c497ebaac9ac3f3113632499fabd4fa8b96a7322210eb425be306cb950": {
-      "digest": "f99e361daf9d1c1f5e29cbbe99c2a8d81db8087ceb354c2a36e5fa4f1d165c65",
-      "issue": 1921
-    },
-    "github:51265467239:1:completions:message:d1ed07bf1d562570b5cfdc1ca97fbdf550831d91d0923f9a26b09a06d74fd6e0": {
-      "digest": "29c3eada314dba686a318a7444e36e95a8b2f22cf138dd97df4c864433ee8c2d",
-      "issue": 1921
-    },
-    "github:51265467239:1:completions:notice:f7d173124a762ffc77bf71dd79906e7f21cdf5c9dbed0aa67aefca1d3ee9a5f5": {
-      "digest": "a04bd93b7dc7d541fdebb3b2fc0b608e847a8655ee980ec63fecf898e0309586",
-      "issue": 1921
-    },
-    "github:51265467239:1:completions:message:f7d173124a762ffc77bf71dd79906e7f21cdf5c9dbed0aa67aefca1d3ee9a5f5": {
-      "digest": "d5058567a563b8e316af7a431964e4dd9941c18a62634b57c6633cb911081d48",
-      "issue": 1921
-    },
-    "finish:b4dbef51-c0b5-45a0-a250-48b6e67de85c": {
-      "digest": "14dc0d095654a123912939c9156b7c3033aa402a46b9deb636515a7325e4ba0c",
-      "issue": 1921
-    },
-    "finish:0e2eb439-cf8b-452d-bbf1-60d7facb3e32": {
-      "digest": "1fb1a270059d243b24c5cbe29b39b2d85a206b0725e0504115ea12019f0926d2",
-      "issue": 1921
-    },
-    "finish:416f8339-4a4e-46f8-8fee-959cc6ec87a4": {
-      "digest": "098b15d2bd0a109f9000d4db9ea91fff6da4dbc534dc75e6ce485750fe824f97",
-      "issue": 1921
-    },
-    "finish:e7e27e7f-46ca-4947-b4de-80e030cba78f": {
-      "digest": "7fbd6568f163d622ea4072b6d5beed1b7d289783ec8c3c7f6a194f9c7532cb69",
-      "issue": 1921
-    },
-    "finish:f1bc0bdc-eb29-4aca-9f03-bf98018719b7:finish:3:s6-label": {
-      "digest": "09c69262142a035c8a3f2e3836506020d1b9e554ccc5d3c8da192a984e40d862",
-      "issue": 1921
-    },
-    "finish:f1bc0bdc-eb29-4aca-9f03-bf98018719b7:finish:4:review-requested": {
-      "digest": "baacc16b16f29d538cd654c8c5c7db2f90cd4868bb9c3955a843478abd5ce570",
-      "issue": 1921
-    },
-    "github:51266326175:1:tick:0:review-retry": {
-      "digest": "95b0d0f750d64761434b6eecbdc6397687c2faf0e11f3564382b5464311e2d63",
-      "issue": 1921
-    },
-    "github:51266326175:1:completions:message:0069f050d0fc30e7d403763d47244786602f505b96ebecd7f4fabc6b0bade5f3": {
-      "digest": "e95768d225ac7d8b90d1d6c4d482711742dd4864235ca5759789c6e10528b97d",
-      "issue": 1921
-    },
-    "github:51267113366:1:tick:0:review-presentation": {
-      "digest": "69b5beefe191f7d909cb3b63f7a318423630aff59d15eb9b6660d1170f84fb67",
-      "issue": 1921
-    },
-    "github:51267113366:1:tick:0:review-complete": {
-      "digest": "bbfecb0e21884d5a1c8d6430190d90d844be8a953fed99f890f70293fad13223",
-      "issue": 1921
-    },
-    "finish:f1bc0bdc-eb29-4aca-9f03-bf98018719b7:finish:8:automation-pending": {
-      "digest": "a2ff0c2e46c2ce2a1c4368094c093ab90780c117ae825415b245b3ea3c9008e0",
-      "issue": 1921
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -9888,166 +9634,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:1f289df7-d4c8-4b8e-ab66-265b400a0f5d": {
-      "digest": "d47f74837b72d8d1a1517d236577475003f505d0ced012f36bb829bb729cb231",
-      "issue": 1921,
-      "message": {
-        "kind": "queued",
-        "issue": 1921,
-        "at": 1798006828938,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "5d933d504e9926092797d51799351196a6ad5276",
-        "delivered": true
-      }
-    },
-    "finish:1f289df7-d4c8-4b8e-ab66-265b400a0f5d:finish:1:admit": {
-      "digest": "726a8dbdc7c9f97f313c4ec578d7d6e8514b1a7c23dc612ad62c9f82ba83b47e",
-      "issue": 1921,
-      "message": {
-        "kind": "admitted",
-        "issue": 1921,
-        "at": 1798006839788,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "5d933d504e9926092797d51799351196a6ad5276",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:1f289df7-d4c8-4b8e-ab66-265b400a0f5d:finish:3:return:return:1921": {
-      "digest": "b34b81354b671929fd214e7b3a6bde5bf296856fbf663c28b19634916d344b86",
-      "issue": 1921,
-      "message": {
-        "kind": "return",
-        "issue": 1921,
-        "at": 1798007001373,
-        "entry": 1,
-        "notice": {
-          "key": "1:checks-failed",
-          "reason": "checks-failed",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1798007001373,
-          "entry": 1,
-          "detail": "Открытие сохранённого плана в View: failed; Браузер: editor gestures: failed",
-          "eventId": "finish:1f289df7-d4c8-4b8e-ab66-265b400a0f5d:finish:3:return:return:1921"
-        },
-        "delivered": true
-      }
-    },
-    "finish:693f7387-9e81-4fdd-8beb-75ca9112a3f0": {
-      "digest": "3282aae47bafb9866e0647d5d2c3cf3f22be49a9634575526a45566257f66069",
-      "issue": 1921,
-      "message": {
-        "kind": "queued",
-        "issue": 1921,
-        "at": 1798007057728,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "5d933d504e9926092797d51799351196a6ad5276",
-        "delivered": true
-      }
-    },
-    "finish:693f7387-9e81-4fdd-8beb-75ca9112a3f0:finish:1:admit": {
-      "digest": "70aad6f9099f232923bdebb5aa710e29bf79a5c326d1c606b07abc5591c07a43",
-      "issue": 1921,
-      "message": {
-        "kind": "admitted",
-        "issue": 1921,
-        "at": 1798007062123,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "5d933d504e9926092797d51799351196a6ad5276",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:693f7387-9e81-4fdd-8beb-75ca9112a3f0:finish:3:return:return:1921": {
-      "digest": "bd2696009bce845e63699ec4ab9a0aa1927be8a214b1a7cfb38a840442b1178d",
-      "issue": 1921,
-      "message": {
-        "kind": "return",
-        "issue": 1921,
-        "at": 1798007083260,
-        "entry": 2,
-        "notice": {
-          "key": "2:checks-failed",
-          "reason": "checks-failed",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1798007083260,
-          "entry": 2,
-          "detail": "Открытие сохранённого плана в View: failed; Браузер: editor gestures: failed",
-          "eventId": "finish:693f7387-9e81-4fdd-8beb-75ca9112a3f0:finish:3:return:return:1921"
-        },
-        "delivered": true
-      }
-    },
-    "finish:f1bc0bdc-eb29-4aca-9f03-bf98018719b7": {
-      "digest": "9c01c8a59e109763060984e0f1dcd8c7e03bf1166c8cf8d84664d271d4827ed8",
-      "issue": 1921,
-      "message": {
-        "kind": "queued",
-        "issue": 1921,
-        "at": 1798007120365,
-        "entry": 3,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "5d933d504e9926092797d51799351196a6ad5276",
-        "delivered": true
-      }
-    },
-    "finish:f1bc0bdc-eb29-4aca-9f03-bf98018719b7:finish:1:admit": {
-      "digest": "90cee508c7e4fba673d9fe0b030f026118381a4971126b07314b160248dadf19",
-      "issue": 1921,
-      "message": {
-        "kind": "admitted",
-        "issue": 1921,
-        "at": 1798007124673,
-        "entry": 3,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "5d933d504e9926092797d51799351196a6ad5276",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:f1bc0bdc-eb29-4aca-9f03-bf98018719b7:finish:3:s6-complete": {
-      "digest": "8c0fa3ec07fcd4bf31c68ad672381a4eddd5794df0334cc169935ce5d4d9971a",
-      "issue": 1921,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1921,
-        "at": 1798007383272,
-        "entry": 3,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "5d933d504e9926092797d51799351196a6ad5276",
-        "phase": "review",
-        "evidence": {
-          "id": "20261223T062704442-6b5baccd",
-          "requestId": "s6:1921:8ee122f4cbde7c01ddeb97942ad515c1",
-          "runId": 51265647279,
-          "materialSha": "5d933d504e9926092797d51799351196a6ad5276",
-          "status": "passed",
-          "finishedAt": "2026-12-23T06:29:10.627Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51265647279",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "### Цель и результат\n\nСценарий на настоящем Home Assistant строит дом с пустого пространства и входит в проверку каждой беты. 19 шагов: пространство, две комнаты с общей стеной, ресайз, толщина стены, дверь и окно, перенос двери, лестница, диван (поставить, переместить, повернуть), устройство и его перенос, отмена и повтор устройства, отмена и повтор трёх правок плана, «Оптимизировать планы», перезагрузка.\n\nПосле каждого шага с сервера читается весь план. Изменённая величина сверяется в сантиметрах. Остальные объекты, другие пространства, настройки и позиции должны остаться прежними, объекты сохраняют id. При падении в ошибке назван шаг, приложены кадр и данные плана.\n\n### Решение и альтернативы\n\n- В этом репозитории меняется состав беты: строка в `BETA_E2E`, числа в тестах, `PROCESS.md` и журналы изменений. Сам сценарий в companion: [houseplan-e2e#229](https://github.com/Matysh/houseplan-e2e/pull/229).\n- Сценарий идёт в наборе `first-run` (пустой HA), а не в `journeys`. «Оптимизировать планы» проверяет все этажи, а демо-дом сам требует оптимизации и за один проход не сходится.\n- Шаги намеренно сцеплены: окно ставится в стену, которую до этого передвинули и утолстили; правки мебели отменяются из редактора плана, когда устройство уже добавлено.\n- Лестница рисуется свободно, с точностью до пикселя. Поэтому она рисуется мышью, а точные числа вводятся в панели Properties. Поворот дивана тоже вводится там: поворот мышью уже проверяет `beta185`.\n\n### Риски и места для внимания\n\n- `selectExact` требует, чтобы сценарий был в companion. Поэтому #229 слит раньше этой задачи.\n- Число сценариев беты выросло с 13 до 14, `first-run` стал дольше примерно на полторы минуты.\n- Попутно в companion исправлен токен HA: он живёт 30 минут, а `journeys` идёт дольше, и последние тесты падали с `Invalid access token`.\n\n### Проверки и ограничения\n\n- Локально на настоящем HA 2026.12.3: v2.1.3 дважды, v2.2.0-beta.1 и `dev` (2.2.0-beta.5) — сценарий прошёл. Кадры двух прогонов v2.1.3 одинаковы побайтно; `dev` и v2.1.3 сравнение из #1920 считает одинаковыми.\n- Намеренно неверное ожидание (41 см вместо 40) даёт падение «step 05-thickness» с кадром и данными плана.\n- GitHub Actions, v2.1.3: [прогон 51258028116](https://github.com/Matysh/houseplan-e2e/actions/runs/51258028116).\n- Отбор беты проверен на настоящем списке тестов companion: сценарий находится один раз.\n- В полном прогоне тестов `process-next` 631 из 633 прошли. Два падения (#1193 и #1314) есть и на чистом `dev` в этом контейнере.\n- В WSL, где идут релизные проверки, сценарий ещё не запускался.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
