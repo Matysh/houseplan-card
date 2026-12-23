@@ -44,16 +44,17 @@
 | Добавить устройство | add a device | оба |
 | Переместить устройство | move a device | оба |
 | Быстрые действия на экране, по размеру пальца, не закрывают предмет | 🐞 [#1963](https://github.com/Matysh/houseplan-card/issues/1963) quick actions | оба |
+| Касание выделяет предмет и не нажимает кнопку, которая появилась под пальцем | 🐞 [#1965](https://github.com/Matysh/houseplan-card/issues/1965) a tap only selects | оба |
 | Щипок и сдвиг посреди рисования стен ничего не меняют, стена продолжается | look around with a tool | оба |
 | Щипок и сдвиг при выделенной мебели ничего не меняют | look around with a selection. До v2.2.0-beta.7 включительно ловит [#1955](https://github.com/Matysh/houseplan-card/issues/1955) | оба |
-| Щипок, начатый на объекте, не двигает его | 🐞 [#1962](https://github.com/Matysh/houseplan-card/issues/1962) a pinch that begins on an object | оба |
+| Щипок, начатый на объекте, не двигает его | a pinch that begins on an object. До v2.2.0-beta.7 включительно ловит [#1962](https://github.com/Matysh/houseplan-card/issues/1962) | оба |
 | Поворот телефона сохраняет введённое число и выделение | an edit survives a turn of the phone | одно или поворот |
 
 ## iPhone (WebKit)
 
 | Что | Проверка `phone · …` | Положение |
 |---|---|---|
-| Свет, карточка устройства, другой этаж | 🐞 [#1964](https://github.com/Matysh/houseplan-card/issues/1964) iphone, view | оба |
+| Свет, карточка устройства, другой этаж | iphone, view. До v2.2.0-beta.7 включительно ловит [#1964](https://github.com/Matysh/houseplan-card/issues/1964) | оба |
 | Те же диалоги шапки | iphone, dialogs | оба |
 | 3D включается, нажатие на устройство открывает карточку | iphone, 3d | одно или поворот |
 | Число в «Свойствах» сохраняется и переживает поворот телефона | iphone, change a number | одно или поворот |

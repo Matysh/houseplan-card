@@ -22,7 +22,7 @@ for (const size of Object.keys(SIZES)) test.describe(() => {
     await plan.prepare({ light: LIGHT });
     await plan.open();
     // the first camera is now and then taken before the header has its second row
-    if (size === 'sideways') await known({ issue: 'houseplan-card#1964', sometimes: true }, () => plan.camera.fitted());
+    if (size === 'sideways') await known({ issue: 'houseplan-card#1964', until: 'v2.2.0-beta.7', sometimes: true }, () => plan.camera.fitted());
     await expect(async () => { await plan.open(); await plan.camera.fitted(); }).toPass({ timeout: 40_000 });
     const stored = await plan.read(), whole = await plan.camera.still();
     await plan.click([640, 220]);

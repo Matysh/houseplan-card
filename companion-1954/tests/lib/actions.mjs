@@ -99,9 +99,10 @@ export class Plan {
   /** The stored plan differs from `before` in exactly `expected`. */
   async differs(before, { changed = {}, added = [], removed = [], other = {} } = {}) {
     if (!Object.keys({ ...changed, ...other }).length && !added.length && !removed.length) throw new Error('name what the action changes');
-    // nodes and walls appear in no particular order
-    const place = (item) => JSON.stringify(item.at ?? (item.a ? [item.a, item.b] : ''));
-    const order = (list) => [...list].sort((a, b) => (place(a) < place(b) ? -1 : 1));
+    // nodes and walls appear in no particular order; a place may be exact or `near`
+    const place = (item) => [item.at ?? [], item.a ?? [], item.b ?? []].flat().map((v) => (typeof v === 'number' ? v : v.sample));
+    const compare = (a, b) => a.length - b.length || (a.map((v, i) => v - b[i]).find((d) => Math.abs(d) > 3) ?? 0);
+    const order = (list) => [...list].sort((a, b) => compare(place(a), place(b)));
     const expected = { changed, added: order(added).map((item) => expect.objectContaining(item)), removed: [...removed].sort(), other };
     let after;
     await expect.poll(async () => { const d = difference(before, after = await read(), this.space); return { ...d, added: order(d.added) }; },

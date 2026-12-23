@@ -131,8 +131,8 @@ for (const size of Object.keys(SIZES)) test.describe(() => {
   });
 
   test(`phone · a pinch that begins on an object · ${size}`, async ({ plan }) => {
-    const objects = { plan: { stairs: [560, 75], passage: [550, 300], column: [660, 40] }, decor: { sofa: [110, 510], image: [610, 400] }, devices: { lamp: [280, 120] } };
-    await known({ issue: 'houseplan-card#1962' }, async () => {
+    const objects = { plan: { stairs: [560, 75], passage: [550, 300], column: [660, 40] }, decor: { sofa: [110, 510], rect: [60, 400] }, devices: { lamp: [280, 120] } };
+    await known({ issue: 'houseplan-card#1962', until: 'v2.2.0-beta.7' }, async () => {
       for (const [editor, list] of Object.entries(objects)) for (const [name, at] of Object.entries(list)) {
         await plan.prepare();
         await plan.open(editor);
@@ -149,6 +149,23 @@ for (const size of Object.keys(SIZES)) test.describe(() => {
     });
   });
 
+  test(`phone · a tap only selects · ${size}`, async ({ plan }) => {
+    // an object that lies where «Delete» of the quick actions appears: the tap that calls the button must not press it
+    await plan.open('decor');
+    await plan.click([110, 510]);
+    const box = await plan.quick.getByRole('button', { name: 'Delete' }).boundingBox();
+    const button = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    await plan.open('decor');
+    const [hand, sofa] = [await plan.camera.pixel([240, 340]), await plan.camera.pixel([110, 510])];
+    await plan.camera.pan({ dx: Math.round(button.x - sofa.x), dy: Math.round(button.y - sofa.y) }, { at: hand });
+    const before = await plan.read();
+    await plan.click([110, 510]);
+    await known({ issue: 'houseplan-card#1965' }, async () => {
+      await expect(plan.quick).toBeVisible({ timeout: 5_000 });
+      await plan.page.waitForTimeout(700);
+      expect(await plan.read(), 'the tap changes nothing in the plan').toEqual(before);
+    });
+  });
   test(`phone · quick actions · ${size}`, async ({ plan }) => {
     // `free` is a place without objects: the plan is pulled by it
     const objects = { plan: { at: [400, 200], show: DOOR, free: [440, 120] }, decor: { at: [110, 510], show: SOFA, free: [230, 445] }, devices: { at: [280, 120], show: LAMP, free: [220, 90] } };
