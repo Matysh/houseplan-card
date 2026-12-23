@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52121,
+  "revision": 52122,
   "nextTicket": 1194,
   "nextFence": 1191,
   "tasks": {
@@ -2516,6 +2516,100 @@
         "at": 1798026660416,
         "runId": null,
         "runAttempt": null
+      },
+      "review": {
+        "version": 1,
+        "issue": 1937,
+        "requestId": "review:1937:1:a7170266bfb826a507177bd835f066e8d0a11f27:ad4947c10ed2ce544dae1df32f088809573e86e1",
+        "kind": "code",
+        "base": "ad4947c10ed2ce544dae1df32f088809573e86e1",
+        "materialSha": "c68d408f6c7084b6114d72cf6f6fc033d1063ba1",
+        "patchId": "a7170266bfb826a507177bd835f066e8d0a11f27",
+        "workflowRunId": 51325190269,
+        "workflowRunAttempt": 1,
+        "materialDigest": "c0dffd6d56056b1cba0427ad9e4791a3583a74186354bdc086080da357c1706f",
+        "verdict": "accepted",
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "Исправление решает именно ту проблему, которая описана в issue, и обходится минимальной правкой. Пока активна ручная калибровка (`_vacFit`), вторичная панель контекстных действий редактора выводится закрытой. Её корневой элемент получает класс `closed`, у которого `pointer-events:none`, а внутренний toolbar помечен `inert`. Поэтому Rotate/Mirror/Save/Cancel больше нельзя ни закрыть сверху, ни перехватить их события. Состояние выделения при этом не меняется. После Cancel `_vacFit` становится `null`, и та же панель устройства возвращается. Браузерный smoke теперь нажимает реальные кнопки калибровки по `data-action` и проверяет, что после отмены возвращаются панель и выделение того же устройства. Блокеров нет.",
+          "understanding": "Проблема. После того как #1924 вынес панель выделения в плавающий лоток у нижнего края stage (`.editor-secondary-host:has(.editor-quick)`, z-index 70), этот лоток стал оставаться на экране и во время ручной калибровки карты пылесоса. Он лежал над `.vaccalbar` и перехватывал указатель: Playwright фиксировал перехват клика `[data-hp=tray][data-kind=selection]`.\n\nДо правки. `_renderEditorSecondary` строил модель через `compactSelection` (на широком экране или при закрытой панели свойств) и не учитывал `_vacFit`. Флаг `_editorSecondaryDialogBlocked` на калибровку не реагировал. Отмечу, что даже если бы реагировал, состояние blocked только отключает pointer-events, а панель остаётся видимой поверх кнопок.\n\nПосле правки. В начале `_renderEditorSecondary` (src/houseplan-editor-runtime.ts:6094) при `this.host._vacFit` вызывается `_editorSecondary.render(null, true)`. Это тот же контроллер в штатном «скрытом» состоянии: `kind-hidden closed blocked`, `aria-hidden=true`, `inert`. Выделение (`properties.identity`, `_physicalSel`) остаётся прежним. Калибровка стартует из `_vacStartFit`, а завершается через Cancel или Escape (`_vacFit = null`) либо успешным сохранением (vacuum-calibration-write.ts:208). Свойство `_vacFit` реактивное (`state: true`), поэтому после завершения калибровки следующий рендер снова строит обычную модель.\n\nЧто я разобрал: `EditorSecondaryController.render/afterRender/_syncGlobalDismissListener` (src/editor-secondary.ts), CSS лотка (src/editor-secondary.styles.ts:15-75), разметку `.vaccalbar` и место вызова `_renderEditorSecondary` в houseplan-card.ts (16074, 16290-16300), `_vacStartFit`/`_vacFitTurn`, команды контекстного меню калибровки (`editorOperationCommands`, 3097-3103), изменённый smoke целиком и запись ledger.",
+          "analysis": [
+            {
+              "topic": "Выбор точки исправления",
+              "assessment": "Решение удачное, его стоит сохранить. Скрывать панель приходится в единственном месте, где строится вторичная панель. Такая проверка работает при любой ширине экрана и в любой ветке (группа, compactSelection, plan/decor/LED). Альтернатива — добавить `_vacFit` в `_editorSecondaryDialogBlocked` — не выполнила бы приёмку: в состоянии blocked модель продолжает отображаться, и панель визуально закрывает кнопки. Повторно используется штатное скрытое состояние контроллера, нового CSS или флагов не появилось.",
+              "evidence": "src/houseplan-editor-runtime.ts:6094; src/editor-secondary.ts:233-263 (при model=null: класс `closed`, `inert`, `aria-hidden`); src/editor-secondary.styles.ts:15-22, 40-47 (pointer-events включаются только у `.open` без `.blocked`)."
+            },
+            {
+              "topic": "Побочные эффекты blocked=true в afterRender",
+              "assessment": "При `_blocked` метод `afterRender` закрывает открытую группу инструментов и вызывает dismiss палитры. На время калибровки это правильно: оверлей подгонки и так забирает весь ввод (runtime:3186), а калибровка запускается из диалога устройства, где палитр нет. Глобальный dismiss-слушатель при модели null и blocked снимается, поэтому лишних перехватов кликов не появляется. Если фокус находился в лотке, он переходит на `.editbar-tools`, и это штатное поведение при смене контекста.",
+              "evidence": "src/editor-secondary.ts:266-292, 397-409."
+            },
+            {
+              "topic": "Сохранение выделения и возврат панели",
+              "assessment": "Ветка с `_vacFit` выходит раньше, чем строится модель, и ничего не сбрасывает в properties или селекции. После Cancel (`_vacFit = null`) реактивный рендер снова вызывает `compactSelection` для того же объекта. Smoke проверяет это реальным кликом Cancel, затем видимостью `device-context-settings` и `properties.identity.objectId === 'e_vacuum_ecovacs'`. Путь успешного сохранения сбрасывает `_vacFit` в `null` так же, поэтому панель возвращается и там.",
+              "evidence": "houseplan-card.ts:16298-16299, 4681; vacuum-calibration-write.ts:199-209; demo/smoke_vacuum_ecovacs.mjs:75-76, 109-113."
+            },
+            {
+              "topic": "Доказательная сила smoke",
+              "assessment": "Кнопки калибровки теперь нажимаются реальными кликами по `data-action`, а не по индексу. Без исправления клик Playwright по Rotate упал бы на actionability-проверке, потому что указатель перехватывает лоток, а `calibrationOwnsCommands` вернул бы false. Значит, тест действительно ловит регрессию. Viewport 1200×900 совпадает со сценарием исходного аудита. Изменение пиксельного свидетеля (вычитание кадра с прозрачным растром) делает проверку отрисовки устойчивее к синему цвету подложки и сохраняет порог 1000 и негативный случай с прозрачным PNG. Результат прогона я сам не воспроизводил. Опираюсь на квитанцию S6 `20261223T114737814-a7653277` (passed на `c68d408f`) и на заявленные числа 74 955 и 0.",
+              "evidence": "demo/smoke_vacuum_ecovacs.mjs:7, 81-99, 101-113, 116-123; receipts в задаче."
+            },
+            {
+              "topic": "Документация и ledger",
+              "assessment": "Записи в CHANGELOG (en/ru) соответствуют изменению. В ledger регрессия отнесена к #1924, и это правдоподобно: коммит #1924 перенёс итерацию редактора из UI Lab и создал `editor-quick-actions.ts`, то есть плавающий лоток выделения.",
+              "evidence": "docs/release-ledger/v2.1.3/1937.json; git log src/editor-quick-actions.ts → d1d51cce (Issue #1924); docs/release-ledger/v2.1.3/1924.json."
+            }
+          ],
+          "blockers": [],
+          "improvements": [
+            "В том же smoke Save и Cancel в последующих сценариях всё ещё нажимаются по индексу `.vaccalbar button` с `nth(2)`/`nth(3)` (строки 124, 128, 132, 193). Если перевести их на уже введённый `fitAction('save'|'cancel')`, сценарий будет согласован и перестанет зависеть от порядка кнопок. Цена — несколько строк в тесте."
+          ],
+          "boundaries": "Сборку, тесты и smoke я не запускал (правила S7). Поведение в браузере принято по квитанции S6 `20261223T114737814-a7653277` (passed на `c68d408f6c7084b6114d72cf6f6fc033d1063ba1`) и по контексту исполнителя, включая числа пиксельного свидетеля. По исходникам изучены рендер и жизненный цикл `EditorSecondaryController`, CSS лотка, разметка `.vaccalbar`, все места, где выставляется и сбрасывается `_vacFit`, и изменённый smoke целиком. Узкий экран с открытой панелью свойств (там `compactSelection` и так не рендерится) отдельно не проверялся. Возможное перекрытие самой панели свойств выходит за рамки issue.",
+          "outsideFindings": []
+        },
+        "usage": {
+          "input_tokens": 28,
+          "cache_creation_input_tokens": 64745,
+          "cache_read_input_tokens": 492214,
+          "output_tokens": 8071,
+          "output_tokens_details": {
+            "thinking_tokens": 2411
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 64745,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИсправление решает именно ту проблему, которая описана в issue, и обходится минимальной правкой. Пока активна ручная калибровка (`_vacFit`), вторичная панель контекстных действий редактора выводится закрытой. Её корневой элемент получает класс `closed`, у которого `pointer-events:none`, а внутренний toolbar помечен `inert`. Поэтому Rotate/Mirror/Save/Cancel больше нельзя ни закрыть сверху, ни перехватить их события. Состояние выделения при этом не меняется. После Cancel `_vacFit` становится `null`, и та же панель устройства возвращается. Браузерный smoke теперь нажимает реальные кнопки калибровки по `data-action` и проверяет, что после отмены возвращаются панель и выделение того же устройства. Блокеров нет.\n\n## Понимание решения\n\nПроблема. После того как #1924 вынес панель выделения в плавающий лоток у нижнего края stage (`.editor-secondary-host:has(.editor-quick)`, z-index 70), этот лоток стал оставаться на экране и во время ручной калибровки карты пылесоса. Он лежал над `.vaccalbar` и перехватывал указатель: Playwright фиксировал перехват клика `[data-hp=tray][data-kind=selection]`.\n\nДо правки. `_renderEditorSecondary` строил модель через `compactSelection` (на широком экране или при закрытой панели свойств) и не учитывал `_vacFit`. Флаг `_editorSecondaryDialogBlocked` на калибровку не реагировал. Отмечу, что даже если бы реагировал, состояние blocked только отключает pointer-events, а панель остаётся видимой поверх кнопок.\n\nПосле правки. В начале `_renderEditorSecondary` (src/houseplan-editor-runtime.ts:6094) при `this.host._vacFit` вызывается `_editorSecondary.render(null, true)`. Это тот же контроллер в штатном «скрытом» состоянии: `kind-hidden closed blocked`, `aria-hidden=true`, `inert`. Выделение (`properties.identity`, `_physicalSel`) остаётся прежним. Калибровка стартует из `_vacStartFit`, а завершается через Cancel или Escape (`_vacFit = null`) либо успешным сохранением (vacuum-calibration-write.ts:208). Свойство `_vacFit` реактивное (`state: true`), поэтому после завершения калибровки следующий рендер снова строит обычную модель.\n\nЧто я разобрал: `EditorSecondaryController.render/afterRender/_syncGlobalDismissListener` (src/editor-secondary.ts), CSS лотка (src/editor-secondary.styles.ts:15-75), разметку `.vaccalbar` и место вызова `_renderEditorSecondary` в houseplan-card.ts (16074, 16290-16300), `_vacStartFit`/`_vacFitTurn`, команды контекстного меню калибровки (`editorOperationCommands`, 3097-3103), изменённый smoke целиком и запись ledger.\n\n## Разбор решения\n\n### Выбор точки исправления\n\nРешение удачное, его стоит сохранить. Скрывать панель приходится в единственном месте, где строится вторичная панель. Такая проверка работает при любой ширине экрана и в любой ветке (группа, compactSelection, plan/decor/LED). Альтернатива — добавить `_vacFit` в `_editorSecondaryDialogBlocked` — не выполнила бы приёмку: в состоянии blocked модель продолжает отображаться, и панель визуально закрывает кнопки. Повторно используется штатное скрытое состояние контроллера, нового CSS или флагов не появилось.\n\nОснование: src/houseplan-editor-runtime.ts:6094; src/editor-secondary.ts:233-263 (при model=null: класс `closed`, `inert`, `aria-hidden`); src/editor-secondary.styles.ts:15-22, 40-47 (pointer-events включаются только у `.open` без `.blocked`).\n\n### Побочные эффекты blocked=true в afterRender\n\nПри `_blocked` метод `afterRender` закрывает открытую группу инструментов и вызывает dismiss палитры. На время калибровки это правильно: оверлей подгонки и так забирает весь ввод (runtime:3186), а калибровка запускается из диалога устройства, где палитр нет. Глобальный dismiss-слушатель при модели null и blocked снимается, поэтому лишних перехватов кликов не появляется. Если фокус находился в лотке, он переходит на `.editbar-tools`, и это штатное поведение при смене контекста.\n\nОснование: src/editor-secondary.ts:266-292, 397-409.\n\n### Сохранение выделения и возврат панели\n\nВетка с `_vacFit` выходит раньше, чем строится модель, и ничего не сбрасывает в properties или селекции. После Cancel (`_vacFit = null`) реактивный рендер снова вызывает `compactSelection` для того же объекта. Smoke проверяет это реальным кликом Cancel, затем видимостью `device-context-settings` и `properties.identity.objectId === 'e_vacuum_ecovacs'`. Путь успешного сохранения сбрасывает `_vacFit` в `null` так же, поэтому панель возвращается и там.\n\nОснование: houseplan-card.ts:16298-16299, 4681; vacuum-calibration-write.ts:199-209; demo/smoke_vacuum_ecovacs.mjs:75-76, 109-113.\n\n### Доказательная сила smoke\n\nКнопки калибровки теперь нажимаются реальными кликами по `data-action`, а не по индексу. Без исправления клик Playwright по Rotate упал бы на actionability-проверке, потому что указатель перехватывает лоток, а `calibrationOwnsCommands` вернул бы false. Значит, тест действительно ловит регрессию. Viewport 1200×900 совпадает со сценарием исходного аудита. Изменение пиксельного свидетеля (вычитание кадра с прозрачным растром) делает проверку отрисовки устойчивее к синему цвету подложки и сохраняет порог 1000 и негативный случай с прозрачным PNG. Результат прогона я сам не воспроизводил. Опираюсь на квитанцию S6 `20261223T114737814-a7653277` (passed на `c68d408f`) и на заявленные числа 74 955 и 0.\n\nОснование: demo/smoke_vacuum_ecovacs.mjs:7, 81-99, 101-113, 116-123; receipts в задаче.\n\n### Документация и ledger\n\nЗаписи в CHANGELOG (en/ru) соответствуют изменению. В ledger регрессия отнесена к #1924, и это правдоподобно: коммит #1924 перенёс итерацию редактора из UI Lab и создал `editor-quick-actions.ts`, то есть плавающий лоток выделения.\n\nОснование: docs/release-ledger/v2.1.3/1937.json; git log src/editor-quick-actions.ts → d1d51cce (Issue #1924); docs/release-ledger/v2.1.3/1924.json.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- В том же smoke Save и Cancel в последующих сценариях всё ещё нажимаются по индексу `.vaccalbar button` с `nth(2)`/`nth(3)` (строки 124, 128, 132, 193). Если перевести их на уже введённый `fitAction('save'|'cancel')`, сценарий будет согласован и перестанет зависеть от порядка кнопок. Цена — несколько строк в тесте.\n\n## Границы анализа\n\nСборку, тесты и smoke я не запускал (правила S7). Поведение в браузере принято по квитанции S6 `20261223T114737814-a7653277` (passed на `c68d408f6c7084b6114d72cf6f6fc033d1063ba1`) и по контексту исполнителя, включая числа пиксельного свидетеля. По исходникам изучены рендер и жизненный цикл `EditorSecondaryController`, CSS лотка, разметка `.vaccalbar`, все места, где выставляется и сбрасывается `_vacFit`, и изменённый smoke целиком. Узкий экран с открытой панелью свойств (там `compactSelection` и так не рендерится) отдельно не проверялся. Возможное перекрытие самой панели свойств выходит за рамки issue.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: ad4947c10ed2ce544dae1df32f088809573e86e1 → c68d408f6c7084b6114d72cf6f6fc033d1063ba1\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1937, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nПри активном ручном совмещении `_renderEditorSecondary` скрывает вторичную панель контекстных действий. Выделение и отдельная панель калибровки остаются в своём прежнем состоянии. После Cancel возвращаются действия того же устройства; тест проверяет его id.\n\nЛокально: `npm run bundle:sync` и `node demo/smoke_vacuum_ecovacs.mjs` — OK. Сценарий использует реальные Rotate, Mirror и Cancel и сохраняет проверки отказа, повторной попытки и устаревшей карты. Пиксельный свидетель сравнивает один кадр с тем же кадром, где прозрачным сделан только растр карты: 74 955 синих пикселей от карты, 0 для прозрачного контрольного PNG, исходный порог 1000 сохранён. Источники света и геометрия калибровки не менялись.\n```\n\n</details>\n",
+        "createdAt": "2026-12-23T11:54:40.825Z",
+        "authorContext": {
+          "status": "provided",
+          "source": {
+            "kind": "issue-body",
+            "issue": 1937,
+            "url": "https://github.com/Matysh/houseplan-card/issues/1937",
+            "heading": "Контекст исполнителя для ревью"
+          },
+          "text": "При активном ручном совмещении `_renderEditorSecondary` скрывает вторичную панель контекстных действий. Выделение и отдельная панель калибровки остаются в своём прежнем состоянии. После Cancel возвращаются действия того же устройства; тест проверяет его id.\n\nЛокально: `npm run bundle:sync` и `node demo/smoke_vacuum_ecovacs.mjs` — OK. Сценарий использует реальные Rotate, Mirror и Cancel и сохраняет проверки отказа, повторной попытки и устаревшей карты. Пиксельный свидетель сравнивает один кадр с тем же кадром, где прозрачным сделан только растр карты: 74 955 синих пикселей от карты, 0 для прозрачного контрольного PNG, исходный порог 1000 сохранён. Источники света и геометрия калибровки не менялись."
+        },
+        "artifactId": 17659636900,
+        "runId": 51325190269,
+        "runAttempt": 1,
+        "completedAt": "2026-12-23T11:51:07Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51325190269",
+        "runStatus": "in_progress",
+        "publicationPending": true,
+        "expectedBase": "ad4947c10ed2ce544dae1df32f088809573e86e1"
       }
     },
     "1938": {
@@ -3518,9 +3612,9 @@
     "fence": 1190,
     "materialSha": "c68d408f6c7084b6114d72cf6f6fc033d1063ba1",
     "expectedBase": "ad4947c10ed2ce544dae1df32f088809573e86e1",
-    "phase": "review",
+    "phase": "ready-to-merge",
     "admittedAt": 1798026429407,
-    "expiresAt": 1798030231565,
+    "expiresAt": 1798030497098,
     "patchId": "a7170266bfb826a507177bd835f066e8d0a11f27",
     "reviewRequest": "review:1937:1:a7170266bfb826a507177bd835f066e8d0a11f27:ad4947c10ed2ce544dae1df32f088809573e86e1"
   },
@@ -3659,6 +3753,10 @@
     },
     "finish:7a9c1350-3e62-44d1-b039-a36a7b2ac67a:finish:6:review-presentation": {
       "digest": "dd43733d6db9fdd2e222cf664eed774d4d25d898b0fbb2141c7ecba7da176a31",
+      "issue": 1937
+    },
+    "finish:7a9c1350-3e62-44d1-b039-a36a7b2ac67a:finish:6:review-complete": {
+      "digest": "cb7012be18bc90578855175ad512c779e692a44321ff1b3faf1eaf83be79ab86",
       "issue": 1937
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
