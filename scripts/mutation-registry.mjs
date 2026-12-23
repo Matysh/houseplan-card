@@ -2066,7 +2066,10 @@ const MUTANT_DEFINITIONS = [
     id: 'kiosk-carousel-arrival-restores-old-zoom',
     guard: 'node demo/smoke_kiosk_cycle_context.mjs',
     because: '#846 AC2: actual Lit floor arrival must bypass enlarged browser-storage zoom before first paint and persist its own base camera.',
-    patches: [{file:'src/houseplan-card.ts',find:'    this._restoreZoom(carousel);',replace:'    this._restoreZoom();'}],
+    patches: [{file:'src/houseplan-card.ts',
+      find:'    this._restoreZoom(carousel);\n    ensureModelViews(this,',
+      replace:'    this._restoreZoom();\n    ensureModelViews(this,',
+    }],
   },
   {
     id: 'kiosk-dialog-input-does-not-pause',
