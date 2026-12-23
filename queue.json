@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52156,
+  "revision": 52157,
   "nextTicket": 1195,
   "nextFence": 1193,
   "tasks": {
@@ -295,39 +295,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "67fb80f799293e54c7e3ff30f47e1bc516f9c477"
-      }
-    },
-    "1867": {
-      "issue": 1867,
-      "branch": "codex/1867-stable-area-fixtures",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "9579b17bc2bb392a0a9fa0c9eb8c40a2dcde3d5f",
-      "mergedSha": "be649c9c74dbbc513a84102fde3a2b27e65c9859",
-      "mergedAt": 1797773476210,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "be649c9c74dbbc513a84102fde3a2b27e65c9859"
       }
     },
     "1869": {
@@ -2520,7 +2487,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "3830a762544bbeaa1d292a5737cc1d6c38a7a42f"
       }
     },
     "1939": {
@@ -3905,6 +3873,18 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "dev-build:51327460121:1:1938": {
+      "digest": "a8fddbe15239d4da0489127320fca1982de0b903ecc59e3decf7b28805d0288b",
+      "issue": 1938,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1938,
+        "at": 1798027659666,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "3830a762544bbeaa1d292a5737cc1d6c38a7a42f"
       }
     }
   },
