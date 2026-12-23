@@ -142,6 +142,7 @@ await ev(async () => {
 const markerDialog = 'hp-dialog[data-kind="marker"]';
 const saveDevice = async (id, name) => {
   await page.locator(`[data-hp="device"][data-id="${id}"]`).click();
+  await page.locator('.editor-quick [data-action="device-context-settings"]').click();
   await page.locator(`${markerDialog} #marker-name`).fill(name);
   await page.locator(`${markerDialog} .dialog-action-commit [data-hp="dialog-confirm"]`).click();
 };
@@ -170,6 +171,7 @@ await ev(async () => {
 });
 await page.locator('[data-hp="device"][data-id="d_tv"]').click();
 await ev(() => window.__card._writeChain);
+await page.locator('.editor-quick [data-action="device-context-settings"]').click();
 await ev(() => { window.__842.reject = 1; });
 await page.locator(`${markerDialog} #marker-name`).fill('TV #842');
 await page.locator(`${markerDialog} .dialog-action-commit [data-hp="dialog-confirm"]`).click();

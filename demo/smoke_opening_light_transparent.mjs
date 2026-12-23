@@ -38,6 +38,9 @@ try {
   results.turnOffRestoresAbsence=true;
   const property=page.locator('[data-field="properties-light_transparent"]');
   await property.waitFor();await property.click();
+  await page.evaluate(()=>window.__hpTest.settled());
+  assert.equal(await page.evaluate(id=>window.__card._curSpaceCfg.openings.find(o=>o.id===id)?.light_transparent,id),undefined);
+  await page.locator('[data-action="properties-save"]').click();
   await page.waitForFunction(id=>window.__card._curSpaceCfg.openings.find(o=>o.id===id)?.light_transparent===true,id);
   results.propertiesCanEnable=true;
   const fresh=await page.evaluate(async id=>{const old=window.__card,snapshot=structuredClone(old._serverCfg),inherited=old.hass.callWS.bind(old.hass);

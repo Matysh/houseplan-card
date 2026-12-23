@@ -59,11 +59,14 @@ try {
   const first=s.decor[0], panel=card.locator('[data-hp="properties-panel"]');
   const xField=panel.locator('[data-field="properties-x"]');
   await xField.fill('55'); await xField.press('Enter'); await settle();
+  check('line.properties_draft_not_persisted',(await state()).decor,s.decor);
+  await panel.locator('[data-action="properties-save"]').click(); await settle();
   check('line.properties_preserves_previous',(await state()).decor[0],first);
   check('line.properties_changes_latest',JSON.stringify((await state()).decor[1])!==JSON.stringify(s.decor[1]));
   const dirtyBefore=await state(), length=panel.locator('[data-property="length"] input');
   await length.fill('0'); await click(800,600);
   check('line.invalid_field_no_draw',(await state()).decor,dirtyBefore.decor);
+  await panel.locator('[data-action="properties-save"]').click(); await settle();
   check('line.invalid_field_error',await panel.locator('[role="alert"]').count(),1);
   await length.press('Escape'); await settle();
   await reset(); await click(200,250); await click(450,300); await click(700,450);

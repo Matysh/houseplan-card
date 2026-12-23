@@ -160,6 +160,10 @@ try {
   assert.equal(Number(await width.inputValue()), 300);
   await width.fill('120');
   await width.press('Enter');
+  await page.evaluate(() => window.__hpTest.settled());
+  assert.equal(await page.evaluate(() => window.writes.some(m => m.type === 'houseplan/config/set')), false,
+    'editing the coordinate field must not write before explicit Save');
+  await page.locator('houseplan-card [data-action="properties-save"]').click();
   await page.waitForFunction(() => window.writes.some(m => m.type === 'houseplan/config/set'));
   const write = await page.evaluate(() => window.writes.find(m => m.type === 'houseplan/config/set'));
   assert.equal(write.coordinate_api, 1);

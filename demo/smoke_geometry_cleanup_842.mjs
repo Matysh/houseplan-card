@@ -103,6 +103,7 @@ const k3Button = (which) => page.locator(`hp-confirm .danger-confirm-footer [dat
 async function saveMarker(name) {
   await ev(() => window.__hpTest.setMode('devices'));
   await page.locator('[data-hp="device"][data-id="d_light1"]').click();
+  await page.locator('.editor-quick [data-action="device-context-settings"]').click();
   await page.locator(`${markerDialog} #marker-name`).fill(name);
   await page.locator(`${markerDialog} .dialog-action-commit [data-hp="dialog-confirm"]`).click();
 }

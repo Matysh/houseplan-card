@@ -29,10 +29,10 @@ const res = await page.evaluate(async () => {
   out.threeTabs = tabs.length === 3;
   tabs[2].click(); await settleMode();
   out.decorMode = c._mode === 'decor';
-  const snapStep = window.__card.renderRoot.querySelector('select[data-field="snap-step"]');
   const stepCm = 5;
-  snapStep.value = String(stepCm);
-  snapStep.dispatchEvent(new Event('change', { bubbles: true }));
+  // Fixture step; the compact header's public step selector is covered by header smokes.
+  c._snapPreference.set(c.planHost.environment.userId ?? '', c._imperial, stepCm);
+  c.requestUpdate();
   await window.__card.updateComplete;
   out.decorBar = !!sr().querySelector('.editbar.decorbar');
   // #362: devices in Background are one translucent landmark layer, never
@@ -154,18 +154,16 @@ const res = await page.evaluate(async () => {
   c._decorSel = null; c._decorTool = 'select'; c._furnPalette = null;
   c._cfgEpoch = (c._cfgEpoch || 0) + 1;
   c.requestUpdate(); await c.updateComplete;
-  // #360: the shared session default is permanently available in the primary
-  // toolbar, while the drawing context keeps its existing synchronized picker.
+  // #1924: the session default belongs to the active drawing tool's tray.
   c._decorTool = 'line'; c.requestUpdate(); await c.updateComplete;
-  const picker = sr().querySelector('.editor-secondary hp-color-opacity');
-  const mainPicker = () => sr().querySelector('.decorbar hp-color-opacity.decor-default-color');
-  out.defaultStyleLivesInMainBarAndContextTray = !!picker && !!mainPicker();
+  const drawingPicker = () => sr().querySelector('.editor-secondary [data-field="decor-color"]');
+  out.defaultStyleLivesInDrawingTray = !!drawingPicker() && !sr().querySelector('.decorbar hp-color-opacity');
   const toolsWithDefault = [];
   for (const tool of ['select', 'backdrop', 'line', 'rect', 'ellipse', 'text', 'furniture', 'erase']) {
     c._decorTool = tool; c.requestUpdate(); await c.updateComplete;
-    toolsWithDefault.push(!!mainPicker());
+    if (drawingPicker()) toolsWithDefault.push(tool);
   }
-  out.defaultStyleVisibleForEveryDecorTool = toolsWithDefault.every(Boolean);
+  out.defaultStyleVisibleOnlyForDrawingTools = toolsWithDefault.join(',') === 'line,rect,ellipse';
   c._decorTool = 'line'; c.requestUpdate(); await c.updateComplete;
   const originalDecorStyle = { ...c._decorStyle };
   const originalDecorForDefaultProbe = JSON.parse(JSON.stringify(c._decorList));
@@ -179,23 +177,25 @@ const res = await page.evaluate(async () => {
   };
   c._cfgEpoch = (c._cfgEpoch || 0) + 1;
   c.requestUpdate(); await c.updateComplete;
-  mainPicker().dispatchEvent(new CustomEvent('hp-color-opacity-change', {
+  drawingPicker().dispatchEvent(new CustomEvent('hp-color-opacity-change', {
     detail: { color: '#2468ac', opacity: 0.37 }, bubbles: true, composed: true,
   }));
   await c.updateComplete;
-  const contextAfterMain = sr().querySelector('.editor-secondary hp-color-opacity');
-  out.mainPickerUpdatesOneSessionDefault = c._decorStyle.color === '#2468ac'
+  const updatedPicker = drawingPicker();
+  out.drawingPickerUpdatesOneSessionDefault = c._decorStyle.color === '#2468ac'
     && c._decorStyle.opacity === 0.37
-    && contextAfterMain?.color === '#2468ac' && contextAfterMain?.opacity === 0.37;
-  out.mainPickerLeavesExistingObjectsUntouched =
+    && updatedPicker?.color === '#2468ac' && updatedPicker?.opacity === 0.37;
+  out.drawingPickerLeavesExistingObjectsUntouched =
     JSON.stringify(c._decorList[0]) === JSON.stringify(existingDefaultProbe);
-  contextAfterMain.dispatchEvent(new CustomEvent('hp-color-opacity-change', {
+  c._decorTool = 'rect'; c.requestUpdate(); await c.updateComplete;
+  drawingPicker().dispatchEvent(new CustomEvent('hp-color-opacity-change', {
     detail: { color: '#3579bd', opacity: 0.46 }, bubbles: true, composed: true,
   }));
   await c.updateComplete;
-  out.contextPickerUpdatesMainPicker = c._decorStyle.color === '#3579bd'
+  c._decorTool = 'line'; c.requestUpdate(); await c.updateComplete;
+  out.drawingDefaultSurvivesToolSwitch = c._decorStyle.color === '#3579bd'
     && c._decorStyle.opacity === 0.46
-    && mainPicker()?.color === '#3579bd' && mainPicker()?.opacity === 0.46;
+    && drawingPicker()?.color === '#3579bd' && drawingPicker()?.opacity === 0.46;
 
   const gDefault = c._gridPitch;
   for (const [kind, a, b] of [
@@ -426,15 +426,15 @@ const res = await page.evaluate(async () => {
   out.selectStillGrabs = !!c._decorMove && c._decorMove.id === 'dcprobe';
   out.selectMakesNoDraft = !c._decorDraft;
   c._decorMove = null;
-  // The canonical backdrop can add Reset alongside the selection actions.
-  const selectionTray = sr().querySelector(
-    '.editor-secondary-host.open .editor-secondary:is(.kind-selection, .kind-mixed)',
+  c.requestUpdate(); await window.__hpTest.settled();
+  const selectionSurface = sr().querySelector('[data-hp="properties-panel"]')
+    ?? sr().querySelector('.editor-secondary-host.open .editor-secondary:is(.kind-selection, .kind-mixed)');
+  const selectionAction = selectionSurface?.querySelector(
+    'button:is([data-action="decor-properties"],[data-action="properties-decor-front"],[data-action="properties-decor-back"]):not(:disabled):not([aria-disabled="true"])',
   );
-  out.selectionActionsUseContextTray = !!selectionTray
-    && !!selectionTray.querySelector('ha-icon[icon="mdi:tune"]')
-    && !!selectionTray.querySelector('ha-icon[icon="mdi:delete-outline"]')
+  out.selectionActionsUseContextSurface = !!selectionAction?.getBoundingClientRect().width
+    && !!selectionSurface?.querySelector('button:is([data-action="decor-delete"],[data-action="properties-delete"])')
     && !sr().querySelector('.decorbar .danger');
-  const selectionAction = selectionTray?.querySelector('button');
   selectionAction?.focus();
   selectionAction?.dispatchEvent(new KeyboardEvent('keydown', {
     key: 'Delete', bubbles: true, composed: true, cancelable: true,
@@ -482,14 +482,14 @@ const res = await page.evaluate(async () => {
   c._decorShapeDialog = {
     ...c._decorShapeDialog, color: '#123456', widthCm: 6.5, lineStyle: 'dashed',
   };
+  const defaultBeforeObjectSave = JSON.stringify(c._decorStyle);
   c._decorSaveShape(); await window.__hpTest.settled();
   const editedProbe = c._decorList.find((x) => x.id === 'dcprobe');
   out.objectDialogSavesStyle = editedProbe?.color === '#123456'
     && editedProbe?.width_cm === 6.5 && editedProbe?.width === undefined
     && editedProbe?.line_style === 'dashed'
     && c._decorShapeDialog === null;
-  out.objectDialogRefreshesMainDefault = c._decorStyle.color === '#123456'
-    && sr().querySelector('.decorbar hp-color-opacity.decor-default-color')?.color === '#123456';
+  out.objectDialogKeepsDrawingDefault = JSON.stringify(c._decorStyle) === defaultBeforeObjectSave;
   out.dashedLineRendered = !!probe()?.getAttribute('stroke-dasharray');
   c._undoGeometry(); await c.updateComplete;
   const undoSolid = !c._decorList.find((x) => x.id === 'dcprobe')?.line_style;
@@ -709,19 +709,21 @@ Object.assign(res, await page.evaluate(async () => {
   const c = window.__card;
   const sr = () => c.shadowRoot || c.renderRoot;
   await window.__hpTest.setMode('decor');
+  await window.__hpTest.setTool('line');await window.__hpTest.settled();
   const tools = sr().querySelector('.decorbar .editbar-tools');
   const end = sr().querySelector('.decorbar .editbar-end');
-  const picker = sr().querySelector('.decorbar hp-color-opacity.decor-default-color');
+  const picker = sr().querySelector('.editor-secondary [data-field="decor-color"]');
   const trigger = picker?.shadowRoot?.querySelector('.trigger');
   const toolsRect = tools?.getBoundingClientRect();
   const endRect = end?.getBoundingClientRect();
   const themeStates = [];
   for (const darkMode of [false, true]) {
     c.hass = { ...c.hass, themes: { ...(c.hass.themes || {}), darkMode } };
-    await c.updateComplete;
-    const rect = trigger?.getBoundingClientRect();
-    themeStates.push(!!rect && rect.width === 40 && rect.height === 40
-      && getComputedStyle(trigger).visibility === 'visible');
+    await window.__hpTest.settled();
+    const currentTrigger = sr().querySelector('.editor-secondary [data-field="decor-color"]')?.shadowRoot?.querySelector('.trigger');
+    const rect = currentTrigger?.getBoundingClientRect();
+    themeStates.push(!!rect && rect.width >= 40 && rect.height >= 40
+      && getComputedStyle(currentTrigger).visibility === 'visible');
   }
   trigger?.click();
   await picker?.updateComplete;

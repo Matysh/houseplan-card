@@ -45,8 +45,9 @@ out.lineHintRetires=await card.locator('.editor-secondary').textContent().then(t
 await mode('plan');
 out.headerTooltips=await card.locator('.head').evaluate(head=>{
  const snap=head.querySelector('select[data-field="snap-step"]');
- return !head.querySelector('[title]') && !!snap?.dataset.hpTooltip
-   && snap.dataset.hpTooltip===snap.getAttribute('aria-label')
+ const trigger=snap?.closest('hp-settings-select')?.shadowRoot?.querySelector('[data-hp="select-trigger"]');
+ return !head.querySelector('[title]') && !!trigger?.dataset.hpTooltip
+   && trigger.dataset.hpTooltip===snap?.getAttribute('aria-label')
    &&[...head.querySelectorAll('[data-hp="mode-tab"],[data-hp="editor-close"],.tab')].every(button=>!!button.dataset.hpTooltip);
 });
 out.toastVisiblePlan=await page.evaluate(async()=>{

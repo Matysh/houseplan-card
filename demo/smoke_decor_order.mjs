@@ -94,10 +94,13 @@ try {
   for (const id of ['red','line','ellipse','text','furniture','image']) {
     await select(id);
     const geometry = await panel.evaluate(el => {
-      const a=el.querySelector('[data-action="properties-decor-front"]').getBoundingClientRect();
-      const b=el.querySelector('[data-action="properties-decor-back"]').getBoundingClientRect();
-      const d=el.querySelector('[data-action="properties-delete"]').getBoundingClientRect();
-      return Math.abs(a.top-b.top)<1 && a.right<=b.left && a.bottom<d.top && b.bottom<d.top && a.width>0 && b.width>0;
+      const front=el.querySelector('.hp-prop-group.position [data-action="properties-decor-front"]');
+      const back=el.querySelector('.hp-prop-group.position [data-action="properties-decor-back"]');
+      const del=el.querySelector('.hp-prop-head [data-action="properties-delete"]');
+      const a=front.getBoundingClientRect(), b=back.getBoundingClientRect(), d=del.getBoundingClientRect();
+      // Delete moved to the header; the ordering pair sits together under Position.
+      return Math.abs(a.top-b.top)<1 && a.right<=b.left && a.width>0 && b.width>0
+        && d.width>0 && d.bottom<=Math.min(a.top,b.top);
     });
     check(`order.panel_pair.${id}`,geometry);
   }
@@ -166,9 +169,14 @@ try {
   check('order.invalid_field_no_history',(await state()).history,invalidBefore.history);
   await width.press('Escape');
 
-  // A valid edit followed by an order action completes both on the first click.
+  // A valid draft still needs explicit Apply before an independent order action.
   const validWidth=Number(await width.inputValue())+5;
   await width.fill(String(validWidth));
+  const beforeApply=await state();
+  await panel.locator('[data-action="properties-decor-front"]').click();
+  check('order.valid_draft_blocks_order',await state(),beforeApply);
+  await panel.locator('[data-action="properties-save"]').click(); await settle();
+  check('order.width_applied',Number(await width.inputValue()),validWidth);
   await panel.locator('[data-action="properties-decor-front"]').click(); await settle();
   check('order.valid_field_then_front',(await state()).ids.at(-1),'blue');
 

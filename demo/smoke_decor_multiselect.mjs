@@ -191,7 +191,9 @@ try{
     check(`group.matrix.${kind}.position_disabled`,await panel.locator('[data-property="x"]').evaluate(el=>el.classList.contains('disabled')),true);
     check(`group.matrix.${kind}.stroke_group_field`,await panel.locator('[data-property="stroke"] hp-color-opacity').count(),1);
     check(`group.matrix.${kind}.fill_matrix`,await panel.locator('[data-property="fill"] hp-color-opacity').count(),kind==='rect'||kind==='ellipse'?1:0);
-    check(`group.matrix.${kind}.actions_disabled`,await panel.locator('.hp-prop-action').evaluateAll(els=>els.every(el=>el.getAttribute('aria-disabled')==='true')));
+    const objectActions=panel.locator('.hp-prop-action:not(.hp-prop-save-row *)');
+    check(`group.matrix.${kind}.actions_disabled`,await objectActions.evaluateAll(els=>
+      els.length>0&&els.every(el=>el.getAttribute('aria-disabled')==='true')));
     const start=await state();
     const mixedLabels=async()=>panel.locator('[data-property="stroke"] .hpf-colorfield input').evaluateAll(inputs=>{
       const canvas=document.createElement('canvas'),context=canvas.getContext('2d');
@@ -222,7 +224,7 @@ try{
     }
     if(kind!=='image'){
       check(`group.matrix.${kind}.mixed_hex_empty`,await hex().inputValue(),'');
-      await hex().fill('#ABCDEF');await hex().press('Enter');await settle();
+      await hex().fill('#ABCDEF');await hex().press('Control+Enter');await settle();
       const after=await saved();check(`group.matrix.${kind}.color_only`,after.map(x=>x.color),['#abcdef','#abcdef']);
       check(`group.matrix.${kind}.opposite_alpha_kept`,after.map(x=>x.opacity),[first.opacity,.8]);
     }else{
@@ -240,7 +242,7 @@ try{
       check('group.image.popup_alpha_only',await imagePicker.locator('.sv-field,.preview,[data-field="colour-hex"],[data-field="colour-none"]').count(),0);
       await page.keyboard.press('Escape');await settle();
     }
-    await alpha().fill('35');await alpha().press('Enter');await settle();
+    await alpha().fill('35');await alpha().press('Control+Enter');await settle();
     const after=await saved();check(`group.matrix.${kind}.alpha_only`,after.map(x=>x.opacity),[.35,.35]);
     if(kind!=='image')check(`group.matrix.${kind}.filled_alpha_keeps_28px`,await alpha().evaluate(input=>Math.abs(input.getBoundingClientRect().width-28)<.1));
     check(`group.matrix.${kind}.alpha_keeps_color`,after.map(x=>x.color),kind==='image'?[undefined,undefined]:['#abcdef','#abcdef']);
@@ -253,7 +255,7 @@ try{
     await seed(fills);await select(['a','b']);const start=await state();
     check(`group.fill.${channel}.selected_input`,start.ids,['a','b']);
     const input=panel.locator(`[data-property="fill"] [data-field="fill-${channel}"]`);
-    await input.fill(channel==='hex'?'#ABCDEF':'35');await input.press('Enter');await settle();
+    await input.fill(channel==='hex'?'#ABCDEF':'35');await input.press('Control+Enter');await settle();
     const result=await saved();
     check(`group.fill.${channel}.colors`,result.map(x=>x.fill_color),channel==='hex'?['#abcdef','#abcdef']:['#112233','#445566']);
     check(`group.fill.${channel}.alpha`,result.map(x=>x.fill_opacity),channel==='hex'?[.2,.8]:[.35,.35]);
@@ -265,21 +267,22 @@ try{
   await seed([rect('a',.18,.32),rect('b',.58,.32,'#0000ff',.8)]);await select(['a','b']);
   const picker=panel.locator('[data-property="stroke"] hp-color-opacity');
   const untouched=await state();await picker.locator('.trigger').click();
-  await picker.locator('.confirm').click();await settle();
+  await picker.locator('.palette-close').click();await settle();
   check('group.picker.untouched_confirm_no_write',(await state()).writes,untouched.writes);
   check('group.picker.untouched_no_defaults',(await state()).decor,untouched.decor);
   await picker.locator('.trigger').click();const number=picker.locator('input[data-value="number"]');
-  await number.fill('42');await number.fill('');await picker.locator('.confirm').click();
+  await number.fill('42');await number.fill('');await number.press('Control+Enter');
   check('group.picker.empty_alpha_remains_open',await picker.locator('.picker').isVisible());
   check('group.picker.empty_alpha_invalid',await number.getAttribute('aria-invalid'),'true');
   check('group.picker.empty_alpha_no_write',(await state()).writes,untouched.writes);
-  await number.fill('0');await picker.locator('.confirm').click();await settle();
+  await number.fill('0');await picker.locator('.palette-close').click();
+  await panel.locator('[data-action="properties-save"]').click();await settle();
   check('group.picker.real_zero_saved',(await saved()).map(x=>x.opacity),[0,0]);
   check('group.picker.alpha_preserves_mixed_colors',(await saved()).map(x=>x.color),['#ff0000','#0000ff']);
   await picker.locator('.trigger').click();const popupHex=picker.locator('[data-field="colour-hex"]');
-  await popupHex.fill('INVALID');await picker.locator('.confirm').click();
+  await popupHex.fill('INVALID');await popupHex.press('Control+Enter');
   check('group.picker.invalid_hex_stays_visible',await popupHex.inputValue(),'INVALID');
-  const invalidBefore=await state();await number.fill('65');await picker.locator('.confirm').click();
+  const invalidBefore=await state();await number.fill('65');await number.press('Control+Enter');
   check('group.picker.alpha_cannot_launder_invalid_hex',(await state()).writes,invalidBefore.writes);
   await empty();
   check('group.picker.invalid_hex_blocks_canvas_navigation',(await state()).ids,invalidBefore.ids);
@@ -289,7 +292,7 @@ try{
   await seed([rect('a',.18,.32),rect('b',.58,.32),rect('unselected',.4,.62)]);await select(['a','b']);
   await hex().focus();await page.keyboard.press('Control+a');await page.keyboard.press('Control+m');
   check('group.shortcut.focused_input_keeps_set',(await state()).ids,['a','b']);
-  await picker.locator('.trigger').click();await picker.locator('.confirm').focus();
+  await picker.locator('.trigger').click();await picker.locator('.palette-close').focus();
   await page.keyboard.press('Control+a');await page.keyboard.press('Control+m');
   check('group.shortcut.picker_button_keeps_set',(await state()).ids,['a','b']);
   await page.keyboard.press('Escape');await settle();
@@ -299,7 +302,7 @@ try{
     Object.defineProperty(HTMLElement.prototype,'showPopover',{configurable:true,value:undefined});
   });
   await picker.locator('.trigger').click();const fallback=page.locator('[data-hp-overlay="color-opacity"]');
-  await fallback.locator('.confirm').focus();await page.keyboard.press('Control+a');await page.keyboard.press('Control+m');
+  await fallback.locator('.palette-close').focus();await page.keyboard.press('Control+a');await page.keyboard.press('Control+m');
   check('group.shortcut.fallback_picker_button_keeps_set',(await state()).ids,['a','b']);
   await page.keyboard.press('Escape');await settle();
   await page.evaluate(()=>Object.defineProperty(HTMLElement.prototype,'showPopover',window.__1038Popover));
@@ -340,7 +343,7 @@ try{
   await seed(many);await empty();await shortcut('a');
   check('group.quota.all_1000_ids',(await state()).ids,many.map(x=>x.id));
   check('group.quota.all_1000_contours',await card.locator('.hp-prop-group-contour').count(),1000);
-  const quotaBefore=await state();await alpha().fill('50');await alpha().press('Enter');await settle();
+  const quotaBefore=await state();await alpha().fill('50');await alpha().press('Control+Enter');await settle();
   const quotaSaved=await saved();
   check('group.quota.one_write',(await state()).writes,quotaBefore.writes+1);
   check('group.quota.one_history',(await state()).history,quotaBefore.history+1);

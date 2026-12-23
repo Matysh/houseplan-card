@@ -165,7 +165,7 @@ for(const entry of ['properties','dialog','catalog']) {
     await card.locator(`[data-hp="device"][data-id="${unknownCopy.id}"]`).click();
     if(entry==='dialog') {
       await settle();
-      if(!await card.locator('hp-dialog[data-kind="marker"]').isVisible()) await card.locator('[data-field="properties-settings"]').click();
+      if(!await card.locator('hp-dialog[data-kind="marker"]').isVisible()) await card.locator('.editor-quick [data-action="device-context-settings"]').click();
     }
     await card.locator(`[data-action="${entry==='dialog'?'marker':'properties'}-delete"]`).click();
   }

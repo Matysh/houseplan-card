@@ -159,8 +159,12 @@ try {
     [paintedAfter.guides, paintedAfter.drag, paintedAfter.paintedMatches, paintedAfter.writes - paintedBefore.writes,
       paintedAfter.history - paintedBefore.history], [0, null, true, 0, 0]);
   await marker('d_lamp').press('Enter');
+  await page.waitForFunction(() => window.__card._editorRuntime.properties.identity?.objectId === 'd_lamp');
+  check('the first deliberate keyboard activation after cancellation selects the device',
+    !(await observation()).dialog);
+  await page.locator('houseplan-card .editor-quick [data-action="device-context-settings"]').click();
   await page.waitForFunction(() => !!window.__card._markerDialog);
-  check('the first deliberate keyboard activation after cancellation opens settings', (await observation()).dialog);
+  check('settings opens from the keyboard-selected device', (await observation()).dialog);
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !window.__card._markerDialog);
   await page.evaluate(() => window.__hpTest.settled());

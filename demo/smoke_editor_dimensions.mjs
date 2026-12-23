@@ -54,7 +54,9 @@ try {
   await gap.fill('500');await settle();assert.equal((await rows())[0].cm,before[0].cm,'unfinished input must not move the dimension');
   await gap.press('Escape');await settle();assert.equal((await rows())[0].cm,before[0].cm);
   for(const cm of [250,0]) {
-    await gap.fill(String(cm));await gap.press('Enter');
+    await gap.fill(String(cm));await gap.press('Enter');await settle();
+    assert.equal((await rows())[0].cm,before[0].cm,'Enter only completes the field; a draft is not plan geometry');
+    await page.locator('houseplan-card [data-action="properties-save"]').click();
     await page.evaluate(()=>window.__hpTest.waitForWrites());await settle();
     assert.ok(Math.abs((await rows())[0].cm-cm)<1e-6);
     await capture(`opening-gap-${cm}`);

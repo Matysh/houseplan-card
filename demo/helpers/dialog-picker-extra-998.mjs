@@ -133,12 +133,10 @@ export async function runExtraPickerSweep(page, rows) {
         const p = path.getPointAtLength(path.getTotalLength() / 2).matrixTransform(path.getScreenCTM());
         return { x: p.x, y: p.y };
       });
-      // Selecting furniture installs its resize/rotation hit geometry. The
-      // second press of a double click can then belong to that frame instead
-      // of the original SVG stroke. Use the rendered Properties command after
-      // the ordinary painted-object selection; retain the real dialog sweep.
-      await page.mouse.click(point.x, point.y);
-      await card.locator('[data-action=decor-properties]').click();
+      // The context Properties command owns the full dialog. The selection
+      // tray is a different surface and may be replaced by the inspector.
+      await page.mouse.click(point.x, point.y, {button:'right'});
+      await card.locator('[data-hp=decor-context-menu]:not([inert]) [data-action=editor-properties]').click();
     } else await card.locator(`[data-hp=decor][data-id=picker-${name}]`).dblclick();
     await inspect(`decor-${name}`, card.locator('hp-dialog[data-kind=decor]'));
   }

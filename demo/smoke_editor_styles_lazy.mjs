@@ -515,7 +515,7 @@ try {
         selector: '.wallthick-dlg', property: 'position', expected: 'absolute',
         open: async () => {
           await window.__hpTest.close();
-          await window.__hpTest.setTool('wall-thickness');
+          // Exercise the retained popover's first frame without the removed toolbar entry.
           const [a, b] = window.__card._spaceModel().rooms[0].poly;
           window.__card._wallThickClick([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
         },
@@ -560,28 +560,24 @@ try {
         selector: '.hpf-settings-pane:not([hidden]) .vacdiag', property: 'display', expected: 'grid',
         open: async () => {
           const card = window.__card;
-          await window.__hpTest.close();
-          card.hass = { ...card.hass,
-            entities: { ...card.hass.entities, 'vacuum.robo': { entity_id: 'vacuum.robo', platform: 'demo', disabled_by: null },
-              'camera.robo_map': { entity_id: 'camera.robo_map', platform: 'demo', disabled_by: null } },
-            states: { ...card.hass.states, 'vacuum.robo': { state: 'docked', attributes: { friendly_name: 'Robot' } },
-              'camera.robo_map': { state: 'idle', attributes: { vacuum_position: { x: 500, y: 500, a: 0 }, map_name: 'm2',
-                rooms: { 1: { name: 'Kitchen', x0: 0, y0: 0, x1: 1000, y1: 800 } } } } } };
-          await window.__hpTest.setServerConfig((cfg) => {
-            cfg.markers = [...(cfg.markers || []), { id: 'e_vacuum_robo', binding: 'entity:vacuum.robo', space: 'floor01',
-              vacuum: { source: 'camera.robo_map', calibration: { m1: [0.5, 0, 0, 0, 0.5, 0] } } }];
-            return cfg;
-          });
-          await window.__hpTest.setLayout((layout) => ({ ...layout, e_vacuum_robo: { s: 'floor01', x: 0.1, y: 0.1 } }));
-          await window.__hpTest.openMarkerDialog('e_vacuum_robo');
-          card.renderRoot.querySelector('[data-section-target="vacuum"]').click();
-          card.renderRoot.querySelector('.hpf-profile-diagnostics').open=true;
+          const closed = await window.__hpTest.close();
+          if (closed.confirm) {
+            // The preceding radar exercise intentionally edits the draft.
+            closed.confirm.querySelector('[data-hp="dialog-confirm"]').click();
+            await window.__hpTest.settled();
+          }
+          // Use the canonical vacuum already installed by the settings fixture.
+          const dialog = await window.__hpTest.openMarkerDialog('demo_x50');
+          if (card._markerDialog?.devId !== 'demo_x50') throw new Error('Expected the vacuum dialog after closing radar');
+          dialog.querySelector('[data-section-target="vacuum"]').click();
+          await card.updateComplete;
+          dialog.querySelector('.hpf-profile-diagnostics > summary').click();
         },
       }, {
         selector: '.vacfit', property: 'position', expected: 'absolute',
         open: async () => {
           await window.__hpTest.close();
-          window.__card._vacStartFit(window.__card._devices.find((device) => device.id === 'e_vacuum_robo'));
+          window.__card._vacStartFit(window.__card._devices.find((device) => device.id === 'demo_x50'));
         },
       }],
     },

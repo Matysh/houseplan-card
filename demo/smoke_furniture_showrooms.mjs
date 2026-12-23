@@ -108,11 +108,13 @@ try {
     await page.locator('[data-action="furniture-palette-close"]').click();
     await select('decor', 'furniture', stairId);
     await properties.locator('[data-property="stair_railing"] select').selectOption('right');
+    await properties.locator('[data-action="properties-save"]').click();
     await page.waitForFunction(() => window.__showroomConfig.config.spaces[0].decor
       .some(shape => shape.id === 'gallery_stairs' && shape.railing === 'right'));
     const unreflected = await stairs.getAttribute('href');
     assert.ok(unreflected && unreflected !== before, 'the right handrail has its own top view');
     await properties.locator('[data-property="flip_h"] button').click();
+    await properties.locator('[data-action="properties-save"]').click();
     await page.waitForFunction(() => window.__showroomConfig.config.spaces[0].decor
       .some(shape => shape.id === 'gallery_stairs' && shape.flip_h && shape.railing === 'right'));
     assert.equal(await stairs.getAttribute('href'), before, 'reflection swaps the modeled rail side before mirroring');
@@ -127,6 +129,7 @@ try {
     const sample = seat.locator('button[data-preset]:not([data-preset="original"])').first();
     const preset = await sample.getAttribute('data-preset');
     await sample.click();
+    await properties.locator('[data-action="properties-save"]').click();
     await page.waitForFunction(preset => window.__showroomConfig.config.spaces[0].decor
       .some(shape => shape.id === 'gallery_sofa' && shape.material_patterns?.['furn.seat'] === preset), preset);
     await page.waitForFunction(() => window.__card.renderRoot
@@ -134,6 +137,7 @@ try {
 
     await select('plan', 'stair', spiralId);
     await properties.locator('[data-property="stair_railing"] select').selectOption('both');
+    await properties.locator('[data-action="properties-save"]').click();
     await page.waitForFunction(() => window.__showroomConfig.config.spaces[0].stairs
       .some(stair => stair.id === 'gallery_stair_spiral' && stair.railing === 'both'));
     assert.equal(await page.locator('[data-id="gallery_stair_spiral"] [data-stair-rail-plan]').count(), 2);

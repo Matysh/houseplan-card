@@ -70,7 +70,9 @@ try {
   await page.waitForFunction(()=>[...window.__card.renderRoot.querySelectorAll('.decorlayer path.dshape[data-kind="furniture"][stroke]')]
     .every(el=>el.getAttribute('stroke')==='#ca24ef'));
   const preview=await state();check('sidebar.preview_not_saved',preview.config,before.config);checkWarm('sidebar.preview',before,preview);
-  await picker().locator('.confirm').click();await settle();const saved=await state();
+  await picker().locator('.palette-close').click();
+  await panel().locator('[data-action="properties-save"]').click();
+  await settle();const saved=await state();
   const expected=structuredClone(before.config);
   expected.spaces[0].decor[0].color=expected.spaces[0].decor[1].color='#ca24ef';
   check('sidebar.popup.complete_saved_config',saved.config,expected);
@@ -81,17 +83,21 @@ try {
   const undo=await state();check('sidebar.undo',undo.config,before.config);check('sidebar.undo.same_walls',undo.walls,before.walls);
   await page.keyboard.press('Control+Shift+z');await settle();const redo=await state();
   check('sidebar.redo',redo.config,expected);check('sidebar.redo.same_walls',redo.walls,before.walls);
-  const alpha=panel().locator('[data-field="stroke-opacity"]');await alpha.fill('45');await alpha.press('Enter');await settle();
+  const alpha=panel().locator('[data-field="stroke-opacity"]');await alpha.fill('45');
+  await alpha.press('Control+Enter');await settle();
   expected.spaces[0].decor[0].opacity=expected.spaces[0].decor[1].opacity=.45;
   const inline=await state();check('sidebar.inline.complete_saved_config',inline.config,expected);
   check('sidebar.inline.actual_svg',inline.paint,[{stroke:'#ca24ef',opacity:.45},{stroke:'#ca24ef',opacity:.45}]);
   check('sidebar.inline.one_write',inline.writes,redo.writes+1);check('sidebar.inline.one_history',inline.history,redo.history+1);
   checkWarm('sidebar.inline',redo,inline);
-  await picker().locator('.trigger').click();await picker().locator('[data-field="colour-hex"]').fill('#123456');await page.keyboard.press('Escape');await settle();
+  await picker().locator('.trigger').click();await picker().locator('[data-field="colour-hex"]').fill('#123456');
+  await picker().locator('.palette-close').click();
+  await panel().locator('[data-action="properties-cancel"]').click();await settle();
   const cancel=await state();check('sidebar.cancel.no_write',cancel.writes,inline.writes);check('sidebar.cancel.original_paint',cancel.paint,inline.paint);
   checkWarm('sidebar.cancel',inline,cancel);
-  // Toolbar remains creation defaults even while the furniture group is selected.
-  const toolbar=card().locator('.decorbar hp-color-opacity');await toolbar.locator('.trigger').click();
+  // Drawing options change creation defaults, not the previously selected records.
+  await page.evaluate(()=>window.__hpTest.setTool('line'));await settle();
+  const toolbar=card().locator('.editor-secondary [data-field="decor-color"]');await toolbar.locator('.trigger').click();
   await toolbar.locator('[data-field="colour-hex"]').fill('#ABCDEF');await toolbar.locator('.confirm').click();
   // waitForFunction polls synchronously: an async predicate returns a truthy
   // Promise even when config/get resolves to the old value. Await the observed

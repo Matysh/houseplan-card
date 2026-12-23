@@ -497,11 +497,17 @@ const result = await page.evaluate(async ({ beforeUnavailable, afterUnavailable,
   await window.__hpTest.setMode('devices');
   await c.updateComplete;
   const editorNode = node('d_light1');
-  editorNode.dispatchEvent(new KeyboardEvent('keydown', {
+  const activateEditor = new KeyboardEvent('keydown', {
     key: 'Enter', bubbles: true, cancelable: true,
-  }));
+  });
+  editorNode.dispatchEvent(activateEditor);
+  await window.__hpTest.settled();
+  const quickSettings = c.renderRoot.querySelector('.editor-quick [data-action="device-context-settings"]');
+  const editorKeyboardSelects = activateEditor.defaultPrevented && !c._markerDialog
+    && c._editorRuntime.properties.identity?.objectId === 'd_light1';
+  quickSettings?.click();
   await c.updateComplete;
-  const editorKeyboardOpensSettings = c._markerDialog?.devId === 'd_light1';
+  const editorKeyboardReachesSettings = editorKeyboardSelects && c._markerDialog?.devId === 'd_light1';
   c._markerDialog = null;
   await window.__hpTest.setMode('plan');
   await c.updateComplete;
@@ -666,7 +672,7 @@ const result = await page.evaluate(async ({ beforeUnavailable, afterUnavailable,
       && doubleShellRect.left <= Math.min(doubleCoreRect.left, doubleValueRect.left)
       && doubleShellRect.right >= Math.max(doubleCoreRect.right, doubleValueRect.right),
     viewKeyboard,
-    editorKeyboardOpensSettings,
+    editorKeyboardReachesSettings,
     planNotInTabOrder,
   };
 }, { beforeUnavailable, afterUnavailable, ordinaryHover, lightHover, capsulePositions, capsuleActions, reference });
