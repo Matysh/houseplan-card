@@ -71,8 +71,13 @@ const editorSecondaryBase = css`
   :where(.editor-secondary) .decor-selection-actions > * { grid-column:1 / -1; }
   /* The selection bar floats inside the stage, keeping the camera and tools stationary. */
   .editor-secondary-host:has(.decor-quick,.editor-quick) {
-    inset: auto 8px max(10px,env(safe-area-inset-bottom));
+    --quick-action-inset: max(10px,env(safe-area-inset-top),env(safe-area-inset-bottom));
+    inset: auto max(8px,env(safe-area-inset-right)) var(--quick-action-inset) max(8px,env(safe-area-inset-left));
     justify-content: center;
+  }
+  .editor-secondary-host[data-selection-above]:has(.decor-quick,.editor-quick) {
+    top: var(--quick-action-inset);
+    bottom: auto;
   }
   .editor-secondary[data-layout=actions]:has(.decor-quick) {
     width: min(100%, 642px);

@@ -87,8 +87,20 @@ export function compactSelection(rt: HouseplanEditorRuntime): EditorSecondaryMod
   };
   function bar(kind: string, label: string, items: EditorMenuItem[]): EditorSecondaryModel | null {
     if (!items.length) return null;
+    const roomId = p.roomSelection?.id ?? h._resize.selectedRoomId;
+    const anchor =
+      kind === 'device' ? '[data-hp="device"][data-selected="true"]' :
+      kind === 'opening' ? '[data-opening-selected] .op-outline' :
+      kind === 'stair' ? '[data-hp="stair-frame"]' :
+      kind === 'column' || kind === 'partition' ? '.physical-hit.selected' :
+      kind === 'contour' ? '.hp-prop-wall-band' :
+      kind === 'group' ? '.hp-prop-group-selection' :
+      kind === 'backdrop' || kind === 'led' ? '.hp-prop-selection' :
+      kind === 'roof' && h._roofWindows.selected ? `[data-hp="roof-window"][data-id="${CSS.escape(h._roofWindows.selected.id)}"] [data-hp="roof-aperture"]` :
+      roomId && ['room', 'room-label', 'room-resize'].includes(kind)
+        ? `[data-hp="room-label"][data-id="${CSS.escape(roomId)}"]` : undefined;
     return {
-      contextId, kind: 'selection', layout: 'actions',
+      contextId, kind: 'selection', layout: 'actions', selectionAnchor: anchor,
       ariaLabel: h._t('editor.context_actions', { object: label }),
       content: html`<div class="decor-selection-actions">
         ${kind === 'led' && led ? keyed(contextId + ':' + led.nodeIndex + ':' + h._imperial,

@@ -62,6 +62,7 @@ interface LiveViewportHost {
   readonly _modeSceneSize?: readonly [number, number] | null;
   readonly _lastValidStageSize?: readonly [number, number] | null;
   _editorRuntime?: {wallDimensions?: {paintCamera(view:LiveViewBox):void}} | null;
+  _editorSecondary?: {placeSelectionActions():void} | null;
   renderRoot: ParentNode;
 }
 
@@ -450,6 +451,7 @@ export function scheduleHouseplanViewport(value: object, now = false, force = fa
     paintMotion(host, state, next, force);
     host._paintPlan3dViewport?.(next.view);
     host._editorRuntime?.wallDimensions?.paintCamera(next.view);
+    host._editorSecondary?.placeSelectionActions();
     return;
   }
   state.pending = next;
@@ -463,6 +465,7 @@ export function scheduleHouseplanViewport(value: object, now = false, force = fa
     paintMotion(host, state, next);
     host._paintPlan3dViewport?.(next.view);
     host._editorRuntime?.wallDimensions?.paintCamera(next.view);
+    host._editorSecondary?.placeSelectionActions();
   });
 }
 

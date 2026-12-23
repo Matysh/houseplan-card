@@ -14,6 +14,26 @@ export function sceneGestureFromPath(path: readonly unknown[]): boolean {
 
 export type SurfacePoint = { x: number; y: number };
 
+type SurfaceRect = Pick<DOMRectReadOnly, 'left' | 'right' | 'top' | 'bottom'>;
+
+/** Reflect the tray between equal stage insets; prefer the bottom on a tie. */
+export function selectionTraySide(
+  stage: SurfaceRect, tray: SurfaceRect, selected: SurfaceRect, current: 'top' | 'bottom',
+): 'top' | 'bottom' {
+  const gap = 4;
+  const left = Math.max(stage.left, selected.left - gap);
+  const right = Math.min(stage.right, selected.right + gap);
+  const top = Math.max(stage.top, selected.top - gap);
+  const bottom = Math.min(stage.bottom, selected.bottom + gap);
+  if (right <= tray.left || left >= tray.right || top >= bottom) return 'bottom';
+  const opposite = { top: stage.top + stage.bottom - tray.bottom, bottom: stage.top + stage.bottom - tray.top };
+  const overlap = (bounds: Pick<SurfaceRect, 'top' | 'bottom'>) =>
+    Math.max(0, Math.min(bottom, bounds.bottom) - Math.max(top, bounds.top));
+  const upper = current === 'top' ? tray : opposite;
+  const lower = current === 'bottom' ? tray : opposite;
+  return overlap(upper) < overlap(lower) ? 'top' : 'bottom';
+}
+
 /** Coordinates are CSS pixels relative to the stage's padding box. */
 export function clampSurfacePosition(
   position: SurfacePoint, surface: { width: number; height: number },

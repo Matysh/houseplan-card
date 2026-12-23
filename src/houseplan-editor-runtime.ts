@@ -5986,6 +5986,7 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
         ariaLabel: this.host._t('editor.context_actions', { object: label }),
         visibleLabel: inPanel ? label : undefined,
         layout: 'actions',
+        selectionAnchor: '.dtframe,.hp-prop-selection',
         content: html`
           <div class="decor-selection-actions">
             ${workstation?.desk.workstation === 'mounted'

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sceneGestureFromPath, clampSurfacePosition } from '../test-build/canvas-surface-gestures.js';
+import { sceneGestureFromPath, clampSurfacePosition, selectionTraySide } from '../test-build/canvas-surface-gestures.js';
 
 const node = (...selectors) => ({ matches: list => list.split(',').some(s => selectors.includes(s)) });
 test('scene input refuses every screen surface and native editable path', () => {
@@ -19,4 +19,24 @@ test('surface bounds retain the full rectangle, including after stage resize', (
   assert.deepEqual(clampSurfacePosition({ x: 2000, y: 2000 }, surface, stage), { x: 752, y: 592 });
   assert.deepEqual(clampSurfacePosition({ x: 752, y: 592 }, surface, { width: 500, height: 300 }), { x: 252, y: 192 });
   assert.deepEqual(clampSurfacePosition({ x: 50, y: 50 }, surface, { width: 200, height: 90 }), { x: 8, y: 8 });
+});
+
+test('quick actions switch to the clear edge as the selection crosses the stage (#1963)', () => {
+  const rect = (left, top, right, bottom) => ({ left, top, right, bottom });
+  const stage = rect(0, 100, 390, 780);
+  const bottom = rect(20, 659, 370, 770), top = rect(20, 110, 370, 221);
+  assert.equal(selectionTraySide(stage, bottom, rect(19, 730, 80, 778), 'bottom'), 'top');
+  assert.equal(selectionTraySide(stage, top, rect(19, 730, 80, 778), 'top'), 'top');
+  assert.equal(selectionTraySide(stage, top, rect(180, 130, 195, 175), 'top'), 'bottom');
+  assert.equal(selectionTraySide(stage, top, rect(180, 300, 240, 450), 'top'), 'bottom');
+  assert.equal(selectionTraySide(stage, bottom, rect(380, 730, 390, 778), 'bottom'), 'bottom');
+});
+
+test('quick actions choose less overlap with a large selection; offstage content is ignored', () => {
+  const rect = (left, top, right, bottom) => ({ left, top, right, bottom });
+  const stage = rect(0, 120, 844, 390), bottom = rect(230, 315, 614, 380);
+  assert.equal(selectionTraySide(stage, bottom, rect(0, 185, 844, 440), 'bottom'), 'top');
+  assert.equal(selectionTraySide(stage, bottom, rect(0, 50, 844, 420), 'bottom'), 'bottom');
+  assert.equal(selectionTraySide(stage, bottom, rect(345, 410, 450, 480), 'bottom'), 'bottom');
+  assert.equal(selectionTraySide(stage, bottom, rect(430, 340, 430, 340), 'bottom'), 'top');
 });

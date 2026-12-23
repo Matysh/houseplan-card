@@ -1,6 +1,7 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import { controlMotion, controlSurfaceFrames } from './ui-motion';
 import { focusCompositeButton } from './ui-button-tab-focus';
+import { selectionTraySide } from './canvas-surface-gestures';
 
 export type EditorSecondaryKind =
   | 'selection'
@@ -16,6 +17,7 @@ export interface EditorSecondaryModel {
   ariaLabel: string;
   visibleLabel?: string;
   layout?: 'actions';
+  selectionAnchor?: string;
   content: TemplateResult;
   launcherId?: string;
   dismissPolicy?: 'outside' | 'stay-open-on-canvas';
@@ -263,7 +265,24 @@ export class EditorSecondaryController {
     </div>`;
   }
 
+  /** Position only floating selection actions; never resize or move the plan. */
+  placeSelectionActions(): void {
+    const root = this.host.root();
+    const tray = root.querySelector<HTMLElement>('.editor-secondary-host');
+    const selector = !this._blocked ? this._currentModel?.selectionAnchor : undefined;
+    if (!tray) return;
+    const bar = selector ? tray.querySelector<HTMLElement>('.editor-quick,.decor-quick')?.closest('.editor-secondary') : null;
+    const stage = bar ? tray.closest('.stage') : null;
+    const anchor = stage && selector ? stage.querySelector(selector) : null;
+    const current = tray.hasAttribute('data-selection-above') ? 'top' : 'bottom';
+    const side = anchor && bar && stage
+      ? selectionTraySide(stage.getBoundingClientRect(), bar.getBoundingClientRect(), anchor.getBoundingClientRect(), current)
+      : 'bottom';
+    if (side !== current) tray.toggleAttribute('data-selection-above', side === 'top');
+  }
+
   afterRender(): void {
+    this.placeSelectionActions();
     const root = this.host.root();
     if (this._blocked) {
       if (this._openGroupId) this.closeGroup(false);
