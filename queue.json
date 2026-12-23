@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52363,
+  "revision": 52364,
   "nextTicket": 1205,
   "nextFence": 1205,
   "tasks": {
@@ -1723,7 +1723,19 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1798034364422,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "1d2dc1cef9c6b92b3e79ae44e2a23ca52c5b189d",
+      "changedFiles": [
+        "PROCESS.md",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/process/AUTHOR.md",
+        "process-next/lib/evidence.mjs",
+        "process-next/lib/release-data.mjs",
+        "process-next/lib/runner.mjs",
+        "process-next/remote.mjs",
+        "process-next/test/evidence.test.mjs"
+      ]
     },
     "1924": {
       "issue": 1924,
@@ -3416,12 +3428,17 @@
     "token": "1204:finish:c65798ab-25bc-4bf4-8412-fd33fa4190ac:finish:1:admit",
     "fence": 1204,
     "materialSha": "24309186e3bcd81ff2d4d651d7e7d2eb34bb5852",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "460ec3bb0337644f3a1c9073dacbe8d2de4eb860",
+    "phase": "testing",
     "admittedAt": 1798034370523,
-    "expiresAt": 1798034670523
+    "expiresAt": 1798034677198,
+    "patchId": "1d2dc1cef9c6b92b3e79ae44e2a23ca52c5b189d"
   },
   "events": {
+    "finish:c65798ab-25bc-4bf4-8412-fd33fa4190ac:finish:2:synchronized": {
+      "digest": "3e0377afaac8620c20950bf23ff41caf11df7a4646845eca507ae59b08019157",
+      "issue": 1923
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
