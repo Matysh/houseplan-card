@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52462,
+  "revision": 52463,
   "nextTicket": 1210,
   "nextFence": 1210,
   "tasks": {
@@ -2436,7 +2436,17 @@
         "docs/USER-GUIDE.ru.md",
         "docs/release-ledger/v2.1.3/1950.json",
         "src/houseplan-editor-runtime.ts"
-      ]
+      ],
+      "s6": {
+        "id": "20261223T150604701-ad7cc3ac",
+        "name": "Тесты для задачи #1950 (перед слиянием)",
+        "reportPath": "/home/sergey/hp-1914/.git/process-next/runs/20261223T150604701-ad7cc3ac/report.json",
+        "materialSha": "9131721c83ef577ac10ac4cacc469643effa99f0",
+        "status": "passed",
+        "finishedAt": "2026-12-23T15:06:51.954Z",
+        "execution": "wsl",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -3392,9 +3402,9 @@
     "fence": 1209,
     "materialSha": "9131721c83ef577ac10ac4cacc469643effa99f0",
     "expectedBase": "cb1a86e526292dfc8a55ad42b2d8cdad37e3ff12",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1798038346296,
-    "expiresAt": 1798038687364,
+    "expiresAt": 1798042013048,
     "patchId": "16813b714bea5070615c96d35b89e103a761c0da"
   },
   "events": {
@@ -3404,6 +3414,10 @@
     },
     "finish:731ac57a-d887-47bf-a832-a224c7e78e4d": {
       "digest": "8fe08535018e96b3ffe33c25c99122255da8c5a7ebb0858340d680644f69a588",
+      "issue": 1950
+    },
+    "finish:28115d8e-be90-4e3a-a223-f783deaf33e4:finish:3:s6-complete": {
+      "digest": "4e780b24fc2d067dfc495c8a029c3dc7efea154eaeb4a0b0c14ca95e3b9cec6e",
       "issue": 1950
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
