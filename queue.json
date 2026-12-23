@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51831,
+  "revision": 51832,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -3019,43 +3019,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "74a1f34a97cb4e307401db06ad9a96d1ef88966a"
-      }
-    },
-    "1579": {
-      "issue": 1579,
-      "branch": "codex/1579-cold-floor-switch",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "8efe705401730d83e9ffbfa4a6053fe2752ed90c",
-      "mergedSha": "d4ecd453eda7dfaf4e71d405e14c17a10fc8c8e5",
-      "mergedAt": 1795688498051,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1579:4:8260007ec19ace73682ab5408b6ba7103905903f:8efe705401730d83e9ffbfa4a6053fe2752ed90c",
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "classificationAt": "a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "d4ecd453eda7dfaf4e71d405e14c17a10fc8c8e5"
       }
     },
     "1581": {
