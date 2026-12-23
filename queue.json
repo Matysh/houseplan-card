@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52511,
+  "revision": 52512,
   "nextTicket": 1214,
   "nextFence": 1213,
   "tasks": {
@@ -2439,7 +2439,8 @@
       "patchId": "3ca31d460b1b424cd982ea907868dfa8b7faa9be",
       "changedFiles": [
         "docs/audits/1952-nightly-e2e.md"
-      ]
+      ],
+      "s6": null
     },
     "1953": {
       "issue": 1953,
@@ -3447,9 +3448,9 @@
     "fence": 1212,
     "materialSha": "b162e31060a13e6aef9ae06eeddd7d3aea97d190",
     "expectedBase": "401d2e12da31bcbaa6eace35efbf8d5a260e40fd",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1798043669374,
-    "expiresAt": 1798044006794,
+    "expiresAt": 1798047314080,
     "patchId": "3ca31d460b1b424cd982ea907868dfa8b7faa9be"
   },
   "events": {
@@ -3463,6 +3464,10 @@
     },
     "finish:59589d14-721e-49f1-8827-ebef5d27ac20:finish:1:synchronized": {
       "digest": "c4947a109a3c076ac6f02d12206883f99f238f1914133c78c140c8de073df5c0",
+      "issue": 1952
+    },
+    "finish:59589d14-721e-49f1-8827-ebef5d27ac20:finish:2:s6-complete": {
+      "digest": "bc915b19c3a612ae6a00c7a6cc0a185cd2b32a9890723dfa88319fc53c14596a",
       "issue": 1952
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
