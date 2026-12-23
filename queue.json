@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51909,
+  "revision": 51910,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
@@ -903,42 +903,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "39fb169dd97c34ecb4e56c885e67d54e7f5b94c0"
-      }
-    },
-    "1441": {
-      "issue": 1441,
-      "branch": "codex/1441-keyboard-focus-oracle",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "84c62b8a9aeca6d362a303fae292b37ac3b61cae",
-      "mergedSha": "9765111e4dc5d4ec24c8820cc4a307e1b4f73999",
-      "mergedAt": 1794690452889,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "classificationAt": "e43ea10f9ec782040db4cedc9b74dbb5b0063590",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "9765111e4dc5d4ec24c8820cc4a307e1b4f73999"
       }
     },
     "1442": {
