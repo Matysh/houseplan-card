@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Check zoom, pan and rotation with Home Assistant E2E tests in View, kiosk, 3D and in the middle of an edit with every editor tool, and that the whole plan is on the screen after opening, changing floors and turning the screen. [#1953](https://github.com/Matysh/houseplan-card/issues/1953)
+
 ## v2.2.0-beta.7 — 2026-12-23
 
 - Start new text labels at 30 cm on every floor. [#1950](https://github.com/Matysh/houseplan-card/issues/1950)

@@ -120,7 +120,8 @@ export function makeE2ESteps({ e2eRoot, selection = 'beta', version, targetRef =
     steps.push({ id, name: `HA E2E ${selection}: ${suite}${suite === 'actions' ? ` (${selection === 'beta' ? actionFiles.map(file => file.match(/([^/]+)\.spec/)[1]).join(', ') : 'остальное'})` : ''}`, cwd: 'e2e',
       command: reasons.length ? null : ['node', ...args, '--execute'], unavailable: reasons.length ? `E2E prerequisites: ${reasons.join('; ')}` : undefined,
       inputs: ['tests/**', 'scripts/**', 'seed/**', 'contract/**', 'fixtures/**', 'package.json', 'package-lock.json', 'playwright.config.mjs'],
-      requires: [], after: steps.length ? [steps.at(-1).id] : [], allowEmpty: selection === 'remainder', diagnostic: false, timeoutMs: 45 * 60_000 });
+      requires: [], after: steps.length ? [steps.at(-1).id] : [], allowEmpty: selection === 'remainder', diagnostic: false,
+      timeoutMs: (suite === 'actions' ? 75 : 45) * 60_000 });
   }
   return { steps, prerequisites: ['Prepared Ubuntu WSL: Node, E2E npm dependencies + pinned Chromium, Docker, tar/unzip; only private generated labs are used.', ...new Set(missing)],
     limitations: ['A SHA install uses upstream source build; candidate-root installs already prepared bytes. No external/user HA_URL is accepted.'] };
