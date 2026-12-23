@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52892,
+  "revision": 52893,
   "nextTicket": 1235,
   "nextFence": 1235,
   "tasks": {
@@ -2101,14 +2101,24 @@
       "track": "show",
       "layer": "product",
       "branch": "issue/1954-phone",
-      "materialSha": "2af2f3cbdbacaaec9aaacd63ddf09092bfb83c38",
+      "materialSha": "658241f51f334e6e6778980cd482406efb512d33",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1234,
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1798064675332,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "a8ce739b021b86f2dfb5015f9ca961de3602c160",
+      "changedFiles": [
+        "PROCESS.md",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/TOUCH-SUPPORT.md",
+        "process-next/catalog/selections.mjs",
+        "process-next/lib/e2e.mjs",
+        "process-next/test/e2e.test.mjs"
+      ]
     },
     "1955": {
       "issue": 1955,
@@ -3431,11 +3441,12 @@
     "worker": "github-coordinator",
     "token": "1234:github:51452861255:1:tick:2:admit",
     "fence": 1234,
-    "materialSha": "2af2f3cbdbacaaec9aaacd63ddf09092bfb83c38",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "658241f51f334e6e6778980cd482406efb512d33",
+    "expectedBase": "23fc6cf0add65eb4e4c6af8df58dd5ab6962fe88",
+    "phase": "testing",
     "admittedAt": 1798064768289,
-    "expiresAt": 1798065068289
+    "expiresAt": 1798065111217,
+    "patchId": "a8ce739b021b86f2dfb5015f9ca961de3602c160"
   },
   "events": {
     "github:51452861255:1:completions:message:7f5f0c4ca95603b766ccc5224208eafe4e2c5c44ca9600ed2da98ea72b5eae15": {
@@ -3444,6 +3455,10 @@
     },
     "github:51452861255:1:completions:message:c03ba7d91b2f3974b0fbe0d683f41d71b3705ed0f766e693891215ebad867c79": {
       "digest": "2744033218e51b63f68caf2239c339cdc91557b840af3e1f20806983dedfa7fe",
+      "issue": 1954
+    },
+    "finish:fefe4803-99ad-40c7-a40e-8d54cae1512a:finish:1:synchronized": {
+      "digest": "adf20cf51f3b7151fe0140783b9fad766850973180f3ed7dfc3597bc168760ce",
       "issue": 1954
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
