@@ -36,7 +36,8 @@ export async function prepareDecorMultiselect(page,scenario) {
     const picker=root.locator('[data-hp="properties-panel"] [data-property="stroke"] hp-color-opacity');
     await picker.locator('.trigger').click();
     await picker.locator('[data-field="colour-hex"]').fill('#CA24EF');
-    await picker.locator('.confirm').click();
+    await picker.locator('.palette-close').click();
+    await root.locator('[data-hp="properties-panel"] [data-action="properties-save"]').click();
     await page.waitForFunction(async()=>{
       const c=window.__goldenCard,config=(await c.hass.callWS({type:'houseplan/config/get'})).config;
       const decor=config.spaces.find(s=>s.id===c._space)?.decor;
