@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52473,
+  "revision": 52474,
   "nextTicket": 1211,
   "nextFence": 1211,
   "tasks": {
@@ -2439,7 +2439,17 @@
         "docs/CHANGELOG.ru.md",
         "docs/release-ledger/v2.1.3/1951.json",
         "src/houseplan-card.ts"
-      ]
+      ],
+      "s6": {
+        "id": "20261223T151305233-d4a16eb8",
+        "name": "Тесты для задачи #1951 (перед слиянием)",
+        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T151305233-d4a16eb8/report.json",
+        "materialSha": "85d37d5ccab2eb9f6c1aaeeff907b0a3651c9a79",
+        "status": "passed",
+        "finishedAt": "2026-12-23T15:15:25.091Z",
+        "execution": "wsl",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -3395,14 +3405,18 @@
     "fence": 1210,
     "materialSha": "85d37d5ccab2eb9f6c1aaeeff907b0a3651c9a79",
     "expectedBase": "9131721c83ef577ac10ac4cacc469643effa99f0",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1798038933755,
-    "expiresAt": 1798039240439,
+    "expiresAt": 1798042548436,
     "patchId": "9c212a3b0d90c6e79b62693bc1164fe6d401feae"
   },
   "events": {
     "finish:86d943a3-841e-410c-b33f-bf6a20a94279:finish:2:synchronized": {
       "digest": "671046d7df7a55757622269b87e92495ac6d876352ea31e269afa88196812628",
+      "issue": 1951
+    },
+    "finish:86d943a3-841e-410c-b33f-bf6a20a94279:finish:3:s6-complete": {
+      "digest": "1234b2b90a0c64518f4585aec334b6aef729f38667e611196efa0093c8838732",
       "issue": 1951
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
