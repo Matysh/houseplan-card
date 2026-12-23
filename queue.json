@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51957,
+  "revision": 51958,
   "nextTicket": 1183,
   "nextFence": 1183,
   "tasks": {
@@ -88,20 +88,17 @@
       "reviewRequest": "review:1347:5:da84b0c0f39810e685135e22611f1085e662fc98:2f8be3041a4b8cb8c34cede5d145e02c86deef5e",
       "completion": {
         "labels": true,
-        "milestone": false,
+        "milestone": "cycle-released",
         "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
+        "status": "complete",
+        "errors": {},
         "labelsFrom": "S7-code-review",
         "removedToRelease": false,
-        "classificationAt": "b43039b559556f21325ae0ad14b4317bb60b1054",
         "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
+        "commentDigest": "622ee26e51608024127d",
         "commentFacts": {
           "labels": true,
-          "milestone": false,
+          "milestone": "cycle-released",
           "target": null
         }
       },
