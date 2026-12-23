@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52392,
+  "revision": 52393,
   "nextTicket": 1206,
   "nextFence": 1206,
   "tasks": {
@@ -1822,7 +1822,10 @@
         "runStatus": "completed",
         "publicationPending": true,
         "expectedBase": "460ec3bb0337644f3a1c9073dacbe8d2de4eb860"
-      }
+      },
+      "automationError": "automation-error",
+      "automationSince": 1798035326874,
+      "automationDetail": "Independent accepted review required"
     },
     "1924": {
       "issue": 1924,
@@ -3632,6 +3635,10 @@
     },
     "finish:0313739d-eb9e-433c-ace0-f84989d0ae96:finish:7:review-complete": {
       "digest": "4b209afcaaf5f55ea9eb5c610860cbafb52475497f2dd0752a050f385dea997c",
+      "issue": 1923
+    },
+    "github:51353346090:1:tick:0:automation-pending": {
+      "digest": "7c14ed26f03cc69fc26d58ec5ad61b2f4193a80fff1a312e903966a3f64693e9",
       "issue": 1923
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
