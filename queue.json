@@ -1,46 +1,9 @@
 {
   "schema": 1,
-  "revision": 51803,
+  "revision": 51804,
   "nextTicket": 1182,
   "nextFence": 1182,
   "tasks": {
-    "934": {
-      "issue": 934,
-      "branch": "codex/ui-lab-r2-product",
-      "track": "ask",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "d261b33ab027344f85f5130b2cdc56d2dbecf629",
-      "mergedSha": "8598b2f4f310e1c562cb4b5ac2e8bf9e3f48f1fd",
-      "mergedAt": 1795995483148,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": true,
-      "reviewRequest": "review:934:1:04835de5ceca68c7af56926604d5abb905750366:d261b33ab027344f85f5130b2cdc56d2dbecf629",
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Release cycle has no explicit base and milestone"
-        },
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": true,
-        "classificationAt": "5d933d504e9926092797d51799351196a6ad5276",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "8598b2f4f310e1c562cb4b5ac2e8bf9e3f48f1fd"
-      }
-    },
     "1024": {
       "issue": 1024,
       "branch": "codex/opening-features-1024",
