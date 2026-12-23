@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52468,
+  "revision": 52469,
   "nextTicket": 1210,
   "nextFence": 1210,
   "tasks": {
@@ -401,39 +401,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "4d06090e03b0c7ff6afe36a70aa8f4d3247adfb8"
-      }
-    },
-    "1885": {
-      "issue": 1885,
-      "branch": "codex/1885-physical-contact-zoom",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "3ac22fd8c1587751110a8c33f23591afaf5a5092",
-      "mergedSha": "5a9c585abf2b91a4a0f867846b8f7995f9acf3b7",
-      "mergedAt": 1797782646920,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "5a9c585abf2b91a4a0f867846b8f7995f9acf3b7"
       }
     },
     "1886": {
@@ -2447,7 +2414,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "9131721c83ef577ac10ac4cacc469643effa99f0"
       }
     }
   },
@@ -3426,6 +3394,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:51364446523:1:1950": {
+      "digest": "5ac7381de7cf2728667b81c37e403f87677776563788ca6421e701f96e7ed6d8",
+      "issue": 1950,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1950,
+        "at": 1798038734839,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "9131721c83ef577ac10ac4cacc469643effa99f0"
       }
     }
   },
