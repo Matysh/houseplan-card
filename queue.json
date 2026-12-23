@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51991,
+  "revision": 51992,
   "nextTicket": 1184,
   "nextFence": 1184,
   "tasks": {
@@ -142,39 +142,6 @@
         "src/houseplan-editor-runtime.ts"
       ],
       "reason": "owner-stopped"
-    },
-    "1830": {
-      "issue": 1830,
-      "branch": "codex/1830-local-expanded-s6",
-      "track": "ask",
-      "layer": "infra",
-      "status": "S8-merged",
-      "expectedBase": "7a1da0a4b13cc004fdd8acdb4faf4c81495b076a",
-      "mergedSha": "6f8e6bbb6f4bdc0c7a30a25416260485b0663395",
-      "mergedAt": 1797758283862,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1830:4:d359e9f88dd313450096874a6f20c0a873ed1029:7a1da0a4b13cc004fdd8acdb4faf4c81495b076a",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "not-required"
-      }
     },
     "1838": {
       "issue": 1838,
@@ -2434,7 +2401,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "38e13185ac79cc597267ca88118e0b7fb039f337"
       }
     }
   },
@@ -3413,6 +3381,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:51314075455:1:1931": {
+      "digest": "c0c0eccd398165de0631ff28434b487a00c68eee5032dec50f4fb37d2f11c800",
+      "issue": 1931,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1931,
+        "at": 1798023450525,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "38e13185ac79cc597267ca88118e0b7fb039f337"
       }
     }
   },
