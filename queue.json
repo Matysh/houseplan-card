@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52341,
+  "revision": 52342,
   "nextTicket": 1202,
   "nextFence": 1202,
   "tasks": {
@@ -295,40 +295,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "67fb80f799293e54c7e3ff30f47e1bc516f9c477"
-      }
-    },
-    "1873": {
-      "issue": 1873,
-      "branch": "codex/1873-coordinate-optics-fixtures",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "16e2018acb43cbd37530612be5321a74fa705cce",
-      "mergedSha": "eae589f720d30833bd085b6c163a11bb9c7cf030",
-      "mergedAt": 1797778401513,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1873:2:c2280abdbede5c2e2af2c6a78cd283b3754db3a5:16e2018acb43cbd37530612be5321a74fa705cce",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "eae589f720d30833bd085b6c163a11bb9c7cf030"
       }
     },
     "1875": {
@@ -2441,7 +2407,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "da1579adf4352057d75786b92290740a135127d5"
       }
     }
   },
@@ -3420,6 +3387,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:51346208235:1:1945": {
+      "digest": "ca4a505fe2b358d83d13fad7c5f75b3d6a70d699751a55198214e9e502fab1e0",
+      "issue": 1945,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1945,
+        "at": 1798033499047,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "da1579adf4352057d75786b92290740a135127d5"
       }
     }
   },
