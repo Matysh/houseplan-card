@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52425,
+  "revision": 52426,
   "nextTicket": 1208,
   "nextFence": 1208,
   "tasks": {
@@ -2420,7 +2420,7 @@
       "ownerDecision": null,
       "ticket": 1207,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798036799416,
       "reviewEntry": 2,
       "patchId": "e9bc8b8f618f90ec4f3dcf31047058454ddd1e07",
@@ -2436,20 +2436,16 @@
         "test/space-delete-dialog.test.mjs"
       ],
       "s6": {
-        "id": "20261223T142537828-21f5795e",
+        "id": "20261223T144018527-8a553638",
         "name": "Тесты для задачи #1949 (перед ревью)",
-        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T142537828-21f5795e/report.json",
-        "materialSha": "f14c4e626c39a3d1b28dd7f0d6efe930e1d327de",
+        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T144018527-8a553638/report.json",
+        "materialSha": "3309c886a91a2498c4bb13a5ca0e985effbc7aef",
         "status": "passed",
-        "finishedAt": "2026-12-23T14:28:28.590Z",
+        "finishedAt": "2026-12-23T14:42:31.774Z",
         "execution": "wsl",
         "failures": []
       },
       "reviewRound": 1,
-      "reviewCorrection": {
-        "requestId": "review:1949:1:a4151bd75e180a5636615335b8810ffbd3e3c96e:ae9225f74b43ebd8f4344b4552d8d347039ed9be",
-        "at": 1798036544314
-      },
       "notice": {
         "key": "1:review-findings",
         "reason": "review-findings",
@@ -3421,9 +3417,9 @@
     "fence": 1207,
     "materialSha": "3309c886a91a2498c4bb13a5ca0e985effbc7aef",
     "expectedBase": "ae9225f74b43ebd8f4344b4552d8d347039ed9be",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798036803476,
-    "expiresAt": 1798037209803,
+    "expiresAt": 1798040552898,
     "patchId": "e9bc8b8f618f90ec4f3dcf31047058454ddd1e07"
   },
   "events": {
@@ -3653,6 +3649,35 @@
           "execution": "wsl",
           "failures": []
         }
+      }
+    },
+    "finish:5a6f3a9d-14b4-406c-9a09-41c588ea1386:finish:3:s6-complete": {
+      "digest": "90b5dda7b1a692489ada8a5dc767d6758d1c78e1c8153f0ec27d603a6e7c1675",
+      "issue": 1949,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1949,
+        "at": 1798036952898,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "3309c886a91a2498c4bb13a5ca0e985effbc7aef",
+        "phase": "review",
+        "evidence": {
+          "id": "20261223T144018527-8a553638",
+          "name": "Тесты для задачи #1949 (перед ревью)",
+          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261223T144018527-8a553638/report.json",
+          "materialSha": "3309c886a91a2498c4bb13a5ca0e985effbc7aef",
+          "status": "passed",
+          "finishedAt": "2026-12-23T14:42:31.774Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": true,
+        "reviewChanges": "Проверяем только камеру View: холодное открытие и поворот киоска, выход на соседний этаж после удаления. Отложенный запрос теперь повторно проходит проверку готовности геометрии, а после удаления выбор этажа и восстановление камеры попадают в атомарный `afterAdopt`. Ручная камера и сохранённый масштаб остаются отдельными случаями, проверены, в том числе с 180%.\n\nОба новых браузерных свидетеля были красными без соответствующего исправления и стали зелёными. Все три проверки вписывания подтвердились на настоящем HA 2026.12.0; длинный E2E удаления дополнительно выявляет уже имевшийся на beta.6 побитово одинаковый diff последних разрядов после Undo. Этот путь, данные и эталоны не менялись.\n\n### Исправления по предыдущему ревью\n\n- Двойной якорь `kiosk-carousel-arrival-restores-old-zoom` → добавлен следующий вызов `ensureModelViews` в контекст якоря. Мутант по-прежнему меняет только исходное восстановление камеры карусели в `_slideTo`. Проверка якорей воспроизвела два совпадения до правки, после правки якорь однозначен.\n- Уточнён модульный свидетель удаления: камера активного этажа восстанавливается после выбора соседа и ещё до завершения adoption, а удаление другого этажа оставляет текущую камеру. 16 модульных кейсов прошли.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
