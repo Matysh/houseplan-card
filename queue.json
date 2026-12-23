@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 51424,
-  "nextTicket": 1175,
+  "revision": 51425,
+  "nextTicket": 1176,
   "nextFence": 1175,
   "tasks": {
     "934": {
@@ -8630,11 +8630,11 @@
       "materialSha": "5d933d504e9926092797d51799351196a6ad5276",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1174,
-      "queued": false,
+      "ticket": 1175,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1798007057728,
-      "reviewEntry": 2,
+      "readyAt": 1798007120365,
+      "reviewEntry": 3,
       "patchId": "66cb5a5ce178c7b75e366b1efd11f3c91f3f60f1",
       "changedFiles": [
         "PROCESS.md",
@@ -8653,8 +8653,7 @@
         "entry": 2,
         "detail": "Открытие сохранённого плана в View: failed; Браузер: editor gestures: failed",
         "eventId": "finish:693f7387-9e81-4fdd-8beb-75ca9112a3f0:finish:3:return:return:1921"
-      },
-      "reason": "checks-failed"
+      }
     }
   },
   "ownerDecisions": {},
@@ -9602,7 +9601,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1921
+  ],
   "active": null,
   "events": {
     "finish:1f289df7-d4c8-4b8e-ab66-265b400a0f5d:finish:2:synchronized": {
@@ -9750,6 +9751,19 @@
           "detail": "Открытие сохранённого плана в View: failed; Браузер: editor gestures: failed",
           "eventId": "finish:693f7387-9e81-4fdd-8beb-75ca9112a3f0:finish:3:return:return:1921"
         }
+      }
+    },
+    "finish:f1bc0bdc-eb29-4aca-9f03-bf98018719b7": {
+      "digest": "9c01c8a59e109763060984e0f1dcd8c7e03bf1166c8cf8d84664d271d4827ed8",
+      "issue": 1921,
+      "message": {
+        "kind": "queued",
+        "issue": 1921,
+        "at": 1798007120365,
+        "entry": 3,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "5d933d504e9926092797d51799351196a6ad5276"
       }
     }
   },
