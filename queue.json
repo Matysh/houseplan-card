@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52598,
+  "revision": 52599,
   "nextTicket": 1218,
   "nextFence": 1217,
   "tasks": {
@@ -2489,7 +2489,7 @@
       "ownerDecision": null,
       "ticket": 1216,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798048569389,
       "reviewEntry": 3,
       "notice": {
@@ -2516,7 +2516,17 @@
         "package.json",
         "src/houseplan-card.ts",
         "src/houseplan-editor-runtime.ts"
-      ]
+      ],
+      "s6": {
+        "id": "20261223T175636518-8181e12e",
+        "name": "Тесты для задачи #1958 (перед ревью)",
+        "reportPath": "/home/sergey/hp-1914/.git/process-next/runs/20261223T175636518-8181e12e/report.json",
+        "materialSha": "b4a8fc5f2c4c409f24ff48b8c614f5b1a6545717",
+        "status": "passed",
+        "finishedAt": "2026-12-23T18:06:45.849Z",
+        "execution": "wsl",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -3474,9 +3484,9 @@
     "fence": 1216,
     "materialSha": "b4a8fc5f2c4c409f24ff48b8c614f5b1a6545717",
     "expectedBase": "b162e31060a13e6aef9ae06eeddd7d3aea97d190",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798048574262,
-    "expiresAt": 1798049460698,
+    "expiresAt": 1798052807265,
     "patchId": "3f799147bce4926fb807ac15bd61b58883d28913"
   },
   "events": {
@@ -4012,6 +4022,35 @@
           "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51396601674",
           "execution": "github"
         }
+      }
+    },
+    "finish:21a17bcd-f0d3-428d-9001-973d165e6e92:finish:3:s6-complete": {
+      "digest": "6f802ead9b1513a1473987899624e26e27dd2c615d672ccbb8b515c1afb85362",
+      "issue": 1958,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1958,
+        "at": 1798049207265,
+        "entry": 3,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "b4a8fc5f2c4c409f24ff48b8c614f5b1a6545717",
+        "phase": "review",
+        "evidence": {
+          "id": "20261223T175636518-8181e12e",
+          "name": "Тесты для задачи #1958 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1914/.git/process-next/runs/20261223T175636518-8181e12e/report.json",
+          "materialSha": "b4a8fc5f2c4c409f24ff48b8c614f5b1a6545717",
+          "status": "passed",
+          "finishedAt": "2026-12-23T18:06:45.849Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "После слияния #1953 автоматика возврата помещала её запись внутрь опубликованного раздела `beta.7`. В ветке возврата объединена актуальная история `dev`. В обоих changelog запись #1953 относится к разделу «Не выпущено», а полный раздел `v2.2.0-beta.7` взят из опубликованного тега. Перед передачей сверяются оба опубликованных блока, место записи #1953 и наличие истории тега и `dev` в предках кандидата. Штатный `finish` выполняет проверки и ревью возврата.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
