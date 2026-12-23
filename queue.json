@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52765,
+  "revision": 52766,
   "nextTicket": 1227,
   "nextFence": 1227,
   "tasks": {
@@ -3395,20 +3395,6 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
-    },
-    "code:1957:review:1957:1:86e7e30bc6ce41e1392a87aad99b95679292534f:8ed93f9fff5eb2018f1e6d65b38a5c56598df48b": {
-      "issue": 1957,
-      "kind": "code",
-      "requestId": "review:1957:1:86e7e30bc6ce41e1392a87aad99b95679292534f:8ed93f9fff5eb2018f1e6d65b38a5c56598df48b",
-      "materialSha": "c6f743bb60ad321de77562f4d2cb3e9242646b20",
-      "expectedBase": "8ed93f9fff5eb2018f1e6d65b38a5c56598df48b",
-      "patchId": "86e7e30bc6ce41e1392a87aad99b95679292534f",
-      "status": "pending",
-      "presentation": {
-        "round": 1,
-        "occurredAt": "2026-12-23T20:02:53.702Z"
-      },
-      "runId": 51425957136
     }
   },
   "waiting": [],
