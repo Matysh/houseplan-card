@@ -1,0 +1,3437 @@
+{
+  "schema": 1,
+  "frames": {
+    "actions/decor/backdrop-change.png": {
+      "sha256": "b85d203609ebb757c00451608d41ae298d8410830c5a65776fd2c7632f89fe28",
+      "test": "backdrop · change",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/backdrop-create.png": {
+      "sha256": "f9679c26f3174538d7f5579dfaa5773008d248ea660d66a60c077dfd76ae66fd",
+      "test": "backdrop · create",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/backdrop-delete.png": {
+      "sha256": "3ca70abdca967ddb976e1ea87ca884e4b05ecb4cc63baf881e2a6e7d832d866e",
+      "test": "backdrop · delete",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/backdrop-undo-and-redo.png": {
+      "sha256": "76ff7bcd7a261e6880fc11bb0b6384af4c5e2083db5b0a7c7a954b89064abb13",
+      "test": "backdrop · undo and redo",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/furniture-change.png": {
+      "sha256": "abcbf91d2d647b25d0ac609c30d76c90bb2174150b6023ef5857c2c47352b3e7",
+      "test": "furniture · change",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/furniture-delete.png": {
+      "sha256": "bc2333bab8bb1902d2ea49c53039a8cd70e7627943756e19915f20c29ce81db3",
+      "test": "furniture · delete",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/furniture-move.png": {
+      "sha256": "f62c4bf152ed94d84782cde1a130e6b1c2ab18f7f0eea62d905ad8e7d612a971",
+      "test": "furniture · move",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/furniture-undo-and-redo.png": {
+      "sha256": "f62c4bf152ed94d84782cde1a130e6b1c2ab18f7f0eea62d905ad8e7d612a971",
+      "test": "furniture · undo and redo",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/image-change.png": {
+      "sha256": "71ff39f24e6e320242666759a5f3f707b3e66465e5d393b75aea4d08fd2eb9cf",
+      "test": "image · change",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/image-delete.png": {
+      "sha256": "dcfe74cee6255d41f9ab4feb11bbd0ee03155141c36ccb0d8e52151f307efd5f",
+      "test": "image · delete",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/image-move.png": {
+      "sha256": "37cd19f34a1bdcee687a20c5b22ed33ca4eec5751968e5e93c907132791d0b4a",
+      "test": "image · move",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/image-undo-and-redo.png": {
+      "sha256": "37cd19f34a1bdcee687a20c5b22ed33ca4eec5751968e5e93c907132791d0b4a",
+      "test": "image · undo and redo",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/line-change.png": {
+      "sha256": "3df9e53abbd8d9ad1200f45b1ab4c2e7599354c137c24a20ea3d3e6f427c6306",
+      "test": "line · change",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/line-delete.png": {
+      "sha256": "2703952577918d906c5bfbe408c01272c239d46cc671187a6e1bf73804bd6da0",
+      "test": "line · delete",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/line-move.png": {
+      "sha256": "a5a5145f438a3b05e0471b08576bd1c0a63b10bc020bfbfb6b064c56999fd810",
+      "test": "line · move",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/line-undo-and-redo.png": {
+      "sha256": "a5a5145f438a3b05e0471b08576bd1c0a63b10bc020bfbfb6b064c56999fd810",
+      "test": "line · undo and redo",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/model-change.png": {
+      "sha256": "30bcedc1fb632198a62983dd42345ca609be68b5bc14042954637193e37d4b46",
+      "test": "model · change",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/model-create.png": {
+      "sha256": "cd8cf6501acd5cf0e110f159abfb98351c797f4dcf4298dc2c493c5e12521c61",
+      "test": "model · create",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/model-delete.png": {
+      "sha256": "41b52dc74e75961538d511ca17d1c1d3e42fb5db92738e01fd26f0ffc551be68",
+      "test": "model · delete",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/model-move.png": {
+      "sha256": "984ac0577d066a40ce08c3d0223f41f0adc8cc639409adedd7a90e037899a315",
+      "test": "model · move",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/model-undo-and-redo.png": {
+      "sha256": "984ac0577d066a40ce08c3d0223f41f0adc8cc639409adedd7a90e037899a315",
+      "test": "model · undo and redo",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/shape-change.png": {
+      "sha256": "2e72a6e842f29729d6a52aba1e02c4ebc0a5213b6c2064f2434c652ec677cfe0",
+      "test": "shape · change",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/shape-delete.png": {
+      "sha256": "e694fb5c325e70ad89a2d8b02ce9fb279dd9eaf588e000f717e00b28f3bca8b0",
+      "test": "shape · delete",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/shape-move.png": {
+      "sha256": "0895b3f271c0e9353dab2d11977d81fca6086ebc18530465ea6b0bf192c0643e",
+      "test": "shape · move",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/shape-undo-and-redo.png": {
+      "sha256": "0895b3f271c0e9353dab2d11977d81fca6086ebc18530465ea6b0bf192c0643e",
+      "test": "shape · undo and redo",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/text-change.png": {
+      "sha256": "a00e01cba226c480445fdec455965c674efd3588366853e3d577469f3275689a",
+      "test": "text · change",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/text-delete.png": {
+      "sha256": "5e83ade1c5972a4aa5fb4a07bc3192e689b3d38261194e639f8773464b5e35df",
+      "test": "text · delete",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/text-move.png": {
+      "sha256": "d9144607923f078ec1f9ee7df7f431c27d89f71f31af287f55d63de085cf32d9",
+      "test": "text · move",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/decor/text-undo-and-redo.png": {
+      "sha256": "d9144607923f078ec1f9ee7df7f431c27d89f71f31af287f55d63de085cf32d9",
+      "test": "text · undo and redo",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/devices/strip-change.png": {
+      "sha256": "0fc11d893c7bfd58bb9d55734cd5124b32f1e2d1fe7c323846695f41ec5433c4",
+      "test": "strip · change",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/devices/strip-create.png": {
+      "sha256": "3492779b65e570d0ec2eefcffe9d611a187aeb7a323aa378cb7405c6248c48d8",
+      "test": "strip · create",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/devices/strip-delete.png": {
+      "sha256": "a5f5d7276869b3400e4ba083971eec51a483191178080154c4401d3455538993",
+      "test": "strip · delete",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/devices/strip-move.png": {
+      "sha256": "36f9eedb7f00e531397bd02038189c6a1772f11cdc54f0a7236bd212c0347d86",
+      "test": "strip · move",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/devices/strip-undo-and-redo.png": {
+      "sha256": "36f9eedb7f00e531397bd02038189c6a1772f11cdc54f0a7236bd212c0347d86",
+      "test": "strip · undo and redo",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/door-change.png": {
+      "sha256": "dd6bc94259a5eea1fcf1ce02c2b36a31a72b87ded0a7a84acbb93ec8d300c07e",
+      "test": "door · change",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/door-create.png": {
+      "sha256": "83e456304b1191bd0a1b7a2e50b7ae03a01a902445ee9b68867fafd9d0c4f2f1",
+      "test": "door · create",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/door-delete.png": {
+      "sha256": "d1c6a936667d6a53dab0016953087987e9c04c903c0fe17fe83dc09e6f3b3c3d",
+      "test": "door · delete",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/door-move.png": {
+      "sha256": "e0464bff8e3dc2be45928dcb4c1bdc3f4289db508b2efb3b45c9d33eca76e3e4",
+      "test": "door · move",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/door-undo-and-redo.png": {
+      "sha256": "e0464bff8e3dc2be45928dcb4c1bdc3f4289db508b2efb3b45c9d33eca76e3e4",
+      "test": "door · undo and redo",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/gate-change.png": {
+      "sha256": "3a48230cf2bc86ea1c9afefb1bc9a13d640a3a42d8340c47c8589b61cd1eddf1",
+      "test": "gate · change",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/gate-create.png": {
+      "sha256": "398e00792da36fbc68469d31de166d78fb6cea12e71c5f579b10280293642ba7",
+      "test": "gate · create",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/gate-delete.png": {
+      "sha256": "a901d60cf1b61f034133fe2286316a0391d2042ee35bb6c5dfa98b71a1d876b1",
+      "test": "gate · delete",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/gate-move.png": {
+      "sha256": "ae1ca4cc658f849bbb8cb56403ef58fdca7745577b14c856e50f18f631d3d5c2",
+      "test": "gate · move",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/gate-undo-and-redo.png": {
+      "sha256": "ae1ca4cc658f849bbb8cb56403ef58fdca7745577b14c856e50f18f631d3d5c2",
+      "test": "gate · undo and redo",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/passage-change.png": {
+      "sha256": "2c9c27a32faa2963049e5bd3ef4452eed47472252b8ed8a5f81e168a96a110d6",
+      "test": "passage · change",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/passage-create.png": {
+      "sha256": "c1bd110d82599b37a7be65ee725eb07e6145dad273d6273e05c12baa09c57d1d",
+      "test": "passage · create",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/passage-delete.png": {
+      "sha256": "f3ba57d2962318988e47d07f7ca80838ef343ba579e7c8c737de907d69653d01",
+      "test": "passage · delete",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/passage-move.png": {
+      "sha256": "9a8c6707299e2e37879bbcc2aa3ed72ff88b3922b17c0f71de141ee4f9b540d3",
+      "test": "passage · move",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/passage-undo-and-redo.png": {
+      "sha256": "9a8c6707299e2e37879bbcc2aa3ed72ff88b3922b17c0f71de141ee4f9b540d3",
+      "test": "passage · undo and redo",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/skylight-change.png": {
+      "sha256": "33a7a169e3cc80eb756decd59272a2bcc8160c9e03e70bb2aba89edbdac8d809",
+      "test": "skylight · change",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/skylight-create.png": {
+      "sha256": "84aa1c266388f481ab1f9b646e4d3d8fec5a83b58f1858b93c64e2bba300e866",
+      "test": "skylight · create",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/skylight-delete.png": {
+      "sha256": "d63ac9a697d30f5535222756268f9f027005f632e287f23673055f2575d1ec3f",
+      "test": "skylight · delete",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/skylight-move.png": {
+      "sha256": "8781797a5b157be948cda5367b43aa7586ffec007934b2012202f98d8b3992be",
+      "test": "skylight · move",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/skylight-undo-and-redo.png": {
+      "sha256": "8781797a5b157be948cda5367b43aa7586ffec007934b2012202f98d8b3992be",
+      "test": "skylight · undo and redo",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/window-change.png": {
+      "sha256": "86c0967ff2f71d095ecf47ede6dd1ec45abe502177f380a3f82adc2c988ca3bb",
+      "test": "window · change",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/window-create.png": {
+      "sha256": "49e086ef9619ed22400d2725b7132bc4472179f713984159ea41188b5b31bd85",
+      "test": "window · create",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/window-delete.png": {
+      "sha256": "5e6dd264373c90e4b7b90d9bcf67e98067d573220324183f7b98a44cc08c60e4",
+      "test": "window · delete",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/window-move.png": {
+      "sha256": "f24bea2b13fc56a3160a6ccb57dc779c0e71be6ba9d29869b3f1f083e9fafcac",
+      "test": "window · move",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/openings/window-undo-and-redo.png": {
+      "sha256": "f24bea2b13fc56a3160a6ccb57dc779c0e71be6ba9d29869b3f1f083e9fafcac",
+      "test": "window · undo and redo",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/stairs/spiral-change.png": {
+      "sha256": "7ebf686a02f17f85daeb3c15c6d2b425f6bcc1d489f0f582f590d3c380009b4b",
+      "test": "spiral · change",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/stairs/spiral-delete.png": {
+      "sha256": "63e2c97ada6d5e1e16975ed52135d13cecff913469a4f3c6b8667cf2b16e40f5",
+      "test": "spiral · delete",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/stairs/spiral-move.png": {
+      "sha256": "ed4b5cce51f2a2cb892151eaecf621e21f40ec4867bc649673fbdad10bf012a7",
+      "test": "spiral · move",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/stairs/spiral-undo-and-redo.png": {
+      "sha256": "ed4b5cce51f2a2cb892151eaecf621e21f40ec4867bc649673fbdad10bf012a7",
+      "test": "spiral · undo and redo",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/stairs/stairs-change.png": {
+      "sha256": "5dec45769b2e6af73f122051cb3b0e722d09d8e21ce4d6993f6549560d3c7bf8",
+      "test": "stairs · change",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/stairs/stairs-delete.png": {
+      "sha256": "2a5f216c306b767ace50e97d0108cffaa250888d24886016070fc5cdc0dd1fcd",
+      "test": "stairs · delete",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/stairs/stairs-move.png": {
+      "sha256": "b8158284786f446fd3f7a8971817b82cc6f0d10ac103d6b77fbe326e940bd508",
+      "test": "stairs · move",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/stairs/stairs-undo-and-redo.png": {
+      "sha256": "b8158284786f446fd3f7a8971817b82cc6f0d10ac103d6b77fbe326e940bd508",
+      "test": "stairs · undo and redo",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/walls/column-change.png": {
+      "sha256": "532ac9b55a958bf39f5f95f77ff839903ed414425d08892e7ad774e9f81cb792",
+      "test": "column · change",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/walls/column-create.png": {
+      "sha256": "454c6b62a2662225448928b804ba0be51c8f70eae5942a80d95611ac1c4c565b",
+      "test": "column · create",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/walls/column-delete.png": {
+      "sha256": "e55f1990615378ca6bf8fc00e5165288f70f5ef174310dd2b86b5c2b161cff7b",
+      "test": "column · delete",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/walls/column-move.png": {
+      "sha256": "50190f192ca669fdeb4cfa9cfe85979bc0f956cc1a0835bcf98425791573be0b",
+      "test": "column · move",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/walls/column-undo-and-redo.png": {
+      "sha256": "58ccabb4f1720cd135e96fdfd29d045cbdc1a12d43a23ebef57e3c3653503e97",
+      "test": "column · undo and redo",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/walls/node-delete.png": {
+      "sha256": "130cb594484d4a38c53b754a439c452b8542cdc59648fa9ea4f88e921b63334b",
+      "test": "node · delete",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/walls/partition-change.png": {
+      "sha256": "601768f1a648a9b4d7c040ec79921eb0f9eb98dbf0d79cc226c47a4371f728e0",
+      "test": "partition · change",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/walls/partition-create.png": {
+      "sha256": "61bee11cbb32154d4e04f983f527ef2783f51c31480b98486ffc7006c59dede7",
+      "test": "partition · create",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/walls/partition-delete.png": {
+      "sha256": "26a0fba425580f4fdb68055bfefdccc182f29cebed04c81994cd0f5ea3721724",
+      "test": "partition · delete",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/walls/partition-move.png": {
+      "sha256": "d5fb80d5a831e5dec7da2bb4bcb64f1c00742b450ce3866a5bfab1bc7e57deaa",
+      "test": "partition · move",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/walls/partition-undo-and-redo.png": {
+      "sha256": "6310013f981f15840661298d5c9582f7b895dddedb8f34b321e6701929c0a4ec",
+      "test": "partition · undo and redo",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/walls/room-delete-with-walls.png": {
+      "sha256": "a613d7943c498bf39fb1547855d77b33e51cf0e1365c40801e0d078e0510007d",
+      "test": "room · delete with walls",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/walls/room-merge.png": {
+      "sha256": "0fbf49487b600731913b041d57288be59f0542913116d89e29c6c88ecfd0615e",
+      "test": "room · merge",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/walls/room-undo-and-redo.png": {
+      "sha256": "1c1d6690c95efa6be471069a0d7233ebc66ffb36417d4c9ea4b4fa8710f8475b",
+      "test": "room · undo and redo",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/walls/wall-change.png": {
+      "sha256": "13d62439ba25e53fe271f4c441cce8ca2a722d2c7474c69ad90b690197bb74b1",
+      "test": "wall · change",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "actions/walls/wall-undo-and-redo.png": {
+      "sha256": "13d62439ba25e53fe271f4c441cce8ca2a722d2c7474c69ad90b690197bb74b1",
+      "test": "wall · undo and redo",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1922",
+      "acceptedAt": "2026-12-23T13:25:39.702Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/00-vacuum-trail/vacuum-stored-trail.png": {
+      "sha256": "b13add20c07fd14b3638d35b366f92926484c0455a70c19867bd0823f28934d8",
+      "test": "the stored trail is drawn, a live run moves the robot and draws a trail the server keeps",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/beta185/185-attach-diagonal.png": {
+      "sha256": "1dc67647d237bd0d41fb49c2fb134b1c07125b176766e1d2e9556e813e0bce86",
+      "test": "dangling endpoint attach keeps exact graph identity through ACK, Undo Redo and reload",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/beta185/185-attach-room-wall.png": {
+      "sha256": "97a68baba33557a4ba9cc5df4e8c4d7b6e17eda2b5204bdd9e48e652ffb88b87",
+      "test": "dangling endpoint attach keeps exact graph identity through ACK, Undo Redo and reload",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/beta185/185-attach-vertical.png": {
+      "sha256": "0552dd5baa1799e2ba04b7336d6d588fa9230f72ac3d8e40643cda567cb6308b",
+      "test": "dangling endpoint attach keeps exact graph identity through ACK, Undo Redo and reload",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/compact-header-polish/editor-column-and-menu.png": {
+      "sha256": "3a2539f1d733b80d58bf8571a2faba5d5c14cf79d53fbdf270cbc0fad7c0bb29",
+      "test": "#1371 real HA keeps two ordinary rows and a bounded disclosure with stacked editor controls",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/compact-header-polish/pan-after-double-click.png": {
+      "sha256": "cdf7919792b4b36d966d7e9241da09aa0a35ca90a7922c5d050da626f633885e",
+      "test": "#1371 native scene pan survives double click in real HA",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/compact-header-polish/sidebar-native-closed.png": {
+      "sha256": "7591d9890a6e2d0beb77c50f2d032ebf1b8e9d995b45c1e9442d62eb7b131638",
+      "test": "#1371 native HA sidebar icon follows scrim and Escape without a second toggle state",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/device-height-132/selected-copy-of-raised-led.png": {
+      "sha256": "da6f6addc02155fe82a3175ba8908be22dcd82f4aef4ca206f75657bc66b7bf4",
+      "test": "#132 copying a raised LED strip preserves its independent form and undoes both saved records",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Объекты после перетаскивания и копирования стоят в другом месте: тот же жест теста теперь даёт другое число сантиметров, потому что клетка стала фиксированной.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/device-settings-scroll/device-scroll-1000.png": {
+      "sha256": "ee8efced0027d753a53b0b4a2969da3848c70c4a0b46f7473299e3daaa08bba8",
+      "test": "device settings keep navigation and draft while native pane scroll and dropdowns remain usable",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/device-settings-scroll/device-scroll-1280.png": {
+      "sha256": "8c2b8dffe1e6b39995076587d9dbdc3e6776502e368b864b39991ed0a315ecf1",
+      "test": "device settings keep navigation and draft while native pane scroll and dropdowns remain usable",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/device-settings-scroll/device-scroll-390.png": {
+      "sha256": "f3ea02e36b3c8026fc40dda339f35f5d751cd8fa93b0b524be3594e37a56af12",
+      "test": "device settings keep navigation and draft while native pane scroll and dropdowns remain usable",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/device-tooltip/lifecycle-cleared.png": {
+      "sha256": "571f97d02730bd1774a97ace7b2b3214b6c67704ec66fce0f77ed57b99809fd0",
+      "test": "device tooltip cancels pending and visible visits across mode, space, page hiding and remount",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/device-tooltip/live-ha-tooltip-masonry.png": {
+      "sha256": "189202d68bc6b56b06730af869a0a58324aadaf3a48b83b91e384fc650fbe0d1",
+      "test": "device tooltip holds its anchor through real HA updates in masonry",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/device-tooltip/ordinary-click-masonry.png": {
+      "sha256": "923d6ec8f8be007775145dcf71fe2a0d1823e988fcfa87b744e8ba3c734346dd",
+      "test": "device tooltip holds its anchor through real HA updates in masonry",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/device-tooltip/ordinary-click-panel.png": {
+      "sha256": "04c5ef9a6e088d374d5ab4eccf4040e0b48f4dea790bcc325234d47e187b6f2a",
+      "test": "device tooltip holds its anchor through real HA updates in panel",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/device-tooltip/tooltip-at-edge.png": {
+      "sha256": "f63d2e2dee8e1bc0afd38b1c4ec17ba8664f5201d324d75b22c5a8d066e74395",
+      "test": "device tooltip dwell and motion retire neighbouring visits, resize and reduced motion",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-decor/backdrop-after-reload.png": {
+      "sha256": "41d4cf862fdc431a8ff075a5a67f521002c50d44d8bd33d05359a21ccb791228",
+      "test": "the backdrop image of a space is moved in its own tool",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Объекты после перетаскивания и копирования стоят в другом месте: тот же жест теста теперь даёт другое число сантиметров, потому что клетка стала фиксированной.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-decor/backdrop-before.png": {
+      "sha256": "3155efe9047e53386491a9838bfa36085e6a9dce3440110926a76ae98614811c",
+      "test": "the backdrop image of a space is moved in its own tool",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Редактор оформления с подложкой: над подсказкой появилась кнопка Set distance, план чуть меньше (128 % вместо 130 %).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-decor/backdrop-moved.png": {
+      "sha256": "3151f6e0e33bff64a1a13c40a96b7f6829d7d890ecd880924e42a48d22558634",
+      "test": "the backdrop image of a space is moved in its own tool",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Редактор оформления с подложкой: над подсказкой появилась кнопка Set distance, план чуть меньше (128 % вместо 130 %).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-decor/furniture-after-reload.png": {
+      "sha256": "7e2b4a48e2889e144aba98c237fb15d68082a187264ce50f8bbecbb05080d825",
+      "test": "a sofa from the furniture palette is placed and kept",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Объекты после перетаскивания и копирования стоят в другом месте: тот же жест теста теперь даёт другое число сантиметров, потому что клетка стала фиксированной.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-decor/furniture-placed.png": {
+      "sha256": "8c99a0d9a58f95e085abfb7cbb2d8600d409540d56c25690c22958d18ce7fee8",
+      "test": "a sofa from the furniture palette is placed and kept",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Редактор оформления с подложкой: над подсказкой появилась кнопка Set distance, план чуть меньше (128 % вместо 130 %).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-decor/image-after-reload.png": {
+      "sha256": "2b941466f892eacdc6798df139f365b556a3c8afeb2b65129fff58b66dabf7b3",
+      "test": "an uploaded image is placed on the plan and served back after a reload",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Объекты после перетаскивания и копирования стоят в другом месте: тот же жест теста теперь даёт другое число сантиметров, потому что клетка стала фиксированной.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-decor/image-placed.png": {
+      "sha256": "2c83de727dd7fc79a8436bf274142fb097396b5c4077aa6e6bb71c14b8978a78",
+      "test": "an uploaded image is placed on the plan and served back after a reload",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Редактор оформления с подложкой: над подсказкой появилась кнопка Set distance, план чуть меньше (128 % вместо 130 %).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-decor/shapes-after-reload.png": {
+      "sha256": "59af7952c6063db8f40d34c04d3964adefc5c939e8719a0ebe4688b3c68cb698",
+      "test": "a rectangle, an oval and a line are drawn and kept",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Объекты после перетаскивания и копирования стоят в другом месте: тот же жест теста теперь даёт другое число сантиметров, потому что клетка стала фиксированной.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-decor/shapes-before.png": {
+      "sha256": "a5e462d0aeaddee3c5a3b238b54ec0f09e4b798bdf25e34947c4b0c8ecf2295b",
+      "test": "a rectangle, an oval and a line are drawn and kept",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Редактор оформления с подложкой: над подсказкой появилась кнопка Set distance, план чуть меньше (128 % вместо 130 %).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-decor/shapes-drawn.png": {
+      "sha256": "bec30f7afec39c9f9ac56d42cb9819568ce5dfc92b2b4b9a1856302820b912b8",
+      "test": "a rectangle, an oval and a line are drawn and kept",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Редактор оформления с подложкой: над подсказкой появилась кнопка Set distance, план чуть меньше (128 % вместо 130 %).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-decor/text-after-reload.png": {
+      "sha256": "67da66318ebc407a9a3698495cd0185903f786667333b0024031dc8250e7abcf",
+      "test": "a text with a live Home Assistant value is placed and shows the value",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-decor/text-dialog.png": {
+      "sha256": "12f3c45bbdbc278c61281b1bfdee3a599669fb78eec4c333b286b71b200246ec",
+      "test": "a text with a live Home Assistant value is placed and shows the value",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-devices/beta5-device-delete-history.png": {
+      "sha256": "e7beb647251d70f2fdb6e87be96727798dca422888b6d3b78847762fb446a288",
+      "test": "a device is moved with undo and redo, renamed and copied, and the plan keeps it",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Объекты после перетаскивания и копирования стоят в другом месте: тот же жест теста теперь даёт другое число сантиметров, потому что клетка стала фиксированной.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-devices/device-after-reload.png": {
+      "sha256": "4ea73ba740247c2a63160ba88764c2ffacf5e4d9c2b23eee8c5a9bbe19b127c3",
+      "test": "a device is moved with undo and redo, renamed and copied, and the plan keeps it",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Объекты после перетаскивания и копирования стоят в другом месте: тот же жест теста теперь даёт другое число сантиметров, потому что клетка стала фиксированной.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-devices/device-before.png": {
+      "sha256": "6c8856221eb92713cb2b7ea5601676beadabbbf819c8e8b7348a3c95ed801acb",
+      "test": "a device is moved with undo and redo, renamed and copied, and the plan keeps it",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-devices/device-copied.png": {
+      "sha256": "ff62d838665a8f1eb7d8d4b5745c5315945714625dfb516eb06b0e478d318283",
+      "test": "a device is moved with undo and redo, renamed and copied, and the plan keeps it",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Объекты после перетаскивания и копирования стоят в другом месте: тот же жест теста теперь даёт другое число сантиметров, потому что клетка стала фиксированной.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-devices/device-moved.png": {
+      "sha256": "06468390f40e94b9cd5af3df4a76ce34190fa0e55471ddd7600786107eb694db",
+      "test": "a device is moved with undo and redo, renamed and copied, and the plan keeps it",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Объекты после перетаскивания и копирования стоят в другом месте: тот же жест теста теперь даёт другое число сантиметров, потому что клетка стала фиксированной.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-devices/device-settings.png": {
+      "sha256": "f1080563628e1f1575619680755f5021b0d2aa954ca32b1f8678efee34a35a8f",
+      "test": "a device is moved with undo and redo, renamed and copied, and the plan keeps it",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-devices/magnets-after-reload.png": {
+      "sha256": "a5ccd6b20b60f569fa9b6b678ce8120f07f1d04efb3acb9472a6964f7faf79d2",
+      "test": "two devices pulled together by the magnets form one outlined group",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-devices/magnets-before.png": {
+      "sha256": "6c8856221eb92713cb2b7ea5601676beadabbbf819c8e8b7348a3c95ed801acb",
+      "test": "two devices pulled together by the magnets form one outlined group",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-devices/magnets-grouped.png": {
+      "sha256": "3fb1754fc8ce4d8e17d28a051300200c0d42395c3e6fa459b2c0467bd1122912",
+      "test": "two devices pulled together by the magnets form one outlined group",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-devices/properties-after-reload.png": {
+      "sha256": "3f761d38b49f50834fb3281cf0eee612a2fc668817cd40c53374ded72bb8c45c",
+      "test": "the Properties panel changes the size of the selected device",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-devices/properties-card-1023.png": {
+      "sha256": "ea69da771bf2713d55c65805925c67659fd0e7dfca2d0af160fdcd4ca60ae336",
+      "test": "Properties follows the real card width at 1023, 1024 and 1025 without losing selection",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-devices/properties-card-1024.png": {
+      "sha256": "e1b6868ecbc159c5c29072a00f7ed2326a1ccd59d15e7742c79a0cc1845ab868",
+      "test": "Properties follows the real card width at 1023, 1024 and 1025 without losing selection",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-devices/properties-card-1025.png": {
+      "sha256": "79538c40b0087cda64b4a0926aed5b700a98314a30ba69afc746b98321ad8508",
+      "test": "Properties follows the real card width at 1023, 1024 and 1025 without losing selection",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-devices/properties-size.png": {
+      "sha256": "23055ae588cbc0c133e286bae9f0bf331a229a562d9ee3af665ea828109a850f",
+      "test": "the Properties panel changes the size of the selected device",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-plan/beta5-room-label-delete-history.png": {
+      "sha256": "b21fe5f968b3453f48fb43e72279b439d89db854b192b692b42084296d8cd555",
+      "test": "a room deleted with its walls kept is created again in the same walls",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Сетка редакторов: точки чаще или реже в зависимости от масштаба, шаг больше не равен клетке 5 см; объекты, поставленные тестом, встают на новую сетку. Похоже на #1844 (шаг привязки и адаптивная сетка).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-plan/node-after-reload.png": {
+      "sha256": "a9a90de31522c76f1e6f7fe145bae7879c5ec89f711c6f44d8c7d95c4b4c596c",
+      "test": "a wall node is dragged to a new point",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Сетка редакторов: точки чаще или реже в зависимости от масштаба, шаг больше не равен клетке 5 см; объекты, поставленные тестом, встают на новую сетку. Похоже на #1844 (шаг привязки и адаптивная сетка).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-plan/node-after.png": {
+      "sha256": "935c7912b2148421942a66ecaf45c9df3ced5d3e31954d2931dd322583e8981c",
+      "test": "a wall node is dragged to a new point",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Сетка редакторов: точки чаще или реже в зависимости от масштаба, шаг больше не равен клетке 5 см; объекты, поставленные тестом, встают на новую сетку. Похоже на #1844 (шаг привязки и адаптивная сетка).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-plan/node-before.png": {
+      "sha256": "11f990be6bb1c671ad3d659d696ddf90db579511dda18d0ac6660585c2dcbbf3",
+      "test": "a wall node is dragged to a new point",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Сетка редакторов: точки чаще или реже в зависимости от масштаба, шаг больше не равен клетке 5 см; объекты, поставленные тестом, встают на новую сетку. Похоже на #1844 (шаг привязки и адаптивная сетка).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-plan/resize-after-reload.png": {
+      "sha256": "69e27c9b71aacc16757bee0c0a0fa13d0ed5c783aca249f6bbf1f0339f6efb7d",
+      "test": "a room is resized by dragging its wall",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Объекты после перетаскивания и копирования стоят в другом месте: тот же жест теста теперь даёт другое число сантиметров, потому что клетка стала фиксированной.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-plan/resize-after.png": {
+      "sha256": "e2b6ee7d2835acf5a80149c50eea2fb594bd589c9c22cc91401c15231f73a317",
+      "test": "a room is resized by dragging its wall",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Сетка редакторов: точки чаще или реже в зависимости от масштаба, шаг больше не равен клетке 5 см; объекты, поставленные тестом, встают на новую сетку. Похоже на #1844 (шаг привязки и адаптивная сетка).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-plan/resize-before.png": {
+      "sha256": "caedfd14dd88bcbeae30e8214c28dd0f3f3621af07c23741caa8138a39bee50c",
+      "test": "a room is resized by dragging its wall",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Сетка редакторов: точки чаще или реже в зависимости от масштаба, шаг больше не равен клетке 5 см; объекты, поставленные тестом, встают на новую сетку. Похоже на #1844 (шаг привязки и адаптивная сетка).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-plan/room-delete-before.png": {
+      "sha256": "174a5a944257345ad543f54bc97cf2ced9d756b4ce89ed65105e5507849c2287",
+      "test": "a room deleted with its walls kept is created again in the same walls",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Сетка редакторов: точки чаще или реже в зависимости от масштаба, шаг больше не равен клетке 5 см; объекты, поставленные тестом, встают на новую сетку. Похоже на #1844 (шаг привязки и адаптивная сетка).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-plan/room-deleted.png": {
+      "sha256": "e22e9ac58c825032e18eee51b01b8a6d353567afde5e7f39fd2713b3e39ebe66",
+      "test": "a room deleted with its walls kept is created again in the same walls",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Сетка редакторов: точки чаще или реже в зависимости от масштаба, шаг больше не равен клетке 5 см; объекты, поставленные тестом, встают на новую сетку. Похоже на #1844 (шаг привязки и адаптивная сетка).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-plan/room-recreated-after-reload.png": {
+      "sha256": "9105a87d43645eb4e1e148cc9a361bd2a0b291c2351fee742175a14b11292093",
+      "test": "a room deleted with its walls kept is created again in the same walls",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Подписи комнат и отдельные значки сдвинуты на 1–4 пикселя после перехода на сантиметры, стены на месте.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-plan/walls-after-reload.png": {
+      "sha256": "bdba15209d0cf65f8bffd0a5fe4c872c0500bf42bd73fdc752c1fa3724670c38",
+      "test": "walls drawn into a closed contour become a saved room",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Объекты после перетаскивания и копирования стоят в другом месте: тот же жест теста теперь даёт другое число сантиметров, потому что клетка стала фиксированной.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-plan/walls-before.png": {
+      "sha256": "415e91f1a66ebe792b791e170662da0559e9d78d7d0188b1f059b8bc75cafe60",
+      "test": "walls drawn into a closed contour become a saved room",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-plan/walls-inside-free-contour-undone.png": {
+      "sha256": "0d9dbea36ffeac8be094e5fc7c45ab7935644112b9d4e03dbc7cd2e4a96378f3",
+      "test": "a room deleted with its walls kept is created again in the same walls",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Сетка редакторов: точки чаще или реже в зависимости от масштаба, шаг больше не равен клетке 5 см; объекты, поставленные тестом, встают на новую сетку. Похоже на #1844 (шаг привязки и адаптивная сетка).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-plan/walls-room-dialog.png": {
+      "sha256": "080257e36e675d781703af513591d895c527549143a5f9bbb689304b6c27daef",
+      "test": "walls drawn into a closed contour become a saved room",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-plan/walls-room-saved.png": {
+      "sha256": "6eade9420ddcedfae9432504e3c5edfdec929d7010de2d5b0e6eedfc1fe5bdd8",
+      "test": "walls drawn into a closed contour become a saved room",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Сетка редакторов: точки чаще или реже в зависимости от масштаба, шаг больше не равен клетке 5 см; объекты, поставленные тестом, встают на новую сетку. Похоже на #1844 (шаг привязки и адаптивная сетка).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-plan/zero-wall-after-reload.png": {
+      "sha256": "67a6a4171da4a02fa68651a27b321d309b160f1b88a53aea150e7482abc40e6a",
+      "test": "a zero-thickness wall is drawn and kept as an axis without a body",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/editor-plan/zero-wall-view.png": {
+      "sha256": "67a6a4171da4a02fa68651a27b321d309b160f1b88a53aea150e7482abc40e6a",
+      "test": "a zero-thickness wall is drawn and kept as an axis without a body",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/house-transfer/house-after-reload.png": {
+      "sha256": "ab5be42771a44ef751c311c0f56e966fff41c0fae4bd7314a14cda76db915f63",
+      "test": "a plan-only house ZIP preserves images and inter-floor stairs, cancels, then appends without replacing the home",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/house-transfer/house-export-dialog.png": {
+      "sha256": "9acef75467f57be81547a13d3ea0245ac971359e7bd6fdaacc76a57c994a52fb",
+      "test": "a plan-only house ZIP preserves images and inter-floor stairs, cancels, then appends without replacing the home",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/isometric-product/card-editor-is-flat.png": {
+      "sha256": "753b84d6bb10122c17045fa0b71dc5adaf508717828abd2b96ac7852857d0f47",
+      "test": "native 2.5D card uses all camera sides and a read-only Flat editor round-trip",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/isometric-product/desk-corner-detached.png": {
+      "sha256": "a05041d3e9a6a7efe50f0606fbd09a6c28264d3a9a433a511d53def9ab12ddd4",
+      "test": "native desk_corner workstation is one saved/undoable operation and survives real HA reload",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/isometric-product/desk-corner-detachment-undone.png": {
+      "sha256": "0163953aa0d690c8957187c9d10380a26d2a3e7743ce2bc6a640b0288264bd5a",
+      "test": "native desk_corner workstation is one saved/undoable operation and survives real HA reload",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/isometric-product/desk-detached.png": {
+      "sha256": "b2dba6ebb7cc20dc8d28334993d7d4494c0e7e348fa38580a9496c988a36201c",
+      "test": "native desk workstation is one saved/undoable operation and survives real HA reload",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/isometric-product/desk-detachment-undone.png": {
+      "sha256": "f067e776dc5aa31199a0aed425793aae6238d6f286f7ba234792ac12722cba43",
+      "test": "native desk workstation is one saved/undoable operation and survives real HA reload",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/isometric-product/panel-editor-is-flat.png": {
+      "sha256": "791594d7bcd056c9302f68d7f3a925c6b1d974c5aeca1d7154a8d5e934a403e6",
+      "test": "native 2.5D panel uses all camera sides and a read-only Flat editor round-trip",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/light/light-off-again.png": {
+      "sha256": "11e9f098681700b8750a307d8c46c9f1f3a7b65808ca0f77a74e46debc3babde",
+      "test": "a lamp switched on in Home Assistant spreads its light on the plan, and off removes it",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/light/light-off.png": {
+      "sha256": "395457895f78fb08aebbd864440d0dd983e5e7c699fea5fe4c4c9b7cf857b541",
+      "test": "a lamp switched on in Home Assistant spreads its light on the plan, and off removes it",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/light/light-on.png": {
+      "sha256": "0beb71253ca683dfa961dfe0965b31c482fe6f791a3f26e900940f7577d566f3",
+      "test": "a lamp switched on in Home Assistant spreads its light on the plan, and off removes it",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/mixed-opening-sections/mixed-door-after-reload.png": {
+      "sha256": "51569022214ca3817e95e6575a5a446655e4228e3d19194e2087608d8f87eddf",
+      "test": "mixed door and window sections retain their order, widths and entities after a real HA reload",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/mixed-opening-sections/mixed-opening-draft.png": {
+      "sha256": "32f5e906eec6d05c6086727241f6ecc82b1ad5ef3d2fea51c9460d233db6f15d",
+      "test": "mixed door and window sections retain their order, widths and entities after a real HA reload",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/opening-features/independent-leaves-saved.png": {
+      "sha256": "e7c586101bb86f02998f70d72cc60758b9010289511d2d519ef046303b5313a5",
+      "test": "independent window leaves survive real HA Save/ACK/reload and follow their assigned source",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Сетка редакторов: точки чаще или реже в зависимости от масштаба, шаг больше не равен клетке 5 см; объекты, поставленные тестом, встают на новую сетку. Похоже на #1844 (шаг привязки и адаптивная сетка).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/opening-features/sliding-manual-door-after-reload.png": {
+      "sha256": "5c42c9af4d86e60b71a175fa839744fdcb0d7dec09211ecfad22cd131ff4c831",
+      "test": "independent window leaves survive real HA Save/ACK/reload and follow their assigned source",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/panel-header/lovelace-has-no-houseplan-menu.png": {
+      "sha256": "c650b84491baa0b8d17036c6a1dfbc0871164145d0b88d2163902e4582564ba9",
+      "test": "the native HA menu follows width and the real sidebar preference, and stays outside Lovelace",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/panel-header/native-ha-wide-hidden-sidebar-menu.png": {
+      "sha256": "bb23dca8eed07451f6b457e7008bdd0b1f3449fb88e7ce0e2d45346037008d68",
+      "test": "the native HA menu follows width and the real sidebar preference, and stays outside Lovelace",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/panel-header/single-border-dark.png": {
+      "sha256": "0db4df775e1920923f9b483ebbe71e3e77f34a7f837b48441e70e3f5c64e58d8",
+      "test": "#1428 native editor/dialog return and composite keyboard focus use one border",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/panel-header/single-border-light.png": {
+      "sha256": "8b2b6eadc9361654712e305119b50c2d0bedcf4705e0fd9676b6139747382463",
+      "test": "#1428 native editor/dialog return and composite keyboard focus use one border",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/panel-kiosk/cold-kiosk-no-outer-header.png": {
+      "sha256": "0bb604be711d03a8adddc3728556b4c1273dfb22db9c6784949bb74abe3d006f",
+      "test": "1103-1 cold path and query kiosk remove both headers and all editor entries",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/panel-profiles/cold-server-profile.png": {
+      "sha256": "94c5853af4cb1874f010cc180444cf5b17cc424a40b46fdebb08e1c75159b1b7",
+      "test": "a cold saved profile opens its floor, rotation, sizes and display defaults",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/panel-profiles/legacy-profile-native-migration.png": {
+      "sha256": "df65e5a7b3998a8c3923b53651846835f8ad9f9e77fc3cb00965dde315361011",
+      "test": "a cold saved profile opens its floor, rotation, sizes and display defaults",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/panel-profiles/profile-url-local-precedence.png": {
+      "sha256": "f56aa84a42bec480cd0498d9367c561019ee111ee3cf774dc64cc6ed07f2c99b",
+      "test": "URL overrides outrank profile and native local choices without persisting them",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/panel-profiles/readonly-live-profile-adopted.png": {
+      "sha256": "822f8e586afc96134175c91d896f6b758d222110b22eca35898b775c924bec41",
+      "test": "a native admin Save reaches a real read-only screen live with zero extra config GETs",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/pdf/pdf-dialog.png": {
+      "sha256": "510603a1c65d2b840a8d05829c7080086a71b6796454870eb6e4d929894aeac3",
+      "test": "the current space downloads as a real PDF",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/pdf/pdf-without-room-names.png": {
+      "sha256": "a877ce50b5e5173182b29d572dbebf612a14bd29841b4c376965abd945d1f123",
+      "test": "switching room names off in the dialog changes the PDF",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/regressions-beta4-extra/composite-after-reload.png": {
+      "sha256": "b09e74cab26e96ea09ec692612da56aaf8fc7e2a02ece318b3d7ecdb13e4b173",
+      "test": "#1265 composite 874 native closure preserves parent, neighbour and source material through real ACK/history/reload",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Подписи комнат и отдельные значки сдвинуты на 1–4 пикселя после перехода на сантиметры, стены на месте.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/regressions-beta4-extra/dependent-corner-after-reload.png": {
+      "sha256": "a0283f0a1ca8a11572d3dff88372072d5a7a1559bffb4364a8be98bfc299e788",
+      "test": "#1264 native seam Resize preserves the exact dependent corner belonging only to fixed rooms",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Подписи комнат и отдельные значки сдвинуты на 1–4 пикселя после перехода на сантиметры, стены на месте.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/regressions-beta4-extra/first-floor-after-reload.png": {
+      "sha256": "75f4beaec2885871c6c68f4b470e3af170744103fdaa7de6e1000c97216a2dc0",
+      "test": "#1264 first-floor Resize minus3, Keep room-f, Resize plus1, Keep room-b has no new hidden or mixed-role material",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/regressions-beta4-extra/promotion-real-refusal.png": {
+      "sha256": "57b69711e841f67cb8da27fde785f292d0226974d23627907dda37c87adc8f29",
+      "test": "#1265 a real refused promotion Save preserves storage and a native retry commits the exact host",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Сетка редакторов: точки чаще или реже в зависимости от масштаба, шаг больше не равен клетке 5 см; объекты, поставленные тестом, встают на новую сетку. Похоже на #1844 (шаг привязки и адаптивная сетка).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/regressions-beta4/both-faces-after-reload.png": {
+      "sha256": "61d7796cbe36241dda6e229bf379688981e38eb5e4cb1dc8c22f1bbd8f880a0b",
+      "test": "#1265 a Draw segment cut by an existing divider saves both room offers with exact shared identity",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/regressions-beta4/contact-cancel-before-next-move.png": {
+      "sha256": "44e2b5011ec9870bbbea01fabae7e4dd43d75993f438678ecfab8228a151a431",
+      "test": "#1263 one Escape cancels a contacted device drag before up, then native history and reload stay exact",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/regressions-beta4/contact-history-after-reload.png": {
+      "sha256": "635a213446a02fcabbe9e2a49d11a505e2724805d459f608437fbacb60843266",
+      "test": "#1263 one Escape cancels a contacted device drag before up, then native history and reload stay exact",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Подписи комнат и отдельные значки сдвинуты на 1–4 пикселя после перехода на сантиметры, стены на месте.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/regressions-beta4/held-centre-shoulders-and-tick.png": {
+      "sha256": "0a1afaf1f44c59599c7100190772df11285a174a23f5cac8ab31425eb401d279",
+      "test": "#1278 #1267 opening Escape is inert; own-wall centre snap with Shift survives ACK and reload",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Выделение: стена подсвечена синим с точками A и B и размерами вместо оранжевой заливки, у двери и окна появилась синяя рамка. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/regressions-beta4/incident-material-refusal.png": {
+      "sha256": "36705a6f4f8853c652786ec61f39e65429a03eb090eb869c44b1c5434489de1d",
+      "test": "#1264 an independent incident material obstacle safely clamps Resize without a storage write",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/regressions-beta4/incident-resize-after-reload.png": {
+      "sha256": "73bdb039ae62aaf6299089c89633b4ad8ad01011c03aee43bef038abdcc0b5f2",
+      "test": "#1264 native Resize nodes the fixed neighbour, preserves independent material and opening child through history",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Подписи комнат и отдельные значки сдвинуты на 1–4 пикселя после перехода на сантиметры, стены на месте.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/regressions-beta4/opening-after-reload.png": {
+      "sha256": "a7c3782faca0dcedb716c3797889237617146871f04ab1868a97a8bde907aad1",
+      "test": "#1278 #1267 opening Escape is inert; own-wall centre snap with Shift survives ACK and reload",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/regressions-beta4/promotion-after-reload.png": {
+      "sha256": "bead4f8cd34017cbee34bca6275ae684826546321e8e504cec6b2b7d1a6c4fee",
+      "test": "#1265 promotion retains source atoms and the exact opening host after real Save",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Подписи комнат и отдельные значки сдвинуты на 1–4 пикселя после перехода на сантиметры, стены на месте.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/regressions-beta4/promotion-residual-after-reload.png": {
+      "sha256": "819f8c5914d3bba73ad4db2df632c8f46da4fa6cfd09e997414853b8e6b54f79",
+      "test": "#1265 promotion-residual retains source atoms and the exact opening host after real Save",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Подписи комнат и отдельные значки сдвинуты на 1–4 пикселя после перехода на сантиметры, стены на месте.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/regressions-beta4/resize-held-before-up.png": {
+      "sha256": "e325b5b11158ee492ae8290026e306b0bedbfb295d4f52298cef1fd60307b89d",
+      "test": "#1264 native Resize nodes the fixed neighbour, preserves independent material and opening child through history",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Сетка редакторов: точки чаще или реже в зависимости от масштаба, шаг больше не равен клетке 5 см; объекты, поставленные тестом, встают на новую сетку. Похоже на #1844 (шаг привязки и адаптивная сетка).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/regressions-beta4/split-thickness-after-reload.png": {
+      "sha256": "3c192bce2a2cf3c411c99922f5e086e5a317b721d212d3be587bdcbe8baaae99",
+      "test": "#1279 classic Split has one physical divider and exact all-wall thickness history",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Разделение комнаты: новая комната «Right child» теперь справа, раньше была слева. Толщина 10 см задана одной стене, а не всей комнате: сценарий идёт через «Свойства», прежнего инструмента нет.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/room-face-spurs/dangling-wall-after-real-reload.png": {
+      "sha256": "40e17e88ce9db6a398f0b79857a438ffad2f291d8aa66df78b7abcdfdd02c458",
+      "test": "a closed contour with a dangling wall creates one room without changing the wall or opening",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Подписи комнат и отдельные значки сдвинуты на 1–4 пикселя после перехода на сантиметры, стены на месте.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/room-face-spurs/dangling-wall-room-hover.png": {
+      "sha256": "1532e52c1fbc1205fa7751ae823b0dd3c92c7ebf9e622ccd48ad89a8a87d22bf",
+      "test": "a closed contour with a dangling wall creates one room without changing the wall or opening",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Сетка редакторов: точки чаще или реже в зависимости от масштаба, шаг больше не равен клетке 5 см; объекты, поставленные тестом, встают на новую сетку. Похоже на #1844 (шаг привязки и адаптивная сетка).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/room-face-spurs/open-perimeter-no-room.png": {
+      "sha256": "21048e1b79f83fe7ac2b9adc5b4c6e74af2f786fc72c8171ea044ac03d275f71",
+      "test": "an open perimeter with a dangling wall does not offer or save a room",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Сетка редакторов: точки чаще или реже в зависимости от масштаба, шаг больше не равен клетке 5 см; объекты, поставленные тестом, встают на новую сетку. Похоже на #1844 (шаг привязки и адаптивная сетка).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/selective-invalidation/copy-after-refused-save.png": {
+      "sha256": "741daaba5d3473cc312b160009f239441c876b8ab7573d5aea4184d162000acc",
+      "test": "a confirmed Save refusal leaves server truth intact and does not poison subsequent Copy and history",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Объекты после перетаскивания и копирования стоят в другом месте: тот же жест теста теперь даёт другое число сантиметров, потому что клетка стала фиксированной.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/selective-invalidation/copy-move-delete-history-replayed.png": {
+      "sha256": "cf27ea243094412596b6cdf4224f31c77ba957f20ef855f552c914632eacd259",
+      "test": "a confirmed Save refusal leaves server truth intact and does not poison subsequent Copy and history",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/selective-invalidation/history-final-reloaded.png": {
+      "sha256": "7dbaa3090cd9b6798e6a5224377e8f167f6dcde17c961f4583f3d0f85f9dd31e",
+      "test": "a confirmed Save refusal leaves server truth intact and does not poison subsequent Copy and history",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/selective-invalidation/inactive-floor-shown-latest.png": {
+      "sha256": "194a8b756710feebf0772232f885d861d90a7b68e3a6f267b48162a2ef2d2ed5",
+      "test": "an HA update on an inactive floor is current when that floor is shown",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/selective-invalidation/inactive-floor-source-updated.png": {
+      "sha256": "18c508eff02690b6cbdb299e34bf7d7fc996479828f52b797ee76d7ceed8d553",
+      "test": "an HA update on an inactive floor is current when that floor is shown",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/selective-invalidation/save-real-ack-held.png": {
+      "sha256": "20e4aadb2f4592d4a96b8f51c014f13c3d1f2bbf3d4ed3410c84044597eb925f",
+      "test": "Save remains pending until its real HA ACK, then closes and survives reload",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Настройки пространства: раздел «Plan and scale» стал «Plan», поле «Scale (grid cell size)» исчезло. Похоже на #1843 (единые координаты).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/selective-invalidation/save-real-ack-reloaded.png": {
+      "sha256": "705cba6d89e9dcb04df87545f830fd547ae7101c3143031a0c7c92c8c96ee7ff",
+      "test": "Save remains pending until its real HA ACK, then closes and survives reload",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Настройки пространства: раздел «Plan and scale» стал «Plan», поле «Scale (grid cell size)» исчезло. Похоже на #1843 (единые координаты).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/selective-invalidation/save-real-refusal.png": {
+      "sha256": "ab0180ed531fc6aa68d03c926e68707d5bc7429520cf2dea5ba95f3b292c140c",
+      "test": "a confirmed Save refusal leaves server truth intact and does not poison subsequent Copy and history",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Настройки пространства: раздел «Plan and scale» стал «Plan», поле «Scale (grid cell size)» исчезло. Похоже на #1843 (единые координаты).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/settings/general-after-reload.png": {
+      "sha256": "6e32f2c2e0dbb54d6a51792f421710ed5dfb17b936777478096851d16c948b75",
+      "test": "General settings: a toggle is saved for the whole installation",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/settings/general-changed.png": {
+      "sha256": "4fcacf20d201ad977fbc8cc351769d49588883ff3cd6ba1b42daa624026f3b38",
+      "test": "General settings: a toggle is saved for the whole installation",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/settings/marker-after-reload.png": {
+      "sha256": "ef43dfd6233152fb017914c99287ee7c2b174a28203e280ca55146f29eb2f28d",
+      "test": "Device on the plan: a new display is saved and shown again",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/settings/marker-display-changed.png": {
+      "sha256": "2830bbca8ad9eebcbdf6ce37d5ebf869d78feb81825b8fd814a3ae464904349a",
+      "test": "Device on the plan: a new display is saved and shown again",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/settings/room-after-reload.png": {
+      "sha256": "21810fa1d8d62a6fbbe0dbb22d4656eb00d9784179ca1f943528ba3db5db9428",
+      "test": "Room settings: a renamed room shows its new name on the plan",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/settings/room-renamed.png": {
+      "sha256": "0396e4dce9026c724f5915b2ec87214144ec4ec42d90ccde404abf29019950d9",
+      "test": "Room settings: a renamed room shows its new name on the plan",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/settings/settings-focus-dark.png": {
+      "sha256": "ac6e6c40409c27804645c1fd5dbb3b52ceedb3481347e9a14d6037c7d0be65af",
+      "test": "#1428 real settings chips and compass retain one native Tab border",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Настройки пространства: раздел «Plan and scale» стал «Plan», поле «Scale (grid cell size)» исчезло. Похоже на #1843 (единые координаты).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/settings/settings-focus-light.png": {
+      "sha256": "542f6bedeb4dc0bfb85d260648ab76a87459790b01740936969dccb9827d5a5d",
+      "test": "#1428 real settings chips and compass retain one native Tab border",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Настройки пространства: раздел «Plan and scale» стал «Plan», поле «Scale (grid cell size)» исчезло. Похоже на #1843 (единые координаты).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/settings/space-after-reload.png": {
+      "sha256": "ce13ca63549624b1f5e83744dbeae22df3c904cde485526dc0d40548da4668c6",
+      "test": "Space settings: a renamed space keeps its new name",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/settings/space-renamed.png": {
+      "sha256": "4c23648e8ccd350981348b222b1ae608a656959eb4455c87b799c03c14f9da90",
+      "test": "Space settings: a renamed space keeps its new name",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Настройки пространства: раздел «Plan and scale» стал «Plan», поле «Scale (grid cell size)» исчезло. Похоже на #1843 (единые координаты).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/space-copy-lifecycle/copy-cancel-returned-settings.png": {
+      "sha256": "879711d45d432ada605ded50cd8b8c331e621e08aab409748473ad3280128da8",
+      "test": "space-copy name survives the retired HA settings shell and Cancel keeps configuration",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Настройки пространства: раздел «Plan and scale» стал «Plan», поле «Scale (grid cell size)» исчезло. Похоже на #1843 (единые координаты).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/space-copy-lifecycle/copy-composition-00-after-reload.png": {
+      "sha256": "63e14072ebbad46b632889eb56fe034dce7ddb9b2f0a81e85979c1fb69ad60c5",
+      "test": "space-copy furniture and decor choices persist all four combinations without changing the source",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/space-copy-lifecycle/copy-composition-01-after-reload.png": {
+      "sha256": "9250ee33f185b9eb68f7cadc1bf3f2f384e93bf6c3ed8ee66129939aca6b5116",
+      "test": "space-copy furniture and decor choices persist all four combinations without changing the source",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Объекты после перетаскивания и копирования стоят в другом месте: тот же жест теста теперь даёт другое число сантиметров, потому что клетка стала фиксированной.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/space-copy-lifecycle/copy-composition-10-after-reload.png": {
+      "sha256": "96fec043fb4a1118f85cba164a37e26afbff1baeb35a1aba2201abc63e51bca3",
+      "test": "space-copy furniture and decor choices persist all four combinations without changing the source",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/space-copy-lifecycle/copy-composition-11-after-reload.png": {
+      "sha256": "69799eee067813c1f18cd45f6e6fdc5a3d0b77e612814f621079dca13b53a121",
+      "test": "space-copy furniture and decor choices persist all four combinations without changing the source",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Объекты после перетаскивания и копирования стоят в другом месте: тот же жест теста теперь даёт другое число сантиметров, потому что клетка стала фиксированной.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/space-copy-lifecycle/copy-name-retained.png": {
+      "sha256": "009143b8ff8b353637623785ff6b5ae3f7417bbd816080c51a0f5a9c90d1c923",
+      "test": "space-copy name survives the retired HA settings shell and Cancel keeps configuration",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/spaces/beta5-space-delete-undone.png": {
+      "sha256": "414a7938e70918e4313c7b20e474777137f1c65d050db2b12d62d327e5b4f217",
+      "test": "a space is added, kept after a reload, and deleted again",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/spaces/space-add-dialog.png": {
+      "sha256": "b299a94a5500ac9a446602bb7873fc7398790f4860471f134fd334d5931700e2",
+      "test": "a space is added, kept after a reload, and deleted again",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Настройки пространства: раздел «Plan and scale» стал «Plan», поле «Scale (grid cell size)» исчезло. Похоже на #1843 (единые координаты).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/spaces/space-added.png": {
+      "sha256": "78dac37327a7d8ac65c733599a54d3b164238a16afcc6520c0e46f6955c4300d",
+      "test": "a space is added, kept after a reload, and deleted again",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Сетка редакторов: точки чаще или реже в зависимости от масштаба, шаг больше не равен клетке 5 см; объекты, поставленные тестом, встают на новую сетку. Похоже на #1844 (шаг привязки и адаптивная сетка).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/spaces/space-delete-confirm.png": {
+      "sha256": "cd6ab38bafd796befbcc82be9b28b9a8e27c4840e93f70b8dc72b122195cd3de",
+      "test": "a space is added, kept after a reload, and deleted again",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Настройки пространства: раздел «Plan and scale» стал «Plan», поле «Scale (grid cell size)» исчезло. Похоже на #1843 (единые координаты).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/spaces/space-deleted.png": {
+      "sha256": "c0b11b297acea72c3e50905d9c37242af39bc9855c883560234d955735e6e06d",
+      "test": "a space is added, kept after a reload, and deleted again",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/static-sync/config-and-legacy-refreshed.png": {
+      "sha256": "c5ccf9d7412544c2000247289722697119c0355eb5f412d8fdbad5d395855fb0",
+      "test": "new configuration refreshes config and advertised capabilities, while layout-only and legacy events retain the other half",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Объекты после перетаскивания и копирования стоят в другом месте: тот же жест теста теперь даёт другое число сантиметров, потому что клетка стала фиксированной.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/static-sync/real-connection-handoff-lower-revision.png": {
+      "sha256": "cd10a73f4a9c42d93b392166870ecf3aee4ea35eb78f16e7cbfeff220b5ae32f",
+      "test": "held old reads cannot replace newer events, and a real connection handoff drops the old revision high-water",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Объекты после перетаскивания и копирования стоят в другом месте: тот же жест теста теперь даёт другое число сантиметров, потому что клетка стала фиксированной.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/static-sync/virtual-light-after-layout.png": {
+      "sha256": "9c4efcb3dd848360cb2af870e59fa851044205f9089482112dc6ac5a287da095",
+      "test": "a real virtual-light event paints immediately and survives a layout-only refresh",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Объекты после перетаскивания и копирования стоят в другом месте: тот же жест теста теперь даёт другое число сантиметров, потому что клетка стала фиксированной.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/summary/summary-after-reload.png": {
+      "sha256": "54199e90d2c7367ba3d816b658ddb2159408a2f06183faac94340da8a02a3538",
+      "test": "the summary panel is shown, its values are drawn and its title and values are edited",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/summary/summary-edited.png": {
+      "sha256": "0d73c0b13b326a6b7b3d7468cbbae170e3c454cdfe19c7d40a7fae54ec096fd5",
+      "test": "the summary panel is shown, its values are drawn and its title and values are edited",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/summary/summary-settings.png": {
+      "sha256": "e5a465d13064544a163c973a8db2557340991d1c881dbf98f964462ab49283d9",
+      "test": "the summary panel is shown, its values are drawn and its title and values are edited",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/transfer-export/export-full-dialog.png": {
+      "sha256": "c36edc7361232be67ba7cca08eab01cce81f51f0bd500a41e737e4148af809e2",
+      "test": "a complex plan exports as a complete ZIP with its backdrop, pictures and Zigbee snapshot",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/transfer-export/export-plan-only-dialog.png": {
+      "sha256": "27f0b4d18667c55867967995de0b14ce1cc5d3f5fd7a4f9454da4b8340b0efe7",
+      "test": "the current space exports as JSON, and as its plan only",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/transfer-export/export-report.png": {
+      "sha256": "3927f0049302ee4a45fbb258f0ece6310fc3cc22fdc6d90673627195564c285d",
+      "test": "a plan with problems: the export names them and gives the repaired, incomplete copy",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/transfer-export/export-space-dialog.png": {
+      "sha256": "ae297bef24d4337df9af7f8205e6dcf90f013db1ff53f855f33bf5d4f2099f7f",
+      "test": "the current space exports as JSON, and as its plan only",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/transfer-import/import-dirty-after-reload.png": {
+      "sha256": "e9e924000b547416145d8931487e658ec3c1f8de9b1f05a88fee1a6b0dbe11b0",
+      "test": "a dirty ZIP: the preview names every problem, the import keeps the plan sound, undo brings the old plan back",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/transfer-import/import-old-json-after-reload.png": {
+      "sha256": "1f83793eea480de878528285181f6fda9fa68ca244979456e8e324c973d6c4a9",
+      "test": "a JSON from House Plan 1.62 on another Home Assistant is migrated to the current plan model",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/transfer-import/import-old-json-preview.png": {
+      "sha256": "b5c6e6e416f48c2301661d3ce2b61f9764a640d5b7d6d97b1f3109db19cbc917",
+      "test": "a JSON from House Plan 1.62 on another Home Assistant is migrated to the current plan model",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/transfer-import/import-refused-damaged-zip.png": {
+      "sha256": "e506bb9e8a7cdbd504188c761b8b631367d4aef39b4019e8c1c8527743b8a98b",
+      "test": "damaged, wrong and invalid files are refused and the plan stays as it was",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/transfer-import/import-space-added.png": {
+      "sha256": "e20403987fd32b9c5b797dd9427c36bebecf1c293b8aba8e94a9c52f7bf9789e",
+      "test": "a space exported as JSON comes back as a new space, devices already on the plan skipped",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/transfer-import/import-undone.png": {
+      "sha256": "48487005b4b765ff50bfaa977d9208c42cb2922f2c546bf6582a1a6993d14b40",
+      "test": "a dirty ZIP: the preview names every problem, the import keeps the plan sound, undo brings the old plan back",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "admin/zz-restart/after-restart.png": {
+      "sha256": "ff426a856e783df2f6901d128115988d380dd9f6d5cd3f26487b1e9fcf6f76bc",
+      "test": "an open plan survives a Home Assistant restart and is live again",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/first-space/beta5-native-diagonal-saved.png": {
+      "sha256": "efa009855939d09b278805bebbe6df48c723cfc34d302579af4db671efa5e880",
+      "test": "from the sidebar page to a saved first space without any image",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/first-space/beta5-native-optimize-no-op.png": {
+      "sha256": "1c673db64537d877992bf56f15c2eefab81d8a13f4cdc92b65f3ab9ab46f96c6",
+      "test": "from the sidebar page to a saved first space without any image",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/first-space/empty-admin.png": {
+      "sha256": "8bd58b2d96f62d909aaf65b724fbb8161204c1ab476e484929d8a0b85bdb420f",
+      "test": "from the sidebar page to a saved first space without any image",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Настройки пространства: раздел «Plan and scale» стал «Plan», поле «Scale (grid cell size)» исчезло. Похоже на #1843 (единые координаты).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/first-space/exact-first-space-moved.png": {
+      "sha256": "5b321388d7f6da474321c5a6e6ad24412f5a149f30832e1fcd7a647f7b61ae79",
+      "test": "from the sidebar page to a saved first space without any image",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/first-space/exact-first-space-reloaded.png": {
+      "sha256": "d93f8506e1450ce1883016e8ff776fcd9be8b016fdde97e52c864e9e56763629",
+      "test": "from the sidebar page to a saved first space without any image",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/first-space/first-space-created.png": {
+      "sha256": "9b3893b69dd804d72e9c1deebd9ab9e67661313ac12fabb942b3d44f4cda592e",
+      "test": "from the sidebar page to a saved first space without any image",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/first-space/first-space-dialog.png": {
+      "sha256": "2de085dbec983a50efb029811a0c42165e510e449d0bed6fea78cc8bdb415ffa",
+      "test": "from the sidebar page to a saved first space without any image",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Настройки пространства: раздел «Plan and scale» стал «Plan», поле «Scale (grid cell size)» исчезло. Похоже на #1843 (единые координаты).",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/first-space/single-space-narrow-header.png": {
+      "sha256": "59e50c003313b6af674133df1703eab36767054dbd013df73497a2eedb886a01",
+      "test": "from the sidebar page to a saved first space without any image",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/house-journey/01-space.png": {
+      "sha256": "fb742d131d7e90f837051a878c0e8de1496d25c42acc5a9e3f9d3c91ef5bbd9e",
+      "test": "a home is built from an empty space and survives undo, optimize and a reload",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1921: new journey, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-23T06:25:36.199Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/house-journey/02-first-room.png": {
+      "sha256": "211670cb452f83349b801ccbba95b51c87c4f4131b8ad7d3134621fceb7606a7",
+      "test": "a home is built from an empty space and survives undo, optimize and a reload",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1921: new journey, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-23T06:25:36.199Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/house-journey/03-second-room.png": {
+      "sha256": "002fed721462a66ca14882cb80317125331caac631a30d2bfa351c4bf5a71f00",
+      "test": "a home is built from an empty space and survives undo, optimize and a reload",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1921: new journey, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-23T06:25:36.199Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/house-journey/04-resize.png": {
+      "sha256": "d81d4980d089e9755fae0aea5690c309ce886ec1f6b18a8182cd16f3b4f4ab9f",
+      "test": "a home is built from an empty space and survives undo, optimize and a reload",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1921: new journey, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-23T06:25:36.199Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/house-journey/05-thickness.png": {
+      "sha256": "cfd6beaee89305fb5cefda001ba8929c47c459213d27605bfdbdbb776228aba3",
+      "test": "a home is built from an empty space and survives undo, optimize and a reload",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Выделение: стена подсвечена синим с точками A и B и размерами вместо оранжевой заливки, у двери и окна появилась синяя рамка. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/house-journey/06-door.png": {
+      "sha256": "3bd7e59da861b5c9c60c9f11655f7050e32f077cdd1049b7962b1894560e6b95",
+      "test": "a home is built from an empty space and survives undo, optimize and a reload",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1921: new journey, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-23T06:25:36.199Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/house-journey/07-window.png": {
+      "sha256": "18ffd8a0b788776d294f7afcb0b6319dfc55a97f618bb9d846e8c0a66c08222e",
+      "test": "a home is built from an empty space and survives undo, optimize and a reload",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1921: new journey, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-23T06:25:36.199Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/house-journey/08-door-moved.png": {
+      "sha256": "fd6ad069e534d5a49550d8db23772e271be26dbf605bec12da8f08497d3ecd62",
+      "test": "a home is built from an empty space and survives undo, optimize and a reload",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Выделение: стена подсвечена синим с точками A и B и размерами вместо оранжевой заливки, у двери и окна появилась синяя рамка. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/house-journey/09-stairs.png": {
+      "sha256": "c352138b4bc61392b45f98a99255a1d01b96ffcf03d92b1eecdc1bc5ef53de2d",
+      "test": "a home is built from an empty space and survives undo, optimize and a reload",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1921: new journey, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-23T06:25:36.199Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/house-journey/10-furniture.png": {
+      "sha256": "1a8898102323292e4c8853dc39a10c374926cb507a121f38d61544025693f304",
+      "test": "a home is built from an empty space and survives undo, optimize and a reload",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/house-journey/11-furniture-moved.png": {
+      "sha256": "8a6bdfb98b1de0dedec1c5a0f5c56f2ab9b29e8dbfc614b5abd623bce8968e46",
+      "test": "a home is built from an empty space and survives undo, optimize and a reload",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/house-journey/12-furniture-rotated.png": {
+      "sha256": "a5db173ce5a21935b7b104a63ba206ba89c8516f438695fd00776e54f46d39f8",
+      "test": "a home is built from an empty space and survives undo, optimize and a reload",
+      "version": "v2.2.0-beta.6",
+      "decision": "https://github.com/Matysh/houseplan-card/issues/1923#issuecomment-7996168515 (agent): Панель свойств и быстрые действия: ненужные поля скрыты, вверху корзина, внизу Cancel и Save, в шапке выбор шага, нет кнопки Thickness, карточка мебели на узком экране стала строкой кнопок. Похоже на #1924.",
+      "acceptedAt": "2026-12-23T14:25:45.623Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/house-journey/13-device.png": {
+      "sha256": "5f96348ca650520cf504dfecd187abb759fd3cf0b76e4567fd64803636387df0",
+      "test": "a home is built from an empty space and survives undo, optimize and a reload",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1921: new journey, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-23T06:25:36.199Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/house-journey/14-device-moved.png": {
+      "sha256": "77f39416bccaa7339208338e85941db792aeaaf80bfd40272a2b67d79f236d72",
+      "test": "a home is built from an empty space and survives undo, optimize and a reload",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1921: new journey, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-23T06:25:36.199Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/house-journey/15-device-undo-redo.png": {
+      "sha256": "77f39416bccaa7339208338e85941db792aeaaf80bfd40272a2b67d79f236d72",
+      "test": "a home is built from an empty space and survives undo, optimize and a reload",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1921: new journey, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-23T06:25:36.199Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/house-journey/16-plan-undo.png": {
+      "sha256": "bd6768b91adb05c1b8fe83ff3d8bf18479963ca65c74cc22650318891923c0b4",
+      "test": "a home is built from an empty space and survives undo, optimize and a reload",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1921: new journey, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-23T06:25:36.199Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/house-journey/17-plan-redo.png": {
+      "sha256": "c0f5021d33a24380c80c4ff4933749107728d4b1f059c41892668fff2c0d40ef",
+      "test": "a home is built from an empty space and survives undo, optimize and a reload",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1921: new journey, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-23T06:25:36.199Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/house-journey/18-optimize.png": {
+      "sha256": "9a651910e64aa61bbaa9113f3bc8d47b7b12f508465ab77c8bc5703fcaf16f4e",
+      "test": "a home is built from an empty space and survives undo, optimize and a reload",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1921: new journey, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-23T06:25:36.199Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-admin/house-journey/19-reload.png": {
+      "sha256": "b3259f55462c3fd7264ed86d4ead9d2c67d83913224adfa36d150ec441008218",
+      "test": "a home is built from an empty space and survives undo, optimize and a reload",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1921: new journey, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-23T06:25:36.199Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "first-run-viewer/empty/empty-viewer.png": {
+      "sha256": "8f02d954a077d82bf96e910eb9a08b2d59818995eba60257b34e4fb3e993b5cc",
+      "test": "a non-admin sees a calm read-only empty state, no create action",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "mobile/panel-kiosk/native-mobile-kiosk.png": {
+      "sha256": "712386947efb8f27469f860f166eeca49f1651f15c5218ea25b8f080edcbce29",
+      "test": "1103-6 mobile all/fixed native swipe, pinch, pan, double tap, local sizes and orientation",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "upgrade/upgrade/after-reload-new-bundle.png": {
+      "sha256": "bd186ea0f9a65bcf7204ffeeba954b5cd651899b21422afaad1605ce1aa020b9",
+      "test": "an open browser follows an integration update after the HA restart",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "upgrade/upgrade/before-update.png": {
+      "sha256": "7eb70949e611e117c8025f73b56c87916c94f11bc9eef010179574d97f96a8f5",
+      "test": "an open browser follows an integration update after the HA restart",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    },
+    "viewer/panel-profiles/readonly-new-profile-new-identity.png": {
+      "sha256": "c95de50c9f16297fb0f70703f0ec6e00ec5952a0c2e9270ac19049270384f022",
+      "test": "deletion falls back live, new IDs never capture the old URL, and the screen stays read-only",
+      "version": "v2.1.3",
+      "decision": "houseplan-card#1920: first baseline, frames reviewed by the task agent",
+      "acceptedAt": "2026-12-22T23:03:36.962Z",
+      "environment": {
+        "chromium": "153.0.8010.12",
+        "platform": "linux",
+        "arch": "x64",
+        "fonts": "f94cdb989e177fc4"
+      }
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "kind": "bug",
+      "what": "План открыт не вписанным, часть этажа за краем экрана.",
+      "issue": 1949,
+      "version": "v2.2.0-beta.6",
+      "run": "https://github.com/Matysh/houseplan-e2e/actions/runs/51328182559",
+      "by": "agent",
+      "at": "2026-12-23T13:57:05.209Z",
+      "frames": {
+        "admin/panel-profiles/profile-url-local-precedence.png": {
+          "status": "changed",
+          "ratio": 0.3872797309027778
+        },
+        "admin/spaces/space-deleted.png": {
+          "status": "changed",
+          "ratio": 0.31968034351145036
+        },
+        "mobile/panel-kiosk/native-mobile-kiosk.png": {
+          "status": "changed",
+          "ratio": 0.31886132315521626
+        }
+      }
+    },
+    {
+      "kind": "noise",
+      "what": "В кадре напечатан размер архива, а он растёт вместе с планом. Сценарий теперь режет архив до постоянного размера и снимает кадр под другим именем.",
+      "version": "v2.2.0-beta.6",
+      "run": "https://github.com/Matysh/houseplan-e2e/actions/runs/51328182559",
+      "by": "agent",
+      "at": "2026-12-23T13:57:05.209Z",
+      "frames": {
+        "admin/transfer-import/import-refused-damaged-zip.png": {
+          "status": "changed",
+          "ratio": 0.00002387152777777778
+        }
+      }
+    },
+    {
+      "kind": "bug",
+      "what": "Новая надпись получает размер 4,8 см и не видна на большом этаже. По решению владельца нужно 30 см.",
+      "issue": 1950,
+      "version": "v2.2.0-beta.6",
+      "run": "https://github.com/Matysh/houseplan-e2e/actions/runs/51328182559",
+      "by": "agent",
+      "at": "2026-12-23T14:25:45.623Z",
+      "frames": {
+        "admin/editor-decor/text-after-reload.png": {
+          "status": "changed",
+          "ratio": 0.0018114861641221375
+        },
+        "admin/editor-decor/text-dialog.png": {
+          "status": "changed",
+          "ratio": 0.006176215277777778
+        }
+      }
+    },
+    {
+      "kind": "bug",
+      "what": "План вписан по одному дивану, контур из стен нулевой толщины остался за краем экрана.",
+      "issue": 1951,
+      "version": "v2.2.0-beta.6",
+      "run": "https://github.com/Matysh/houseplan-e2e/actions/runs/51328182559",
+      "by": "agent",
+      "at": "2026-12-23T14:42:32.401Z",
+      "frames": {
+        "admin/space-copy-lifecycle/copy-composition-10-after-reload.png": {
+          "status": "changed",
+          "ratio": 0.5426973998091603
+        }
+      }
+    }
+  ]
+}
