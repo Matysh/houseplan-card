@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52621,
+  "revision": 52622,
   "nextTicket": 1218,
   "nextFence": 1218,
   "tasks": {
@@ -367,40 +367,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "03cdc5e8759f82ab1ba2f59d4b2c8bcdb3ebf3d9"
-      }
-    },
-    "1888": {
-      "issue": 1888,
-      "branch": "codex/1888-physical-archive-oracle",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "e760f083ca7cc01b9bf56a1ae79b4cd2597c01b9",
-      "mergedSha": "baa6a0cad569dad886ce8d4eff4f0f646eb39d2c",
-      "mergedAt": 1797785007123,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1888:1:8e9fccf5ed4d03a7a13e34ecd6637da769d03c42:e760f083ca7cc01b9bf56a1ae79b4cd2597c01b9",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "baa6a0cad569dad886ce8d4eff4f0f646eb39d2c"
       }
     },
     "1889": {
@@ -2507,7 +2473,8 @@
       },
       "releaseTag": "v2.2.0-beta.7",
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "b4a8fc5f2c4c409f24ff48b8c614f5b1a6545717"
       }
     }
   },
@@ -3710,6 +3677,18 @@
           "execution": "github"
         },
         "delivered": true
+      }
+    },
+    "dev-build:51403315269:1:1958": {
+      "digest": "4df215a3ac950796ff00d7524ca6d46133d1baa97d476b23995411f7da4f0256",
+      "issue": 1958,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1958,
+        "at": 1798049722029,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "b4a8fc5f2c4c409f24ff48b8c614f5b1a6545717"
       }
     }
   },
