@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51965,
+  "revision": 51966,
   "nextTicket": 1183,
   "nextFence": 1183,
   "tasks": {
@@ -105,42 +105,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "f7b252d8f0c63e6fa3c87712099b5f06bac010e5"
-      }
-    },
-    "1369": {
-      "issue": 1369,
-      "branch": "codex/issue-1369-sole-space-facade",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "4f9f245f35b316c5ced02df44e4c575a86371f8b",
-      "mergedSha": "5d522469dd04bb0630f3a890652e32e94fe02c2e",
-      "mergedAt": 1794193192943,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": false,
-        "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "classificationAt": "b43039b559556f21325ae0ad14b4317bb60b1054",
-        "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
-        "commentFacts": {
-          "labels": true,
-          "milestone": false,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "5d522469dd04bb0630f3a890652e32e94fe02c2e"
       }
     },
     "1391": {
