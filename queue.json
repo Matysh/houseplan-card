@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53007,
+  "revision": 53008,
   "nextTicket": 1240,
   "nextFence": 1240,
   "tasks": {
@@ -2467,7 +2467,17 @@
         "docs/CHANGELOG.ru.md",
         "docs/release-ledger/v2.1.3/1967.json",
         "src/houseplan-card.ts"
-      ]
+      ],
+      "reason": "s6-material-changed",
+      "notice": {
+        "key": "1:s6-material-changed",
+        "reason": "s6-material-changed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1798073664794,
+        "entry": 1,
+        "eventId": "finish:a741dad8-4bc8-44b2-8f41-4eeeefd55a67:finish:2:return:return:1967"
+      }
     }
   },
   "ownerDecisions": {},
@@ -3430,21 +3440,14 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1967,
-    "worker": "github-coordinator",
-    "token": "1239:github:51477199034:1:tick:2:admit",
-    "fence": 1239,
-    "materialSha": "7aa944216517d6559545811e7aa042375d6a278c",
-    "expectedBase": "8dc7bf557a3fcc572f893378840f3ff0cd273605",
-    "phase": "testing",
-    "admittedAt": 1798073635447,
-    "expiresAt": 1798073960702,
-    "patchId": "5227da4a08c099b3bff185bdf9fe77c5332190d6"
-  },
+  "active": null,
   "events": {
     "finish:a741dad8-4bc8-44b2-8f41-4eeeefd55a67:finish:1:synchronized": {
       "digest": "811051473840e44928eb2b78ec2a299f9ae282761918763c3a354a23d643da2e",
+      "issue": 1967
+    },
+    "finish:a741dad8-4bc8-44b2-8f41-4eeeefd55a67:finish:2:return": {
+      "digest": "7bb408ef0c2f8fbe15d319f310a6eaefa7b81edda702d7faea9b3c1ab7cca2ba",
       "issue": 1967
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3501,6 +3504,25 @@
         "layer": "product",
         "materialSha": "bfaf5f5d5deae03624942460b907c84267a23d5b",
         "phase": "sync"
+      }
+    },
+    "finish:a741dad8-4bc8-44b2-8f41-4eeeefd55a67:finish:2:return:return:1967": {
+      "digest": "7bb408ef0c2f8fbe15d319f310a6eaefa7b81edda702d7faea9b3c1ab7cca2ba",
+      "issue": 1967,
+      "message": {
+        "kind": "return",
+        "issue": 1967,
+        "at": 1798073664794,
+        "entry": 1,
+        "notice": {
+          "key": "1:s6-material-changed",
+          "reason": "s6-material-changed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1798073664794,
+          "entry": 1,
+          "eventId": "finish:a741dad8-4bc8-44b2-8f41-4eeeefd55a67:finish:2:return:return:1967"
+        }
       }
     }
   },
