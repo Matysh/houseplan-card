@@ -367,6 +367,18 @@ test('#1038 compact group press consumes an existing invalid hidden field instea
   assert.deepEqual(h.host._serverCfg,initial);assert.equal(h.state.writes.length,0);assert.equal(h.state.records.length,0);
 });
 
+test('#1038 compact group press waits for the previous write instead of starting a gesture',async()=>{
+  // Without a field draft only the compact rule stands between the press and an unsaved drag.
+  const h=groupHarness(),prior=deferred();h.editor.width=850;
+  assert.equal(h.editor.panelOpen,false);assert.equal(h.editor.fields.draft,null);
+  h.host._writesPending=true;h.host._writeChain=prior.promise;
+  assert.equal(h.editor.beforeDecorGroupPress(),false);
+  h.host._writesPending=false;prior.resolve();
+  for(let turn=0;turn<10;turn++)await Promise.resolve();
+  assert.equal(h.editor.beforeDecorGroupPress(),true,'the next press after the write is accepted');
+  assert.equal(h.state.writes.length,0);assert.equal(h.state.records.length,0);
+});
+
 test('Save applies both furniture heights, dimensions, and reflection in one history step',async()=>{
   const h=harness();
   const shape=h.host._curSpaceCfg.decor[0];

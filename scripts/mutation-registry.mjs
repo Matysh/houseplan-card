@@ -564,7 +564,12 @@ const MUTANT_DEFINITIONS = [
     because: '#1051 AC6: a trusted Linux SVG LED context press must not seed a scene pan that survives the menu and moves the viewport on a later buttons=0 motion. The ordinary emitted listener and viewport oracle require a real browser; nightly execution only.',
     patches: [{ file: 'src/led-strip-editor.ts',
       find: '          if (e.button === 2) e.stopPropagation();',
-      replace: '          if (false && e.button === 2) e.stopPropagation();' }],
+      replace: '          if (false && e.button === 2) e.stopPropagation();' },
+    // The shared editor input takes a mouse right press first; the strip keeps
+    // its own guard for a pen. Only both together leave the press to the scene.
+    { file: 'src/editor-interaction.ts',
+      find: '    if (event.button === 2) { event.stopPropagation(); return; }',
+      replace: '    if (event.button === 2) return;' }],
   },
   {
     id: 'direct-signal-detached-host-acquires-1053',
@@ -12827,9 +12832,10 @@ const MUTANT_DEFINITIONS = [
   },
   {
     id: 'grid-scale-opening-symbol-unscaled',
-    guard: 'node demo/smoke_grid_scale_invariance.mjs',
-    because: 'door leaves, window bars and gate panels are visual geometry and must keep the '
-      + 'same screen footprint on physically equivalent grids (#239)',
+    guard: 'npx tsc -p tsconfig.test.json && node scripts/fix-test-build.mjs '
+      + '&& node --test --test-name-pattern="opening ink keeps its size" test/opening-symbol.test.mjs',
+    because: 'door leaves and gate panels keep their size in centimetres. Every plan is drawn in '
+      + 'physical units, so comparing two grids cannot see a wrong constant (#239, #1842)',
     patches: [{
       file: 'src/render/opening-symbol.ts',
       find: '  const visualScale = 5;',
@@ -19077,8 +19083,12 @@ const wallNodeDelete1045Cases = [
 const decorLine1046Cases = [
   { id:'decor-line-first-properties-panel-stale-1046', guard:'node demo/smoke_decor_creation_selection.mjs',
     because:'#1046 AC1: continuing the Line preview must not retain an empty or previous Properties panel after accepted creation; real immediate field editing crosses the Lit/live-frame boundary.',
+    // Two owners keep the panel current: the selection at commit and the named
+    // draft update, which passes the live painter. Break both.
     patches:[{file:'src/houseplan-editor-runtime.ts',find:'      // Select while the draft is terminal, before the continuing live preview.\n      this.properties.syncNative();',
-      replace:'      // Select while the draft is terminal, before the continuing live preview.'}] },
+      replace:'      // Select while the draft is terminal, before the continuing live preview.'},
+    {file:'src/editors/properties/editor.ts',find:"      changed: () => this.host.requestUpdate('propertiesDraft', null),",
+      replace:'      changed: () => this.host.requestUpdate(),'}] },
   { id:'decor-line-server-history-retains-anchor-1046', guard:'node --test test/node-history-runtime.test.mjs',
     because:'#1046 AC5: a foreign server node command must retire the active Line owner before its asynchronous history write.',
     patches:[{file:'src/houseplan-editor-runtime.ts',find:"private _runNodeHistory(direction: 'undo' | 'redo'): void {\n    this.decorLine.reset();",
@@ -19174,7 +19184,7 @@ const decorGroup1038Cases = [
     because:'#1038 AC1/6: a same-content external revision retires selection but a fresh explicit same-ID selection must establish a new current owner.',
     patches:[{file:'src/editors/properties/editor.ts',find:'      && (!identity || this.identity === this.selected)) return;',replace:'      ) return;'}]},
   {id:'decor-group-compact-press-skips-field-gate-1038',guard:'node --test test/properties-editor.test.mjs',
-    because:'#1038 AC6: compact group pointer input consumes a retained invalid field instead of creating an unsaved drag preview.',
+    because:'#1038 AC6: compact group pointer input waits for the previous write instead of creating an unsaved drag preview. A dirty field is held by its own draft guard; the pending write without a draft depends on the compact rule alone.',
     patches:[{file:'src/editors/properties/editor.ts',find:'return this.beforeIntent(() => {}, false, true);',replace:'return this.beforeIntent(() => {});'}]},
   {id:'decor-group-active-line-shortcut-steals-anchor-1038',guard:'node demo/smoke_decor_multiselect.mjs',
     because:'#1038 AC5: real Ctrl+A/M during an active two-click Line preserves the exact anchor, draft, selection and next clean segment.',
@@ -19207,7 +19217,7 @@ const decorGroup1038Cases = [
 
 const editorLatency1075Cases = [
   {id:'decor-history-rebuilds-physical-walls-1075', guard:compiledNodeSmoke('smoke_editor_command_latency'),
-    because:'#1075 AC8: native furniture Undo/Redo must preserve warm physical caches and identical cold-reference SVG. Mutate the current physical-key owner: generic nonphysical restore now also preserves the old decor-only fast path.',
+    because:'#1075 AC8: native furniture placement and Undo/Redo must preserve warm physical caches and identical cold-reference SVG. Retained floor pools hide a wrong key from Undo/Redo, so the first placement is the witness. Mutate the current physical-key owner: generic nonphysical restore now also preserves the old decor-only fast path.',
     patches:[{file:'src/structural-space-record.ts',
       find:"physicalRecord(record, ['decor', 'title', ...nonStructural,",
       replace:"physicalRecord(record, ['__mutation_never_excluded__', 'title', ...nonStructural,"}]},

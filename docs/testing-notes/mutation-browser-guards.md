@@ -64,6 +64,13 @@ controls those pixels. W6 now targets an eager 3D source request after hiding
 borders on a warm scene; the page still settles to Flat and the specific
 zero-requests assertion distinguishes the broken path.
 
+#1992 repairs five witnesses that newer protections had made blind. Opening ink
+moves to `test/opening-symbol.test.mjs`: every plan is now drawn in physical
+units, so two grids shrink together and only the size itself shows the error.
+The furniture-history witness counts builds at the first placement, because the
+retained floor pools answer Undo and Redo. The Line panel and the LED press each
+have two owners now, and their mutants break both.
+
 `led-unbound-in-view` moved to `test/led-strip-runtime.test.mjs` in #791: its guard
 requires a non-null marker absent from runtime devices, whereas the browser's
 `marker: null` fixture exits before the mutated guard. The Node witness checks the
@@ -83,9 +90,9 @@ that transition events alone prove disposal.
 | Browser harness integrity | 4 | The mutation breaks page-error, round-trip or page-registration observation in the browser harness itself. |
 | Paint, cascade and layer composition | 104 | The invariant depends on computed CSS, SVG paint, clipping, stacking or pixels produced by Chromium. |
 | Pointer geometry and trusted interaction | 106 | The invariant depends on hit testing, pointer capture, touch/keyboard dispatch or live DOM geometry. |
-| Responsive DOM layout | 58 | The invariant depends on measured element boxes, responsive breakpoints, native/HA dialog shells or focusable target size. |
+| Responsive DOM layout | 57 | The invariant depends on measured element boxes, responsive breakpoints, native/HA dialog shells or focusable target size. |
 | Custom-element and HA browser lifecycle | 274 | The invariant crosses Lit/custom-element lifecycle, browser storage/events, lazy loading or a complete HA-card state transition. |
-| **Total** | **555 / 200** | Retained diagnostic metadata for the existing registry reader; browser-only reasons are documented below. This is not a task or release gate. |
+| **Total** | **554 / 200** | Retained diagnostic metadata for the existing registry reader; browser-only reasons are documented below. This is not a task or release gate. |
 
 
 ## Historical measurements (2026-09-27)
@@ -733,7 +740,6 @@ The invariant depends on measured element boxes, responsive breakpoints, native/
 - `fit-house-hidden-walls-vote`
 - `grid-scale-imperial-roundtrip-drift`
 - `grid-scale-opening-hit-unscaled`
-- `grid-scale-opening-symbol-unscaled`
 - `grid-scale-plan-chrome-unscaled`
 - `grid-scale-static-factor-missing`
 - `hidden-room-names-compact-svg-fallback`

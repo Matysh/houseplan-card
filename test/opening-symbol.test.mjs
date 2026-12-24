@@ -110,6 +110,21 @@ test('shared renderer emits the expected visible symbol for every opening type',
   assert.ok(openingVisibleMetrics(spec({ type: 'gate' })).gateDepth > 0);
 });
 
+test('#239 opening ink keeps its size in centimetres for every opening type', () => {
+  // Every plan is drawn in physical units, so two grids can no longer expose a wrong
+  // constant by comparison: both would shrink together. Pin the size itself.
+  const near = (value, cm, label) => assert.ok(Math.abs(Number(value) - renderLengthFromCm(cm)) < 1e-9, `${label}: ${value}`);
+  for (const [type, leaves] of [['door', 1], ['gate', 2]]) {
+    const text = templateText(renderOpeningVisibleGeometry(spec({ type })));
+    const heights = [...text.matchAll(/<rect rx=[^>]* height="([\d.]+)"/g)].map(match => match[1]);
+    assert.equal(heights.length, leaves, type);
+    for (const height of heights) near(height, 4.2, `${type} leaf`);
+    const jambs = [...text.matchAll(/<line x1="[^>]*?stroke-width="([\d.]+)"/g)].map(match => match[1]);
+    assert.equal(jambs.length, 2, type);
+    for (const width of jambs) near(width, 3, `${type} jamb`);
+  }
+});
+
 test('an open passage emits no visible symbol at all', () => {
   const passageText = templateText(renderOpeningVisibleGeometry(spec({
     type: 'passage', amount: 1, flipH: true, flipV: true,

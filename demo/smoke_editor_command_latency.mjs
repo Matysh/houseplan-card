@@ -76,7 +76,11 @@ try {
       }
       throw Error('No uncovered native placement point');
     }, large ? 5 : 1);
+    // The first sight of this furniture is the exact proof: Undo and Redo return to
+    // records the retained floor pools already know, whatever their key contains.
+    const beforePlacement = await observation();
     await page.mouse.click(point.x, point.y); await wait();
+    check(`latency.${large}.placement.zero_structural_builds`, (await observation()).builds, beforePlacement.builds);
     const placed = await stored(), spaceId = await card.evaluate(c => c._space);
     const shape = placed.spaces.find(s => s.id === spaceId).decor[0];
     assert.ok(shape?.id, 'native furniture is durably stored');
