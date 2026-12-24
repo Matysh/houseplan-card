@@ -1,0 +1,1 @@
+{"schema":1,"issue":1973,"baseStable":"v2.2.0","category":"stable-fix","rationale":"The first-frame wait counts the page's own shader compilation, so a slow device loses a working 3D view."}
