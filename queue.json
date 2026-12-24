@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53116,
+  "revision": 53117,
   "nextTicket": 1246,
   "nextFence": 1246,
   "tasks": {
@@ -2433,155 +2433,25 @@
     "1972": {
       "issue": 1972,
       "branch": "issue/1972-release-return-9359180402c0",
-      "layer": "product",
       "track": "show",
-      "ownerAssigned": false,
-      "syncMode": "merge",
-      "mergeSourceSha": "9359180402c092a1bd005aa4af7475fd33b5b6b0",
-      "releaseTag": "v2.2.0",
-      "materialSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
-      "ownerDecision": null,
-      "ticket": 1245,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798088695297,
-      "reviewEntry": 2,
-      "patchId": "aaef26971dd55761dbbc9002c2c6865ae38ca6ac",
-      "changedFiles": [
-        "custom_components/houseplan/const.py",
-        "custom_components/houseplan/manifest.json",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/RELEASE-NOTES.md",
-        "docs/changelog_user_stable_en.md",
-        "docs/changelog_user_stable_ru.md",
-        "docs/release-ledger/cycle.json",
-        "package-lock.json",
-        "package.json",
-        "src/houseplan-card.ts",
-        "src/houseplan-editor-runtime.ts"
-      ],
-      "s6": {
-        "id": "20261224T050512684-6640016b",
-        "name": "Тесты для задачи #1972 (перед ревью)",
-        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261224T050512684-6640016b/report.json",
-        "materialSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
-        "status": "passed",
-        "finishedAt": "2026-12-24T05:06:38.994Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 2,
-      "notice": {
-        "key": "1:review-findings",
-        "reason": "review-findings",
-        "status": "delivered",
-        "fromStatus": "S7-code-review",
-        "at": 1798085511091,
-        "entry": 1,
-        "requestId": "review:1972:1:5f30d2e5e5824fd5be2e85a556081c444a6f699e:f606fa675bd038528fab47fce7400941ab38a897",
-        "reviewReturn": {
-          "token": "1244:release-return-finish:895da4d7-a6e6-42b0-91e8-cafc2cf15a87:finish:1:admit",
-          "materialSha": "7631b7b806011825f0dd0ea37407bec6a1c560cd",
-          "runId": 51506197855,
-          "runAttempt": 1
-        },
-        "transitionConfirmed": true
-      },
+      "layer": "product",
+      "status": "S8-merged",
+      "expectedBase": "f606fa675bd038528fab47fce7400941ab38a897",
+      "mergedSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
+      "mergedAt": 1798089057859,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1972:2:aaef26971dd55761dbbc9002c2c6865ae38ca6ac:f606fa675bd038528fab47fce7400941ab38a897",
-      "reviewMaterial": {
-        "materialSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
-        "expectedBase": "f606fa675bd038528fab47fce7400941ab38a897",
-        "patchId": "aaef26971dd55761dbbc9002c2c6865ae38ca6ac"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1972:2:aaef26971dd55761dbbc9002c2c6865ae38ca6ac:f606fa675bd038528fab47fce7400941ab38a897",
-        "eventId": "github:51514762403:1:tick:0:review-retry",
-        "at": 1798088832310,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1972,
-        "requestId": "review:1972:2:aaef26971dd55761dbbc9002c2c6865ae38ca6ac:f606fa675bd038528fab47fce7400941ab38a897",
-        "kind": "code",
-        "base": "f606fa675bd038528fab47fce7400941ab38a897",
-        "materialSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
-        "patchId": "aaef26971dd55761dbbc9002c2c6865ae38ca6ac",
-        "workflowRunId": 51514822001,
-        "workflowRunAttempt": 1,
-        "materialDigest": "cb14c42508061ba0aae66eb1fc3627545780f1cc44f4d45fd298a16d5d3dbaab",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Возврат v2.2.0 в dev можно принимать. Блокер и улучшение из первого раунда устранены. Записи #1967 и #1969 убраны из `## Unreleased` / `## Не выпущено` обоих технических changelog, а пустая строка перед `## v2.2.0` восстановлена. Раздел `## v2.2.0` не изменился. Остальное уже было проверено в первом раунде и в этом раунде не менялось: версии, stable-заметки, пользовательские stable-changelog и цикл v2.2.0→v2.3.0. Новых рисков правка не добавила.",
-          "understanding": "Задача — служебный возврат опубликованного тега v2.2.0 (9359180) в dev. В материале три коммита:\n- 19407a7: merge тега с union-драйвером для CHANGELOG;\n- 7631b7b: открытие цикла v2.2.0→v2.3.0 (milestone 27);\n- c54ee97 «Keep already released 2.2.0 fixes out of Unreleased»: исправление по ревью раунда 1.\n\nВ раунде 1 был один блокер. Исправления #1967 и #1969 уже вышли в v2.2.0, но после union-merge их записи остались в разделе невыпущенного. Улучшение касалось пропавшей пустой строки перед заголовком `## v2.2.0`.\n\nСейчас в head раздел Unreleased обоих файлов содержит только записи, которых нет в теге: #1865, #1965, #1864 и #1954. Перед `## v2.2.0` стоит пустая строка. Опубликованный раздел содержит те же строки, что в diff относительно base. Diff base→head больше не содержит строк Unreleased о #1967/#1969, остались только их выпущенные формулировки внутри `## v2.2.0`.",
-          "analysis": [
-            {
-              "topic": "Блокер раунда 1: #1967/#1969 в Unreleased",
-              "assessment": "Устранён. Обе записи и пустая строка, которая их отделяла, удалены из раздела невыпущенного в обоих языках. В разделе `## v2.2.0` записи о #1967 и #1969 остались, поэтому опубликованный раздел по-прежнему совпадает с тегом и `publishedChangelogsMatch` не затронут. Записи четырёх невыпущенных задач остались на месте.",
-              "evidence": "docs/CHANGELOG.md:3-8 — Unreleased с #1865, #1965, #1864, #1954; :15-16 — #1967/#1969 только в v2.2.0. docs/CHANGELOG.ru.md:9-14 и :21-22 — то же. В diff base→head строки Unreleased о #1967/#1969 стоят как удалённые."
-            },
-            {
-              "topic": "Улучшение раунда 1: пустая строка перед `## v2.2.0`",
-              "assessment": "Выполнено. Граница разделов теперь оформлена так же, как в остальном файле и в результате `mergeWithHistoryBoundary`.",
-              "evidence": "docs/CHANGELOG.md:9 (пустая) → :10 `## v2.2.0 — 2026-12-24`; docs/CHANGELOG.ru.md:15 → :16."
-            },
-            {
-              "topic": "Объём исправляющего коммита",
-              "assessment": "Коммит c54ee97 трогает только раздел невыпущенного в двух технических changelog. Продуктовый код, версии, stable-заметки и cycle.json он не меняет, поэтому выводы раунда 1 по этим файлам остаются в силе: версия 2.2.0 одинаковая во всех местах, RELEASE-NOTES совпадают с тегом, цикл v2.3.0/milestone 27 соответствует `planStableCycle`.",
-              "evidence": "git_log: c54ee97 «Keep already released 2.2.0 fixes out of Unreleased», User-Visible: no; в diff base→head по остальным файлам те же изменения, что были проверены в раунде 1."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сборку и тесты я не запускал. Опирался на отчёт S6 «Тесты для задачи #1972 (перед ревью)» по материалу c54ee97: статус passed, failures пусты. Содержимое отчёта мне недоступно.\n\nПо исходникам изучены head-версии docs/CHANGELOG.md и docs/CHANGELOG.ru.md (начало файлов до первых записей beta.8), полный diff base→head и журнал коммитов.\n\nПовторно байт в байт с тегом раздел `## v2.2.0` я не сравнивал. Совпадение следует из того, что в раунде 1 раздел совпадал с тегом, а текущие строки совпадают с ним по тексту diff. Как и в раунде 1, не проверено внешне, существует ли milestone 27 и открыт ли он.",
-          "outsideFindings": []
-        },
-        "usage": {
-          "input_tokens": 6,
-          "cache_creation_input_tokens": 32896,
-          "cache_read_input_tokens": 65271,
-          "output_tokens": 2719,
-          "output_tokens_details": {
-            "thinking_tokens": 127
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 32896,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nВозврат v2.2.0 в dev можно принимать. Блокер и улучшение из первого раунда устранены. Записи #1967 и #1969 убраны из `## Unreleased` / `## Не выпущено` обоих технических changelog, а пустая строка перед `## v2.2.0` восстановлена. Раздел `## v2.2.0` не изменился. Остальное уже было проверено в первом раунде и в этом раунде не менялось: версии, stable-заметки, пользовательские stable-changelog и цикл v2.2.0→v2.3.0. Новых рисков правка не добавила.\n\n## Понимание решения\n\nЗадача — служебный возврат опубликованного тега v2.2.0 (9359180) в dev. В материале три коммита:\n- 19407a7: merge тега с union-драйвером для CHANGELOG;\n- 7631b7b: открытие цикла v2.2.0→v2.3.0 (milestone 27);\n- c54ee97 «Keep already released 2.2.0 fixes out of Unreleased»: исправление по ревью раунда 1.\n\nВ раунде 1 был один блокер. Исправления #1967 и #1969 уже вышли в v2.2.0, но после union-merge их записи остались в разделе невыпущенного. Улучшение касалось пропавшей пустой строки перед заголовком `## v2.2.0`.\n\nСейчас в head раздел Unreleased обоих файлов содержит только записи, которых нет в теге: #1865, #1965, #1864 и #1954. Перед `## v2.2.0` стоит пустая строка. Опубликованный раздел содержит те же строки, что в diff относительно base. Diff base→head больше не содержит строк Unreleased о #1967/#1969, остались только их выпущенные формулировки внутри `## v2.2.0`.\n\n## Разбор решения\n\n### Блокер раунда 1: #1967/#1969 в Unreleased\n\nУстранён. Обе записи и пустая строка, которая их отделяла, удалены из раздела невыпущенного в обоих языках. В разделе `## v2.2.0` записи о #1967 и #1969 остались, поэтому опубликованный раздел по-прежнему совпадает с тегом и `publishedChangelogsMatch` не затронут. Записи четырёх невыпущенных задач остались на месте.\n\nОснование: docs/CHANGELOG.md:3-8 — Unreleased с #1865, #1965, #1864, #1954; :15-16 — #1967/#1969 только в v2.2.0. docs/CHANGELOG.ru.md:9-14 и :21-22 — то же. В diff base→head строки Unreleased о #1967/#1969 стоят как удалённые.\n\n### Улучшение раунда 1: пустая строка перед `## v2.2.0`\n\nВыполнено. Граница разделов теперь оформлена так же, как в остальном файле и в результате `mergeWithHistoryBoundary`.\n\nОснование: docs/CHANGELOG.md:9 (пустая) → :10 `## v2.2.0 — 2026-12-24`; docs/CHANGELOG.ru.md:15 → :16.\n\n### Объём исправляющего коммита\n\nКоммит c54ee97 трогает только раздел невыпущенного в двух технических changelog. Продуктовый код, версии, stable-заметки и cycle.json он не меняет, поэтому выводы раунда 1 по этим файлам остаются в силе: версия 2.2.0 одинаковая во всех местах, RELEASE-NOTES совпадают с тегом, цикл v2.3.0/milestone 27 соответствует `planStableCycle`.\n\nОснование: git_log: c54ee97 «Keep already released 2.2.0 fixes out of Unreleased», User-Visible: no; в diff base→head по остальным файлам те же изменения, что были проверены в раунде 1.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСборку и тесты я не запускал. Опирался на отчёт S6 «Тесты для задачи #1972 (перед ревью)» по материалу c54ee97: статус passed, failures пусты. Содержимое отчёта мне недоступно.\n\nПо исходникам изучены head-версии docs/CHANGELOG.md и docs/CHANGELOG.ru.md (начало файлов до первых записей beta.8), полный diff base→head и журнал коммитов.\n\nПовторно байт в байт с тегом раздел `## v2.2.0` я не сравнивал. Совпадение следует из того, что в раунде 1 раздел совпадал с тегом, а текущие строки совпадают с ним по тексту diff. Как и в раунде 1, не проверено внешне, существует ли milestone 27 и открыт ли он.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: f606fa675bd038528fab47fce7400941ab38a897 → c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1972, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nВозвращаем в dev точный опубликованный тег v2.2.0, сохраняя историю релиза и следующий цикл v2.3.0. Вторая редакция отличается от уже проверенной только двумя техническими changelog.\n\n### Исправления по предыдущему ревью\n\n- Блокер: #1967 и #1969 удалены только из списков «Не выпущено» / Unreleased обоих changelog. Сверка показала, что остальные пункты этого раздела и вся история начиная с v2.2.0 не изменились; раздел v2.2.0 в обоих файлах совпадает с опубликованным коммитом.\n- Улучшение: после последнего пункта в обоих файлах восстановлена пустая строка перед заголовком v2.2.0. Проверены границы разделов и `git diff --check`.\n\nИзменения внесены отдельным коммитом, без изменения тега, продуктового кода или метаданных цикла. Пакет не пересобираем и релиз не переиздаём.\n```\n\n</details>\n",
-        "createdAt": "2026-12-24T05:10:11.225Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1972,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1972",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "Возвращаем в dev точный опубликованный тег v2.2.0, сохраняя историю релиза и следующий цикл v2.3.0. Вторая редакция отличается от уже проверенной только двумя техническими changelog.\n\n### Исправления по предыдущему ревью\n\n- Блокер: #1967 и #1969 удалены только из списков «Не выпущено» / Unreleased обоих changelog. Сверка показала, что остальные пункты этого раздела и вся история начиная с v2.2.0 не изменились; раздел v2.2.0 в обоих файлах совпадает с опубликованным коммитом.\n- Улучшение: после последнего пункта в обоих файлах восстановлена пустая строка перед заголовком v2.2.0. Проверены границы разделов и `git diff --check`.\n\nИзменения внесены отдельным коммитом, без изменения тега, продуктового кода или метаданных цикла. Пакет не пересобираем и релиз не переиздаём."
-        },
-        "artifactId": 17739336046,
-        "runId": 51514822001,
-        "runAttempt": 1,
-        "completedAt": "2026-12-24T05:10:15Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51514822001",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "f606fa675bd038528fab47fce7400941ab38a897"
+      "releaseTag": "v2.2.0",
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -3545,148 +3415,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1972,
-    "worker": "finish",
-    "token": "1245:finish:5797da99-665f-43d0-b67b-bd62d9bb639c:finish:1:admit",
-    "fence": 1245,
-    "materialSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
-    "expectedBase": "f606fa675bd038528fab47fce7400941ab38a897",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798088698789,
-    "expiresAt": 1798092654938,
-    "patchId": "aaef26971dd55761dbbc9002c2c6865ae38ca6ac",
-    "reviewRequest": "review:1972:2:aaef26971dd55761dbbc9002c2c6865ae38ca6ac:f606fa675bd038528fab47fce7400941ab38a897"
-  },
+  "active": null,
   "events": {
-    "release-return-finish:895da4d7-a6e6-42b0-91e8-cafc2cf15a87:finish:2:synchronized": {
-      "digest": "2cbd33975f9cb4caa6fb59b1c8a02546b6569da79730f0a181bcfc48e263e804",
-      "issue": 1972
-    },
-    "finish:a8ea8464-20d5-4f86-95db-914479b6e56d": {
-      "digest": "1afcdd14a6eb3aa0b7765c51f79e71f3e72800110250288f3b84893b97c6895d",
-      "issue": 1972
-    },
-    "finish:05ab898e-e2c7-4afa-9f56-60abbf4a6a97": {
-      "digest": "3771ba6fc2c2dbd5be571ef4d56d1d9edc5b43ab73d7de178235a8fbfa6a3e22",
-      "issue": 1972
-    },
-    "finish:709f73bb-3659-4785-a590-2c7b0da1cc87": {
-      "digest": "adca979fd6d95c0a27562256029dba1bac5940edbb1a6c3797c3a499b0de4ed8",
-      "issue": 1972
-    },
-    "finish:20f5fce8-c5e7-496a-88b0-2629fbd5bd43": {
-      "digest": "9189a8d1b44d9b7f28e5b3abe20e8cc99dd2629ea76aa758f308ab2a57c63ec9",
-      "issue": 1972
-    },
-    "finish:54abbd61-5333-4222-a524-f4f096c5aaf4": {
-      "digest": "c520c41547a51f7f5002c071bce84e85aa398137570b28fcf9864fb6cdd0d3f9",
-      "issue": 1972
-    },
-    "finish:dc0da53a-98a1-4747-b6a8-21e689e160a4": {
-      "digest": "59b451c8e998125460346f94dae5768196090ade5e45d8422f8722591ffd06ea",
-      "issue": 1972
-    },
-    "finish:9d4c16f0-3968-4193-83b4-4b7095dd9b86": {
-      "digest": "a9342c19621e4b755a4a9892778dbbe2299cb06a6a92581147628e443fc14f01",
-      "issue": 1972
-    },
-    "finish:bc8ee111-cc86-421a-89d6-033c1dd68860": {
-      "digest": "9aad51c37b04f2d01342b740226afc3df4a0aa26912e881973d291814f01e245",
-      "issue": 1972
-    },
-    "finish:66803fcb-9115-4d6b-b5fe-2ad2d489d098": {
-      "digest": "a8882121e5e5cedff24cf9ea38742107cd946fb1ebac5f092ab749a8e1e51190",
-      "issue": 1972
-    },
-    "finish:e69b3caa-f07a-4437-91ec-a24169557d4b": {
-      "digest": "9c0a43cb40143d57e2388150201dda61d6eb9b28b08d75d23e61331f5d0f485c",
-      "issue": 1972
-    },
-    "finish:1265a5ec-85ca-4bf6-a717-0da0ae1d2b7a": {
-      "digest": "9fb12b323d5caa92f1df7c4a34d5b1771a0ac7100b61a2bb9850a422b6794f0f",
-      "issue": 1972
-    },
-    "release-return-finish:895da4d7-a6e6-42b0-91e8-cafc2cf15a87:finish:3:s6-label": {
-      "digest": "633a0bb754f07d28db9e82f541be16fa79e8e18cca69bb20503d40583c31e195",
-      "issue": 1972
-    },
-    "release-return-finish:895da4d7-a6e6-42b0-91e8-cafc2cf15a87:finish:4:review-requested": {
-      "digest": "a7bcfae10ee82dbb0a74a965abaa43727e8d4bf7d1b4130329fafde777dca161",
-      "issue": 1972
-    },
-    "github:51506131391:1:tick:0:review-retry": {
-      "digest": "0e01421e5e97a3c573624b701c90b7ac7fb9fb9e68f8f73d2f739472f6b13da1",
-      "issue": 1972
-    },
-    "github:51506131391:1:completions:message:e7fffbc3956b4004ddd9fc1c784f427f4454f3e499d17a462bb549fb2ae6a208": {
-      "digest": "0897de1f2391a2788079f017c8e04f338258f01f5bf8767f97775f4fd3be946c",
-      "issue": 1972
-    },
-    "github:51506131391:1:completions:message:5a710d5d3238e035af0b637b8c2ff12538e1dc35a403647ed23f5aa24cf74fe0": {
-      "digest": "ad28635e49205e1fc21607ecec4fa28f3dcdc779d070453e543e4c7f7a4a2a15",
-      "issue": 1972
-    },
-    "github:51506131391:1:completions:message:1039d4340ee266927c13793c6d58d232546f52b3eed1c2a2cee1d43ee649f8ad": {
-      "digest": "9876604b778c82850636e68780d7f96a34af931aa0d538c4bc112fbaf94602f9",
-      "issue": 1972
-    },
-    "github:51506865853:1:tick:0:review-return": {
-      "digest": "54f9b7c136688890455e379a8166261b32496e594f0602608e64c17f56e24e53",
-      "issue": 1972
-    },
-    "github:51506865853:1:tick:0:return-label": {
-      "digest": "5ec19561d2c02b9fe439b7cc8f1c2977bfa0529aff0d74197c7c468c7a0c187f",
-      "issue": 1972
-    },
-    "github:51506865853:1:completions:report:b92e37365a9fc3a5e248e34a10065da1b695ef7e902228281066de724acc3759": {
-      "digest": "39c4a04bbe1312088e043bb56e7dc0fb1dd9d93763748afb7f2877b6f83163fe",
-      "issue": 1972
-    },
-    "github:51506865853:1:completions:metadata:b1300af0-e659-4f13-bcac-120dff4a2e9d:task-notice:1972::": {
-      "digest": "1a2ad1c2381f1ca0ecca60bdfd969abb41027959f9db3fa1416b4394ff6fd12f",
-      "issue": 1972
-    },
-    "finish:5797da99-665f-43d0-b67b-bd62d9bb639c:finish:2:synchronized": {
-      "digest": "6db50f8078628eb1cbc1644adddc1e154685fc858106784d9c771f3dd278d648",
-      "issue": 1972
-    },
-    "finish:f1c8359e-3723-4739-aebf-0f0b18d3e002": {
-      "digest": "5d04e89140db1ec229f2a0ab4ee63c24acafdbbd37b1529d354ec445a83c8956",
-      "issue": 1972
-    },
-    "finish:5797da99-665f-43d0-b67b-bd62d9bb639c:finish:3:s6-label": {
-      "digest": "f4655fde93e2906c5ed11eaa0341e7295fb84d4ef4a0f9c963d7316edfa4b238",
-      "issue": 1972
-    },
-    "finish:5797da99-665f-43d0-b67b-bd62d9bb639c:finish:4:review-requested": {
-      "digest": "6d9e4cb70dfd1e7533d9bf2a5eb17f1c073daaf8e7fcc3a37f61c09ebb806198",
-      "issue": 1972
-    },
-    "github:51514762403:1:tick:0:review-retry": {
-      "digest": "3af105bf4e673e02bb967a12fd2b7d4e0aa255787ca5d7672bc32148160f31ba",
-      "issue": 1972
-    },
-    "github:51514762403:1:completions:message:19df4c54d3be2af88554b6719de0e21b0ebd7c444c479ff1dbf6948084f3c455": {
-      "digest": "952dbb98dedbcdb73572d44e1ef41dddfd5488a12779d6ce26f017c5a54b479d",
-      "issue": 1972
-    },
-    "github:51514762403:1:completions:message:7683e856f7ec1cb3139b8c2fc3d2682535918f899764ba6fc7e3a891b2062e80": {
-      "digest": "f0b49746e3d216cf09fccd9c939349d75b245a36e821ece5927bfdb024c0598c",
-      "issue": 1972
-    },
-    "github:51514762403:1:completions:message:f460b3fd83ec3bca74caba5b9dc311c86b7020b1f4502dc3d6eec425d4bb01d8": {
-      "digest": "6302d4b2d21a98b4433668060ab136a23afb5851578ba686612dacd8379cddcb",
-      "issue": 1972
-    },
-    "github:51515285513:1:tick:0:review-presentation": {
-      "digest": "b9f9dd6b6aa0ec06c66398f5debada74dc4d9cdfdb8490e9f44abfd6adb6c3d5",
-      "issue": 1972
-    },
-    "github:51515285513:1:tick:0:review-complete": {
-      "digest": "dd34714c8e7fee8ac8c6bd3955120e83b9de10e2bf07909ad48482a93c95945b",
-      "issue": 1972
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3713,146 +3443,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "release-return:895da4d7-a6e6-42b0-91e8-cafc2cf15a87": {
-      "digest": "263cba8b6a0c510aafc9feda8bca34d14bf533357f2379f7c53a9813af167afe",
-      "issue": 1972,
-      "message": {
-        "kind": "queued",
-        "issue": 1972,
-        "at": 1798084520198,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "7631b7b806011825f0dd0ea37407bec6a1c560cd",
-        "delivered": true
-      }
-    },
-    "release-return-finish:895da4d7-a6e6-42b0-91e8-cafc2cf15a87:finish:1:admit": {
-      "digest": "a1af4c786ef4272931e2a216f74917787c5ee4d7bd1515d84589524fddd9887a",
-      "issue": 1972,
-      "message": {
-        "kind": "admitted",
-        "issue": 1972,
-        "at": 1798084525615,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "7631b7b806011825f0dd0ea37407bec6a1c560cd",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "release-return-finish:895da4d7-a6e6-42b0-91e8-cafc2cf15a87:finish:3:s6-complete": {
-      "digest": "0dd1afe26cedb7232ea495362a807c8735706466c9c71c2e4788329ee7a20cd1",
-      "issue": 1972,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1972,
-        "at": 1798085181168,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "7631b7b806011825f0dd0ea37407bec6a1c560cd",
-        "phase": "review",
-        "evidence": {
-          "id": "20261224T035543430-745d67c0",
-          "name": "Тесты для задачи #1972 (перед ревью)",
-          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261224T035543430-745d67c0/report.json",
-          "materialSha": "7631b7b806011825f0dd0ea37407bec6a1c560cd",
-          "status": "passed",
-          "finishedAt": "2026-12-24T04:06:20.155Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:5797da99-665f-43d0-b67b-bd62d9bb639c": {
-      "digest": "b6d73ac90ecb038535250ae152f46accf14a729652ad6ed0801733cd07399e8b",
-      "issue": 1972,
-      "message": {
-        "kind": "queued",
-        "issue": 1972,
-        "at": 1798088695297,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
-        "evidence": {
-          "id": "20261224T035543430-745d67c0",
-          "name": "Тесты для задачи #1972 (перед ревью)",
-          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261224T035543430-745d67c0/report.json",
-          "materialSha": "7631b7b806011825f0dd0ea37407bec6a1c560cd",
-          "status": "passed",
-          "finishedAt": "2026-12-24T04:06:20.155Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:5797da99-665f-43d0-b67b-bd62d9bb639c:finish:1:admit": {
-      "digest": "962dd6a0af89102fe4ad3b037ff36d52dce6c6450c67ab9ab59d30cda2881fb7",
-      "issue": 1972,
-      "message": {
-        "kind": "admitted",
-        "issue": 1972,
-        "at": 1798088698789,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
-        "phase": "sync",
-        "evidence": {
-          "id": "20261224T035543430-745d67c0",
-          "name": "Тесты для задачи #1972 (перед ревью)",
-          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261224T035543430-745d67c0/report.json",
-          "materialSha": "7631b7b806011825f0dd0ea37407bec6a1c560cd",
-          "status": "passed",
-          "finishedAt": "2026-12-24T04:06:20.155Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:5797da99-665f-43d0-b67b-bd62d9bb639c:finish:3:s6-complete": {
-      "digest": "972b5e5aae746ac922cc8e84bb3489baa8744694222a530b82aedb3627d65ad2",
-      "issue": 1972,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1972,
-        "at": 1798088799858,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
-        "phase": "review",
-        "evidence": {
-          "id": "20261224T050512684-6640016b",
-          "name": "Тесты для задачи #1972 (перед ревью)",
-          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261224T050512684-6640016b/report.json",
-          "materialSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
-          "status": "passed",
-          "finishedAt": "2026-12-24T05:06:38.994Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": true,
-        "reviewChanges": "Возвращаем в dev точный опубликованный тег v2.2.0, сохраняя историю релиза и следующий цикл v2.3.0. Вторая редакция отличается от уже проверенной только двумя техническими changelog.\n\n### Исправления по предыдущему ревью\n\n- Блокер: #1967 и #1969 удалены только из списков «Не выпущено» / Unreleased обоих changelog. Сверка показала, что остальные пункты этого раздела и вся история начиная с v2.2.0 не изменились; раздел v2.2.0 в обоих файлах совпадает с опубликованным коммитом.\n- Улучшение: после последнего пункта в обоих файлах восстановлена пустая строка перед заголовком v2.2.0. Проверены границы разделов и `git diff --check`.\n\nИзменения внесены отдельным коммитом, без изменения тега, продуктового кода или метаданных цикла. Пакет не пересобираем и релиз не переиздаём.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
