@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53001,
-  "nextTicket": 1239,
+  "revision": 53002,
+  "nextTicket": 1240,
   "nextFence": 1239,
   "tasks": {
     "1210": {
@@ -2580,6 +2580,20 @@
         "status": "published",
         "sourceSha": "8d83c37fa0c1a7c3adff80856c13d887bebb4b8b"
       }
+    },
+    "1967": {
+      "issue": 1967,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1967-destination-fit-and-panel-menu",
+      "materialSha": "bfaf5f5d5deae03624942460b907c84267a23d5b",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1239,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798073529437,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -3540,7 +3554,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1967
+  ],
   "active": {
     "issue": 1864,
     "worker": "finish",
@@ -3727,6 +3743,19 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:a741dad8-4bc8-44b2-8f41-4eeeefd55a67": {
+      "digest": "094aef4da3ca96caa8d00028a66a23ef29555617bf2e00fc5e6ece8e0c211821",
+      "issue": 1967,
+      "message": {
+        "kind": "queued",
+        "issue": 1967,
+        "at": 1798073529437,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "bfaf5f5d5deae03624942460b907c84267a23d5b"
       }
     }
   },
