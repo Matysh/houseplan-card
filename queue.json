@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53253,
+  "revision": 53254,
   "nextTicket": 1254,
   "nextFence": 1254,
   "tasks": {
@@ -217,40 +217,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "f606fa675bd038528fab47fce7400941ab38a897"
-      }
-    },
-    "1907": {
-      "issue": 1907,
-      "branch": "codex/1907-decor-menu-selection-witnesses",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "436ef3960ea3674fd91c78a0037529c7878c8710",
-      "mergedSha": "96598c3b2ea2ca0b7a5b835d2f727d8ffdda54d5",
-      "mergedAt": 1797895593750,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1907:1:8bdbcd0e06b35c513729ee4d8910423be3aeb024:436ef3960ea3674fd91c78a0037529c7878c8710",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "96598c3b2ea2ca0b7a5b835d2f727d8ffdda54d5"
       }
     },
     "1908": {
@@ -2523,10 +2489,20 @@
       "removedToRelease": false,
       "reviewRequest": "review:1981:1:8d81a55e985f3b0289e6059db2d9a1b6a7c99d96:cfd6d3f62c129f9cf292598ca9717f266b307c01",
       "completion": {
-        "status": "pending",
-        "labels": false,
-        "milestone": false,
-        "comment": false
+        "labels": true,
+        "milestone": "not-required",
+        "comment": true,
+        "status": "complete",
+        "errors": {},
+        "labelsFrom": "S7-code-review",
+        "removedToRelease": false,
+        "commentCurrent": true,
+        "commentDigest": "34c7bc28ce5c545336ab",
+        "commentFacts": {
+          "labels": true,
+          "milestone": "not-required",
+          "target": null
+        }
       },
       "devBuild": {
         "status": "not-required"
