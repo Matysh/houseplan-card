@@ -1,7 +1,7 @@
 import { CM_PER_PLAN_UNIT, RENDER_UNITS_PER_CM, sourcePlanSpanCm } from '../physical-coordinates';
 import { projectViewPlanPair } from '../view-source-coordinates';
 import type { DecorShape } from '../editors/decor/types';
-import { boxCorners, decorStrokeCm } from '../editors/decor/geometry';
+import { boxCorners, decorStrokeCm, decorTextSizeCm } from '../editors/decor/geometry';
 import { GENERATED_FURNITURE_ART } from '../furniture-plan-art.generated';
 import { canonicalFurnitureId } from '../furniture-id';
 import { formatArea } from '../area-format';
@@ -489,12 +489,12 @@ function buildPdfCandidate(
     if (shape.kind === 'line') commands.push({
       kind: 'line', points: [pt([shape.x1 * NORM_W, shape.y1 * NORM_W]),
         pt([shape.x2 * NORM_W, shape.y2 * NORM_W])], stroke: INK,
-      width: Math.max(0.2 * MM, Number(shape.width_cm || 1) * 10 * MM / scale),
+      width: Math.max(0.2 * MM, decorStrokeCm(shape) * 10 * MM / scale),
       dash: shape.line_style === 'dashed' ? [3 * MM, 2 * MM] : undefined,
     });
     else if (shape.kind === 'text') commands.push({
       kind: 'text', rotateWithPlan: true, ...(() => { const [x, y] = pt([shape.x * NORM_W, shape.y * NORM_W]); return { x, y }; })(),
-      text: shape.text, size: Math.max(6, Number(shape.size_cm || 20) * 10 * MM / scale),
+      text: shape.text, size: Math.max(6, decorTextSizeCm(shape) * 10 * MM / scale),
       angle: Number(shape.angle) || 0,
     });
     else if (shape.kind === 'furniture') {

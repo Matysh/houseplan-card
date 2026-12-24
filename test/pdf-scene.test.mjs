@@ -279,6 +279,25 @@ test('#1035 PDF emits decor in stored order after bringing an object forward', a
   assert.deepEqual(labels(reorderDecor(decor,'C','back')),['C','A','B']);
 });
 
+test('#1970 PDF draws decor without its own size as large as the screen does', () => {
+  const decor = [
+    { id: 'line', kind: 'line', x1: .2, y1: .3, x2: .6, y2: .3 },
+    { id: 'label', kind: 'text', text: 'Label', x: .4, y: .4 },
+    { id: 'sized-line', kind: 'line', x1: .2, y1: .5, x2: .6, y2: .5, width_cm: 2 },
+    { id: 'sized-label', kind: 'text', text: 'Sized', x: .4, y: .6, size_cm: 10 },
+  ];
+  // One span is 240 cm, so the room prints at 1:20 and clears the 6 pt minimum.
+  const raw = { ...rawSpace, coordinate_version: 1, cell_cm: 1, openings: [], decor };
+  const output = buildRawPage(raw, { dimensions: false, roomNames: false, decor: true, backdrop: false });
+  const printed = cm => cm * 10 * MM / 20;
+  const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} is not ${expected}`);
+  const label = text => output.commands.find(item => item.kind === 'text' && item.text === text);
+  near(label('Label').size, printed(4.8));
+  near(label('Sized').size, printed(10));
+  const widths = output.commands.filter(item => item.kind === 'line').map(item => item.width);
+  for (const cm of [3.6, 2]) assert.ok(widths.some(width => Math.abs(width - printed(cm)) < 1e-9), `${cm} cm line`);
+});
+
 test('#663 PDF renders both stair symbols and uses stair-adjusted clean area', () => {
   const withStairs = structuredClone(rawSpace);
   withStairs.stairs = [

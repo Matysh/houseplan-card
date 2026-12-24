@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1970,
+  "baseStable": "v2.2.0",
+  "category": "stable-fix",
+  "rationale": "v2.2.0 prints a background label without size_cm at 20 cm instead of 4.8 cm and a line without width_cm at 1 cm instead of 3.6 cm."
+}

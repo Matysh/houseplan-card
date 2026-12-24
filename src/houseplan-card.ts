@@ -107,7 +107,7 @@ import {
   referencedContentUrls, normalizeDeviceDisplay, isAlarmCapable, displayIsNeutral,
   type DeviceDisplayMode, type SpaceSwipePointerStart, liveText, hassValue,
   decorTextLines,
-  DECOR_TEXT_BASE, foregroundCutMode,
+  foregroundCutMode,
 } from './logic';
 import { type SafeResizePlan, type SafeResizeResolution } from './resize';
 import { formatArea } from './area-format';
@@ -416,7 +416,7 @@ import {
   resolveDecorAssets, type DecorAsset,
 } from './decor-assets';
 import {
-  DEFAULT_DECOR_STYLE, boxCorners, decorStrokeCm, decorStyleFromSettings,
+  DEFAULT_DECOR_STYLE, boxCorners, decorStrokeCm, decorStyleFromSettings, decorTextSizeCm,
   decorStyleOf, normalizeAngle, nudgeDecorShape, type DecorBox, type SnapGeometry,
 } from './editors/decor/geometry';
 import { buildRoomFloorPaint, roomFloorGeometry, type RoomFloorPaint } from './room-floor-paint';
@@ -12243,10 +12243,8 @@ export class HouseplanCard extends LitElement {
     return decorStrokeCm(shape) * RENDER_UNITS_PER_CM;
   }
 
-  /** Physical text size; a label without its own size keeps the base font. */
   private _decorTextSizeCm(shape?: DecorShape | null): number {
-    const size = shape?.kind === 'text' ? Number(shape.size_cm) : 0;
-    return Number.isFinite(size) && size > 0 ? size : renderLengthToCm(DECOR_TEXT_BASE);
+    return decorTextSizeCm(shape);
   }
 
   private _decorTextUnits(shape: DecorShape): number {

@@ -1,3 +1,4 @@
+import { DECOR_TEXT_BASE } from '../../logic';
 import { renderLengthToCm } from '../../physical-coordinates';
 import type { DecorShape, DecorStyle } from './types';
 import { safeStoredColor } from '../../color';
@@ -79,6 +80,12 @@ export function decorStrokeCm(
 ): number {
   const width = Number(shape?.width_cm);
   return Number.isFinite(width) && width > 0 ? width : fallback;
+}
+
+/** The physical size of a label; one without its own size keeps the base font. */
+export function decorTextSizeCm(shape: DecorShape | null | undefined): number {
+  const size = shape?.kind === 'text' ? Number(shape.size_cm) : 0;
+  return Number.isFinite(size) && size > 0 ? size : renderLengthToCm(DECOR_TEXT_BASE);
 }
 
 export function decorStyleOf(
