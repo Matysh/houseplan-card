@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53263,
+  "revision": 53264,
   "nextTicket": 1255,
   "nextFence": 1255,
   "tasks": {
@@ -2428,6 +2428,13 @@
         "finishedAt": "2026-12-24T06:53:35.421Z",
         "execution": "wsl",
         "failures": []
+      },
+      "reviewRound": null,
+      "reviewRequest": "review:1975:2:f5b78701c2423561403305241cbd794b7a7e71eb:55b3eb4e1605ed9b281a6dac7706128d5daa452b",
+      "reviewMaterial": {
+        "materialSha": "bfc9fa9abc1d982f258b2e3c42aae84043de824e",
+        "expectedBase": "55b3eb4e1605ed9b281a6dac7706128d5daa452b",
+        "patchId": "f5b78701c2423561403305241cbd794b7a7e71eb"
       }
     },
     "1976": {
@@ -3473,6 +3480,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "code:1975:review:1975:2:f5b78701c2423561403305241cbd794b7a7e71eb:55b3eb4e1605ed9b281a6dac7706128d5daa452b": {
+      "issue": 1975,
+      "kind": "code",
+      "requestId": "review:1975:2:f5b78701c2423561403305241cbd794b7a7e71eb:55b3eb4e1605ed9b281a6dac7706128d5daa452b",
+      "materialSha": "bfc9fa9abc1d982f258b2e3c42aae84043de824e",
+      "expectedBase": "55b3eb4e1605ed9b281a6dac7706128d5daa452b",
+      "patchId": "f5b78701c2423561403305241cbd794b7a7e71eb",
+      "status": "pending",
+      "presentation": {
+        "round": null,
+        "occurredAt": "2026-12-24T06:53:45.646Z"
+      }
     }
   },
   "waiting": [],
@@ -3486,7 +3506,8 @@
     "phase": "review",
     "admittedAt": 1798095189280,
     "expiresAt": 1798098816571,
-    "patchId": "f5b78701c2423561403305241cbd794b7a7e71eb"
+    "patchId": "f5b78701c2423561403305241cbd794b7a7e71eb",
+    "reviewRequest": "review:1975:2:f5b78701c2423561403305241cbd794b7a7e71eb:55b3eb4e1605ed9b281a6dac7706128d5daa452b"
   },
   "events": {
     "github:51519528139:1:spec:1975:spec-request": {
@@ -3567,6 +3588,10 @@
     },
     "finish:fdbe151f-6dac-43ad-9c17-754d624b4e83:finish:3:s6-label": {
       "digest": "589b252f9cfe88cc4721e2912e59329efdc8b7241d588e8804c0a39dbb987013",
+      "issue": 1975
+    },
+    "finish:fdbe151f-6dac-43ad-9c17-754d624b4e83:finish:4:review-requested": {
+      "digest": "cce0673f76e31b28acb40a40e38c2b00cc500ada3bcd0b43d9aec82ac40f357a",
       "issue": 1975
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
