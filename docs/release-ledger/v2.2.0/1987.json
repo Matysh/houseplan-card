@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1987,
+  "baseStable": "v2.2.0",
+  "category": "infra",
+  "rationale": "v2.2.0 has no list of core names for other hosts and only a private image reader. Adds the list, a public name for that reader and an import test; the integration behaves the same."
+}

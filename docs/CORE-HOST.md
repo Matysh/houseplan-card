@@ -17,8 +17,9 @@ A breaking change to the public core contract requires a product major release.
 The public core contract consists of `PlanCommands` and its documented binary
 entry points, the request/reply and failure semantics they expose, the host
 protocols/types in `command_ports.py`, and the documented portable document
-and archive readers/writers, including `PLAN_MODEL_VERSION`. Other importable
-helpers are implementation details unless explicitly documented as host APIs.
+and archive readers/writers, including `PLAN_MODEL_VERSION`. Every name a host
+may import is listed in [Host API names](#host-api-names); other importable
+helpers are implementation details.
 New optional capabilities can be additive; a host advertises them only when
 implemented. A passing old version string never substitutes for a required API.
 
@@ -37,6 +38,8 @@ There are two distinct compatibility checks:
   A later stable in the same major must preserve reading previously supported
   stable documents through explicit readers/migrations and frozen producer
   fixtures. Removing that backward support is a breaking product major change.
+  The one owner-approved exception inside 2.x is #1975: plans without a model 11
+  graph are refused after v2.2.0.
   Cross-major support is only what is explicitly documented and tested.
 
 The current reader contract is:
@@ -44,8 +47,8 @@ The current reader contract is:
 | Container | Container version | Embedded document | Model acceptance |
 |---|---|---|---|
 | `houseplan-plan-transfer` (whole-house plan-only ZIP) | `archive_version: 1` and canonical mimetype v1 | `houseplan-export`, `kind: house`, `export_version: 4`; `house_transfer_api: 1` plus any per-file requirements | Exactly model 11 today; older models need an explicit house migration before they can be promised. |
-| `houseplan-full-backup` (HA installation ZIP) | `version: 1` | `houseplan-export`, `kind: full`; export versions 1–5 accepted subject to extension validation | Nonnegative models through 11, through the existing JSON validation/migration path. |
-| Portable space/full JSON | No ZIP container | `houseplan-export`, `kind: space/full`; export versions 1–5 accepted subject to extension validation | Nonnegative models through 11, through the existing JSON validation/migration path. |
+| `houseplan-full-backup` (HA installation ZIP) | `version: 1` | `houseplan-export`, `kind: full`; export versions 1–5 accepted subject to extension validation | Model 11 with a graph on every floor. Older plans are refused with `obsolete_plan_format` since #1975; [core v2.2.0 converts them](#projects-older-than-model-11). |
+| Portable space/full JSON | No ZIP container | `houseplan-export`, `kind: space/full`; export versions 1–5 accepted subject to extension validation | Model 11 with a graph on every floor. Older plans are refused with `obsolete_plan_format` since #1975; [core v2.2.0 converts them](#projects-older-than-model-11). |
 
 Container schema, document export version and plan model version are independent
 counters. Increasing one does not by itself require a major release if old
@@ -83,6 +86,143 @@ normalization performed at package build); source fingerprint/commit must
 also match. A mismatch fails before release creation/upload, even if asset
 hashes and filenames were updated. Release notes link to this contract at
 the pinned source commit.
+
+## Host API names
+
+Beyond the `PlanCommands` methods described below, a host may import exactly
+the following names from `houseplan_core.<module>`. The list is complete. A
+listed class includes its public methods and fields. Renaming or removing a
+listed name is a breaking change of the public core contract.
+
+Any other importable name is an implementation detail and may change in every
+release, including other names of the same modules. A name with a leading
+underscore is never host API. If a host needs something that is missing here,
+add it to this list first.
+
+`tests_backend/test_core_distribution.py` reads the table from the packaged
+README and imports every name from `houseplan_core`.
+
+| Module | Names | What a host uses them for |
+|---|---|---|
+| `plan_commands` | `PlanCommands`, `PLAN_APIS` | The command service and the API numbers it advertises |
+| `command_ports` | `CommandCache`, `CommandEffects`, `CommandEnvironment`, `CommandError`, `CommandEvidence`, `CommandPolicy`, `ContentAccess`, `CpuExecutor`, `HostIdentity`, `HouseResources`, `ImportLeases`, `PairCommitFailure`, `PlanContent`, `PlanPair`, `PlanStorage`, `PlanTransaction`, `StructuralStaging`, `WriteAuthority` | Ports to implement, their values and failures |
+| `pair_admission` | `admit_pair` | [Convert a stored project](#convert-a-stored-project-to-centimetres) and prove any config/layout pair |
+| `plan_format` | `ObsoletePlanFormat` | The refusal of a plan without a model 11 graph |
+| `graph_write` | `normalize_graph_config` | [Build the graph of a floor drawn in memory](#build-a-floor-without-storage) |
+| `plan_graph_exact` | `GraphError` | The refusal of an invalid graph; a `ValueError` with `code` |
+| `coordinate_canonicalization` | `canonicalize_config_geometry`, `canonicalize_layout_geometry` | Storage port: the config when `save_config` gets `canonical=False`, and the layout in `save_layout` and in a `commit_pair` without `house_files` |
+| `content_index` | `ContentIndex`, `ContentInfo`, `ContentRef`, `ContentSnapshot`, `FilesystemContentIndex`, `content_references`, `internal_reference` | Content port: which files a config references and what is known about them |
+| `plans` | `ContentRetirement`, `QuotaError`, `check_quota`, `is_plan_file`, `plan_basename`, `read_bounded`, `retire_attachments`, `retire_plans` | Content port: plan and attachment files |
+| `decor_assets` | `ASSET_EXTENSIONS`, `ASSET_ID_RE`, `DecorAssetError`, `MIME_BY_EXT`, `ValidatedAsset`, `asset_meta_path`, `asset_refs`, `public_asset`, `read_asset`, `read_catalog`, `validate_asset` | Content port: images and models |
+| `validation` | `MAX_PLAN_BYTES`, `PLAN_EXTENSIONS`, `sanitize_filename` | Upload framing and safe file names |
+| `constants` | `ASSETS_DIR`, `CONTENT_URL`, `DEFAULT_CONFIG`, `ERROR_CODES`, `ERROR_CODE_FAMILIES`, `FILES_DIR`, `FILES_URL`, `IMPORT_PREVIEW_TTL_S`, `MAX_BACKGROUND_ASSET_BYTES`, `MAX_DECOR_ASSETS_BYTES`, `MAX_DECOR_ASSETS_COUNT`, `MAX_DECOR_ASSET_BYTES`, `MAX_EXPORT_BYTES`, `MAX_IMPORT_PREVIEWS_PER_USER`, `MAX_IMPORT_PREVIEWS_TOTAL`, `MAX_PLANS_BYTES`, `MAX_PLANS_FILES`, `MIN_FREE_BYTES`, `PLANS_DIR`, `PLANS_URL`, `PLAN_MODEL_VERSION` | The config of an empty project, logical content locations, limits and error codes |
+| `input_policy` | `InputLimit`, `InputPolicy`, `STRICT_INPUT_POLICY`, `check_json_bounds`, `checkpoint`, `finite_json_float`, `has_input_scope`, `input_scope` | Bounds for untrusted input, including the host's own JSON |
+| `structural_upload` | `MAX_STAGED_BYTES`, `MAX_UPLOAD_BYTES`, `StructuralUploads`, `UPLOAD_TTL`, `Upload`, `UploadError`, `UploadSnapshot` | Structural staging port and its persisted records |
+| `house_prefix` | `PREFIX_BYTES`, `classify_prefix` | Routing an upload by its first record |
+| `house_archive` | `HousePayload`, `MAX_ARCHIVE_BYTES`, `Reader`, `build_archive`, `check_prefix`, `read_archive` | Whole-house ZIP writer and reader |
+| `house_document` | `build_merge`, `export_document`, `parse_document` | The document inside that ZIP, and [several floors joined into one house](#build-a-floor-without-storage) |
+| `house_files` | `cleanup_stage`, `identified_stage`, `new_stage`, `prepare_files`, `prune_stages`, `publish_files`, `rollback_publication` | Filesystem staging and publication for a house port |
+| `house_commands` | `download` | Streaming a prepared whole-house export |
+| `backup_archive` | `ArchivePayload`, `ImageRef`, `read_archive`, `source_image` | Verified image bytes for `house_archive.build_archive`; reading an installation backup |
+| `import_export` | `ImportFailure`, `cache_preview`, `create_export`, `parse_document` | Portable space/full JSON writer and reader, the bounded set of import previews and the common import error |
+| `ports` | `PortableIdentity`, `PortableRuntime` | What the portable JSON functions need from a host |
+| `content_files` | `FilesystemContent` | Ready filesystem content port |
+| `house_resources` | `FilesystemHouseResources` | Ready single-process house port |
+| `import_leases` | `DictionaryImportLeases` | Example import preview port |
+| `staging_commands` | `DictionaryStructuralStaging` | Example structural staging port |
+| `memory_host` | `MemoryAuthority`, `MemoryEffects`, `MemoryPlanStorage`, `ThreadCpuExecutor` | Example ports for tests |
+| `reference_host` | `NoHostEntities`, `ReferencePlanHost` | The assembled reference host |
+| `conformance` | `PNG`, `ReferenceAdapter`, `run`, `run_house`, `seed` | Adapter conformance scenarios and their synthetic input |
+| `conformance_example` | `JsonClientAdapter` | Example second adapter |
+| `archive_conformance` | `run_archives` | Frozen archives of earlier stables |
+
+### Names a host must stop importing
+
+These names worked for hosts of earlier releases and are not host API:
+
+| Name | Instead |
+|---|---|
+| `backup_archive._source_image` | `backup_archive.source_image` with the same arguments and result. A host without a filesystem passes `house_archive.build_archive` its own `read_image(ref)` that returns `(bytes, extension)`. |
+| `graph_write.prepare_graph_candidate` | `config/set` through `PlanCommands.execute`. It also builds the graph of a floor drawn without one. A new project starts from a copy of `constants.DEFAULT_CONFIG` and an empty layout. |
+| `validation.CONFIG_SCHEMA` | `pair_admission.admit_pair` for a stored or newly built pair, `config/set` for client input. `admit_pair` checks the schema but does not add its defaults to the stored plan. |
+| `room_appearance.normalize_room_appearance` | Nothing: `config/get` fills in missing name and wall colours itself. |
+| Everything in `house_commands` except `download` | `PlanCommands.house_preview` and `PlanCommands.execute` with the whole-house commands. |
+| `scale_migration.normalize_pair` and all of `historical` | `pair_admission.admit_pair`. |
+
+### Build a floor without storage
+
+A host that turns a drawing or a converted file into a plan has no project yet,
+so `PlanCommands` does not apply. `normalize_graph_config(config)` builds the
+model 11 graph of floors described only by rooms, walls and openings and raises
+`GraphError` for impossible geometry. Pass its result with the layout through
+`admit_pair` to get current units and the full proof. To join several exported
+floors into one house, call `build_merge(document, config, layout)`; it assigns
+new IDs and moves references, exactly as the ordinary import does.
+
+These calls never save anything. Do not use them to change a stored project: that
+is `config/set` and the import commands.
+
+### Convert a stored project to centimetres
+
+```python
+from houseplan_core.pair_admission import admit_pair
+from houseplan_core.plan_format import ObsoletePlanFormat
+
+config, layout = admit_pair(stored_config, stored_layout)
+```
+
+A project written by a core earlier than 2.2.0 keeps its grid coordinates. It
+needs conversion when any floor lacks `coordinate_version: 1`. `admit_pair` is the
+conversion Home Assistant runs at startup. It returns a new pair in which every
+floor has `coordinate_version: 1` and `cell_cm: 1`. It needs neither Home
+Assistant nor storage, never modifies its arguments and writes nothing. An
+already converted pair is proven again and keeps its coordinates, so a repeated
+run is safe. Run it through the CPU executor.
+
+`config` must contain its `model_version`. A portable document states it in the
+envelope; put it back before the call. Pass the whole layout of the project:
+positions are scaled with the floor they belong to, and a position whose floor
+cannot be determined is refused when floors have different scales.
+
+Every refusal is a `ValueError` and leaves the source usable:
+
+- `ObsoletePlanFormat`, `code == "obsolete_plan_format"`: the plan has
+  no model 11 graph; see [below](#projects-older-than-model-11).
+- Any other `ValueError`: the pair is damaged, ambiguous or newer than the core.
+  Keep the project read-only with its original data.
+
+The core does not convert on load: `config/get` serves an unconverted pair as
+stored. The host therefore does the rest before it exposes the project:
+
+1. Take the project's write lock and finish pending recovery first.
+2. Save an independent durable copy of both original documents, with revisions
+   and metadata, and read it back.
+3. Commit the new config and layout in one durable transaction. Never convert
+   or store one without the other.
+4. Increase both revisions by one, even if the layout is empty. This makes open
+   editors reload and retires the saved Undo, which still holds grid
+   coordinates. Do not adjust the revisions recorded in that Undo.
+5. Drop import previews prepared before the conversion.
+6. Serve the frontend of the same release. A `config/set` without
+   `coordinate_api: 1` is refused for a converted project.
+
+`admit_pair` first ships in the release after v2.2.0. It stays host API at least
+until the second host has moved its projects from core 1.86.1 to 2.2.x
+([#1987](https://github.com/Matysh/houseplan-card/issues/1987)); the cleanups
+[#1859](https://github.com/Matysh/houseplan-card/issues/1859) and
+[#1975](https://github.com/Matysh/houseplan-card/issues/1975) must keep it.
+
+#### Projects older than model 11
+
+Since [#1975](https://github.com/Matysh/houseplan-card/issues/1975), every core
+after v2.2.0 refuses a pair without a model 11 graph. Core v2.2.0 is the last
+converter. Such projects can exist on a 1.86.1 host: core 1.86.1 kept the older
+model of a project whose walls were never edited.
+
+Convert them once with the pinned `houseplan-core` 2.2.0 wheel, before moving
+on. There `houseplan_core.scale_migration.normalize_pair(config, layout)` builds
+the graph and converts the coordinates in one call, and `admit_pair` of a later
+core accepts its result. The host obligations above are the same.
 
 ## Trust boundary
 

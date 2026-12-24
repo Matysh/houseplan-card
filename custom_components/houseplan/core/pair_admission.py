@@ -51,7 +51,12 @@ def _current(config: dict, layout: dict) -> tuple[dict, dict]:
 
 
 def admit_pair(config: dict, layout: dict) -> tuple[dict, dict]:
-    """Prove a current pair as it is; convert only a historical one."""
+    """Prove a current pair as it is; convert only a historical one.
+
+    Host API: the documented coordinate conversion outside Home Assistant
+    (docs/CORE-HOST.md, "Convert a stored project to centimetres"). Every
+    refusal is a ValueError and the source pair is never modified.
+    """
     require_supported_plan_format(config, layout)
     if not is_current_pair(config, layout):
         from .historical.scale_migration import normalize_pair

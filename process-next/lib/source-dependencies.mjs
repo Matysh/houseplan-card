@@ -19,7 +19,7 @@ const DECLARED_SOURCE_SCOPES = new Map([
   // conformance dynamically opens frozen producer ZIPs. These are real reads
   // for both selection and cached-result invalidation, not product UI builds.
   ['tests_backend/test_core_distribution.py', ['custom_components/houseplan/core/**/*.py',
-    'tools/build_core_package.py', 'demo/fixtures/core-compatibility/**/*']],
+    'tools/build_core_package.py', 'demo/fixtures/core-compatibility/**/*', 'docs/CORE-HOST.md']],
   ['tests_backend/test_core_archive_compatibility.py', ['demo/fixtures/core-compatibility/**/*']],
   // #1737: the backend hygiene contract globs every test module (HA
   // declarations, pure imports). Declaring its product-source scans as well

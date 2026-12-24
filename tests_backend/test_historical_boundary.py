@@ -30,7 +30,7 @@ COMPATIBILITY_NAMES = {"config_migrations.py", "geometry_migration.py", "plan_gr
 ENTRANCES = {
     ("core/plan_format.py", "decode_pair"),  # Store load and portable parsing
     ("core/plan_format.py", "canonical_config"),  # a stale client writes a retired spelling
-    ("core/pair_admission.py", "admit_pair"),  # import and home transfer
+    ("core/pair_admission.py", "admit_pair"),  # import, home transfer and the conversion for another host (#1987)
     ("core/graph_write.py", "normalize_graph_config"),  # a model below 11
     ("core/import_export.py", "create_migration_source_export"),  # the retained original
     ("core/plan_commands.py", "geometry_repair"),  # manual repair of old proportions

@@ -2,6 +2,7 @@
 import hashlib
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -86,3 +87,67 @@ def test_distribution_imports_all_modules_without_ha_or_external_effects(tmp_pat
         text=True,
         timeout=30,
     )
+
+
+def _host_api(readme: str) -> list[tuple[str, str]]:
+    """The one list: the first table under "Host API names" of the shipped README."""
+    table = readme.split("\n## Host API names\n", 1)[1].split("\n#", 1)[0]
+    rows = [line.split("|")[1:3] for line in table.splitlines() if line.startswith("| `")]
+    return [(re.findall(r"`([^`]+)`", module)[0], name)
+            for module, names in rows for name in re.findall(r"`([^`]+)`", names)]
+
+
+# The same installed package, in one isolated interpreter without HA. The
+# archive is what core 1.86.1 wrote: a model 11 graph on a 5 cm grid.
+HOST_API_PROBE = r"""
+import copy
+import importlib
+import json
+import sys
+import zipfile
+from pathlib import Path
+
+sys.path.insert(0, sys.argv[1])
+missing = [f"{module}.{name}" for module, name in json.loads(sys.argv[2])
+           if not hasattr(importlib.import_module("houseplan_core." + module), name)]
+assert not missing, missing
+
+from houseplan_core.pair_admission import admit_pair
+from houseplan_core.plan_format import ObsoletePlanFormat
+
+archive = Path(sys.argv[1], "houseplan_core/compatibility_fixtures/v1.86.1/full-backup.zip")
+document = json.loads(zipfile.ZipFile(archive).read("document.json"))
+config = {**document["payload"]["config"], "model_version": document["model_version"]}
+layout = document["payload"]["layout"]
+source = copy.deepcopy((config, layout))
+converted, positions = admit_pair(config, layout)
+assert (config, layout) == source
+assert [(s["coordinate_version"], s["cell_cm"]) for s in converted["spaces"]] == [(1, 1), (1, 1)]
+assert positions == {"rl_room0": {"s": "floor0", "x": 1, "y": 1.5, "k": 1.2},
+                     "synthetic_marker": {"s": "floor0", "x": 2, "y": 3}}
+assert admit_pair(converted, positions) == (converted, positions)
+try:
+    admit_pair({**config, "model_version": 10}, layout)
+except ObsoletePlanFormat as error:
+    assert error.code == "obsolete_plan_format"
+else:
+    raise AssertionError("a pre-graph project was accepted")
+assert not any(name.partition(".")[0] in {"homeassistant", "custom_components"} for name in sys.modules)
+"""
+
+
+def test_every_documented_host_api_name_exists_in_the_package(tmp_path):
+    spec = importlib.util.spec_from_file_location("build_core_package", ROOT / "tools/build_core_package.py")
+    builder = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(builder)
+    builder.stage(tmp_path)
+    listed = _host_api((tmp_path / "README.md").read_text(encoding="utf-8"))
+    assert len(listed) == len(set(listed))
+    # The conversion and the image reader are what the second host waits for (#1987).
+    assert {("pair_admission", "admit_pair"), ("backup_archive", "source_image")} <= set(listed)
+    assert not [name for _, name in listed if name.startswith("_")]
+    result = subprocess.run(
+        [sys.executable, "-I", "-B", "-c", HOST_API_PROBE, str(tmp_path / "src"), json.dumps(listed)],
+        cwd=tmp_path, capture_output=True, text=True, timeout=60, check=False,
+    )
+    assert result.returncode == 0, result.stderr

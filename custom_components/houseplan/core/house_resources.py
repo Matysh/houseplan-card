@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from . import house_archive, house_files
-from .backup_archive import CHUNK, _source_image
+from .backup_archive import CHUNK, source_image
 from .command_ports import CommandError
 from .constants import MIN_FREE_BYTES
 from .furniture_catalog import CATALOG_DIR, CatalogStore
@@ -44,7 +44,7 @@ class FilesystemHouseResources:
         self.catalog_restored = catalog_restored
 
     def _build(self, path, document, reserve):
-        return house_archive.build_archive(path, document, partial(_source_image, self.root), reserve,
+        return house_archive.build_archive(path, document, partial(source_image, self.root), reserve,
                                            self.catalog.for_document(document))
 
     async def _settle(self, function, *args, on_cancel=None):

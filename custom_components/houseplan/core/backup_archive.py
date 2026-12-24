@@ -286,7 +286,8 @@ def plan_image_ext(raw: bytes, name: str, limit: int = MAX_PLAN_BYTES) -> str:
     return ext
 
 
-def _source_image(root: Path, ref: ImageRef) -> tuple[bytes, str]:
+def source_image(root: Path, ref: ImageRef) -> tuple[bytes, str]:
+    """Host API: verified bytes and extension of one referenced file under the root."""
     value = str(ref.target[ref.key])
     if ref.asset:
         if not _HASH.fullmatch(value):
@@ -308,6 +309,10 @@ def _source_image(root: Path, ref: ImageRef) -> tuple[bytes, str]:
     if (image.ext == ".glb") != (ref.kind == "model3d_asset") or (ref.asset and (digest(raw) != value or image.data != raw)):
         raise fail()
     return raw, image.ext
+
+
+# The name hosts pinned to earlier releases import; new code uses source_image.
+_source_image = source_image
 
 
 def archive_blob_name(sha: str, ext: str) -> str:
@@ -348,7 +353,7 @@ def build_archive(path: Path, document: dict[str, Any], root: Path,
                 reserve(0)
             row: dict[str, Any] = {"ref": ref.record(), "name": ref.name}
             try:
-                raw, ext = _source_image(root, ref)
+                raw, ext = source_image(root, ref)
             except (OSError, ValueError, DecorAssetError, ImportFailure) as err:
                 code = getattr(err, "code", "")
                 row["reason"] = ("external" if code == "zip_external" else "changed"

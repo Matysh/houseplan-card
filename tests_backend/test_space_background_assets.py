@@ -228,7 +228,7 @@ def test_house_zip_preserves_active_inactive_and_missing_slots(tmp_path, animate
     stage = house_files.new_stage(target, SESSION)
     path = stage / "archive.zip"
     manifest = house_archive.build_archive(
-        path, document, lambda ref: backup_archive._source_image(source, ref),
+        path, document, lambda ref: backup_archive.source_image(source, ref),
     )
     assert manifest["complete"] is False and len(manifest["images"]) == 5 and len(manifest["blobs"]) == 2
     assert [row["ref"]["url"] for row in manifest["images"] if row.get("reason") == "missing"] == [missing]
