@@ -70,6 +70,11 @@ const ADDRESS = [
     [/^(?:custom_components\/houseplan\/core\/(?:historical\/[^/]+|plan_format|pair_admission|graph_write)\.py|tests_backend\/historical_home\.py|test\/fixtures\/historical-producers\/.+)$/,
         ['tests_backend/test_historical_boundary.py', 'tests_backend/test_ha_historical_upgrade.py']],
     [/^custom_components\/houseplan\/(?:store|repairs)\.py$/, ['tests_backend/test_ha_historical_upgrade.py']],
+    // #1979: real homes of past releases. Every door that reads, converts, imports or exports a plan.
+    [/^(?:custom_components\/houseplan\/(?:core\/(?:historical\/[^/]+|plan_format|pair_admission|graph_write|coordinate_units|import_export|backup_archive|house_document)|store|import_export|backup_service|command_legacy)\.py|tests_backend\/plan_corpus\.py|scripts\/plan_corpus_snapshot\.py|test\/fixtures\/plan-corpus\/.+)$/,
+        ['tests_backend/test_ha_plan_corpus.py']],
+    [/^(?:src\/(?:view-source-coordinates|physical-coordinates|plan-graph-view|view-config-compatibility)\.ts|test\/fixtures\/plan-corpus\/.+)$/,
+        ['test/plan-corpus-view.test.mjs']],
     // #1971: both Undo routes and the backup reader they share.
     [/^custom_components\/houseplan\/(?:core\/(?:command_state|plan_commands)|backup_transaction)\.py$/,
         ['tests_backend/test_ha_undo_current_forms.py']],

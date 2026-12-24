@@ -40,6 +40,7 @@ const pythonBackedTests = new Set(['demo/smoke_wall_node_python_roundtrip.mjs',
   'demo/smoke_wall_node_merge.mjs', 'demo/smoke_wall_node_attach.mjs', 'test/wall-node-attach.test.mjs',
   'demo/smoke_wall_face_lineage.mjs', 'demo/smoke_wall_face_room_split.mjs', 'test/room-write-python.test.mjs',
   'demo/smoke_standalone_entry.mjs']);
+const PLAN_CORPUS_TEST = 'tests_backend/test_ha_plan_corpus.py', PLAN_CORPUS_PASSPORTS = 'test/fixtures/plan-corpus/passports.json';
 export function discoverReleaseTests(root) {
   const known = new Map(inventory.entries.map(row => [row.path, row]));
   const candidates = [
@@ -287,7 +288,15 @@ export async function planProfile({ root, event = 'task', issue, track = 'show',
     const rows = discovered.filter(row => row.kind === 'product' && row.group === group);
     steps.push(nodeStep(`product-node:${group}`, `Поведение: ${rows[0].groupLabel}`, rows.map(row => row.path), ['test-build']));
   }
-  steps.push(step('product-backend', 'Backend и сбор покрытия', helper('backend', ...retained('backend')), pythonInputs, [], { outputs: ['artifacts/process-next/backend-coverage.xml'], reusableReports: ['artifacts/process-next/backend-coverage.xml'] }));
+  // #1979: its own row, so that the release report names the result for real homes.
+  const backend = retained('backend');
+  if (backend.includes(PLAN_CORPUS_TEST)) {
+    const homes = JSON.parse(await readFile(resolve(root, PLAN_CORPUS_PASSPORTS), 'utf8'));
+    const refused = homes.filter(home => home.outcome === 'obsolete_plan_format').length;
+    steps.push(step('plan-corpus', `Настоящие планы прошлых версий: принято ${homes.length - refused}, отклонено ${refused}, расхождений с паспортами нет`,
+      helper('backend', '--no-coverage', PLAN_CORPUS_TEST), [...pythonInputs, 'test/fixtures/plan-corpus/**']));
+  }
+  steps.push(step('product-backend', 'Backend и сбор покрытия', helper('backend', ...backend.filter(path => path !== PLAN_CORPUS_TEST)), pythonInputs, [], { outputs: ['artifacts/process-next/backend-coverage.xml'], reusableReports: ['artifacts/process-next/backend-coverage.xml'] }));
   result.prerequisites.push('Python environment with tests_backend/requirements.txt and pytest-cov installed; all HA harness dependencies required.');
   const packageSources = execFileSync('git', ['ls-files', '-z', '--', 'custom_components/houseplan', 'docs/data-hp-contract.json'],
     { cwd: root, encoding: 'utf8', windowsHide: true }).split('\0').filter(path => path && !path.startsWith('custom_components/houseplan/frontend/'));

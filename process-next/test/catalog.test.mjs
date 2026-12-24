@@ -221,6 +221,18 @@ test('release discovery excludes the retired process and addressed infrastructur
   assert.equal(inventory.entries.find(row => row.path === 'test/converter-consumers.test.mjs').kind, 'converter');
 });
 
+test('#1979 beta and stable report the real homes as one row of their own', async () => {
+  const homes = JSON.parse(await readFile(resolve(root, 'test/fixtures/plan-corpus/passports.json'), 'utf8'));
+  const refused = homes.filter(home => home.outcome === 'obsolete_plan_format').length;
+  for (const event of ['beta', 'stable']) {
+    const { steps } = await planProfile({ root, event, version: '9.9.9' });
+    const row = steps.find(item => item.id === 'plan-corpus'), file = 'tests_backend/test_ha_plan_corpus.py';
+    assert.equal(row.name, `Настоящие планы прошлых версий: принято ${homes.length - refused}, отклонено ${refused}, расхождений с паспортами нет`);
+    assert.ok(row.command.includes(file) && !row.diagnostic);
+    assert.ok(!steps.find(item => item.id === 'product-backend').command.includes(file));
+  }
+});
+
 test('new product/backend/browser tests are discovered without regenerating the migration snapshot', async t => {
   const temp = await mkdtemp(resolve(tmpdir(), 'hp-discovery-'));
   t.after(() => rm(temp, { recursive: true, force: true }));

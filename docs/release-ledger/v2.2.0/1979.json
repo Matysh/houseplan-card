@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1979,
+  "baseStable": "v2.2.0",
+  "category": "infra",
+  "rationale": "Adds anonymous snapshots of a real home from past releases and tests that hold the v2.2.0 plan upgrade to them; product code does not change."
+}

@@ -1,0 +1,120 @@
+"""The owner's real homes of past releases go through the real start and import (#1979)."""
+from __future__ import annotations
+
+import hashlib
+import json
+from copy import deepcopy
+
+import plan_corpus as corpus
+import pytest
+from homeassistant.helpers import issue_registry as ir
+from test_ha_historical_upgrade import (
+    STORE_KEYS,
+    apply,
+    client_for,
+    spy_writes,
+    start,
+    stored,
+    upload,
+)
+
+from custom_components.houseplan.const import DOMAIN
+from custom_components.houseplan.core.backup_archive import build_archive
+from custom_components.houseplan.repairs import PLAN_UPGRADE_ISSUE
+
+REVISIONS = (41, 17)
+
+
+@pytest.fixture(autouse=True)
+def _allow_integration(enable_custom_integrations):
+    yield
+
+
+def seed(hass_storage, name: str) -> list[dict]:
+    """Both Store files as that release left them, with revisions of a plan in use."""
+    halves = [{field: value, "rev": rev} for field, value, rev in
+              zip(("config", "layout"), corpus.pair(name), REVISIONS, strict=True)]
+    for key, data in zip(STORE_KEYS, halves, strict=True):
+        hass_storage[key] = {"version": 1, "minor_version": 1, "key": key, "data": deepcopy(data)}
+    return halves
+
+
+def assert_same_home(name: str, config: dict, layout: dict) -> None:
+    source, places = corpus.pair(name)
+    assert corpus.differences(corpus.physical(source, places), corpus.physical(config, layout)) == []
+    assert corpus.counts(config) == corpus.counts(source)
+    assert [marker["id"] for marker in config["markers"]] == [marker["id"] for marker in source["markers"]]
+    assert all(space["coordinate_version"] == space["cell_cm"] == 1 for space in config["spaces"])
+
+
+def test_corpus_covers_every_group_and_matches_its_passports():
+    assert len(corpus.OBSOLETE) >= 3 and len(corpus.CONVERTED) >= 4
+    assert len(corpus.ADMITTED) > len(corpus.CONVERTED)
+    files = {path.stem for path in corpus.CORPUS.glob("*.json")} - {"passports"}
+    assert files == {item["name"] for item in corpus.PASSPORTS} and len(files) == len(corpus.PASSPORTS)
+    for item in corpus.PASSPORTS:
+        body = (corpus.CORPUS / f"{item['name']}.json").read_bytes()
+        config, layout = corpus.pair(item["name"])
+        assert hashlib.sha256(body).hexdigest() == item["sha256"], "existing snapshots are never rewritten"
+        assert (config["model_version"], len(config["markers"]), len(layout)) == (
+            item["model_version"], item["markers"], item["positions"])
+        assert corpus.counts(config)[:-1] == [
+            [space["id"], space["rooms"], space["walls"], space["openings"]] for space in item["spaces"]]
+
+
+@pytest.mark.parametrize("name", corpus.ADMITTED)
+async def test_real_home_starts_with_the_same_physical_size_and_only_once(hass, hass_storage, monkeypatch, name):
+    halves = seed(hass_storage, name)
+    entry = await start(hass)
+    config, layout = await stored(entry)
+    assert ir.async_get(hass).async_get_issue(DOMAIN, PLAN_UPGRADE_ISSUE) is None
+    assert_same_home(name, config["config"], layout["layout"])
+    if name not in corpus.CONVERTED:
+        assert [config, layout] == halves
+
+    writes = spy_writes(monkeypatch)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert (writes, await stored(entry)) == ([], (config, layout))
+
+
+@pytest.mark.parametrize("name", corpus.OBSOLETE)
+async def test_old_real_home_is_refused_before_any_write(hass, hass_storage, monkeypatch, name):
+    seed(hass_storage, name)
+    before = {key: json.dumps(hass_storage[key]) for key in STORE_KEYS}
+    writes = spy_writes(monkeypatch)
+    entry = await start(hass)
+    assert entry.runtime_data.coordinate_recovery == "obsolete_plan_format"
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, PLAN_UPGRADE_ISSUE)
+    assert issue.translation_key == "plan_upgrade_obsolete_plan_format"
+    # Byte for byte, revisions included; no graph and no other new store.
+    assert writes == [] and {key: json.dumps(hass_storage[key]) for key in STORE_KEYS} == before
+    assert not [key for key in hass_storage if key.startswith("houseplan.plan_graph_source")]
+
+
+def packed(tmp_path, name: str, form: str) -> tuple[bytes, str]:
+    document = corpus.document(name)
+    if form == "json":
+        return json.dumps(document).encode(), "import"
+    path = tmp_path / "home.zip"
+    build_archive(path, document, tmp_path, {})
+    return path.read_bytes(), "backup/import"
+
+
+@pytest.mark.parametrize("form", ["json", "zip"])
+async def test_real_home_import_admits_a_graph_and_refuses_an_older_plan(
+        hass, hass_ws_client, hass_client, tmp_path, form):
+    entry = await start(hass)
+    call, http = await client_for(hass, hass_ws_client, hass_client)
+    raw, url = packed(tmp_path, corpus.CONVERTED[-1], form)
+    await apply(call, await upload(http, raw, url))
+    config, layout = await stored(entry)
+    assert_same_home(corpus.CONVERTED[-1], config["config"], layout["layout"])
+
+    old = tmp_path / "old"
+    old.mkdir()
+    raw, url = packed(old, corpus.OBSOLETE[-1], form)
+    response = await http.post(f"/api/houseplan/{url}/preview", data=raw,
+                               headers={"X-Houseplan-Operation": "b" * 32})
+    assert response.status == 400 and "obsolete_plan_format" in await response.text()
+    assert await stored(entry) == (config, layout)
