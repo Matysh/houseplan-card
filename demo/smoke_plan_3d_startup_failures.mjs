@@ -12,12 +12,12 @@ assert.ok(chunk);
 const { browser, page } = await launchColdView({ width: 1000, height: 760 }, 1, [], {
   reducedMotion: 'reduce',
 }, undefined, undefined, '/demo.html?panel-cold=1', false);
-page.setDefaultTimeout(18_000);
+page.setDefaultTimeout(30_000);
 
 try {
   await page.route('**/houseplan?panel-cold=1', route => route.fulfill({ contentType: 'text/html', body: html }));
   await page.addInitScript(() => {
-    window.__gpuStarts = 0;
+    window.__gpuStarts = window.__slowTicks = window.__hiddenDraws = 0;
     const warn = console.warn.bind(console);
     console.warn = (message, ...args) => {
       if (message === 'HOUSEPLAN 3D shader failure') window.__shaderDiagnostic = args[0];
@@ -39,6 +39,15 @@ try {
       const getProgramParameter = gl.getProgramParameter.bind(gl);
       gl.getProgramParameter = (program, kind) => window.__startupFault === 'shader-link' && kind === gl.LINK_STATUS
         ? false : getProgramParameter(program, kind);
+      // #1973: a slow GPU keeps the page itself busy for longer than the whole first-frame wait.
+      const linkProgram = gl.linkProgram.bind(gl);
+      gl.linkProgram = program => {
+        if (window.__startupFault === 'slow-shaders' && !window.__slowLinked) {
+          window.__slowLinked = true;
+          for (const until = performance.now() + 13_000; performance.now() < until;);
+        }
+        linkProgram(program);
+      };
       const getProgramInfoLog = gl.getProgramInfoLog.bind(gl);
       gl.getProgramInfoLog = program => window.__startupFault === 'shader-link'
         ? 'test_link_failure ' + 'x'.repeat(3000) : getProgramInfoLog(program);
@@ -70,8 +79,26 @@ try {
         if (!this.viewport.__firstFrameHook) {
           this.viewport.__firstFrameHook = true;
           const paint = this.viewport.present.bind(this.viewport);
-          this.viewport.present = (frame, immediate) => paint(
-            window.__startupFault === 'first-frame' ? { ...frame, complete: false } : frame, immediate);
+          const { viewport } = this, { output } = viewport;
+          const incomplete = () => window.__startupFault === 'first-frame' ||
+            window.__startupFault === 'slow-shaders' && window.__slowTicks < 4;
+          viewport.present = (frame, immediate) =>
+            paint(incomplete() ? { ...frame, complete: false } : frame, immediate);
+          const draw = output.draw.bind(output);
+          output.draw = (frame, ...rest) => {
+            const hidden = window.__startupFault === 'slow-shaders' && !viewport.initialComplete;
+            const drawn = draw(frame, ...rest);
+            // Textures and models arrive one after another, each with its own frame.
+            if (hidden && frame.complete === false && !window.__hiddenDraws++) {
+              const tick = () => {
+                window.__slowTicks++;
+                viewport.present({ ...viewport.frame, complete: true });
+                if (incomplete()) setTimeout(tick, 200);
+              };
+              setTimeout(tick, 200);
+            }
+            return drawn;
+          };
         }
         return present.apply(this, args);
       };
@@ -144,6 +171,13 @@ try {
     await retry(status);
   }
 
+  // #1973: the page's own drawing is not waiting. 3D opens, and only one hidden frame is drawn for it.
+  await mount('slow-shaders');
+  await panel.locator('[data-hp-plan-3d-ready], [data-hp-3d-failure]').first().waitFor({ state: 'attached' });
+  assert.equal(await panel.locator('[data-hp-3d-failure]').count(), 0, 'a long shader compilation is not a missing frame');
+  assert.deepEqual(await page.evaluate(() => [window.__slowLinked, window.__slowTicks, window.__hiddenDraws]),
+    [true, 4, 1], 'one hidden frame warms the scene');
+
   const stale = (await facts()).armed;
   await mount(null, stale);
   status = await fallback('interrupted-start');
@@ -158,7 +192,7 @@ try {
   await mount(null);
   await ready();
   assert.deepEqual((await facts()).pending, [], 'orderly navigation clears an unfinished mark');
-  console.log('Context, compile, link, resource and first-frame failures fall back to interactive 2D; explicit retry and startup guard passed.');
+  console.log('Context, compile, link, resource and first-frame failures fall back to interactive 2D; slow shaders do not; explicit retry and startup guard passed.');
 } finally {
   await finish(browser, {});
 }

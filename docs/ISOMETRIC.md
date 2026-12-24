@@ -108,6 +108,11 @@ When catalog models hold the first 3D frame, the shared renderer starts
 compiling common materials with `KHR_parallel_shader_compile` when available.
 This only prepares GPU programs; the first complete frame still uses the
 decoded models and their shadows.
+The first complete frame has 12 seconds of visible time to arrive; then the
+card falls back to 2D with an explicit retry. Time the page spends drawing is
+not waiting and is left out, up to 30 seconds: a slow GPU can compile the first
+programs for longer than the whole wait (#1973). Until that frame the canvas is
+hidden, so only one incomplete frame is drawn, to compile the programs.
 When a shader fails to compile or link, the browser console warning
 `HOUSEPLAN 3D shader failure` contains both shader compile statuses and
 bounded driver logs, plus link status and log. It does not collect shader

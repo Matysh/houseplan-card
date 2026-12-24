@@ -453,6 +453,12 @@ class Plan3dOutput {
   }
 }
 
+/** Visible waiting allowed before the first complete frame, and how much of the
+ * page's own drawing is left out of it: a slow GPU can compile the first
+ * programs for longer than the whole wait (#1973). */
+const FIRST_FRAME_WAIT_MS = 12_000;
+const FIRST_FRAME_WORK_MS = 30_000;
+
 export class Plan3dViewport {
   private readonly context: CanvasRenderingContext2D;
   private readonly output: Plan3dOutput;
@@ -472,6 +478,8 @@ export class Plan3dViewport {
   private readonly displayBudget: Plan3dRestoreBudget;
   private readonly initialBudget: Plan3dRestoreBudget;
   private initialComplete = false;
+  /** One hidden frame has compiled the programs and filled the GPU. */
+  private warmedUp = false;
 
   constructor(private readonly canvas: HTMLCanvasElement, private readonly failure: (phase: Plan3dFailurePhase) => void,
     private readonly onPaint: (frame: Plan3dFrame) => void, private readonly onResume?: () => void,
@@ -489,7 +497,7 @@ export class Plan3dViewport {
       clearTimeout: (id: number) => window.clearTimeout(id),
     };
     this.displayBudget = new Plan3dRestoreBudget(clock, () => this.fail('canvas-lost'));
-    this.initialBudget = new Plan3dRestoreBudget(clock, () => this.fail('first-frame'), 12_000);
+    this.initialBudget = new Plan3dRestoreBudget(clock, () => this.fail('first-frame'), FIRST_FRAME_WAIT_MS, FIRST_FRAME_WORK_MS);
     canvas.addEventListener('contextlost', this.canvasLost);
     canvas.addEventListener('contextrestored', this.canvasRestored);
     this.resize = new window.ResizeObserver(([entry]) => {
@@ -523,6 +531,7 @@ export class Plan3dViewport {
   }
 
   gpuLost(): void {
+    this.warmedUp = false;
     this.initialBudget.finish();
     this.recoveryPending = true;
     this.onOutput?.('webgl-lost');
@@ -606,6 +615,9 @@ export class Plan3dViewport {
     if (!frame || frame === this.painted || !this.visible || width <= 0 || height <= 0 || this.disposed) return;
     if (this.context.isContextLost?.()) this.canvasLost();
     if (this.blocked || this.recoveryPending && frame.complete === false) return;
+    // Nobody sees a frame before the first complete one. Drawing the scene
+    // again for every texture and model that arrives only delays that one.
+    if (!this.initialComplete && this.warmedUp && frame.complete === false) return;
     const window = this.canvas.ownerDocument.defaultView;
     // Copying the shared WebGL backing store is synchronous. On a slow
     // device reduce only raster resolution during motion, never the camera.
@@ -629,6 +641,9 @@ export class Plan3dViewport {
         this.recoveryPending = false;
         this.output.completePaint();
         this.displayBudget.finish();
+      } else if (!this.initialComplete) {
+        this.warmedUp = true;
+        this.initialBudget.worked(this.drawMs);
       }
       this.onPaint(frame);
     } catch (error) {

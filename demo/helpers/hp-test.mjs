@@ -236,20 +236,20 @@ export function installHpTest(selectors) {
       }
     },
 
-    async setMode(next) {
+    async setMode(next, { floorTimeoutMs = WAIT_MS } = {}) {
       const c = need('setMode');
-      if (mode(c) === next) { await settled(); return; }
+      if (mode(c) === next) { await settled(floorTimeoutMs); return; }
       const button = next === 'view'
         ? await headerAction(c, 'mode-view', 'editorClose')
         : await headerAction(c, 'mode-' + next, 'modeTab', { mode: next });
       if (!button) throw missing('setMode', c, next === 'view' ? 'editorClose' : 'modeTab', { mode: next });
       button.click();
-      await settled();
+      await settled(floorTimeoutMs);
       await waitFor('setMode', () => mode(c) === next,
         () => `${sel('modeRoot')} не перешёл в ${next} (сейчас ${mode(c)})`);
       await waitFor('setMode', () => deepAll(rootOf(c), sel('stage')).every(node=>!node.closest('[inert]')),
-        () => 'план ещё не принимает ввод после перехода');
-      await settled();
+        () => 'план ещё не принимает ввод после перехода', floorTimeoutMs);
+      await settled(floorTimeoutMs);
     },
 
     async setTool(tool) {
