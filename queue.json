@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53352,
-  "nextTicket": 1262,
+  "revision": 53353,
+  "nextTicket": 1263,
   "nextFence": 1262,
   "tasks": {
     "1210": {
@@ -2466,6 +2466,20 @@
         "tests_backend/test_space_background_assets.py"
       ]
     },
+    "1988": {
+      "issue": 1988,
+      "track": "show",
+      "layer": "infra",
+      "branch": "claude/1988",
+      "materialSha": "e0472c66b71af0f16f0d97e46d8e570666520a2c",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1262,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798106385131,
+      "reviewEntry": 1
+    },
     "1990": {
       "issue": 1990,
       "branch": "chore/1990-cycle-221",
@@ -3444,7 +3458,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1988
+  ],
   "active": {
     "issue": 1987,
     "worker": "finish",
@@ -3516,6 +3532,19 @@
         "layer": "product",
         "materialSha": "3b55c3c02f7c31138255b3e48de03531734a7f42",
         "phase": "sync"
+      }
+    },
+    "finish:142e7813-f0ca-49bc-b8e5-8d0b8863aed4": {
+      "digest": "cec6275046dd5ee543bfed6e9371c15fd3975055c7c4fb87042373d9fc8a3f06",
+      "issue": 1988,
+      "message": {
+        "kind": "queued",
+        "issue": 1988,
+        "at": 1798106385131,
+        "entry": 1,
+        "track": "show",
+        "layer": "infra",
+        "materialSha": "e0472c66b71af0f16f0d97e46d8e570666520a2c"
       }
     }
   },
