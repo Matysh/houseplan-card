@@ -69,7 +69,10 @@ moves to `test/opening-symbol.test.mjs`: every plan is now drawn in physical
 units, so two grids shrink together and only the size itself shows the error.
 The furniture-history witness counts builds at the first placement, because the
 retained floor pools answer Undo and Redo. The Line panel and the LED press each
-have two owners now, and their mutants break both.
+have two owners now, and their mutants break both. The LED smoke also holds the
+right button and moves: a click sent as one batch lost its `pointerdown`, and the
+scene's own release hid the pan. Three neighbouring grid mutants were blind for the
+same reason as the opening ink; the browser smoke now checks their absolute sizes.
 
 `led-unbound-in-view` moved to `test/led-strip-runtime.test.mjs` in #791: its guard
 requires a non-null marker absent from runtime devices, whereas the browser's

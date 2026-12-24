@@ -262,7 +262,7 @@ const capture = async (cellCm, mode, {
   }, hide);
   await page.evaluate(() => window.scrollTo(0, 0));
   const pixels = await stableScreenshot(stage);
-  let staticPixels = null;
+  let staticPixels = null, staticWallStroke = null;
   if (staticCard) {
     const source = await page.evaluate(() => window.__makeStaticGridCard());
     const patch = coherentGridScaleStaticPatch(source);
@@ -280,8 +280,11 @@ const capture = async (cellCm, mode, {
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     }, patch);
     staticPixels = await stableScreenshot(staticStage());
+    staticWallStroke = await page.evaluate(() => Number.parseFloat(getComputedStyle(
+      document.querySelector('#grid-static-host houseplan-space-card').renderRoot.querySelector('.wallbody'),
+    ).strokeWidth));
   }
-  return { metrics, pixels, staticPixels };
+  return { metrics, pixels, staticPixels, staticWallStroke };
 };
 const near = (left, right, tolerance = 0.35) => Math.abs(left - right) <= tolerance;
 const worldUnitKeys = new Set([
@@ -295,6 +298,12 @@ const metricPairsNear = (left, right) => Object.keys(left).every((key) => {
   if (worldUnitKeys.has(key)) return near(a * (right.factor / left.factor), b, 0.01);
   return typeof a === 'number' && typeof b === 'number' ? near(a, b) : a === b;
 });
+
+// #1992: both grids are drawn in the same physical units, so a pair that shrinks
+// together still matches. These sizes are absolute: the door is 800 units (160 cm)
+// long, its hover outline adds 50 and its hit area 60 units at each end.
+const physicalSizes = ({ wallStroke, openingOutlineWidth, openingHitWidth }) =>
+  near(wallStroke, 3, 0.01) && near(openingOutlineWidth, 900, 0.01) && near(openingHitWidth, 920, 0.01);
 
 const pixelDiff = async (left, right) => page.evaluate(async ([a, b]) => {
   const decode = async (base64) => createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob());
@@ -601,6 +610,10 @@ const out = {
     && zoomed.iso.pixels.changed === 0,
   detailedFactorIsFive: detailedView.metrics.factor === 5,
   flatCriticalMetricsMatch: metricPairsNear(referenceView.metrics, detailedView.metrics),
+  viewPhysicalSizes: physicalSizes(referenceView.metrics) && physicalSizes(detailedView.metrics),
+  planPhysicalSizes: physicalSizes(referencePlan.metrics) && physicalSizes(detailedPlan.metrics),
+  staticWallStrokeMatchesFullCard: near(referenceView.staticWallStroke, 3, 0.01)
+    && near(detailedView.staticWallStroke, 3, 0.01),
   flatPixelsMatch: pixelEquivalent(flatDiff),
   staticPixelsMatch: pixelEquivalent(staticDiff),
   planCriticalMetricsMatch: metricPairsNear(referencePlan.metrics, detailedPlan.metrics),
@@ -639,6 +652,7 @@ if (Object.values(out).some((value) => !value)) {
   console.error('grid scale evidence:', JSON.stringify({
     gridZoom,
     referenceView: referenceView.metrics,
+    staticWallStroke: [referenceView.staticWallStroke, detailedView.staticWallStroke],
     detailedView: detailedView.metrics,
     referencePlan: referencePlan.metrics,
     detailedPlan: detailedPlan.metrics,

@@ -12845,8 +12845,8 @@ const MUTANT_DEFINITIONS = [
   {
     id: 'grid-scale-opening-hit-unscaled',
     guard: 'node demo/smoke_grid_scale_invariance.mjs',
-    because: 'the opening hover outline and action hitbox must not shrink when cell_cm becomes '
-      + 'more precise; the smoke also clicks the real outer edge (#239)',
+    because: 'the opening hover outline and action hitbox keep their physical margin past the leaf; '
+      + 'both grids share units, so the smoke checks the size itself (#239, #1992)',
     patches: [{
       file: 'src/houseplan-card.ts',
       find: '      const outlinePad = 50;\n'
@@ -12857,8 +12857,8 @@ const MUTANT_DEFINITIONS = [
   {
     id: 'grid-scale-plan-chrome-unscaled',
     guard: 'node demo/smoke_grid_scale_invariance.mjs',
-    because: 'Plan architecture ink is visual chrome; leaving the wall outline at raw SVG units '
-      + 'makes it five times thinner on a 1 cm grid (#239)',
+    because: 'Plan architecture ink is visual chrome; a wall outline left at raw SVG units is five '
+      + 'times thinner on every grid, so the smoke checks its width itself (#239, #1992)',
     patches: [{
       file: 'src/styles/plan.styles.ts',
       find: '      stroke-width: calc(3px * var(--hp-vector-coordinate-ratio, 1));',
@@ -12869,11 +12869,12 @@ const MUTANT_DEFINITIONS = [
     id: 'grid-scale-static-factor-missing',
     guard: 'node demo/smoke_grid_scale_invariance.mjs',
     because: 'the secondary space card shares visual CSS with the full card and must receive '
-      + 'the same per-space factor instead of silently drifting (#239)',
+      + 'the same factor instead of silently drifting. The factor is 1, the CSS fallback, so only '
+      + 'a wrong value can be seen; a missing one draws the same picture (#239, #1992)',
     patches: [{
       file: 'src/space-render.ts',
       find: ';--hp-vector-coordinate-ratio:${basis.canonicalToScene}',
-      replace: '',
+      replace: ';--hp-vector-coordinate-ratio:${basis.canonicalToScene / basis.backdropRasterToScene}',
     }],
   },
   {

@@ -66,7 +66,10 @@ const open = async id => {
     // SVG horizontal strokes have zero DOM bbox height but are painted/hittable.
     const point=await target.evaluate(el=>{const p=el.getPointAtLength(el.getTotalLength()/2);
       const s=new DOMPoint(p.x,p.y).matrixTransform(el.getScreenCTM());return{x:s.x,y:s.y};});
-    await page.mouse.click(point.x,point.y,{button:'right'});
+    // #1992: page.mouse.click sends the move and the press together, and Chromium
+    // then drops pointerdown over the strip. Separate steps deliver a real press.
+    await page.mouse.move(point.x,point.y);
+    await page.mouse.down({button:'right'});await page.mouse.up({button:'right'});
   } else await target.click({ button: 'right' });
   try { await copyAction.waitFor({ state: 'visible', timeout: 5000 }); }
   catch(error) {
@@ -139,6 +142,25 @@ await page.mouse.move(sourceBox.x + sourceBox.width / 2, sourceBox.y + sourceBox
 if (!check('led-context-menu-retires-scene-pan', await page.evaluate(() => JSON.stringify(window.__card._view)), viewportAfterLed)) {
   await finish(browser); process.exit(1); // A later target is no longer visible after this failed invariant.
 }
+
+// #1992: the scene's own pointerup hides a pan started by the press, so hold the
+// button: moving off the strip must leave the plan where it is.
+const strip = await card.locator('.led-select-hit[data-id="v_led"]').evaluate(el => {
+  const p = el.getPointAtLength(el.getTotalLength() / 2);
+  const s = new DOMPoint(p.x, p.y).matrixTransform(el.getScreenCTM()); return { x: s.x, y: s.y };
+});
+await page.mouse.move(strip.x, strip.y);
+await page.evaluate(() => { window.__ledPress = 0;
+  window.addEventListener('pointerdown', event => { if (event.button === 2) window.__ledPress++; }, { capture: true, once: true }); });
+await page.mouse.down({ button: 'right' });
+await page.mouse.move(strip.x - 60, strip.y - 60, { steps: 4 });
+const heldView = await page.evaluate(() => JSON.stringify(window.__card._view));
+await page.mouse.up({ button: 'right' });
+check('led-held-press-reached-the-page', await page.evaluate(() => window.__ledPress), 1);
+if (!check('led-held-press-does-not-pan', heldView, viewportAfterLed)) {
+  await finish(browser); process.exit(1);
+}
+await page.keyboard.press('Escape');
 
 // Stale menu, current permission and a real rejected transport all preserve the pair.
 await open('v_source');
