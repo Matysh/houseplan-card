@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2954,
+  "revision": 2955,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -892181,9 +892181,11 @@
         "digest": "181869753bc139e3c18740640e755a0f680013c23b1bbb5c579b2fd7bc014c12",
         "contentDigest": "7e0f14b5c94f77f3929238207749f6a6b1a5049f221e831c0593fedf5764af68",
         "attempt": 1,
-        "status": "sending",
+        "status": "sent",
         "startedAt": "2026-12-24T05:42:29.481Z",
-        "publicNotesSha256": "5d3bdba9b9ed5b94e6404e30f954cc968038d4a5c94f4fe0fdf62d5dc30beb66"
+        "publicNotesSha256": "5d3bdba9b9ed5b94e6404e30f954cc968038d4a5c94f4fe0fdf62d5dc30beb66",
+        "messageId": 1265,
+        "finishedAt": "2026-12-24T05:42:40.444Z"
       }
     }
   },
@@ -900530,7 +900532,8 @@
     "stable220-20261224:publish:completion:9af2c88c-a3d9-45a6-92b7-99145dc35a12": "7943b336097b4a3b69d85f46b5443a5b114b3a89de3c1505b89013b1284557ce",
     "stable220-20261224:publish:completion:39693fd9-8f39-4c53-b550-13ff3b468084": "199898d2f526f4158070558d1817e1d5e34cd09b1d38272a9210ab5a02170c36",
     "stable220-20261224:publish:completion:52541d73-ada7-4d1b-9c03-e72fccc58721": "4b901b8a00cec677e689203fa34192d0b8e8e28e3a82f6d91a15be6b383fcaa0",
-    "github:51519775318:1:complete:completion:081778e1-c74f-4ae1-acb5-c6a7e54615c2": "86249b118ce03572396f375a05970b7e4c28c1fc91181bea30bb5f6e0b4c5645"
+    "github:51519775318:1:complete:completion:081778e1-c74f-4ae1-acb5-c6a7e54615c2": "86249b118ce03572396f375a05970b7e4c28c1fc91181bea30bb5f6e0b4c5645",
+    "github:51519775318:1:complete:completion:c72095bf-edf0-48ba-92e8-5d2debd68644": "b3bf44895a27d7357c964213adf6be45281fb0f83bc5a7b03933412f6202d353"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
