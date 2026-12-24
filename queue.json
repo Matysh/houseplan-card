@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53426,
+  "revision": 53427,
   "nextTicket": 1265,
   "nextFence": 1265,
   "tasks": {
@@ -217,39 +217,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "f606fa675bd038528fab47fce7400941ab38a897"
-      }
-    },
-    "1916": {
-      "issue": 1916,
-      "branch": "codex/1916-ui-lab-mutation-guard",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "b4d5a79cb36ebdb6751f02dc5c394ee05808e565",
-      "mergedSha": "efb279930d7fd76b731524668bcc1db265e66091",
-      "mergedAt": 1797925033055,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "efb279930d7fd76b731524668bcc1db265e66091"
       }
     },
     "1917": {
@@ -2306,10 +2273,20 @@
       "removedToRelease": true,
       "reviewRequest": "review:1983:2:942faf5a1e9899c024ea23e9f97d8b6be2629f74:7c5b16e3f9bc247806b668e35a5df3c22a50eda9",
       "completion": {
-        "status": "pending",
-        "labels": false,
-        "milestone": false,
-        "comment": false
+        "labels": true,
+        "milestone": "not-required",
+        "comment": true,
+        "status": "complete",
+        "errors": {},
+        "labelsFrom": "S7-code-review",
+        "removedToRelease": true,
+        "commentCurrent": true,
+        "commentDigest": "34c7bc28ce5c545336ab",
+        "commentFacts": {
+          "labels": true,
+          "milestone": "not-required",
+          "target": null
+        }
       },
       "devBuild": {
         "status": "not-required"
