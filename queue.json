@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53332,
-  "nextTicket": 1260,
+  "revision": 53333,
+  "nextTicket": 1261,
   "nextFence": 1260,
   "tasks": {
     "1210": {
@@ -2427,6 +2427,20 @@
         "status": "not-required"
       }
     },
+    "1985": {
+      "issue": 1985,
+      "track": "ship",
+      "layer": "docs",
+      "branch": "claude/1985",
+      "materialSha": "53f065e3da248396938e519c510c9f6865496af3",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1260,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798105649639,
+      "reviewEntry": 1
+    },
     "1990": {
       "issue": 1990,
       "branch": "chore/1990-cycle-221",
@@ -3405,7 +3419,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1985
+  ],
   "active": {
     "issue": 1970,
     "worker": "finish",
@@ -3491,6 +3507,19 @@
         "materialSha": "078412c4faa10dd024d23d1fe6328518fe927c5e",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:f289ac06-8381-451d-90e7-f23aa509185b": {
+      "digest": "792dc17aad7acab55ae83ef0ec197d85ece89d0e1c1e87b7d7ad5992be3c832c",
+      "issue": 1985,
+      "message": {
+        "kind": "queued",
+        "issue": 1985,
+        "at": 1798105649639,
+        "entry": 1,
+        "track": "ship",
+        "layer": "docs",
+        "materialSha": "53f065e3da248396938e519c510c9f6865496af3"
       }
     }
   },
