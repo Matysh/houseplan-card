@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53037,
-  "nextTicket": 1242,
+  "revision": 53038,
+  "nextTicket": 1243,
   "nextFence": 1242,
   "tasks": {
     "1210": {
@@ -2394,14 +2394,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1967-destination-fit-and-panel-menu",
-      "materialSha": "7aa944216517d6559545811e7aa042375d6a278c",
+      "materialSha": "e89e8d5ce08374df944930d8ec9984211ef0bc10",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1239,
-      "queued": false,
+      "ticket": 1242,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1798073529437,
-      "reviewEntry": 1,
+      "readyAt": 1798074736537,
+      "reviewEntry": 2,
       "patchId": "5227da4a08c099b3bff185bdf9fe77c5332190d6",
       "changedFiles": [
         "demo/smoke_isometric_contract.mjs",
@@ -2411,7 +2411,6 @@
         "docs/release-ledger/v2.1.3/1967.json",
         "src/houseplan-card.ts"
       ],
-      "reason": "s6-material-changed",
       "notice": {
         "key": "1:s6-material-changed",
         "reason": "s6-material-changed",
@@ -3405,7 +3404,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1967
+  ],
   "active": null,
   "events": {
     "finish:a741dad8-4bc8-44b2-8f41-4eeeefd55a67:finish:1:synchronized": {
@@ -3508,6 +3509,19 @@
         "track": "ship",
         "layer": "product",
         "materialSha": "6b0b091dd6df0f7f205e5b1fa65974b4727c272b"
+      }
+    },
+    "finish:058cc381-23d2-4ac1-abff-c99ae0ab6a49": {
+      "digest": "603aae3a2ce9a9dec27a7821249f44ba8655c54f035217ee6cb0fe50a090b5bd",
+      "issue": 1967,
+      "message": {
+        "kind": "queued",
+        "issue": 1967,
+        "at": 1798074736537,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "e89e8d5ce08374df944930d8ec9984211ef0bc10"
       }
     }
   },
