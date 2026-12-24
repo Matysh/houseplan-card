@@ -2668,7 +2668,7 @@ a proof that no old form is read:
 | `display: ripple`, `plan_scale`, `show_all`, `weather_entity` | The word itself, anywhere in the code; in Python, in double quotes | A name assembled at run time |
 | `decor.width`, `decor.size`, `decor.scale` | A read from a variable with an expected name: `shape`, `sh`, `source`, `moved`, `patch`, `visual` or `label` in TypeScript files that handle drawn objects, `shape` in Python | The same read from a variable with any other name |
 | `vacuum.trail` | TypeScript: a read from `vacuum`, `input` or `v`. Python: the word in double quotes | In TypeScript, the same read from a variable with any other name |
-| `segments` | A read from `space` or `sp` in TypeScript, `space` in Python | The same read from a variable with any other name |
+| `segments` | TypeScript: a read from `space` or `sp`. Python: only `"segments" in space` and `space.pop("segments"` | The same read from a variable with any other name; in Python also `space.get("segments")` and `space["segments"]` |
 | `fill_mode: glow` | A direct comparison with the string `glow`, and its place in a type or a list of modes | `switch`, a lookup table, a comparison with a constant |
 
 For the forms read from a variable, TypeScript destructuring counts only when the
