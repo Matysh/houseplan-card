@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53514,
+  "revision": 53515,
   "nextTicket": 1271,
   "nextFence": 1271,
   "tasks": {
@@ -2125,7 +2125,7 @@
       "ownerDecision": null,
       "ticket": 1270,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798117189761,
       "reviewEntry": 2,
       "patchId": "2277fa4b0ae25531b3e956286aaf15c3cca9af35",
@@ -2160,20 +2160,16 @@
         "eventId": "finish:46bdfa63-7278-4ee2-89ef-c471a7a7fac3:expanded-final"
       },
       "s6": {
-        "id": "20261224T122027822-f1b1c3e0",
-        "requestId": "s6:1979:b189b704aa8d30e794d709a907a85cde",
-        "runId": 51583331389,
-        "materialSha": "babed77d13a6facb0f24ea1d9c5d54332a7d6bb0",
+        "id": "20261224T124953599-3f7858d0",
+        "requestId": "s6:1979:0655a9f8494916b6cb2814ef384600cf",
+        "runId": 51588174678,
+        "materialSha": "21fb136848f8840e4e1aefb4b8d6deda75c43c77",
         "status": "passed",
-        "finishedAt": "2026-12-24T12:28:51.000Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51583331389",
+        "finishedAt": "2026-12-24T12:58:44.428Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51588174678",
         "execution": "github"
       },
       "reviewRound": 1,
-      "reviewCorrection": {
-        "requestId": "review:1979:1:cd6d66bacfe7af31a20f886ff6adf22630392dac:179a5fe58575133e09b77e3e7e868613d84e4587",
-        "at": 1798115854118
-      },
       "notice": {
         "key": "1:review-findings",
         "reason": "review-findings",
@@ -3456,9 +3452,9 @@
     "fence": 1270,
     "materialSha": "21fb136848f8840e4e1aefb4b8d6deda75c43c77",
     "expectedBase": "179a5fe58575133e09b77e3e7e868613d84e4587",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798117197648,
-    "expiresAt": 1798117504876,
+    "expiresAt": 1798120816812,
     "patchId": "2277fa4b0ae25531b3e956286aaf15c3cca9af35"
   },
   "events": {
@@ -3700,6 +3696,35 @@
           "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51583331389",
           "execution": "github"
         }
+      }
+    },
+    "finish:6d430e61-abc6-498a-b947-ad2f571dc17f:finish:3:s6-complete": {
+      "digest": "b6d657243c5f7cd599217ec6e17e976d3693ecb5a2fb0606b84b3773d2db22f7",
+      "issue": 1979,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1979,
+        "at": 1798117216812,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "21fb136848f8840e4e1aefb4b8d6deda75c43c77",
+        "phase": "review",
+        "evidence": {
+          "id": "20261224T124953599-3f7858d0",
+          "requestId": "s6:1979:0655a9f8494916b6cb2814ef384600cf",
+          "runId": 51588174678,
+          "materialSha": "21fb136848f8840e4e1aefb4b8d6deda75c43c77",
+          "status": "passed",
+          "finishedAt": "2026-12-24T12:58:44.428Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51588174678",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": true,
+        "reviewChanges": "### Откуда снимки\nРезервные копии Home Assistant хранятся несколько дней, все с текущей версии. Снимки взяты из полных выгрузок House Plan, которые владелец делал с октября по декабрь, и с его сервера: исходный план модели 10, сохранённый при переводе на граф, и текущая выгрузка. Все с одной установки, отпечаток проверен.\n\n### Решения\n- **Измерения не используют код продукта.** `tests_backend/plan_corpus.py` считает сантиметры из сохранённых чисел: единица — 240 шагов сетки, шаг — `cell_cm`. То же в Node-тесте, поэтому Python и TypeScript сверяются с одним источником.\n- **Обезличивание по белому списку** (`scripts/plan_corpus_snapshot.py`): незнакомое текстовое поле останавливает сборку. На исходных и обезличенных парах результат перевода совпал полностью, кроме заменённого имени камеры пылесоса.\n- **Релиз:** корпус вынесен из общего серверного шага в отдельный. Его название в отчёте беты и stable и есть строка с итогом.\n- **S6:** адресные правила ведут к корпусу из всех файлов, которые читают, переводят, импортируют или выгружают план.\n\n### Проверки и ограничения\n- Серверный тест: 12 прошли. Наибольшее расхождение размеров после перевода — 1e-13 см при допуске 1e-6.\n- Намеренные поломки: неверный масштаб одного пространства (стены и позиции), пропуск перевода позиций, пропуск отказа. Каждая роняет 6 тестов из 12.\n- В паспортах нет версии Home Assistant: выгрузки House Plan её не хранят.\n- В паспорте исходника модели 10 нет даты и выпуска: сервер их не записал.\n- В импорте проверяются по одному поддерживаемому и неподдерживаемому снимку, JSON и ZIP. Картинки владельца не публикуются, поэтому ZIP собран без них.\n\n\n### Исправления по предыдущему ревью\n\nРевью: issuecomment-8033152351.\n\n1. **Блокер: сущности из настроек комнаты.** Правило для `rooms[].settings` теперь пропускает только `fill_mode`, `custom_fill.c` и `name_color.c`. `temp_source`, `hum_source` и `co2_source` заменяются как сущности. Любая другая строка останавливает скрипт. Так же сужено широкое правило для `plan_graph`: перечислены все допустимые поля. Регулярные выражения сущностей и картинок сверяются с полным путём. Добавлен `tests_backend/test_plan_corpus_snapshot.py`: замена датчиков и имён, остановка на незнакомом тексте в пяти местах, проверка всех опубликованных снимков действующими правилами. На прежнем скрипте три теста падают. Снимки пересобраны и совпали с опубликованными побайтно.\n2. **Улучшение: `minor_version`.** Хранилище в тесте записывается с `STORAGE_VERSION` и `STORAGE_MINOR_VERSION`. У v1.79.0, v1.80.1 и v1.82.0 тоже была версия 2.\n3. **Улучшение: формат пространств.** `cell_cm`, `coordinate_version` и наличие `plan_graph` сверяются с паспортом.\n4. **Улучшение: отбор S6.** `core/validation.py` добавлен в адресное правило.\n5. **Улучшение: название шага.** Теперь «принято N, отклонено M, сверка с паспортами», результат даёт статус шага.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
