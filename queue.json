@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53127,
-  "nextTicket": 1247,
+  "revision": 53128,
+  "nextTicket": 1248,
   "nextFence": 1247,
   "tasks": {
     "1210": {
@@ -2439,11 +2439,11 @@
       "materialSha": "090ca3c726d53152721a41636d39c8219db30804",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1246,
-      "queued": false,
+      "ticket": 1247,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1798090269873,
-      "reviewEntry": 1,
+      "readyAt": 1798090371719,
+      "reviewEntry": 2,
       "patchId": "7c094e8bcd0637de35f9229a9c9b82a45593cfaa",
       "changedFiles": [
         ".github/workflows/process-next-release-complete.yml",
@@ -2454,7 +2454,6 @@
         "process-next/templates/release-complete.yml",
         "process-next/test/release-hosted.test.mjs"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -3412,7 +3411,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1974
+  ],
   "active": null,
   "events": {
     "finish:3c72a574-a249-4f4c-ac96-c813ee3d923f:finish:2:synchronized": {
@@ -3497,6 +3498,19 @@
           "detail": "Синтаксис и типы изменённых инструментов: failed",
           "eventId": "finish:3c72a574-a249-4f4c-ac96-c813ee3d923f:finish:3:return:return:1974"
         }
+      }
+    },
+    "finish:db0cdabb-ad1e-4378-81c7-2e23e395b205": {
+      "digest": "5b0e07d6a0846f23558d5221d4216eaa43a1395d43a63510f346a9b8cbba0035",
+      "issue": 1974,
+      "message": {
+        "kind": "queued",
+        "issue": 1974,
+        "at": 1798090371719,
+        "entry": 2,
+        "track": "show",
+        "layer": "infra",
+        "materialSha": "090ca3c726d53152721a41636d39c8219db30804"
       }
     }
   },
