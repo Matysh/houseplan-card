@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53160,
+  "revision": 53161,
   "nextTicket": 1249,
   "nextFence": 1249,
   "tasks": {
@@ -2432,122 +2432,25 @@
     },
     "1976": {
       "issue": 1976,
+      "branch": "codex/1976-user-changelog-220",
       "track": "show",
       "layer": "docs",
-      "branch": "codex/1976-user-changelog-220",
-      "materialSha": "146d70f1b4de54e0d87f9a54068d8cc49536205d",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1248,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798090740096,
-      "reviewEntry": 1,
-      "patchId": "3b5ca656eedebe5a4d546394327adaf5786fde01",
-      "changedFiles": [
-        "docs/changelog_user_stable_en.md",
-        "docs/changelog_user_stable_ru.md"
-      ],
-      "s6": null,
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "090ca3c726d53152721a41636d39c8219db30804",
+      "mergedSha": "146d70f1b4de54e0d87f9a54068d8cc49536205d",
+      "mergedAt": 1798091141512,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1976:1:3b5ca656eedebe5a4d546394327adaf5786fde01:090ca3c726d53152721a41636d39c8219db30804",
-      "reviewMaterial": {
-        "materialSha": "146d70f1b4de54e0d87f9a54068d8cc49536205d",
-        "expectedBase": "090ca3c726d53152721a41636d39c8219db30804",
-        "patchId": "3b5ca656eedebe5a4d546394327adaf5786fde01"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1976:1:3b5ca656eedebe5a4d546394327adaf5786fde01:090ca3c726d53152721a41636d39c8219db30804",
-        "eventId": "github:51519723585:1:tick:0:review-retry",
-        "at": 1798090913475,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1976,
-        "requestId": "review:1976:1:3b5ca656eedebe5a4d546394327adaf5786fde01:090ca3c726d53152721a41636d39c8219db30804",
-        "kind": "code",
-        "base": "090ca3c726d53152721a41636d39c8219db30804",
-        "materialSha": "146d70f1b4de54e0d87f9a54068d8cc49536205d",
-        "patchId": "3b5ca656eedebe5a4d546394327adaf5786fde01",
-        "workflowRunId": 51519896732,
-        "workflowRunAttempt": 1,
-        "materialDigest": "d5b173ee3a84a262ab2548433c67124eb9328d6a88e968333adab9d04b771510",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Работу можно принять. Раздел v2.2.0 в `docs/changelog_user_stable_ru.md` и `docs/changelog_user_stable_en.md` переписан по составу, который задан в задаче: понижение стен в 3D, длина проёма над лестницей, высота LED-ленты, 59 моделей, работа в редакторах и единая геометрия. Маркеры `release`/`base`, стандартные заголовки и ссылка на milestone 24 сохранены. Предыдущие выпуски не затронуты: diff в каждом файле содержит один фрагмент внутри раздела v2.2.0. Русский и английский тексты совпадают по смыслу. Блокеров нет. Есть одно ограничение: сам текст публичной страницы релиза в материалы ревью не входит, поэтому дословное совпадение с ним проверить нельзя.",
-          "understanding": "Задача: после публикации 2.2.0 пользовательские changelog в dev отстали от согласованного описания на странице релиза. Раньше раздел состоял из трёх абзацев с эмодзи и ссылками на issue: масштаб и привязка, редакторы и панель свойств, 59 моделей вместе с LED-лентой. Теперь в нём пять пунктов списка (стены, лестница, LED, каталог, редактирование) и заключительный абзац про геометрию. В этом абзаце сказано, что размеры существующих планов сохраняются, а также описаны масштаб по известному расстоянию и отдельный шаг привязки. В конце осталась ссылка `milestone/24?closed=1`. Я проследил, как эти файлы используются: `scripts/user-stable-changelog.mjs::userStableSection` ищет ровно один маркер `<!-- release: vX -->`, затем `<!-- base: -->`, затем точный заголовок с пустой строкой и проверяет, что в теле нет `<!--`. Через `process-next/lib/release-preparation.mjs::readAuthoredReleaseTexts`/`prepareReleaseNotes` текст копируется в RELEASE-NOTES. Новый раздел этим требованиям соответствует.",
-          "analysis": [
-            {
-              "topic": "Структура и совместимость с инструментами выпуска",
-              "assessment": "Требования парсера выполнены: маркеры `<!-- release: v2.2.0 -->` и `<!-- base: v2.1.3 -->` на месте, заголовок `## Релиз Houseplan 2.2.0` / `## Houseplan 2.2.0 release` стоит перед пустой строкой, HTML-комментариев в теле нет. Маркированный список синтаксис не нарушает. Других проверок, которые требовали бы ссылок на issue или эмодзи в пользовательском changelog, я не нашёл.",
-              "evidence": "docs/changelog_user_stable_ru.md:13-25, docs/changelog_user_stable_en.md:13-25; scripts/user-stable-changelog.mjs:11-33; поиск `issues/` в test/user-stable-changelog.test.mjs ничего не нашёл."
-            },
-            {
-              "topic": "Сохранность истории предыдущих выпусков",
-              "assessment": "В каждом файле diff состоит из одного фрагмента, ограниченного строками 13–25. Строки, начиная с `<!-- release: v2.1.3 -->`, не изменились. Шапка файла с описанием ссылок на milestone тоже не тронута.",
-              "evidence": "Фрагмент `@@ -13,13 +13,15 @@` в обоих файлах; чтение head-версии, строки 1–60."
-            },
-            {
-              "topic": "Покрытие содержания из задачи и согласованность RU/EN",
-              "assessment": "Все шесть пунктов из задачи присутствуют. Существенная информация из старых абзацев не потерялась: сохранение физических размеров, масштаб по известному расстоянию и независимый шаг привязки перенесены в абзац про геометрию, а выбор объекта из списка при перекрытии — в пункт про редактирование. Русская и английская версии совпадают по фактам: 59 моделей и одни и те же категории, прямая лестница вниз, длина и наклон марша не меняются, наружные стены или ещё и внутренние. Различия только стилистические («перегородки, которые закрывают комнату» против «interior walls that block the view»).",
-              "evidence": "RU/EN строки 17–23 в обоих файлах."
-            },
-            {
-              "topic": "Ссылки на issue",
-              "assessment": "Ссылки на отдельные issue (#1842, #1893, #1918 и другие) из раздела убраны, хотя в предыдущих выпусках они есть. Это отступление от прежнего стиля. Но цель задачи — перенести текст с публичной страницы, и в задаче требуется сохранить ссылки только на milestone, предыдущие выпуски, тег и пакеты; ссылок на issue в этом списке нет. Полный перечень изменений по-прежнему доступен через ссылку на milestone. Ссылок на тег и пакеты в этих файлах не было и в прошлых разделах, поэтому их отсутствие ничего не ухудшает.",
-              "evidence": "Поиск `releases/` в docs/changelog_user_stable_en.md ничего не нашёл; ссылка `milestone/24?closed=1` сохранена в строке 25."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сборку и тесты я не запускал. Исполнитель сообщил, что прогонов не было: изменены только документы, поэтому это допустимо. Публичная страница релиза v2.2.0 в снимок не входит, поэтому дословное совпадение с «согласованным описанием» я не проверял. Проверил только состав пунктов из задачи и совпадение русского и английского текстов. По исходникам изучены: оба changelog в head, их diff, история файла, `scripts/user-stable-changelog.mjs`, `process-next/lib/release-preparation.mjs`, `docs/RELEASE-NOTES.md`. Замечу, что `docs/RELEASE-NOTES.md` в dev по-прежнему содержит старый текст 2.2.0. Задача ограничена двумя файлами, а для уже опубликованного stable я не нашёл в `process-next/lib` проверки, которая сверяла бы его с changelog. При следующем stable файл перезапишет `prepareReleaseNotes`, поэтому дефектом я это не считаю."
-        },
-        "usage": {
-          "input_tokens": 18,
-          "cache_creation_input_tokens": 30379,
-          "cache_read_input_tokens": 166570,
-          "output_tokens": 5249,
-          "output_tokens_details": {
-            "thinking_tokens": 1197
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 30379,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРаботу можно принять. Раздел v2.2.0 в `docs/changelog_user_stable_ru.md` и `docs/changelog_user_stable_en.md` переписан по составу, который задан в задаче: понижение стен в 3D, длина проёма над лестницей, высота LED-ленты, 59 моделей, работа в редакторах и единая геометрия. Маркеры `release`/`base`, стандартные заголовки и ссылка на milestone 24 сохранены. Предыдущие выпуски не затронуты: diff в каждом файле содержит один фрагмент внутри раздела v2.2.0. Русский и английский тексты совпадают по смыслу. Блокеров нет. Есть одно ограничение: сам текст публичной страницы релиза в материалы ревью не входит, поэтому дословное совпадение с ним проверить нельзя.\n\n## Понимание решения\n\nЗадача: после публикации 2.2.0 пользовательские changelog в dev отстали от согласованного описания на странице релиза. Раньше раздел состоял из трёх абзацев с эмодзи и ссылками на issue: масштаб и привязка, редакторы и панель свойств, 59 моделей вместе с LED-лентой. Теперь в нём пять пунктов списка (стены, лестница, LED, каталог, редактирование) и заключительный абзац про геометрию. В этом абзаце сказано, что размеры существующих планов сохраняются, а также описаны масштаб по известному расстоянию и отдельный шаг привязки. В конце осталась ссылка `milestone/24?closed=1`. Я проследил, как эти файлы используются: `scripts/user-stable-changelog.mjs::userStableSection` ищет ровно один маркер `<!-- release: vX -->`, затем `<!-- base: -->`, затем точный заголовок с пустой строкой и проверяет, что в теле нет `<!--`. Через `process-next/lib/release-preparation.mjs::readAuthoredReleaseTexts`/`prepareReleaseNotes` текст копируется в RELEASE-NOTES. Новый раздел этим требованиям соответствует.\n\n## Разбор решения\n\n### Структура и совместимость с инструментами выпуска\n\nТребования парсера выполнены: маркеры `<!-- release: v2.2.0 -->` и `<!-- base: v2.1.3 -->` на месте, заголовок `## Релиз Houseplan 2.2.0` / `## Houseplan 2.2.0 release` стоит перед пустой строкой, HTML-комментариев в теле нет. Маркированный список синтаксис не нарушает. Других проверок, которые требовали бы ссылок на issue или эмодзи в пользовательском changelog, я не нашёл.\n\nОснование: docs/changelog_user_stable_ru.md:13-25, docs/changelog_user_stable_en.md:13-25; scripts/user-stable-changelog.mjs:11-33; поиск `issues/` в test/user-stable-changelog.test.mjs ничего не нашёл.\n\n### Сохранность истории предыдущих выпусков\n\nВ каждом файле diff состоит из одного фрагмента, ограниченного строками 13–25. Строки, начиная с `<!-- release: v2.1.3 -->`, не изменились. Шапка файла с описанием ссылок на milestone тоже не тронута.\n\nОснование: Фрагмент `@@ -13,13 +13,15 @@` в обоих файлах; чтение head-версии, строки 1–60.\n\n### Покрытие содержания из задачи и согласованность RU/EN\n\nВсе шесть пунктов из задачи присутствуют. Существенная информация из старых абзацев не потерялась: сохранение физических размеров, масштаб по известному расстоянию и независимый шаг привязки перенесены в абзац про геометрию, а выбор объекта из списка при перекрытии — в пункт про редактирование. Русская и английская версии совпадают по фактам: 59 моделей и одни и те же категории, прямая лестница вниз, длина и наклон марша не меняются, наружные стены или ещё и внутренние. Различия только стилистические («перегородки, которые закрывают комнату» против «interior walls that block the view»).\n\nОснование: RU/EN строки 17–23 в обоих файлах.\n\n### Ссылки на issue\n\nСсылки на отдельные issue (#1842, #1893, #1918 и другие) из раздела убраны, хотя в предыдущих выпусках они есть. Это отступление от прежнего стиля. Но цель задачи — перенести текст с публичной страницы, и в задаче требуется сохранить ссылки только на milestone, предыдущие выпуски, тег и пакеты; ссылок на issue в этом списке нет. Полный перечень изменений по-прежнему доступен через ссылку на milestone. Ссылок на тег и пакеты в этих файлах не было и в прошлых разделах, поэтому их отсутствие ничего не ухудшает.\n\nОснование: Поиск `releases/` в docs/changelog_user_stable_en.md ничего не нашёл; ссылка `milestone/24?closed=1` сохранена в строке 25.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСборку и тесты я не запускал. Исполнитель сообщил, что прогонов не было: изменены только документы, поэтому это допустимо. Публичная страница релиза v2.2.0 в снимок не входит, поэтому дословное совпадение с «согласованным описанием» я не проверял. Проверил только состав пунктов из задачи и совпадение русского и английского текстов. По исходникам изучены: оба changelog в head, их diff, история файла, `scripts/user-stable-changelog.mjs`, `process-next/lib/release-preparation.mjs`, `docs/RELEASE-NOTES.md`. Замечу, что `docs/RELEASE-NOTES.md` в dev по-прежнему содержит старый текст 2.2.0. Задача ограничена двумя файлами, а для уже опубликованного stable я не нашёл в `process-next/lib` проверки, которая сверяла бы его с changelog. При следующем stable файл перезапишет `prepareReleaseNotes`, поэтому дефектом я это не считаю.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 090ca3c726d53152721a41636d39c8219db30804 → 146d70f1b4de54e0d87f9a54068d8cc49536205d\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1976, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nМеняем только два пользовательских Markdown-файла, раздел v2.2.0. Сверяем основное содержание с согласованным описанием GitHub и отдельно сравниваем разделы до/после, чтобы история предыдущих версий не изменилась. Указатель тега не передвигаем.\n```\n\n</details>\n",
-        "createdAt": "2026-12-24T05:44:46.229Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1976,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1976",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "Меняем только два пользовательских Markdown-файла, раздел v2.2.0. Сверяем основное содержание с согласованным описанием GitHub и отдельно сравниваем разделы до/после, чтобы история предыдущих версий не изменилась. Указатель тега не передвигаем."
-        },
-        "artifactId": 17741146934,
-        "runId": 51519896732,
-        "runAttempt": 1,
-        "completedAt": "2026-12-24T05:44:51Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51519896732",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "090ca3c726d53152721a41636d39c8219db30804"
+      "devBuild": {
+        "status": "not-required"
       }
     }
   },
@@ -3532,55 +3435,11 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1976,
-    "worker": "finish",
-    "token": "1248:finish:0534c6cc-cef2-423e-87b1-2adba1ac77de:finish:1:admit",
-    "fence": 1248,
-    "materialSha": "146d70f1b4de54e0d87f9a54068d8cc49536205d",
-    "expectedBase": "090ca3c726d53152721a41636d39c8219db30804",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798090866021,
-    "expiresAt": 1798094738152,
-    "patchId": "3b5ca656eedebe5a4d546394327adaf5786fde01",
-    "reviewRequest": "review:1976:1:3b5ca656eedebe5a4d546394327adaf5786fde01:090ca3c726d53152721a41636d39c8219db30804"
-  },
+  "active": null,
   "events": {
     "github:51519528139:1:spec:1975:spec-request": {
       "digest": "514e9080eecb8d5d19a2decef1d32446c7045206de8b6bd3a68e7b5883c74739",
       "issue": 1975
-    },
-    "finish:0534c6cc-cef2-423e-87b1-2adba1ac77de:finish:2:synchronized": {
-      "digest": "af0b6fe0b847ef177ae8c71e2fa7199870c5b1e5f8dfe29df5e7d410452fff64",
-      "issue": 1976
-    },
-    "finish:0534c6cc-cef2-423e-87b1-2adba1ac77de:finish:3:s6-label": {
-      "digest": "39a91b0dc888395f7a753e46cfd128a4748b27a66210c891032a8b036a9356ac",
-      "issue": 1976
-    },
-    "finish:0534c6cc-cef2-423e-87b1-2adba1ac77de:finish:4:review-requested": {
-      "digest": "05529333bcdb748647cc1d1e1f7a3638f99a4f32dc4df83e021071e37a7294d3",
-      "issue": 1976
-    },
-    "github:51519723585:1:tick:0:review-retry": {
-      "digest": "d9c58b4ddd84eddcf1a1a7ede17280bfb50db7989eaf11e8dbe82bf6adb18a63",
-      "issue": 1976
-    },
-    "github:51519723585:1:completions:message:b64f4e1ec28d8a42e522ad5a357494527e1779b25409a57b31d87b9b266147b0": {
-      "digest": "d521af20379f7fa823e30e6ac5c17ad7f3e8e28290974ec5bc7bd5fedfb85b84",
-      "issue": 1976
-    },
-    "github:51519723585:1:completions:message:b8589d0bb48b73a62cc7bb9f55d597a75a703fb5b0966d3e11b240f293feb113": {
-      "digest": "e5f183136bf77877ab03b6ffa350355ba5bffd317b8ad21cf36dc5eb9c425bce",
-      "issue": 1976
-    },
-    "github:51520344288:1:tick:0:review-presentation": {
-      "digest": "b05e9cf07f7460d491998deb993e2b647a1ec21603bf28b76327398414a4a011",
-      "issue": 1976
-    },
-    "github:51520344288:1:tick:0:review-complete": {
-      "digest": "0959944480a57b3f705525e2f90f20abbc10220d945c7c183b7371a19f2eea5e",
-      "issue": 1976
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -3608,56 +3467,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:0534c6cc-cef2-423e-87b1-2adba1ac77de": {
-      "digest": "7702e854d9a67461077f39be4d36f66bc8f522edcd79ea9b4628f73009548cb7",
-      "issue": 1976,
-      "message": {
-        "kind": "queued",
-        "issue": 1976,
-        "at": 1798090740096,
-        "entry": 1,
-        "track": "show",
-        "layer": "docs",
-        "materialSha": "17ed176ccf06e6cefb0b88241c04d0ea228b919b",
-        "delivered": true
-      }
-    },
-    "finish:0534c6cc-cef2-423e-87b1-2adba1ac77de:finish:1:admit": {
-      "digest": "a81d80e70b7dbce0cd19ef0805b006abb138e97b2fb8ad2b00e53c01b9dc38dd",
-      "issue": 1976,
-      "message": {
-        "kind": "admitted",
-        "issue": 1976,
-        "at": 1798090866021,
-        "entry": 1,
-        "track": "show",
-        "layer": "docs",
-        "materialSha": "17ed176ccf06e6cefb0b88241c04d0ea228b919b",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:0534c6cc-cef2-423e-87b1-2adba1ac77de:finish:3:s6-complete": {
-      "digest": "5c94e713c22c9773bc4f34f05c865d41a5b61027e8215a40c17895bd6bb57020",
-      "issue": 1976,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1976,
-        "at": 1798090879689,
-        "entry": 1,
-        "track": "show",
-        "layer": "docs",
-        "materialSha": "146d70f1b4de54e0d87f9a54068d8cc49536205d",
-        "phase": "review",
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "Меняем только два пользовательских Markdown-файла, раздел v2.2.0. Сверяем основное содержание с согласованным описанием GitHub и отдельно сравниваем разделы до/после, чтобы история предыдущих версий не изменилась. Указатель тега не передвигаем.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
