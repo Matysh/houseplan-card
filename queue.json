@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53234,
+  "revision": 53235,
   "nextTicket": 1254,
   "nextFence": 1253,
   "tasks": {
@@ -2485,7 +2485,7 @@
       "track": "show",
       "layer": "docs",
       "branch": "codex/1981-emoji-notes-220",
-      "materialSha": "ebcdad33d59b16a46a500a2c06c61dd04897490b",
+      "materialSha": "55b3eb4e1605ed9b281a6dac7706128d5daa452b",
       "syncMode": "merge",
       "mergeSourceSha": "f6c9b33c3721c857956af6b69e45ba0596713659",
       "ownerAssigned": false,
@@ -2494,7 +2494,12 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1798093696907,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "8d81a55e985f3b0289e6059db2d9a1b6a7c99d96",
+      "changedFiles": [
+        "docs/changelog_user_stable_en.md",
+        "docs/changelog_user_stable_ru.md"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -3450,11 +3455,12 @@
     "worker": "github-coordinator",
     "token": "1252:github:51529008223:1:tick:1:admit",
     "fence": 1252,
-    "materialSha": "ebcdad33d59b16a46a500a2c06c61dd04897490b",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "55b3eb4e1605ed9b281a6dac7706128d5daa452b",
+    "expectedBase": "cfd6d3f62c129f9cf292598ca9717f266b307c01",
+    "phase": "testing",
     "admittedAt": 1798094581010,
-    "expiresAt": 1798094881010
+    "expiresAt": 1798094927070,
+    "patchId": "8d81a55e985f3b0289e6059db2d9a1b6a7c99d96"
   },
   "events": {
     "github:51519528139:1:spec:1975:spec-request": {
@@ -3499,6 +3505,10 @@
     },
     "github:51529008223:1:completions:message:a7a4481d24bfaf9ec06c2a99f83272849313e983ee9384cd7eefe50a263848a8": {
       "digest": "65612ce756fee6bb76b9ad2fdfa2c5f630b5377e0ea70ca2e727cd3e9aa03d52",
+      "issue": 1981
+    },
+    "finish:e6cb84be-eb97-4b68-b99c-cff215ec4f23:finish:1:synchronized": {
+      "digest": "0cd9d6c8867c53a7dfbb46e8c3796befc02f3e92b99370ba41142607c45f34e0",
       "issue": 1981
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
