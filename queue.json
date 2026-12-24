@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52984,
+  "revision": 52985,
   "nextTicket": 1238,
   "nextFence": 1238,
   "tasks": {
@@ -142,40 +142,6 @@
         "src/houseplan-editor-runtime.ts"
       ],
       "reason": "owner-stopped"
-    },
-    "1898": {
-      "issue": 1898,
-      "branch": "issue/1898-release-return-8f761b6bec65",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "f625ed4dcb9e904e206d56e2fd4d766191608362",
-      "mergedSha": "675c750bd453d4b40dc6a1313c70dd0b1b191114",
-      "mergedAt": 1797886130602,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "releaseTag": "v2.2.0-beta.4",
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "675c750bd453d4b40dc6a1313c70dd0b1b191114"
-      }
     },
     "1899": {
       "issue": 1899,
@@ -2418,7 +2384,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "137a11d79d8accbadd3719092c83aa9dee41d510"
       }
     },
     "1966": {
@@ -3480,6 +3447,18 @@
         "toStatus": "S4-spec-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "dev-build:51470753759:1:1965": {
+      "digest": "e1e5150cd70a6396f5594000ffcc275bad1fb0f0177ba568996938afc631814c",
+      "issue": 1965,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1965,
+        "at": 1798071512601,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "137a11d79d8accbadd3719092c83aa9dee41d510"
       }
     }
   },
