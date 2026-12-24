@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53304,
+  "revision": 53305,
   "nextTicket": 1257,
   "nextFence": 1257,
   "tasks": {
@@ -2190,154 +2190,25 @@
     },
     "1971": {
       "issue": 1971,
+      "branch": "claude/1971-undo-current-forms",
       "track": "show",
       "layer": "product",
-      "branch": "claude/1971-undo-current-forms",
-      "materialSha": "6ac6dedf39e44007d165c2e9f266612a57501ce2",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1256,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798100978612,
-      "reviewEntry": 2,
-      "patchId": "60aae0e7caf8b58a9d78e1a8a8a879101a1a23fd",
-      "changedFiles": [
-        "custom_components/houseplan/backup_transaction.py",
-        "custom_components/houseplan/core/command_state.py",
-        "custom_components/houseplan/core/plan_commands.py",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/CONFIG-COMPATIBILITY.md",
-        "docs/release-ledger/v2.2.0/1971.json",
-        "process-next/lib/task-selection.mjs",
-        "tests_backend/test_ha_undo_current_forms.py"
-      ],
-      "s6": {
-        "id": "20261224T082644225-1eb284fb",
-        "requestId": "s6:1971:cce9c8aa202fce5aeddc6997683769f8",
-        "runId": 51545043798,
-        "materialSha": "6ac6dedf39e44007d165c2e9f266612a57501ce2",
-        "status": "passed",
-        "finishedAt": "2026-12-24T08:28:52.655Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51545043798",
-        "execution": "github"
-      },
-      "reviewRound": 2,
-      "notice": {
-        "key": "1:review-findings",
-        "reason": "review-findings",
-        "status": "delivered",
-        "fromStatus": "S7-code-review",
-        "at": 1798100567184,
-        "entry": 1,
-        "requestId": "review:1971:1:6c1fb53e3b6f48e510bc353469ca00115275ffff:bfc9fa9abc1d982f258b2e3c42aae84043de824e",
-        "reviewReturn": {
-          "token": "1255:finish:142b466f-9f9f-4e7e-b5e4-5e801270d688:finish:1:admit",
-          "materialSha": "63c5e6b58ed7a054392cd4db4d140f5e4a50a8d3",
-          "runId": 51543886205,
-          "runAttempt": 1
-        },
-        "transitionConfirmed": true
-      },
+      "status": "S8-merged",
+      "expectedBase": "bfc9fa9abc1d982f258b2e3c42aae84043de824e",
+      "mergedSha": "6ac6dedf39e44007d165c2e9f266612a57501ce2",
+      "mergedAt": 1798101260039,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1971:2:60aae0e7caf8b58a9d78e1a8a8a879101a1a23fd:bfc9fa9abc1d982f258b2e3c42aae84043de824e",
-      "reviewMaterial": {
-        "materialSha": "6ac6dedf39e44007d165c2e9f266612a57501ce2",
-        "expectedBase": "bfc9fa9abc1d982f258b2e3c42aae84043de824e",
-        "patchId": "60aae0e7caf8b58a9d78e1a8a8a879101a1a23fd"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1971:2:60aae0e7caf8b58a9d78e1a8a8a879101a1a23fd:bfc9fa9abc1d982f258b2e3c42aae84043de824e",
-        "eventId": "github:51545953266:1:tick:0:review-retry",
-        "at": 1798101034802,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1971,
-        "requestId": "review:1971:2:60aae0e7caf8b58a9d78e1a8a8a879101a1a23fd:bfc9fa9abc1d982f258b2e3c42aae84043de824e",
-        "kind": "code",
-        "base": "bfc9fa9abc1d982f258b2e3c42aae84043de824e",
-        "materialSha": "6ac6dedf39e44007d165c2e9f266612a57501ce2",
-        "patchId": "60aae0e7caf8b58a9d78e1a8a8a879101a1a23fd",
-        "workflowRunId": 51546035711,
-        "workflowRunAttempt": 1,
-        "materialDigest": "9e7a441809641bcbcfcc334be565ef7c97f7a9a5c525f72a2b701f80d2ebf870",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Оба замечания прошлого раунда закрыты, работу можно принимать. Блокер про учёт выпуска устранён. В `docs/release-ledger/v2.2.0/1971.json` теперь стоят `category: \"line-fix\"`, `introducedBy: 1865` и обоснование, привязанное к v2.2.0: в ней #1865 нет, и старые написания ещё читаются. Это соответствует правилу из `docs/feature-notes.md:5616-5624`. Улучшение по строке `segments` в `docs/CONFIG-COMPATIBILITY.md` тоже выполнено: для Python названы ровно две формы, которые распознаёт `retired-form-guard.mjs:47`, а `space.get(\"segments\")` и `space[\"segments\"]` перечислены среди пропускаемых. Код и тесты с прошлого раунда не менялись. Прежний вывод остаётся в силе: `undo_config` переводит настройки копии через существующую дверь `plan_format.canonical_config` до записи на обоих маршрутах отмены. Поэтому в хранилище, в ответ карточке и в очистку следов пылесоса попадает план в текущей форме. Адресные проверки S6 для материала 6ac6ded прошли (run 51545043798).",
-          "understanding": "Проблема. Копия для отмены (`optimize_backup.config`) хранится в том виде, в каком план был при её создании. Отмена записывала её в хранилище и отдавала карточке, минуя барьер `async_resolve_pending_pair`/`decode_pair`, через который план проходит при загрузке. После #1865 рабочий код старые написания не читает, поэтому до следующего чтения в хранилище и в ответе могла оставаться старая форма.\n\nПосле правки оба маршрута отмены вызывают `command_state.undo_config(backup)`: `PlanCommands.optimize_undo` для optimize, import и space_delete, а также ZIP-маршрут `backup_transaction.undo_archive_locked`. Функция делает глубокую копию и применяет `plan_format.canonical_config`, которому дан псевдоним `decode_retired_settings`. Если старых полей нет, план возвращается без изменений и исторический код не загружается. Координаты сознательно не переводятся: перевод единиц повышает номера версий, и более ранняя копия перестаёт действовать.\n\nВ этом раунде изменились только документы. В учёте выпуска задача переклассифицирована в `line-fix` относительно #1865. В таблице пределов проверки старых форм уточнена строка `segments`. Я сверил новую запись в учёте с правилом `feature-notes.md`, с `cycle.json` и с соседними записями `line-fix`, а строки таблицы — с регулярными выражениями и детекторами `RETIRED_FORMS` в `scripts/retired-form-guard.mjs:37-50`. Путь кода не менялся, разбор прошлого раунда по нему остаётся в силе.",
-          "analysis": [
-            {
-              "topic": "Классификация в учёте выпуска (прошлый блокер)",
-              "assessment": "Устранено. Запись соответствует правилу: `line-fix` обязан указывать `introducedBy`, то есть задачу, которая принесла поведение, отсутствующее в стабильном выпуске. Здесь это #1865. Обоснование привязано к v2.2.0, как требует правило, и объясняет, почему видимого дефекта в стабильном выпуске нет. Запись лежит в каталоге `v2.2.0`, и это совпадает с `cycle.json`: `baseStable` равен v2.2.0. Одна странность к этой задаче не относится. Запись самой #1865 лежит в каталоге `v2.1.3`, хотя по CHANGELOG и по проверке тега, на которую ссылается автор, #1865 в v2.2.0 не вошла. На классификацию #1971 это не влияет: в обоих случаях исправление сделано внутри линии.",
-              "evidence": "docs/release-ledger/v2.2.0/1971.json:1-8; docs/feature-notes.md:5616-5624; docs/release-ledger/cycle.json:3-7; docs/release-ledger/v2.1.3/1865.json:4-6"
-            },
-            {
-              "topic": "Пределы проверки старых форм в CONFIG-COMPATIBILITY.md (прошлое улучшение)",
-              "assessment": "Устранено. Строка `segments` теперь совпадает с детектором: для Python распознаются только `\"segments\" in space` и `space.pop(\"segments\"`, а `.get` и `[...]` перечислены среди пропускаемых. Для TypeScript названы `space` и `sp`, как в `reads(node, 'segments', /^(?:space|sp)$/)`. Детектор дополнительно ловит `delete x.segments` для любого объекта. Таблица об этом не упоминает, но это занижение, а не завышенное обещание, поэтому для документа о пределах проверки оно безопасно. Остальные строки сверены ещё в прошлом раунде, и в этом раунде их текст не менялся. Требование задачи выполнено: для `decor.width`, `decor.size/scale` и `vacuum.trail` названо распознавание по именам переменных, для Glow — только сравнение со строкой.",
-              "evidence": "scripts/retired-form-guard.mjs:39-47; docs/CONFIG-COMPATIBILITY.md, новая таблица в «Keeping it this way»"
-            },
-            {
-              "topic": "Код отмены (без изменений с прошлого раунда)",
-              "assessment": "Решение подходит задаче. Перевод выполняется при отмене, а не при создании копии, поэтому исправляются и уже сохранённые копии. Используется уже зарегистрированная дверь к историческим декодерам, так что граница `core/historical` не расширяется. Флаг `canonical_config=False` в `maintenance_pair` сохранён обоснованно: он отключает округление геометрии, а не перевод настроек. Ответ `optimize_undo`, запись в хранилище (`_pair`) и очистка следов пылесоса получают один и тот же переведённый `restored`. Комментарий в `undo_config` фиксирует неочевидную причину: запись идёт мимо барьера хранилища, а координаты сознательно не переводятся.",
-              "evidence": "core/command_state.py:45-53; core/plan_commands.py:947; backup_transaction.py:147"
-            },
-            {
-              "topic": "Тесты",
-              "assessment": "Тесты покрывают требование задачи. Для optimize, import и space_delete хранилище и ответ сверяются до следующего чтения, после чего `config/get` не меняет ни номер версии, ни хранилище. Отдельный тест проверяет, что копия в текущей форме возвращается без изменений. В ZIP-случае проверены хранилище, вход очистки следов и восстановление снимка Zigbee. Сам я тесты не запускал. Опираюсь на квитанцию S6 для текущего материала.",
-              "evidence": "tests_backend/test_ha_undo_current_forms.py:26-141; receipt 20261224T082644225-1eb284fb (run 51545043798, passed, материал 6ac6ded)"
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сборку, тесты и проверки сам не запускал. Использовал итог S6: run 51545043798, статус passed, материал 6ac6dedf. Цифры автора (полный набор 4295/1; на коде до правки падают 4 из 5 случаев) — его утверждения, я их не проверял. В этом раунде по исходникам сверены `docs/release-ledger/v2.2.0/1971.json`, `cycle.json`, правило учёта в `docs/feature-notes.md:5616-5624`, соседние записи `line-fix` и детекторы `scripts/retired-form-guard.mjs:37-50` против новой таблицы. По diff убедился, что код и тесты те же, что разобраны в прошлом раунде. Подробный разбор путей отмены, загрузки хранилища и границы исторических декодеров взят из прошлого отчёта и заново не повторялся. Тег v2.2.0 инструментам недоступен: то, что #1865 в него не вошла, принимаю по CHANGELOG, порядку коммитов и проверке тега автором. Сценарий с копией без графа (модель ниже 11) не разбирался, автор тоже отметил его как непроверенный."
-        },
-        "usage": {
-          "input_tokens": 16,
-          "cache_creation_input_tokens": 66712,
-          "cache_read_input_tokens": 400297,
-          "output_tokens": 5528,
-          "output_tokens_details": {
-            "thinking_tokens": 941
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 66712,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nОба замечания прошлого раунда закрыты, работу можно принимать. Блокер про учёт выпуска устранён. В `docs/release-ledger/v2.2.0/1971.json` теперь стоят `category: \"line-fix\"`, `introducedBy: 1865` и обоснование, привязанное к v2.2.0: в ней #1865 нет, и старые написания ещё читаются. Это соответствует правилу из `docs/feature-notes.md:5616-5624`. Улучшение по строке `segments` в `docs/CONFIG-COMPATIBILITY.md` тоже выполнено: для Python названы ровно две формы, которые распознаёт `retired-form-guard.mjs:47`, а `space.get(\"segments\")` и `space[\"segments\"]` перечислены среди пропускаемых. Код и тесты с прошлого раунда не менялись. Прежний вывод остаётся в силе: `undo_config` переводит настройки копии через существующую дверь `plan_format.canonical_config` до записи на обоих маршрутах отмены. Поэтому в хранилище, в ответ карточке и в очистку следов пылесоса попадает план в текущей форме. Адресные проверки S6 для материала 6ac6ded прошли (run 51545043798).\n\n## Понимание решения\n\nПроблема. Копия для отмены (`optimize_backup.config`) хранится в том виде, в каком план был при её создании. Отмена записывала её в хранилище и отдавала карточке, минуя барьер `async_resolve_pending_pair`/`decode_pair`, через который план проходит при загрузке. После #1865 рабочий код старые написания не читает, поэтому до следующего чтения в хранилище и в ответе могла оставаться старая форма.\n\nПосле правки оба маршрута отмены вызывают `command_state.undo_config(backup)`: `PlanCommands.optimize_undo` для optimize, import и space_delete, а также ZIP-маршрут `backup_transaction.undo_archive_locked`. Функция делает глубокую копию и применяет `plan_format.canonical_config`, которому дан псевдоним `decode_retired_settings`. Если старых полей нет, план возвращается без изменений и исторический код не загружается. Координаты сознательно не переводятся: перевод единиц повышает номера версий, и более ранняя копия перестаёт действовать.\n\nВ этом раунде изменились только документы. В учёте выпуска задача переклассифицирована в `line-fix` относительно #1865. В таблице пределов проверки старых форм уточнена строка `segments`. Я сверил новую запись в учёте с правилом `feature-notes.md`, с `cycle.json` и с соседними записями `line-fix`, а строки таблицы — с регулярными выражениями и детекторами `RETIRED_FORMS` в `scripts/retired-form-guard.mjs:37-50`. Путь кода не менялся, разбор прошлого раунда по нему остаётся в силе.\n\n## Разбор решения\n\n### Классификация в учёте выпуска (прошлый блокер)\n\nУстранено. Запись соответствует правилу: `line-fix` обязан указывать `introducedBy`, то есть задачу, которая принесла поведение, отсутствующее в стабильном выпуске. Здесь это #1865. Обоснование привязано к v2.2.0, как требует правило, и объясняет, почему видимого дефекта в стабильном выпуске нет. Запись лежит в каталоге `v2.2.0`, и это совпадает с `cycle.json`: `baseStable` равен v2.2.0. Одна странность к этой задаче не относится. Запись самой #1865 лежит в каталоге `v2.1.3`, хотя по CHANGELOG и по проверке тега, на которую ссылается автор, #1865 в v2.2.0 не вошла. На классификацию #1971 это не влияет: в обоих случаях исправление сделано внутри линии.\n\nОснование: docs/release-ledger/v2.2.0/1971.json:1-8; docs/feature-notes.md:5616-5624; docs/release-ledger/cycle.json:3-7; docs/release-ledger/v2.1.3/1865.json:4-6\n\n### Пределы проверки старых форм в CONFIG-COMPATIBILITY.md (прошлое улучшение)\n\nУстранено. Строка `segments` теперь совпадает с детектором: для Python распознаются только `\"segments\" in space` и `space.pop(\"segments\"`, а `.get` и `[...]` перечислены среди пропускаемых. Для TypeScript названы `space` и `sp`, как в `reads(node, 'segments', /^(?:space|sp)$/)`. Детектор дополнительно ловит `delete x.segments` для любого объекта. Таблица об этом не упоминает, но это занижение, а не завышенное обещание, поэтому для документа о пределах проверки оно безопасно. Остальные строки сверены ещё в прошлом раунде, и в этом раунде их текст не менялся. Требование задачи выполнено: для `decor.width`, `decor.size/scale` и `vacuum.trail` названо распознавание по именам переменных, для Glow — только сравнение со строкой.\n\nОснование: scripts/retired-form-guard.mjs:39-47; docs/CONFIG-COMPATIBILITY.md, новая таблица в «Keeping it this way»\n\n### Код отмены (без изменений с прошлого раунда)\n\nРешение подходит задаче. Перевод выполняется при отмене, а не при создании копии, поэтому исправляются и уже сохранённые копии. Используется уже зарегистрированная дверь к историческим декодерам, так что граница `core/historical` не расширяется. Флаг `canonical_config=False` в `maintenance_pair` сохранён обоснованно: он отключает округление геометрии, а не перевод настроек. Ответ `optimize_undo`, запись в хранилище (`_pair`) и очистка следов пылесоса получают один и тот же переведённый `restored`. Комментарий в `undo_config` фиксирует неочевидную причину: запись идёт мимо барьера хранилища, а координаты сознательно не переводятся.\n\nОснование: core/command_state.py:45-53; core/plan_commands.py:947; backup_transaction.py:147\n\n### Тесты\n\nТесты покрывают требование задачи. Для optimize, import и space_delete хранилище и ответ сверяются до следующего чтения, после чего `config/get` не меняет ни номер версии, ни хранилище. Отдельный тест проверяет, что копия в текущей форме возвращается без изменений. В ZIP-случае проверены хранилище, вход очистки следов и восстановление снимка Zigbee. Сам я тесты не запускал. Опираюсь на квитанцию S6 для текущего материала.\n\nОснование: tests_backend/test_ha_undo_current_forms.py:26-141; receipt 20261224T082644225-1eb284fb (run 51545043798, passed, материал 6ac6ded)\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСборку, тесты и проверки сам не запускал. Использовал итог S6: run 51545043798, статус passed, материал 6ac6dedf. Цифры автора (полный набор 4295/1; на коде до правки падают 4 из 5 случаев) — его утверждения, я их не проверял. В этом раунде по исходникам сверены `docs/release-ledger/v2.2.0/1971.json`, `cycle.json`, правило учёта в `docs/feature-notes.md:5616-5624`, соседние записи `line-fix` и детекторы `scripts/retired-form-guard.mjs:37-50` против новой таблицы. По diff убедился, что код и тесты те же, что разобраны в прошлом раунде. Подробный разбор путей отмены, загрузки хранилища и границы исторических декодеров взят из прошлого отчёта и заново не повторялся. Тег v2.2.0 инструментам недоступен: то, что #1865 в него не вошла, принимаю по CHANGELOG, порядку коммитов и проверке тега автором. Сценарий с копией без графа (модель ниже 11) не разбирался, автор тоже отметил его как непроверенный.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: bfc9fa9abc1d982f258b2e3c42aae84043de824e → 6ac6dedf39e44007d165c2e9f266612a57501ce2\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1971, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n### Цель и результат\nОтмена пишет копию мимо проверки, которую план проходит при загрузке, поэтому старые написания доходили до хранилища и ответа. Теперь копия переводится до записи. Правка общая для «Оптимизировать», импорта, удаления пространства и полного восстановления из ZIP: ZIP-отмена идёт отдельным путём и имела тот же дефект.\n\n### Решение и альтернативы\n- Новая функция `undo_config` в `core/command_state.py` берёт план из копии и переводит настройки уже существующим `canonical_config` из `plan_format.py`. Её вызывают `optimize_undo` и `undo_archive_locked`. Новой двери в `core/historical/` нет; для текущей копии исторический код не загружается.\n- `canonical_config=False` в `maintenance_pair` оставлен. Несмотря на имя, он отключает округление геометрии, а не перевод настроек. Включать его значило бы менять координаты при отмене.\n- Перевод при создании копии не выбран: уже сохранённые копии он не исправит.\n- Очистка следов пылесоса после отмены тоже получает переведённый план.\n\n### Риски и места для внимания\n- Координаты здесь не переводятся. Перевод в сантиметры меняет номера версий, и более ранняя копия перестаёт действовать.\n- Копия без графа (до модели 11) ведёт себя как раньше. По описанию #1975 версия 2.2.0 строит граф при первом открытии дома, поэтому действующей такая копия оказаться не должна. Отдельно я это не проверял.\n- `config/get` после отмены может добавить в ответ `name_color` и `wall_fill`: это прежнее поведение #1037, хранилище при чтении не меняется.\n- В `docs/CONFIG-COMPATIBILITY.md` названы пределы проверки по всем девяти формам, а не только по трём из задачи: `segments` тоже узнаётся по именам переменных.\n- В `process-next/lib/task-selection.mjs` добавлена связь трёх изменённых файлов с новым тестом. Без неё S6 его не выбирал.\n\n### Проверки и ограничения\n- `tests_backend/test_ha_undo_current_forms.py`: хранилище и ответ сверяются до следующего чтения. На коде до правки четыре из пяти случаев падают; пятый проверяет, что текущая копия возвращается без изменений.\n- Полный серверный набор: 4295 прошло, 1 пропущен. Проверки реестра совместимости, старых форм и выборки S6 прошли; ruff и mypy по изменённым файлам — тоже.\n- На живом Home Assistant не запускалось. На реальном плане дефект не воспроизводился, копия в тестах подставлена.\n\n### Исправления по предыдущему ревью\nПредыдущий раунд: [отчёт](https://github.com/Matysh/houseplan-card/issues/1971#issuecomment-8026443599).\n\n- Блокер «Неверная классификация в учёте выпуска» → в `docs/release-ledger/v2.2.0/1971.json` теперь `category: \"line-fix\"`, `introducedBy: 1865` и новое обоснование. Вывод ревьюера подтверждён по самому тегу: коммита #1865 `f606fa6` в истории `v2.2.0` нет, `scripts/retired-form-guard.mjs` в теге тоже нет. Веху 2.2.1 назначил владелец, она сохранена.\n- Улучшение «строка `segments`» → в таблице `docs/CONFIG-COMPATIBILITY.md` для Python названы ровно две распознаваемые формы: `\"segments\" in space` и `space.pop(\"segments\"`. Чтения `space.get(\"segments\")` и `space[\"segments\"]` перечислены среди пропускаемых. Текст сверен с выражением `derived-segments` в `scripts/retired-form-guard.mjs`.\n\nКод и тесты с прошлого раунда не менялись. Материал — новый коммит ветки, результат S6 приложит координатор.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n```\n\n</details>\n",
-        "createdAt": "2026-12-24T08:33:45.187Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1971,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1971",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "### Цель и результат\nОтмена пишет копию мимо проверки, которую план проходит при загрузке, поэтому старые написания доходили до хранилища и ответа. Теперь копия переводится до записи. Правка общая для «Оптимизировать», импорта, удаления пространства и полного восстановления из ZIP: ZIP-отмена идёт отдельным путём и имела тот же дефект.\n\n### Решение и альтернативы\n- Новая функция `undo_config` в `core/command_state.py` берёт план из копии и переводит настройки уже существующим `canonical_config` из `plan_format.py`. Её вызывают `optimize_undo` и `undo_archive_locked`. Новой двери в `core/historical/` нет; для текущей копии исторический код не загружается.\n- `canonical_config=False` в `maintenance_pair` оставлен. Несмотря на имя, он отключает округление геометрии, а не перевод настроек. Включать его значило бы менять координаты при отмене.\n- Перевод при создании копии не выбран: уже сохранённые копии он не исправит.\n- Очистка следов пылесоса после отмены тоже получает переведённый план.\n\n### Риски и места для внимания\n- Координаты здесь не переводятся. Перевод в сантиметры меняет номера версий, и более ранняя копия перестаёт действовать.\n- Копия без графа (до модели 11) ведёт себя как раньше. По описанию #1975 версия 2.2.0 строит граф при первом открытии дома, поэтому действующей такая копия оказаться не должна. Отдельно я это не проверял.\n- `config/get` после отмены может добавить в ответ `name_color` и `wall_fill`: это прежнее поведение #1037, хранилище при чтении не меняется.\n- В `docs/CONFIG-COMPATIBILITY.md` названы пределы проверки по всем девяти формам, а не только по трём из задачи: `segments` тоже узнаётся по именам переменных.\n- В `process-next/lib/task-selection.mjs` добавлена связь трёх изменённых файлов с новым тестом. Без неё S6 его не выбирал.\n\n### Проверки и ограничения\n- `tests_backend/test_ha_undo_current_forms.py`: хранилище и ответ сверяются до следующего чтения. На коде до правки четыре из пяти случаев падают; пятый проверяет, что текущая копия возвращается без изменений.\n- Полный серверный набор: 4295 прошло, 1 пропущен. Проверки реестра совместимости, старых форм и выборки S6 прошли; ruff и mypy по изменённым файлам — тоже.\n- На живом Home Assistant не запускалось. На реальном плане дефект не воспроизводился, копия в тестах подставлена.\n\n### Исправления по предыдущему ревью\nПредыдущий раунд: [отчёт](https://github.com/Matysh/houseplan-card/issues/1971#issuecomment-8026443599).\n\n- Блокер «Неверная классификация в учёте выпуска» → в `docs/release-ledger/v2.2.0/1971.json` теперь `category: \"line-fix\"`, `introducedBy: 1865` и новое обоснование. Вывод ревьюера подтверждён по самому тегу: коммита #1865 `f606fa6` в истории `v2.2.0` нет, `scripts/retired-form-guard.mjs` в теге тоже нет. Веху 2.2.1 назначил владелец, она сохранена.\n- Улучшение «строка `segments`» → в таблице `docs/CONFIG-COMPATIBILITY.md` для Python названы ровно две распознаваемые формы: `\"segments\" in space` и `space.pop(\"segments\"`. Чтения `space.get(\"segments\")` и `space[\"segments\"]` перечислены среди пропускаемых. Текст сверен с выражением `derived-segments` в `scripts/retired-form-guard.mjs`.\n\nКод и тесты с прошлого раунда не менялись. Материал — новый коммит ветки, результат S6 приложит координатор.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_"
-        },
-        "artifactId": 17750613321,
-        "runId": 51546035711,
-        "runAttempt": 1,
-        "completedAt": "2026-12-24T08:33:48Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51546035711",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "bfc9fa9abc1d982f258b2e3c42aae84043de824e"
+      "devBuild": {
+        "status": "pending"
       }
     },
     "1972": {
@@ -3546,100 +3417,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1971,
-    "worker": "finish",
-    "token": "1256:finish:4db383dc-9a16-4d0a-b44b-56862c13b7e2:finish:1:admit",
-    "fence": 1256,
-    "materialSha": "6ac6dedf39e44007d165c2e9f266612a57501ce2",
-    "expectedBase": "bfc9fa9abc1d982f258b2e3c42aae84043de824e",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798100985678,
-    "expiresAt": 1798104857556,
-    "patchId": "60aae0e7caf8b58a9d78e1a8a8a879101a1a23fd",
-    "reviewRequest": "review:1971:2:60aae0e7caf8b58a9d78e1a8a8a879101a1a23fd:bfc9fa9abc1d982f258b2e3c42aae84043de824e"
-  },
+  "active": null,
   "events": {
-    "finish:142b466f-9f9f-4e7e-b5e4-5e801270d688:finish:2:synchronized": {
-      "digest": "a1a55dd90f64a94dd3fbf7df979b8c524a0fb37be88eb48252c811acf5aa7e4d",
-      "issue": 1971
-    },
-    "finish:142b466f-9f9f-4e7e-b5e4-5e801270d688:finish:3:s6-label": {
-      "digest": "1dea754db5c9fdac7240d6fc38333a639134d7ad21f02b4817304f1dd248fa27",
-      "issue": 1971
-    },
-    "finish:142b466f-9f9f-4e7e-b5e4-5e801270d688:finish:4:review-requested": {
-      "digest": "f1f6d237fcdba63d204a91a273d965b960d06527caaea3591c307553ea8f2c5a",
-      "issue": 1971
-    },
-    "github:51543814447:1:tick:0:review-retry": {
-      "digest": "dadb8978c1219c90c6d6d60c0df0a5fbd2d0bef13426f6db0e197f78ea8a564a",
-      "issue": 1971
-    },
-    "github:51543814447:1:completions:message:4ac3c7597a92117939fa972d4755e209c8404ea628d5fa171cf667c5036b882d": {
-      "digest": "9baa6d8fbc64b3df65dc88c741e24ea60f00219482f6de4d6dc56cc059e27561",
-      "issue": 1971
-    },
-    "github:51543814447:1:completions:message:87a4a5a3650209af9ad5ce701f9c68cddd0b9f92b13779b48ebb27a7f3ca323d": {
-      "digest": "a938e2cfbaec767e828f07386fed40be18ce3c6972538bd6d2b6cf196186d885",
-      "issue": 1971
-    },
-    "github:51543814447:1:completions:message:ec5283d4418ccd6fd04138fb0ea36afbb96f5846b4fc7f2c08bc22332fc9c2f1": {
-      "digest": "64ab6e765b4d717db68fda335223a6370d2515bfcc6a4751549be3bbeb875da9",
-      "issue": 1971
-    },
-    "finish:142b466f-9f9f-4e7e-b5e4-5e801270d688:finish:8:review-return": {
-      "digest": "7db73388a727363c9fca2f83721b621c6de06f27b7027a97cd444fa46b66b575",
-      "issue": 1971
-    },
-    "finish:142b466f-9f9f-4e7e-b5e4-5e801270d688:finish:8:return-label": {
-      "digest": "2d8279d9218de7272d0490a8b7540a04171ce77e727990945edf7315a5783307",
-      "issue": 1971
-    },
-    "github:51544756739:1:completions:report:07351e91413ffeb9cac28bf2aaf65d65fb6d883b059122da8c76c24e00ad5d50": {
-      "digest": "c12190de394e1bfd950cd7273ae426929068ca2027a4beef1be8a3cc7a2ff630",
-      "issue": 1971
-    },
-    "github:51544756739:1:completions:metadata:3bd42ea9-f718-468e-99d3-0ae2a04aefc4:task-notice:1971::": {
-      "digest": "1111f0e45210beec8acd8915d2726d6876ae7a699eb33afd332c83d679c6e5b1",
-      "issue": 1971
-    },
-    "finish:4db383dc-9a16-4d0a-b44b-56862c13b7e2:finish:2:synchronized": {
-      "digest": "f64acd3a5a73eb05c04c24e29a0a6cd46b4d9a3201ee84bce6f76f75c0b223ea",
-      "issue": 1971
-    },
-    "finish:4db383dc-9a16-4d0a-b44b-56862c13b7e2:finish:3:s6-label": {
-      "digest": "b2a458524b0eb13d4777b1adca8eb34e7237f3a6e96ec15ce5aaa404dc25bfd9",
-      "issue": 1971
-    },
-    "finish:4db383dc-9a16-4d0a-b44b-56862c13b7e2:finish:4:review-requested": {
-      "digest": "1eee2d5f0a21ec02001032cfc716d28ba2680371c93fc9a97c0040b884e95676",
-      "issue": 1971
-    },
-    "github:51545953266:1:tick:0:review-retry": {
-      "digest": "3027984a8a24404592c0cefa3806d80c4adc9a93dd49a2377c1c582c83696f43",
-      "issue": 1971
-    },
-    "github:51545953266:1:completions:message:9c8506510520510fdbefd20e83a6087415f2afce07c574af3c7650adeb449e76": {
-      "digest": "30ff7a1d31763a54a74d3d91c135dc4bb69602a82f378491e9dbbad6a5928a73",
-      "issue": 1971
-    },
-    "github:51545953266:1:completions:message:c9e21e3a6097a7856650a3b4d3aaa7008696efdf1931d120b9cab05d9ed7c440": {
-      "digest": "2d921c8aad76f0c30715ea07a44eb164a6535289b688d8824c74d87c9a16dca9",
-      "issue": 1971
-    },
-    "github:51545953266:1:completions:message:18e2bd82d6bf421a9a4df6c6f73a0b78eaa34edb81b97bbf013e193086a84c27": {
-      "digest": "7e06ed184c51968490eb5403152d8e4b04f27053d4ec4857c7c54cd655ce1ce3",
-      "issue": 1971
-    },
-    "github:51546585817:1:tick:0:review-presentation": {
-      "digest": "818e60a5b922c8c7a7bbb7651c52791ab140a52ab9a47abd86264a455304df73",
-      "issue": 1971
-    },
-    "github:51546585817:1:tick:0:review-complete": {
-      "digest": "946a7d24b600b970350e8fd0e6520081f2c49e32f4e0a94b5078163904fa1745",
-      "issue": 1971
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3666,146 +3445,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:142b466f-9f9f-4e7e-b5e4-5e801270d688": {
-      "digest": "b093e10fcfbcfb4a8d3751a67cd4343f69ddf103a0e9c20d3792d3124f0b4c96",
-      "issue": 1971,
-      "message": {
-        "kind": "queued",
-        "issue": 1971,
-        "at": 1798100190382,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "63c5e6b58ed7a054392cd4db4d140f5e4a50a8d3",
-        "delivered": true
-      }
-    },
-    "finish:142b466f-9f9f-4e7e-b5e4-5e801270d688:finish:1:admit": {
-      "digest": "5ed0969b9a5c05ab9e83ea86341d917beb88a4309543d389bc60b60450790a92",
-      "issue": 1971,
-      "message": {
-        "kind": "admitted",
-        "issue": 1971,
-        "at": 1798100196035,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "63c5e6b58ed7a054392cd4db4d140f5e4a50a8d3",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:142b466f-9f9f-4e7e-b5e4-5e801270d688:finish:3:s6-complete": {
-      "digest": "779527e6f46beaec807a2d312301ab12d7a544fdc681a8df76fe568912b13ab8",
-      "issue": 1971,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1971,
-        "at": 1798100212891,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "63c5e6b58ed7a054392cd4db4d140f5e4a50a8d3",
-        "phase": "review",
-        "evidence": {
-          "id": "20261224T081053227-13f84edc",
-          "requestId": "s6:1971:a42f5b258770fa60d438e8e0e22121d9",
-          "runId": 51542458398,
-          "materialSha": "63c5e6b58ed7a054392cd4db4d140f5e4a50a8d3",
-          "status": "passed",
-          "finishedAt": "2026-12-24T08:14:08.073Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51542458398",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "### Цель и результат\nОтмена пишет копию мимо проверки, которую план проходит при загрузке, поэтому старые написания доходили до хранилища и ответа. Теперь копия переводится до записи. Правка общая для «Оптимизировать», импорта, удаления пространства и полного восстановления из ZIP: ZIP-отмена идёт отдельным путём и имела тот же дефект.\n\n### Решение и альтернативы\n- Новая функция `undo_config` в `core/command_state.py` берёт план из копии и переводит настройки уже существующим `canonical_config` из `plan_format.py`. Её вызывают `optimize_undo` и `undo_archive_locked`. Новой двери в `core/historical/` нет; для текущей копии исторический код не загружается.\n- `canonical_config=False` в `maintenance_pair` оставлен. Несмотря на имя, он отключает округление геометрии, а не перевод настроек. Включать его значило бы менять координаты при отмене.\n- Перевод при создании копии не выбран: уже сохранённые копии он не исправит.\n- Очистка следов пылесоса после отмены тоже получает переведённый план.\n\n### Риски и места для внимания\n- Координаты здесь не переводятся. Перевод в сантиметры меняет номера версий, и более ранняя копия перестаёт действовать.\n- Копия без графа (до модели 11) ведёт себя как раньше. По описанию #1975 версия 2.2.0 строит граф при первом открытии дома, поэтому действующей такая копия оказаться не должна. Отдельно я это не проверял.\n- `config/get` после отмены может добавить в ответ `name_color` и `wall_fill`: это прежнее поведение #1037, хранилище при чтении не меняется.\n- В `docs/CONFIG-COMPATIBILITY.md` названы пределы проверки по всем девяти формам, а не только по трём из задачи: `segments` тоже узнаётся по именам переменных.\n- В `process-next/lib/task-selection.mjs` добавлена связь трёх изменённых файлов с новым тестом. Без неё S6 его не выбирал.\n\n### Проверки и ограничения\n- `tests_backend/test_ha_undo_current_forms.py`: хранилище и ответ сверяются до следующего чтения. На коде до правки четыре из пяти случаев падают; пятый проверяет, что текущая копия возвращается без изменений.\n- Полный серверный набор: 4295 прошло, 1 пропущен. Проверки реестра совместимости, старых форм и выборки S6 прошли; ruff и mypy по изменённым файлам — тоже.\n- На живом Home Assistant не запускалось. На реальном плане дефект не воспроизводился, копия в тестах подставлена.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:4db383dc-9a16-4d0a-b44b-56862c13b7e2": {
-      "digest": "e109ec85e31252519115f03e176a4337916e2a4393b522228afa59312e1c11e5",
-      "issue": 1971,
-      "message": {
-        "kind": "queued",
-        "issue": 1971,
-        "at": 1798100978612,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "6ac6dedf39e44007d165c2e9f266612a57501ce2",
-        "evidence": {
-          "id": "20261224T081053227-13f84edc",
-          "requestId": "s6:1971:a42f5b258770fa60d438e8e0e22121d9",
-          "runId": 51542458398,
-          "materialSha": "63c5e6b58ed7a054392cd4db4d140f5e4a50a8d3",
-          "status": "passed",
-          "finishedAt": "2026-12-24T08:14:08.073Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51542458398",
-          "execution": "github"
-        },
-        "delivered": true
-      }
-    },
-    "finish:4db383dc-9a16-4d0a-b44b-56862c13b7e2:finish:1:admit": {
-      "digest": "3315a5608535f28ea5b5135bb6d0ccb81ca0b4ab0aef3e604a8bdc5c8c66555b",
-      "issue": 1971,
-      "message": {
-        "kind": "admitted",
-        "issue": 1971,
-        "at": 1798100985678,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "6ac6dedf39e44007d165c2e9f266612a57501ce2",
-        "phase": "sync",
-        "evidence": {
-          "id": "20261224T081053227-13f84edc",
-          "requestId": "s6:1971:a42f5b258770fa60d438e8e0e22121d9",
-          "runId": 51542458398,
-          "materialSha": "63c5e6b58ed7a054392cd4db4d140f5e4a50a8d3",
-          "status": "passed",
-          "finishedAt": "2026-12-24T08:14:08.073Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51542458398",
-          "execution": "github"
-        },
-        "delivered": true
-      }
-    },
-    "finish:4db383dc-9a16-4d0a-b44b-56862c13b7e2:finish:3:s6-complete": {
-      "digest": "6052aeba6f6178f9100365f998fbb3e4bbe0fb61552f6d26558fd161d9d91cd9",
-      "issue": 1971,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1971,
-        "at": 1798101001625,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "6ac6dedf39e44007d165c2e9f266612a57501ce2",
-        "phase": "review",
-        "evidence": {
-          "id": "20261224T082644225-1eb284fb",
-          "requestId": "s6:1971:cce9c8aa202fce5aeddc6997683769f8",
-          "runId": 51545043798,
-          "materialSha": "6ac6dedf39e44007d165c2e9f266612a57501ce2",
-          "status": "passed",
-          "finishedAt": "2026-12-24T08:28:52.655Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51545043798",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": true,
-        "reviewChanges": "### Цель и результат\nОтмена пишет копию мимо проверки, которую план проходит при загрузке, поэтому старые написания доходили до хранилища и ответа. Теперь копия переводится до записи. Правка общая для «Оптимизировать», импорта, удаления пространства и полного восстановления из ZIP: ZIP-отмена идёт отдельным путём и имела тот же дефект.\n\n### Решение и альтернативы\n- Новая функция `undo_config` в `core/command_state.py` берёт план из копии и переводит настройки уже существующим `canonical_config` из `plan_format.py`. Её вызывают `optimize_undo` и `undo_archive_locked`. Новой двери в `core/historical/` нет; для текущей копии исторический код не загружается.\n- `canonical_config=False` в `maintenance_pair` оставлен. Несмотря на имя, он отключает округление геометрии, а не перевод настроек. Включать его значило бы менять координаты при отмене.\n- Перевод при создании копии не выбран: уже сохранённые копии он не исправит.\n- Очистка следов пылесоса после отмены тоже получает переведённый план.\n\n### Риски и места для внимания\n- Координаты здесь не переводятся. Перевод в сантиметры меняет номера версий, и более ранняя копия перестаёт действовать.\n- Копия без графа (до модели 11) ведёт себя как раньше. По описанию #1975 версия 2.2.0 строит граф при первом открытии дома, поэтому действующей такая копия оказаться не должна. Отдельно я это не проверял.\n- `config/get` после отмены может добавить в ответ `name_color` и `wall_fill`: это прежнее поведение #1037, хранилище при чтении не меняется.\n- В `docs/CONFIG-COMPATIBILITY.md` названы пределы проверки по всем девяти формам, а не только по трём из задачи: `segments` тоже узнаётся по именам переменных.\n- В `process-next/lib/task-selection.mjs` добавлена связь трёх изменённых файлов с новым тестом. Без неё S6 его не выбирал.\n\n### Проверки и ограничения\n- `tests_backend/test_ha_undo_current_forms.py`: хранилище и ответ сверяются до следующего чтения. На коде до правки четыре из пяти случаев падают; пятый проверяет, что текущая копия возвращается без изменений.\n- Полный серверный набор: 4295 прошло, 1 пропущен. Проверки реестра совместимости, старых форм и выборки S6 прошли; ruff и mypy по изменённым файлам — тоже.\n- На живом Home Assistant не запускалось. На реальном плане дефект не воспроизводился, копия в тестах подставлена.\n\n### Исправления по предыдущему ревью\nПредыдущий раунд: [отчёт](https://github.com/Matysh/houseplan-card/issues/1971#issuecomment-8026443599).\n\n- Блокер «Неверная классификация в учёте выпуска» → в `docs/release-ledger/v2.2.0/1971.json` теперь `category: \"line-fix\"`, `introducedBy: 1865` и новое обоснование. Вывод ревьюера подтверждён по самому тегу: коммита #1865 `f606fa6` в истории `v2.2.0` нет, `scripts/retired-form-guard.mjs` в теге тоже нет. Веху 2.2.1 назначил владелец, она сохранена.\n- Улучшение «строка `segments`» → в таблице `docs/CONFIG-COMPATIBILITY.md` для Python названы ровно две распознаваемые формы: `\"segments\" in space` и `space.pop(\"segments\"`. Чтения `space.get(\"segments\")` и `space[\"segments\"]` перечислены среди пропускаемых. Текст сверен с выражением `derived-segments` в `scripts/retired-form-guard.mjs`.\n\nКод и тесты с прошлого раунда не менялись. Материал — новый коммит ветки, результат S6 приложит координатор.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
