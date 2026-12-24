@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53346,
+  "revision": 53347,
   "nextTicket": 1261,
   "nextFence": 1261,
   "tasks": {
@@ -2461,7 +2461,10 @@
         "docs/TESTING.md",
         "docs/process/STABLE-AUDIT.md"
       ],
-      "s6": null
+      "s6": null,
+      "automationError": "automation-error",
+      "automationSince": 1798106231109,
+      "automationDetail": "Git push failed (exit 1)"
     },
     "1990": {
       "issue": 1990,
@@ -3465,6 +3468,10 @@
     },
     "finish:f289ac06-8381-451d-90e7-f23aa509185b:finish:2:s6-complete": {
       "digest": "375fc35482f2e44dd462478f7c2ca9565fc1b7272697ef6b6c5b567bd4174cfc",
+      "issue": 1985
+    },
+    "finish:f289ac06-8381-451d-90e7-f23aa509185b:finish:3:automation-pending": {
+      "digest": "6e9c23a088d1b8c892e5a12e1fcfdec67ac814ac93e04eb8e8aa751a9a2753d3",
       "issue": 1985
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
