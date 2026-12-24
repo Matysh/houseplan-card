@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53322,
+  "revision": 53323,
   "nextTicket": 1259,
   "nextFence": 1259,
   "tasks": {
@@ -3435,26 +3435,6 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
-      }
-    },
-    "finish:410d1116-179b-42e0-a051-4e6041e659ab:finish:3:return:return:1990": {
-      "digest": "6720879df612b554fd2ed95f30101b9d4e023b45276a27e73fbc51e09612f517",
-      "issue": 1990,
-      "message": {
-        "kind": "return",
-        "issue": 1990,
-        "at": 1798103230742,
-        "entry": 1,
-        "notice": {
-          "key": "1:checks-failed",
-          "reason": "checks-failed",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1798103230742,
-          "entry": 1,
-          "detail": "Синтаксис и типы изменённых инструментов: failed",
-          "eventId": "finish:410d1116-179b-42e0-a051-4e6041e659ab:finish:3:return:return:1990"
-        }
       }
     },
     "finish:a64ca33a-5ed2-4893-92ea-dc56a8e149e5": {
