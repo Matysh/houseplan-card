@@ -18,7 +18,11 @@ from test_ha_historical_upgrade import (
     upload,
 )
 
-from custom_components.houseplan.const import DOMAIN
+from custom_components.houseplan.const import (
+    DOMAIN,
+    STORAGE_MINOR_VERSION,
+    STORAGE_VERSION,
+)
 from custom_components.houseplan.core.backup_archive import build_archive
 from custom_components.houseplan.repairs import PLAN_UPGRADE_ISSUE
 
@@ -35,7 +39,8 @@ def seed(hass_storage, name: str) -> list[dict]:
     halves = [{field: value, "rev": rev} for field, value, rev in
               zip(("config", "layout"), corpus.pair(name), REVISIONS, strict=True)]
     for key, data in zip(STORE_KEYS, halves, strict=True):
-        hass_storage[key] = {"version": 1, "minor_version": 1, "key": key, "data": deepcopy(data)}
+        hass_storage[key] = {"version": STORAGE_VERSION, "minor_version": STORAGE_MINOR_VERSION, "key": key,
+                             "data": deepcopy(data)}
     return halves
 
 
@@ -60,6 +65,10 @@ def test_corpus_covers_every_group_and_matches_its_passports():
             item["model_version"], item["markers"], item["positions"])
         assert corpus.counts(config)[:-1] == [
             [space["id"], space["rooms"], space["walls"], space["openings"]] for space in item["floors"]]
+        # The three fields that decide the outcome.
+        assert [(space.get("cell_cm"), space.get("coordinate_version"), "plan_graph" in space)
+                for space in config["spaces"]] == [
+            (space["cell_cm"], space["coordinate_version"], space["plan_graph"]) for space in item["floors"]]
 
 
 @pytest.mark.parametrize("name", corpus.ADMITTED)

@@ -293,7 +293,7 @@ export async function planProfile({ root, event = 'task', issue, track = 'show',
   if (backend.includes(PLAN_CORPUS_TEST)) {
     const homes = JSON.parse(await readFile(resolve(root, PLAN_CORPUS_PASSPORTS), 'utf8'));
     const refused = homes.filter(home => home.outcome === 'obsolete_plan_format').length;
-    steps.push(step('plan-corpus', `Настоящие планы прошлых версий: принято ${homes.length - refused}, отклонено ${refused}, расхождений с паспортами нет`,
+    steps.push(step('plan-corpus', `Настоящие планы прошлых версий: принято ${homes.length - refused}, отклонено ${refused}, сверка с паспортами`,
       helper('backend', '--no-coverage', PLAN_CORPUS_TEST), [...pythonInputs, 'test/fixtures/plan-corpus/**']));
   }
   steps.push(step('product-backend', 'Backend и сбор покрытия', helper('backend', ...backend.filter(path => path !== PLAN_CORPUS_TEST)), pythonInputs, [], { outputs: ['artifacts/process-next/backend-coverage.xml'], reusableReports: ['artifacts/process-next/backend-coverage.xml'] }));

@@ -87,6 +87,7 @@ const DECLARED_SOURCE_SCOPES = new Map([
   // #1979: anonymous snapshots of real homes, read by path at run time.
   ['tests_backend/plan_corpus.py', ['test/fixtures/plan-corpus/**/*']],
   ['tests_backend/test_ha_plan_corpus.py', ['test/fixtures/plan-corpus/**/*', 'tests_backend/test_ha_historical_upgrade.py']],
+  ['tests_backend/test_plan_corpus_snapshot.py', ['test/fixtures/plan-corpus/**/*', 'scripts/plan_corpus_snapshot.py']],
   ['test/plan-corpus-view.test.mjs', ['test/fixtures/plan-corpus/**/*']],
   ['demo/smoke_modes.mjs', ['src/houseplan-card.ts', 'src/header-menu.ts', 'src/styles/panel-header.styles.ts']],
   ['demo/smoke_toolbar_stable_width.mjs', ['src/houseplan-card.ts', 'src/panel-header-flow.ts', 'src/header-actions-menu.ts', 'src/styles/panel-header.styles.ts']],

@@ -227,7 +227,7 @@ test('#1979 beta and stable report the real homes as one row of their own', asyn
   for (const event of ['beta', 'stable']) {
     const { steps } = await planProfile({ root, event, version: '9.9.9' });
     const row = steps.find(item => item.id === 'plan-corpus'), file = 'tests_backend/test_ha_plan_corpus.py';
-    assert.equal(row.name, `Настоящие планы прошлых версий: принято ${homes.length - refused}, отклонено ${refused}, расхождений с паспортами нет`);
+    assert.equal(row.name, `Настоящие планы прошлых версий: принято ${homes.length - refused}, отклонено ${refused}, сверка с паспортами`);
     assert.ok(row.command.includes(file) && !row.diagnostic);
     assert.ok(!steps.find(item => item.id === 'product-backend').command.includes(file));
   }

@@ -37,9 +37,10 @@ KEEP = [re.compile(pattern + r"\Z") for pattern in (
     r"cfg\.spaces\[\]\.openings\[\]\.(id|type|host\.(id|kind|tq\[\])|opening_features\.(manual|mechanism|side"
     r"|leaves\[\]\.(hinge|id|manual|shade\.manual)))",
     r"cfg\.spaces\[\]\.(led_strips|partitions|wall_segments|wall_columns)\[\]\.(id|shape)",
-    r"cfg\.spaces\[\]\.plan_graph\..+",
+    r"cfg\.spaces\[\]\.plan_graph\.(nodes\[\]\.(id|p\[\])|edges\[\]\.(id|kind|from|to)"
+    r"|rooms\[\]\.(room|edges\[\]\.(id|kind))|dependencies\[\]\.(kind|node|parameters\[\]\[\]|refs\[\]\.(from|to)))",
     r"cfg\.spaces\[\]\.roof_windows\[\]\.(appearance|id|room_id)",
-    r"cfg\.spaces\[\]\.rooms\[\]\.(id|wall_ids\[\]|settings\..+)",
+    r"cfg\.spaces\[\]\.rooms\[\]\.(id|wall_ids\[\]|settings\.(fill_mode|(custom_fill|name_color)\.c))",
     r"cfg\.spaces\[\]\.settings\.(background_images\.mode|bg_color|bg_mode|fill_mode|lower_walls_3d|room_color|\w+\.c)",
     r"cfg\.spaces\[\]\.stairs\[\]\.(color|direction|fill_color|id|kind|target_space_id)",
     r"cfg\.spaces\[\]\.walls\[\]\.key",
@@ -53,12 +54,13 @@ LABELS = {
 }
 ENTITIES = re.compile(r"cfg\.markers\[\]\.(alert_sources\[\]\.entity_id|tap_target|toggle_entity|vacuum\.source"
     r"|(state_source|value_badge\.source|value_source)\.entity_id)"
-    r"|cfg\.spaces\[\]\.openings\[\]\.(contact|lock|opening_features\.leaves\[\]\.shade\.contact)\Z")
+    r"|cfg\.spaces\[\]\.openings\[\]\.(contact|lock|opening_features\.leaves\[\]\.shade\.contact)"
+    r"|cfg\.spaces\[\]\.rooms\[\]\.settings\.(temp|hum|co2)_source")
 REFERENCES = {
     "cfg.markers[].id", "cfg.markers[].binding", "cfg.markers[].controls[]", "cfg.settings.known_devices[]",
     "cfg.settings.new_device_ids[]", "cfg.settings.marker_area_snapshot.*.binding", "cfg.spaces[].led_strips[].marker",
 }
-ASSETS = re.compile(r"cfg\.spaces\[\]\.(decor\[\]\.asset_id|settings\.background_images\.(all|day|night))\Z")
+ASSETS = re.compile(r"cfg\.spaces\[\]\.(decor\[\]\.asset_id|settings\.background_images\.(all|day|night))")
 KEYED = {"layout", "cfg.settings.marker_area_snapshot"}
 OWN_KEYS = re.compile(r"cfg\.markers\[\]\.vacuum\.calibration|cfg\.spaces\[\]\.decor\[\]\.material_(colors|modes)")
 ENTITY = re.compile(r"[a-z_]+\.[a-z0-9_]+\Z")
@@ -99,22 +101,22 @@ class Anonymiser:
             return f"{kind}_{self._number(kind, value)}" if kind == "area" else f"{kind} {self._number(kind, value)}"
         if path in REFERENCES:
             return self.reference(value)
-        if ENTITIES.match(path):
+        if ENTITIES.fullmatch(path):
             return self.entity(value)
-        if ASSETS.match(path):
+        if ASSETS.fullmatch(path):
             return hashlib.sha256(f"asset {self._number('asset', value)}".encode()).hexdigest()
         raise ValueError(f"no rule for {path}")
 
     def key(self, path: str, key: str) -> str:
         if path in KEYED:
             return key if ROOM_LABEL.match(key) else self.reference(key)
-        if OWN_KEYS.match(path) or re.fullmatch(r"[a-z][a-z0-9_]{0,40}", key):
+        if OWN_KEYS.fullmatch(path) or re.fullmatch(r"[a-z][a-z0-9_]{0,40}", key):
             return key
         raise ValueError(f"no rule for a key of {path}")
 
     def value(self, value: Any, path: str) -> Any:
         if isinstance(value, dict):
-            star = path in KEYED or OWN_KEYS.match(path)
+            star = path in KEYED or OWN_KEYS.fullmatch(path)
             children = {key: f"{path}.{'*' if star else key}" for key in value}
             return {self.key(path, key): self.value(item, children[key])
                     for key, item in value.items() if children[key] not in DROP}
