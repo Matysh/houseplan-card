@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53043,
+  "revision": 53044,
   "nextTicket": 1243,
   "nextFence": 1243,
   "tasks": {
@@ -2429,6 +2429,13 @@
         "finishedAt": "2026-12-24T01:12:14.363Z",
         "execution": "wsl",
         "failures": []
+      },
+      "reviewRound": null,
+      "reviewRequest": "review:1967:2:3add91ba10f9d0216dc04e4691da1b2ee261401b:6b0b091dd6df0f7f205e5b1fa65974b4727c272b",
+      "reviewMaterial": {
+        "materialSha": "e89e8d5ce08374df944930d8ec9984211ef0bc10",
+        "expectedBase": "6b0b091dd6df0f7f205e5b1fa65974b4727c272b",
+        "patchId": "3add91ba10f9d0216dc04e4691da1b2ee261401b"
       }
     },
     "1969": {
@@ -3412,6 +3419,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "code:1967:review:1967:2:3add91ba10f9d0216dc04e4691da1b2ee261401b:6b0b091dd6df0f7f205e5b1fa65974b4727c272b": {
+      "issue": 1967,
+      "kind": "code",
+      "requestId": "review:1967:2:3add91ba10f9d0216dc04e4691da1b2ee261401b:6b0b091dd6df0f7f205e5b1fa65974b4727c272b",
+      "materialSha": "e89e8d5ce08374df944930d8ec9984211ef0bc10",
+      "expectedBase": "6b0b091dd6df0f7f205e5b1fa65974b4727c272b",
+      "patchId": "3add91ba10f9d0216dc04e4691da1b2ee261401b",
+      "status": "pending",
+      "presentation": {
+        "round": null,
+        "occurredAt": "2026-12-24T01:12:46.338Z"
+      }
     }
   },
   "waiting": [],
@@ -3425,7 +3445,8 @@
     "phase": "review",
     "admittedAt": 1798074740766,
     "expiresAt": 1798078358071,
-    "patchId": "3add91ba10f9d0216dc04e4691da1b2ee261401b"
+    "patchId": "3add91ba10f9d0216dc04e4691da1b2ee261401b",
+    "reviewRequest": "review:1967:2:3add91ba10f9d0216dc04e4691da1b2ee261401b:6b0b091dd6df0f7f205e5b1fa65974b4727c272b"
   },
   "events": {
     "finish:a741dad8-4bc8-44b2-8f41-4eeeefd55a67:finish:1:synchronized": {
@@ -3450,6 +3471,10 @@
     },
     "finish:058cc381-23d2-4ac1-abff-c99ae0ab6a49:finish:3:s6-label": {
       "digest": "ef6958e0d06f1e2eb10be1a68af487e6575fed0b302369560ca07a314a525d94",
+      "issue": 1967
+    },
+    "finish:058cc381-23d2-4ac1-abff-c99ae0ab6a49:finish:4:review-requested": {
+      "digest": "cf538d0f070e4118837af26bb365eaf6514b8b0314b04c13a74a538c5ed99407",
       "issue": 1967
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
