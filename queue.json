@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53107,
+  "revision": 53108,
   "nextTicket": 1246,
   "nextFence": 1246,
   "tasks": {
@@ -2443,7 +2443,7 @@
       "ownerDecision": null,
       "ticket": 1245,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798088695297,
       "reviewEntry": 2,
       "patchId": "aaef26971dd55761dbbc9002c2c6865ae38ca6ac",
@@ -2462,20 +2462,16 @@
         "src/houseplan-editor-runtime.ts"
       ],
       "s6": {
-        "id": "20261224T035543430-745d67c0",
+        "id": "20261224T050512684-6640016b",
         "name": "Тесты для задачи #1972 (перед ревью)",
-        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261224T035543430-745d67c0/report.json",
-        "materialSha": "7631b7b806011825f0dd0ea37407bec6a1c560cd",
+        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261224T050512684-6640016b/report.json",
+        "materialSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
         "status": "passed",
-        "finishedAt": "2026-12-24T04:06:20.155Z",
+        "finishedAt": "2026-12-24T05:06:38.994Z",
         "execution": "wsl",
         "failures": []
       },
       "reviewRound": 1,
-      "reviewCorrection": {
-        "requestId": "review:1972:1:5f30d2e5e5824fd5be2e85a556081c444a6f699e:f606fa675bd038528fab47fce7400941ab38a897",
-        "at": 1798085511091
-      },
       "notice": {
         "key": "1:review-findings",
         "reason": "review-findings",
@@ -3447,9 +3443,9 @@
     "fence": 1245,
     "materialSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
     "expectedBase": "f606fa675bd038528fab47fce7400941ab38a897",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798088698789,
-    "expiresAt": 1798089069903,
+    "expiresAt": 1798092399858,
     "patchId": "aaef26971dd55761dbbc9002c2c6865ae38ca6ac"
   },
   "events": {
@@ -3683,6 +3679,35 @@
           "execution": "wsl",
           "failures": []
         }
+      }
+    },
+    "finish:5797da99-665f-43d0-b67b-bd62d9bb639c:finish:3:s6-complete": {
+      "digest": "972b5e5aae746ac922cc8e84bb3489baa8744694222a530b82aedb3627d65ad2",
+      "issue": 1972,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1972,
+        "at": 1798088799858,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
+        "phase": "review",
+        "evidence": {
+          "id": "20261224T050512684-6640016b",
+          "name": "Тесты для задачи #1972 (перед ревью)",
+          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261224T050512684-6640016b/report.json",
+          "materialSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
+          "status": "passed",
+          "finishedAt": "2026-12-24T05:06:38.994Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": true,
+        "reviewChanges": "Возвращаем в dev точный опубликованный тег v2.2.0, сохраняя историю релиза и следующий цикл v2.3.0. Вторая редакция отличается от уже проверенной только двумя техническими changelog.\n\n### Исправления по предыдущему ревью\n\n- Блокер: #1967 и #1969 удалены только из списков «Не выпущено» / Unreleased обоих changelog. Сверка показала, что остальные пункты этого раздела и вся история начиная с v2.2.0 не изменились; раздел v2.2.0 в обоих файлах совпадает с опубликованным коммитом.\n- Улучшение: после последнего пункта в обоих файлах восстановлена пустая строка перед заголовком v2.2.0. Проверены границы разделов и `git diff --check`.\n\nИзменения внесены отдельным коммитом, без изменения тега, продуктового кода или метаданных цикла. Пакет не пересобираем и релиз не переиздаём.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
