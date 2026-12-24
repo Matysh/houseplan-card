@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53237,
+  "revision": 53238,
   "nextTicket": 1254,
   "nextFence": 1253,
   "tasks": {
@@ -2500,7 +2500,14 @@
         "docs/changelog_user_stable_en.md",
         "docs/changelog_user_stable_ru.md"
       ],
-      "s6": null
+      "s6": null,
+      "reviewRound": 1,
+      "reviewRequest": "review:1981:1:8d81a55e985f3b0289e6059db2d9a1b6a7c99d96:cfd6d3f62c129f9cf292598ca9717f266b307c01",
+      "reviewMaterial": {
+        "materialSha": "55b3eb4e1605ed9b281a6dac7706128d5daa452b",
+        "expectedBase": "cfd6d3f62c129f9cf292598ca9717f266b307c01",
+        "patchId": "8d81a55e985f3b0289e6059db2d9a1b6a7c99d96"
+      }
     }
   },
   "ownerDecisions": {},
@@ -3446,6 +3453,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "code:1981:review:1981:1:8d81a55e985f3b0289e6059db2d9a1b6a7c99d96:cfd6d3f62c129f9cf292598ca9717f266b307c01": {
+      "issue": 1981,
+      "kind": "code",
+      "requestId": "review:1981:1:8d81a55e985f3b0289e6059db2d9a1b6a7c99d96:cfd6d3f62c129f9cf292598ca9717f266b307c01",
+      "materialSha": "55b3eb4e1605ed9b281a6dac7706128d5daa452b",
+      "expectedBase": "cfd6d3f62c129f9cf292598ca9717f266b307c01",
+      "patchId": "8d81a55e985f3b0289e6059db2d9a1b6a7c99d96",
+      "status": "pending",
+      "presentation": {
+        "round": 1,
+        "occurredAt": "2026-12-24T06:43:59.414Z"
+      }
     }
   },
   "waiting": [
@@ -3461,7 +3481,8 @@
     "phase": "review",
     "admittedAt": 1798094581010,
     "expiresAt": 1798098231287,
-    "patchId": "8d81a55e985f3b0289e6059db2d9a1b6a7c99d96"
+    "patchId": "8d81a55e985f3b0289e6059db2d9a1b6a7c99d96",
+    "reviewRequest": "review:1981:1:8d81a55e985f3b0289e6059db2d9a1b6a7c99d96:cfd6d3f62c129f9cf292598ca9717f266b307c01"
   },
   "events": {
     "github:51519528139:1:spec:1975:spec-request": {
@@ -3514,6 +3535,10 @@
     },
     "finish:e6cb84be-eb97-4b68-b99c-cff215ec4f23:finish:2:s6-label": {
       "digest": "a71b310bdc55416c86f31f967755fbb8595c995e8259369d1c711d23e5db3b6b",
+      "issue": 1981
+    },
+    "finish:e6cb84be-eb97-4b68-b99c-cff215ec4f23:finish:3:review-requested": {
+      "digest": "20f92c2f5811ab6d5d000c086dcfd545e9f29cb8e6eb848338d2ad67b8a33010",
       "issue": 1981
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
