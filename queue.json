@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53021,
+  "revision": 53022,
   "nextTicket": 1241,
   "nextFence": 1241,
   "tasks": {
@@ -3532,18 +3532,6 @@
           "eventId": "finish:a741dad8-4bc8-44b2-8f41-4eeeefd55a67:finish:2:return:return:1967"
         },
         "delivered": true
-      }
-    },
-    "dev-build:51477199034:1:1864": {
-      "digest": "98413d547a965ddb7ac950a810b5d0263ef5408e3ec1c7747bf2b5a4d1aab605",
-      "issue": 1864,
-      "message": {
-        "kind": "dev-build",
-        "issue": 1864,
-        "at": 1798073834950,
-        "track": "ask",
-        "layer": "product",
-        "materialSha": "8dc7bf557a3fcc572f893378840f3ff0cd273605"
       }
     },
     "finish:ca7f9401-b354-41a7-a3a5-dcd77efb181a": {
