@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53446,
-  "nextTicket": 1266,
+  "revision": 53447,
+  "nextTicket": 1267,
   "nextFence": 1266,
   "tasks": {
     "1210": {
@@ -2155,6 +2155,20 @@
         "status": "not-required"
       }
     },
+    "1977": {
+      "issue": 1977,
+      "track": "ship",
+      "layer": "docs",
+      "branch": "claude/1977",
+      "materialSha": "0de8c3183ac253cd1da9c8cec4c502f52e98e943",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1266,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798111271401,
+      "reviewEntry": 1
+    },
     "1978": {
       "issue": 1978,
       "branch": "codex/1978-main-release-notes-history",
@@ -3373,7 +3387,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1977
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3403,6 +3419,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:eceffe78-e887-4729-a152-92c41e17eb43": {
+      "digest": "819bc973a03286fd256a47b0d68fd73352d4c9b9fd65aee9ec0f59a070021ae7",
+      "issue": 1977,
+      "message": {
+        "kind": "queued",
+        "issue": 1977,
+        "at": 1798111271401,
+        "entry": 1,
+        "track": "ship",
+        "layer": "docs",
+        "materialSha": "0de8c3183ac253cd1da9c8cec4c502f52e98e943"
       }
     }
   },
