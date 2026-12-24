@@ -110,10 +110,12 @@
 
 | Компонент | Требование |
 |---|---|
-| Home Assistant | 2024.6.0 или новее |
+| Home Assistant | 2026.6.0 или новее |
 | Тип установки | Любой, где доступны пользовательские интеграции |
 | Браузер | Современный браузер с Web Components, SVG и Pointer Events |
 | Права | По умолчанию редактировать House Plan могут только администраторы |
+
+&emsp;&emsp;На Home Assistant старше 2026.6 HACS не установит обновление House Plan и попросит более новую версию Home Assistant. Уже установленная версия продолжит работать.
 
 <a id="установка-через-hacs"></a>
 
@@ -135,7 +137,7 @@
 
 &emsp;&emsp;Обычно YAML не нужен. Если авторегистрация не сделала карточку доступной, откройте **Настройки → Панели управления → меню ⋮ → Ресурсы → Добавить ресурс**, укажите `/houseplan_files/houseplan-card.js` и выберите тип **JavaScript-модуль**.
 
-##### YAML-ресурсы в Home Assistant 2026.2+
+##### YAML-ресурсы
 
 &emsp;&emsp;Чтобы управлять ресурсами в `configuration.yaml` независимо от режима самой панели, используйте:
 
@@ -147,19 +149,7 @@ lovelace:
       type: module
 ```
 
-##### Home Assistant 2024.6–2026.1: устаревший режим
-
-&emsp;&emsp;Только для панели, которая уже полностью управляется через YAML:
-
-```yaml
-lovelace:
-  mode: yaml
-  resources:
-    - url: /houseplan_files/houseplan-card.js
-      type: module
-```
-
-&emsp;&emsp;`mode: yaml` переводит в YAML-режим саму панель. Не переключайте storage-панель в устаревший YAML только ради House Plan; используйте инструкцию для Storage выше. Не используйте `/custom_components/houseplan/frontend/houseplan-card.js`: Home Assistant не раздаёт этот путь как модуль. Обе карточки находятся в одном файле `/houseplan_files/houseplan-card.js`.
+&emsp;&emsp;Прежний `mode: yaml` переводит в YAML-режим саму панель, и Home Assistant считает его устаревшим. Ради House Plan он не нужен. Не используйте `/custom_components/houseplan/frontend/houseplan-card.js`: Home Assistant не раздаёт этот путь как модуль. Обе карточки находятся в одном файле `/houseplan_files/houseplan-card.js`.
 
 #### Ручная установка
 

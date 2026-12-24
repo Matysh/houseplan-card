@@ -187,7 +187,7 @@ The rest is optional:
   `/houseplan/kiosk/2?hprotate=90&hpicons=150` shows the second floor rotated
   by 90° with icons one and a half times larger.
 
-Home Assistant 2024.6 or newer is required. Manual installation, card options
+Home Assistant 2026.6 or newer is required. Manual installation, card options
 and what to do if the card does not show up are covered in the guide, section
 [Installation and access](docs/USER-GUIDE.md#installation-and-access).
 

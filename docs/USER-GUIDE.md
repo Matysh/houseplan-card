@@ -110,10 +110,12 @@
 
 | Component | Requirement |
 |---|---|
-| Home Assistant | 2024.6.0 or newer |
+| Home Assistant | 2026.6.0 or newer |
 | Installation | Any installation that supports custom integrations |
 | Browser | Web Components, SVG and Pointer Events |
 | Editing permission | Administrators by default |
+
+&emsp;&emsp;On Home Assistant older than 2026.6, HACS does not install a House Plan update and asks for a newer Home Assistant. The version already installed keeps working.
 
 <a id="hacs"></a>
 
@@ -135,7 +137,7 @@
 
 &emsp;&emsp;No YAML is normally needed. If automatic registration did not make the card available, open **Settings → Dashboards → menu ⋮ → Resources → Add resource**, enter `/houseplan_files/houseplan-card.js`, and select **JavaScript module**.
 
-##### YAML resources mode (Home Assistant 2026.2+)
+##### YAML resources mode
 
 &emsp;&emsp;To manage resources in `configuration.yaml` independently of the dashboard mode, use:
 
@@ -147,19 +149,7 @@ lovelace:
       type: module
 ```
 
-##### Legacy Home Assistant 2024.6–2026.1
-
-&emsp;&emsp;Only for a full-YAML dashboard that is already managed in YAML, use:
-
-```yaml
-lovelace:
-  mode: yaml
-  resources:
-    - url: /houseplan_files/houseplan-card.js
-      type: module
-```
-
-&emsp;&emsp;`mode: yaml` changes the dashboard itself to YAML mode. Do not switch a storage dashboard to legacy YAML just for House Plan; use the Storage mode instructions above instead. Do not use `/custom_components/houseplan/frontend/houseplan-card.js`; it is an on-disk path, not the JavaScript URL served by Home Assistant.
+&emsp;&emsp;The earlier `mode: yaml` switches the dashboard itself to YAML mode, and Home Assistant treats it as deprecated. House Plan does not need it. Do not use `/custom_components/houseplan/frontend/houseplan-card.js`; it is an on-disk path, not the JavaScript URL served by Home Assistant.
 
 #### Manual installation
 
