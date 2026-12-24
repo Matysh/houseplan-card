@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53236,
+  "revision": 53237,
   "nextTicket": 1254,
   "nextFence": 1253,
   "tasks": {
@@ -3512,6 +3512,10 @@
       "digest": "0cd9d6c8867c53a7dfbb46e8c3796befc02f3e92b99370ba41142607c45f34e0",
       "issue": 1981
     },
+    "finish:e6cb84be-eb97-4b68-b99c-cff215ec4f23:finish:2:s6-label": {
+      "digest": "a71b310bdc55416c86f31f967755fbb8595c995e8259369d1c711d23e5db3b6b",
+      "issue": 1981
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3617,7 +3621,8 @@
         "resubmission": false,
         "reviewChanges": "Материал для dev — слияние документационного коммита main; в дереве изменены только блоки v2.2.0 в docs/changelog_user_stable_ru.md и docs/changelog_user_stable_en.md. Сверяем пять пунктов, неизменность смысла, исходные ссылки в обоих файлах, предыдущие версии и точный тег. Продуктовых изменений нет.",
         "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review"
+        "toStatus": "S7-code-review",
+        "transitionConfirmed": true
       }
     }
   },
