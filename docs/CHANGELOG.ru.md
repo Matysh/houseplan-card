@@ -15,6 +15,14 @@
 - Касание, которое выделяет предмет в редакторе, больше не нажимает быстрое действие, появившееся под пальцем, например «Удалить». [#1965](https://github.com/Matysh/houseplan-card/issues/1965)
 - Если сохранённый план не удалось обновить до текущего формата, причина и порядок действий показаны в «Ремонте» Home Assistant, а исходный план остаётся на месте. Копия новой или повреждённой версии при импорте отклоняется с понятным объяснением. Планы и копии прежних версий по-прежнему открываются напрямую, без промежуточных обновлений. [#1864](https://github.com/Matysh/houseplan-card/issues/1864)
 - E2E-тесты в Home Assistant проверяют House Plan пальцем на телефоне, вертикально и лёжа: просмотр, 3D, шапку, диалоги и частые правки, а нажатия — ещё и в движке iPhone. [#1954](https://github.com/Matysh/houseplan-card/issues/1954)
+## v2.2.0 — 2026-12-24
+
+- Планы переводятся на единый физический масштаб независимо от шага привязки. Подложка калибруется по известному расстоянию между точками. [#1842](https://github.com/Matysh/houseplan-card/issues/1842), [#1844](https://github.com/Matysh/houseplan-card/issues/1844), [#1845](https://github.com/Matysh/houseplan-card/issues/1845)
+- Обновлены инструменты и свойства редакторов, выбор перекрывающихся объектов, навигация и жесты на телефоне. [#1893](https://github.com/Matysh/houseplan-card/issues/1893), [#1924](https://github.com/Matysh/houseplan-card/issues/1924), [#1962](https://github.com/Matysh/houseplan-card/issues/1962), [#1963](https://github.com/Matysh/houseplan-card/issues/1963), [#1964](https://github.com/Matysh/houseplan-card/issues/1964)
+- В каталоге 59 новых моделей. Светодиодные ленты могут идти под наклоном, свет в 3D учитывает высоту каждого узла. [#1918](https://github.com/Matysh/houseplan-card/issues/1918), [#1838](https://github.com/Matysh/houseplan-card/issues/1838)
+- При смене вида вписывать план по готовой геометрии, а меню Home Assistant обновлять даже при повторной передаче той же ширины панели. [#1967](https://github.com/Matysh/houseplan-card/issues/1967)
+- Обычное перетаскивание подписи комнаты не требует активного touch-превью. [#1969](https://github.com/Matysh/houseplan-card/issues/1969)
+- Полная техническая история цикла приведена ниже в записях бет.
 
 ## v2.2.0-beta.8 — 2026-12-24
 

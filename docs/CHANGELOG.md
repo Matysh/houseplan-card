@@ -9,6 +9,14 @@
 - Stop a tap that selects an object in an editor from also pressing the quick action that appears under the finger, such as Delete. [#1965](https://github.com/Matysh/houseplan-card/issues/1965)
 - If a saved plan cannot be upgraded to the current format, Home Assistant Repairs shows the reason and what to do, and the original plan stays in place. Importing a newer or damaged backup is refused with a clear explanation. Plans and backups of earlier versions still open directly, without intermediate updates. [#1864](https://github.com/Matysh/houseplan-card/issues/1864)
 - Check House Plan by touch on a phone, upright and on its side, with Home Assistant E2E tests: View, 3D, the header, dialogs and the common edits, with taps also in the engine of an iPhone. [#1954](https://github.com/Matysh/houseplan-card/issues/1954)
+## v2.2.0 — 2026-12-24
+
+- Migrate existing plans to a shared physical scale, independently of grid snapping, and calibrate a backdrop from a known distance. [#1842](https://github.com/Matysh/houseplan-card/issues/1842), [#1844](https://github.com/Matysh/houseplan-card/issues/1844), [#1845](https://github.com/Matysh/houseplan-card/issues/1845)
+- Update the editor toolbars and properties, support selection of overlapping objects, and refine camera and touch behavior. [#1893](https://github.com/Matysh/houseplan-card/issues/1893), [#1924](https://github.com/Matysh/houseplan-card/issues/1924), [#1962](https://github.com/Matysh/houseplan-card/issues/1962), [#1963](https://github.com/Matysh/houseplan-card/issues/1963), [#1964](https://github.com/Matysh/houseplan-card/issues/1964)
+- Add 59 catalog models and support sloped LED strips with a height at each node and matching 3D lighting. [#1918](https://github.com/Matysh/houseplan-card/issues/1918), [#1838](https://github.com/Matysh/houseplan-card/issues/1838)
+- Wait for real destination geometry before fitting across projections; keep the Home Assistant sidebar policy current at the same width. [#1967](https://github.com/Matysh/houseplan-card/issues/1967)
+- Require an actual touch owner for deferred room-label previews, preserving ordinary drag. [#1969](https://github.com/Matysh/houseplan-card/issues/1969)
+- The beta entries below preserve the complete technical history of this release cycle.
 
 ## v2.2.0-beta.8 — 2026-12-24
 
