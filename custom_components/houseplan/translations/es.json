@@ -1,0 +1,188 @@
+{
+  "services": {
+    "set_alert": {
+      "name": "Mostrar señal en el plano",
+      "description": "Define una señal visual en un marcador de Houseplan.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivo de HA",
+          "description": "Selecciona un dispositivo o una entidad de HA."
+        },
+        "entity_id": {
+          "name": "Entidad de HA",
+          "description": "Selecciona una entidad o un dispositivo de HA."
+        },
+        "level": {
+          "name": "Nivel",
+          "description": "Elige el nivel de la señal visual."
+        },
+        "message": {
+          "name": "Motivo",
+          "description": "Texto que muestra la ficha del dispositivo."
+        },
+        "key": {
+          "name": "Clave de la señal",
+          "description": "Usa la misma clave para actualizar o borrar esta señal."
+        }
+      }
+    },
+    "clear_alert": {
+      "name": "Borrar señal del plano",
+      "description": "Borra una señal visual de un marcador de Houseplan.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivo de HA",
+          "description": "Selecciona un dispositivo o una entidad de HA."
+        },
+        "entity_id": {
+          "name": "Entidad de HA",
+          "description": "Selecciona una entidad o un dispositivo de HA."
+        },
+        "key": {
+          "name": "Clave de la señal",
+          "description": "Déjalo vacío para borrar todas las señales externas de este destino."
+        }
+      }
+    },
+    "get_floor_edit_source": {
+      "name": "Leer la geometría de House Plan para editarla",
+      "description": "Lee la geometría y las revisiones del espacio de House Plan indicado por su ID.",
+      "fields": {
+        "space_id": {
+          "name": "ID del espacio",
+          "description": "El ID del espacio que aparece en el texto de edición de House Plan."
+        }
+      }
+    },
+    "preview_floor_edit": {
+      "name": "Preparar cambios en un espacio existente de House Plan",
+      "description": "Lee houseplan.get_floor_skill y houseplan.get_floor_edit_source, valida los cambios y devuelve un enlace de revisión.",
+      "fields": {
+        "edit_json": {
+          "name": "JSON de edición",
+          "description": "Un documento houseplan-floor-edit de la versión 1."
+        }
+      }
+    },
+    "get_floor_skill": {
+      "name": "Leer la guía de dibujo de plantas de House Plan",
+      "description": "Devuelve las instrucciones de House Plan para dibujar plantas y un borrador de ejemplo. Léelas antes de llamar a houseplan.preview_floor."
+    },
+    "preview_floor": {
+      "name": "Preparar vista previa de planta de House Plan",
+      "description": "Lee primero houseplan.get_floor_skill; después valida el borrador de la planta y devuelve un enlace para revisarlo en House Plan.",
+      "fields": {
+        "draft_json": {
+          "name": "JSON del borrador",
+          "description": "Versión 1 de houseplan-floor-draft en centímetros."
+        }
+      }
+    }
+  },
+  "selector": {
+    "signal_level": {
+      "options": {
+        "attention": "Atención",
+        "alarm": "Alarma"
+      }
+    }
+  },
+  "exceptions": {
+    "alerts_unavailable": {
+      "message": "Las señales de Houseplan no están disponibles."
+    },
+    "unknown_alert_target": {
+      "message": "El destino de Home Assistant no existe."
+    },
+    "alert_target_not_on_plan": {
+      "message": "Este destino no tiene un marcador en el plano de Houseplan."
+    },
+    "alert_limit": {
+      "message": "Se alcanzó el límite de señales activas. Borra una señal antes de añadir otra."
+    }
+  },
+  "config": {
+    "step": {
+      "previous_data": {
+        "title": "Instalación anterior encontrada",
+        "description": "Datos anteriores encontrados: espacios — {spaces}, archivos — {files}, última modificación — {modified}. {warning}\n\nEmpezar de cero mueve todos los datos anteriores a un archivo permanente. No se cambia ningún dato hasta que confirmes el siguiente formulario.",
+        "menu_options": {
+          "restore": "Restaurar planos anteriores",
+          "start_fresh": "Empezar de cero"
+        }
+      },
+      "user": {
+        "title": "House Plan",
+        "data": {
+          "admin_only": "Solo los administradores pueden editar la disposición"
+        }
+      }
+    },
+    "create_entry": {
+      "panel_ready": "Abre House Plan desde la barra lateral cuando aparezca el elemento. Para editar se recomienda un navegador de escritorio. Si falta el elemento, usa la tarjeta House Plan del panel de control y consulta Salud del sistema."
+    },
+    "error": {
+      "previous_data_unreadable": "No se pudo leer la configuración anterior."
+    },
+    "abort": {
+      "single_instance_allowed": "Ya está configurado: solo se permite una entrada.",
+      "already_in_progress": "Ya hay otra configuración de House Plan en curso.",
+      "previous_data_error": "No se pudieron examinar los datos anteriores. Revisa los permisos de archivos y el registro de Home Assistant; no se cambió ningún dato.",
+      "archive_failed": "No se pudieron archivar los datos anteriores. No se creó ninguna entrada. Consulta en el registro de Home Assistant la ruta del archivo y los detalles de recuperación."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "admin_only": "Solo los administradores pueden editar la disposición",
+          "agent_floor": "Permitir que los agentes de IA preparen borradores de House Plan"
+        }
+      }
+    }
+  },
+  "issues": {
+    "broken_plan": {
+      "title": "Falta la imagen del plano",
+      "description": "No se encontró el archivo de plano `{file}` del espacio `{space}` en `config/houseplan/plans/`. Abre los ajustes del espacio en la tarjeta House Plan y vuelve a subir el plano."
+    },
+    "frontend_reload_notice": {
+      "title": "House Plan está listo",
+      "description": "Abre House Plan desde la barra lateral. Después de una actualización, recarga la página por completo para usar la interfaz más reciente (`Ctrl+F5` en Windows/Linux o `Cmd+Shift+R` en macOS). La tarjeta del panel de control sigue disponible; si gestionas su recurso manualmente en modo de almacenamiento, abre Configuración → Paneles de control → Recursos. Si falta el elemento de la barra lateral, consulta House Plan en Salud del sistema."
+    },
+    "plan_upgrade_obsolete_plan_format": {
+      "title": "Formato de plano guardado no compatible",
+      "description": "Este plano guardado no tiene un grafo en el formato introducido por House Plan v1.84.0. Los archivos originales se conservaron. Instala temporalmente House Plan v2.2.0 y recarga la integración para convertir el plano. Después, actualiza House Plan de nuevo."
+    },
+    "plan_upgrade_source_invalid": {
+      "title": "No se pudo actualizar el plano guardado",
+      "description": "House Plan no pudo convertir de forma segura el plano guardado al formato actual, por lo que no se muestra. Los datos originales se conservaron y no se pueden editar hasta que se resuelva.\n\nQué hacer: guarda una copia de seguridad de Home Assistant, restaura una copia válida de `houseplan.config` y `houseplan.layout` en `.storage` con Home Assistant detenido y vuelve a iniciarlo. Este aviso desaparece tras un inicio correcto."
+    },
+    "plan_upgrade_snapshot_unavailable": {
+      "title": "No se pudo guardar de forma segura la actualización del plano",
+      "description": "House Plan no pudo guardar una copia de seguridad del plano antes de actualizarlo, por lo que no se muestra. La copia original se conservó.\n\nQué hacer: comprueba el espacio libre en disco y el permiso de escritura en la carpeta de configuración de Home Assistant y recarga la integración House Plan. Este aviso desaparece tras un inicio correcto."
+    },
+    "plan_upgrade_rolled_back": {
+      "title": "Se deshizo la actualización del plano",
+      "description": "No se pudo guardar el plano actualizado, por lo que no se muestra por ahora. La copia original se conservó.\n\nQué hacer: comprueba el espacio libre en disco y el permiso de escritura en la carpeta de configuración de Home Assistant y recarga la integración House Plan. Este aviso desaparece tras un inicio correcto."
+    }
+  },
+  "system_health": {
+    "info": {
+      "card_file": "Archivo de la tarjeta House Plan",
+      "static_path": "Ruta estática de la interfaz",
+      "resource_status": "Estado del registro del recurso",
+      "resource_loader": "Cargador de recursos de la interfaz",
+      "resource_url": "URL del recurso de la interfaz",
+      "resource_retry": "Reintento de registro del recurso",
+      "resource_error": "Error de registro de la interfaz",
+      "first_reload_notice": "Aviso de primera recarga",
+      "panel_file": "Archivo del panel House Plan",
+      "panel_static_path": "Ruta estática de la interfaz del panel",
+      "panel_status": "Estado del registro del panel",
+      "panel_url": "URL del panel House Plan",
+      "panel_module_url": "URL del módulo del panel",
+      "panel_error": "Error de registro del panel"
+    }
+  }
+}

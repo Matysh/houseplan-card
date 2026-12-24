@@ -392,6 +392,14 @@ export class DecorImageEditor<Snapshot> {
     return item.art ? this._tool(('furn.cat_' + item.id) as ToolsI18nKey) : this.furnitureName(item.cover);
   }
 
+  /** Catalog names exist only in ru/en: name their language, or CSS uppercases
+   *  an English "Lighting" by Turkish rules (LİGHTİNG). */
+  private categoryLang(item: ReturnType<DecorImageEditor<Snapshot>['furnitureCategories']>[number]): string {
+    const language = langOf(this.host._presentation, this.host._config?.language);
+    const translated = !Object.prototype.hasOwnProperty.call(catalogSections, item.id) && (item.art || item.id === 'holiday');
+    return translated || language === 'ru' ? language : 'en';
+  }
+
   private railingSelect(id: string, value: StairRailing, onChange: (side: StairRailing) => void): TemplateResult {
     return html`<label for=${id}>${this.host._t('stairs.railing')}</label>
       <hp-settings-select>
@@ -456,7 +464,7 @@ export class DecorImageEditor<Snapshot> {
           }}>
             <ha-icon icon="mdi:arrow-left"></ha-icon>${this._tool('furn.back_to_categories')}
           </button>
-          <div class="furngroup" data-category=${category.id}>
+          <div class="furngroup" data-category=${category.id} lang=${this.categoryLang(category)}>
             ${this.categoryName(category)}
           </div>
           <div class="furnrow furnvariants">

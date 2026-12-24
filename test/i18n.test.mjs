@@ -14,6 +14,8 @@ import {
   resolveLanguageCode,
 } from '../test-build/i18n/registry.js';
 import { langOf } from '../test-build/i18n.js';
+import { STALE_ENTRY_MESSAGES } from '../scripts/bundle-manifest.mjs';
+import { LAZY_MAIN_LANGUAGES, UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import { readHouseplanProductionSource } from './houseplan-source.mjs';
 
 await Promise.all(LANGUAGE_REGISTRY.map(({ code }) => ensureLanguage(code)));
@@ -150,6 +152,37 @@ test('i18n: lazy editor dictionaries carry matching keys and placeholders', () =
   }
 });
 
+// Each lazily owned table has its own keys, so each needs its own comparison:
+// de/fr of `settings` once shipped eight English strings unnoticed (#1989).
+test('i18n: every namespace dictionary has the English key set and placeholders', () => {
+  const root = new URL('../src/i18n/', import.meta.url);
+  const namespaces = readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name).filter((name) => readdirSync(new URL(`${name}/`, root)).includes('en.json'));
+  assert.deepEqual(namespaces.sort(), ['card-picker', 'converter', 'led', 'settings', 'support', 'tools', 'topology']);
+  const holes = (value) => (JSON.stringify(value).match(/\{\w+\}/gu) || []).sort();
+  for (const namespace of namespaces) {
+    const read = (code) => JSON.parse(readFileSync(new URL(`${namespace}/${code}.json`, root), 'utf8'));
+    const english = read('en');
+    assert.deepEqual(readdirSync(new URL(`${namespace}/`, root)).filter((name) => name.endsWith('.json')).sort(),
+      UI_LANGUAGES.map((code) => `${code}.json`).sort(), `${namespace} files`);
+    for (const code of UI_LANGUAGES) {
+      const dictionary = read(code);
+      assert.deepEqual(Object.keys(dictionary).sort(), Object.keys(english).sort(), `${namespace}/${code} key set differs`);
+      for (const key of Object.keys(english)) {
+        assert.ok(typeof dictionary[key] !== 'string' || dictionary[key].trim(), `${namespace}/${code}:${key} is empty`);
+        assert.deepEqual(holes(dictionary[key]), holes(english[key]), `${namespace}/${code}:${key} placeholders`);
+      }
+    }
+  }
+});
+
+test('i18n: the script language list equals the registry (#1989)', () => {
+  assert.deepEqual([...UI_LANGUAGES].sort(), LANGUAGE_REGISTRY.map(({ code }) => code).sort());
+  assert.deepEqual([...LAZY_MAIN_LANGUAGES].sort(),
+    LANGUAGE_REGISTRY.filter(({ loadDictionary }) => loadDictionary).map(({ code }) => code).sort());
+  assert.deepEqual(Object.keys(STALE_ENTRY_MESSAGES).sort(), [...UI_LANGUAGES].sort());
+});
+
 test('i18n: no empty values', () => {
   for (const { code } of LANGUAGE_REGISTRY) {
     const dictionary = dictionaries.get(code);
@@ -170,7 +203,7 @@ test('i18n: placeholders match between languages', () => {
 });
 
 test('i18n: resolver supports exact, primary, explicit and fallback paths', () => {
-  const supported = ['en', 'ru', 'de', 'fr', 'pt-BR'];
+  const supported = [...UI_LANGUAGES, 'pt-BR'];
   const cases = [
     { explicit: 'RU', ha: 'en-US', expected: 'ru' },
     { explicit: 'pt_BR', ha: 'ru-RU', expected: 'pt-BR' },
@@ -186,6 +219,10 @@ test('i18n: resolver supports exact, primary, explicit and fallback paths', () =
     { explicit: undefined, ha: 'fr-CA', expected: 'fr' },
     { explicit: undefined, ha: 'fr_BE', expected: 'fr' },
     { explicit: undefined, ha: 'fr-CH', expected: 'fr' },
+    { explicit: undefined, ha: 'nl-BE', expected: 'nl' },
+    { explicit: undefined, ha: 'es-419', expected: 'es' },
+    { explicit: 'TR', ha: 'en', expected: 'tr' },
+    { explicit: undefined, ha: 'tr_TR', expected: 'tr' },
   ];
   for (const { explicit, ha, expected } of cases) {
     assert.equal(resolveLanguageCode(explicit, ha, supported, 'en'), expected);
@@ -498,6 +535,45 @@ test('i18n: German values equal to English are explicitly reviewed', () => {
   assert.deepEqual(new Set(equalKeys), allowed);
 });
 
+
+// Units, templates, brand tokens and genuine homographs, reviewed by eye (#1989).
+const SAME_AS_ENGLISH = {
+  nl: [
+    'color_picker.confirm', 'stairs.type', 'roof.cm', 'physical.diameter', 'snap.mm', 'snap.m',
+    'markup.opening', 'opening.type_label', 'opening.features.open', 'opening.info_named',
+    'opening.contact_named', 'opening.open', 'confirm.delete_partition_openings_item',
+    'info.model', 'info.link', 'marker.pulse_a11y_alarm', 'marker.state_a11y_open',
+    'marker.state_a11y_alarm', 'marker.model_label', 'marker.link_label', 'marker.sub_helper',
+    'rules.icon_ph', 'space.label_co2', 'roomcard.co2_label', 'gs.unit_m', 'gs.unit_ft',
+    'wallthick.unit_cm', 'wallthick.unit_in', 'marker.value_badge_attr_volume_level',
+    'run.script', 'confirm.state_open', 'gs.optimize_live_names', 'gs.optimize_details',
+    'vac.diag_status', 'opening.features.width_auto',
+  ],
+  es: [
+    'color_picker.confirm', 'roof.cm', 'snap.mm', 'snap.m', 'opening.features.manual',
+    'opening.info_named', 'opening.contact_named', 'confirm.delete_partition_openings_item',
+    'toast.error', 'rules.icon_ph', 'space.label_co2', 'roomcard.co2_label', 'decor.color',
+    'gs.unit_m', 'gs.unit_ft', 'wallthick.unit_cm', 'wallthick.unit_in', 'run.script',
+    'gs.about_version', 'gs.optimize_live_names', 'common.no', 'opening.features.width_auto',
+    'opening.features.width_fixed',
+  ],
+  tr: [
+    'mode.plan_short', 'roof.cm', 'snap.mm', 'snap.m', 'opening.info_named',
+    'confirm.delete_partition_openings_item', 'info.model', 'marker.pulse_a11y_alarm',
+    'marker.state_a11y_alarm', 'marker.model_label', 'space.plan_alt', 'rules.icon_ph',
+    'space.label_co2', 'roomcard.co2_label', 'decor.ellipse', 'gs.unit_m', 'gs.unit_ft',
+    'wallthick.unit_cm', 'wallthick.unit_in', 'gs.about_version', 'gs.optimize_live_names',
+  ],
+};
+test('i18n: nl/es/tr values equal to English are explicitly reviewed (#1989)', () => {
+  for (const [code, allowed] of Object.entries(SAME_AS_ENGLISH)) {
+    const dictionary = dictionaries.get(code);
+    assert.deepEqual(new Set(Object.keys(en).filter((key) => en[key] === dictionary[key])), new Set(allowed), code);
+    for (const [key, value] of Object.entries(dictionary)) {
+      assert.doesNotMatch(value, /[А-Яа-яЁё]/u, `${code}:${key} contains Cyrillic text`);
+    }
+  }
+});
 
 test('i18n: French catalog keeps the product glossary and has no translation sentinels (#371)', () => {
   assert.equal(fr['btn.save'], 'Enregistrer');

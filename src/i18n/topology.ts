@@ -1,25 +1,17 @@
 import { subst } from '../logic';
 import type { Lang } from './registry';
 import en from './topology/en.json' with { type: 'json' };
-import { namespaceLanguageRuntime } from './namespace-language';
+import { lazyNamespace, namespaceLanguageRuntime } from './namespace-language';
 
 export type TopologyI18nKey = keyof typeof en;
 
-let retrySeq = 0;
-const retryUrl = (asset: string, fresh = false): string => new URL(`${asset}?retry${fresh ? '=' + (++retrySeq) : ''}`, import.meta.url).href;
-
-/**
- * #627: English is static (the synchronous fallback); ru/de/fr are separate
- * lazy chunks. The View overlay and the editor runtime both wait for this
- * runtime before they paint topology copy.
- */
 export const TOPOLOGY_LANGUAGE_RUNTIME = namespaceLanguageRuntime(en, {
-  ru: (attempt, fresh = false) => (attempt === 0 && !fresh ? import('./topology/topology-ru')
-    : import(/* @vite-ignore */ retryUrl('__HOUSEPLAN_TOPOLOGY_RU_RETRY_ASSET__', fresh))),
-  de: (attempt, fresh = false) => (attempt === 0 && !fresh ? import('./topology/topology-de')
-    : import(/* @vite-ignore */ retryUrl('__HOUSEPLAN_TOPOLOGY_DE_RETRY_ASSET__', fresh))),
-  fr: (attempt, fresh = false) => (attempt === 0 && !fresh ? import('./topology/topology-fr')
-    : import(/* @vite-ignore */ retryUrl('__HOUSEPLAN_TOPOLOGY_FR_RETRY_ASSET__', fresh))),
+  ru: lazyNamespace(import.meta.url, () => import('./topology/topology-ru'), '__HOUSEPLAN_TOPOLOGY_RU_RETRY_ASSET__'),
+  de: lazyNamespace(import.meta.url, () => import('./topology/topology-de'), '__HOUSEPLAN_TOPOLOGY_DE_RETRY_ASSET__'),
+  fr: lazyNamespace(import.meta.url, () => import('./topology/topology-fr'), '__HOUSEPLAN_TOPOLOGY_FR_RETRY_ASSET__'),
+  nl: lazyNamespace(import.meta.url, () => import('./topology/topology-nl'), '__HOUSEPLAN_TOPOLOGY_NL_RETRY_ASSET__'),
+  es: lazyNamespace(import.meta.url, () => import('./topology/topology-es'), '__HOUSEPLAN_TOPOLOGY_ES_RETRY_ASSET__'),
+  tr: lazyNamespace(import.meta.url, () => import('./topology/topology-tr'), '__HOUSEPLAN_TOPOLOGY_TR_RETRY_ASSET__'),
 });
 
 /**

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { iconActionStyles } from '../test-build/styles/icon-action.styles.js';
@@ -69,7 +70,7 @@ test('#648 only the full card advertises resizable Sections defaults', () => {
 });
 
 test('#486 read-only empty state is localized in every shipped frontend dictionary', () => {
-  for (const locale of ['en', 'ru', 'de', 'fr']) {
+  for (const locale of UI_LANGUAGES) {
     const dictionary = JSON.parse(source(`src/i18n/${locale}.json`));
     assert.equal(typeof dictionary['empty.read_only'], 'string');
     assert.ok(dictionary['empty.read_only'].trim().length > 0);

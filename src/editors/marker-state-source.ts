@@ -2,6 +2,7 @@ import { html, nothing, type TemplateResult } from 'lit';
 import { field, sourcePicker } from './form-kit';
 import type { MarkerDialogDraft } from './marker-form-state';
 import { markerStateSourceCandidates, normalizeMarkerStateSource, type StateSourceHass } from '../marker-state-source';
+import { foldSearch } from '../logic';
 import type { SettingsI18nKey } from '../i18n/settings';
 
 /** A form only: source semantics and diagnostics come from the shared resolver. */
@@ -27,7 +28,7 @@ export function renderMarkerStateSource(options: {
       sub: `${id} · ${String(entity?.state ?? '—')}` };
   });
   const auto = { value: '', label: t('marker.state_source_auto'), sub: '' };
-  const query = (d.stateSourceFilter ?? '').trim().toLocaleLowerCase();
+  const query = foldSearch((d.stateSourceFilter ?? '').trim());
   const open = !disabled && d.stateSourceOpen === true;
   const current = disabled || source == null ? auto : rows.find(row => row.value === eid)
     ?? { label: eid || t('marker.state_source_invalid'), sub: '' };
@@ -40,7 +41,7 @@ export function renderMarkerStateSource(options: {
         id: 'marker-state-source', open, current, disabled,
         placeholder: auto.label, ariaLabel: t('marker.state_source'),
         filter: d.stateSourceFilter ?? '', filterPlaceholder: searchPlaceholder, emptyText,
-        candidates: [auto, ...rows.filter(row => !query || `${row.label} ${row.value}`.toLocaleLowerCase().includes(query))],
+        candidates: [auto, ...rows.filter(row => !query || foldSearch(`${row.label} ${row.value}`).includes(query))],
         selected: disabled || source == null ? '' : eid || '__invalid__',
         onToggle: () => change({ ...d, stateSourceOpen: !open }),
         onClose: () => change({ ...d, stateSourceOpen: false }),

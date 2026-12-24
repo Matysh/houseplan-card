@@ -7,7 +7,7 @@
  */
 import type { HaBindingStatus } from './ha-binding-status';
 import { isRemovedPlanEntity, removedPlanBindings } from './devices';
-import { markerIdForBinding } from './logic';
+import { foldSearch, markerIdForBinding } from './logic';
 import type { DevItem, Marker } from './types';
 
 export type DeviceInboxCategory = 'on_plan' | 'available' | 'hidden' | 'readd';
@@ -249,10 +249,10 @@ export function buildDeviceInbox(input: DeviceInboxInput): DeviceInboxRow[] {
     const visibilityAllowed = inboxVisibilityAllowed(category, status);
     const canFind = isRendered && (active
       || (status.kind === 'ha_disabled' && showHiddenOnPlan));
-    const searchText = [
+    const searchText = foldSearch([
       name, model, integrationByBinding[binding], areaNames[areaId], spaceNames[spaceId],
       binding, candidate?.sub,
-    ].filter(Boolean).join(' ').toLocaleLowerCase();
+    ].filter(Boolean).join(' '));
     rows.push({
       key: binding, binding, category, status, reason,
       deviceId: runtime?.id,
@@ -285,7 +285,7 @@ export function buildDeviceInbox(input: DeviceInboxInput): DeviceInboxRow[] {
       name, icon: runtime?.icon || marker.icon || 'mdi:map-marker', model: marker.model || '',
       integration: '', areaId, areaName: areaNames[areaId] || '',
       spaceId, spaceName: spaceNames[spaceId] || '', isNew: false,
-      searchText: [name, marker.model, marker.id, areaNames[areaId], spaceNames[spaceId]].filter(Boolean).join(' ').toLocaleLowerCase(),
+      searchText: foldSearch([name, marker.model, marker.id, areaNames[areaId], spaceNames[spaceId]].filter(Boolean).join(' ')),
       canFind: !!runtime && (!hidden || showHiddenOnPlan), canEdit: true,
       canHide: !hidden, canShow: hidden, canAdd: false, canDelete: true,
     });
@@ -325,7 +325,7 @@ export const inboxSpaceFilterMatches = (row: Pick<DeviceInboxRow, 'spaceId'>, fi
 export function filterDeviceInbox(
   rows: readonly DeviceInboxRow[], category: DeviceInboxCategory, query: string, onlyNew = false, spaceFilter = '',
 ): DeviceInboxRow[] {
-  const needle = query.trim().toLocaleLowerCase();
+  const needle = foldSearch(query.trim());
   return rows.filter((row) => row.category === category
     && inboxSpaceFilterMatches(row, spaceFilter)
     && (!onlyNew || row.isNew)

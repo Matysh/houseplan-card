@@ -22,6 +22,7 @@ from .const import (
     EXPORT_VERSION,
     MAX_SUPPORT_ATTACHMENT_BYTES,
     PLAN_MODEL_VERSION,
+    UI_LANGUAGES,
 )
 from .led_strip_inventory import led_strip_counts
 
@@ -30,7 +31,6 @@ PACKAGE_VERSION = 1
 PACKAGE_VERSIONS = (1, 2)
 _SAFE_VERSION = re.compile(r"\A[0-9A-Za-z._+-]{1,32}\Z")
 _SAFE_ICON = re.compile(r"\Amdi:[a-z0-9-]{1,80}\Z")
-_LANGUAGES = frozenset({"en", "ru", "de", "fr"})
 _BROWSERS = frozenset({"chromium", "firefox", "webkit", "unknown"})
 _REGISTRY_ACCESS = frozenset({"full", "partial", "unavailable"})
 _REGISTRY_AGE = frozenset({"fresh", "stale", "unknown"})
@@ -59,7 +59,7 @@ def validate_frontend_facts(value: object) -> dict[str, Any]:
     registry = value.get("registry_access")
     age = value.get("registry_age_bucket")
     major = value.get("browser_major")
-    if browser not in _BROWSERS or language not in _LANGUAGES:
+    if browser not in _BROWSERS or language not in UI_LANGUAGES:
         raise SupportPackageError("support_rejected")
     if registry not in _REGISTRY_ACCESS or age not in _REGISTRY_AGE:
         raise SupportPackageError("support_rejected")

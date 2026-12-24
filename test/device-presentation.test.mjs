@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
@@ -250,7 +251,7 @@ test('#565 accessible device label removes only whole repeated segments', () => 
     '  Door   sensor  ', 'Open', 'Recent opening', 'OPEN',
   ]), 'Door sensor, Open, Recent opening');
 
-  for (const language of ['en', 'ru', 'de', 'fr']) {
+  for (const language of UI_LANGUAGES) {
     const dictionary = JSON.parse(readFileSync(
       new URL(`../src/i18n/${language}.json`, import.meta.url), 'utf8',
     ));

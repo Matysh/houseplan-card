@@ -1,5 +1,5 @@
 // #600 AC2/AC9, ревью r1 M1: подписи сегментов не рвутся посреди слова ни в
-// одной из четырёх локалей ни в одном из четырёх диалогов. Смок на скролл
+// одной из локалей ни в одном из четырёх диалогов. Смок на скролл
 // контейнера этого не видел: слово ломалось внутри кнопки, scrollWidth не рос.
 //
 // Проверка: у текстового span'а каждого варианта число клиентских прямоугольников
@@ -7,15 +7,16 @@
 // многословная переносится только по пробелам; кнопка при этом не выходит за
 // границы своего сегмента.
 import { readFileSync } from 'node:fs';
+import { UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import { launch, checkAll, finish } from './serve.mjs';
 
-// #627: строки диалогов на ru/de/fr — ленивые чанки словаря `settings`. Смена
+// #627: строки диалогов на всех языках, кроме en, — ленивые чанки словаря `settings`. Смена
 // языка обязана дождаться гейта хоста, а проверка — убедиться, что диалог
 // действительно на этом языке, а не на английском откате: иначе смок мерил бы
-// переносы английских подписей под именем четырёх локалей.
-const settingsCopy = Object.fromEntries(['en', 'ru', 'de', 'fr'].map((code) => [code,
+// переносы английских подписей под именем других локалей.
+const settingsCopy = Object.fromEntries(UI_LANGUAGES.map((code) => [code,
   JSON.parse(readFileSync(`src/i18n/settings/${code}.json`, 'utf8'))]));
-const translatedSettings = Object.fromEntries(['ru', 'de', 'fr'].map((code) => [code,
+const translatedSettings = Object.fromEntries(UI_LANGUAGES.filter(code => code !== 'en').map((code) => [code,
   Object.keys(settingsCopy[code]).filter((key) => settingsCopy[code][key] !== settingsCopy.en[key]
     && !/[{}]/.test(settingsCopy[code][key]) && settingsCopy[code][key].length >= 4)
     .map((key) => settingsCopy[code][key])]));
@@ -53,7 +54,7 @@ const out = await page.evaluate(async (translated) => {
     },
   };
   const wordsOf = (text) => text.trim().split(/\s+/).filter(Boolean).length;
-  for (const lang of ['en', 'ru', 'de', 'fr']) {
+  for (const lang of ['en', ...Object.keys(translated)]) {
     c._config = { ...c._config, language: lang }; await upd(); await settle();
     for (const [kind, opener] of Object.entries(open)) {
       await closeAll(); await opener(); await settle();

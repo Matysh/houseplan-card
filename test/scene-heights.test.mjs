@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import assert from 'node:assert/strict';
 import {
   FURNITURE_ELEVATION_BOUNDS, FURNITURE_HEIGHT_BOUNDS, OPENING_HEIGHT_BOUNDS,
@@ -9,6 +10,7 @@ import { furnitureVerticalSize } from '../test-build/furniture-height.js';
 import { furnitureStackSize, raiseDecorOntoSupport } from '../test-build/furniture-stacking.js';
 import { resizeTv, tvDiagonalChoices, tvDiagonalInches, tvHeightCm } from '../test-build/tv-size.js';
 import { propertiesT } from '../test-build/editors/properties/strings.js';
+import { PROPERTIES_LANGUAGE_RUNTIME } from '../test-build/i18n/properties.js';
 import { toggleTvMount } from '../test-build/tv-mount.js';
 import { GRID_N } from '../test-build/canvas-constants.js';
 import { FURNITURE_VOLUME_RUNTIME } from '../test-build/furniture-volume-runtime.js';
@@ -138,7 +140,7 @@ test('#1769 explicit cabinet mount does not add a second lift', () => {
   assert.equal(lift(linked, [cabinet]), linked);
 });
 
-test('#1769 diagonal is always shown in inches and preserves an explicit full body height', () => {
+test('#1769 diagonal is always shown in inches and preserves an explicit full body height', async () => {
   for (const symbol of ['tv', 'tv_wall']) {
     const automatic = { ...desktop, symbol, elevation_cm: 53.75 };
     const standard = resizeTv(automatic, 55);
@@ -150,7 +152,8 @@ test('#1769 diagonal is always shown in inches and preserves an explicit full bo
     assert.ok(tvHeightCm(symbol, w) > 0);
     assert.equal(resizeTv({...automatic, height_cm: 77}, 55).height_cm, 77);
   }
-  for (const language of ['en', 'ru', 'de', 'fr']) {
+  for (const language of UI_LANGUAGES) {
+    await PROPERTIES_LANGUAGE_RUNTIME.ensure(language);
     const sizes = tvDiagonalChoices(113, value => propertiesT(language, 'tv_current', { value }));
     assert.ok(sizes.options.every(option => option.label.endsWith('″') || option.label.endsWith('″)')));
     assert.ok(sizes.options.some(option => option.label === '55″'));

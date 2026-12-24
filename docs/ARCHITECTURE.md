@@ -885,7 +885,7 @@ images are references only, and the existing authenticated HA import remains the
 only writer. See [converter boundaries and deployment](../scripts/sh3d-convert/README.md).
 
 The empty screen and HA floor wizard share a passive `hp-plan-converter-info`
-component (#1020). Its four-language informational namespace loads through a
+component (#1020). Its informational namespace in every shipped language loads through a
 fingerprinted View boundary, independent of writer
 permission and storage. It neither imports the settings/editor graph nor writes
 configuration. Compact styles load with the existing onboarding owner so a

@@ -11,10 +11,11 @@ import { TraceMap, originalPositionFor } from '@jridgewell/trace-mapping';
 
 import {
   buildBundleManifest, buildFingerprintPlugin, editorRuntimeRetryUrlPlugin,
-  entryFallbackPlugin, ENTRY_URL_SEAM, NAMESPACE_LOCALE_CHUNKS, VIEW_RUNTIME_RETRY_CHUNKS,
+  entryFallbackPlugin, ENTRY_URL_SEAM, MAIN_LOCALE_CHUNKS, NAMESPACE_LOCALE_CHUNKS, VIEW_RUNTIME_RETRY_CHUNKS,
   waitForHaBootstrap,
   encodedBundleAssets, bundleManifestPlugin,
 } from '../scripts/bundle-manifest.mjs';
+import { UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import {
   INITIAL_VIEW_CEILING_BAND,
   INITIAL_VIEW_GZIP_BUDGET, INITIAL_VIEW_GZIP_CEILING,
@@ -51,6 +52,10 @@ test('#1594 the Home Assistant bundle omits the standalone MDI catalog', () => {
 
 /** #627: the nine namespace × language chunks, each a dynamic import of a lazy chunk. */
 const namespaceLocaleChunkPath = (entry) => `houseplan-assets/${entry.namespace}-${entry.language}-HASH.js`;
+const mainLocaleBundleChunks = () => Object.fromEntries(MAIN_LOCALE_CHUNKS.map((entry) => {
+  const fileName = `houseplan-assets/${entry.language}-HASH.js`;
+  return [fileName, { type: 'chunk', fileName, code: '', modules: { [`/repo${entry.module}`]: {} } }];
+}));
 const namespaceLocaleBundleChunks = (code = (entry) => `${entry.namespace} ${entry.language}`) => Object.fromEntries(
   NAMESPACE_LOCALE_CHUNKS.map((entry) => [namespaceLocaleChunkPath(entry), {
     type: 'chunk', fileName: namespaceLocaleChunkPath(entry), code: code(entry), isEntry: false,
@@ -385,7 +390,7 @@ test('bundle manifest separates static initial graph from dynamic editor graph',
   }
   assert.throws(() => assertBundleBudget({
     ...manifest, lazyNamespaceLocaleFiles: manifest.lazyNamespaceLocaleFiles.slice(1),
-  }, 1_000_000, undefined, ...lazyCeilings), /lazy namespace locale graph has 14 files, expected 15/);
+  }, 1_000_000, undefined, ...lazyCeilings), new RegExp(`lazy namespace locale graph has ${NAMESPACE_LOCALE_CHUNKS.length - 1} files, expected ${NAMESPACE_LOCALE_CHUNKS.length}:`));
   // #661 AC8: a moon pulled into the first frame (a static import leaves no
   // lazy moon graph — the builder subtracts initial) is refused by name.
   assert.throws(() => assertBundleBudget({ ...manifest, lazyMoonFiles: [] }, 1_000_000, undefined, ...lazyCeilings),
@@ -847,8 +852,7 @@ test('retry URL points at the content-hashed runtime chunk after naming', () => 
       code: 'new URL("__HOUSEPLAN_EDITOR_RETRY_ASSET__", import.meta.url);'
         + 'new URL("__HOUSEPLAN_ONBOARDING_RETRY_ASSET__", import.meta.url);'
         + 'new URL("__HOUSEPLAN_ISO_RETRY_ASSET__", import.meta.url);'
-        + 'new URL("__HOUSEPLAN_DE_RETRY_ASSET__", import.meta.url);'
-        + 'new URL("__HOUSEPLAN_FR_RETRY_ASSET__", import.meta.url);'
+        + MAIN_LOCALE_CHUNKS.map((entry) => `new URL("${entry.token}", import.meta.url);`).join('')
         + 'new URL("__HOUSEPLAN_FURNITURE_ART_RETRY_ASSET__", import.meta.url);'
         + 'new URL("__HOUSEPLAN_PDF_RETRY_ASSET__", import.meta.url);'
         + 'new URL("__HOUSEPLAN_MOON_RETRY_ASSET__", import.meta.url);'
@@ -875,14 +879,7 @@ test('retry URL points at the content-hashed runtime chunk after naming', () => 
       type: 'chunk', fileName: 'houseplan-assets/plan-3d-runtime-HASH.js', code: '',
       modules: { '/repo/src/plan-3d-runtime.ts': {} },
     },
-    'houseplan-assets/de-HASH.js': {
-      type: 'chunk', fileName: 'houseplan-assets/de-HASH.js', code: '',
-      modules: { '/repo/src/i18n/de.ts': {} },
-    },
-    'houseplan-assets/fr-HASH.js': {
-      type: 'chunk', fileName: 'houseplan-assets/fr-HASH.js', code: '',
-      modules: { '/repo/src/i18n/fr.ts': {} },
-    },
+    ...mainLocaleBundleChunks(),
     'houseplan-assets/furniture-plan-art.generated-HASH.js': {
       type: 'chunk', fileName: 'houseplan-assets/furniture-plan-art.generated-HASH.js', code: '',
       modules: { '/repo/src/furniture-plan-art.generated.ts': {} },
@@ -943,8 +940,7 @@ test('retry URL points at the content-hashed runtime chunk after naming', () => 
     'new URL("./houseplan-editor-runtime-HASH.js", import.meta.url);'
       + 'new URL("./houseplan-onboarding-runtime-HASH.js", import.meta.url);'
       + 'new URL("./plan-3d-runtime-HASH.js", import.meta.url);'
-      + 'new URL("./de-HASH.js", import.meta.url);'
-      + 'new URL("./fr-HASH.js", import.meta.url);'
+      + MAIN_LOCALE_CHUNKS.map((entry) => `new URL("./${entry.language}-HASH.js", import.meta.url);`).join('')
       + 'new URL("./furniture-plan-art.generated-HASH.js", import.meta.url);'
       + 'new URL("./pdf-export-HASH.js", import.meta.url);'
       + 'new URL("./moon-runtime-HASH.js", import.meta.url);'
@@ -963,14 +959,14 @@ test('#627 namespace retry tokens stay strict: exactly one each, every chunk emi
     const bundle = {
       'houseplan-assets/houseplan-card.js': {
         type: 'chunk', fileName: 'houseplan-assets/houseplan-card.js', modules: {},
-        code: ['EDITOR', 'ONBOARDING', 'ISO', 'DE', 'FR', 'FURNITURE_ART', 'PDF', 'MOON', 'LED', 'LED_FIELD', 'LED_EDITOR']
+        code: ['EDITOR', 'ONBOARDING', 'ISO', ...MAIN_LOCALE_CHUNKS.map((entry) => entry.language.toUpperCase()), 'FURNITURE_ART', 'PDF', 'MOON', 'LED', 'LED_FIELD', 'LED_EDITOR']
           .map((name) => `"__HOUSEPLAN_${name}_RETRY_ASSET__"`).join(';'),
       },
       ...Object.fromEntries([
         ['houseplan-editor-runtime', '/src/houseplan-editor-runtime.ts'],
         ['houseplan-onboarding-runtime', '/src/houseplan-onboarding-runtime.ts'],
-        ['plan-3d-runtime', '/src/plan-3d-runtime.ts'], ['de', '/src/i18n/de.ts'],
-        ['fr', '/src/i18n/fr.ts'], ['furniture-plan-art.generated', '/src/furniture-plan-art.generated.ts'],
+        ['plan-3d-runtime', '/src/plan-3d-runtime.ts'],
+        ['furniture-plan-art.generated', '/src/furniture-plan-art.generated.ts'],
         ['pdf-export', '/src/pdf/pdf-export.ts'], ['moon-runtime', '/src/moon-runtime.ts'],
         ['led-strip-runtime', '/src/led-strip-runtime.ts'], ['led-strip-field', '/src/led-strip-field.ts'],
         ['led-strip-editor', '/src/led-strip-editor.ts'],
@@ -983,6 +979,7 @@ test('#627 namespace retry tokens stay strict: exactly one each, every chunk emi
         type: 'chunk', fileName: 'houseplan-assets/lazy-HASH.js', modules: {},
         code: NAMESPACE_LOCALE_CHUNKS.map((entry) => `"${entry.token}"`).join(';'),
       },
+      ...mainLocaleBundleChunks(),
       ...namespaceLocaleBundleChunks(() => ''),
     };
     mutate(bundle);
@@ -996,7 +993,7 @@ test('#627 namespace retry tokens stay strict: exactly one each, every chunk emi
         ['EDITOR_RUNTIME_FINGERPRINT', 'EDITOR_LANGUAGE_RUNTIME', 'HouseplanEditorRuntime'].filter(key => key !== name);
     }), new RegExp(`raw-URL retry missing named export ${name}`));
   }
-  const token = NAMESPACE_LOCALE_CHUNKS[4].token;
+  const { token } = NAMESPACE_LOCALE_CHUNKS.find((entry) => entry.namespace === 'support' && entry.language === 'de');
   assert.throws(() => run((bundle) => {
     bundle['houseplan-assets/lazy-HASH.js'].code = bundle['houseplan-assets/lazy-HASH.js'].code.replace(`"${token}"`, '""');
   }), /namespace locale retry URL placeholder counts are support-de=0, expected exactly 1 each/);
@@ -1004,8 +1001,15 @@ test('#627 namespace retry tokens stay strict: exactly one each, every chunk emi
     bundle['houseplan-assets/lazy-HASH.js'].code += `;"${token}"`;
   }), /support-de=2/);
   assert.throws(() => run((bundle) => {
-    delete bundle[namespaceLocaleChunkPath(NAMESPACE_LOCALE_CHUNKS[8])];
+    delete bundle[namespaceLocaleChunkPath({ namespace: 'topology', language: 'fr' })];
   }), /topology fr locale chunk was not emitted/);
+  // The main dictionaries obey the same rule (#1989).
+  assert.throws(() => run((bundle) => {
+    bundle['houseplan-assets/houseplan-card.js'].code += ';"__HOUSEPLAN_TR_RETRY_ASSET__"';
+  }), /locale retry URL placeholder counts are tr=2, expected exactly 1 each/);
+  assert.throws(() => run((bundle) => {
+    delete bundle['houseplan-assets/nl-HASH.js'];
+  }), /nl locale chunk was not emitted/);
 });
 
 test('bundle tree verification fails for a missing or tampered manifest asset', () => {
@@ -1361,7 +1365,7 @@ const runBudgetCli = (initialViewGzipBytes) => {
     writeFileSync(join(dir, 'dist/led.js'), 'lazy LED runtime');
     for (const entry of NAMESPACE_LOCALE_CHUNKS) {
       const marker = namespaceMarkers.find((candidate) => candidate.namespace === entry.namespace
-        && candidate.language === entry.language).text;
+        && candidate.language === entry.language)?.text ?? 'lazy TypeScript dictionary';
       const support = entry.namespace === 'support' && entry.language === 'ru'
         ? SUPPORT_LAZY_MARKERS.filter((candidate) => candidate.graph === 'lazyNamespaceLocaleFiles')
           .map((candidate) => candidate.text) : [];
@@ -1500,7 +1504,7 @@ test('#627 AC3 словари пространств: девять ленивы�
       `${graph} не содержит ни одного чанка словаря пространства`);
   }
   // По содержимому: en — статически у каждого потребителя и не в первом кадре;
-  // ru/de/fr — только в своём чанке.
+  // прочие языки — только в своём чанке.
   assert.doesNotThrow(() => assertNamespaceLocaleOwnership(manifest, shippedDist));
   assert.doesNotThrow(() => assertSupportBundleOwnership(manifest, shippedDist));
 });
@@ -1542,8 +1546,8 @@ test('#627 AC3 проверка владения краснеет на кажд�
   }
   // Маркеры реальных словарей не совпадают ни с одной строкой основного каталога.
   const real = namespaceLocaleMarkers();
-  assert.equal(real.length, 20);
-  assert.equal(new Set(real.map((entry) => entry.text)).size, 20);
+  assert.equal(real.length, 5 * UI_LANGUAGES.length);
+  assert.equal(new Set(real.map((entry) => entry.text)).size, real.length);
 });
 
 
@@ -1576,8 +1580,8 @@ test('#1018 AC3 real fallback rewrite preserves panel source after inserted catc
 });
 
 test('#1018 AC3 actual raw retry URL plugin keeps sentinels before/after different-length URLs and map asset synchronized', () => {
-  const names = ['EDITOR', 'ONBOARDING', 'ISO', 'DE', 'FR', 'FURNITURE_ART', 'PDF', 'MOON', 'LED', 'LED_FIELD', 'LED_EDITOR'];
-  const modules = ['houseplan-editor-runtime', 'houseplan-onboarding-runtime', 'plan-3d-runtime', 'i18n/de', 'i18n/fr',
+  const names = ['EDITOR', 'ONBOARDING', 'ISO', ...MAIN_LOCALE_CHUNKS.map((entry) => entry.language.toUpperCase()), 'FURNITURE_ART', 'PDF', 'MOON', 'LED', 'LED_FIELD', 'LED_EDITOR'];
+  const modules = ['houseplan-editor-runtime', 'houseplan-onboarding-runtime', 'plan-3d-runtime', ...MAIN_LOCALE_CHUNKS.map((entry) => `i18n/${entry.language}`),
     'furniture-plan-art.generated', 'pdf/pdf-export', 'moon-runtime', 'led-strip-runtime', 'led-strip-field', 'led-strip-editor'];
   const source = 'const before=114466;' + names.map(name => `import("__HOUSEPLAN_${name}_RETRY_ASSET__");`).join('')
     + NAMESPACE_LOCALE_CHUNKS.map(entry => `import("${entry.token}?retry");`).join('')

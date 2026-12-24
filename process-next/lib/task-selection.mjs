@@ -117,7 +117,14 @@ const ADDRESS = [
         ['test/scene-heights.test.mjs','demo/smoke_scene_heights.mjs']],
     [/^src\/editors\/space-form(?:-state)?\.ts$/, ['demo/smoke_scene_heights.mjs']],
     [/^custom_components\/houseplan\/core\/scene_heights\.py$/, ['tests_backend/test_scene_heights.py']],
-    [/^src\/i18n\/(?:settings\/)?[a-z]{2}(?:-[A-Z]{2})?\.json$/, ['test/i18n.test.mjs']],
+    [/^src\/i18n\/(?:[a-z-]+\/)?[a-z]{2}(?:-[A-Z]{2})?\.json$/, ['test/i18n.test.mjs']],
+    // #1989: the language lists, the lazy loaders and the TypeScript dictionaries.
+    [/^(?:src\/i18n\/(?:[^/]+|[a-z]+\/[a-z]+-[a-z]{2})\.ts|scripts\/(?:i18n-languages|bundle-manifest)\.mjs)$/,
+        ['test/i18n.test.mjs', 'test/i18n-lazy-namespaces.test.mjs', 'test/properties-i18n.test.mjs'],
+        ['demo/smoke_french_locale.mjs', 'demo/smoke_lazy_admin_locale.mjs']],
+    [/^src\/(?:logic|device-inbox|summary-panel-picker|hp-settings-select)\.ts$/, ['test/turkish-case.test.mjs']],
+    [/^custom_components\/houseplan\/(?:const\.py|support_wire_schema\.py|translations\/[^/]+\.json)$/,
+        ['tests_backend/test_backend_translations.py']],
     [/^src\/i18n\/tools\/[a-z]{2}\.json$/, ['test/i18n-lazy-namespaces.test.mjs']],
     [/^src\/card-runtime\.ts$/, ['demo/smoke_roof_windows.mjs']],
     // #1986: the editor targets/commands and the coordinate write lock left the two large files.

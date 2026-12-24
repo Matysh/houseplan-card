@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
@@ -67,9 +68,9 @@ test('#792 AC9: the battery switch participates in ordinary draft dirty/cancel w
   assert.equal(settings.show_device_battery, false);
 });
 
-test('#792 AC9: the general battery setting has complete RU/EN/DE/FR wording', () => {
+test('#792 AC9: the general battery setting has complete wording in every language', () => {
   const read = (lang) => JSON.parse(readFileSync(new URL(`../src/i18n/settings/${lang}.json`, import.meta.url), 'utf8'));
-  for (const lang of ['ru', 'en', 'de', 'fr']) {
+  for (const lang of UI_LANGUAGES) {
     const dictionary = read(lang);
     for (const key of ['gs.show_device_battery',
       'gs.device_battery_all', 'gs.device_battery_low', 'gs.device_battery_off']) {
@@ -93,9 +94,9 @@ test('#806 AC2: only exact marker true hides one battery and false is stored as 
   assert.deepEqual(markerBatteryFields(true), { hide_battery: true });
 });
 
-test('#806 AC3: the per-device battery opt-out has complete RU/EN/DE/FR wording', () => {
+test('#806 AC3: the per-device battery opt-out has complete wording in every language', () => {
   const read = (lang) => JSON.parse(readFileSync(new URL(`../src/i18n/${lang}.json`, import.meta.url), 'utf8'));
-  for (const lang of ['ru', 'en', 'de', 'fr']) {
+  for (const lang of UI_LANGUAGES) {
     assert.ok(read(lang)['marker.hide_battery']?.trim(), `${lang}: marker.hide_battery`);
   }
   assert.equal(read('ru')['marker.hide_battery'], 'Скрыть отображение заряда на плане');

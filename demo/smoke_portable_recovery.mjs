@@ -1,5 +1,6 @@
 // Native transfer UI + frozen real backend outputs. Not an HA storage/ACL proof.
 import assert from 'node:assert/strict';
+import { UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import { readFileSync } from 'node:fs';
 import { launchPanelCold, finish } from './serve.mjs';
 import { assertFreshDemoBundle } from './bundle-freshness.mjs';
@@ -10,7 +11,7 @@ const fixture = JSON.parse(readFileSync('demo/fixtures/portable-recovery-v1.json
 // backend publishes the successfully imported document in the live basis.
 const savedPlan = structuredClone(projectViewPlanPair(fixture.config, fixture.layout));
 const labels = JSON.parse(readFileSync('src/i18n/settings/en.json', 'utf8'));
-const tools = Object.fromEntries(['en', 'ru', 'de', 'fr'].map(locale => [locale,
+const tools = Object.fromEntries(UI_LANGUAGES.map(locale => [locale,
   JSON.parse(readFileSync(`src/i18n/tools/${locale}.json`, 'utf8'))]));
 const { page, browser } = await launchPanelCold({ width: 1000, height: 800 });
 const downloads = [];
@@ -85,7 +86,7 @@ try {
   await assertFreshDemoBundle(page);
   await page.locator('hp-dialog .btn[data-hp="dialog-cancel"]').click();
   await page.locator('hp-dialog').waitFor({ state: 'detached' });
-  for (const locale of ['en', 'ru', 'de', 'fr']) {
+  for (const locale of UI_LANGUAGES) {
     await page.evaluate(locale => {
       const hass = window.recoveryHass;
       hass.language = locale; hass.locale = { language: locale };

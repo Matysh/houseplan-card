@@ -1,0 +1,10 @@
+{
+  "houseplan-card": {
+    "name": "House Plan Card",
+    "description": "Etkileşimli ev planı: canlı durumları ve sürükleyerek yerleşimiyle mekânlar, odalar ve cihazlar."
+  },
+  "houseplan-space-card": {
+    "name": "House Plan — Mekân (statik)",
+    "description": "Tek bir houseplan mekânının salt okunur canlı şeması; doğrudan açma düğmesiyle."
+  }
+}

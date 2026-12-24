@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import assert from 'node:assert/strict';
 import { diagnoseVacuumTrail, diagnoseVacuumTrails } from '../test-build/vacuum-trail-diagnostics.js';
 import { collectSupportDiagnostics } from '../test-build/support-diagnostics.js';
@@ -86,7 +87,7 @@ test('#1048 retained native is distinguished from current data without changing 
     assert.equal(info.reason, reason);
     assert.equal(info.receivedAt, 100);
     assert.deepEqual([info.raw, info.stored, info.rendered], [current.raw, current.stored, current.rendered]);
-    for (const lang of ['en', 'ru', 'de', 'fr']) {
+    for (const lang of UI_LANGUAGES) {
       const template = renderVacuumPathDiagnostics({ _t: (key) => t(lang, key),
         _vacTrailDiagnostics: () => info }, f.device);
       assert.ok(template.values.join(' ').includes(t(lang, 'vac.trail_display_retained')));
@@ -101,7 +102,7 @@ test('#1048 retained native is distinguished from current data without changing 
   assert.equal(f.diagnose().receivedAt, 200);
 });
 
-test('#1049 hybrid/pending diagnostics keep native and observed counts separate in four languages', () => {
+test('#1049 hybrid/pending diagnostics keep native and observed counts separate in every language', () => {
   const f=fixture();Object.assign(f.run.quality,{source:'native',reason:'ok'});
   f.run.live_tail={version:1,epoch:'one',paths:[[[90,0,1000],[110,0,2000],[110,10,3000]]],waiting:false,limited:false};
   const shown=f.diagnose();
@@ -109,7 +110,7 @@ test('#1049 hybrid/pending diagnostics keep native and observed counts separate 
   assert.equal(shown.liveReceivedAt,3);assert.equal(shown.raw,12);assert.equal(shown.stored,12);
   f.run.live_tail.waiting=true;
   assert.equal(f.diagnose().display,'vac.trail_display_pending');
-  for(const lang of ['en','ru','de','fr']){
+  for(const lang of UI_LANGUAGES){
     const template=renderVacuumPathDiagnostics({_t:key=>t(lang,key),_vacTrailDiagnostics:f.diagnose},f.device);
     assert.ok(template.values.join(' ').includes(t(lang,'vac.trail_display_pending')));
     for(const key of ['vac.diag_trail_live_points','vac.diag_trail_live_received'])assert.notEqual(t(lang,key),key);

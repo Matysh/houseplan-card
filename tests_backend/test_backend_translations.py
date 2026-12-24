@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
+
+from custom_components.houseplan.const import UI_LANGUAGES
 
 _ROOT = Path(__file__).parents[1] / "custom_components" / "houseplan"
 _REQUIRED_PANEL_KEYS = {
@@ -38,12 +41,19 @@ def test_panel_backend_keys_match_source_and_all_shipped_locales() -> None:
     source = _flatten(_load(_ROOT / "strings.json"))
     assert _REQUIRED_PANEL_KEYS <= source.keys()
 
-    for locale in ("en", "ru", "de", "fr"):
+    for locale in UI_LANGUAGES:
         translated = _flatten(_load(_ROOT / "translations" / f"{locale}.json"))
         assert translated.keys() == source.keys(), f"{locale} backend key set differs"
         for key in _REQUIRED_PANEL_KEYS:
             assert isinstance(translated[key], str)
             assert translated[key].strip()
+
+
+def test_language_list_matches_translations_and_relay_wire_schema() -> None:
+    assert sorted(UI_LANGUAGES) == sorted(path.stem for path in (_ROOT / "translations").glob("*.json"))
+    wire = (_ROOT / "support_wire_schema.py").read_text(encoding="utf-8")
+    listed = re.search(r'"language": enum\(([^)]*)\)', wire)
+    assert listed and tuple(json.loads(f"[{listed[1]}]")) == UI_LANGUAGES
 
 
 def test_completion_and_reload_notice_keep_fail_soft_guidance() -> None:

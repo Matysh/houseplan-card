@@ -8,6 +8,7 @@ import { textFieldsCss, CARD_DIALOG_FORM_KIT } from '../styles/form-kit.styles';
 import { settingsActionTransition, settingsChoiceHover } from '../styles/settings-action.styles';
 import { controlMotion, controlMotionReduced, controlSurfaceFrames } from '../ui-motion';
 import { controlReducedMotionCss } from '../styles/ui-motion.styles';
+import { foldSearch } from '../logic';
 import { iconCatalogFor, type IconCatalog } from '../icon-catalog';
 
 interface PickerLabels { search:string; clear:string; use:string; loading:string; error:string; retry:string; }
@@ -90,7 +91,7 @@ export class HpIconPicker extends LitElement {
   }
   private get effective(): string { return this.value || this.autoIcon; }
   private get options(): string[] {
-    const query = this._query.trim().toLowerCase();
+    const query = foldSearch(this._query.trim());
     const words = query.replace(/^mdi:/,'').split(/\s+/).filter(Boolean);
     const names = this._catalog ? Array.from(this._catalog.keys()).filter(name => words.every(w => name.includes(w))).slice(0,60) : [];
     const exact=this._query.trim();

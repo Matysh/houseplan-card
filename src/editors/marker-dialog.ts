@@ -32,7 +32,7 @@ import { forcedLightEntityOf, hasOwnStatefulLightSource, ownControllableEntities
 import { langOf, type I18nKey } from '../i18n';
 import { toolsT } from '../i18n/tools';
 import {
-  DISPLAY_MODES, TAP_ACTIONS, displayIsNeutral, displayWantsValue, normalizeDeviceDisplay,
+  DISPLAY_MODES, TAP_ACTIONS, displayIsNeutral, displayWantsValue, foldSearch, normalizeDeviceDisplay,
   parseRoomRef, safeUrl, spaceDisplayOf, type DeviceDisplayMode,
 } from '../logic';
 import { radarAfterBindingChange, recognizeRadarBinding } from '../radar-editor';
@@ -386,9 +386,9 @@ export function renderMarkerDialog(this: HouseplanEditorRuntime): TemplateResult
       : nothing;
     const runTargetField = effectiveTapAction === 'run'
       ? (() => {
-          const q = d.runFilter.trim().toLowerCase();
+          const q = foldSearch(d.runFilter.trim());
           const runCands = this._runCandidates().filter(
-            (c) => !q || c.label.toLowerCase().includes(q) || c.value.includes(q),
+            (c) => !q || foldSearch(c.label).includes(q) || c.value.includes(q),
           );
           const cur = d.tapTarget ? this._runCandidates().find((c) => c.value === d.tapTarget) : null;
           return field({

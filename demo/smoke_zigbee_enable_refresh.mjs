@@ -1,5 +1,6 @@
 // #1031: the real General Settings owner must allow OFF -> ON -> load without reopening.
 import { launch, checkAll, finish } from './serve.mjs';
+import { UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import { installHpTestOnPage } from './helpers/hp-test.mjs';
 import { clickHeaderAction } from './helpers/header-actions.mjs';
 
@@ -268,7 +269,7 @@ record('nonAdminCannotInvokeSaveCallback', await page.evaluate(async () => {
 }));
 
 // The same live component at a narrow layout, with translated action labels.
-for (const language of ['en', 'ru', 'de', 'fr']) {
+for (const language of UI_LANGUAGES) {
   for (const theme of ['light', 'dark']) {
     await setup({ language });
     const fits = await page.evaluate(async ({ language, theme }) => {

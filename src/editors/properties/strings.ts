@@ -1,6 +1,8 @@
-/** Editor-only RU/EN copy; other locales use the English fallback. */
+/** Editor-only copy: RU/EN in full, DE/FR in part over English; later languages
+ *  are complete lazy chunks in `i18n/properties/` (#1989). */
 import { subst } from '../../logic';
 import { t, langOf, type I18nKey } from '../../i18n';
+import { lazyPropertiesCopy } from '../../i18n/properties';
 const reused = {title:'btn.properties',copy:'btn.copy',delete:'btn.delete',cancel:'btn.cancel',save:'btn.save',close:'btn.close',
   opening_settings:'opening.edit',
   opening_features_unavailable:'opening.features.unavailable',
@@ -193,6 +195,8 @@ const ru: Record<Key, string> = {tv_diagonal: 'Диагональ экрана',
    variable_search: 'Поиск сущностей', none: '—',
 };
 export type PropertiesString = Key;
+/** Keys this table owns; the rest are read from the main catalog. */
+export type PropertiesOwnKey = Exclude<Key, keyof typeof reused>;
 const localized: Record<string, Partial<Record<Key,string>>> = {
   de: { hinge:'Türanschlag wechseln', opening_side:'Öffnungsrichtung',
     tv_diagonal:'Bildschirmdiagonale', tv_current:'Aktuelle Größe ({value}″)', furniture_plan_color:'Farbe und Deckkraft',
@@ -226,4 +230,5 @@ const localized: Record<string, Partial<Record<Key,string>>> = {
 export const PROPERTIES_KEYS = Object.keys(en) as Key[];
 export const propertiesT = (language: string, key: Key, vars?: Record<string, string | number>): string =>
   Object.prototype.hasOwnProperty.call(reused,key) ? t(langOf({language}),reused[key as keyof typeof reused],vars)
-    : subst(language === 'ru' ? ru[key] : localized[language]?.[key] ?? en[key], vars);
+    : subst(language === 'ru' ? ru[key] : localized[language]?.[key]
+      ?? lazyPropertiesCopy(language, key as PropertiesOwnKey) ?? en[key], vars);

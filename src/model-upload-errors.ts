@@ -1,4 +1,5 @@
 import type { Lang } from './i18n';
+import { lazyPropertiesCopy, type StaticCopyLang } from './i18n/properties';
 
 const en = {
   fileType: 'Choose a .glb file. Export the model as GLB 2.0.',
@@ -41,7 +42,8 @@ const en = {
   mib: 'MiB',
 };
 
-const copy: Record<Lang, Record<keyof typeof en, string>> = {
+export type UploadCopyKey = keyof typeof en;
+const copy: Record<StaticCopyLang, Record<UploadCopyKey, string>> = {
   en,
   ru: {
     fileType: 'Выберите файл .glb. Экспортируйте модель в формате GLB 2.0.',
@@ -225,11 +227,12 @@ export function modelUploadFailure(status: number, response: unknown): ModelUplo
 }
 
 export function modelUploadMessage(lang: Lang, failure: ModelUploadFailure): string {
-  const words = copy[lang];
+  const text = (key: UploadCopyKey): string => copy[lang as StaticCopyLang]?.[key]
+    ?? lazyPropertiesCopy(lang, `upload.${key}`) ?? en[key];
   const { kind, limit } = failure;
   const bytes = kind === 'fileBytes' || kind === 'geometryBytes' || kind === 'attributeBytes' || kind === 'storageBytes';
-  const unit = bytes ? ' ' + words.mib : kind === 'textureEdge' ? ' px' : '';
+  const unit = bytes ? ' ' + text('mib') : kind === 'textureEdge' ? ' px' : '';
   const number = limit === undefined ? '' : new Intl.NumberFormat(lang, { maximumFractionDigits: 2 })
     .format(bytes ? limit / (1024 ** 2) : limit);
-  return words[kind].replace('{limit}', number ? ' (' + words.maximum + ' ' + number + unit + ')' : '');
+  return text(kind).replace('{limit}', number ? ' (' + text('maximum') + ' ' + number + unit + ')' : '');
 }

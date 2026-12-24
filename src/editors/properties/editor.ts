@@ -22,7 +22,7 @@ import { contentFingerprint } from '../../visual-continuity';
 import { buildOpeningDimensionContext, type OpeningDimension } from '../../opening-dimensions';
 import { ensureFormKitStyles } from '../form-kit';
 import { sourcePicker } from '../form-kit';
-import { liveText, liveTextToken } from '../../logic';
+import { foldSearch, liveText, liveTextToken } from '../../logic';
 import { decorSelectionMembers } from '../decor/selection';
 import { parseGroupColor } from './group-color-draft';
 import { displayNumber, roundedInput, PropertiesFieldController, PropertiesCommandLane, parsePropertiesNumber, propertiesIdentityKey, samePropertiesValue,
@@ -1197,7 +1197,7 @@ export class PropertiesEditor {
     const candidates = Object.entries(states).map(([value, state]) => {
       const attributes = (state as { attributes?: { friendly_name?: string } }).attributes;
       return { value, label: attributes?.friendly_name || value, sub: value };
-    }).filter(row => `${row.label} ${row.value}`.toLocaleLowerCase().includes(dialog.filter.toLocaleLowerCase())).slice(0, 100);
+    }).filter(row => foldSearch(`${row.label} ${row.value}`).includes(foldSearch(dialog.filter))).slice(0, 100);
     const attributes = Object.keys(current?.attributes ?? {}).filter(key => {
       const value = current.attributes[key]; return value !== null && typeof value !== 'object' || Array.isArray(value);
     }).sort();

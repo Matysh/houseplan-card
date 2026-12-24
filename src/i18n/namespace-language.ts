@@ -1,7 +1,7 @@
 /**
  * #627: page-scoped runtime of one lazy dictionary namespace (`settings`,
  * `support`, `topology`). English is static — the synchronous fallback layer,
- * exactly as in the main catalog — and ru/de/fr are separate lazy chunks, one
+ * exactly as in the main catalog — and every other language is a separate lazy chunk, one
  * per namespace × language, loaded only for the language on screen.
  *
  * It IS the tested `LanguageRuntime` (#354): two bounded attempts, the exact
@@ -12,27 +12,36 @@
 import {
   LanguageRuntime, type LanguageRuntimeContract, type LazyLanguageModule, type LocaleDictionary,
 } from './language-runtime';
-import { LANGUAGE_RUNTIME, notifyLanguageLoadFailures } from './registry';
+import { LANGUAGE_RUNTIME, notifyLanguageLoadFailures, type Lang } from './registry';
 
 const BUILD_FINGERPRINT = '__HOUSEPLAN_SOURCE_FINGERPRINT__';
 
 export type NamespaceLoader = (attempt: 0 | 1, fresh?: boolean) => Promise<LazyLanguageModule>;
 
-export interface NamespaceLoaders {
-  readonly ru: NamespaceLoader;
-  readonly de: NamespaceLoader;
-  readonly fr: NamespaceLoader;
-}
+/** One loader per shipped language but English: a missing one does not compile. */
+export type NamespaceLoaders = Readonly<Record<Exclude<Lang, 'en'>, NamespaceLoader>>;
 
-export function namespaceLanguageRuntime(
-  english: LocaleDictionary,
-  loaders: NamespaceLoaders,
+let retrySeq = 0;
+
+/** First attempt: the Rollup edge. Later ones: the exact hashed chunk URL,
+ *  written over `retryAsset` by scripts/bundle-manifest.mjs. The caller passes
+ *  its own `import.meta.url`: the asset is relative to the chunk naming it. */
+export const lazyNamespace = (
+  base: string, load: () => Promise<LazyLanguageModule>, retryAsset: string,
+): NamespaceLoader => (attempt, fresh = false) => attempt === 0 && !fresh ? load()
+  : import(/* @vite-ignore */ new URL(`${retryAsset}?retry${fresh ? '=' + (++retrySeq) : ''}`, base).href);
+
+export const namespaceLanguageRuntime = (
+  english: LocaleDictionary, loaders: NamespaceLoaders,
+): LanguageRuntime => languageRuntimeOf({ en: english }, loaders);
+
+export function languageRuntimeOf(
+  statics: Readonly<Record<string, LocaleDictionary>>,
+  loaders: Readonly<Record<string, NamespaceLoader>>,
 ): LanguageRuntime {
   return new LanguageRuntime([
-    { code: 'en', dictionary: english },
-    { code: 'ru', loadDictionary: loaders.ru },
-    { code: 'de', loadDictionary: loaders.de },
-    { code: 'fr', loadDictionary: loaders.fr },
+    ...Object.entries(statics).map(([code, dictionary]) => ({ code, dictionary })),
+    ...Object.entries(loaders).map(([code, loadDictionary]) => ({ code, loadDictionary })),
   ], BUILD_FINGERPRINT, console.warn, notifyLanguageLoadFailures);
 }
 

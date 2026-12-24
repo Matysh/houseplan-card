@@ -128,7 +128,7 @@ import {
   pointStrictlyInside, roomsOverlap, pointOnBoundary, mergeRooms, splitRoomPath, polygonArea,
   closestPointOnBoundary, pointStrictlyInside as ptInside, distToSegment, cutSegments, alignGuides,
   segmentAngle, type AlignGuide, clampScale, migratePdfUrls, snapToWall, snapPointAlongPoly,
-  openingAmount, openingShoulders, filterOpeningEntityCandidates, poleOfInaccessibility,
+  openingAmount, openingShoulders, filterOpeningEntityCandidates, foldSearch, poleOfInaccessibility,
   type FloorInfo, parseRoomRef, resolveGlowValues, normalizeGlowColorOverride, isControllable,
   spaceDisplayOf, DEFAULT_FILL_COLORS, customFillOf, type FillColors,
   type FillColorEntry, type SpaceDisplay, RUN_TARGET_DOMAINS, stageBgOf,
@@ -8629,9 +8629,9 @@ public _bindingCandidates(): { value: string; label: string; sub: string }[] {
         entity: this.host._t('marker.sub_entity'),
       },
     });
-    const f = (this.host._markerDialog?.bindingFilter || '').toLowerCase().trim();
+    const f = foldSearch(this.host._markerDialog?.bindingFilter || '').trim();
     const filtered = f
-      ? list.filter((o) => (o.label + ' ' + o.sub + ' ' + o.value).toLowerCase().includes(f))
+      ? list.filter((o) => foldSearch(o.label + ' ' + o.sub + ' ' + o.value).includes(f))
       : list;
     filtered.sort((a, b) => a.label.localeCompare(b.label));
     return filtered.slice(0, 200);
@@ -11073,14 +11073,14 @@ public _roomSrcCandidates(): { value: string; label: string; sub: string }[] {
       const deviceId = h.entities[entityId]?.device_id;
       if (typeof deviceId === 'string' && isCo2Entity(h, entityId)) co2Devices.add(deviceId);
     }
-    const q = this.host._roomSrcFilter.trim().toLowerCase();
+    const q = foldSearch(this.host._roomSrcFilter.trim());
     const list: { value: string; label: string; sub: string }[] = [];
     for (const dev of Object.values<any>(h.devices)) {
       if (dev.entry_type === 'service') continue;
       if (removed.devices.has(dev.id)) continue;
       if (co2 && !co2Devices.has(dev.id)) continue;
       const name = (dev.name_by_user || dev.name || dev.id).trim();
-      if (q && !name.toLowerCase().includes(q)) continue;
+      if (q && !foldSearch(name).includes(q)) continue;
       list.push({ value: 'device:' + dev.id, label: name, sub: dev.model || this.host._t('marker.sub_device') });
     }
     for (const [eid, reg] of Object.entries<any>(h.entities)) {
@@ -11088,7 +11088,7 @@ public _roomSrcCandidates(): { value: string; label: string; sub: string }[] {
       if (co2 && !isCo2Entity(h, eid)) continue;
       if (isRemovedPlanEntity(h, eid, removed)) continue;
       const label = reg.name || h.states[eid]?.attributes?.friendly_name || eid;
-      if (q && !(label + ' ' + eid).toLowerCase().includes(q)) continue;
+      if (q && !foldSearch(label + ' ' + eid).includes(q)) continue;
       list.push({ value: 'entity:' + eid, label, sub: eid });
     }
     list.sort((a, b) => a.label.localeCompare(b.label));
@@ -13063,7 +13063,7 @@ public _controlCandidates(d: NonNullable<HouseplanEditorHostPort['_markerDialog'
       for (const eid of ownControllableEntities(device)) coveredEntities.add(eid);
       plan.push({
         value: `marker:${marker.id}`, label: info.label, sub: info.sub, icon: info.icon,
-        search: `${info.label} ${info.sub} ${marker.id} ${ownControllableEntities(device).join(' ')}`.toLowerCase(),
+        search: foldSearch(`${info.label} ${info.sub} ${marker.id} ${ownControllableEntities(device).join(' ')}`),
       });
     }
     const ha = Object.keys(this.host.planHost.environment.states || {})
@@ -13073,9 +13073,9 @@ public _controlCandidates(d: NonNullable<HouseplanEditorHostPort['_markerDialog'
       .map((eid) => {
         const info = this._controlRefInfo(eid);
         return { value: eid, label: info.label, sub: eid, icon: info.icon,
-          search: `${info.label} ${eid}`.toLowerCase() };
+          search: foldSearch(`${info.label} ${eid}`) };
       });
-    const q = d.controlsFilter.trim().toLowerCase();
+    const q = foldSearch(d.controlsFilter.trim());
     return [...plan, ...ha]
       .filter((item) => !d.controls.includes(item.value) && (!q || item.search.includes(q)))
       .slice(0, 12)

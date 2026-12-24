@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { assertBundleManifest } from './bundle-tree.mjs';
 import { NAMESPACE_LOCALE_CHUNKS } from './bundle-manifest.mjs';
+import { UI_LANGUAGES } from './i18n-languages.mjs';
 
 // #352: the budget guards the CLASS of regression — tens of kilobytes from
 // an accidentally imported dependency or an eagerly bundled dictionary —
@@ -611,17 +612,17 @@ export const NAMESPACE_ENGLISH_CONSUMERS = {
  * Маркер — самая длинная строка словаря, которой нет ни в одном словаре
  * основного каталога (иначе совпадение с первым кадром было бы ложным).
  * Английский обязан лежать в статическом графе каждого потребителя и не лежать
- * в initial View; ru/de/fr — только в своём ленивом чанке: ни в initial View,
+ * в initial View; прочие языки — только в своём ленивом чанке: ни в initial View,
  * ни в статических графах редактора и онбординга.
  */
 export function namespaceLocaleMarkers(source = fileURLToPath(new URL('../src/i18n/', import.meta.url))) {
   const read = (path) => JSON.parse(readFileSync(resolve(source, path), 'utf8'));
-  const main = ['en', 'ru', 'de', 'fr'].map((code) => JSON.stringify(read(`${code}.json`)));
+  const main = UI_LANGUAGES.map((code) => JSON.stringify(read(`${code}.json`)));
   const printable = (value) => typeof value === 'string' && value.length >= 12
     && !/["'`\\\n$]/.test(value) && !main.some((dictionary) => dictionary.includes(value));
   const markers = [];
   for (const namespace of Object.keys(NAMESPACE_ENGLISH_CONSUMERS)) {
-    for (const language of ['en', 'ru', 'de', 'fr']) {
+    for (const language of UI_LANGUAGES) {
       const values = Object.values(read(`${namespace}/${language}.json`)).filter(printable)
         .sort((left, right) => right.length - left.length || left.localeCompare(right));
       if (!values.length) throw new Error(`${namespace}/${language}: no unique marker string`);
@@ -1097,12 +1098,12 @@ export function assertBundleBudget(
       || manifest.lazyOnboardingFiles?.includes(path))) {
     throw new Error('lazy locale graph overlaps an editor graph');
   }
-  // #627 AC3: ru/de/fr трёх словарей пространств — девять отдельных чанков,
+  // #627 AC3: каждый словарь пространства, кроме английского, — отдельный чанк,
   // ни один не входит ни в первый кадр, ни в статический граф редакторов.
   const namespaceLocales = manifest.lazyNamespaceLocaleFiles;
   if (!Array.isArray(namespaceLocales) || namespaceLocales.length !== NAMESPACE_LOCALE_CHUNKS.length) {
     throw new Error(`lazy namespace locale graph has ${namespaceLocales?.length ?? 0} files,`
-      + ` expected ${NAMESPACE_LOCALE_CHUNKS.length} (settings/support/topology/tools/led × ru/de/fr)`);
+      + ` expected ${NAMESPACE_LOCALE_CHUNKS.length}: ${NAMESPACE_LOCALE_CHUNKS.map((chunk) => `${chunk.namespace}-${chunk.language}`).join(', ')}`);
   }
   for (const [graph, label] of [
     ['initialViewFiles', 'initial View graph'],

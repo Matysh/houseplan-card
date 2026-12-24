@@ -139,7 +139,7 @@ you can still see the state of your home and control devices. House Plan uses
 
 The plan is shared by the whole household: changes show up on every screen
 straight away, and by default only administrators can edit it. The interface is
-available in English, Russian, German and French.
+available in English, Russian, German, French, Dutch, Spanish and Turkish.
 
 <p>
   <img width="49%" alt="A robot vacuum and its path on the plan" src="docs/images/readme/vacuum.webp" />

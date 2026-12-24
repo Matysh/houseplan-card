@@ -63,13 +63,23 @@ unrelated document rewrites.
 
 ## Translations
 
-A shipped UI language has three matching parts:
+A shipped UI language has these matching parts:
 
 1. `src/i18n/<code>.json` for the card;
 2. `custom_components/houseplan/translations/<code>.json` for the Home Assistant
    integration;
-3. one registry entry (code, native label and eager dictionary or lazy loader)
-   in `src/i18n/registry.ts`.
+3. `src/i18n/<namespace>/<code>.json` for every namespace directory there;
+4. one registry entry (code, native label, card-picker text and lazy loader) in
+   `src/i18n/registry.ts`, with its loader module `src/i18n/<code>.ts`;
+5. the tables typed `Record<Lang, …>`: `npm run typecheck` names each one that
+   lacks the new language, including the namespace loaders and
+   `src/i18n/properties/properties-<code>.ts`;
+6. `UI_LANGUAGES` in `custom_components/houseplan/const.py` and the `language`
+   enum in both copies of `support_wire_schema.py`. The relay is deployed on its
+   own; until it is updated it rejects diagnostics in the new language.
+
+Build scripts and tests read the language list from the dictionary files through
+`scripts/i18n-languages.mjs`; do not write another list. Tests reject a missing part.
 
 Use the canonical Home Assistant/BCP 47 language tag as `<code>` (for example,
 `fr` or `pt-BR`) and use that exact spelling for both JSON filenames. Lookup is
@@ -91,18 +101,19 @@ regional-locale tests together; never bypass the registry by importing a locale
 directly in a component.
 
 Card-picker metadata lives in `src/i18n/card-picker/<code>.json`, attached to
-its language's `cardPicker` entry in the same registry. These four short strings
+its language's `cardPicker` entry in the same registry. These short strings
 are synchronous for every language: HA reads them before constructing any card,
 so they cannot wait for a full lazy locale. `card-picker-registration.ts` exposes
 current-profile getters; it does not cache the language at bundle load time.
 
-Administrator-only copy lives in three lazy namespace dictionaries —
-`src/i18n/settings/`, `src/i18n/support/` and `src/i18n/topology/` (#627). Their
+Administrator-only copy lives in lazy namespace dictionaries —
+`src/i18n/settings/`, `support/`, `topology/`, `tools/` and `led/` (#627). Their
 English file is static (the synchronous fallback); every other language is one
 lazy chunk per namespace × language: a two-line loader module
 `src/i18n/<namespace>/<namespace>-<code>.ts`, one `import()` with a
-content-hashed retry token in `src/i18n/<namespace>.ts`, and one entry in
-`NAMESPACE_LOCALE_CHUNKS` in `scripts/bundle-manifest.mjs`. The lazy surfaces
+content-hashed retry token in `src/i18n/<namespace>.ts`. The properties panel and
+3D model copy (`src/i18n/properties/`) is TypeScript: en, ru, de and fr stay static
+beside their owners, later languages are lazy chunks. The lazy surfaces
 (onboarding, editor runtime, Zigbee overlay) wait for their dictionaries before
 painting; keep non-English namespace JSON behind those lazy imports. The
 related locale tests document this product contract.

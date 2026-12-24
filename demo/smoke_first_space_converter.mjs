@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import { launchPanelCold, finish, check } from './serve.mjs';
 import { mountFirstSpace } from './helpers/first-space.mjs';
 
@@ -137,7 +138,7 @@ try {
     assert.equal(await empty(page).count(), spaces.length ? 0 : 1);
   }
   out.currentEmptyLifecycle = true;
-  for (const language of ['en', 'ru', 'de', 'fr']) {
+  for (const language of UI_LANGUAGES) {
     const s = await start({ writer: false, admin: false, language, width: 320 });
     const info = empty(s.page); await info.locator('a').waitFor();
     await s.page.emulateMedia({ reducedMotion: 'reduce' });
@@ -150,7 +151,7 @@ try {
     assert.ok(size.w <= 320 && size.content <= size.w && size.h > 42, JSON.stringify(size));
     assert.equal(await writes(s.page), 0);
   }
-  out.fourLocalesAndFutureFormatsWrap = true;
+  out.everyLocaleAndFutureFormatsWrap = true;
   for (const [key, value] of Object.entries(out)) check(key, value);
 } finally {
   for (const session of sessions) await finish(session.browser, out);

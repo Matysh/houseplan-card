@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import test from 'node:test';
 import { makeLargeHouseFixture } from '../demo/fixtures/large-house.mjs';
 import { spaceModels } from '../test-build/space-geometry.js';
@@ -112,9 +113,13 @@ test('#493 runtime owns same-key scales and binds async UI to lifecycle generati
 
 test('#437 lazy summary dictionaries have exact parity and locale fallback', () => {
   const englishKeys = Object.keys(summaryPanelDictionaries.en).sort();
-  for (const code of ['ru', 'de', 'fr']) {
+  for (const code of UI_LANGUAGES.filter(code => code !== 'en')) {
     assert.deepEqual(Object.keys(summaryPanelDictionaries[code]).sort(), englishKeys);
     assert.ok(Object.values(summaryPanelDictionaries[code]).every((value) => value.trim()));
+    for (const key of englishKeys) {
+      const holes = (dictionary) => (dictionary[key].match(/\{\w+\}/g) || []).sort();
+      assert.deepEqual(holes(summaryPanelDictionaries[code]), holes(summaryPanelDictionaries.en), `${code}:${key}`);
+    }
   }
   assert.equal(summaryPanelText('ru-RU', 'summary.default_title'), 'Сводная информация');
   assert.equal(summaryPanelText('xx', 'summary.default_title'), 'Summary');

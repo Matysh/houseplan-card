@@ -1,6 +1,7 @@
 // #1170: native settings/Apply/Close/Help, held public transport, persisted
 // synthetic pair. This is not a claim about real HA ACL or disk failures.
 import { mkdirSync } from 'node:fs';
+import { UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import { launch, check, finish } from './serve.mjs';
 import { clickHeaderAction } from './helpers/header-actions.mjs';
 
@@ -90,7 +91,7 @@ try {
         document.documentElement.style.setProperty(key, values[index]);
       document.documentElement.style.setProperty('--ha-card-background', values[3]);
     }, theme);
-    for (const lang of ['ru','en','de','fr']) {
+    for (const lang of UI_LANGUAGES) {
       await page.setViewportSize({ width: lang === 'de' ? 360 : 1100, height: 900 });
       await page.evaluate(async lang => {
         const c = window.__card; c.hass = { ...c.hass, language: lang, locale: { language: lang } };

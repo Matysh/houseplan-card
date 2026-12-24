@@ -4,6 +4,9 @@ import pickerEn from './card-picker/en.json' with { type: 'json' };
 import pickerRu from './card-picker/ru.json' with { type: 'json' };
 import pickerDe from './card-picker/de.json' with { type: 'json' };
 import pickerFr from './card-picker/fr.json' with { type: 'json' };
+import pickerNl from './card-picker/nl.json' with { type: 'json' };
+import pickerEs from './card-picker/es.json' with { type: 'json' };
+import pickerTr from './card-picker/tr.json' with { type: 'json' };
 import {
   LanguageRuntime,
   type LanguageRuntimeContract,
@@ -12,16 +15,13 @@ import {
 } from './language-runtime';
 import { ENTRY_BUILD_FINGERPRINT as BUILD_FINGERPRINT } from '../editor-runtime-loader';
 
-const GERMAN_RETRY_ASSET = '__HOUSEPLAN_DE_RETRY_ASSET__';
-const FRENCH_RETRY_ASSET = '__HOUSEPLAN_FR_RETRY_ASSET__';
-
 export type PickerCardType = keyof typeof pickerEn;
 
 export interface LanguageEntry {
   code: string;
   nativeLabel: string;
   // The HA picker reads metadata before creating any card or loading a lazy
-  // locale. These four short strings are synchronous in every language.
+  // locale. These few short strings are synchronous in every language.
   cardPicker?: typeof pickerEn;
   dictionary?: LocaleDictionary;
   loadDictionary?: (attempt: 0 | 1, fresh?: boolean) => Promise<LazyLanguageModule>;
@@ -30,34 +30,39 @@ export interface LanguageEntry {
 let languageRetrySeq = 0;
 const retryQuery = (fresh: boolean): string => fresh ? '?retry=' + (++languageRetrySeq) : '?retry';
 
-async function loadGerman(attempt: 0 | 1, fresh = false): Promise<LazyLanguageModule> {
-  const module = attempt === 0 && !fresh
-    ? await import('./de')
-    : await import(/* @vite-ignore */ new URL(`${GERMAN_RETRY_ASSET}${retryQuery(fresh)}`, import.meta.url).href);
-  return { dictionary: module.dictionary, fingerprint: module.fingerprint };
-}
-
-async function loadFrench(attempt: 0 | 1, fresh = false): Promise<LazyLanguageModule> {
-  const module = attempt === 0 && !fresh
-    ? await import('./fr')
-    : await import(/* @vite-ignore */ new URL(`${FRENCH_RETRY_ASSET}${retryQuery(fresh)}`, import.meta.url).href);
-  return { dictionary: module.dictionary, fingerprint: module.fingerprint };
-}
+/** First attempt: the Rollup edge. Later ones: the exact hashed chunk URL,
+ *  written over `retryAsset` by scripts/bundle-manifest.mjs. */
+const lazyDictionary = (load: () => Promise<LazyLanguageModule>, retryAsset: string) =>
+  async (attempt: 0 | 1, fresh = false): Promise<LazyLanguageModule> => {
+    const module = await (attempt === 0 && !fresh ? load()
+      : import(/* @vite-ignore */ new URL(`${retryAsset}${retryQuery(fresh)}`, import.meta.url).href));
+    return { dictionary: module.dictionary, fingerprint: module.fingerprint };
+  };
 
 /**
  * The single runtime registry of shipped UI languages.
  *
- * Keep English first: it is the synchronous fallback. Adding a locale means
- * adding its frontend/backend JSON files and one static entry in this module.
+ * Keep English first: it is the synchronous fallback. The steps for adding a
+ * locale are in CONTRIBUTING.md; `Record<Lang, …>` tables fail to compile and
+ * scripts/i18n-languages.mjs follows the JSON files, so none can be forgotten.
  */
 export const LANGUAGE_REGISTRY = [
   { code: 'en', nativeLabel: 'English', cardPicker: pickerEn, dictionary: en },
   { code: 'ru', nativeLabel: 'Русский', cardPicker: pickerRu, dictionary: ru },
-  { code: 'de', nativeLabel: 'Deutsch', cardPicker: pickerDe, loadDictionary: loadGerman },
-  { code: 'fr', nativeLabel: 'Français', cardPicker: pickerFr, loadDictionary: loadFrench },
+  { code: 'de', nativeLabel: 'Deutsch', cardPicker: pickerDe,
+    loadDictionary: lazyDictionary(() => import('./de'), '__HOUSEPLAN_DE_RETRY_ASSET__') },
+  { code: 'fr', nativeLabel: 'Français', cardPicker: pickerFr,
+    loadDictionary: lazyDictionary(() => import('./fr'), '__HOUSEPLAN_FR_RETRY_ASSET__') },
+  { code: 'nl', nativeLabel: 'Nederlands', cardPicker: pickerNl,
+    loadDictionary: lazyDictionary(() => import('./nl'), '__HOUSEPLAN_NL_RETRY_ASSET__') },
+  { code: 'es', nativeLabel: 'Español', cardPicker: pickerEs,
+    loadDictionary: lazyDictionary(() => import('./es'), '__HOUSEPLAN_ES_RETRY_ASSET__') },
+  { code: 'tr', nativeLabel: 'Türkçe', cardPicker: pickerTr,
+    loadDictionary: lazyDictionary(() => import('./tr'), '__HOUSEPLAN_TR_RETRY_ASSET__') },
 ] as const satisfies readonly LanguageEntry[];
 
 export type Lang = (typeof LANGUAGE_REGISTRY)[number]['code'];
+export const LANGUAGE_CODES: readonly Lang[] = LANGUAGE_REGISTRY.map(({ code }) => code);
 
 export const FALLBACK_LANGUAGE_CODE: Lang = 'en';
 export const FALLBACK_DICTIONARY = en;

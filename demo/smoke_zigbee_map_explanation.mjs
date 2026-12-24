@@ -1,5 +1,6 @@
 // #1157: approved persistent copy in the real shared settings dialog.
 import { readFileSync, mkdirSync } from 'node:fs';
+import { UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import { launch, check, finish } from './serve.mjs';
 
 const { page, browser } = await launch({ width: 1280, height: 720 });
@@ -15,7 +16,7 @@ try {
     await c.updateComplete;
   });
   const settings = page.locator('hp-dialog[data-kind="settings"] hp-zigbee-topology-settings');
-  for (const lang of ['ru', 'en', 'de', 'fr']) {
+  for (const lang of UI_LANGUAGES) {
     const copy = JSON.parse(readFileSync(new URL(`../src/i18n/topology/${lang}.json`, import.meta.url)));
     await page.evaluate(async language => {
       const c = window.__card;

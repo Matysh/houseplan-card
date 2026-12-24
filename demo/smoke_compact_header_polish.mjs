@@ -1,5 +1,6 @@
 // #1371: native header/menu/scene regression on synthetic HA transport.
 import assert from 'node:assert/strict';
+import { UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launchPanelCold, finish, check, requirePinnedBrowser } from './serve.mjs';
 import { clickHeaderAction } from './helpers/header-actions.mjs';
@@ -133,11 +134,11 @@ await field.fill(originalText);
 await spaceDialog.locator('[data-hp="dialog-cancel"]').last().click();await spaceDialog.waitFor({state:'detached'});
 check('nativeDialogTextSelectionRemainsAvailable',true);
 await page.evaluate(()=>window.__hpTest.setServerConfig(cfg=>{cfg.spaces[0].title='A very long ground floor name with kitchen and guest rooms';cfg.spaces[1].title='Second floor with bedrooms and office';}));
-for(const language of ['en','ru','de','fr']){
+for(const language of UI_LANGUAGES){
  await page.evaluate(language=>{const c=window.__card;c.hass={...c.hass,language,locale:{...c.hass.locale,language}};},language);
  for(const width of [1440,800,390]){await resize(width);const row=await readHeader();assert.equal(row.overflow,false);assert.ok(row.rows<=2);}
 }
-check('longNamesAndFourLocalesStayWithinTwoRows',true);
+check('longNamesInEveryLocaleStayWithinTwoRows',true);
 // #1957: HA assigns `narrow` and hass separately. With the ordinary docked
 // sidebar the native menu appears only through `narrow`; the first unrelated
 // hass tick after that width change must not retire an already open menu.

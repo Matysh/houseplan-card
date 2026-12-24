@@ -272,7 +272,7 @@ def test_each_preview_uses_a_new_namespace_and_cannot_be_correlated():
     [
         ("browser_family", "netscape"),
         ("browser_major", -1),
-        ("language", "es"),
+        ("language", "pt"),
         ("coarse_pointer", "false"),
         ("registry_access", "raw"),
         ("registry_age_bucket", "yesterday"),

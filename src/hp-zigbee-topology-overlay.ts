@@ -683,7 +683,7 @@ export class HpZigbeeTopologyOverlay extends LitElement {
     const height = this.clientHeight || this._parent?.clientHeight || 1;
     this._renderSize = { width, height };
     this._geometryKey = this._currentGeometryKey(width, height);
-    // #627: the ru/de/fr topology strings are a lazy chunk. Request it once on
+    // #627: the translated topology strings are a lazy chunk. Request it once on
     // mount — before the first hover can paint a label — and draw nothing
     // until it settled (ready or bounded English fallback).
     const lang = langOf(this.hass);

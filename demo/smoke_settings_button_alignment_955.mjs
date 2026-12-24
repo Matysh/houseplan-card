@@ -1,5 +1,6 @@
 // #955: inspect painted Save lettering, including translations with no descender.
 import {readFileSync} from 'node:fs';
+import { UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import {launchHaDialogFixture,applyHaDialogTypography} from './helpers/ha-dialog-fixture.mjs';
 import {installHpTestOnPage} from './helpers/hp-test.mjs';
 import {ensureHarnessEditorRuntime} from './editor-runtime-compat.mjs';
@@ -14,7 +15,7 @@ import {clickHeaderAction} from './helpers/header-actions.mjs';
 const out={},demoFont=process.argv.includes('--demo-font');
 const lineHeight=process.argv.find(arg=>arg.startsWith('--line-height='))?.slice(14);
 if(lineHeight&&!/^\d+(?:\.\d+)?$/.test(lineHeight))throw Error('Invalid line height');
-for(const language of ['ru','en','de','fr']){
+for(const language of UI_LANGUAGES){
  const f=await launchHaDialogFixture({viewport:{width:1280,height:900},extraModules:['16213']}),p=f.page;
  watchPage(p);
  try{

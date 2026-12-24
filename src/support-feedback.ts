@@ -1,4 +1,5 @@
 /** Pure state/validation helpers for the lazy Help & Feedback dialog (#43). */
+import { LANGUAGE_CODES, type Lang } from './i18n/registry';
 
 export const SUPPORT_MESSAGE_LIMIT = 10_000;
 export const SUPPORT_CONTACT_LIMIT = 320;
@@ -114,7 +115,7 @@ export interface SupportDialogState {
 export interface SupportRuntimeFacts {
   browser_family: 'chromium' | 'firefox' | 'webkit' | 'unknown';
   browser_major: number;
-  language: 'en' | 'ru' | 'de' | 'fr';
+  language: Lang;
   coarse_pointer: boolean;
   hover_capable: boolean;
   registry_access: 'full' | 'partial' | 'unavailable';
@@ -219,9 +220,7 @@ export function supportRuntimeFacts(
   const now = options.now ?? Date.now();
   const last = Number(options.registryLastSuccess || 0);
   const age = last <= 0 ? 'unknown' : now - last <= 10 * 60_000 ? 'fresh' : 'stale';
-  const languages: readonly string[] = ['en', 'ru', 'de', 'fr'];
-  const language = languages.includes(options.language)
-    ? options.language as SupportRuntimeFacts['language'] : 'en';
+  const language = LANGUAGE_CODES.find((code) => code === options.language) ?? 'en';
   const media = globalThis.matchMedia?.bind(globalThis);
   return {
     browser_family: browser.family,

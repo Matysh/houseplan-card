@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import {
@@ -87,9 +88,9 @@ test('the shared component keeps its API and contains no nested native color pic
   const space = readFileSync(new URL('../src/editors/space-form.ts', import.meta.url), 'utf8');
   assert.match(space, /\.opacity=\$\{value.a\}/, 'space colour helper retains resolved alpha for all four colours');
   assert.match(card, /confirm:\s*this\._t\('color_picker\.confirm'\)/);
-  for (const locale of ['en', 'ru', 'de', 'fr']) {
+  for (const locale of UI_LANGUAGES) {
     const messages = JSON.parse(readFileSync(new URL(`../src/i18n/${locale}.json`, import.meta.url), 'utf8'));
-    assert.equal(messages['color_picker.confirm'], locale === 'ru' ? 'ОК' : 'OK');
+    assert.equal(messages['color_picker.confirm'], { ru: 'ОК', tr: 'Tamam' }[locale] ?? 'OK');
   }
 });
 

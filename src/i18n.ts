@@ -8,7 +8,7 @@ import { subst } from './logic';
 import {
   FALLBACK_DICTIONARY,
   FALLBACK_LANGUAGE_CODE,
-  LANGUAGE_REGISTRY,
+  LANGUAGE_CODES,
   dictionaryFor,
   resolveLanguageCode,
   type Lang,
@@ -23,7 +23,7 @@ export function langOf(hass: any, configLang?: string | null): Lang {
   return resolveLanguageCode(
     configLang,
     hass?.locale?.language || hass?.language,
-    LANGUAGE_REGISTRY.map(({ code }) => code),
+    LANGUAGE_CODES,
     FALLBACK_LANGUAGE_CODE,
   );
 }

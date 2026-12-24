@@ -167,4 +167,8 @@ from .core.constants import (
 
 VERSION = '2.2.0'
 
+# Same codes as the frontend registry. The relay's support_wire_schema.py is a
+# standalone copy and spells them out; test_backend_translations.py compares.
+UI_LANGUAGES = ("en", "ru", "de", "fr", "nl", "es", "tr")
+
 CONF_AGENT_FLOOR = "agent_floor"

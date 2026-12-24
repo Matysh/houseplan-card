@@ -999,8 +999,8 @@ const MUTANT_DEFINITIONS = [
     guard: 'node --test test/marker-state-source-form.test.mjs',
     because: '#991 AC1: actual rendered own-entity rows must filter names and IDs, retaining Auto for no matches.',
     patches: [{ file: 'src/editors/marker-state-source.ts',
-      find: '`${row.label} ${row.value}`.toLocaleLowerCase().includes(query)',
-      replace: '`${row.label} ${row.value}`.toLocaleLowerCase().includes("")',
+      find: 'foldSearch(`${row.label} ${row.value}`).includes(query)',
+      replace: 'foldSearch(`${row.label} ${row.value}`).includes("")',
     }],
   },
   {
@@ -6935,7 +6935,7 @@ const MUTANT_DEFINITIONS = [
       + 'candidate list recreates the original hundred-row scrolling problem from #301',
     patches: [{
       file: 'src/logic.ts',
-      find: '  const normalized = query.trim().toLowerCase();',
+      find: '  const normalized = foldSearch(query.trim());',
       replace: "  const normalized = '';",
     }],
   },
@@ -6948,9 +6948,9 @@ const MUTANT_DEFINITIONS = [
       + 'than a duplicated friendly name, so a label-only search violates #301 directly',
     patches: [{
       file: 'src/logic.ts',
-      find: '      candidate.label.toLowerCase().includes(normalized)\n'
-        + '        || candidate.value.toLowerCase().includes(normalized))',
-      replace: '      candidate.label.toLowerCase().includes(normalized))',
+      find: '      foldSearch(candidate.label).includes(normalized)\n'
+        + '        || foldSearch(candidate.value).includes(normalized))',
+      replace: '      foldSearch(candidate.label).includes(normalized))',
     }],
   },
   {
@@ -7489,15 +7489,15 @@ const MUTANT_DEFINITIONS = [
     patches: [
   {
     "file": "src/i18n/registry.ts",
-    "find": "    : await import(/* @vite-ignore */ new URL(`${FRENCH_RETRY_ASSET}${retryQuery(fresh)}`, import.meta.url).href);\n  return { dictionary: module.dictionary, fingerprint: module.fingerprint };",
-    "replace": "    : await import(/* @vite-ignore */ new URL(`${FRENCH_RETRY_ASSET}${retryQuery(fresh)}`, import.meta.url).href);\n  return { dictionary: en, fingerprint: module.fingerprint };"
+    "find": "    loadDictionary: lazyDictionary(() => import('./fr'), '__HOUSEPLAN_FR_RETRY_ASSET__') },",
+    "replace": "    loadDictionary: lazyDictionary(() => import('./fr').then(module => ({ dictionary: en, fingerprint: module.fingerprint })), '__HOUSEPLAN_FR_RETRY_ASSET__') },"
   }
 ],
   },
   {
     id: 'i18n-namespace-eager-locale',
     guard: 'node --test test/i18n-lazy-namespaces.test.mjs',
-    because: 'a static import of one ru/de/fr dictionary of a namespace puts all of it back into '
+    because: 'a static import of one translated dictionary of a namespace puts all of it back into '
       + 'the static editor and onboarding graphs — every new string costs ×4 again, the exact '
       + 'growth #627 removes (13.9 → 34.5 KB gzip of first-run onboarding)',
     patches: [{
@@ -7547,8 +7547,8 @@ const MUTANT_DEFINITIONS = [
     patches: [
   {
     "file": "src/i18n/settings.ts",
-    "find": "    : import(/* @vite-ignore */ retryUrl('__HOUSEPLAN_SETTINGS_DE_RETRY_ASSET__', fresh))),",
-    "replace": "    : import(/* @vite-ignore */ retryUrl('__HOUSEPLAN_SETTINGS_DE_RETRY_ASSET__', fresh)))\n      .then(module => ({ dictionary: en, fingerprint: module.fingerprint })),"
+    "find": "() => import('./settings/settings-de'),",
+    "replace": "() => import('./settings/settings-de').then(module => ({ dictionary: en, fingerprint: module.fingerprint })),"
   }
 ],
   },

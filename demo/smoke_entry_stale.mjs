@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { check, checkAll, finish } from './serve.mjs';
+import { STALE_ENTRY_MESSAGES } from '../scripts/bundle-manifest.mjs';
 
 const cardEntry = readFileSync('dist/houseplan-card.js');
 const panelEntry = readFileSync('dist/houseplan-panel.js');
@@ -60,15 +61,17 @@ const run = async (locale, surface = 'card') => {
 const en = await run('en-US');
 const ru = await run('ru-RU');
 const fr = await run('fr-FR');
+const tr = await run('tr-TR');
 const panel = await run('en-US', 'panel');
 const out = {
-  entrySurvivesMissingChunk: en.pageErrors === 0 && ru.pageErrors === 0 && fr.pageErrors === 0,
+  entrySurvivesMissingChunk: en.pageErrors === 0 && ru.pageErrors === 0 && fr.pageErrors === 0 && tr.pageErrors === 0,
   englishMessageVisible: en.text.includes('House Plan was updated')
     && en.text.includes('reload the page'),
   russianMessageVisible: ru.text.includes('House Plan обновился')
     && ru.text.includes('перезагрузите страницу'),
   frenchMessageVisible: fr.text.includes('House Plan a été mis à jour')
     && fr.text.includes('recharger la page'),
+  turkishMessageVisible: tr.text.includes(STALE_ENTRY_MESSAGES.tr),
   panelEntrySurvivesMissingChunk: panel.pageErrors === 0,
   panelMessageVisible: panel.text.includes('House Plan was updated')
     && panel.text.includes('reload the page'),

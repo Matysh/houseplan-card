@@ -1,5 +1,6 @@
 // #1381: native input through all four consumers; only fixture/wire setup is synthetic.
 import assert from 'node:assert/strict';
+import { UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {launch,reportPageErrors} from './serve.mjs';
 import {commitWallSegmentModel} from '../test-build/wall-segment-model.js';
@@ -108,7 +109,7 @@ try {
   const configBefore=await page.evaluate(()=>JSON.stringify(window.__card._serverCfg));
   report.selection=selected;await page.screenshot({path:`${output}/selection.png`});
   const initialHistory=await page.evaluate(()=>window.__card._geometryHistory.size);
-  for(const language of ['ru','de','fr','en']) {
+  for(const language of [...UI_LANGUAGES.filter(code=>code!=='en'),'en']) {
     await page.evaluate(language=>{const c=window.__card;c.setConfig({...c._config,language});},language);await settle();
     assert.equal((await dimensions()).rows.length,2);
     const hint=await page.locator('houseplan-card [data-hp="properties-panel"]').innerText();

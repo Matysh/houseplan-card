@@ -1,4 +1,5 @@
 import { LitElement, css, unsafeCSS, html, nothing, type TemplateResult } from 'lit';
+import { foldSearch } from './logic';
 import { controlMotion, controlMotionReduced, controlSurfaceFrames } from './ui-motion';
 import { floatingSurfaceCss } from './styles/floating-surface.styles';
 import { settingsActionTransition, settingsChoiceHover } from './styles/settings-action.styles';
@@ -230,7 +231,7 @@ export class HpSettingsSelect extends LitElement {
       next = available[(available.indexOf(this._active) + step + available.length) % available.length];
     } else if (e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) {
       const now = Date.now(); this.typeahead = now - this.lastType > 700 ? e.key : this.typeahead + e.key; this.lastType = now;
-      next = available.find(i => this.options[i].label.toLocaleLowerCase().startsWith(this.typeahead.toLocaleLowerCase())) ?? this._active;
+      next = available.find(i => foldSearch(this.options[i].label).startsWith(foldSearch(this.typeahead))) ?? this._active;
     } else return;
     e.preventDefault(); e.stopPropagation(); this._active = next ?? -1;
     void this.updateComplete.then(() => {

@@ -1,0 +1,10 @@
+{
+  "houseplan-card": {
+    "name": "House Plan-kaart",
+    "description": "Interactieve plattegrond van je huis: verdiepingen, kamers en apparaten met live statussen die je kunt verslepen."
+  },
+  "houseplan-space-card": {
+    "name": "House Plan — verdieping (statisch)",
+    "description": "Live schema van één Houseplan-verdieping, alleen om te bekijken, met een knop naar de plattegrond."
+  }
+}

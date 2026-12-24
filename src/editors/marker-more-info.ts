@@ -2,6 +2,7 @@ import { html, nothing, type TemplateResult } from 'lit';
 import { field, sourcePicker } from './form-kit';
 import type { MarkerDialogDraft } from './marker-form-state';
 import type { DevItem } from '../types';
+import { foldSearch } from '../logic';
 import type { SettingsI18nKey } from '../i18n/settings';
 import { moreInfoEntityCandidates, resolveDeviceMoreInfoTarget, type MoreInfoHass } from '../device-more-info';
 
@@ -23,7 +24,7 @@ export function renderMarkerMoreInfo(options: {
   const missing = !!selected && (!rows.some(row => row.value === selected) || !hass.states?.[selected]);
   const current = selected ? rows.find(row => row.value === selected)
     ?? { value: selected, label: selected, sub: t('marker.more_info_missing') } : auto;
-  const query = (d.moreInfoFilter || '').trim().toLocaleLowerCase();
+  const query = foldSearch((d.moreInfoFilter || '').trim());
   return html`<div data-more-info-target>
     ${field({ label: t('marker.more_info_entity'), htmlFor: 'marker-more-info-entity', error: options.error,
       help: html`<hp-help instant data-help-key="marker.more_info_help" .text=${t('marker.more_info_help')}
@@ -32,7 +33,7 @@ export function renderMarkerMoreInfo(options: {
       control: sourcePicker({ id: 'marker-more-info-entity', open: !disabled && d.moreInfoOpen === true,
         current, disabled, ariaLabel: t('marker.more_info_entity'), placeholder: auto.label,
         filter: d.moreInfoFilter || '', filterPlaceholder: t('marker.more_info_search'), emptyText: options.emptyText,
-        candidates: [auto, ...rows.filter(row => !query || `${row.label} ${row.value}`.toLocaleLowerCase().includes(query))],
+        candidates: [auto, ...rows.filter(row => !query || foldSearch(`${row.label} ${row.value}`).includes(query))],
         selected, onToggle: () => change({ ...d, moreInfoOpen: !d.moreInfoOpen }),
         onClose: () => change({ ...d, moreInfoOpen: false }),
         onFilter: value => change({ ...d, moreInfoFilter: value }),

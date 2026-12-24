@@ -18114,7 +18114,8 @@ export class HouseplanCard extends LitElement {
   public _toggleConfirmationStateText(target: ResolvedToggleTarget): string {
     const raw = String(target.state || 'unknown');
     const formatted = target.entityId ? this._toggleStateText(target.entityId, raw) : raw;
-    if (formatted.trim().toLocaleLowerCase() !== raw.trim().toLocaleLowerCase()) return formatted;
+    // Both sides are HA state tokens when HA has no translation: no locale rules.
+    if (formatted.trim().toLowerCase() !== raw.trim().toLowerCase()) return formatted;
     const known: Partial<Record<string, I18nKey>> = {
       on: 'confirm.state_on',
       off: 'confirm.state_off',

@@ -588,5 +588,13 @@
   "space.default_window_sill": "Hauteur des fenêtres au-dessus du sol par défaut",
   "space.default_window_height": "Hauteur des fenêtres par défaut",
   "space.default_opening_height.help": "Pour les ouvertures sans valeur individuelle. Laisser vide pour rétablir la hauteur initiale. Uniquement en 3D.",
-  "space.default_opening_height.help.aria": "Aide : hauteurs des ouvertures par défaut"
+  "space.default_opening_height.help.aria": "Aide : hauteurs des ouvertures par défaut",
+  "gs.furniture_auto": "Télécharger automatiquement le catalogue de meubles",
+  "gs.furniture_hint": "Home Assistant recherche le paquet officiel à l’ouverture de la 3D et le conserve localement.",
+  "gs.furniture_install": "Installer le paquet de meubles depuis un fichier",
+  "gs.furniture_loading": "Préparation du catalogue de meubles…",
+  "gs.furniture_status": "Catalogue de meubles : {reason}",
+  "gs.furniture_unavailable": "Impossible de télécharger le paquet officiel.",
+  "gs.furniture_invalid": "Impossible de vérifier le paquet.",
+  "gs.furniture_ready": "Le catalogue de meubles {version} est installé."
 }

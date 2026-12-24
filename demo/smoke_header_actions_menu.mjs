@@ -1,4 +1,5 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import { launchColdView, check, finish, requirePinnedBrowser } from './serve.mjs';
 import { clickHeaderAction, headerActionTarget } from './helpers/header-actions.mjs';
 requirePinnedBrowser('#1364 intrinsic single-row actions menu');
@@ -105,7 +106,7 @@ try {
  await size(320);
  await trigger.click();await menu.locator('[data-action="mode-view"]').click();await settle();
  check('editor-close',await page.evaluate(()=>window.__card._mode),'view');
- for(const language of ['en','ru','de','fr']){
+ for(const language of UI_LANGUAGES){
   await page.evaluate(async language=>{window.__card.setConfig({...window.__card._config,language});await window.__hpTest.setServerConfig(cfg=>{
    cfg.spaces[0].title='A very long ground floor space name '.repeat(5);cfg.spaces[1].title='Second floor';
   });},language);await settle();
@@ -123,7 +124,7 @@ try {
  check('space-settings-uses-current-space',await spaceDialog.locator('#space-title').inputValue(),'Second floor');
  await spaceDialog.locator('[slot="footer"] [data-hp="dialog-cancel"]').click();await spaceDialog.waitFor({state:'detached'});await settle();
  await trigger.click();await menu.locator('[data-action="space-add"]').click();await spaceDialog.waitFor();
- check('add-space-opens-create',await spaceDialog.locator('#space-title').inputValue(),'Nouvel espace');
+ check('add-space-opens-create',await spaceDialog.locator('#space-title').inputValue(),JSON.parse(readFileSync(`src/i18n/${UI_LANGUAGES.at(-1)}.json`,'utf8'))['space.new']);
  await spaceDialog.locator('[slot="footer"] [data-hp="dialog-cancel"]').click();await spaceDialog.waitFor({state:'detached'});await settle();
  // A sole available space is always a plain label, including pinned Lovelace.
  await page.evaluate(async()=>{const id=window.__card._space;await window.__hpTest.setServerConfig(cfg=>{

@@ -421,6 +421,15 @@ export interface OpeningEntityCandidate {
 }
 
 /**
+ * Case folding for text a person searches; apply it to both sides. Names, areas
+ * and entity IDs share one haystack in several languages, so the Turkish
+ * I/ı/İ/i collapse into one letter instead of following any locale's rules
+ * (`toLocaleLowerCase()` would even follow the browser, not the interface).
+ */
+export const foldSearch = (value: string): string =>
+  value.toLowerCase().replace(/i\u0307|ı/g, 'i');
+
+/**
  * Search opening bindings without changing the candidate resolver's order.
  * Contact candidates deliberately put door/window classes first, so this
  * helper must only filter and cap the incoming array — never sort it again.
@@ -428,11 +437,11 @@ export interface OpeningEntityCandidate {
 export function filterOpeningEntityCandidates(
   candidates: readonly OpeningEntityCandidate[], query: string, limit = 200,
 ): OpeningEntityCandidate[] {
-  const normalized = query.trim().toLowerCase();
+  const normalized = foldSearch(query.trim());
   const filtered = normalized
     ? candidates.filter((candidate) =>
-      candidate.label.toLowerCase().includes(normalized)
-        || candidate.value.toLowerCase().includes(normalized))
+      foldSearch(candidate.label).includes(normalized)
+        || foldSearch(candidate.value).includes(normalized))
     : candidates;
   return filtered.slice(0, Math.max(0, limit));
 }

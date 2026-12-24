@@ -1,0 +1,10 @@
+{
+  "houseplan-card": {
+    "name": "House Plan Card",
+    "description": "Plano interactivo de la casa: espacios, habitaciones y dispositivos con estados en vivo y disposición por arrastre."
+  },
+  "houseplan-space-card": {
+    "name": "House Plan — Espacio (estático)",
+    "description": "Esquema en vivo de solo lectura de un único espacio de houseplan, con un botón de enlace directo."
+  }
+}

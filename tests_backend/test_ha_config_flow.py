@@ -17,7 +17,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers.translation import async_get_translations
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.houseplan.const import CONF_ADMIN_ONLY, DOMAIN, PLAN_MODEL_VERSION
+from custom_components.houseplan.const import CONF_ADMIN_ONLY, DOMAIN, PLAN_MODEL_VERSION, UI_LANGUAGES
 from custom_components.houseplan import previous_data
 from custom_components.houseplan.core.graph_write import normalize_graph_config
 
@@ -414,7 +414,7 @@ async def test_corrupt_previous_config(hass, payload, choice):
         assert next((root / "houseplan/archive").glob("*/storage/houseplan.config")).read_bytes() == payload
 
 
-@pytest.mark.parametrize("language", ["en", "ru", "de", "fr"])
+@pytest.mark.parametrize("language", UI_LANGUAGES)
 async def test_menu_translations(hass, language):
     translated = await async_get_translations(hass, language, "config", {DOMAIN})
     prefix = f"component.{DOMAIN}.config."

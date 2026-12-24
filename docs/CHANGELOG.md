@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add Dutch, Spanish and Turkish. Search now finds Turkish names whichever of I, ı, İ and i you type, and German and French show the furniture catalog settings in their own language. [#1989](https://github.com/Matysh/houseplan-card/issues/1989)
 - Stop a slow device from falling back to 2D while its first 3D frame is still being prepared, and show that frame sooner. [#1973](https://github.com/Matysh/houseplan-card/issues/1973)
 - Saved plans and imports now require the graph format introduced in v1.84.0. Convert pre-graph plans in v2.2.0 before updating or restoring them. [#1975](https://github.com/Matysh/houseplan-card/issues/1975)
 - Undo of Optimize, of an import and of a full ZIP restore returns the plan with its settings already in the current form. [#1971](https://github.com/Matysh/houseplan-card/issues/1971)

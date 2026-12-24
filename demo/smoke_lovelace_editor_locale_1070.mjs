@@ -2,18 +2,19 @@
 // observed through its public schema/computeLabel/value-changed wire contract;
 // this fixture does not claim to paint Home Assistant's own form widgets.
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import { launchPanelCold, check, finish, requirePinnedBrowser } from './serve.mjs';
 import { assertFreshDemoBundle } from './bundle-freshness.mjs';
 requirePinnedBrowser();
 const proof = 'artifacts/plan-rotation-1070';
 mkdirSync(proof, { recursive: true });
 const manifest = JSON.parse(readFileSync('dist/houseplan-assets.json', 'utf8'));
-const settingsLocales = manifest.lazyNamespaceLocaleFiles.filter(file => /\/settings-(ru|de|fr)-/.test(file));
+const settingsLocales = manifest.lazyNamespaceLocaleFiles.filter(file => /\/settings-[a-z]+-/.test(file));
 const dictionaryFiles = manifest.files.map(file => file.path).filter(file =>
   readFileSync(`dist/${file}`, 'utf8').includes('Plan rotation must be'));
-if (!dictionaryFiles.length || settingsLocales.length !== 3) throw Error('Cannot identify the settings dictionary graph');
+if (!dictionaryFiles.length || settingsLocales.length !== UI_LANGUAGES.length - 1) throw Error('Cannot identify the settings dictionary graph');
 const settingsFiles = new Set([...settingsLocales, ...dictionaryFiles].map(file => `/assets/${file}`));
-const catalog = Object.fromEntries(['en','ru','de','fr'].map(lang =>
+const catalog = Object.fromEntries(UI_LANGUAGES.map(lang =>
   [lang, JSON.parse(readFileSync(`src/i18n/settings/${lang}.json`, 'utf8'))]));
 const records = [];
 const requestsOf = page => {
@@ -101,7 +102,7 @@ for (const mode of ['view','readonly','kiosk']) {
 for (const tag of ['houseplan-card','houseplan-space-card']) {
   const rotationKey = tag === 'houseplan-card' ? 'plan_rotation' : 'rotation';
   const errorKey = tag === 'houseplan-card' ? 'editor.presentation_invalid' : 'editor.rotation_invalid';
-  for (const lang of ['en','ru','de','fr']) {
+  for (const lang of UI_LANGUAGES) {
     const { page, browser } = await launchPanelCold(); const requests = requestsOf(page);
     let release; const gate = new Promise(resolve => { release = resolve; });
     const locale = settingsLocales.find(file => file.includes(`settings-${lang}-`));
@@ -124,7 +125,7 @@ for (const tag of ['houseplan-card','houseplan-space-card']) {
       records.push({ tag, lang, mode: 'cold-gui', requests, state, frames });
     } finally { release(); await browser.close(); }
   }
-  for (const lang of ['ru','de','fr']) {
+  for (const lang of UI_LANGUAGES.filter(code => code !== 'en')) {
     const { page, browser } = await launchPanelCold(); const requests = requestsOf(page);
     let release; const gate = new Promise(resolve => { release = resolve; }); let attempts = 0;
     const locale = settingsLocales.find(file => file.includes(`settings-${lang}-`));

@@ -5,6 +5,7 @@
 // module (its layout is read as a source contract); reading and writing the
 // key and the status of an opening are executed.
 import test from 'node:test';
+import { UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
@@ -48,9 +49,10 @@ test('#661 AC10: opening reads only an explicit true; saving writes true or remo
   assert.equal('moon' in off, false, 'false is stored as absence');
 });
 
-test('#661 AC10: strings in all four dictionaries, section renamed', () => {
-  const group = { en: 'Light, Sun and Moon', ru: 'Свет, Солнце и Луна', de: 'Licht, Sonne und Mond', fr: 'Lumière, Soleil et Lune' };
-  for (const lang of ['en', 'ru', 'de', 'fr']) {
+test('#661 AC10: strings in every dictionary, section renamed', () => {
+  const group = { en: 'Light, Sun and Moon', ru: 'Свет, Солнце и Луна', de: 'Licht, Sonne und Mond', fr: 'Lumière, Soleil et Lune',
+    nl: 'Licht, zon en maan', es: 'Luz, Sol y Luna', tr: 'Işık, Güneş ve Ay' };
+  for (const lang of UI_LANGUAGES) {
     assert.equal(json(`src/i18n/settings/${lang}.json`)['gs.section_light'], group[lang], lang);
     const settings = json(`src/i18n/settings/${lang}.json`);
     for (const key of ['gs.moon', 'gs.moon_hint']) {
@@ -93,11 +95,11 @@ const MOON_KEYS = {
   },
 };
 
-test('#718 AC14: seven keys in all four dictionaries, one placeholder set, RU and EN as specified', () => {
+test('#718 AC14: seven keys in every dictionary, one placeholder set, RU and EN as specified', () => {
   const placeholders = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
   for (const [key, expected] of Object.entries(MOON_KEYS)) {
     const reference = placeholders(expected.en);
-    for (const lang of ['en', 'ru', 'de', 'fr']) {
+    for (const lang of UI_LANGUAGES) {
       const text = json(`src/i18n/settings/${lang}.json`)[key];
       assert.ok(typeof text === 'string' && text.trim(), `${lang} ${key}`);
       assert.deepEqual(placeholders(text), reference, `${lang} ${key}: placeholders`);

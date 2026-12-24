@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
@@ -108,7 +109,7 @@ test('Z2M server job response retains the real fixture normalization without bro
 const topologyDict = (code) => JSON.parse(readFileSync(
   new URL(`../src/i18n/topology/${code}.json`, import.meta.url), 'utf8',
 ));
-const TOPOLOGY_LANGS = ['en', 'ru', 'de', 'fr'];
+const TOPOLOGY_LANGS = UI_LANGUAGES;
 
 test('подсказка описывает provider evidence, unknown и новый сплошной рисунок (#798)', () => {
   const help = topologyDict('ru').help;

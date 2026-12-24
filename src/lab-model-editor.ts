@@ -11,13 +11,14 @@ import { patchDecorProperties } from './editors/properties/transforms';
 import { FURNITURE_ELEVATION_BOUNDS, FURNITURE_HEIGHT_BOUNDS, sceneHeightContains,
   sceneHeightInput, sceneHeightText, type SceneHeightBounds } from './editors/scene-height-input';
 import { langOf } from './i18n';
+import { lazyPropertiesCopy, type StaticCopyLang } from './i18n/properties';
 import { loadModelAsset, loadModelThumbnail, modelSize, modelStatus, readModelAssets, rememberModelAsset,
   MAX_MODEL_BYTES, type ModelAssetRow } from './model-assets';
 import { modelUploadFailure, modelUploadMessage, type ModelUploadFailure } from './model-upload-errors';
 
 const thumbnail='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect x="3" y="3" width="94" height="94" rx="2" stroke="#03a9f4" stroke-width="2" fill="#03a9f4" fill-opacity=".12"/><path d="M30 38L50 27L70 38V62L50 73L30 62ZM30 38L50 50L70 38M50 50V73" fill="none" stroke="#03a9f4" stroke-width="2"/></svg>');
 
-const words = {
+const words: Record<StaticCopyLang, readonly string[]> = {
   en: ['3D models', 'Upload GLB', 'Loading…', 'Export a self-contained GLB. Up to 10 MiB per model.',
     'Delete file', 'Remove existing placements first.', 'Close', 'Place', 'Placement dimensions',
     'Length', 'Width', 'Height', 'Height above floor', 'Check units of the export. A dimension is below 1 cm or above 10 m.',
@@ -51,11 +52,11 @@ const keys = ['title', 'upload', 'loading', 'intro', 'remove', 'inUse', 'close',
   'length', 'width', 'height', 'elevation', 'units', 'cancel', 'save', 'rotation', 'properties', 'replace',
   'missing', 'budget', 'invalidNumber', 'changed', 'triangles', 'files', 'placements', 'heightHelp',
   'elevationHelp', 'error'] as const;
-type Label = typeof keys[number];
+export type ModelLabel = typeof keys[number];
 const strings = (host: any) => {
   const locale = langOf(host._presentation, host._config?.language);
-  const dictionary = words[locale as keyof typeof words] ?? words.en;
-  return (key: Label) => dictionary[keys.indexOf(key)];
+  return (key: ModelLabel) => words[locale as StaticCopyLang]?.[keys.indexOf(key)]
+    ?? lazyPropertiesCopy(locale, `model.${key}`) ?? words.en[keys.indexOf(key)];
 };
 
 type ModelMeasure = 'length' | 'width' | 'height' | 'elevation';
@@ -211,7 +212,7 @@ export function renderLabModels(runtime: any) {
     const parsed = sceneHeightInput(raw, imperial, bounds);
     return parsed.ok ? parsed.value : undefined;
   };
-  const input = (inputs: MeasureInputs, name: ModelMeasure, value: number, bounds: SceneHeightBounds, help?: Label) =>
+  const input = (inputs: MeasureInputs, name: ModelMeasure, value: number, bounds: SceneHeightBounds, help?: ModelLabel) =>
     html`<div class="hpf-field"><label class="hpf-label">${label(name)}${help ?
       html`<hp-help .text=${label(help)}></hp-help>` : nothing}</label><div class="colorrow">
       <input class="hpf-input namein" data-model-field=${name} type="number"

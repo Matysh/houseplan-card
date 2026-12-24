@@ -41,7 +41,37 @@ const copy = {
     directions: ['nord', 'nord-est', 'est', 'sud-est', 'sud', 'sud-ouest', 'ouest', 'nord-ouest'],
     conditions: ['Nuit claire', 'Nuageux', 'Temps exceptionnel', 'Brouillard', 'Grêle', 'Orage', 'Orage et pluie', 'Partiellement nuageux', 'Forte pluie', 'Pluie', 'Neige', 'Pluie et neige', 'Ensoleillé', 'Venteux', 'Venteux et nuageux'],
   },
-};
+  nl: {
+    title: 'Weer', show: 'Weer tonen', source: 'Weerbron', choose: 'Kies een weerbron',
+    no_source: 'Voeg in Home Assistant een weerintegratie toe om het weer te tonen.',
+    select_source: 'Kies een weerbron in de paneelinstellingen.',
+    deleted: 'Weerbron verwijderd. Kies een andere in de paneelinstellingen.',
+    unavailable: 'Weer tijdelijk niet beschikbaar', removed: 'Bron verwijderd',
+    feels: 'Voelt als', wind: 'Wind', humidity: 'Luchtvochtigheid', today: 'Vandaag', more: 'Meer over het weer',
+    directions: ['noord', 'noordoost', 'oost', 'zuidoost', 'zuid', 'zuidwest', 'west', 'noordwest'],
+    conditions: ['Heldere nacht', 'Bewolkt', 'Uitzonderlijk weer', 'Mist', 'Hagel', 'Onweer', 'Onweer met regen', 'Halfbewolkt', 'Stortregen', 'Regen', 'Sneeuw', 'Natte sneeuw', 'Zonnig', 'Winderig', 'Winderig en bewolkt'],
+  },
+  es: {
+    title: 'Tiempo', show: 'Mostrar el tiempo', source: 'Fuente meteorológica', choose: 'Elige una fuente meteorológica',
+    no_source: 'Añade una integración meteorológica en Home Assistant para mostrar el tiempo.',
+    select_source: 'Elige una fuente meteorológica en los ajustes del panel.',
+    deleted: 'Fuente meteorológica eliminada. Elige otra en los ajustes del panel.',
+    unavailable: 'Tiempo no disponible por ahora', removed: 'Fuente eliminada',
+    feels: 'Sensación', wind: 'Viento', humidity: 'Humedad', today: 'Hoy', more: 'Más sobre el tiempo',
+    directions: ['norte', 'noreste', 'este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste'],
+    conditions: ['Noche despejada', 'Nublado', 'Tiempo excepcional', 'Niebla', 'Granizo', 'Tormenta', 'Tormenta con lluvia', 'Parcialmente nublado', 'Lluvia intensa', 'Lluvia', 'Nieve', 'Aguanieve', 'Soleado', 'Ventoso', 'Ventoso y nublado'],
+  },
+  tr: {
+    title: 'Hava durumu', show: 'Hava durumunu göster', source: 'Hava durumu kaynağı', choose: 'Hava durumu kaynağı seçin',
+    no_source: 'Hava durumunu göstermek için Home Assistant’a bir hava durumu entegrasyonu ekleyin.',
+    select_source: 'Panel ayarlarından bir hava durumu kaynağı seçin.',
+    deleted: 'Hava durumu kaynağı kaldırıldı. Panel ayarlarından başka bir kaynak seçin.',
+    unavailable: 'Hava durumu geçici olarak kullanılamıyor', removed: 'Kaynak kaldırıldı',
+    feels: 'Hissedilen', wind: 'Rüzgâr', humidity: 'Nem', today: 'Bugün', more: 'Hava durumu ayrıntıları',
+    directions: ['kuzey', 'kuzeydoğu', 'doğu', 'güneydoğu', 'güney', 'güneybatı', 'batı', 'kuzeybatı'],
+    conditions: ['Açık gece', 'Bulutlu', 'Olağan dışı hava', 'Sis', 'Dolu', 'Gök gürültülü', 'Gök gürültülü yağmur', 'Parçalı bulutlu', 'Şiddetli yağmur', 'Yağmurlu', 'Karlı', 'Karla karışık yağmur', 'Güneşli', 'Rüzgârlı', 'Rüzgârlı ve bulutlu'],
+  },
+} satisfies Record<Lang, unknown>;
 type Key = Exclude<keyof typeof copy.en, 'directions' | 'conditions'>;
 const conditions = ['clear-night', 'cloudy', 'exceptional', 'fog', 'hail', 'lightning', 'lightning-rainy', 'partlycloudy', 'pouring', 'rainy', 'snowy', 'snowy-rainy', 'sunny', 'windy', 'windy-variant'];
 export const weatherText = (lang: Lang, key: Key): string => (copy[lang] ?? copy.en)[key];

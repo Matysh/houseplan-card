@@ -1,0 +1,7 @@
+{
+  "converter_hint.before_link": "Si ya tienes un plano de la casa en otro formato, puedes convertirlo con este",
+  "converter_hint.link": "enlace",
+  "converter_hint.after_link": ".",
+  "converter_hint.supported_formats": "Formatos admitidos actualmente: {formats}.",
+  "converter_hint.list_separator": ", "
+}

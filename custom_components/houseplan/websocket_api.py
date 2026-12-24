@@ -39,6 +39,7 @@ from .const import (
     MAX_SUPPORT_PREVIEWS_TOTAL,
     PLAN_MODEL_VERSION,
     SUPPORT_PREVIEW_TTL_S,
+    UI_LANGUAGES,
     VERSION,
 )
 from .contact_basis import validate_contact_bases
@@ -1595,7 +1596,7 @@ _SUPPORT_VERSION = vol.All(
         vol.Required("card_version"): _SUPPORT_VERSION,
         vol.Required("browser_family"): vol.In(["chromium", "firefox", "webkit", "unknown"]),
         vol.Required("browser_major"): _support_browser_major,
-        vol.Required("language"): vol.In(["en", "ru", "de", "fr"]),
+        vol.Required("language"): vol.In(UI_LANGUAGES),
         vol.Required("coarse_pointer"): _support_bool,
         vol.Required("hover_capable"): _support_bool,
         vol.Required("registry_access"): vol.In(["full", "partial", "unavailable"]),

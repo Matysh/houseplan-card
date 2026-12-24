@@ -1,3 +1,4 @@
+import { foldSearch } from './logic';
 import type { SummaryHassState } from './summary-panel-host';
 
 export const SUMMARY_ENTITY_RESULT_LIMIT = 100;
@@ -47,7 +48,7 @@ export function refreshSummaryEntityIndex(
   }
   const entries = ids.map((id) => {
     const label = friendlyName(id, source[id]);
-    return { id, label, search: `${label}\n${id}`.toLocaleLowerCase() };
+    return { id, label, search: foldSearch(`${label}\n${id}`) };
   }).sort((a, b) => a.label.localeCompare(b.label) || a.id.localeCompare(b.id));
   return {
     entries,
@@ -62,7 +63,7 @@ export function searchSummaryEntityIndex(
   query: string,
   limit = SUMMARY_ENTITY_RESULT_LIMIT,
 ): SummaryEntitySearchResult {
-  const needle = query.trim().toLocaleLowerCase();
+  const needle = foldSearch(query.trim());
   const matches = needle
     ? index.entries.filter((entry) => entry.search.includes(needle))
     : index.entries;

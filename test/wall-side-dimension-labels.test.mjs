@@ -1,5 +1,6 @@
 // Read-only screen presentation: physical-length and interaction rules live in the sibling suites.
 import assert from 'node:assert/strict';
+import { UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import test from 'node:test';
 import {layoutWallSideDimensions,dimensionListBox,resizeHandleDimensionObstacle,screenDimensionObstacle} from '../test-build/wall-side-dimension-layout.js';
 
@@ -13,6 +14,7 @@ test('#1403 fixed editor tray is a clipped screen obstacle, not projected plan g
 });
 import {formatLength} from '../test-build/logic.js';
 import {propertiesT} from '../test-build/editors/properties/strings.js';
+import {PROPERTIES_LANGUAGE_RUNTIME} from '../test-build/i18n/properties.js';
 const dimension={id:'wall:1:-1:0',carrier:'wall:1',side:-1,order:0,source:'physical',
   from:[50,50],to:[250,50],normal:[0,-1],low:0,high:200,lengthCm:200};
 const input=(intervals=[dimension])=>({intervals,width:600,height:400,project:p=>p,
@@ -87,11 +89,12 @@ test('#1381 unprovable axis is named honestly, without manufactured dimension en
   assert.equal(placement.interval.from,null);assert.equal(placement.interval.to,null);
   assert.ok(!/NaN|Infinity/.test(JSON.stringify(placement)));
 });
-test('#1381 metric precision is opt-in; imperial and existing consumers retain their format',()=>{
+test('#1381 metric precision is opt-in; imperial and existing consumers retain their format',async()=>{
   assert.equal(formatLength(340.7,false,3),'3.407 m');
   assert.equal(formatLength(340.7,false),'3.41 m');
   assert.equal(formatLength(340.7,true,3),formatLength(340.7,true));
-  for(const language of ['ru','en','de','fr'])for(const key of ['wall_dimensions','wall_dimension_unavailable','wall_dimensions_hint','wall_dimensions_axis_hint','wall_dimensions_axis_fallback','wall_dimensions_boundary','wall_dimensions_boundary_hint']) {
+  await Promise.all(UI_LANGUAGES.map(language=>PROPERTIES_LANGUAGE_RUNTIME.ensure(language)));
+  for(const language of UI_LANGUAGES)for(const key of ['wall_dimensions','wall_dimension_unavailable','wall_dimensions_hint','wall_dimensions_axis_hint','wall_dimensions_axis_fallback','wall_dimensions_boundary','wall_dimensions_boundary_hint']) {
     const label=propertiesT(language,key);
     assert.notEqual(label,key);assert.ok(label.length>0);
   }

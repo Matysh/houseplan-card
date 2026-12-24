@@ -1,0 +1,7 @@
+{
+  "converter_hint.before_link": "Başka biçimde bir ev planınız varsa dönüştürmek için şu",
+  "converter_hint.link": "bağlantıyı",
+  "converter_hint.after_link": " kullanabilirsiniz.",
+  "converter_hint.supported_formats": "Şu anda desteklenen biçimler: {formats}.",
+  "converter_hint.list_separator": ", "
+}

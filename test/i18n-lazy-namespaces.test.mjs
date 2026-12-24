@@ -1,19 +1,20 @@
 // #627 AC3: словари пространств `settings`, `support`, `topology` — английский
-// статически (синхронный слой отката), ru/de/fr — отдельные ленивые чанки, по
+// статически (синхронный слой отката), остальные языки — отдельные ленивые чанки, по
 // одному на пару «пространство × язык», у каждого загрузчик с двумя попытками.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 
 import { NAMESPACE_LOCALE_CHUNKS } from '../scripts/bundle-manifest.mjs';
+import { LAZY_NAMESPACES, UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 
 const NAMESPACES = ['settings', 'support', 'topology', 'tools', 'led'];
-const LAZY_LANGUAGES = ['ru', 'de', 'fr'];
+const LAZY_LANGUAGES = UI_LANGUAGES.filter((code) => code !== 'en');
 const source = (path) => readFileSync(new URL(`../src/i18n/${path}`, import.meta.url), 'utf8');
 const json = (path) => JSON.parse(source(path));
 const escape = (value) => value.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
-test('#627 AC3 ни один ru/de/fr словарь пространства не импортируется статически', () => {
+test('#627 AC3 ни один словарь, кроме английского, пространства не импортируется статически', () => {
   for (const namespace of NAMESPACES) {
     const text = source(`${namespace}.ts`);
     const staticImports = [...text.matchAll(/^import\s[^;]*?from\s+['"]([^'"]+)['"]/gm)]
@@ -30,8 +31,10 @@ test('#627 AC3 ни один ru/de/fr словарь пространства н
   }
 });
 
-test('#627 AC3 у каждого из девяти чанков — загрузчик с двумя попытками и свой retry-токен', () => {
-  assert.equal(NAMESPACE_LOCALE_CHUNKS.length, NAMESPACES.length * LAZY_LANGUAGES.length);
+test('#627 AC3 у каждого чанка — загрузчик с двумя попытками и свой retry-токен', () => {
+  assert.deepEqual(Object.keys(LAZY_NAMESPACES), [...NAMESPACES, 'properties']);
+  assert.equal(NAMESPACE_LOCALE_CHUNKS.length,
+    NAMESPACES.length * LAZY_LANGUAGES.length + LAZY_NAMESPACES.properties.length);
   for (const namespace of NAMESPACES) {
     const text = source(`${namespace}.ts`);
     for (const language of LAZY_LANGUAGES) {
@@ -40,8 +43,7 @@ test('#627 AC3 у каждого из девяти чанков — загруз
       assert.ok(entry, `${namespace}-${language}: запись манифеста`);
       assert.equal(entry.module, `/src/i18n/${namespace}/${namespace}-${language}.ts`);
       assert.match(text, new RegExp(
-        `${language}: \\(attempt, fresh = false\\) => \\(attempt === 0 && !fresh \\? import\\('${escape(`./${namespace}/${namespace}-${language}`)}'\\)\\n`
-          + `\\s+: import\\(/\\* @vite-ignore \\*/ retryUrl\\('${entry.token}', fresh\\)\\)\\)`,
+        `${language}: lazyNamespace\\(import\\.meta\\.url, \\(\\) => import\\('${escape(`./${namespace}/${namespace}-${language}`)}'\\), '${entry.token}'\\),`,
       ), `${namespace}-${language}: первая попытка — ребро rollup, вторая — точный hashed-адрес`);
       assert.equal(text.split(entry.token).length - 1, 1, `${entry.token}: ровно одно вхождение`);
       // Чанк несёт свой язык и отпечаток сборки.
@@ -54,7 +56,28 @@ test('#627 AC3 у каждого из девяти чанков — загруз
   }
 });
 
-test('#627 рантайм пространства: en готов сразу, ru/de/fr — после ensure и ровно своим словарём', async () => {
+test('#1989 словарь properties: статические языки в редакторе, остальные — свои чанки', () => {
+  const text = source('properties.ts');
+  for (const language of LAZY_NAMESPACES.properties) {
+    const token = `__HOUSEPLAN_PROPERTIES_${language.toUpperCase()}_RETRY_ASSET__`;
+    assert.ok(text.includes(`${language}: lazyNamespace(import.meta.url, () => import('./properties/properties-${language}'), '${token}'),`), language);
+    assert.match(source(`properties/properties-${language}.ts`), /export const fingerprint = '__HOUSEPLAN_SOURCE_FINGERPRINT__';/);
+  }
+});
+
+test('#1989 загрузчик: первая попытка — ребро rollup, следующие — адрес чанка с новым запросом', async () => {
+  const { lazyNamespace } = await import('../test-build/i18n/namespace-language.js');
+  const edge = { dictionary: { key: 'edge' }, fingerprint: 'edge' };
+  // An absolute URL ignores the base, so the retry import runs in Node.
+  const load = lazyNamespace(import.meta.url, async () => edge,
+    'data:text/javascript,export const fingerprint=import.meta.url;//');
+  assert.equal(await load(0), edge);
+  assert.match((await load(1)).fingerprint, /\?retry$/);
+  const fresh = [(await load(0, true)).fingerprint, (await load(1, true)).fingerprint];
+  assert.ok(fresh.every((url) => /\?retry=\d+$/.test(url)) && fresh[0] !== fresh[1]);
+});
+
+test('#627 рантайм пространства: en готов сразу, остальные — после ensure и ровно своим словарём', async () => {
   const modules = {
     settings: await import('../test-build/i18n/settings.js'),
     support: await import('../test-build/i18n/support.js'),

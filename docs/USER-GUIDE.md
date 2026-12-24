@@ -1816,7 +1816,7 @@ title: House plan
 
 &emsp;&emsp;An open device form and its display preview use the same card language, including live language changes; `auto` follows the current Home Assistant language.
 
-&emsp;&emsp;`auto` recognizes the primary Home Assistant locale: `de`, `de-DE`, `de-AT` and `de-CH` use German, while `fr`, `fr-FR`, `fr-CA`, `fr-BE` and `fr-CH` use French (a community translation — thank you, @OUARZA). Lazy dictionaries (German, French) are downloaded once on first use and shared by all House Plan cards on the page. Until it is ready, a neutral busy surface is shown instead of briefly flashing English; if both bounded download attempts fail, the card becomes usable in English and says so with a "Could not load the language pack" toast.
+&emsp;&emsp;`auto` recognizes the primary Home Assistant locale: `de`, `de-DE`, `de-AT` and `de-CH` use German, while `fr`, `fr-FR`, `fr-CA`, `fr-BE` and `fr-CH` use French (a community translation — thank you, @OUARZA). Dutch (`nl`), Spanish (`es`) and Turkish (`tr`) work the same way, regional variants included. Lazy dictionaries (every language but English and Russian) are downloaded once on first use and shared by all House Plan cards on the page. Until it is ready, a neutral busy surface is shown instead of briefly flashing English; if both bounded download attempts fail, the card becomes usable in English and says so with a "Could not load the language pack" toast.
 
 ### Static space card
 
