@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53482,
+  "revision": 53483,
   "nextTicket": 1269,
   "nextFence": 1269,
   "tasks": {
@@ -217,39 +217,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "f606fa675bd038528fab47fce7400941ab38a897"
-      }
-    },
-    "1920": {
-      "issue": 1920,
-      "branch": "issue/1920-e2e-evidence",
-      "track": "show",
-      "layer": "infra",
-      "status": "S8-merged",
-      "expectedBase": "e43ea10f9ec782040db4cedc9b74dbb5b0063590",
-      "mergedSha": "f6c6ddf7a16c3cfce5d78cfc395ac949a33e12ad",
-      "mergedAt": 1797981398894,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1920:1:6b4caff1956003e2783e19a3d1cafc84e02450b7:e43ea10f9ec782040db4cedc9b74dbb5b0063590",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "not-required"
       }
     },
     "1921": {
@@ -2455,7 +2422,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "179a5fe58575133e09b77e3e7e868613d84e4587"
       }
     }
   },
@@ -3434,6 +3402,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:51581627145:1:1992": {
+      "digest": "953331f03bc781c9750058d0b4b7e83a00f9ecdbec49153c169545136ae03124",
+      "issue": 1992,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1992,
+        "at": 1798114257221,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "179a5fe58575133e09b77e3e7e868613d84e4587"
       }
     }
   },
