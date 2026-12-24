@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53151,
+  "revision": 53152,
   "nextTicket": 1249,
   "nextFence": 1249,
   "tasks": {
@@ -217,40 +217,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "f606fa675bd038528fab47fce7400941ab38a897"
-      }
-    },
-    "1904": {
-      "issue": 1904,
-      "branch": "codex/1904-furniture-input-fixtures",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4",
-      "mergedSha": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab",
-      "mergedAt": 1797893251134,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1904:2:be7cd25575e35808ede703d1704fab9fc342489f:ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab"
       }
     },
     "1905": {
@@ -2445,10 +2411,20 @@
       "removedToRelease": false,
       "reviewRequest": "review:1974:2:7c094e8bcd0637de35f9229a9c9b82a45593cfaa:c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
       "completion": {
-        "status": "pending",
-        "labels": false,
-        "milestone": false,
-        "comment": false
+        "labels": true,
+        "milestone": "not-required",
+        "comment": true,
+        "status": "complete",
+        "errors": {},
+        "labelsFrom": "S7-code-review",
+        "removedToRelease": false,
+        "commentCurrent": true,
+        "commentDigest": "34c7bc28ce5c545336ab",
+        "commentFacts": {
+          "labels": true,
+          "milestone": "not-required",
+          "target": null
+        }
       },
       "devBuild": {
         "status": "not-required"
