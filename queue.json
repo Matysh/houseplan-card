@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53345,
+  "revision": 53346,
   "nextTicket": 1261,
   "nextFence": 1261,
   "tasks": {
@@ -2460,7 +2460,8 @@
         "docs/CHANGELOG.ru.md",
         "docs/TESTING.md",
         "docs/process/STABLE-AUDIT.md"
-      ]
+      ],
+      "s6": null
     },
     "1990": {
       "issue": 1990,
@@ -3448,9 +3449,9 @@
     "fence": 1260,
     "materialSha": "0d9850e4a3e790754cbec74b798eb07fb1705ce4",
     "expectedBase": "078412c4faa10dd024d23d1fe6328518fe927c5e",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1798106147453,
-    "expiresAt": 1798106511039,
+    "expiresAt": 1798109819633,
     "patchId": "7c1ed09924b24783609d771a63b650b373a4c8a5"
   },
   "events": {
@@ -3460,6 +3461,10 @@
     },
     "finish:f289ac06-8381-451d-90e7-f23aa509185b:finish:1:synchronized": {
       "digest": "4bacfded8ddbbee1e30fec8c55a177b29bf3dea8c30702b24879238a9050fb98",
+      "issue": 1985
+    },
+    "finish:f289ac06-8381-451d-90e7-f23aa509185b:finish:2:s6-complete": {
+      "digest": "375fc35482f2e44dd462478f7c2ca9565fc1b7272697ef6b6c5b567bd4174cfc",
       "issue": 1985
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
