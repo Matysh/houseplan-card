@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53361,
+  "revision": 53362,
   "nextTicket": 1263,
   "nextFence": 1262,
   "tasks": {
@@ -217,45 +217,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "f606fa675bd038528fab47fce7400941ab38a897"
-      }
-    },
-    "1913": {
-      "issue": 1913,
-      "branch": "codex/1913-stair-well-seams",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "46e9e6ae0d23d439993fe3a4ef271a4e00e58137",
-      "mergedSha": "bde46035e8d96e97852642e8824ff8f27b4f31ac",
-      "mergedAt": 1797917381703,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1913:1:9aeefe0750263fc81edfec8ea297de6e805ac2fc:46e9e6ae0d23d439993fe3a4ef271a4e00e58137",
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": 24,
-          "cycleMilestone": 24
-        },
-        "milestoneTitle": "2.2.0",
-        "commentCurrent": true,
-        "commentDigest": "40b158c1f9ac78125afa",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": 24
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "bde46035e8d96e97852642e8824ff8f27b4f31ac"
       }
     },
     "1914": {
@@ -2120,7 +2081,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "078412c4faa10dd024d23d1fe6328518fe927c5e"
       }
     },
     "1971": {
@@ -3580,6 +3542,18 @@
         "layer": "infra",
         "materialSha": "e0472c66b71af0f16f0d97e46d8e570666520a2c",
         "delivered": true
+      }
+    },
+    "dev-build:51560787714:1:1970": {
+      "digest": "296baec3afbdf77caaecd53fe60a9e00588c295327ddb12a36492f0682789b5c",
+      "issue": 1970,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1970,
+        "at": 1798106595985,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "078412c4faa10dd024d23d1fe6328518fe927c5e"
       }
     }
   },
