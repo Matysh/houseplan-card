@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53501,
+  "revision": 53502,
   "nextTicket": 1270,
   "nextFence": 1270,
   "tasks": {
@@ -2167,6 +2167,13 @@
         "finishedAt": "2026-12-24T12:28:51.000Z",
         "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51583331389",
         "execution": "github"
+      },
+      "reviewRound": 1,
+      "reviewRequest": "review:1979:1:cd6d66bacfe7af31a20f886ff6adf22630392dac:179a5fe58575133e09b77e3e7e868613d84e4587",
+      "reviewMaterial": {
+        "materialSha": "babed77d13a6facb0f24ea1d9c5d54332a7d6bb0",
+        "expectedBase": "179a5fe58575133e09b77e3e7e868613d84e4587",
+        "patchId": "cd6d66bacfe7af31a20f886ff6adf22630392dac"
       }
     },
     "1981": {
@@ -3424,6 +3431,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "code:1979:review:1979:1:cd6d66bacfe7af31a20f886ff6adf22630392dac:179a5fe58575133e09b77e3e7e868613d84e4587": {
+      "issue": 1979,
+      "kind": "code",
+      "requestId": "review:1979:1:cd6d66bacfe7af31a20f886ff6adf22630392dac:179a5fe58575133e09b77e3e7e868613d84e4587",
+      "materialSha": "babed77d13a6facb0f24ea1d9c5d54332a7d6bb0",
+      "expectedBase": "179a5fe58575133e09b77e3e7e868613d84e4587",
+      "patchId": "cd6d66bacfe7af31a20f886ff6adf22630392dac",
+      "status": "pending",
+      "presentation": {
+        "round": 1,
+        "occurredAt": "2026-12-24T12:29:09.107Z"
+      }
     }
   },
   "waiting": [],
@@ -3437,7 +3457,8 @@
     "phase": "review",
     "admittedAt": 1798114639589,
     "expiresAt": 1798118939256,
-    "patchId": "cd6d66bacfe7af31a20f886ff6adf22630392dac"
+    "patchId": "cd6d66bacfe7af31a20f886ff6adf22630392dac",
+    "reviewRequest": "review:1979:1:cd6d66bacfe7af31a20f886ff6adf22630392dac:179a5fe58575133e09b77e3e7e868613d84e4587"
   },
   "events": {
     "finish:46bdfa63-7278-4ee2-89ef-c471a7a7fac3:finish:2:synchronized": {
@@ -3498,6 +3519,10 @@
     },
     "finish:46bdfa63-7278-4ee2-89ef-c471a7a7fac3:finish:3:s6-label": {
       "digest": "ce520c829e7cb2d996f37d946e6a20a52f0d2858e45f3b2177f719a44d18d708",
+      "issue": 1979
+    },
+    "finish:46bdfa63-7278-4ee2-89ef-c471a7a7fac3:finish:4:review-requested": {
+      "digest": "cd0049923487cdf39d9701d2a0acd17dce7cb2030ffb6c117cef6104f1d58c39",
       "issue": 1979
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
