@@ -2,7 +2,7 @@
 
 **Passing:** продукт в main соответствует подтверждённому выпуску.
 
-Main: [`303382b286dfc784d7cff0b8dc7e42b2b7a8f8d6`](https://github.com/Matysh/houseplan-card/commit/303382b286dfc784d7cff0b8dc7e42b2b7a8f8d6).
+Main: [`f6c9b33c3721c857956af6b69e45ba0596713659`](https://github.com/Matysh/houseplan-card/commit/f6c9b33c3721c857956af6b69e45ba0596713659).
 Статус использует уже завершённые проверки выпуска. Новых тестов, сборок или гейтов этот отчёт не запускает.
 
 Проверенный коммит: [`9359180402c092a1bd005aa4af7475fd33b5b6b0`](https://github.com/Matysh/houseplan-card/commit/9359180402c092a1bd005aa4af7475fd33b5b6b0).
