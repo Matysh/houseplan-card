@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53139,
+  "revision": 53140,
   "nextTicket": 1248,
   "nextFence": 1248,
   "tasks": {
@@ -3507,6 +3507,10 @@
       "digest": "b7bfbeb519a6dfe830989277c2e9a997b318335e1c996faf26487427c2e5d484",
       "issue": 1974
     },
+    "github:51518652091:1:completions:message:59966bf81979cee4457e287aca3b7e0c9f379310d9912d0d035c639df8e7b761": {
+      "digest": "ddc5a353d616e7ec02baa2e6f871d8019bf1b47c0f07801a6bb8042655433ff6",
+      "issue": 1974
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3582,7 +3586,8 @@
           "entry": 1,
           "detail": "Синтаксис и типы изменённых инструментов: failed",
           "eventId": "finish:3c72a574-a249-4f4c-ac96-c813ee3d923f:finish:3:return:return:1974"
-        }
+        },
+        "delivered": true
       }
     },
     "finish:db0cdabb-ad1e-4378-81c7-2e23e395b205": {
