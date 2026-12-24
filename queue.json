@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53141,
-  "nextTicket": 1248,
+  "revision": 53142,
+  "nextTicket": 1249,
   "nextFence": 1248,
   "tasks": {
     "1210": {
@@ -2488,6 +2488,20 @@
         "runId": null,
         "runAttempt": null
       }
+    },
+    "1976": {
+      "issue": 1976,
+      "track": "show",
+      "layer": "docs",
+      "branch": "codex/1976-user-changelog-220",
+      "materialSha": "17ed176ccf06e6cefb0b88241c04d0ea228b919b",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1248,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798090740096,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -3448,7 +3462,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1976
+  ],
   "active": {
     "issue": 1974,
     "worker": "finish",
@@ -3652,6 +3668,19 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:0534c6cc-cef2-423e-87b1-2adba1ac77de": {
+      "digest": "7702e854d9a67461077f39be4d36f66bc8f522edcd79ea9b4628f73009548cb7",
+      "issue": 1976,
+      "message": {
+        "kind": "queued",
+        "issue": 1976,
+        "at": 1798090740096,
+        "entry": 1,
+        "track": "show",
+        "layer": "docs",
+        "materialSha": "17ed176ccf06e6cefb0b88241c04d0ea228b919b"
       }
     }
   },
