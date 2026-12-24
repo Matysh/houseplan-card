@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52981,
+  "revision": 52982,
   "nextTicket": 1238,
   "nextFence": 1238,
   "tasks": {
@@ -3360,18 +3360,12 @@
       }
     },
     "1864": {
-      "requestId": "spec:1864:b164aa9924714a58bdd1933883cabc62c456e8986f65a5f1d71f6953bfb10421",
-      "contextDigest": "b164aa9924714a58bdd1933883cabc62c456e8986f65a5f1d71f6953bfb10421",
-      "base": "8d83c37fa0c1a7c3adff80856c13d887bebb4b8b",
-      "round": 1,
-      "status": "changes_requested",
-      "updatedAt": 1798071145872,
-      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51468406257",
-      "transition": {
-        "from": "S4-spec-review",
-        "to": "S3-spec",
-        "confirmed": true
-      }
+      "requestId": "spec:1864:c67652718c33ebbda9a9aae1d6a40c2f3f26e01a9ee2e90df79263706e4ebeb7",
+      "contextDigest": "c67652718c33ebbda9a9aae1d6a40c2f3f26e01a9ee2e90df79263706e4ebeb7",
+      "base": "137a11d79d8accbadd3719092c83aa9dee41d510",
+      "round": 2,
+      "status": "pending",
+      "updatedAt": 1798071422505
     }
   },
   "reviewPublications": {
@@ -3400,6 +3394,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "spec:1864:spec:1864:c67652718c33ebbda9a9aae1d6a40c2f3f26e01a9ee2e90df79263706e4ebeb7": {
+      "issue": 1864,
+      "kind": "spec",
+      "requestId": "spec:1864:c67652718c33ebbda9a9aae1d6a40c2f3f26e01a9ee2e90df79263706e4ebeb7",
+      "materialSha": "137a11d79d8accbadd3719092c83aa9dee41d510",
+      "expectedBase": "137a11d79d8accbadd3719092c83aa9dee41d510",
+      "patchId": "c67652718c33ebbda9a9aae1d6a40c2f3f26e01a9ee2e90df79263706e4ebeb7",
+      "status": "pending",
+      "presentation": {
+        "round": 2,
+        "occurredAt": "2026-12-24T00:17:02.505Z"
+      }
     }
   },
   "waiting": [],
@@ -3423,6 +3430,10 @@
     },
     "github:51470485836:1:completions:report:a1c03dbe8fd798ca8e0422bbc179e5c832db26ab253caf55b6e28466a969d53a": {
       "digest": "b8c7128cb3c4ecc57228978d47206a5f3c8d8fba45fa97c7ed8c48b435dbc441",
+      "issue": 1864
+    },
+    "github:51471411443:1:label:spec-request": {
+      "digest": "730562ed2c8e9e9ee59fa62b66e602c1b9f751f4d16f8b7441b60ca731e53ada",
       "issue": 1864
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3452,6 +3463,22 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "github:51471411443:1:label:spec-request:spec-resubmitted:1864": {
+      "digest": "730562ed2c8e9e9ee59fa62b66e602c1b9f751f4d16f8b7441b60ca731e53ada",
+      "issue": 1864,
+      "message": {
+        "kind": "spec-resubmitted",
+        "issue": 1864,
+        "at": 1798071422505,
+        "previousRound": 1,
+        "round": 2,
+        "requestId": "spec:1864:c67652718c33ebbda9a9aae1d6a40c2f3f26e01a9ee2e90df79263706e4ebeb7",
+        "reviewChanges": "### Цель и результат\nЭтап 5 из 6 задачи #1859. #1861 свёл перевод к общей границе, #1862 и #1863 убрали повторы в читателях и записи. Здесь оставшийся перевод получает одну границу с проверяемым списком входов.\n\n### Решение и альтернативы\nФизический перенос в пакет вместе с распознаванием на текущей стороне. Только документировать нынешние модули недостаточно: импорт современного файла сейчас действительно вызывает `normalize_pair`, а `guard_coordinate_write` тянет миграцию в каждую запись. Полностью убрать проверку признаков при загрузке нельзя: тот же вход принимает возвращённое вручную хранилище и прерванную запись. Отдельный конвертер отклонён, причина в разделе «Миграция».\n\n### Риски и места для внимания\n- `import_export._materialize_import_candidate` и `house_document.build_merge` используют `normalize_pair` одновременно как перевод и как проверку. Проверку нужно сохранить целиком для современного файла.\n- `_needs_v1` сейчас шире применимых правил декодера; оно становится распознаванием. Документы с непредставимыми значениями намеренно остаются на историческом пути.\n- Пустой план без пространств: Store не переводится, импорт с позициями без пространств отклоняется. Это сохраняется.\n- Обёртки `custom_components/houseplan/{config_migrations,geometry_migration,plan_graph_migration}.py` остаются совместимыми именами.\n\n### Проверки и ограничения\nКоманда `geometry/repair` в сантиметрах сознательно отключена, а не переписана: масштаб старого холста после перевода неизвестен. Стена нулевой толщины по-прежнему не держит проём (#316), поэтому двери планов без толщины стен сохраняются записью и предлагаются к привязке в редакторе.\n\nЗамороженных примеров старше 1.86.0 в репозитории сейчас нет. Режим восстановления без объяснения установлен по коду: `config/get` отвечает `coordinate_recovery_required`, карточка после восьми попыток показывает локальный пустой план; строки или Repairs для этого кода нет.\n\n### Исправления по предыдущему ревью\n- Блокер 1, двухфазное обновление. Контракт отказа, AC4, AC5 и тексты Repairs переписаны под реальный порядок. Непереводимый источник теперь отклоняется до первой записи; сбой второго шага возвращает пару до него, исходник остаётся в `config_migration_backup`.\n- Блокер 2, `geometry/repair`. Выбран вариант (а): только пространства без `coordinate_version`, для остальных `nothing_to_repair`; отмена старого ремонта на сантиметрах — `no_backup`. Вход назван в списке.\n- Проверка современной пары перечислена полностью, добавлен дифференциальный тест с `normalize_pair`.\n- Современная пара определена нынешним предикатом масштаба; описаны пустой план и собственные триггеры шагов.\n- Четыре кода сопоставлены с причинами Repairs, добавлено снятие при удалении интеграции.\n- Тексты отказов живут в отдельных ключах импорта, общая таблица не меняется.\n- Описаны запуск кода тегов без `core/`, место примеров и их отсутствие в wheel.\n- `CONFIG_SCHEMA` и потребители обёрток названы явно.",
+        "fromStatus": "S3-spec",
+        "toStatus": "S4-spec-review",
+        "transitionConfirmed": true
       }
     }
   },
