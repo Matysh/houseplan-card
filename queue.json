@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 53104,
+  "revision": 53105,
   "nextTicket": 1246,
-  "nextFence": 1245,
+  "nextFence": 1246,
   "tasks": {
     "1210": {
       "issue": 1210,
@@ -2442,7 +2442,7 @@
       "materialSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
       "ownerDecision": null,
       "ticket": 1245,
-      "queued": true,
+      "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1798088695297,
       "reviewEntry": 2,
@@ -3439,10 +3439,18 @@
       }
     }
   },
-  "waiting": [
-    1972
-  ],
-  "active": null,
+  "waiting": [],
+  "active": {
+    "issue": 1972,
+    "worker": "finish",
+    "token": "1245:finish:5797da99-665f-43d0-b67b-bd62d9bb639c:finish:1:admit",
+    "fence": 1245,
+    "materialSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
+    "expectedBase": null,
+    "phase": "sync",
+    "admittedAt": 1798088698789,
+    "expiresAt": 1798088998789
+  },
   "events": {
     "release-return-finish:895da4d7-a6e6-42b0-91e8-cafc2cf15a87:finish:2:synchronized": {
       "digest": "2cbd33975f9cb4caa6fb59b1c8a02546b6569da79730f0a181bcfc48e263e804",
@@ -3632,6 +3640,30 @@
         "track": "show",
         "layer": "product",
         "materialSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
+        "evidence": {
+          "id": "20261224T035543430-745d67c0",
+          "name": "Тесты для задачи #1972 (перед ревью)",
+          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261224T035543430-745d67c0/report.json",
+          "materialSha": "7631b7b806011825f0dd0ea37407bec6a1c560cd",
+          "status": "passed",
+          "finishedAt": "2026-12-24T04:06:20.155Z",
+          "execution": "wsl",
+          "failures": []
+        }
+      }
+    },
+    "finish:5797da99-665f-43d0-b67b-bd62d9bb639c:finish:1:admit": {
+      "digest": "962dd6a0af89102fe4ad3b037ff36d52dce6c6450c67ab9ab59d30cda2881fb7",
+      "issue": 1972,
+      "message": {
+        "kind": "admitted",
+        "issue": 1972,
+        "at": 1798088698789,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
+        "phase": "sync",
         "evidence": {
           "id": "20261224T035543430-745d67c0",
           "name": "Тесты для задачи #1972 (перед ревью)",
