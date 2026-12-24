@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53229,
+  "revision": 53230,
   "nextTicket": 1254,
   "nextFence": 1252,
   "tasks": {
@@ -2331,159 +2331,26 @@
     },
     "1973": {
       "issue": 1973,
+      "branch": "issue/1973-first-frame",
       "track": "show",
       "layer": "product",
-      "branch": "issue/1973-first-frame",
-      "materialSha": "cfd6d3f62c129f9cf292598ca9717f266b307c01",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1251,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798093270263,
-      "reviewEntry": 2,
-      "patchId": "1d0d3f68eb6b1c3687bdc3bb6b22d403882355dc",
-      "changedFiles": [
-        "demo/helpers/hp-test.mjs",
-        "demo/smoke_iso_wall_transparency.mjs",
-        "demo/smoke_plan_3d_startup_failures.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/ISOMETRIC.md",
-        "docs/release-ledger/v2.2.0/1973.json",
-        "src/plan-3d-recovery-budget.ts",
-        "src/plan-3d-viewport.ts",
-        "test/plan-3d-recovery.test.mjs"
-      ],
-      "notice": {
-        "key": "1:checks-failed",
-        "reason": "checks-failed",
-        "status": "delivered",
-        "fromStatus": "S6-in-progress",
-        "at": 1798092639462,
-        "entry": 1,
-        "eventId": "finish:b858e13f-5a4a-44f7-929b-73f1d6d642de:finish:3:return:return:1973"
-      },
-      "s6": {
-        "id": "20261224T062249502-0d02e854",
-        "requestId": "s6:1973:8b4aa30386221b37b17d9668de2e8971",
-        "runId": 51525802314,
-        "materialSha": "cfd6d3f62c129f9cf292598ca9717f266b307c01",
-        "status": "passed",
-        "finishedAt": "2026-12-24T06:29:09.314Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51525802314",
-        "execution": "github"
-      },
-      "reviewRound": null,
+      "status": "S8-merged",
+      "expectedBase": "39e4700ad1c81b09962070cd7585f0e0162e368b",
+      "mergedSha": "cfd6d3f62c129f9cf292598ca9717f266b307c01",
+      "mergedAt": 1798094575052,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1973:2:1d0d3f68eb6b1c3687bdc3bb6b22d403882355dc:39e4700ad1c81b09962070cd7585f0e0162e368b",
-      "reviewMaterial": {
-        "materialSha": "cfd6d3f62c129f9cf292598ca9717f266b307c01",
-        "expectedBase": "39e4700ad1c81b09962070cd7585f0e0162e368b",
-        "patchId": "1d0d3f68eb6b1c3687bdc3bb6b22d403882355dc"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1973:2:1d0d3f68eb6b1c3687bdc3bb6b22d403882355dc:39e4700ad1c81b09962070cd7585f0e0162e368b",
-        "eventId": "github:51527047511:1:tick:0:review-retry",
-        "at": 1798093821334,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1973,
-        "requestId": "review:1973:2:1d0d3f68eb6b1c3687bdc3bb6b22d403882355dc:39e4700ad1c81b09962070cd7585f0e0162e368b",
-        "kind": "code",
-        "base": "39e4700ad1c81b09962070cd7585f0e0162e368b",
-        "materialSha": "cfd6d3f62c129f9cf292598ca9717f266b307c01",
-        "patchId": "1d0d3f68eb6b1c3687bdc3bb6b22d403882355dc",
-        "workflowRunId": 51527116385,
-        "workflowRunAttempt": 1,
-        "materialDigest": "90a66c0836ec93cf552050f22118676aa1c316fe69965703d1eae86937b12499",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Изменение решает проблему из issue. Время, когда страница сама рисует кадр до первого полного, больше не съедает 12 секунд ожидания. Возврат ограничен 30 секундами, поэтому безнадёжно медленное устройство всё равно получит 2D: самое позднее через 42 секунды видимого времени. Кроме того, до первого полного кадра рисуется только один неполный кадр, остальные пропускаются. Логика компактная и живёт в двух местах: `Plan3dRestoreBudget.worked` и проверка `warmedUp` в `Plan3dViewport.paint`. Бюджеты восстановления (4 с) не изменились, переходы скрытой вкладки тоже. Адресный smoke воспроизводит отказ. Прогон S6 51525802314 завершился успешно. Блокеров нет. Есть одно ограничение, но это не регрессия: возврат считается для каждой карточки отдельно. Если на странице несколько 3D-карточек на общем рендерере, вторая карточка может по-прежнему уйти в 2D после долгой сборки шейдеров первой. Подробности в improvements.",
-          "understanding": "До изменения: `initialBudget` (`Plan3dRestoreBudget`, 12 с) запускался при первом `present` и отсчитывал реальное время, пока видна вкладка. Первый `paint()` синхронно собирает шейдеры. Если сборка шла дольше 12 с, таймер к концу кадра оказывался просроченным и срабатывал в следующей задаче, хотя кадры уже шли. В результате карточка уходила в 2D с фазой `first-frame`. До готовности карточка ещё и рисовала каждый неполный кадр (`complete: !world.loading`) для каждой текстуры или модели. Пользователь их не видел: в `card-plan-3d.ts:529` стоит `booting && !complete → return`, а `Plan3dHost` не передаёт неполные кадры до появления `data-hp-plan-3d-ready`.\n\nПосле изменения: в `paint()` после успешного неполного кадра до готовности ставится `warmedUp = true` и вызывается `initialBudget.worked(drawMs)`. `worked` вычисляет новый остаток `remaining + credit − (now − since)`, где credit не больше `workLeft` (по умолчанию 0, для первого кадра 30 000). Затем он снимает таймер и заводит его заново. Вызов идёт в той же задаче, что и рисование, а `clearTimeout` отменяет просроченный, но ещё не выполненный таймер, так что механизм корректен. Дальнейшие неполные кадры до `initialComplete` пропускаются. Полный кадр приходит, когда сбрасывается последний флаг загрузки: `backdropReady`/`floorInk` в `.finally` вызывают `changed()`, а дальше идёт `draw()`. Полный кадр синхронно делает `initialBudget.finish()`, поэтому его собственная длительность и раньше не могла вызвать отказ.\n\nКакие пути я разобрал: `Plan3dOutput.queue`/`paintNow`/`draw`, `Plan3dViewport.present`/`paint`/`gpuLost`/`gpuRestored`/`canvasLost`/`canvasRestored`/`visibilityChanged`, IntersectionObserver, `Plan3dHost.draw` (формирование `complete`), `Plan3dWorld.loading` и источники `changed()`, обработчик готовности в `card-plan-3d.ts`. Также прочитал тест бюджета (включая арифметику подменённых часов), smoke `slow-shaders` и правку `setMode` в hp-test.",
-          "analysis": [
-            {
-              "topic": "Корректность `worked()` и предел послабления",
-              "assessment": "Формула верна. Время до начала работы засчитывается, время работы возвращается, старт отсчёта переносится на «сейчас». `Math.max(0, …)` при исчерпанном пределе даёт немедленный отказ, а не отрицательную задержку. `workLeft` заново заполняется только в `begin()`, поэтому повторные вызовы внутри одного ожидания не продлевают его бесконечно. Без активного таймера (скрытая вкладка, после `finish`) вызов ничего не делает. Это правильно: в скрытом состоянии время и так не идёт. Если сразу после `worked` придёт `visibilitychange`, событие обработается обычным образом, от нового `since`.",
-              "evidence": "`src/plan-3d-recovery-budget.ts:32-40`. Тест `test/plan-3d-recovery.test.mjs:83-120` я проверил вручную: подменённый `clock.now` смещён относительно внутреннего `now` фейковых часов на одну и ту же величину, поэтому моменты 33 000/12 000 и проверка `advance(0)` для исчерпанного предела сходятся."
-            },
-            {
-              "topic": "Пропуск неполных кадров до готовности",
-              "assessment": "Пропуск безопасен. Неполные кадры до `data-hp-plan-3d-ready` не влияют ни на готовность, ни на наложения: `onPaint` в `Plan3dHost` вызывается только для полных кадров или после готовности, а выбор объектов и `paintPulse` до готовности закрыты. Полный кадр гарантирован тем же `changed()`, который снимает `loading`, так что лишнего ожидания не появляется. При изменении размера (`painted = undefined`) неполный кадр тоже пропускается, а полный нарисуется в актуальном размере. Компромисс: загрузка текстур и моделей на GPU и подготовка теней (`shadows.prepare` только при `!furnitureLoading`) теперь целиком выполняются в полном кадре. Он становится длиннее, но по таймеру это безопасно: полный кадр синхронно вызывает `finish()`. Замеры автора показывают общий выигрыш.",
-              "evidence": "`src/plan-3d-viewport.ts:618-620, 638-647`; `src/plan-3d-host.ts:411-414, 622`; `src/card-plan-3d.ts:528-531`; `src/plan-3d-world.ts:671-683, 1382-1395, 1655-1659`."
-            },
-            {
-              "topic": "Восстановление и скрытая вкладка",
-              "assessment": "Восстановление не затронуто. Пока `recoveryPending`, неполные кадры отсекаются ещё до новой проверки, поэтому `worked` в восстановлении не вызывается. `displayBudget` и `restoreBudget` рендерера создаются с `workLimit = 0`. Сброс `warmedUp` в `gpuLost` безвреден, но на практике почти ничего не делает: после потери контекста до полного кадра действует `recoveryPending`, а полный кадр ставит `initialComplete`. Оставить сброс как защиту допустимо.",
-              "evidence": "`src/plan-3d-viewport.ts:533-545, 617`; `src/plan-3d-viewport.ts:499`; тест «an ordinary recovery keeps its four seconds»."
-            },
-            {
-              "topic": "Граница надёжности: работа вне `output.draw` и общая страница",
-              "assessment": "Засчитывается только `drawMs` собственного `output.draw` этой карточки. Не засчитываются: построение сцены в `Plan3dHost.draw` и `world.update`, декодирование, `prepareStartup` до начала ожидания (это безопасно, ожидание ещё не идёт), а также работа других карточек на общем `Plan3dOutput`. Отрисовки всех карточек документа выполняются одной пачкой в одном rAF (`queue`), поэтому если карточка A собирает шейдеры 21 с, просроченный таймер карточки B получит обратно только её собственный короткий кадр. Это не регрессия: так было и раньше. Но это реальный предел фикса для страницы с несколькими 3D-карточками. Альтернатива: при срабатывании таймера сравнивать фактическое время с ожидаемым и считать задержку признаком занятой страницы. Так покрывается вся синхронная работа, но страдает адресность, а предел и источник задержки становятся менее явными. Текущий адресный вариант для этой задачи приемлем.",
-              "evidence": "`src/plan-3d-viewport.ts:220-231` (пачка в одном rAF, общий `sharedByDocument`), `:629-646` (засчитывается только своё `drawMs`). Вывод сделан по исходникам, сценарий с двумя карточками не запускался."
-            },
-            {
-              "topic": "Проверки",
-              "assessment": "Smoke `slow-shaders` проверяет именно этот случай. На первой `linkProgram` он искусственно занимает страницу 13 с (дольше 12 с ожидания), затем выдаёт 4 неполных кадра и проверяет два факта: отказа нет, неполный кадр нарисован ровно один (`__hiddenDraws === 1`). Счётчик увеличивается только для неполных кадров до готовности, потому что сработало короткое замыкание `&&`, так что проверка «один прогревочный кадр» осмысленна. Случай вечно неполного кадра (`first-frame`) остался и по-прежнему ведёт к отказу через 12 с. Правка `setMode(…, { floorTimeoutMs })` обратно совместима (значение по умолчанию `WAIT_MS`) и используется только в `smoke_iso_wall_transparency`, по той же логике, что первое открытие 3D в этом тесте.",
-              "evidence": "`demo/smoke_plan_3d_startup_failures.mjs` (hunk `slow-shaders`), `demo/helpers/hp-test.mjs:239-253`, прогон S6 https://github.com/Matysh/houseplan-card/actions/runs/51525802314 (passed на `cfd6d3f6`)."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Перенести возврат с уровня карточки на общий рендерер. Сейчас `worked()` возвращает только своё `drawMs`. Вместо этого `Plan3dOutput` после каждой отрисовки (или в конце пачки rAF в `queue`) мог бы передавать затраченное время в `initialBudget.worked` всех подключённых карточек, которые ещё ждут первого полного кадра. Польза: на странице с несколькими 3D-карточками вторая карточка не уйдёт в 2D, пока первая собирает общие шейдеры. Оба предела сохраняются: у каждой карточки свой `workLeft`. Цена — один метод у viewport и цикл в output. Если владелец считает такой сценарий редким, достаточно короткого комментария о пределе у `FIRST_FRAME_WORK_MS` или в `docs/ISOMETRIC.md`."
-          ],
-          "boundaries": "По правилам S7 я ничего не запускал: ни сборку, ни unit, ни smoke, ни E2E. Как доказательство использован успешный прогон S6 51525802314 на материале `cfd6d3f62c129f9cf292598ca9717f266b307c01`. Замеры времени и 31 пройденная 3D-проверка `houseplan-e2e` взяты из контекста автора, сам я их не воспроизводил. По исходникам изучены `src/plan-3d-recovery-budget.ts`, `src/plan-3d-viewport.ts` (Plan3dOutput и Plan3dViewport), `src/plan-3d-host.ts` (draw, конструктор), `src/plan-3d-world.ts` (флаги загрузки и `changed()`), `src/card-plan-3d.ts` (готовность), тест бюджета, smoke `startup_failures`, `hp-test.setMode`, документация и ledger. Вывод о нескольких карточках на одной странице сделан только по коду, не прогоном. Поведение на реальном слабом телефоне или планшете не проверено ни автором, ни мной."
-        },
-        "usage": {
-          "input_tokens": 28,
-          "cache_creation_input_tokens": 70773,
-          "cache_read_input_tokens": 571078,
-          "output_tokens": 14323,
-          "output_tokens_details": {
-            "thinking_tokens": 7071
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 70773,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИзменение решает проблему из issue. Время, когда страница сама рисует кадр до первого полного, больше не съедает 12 секунд ожидания. Возврат ограничен 30 секундами, поэтому безнадёжно медленное устройство всё равно получит 2D: самое позднее через 42 секунды видимого времени. Кроме того, до первого полного кадра рисуется только один неполный кадр, остальные пропускаются. Логика компактная и живёт в двух местах: `Plan3dRestoreBudget.worked` и проверка `warmedUp` в `Plan3dViewport.paint`. Бюджеты восстановления (4 с) не изменились, переходы скрытой вкладки тоже. Адресный smoke воспроизводит отказ. Прогон S6 51525802314 завершился успешно. Блокеров нет. Есть одно ограничение, но это не регрессия: возврат считается для каждой карточки отдельно. Если на странице несколько 3D-карточек на общем рендерере, вторая карточка может по-прежнему уйти в 2D после долгой сборки шейдеров первой. Подробности в improvements.\n\n## Понимание решения\n\nДо изменения: `initialBudget` (`Plan3dRestoreBudget`, 12 с) запускался при первом `present` и отсчитывал реальное время, пока видна вкладка. Первый `paint()` синхронно собирает шейдеры. Если сборка шла дольше 12 с, таймер к концу кадра оказывался просроченным и срабатывал в следующей задаче, хотя кадры уже шли. В результате карточка уходила в 2D с фазой `first-frame`. До готовности карточка ещё и рисовала каждый неполный кадр (`complete: !world.loading`) для каждой текстуры или модели. Пользователь их не видел: в `card-plan-3d.ts:529` стоит `booting && !complete → return`, а `Plan3dHost` не передаёт неполные кадры до появления `data-hp-plan-3d-ready`.\n\nПосле изменения: в `paint()` после успешного неполного кадра до готовности ставится `warmedUp = true` и вызывается `initialBudget.worked(drawMs)`. `worked` вычисляет новый остаток `remaining + credit − (now − since)`, где credit не больше `workLeft` (по умолчанию 0, для первого кадра 30 000). Затем он снимает таймер и заводит его заново. Вызов идёт в той же задаче, что и рисование, а `clearTimeout` отменяет просроченный, но ещё не выполненный таймер, так что механизм корректен. Дальнейшие неполные кадры до `initialComplete` пропускаются. Полный кадр приходит, когда сбрасывается последний флаг загрузки: `backdropReady`/`floorInk` в `.finally` вызывают `changed()`, а дальше идёт `draw()`. Полный кадр синхронно делает `initialBudget.finish()`, поэтому его собственная длительность и раньше не могла вызвать отказ.\n\nКакие пути я разобрал: `Plan3dOutput.queue`/`paintNow`/`draw`, `Plan3dViewport.present`/`paint`/`gpuLost`/`gpuRestored`/`canvasLost`/`canvasRestored`/`visibilityChanged`, IntersectionObserver, `Plan3dHost.draw` (формирование `complete`), `Plan3dWorld.loading` и источники `changed()`, обработчик готовности в `card-plan-3d.ts`. Также прочитал тест бюджета (включая арифметику подменённых часов), smoke `slow-shaders` и правку `setMode` в hp-test.\n\n## Разбор решения\n\n### Корректность `worked()` и предел послабления\n\nФормула верна. Время до начала работы засчитывается, время работы возвращается, старт отсчёта переносится на «сейчас». `Math.max(0, …)` при исчерпанном пределе даёт немедленный отказ, а не отрицательную задержку. `workLeft` заново заполняется только в `begin()`, поэтому повторные вызовы внутри одного ожидания не продлевают его бесконечно. Без активного таймера (скрытая вкладка, после `finish`) вызов ничего не делает. Это правильно: в скрытом состоянии время и так не идёт. Если сразу после `worked` придёт `visibilitychange`, событие обработается обычным образом, от нового `since`.\n\nОснование: `src/plan-3d-recovery-budget.ts:32-40`. Тест `test/plan-3d-recovery.test.mjs:83-120` я проверил вручную: подменённый `clock.now` смещён относительно внутреннего `now` фейковых часов на одну и ту же величину, поэтому моменты 33 000/12 000 и проверка `advance(0)` для исчерпанного предела сходятся.\n\n### Пропуск неполных кадров до готовности\n\nПропуск безопасен. Неполные кадры до `data-hp-plan-3d-ready` не влияют ни на готовность, ни на наложения: `onPaint` в `Plan3dHost` вызывается только для полных кадров или после готовности, а выбор объектов и `paintPulse` до готовности закрыты. Полный кадр гарантирован тем же `changed()`, который снимает `loading`, так что лишнего ожидания не появляется. При изменении размера (`painted = undefined`) неполный кадр тоже пропускается, а полный нарисуется в актуальном размере. Компромисс: загрузка текстур и моделей на GPU и подготовка теней (`shadows.prepare` только при `!furnitureLoading`) теперь целиком выполняются в полном кадре. Он становится длиннее, но по таймеру это безопасно: полный кадр синхронно вызывает `finish()`. Замеры автора показывают общий выигрыш.\n\nОснование: `src/plan-3d-viewport.ts:618-620, 638-647`; `src/plan-3d-host.ts:411-414, 622`; `src/card-plan-3d.ts:528-531`; `src/plan-3d-world.ts:671-683, 1382-1395, 1655-1659`.\n\n### Восстановление и скрытая вкладка\n\nВосстановление не затронуто. Пока `recoveryPending`, неполные кадры отсекаются ещё до новой проверки, поэтому `worked` в восстановлении не вызывается. `displayBudget` и `restoreBudget` рендерера создаются с `workLimit = 0`. Сброс `warmedUp` в `gpuLost` безвреден, но на практике почти ничего не делает: после потери контекста до полного кадра действует `recoveryPending`, а полный кадр ставит `initialComplete`. Оставить сброс как защиту допустимо.\n\nОснование: `src/plan-3d-viewport.ts:533-545, 617`; `src/plan-3d-viewport.ts:499`; тест «an ordinary recovery keeps its four seconds».\n\n### Граница надёжности: работа вне `output.draw` и общая страница\n\nЗасчитывается только `drawMs` собственного `output.draw` этой карточки. Не засчитываются: построение сцены в `Plan3dHost.draw` и `world.update`, декодирование, `prepareStartup` до начала ожидания (это безопасно, ожидание ещё не идёт), а также работа других карточек на общем `Plan3dOutput`. Отрисовки всех карточек документа выполняются одной пачкой в одном rAF (`queue`), поэтому если карточка A собирает шейдеры 21 с, просроченный таймер карточки B получит обратно только её собственный короткий кадр. Это не регрессия: так было и раньше. Но это реальный предел фикса для страницы с несколькими 3D-карточками. Альтернатива: при срабатывании таймера сравнивать фактическое время с ожидаемым и считать задержку признаком занятой страницы. Так покрывается вся синхронная работа, но страдает адресность, а предел и источник задержки становятся менее явными. Текущий адресный вариант для этой задачи приемлем.\n\nОснование: `src/plan-3d-viewport.ts:220-231` (пачка в одном rAF, общий `sharedByDocument`), `:629-646` (засчитывается только своё `drawMs`). Вывод сделан по исходникам, сценарий с двумя карточками не запускался.\n\n### Проверки\n\nSmoke `slow-shaders` проверяет именно этот случай. На первой `linkProgram` он искусственно занимает страницу 13 с (дольше 12 с ожидания), затем выдаёт 4 неполных кадра и проверяет два факта: отказа нет, неполный кадр нарисован ровно один (`__hiddenDraws === 1`). Счётчик увеличивается только для неполных кадров до готовности, потому что сработало короткое замыкание `&&`, так что проверка «один прогревочный кадр» осмысленна. Случай вечно неполного кадра (`first-frame`) остался и по-прежнему ведёт к отказу через 12 с. Правка `setMode(…, { floorTimeoutMs })` обратно совместима (значение по умолчанию `WAIT_MS`) и используется только в `smoke_iso_wall_transparency`, по той же логике, что первое открытие 3D в этом тесте.\n\nОснование: `demo/smoke_plan_3d_startup_failures.mjs` (hunk `slow-shaders`), `demo/helpers/hp-test.mjs:239-253`, прогон S6 https://github.com/Matysh/houseplan-card/actions/runs/51525802314 (passed на `cfd6d3f6`).\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Перенести возврат с уровня карточки на общий рендерер. Сейчас `worked()` возвращает только своё `drawMs`. Вместо этого `Plan3dOutput` после каждой отрисовки (или в конце пачки rAF в `queue`) мог бы передавать затраченное время в `initialBudget.worked` всех подключённых карточек, которые ещё ждут первого полного кадра. Польза: на странице с несколькими 3D-карточками вторая карточка не уйдёт в 2D, пока первая собирает общие шейдеры. Оба предела сохраняются: у каждой карточки свой `workLeft`. Цена — один метод у viewport и цикл в output. Если владелец считает такой сценарий редким, достаточно короткого комментария о пределе у `FIRST_FRAME_WORK_MS` или в `docs/ISOMETRIC.md`.\n\n## Границы анализа\n\nПо правилам S7 я ничего не запускал: ни сборку, ни unit, ни smoke, ни E2E. Как доказательство использован успешный прогон S6 51525802314 на материале `cfd6d3f62c129f9cf292598ca9717f266b307c01`. Замеры времени и 31 пройденная 3D-проверка `houseplan-e2e` взяты из контекста автора, сам я их не воспроизводил. По исходникам изучены `src/plan-3d-recovery-budget.ts`, `src/plan-3d-viewport.ts` (Plan3dOutput и Plan3dViewport), `src/plan-3d-host.ts` (draw, конструктор), `src/plan-3d-world.ts` (флаги загрузки и `changed()`), `src/card-plan-3d.ts` (готовность), тест бюджета, smoke `startup_failures`, `hp-test.setMode`, документация и ledger. Вывод о нескольких карточках на одной странице сделан только по коду, не прогоном. Поведение на реальном слабом телефоне или планшете не проверено ни автором, ни мной.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 39e4700ad1c81b09962070cd7585f0e0162e368b → cfd6d3f62c129f9cf292598ca9717f266b307c01\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1973, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n### Цель и результат\n3D больше не отключается на медленном устройстве в момент, когда первый кадр почти готов, и появляется раньше. Замер в Home Assistant без видеокарты (E2E-квартира, открытие подряд три раза):\n\n| Среда | До | После |\n|---|---|---|\n| два ядра | 9,7 / 7,1 / 6,9 с | 6,4 / 5,5 / 5,0 с |\n| одно ядро | отказ на 32,4 с / 15,8 / 12,3 с | 12,7 / 10,7 / 9,5 с |\n\n### Решение и альтернативы\n- `Plan3dRestoreBudget.worked(ms)`: время синхронного рисования до первого полного кадра возвращается в срок ожидания. Предел возврата — 30 секунд (`FIRST_FRAME_WORK_MS`), само ожидание по-прежнему 12 секунд. Вызов стоит в той же задаче, что и рисование, поэтому просроченный таймер ещё не успел сработать.\n- `Plan3dViewport.warmedUp`: до первого полного кадра рисуется один неполный. Он собирает шейдеры и загружает геометрию. Остальные неполные пропускаются, как это уже делается при восстановлении.\n- Просто увеличить срок отвергнуто: при настоящем отсутствии кадра человек ждал бы дольше.\n\n### Риски и места для внимания\n- Полный кадр после пропущенных неполных приходит от того же события, которое завершает загрузку: `world.loading` становится ложным и вызывает `draw()`. Без него карточка и раньше не считалась готовой.\n- Бюджеты восстановления (4 секунды) возврата не получают: `workLimit` по умолчанию 0.\n- Потеря WebGL сбрасывает `warmedUp`.\n- Время построения сцены вне рисования в возврат не входит.\n\n### Проверки и ограничения\n- `test/plan-3d-recovery.test.mjs`: возврат, его предел, скрытая вкладка, обычное восстановление.\n- `demo/smoke_plan_3d_startup_failures.mjs`: сборка шейдеров 13 секунд, затем четыре неполных кадра. Без исправления тест падает с отказом «first-frame». Случай вечно неполного кадра остался и проходит.\n- Соседние smoke 3D (возврат на вкладку, повторное подключение панели, смена этажа, режимы) прошли локально. `smoke_plan_3d_card` локально не запускался: нужен закреплённый браузер.\n- 3D-проверки `houseplan-e2e` на Home Assistant прошли все: 31.\n- Первый прогон в GitHub остановился на `smoke_iso_wall_transparency`: после выхода из редактора общее ожидание 5 секунд короче подготовки 3D на загруженной машине. На одном ядре возврат в 3D не замедлился: 1,8–2,0 с против 2,1–2,4 с в `dev`. Проверка теперь ждёт 12 секунд, как и при первом открытии 3D в ней же (`setMode(…, { floorTimeoutMs })`).\n- Реальный слабый телефон или планшет не проверялся.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n```\n\n</details>\n",
-        "createdAt": "2026-12-24T06:35:17.429Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1973,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1973",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "### Цель и результат\n3D больше не отключается на медленном устройстве в момент, когда первый кадр почти готов, и появляется раньше. Замер в Home Assistant без видеокарты (E2E-квартира, открытие подряд три раза):\n\n| Среда | До | После |\n|---|---|---|\n| два ядра | 9,7 / 7,1 / 6,9 с | 6,4 / 5,5 / 5,0 с |\n| одно ядро | отказ на 32,4 с / 15,8 / 12,3 с | 12,7 / 10,7 / 9,5 с |\n\n### Решение и альтернативы\n- `Plan3dRestoreBudget.worked(ms)`: время синхронного рисования до первого полного кадра возвращается в срок ожидания. Предел возврата — 30 секунд (`FIRST_FRAME_WORK_MS`), само ожидание по-прежнему 12 секунд. Вызов стоит в той же задаче, что и рисование, поэтому просроченный таймер ещё не успел сработать.\n- `Plan3dViewport.warmedUp`: до первого полного кадра рисуется один неполный. Он собирает шейдеры и загружает геометрию. Остальные неполные пропускаются, как это уже делается при восстановлении.\n- Просто увеличить срок отвергнуто: при настоящем отсутствии кадра человек ждал бы дольше.\n\n### Риски и места для внимания\n- Полный кадр после пропущенных неполных приходит от того же события, которое завершает загрузку: `world.loading` становится ложным и вызывает `draw()`. Без него карточка и раньше не считалась готовой.\n- Бюджеты восстановления (4 секунды) возврата не получают: `workLimit` по умолчанию 0.\n- Потеря WebGL сбрасывает `warmedUp`.\n- Время построения сцены вне рисования в возврат не входит.\n\n### Проверки и ограничения\n- `test/plan-3d-recovery.test.mjs`: возврат, его предел, скрытая вкладка, обычное восстановление.\n- `demo/smoke_plan_3d_startup_failures.mjs`: сборка шейдеров 13 секунд, затем четыре неполных кадра. Без исправления тест падает с отказом «first-frame». Случай вечно неполного кадра остался и проходит.\n- Соседние smoke 3D (возврат на вкладку, повторное подключение панели, смена этажа, режимы) прошли локально. `smoke_plan_3d_card` локально не запускался: нужен закреплённый браузер.\n- 3D-проверки `houseplan-e2e` на Home Assistant прошли все: 31.\n- Первый прогон в GitHub остановился на `smoke_iso_wall_transparency`: после выхода из редактора общее ожидание 5 секунд короче подготовки 3D на загруженной машине. На одном ядре возврат в 3D не замедлился: 1,8–2,0 с против 2,1–2,4 с в `dev`. Проверка теперь ждёт 12 секунд, как и при первом открытии 3D в ней же (`setMode(…, { floorTimeoutMs })`).\n- Реальный слабый телефон или планшет не проверялся.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_"
-        },
-        "artifactId": 17744885141,
-        "runId": 51527116385,
-        "runAttempt": 1,
-        "completedAt": "2026-12-24T06:30:23Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51527116385",
-        "runStatus": "in_progress",
-        "publicationPending": true,
-        "expectedBase": "39e4700ad1c81b09962070cd7585f0e0162e368b"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1798094151769,
-      "automationDetail": "Git push failed (exit 1)"
+      "devBuild": {
+        "status": "pending"
+      }
     },
     "1974": {
       "issue": 1974,
@@ -3578,19 +3445,7 @@
     1981,
     1975
   ],
-  "active": {
-    "issue": 1973,
-    "worker": "finish",
-    "token": "1251:finish:439c1c00-f232-4bd4-8ec3-ef9ee0aa89d5:finish:1:admit",
-    "fence": 1251,
-    "materialSha": "cfd6d3f62c129f9cf292598ca9717f266b307c01",
-    "expectedBase": "39e4700ad1c81b09962070cd7585f0e0162e368b",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798093276004,
-    "expiresAt": 1798097739291,
-    "patchId": "1d0d3f68eb6b1c3687bdc3bb6b22d403882355dc",
-    "reviewRequest": "review:1973:2:1d0d3f68eb6b1c3687bdc3bb6b22d403882355dc:39e4700ad1c81b09962070cd7585f0e0162e368b"
-  },
+  "active": null,
   "events": {
     "github:51519528139:1:spec:1975:spec-request": {
       "digest": "514e9080eecb8d5d19a2decef1d32446c7045206de8b6bd3a68e7b5883c74739",
@@ -3631,146 +3486,6 @@
     "github:51521860710:1:completions:report:a50b5efcbf1cfb0becd9f628665c5eac73f3c511da777bc2b7e79d0286d9f2ed": {
       "digest": "06a06f5329159de0b8059e0264098605c9c111ddd8e12205bb144f4c903847b3",
       "issue": 1975
-    },
-    "github:51522828692:1:completions:message:246afd8fe81349a3da9610d6f44228558939fc3cedb9585f67152732f567caa3": {
-      "digest": "f14ae22bdf98fb53fa062d45031f0fde46a8fef7fc24754f2175915f99339a38",
-      "issue": 1973
-    },
-    "github:51522828692:1:completions:message:b78117250061a7de4a15cf7259984b6c5e12b8f5751121e85ce8bfbcf9aa47d6": {
-      "digest": "d3d267457b367c585fb21686e8a28e2be8636724514a13453780c0addaacb7b3",
-      "issue": 1973
-    },
-    "finish:b858e13f-5a4a-44f7-929b-73f1d6d642de:finish:2:synchronized": {
-      "digest": "ec82dbf59785d12c5bb726606263a1d7823564e7922c47b0de78997a8d331317",
-      "issue": 1973
-    },
-    "finish:151a9683-b5ae-44b9-ae61-6511a803f69f": {
-      "digest": "36549d2d897b085c45f4b4c3b2c3625738ff6b4c2f8608dece43d2b984fa9b4e",
-      "issue": 1973
-    },
-    "finish:1aea2abf-c484-4be4-8ad7-e89772ab901c": {
-      "digest": "090f411409c401d9fff582bff64de993090c29d5050938ff51c472b4c607c468",
-      "issue": 1973
-    },
-    "finish:22c10ff7-25a8-4eff-9636-128611e025b8": {
-      "digest": "80713dcfd2bfe35b11ff33fcc55d810ba9c09b1ad6f151b9cd74bf17db9587fc",
-      "issue": 1973
-    },
-    "finish:a9447577-ae1d-4a5d-95bd-a34f607f7775": {
-      "digest": "6a674b98e18bacae772ab48f111d03b624178b778c6512d05210b6365927613a",
-      "issue": 1973
-    },
-    "finish:dd639598-84dc-4e52-b113-63e912a06865": {
-      "digest": "1a5cc552577e075810dbeca65a64dd4e1603e4129ef748c4f47638aa740c1d25",
-      "issue": 1973
-    },
-    "finish:bf840cb6-b5bd-4e5c-8368-a03455aa8c09": {
-      "digest": "632d2c0cee4bf2d1a12c8c9b7ef3b46bde060f07c6a63126cf190402c0fa7c95",
-      "issue": 1973
-    },
-    "finish:56614833-d0b9-42e2-a047-beb04457c26a": {
-      "digest": "4466def9f115af18a0a41a5d4c3ac033b55c4f7db0432f097d25533422170f0c",
-      "issue": 1973
-    },
-    "finish:b858e13f-5a4a-44f7-929b-73f1d6d642de:finish:3:return": {
-      "digest": "38522900dd461d8ffcfa01ab16cde13e705ae66e01ee2803999094401cb048c8",
-      "issue": 1973
-    },
-    "finish:439c1c00-f232-4bd4-8ec3-ef9ee0aa89d5:finish:2:synchronized": {
-      "digest": "dbcd406562069c7729344be3b5dea0ebf6d3e1be8bb4052454b69fa0eb6ca3f5",
-      "issue": 1973
-    },
-    "finish:045daa1a-7aa1-4b97-a57f-14cafe58f92e": {
-      "digest": "497584e6382a4ed9ce6e019c0fffa2315e21ab7d41864406869471009ff38ba5",
-      "issue": 1973
-    },
-    "finish:03bf15d9-60af-4068-953c-dc292599cfd7": {
-      "digest": "d26b90485fc625fcf6306f6273b7a18f8d2d7e31cfef6aef7985c7be71c21d86",
-      "issue": 1973
-    },
-    "finish:86b4d3e7-76ed-4b89-945a-c16e0ad341eb": {
-      "digest": "b9a89d927ce5d13261d9dd912c3fb61bbf830e630ba7c287beefcaec10037450",
-      "issue": 1973
-    },
-    "finish:3113e495-a8c1-4b0d-82fc-c43332b6ca6a": {
-      "digest": "e163959f66a65381f1efdc586f52e2ac63cc19eda33f05fe0c47027cfc70de78",
-      "issue": 1973
-    },
-    "finish:fc5686b5-1a41-4f11-ab5b-6ef156ceda0f": {
-      "digest": "87ee90b7c575adf6b9651e9e2c32fde6a5f820e7497a648e9c793e1970101713",
-      "issue": 1973
-    },
-    "finish:df67332e-e9d3-4108-b55b-0425b47867b4": {
-      "digest": "10c9fca9c281b90c8c936ef1fc43bdf5ce60a1fd0618821bd0f88eba23a6063c",
-      "issue": 1973
-    },
-    "github:51526565523:1:completions:notice:7185ad938f4e83688988dbda2c85c9b9e92559d09378c4374b4a4dfdca33d5e5": {
-      "digest": "4a0b7d5ae4a70b8c25a4688d7058398233d7875c434c679e8f3b8c54e90e178d",
-      "issue": 1973
-    },
-    "github:51526565523:1:completions:message:7185ad938f4e83688988dbda2c85c9b9e92559d09378c4374b4a4dfdca33d5e5": {
-      "digest": "28d69a1bbef9e143a44f07190c247d825885738829e035e568f356dc53108cf0",
-      "issue": 1973
-    },
-    "github:51526565523:1:completions:message:90333f9f1e6c57d804c787233ebcbf82264d37b8b9dafe1d40ab51da9fed3e3b": {
-      "digest": "3ae3b79d63e82b6a688aaac15bb67240fb4d6cf128e07b3da583144883b3aad0",
-      "issue": 1973
-    },
-    "github:51526565523:1:completions:message:1254e77b7e3fe6b60a893c9e876bd508fd777804c211b0e0b5913f039308eccc": {
-      "digest": "1b2534f67a2295b13d3a1f122ab06fd23d47b660d3f22374a06b2670d5a9eaa3",
-      "issue": 1973
-    },
-    "finish:97f2c76b-a2bd-4e1e-9dc6-5de9075a2786": {
-      "digest": "75dbb88a73bf57b51e8f5a7cf626a262312f662bb19e64630c8fdd70c924ab8f",
-      "issue": 1973
-    },
-    "finish:52e7b679-577c-40ce-9a15-168f981b223a": {
-      "digest": "fb6a66592aeffc449ab5ad0dae4c81dd5a1b0180f917021d032684ca1ef73cae",
-      "issue": 1973
-    },
-    "finish:439c1c00-f232-4bd4-8ec3-ef9ee0aa89d5:finish:3:s6-label": {
-      "digest": "540324c5d040ba8a1988bb43e160130dfb61dfef6e199d606569e127df814381",
-      "issue": 1973
-    },
-    "finish:439c1c00-f232-4bd4-8ec3-ef9ee0aa89d5:finish:4:review-requested": {
-      "digest": "1aa8b498a8ef030767b16c7d2d13d9e414f95fcb0c647654b4af5f98cc68dadb",
-      "issue": 1973
-    },
-    "github:51527047511:1:tick:0:review-retry": {
-      "digest": "b16f448970ae7cd60758522052aa8f5a4638afe3576dd863c817bb3c27303d44",
-      "issue": 1973
-    },
-    "github:51527047511:1:completions:message:3ed157c7fa090c66b1e77b19adf6164a71f1fbbfdb00bd6767cc34e81b27abf9": {
-      "digest": "66b07b1609e3a9860e4b0a41aa89de54d43b826dcb4f60511a9e3d5c8cb030c0",
-      "issue": 1973
-    },
-    "github:51527047511:1:completions:message:2c46df9820e8c00824cafba9ce175d7c857dcd74503baf57b693ffffef781037": {
-      "digest": "1fd2e382b22df7eed5dfef47e29b76d86854c7e58cb9fa10d53d7892ecf9a6fd",
-      "issue": 1973
-    },
-    "github:51527047511:1:completions:message:17d54a3d35559ebe3d136325e1030e5e0439e36a30873cd72d3ec2eaa37e04af": {
-      "digest": "70f2d7dc15e8e433cf8c0225cbaa1f23941a5b7efecc8c4feda2de9143306c1f",
-      "issue": 1973
-    },
-    "finish:439c1c00-f232-4bd4-8ec3-ef9ee0aa89d5:finish:8:review-presentation": {
-      "digest": "9911b8f123d16453ce2faf0e7a6690772ee9a98ba7645aa649c273323bc5a7b5",
-      "issue": 1973
-    },
-    "finish:439c1c00-f232-4bd4-8ec3-ef9ee0aa89d5:finish:8:review-complete": {
-      "digest": "f4b78a32f7e7af80666e4bccd471bbd1a30c6d322961d88de3af04345a44992e",
-      "issue": 1973
-    },
-    "finish:439c1c00-f232-4bd4-8ec3-ef9ee0aa89d5:finish:9:automation-pending": {
-      "digest": "ab281ad2336519f4bf380ac993acacd8873ace07cf2bfe0f56e11df4ec490c54",
-      "issue": 1973
-    },
-    "github:51527914392:1:tick:0:automation-pending": {
-      "digest": "85691d03826271515021878b58dc577cfd28220c8cb5ccc2af28c3567e6bce44",
-      "issue": 1973
-    },
-    "finish:439c1c00-f232-4bd4-8ec3-ef9ee0aa89d5:finish:10:automation-pending": {
-      "digest": "a3c4982b4b9a0e901405b8ede4e8e8b6c876173ff20b9420b77e9cb9b1c4a2f9",
-      "issue": 1973
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -3818,84 +3533,6 @@
         "delivered": true
       }
     },
-    "finish:b858e13f-5a4a-44f7-929b-73f1d6d642de": {
-      "digest": "356bb2c6dae43278090ea29b508c4aa9e8d8a9a23c437ee868f961f3554ddd5a",
-      "issue": 1973,
-      "message": {
-        "kind": "queued",
-        "issue": 1973,
-        "at": 1798091988859,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "1ac5bea6acc329a0fa21524fb389b16b22a2bebf",
-        "delivered": true
-      }
-    },
-    "finish:b858e13f-5a4a-44f7-929b-73f1d6d642de:finish:1:admit": {
-      "digest": "60ca34b24cdacf89eb864d45e704484ed72cc401501e27aa9a1cdfe76a9b0b4f",
-      "issue": 1973,
-      "message": {
-        "kind": "admitted",
-        "issue": 1973,
-        "at": 1798092178045,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "1ac5bea6acc329a0fa21524fb389b16b22a2bebf",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:b858e13f-5a4a-44f7-929b-73f1d6d642de:finish:3:return:return:1973": {
-      "digest": "38522900dd461d8ffcfa01ab16cde13e705ae66e01ee2803999094401cb048c8",
-      "issue": 1973,
-      "message": {
-        "kind": "return",
-        "issue": 1973,
-        "at": 1798092639462,
-        "entry": 1,
-        "notice": {
-          "key": "1:checks-failed",
-          "reason": "checks-failed",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1798092639462,
-          "entry": 1,
-          "eventId": "finish:b858e13f-5a4a-44f7-929b-73f1d6d642de:finish:3:return:return:1973"
-        },
-        "delivered": true
-      }
-    },
-    "finish:439c1c00-f232-4bd4-8ec3-ef9ee0aa89d5": {
-      "digest": "7942e77f5aab75d70bc9cb1ba9086b2b18d9142142573c7c249f39af06b06ca4",
-      "issue": 1973,
-      "message": {
-        "kind": "queued",
-        "issue": 1973,
-        "at": 1798093270263,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "cfd6d3f62c129f9cf292598ca9717f266b307c01",
-        "delivered": true
-      }
-    },
-    "finish:439c1c00-f232-4bd4-8ec3-ef9ee0aa89d5:finish:1:admit": {
-      "digest": "254f6ca8a07c28b2bbf6072bbf20ca8b9f4f5428122002e325ab24bddf6ebfa9",
-      "issue": 1973,
-      "message": {
-        "kind": "admitted",
-        "issue": 1973,
-        "at": 1798093276004,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "cfd6d3f62c129f9cf292598ca9717f266b307c01",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
     "ready:1981:d59f87a4-8e08-4ef3-ad11-344674ee7877": {
       "digest": "b39b32397138ca9202d78cea18e69ce8b6b71640aea282cbb7697bb0b961caa4",
       "issue": 1981,
@@ -3921,37 +3558,6 @@
         "track": "ask",
         "layer": "product",
         "materialSha": "71a70dd2c9353d3f8259d8f19822ed29b6d6cbe5",
-        "delivered": true
-      }
-    },
-    "finish:439c1c00-f232-4bd4-8ec3-ef9ee0aa89d5:finish:3:s6-complete": {
-      "digest": "da42022a474d74d0f23a7b9b8980bdcf90cda67be49b9d69f257a77133e9983e",
-      "issue": 1973,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1973,
-        "at": 1798093782403,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "cfd6d3f62c129f9cf292598ca9717f266b307c01",
-        "phase": "review",
-        "evidence": {
-          "id": "20261224T062249502-0d02e854",
-          "requestId": "s6:1973:8b4aa30386221b37b17d9668de2e8971",
-          "runId": 51525802314,
-          "materialSha": "cfd6d3f62c129f9cf292598ca9717f266b307c01",
-          "status": "passed",
-          "finishedAt": "2026-12-24T06:29:09.314Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51525802314",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "### Цель и результат\n3D больше не отключается на медленном устройстве в момент, когда первый кадр почти готов, и появляется раньше. Замер в Home Assistant без видеокарты (E2E-квартира, открытие подряд три раза):\n\n| Среда | До | После |\n|---|---|---|\n| два ядра | 9,7 / 7,1 / 6,9 с | 6,4 / 5,5 / 5,0 с |\n| одно ядро | отказ на 32,4 с / 15,8 / 12,3 с | 12,7 / 10,7 / 9,5 с |\n\n### Решение и альтернативы\n- `Plan3dRestoreBudget.worked(ms)`: время синхронного рисования до первого полного кадра возвращается в срок ожидания. Предел возврата — 30 секунд (`FIRST_FRAME_WORK_MS`), само ожидание по-прежнему 12 секунд. Вызов стоит в той же задаче, что и рисование, поэтому просроченный таймер ещё не успел сработать.\n- `Plan3dViewport.warmedUp`: до первого полного кадра рисуется один неполный. Он собирает шейдеры и загружает геометрию. Остальные неполные пропускаются, как это уже делается при восстановлении.\n- Просто увеличить срок отвергнуто: при настоящем отсутствии кадра человек ждал бы дольше.\n\n### Риски и места для внимания\n- Полный кадр после пропущенных неполных приходит от того же события, которое завершает загрузку: `world.loading` становится ложным и вызывает `draw()`. Без него карточка и раньше не считалась готовой.\n- Бюджеты восстановления (4 секунды) возврата не получают: `workLimit` по умолчанию 0.\n- Потеря WebGL сбрасывает `warmedUp`.\n- Время построения сцены вне рисования в возврат не входит.\n\n### Проверки и ограничения\n- `test/plan-3d-recovery.test.mjs`: возврат, его предел, скрытая вкладка, обычное восстановление.\n- `demo/smoke_plan_3d_startup_failures.mjs`: сборка шейдеров 13 секунд, затем четыре неполных кадра. Без исправления тест падает с отказом «first-frame». Случай вечно неполного кадра остался и проходит.\n- Соседние smoke 3D (возврат на вкладку, повторное подключение панели, смена этажа, режимы) прошли локально. `smoke_plan_3d_card` локально не запускался: нужен закреплённый браузер.\n- 3D-проверки `houseplan-e2e` на Home Assistant прошли все: 31.\n- Первый прогон в GitHub остановился на `smoke_iso_wall_transparency`: после выхода из редактора общее ожидание 5 секунд короче подготовки 3D на загруженной машине. На одном ядре возврат в 3D не замедлился: 1,8–2,0 с против 2,1–2,4 с в `dev`. Проверка теперь ждёт 12 секунд, как и при первом открытии 3D в ней же (`setMode(…, { floorTimeoutMs })`).\n- Реальный слабый телефон или планшет не проверялся.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
