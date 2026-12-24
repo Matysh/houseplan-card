@@ -734,8 +734,10 @@ export class HouseplanCard extends LitElement {
     // The projection also reads `narrow`, which HA assigns separately from
     // hass. Refresh it with the width change: otherwise the first unrelated
     // hass tick afterwards rewrites the header content key and retires a
-    // compact actions menu opened in between (#1957).
-    if (name === 'narrow' && this.panelHost)
+    // compact actions menu opened in between (#1957). A repeated width value
+    // does not schedule a Lit render; leave any changed HA policy for the
+    // following hass assignment to publish in that case.
+    if (name === 'narrow' && this.panelHost && oldValue !== this.narrow)
       this._panelMenuHassKey = panelMenuKey(this.hass, !!this.narrow, this._t('panel.sidebar_menu'));
     if (name === undefined && !this._modeScenePhaseRequest
         && (this._modeTransitionPreparing || this._modeSceneFinishPending || this._modeTransition?.active))
@@ -1910,6 +1912,7 @@ export class HouseplanCard extends LitElement {
    *  short structural transition first so two controllers never write `_view`
    *  in the same frame. */
   private _prepareCameraCommand(): void {
+    this._instantProjectionFit = null;
     this._editorRuntime?.interaction.cameraChanged();
     this._rotationMotion.cancel();
     ++this._viewDeviceMenuRequest;
@@ -4457,6 +4460,8 @@ export class HouseplanCard extends LitElement {
     return this._mode === 'view' && this._isoEnabled && this._spaceDisplayForRender().showBorders ? 'iso' : 'flat';
   }
 
+  private _instantProjectionFit: { projection: 'flat' | 'iso'; space: string; authority: PlanHost['authorityKey'] } | null = null;
+
   private _viewPlane: ViewPlane = null;
   private _viewPlaneKnown = false;
   private _viewFrame: ProjectionViewFrame | null = null;
@@ -4544,8 +4549,12 @@ export class HouseplanCard extends LitElement {
     this._clearRoomFocus(true);
     // A structural change: a running camera tween stops on its presented frame.
     this._cancelCameraTransition(false);
+    // The requested projection may already be reported as effective while its
+    // floor is being prepared. Never fit the temporary square in its place.
+    const pending = fitted && (!this._ensureFloorPreparation() || (to === 'iso' && !this._renderIsoScene));
+    if (pending) this._instantProjectionFit = { projection: to, space: this._space, authority: this.planHost.authorityKey };
     // Only a camera that was on screen is kept; a cold 2.5D start opens home.
-    const fit = fitted && this._lastValidStageSize ? this._fittedViewport(...this._lastValidStageSize) : null;
+    const fit = fitted && !pending && this._lastValidStageSize ? this._fittedViewport(...this._lastValidStageSize) : null;
     if (fit) {
       const camera = this._physicalCamera(fit, ...this._lastValidStageSize!);
       this._view = camera.viewBox; this._zoom = camera.zoom;
@@ -4558,7 +4567,9 @@ export class HouseplanCard extends LitElement {
       this._view = null;
       this._restoreZoom();
     }
-    this._warmPatch({ vp: this._warmViewportState() });
+    // The prepared frame will publish its own viewport. Do not retain an
+    // intermediate camera against the temporary destination's basis.
+    if (!pending) this._warmPatch({ vp: this._warmViewportState() });
     this.requestUpdate();
   }
 
@@ -4567,6 +4578,8 @@ export class HouseplanCard extends LitElement {
     const enabled = this._isoEnabled;
     if (enabled === this._isoEnabledSeen) return;
     this._isoEnabledSeen = enabled;
+    if (this._instantProjectionFit?.projection !== this._desiredProjection)
+      this._instantProjectionFit = null;
     const from = this._renderProjection;
     if (enabled) {
       void this._ensureIsoSceneRuntime();
@@ -15471,6 +15484,22 @@ export class HouseplanCard extends LitElement {
       * (this._mode === 'view' ? this._effectiveKioskScale.icon : 1);
     let isoScene = iso ? this._renderIsoScene : null;
     this._adoptViewPlane(isoScene?.camera ?? null);
+    const pendingFit = this._instantProjectionFit, stageSize = this._lastValidStageSize;
+    if (pendingFit) {
+      if (pendingFit.space !== space.id || pendingFit.authority !== this.planHost.authorityKey
+          || pendingFit.projection !== this._desiredProjection
+          || projection === 'flat' && pendingFit.projection === 'iso'
+            && !this._isoFirstFrame.pending(this._desiredProjection, !!this._isoSceneRuntime)) {
+        this._instantProjectionFit = null;
+      } else if (pendingFit.projection === projection && stageSize && (!iso || isoScene)) {
+        this._instantProjectionFit = null;
+        const fit = this._fittedViewport(...stageSize);
+        if (fit) {
+          const camera = this._physicalCamera(fit, ...stageSize);
+          this._view = camera.viewBox; this._zoom = camera.zoom;
+        }
+      }
+    }
     let view = this._authoredView(this._viewOr(this._baseVb(projection, isoScene)), projection);
     let isoFrame: ReturnType<typeof import('./plan-3d-runtime').preparePlan3dFrame> | null = null;
     const currentWallLights: PlanLightFieldSource[] = [];

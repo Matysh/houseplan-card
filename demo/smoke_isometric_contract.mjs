@@ -246,7 +246,9 @@ const out = await page.evaluate(async () => {
   const deviceBefore = device ? center(device) : null;
   const fingerprintBeforeLive = card._renderIsoScene?.key;
   const geometryBeforeLive = card._isoGeometryCache.get(fingerprintBeforeLive)?.geometry;
-  const buildsBeforeLive = Number(stage?.getAttribute('data-hp-iso-structural-builds'));
+  // Live camera paint may temporarily omit the settled template diagnostic.
+  // Read its monotonic source so an absent attribute is never counted as zero.
+  const buildsBeforeLive = card._isoStructuralBuildCount;
   const sourceMethod = card._isoSource;
   const sceneMethod = card._isoScene;
   let sourceCalls = 0;
@@ -257,8 +259,8 @@ const out = await page.evaluate(async () => {
   card.requestUpdate();
   await window.__hpTest.settled();
   result.oneStructuralResolvePerFrame = sourceCalls === 1 && sceneCalls === 1
-    && Number(root().querySelector('.stage')?.getAttribute('data-hp-iso-structural-builds'))
-      === buildsBeforeLive;
+    && Number.isFinite(buildsBeforeLive) && buildsBeforeLive > 0
+    && card._isoStructuralBuildCount === buildsBeforeLive;
   card._isoSource = sourceMethod;
   card._isoScene = sceneMethod;
   const deviceAfter = root().querySelector('[data-hp="device"]');
@@ -272,8 +274,7 @@ const out = await page.evaluate(async () => {
   await window.__hpTest.settled();
   await frame();
   const fingerprintAfterHover = card._renderIsoScene?.key;
-  const buildsAfterHover = Number(root().querySelector('.stage')
-    ?.getAttribute('data-hp-iso-structural-builds'));
+  const buildsAfterHover = card._isoStructuralBuildCount;
   result.haAndHoverReuseStructuralScene = !!fingerprintBeforeLive
     && fingerprintAfterHover === fingerprintBeforeLive
     && Number.isFinite(buildsBeforeLive) && buildsAfterHover === buildsBeforeLive
