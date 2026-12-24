@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53071,
+  "revision": 53072,
   "nextTicket": 1244,
   "nextFence": 1244,
   "tasks": {
@@ -183,233 +183,25 @@
     },
     "1865": {
       "issue": 1865,
+      "branch": "fix/1865-compat-audit",
       "track": "show",
       "layer": "product",
-      "branch": "fix/1865-compat-audit",
-      "materialSha": "f606fa675bd038528fab47fce7400941ab38a897",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1243,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798076914699,
-      "reviewEntry": 1,
-      "patchId": "569814bcbe3007fd045e1ab4b2f847cbf04a2ae4",
-      "changedFiles": [
-        "custom_components/houseplan/core/historical/config_migrations.py",
-        "demo/fixtures/large-house.mjs",
-        "demo/shot_backdrop.mjs",
-        "demo/shot_sun.mjs",
-        "demo/shot_sun_short.mjs",
-        "demo/smoke_align_guides.mjs",
-        "demo/smoke_approved_ui.mjs",
-        "demo/smoke_backdrop.mjs",
-        "demo/smoke_decor.mjs",
-        "demo/smoke_decor_layer_order.mjs",
-        "demo/smoke_decor_text.mjs",
-        "demo/smoke_e2e_hooks.mjs",
-        "demo/smoke_glow.mjs",
-        "demo/smoke_glow_fail_dark.mjs",
-        "demo/smoke_glow_geometry_resilience.mjs",
-        "demo/smoke_grid_fade.mjs",
-        "demo/smoke_grid_snap.mjs",
-        "demo/smoke_hidden_flag.mjs",
-        "demo/smoke_hide_layers.mjs",
-        "demo/smoke_legacy_coordinates_readonly.mjs",
-        "demo/smoke_open_passage.mjs",
-        "demo/smoke_properties_panel.mjs",
-        "demo/smoke_room_settings.mjs",
-        "demo/smoke_styling_hooks.mjs",
-        "demo/smoke_zero_walls.mjs",
-        "docs/ARCHITECTURE.md",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/CONFIG-COMPATIBILITY-INVENTORY.md",
-        "docs/CONFIG-COMPATIBILITY.md",
-        "docs/DECOR-EDITOR.md",
-        "docs/DEVICE-PRESENTATION.md",
-        "docs/USER-GUIDE.md",
-        "docs/USER-GUIDE.ru.md",
-        "docs/release-ledger/v2.1.3/1865.json",
-        "process-next/lib/source-dependencies.mjs",
-        "process-next/lib/task-selection.mjs",
-        "scripts/config-compatibility-boundaries.mjs",
-        "scripts/config-compatibility-catalog.mjs",
-        "scripts/config-compatibility-inventory.json",
-        "scripts/config-compatibility-report.mjs",
-        "scripts/config-compatibility-results.mjs",
-        "scripts/config-field-registry.mjs",
-        "scripts/coordinate-unit-exceptions.json",
-        "scripts/retired-form-boundaries.json",
-        "scripts/retired-form-guard.mjs",
-        "scripts/schema-compat-allowlist.mjs",
-        "src/backdrop-frame-gesture.ts",
-        "src/decor-history-restore.ts",
-        "src/editors/decor/geometry.ts",
-        "src/editors/decor/types.ts",
-        "src/editors/properties/patch.ts",
-        "src/editors/properties/transforms.ts",
-        "src/editors/room-save.ts",
-        "src/geometry-history-state.ts",
-        "src/houseplan-card.ts",
-        "src/houseplan-editor-runtime.ts",
-        "src/houseplan-onboarding-runtime.ts",
-        "src/logic.ts",
-        "src/pdf/pdf-scene.ts",
-        "src/plan-optimizer.ts",
-        "src/retired-forms.ts",
-        "src/space-geometry.ts",
-        "src/support-diagnostics.ts",
-        "src/types.ts",
-        "src/vacuum-input.ts",
-        "src/view-config-compatibility.ts",
-        "src/view-source-coordinates.ts",
-        "test/backdrop-frame-gesture.test.mjs",
-        "test/backdrop.test.mjs",
-        "test/config-lifecycle.test.mjs",
-        "test/decor-geometry.test.mjs",
-        "test/decor-history-restore.test.mjs",
-        "test/device-presentation.test.mjs",
-        "test/fixtures/1100-history-characterization.json",
-        "test/fixtures/845-wall-corpus-current-identities.json",
-        "test/fixtures/config-lifecycle/ingress-v1.json",
-        "test/fixtures/config-lifecycle/migration-v1.json",
-        "test/geometry-history-refusal.test.mjs",
-        "test/helpers/geometry-history-harness.mjs",
-        "test/logic.test.mjs",
-        "test/properties-patch.test.mjs",
-        "test/retired-forms.test.mjs",
-        "test/room-save-946.test.mjs",
-        "test/view-config-compatibility.test.mjs",
-        "tests_backend/test_config_migrations.py",
-        "tests_backend/test_ha_config_migrations.py"
-      ],
-      "s6": {
-        "id": "20261224T013426681-d7054aac",
-        "name": "Тесты для задачи #1865 (перед ревью)",
-        "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261224T013426681-d7054aac/report.json",
-        "materialSha": "f606fa675bd038528fab47fce7400941ab38a897",
-        "status": "passed",
-        "finishedAt": "2026-12-24T01:48:32.007Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "e89e8d5ce08374df944930d8ec9984211ef0bc10",
+      "mergedSha": "f606fa675bd038528fab47fce7400941ab38a897",
+      "mergedAt": 1798077583269,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1865:1:569814bcbe3007fd045e1ab4b2f847cbf04a2ae4:e89e8d5ce08374df944930d8ec9984211ef0bc10",
-      "reviewMaterial": {
-        "materialSha": "f606fa675bd038528fab47fce7400941ab38a897",
-        "expectedBase": "e89e8d5ce08374df944930d8ec9984211ef0bc10",
-        "patchId": "569814bcbe3007fd045e1ab4b2f847cbf04a2ae4"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1865:1:569814bcbe3007fd045e1ab4b2f847cbf04a2ae4:e89e8d5ce08374df944930d8ec9984211ef0bc10",
-        "eventId": "github:51485790477:1:tick:0:review-retry",
-        "at": 1798076970962,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1865,
-        "requestId": "review:1865:1:569814bcbe3007fd045e1ab4b2f847cbf04a2ae4:e89e8d5ce08374df944930d8ec9984211ef0bc10",
-        "kind": "code",
-        "base": "e89e8d5ce08374df944930d8ec9984211ef0bc10",
-        "materialSha": "f606fa675bd038528fab47fce7400941ab38a897",
-        "patchId": "569814bcbe3007fd045e1ab4b2f847cbf04a2ae4",
-        "workflowRunId": 51485852935,
-        "workflowRunAttempt": 1,
-        "materialDigest": "ad1cc71626195eb316e5327fbc8cd4f06fc156533a743fc1078c778ead8c3db7",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Работу можно принять. Карточка, редакторы, PDF и диагностика больше не читают девять старых написаний. Вместо них везде читается текущее поле с его значением по умолчанию. Перевод старых форм остался в трёх местах: в серверном декодере v1, в проекции View для плана со старого сервера и в «Оптимизировать». Это решение держится на расширении диапазонов декодера ровно до границ схемы хранения. Я проверил это по `validation.py`: `width` 0.1–30 и `cell_cm` 0.1–1000 дают `width_cm` 0.0024–7200, а `scale` 0.15–20 даёт `size_cm` 0.072–96 000. Значит, у любого значения, которое схема принимает, есть точная текущая форма, и запасной читатель не нужен. Я прошёл по всем входам плана: загрузка Store, обычная запись, импорт, View, статическая карточка, PDF, 3D, кэш. Все они приходят к рабочему коду в текущей форме. Блокеров не нашёл. Есть четыре улучшения: (1) проверка границ ловит не всякий возврат старого чтения, а документация обещает больше; (2) диапазоны декодера скопированы числами, а не взяты из констант схемы; (3) отмена «Оптимизировать» и импорта восстанавливает копию в обход декодера — это гипотеза; (4) в документации нужно назвать границы самой проверки. Отдельно записан дефект PDF, существовавший до задачи: размеры подписей и линий по умолчанию в PDF расходятся с экраном.",
-          "understanding": "Проблема. До #1865 рабочий код в 52 местах сам переводил старые написания: `display: ripple`, `vacuum.trail`, `plan_scale`, Glow через `fill_mode`, `decor.width`, `decor.size/scale`, `segments`. Теперь эти формы переводятся на входе: серверный декодер `core/historical/config_migrations.py` при запуске, записи (`plan_format.canonical_config`) и импорте, а для старого сервера — проекция View. Раньше декодер не трогал очень тонкие и толстые линии и крупные подписи, поэтому рабочие читатели были запасным путём.\n\nПосле. Диапазоны декодера (`_PLAN_SCALE`, `_WIDTH(_CM)`, `_TEXT_SCALE`, `_TEXT_SIZE_CM`) и их копия `RETIRED_RANGES` в `src/retired-forms.ts` совпадают с границами схемы. Разбор старых значений вынесен в `retired-forms.ts`, импортировать его разрешено только трём файлам: `view-config-compatibility.ts`, `view-source-coordinates.ts`, `plan-optimizer.ts`. Из `logic.ts`, `space-geometry.ts`, `decor/geometry.ts`, `houseplan-card.ts`, `pdf-scene.ts`, `vacuum-input.ts`, `room-save.ts` и типов (`DecorBase.width`, `DecorText.size/scale`, `Marker.vacuum.trail`, `'ripple'`, `'glow'`) чтение старых форм убрано. `support-diagnostics.ts` теперь читает `_renderCfg`. Новый скрипт `scripts/retired-form-guard.mjs` с файлом `retired-form-boundaries.json` проверяет, где упоминаются старые формы; он подключён в `config-lifecycle.test.mjs` и `retired-forms.test.mjs`. Таблица итогов генерируется из `config-compatibility-results.mjs`. В руководство на двух языках добавлен раздел об обновлении и возврате на прежнюю версию. Сценарии `demo/` переведены на текущие поля.\n\nКакие пути я разобрал по исходникам:\n- `_renderCfg` и `_curSpaceCfg`: в режиме view это `_viewPlanPair`, то есть проекция;\n- `_markers` и `_maybeRebuildDevices`: в view берут маркеры и настройки из проекции;\n- статическая карточка: `space-card._refreshDevices` использует `_viewPlanPair`, `renderSpaceStatic` вызывает `projectViewPlanPair`;\n- PDF: `_renderPdfDialog` передаёт `_curSpaceCfg`, `canonicalPdfScene` проецирует не-v1;\n- 3D: `_isoSource` берёт `rawSpace` из `_curSpaceCfg`;\n- редакторы: открываются только при подтверждённом текущем формате (#1858); при отказе обновления сервер ставит `coordinate_read_only` (`ha_integration.py:209-217`);\n- старт сервера: `async_resolve_pending_pair` вызывает `decode_pair`, `async_migrate_scale` переводит единицы, обе операции повышают rev;\n- дореволюционный (до v1) путь в `scale_extras._legacy_style` переводит без верхнего ограничения;\n- отмена «Оптимизировать» (`plan_commands.optimize_undo`, `maintenance_pair(canonical_config=False)`).",
-          "analysis": [
-            {
-              "topic": "Полнота перевода: каждое значение, допустимое схемой, имеет текущую форму",
-              "assessment": "Это главное основание для удаления читателей, и оно выполняется. Расширенные диапазоны декодера совпадают со схемой, а произведение крайних значений `width`/`scale` на крайние `cell_cm` даёт ровно границы `width_cm`/`size_cm` в схеме. На сервере (`width / _GRID_PITCH * cell`) и в браузере (`renderLengthToCm(width) * cell`) вычисление идёт в одном порядке операций IEEE, поэтому на крайних значениях результат совпадает. Значения вне схемы декодер не трогает, а схема их отвергает. Удачно, что на границах не стало ни зажима, ни потерь: прежняя «ветка без перевода» просто исчезла.",
-              "evidence": "`validation.py:1852-1853,1887-1890,2345-2355`, `coordinate_units.py:9-10`, `config_migrations.py:27-31,96-112`, `retired-forms.ts:10-14`. Тест `test_the_decoder_accepts_exactly_the_old_values_the_schema_accepts` перебирает low/high × cell 0.1/5/1000 и проверяет `has_historical_fields == False`. Значения за границей должны давать `Invalid` и пустой список шагов. S6: серверный набор, 4314 прошло."
-            },
-            {
-              "topic": "Все входы приходят к рабочему коду в текущей форме",
-              "assessment": "Каждый путь сходится в одну из двух точек: серверный декодер или проекцию View. Остались три места, где рабочий код всё ещё читает сырой `_serverCfg`. Режимы кроме view: на старом сервере они закрыты барьером записи #1858, на текущем сервере Store уже переведён. `_cfgFingerprint`: ключ включает `_cfgEpoch`, а принятие конфигурации с сервера повышает эпоху, поэтому удаление `plan_scale` из отпечатка безопасно. Отмена «Оптимизировать» и импорта — единственный найденный вход, который обходит декодер (см. улучшения).",
-              "evidence": "`houseplan-card.ts:11471-11498` (`_renderCfg`), `8368-8370` (`_markers`), `8074-8076` (настройки списка устройств), `14457-14473` (PDF), `9372-9373` (3D), `space-card.ts:561-571`, `space-render.ts:340-341`, `pdf-scene.ts:857-873`, `ha_integration.py:209-217`, `store.py:692-737`. Браузерная проверка `smoke_legacy_coordinates_readonly.mjs:108-134` сравнивает нарисованные stroke 12.5, font 70, рамку подложки и `icon_ripple` для старого сервера и для текущего."
-            },
-            {
-              "topic": "Упрощение рабочих читателей",
-              "assessment": "Чтение стало прямым: `decorStrokeCm` и `_decorTextSizeCm` читают только физическое поле, `backdropScaleOf` — только оси, `spaceGlowOverrideOf`/`roomGlowOverrideOf` — только булевы флаги. Из редакторов ушли ветки, которые сохраняли `width`/`size`/`scale` при правке (`_decorSaveShape`, `_decorSaveText`, `_dtApply`, `patch.ts`). Это корректно, потому что текущие записи всегда идут в текущей форме. Удаление полей из TypeScript-типов — удачное решение: возврат типизированного чтения `shape.width` или `marker.vacuum.trail` теперь не соберётся. Одно поведение изменилось: подписи с `size_cm` вне диапазона ввода (0.1–2000) при правке текста сохраняют своё значение, а не зажимаются.",
-              "evidence": "Diff `logic.ts`, `space-geometry.ts:60-69`, `editors/decor/geometry.ts:76-84`, `houseplan-card.ts:12240-12256`, `houseplan-editor-runtime.ts:5079-5085,5140`, `editors/decor/types.ts`, `types.ts`. Тест `view-config-compatibility.test.mjs` в конце явно фиксирует, что без проекции старая форма ничего не значит для рабочего кода (`normalizeDeviceDisplay('ripple') === 'badge'`)."
-            },
-            {
-              "topic": "Проверка границ `retired-form-guard`",
-              "assessment": "Механизм полезный: разбор по AST, номер строки в ошибке, ошибка и на лишнее разрешение, и на новый импорт `retired-forms.ts`. Для `ripple`, `plan_scale`, `show_all` и `weather_entity` поиск идёт по токену и покрывает всё. Для `decor-width`, `decor-text-size` и `vacuum-trail` проверка эвристическая. Она смотрит только на получателей с именами `shape|sh|source|moved|patch|visual|label` или `vacuum|input|v` и только в файлах, где упоминается `DecorShape`/`.decor`. Для `glow` ловятся только сравнения с литералом. Значит, `x.width`, `d.size` или `m.vacuum?.trail` через другую переменную проверка пропустит. Отчасти это закрывают удалённые типы, но не доступ через `any`. Отказ от простого поиска слов автор обосновал верно: `width` и `size` — действующие имена. Однако текст в `CONFIG-COMPATIBILITY.md` («A new reader ... all fail») обещает больше, чем проверка умеет. Числа «52 → 0» получены тем же сканером и ограничены его покрытием.",
-              "evidence": "`scripts/retired-form-guard.mjs:15-18,24-31,37-50`; тесты `retired-forms.test.mjs:27-67` проверяют только те формы записи, которые детектор знает."
-            },
-            {
-              "topic": "Отчётность и документация",
-              "assessment": "Таблица по 34 механизмам, отдельный список новых механизмов, числа «до/после» на сопоставимых ревизиях, результаты по входам, а также раздел руководства на русском и английском — всё есть и связано с генератором и тестом согласованности (`auditErrors` ловит противоречие статуса и отсутствие строки). Автор честно отметил, что объём View вырос на 29 мест и перенос не считается удалением. Ограничения (Store 1.47/1.60, #1968) названы.",
-              "evidence": "`docs/CONFIG-COMPATIBILITY-INVENTORY.md` (outcome table), `docs/CONFIG-COMPATIBILITY.md` §Outcome, `docs/USER-GUIDE(.ru).md` §upgrade-and-return, `test/config-lifecycle.test.mjs:79-90`."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Отмена «Оптимизировать» и импорта восстанавливает копию в обход декодера. Это гипотеза, её подтвердит или опровергнет серверный тест. `plan_commands.optimize_undo` вызывает `maintenance_pair(..., canonical_config=False)`, то есть копирует `backup.config` как есть, без `decode_pair` и без `canonical_config`, и возвращает его клиенту в ответе. Резервная копия переживает обновление только если перевод при старте не повысил rev. Так бывает, когда текущий план уже был чистым, например после «Оптимизировать» на 2.2.0-beta с координатами v1. Тогда отмена вернёт в Store и в редакторы старые написания, которые рабочий код больше не читает, и вид в редакторе будет неверным до следующего прохода через ограду. Минимальная правка: прогнать восстановленную пару через `decode_pair` или `canonical_config` перед `commit_pair`. Либо добавить тест, доказывающий, что такая копия не может оставаться действующей после перевода. Это закроет заявление «каждый вход отдаёт текущую форму» без новых механизмов.",
-            "Не копировать диапазоны декодера числами. Сейчас `_PLAN_SCALE`, `_WIDTH`, `_TEXT_SCALE`, `_TEXT_SIZE_CM` записаны литералами, хотя в `validation.py` уже есть `PLAN_SCALE_MIN/MAX`, `DECOR_TEXT_SCALE_MIN/MAX`, `DECOR_TEXT_CM_MAX`, а в `coordinate_units.py` — `CELL_CM_MIN/MAX`. Если брать значения из этих констант (`width_cm` = граница `width` × граница `cell_cm` / шаг сетки), инвариант «декодер = схема» станет следовать из кода, а не из совпадения чисел. Цена — импорт из `core.validation` в `core/historical`; нужно убедиться, что не возникает цикла.",
-            "Описать в `CONFIG-COMPATIBILITY.md` (раздел «Keeping it this way») реальное покрытие проверки: для `decor-width`, `decor-text-size` и `vacuum-trail` она узнаёт чтение только по фиксированным именам переменных, для `glow` — только сравнение с литералом, а остальное держат удалённые TypeScript-типы. Другой вариант — расширить детекторы на любой доступ к `width`/`size`/`scale` внутри функций, параметр которых имеет тип `DecorShape`. Это снимет у будущих сопровождающих ложную уверенность, что возврат через `any` будет пойман."
-          ],
-          "boundaries": "Сборку, тесты, браузерные сценарии и Validate я не запускал. Опираюсь на квитанцию S6 «Тесты для задачи #1865 (перед ревью)» (passed на f606fa67) и на слова исполнителя: сервер — 4314 прошло, 1 пропущен; Node — 8 падений, которые воспроизводятся и на нетронутом dev; 21 браузерный сценарий. Совпадение этих 8 падений с dev я не проверял. По исходникам изучены: diff ключевых модулей (`retired-forms.ts`, `view-config-compatibility.ts`, `view-source-coordinates.ts`, `logic.ts`, `space-geometry.ts`, `decor/geometry.ts`, `houseplan-card.ts`, `houseplan-editor-runtime.ts`, `pdf-scene.ts`, `support-diagnostics.ts`, `plan-optimizer.ts`, `config_migrations.py`), сама проверка границ и её JSON, схема `validation.py`, `coordinate_units.py`, `scale_extras.py`, `plan_format.py`, стартовый путь `store.py` и `ha_integration.py`, `optimize_undo` с `command_state.py`, тесты `retired-forms`, `view-config-compatibility`, `test_config_migrations`, `config-lifecycle`, а также `smoke_legacy_coordinates_readonly.mjs`. Паспорта `845-wall-corpus-current-identities.json` и хеши `1100-history-characterization.json` по существу не перепроверял: принял объяснение автора, которое подтверждает diff харнесса (`plan_scale` → `plan_scale_x/y`). Не проверял: живой Home Assistant, автономный узел вне общего ядра, путь `agent-floor/edit-apply`, публикацию итога в #1859 (это действие процесса, а не код). Гипотезу об `optimize_undo` из улучшений я не подтвердил тестом.",
-          "outsideFindings": [
-            {
-              "title": "PDF: размеры подписи и линии по умолчанию не совпадают с экраном",
-              "problem": "У подписи без `size_cm` на экране базовый размер `renderLengthToCm(DECOR_TEXT_BASE)` = 4,8 см, а в PDF — `Number(shape.size_cm || 20)` = 20 см, то есть в 4 с лишним раза крупнее. Такие подписи есть в старых планах без `size`/`scale`: декодер не добавляет им `size_cm`. У линии без `width_cm` PDF берёт 1 см, а экран и PDF-мебель — `DEFAULT_DECOR_STYLE.widthCm` = 3,6 см. При крупном масштабе печати (например, 1:20 или 1:50) подписи и линии в PDF заметно отличаются от экрана. Похоже, 20 render units базового шрифта перепутаны с сантиметрами.",
-              "evidence": "`src/pdf/pdf-scene.ts:492` (`shape.width_cm || 1`) и `:497` (`shape.size_cm || 20`); для сравнения `src/houseplan-card.ts:12247-12249` (`_decorTextSizeCm`), `src/editors/decor/geometry.ts:29-34` (`widthCm: 3.6`), `src/pdf/pdf-scene.ts:503` (мебель через `decorStrokeCm`). Эти строки #1865 не менял, расхождение было и раньше.",
-              "suggestedFix": "В PDF брать значения по умолчанию из тех же функций, что и экран: для линий `decorStrokeCm(shape)`, для текста `size_cm` либо `renderLengthToCm(DECOR_TEXT_BASE)`. Добавить проверку в тесты PDF-сцены на подпись без `size_cm` и линию без `width_cm`."
-            }
-          ]
-        },
-        "usage": {
-          "input_tokens": 140,
-          "cache_creation_input_tokens": 232619,
-          "cache_read_input_tokens": 9948503,
-          "output_tokens": 36214,
-          "output_tokens_details": {
-            "thinking_tokens": 19839
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 232619,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРаботу можно принять. Карточка, редакторы, PDF и диагностика больше не читают девять старых написаний. Вместо них везде читается текущее поле с его значением по умолчанию. Перевод старых форм остался в трёх местах: в серверном декодере v1, в проекции View для плана со старого сервера и в «Оптимизировать». Это решение держится на расширении диапазонов декодера ровно до границ схемы хранения. Я проверил это по `validation.py`: `width` 0.1–30 и `cell_cm` 0.1–1000 дают `width_cm` 0.0024–7200, а `scale` 0.15–20 даёт `size_cm` 0.072–96 000. Значит, у любого значения, которое схема принимает, есть точная текущая форма, и запасной читатель не нужен. Я прошёл по всем входам плана: загрузка Store, обычная запись, импорт, View, статическая карточка, PDF, 3D, кэш. Все они приходят к рабочему коду в текущей форме. Блокеров не нашёл. Есть четыре улучшения: (1) проверка границ ловит не всякий возврат старого чтения, а документация обещает больше; (2) диапазоны декодера скопированы числами, а не взяты из констант схемы; (3) отмена «Оптимизировать» и импорта восстанавливает копию в обход декодера — это гипотеза; (4) в документации нужно назвать границы самой проверки. Отдельно записан дефект PDF, существовавший до задачи: размеры подписей и линий по умолчанию в PDF расходятся с экраном.\n\n## Понимание решения\n\nПроблема. До #1865 рабочий код в 52 местах сам переводил старые написания: `display: ripple`, `vacuum.trail`, `plan_scale`, Glow через `fill_mode`, `decor.width`, `decor.size/scale`, `segments`. Теперь эти формы переводятся на входе: серверный декодер `core/historical/config_migrations.py` при запуске, записи (`plan_format.canonical_config`) и импорте, а для старого сервера — проекция View. Раньше декодер не трогал очень тонкие и толстые линии и крупные подписи, поэтому рабочие читатели были запасным путём.\n\nПосле. Диапазоны декодера (`_PLAN_SCALE`, `_WIDTH(_CM)`, `_TEXT_SCALE`, `_TEXT_SIZE_CM`) и их копия `RETIRED_RANGES` в `src/retired-forms.ts` совпадают с границами схемы. Разбор старых значений вынесен в `retired-forms.ts`, импортировать его разрешено только трём файлам: `view-config-compatibility.ts`, `view-source-coordinates.ts`, `plan-optimizer.ts`. Из `logic.ts`, `space-geometry.ts`, `decor/geometry.ts`, `houseplan-card.ts`, `pdf-scene.ts`, `vacuum-input.ts`, `room-save.ts` и типов (`DecorBase.width`, `DecorText.size/scale`, `Marker.vacuum.trail`, `'ripple'`, `'glow'`) чтение старых форм убрано. `support-diagnostics.ts` теперь читает `_renderCfg`. Новый скрипт `scripts/retired-form-guard.mjs` с файлом `retired-form-boundaries.json` проверяет, где упоминаются старые формы; он подключён в `config-lifecycle.test.mjs` и `retired-forms.test.mjs`. Таблица итогов генерируется из `config-compatibility-results.mjs`. В руководство на двух языках добавлен раздел об обновлении и возврате на прежнюю версию. Сценарии `demo/` переведены на текущие поля.\n\nКакие пути я разобрал по исходникам:\n- `_renderCfg` и `_curSpaceCfg`: в режиме view это `_viewPlanPair`, то есть проекция;\n- `_markers` и `_maybeRebuildDevices`: в view берут маркеры и настройки из проекции;\n- статическая карточка: `space-card._refreshDevices` использует `_viewPlanPair`, `renderSpaceStatic` вызывает `projectViewPlanPair`;\n- PDF: `_renderPdfDialog` передаёт `_curSpaceCfg`, `canonicalPdfScene` проецирует не-v1;\n- 3D: `_isoSource` берёт `rawSpace` из `_curSpaceCfg`;\n- редакторы: открываются только при подтверждённом текущем формате (#1858); при отказе обновления сервер ставит `coordinate_read_only` (`ha_integration.py:209-217`);\n- старт сервера: `async_resolve_pending_pair` вызывает `decode_pair`, `async_migrate_scale` переводит единицы, обе операции повышают rev;\n- дореволюционный (до v1) путь в `scale_extras._legacy_style` переводит без верхнего ограничения;\n- отмена «Оптимизировать» (`plan_commands.optimize_undo`, `maintenance_pair(canonical_config=False)`).\n\n## Разбор решения\n\n### Полнота перевода: каждое значение, допустимое схемой, имеет текущую форму\n\nЭто главное основание для удаления читателей, и оно выполняется. Расширенные диапазоны декодера совпадают со схемой, а произведение крайних значений `width`/`scale` на крайние `cell_cm` даёт ровно границы `width_cm`/`size_cm` в схеме. На сервере (`width / _GRID_PITCH * cell`) и в браузере (`renderLengthToCm(width) * cell`) вычисление идёт в одном порядке операций IEEE, поэтому на крайних значениях результат совпадает. Значения вне схемы декодер не трогает, а схема их отвергает. Удачно, что на границах не стало ни зажима, ни потерь: прежняя «ветка без перевода» просто исчезла.\n\nОснование: `validation.py:1852-1853,1887-1890,2345-2355`, `coordinate_units.py:9-10`, `config_migrations.py:27-31,96-112`, `retired-forms.ts:10-14`. Тест `test_the_decoder_accepts_exactly_the_old_values_the_schema_accepts` перебирает low/high × cell 0.1/5/1000 и проверяет `has_historical_fields == False`. Значения за границей должны давать `Invalid` и пустой список шагов. S6: серверный набор, 4314 прошло.\n\n### Все входы приходят к рабочему коду в текущей форме\n\nКаждый путь сходится в одну из двух точек: серверный декодер или проекцию View. Остались три места, где рабочий код всё ещё читает сырой `_serverCfg`. Режимы кроме view: на старом сервере они закрыты барьером записи #1858, на текущем сервере Store уже переведён. `_cfgFingerprint`: ключ включает `_cfgEpoch`, а принятие конфигурации с сервера повышает эпоху, поэтому удаление `plan_scale` из отпечатка безопасно. Отмена «Оптимизировать» и импорта — единственный найденный вход, который обходит декодер (см. улучшения).\n\nОснование: `houseplan-card.ts:11471-11498` (`_renderCfg`), `8368-8370` (`_markers`), `8074-8076` (настройки списка устройств), `14457-14473` (PDF), `9372-9373` (3D), `space-card.ts:561-571`, `space-render.ts:340-341`, `pdf-scene.ts:857-873`, `ha_integration.py:209-217`, `store.py:692-737`. Браузерная проверка `smoke_legacy_coordinates_readonly.mjs:108-134` сравнивает нарисованные stroke 12.5, font 70, рамку подложки и `icon_ripple` для старого сервера и для текущего.\n\n### Упрощение рабочих читателей\n\nЧтение стало прямым: `decorStrokeCm` и `_decorTextSizeCm` читают только физическое поле, `backdropScaleOf` — только оси, `spaceGlowOverrideOf`/`roomGlowOverrideOf` — только булевы флаги. Из редакторов ушли ветки, которые сохраняли `width`/`size`/`scale` при правке (`_decorSaveShape`, `_decorSaveText`, `_dtApply`, `patch.ts`). Это корректно, потому что текущие записи всегда идут в текущей форме. Удаление полей из TypeScript-типов — удачное решение: возврат типизированного чтения `shape.width` или `marker.vacuum.trail` теперь не соберётся. Одно поведение изменилось: подписи с `size_cm` вне диапазона ввода (0.1–2000) при правке текста сохраняют своё значение, а не зажимаются.\n\nОснование: Diff `logic.ts`, `space-geometry.ts:60-69`, `editors/decor/geometry.ts:76-84`, `houseplan-card.ts:12240-12256`, `houseplan-editor-runtime.ts:5079-5085,5140`, `editors/decor/types.ts`, `types.ts`. Тест `view-config-compatibility.test.mjs` в конце явно фиксирует, что без проекции старая форма ничего не значит для рабочего кода (`normalizeDeviceDisplay('ripple') === 'badge'`).\n\n### Проверка границ `retired-form-guard`\n\nМеханизм полезный: разбор по AST, номер строки в ошибке, ошибка и на лишнее разрешение, и на новый импорт `retired-forms.ts`. Для `ripple`, `plan_scale`, `show_all` и `weather_entity` поиск идёт по токену и покрывает всё. Для `decor-width`, `decor-text-size` и `vacuum-trail` проверка эвристическая. Она смотрит только на получателей с именами `shape|sh|source|moved|patch|visual|label` или `vacuum|input|v` и только в файлах, где упоминается `DecorShape`/`.decor`. Для `glow` ловятся только сравнения с литералом. Значит, `x.width`, `d.size` или `m.vacuum?.trail` через другую переменную проверка пропустит. Отчасти это закрывают удалённые типы, но не доступ через `any`. Отказ от простого поиска слов автор обосновал верно: `width` и `size` — действующие имена. Однако текст в `CONFIG-COMPATIBILITY.md` («A new reader ... all fail») обещает больше, чем проверка умеет. Числа «52 → 0» получены тем же сканером и ограничены его покрытием.\n\nОснование: `scripts/retired-form-guard.mjs:15-18,24-31,37-50`; тесты `retired-forms.test.mjs:27-67` проверяют только те формы записи, которые детектор знает.\n\n### Отчётность и документация\n\nТаблица по 34 механизмам, отдельный список новых механизмов, числа «до/после» на сопоставимых ревизиях, результаты по входам, а также раздел руководства на русском и английском — всё есть и связано с генератором и тестом согласованности (`auditErrors` ловит противоречие статуса и отсутствие строки). Автор честно отметил, что объём View вырос на 29 мест и перенос не считается удалением. Ограничения (Store 1.47/1.60, #1968) названы.\n\nОснование: `docs/CONFIG-COMPATIBILITY-INVENTORY.md` (outcome table), `docs/CONFIG-COMPATIBILITY.md` §Outcome, `docs/USER-GUIDE(.ru).md` §upgrade-and-return, `test/config-lifecycle.test.mjs:79-90`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Отмена «Оптимизировать» и импорта восстанавливает копию в обход декодера. Это гипотеза, её подтвердит или опровергнет серверный тест. `plan_commands.optimize_undo` вызывает `maintenance_pair(..., canonical_config=False)`, то есть копирует `backup.config` как есть, без `decode_pair` и без `canonical_config`, и возвращает его клиенту в ответе. Резервная копия переживает обновление только если перевод при старте не повысил rev. Так бывает, когда текущий план уже был чистым, например после «Оптимизировать» на 2.2.0-beta с координатами v1. Тогда отмена вернёт в Store и в редакторы старые написания, которые рабочий код больше не читает, и вид в редакторе будет неверным до следующего прохода через ограду. Минимальная правка: прогнать восстановленную пару через `decode_pair` или `canonical_config` перед `commit_pair`. Либо добавить тест, доказывающий, что такая копия не может оставаться действующей после перевода. Это закроет заявление «каждый вход отдаёт текущую форму» без новых механизмов.\n- Не копировать диапазоны декодера числами. Сейчас `_PLAN_SCALE`, `_WIDTH`, `_TEXT_SCALE`, `_TEXT_SIZE_CM` записаны литералами, хотя в `validation.py` уже есть `PLAN_SCALE_MIN/MAX`, `DECOR_TEXT_SCALE_MIN/MAX`, `DECOR_TEXT_CM_MAX`, а в `coordinate_units.py` — `CELL_CM_MIN/MAX`. Если брать значения из этих констант (`width_cm` = граница `width` × граница `cell_cm` / шаг сетки), инвариант «декодер = схема» станет следовать из кода, а не из совпадения чисел. Цена — импорт из `core.validation` в `core/historical`; нужно убедиться, что не возникает цикла.\n- Описать в `CONFIG-COMPATIBILITY.md` (раздел «Keeping it this way») реальное покрытие проверки: для `decor-width`, `decor-text-size` и `vacuum-trail` она узнаёт чтение только по фиксированным именам переменных, для `glow` — только сравнение с литералом, а остальное держат удалённые TypeScript-типы. Другой вариант — расширить детекторы на любой доступ к `width`/`size`/`scale` внутри функций, параметр которых имеет тип `DecorShape`. Это снимет у будущих сопровождающих ложную уверенность, что возврат через `any` будет пойман.\n\n## Отдельные дефекты вне задачи\n\n### PDF: размеры подписи и линии по умолчанию не совпадают с экраном\n\nУ подписи без `size_cm` на экране базовый размер `renderLengthToCm(DECOR_TEXT_BASE)` = 4,8 см, а в PDF — `Number(shape.size_cm || 20)` = 20 см, то есть в 4 с лишним раза крупнее. Такие подписи есть в старых планах без `size`/`scale`: декодер не добавляет им `size_cm`. У линии без `width_cm` PDF берёт 1 см, а экран и PDF-мебель — `DEFAULT_DECOR_STYLE.widthCm` = 3,6 см. При крупном масштабе печати (например, 1:20 или 1:50) подписи и линии в PDF заметно отличаются от экрана. Похоже, 20 render units базового шрифта перепутаны с сантиметрами.\n\nОснование: `src/pdf/pdf-scene.ts:492` (`shape.width_cm || 1`) и `:497` (`shape.size_cm || 20`); для сравнения `src/houseplan-card.ts:12247-12249` (`_decorTextSizeCm`), `src/editors/decor/geometry.ts:29-34` (`widthCm: 3.6`), `src/pdf/pdf-scene.ts:503` (мебель через `decorStrokeCm`). Эти строки #1865 не менял, расхождение было и раньше.\n\nНаправление исправления: В PDF брать значения по умолчанию из тех же функций, что и экран: для линий `decorStrokeCm(shape)`, для текста `size_cm` либо `renderLengthToCm(DECOR_TEXT_BASE)`. Добавить проверку в тесты PDF-сцены на подпись без `size_cm` и линию без `width_cm`.\n\n## Границы анализа\n\nСборку, тесты, браузерные сценарии и Validate я не запускал. Опираюсь на квитанцию S6 «Тесты для задачи #1865 (перед ревью)» (passed на f606fa67) и на слова исполнителя: сервер — 4314 прошло, 1 пропущен; Node — 8 падений, которые воспроизводятся и на нетронутом dev; 21 браузерный сценарий. Совпадение этих 8 падений с dev я не проверял. По исходникам изучены: diff ключевых модулей (`retired-forms.ts`, `view-config-compatibility.ts`, `view-source-coordinates.ts`, `logic.ts`, `space-geometry.ts`, `decor/geometry.ts`, `houseplan-card.ts`, `houseplan-editor-runtime.ts`, `pdf-scene.ts`, `support-diagnostics.ts`, `plan-optimizer.ts`, `config_migrations.py`), сама проверка границ и её JSON, схема `validation.py`, `coordinate_units.py`, `scale_extras.py`, `plan_format.py`, стартовый путь `store.py` и `ha_integration.py`, `optimize_undo` с `command_state.py`, тесты `retired-forms`, `view-config-compatibility`, `test_config_migrations`, `config-lifecycle`, а также `smoke_legacy_coordinates_readonly.mjs`. Паспорта `845-wall-corpus-current-identities.json` и хеши `1100-history-characterization.json` по существу не перепроверял: принял объяснение автора, которое подтверждает diff харнесса (`plan_scale` → `plan_scale_x/y`). Не проверял: живой Home Assistant, автономный узел вне общего ядра, путь `agent-floor/edit-apply`, публикацию итога в #1859 (это действие процесса, а не код). Гипотезу об `optimize_undo` из улучшений я не подтвердил тестом.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: e89e8d5ce08374df944930d8ec9984211ef0bc10 → f606fa675bd038528fab47fce7400941ab38a897\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1865, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n### Цель и результат\nПоследний этап #1859. Мест чтения старых форм в рабочем коде: 52 → 0. Девять механизмов сняты с рабочего кода (`weather-option` — раньше, в #1015), четыре вынесены в код обновления, 21 оставлен с причиной.\n\n### Решение и альтернативы\n- Семь читателей убраны, потому что каждый вход уже отдаёт текущую форму. Сервер переводит план при запуске, записи и импорте. Просмотр старого сервера работает с `_renderCfg`. Редакторы открываются только при подтверждённом текущем формате координат (#1858). Автономный узел проверяет план тем же общим ядром.\n- Раньше декодер оставлял непереведёнными очень тонкие и толстые линии и крупные подписи. Диапазоны расширены ровно до границ схемы хранения, на сервере и в View одинаково. Поэтому запасной читатель не нужен.\n- `src/retired-forms.ts` — смысл старых значений для просмотра и «Оптимизировать»; его могут импортировать только три файла.\n- `scripts/retired-form-guard.mjs` разбирает TypeScript по AST, а Python — регулярными выражениями, и сверяет места с `retired-form-boundaries.json`. Лишнее разрешение тоже даёт ошибку. Обычный поиск слов отклонён: `width`, `size` и `glow` — действующие имена.\n- Таблица результатов генерируется из `config-compatibility-results.mjs`. Проверка требует строку для каждого механизма и ловит противоречие между статусом и местами чтения.\n\n### Риски и места для внимания\n- `support-diagnostics.ts` теперь читает `_renderCfg`: диагностика показывает то, что видит человек, а не сырое написание старого сервера.\n- `show_all` оставлен: до составления списка устройств это действующая настройка.\n- Чтение в View выросло на 29 мест. Это плата за показ плана со старого сервера. Сборка за все пять этапов выросла на 5 551 байт (0,07 %), сам #1865 уменьшил её на 1 195.\n- Сценарии `demo/` задавали старые написания прямо в текущем плане; переведены на текущие поля. Старые формы проверяет `smoke_legacy_coordinates_readonly.mjs`: он сравнивает нарисованные размеры с константами.\n- В паспорте `845-wall-corpus-current-identities.json` изменены только записи отредактированных примеров. Идентификаторы стен большого дома прежние.\n- Хеш преобразования в `1100-history-characterization.json` изменился только из-за `plan_scale` → `plan_scale_x/y` в исходных данных: обратная замена даёт прежний хеш.\n\n### Проверки и ограничения\n- Полный серверный набор: 4314 прошло, 1 пропущен.\n- Полный Node-набор: 8 падений, те же 8 воспроизводятся на нетронутом dev. Девятое (паспорт #845) исправлено, файл повторён.\n- Браузер: 21 затронутый сценарий прошёл; проверка со старым сервером — трижды подряд.\n- Файлы 1.47.0 и 1.60.0 есть только как Store. На живом Home Assistant задача не запускалась.\n- Лишние части стен у прямоугольной комнаты рядом с многоугольными при прямом обновлении — отдельная задача #1968.\n\n### Исправления по предыдущему ревью\nПервый раунд.\n```\n\n</details>\n",
-        "createdAt": "2026-12-24T01:58:59.511Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1865,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1865",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "### Цель и результат\nПоследний этап #1859. Мест чтения старых форм в рабочем коде: 52 → 0. Девять механизмов сняты с рабочего кода (`weather-option` — раньше, в #1015), четыре вынесены в код обновления, 21 оставлен с причиной.\n\n### Решение и альтернативы\n- Семь читателей убраны, потому что каждый вход уже отдаёт текущую форму. Сервер переводит план при запуске, записи и импорте. Просмотр старого сервера работает с `_renderCfg`. Редакторы открываются только при подтверждённом текущем формате координат (#1858). Автономный узел проверяет план тем же общим ядром.\n- Раньше декодер оставлял непереведёнными очень тонкие и толстые линии и крупные подписи. Диапазоны расширены ровно до границ схемы хранения, на сервере и в View одинаково. Поэтому запасной читатель не нужен.\n- `src/retired-forms.ts` — смысл старых значений для просмотра и «Оптимизировать»; его могут импортировать только три файла.\n- `scripts/retired-form-guard.mjs` разбирает TypeScript по AST, а Python — регулярными выражениями, и сверяет места с `retired-form-boundaries.json`. Лишнее разрешение тоже даёт ошибку. Обычный поиск слов отклонён: `width`, `size` и `glow` — действующие имена.\n- Таблица результатов генерируется из `config-compatibility-results.mjs`. Проверка требует строку для каждого механизма и ловит противоречие между статусом и местами чтения.\n\n### Риски и места для внимания\n- `support-diagnostics.ts` теперь читает `_renderCfg`: диагностика показывает то, что видит человек, а не сырое написание старого сервера.\n- `show_all` оставлен: до составления списка устройств это действующая настройка.\n- Чтение в View выросло на 29 мест. Это плата за показ плана со старого сервера. Сборка за все пять этапов выросла на 5 551 байт (0,07 %), сам #1865 уменьшил её на 1 195.\n- Сценарии `demo/` задавали старые написания прямо в текущем плане; переведены на текущие поля. Старые формы проверяет `smoke_legacy_coordinates_readonly.mjs`: он сравнивает нарисованные размеры с константами.\n- В паспорте `845-wall-corpus-current-identities.json` изменены только записи отредактированных примеров. Идентификаторы стен большого дома прежние.\n- Хеш преобразования в `1100-history-characterization.json` изменился только из-за `plan_scale` → `plan_scale_x/y` в исходных данных: обратная замена даёт прежний хеш.\n\n### Проверки и ограничения\n- Полный серверный набор: 4314 прошло, 1 пропущен.\n- Полный Node-набор: 8 падений, те же 8 воспроизводятся на нетронутом dev. Девятое (паспорт #845) исправлено, файл повторён.\n- Браузер: 21 затронутый сценарий прошёл; проверка со старым сервером — трижды подряд.\n- Файлы 1.47.0 и 1.60.0 есть только как Store. На живом Home Assistant задача не запускалась.\n- Лишние части стен у прямоугольной комнаты рядом с многоугольными при прямом обновлении — отдельная задача #1968.\n\n### Исправления по предыдущему ревью\nПервый раунд."
-        },
-        "artifactId": 17727476998,
-        "runId": 51485852935,
-        "runAttempt": 1,
-        "completedAt": "2026-12-24T01:59:03Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51485852935",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "e89e8d5ce08374df944930d8ec9984211ef0bc10"
+      "devBuild": {
+        "status": "pending"
       }
     },
     "1901": {
@@ -3622,64 +3414,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1865,
-    "worker": "finish",
-    "token": "1243:finish:be2e853e-a780-4f49-8a2a-0b0598112109:finish:1:admit",
-    "fence": 1243,
-    "materialSha": "f606fa675bd038528fab47fce7400941ab38a897",
-    "expectedBase": "e89e8d5ce08374df944930d8ec9984211ef0bc10",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798076918624,
-    "expiresAt": 1798081180830,
-    "patchId": "569814bcbe3007fd045e1ab4b2f847cbf04a2ae4",
-    "reviewRequest": "review:1865:1:569814bcbe3007fd045e1ab4b2f847cbf04a2ae4:e89e8d5ce08374df944930d8ec9984211ef0bc10"
-  },
+  "active": null,
   "events": {
-    "finish:be2e853e-a780-4f49-8a2a-0b0598112109:finish:2:synchronized": {
-      "digest": "6b0050f83c0766cae8a27b8b080617535490b312f0e60cfac4a452594bca380b",
-      "issue": 1865
-    },
-    "finish:be2e853e-a780-4f49-8a2a-0b0598112109:finish:3:s6-label": {
-      "digest": "52fdc97987724529af016c6957a9bec629306096d5c69d1e4d2b6e30bdbc2ac7",
-      "issue": 1865
-    },
-    "finish:f10af6b5-3a12-4a38-9cc9-65cb9b88edfc": {
-      "digest": "a8c862326e05cc5cb5d3e21a3ff2c44fd7dca822a308a47dae7a23451e281221",
-      "issue": 1865
-    },
-    "finish:be2e853e-a780-4f49-8a2a-0b0598112109:finish:4:review-requested": {
-      "digest": "d92a0898540d3086ec6becf120b32897c9c56bf12d26b79f04f8db4a5a5e0b5d",
-      "issue": 1865
-    },
-    "github:51485790477:1:tick:0:review-retry": {
-      "digest": "a1aa1d0505a1f6499484ab24e6bd40f79f987f1e775b1a378c427ab767dcedad",
-      "issue": 1865
-    },
-    "github:51485790477:1:completions:message:b42123a70048720deb3a55f2d2d1ee06facef83c876b0177f815096ff75a070d": {
-      "digest": "fc06f9af8e430e3bcfb45b0b61cf80ecc1641fdd1f1842bc089c6107846aceba",
-      "issue": 1865
-    },
-    "github:51485790477:1:completions:message:dd6312dbffcc518e020f8f2aa3d98d6a72690610f639e23e60c7f0ecfae3f282": {
-      "digest": "c55446dbc70e1a0402bc64fb35d16d5c511c3f06eeb17e511d43d1a2c46fc9fb",
-      "issue": 1865
-    },
-    "github:51485790477:1:completions:message:fa07e531e1b04deae3455744dde8604be135c5ec4566233abed3eaddbaa71bc0": {
-      "digest": "ec029ece650b4abcd938d432de2199296965750439130fa76f686fbd5451dadc",
-      "issue": 1865
-    },
-    "github:51485790477:1:completions:message:824cdb564a8dcbe541cacae2407a6359e5e1f79af4b6b3fe1d0ef8616f14b1a9": {
-      "digest": "63a5d40322d9d0e5f1e8a1ff24fe1033f8b9906c65694eb0a97e472f0fd8cd2e",
-      "issue": 1865
-    },
-    "github:51487270992:1:tick:0:review-presentation": {
-      "digest": "f8ca34abfe171e543d3e89165d2754923a457c1f5fed65a2bbc7fa0ee8715022",
-      "issue": 1865
-    },
-    "github:51487270992:1:tick:0:review-complete": {
-      "digest": "ddd18d8cdcee52d0d7502c452fcf1f299a60c9c711605a0254346e252377c2d5",
-      "issue": 1865
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3706,66 +3442,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:be2e853e-a780-4f49-8a2a-0b0598112109": {
-      "digest": "49c8b7ddd458372824460e6ad807479ce27c66e4658509497f672ccc14409d7e",
-      "issue": 1865,
-      "message": {
-        "kind": "queued",
-        "issue": 1865,
-        "at": 1798076914699,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "f606fa675bd038528fab47fce7400941ab38a897",
-        "delivered": true
-      }
-    },
-    "finish:be2e853e-a780-4f49-8a2a-0b0598112109:finish:1:admit": {
-      "digest": "868cb81ff7dbd7d7ccc2ed6123e3e302a7ad07bc884ce3f1ae1478ebd80d5034",
-      "issue": 1865,
-      "message": {
-        "kind": "admitted",
-        "issue": 1865,
-        "at": 1798076918624,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "f606fa675bd038528fab47fce7400941ab38a897",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:be2e853e-a780-4f49-8a2a-0b0598112109:finish:3:s6-complete": {
-      "digest": "486a3c79e1d295af7b9273c5258be04ae9a63f242029ec15fe97bc6488e629e7",
-      "issue": 1865,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1865,
-        "at": 1798076934133,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "f606fa675bd038528fab47fce7400941ab38a897",
-        "phase": "review",
-        "evidence": {
-          "id": "20261224T013426681-d7054aac",
-          "name": "Тесты для задачи #1865 (перед ревью)",
-          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261224T013426681-d7054aac/report.json",
-          "materialSha": "f606fa675bd038528fab47fce7400941ab38a897",
-          "status": "passed",
-          "finishedAt": "2026-12-24T01:48:32.007Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "### Цель и результат\nПоследний этап #1859. Мест чтения старых форм в рабочем коде: 52 → 0. Девять механизмов сняты с рабочего кода (`weather-option` — раньше, в #1015), четыре вынесены в код обновления, 21 оставлен с причиной.\n\n### Решение и альтернативы\n- Семь читателей убраны, потому что каждый вход уже отдаёт текущую форму. Сервер переводит план при запуске, записи и импорте. Просмотр старого сервера работает с `_renderCfg`. Редакторы открываются только при подтверждённом текущем формате координат (#1858). Автономный узел проверяет план тем же общим ядром.\n- Раньше декодер оставлял непереведёнными очень тонкие и толстые линии и крупные подписи. Диапазоны расширены ровно до границ схемы хранения, на сервере и в View одинаково. Поэтому запасной читатель не нужен.\n- `src/retired-forms.ts` — смысл старых значений для просмотра и «Оптимизировать»; его могут импортировать только три файла.\n- `scripts/retired-form-guard.mjs` разбирает TypeScript по AST, а Python — регулярными выражениями, и сверяет места с `retired-form-boundaries.json`. Лишнее разрешение тоже даёт ошибку. Обычный поиск слов отклонён: `width`, `size` и `glow` — действующие имена.\n- Таблица результатов генерируется из `config-compatibility-results.mjs`. Проверка требует строку для каждого механизма и ловит противоречие между статусом и местами чтения.\n\n### Риски и места для внимания\n- `support-diagnostics.ts` теперь читает `_renderCfg`: диагностика показывает то, что видит человек, а не сырое написание старого сервера.\n- `show_all` оставлен: до составления списка устройств это действующая настройка.\n- Чтение в View выросло на 29 мест. Это плата за показ плана со старого сервера. Сборка за все пять этапов выросла на 5 551 байт (0,07 %), сам #1865 уменьшил её на 1 195.\n- Сценарии `demo/` задавали старые написания прямо в текущем плане; переведены на текущие поля. Старые формы проверяет `smoke_legacy_coordinates_readonly.mjs`: он сравнивает нарисованные размеры с константами.\n- В паспорте `845-wall-corpus-current-identities.json` изменены только записи отредактированных примеров. Идентификаторы стен большого дома прежние.\n- Хеш преобразования в `1100-history-characterization.json` изменился только из-за `plan_scale` → `plan_scale_x/y` в исходных данных: обратная замена даёт прежний хеш.\n\n### Проверки и ограничения\n- Полный серверный набор: 4314 прошло, 1 пропущен.\n- Полный Node-набор: 8 падений, те же 8 воспроизводятся на нетронутом dev. Девятое (паспорт #845) исправлено, файл повторён.\n- Браузер: 21 затронутый сценарий прошёл; проверка со старым сервером — трижды подряд.\n- Файлы 1.47.0 и 1.60.0 есть только как Store. На живом Home Assistant задача не запускалась.\n- Лишние части стен у прямоугольной комнаты рядом с многоугольными при прямом обновлении — отдельная задача #1968.\n\n### Исправления по предыдущему ревью\nПервый раунд.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
