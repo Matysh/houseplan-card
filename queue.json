@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53297,
+  "revision": 53298,
   "nextTicket": 1257,
   "nextFence": 1257,
   "tasks": {
@@ -2223,7 +2223,7 @@
         "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51545043798",
         "execution": "github"
       },
-      "reviewRound": 1,
+      "reviewRound": 2,
       "notice": {
         "key": "1:review-findings",
         "reason": "review-findings",
@@ -2239,6 +2239,12 @@
           "runAttempt": 1
         },
         "transitionConfirmed": true
+      },
+      "reviewRequest": "review:1971:2:60aae0e7caf8b58a9d78e1a8a8a879101a1a23fd:bfc9fa9abc1d982f258b2e3c42aae84043de824e",
+      "reviewMaterial": {
+        "materialSha": "6ac6dedf39e44007d165c2e9f266612a57501ce2",
+        "expectedBase": "bfc9fa9abc1d982f258b2e3c42aae84043de824e",
+        "patchId": "60aae0e7caf8b58a9d78e1a8a8a879101a1a23fd"
       }
     },
     "1972": {
@@ -3430,6 +3436,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "code:1971:review:1971:2:60aae0e7caf8b58a9d78e1a8a8a879101a1a23fd:bfc9fa9abc1d982f258b2e3c42aae84043de824e": {
+      "issue": 1971,
+      "kind": "code",
+      "requestId": "review:1971:2:60aae0e7caf8b58a9d78e1a8a8a879101a1a23fd:bfc9fa9abc1d982f258b2e3c42aae84043de824e",
+      "materialSha": "6ac6dedf39e44007d165c2e9f266612a57501ce2",
+      "expectedBase": "bfc9fa9abc1d982f258b2e3c42aae84043de824e",
+      "patchId": "60aae0e7caf8b58a9d78e1a8a8a879101a1a23fd",
+      "status": "pending",
+      "presentation": {
+        "round": 2,
+        "occurredAt": "2026-12-24T08:30:12.487Z"
+      }
     }
   },
   "waiting": [],
@@ -3443,7 +3462,8 @@
     "phase": "review",
     "admittedAt": 1798100985678,
     "expiresAt": 1798104601625,
-    "patchId": "60aae0e7caf8b58a9d78e1a8a8a879101a1a23fd"
+    "patchId": "60aae0e7caf8b58a9d78e1a8a8a879101a1a23fd",
+    "reviewRequest": "review:1971:2:60aae0e7caf8b58a9d78e1a8a8a879101a1a23fd:bfc9fa9abc1d982f258b2e3c42aae84043de824e"
   },
   "events": {
     "finish:142b466f-9f9f-4e7e-b5e4-5e801270d688:finish:2:synchronized": {
@@ -3496,6 +3516,10 @@
     },
     "finish:4db383dc-9a16-4d0a-b44b-56862c13b7e2:finish:3:s6-label": {
       "digest": "b2a458524b0eb13d4777b1adca8eb34e7237f3a6e96ec15ce5aaa404dc25bfd9",
+      "issue": 1971
+    },
+    "finish:4db383dc-9a16-4d0a-b44b-56862c13b7e2:finish:4:review-requested": {
+      "digest": "1eee2d5f0a21ec02001032cfc716d28ba2680371c93fc9a97c0040b884e95676",
       "issue": 1971
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
