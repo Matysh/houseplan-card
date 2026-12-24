@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53370,
-  "nextTicket": 1263,
+  "revision": 53371,
+  "nextTicket": 1264,
   "nextFence": 1262,
   "tasks": {
     "1210": {
@@ -2368,6 +2368,20 @@
         "status": "not-required"
       }
     },
+    "1983": {
+      "issue": 1983,
+      "track": "show",
+      "layer": "infra",
+      "branch": "claude/1983",
+      "materialSha": "e688611ddf8e9701b555df099c2e9a7166c9b603",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1263,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798106780895,
+      "reviewEntry": 1
+    },
     "1985": {
       "issue": 1985,
       "branch": "claude/1985",
@@ -3458,7 +3472,8 @@
     }
   },
   "waiting": [
-    1988
+    1988,
+    1983
   ],
   "active": {
     "issue": 1987,
@@ -3639,6 +3654,19 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:bf6ac17e-fd3a-411c-9760-df343cbbf892": {
+      "digest": "2fdbf42370613e3626efd688da0053539aba1b7cdb340918b2445be65be8e552",
+      "issue": 1983,
+      "message": {
+        "kind": "queued",
+        "issue": 1983,
+        "at": 1798106780895,
+        "entry": 1,
+        "track": "show",
+        "layer": "infra",
+        "materialSha": "e688611ddf8e9701b555df099c2e9a7166c9b603"
       }
     }
   },
