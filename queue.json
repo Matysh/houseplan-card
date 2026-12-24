@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53410,
-  "nextTicket": 1264,
+  "revision": 53411,
+  "nextTicket": 1265,
   "nextFence": 1264,
   "tasks": {
     "1210": {
@@ -2297,14 +2297,14 @@
       "track": "show",
       "layer": "infra",
       "branch": "claude/1983",
-      "materialSha": "ab1b652ed49fcb36cc0ba415eb6a3b9c25d1e2c3",
+      "materialSha": "73fd5909e5f82445ec6a6e91cda76d5ea6218d75",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1263,
-      "queued": false,
+      "ticket": 1264,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1798106780895,
-      "reviewEntry": 1,
+      "readyAt": 1798108261009,
+      "reviewEntry": 2,
       "patchId": "b22507fbd0018d4363e51bfd27b0fc54d0d5eb5e",
       "changedFiles": [
         "PROCESS.md",
@@ -2329,13 +2329,6 @@
         "execution": "github"
       },
       "reviewRound": 1,
-      "reviewRequest": "review:1983:1:b22507fbd0018d4363e51bfd27b0fc54d0d5eb5e:7c5b16e3f9bc247806b668e35a5df3c22a50eda9",
-      "reviewMaterial": {
-        "materialSha": "ab1b652ed49fcb36cc0ba415eb6a3b9c25d1e2c3",
-        "expectedBase": "7c5b16e3f9bc247806b668e35a5df3c22a50eda9",
-        "patchId": "b22507fbd0018d4363e51bfd27b0fc54d0d5eb5e"
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1983:1:b22507fbd0018d4363e51bfd27b0fc54d0d5eb5e:7c5b16e3f9bc247806b668e35a5df3c22a50eda9",
         "at": 1798107994516
@@ -3438,7 +3431,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1983
+  ],
   "active": null,
   "events": {
     "finish:bf6ac17e-fd3a-411c-9760-df343cbbf892:finish:1:synchronized": {
@@ -3576,6 +3571,29 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:ec551497-fce7-49dd-998b-b1aa9a90bf98": {
+      "digest": "1a5a4a1dc5323fbcb585f18cf4c5f16a5cc46d4baf06cfecaa3b9146e336223e",
+      "issue": 1983,
+      "message": {
+        "kind": "queued",
+        "issue": 1983,
+        "at": 1798108261009,
+        "entry": 2,
+        "track": "show",
+        "layer": "infra",
+        "materialSha": "73fd5909e5f82445ec6a6e91cda76d5ea6218d75",
+        "evidence": {
+          "id": "20261224T101920192-1872e126",
+          "requestId": "s6:1983:c3f6b16ff5d2bcf6061d1eae24814981",
+          "runId": 51564140574,
+          "materialSha": "ab1b652ed49fcb36cc0ba415eb6a3b9c25d1e2c3",
+          "status": "passed",
+          "finishedAt": "2026-12-24T10:20:09.366Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51564140574",
+          "execution": "github"
+        }
       }
     }
   },
