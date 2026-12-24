@@ -14,11 +14,13 @@ Each entry's final link opens the milestone page by number with closed issues
 <!-- base: v2.1.3 -->
 ## Houseplan 2.2.0 release
 
-📐 **Make an accurate plan more easily.** Set the scale of a background drawing by entering the known distance between two points. Choose the snapping step separately and change it as you work without changing the plan's dimensions. Existing plans retain their real-world dimensions when you upgrade. [#1842](https://github.com/Matysh/houseplan-card/issues/1842), [#1844](https://github.com/Matysh/houseplan-card/issues/1844), [#1845](https://github.com/Matysh/houseplan-card/issues/1845)
+- **See inside your rooms.** Turn on foreground wall lowering in the 3D settings. When the camera stops, walls lower to reveal the room. Choose exterior walls only, or include interior walls that block the view.
+- **Make stairs match your home.** Shorten the floor opening above a straight descending staircase without changing the length or slope of the flight. The lower steps continue beneath the floor.
+- **Run LED strips along railings or sloped ceilings.** Set a different height at each point. The strip, its light, and its shadows follow the slope in 3D.
+- **59 new catalog models.** Find track lights, a modular sofa, kitchen appliances, bathroom vanities, and robot vacuums with docking stations. See them in color on the flat plan and in full 3D.
+- **Edit your plan more easily.** Preview furniture changes before saving, pick the right object when several overlap, and access common actions as soon as you select something on your phone.
 
-🛠️ **Updated editors and Properties.** Pick the object you want from a list when shapes overlap. Edit dimensions and other properties in the sidebar on a wide screen or in a compact panel on a phone. [#1893](https://github.com/Matysh/houseplan-card/issues/1893), [#1924](https://github.com/Matysh/houseplan-card/issues/1924)
-
-🛋️ **More objects for your 3D plan.** The catalog adds 59 models with color previews on the plan. Set the height of each point along an LED strip so the light follows the strip's shape in 3D, even on a slope. [#1918](https://github.com/Matysh/houseplan-card/issues/1918), [#1838](https://github.com/Matysh/houseplan-card/issues/1838)
+We also reworked how plans handle geometry to reduce mismatches in dimensions and snapping when editing, viewing, or importing. **Existing plans keep their real-world dimensions.** If you’re starting from a drawing, enter one known distance to set its scale, then adjust the snapping step independently.
 
 [Full list of changes](https://github.com/Matysh/houseplan-card/milestone/24?closed=1)
 
