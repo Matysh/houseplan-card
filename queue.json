@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53379,
+  "revision": 53380,
   "nextTicket": 1264,
   "nextFence": 1263,
   "tasks": {
@@ -2456,14 +2456,25 @@
       "track": "show",
       "layer": "infra",
       "branch": "claude/1988",
-      "materialSha": "e0472c66b71af0f16f0d97e46d8e570666520a2c",
+      "materialSha": "7c5b16e3f9bc247806b668e35a5df3c22a50eda9",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1262,
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1798106385131,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "784cc92ecdb21c6d1d0966a32b4cbb2f94ab9f07",
+      "changedFiles": [
+        "README.md",
+        "README.ru.md",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/USER-GUIDE.md",
+        "docs/USER-GUIDE.ru.md",
+        "docs/release-ledger/v2.2.0/1988.json",
+        "hacs.json"
+      ]
     },
     "1990": {
       "issue": 1990,
@@ -3451,15 +3462,20 @@
     "worker": "github-coordinator",
     "token": "1262:github:51562819386:1:tick:2:admit",
     "fence": 1262,
-    "materialSha": "e0472c66b71af0f16f0d97e46d8e570666520a2c",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "7c5b16e3f9bc247806b668e35a5df3c22a50eda9",
+    "expectedBase": "3b55c3c02f7c31138255b3e48de03531734a7f42",
+    "phase": "testing",
     "admittedAt": 1798107099203,
-    "expiresAt": 1798107399203
+    "expiresAt": 1798107440185,
+    "patchId": "784cc92ecdb21c6d1d0966a32b4cbb2f94ab9f07"
   },
   "events": {
     "github:51562819386:1:completions:message:369804076c5889a4c44b180f26d9d0045565cc21b289a91958ddaa35bf2c7229": {
       "digest": "b19e0875e294c50bd36715393a55fdef7dba74a21494874199d330fea111e3be",
+      "issue": 1988
+    },
+    "finish:142e7813-f0ca-49bc-b8e5-8d0b8863aed4:finish:1:synchronized": {
+      "digest": "075e3c97a02ccbf6c8de1a0b2c599ae744372e02cd97d834ca63098e115b9e19",
       "issue": 1988
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
