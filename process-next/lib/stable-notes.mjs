@@ -18,9 +18,11 @@ const normalized = text => String(text).replace(/\r\n/g, '\n').trim();
 const filled = value => typeof value === 'string' && !!value.trim();
 const ASK = 'Show the owner the full Russian text and wait for an explicit approval; the release command itself is not one';
 
-/** What a user can notice between the previous stable and this commit. */
-export async function noticeableChanges({ git, candidateSha, baseSha, membership }) {
-  membership ??= await buildCandidateMembership({ git, candidateSha, baseSha });
+/** What a user can notice between the previous stable and this commit.
+ * Git alone decides, so approval, preparation and publication count the same
+ * commits. Queue records only add merge commits that no author can review here. */
+export async function noticeableChanges({ git, candidateSha, baseSha }) {
+  const membership = await buildCandidateMembership({ git, candidateSha, baseSha });
   const files = (await git.git(['ls-tree', '-r', '--name-only', candidateSha, 'docs/release-ledger'])).split('\n');
   const changes = [], withoutEntry = [];
   for (const { number, commits } of membership.issues) {
@@ -58,14 +60,15 @@ export function stableNotesStatus({ notes, tag, baseStable, changes }) {
   const { by, at, source } = approval.approved ?? {};
   if (approval.schema !== 1 || approval.tag !== tag || ![by, source].every(filled) || !Number.isFinite(Date.parse(at))
     || !Array.isArray(approval.issues) || approval.issues.some(row => !Number.isSafeInteger(row.issue) || !coverage.has(row.status)
-      || row.status !== 'included' && !filled(row.reason) || !Array.isArray(row.commits)))
+      || row.status !== 'included' && !filled(row.reason) || !Array.isArray(row.commits)
+      || (row.later ?? []).some(item => !filled(item.reason) || !Array.isArray(item.commits))))
     throw Error(`${stableNotesPaths(tag).approval} does not name who approved what, when and where`);
   if (approval.baseStable !== baseStable)
     return { status: 'stale', reason: `Approved against ${approval.baseStable}, the previous stable is ${baseStable}. ${ASK}`, uncovered: changes };
   if (approval.ruSha256 !== digest(notes.ru) || approval.enSha256 !== digest(notes.en))
     return { status: 'stale', reason: `The text differs from the approved revision. ${ASK}`, uncovered: [] };
   // New commits of an already covered task can change what the notes describe.
-  const seen = new Map(approval.issues.map(row => [row.issue, new Set(row.commits)]));
+  const seen = new Map(approval.issues.map(row => [row.issue, new Set([row, ...row.later ?? []].flatMap(item => item.commits))]));
   const uncovered = changes.filter(({ issue, commits }) => commits.some(commit => !seen.get(issue)?.has(commit)));
   if (uncovered.length) return { status: 'check-changes', uncovered,
     reason: `Changes after the approval: ${uncovered.map(row => '#' + row.issue).join(', ')}. If the notes must mention them or became untrue, update the text. ${ASK}. Otherwise record each one as reviewed with a reason` };
@@ -112,9 +115,14 @@ export async function manageStableNotes({ root, git, tag, baseStable, request = 
   } else if (request.reviewed) {
     const before = stableNotesStatus({ notes, tag, baseStable, changes });
     if (!['approved', 'check-changes'].includes(before.status)) assertApproved(before);
-    const later = rows(request.reviewed.map(row => ({ ...row, status: 'no-effect' })), new Set(['no-effect']));
-    const replaced = new Set(later.map(row => row.issue));
-    notes.approval = { ...notes.approval, issues: [...notes.approval.issues.filter(row => !replaced.has(row.issue)), ...later] };
+    // What the owner approved stays as it was; a review only adds to it.
+    const issues = structuredClone(notes.approval.issues);
+    for (const row of rows(request.reviewed.map(item => ({ ...item, status: 'no-effect' })), new Set(['no-effect']))) {
+      const known = issues.find(item => item.issue === row.issue);
+      if (known) (known.later ??= []).push({ reason: row.reason, commits: row.commits });
+      else issues.push(row);
+    }
+    notes.approval = { ...notes.approval, issues };
     assertApproved(stableNotesStatus({ notes, tag, baseStable, changes }));
   }
   const saved = write && !!(request.approved || request.reviewed);

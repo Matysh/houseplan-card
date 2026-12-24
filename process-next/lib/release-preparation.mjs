@@ -4,7 +4,7 @@ import { composeUserStableNotes, userStableSection } from '../../scripts/user-st
 import { buildCandidateMembership, membershipIssueNumbers } from './release-data.mjs';
 import { digest, within } from './storage.mjs';
 import { siteReleasePublication } from './site-release.mjs';
-import { assertApprovedSections, noticeableChanges, requireApprovedStableNotes } from './stable-notes.mjs';
+import { assertApprovedSections, noticeableChanges, requireApprovedStableNotes, stableBaseCommit } from './stable-notes.mjs';
 
 const versionPattern = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const catalogPinPath = 'custom_components/houseplan/furniture_catalog_recommendation.json';
@@ -127,7 +127,10 @@ export async function prepareReleaseData({ git, candidateSha, baseSha = null, ki
     if (kind !== 'beta') {
       // The candidate may have grown after the approval: check it again before publication.
       const { baseStable } = userStableSection(result.userChangelog.ru, { tag, language: 'ru' });
-      const { changes } = await noticeableChanges({ git, candidateSha, membership });
+      // The named base must be the stable this candidate is really counted from.
+      if (await stableBaseCommit(git, baseStable) !== membership.base)
+        throw Error(`The notes of ${tag} are based on ${baseStable}, but the release is counted from another commit`);
+      const { changes } = await noticeableChanges({ git, candidateSha, baseSha: membership.base });
       const notes = await requireApprovedStableNotes({ read, tag, baseStable, changes });
       assertApprovedSections({ notes, userChangelog: result.userChangelog, tag, baseStable });
       result.notesApproval = notes.record;

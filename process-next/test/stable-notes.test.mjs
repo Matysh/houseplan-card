@@ -76,7 +76,10 @@ test('#1983 later work keeps, asks about or retires the approval by what changed
   assert.equal((await f.cli('notes', { reviewed: [{ issue: 4, reason: 'speeds up what the notes already describe' }] }, true)).status, 'approved'); f.commit('reviewed');
   // A second delivery of a described feature can make its description untrue.
   f.task(1, 'major', ' changed'); assert.deepEqual((await f.cli('notes', {})).uncovered.map(row => row.issue), [1]);
-  await f.cli('notes', { reviewed: [{ issue: 1, reason: 'the description stays true' }] }, true);
+  const kept = await f.cli('notes', { reviewed: [{ issue: 1, reason: 'the description stays true' }] }, true);
+  assert.deepEqual(kept.omitted.map(row => row.issue), [4], 'a reviewed change that the text describes is not reported as left out');
+  const record = JSON.parse(f.read('docs/stable-notes/v2.0.1/approval.json')).issues.find(row => row.issue === 1);
+  assert.equal(record.status, 'included'); assert.deepEqual(record.later.map(row => row.reason), ['the description stays true']);
   f.notes(RU.replace('Описание', 'Другое описание')); const edited = await f.cli('notes', {});
   assert.equal(edited.status, 'stale'); assert.match(edited.reason, /differs from the approved revision/);
   await assert.rejects(f.cli('notes', { reviewed: [{ issue: 1, reason: 'no' }] }, true), /stale/, 'a review cannot replace an approval of another text');
@@ -86,7 +89,7 @@ test('#1983 later work keeps, asks about or retires the approval by what changed
 });
 
 test('#1983 one approved revision reaches the changelogs, the tag, GitHub and Telegram', async t => {
-  const f = fixture(t); f.task(1, 'major'); f.notes(); f.commit('draft');
+  const f = fixture(t); f.task(1, 'major'); f.notes(); const draft = f.commit('draft');
   await f.cli('notes', { approved, issues: [{ issue: 1, status: 'included' }] }, true); f.commit('approval');
   const plan = await f.cli('prepare', {}); assert.equal(f.run(['status', '--porcelain']), '', 'a plan writes nothing');
   assert.ok(plan.files.includes('docs/changelog_user_stable_ru.md'));
@@ -102,6 +105,16 @@ test('#1983 one approved revision reaches the changelogs, the tag, GitHub and Te
     chat: '1', token: '1:a', persist: async value => receipts.push(value), fetchImpl: async (_, options) => {
       sent = JSON.parse(options.body); return { ok: true, json: async () => ({ ok: true, result: { message_id: 5 } }) }; } });
   assert.equal(receipts.at(-1).status, 'sent'); assert.match(sent.text, /Новая функция/);
+
+  // Publication also knows queue records: a synchronisation merge without a
+  // trailer is not a change that the author could have approved or reviewed.
+  f.run(['checkout', '-q', '-b', 'sync']); f.write('sync.txt', 'x'); const merged = f.commit('Merge dev into the task branch');
+  const queued = { git: f.git, candidateSha: merged, baseSha: f.baseSha, kind: 'stable', tag: 'v2.0.1' };
+  const enriched = await prepareReleaseData({ ...queued, tasks: [{ issue: 1, status: 'S8-merged', mergedSha: merged }],
+    previousMembership: { issues: [{ number: 1, commits: [merged] }] } });
+  assert.ok(enriched.membership.issues.find(row => row.number === 1).commits.includes(merged)); assert.equal(enriched.body, data.body);
+  await assert.rejects(prepareReleaseData({ ...queued, baseSha: draft }), /counted from another commit/);
+  f.run(['checkout', '-q', 'release/2.0.1']);
 
   // The candidate is checked again before publication.
   const late = f.task(5, 'major'); await assert.rejects(prepareReleaseData({ ...input, candidateSha: late }), /#5/);

@@ -85,7 +85,7 @@ test('release preparation freezes a verified catalog recommendation without cons
   assert.deepEqual(prepareFurnitureCatalogPin({ root }), { files: [], recommended: next.version });
 });
 test('stable notes copy only the author-written current sections and candidate reads ignore later checkout edits', async t => {
-  const f = fixture(t), tag = 'v2.0.0';
+  const f = fixture(t), tag = 'v2.0.0'; f.run(['tag', 'v1.0.0']);
   f.write('package.json', '{"version":"2.0.0"}');
   f.write('docs/CHANGELOG.ru.md', '## v2.0.0 — date\n\n- Техническое изменение.\n');
   f.write('docs/CHANGELOG.md', '## v2.0.0 — date\n\n- Technical change.\n');
