@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2962,
+  "revision": 2963,
   "active": "beta221b1-20261224",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -892590,7 +892590,7 @@
       "status": "results",
       "membership": {
         "schema": 1,
-        "tag": null,
+        "tag": "v2.2.1-beta.1",
         "candidate": "9448c8b6d80c877e3333ff68766cc9a6485d084b",
         "base": "9359180402c092a1bd005aa4af7475fd33b5b6b0",
         "issues": [
@@ -905104,6 +905104,258 @@
         "sourceRef": "Чат с Claude, 2026-12-24 21:27 MSK",
         "decisionText": "«рост же за счет новых языков в основном? Если да - принимаю.» Проверено: файлы nl, es и tr занимают 205 КБ из 227 КБ прироста ZIP.",
         "recordedBy": "Claude Code"
+      },
+      "releaseData": {
+        "membership": {
+          "schema": 1,
+          "tag": "v2.2.1-beta.1",
+          "candidate": "9448c8b6d80c877e3333ff68766cc9a6485d084b",
+          "base": "9359180402c092a1bd005aa4af7475fd33b5b6b0",
+          "issues": [
+            {
+              "number": 1864,
+              "commits": [
+                "8dc7bf557a3fcc572f893378840f3ff0cd273605"
+              ]
+            },
+            {
+              "number": 1865,
+              "commits": [
+                "f606fa675bd038528fab47fce7400941ab38a897"
+              ]
+            },
+            {
+              "number": 1954,
+              "commits": [
+                "658241f51f334e6e6778980cd482406efb512d33"
+              ]
+            },
+            {
+              "number": 1965,
+              "commits": [
+                "137a11d79d8accbadd3719092c83aa9dee41d510"
+              ]
+            },
+            {
+              "number": 1967,
+              "commits": [
+                "e89e8d5ce08374df944930d8ec9984211ef0bc10"
+              ]
+            },
+            {
+              "number": 1969,
+              "commits": [
+                "6b0b091dd6df0f7f205e5b1fa65974b4727c272b"
+              ]
+            },
+            {
+              "number": 1970,
+              "commits": [
+                "078412c4faa10dd024d23d1fe6328518fe927c5e"
+              ]
+            },
+            {
+              "number": 1971,
+              "commits": [
+                "63c5e6b58ed7a054392cd4db4d140f5e4a50a8d3",
+                "6ac6dedf39e44007d165c2e9f266612a57501ce2"
+              ]
+            },
+            {
+              "number": 1972,
+              "commits": [
+                "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b"
+              ]
+            },
+            {
+              "number": 1973,
+              "commits": [
+                "63e61314471e1b70020cf3866feda49a5a151f40",
+                "cfd6d3f62c129f9cf292598ca9717f266b307c01"
+              ]
+            },
+            {
+              "number": 1974,
+              "commits": [
+                "090ca3c726d53152721a41636d39c8219db30804"
+              ]
+            },
+            {
+              "number": 1975,
+              "commits": [
+                "94f115f7f91897d5b962340fca918e9a71932082",
+                "bfc9fa9abc1d982f258b2e3c42aae84043de824e"
+              ]
+            },
+            {
+              "number": 1976,
+              "commits": [
+                "146d70f1b4de54e0d87f9a54068d8cc49536205d",
+                "303382b286dfc784d7cff0b8dc7e42b2b7a8f8d6"
+              ]
+            },
+            {
+              "number": 1977,
+              "commits": [
+                "46799d39b96d1ecf3a1a39b6830fe29538fc3159",
+                "dea079dc937d0939a799ad9cdf091090044e7591"
+              ]
+            },
+            {
+              "number": 1978,
+              "commits": [
+                "39e4700ad1c81b09962070cd7585f0e0162e368b"
+              ]
+            },
+            {
+              "number": 1979,
+              "commits": [
+                "21fb136848f8840e4e1aefb4b8d6deda75c43c77",
+                "7874bbc96071833283ba04a08e74cd5b7fda3ebf",
+                "babed77d13a6facb0f24ea1d9c5d54332a7d6bb0"
+              ]
+            },
+            {
+              "number": 1981,
+              "commits": [
+                "55b3eb4e1605ed9b281a6dac7706128d5daa452b",
+                "ebcdad33d59b16a46a500a2c06c61dd04897490b",
+                "f6c9b33c3721c857956af6b69e45ba0596713659"
+              ]
+            },
+            {
+              "number": 1982,
+              "commits": [
+                "006e520b1c07b546ed7fa7921b8922cc58a64ebe",
+                "0627d365cb11e2be1199e864d13fd2bc1b9908e0",
+                "abb21adc6b78a71327cff6fc4012d0c970c3fa19",
+                "c91576a7b4860125295379f69c9945001450c17b"
+              ]
+            },
+            {
+              "number": 1983,
+              "commits": [
+                "73fd5909e5f82445ec6a6e91cda76d5ea6218d75",
+                "ab1b652ed49fcb36cc0ba415eb6a3b9c25d1e2c3"
+              ]
+            },
+            {
+              "number": 1985,
+              "commits": [
+                "0d9850e4a3e790754cbec74b798eb07fb1705ce4"
+              ]
+            },
+            {
+              "number": 1986,
+              "commits": [
+                "e8323a71b9f1791d51c254e2903421756238117f"
+              ]
+            },
+            {
+              "number": 1987,
+              "commits": [
+                "3b55c3c02f7c31138255b3e48de03531734a7f42"
+              ]
+            },
+            {
+              "number": 1988,
+              "commits": [
+                "7c5b16e3f9bc247806b668e35a5df3c22a50eda9"
+              ]
+            },
+            {
+              "number": 1989,
+              "commits": [
+                "1594bae251f1b51eb9474118f4b09b36d18d0f63",
+                "80457e380d78a703a8f4ee520e6f731013bb00ea"
+              ]
+            },
+            {
+              "number": 1990,
+              "commits": [
+                "a0edc1fc5c6812ade4ab74f3ae60526b8959e46c"
+              ]
+            },
+            {
+              "number": 1991,
+              "commits": [
+                "715aefd4340bc118c9666f841f9298b81bb65092"
+              ]
+            },
+            {
+              "number": 1992,
+              "commits": [
+                "179a5fe58575133e09b77e3e7e868613d84e4587",
+                "a0f5b178c77ceb1f43770e747dd9cebaedf40533"
+              ]
+            },
+            {
+              "number": 1993,
+              "commits": [
+                "74caea0619c306b17252e6ddd28fb62f5cfb084a"
+              ]
+            },
+            {
+              "number": 1994,
+              "commits": [
+                "5ab209e26eb1f37363bdc7f0beb3891556895ee6",
+                "6688987184af0570ccf52a099818d514dcce4dd1"
+              ]
+            },
+            {
+              "number": 1995,
+              "commits": [
+                "8084a8d75d5cc5a7ca71dbce0cc058ad9c49d733"
+              ]
+            },
+            {
+              "number": 1996,
+              "commits": [
+                "db40cbae9d9761115341de8e8d9019faa10dc703"
+              ]
+            }
+          ]
+        },
+        "includedIssues": [
+          1864,
+          1865,
+          1954,
+          1965,
+          1967,
+          1969,
+          1970,
+          1971,
+          1972,
+          1973,
+          1974,
+          1975,
+          1976,
+          1977,
+          1978,
+          1979,
+          1981,
+          1982,
+          1983,
+          1985,
+          1986,
+          1987,
+          1988,
+          1989,
+          1990,
+          1991,
+          1992,
+          1993,
+          1994,
+          1995,
+          1996
+        ],
+        "version": "2.2.1-beta.1",
+        "body": "<!-- release: v2.2.1-beta.1 -->\n\n## Русский\n\nHouse Plan заговорил на нидерландском, испанском и турецком: карточка сама подхватит язык вашего профиля Home Assistant. Ещё в этой бете исправлены мелкие ошибки и недочёты версии 2.2.0.\n\nНужен Home Assistant 2026.6 или новее. Если вы ещё не ставили 2.2.0, сначала обновитесь до неё и откройте план: она переведёт его в новый формат. Планы в формате до 1.84 эта бета уже не открывает.\n\nЭто тестовый выпуск. Перед обновлением сохраните резервную копию плана.\n\n## English\n\nHouse Plan now speaks Dutch, Spanish and Turkish: the card follows the language of your Home Assistant profile. This beta also fixes small bugs and rough edges of 2.2.0.\n\nYou need Home Assistant 2026.6 or newer. If you have not installed 2.2.0 yet, update to it first and open your plan: it moves the plan to the new format. This beta no longer opens plans in the format before 1.84.\n\nThis is a pre-release. Back up your plan before upgrading.\n",
+        "technical": {
+          "ru": "## v2.2.1-beta.1 — 2026-12-24\n\n- Интерфейс переведён на нидерландский, испанский и турецкий. Поиск находит турецкие названия, какую бы из букв I, ı, İ и i вы ни ввели, а настройки каталога мебели на немецком и французском больше не показаны по-английски. [#1989](https://github.com/Matysh/houseplan-card/issues/1989)\n- На медленном устройстве карточка больше не уходит в 2D, пока ещё готовится первый кадр 3D, и показывает его быстрее. [#1973](https://github.com/Matysh/houseplan-card/issues/1973)\n- House Plan открывает и импортирует планы в графовом формате, который появился в v1.84.0. Старый план можно преобразовать в v2.2.0 перед обновлением или восстановлением. [#1975](https://github.com/Matysh/houseplan-card/issues/1975)\n- Отмена «Оптимизировать», импорта и полного восстановления из ZIP возвращает план, в котором настройки уже записаны в текущем виде. [#1971](https://github.com/Matysh/houseplan-card/issues/1971)\n- В «О программе» есть строка с просьбой о звезде на GitHub, на странице stable — ссылка на Telegram-чат, а в названии для Marketplace появилось 3D. [#1982](https://github.com/Matysh/houseplan-card/issues/1982)\n- В PDF линии и подписи фона без собственного размера теперь такие же, как на экране. [#1970](https://github.com/Matysh/houseplan-card/issues/1970)\n- После полного прогона отставшие проверки и фикстуры заводятся одной задачей на прогон, ошибки продукта — по-прежнему отдельно. [#1985](https://github.com/Matysh/houseplan-card/issues/1985)\n- В описании ядра для сторонних хостов перечислены все имена, которые можно импортировать, и показано, как перевести сохранённый проект в сантиметры вне Home Assistant. [#1987](https://github.com/Matysh/houseplan-card/issues/1987)\n- House Plan теперь требует Home Assistant 2026.6 или новее. На более старых остаётся уже установленная версия. [#1988](https://github.com/Matysh/houseplan-card/issues/1988)\n- Владелец одобряет пользовательский анонс stable до начала выпуска, и все каналы получают один и тот же текст. [#1983](https://github.com/Matysh/houseplan-card/issues/1983)\n- Контекстные команды редакторов и блокировка правки до подтверждения формата координат вынесены из двух самых больших файлов в отдельные модули. Поведение не изменилось. [#1986](https://github.com/Matysh/houseplan-card/issues/1986)\n- План с этажами, у которых разный шаг сетки, открывается после обновления, даже если в нём остались позиции удалённого этажа. [#1995](https://github.com/Matysh/houseplan-card/issues/1995)\n- Milestone версии получают все выполненные задачи, а метка `user-affected` отмечает заметное пользователям. Полный список в анонсах ведёт на закрытые задачи с этой меткой. [#1994](https://github.com/Matysh/houseplan-card/issues/1994)\n- Исходный план, сохранённый перед переводом в сантиметры, снова выгружается, если у дверей и окон заданы створки, сторона или механизм. [#1993](https://github.com/Matysh/houseplan-card/issues/1993)\n- Из кода убраны ветки для Home Assistant старше 2026.6. На поддерживаемых версиях поведение прежнее. [#1991](https://github.com/Matysh/houseplan-card/issues/1991)\n\n- Настройки из старых планов переводятся в текущий вид сразу при открытии, включая очень тонкие и толстые линии и крупные подписи. В руководстве появился раздел об обновлении, восстановлении из копии и возврате на прежнюю версию. [#1865](https://github.com/Matysh/houseplan-card/issues/1865)\n- Касание, которое выделяет предмет в редакторе, больше не нажимает быстрое действие, появившееся под пальцем, например «Удалить». [#1965](https://github.com/Matysh/houseplan-card/issues/1965)\n- Если сохранённый план не удалось обновить до текущего формата, причина и порядок действий показаны в «Ремонте» Home Assistant, а исходный план остаётся на месте. Копия новой или повреждённой версии при импорте отклоняется с понятным объяснением. Планы и копии прежних версий по-прежнему открываются напрямую, без промежуточных обновлений. [#1864](https://github.com/Matysh/houseplan-card/issues/1864)\n- E2E-тесты в Home Assistant проверяют House Plan пальцем на телефоне, вертикально и лёжа: просмотр, 3D, шапку, диалоги и частые правки, а нажатия — ещё и в движке iPhone. [#1954](https://github.com/Matysh/houseplan-card/issues/1954)",
+          "en": "## v2.2.1-beta.1 — 2026-12-24\n\n- Add Dutch, Spanish and Turkish. Search now finds Turkish names whichever of I, ı, İ and i you type, and German and French show the furniture catalog settings in their own language. [#1989](https://github.com/Matysh/houseplan-card/issues/1989)\n- Stop a slow device from falling back to 2D while its first 3D frame is still being prepared, and show that frame sooner. [#1973](https://github.com/Matysh/houseplan-card/issues/1973)\n- Saved plans and imports now require the graph format introduced in v1.84.0. Convert pre-graph plans in v2.2.0 before updating or restoring them. [#1975](https://github.com/Matysh/houseplan-card/issues/1975)\n- Undo of Optimize, of an import and of a full ZIP restore returns the plan with its settings already in the current form. [#1971](https://github.com/Matysh/houseplan-card/issues/1971)\n- About House Plan asks for a GitHub star in one line, stable release pages link to the Telegram chat, and the Marketplace name mentions 3D. [#1982](https://github.com/Matysh/houseplan-card/issues/1982)\n- In PDF, background lines and labels without a size of their own are now as large as on the screen. [#1970](https://github.com/Matysh/houseplan-card/issues/1970)\n- After a full test run, outdated checks and fixtures go into one task per run; each product defect keeps a task of its own. [#1985](https://github.com/Matysh/houseplan-card/issues/1985)\n- The core guide for other hosts lists every name a host may import and explains how to convert a stored project to centimetres outside Home Assistant. [#1987](https://github.com/Matysh/houseplan-card/issues/1987)\n- House Plan now requires Home Assistant 2026.6 or newer. Older installations keep the version they have. [#1988](https://github.com/Matysh/houseplan-card/issues/1988)\n- The owner approves the user announcement of a stable before the release starts, and every channel receives that same text. [#1983](https://github.com/Matysh/houseplan-card/issues/1983)\n- Move the editor context commands and the coordinate write lock out of the two largest source files into their own modules, with no change in behavior. [#1986](https://github.com/Matysh/houseplan-card/issues/1986)\n- A plan with floors of different grid sizes opens after the update even if positions of a deleted floor were left in it. [#1995](https://github.com/Matysh/houseplan-card/issues/1995)\n- Every finished task joins the version milestone, and the label `user-affected` marks what users can notice. The full list in announcements links to the closed tasks with that label. [#1994](https://github.com/Matysh/houseplan-card/issues/1994)\n- The original plan kept before the centimetre upgrade can be exported again when doors or windows have leaves, a side or a mechanism. [#1993](https://github.com/Matysh/houseplan-card/issues/1993)\n- Code paths for Home Assistant before 2026.6 are gone. Supported versions behave as before. [#1991](https://github.com/Matysh/houseplan-card/issues/1991)\n\n- Settings from old plans are converted to the current form as soon as the plan opens, including very thin and thick lines and very large labels. The user guide has a new section about updating, restoring from a copy and returning to an earlier version. [#1865](https://github.com/Matysh/houseplan-card/issues/1865)\n- Stop a tap that selects an object in an editor from also pressing the quick action that appears under the finger, such as Delete. [#1965](https://github.com/Matysh/houseplan-card/issues/1965)\n- If a saved plan cannot be upgraded to the current format, Home Assistant Repairs shows the reason and what to do, and the original plan stays in place. Importing a newer or damaged backup is refused with a clear explanation. Plans and backups of earlier versions still open directly, without intermediate updates. [#1864](https://github.com/Matysh/houseplan-card/issues/1864)\n- Check House Plan by touch on a phone, upright and on its side, with Home Assistant E2E tests: View, 3D, the header, dialogs and the common edits, with taps also in the engine of an iPhone. [#1954](https://github.com/Matysh/houseplan-card/issues/1954)"
+        },
+        "userChangelog": null
       }
     }
   },
@@ -913458,7 +913710,8 @@
     "ship-review:result:06b606c2-d641-4b5d-a9de-46abaae44daf": "386e4ac3741eff5a3c6a3fc35382fbcb51950486e10cca5d88672388d54d67ac",
     "beta221b1:runner:51632978986": "b67f5fde04f7f59ae182b6cc059bbe5962ec37400ef0222493e13d0e992c3a56",
     "beta221b1:metrics:51632978986": "6926565a4bb9af8aa5ff58712adf516012aef115980c9c6f04da97f40ccf1d51",
-    "beta221b1:accept-metrics": "6c08ebd72a8f98ac1a409829cde11a4175b5dcbd26d5755ca99a422470e24ca9"
+    "beta221b1:accept-metrics": "6c08ebd72a8f98ac1a409829cde11a4175b5dcbd26d5755ca99a422470e24ca9",
+    "beta221b1:publish:prepared:16044245-cae6-49d6-8251-006f1ce6ace6": "53cabd564dcdbd89a4e515a87e2bee6c4ed7cbb36fe2ef9c3975246d7d8ac7f4"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
