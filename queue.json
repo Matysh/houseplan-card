@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53662,
+  "revision": 53663,
   "nextTicket": 1278,
   "nextFence": 1278,
   "tasks": {
@@ -351,40 +351,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "b7ee2577c1c716a522b3fda1c29b6a948084b93f"
-      }
-    },
-    "1933": {
-      "issue": 1933,
-      "branch": "codex/stable-audit-220b6-followup",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "38e13185ac79cc597267ca88118e0b7fb039f337",
-      "mergedSha": "28ede22aca167820ce5b296fc0ea8b59a83938fc",
-      "mergedAt": 1798024134941,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1933:1:81c89611bf0a605128e9e5191fde86a7c02c11a0:38e13185ac79cc597267ca88118e0b7fb039f337",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "28ede22aca167820ce5b296fc0ea8b59a83938fc"
       }
     },
     "1934": {
@@ -2455,11 +2421,28 @@
       "branchDeleted": true,
       "removedToRelease": false,
       "completion": {
-        "status": "pending",
-        "labels": false,
-        "milestone": false,
-        "userImpact": false,
-        "comment": false
+        "labels": true,
+        "milestone": true,
+        "userImpact": "none",
+        "comment": true,
+        "status": "complete",
+        "errors": {},
+        "labelsFrom": "S6-in-progress",
+        "removedToRelease": false,
+        "milestoneTarget": {
+          "milestone": 29,
+          "title": "2.2.1"
+        },
+        "milestoneTitle": "2.2.1",
+        "userImpactWhy": "not-shipped",
+        "commentCurrent": true,
+        "commentDigest": "351fc89823b7f444fefd",
+        "commentFacts": {
+          "labels": true,
+          "milestone": true,
+          "target": 29,
+          "userImpact": "none"
+        }
       },
       "devBuild": {
         "status": "not-required"
