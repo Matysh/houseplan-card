@@ -533,7 +533,7 @@ def _project_space(
     for opening in space.get("openings") or []:
         if not isinstance(opening, dict):
             continue
-        projected = {"id": ids.get("opening", opening.get("id"))}
+        projected: dict[str, Any] = {"id": ids.get("opening", opening.get("id"))}
         projected.update(
             _copy_keys(
                 opening,
@@ -740,11 +740,10 @@ def build_support_package(
     if package_version == 1 and diagnostics is not None:
         raise SupportPackageError("support_rejected")
     facts = validate_frontend_facts(runtime)
-    ids = _Pseudonyms(namespace or secrets.token_hex(4))
-    if package_version == 2:
-        from .support_diagnostic_values import DiagnosticIds
+    from .support_diagnostic_values import DiagnosticIds
 
-        ids = DiagnosticIds(ids.namespace)
+    namespace = namespace or secrets.token_hex(4)
+    ids: Any = DiagnosticIds(namespace) if package_version == 2 else _Pseudonyms(namespace)
     spaces = [item for item in config.get("spaces", []) if isinstance(item, dict)]
     markers = [item for item in config.get("markers", []) if isinstance(item, dict)]
     projected_spaces = [
@@ -752,7 +751,7 @@ def build_support_package(
     ]
     projected_markers = [_project_marker(ids, marker) for marker in markers]
     summary = _summary(config, layout)
-    package = {
+    package: dict[str, Any] = {
         "format": PACKAGE_FORMAT,
         "version": package_version,
         "versions": {

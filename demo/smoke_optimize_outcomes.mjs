@@ -3,15 +3,17 @@
 import { mkdirSync } from 'node:fs';
 import { UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import { launch, check, finish } from './serve.mjs';
+import { currentGraphFixture } from './helpers/graph-fixture.mjs';
 import { clickHeaderAction } from './helpers/header-actions.mjs';
 
 const output = 'artifacts/1170-native'; mkdirSync(output, { recursive: true });
 const { page, browser } = await launch({ width: 1100, height: 900 });
 const optimize = () => page.locator('hp-dialog[icon="mdi:broom"]');
 const settings = () => page.locator('hp-dialog[data-kind="settings"][icon="mdi:cog-outline"]');
-const cfg = { spaces: [{ id: 'lab', title: 'Optimize lab', coordinate_version: 1, view_box: [0,0,5,5],
-  rooms: [{ id: 'room', name: 'Kitchen', area: null, poly: [[.625,.625],[3.125,.625],[3.125,3.125],[.625,3.125]] }] }],
-  markers: [], settings: {} };
+const cfg = currentGraphFixture({ spaces: [{ id: 'lab', title: 'Optimize lab', coordinate_version: 1, view_box: [0,0,5,5],
+  rooms: [{ id: 'room', name: 'Kitchen', area: null, poly: [[.625,.625],[3.125,.625],[3.125,3.125],[.625,3.125]] }],
+  // One decor point off the grid: the only thing Optimize has to correct in a current plan.
+  decor: [{ id: 'line', kind: 'line', x1: 1.0011, y1: 1, x2: 2, y2: 1 }] }], markers: [], settings: {} });
 const open = async () => {
   if (!await settings().count()) await clickHeaderAction(page.locator('houseplan-card').first(),'settings');
   await settings().locator('[data-section-target="data"]').click();
