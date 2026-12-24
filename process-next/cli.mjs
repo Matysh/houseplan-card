@@ -19,6 +19,8 @@ import { execFileSync } from 'node:child_process';
 import { acceptGolden } from './catalog/golden-accept.mjs';
 import { evidenceGalleries, releaseEvidence, renderEvidence, renderGalleries } from './lib/evidence.mjs';
 import { prepareFurnitureCatalogPin, prepareReleaseVersions, prepareReleaseNotes } from './lib/release-preparation.mjs';
+import { manageStableNotes, noticeableChanges, requireApprovedStableNotes, stableBaseCommit, withStableSections } from './lib/stable-notes.mjs';
+import { GitAdapter } from './lib/github.mjs';
 
 export function parseArguments(argv) {
   const options = {}, positional = [];
@@ -51,6 +53,7 @@ node process-next/cli.mjs spec-check --file specification.md
 node process-next/cli.mjs review preview|run --base SHA --head SHA --issue 9999 --task-file task.md
 node process-next/cli.mjs queue ACTION --payload event.json
 node process-next/cli.mjs release ACTION --payload event.json
+node process-next/cli.mjs release notes --request notes.json [--execute]
 node process-next/cli.mjs release prepare --request release.json [--execute]
 node process-next/cli.mjs release review|publish|complete --config remote.json --request publication.json [--execute]
 node process-next/cli.mjs metrics --candidate candidate.json --latest-stable stable.json --out report.json
@@ -58,6 +61,7 @@ node process-next/cli.mjs metrics --candidate candidate.json --latest-stable sta
 Общее: --root каталог --state-dir каталог --jobs 2 --json --no-reuse --keep-open.
 План ничего не запускает. run выполняет только выбранный набор. Чистая документация: --layer docs.
 queue/release ACTION --payload изменяют локальное draft-состояние. release prepare готовит версии/авторские notes только в release-ветке.
+release notes показывает анонс stable и состояние его одобрения; с --execute сохраняет одобрение владельца или разбор более поздних изменений. Ничего не публикует.
 release publish проверяет пакет ship перед бетой, публикует готовый кандидат и завершает учёт; complete повторяет только незавершённые действия после публикации.
 release review позволяет получить пакетное ревью беты раньше, без тестов и публикации.
 review/publish/complete без --execute — офлайн-план; действуют те же переключатели активации, что у finish.
@@ -67,6 +71,10 @@ request.json содержит поля planProfile (event/issue/track/layer/area
 
 const print = value => process.stdout.write(JSON.stringify(value, null, 2) + '\n');
 function requireValue(value, description) { if (!value) throw Error(`Required: ${description}`); return value; }
+function assertReleaseBranch(root) {
+  const branch = execFileSync('git', ['symbolic-ref', '--short', 'HEAD'], { cwd: root, encoding: 'utf8', windowsHide: true }).trim();
+  if (!branch.startsWith('release/')) throw Error('Prepare versions in an isolated release/ branch');
+}
 function optionsForPlan(o) {
   const request = o.request ? readJson(resolve(o.request)) : {};
   if (!request || Array.isArray(request)) throw Error('Request must be an object');
@@ -82,24 +90,40 @@ export async function main(argv = process.argv.slice(2)) {
   if (o.help || command === 'help') { process.stdout.write(HELP); return 0; }
   const root = resolve(o.root ?? dirname(fileURLToPath(new URL('../package.json', import.meta.url))));
   const stateDir = resolve(o['state-dir'] ?? defaultStateDir(root));
-  if (command === 'release' && ['prepare', 'review', 'publish', 'complete'].includes(action)) {
+  if (command === 'release' && ['notes', 'prepare', 'review', 'publish', 'complete'].includes(action)) {
     const request = readJson(resolve(requireValue(o.request, '--request')));
-    if (action === 'prepare') {
+    if (action === 'notes' || action === 'prepare') {
       const version = requireValue(request.version, 'request.version'), tag = request.tag ?? `v${version}`;
       const kind = request.kind ?? (version.includes('-') ? 'beta' : 'stable');
       if (tag !== `v${version}`) throw Error('Version and release tag differ');
+      const git = new GitAdapter({ cwd: root });
+      const baseStable = kind === 'beta' ? null
+        // A hotfix branch still carries the cycle of the stable it starts from.
+        : request.baseStable ?? (kind === 'stable' ? readJson(resolve(root, 'docs/release-ledger/cycle.json')).baseStable : null);
+      if (action === 'notes') {
+        if (kind === 'beta') throw Error('A beta has no user announcement');
+        print(await manageStableNotes({ root, git, tag, baseStable, request, write: !!o.execute }));
+        return 0;
+      }
+      // The first step of a stable or hotfix: without the approved text nothing below runs.
+      let texts = {};
+      if (kind !== 'beta') {
+        const { changes } = await noticeableChanges({ git, candidateSha: await git.git(['rev-parse', 'HEAD']),
+          baseSha: await stableBaseCommit(git, baseStable) });
+        const notes = await requireApprovedStableNotes({ read: path => readFileSync(resolve(root, path), 'utf8'), tag, baseStable, changes });
+        texts = withStableSections({ root, notes, tag, baseStable });
+      }
       const versions = prepareReleaseVersions({ root, version });
-      const notes = await prepareReleaseNotes({ root, kind, tag });
+      const notes = await prepareReleaseNotes({ root, kind, tag, texts });
       const catalog = { root, pointer: request.furnitureCatalogPointer, manifest: request.furnitureCatalogManifest };
       const pin = prepareFurnitureCatalogPin(catalog);
       if (o.execute) {
-        const branch = execFileSync('git', ['symbolic-ref', '--short', 'HEAD'], { cwd: root, encoding: 'utf8', windowsHide: true }).trim();
-        if (!branch.startsWith('release/')) throw Error('Prepare versions in an isolated release/ branch');
+        assertReleaseBranch(root);
         prepareReleaseVersions({ root, version, write: true });
-        await prepareReleaseNotes({ root, kind, tag, write: true });
+        await prepareReleaseNotes({ root, kind, tag, texts, write: true });
         prepareFurnitureCatalogPin({ ...catalog, write: true });
       }
-      print({ prepared: !!o.execute, version, tag, kind, files: [...versions.files, ...pin.files],
+      print({ prepared: !!o.execute, version, tag, kind, files: [...versions.files, ...pin.files, ...Object.keys(texts)],
         furnitureCatalogVersion: pin.recommended, body: notes.body,
         next: 'Review authored changes, commit the candidate, run the selected release set; publish uses that completed report.' });
       return 0;

@@ -4,6 +4,7 @@ import { composeUserStableNotes, userStableSection } from '../../scripts/user-st
 import { buildCandidateMembership, membershipIssueNumbers } from './release-data.mjs';
 import { digest, within } from './storage.mjs';
 import { siteReleasePublication } from './site-release.mjs';
+import { assertApprovedSections, noticeableChanges, requireApprovedStableNotes } from './stable-notes.mjs';
 
 const versionPattern = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const catalogPinPath = 'custom_components/houseplan/furniture_catalog_recommendation.json';
@@ -121,15 +122,24 @@ export async function prepareReleaseData({ git, candidateSha, baseSha = null, ki
   if (texts) {
     const version = JSON.parse(await git.git(['show', `${candidateSha}:package.json`])).version;
     if (version !== String(tag).replace(/^v/, '')) throw Error('Release tag differs from the prepared candidate version');
-    Object.assign(result, { version }, await readAuthoredReleaseTexts({ kind, tag,
-      read: path => git.git(['show', `${candidateSha}:${path}`]) }));
+    const read = path => git.git(['show', `${candidateSha}:${path}`]);
+    Object.assign(result, { version }, await readAuthoredReleaseTexts({ kind, tag, read }));
+    if (kind !== 'beta') {
+      // The candidate may have grown after the approval: check it again before publication.
+      const { baseStable } = userStableSection(result.userChangelog.ru, { tag, language: 'ru' });
+      const { changes } = await noticeableChanges({ git, candidateSha, membership });
+      const notes = await requireApprovedStableNotes({ read, tag, baseStable, changes });
+      assertApprovedSections({ notes, userChangelog: result.userChangelog, tag, baseStable });
+      result.notesApproval = notes.record;
+    }
   }
   return result;
 }
 
 /** The stable release body is a copy of authored RU/EN sections, not generated prose. */
-export async function prepareReleaseNotes({ root, kind, tag, write = false }) {
-  const result = await readAuthoredReleaseTexts({ kind, tag, read: path => readFileSync(join(root, path), 'utf8') });
+export async function prepareReleaseNotes({ root, kind, tag, write = false, texts = {} }) {
+  const result = await readAuthoredReleaseTexts({ kind, tag, read: path => texts[path] ?? readFileSync(join(root, path), 'utf8') });
+  if (write) for (const [path, text] of Object.entries(texts)) writeFileSync(join(root, path), text);
   if (write && kind !== 'beta') writeFileSync(join(root, 'docs/RELEASE-NOTES.md'), result.body);
   return { ...result, written: write && kind !== 'beta' };
 }

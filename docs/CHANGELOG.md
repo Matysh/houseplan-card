@@ -9,6 +9,7 @@
 - After a full test run, outdated checks and fixtures go into one task per run; each product defect keeps a task of its own. [#1985](https://github.com/Matysh/houseplan-card/issues/1985)
 - The core guide for other hosts lists every name a host may import and explains how to convert a stored project to centimetres outside Home Assistant. [#1987](https://github.com/Matysh/houseplan-card/issues/1987)
 - House Plan now requires Home Assistant 2026.6 or newer. Older installations keep the version they have. [#1988](https://github.com/Matysh/houseplan-card/issues/1988)
+- The owner approves the user announcement of a stable before the release starts, and every channel receives that same text. [#1983](https://github.com/Matysh/houseplan-card/issues/1983)
 
 - Settings from old plans are converted to the current form as soon as the plan opens, including very thin and thick lines and very large labels. The user guide has a new section about updating, restoring from a copy and returning to an earlier version. [#1865](https://github.com/Matysh/houseplan-card/issues/1865)
 - Stop a tap that selects an object in an editor from also pressing the quick action that appears under the finger, such as Delete. [#1965](https://github.com/Matysh/houseplan-card/issues/1965)

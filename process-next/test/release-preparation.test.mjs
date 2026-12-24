@@ -94,6 +94,11 @@ test('stable notes copy only the author-written current sections and candidate r
   f.write('docs/RELEASE-NOTES.md', 'old');
   const prepared = await prepareReleaseNotes({ root: f.root, kind: 'stable', tag, write: true });
   assert.match(prepared.body, /Авторский текст/); assert.match(prepared.body, /Authored text/); assert.doesNotMatch(prepared.body, /old history/);
+  const ru = '## Релиз Houseplan 2.0.0\n\nАвторский текст.', en = '## Houseplan 2.0.0 release\n\nAuthored text.';
+  f.write('docs/stable-notes/v2.0.0/ru.md', ru); f.write('docs/stable-notes/v2.0.0/en.md', en);
+  f.write('docs/release-ledger/README.md', 'no classified tasks');
+  f.write('docs/stable-notes/v2.0.0/approval.json', JSON.stringify({ schema: 1, tag, baseStable: 'v1.0.0', ruSha256: digest(ru), enSha256: digest(en),
+    approved: { by: 'owner', at: '2026-12-24T10:00:00Z', source: 'message' }, issues: [] }));
   const candidateSha = f.commit('authored release'); f.write('docs/changelog_user_stable_ru.md', 'later bad edit');
   const result = await prepareReleaseData({ git: f.git, candidateSha, baseSha: f.baseSha, kind: 'stable', tag });
   assert.equal(result.body, prepared.body); assert.doesNotMatch(result.userChangelog.ru, /old history|later bad edit/);

@@ -5568,13 +5568,14 @@ will wait for a run that cannot exist and then fail closed after one hour.
 
 The agent writes the net user-facing difference since the **previous stable**,
 not since the last beta. Scripts never draft prose or classify issues. Russian
-comes first, English second with equivalent meaning. The canonical authored
-sources are `docs/changelog_user_stable_ru.md` and
-`docs/changelog_user_stable_en.md`, newest releases first. Start with the
+comes first, English second with equivalent meaning. The owner approves the
+Russian text before the release starts (#1983); the canonical source is
+[`docs/stable-notes/<tag>/`](stable-notes/README.md). `release prepare` copies it
+to `docs/changelog_user_stable_ru.md` and `docs/changelog_user_stable_en.md`,
+newest releases first. Do not edit the copies. Start with the
 owner-approved 1.80.1 example in these files for tone and formatting, not its
 number of points or length; its historical milestone link is only a style
 example, not evidence of retrospectively verified membership.
-Add a new section during stable preparation, not per task or beta.
 `docs/CHANGELOG.ru.md` and `docs/CHANGELOG.md` remain technical/commit-oriented
 history for tasks, betas and releases; never replace them with user prose.
 Each language contains:
