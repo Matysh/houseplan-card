@@ -1,78 +1,77 @@
 # Product scope — what House Plan is and is not
 
-*Fixed with the owner on 2026-07-22. This document is a guard rail: features are
-built, improved and accepted **only** if they serve a job listed here. When a new
-idea appears, first find its row in this file; if there is none — it belongs to
-HA core, to another card, or nowhere. The current order of work lives only in
-[GitHub Issues](https://github.com/Matysh/houseplan-card/issues) and their
-status labels (Project v2 was dropped on 2026-08-14, #139). Companion
-documents: UX-MODES.md (interaction model); the historical engineering
-direction is archived in `legacy/docs/ROADMAP.md`.
-TOUCH-SUPPORT.md fixes the input-support contract: touch is a guaranteed View
-surface, while every editor is desktop-first and best effort on touch.
-The old market snapshot lives only in git history (removed by #678).*
+*First fixed with the owner on 2026-07-22, rewritten for the 3.0 direction in
+[#1977](https://github.com/Matysh/houseplan-card/issues/1977). This document is a
+guard rail: features are built, improved and accepted **only** if they serve a
+job listed here. When a new idea appears, first find its row in this file; if
+there is none, it belongs to HA core, to another card, or nowhere. The order of
+work lives only in [GitHub Issues](https://github.com/Matysh/houseplan-card/issues)
+and their labels; the 3.0 architecture is coordinated in
+[#1783](https://github.com/Matysh/houseplan-card/issues/1783). Companion
+documents: [UX-MODES](UX-MODES.md) (interaction model) and
+[TOUCH-SUPPORT](TOUCH-SUPPORT.md) (input contract).*
 
 ## Mission
 
-House Plan is the **spatial "at a glance + quick act" layer** for a Home
-Assistant home. Upload or draw a floor plan, outline rooms bound to HA areas,
-and the home's devices appear on a live, tappable map: states, climate, alerts,
-guarded quick actions. Setup is GUI-only — no Inkscape, no YAML, no external
-editors. Everything that is not "look at the home spatially and act on the
-obvious" is somebody else's job.
+**See the whole home, understand where and what is happening, and control devices
+in familiar surroundings.**
 
-## Target audience
+A plan with ordinary icons, set up in one evening, stays a complete product.
+Furniture, finishes, 3D and the whole-house view make the home more recognisable;
+none of them is a precondition for using it. Setup is done in the interface:
+no YAML, no Inkscape, no external editor.
 
-| Persona | Role | Surface |
+## Who it is for
+
+| Persona | What they need | Surface |
 |---|---|---|
-| **Home admin** (primary) | HA enthusiast, house/large flat, 20–200 devices, several floors; sets up and maintains the plan | Desktop browser (all editors live here) |
-| **Household members** | Non-technical; consume the plan daily, never edit | Wall tablet (kiosk), phone (companion app) |
-| **Guests / kiosk** | View-only glance at the home | Wall tablet |
+| **Home admin** (primary) | HA enthusiast with a house or a flat, 20–200 devices; draws and maintains the plan | Desktop browser: all editors live here |
+| **Household members** | Look at the plan daily and act on the obvious; never edit | Wall tablet (kiosk), phone |
+| **Guests** | A glance at the home, view only | Wall tablet |
+| **Planner without Home Assistant** | Draws a flat or house for a renovation or a layout, may later move it into HA | Desktop browser: standalone editor on the site |
 
-Design consequence: **View mode is the product** for two of the three personas.
-Editors are writer-only tools and must never leak interactions into View
-(established by UX-MODES; lock guard, inert openings, no drag in View). By
-default only administrators are writers; an installation may explicitly let
-ordinary household users edit, but Home Assistant's `system-read-only` group
-never becomes a writer. Authenticated View deliberately shares the complete
-spatial plan and represented-device configuration with household members rather
-than pretending to be an entity-by-entity privacy boundary.
-The desktop browser with mouse/keyboard is the reference and recommended
-editing environment. Editor parity on touch is outside the product guarantee;
-deliberate degradation is allowed under `TOUCH-SUPPORT.md`.
+A designer who prepares the interface, prototypes and the furniture catalog is
+part of the team, not a user: tools for that work serve the personas above.
 
-## Core user jobs — the component must close these
+Design consequence: **View mode is the product** for household members and
+guests. Editors are writer-only tools and never leak interactions into View
+(UX-MODES: lock guard, inert openings, no drag in View). By default only
+administrators are writers; an installation may let ordinary household users
+edit, but Home Assistant's `system-read-only` group never becomes a writer.
+Authenticated View deliberately shares the complete spatial plan and
+represented-device configuration with household members rather than pretending
+to be an entity-by-entity privacy boundary.
+
+## User jobs
 
 | # | Job (user's words) | Status |
 |---|---|---|
-| J1 | "Show the whole home and what's happening right now" — live spatial overview: device states, room fills (light/temp/LQI), values, multi-floor tabs | **Closed** |
-| J2 | "Something is wrong — show me *where*" — leak/smoke/gas pulse, open doors/windows, unlocked locks, red dot on devices HA added silently | **Closed** |
-| J3 | "Let me act on the obvious right from the plan" — tap-to-toggle for safe domains, info cards, guarded lock action | **Closed** |
-| J4 | "From zero to a working plan in one evening, no Inkscape/YAML" — image (SVG/PNG/JPG/WebP) or draw, floors-import wizard, room polygons bound to areas, filtered auto-placement, editable icon rules | **Closed**; onboarding polish is *partial* (no registry-driven room suggestions) |
-| J5 | "Room climate at a glance" — per-room temperature/humidity, comfort-range fills, room-card metrics | **Closed** |
-| J6 | "Keep the plan true as the home evolves" — new-device flag, three editors (plan, devices, background), drag/resize, merge/split, multi-client live sync, optimistic locking | **Closed** |
-| J7 | "Is my Zigbee mesh healthy *here*?" — LQI badges, per-room average/fill and opt-in direct-neighbour links for one hovered device | **Closed** (spatial diagnostics; no persistent full-mesh graph) |
+| J1 | "Show the whole home and what's happening right now": device states, room fills, values, several floors, one view of the whole house | **Closed** for a floor; whole house in 3.0 |
+| J2 | "Something is wrong — show me *where*": leak, smoke, gas, open doors and windows, unlocked locks, silently added devices | **Closed** |
+| J3 | "Let me act on the obvious right from the plan": tap to toggle for safe domains, info cards, guarded lock action | **Closed** |
+| J4 | "From zero to a working plan in one evening": draw, trace a picture, import from another program, ask an AI agent, start from an example | **Closed**; the first screen does not name every way yet |
+| J5 | "Room climate at a glance" | **Closed** |
+| J6 | "Keep the plan true as the home evolves": editors, new-device flag, multi-client sync, updates without losing the plan | **Closed**; constant upkeep |
+| J7 | "Is my Zigbee mesh healthy *here*?" | **Closed** (spatial diagnostics; no persistent full-mesh graph) |
+| J8 | "Show my home the way it really looks": materials, finishes, furniture, fixtures and their light | **In progress**, 2.3.0–3.0.0 |
+| J9 | "Give me an editable plan without Home Assistant": standalone editor, import from other programs, AI draft, transfer into HA | **Partial**: the editor and converters ship; the personal cabinet lives in its own repository |
 
-## Partially covered — improvement backlog stays inside these
+## Improvement stays inside these
 
-- **Touch ergonomics of the editors**: editors are desktop-first by product
-  decision. Touch support is best effort and may remain partial; spend on it
-  only when the improvement is cheap and does not complicate the desktop model.
-- **Value display**: single current value per device; units/precision follow HA
-  formatting only.
-- **Accessibility**: reduced motion, focusable and labelled controls, and
-  keyboard actions where documented in [Touch support](TOUCH-SUPPORT.md) and
-  the user guide. Coverage of the graphical editors and plan remains partial.
-- **Docs maintenance**: the [English](USER-GUIDE.md) and
-  [Russian](USER-GUIDE.ru.md) guides describe the same verified product snapshot;
-  keep their scenarios and limitations in sync when behaviour changes (#1427).
+- **Touch in the editors**: desktop first, best effort on touch
+  ([TOUCH-SUPPORT](TOUCH-SUPPORT.md)).
+- **Value display**: a single current value per device; units and precision
+  follow HA formatting.
+- **Accessibility**: reduced motion, labelled and focusable controls, documented
+  keyboard actions. Coverage of the graphical editors remains partial.
+- **Guides**: [English](USER-GUIDE.md) and [Russian](USER-GUIDE.ru.md) describe
+  the same product snapshot (#1427).
 
-## Known gaps that fit the mission (build only on owner's request)
+Known gaps, built only on the owner's request: people in rooms beyond radar
+presence (J1), one badge for "all locked / N open" (J2), threshold colours of
+room metrics (J5).
 
-- Person/presence shown in rooms (classic floorplan ask; pure J1). Started on the
-  owner's request with mmWave radar presence, [#485](https://github.com/Matysh/houseplan-card/issues/485)
-  (`docs/RADAR.md`); anything beyond it stays here.
-### The lock invariant, stated precisely (review CR-1)
+## The lock invariant, stated precisely (review CR-1)
 
 No lock or alarm panel is ever actuated **by a tap on the plan**: icons, lock
 badges, `marker.controls[]` and the device card all refuse
@@ -84,9 +83,6 @@ opened door card, which additionally confirms before unlocking. That is a
 product decision (2026-07-22), not an oversight — but it means the invariant is
 "never by accident", not "never at all". Any new actuation path must either
 refuse locks or be added to this paragraph.
-
-- Plan-level "security glance": one badge for "all locked / N open" (J2).
-- Threshold colouring for room-card metrics (J5).
 
 ## Standing rule: never delete a user's file on an inference
 
@@ -100,97 +96,53 @@ The asymmetry is the whole argument. Wasted disk is visible, cheap and
 reversible; a deleted file is none of those. Where the evidence is weak, keep
 the file — and if a future version wants to reclaim that space, it asks.
 
-## Out of scope — never build, point users to the right tool
+## What we do not build
 
-- Automations, scenes, scripts, notifications → HA core.
-- Device/entity administration (rename, reassign area, disable) → HA registry
-  UIs. We *read* the registry, we never manage it.
-  A narrow owner-approved exception for
-  [#485](https://github.com/Matysh/houseplan-card/issues/485) allows explicit
-  HA-admin-confirmed creation/removal of House Plan's own derived room presence
-  and estimated-count entities only; it does not create automations or rename,
-  reassign or disable source entities. Ordinary radar setup has no implicit
-  provisioning side effect.
-- History, graphs, statistics → recorder/history cards. We show now, not then.
-  The owner's UI-030 approval on 2026-10-23 and lifecycle decision on
-  2026-10-24 for [#999](https://github.com/Matysh/houseplan-card/issues/999)
-  permit a narrow spatial exception: a writer may explicitly preview one real
-  historical vacuum cleanup path on their current screen. It uses the supported
-  provider's existing records and saved map calibration, with no persistent
-  archive, retention change, HA history dashboard or robot commands.
-  A narrow exception approved for
-  [#485](https://github.com/Matysh/houseplan-card/issues/485), with defaults
-  confirmed on 2026-09-08, permits local spatial radar setup/occupancy analysis:
-  explicitly started observation runs of at most 24 hours with raw points
-  expiring after 24 hours, and a separately enabled day/week heatmap containing
-  coarse aggregate cells for at most seven days. Each aggregate collection run
-  also lasts at most 24 hours. History/collection controls require House Plan
-  editing permission; no automatic start, renewal or restart, continuous
-  multi-day collection, cloud upload or personal identity tracking. Ordinary
-  View remains current-only. This does not authorize a general history dashboard.
-- Camera streams, media controls → their own cards; our more-info opens HA's.
-- Energy monitoring/analytics → HA Energy.
-- Photorealistic rendering, a separate 3D model and 3D
-  furniture/interior editing → niche tools (easy-floorplan et al.); we are a
-  live spatial map. The 3D view approved in
-  [#1514](https://github.com/Matysh/houseplan-card/issues/1514) renders the
-  canonical plan and its existing state, actions, objects and lights. Users
-  navigate with fixed presets or the above-floor orbit, pan and physical zoom
-  approved in [#1650](https://github.com/Matysh/houseplan-card/issues/1650).
-  They continue to edit the plan in 2D. Free flight, walking simulation and
-  camera navigation below the floor are outside this scope.
-- General CAD, architectural drafting and construction-document tooling →
-  specialised applications. A narrow read-only exception approved on
-  2026-08-15 and scoped on 2026-09-07 for
-  [#53](https://github.com/Matysh/houseplan-card/issues/53) exports the current
-  canonical space as a single print-ready PDF. It introduces no second geometry
-  model, drawing tools or all-spaces document workflow; its purpose is to hand
-  the already maintained House Plan geometry to an installer, insurer or
-  renovation contractor.
-  The owner extended this read-only exception on 2026-10-22 in
-  [#1036](https://github.com/Matysh/houseplan-card/issues/1036): one static SVG
-  of the displayed View of the active space, retaining vector plan geometry
-  and current appearance for printing/documents. It adds no all-spaces export,
-  CAD tools, second geometry/appearance model or writes to Home Assistant.
-- A general dashboard framework (menus, popups, theming engine) → Bubble Card,
-  Dwains and friends. A narrow exception approved on 2026-09-03 for
-  [#437](https://github.com/Matysh/houseplan-card/issues/437) is a configurable
-  read-only summary overlay accompanying the spatial plan: named groups of
-  current HA states and three built-in values (represented device count,
-  clean room-floor area, date/time). It adds no arbitrary cards, formulas,
-  history, device actions or HA administration; shared GUI configuration and
-  per-screen visibility do not turn it into a general dashboard builder.
+| We do not build | Boundary | Where to go instead |
+|---|---|---|
+| A second, separately edited 3D copy of the building | 2D and 3D show one geometry. Finishes may be chosen in 3D; walls, rooms and openings are edited in 2D | — |
+| Photorealistic rendering as a goal | Physical materials, textures and light serve recognition and must keep the plan responsive | Render tools |
+| CAD, construction drawings, structural or engineering calculation | A roof, stairs and finishes have only the settings needed to recognise the home | Specialised applications |
+| Free flight, walking through the house, a camera below the floor | Presets, orbit, pan and physical zoom above the floor | — |
+| 3D for devices without hardware graphics | They get the 2D plan, which stays complete | 2D View |
+| Editor parity on phones | Best effort; it must not complicate the desktop editors | Desktop browser |
+| Bulk editing and marquee selection | Copying a device and groups of identical lights cover the need | — |
+| Settings in YAML or files | Every setting has an interface | — |
+| History replay, graphs, statistics | We show now, not then | Recorder, history cards |
+| Automations, scenes, scripts, notifications | — | HA core |
+| Device and entity administration | We read the registry, we never manage it | HA registry |
+| Camera streams, media controls | Our more-info opens HA's | Their own cards |
+| Energy monitoring | — | HA Energy |
+| A general dashboard builder | — | Dashboard cards |
 
-## Excess-functionality audit (2026-07-22)
+### Approved exceptions
 
-- **Device metadata: links & PDF manuals** — not spatial, but tiny, server-side,
-  and used in real installs. Verdict: **keep, frozen** (no growth).
-- **Virtual devices** — placeholders for not-yet-installed hardware; serves J6.
-  Verdict: **keep, frozen**, except the owner's 2026-10-17 decision
-  ([#930](https://github.com/Matysh/houseplan-card/issues/930)): include existing
-  virtual markers in the Devices catalog, space filter and batch Hide/Show/Delete
-  with marker-ID identity. This grants no other growth of virtual-device scope.
-- **LQI diagnostics** — promoted to J7 (differentiator), not excess.
-- Nothing found that warrants removal; the mode redesign already moved every
-  interaction to where it belongs.
+Each exception is as narrow as its row. Widening one is a new owner decision.
+
+| Exception | Task | Boundary |
+|---|---|---|
+| House Plan's own radar presence and estimated-count entities | [#485](https://github.com/Matysh/houseplan-card/issues/485) | Created and removed only after an HA admin confirms. No automations; source entities are never renamed, reassigned or disabled |
+| Radar observation and heatmap | [#485](https://github.com/Matysh/houseplan-card/issues/485) | Started by hand by an editor, 24 hours at most, raw points expire after 24 hours; the separate heatmap keeps coarse cells for seven days at most. No renewal, cloud upload or identity tracking. View stays current-only |
+| Preview of one past cleaning path | [#999](https://github.com/Matysh/houseplan-card/issues/999) | A writer, on the current screen, from the provider's own records. No archive, retention change or robot commands |
+| Print-ready PDF of a space | [#53](https://github.com/Matysh/houseplan-card/issues/53) | Read-only, current space, existing geometry. No drawing tools or all-spaces document |
+| SVG of the displayed View | [#1036](https://github.com/Matysh/houseplan-card/issues/1036) | Static, active space, current appearance. Nothing is written to HA |
+| Summary overlay | [#437](https://github.com/Matysh/houseplan-card/issues/437) | Read-only groups of current states and three built-in values. No arbitrary cards, formulas, history or actions |
+| 3D view and its camera | [#1514](https://github.com/Matysh/houseplan-card/issues/1514), [#1650](https://github.com/Matysh/houseplan-card/issues/1650) | Renders the canonical plan with its states, actions and lights |
+
+### Kept, not grown
+
+- **Device links and PDF manuals**: useful in real installs, frozen.
+- **Virtual devices**: placeholders for hardware that is not installed yet, plus
+  the catalog operations of [#930](https://github.com/Matysh/houseplan-card/issues/930); otherwise frozen.
 
 ## The component in one breath (README/HACS copy)
 
-> **House Plan** turns your Home Assistant into a live map of your home. Upload
-> a plan image (or draw one), outline rooms and bind them to HA areas — your
-> devices appear in place, automatically, with live states. Glance at the wall
-> tablet: what's on, what's open, what's too cold, what's leaking, what's new.
-> Tap to act — safely: locks never toggle by accident. Three built-in editors
-> (plan, devices and background) mean no Inkscape, no YAML, no external tools — ever.
+> **House Plan** is a Home Assistant integration that turns your home into a live
+> plan in 2D and 3D. Draw it in the browser, trace a picture, import it from
+> another program or ask an AI agent for a draft — your devices appear in place
+> with live states. See what is on, what is open, what is too cold, what is
+> leaking. Tap to act safely: locks never toggle by accident. Furnish the rooms
+> from a catalog to make them look like yours. No YAML.
 
-**Tasks it closes:** whole-home live overview · spatial alerts (leak/smoke/open/
-unlocked/new device) · safe quick actions · per-room climate · Zigbee mesh
-health · zero-to-plan GUI onboarding · keeping the plan true over years.
-
-**Where users are:** Telegram chat https://t.me/ha_houseplan (support, feature
-signals, screenshots) — treat it as the primary source of field feedback.
-
-**Pains it removes:** hand-crafted SVG + YAML floorplans · entity-list
-dashboards that hide *where* things happen · silent device sprawl · accidental
-toggles of security devices · per-device dashboards that non-technical family
-members can't read.
+**Where users are:** Telegram chat https://t.me/ha_houseplan — the primary source
+of field feedback.
