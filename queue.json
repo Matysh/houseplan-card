@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53162,
+  "revision": 53163,
   "nextTicket": 1249,
   "nextFence": 1249,
   "tasks": {
@@ -217,40 +217,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "f606fa675bd038528fab47fce7400941ab38a897"
-      }
-    },
-    "1905": {
-      "issue": 1905,
-      "branch": "codex/1905-shadow-shader-parity-fixture",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "dfc96eee969c9630cac15601fd1e1a335c3ba6ab",
-      "mergedSha": "eae03daaad7c88b071e759455885a88ff499eba7",
-      "mergedAt": 1797893880000,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1905:1:4da819fa617b1afd1819b61342c2d1d25e5270d2:dfc96eee969c9630cac15601fd1e1a335c3ba6ab",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "eae03daaad7c88b071e759455885a88ff499eba7"
       }
     },
     "1906": {
@@ -2444,10 +2410,20 @@
       "removedToRelease": false,
       "reviewRequest": "review:1976:1:3b5ca656eedebe5a4d546394327adaf5786fde01:090ca3c726d53152721a41636d39c8219db30804",
       "completion": {
-        "status": "pending",
-        "labels": false,
-        "milestone": false,
-        "comment": false
+        "labels": true,
+        "milestone": "not-required",
+        "comment": true,
+        "status": "complete",
+        "errors": {},
+        "labelsFrom": "S7-code-review",
+        "removedToRelease": false,
+        "commentCurrent": true,
+        "commentDigest": "34c7bc28ce5c545336ab",
+        "commentFacts": {
+          "labels": true,
+          "milestone": "not-required",
+          "target": null
+        }
       },
       "devBuild": {
         "status": "not-required"
