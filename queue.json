@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53548,
+  "revision": 53549,
   "nextTicket": 1273,
   "nextFence": 1273,
   "tasks": {
@@ -2142,7 +2142,12 @@
         "src/i18n/support/tr.json",
         "src/standalone-icons.generated.ts",
         "test/i18n.test.mjs"
-      ]
+      ],
+      "s6FinalAttempt": {
+        "patchId": "db92f7b882596cebc2f5393d45752dbc49ffd772",
+        "materialSha": "c91576a7b4860125295379f69c9945001450c17b",
+        "eventId": "finish:01cbad18-c046-496f-957e-ba2533786c87:expanded-final"
+      }
     },
     "1983": {
       "issue": 1983,
@@ -3422,6 +3427,10 @@
   "events": {
     "finish:01cbad18-c046-496f-957e-ba2533786c87:finish:2:synchronized": {
       "digest": "b725a328df0640488e1b3e19400fb2cf747d91ae303a734a6915dc9fec2b1d87",
+      "issue": 1982
+    },
+    "finish:01cbad18-c046-496f-957e-ba2533786c87:expanded-final": {
+      "digest": "00efd2f7f333a9c7603839b113b61d671fac933e6018a5a503d86fdfa79587b6",
       "issue": 1982
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
