@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53275,
+  "revision": 53276,
   "nextTicket": 1255,
   "nextFence": 1255,
   "tasks": {
@@ -285,40 +285,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "99c1c94621bf12097a3154f675d5163342702a0d"
-      }
-    },
-    "1911": {
-      "issue": 1911,
-      "branch": "codex/1911-bounded-stable-goldens",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "96598c3b2ea2ca0b7a5b835d2f727d8ffdda54d5",
-      "mergedSha": "38fa8013ae41b32296ec4149b7cea4aca4e54cea",
-      "mergedAt": 1797896082907,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1911:1:8d3f5a958528fe6cba882f16eab0d6f19b7c0347:96598c3b2ea2ca0b7a5b835d2f727d8ffdda54d5",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "38fa8013ae41b32296ec4149b7cea4aca4e54cea"
       }
     },
     "1912": {
@@ -2364,7 +2330,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "bfc9fa9abc1d982f258b2e3c42aae84043de824e"
       }
     },
     "1976": {
@@ -3442,6 +3409,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:51532153095:1:1975": {
+      "digest": "ff059e1151b4ac448fdafff90e00b8277a0c180490d9f630fb51eb7a81f407ad",
+      "issue": 1975,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1975,
+        "at": 1798096018734,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "bfc9fa9abc1d982f258b2e3c42aae84043de824e"
       }
     }
   },
