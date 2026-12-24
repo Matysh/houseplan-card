@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53313,
+  "revision": 53314,
   "nextTicket": 1258,
   "nextFence": 1258,
   "tasks": {
@@ -2453,7 +2453,18 @@
       "patchId": "76345364557be5bcc0d1f6f0faa9009ce4adc6d8",
       "changedFiles": [
         "docs/release-ledger/cycle.json"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1798103230742,
+        "entry": 1,
+        "detail": "Синтаксис и типы изменённых инструментов: failed",
+        "eventId": "finish:410d1116-179b-42e0-a051-4e6041e659ab:finish:3:return:return:1990"
+      }
     }
   },
   "ownerDecisions": {},
@@ -3402,21 +3413,14 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1990,
-    "worker": "finish",
-    "token": "1257:finish:410d1116-179b-42e0-a051-4e6041e659ab:finish:1:admit",
-    "fence": 1257,
-    "materialSha": "a0edc1fc5c6812ade4ab74f3ae60526b8959e46c",
-    "expectedBase": "6ac6dedf39e44007d165c2e9f266612a57501ce2",
-    "phase": "testing",
-    "admittedAt": 1798103211616,
-    "expiresAt": 1798103517606,
-    "patchId": "76345364557be5bcc0d1f6f0faa9009ce4adc6d8"
-  },
+  "active": null,
   "events": {
     "finish:410d1116-179b-42e0-a051-4e6041e659ab:finish:2:synchronized": {
       "digest": "4aeaf3788afb05d5cb1845503f74db9acb6664fb3d6cbde9369a4286f8480e1a",
+      "issue": 1990
+    },
+    "finish:410d1116-179b-42e0-a051-4e6041e659ab:finish:3:return": {
+      "digest": "6720879df612b554fd2ed95f30101b9d4e023b45276a27e73fbc51e09612f517",
       "issue": 1990
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3485,6 +3489,26 @@
         "layer": "infra",
         "materialSha": "a0edc1fc5c6812ade4ab74f3ae60526b8959e46c",
         "phase": "sync"
+      }
+    },
+    "finish:410d1116-179b-42e0-a051-4e6041e659ab:finish:3:return:return:1990": {
+      "digest": "6720879df612b554fd2ed95f30101b9d4e023b45276a27e73fbc51e09612f517",
+      "issue": 1990,
+      "message": {
+        "kind": "return",
+        "issue": 1990,
+        "at": 1798103230742,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1798103230742,
+          "entry": 1,
+          "detail": "Синтаксис и типы изменённых инструментов: failed",
+          "eventId": "finish:410d1116-179b-42e0-a051-4e6041e659ab:finish:3:return:return:1990"
+        }
       }
     }
   },
