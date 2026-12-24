@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53603,
+  "revision": 53604,
   "nextTicket": 1275,
   "nextFence": 1275,
   "tasks": {
@@ -2460,14 +2460,29 @@
       "track": "show",
       "layer": "product",
       "branch": "fix/1995-deleted-floor-positions",
-      "materialSha": "8d63919434ecab55c513f23e93cf0d2dd7d0f365",
+      "materialSha": "8084a8d75d5cc5a7ca71dbce0cc058ad9c49d733",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1274,
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1798121691730,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "c11e231c2675fc41bc2e42607c32cbe98fa4ad27",
+      "changedFiles": [
+        "custom_components/houseplan/core/historical/scale_migration.py",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/CONFIG-COMPATIBILITY.md",
+        "docs/CORE-HOST.md",
+        "docs/release-ledger/v2.2.0/1995.json",
+        "src/view-source-coordinates.ts",
+        "test/deleted-floor-positions.test.mjs",
+        "test/fixtures/845-wall-corpus-current-identities.json",
+        "test/fixtures/deleted-floor-positions.json",
+        "tests_backend/test_coordinate_scale_migration.py",
+        "tests_backend/test_ha_plan_corpus.py"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -3435,13 +3450,18 @@
     "worker": "github-coordinator",
     "token": "1274:github:51602688546:1:tick:2:admit",
     "fence": 1274,
-    "materialSha": "8d63919434ecab55c513f23e93cf0d2dd7d0f365",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "8084a8d75d5cc5a7ca71dbce0cc058ad9c49d733",
+    "expectedBase": "715aefd4340bc118c9666f841f9298b81bb65092",
+    "phase": "testing",
     "admittedAt": 1798121812119,
-    "expiresAt": 1798122112119
+    "expiresAt": 1798122126524,
+    "patchId": "c11e231c2675fc41bc2e42607c32cbe98fa4ad27"
   },
   "events": {
+    "finish:5e6fc725-7c78-4f33-b7fc-91424b0eb345:finish:1:synchronized": {
+      "digest": "96423ce2f8364e66e432d074efd03952ec351806651a92d7b2de7e616e168f10",
+      "issue": 1995
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
