@@ -2380,7 +2380,7 @@ cycle: 30
 
 &emsp;&emsp;Current plans give every stored wall segment a stable internal identity. This keeps the wall's thickness and its door, window, gate or passage attached while Resize, Split, Merge and other structural tools change surrounding geometry. There is no new control and the plan is not rewritten merely by opening it.
 
-&emsp;&emsp;An older plan is upgraded atomically on its first structural edit or when you run **Optimize plans**. Names, colours and other presentation settings do not trigger the upgrade. If old geometry is ambiguous, House Plan cancels the edit without partially saving it and asks you to run **Optimize plans**. If the same message remains, fix the reported conflicting wall geometry or attach that space's export to a bug report.
+&emsp;&emsp;**Optimize plans** maintains an open plan. If House Plan reports that a saved plan or backup has no graph, [convert it in v2.2.0](#upgrade-and-return) first.
 
 &emsp;&emsp;Optimization compacts old off-grid geometry and repairs the plan's reference graph while preserving rooms, bindings and supported settings. An exact independent-import signature restores the copied space, room and positions. If there is no exact copy, an active real device follows its unambiguous HA Area; otherwise only its missing placement is detached, so the marker becomes available on a valid plan without losing its settings.
 
@@ -2516,13 +2516,15 @@ cycle: 30
 
 ### Updating House Plan and going back
 
-&emsp;&emsp;The plan is converted to the current format by itself, at the first start of the new version. You can update from any earlier version straight to the latest one. Make a Home Assistant backup first: it contains both the plan and its files.
+&emsp;&emsp;Before updating, make a Home Assistant backup with the plan and its files. House Plan opens plans saved in the graph format introduced in v1.84.0. A plan may still use the old format even if the integration was updated to v1.84.0–v2.1.3. A graph plan that stores its coordinates in grid cells is converted to centimetres automatically.
 
 | What you need | How to do it |
 |---|---|
 | Update | Update House Plan, restart Home Assistant and reload the page |
-| Restore a plan from a copy | **Global settings → Backup and transfer**. ZIP and JSON copies of earlier versions work, without intermediate updates |
+| Restore a plan from a copy | Open **Global settings → Backup and transfer** and select a ZIP or JSON file that contains a graph plan |
 | Return to an earlier House Plan version | Restore the Home Assistant backup made before the update and install the earlier version. Do not install it over an updated plan: it may read the sizes incorrectly |
+
+&emsp;&emsp;If Home Assistant Repairs reports an unsupported saved plan format, temporarily install [House Plan v2.2.0](https://github.com/Matysh/houseplan-card/releases/tag/v2.2.0) and reload the integration. It converts the plan to a graph and saves its coordinates in centimetres. Once the plan opens, update House Plan again. To restore an old ZIP or JSON file, import it in v2.2.0, export a new copy, and open the new copy in the current release.
 
 &emsp;&emsp;The card and the integration must be the same version. If the card is newer, the plan opens for viewing only and a message at the top asks you to update the integration. If the card is older, it cannot save the plan: reload the page.
 

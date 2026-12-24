@@ -122,11 +122,12 @@ def test_source_coordinate_limits_survive_migration_and_resave(case):
 
 @pytest.mark.parametrize("case", SOURCE_COORDINATE_FIXTURE["cases"], ids=lambda case: case["name"])
 def test_source_coordinate_limits_survive_import_preview_and_apply(case, tmp_path):
+    from custom_components.houseplan.core.graph_write import normalize_graph_config
     from custom_components.houseplan.core.import_export import prepare_apply, prepare_preview
 
     space = {**deepcopy(SOURCE_COORDINATE_FIXTURE["space"]), **case["units"]}
     runtime = SimpleNamespace(integration_version="test", instance_id="junction-fixture")
-    config = {"model_version": 7, "spaces": [space]}
+    config = normalize_graph_config({"model_version": 7, "spaces": [space]})
     for _ in range(2):
         document = {
             "format": "houseplan-export", "export_version": 1, "kind": "space",

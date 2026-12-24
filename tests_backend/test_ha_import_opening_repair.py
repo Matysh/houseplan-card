@@ -76,9 +76,8 @@ def _preview(tmp_path, document, current=None):
     return response, candidate, data, layout
 
 
-@pytest.mark.parametrize("model,exact", [(11, True), (10, True), (10, False)])
-def test_intact_exact_and_legacy_openings_do_not_need_repair(tmp_path, model, exact):
-    document = _document(tmp_path, model, exact=exact)
+def test_intact_graph_openings_do_not_need_repair(tmp_path):
+    document = _document(tmp_path)
     before = deepcopy(document)
     response, candidate, _, _ = _preview(tmp_path, document)
     assert response["preview"]["opening_repairs"]["detached"] == 0
@@ -87,10 +86,9 @@ def test_intact_exact_and_legacy_openings_do_not_need_repair(tmp_path, model, ex
     assert candidate["target_config"]["spaces"][0]["openings"][0]["host"]
 
 
-@pytest.mark.parametrize("model,exact", [(11, True), (10, True), (10, False)])
 @pytest.mark.parametrize("kind", ["full", "space"])
-def test_offwall_opening_is_reported_confirmed_and_roundtrips(tmp_path, model, exact, kind):
-    document = _document(tmp_path, model, kind=kind, exact=exact)
+def test_offwall_opening_is_reported_confirmed_and_roundtrips(tmp_path, kind):
+    document = _document(tmp_path, kind=kind)
     opening = _door(document)
     opening.update(x=.95, y=.95)
     expected = {key: value for key, value in legacy_shape_cm(opening).items() if key != "host"}
@@ -118,9 +116,8 @@ def test_offwall_opening_is_reported_confirmed_and_roundtrips(tmp_path, model, e
     assert reloaded["transfer"]["opening_repairs"]["detached"] == 0
 
 
-@pytest.mark.parametrize("model", [10, 11])
-def test_nearby_exact_opening_rehosts_without_confirmation(tmp_path, model):
-    document = _document(tmp_path, model)
+def test_nearby_exact_opening_rehosts_without_confirmation(tmp_path):
+    document = _document(tmp_path)
     original = deepcopy(_door(document))
     _door(document)["y"] += .00001
     response, candidate, _, _ = _preview(tmp_path, document)
@@ -162,17 +159,15 @@ def test_malformed_or_inconsistent_exact_host_parameter_is_not_silently_repaired
     assert rejected.value.code == "invalid_config"
 
 
-@pytest.mark.parametrize("model", [10, 11])
-def test_clean_geometry_cannot_hide_a_contradictory_exact_host_parameter(tmp_path, model):
-    document = _document(tmp_path, model)
+def test_clean_geometry_cannot_hide_a_contradictory_exact_host_parameter(tmp_path):
+    document = _document(tmp_path)
     _door(document)["host"]["tq"] = ["1", "2"]  # Numeric t still describes x=.4 (one third).
     with pytest.raises(ImportFailure) as rejected:
         parse_document(json.dumps(document).encode())
     assert rejected.value.code == "invalid_config"
 
 
-@pytest.mark.parametrize("model", [10, 11])
-def test_ambiguous_exact_opening_detaches_instead_of_guessing_a_carrier(tmp_path, model):
+def test_ambiguous_exact_opening_detaches_instead_of_guessing_a_carrier(tmp_path):
     graph = {"version": 1, "nodes": [
         {"id": "a", "p": ["l", "48", "48"]}, {"id": "b", "p": ["l", "192", "48"]},
         {"id": "c", "p": ["q", "1", "5", "4001", "20000"]},
@@ -187,13 +182,6 @@ def test_ambiguous_exact_opening_detaches_instead_of_guessing_a_carrier(tmp_path
     document, _ = create_export(SimpleNamespace(integration_version=INTEGRATION_VERSION, instance_id="source"), {"config": {
         "model_version": 11, "spaces": [space], "markers": [], "settings": {},
     }}, {"layout": {}}, kind="full", space_id=None, card_version="review", config_root=tmp_path)
-    document["model_version"] = model
-    if model == 10:
-        # Legacy10 contour walls require room owners. Keep the raw fixture
-        # from #1228 rather than forging an invalid legacy ordinary wall.
-        from tests_backend.test_opening_repair_legacy10 import _two_carriers
-        legacy, _ = _two_carriers()
-        document["payload"]["config"] = legacy
     document["payload"]["config"]["spaces"][0]["openings"] = [{
         "id": "door", "type": "door", "x": .4, "y": .200025, "angle": 0, "length": .08,
         "lock": "lock.front", "host": {"kind": "wall", "id": "gone", "t": .5, "tq": ["1", "2"]},
@@ -202,8 +190,7 @@ def test_ambiguous_exact_opening_detaches_instead_of_guessing_a_carrier(tmp_path
     assert response["preview"]["opening_repairs"]["detached"] == 1
     opening = candidate["target_config"]["spaces"][0]["openings"][0]
     assert "host" not in opening and opening["length"] == .4 and opening["y"] == .200025 * 5
-    if model == 11:
-        assert candidate["target_config"]["spaces"][0]["plan_graph"] == _expected_graph(graph)
+    assert candidate["target_config"]["spaces"][0]["plan_graph"] == _expected_graph(graph)
 
 
 @pytest.mark.parametrize("with_intact_neighbor", [False, True])
@@ -230,8 +217,8 @@ def test_current_partition_opening_off_its_graph_host_is_preserved_detached(tmp_
         assert candidate["target_config"]["spaces"][0]["openings"][1] == legacy_shape_cm(space["openings"][1])
 
 
-@pytest.mark.parametrize("model,cell_cm,keep_previous", [(10, 5, False), (11, 5, False), (10, 1.5, True)])
-async def test_confirmed_full_import_survives_actual_reload_and_undo(hass, tmp_path, model, cell_cm, keep_previous):
+@pytest.mark.parametrize("cell_cm,keep_previous", [(5, False), (1.5, True)])
+async def test_confirmed_full_import_survives_actual_reload_and_undo(hass, tmp_path, cell_cm, keep_previous):
     from tests_backend.test_ha_import_export import _setup, _apply, _Connection
     from custom_components.houseplan import websocket_api as wsapi
 
@@ -254,7 +241,7 @@ async def test_confirmed_full_import_survives_actual_reload_and_undo(hass, tmp_p
         )
     await runtime.config_store.async_save({"config": current, "rev": 4})
     await runtime.store.async_save({"layout": previous_layout, "rev": 6})
-    document = _document(tmp_path, model)
+    document = _document(tmp_path)
     document["payload"]["config"]["spaces"][0]["cell_cm"] = cell_cm
     _door(document).update(x=.95, y=.95)
     before = deepcopy((await runtime.config_store.async_load(), await runtime.store.async_load()))

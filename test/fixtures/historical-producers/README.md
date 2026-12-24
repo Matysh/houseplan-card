@@ -11,3 +11,8 @@ Do not edit these files or regenerate them with newer code. To add a tag, extend
 `tools/generate_historical_producer_fixtures.py`; `--check` runs the archived
 tags again and compares the result. Expected values are stated independently in
 `tests_backend/historical_home.py`.
+
+The v1.84.0 files have the first stable graph format. The three v2.1.3
+`untouched-*` files were produced with the version's scalar-only decoder
+from the v1.80.1 Store. They show the old model and the scalar passport that
+remain until a structural change, alongside the retained original export.

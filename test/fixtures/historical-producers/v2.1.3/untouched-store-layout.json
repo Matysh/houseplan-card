@@ -1,0 +1,43 @@
+{
+ "data": {
+  "config_migration": {
+   "steps": [
+    "display-ripple",
+    "vacuum-trail",
+    "plan-scale",
+    "space-glow",
+    "decor-width",
+    "decor-text-size",
+    "weather-option"
+   ],
+   "version": 1
+  },
+  "layout": {
+   "lamp": {
+    "s": "ground",
+    "x": 0.25,
+    "y": 0.20833333333333334
+   },
+   "rl_kitchen": {
+    "k": 1.2,
+    "s": "ground",
+    "x": 0.5416666666666666,
+    "y": 0.16666666666666666
+   },
+   "robot": {
+    "s": "upper",
+    "x": 0.16666666666666666,
+    "y": 0.25
+   },
+   "switch": {
+    "s": "ground",
+    "x": 0.1,
+    "y": 0.4166666666666667
+   }
+  },
+  "rev": 5
+ },
+ "key": "houseplan.layout",
+ "minor_version": 2,
+ "version": 1
+}

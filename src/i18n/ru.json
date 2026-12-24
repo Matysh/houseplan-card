@@ -1437,6 +1437,7 @@
   "backup.error.furniture_workstation_client_outdated": "Перезагрузите обновлённый House Plan перед изменением связи мебели или удалением этого пространства.",
   "backup.error.invalid_workstation": "Связь предметов мебели некорректна. Настройте её заново в обновлённом редакторе подложки.",
   "backup.error.unsupported_image": "Используйте поддерживаемое изображение PNG, JPEG, WebP или SVG.",
+  "backup.error.obsolete_plan_format": "В этой копии нет графа в формате, появившемся в House Plan v1.84.0. Текущий план не изменён. Импортируйте файл в House Plan v2.2.0, экспортируйте новую копию и повторите импорт.",
   "backup.error.future_model": "Резервная копия создана в более новой версии модели данных House Plan.",
   "backup.error.invalid_config": "Резервная копия содержит некорректную конфигурацию House Plan.",
   "backup.error.wall_model_migration_blocked": "Не удалось безопасно обновить модель стен из резервной копии. Сначала оптимизируйте исходный план и повторите экспорт.",

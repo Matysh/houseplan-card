@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "8c58f0ab9ff5d8a57d0af07d8249bd88a6ea81e1f44644bd7a8f2b2a3e0ba724",
+  "matchesSha256": "8aee69b90b50a3f52b5105a1c6a32c4c71e191b9d273965bb954fdc74c162d55",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -409,16 +409,6 @@
       "reason": "#1864 package description that points to the compatibility document."
     },
     {
-      "id": "293fae8b9a223be22ca3c5cb",
-      "path": "custom_components/houseplan/core/historical/geometry_migration.py",
-      "line": 144,
-      "text": "`layout` is accepted for backward compatibility and migrated with the",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "square-canvas",
-      "reason": "Persisted representation: aspect-based paired coordinates. The versioned import/load decoder remains for skipped installations and old backups. aspect is not a working-render fallback; strict ordinary write still drops stale aspect."
-    },
-    {
       "id": "4a38f372cda2d84e3742767a",
       "path": "custom_components/houseplan/core/historical/plan_graph_migration.py",
       "line": 38,
@@ -757,16 +747,6 @@
       "kind": "branch",
       "owner": "wall-model-chain",
       "reason": "Retained versioned structural decode, explicit-write migration or old/current geometry boundary; the existing model-chain lifecycle and independent ownership proof remain required."
-    },
-    {
-      "id": "cd84e311c8006bf035c9fe81",
-      "path": "custom_components/houseplan/core/import_export.py",
-      "line": 2121,
-      "text": "# wall model. Legacy drafts are converted before copy/remap, so no",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "transport",
-      "reason": "Existing JSON/ZIP/HTTP/error response/old-client protocol compatibility; no persisted config selector."
     },
     {
       "id": "5e72ac5fe5d5d55ecb13ae99",
@@ -2489,14 +2469,14 @@
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
-      "id": "01ebfaede67ebb934cce1466",
+      "id": "2029075503db461add32a4f9",
       "path": "custom_components/houseplan/store.py",
-      "line": 72,
-      "text": "Bump STORAGE_MINOR_VERSION for backward-compatible schema additions and",
+      "line": 80,
+      "text": "\"\"\"Store with revisioned writes and a read-only legacy envelope path.\"\"\"",
       "occurrence": 1,
       "kind": "exclusion",
       "owner": "current-feature",
-      "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
+      "reason": "The Store reads an earlier envelope without modifying the original pair."
     },
     {
       "id": "92b365a3392679080b42aabd",

@@ -33,19 +33,10 @@ from .core.historical.config_migrations import (
     math as math,
 )
 from .core.historical.config_migrations import (
-    migrate_config as migrate_config,
-)
-from .core.historical.config_migrations import (
-    migrate_layout as migrate_layout,
-)
-from .core.historical.config_migrations import (
     migrate_pair as migrate_pair,
 )
 from .core.historical.config_migrations import (
     migration_version as migration_version,
-)
-from .core.historical.config_migrations import (
-    pending_from_config as pending_from_config,
 )
 
 sys.modules[__name__] = _core

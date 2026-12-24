@@ -2491,98 +2491,55 @@ current request, verify equal accepted geometry, reject a stale revision,
 and compare the old and current Optimize reports. The schema and protocol
 versions do not change.
 
-## Historical plans (#1864)
+<a id="historical-plans-1864"></a>
 
-Code that only an older installation or archive needs lives in
-`custom_components/houseplan/core/historical/`. Ordinary operation neither
-imports it at module level nor reaches it for a current plan. The upgrade
-stays direct: no intermediate release is installed and no format lost support.
+## Stored plan format cutoff (#1975)
 
-### Which plan is current
+v1.84.0 introduced model 11. Once saved in this model, a plan carries an
+authoritative graph on every floor. The Store and portable admission paths
+check the model and graph in the source before applying defaults, decoding
+scalar settings or converting units. A floorless Store without positions may
+contain settings and unplaced devices before it has a plan model.
+An untouched Store from v1.84.0–v2.1.3 can still contain an older model.
 
-`core/plan_format.py` decides from the document, never from a release number:
-v1.86.1, v2.0.0 and v2.2 share the same Store, model and export versions. A
-current pair has model 11, `coordinate_version: 1` with a 1 cm copy on every
-floor, no retired spelling and no unfinished intent. A new installation without
-floors and positions is current before it states a model. Any doubt takes the
-historical path, which converts, retains or refuses the document as before.
-An old value that the decoder cannot convert also keeps the document on that path. It is not rewritten on each start, because
-every step has its own trigger.
+A pre-graph Store enters the existing read-only recovery state and Home
+Assistant Repairs shows the reason. Its raw Store documents and any obsolete
+pending write stay intact. A pending write with a supported graph target can
+still finish. For a pre-graph home, temporarily install v2.2.0 and reload the
+integration before updating again. For a pre-graph backup or transfer, import
+it in v2.2.0 and make a new export. Normal configuration access and import are
+unavailable while the saved home is in recovery.
 
-### Entrances
+Full JSON, one-space JSON (including standalone), full ZIP and house-transfer
+ZIP use the same cutoff and return the stable code
+`obsolete_plan_format` before issuing a preview or changing the receiving plan.
+The envelope or archive version still selects the container reader. It does
+not identify the floor model.
 
-| Entrance | When it enters the package |
-|---|---|
-| `decode_pair` in `plan_format` | Store load and a portable document with a retired spelling, an old model or an unfinished square-canvas intent |
-| `canonical_config` in `plan_format` | A stale client sends a retired spelling to `config/set` |
-| `admit_pair` in `pair_admission` | JSON/ZIP import and house transfer of a pair that is not current. `prove_pair` checks a current one with the same rules |
-| `normalize_graph_config` in `graph_write` | A model below 11 with at least one floor |
-| `_async_convert_pair` in `store` | Centimetre conversion at setup |
-| `geometry/repair` in `plan_commands` | An explicit repair of positions without a centimetre floor |
-| Export of the saved original pair | The administrator asks for the pre-upgrade source |
+### Graph plans saved in grid coordinates
 
-`tests_backend/test_historical_boundary.py` compares this list with the code
-and runs a current home in a clean process. A new entrance has to be added there
-deliberately. The files `config_migrations.py`, `geometry_migration.py` and
-`plan_graph_migration.py` beside the integration remain compatible import
-names; product code does not use them.
+Graph plans that use the earlier coordinate frame continue to convert into
+centimetres. This preserves room geometry, wall and opening ownership, file
+references and the physical device positions. The original Store pair is
+saved independently and pending writes recover through the paired-write
+protocol. Compatible converter downloads without `coordinate_version`
+still carry model 11 and an explicit 1 cm scale.
 
-### Order of an upgrade
+`core/historical/` keeps the supported scalar migrations, coordinate transition
+and helpers shared by authored drafts and old source exports. Loading an
+unsupported stored plan or a portable archive no longer runs a square-canvas
+migration or builds its graph from a projection.
 
-1. Finish or roll back an interrupted write.
-2. Square canvas (`aspect`), then retired scalar spellings.
-3. Exact wall graph.
-4. Fixed centimetre coordinates.
-5. Validation of the complete pair.
-
-Setup first proves the whole route in memory. A plan that cannot be converted
-leaves both Store halves as they were. Steps 2 and 4 are separate durable
-writes: if the second one fails, the pair returns to its state before that
-step, and the older source stays in `config_migration_backup` and in the
-original-pair export. The integration then opens in recovery mode and Repairs
-names the reason. The notice clears after a successful start or when the
-integration is removed.
-
-| `coordinate_failure` | Notice | Action |
-|---|---|---|
-| `source_invalid`, `write_rejected` | The saved plan could not be converted | Restore good copies of both Store files |
-| `snapshot_unavailable` | The safety copy could not be saved | Check disk space and access, reload the integration |
-| `rolled_back` | The upgraded plan could not be saved | Check disk space and access, reload the integration |
-
-A refused import changes neither half nor any plan file, and its code is the
-same as before.
-
-### Verified routes
-
-The examples in `test/fixtures/historical-producers/` were written by the code
-of each tag, not reconstructed. Expected sizes, links, positions and settings
-are stated separately in centimetres. `tests_backend/test_ha_historical_upgrade.py`
-runs them on a Home Assistant Store.
-
-| Source | Store upgrade | Full JSON | One space | Full ZIP | House transfer |
+| Format witness | Saved Store | Full JSON | One space | Full ZIP | House transfer |
 |---|---|---|---|---|---|
-| v1.47.0 (before the square canvas) | yes | not produced here | not produced here | — | — |
-| v1.60.0 | yes | not produced here | not produced here | — | — |
-| v1.69.0 | yes | yes | yes | — | — |
-| v1.80.1 | yes | yes | yes | — | — |
-| v1.86.0, v1.86.1 | — | — | — | yes | yes |
-| v2.0.0 | yes | yes | yes | yes | — |
-| v2.1.3 | yes | yes | yes | yes | — |
-| v2.2.0-beta.8 (current) | yes, nothing to convert | yes | yes | yes | yes, produced by the test |
+| Before model 11, including an untouched v2.1.3 Store | Refused | Refused | Refused | Refused | Refused |
+| v1.84.0 with a saved graph | Converts | Converts | Converts | — | — |
+| v1.86.0 and v1.86.1 with a saved graph | — | — | — | Converts | Converts |
+| v2.0.0 and v2.1.3 with a saved graph | Converts | Converts | Converts | Converts | — |
+| Current graph with centimetre coordinates | Opens directly | Opens directly | Opens directly | Opens directly | Opens directly |
 
-The current converter's download is covered in both variants. The compatible
-one omits the version marker but keeps its 1 cm step, so sizes are unchanged.
-
-Limits kept from earlier releases:
-
-- JSON names files but does not contain them; a full ZIP contains pictures.
-- An opening on a zero-thickness wall has no host (#316). It is kept in place
-  and offered for attachment in the editor.
-- `geometry/repair` recalculates fractions of the old canvas. On a centimetre
-  floor that canvas is unknown, so the command answers `nothing_to_repair`
-  (`no_backup` for its undo) and writes nothing. After a successful start every
-  floor is in centimetres, and recovery mode forbids writes, so the command is
-  in effect dormant.
+The fixtures in `test/fixtures/historical-producers/` preserve the formats of
+their named producers; Home Assistant and archive tests verify the outcomes.
 
 ### What stays outside
 
@@ -2606,8 +2563,7 @@ generated from `scripts/config-compatibility-results.mjs`.
 | Converted only by upgrade and restore code (moved, not removed) | 4 |
 | Kept with a reason | 21 |
 
-No format lost support. The server decoder, the read-only View projection and
-Optimize still read all nine forms.
+This cleanup retained those scalar forms. The later [plan cutoff](#stored-plan-format-cutoff-1975) applies before their decoding on Store and import.
 
 ### What #1865 removed
 

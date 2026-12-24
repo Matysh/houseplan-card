@@ -749,10 +749,11 @@ async def _seed_space_delete_with_markers(
 ) -> tuple[dict, int, int, dict]:
     """Store the fixture pair, its attachments, trails and a switched-off light."""
     from custom_components.houseplan.const import FILES_DIR
+    from custom_components.houseplan.core.graph_write import normalize_graph_config
 
     case = _space_delete_with_markers_cases()[0]
-    case["config"], case["layout"] = normalize_pair(case["config"], case["layout"])
-    case["configAfter"], case["layoutAfter"] = normalize_pair(case["configAfter"], case["layoutAfter"])
+    case["config"], case["layout"] = normalize_pair(normalize_graph_config(case["config"]), case["layout"])
+    case["configAfter"], case["layoutAfter"] = normalize_pair(normalize_graph_config(case["configAfter"]), case["layoutAfter"])
     await client.send_json_auto_id({
         "type": "houseplan/config/set", "coordinate_api": 1, "config": copy.deepcopy(case["config"]),
         "expected_rev": 0,
@@ -962,10 +963,12 @@ async def test_issue_819_last_space_ignores_the_flag(
     hass: HomeAssistant, hass_ws_client: WebSocketGenerator,
 ) -> None:
     """AC5: the last space detaches its markers, with or without the flag."""
+    from custom_components.houseplan.core.graph_write import normalize_graph_config
+
     await _setup(hass)
     client = await hass_ws_client(hass)
     case = _space_delete_with_markers_cases()[1]
-    case["config"], case["layout"] = normalize_pair(case["config"], case["layout"])
+    case["config"], case["layout"] = normalize_pair(normalize_graph_config(case["config"]), case["layout"])
     await client.send_json_auto_id({
         "type": "houseplan/config/set", "coordinate_api": 1, "config": copy.deepcopy(case["config"]),
         "expected_rev": 0,
@@ -2289,6 +2292,7 @@ async def test_issue_491_config_writer_resolves_pending_pair_before_cas(
     assert runtime is not None
     before = {"spaces": [], "markers": [], "settings": {}}
     target = {
+        "model_version": 11,
         "spaces": [],
         "markers": [{"id": "target", "binding": "virtual"}],
         "settings": {},
@@ -2348,7 +2352,7 @@ async def test_issue_491_point_layout_writer_applies_delta_to_recovered_pair(
     client = await hass_ws_client(hass)
     runtime = get_data(hass)
     assert runtime is not None
-    config = {"spaces": [], "markers": [], "settings": {}}
+    config = {"model_version": 11, "spaces": [], "markers": [], "settings": {}}
     old_layout = {"dev": {"s": "f1", "x": 0.1, "y": 0.2}}
     target_layout = {
         "dev": {"s": "f1", "x": 0.4, "y": 0.5},
@@ -2388,7 +2392,7 @@ async def test_issue_491_every_layout_writer_fences_a_pending_pair(
     client = await hass_ws_client(hass)
     runtime = get_data(hass)
     assert runtime is not None
-    config = {"spaces": [], "markers": [], "settings": {}}
+    config = {"model_version": 11, "spaces": [], "markers": [], "settings": {}}
     target_layout = {
         "dev": {"s": "f1", "x": 0.2, "y": 0.25},
         "other": {"s": "f2", "x": 0.7, "y": 0.8},
@@ -2450,6 +2454,9 @@ async def test_issue_491_space_delete_fences_before_pair_revisions(
     before = {
         "spaces": [_space("f1", "r1")], "markers": [], "settings": {},
     }
+    from custom_components.houseplan.core.graph_write import normalize_graph_config
+
+    before = normalize_graph_config(before)
     target = copy.deepcopy(before)
     target["spaces"][0]["title"] = "Recovered"
     target_layout = {"dev": {"s": "f1", "x": 0.4, "y": 0.5}}
@@ -2484,6 +2491,7 @@ async def test_issue_491_failed_fence_blocks_point_write_and_keeps_intent(
     assert runtime is not None
     before = {"spaces": [], "markers": [], "settings": {}}
     target = {
+        "model_version": 11,
         "spaces": [], "markers": [{"id": "target", "binding": "virtual"}],
         "settings": {},
     }

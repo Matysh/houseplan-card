@@ -10,7 +10,8 @@ from custom_components.houseplan.core.validation import SPACE_SCHEMA
 
 
 def floor(**options):
-    return {"id": "a", "title": "A", "rooms": [], "view_box": [-1, 0, 1, 1], **options}
+    return {"id": "a", "title": "A", "rooms": [], "wall_segments": [], "view_box": [-1, 0, 1, 1],
+            "plan_graph": {"version": 1, "nodes": [], "edges": [], "rooms": [], "dependencies": []}, **options}
 
 
 @pytest.mark.parametrize("factor", [1, 2.54, 5, 1.37, 0.1, 1000])
@@ -18,7 +19,7 @@ def floor(**options):
 def test_backdrop_and_contact_are_relative_to_the_original_fitted_rectangle(factor, aspect):
     old = floor(cell_cm=factor, plan_aspect=aspect, plan_scale_x=30, plan_scale_y=.01,
                 plan_x=-.125, plan_y=.25, plan_angle=30, plan_opacity=.4)
-    cfg = {"spaces": [old]}
+    cfg = {"model_version": 11, "spaces": [old]}
     pos = {"s": "a", "x": 1001, "y": -.125}
     layout = {"lamp": {**pos, "contact_basis": {"v": 1, "at": dict(pos), "diameter": .1,
                                                "box": [-.05, -.05, .2, .05]}}}
@@ -41,7 +42,7 @@ def test_backdrop_and_contact_are_relative_to_the_original_fitted_rectangle(fact
 
 def test_current_space_never_inherits_legacy_five_and_rejects_old_writers():
     current = floor(coordinate_version=1)
-    cfg = {"spaces": [current, floor(id="b")]}
+    cfg = {"model_version": 11, "spaces": [current, floor(id="b")]}
     new, positions = normalize_pair(cfg, {"x": {"x": .5, "y": 2, "s": "a"}, "y": {"x": .5, "y": 2, "s": "b"}})
     assert [s["cell_cm"] for s in new["spaces"]] == [1, 1]
     assert positions["x"]["y"] == 2 and positions["y"]["y"] == 10
@@ -73,7 +74,7 @@ def test_1848_first_space_cannot_introduce_a_pretransition_frame(previous):
     {"cell_cm": 1001}, {"cell_cm": .01}, {"cell_cm": float("nan")},
 ])
 def test_bad_version_or_factor_refuses_entire_candidate(options):
-    cfg = {"spaces": [floor(), floor(id="b", **options)]}
+    cfg = {"model_version": 11, "spaces": [floor(), floor(id="b", **options)]}
     with pytest.raises(ValueError):
         normalize_pair(cfg, {})
     assert cfg["spaces"][0] == floor()

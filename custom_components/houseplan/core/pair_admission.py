@@ -12,7 +12,7 @@ from .graph_write import (
     normalize_graph_config,
     verify_projection,
 )
-from .plan_format import is_current_pair
+from .plan_format import is_current_pair, require_supported_plan_format
 from .radar_validation import validate_marker_radars
 from .validation import (
     CONFIG_SCHEMA,
@@ -52,6 +52,7 @@ def _current(config: dict, layout: dict) -> tuple[dict, dict]:
 
 def admit_pair(config: dict, layout: dict) -> tuple[dict, dict]:
     """Prove a current pair as it is; convert only a historical one."""
+    require_supported_plan_format(config, layout)
     if not is_current_pair(config, layout):
         from .historical.scale_migration import normalize_pair
 

@@ -58,6 +58,7 @@ from .opening_features import validate_opening_features as validate_opening_feat
 from .opening_repair import MAX_REPAIR_EXAMPLES as MAX_REPAIR_EXAMPLES
 from .opening_repair import merge_repair_reports as merge_repair_reports
 from .opening_repair import repair_imported_openings as repair_imported_openings
+from .plan_format import ObsoletePlanFormat, require_supported_plan_format
 from .plan_format import decode_pair as decode_pair
 from .plan_graph_exact import GraphError as GraphError
 from .portable_recovery import prepare_portable_markers as prepare_portable_markers
@@ -140,6 +141,10 @@ def create_migration_source_export(runtime: PortableRuntime, snapshot: dict[str,
         checked = parse_document(raw)
         _materialize_import_candidate(checked, {"spaces": [], "markers": [], "settings": {}}, {},
             duplicate_policy="skip", same_source=True, content=[], confirmation_required=False)
+    except ImportFailure as err:
+        # A rollback copy may be meant for a previous integration release.
+        if err.code != ObsoletePlanFormat.code:
+            raise
     except (ValueError, TypeError, vol.Invalid) as err:
         raise ImportFailure("invalid_config", "Original migration snapshot cannot be imported") from err
     return document, "houseplan-migration-original.json"
@@ -866,6 +871,12 @@ def parse_document(
         # A future or mixed extension must not disappear in import repair.
         if not isinstance(config_candidate, dict):
             raise vol.Invalid("Configuration must be an object")
+        # The envelope owns the model; a payload claim cannot promote an older file.
+        config_candidate["model_version"] = model
+        source_layout = _json_copy(payload.get("layout") or {})
+        require_supported_plan_format(config_candidate, source_layout)
+        if model == 0 and config_candidate.get("markers"):
+            raise ObsoletePlanFormat
         furniture_version = FURNITURE_EXPORT_VERSIONS[required_workstation_api(config_candidate)]
         if document["export_version"] < furniture_version:
             raise ImportFailure("unsupported_export_version", "The export version does not support these furniture links")
@@ -884,12 +895,7 @@ def parse_document(
                 validate_opening_section_widths(opening, source_plan_span_cm(space))
                 if "opening_features" in opening and document["export_version"] < 3:
                     raise ImportFailure("unsupported_export_version", "Opening features require export version 3")
-        # The envelope is authoritative. Export deliberately omits this field
-        # inside payload.config, but v8 semantic validation still has to run
-        # before an import token can be issued.
-        if model > 0:
-            config_candidate["model_version"] = model
-        decoded = decode_pair(config_candidate, _json_copy(payload.get("layout") or {}))
+        decoded = decode_pair(config_candidate, source_layout)
         config_candidate = decoded.config
         payload["layout"] = decoded.layout
         # #780: the schema step unbinds strips whose marker is not in the
@@ -905,6 +911,8 @@ def parse_document(
         )
         config = _appearance_config(config_candidate)
         config.pop("model_version", None)
+    except ObsoletePlanFormat as err:
+        raise ImportFailure(err.code, str(err)) from err
     except InputLimit as err:
         raise ImportFailure(err.code, str(err), reason=err.reason) from err
     except RecursionError as err:
@@ -2117,10 +2125,9 @@ def _materialize_import_candidate(
     incoming_model = int(prepared.get("model_version", 0) or 0)
     migration: dict[str, int] = {}
     try:
-        # Import preview and apply operate only on the current materialized
-        # wall model. Legacy drafts are converted before copy/remap, so no
-        # current merge path can recreate their carrier.
+        # Recheck detached candidates from preview leases created before the upgrade.
         imported_config["model_version"] = incoming_model
+        require_supported_plan_format(imported_config, prepared["payload"]["layout"])
         imported_config, _ = commit_wall_segment_model(
             imported_config, migration_report=migration,
         )
@@ -2138,7 +2145,7 @@ def _materialize_import_candidate(
         prepared["payload"]["config"] = imported_config
         if prepared["kind"] == "space":
             current_config, _ = commit_wall_segment_model(current_config)
-    except (WallSegmentMigrationError, GraphError) as err:
+    except (ObsoletePlanFormat, WallSegmentMigrationError, GraphError) as err:
         raise ImportFailure(err.code, str(err)) from err
     repairs = _opening_repair_details(prepared, imported_config, incoming_model)
     if prepared["kind"] == "space":

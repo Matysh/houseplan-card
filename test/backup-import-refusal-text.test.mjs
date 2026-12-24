@@ -10,6 +10,7 @@ after(() => {
 const { HouseplanEditorRuntime } = await import('../test-build/houseplan-editor-runtime.js');
 const { TOOLS_LANGUAGE_RUNTIME } = await import('../test-build/i18n/tools.js');
 const { ensureLanguage } = await import('../test-build/i18n/registry.js');
+const { t } = await import('../test-build/i18n.js');
 
 const REFUSALS = ['unsupported_export_version', 'future_model', 'invalid_config'];
 const NEXT_STEP = { en: /Update House Plan|another backup/, ru: /Обновите House Plan|другую копию/,
@@ -19,7 +20,7 @@ const UNCHANGED = { en: /current plan is unchanged/, ru: /Текущий пла�
 
 function textOf(language) {
   const host = { _presentation: { language, locale: { language } }, _config: { language },
-    _t: (key) => `main:${key}` };
+    _t: (key) => t(language, key) };
   const runtime = Object.create(HouseplanEditorRuntime.prototype, { host: { value: host } });
   return (error, importing) => runtime._backupErrorText(error, importing);
 }
@@ -43,4 +44,13 @@ test('ordinary commands and other import errors keep the shared table', () => {
   for (const code of REFUSALS) assert.doesNotMatch(text({ code }), UNCHANGED.en, code);
   for (const code of ['not_plan_transfer', 'unsupported-transfer', 'conflict'])
     assert.equal(text({ code }, true), text({ code }), code);
+});
+
+test('a pre-graph backup points to the specific bridge release in every supported language', async () => {
+  for (const language of Object.keys(UNCHANGED)) {
+    await ensureLanguage(language);
+    const message = textOf(language)({ code: 'obsolete_plan_format' }, true);
+    assert.match(message, UNCHANGED[language], language);
+    assert.match(message, /v1\.84\.0.*v2\.2\.0/, language);
+  }
 });

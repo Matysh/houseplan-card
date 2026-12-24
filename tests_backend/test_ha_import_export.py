@@ -696,25 +696,12 @@ def test_issue_265_python_lineage_matches_shared_fixture() -> None:
         assert bounded is item["bounded"]
 
 
-def test_import_document_canonicalizes_external_coordinates(tmp_path: Path) -> None:
+def test_import_document_canonicalizes_external_layout_without_rebuilding_graph(tmp_path: Path) -> None:
     document = _document(tmp_path)
-    document["model_version"] = 10
-    space = document["payload"]["config"]["spaces"][0]
-    space.pop("plan_graph")
-    room = space["rooms"][0]
-    room["poly"][0][0] = 0.1234567896
-    # A v8 external document is one structural transaction: compatibility
-    # geometry must accompany the edited room projection. Stable IDs do not
-    # change merely because their carrier moved.
-    by_id = {segment["id"]: segment for segment in space["wall_segments"]}
-    for index, segment_id in enumerate(room["wall_ids"]):
-        by_id[segment_id]["a"] = room["poly"][index]
-        by_id[segment_id]["b"] = room["poly"][(index + 1) % len(room["poly"])]
+    graph = copy.deepcopy(document["payload"]["config"]["spaces"][0]["plan_graph"])
     document["payload"]["layout"]["lamp"]["x"] = -0.1234567896
-
     parsed = parse_document(json.dumps(document).encode("utf-8"))
-
-    assert parsed["payload"]["config"]["spaces"][0]["rooms"][0]["poly"][0][0] == 0.12345679
+    assert parsed["payload"]["config"]["spaces"][0]["plan_graph"] == graph
     assert parsed["payload"]["layout"]["lamp"]["x"] == -0.12345679
 
 
@@ -1164,7 +1151,6 @@ def test_invalid_passage_import_is_rejected_before_preview(kind: str, tmp_path: 
         "id": "forged-passage", "type": "passage", "x": 0.5, "y": 0.5,
         "angle": 0, "length": 0.09, "lock": "lock.private",
     }]
-    _downgrade_document_to_v7(document)
     with pytest.raises(ImportFailure) as invalid:
         create_preview(
             SimpleNamespace(integration_version=INTEGRATION_VERSION, instance_id="instance-a", import_previews={}),
@@ -1182,7 +1168,6 @@ def test_canonical_passage_import_survives_space_id_remap(tmp_path: Path) -> Non
         "id": "passage", "type": "passage", "x": 0.5, "y": 0,
         "angle": 0, "length": 0.09, "future": {"kept": True},
     }]
-    _downgrade_document_to_v7(document)
     runtime = SimpleNamespace(integration_version=INTEGRATION_VERSION, instance_id="instance-a", import_previews={})
     response = create_preview(
         runtime, json.dumps(document).encode(), owner_id="alice", duplicate_policy="skip",
@@ -1190,9 +1175,6 @@ def test_canonical_passage_import_survives_space_id_remap(tmp_path: Path) -> Non
         current_layout_data={"layout": {}, "rev": 1}, config_root=tmp_path,
     )
     candidate = get_candidate(runtime, response["token"], "alice")
-    # create_preview owns the v7→current-model materialization before the merge. Calling
-    # build_space_merge again with the untouched v7 source would deliberately
-    # bypass that production boundary and mix model versions.
     merged = candidate["target_config"]
     passage = merged["spaces"][-1]["openings"][0]
     assert passage["type"] == "passage"
@@ -1206,7 +1188,6 @@ def test_canonical_passage_full_preview_preserves_geometry_and_extensions(tmp_pa
         "id": "passage", "type": "passage", "x": 0.4, "y": 0,
         "angle": 0, "length": 0.12, "future": {"kept": True},
     }]
-    _downgrade_document_to_v7(document)
     runtime = SimpleNamespace(integration_version=INTEGRATION_VERSION, instance_id="instance-a", import_previews={})
     response = create_preview(
         runtime, json.dumps(document).encode(), owner_id="alice", duplicate_policy="skip",
@@ -1221,7 +1202,7 @@ def test_canonical_passage_full_preview_preserves_geometry_and_extensions(tmp_pa
 
 
 @pytest.mark.parametrize("current_kind", ["empty", "other"])
-def test_full_preview_preserves_legacy_near_end_partition_opening(
+def test_full_preview_preserves_graph_near_end_partition_opening(
     tmp_path: Path, current_kind: str,
 ) -> None:
     document = _document(tmp_path, "full")
@@ -1236,6 +1217,10 @@ def test_full_preview_preserves_legacy_near_end_partition_opening(
         "angle": 0, "length": 0.2,
         "host": {"kind": "partition", "id": "wall", "t": 0.1},
     }]
+    materialized, _ = commit_wall_segment_model({**document["payload"]["config"], "model_version": 10})
+    materialized.pop("model_version")
+    document["payload"]["config"] = materialized
+    document["model_version"] = PLAN_MODEL_VERSION
     current = (
         {"spaces": [], "markers": [], "settings": {}}
         if current_kind == "empty" else _config()
@@ -3411,6 +3396,7 @@ async def test_setup_recovers_exact_optimize_storage_roundtrip_pair(
         / "optimize-storage-roundtrip.json"
     ).read_text(encoding="utf-8"))
     expected = fixture["expected"]
+    expected["config"], _ = commit_wall_segment_model(expected["config"])
 
     entry = await _setup(hass)
     rt = get_data(hass)
@@ -3909,223 +3895,37 @@ def test_issue_780_plan_only_export_keeps_geometry_without_device_links(tmp_path
     assert parsed["payload"]["config"]["spaces"][0]["led_strips"][0]["marker"] is None
 
 
-# --- #1033: openings whose host no longer holds them are repaired, not refused.
+# --- #1033: missing supports and forged import repair metadata.
 
-def _opening_house_document(tmp_path: Path, kind: str = "full") -> dict:
-    from tests_backend.test_opening_repair import _door, _house, _partition_door
+def test_graph_backup_detaches_invalid_opening_without_rebuilding_the_graph(tmp_path: Path) -> None:
+    from tests_backend.test_opening_repair import _door, _house
 
-    config = _house(
-        _door("d1", 0.3, lock="lock.front"), _door("w1", 0.5, 0.06), _partition_door(),
-    )
+    config = _house(_door("d1", 0.3, lock="lock.front"))
     document, _ = create_export(
-        SimpleNamespace(integration_version=INTEGRATION_VERSION, instance_id="instance-a"), {"config": config, "rev": 2},
-        {"layout": {}, "rev": 3}, kind=kind, space_id="ground" if kind == "space" else None,
-        card_version="review", config_root=tmp_path,
+        SimpleNamespace(integration_version=INTEGRATION_VERSION, instance_id="instance-a"),
+        {"config": config, "rev": 2}, {"layout": {}, "rev": 3},
+        kind="full", space_id=None, card_version="review", config_root=tmp_path,
     )
-    # These #1033 cases deliberately corrupt historical opening projections.
-    # Current11 graph projections fail closed; legacy repair keeps its contract.
-    document["model_version"] = 10
-    for space in document["payload"]["config"]["spaces"]:
-        space.pop("plan_graph")
-        for opening in space.get("openings", []):
-            if opening.get("host"):
-                opening["host"].pop("tq", None)
-    return document
-
-
-def _doc_opening(document: dict, opening_id: str, space: int = 0) -> dict:
-    return next(o for o in document["payload"]["config"]["spaces"][space]["openings"]
-                if o["id"] == opening_id)
-
-
-def _break_far(document: dict) -> str:
-    _doc_opening(document, "d1")["y"] = 0.3
-    return "d1"
-
-
-def _break_overlap(document: dict) -> str:
-    window = _doc_opening(document, "w1")
-    window["x"], window["host"]["t"] = 0.32, 0.3
-    return "w1"
-
-
-def _break_fit(document: dict) -> str:
-    _doc_opening(document, "d1")["length"] = 0.5
-    return "d1"
-
-
-def _break_partition(document: dict) -> str:
-    _doc_opening(document, "pd")["length"] = 0.3
-    return "pd"
-
-
-def _break_gone_host(document: dict) -> str:
-    _doc_opening(document, "d1")["host"]["id"] = "wall-gone"
-    return "d1"
-
-
-def _break_near(document: dict) -> str:
-    _doc_opening(document, "d1")["y"] = 0.2 + (1 / 240) * 0.01
-    return "d1"
-
-
-def _preview(tmp_path: Path, document: dict, current: dict | None = None):
-    runtime = SimpleNamespace(integration_version=INTEGRATION_VERSION, instance_id="instance-a", import_previews={})
-    response = create_preview(
-        runtime, json.dumps(document).encode(), owner_id="alice", duplicate_policy="skip",
-        current_config_data={"config": current or _config(), "rev": 1},
-        current_layout_data={"layout": {}, "rev": 1}, config_root=tmp_path,
-    )
-    return runtime, response, get_candidate(runtime, response["token"], "alice")
-
-
-def test_issue1033_full_import_keeps_a_door_off_its_wall_after_confirmation(tmp_path: Path) -> None:
-    document = _opening_house_document(tmp_path)
-    _break_far(document)
-    door = copy.deepcopy(_doc_opening(document, "d1"))
-    with pytest.raises(vol.Invalid, match="must match its host"):
-        from custom_components.houseplan.validation import CONFIG_SCHEMA
-        CONFIG_SCHEMA({**copy.deepcopy(document["payload"]["config"]), "model_version": 10})
-    _runtime, response, candidate = _preview(tmp_path, document)
-    preview = response["preview"]
-    assert preview["opening_repairs"] == {
-        "rehosted": 0, "detached": 1, "legacy_detached": 0,
-        "examples": [{"space_id": "ground", "space_title": "Ground", "opening_id": "d1",
-                      "type": "door", "result": "detached"}],
-    }
-    assert preview["confirmation_required"] is True
-    assert "openings_detached" in preview["warnings"]
-    assert "content_detach_required" not in preview["warnings"]
-    with pytest.raises(ImportFailure) as refused:
-        prepare_apply(candidate, {}, {}, confirm_missing_content=False)
-    assert refused.value.code == "content_confirmation_required"
-    config, _layout, details = prepare_apply(candidate, {}, {}, confirm_missing_content=True)
-    imported = next(o for o in config["spaces"][0]["openings"] if o["id"] == "d1")
-    assert imported == {key: value for key, value in legacy_shape_cm(door).items() if key != "host"}
-    assert details["opening_repairs"]["detached"] == 1
-    # A recheck of the same preview keeps the confirmation it needs.
-    again = revalidate_candidate(
-        candidate, {"config": _config(), "rev": 1}, {"layout": {}, "rev": 1},
-        duplicate_policy="skip", config_root=tmp_path,
-    )
-    assert again["preview"]["confirmation_required"] is True
-    assert again["preview"]["opening_repairs"]["detached"] == 1
-
-
-def test_issue1033_a_door_just_off_its_wall_is_put_back_without_confirmation(tmp_path: Path) -> None:
-    from custom_components.houseplan.validation import CONFIG_SCHEMA
-
-    document = _opening_house_document(tmp_path)
-    host_id = _doc_opening(document, "d1")["host"]["id"]
-    _break_near(document)
-    _runtime, response, candidate = _preview(tmp_path, document)
-    preview = response["preview"]
-    assert (preview["opening_repairs"]["rehosted"], preview["opening_repairs"]["detached"]) == (1, 0)
-    assert preview["confirmation_required"] is False
-    assert "openings_detached" not in preview["warnings"]
-    config, _layout, _details = prepare_apply(candidate, {}, {}, confirm_missing_content=False)
-    door = next(o for o in config["spaces"][0]["openings"] if o["id"] == "d1")
-    assert door["host"]["id"] == host_id and door["y"] == 1
-    assert CONFIG_SCHEMA(copy.deepcopy(config)) == config
-
-
-@pytest.mark.parametrize("breaks,result", [
-    (_break_far, "detached"), (_break_overlap, "detached"), (_break_fit, "detached"),
-    (_break_partition, "detached"), (_break_gone_host, "rehosted"),
-])
-def test_issue1033_repair_touches_nothing_but_the_broken_opening(tmp_path: Path, breaks, result) -> None:
-    from custom_components.houseplan.validation import CONFIG_SCHEMA
-
-    reference_document = _opening_house_document(tmp_path)
-    document = copy.deepcopy(reference_document)
-    broken = breaks(document)
-    _, response, candidate = _preview(tmp_path, document)
-    repairs = response["preview"]["opening_repairs"]
-    assert repairs[result] == 1 and repairs["rehosted" if result == "detached" else "detached"] == 0
-    assert repairs["examples"][0]["opening_id"] == broken
-    config, _layout, _details = prepare_apply(candidate, {}, {}, confirm_missing_content=True)
-    assert CONFIG_SCHEMA(copy.deepcopy(config)) == config
-    # The same file without the broken opening imports to the same plan.
-    space = reference_document["payload"]["config"]["spaces"][0]
-    space["openings"] = [o for o in space["openings"] if o["id"] != broken]
-    _, _, reference = _preview(tmp_path, reference_document)
-    expected, _layout, _details = prepare_apply(reference, {}, {}, confirm_missing_content=True)
-    actual_space, expected_space = config["spaces"][0], expected["spaces"][0]
-    for key in set(actual_space) | set(expected_space):
-        if key != "openings":
-            assert actual_space.get(key) == expected_space.get(key), key
-    assert [o for o in actual_space["openings"] if o["id"] != broken] == expected_space["openings"]
-    assert {k: v for k, v in config.items() if k != "spaces"} == \
-        {k: v for k, v in expected.items() if k != "spaces"}
-
-
-def test_issue1033_space_import_repairs_only_the_incoming_space(tmp_path: Path) -> None:
-    current = _config()
-    document = _opening_house_document(tmp_path, "space")
-    _break_far(document)
-    _, response, candidate = _preview(tmp_path, document, current)
+    document["payload"]["config"]["spaces"][0]["openings"][0]["y"] = 0.3
+    original = document["payload"]["config"]["spaces"][0]["plan_graph"]
+    rt = SimpleNamespace(integration_version=INTEGRATION_VERSION, instance_id="instance-a", import_previews={})
+    response = create_preview(rt, json.dumps(document).encode(), owner_id="alice", duplicate_policy="skip",
+        current_config_data={"config": _config(), "rev": 1},
+        current_layout_data={"layout": {}, "rev": 1}, config_root=tmp_path)
     assert response["preview"]["opening_repairs"]["detached"] == 1
     assert response["preview"]["confirmation_required"] is True
-    config, _layout, _details = prepare_apply(candidate, {}, {}, confirm_missing_content=True)
-    _, _, unbroken = _preview(tmp_path, _opening_house_document(tmp_path, "space"), current)
-    expected, _layout, _details = prepare_apply(unbroken, {}, {}, confirm_missing_content=True)
-    assert len(config["spaces"]) == 2
-    assert config["spaces"][0] == expected["spaces"][0]  # the current space is untouched
-    incoming = {o.get("lock") or o["type"]: o for o in config["spaces"][1]["openings"]}
-    assert "host" not in incoming["lock.front"]
-    assert incoming["lock.front"]["y"] == 1.5
-    file_openings = {o.get("lock") or o["type"]: o for o in document["payload"]["config"]["spaces"][0]["openings"]}
-    for key, opening in incoming.items():
-        if key == "lock.front":
-            continue
-        source = legacy_shape_cm(file_openings[key])
-        assert {k: opening[k] for k in ("x", "y", "angle", "length", "type")} == \
-            {k: source[k] for k in ("x", "y", "angle", "length", "type")}
-        assert opening["host"]["t"] == source["host"]["t"]
+    candidate = get_candidate(rt, response["token"], "alice")
+    prepared = candidate["document"]["payload"]["config"]["spaces"][0]
+    assert prepared["plan_graph"] == original
+    assert "host" not in prepared["openings"][0]
 
 
-def test_issue1033_older_model_reports_what_its_migration_left_unhosted(tmp_path: Path) -> None:
+def test_graph_backup_ignores_forged_opening_repair_report(tmp_path: Path) -> None:
     document = _document(tmp_path, "full")
-    document["payload"]["config"]["spaces"][0]["openings"] = [
-        {"id": "on-wall", "type": "door", "x": 0.5, "y": 0, "angle": 0, "length": 0.09},
-        {"id": "orphan", "type": "window", "x": 0.5, "y": 0.4, "angle": 0, "length": 0.05},
-    ]
-    _downgrade_document_to_v7(document)
-    _, response, candidate = _preview(tmp_path, document)
-    repairs = response["preview"]["opening_repairs"]
-    assert repairs == {
-        "rehosted": 0, "detached": 0, "legacy_detached": 1,
-        "examples": [{"space_id": "ground", "space_title": "Ground", "opening_id": "orphan",
-                      "type": "window", "result": "detached"}],
-    }
-    assert response["preview"]["confirmation_required"] is False
-    config, _layout, _details = prepare_apply(candidate, {}, {}, confirm_missing_content=False)
-    openings = {o["id"]: o for o in config["spaces"][0]["openings"]}
-    assert "host" in openings["on-wall"] and "host" not in openings["orphan"]
+    document.setdefault("transfer", {})["opening_repairs"] = {"rehosted": 0, "detached": 5, "examples": []}
+    parsed = parse_document(json.dumps(document).encode())
+    assert parsed["transfer"]["opening_repairs"]["detached"] == 0
 
-
-def test_issue1033_other_invalid_geometry_is_still_refused(tmp_path: Path) -> None:
-    document = _opening_house_document(tmp_path)
-    _break_far(document)
-    document["payload"]["config"]["spaces"][0]["decor"] = [
-        {"id": "flat", "kind": "rect", "x": 0.1, "y": 0.1, "w": 0, "h": 0.1},
-    ]
-    with pytest.raises(ImportFailure) as refused:
-        _preview(tmp_path, document)
-    assert refused.value.code == "invalid_config"
-
-
-def test_issue1033_a_forged_repair_report_in_the_file_is_ignored(tmp_path: Path) -> None:
-    document = _opening_house_document(tmp_path)
-    document.setdefault("transfer", {})["opening_repairs"] = {"rehosted": 0, "detached": 0, "examples": []}
-    _break_far(document)
-    _, response, _candidate = _preview(tmp_path, document)
-    assert response["preview"]["opening_repairs"]["detached"] == 1
-    clean = _opening_house_document(tmp_path)
-    clean.setdefault("transfer", {})["opening_repairs"] = {"rehosted": 0, "detached": 5, "examples": []}
-    _, response, _candidate = _preview(tmp_path, clean)
-    assert response["preview"]["opening_repairs"]["detached"] == 0
-    assert response["preview"]["confirmation_required"] is False
 
 @pytest.mark.parametrize("kind,plan_only", [("full", False), ("space", False), ("space", True)])
 def test_issue1000_alert_definitions_full_space_json_and_plan_only(tmp_path: Path, kind: str, plan_only: bool) -> None:

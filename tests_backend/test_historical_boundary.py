@@ -14,6 +14,7 @@ import pytest
 from custom_components.houseplan.core.historical import config_migrations as decoder
 from custom_components.houseplan.core.pair_admission import admit_pair
 from custom_components.houseplan.core.plan_format import (
+    ObsoletePlanFormat,
     canonical_config,
     decode_pair,
     has_historical_fields,
@@ -33,7 +34,6 @@ ENTRANCES = {
     ("core/graph_write.py", "normalize_graph_config"),  # a model below 11
     ("core/import_export.py", "create_migration_source_export"),  # the retained original
     ("core/plan_commands.py", "geometry_repair"),  # manual repair of old proportions
-    ("store.py", "_async_convert_pair"),  # centimetres at setup
 }
 
 
@@ -118,6 +118,10 @@ assert any("houseplan.core.historical" in name for name in sys.modules)
 def test_recognition_follows_the_document_and_not_the_release_number(tag):
     config, layout = home.pair(tag)
     assert is_current_pair(config, layout) is (tag == home.CURRENT)
+    if tag in home.PRE_GRAPH:
+        with pytest.raises(ObsoletePlanFormat):
+            admit_pair(config, layout)
+        return
     upgraded = admit_pair(config, layout)
     assert is_current_pair(*upgraded)
     assert admit_pair(*upgraded) == upgraded
@@ -169,7 +173,6 @@ RETIRED = {
     "decor-text-size": lambda c: c["spaces"][0]["decor"][1].update(size="m"),
     "weather-option": lambda c: c["settings"].update(weather_entity=None),
     "seeded-show-all": lambda c: c["settings"].update(filter_seeded=True, show_all=True),
-    "square-canvas": lambda c: c["spaces"][0].update(aspect=2),
 }
 
 
@@ -178,8 +181,7 @@ def test_every_decoder_step_is_recognised(step):
     config, layout = _with(RETIRED[step]), home.pair(home.CURRENT)[1]
     assert has_historical_fields(config) and not is_current_pair(config, layout)
     assert step in decode_pair(config, layout).steps
-    if step != "square-canvas":  # needs positions too, so the config-only door leaves it
-        assert not has_historical_fields(canonical_config(config))
+    assert not has_historical_fields(canonical_config(config))
 
 
 def test_no_decoder_step_is_missing_from_the_list_above():

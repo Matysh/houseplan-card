@@ -190,7 +190,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HouseplanConfigEntry) ->
     recovered_import = False
     async with data.write_lock:
         try:
-            resolved = await async_resolve_pending_pair(data)
+            resolved = await async_resolve_pending_pair(data, startup=True)
             interrupted = resolved.recovered_kind
             resolved = await async_migrate_scale(data, resolved)
         except Exception as err:  # noqa: BLE001 - retain the original pair/intent for retry

@@ -1,11 +1,14 @@
-"""Direct upgrade and restore from frozen old producers on a Home Assistant Store (#1864)."""
+"""Graph-format cutoff and centimetre conversion on a real Home Assistant Store."""
 from __future__ import annotations
 
+import hashlib
 import importlib.abc
+import io
 import json
 import sys
 from copy import deepcopy
 from pathlib import Path
+from zipfile import ZipFile
 
 import historical_home as home
 import pytest
@@ -48,7 +51,8 @@ def blocked_history(monkeypatch):
 
 def seed(hass, hass_storage, tag: str) -> tuple[dict, dict]:
     """The exact files of that release, with the pictures and attachments beside them."""
-    envelopes = home.store(tag)
+    envelopes = (tuple(json.loads((home.FIXTURES / "v2.1.3" / f"untouched-store-{half}.json").read_bytes())
+        for half in ("config", "layout")) if tag == "v2.1.3-untouched" else home.store(tag))
     for key, envelope in zip(STORE_KEYS, envelopes, strict=True):
         assert envelope["key"] == key
         hass_storage[key] = deepcopy(envelope)
@@ -131,8 +135,8 @@ async def archive(call, http, **message) -> bytes:
     return await response.read()
 
 
-@pytest.mark.parametrize("tag", home.STORES)
-async def test_every_frozen_store_upgrades_directly_and_only_once(hass, hass_storage, hass_ws_client,
+@pytest.mark.parametrize("tag", home.GRAPH_STORES)
+async def test_frozen_graph_store_upgrades_directly_and_only_once(hass, hass_storage, hass_ws_client,
                                                                   hass_client, monkeypatch, tag):
     seed(hass, hass_storage, tag)
     entry = await start(hass)
@@ -160,8 +164,8 @@ async def test_every_frozen_store_upgrades_directly_and_only_once(hass, hass_sto
     assert edited["config"]["settings"] == config["config"]["settings"] and after == layout
 
 
-@pytest.mark.parametrize("tag", home.PORTABLE)
-async def test_every_frozen_portable_file_restores_directly_and_exports_the_same(
+@pytest.mark.parametrize("tag", home.GRAPH_STORES)
+async def test_frozen_graph_json_restores_directly_and_exports_the_same(
         hass, hass_storage, hass_ws_client, hass_client, tag):
     entry = await start(hass)
     seed_files(hass)
@@ -180,8 +184,8 @@ async def test_every_frozen_portable_file_restores_directly_and_exports_the_same
     assert_files(hass)
 
 
-@pytest.mark.parametrize("tag", home.PORTABLE)
-async def test_one_old_space_joins_a_current_home_without_changing_it(hass, hass_storage, hass_ws_client,
+@pytest.mark.parametrize("tag", home.GRAPH_STORES)
+async def test_graph_space_joins_a_current_home_without_changing_it(hass, hass_storage, hass_ws_client,
                                                                       hass_client, tag):
     seed(hass, hass_storage, home.CURRENT)
     entry = await start(hass)
@@ -335,8 +339,8 @@ async def test_old_proportion_repair_does_not_move_devices_of_a_centimetre_floor
     assert (writes, await stored(entry)) == ([], before)
 
 
-@pytest.mark.parametrize("tag", ["v1.80.1", "v2.1.3"])
-async def test_the_block_is_real_for_an_old_store_and_an_old_file(blocked_history, hass, hass_storage, tag):
+async def test_centimetre_upgrade_needs_the_coordinate_reader(blocked_history, hass, hass_storage):
+    tag = "v2.1.3"
     from custom_components.houseplan.core.import_export import parse_document
     from custom_components.houseplan.core.pair_admission import admit_pair
 
@@ -351,7 +355,7 @@ async def test_the_block_is_real_for_an_old_store_and_an_old_file(blocked_histor
 
 
 async def test_unconvertible_plan_is_explained_and_the_notice_clears(hass, hass_storage, monkeypatch):
-    config, _layout = seed(hass, hass_storage, "v1.80.1")
+    seed(hass, hass_storage, "v2.1.3")
     # A floor of the wrong scale is worse than no floor: the source is refused.
     broken = hass_storage[STORE_KEYS[0]]["data"]["config"]
     broken["spaces"][0]["rooms"][1]["poly"][0] = [.9, .9]
@@ -366,31 +370,26 @@ async def test_unconvertible_plan_is_explained_and_the_notice_clears(hass, hass_
 
     # The documented action: working copies put back, then another start.
     assert await hass.config_entries.async_unload(entry.entry_id)
-    seed(hass, hass_storage, "v1.80.1")
+    seed(hass, hass_storage, "v2.1.3")
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert ir.async_get(hass).async_get_issue(DOMAIN, PLAN_UPGRADE_ISSUE) is None
     restored, places = await stored(entry)
-    home.check(restored["config"], places["layout"], "v1.80.1")
+    home.check(restored["config"], places["layout"], "v2.1.3")
 
 
 @pytest.mark.parametrize("failure,notice", [
     ("snapshot", "snapshot_unavailable"), ("write", "rolled_back"),
     ("rejected_disk", "snapshot_unavailable"), ("rejected_plan", "source_invalid")])
-@pytest.mark.parametrize("tag", ["v1.47.0", "v2.1.3"])
-async def test_a_failed_last_step_names_its_reason_and_keeps_the_original(hass, hass_storage, monkeypatch, tag,
+async def test_a_failed_last_step_names_its_reason_and_keeps_the_original(hass, hass_storage, monkeypatch,
                                                                           failure, notice):
+    tag = "v2.1.3"
     """The step that failed is undone; the pair of the old release stays recoverable."""
     from custom_components.houseplan import plan_graph_source, websocket_api
     from custom_components.houseplan.import_export import ImportFailure
-    from custom_components.houseplan.store import (
-        CONFIG_MIGRATION_BACKUP,
-        migrate_config_background_mode,
-    )
+    from custom_components.houseplan.store import CONFIG_MIGRATION_BACKUP
 
     originals = [half["data"] for half in seed(hass, hass_storage, tag)]
-    if tag == "v1.47.0":  # Home Assistant's own Store minor 1 -> 2 step runs on every read
-        originals[0] = migrate_config_background_mode(deepcopy(originals[0]))
     save = HouseplanStore.async_save
 
     async def full_disk(store, data):
@@ -416,12 +415,7 @@ async def test_a_failed_last_step_names_its_reason_and_keeps_the_original(hass, 
         issue = ir.async_get(hass).async_get_issue(DOMAIN, PLAN_UPGRADE_ISSUE)
         assert issue.translation_key == f"plan_upgrade_{notice}"
         config, layout = await stored(entry)
-        kept = layout.get(CONFIG_MIGRATION_BACKUP)
-        if tag == "v2.1.3":  # nothing but the centimetres was left to convert
-            assert [config, layout] == originals and kept is None
-        else:
-            assert [kept["config_data"], kept["layout_data"]] == originals
-            assert not any("coordinate_version" in space for space in config["config"]["spaces"])
+        assert [config, layout] == originals and CONFIG_MIGRATION_BACKUP not in layout
     assert await hass.config_entries.async_reload(entry.entry_id)
     config, layout = await stored(entry)
     home.check(config["config"], layout["layout"], tag)
@@ -438,7 +432,7 @@ async def test_removing_the_integration_removes_its_notice(hass, hass_storage):
 
 
 @pytest.mark.parametrize("half", STORE_KEYS)
-@pytest.mark.parametrize("tag", ["v1.47.0", "v1.60.0", "v1.80.1", "v2.1.3"])
+@pytest.mark.parametrize("tag", ["v1.84.0", "v2.1.3"])
 async def test_an_interrupted_upgrade_finishes_or_returns_the_original_pair(hass, hass_storage, monkeypatch,
                                                                             tag, half):
     """Each plan write of the upgrade fails once in turn; the person only restarts."""
@@ -492,7 +486,7 @@ def _broken(tag: str, change) -> bytes:
 @pytest.mark.parametrize("raw,code", [
     (_broken("v1.69.0", lambda d: d.update(export_version=999)), "unsupported_export_version"),
     (_broken("v1.69.0", lambda d: d.update(model_version=99)), "future_model"),
-    (_broken("v1.80.1", lambda d: d["payload"]["config"]["spaces"][0].update(rooms="broken")), "invalid_config"),
+    (_broken("v2.1.3", lambda d: d["payload"]["config"]["spaces"][0].update(rooms="broken")), "invalid_config"),
     ((home.FIXTURES / "v1.80.1/full.json").read_bytes()[:-400], "invalid_json"),
 ], ids=["format", "newer", "damaged", "cut"])
 async def test_refused_file_leaves_the_current_home_untouched(hass, hass_storage, hass_client, monkeypatch,
@@ -502,5 +496,80 @@ async def test_refused_file_leaves_the_current_home_untouched(hass, hass_storage
     before, writes = await stored(entry), spy_writes(monkeypatch)
     response = await (await hass_client()).post("/api/houseplan/import/preview", data=raw)
     assert (response.status, (await response.json())["error"]) == (400, code)
+    assert (writes, await stored(entry)) == ([], before)
+    assert_files(hass)
+
+
+@pytest.mark.parametrize("tag", (*home.PRE_GRAPH, "v2.1.3-untouched"))
+@pytest.mark.parametrize("pending", [False, True])
+async def test_refused_store_preserves_raw_pair_and_pre_graph_intent(
+    blocked_history, hass, hass_storage, monkeypatch, tag, pending,
+):
+    seed(hass, hass_storage, tag)
+    cfg, loc = (hass_storage[key]["data"] for key in STORE_KEYS)
+    if pending:
+        loc["optimize_pending"] = {"kind": "config_migration", "config": deepcopy(cfg["config"]),
+            "layout": deepcopy(loc["layout"]), "config_rev": cfg["rev"] + 1, "layout_rev": loc["rev"] + 1}
+    before = deepcopy([hass_storage[key] for key in STORE_KEYS])
+    writes = spy_writes(monkeypatch)
+    entry = await start(hass)
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, PLAN_UPGRADE_ISSUE)
+    assert issue.translation_key == "plan_upgrade_obsolete_plan_format"
+    assert entry.runtime_data.coordinate_recovery == "obsolete_plan_format"
+    assert entry.runtime_data.config_store.coordinate_read_only
+    assert (writes, [hass_storage[key] for key in STORE_KEYS]) == ([], before)
+    assert_files(hass)
+
+
+def old_zip(path, *, missing_graph):
+    with ZipFile(path) as source:
+        infos = source.infolist()
+        entries = {info.filename: source.read(info) for info in infos}
+    document = json.loads(entries["document.json"])
+    if missing_graph:
+        document["payload"]["config"]["spaces"][0].pop("plan_graph")
+    else:
+        document["model_version"] = 10
+    manifest = json.loads(entries["manifest.json"])
+    data = entries["document.json"] = json.dumps(document).encode()
+    manifest["document"].update(bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+    entries["manifest.json"] = json.dumps(manifest).encode()
+    result = io.BytesIO()
+    with ZipFile(result, "w") as archive:
+        for info in infos:
+            archive.writestr(info, entries[info.filename])
+    return result.getvalue()
+
+
+@pytest.mark.parametrize("route,kind", [
+    ("import", "full"), ("import", "space"), ("backup/import", "full-backup"), ("transfer/import", "plan-transfer"),
+])
+@pytest.mark.parametrize("missing_graph", [False, True])
+async def test_every_import_route_refuses_the_old_model_or_missing_graph_before_writing(
+    hass, hass_storage, hass_client, monkeypatch, route, kind, missing_graph,
+):
+    seed(hass, hass_storage, home.CURRENT)
+    entry = await start(hass)
+    before, writes = await stored(entry), spy_writes(monkeypatch)
+    if route == "import":
+        def obsolete(document):
+            if missing_graph:
+                document["payload"]["config"]["spaces"][0].pop("plan_graph")
+            else:
+                document.update(model_version=10, card_version="v2.1.3", integration_version="v2.1.3")
+
+        if missing_graph:
+            document = json.loads((home.FIXTURES / "v2.1.3" / f"{kind}.json").read_bytes())
+            obsolete(document)
+        elif kind == "full":
+            document = json.loads((home.FIXTURES / "v2.1.3/untouched-original.json").read_bytes())
+        else:
+            document = json.loads((home.FIXTURES / "v1.80.1" / f"{kind}.json").read_bytes())
+        raw = json.dumps(document).encode()
+    else:
+        raw = old_zip(ARCHIVES / "v1.86.1" / f"{kind}.zip", missing_graph=missing_graph)
+    response = await (await hass_client()).post(f"/api/houseplan/{route}/preview", data=raw,
+        headers={"X-Houseplan-Operation": "a" * 32})
+    assert (response.status, (await response.json())["error"]) == (400, "obsolete_plan_format")
     assert (writes, await stored(entry)) == ([], before)
     assert_files(hass)

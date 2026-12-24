@@ -80,21 +80,18 @@ def test_vacuum_explicit_current_mode_wins(trail, mode, expected):
     assert m.migrate_pair(config, {}).config["markers"][0]["vacuum"] == {"trail_mode": expected}
 
 
-def test_square_precedes_physical_units_and_supports_the_old_half_written_intent():
+def test_old_canvas_and_interrupted_conversion_are_rejected():
     config = old_config()
+    config["model_version"] = 11
     space = config["spaces"][0]
+    space["plan_graph"] = {"version": 1, "nodes": [], "edges": [], "rooms": [], "dependencies": []}
+    layout = {"lamp": {"s": "floor", "x": 0.2, "y": 0.4}}
     space["aspect"] = 0.5
-    space["cell_cm"] = 5
-    source_layout = {"lamp": {"s": "floor", "x": 0.2, "y": 0.4}}
-    pair = m.migrate_pair(config, source_layout)
-    assert pair.steps[0] == "square-canvas"
-    assert pair.layout["lamp"] == {"s": "floor", "x": 0.35, "y": 0.4}
-    assert pair.config["spaces"][0]["cell_cm"] == 10
-    assert pair.config["spaces"][0]["decor"][0]["width_cm"] == pytest.approx(4.8)
-    half_config = deepcopy(config)
-    m.migrate_config(half_config)
-    half = m.migrate_pair(half_config, source_layout, square_pending={"floor": 0.5})
-    assert half.config == pair.config and half.layout == pair.layout
+    with pytest.raises(plan_format.ObsoletePlanFormat):
+        plan_format.require_supported_plan_format(config, layout)
+    del space["aspect"]
+    with pytest.raises(plan_format.ObsoletePlanFormat):
+        plan_format.require_supported_plan_format(config, layout, square_pending={"floor": 0.5})
 
 
 def test_largest_old_styles_convert_and_live_links_are_retained_exactly():

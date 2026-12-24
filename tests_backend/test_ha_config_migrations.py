@@ -24,11 +24,42 @@ def _allow_integration(enable_custom_integrations):
     yield
 
 
+def empty_graph():
+    return {"version": 1, "nodes": [], "edges": [], "rooms": [], "dependencies": []}
+
+
 def source():
-    return {"config": {"spaces": [{"id": "s", "title": "Floor", "aspect": 2, "rooms": []}],
+    return {"config": {"model_version": 11, "spaces": [{"id": "s", "title": "Floor",
+                          "rooms": [], "wall_segments": [], "view_box": [0, 0, 1, 1],
+                          "plan_graph": empty_graph()}],
                        "markers": [{"id": "lamp", "binding": "virtual", "display": "ripple"}],
                        "settings": {"future": [1, 2], "weather_entity": "weather.home"}}, "rev": 3,
             "future_wrapper": {"keep": True}}
+
+
+def scalar_fixture():
+    from custom_components.houseplan.core.graph_write import normalize_graph_config
+
+    fixture = json.loads((Path(__file__).parents[1] / "test/fixtures/config-lifecycle/migration-v1.json").read_text())
+    for example in [fixture, *fixture["variants"]]:
+        before, expected = example["before"], example["expected"]
+        # The shared v1 test vector starts before square-canvas migration.
+        # Test all of its scalar rules on the already converted graph instead.
+        supplied, drawn = before["config"]["spaces"][0], expected["config"]["spaces"][0]
+        supplied.pop("aspect")
+        supplied["view_box"] = drawn["view_box"]
+        supplied["rooms"][0]["poly"] = drawn["rooms"][0]["poly"]
+        for field in ("plan_aspect", "cell_cm"):
+            if field in drawn:
+                supplied[field] = drawn[field]
+        for old_shape, shape in zip(supplied["decor"], drawn["decor"], strict=True):
+            for axis in ("x", "y", "x1", "y1", "x2", "y2"):
+                if axis in shape:
+                    old_shape[axis] = shape[axis]
+        before["layout"] = deepcopy(expected["layout"])
+        for stage in (before, expected):
+            stage["config"] = normalize_graph_config(stage["config"])
+    return fixture
 
 
 async def seed(hass, runtime=None):
@@ -41,7 +72,8 @@ async def seed(hass, runtime=None):
 
 async def test_retained_scalar_does_not_rewrite_store_or_narrow_write_validation(hass):
     runtime = create_data(hass)
-    config = {"spaces": [{"id": "s", "title": "Floor", "coordinate_version": 1,
+    config = {"model_version": 11, "spaces": [{"id": "s", "title": "Floor", "coordinate_version": 1,
+                          "plan_graph": empty_graph(),
                           "decor": [{"id": "wide", "kind": "line", "width": 10_000}]}],
               "settings": {}}
     stored_config = {"config": config, "rev": 3}
@@ -69,11 +101,11 @@ async def test_canonical_pair_persists_once_and_retains_original_snapshot(hass):
         first = await async_resolve_pending_pair(runtime)
         second = await async_resolve_pending_pair(runtime)
     assert first.config_data == second.config_data and first.layout_data == second.layout_data
-    assert first.config_data["rev"] == 4 and first.layout_data["rev"] == 8
+    assert first.config_data["rev"] == 4 and first.layout_data["rev"] == 7
     assert first.config_data["future_wrapper"] == {"keep": True}
     assert first.layout_data["future_metadata"] == {"keep": True}
     assert first.config_data["config"]["markers"][0]["display"] == "icon_ripple"
-    assert first.layout_data["layout"]["lamp"]["y"] == 0.35
+    assert first.layout_data["layout"]["lamp"]["y"] == 0.2
     backup = first.layout_data[CONFIG_MIGRATION_BACKUP]
     assert backup["config_data"] == before_config and backup["layout_data"] == before_layout
     assert first.layout_data[CONFIG_MIGRATION_PASSPORT]["version"] == 1
@@ -108,7 +140,7 @@ async def test_failed_half_keeps_recoverable_original_and_next_load_finishes(has
         assert pending["final_metadata"][CONFIG_MIGRATION_BACKUP]["config_data"] == before
     async with runtime.write_lock:
         recovered = await async_resolve_pending_pair(runtime)
-    assert recovered.config_data["rev"] == 4 and recovered.layout_data["rev"] == 8
+    assert recovered.config_data["rev"] == 4 and recovered.layout_data["rev"] == 7
     assert "optimize_pending" not in recovered.layout_data
     async with runtime.write_lock:
         again = await async_resolve_pending_pair(runtime)
@@ -137,7 +169,7 @@ async def test_coordinate_migration_keeps_independent_before_image_and_is_idempo
         reread = await async_migrate_scale(runtime, await async_resolve_pending_pair(runtime))
     after = converted.config_data["config"]["spaces"][0]
     assert (after["coordinate_version"], after["cell_cm"]) == (1, 1)
-    assert converted.layout_data["layout"]["lamp"] == {"s": "s", "x": .5, "y": 1.75}
+    assert converted.layout_data["layout"]["lamp"] == {"s": "s", "x": .5, "y": 1.0}
     assert converted.config_data["rev"] == before.config_data["rev"] + 1
     assert converted.layout_data["rev"] == before.layout_data["rev"] + 1
     assert converted.layout_data[CONFIG_MIGRATION_BACKUP] == before.layout_data[CONFIG_MIGRATION_BACKUP]
@@ -172,7 +204,7 @@ async def test_coordinate_migration_interrupted_after_config_resumes_only_once(h
         recovered = await async_migrate_scale(runtime, await async_resolve_pending_pair(runtime))
     assert recovered.config_data["rev"] == before.config_data["rev"] + 1
     assert recovered.layout_data["rev"] == before.layout_data["rev"] + 1
-    assert recovered.layout_data["layout"]["lamp"] == {"s": "s", "x": .5, "y": 1.75}
+    assert recovered.layout_data["layout"]["lamp"] == {"s": "s", "x": .5, "y": 1.0}
     assert recovered.layout_data["scale_migration_backup"] == pending["scale_source"]
     assert "optimize_pending" not in recovered.layout_data
 
@@ -206,7 +238,7 @@ async def test_coordinate_migration_rolls_back_both_halves_exactly(hass, monkeyp
         assert await runtime.store.async_load() == before.layout_data
         monkeypatch.setattr(HouseplanStore, "async_save", real_save)
         recovered = await async_migrate_scale(runtime, await async_resolve_pending_pair(runtime))
-    assert recovered.layout_data["layout"]["lamp"]["y"] == 1.75
+    assert recovered.layout_data["layout"]["lamp"]["y"] == 1.0
     assert "optimize_pending" not in recovered.layout_data
 
 
@@ -282,8 +314,8 @@ async def test_1848_unconvertible_pair_is_never_viewed_as_current_and_can_be_rec
     from custom_components.houseplan.websocket_api import ws_config_get, ws_export_create
 
     original = create_data(hass)
-    config = {"config": {"spaces": [{"id": "f1", "title": "First", "rooms": [],
-                                      "coordinate_version": 2}]}, "rev": 3}
+    config = {"config": {"model_version": 11, "spaces": [{"id": "f1", "title": "First", "rooms": [],
+                                      "plan_graph": empty_graph(), "coordinate_version": 2}]}, "rev": 3}
     layout = {"layout": {}, "rev": 5}
     await original.config_store.async_save(config)
     await original.store.async_save(layout)
@@ -385,7 +417,7 @@ async def test_original_snapshot_exports_exact_pair_read_only_and_reimports_norm
     await recovery_export(hass, connection)
     assert connection.error is None
     document = connection.result["document"]
-    assert document["export_version"] == 1 and document["model_version"] == 0
+    assert document["export_version"] == 1 and document["model_version"] == 11
     assert document["payload"] == {"config": original_config["config"], "layout": original_layout["layout"]}
     assert (await runtime.config_store.async_load(), await runtime.store.async_load()) == before
     response = create_preview(runtime, json.dumps(document).encode(), owner_id=connection.user.id,
@@ -401,21 +433,21 @@ async def test_original_snapshot_exports_exact_pair_read_only_and_reimports_norm
     assert saved["config"]["markers"][0]["display"] == "icon_ripple"
     assert "aspect" not in saved["config"]["spaces"][0]
     assert saved["config"]["spaces"][0]["coordinate_version"] == 1
-    assert (await runtime.store.async_load())["layout"]["lamp"]["y"] == 0.35 * 5
+    assert (await runtime.store.async_load())["layout"]["lamp"]["y"] == 0.2 * 5
 
 
 @pytest.mark.parametrize("mixed", [False, True])
-async def test_portable_original_completes_old_half_intent_without_double_transform(hass, mixed):
-    from custom_components.houseplan.geometry_migration import migrate_space
-    from custom_components.houseplan.import_export import create_preview
-    from custom_components.houseplan.websocket_api import ws_import_apply
+async def test_old_half_intent_can_be_exported_for_rollback_but_is_not_imported(hass, mixed):
+    from custom_components.houseplan.import_export import ImportFailure, parse_document
 
     runtime = await entry_runtime(hass)
     original = source()
+    del original["config"]["model_version"]
+    floor = original["config"]["spaces"][0]
+    del floor["plan_graph"]
     original["config"]["markers"][0]["space"] = "s"
-    # The historical writer saved config first, leaving layout + its own
-    # geom_pending intent in the old frame. A second floor may still be old.
-    migrate_space(original["config"]["spaces"][0])
+    # The historical writer saved config first, leaving positions in the old frame.
+    floor["view_box"] = [0, 0, 1, 1]
     layout = {"lamp": {"s": "s", "x": 0.1, "y": 0.2}}
     pending = {"s": 2}
     if mixed:
@@ -425,15 +457,9 @@ async def test_portable_original_completes_old_half_intent_without_double_transf
         layout["second"] = {"s": "still", "x": 0.2, "y": 0.3}
         pending["still"] = 0.5
     original_layout = {"layout": layout, "rev": 7, "geom_pending": pending}
-    await runtime.config_store.async_save(original)
-    await runtime.store.async_save(original_layout)
-    async with runtime.write_lock:
-        migrated = await async_resolve_pending_pair(runtime)
-    expected_layout = deepcopy(migrated.layout_data["layout"])
-    # Old square migration runs first: aspect 0.5 doubles the old 5 cm unit.
-    for pos in expected_layout.values():
-        for axis in ("x", "y"):
-            pos[axis] *= 10 if pos["s"] == "still" else 5
+    await runtime.store.async_save({"layout": {}, "rev": 1, CONFIG_MIGRATION_BACKUP: {
+        "version": 1, "config_data": original, "layout_data": original_layout,
+    }})
     before = deepcopy(await runtime.config_store.async_load()), deepcopy(await runtime.store.async_load())
     exported = Connection()
     await recovery_export(hass, exported)
@@ -444,19 +470,10 @@ async def test_portable_original_completes_old_half_intent_without_double_transf
     if mixed:
         assert document["payload"]["config"]["spaces"][1]["aspect"] == 0.5
         assert document["payload"]["layout"]["second"]["x"] == 0.2
+    with pytest.raises(ImportFailure) as error:
+        parse_document(json.dumps(document).encode())
+    assert error.value.code == "obsolete_plan_format"
     assert (await runtime.config_store.async_load(), await runtime.store.async_load()) == before
-    raw_backup = before[1][CONFIG_MIGRATION_BACKUP]
-    assert raw_backup["config_data"] == original and raw_backup["layout_data"] == original_layout
-    preview = create_preview(runtime, json.dumps(document).encode(), owner_id=exported.user.id,
-        duplicate_policy="skip", current_config_data=before[0], current_layout_data=before[1],
-        config_root=Path(hass.config.path("")))
-    applied = Connection()
-    await ws_import_apply.__wrapped__(hass, applied, {
-        "id": 2, "token": preview["token"], "expected_config_rev": preview["expected_config_rev"],
-        "expected_layout_rev": preview["expected_layout_rev"], "confirm_missing_content": True,
-    })
-    assert applied.error is None and applied.result["ok"]
-    assert (await runtime.store.async_load())["layout"] == expected_layout
 
 
 @pytest.mark.parametrize("snapshot", [None, {}, {"version": 2},
@@ -496,7 +513,7 @@ async def test_recovery_export_rechecks_permission_after_worker_await(hass, monk
 
 
 async def test_native_load_oracle_is_the_real_durable_store_result(hass):
-    fixture = json.loads((Path(__file__).parents[1] / "test/fixtures/config-lifecycle/migration-v1.json").read_text())
+    fixture = scalar_fixture()
     runtime = create_data(hass)
     await runtime.config_store.async_save({"config": fixture["before"]["config"], "rev": 3})
     await runtime.store.async_save({"layout": fixture["before"]["layout"], "rev": 7})
@@ -504,7 +521,7 @@ async def test_native_load_oracle_is_the_real_durable_store_result(hass):
         pair = await async_resolve_pending_pair(runtime)
     assert pair.config_data["config"] == fixture["expected"]["config"]
     assert pair.layout_data["layout"] == fixture["expected"]["layout"]
-    assert pair.config_data["rev"] == 4 and pair.layout_data["rev"] == 8
+    assert pair.config_data["rev"] == 4 and pair.layout_data["rev"] == 7
     async with runtime.write_lock:
         reread = await async_resolve_pending_pair(runtime)
     assert reread.config_data == pair.config_data and reread.layout_data == pair.layout_data
@@ -512,7 +529,7 @@ async def test_native_load_oracle_is_the_real_durable_store_result(hass):
 
 @pytest.mark.parametrize("case", ["canonical-overrides", "largest-old-sizes", "glow-enabled"])
 async def test_native_scalar_variants_are_the_real_server_result(hass, case):
-    fixture = json.loads((Path(__file__).parents[1] / "test/fixtures/config-lifecycle/migration-v1.json").read_text())
+    fixture = scalar_fixture()
     variant = next(item for item in fixture["variants"] if item["id"] == case)
     runtime = create_data(hass)
     await runtime.config_store.async_save({"config": variant["before"]["config"], "rev": 3})
@@ -527,7 +544,7 @@ async def test_native_scalar_variants_are_the_real_server_result(hass, case):
 
 @pytest.mark.parametrize("kind,plan_only,archive", [("full", False, False),
     ("space", False, False), ("space", True, False), ("full", False, True)])
-async def test_skipped_releases_json_and_full_zip_follow_same_chain(hass, tmp_path, kind, plan_only, archive):
+async def test_graph_json_and_full_zip_follow_same_scalar_chain(hass, tmp_path, kind, plan_only, archive):
     from custom_components.houseplan.backup_archive import build_archive, read_archive
     from custom_components.houseplan.import_export import (
         _project_plan_only_space,
@@ -535,20 +552,19 @@ async def test_skipped_releases_json_and_full_zip_follow_same_chain(hass, tmp_pa
         parse_document,
     )
 
-    fixture = json.loads((Path(__file__).parents[1] / "test/fixtures/config-lifecycle/migration-v1.json").read_text())
+    fixture = scalar_fixture()
     runtime = create_data(hass)
     document, _ = create_export(runtime, {"config": fixture["expected"]["config"]},
         {"layout": fixture["expected"]["layout"]}, kind=kind, space_id="f1" if kind == "space" else None,
         plan_only=plan_only, card_version="test", config_root=tmp_path)
     # Genuine old-form input, not a changed implementation. Keep the existing
     # transfer/placement/content manifests while restoring old scalar fields.
-    document["model_version"] = 0
     old = deepcopy(fixture["before"]["config"])
+    old.pop("model_version")
     if kind == "space":
         old.pop("settings", None)
     if plan_only:
         projected = _project_plan_only_space(old["spaces"][0])
-        projected["aspect"] = 2
         old = {"spaces": [projected], "markers": []}
     document["payload"]["config"] = old
     document["payload"]["layout"] = {} if plan_only else fixture["before"]["layout"]
@@ -581,7 +597,7 @@ async def test_skipped_releases_json_and_full_zip_follow_same_chain(hass, tmp_pa
 def test_old_alias_decoder_does_not_bypass_independent_strict_scalar_validation(tmp_path, bad):
     from custom_components.houseplan.import_export import ImportFailure, parse_document
 
-    fixture = json.loads((Path(__file__).parents[1] / "test/fixtures/config-lifecycle/migration-v1.json").read_text())
+    fixture = scalar_fixture()
     config = fixture["before"]["config"]
     space = config["spaces"][0]
     if bad in {"width", "width_cm"}:
@@ -600,7 +616,7 @@ def test_old_alias_decoder_does_not_bypass_independent_strict_scalar_validation(
         config["settings"]["weather_entity"] = 123 if bad == "weather_type" else "x" * 501
     else:
         config["settings"]["bg_mode"] = "corrupt"
-    document = {"format": "houseplan-export", "export_version": 1, "kind": "full", "model_version": 0,
+    document = {"format": "houseplan-export", "export_version": 1, "kind": "full", "model_version": 11,
                 "payload": {"config": config, "layout": fixture["before"]["layout"]},
                 "placement_manifest": [], "content_manifest": []}
     with pytest.raises(ImportFailure) as error:

@@ -19,10 +19,8 @@ and denominator is invalid.
 
 The coordinate version is independent of graph version 1. In a space with
 `coordinate_version: 1` (#1842) one normalized unit is 240 cm: an `l` index
-is one centimetre and a `q` point retains sub-centimetre precision. First
-decode the legacy square canvas and normalize legacy structures to model 11
-at the original physical tolerance. Verify any existing graph projection.
-Then multiply each exact node by the decimal ratio of the effective old
+is one centimetre and a `q` point retains sub-centimetre precision. Check the saved model and graph before conversion. Verify the graph projection,
+then multiply each exact node by the decimal ratio of the effective old
 cell size to 1 cm. Never recover a node from a projected polygon, including
 when the factor is 1. Re-project the room cycles, carriers, wall keys and
 hosted opening centres from the resulting graph. IDs, independent coincident
@@ -110,7 +108,9 @@ projecting it to a nearby point. Numeric server intents use the same bounded
 authored-grid allowance as the frontend; explicit `target_p` and stored `q`
 coordinates retain their exact values.
 
-## Automatic legacy normalization
+## Graph creation in earlier releases
+
+This section records the original graph rollout. Since [#1975](https://github.com/Matysh/houseplan-card/issues/1975), stored plans and imports require an existing graph. House Plan v2.2.0 converts pre-graph sources before updating.
 
 The first structural write, import or explicit Optimize freezes the original
 legacy geometry before old lattice/decimal snapping. There is no migration on

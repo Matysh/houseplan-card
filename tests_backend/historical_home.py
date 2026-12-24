@@ -9,8 +9,10 @@ import json
 from pathlib import Path
 
 FIXTURES = Path(__file__).resolve().parents[1] / "test/fixtures/historical-producers"
-STORES = ("v1.47.0", "v1.60.0", "v1.69.0", "v1.80.1", "v2.0.0", "v2.1.3", "v2.2.0-beta.8")
+STORES = ("v1.47.0", "v1.60.0", "v1.69.0", "v1.80.1", "v1.84.0", "v2.0.0", "v2.1.3", "v2.2.0-beta.8")
 PORTABLE = STORES[2:]
+PRE_GRAPH = STORES[:4]
+GRAPH_STORES = STORES[4:]
 CURRENT = "v2.2.0-beta.8"
 SPAN_CM = 240
 # Before v1.48 the canvas was not square. It was padded evenly, so the whole

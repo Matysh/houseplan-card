@@ -101,7 +101,7 @@ def _convert(config: dict, layout: dict) -> tuple[dict, dict]:
 
 
 def normalize_pair(config: dict, layout: dict) -> tuple[dict, dict]:
-    """Recover historical units first, then convert and prove the entire pair."""
+    """Convert units for an admitted pair. The boundary owns format refusal."""
     try:
         with graph_validation_scope():
             return _convert(config, layout)

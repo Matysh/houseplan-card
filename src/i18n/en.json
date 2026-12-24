@@ -1437,6 +1437,7 @@
   "backup.error.furniture_workstation_client_outdated": "Reload the updated House Plan before changing a furniture link or deleting this space.",
   "backup.error.invalid_workstation": "The furniture link is invalid. Set it up again in the updated Background editor.",
   "backup.error.unsupported_image": "Use a supported PNG, JPEG, WebP or SVG image.",
+  "backup.error.obsolete_plan_format": "This backup has no graph in the format introduced by House Plan v1.84.0. The current plan is unchanged. Import the file in House Plan v2.2.0, export a new copy, and try again.",
   "backup.error.future_model": "The backup was created by a newer House Plan data model.",
   "backup.error.invalid_config": "The backup contains an invalid House Plan configuration.",
   "backup.error.wall_model_migration_blocked": "The backup wall model could not be upgraded safely. Optimize the source plan first, then export it again.",

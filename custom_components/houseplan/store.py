@@ -32,9 +32,11 @@ from .core.plan_format import (
     CONFIG_MIGRATION_BACKUP,
     CONFIG_MIGRATION_PASSPORT,
     CONFIG_MIGRATION_VERSION,
+    ObsoletePlanFormat,
     decode_pair,
     has_current_coordinates,
     migration_version,
+    require_supported_plan_format,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -66,19 +68,27 @@ def migrate_config_background_mode(old_data: dict[str, Any]) -> dict[str, Any]:
     return data
 
 
-class HouseplanStore(Store):
-    """Store with a migration hook.
+class _ReadOnlyStoredPayload(Exception):
+    """Read an old envelope without letting Store save a new one on load."""
 
-    Bump STORAGE_MINOR_VERSION for backward-compatible schema additions and
-    STORAGE_VERSION for breaking changes, then handle them here. Keeping the
-    skeleton in place from day one means old installations always pass through
-    a single, tested upgrade path.
-    """
+    def __init__(self, data: dict[str, Any]) -> None:
+        super().__init__()
+        self.data = data
+
+
+class HouseplanStore(Store):
+    """Store with revisioned writes and a read-only legacy envelope path."""
 
     # Runtime-only fence for optional, lock-free derivative reads. It is
     # deliberately independent of the persisted rev (restores can reuse it).
     content_epoch = 0
     coordinate_read_only = False
+
+    async def async_load(self) -> Any:
+        try:
+            return await super().async_load()
+        except _ReadOnlyStoredPayload as original:
+            return original.data
 
     async def async_save(self, data: Any) -> None:
         if self.coordinate_read_only:
@@ -102,6 +112,10 @@ class HouseplanStore(Store):
         old_minor_version: int,
         old_data: dict[str, Any],
     ) -> dict[str, Any]:
+        if old_major_version == STORAGE_VERSION and self.key in {STORAGE_CONFIG_KEY, STORAGE_KEY}:
+            # HA saves the return value of its migration callback. Keep
+            # both original envelopes until the pair has been admitted.
+            raise _ReadOnlyStoredPayload(old_data)
         if old_major_version == 1 and old_minor_version < 2:
             return migrate_config_background_mode(old_data)
         return old_data
@@ -603,10 +617,10 @@ async def _async_converge_pair_documents(
 async def _async_convert_pair(hass: HomeAssistant, config: dict[str, Any],
                               layout: dict[str, Any]) -> tuple[dict, dict] | None:
     """The whole route to a current pair, proven in memory; None is a refusal."""
-    from .core.historical.scale_migration import normalize_pair
+    from .core.pair_admission import admit_pair
 
     try:
-        return await hass.async_add_executor_job(normalize_pair, config, layout)
+        return await hass.async_add_executor_job(admit_pair, config, layout)
     except ValueError as err:
         _LOGGER.warning("House Plan: plan upgrade refused; original plan retained (%s)",
                         getattr(err, "code", type(err).__name__))
@@ -623,8 +637,19 @@ async def async_migrate_scale(runtime: HouseplanData, pair: ResolvedStorePair) -
     hass = runtime.hass
     cd, ld = pair.config_data, pair.layout_data
     config, layout = cd.get("config") or {}, ld.get("layout") or {}
-    # Inconsistent metadata is not current: the conversion below refuses it.
-    if hass is None or pair.coordinate_failure or has_current_coordinates(config):
+    if hass is None or pair.coordinate_failure:
+        return pair
+    if has_current_coordinates(config):
+        if not config.get("spaces"):
+            return pair
+        # Stored centimetre plans still need genuine graphs. Use the same
+        # projection proof as coordinate conversion without applying defaults.
+        from .core.graph_write import normalize_graph_config
+
+        try:
+            await hass.async_add_executor_job(normalize_graph_config, config)
+        except (ValueError, KeyError, TypeError, ArithmeticError, AttributeError, IndexError):
+            return replace(pair, coordinate_failure="source_invalid")
         return pair
     if (proven := await _async_convert_pair(hass, config, layout)) is None:
         return replace(pair, coordinate_failure="source_invalid")
@@ -667,14 +692,23 @@ async def async_migrate_scale(runtime: HouseplanData, pair: ResolvedStorePair) -
                              pair.recovered_kind or "scale_migration")
 
 
-async def async_resolve_pending_pair(runtime: HouseplanData) -> ResolvedStorePair:
+async def async_resolve_pending_pair(runtime: HouseplanData, *, startup: bool = False) -> ResolvedStorePair:
     """One locked load/write fence: recovery, then versioned canonical decode."""
     if runtime.coordinate_recovery:
         raise ValueError("House Plan coordinate recovery is required; the source pair is read-only")
     config_data = await runtime.config_store.async_load() or {}
     layout_data = await runtime.store.async_load() or {}
-    migration_version(layout_data.get(CONFIG_MIGRATION_PASSPORT))
     pending = _pending_target(layout_data)
+    if startup:
+        proposed_config = pending["config"] if pending is not None else config_data.get("config") or {}
+        proposed_layout = pending["layout"] if pending is not None else layout_data.get("layout") or {}
+        try:
+            require_supported_plan_format(proposed_config, proposed_layout,
+                square_pending=layout_data.get("geom_pending") if pending is None else None)
+        except ObsoletePlanFormat as error:
+            # Keep the original pair and a pre-graph pending recovery together.
+            return ResolvedStorePair(config_data, layout_data, coordinate_failure=error.code)
+    migration_version(layout_data.get(CONFIG_MIGRATION_PASSPORT))
     recovered_kind = None
     if pending is not None:
         recovered = await async_converge_store_pair(
@@ -692,11 +726,10 @@ async def async_resolve_pending_pair(runtime: HouseplanData) -> ResolvedStorePai
     config = config_data.get("config")
     if isinstance(config, dict):
         migrated = decode_pair(config, layout_data.get("layout") or {},
-            passport=layout_data.get(CONFIG_MIGRATION_PASSPORT),
-            square_pending=layout_data.get("geom_pending"))
+            passport=layout_data.get(CONFIG_MIGRATION_PASSPORT))
         config_changed = migrated.config != config
         layout_changed = migrated.layout != (layout_data.get("layout") or {})
-        if config_changed or layout_changed or "geom_pending" in layout_data:
+        if config_changed or layout_changed:
             # A refused upgrade must leave both source stores as they were, so
             # the whole route is proven before its first step is written.
             if (runtime.hass is not None and not has_current_coordinates(migrated.config)

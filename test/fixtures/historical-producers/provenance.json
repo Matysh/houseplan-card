@@ -77,6 +77,30 @@
    "sha256": "01a198bc99b0d0d5808c5ff2cb956929d14a03578314e83a6b4dac04bfe50a9b"
   },
   {
+   "path": "v1.84.0/full.json",
+   "producerTag": "v1.84.0",
+   "producerCommit": "626c645948d2f9ecab458b410497641fd3487c69",
+   "sha256": "55053c90b891ece28822e0d14a77d0a5e205a9531be5726577142cdbef415086"
+  },
+  {
+   "path": "v1.84.0/space.json",
+   "producerTag": "v1.84.0",
+   "producerCommit": "626c645948d2f9ecab458b410497641fd3487c69",
+   "sha256": "7cb501a9c7ed7666b647abd8f86dbcf27e1041ea337a4036e6157721283d9e37"
+  },
+  {
+   "path": "v1.84.0/store-config.json",
+   "producerTag": "v1.84.0",
+   "producerCommit": "626c645948d2f9ecab458b410497641fd3487c69",
+   "sha256": "be5a3a1c7b378a0b5587b67d30ac49d7eb64afeecbb4212e57a6efa93f58775e"
+  },
+  {
+   "path": "v1.84.0/store-layout.json",
+   "producerTag": "v1.84.0",
+   "producerCommit": "626c645948d2f9ecab458b410497641fd3487c69",
+   "sha256": "01a198bc99b0d0d5808c5ff2cb956929d14a03578314e83a6b4dac04bfe50a9b"
+  },
+  {
    "path": "v2.0.0/full-backup.zip",
    "producerTag": "v2.0.0",
    "producerCommit": "49cef71352d216ef6121e045d877967e414442fb",
@@ -135,6 +159,24 @@
    "producerTag": "v2.1.3",
    "producerCommit": "c2c5542ada1de9ed2399acaf60001211bcfd0086",
    "sha256": "01a198bc99b0d0d5808c5ff2cb956929d14a03578314e83a6b4dac04bfe50a9b"
+  },
+  {
+   "path": "v2.1.3/untouched-original.json",
+   "producerTag": "v2.1.3",
+   "producerCommit": "c2c5542ada1de9ed2399acaf60001211bcfd0086",
+   "sha256": "f7042807630f50bbb2ecd04fc4d60ac69decb760c121d4d1456852580b748c70"
+  },
+  {
+   "path": "v2.1.3/untouched-store-config.json",
+   "producerTag": "v2.1.3",
+   "producerCommit": "c2c5542ada1de9ed2399acaf60001211bcfd0086",
+   "sha256": "194086d4e7b7b46ace5270ef32aae803b83c0813b5ee1a1b5a3203fd33221bc6"
+  },
+  {
+   "path": "v2.1.3/untouched-store-layout.json",
+   "producerTag": "v2.1.3",
+   "producerCommit": "c2c5542ada1de9ed2399acaf60001211bcfd0086",
+   "sha256": "5e36d514134f052b5a9814237c5ec0a5c278dbf673f732df5edee10e8c2652bb"
   },
   {
    "path": "v2.2.0-beta.8/full-backup.zip",

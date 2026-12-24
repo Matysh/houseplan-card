@@ -36,6 +36,7 @@ from .import_export import (
 )
 from .input_policy import checkpoint
 from .pair_admission import admit_pair
+from .plan_format import ObsoletePlanFormat, require_supported_plan_format
 from .plan_graph import project_graph_space
 from .validation import (
     CONFIG_SCHEMA,
@@ -194,8 +195,12 @@ def parse_document(raw, *, workstation_repairs=None):
     if type(version) is not int or version != EXPORT_VERSION:
         raise fail("unsupported-transfer" if type(version) is int and version > EXPORT_VERSION else "invalid_format")
     model = document.get("model_version")
-    if type(model) is not int or model != PLAN_MODEL_VERSION:
-        raise fail("future_model" if type(model) is int and model > PLAN_MODEL_VERSION else "invalid_config")
+    if type(model) is not int or model < 0:
+        raise fail("invalid_config")
+    if model > PLAN_MODEL_VERSION:
+        raise fail("future_model")
+    if model < PLAN_MODEL_VERSION:
+        raise fail(ObsoletePlanFormat.code)
     required = document.get("required_api")
     if (not isinstance(required, dict) or "house_transfer_api" not in required
             or any(type(value) is not int for value in required.values())):
@@ -227,7 +232,15 @@ def parse_document(raw, *, workstation_repairs=None):
     if not isinstance(payload, dict) or set(payload) != {"config", "layout"}:
         raise fail()
     incoming = _json_copy(payload["config"])
-    if isinstance(incoming, dict) and required_workstation_api(incoming) > required.get("furniture_workstation_api", 0):
+    if not isinstance(incoming, dict):
+        raise fail("invalid_config")
+    try:
+        require_supported_plan_format({**incoming, "model_version": model}, payload["layout"])
+    except ObsoletePlanFormat as error:
+        raise fail(error.code) from error
+    except ValueError as error:
+        raise fail("invalid_config") from error
+    if required_workstation_api(incoming) > required.get("furniture_workstation_api", 0):
         raise fail("unsupported-transfer")
     repaired = repair_workstations(incoming)
     config, layout = _privacy(incoming, payload["layout"])
@@ -266,6 +279,8 @@ def build_merge(document, current_config, current_layout):
         incoming, incoming_layout = admit_pair(
             {**payload["config"], "model_version": document["model_version"]}, payload["layout"],
         )
+    except ObsoletePlanFormat as error:
+        raise fail(error.code) from error
     except ValueError as error:
         raise fail("invalid_config") from error
     spaces = incoming["spaces"]

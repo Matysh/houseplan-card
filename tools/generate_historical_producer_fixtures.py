@@ -37,6 +37,7 @@ VERSIONS = {
     "1.60.0": "6db9eb0a6602ba146784682ef62420e94e5102ac",
     "1.69.0": "9c162c092651ecccb963da48953dc6144240ca54",
     "1.80.1": "89b09f41a732ceeddd9327656aa392e5201fbedb",
+    "1.84.0": "626c645948d2f9ecab458b410497641fd3487c69",
     "2.0.0": "49cef71352d216ef6121e045d877967e414442fb",
     "2.1.3": "c2c5542ada1de9ed2399acaf60001211bcfd0086",
     "2.2.0-beta.8": "8e7c406fcee40ac4c0c8a76ad07fde3489911003",
@@ -219,6 +220,27 @@ def generate(source: Path, destination: Path, version: str) -> None:
         for path, body in FILES.items():
             (root / path).parent.mkdir(parents=True, exist_ok=True)
             (root / path).write_bytes(body)
+        if version == "2.1.3":
+            previous = destination.parent / "v1.80.1"
+            config_envelope, layout_envelope = (
+                json.loads((previous / f"store-{half}.json").read_bytes()) for half in ("config", "layout")
+            )
+            previous_config, previous_layout = config_envelope["data"], layout_envelope["data"]
+            previous_config["config"]["settings"]["weather_entity"] = None
+            decoded = module("config_migrations").migrate_pair(previous_config["config"], previous_layout["layout"])
+            assert decoded.config["model_version"] == 10 and all(
+                "plan_graph" not in space for space in decoded.config["spaces"]
+            )
+            layout_envelope["data"] = {**previous_layout, "config_migration": {
+                "version": 1, "steps": list(decoded.steps),
+            }}
+            config_envelope["data"] = {**previous_config, "config": decoded.config, "rev": previous_config["rev"] + 1}
+            _write(destination / "untouched-store-config.json", config_envelope)
+            _write(destination / "untouched-store-layout.json", layout_envelope)
+            snapshot = {"version": 1, "config_data": config_envelope["data"], "layout_data": layout_envelope["data"]}
+            original, _ = portable.create_migration_source_export(identity, snapshot,
+                card_version=version, config_root=root)
+            _write(destination / "untouched-original.json", original)
         for kind, space_id in (("full", None), ("space", "ground")):
             document, _ = portable.create_export(identity, config_data, layout_data, kind=kind,
                 space_id=space_id, card_version=version, config_root=root)

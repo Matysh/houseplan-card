@@ -37,13 +37,19 @@ export class LazyOptimizePlansDialog {
   /** The loaded dialog; a failed import is retried on the next call. */
   public load(): Promise<OptimizePlansDialog> {
     if (this.dialog) return Promise.resolve(this.dialog);
-    this.loading ??= Promise.all([import('./optimize-plans-dialog'), import('./plan-optimizer')]).then(([{ OptimizePlansDialog: Dialog }, { optimizePlans }]) => {
+    this.loading ??= Promise.all([import('./optimize-plans-dialog'), import('./plan-optimizer')]).then(([{ OptimizePlansDialog: Dialog }, { optimizePlans, PLAN_MODEL_VERSION }]) => {
       const port = this.port;
       this.dialog = new Dialog({
         ...port,
         t: (key, vars) => (hasSettingsTranslation(this.lang(), key)
           ? settingsT(this.lang(), key, vars) : port.t(key as I18nKey, vars)),
-      }, { optimize: optimizePlans, sourceMatches: sameOptimizeSource, feedback: {
+      }, { optimize: (config, layout, context, dependencies) => {
+        if (config.spaces?.length && (config.model_version !== PLAN_MODEL_VERSION
+          || config.spaces.some((space: ServerConfig['spaces'][number]) => !space.plan_graph))) {
+          throw Object.assign(new Error('Stored plan requires the model-11 graph'), { code: 'model-version' });
+        }
+        return optimizePlans(config, layout, context, dependencies);
+      }, sourceMatches: sameOptimizeSource, feedback: {
         failure: optimizeFailure, diagnostics: optimizeFailureDiagnostics,
         isWriteFailure: (error): error is OptimizeWriteFailure => error instanceof OptimizeWriteFailure,
         renderStatus: renderOptimizeStatus,

@@ -1,10 +1,4 @@
-"""Recognise a current plan pair, and the only lazy doors to its decoders.
-
-Release numbers do not identify a format: v1.86.1, v2.0.0 and v2.2 share one
-Store, model and export version. Only the document itself decides. Recognition
-is deliberately wider than the decoders: a doubtful document takes the
-historical path, which converts, retains or refuses it.
-"""
+"""Recognise graph plans before decoding settings or converting coordinates."""
 from __future__ import annotations
 
 from collections.abc import Iterator
@@ -19,6 +13,39 @@ from .coordinate_units import COORDINATE_VERSION, migration_cell_cm
 CONFIG_MIGRATION_VERSION = 1
 CONFIG_MIGRATION_PASSPORT = "config_migration"
 CONFIG_MIGRATION_BACKUP = "config_migration_backup"
+
+
+class ObsoletePlanFormat(ValueError):
+    """The source must be upgraded in a release with a pre-graph reader."""
+
+    code = "obsolete_plan_format"
+
+    def __init__(self) -> None:
+        super().__init__("The plan has no model-11 graph. Open it in House Plan v2.2.0 and export a new copy.")
+
+
+def require_supported_plan_format(
+    config: dict, layout: dict, *, square_pending: object = None,
+) -> None:
+    """Check the original document, before schema defaults or projections."""
+    if not isinstance(config, dict) or not isinstance(layout, dict):
+        raise ValueError("invalid plan pair")
+    spaces = config.get("spaces", [])
+    if not isinstance(spaces, list) or any(not isinstance(space, dict) for space in spaces):
+        raise ValueError("invalid plan spaces")
+    model = config.get("model_version", 0)
+    if type(model) is not int or not 0 <= model <= PLAN_MODEL_VERSION:
+        raise ValueError("unsupported plan model version")
+    if square_pending:
+        raise ObsoletePlanFormat
+    if model == 0 and not spaces and not layout:
+        # A floorless Store can have settings and unplaced devices before
+        # any plan model is written.
+        return
+    if model != PLAN_MODEL_VERSION or any(
+        space.get("plan_graph") is None or "aspect" in space for space in spaces
+    ):
+        raise ObsoletePlanFormat
 
 
 @dataclass(frozen=True)
@@ -90,8 +117,8 @@ def has_current_coordinates(config: dict[str, Any]) -> bool:
         return False
 
 
-def _needs_decoding(config: Any, layout: Any, square_pending: Any) -> bool:
-    if not isinstance(config, dict) or not isinstance(layout, dict) or square_pending:
+def _needs_decoding(config: Any, layout: Any) -> bool:
+    if not isinstance(config, dict) or not isinstance(layout, dict):
         return True
     model = config.get("model_version", 0)
     if type(model) is not int or not 0 <= model <= PLAN_MODEL_VERSION:
@@ -105,25 +132,26 @@ def is_current_pair(config: Any, layout: Any) -> bool:
     Positions without any floor have no unit to be read in, so they are not
     current: the historical path refuses them as ambiguous.
     """
-    if _needs_decoding(config, layout, None):
+    if _needs_decoding(config, layout):
         return False
     spaces = config.get("spaces", [])
     if spaces == []:  # a new installation states no model yet
         return not layout
-    return isinstance(spaces, list) and config.get("model_version") == PLAN_MODEL_VERSION and has_current_coordinates(config)
+    return (isinstance(spaces, list) and config.get("model_version") == PLAN_MODEL_VERSION
+            and has_current_coordinates(config) and all(space.get("plan_graph") is not None for space in spaces))
 
 
 def decode_pair(
     config: dict[str, Any], layout: dict[str, Any], *,
-    passport: Any = None, square_pending: dict[str, float] | None = None,
+    passport: Any = None,
 ) -> MigratedPair:
-    """Stored and portable input: decode old fields, or return the same objects."""
+    """Decode scalar aliases on input already admitted by its owning boundary."""
     migration_version(passport)
-    if not _needs_decoding(config, layout, square_pending):
+    if not _needs_decoding(config, layout):
         return MigratedPair(config, layout, ())
     from .historical.config_migrations import migrate_pair
 
-    return migrate_pair(config, layout, passport=passport, square_pending=square_pending)
+    return migrate_pair(config, layout, passport=passport)
 
 
 def canonical_config(config: dict[str, Any]) -> dict[str, Any]:

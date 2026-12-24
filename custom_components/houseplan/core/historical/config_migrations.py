@@ -17,9 +17,6 @@ from ..plan_format import (
     MigratedPair,
     migration_version,
 )
-from .geometry_migration import migrate_config as migrate_config
-from .geometry_migration import migrate_layout as migrate_layout
-from .geometry_migration import pending_from_config as pending_from_config
 
 _GRID_PITCH = 1000.0 / 240.0
 
@@ -147,7 +144,7 @@ def _has_scalar_edits(config: dict[str, Any]) -> bool:
 
 def migrate_pair(
     config: dict[str, Any], layout: dict[str, Any], *,
-    passport: Any = None, square_pending: dict[str, float] | None = None,
+    passport: Any = None,
 ) -> MigratedPair:
     """Decode all supported releases in order, before schema/host proof/use.
 
@@ -161,15 +158,7 @@ def migrate_pair(
     model = config.get("model_version", 0)
     if isinstance(model, bool) or not isinstance(model, int) or not 0 <= model <= PLAN_MODEL_VERSION:
         raise ValueError("unsupported plan model version")
-    factors = {**(square_pending or {}), **pending_from_config(config)}
-    if not factors and not _has_scalar_edits(config):
+    if not _has_scalar_edits(config):
         return MigratedPair(config, layout, ())
     result = deepcopy(config)
-    positions = deepcopy(layout) if factors else layout
-    steps: list[str] = []
-    if factors:
-        migrate_config(result)
-        migrate_layout(positions, factors)
-        steps.append("square-canvas")
-    steps.extend(_scalars_v1(result))
-    return MigratedPair(result, positions, tuple(dict.fromkeys(steps)))
+    return MigratedPair(result, layout, tuple(dict.fromkeys(_scalars_v1(result))))

@@ -68,8 +68,7 @@ def _seed(hass, markers=(), *, settings=None):
         "id": "old", "title": "Old floor", "view_box": [0, 0, 1, 1], "rooms": [],
         "plan_url": "/api/houseplan/content/plans/_/old.svg",
     }], "markers": list(markers), "settings": {"bg_mode": "static", **(settings or {})}}
-    if settings:
-        config = normalize_graph_config(config)
+    config = normalize_graph_config(config)
     payloads = [
         {"config": config, "rev": 7},
         {"layout": {"old-marker": {"x": 0.2, "y": 0.3}}, "rev": 3},

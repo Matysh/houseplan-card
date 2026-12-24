@@ -150,6 +150,10 @@
       "title": "House Plan is ready",
       "description": "Open House Plan from the sidebar. After an update, fully reload the page to use the latest frontend (`Ctrl+F5` on Windows/Linux or `Cmd+Shift+R` on macOS). The dashboard card remains available; if you manage its resource manually in storage mode, open Settings → Dashboards → Resources. If the sidebar item is missing, check House Plan in System Health."
     },
+    "plan_upgrade_obsolete_plan_format": {
+      "title": "Unsupported saved plan format",
+      "description": "This saved plan has no graph in the format introduced by House Plan v1.84.0. The original files were kept. Temporarily install House Plan v2.2.0 and reload the integration to convert the plan. Then update House Plan again."
+    },
     "plan_upgrade_source_invalid": {
       "title": "The saved plan could not be upgraded",
       "description": "House Plan could not safely convert the saved plan to the current format, so the plan is not shown. The original data was kept and cannot be edited until this is resolved.\n\nWhat to do: save a Home Assistant backup, restore a working copy of `houseplan.config` and `houseplan.layout` in `.storage` with Home Assistant stopped, then start it again. This notice disappears after a successful start."

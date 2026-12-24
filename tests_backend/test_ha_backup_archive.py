@@ -1098,45 +1098,6 @@ async def test_issue1033_a_labelled_backdrop_is_restored_byte_for_byte(hass, tmp
     assert stored.endswith(plans[0].name)
 
 
-async def test_issue1033_zip_with_a_door_off_its_wall_imports_after_confirmation_and_undoes(hass, tmp_path):
-    from tests_backend.test_ha_import_export import legacy_shape_cm
-    from tests_backend.test_opening_repair import _door, _house
-
-    config = _house(_door("d1", 0.3, lock="lock.front"), _door("w1", 0.5, 0.06))
-    document, _ = create_export(SimpleNamespace(integration_version=INTEGRATION_VERSION, instance_id="source"), {"config": config},
-        {"layout": {}}, kind="full", space_id=None, card_version="review",
-        config_root=tmp_path / "source")
-    # Historical projection repair; current11 rejects stale projections.
-    document["model_version"] = 10
-    for space in document["payload"]["config"]["spaces"]:
-        space.pop("plan_graph")
-        for opening in space.get("openings", []):
-            if opening.get("host"):
-                opening["host"].pop("tq", None)
-    door = next(o for o in document["payload"]["config"]["spaces"][0]["openings"] if o["id"] == "d1")
-    door["y"] = 0.3
-    rt, response, before = await _upload(hass, tmp_path, document)
-    repairs = response["preview"]["opening_repairs"]
-    assert (repairs["rehosted"], repairs["detached"], repairs["legacy_detached"]) == (0, 1, 0)
-    assert repairs["examples"][0]["opening_id"] == "d1"
-    assert response["preview"]["archive"]["complete"] is True
-    assert response["preview"]["confirmation_required"] is True
-    refused = await apply(hass, response)
-    assert refused.error[0] == "content_confirmation_required", refused.error
-    result = await apply(hass, response, confirm=True)
-    assert result.error is None, result.error
-    current = (await rt.config_store.async_load())["config"]
-    imported = next(o for o in current["spaces"][0]["openings"] if o["id"] == "d1")
-    assert imported == {key: value for key, value in legacy_shape_cm(door).items() if key != "host"}
-    undo = Connection()
-    await wsapi.ws_plan_optimize_undo.__wrapped__(hass, undo, {
-        "id": 3, "type": "houseplan/plan/optimize_undo",
-        "expected_config_rev": result.result["config_rev"],
-        "expected_layout_rev": result.result["layout_rev"],
-    })
-    assert undo.error is None, undo.error
-    assert (await rt.config_store.async_load())["config"]["spaces"] == normalize_graph_config(before)["spaces"]
-
 def test_issue1000_zip_preserves_rule_order_types_and_optional_field(tmp_path: Path):
     source, target = tmp_path / "source", tmp_path / "target"
     target.mkdir()

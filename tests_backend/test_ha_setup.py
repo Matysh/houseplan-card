@@ -160,74 +160,16 @@ async def test_unload(hass: HomeAssistant) -> None:
     assert entry.state.value == "not_loaded"
 
 
-async def test_square_migration_finishes_after_a_crash_between_the_writes(
-    hass: HomeAssistant, hass_storage, monkeypatch
-) -> None:
-    """HP-1490-01, end to end on the real stores.
+async def test_pre_graph_pair_stays_untouched_after_an_interrupted_square_migration(hass, hass_storage):
+    from copy import deepcopy
 
-    The layout write is made to fail once, AFTER the config write succeeded —
-    the exact boundary that used to strand the layout in the old coordinates
-    forever, because the config write had already deleted the `aspect` fields
-    the layout half needed. The durable intent must finish the job on the next
-    setup.
-    """
-    from custom_components.houseplan.store import HouseplanStore
-
-    hass_storage["houseplan.config"] = {
-        "version": 1, "minor_version": STORAGE_MINOR_VERSION, "data": {
-            "config": {"spaces": [{"id": "f1", "title": "First", "aspect": 2.0, "rooms": []}],
-                       "markers": [], "settings": {}},
-            "rev": 3,
-        },
-    }
-    hass_storage["houseplan.layout"] = {
-        "version": 1, "minor_version": STORAGE_MINOR_VERSION,
-        "data": {"layout": {"m": {"s": "f1", "x": 0.1, "y": 0.1}}, "rev": 7},
-    }
-
-    real_save = HouseplanStore.async_save
-    state = {"layout_saves": 0}
-
-    async def failing_save(self, data):
-        if self.key == "houseplan.layout" and "optimize_pending" not in data:
-            state["layout_saves"] += 1
-            if state["layout_saves"] == 1:
-                raise OSError("disk full at the worst possible moment")
-        await real_save(self, data)
-
-    monkeypatch.setattr(HouseplanStore, "async_save", failing_save)
-
-    entry = MockConfigEntry(domain=DOMAIN, title="House Plan", data={}, options={})
-    entry.add_to_hass(hass)
-    await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
-
-    # the crash boundary: config migrated, layout not, intent saved
-    cfg = hass_storage["houseplan.config"]["data"]["config"]
-    assert "aspect" not in cfg["spaces"][0], "the config half committed"
-    lay = hass_storage["houseplan.layout"]["data"]
-    assert lay["layout"]["m"]["y"] == 0.1, "the layout half did NOT commit"
-    assert lay["optimize_pending"]["kind"] == "config_migration", "but the intent is durable"
-    assert lay["optimize_pending"]["layout"]["m"]["y"] == 0.3
-
-    # next start: the store write works again
-    monkeypatch.setattr(HouseplanStore, "async_save", real_save)
-    if entry.state.value == "loaded":
-        await hass.config_entries.async_unload(entry.entry_id)
-    await hass.config_entries.async_reload(entry.entry_id)
-    await hass.async_block_till_done()
-
-    lay = hass_storage["houseplan.layout"]["data"]
-    assert lay["layout"]["m"] == {"s": "f1", "x": 0.5, "y": 1.5}, (
-        "the saved intent finished the layout half before converting the 5 cm grid"
-    )
-    assert "optimize_pending" not in lay, "and left with the layout write"
-    cfg = hass_storage["houseplan.config"]["data"]["config"]
-    assert cfg["spaces"][0]["view_box"] == [0.0, 0.0, 5.0, 5.0]
-    assert cfg["spaces"][0]["coordinate_version"] == 1
-
-    # a third start changes nothing — both triggers are gone
-    before = repr(hass_storage["houseplan.layout"]) + repr(hass_storage["houseplan.config"])
-    await hass.config_entries.async_reload(entry.entry_id)
-    await hass.async_block_till_done()
-    assert repr(hass_storage["houseplan.layout"]) + repr(hass_storage["houseplan.config"]) == before
+    config = {"spaces": [{"id": "f1", "title": "First", "rooms": []}], "markers": [], "settings": {}}
+    hass_storage["houseplan.config"] = {"version": 1, "minor_version": STORAGE_MINOR_VERSION,
+                                      "data": {"config": config, "rev": 3}}
+    hass_storage["houseplan.layout"] = {"version": 1, "minor_version": STORAGE_MINOR_VERSION, "data": {
+        "layout": {"m": {"s": "f1", "x": .1, "y": .1}}, "rev": 7, "geom_pending": {"f1": 2.0},
+    }}
+    original = deepcopy([hass_storage[key] for key in ("houseplan.config", "houseplan.layout")])
+    entry = await _setup(hass)
+    assert entry.runtime_data.coordinate_recovery == "obsolete_plan_format"
+    assert [hass_storage[key] for key in ("houseplan.config", "houseplan.layout")] == original

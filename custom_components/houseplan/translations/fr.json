@@ -150,6 +150,10 @@
       "title": "House Plan est prêt",
       "description": "Ouvrez House Plan depuis la barre latérale. Après une mise à jour, rechargez complètement la page pour utiliser l’interface la plus récente (`Ctrl+F5` sous Windows/Linux ou `Cmd+Shift+R` sous macOS). La carte de tableau de bord reste disponible ; si vous gérez manuellement sa ressource en mode stockage, ouvrez Paramètres → Tableaux de bord → Ressources. Si l’entrée de la barre latérale est absente, consultez House Plan dans les informations système."
     },
+    "plan_upgrade_obsolete_plan_format": {
+      "title": "Format du plan enregistré non pris en charge",
+      "description": "Le plan enregistré ne contient pas de graphe au format introduit dans House Plan v1.84.0. Les fichiers d’origine sont conservés. Installez temporairement House Plan v2.2.0 et rechargez l’intégration pour convertir le plan. Mettez ensuite House Plan à jour."
+    },
     "plan_upgrade_source_invalid": {
       "title": "Le plan enregistré n'a pas pu être mis à niveau",
       "description": "House Plan n'a pas pu convertir le plan enregistré au format actuel en toute sécurité. Le plan n'est donc pas affiché. Les données d'origine sont conservées et ne peuvent pas être modifiées tant que le problème n'est pas résolu.\n\nQue faire : créez une sauvegarde de Home Assistant, arrêtez-le, restaurez dans `.storage` des copies valides de `houseplan.config` et `houseplan.layout`, puis redémarrez-le. Ce message disparaît après un démarrage réussi."

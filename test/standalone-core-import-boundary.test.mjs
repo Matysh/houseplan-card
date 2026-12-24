@@ -120,21 +120,21 @@ test('#1423 actual structural staging, paired Optimize and one-deep Undo use cor
   const undone=await request(core,{type:'houseplan/plan/optimize_undo',expected_config_rev:optimized.config_rev,expected_layout_rev:optimized.layout_rev});
   assert.equal(undone.can_undo,false);assert.deepEqual(undone.config,result.config);
 });
-test('#1423 ordinary legacy space is repaired by portable core; full installation JSON never applies in plan-only transport',async t=>{
-  const core=await createCoreProcess(initial());t.after(()=>core.close());
-  const {document}=await request(core,{type:'houseplan/export/create',kind:'space',space_id:'local',plan_only:true});
-  const legacy=structuredClone(document);delete legacy.transfer;legacy.model_version=10;
-  for(const space of legacy.payload.config.spaces)delete space.plan_graph;
-  legacy.payload.config.markers=[{id:'legacy-marker',binding:'entity:light.old',space:'local',room_id:'room'}];
-  const preview=(await core.rpc({op:'post',path:'/api/houseplan/import/preview',value:{bytes:Buffer.from(JSON.stringify(legacy)).toString('base64')}})).result;
-  await request(core,{type:'houseplan/import/apply',token:preview.token,expected_config_rev:preview.expected_config_rev,
-    expected_layout_rev:preview.expected_layout_rev,confirm_missing_content:true});
-  const repaired=(await core.rpc({op:'snapshot'})).result;
-  assert.equal(repaired.config.model_version,11);assert.equal(repaired.haImported,false);
-  const marker=repaired.config.markers.find(m=>m.binding==='entity:light.old');assert.ok(marker);
-  assert.ok(repaired.config.spaces.flatMap(space=>space.rooms||[]).some(room=>room.id===marker.room_id),'legacy room binding follows the core identity remap');
-  const full=structuredClone(document);delete full.transfer;full.kind='full';
-  await assert.rejects(core.rpc({op:'post',path:'/api/houseplan/import/preview',
-    value:{bytes:Buffer.from(JSON.stringify(full)).toString('base64')}}),{code:'invalid_format'});
-  assert.deepEqual((await core.rpc({op:'snapshot'})).result.config,repaired.config);
+test('#1975 standalone refuses pre-graph spaces and still refuses full installation backups', async t => {
+  const core = await createCoreProcess(initial());
+  t.after(() => core.close());
+  const { document } = await request(core, {type: 'houseplan/export/create', kind: 'space', space_id: 'local', plan_only: true});
+  const before = (await core.rpc({op: 'snapshot'})).result.config;
+  const preview = source => core.rpc({op: 'post', path: '/api/houseplan/import/preview',
+    value: {bytes: Buffer.from(JSON.stringify(source)).toString('base64')}});
+  const legacy = structuredClone(document);
+  delete legacy.transfer;
+  legacy.model_version = 10;
+  delete legacy.payload.config.spaces[0].plan_graph;
+  await assert.rejects(preview(legacy), {code: 'obsolete_plan_format'});
+  const full = structuredClone(document);
+  delete full.transfer;
+  full.kind = 'full';
+  await assert.rejects(preview(full), {code: 'invalid_format'});
+  assert.deepEqual((await core.rpc({op: 'snapshot'})).result.config, before);
 });
