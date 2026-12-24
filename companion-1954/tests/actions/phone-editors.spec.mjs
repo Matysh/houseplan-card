@@ -164,7 +164,7 @@ for (const size of Object.keys(SIZES)) test.describe(() => {
     await plan.open('decor', { show: [200, 150, 500, 350] });
     const before = await plan.read();
     await plan.tapAt({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
-    await known({ issue: 'houseplan-card#1965' }, async () => {
+    await known({ issue: 'houseplan-card#1965', until: 'v2.2.0-beta.8' }, async () => {
       await expect(plan.quick, 'the object is selected').toBeVisible({ timeout: 5_000 });
       await plan.page.waitForTimeout(700);
       expect(await plan.read(), 'the tap changes nothing in the plan').toEqual(before);
