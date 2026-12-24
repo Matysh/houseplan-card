@@ -149,7 +149,7 @@ queued/font/focus work. No second ResizeObserver or MutationObserver is added.
 panel-header-menu.ts reads public narrow/dockedSidebar/kiosk/external-sidebar/
 localized-name inputs and emits composed hass-toggle-menu from a plain 44 px
 button. Native component registration/context and notification subscriptions
-are unnecessary. Minimum supported HA without kioskMode is supported; modern
+are unnecessary. A host that leaves out kioskMode keeps the button;
 external hasSidebar:true hides the action consistently. Cold View keeps editor
 code lazy; Lovelace and the 1024 px Properties boundary remain separate.
 
@@ -1355,7 +1355,7 @@ execution. The final fresh executions, source and hook belong to the handoff.
 Run `node --test test/device-signal-runtime.test.mjs test/device-signal.test.mjs`
 after test compilation, and the real Linux HA subset
 `python -m pytest tests_backend/test_ha_zigbee_lqi.py tests_backend/test_zigbee_lqi_model.py -q`.
-The adapters exercise both gateway shapes (HA 2024.6 and current gateway proxy)
+The adapter exercises the gateway proxy of Home Assistant
 with fake radios, not a real radio installation. All MQTT receive/status callbacks
 must carry HA `@callback`: an unmarked function runs registry/cache code in an
 executor despite looking correct in a direct fake callback invocation. The fake

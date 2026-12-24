@@ -11,9 +11,8 @@ import secrets
 import tempfile
 import time
 from collections import Counter
-from collections.abc import Callable
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 import voluptuous as vol
 from homeassistant.components import websocket_api
@@ -979,11 +978,7 @@ async def ws_content_sign(hass: HomeAssistant, connection, msg: dict[str, Any]) 
             continue  # only ever sign our own content endpoint
         clean = path.split("?", 1)[0]
         try:
-            try:
-                signed = async_sign_path(hass, clean, timedelta(hours=24), refresh_token_id=token_id)
-            except TypeError:  # older HA signature: (hass, refresh_token_id, path, expiration)
-                sign_legacy_path = cast(Callable[[HomeAssistant, str | None, str, timedelta], str], async_sign_path)
-                signed = sign_legacy_path(hass, token_id, clean, timedelta(hours=24))
+            signed = async_sign_path(hass, clean, timedelta(hours=24), refresh_token_id=token_id)
         except Exception as err:  # noqa: BLE001 — signing must never break the card
             _LOGGER.warning("House Plan: could not sign %s: %s", clean, err)
             continue

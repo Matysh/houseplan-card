@@ -100,8 +100,6 @@ def _remove_owned_panel(hass: HomeAssistant, state: PanelRegistrationState) -> N
         return
 
     try:
-        # Keep the HA 2024.6-compatible two-argument call.  In particular, do
-        # not pass the newer warn_if_unknown keyword.
         frontend.async_remove_panel(hass, PANEL_URL_PATH)
     except Exception as err:  # noqa: BLE001 - unload remains fail-soft
         fingerprint = _safe_error("remove", err)

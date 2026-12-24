@@ -80,7 +80,7 @@ def inventory_of(payload: object) -> dict[str, str] | None:
 
 
 def device_entries(registry):
-    """2024.6 exposes a mapping; current HA exposes an entry collection."""
+    """2026.6 exposes a mapping; newer HA exposes an entry collection."""
     yield from registry_device_entries(registry.devices)
     yield from child_device_entries(registry)
 

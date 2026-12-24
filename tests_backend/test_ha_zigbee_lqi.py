@@ -42,6 +42,11 @@ def test_issue_1678_child_only_plan_subscribes_to_the_parent_radio():
     assert represented_devices(config, registry, entities) == set()
 
 
+def zha_data(entry, gateway):
+    """The part of Home Assistant's HAZHAData that the adapter reads."""
+    return SimpleNamespace(config_entry=entry, gateway_proxy=SimpleNamespace(gateway=gateway, config_entry=entry))
+
+
 async def until(predicate):
     for _ in range(5000):
         if predicate():
@@ -238,14 +243,11 @@ async def test_200_radios_600_markers_four_consumers_one_cycle_bounded_batch_and
     assert transport.published == []
 
 
-@pytest.mark.parametrize("modern", [False, True], ids=["HA-2024.6-gateway", "HA-2026.8-gateway-proxy"])
-async def test_cached_zha_both_api_generations_exact_entry_and_unchanged_observation(hass, transport, modern):
+async def test_cached_zha_exact_entry_and_unchanged_observation(hass, transport):
     entry, _, zha_entry, coordinator, config = await setup(hass)
     physical = device(hass, zha_entry, 2)
     radio = SimpleNamespace(ieee="00:00:00:00:00:00:00:02", lqi=180)
-    gateway = SimpleNamespace(devices={radio.ieee: radio}, config_entry=zha_entry)
-    hass.data["zha"] = (SimpleNamespace(gateway_proxy=SimpleNamespace(gateway=gateway, config_entry=zha_entry))
-                        if modern else SimpleNamespace(gateway=gateway))
+    hass.data["zha"] = zha_data(zha_entry, SimpleNamespace(devices={radio.ieee: radio}))
     config["markers"] = [{"id": "zha", "binding": f"device:{physical.id}"}]
     await save(entry, config)
     first = coordinator.snapshot()["devices"][physical.id]
@@ -262,7 +264,7 @@ async def test_multiple_instances_foreign_inventory_exact_registry_and_conflict_
     entry, mqtt_entry, zha_entry, coordinator, config = await setup(hass, topics=["one", "two"])
     a, b, z = device(hass, mqtt_entry, 1), device(hass, mqtt_entry, 2), device(hass, zha_entry, 3)
     config["markers"] = [{"id": d.id, "binding": f"device:{d.id}"} for d in (a, b, z)]
-    hass.data["zha"] = SimpleNamespace(gateway=SimpleNamespace(config_entry=zha_entry,
+    hass.data["zha"] = zha_data(zha_entry, SimpleNamespace(
         devices={"z": SimpleNamespace(ieee="0000000000000003", lqi=60)}))
     await save(entry, config)
     await bind(transport, coordinator, "one", 1, "same")
@@ -424,9 +426,9 @@ async def test_malformed_registry_identifiers_do_not_stop_zha_or_z2m_refresh(has
     registry.async_update_device(zha.id, new_identifiers={*zha.identifiers,
         ("zha", "00:00:00:00:00:00:00:04", "extra")})
     radio = SimpleNamespace(ieee="00:00:00:00:00:00:00:02", lqi=180)
-    gateway = SimpleNamespace(config_entry=zha_entry, devices={radio.ieee: radio,
+    gateway = SimpleNamespace(devices={radio.ieee: radio,
         "00:00:00:00:00:00:00:04": SimpleNamespace(ieee="00:00:00:00:00:00:00:04", lqi=255)})
-    hass.data["zha"] = SimpleNamespace(gateway=gateway)
+    hass.data["zha"] = zha_data(zha_entry, gateway)
     radios = [*inventory(1, "own"), *inventory(3, "not-owned")]
     config["spaces"] = [{"id": "floor", "rooms": [{"id": "room", "area": area.id,
         "poly": [[0, 0], [1, 0], [1, 1], [0, 1]]}]}]

@@ -24,6 +24,7 @@ from tests_backend.test_ha_zigbee_lqi import (
     save,
     setup,
     until,
+    zha_data,
 )
 from tests_backend.test_ha_zigbee_lqi import (
     transport as transport,
@@ -40,9 +41,7 @@ async def test_steady_values_do_not_revisit_registry_or_full_projection(
                 for i in range(count)]
     radios = [SimpleNamespace(ieee=f"{i+1:016x}", lqi=100) for i in range(mqtt_count, count)]
     if radios:
-        hass.data["zha"] = SimpleNamespace(gateway_proxy=SimpleNamespace(
-            gateway=SimpleNamespace(devices={row.ieee: row for row in radios}, config_entry=zha_entry),
-            config_entry=zha_entry))
+        hass.data["zha"] = zha_data(zha_entry, SimpleNamespace(devices={row.ieee: row for row in radios}))
     config["markers"] = [{"id": f"m{i}-{alias}", "binding": f"device:{row.id}"}
                          for i, row in enumerate(physical) for alias in range(3)]
     await save(entry, config)
@@ -133,8 +132,8 @@ async def test_modern_registry_surface_never_uses_deprecated_mapping_or_entry_se
     entry, mqtt_entry, zha_entry, coordinator, config = await setup(hass)
     physical = [device(hass, mqtt_entry, 1), device(hass, zha_entry, 2)]
     config["markers"] = [{"id": row.id, "binding": f"device:{row.id}"} for row in physical]
-    hass.data["zha"] = SimpleNamespace(gateway=SimpleNamespace(
-        devices={"z": SimpleNamespace(ieee="0000000000000002", lqi=90)}, config_entry=zha_entry))
+    hass.data["zha"] = zha_data(zha_entry, SimpleNamespace(
+        devices={"z": SimpleNamespace(ieee="0000000000000002", lqi=90)}))
     await save(entry, config)
     registry = dr.async_get(hass)
 
@@ -235,8 +234,8 @@ async def test_zha_loss_reload_and_membership_preserve_independent_z2m(hass, tra
     entry, mqtt_entry, zha_entry, coordinator, config = await setup(hass)
     mqtt_row, zha_row, added = device(hass, mqtt_entry, 1), device(hass, zha_entry, 2), device(hass, zha_entry, 3)
     radio = SimpleNamespace(ieee="0000000000000002", lqi=80)
-    gateway = SimpleNamespace(devices={radio.ieee: radio}, config_entry=zha_entry)
-    hass.data["zha"] = SimpleNamespace(gateway=gateway)
+    gateway = SimpleNamespace(devices={radio.ieee: radio})
+    hass.data["zha"] = zha_data(zha_entry, gateway)
     config["markers"] = [{"id": row.id, "binding": f"device:{row.id}"} for row in (mqtt_row, zha_row, added)]
     await save(entry, config)
     transport.emit("zigbee2mqtt/bridge/devices", inventory(1, "mqtt"))
@@ -250,8 +249,8 @@ async def test_zha_loss_reload_and_membership_preserve_independent_z2m(hass, tra
     assert lost[zha_row.id] == {**first[zha_row.id], "available": False}
     assert lost[mqtt_row.id] == first[mqtt_row.id]
     radio.lqi = None
-    gateway = SimpleNamespace(devices={radio.ieee: radio}, config_entry=zha_entry)
-    hass.data["zha"] = SimpleNamespace(gateway_proxy=SimpleNamespace(gateway=gateway, config_entry=zha_entry))
+    gateway = SimpleNamespace(devices={radio.ieee: radio})
+    hass.data["zha"] = zha_data(zha_entry, gateway)
     await coordinator._tick()
     await until(lambda: coordinator._refresh_task is None)
     assert coordinator.snapshot()["devices"] == {mqtt_row.id: first[mqtt_row.id]}
@@ -268,8 +267,8 @@ async def test_zha_config_entry_disable_invalidates_cached_provider(hass, transp
     entry, _, zha_entry, coordinator, config = await setup(hass)
     physical = device(hass, zha_entry, 1)
     radio = SimpleNamespace(ieee="0000000000000001", lqi=80)
-    hass.data["zha"] = SimpleNamespace(gateway=SimpleNamespace(
-        devices={radio.ieee: radio}, config_entry=zha_entry))
+    hass.data["zha"] = zha_data(zha_entry, SimpleNamespace(
+        devices={radio.ieee: radio}))
     config["markers"] = [{"id": "zha", "binding": f"device:{physical.id}"}]
     await save(entry, config)
     first = coordinator.snapshot()["devices"][physical.id]

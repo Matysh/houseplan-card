@@ -613,7 +613,7 @@ Properties yields Escape to an active native decor draft before clearing selecti
 
 Direct LQI (#1029) is a separate entry-owned volatile coordinator with passive
 exact-topic MQTT subscriptions and one 30-second cached-memory ZHA read cycle.
-The ZHA adapter supports the HA 2024.6 gateway and current gateway proxy without
+The ZHA adapter reads the gateway proxy of Home Assistant without
 importing ZHA/zigpy or invoking radio APIs. Registry/config-entry plus exact IEEE
 identify a device; friendly names only address confirmed MQTT inventory entries.
 Ambiguity fails closed, source generations retire old addresses, and observers
@@ -1589,7 +1589,7 @@ queued/font/focus work. No second ResizeObserver or MutationObserver is added.
 panel-header-menu.ts reads public narrow/dockedSidebar/kiosk/external-sidebar/
 localized-name inputs and emits composed hass-toggle-menu from a plain 44 px
 button. Native component registration/context and notification subscriptions
-are unnecessary. Minimum supported HA without kioskMode is supported; modern
+are unnecessary. A host that leaves out kioskMode keeps the button;
 external hasSidebar:true hides the action consistently. Cold View keeps editor
 code lazy; Lovelace and the 1024 px Properties boundary remain separate.
 

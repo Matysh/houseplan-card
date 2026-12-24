@@ -219,7 +219,6 @@ test('#486 panel registration, cleanup and read-only protections have mutation w
     'panel-static-legacy-boolean-claims-both-urls',
     'panel-cleanup-drops-generation-guard',
     'panel-cleanup-drops-identity-guard',
-    'panel-cleanup-uses-new-remove-keyword',
     'panel-accepts-unverifiable-ownership',
     'panel-readonly-empty-bypasses-write-capability',
   ]) {

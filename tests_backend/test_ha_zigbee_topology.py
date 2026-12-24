@@ -721,18 +721,6 @@ async def test_issue_800_late_subscribe_cleanup_after_transport_timeout(
     assert not transport.published
 
 
-async def test_issue_800_old_ha_without_readiness_helper_still_scans(
-    hass, hass_ws_client, transport, monkeypatch,
-):
-    monkeypatch.delattr(zigbee.mqtt, "async_on_subscribe_done")
-    _entry, coordinator = await _setup(hass)
-    client = await hass_ws_client(hass)
-    state = (await _start(client, transport))["provider"]
-    assert transport.subscribes == ["zigbee2mqtt/bridge/response/networkmap", "zigbee2mqtt/bridge/info"]
-    transport.respond("zigbee2mqtt", state["job_id"])
-    assert coordinator.snapshot("zigbee2mqtt")["provider"]["phase"] == "ready"
-
-
 async def test_issue_912_eight_slots_never_evict_a_successful_map(
     hass, hass_ws_client, transport,
 ):

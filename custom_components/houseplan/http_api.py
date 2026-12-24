@@ -12,13 +12,8 @@ from functools import partial
 from pathlib import Path
 
 from aiohttp import web
-from homeassistant.components.http import HomeAssistantView
+from homeassistant.components.http import KEY_HASS, HomeAssistantView
 from homeassistant.core import HomeAssistant
-
-try:  # KEY_HASS — the modern way to access hass from the aiohttp application
-    from homeassistant.components.http import KEY_HASS
-except ImportError:  # older HA versions
-    KEY_HASS = "hass"  # type: ignore[assignment]
 
 from .asset_integrity import get_asset_integrity_verifier
 from .auth import may_write

@@ -128,7 +128,7 @@ class ZigbeeScanCoordinator:
         self._jobs: dict[str, _Job] = {}
         self._listeners: set[Callable[[dict[str, Any]], None]] = set()
         self._operations: set[asyncio.Task] = set()
-        self._store = Store(hass, 1, f"houseplan.zigbee_maps.{entry.entry_id}",
+        self._store: Store[dict[str, Any]] = Store(hass, 1, f"houseplan.zigbee_maps.{entry.entry_id}",
                             private=True, atomic_writes=True)
         self._saved: dict[str, dict[str, Any]] = {}
         self._storage_error: str | None = None
@@ -514,10 +514,9 @@ class ZigbeeScanCoordinator:
         await self._operation(job, lambda: mqtt.async_subscribe(
             self.hass, topic, handler, qos=0, encoding=None,
         ), TRANSPORT_TIMEOUT, subscription=True)
-        # Optional on the declared HA floor (2024.6). This acknowledges HA's
-        # processing of subscriptions, not provider acceptance or radio progress.
-        processed = getattr(mqtt, "async_on_subscribe_done", None)
-        if callable(processed) and self._active(job):
+        # This acknowledges HA's processing of subscriptions, not provider
+        # acceptance or radio progress.
+        if self._active(job):
             ready = self.hass.loop.create_future()
 
             @callback
@@ -525,7 +524,7 @@ class ZigbeeScanCoordinator:
                 if not ready.done():
                     ready.set_result(None)
 
-            remove = processed(self.hass, topic, 0, on_ready)
+            remove = mqtt.async_on_subscribe_done(self.hass, topic, 0, on_ready)
             self._add_cleanup(job, remove)
             async with asyncio.timeout(max(0, deadline - self.hass.loop.time())):
                 await ready

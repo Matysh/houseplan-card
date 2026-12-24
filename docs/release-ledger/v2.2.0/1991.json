@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1991,
+  "baseStable": "v2.2.0",
+  "category": "infra",
+  "rationale": "Removes code paths for Home Assistant versions below the 2026.6 minimum of #1988; v2.2.0 behaviour on supported versions does not change."
+}

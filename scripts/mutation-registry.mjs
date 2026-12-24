@@ -6042,21 +6042,6 @@ const MUTANT_DEFINITIONS = [
     }],
   },
   {
-    id: 'panel-cleanup-uses-new-remove-keyword',
-    guard: 'python3 -m pytest tests_backend/test_ha_panel_registration.py -q -p no:cacheprovider '
-      + '-k "generation_and_identity_guards"',
-    because: 'the supported minimum exposes only the two-argument remove call; adding a newer '
-      + 'keyword makes unload leave the owned sidebar panel behind (#486 AC2/AC14)',
-    patches: [{
-      file: 'custom_components/houseplan/panel_registration.py',
-      find: '        # Keep the HA 2024.6-compatible two-argument call.  In particular, do\n'
-        + '        # not pass the newer warn_if_unknown keyword.\n'
-        + '        frontend.async_remove_panel(hass, PANEL_URL_PATH)',
-      replace: '        # mutant: use an API shape unavailable on minimum HA\n'
-        + '        frontend.async_remove_panel(hass, PANEL_URL_PATH, warn_if_unknown=False)',
-    }],
-  },
-  {
     id: 'panel-accepts-unverifiable-ownership',
     guard: 'python3 -m pytest tests_backend/test_ha_panel_registration.py -q -p no:cacheprovider '
       + '-k "unreadable_registry_removes_just_registered"',
@@ -19677,7 +19662,7 @@ const panelHeader1120Cases = [
     because:'#1120 AC1: the pinned modern public HA predicate hides the menu when an external provider declares its own sidebar.',
     patches:[{file:'src/panel-header-menu.ts',find:'&& hass?.auth?.external?.config?.hasSidebar !== true',replace:'&& true'}]},
   {id:'panel-menu-requires-modern-field-1120',guard:'node --test test/panel-header-menu.test.mjs',
-    because:'#1120 AC1: minimum supported HA lacks kioskMode; absence must not hide every narrow/hidden-sidebar menu.',
+    because:'#1120 AC1: a host may leave out kioskMode; absence must not hide every narrow/hidden-sidebar menu.',
     patches:[{file:'src/panel-header-menu.ts',find:'hass?.kioskMode !== true',replace:'hass?.kioskMode === false'}]},
   {id:'panel-menu-own-kiosk-leaks-1120',guard:'node --test test/panel-header-menu.test.mjs',
     because:'#1120 AC2: House Plan kiosk hides its menu regardless of the public HA sidebar state.',

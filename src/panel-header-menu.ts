@@ -16,7 +16,7 @@ export function panelMenuState(
     const translated = hass?.localize?.(key);
     if (translated && translated !== key) { label = translated; break; }
   }
-  // HA20240605 has no kioskMode field; a known modern true still hides.
+  // Only a known true hides: a host may leave kioskMode out.
   // Consistently use modern external-sidebar policy on supported HA versions.
   const visible = !kiosk && hass?.kioskMode !== true
     && hass?.auth?.external?.config?.hasSidebar !== true

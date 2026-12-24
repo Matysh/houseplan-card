@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "14547c3ca1ff1a3bf21d4fe6b4239f3aab01035e076cd529065ede3c34e0429c",
+  "matchesSha256": "7ca11d44dd032ccd793ecaaf8d8759be27e896fef485206e067559e35e33b30c",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -701,7 +701,7 @@
     {
       "id": "0ae457248f62877868fda1c8",
       "path": "custom_components/houseplan/core/import_export.py",
-      "line": 514,
+      "line": 521,
       "text": "# addresses the transfer, never the file. Legacy attachments carry a",
       "occurrence": 1,
       "kind": "exclusion",
@@ -711,7 +711,7 @@
     {
       "id": "8fad96348c72edeb7cd0c74d",
       "path": "custom_components/houseplan/core/import_export.py",
-      "line": 633,
+      "line": 640,
       "text": "# Compatibility belongs to the envelope.  Keeping this field inside the",
       "occurrence": 1,
       "kind": "exclusion",
@@ -721,7 +721,7 @@
     {
       "id": "1e490f664b4cac0f4548d9c4",
       "path": "custom_components/houseplan/core/import_export.py",
-      "line": 712,
+      "line": 719,
       "text": "# legacy calibration dictionary after import (#443).",
       "occurrence": 1,
       "kind": "exclusion",
@@ -731,7 +731,7 @@
     {
       "id": "adaafd0d9983ed6ef7056a4e",
       "path": "custom_components/houseplan/core/import_export.py",
-      "line": 790,
+      "line": 793,
       "text": "\"\"\"Compatibility entry using the same preparation/finalization as command ports.\"\"\"",
       "occurrence": 1,
       "kind": "exclusion",
@@ -741,7 +741,7 @@
     {
       "id": "c7a3362f38af0bc6902800fc",
       "path": "custom_components/houseplan/core/import_export.py",
-      "line": 1068,
+      "line": 1071,
       "text": "# Omitting the envelope version here applies legacy 9-decimal rounding",
       "occurrence": 1,
       "kind": "branch",
@@ -751,7 +751,7 @@
     {
       "id": "5e72ac5fe5d5d55ecb13ae99",
       "path": "custom_components/houseplan/core/import_export.py",
-      "line": 2228,
+      "line": 2231,
       "text": "repairs[\"legacy_detached\"] = 0",
       "occurrence": 1,
       "kind": "exclusion",
@@ -761,7 +761,7 @@
     {
       "id": "006cf5a9ab2585c760d217cf",
       "path": "custom_components/houseplan/core/import_export.py",
-      "line": 2234,
+      "line": 2237,
       "text": "repairs[\"legacy_detached\"] += 1",
       "occurrence": 1,
       "kind": "exclusion",
@@ -771,7 +771,7 @@
     {
       "id": "d6d5a38499d56036314e8940",
       "path": "custom_components/houseplan/core/import_export.py",
-      "line": 2301,
+      "line": 2304,
       "text": "# already stored legacy passage.",
       "occurrence": 1,
       "kind": "exclusion",
@@ -781,7 +781,7 @@
     {
       "id": "5868677a53de5850288622f0",
       "path": "custom_components/houseplan/core/import_export.py",
-      "line": 2349,
+      "line": 2352,
       "text": "\"legacy_positions\": sum(",
       "occurrence": 1,
       "kind": "exclusion",
@@ -791,7 +791,7 @@
     {
       "id": "3b2c4219a7fb1503d98694ac",
       "path": "custom_components/houseplan/core/import_export.py",
-      "line": 2395,
+      "line": 2398,
       "text": "\"\"\"Compatibility entry for existing standalone pure/archive callers.\"\"\"",
       "occurrence": 1,
       "kind": "exclusion",
@@ -2009,16 +2009,6 @@
       "reason": "#1740 reads Home Assistant device registry entries across API versions; it does not decode or migrate persisted House Plan configuration."
     },
     {
-      "id": "1bbdb82b2d25c9ed9d171aca",
-      "path": "custom_components/houseplan/frontend_assets.py",
-      "line": 11,
-      "text": "except ImportError:  # pragma: no cover - old HA compatibility",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "transport",
-      "reason": "Existing JSON/ZIP/HTTP/error response/old-client protocol compatibility; no persisted config selector."
-    },
-    {
       "id": "103c8ec06af359100dd27afe",
       "path": "custom_components/houseplan/frontend_registration.py",
       "line": 126,
@@ -2257,16 +2247,6 @@
       "kind": "exclusion",
       "owner": "word-only",
       "reason": "#1391 explicit import/reexport of an existing canonical symbol; the implementation branch keeps its original separate disposition."
-    },
-    {
-      "id": "d5f62c72b95c0deea03b2968",
-      "path": "custom_components/houseplan/panel_registration.py",
-      "line": 103,
-      "text": "# Keep the HA 2024.6-compatible two-argument call.  In particular, do",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "transport",
-      "reason": "Existing JSON/ZIP/HTTP/error response/old-client protocol compatibility; no persisted config selector."
     },
     {
       "id": "8a1fe71c3b86d885ecb71df5",
@@ -3031,7 +3011,7 @@
     {
       "id": "901a3675f5d3c1959c0b88d0",
       "path": "custom_components/houseplan/websocket_api.py",
-      "line": 133,
+      "line": 132,
       "text": "\"\"\"Log one low-noise diagnostic per legacy write command.\"\"\"",
       "occurrence": 1,
       "kind": "exclusion",
@@ -3041,7 +3021,7 @@
     {
       "id": "1c3a35c5815af265d42c7aa5",
       "path": "custom_components/houseplan/websocket_api.py",
-      "line": 405,
+      "line": 404,
       "text": "raise  # Preserve legacy callers; ZIP must also survive lost intent ACKs.",
       "occurrence": 1,
       "kind": "exclusion",
@@ -3051,32 +3031,12 @@
     {
       "id": "a84ab341afd915288a91f447",
       "path": "custom_components/houseplan/websocket_api.py",
-      "line": 698,
+      "line": 697,
       "text": "only a legacy naming convention, however; an explicit real marker remains",
       "occurrence": 1,
       "kind": "exclusion",
       "owner": "transport",
       "reason": "Existing JSON/ZIP/HTTP/error response/old-client protocol compatibility; no persisted config selector."
-    },
-    {
-      "id": "d3b9dc55f4f30de64015f949",
-      "path": "custom_components/houseplan/websocket_api.py",
-      "line": 985,
-      "text": "sign_legacy_path = cast(Callable[[HomeAssistant, str | None, str, timedelta], str], async_sign_path)",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "provider-api",
-      "reason": "Older Home Assistant signing call order for authenticated content URLs."
-    },
-    {
-      "id": "a087a3ed75fd92193168723f",
-      "path": "custom_components/houseplan/websocket_api.py",
-      "line": 986,
-      "text": "signed = sign_legacy_path(hass, token_id, clean, timedelta(hours=24))",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "provider-api",
-      "reason": "Older Home Assistant signing call order for authenticated content URLs."
     },
     {
       "id": "e9d0572861d652619c60c941",
@@ -5761,7 +5721,7 @@
     {
       "id": "ffcdc556fa159a4e71d6df14",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 9914,
+      "line": 9916,
       "text": "${compatible ? html`",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5771,7 +5731,7 @@
     {
       "id": "cb0d6db984755716927be9a2",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 9940,
+      "line": 9942,
       "text": "<span>${st(packageVersion === 2 ? 'support.attach' : 'support.attach_legacy')}</span>",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5781,7 +5741,7 @@
     {
       "id": "0ee3401cf6427d5935ba07e5",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 9942,
+      "line": 9944,
       "text": "<p id=\"support-attach-hint\" class=\"rhint\">${st(packageVersion === 2 ? 'support.attach_hint' : 'support.attach_hint_legacy')}</p>",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5791,7 +5751,7 @@
     {
       "id": "7a2b1a38f95536187108c8da",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 9943,
+      "line": 9945,
       "text": "${packageVersion === 1 ? html`<p class=\"rhint\" role=\"note\">${st('support.legacy_diagnostics')}</p>` : nothing}",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5801,7 +5761,7 @@
     {
       "id": "cb3e3419dfb1e145156ce7f4",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 10027,
+      "line": 10029,
       "text": "${compatible && state.status !== 'success' ? html`",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5811,7 +5771,7 @@
     {
       "id": "344c807cbe8c3e79022ab375",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 10384,
+      "line": 10386,
       "text": "${d.kind === 'full' ? html`<div class=\"rhint\">${this._toolsT(this.host.planHost.environment.permissions.admin ? 'backup.zip_format' : 'backup.json_legacy')}</div>` : nothing}",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5821,7 +5781,7 @@
     {
       "id": "bc49fdf7f85032e84f4712f3",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 10435,
+      "line": 10437,
       "text": "const keptOffWalls = detachedOpenings + (Number(repairs.legacy_detached) || 0);",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5831,7 +5791,7 @@
     {
       "id": "963bf8c353351c78ebf2e121",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 10486,
+      "line": 10488,
       "text": "virtual: String(p.bindings.virtual || 0), legacy: String(p.legacy_positions || 0),",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5841,7 +5801,7 @@
     {
       "id": "19f817187a86b0330fd0752a",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 10641,
+      "line": 10643,
       "text": "// Legacy absence means static; new installations/spaces materialise daynight.",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5851,7 +5811,7 @@
     {
       "id": "99e359ec10b25e40d25655ae",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 10850,
+      "line": 10852,
       "text": "// HP-1540-04: legacy rectangle rooms (x/y/w/h) are still first-class;",
       "occurrence": 1,
       "kind": "branch",
@@ -5861,7 +5821,7 @@
     {
       "id": "cafcaae07d11dcf11169b819",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 11521,
+      "line": 11523,
       "text": ": resolvePartitionOpeningCompat(",
       "occurrence": 2,
       "kind": "branch",

@@ -4,12 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from aiohttp import web
-from homeassistant.components.http import HomeAssistantView
-
-try:
-    from homeassistant.components.http import KEY_HASS
-except ImportError:  # pragma: no cover - old HA compatibility
-    KEY_HASS = "hass"  # type: ignore[assignment]
+from homeassistant.components.http import KEY_HASS, HomeAssistantView
 
 from .const import FRONTEND_ASSETS_URL
 from .frontend_asset_manifest import (
