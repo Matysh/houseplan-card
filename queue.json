@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53241,
+  "revision": 53242,
   "nextTicket": 1254,
   "nextFence": 1253,
   "tasks": {
@@ -285,44 +285,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "fb39b2580b56ba74d06bb316534017a6ff63d158"
-      }
-    },
-    "1909": {
-      "issue": 1909,
-      "branch": "codex/1909-zigbee-led-spatial-anchor",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "cad161410e7a605526b4c315658e8eca0aa203e7",
-      "mergedSha": "436ef3960ea3674fd91c78a0037529c7878c8710",
-      "mergedAt": 1797895081385,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1909:2:7e9d55ee2f87045daf7674a2a462b365039be922:cad161410e7a605526b4c315658e8eca0aa203e7",
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": null,
-          "cycleMilestone": 24
-        },
-        "commentCurrent": true,
-        "commentDigest": "d1c65df9ac3a3cbebb03",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "436ef3960ea3674fd91c78a0037529c7878c8710"
       }
     },
     "1910": {
@@ -2364,7 +2326,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "cfd6d3f62c129f9cf292598ca9717f266b307c01"
       }
     },
     "1974": {
@@ -3668,6 +3631,18 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "dev-build:51529008223:1:1973": {
+      "digest": "ff8c97f30294fb97a4742c947bc8b2015ace2ae8b62b106ec0ccf30aec16d3ef",
+      "issue": 1973,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1973,
+        "at": 1798094798929,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "cfd6d3f62c129f9cf292598ca9717f266b307c01"
       }
     }
   },
