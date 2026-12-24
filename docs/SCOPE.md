@@ -1,4 +1,4 @@
-# Product scope — what House Plan is and is not
+# Product scope — what House Plan is
 
 *First fixed with the owner on 2026-07-22, rewritten for the 3.0 direction in
 [#1977](https://github.com/Matysh/houseplan-card/issues/1977). This document is a
@@ -55,6 +55,7 @@ to be an entity-by-entity privacy boundary.
 | J7 | "Is my Zigbee mesh healthy *here*?" | **Closed** (spatial diagnostics; no persistent full-mesh graph) |
 | J8 | "Show my home the way it really looks": materials, finishes, furniture, fixtures and their light | **In progress**, 2.3.0–3.0.0 |
 | J9 | "Give me an editable plan without Home Assistant": standalone editor, import from other programs, AI draft, transfer into HA | **Partial**: the editor and converters ship; the personal cabinet lives in its own repository |
+| J10 | "How much material does the renovation need?": quantities counted from the plan, for example tiles for a room | **Planned** |
 
 ## Improvement stays inside these
 
@@ -95,45 +96,6 @@ click and reversible, and the editor tells the user the file stays.
 The asymmetry is the whole argument. Wasted disk is visible, cheap and
 reversible; a deleted file is none of those. Where the evidence is weak, keep
 the file — and if a future version wants to reclaim that space, it asks.
-
-## What we do not build
-
-| We do not build | Boundary | Where to go instead |
-|---|---|---|
-| A second, separately edited 3D copy of the building | 2D and 3D show one geometry. Finishes may be chosen in 3D; walls, rooms and openings are edited in 2D | — |
-| Photorealistic rendering as a goal | Physical materials, textures and light serve recognition and must keep the plan responsive | Render tools |
-| CAD, construction drawings, structural or engineering calculation | A roof, stairs and finishes have only the settings needed to recognise the home | Specialised applications |
-| Free flight, walking through the house, a camera below the floor | Presets, orbit, pan and physical zoom above the floor | — |
-| 3D for devices without hardware graphics | They get the 2D plan, which stays complete | 2D View |
-| Editor parity on phones | Best effort; it must not complicate the desktop editors | Desktop browser |
-| Bulk editing and marquee selection | Copying a device and groups of identical lights cover the need | — |
-| Settings in YAML or files | Every setting has an interface | — |
-| History replay, graphs, statistics | We show now, not then | Recorder, history cards |
-| Automations, scenes, scripts, notifications | — | HA core |
-| Device and entity administration | We read the registry, we never manage it | HA registry |
-| Camera streams, media controls | Our more-info opens HA's | Their own cards |
-| Energy monitoring | — | HA Energy |
-| A general dashboard builder | — | Dashboard cards |
-
-### Approved exceptions
-
-Each exception is as narrow as its row. Widening one is a new owner decision.
-
-| Exception | Task | Boundary |
-|---|---|---|
-| House Plan's own radar presence and estimated-count entities | [#485](https://github.com/Matysh/houseplan-card/issues/485) | Created and removed only after an HA admin confirms. No automations; source entities are never renamed, reassigned or disabled |
-| Radar observation and heatmap | [#485](https://github.com/Matysh/houseplan-card/issues/485) | Started by hand by an editor, 24 hours at most, raw points expire after 24 hours; the separate heatmap keeps coarse cells for seven days at most. No renewal, cloud upload or identity tracking. View stays current-only |
-| Preview of one past cleaning path | [#999](https://github.com/Matysh/houseplan-card/issues/999) | A writer, on the current screen, from the provider's own records. No archive, retention change or robot commands |
-| Print-ready PDF of a space | [#53](https://github.com/Matysh/houseplan-card/issues/53) | Read-only, current space, existing geometry. No drawing tools or all-spaces document |
-| SVG of the displayed View | [#1036](https://github.com/Matysh/houseplan-card/issues/1036) | Static, active space, current appearance. Nothing is written to HA |
-| Summary overlay | [#437](https://github.com/Matysh/houseplan-card/issues/437) | Read-only groups of current states and three built-in values. No arbitrary cards, formulas, history or actions |
-| 3D view and its camera | [#1514](https://github.com/Matysh/houseplan-card/issues/1514), [#1650](https://github.com/Matysh/houseplan-card/issues/1650) | Renders the canonical plan with its states, actions and lights |
-
-### Kept, not grown
-
-- **Device links and PDF manuals**: useful in real installs, frozen.
-- **Virtual devices**: placeholders for hardware that is not installed yet, plus
-  the catalog operations of [#930](https://github.com/Matysh/houseplan-card/issues/930); otherwise frozen.
 
 ## The component in one breath (README/HACS copy)
 
