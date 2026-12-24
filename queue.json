@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52990,
+  "revision": 52991,
   "nextTicket": 1238,
   "nextFence": 1238,
   "tasks": {
@@ -3456,18 +3456,6 @@
         "toStatus": "S4-spec-review",
         "transitionConfirmed": true,
         "delivered": true
-      }
-    },
-    "dev-build:51470753759:1:1965": {
-      "digest": "e1e5150cd70a6396f5594000ffcc275bad1fb0f0177ba568996938afc631814c",
-      "issue": 1965,
-      "message": {
-        "kind": "dev-build",
-        "issue": 1965,
-        "at": 1798071512601,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "137a11d79d8accbadd3719092c83aa9dee41d510"
       }
     }
   },
