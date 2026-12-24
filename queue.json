@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53347,
+  "revision": 53348,
   "nextTicket": 1261,
   "nextFence": 1261,
   "tasks": {
@@ -2442,29 +2442,25 @@
     },
     "1985": {
       "issue": 1985,
+      "branch": "claude/1985",
       "track": "ship",
       "layer": "docs",
-      "branch": "claude/1985",
-      "materialSha": "0d9850e4a3e790754cbec74b798eb07fb1705ce4",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1260,
-      "queued": false,
-      "status": "S6-in-progress",
-      "readyAt": 1798105649639,
-      "reviewEntry": 1,
-      "patchId": "7c1ed09924b24783609d771a63b650b373a4c8a5",
-      "changedFiles": [
-        "PROCESS.md",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/TESTING.md",
-        "docs/process/STABLE-AUDIT.md"
-      ],
-      "s6": null,
-      "automationError": "automation-error",
-      "automationSince": 1798106231109,
-      "automationDetail": "Git push failed (exit 1)"
+      "status": "S8-merged",
+      "expectedBase": "078412c4faa10dd024d23d1fe6328518fe927c5e",
+      "mergedSha": "0d9850e4a3e790754cbec74b798eb07fb1705ce4",
+      "mergedAt": 1798106249073,
+      "mergedFromStatus": "S6-in-progress",
+      "branchDeleted": true,
+      "removedToRelease": true,
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
+      },
+      "devBuild": {
+        "status": "not-required"
+      }
     },
     "1990": {
       "issue": 1990,
@@ -3445,35 +3441,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1985,
-    "worker": "github-coordinator",
-    "token": "1260:github:51560191875:1:tick:1:admit",
-    "fence": 1260,
-    "materialSha": "0d9850e4a3e790754cbec74b798eb07fb1705ce4",
-    "expectedBase": "078412c4faa10dd024d23d1fe6328518fe927c5e",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798106147453,
-    "expiresAt": 1798109819633,
-    "patchId": "7c1ed09924b24783609d771a63b650b373a4c8a5"
-  },
+  "active": null,
   "events": {
-    "github:51560191875:1:completions:message:83dc77da08abe190a068a6fa676b39db46ebf3ba4435d9d19e23428c9cb92eb9": {
-      "digest": "a546bfdd7c96d1537f578e9c67ccb5d2811eda59fdc06b066a92748d4bd677d4",
-      "issue": 1985
-    },
-    "finish:f289ac06-8381-451d-90e7-f23aa509185b:finish:1:synchronized": {
-      "digest": "4bacfded8ddbbee1e30fec8c55a177b29bf3dea8c30702b24879238a9050fb98",
-      "issue": 1985
-    },
-    "finish:f289ac06-8381-451d-90e7-f23aa509185b:finish:2:s6-complete": {
-      "digest": "375fc35482f2e44dd462478f7c2ca9565fc1b7272697ef6b6c5b567bd4174cfc",
-      "issue": 1985
-    },
-    "finish:f289ac06-8381-451d-90e7-f23aa509185b:finish:3:automation-pending": {
-      "digest": "6e9c23a088d1b8c892e5a12e1fcfdec67ac814ac93e04eb8e8aa751a9a2753d3",
-      "issue": 1985
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3499,35 +3468,6 @@
         "track": "show",
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:f289ac06-8381-451d-90e7-f23aa509185b": {
-      "digest": "792dc17aad7acab55ae83ef0ec197d85ece89d0e1c1e87b7d7ad5992be3c832c",
-      "issue": 1985,
-      "message": {
-        "kind": "queued",
-        "issue": 1985,
-        "at": 1798105649639,
-        "entry": 1,
-        "track": "ship",
-        "layer": "docs",
-        "materialSha": "53f065e3da248396938e519c510c9f6865496af3",
-        "delivered": true
-      }
-    },
-    "github:51560191875:1:tick:1:admit": {
-      "digest": "3fbf13d3929e31577c1a3f390aee7fc5ccdeb5d53b6ed2b0d4fb91a61eed1d2c",
-      "issue": 1985,
-      "message": {
-        "kind": "admitted",
-        "issue": 1985,
-        "at": 1798106147453,
-        "entry": 1,
-        "track": "ship",
-        "layer": "docs",
-        "materialSha": "53f065e3da248396938e519c510c9f6865496af3",
         "phase": "sync",
         "delivered": true
       }
