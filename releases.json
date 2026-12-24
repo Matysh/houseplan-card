@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2961,
+  "revision": 2962,
   "active": "beta221b1-20261224",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -904317,7 +904317,7 @@
         },
         "ready": false
       },
-      "metricsAcceptedSha": null,
+      "metricsAcceptedSha": "9448c8b6d80c877e3333ff68766cc9a6485d084b",
       "portToDev": [
         {
           "from": "db40cbae9d9761115341de8e8d9019faa10dc703",
@@ -905097,6 +905097,13 @@
             "checked": false
           }
         ]
+      },
+      "metricsDecision": {
+        "decisionId": "beta221b1-zip-size",
+        "source": "chat",
+        "sourceRef": "Чат с Claude, 2026-12-24 21:27 MSK",
+        "decisionText": "«рост же за счет новых языков в основном? Если да - принимаю.» Проверено: файлы nl, es и tr занимают 205 КБ из 227 КБ прироста ZIP.",
+        "recordedBy": "Claude Code"
       }
     }
   },
@@ -913450,7 +913457,8 @@
     "ship-review:prepare:5c9f3a5a-7870-4cb3-bd37-5e41e4438b00": "b15aa8716f5fc8819f6fa8184d9f9248f3986e21fe3234ae5906013d6cac1177",
     "ship-review:result:06b606c2-d641-4b5d-a9de-46abaae44daf": "386e4ac3741eff5a3c6a3fc35382fbcb51950486e10cca5d88672388d54d67ac",
     "beta221b1:runner:51632978986": "b67f5fde04f7f59ae182b6cc059bbe5962ec37400ef0222493e13d0e992c3a56",
-    "beta221b1:metrics:51632978986": "6926565a4bb9af8aa5ff58712adf516012aef115980c9c6f04da97f40ccf1d51"
+    "beta221b1:metrics:51632978986": "6926565a4bb9af8aa5ff58712adf516012aef115980c9c6f04da97f40ccf1d51",
+    "beta221b1:accept-metrics": "6c08ebd72a8f98ac1a409829cde11a4175b5dcbd26d5755ca99a422470e24ca9"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
