@@ -13,6 +13,8 @@
 - Планы переводятся на единый физический масштаб независимо от шага привязки. Подложка калибруется по известному расстоянию между точками. [#1842](https://github.com/Matysh/houseplan-card/issues/1842), [#1844](https://github.com/Matysh/houseplan-card/issues/1844), [#1845](https://github.com/Matysh/houseplan-card/issues/1845)
 - Обновлены инструменты и свойства редакторов, выбор перекрывающихся объектов, навигация и жесты на телефоне. [#1893](https://github.com/Matysh/houseplan-card/issues/1893), [#1924](https://github.com/Matysh/houseplan-card/issues/1924), [#1962](https://github.com/Matysh/houseplan-card/issues/1962), [#1963](https://github.com/Matysh/houseplan-card/issues/1963), [#1964](https://github.com/Matysh/houseplan-card/issues/1964)
 - В каталоге 59 новых моделей. Светодиодные ленты могут идти под наклоном, свет в 3D учитывает высоту каждого узла. [#1918](https://github.com/Matysh/houseplan-card/issues/1918), [#1838](https://github.com/Matysh/houseplan-card/issues/1838)
+- При смене вида вписывать план по готовой геометрии, а меню Home Assistant обновлять даже при повторной передаче той же ширины панели. [#1967](https://github.com/Matysh/houseplan-card/issues/1967)
+- Обычное перетаскивание подписи комнаты не требует активного touch-превью. [#1969](https://github.com/Matysh/houseplan-card/issues/1969)
 - Полная техническая история цикла приведена ниже в записях бет.
 
 ## v2.2.0-beta.8 — 2026-12-24
