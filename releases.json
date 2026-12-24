@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2956,
+  "revision": 2957,
   "active": "beta221b1-20261224",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -892193,14 +892193,14 @@
       "kind": "beta",
       "branch": "release/2.2.1-beta.1",
       "sourceSha": "db40cbae9d9761115341de8e8d9019faa10dc703",
-      "sha": "db40cbae9d9761115341de8e8d9019faa10dc703",
+      "sha": "9448c8b6d80c877e3333ff68766cc9a6485d084b",
       "runner": null,
       "running": null,
       "status": "prepared",
       "membership": {
         "schema": 1,
-        "tag": "v2.2.1-beta.1",
-        "candidate": "db40cbae9d9761115341de8e8d9019faa10dc703",
+        "tag": null,
+        "candidate": "9448c8b6d80c877e3333ff68766cc9a6485d084b",
         "base": "9359180402c092a1bd005aa4af7475fd33b5b6b0",
         "issues": [
           {
@@ -892444,7 +892444,14 @@
       "review": null,
       "metrics": null,
       "metricsAcceptedSha": null,
-      "portToDev": [],
+      "portToDev": [
+        {
+          "from": "db40cbae9d9761115341de8e8d9019faa10dc703",
+          "to": "9448c8b6d80c877e3333ff68766cc9a6485d084b",
+          "syncMode": "merge",
+          "status": "pending"
+        }
+      ],
       "diagnostics": []
     }
   },
@@ -900793,7 +900800,8 @@
     "stable220-20261224:publish:completion:52541d73-ada7-4d1b-9c03-e72fccc58721": "4b901b8a00cec677e689203fa34192d0b8e8e28e3a82f6d91a15be6b383fcaa0",
     "github:51519775318:1:complete:completion:081778e1-c74f-4ae1-acb5-c6a7e54615c2": "86249b118ce03572396f375a05970b7e4c28c1fc91181bea30bb5f6e0b4c5645",
     "github:51519775318:1:complete:completion:c72095bf-edf0-48ba-92e8-5d2debd68644": "b3bf44895a27d7357c964213adf6be45281fb0f83bc5a7b03933412f6202d353",
-    "beta221b1:create": "93a944c56cfc256a31e2e2038fe9c243dc87a2115280db0eaf1ec194b331a2c1"
+    "beta221b1:create": "93a944c56cfc256a31e2e2038fe9c243dc87a2115280db0eaf1ec194b331a2c1",
+    "beta221b1:fix1": "6eeca7107d969c3cf205a3ba7cf6a819c9c8623c0e0ab875540b218bd7897453"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
