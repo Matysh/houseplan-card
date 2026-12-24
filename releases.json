@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2938,
+  "revision": 2939,
   "active": "stable220-20261224",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -876650,7 +876650,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.2.0",
@@ -892115,7 +892115,8 @@
           "ru": "<!-- release: v2.2.0 -->\n<!-- base: v2.1.3 -->\n## Релиз Houseplan 2.2.0\n\n📐 **Проще перенести точный план.** Укажите известное расстояние между двумя точками на чертеже, чтобы настроить масштаб подложки. Шаг привязки теперь выбирается отдельно: его можно менять во время работы без изменения размеров плана. При обновлении существующие планы сохраняют физические размеры. [#1842](https://github.com/Matysh/houseplan-card/issues/1842), [#1844](https://github.com/Matysh/houseplan-card/issues/1844), [#1845](https://github.com/Matysh/houseplan-card/issues/1845)\n\n🛠️ **Новые редакторы и панель свойств.** Выбирайте нужный объект из списка, если фигуры перекрываются. Размеры и другие свойства выделения доступны в боковой панели на широком экране и в компактной панели на телефоне. [#1893](https://github.com/Matysh/houseplan-card/issues/1893), [#1924](https://github.com/Matysh/houseplan-card/issues/1924)\n\n🛋️ **Больше объектов для 3D-плана.** В каталоге появились 59 новых моделей, с цветными превью на плане. Светодиодной ленте теперь можно задать высоту в каждой точке: в 3D свет следует за её формой, даже когда лента идёт под наклоном. [#1918](https://github.com/Matysh/houseplan-card/issues/1918), [#1838](https://github.com/Matysh/houseplan-card/issues/1838)\n\n[Полный список изменений](https://github.com/Matysh/houseplan-card/milestone/24?closed=1)\n",
           "en": "<!-- release: v2.2.0 -->\n<!-- base: v2.1.3 -->\n## Houseplan 2.2.0 release\n\n📐 **Make an accurate plan more easily.** Set the scale of a background drawing by entering the known distance between two points. Choose the snapping step separately and change it as you work without changing the plan's dimensions. Existing plans retain their real-world dimensions when you upgrade. [#1842](https://github.com/Matysh/houseplan-card/issues/1842), [#1844](https://github.com/Matysh/houseplan-card/issues/1844), [#1845](https://github.com/Matysh/houseplan-card/issues/1845)\n\n🛠️ **Updated editors and Properties.** Pick the object you want from a list when shapes overlap. Edit dimensions and other properties in the sidebar on a wide screen or in a compact panel on a phone. [#1893](https://github.com/Matysh/houseplan-card/issues/1893), [#1924](https://github.com/Matysh/houseplan-card/issues/1924)\n\n🛋️ **More objects for your 3D plan.** The catalog adds 59 models with color previews on the plan. Set the height of each point along an LED strip so the light follows the strip's shape in 3D, even on a slope. [#1918](https://github.com/Matysh/houseplan-card/issues/1918), [#1838](https://github.com/Matysh/houseplan-card/issues/1838)\n\n[Full list of changes](https://github.com/Matysh/houseplan-card/milestone/24?closed=1)\n"
         }
-      }
+      },
+      "tag": "v2.2.0"
     }
   },
   "published": {
@@ -900310,7 +900311,8 @@
     "stable220-20261224:scoped-review": "3cd03a599cc8976213ce454f956f2343ee794c46f1a6a725940eca4b752f9004",
     "stable220-20261224:publish:runner-report": "4c8701f8bcaab85a83ee95a4927d8acced19af230aaa0c08f384a9d68a1f2fd9",
     "stable220-20261224:publish:metrics": "8f093b4b2b110ee5574b514bacc150d8c4a511d582d58cc3fb0fcecf2cf09bc3",
-    "stable220-20261224:publish:prepared:b80ad8cd-0b1e-4845-a838-ad99cc20d50a": "d04266e3003859f0169751fd49eb8722941e8d7e071c57eae75d850d2baf0c91"
+    "stable220-20261224:publish:prepared:b80ad8cd-0b1e-4845-a838-ad99cc20d50a": "d04266e3003859f0169751fd49eb8722941e8d7e071c57eae75d850d2baf0c91",
+    "stable220-20261224:publish:started:2938": "ca7739338b1432ff4993ff5ded3876b4a03463331aa8388a4b404568a8d32a61"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
