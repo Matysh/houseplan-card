@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52991,
-  "nextTicket": 1238,
+  "revision": 52992,
+  "nextTicket": 1239,
   "nextFence": 1238,
   "tasks": {
     "1210": {
@@ -142,6 +142,20 @@
         "src/houseplan-editor-runtime.ts"
       ],
       "reason": "owner-stopped"
+    },
+    "1864": {
+      "issue": 1864,
+      "track": "ask",
+      "layer": "product",
+      "branch": "fix/1864-history-compat",
+      "materialSha": "8dc7bf557a3fcc572f893378840f3ff0cd273605",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1238,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798073196652,
+      "reviewEntry": 1
     },
     "1899": {
       "issue": 1899,
@@ -3369,7 +3383,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1864
+  ],
   "active": null,
   "events": {
     "github:51468251516:1:label:spec-request": {
@@ -3456,6 +3472,19 @@
         "toStatus": "S4-spec-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:af8c1e14-fa11-477d-a9fd-4fe8313dbc96": {
+      "digest": "9c24edc3b03ea1b69f8fb39f8b491cf9d973497bfac6b553530cca914a5285c1",
+      "issue": 1864,
+      "message": {
+        "kind": "queued",
+        "issue": 1864,
+        "at": 1798073196652,
+        "entry": 1,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "8dc7bf557a3fcc572f893378840f3ff0cd273605"
       }
     }
   },
