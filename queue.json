@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53471,
+  "revision": 53472,
   "nextTicket": 1268,
   "nextFence": 1268,
   "tasks": {
@@ -217,39 +217,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "f606fa675bd038528fab47fce7400941ab38a897"
-      }
-    },
-    "1919": {
-      "issue": 1919,
-      "branch": "codex/1919-writable-ui-lab-default",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "052765167bcdf29fcc97d3c303e12a779da66ff8",
-      "mergedSha": "e43ea10f9ec782040db4cedc9b74dbb5b0063590",
-      "mergedAt": 1797942147935,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "e43ea10f9ec782040db4cedc9b74dbb5b0063590"
       }
     },
     "1920": {
@@ -2423,7 +2390,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "80457e380d78a703a8f4ee520e6f731013bb00ea"
       }
     },
     "1990": {
@@ -3434,6 +3402,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:51579866320:1:1989": {
+      "digest": "623f5e6d7e9526d9d2a29bee6278e6d1ead21d2752dcb649fe8e8c4191c2222b",
+      "issue": 1989,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1989,
+        "at": 1798113641711,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "80457e380d78a703a8f4ee520e6f731013bb00ea"
       }
     }
   },
