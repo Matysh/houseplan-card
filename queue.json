@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53415,
+  "revision": 53416,
   "nextTicket": 1265,
   "nextFence": 1265,
   "tasks": {
@@ -2302,7 +2302,7 @@
       "ownerDecision": null,
       "ticket": 1264,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798108261009,
       "reviewEntry": 2,
       "patchId": "942faf5a1e9899c024ea23e9f97d8b6be2629f74",
@@ -2319,20 +2319,16 @@
         "process-next/test/stable-notes.test.mjs"
       ],
       "s6": {
-        "id": "20261224T101920192-1872e126",
-        "requestId": "s6:1983:c3f6b16ff5d2bcf6061d1eae24814981",
-        "runId": 51564140574,
-        "materialSha": "ab1b652ed49fcb36cc0ba415eb6a3b9c25d1e2c3",
+        "id": "20261224T103155966-2b630849",
+        "requestId": "s6:1983:0991e41bfa002364456ad5685ca5acbc",
+        "runId": 51566184953,
+        "materialSha": "73fd5909e5f82445ec6a6e91cda76d5ea6218d75",
         "status": "passed",
-        "finishedAt": "2026-12-24T10:20:09.366Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51564140574",
+        "finishedAt": "2026-12-24T10:32:56.944Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51566184953",
         "execution": "github"
       },
       "reviewRound": 1,
-      "reviewCorrection": {
-        "requestId": "review:1983:1:b22507fbd0018d4363e51bfd27b0fc54d0d5eb5e:7c5b16e3f9bc247806b668e35a5df3c22a50eda9",
-        "at": 1798107994516
-      },
       "notice": {
         "key": "1:review-findings",
         "reason": "review-findings",
@@ -3439,9 +3435,9 @@
     "fence": 1264,
     "materialSha": "73fd5909e5f82445ec6a6e91cda76d5ea6218d75",
     "expectedBase": "7c5b16e3f9bc247806b668e35a5df3c22a50eda9",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798108268338,
-    "expiresAt": 1798108677161,
+    "expiresAt": 1798112006586,
     "patchId": "942faf5a1e9899c024ea23e9f97d8b6be2629f74"
   },
   "events": {
@@ -3639,6 +3635,35 @@
           "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51564140574",
           "execution": "github"
         }
+      }
+    },
+    "finish:ec551497-fce7-49dd-998b-b1aa9a90bf98:finish:3:s6-complete": {
+      "digest": "495abbe949e0b6edc4970a74a71b70dbaf8330143d2ab85563ad33179a2747b5",
+      "issue": 1983,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1983,
+        "at": 1798108406586,
+        "entry": 2,
+        "track": "show",
+        "layer": "infra",
+        "materialSha": "73fd5909e5f82445ec6a6e91cda76d5ea6218d75",
+        "phase": "review",
+        "evidence": {
+          "id": "20261224T103155966-2b630849",
+          "requestId": "s6:1983:0991e41bfa002364456ad5685ca5acbc",
+          "runId": 51566184953,
+          "materialSha": "73fd5909e5f82445ec6a6e91cda76d5ea6218d75",
+          "status": "passed",
+          "finishedAt": "2026-12-24T10:32:56.944Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51566184953",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": true,
+        "reviewChanges": "### Цель и результат\nStable и hotfix нельзя подготовить и опубликовать без одобренного владельцем текста. Одобренная редакция одна и доходит до changelog, тега, GitHub и Telegram без ручного выравнивания.\n\n### Решение и альтернативы\n- Источник — `docs/stable-notes/<тег>/`: `ru.md`, `en.md`, `approval.json`. Держать заранее согласованный текст прямо в `changelog_user_stable_*` нельзя: это публичная история релизов, а задача требует ничего туда не добавлять до выпуска.\n- Команда `release notes` показывает русский текст и состояние, сохраняет одобрение или разбор более поздних изменений. `release prepare` начинается с проверки одобрения и сам копирует текст в историю. `release publish` повторяет проверку на коммите кандидата; запись об одобрении попадает в `releaseData`.\n- Что считать заметным изменением, берётся из учёта выпуска: категории `major` и `stable-fix` у задач между прошлым stable и кандидатом. Технические задачи одобрение не трогают.\n- Запись помнит коммиты каждой задачи. Новый коммит по уже описанной задаче снова требует взгляда: описание могло стать неверным. Меняется ли смысл текста, решает исполнитель и записывает причину, программа за него не решает.\n\n### Риски и места для внимания\n- Программа не может доказать, что одобрил именно владелец: она требует назвать, кто, когда и где. Подлинность проверяется по ссылке.\n- Задача без записи о выпуске в список заметных не попадёт. Такие задачи команда перечисляет отдельно (`withoutEntry`).\n- Прежний путь `approvedTelegramRuSha256` оставлен как аварийный, его правила не менялись.\n- К телу GitHub Release по-прежнему добавляется служебный блок сайта (`appendSiteReleaseNotes`); одобренный текст он не меняет.\n- Уже опубликованные выпуски не затронуты: их `releaseData` сохранена.\n\n### Проверки и ограничения\n- `process-next/test/stable-notes.test.mjs` запускает настоящую команду на временном репозитории: отказ без одобрения без единой записи, досрочное одобрение без публикации, новые и изменённые задачи, изменённый текст, другой предыдущий stable, путь до тела релиза и Telegram, отказ на выросшем кандидате, hotfix и бета.\n- Тесты выпуска, публикации и уведомлений: 153 прошло.\n- Настоящий выпуск этим путём ещё не проходил. Первым будет 2.2.1.\n\n\n### Исправления по предыдущему ревью\n\nРевью: issuecomment-8029728939.\n\n1. **Блокер: состав задач собирался по-разному.** `noticeableChanges` больше не принимает готовый membership и всегда считает изменения по git от `baseSha`. Публикация передаёт `membership.base`. Служебные merge-коммиты из очереди в сверку с одобрением не попадают. Регрессионная проверка добавлена в тест «one approved revision reaches…»: `prepareReleaseData` получает `tasks` и `previousMembership`, где `mergedSha` — merge-коммит без trailer. Публикация проходит, на прежнем коде тест падает с `check-changes`.\n2. **Улучшение: предыдущий stable.** При публикации коммит `baseStable`, на котором основан текст, обязан совпасть с `membership.base`. Иначе отказ с пояснением. Отказ покрыт тестом.\n3. **Улучшение: `reviewed` не меняет одобренное.** Строка сохраняет исходные `status`, `reason` и `commits`. Разбор дописывается в `later` с причиной и новыми коммитами. `omitted` больше не показывает описанные в тексте задачи как пропущенные. Для задачи, которой не было в одобрении, создаётся отдельная строка `no-effect`. Проверено тестом.\n\nПроверки: 153 теста релиза, уведомлений и страницы stable прошли. Настоящий выпуск этим кодом ещё не проводился.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
