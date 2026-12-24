@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2952,
+  "revision": 2953,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -890172,14 +890172,16 @@
           "from": "8e7c406fcee40ac4c0c8a76ad07fde3489911003",
           "to": "d841a4cd4dca35be92075ee6fb23906dec62d1df",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "superseded",
+          "supersededBy": "9359180402c092a1bd005aa4af7475fd33b5b6b0"
         },
         {
           "from": "d841a4cd4dca35be92075ee6fb23906dec62d1df",
           "to": "9359180402c092a1bd005aa4af7475fd33b5b6b0",
           "syncMode": "merge",
-          "status": "pending",
-          "tag": "v2.2.0"
+          "status": "ported",
+          "tag": "v2.2.0",
+          "devSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b"
         }
       ],
       "diagnostics": [],
@@ -892158,10 +892160,11 @@
           "status": "not-required"
         },
         "return-to-dev": {
-          "status": "pending",
+          "status": "completed",
+          "alreadyIncluded": true,
+          "devSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
           "issue": 1972,
           "branch": "issue/1972-release-return-9359180402c0",
-          "worktree": "/home/sergey/hp-release220-fixed-b8/artifacts/process-next/return-worktrees/9359180402c0",
           "nextCycle": {
             "schema": 1,
             "baseStable": "v2.2.0",
@@ -892170,8 +892173,7 @@
               "number": 27,
               "title": "2.3.0"
             }
-          },
-          "reason": "review-findings"
+          }
         }
       }
     }
@@ -900517,7 +900519,8 @@
     "stable220-20261224:publish:completion:b8b77698-03d7-4b9e-96d6-adacb07d8842": "507efb9a0eac9d5a6e9a8c982a8cc3083f49bf1b0953c3e05f310c88ba68a988",
     "stable220-20261224:publish:completion:4a289505-832f-4a7e-8bb5-3ed0771b2c43": "40a38b2efc1cb40d735209f4fbe6e9f901eb00f889d336c02ce038b14ac5ff34",
     "stable220-20261224:publish:completion:9af2c88c-a3d9-45a6-92b7-99145dc35a12": "7943b336097b4a3b69d85f46b5443a5b114b3a89de3c1505b89013b1284557ce",
-    "stable220-20261224:publish:completion:39693fd9-8f39-4c53-b550-13ff3b468084": "199898d2f526f4158070558d1817e1d5e34cd09b1d38272a9210ab5a02170c36"
+    "stable220-20261224:publish:completion:39693fd9-8f39-4c53-b550-13ff3b468084": "199898d2f526f4158070558d1817e1d5e34cd09b1d38272a9210ab5a02170c36",
+    "stable220-20261224:publish:completion:52541d73-ada7-4d1b-9c03-e72fccc58721": "4b901b8a00cec677e689203fa34192d0b8e8e28e3a82f6d91a15be6b383fcaa0"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
