@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53573,
+  "revision": 53574,
   "nextTicket": 1273,
   "nextFence": 1273,
   "tasks": {
@@ -2113,163 +2113,25 @@
     },
     "1982": {
       "issue": 1982,
+      "branch": "claude/1982",
       "track": "show",
       "layer": "product",
-      "branch": "claude/1982",
-      "materialSha": "c91576a7b4860125295379f69c9945001450c17b",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1272,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798118416851,
-      "reviewEntry": 1,
-      "patchId": "db92f7b882596cebc2f5393d45752dbc49ffd772",
-      "changedFiles": [
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.2.0/1982.json",
-        "hacs.json",
-        "process-next/lib/site-release.mjs",
-        "process-next/test/site-release.test.mjs",
-        "src/houseplan-editor-runtime.ts",
-        "src/i18n/support/de.json",
-        "src/i18n/support/en.json",
-        "src/i18n/support/es.json",
-        "src/i18n/support/fr.json",
-        "src/i18n/support/nl.json",
-        "src/i18n/support/ru.json",
-        "src/i18n/support/tr.json",
-        "src/standalone-icons.generated.ts",
-        "test/i18n.test.mjs"
-      ],
-      "s6FinalAttempt": {
-        "patchId": "db92f7b882596cebc2f5393d45752dbc49ffd772",
-        "materialSha": "c91576a7b4860125295379f69c9945001450c17b",
-        "eventId": "finish:01cbad18-c046-496f-957e-ba2533786c87:expanded-final"
-      },
-      "s6": {
-        "id": "20261224T132339214-0f1da269",
-        "requestId": "s6:1982:e8c871b95bed0ee9985775b9dbf82fc5",
-        "runId": 51593581873,
-        "materialSha": "c91576a7b4860125295379f69c9945001450c17b",
-        "status": "passed",
-        "finishedAt": "2026-12-24T13:33:22.898Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51593581873",
-        "execution": "github"
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "74caea0619c306b17252e6ddd28fb62f5cfb084a",
+      "mergedSha": "c91576a7b4860125295379f69c9945001450c17b",
+      "mergedAt": 1798119554501,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": true,
       "reviewRequest": "review:1982:1:db92f7b882596cebc2f5393d45752dbc49ffd772:74caea0619c306b17252e6ddd28fb62f5cfb084a",
-      "reviewMaterial": {
-        "materialSha": "c91576a7b4860125295379f69c9945001450c17b",
-        "expectedBase": "74caea0619c306b17252e6ddd28fb62f5cfb084a",
-        "patchId": "db92f7b882596cebc2f5393d45752dbc49ffd772"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1982:1:db92f7b882596cebc2f5393d45752dbc49ffd772:74caea0619c306b17252e6ddd28fb62f5cfb084a",
-        "eventId": "github:51595753843:1:tick:0:review-retry",
-        "at": 1798119279249,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1982,
-        "requestId": "review:1982:1:db92f7b882596cebc2f5393d45752dbc49ffd772:74caea0619c306b17252e6ddd28fb62f5cfb084a",
-        "kind": "code",
-        "base": "74caea0619c306b17252e6ddd28fb62f5cfb084a",
-        "materialSha": "c91576a7b4860125295379f69c9945001450c17b",
-        "patchId": "db92f7b882596cebc2f5393d45752dbc49ffd772",
-        "workflowRunId": 51595823266,
-        "workflowRunAttempt": 1,
-        "materialDigest": "2b3984cc900c6dcf7a5c56933c22803f05ee3ffc6a2f6cd289d8ee73300bb50f",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Принимаю. Изменение делает то, о чём договорились с владельцем, и в нужном объёме. В `hacs.json` новое название из решения владельца. В «О программе» под ссылками на GitHub и Telegram появилась одна строка-ссылка на репозиторий с текстом `support.star`; она есть во всех семи словарях support, включая de и fr, и больше нигде в интерфейсе не встречается. Строку о Telegram-чате и звезде теперь добавляет сборка stable: это делает `appendSiteReleaseNotes` после маркера, без ручного шага. По разбору `narrativeLanguages` и `telegramPayload` строка не попадает ни в одобряемый русский текст (#1983), ни в сообщение Telegram. Блокеров нет. Описание репозитория и тему меняет владелец, а проверку карточки Marketplace можно провести только после обновления каталога HACS. Эти пункты остаются вне кода. Небольшой пробел: релизы с `kind: 'hotfix'` выходят как обычные stable-страницы, но строки не получат.",
-          "understanding": "Задача: обновить витрину и мягко попросить о звезде. До изменения в `hacs.json` было название «House Plan — interactive floorplan card», в диалоге «Помощь и обратная связь» (раздел «О карточке») стояли только версия и ссылки GitHub/Telegram, а тело stable-релиза состояло из авторского RU/EN-текста и технического блока «Поставка для сайта». После изменения: (1) в `hacs.json` стоит «House Plan — live 3D and 2D floor plan»; (2) в `_renderSupportDialog` после `div.supportlinks` идёт отдельная `a.aboutlink` с иконкой `mdi:star-outline`, которая ведёт на репозиторий; иконка добавлена в `standalone-icons.generated.ts` для автономного редактора; (3) появилась константа `COMMUNITY_LINE` с RU- и EN-абзацами по тексту владельца, и `appendSiteReleaseNotes` вставляет её между маркером `<!-- houseplan-site-distribution:v1 -->` и блоком «Поставка для сайта». Разобранные пути: вызов в `process-next/remote.mjs:930-933`, где для `kind === 'stable'` тело собирается из неизменного `candidate.releaseData.body`, так что при повторной публикации результат детерминирован и защита от двойного маркера не срабатывает. Путь объявления: `notifications.mjs` → `narrativeLanguages(...).ru` берёт только текст между `<!-- language: ru -->` и `<!-- language: en -->`, поэтому всё дописанное после EN-части в RU-хэш и в Telegram не попадает. Кроме того, ссылка на t.me в RU-части сломала бы `markdownToTelegram`, который пропускает только ссылки github.com, так что выбранное место для строки ещё и безопаснее. Также просмотрены словари support, тест набора ключей и записи в CHANGELOG и release-ledger.",
-          "analysis": [
-            {
-              "topic": "Место строки на странице stable и изоляция от Telegram и одобрения #1983",
-              "assessment": "Место выбрано удачно. Строка стоит после авторского текста и маркера механической части, поэтому авторский текст остаётся чистым, хэш одобрения русского текста не меняется, а Telegram получает прежнее сообщение. Это проще и надёжнее, чем добавлять строку в `changelog_user_stable_*.md` или в шаблон анонса. Видимый порядок на странице такой: RU-анонс → EN-анонс (у каждого своя ссылка «Полный список изменений») → строка о сообществе на двух языках → техническое приложение. Требование «после ссылки „Полный список изменений“» выполнено.",
-              "evidence": "`process-next/lib/site-release.mjs:60-68`; `scripts/release-narrative.mjs:20-27` (ru = отрезок до маркера en); `process-next/lib/notifications.mjs:8,33`; `scripts/telegram-release.mjs:21-22` (запрет не-GitHub ссылок); фикстура `process-next/test/release-hosted.test.mjs:50-53` уже моделирует приложение после маркера внутри EN-части."
-            },
-            {
-              "topic": "Тексты и решение владельца",
-              "assessment": "Тексты совпадают с решением от 24.12.2026. В RU-строке есть «пожалуйста» и «Это ваша лучшая благодарность!», EN передаёт тот же смысл, название в `hacs.json` записано дословно. Ссылки на чат и репозиторий оформлены в markdown.",
-              "evidence": "`COMMUNITY_LINE`; `hacs.json:2`; `src/i18n/support/{ru,en,de,fr}.json` совпадают с комментарием владельца; немецкий текст на «Ihnen», как и сказано в контексте исполнителя."
-            },
-            {
-              "topic": "Строка в «О программе»",
-              "assessment": "Строка находится внутри секции «О карточке», под ссылками, и оформлена как остальные ссылки диалога (`aboutlink`, `target=_blank`, `noopener noreferrer`). Ключ добавлен во все семь словарей support, включая nl/es/tr из #1989, и тест набора ключей обновлён (100→101). Других вхождений `support.star` в интерфейсе нет. Иконка добавлена в автономный набор, иначе в standalone она не отобразилась бы.",
-              "evidence": "`src/houseplan-editor-runtime.ts:9902-9909`; `src/i18n/support/*.json`; `test/i18n.test.mjs:139`; `src/standalone-icons.generated.ts` (`mdi:star-outline`)."
-            },
-            {
-              "topic": "Тест сборки релиза",
-              "assessment": "Основное поведение тест покрывает: строка входит в тело ровно один раз и содержит обе языковые части. Проверка `!body.includes('t.me/ha_houseplan')` проверяет сам фикстурный текст и о коде ничего не говорит. Порядок «после маркера» отдельно не проверяется, но вытекает из конкатенации. Для такого объёма этого достаточно.",
-              "evidence": "`process-next/test/site-release.test.mjs:68-70`."
-            },
-            {
-              "topic": "Hotfix-релизы",
-              "assessment": "`appendSiteReleaseNotes` вызывается только для `candidate.kind === 'stable'`. При этом hotfix публикуется как обычный (не prerelease) релиз `vX.Y.Z` и объявляется в Telegram наравне со stable (`stablePublished` учитывает `hotfix`). Значит, на страницах hotfix строки не будет. Критерий приёмки говорит о «следующем stable» и выполнен; это пробел в согласованности, а не дефект по ТЗ. Раньше привязка к ветке stable была оправдана тем, что сайтовая поставка существует только для обычного stable. Строка о сообществе с ней не связана.",
-              "evidence": "`process-next/remote.mjs:930-933`; `process-next/lib/notifications.mjs:6-7`; `process-next/lib/release.mjs:97`."
-            },
-            {
-              "topic": "Записи в CHANGELOG и release-ledger",
-              "assessment": "Записи на ru и en соответствуют сделанному. Категория `infra` в ledger спорна для видимой пользователю строки интерфейса, но поведение v2.2.0 она не меняет и на релиз почти не влияет. Не блокирует.",
-              "evidence": "`docs/CHANGELOG.md:9`, `docs/CHANGELOG.ru.md`; `docs/release-ledger/v2.2.0/1982.json`."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Добавлять `COMMUNITY_LINE` и в тело hotfix-релизов: вынести дописывание строки из `appendSiteReleaseNotes` в небольшую функцию, которую `remote.mjs` вызывает для `stable` и `hotfix`, а сайтовое приложение оставить только для stable. Тогда на всех публичных страницах `vX.Y.Z` будет одна и та же строка. Цена — одна функция и одна ветка в `remote.mjs:930`, плюс проверка в тесте публикации hotfix.",
-            "В `site-release.test.mjs` заменить бессодержательную проверку `!body.includes('t.me/ha_houseplan')` на проверку порядка, например `published.indexOf(SITE_RELEASE_NOTES) < published.indexOf(COMMUNITY_LINE)`. Можно также добавить проверку, что `narrativeLanguages(...).ru` на опубликованном теле не содержит ссылку t.me. Тогда тест закрепит именно ту изоляцию от Telegram, на которую опирается решение."
-          ],
-          "boundaries": "Сборку, тесты и снимки я не запускал: на этапе S7 это запрещено. Использованы результат адресных проверок S6 (run 51593581873, статус passed, материал c91576a7) и описание снимков диалога из контекста исполнителя; сами снимки я не видел. Путь публикации и объявления (`remote.mjs`, `site-release.mjs`, `notifications.mjs`, `release-narrative.mjs`, `telegram-release.mjs`) изучен по исходникам. Вне кода и мне не проверить: описание и тему репозитория (их меняет владелец) и отображение карточки Marketplace после обновления каталога HACS (исполнитель тоже явно пометил это как непроверенное). Согласованность с абзацем в `SCOPE.md` относится к #1977 и здесь не проверялась."
-        },
-        "usage": {
-          "input_tokens": 28,
-          "cache_creation_input_tokens": 53680,
-          "cache_read_input_tokens": 433725,
-          "output_tokens": 8489,
-          "output_tokens_details": {
-            "thinking_tokens": 2493
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 53680,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nПринимаю. Изменение делает то, о чём договорились с владельцем, и в нужном объёме. В `hacs.json` новое название из решения владельца. В «О программе» под ссылками на GitHub и Telegram появилась одна строка-ссылка на репозиторий с текстом `support.star`; она есть во всех семи словарях support, включая de и fr, и больше нигде в интерфейсе не встречается. Строку о Telegram-чате и звезде теперь добавляет сборка stable: это делает `appendSiteReleaseNotes` после маркера, без ручного шага. По разбору `narrativeLanguages` и `telegramPayload` строка не попадает ни в одобряемый русский текст (#1983), ни в сообщение Telegram. Блокеров нет. Описание репозитория и тему меняет владелец, а проверку карточки Marketplace можно провести только после обновления каталога HACS. Эти пункты остаются вне кода. Небольшой пробел: релизы с `kind: 'hotfix'` выходят как обычные stable-страницы, но строки не получат.\n\n## Понимание решения\n\nЗадача: обновить витрину и мягко попросить о звезде. До изменения в `hacs.json` было название «House Plan — interactive floorplan card», в диалоге «Помощь и обратная связь» (раздел «О карточке») стояли только версия и ссылки GitHub/Telegram, а тело stable-релиза состояло из авторского RU/EN-текста и технического блока «Поставка для сайта». После изменения: (1) в `hacs.json` стоит «House Plan — live 3D and 2D floor plan»; (2) в `_renderSupportDialog` после `div.supportlinks` идёт отдельная `a.aboutlink` с иконкой `mdi:star-outline`, которая ведёт на репозиторий; иконка добавлена в `standalone-icons.generated.ts` для автономного редактора; (3) появилась константа `COMMUNITY_LINE` с RU- и EN-абзацами по тексту владельца, и `appendSiteReleaseNotes` вставляет её между маркером `<!-- houseplan-site-distribution:v1 -->` и блоком «Поставка для сайта». Разобранные пути: вызов в `process-next/remote.mjs:930-933`, где для `kind === 'stable'` тело собирается из неизменного `candidate.releaseData.body`, так что при повторной публикации результат детерминирован и защита от двойного маркера не срабатывает. Путь объявления: `notifications.mjs` → `narrativeLanguages(...).ru` берёт только текст между `<!-- language: ru -->` и `<!-- language: en -->`, поэтому всё дописанное после EN-части в RU-хэш и в Telegram не попадает. Кроме того, ссылка на t.me в RU-части сломала бы `markdownToTelegram`, который пропускает только ссылки github.com, так что выбранное место для строки ещё и безопаснее. Также просмотрены словари support, тест набора ключей и записи в CHANGELOG и release-ledger.\n\n## Разбор решения\n\n### Место строки на странице stable и изоляция от Telegram и одобрения #1983\n\nМесто выбрано удачно. Строка стоит после авторского текста и маркера механической части, поэтому авторский текст остаётся чистым, хэш одобрения русского текста не меняется, а Telegram получает прежнее сообщение. Это проще и надёжнее, чем добавлять строку в `changelog_user_stable_*.md` или в шаблон анонса. Видимый порядок на странице такой: RU-анонс → EN-анонс (у каждого своя ссылка «Полный список изменений») → строка о сообществе на двух языках → техническое приложение. Требование «после ссылки „Полный список изменений“» выполнено.\n\nОснование: `process-next/lib/site-release.mjs:60-68`; `scripts/release-narrative.mjs:20-27` (ru = отрезок до маркера en); `process-next/lib/notifications.mjs:8,33`; `scripts/telegram-release.mjs:21-22` (запрет не-GitHub ссылок); фикстура `process-next/test/release-hosted.test.mjs:50-53` уже моделирует приложение после маркера внутри EN-части.\n\n### Тексты и решение владельца\n\nТексты совпадают с решением от 24.12.2026. В RU-строке есть «пожалуйста» и «Это ваша лучшая благодарность!», EN передаёт тот же смысл, название в `hacs.json` записано дословно. Ссылки на чат и репозиторий оформлены в markdown.\n\nОснование: `COMMUNITY_LINE`; `hacs.json:2`; `src/i18n/support/{ru,en,de,fr}.json` совпадают с комментарием владельца; немецкий текст на «Ihnen», как и сказано в контексте исполнителя.\n\n### Строка в «О программе»\n\nСтрока находится внутри секции «О карточке», под ссылками, и оформлена как остальные ссылки диалога (`aboutlink`, `target=_blank`, `noopener noreferrer`). Ключ добавлен во все семь словарей support, включая nl/es/tr из #1989, и тест набора ключей обновлён (100→101). Других вхождений `support.star` в интерфейсе нет. Иконка добавлена в автономный набор, иначе в standalone она не отобразилась бы.\n\nОснование: `src/houseplan-editor-runtime.ts:9902-9909`; `src/i18n/support/*.json`; `test/i18n.test.mjs:139`; `src/standalone-icons.generated.ts` (`mdi:star-outline`).\n\n### Тест сборки релиза\n\nОсновное поведение тест покрывает: строка входит в тело ровно один раз и содержит обе языковые части. Проверка `!body.includes('t.me/ha_houseplan')` проверяет сам фикстурный текст и о коде ничего не говорит. Порядок «после маркера» отдельно не проверяется, но вытекает из конкатенации. Для такого объёма этого достаточно.\n\nОснование: `process-next/test/site-release.test.mjs:68-70`.\n\n### Hotfix-релизы\n\n`appendSiteReleaseNotes` вызывается только для `candidate.kind === 'stable'`. При этом hotfix публикуется как обычный (не prerelease) релиз `vX.Y.Z` и объявляется в Telegram наравне со stable (`stablePublished` учитывает `hotfix`). Значит, на страницах hotfix строки не будет. Критерий приёмки говорит о «следующем stable» и выполнен; это пробел в согласованности, а не дефект по ТЗ. Раньше привязка к ветке stable была оправдана тем, что сайтовая поставка существует только для обычного stable. Строка о сообществе с ней не связана.\n\nОснование: `process-next/remote.mjs:930-933`; `process-next/lib/notifications.mjs:6-7`; `process-next/lib/release.mjs:97`.\n\n### Записи в CHANGELOG и release-ledger\n\nЗаписи на ru и en соответствуют сделанному. Категория `infra` в ledger спорна для видимой пользователю строки интерфейса, но поведение v2.2.0 она не меняет и на релиз почти не влияет. Не блокирует.\n\nОснование: `docs/CHANGELOG.md:9`, `docs/CHANGELOG.ru.md`; `docs/release-ledger/v2.2.0/1982.json`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Добавлять `COMMUNITY_LINE` и в тело hotfix-релизов: вынести дописывание строки из `appendSiteReleaseNotes` в небольшую функцию, которую `remote.mjs` вызывает для `stable` и `hotfix`, а сайтовое приложение оставить только для stable. Тогда на всех публичных страницах `vX.Y.Z` будет одна и та же строка. Цена — одна функция и одна ветка в `remote.mjs:930`, плюс проверка в тесте публикации hotfix.\n- В `site-release.test.mjs` заменить бессодержательную проверку `!body.includes('t.me/ha_houseplan')` на проверку порядка, например `published.indexOf(SITE_RELEASE_NOTES) < published.indexOf(COMMUNITY_LINE)`. Можно также добавить проверку, что `narrativeLanguages(...).ru` на опубликованном теле не содержит ссылку t.me. Тогда тест закрепит именно ту изоляцию от Telegram, на которую опирается решение.\n\n## Границы анализа\n\nСборку, тесты и снимки я не запускал: на этапе S7 это запрещено. Использованы результат адресных проверок S6 (run 51593581873, статус passed, материал c91576a7) и описание снимков диалога из контекста исполнителя; сами снимки я не видел. Путь публикации и объявления (`remote.mjs`, `site-release.mjs`, `notifications.mjs`, `release-narrative.mjs`, `telegram-release.mjs`) изучен по исходникам. Вне кода и мне не проверить: описание и тему репозитория (их меняет владелец) и отображение карточки Marketplace после обновления каталога HACS (исполнитель тоже явно пометил это как непроверенное). Согласованность с абзацем в `SCOPE.md` относится к #1977 и здесь не проверялась.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 74caea0619c306b17252e6ddd28fb62f5cfb084a → c91576a7b4860125295379f69c9945001450c17b\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1982, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n- Строка в «О программе» стоит под ссылками на GitHub и Telegram, ключ `support.star` есть во всех языках интерфейса. Других мест с просьбой нет.\n- Строку на странице stable добавляет `appendSiteReleaseNotes` после маркера. Поэтому она не входит в одобряемый текст анонса (#1983) и не попадает в Telegram.\n- Просмотрены снимки диалога при 1000 px (русский) и 390 px (немецкий, французский): строка переносится и не обрезается. Немецкий текст после снимка изменён на вежливую форму.\n- **Не проверено:** карточка Marketplace с новым описанием. Её можно увидеть только после обновления каталога HACS.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n```\n\n</details>\n",
-        "createdAt": "2026-12-24T13:38:39.353Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1982,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1982",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "- Строка в «О программе» стоит под ссылками на GitHub и Telegram, ключ `support.star` есть во всех языках интерфейса. Других мест с просьбой нет.\n- Строку на странице stable добавляет `appendSiteReleaseNotes` после маркера. Поэтому она не входит в одобряемый текст анонса (#1983) и не попадает в Telegram.\n- Просмотрены снимки диалога при 1000 px (русский) и 390 px (немецкий, французский): строка переносится и не обрезается. Немецкий текст после снимка изменён на вежливую форму.\n- **Не проверено:** карточка Marketplace с новым описанием. Её можно увидеть только после обновления каталога HACS.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_"
-        },
-        "artifactId": 17771834961,
-        "runId": 51595823266,
-        "runAttempt": 1,
-        "completedAt": "2026-12-24T13:38:43Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51595823266",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "74caea0619c306b17252e6ddd28fb62f5cfb084a"
+      "devBuild": {
+        "status": "pending"
       }
     },
     "1983": {
@@ -3549,120 +3411,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1982,
-    "worker": "finish",
-    "token": "1272:finish:01cbad18-c046-496f-957e-ba2533786c87:finish:1:admit",
-    "fence": 1272,
-    "materialSha": "c91576a7b4860125295379f69c9945001450c17b",
-    "expectedBase": "74caea0619c306b17252e6ddd28fb62f5cfb084a",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798118424434,
-    "expiresAt": 1798123151817,
-    "patchId": "db92f7b882596cebc2f5393d45752dbc49ffd772",
-    "reviewRequest": "review:1982:1:db92f7b882596cebc2f5393d45752dbc49ffd772:74caea0619c306b17252e6ddd28fb62f5cfb084a"
-  },
+  "active": null,
   "events": {
-    "finish:01cbad18-c046-496f-957e-ba2533786c87:finish:2:synchronized": {
-      "digest": "b725a328df0640488e1b3e19400fb2cf747d91ae303a734a6915dc9fec2b1d87",
-      "issue": 1982
-    },
-    "finish:01cbad18-c046-496f-957e-ba2533786c87:expanded-final": {
-      "digest": "00efd2f7f333a9c7603839b113b61d671fac933e6018a5a503d86fdfa79587b6",
-      "issue": 1982
-    },
-    "finish:4943a051-a49c-4321-a7c2-fe5399d4a8da": {
-      "digest": "667121daf80c381ba0377c95fe167c7ef772d200371eda8e1bd854db976af2ec",
-      "issue": 1982
-    },
-    "finish:9ee5d58e-b53a-45fc-9727-e65c66eceb35": {
-      "digest": "a22c92feef5dba0269fce5df1527ba0779f1a28800bd57ff3790c299871ef641",
-      "issue": 1982
-    },
-    "finish:3c0b86be-fe4a-4ac1-ae54-2f381b88fe6d": {
-      "digest": "5133d555a54da117998788d42e6f2acfa81949d5f74a8ae1a15a4a6de58c8cae",
-      "issue": 1982
-    },
-    "finish:b6a186da-6c49-49cf-a02c-6092524d175e": {
-      "digest": "23fea22d94c0dca354be327970fb53593e24f3b1b09bf626199b0d1ebc40eebd",
-      "issue": 1982
-    },
-    "finish:37c325f2-647c-40be-ab69-b87bc2d63b5c": {
-      "digest": "b77ccfdae9376a9eff24038a70d88d15cee857fe11a9f5fc32ecb7f43dfab9ad",
-      "issue": 1982
-    },
-    "finish:67d72be8-201b-4c45-903b-efe7ea01a7a1": {
-      "digest": "655bd1f39dad004d44f393f3a80cf083ffd1115be0f79bbf5150adec9f80282e",
-      "issue": 1982
-    },
-    "finish:6884649d-f7e9-4f6c-9163-598340186ac2": {
-      "digest": "25a0384821ba88a48e07d041feca3ec0a046a2d74605453a7f37417fa4d884b9",
-      "issue": 1982
-    },
-    "finish:0dfecdb8-6db6-4c9d-b93b-4dc5721a06db": {
-      "digest": "0584d3bc3dbf9837363e1385d535bae0cbec6003ffd06c553b60a0cf5b8c2c68",
-      "issue": 1982
-    },
-    "finish:33417f39-03aa-4b0c-baae-7790df15368d": {
-      "digest": "dd1f016417bb1d5439e5ee9f77c2736e8c8e4cbcebf37f9e85bc743f6315c968",
-      "issue": 1982
-    },
-    "finish:a49bb4d1-6394-451d-b741-51b7cd1c40e9": {
-      "digest": "71abeeabbed7d4365fdc45c46dd374fa294c36e92b7f1f3874d332d30a06500e",
-      "issue": 1982
-    },
-    "finish:0cbe5498-ebae-47a9-b5a6-b8af404ba834": {
-      "digest": "99f202a2bb44d1ad4041dd07d17b0be113ff212fbaea265493a123ca906e7f01",
-      "issue": 1982
-    },
-    "finish:0a907224-8365-4f4a-a82b-9eace66f0b68": {
-      "digest": "b72fe7f1c673fc6179c451b3daa2a3a2e17d48f2f15cb7f4831de325b489c7f1",
-      "issue": 1982
-    },
-    "finish:660faf88-5cec-4cbf-a670-902638eaa955": {
-      "digest": "24c72d446bb0785a55fa476f8bad7a276a6aee09bdb773c21c5096def80ca786",
-      "issue": 1982
-    },
-    "finish:399348f4-edc2-47df-916a-b93f9cad76a8": {
-      "digest": "c0dd5e7c81d0491f0f631f8342f3412dabbe28b20caddb8e21fd7405df6a210d",
-      "issue": 1982
-    },
-    "finish:01cbad18-c046-496f-957e-ba2533786c87:finish:3:s6-label": {
-      "digest": "20b7da55c50e094b7ba293f9eacb102073c49a3d62bd254e84e1ca0573b472ed",
-      "issue": 1982
-    },
-    "finish:01cbad18-c046-496f-957e-ba2533786c87:finish:4:review-requested": {
-      "digest": "fe6872e5e2df27b56f5998a69c0c7b6f0f9a51c4187ce95a5793f985d4d6770f",
-      "issue": 1982
-    },
-    "github:51595753843:1:tick:0:review-retry": {
-      "digest": "1b8241cf32115c0fdcb7277e36d168fa7cb63e327dc4416c81b406d8200727a5",
-      "issue": 1982
-    },
-    "github:51595753843:1:completions:message:c0383df5135dea085d1c8268ac32fb6518308120e53962cc93cb720d128e995a": {
-      "digest": "1d52253d2da61123891a552d193bc42075770af8e2af1572e2f6be732408ee77",
-      "issue": 1982
-    },
-    "github:51595753843:1:completions:message:c823a168639de391a23e0115b0c2070236101b4ca26218beb1e0802d59cd64cd": {
-      "digest": "e4669182f1d2c7af180cdd96cf907c3bd616037d91e79a2db581e3b497b687fa",
-      "issue": 1982
-    },
-    "github:51595753843:1:completions:message:97178b354f79937fa7b3f1b5c293ec5812d0eb6f2f02ec2dda4f5f9b48f68743": {
-      "digest": "b8c637b2f019dc4baaaf7f55d4b356182b776e3c8e335393141079c2e08cfb72",
-      "issue": 1982
-    },
-    "github:51595753843:1:completions:message:8ab2916f2665fa73d3f95102ffdbd15ff9ab8cd96d4d0524f86a150eff68b976": {
-      "digest": "e8533a8aa18db96b0b0772bc3c922b7f708e08d2f3bead4c78c8bf9a5843d80b",
-      "issue": 1982
-    },
-    "github:51596503263:1:tick:0:review-presentation": {
-      "digest": "7b97ba03454be4b060536853932ac619817f74e048b759c1e81adce0f4e3e4f0",
-      "issue": 1982
-    },
-    "github:51596503263:1:tick:0:review-complete": {
-      "digest": "ac884a7be5016769c476e79c90f822aa85b4c5ee497a7217935ea9bc0d859811",
-      "issue": 1982
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3689,66 +3439,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:01cbad18-c046-496f-957e-ba2533786c87": {
-      "digest": "e380ddea6720518ca38f04bdbde974238c2305dcdec31b45c4998b3fcb6121ef",
-      "issue": 1982,
-      "message": {
-        "kind": "queued",
-        "issue": 1982,
-        "at": 1798118416851,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "783fd77764cfe5f004b5ca06e56bafb60f9b0601",
-        "delivered": true
-      }
-    },
-    "finish:01cbad18-c046-496f-957e-ba2533786c87:finish:1:admit": {
-      "digest": "56c6bd11fb93709c86d93a24779fec4208618e5f4c1640fc514b0174c05dcafb",
-      "issue": 1982,
-      "message": {
-        "kind": "admitted",
-        "issue": 1982,
-        "at": 1798118424434,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "783fd77764cfe5f004b5ca06e56bafb60f9b0601",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:01cbad18-c046-496f-957e-ba2533786c87:finish:3:s6-complete": {
-      "digest": "363bd740966f0b3bc83c7d814256d4c3561e717a7d60928837ceac23acbb3ab8",
-      "issue": 1982,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1982,
-        "at": 1798119243674,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "c91576a7b4860125295379f69c9945001450c17b",
-        "phase": "review",
-        "evidence": {
-          "id": "20261224T132339214-0f1da269",
-          "requestId": "s6:1982:e8c871b95bed0ee9985775b9dbf82fc5",
-          "runId": 51593581873,
-          "materialSha": "c91576a7b4860125295379f69c9945001450c17b",
-          "status": "passed",
-          "finishedAt": "2026-12-24T13:33:22.898Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51593581873",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "- Строка в «О программе» стоит под ссылками на GitHub и Telegram, ключ `support.star` есть во всех языках интерфейса. Других мест с просьбой нет.\n- Строку на странице stable добавляет `appendSiteReleaseNotes` после маркера. Поэтому она не входит в одобряемый текст анонса (#1983) и не попадает в Telegram.\n- Просмотрены снимки диалога при 1000 px (русский) и 390 px (немецкий, французский): строка переносится и не обрезается. Немецкий текст после снимка изменён на вежливую форму.\n- **Не проверено:** карточка Marketplace с новым описанием. Её можно увидеть только после обновления каталога HACS.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
