@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52994,
+  "revision": 52995,
   "nextTicket": 1239,
   "nextFence": 1239,
   "tasks": {
@@ -153,7 +153,7 @@
       "ownerDecision": null,
       "ticket": 1238,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798073196652,
       "reviewEntry": 1,
       "patchId": "410f9731924a889f5a981357dff1148caad15cb5",
@@ -275,7 +275,17 @@
         "tests_backend/test_plan_graph_scale_structure.py",
         "tests_backend/test_validation.py",
         "tools/generate_historical_producer_fixtures.py"
-      ]
+      ],
+      "s6": {
+        "id": "20261224T003526782-f7003d28",
+        "name": "Тесты для задачи #1864 (перед ревью)",
+        "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261224T003526782-f7003d28/report.json",
+        "materialSha": "8dc7bf557a3fcc572f893378840f3ff0cd273605",
+        "status": "passed",
+        "finishedAt": "2026-12-24T00:46:33.971Z",
+        "execution": "wsl",
+        "failures": []
+      }
     },
     "1899": {
       "issue": 1899,
@@ -3511,9 +3521,9 @@
     "fence": 1238,
     "materialSha": "8dc7bf557a3fcc572f893378840f3ff0cd273605",
     "expectedBase": "137a11d79d8accbadd3719092c83aa9dee41d510",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798073200461,
-    "expiresAt": 1798073506378,
+    "expiresAt": 1798076817299,
     "patchId": "410f9731924a889f5a981357dff1148caad15cb5"
   },
   "events": {
@@ -3632,6 +3642,35 @@
         "layer": "product",
         "materialSha": "8dc7bf557a3fcc572f893378840f3ff0cd273605",
         "phase": "sync"
+      }
+    },
+    "finish:af8c1e14-fa11-477d-a9fd-4fe8313dbc96:finish:3:s6-complete": {
+      "digest": "ffe4c2049608d791112ec017a3a792c28c8096b3e88676b991596182dc242256",
+      "issue": 1864,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1864,
+        "at": 1798073217299,
+        "entry": 1,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "8dc7bf557a3fcc572f893378840f3ff0cd273605",
+        "phase": "review",
+        "evidence": {
+          "id": "20261224T003526782-f7003d28",
+          "name": "Тесты для задачи #1864 (перед ревью)",
+          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261224T003526782-f7003d28/report.json",
+          "materialSha": "8dc7bf557a3fcc572f893378840f3ff0cd273605",
+          "status": "passed",
+          "finishedAt": "2026-12-24T00:46:33.971Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "### Цель и результат\nЭтап 5 из 6 задачи #1859. Код, нужный только старым установкам и архивам, собран в `core/historical/`. Современный план распознаётся на текущей стороне и до пакета не доходит. Прямое обновление проверено файлами, которые записал код самих старых тегов.\n\n### Решение и альтернативы\n- `core/plan_format.py` распознаёт современную пару и держит ленивые входы `decode_pair` и `canonical_config`; `core/pair_admission.py` проверяет готовую пару теми же правилами, что `normalize_pair`. Семь входов закреплены тестом `test_historical_boundary.py`.\n- `store.py`: весь маршрут доказывается в памяти до первой записи, но только если пара после скаляров ещё не в сантиметрах. Отказ даёт `source_invalid`, оба хранилища остаются прежними.\n- `geometry/repair` на сантиметровом пространстве отвечает `nothing_to_repair`, отмена — `no_backup`. Команду можно было переписать, но масштаб старого холста после перевода неизвестен.\n- Repairs объясняет режим восстановления; отказы импорта получили отдельные ключи `backup.import.*`.\n- Отдельный конвертер отклонён, причина в разделе «Миграция».\n\n### Риски и места для внимания\n- Распознавание шире декодера намеренно: документ с непредставимым старым значением остаётся на историческом пути, но при запуске не переписывается.\n- Дифференциальный тест сравнивает новую проверку с `normalize_pair` на современных, повреждённых и пустых парах.\n- `test/wall-identity-corpus.test.mjs`: новый пример 1.80.1 содержит перегородку, примыкающую к середине стены; точный граф делит такую стену на `id` и `id~1`. Проверка принимает деление, только если части точно складываются в исходную стену, а разрез стоит в сохранённой точке стыка. Прежние строки паспорта не изменились, добавлено 17.\n- Обёртки `custom_components/houseplan/{config_migrations,geometry_migration,plan_graph_migration}.py` остаются совместимыми именами.\n\n### Проверки и ограничения\n- Полный серверный набор: 4310 прошло, 1 пропущен. После него в Python менялись только тексты вне сервера; адресные серверные тесты и Ruff + mypy повторены.\n- Полный Node-набор: 8 падений, те же 8 воспроизводятся на нетронутом dev и к задаче не относятся. В выборку S6 они не входят.\n- `tools/generate_historical_producer_fixtures.py --check` воспроизводит примеры из архивов тегов.\n- Новые файлы размечены в `task-selection.mjs` и `source-dependencies.mjs`; план S6 — около 100 шагов, поэтому `finish` использует расширенный прогон.\n- Примеры переносимых файлов начинаются с 1.69.0: для 1.47.0 и 1.60.0 проверяется только хранилище.\n- Проём на стене нулевой толщины по-прежнему без хозяина (#316): он сохраняется и предлагается к привязке.\n\n### Исправления по предыдущему ревью\nУчтены улучшения второго раунда S4: проверка маршрута повторяет условие второго шага и возвращает код вместо исключения; пустой план с историческими признаками проходит скалярный шаг; в тексте `unsupported_export_version` первым стоит выбор другой копии; в документации сказано, что `geometry/repair` после успешного запуска фактически спящая.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
