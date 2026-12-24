@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53579,
-  "nextTicket": 1273,
+  "revision": 53580,
+  "nextTicket": 1274,
   "nextFence": 1273,
   "tasks": {
     "1210": {
@@ -2361,6 +2361,20 @@
         "status": "not-required"
       }
     },
+    "1991": {
+      "issue": 1991,
+      "track": "show",
+      "layer": "product",
+      "branch": "claude/1991",
+      "materialSha": "715aefd4340bc118c9666f841f9298b81bb65092",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1273,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798120986114,
+      "reviewEntry": 1
+    },
     "1992": {
       "issue": 1992,
       "branch": "fix/1992-escaped-mutants",
@@ -3378,7 +3392,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1991
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3420,6 +3436,19 @@
         "track": "show",
         "layer": "product",
         "materialSha": "c91576a7b4860125295379f69c9945001450c17b"
+      }
+    },
+    "finish:8d9fe5db-5ad5-4430-ab33-4f518e74cfd0": {
+      "digest": "38e213fb9e9eda896e3f45c7480e00124b7b210f0900ec27eb21644dc270f141",
+      "issue": 1991,
+      "message": {
+        "kind": "queued",
+        "issue": 1991,
+        "at": 1798120986114,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "715aefd4340bc118c9666f841f9298b81bb65092"
       }
     }
   },
