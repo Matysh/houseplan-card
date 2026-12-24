@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53166,
+  "revision": 53167,
   "nextTicket": 1249,
   "nextFence": 1249,
   "tasks": {
@@ -2480,20 +2480,6 @@
         "confirmed": true
       }
     },
-    "1381": {
-      "requestId": "spec:1381:0ed9105667684a51f32abbd4a9d293ce297edfa40328a016065d722066091e79",
-      "contextDigest": "0ed9105667684a51f32abbd4a9d293ce297edfa40328a016065d722066091e79",
-      "base": "412f1993843b72adf9311f908f552e7a419c4530",
-      "round": 2,
-      "status": "accepted",
-      "updatedAt": 1794381473823,
-      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/42978099329",
-      "transition": {
-        "from": "S4-spec-review",
-        "to": "S5-ready",
-        "confirmed": true
-      }
-    },
     "1391": {
       "requestId": "spec:1391:09d8956e6857e15d2a872229ee090e598373318cfdb2ee1854e94cc21c66d174",
       "contextDigest": "09d8956e6857e15d2a872229ee090e598373318cfdb2ee1854e94cc21c66d174",
@@ -3387,25 +3373,6 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
-    },
-    "spec:1975:spec:1975:5a8e71e050ed43ea1727e986bc4624b1f6b63199b66116d86161643974ddb928": {
-      "issue": 1975,
-      "kind": "spec",
-      "requestId": "spec:1975:5a8e71e050ed43ea1727e986bc4624b1f6b63199b66116d86161643974ddb928",
-      "materialSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
-      "expectedBase": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
-      "patchId": "5a8e71e050ed43ea1727e986bc4624b1f6b63199b66116d86161643974ddb928",
-      "status": "pending",
-      "presentation": {
-        "round": 1,
-        "occurredAt": "2026-12-24T05:39:34.880Z",
-        "transition": {
-          "from": "S4-spec-review",
-          "to": "S3-spec",
-          "confirmed": true
-        }
-      },
-      "runId": 51519650265
     }
   },
   "waiting": [],
@@ -3425,6 +3392,10 @@
     },
     "github:51520637610:1:spec:1975:spec-label": {
       "digest": "a0a0b6e26d5a19fb53ad0e811e262a7270c6298d7c500dc9cbb39f097c611412",
+      "issue": 1975
+    },
+    "github:51520637610:1:completions:report:48e572b757f4876762e245517afdbd8dc0a49687c14021297ff161d60f6367df": {
+      "digest": "4f8a7c93ed425f92cf8cdb1fc155b880bd811b7e2967015b4042f73e6af36faf",
       "issue": 1975
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
