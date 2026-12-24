@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53051,
+  "revision": 53052,
   "nextTicket": 1243,
   "nextFence": 1243,
   "tasks": {
@@ -2391,147 +2391,25 @@
     },
     "1967": {
       "issue": 1967,
+      "branch": "codex/1967-destination-fit-and-panel-menu",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1967-destination-fit-and-panel-menu",
-      "materialSha": "e89e8d5ce08374df944930d8ec9984211ef0bc10",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1242,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798074736537,
-      "reviewEntry": 2,
-      "patchId": "3add91ba10f9d0216dc04e4691da1b2ee261401b",
-      "changedFiles": [
-        "demo/smoke_isometric_contract.mjs",
-        "demo/smoke_led_strip_unbound.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.1.3/1967.json",
-        "src/houseplan-card.ts"
-      ],
-      "notice": {
-        "key": "1:s6-material-changed",
-        "reason": "s6-material-changed",
-        "status": "delivered",
-        "fromStatus": "S6-in-progress",
-        "at": 1798073664794,
-        "entry": 1,
-        "eventId": "finish:a741dad8-4bc8-44b2-8f41-4eeeefd55a67:finish:2:return:return:1967"
-      },
-      "s6": {
-        "id": "20261224T010642846-ec8b0556",
-        "name": "Тесты для задачи #1967 (перед ревью)",
-        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261224T010642846-ec8b0556/report.json",
-        "materialSha": "e89e8d5ce08374df944930d8ec9984211ef0bc10",
-        "status": "passed",
-        "finishedAt": "2026-12-24T01:12:14.363Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": null,
+      "status": "S8-merged",
+      "expectedBase": "6b0b091dd6df0f7f205e5b1fa65974b4727c272b",
+      "mergedSha": "e89e8d5ce08374df944930d8ec9984211ef0bc10",
+      "mergedAt": 1798075034246,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1967:2:3add91ba10f9d0216dc04e4691da1b2ee261401b:6b0b091dd6df0f7f205e5b1fa65974b4727c272b",
-      "reviewMaterial": {
-        "materialSha": "e89e8d5ce08374df944930d8ec9984211ef0bc10",
-        "expectedBase": "6b0b091dd6df0f7f205e5b1fa65974b4727c272b",
-        "patchId": "3add91ba10f9d0216dc04e4691da1b2ee261401b"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1967:2:3add91ba10f9d0216dc04e4691da1b2ee261401b:6b0b091dd6df0f7f205e5b1fa65974b4727c272b",
-        "eventId": "github:51480234566:1:tick:0:review-retry",
-        "at": 1798074792613,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1967,
-        "requestId": "review:1967:2:3add91ba10f9d0216dc04e4691da1b2ee261401b:6b0b091dd6df0f7f205e5b1fa65974b4727c272b",
-        "kind": "code",
-        "base": "6b0b091dd6df0f7f205e5b1fa65974b4727c272b",
-        "materialSha": "e89e8d5ce08374df944930d8ec9984211ef0bc10",
-        "patchId": "3add91ba10f9d0216dc04e4691da1b2ee261401b",
-        "workflowRunId": 51480297687,
-        "workflowRunAttempt": 1,
-        "materialDigest": "05921550e054248c79a338b7383d6fb3d4d38ca4b0d40c1ea884572980e3f8ff",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Блокеров нет. Код на e89e8d5 тот же, что в прошлом раунде на 9359180 был принят без блокеров. Изменилась только база: 6b0b091 вместо релизной d841a4c, поэтому в diff больше нет #1969, а продуктовые правки #1967 совпадают построчно. Все три регрессии beta.8 исправлены в причине. (1) При переходе между 2D и 3D план больше не вписывается по временному квадрату. Пока этаж готовится или 3D-сцены ещё нет, нужная подгонка запоминается в `_instantProjectionFit`. Её выполняет первый `render`, в котором есть настоящая сцена нужной проекции. (2) Ключ меню HA обновляется по `narrow` только при реальной смене значения, то есть тогда же, когда Lit планирует кадр. (3) `smoke_isometric_contract` сравнивает настоящий монотонный счётчик `_isoStructuralBuildCount`, а не DOM-атрибут, который может быть устаревшим. В прошлом раунде не хватало результатов проверок на точном SHA. Теперь есть результат S6 «Тесты для задачи #1967 (перед ревью)»: статус passed, без сбоев, для материала e89e8d5. Сам я ничего не запускал.",
-          "understanding": "Регрессия #1956. Если вписанный план переключали в 3D при уменьшенной анимации, `_convertProjectionView` сразу считал fit. Но `_effectiveProjection()` уже возвращал целевую проекцию, а этаж ещё готовился, и `_baseVb()` давал резервный квадрат. Камера вставала мимо реальной геометрии: в тесте LED оказывалась на NDC y −2,49, и клик по ней пропадал. Теперь вводится условие `pending = fitted && (!_ensureFloorPreparation() || (to === 'iso' && !_renderIsoScene))`. При нём fit не считается, промежуточный viewport не сохраняется в warm-память (`_warmPatch` пропускается), а запрос `{projection, space, authority}` откладывается. В `render()` сразу после `_adoptViewPlane` проверяется отложенный запрос. Если текущая проекция совпадает с запрошенной, размер stage известен и для iso уже есть сцена, запрос выполняется. Запрос сбрасывается при смене этажа или источника плана, при смене желаемой проекции, при окончательном откате на flat и при дискретной команде камеры (`_prepareCameraCommand`).\n\nРегрессия #1957. Lit вызывает `requestUpdate('narrow', old)` и при неизменном значении, но кадр в этом случае не планирует. Раньше ветка всё равно переписывала `_panelMenuHassKey`, и следующий setter `hass` считал новую политику уже опубликованной. Условие `oldValue !== this.narrow` (строка 740) убирает этот разрыв. При реальной смене ширины, когда компактное меню открыто, поведение #1957 прежнее.\n\nТест `smoke_isometric_contract` теперь сравнивает внутренний счётчик и требует, чтобы он был больше нуля. Строгий счёт вызовов `_isoSource`/`_isoScene` и проверки кэша сохранены. Тест `smoke_led_strip_unbound` дополнительно проверяет, что после перехода в 3D `_zoom ≈ 1`.\n\nРазобранные пути: `requestUpdate` (718-755), `_convertProjectionView` и `_syncVolumetricSetting` (4533-4620), применение отложенного fit в render (15485-15503), источник счётчика (2865, 9379, 16149).",
-          "analysis": [
-            {
-              "topic": "Сверка с прошлым раундом",
-              "assessment": "Продуктовый код #1967 совпадает с принятым на 9359180. База стала другой (6b0b091), поэтому в diff нет правок #1969 в editor-runtime. Новых изменений, которые могли бы добавить риск, нет. Три improvements прошлого раунда были необязательными, потому что вердикт был accept. Повторного обязательного исправления они не требуют.",
-              "evidence": "src/houseplan-card.ts:4552-4573, 4581-4582, 15487-15502, 740 на head e89e8d5 совпадают с фрагментами, разобранными в previousReview."
-            },
-            {
-              "topic": "Отложенная подгонка проекции",
-              "assessment": "Решение устраняет причину, а не ждёт подходящего момента: fit считается только по готовой геометрии назначения. Запрос сбрасывается во всех существенных случаях. Пропуск `_warmPatch` при pending стоит сохранить: в warm-память не попадает камера, посчитанная по временному базису. Если запрос сработает повторно после синхронного fit в `install`, ничего не сломается: подгонка идемпотентна. Остаётся тот же крайний случай, что и в прошлом раунде. Pan-жест или `_focusRoom(animate=false)` в коротком промежуточном flat-кадре не сбрасывают запрос, и первый iso-кадр снова впишет план. Это гипотеза, а не установленный дефект: в это время stage помечен `hpiso-pending`.",
-              "evidence": "src/houseplan-card.ts:4554-4557, 4572, 15489-15501, 1915 (`_prepareCameraCommand`)."
-            },
-            {
-              "topic": "Ключ меню HA",
-              "assessment": "Это минимальное исправление. Ключ `_panelMenuHassKey` теперь меняется только тогда, когда Lit действительно запланирует кадр. Если ширина повторилась, изменившуюся политику публикует ветка `hass` (725-731) через `requestUpdate('panelMenu')`.",
-              "evidence": "src/houseplan-card.ts:725-741."
-            },
-            {
-              "topic": "Тесты и результаты S6",
-              "assessment": "Проверка на сравнение «пустого» значения с «пустым» стала строже: добавлено условие `> 0`, а сравнивается источник атрибута (`_isoStructuralBuildCount`, строки 2865 и 9379), а не сам атрибут. Набор S6 на точном SHA завершился успешно. Комментарий в тесте всё ещё говорит, что атрибут «omit» (пропадает), хотя владелец установил, что он устаревший. Это мелкая неточность.",
-              "evidence": "demo/smoke_isometric_contract.mjs:249-280; demo/smoke_led_strip_unbound.mjs:69-71; receipt 20261224T010642846-ec8b0556 (passed, materialSha e89e8d5)."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Исправить комментарий в demo/smoke_isometric_contract.mjs:249-250: написать, что во время живого кадра атрибут может быть устаревшим, а не «omit». Так комментарий будет соответствовать причине, которую установил владелец (0 → 1 → 1)."
-          ],
-          "boundaries": "Ревью проведено только по исходникам, на head e89e8d5 и базе 6b0b091. Я прочитал `requestUpdate`, `_convertProjectionView`, `_syncVolumetricSetting`, применение отложенного fit в render и источник счётчика построений, а также сопоставил их с разбором прошлого раунда. Сборку и тесты я не запускал. Использован результат S6: receipt 20261224T010642846-ec8b0556, статус passed, для материала e89e8d5. Содержимое report.json мне недоступно. Не проверены: поведение в реальном HA (решение владельца вынесено в houseplan-e2e#245) и полный stable-профиль.",
-          "outsideFindings": []
-        },
-        "usage": {
-          "input_tokens": 10,
-          "cache_creation_input_tokens": 31924,
-          "cache_read_input_tokens": 110664,
-          "output_tokens": 4406,
-          "output_tokens_details": {
-            "thinking_tokens": 355
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 31924,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nБлокеров нет. Код на e89e8d5 тот же, что в прошлом раунде на 9359180 был принят без блокеров. Изменилась только база: 6b0b091 вместо релизной d841a4c, поэтому в diff больше нет #1969, а продуктовые правки #1967 совпадают построчно. Все три регрессии beta.8 исправлены в причине. (1) При переходе между 2D и 3D план больше не вписывается по временному квадрату. Пока этаж готовится или 3D-сцены ещё нет, нужная подгонка запоминается в `_instantProjectionFit`. Её выполняет первый `render`, в котором есть настоящая сцена нужной проекции. (2) Ключ меню HA обновляется по `narrow` только при реальной смене значения, то есть тогда же, когда Lit планирует кадр. (3) `smoke_isometric_contract` сравнивает настоящий монотонный счётчик `_isoStructuralBuildCount`, а не DOM-атрибут, который может быть устаревшим. В прошлом раунде не хватало результатов проверок на точном SHA. Теперь есть результат S6 «Тесты для задачи #1967 (перед ревью)»: статус passed, без сбоев, для материала e89e8d5. Сам я ничего не запускал.\n\n## Понимание решения\n\nРегрессия #1956. Если вписанный план переключали в 3D при уменьшенной анимации, `_convertProjectionView` сразу считал fit. Но `_effectiveProjection()` уже возвращал целевую проекцию, а этаж ещё готовился, и `_baseVb()` давал резервный квадрат. Камера вставала мимо реальной геометрии: в тесте LED оказывалась на NDC y −2,49, и клик по ней пропадал. Теперь вводится условие `pending = fitted && (!_ensureFloorPreparation() || (to === 'iso' && !_renderIsoScene))`. При нём fit не считается, промежуточный viewport не сохраняется в warm-память (`_warmPatch` пропускается), а запрос `{projection, space, authority}` откладывается. В `render()` сразу после `_adoptViewPlane` проверяется отложенный запрос. Если текущая проекция совпадает с запрошенной, размер stage известен и для iso уже есть сцена, запрос выполняется. Запрос сбрасывается при смене этажа или источника плана, при смене желаемой проекции, при окончательном откате на flat и при дискретной команде камеры (`_prepareCameraCommand`).\n\nРегрессия #1957. Lit вызывает `requestUpdate('narrow', old)` и при неизменном значении, но кадр в этом случае не планирует. Раньше ветка всё равно переписывала `_panelMenuHassKey`, и следующий setter `hass` считал новую политику уже опубликованной. Условие `oldValue !== this.narrow` (строка 740) убирает этот разрыв. При реальной смене ширины, когда компактное меню открыто, поведение #1957 прежнее.\n\nТест `smoke_isometric_contract` теперь сравнивает внутренний счётчик и требует, чтобы он был больше нуля. Строгий счёт вызовов `_isoSource`/`_isoScene` и проверки кэша сохранены. Тест `smoke_led_strip_unbound` дополнительно проверяет, что после перехода в 3D `_zoom ≈ 1`.\n\nРазобранные пути: `requestUpdate` (718-755), `_convertProjectionView` и `_syncVolumetricSetting` (4533-4620), применение отложенного fit в render (15485-15503), источник счётчика (2865, 9379, 16149).\n\n## Разбор решения\n\n### Сверка с прошлым раундом\n\nПродуктовый код #1967 совпадает с принятым на 9359180. База стала другой (6b0b091), поэтому в diff нет правок #1969 в editor-runtime. Новых изменений, которые могли бы добавить риск, нет. Три improvements прошлого раунда были необязательными, потому что вердикт был accept. Повторного обязательного исправления они не требуют.\n\nОснование: src/houseplan-card.ts:4552-4573, 4581-4582, 15487-15502, 740 на head e89e8d5 совпадают с фрагментами, разобранными в previousReview.\n\n### Отложенная подгонка проекции\n\nРешение устраняет причину, а не ждёт подходящего момента: fit считается только по готовой геометрии назначения. Запрос сбрасывается во всех существенных случаях. Пропуск `_warmPatch` при pending стоит сохранить: в warm-память не попадает камера, посчитанная по временному базису. Если запрос сработает повторно после синхронного fit в `install`, ничего не сломается: подгонка идемпотентна. Остаётся тот же крайний случай, что и в прошлом раунде. Pan-жест или `_focusRoom(animate=false)` в коротком промежуточном flat-кадре не сбрасывают запрос, и первый iso-кадр снова впишет план. Это гипотеза, а не установленный дефект: в это время stage помечен `hpiso-pending`.\n\nОснование: src/houseplan-card.ts:4554-4557, 4572, 15489-15501, 1915 (`_prepareCameraCommand`).\n\n### Ключ меню HA\n\nЭто минимальное исправление. Ключ `_panelMenuHassKey` теперь меняется только тогда, когда Lit действительно запланирует кадр. Если ширина повторилась, изменившуюся политику публикует ветка `hass` (725-731) через `requestUpdate('panelMenu')`.\n\nОснование: src/houseplan-card.ts:725-741.\n\n### Тесты и результаты S6\n\nПроверка на сравнение «пустого» значения с «пустым» стала строже: добавлено условие `> 0`, а сравнивается источник атрибута (`_isoStructuralBuildCount`, строки 2865 и 9379), а не сам атрибут. Набор S6 на точном SHA завершился успешно. Комментарий в тесте всё ещё говорит, что атрибут «omit» (пропадает), хотя владелец установил, что он устаревший. Это мелкая неточность.\n\nОснование: demo/smoke_isometric_contract.mjs:249-280; demo/smoke_led_strip_unbound.mjs:69-71; receipt 20261224T010642846-ec8b0556 (passed, materialSha e89e8d5).\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Исправить комментарий в demo/smoke_isometric_contract.mjs:249-250: написать, что во время живого кадра атрибут может быть устаревшим, а не «omit». Так комментарий будет соответствовать причине, которую установил владелец (0 → 1 → 1).\n\n## Границы анализа\n\nРевью проведено только по исходникам, на head e89e8d5 и базе 6b0b091. Я прочитал `requestUpdate`, `_convertProjectionView`, `_syncVolumetricSetting`, применение отложенного fit в render и источник счётчика построений, а также сопоставил их с разбором прошлого раунда. Сборку и тесты я не запускал. Использован результат S6: receipt 20261224T010642846-ec8b0556, статус passed, для материала e89e8d5. Содержимое report.json мне недоступно. Не проверены: поведение в реальном HA (решение владельца вынесено в houseplan-e2e#245) и полный stable-профиль.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 6b0b091dd6df0f7f205e5b1fa65974b4727c272b → e89e8d5ce08374df944930d8ec9984211ef0bc10\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-24T01:16:59.024Z",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1967,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1967",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "artifactId": 17725785901,
-        "runId": 51480297687,
-        "runAttempt": 1,
-        "completedAt": "2026-12-24T01:13:17Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51480297687",
-        "runStatus": "in_progress",
-        "publicationPending": true,
-        "expectedBase": "6b0b091dd6df0f7f205e5b1fa65974b4727c272b"
+      "devBuild": {
+        "status": "pending"
       }
     },
     "1969": {
@@ -3532,76 +3410,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1967,
-    "worker": "finish",
-    "token": "1242:finish:058cc381-23d2-4ac1-abff-c99ae0ab6a49:finish:1:admit",
-    "fence": 1242,
-    "materialSha": "e89e8d5ce08374df944930d8ec9984211ef0bc10",
-    "expectedBase": "6b0b091dd6df0f7f205e5b1fa65974b4727c272b",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798074740766,
-    "expiresAt": 1798078629315,
-    "patchId": "3add91ba10f9d0216dc04e4691da1b2ee261401b",
-    "reviewRequest": "review:1967:2:3add91ba10f9d0216dc04e4691da1b2ee261401b:6b0b091dd6df0f7f205e5b1fa65974b4727c272b"
-  },
+  "active": null,
   "events": {
-    "finish:a741dad8-4bc8-44b2-8f41-4eeeefd55a67:finish:1:synchronized": {
-      "digest": "811051473840e44928eb2b78ec2a299f9ae282761918763c3a354a23d643da2e",
-      "issue": 1967
-    },
-    "finish:a741dad8-4bc8-44b2-8f41-4eeeefd55a67:finish:2:return": {
-      "digest": "7bb408ef0c2f8fbe15d319f310a6eaefa7b81edda702d7faea9b3c1ab7cca2ba",
-      "issue": 1967
-    },
-    "github:51477299764:1:completions:notice:34da9e186d46dadc51d1e4a2ab93c36d0b9909537a3338eeb743a1100a0ec318": {
-      "digest": "7060889432d3f996e703c723926138399a74cb1a4c6930a92ed7bd49aaee95c7",
-      "issue": 1967
-    },
-    "finish:4486e445-2e79-4f04-b92f-03bd4e642716": {
-      "digest": "f8349aa291d063ce707d79a0a2f4e4d20fa50da5421b895e5b6a330e5a59bf46",
-      "issue": 1967
-    },
-    "finish:058cc381-23d2-4ac1-abff-c99ae0ab6a49:finish:2:synchronized": {
-      "digest": "17b4921b981e18ef0e0b0249f5172d9e40e3176aaea6a095aca2205afe28aa7b",
-      "issue": 1967
-    },
-    "finish:058cc381-23d2-4ac1-abff-c99ae0ab6a49:finish:3:s6-label": {
-      "digest": "ef6958e0d06f1e2eb10be1a68af487e6575fed0b302369560ca07a314a525d94",
-      "issue": 1967
-    },
-    "finish:058cc381-23d2-4ac1-abff-c99ae0ab6a49:finish:4:review-requested": {
-      "digest": "cf538d0f070e4118837af26bb365eaf6514b8b0314b04c13a74a538c5ed99407",
-      "issue": 1967
-    },
-    "github:51480234566:1:tick:0:review-retry": {
-      "digest": "1710b933e8122c5737f101204674338a7163d2efffddaf2e2d6159b07b0b5efe",
-      "issue": 1967
-    },
-    "github:51480234566:1:completions:message:599a7e1f7bba96c9c7e70192c87e171cc3bf969107813bff863ecf500f4247fd": {
-      "digest": "07f1b916263ab47e26118f48fc707907d83f1c760c615fe90ab111adfe20ecb1",
-      "issue": 1967
-    },
-    "github:51480234566:1:completions:message:084aca56b0d85726f13b270229e1560d16d9cd7cef2aaa74b20b27e0fcf5725b": {
-      "digest": "6a0d394637fa9cd0af2c14c8f0ba1e62cfab48c717e5704df6cfd267984f6152",
-      "issue": 1967
-    },
-    "github:51480234566:1:completions:message:523f00bc03001c557aa79f91d42ce021d9349505c6114bf08483fe29710135fc": {
-      "digest": "aaad5f7ca59525d729b1c64ca5f70282202f9b8f2ad7ae9a3336d33bd9bf2591",
-      "issue": 1967
-    },
-    "github:51480234566:1:completions:message:3c19504f34ea7eb8fa898d1a293a0ddbf26270023d54ab4413f5923e088ee2a0": {
-      "digest": "368e40dd03a815578558dbc147476c151fb33af5314562c6d00812bfe47f1e11",
-      "issue": 1967
-    },
-    "finish:058cc381-23d2-4ac1-abff-c99ae0ab6a49:finish:7:review-presentation": {
-      "digest": "d5d6cf9ad8213633ae284195aaee1c22ba73ec78a3cd7e21a3ebe5795968eced",
-      "issue": 1967
-    },
-    "finish:058cc381-23d2-4ac1-abff-c99ae0ab6a49:finish:7:review-complete": {
-      "digest": "0fc831efcccce95c4d08b2ef1f35b44e3fd6cd0b8d3725e46aa2b95e7ba660bf",
-      "issue": 1967
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3628,115 +3438,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:a741dad8-4bc8-44b2-8f41-4eeeefd55a67": {
-      "digest": "094aef4da3ca96caa8d00028a66a23ef29555617bf2e00fc5e6ece8e0c211821",
-      "issue": 1967,
-      "message": {
-        "kind": "queued",
-        "issue": 1967,
-        "at": 1798073529437,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "bfaf5f5d5deae03624942460b907c84267a23d5b",
-        "delivered": true
-      }
-    },
-    "github:51477199034:1:tick:2:admit": {
-      "digest": "afe9467c7d68759a9c336ab754fc078d32f0045778ff18134727a8db6d0914c1",
-      "issue": 1967,
-      "message": {
-        "kind": "admitted",
-        "issue": 1967,
-        "at": 1798073635447,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "bfaf5f5d5deae03624942460b907c84267a23d5b",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:a741dad8-4bc8-44b2-8f41-4eeeefd55a67:finish:2:return:return:1967": {
-      "digest": "7bb408ef0c2f8fbe15d319f310a6eaefa7b81edda702d7faea9b3c1ab7cca2ba",
-      "issue": 1967,
-      "message": {
-        "kind": "return",
-        "issue": 1967,
-        "at": 1798073664794,
-        "entry": 1,
-        "notice": {
-          "key": "1:s6-material-changed",
-          "reason": "s6-material-changed",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1798073664794,
-          "entry": 1,
-          "eventId": "finish:a741dad8-4bc8-44b2-8f41-4eeeefd55a67:finish:2:return:return:1967"
-        },
-        "delivered": true
-      }
-    },
-    "finish:058cc381-23d2-4ac1-abff-c99ae0ab6a49": {
-      "digest": "603aae3a2ce9a9dec27a7821249f44ba8655c54f035217ee6cb0fe50a090b5bd",
-      "issue": 1967,
-      "message": {
-        "kind": "queued",
-        "issue": 1967,
-        "at": 1798074736537,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "e89e8d5ce08374df944930d8ec9984211ef0bc10",
-        "delivered": true
-      }
-    },
-    "finish:058cc381-23d2-4ac1-abff-c99ae0ab6a49:finish:1:admit": {
-      "digest": "b1f05230626c38ab9ca4cea2004ee362189867c383c211bb230bd9a91e10fbc4",
-      "issue": 1967,
-      "message": {
-        "kind": "admitted",
-        "issue": 1967,
-        "at": 1798074740766,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "e89e8d5ce08374df944930d8ec9984211ef0bc10",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:058cc381-23d2-4ac1-abff-c99ae0ab6a49:finish:3:s6-complete": {
-      "digest": "f0eddd9fe66a119f551671dd3a12005e4dfbb44ab2154761d113d2c0b36fb3ff",
-      "issue": 1967,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1967,
-        "at": 1798074758071,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "e89e8d5ce08374df944930d8ec9984211ef0bc10",
-        "phase": "review",
-        "evidence": {
-          "id": "20261224T010642846-ec8b0556",
-          "name": "Тесты для задачи #1967 (перед ревью)",
-          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261224T010642846-ec8b0556/report.json",
-          "materialSha": "e89e8d5ce08374df944930d8ec9984211ef0bc10",
-          "status": "passed",
-          "finishedAt": "2026-12-24T01:12:14.363Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
