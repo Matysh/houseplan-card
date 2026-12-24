@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1993,
+  "baseStable": "v2.2.0",
+  "category": "stable-fix",
+  "rationale": "In v2.2.0 the plan kept from before the centimetre upgrade cannot be exported when an opening uses the opening features of v1.86."
+}

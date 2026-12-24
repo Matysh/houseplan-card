@@ -127,3 +127,20 @@ async def test_real_home_import_admits_a_graph_and_refuses_an_older_plan(
                                headers={"X-Houseplan-Operation": "b" * 32})
     assert response.status == 400 and "obsolete_plan_format" in await response.text()
     assert await stored(entry) == (config, layout)
+
+
+@pytest.mark.parametrize("name", corpus.CONVERTED)
+async def test_1993_original_of_a_real_home_is_downloaded_unchanged_and_restores(
+        hass, hass_storage, hass_ws_client, hass_client, name):
+    seed(hass_storage, name)
+    entry = await start(hass)
+    upgraded = await stored(entry)
+    call, http = await client_for(hass, hass_ws_client, hass_client)
+    original = (await call("export/create", kind="full", migration_source=True, migration_source_kind="scale"))["document"]
+    config, layout = corpus.pair(name)
+    assert original["payload"] == {"config": config, "layout": layout} and original["model_version"] == 11
+    assert await stored(entry) == upgraded
+
+    await apply(call, await upload(http, json.dumps(original).encode()))
+    restored, places = await stored(entry)
+    assert_same_home(name, restored["config"], places["layout"])

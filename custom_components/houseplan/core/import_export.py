@@ -97,6 +97,14 @@ FORMAT = "houseplan-export"
 FURNITURE_EXPORT_VERSIONS = (0, 4, 5)
 
 
+def _portable_version(config: dict[str, Any], *, plain: int) -> int:
+    """The JSON version a reader needs for this plan; `plain` when it uses no newer feature."""
+    return FURNITURE_EXPORT_VERSIONS[required_workstation_api(config)] or (EXPORT_VERSION if any(
+        "opening_features" in opening for space in config.get("spaces") or []
+        for opening in space.get("openings") or []
+    ) else plain)
+
+
 def create_migration_source_export(runtime: PortableRuntime, snapshot: dict[str, Any], *,
     card_version: str, config_root: Path) -> tuple[dict[str, Any], str]:
     """Read-only rollback copy: the original logical pair in the v1 envelope.
@@ -125,9 +133,8 @@ def create_migration_source_export(runtime: PortableRuntime, snapshot: dict[str,
     unfinished_layout = {str(key): value for key, value in old_pending.items() if str(key) not in old_frames}
     migrate_layout(layout, unfinished_layout)
     model = _stored_model_version(config)
-    furniture_version = FURNITURE_EXPORT_VERSIONS[required_workstation_api(config)]
     document = {
-        "format": FORMAT, "export_version": furniture_version or 1,
+        "format": FORMAT, "export_version": _portable_version(config, plain=1),
         "kind": "full", "model_version": model,
         "created_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
         "source_fingerprint": source_fingerprint(runtime.instance_id),
@@ -726,13 +733,9 @@ def prepare_export_document(
     except vol.Invalid as err:
         raise ImportFailure("invalid_config", str(err)) from err
     dropped_marker_links += recovery["counts"].get("controls", 0) + recovery["counts"].get("value", 0)
-    furniture_version = FURNITURE_EXPORT_VERSIONS[required_workstation_api(config)]
     document = {
         "format": FORMAT,
-        "export_version": furniture_version or (EXPORT_VERSION if any(
-            "opening_features" in opening for space in config.get("spaces", [])
-            for opening in space.get("openings", [])
-        ) else 2),
+        "export_version": _portable_version(config, plain=2),
         "kind": kind,
         "created_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
         "source_fingerprint": source_fingerprint(runtime.instance_id),

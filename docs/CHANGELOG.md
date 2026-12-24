@@ -12,6 +12,7 @@
 - House Plan now requires Home Assistant 2026.6 or newer. Older installations keep the version they have. [#1988](https://github.com/Matysh/houseplan-card/issues/1988)
 - The owner approves the user announcement of a stable before the release starts, and every channel receives that same text. [#1983](https://github.com/Matysh/houseplan-card/issues/1983)
 - Move the editor context commands and the coordinate write lock out of the two largest source files into their own modules, with no change in behavior. [#1986](https://github.com/Matysh/houseplan-card/issues/1986)
+- The original plan kept before the centimetre upgrade can be exported again when doors or windows have leaves, a side or a mechanism. [#1993](https://github.com/Matysh/houseplan-card/issues/1993)
 
 - Settings from old plans are converted to the current form as soon as the plan opens, including very thin and thick lines and very large labels. The user guide has a new section about updating, restoring from a copy and returning to an earlier version. [#1865](https://github.com/Matysh/houseplan-card/issues/1865)
 - Stop a tap that selects an object in an editor from also pressing the quick action that appears under the finger, such as Delete. [#1965](https://github.com/Matysh/houseplan-card/issues/1965)
