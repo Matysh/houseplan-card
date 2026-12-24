@@ -23,7 +23,7 @@ import { publishServiceMessages } from './lib/service-messages.mjs';
 import { prepareReleaseData, preparePublicationArtifacts } from './lib/release-preparation.mjs';
 import { appendSiteReleaseNotes } from './lib/site-release.mjs';
 import { completePublishedRelease } from './lib/release-completion.mjs';
-import { announceStableRelease } from './lib/notifications.mjs';
+import { completeStableAnnouncement } from './lib/notifications.mjs';
 import { returnPublishedHistory } from './lib/return-worker.mjs';
 import { ensureShipReview } from './lib/ship-review-host.mjs';
 import { preparePublicationShipReviewArtifacts } from './lib/ship-review-artifacts.mjs';
@@ -84,7 +84,8 @@ initialize-* requires event.confirmed=true and baseSha. release-event takes a re
 published/delivery-verified are accepted only through actual publication/observation commands.
 publish-prepared: {id,candidate,tag,reportPath?,packagePath?,expectedMain?}; uses authored candidate notes and completes delivery.
 review-release: {id,candidate}; reviews pending ship changes of a beta without tests or publication.
-complete-release: {id,candidate}; resumes bookkeeping without publishing or testing again.
+complete-release: {id,candidate,approvedTelegramRuSha256?}; resumes bookkeeping without publishing or testing again.
+An explicit approvedTelegramRuSha256 pins the updated Russian text on the published release page.
 ci-status: {id}; refreshes public CI evidence for the latest published stable, without running tests.
 verify-delivery: {id,candidate,assetName}; close-included: {id,candidate}.
 `;
@@ -858,7 +859,8 @@ export async function executeRemoteCommand({ command, config = {}, event = {}, e
       announce: dependencies.announce ?? (({ candidate: released, persist }) => {
         const tokenEnv = config.telegram?.tokenEnv ?? 'TELEGRAM_BOT_TOKEN', chatEnv = config.telegram?.chatEnv ?? 'TELEGRAM_CHAT_ID';
         if (![tokenEnv, chatEnv].every(name => /^[A-Z][A-Z0-9_]*$/.test(name))) throw Error('Use Telegram credential environment-variable names');
-        return announceStableRelease({ candidate: released, userChangelog: released.releaseData?.userChangelog?.ru,
+        return completeStableAnnouncement({ candidate: released, github: api, git,
+          approvedTelegramRuSha256: command === 'complete-release' ? event.approvedTelegramRuSha256 : undefined,
           token: env[tokenEnv], chat: env[chatEnv], persist, retryAmbiguous: event.retryAmbiguousAnnouncement === true,
           fetchImpl: dependencies.fetchImpl });
       }) });

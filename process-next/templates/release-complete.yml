@@ -8,6 +8,10 @@ on:
         description: ID опубликованного кандидата из process-release-state
         required: true
         type: string
+      approved_telegram_ru_sha256:
+        description: SHA-256 согласованного русского текста на странице выпуска, если текст исправлен после публикации
+        required: false
+        type: string
 permissions:
   contents: write
   issues: write
@@ -35,6 +39,7 @@ jobs:
           HP_PROCESS_NEXT_ACTIVATE: '1'
           GH_TOKEN: ${{ secrets.HP_PROCESS_TOKEN }}
           HP_RELEASE_CANDIDATE: ${{ inputs.candidate }}
+          HP_RELEASE_APPROVED_TELEGRAM_RU_SHA256: ${{ inputs.approved_telegram_ru_sha256 }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GIT_AUTHOR_NAME: Houseplan process
