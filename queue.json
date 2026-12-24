@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53260,
+  "revision": 53261,
   "nextTicket": 1255,
   "nextFence": 1255,
   "tasks": {
@@ -2342,7 +2342,7 @@
       "status": "S6-in-progress",
       "readyAt": 1798095185215,
       "reviewEntry": 2,
-      "patchId": "5e1a5abdf7b67e984e8f25ac252ef0d92c675a05",
+      "patchId": "f5b78701c2423561403305241cbd794b7a7e71eb",
       "changedFiles": [
         "custom_components/houseplan/config_migrations.py",
         "custom_components/houseplan/core/constants.py",
@@ -2391,6 +2391,7 @@
         "test/fixtures/historical-producers/v2.1.3/untouched-original.json",
         "test/fixtures/historical-producers/v2.1.3/untouched-store-config.json",
         "test/fixtures/historical-producers/v2.1.3/untouched-store-layout.json",
+        "test/optimize-plans-dialog.test.mjs",
         "test/standalone-core-import-boundary.test.mjs",
         "tests_backend/historical_home.py",
         "tests_backend/test_config_migrations.py",
@@ -3471,10 +3472,11 @@
     "token": "1254:finish:fdbe151f-6dac-43ad-9c17-754d624b4e83:finish:1:admit",
     "fence": 1254,
     "materialSha": "bfc9fa9abc1d982f258b2e3c42aae84043de824e",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "55b3eb4e1605ed9b281a6dac7706128d5daa452b",
+    "phase": "testing",
     "admittedAt": 1798095189280,
-    "expiresAt": 1798095489280
+    "expiresAt": 1798095498426,
+    "patchId": "f5b78701c2423561403305241cbd794b7a7e71eb"
   },
   "events": {
     "github:51519528139:1:spec:1975:spec-request": {
@@ -3547,6 +3549,10 @@
     },
     "github:51530111178:1:completions:notice:6ba121327164604daf89581c2ca890be8b80b72050a5ef1d036005b292698475": {
       "digest": "9abb2bd6e6d7b6753484e02846c5faccff03eccc964c6fadd74a33b24726fef2",
+      "issue": 1975
+    },
+    "finish:fdbe151f-6dac-43ad-9c17-754d624b4e83:finish:2:synchronized": {
+      "digest": "3a887600a5d7fb654a2f5df5b2b0a9d132d243fde349a3162ba27f8757e71f6e",
       "issue": 1975
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
