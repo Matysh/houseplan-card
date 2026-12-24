@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53146,
+  "revision": 53147,
   "nextTicket": 1249,
   "nextFence": 1248,
   "tasks": {
@@ -2433,160 +2433,26 @@
     },
     "1974": {
       "issue": 1974,
+      "branch": "codex/1974-approved-telegram-notes",
       "track": "show",
       "layer": "infra",
-      "branch": "codex/1974-approved-telegram-notes",
-      "materialSha": "090ca3c726d53152721a41636d39c8219db30804",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1247,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798090371719,
-      "reviewEntry": 2,
-      "patchId": "7c094e8bcd0637de35f9229a9c9b82a45593cfaa",
-      "changedFiles": [
-        ".github/workflows/process-next-release-complete.yml",
-        "PROCESS.md",
-        "process-next/lib/notifications.mjs",
-        "process-next/remote.mjs",
-        "process-next/templates/release-complete-job.mjs",
-        "process-next/templates/release-complete.yml",
-        "process-next/test/release-hosted.test.mjs"
-      ],
-      "notice": {
-        "key": "1:checks-failed",
-        "reason": "checks-failed",
-        "status": "delivered",
-        "fromStatus": "S6-in-progress",
-        "at": 1798090288335,
-        "entry": 1,
-        "detail": "Синтаксис и типы изменённых инструментов: failed",
-        "eventId": "finish:3c72a574-a249-4f4c-ac96-c813ee3d923f:finish:3:return:return:1974"
-      },
-      "s6": {
-        "id": "20261224T053306547-617043d3",
-        "name": "Тесты для задачи #1974 (перед ревью)",
-        "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261224T053306547-617043d3/report.json",
-        "materialSha": "090ca3c726d53152721a41636d39c8219db30804",
-        "status": "passed",
-        "finishedAt": "2026-12-24T05:33:08.252Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": null,
+      "status": "S8-merged",
+      "expectedBase": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
+      "mergedSha": "090ca3c726d53152721a41636d39c8219db30804",
+      "mergedAt": 1798090826551,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1974:2:7c094e8bcd0637de35f9229a9c9b82a45593cfaa:c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
-      "reviewMaterial": {
-        "materialSha": "090ca3c726d53152721a41636d39c8219db30804",
-        "expectedBase": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
-        "patchId": "7c094e8bcd0637de35f9229a9c9b82a45593cfaa"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1974:2:7c094e8bcd0637de35f9229a9c9b82a45593cfaa:c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
-        "eventId": "github:51518652091:1:tick:0:review-retry",
-        "at": 1798090420245,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1974,
-        "requestId": "review:1974:2:7c094e8bcd0637de35f9229a9c9b82a45593cfaa:c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
-        "kind": "code",
-        "base": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
-        "materialSha": "090ca3c726d53152721a41636d39c8219db30804",
-        "patchId": "7c094e8bcd0637de35f9229a9c9b82a45593cfaa",
-        "workflowRunId": 51518711220,
-        "workflowRunAttempt": 1,
-        "materialDigest": "5732582f9c5eabec4132f202d343fc4669d984b37710ce254471beaa3b80e3e4",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Изменение решает задачу узко и с безопасными отказами. Если на штатном завершении выпуска явно передан `approved_telegram_ru_sha256`, анонс берёт русский раздел с публичной страницы релиза. Перед отправкой проверяется: релиз не черновик и не prerelease, `tag_name` и `target_commitish` совпадают, хэш RU-раздела равен согласованной сумме, а тег (с разыменованием через `^{}`) указывает на коммит кандидата. Без входа обычный выпуск, как и раньше, берёт замороженный `releaseData.userChangelog.ru`. Снимок публикации и тег не меняются. В квитанции появилось поле `publicNotesSha256`: оно связывает повторные запуски с тем же согласованием и не даёт заменить уже отправленный или, возможно, доставленный анонс. Блокеров нет. Ниже четыре необязательных улучшения: тупик после подтверждённого отказа Telegram, HTML-комментарии в RU-разделе, избыточная проверка `target_commitish` и диагностика после потерянного ответа. Перед реальной отправкой для 2.2.0 стоит проверить две вещи: `target_commitish` релиза равен SHA кандидата, а в состоянии кандидата нет старой квитанции `announcement`. Если одно из условий не выполнено, механизм откажет, и сообщение не уйдёт.",
-          "understanding": "Проблема. Русский текст 2.2.0 отредактировали на странице GitHub уже после публикации. Штатный путь `completePublishedRelease` → `announce` → `announceStableRelease` берёт замороженный `candidate.releaseData.userChangelog.ru`, то есть отправил бы старый текст.\n\nДо изменения. `remote.mjs` напрямую вызывал `announceStableRelease` с замороженным changelog.\n\nПосле изменения. `remote.mjs:859-866` вызывает новую обёртку `completeStableAnnouncement`, а сумма передаётся только для команды `complete-release`. Порядок работы обёртки (`notifications.mjs:13-41`):\n1. Проверяет формат суммы.\n2. Запрещает менять согласование, сохранённое в квитанции.\n3. Если согласования нет ни во входе, ни в квитанции, возвращает поведение байт-в-байт прежнее.\n4. Если анонс уже отправлен: при согласовании возвращает сохранённую квитанцию, при отправке по замороженному тексту отказывает («already announced»).\n5. Иначе читает релиз через `api.getRelease`, сверяет его идентичность и хэш RU, затем через `ls-remote` проверяет, что тег указывает на `candidate.sha`. Для этого используется тот же приём, что в `ReleaseGitAdapter.publishedReturnReview`.\n6. Передаёт `publicNotes` в `announceStableRelease`.\n\n`announceStableRelease` повторно сверяет хэш, отказывает при квитанции из другого источника (`publicNotesSha256` во входе и квитанции различаются) и строит payload через `telegramPayload({notes})`. Это существующая ветка `narrativeLanguages(notes).ru`, так что хэшируемый и отправляемый текст — одна и та же строка. Попытка записывается с `publicNotesSha256`. Workflow и шаблон (они идентичны) пробрасывают необязательный input в `HP_RELEASE_APPROVED_TELEGRAM_RU_SHA256`. `release-complete-job.mjs` превращает пустое значение в undefined и добавляет квитанцию в итоговую сводку.\n\nРазобранные пути:\n- обычный выпуск без входа;\n- первый запуск с согласованием;\n- повтор после успеха — с суммой и без неё (`publish-prepared`/`close-included` передают undefined и подхватывают сумму из квитанции);\n- квитанция `sent`/`sending`/`uncertain`, оставшаяся от замороженного текста;\n- `uncertain` от согласованного текста;\n- несовпадение текста, коммита релиза или фактического тега;\n- CRLF в теле, изменённом через веб-интерфейс;\n- lightweight и annotated тег;\n- удалённый тег;\n- тело релиза: `releaseData.body` плюс `appendSiteReleaseNotes`. Приложение для сайта идёт после EN и RU-раздел не задевает.",
-          "analysis": [
-            {
-              "topic": "Изоляция от обычного выпуска и неизменность снимка",
-              "assessment": "Без явной суммы и без `publicNotesSha256` в квитанции выполняется тот же вызов с тем же `userChangelog`, что и раньше. Обёртка ничего не пишет в `releaseData`, тег и файлы не трогает: состояние меняется только через существующий `persist` → событие `announcement`. Сумма принимается только у `complete-release`, поэтому автоматические пути не могут начать её использовать. Хорошая граница ответственности.",
-              "evidence": "`notifications.mjs:20-21`; `remote.mjs:863`; тест `hosted completion sends only explicitly approved...` сверяет `releaseData` до и после (`release-hosted.test.mjs:89`)."
-            },
-            {
-              "topic": "Защита от повторной и неопределённой отправки",
-              "assessment": "Матрица состояний закрыта корректно:\n- `sent` по замороженному тексту + сумма → отказ;\n- `sending`/`uncertain`/`failed` по замороженному тексту + сумма → `announceStableRelease` бросает «different source» до POST;\n- `sent` с согласованием → возврат квитанции без чтения страницы, поэтому повторная правка страницы ничего не меняет (тест проверяет `reads === 1`);\n- `uncertain` с согласованием → тот же digest и возврат `uncertain` без `retryAmbiguous`;\n- другая сумма при сохранённом согласовании → отказ.\nЧтение тела, сверка хэша и отправка работают с одной строкой `notes`, поэтому TOCTOU между проверкой и отправкой нет. Слабое место противоположное: подтверждённый отказ (`failed`) или повторная правка страницы после такого отказа не дают сменить согласование — см. improvements.",
-              "evidence": "`notifications.mjs:15-25, 52-53, 63-70`; тесты `approved notes do not replace an already sent or possibly delivered announcement` и первый тест с `f.run()` и `f.run(f.approval)` после отправки."
-            },
-            {
-              "topic": "Идентичность релиза и тега",
-              "assessment": "Авторитетной проверкой служит разыменованный тег через `ls-remote`: берётся `^{}`, при его отсутствии — сам ref. Пустой вывод даёт отказ. Проверка `target_commitish` избыточна: для релизов процесса поле равно `candidate.sha` (`github.mjs:162`, `release.mjs:452`), но GitHub не считает его источником истины для существующего тега. Если для 2.2.0 значение окажется другим (повторно использованный старый черновик, правка вне процесса), анонс просто не отправится, то есть отказ безопасный. До запуска стоит проверить это через `gh api`.",
-              "evidence": "`notifications.mjs:28-38`; ср. `release.mjs:295-297` (тот же приём с `ls-remote`)."
-            },
-            {
-              "topic": "Определение суммы и соответствие отправленному тексту",
-              "assessment": "Сумма считается от `narrativeLanguages(body без CRLF, {tag}).ru`, то есть после trim. Это ровно та строка, которую потом преобразует `markdownToTelegram`, и описание в PROCESS.md ей соответствует. Правки EN и приложения для сайта согласование не затрагивают. Валидация в публичной ветке мягче, чем у замороженного changelog: `userStableSection` запрещает `<!--` и требует штатный заголовок, а здесь любые HTML-комментарии в RU-разделе уйдут в Telegram экранированным текстом. Владелец мог их не заметить: на отрисованной странице комментарии не видны. Отказ от строгого заголовка оправдан (тест намеренно использует «## Houseplan 2.2.0 — что нового»), запрет `<!--` стоит сохранить.",
-              "evidence": "`notifications.mjs:8-9`; `scripts/telegram-release.mjs:38-40`; `scripts/user-stable-changelog.mjs:30`; `scripts/release-narrative.mjs:13-28`."
-            },
-            {
-              "topic": "Тесты и доказательства S6",
-              "assessment": "Квитанция S6 `20261224T053306547-617043d3` на материале head — passed. Ранний отказ «Синтаксис и типы» из первого входа к этому SHA не относится. Новые тесты проходят через `completeHostedRelease` → `executeRemoteCommand` → `completePublishedRelease` с моками GitHub, `ls-remote` и Telegram. Они проверяют точный HTML, несовпадение текста, коммита и тега, неверный формат, повтор после успеха и после `uncertain`. Не покрыты: CRLF в теле (код это обрабатывает), hotfix, переход `failed` → новое согласование.",
-              "evidence": "`release-hosted.test.mjs:45-134`; receipts в снимке задачи."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Разрешить новое согласование после подтверждённого недоставления. Сейчас квитанция `failed` (Telegram ответил `ok:false`) с согласованием A навсегда блокирует согласование B: `notifications.mjs:17-18`. Если владелец после такого отказа ещё раз поправит страницу, восстановиться можно только ручной правкой состояния. Минимальная правка: проверка «different approval» и «different source» срабатывает, только если `receipt.status` входит в `sent`/`sending`/`uncertain`, а для `failed` новая попытка начинается с новым `publicNotesSha256`. Цена — одна ветка условия и один тест.",
-            "Отклонять RU-раздел страницы, если в нём есть `<!--`, — тот же инвариант, что в `userStableSection` (`user-stable-changelog.mjs:30`). Так в Telegram не уйдёт содержимое, невидимое владельцу на отрисованной странице. Проверку можно поставить в `russianNotes`/`completeStableAnnouncement` до сверки хэша. Цена — одна строка.",
-            "Убрать сравнение `release.target_commitish !== candidate.sha` или сделать его необязательным (`notifications.mjs:30`). Идентичность уже доказывает разыменованный тег через `ls-remote` (строки 34-38), а `target_commitish` у существующего тега не авторитетен и может блокировать законную отправку. Если поле сохраняется, перед запуском для 2.2.0 сверить его через `gh api repos/Matysh/houseplan-card/releases/tags/v2.2.0`.",
-            "Проверять квитанцию `sending`/`uncertain` с тем же согласованием до сетевого чтения релиза. Сейчас при потерянном ответе Telegram и последующей правке страницы следующий запуск сообщит «do not match the approved SHA-256» вместо «Telegram may already have accepted the message». Повторной отправки не будет, но диагноз собьёт оператора с толку."
-          ],
-          "boundaries": "Сборку, тесты и workflow я не запускал. Использована квитанция S6 `20261224T053306547-617043d3` (passed, материал `090ca3c7…`). По исходникам изучены `notifications.mjs`, `release-completion.mjs`, фрагменты `remote.mjs` (complete / publish-prepared / announce), `github.mjs` (`getRelease`, `createDraftRelease`), `ReleasePublisher.publish`, `ReleaseGitAdapter.publishedReturnReview`, `telegram-release.mjs`, `release-narrative.mjs`, `user-stable-changelog.mjs`, `site-release.mjs`, workflow, шаблон и тесты. Не проверено, потому что у меня нет доступа к внешнему состоянию: фактическое тело и `target_commitish` релиза v2.2.0 на GitHub; соответствует ли изменённая страница формату маркеров (`<!-- release: v2.2.0 -->`, `stable-notes`, `language: ru/en`); есть ли у кандидата 2.2.0 в `process-release-state` какая-либо квитанция `announcement`. При любой квитанции, кроме отсутствующей, путь с согласованием безопасно откажет. Предлагаю проверить это до реальной отправки. Реальная отправка в Telegram по условиям задачи выполняется после принятия кода."
-        },
-        "usage": {
-          "input_tokens": 38,
-          "cache_creation_input_tokens": 70021,
-          "cache_read_input_tokens": 717619,
-          "output_tokens": 14433,
-          "output_tokens_details": {
-            "thinking_tokens": 6762
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 70021,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИзменение решает задачу узко и с безопасными отказами. Если на штатном завершении выпуска явно передан `approved_telegram_ru_sha256`, анонс берёт русский раздел с публичной страницы релиза. Перед отправкой проверяется: релиз не черновик и не prerelease, `tag_name` и `target_commitish` совпадают, хэш RU-раздела равен согласованной сумме, а тег (с разыменованием через `^{}`) указывает на коммит кандидата. Без входа обычный выпуск, как и раньше, берёт замороженный `releaseData.userChangelog.ru`. Снимок публикации и тег не меняются. В квитанции появилось поле `publicNotesSha256`: оно связывает повторные запуски с тем же согласованием и не даёт заменить уже отправленный или, возможно, доставленный анонс. Блокеров нет. Ниже четыре необязательных улучшения: тупик после подтверждённого отказа Telegram, HTML-комментарии в RU-разделе, избыточная проверка `target_commitish` и диагностика после потерянного ответа. Перед реальной отправкой для 2.2.0 стоит проверить две вещи: `target_commitish` релиза равен SHA кандидата, а в состоянии кандидата нет старой квитанции `announcement`. Если одно из условий не выполнено, механизм откажет, и сообщение не уйдёт.\n\n## Понимание решения\n\nПроблема. Русский текст 2.2.0 отредактировали на странице GitHub уже после публикации. Штатный путь `completePublishedRelease` → `announce` → `announceStableRelease` берёт замороженный `candidate.releaseData.userChangelog.ru`, то есть отправил бы старый текст.\n\nДо изменения. `remote.mjs` напрямую вызывал `announceStableRelease` с замороженным changelog.\n\nПосле изменения. `remote.mjs:859-866` вызывает новую обёртку `completeStableAnnouncement`, а сумма передаётся только для команды `complete-release`. Порядок работы обёртки (`notifications.mjs:13-41`):\n1. Проверяет формат суммы.\n2. Запрещает менять согласование, сохранённое в квитанции.\n3. Если согласования нет ни во входе, ни в квитанции, возвращает поведение байт-в-байт прежнее.\n4. Если анонс уже отправлен: при согласовании возвращает сохранённую квитанцию, при отправке по замороженному тексту отказывает («already announced»).\n5. Иначе читает релиз через `api.getRelease`, сверяет его идентичность и хэш RU, затем через `ls-remote` проверяет, что тег указывает на `candidate.sha`. Для этого используется тот же приём, что в `ReleaseGitAdapter.publishedReturnReview`.\n6. Передаёт `publicNotes` в `announceStableRelease`.\n\n`announceStableRelease` повторно сверяет хэш, отказывает при квитанции из другого источника (`publicNotesSha256` во входе и квитанции различаются) и строит payload через `telegramPayload({notes})`. Это существующая ветка `narrativeLanguages(notes).ru`, так что хэшируемый и отправляемый текст — одна и та же строка. Попытка записывается с `publicNotesSha256`. Workflow и шаблон (они идентичны) пробрасывают необязательный input в `HP_RELEASE_APPROVED_TELEGRAM_RU_SHA256`. `release-complete-job.mjs` превращает пустое значение в undefined и добавляет квитанцию в итоговую сводку.\n\nРазобранные пути:\n- обычный выпуск без входа;\n- первый запуск с согласованием;\n- повтор после успеха — с суммой и без неё (`publish-prepared`/`close-included` передают undefined и подхватывают сумму из квитанции);\n- квитанция `sent`/`sending`/`uncertain`, оставшаяся от замороженного текста;\n- `uncertain` от согласованного текста;\n- несовпадение текста, коммита релиза или фактического тега;\n- CRLF в теле, изменённом через веб-интерфейс;\n- lightweight и annotated тег;\n- удалённый тег;\n- тело релиза: `releaseData.body` плюс `appendSiteReleaseNotes`. Приложение для сайта идёт после EN и RU-раздел не задевает.\n\n## Разбор решения\n\n### Изоляция от обычного выпуска и неизменность снимка\n\nБез явной суммы и без `publicNotesSha256` в квитанции выполняется тот же вызов с тем же `userChangelog`, что и раньше. Обёртка ничего не пишет в `releaseData`, тег и файлы не трогает: состояние меняется только через существующий `persist` → событие `announcement`. Сумма принимается только у `complete-release`, поэтому автоматические пути не могут начать её использовать. Хорошая граница ответственности.\n\nОснование: `notifications.mjs:20-21`; `remote.mjs:863`; тест `hosted completion sends only explicitly approved...` сверяет `releaseData` до и после (`release-hosted.test.mjs:89`).\n\n### Защита от повторной и неопределённой отправки\n\nМатрица состояний закрыта корректно:\n- `sent` по замороженному тексту + сумма → отказ;\n- `sending`/`uncertain`/`failed` по замороженному тексту + сумма → `announceStableRelease` бросает «different source» до POST;\n- `sent` с согласованием → возврат квитанции без чтения страницы, поэтому повторная правка страницы ничего не меняет (тест проверяет `reads === 1`);\n- `uncertain` с согласованием → тот же digest и возврат `uncertain` без `retryAmbiguous`;\n- другая сумма при сохранённом согласовании → отказ.\nЧтение тела, сверка хэша и отправка работают с одной строкой `notes`, поэтому TOCTOU между проверкой и отправкой нет. Слабое место противоположное: подтверждённый отказ (`failed`) или повторная правка страницы после такого отказа не дают сменить согласование — см. improvements.\n\nОснование: `notifications.mjs:15-25, 52-53, 63-70`; тесты `approved notes do not replace an already sent or possibly delivered announcement` и первый тест с `f.run()` и `f.run(f.approval)` после отправки.\n\n### Идентичность релиза и тега\n\nАвторитетной проверкой служит разыменованный тег через `ls-remote`: берётся `^{}`, при его отсутствии — сам ref. Пустой вывод даёт отказ. Проверка `target_commitish` избыточна: для релизов процесса поле равно `candidate.sha` (`github.mjs:162`, `release.mjs:452`), но GitHub не считает его источником истины для существующего тега. Если для 2.2.0 значение окажется другим (повторно использованный старый черновик, правка вне процесса), анонс просто не отправится, то есть отказ безопасный. До запуска стоит проверить это через `gh api`.\n\nОснование: `notifications.mjs:28-38`; ср. `release.mjs:295-297` (тот же приём с `ls-remote`).\n\n### Определение суммы и соответствие отправленному тексту\n\nСумма считается от `narrativeLanguages(body без CRLF, {tag}).ru`, то есть после trim. Это ровно та строка, которую потом преобразует `markdownToTelegram`, и описание в PROCESS.md ей соответствует. Правки EN и приложения для сайта согласование не затрагивают. Валидация в публичной ветке мягче, чем у замороженного changelog: `userStableSection` запрещает `<!--` и требует штатный заголовок, а здесь любые HTML-комментарии в RU-разделе уйдут в Telegram экранированным текстом. Владелец мог их не заметить: на отрисованной странице комментарии не видны. Отказ от строгого заголовка оправдан (тест намеренно использует «## Houseplan 2.2.0 — что нового»), запрет `<!--` стоит сохранить.\n\nОснование: `notifications.mjs:8-9`; `scripts/telegram-release.mjs:38-40`; `scripts/user-stable-changelog.mjs:30`; `scripts/release-narrative.mjs:13-28`.\n\n### Тесты и доказательства S6\n\nКвитанция S6 `20261224T053306547-617043d3` на материале head — passed. Ранний отказ «Синтаксис и типы» из первого входа к этому SHA не относится. Новые тесты проходят через `completeHostedRelease` → `executeRemoteCommand` → `completePublishedRelease` с моками GitHub, `ls-remote` и Telegram. Они проверяют точный HTML, несовпадение текста, коммита и тега, неверный формат, повтор после успеха и после `uncertain`. Не покрыты: CRLF в теле (код это обрабатывает), hotfix, переход `failed` → новое согласование.\n\nОснование: `release-hosted.test.mjs:45-134`; receipts в снимке задачи.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Разрешить новое согласование после подтверждённого недоставления. Сейчас квитанция `failed` (Telegram ответил `ok:false`) с согласованием A навсегда блокирует согласование B: `notifications.mjs:17-18`. Если владелец после такого отказа ещё раз поправит страницу, восстановиться можно только ручной правкой состояния. Минимальная правка: проверка «different approval» и «different source» срабатывает, только если `receipt.status` входит в `sent`/`sending`/`uncertain`, а для `failed` новая попытка начинается с новым `publicNotesSha256`. Цена — одна ветка условия и один тест.\n- Отклонять RU-раздел страницы, если в нём есть `<!--`, — тот же инвариант, что в `userStableSection` (`user-stable-changelog.mjs:30`). Так в Telegram не уйдёт содержимое, невидимое владельцу на отрисованной странице. Проверку можно поставить в `russianNotes`/`completeStableAnnouncement` до сверки хэша. Цена — одна строка.\n- Убрать сравнение `release.target_commitish !== candidate.sha` или сделать его необязательным (`notifications.mjs:30`). Идентичность уже доказывает разыменованный тег через `ls-remote` (строки 34-38), а `target_commitish` у существующего тега не авторитетен и может блокировать законную отправку. Если поле сохраняется, перед запуском для 2.2.0 сверить его через `gh api repos/Matysh/houseplan-card/releases/tags/v2.2.0`.\n- Проверять квитанцию `sending`/`uncertain` с тем же согласованием до сетевого чтения релиза. Сейчас при потерянном ответе Telegram и последующей правке страницы следующий запуск сообщит «do not match the approved SHA-256» вместо «Telegram may already have accepted the message». Повторной отправки не будет, но диагноз собьёт оператора с толку.\n\n## Границы анализа\n\nСборку, тесты и workflow я не запускал. Использована квитанция S6 `20261224T053306547-617043d3` (passed, материал `090ca3c7…`). По исходникам изучены `notifications.mjs`, `release-completion.mjs`, фрагменты `remote.mjs` (complete / publish-prepared / announce), `github.mjs` (`getRelease`, `createDraftRelease`), `ReleasePublisher.publish`, `ReleaseGitAdapter.publishedReturnReview`, `telegram-release.mjs`, `release-narrative.mjs`, `user-stable-changelog.mjs`, `site-release.mjs`, workflow, шаблон и тесты. Не проверено, потому что у меня нет доступа к внешнему состоянию: фактическое тело и `target_commitish` релиза v2.2.0 на GitHub; соответствует ли изменённая страница формату маркеров (`<!-- release: v2.2.0 -->`, `stable-notes`, `language: ru/en`); есть ли у кандидата 2.2.0 в `process-release-state` какая-либо квитанция `announcement`. При любой квитанции, кроме отсутствующей, путь с согласованием безопасно откажет. Предлагаю проверить это до реальной отправки. Реальная отправка в Telegram по условиям задачи выполняется после принятия кода.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b → 090ca3c726d53152721a41636d39c8219db30804\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-24T05:39:07.308Z",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1974,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1974",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "artifactId": 17740417728,
-        "runId": 51518711220,
-        "runAttempt": 1,
-        "completedAt": "2026-12-24T05:39:13Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51518711220",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1798090824728,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "not-required"
+      }
     },
     "1976": {
       "issue": 1976,
@@ -3586,87 +3452,11 @@
   "waiting": [
     1976
   ],
-  "active": {
-    "issue": 1974,
-    "worker": "finish",
-    "token": "1247:finish:db0cdabb-ad1e-4378-81c7-2e23e395b205:finish:1:admit",
-    "fence": 1247,
-    "materialSha": "090ca3c726d53152721a41636d39c8219db30804",
-    "expectedBase": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798090375893,
-    "expiresAt": 1798094421466,
-    "patchId": "7c094e8bcd0637de35f9229a9c9b82a45593cfaa",
-    "reviewRequest": "review:1974:2:7c094e8bcd0637de35f9229a9c9b82a45593cfaa:c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b"
-  },
+  "active": null,
   "events": {
-    "finish:3c72a574-a249-4f4c-ac96-c813ee3d923f:finish:2:synchronized": {
-      "digest": "8dc42d5d4f56c567da2a9283967b3d3a4fc598f521e3638224f06c7e6794a1a1",
-      "issue": 1974
-    },
-    "finish:3c72a574-a249-4f4c-ac96-c813ee3d923f:finish:3:return": {
-      "digest": "5874788c345db3d75f5cc0aaa43d86b7d151a441e8bd61c1b9ed51dfe0492812",
-      "issue": 1974
-    },
-    "finish:db0cdabb-ad1e-4378-81c7-2e23e395b205:finish:2:synchronized": {
-      "digest": "17ea9c5c641963f10a8bfeba7537b841bba016b14361d6be204d43cad9895f2b",
-      "issue": 1974
-    },
-    "finish:db0cdabb-ad1e-4378-81c7-2e23e395b205:finish:3:s6-label": {
-      "digest": "01554f40a88c63c3ff106b8b91e1b8b264c266f07a05cdc32800a56960674c16",
-      "issue": 1974
-    },
-    "finish:db0cdabb-ad1e-4378-81c7-2e23e395b205:finish:4:review-requested": {
-      "digest": "ce88c65106e98bdc45b1c0e1010ac2748b3f7f181ffdea4239671bcce2fc853e",
-      "issue": 1974
-    },
-    "github:51518652091:1:tick:0:review-retry": {
-      "digest": "0d507ea0c18961796e0af64b249d5a6a44e4a8fab1673232cbf7ec7ae7a29bd6",
-      "issue": 1974
-    },
-    "github:51518652091:1:completions:message:98c37fcd4e7fbdd51d1f427c503fda05352614f9ecf9d46fc418c1de88318c79": {
-      "digest": "77d36a27666501a9b4b959b502acb06b6763302957ceaab8551a8bc0ab86992d",
-      "issue": 1974
-    },
-    "github:51518652091:1:completions:message:8e6d18d6618e55fed8f51b47cf8d24a3ec6bec73b6804c8dcd5f0d8500fcb50b": {
-      "digest": "69021a80fa5c1618405a0c3531a4e4ba31209764a0062ab8e2dd5d5aed5d9902",
-      "issue": 1974
-    },
-    "github:51518652091:1:completions:message:9b6d730562158d6b1c4ff057565a244f842d8088360c0514ce82f22b95a07e7f": {
-      "digest": "b0250ada703125060368b15286d252dd81495d2bacd79f93021f83552fe89891",
-      "issue": 1974
-    },
-    "github:51518652091:1:completions:message:f0392da25aaab571da3915ffca162201e389444b9d2066d1d29688c7a88755f9": {
-      "digest": "b696a551491d43f9d739d339b522252d25ee6a07b5031618483f74bad172e8a4",
-      "issue": 1974
-    },
-    "github:51518652091:1:completions:notice:59966bf81979cee4457e287aca3b7e0c9f379310d9912d0d035c639df8e7b761": {
-      "digest": "b7bfbeb519a6dfe830989277c2e9a997b318335e1c996faf26487427c2e5d484",
-      "issue": 1974
-    },
-    "github:51518652091:1:completions:message:59966bf81979cee4457e287aca3b7e0c9f379310d9912d0d035c639df8e7b761": {
-      "digest": "ddc5a353d616e7ec02baa2e6f871d8019bf1b47c0f07801a6bb8042655433ff6",
-      "issue": 1974
-    },
-    "github:51518652091:1:completions:message:067b6abbdfbff03f4cbdc38cbae8eb3a869651d28f0fb1fdb7fad0d451336edb": {
-      "digest": "a3aae62050d822dac30bb153c52db6ffe29dd91554b0ccd4e578c8056d0a1fa0",
-      "issue": 1974
-    },
     "github:51519528139:1:spec:1975:spec-request": {
       "digest": "514e9080eecb8d5d19a2decef1d32446c7045206de8b6bd3a68e7b5883c74739",
       "issue": 1975
-    },
-    "finish:db0cdabb-ad1e-4378-81c7-2e23e395b205:finish:9:review-presentation": {
-      "digest": "041f348ef6bdaf64d789e6b8bef9b4b8e63ac9ad2888653113b4a4f83a2a75d9",
-      "issue": 1974
-    },
-    "finish:db0cdabb-ad1e-4378-81c7-2e23e395b205:finish:9:review-complete": {
-      "digest": "9e80c34ff4356f80c8fb2da3b890ddf5b1e7dc73e42d136e8bf7d79c1e27913d",
-      "issue": 1974
-    },
-    "github:51519528139:1:tick:0:automation-pending": {
-      "digest": "d801e807a54d3d984ee2259333ec9368cfec99477106233ed0b1f1d9fd9e01aa",
-      "issue": 1974
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -3694,116 +3484,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:3c72a574-a249-4f4c-ac96-c813ee3d923f": {
-      "digest": "6c7dce74fb50ba51e36128b81e5654afa540695ff7cbb0cee033f26372c537a0",
-      "issue": 1974,
-      "message": {
-        "kind": "queued",
-        "issue": 1974,
-        "at": 1798090269873,
-        "entry": 1,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "090ca3c726d53152721a41636d39c8219db30804",
-        "delivered": true
-      }
-    },
-    "finish:3c72a574-a249-4f4c-ac96-c813ee3d923f:finish:1:admit": {
-      "digest": "3ffb3c26875273595b9f1ce96fd21fede0a308d1124d9541ebc6612cd92afbcb",
-      "issue": 1974,
-      "message": {
-        "kind": "admitted",
-        "issue": 1974,
-        "at": 1798090274032,
-        "entry": 1,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "090ca3c726d53152721a41636d39c8219db30804",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:3c72a574-a249-4f4c-ac96-c813ee3d923f:finish:3:return:return:1974": {
-      "digest": "5874788c345db3d75f5cc0aaa43d86b7d151a441e8bd61c1b9ed51dfe0492812",
-      "issue": 1974,
-      "message": {
-        "kind": "return",
-        "issue": 1974,
-        "at": 1798090288335,
-        "entry": 1,
-        "notice": {
-          "key": "1:checks-failed",
-          "reason": "checks-failed",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1798090288335,
-          "entry": 1,
-          "detail": "Синтаксис и типы изменённых инструментов: failed",
-          "eventId": "finish:3c72a574-a249-4f4c-ac96-c813ee3d923f:finish:3:return:return:1974"
-        },
-        "delivered": true
-      }
-    },
-    "finish:db0cdabb-ad1e-4378-81c7-2e23e395b205": {
-      "digest": "5b0e07d6a0846f23558d5221d4216eaa43a1395d43a63510f346a9b8cbba0035",
-      "issue": 1974,
-      "message": {
-        "kind": "queued",
-        "issue": 1974,
-        "at": 1798090371719,
-        "entry": 2,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "090ca3c726d53152721a41636d39c8219db30804",
-        "delivered": true
-      }
-    },
-    "finish:db0cdabb-ad1e-4378-81c7-2e23e395b205:finish:1:admit": {
-      "digest": "54ab5d7546a637d5c2427bf9d7fb2db8c561efd748c669ca849031c220c9a23d",
-      "issue": 1974,
-      "message": {
-        "kind": "admitted",
-        "issue": 1974,
-        "at": 1798090375893,
-        "entry": 2,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "090ca3c726d53152721a41636d39c8219db30804",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:db0cdabb-ad1e-4378-81c7-2e23e395b205:finish:3:s6-complete": {
-      "digest": "2dd3da575310e9797695bf825c03e568ff871aa5048332f37d7c7536cd86c463",
-      "issue": 1974,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1974,
-        "at": 1798090388772,
-        "entry": 2,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "090ca3c726d53152721a41636d39c8219db30804",
-        "phase": "review",
-        "evidence": {
-          "id": "20261224T053306547-617043d3",
-          "name": "Тесты для задачи #1974 (перед ревью)",
-          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261224T053306547-617043d3/report.json",
-          "materialSha": "090ca3c726d53152721a41636d39c8219db30804",
-          "status": "passed",
-          "finishedAt": "2026-12-24T05:33:08.252Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     },
