@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53289,
+  "revision": 53290,
   "nextTicket": 1256,
   "nextFence": 1256,
   "tasks": {
@@ -2255,7 +2255,8 @@
           "materialSha": "63c5e6b58ed7a054392cd4db4d140f5e4a50a8d3",
           "runId": 51543886205,
           "runAttempt": 1
-        }
+        },
+        "transitionConfirmed": true
       }
     },
     "1972": {
@@ -3458,7 +3459,12 @@
       "status": "pending",
       "presentation": {
         "round": 1,
-        "occurredAt": "2026-12-24T08:17:03.139Z"
+        "occurredAt": "2026-12-24T08:17:03.139Z",
+        "transition": {
+          "from": "S7-code-review",
+          "to": "S6-in-progress",
+          "confirmed": true
+        }
       },
       "runId": 51543886205
     }
@@ -3496,6 +3502,10 @@
     },
     "finish:142b466f-9f9f-4e7e-b5e4-5e801270d688:finish:8:review-return": {
       "digest": "7db73388a727363c9fca2f83721b621c6de06f27b7027a97cd444fa46b66b575",
+      "issue": 1971
+    },
+    "finish:142b466f-9f9f-4e7e-b5e4-5e801270d688:finish:8:return-label": {
+      "digest": "2d8279d9218de7272d0490a8b7540a04171ce77e727990945edf7315a5783307",
       "issue": 1971
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
