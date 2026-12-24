@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53541,
+  "revision": 53542,
   "nextTicket": 1272,
   "nextFence": 1272,
   "tasks": {
@@ -2439,10 +2439,25 @@
       "branchDeleted": true,
       "removedToRelease": false,
       "completion": {
-        "status": "pending",
-        "labels": false,
-        "milestone": false,
-        "comment": false
+        "labels": true,
+        "milestone": true,
+        "comment": true,
+        "status": "complete",
+        "errors": {},
+        "labelsFrom": "S6-in-progress",
+        "removedToRelease": false,
+        "milestoneTarget": {
+          "milestone": 29,
+          "cycleMilestone": 29
+        },
+        "milestoneTitle": "2.2.1",
+        "commentCurrent": true,
+        "commentDigest": "89d279ab80a621e14614",
+        "commentFacts": {
+          "labels": true,
+          "milestone": true,
+          "target": 29
+        }
       },
       "devBuild": {
         "status": "pending"
