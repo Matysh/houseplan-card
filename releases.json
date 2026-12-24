@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2933,
+  "revision": 2934,
   "active": "stable220-20261224",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -871640,14 +871640,14 @@
       "kind": "stable",
       "branch": "release/2.2.0",
       "sourceSha": "8e7c406fcee40ac4c0c8a76ad07fde3489911003",
-      "sha": "d841a4cd4dca35be92075ee6fb23906dec62d1df",
+      "sha": "9359180402c092a1bd005aa4af7475fd33b5b6b0",
       "runner": null,
       "running": null,
       "status": "prepared",
       "membership": {
         "schema": 1,
         "tag": null,
-        "candidate": "d841a4cd4dca35be92075ee6fb23906dec62d1df",
+        "candidate": "9359180402c092a1bd005aa4af7475fd33b5b6b0",
         "base": "c2c5542ada1de9ed2399acaf60001211bcfd0086",
         "issues": [
           {
@@ -872546,6 +872546,18 @@
             "commits": [
               "8e5d0e669152297efa8a58157f9924e3cd9a5bdd"
             ]
+          },
+          {
+            "number": 1967,
+            "commits": [
+              "c9da076c70731e439b0dffa07faa66a0709db004"
+            ]
+          },
+          {
+            "number": 1969,
+            "commits": [
+              "926c48d86cf69716cd75d3e13080c04635f1b2af"
+            ]
           }
         ]
       },
@@ -872671,9 +872683,11 @@
         1961,
         1962,
         1963,
-        1964
+        1964,
+        1967,
+        1969
       ],
-      "reviewRequired": false,
+      "reviewRequired": true,
       "review": null,
       "metrics": null,
       "metricsAcceptedSha": null,
@@ -872681,6 +872695,12 @@
         {
           "from": "8e7c406fcee40ac4c0c8a76ad07fde3489911003",
           "to": "d841a4cd4dca35be92075ee6fb23906dec62d1df",
+          "syncMode": "merge",
+          "status": "pending"
+        },
+        {
+          "from": "d841a4cd4dca35be92075ee6fb23906dec62d1df",
+          "to": "9359180402c092a1bd005aa4af7475fd33b5b6b0",
           "syncMode": "merge",
           "status": "pending"
         }
@@ -880882,7 +880902,8 @@
     "beta220b8-20261224:publish:completion:76f37c1e-d324-44d5-93be-7290a0c8d9fd": "ebbf888b774df0b63f0bd73a74dea03e893f7c453b08be399711d6fcd1c90dff",
     "beta220b8-20261224:publish:completion:8a0db228-2580-49b3-8d24-1e96966c9fcb": "174c47efc8dcaeb990c2ac54b33a70d58ad74e7ea277afa98857571f51abff42",
     "beta220b8-20261224:publish:completion:3d4190d5-0cb9-4aea-bc33-399689317500": "3f4fac4bff6b534122cd193854a31873154a5e65e5e2f64c2cebf310c4cbb6c7",
-    "beta220b8-20261224:publish:completion:8b40a4dd-5bc5-40b3-b79f-3abb6b34104b": "34d6fe4ed9864a9b905b1cea0443cf5c9f9be0ab62f31d06f9f296c564d296dd"
+    "beta220b8-20261224:publish:completion:8b40a4dd-5bc5-40b3-b79f-3abb6b34104b": "34d6fe4ed9864a9b905b1cea0443cf5c9f9be0ab62f31d06f9f296c564d296dd",
+    "stable220-20261224:scoped-correction": "8e2db038acfa7e4764d3a527e9826e9920d95a346d28c87fd0c5dbb0ce0e09cf"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
