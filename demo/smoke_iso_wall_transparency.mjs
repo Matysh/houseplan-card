@@ -161,7 +161,8 @@ try {
   out.savedOptionIsLive=savedIso.mode==='iso'&&uses(savedIso,SIDE.slice(1),.38)&&uses(savedIso,TOP.slice(1),.55);
   await page.evaluate(()=>window.__hpTest.setMode('plan'));
   out.planEditorKeepsFlat=(await signature()).mode==='flat';
-  await page.evaluate(()=>window.__hpTest.setMode('view'));
+  // Leaving the editor builds the 3D scene again: the wait of setIso applies here too.
+  await page.evaluate(()=>window.__hpTest.setMode('view',{floorTimeoutMs:12_000}));
   out.viewRestoresLocalOption=uses(await signature(),SIDE.slice(1),.38);
 
   const cameraYaw=async()=>Number((await signature()).yaw);
