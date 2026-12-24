@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53642,
+  "revision": 53643,
   "nextTicket": 1276,
   "nextFence": 1276,
   "tasks": {
@@ -284,40 +284,6 @@
       },
       "devBuild": {
         "status": "not-required"
-      }
-    },
-    "1929": {
-      "issue": 1929,
-      "branch": "issue/1929-release-return-d735921643cc",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "b43039b559556f21325ae0ad14b4317bb60b1054",
-      "mergedSha": "794f4e09424403431f488e658f8e1080d74b0a5a",
-      "mergedAt": 1798019723801,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "releaseTag": "v2.2.0-beta.6",
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "794f4e09424403431f488e658f8e1080d74b0a5a"
       }
     },
     "1930": {
@@ -2412,10 +2378,20 @@
       "removedToRelease": false,
       "reviewRequest": "review:1994:1:41fc4adea857fccb58640a87bf14c2b9a8430d5e:8084a8d75d5cc5a7ca71dbce0cc058ad9c49d733",
       "completion": {
-        "status": "pending",
-        "labels": false,
-        "milestone": false,
-        "comment": false
+        "labels": true,
+        "milestone": "not-required",
+        "comment": true,
+        "status": "complete",
+        "errors": {},
+        "labelsFrom": "S7-code-review",
+        "removedToRelease": false,
+        "commentCurrent": true,
+        "commentDigest": "34c7bc28ce5c545336ab",
+        "commentFacts": {
+          "labels": true,
+          "milestone": "not-required",
+          "target": null
+        }
       },
       "devBuild": {
         "status": "not-required"
