@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53255,
+  "revision": 53256,
   "nextTicket": 1254,
   "nextFence": 1254,
   "tasks": {
@@ -2407,7 +2407,18 @@
         "tests_backend/test_junction_limits.py",
         "tests_backend/test_validation.py",
         "tools/generate_historical_producer_fixtures.py"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1798095114540,
+        "entry": 1,
+        "detail": "Поведение: test/optimize-plans-dialog.test.mjs: failed",
+        "eventId": "finish:33bdf9aa-47bd-4e3e-b3f9-40a8d1311a50:finish:3:return:return:1975"
+      }
     },
     "1976": {
       "issue": 1976,
@@ -3455,18 +3466,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1975,
-    "worker": "finish",
-    "token": "1253:finish:33bdf9aa-47bd-4e3e-b3f9-40a8d1311a50:finish:1:admit",
-    "fence": 1253,
-    "materialSha": "94f115f7f91897d5b962340fca918e9a71932082",
-    "expectedBase": "55b3eb4e1605ed9b281a6dac7706128d5daa452b",
-    "phase": "testing",
-    "admittedAt": 1798094959936,
-    "expiresAt": 1798095403026,
-    "patchId": "5e1a5abdf7b67e984e8f25ac252ef0d92c675a05"
-  },
+  "active": null,
   "events": {
     "github:51519528139:1:spec:1975:spec-request": {
       "digest": "514e9080eecb8d5d19a2decef1d32446c7045206de8b6bd3a68e7b5883c74739",
@@ -3530,6 +3530,10 @@
     },
     "finish:ae417d47-230c-4d91-bb89-0d9089346c54": {
       "digest": "8a76b8094055dfbdea970cbb792538d67c3940379eeadfe88de0ac463ef48b35",
+      "issue": 1975
+    },
+    "finish:33bdf9aa-47bd-4e3e-b3f9-40a8d1311a50:finish:3:return": {
+      "digest": "c3e9be15a728ad7a25e8f9a6d9a7a1b11ea3fffc80a6cf878471a44316d0f3b9",
       "issue": 1975
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3605,6 +3609,26 @@
         "materialSha": "71a70dd2c9353d3f8259d8f19822ed29b6d6cbe5",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:33bdf9aa-47bd-4e3e-b3f9-40a8d1311a50:finish:3:return:return:1975": {
+      "digest": "c3e9be15a728ad7a25e8f9a6d9a7a1b11ea3fffc80a6cf878471a44316d0f3b9",
+      "issue": 1975,
+      "message": {
+        "kind": "return",
+        "issue": 1975,
+        "at": 1798095114540,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1798095114540,
+          "entry": 1,
+          "detail": "Поведение: test/optimize-plans-dialog.test.mjs: failed",
+          "eventId": "finish:33bdf9aa-47bd-4e3e-b3f9-40a8d1311a50:finish:3:return:return:1975"
+        }
       }
     }
   },
