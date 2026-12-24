@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53649,
+  "revision": 53650,
   "nextTicket": 1277,
   "nextFence": 1277,
   "tasks": {
@@ -2456,7 +2456,17 @@
         "docs/stable-notes/v2.2.1/approval.json",
         "docs/stable-notes/v2.2.1/en.md",
         "docs/stable-notes/v2.2.1/ru.md"
-      ]
+      ],
+      "s6": {
+        "id": "20261224T153948154-aa5fdd3c",
+        "requestId": "s6:1996:0160b6e3a5d90454e008446ea5d94fcd",
+        "runId": 51616752831,
+        "materialSha": "db40cbae9d9761115341de8e8d9019faa10dc703",
+        "status": "passed",
+        "finishedAt": "2026-12-24T15:39:49.892Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51616752831",
+        "execution": "github"
+      }
     }
   },
   "ownerDecisions": {},
@@ -3412,9 +3422,9 @@
     "fence": 1276,
     "materialSha": "db40cbae9d9761115341de8e8d9019faa10dc703",
     "expectedBase": "5ab209e26eb1f37363bdc7f0beb3891556895ee6",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1798126751125,
-    "expiresAt": 1798127100354,
+    "expiresAt": 1798130432799,
     "patchId": "cf513271a64ef69491923756e24ce4667c06a4a2"
   },
   "events": {
@@ -3432,6 +3442,10 @@
     },
     "finish:334773a0-3b96-475f-ac5e-93fd95ffc791": {
       "digest": "ac931dfa41364d8cf344ac17fbd72e5a97feb7a51ecd9f3d8b61d2961b1069af",
+      "issue": 1996
+    },
+    "finish:c3141b39-8cda-4737-a88f-548997942c0c:finish:3:s6-complete": {
+      "digest": "4d4c2af1c07aec197bef90ab829572f4cb03b5244068e418ff24b27dcc124364",
       "issue": 1996
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
