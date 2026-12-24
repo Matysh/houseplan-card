@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53214,
-  "nextTicket": 1252,
+  "revision": 53215,
+  "nextTicket": 1253,
   "nextFence": 1252,
   "tasks": {
     "1210": {
@@ -2463,6 +2463,22 @@
       "devBuild": {
         "status": "not-required"
       }
+    },
+    "1981": {
+      "issue": 1981,
+      "track": "show",
+      "layer": "docs",
+      "branch": "codex/1981-emoji-notes-220",
+      "materialSha": "ebcdad33d59b16a46a500a2c06c61dd04897490b",
+      "syncMode": "merge",
+      "mergeSourceSha": "f6c9b33c3721c857956af6b69e45ba0596713659",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1252,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798093696907,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -3410,7 +3426,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1981
+  ],
   "active": {
     "issue": 1973,
     "worker": "finish",
@@ -3678,6 +3696,19 @@
         "materialSha": "cfd6d3f62c129f9cf292598ca9717f266b307c01",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "ready:1981:d59f87a4-8e08-4ef3-ad11-344674ee7877": {
+      "digest": "b39b32397138ca9202d78cea18e69ce8b6b71640aea282cbb7697bb0b961caa4",
+      "issue": 1981,
+      "message": {
+        "kind": "queued",
+        "issue": 1981,
+        "at": 1798093696907,
+        "entry": 1,
+        "track": "show",
+        "layer": "docs",
+        "materialSha": "ebcdad33d59b16a46a500a2c06c61dd04897490b"
       }
     }
   },
