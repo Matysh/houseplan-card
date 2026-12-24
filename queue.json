@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53651,
+  "revision": 53652,
   "nextTicket": 1277,
   "nextFence": 1277,
   "tasks": {
@@ -2438,38 +2438,26 @@
     },
     "1996": {
       "issue": 1996,
+      "branch": "claude/1996",
       "track": "ship",
       "layer": "infra",
-      "branch": "claude/1996",
-      "materialSha": "db40cbae9d9761115341de8e8d9019faa10dc703",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1276,
-      "queued": false,
-      "status": "S6-in-progress",
-      "readyAt": 1798126744818,
-      "reviewEntry": 1,
-      "patchId": "cf513271a64ef69491923756e24ce4667c06a4a2",
-      "changedFiles": [
-        "docs/USER-GUIDE.md",
-        "docs/USER-GUIDE.ru.md",
-        "docs/stable-notes/v2.2.1/approval.json",
-        "docs/stable-notes/v2.2.1/en.md",
-        "docs/stable-notes/v2.2.1/ru.md"
-      ],
-      "s6": {
-        "id": "20261224T153948154-aa5fdd3c",
-        "requestId": "s6:1996:0160b6e3a5d90454e008446ea5d94fcd",
-        "runId": 51616752831,
-        "materialSha": "db40cbae9d9761115341de8e8d9019faa10dc703",
-        "status": "passed",
-        "finishedAt": "2026-12-24T15:39:49.892Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51616752831",
-        "execution": "github"
+      "status": "S8-merged",
+      "expectedBase": "5ab209e26eb1f37363bdc7f0beb3891556895ee6",
+      "mergedSha": "db40cbae9d9761115341de8e8d9019faa10dc703",
+      "mergedAt": 1798127352936,
+      "mergedFromStatus": "S6-in-progress",
+      "branchDeleted": true,
+      "removedToRelease": false,
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "userImpact": false,
+        "comment": false
       },
-      "automationError": "automation-error",
-      "automationSince": 1798126845064,
-      "automationDetail": "Git push failed (exit 1)"
+      "devBuild": {
+        "status": "not-required"
+      }
     }
   },
   "ownerDecisions": {},
@@ -3418,43 +3406,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1996,
-    "worker": "finish",
-    "token": "1276:finish:c3141b39-8cda-4737-a88f-548997942c0c:finish:1:admit",
-    "fence": 1276,
-    "materialSha": "db40cbae9d9761115341de8e8d9019faa10dc703",
-    "expectedBase": "5ab209e26eb1f37363bdc7f0beb3891556895ee6",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798126751125,
-    "expiresAt": 1798130432799,
-    "patchId": "cf513271a64ef69491923756e24ce4667c06a4a2"
-  },
+  "active": null,
   "events": {
-    "finish:c3141b39-8cda-4737-a88f-548997942c0c:finish:2:synchronized": {
-      "digest": "0cb67af19671ef0e7ffb43f24b88be3f76fe0dd4c71c735451e5f5e8557284b5",
-      "issue": 1996
-    },
-    "github:51616674099:1:completions:message:8c98c514ca3a845c3166f6caa496409155afb4a5bd7ef10c43a224e0f82e0880": {
-      "digest": "69242f40594917e1b8d2ecbedbb7cd23e058d46ab86633c4eb165efe8de95f56",
-      "issue": 1996
-    },
-    "github:51616674099:1:completions:message:20276a7e854ff5fb09e170883860f9c592d4ee83587e93538ffda96b44e0f918": {
-      "digest": "02281d97d40b0f874ab4baba1630e19d3b670f987c7eb6c7d3c08438468796d1",
-      "issue": 1996
-    },
-    "finish:334773a0-3b96-475f-ac5e-93fd95ffc791": {
-      "digest": "ac931dfa41364d8cf344ac17fbd72e5a97feb7a51ecd9f3d8b61d2961b1069af",
-      "issue": 1996
-    },
-    "finish:c3141b39-8cda-4737-a88f-548997942c0c:finish:3:s6-complete": {
-      "digest": "4d4c2af1c07aec197bef90ab829572f4cb03b5244068e418ff24b27dcc124364",
-      "issue": 1996
-    },
-    "finish:c3141b39-8cda-4737-a88f-548997942c0c:finish:4:automation-pending": {
-      "digest": "4a1dec1adcbd755c0155ef2dc995b4d1c0b5af0e12c98dfe6c6ba8eb93905982",
-      "issue": 1996
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3480,35 +3433,6 @@
         "track": "show",
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:c3141b39-8cda-4737-a88f-548997942c0c": {
-      "digest": "d058e17193f8e14e9a8593c3aeff1a5251123562f3a99da42df68dba0f8c4e76",
-      "issue": 1996,
-      "message": {
-        "kind": "queued",
-        "issue": 1996,
-        "at": 1798126744818,
-        "entry": 1,
-        "track": "ship",
-        "layer": "infra",
-        "materialSha": "db40cbae9d9761115341de8e8d9019faa10dc703",
-        "delivered": true
-      }
-    },
-    "finish:c3141b39-8cda-4737-a88f-548997942c0c:finish:1:admit": {
-      "digest": "bfdcd54e7354eeddf3cb083d6eaf936bf30df238e5ef16c523391d1e7d9d7aed",
-      "issue": 1996,
-      "message": {
-        "kind": "admitted",
-        "issue": 1996,
-        "at": 1798126751125,
-        "entry": 1,
-        "track": "ship",
-        "layer": "infra",
-        "materialSha": "db40cbae9d9761115341de8e8d9019faa10dc703",
         "phase": "sync",
         "delivered": true
       }
