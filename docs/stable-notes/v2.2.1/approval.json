@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "tag": "v2.2.1",
+  "baseStable": "v2.2.0",
+  "ruSha256": "37feb14056cd24f17ae3ae9ed4e9d0271808c5e0dec9b112c3fa0f62754021dd",
+  "enSha256": "083def416c9a08209c5c6bb67e7934739d409e05060bd250db4c94b418a23e8b",
+  "approved": {
+    "by": "Matysh",
+    "at": "2026-12-24T18:38:00+03:00",
+    "source": "Чат с Claude, 2026-12-24 18:38 MSK: «Одобряю. Выпускай первую бету линейки 2.2.1»"
+  },
+  "issues": [
+    {
+      "issue": 1989,
+      "status": "included",
+      "commits": [
+        "1594bae251f1b51eb9474118f4b09b36d18d0f63",
+        "80457e380d78a703a8f4ee520e6f731013bb00ea"
+      ]
+    },
+    {
+      "issue": 1988,
+      "status": "included",
+      "commits": [
+        "7c5b16e3f9bc247806b668e35a5df3c22a50eda9"
+      ]
+    },
+    {
+      "issue": 1975,
+      "status": "included",
+      "commits": [
+        "94f115f7f91897d5b962340fca918e9a71932082",
+        "bfc9fa9abc1d982f258b2e3c42aae84043de824e"
+      ]
+    },
+    {
+      "issue": 1965,
+      "status": "omitted",
+      "reason": "Владелец попросил назвать исправления одной общей фразой, без конкретики",
+      "commits": [
+        "137a11d79d8accbadd3719092c83aa9dee41d510"
+      ]
+    },
+    {
+      "issue": 1970,
+      "status": "omitted",
+      "reason": "Владелец попросил назвать исправления одной общей фразой, без конкретики",
+      "commits": [
+        "078412c4faa10dd024d23d1fe6328518fe927c5e"
+      ]
+    },
+    {
+      "issue": 1973,
+      "status": "omitted",
+      "reason": "Владелец попросил назвать исправления одной общей фразой, без конкретики",
+      "commits": [
+        "63e61314471e1b70020cf3866feda49a5a151f40",
+        "cfd6d3f62c129f9cf292598ca9717f266b307c01"
+      ]
+    },
+    {
+      "issue": 1993,
+      "status": "omitted",
+      "reason": "Владелец попросил назвать исправления одной общей фразой, без конкретики",
+      "commits": [
+        "74caea0619c306b17252e6ddd28fb62f5cfb084a"
+      ]
+    },
+    {
+      "issue": 1995,
+      "status": "omitted",
+      "reason": "Владелец попросил назвать исправления одной общей фразой, без конкретики",
+      "commits": [
+        "8084a8d75d5cc5a7ca71dbce0cc058ad9c49d733"
+      ]
+    }
+  ]
+}

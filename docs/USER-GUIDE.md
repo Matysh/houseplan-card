@@ -1804,7 +1804,7 @@ title: House plan
 | `floor` | not pinned | Keep this card on one stable space ID or zero-based YAML index |
 | `view` | inherit | Use `flat` for 2D or `iso` for 3D |
 | `plan_rotation` | inherit | Set the angle for this card. Use 90° steps in 2D and 45° steps in 3D |
-| `language` | HA language | `auto`, `en`, `ru`, `de` or `fr` |
+| `language` | HA language | `auto`, `en`, `ru`, `de`, `fr`, `nl`, `es` or `tr` |
 | `icon_size` | `2.5` | Base marker size, 1–6% of plan width |
 | `show_temperature` | `true` | Compact temperature and humidity values |
 | `live_states` | `true` | Work/open/unavailable presentation and activity; alarms remain visible |
