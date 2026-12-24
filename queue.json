@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53167,
+  "revision": 53168,
   "nextTicket": 1249,
   "nextFence": 1249,
   "tasks": {
@@ -3333,18 +3333,12 @@
       }
     },
     "1975": {
-      "requestId": "spec:1975:5a8e71e050ed43ea1727e986bc4624b1f6b63199b66116d86161643974ddb928",
-      "contextDigest": "5a8e71e050ed43ea1727e986bc4624b1f6b63199b66116d86161643974ddb928",
-      "base": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
-      "round": 1,
-      "status": "changes_requested",
-      "updatedAt": 1798091303582,
-      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51519650265",
-      "transition": {
-        "from": "S4-spec-review",
-        "to": "S3-spec",
-        "confirmed": true
-      }
+      "requestId": "spec:1975:5d8d44654244d5cc5e566b5e882504c27d7aa8f48d9fb726bf5fe7afca497cac",
+      "contextDigest": "5d8d44654244d5cc5e566b5e882504c27d7aa8f48d9fb726bf5fe7afca497cac",
+      "base": "146d70f1b4de54e0d87f9a54068d8cc49536205d",
+      "round": 2,
+      "status": "pending",
+      "updatedAt": 1798091352961
     }
   },
   "reviewPublications": {
@@ -3373,6 +3367,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "spec:1975:spec:1975:5d8d44654244d5cc5e566b5e882504c27d7aa8f48d9fb726bf5fe7afca497cac": {
+      "issue": 1975,
+      "kind": "spec",
+      "requestId": "spec:1975:5d8d44654244d5cc5e566b5e882504c27d7aa8f48d9fb726bf5fe7afca497cac",
+      "materialSha": "146d70f1b4de54e0d87f9a54068d8cc49536205d",
+      "expectedBase": "146d70f1b4de54e0d87f9a54068d8cc49536205d",
+      "patchId": "5d8d44654244d5cc5e566b5e882504c27d7aa8f48d9fb726bf5fe7afca497cac",
+      "status": "pending",
+      "presentation": {
+        "round": 2,
+        "occurredAt": "2026-12-24T05:49:12.961Z"
+      }
     }
   },
   "waiting": [],
@@ -3396,6 +3403,10 @@
     },
     "github:51520637610:1:completions:report:48e572b757f4876762e245517afdbd8dc0a49687c14021297ff161d60f6367df": {
       "digest": "4f8a7c93ed425f92cf8cdb1fc155b880bd811b7e2967015b4042f73e6af36faf",
+      "issue": 1975
+    },
+    "github:51520922939:1:label:spec-request": {
+      "digest": "e36859a9178a208e21b62218c4d5516e6e14a74c4a16128099707d1b93de86bf",
       "issue": 1975
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3425,6 +3436,22 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "github:51520922939:1:label:spec-request:spec-resubmitted:1975": {
+      "digest": "e36859a9178a208e21b62218c4d5516e6e14a74c4a16128099707d1b93de86bf",
+      "issue": 1975,
+      "message": {
+        "kind": "spec-resubmitted",
+        "issue": 1975,
+        "at": 1798091352961,
+        "previousRound": 1,
+        "round": 2,
+        "requestId": "spec:1975:5d8d44654244d5cc5e566b5e882504c27d7aa8f48d9fb726bf5fe7afca497cac",
+        "reviewChanges": "### Исправления по предыдущему ревью\n\n- Граница привязана к документу. В двух последовательных сообщениях владелец утвердил v1.84.0, затем прямо указал `model_version: 11` и `plan_graph`, а дографовые форматы попросил исключить. Решение опубликовано в [#1968](https://github.com/Matysh/houseplan-card/issues/1968#issuecomment-8022151959). ТЗ и проверки теперь прямо охватывают отказ на нетронутых данных и копиях v1.84.0–v2.1.3.\n- В сообщениях об отказе и в руководствах назван конкретный промежуточный выпуск v2.2.0. После отказа на старте сохранён существующий режим восстановления. Импорт в этом режиме не становится доступным.\n- Уточнены порядок работы с незавершённой записью, маршруты JSON и ZIP, режим просмотра старого сервера, браузерный вход оптимизации и записи реестра.\n- Сверены входы Store и архива, защитный режим и замороженные образцы. Продуктовых прогонов на S4 нет.",
+        "fromStatus": "S3-spec",
+        "toStatus": "S4-spec-review",
+        "transitionConfirmed": true
       }
     }
   },
