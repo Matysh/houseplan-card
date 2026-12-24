@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53449,
+  "revision": 53450,
   "nextTicket": 1267,
   "nextFence": 1267,
   "tasks": {
@@ -2171,7 +2171,8 @@
       "patchId": "0dfcef6772fd3a5e5d86dff6e7ca0a7aaa8229b8",
       "changedFiles": [
         "docs/SCOPE.md"
-      ]
+      ],
+      "s6": null
     },
     "1978": {
       "issue": 1978,
@@ -3399,14 +3400,18 @@
     "fence": 1266,
     "materialSha": "46799d39b96d1ecf3a1a39b6830fe29538fc3159",
     "expectedBase": "e8323a71b9f1791d51c254e2903421756238117f",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1798111278703,
-    "expiresAt": 1798111584822,
+    "expiresAt": 1798114889673,
     "patchId": "0dfcef6772fd3a5e5d86dff6e7ca0a7aaa8229b8"
   },
   "events": {
     "finish:eceffe78-e887-4729-a152-92c41e17eb43:finish:2:synchronized": {
       "digest": "38b7b362d37d41b84d80fedd7fb5090cb477c8889851ac8241aee9e0689232ce",
+      "issue": 1977
+    },
+    "finish:eceffe78-e887-4729-a152-92c41e17eb43:finish:3:s6-complete": {
+      "digest": "17c24f998a49b9ec84c77ed1cdf319ed7c02a09ca87aac01534d713c64540e49",
       "issue": 1977
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
