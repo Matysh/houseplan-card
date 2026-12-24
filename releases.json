@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2946,
+  "revision": 2947,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -892158,7 +892158,8 @@
               "issue": 1969,
               "reason": "GitHub PUT failed (502)"
             }
-          ]
+          ],
+          "reason": "terminated"
         }
       }
     }
@@ -900498,7 +900499,8 @@
     "stable220-20261224:publish:completion:3ffcaa16-42d8-4009-ba15-6cb0c4d87250": "b7b1e4b55298ac23cdc8eda96fb926ab729c3679588ab12a6f0bafba82be1bba",
     "stable220-20261224:publish:completion:d8a66764-aa53-4b5b-a719-f0cb019b6200": "76a1507e448c7a0b20ce985a861a296ecda93e085f3479089bd2f9aa8b70a591",
     "stable220-20261224:publish:completion:5c512ae5-be54-460d-88fb-dba09d08647e": "448efc2222b30df620051563a9e415834cccce327c8a67210fcf3e2786ba5302",
-    "stable220-20261224:publish:completion:b865e70a-6e8c-4d40-a4aa-26fc7216570b": "463f08f25a544c771bf0bdcfc4c4cb5de30cc513813d548578fa5395c3b78a91"
+    "stable220-20261224:publish:completion:b865e70a-6e8c-4d40-a4aa-26fc7216570b": "463f08f25a544c771bf0bdcfc4c4cb5de30cc513813d548578fa5395c3b78a91",
+    "stable220-20261224:publish:completion:9a58273e-2b6f-4362-934b-bea2f14ddb89": "314c2233c2d8e52f5774b4792d952e172ea0651ed48b9a581ccfcb6315e677d4"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
