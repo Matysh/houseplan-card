@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53619,
+  "revision": 53620,
   "nextTicket": 1275,
   "nextFence": 1275,
   "tasks": {
@@ -2433,146 +2433,25 @@
     },
     "1995": {
       "issue": 1995,
+      "branch": "fix/1995-deleted-floor-positions",
       "track": "show",
       "layer": "product",
-      "branch": "fix/1995-deleted-floor-positions",
-      "materialSha": "8084a8d75d5cc5a7ca71dbce0cc058ad9c49d733",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1274,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798121691730,
-      "reviewEntry": 1,
-      "patchId": "c11e231c2675fc41bc2e42607c32cbe98fa4ad27",
-      "changedFiles": [
-        "custom_components/houseplan/core/historical/scale_migration.py",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/CONFIG-COMPATIBILITY.md",
-        "docs/CORE-HOST.md",
-        "docs/release-ledger/v2.2.0/1995.json",
-        "src/view-source-coordinates.ts",
-        "test/deleted-floor-positions.test.mjs",
-        "test/fixtures/845-wall-corpus-current-identities.json",
-        "test/fixtures/deleted-floor-positions.json",
-        "tests_backend/test_coordinate_scale_migration.py",
-        "tests_backend/test_ha_plan_corpus.py"
-      ],
-      "s6": {
-        "id": "20261224T141713239-a6e77e86",
-        "name": "Тесты для задачи #1995 (перед ревью)",
-        "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261224T141713239-a6e77e86/report.json",
-        "materialSha": "8084a8d75d5cc5a7ca71dbce0cc058ad9c49d733",
-        "status": "passed",
-        "finishedAt": "2026-12-24T14:18:16.155Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "715aefd4340bc118c9666f841f9298b81bb65092",
+      "mergedSha": "8084a8d75d5cc5a7ca71dbce0cc058ad9c49d733",
+      "mergedAt": 1798122248956,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1995:1:c11e231c2675fc41bc2e42607c32cbe98fa4ad27:715aefd4340bc118c9666f841f9298b81bb65092",
-      "reviewMaterial": {
-        "materialSha": "8084a8d75d5cc5a7ca71dbce0cc058ad9c49d733",
-        "expectedBase": "715aefd4340bc118c9666f841f9298b81bb65092",
-        "patchId": "c11e231c2675fc41bc2e42607c32cbe98fa4ad27"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1995:1:c11e231c2675fc41bc2e42607c32cbe98fa4ad27:715aefd4340bc118c9666f841f9298b81bb65092",
-        "eventId": "github:51602976059:1:tick:0:review-retry",
-        "at": 1798121935588,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1995,
-        "requestId": "review:1995:1:c11e231c2675fc41bc2e42607c32cbe98fa4ad27:715aefd4340bc118c9666f841f9298b81bb65092",
-        "kind": "code",
-        "base": "715aefd4340bc118c9666f841f9298b81bb65092",
-        "materialSha": "8084a8d75d5cc5a7ca71dbce0cc058ad9c49d733",
-        "patchId": "c11e231c2675fc41bc2e42607c32cbe98fa4ad27",
-        "workflowRunId": 51603139581,
-        "workflowRunAttempt": 1,
-        "materialDigest": "eed47a549c3d18f8d3b00e9058c7f8fc022bc722005bcf52af25f144a3b4a851",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Ошибка исправлена точечно и надёжно. Если у позиции этаж удалён и на оставшихся этажах нет ни её маркера, ни комнаты, `_positions` теперь убирает её из нового плана. Раньше в этом случае перевод всего плана отменялся: при разных шагах сетки не удавалось выбрать один множитель для всех этажей. Исходник перед переводом сохраняется целиком из нетронутой пары (`logical_source(cd, ld)` в `store.py`), так что запись не теряется. Отказы, которых требует задача, на месте: этаж неизвестной версии, повреждённые координаты (теперь проверяются до удаления, поэтому битая забытая запись тоже приводит к отказу), позиция без указания этажа при разных шагах. Просмотр (`projectViewCoordinates`) приведён к правилу сервера, правило записано в общей фикстуре, по ней проверяют обе стороны. Блокеров нет. Одно осознанное изменение поведения: забытая запись теперь не переносится и при одинаковых шагах. Раньше её переносили с единственным множителем. Владелец и исполнитель это видят: правило описано в контексте исполнителя, в документации и покрыто отдельным тестом.",
-          "understanding": "Проблема. В `core/historical/scale_migration.py::_positions` позиция с `s`, указывающим на несуществующий этаж, сначала искала владельца (маркер на существующем этаже или комнату `rl_…`), а без владельца брала множители всех этажей. Если шаги разные, множество множителей больше одного, возникает `ValueError(\"ambiguous position without a source space\")`. `admit_pair` отказывает, `async_migrate_scale` переводит план в `source_invalid`, и план не открывается из-за одной невидимой записи.\n\nПосле правки. В ветке `owner not in scales` при непустом `owner` без владельца в `owners` запись удаляется из рабочей копии layout (`del layout[key]`, обход через `list(layout.items())`). Если `owner` пуст, логика прежняя: владелец, иначе все этажи, иначе отказ. Проверка конечности `x`/`y` перенесена в начало цикла, до любого ветвления, поэтому повреждённая забытая запись по-прежнему вызывает отказ, а не удаляется молча.\n\nTS. В `projectViewCoordinates` появилось множество `present` со всеми id этажей, включая этажи неизвестной версии. Если этаж из `s` существует, берётся его множитель; для неизвестной версии он `undefined`, и запись отбрасывается, как раньше. Иначе берётся владелец (маркер учитывается, только если его этаж существует), а без владельца список кандидатов пуст при непустом `s` и состоит из всех этажей при пустом. Раньше просмотр отбрасывал все записи удалённого этажа, даже с маркером на существующем этаже. Теперь он их масштабирует, как сервер.\n\nРазобранные пути:\n- `admit_pair` → `normalize_pair` вызывается только для неактуальных пар (`is_current_pair`). Текущие пары идут через `_current`, где ничего не удаляется. Значит, новое удаление не срабатывает при обычной записи и повторном запуске уже переведённого плана.\n- Запуск: `async_migrate_scale` → `_async_convert_pair`. Исходник строится из исходных `cd`/`ld`, а не из результата, и попадает в `rollback`. Сверка при восстановлении (`layout_data != expected_layout`) сравнивает уже результат с удалёнными записями, расхождения нет.\n- Импорт и слияние: `import_export.py:2143` и `house_document.build_merge` вызывают тот же `admit_pair`. Забытые записи из импортируемого файла не попадают в результат, сам файл остаётся у пользователя.\n- `normalize_pair` работает на `deepcopy(decoded.layout)`. Тест подтверждает, что исходная пара не меняется.",
-          "analysis": [
-            {
-              "topic": "Правило Python и его границы",
-              "assessment": "Правило минимальное и верное: удаляется только запись, которой нельзя приписать масштаб и которую негде показать. Позиции без `s` остаются под прежним контролем неоднозначности. Перенос проверки координат до ветвления сохраняет отказ на повреждённых данных и исключает тихое удаление битой записи. Повторный вызов на результате даёт тот же результат: забытых записей там уже нет, существующие этажи имеют множитель 1.",
-              "evidence": "`scale_migration.py:63-78`; `test_1995_unknown_scale_and_damaged_coordinates_are_still_refused` (NaN, inf, строка, `True` у забытой записи); прежние тесты идемпотентности `normalize_pair(converted, positions) == (converted, positions)` в `test_coordinate_scale_migration.py:42` и `test_plan_graph_scale_structure.py:34`."
-            },
-            {
-              "topic": "Изменение поведения при одинаковых шагах",
-              "assessment": "Раньше при одинаковых шагах забытая запись масштабировалась единственным множителем и переносилась. Теперь она отбрасывается. Это сознательный выбор: одно правило для любых шагов, совпадающее с просмотром, а запись остаётся в исходнике. Практического вреда я не вижу: `s` указывает на несуществующий этаж, и такая запись нигде не отображается. Хорошо, что случай закреплён тестом с обеих сторон и описан в `CONFIG-COMPATIBILITY.md` и `CORE-HOST.md`.",
-              "evidence": "`test_1995_floors_of_one_scale_follow_the_same_rule` (Python) и `'#1995 floors of one scale follow the same rule'` (TS)."
-            },
-            {
-              "topic": "Совпадение Python и TypeScript",
-              "assessment": "Для данных, которые сервер принимает, решения совпадают: свой этаж — его множитель; удалённый этаж и маркер на существующем — множитель маркера; удалённый этаж без владельца — запись отброшена; без `s` — владелец или единственный общий множитель. Расхождения есть только там, где сервер отказывает весь план, а просмотр отбрасывает отдельную запись: этаж неизвестной версии, маркер на таком этаже, повреждённые координаты. Просмотр по своему назначению не может отказать целиком, и требование задачи «пропускают одни и те же записи» при этом выполнено. Общая фикстура `deleted-floor-positions.json`, которую читают обе стороны, — удачное решение, его стоит сохранить.",
-              "evidence": "`view-source-coordinates.ts:192-219`; `scale_migration.py:55-76`; `test/deleted-floor-positions.test.mjs`; параметризованный `test_1995_position_of_a_deleted_floor_never_refuses_the_plan`."
-            },
-            {
-              "topic": "Сохранность исходника и критерии приёмки на корпусе",
-              "assessment": "Корпусный тест закрывает основной критерий. Он берёт план v1.86.1 с этажами разного шага (проверяется утверждением), добавляет `grp_`- и `rl_`-записи удалённых этажей `f2` и `smrnf8s7x` и проверяет: при запуске и при импорте нет repair issue, дом прежний (`assert_same_home`), ключи layout совпадают с исходными; при запуске выгрузка исходника содержит `{**places, **forgotten}`. На прежнем коде тест упадёт на отсутствии repair issue, потому что перевод отклонялся.",
-              "evidence": "`tests_backend/test_ha_plan_corpus.py::test_1995_positions_of_a_deleted_floor_do_not_stop_a_real_home`; `store.py:654-678` (исходник из исходных `cd`, `ld`)."
-            },
-            {
-              "topic": "Документация и выпуск",
-              "assessment": "Записи в CHANGELOG на двух языках, правило в `CONFIG-COMPATIBILITY.md` и `CORE-HOST.md` и запись в release-ledger соответствуют коду. В `CORE-HOST.md` внешним хостам прямо сказано хранить исходную пару как исходник: для них это важно, раз результат теперь может содержать меньше позиций. Регистрация новой фикстуры в `845-wall-corpus-current-identities.json` с `configs: 0` корректна: в фикстуре нет сохранённого плана.",
-              "evidence": "`docs/CORE-HOST.md:183-188`, `docs/CONFIG-COMPATIBILITY.md:459-465`, `docs/release-ledger/v2.2.0/1995.json`."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сборку и тесты я не запускал, как и положено в S7. Опирался на результат S6: набор «Тесты для задачи #1995 (перед ревью)» на `8084a8d` прошёл (status `passed`, failures пусты). Какие тесты вошли в набор и что новые тесты падают на прежнем коде (7 в Python, 2 в TS), я знаю только из комментария исполнителя, сам этого не видел. По исходникам изучил: `scale_migration.py` целиком, `pair_admission.py`, `plan_format.is_current_pair`, `store.async_migrate_scale` и сверку восстановления, `house_document.build_merge`, `view-source-coordinates.ts` (`projectViewCoordinates`, `sourceFactor`), прежние TS-тесты на неоднозначные и неизвестные этажи (`view-coordinate-basis.test.mjs:128-135`) и новые тесты. Путь импорта в `import_export.py` около строки 2143 подробно не разбирал. Содержимое корпуса v1.86.1 не открывал. То, что этажей `f2` и `smrnf8s7x` в нём нет, следует из утверждения на ключи layout в корпусном тесте, который, по данным S6, прошёл."
-        },
-        "usage": {
-          "input_tokens": 26,
-          "cache_creation_input_tokens": 68098,
-          "cache_read_input_tokens": 497495,
-          "output_tokens": 11088,
-          "output_tokens_details": {
-            "thinking_tokens": 5363
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 68098,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nОшибка исправлена точечно и надёжно. Если у позиции этаж удалён и на оставшихся этажах нет ни её маркера, ни комнаты, `_positions` теперь убирает её из нового плана. Раньше в этом случае перевод всего плана отменялся: при разных шагах сетки не удавалось выбрать один множитель для всех этажей. Исходник перед переводом сохраняется целиком из нетронутой пары (`logical_source(cd, ld)` в `store.py`), так что запись не теряется. Отказы, которых требует задача, на месте: этаж неизвестной версии, повреждённые координаты (теперь проверяются до удаления, поэтому битая забытая запись тоже приводит к отказу), позиция без указания этажа при разных шагах. Просмотр (`projectViewCoordinates`) приведён к правилу сервера, правило записано в общей фикстуре, по ней проверяют обе стороны. Блокеров нет. Одно осознанное изменение поведения: забытая запись теперь не переносится и при одинаковых шагах. Раньше её переносили с единственным множителем. Владелец и исполнитель это видят: правило описано в контексте исполнителя, в документации и покрыто отдельным тестом.\n\n## Понимание решения\n\nПроблема. В `core/historical/scale_migration.py::_positions` позиция с `s`, указывающим на несуществующий этаж, сначала искала владельца (маркер на существующем этаже или комнату `rl_…`), а без владельца брала множители всех этажей. Если шаги разные, множество множителей больше одного, возникает `ValueError(\"ambiguous position without a source space\")`. `admit_pair` отказывает, `async_migrate_scale` переводит план в `source_invalid`, и план не открывается из-за одной невидимой записи.\n\nПосле правки. В ветке `owner not in scales` при непустом `owner` без владельца в `owners` запись удаляется из рабочей копии layout (`del layout[key]`, обход через `list(layout.items())`). Если `owner` пуст, логика прежняя: владелец, иначе все этажи, иначе отказ. Проверка конечности `x`/`y` перенесена в начало цикла, до любого ветвления, поэтому повреждённая забытая запись по-прежнему вызывает отказ, а не удаляется молча.\n\nTS. В `projectViewCoordinates` появилось множество `present` со всеми id этажей, включая этажи неизвестной версии. Если этаж из `s` существует, берётся его множитель; для неизвестной версии он `undefined`, и запись отбрасывается, как раньше. Иначе берётся владелец (маркер учитывается, только если его этаж существует), а без владельца список кандидатов пуст при непустом `s` и состоит из всех этажей при пустом. Раньше просмотр отбрасывал все записи удалённого этажа, даже с маркером на существующем этаже. Теперь он их масштабирует, как сервер.\n\nРазобранные пути:\n- `admit_pair` → `normalize_pair` вызывается только для неактуальных пар (`is_current_pair`). Текущие пары идут через `_current`, где ничего не удаляется. Значит, новое удаление не срабатывает при обычной записи и повторном запуске уже переведённого плана.\n- Запуск: `async_migrate_scale` → `_async_convert_pair`. Исходник строится из исходных `cd`/`ld`, а не из результата, и попадает в `rollback`. Сверка при восстановлении (`layout_data != expected_layout`) сравнивает уже результат с удалёнными записями, расхождения нет.\n- Импорт и слияние: `import_export.py:2143` и `house_document.build_merge` вызывают тот же `admit_pair`. Забытые записи из импортируемого файла не попадают в результат, сам файл остаётся у пользователя.\n- `normalize_pair` работает на `deepcopy(decoded.layout)`. Тест подтверждает, что исходная пара не меняется.\n\n## Разбор решения\n\n### Правило Python и его границы\n\nПравило минимальное и верное: удаляется только запись, которой нельзя приписать масштаб и которую негде показать. Позиции без `s` остаются под прежним контролем неоднозначности. Перенос проверки координат до ветвления сохраняет отказ на повреждённых данных и исключает тихое удаление битой записи. Повторный вызов на результате даёт тот же результат: забытых записей там уже нет, существующие этажи имеют множитель 1.\n\nОснование: `scale_migration.py:63-78`; `test_1995_unknown_scale_and_damaged_coordinates_are_still_refused` (NaN, inf, строка, `True` у забытой записи); прежние тесты идемпотентности `normalize_pair(converted, positions) == (converted, positions)` в `test_coordinate_scale_migration.py:42` и `test_plan_graph_scale_structure.py:34`.\n\n### Изменение поведения при одинаковых шагах\n\nРаньше при одинаковых шагах забытая запись масштабировалась единственным множителем и переносилась. Теперь она отбрасывается. Это сознательный выбор: одно правило для любых шагов, совпадающее с просмотром, а запись остаётся в исходнике. Практического вреда я не вижу: `s` указывает на несуществующий этаж, и такая запись нигде не отображается. Хорошо, что случай закреплён тестом с обеих сторон и описан в `CONFIG-COMPATIBILITY.md` и `CORE-HOST.md`.\n\nОснование: `test_1995_floors_of_one_scale_follow_the_same_rule` (Python) и `'#1995 floors of one scale follow the same rule'` (TS).\n\n### Совпадение Python и TypeScript\n\nДля данных, которые сервер принимает, решения совпадают: свой этаж — его множитель; удалённый этаж и маркер на существующем — множитель маркера; удалённый этаж без владельца — запись отброшена; без `s` — владелец или единственный общий множитель. Расхождения есть только там, где сервер отказывает весь план, а просмотр отбрасывает отдельную запись: этаж неизвестной версии, маркер на таком этаже, повреждённые координаты. Просмотр по своему назначению не может отказать целиком, и требование задачи «пропускают одни и те же записи» при этом выполнено. Общая фикстура `deleted-floor-positions.json`, которую читают обе стороны, — удачное решение, его стоит сохранить.\n\nОснование: `view-source-coordinates.ts:192-219`; `scale_migration.py:55-76`; `test/deleted-floor-positions.test.mjs`; параметризованный `test_1995_position_of_a_deleted_floor_never_refuses_the_plan`.\n\n### Сохранность исходника и критерии приёмки на корпусе\n\nКорпусный тест закрывает основной критерий. Он берёт план v1.86.1 с этажами разного шага (проверяется утверждением), добавляет `grp_`- и `rl_`-записи удалённых этажей `f2` и `smrnf8s7x` и проверяет: при запуске и при импорте нет repair issue, дом прежний (`assert_same_home`), ключи layout совпадают с исходными; при запуске выгрузка исходника содержит `{**places, **forgotten}`. На прежнем коде тест упадёт на отсутствии repair issue, потому что перевод отклонялся.\n\nОснование: `tests_backend/test_ha_plan_corpus.py::test_1995_positions_of_a_deleted_floor_do_not_stop_a_real_home`; `store.py:654-678` (исходник из исходных `cd`, `ld`).\n\n### Документация и выпуск\n\nЗаписи в CHANGELOG на двух языках, правило в `CONFIG-COMPATIBILITY.md` и `CORE-HOST.md` и запись в release-ledger соответствуют коду. В `CORE-HOST.md` внешним хостам прямо сказано хранить исходную пару как исходник: для них это важно, раз результат теперь может содержать меньше позиций. Регистрация новой фикстуры в `845-wall-corpus-current-identities.json` с `configs: 0` корректна: в фикстуре нет сохранённого плана.\n\nОснование: `docs/CORE-HOST.md:183-188`, `docs/CONFIG-COMPATIBILITY.md:459-465`, `docs/release-ledger/v2.2.0/1995.json`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСборку и тесты я не запускал, как и положено в S7. Опирался на результат S6: набор «Тесты для задачи #1995 (перед ревью)» на `8084a8d` прошёл (status `passed`, failures пусты). Какие тесты вошли в набор и что новые тесты падают на прежнем коде (7 в Python, 2 в TS), я знаю только из комментария исполнителя, сам этого не видел. По исходникам изучил: `scale_migration.py` целиком, `pair_admission.py`, `plan_format.is_current_pair`, `store.async_migrate_scale` и сверку восстановления, `house_document.build_merge`, `view-source-coordinates.ts` (`projectViewCoordinates`, `sourceFactor`), прежние TS-тесты на неоднозначные и неизвестные этажи (`view-coordinate-basis.test.mjs:128-135`) и новые тесты. Путь импорта в `import_export.py` около строки 2143 подробно не разбирал. Содержимое корпуса v1.86.1 не открывал. То, что этажей `f2` и `smrnf8s7x` в нём нет, следует из утверждения на ключи layout в корпусном тесте, который, по данным S6, прошёл.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 715aefd4340bc118c9666f841f9298b81bb65092 → 8084a8d75d5cc5a7ca71dbce0cc058ad9c49d733\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-24T14:23:27.958Z",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1995,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1995",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "artifactId": 17775012951,
-        "runId": 51603139581,
-        "runAttempt": 1,
-        "completedAt": "2026-12-24T14:23:34Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51603139581",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "715aefd4340bc118c9666f841f9298b81bb65092"
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -3536,68 +3415,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1995,
-    "worker": "github-coordinator",
-    "token": "1274:github:51602688546:1:tick:2:admit",
-    "fence": 1274,
-    "materialSha": "8084a8d75d5cc5a7ca71dbce0cc058ad9c49d733",
-    "expectedBase": "715aefd4340bc118c9666f841f9298b81bb65092",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798121812119,
-    "expiresAt": 1798125846085,
-    "patchId": "c11e231c2675fc41bc2e42607c32cbe98fa4ad27",
-    "reviewRequest": "review:1995:1:c11e231c2675fc41bc2e42607c32cbe98fa4ad27:715aefd4340bc118c9666f841f9298b81bb65092"
-  },
+  "active": null,
   "events": {
-    "finish:5e6fc725-7c78-4f33-b7fc-91424b0eb345:finish:1:synchronized": {
-      "digest": "96423ce2f8364e66e432d074efd03952ec351806651a92d7b2de7e616e168f10",
-      "issue": 1995
-    },
-    "github:51602688546:1:completions:message:2840b91abe0221cd6f091e10a1f987965c174bc9c2f72555fb237c68c71a7c40": {
-      "digest": "b2d82a1288d90f4f8e84a47754b730256908dd67cdf99c33841008826c348112",
-      "issue": 1995
-    },
-    "finish:00fe2f12-ba77-4ed5-8b7b-cca1a08ed0e8": {
-      "digest": "923b2d492dfa8c13b0412f6775f928250985f62ff5ead39cf1afb5b75829742f",
-      "issue": 1995
-    },
-    "finish:5e6fc725-7c78-4f33-b7fc-91424b0eb345:finish:2:s6-label": {
-      "digest": "771584a0bca242a20cd710b2e144703739cfae2db922295e2a1fe340d1c0caab",
-      "issue": 1995
-    },
-    "finish:5e6fc725-7c78-4f33-b7fc-91424b0eb345:finish:3:review-requested": {
-      "digest": "357b54c318bda0bb0a7f513dc973540c0ebcde0a15ac98abddcfc0daeef6f997",
-      "issue": 1995
-    },
-    "github:51602976059:1:tick:0:review-retry": {
-      "digest": "039e4c1b35bc8090fd66a8258368f1330ca62ee126dd3ce8431a1304213afa7c",
-      "issue": 1995
-    },
-    "github:51602976059:1:completions:message:3dcceb3f7db98f2d7fab47e2650db60c8b57a9b94509ab1eb01724d9c04916d9": {
-      "digest": "e26044d9a04ced6324aeb434dd6cb4475aa308655d9429e2808bd4925c974e45",
-      "issue": 1995
-    },
-    "dev-build:51602688546:1:webhook": {
-      "digest": "7ea235726826e30efa1839e519269da681978e2c992b182a0b15718bd10fe812",
-      "issue": 1995
-    },
-    "dev-build:51602688546:1:webhook:9aca0387-afd2-4663-8404-14848bfe1aad:delivered": {
-      "digest": "9de23b5e456467672ded905b8b1db4593331621c9d02dd55d5cd4333d21bd7dc",
-      "issue": 1995
-    },
-    "github:51603075700:1:completions:message:0b9a2bb91f7a2d378a072ec221bd3e561790e290e2f797ff009daf0998f1bbd4": {
-      "digest": "250598d8d3e7f8e2335351cf6aa81d05eb81f90e352b9ab653e55764861d43ce",
-      "issue": 1995
-    },
-    "github:51603962687:1:tick:0:review-presentation": {
-      "digest": "f37cc21892c654a17231862763b53c44116a890580836c06452ca13744a5e7fe",
-      "issue": 1995
-    },
-    "github:51603962687:1:tick:0:review-complete": {
-      "digest": "5533954b4207cbb5fa814851b35c9397a324ef36dc4f5550f9328261b448a973",
-      "issue": 1995
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3624,66 +3443,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:5e6fc725-7c78-4f33-b7fc-91424b0eb345": {
-      "digest": "6d5fa1a69d6d350e873b77330af9049f497edc8d3d6a67d412cd16fd11b3c125",
-      "issue": 1995,
-      "message": {
-        "kind": "queued",
-        "issue": 1995,
-        "at": 1798121691730,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "8d63919434ecab55c513f23e93cf0d2dd7d0f365",
-        "delivered": true
-      }
-    },
-    "github:51602688546:1:tick:2:admit": {
-      "digest": "40e3606c37cfcf6c36b9b0d905ce0c347d85db17b02dd07e5b58f6e988885b17",
-      "issue": 1995,
-      "message": {
-        "kind": "admitted",
-        "issue": 1995,
-        "at": 1798121812119,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "8d63919434ecab55c513f23e93cf0d2dd7d0f365",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:5e6fc725-7c78-4f33-b7fc-91424b0eb345:finish:2:s6-complete": {
-      "digest": "a8e89949b12a582afac41c48f6d346c6bf1aa683c6b01a9a0458d5464aba6d66",
-      "issue": 1995,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1995,
-        "at": 1798121897434,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "8084a8d75d5cc5a7ca71dbce0cc058ad9c49d733",
-        "phase": "review",
-        "evidence": {
-          "id": "20261224T141713239-a6e77e86",
-          "name": "Тесты для задачи #1995 (перед ревью)",
-          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261224T141713239-a6e77e86/report.json",
-          "materialSha": "8084a8d75d5cc5a7ca71dbce0cc058ad9c49d733",
-          "status": "passed",
-          "finishedAt": "2026-12-24T14:18:16.155Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
