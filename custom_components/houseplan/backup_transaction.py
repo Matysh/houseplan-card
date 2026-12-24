@@ -16,6 +16,7 @@ from .coordinate_canonicalization import (
     canonicalize_config_geometry,
     canonicalize_layout_geometry,
 )
+from .core.command_state import undo_config
 from .import_export import ImportFailure, get_candidate, prepare_apply
 from .zigbee_topology import _enabled
 
@@ -143,7 +144,7 @@ async def undo_archive_locked(hass, connection, msg, runtime, cd, ld) -> None:
         cr, lr = int(cd.get("rev", 0)), int(ld.get("rev", 0))
         original = ws._layout_metadata(ld)
         final = {k: v for k, v in original.items() if k not in {"optimize_backup", OPTIMIZE_PENDING, "repair_backup"}}
-        restored = backup.get("config") or DEFAULT_CONFIG
+        restored = undo_config(backup)
         positions = backup.get("layout") or {}
         target_snapshot = {"topics": backup["archive_snapshot"]["topics"], "generation": secrets.token_hex(16)}
 

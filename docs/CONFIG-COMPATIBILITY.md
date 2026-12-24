@@ -2571,7 +2571,8 @@ Cards, editors, PDF and diagnostics no longer interpret the old spellings of
 pulse, vacuum trail, backdrop scale, space and room Glow, line width and label
 size. They receive the current field:
 
-- a current server converts the Store at start, on write and on import;
+- a current server converts the Store at start, on write and on import, and
+  converts the backup that Undo restores (#1971);
 - View of an older server works with the converted copy in memory;
 - editors open only after the server confirms the current coordinate format;
 - a standalone host validates with the shared core of the same release.
@@ -2658,3 +2659,21 @@ one more use in a permitted file, a new importer of `src/retired-forms.ts` and a
 unused permission all fail. `config-lifecycle.test.mjs` runs it for every product
 change. When a setting is retired later, add its detector and permitted places
 together with the server decoder, the View projection and an outcome row.
+
+The check reads source text. It does not follow values, so it is a reminder, not
+a proof that no old form is read:
+
+| Old form | What the check recognises | What it misses |
+|---|---|---|
+| `display: ripple`, `plan_scale`, `show_all`, `weather_entity` | The word itself, anywhere in the code; in Python, in double quotes | A name assembled at run time |
+| `decor.width`, `decor.size`, `decor.scale` | A read from a variable with an expected name: `shape`, `sh`, `source`, `moved`, `patch`, `visual` or `label` in TypeScript files that handle drawn objects, `shape` in Python | The same read from a variable with any other name |
+| `vacuum.trail` | TypeScript: a read from `vacuum`, `input` or `v`. Python: the word in double quotes | In TypeScript, the same read from a variable with any other name |
+| `segments` | A read from `space` or `sp` in TypeScript, `space` in Python | The same read from a variable with any other name |
+| `fill_mode: glow` | A direct comparison with the string `glow`, and its place in a type or a list of modes | `switch`, a lookup table, a comparison with a constant |
+
+For the forms read from a variable, TypeScript destructuring counts only when the
+value goes into a name that starts with `_`, as in `{ width: _old }`.
+
+`width`, `size`, `scale` and `glow` are also names of current settings, so a
+search for the bare word would report working code. A review of a new reader of
+drawn objects, vacuums or Glow still has to check the field it reads.

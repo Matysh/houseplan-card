@@ -9,6 +9,7 @@ from .coordinate_canonicalization import (
     canonicalize_config_geometry,
     canonicalize_layout_geometry,
 )
+from .plan_format import canonical_config as decode_retired_settings
 
 OPTIMIZE_BACKUP = "optimize_backup"
 OPTIMIZE_PENDING = "optimize_pending"
@@ -39,6 +40,16 @@ def undo_kind(config_data: dict, layout_data: dict) -> str | None:
 def optimizer_backup_after_layout_maintenance(data: dict, rev: int) -> dict:
     backup = data.get(OPTIMIZE_BACKUP)
     return {OPTIMIZE_BACKUP: {**backup, "after_layout_rev": rev}} if isinstance(backup, dict) else {}
+
+
+def undo_config(backup: dict) -> dict:
+    """The plan one Undo restores, with retired settings already converted.
+
+    A backup keeps the plan as it was stored, possibly before its settings were
+    converted. Undo writes it past the Store fence, so it is decoded here.
+    Coordinates stay as they are: a units migration makes older backups stale.
+    """
+    return decode_retired_settings(copy.deepcopy(backup.get("config") or DEFAULT_CONFIG))
 
 
 def maintenance_pair(kind: str, config: dict, layout: dict, previous: PlanPair,

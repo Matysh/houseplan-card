@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1971,
+  "baseStable": "v2.2.0",
+  "category": "stable-fix",
+  "rationale": "v2.2.0 already returns an Undo backup of Optimize, import or a full ZIP restore without converting settings stored in a retired form."
+}

@@ -40,6 +40,7 @@ from .command_state import (
     maintenance_pair,
     optimizer_backup_after_layout_maintenance,
     optimizer_backup_is_current,
+    undo_config,
     undo_kind,
 )
 from .constants import DECOR_ASSETS_API_VERSION, DEFAULT_CONFIG
@@ -944,7 +945,7 @@ class PlanCommands:
             if "archive_snapshot" in backup or (restored_kind == "import" and (
                     self.environment is None or self.environment.policy is CommandPolicy.PLAN_ONLY)):
                 raise CommandError("invalid_format", "This undo requires the installation backup adapter")
-            restored = copy.deepcopy(backup.get("config") or DEFAULT_CONFIG)
+            restored = undo_config(backup)
             layout = canonicalize_layout_geometry(backup.get("layout") or {})
             metadata = {key: value for key, value in layout_metadata(pair.layout_data).items()
                         if key not in {OPTIMIZE_BACKUP, OPTIMIZE_PENDING, "repair_backup"}}

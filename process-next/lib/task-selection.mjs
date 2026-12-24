@@ -70,6 +70,9 @@ const ADDRESS = [
     [/^(?:custom_components\/houseplan\/core\/(?:historical\/[^/]+|plan_format|pair_admission|graph_write)\.py|tests_backend\/historical_home\.py|test\/fixtures\/historical-producers\/.+)$/,
         ['tests_backend/test_historical_boundary.py', 'tests_backend/test_ha_historical_upgrade.py']],
     [/^custom_components\/houseplan\/(?:store|repairs)\.py$/, ['tests_backend/test_ha_historical_upgrade.py']],
+    // #1971: both Undo routes and the backup reader they share.
+    [/^custom_components\/houseplan\/(?:core\/(?:command_state|plan_commands)|backup_transaction)\.py$/,
+        ['tests_backend/test_ha_undo_current_forms.py']],
     [/^custom_components\/houseplan\/(?:core\/)?agent_floor\.py$/, ['tests_backend/test_agent_floor.py']],
     [/^custom_components\/houseplan\/(?:core\/)?agent_floor_edit\.py$/, ['tests_backend/test_agent_floor_edit.py']],
     [/^custom_components\/houseplan\/core\/plan_commands\.py$/, ['tests_backend/test_agent_floor_edit.py']],
