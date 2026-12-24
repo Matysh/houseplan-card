@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53393,
+  "revision": 53394,
   "nextTicket": 1264,
   "nextFence": 1263,
   "tasks": {
@@ -2417,142 +2417,25 @@
     },
     "1988": {
       "issue": 1988,
+      "branch": "claude/1988",
       "track": "show",
       "layer": "infra",
-      "branch": "claude/1988",
-      "materialSha": "7c5b16e3f9bc247806b668e35a5df3c22a50eda9",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1262,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798106385131,
-      "reviewEntry": 1,
-      "patchId": "784cc92ecdb21c6d1d0966a32b4cbb2f94ab9f07",
-      "changedFiles": [
-        "README.md",
-        "README.ru.md",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/USER-GUIDE.md",
-        "docs/USER-GUIDE.ru.md",
-        "docs/release-ledger/v2.2.0/1988.json",
-        "hacs.json"
-      ],
-      "s6": {
-        "id": "20261224T101254958-f5efbc96",
-        "requestId": "s6:1988:770ffcf2647e55fed3f98a101021dcd2",
-        "runId": 51563070626,
-        "materialSha": "7c5b16e3f9bc247806b668e35a5df3c22a50eda9",
-        "status": "passed",
-        "finishedAt": "2026-12-24T10:12:56.912Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51563070626",
-        "execution": "github"
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "3b55c3c02f7c31138255b3e48de03531734a7f42",
+      "mergedSha": "7c5b16e3f9bc247806b668e35a5df3c22a50eda9",
+      "mergedAt": 1798107507785,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": true,
       "reviewRequest": "review:1988:1:784cc92ecdb21c6d1d0966a32b4cbb2f94ab9f07:3b55c3c02f7c31138255b3e48de03531734a7f42",
-      "reviewMaterial": {
-        "materialSha": "7c5b16e3f9bc247806b668e35a5df3c22a50eda9",
-        "expectedBase": "3b55c3c02f7c31138255b3e48de03531734a7f42",
-        "patchId": "784cc92ecdb21c6d1d0966a32b4cbb2f94ab9f07"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1988:1:784cc92ecdb21c6d1d0966a32b4cbb2f94ab9f07:3b55c3c02f7c31138255b3e48de03531734a7f42",
-        "eventId": "github:51563273022:1:tick:0:review-retry",
-        "at": 1798107258711,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1988,
-        "requestId": "review:1988:1:784cc92ecdb21c6d1d0966a32b4cbb2f94ab9f07:3b55c3c02f7c31138255b3e48de03531734a7f42",
-        "kind": "code",
-        "base": "3b55c3c02f7c31138255b3e48de03531734a7f42",
-        "materialSha": "7c5b16e3f9bc247806b668e35a5df3c22a50eda9",
-        "patchId": "784cc92ecdb21c6d1d0966a32b4cbb2f94ab9f07",
-        "workflowRunId": 51563369165,
-        "workflowRunAttempt": 1,
-        "materialDigest": "d7959c6d495658a1fc63efcc33eac915f32953e5e674cec5289ee42925449e3c",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Изменение решает задачу полностью. Минимум Home Assistant 2026.6 теперь указан во всех пяти обязательных местах: `hacs.json`, оба README и оба руководства. Раздел «Legacy Home Assistant 2024.6–2026.1» удалён. Вместо него осталась одна короткая фраза: старый `mode: yaml` для House Plan не нужен. Пользователь со старым Home Assistant узнаёт из требований, что обновление не установится, а уже установленная версия продолжит работать. Решение по веткам совместимости зафиксировано: они переносятся в #1991. Новый минимум попадёт в анонс через `summary` записи о выпуске. Блокеров нет. Три ограничения:\n- поведение HACS я подтверждаю только по описанию автора;\n- серверные тесты на 2026.6.4 и их результат я знаю только со слов автора;\n- E2E на минимальной версии не запускались.\n\nПоследнее по постановке задачи вне её объёма.",
-          "understanding": "Проблема. Продукт заявлял поддержку Home Assistant 2024.6+, но тесты гоняются только на 2026.8.3 и на текущих stable/beta. Владелец решил поднять минимум до 2026.6.\n\nДо изменения:\n- в `hacs.json` стояло `\"homeassistant\": \"2024.6.0\"`;\n- README и руководства обещали 2024.6;\n- в руководстве было две инструкции для YAML: современная `resource_mode: yaml` (2026.2+) и устаревшая `mode: yaml` для 2024.6–2026.1.\n\nПосле изменения:\n- `hacs.json` требует 2026.6.0. HACS берёт это поле из метаданных выпуска и по нему отказывает в установке на более старом Home Assistant;\n- README и руководства на обоих языках называют 2026.6;\n- под таблицей требований добавлен абзац о поведении HACS на старых версиях;\n- у раздела `resource_mode: yaml` убрана пометка «2026.2+», потому что весь поддерживаемый диапазон теперь выше этой версии;\n- устаревший раздел заменён одной фразой: старый `mode: yaml` для House Plan не нужен;\n- в оба changelog добавлена строка;\n- добавлена запись `docs/release-ledger/v2.2.0/1988.json` с категорией `major` и двуязычным `summary`.\n\nКод интеграции не менялся.\n\nЧто я разобрал:\n- где ещё встречается «2024.6». Оставшиеся упоминания — в комментариях кода совместимости, в `docs/ARCHITECTURE.md`, `docs/feature-notes.md`, `docs/specs/485-…`, в тестах и в `legacy/`. Пользовательской документации среди них нет;\n- проверку записи о выпуске в `process-next/lib/release-data.mjs`;\n- `docs/release-ledger/cycle.json`;\n- полный блок «Installation and access» в `docs/USER-GUIDE.md`;\n- упавший на 2026.6.4 тест `test_modern_registry_surface_never_uses_deprecated_mapping_or_entry_set` вместе с `config_entry_ids` в `zigbee_lqi_model.py`.",
-          "analysis": [
-            {
-              "topic": "Полнота замены минимума в пользовательских документах",
-              "assessment": "Критерий приёмки выполнен. Во всех пяти обязательных файлах теперь 2026.6. Поиск по «2024.6» в пользовательских документах (README*, USER-GUIDE*) ничего не находит. Оставшиеся упоминания — комментарии кода, документы для разработчиков и архивы в `legacy/`. Комментарии вроде «Optional on the declared HA floor (2024.6)» в `zigbee_topology.py:517` теперь неточны, но относятся к веткам совместимости. Их по решению задачи переносят в #1991, и правильно сделать это вместе с удалением самих веток.",
-              "evidence": "`hacs.json:4`, `README.md:190`, `README.ru.md:191`, `docs/USER-GUIDE.md:113`, `docs/USER-GUIDE.ru.md:113`; поиск «2024.6»: совпадения только в `custom_components/houseplan/{panel_registration,zigbee_lqi_model,zigbee_lqi_zha,zigbee_topology}.py`, `docs/ARCHITECTURE.md:616`, `docs/feature-notes.md:1358`, `docs/specs/485-…`, `scripts/*registry*`, `tests_backend/`, `legacy/`."
-            },
-            {
-              "topic": "Раздел про устаревший YAML-режим",
-              "assessment": "Решение удачное. Пометка «2026.2+» потеряла смысл, раз поддерживаемый диапазон целиком выше. Вместо отдельного раздела осталась одна фраза: `mode: yaml` для House Plan не нужен. Это закрывает вопрос пользователя с полностью YAML-панелью и не уводит его в устаревший режим. Предупреждение про путь на диске `/custom_components/...` сохранено в обоих языках. Удалённые заголовки не используются ни якорями, ни текущими проверками документации. Их перечисляет только `legacy/process-v1/scripts/check-docs.mjs`, а он остался от прежнего процесса.",
-              "evidence": "`docs/USER-GUIDE.md:136-152`, `docs/USER-GUIDE.ru.md:136-152`; поиск «legacy-home-assistant», «yaml-resources», «Storage mode (Home Assistant default)»: совпадения есть только в `legacy/process-v1/scripts/check-docs.mjs`."
-            },
-            {
-              "topic": "Поведение HACS на старом Home Assistant и формулировка для пользователя",
-              "assessment": "Фраза «HACS does not install a House Plan update and asks for a newer Home Assistant. The version already installed keeps working» совпадает с тем, что автор пересказывает из исходников HACS (`repositories/base.py`, «This version requires Home Assistant … or newer»). Абзац про Marketplace не нужен: тот появился в 2026.11, это выше нового минимума. Changelog и `summary` записи о выпуске говорят то же самое на обоих языках, поэтому анонс получит согласованную формулировку.",
-              "evidence": "`docs/USER-GUIDE.md:118`, `docs/USER-GUIDE.ru.md:118`, `docs/CHANGELOG.md:11`, `docs/CHANGELOG.ru.md:17`, `docs/release-ledger/v2.2.0/1988.json:7-10`. Исходники HACS вне репозитория, я их не читал."
-            },
-            {
-              "topic": "Запись о выпуске",
-              "assessment": "Запись корректна. `baseStable` совпадает с `cycle.json` (`v2.2.0`). Категория `major` есть в допустимом наборе и попадает в milestone выпуска. Это правильно: изменение заметно пользователю, хотя код не менялся. `hacs.json` входит в `SHIPPED`, так что задача считается изменением поставляемого продукта, и запись о выпуске для неё нужна. Целевой выпуск — v2.2.1 по `cycle.json`. Подъём минимума в патч-выпуске спорен с точки зрения semver, но по ТЗ выпуск выбирает владелец, и `to_release` получен.",
-              "evidence": "`process-next/lib/release-data.mjs:5,9,68,82`; `docs/release-ledger/cycle.json:3-7`; `docs/release-ledger/v2.2.0/1988.json`."
-            },
-            {
-              "topic": "Падение теста на Home Assistant 2026.6.4",
-              "assessment": "Вывод автора подтверждается чтением кода: падение говорит о фикстуре, а не о дефекте продукта. Тест оборачивает настоящий `DeviceEntry` и запрещает обращение к `config_entries`. На 2026.6 у настоящего `DeviceEntry` нет `config_entry_id`, поэтому `config_entry_ids` получает значение по умолчанию `...` и сознательно переходит на `device.config_entries`. На этом обёртка и падает. Это тот самый запасной путь, ради которого #1991 держит ветки. Тест проверяет только поведение новых версий, и на прогоне с минимальной версией он будет падать всегда. Это стоит учесть в #1991, если там появится такой прогон или будут снимать ветки. Сейчас ничего не блокирует.",
-              "evidence": "`tests_backend/test_ha_zigbee_lqi_performance.py:132-177` (обёртка `Entry.__getattr__`, строка 146); `custom_components/houseplan/zigbee_lqi_model.py:105-112`."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сам я ничего не запускал. Квитанция S6 по `7c5b16e…` (run 51563070626) — это выбранные адресные проверки со статусом passed. Их состав я не открывал.\n\nПолный серверный набор на Home Assistant 2026.6.4 известен мне только из контекста автора: 4289 прошло, 1 пропущен, 6 упало. Квитанции на этот прогон нет. Объяснение шестого падения я сверил с кодом. Пять падений из-за отсутствия `ruff` не проверял.\n\nE2E на 2026.6 не запускались, автор это прямо указывает. Критерий «бэкенд-тесты и E2E зелёные» относится к обычным прогонам на штатном стенде, а это изменение их не затрагивает.\n\nВнешние утверждения я не проверял, исходники Home Assistant и HACS вне репозитория. Это касается двух вещей:\n- поведения HACS (отказ в установке, источник `homeassistant` в `hacs.json`);\n- предупреждения об устаревании `lovelace.mode: yaml` на 2026.6.\n\nСуществование и содержание #1991 видно только из контекста автора."
-        },
-        "usage": {
-          "input_tokens": 40,
-          "cache_creation_input_tokens": 64414,
-          "cache_read_input_tokens": 750220,
-          "output_tokens": 11188,
-          "output_tokens_details": {
-            "thinking_tokens": 3962
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 64414,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИзменение решает задачу полностью. Минимум Home Assistant 2026.6 теперь указан во всех пяти обязательных местах: `hacs.json`, оба README и оба руководства. Раздел «Legacy Home Assistant 2024.6–2026.1» удалён. Вместо него осталась одна короткая фраза: старый `mode: yaml` для House Plan не нужен. Пользователь со старым Home Assistant узнаёт из требований, что обновление не установится, а уже установленная версия продолжит работать. Решение по веткам совместимости зафиксировано: они переносятся в #1991. Новый минимум попадёт в анонс через `summary` записи о выпуске. Блокеров нет. Три ограничения:\n- поведение HACS я подтверждаю только по описанию автора;\n- серверные тесты на 2026.6.4 и их результат я знаю только со слов автора;\n- E2E на минимальной версии не запускались.\n\nПоследнее по постановке задачи вне её объёма.\n\n## Понимание решения\n\nПроблема. Продукт заявлял поддержку Home Assistant 2024.6+, но тесты гоняются только на 2026.8.3 и на текущих stable/beta. Владелец решил поднять минимум до 2026.6.\n\nДо изменения:\n- в `hacs.json` стояло `\"homeassistant\": \"2024.6.0\"`;\n- README и руководства обещали 2024.6;\n- в руководстве было две инструкции для YAML: современная `resource_mode: yaml` (2026.2+) и устаревшая `mode: yaml` для 2024.6–2026.1.\n\nПосле изменения:\n- `hacs.json` требует 2026.6.0. HACS берёт это поле из метаданных выпуска и по нему отказывает в установке на более старом Home Assistant;\n- README и руководства на обоих языках называют 2026.6;\n- под таблицей требований добавлен абзац о поведении HACS на старых версиях;\n- у раздела `resource_mode: yaml` убрана пометка «2026.2+», потому что весь поддерживаемый диапазон теперь выше этой версии;\n- устаревший раздел заменён одной фразой: старый `mode: yaml` для House Plan не нужен;\n- в оба changelog добавлена строка;\n- добавлена запись `docs/release-ledger/v2.2.0/1988.json` с категорией `major` и двуязычным `summary`.\n\nКод интеграции не менялся.\n\nЧто я разобрал:\n- где ещё встречается «2024.6». Оставшиеся упоминания — в комментариях кода совместимости, в `docs/ARCHITECTURE.md`, `docs/feature-notes.md`, `docs/specs/485-…`, в тестах и в `legacy/`. Пользовательской документации среди них нет;\n- проверку записи о выпуске в `process-next/lib/release-data.mjs`;\n- `docs/release-ledger/cycle.json`;\n- полный блок «Installation and access» в `docs/USER-GUIDE.md`;\n- упавший на 2026.6.4 тест `test_modern_registry_surface_never_uses_deprecated_mapping_or_entry_set` вместе с `config_entry_ids` в `zigbee_lqi_model.py`.\n\n## Разбор решения\n\n### Полнота замены минимума в пользовательских документах\n\nКритерий приёмки выполнен. Во всех пяти обязательных файлах теперь 2026.6. Поиск по «2024.6» в пользовательских документах (README*, USER-GUIDE*) ничего не находит. Оставшиеся упоминания — комментарии кода, документы для разработчиков и архивы в `legacy/`. Комментарии вроде «Optional on the declared HA floor (2024.6)» в `zigbee_topology.py:517` теперь неточны, но относятся к веткам совместимости. Их по решению задачи переносят в #1991, и правильно сделать это вместе с удалением самих веток.\n\nОснование: `hacs.json:4`, `README.md:190`, `README.ru.md:191`, `docs/USER-GUIDE.md:113`, `docs/USER-GUIDE.ru.md:113`; поиск «2024.6»: совпадения только в `custom_components/houseplan/{panel_registration,zigbee_lqi_model,zigbee_lqi_zha,zigbee_topology}.py`, `docs/ARCHITECTURE.md:616`, `docs/feature-notes.md:1358`, `docs/specs/485-…`, `scripts/*registry*`, `tests_backend/`, `legacy/`.\n\n### Раздел про устаревший YAML-режим\n\nРешение удачное. Пометка «2026.2+» потеряла смысл, раз поддерживаемый диапазон целиком выше. Вместо отдельного раздела осталась одна фраза: `mode: yaml` для House Plan не нужен. Это закрывает вопрос пользователя с полностью YAML-панелью и не уводит его в устаревший режим. Предупреждение про путь на диске `/custom_components/...` сохранено в обоих языках. Удалённые заголовки не используются ни якорями, ни текущими проверками документации. Их перечисляет только `legacy/process-v1/scripts/check-docs.mjs`, а он остался от прежнего процесса.\n\nОснование: `docs/USER-GUIDE.md:136-152`, `docs/USER-GUIDE.ru.md:136-152`; поиск «legacy-home-assistant», «yaml-resources», «Storage mode (Home Assistant default)»: совпадения есть только в `legacy/process-v1/scripts/check-docs.mjs`.\n\n### Поведение HACS на старом Home Assistant и формулировка для пользователя\n\nФраза «HACS does not install a House Plan update and asks for a newer Home Assistant. The version already installed keeps working» совпадает с тем, что автор пересказывает из исходников HACS (`repositories/base.py`, «This version requires Home Assistant … or newer»). Абзац про Marketplace не нужен: тот появился в 2026.11, это выше нового минимума. Changelog и `summary` записи о выпуске говорят то же самое на обоих языках, поэтому анонс получит согласованную формулировку.\n\nОснование: `docs/USER-GUIDE.md:118`, `docs/USER-GUIDE.ru.md:118`, `docs/CHANGELOG.md:11`, `docs/CHANGELOG.ru.md:17`, `docs/release-ledger/v2.2.0/1988.json:7-10`. Исходники HACS вне репозитория, я их не читал.\n\n### Запись о выпуске\n\nЗапись корректна. `baseStable` совпадает с `cycle.json` (`v2.2.0`). Категория `major` есть в допустимом наборе и попадает в milestone выпуска. Это правильно: изменение заметно пользователю, хотя код не менялся. `hacs.json` входит в `SHIPPED`, так что задача считается изменением поставляемого продукта, и запись о выпуске для неё нужна. Целевой выпуск — v2.2.1 по `cycle.json`. Подъём минимума в патч-выпуске спорен с точки зрения semver, но по ТЗ выпуск выбирает владелец, и `to_release` получен.\n\nОснование: `process-next/lib/release-data.mjs:5,9,68,82`; `docs/release-ledger/cycle.json:3-7`; `docs/release-ledger/v2.2.0/1988.json`.\n\n### Падение теста на Home Assistant 2026.6.4\n\nВывод автора подтверждается чтением кода: падение говорит о фикстуре, а не о дефекте продукта. Тест оборачивает настоящий `DeviceEntry` и запрещает обращение к `config_entries`. На 2026.6 у настоящего `DeviceEntry` нет `config_entry_id`, поэтому `config_entry_ids` получает значение по умолчанию `...` и сознательно переходит на `device.config_entries`. На этом обёртка и падает. Это тот самый запасной путь, ради которого #1991 держит ветки. Тест проверяет только поведение новых версий, и на прогоне с минимальной версией он будет падать всегда. Это стоит учесть в #1991, если там появится такой прогон или будут снимать ветки. Сейчас ничего не блокирует.\n\nОснование: `tests_backend/test_ha_zigbee_lqi_performance.py:132-177` (обёртка `Entry.__getattr__`, строка 146); `custom_components/houseplan/zigbee_lqi_model.py:105-112`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСам я ничего не запускал. Квитанция S6 по `7c5b16e…` (run 51563070626) — это выбранные адресные проверки со статусом passed. Их состав я не открывал.\n\nПолный серверный набор на Home Assistant 2026.6.4 известен мне только из контекста автора: 4289 прошло, 1 пропущен, 6 упало. Квитанции на этот прогон нет. Объяснение шестого падения я сверил с кодом. Пять падений из-за отсутствия `ruff` не проверял.\n\nE2E на 2026.6 не запускались, автор это прямо указывает. Критерий «бэкенд-тесты и E2E зелёные» относится к обычным прогонам на штатном стенде, а это изменение их не затрагивает.\n\nВнешние утверждения я не проверял, исходники Home Assistant и HACS вне репозитория. Это касается двух вещей:\n- поведения HACS (отказ в установке, источник `homeassistant` в `hacs.json`);\n- предупреждения об устаревании `lovelace.mode: yaml` на 2026.6.\n\nСуществование и содержание #1991 видно только из контекста автора.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 3b55c3c02f7c31138255b3e48de03531734a7f42 → 7c5b16e3f9bc247806b668e35a5df3c22a50eda9\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1988, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n### Цель и результат\nЗаявленный минимум — Home Assistant 2026.6: `hacs.json`, оба README, оба руководства.\n\n### Решения\n- **Раздел про 2024.6–2026.1 убран.** На 2026.6 `lovelace.mode: yaml` ещё принимается, но Home Assistant показывает предупреждение об устаревании. Ресурсы в YAML подключает `resource_mode: yaml`, этот раздел остался.\n- **Поведение на старых версиях.** По исходникам HACS (`repositories/base.py`) версия ниже минимума не даёт установить обновление: «This version requires Home Assistant … or newer». Установленная версия остаётся. Об этом сказано в требованиях руководства. Marketplace появился в 2026.11, его установки ниже минимума не бывают.\n- **Ветки совместимости в коде** не снимались, заведена #1991. Запасной вариант `config_entries` для устройств на 2026.6 ещё нужен.\n- **Выпуск.** Задача получила `to_release` от владельца, поэтому идёт в ближайший выпуск. В записи о выпуске есть `summary` на двух языках с новым минимумом: оттуда его берёт план анонса.\n\n### Проверки и ограничения\n- Полный серверный набор на Home Assistant 2026.6.4: 4289 прошло, 1 пропущен, 6 упало. Пять — тесты обвязки, которым нужен `ruff`, в этой среде его не ставили. Шестой, `test_modern_registry_surface_never_uses_deprecated_mapping_or_entry_set`, подставляет устройство с полем `config_entry_id`, которого в 2026.6 ещё нет; продукт там берёт запасной вариант.\n- E2E на 2026.6 не запускались. Новой обязательной проверки на минимальной версии нет: она вне задачи.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n```\n\n</details>\n",
-        "createdAt": "2026-12-24T10:18:10.789Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1988,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1988",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "### Цель и результат\nЗаявленный минимум — Home Assistant 2026.6: `hacs.json`, оба README, оба руководства.\n\n### Решения\n- **Раздел про 2024.6–2026.1 убран.** На 2026.6 `lovelace.mode: yaml` ещё принимается, но Home Assistant показывает предупреждение об устаревании. Ресурсы в YAML подключает `resource_mode: yaml`, этот раздел остался.\n- **Поведение на старых версиях.** По исходникам HACS (`repositories/base.py`) версия ниже минимума не даёт установить обновление: «This version requires Home Assistant … or newer». Установленная версия остаётся. Об этом сказано в требованиях руководства. Marketplace появился в 2026.11, его установки ниже минимума не бывают.\n- **Ветки совместимости в коде** не снимались, заведена #1991. Запасной вариант `config_entries` для устройств на 2026.6 ещё нужен.\n- **Выпуск.** Задача получила `to_release` от владельца, поэтому идёт в ближайший выпуск. В записи о выпуске есть `summary` на двух языках с новым минимумом: оттуда его берёт план анонса.\n\n### Проверки и ограничения\n- Полный серверный набор на Home Assistant 2026.6.4: 4289 прошло, 1 пропущен, 6 упало. Пять — тесты обвязки, которым нужен `ruff`, в этой среде его не ставили. Шестой, `test_modern_registry_surface_never_uses_deprecated_mapping_or_entry_set`, подставляет устройство с полем `config_entry_id`, которого в 2026.6 ещё нет; продукт там берёт запасной вариант.\n- E2E на 2026.6 не запускались. Новой обязательной проверки на минимальной версии нет: она вне задачи.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_"
-        },
-        "artifactId": 17758502880,
-        "runId": 51563369165,
-        "runAttempt": 1,
-        "completedAt": "2026-12-24T10:14:26Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51563369165",
-        "runStatus": "in_progress",
-        "publicationPending": true,
-        "expectedBase": "3b55c3c02f7c31138255b3e48de03531734a7f42"
+      "devBuild": {
+        "status": "not-required"
       }
     },
     "1990": {
@@ -3550,72 +3433,8 @@
   "waiting": [
     1983
   ],
-  "active": {
-    "issue": 1988,
-    "worker": "github-coordinator",
-    "token": "1262:github:51562819386:1:tick:2:admit",
-    "fence": 1262,
-    "materialSha": "7c5b16e3f9bc247806b668e35a5df3c22a50eda9",
-    "expectedBase": "3b55c3c02f7c31138255b3e48de03531734a7f42",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798107099203,
-    "expiresAt": 1798111103709,
-    "patchId": "784cc92ecdb21c6d1d0966a32b4cbb2f94ab9f07",
-    "reviewRequest": "review:1988:1:784cc92ecdb21c6d1d0966a32b4cbb2f94ab9f07:3b55c3c02f7c31138255b3e48de03531734a7f42"
-  },
+  "active": null,
   "events": {
-    "github:51562819386:1:completions:message:369804076c5889a4c44b180f26d9d0045565cc21b289a91958ddaa35bf2c7229": {
-      "digest": "b19e0875e294c50bd36715393a55fdef7dba74a21494874199d330fea111e3be",
-      "issue": 1988
-    },
-    "finish:142e7813-f0ca-49bc-b8e5-8d0b8863aed4:finish:1:synchronized": {
-      "digest": "075e3c97a02ccbf6c8de1a0b2c599ae744372e02cd97d834ca63098e115b9e19",
-      "issue": 1988
-    },
-    "finish:3fbe2963-0555-4204-a712-a4b3e95037af": {
-      "digest": "584a4acc8459e2db7f7b143e868fe8af87e6f54d02d0893bbbd974648f1d0466",
-      "issue": 1988
-    },
-    "finish:9c5a3644-6662-403f-a0dc-cfebaa0a7e4f": {
-      "digest": "e489be8355ec370df8ba897e0d7d17fbbc200f047aab887801b21cb103624736",
-      "issue": 1988
-    },
-    "finish:142e7813-f0ca-49bc-b8e5-8d0b8863aed4:finish:2:s6-label": {
-      "digest": "9cc4262ba7424ba82502342342e2607c94c8c8c2e44491e4fd8e7b59b5a05c74",
-      "issue": 1988
-    },
-    "finish:142e7813-f0ca-49bc-b8e5-8d0b8863aed4:finish:3:review-requested": {
-      "digest": "e2c88aeab722a21db41610aa2148bc73ec6584528a8160b9dfef97a1b5bfebcd",
-      "issue": 1988
-    },
-    "github:51563273022:1:tick:0:review-retry": {
-      "digest": "fd7abe4eb46032e805f640a1513143fa423eb7afe30c94f4340d2021d0c144c7",
-      "issue": 1988
-    },
-    "github:51563273022:1:completions:message:01db2ccb3b1641154aa618014b55ab0b69fd4bf2a7d3aada1a1b3f5a9c02da13": {
-      "digest": "6d6bb8ab0f844aae759dda08867e0823f8a1e3f58d62b35f8d0b4d5294726a89",
-      "issue": 1988
-    },
-    "dev-build:51562819386:1:webhook": {
-      "digest": "e8cb581d75cd98ee20a6bc8e454517028651e5306ba345d1aef5466fd7eba706",
-      "issue": 1988
-    },
-    "dev-build:51562819386:1:webhook:1bf6644f-8fda-4a6d-b7a5-9e58aabc294e:delivered": {
-      "digest": "b156004d59c5c820a6a80230c346879dc36dd1addc803f72181366d291559a13",
-      "issue": 1988
-    },
-    "github:51563644105:1:completions:message:2db4067ee052fe4d0d837e59b1158082b8dd400cf2074245dd58e5360640a7ca": {
-      "digest": "743741324f5cd6480c020e0fd320ff5551332c255225229ca3e32878e97a8e79",
-      "issue": 1988
-    },
-    "finish:142e7813-f0ca-49bc-b8e5-8d0b8863aed4:finish:6:review-presentation": {
-      "digest": "552c5933f295857c95604d66397002b203f0c6b08523ec2b3ca4e876da35044b",
-      "issue": 1988
-    },
-    "finish:142e7813-f0ca-49bc-b8e5-8d0b8863aed4:finish:6:review-complete": {
-      "digest": "3c552639ec5473f63e89920097bf8f230726baa4edf2a44eee873f798df74f29",
-      "issue": 1988
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3645,20 +3464,6 @@
         "delivered": true
       }
     },
-    "finish:142e7813-f0ca-49bc-b8e5-8d0b8863aed4": {
-      "digest": "cec6275046dd5ee543bfed6e9371c15fd3975055c7c4fb87042373d9fc8a3f06",
-      "issue": 1988,
-      "message": {
-        "kind": "queued",
-        "issue": 1988,
-        "at": 1798106385131,
-        "entry": 1,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "e0472c66b71af0f16f0d97e46d8e570666520a2c",
-        "delivered": true
-      }
-    },
     "finish:bf6ac17e-fd3a-411c-9760-df343cbbf892": {
       "digest": "2fdbf42370613e3626efd688da0053539aba1b7cdb340918b2445be65be8e552",
       "issue": 1983,
@@ -3670,52 +3475,6 @@
         "track": "show",
         "layer": "infra",
         "materialSha": "e688611ddf8e9701b555df099c2e9a7166c9b603",
-        "delivered": true
-      }
-    },
-    "github:51562819386:1:tick:2:admit": {
-      "digest": "abedef9ea3888304bfdbed01413e7bf255416fc51551e8c2fbe2529088b9a619",
-      "issue": 1988,
-      "message": {
-        "kind": "admitted",
-        "issue": 1988,
-        "at": 1798107099203,
-        "entry": 1,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "e0472c66b71af0f16f0d97e46d8e570666520a2c",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:142e7813-f0ca-49bc-b8e5-8d0b8863aed4:finish:2:s6-complete": {
-      "digest": "afbb1c14045004e08da373ac3d8d91b4a46df9e6339f991ccc74f14dfe805e60",
-      "issue": 1988,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1988,
-        "at": 1798107215989,
-        "entry": 1,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "7c5b16e3f9bc247806b668e35a5df3c22a50eda9",
-        "phase": "review",
-        "evidence": {
-          "id": "20261224T101254958-f5efbc96",
-          "requestId": "s6:1988:770ffcf2647e55fed3f98a101021dcd2",
-          "runId": 51563070626,
-          "materialSha": "7c5b16e3f9bc247806b668e35a5df3c22a50eda9",
-          "status": "passed",
-          "finishedAt": "2026-12-24T10:12:56.912Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51563070626",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "### Цель и результат\nЗаявленный минимум — Home Assistant 2026.6: `hacs.json`, оба README, оба руководства.\n\n### Решения\n- **Раздел про 2024.6–2026.1 убран.** На 2026.6 `lovelace.mode: yaml` ещё принимается, но Home Assistant показывает предупреждение об устаревании. Ресурсы в YAML подключает `resource_mode: yaml`, этот раздел остался.\n- **Поведение на старых версиях.** По исходникам HACS (`repositories/base.py`) версия ниже минимума не даёт установить обновление: «This version requires Home Assistant … or newer». Установленная версия остаётся. Об этом сказано в требованиях руководства. Marketplace появился в 2026.11, его установки ниже минимума не бывают.\n- **Ветки совместимости в коде** не снимались, заведена #1991. Запасной вариант `config_entries` для устройств на 2026.6 ещё нужен.\n- **Выпуск.** Задача получила `to_release` от владельца, поэтому идёт в ближайший выпуск. В записи о выпуске есть `summary` на двух языках с новым минимумом: оттуда его берёт план анонса.\n\n### Проверки и ограничения\n- Полный серверный набор на Home Assistant 2026.6.4: 4289 прошло, 1 пропущен, 6 упало. Пять — тесты обвязки, которым нужен `ruff`, в этой среде его не ставили. Шестой, `test_modern_registry_surface_never_uses_deprecated_mapping_or_entry_set`, подставляет устройство с полем `config_entry_id`, которого в 2026.6 ещё нет; продукт там берёт запасной вариант.\n- E2E на 2026.6 не запускались. Новой обязательной проверки на минимальной версии нет: она вне задачи.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
