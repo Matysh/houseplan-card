@@ -3,5 +3,6 @@
   "issue": 1995,
   "baseStable": "v2.2.0",
   "category": "stable-fix",
+  "userAffected": true,
   "rationale": "v2.2.0 refuses to convert a plan whose floors have different grid sizes when a position of a deleted floor was left in it."
 }
