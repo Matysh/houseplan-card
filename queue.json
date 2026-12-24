@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53217,
+  "revision": 53218,
   "nextTicket": 1254,
   "nextFence": 1252,
   "tasks": {
@@ -2339,7 +2339,7 @@
       "ownerDecision": null,
       "ticket": 1251,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798093270263,
       "reviewEntry": 2,
       "patchId": "1d0d3f68eb6b1c3687bdc3bb6b22d403882355dc",
@@ -2363,6 +2363,16 @@
         "at": 1798092639462,
         "entry": 1,
         "eventId": "finish:b858e13f-5a4a-44f7-929b-73f1d6d642de:finish:3:return:return:1973"
+      },
+      "s6": {
+        "id": "20261224T062249502-0d02e854",
+        "requestId": "s6:1973:8b4aa30386221b37b17d9668de2e8971",
+        "runId": 51525802314,
+        "materialSha": "cfd6d3f62c129f9cf292598ca9717f266b307c01",
+        "status": "passed",
+        "finishedAt": "2026-12-24T06:29:09.314Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51525802314",
+        "execution": "github"
       }
     },
     "1974": {
@@ -3451,9 +3461,9 @@
     "fence": 1251,
     "materialSha": "cfd6d3f62c129f9cf292598ca9717f266b307c01",
     "expectedBase": "39e4700ad1c81b09962070cd7585f0e0162e368b",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798093276004,
-    "expiresAt": 1798094043195,
+    "expiresAt": 1798097382403,
     "patchId": "1d0d3f68eb6b1c3687bdc3bb6b22d403882355dc"
   },
   "events": {
@@ -3741,6 +3751,35 @@
         "track": "ask",
         "layer": "product",
         "materialSha": "71a70dd2c9353d3f8259d8f19822ed29b6d6cbe5"
+      }
+    },
+    "finish:439c1c00-f232-4bd4-8ec3-ef9ee0aa89d5:finish:3:s6-complete": {
+      "digest": "da42022a474d74d0f23a7b9b8980bdcf90cda67be49b9d69f257a77133e9983e",
+      "issue": 1973,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1973,
+        "at": 1798093782403,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "cfd6d3f62c129f9cf292598ca9717f266b307c01",
+        "phase": "review",
+        "evidence": {
+          "id": "20261224T062249502-0d02e854",
+          "requestId": "s6:1973:8b4aa30386221b37b17d9668de2e8971",
+          "runId": 51525802314,
+          "materialSha": "cfd6d3f62c129f9cf292598ca9717f266b307c01",
+          "status": "passed",
+          "finishedAt": "2026-12-24T06:29:09.314Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51525802314",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "### Цель и результат\n3D больше не отключается на медленном устройстве в момент, когда первый кадр почти готов, и появляется раньше. Замер в Home Assistant без видеокарты (E2E-квартира, открытие подряд три раза):\n\n| Среда | До | После |\n|---|---|---|\n| два ядра | 9,7 / 7,1 / 6,9 с | 6,4 / 5,5 / 5,0 с |\n| одно ядро | отказ на 32,4 с / 15,8 / 12,3 с | 12,7 / 10,7 / 9,5 с |\n\n### Решение и альтернативы\n- `Plan3dRestoreBudget.worked(ms)`: время синхронного рисования до первого полного кадра возвращается в срок ожидания. Предел возврата — 30 секунд (`FIRST_FRAME_WORK_MS`), само ожидание по-прежнему 12 секунд. Вызов стоит в той же задаче, что и рисование, поэтому просроченный таймер ещё не успел сработать.\n- `Plan3dViewport.warmedUp`: до первого полного кадра рисуется один неполный. Он собирает шейдеры и загружает геометрию. Остальные неполные пропускаются, как это уже делается при восстановлении.\n- Просто увеличить срок отвергнуто: при настоящем отсутствии кадра человек ждал бы дольше.\n\n### Риски и места для внимания\n- Полный кадр после пропущенных неполных приходит от того же события, которое завершает загрузку: `world.loading` становится ложным и вызывает `draw()`. Без него карточка и раньше не считалась готовой.\n- Бюджеты восстановления (4 секунды) возврата не получают: `workLimit` по умолчанию 0.\n- Потеря WebGL сбрасывает `warmedUp`.\n- Время построения сцены вне рисования в возврат не входит.\n\n### Проверки и ограничения\n- `test/plan-3d-recovery.test.mjs`: возврат, его предел, скрытая вкладка, обычное восстановление.\n- `demo/smoke_plan_3d_startup_failures.mjs`: сборка шейдеров 13 секунд, затем четыре неполных кадра. Без исправления тест падает с отказом «first-frame». Случай вечно неполного кадра остался и проходит.\n- Соседние smoke 3D (возврат на вкладку, повторное подключение панели, смена этажа, режимы) прошли локально. `smoke_plan_3d_card` локально не запускался: нужен закреплённый браузер.\n- 3D-проверки `houseplan-e2e` на Home Assistant прошли все: 31.\n- Первый прогон в GitHub остановился на `smoke_iso_wall_transparency`: после выхода из редактора общее ожидание 5 секунд короче подготовки 3D на загруженной машине. На одном ядре возврат в 3D не замедлился: 1,8–2,0 с против 2,1–2,4 с в `dev`. Проверка теперь ждёт 12 секунд, как и при первом открытии 3D в ней же (`setMode(…, { floorTimeoutMs })`).\n- Реальный слабый телефон или планшет не проверялся.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
