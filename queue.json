@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53120,
+  "revision": 53121,
   "nextTicket": 1246,
   "nextFence": 1246,
   "tasks": {
@@ -217,40 +217,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "f606fa675bd038528fab47fce7400941ab38a897"
-      }
-    },
-    "1903": {
-      "issue": 1903,
-      "branch": "codex/1903-device-drag-fixtures",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "210a44c881a973e83dd5c1df7bfccff4750e45b2",
-      "mergedSha": "ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4",
-      "mergedAt": 1797891855928,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1903:1:c9fa72ce8e351c278cf8061de0c46fbe1e5f3be8:210a44c881a973e83dd5c1df7bfccff4750e45b2",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "ab2bb0a1bf87d485f80ac53baf2e5b7b575ff3f4"
       }
     },
     "1904": {
@@ -2461,7 +2427,8 @@
       },
       "releaseTag": "v2.2.0",
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b"
       }
     }
   },
@@ -3440,6 +3407,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:51515285513:1:1972": {
+      "digest": "0123cd5c80ccd3b7a8ba508dec29490177bd13076b66b600a649f6ed39cffc76",
+      "issue": 1972,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1972,
+        "at": 1798089343787,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b"
       }
     }
   },
