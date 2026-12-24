@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53597,
-  "nextTicket": 1274,
+  "revision": 53598,
+  "nextTicket": 1275,
   "nextFence": 1274,
   "tasks": {
     "1210": {
@@ -2491,6 +2491,20 @@
         "status": "published",
         "sourceSha": "74caea0619c306b17252e6ddd28fb62f5cfb084a"
       }
+    },
+    "1995": {
+      "issue": 1995,
+      "track": "show",
+      "layer": "product",
+      "branch": "fix/1995-deleted-floor-positions",
+      "materialSha": "8d63919434ecab55c513f23e93cf0d2dd7d0f365",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1274,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798121691730,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -3451,7 +3465,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1995
+  ],
   "active": {
     "issue": 1991,
     "worker": "finish",
@@ -3613,6 +3629,19 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:5e6fc725-7c78-4f33-b7fc-91424b0eb345": {
+      "digest": "6d5fa1a69d6d350e873b77330af9049f497edc8d3d6a67d412cd16fd11b3c125",
+      "issue": 1995,
+      "message": {
+        "kind": "queued",
+        "issue": 1995,
+        "at": 1798121691730,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "8d63919434ecab55c513f23e93cf0d2dd7d0f365"
       }
     }
   },
