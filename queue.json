@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53294,
+  "revision": 53295,
   "nextTicket": 1257,
   "nextFence": 1257,
   "tasks": {
@@ -2201,7 +2201,7 @@
       "status": "S6-in-progress",
       "readyAt": 1798100978612,
       "reviewEntry": 2,
-      "patchId": "6c1fb53e3b6f48e510bc353469ca00115275ffff",
+      "patchId": "60aae0e7caf8b58a9d78e1a8a8a879101a1a23fd",
       "changedFiles": [
         "custom_components/houseplan/backup_transaction.py",
         "custom_components/houseplan/core/command_state.py",
@@ -3443,10 +3443,11 @@
     "token": "1256:finish:4db383dc-9a16-4d0a-b44b-56862c13b7e2:finish:1:admit",
     "fence": 1256,
     "materialSha": "6ac6dedf39e44007d165c2e9f266612a57501ce2",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "bfc9fa9abc1d982f258b2e3c42aae84043de824e",
+    "phase": "testing",
     "admittedAt": 1798100985678,
-    "expiresAt": 1798101285678
+    "expiresAt": 1798101292102,
+    "patchId": "60aae0e7caf8b58a9d78e1a8a8a879101a1a23fd"
   },
   "events": {
     "finish:142b466f-9f9f-4e7e-b5e4-5e801270d688:finish:2:synchronized": {
@@ -3491,6 +3492,10 @@
     },
     "github:51544756739:1:completions:metadata:3bd42ea9-f718-468e-99d3-0ae2a04aefc4:task-notice:1971::": {
       "digest": "1111f0e45210beec8acd8915d2726d6876ae7a699eb33afd332c83d679c6e5b1",
+      "issue": 1971
+    },
+    "finish:4db383dc-9a16-4d0a-b44b-56862c13b7e2:finish:2:synchronized": {
+      "digest": "f64acd3a5a73eb05c04c24e29a0a6cd46b4d9a3201ee84bce6f76f75c0b223ea",
       "issue": 1971
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
