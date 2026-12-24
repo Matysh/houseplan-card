@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53308,
+  "revision": 53309,
   "nextTicket": 1257,
   "nextFence": 1257,
   "tasks": {
@@ -217,40 +217,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "f606fa675bd038528fab47fce7400941ab38a897"
-      }
-    },
-    "1908": {
-      "issue": 1908,
-      "branch": "codex/1908-led-properties-layout-reference",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "38fa8013ae41b32296ec4149b7cea4aca4e54cea",
-      "mergedSha": "fb39b2580b56ba74d06bb316534017a6ff63d158",
-      "mergedAt": 1797896630968,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1908:1:afa8ef415021e32e027c6a976bda29c8aeef86e3:38fa8013ae41b32296ec4149b7cea4aca4e54cea",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "fb39b2580b56ba74d06bb316534017a6ff63d158"
       }
     },
     "1910": {
@@ -2222,7 +2188,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "6ac6dedf39e44007d165c2e9f266612a57501ce2"
       }
     },
     "1972": {
@@ -3446,6 +3413,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:51546585817:1:1971": {
+      "digest": "75e9efb45215992e9be077e68dad6bfddf56a1e34260ccc8a84c90c5b2151a5f",
+      "issue": 1971,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1971,
+        "at": 1798101502184,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "6ac6dedf39e44007d165c2e9f266612a57501ce2"
       }
     }
   },
