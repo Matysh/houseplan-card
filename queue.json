@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53199,
+  "revision": 53200,
   "nextTicket": 1251,
   "nextFence": 1251,
   "tasks": {
@@ -2352,7 +2352,17 @@
         "src/plan-3d-recovery-budget.ts",
         "src/plan-3d-viewport.ts",
         "test/plan-3d-recovery.test.mjs"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1798092639462,
+        "entry": 1,
+        "eventId": "finish:b858e13f-5a4a-44f7-929b-73f1d6d642de:finish:3:return:return:1973"
+      }
     },
     "1974": {
       "issue": 1974,
@@ -3400,18 +3410,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1973,
-    "worker": "finish",
-    "token": "1250:finish:b858e13f-5a4a-44f7-929b-73f1d6d642de:finish:1:admit",
-    "fence": 1250,
-    "materialSha": "63e61314471e1b70020cf3866feda49a5a151f40",
-    "expectedBase": "39e4700ad1c81b09962070cd7585f0e0162e368b",
-    "phase": "testing",
-    "admittedAt": 1798092178045,
-    "expiresAt": 1798092884246,
-    "patchId": "bb638cc37a790ea08c5ad7333cbb68b880239827"
-  },
+  "active": null,
   "events": {
     "github:51519528139:1:spec:1975:spec-request": {
       "digest": "514e9080eecb8d5d19a2decef1d32446c7045206de8b6bd3a68e7b5883c74739",
@@ -3493,6 +3492,10 @@
       "digest": "4466def9f115af18a0a41a5d4c3ac033b55c4f7db0432f097d25533422170f0c",
       "issue": 1973
     },
+    "finish:b858e13f-5a4a-44f7-929b-73f1d6d642de:finish:3:return": {
+      "digest": "38522900dd461d8ffcfa01ab16cde13e705ae66e01ee2803999094401cb048c8",
+      "issue": 1973
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3566,6 +3569,25 @@
         "materialSha": "1ac5bea6acc329a0fa21524fb389b16b22a2bebf",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:b858e13f-5a4a-44f7-929b-73f1d6d642de:finish:3:return:return:1973": {
+      "digest": "38522900dd461d8ffcfa01ab16cde13e705ae66e01ee2803999094401cb048c8",
+      "issue": 1973,
+      "message": {
+        "kind": "return",
+        "issue": 1973,
+        "at": 1798092639462,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1798092639462,
+          "entry": 1,
+          "eventId": "finish:b858e13f-5a4a-44f7-929b-73f1d6d642de:finish:3:return:return:1973"
+        }
       }
     }
   },
