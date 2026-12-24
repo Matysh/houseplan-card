@@ -45,6 +45,13 @@ def _backdrop(space: dict, factor: float) -> None:
 
 
 def _positions(config: dict, layout: dict, scales: dict[str, float]) -> None:
+    """Scale every position with its floor.
+
+    A position left behind by a deleted floor has no scale and no place to be
+    shown (#1995). Without a marker or a room on a remaining floor it is not
+    carried over; the verified source keeps it. `src/view-source-coordinates.ts`
+    follows the same rule.
+    """
     owners: dict[str, set[str]] = {}
     for space in config["spaces"]:
         for room in space.get("rooms", []):
@@ -53,20 +60,22 @@ def _positions(config: dict, layout: dict, scales: dict[str, float]) -> None:
         if marker.get("space") in scales:
             owners.setdefault(marker["id"], set()).add(marker["space"])
         scale_marker_extras(marker, scales, 1)
-    for key, position in layout.items():
+    for key, position in list(layout.items()):
         owner = position.get("s")
+        if any(type(position[axis]) not in (int, float) or not isfinite(position[axis]) for axis in ("x", "y")):
+            raise ValueError("invalid device position")
         if owner in scales:
             factor = scales[owner]
         else:
+            if owner and key not in owners:
+                del layout[key]
+                continue
             factors = {scales[s] for s in owners.get(key, set())} or set(scales.values())
             if len(factors) != 1:
                 raise ValueError("ambiguous position without a source space")
             factor = factors.pop()
         for axis in ("x", "y"):
-            value = position[axis]
-            if type(value) not in (int, float) or not isfinite(value):
-                raise ValueError("invalid device position")
-            position[axis] = value * factor
+            position[axis] *= factor
         basis = position.get("contact_basis")
         if valid_contact_basis(basis):
             for axis in ("x", "y"):

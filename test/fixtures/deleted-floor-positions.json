@@ -1,0 +1,92 @@
+{
+  "note": "Read by tests_backend/test_coordinate_scale_migration.py and test/deleted-floor-positions.test.mjs: both converters must keep, scale and drop the same positions (#1995). `factor` is the expected multiplier; null means the position is not carried over. `grids` is the size of a cell of every floor in centimetres; it is not a stored plan.",
+  "grids": {
+    "five": 5,
+    "one": 1
+  },
+  "markers": [
+    {
+      "id": "lamp_five",
+      "binding": "virtual",
+      "space": "five"
+    },
+    {
+      "id": "lamp_one",
+      "binding": "virtual",
+      "space": "one"
+    },
+    {
+      "id": "lamp_gone",
+      "binding": "virtual",
+      "space": "gone"
+    },
+    {
+      "id": "lamp_auto",
+      "binding": "virtual"
+    }
+  ],
+  "position": {
+    "x": 0.25,
+    "y": 0.5
+  },
+  "cases": [
+    {
+      "what": "a position on its own floor",
+      "key": "lamp_five",
+      "s": "five",
+      "factor": 5
+    },
+    {
+      "what": "a position of an unlisted device on an existing floor",
+      "key": "device",
+      "s": "five",
+      "factor": 5
+    },
+    {
+      "what": "a deleted floor, no marker",
+      "key": "grp_old",
+      "s": "gone",
+      "factor": null
+    },
+    {
+      "what": "a deleted floor, the label of a deleted room",
+      "key": "rl_old",
+      "s": "gone",
+      "factor": null
+    },
+    {
+      "what": "a deleted floor, the marker is on it too",
+      "key": "lamp_gone",
+      "s": "gone",
+      "factor": null
+    },
+    {
+      "what": "a deleted floor, the marker names no floor",
+      "key": "lamp_auto",
+      "s": "gone",
+      "factor": null
+    },
+    {
+      "what": "a deleted floor, the marker moved to a 5 cm floor",
+      "key": "lamp_five",
+      "s": "gone",
+      "factor": 5
+    },
+    {
+      "what": "a deleted floor, the marker moved to a 1 cm floor",
+      "key": "lamp_one",
+      "s": "gone",
+      "factor": 1
+    },
+    {
+      "what": "no floor named, the marker gives it",
+      "key": "lamp_five",
+      "factor": 5
+    }
+  ],
+  "refused": {
+    "what": "no floor named and no marker: the scale is unknown",
+    "key": "device",
+    "error": "ambiguous"
+  }
+}

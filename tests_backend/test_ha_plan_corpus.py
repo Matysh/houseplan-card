@@ -136,7 +136,7 @@ async def test_1993_original_of_a_real_home_is_downloaded_unchanged_and_restores
     entry = await start(hass)
     upgraded = await stored(entry)
     call, http = await client_for(hass, hass_ws_client, hass_client)
-    original = (await call("export/create", kind="full", migration_source=True, migration_source_kind="scale"))["document"]
+    original = await exported_original(call)
     config, layout = corpus.pair(name)
     assert original["payload"] == {"config": config, "layout": layout} and original["model_version"] == 11
     assert await stored(entry) == upgraded
@@ -144,3 +144,32 @@ async def test_1993_original_of_a_real_home_is_downloaded_unchanged_and_restores
     await apply(call, await upload(http, json.dumps(original).encode()))
     restored, places = await stored(entry)
     assert_same_home(name, restored["config"], places["layout"])
+
+
+async def exported_original(call) -> dict:
+    return (await call("export/create", kind="full", migration_source=True, migration_source_kind="scale"))["document"]
+
+
+@pytest.mark.parametrize("path", ["start", "import"])
+async def test_1995_positions_of_a_deleted_floor_do_not_stop_a_real_home(
+        hass, hass_storage, hass_ws_client, hass_client, path):
+    """The owner's v1.79.0 home had three of them; its later exports had none."""
+    name, forgotten = "v1.86.1", {"grp_forgotten": {"s": "f2", "x": 0.4, "y": 0.6},
+                                  "rl_forgotten": {"s": "smrnf8s7x", "x": 0.1, "y": 0.2, "k": 1.4}}
+    source, places = corpus.pair(name)
+    assert len({space["cell_cm"] for space in source["spaces"]}) > 1, "floors of different grids"
+    if path == "start":
+        seed(hass_storage, name)
+        hass_storage[STORE_KEYS[1]]["data"]["layout"].update(deepcopy(forgotten))
+    entry = await start(hass)
+    call, http = await client_for(hass, hass_ws_client, hass_client)
+    if path == "import":
+        document = corpus.document(name)
+        document["payload"]["layout"].update(deepcopy(forgotten))
+        await apply(call, await upload(http, json.dumps(document).encode()))
+    assert ir.async_get(hass).async_get_issue(DOMAIN, PLAN_UPGRADE_ISSUE) is None
+    config, layout = await stored(entry)
+    assert_same_home(name, config["config"], layout["layout"])
+    assert layout["layout"].keys() == places.keys()
+    if path == "start":
+        assert (await exported_original(call))["payload"]["layout"] == {**places, **forgotten}

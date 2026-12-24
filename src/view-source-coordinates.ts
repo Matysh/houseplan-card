@@ -173,7 +173,10 @@ export interface ViewPlanPair<C, L> {
 }
 
 /** A floor of unknown version cannot enter a current scene. Discard its
- * positions as well, and do not infer a scale for an ambiguous owner. */
+ * positions as well, and do not infer a scale for an ambiguous owner. A
+ * position of a deleted floor (#1995) follows the server's rule in
+ * `core/historical/scale_migration.py`: the marker or room on a remaining
+ * floor gives the scale, and without one the position is not carried over. */
 export function projectViewPlanPair<C extends ServerConfig | null, L extends Layout>(
   config: C, layout: L,
 ): ViewPlanPair<C, L> {
@@ -186,6 +189,7 @@ function projectViewCoordinates<C extends ServerConfig | null, L extends Layout>
   if (!config || !Array.isArray(config.spaces)) return { config, layout };
   if (config.spaces.every(space => sourceFactor(space) === 1 && space.coordinate_version === 1))
     return { config, layout };
+  const present = new Set(config.spaces.map(space => space?.id));
   const factors = new Map<string, number>();
   const owners = new Map<string, Set<string>>();
   const owned = (key: string, id: string) => {
@@ -203,12 +207,13 @@ function projectViewCoordinates<C extends ServerConfig | null, L extends Layout>
     } catch { return []; }
   });
   const markers = (config.markers || []).map(marker => {
-    if (typeof marker.space === 'string') owned(marker.id, marker.space);
+    if (typeof marker.space === 'string' && present.has(marker.space)) owned(marker.id, marker.space);
     return markerProjection(marker, factors);
   });
   const projectedLayout = Object.fromEntries(Object.entries(layout).flatMap(([key, position]) => {
     if (!position || typeof position !== 'object') return [];
-    const candidates = position.s ? [position.s] : [...(owners.get(key) || factors.keys())];
+    const candidates = present.has(position.s) ? [position.s]
+      : [...(owners.get(key) || (position.s ? [] : factors.keys()))];
     const scales = new Set(candidates.map(id => factors.get(id)));
     const factor = scales.size === 1 ? [...scales][0] : undefined;
     if (factor === undefined) return [];

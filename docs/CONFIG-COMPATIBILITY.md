@@ -457,7 +457,10 @@ before converter coverage. One expression can match several rules. These
 counts measure recognized syntax and tracked data flow.
 
 The conversion is prepared and checked off-store. An ambiguous position or
-an unrepresentable result leaves the source in place. A separate verified
+an unrepresentable result leaves the source in place. A position whose floor was
+deleted takes the scale of its marker or room on a remaining floor. Without one
+it has no scale and nowhere to appear, so the new pair does not carry it over
+(#1995); the before-image keeps it. View applies the same rule. A separate verified
 before-image is required even if a scalar or graph backup already exists.
 A failed pair write rolls back; a pending intent is recovered before use.
 To retrieve the logical **pre-coordinate** pair as an administrator:

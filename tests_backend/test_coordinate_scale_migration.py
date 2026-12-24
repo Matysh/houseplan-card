@@ -1,5 +1,7 @@
 """Paired coordinate version, backdrop origins and stale clients (#1842)."""
+import json
 from copy import deepcopy
+from pathlib import Path
 
 import pytest
 import voluptuous as vol
@@ -78,3 +80,40 @@ def test_bad_version_or_factor_refuses_entire_candidate(options):
     with pytest.raises(ValueError):
         normalize_pair(cfg, {})
     assert cfg["spaces"][0] == floor()
+
+
+DELETED_FLOOR = json.loads((Path(__file__).resolve().parents[1] / "test/fixtures/deleted-floor-positions.json")
+                           .read_text(encoding="utf-8"))
+
+
+def deleted_floor_pair(case, grids=None, **position):
+    floors = [floor(id=name, cell_cm=cell) for name, cell in (grids or DELETED_FLOOR["grids"]).items()]
+    config = {"model_version": 11, "spaces": floors,
+              "markers": deepcopy(DELETED_FLOOR["markers"])}
+    place = {**DELETED_FLOOR["position"], **({"s": case["s"]} if "s" in case else {}), **position}
+    return config, {case["key"]: place}
+
+
+@pytest.mark.parametrize("case", DELETED_FLOOR["cases"], ids=lambda case: case["what"])
+def test_1995_position_of_a_deleted_floor_never_refuses_the_plan(case):
+    config, layout = deleted_floor_pair(case)
+    source = deepcopy((config, layout))
+    _converted, positions = normalize_pair(config, layout)
+    place, factor = layout[case["key"]], case["factor"]
+    assert positions == ({} if factor is None else
+                         {case["key"]: {**place, "x": place["x"] * factor, "y": place["y"] * factor}})
+    assert (config, layout) == source
+
+
+def test_1995_floors_of_one_scale_follow_the_same_rule():
+    grids = dict.fromkeys(DELETED_FLOOR["grids"], 5)
+    assert normalize_pair(*deleted_floor_pair({"key": "grp_old", "s": "gone"}, grids))[1] == {}
+    assert normalize_pair(*deleted_floor_pair({"key": "device"}, grids))[1]["device"]["y"] == 2.5
+
+
+def test_1995_unknown_scale_and_damaged_coordinates_are_still_refused():
+    with pytest.raises(ValueError, match=DELETED_FLOOR["refused"]["error"]):
+        normalize_pair(*deleted_floor_pair(DELETED_FLOOR["refused"]))
+    for value in (float("nan"), float("inf"), "1", True):
+        with pytest.raises(ValueError):
+            normalize_pair(*deleted_floor_pair({"key": "grp_old", "s": "gone"}, x=value))

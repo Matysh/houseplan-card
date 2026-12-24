@@ -181,8 +181,10 @@ run is safe. Run it through the CPU executor.
 
 `config` must contain its `model_version`. A portable document states it in the
 envelope; put it back before the call. Pass the whole layout of the project:
-positions are scaled with the floor they belong to, and a position whose floor
-cannot be determined is refused when floors have different scales.
+positions are scaled with the floor they belong to. A position that names no
+floor is refused when it cannot be determined and floors have different scales.
+A position of a deleted floor with no marker or room on a remaining floor is
+left out of the new pair (#1995): keep the source pair as the before-image.
 
 Every refusal is a `ValueError` and leaves the source usable:
 
