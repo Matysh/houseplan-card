@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53601,
+  "revision": 53602,
   "nextTicket": 1275,
   "nextFence": 1274,
   "tasks": {
@@ -2363,167 +2363,25 @@
     },
     "1991": {
       "issue": 1991,
+      "branch": "claude/1991",
       "track": "show",
       "layer": "product",
-      "branch": "claude/1991",
-      "materialSha": "715aefd4340bc118c9666f841f9298b81bb65092",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1273,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798120986114,
-      "reviewEntry": 1,
-      "patchId": "7896255e65f9ca78fc70e81fd27db31bd08c187b",
-      "changedFiles": [
-        "custom_components/houseplan/frontend_assets.py",
-        "custom_components/houseplan/http_api.py",
-        "custom_components/houseplan/panel_registration.py",
-        "custom_components/houseplan/websocket_api.py",
-        "custom_components/houseplan/zigbee_lqi_model.py",
-        "custom_components/houseplan/zigbee_lqi_zha.py",
-        "custom_components/houseplan/zigbee_topology.py",
-        "docs/ARCHITECTURE.md",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/feature-notes.md",
-        "docs/release-ledger/v2.2.0/1991.json",
-        "scripts/config-compatibility-inventory.json",
-        "scripts/mutation-registry.mjs",
-        "src/panel-header-menu.ts",
-        "test/mutation-gate.test.mjs",
-        "tests_backend/test_ha_zigbee_lqi.py",
-        "tests_backend/test_ha_zigbee_lqi_performance.py",
-        "tests_backend/test_ha_zigbee_topology.py"
-      ],
-      "s6": {
-        "id": "20261224T140602303-84a09a3c",
-        "requestId": "s6:1991:183a55133af242eec9219ed804f8d6d3",
-        "runId": 51600538599,
-        "materialSha": "715aefd4340bc118c9666f841f9298b81bb65092",
-        "status": "passed",
-        "finishedAt": "2026-12-24T14:10:27.110Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51600538599",
-        "execution": "github"
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "c91576a7b4860125295379f69c9945001450c17b",
+      "mergedSha": "715aefd4340bc118c9666f841f9298b81bb65092",
+      "mergedAt": 1798121804646,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1991:1:7896255e65f9ca78fc70e81fd27db31bd08c187b:c91576a7b4860125295379f69c9945001450c17b",
-      "reviewMaterial": {
-        "materialSha": "715aefd4340bc118c9666f841f9298b81bb65092",
-        "expectedBase": "c91576a7b4860125295379f69c9945001450c17b",
-        "patchId": "7896255e65f9ca78fc70e81fd27db31bd08c187b"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1991:1:7896255e65f9ca78fc70e81fd27db31bd08c187b:c91576a7b4860125295379f69c9945001450c17b",
-        "eventId": "github:51601761855:1:tick:0:review-retry",
-        "at": 1798121470958,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1991,
-        "requestId": "review:1991:1:7896255e65f9ca78fc70e81fd27db31bd08c187b:c91576a7b4860125295379f69c9945001450c17b",
-        "kind": "code",
-        "base": "c91576a7b4860125295379f69c9945001450c17b",
-        "materialSha": "715aefd4340bc118c9666f841f9298b81bb65092",
-        "patchId": "7896255e65f9ca78fc70e81fd27db31bd08c187b",
-        "workflowRunId": 51601835742,
-        "workflowRunAttempt": 1,
-        "materialDigest": "af50ad1779083ae05d4e83181f890fb3c29deca9850a72730828f20ed9a7fbf4",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Работу можно принять. Ветки совместимости для Home Assistant 2024.6 сняты без изменения поведения на 2026.6 и 2026.8. В ZHA остался один путь через `gateway_proxy`. В MQTT `async_on_subscribe_done` теперь вызывается напрямую. `async_sign_path` вызывается в одном современном порядке аргументов, `KEY_HASS` импортируется без запасного варианта. В комментарии к удалению панели больше нет устаревшего обоснования. Реестр мутантов и реестр совместимости согласованы с кодом: ни один оставшийся мутант не ищет удалённые строки. Решения «оставить» обоснованы: `device.config_entries`, реестр в виде словаря или коллекции, `probatio`. Блокеров нет. Есть два мелких текстовых пожелания: устаревший комментарий «old HA» в `ha_integration.py` и фраза «the current minimum» про 2024.6 в спецификации #485.",
-          "understanding": "Проблема. После #1988 минимальная версия поднята до HA 2026.6, а в коде остались ветки для 2024.6. Они работе не мешают, но усложняют код, тесты, реестр мутантов и документы, и по ним кажется, что 2024.6 ещё поддерживается.\n\nДо изменения:\n- `_read_zha` искал шлюз в двух местах (`data.gateway` и `data.gateway_proxy.gateway`), а запись интеграции — в четырёх.\n- `_subscribe` брал `mqtt.async_on_subscribe_done` через `getattr` и без этой функции не ждал обработки подписки.\n- `ws_content_sign` при `TypeError` повторял вызов `async_sign_path` в старом порядке аргументов.\n- В `http_api.py` и `frontend_assets.py` при ошибке импорта `KEY_HASS` подставлялась строка `\"hass\"`.\n- Комментарий в `panel_registration.py` запрещал передавать `warn_if_unknown`, и на его текст опирался мутант.\n\nПосле изменения:\n- `_read_zha` читает только `hass.data[\"zha\"].gateway_proxy`, а из него `gateway` и `config_entry.entry_id`.\n- `async_on_subscribe_done` вызывается всегда, пока задание активно.\n- Подпись пути — один вызов. Если он упадёт, срабатывает прежний внешний `except Exception`: путь пропускается и пишется предупреждение.\n- `KEY_HASS` импортируется напрямую.\n- Комментарий о двух аргументах и мутант `panel-cleanup-uses-new-remove-keyword` удалены.\n- Тест #800 «HA без readiness helper» удалён. Параметризованный тест ZHA для двух форм шлюза стал одним тестом с общим хелпером `zha_data`.\n- Реестр совместимости пересчитан, документы и строка CHANGELOG обновлены.\n\nЧто я разобрал по исходникам (head):\n- `zigbee_lqi_zha.py` целиком;\n- `_subscribe` и соседний `_operation` в `zigbee_topology.py`;\n- фикстуру `transport` в `test_ha_zigbee_topology.py`;\n- `ws_content_sign` и тест частичной подписи в `test_ha_websocket.py`;\n- мутанты `zigbee_topology.py` в `scripts/mutation-registry.mjs`;\n- оставленные ветки в `ha_integration.py` и `agent_floor.py`;\n- остальные упоминания 2024.6 и «older HA» в репозитории.",
-          "analysis": [
-            {
-              "topic": "ZHA: единственный путь через gateway_proxy",
-              "assessment": "Поведение на современных версиях не меняется. В прежней цепочке поиска записи интеграции для современной формы `gateway.config_entry` не существовал (у шлюза библиотеки zha нет такого атрибута), поэтому запись фактически находилась через `data.config_entry` или `proxy.config_entry`. Это одна и та же запись `HAZHAData`/`ZHAGatewayProxy`. Новый код берёт её из `proxy.config_entry` и сохраняет все защиты: отсутствующий прокси, `shutting_down`, не-Mapping, лимит `MAX_DEVICES` и нестроковый `entry_id` по-прежнему дают пустой результат, а внешний `try/except` в `read_zha` оставлен. Хелпер `zha_data` в тестах повторяет нужную часть `HAZHAData` в одном месте, а не в шести копиях — так сопровождать проще. Сценарий перезагрузки ZHA в `test_zha_loss_reload_and_membership_preserve_independent_z2m` по-прежнему проверяет смену идентичности шлюза: создаётся новый объект `gateway`.",
-              "evidence": "`custom_components/houseplan/zigbee_lqi_zha.py:20-34`; `tests_backend/test_ha_zigbee_lqi.py:45-48` (`zha_data`); `tests_backend/test_ha_zigbee_lqi_performance.py:233-255`."
-            },
-            {
-              "topic": "MQTT: прямой вызов async_on_subscribe_done",
-              "assessment": "Снятие корректно. Функция есть в обеих целевых версиях. Это фактически подтверждает и тестовый набор: фикстура подменяет атрибут через `monkeypatch.setattr` с `raising=True` по умолчанию, и на HA без `async_on_subscribe_done` все тесты топологии упали бы на настройке. Проверка `self._active(job)` сохранена, так что для отменённого задания ожидание не начинается. Очистка через `_add_cleanup` и общий дедлайн `TRANSPORT_TIMEOUT` не изменились. Ни один мутант в реестре не ищет удалённые строки `processed = getattr(...)` или `callable(processed)`.",
-              "evidence": "`custom_components/houseplan/zigbee_topology.py:512-530`; `tests_backend/test_ha_zigbee_topology.py:142-151`; поиск `processed` и `async_on_subscribe_done` в `scripts/mutation-registry.mjs` — нет совпадений."
-            },
-            {
-              "topic": "Подпись пути и KEY_HASS — снято сверх перечня задачи",
-              "assessment": "Расширение объёма оправдано: это те же ветки для старых версий, они честно указаны в контексте исполнителя. При современной сигнатуре повтор после `TypeError` был мёртвым кодом. Теперь `TypeError` попадёт во внешний `except Exception` и закончится тем же, что и любая ошибка подписи: путь не попадёт в ответ, будет записано предупреждение. Карточка это уже умеет. Импорты `Callable`/`cast` удалены, других их использований в файле нет. Тест `test_ha_websocket.py:4141-4176` вызывает настоящий `async_sign_path` установленной версии HA, то есть проверяет именно современную сигнатуру.",
-              "evidence": "`custom_components/houseplan/websocket_api.py:972-985`; `custom_components/houseplan/http_api.py:15`; `custom_components/houseplan/frontend_assets.py:8`; `tests_backend/test_ha_websocket.py:4155-4176`."
-            },
-            {
-              "topic": "Удаление панели и мутант",
-              "assessment": "Вызов остался прежним. Удаление мутанта `panel-cleanup-uses-new-remove-keyword` логично: на 2026.6 `warn_if_unknown=False` — допустимый аргумент, и запрещать его как дефект больше нет оснований. Идентификатор мутанта согласованно убран из `test/mutation-gate.test.mjs`. Упоминания остались только в `legacy/`, а это архив прежнего процесса. Заглушки `remove` в `test_ha_panel_registration.py` по-прежнему принимают два аргумента. Это не мешает, потому что вызов двухаргументный.",
-              "evidence": "`custom_components/houseplan/panel_registration.py:102-104`; `scripts/mutation-registry.mjs` (блок удалён около 6043); `test/mutation-gate.test.mjs:218-225`; поиск id — только `legacy/process-v1/...`."
-            },
-            {
-              "topic": "Оставленные ветки",
-              "assessment": "Обоснования убедительны. Запасной вариант `device.config_entries` и двойная форма реестра устройств сохранены по фактам 2026.6, исправлен docstring. Выбор `probatio` в `agent_floor.py` по наличию `llm.ToolResult` нужен, пока поддерживается 2026.6. Запасной вариант с `instance_id` в `ha_integration.py` действительно в первую очередь защищает от сбоя. Но его комментарий `# noqa: BLE001 - old HA/test harness fallback` по-прежнему ссылается на «old HA» (см. improvements).",
-              "evidence": "`custom_components/houseplan/zigbee_lqi_model.py:82-86`; `custom_components/houseplan/agent_floor.py:142-153`; `custom_components/houseplan/ha_integration.py:142-148`."
-            },
-            {
-              "topic": "Реестр совместимости",
-              "assessment": "Записи об удалённых строках (frontend_assets:11, panel_registration:103, websocket_api:985/986) удалены, номера строк в `websocket_api.py` сдвинуты на 1 из-за удалённого импорта, `matchesSha256` обновлён. Изменились и номера строк в `core/import_export.py` и `src/houseplan-editor-runtime.ts`, хотя этих файлов нет в diff. Значит, реестр на base уже отставал после чужих слияний, а здесь просто пересобран. Это безвредно, и S6 прошёл.",
-              "evidence": "`scripts/config-compatibility-inventory.json` (hunks 700-800, 2007-2257, 3010-3050, 5720-5830); квитанция S6 run 51600538599 — passed."
-            },
-            {
-              "topic": "Документы и упоминания 2024.6",
-              "assessment": "`docs/ARCHITECTURE.md` и `docs/feature-notes.md` больше не называют 2024.6 поддерживаемой версией, комментарий про `kioskMode` и `because` мутанта сформулированы без привязки к версии. Оставшиеся упоминания 2024.6 — это `legacy/`, ledger #1988 (исторический факт) и `docs/specs/485-radar-presence-stage1.md:239` с текстом «HA 2024.6.0 (the current minimum)». Спецификация — исторический документ задачи #485, но формулировка в настоящем времени устарела.",
-              "evidence": "Поиск `2024.6` по head; `docs/specs/485-radar-presence-stage1.md:239`."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "`custom_components/houseplan/ha_integration.py:147`: заменить комментарий `old HA/test harness fallback` на причину, которую назвал сам исполнитель: запасной вариант на случай сбоя хранилища `instance_id` или тестового окружения. Иначе в коде остаётся отсылка к старым версиям, которую следующий читатель может принять за ветку версии и снять. Это изменение одной строки.",
-            "`docs/specs/485-radar-presence-stage1.md:239`: исправить «HA 2024.6.0 (the current minimum) already contains `state_reported`» на формулировку без «current minimum», например «HA 2024.6.0 and later contain…». Тогда технические документы не будут называть 2024.6 текущим минимумом, а исторический смысл сохранится."
-          ],
-          "boundaries": "Ничего не запускал: ни тесты, ни сборку, ни мутационный гейт, ни пересчёт реестра. Изменённые модули, связанные тесты, фикстуры, мутанты реестра для `zigbee_topology.py` и `panel_registration.py` и остатки упоминаний 2024.6 и «older HA» я читал по исходникам head. Использованы результаты S6: квитанция run 51600538599 (passed) и сообщение исполнителя о полном серверном наборе на 2026.8.3 (4329 прошли, 1 пропущен) и шести известных падениях на 2026.6.4 (нет `ruff`, устройство новой формы). Эти падения я не перепроверял. Исходники Home Assistant 2026.6.4 и 2026.8.3 недоступны в инструментах. Наличие `ZHAGatewayProxy.config_entry`/`gateway`, `mqtt.async_on_subscribe_done` и `KEY_HASS` я принимаю по контексту исполнителя и по косвенному признаку: фикстура подменяет атрибут с `raising=True`, тест подписи вызывает настоящий `async_sign_path`. Работа с настоящими радиомодулями ZHA и брокером MQTT не проверялась ни исполнителем, ни мной.",
-          "outsideFindings": []
-        },
-        "usage": {
-          "input_tokens": 30,
-          "cache_creation_input_tokens": 74917,
-          "cache_read_input_tokens": 754861,
-          "output_tokens": 12345,
-          "output_tokens_details": {
-            "thinking_tokens": 4239
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 74917,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРаботу можно принять. Ветки совместимости для Home Assistant 2024.6 сняты без изменения поведения на 2026.6 и 2026.8. В ZHA остался один путь через `gateway_proxy`. В MQTT `async_on_subscribe_done` теперь вызывается напрямую. `async_sign_path` вызывается в одном современном порядке аргументов, `KEY_HASS` импортируется без запасного варианта. В комментарии к удалению панели больше нет устаревшего обоснования. Реестр мутантов и реестр совместимости согласованы с кодом: ни один оставшийся мутант не ищет удалённые строки. Решения «оставить» обоснованы: `device.config_entries`, реестр в виде словаря или коллекции, `probatio`. Блокеров нет. Есть два мелких текстовых пожелания: устаревший комментарий «old HA» в `ha_integration.py` и фраза «the current minimum» про 2024.6 в спецификации #485.\n\n## Понимание решения\n\nПроблема. После #1988 минимальная версия поднята до HA 2026.6, а в коде остались ветки для 2024.6. Они работе не мешают, но усложняют код, тесты, реестр мутантов и документы, и по ним кажется, что 2024.6 ещё поддерживается.\n\nДо изменения:\n- `_read_zha` искал шлюз в двух местах (`data.gateway` и `data.gateway_proxy.gateway`), а запись интеграции — в четырёх.\n- `_subscribe` брал `mqtt.async_on_subscribe_done` через `getattr` и без этой функции не ждал обработки подписки.\n- `ws_content_sign` при `TypeError` повторял вызов `async_sign_path` в старом порядке аргументов.\n- В `http_api.py` и `frontend_assets.py` при ошибке импорта `KEY_HASS` подставлялась строка `\"hass\"`.\n- Комментарий в `panel_registration.py` запрещал передавать `warn_if_unknown`, и на его текст опирался мутант.\n\nПосле изменения:\n- `_read_zha` читает только `hass.data[\"zha\"].gateway_proxy`, а из него `gateway` и `config_entry.entry_id`.\n- `async_on_subscribe_done` вызывается всегда, пока задание активно.\n- Подпись пути — один вызов. Если он упадёт, срабатывает прежний внешний `except Exception`: путь пропускается и пишется предупреждение.\n- `KEY_HASS` импортируется напрямую.\n- Комментарий о двух аргументах и мутант `panel-cleanup-uses-new-remove-keyword` удалены.\n- Тест #800 «HA без readiness helper» удалён. Параметризованный тест ZHA для двух форм шлюза стал одним тестом с общим хелпером `zha_data`.\n- Реестр совместимости пересчитан, документы и строка CHANGELOG обновлены.\n\nЧто я разобрал по исходникам (head):\n- `zigbee_lqi_zha.py` целиком;\n- `_subscribe` и соседний `_operation` в `zigbee_topology.py`;\n- фикстуру `transport` в `test_ha_zigbee_topology.py`;\n- `ws_content_sign` и тест частичной подписи в `test_ha_websocket.py`;\n- мутанты `zigbee_topology.py` в `scripts/mutation-registry.mjs`;\n- оставленные ветки в `ha_integration.py` и `agent_floor.py`;\n- остальные упоминания 2024.6 и «older HA» в репозитории.\n\n## Разбор решения\n\n### ZHA: единственный путь через gateway_proxy\n\nПоведение на современных версиях не меняется. В прежней цепочке поиска записи интеграции для современной формы `gateway.config_entry` не существовал (у шлюза библиотеки zha нет такого атрибута), поэтому запись фактически находилась через `data.config_entry` или `proxy.config_entry`. Это одна и та же запись `HAZHAData`/`ZHAGatewayProxy`. Новый код берёт её из `proxy.config_entry` и сохраняет все защиты: отсутствующий прокси, `shutting_down`, не-Mapping, лимит `MAX_DEVICES` и нестроковый `entry_id` по-прежнему дают пустой результат, а внешний `try/except` в `read_zha` оставлен. Хелпер `zha_data` в тестах повторяет нужную часть `HAZHAData` в одном месте, а не в шести копиях — так сопровождать проще. Сценарий перезагрузки ZHA в `test_zha_loss_reload_and_membership_preserve_independent_z2m` по-прежнему проверяет смену идентичности шлюза: создаётся новый объект `gateway`.\n\nОснование: `custom_components/houseplan/zigbee_lqi_zha.py:20-34`; `tests_backend/test_ha_zigbee_lqi.py:45-48` (`zha_data`); `tests_backend/test_ha_zigbee_lqi_performance.py:233-255`.\n\n### MQTT: прямой вызов async_on_subscribe_done\n\nСнятие корректно. Функция есть в обеих целевых версиях. Это фактически подтверждает и тестовый набор: фикстура подменяет атрибут через `monkeypatch.setattr` с `raising=True` по умолчанию, и на HA без `async_on_subscribe_done` все тесты топологии упали бы на настройке. Проверка `self._active(job)` сохранена, так что для отменённого задания ожидание не начинается. Очистка через `_add_cleanup` и общий дедлайн `TRANSPORT_TIMEOUT` не изменились. Ни один мутант в реестре не ищет удалённые строки `processed = getattr(...)` или `callable(processed)`.\n\nОснование: `custom_components/houseplan/zigbee_topology.py:512-530`; `tests_backend/test_ha_zigbee_topology.py:142-151`; поиск `processed` и `async_on_subscribe_done` в `scripts/mutation-registry.mjs` — нет совпадений.\n\n### Подпись пути и KEY_HASS — снято сверх перечня задачи\n\nРасширение объёма оправдано: это те же ветки для старых версий, они честно указаны в контексте исполнителя. При современной сигнатуре повтор после `TypeError` был мёртвым кодом. Теперь `TypeError` попадёт во внешний `except Exception` и закончится тем же, что и любая ошибка подписи: путь не попадёт в ответ, будет записано предупреждение. Карточка это уже умеет. Импорты `Callable`/`cast` удалены, других их использований в файле нет. Тест `test_ha_websocket.py:4141-4176` вызывает настоящий `async_sign_path` установленной версии HA, то есть проверяет именно современную сигнатуру.\n\nОснование: `custom_components/houseplan/websocket_api.py:972-985`; `custom_components/houseplan/http_api.py:15`; `custom_components/houseplan/frontend_assets.py:8`; `tests_backend/test_ha_websocket.py:4155-4176`.\n\n### Удаление панели и мутант\n\nВызов остался прежним. Удаление мутанта `panel-cleanup-uses-new-remove-keyword` логично: на 2026.6 `warn_if_unknown=False` — допустимый аргумент, и запрещать его как дефект больше нет оснований. Идентификатор мутанта согласованно убран из `test/mutation-gate.test.mjs`. Упоминания остались только в `legacy/`, а это архив прежнего процесса. Заглушки `remove` в `test_ha_panel_registration.py` по-прежнему принимают два аргумента. Это не мешает, потому что вызов двухаргументный.\n\nОснование: `custom_components/houseplan/panel_registration.py:102-104`; `scripts/mutation-registry.mjs` (блок удалён около 6043); `test/mutation-gate.test.mjs:218-225`; поиск id — только `legacy/process-v1/...`.\n\n### Оставленные ветки\n\nОбоснования убедительны. Запасной вариант `device.config_entries` и двойная форма реестра устройств сохранены по фактам 2026.6, исправлен docstring. Выбор `probatio` в `agent_floor.py` по наличию `llm.ToolResult` нужен, пока поддерживается 2026.6. Запасной вариант с `instance_id` в `ha_integration.py` действительно в первую очередь защищает от сбоя. Но его комментарий `# noqa: BLE001 - old HA/test harness fallback` по-прежнему ссылается на «old HA» (см. improvements).\n\nОснование: `custom_components/houseplan/zigbee_lqi_model.py:82-86`; `custom_components/houseplan/agent_floor.py:142-153`; `custom_components/houseplan/ha_integration.py:142-148`.\n\n### Реестр совместимости\n\nЗаписи об удалённых строках (frontend_assets:11, panel_registration:103, websocket_api:985/986) удалены, номера строк в `websocket_api.py` сдвинуты на 1 из-за удалённого импорта, `matchesSha256` обновлён. Изменились и номера строк в `core/import_export.py` и `src/houseplan-editor-runtime.ts`, хотя этих файлов нет в diff. Значит, реестр на base уже отставал после чужих слияний, а здесь просто пересобран. Это безвредно, и S6 прошёл.\n\nОснование: `scripts/config-compatibility-inventory.json` (hunks 700-800, 2007-2257, 3010-3050, 5720-5830); квитанция S6 run 51600538599 — passed.\n\n### Документы и упоминания 2024.6\n\n`docs/ARCHITECTURE.md` и `docs/feature-notes.md` больше не называют 2024.6 поддерживаемой версией, комментарий про `kioskMode` и `because` мутанта сформулированы без привязки к версии. Оставшиеся упоминания 2024.6 — это `legacy/`, ledger #1988 (исторический факт) и `docs/specs/485-radar-presence-stage1.md:239` с текстом «HA 2024.6.0 (the current minimum)». Спецификация — исторический документ задачи #485, но формулировка в настоящем времени устарела.\n\nОснование: Поиск `2024.6` по head; `docs/specs/485-radar-presence-stage1.md:239`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- `custom_components/houseplan/ha_integration.py:147`: заменить комментарий `old HA/test harness fallback` на причину, которую назвал сам исполнитель: запасной вариант на случай сбоя хранилища `instance_id` или тестового окружения. Иначе в коде остаётся отсылка к старым версиям, которую следующий читатель может принять за ветку версии и снять. Это изменение одной строки.\n- `docs/specs/485-radar-presence-stage1.md:239`: исправить «HA 2024.6.0 (the current minimum) already contains `state_reported`» на формулировку без «current minimum», например «HA 2024.6.0 and later contain…». Тогда технические документы не будут называть 2024.6 текущим минимумом, а исторический смысл сохранится.\n\n## Границы анализа\n\nНичего не запускал: ни тесты, ни сборку, ни мутационный гейт, ни пересчёт реестра. Изменённые модули, связанные тесты, фикстуры, мутанты реестра для `zigbee_topology.py` и `panel_registration.py` и остатки упоминаний 2024.6 и «older HA» я читал по исходникам head. Использованы результаты S6: квитанция run 51600538599 (passed) и сообщение исполнителя о полном серверном наборе на 2026.8.3 (4329 прошли, 1 пропущен) и шести известных падениях на 2026.6.4 (нет `ruff`, устройство новой формы). Эти падения я не перепроверял. Исходники Home Assistant 2026.6.4 и 2026.8.3 недоступны в инструментах. Наличие `ZHAGatewayProxy.config_entry`/`gateway`, `mqtt.async_on_subscribe_done` и `KEY_HASS` я принимаю по контексту исполнителя и по косвенному признаку: фикстура подменяет атрибут с `raising=True`, тест подписи вызывает настоящий `async_sign_path`. Работа с настоящими радиомодулями ZHA и брокером MQTT не проверялась ни исполнителем, ни мной.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: c91576a7b4860125295379f69c9945001450c17b → 715aefd4340bc118c9666f841f9298b81bb65092\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1991, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nСверено с исходниками Home Assistant 2026.6.4 и 2026.8.3.\n\n| Место | Решение |\n|---|---|\n| `zigbee_lqi_zha.py`: `data.gateway` и пять мест, где искалась запись интеграции | снято, остался `gateway_proxy` с его `gateway` и `config_entry` |\n| `zigbee_topology.py`: `async_on_subscribe_done` как необязательный | снято, вызывается напрямую |\n| `websocket_api.py`: старый порядок аргументов `async_sign_path` | снято, в задаче не было названо |\n| `http_api.py`, `frontend_assets.py`: `KEY_HASS = \"hass\"` при ошибке импорта | снято, в задаче не было названо |\n| `panel_registration.py`: комментарий о вызове с двумя аргументами | снят, вызов прежний |\n| `zigbee_lqi_model.py`: `device.config_entries` | **оставлено**: у устройства в 2026.6.4 нет `config_entry_id` |\n| `zigbee_lqi_model.py`: реестр устройств как словарь или коллекция | **оставлено**: на 2026.6 это словарь, на новых версиях коллекция. Исправлено описание |\n| `agent_floor.py`: `voluptuous` или `probatio` | **оставлено**: выбор по наличию `llm.ToolResult`, в 2026.6.4 `probatio` нет |\n| `ha_integration.py`: запасной идентификатор установки | **оставлено**: это защита от сбоя хранилища, а не ветка версии |\n| `panel-header-menu.ts`: поле `kioskMode` | **оставлено**, поведение прежнее, исправлены комментарий и документы |\n\n### Для внимания\n- Мутант `panel-cleanup-uses-new-remove-keyword` убран: он проверял запрет на аргумент, которого не было в 2024.6. В 2026.6 аргумент есть, и такая замена больше не ошибка.\n- Тест #800 про Home Assistant без `async_on_subscribe_done` удалён вместе с веткой. Тест ZHA на две формы шлюза стал тестом на одну.\n- К полю `_store` в `zigbee_topology.py` добавлен тип: файл изменён, и проверка типов его потребовала.\n\n### Проверки и ограничения\n- Полный серверный набор на 2026.8.3: 4329 прошло, 1 пропущен.\n- На 2026.6.4 упали 6 тестов, те же, что в #1988 до этих изменений: пяти нужен `ruff`, которого в этой среде нет, шестой подставляет устройство более новой формы.\n- Настоящие радиомодули ZHA и брокер MQTT не проверялись, только подставные.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n```\n\n</details>\n",
-        "createdAt": "2026-12-24T14:16:01.412Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1991,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1991",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "Сверено с исходниками Home Assistant 2026.6.4 и 2026.8.3.\n\n| Место | Решение |\n|---|---|\n| `zigbee_lqi_zha.py`: `data.gateway` и пять мест, где искалась запись интеграции | снято, остался `gateway_proxy` с его `gateway` и `config_entry` |\n| `zigbee_topology.py`: `async_on_subscribe_done` как необязательный | снято, вызывается напрямую |\n| `websocket_api.py`: старый порядок аргументов `async_sign_path` | снято, в задаче не было названо |\n| `http_api.py`, `frontend_assets.py`: `KEY_HASS = \"hass\"` при ошибке импорта | снято, в задаче не было названо |\n| `panel_registration.py`: комментарий о вызове с двумя аргументами | снят, вызов прежний |\n| `zigbee_lqi_model.py`: `device.config_entries` | **оставлено**: у устройства в 2026.6.4 нет `config_entry_id` |\n| `zigbee_lqi_model.py`: реестр устройств как словарь или коллекция | **оставлено**: на 2026.6 это словарь, на новых версиях коллекция. Исправлено описание |\n| `agent_floor.py`: `voluptuous` или `probatio` | **оставлено**: выбор по наличию `llm.ToolResult`, в 2026.6.4 `probatio` нет |\n| `ha_integration.py`: запасной идентификатор установки | **оставлено**: это защита от сбоя хранилища, а не ветка версии |\n| `panel-header-menu.ts`: поле `kioskMode` | **оставлено**, поведение прежнее, исправлены комментарий и документы |\n\n### Для внимания\n- Мутант `panel-cleanup-uses-new-remove-keyword` убран: он проверял запрет на аргумент, которого не было в 2024.6. В 2026.6 аргумент есть, и такая замена больше не ошибка.\n- Тест #800 про Home Assistant без `async_on_subscribe_done` удалён вместе с веткой. Тест ZHA на две формы шлюза стал тестом на одну.\n- К полю `_store` в `zigbee_topology.py` добавлен тип: файл изменён, и проверка типов его потребовала.\n\n### Проверки и ограничения\n- Полный серверный набор на 2026.8.3: 4329 прошло, 1 пропущен.\n- На 2026.6.4 упали 6 тестов, те же, что в #1988 до этих изменений: пяти нужен `ruff`, которого в этой среде нет, шестой подставляет устройство более новой формы.\n- Настоящие радиомодули ZHA и брокер MQTT не проверялись, только подставные.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_"
-        },
-        "artifactId": 17775056606,
-        "runId": 51601835742,
-        "runAttempt": 1,
-        "completedAt": "2026-12-24T14:16:05Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51601835742",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "c91576a7b4860125295379f69c9945001450c17b"
+      "devBuild": {
+        "status": "pending"
       }
     },
     "1992": {
@@ -3574,92 +3432,8 @@
   "waiting": [
     1995
   ],
-  "active": {
-    "issue": 1991,
-    "worker": "finish",
-    "token": "1273:finish:8d9fe5db-5ad5-4430-ab33-4f518e74cfd0:finish:1:admit",
-    "fence": 1273,
-    "materialSha": "715aefd4340bc118c9666f841f9298b81bb65092",
-    "expectedBase": "c91576a7b4860125295379f69c9945001450c17b",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798120994375,
-    "expiresAt": 1798125402105,
-    "patchId": "7896255e65f9ca78fc70e81fd27db31bd08c187b",
-    "reviewRequest": "review:1991:1:7896255e65f9ca78fc70e81fd27db31bd08c187b:c91576a7b4860125295379f69c9945001450c17b"
-  },
+  "active": null,
   "events": {
-    "finish:8d9fe5db-5ad5-4430-ab33-4f518e74cfd0:finish:2:synchronized": {
-      "digest": "120a4aab786a437ff8f84814836eec84f9bb6c732317d80946d645be0d34c31c",
-      "issue": 1991
-    },
-    "github:51600438254:1:completions:message:e7a1eeb50fe54362e1f8a5e13fe99dc48372191d21601838c4502cbd9fcdb7cf": {
-      "digest": "faa278ee9d3f7363da7c56a305f77f1eba5381f80d7272cb894907d83436cd59",
-      "issue": 1991
-    },
-    "github:51600438254:1:completions:message:4e15099efea2386fe6ffa8fab7a5244a93ff6ff71f0a5e03ad939b3967ed1f32": {
-      "digest": "bc2b3395c1bdcfb3d5c663958ba3612e8a889b7c1148d7874326c9970fe2d34e",
-      "issue": 1991
-    },
-    "github:51600438254:1:completions:message:a233b6fa43dea40516ce2761d44a1184034370a6bcfd4ba6a35873a798a93cd4": {
-      "digest": "ff6141cd65403d2d32c7c55fe45cd0e54c8f1bd0b6f53918c32e2e69385d83d2",
-      "issue": 1991
-    },
-    "finish:9926ae6d-b970-418a-975b-1ed7505b4079": {
-      "digest": "a083439ff86056d159b1a3dafe1a99c7a9ff201ef1b23773cda0ef0116b1058c",
-      "issue": 1991
-    },
-    "finish:480ef370-9016-4bf1-9810-42183060b7d1": {
-      "digest": "69a7c3f6d6cd5b864981e5467a0e3430dfcdae142c5738a76ef8d3ab495cd2c2",
-      "issue": 1991
-    },
-    "finish:cd612300-6301-488c-ae30-e4c031ca8e31": {
-      "digest": "ffcc384ddfa3a735fe9c04bba6f5b80b7178dab1f491a2a7fb3e61997e2febd6",
-      "issue": 1991
-    },
-    "finish:be54a087-7440-4946-ab47-c7af190c8b64": {
-      "digest": "bf43c630fa1eea5b05f758dca21360a79256ead625aa97b0ed14047e3ac9aa2f",
-      "issue": 1991
-    },
-    "finish:19776f6c-218c-44dc-b8e5-cabf4ae8e5d3": {
-      "digest": "8c89b2e8189793f63722bd4bb1d86df9207f2c0c0ad3bd47d1be95439ccb35e1",
-      "issue": 1991
-    },
-    "finish:39ddb9b0-cb1c-4b41-8cb6-8f31bad77623": {
-      "digest": "5a91a18a20972b3646b56f7b51bfb008b69fe5aa54e5a0e06ae06c3c16de5766",
-      "issue": 1991
-    },
-    "finish:70a69f9a-674d-4aab-9462-9804ef318a41": {
-      "digest": "f993e42fa12b6d33032232e75c425a920c24527dc4c6b9e5aa7ce4623115d1d0",
-      "issue": 1991
-    },
-    "finish:8d9fe5db-5ad5-4430-ab33-4f518e74cfd0:finish:3:s6-label": {
-      "digest": "135f6baf1e78aa23ba8bb9e5b79e97567cbbdcc04299f9c42710dc41d93a6154",
-      "issue": 1991
-    },
-    "finish:8d9fe5db-5ad5-4430-ab33-4f518e74cfd0:finish:4:review-requested": {
-      "digest": "fb8e8d787540083db7e0777e83ba1bd00be358f00180fac4c3f3e36d60708311",
-      "issue": 1991
-    },
-    "github:51601761855:1:tick:0:review-retry": {
-      "digest": "db19d40fc7d65f3347a459d21c36014a262253137a3ac3100a86effe189de85a",
-      "issue": 1991
-    },
-    "github:51601761855:1:completions:message:bdcdf194173d7da06a52177210c683201418ec46e3d613b13b9e9b918247270c": {
-      "digest": "6e4c43ed2a951a3ca275407ae1030644c54401ce0c9c47d545d131d194e610ac",
-      "issue": 1991
-    },
-    "github:51602417126:1:completions:message:8895eb6f40408c9f4c3e69818d83cf896366e029ed6d2860f53a5efc58627299": {
-      "digest": "b4117c4073b0b343db3cc7db7deacc216c62dcf4b95db9a39783a1ec5448f19b",
-      "issue": 1991
-    },
-    "finish:8d9fe5db-5ad5-4430-ab33-4f518e74cfd0:finish:8:review-presentation": {
-      "digest": "ffc9da64e5fb9bbb3c90ecaf6c00b399b6d20052b2dc6b1c1780ef0b55817d5f",
-      "issue": 1991
-    },
-    "github:51602688546:1:tick:0:review-complete": {
-      "digest": "1c5458893ff4c8e0bca54ca0ab5e4b890c734fe7146d865a66e23df3f92e97a9",
-      "issue": 1991
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3686,66 +3460,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:8d9fe5db-5ad5-4430-ab33-4f518e74cfd0": {
-      "digest": "38e213fb9e9eda896e3f45c7480e00124b7b210f0900ec27eb21644dc270f141",
-      "issue": 1991,
-      "message": {
-        "kind": "queued",
-        "issue": 1991,
-        "at": 1798120986114,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "715aefd4340bc118c9666f841f9298b81bb65092",
-        "delivered": true
-      }
-    },
-    "finish:8d9fe5db-5ad5-4430-ab33-4f518e74cfd0:finish:1:admit": {
-      "digest": "c8124c845bd7c42c0faaf301b0f44cce64f099ac4a9ee2e61e962ac3165e16bd",
-      "issue": 1991,
-      "message": {
-        "kind": "admitted",
-        "issue": 1991,
-        "at": 1798120994375,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "715aefd4340bc118c9666f841f9298b81bb65092",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:8d9fe5db-5ad5-4430-ab33-4f518e74cfd0:finish:3:s6-complete": {
-      "digest": "ad2c4056f6d7f7ae525995455e37126b61d761a04297ffabcf445c6d83897e14",
-      "issue": 1991,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1991,
-        "at": 1798121438212,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "715aefd4340bc118c9666f841f9298b81bb65092",
-        "phase": "review",
-        "evidence": {
-          "id": "20261224T140602303-84a09a3c",
-          "requestId": "s6:1991:183a55133af242eec9219ed804f8d6d3",
-          "runId": 51600538599,
-          "materialSha": "715aefd4340bc118c9666f841f9298b81bb65092",
-          "status": "passed",
-          "finishedAt": "2026-12-24T14:10:27.110Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51600538599",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "Сверено с исходниками Home Assistant 2026.6.4 и 2026.8.3.\n\n| Место | Решение |\n|---|---|\n| `zigbee_lqi_zha.py`: `data.gateway` и пять мест, где искалась запись интеграции | снято, остался `gateway_proxy` с его `gateway` и `config_entry` |\n| `zigbee_topology.py`: `async_on_subscribe_done` как необязательный | снято, вызывается напрямую |\n| `websocket_api.py`: старый порядок аргументов `async_sign_path` | снято, в задаче не было названо |\n| `http_api.py`, `frontend_assets.py`: `KEY_HASS = \"hass\"` при ошибке импорта | снято, в задаче не было названо |\n| `panel_registration.py`: комментарий о вызове с двумя аргументами | снят, вызов прежний |\n| `zigbee_lqi_model.py`: `device.config_entries` | **оставлено**: у устройства в 2026.6.4 нет `config_entry_id` |\n| `zigbee_lqi_model.py`: реестр устройств как словарь или коллекция | **оставлено**: на 2026.6 это словарь, на новых версиях коллекция. Исправлено описание |\n| `agent_floor.py`: `voluptuous` или `probatio` | **оставлено**: выбор по наличию `llm.ToolResult`, в 2026.6.4 `probatio` нет |\n| `ha_integration.py`: запасной идентификатор установки | **оставлено**: это защита от сбоя хранилища, а не ветка версии |\n| `panel-header-menu.ts`: поле `kioskMode` | **оставлено**, поведение прежнее, исправлены комментарий и документы |\n\n### Для внимания\n- Мутант `panel-cleanup-uses-new-remove-keyword` убран: он проверял запрет на аргумент, которого не было в 2024.6. В 2026.6 аргумент есть, и такая замена больше не ошибка.\n- Тест #800 про Home Assistant без `async_on_subscribe_done` удалён вместе с веткой. Тест ZHA на две формы шлюза стал тестом на одну.\n- К полю `_store` в `zigbee_topology.py` добавлен тип: файл изменён, и проверка типов его потребовала.\n\n### Проверки и ограничения\n- Полный серверный набор на 2026.8.3: 4329 прошло, 1 пропущен.\n- На 2026.6.4 упали 6 тестов, те же, что в #1988 до этих изменений: пяти нужен `ruff`, которого в этой среде нет, шестой подставляет устройство более новой формы.\n- Настоящие радиомодули ZHA и брокер MQTT не проверялись, только подставные.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     },
