@@ -11517,7 +11517,8 @@ public _labelDown(ev: PointerEvent, r: RoomCfg, spaceId: string): void {
 public _labelMove(ev: PointerEvent, r: RoomCfg, spaceId: string): void {
     const id = 'rl_' + (r.id || '');
     if (!this.host._drag || this.host._drag.id !== id) return;
-    if (this.touchLabel && this.touchLabel.pointerId !== ev.pointerId) return;
+    const touch = this.touchLabel;
+    if (touch && touch.pointerId !== ev.pointerId) return;
     const stage = this.host._stageEl;
     if (!stage) return;
     const space = this.host._spaceModelById(spaceId);
@@ -11536,9 +11537,9 @@ public _labelMove(ev: PointerEvent, r: RoomCfg, spaceId: string): void {
     const nx = clampCanvasR(this.host._drag.ox + dx);
     const ny = clampCanvasR(this.host._drag.oy + dy);
     const label = { id, space: spaceId } as DevItem;
-    if (this.touchLabel?.pointerId === ev.pointerId) {
+    if (touch) {
       const pos = this.host._devicePlacementForCanvas(label, nx, ny);
-      this.touchLabel.position = { ...this.host._layout[id], ...pos, s: spaceId };
+      touch.position = { ...this.host._layout[id], ...pos, s: spaceId };
       this.host.requestUpdate();
     } else if (this.host._standaloneLayoutWrite) {
       const pos = this.host._devicePlacementForCanvas(label, nx, ny);
