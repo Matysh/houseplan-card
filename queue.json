@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53153,
+  "revision": 53154,
   "nextTicket": 1249,
   "nextFence": 1249,
   "tasks": {
@@ -3439,6 +3439,10 @@
       "digest": "af0b6fe0b847ef177ae8c71e2fa7199870c5b1e5f8dfe29df5e7d410452fff64",
       "issue": 1976
     },
+    "finish:0534c6cc-cef2-423e-87b1-2adba1ac77de:finish:3:s6-label": {
+      "digest": "39a91b0dc888395f7a753e46cfd128a4748b27a66210c891032a8b036a9356ac",
+      "issue": 1976
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3512,7 +3516,8 @@
         "resubmission": false,
         "reviewChanges": "Меняем только два пользовательских Markdown-файла, раздел v2.2.0. Сверяем основное содержание с согласованным описанием GitHub и отдельно сравниваем разделы до/после, чтобы история предыдущих версий не изменилась. Указатель тега не передвигаем.",
         "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review"
+        "toStatus": "S7-code-review",
+        "transitionConfirmed": true
       }
     }
   },
