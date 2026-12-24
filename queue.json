@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53243,
+  "revision": 53244,
   "nextTicket": 1254,
   "nextFence": 1253,
   "tasks": {
@@ -3435,7 +3435,8 @@
       "presentation": {
         "round": 1,
         "occurredAt": "2026-12-24T06:43:59.414Z"
-      }
+      },
+      "runId": 51529280947
     }
   },
   "waiting": [
@@ -3525,6 +3526,10 @@
     },
     "dev-build:51529008223:1:webhook:d2da278f-3b4e-4378-b3de-ef294fd1e48b:delivered": {
       "digest": "21a1cb59f85d621975309a73266b5033faec0f1647235997e49dfafbac1d053d",
+      "issue": 1981
+    },
+    "finish:e6cb84be-eb97-4b68-b99c-cff215ec4f23:finish:6:review-presentation": {
+      "digest": "5684df59c21f16815fffcd643b921fdcfd3a4375e6188d351bffd729d050a138",
       "issue": 1981
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
