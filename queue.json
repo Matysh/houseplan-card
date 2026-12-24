@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53650,
+  "revision": 53651,
   "nextTicket": 1277,
   "nextFence": 1277,
   "tasks": {
@@ -2466,7 +2466,10 @@
         "finishedAt": "2026-12-24T15:39:49.892Z",
         "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51616752831",
         "execution": "github"
-      }
+      },
+      "automationError": "automation-error",
+      "automationSince": 1798126845064,
+      "automationDetail": "Git push failed (exit 1)"
     }
   },
   "ownerDecisions": {},
@@ -3446,6 +3449,10 @@
     },
     "finish:c3141b39-8cda-4737-a88f-548997942c0c:finish:3:s6-complete": {
       "digest": "4d4c2af1c07aec197bef90ab829572f4cb03b5244068e418ff24b27dcc124364",
+      "issue": 1996
+    },
+    "finish:c3141b39-8cda-4737-a88f-548997942c0c:finish:4:automation-pending": {
+      "digest": "4a1dec1adcbd755c0155ef2dc995b4d1c0b5af0e12c98dfe6c6ba8eb93905982",
       "issue": 1996
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
