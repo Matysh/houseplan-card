@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53191,
+  "revision": 53192,
   "nextTicket": 1251,
   "nextFence": 1251,
   "tasks": {
@@ -2334,14 +2334,25 @@
       "track": "show",
       "layer": "product",
       "branch": "issue/1973-first-frame",
-      "materialSha": "1ac5bea6acc329a0fa21524fb389b16b22a2bebf",
+      "materialSha": "63e61314471e1b70020cf3866feda49a5a151f40",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1250,
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1798091988859,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "bb638cc37a790ea08c5ad7333cbb68b880239827",
+      "changedFiles": [
+        "demo/smoke_plan_3d_startup_failures.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/ISOMETRIC.md",
+        "docs/release-ledger/v2.2.0/1973.json",
+        "src/plan-3d-recovery-budget.ts",
+        "src/plan-3d-viewport.ts",
+        "test/plan-3d-recovery.test.mjs"
+      ]
     },
     "1974": {
       "issue": 1974,
@@ -3394,11 +3405,12 @@
     "worker": "finish",
     "token": "1250:finish:b858e13f-5a4a-44f7-929b-73f1d6d642de:finish:1:admit",
     "fence": 1250,
-    "materialSha": "1ac5bea6acc329a0fa21524fb389b16b22a2bebf",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "63e61314471e1b70020cf3866feda49a5a151f40",
+    "expectedBase": "39e4700ad1c81b09962070cd7585f0e0162e368b",
+    "phase": "testing",
     "admittedAt": 1798092178045,
-    "expiresAt": 1798092478045
+    "expiresAt": 1798092498215,
+    "patchId": "bb638cc37a790ea08c5ad7333cbb68b880239827"
   },
   "events": {
     "github:51519528139:1:spec:1975:spec-request": {
@@ -3447,6 +3459,10 @@
     },
     "github:51522828692:1:completions:message:b78117250061a7de4a15cf7259984b6c5e12b8f5751121e85ce8bfbcf9aa47d6": {
       "digest": "d3d267457b367c585fb21686e8a28e2be8636724514a13453780c0addaacb7b3",
+      "issue": 1973
+    },
+    "finish:b858e13f-5a4a-44f7-929b-73f1d6d642de:finish:2:synchronized": {
+      "digest": "ec82dbf59785d12c5bb726606263a1d7823564e7922c47b0de78997a8d331317",
       "issue": 1973
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
