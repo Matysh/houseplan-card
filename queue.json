@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53190,
+  "revision": 53191,
   "nextTicket": 1251,
   "nextFence": 1251,
   "tasks": {
@@ -217,40 +217,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "f606fa675bd038528fab47fce7400941ab38a897"
-      }
-    },
-    "1906": {
-      "issue": 1906,
-      "branch": "codex/1906-standalone-wall-hit-fixture",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "eae03daaad7c88b071e759455885a88ff499eba7",
-      "mergedSha": "cad161410e7a605526b4c315658e8eca0aa203e7",
-      "mergedAt": 1797894553941,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1906:1:86d36f60b0503bb767d20db08dccda96d561944e:eae03daaad7c88b071e759455885a88ff499eba7",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "cad161410e7a605526b4c315658e8eca0aa203e7"
       }
     },
     "1907": {
@@ -2457,10 +2423,20 @@
       "removedToRelease": false,
       "reviewRequest": "review:1978:1:d25444d959c88846c88c5ea4f6494ebebdd3564cf0280bbaa7176e869defe2dc:146d70f1b4de54e0d87f9a54068d8cc49536205d",
       "completion": {
-        "status": "pending",
-        "labels": false,
-        "milestone": false,
-        "comment": false
+        "labels": true,
+        "milestone": "not-required",
+        "comment": true,
+        "status": "complete",
+        "errors": {},
+        "labelsFrom": "S7-code-review",
+        "removedToRelease": false,
+        "commentCurrent": true,
+        "commentDigest": "34c7bc28ce5c545336ab",
+        "commentFacts": {
+          "labels": true,
+          "milestone": "not-required",
+          "target": null
+        }
       },
       "devBuild": {
         "status": "not-required"
