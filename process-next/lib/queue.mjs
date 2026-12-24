@@ -423,7 +423,7 @@ export function reduceQueue(previous, event, { now = Date.now(), leaseMs = 60 * 
         status: 'S8-merged', expectedBase: active.expectedBase, mergedSha: event.actualDevSha, mergedAt: now,
         ...(event.fromStatus ? { mergedFromStatus: event.fromStatus } : {}), branchDeleted: event.branchDeleted === true,
         removedToRelease: event.removedToRelease === true, ...(old.reviewRequest ? { reviewRequest: old.reviewRequest } : {}),
-        completion: { status: 'pending', labels: false, milestone: false, comment: false },
+        completion: { status: 'pending', labels: false, milestone: false, userImpact: false, comment: false },
         ...(old.releaseTag ? { releaseTag: old.releaseTag } : {}),
         devBuild: { status: old.layer === 'product' ? 'pending' : 'not-required' } };
       state.active = null; break;

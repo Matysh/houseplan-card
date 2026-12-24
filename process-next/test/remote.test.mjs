@@ -877,6 +877,7 @@ function issueTransport(issue, { failClose = false, failComment = false } = {}) 
       }
       const id = Number(path.split('/').at(-1)); Object.assign(comments.find(row => row.id === id), body); return body;
     }
+    if (path.includes('/milestones/')) return { number: Number(path.split('/').at(-1)), title: '1.1.0', state: 'open' };
     if (path.includes('/labels')) {
       if (method === 'POST') issue.labels = [...new Set([...issue.labels, ...body.labels])];
       if (method === 'DELETE') issue.labels = issue.labels.filter(name => name !== decodeURIComponent(path.split('/').at(-1)));
@@ -892,23 +893,30 @@ function issueTransport(issue, { failClose = false, failComment = false } = {}) 
   return { api, comments, writes };
 }
 
-test('documentation finish removes personal label without ledger or milestone; metadata retry never repeats merge or checks', async () => {
+// The version cycle exists in every commit; a release entry does not.
+const cycleOnly = files => async args => {
+  if (args[0] === 'ls-tree') return '';
+  if (args[0] === 'diff') return files + '\0';
+  if (args[0] !== 'show') return A;
+  if (args[1].endsWith('cycle.json')) return JSON.stringify({ baseStable: 'v1.0.0', milestone: { number: 7, title: '1.1.0' } });
+  throw Error('no such path');
+};
+
+test('documentation finish removes personal label and joins the milestone without a release entry; metadata retry never repeats merge or checks', async () => {
   const h = queueHarness(); h.issue.labels = ['S6-in-progress', 'track:ship', 'to_release', 'personal'];
   h.issue.testLayer = 'docs';
   const transport = issueTransport(h.issue, { failComment: true }); h.dependencies.api = transport.api;
   h.dependencies.synchronize = async () => ({ expectedBase: A, materialSha: B, patchId: 'docs', layer: 'docs', changedFiles: ['README.md'] });
-  h.dependencies.git.git = async args => {
-    if (args[0] === 'show') throw Error('Documentation does not read the release ledger');
-    return A;
-  };
+  h.dependencies.git.git = cycleOnly('README.md');
   h.dependencies.sleep = async () => {};
   h.dependencies.planProfile = () => { throw Error('Documentation must never start a test plan'); };
   const result = await finishTask({ config, event: { id: 'finish-doc', issue: 1, branch: 'issue/1' }, queue: h.queue,
     api: transport.api, git: h.dependencies.git, review: h.dependencies.review, dependencies: h.dependencies, maxWaitMs: 1000 });
   assert.equal(result.action, 'merged'); assert.deepEqual(h.issue.labels.sort(), ['S8-merged', 'personal', 'track:ship']);
-  assert.equal(h.issue.milestone, undefined); assert.equal(result.bookkeeping.pending.length, 1);
+  assert.equal(result.bookkeeping.pending.length, 1);
   await h.command('reconcile-completions'); await h.command('reconcile-completions');
   assert.equal((await h.store.read()).state.tasks[1].completion.status, 'complete');
+  assert.equal(h.issue.milestone.number, 7); assert.ok(!h.issue.labels.includes('user-affected'));
   assert.deepEqual(h.actions, ['merge']);
   assert.equal(transport.comments.filter(comment => comment.body.includes('process-next-task-merged:')).length, 1);
   const history = transport.comments.map(comment => comment.body);
@@ -989,6 +997,7 @@ test('one specification and code return produce eight substantive comments, with
   const h = queueHarness(), transport = issueTransport(h.issue), receipts = new Map();
   const adapter = new WorkflowReviewAdapter({ api: transport.api });
   h.dependencies.api = transport.api; h.dependencies.review = adapter;
+  h.dependencies.git.git = cycleOnly('process-next/lib/service-messages.mjs');
   h.dependencies.inspectMaterial = async (_git, expectedBase, materialSha) => ({ expectedBase, materialSha,
     patchId: 'infra-patch', layer: 'infra', changedFiles: ['process-next/lib/service-messages.mjs'] });
   h.issue.labels = ['S4-spec-review', 'track:ask']; h.issue.body = 'Исходное ТЗ';

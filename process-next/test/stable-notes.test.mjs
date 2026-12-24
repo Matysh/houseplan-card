@@ -8,9 +8,10 @@ import { join, dirname } from 'node:path';
 import { prepareReleaseData } from '../lib/release-preparation.mjs';
 import { completeStableAnnouncement } from '../lib/notifications.mjs';
 import { narrativeLanguages } from '../../scripts/release-narrative.mjs';
+import { markdownToTelegram } from '../../scripts/telegram-release.mjs';
 
-const RU = '## Релиз Houseplan 2.0.1\n\n**Новая функция.** Описание. ✨\n\n[Полный список изменений](https://github.com/Matysh/houseplan-card/milestone/7?closed=1)';
-const EN = '## Houseplan 2.0.1 release\n\n**New feature.** Description. ✨\n\n[All changes](https://github.com/Matysh/houseplan-card/milestone/7?closed=1)';
+const RU = '## Релиз Houseplan 2.0.1\n\n**Новая функция.** Описание. ✨\n\n[Полный список изменений](https://github.com/Matysh/houseplan-card/issues?q=is:issue+is:closed+milestone:2.0.1+label:user-affected)';
+const EN = '## Houseplan 2.0.1 release\n\n**New feature.** Description. ✨\n\n[All changes](https://github.com/Matysh/houseplan-card/issues?q=is:issue+is:closed+milestone:2.0.1+label:user-affected)';
 const CLI = fileURLToPath(new URL('../cli.mjs', import.meta.url));
 const approved = { by: 'owner', at: '2026-12-24T10:00:00Z', source: 'chat message 42' };
 
@@ -121,6 +122,18 @@ test('#1983 one approved revision reaches the changelogs, the tag, GitHub and Te
   f.run(['reset', '-q', '--hard', candidateSha]);
   f.write('docs/changelog_user_stable_en.md', f.read('docs/changelog_user_stable_en.md').replace('New feature', 'Another feature'));
   await assert.rejects(prepareReleaseData({ ...input, candidateSha: f.commit('drift') }), /differs from the approved notes/);
+});
+
+test('#1994 the full list links to the closed user changes of this version in both languages and in Telegram', async t => {
+  const f = fixture(t); f.task(1, 'major'); f.notes(); f.commit('draft');
+  assert.equal((await f.cli('notes', {})).status, 'not-approved');
+  const link = /https:[^)]*user-affected/, repo = 'https://github.com/Matysh/houseplan-card';
+  for (const wrong of [`${repo}/milestone/7?closed=1`, RU.match(link)[0].replace('2.0.1', '2.0.0'), `${repo}/issues?q=is:issue+milestone:2.0.1`]) {
+    f.notes(RU.replace(link, wrong)); await assert.rejects(f.cli('notes', {}), /ru\.md must link the full list/);
+    f.notes(RU, EN.replace(link, wrong)); await assert.rejects(f.cli('prepare', {}), /en\.md must link the full list/);
+  }
+  f.notes(RU.replace(link, encodeURI(RU.match(link)[0]).replaceAll(':', '%3A').replace('https%3A', 'https:'))); await f.cli('notes', {});
+  assert.ok(markdownToTelegram(RU).html.includes(`<a href="${RU.match(link)[0]}">`));
 });
 
 test('#1983 a hotfix keeps the barrier and names its base; a beta has no announcement', async t => {

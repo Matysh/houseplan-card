@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { buildCandidateMembership, readTaskReleaseMilestone } from '../lib/release-data.mjs';
+import { buildCandidateMembership, readTaskCycle, readTaskUserImpact } from '../lib/release-data.mjs';
 import { prepareFurnitureCatalogPin, prepareReleaseVersions, prepareReleaseData, prepareReleaseNotes, preparePublicationArtifacts } from '../lib/release-preparation.mjs';
 import { digest } from '../lib/storage.mjs';
 
@@ -43,12 +43,17 @@ test('membership reads all merged parents and excludes spec-only, release repeat
 test('missing milestone metadata is repairable later in its original cycle, without moving the task to the new cycle', async t => {
   const f = fixture(t); f.write('docs/release-ledger/cycle.json', JSON.stringify({ baseStable: 'v1.0.0', milestone: { number: 7 } }));
   const materialSha = f.commit('task');
-  assert.equal((await readTaskReleaseMilestone({ git: f.git, materialSha, issue: 1 })).status, 'pending');
+  const task = { issue: 1, layer: 'product', expectedBase: materialSha, mergedSha: materialSha, releaseTag: undefined };
+  assert.equal((await readTaskCycle({ git: f.git, materialSha })).milestone, 7);
   f.write('docs/release-ledger/cycle.json', JSON.stringify({ baseStable: 'v2.0.0', milestone: { number: 8 } }));
-  f.write('docs/release-ledger/v1.0.0/1.json', JSON.stringify({ issue: 1, baseStable: 'v1.0.0', category: 'major' }));
+  f.write('docs/release-ledger/v1.0.0/1.json', JSON.stringify({ issue: 1, baseStable: 'v1.0.0', category: 'major', userAffected: true }));
   const fallbackSha = f.commit('bookkeeping repair');
-  const result = await readTaskReleaseMilestone({ git: f.git, materialSha, issue: 1, fallbackSha });
-  assert.equal(result.status, 'ready'); assert.equal(result.milestone, 7); assert.equal(result.cycle.baseStable, 'v1.0.0');
+  assert.equal((await readTaskCycle({ git: f.git, materialSha, fallbackSha })).milestone, 7);
+  assert.deepEqual(await readTaskUserImpact({ git: f.git, task, fallbackSha }), { affected: true, why: 'major' });
+  // Real Git: an absent path is a fact, an unknown commit is a failure to retry.
+  const absent = await readTaskUserImpact({ git: f.git, task: { ...task, issue: 2, expectedBase: fallbackSha } });
+  assert.deepEqual(absent, { affected: false, why: 'not-shipped' });
+  assert.equal((await readTaskUserImpact({ git: f.git, task: { ...task, mergedSha: 'f'.repeat(40) } })).settled, undefined);
 });
 test('version preparation plans first and updates all version sources together without publication', t => {
   const f = fixture(t); f.write('package.json', '{"version":"1.0.0"}');

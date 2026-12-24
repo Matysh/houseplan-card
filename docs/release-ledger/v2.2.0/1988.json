@@ -3,6 +3,7 @@
   "issue": 1988,
   "baseStable": "v2.2.0",
   "category": "major",
+  "userAffected": false,
   "rationale": "Raises the declared minimum from Home Assistant 2024.6 in v2.2.0 to 2026.6, so HACS stops offering a working update to older installations.",
   "summary": {
     "ru": "Для обновления нужен Home Assistant 2026.6 или новее. На более старых версиях останется уже установленный House Plan.",

@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { USER_STABLE_PATHS, userStableSection } from '../../scripts/user-stable-changelog.mjs';
 import { stableHeading } from '../../scripts/release-narrative.mjs';
-import { buildCandidateMembership } from './release-data.mjs';
+import { buildCandidateMembership, userChangesQuery } from './release-data.mjs';
 import { digest } from './storage.mjs';
 
 /** User notes of one stable: the text the owner approved and the proof of it.
@@ -45,6 +45,10 @@ export async function readStableNotes({ read, tag }) {
     catch { throw Error(`No user notes for ${tag}: write ${paths[language]}. ${ASK}`); }
     if (!text.startsWith(`${stableHeading(tag, language)}\n\n`) || text.includes('<!--'))
       throw Error(`${paths[language]} needs the exact release heading, a blank line and no HTML comments`);
+    // The milestone holds the whole period, internal work included (#1994).
+    const lists = [...text.matchAll(/\]\((https:\/\/github\.com\/[^)\s]*(?:\/milestones?\/|[?&]q=)[^)\s]*)\)/g)].map(match => decodeURIComponent(match[1]));
+    if (lists.some(url => !url.endsWith(userChangesQuery(tag))))
+      throw Error(`${paths[language]} must link the full list of changes to …${userChangesQuery(tag)}`);
     value[language] = text;
   }
   let approval = null;

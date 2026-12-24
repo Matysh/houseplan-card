@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { QueueController, MemoryQueueStore } from '../lib/queue.mjs';
-import { missingReleaseEntry } from '../lib/release-data.mjs';
+import { missingReleaseEntry, userImpactProblem } from '../lib/release-data.mjs';
 import { reconcileTaskCompletions, notifyDevWebhook } from '../lib/task-completion.mjs';
 import { publishReviewReceipt } from '../lib/review-publication.mjs';
 import { runDevBuildDelivery } from '../templates/coordinator-dev-build.mjs';
 
 const A = 'a'.repeat(40), B = 'b'.repeat(40), C = 'c'.repeat(40);
-async function fixture({ category = 'major', missing = false, currentMilestone = null, releaseTag, layer = 'product' } = {}) {
+async function fixture({ category = 'major', userAffected = ['major', 'stable-fix'].includes(category), missing = false, currentMilestone = null, releaseTag, layer = 'product' } = {}) {
   const queue = new QueueController(new MemoryQueueStore(), { clock: () => 100 });
   await queue.dispatch({ id: 'ready', type: 'enqueue', task: { issue: 9, track: 'ship', layer, branch: 'task/9', materialSha: B,
     ...(releaseTag ? { releaseTag } : {}) } });
@@ -19,7 +19,7 @@ async function fixture({ category = 'major', missing = false, currentMilestone =
   await dispatch('merged', 'merged', { actualDevSha: B });
   const issue = { number: 9, state: 'open', labels: ['track:ship', 'S6-in-progress', 'to_release', 'bug'],
     milestone: currentMilestone ? { number: currentMilestone } : null };
-  const comments = new Map(), writes = { labels: 0, milestone: 0, comment: 0 }; let labelFail = false, commentFail = false;
+  const comments = new Map(), writes = { labels: 0, milestone: 0, user: 0, comment: 0 }; let labelFail = false, commentFail = false;
   const api = { owner: 'owner', repo: 'repo', getIssue: async () => structuredClone(issue),
     getMilestone: async number => ({ number, title: '1.1.0', state: 'open' }),
     moveStatus: async (_number, to) => {
@@ -27,18 +27,21 @@ async function fixture({ category = 'major', missing = false, currentMilestone =
       writes.labels++; issue.labels = issue.labels.filter(label => !/^S[1-8]-/.test(label) && label !== 'to_release').concat(to);
     },
     removeLabel: async (_number, name) => { writes.labels++; issue.labels = issue.labels.filter(label => label !== name); },
+    addLabel: async (_number, name) => { writes.user++; if (!issue.labels.includes(name)) issue.labels.push(name); },
     updateIssue: async (_number, change) => { writes.milestone++; issue.milestone = change.milestone ? { number: change.milestone } : null; },
     upsertComment: async (_number, { marker, body }) => {
       if (!comments.has(marker)) { writes.comment++; comments.set(marker, body); }
       if (commentFail) { commentFail = false; throw Error('response lost after comment write'); }
     },
   };
+  const entry = missing ? null : { issue: 9, baseStable: 'v1.0.0', category, ...(userAffected === null ? {} : { userAffected }) };
   const git = { git: async args => {
-    if (missing) throw Error('classification is absent');
+    if (args[0] === 'diff') return 'src/card.ts\0';
+    if (args[0] === 'ls-tree') return '';
     assert.equal(args[0], 'show'); assert.ok(args[1].startsWith(`${B}:docs/release-ledger/`));
-    return JSON.stringify(args[1].endsWith('cycle.json')
-      ? { baseStable: 'v1.0.0', targetStable: 'v1.1.0', milestone: { number: 7 } }
-      : { issue: 9, baseStable: 'v1.0.0', category });
+    if (args[1].endsWith('cycle.json')) return JSON.stringify({ baseStable: 'v1.0.0', targetStable: 'v1.1.0', milestone: { number: 7, title: '1.1.0' } });
+    if (!entry) throw Error('no such path');
+    return JSON.stringify(entry);
   } };
   return { queue, issue, api, git, comments, writes, labelFailure(value) { labelFail = value; },
     loseCommentResponse() { commentFail = true; }, complete: eventId => reconcileTaskCompletions({ queue, api, git, eventId, activated: true }) };
@@ -52,24 +55,66 @@ test('post-merge retry repairs S8 and to_release without a second merge, test or
   assert.equal((await f.queue.store.read()).state.tasks[9].status, 'S8-merged');
   assert.equal(f.issue.milestone.number, 7); f.labelFailure(false);
   assert.equal((await f.complete('tick2')).completed.length, 1);
-  assert.deepEqual(f.issue.labels.sort(), ['S8-merged', 'bug', 'track:ship']);
+  assert.deepEqual(f.issue.labels.sort(), ['S8-merged', 'bug', 'track:ship', 'user-affected']);
   const writes = { ...f.writes }; await f.complete('tick3'); assert.deepEqual(f.writes, writes);
   assert.equal(f.comments.size, 2);
   assert.equal([...f.comments.values()][0], originalComment);
   assert.match([...f.comments.values()][1], /S6 → S8/);
 });
 
-test('missing classification is visible and nonblocking; another milestone is never stolen', async () => {
+test('#1994 every category and a task without an entry join the milestone; only a user change gets the label', async () => {
+  for (const [options, impact, text] of [
+    [{ category: 'major' }, 'affected', /Влияние на пользователя: есть, метка `user-affected` стоит/],
+    [{ category: 'stable-fix' }, 'affected', /метка `user-affected` стоит/],
+    // A raised Home Assistant minimum is major for the announcement, but not a product change.
+    [{ category: 'major', userAffected: false }, 'none', /нет — так решено в записи о выпуске\. Метка `user-affected` не нужна/],
+    [{ category: 'line-fix' }, 'none', /появилась и исправлена внутри этого цикла/],
+    [{ category: 'infra' }, 'none', /внутренняя работа/],
+    [{ layer: 'infra', category: 'stable-fix' }, 'affected', /стоит/],
+    [{ layer: 'docs', missing: true }, 'none', /поставка не менялась/],
+    [{ releaseTag: 'v1.1.0', missing: true }, 'none', /служебный возврат выпуска/],
+  ]) {
+    const f = await fixture(options), result = await f.complete('done'), name = JSON.stringify(options);
+    assert.equal(result.completed.length, 1, name); assert.equal(result.completed[0].userImpact, impact, name);
+    assert.equal(f.issue.milestone.number, 7, name); assert.equal(f.issue.labels.includes('user-affected'), impact === 'affected', name);
+    const body = [...f.comments.values()][0]; assert.match(body, /Milestone: `1\.1\.0`/, name); assert.match(body, text, name);
+  }
+});
+
+test('missing or undecided classification keeps only the label pending; another milestone is never stolen', async () => {
   const missing = await fixture({ missing: true }); const result = await missing.complete('missing');
-  assert.equal(result.pending.length, 1); assert.match(result.pending[0].errors.milestone, /classification is absent/);
-  assert.ok(missing.issue.labels.includes('S8-merged')); assert.equal(missing.writes.milestone, 0);
-  assert.match([...missing.comments.values()][0], /milestone ожидает/);
+  assert.equal(result.pending.length, 1); assert.match(result.pending[0].errors.userImpact, /v1\.0\.0\/9\.json is missing/);
+  assert.ok(missing.issue.labels.includes('S8-merged')); assert.equal(missing.issue.milestone.number, 7);
+  assert.match([...missing.comments.values()][0], /Milestone: `1\.1\.0`[^]*пока не определено/);
+  for (const [options, reason] of [[{ userAffected: null }, /needs userAffected/], [{ category: 'infra', userAffected: true }, /infra cannot have/]]) {
+    const f = await fixture(options), undecided = await f.complete('undecided');
+    assert.match(undecided.pending[0].errors.userImpact, reason); assert.equal(f.writes.user, 0); assert.equal(f.writes.milestone, 1);
+  }
   const foreign = await fixture({ currentMilestone: 88 }); await foreign.complete('foreign');
   assert.equal(foreign.issue.milestone.number, 88); assert.equal(foreign.writes.milestone, 0);
-  const infra = await fixture({ category: 'infra', currentMilestone: 7 }); await infra.complete('infra');
-  assert.equal(infra.issue.milestone, null);
-  const unrelated = await fixture({ category: 'infra', currentMilestone: 88 }); await unrelated.complete('unrelated');
-  assert.equal(unrelated.issue.milestone.number, 88);
+  // An owner's milestone is not taken away from internal work either.
+  for (const currentMilestone of [7, 88]) {
+    const infra = await fixture({ category: 'infra', currentMilestone }); await infra.complete('infra');
+    assert.equal(infra.issue.milestone.number, currentMilestone); assert.equal(infra.writes.milestone, 0);
+  }
+});
+
+test('#1994 a label set by hand survives an entry that says otherwise, and the difference is named', async () => {
+  const f = await fixture({ category: 'line-fix' }); f.issue.labels.push('user-affected');
+  assert.equal((await f.complete('done')).completed.length, 1);
+  assert.ok(f.issue.labels.includes('user-affected')); assert.match([...f.comments.values()][0], /уже стояла и сохранена, хотя расходится/);
+});
+
+test('#1994 a partial GitHub failure repeats only the missing action and adds no duplicates', async () => {
+  for (const broken of ['addLabel', 'updateIssue']) {
+    const f = await fixture(), real = f.api[broken]; f.api[broken] = async () => { throw Error(`${broken} is down`); };
+    const failed = await f.complete('failed');
+    assert.equal(failed.pending.length, 1); assert.equal((await f.queue.store.read()).state.tasks[9].status, 'S8-merged');
+    assert.match([...f.comments.values()][0], new RegExp(`${broken} is down`));
+    f.api[broken] = real; assert.equal((await f.complete('retry')).completed.length, 1);
+    assert.deepEqual(f.writes, { labels: 1, milestone: 1, user: 1, comment: 2 }, broken);
+    await f.complete('again'); assert.deepEqual(f.writes, { labels: 1, milestone: 1, user: 1, comment: 2 }, broken);
+  }
 });
 
 test('closed or unavailable milestones never receive new tasks, including cached-target retries', async () => {
@@ -106,7 +151,7 @@ test('a lost comment response retries its marker, and a released closed issue ne
   await f.complete('retry'); assert.equal(f.comments.size, 1);
   assert.ok(!f.issue.labels.includes('S8-merged'));
   const closed = await fixture(); closed.issue.state = 'closed'; closed.issue.labels = ['track:ship', 'to_release'];
-  await closed.complete('closed'); assert.deepEqual(closed.issue.labels, ['track:ship']);
+  await closed.complete('closed'); assert.deepEqual(closed.issue.labels, ['track:ship', 'user-affected']);
 });
 
 test('lost merge notice response preserves its original pending snapshot before a later recovery notice', async () => {
@@ -139,24 +184,21 @@ test('different failed entries stay distinct and name their actual check without
   assert.doesNotMatch(messages.join('\n'), /S7 → S6/);
   await f.complete('same-return-delivery'); assert.equal(f.comments.size, 2);
 });
-test('a queued published-tag return completes without classification or changing its milestone', async () => {
-  const f = await fixture({ releaseTag: 'v1.1.0', missing: true, currentMilestone: 88 });
-  f.git.git = async () => assert.fail('service return does not require a new product classification');
-  const result = await f.complete('service-return');
-  assert.equal(result.completed.length, 1); assert.equal(result.completed[0].milestone, 'not-required');
-  assert.equal((await f.queue.store.read()).state.tasks[9].releaseTag, 'v1.1.0');
-  assert.equal(f.issue.milestone.number, 88); assert.equal(f.writes.milestone, 0);
-});
-
-test('documentation and infrastructure finish without a release ledger and preserve an owner milestone', async () => {
-  for (const layer of ['docs', 'infra']) {
-    const f = await fixture({ layer, missing: true, currentMilestone: 88 });
-    f.git.git = f.git.remoteHead = async () => assert.fail('non-product tasks do not read release classification');
-    const result = await f.complete(layer);
-    assert.equal(result.completed.length, 1); assert.equal(result.completed[0].milestone, 'not-required');
+test('service returns, documentation and infrastructure need no entry and preserve an owner milestone', async () => {
+  for (const options of [{ releaseTag: 'v1.1.0' }, { layer: 'docs' }, { layer: 'infra' }]) {
+    const f = await fixture({ ...options, missing: true, currentMilestone: 88 }), read = f.git.git;
+    f.git.git = async args => args[0] === 'diff' ? 'process-next/cli.mjs\0' : read(args);
+    const result = await f.complete('service');
+    assert.equal(result.completed.length, 1); assert.equal(result.completed[0].milestone, 'kept');
     assert.equal(f.issue.milestone.number, 88); assert.equal(f.writes.milestone, 0);
     assert.ok(!f.issue.labels.includes('to_release')); assert.ok(f.issue.labels.includes('S8-merged'));
   }
+});
+
+test('#1994 an infrastructure route that ships a change still asks for its entry', async () => {
+  const f = await fixture({ layer: 'infra', missing: true }), read = f.git.git;
+  f.git.git = async args => args[0] === 'diff' ? 'hacs.json\0' : read(args);
+  assert.match((await f.complete('shipped')).pending[0].errors.userImpact, /is missing/); assert.equal(f.issue.milestone.number, 7);
 });
 
 test('six unchanged missing-ledger ticks write once and retry classification only when dev changes', async () => {
@@ -170,19 +212,20 @@ test('six unchanged missing-ledger ticks write once and retry classification onl
   f.git.git = async args => {
     if (args[0] === 'diff') return 'src/card.ts\0';
     reads++;
+    if (args[0] === 'ls-tree') return '';
     if (args[1].endsWith('cycle.json')) return JSON.stringify({ baseStable: 'v1.0.0', milestone: { number: 7 } });
-    if (args[1].startsWith(`${C}:`)) return JSON.stringify({ issue: 9, baseStable: 'v1.0.0', category: 'major' });
-    throw Error('classification is absent');
+    if (args[1].startsWith(`${C}:`)) return JSON.stringify({ issue: 9, baseStable: 'v1.0.0', category: 'major', userAffected: true });
+    throw Error('no such path');
   };
   for (let tick = 0; tick < 6; tick++) {
     now = tick * 600_000; const result = await f.complete(`tick-${tick}`);
-    assert.equal(result.pending.length, 1); assert.match(result.pending[0].errors.milestone, /classification is absent/);
+    assert.equal(result.pending.length, 1); assert.match(result.pending[0].errors.userImpact, /is missing/);
   }
-  assert.deepEqual({ stateWrites, issueReads, reads, commentCalls }, { stateWrites: 1, issueReads: 1, reads: 2, commentCalls: 1 });
+  assert.deepEqual({ stateWrites, issueReads, reads, commentCalls }, { stateWrites: 1, issueReads: 1, reads: 4, commentCalls: 1 });
   assert.equal((await f.queue.store.read()).state.tasks[9].completion.lastAttemptAt, undefined);
   head = C; await f.complete('classification-repaired');
   assert.equal(stateWrites, 2); assert.equal(issueReads, 2); assert.equal(commentCalls, 2);
-  assert.equal(f.issue.milestone.number, 7); assert.equal((await f.queue.store.read()).state.tasks[9].completion.status, 'complete');
+  assert.equal(f.writes.milestone, 1); assert.ok(f.issue.labels.includes('user-affected')); assert.equal((await f.queue.store.read()).state.tasks[9].completion.status, 'complete');
   assert.match([...f.comments.values()][1], /Статус остаётся \*\*S8\*\*/);
   assert.doesNotMatch([...f.comments.values()][1], /S6 → S8|Снята личная метка/);
 });
@@ -196,67 +239,86 @@ test('another assigned milestone is the owner\'s answer: it stays and the bookke
   assert.equal(first.completed.length, 1); assert.equal(first.completed[0].milestone, 'kept'); assert.deepEqual(first.completed[0].errors, {});
   for (let tick = 0; tick < 4; tick++) await f.complete(`later-${tick}`);
   assert.deepEqual({ writes, commentCalls, milestone: f.issue.milestone.number, changes: f.writes.milestone }, { writes: 1, commentCalls: 1, milestone: 88, changes: 0 });
-  assert.match([...f.comments.values()][0], /Сохранён назначенный milestone/);
+  assert.match([...f.comments.values()][0], /сохранён назначенный ранее `88`\. Он расходится с циклом слияния, для которого назначается `1\.1\.0`/);
 });
 
-const ledgerGit = ({ files = 'src/card.ts', mergedBase = 'v1.0.0', devBase = mergedBase, entry = null } = {}) => ({
+const ledgerGit = ({ files = 'src/card.ts', mergedBase = 'v1.0.0', devBase = mergedBase, entry = null, milestone = { number: 7 }, devMilestone = milestone } = {}) => ({
   remoteHead: async () => C,
   git: async args => {
     if (args[0] === 'diff') { if (files instanceof Error) throw files; return files + '\0'; }
     if (args[0] === 'ls-tree') return '';
-    if (args[1].endsWith('cycle.json')) return JSON.stringify({ baseStable: args[1].startsWith(C) ? devBase : mergedBase, milestone: { number: 7 } });
-    if (entry && args[1].startsWith(C)) return JSON.stringify(entry);
-    throw Error('entry is absent');
+    const dev = args[1].startsWith(C);
+    if (args[1].endsWith('cycle.json')) return JSON.stringify({ baseStable: dev ? devBase : mergedBase, milestone: dev ? devMilestone : milestone });
+    if (entry && dev) return JSON.stringify(entry);
+    throw Error('no such path');
   } });
+const run = async (f, git, eventId = 'tick') => reconcileTaskCompletions({ queue: f.queue, api: f.api, git, eventId, activated: true });
 const stored = async f => (await f.queue.store.read()).state.tasks[9].completion;
 
 test('a merge that ships nothing needs no release entry; an unknown diff does not pretend so', async () => {
   for (const files of ['test/a.test.mjs', 'demo/smoke_a.mjs\0docs/CHANGELOG.md\0process-next/catalog/selections.mjs', 'custom_components/houseplan/frontend/houseplan-card.js']) {
-    const f = await fixture(); f.git = ledgerGit({ files });
-    const result = await reconcileTaskCompletions({ queue: f.queue, api: f.api, git: f.git, eventId: 'tick', activated: true });
-    assert.equal(result.completed.length, 1, files); assert.equal(result.completed[0].milestone, 'not-required'); assert.equal(f.writes.milestone, 0);
+    const f = await fixture(), result = await run(f, ledgerGit({ files }));
+    assert.equal(result.completed.length, 1, files); assert.equal(result.completed[0].userImpact, 'none'); assert.equal(f.issue.milestone.number, 7);
   }
-  for (const [files, pinned] of [['test/a.test.mjs\0src/card.ts', C], ['custom_components/houseplan/manifest.json', C], ['package-lock.json', C], [Error('no object'), undefined]]) {
-    const f = await fixture();
-    const result = await reconcileTaskCompletions({ queue: f.queue, api: f.api, git: ledgerGit({ files }), eventId: 'tick', activated: true });
-    assert.equal(result.pending.length, 1); assert.match(result.pending[0].errors.milestone, /entry is absent/);
-    assert.equal((await stored(f)).classificationAt, pinned, 'a failed read is retried without waiting for dev');
+  for (const [files, pinned, reason] of [['test/a.test.mjs\0src/card.ts', C, /is missing/], ['custom_components/houseplan/manifest.json', C, /is missing/],
+    ['package-lock.json', C, /is missing/], [Error('no object'), undefined, /Git cannot tell/]]) {
+    const f = await fixture(), result = await run(f, ledgerGit({ files }));
+    assert.equal(result.pending.length, 1); assert.match(result.pending[0].errors.userImpact, reason);
+    assert.equal((await stored(f)).waitsAt?.userImpact, pinned, 'a failed read is retried without waiting for dev');
   }
+});
+
+test('#1994 an unreadable repository never passes for an absent entry', async () => {
+  const f = await fixture(), git = ledgerGit({ files: 'test/a.test.mjs' }), read = git.git;
+  git.git = async args => { if (args[0] === 'ls-tree' || args[0] === 'show' && !args[1].endsWith('cycle.json')) throw Error('object store is offline'); return read(args); };
+  assert.match((await run(f, git)).pending[0].errors.userImpact, /offline/); assert.equal((await stored(f)).waitsAt, undefined);
+});
+
+test('#1994 a cycle planned later serves its own tasks; a newer cycle never takes them', async () => {
+  const waiting = await fixture(), unplanned = await run(waiting, ledgerGit({ files: 'test/a.mjs', milestone: null }));
+  assert.match(unplanned.pending[0].errors.milestone, /no planned milestone/); assert.equal(waiting.writes.milestone, 0);
+  const same = await fixture(); await run(same, ledgerGit({ files: 'test/a.mjs', milestone: null, devMilestone: { number: 8 } }));
+  assert.equal(same.issue.milestone.number, 8);
+  const newer = await fixture(), result = await run(newer, ledgerGit({ files: 'test/a.mjs', milestone: null, devBase: 'v1.1.0', devMilestone: { number: 8 } }));
+  assert.equal(result.pending.length, 1); assert.equal(newer.issue.milestone, null);
+  // The target chosen at the first attempt stays, even if the cycle is replanned before the retry.
+  const kept = await fixture(); kept.api.getMilestone = async () => { throw Error('GitHub unavailable'); };
+  await run(kept, ledgerGit({ files: 'test/a.mjs' }), 'first');
+  kept.api.getMilestone = async number => ({ number, title: '1.1.0', state: 'open' });
+  await run(kept, ledgerGit({ files: 'test/a.mjs', devBase: 'v1.1.0', devMilestone: { number: 8 } }), 'second');
+  assert.equal(kept.issue.milestone.number, 7);
 });
 
 test('a closed issue of a published release is finished with a reason; an open one or the current cycle still waits', async () => {
-  const run = async ({ state, ...git }) => {
-    const f = await fixture(); f.issue.state = state;
-    const result = await reconcileTaskCompletions({ queue: f.queue, api: f.api, git: ledgerGit(git), eventId: 'tick', activated: true });
-    return { f, result };
-  };
-  const released = await run({ state: 'closed', devBase: 'v1.1.0' });
-  assert.equal(released.result.completed[0].milestone, 'cycle-released'); assert.equal(released.f.writes.milestone, 0);
-  assert.match([...released.f.comments.values()][0], /Выпуск этой задачи уже вышел/);
-  assert.equal((await run({ state: 'closed' })).result.pending.length, 1);
-  assert.equal((await run({ state: 'open', devBase: 'v1.1.0' })).result.pending.length, 1);
-  // A closed target milestone of that release is the same finished story.
-  const f = await fixture(); f.issue.state = 'closed'; const git = ledgerGit({ devBase: 'v1.1.0' }), read = git.git;
-  git.git = async args => args[1].startsWith(`${B}:`) && !args[1].endsWith('cycle.json') ? JSON.stringify({ issue: 9, baseStable: 'v1.0.0', category: 'major' }) : read(args);
-  f.api.getMilestone = async number => ({ number, state: 'closed' });
-  assert.equal((await reconcileTaskCompletions({ queue: f.queue, api: f.api, git, eventId: 'tick', activated: true })).completed[0].milestone, 'cycle-released');
+  const ask = async ({ state, ...git }) => { const f = await fixture(); f.issue.state = state; return { f, result: await run(f, ledgerGit(git)) }; };
+  const released = await ask({ state: 'closed', devBase: 'v1.1.0' });
+  assert.equal(released.result.completed[0].userImpact, 'cycle-released'); assert.equal(released.f.writes.user, 0);
+  assert.match([...released.f.comments.values()][0], /выпуск этой задачи уже вышел/);
+  assert.equal((await ask({ state: 'closed' })).result.pending.length, 1);
+  assert.equal((await ask({ state: 'open', devBase: 'v1.1.0' })).result.pending.length, 1);
+  // A closed or never planned milestone of that release is the same finished story.
+  for (const milestone of [{ number: 7 }, null]) {
+    const f = await fixture(); f.issue.state = 'closed'; f.api.getMilestone = async number => ({ number, state: 'closed' });
+    const result = await run(f, ledgerGit({ files: 'test/a.mjs', milestone, devBase: 'v1.1.0' }));
+    assert.equal(result.completed[0].milestone, 'cycle-released'); assert.equal(f.writes.milestone, 0);
+  }
 });
 
-test('repairing a closed issue adds no comment and does not take away its milestone', async () => {
-  const f = await fixture({ currentMilestone: 7 }), complete = (id, git) => reconcileTaskCompletions({ queue: f.queue, api: f.api, git, eventId: id, activated: true });
-  assert.equal((await complete('waiting', ledgerGit())).pending.length, 1); assert.equal(f.writes.comment, 1);
-  f.issue.state = 'closed';
-  const git = ledgerGit({ entry: { issue: 9, baseStable: 'v1.0.0', category: 'infra' } }); git.remoteHead = async () => 'd'.repeat(40);
-  const read = git.git; git.git = async args => args[1]?.startsWith('d'.repeat(40)) ? read([args[0], args[1].replace('d'.repeat(40), C)]) : read(args);
-  assert.equal((await complete('repaired', git)).completed.length, 1);
+test('repairing a closed issue adds the label without a comment and does not take away its milestone', async () => {
+  const f = await fixture({ currentMilestone: 7 });
+  assert.equal((await run(f, ledgerGit(), 'waiting')).pending.length, 1); assert.equal(f.writes.comment, 1);
+  f.issue.state = 'closed'; f.issue.labels = ['track:ship'];
+  const D = 'd'.repeat(40), git = ledgerGit({ entry: { issue: 9, baseStable: 'v1.0.0', category: 'stable-fix', userAffected: true } }), read = git.git;
+  git.remoteHead = async () => D; git.git = async args => read(args.map(value => value.replace(D, C)));
+  assert.equal((await run(f, git, 'repaired')).completed.length, 1); assert.deepEqual(f.issue.labels, ['track:ship', 'user-affected']);
   assert.equal(f.writes.comment, 1); assert.equal(f.writes.milestone, 0); assert.equal(f.issue.milestone.number, 7);
 });
 
 test('a repaired entry is handled in the next pass ahead of a backlog that cannot move', async () => {
   const f = await fixture(), snapshot = await f.queue.store.read(), base = snapshot.state.tasks[9];
-  const pending = { status: 'pending', labels: true, milestone: false, comment: true, commentCurrent: true, commentDigest: 'old', errors: { milestone: 'entry is absent' } };
+  const pending = { status: 'pending', labels: true, milestone: true, userImpact: false, comment: true, commentCurrent: true, commentDigest: 'old', errors: { userImpact: 'entry is absent' } };
   for (let issue = 100; issue < 200; issue++) snapshot.state.tasks[issue] = { ...structuredClone(base), issue,
-    completion: { ...pending, ...(issue % 2 ? { classificationAt: C } : {}) } };
+    completion: { ...pending, ...(issue % 2 ? { waitsAt: { userImpact: C } } : {}) } };
   Object.assign(snapshot.state.tasks[9], { completion: { ...pending, comment: true } });
   await f.queue.store.compareAndSwap(snapshot.version, snapshot.state);
   const git = ledgerGit(), read = git.git;
@@ -276,6 +338,16 @@ test('finish names a missing entry only for shipped changes', async () => {
   assert.equal(await ask(8, ['src/card.ts']), 'docs/release-ledger/v1.0.0/8.json');
   assert.equal(await ask(9, ['src/card.ts']), null); assert.equal(await ask(8, ['test/a.test.mjs']), null);
   assert.equal(await missingReleaseEntry({ git: { git: async () => { throw Error('offline'); } }, issue: 8, materialSha: B, changedFiles: ['src/card.ts'] }), null);
+});
+
+test('#1994 finish names an entry that cannot decide the label', async () => {
+  const ask = entry => userImpactProblem({ issue: 9, materialSha: B, git: { git: async args => {
+    if (args[0] === 'ls-tree') return '';
+    if (args[1].endsWith('cycle.json')) return '{"baseStable":"v1.0.0"}';
+    if (!entry) throw Error('no such path'); return JSON.stringify({ issue: 9, baseStable: 'v1.0.0', ...entry });
+  } } });
+  assert.match(await ask({ category: 'major' }), /needs userAffected/); assert.match(await ask({ category: 'line-fix', userAffected: true }), /cannot have/);
+  for (const entry of [null, { category: 'infra' }, { category: 'major', userAffected: false }]) assert.equal(await ask(entry), null);
 });
 
 test('unchanged presentation errors cause no queue churn and later rounds wait for their earlier report', async () => {
@@ -392,7 +464,7 @@ test('dev-build binding persists changed wakeup before sending and does not repe
 test('disabled preparation performs no completion writes, publication or webhook calls', async () => {
   const f = await fixture();
   assert.equal((await reconcileTaskCompletions({ queue: f.queue, api: f.api, git: f.git, eventId: 'dry' })).planned, true);
-  assert.deepEqual(f.writes, { labels: 0, milestone: 0, comment: 0 });
+  assert.deepEqual(f.writes, { labels: 0, milestone: 0, user: 0, comment: 0 });
   const noFetch = async () => assert.fail('network must remain disabled');
   assert.equal((await notifyDevWebhook({ queue: f.queue, fetchImpl: noFetch, eventId: 'dry' })).planned, true);
   await assert.rejects(runDevBuildDelivery({ env: {}, config: {}, publish: () => assert.fail('no publication') }), /not activated/);
@@ -409,7 +481,7 @@ test('failed preceding messages defer comments, while S8, to_release and milesto
   const published = [];
   await reconcileTaskCompletions({ queue: f.queue, api: f.api, git: f.git, eventId: 'deferred', activated: true,
     deferredIssues: [9], publishReview: async record => { published.push(record.issue); return { published: true }; } });
-  assert.deepEqual(published, [10]); assert.deepEqual(f.writes, { labels: 1, milestone: 1, comment: 0 });
+  assert.deepEqual(published, [10]); assert.deepEqual(f.writes, { labels: 1, milestone: 1, user: 1, comment: 0 });
   assert.ok(f.issue.labels.includes('S8-merged')); assert.ok(!f.issue.labels.includes('to_release'));
   assert.equal(f.issue.milestone.number, 7);
   assert.ok(Object.values((await f.queue.store.read()).state.reviewPublications).some(record => record.issue === 9));
@@ -419,7 +491,7 @@ test('failed preceding messages defer comments, while S8, to_release and milesto
   await reconcileTaskCompletions({ queue: f.queue, api: f.api, git: f.git, eventId: 'report-delivered', activated: true,
     publishReview: async record => { published.push(record.issue); assert.equal(f.comments.size, 0); return { published: true }; } });
   assert.deepEqual(published, [10, 9]); assert.equal(f.comments.size, 1);
-  assert.deepEqual(f.writes, { labels: 1, milestone: 1, comment: 1 });
+  assert.deepEqual(f.writes, { labels: 1, milestone: 1, user: 1, comment: 1 });
 });
 
 test('external publisher controls deferral so a superseded unavailable report cannot pin merge presentation', async () => {
@@ -511,8 +583,8 @@ test('first merge comment is delivered before old milestone retries fill the bat
     snapshot.state.tasks[issue] = {
       issue, layer: 'product', track: 'ship', status: 'S8-merged', mergedSha: B,
       completion: {
-        status: 'pending', labels: true, milestone: false, comment: true, commentCurrent: true,
-        classificationAt: B, errors: { milestone: 'classification is absent' },
+        status: 'pending', labels: true, milestone: true, userImpact: false, comment: true, commentCurrent: true,
+        waitsAt: { userImpact: B }, errors: { userImpact: 'classification is absent' },
       },
     };
   }

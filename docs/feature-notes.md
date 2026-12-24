@@ -5605,7 +5605,8 @@ generic promises or filler. Fewer significant changes mean fewer, shorter
 paragraphs. The Telegram character limit is a transport ceiling, not a target.
 
 Infrastructure/documentation and repairs to newly introduced beta functionality
-are absent from stable prose and its milestone. This also excludes sentences
+are absent from stable prose and carry no `user-affected` label (their milestone
+shows the whole period, #1994). This also excludes sentences
 retelling an internal implementation bug inside a new feature's paragraph.
 For example, after fixing a beta overlap bug in new drafting dimensions,
 "stay clear of fixed tool controls" should not pad that feature's description.
@@ -5644,17 +5645,14 @@ updates that binding before collecting facts. After a stable ships, the next
 task opens the next cycle with the new base and reclassifies carried tasks;
 old records remain immutable history, not defaults for the new baseline.
 
-The trusted merge controller checks the record in the accepted candidate and
-lands it with the task. Only after successful dev push does it idempotently set
-the configured milestone for `major`/`stable-fix`, or remove that milestone for
-`infra`/`line-fix`. A different planning/historical milestone requires curator
-resolution, never silent replacement. API failure leaves S8 truthful and prints
-a bookkeeping-only recovery command; do not merge again:
-
-```sh
-git fetch origin dev
-node scripts/release-ledger.mjs reconcile --candidate=<merged-SHA> --issue=<NN>
-```
+Since #1994 the coordinator (`process-next/lib/task-completion.mjs`) sets the
+milestone of the merge commit's own cycle on every merged task, with or without a
+record. A separate step sets the label `user-affected`: for `major`/`stable-fix`
+the record's boolean `userAffected` decides, `infra`/`line-fix` never get it. A
+raised Home Assistant minimum is `major` with `userAffected: false`. A different
+planning/historical milestone and a hand-set label are kept and reported. API
+failure leaves S8 truthful; the coordinator retries only the missing action. The
+rules are in PROCESS, the cycles before 2.2.1 keep the earlier ones.
 
 For a stable candidate, fetch tags and build the **data-only** catalogue:
 
@@ -5714,8 +5712,8 @@ do not renew that decision. A record added with implementation
 or afterwards can support subsequent repairs. No runtime plan/schema migration
 or automatic release category inference is involved.
 Missing/stale classifications fail closed: the agent must research and classify,
-not fall back to beta bullets or `User-Visible: yes`. Reconcile eligible records,
-then verify milestone membership is exactly the catalogue's user issues:
+not fall back to beta bullets or `User-Visible: yes`. The commands of the former
+release tooling (`legacy/`) were:
 
 ```sh
 node scripts/release-ledger.mjs verify-milestone --candidate=HEAD --tag=vX.Y.Z
@@ -5724,13 +5722,13 @@ npm run release:notes -- vX.Y.Z --verify
 node scripts/release-contract.mjs vX.Y.Z --stable
 ```
 
-Extra unmerged/infra issues in the milestone must be investigated and removed or
-reassigned by the curator; never advertise unshipped work. The public collection
-link is the milestone page by number with closed issues,
-`https://github.com/<repo>/milestone/<number>?closed=1` (`milestoneLink()`): it
-does not depend on the title, so a rename cannot break published links. By
-stable publication every user issue of the cycle has closed after its beta.
-Publication verifies the membership equality again. The agent writes both user
+Never advertise unshipped work: neither the milestone nor the label proves
+delivery, the candidate's commits do. The public collection link is the closed
+issues of the milestone with `user-affected` (`userChangesQuery()`), because the
+milestone also holds internal work. `release notes`, `release prepare` and the
+publication refuse a milestone page or another version. The link names the
+milestone title, so a published version's milestone is not renamed. Announcements
+of 2.2.0 and older keep their milestone page. The agent writes both user
 changelog sections using this format (one language per file; the English file
 has the equivalent English heading and prose):
 
@@ -5747,7 +5745,7 @@ has the equivalent English heading and prose):
 
 Коротко о других исправлениях уже существовавшего поведения.
 
-[Все пользовательские изменения](https://github.com/Matysh/houseplan-card/milestone/NUMBER?closed=1)
+[Все пользовательские изменения](https://github.com/Matysh/houseplan-card/issues?q=is:issue+is:closed+milestone:X.Y.Z+label:user-affected)
 ```
 
 `--write` mechanically copies these already-authored RU/EN sections into
@@ -5758,7 +5756,7 @@ two user files exactly; missing locales/tags, stale bases and divergence fail
 closed. This is the GitHub release body consumed by the HACS/HA update dialog;
 there is no separate updater inside the card and no new runtime fetch path.
 
-Use the actual tag/base and `milestoneLink()` URL, not the placeholders. Zero
+Use the actual tag/base and version in the URL, not the placeholders. Zero
 major issues means zero bullets; up to five bullets can group multiple major
 issues using compact number links. No obligatory small-fixes line, full raw URLs,
 engineering headings or internal tasks. The agreed release title is the only

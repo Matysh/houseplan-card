@@ -107,6 +107,10 @@ export class GitHubClient {
     }
     throw Error('Issue comment inventory incomplete');
   }
+  addLabel(issue, label) {
+    if (!Number.isSafeInteger(issue) || issue < 1 || typeof label !== 'string' || !label) throw Error('Invalid issue label');
+    return this.request('POST', `${this.root}/issues/${issue}/labels`, { labels: [label] });
+  }
   async removeLabel(issue, label) {
     if (!Number.isSafeInteger(issue) || issue < 1 || typeof label !== 'string' || !label) throw Error('Invalid issue label');
     try { return await this.request('DELETE', `${this.root}/issues/${issue}/labels/${component(label)}`); }

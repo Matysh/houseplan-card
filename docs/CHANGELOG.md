@@ -14,6 +14,7 @@
 - The owner approves the user announcement of a stable before the release starts, and every channel receives that same text. [#1983](https://github.com/Matysh/houseplan-card/issues/1983)
 - Move the editor context commands and the coordinate write lock out of the two largest source files into their own modules, with no change in behavior. [#1986](https://github.com/Matysh/houseplan-card/issues/1986)
 - A plan with floors of different grid sizes opens after the update even if positions of a deleted floor were left in it. [#1995](https://github.com/Matysh/houseplan-card/issues/1995)
+- Every finished task joins the version milestone, and the label `user-affected` marks what users can notice. The full list in announcements links to the closed tasks with that label. [#1994](https://github.com/Matysh/houseplan-card/issues/1994)
 - The original plan kept before the centimetre upgrade can be exported again when doors or windows have leaves, a side or a mechanism. [#1993](https://github.com/Matysh/houseplan-card/issues/1993)
 - Code paths for Home Assistant before 2026.6 are gone. Supported versions behave as before. [#1991](https://github.com/Matysh/houseplan-card/issues/1991)
 

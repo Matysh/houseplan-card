@@ -3,5 +3,6 @@
   "issue": 1993,
   "baseStable": "v2.2.0",
   "category": "stable-fix",
+  "userAffected": true,
   "rationale": "In v2.2.0 the plan kept from before the centimetre upgrade cannot be exported when an opening uses the opening features of v1.86."
 }

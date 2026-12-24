@@ -3,5 +3,6 @@
   "issue": 1975,
   "baseStable": "v2.2.0",
   "category": "major",
+  "userAffected": true,
   "rationale": "Sets the minimum supported saved-plan and import format and explains conversion through v2.2.0."
 }

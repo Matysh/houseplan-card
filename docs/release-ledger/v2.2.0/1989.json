@@ -3,6 +3,7 @@
   "issue": 1989,
   "baseStable": "v2.2.0",
   "category": "major",
+  "userAffected": true,
   "rationale": "Adds Dutch, Spanish and Turkish to the four interface languages of v2.2.0.",
   "summary": {
     "ru": "Интерфейс доступен на нидерландском, испанском и турецком.",

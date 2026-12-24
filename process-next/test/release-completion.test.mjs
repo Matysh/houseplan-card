@@ -35,7 +35,7 @@ test('large release membership completes through a capacity-limited GitHub trans
   assert.ok(peak <= 8, 'membership inspection must respect transport capacity');
 });
 test('partial issue completion resumes after S8 removal without duplicate comment, tests or publication', async () => {
-  const f = fixture(), issue = { number: 1, state: 'open', labels: ['S8-merged', 'track:show', 'bug'] }, comments = [];
+  const f = fixture(), issue = { number: 1, state: 'open', labels: ['S8-merged', 'track:show', 'bug', 'user-affected'] }, comments = [];
   let closeAttempts = 0, hacs = 0, reads = [];
   const api = { owner: 'o', repo: 'r',
     getIssue: async number => { reads.push(number); assert.equal(number, 1); return structuredClone(issue); },
@@ -46,7 +46,7 @@ test('partial issue completion resumes after S8 removal without duplicate commen
   };
   const args = { api, onUpdate: f.onUpdate, verifyDelivery: async () => { hacs++; return { hacsAvailable: true, tag: f.candidate.tag, artifactDigest: D }; } };
   let result = await completePublishedRelease({ ...args, candidate: f.candidate });
-  assert.equal(result.status, 'pending'); assert.equal(issue.state, 'open'); assert.deepEqual(issue.labels, ['track:show', 'bug']);
+  assert.equal(result.status, 'pending'); assert.equal(issue.state, 'open'); assert.deepEqual(issue.labels, ['track:show', 'bug', 'user-affected']);
   assert.equal(comments.length, 1); assert.match(comments[0].body, /закрытие задачи ещё не завершено/);
   assert.doesNotMatch(comments[0].body, /S8 → закрыта/);
   const delayComment = comments[0].body;

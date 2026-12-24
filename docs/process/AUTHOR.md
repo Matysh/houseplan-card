@@ -31,6 +31,12 @@
 `docs/release-ledger/cycle.json`. Значение
 `baseStable` задаёт каталог записи `docs/release-ledger/<baseStable>/<issue>.json`
 и поле `baseStable` внутри неё. Значение `targetStable` указывает целевой выпуск.
+В записи `major` или `stable-fix` укажи `"userAffected": true` либо `false`: заметит ли
+результат пользователь предыдущего stable. Повышение минимума Home Assistant — `false`.
+По этому полю после слияния ставится метка `user-affected`. Правила — в PROCESS,
+раздел «Очередь и завершение».
+
+Закрываешь выполненную задачу без слияния — назначь ей текущий milestone сам.
 
 Если изменение видно на скриншотах E2E, объяви его в той же записи:
 

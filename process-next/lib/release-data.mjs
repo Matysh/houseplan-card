@@ -56,34 +56,92 @@ export async function frameAnnouncementProblem({ git, issue, materialSha }) {
   } catch { return null; }
 }
 
-export async function readTaskReleaseMilestone({ git, materialSha, issue, fallbackSha }) {
-  if (!sha(materialSha) || !Number.isSafeInteger(issue) || issue < 1)
-    return { status: 'pending', issue, reason: 'Release bookkeeping needs the actual task commit and issue' };
-  try {
-    const cycle = JSON.parse(await git.git(['show', `${materialSha}:docs/release-ledger/cycle.json`]));
-    if (!/^v\d+\.\d+\.\d+$/.test(cycle.baseStable ?? '') || !Number.isSafeInteger(cycle.milestone?.number) || cycle.milestone.number < 1)
-      throw Error('Release cycle has no explicit base and milestone');
-    const readEntry = async commit => {
-      const entry = JSON.parse(await git.git(['show', `${commit}:docs/release-ledger/${cycle.baseStable}/${issue}.json`]));
-      if (entry.issue !== issue || entry.baseStable !== cycle.baseStable || !categories.has(entry.category))
-        throw Error('Release classification does not describe this issue and cycle');
-      return entry;
-    };
-    let entry;
-    try { entry = await readEntry(materialSha); }
-    catch (error) {
-      if (!sha(fallbackSha) || fallbackSha === materialSha) throw error;
-      // Repair a missing record later without merging the task again. Its original
-      // cycle is immutable: a newer cycle in dev cannot reassign an old task.
-      entry = await readEntry(fallbackSha);
-    }
-    return { status: 'ready', issue, category: entry.category, cycle,
-      cycleMilestone: cycle.milestone.number,
-      milestone: ['major', 'stable-fix'].includes(entry.category) ? cycle.milestone.number : null };
-  } catch (error) {
-    return { status: 'pending', issue, reason: `Release bookkeeping is not available: ${error.message}` };
+/** Put on tasks whose result a user of the previous stable can notice (#1994). */
+export const USER_AFFECTED = 'user-affected';
+
+/** JSON of one commit. null only when Git confirms that the file is not there. */
+async function jsonAt(git, commit, path) {
+  let text;
+  try { text = await git.git(['show', `${commit}:${path}`]); }
+  catch (error) {
+    if (await git.git(['ls-tree', '--name-only', commit, path])) throw error;
+    return null;
   }
+  return JSON.parse(text);
 }
+const planned = cycle => Number.isSafeInteger(cycle?.milestone?.number) && cycle.milestone.number > 0;
+
+/** The milestone of the version period in which this task was merged. It needs no
+ * release entry: every finished task belongs to its period. `settled` marks an
+ * answer that only a new dev commit can change. */
+export async function readTaskCycle({ git, materialSha, fallbackSha }) {
+  if (!sha(materialSha)) return { milestone: null, reason: 'Release bookkeeping needs the actual task commit' };
+  const path = 'docs/release-ledger/cycle.json';
+  try {
+    let cycle = await jsonAt(git, materialSha, path);
+    if (!/^v\d+\.\d+\.\d+$/.test(cycle?.baseStable ?? ''))
+      return { milestone: null, settled: true, reason: 'Release cycle of the merged commit has no explicit base' };
+    if (!planned(cycle) && sha(fallbackSha) && fallbackSha !== materialSha) {
+      // The same period may get its target later. A newer period never takes the task.
+      const later = await jsonAt(git, fallbackSha, path);
+      if (later?.baseStable === cycle.baseStable && planned(later)) cycle = later;
+    }
+    return planned(cycle) ? { milestone: cycle.milestone.number, title: cycle.milestone.title ?? null }
+      : { milestone: null, settled: true, reason: `Release cycle after ${cycle.baseStable} has no planned milestone` };
+  } catch (error) { return { milestone: null, reason: `Release cycle is not available: ${error.message}` }; }
+}
+
+/** What an entry says about the user, or why it does not say it yet. */
+function entryImpact(entry, { issue, baseStable }) {
+  if (entry.issue !== issue || entry.baseStable !== baseStable || !categories.has(entry.category))
+    return { problem: 'Release classification does not describe this issue and cycle' };
+  if (!['major', 'stable-fix'].includes(entry.category)) return entry.userAffected === true
+    ? { problem: `${entry.category} cannot have userAffected: true; correct the category or the field` }
+    : { affected: false, why: entry.category };
+  // The category alone does not decide: a new Home Assistant minimum is major too.
+  return typeof entry.userAffected === 'boolean' ? { affected: entry.userAffected, why: entry.category }
+    : { problem: `${entry.category} needs userAffected: true or false` };
+}
+
+/** Did this task change what users of the previous stable get? `affected` is
+ * undefined while nobody can tell; `settled` as in readTaskCycle. The entry is read
+ * for every layer: S6 may treat a shipped change as infrastructure. */
+export async function readTaskUserImpact({ git, task, fallbackSha }) {
+  const issue = task.issue, reasons = [];
+  if (!sha(task.mergedSha)) return { reason: 'Release bookkeeping needs the actual task commit' };
+  try {
+    const baseStable = (await jsonAt(git, task.mergedSha, 'docs/release-ledger/cycle.json'))?.baseStable;
+    if (!/^v\d/.test(baseStable ?? '')) return { settled: true, reason: 'Release cycle of the merged commit has no explicit base' };
+    const path = `docs/release-ledger/${baseStable}/${issue}.json`;
+    // A later repair counts only in the cycle of the original merge.
+    for (const commit of new Set([task.mergedSha, fallbackSha].filter(sha))) {
+      const entry = await jsonAt(git, commit, path);
+      const impact = entry ? entryImpact(entry, { issue, baseStable }) : null;
+      if (typeof impact?.affected === 'boolean') return impact;
+      if (impact) reasons.push(impact.problem);
+    }
+    if (!reasons.length) {
+      if (task.releaseTag) return { affected: false, why: 'release-return' };
+      const changesProduct = task.layer === 'docs' ? false : await taskChangesProduct({ git, task });
+      if (changesProduct === false) return { affected: false, why: 'not-shipped' };
+      if (changesProduct === null) return { reason: 'Git cannot tell whether the task changed the shipped product' };
+      reasons.push(`Release entry ${path} is missing`);
+    }
+    return { settled: true, reason: reasons.at(-1) };
+  } catch (error) { return { reason: `Release classification is not available: ${error.message}` }; }
+}
+
+/** A reminder before the merge about an entry that cannot decide the label. */
+export async function userImpactProblem({ git, issue, materialSha }) {
+  try {
+    const baseStable = await baseStableAt(git, materialSha);
+    const entry = await jsonAt(git, materialSha, `docs/release-ledger/${baseStable}/${issue}.json`);
+    return entry && (entryImpact(entry, { issue, baseStable }).problem ?? null);
+  } catch { return null; }
+}
+
+/** Closed tasks of a version that users can notice: the "full list" of an announcement. */
+export const userChangesQuery = tag => `/issues?q=is:issue+is:closed+milestone:${tag.replace(/^v/, '')}+label:${USER_AFFECTED}`;
 
 /** Membership is derived from the immutable candidate history, never from a live S8 query. */
 export async function buildCandidateMembership({ git, candidateSha, baseSha = null, tag, tasks = [], previousMembership }) {
