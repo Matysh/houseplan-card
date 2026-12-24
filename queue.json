@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53215,
-  "nextTicket": 1253,
+  "revision": 53216,
+  "nextTicket": 1254,
   "nextFence": 1252,
   "tasks": {
     "1210": {
@@ -2398,6 +2398,20 @@
         "status": "not-required"
       }
     },
+    "1975": {
+      "issue": 1975,
+      "track": "ask",
+      "layer": "product",
+      "branch": "issue/1975-retire-pre-graph-plans",
+      "materialSha": "71a70dd2c9353d3f8259d8f19822ed29b6d6cbe5",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1253,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798093731957,
+      "reviewEntry": 1
+    },
     "1976": {
       "issue": 1976,
       "branch": "codex/1976-user-changelog-220",
@@ -3427,7 +3441,8 @@
     }
   },
   "waiting": [
-    1981
+    1981,
+    1975
   ],
   "active": {
     "issue": 1973,
@@ -3709,6 +3724,19 @@
         "track": "show",
         "layer": "docs",
         "materialSha": "ebcdad33d59b16a46a500a2c06c61dd04897490b"
+      }
+    },
+    "finish:33bdf9aa-47bd-4e3e-b3f9-40a8d1311a50": {
+      "digest": "e2c64803e509016373c39111bc4e45ae24a58722aeb7880950b45275bedb055c",
+      "issue": 1975,
+      "message": {
+        "kind": "queued",
+        "issue": 1975,
+        "at": 1798093731957,
+        "entry": 1,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "71a70dd2c9353d3f8259d8f19822ed29b6d6cbe5"
       }
     }
   },
