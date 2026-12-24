@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53245,
+  "revision": 53246,
   "nextTicket": 1254,
   "nextFence": 1253,
   "tasks": {
@@ -2445,124 +2445,25 @@
     },
     "1981": {
       "issue": 1981,
+      "branch": "codex/1981-emoji-notes-220",
       "track": "show",
       "layer": "docs",
-      "branch": "codex/1981-emoji-notes-220",
-      "materialSha": "55b3eb4e1605ed9b281a6dac7706128d5daa452b",
-      "syncMode": "merge",
-      "mergeSourceSha": "f6c9b33c3721c857956af6b69e45ba0596713659",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1252,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798093696907,
-      "reviewEntry": 1,
-      "patchId": "8d81a55e985f3b0289e6059db2d9a1b6a7c99d96",
-      "changedFiles": [
-        "docs/changelog_user_stable_en.md",
-        "docs/changelog_user_stable_ru.md"
-      ],
-      "s6": null,
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "cfd6d3f62c129f9cf292598ca9717f266b307c01",
+      "mergedSha": "55b3eb4e1605ed9b281a6dac7706128d5daa452b",
+      "mergedAt": 1798094910087,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1981:1:8d81a55e985f3b0289e6059db2d9a1b6a7c99d96:cfd6d3f62c129f9cf292598ca9717f266b307c01",
-      "reviewMaterial": {
-        "materialSha": "55b3eb4e1605ed9b281a6dac7706128d5daa452b",
-        "expectedBase": "cfd6d3f62c129f9cf292598ca9717f266b307c01",
-        "patchId": "8d81a55e985f3b0289e6059db2d9a1b6a7c99d96"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1981:1:8d81a55e985f3b0289e6059db2d9a1b6a7c99d96:cfd6d3f62c129f9cf292598ca9717f266b307c01",
-        "eventId": "github:51529076801:1:tick:0:review-retry",
-        "at": 1798094660871,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1981,
-        "requestId": "review:1981:1:8d81a55e985f3b0289e6059db2d9a1b6a7c99d96:cfd6d3f62c129f9cf292598ca9717f266b307c01",
-        "kind": "code",
-        "base": "cfd6d3f62c129f9cf292598ca9717f266b307c01",
-        "materialSha": "55b3eb4e1605ed9b281a6dac7706128d5daa452b",
-        "patchId": "8d81a55e985f3b0289e6059db2d9a1b6a7c99d96",
-        "workflowRunId": 51529280947,
-        "workflowRunAttempt": 1,
-        "materialDigest": "af2717ec1d7e0c6b04c908c6b6f4f3b916b36f6eb37ee52d5d7538d0ddd104a0",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Можно принимать. В dev изменены только блоки v2.2.0 в `docs/changelog_user_stable_ru.md` и `docs/changelog_user_stable_en.md`. Пять маркеров списка `- ` заменены на эмодзи 🏠/🪜/💡/🛋️/🛠️, между пунктами добавлены пустые строки. Текст пунктов, абзац про геометрию, ссылка на milestone 24, маркеры `release`/`base` и заголовок не изменились. Блоки предыдущих версий и разбор файла инструментами выпуска не затронуты. Блокеров нет. Страницу GitHub Release и сам Telegram-пост из материала проверить нельзя.",
-          "understanding": "Проблема: анонс 2.2.0 уже отправлен в Telegram, и там пункты оформлены эмодзи и разделены пустыми строками. В репозитории тот же текст был маркированным списком `- **…**`, поэтому оформление расходилось. До правки блок v2.2.0 был списком из пяти пунктов. После правки пункты оформлены как в предыдущих записях (2.1.3, 2.1.2): эмодзи, жирный заголовок, пустая строка между пунктами. Изменение в main внесено коммитом f6c9b33. В dev его перенесли коммитом ebcdad3 и слиянием 55b3eb4 с base cfd6d3f. Поэтому разница base→head содержит только эти два файла. Я прочитал оба файла в head целиком в нужном диапазоне. Ещё проверил по коду, как раздел читается: `scripts/user-stable-changelog.mjs` (`userStableSection`, `composeUserStableNotes`) и `process-next/lib/release-preparation.mjs` (`readAuthoredReleaseTexts`).",
-          "analysis": [
-            {
-              "topic": "Смысл и текст пунктов не изменились",
-              "assessment": "В каждой строке заменён только префикс `- ` на эмодзи с пробелом, остальной текст совпадает с прежним символ в символ. Порядок пунктов, жирные заголовки, абзац «Мы также переработали…» / «We also reworked…» и итоговая ссылка не тронуты. В обоих языках одинаковый набор эмодзи в одинаковом порядке, поэтому RU и EN согласованы между собой.",
-              "evidence": "Сравнение строк diff и текущих строк 17–29 в обоих файлах; ссылка `https://github.com/Matysh/houseplan-card/milestone/24?closed=1` осталась в строке 29 каждого файла."
-            },
-            {
-              "topic": "Совместимость с инструментами выпуска",
-              "assessment": "`userStableSection` ищет ровно один маркер `<!-- release: v2.2.0 -->` и маркер `<!-- base: … -->`. Ещё он требует, чтобы тело начиналось с точного заголовка и пустой строки и не содержало `<!--`. Ни одно из этих условий правка не затрагивает. Формат пунктов парсер не проверяет. Тег v2.2.0 и base v2.1.3 остались прежними.",
-              "evidence": "`scripts/user-stable-changelog.mjs:18-31`; `process-next/lib/release-preparation.mjs:109-113`; строки 13–15 обоих changelog."
-            },
-            {
-              "topic": "Согласованность с прошлыми записями",
-              "assessment": "Новое оформление повторяет записи 2.1.3 и 2.1.2: эмодзи, жирный заголовок, пустая строка между пунктами. Значит, правка устраняет выбивавшийся из общего вида список, а не вводит новый формат.",
-              "evidence": "`docs/changelog_user_stable_ru.md:35-45`, `docs/changelog_user_stable_en.md:35-45`."
-            },
-            {
-              "topic": "Объём изменения",
-              "assessment": "Блоки предыдущих версий, вводные абзацы и другие файлы не изменены. Продуктового кода в diff нет, поэтому прогоны тестов здесь не нужны.",
-              "evidence": "`changedFiles` содержит только два changelog; в diff два hunk по 13→17 строк, оба внутри блока v2.2.0."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Проверял только чтением файлов: открыл оба changelog в head, diff base→head, историю коммитов и код разбора раздела. Ничего не запускал. Результатов прогонов от S6 нет, и для этой документационной правки они не нужны. Не проверено, потому что этих данных нет в материале: обновлённое описание на странице GitHub Release, текущее состояние ветки main за пределами истории коммитов и точный текст опубликованного Telegram-поста. Совпадение с Telegram я принимаю по формулировке задачи. Неизменность тега и файлов выпуска тоже не проверял: из материала видно только, что в diff нет ни тегов, ни файлов выпуска."
-        },
-        "usage": {
-          "input_tokens": 8,
-          "cache_creation_input_tokens": 23743,
-          "cache_read_input_tokens": 53304,
-          "output_tokens": 3476,
-          "output_tokens_details": {
-            "thinking_tokens": 536
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 23743,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nМожно принимать. В dev изменены только блоки v2.2.0 в `docs/changelog_user_stable_ru.md` и `docs/changelog_user_stable_en.md`. Пять маркеров списка `- ` заменены на эмодзи 🏠/🪜/💡/🛋️/🛠️, между пунктами добавлены пустые строки. Текст пунктов, абзац про геометрию, ссылка на milestone 24, маркеры `release`/`base` и заголовок не изменились. Блоки предыдущих версий и разбор файла инструментами выпуска не затронуты. Блокеров нет. Страницу GitHub Release и сам Telegram-пост из материала проверить нельзя.\n\n## Понимание решения\n\nПроблема: анонс 2.2.0 уже отправлен в Telegram, и там пункты оформлены эмодзи и разделены пустыми строками. В репозитории тот же текст был маркированным списком `- **…**`, поэтому оформление расходилось. До правки блок v2.2.0 был списком из пяти пунктов. После правки пункты оформлены как в предыдущих записях (2.1.3, 2.1.2): эмодзи, жирный заголовок, пустая строка между пунктами. Изменение в main внесено коммитом f6c9b33. В dev его перенесли коммитом ebcdad3 и слиянием 55b3eb4 с base cfd6d3f. Поэтому разница base→head содержит только эти два файла. Я прочитал оба файла в head целиком в нужном диапазоне. Ещё проверил по коду, как раздел читается: `scripts/user-stable-changelog.mjs` (`userStableSection`, `composeUserStableNotes`) и `process-next/lib/release-preparation.mjs` (`readAuthoredReleaseTexts`).\n\n## Разбор решения\n\n### Смысл и текст пунктов не изменились\n\nВ каждой строке заменён только префикс `- ` на эмодзи с пробелом, остальной текст совпадает с прежним символ в символ. Порядок пунктов, жирные заголовки, абзац «Мы также переработали…» / «We also reworked…» и итоговая ссылка не тронуты. В обоих языках одинаковый набор эмодзи в одинаковом порядке, поэтому RU и EN согласованы между собой.\n\nОснование: Сравнение строк diff и текущих строк 17–29 в обоих файлах; ссылка `https://github.com/Matysh/houseplan-card/milestone/24?closed=1` осталась в строке 29 каждого файла.\n\n### Совместимость с инструментами выпуска\n\n`userStableSection` ищет ровно один маркер `<!-- release: v2.2.0 -->` и маркер `<!-- base: … -->`. Ещё он требует, чтобы тело начиналось с точного заголовка и пустой строки и не содержало `<!--`. Ни одно из этих условий правка не затрагивает. Формат пунктов парсер не проверяет. Тег v2.2.0 и base v2.1.3 остались прежними.\n\nОснование: `scripts/user-stable-changelog.mjs:18-31`; `process-next/lib/release-preparation.mjs:109-113`; строки 13–15 обоих changelog.\n\n### Согласованность с прошлыми записями\n\nНовое оформление повторяет записи 2.1.3 и 2.1.2: эмодзи, жирный заголовок, пустая строка между пунктами. Значит, правка устраняет выбивавшийся из общего вида список, а не вводит новый формат.\n\nОснование: `docs/changelog_user_stable_ru.md:35-45`, `docs/changelog_user_stable_en.md:35-45`.\n\n### Объём изменения\n\nБлоки предыдущих версий, вводные абзацы и другие файлы не изменены. Продуктового кода в diff нет, поэтому прогоны тестов здесь не нужны.\n\nОснование: `changedFiles` содержит только два changelog; в diff два hunk по 13→17 строк, оба внутри блока v2.2.0.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nПроверял только чтением файлов: открыл оба changelog в head, diff base→head, историю коммитов и код разбора раздела. Ничего не запускал. Результатов прогонов от S6 нет, и для этой документационной правки они не нужны. Не проверено, потому что этих данных нет в материале: обновлённое описание на странице GitHub Release, текущее состояние ветки main за пределами истории коммитов и точный текст опубликованного Telegram-поста. Совпадение с Telegram я принимаю по формулировке задачи. Неизменность тега и файлов выпуска тоже не проверял: из материала видно только, что в diff нет ни тегов, ни файлов выпуска.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: cfd6d3f62c129f9cf292598ca9717f266b307c01 → 55b3eb4e1605ed9b281a6dac7706128d5daa452b\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1981, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nМатериал для dev — слияние документационного коммита main; в дереве изменены только блоки v2.2.0 в docs/changelog_user_stable_ru.md и docs/changelog_user_stable_en.md. Сверяем пять пунктов, неизменность смысла, исходные ссылки в обоих файлах, предыдущие версии и точный тег. Продуктовых изменений нет.\n```\n\n</details>\n",
-        "createdAt": "2026-12-24T06:47:41.857Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1981,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1981",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "Материал для dev — слияние документационного коммита main; в дереве изменены только блоки v2.2.0 в docs/changelog_user_stable_ru.md и docs/changelog_user_stable_en.md. Сверяем пять пунктов, неизменность смысла, исходные ссылки в обоих файлах, предыдущие версии и точный тег. Продуктовых изменений нет."
-        },
-        "artifactId": 17744841775,
-        "runId": 51529280947,
-        "runAttempt": 1,
-        "completedAt": "2026-12-24T06:47:45Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51529280947",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "cfd6d3f62c129f9cf292598ca9717f266b307c01"
+      "devBuild": {
+        "status": "not-required"
       }
     }
   },
@@ -3528,19 +3429,7 @@
   "waiting": [
     1975
   ],
-  "active": {
-    "issue": 1981,
-    "worker": "github-coordinator",
-    "token": "1252:github:51529008223:1:tick:1:admit",
-    "fence": 1252,
-    "materialSha": "55b3eb4e1605ed9b281a6dac7706128d5daa452b",
-    "expectedBase": "cfd6d3f62c129f9cf292598ca9717f266b307c01",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798094581010,
-    "expiresAt": 1798098505040,
-    "patchId": "8d81a55e985f3b0289e6059db2d9a1b6a7c99d96",
-    "reviewRequest": "review:1981:1:8d81a55e985f3b0289e6059db2d9a1b6a7c99d96:cfd6d3f62c129f9cf292598ca9717f266b307c01"
-  },
+  "active": null,
   "events": {
     "github:51519528139:1:spec:1975:spec-request": {
       "digest": "514e9080eecb8d5d19a2decef1d32446c7045206de8b6bd3a68e7b5883c74739",
@@ -3581,46 +3470,6 @@
     "github:51521860710:1:completions:report:a50b5efcbf1cfb0becd9f628665c5eac73f3c511da777bc2b7e79d0286d9f2ed": {
       "digest": "06a06f5329159de0b8059e0264098605c9c111ddd8e12205bb144f4c903847b3",
       "issue": 1975
-    },
-    "github:51529008223:1:completions:message:a7a4481d24bfaf9ec06c2a99f83272849313e983ee9384cd7eefe50a263848a8": {
-      "digest": "65612ce756fee6bb76b9ad2fdfa2c5f630b5377e0ea70ca2e727cd3e9aa03d52",
-      "issue": 1981
-    },
-    "finish:e6cb84be-eb97-4b68-b99c-cff215ec4f23:finish:1:synchronized": {
-      "digest": "0cd9d6c8867c53a7dfbb46e8c3796befc02f3e92b99370ba41142607c45f34e0",
-      "issue": 1981
-    },
-    "finish:e6cb84be-eb97-4b68-b99c-cff215ec4f23:finish:2:s6-label": {
-      "digest": "a71b310bdc55416c86f31f967755fbb8595c995e8259369d1c711d23e5db3b6b",
-      "issue": 1981
-    },
-    "finish:e6cb84be-eb97-4b68-b99c-cff215ec4f23:finish:3:review-requested": {
-      "digest": "20f92c2f5811ab6d5d000c086dcfd545e9f29cb8e6eb848338d2ad67b8a33010",
-      "issue": 1981
-    },
-    "github:51529076801:1:tick:0:review-retry": {
-      "digest": "7146f455d668efba6bb1dcb458dcf2026a47dc5fbb1f2b3080420d2c33dd5772",
-      "issue": 1981
-    },
-    "github:51529076801:1:completions:message:d31511af754e8f641f92d7a57626374c69cae0537afd950e1540c9adab2fb41c": {
-      "digest": "7bc2942adcabcf8e1045eadd842bf0533fc7eff784185e3554506798eae11852",
-      "issue": 1981
-    },
-    "dev-build:51529008223:1:webhook": {
-      "digest": "a23a1632d04a111c6e1e0cc204de29eb58977ecd7b727d5e531b10e5624a6c46",
-      "issue": 1981
-    },
-    "dev-build:51529008223:1:webhook:d2da278f-3b4e-4378-b3de-ef294fd1e48b:delivered": {
-      "digest": "21a1cb59f85d621975309a73266b5033faec0f1647235997e49dfafbac1d053d",
-      "issue": 1981
-    },
-    "finish:e6cb84be-eb97-4b68-b99c-cff215ec4f23:finish:6:review-presentation": {
-      "digest": "5684df59c21f16815fffcd643b921fdcfd3a4375e6188d351bffd729d050a138",
-      "issue": 1981
-    },
-    "finish:e6cb84be-eb97-4b68-b99c-cff215ec4f23:finish:6:review-complete": {
-      "digest": "99526d7853bdc90e9e68271e4dc543e31c5f33fbee7e830228f2b0684f7ee6d5",
-      "issue": 1981
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -3668,20 +3517,6 @@
         "delivered": true
       }
     },
-    "ready:1981:d59f87a4-8e08-4ef3-ad11-344674ee7877": {
-      "digest": "b39b32397138ca9202d78cea18e69ce8b6b71640aea282cbb7697bb0b961caa4",
-      "issue": 1981,
-      "message": {
-        "kind": "queued",
-        "issue": 1981,
-        "at": 1798093696907,
-        "entry": 1,
-        "track": "show",
-        "layer": "docs",
-        "materialSha": "ebcdad33d59b16a46a500a2c06c61dd04897490b",
-        "delivered": true
-      }
-    },
     "finish:33bdf9aa-47bd-4e3e-b3f9-40a8d1311a50": {
       "digest": "e2c64803e509016373c39111bc4e45ae24a58722aeb7880950b45275bedb055c",
       "issue": 1975,
@@ -3693,42 +3528,6 @@
         "track": "ask",
         "layer": "product",
         "materialSha": "71a70dd2c9353d3f8259d8f19822ed29b6d6cbe5",
-        "delivered": true
-      }
-    },
-    "github:51529008223:1:tick:1:admit": {
-      "digest": "9ad9be4ae7c4e233e30a4fdc4beb43725217c1e7c4f0cf92e5d0d18ba398cb16",
-      "issue": 1981,
-      "message": {
-        "kind": "admitted",
-        "issue": 1981,
-        "at": 1798094581010,
-        "entry": 1,
-        "track": "show",
-        "layer": "docs",
-        "materialSha": "ebcdad33d59b16a46a500a2c06c61dd04897490b",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:e6cb84be-eb97-4b68-b99c-cff215ec4f23:finish:2:s6-complete": {
-      "digest": "6c4ba6bef6129e7ff11b1bdd40d89560bd1f1ea51b5eda5fe0565b21bf198167",
-      "issue": 1981,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1981,
-        "at": 1798094631287,
-        "entry": 1,
-        "track": "show",
-        "layer": "docs",
-        "materialSha": "55b3eb4e1605ed9b281a6dac7706128d5daa452b",
-        "phase": "review",
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "Материал для dev — слияние документационного коммита main; в дереве изменены только блоки v2.2.0 в docs/changelog_user_stable_ru.md и docs/changelog_user_stable_en.md. Сверяем пять пунктов, неизменность смысла, исходные ссылки в обоих файлах, предыдущие версии и точный тег. Продуктовых изменений нет.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     },
