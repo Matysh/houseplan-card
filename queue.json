@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53511,
-  "nextTicket": 1270,
+  "revision": 53512,
+  "nextTicket": 1271,
   "nextFence": 1270,
   "tasks": {
     "1210": {
@@ -2120,14 +2120,14 @@
       "track": "show",
       "layer": "product",
       "branch": "claude/1979",
-      "materialSha": "babed77d13a6facb0f24ea1d9c5d54332a7d6bb0",
+      "materialSha": "21fb136848f8840e4e1aefb4b8d6deda75c43c77",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1269,
-      "queued": false,
+      "ticket": 1270,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1798114631855,
-      "reviewEntry": 1,
+      "readyAt": 1798117189761,
+      "reviewEntry": 2,
       "patchId": "cd6d66bacfe7af31a20f886ff6adf22630392dac",
       "changedFiles": [
         "PROCESS.md",
@@ -2169,20 +2169,6 @@
         "execution": "github"
       },
       "reviewRound": 1,
-      "reviewRequest": "review:1979:1:cd6d66bacfe7af31a20f886ff6adf22630392dac:179a5fe58575133e09b77e3e7e868613d84e4587",
-      "reviewMaterial": {
-        "materialSha": "babed77d13a6facb0f24ea1d9c5d54332a7d6bb0",
-        "expectedBase": "179a5fe58575133e09b77e3e7e868613d84e4587",
-        "patchId": "cd6d66bacfe7af31a20f886ff6adf22630392dac"
-      },
-      "reviewRetry": {
-        "requestId": "review:1979:1:cd6d66bacfe7af31a20f886ff6adf22630392dac:179a5fe58575133e09b77e3e7e868613d84e4587",
-        "eventId": "github:51585145759:1:tick:0:review-retry",
-        "at": 1798115370723,
-        "runId": null,
-        "runAttempt": null
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1979:1:cd6d66bacfe7af31a20f886ff6adf22630392dac:179a5fe58575133e09b77e3e7e868613d84e4587",
         "at": 1798115854118
@@ -3461,7 +3447,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1979
+  ],
   "active": null,
   "events": {
     "finish:46bdfa63-7278-4ee2-89ef-c471a7a7fac3:finish:2:synchronized": {
@@ -3651,6 +3639,29 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:6d430e61-abc6-498a-b947-ad2f571dc17f": {
+      "digest": "9e70562207fab7c6b33e14b6cd6422dc8c0ccd274c4432958bdad08eedf74cd9",
+      "issue": 1979,
+      "message": {
+        "kind": "queued",
+        "issue": 1979,
+        "at": 1798117189761,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "21fb136848f8840e4e1aefb4b8d6deda75c43c77",
+        "evidence": {
+          "id": "20261224T122027822-f1b1c3e0",
+          "requestId": "s6:1979:b189b704aa8d30e794d709a907a85cde",
+          "runId": 51583331389,
+          "materialSha": "babed77d13a6facb0f24ea1d9c5d54332a7d6bb0",
+          "status": "passed",
+          "finishedAt": "2026-12-24T12:28:51.000Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51583331389",
+          "execution": "github"
+        }
       }
     }
   },
