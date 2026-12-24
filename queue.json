@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53395,
+  "revision": 53396,
   "nextTicket": 1264,
   "nextFence": 1264,
   "tasks": {
@@ -2336,14 +2336,27 @@
       "track": "show",
       "layer": "infra",
       "branch": "claude/1983",
-      "materialSha": "e688611ddf8e9701b555df099c2e9a7166c9b603",
+      "materialSha": "ab1b652ed49fcb36cc0ba415eb6a3b9c25d1e2c3",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1263,
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1798106780895,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "b22507fbd0018d4363e51bfd27b0fc54d0d5eb5e",
+      "changedFiles": [
+        "PROCESS.md",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/feature-notes.md",
+        "docs/stable-notes/README.md",
+        "process-next/cli.mjs",
+        "process-next/lib/release-preparation.mjs",
+        "process-next/lib/stable-notes.mjs",
+        "process-next/test/release-preparation.test.mjs",
+        "process-next/test/stable-notes.test.mjs"
+      ]
     },
     "1985": {
       "issue": 1985,
@@ -3436,13 +3449,18 @@
     "worker": "github-coordinator",
     "token": "1263:github:51564042392:1:tick:1:admit",
     "fence": 1263,
-    "materialSha": "e688611ddf8e9701b555df099c2e9a7166c9b603",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "ab1b652ed49fcb36cc0ba415eb6a3b9c25d1e2c3",
+    "expectedBase": "7c5b16e3f9bc247806b668e35a5df3c22a50eda9",
+    "phase": "testing",
     "admittedAt": 1798107515832,
-    "expiresAt": 1798107815832
+    "expiresAt": 1798107825367,
+    "patchId": "b22507fbd0018d4363e51bfd27b0fc54d0d5eb5e"
   },
   "events": {
+    "finish:bf6ac17e-fd3a-411c-9760-df343cbbf892:finish:1:synchronized": {
+      "digest": "018f746b4f3d359e98e9de1ccb35a591a6c9f8d038f013ce9583bf2394068e99",
+      "issue": 1983
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
