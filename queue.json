@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53453,
+  "revision": 53454,
   "nextTicket": 1267,
   "nextFence": 1267,
   "tasks": {
@@ -2157,25 +2157,25 @@
     },
     "1977": {
       "issue": 1977,
+      "branch": "claude/1977",
       "track": "ship",
       "layer": "docs",
-      "branch": "claude/1977",
-      "materialSha": "46799d39b96d1ecf3a1a39b6830fe29538fc3159",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1266,
-      "queued": false,
-      "status": "S6-in-progress",
-      "readyAt": 1798111271401,
-      "reviewEntry": 1,
-      "patchId": "0dfcef6772fd3a5e5d86dff6e7ca0a7aaa8229b8",
-      "changedFiles": [
-        "docs/SCOPE.md"
-      ],
-      "s6": null,
-      "automationError": "automation-error",
-      "automationSince": 1798111300779,
-      "automationDetail": "Git push failed (exit 1)"
+      "status": "S8-merged",
+      "expectedBase": "e8323a71b9f1791d51c254e2903421756238117f",
+      "mergedSha": "46799d39b96d1ecf3a1a39b6830fe29538fc3159",
+      "mergedAt": 1798111364194,
+      "mergedFromStatus": "S6-in-progress",
+      "branchDeleted": true,
+      "removedToRelease": true,
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
+      },
+      "devBuild": {
+        "status": "not-required"
+      }
     },
     "1978": {
       "issue": 1978,
@@ -3396,39 +3396,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1977,
-    "worker": "finish",
-    "token": "1266:finish:eceffe78-e887-4729-a152-92c41e17eb43:finish:1:admit",
-    "fence": 1266,
-    "materialSha": "46799d39b96d1ecf3a1a39b6830fe29538fc3159",
-    "expectedBase": "e8323a71b9f1791d51c254e2903421756238117f",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798111278703,
-    "expiresAt": 1798114889673,
-    "patchId": "0dfcef6772fd3a5e5d86dff6e7ca0a7aaa8229b8"
-  },
+  "active": null,
   "events": {
-    "finish:eceffe78-e887-4729-a152-92c41e17eb43:finish:2:synchronized": {
-      "digest": "38b7b362d37d41b84d80fedd7fb5090cb477c8889851ac8241aee9e0689232ce",
-      "issue": 1977
-    },
-    "finish:eceffe78-e887-4729-a152-92c41e17eb43:finish:3:s6-complete": {
-      "digest": "17c24f998a49b9ec84c77ed1cdf319ed7c02a09ca87aac01534d713c64540e49",
-      "issue": 1977
-    },
-    "finish:eceffe78-e887-4729-a152-92c41e17eb43:finish:4:automation-pending": {
-      "digest": "35000e5f53e6eed7549373559dd0d98ba126d8e1908f0fc242235ea1ca03d8b5",
-      "issue": 1977
-    },
-    "github:51574287260:1:completions:message:2c6b96e8e604fa18c2705a4f7f13b6c017685f2622b60cc7afb4c1cd43e5e111": {
-      "digest": "0acb0ee75602e6fab954a936f5b39fdce73852523c91ac81494d195eb0552578",
-      "issue": 1977
-    },
-    "github:51574287260:1:completions:message:5bf2c34d6a2b30e6a9f7aa6318dfa60dce54e46ccaf39fcdac2f902b56faf563": {
-      "digest": "3b30ef27d2fa26ae611d3a6051c99291532099c8d459ec0d80bcb7de4c00e068",
-      "issue": 1977
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3454,35 +3423,6 @@
         "track": "show",
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:eceffe78-e887-4729-a152-92c41e17eb43": {
-      "digest": "819bc973a03286fd256a47b0d68fd73352d4c9b9fd65aee9ec0f59a070021ae7",
-      "issue": 1977,
-      "message": {
-        "kind": "queued",
-        "issue": 1977,
-        "at": 1798111271401,
-        "entry": 1,
-        "track": "ship",
-        "layer": "docs",
-        "materialSha": "0de8c3183ac253cd1da9c8cec4c502f52e98e943",
-        "delivered": true
-      }
-    },
-    "finish:eceffe78-e887-4729-a152-92c41e17eb43:finish:1:admit": {
-      "digest": "0d87c10db968649f40019a20b9c85e5507a11885682b4ad22a132d58c2171009",
-      "issue": 1977,
-      "message": {
-        "kind": "admitted",
-        "issue": 1977,
-        "at": 1798111278703,
-        "entry": 1,
-        "track": "ship",
-        "layer": "docs",
-        "materialSha": "0de8c3183ac253cd1da9c8cec4c502f52e98e943",
         "phase": "sync",
         "delivered": true
       }
