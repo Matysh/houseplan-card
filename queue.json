@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53173,
-  "nextTicket": 1249,
+  "revision": 53174,
+  "nextTicket": 1250,
   "nextFence": 1249,
   "tasks": {
     "1210": {
@@ -2428,6 +2428,22 @@
       "devBuild": {
         "status": "not-required"
       }
+    },
+    "1978": {
+      "issue": 1978,
+      "track": "show",
+      "layer": "docs",
+      "branch": "codex/1978-main-release-notes-history",
+      "materialSha": "39e4700ad1c81b09962070cd7585f0e0162e368b",
+      "syncMode": "merge",
+      "mergeSourceSha": "303382b286dfc784d7cff0b8dc7e42b2b7a8f8d6",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1249,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798091850277,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -3375,7 +3391,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1978
+  ],
   "active": null,
   "events": {
     "github:51519528139:1:spec:1975:spec-request": {
@@ -3462,6 +3480,19 @@
         "toStatus": "S4-spec-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "ready:1978:d9e08e23-1f97-4417-a7b5-e3843019f06b": {
+      "digest": "dadc2a2f95085bffbc817925118cd040e025ca47459d8735cd6abc1ea5032989",
+      "issue": 1978,
+      "message": {
+        "kind": "queued",
+        "issue": 1978,
+        "at": 1798091850277,
+        "entry": 1,
+        "track": "show",
+        "layer": "docs",
+        "materialSha": "39e4700ad1c81b09962070cd7585f0e0162e368b"
       }
     }
   },
