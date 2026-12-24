@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53182,
-  "nextTicket": 1250,
+  "revision": 53183,
+  "nextTicket": 1251,
   "nextFence": 1250,
   "tasks": {
     "1210": {
@@ -2363,6 +2363,20 @@
         "sourceSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b"
       }
     },
+    "1973": {
+      "issue": 1973,
+      "track": "show",
+      "layer": "product",
+      "branch": "issue/1973-first-frame",
+      "materialSha": "1ac5bea6acc329a0fa21524fb389b16b22a2bebf",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1250,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798091988859,
+      "reviewEntry": 1
+    },
     "1974": {
       "issue": 1974,
       "branch": "codex/1974-approved-telegram-notes",
@@ -3414,7 +3428,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1973
+  ],
   "active": {
     "issue": 1978,
     "worker": "finish",
@@ -3587,6 +3603,19 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:b858e13f-5a4a-44f7-929b-73f1d6d642de": {
+      "digest": "356bb2c6dae43278090ea29b508c4aa9e8d8a9a23c437ee868f961f3554ddd5a",
+      "issue": 1973,
+      "message": {
+        "kind": "queued",
+        "issue": 1973,
+        "at": 1798091988859,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "1ac5bea6acc329a0fa21524fb389b16b22a2bebf"
       }
     }
   },
