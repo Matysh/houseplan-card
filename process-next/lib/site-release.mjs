@@ -57,8 +57,8 @@ export function siteReleasePublication(root, candidate, packageResult) {
 }
 
 /** One constant line under the author's notes; the notes themselves never repeat it (#1982). */
-export const COMMUNITY_LINE = '**RU.** Вопросы и идеи — в [Telegram-чате](https://t.me/ha_houseplan). Если House Plan вам полезен, поставьте звезду [репозиторию](https://github.com/Matysh/houseplan-card).\n\n'
-  + '**EN.** Questions and ideas — in the [Telegram chat](https://t.me/ha_houseplan). If House Plan is useful to you, please star the [repository](https://github.com/Matysh/houseplan-card).';
+export const COMMUNITY_LINE = '**RU.** Вопросы и идеи — в [Telegram-чате](https://t.me/ha_houseplan). Если House Plan вам полезен, пожалуйста, поставьте звезду [репозиторию](https://github.com/Matysh/houseplan-card)! Это ваша лучшая благодарность!\n\n'
+  + '**EN.** Questions and ideas — in the [Telegram chat](https://t.me/ha_houseplan). If House Plan is useful to you, please star the [repository](https://github.com/Matysh/houseplan-card)! It is the best thank-you!';
 
 /** The public metadata block is mechanical and separate from authored announcements. */
 export function appendSiteReleaseNotes(body, manifest) {
