@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53317,
-  "nextTicket": 1258,
+  "revision": 53318,
+  "nextTicket": 1259,
   "nextFence": 1258,
   "tasks": {
     "1210": {
@@ -2445,16 +2445,15 @@
       "materialSha": "a0edc1fc5c6812ade4ab74f3ae60526b8959e46c",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1257,
-      "queued": false,
+      "ticket": 1258,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1798103207707,
-      "reviewEntry": 1,
+      "readyAt": 1798103335785,
+      "reviewEntry": 2,
       "patchId": "76345364557be5bcc0d1f6f0faa9009ce4adc6d8",
       "changedFiles": [
         "docs/release-ledger/cycle.json"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -3412,7 +3411,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1990
+  ],
   "active": null,
   "events": {
     "finish:410d1116-179b-42e0-a051-4e6041e659ab:finish:2:synchronized": {
@@ -3499,6 +3500,19 @@
           "detail": "Синтаксис и типы изменённых инструментов: failed",
           "eventId": "finish:410d1116-179b-42e0-a051-4e6041e659ab:finish:3:return:return:1990"
         }
+      }
+    },
+    "finish:a64ca33a-5ed2-4893-92ea-dc56a8e149e5": {
+      "digest": "0e99ff963ce42fd95f24cd9873324faeb17385755d7f65cf90fe3980a1844580",
+      "issue": 1990,
+      "message": {
+        "kind": "queued",
+        "issue": 1990,
+        "at": 1798103335785,
+        "entry": 2,
+        "track": "ship",
+        "layer": "infra",
+        "materialSha": "a0edc1fc5c6812ade4ab74f3ae60526b8959e46c"
       }
     }
   },
