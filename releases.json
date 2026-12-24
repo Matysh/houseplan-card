@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2950,
+  "revision": 2951,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -892165,7 +892165,7 @@
           "status": "not-required"
         },
         "return-to-dev": {
-          "status": "running",
+          "status": "pending",
           "issue": 1972,
           "branch": "issue/1972-release-return-9359180402c0",
           "worktree": "/home/sergey/hp-release220-fixed-b8/artifacts/process-next/return-worktrees/9359180402c0",
@@ -892177,7 +892177,8 @@
               "number": 27,
               "title": "2.3.0"
             }
-          }
+          },
+          "reason": "review-findings"
         }
       }
     }
@@ -900521,7 +900522,8 @@
     "stable220-20261224:publish:completion:9a58273e-2b6f-4362-934b-bea2f14ddb89": "314c2233c2d8e52f5774b4792d952e172ea0651ed48b9a581ccfcb6315e677d4",
     "stable220-20261224:publish:completion:ea80bccd-1bd8-4de3-b0f6-8114ab06ae5b": "d5628e8d5178765428c638ef9470b91ceade93728cae6554415bcb83b237e4ef",
     "stable220-20261224:publish:completion:b8b77698-03d7-4b9e-96d6-adacb07d8842": "507efb9a0eac9d5a6e9a8c982a8cc3083f49bf1b0953c3e05f310c88ba68a988",
-    "stable220-20261224:publish:completion:4a289505-832f-4a7e-8bb5-3ed0771b2c43": "40a38b2efc1cb40d735209f4fbe6e9f901eb00f889d336c02ce038b14ac5ff34"
+    "stable220-20261224:publish:completion:4a289505-832f-4a7e-8bb5-3ed0771b2c43": "40a38b2efc1cb40d735209f4fbe6e9f901eb00f889d336c02ce038b14ac5ff34",
+    "stable220-20261224:publish:completion:9af2c88c-a3d9-45a6-92b7-99145dc35a12": "7943b336097b4a3b69d85f46b5443a5b114b3a89de3c1505b89013b1284557ce"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
