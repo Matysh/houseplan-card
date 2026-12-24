@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53152,
+  "revision": 53153,
   "nextTicket": 1249,
   "nextFence": 1249,
   "tasks": {
@@ -2440,14 +2440,15 @@
       "ownerDecision": null,
       "ticket": 1248,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798090740096,
       "reviewEntry": 1,
       "patchId": "3b5ca656eedebe5a4d546394327adaf5786fde01",
       "changedFiles": [
         "docs/changelog_user_stable_en.md",
         "docs/changelog_user_stable_ru.md"
-      ]
+      ],
+      "s6": null
     }
   },
   "ownerDecisions": {},
@@ -3424,9 +3425,9 @@
     "fence": 1248,
     "materialSha": "146d70f1b4de54e0d87f9a54068d8cc49536205d",
     "expectedBase": "090ca3c726d53152721a41636d39c8219db30804",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798090866021,
-    "expiresAt": 1798091173298,
+    "expiresAt": 1798094479689,
     "patchId": "3b5ca656eedebe5a4d546394327adaf5786fde01"
   },
   "events": {
@@ -3493,6 +3494,25 @@
         "layer": "docs",
         "materialSha": "17ed176ccf06e6cefb0b88241c04d0ea228b919b",
         "phase": "sync"
+      }
+    },
+    "finish:0534c6cc-cef2-423e-87b1-2adba1ac77de:finish:3:s6-complete": {
+      "digest": "5c94e713c22c9773bc4f34f05c865d41a5b61027e8215a40c17895bd6bb57020",
+      "issue": 1976,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1976,
+        "at": 1798090879689,
+        "entry": 1,
+        "track": "show",
+        "layer": "docs",
+        "materialSha": "146d70f1b4de54e0d87f9a54068d8cc49536205d",
+        "phase": "review",
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Меняем только два пользовательских Markdown-файла, раздел v2.2.0. Сверяем основное содержание с согласованным описанием GitHub и отдельно сравниваем разделы до/после, чтобы история предыдущих версий не изменилась. Указатель тега не передвигаем.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
