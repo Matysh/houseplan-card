@@ -61,15 +61,15 @@ const res = await page.evaluate(async () => {
   out.textareaNotInput = !!sr().querySelector('hp-dialog textarea.dtarea');
   c._decorTextDialog = null; await window.__hpTest.settled();
 
-  // старый `size` продолжает рисоваться ровно как раньше: 'l' = 30px
+  // физический размер рисуется точно: 7,2 см = 30px, без размера — базовые 20px
   c._curSpaceCfg.decor = [
-    { id: 'dtl', kind: 'text', x: 0.25, y: 0.25, text: 'Старый', size: 'l', color: '#223344' },
-    { id: 'dts', kind: 'text', x: 0.25, y: 0.4, text: 'Мелкий', size: 's', color: '#223344' },
+    { id: 'dtl', kind: 'text', x: 0.25, y: 0.25, text: 'Старый', size_cm: 7.2, color: '#223344' },
+    { id: 'dts', kind: 'text', x: 0.25, y: 0.4, text: 'Мелкий', size_cm: 3.36, color: '#223344' },
     { id: 'dtm', kind: 'text', x: 0.25, y: 0.55, text: 'Обычный', color: '#223344' },
   ];
   c._cfgEpoch++; c.requestUpdate(); await c.updateComplete;
-  out.legacyLarge = +attr('dtl', 'font-size') === 30;
-  out.legacySmall = +attr('dts', 'font-size') === 14;
+  out.largeIsPhysical = Math.abs(+attr('dtl', 'font-size') - 30) < 1e-9;
+  out.smallIsPhysical = Math.abs(+attr('dts', 'font-size') - 14) < 1e-9;
   out.noSizeIsMedium = +attr('dtm', 'font-size') === 20;
 
   // ================= 2. многострочный текст, по центру =====================
@@ -128,7 +128,7 @@ const res = await page.evaluate(async () => {
   out.fingerZoneStillCatchesTheHandle = !!hitEl?.classList?.contains?.('dthandle');
   // линия использует общую рамку, но только с двумя ручками концов
   c._curSpaceCfg.decor = [...c._decorList, { id: 'dline', kind: 'line',
-    x1: 0.1, y1: 0.8, x2: 0.4, y2: 0.8, color: '#000000', width: 3 }];
+    x1: 0.1, y1: 0.8, x2: 0.4, y2: 0.8, color: '#000000', width_cm: 0.72 }];
   c._cfgEpoch++; c._decorSel = 'dline'; c.requestUpdate();
   await c.updateComplete; await sleep(40); await c.updateComplete;
   const lineFrame = sr().querySelector('.dtframe.dtlineframe');

@@ -24,8 +24,8 @@ import {
   normalizeDeviceDisplay, isAlarmCapable, TAP_ACTIONS, DISPLAY_MODES,
   displayWantsValue, displayIsNeutral,
   liveText, liveTextValue, liveTextReference, liveTextToken,
-  hassValue, valueWithUnit, decorTextScale, decorTextLines,
-  LIVE_TEXT_DASH, LIVE_TEXT_VALUE_MAX, DECOR_TEXT_SCALE_MIN, DECOR_TEXT_SCALE_MAX,
+  hassValue, valueWithUnit, decorTextLines,
+  LIVE_TEXT_DASH, LIVE_TEXT_VALUE_MAX,
   quantizeOpeningLightAmount,
   showRoomTooltipOf,
 } from '../test-build/logic.js';
@@ -50,7 +50,7 @@ test('room tooltip preference is default-on and only exact false disables it', (
 
 test('display normalization and alarm-capable metadata share one contract', () => {
   assert.equal(normalizeDeviceDisplay(undefined), 'badge');
-  assert.equal(normalizeDeviceDisplay('ripple'), 'icon_ripple');
+  assert.equal(normalizeDeviceDisplay('icon_ripple'), 'icon_ripple');
   assert.equal(normalizeDeviceDisplay('static_icon'), 'static_icon');
   assert.equal(normalizeDeviceDisplay('value_static_icon'), 'value_static_icon');
   assert.equal(normalizeDeviceDisplay('not-a-mode'), 'badge');
@@ -272,9 +272,9 @@ test('spaceDisplayOf: defaults differ for spaces with and without a plan', () =>
   assert.equal(g.color, '#55606c'); // dark-grey default since 2026-08-03
   assert.equal(g.fill, 'none');
   assert.equal(g.glow, false);
-  const legacyGlow = spaceDisplayOf({ settings: { fill_mode: 'glow' } });
-  assert.deepEqual({ fill: legacyGlow.fill, glow: legacyGlow.glow }, { fill: 'none', glow: true });
-  const explicitOff = spaceDisplayOf({ settings: { fill_mode: 'glow', glow_enabled: false } });
+  const glowOnly = spaceDisplayOf({ settings: { fill_mode: 'none', glow_enabled: true } });
+  assert.deepEqual({ fill: glowOnly.fill, glow: glowOnly.glow }, { fill: 'none', glow: true });
+  const explicitOff = spaceDisplayOf({ settings: { fill_mode: 'none', glow_enabled: false } });
   assert.deepEqual({ fill: explicitOff.fill, glow: explicitOff.glow }, { fill: 'none', glow: false });
   const custom = spaceDisplayOf({ settings: { fill_mode: 'custom', custom_fill: { c: '#123456', a: 0.37 } } });
   assert.deepEqual({ fill: custom.fill, customFill: custom.customFill }, {
@@ -1131,12 +1131,11 @@ test('roomFillModeOf: tier-3 override beats the space, junk inherits', () => {
   assert.equal(roomFillModeOf('temp', { settings: { fill_mode: 'custom' } }), 'custom');
   assert.equal(roomFillModeOf('temp', {}), 'temp');
   assert.equal(roomFillModeOf('temp', null), 'temp');
-  assert.equal(roomFillModeOf('temp', { settings: { fill_mode: 'glow' } }), 'temp'); // legacy glow is projected separately
+  assert.equal(roomFillModeOf('temp', { settings: { fill_mode: 'future' } }), 'temp');
 });
 
-test('roomGlowOf: explicit room data wins legacy and space fallbacks', () => {
-  assert.equal(roomGlowOf(false, { settings: { fill_mode: 'glow' } }), true);
-  assert.equal(roomGlowOf(true, { settings: { fill_mode: 'glow', glow: false } }), false);
+test('roomGlowOf: explicit room data wins the space', () => {
+  assert.equal(roomGlowOf(true, { settings: { glow: false } }), false);
   assert.equal(roomGlowOf(false, { settings: { glow: true } }), true);
   assert.equal(roomGlowOf(true, { settings: { fill_mode: 'temp' } }), true);
 });
@@ -1504,23 +1503,6 @@ test('liveTextValue: a runaway value is clipped, so a caption stays a caption', 
   const v = liveTextValue(hass, { entity: 'sensor.big' });
   assert.equal(v.length, LIVE_TEXT_VALUE_MAX);
   assert.ok(liveText('Log: {}', { entity: 'sensor.big' }, hass).length <= 'Log: '.length + LIVE_TEXT_VALUE_MAX);
-});
-
-test('decorTextScale: legacy size renders exactly as it used to', () => {
-  assert.equal(decorTextScale({ size: 's' }), 0.7, '14px against the base 20');
-  assert.equal(decorTextScale({ size: 'm' }), 1);
-  assert.equal(decorTextScale({ size: 'l' }), 1.5, '30px against the base 20');
-  assert.equal(decorTextScale({}), 1, 'a shape with neither is the medium it has always been');
-  assert.equal(decorTextScale(null), 1);
-});
-
-test('decorTextScale: an explicit scale wins over the legacy size and is bounded', () => {
-  assert.equal(decorTextScale({ size: 's', scale: 2 }), 2);
-  assert.equal(decorTextScale({ scale: 0 }), 1, '0 is not a scale — fall back');
-  assert.equal(decorTextScale({ scale: -3 }), 1);
-  assert.equal(decorTextScale({ scale: 'x' }), 1);
-  assert.equal(decorTextScale({ scale: 1e9 }), DECOR_TEXT_SCALE_MAX);
-  assert.equal(decorTextScale({ scale: 1e-9 }), DECOR_TEXT_SCALE_MIN);
 });
 
 test('decorTextLines: explicit newlines only, never an automatic wrap', () => {

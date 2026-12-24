@@ -551,7 +551,7 @@
       }
     },
     {
-      "id": "unrepresentable-keeps",
+      "id": "largest-old-sizes",
       "before": {
         "config": {
           "spaces": [
@@ -826,7 +826,7 @@
                   "x2": 0.8,
                   "y2": 0.45,
                   "color": "#112233",
-                  "width": 30
+                  "width_cm": 7199.999999999999
                 },
                 {
                   "id": "life-label",
@@ -835,8 +835,7 @@
                   "y": 0.35,
                   "text": "Legacy label",
                   "color": "#123456",
-                  "scale": 20,
-                  "size": "l"
+                  "size_cm": 96000
                 }
               ],
               "plan_scale_x": 2,

@@ -1,5 +1,6 @@
 // #1015. Decisions about persisted representations, not a second task backlog.
 import published from './config-published-releases.json' with { type: 'json' };
+import { COMPATIBILITY_RESULTS } from './config-compatibility-results.mjs';
 import { ADDITIONAL_COMPATIBILITY, BRANCH_AUDIT } from './config-compatibility-boundaries.mjs';
 export function publishedStableSequence(releases) {
   return releases.filter((item) => !item.isDraft && !item.isPrerelease && /^v\d+\.\d+\.\d+$/.test(item.tagName)
@@ -91,36 +92,36 @@ export const COMPATIBILITY_BRANCHES = Object.freeze([
     'Reading v1/v2 is lossless. Confirmed profile edit and outer Save writes v3.',
     'Old backend retains v3 as opaque. No downgrade by ordinary writers.'),
   record('display-ripple', ['markers[].display=ripple'], 'display:ripple', 'display:icon_ripple',
-    [source('src/logic.ts', 'normalizeDeviceDisplay'), source('src/view-config-compatibility.ts', 'storedDisplayToken'),
+    [source('src/retired-forms.ts', 'currentDisplayToken'), source('src/view-config-compatibility.ts', 'currentDisplayToken'),
       source('custom_components/houseplan/core/historical/config_migrations.py', '_scalars_v1')],
     stable('d2bec266ed2c2c01167a15c910c028cc3bfa17fa', 'v1.59.0'), 'v1 display-ripple; strict schema retains old input, server stores current', oldBackend),
   record('vacuum-trail', ['markers[].vacuum.trail'], 'trail:boolean|null', 'trail_mode:never|cleaning|always',
-    [source('src/vacuum.ts', 'vacTrailMode'), source('src/vacuum-input.ts', 'vacTrailMode'), source('custom_components/houseplan/core/historical/config_migrations.py', '_scalars_v1')],
+    [source('src/retired-forms.ts', 'currentTrailMode'), source('src/view-config-compatibility.ts', 'currentTrailMode'), source('src/plan-optimizer.ts', 'migrateLosslessly'), source('custom_components/houseplan/core/historical/config_migrations.py', '_scalars_v1')],
     stable('75524d9d853710dbde2672c6c0bf87e4b84e03fa', 'v1.54.0'), 'v1 vacuum-trail; explicit current mode wins; false maps to never, other old values to cleaning', oldBackend),
   record('plan-scale', ['spaces[].plan_scale'], 'plan_scale uniform, per-axis overrides optional', 'plan_scale_x/y independent',
-    [source('src/space-geometry.ts', 'planRect'), source('src/space-geometry.ts', 'backdropScaleOf'), source('src/backdrop-frame-gesture.ts', '...backdropScaleOf(plan)'),
+    [source('src/view-config-compatibility.ts', 'planScale'), source('src/view-source-coordinates.ts', 'scaleBackdrop'), source('src/plan-optimizer.ts', 'migrateLosslessly'),
       source('custom_components/houseplan/core/historical/config_migrations.py', '_scalars_v1')],
     stable('29fb9deb43f59f9c2477ae4b11391dc76b0efb15', 'v1.60.0'), 'v1 plan-scale; canonical axes win independently, absence/null falls back to old scale', oldBackend),
   record('space-glow', ['spaces[].settings.fill_mode=glow'], 'fill_mode:glow', 'fill_mode:none + glow_enabled',
-    [source('src/logic.ts', 'spaceGlowOverrideOf'), source('custom_components/houseplan/core/historical/config_migrations.py', '_scalars_v1')],
+    [source('src/retired-forms.ts', 'isGlowFill'), source('src/view-config-compatibility.ts', 'isGlowFill'), source('custom_components/houseplan/core/historical/config_migrations.py', '_scalars_v1')],
     stable('fb382bfa11d4bf7bbd826c01ae7330757e836b90', 'v1.61.0'), 'v1 space-glow; explicit boolean wins', oldBackend),
   record('room-glow', ['spaces[].rooms[].settings.fill_mode=glow'], 'room fill_mode:glow', 'inherited fill + room glow boolean',
-    [source('src/logic.ts', 'roomGlowOverrideOf'), source('custom_components/houseplan/core/historical/config_migrations.py', '_scalars_v1')],
+    [source('src/retired-forms.ts', 'isGlowFill'), source('src/view-config-compatibility.ts', 'isGlowFill'), source('custom_components/houseplan/core/historical/config_migrations.py', '_scalars_v1')],
     stable('fb382bfa11d4bf7bbd826c01ae7330757e836b90', 'v1.61.0'), 'v1 room-glow; explicit boolean wins', oldBackend),
   record('decor-width', ['spaces[].decor[].width'], 'width in render units', 'width_cm physical',
-    [source('src/editors/decor/geometry.ts', 'decorStrokeCm'), source('src/plan-optimizer.ts', 'migrateLosslessly'),
+    [source('src/view-config-compatibility.ts', 'RETIRED_RANGES.width'), source('src/view-source-coordinates.ts', 'scaleDecor'), source('src/plan-optimizer.ts', 'migrateLosslessly'),
       source('custom_components/houseplan/core/historical/scale_extras.py', '_legacy_style'),
       source('custom_components/houseplan/core/historical/config_migrations.py', '_scalars_v1')],
     stable('29fb9deb43f59f9c2477ae4b11391dc76b0efb15', 'v1.60.0'),
-    'Scalar v1 converts 0.1..100cm; the paired coordinate migration also preserves 0.0024..7200cm. Canonical width wins.',
-    'Keep older-backend readers; never clamp a converted width to the authoring range.'),
+    'Scalar v1 converts every width the schema accepts (0.0024..7200 cm). Canonical width wins.',
+    'Keep the server decoder and the read-only View projection; never clamp a converted width to the authoring range.'),
   record('decor-text-size', ['spaces[].decor[text].size', 'spaces[].decor[text].scale'], 'size:s|m|l or scale multiplier', 'size_cm physical',
-    [source('src/logic.ts', 'decorTextScale'), source('src/plan-optimizer.ts', 'migrateLosslessly'),
+    [source('src/retired-forms.ts', 'retiredTextScale'), source('src/view-config-compatibility.ts', 'retiredTextScale'), source('src/view-source-coordinates.ts', 'scaleDecor'), source('src/plan-optimizer.ts', 'migrateLosslessly'),
       source('custom_components/houseplan/core/historical/scale_extras.py', '_legacy_style'),
       source('custom_components/houseplan/core/historical/config_migrations.py', '_scalars_v1')],
     stable('29fb9deb43f59f9c2477ae4b11391dc76b0efb15', 'v1.60.0'),
-    'Scalar v1 converts 0.1..2000cm; the paired coordinate migration also preserves 0.072..96000cm and implicit fonts. Explicit scale wins over size.',
-    'Keep older-backend readers; never clamp a converted font to the authoring range.'),
+    'Scalar v1 converts every size the schema accepts (0.072..96000 cm); the paired coordinate migration also states implicit fonts. Explicit scale wins over size.',
+    'Keep the server decoder and the read-only View projection; never clamp a converted font to the authoring range.'),
   record('decor-live-link', ['spaces[].decor[text].entity', 'spaces[].decor[text].attr', 'spaces[].decor[text].unit'],
     'one entity/attr/unit + optional {} placeholder', 'inline {entity[:attribute]} references',
     [source('src/logic.ts', 'liveText'), source('src/houseplan-editor-runtime.ts', '_decorTextDialog'),
@@ -231,11 +232,11 @@ export const COMPATIBILITY_AUDIT = Object.freeze([
   ...COMPATIBILITY_BRANCHES.map(branch => ({
     id:branch.id, oldForm:branch.oldForm, newForm:branch.newForm, since:branch.since,
     until:branch.until, anchors:branch.anchors, evidence:branch.proof, ...branch.audit,
-    sourceKind:'registered', additive:AUDIT_ADDITIVE_RELEASES[branch.id] || [],
+    sourceKind:'registered', result:COMPATIBILITY_RESULTS[branch.id], additive:AUDIT_ADDITIVE_RELEASES[branch.id] || [],
   })),
   ...ADDITIONAL_COMPATIBILITY.map(row => {
     const since=unknown(row.sinceReason);
-    return {...row,since,until:sunsetUntil(since),sourceKind:'boundary',additive:row.introduced?[row.introduced]:[]};
+    return {...row,since,until:sunsetUntil(since),sourceKind:'boundary',result:COMPATIBILITY_RESULTS[row.id],additive:row.introduced?[row.introduced]:[]};
   }),
 ]);
 

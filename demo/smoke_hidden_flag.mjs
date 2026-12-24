@@ -142,7 +142,7 @@ Object.assign(out, await page.evaluate(async () => {
   return o;
 }));
 
-// --- Legacy ripple → icon+activity; revealed face uses ordinary presentation
+// --- Icon+activity; revealed face uses ordinary presentation
 Object.assign(out, await page.evaluate(async () => {
   const o = {};
   const c = window.__card;
@@ -151,7 +151,7 @@ Object.assign(out, await page.evaluate(async () => {
   c._serverCfg.markers = c._serverCfg.markers || [];
   c._serverCfg.markers = c._serverCfg.markers.filter((m) => m.id !== lamp.id);
   c._serverCfg.markers.push({ id: lamp.id, binding: 'device:' + lamp.bindingRef,
-    display: 'ripple', hidden: true });
+    display: 'icon_ripple', hidden: true });
   c._cfgEpoch++; c._regSignature = '';
   c._maybeRebuildDevices();
   await window.__hpTest.setMode('devices'); c._showHidden = true;

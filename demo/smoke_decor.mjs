@@ -380,7 +380,7 @@ const res = await page.evaluate(async () => {
   c._decorTool = 'select'; c._decorSel = null; c._decorDraft = null; c._decorMove = null;
   const decorBefore = c._decorList.slice();
   c._curSpaceCfg.decor = [{ id: 'dcprobe', kind: 'line', x1: (g * 6) / 1000, y1: (g * 30) / 1000,
-    x2: (g * 18) / 1000, y2: (g * 30) / 1000, color: '#000000', width: 3 }];
+    x2: (g * 18) / 1000, y2: (g * 30) / 1000, color: '#000000', width_cm: 0.72 }];
   c._cfgEpoch = (c._cfgEpoch || 0) + 1;
   c.requestUpdate(); await c.updateComplete;
   // Angle edits change both endpoints; follow the painted record, not its old x.

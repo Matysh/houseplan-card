@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "014af3d25dfcc7e1cf0c3966c3f5636e53525dbbdd65e7da810ebbca96585602",
+  "matchesSha256": "8c58f0ab9ff5d8a57d0af07d8249bd88a6ea81e1f44644bd7a8f2b2a3e0ba724",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -4081,7 +4081,7 @@
     {
       "id": "f1f009d36984a9ca18362f04",
       "path": "src/editors/decor/geometry.ts",
-      "line": 100,
+      "line": 97,
       "text": "// Legacy fill was hard-coded to 0.25.",
       "occurrence": 1,
       "kind": "exclusion",
@@ -4091,7 +4091,7 @@
     {
       "id": "d95e413aa8029af64d93b514",
       "path": "src/editors/decor/geometry.ts",
-      "line": 300,
+      "line": 297,
       "text": "// Legacy off-grid boxes cannot satisfy exact ratio + two-axis grid at",
       "occurrence": 1,
       "kind": "exclusion",
@@ -4099,19 +4099,9 @@
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
-      "id": "4294bd86bfca8c70154c8603",
-      "path": "src/editors/decor/types.ts",
-      "line": 20,
-      "text": "/** Legacy SVG/render-unit stroke width. Read-only compatibility. */",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "decor-width",
-      "reason": "Persisted representation: width in render units. Legal width:30 at cell_cm:1000 renders 7200cm; canonical width_cm is limited to100. Clamping changes the drawing. Retain unrepresentable subset and older-backend reader."
-    },
-    {
       "id": "5e7ef98d82f994b6e8c5f0d9",
       "path": "src/editors/decor/types.ts",
-      "line": 30,
+      "line": 28,
       "text": "/** Missing/solid keeps the legacy appearance; dashed is selected in properties. */",
       "occurrence": 1,
       "kind": "exclusion",
@@ -4119,19 +4109,9 @@
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
-      "id": "843319cc4c000d2650822f4b",
-      "path": "src/editors/decor/types.ts",
-      "line": 61,
-      "text": "/** Canonical physical font size. `size`/`scale` are legacy fallbacks. */",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "decor-text-size",
-      "reason": "Persisted representation: size:s|m|l or scale multiplier. Legal scale:20 with cell_cm:1000 needs96000cm, outside size_cm2000. Keep that subset and old-backend readers; do not use Optimize clamps during a transparent read."
-    },
-    {
       "id": "b3ca387d7e34acc48dd79e15",
       "path": "src/editors/decor/types.ts",
-      "line": 66,
+      "line": 62,
       "text": "/** Legacy live-text fields; new writes keep references inside `text`. */",
       "occurrence": 1,
       "kind": "branch",
@@ -4327,16 +4307,6 @@
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
-    },
-    {
-      "id": "97d0b8d5a2f4cb45f3cb8903",
-      "path": "src/editors/room-save.ts",
-      "line": 29,
-      "text": "// #581: preserve unknown/future settings and materialize legacy Glow, but",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "room-glow",
-      "reason": "Persisted representation: room fill_mode:glow. View also supports a newer frontend with an older backend; version mismatch does not gate reads. That backend cannot run the new canonical decoder."
     },
     {
       "id": "bfbd65566e652cc6bdf4f18c",
@@ -5121,7 +5091,7 @@
     {
       "id": "5aed396a4dbe0df7a76cec2e",
       "path": "src/houseplan-card.ts",
-      "line": 13587,
+      "line": 13576,
       "text": "// Legacy/split dialog closure appends a render-only edge and records its",
       "occurrence": 1,
       "kind": "branch",
@@ -5131,7 +5101,7 @@
     {
       "id": "3db184bda1095ae0f3ca22ef",
       "path": "src/houseplan-card.ts",
-      "line": 13805,
+      "line": 13794,
       "text": "// #42: structured JSON details first; the legacy \"space=..;..\" format",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5141,7 +5111,7 @@
     {
       "id": "dcfa58161a3b2344c65c1e70",
       "path": "src/houseplan-card.ts",
-      "line": 13806,
+      "line": 13795,
       "text": "// stays accepted for one beta (deprecated 2026-08-30, remove with the",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5151,7 +5121,7 @@
     {
       "id": "74cb615b99e8a6dfd7c553b3",
       "path": "src/houseplan-card.ts",
-      "line": 13838,
+      "line": 13827,
       "text": "const match = raw.match(/margin_cm=([^;}\"]*)/); // legacy format, one beta",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5161,7 +5131,7 @@
     {
       "id": "889e6e1fb4d1f488ec62835b",
       "path": "src/houseplan-card.ts",
-      "line": 13866,
+      "line": 13855,
       "text": "/** Persist only deliberate role/appearance edits; untouched legacy absence stays absent. */",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5171,7 +5141,7 @@
     {
       "id": "71dbf891223a4859861fbc87",
       "path": "src/houseplan-card.ts",
-      "line": 13871,
+      "line": 13860,
       "text": "/** Preserve absent/default and legacy cover until the user edits the select. */",
       "occurrence": 1,
       "kind": "branch",
@@ -5181,7 +5151,7 @@
     {
       "id": "4a2c2f1d4fe0a46710d200d6",
       "path": "src/houseplan-card.ts",
-      "line": 15188,
+      "line": 15177,
       "text": "if (!this._incompatibleCoordinates || this._kiosk || !this._hasPlanWritePermission || !this.planHost.environment.permissions.admin) return nothing;",
       "occurrence": 1,
       "kind": "branch",
@@ -5191,7 +5161,7 @@
     {
       "id": "e4af6da576a50dfad01f0926",
       "path": "src/houseplan-card.ts",
-      "line": 16234,
+      "line": 16223,
       "text": "space-card, so the two renderers agree. The compatibility",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5201,7 +5171,7 @@
     {
       "id": "581d468ba9999368cb6c3d60",
       "path": "src/houseplan-card.ts",
-      "line": 17915,
+      "line": 17904,
       "text": "// A legacy/future writer may have left door bindings on a passage. They",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5261,7 +5231,7 @@
     {
       "id": "e3069bbca808641da687612b",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 1135,
+      "line": 1136,
       "text": "private _legacyDrawBaseline: { source: string; result: ReturnType<typeof commitWallSegmentModel<ServerConfig>> } | null = null;",
       "occurrence": 1,
       "kind": "branch",
@@ -5271,7 +5241,7 @@
     {
       "id": "b4fce878ac7860547db7057a",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 1857,
+      "line": 1858,
       "text": "if (this._legacyDrawBaseline?.source !== source)",
       "occurrence": 1,
       "kind": "branch",
@@ -5281,7 +5251,7 @@
     {
       "id": "e01d6a4e7917251ecd04eab2",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 1858,
+      "line": 1859,
       "text": "this._legacyDrawBaseline = { source, result: commitWallSegmentModel(config) };",
       "occurrence": 1,
       "kind": "branch",
@@ -5291,7 +5261,7 @@
     {
       "id": "2e3e28067d3525375b241c08",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 1859,
+      "line": 1860,
       "text": "const normalized = this._legacyDrawBaseline.result.config.spaces.find(s => s.id === space.id);",
       "occurrence": 1,
       "kind": "branch",
@@ -5301,7 +5271,7 @@
     {
       "id": "1b47e2cf89b9918d90793493",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 1987,
+      "line": 1988,
       "text": "normalizeLegacyGeometryInPlace(config, true);",
       "occurrence": 1,
       "kind": "branch",
@@ -5311,7 +5281,7 @@
     {
       "id": "ef0f61d57b53392d48b0c68f",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 2271,
+      "line": 2272,
       "text": "public _hasLegacyZeroWallFields(config: any = this.host._serverCfg): boolean {",
       "occurrence": 1,
       "kind": "branch",
@@ -5321,7 +5291,7 @@
     {
       "id": "9574d5f5f9daf1e29b3ba2ee",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 2281,
+      "line": 2282,
       "text": "const key = this._hasLegacyZeroWallFields()",
       "occurrence": 1,
       "kind": "branch",
@@ -5331,7 +5301,7 @@
     {
       "id": "a98dc277f8a524dfa70dfe55",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 2334,
+      "line": 2335,
       "text": "// legacy space carries no wall catalogue at all, so comparing it raw with",
       "occurrence": 1,
       "kind": "branch",
@@ -5341,7 +5311,7 @@
     {
       "id": "acecd02fe3978e726ed091ef",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 2338,
+      "line": 2339,
       "text": "// materialized, while legacy documents cross that barrier once.",
       "occurrence": 1,
       "kind": "branch",
@@ -5351,7 +5321,7 @@
     {
       "id": "724e422344e6de65bf9cec45",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 2423,
+      "line": 2424,
       "text": "// The baseline precedes the gesture. First legacy normalization must not",
       "occurrence": 1,
       "kind": "branch",
@@ -5361,7 +5331,7 @@
     {
       "id": "a3126d0d236d3226874a6883",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 2428,
+      "line": 2429,
       "text": "const legacy = Number(baselineSource.model_version || 0) < WALL_SEGMENT_MODEL_VERSION;",
       "occurrence": 1,
       "kind": "branch",
@@ -5371,7 +5341,7 @@
     {
       "id": "cfd3fdf0d2ea8e22fb23888b",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 2429,
+      "line": 2430,
       "text": "const migration = legacy ? (this._legacyDrawBaseline?.source === JSON.stringify(baselineSource)",
       "occurrence": 1,
       "kind": "branch",
@@ -5381,7 +5351,7 @@
     {
       "id": "8818a39cd33c9f396f3a14fe",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 2430,
+      "line": 2431,
       "text": "? this._legacyDrawBaseline.result : commitWallSegmentModel(baselineSource)) : null;",
       "occurrence": 1,
       "kind": "branch",
@@ -5391,7 +5361,7 @@
     {
       "id": "5c3ddac26dac1f625c238db0",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 2433,
+      "line": 2434,
       "text": "if (legacy) {",
       "occurrence": 1,
       "kind": "branch",
@@ -5401,7 +5371,7 @@
     {
       "id": "780994086b5688b86402ce08",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 2445,
+      "line": 2446,
       "text": "legacy ? { ...baselineSource.spaces.find(space => space.id === before.spaceId),",
       "occurrence": 1,
       "kind": "branch",
@@ -5411,7 +5381,7 @@
     {
       "id": "215e30a71f32de6bf5f9bc75",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 2449,
+      "line": 2450,
       "text": "// The accepted legacy baseline already materialized every draft edge.",
       "occurrence": 1,
       "kind": "branch",
@@ -5421,7 +5391,7 @@
     {
       "id": "d3e8230064d501357f79ae4d",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 2452,
+      "line": 2453,
       "text": "if (legacy) delete editedSpace.room_drafts;",
       "occurrence": 1,
       "kind": "branch",
@@ -5431,7 +5401,7 @@
     {
       "id": "5286fbb679bcdb7a33a90f0e",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 2486,
+      "line": 2487,
       "text": "this._legacyDrawBaseline = null;",
       "occurrence": 1,
       "kind": "branch",
@@ -5441,7 +5411,7 @@
     {
       "id": "c3c605ee68ad8fbc6bb33e22",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 3325,
+      "line": 3326,
       "text": "this._legacyDrawBaseline = null;",
       "occurrence": 2,
       "kind": "branch",
@@ -5451,7 +5421,7 @@
     {
       "id": "e06bf6e95223697543e6ec97",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 3333,
+      "line": 3334,
       "text": "|| this._legacyDrawBaseline?.result.config.spaces.find(s=>s.id===this.host._space)?.plan_graph, clickedTarget);",
       "occurrence": 1,
       "kind": "branch",
@@ -5461,7 +5431,7 @@
     {
       "id": "50b74e55662a3941209f458f",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 3471,
+      "line": 3472,
       "text": "// truth and drawing can continue when malformed legacy geometry exists.",
       "occurrence": 1,
       "kind": "branch",
@@ -5471,7 +5441,7 @@
     {
       "id": "39186e50e1426a150014782a",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 3539,
+      "line": 3540,
       "text": "catch { /* Malformed legacy topology stays advisory, including on hover. */ }",
       "occurrence": 1,
       "kind": "branch",
@@ -5481,7 +5451,7 @@
     {
       "id": "f363c30b9e8d0fc506f34493",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 3554,
+      "line": 3555,
       "text": "catch { /* An invalid legacy face must not break the pointer handler. */ }",
       "occurrence": 1,
       "kind": "branch",
@@ -5491,7 +5461,7 @@
     {
       "id": "3e783efca85d8dc8f952051f",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 3940,
+      "line": 3941,
       "text": "// legacy catalogue adapter rejects a vanishing intermediate atom before",
       "occurrence": 1,
       "kind": "branch",
@@ -5501,7 +5471,7 @@
     {
       "id": "080706b5fde2bef93d56202a",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 3979,
+      "line": 3980,
       "text": "const newPoly = polys[id]; // compatibility records map whole user-facing runs",
       "occurrence": 1,
       "kind": "branch",
@@ -5511,7 +5481,7 @@
     {
       "id": "a6ae0ae5d36035282aa53d07",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 5007,
+      "line": 5008,
       "text": "const legacyAttr = String(shape.attr ?? '').trim().toLowerCase() === 'state'",
       "occurrence": 1,
       "kind": "branch",
@@ -5521,7 +5491,7 @@
     {
       "id": "f9993219f010667b76854bf5",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 5010,
+      "line": 5011,
       "text": "const legacyToken = !hasInline && !explicitUnit",
       "occurrence": 1,
       "kind": "branch",
@@ -5531,7 +5501,7 @@
     {
       "id": "0c17eed3f040e033f4d7cfe8",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 5011,
+      "line": 5012,
       "text": "? liveTextToken(shape.entity, legacyAttr)",
       "occurrence": 1,
       "kind": "branch",
@@ -5541,7 +5511,7 @@
     {
       "id": "52b1b6e51cc0a60876c39eb1",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 5013,
+      "line": 5014,
       "text": "const preserveLegacy = !!String(shape.entity ?? '').trim() && !hasInline",
       "occurrence": 1,
       "kind": "branch",
@@ -5551,7 +5521,7 @@
     {
       "id": "fc4c92040eaf2352c0c0fbc4",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 5014,
+      "line": 5015,
       "text": "&& (!legacyToken || !!explicitUnit);",
       "occurrence": 1,
       "kind": "branch",
@@ -5561,7 +5531,7 @@
     {
       "id": "1d4af8a3fd11cf5576d0e960",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 5015,
+      "line": 5016,
       "text": "if (legacyToken && !preserveLegacy) {",
       "occurrence": 1,
       "kind": "branch",
@@ -5571,7 +5541,7 @@
     {
       "id": "61585affe6c39169d0cb0fd7",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 5018,
+      "line": 5019,
       "text": "? text.slice(0, slot) + legacyToken + text.slice(slot + 2)",
       "occurrence": 1,
       "kind": "branch",
@@ -5581,7 +5551,7 @@
     {
       "id": "f3ce97c145cdd44b91d31af0",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 5019,
+      "line": 5020,
       "text": ": `${text}${text ? ' ' : ''}${legacyToken}`;",
       "occurrence": 1,
       "kind": "branch",
@@ -5591,7 +5561,7 @@
     {
       "id": "963fcca1ed3765dff058a951",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 5028,
+      "line": 5029,
       "text": "preserveLegacy: preserveLegacy || undefined,",
       "occurrence": 1,
       "kind": "branch",
@@ -5601,7 +5571,7 @@
     {
       "id": "856a43f3b813481b7b1d0229",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 5054,
+      "line": 5055,
       "text": "// unrepresentable legacy link; the stale side fields can now be dropped.",
       "occurrence": 1,
       "kind": "branch",
@@ -5611,7 +5581,7 @@
     {
       "id": "2b068f5df61666fd8546ddfe",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 5055,
+      "line": 5056,
       "text": "this.host._decorTextDialog = { ...d, text, preserveLegacy: undefined };",
       "occurrence": 1,
       "kind": "branch",
@@ -5619,19 +5589,9 @@
       "reason": "Persisted representation: one entity/attr/unit + optional {} placeholder. An explicit unit and arbitrary bounded attribute cannot be expressed by the inline grammar without changing HA formatting. No lossless total replacement; retain exact side fields."
     },
     {
-      "id": "c6e7a99f787bf4547205ce75",
-      "path": "src/houseplan-editor-runtime.ts",
-      "line": 5080,
-      "text": "// Converted legacy sizes may exceed the input range. Editing only",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "decor-text-size",
-      "reason": "#1842 Changing a caption must not clamp the converted font to the authoring range."
-    },
-    {
       "id": "0aa1f07331bc66fe65e5ab88",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 5089,
+      "line": 5086,
       "text": "// A legacy unit or non-canonical attribute cannot be represented by",
       "occurrence": 1,
       "kind": "branch",
@@ -5641,7 +5601,7 @@
     {
       "id": "dbf96e260d48698c9b32e823",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 5092,
+      "line": 5089,
       "text": "if (d.preserveLegacy) {",
       "occurrence": 1,
       "kind": "branch",
@@ -5649,39 +5609,9 @@
       "reason": "Persisted representation: one entity/attr/unit + optional {} placeholder. An explicit unit and arbitrary bounded attribute cannot be expressed by the inline grammar without changing HA formatting. No lossless total replacement; retain exact side fields."
     },
     {
-      "id": "1661927b89da68e0d1eff6c6",
-      "path": "src/houseplan-editor-runtime.ts",
-      "line": 5160,
-      "text": "const { width: _legacyWidth, line_style: _oldLineStyle, ...rest } = shape;",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "decor-width",
-      "reason": "Persisted representation: width in render units. Legal width:30 at cell_cm:1000 renders 7200cm; canonical width_cm is limited to100. Clamping changes the drawing. Retain unrepresentable subset and older-backend reader."
-    },
-    {
-      "id": "19d665f52557ae26d22fc708",
-      "path": "src/houseplan-editor-runtime.ts",
-      "line": 5175,
-      "text": "const { width: _legacyWidth, angle: _oldAngle, flip_h: _oldFlipH,",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "decor-width",
-      "reason": "Persisted representation: width in render units. Legal width:30 at cell_cm:1000 renders 7200cm; canonical width_cm is limited to100. Clamping changes the drawing. Retain unrepresentable subset and older-backend reader."
-    },
-    {
-      "id": "c6fe0923d65b1e5f2347db5d",
-      "path": "src/houseplan-editor-runtime.ts",
-      "line": 5221,
-      "text": "const { width: _legacyWidth, angle: _oldAngle, ...rest } = shape;",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "decor-width",
-      "reason": "Persisted representation: width in render units. Legal width:30 at cell_cm:1000 renders 7200cm; canonical width_cm is limited to100. Clamping changes the drawing. Retain unrepresentable subset and older-backend reader."
-    },
-    {
       "id": "a922bc85f6931ab932d2ec83",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 5602,
+      "line": 5590,
       "text": "* transaction below and must never resurrect a compatibility mouse ghost. */",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5691,7 +5621,7 @@
     {
       "id": "0c07ce40c473ed6ff1ce1f9e",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 6645,
+      "line": 6633,
       "text": "// Remove exactly the carriers being restored before the compatibility",
       "occurrence": 1,
       "kind": "branch",
@@ -5701,7 +5631,7 @@
     {
       "id": "1568632378ff3fcf66627b38",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 6690,
+      "line": 6678,
       "text": "// explicit zero chosen by the user, not a missing compatibility record.",
       "occurrence": 1,
       "kind": "branch",
@@ -5711,7 +5641,7 @@
     {
       "id": "6ce0192a5efc80731b62b8c3",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 6885,
+      "line": 6873,
       "text": "const hosted = resolvePartitionOpeningCompat({",
       "occurrence": 1,
       "kind": "branch",
@@ -5721,7 +5651,7 @@
     {
       "id": "dc3e7f71e2cb05785e25bf0f",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 7410,
+      "line": 7398,
       "text": ": resolvePartitionOpeningCompat(",
       "occurrence": 1,
       "kind": "branch",
@@ -5731,7 +5661,7 @@
     {
       "id": "d1d14305d9827232f8dc865a",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 7431,
+      "line": 7419,
       "text": "const sibling = resolvePartitionOpeningCompat(",
       "occurrence": 1,
       "kind": "branch",
@@ -5741,7 +5671,7 @@
     {
       "id": "d09b4f1f9eec8fe6257b19d4",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 7527,
+      "line": 7515,
       "text": "const compatibleMotion = ['door', 'gate'].includes(d.type) && ['door', 'gate'].includes(type);",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5751,7 +5681,7 @@
     {
       "id": "19f5e58b1d2f1aed8a645321",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 7528,
+      "line": 7516,
       "text": "if (d.openingFeatures && !compatibleMotion) {",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5761,7 +5691,7 @@
     {
       "id": "c6ccb3afab5e7536e1e16b34",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 7534,
+      "line": 7522,
       "text": "const openingFeatures = compatibleMotion && d.openingFeatures ? { ...d.openingFeatures } : undefined;",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5771,7 +5701,7 @@
     {
       "id": "be2dfdcadb16b21781b7bdee",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 7744,
+      "line": 7732,
       "text": "// and rooms need not be grid-aligned (imported/legacy polygons), so snapping",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5781,7 +5711,7 @@
     {
       "id": "f2ebfdd8cc974f9c8f6723ab",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 8286,
+      "line": 8274,
       "text": "// full extent of legacy midpoint-only wall keys; after the mutation that",
       "occurrence": 1,
       "kind": "branch",
@@ -5791,7 +5721,7 @@
     {
       "id": "38b7b15b00c5141668dc6acb",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 8877,
+      "line": 8865,
       "text": "// effective projection; a legacy self-reference is not a light source.",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5801,7 +5731,7 @@
     {
       "id": "aa243c10b488ad4d9527fe0e",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 9424,
+      "line": 9412,
       "text": "// Rebinding or replacing a legacy tombstone changed the icon id.",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5811,7 +5741,7 @@
     {
       "id": "7f9ed28fd0d689a022cefb54",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 10057,
+      "line": 10045,
       "text": "|| !supportApiCompatible(this.host._haSupportApi)) return;",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5821,7 +5751,7 @@
     {
       "id": "6f7164f44f027488ca5fe160",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 10169,
+      "line": 10157,
       "text": "if (!current || !supportApiCompatible(this.host._haSupportApi)) return;",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5831,7 +5761,7 @@
     {
       "id": "caa6d3e68679cade90cbbccf",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 10243,
+      "line": 10231,
       "text": "const compatible = this.host.planHost.capabilities.supportDiagnostics && supportApiCompatible(this.host._haSupportApi);",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5841,7 +5771,7 @@
     {
       "id": "ffcdc556fa159a4e71d6df14",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 10279,
+      "line": 10267,
       "text": "${compatible ? html`",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5851,7 +5781,7 @@
     {
       "id": "cb0d6db984755716927be9a2",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 10305,
+      "line": 10293,
       "text": "<span>${st(packageVersion === 2 ? 'support.attach' : 'support.attach_legacy')}</span>",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5861,7 +5791,7 @@
     {
       "id": "0ee3401cf6427d5935ba07e5",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 10307,
+      "line": 10295,
       "text": "<p id=\"support-attach-hint\" class=\"rhint\">${st(packageVersion === 2 ? 'support.attach_hint' : 'support.attach_hint_legacy')}</p>",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5871,7 +5801,7 @@
     {
       "id": "7a2b1a38f95536187108c8da",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 10308,
+      "line": 10296,
       "text": "${packageVersion === 1 ? html`<p class=\"rhint\" role=\"note\">${st('support.legacy_diagnostics')}</p>` : nothing}",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5881,7 +5811,7 @@
     {
       "id": "cb3e3419dfb1e145156ce7f4",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 10392,
+      "line": 10380,
       "text": "${compatible && state.status !== 'success' ? html`",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5891,7 +5821,7 @@
     {
       "id": "344c807cbe8c3e79022ab375",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 10749,
+      "line": 10737,
       "text": "${d.kind === 'full' ? html`<div class=\"rhint\">${this._toolsT(this.host.planHost.environment.permissions.admin ? 'backup.zip_format' : 'backup.json_legacy')}</div>` : nothing}",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5901,7 +5831,7 @@
     {
       "id": "bc49fdf7f85032e84f4712f3",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 10800,
+      "line": 10788,
       "text": "const keptOffWalls = detachedOpenings + (Number(repairs.legacy_detached) || 0);",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5911,7 +5841,7 @@
     {
       "id": "963bf8c353351c78ebf2e121",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 10851,
+      "line": 10839,
       "text": "virtual: String(p.bindings.virtual || 0), legacy: String(p.legacy_positions || 0),",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5921,7 +5851,7 @@
     {
       "id": "19f817187a86b0330fd0752a",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 11006,
+      "line": 10994,
       "text": "// Legacy absence means static; new installations/spaces materialise daynight.",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5931,7 +5861,7 @@
     {
       "id": "99e359ec10b25e40d25655ae",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 11215,
+      "line": 11203,
       "text": "// HP-1540-04: legacy rectangle rooms (x/y/w/h) are still first-class;",
       "occurrence": 1,
       "kind": "branch",
@@ -5941,7 +5871,7 @@
     {
       "id": "cafcaae07d11dcf11169b819",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 11885,
+      "line": 11873,
       "text": ": resolvePartitionOpeningCompat(",
       "occurrence": 2,
       "kind": "branch",
@@ -6179,19 +6109,9 @@
       "reason": "Persisted representation: display:ripple. View also supports a newer frontend with an older backend; version mismatch does not gate reads. That backend cannot run the new canonical decoder."
     },
     {
-      "id": "4607eaa9727e157117cd6b42",
-      "path": "src/logic.ts",
-      "line": 943,
-      "text": "/** One read boundary for persisted/legacy display values. Unknown manual data",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "display-ripple",
-      "reason": "Persisted representation: display:ripple. View also supports a newer frontend with an older backend; version mismatch does not gate reads. That backend cannot run the new canonical decoder."
-    },
-    {
       "id": "6574fb6fbebfa750ff118775",
       "path": "src/logic.ts",
-      "line": 951,
+      "line": 944,
       "text": "/** Current editor choices. `cover` remains a read/backend compatibility token. */",
       "occurrence": 1,
       "kind": "branch",
@@ -6201,7 +6121,7 @@
     {
       "id": "9f09a43b593c222bd45f8bd2",
       "path": "src/logic.ts",
-      "line": 954,
+      "line": 947,
       "text": "/** Persisted space-level data fills. `none` remains a read-compatibility token;",
       "occurrence": 1,
       "kind": "exclusion",
@@ -6211,7 +6131,7 @@
     {
       "id": "6c79c9da571377a2eb4a9718",
       "path": "src/logic.ts",
-      "line": 963,
+      "line": 956,
       "text": "/** Cover classes that stay OUT of the deprecated card-wide toggle. The shared",
       "occurrence": 1,
       "kind": "exclusion",
@@ -6221,7 +6141,7 @@
     {
       "id": "43401b9b37125e0a90805c1d",
       "path": "src/logic.ts",
-      "line": 1019,
+      "line": 1012,
       "text": "/** Legacy one-value placeholder. New labels store complete `{entity[:attr]}`",
       "occurrence": 1,
       "kind": "branch",
@@ -6231,7 +6151,7 @@
     {
       "id": "b730a96ccdd4d7cd8db1b3f9",
       "path": "src/logic.ts",
-      "line": 1235,
+      "line": 1228,
       "text": "// Backward compatibility for shapes saved by beta.9 and earlier.",
       "occurrence": 1,
       "kind": "branch",
@@ -6239,60 +6159,10 @@
       "reason": "Persisted representation: one entity/attr/unit + optional {} placeholder. An explicit unit and arbitrary bounded attribute cannot be expressed by the inline grammar without changing HA formatting. No lossless total replacement; retain exact side fields."
     },
     {
-      "id": "b32fbee05ee0b36f09929ce2",
-      "path": "src/logic.ts",
-      "line": 1254,
-      "text": "* Read the legacy font multiplier of a decor text shape. Canonical new writes",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "decor-text-size",
-      "reason": "Persisted representation: size:s|m|l or scale multiplier. Legal scale:20 with cell_cm:1000 needs96000cm, outside size_cm2000. Keep that subset and old-backend readers; do not use Optimize clamps during a transparent read."
-    },
-    {
-      "id": "2c9c5856d1874ada6f040d81",
-      "path": "src/logic.ts",
-      "line": 1259,
-      "text": "* migration. An explicit `scale` wins among the legacy representations.",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "decor-text-size",
-      "reason": "Persisted representation: size:s|m|l or scale multiplier. Legal scale:20 with cell_cm:1000 needs96000cm, outside size_cm2000. Keep that subset and old-backend readers; do not use Optimize clamps during a transparent read."
-    },
-    {
-      "id": "f8af2aee1bc5090677058351",
-      "path": "src/logic.ts",
-      "line": 1264,
-      "text": "const legacy: Record<string, number> = { s: 0.7, m: 1, l: 1.5 };",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "decor-text-size",
-      "reason": "Persisted representation: size:s|m|l or scale multiplier. Legal scale:20 with cell_cm:1000 needs96000cm, outside size_cm2000. Keep that subset and old-backend readers; do not use Optimize clamps during a transparent read."
-    },
-    {
-      "id": "cbe462b89549c9c268b23b25",
-      "path": "src/logic.ts",
-      "line": 1265,
-      "text": "return legacy[String(shape?.size ?? '')] ?? 1;",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "decor-text-size",
-      "reason": "Persisted representation: size:s|m|l or scale multiplier. Legal scale:20 with cell_cm:1000 needs96000cm, outside size_cm2000. Keep that subset and old-backend readers; do not use Optimize clamps during a transparent read."
-    },
-    {
       "id": "a1bb33e4032bce4c09c5e096",
       "path": "src/logic.ts",
-      "line": 1283,
+      "line": 1259,
       "text": "/** Effective data/static fill. Legacy persisted `glow` is projected separately. */",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "space-glow",
-      "reason": "Persisted representation: fill_mode:glow. View also supports a newer frontend with an older backend; version mismatch does not gate reads. That backend cannot run the new canonical decoder."
-    },
-    {
-      "id": "78bcf1161b04660e39b77e80",
-      "path": "src/logic.ts",
-      "line": 1300,
-      "text": "/** Independent light-source overlay; legacy fill_mode:'glow' projects here. */",
       "occurrence": 1,
       "kind": "branch",
       "owner": "space-glow",
@@ -6301,7 +6171,7 @@
     {
       "id": "a0fe7fc90318432922450588",
       "path": "src/logic.ts",
-      "line": 1340,
+      "line": 1316,
       "text": "/** Safe read boundary for a persisted custom fill. Invalid legacy/future data",
       "occurrence": 1,
       "kind": "exclusion",
@@ -6311,7 +6181,7 @@
     {
       "id": "2f51d3c40b30ee0a34acfdb0",
       "path": "src/logic.ts",
-      "line": 1357,
+      "line": 1333,
       "text": "* space\" by an older editor, or a legacy `glow` token — is an orphan: the",
       "occurrence": 1,
       "kind": "branch",
@@ -6321,7 +6191,7 @@
     {
       "id": "91424078e237a6534fb27c28",
       "path": "src/logic.ts",
-      "line": 1379,
+      "line": 1355,
       "text": "* then the complete pair is normalised. Invalid legacy/future values behave",
       "occurrence": 1,
       "kind": "exclusion",
@@ -6331,7 +6201,7 @@
     {
       "id": "1cbdca1e47242bc13d8d812a",
       "path": "src/logic.ts",
-      "line": 1424,
+      "line": 1400,
       "text": "const legacyFontScale = typeof s.card_font_scale === 'number' && s.card_font_scale > 0",
       "occurrence": 1,
       "kind": "branch",
@@ -6341,7 +6211,7 @@
     {
       "id": "245dc59104509bdc27db97b9",
       "path": "src/logic.ts",
-      "line": 1427,
+      "line": 1403,
       "text": "? clampScale(value) : legacyFontScale;",
       "occurrence": 1,
       "kind": "branch",
@@ -6351,7 +6221,7 @@
     {
       "id": "cb3a74be24d8178fff701101",
       "path": "src/logic.ts",
-      "line": 1445,
+      "line": 1421,
       "text": "cardFontScale: legacyFontScale,",
       "occurrence": 1,
       "kind": "branch",
@@ -6361,7 +6231,7 @@
     {
       "id": "7657205ef132ed030758f21d",
       "path": "src/logic.ts",
-      "line": 1472,
+      "line": 1448,
       "text": "/** Global room-hover information preference. Legacy and malformed values keep",
       "occurrence": 1,
       "kind": "exclusion",
@@ -6371,7 +6241,7 @@
     {
       "id": "43a808b67c802c4e0d1b7625",
       "path": "src/logic.ts",
-      "line": 1845,
+      "line": 1821,
       "text": "/** @deprecated Use resolveGlowAppearance(). */",
       "occurrence": 1,
       "kind": "exclusion",
@@ -6381,22 +6251,12 @@
     {
       "id": "507d5c4c082cd37eb1243c6e",
       "path": "src/logic.ts",
-      "line": 1951,
+      "line": 1927,
       "text": "* Legacy static URLs (/houseplan_files/plans|files/...) are rewritten to the",
       "occurrence": 1,
       "kind": "branch",
       "owner": "content-url",
       "reason": "Persisted representation: /houseplan_files/plans|files old URL. Older backend static content remains supported. Blanket stored URL rewrite could change external ownership/signing; keep scoped current read adapter."
-    },
-    {
-      "id": "b2f8ddb29679523b716ced80",
-      "path": "src/logic.ts",
-      "line": 2037,
-      "text": "* device; the more specific tier overrides the more general one. The legacy",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
       "id": "c45d4daa1bad1d7c7f6b3e61",
@@ -6737,36 +6597,6 @@
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
-    },
-    {
-      "id": "7c2f81bf7bd8873c219deab6",
-      "path": "src/pdf/pdf-scene.ts",
-      "line": 503,
-      "text": "const legacyWidth = Number(shape.width);",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "decor-width",
-      "reason": "PDF decodes retained render lengths with the archived plan basis to preserve physical stroke width."
-    },
-    {
-      "id": "f074c70a01b5b80b85f66dfd",
-      "path": "src/pdf/pdf-scene.ts",
-      "line": 505,
-      "text": "const widthCm = !shape.width_cm && Number.isFinite(legacyWidth) && legacyWidth > 0",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "decor-width",
-      "reason": "PDF decodes retained render lengths with the archived plan basis to preserve physical stroke width."
-    },
-    {
-      "id": "a28d5c78a69b331d87ca9567",
-      "path": "src/pdf/pdf-scene.ts",
-      "line": 506,
-      "text": "? legacyWidth / built.unitsPerCm : physicalWidth;",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "decor-width",
-      "reason": "PDF decodes retained render lengths with the archived plan basis to preserve physical stroke width."
     },
     {
       "id": "3ea52489883cd3fb0575b381",
@@ -7171,7 +7001,7 @@
     {
       "id": "e9a671e66fa366a691e39297",
       "path": "src/plan-optimizer.ts",
-      "line": 36,
+      "line": 37,
       "text": "commitWallSegmentModelInPlace, migrateLegacyRoomDraftsToPartitionsInPlace,",
       "occurrence": 1,
       "kind": "branch",
@@ -7181,7 +7011,7 @@
     {
       "id": "cb8df6371c6f70ee9b7279d8",
       "path": "src/plan-optimizer.ts",
-      "line": 38,
+      "line": 39,
       "text": "import { legacyZeroContourLines } from './zero-walls';",
       "occurrence": 1,
       "kind": "branch",
@@ -7191,7 +7021,7 @@
     {
       "id": "3d38060b3fc00910d4ae2c5e",
       "path": "src/plan-optimizer.ts",
-      "line": 57,
+      "line": 58,
       "text": "/** Legacy fields converted or removed. */",
       "occurrence": 1,
       "kind": "branch",
@@ -7201,7 +7031,7 @@
     {
       "id": "8184c82a85fd70e9aeea5faf",
       "path": "src/plan-optimizer.ts",
-      "line": 59,
+      "line": 60,
       "text": "/** Legacy space Glow tokens projected into data fill + overlay. */",
       "occurrence": 1,
       "kind": "branch",
@@ -7211,7 +7041,7 @@
     {
       "id": "d780c141af1fae383e22ed50",
       "path": "src/plan-optimizer.ts",
-      "line": 61,
+      "line": 62,
       "text": "/** Legacy room Glow tokens projected into inherited fill + overlay. */",
       "occurrence": 1,
       "kind": "branch",
@@ -7221,7 +7051,7 @@
     {
       "id": "084910ef19a6478c699a7ce9",
       "path": "src/plan-optimizer.ts",
-      "line": 67,
+      "line": 68,
       "text": "/** Legacy persisted unfinished room chains converted into partitions. */",
       "occurrence": 1,
       "kind": "branch",
@@ -7231,7 +7061,7 @@
     {
       "id": "e4a2692864cd18bf37627c95",
       "path": "src/plan-optimizer.ts",
-      "line": 69,
+      "line": 70,
       "text": "/** Individual legacy draft edges converted into partitions. */",
       "occurrence": 1,
       "kind": "branch",
@@ -7241,7 +7071,7 @@
     {
       "id": "fac83f65b419a02135645128",
       "path": "src/plan-optimizer.ts",
-      "line": 71,
+      "line": 72,
       "text": "/** Read-compatible legacy virtual spans converted into zero-wall atoms. */",
       "occurrence": 1,
       "kind": "branch",
@@ -7251,7 +7081,7 @@
     {
       "id": "3a0256349c7f4b768bfc2901",
       "path": "src/plan-optimizer.ts",
-      "line": 72,
+      "line": 73,
       "text": "legacyZeroWallsMigrated: number;",
       "occurrence": 1,
       "kind": "branch",
@@ -7261,7 +7091,7 @@
     {
       "id": "d41d794b2783315468b0e5f2",
       "path": "src/plan-optimizer.ts",
-      "line": 304,
+      "line": 305,
       "text": "// An effective breakpoint can originate from a legacy-compatible key. If",
       "occurrence": 1,
       "kind": "branch",
@@ -7271,7 +7101,7 @@
     {
       "id": "b17906f6552dbe4529113e7f",
       "path": "src/plan-optimizer.ts",
-      "line": 331,
+      "line": 332,
       "text": "/** Convert read-compatible legacy fields where the conversion is exact. */",
       "occurrence": 1,
       "kind": "branch",
@@ -7281,7 +7111,7 @@
     {
       "id": "0add34e7900c7bd9b31ab81d",
       "path": "src/plan-optimizer.ts",
-      "line": 388,
+      "line": 387,
       "text": "// Repair an existing compatibility field only; a versioned floor uses",
       "occurrence": 1,
       "kind": "branch",
@@ -7291,7 +7121,7 @@
     {
       "id": "7430046deca7e30054e7681d",
       "path": "src/plan-optimizer.ts",
-      "line": 406,
+      "line": 405,
       "text": "const legacyWidth = Number(shape.width);",
       "occurrence": 1,
       "kind": "branch",
@@ -7301,7 +7131,7 @@
     {
       "id": "7bcffec62edd4ad1fc5b1cc6",
       "path": "src/plan-optimizer.ts",
-      "line": 407,
+      "line": 406,
       "text": "if (own(shape, 'width_cm') || Number.isFinite(legacyWidth)) {",
       "occurrence": 1,
       "kind": "branch",
@@ -7311,7 +7141,7 @@
     {
       "id": "eb10921bae76415d1c119083",
       "path": "src/plan-optimizer.ts",
-      "line": 410,
+      "line": 409,
       "text": "(legacyWidth / GRID_PITCH) * cellCm,",
       "occurrence": 1,
       "kind": "branch",
@@ -7321,7 +7151,7 @@
     {
       "id": "0a08a84859bb689f50fa5871",
       "path": "src/plan-optimizer.ts",
-      "line": 425,
+      "line": 424,
       "text": "// legacy representation to centimetres without changing its current",
       "occurrence": 1,
       "kind": "branch",
@@ -7331,7 +7161,7 @@
     {
       "id": "9c3a3818bc11cc9f83d6793d",
       "path": "src/plan-optimizer.ts",
-      "line": 445,
+      "line": 444,
       "text": "const hasLegacy = own(shape, 'entity') || own(shape, 'attr') || own(shape, 'unit');",
       "occurrence": 1,
       "kind": "branch",
@@ -7341,7 +7171,7 @@
     {
       "id": "7d2bfff5a3f9a9ebbc7362c5",
       "path": "src/plan-optimizer.ts",
-      "line": 446,
+      "line": 445,
       "text": "if (!hasLegacy) continue;",
       "occurrence": 1,
       "kind": "branch",
@@ -7351,7 +7181,7 @@
     {
       "id": "813464c47521445d73582c7b",
       "path": "src/plan-optimizer.ts",
-      "line": 452,
+      "line": 451,
       "text": "// The legacy selector stored the entity state as attr=\"state\". In the",
       "occurrence": 1,
       "kind": "branch",
@@ -7361,7 +7191,7 @@
     {
       "id": "5bf2885d53a899fab9014d90",
       "path": "src/plan-optimizer.ts",
-      "line": 455,
+      "line": 454,
       "text": "const legacyAttr = String(shape.attr ?? '').trim().toLowerCase() === 'state'",
       "occurrence": 1,
       "kind": "branch",
@@ -7371,7 +7201,7 @@
     {
       "id": "2c144a69ef0ad7e72e2f9c92",
       "path": "src/plan-optimizer.ts",
-      "line": 459,
+      "line": 458,
       "text": "? liveTextToken(shape.entity, legacyAttr)",
       "occurrence": 1,
       "kind": "branch",
@@ -7381,7 +7211,7 @@
     {
       "id": "a1e9564ecb66ee3d30744195",
       "path": "src/plan-optimizer.ts",
-      "line": 522,
+      "line": 521,
       "text": "// #478: legacy unfinished contours must become ordinary partitions before",
       "occurrence": 1,
       "kind": "branch",
@@ -7391,7 +7221,7 @@
     {
       "id": "6315b7822a24bbf1a5c4448e",
       "path": "src/plan-optimizer.ts",
-      "line": 531,
+      "line": 530,
       "text": "const draftMigration = migrateLegacyRoomDraftsToPartitionsInPlace(space);",
       "occurrence": 1,
       "kind": "branch",
@@ -7401,7 +7231,7 @@
     {
       "id": "3f6be56de6179c05246fc585",
       "path": "src/plan-optimizer.ts",
-      "line": 594,
+      "line": 593,
       "text": "let legacyZeroWallsMigrated = 0;",
       "occurrence": 1,
       "kind": "branch",
@@ -7411,7 +7241,7 @@
     {
       "id": "93524a2f2d321d46cd356a67",
       "path": "src/plan-optimizer.ts",
-      "line": 623,
+      "line": 622,
       "text": "// A pre-v9 plan is still allowed to reach Optimize. Project its legacy",
       "occurrence": 1,
       "kind": "branch",
@@ -7421,7 +7251,7 @@
     {
       "id": "f5434df9604e104777441929",
       "path": "src/plan-optimizer.ts",
-      "line": 628,
+      "line": 627,
       "text": "const legacyZeroLines = legacyZeroContourLines(before, oldModel.rooms, NORM_W, eps);",
       "occurrence": 1,
       "kind": "branch",
@@ -7431,7 +7261,7 @@
     {
       "id": "89c77062552d7c941c1a4e38",
       "path": "src/plan-optimizer.ts",
-      "line": 629,
+      "line": 628,
       "text": "legacyZeroWallsMigrated += legacyZeroLines.length;",
       "occurrence": 1,
       "kind": "branch",
@@ -7441,7 +7271,7 @@
     {
       "id": "0c7af04b88ceef88df0261ad",
       "path": "src/plan-optimizer.ts",
-      "line": 630,
+      "line": 629,
       "text": "for (const line of legacyZeroLines) {",
       "occurrence": 1,
       "kind": "branch",
@@ -7451,7 +7281,7 @@
     {
       "id": "e9ecc0c0a3259e0c6751048d",
       "path": "src/plan-optimizer.ts",
-      "line": 814,
+      "line": 813,
       "text": "legacyZeroWallsMigrated: changed ? legacyZeroWallsMigrated : 0,",
       "occurrence": 1,
       "kind": "branch",
@@ -7461,7 +7291,7 @@
     {
       "id": "e206a3357c5b5b70794efe79",
       "path": "src/plan-optimizer.ts",
-      "line": 838,
+      "line": 837,
       "text": "* save. Legacy decoding runs once on raw coordinates, before any old grid pass;",
       "occurrence": 1,
       "kind": "branch",
@@ -7471,7 +7301,7 @@
     {
       "id": "809951968b9252556c4f976f",
       "path": "src/plan-optimizer.ts",
-      "line": 862,
+      "line": 861,
       "text": "const legacyModel=modelOf(space);",
       "occurrence": 1,
       "kind": "branch",
@@ -7481,7 +7311,7 @@
     {
       "id": "6c1a4db76640257b5652337c",
       "path": "src/plan-optimizer.ts",
-      "line": 863,
+      "line": 862,
       "text": "if(legacyModel&&modelFrom<9)migratedZeros+=legacyZeroContourLines(space,legacyModel.rooms,NORM_W,GRID_PITCH*.02).length;",
       "occurrence": 1,
       "kind": "branch",
@@ -7491,7 +7321,7 @@
     {
       "id": "a98c57a77bbec5fced27c168",
       "path": "src/plan-optimizer.ts",
-      "line": 864,
+      "line": 863,
       "text": "const drafts = migrateLegacyRoomDraftsToPartitionsInPlace(space);",
       "occurrence": 1,
       "kind": "branch",
@@ -7501,7 +7331,7 @@
     {
       "id": "80784ce3cfa7bdcc0248d9c4",
       "path": "src/plan-optimizer.ts",
-      "line": 895,
+      "line": 894,
       "text": "report.legacyZeroWallsMigrated += migratedZeros;",
       "occurrence": 1,
       "kind": "branch",
@@ -7511,7 +7341,7 @@
     {
       "id": "5cb370180dd5aaeb40083578",
       "path": "src/plan-optimizer.ts",
-      "line": 899,
+      "line": 898,
       "text": "// Legacy reports retain their compatibility-record semantics. Current graph",
       "occurrence": 1,
       "kind": "exclusion",
@@ -7521,7 +7351,7 @@
     {
       "id": "cc94999efdf65d04db29b4e1",
       "path": "src/plan-optimizer.ts",
-      "line": 914,
+      "line": 913,
       "text": "// A stale compatibility projection or scalar/metadata normalization is also",
       "occurrence": 1,
       "kind": "exclusion",
@@ -7531,7 +7361,7 @@
     {
       "id": "9ee51c7196e28e222011f6d4",
       "path": "src/plan-optimizer.ts",
-      "line": 943,
+      "line": 942,
       "text": "&& !report.roomDraftsMigrated && !report.roomDraftSegmentsMigrated && !report.legacyZeroWallsMigrated",
       "occurrence": 1,
       "kind": "branch",
@@ -7759,19 +7589,9 @@
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
-      "id": "16610afb4f24d9ed88426bfb",
-      "path": "src/space-geometry.ts",
-      "line": 50,
-      "text": "*   plan_scale     — legacy uniform fallback for both sides;",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "plan-scale",
-      "reason": "Persisted representation: plan_scale uniform, per-axis overrides optional. View also supports a newer frontend with an older backend; version mismatch does not gate reads. That backend cannot run the new canonical decoder."
-    },
-    {
       "id": "3adbf6b6b8f0deb25be40186",
       "path": "src/space-geometry.ts",
-      "line": 111,
+      "line": 107,
       "text": "/** Legacy rectangle rooms, normalised: a negative size is the same rectangle",
       "occurrence": 1,
       "kind": "exclusion",
@@ -7781,7 +7601,7 @@
     {
       "id": "9f4129414228d46fbe779ee3",
       "path": "src/space-geometry.ts",
-      "line": 294,
+      "line": 290,
       "text": "/** The room's own bounding box as a content item (polygon or legacy rect). */",
       "occurrence": 1,
       "kind": "exclusion",
@@ -7791,7 +7611,7 @@
     {
       "id": "d63cb44ba055ab63a445dc8d",
       "path": "src/space-geometry.ts",
-      "line": 485,
+      "line": 481,
       "text": "*  view_box HINT, else the legacy unit square (docs/CANVAS.md §4). */",
       "occurrence": 1,
       "kind": "exclusion",
@@ -8219,19 +8039,9 @@
       "reason": "Persisted representation: tap_action:cover. Rewriting cover to generic toggle can change chosen entity/service. It is still accepted guarded action data, not an expired enum alias."
     },
     {
-      "id": "f94cebd4964579cb3ca440b8",
-      "path": "src/types.ts",
-      "line": 216,
-      "text": "trail?: boolean | null; // legacy bool; trail_mode wins",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "vacuum-trail",
-      "reason": "Persisted representation: trail:boolean|null. View also supports a newer frontend with an older backend; version mismatch does not gate reads. That backend cannot run the new canonical decoder."
-    },
-    {
       "id": "3989fa992e9b10de8385a4a5",
       "path": "src/types.ts",
-      "line": 222,
+      "line": 221,
       "text": "/** Legacy-read after #162: `map_id -> matrix`, no source, no space. */",
       "occurrence": 1,
       "kind": "branch",
@@ -8241,7 +8051,7 @@
     {
       "id": "8eba597ee0090e5c012bf5ff",
       "path": "src/types.ts",
-      "line": 234,
+      "line": 233,
       "text": "/** `ripple` is legacy read compatibility; UI maps it to icon_ripple. */",
       "occurrence": 1,
       "kind": "branch",
@@ -8251,7 +8061,7 @@
     {
       "id": "fea551c1b1e5945e63348f0a",
       "path": "src/types.ts",
-      "line": 258,
+      "line": 257,
       "text": "* the compatibility fallback (entity binding -> primary -> first control). */",
       "occurrence": 1,
       "kind": "exclusion",
@@ -8261,7 +8071,7 @@
     {
       "id": "8f6aac0acb3de1f61db7cce0",
       "path": "src/types.ts",
-      "line": 264,
+      "line": 263,
       "text": "* Missing keeps the legacy temperature/humidity compatibility heuristic. */",
       "occurrence": 1,
       "kind": "branch",
@@ -8271,7 +8081,7 @@
     {
       "id": "35c4a88a5481ad31f103d884",
       "path": "src/types.ts",
-      "line": 271,
+      "line": 270,
       "text": "/** #1000: opaque read compatibility; new edits use the closed marker-alert codec. */",
       "occurrence": 1,
       "kind": "exclusion",
@@ -8281,7 +8091,7 @@
     {
       "id": "21c5c7717349640a9d87b61b",
       "path": "src/types.ts",
-      "line": 387,
+      "line": 386,
       "text": "show_all?: boolean; // legacy: removed when the config is materialised",
       "occurrence": 1,
       "kind": "branch",
@@ -8291,7 +8101,7 @@
     {
       "id": "c1490657e6dbeab81cab600b",
       "path": "src/types.ts",
-      "line": 410,
+      "line": 409,
       "text": "/** Global source face for window sunlight; absent keeps the legacy inner face. */",
       "occurrence": 1,
       "kind": "exclusion",
@@ -8301,7 +8111,7 @@
     {
       "id": "4f667dd142049b4542927d8f",
       "path": "src/types.ts",
-      "line": 475,
+      "line": 474,
       "text": "/** Central registry decision. Virtual/legacy items are active. */",
       "occurrence": 1,
       "kind": "exclusion",
@@ -8311,7 +8121,7 @@
     {
       "id": "04c0608ae100648d5b555046",
       "path": "src/types.ts",
-      "line": 502,
+      "line": 501,
       "text": "/** Legacy clockwise quarter turn, used when this card inherits the local choice. */",
       "occurrence": 1,
       "kind": "branch",
@@ -8321,7 +8131,7 @@
     {
       "id": "73f2445df195f52b80a0eddb",
       "path": "src/types.ts",
-      "line": 517,
+      "line": 516,
       "text": "/** @deprecated Ignored since v1.38.1 — per-marker `tap_action` only.",
       "occurrence": 1,
       "kind": "branch",
@@ -8581,7 +8391,7 @@
     {
       "id": "22f21fbcfe9041c482faa335",
       "path": "src/view-source-coordinates.ts",
-      "line": 9,
+      "line": 10,
       "text": "import { projectViewConfigScalars } from './view-config-compatibility';",
       "occurrence": 1,
       "kind": "branch",

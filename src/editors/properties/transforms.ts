@@ -86,7 +86,7 @@ export function patchStairProperties(stair: Stair, field: GeometryField, physica
 }
 
 export interface PropertiesBackdrop {
-  plan_aspect?: number; plan_x?: number; plan_y?: number; plan_scale?: number;
+  plan_aspect?: number; plan_x?: number; plan_y?: number;
   plan_scale_x?: number; plan_scale_y?: number; plan_angle?: number; plan_opacity?: number;
 }
 

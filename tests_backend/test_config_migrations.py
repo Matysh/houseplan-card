@@ -97,13 +97,49 @@ def test_square_precedes_physical_units_and_supports_the_old_half_written_intent
     assert half.config == pair.config and half.layout == pair.layout
 
 
-def test_unrepresentable_physical_styles_and_live_links_are_retained_exactly():
+def test_largest_old_styles_convert_and_live_links_are_retained_exactly():
     config = {"spaces": [{"id": "s", "cell_cm": 1000, "rooms": [], "decor": [
         {"id": "w", "kind": "line", "width": 30},
         {"id": "t", "kind": "text", "scale": 20, "size": "l", "text": "{}",
          "entity": "sensor.temp", "attr": "state", "unit": "Kelvin"}]}]}
+    before = deepcopy(config)
     result = m.migrate_pair(config, {})
-    assert result.config == config and not result.steps
+    assert result.steps == ("decor-width", "decor-text-size") and config == before
+    line, label = result.config["spaces"][0]["decor"]
+    assert line == {"id": "w", "kind": "line", "width_cm": pytest.approx(7200)}
+    assert label == {"id": "t", "kind": "text", "size_cm": 96000, "text": "{}",
+        "entity": "sensor.temp", "attr": "state", "unit": "Kelvin"}
+
+
+def _old_value(field, value, cell=5):
+    space = {"id": "s", "title": "S", "rooms": [], "view_box": [0, 0, 1, 1], "cell_cm": cell}
+    line = {"id": "w", "kind": "line", "x1": 0, "y1": 0, "x2": .1, "y2": 0}
+    label = {"id": "t", "kind": "text", "x": 0, "y": 0, "text": "T"}
+    if field == "plan_scale":
+        space[field] = value
+    else:
+        (line if field == "width" else label)[field] = value
+    return {"spaces": [{**space, "decor": [line, label]}], "markers": [], "settings": {}}
+
+
+@pytest.mark.parametrize("field,low,high", [("plan_scale", .001, 100_000), ("width", .1, 30), ("scale", .15, 20)])
+def test_the_decoder_accepts_exactly_the_old_values_the_schema_accepts(field, low, high):
+    """#1865: nothing a release could save is left for a second reader."""
+    from voluptuous import Invalid
+
+    from custom_components.houseplan.core.validation import CONFIG_SCHEMA
+
+    for value in (low, high):
+        for cell in (0.1, 5, 1000):
+            source = _old_value(field, value, cell)
+            CONFIG_SCHEMA(deepcopy(source))
+            result = m.migrate_pair(source, {}).config
+            assert not plan_format.has_historical_fields(result), (field, value, cell)
+            CONFIG_SCHEMA(deepcopy(result))
+    for value in (low * .99, high * 1.01):
+        with pytest.raises(Invalid):
+            CONFIG_SCHEMA(_old_value(field, value))
+        assert m.migrate_pair(_old_value(field, value), {}).steps == ()
 
 
 def test_current_omission_and_unknown_fields_are_identity():

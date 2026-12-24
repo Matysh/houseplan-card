@@ -500,11 +500,7 @@ function buildPdfCandidate(
     else if (shape.kind === 'furniture') {
       const art = GENERATED_FURNITURE_ART[canonicalFurnitureId(shape.symbol)];
       if (art) {
-        const legacyWidth = Number(shape.width);
-        const physicalWidth = decorStrokeCm(shape);
-        const widthCm = !shape.width_cm && Number.isFinite(legacyWidth) && legacyWidth > 0
-          ? legacyWidth / built.unitsPerCm : physicalWidth;
-        const width = Math.max(0.2 * MM, widthCm * 10 * MM / scale);
+        const width = Math.max(0.2 * MM, decorStrokeCm(shape) * 10 * MM / scale);
         const tower = shape.symbol === 'computer' && shape.workstation === 'tower';
         const matrix = furnitureMatrix(shape, tower ? TOWER_BOX.width : art.viewW,
           tower ? TOWER_BOX.height : art.viewH);

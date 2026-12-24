@@ -75,7 +75,8 @@ const DECLARED_SOURCE_SCOPES = new Map([
   ['scripts/sh3d-convert/build-runtime.mjs', ['scripts/sh3d-convert/geometry-entry.ts', 'scripts/sh3d-convert/tsconfig.json', 'custom_components/houseplan/core/validation.py', 'custom_components/houseplan/core/led_strips.py']],
   ['demo/smoke_header_observer_retirement.mjs', ['src/houseplan-card.ts']],
   ['demo/smoke_legacy_coordinates_readonly.mjs', ['src/ha-plan-host.ts', 'src/config-adoption.ts', 'src/houseplan-card.ts', 'src/physical-coordinates.ts',
-    'src/view-source-coordinates.ts', 'src/view-config-compatibility.ts']],
+    'src/view-source-coordinates.ts', 'src/view-config-compatibility.ts', 'src/retired-forms.ts']],
+  ['test/retired-forms.test.mjs', ['custom_components/houseplan/core/historical/config_migrations.py']],
   ['test/view-config-compatibility.test.mjs', ['test/fixtures/config-lifecycle/ingress-v1.json']],
   ['tests_backend/test_config_migrations.py', ['test/fixtures/config-lifecycle/ingress-v1.json']],
   // #1864: frozen files written by the code of old tags, read by path at run time.
@@ -111,6 +112,7 @@ const DECLARED_SOURCE_SCOPES = new Map([
   ['demo/smoke_iso_sun.mjs', ['src/iso-sun.ts', 'src/plan-3d-light-motion.ts', 'src/sun.ts', 'src/styles/plan.styles.ts']],
   ['demo/smoke_device_icon_picker.mjs', ['src/editors/hp-icon-picker.ts', 'src/icon-catalog.ts', 'demo/helpers/mdi-assets.mjs', 'src/mdi-icon-catalog.ts', 'src/mdi-icon-data.json', 'src/editors/marker-dialog.ts', 'src/houseplan-editor-runtime.ts', 'src/styles/form-kit.styles.ts', 'src/styles/floating-surface.styles.ts', 'src/styles/settings-action.styles.ts', 'src/hp-settings-select.ts']],
   ['scripts/config-compatibility-inventory.mjs', ['src/**/*.ts', 'custom_components/houseplan/**/*.py']],
+  ['scripts/retired-form-guard.mjs', ['src/**/*.ts', 'custom_components/houseplan/**/*.py', 'scripts/retired-form-boundaries.json']],
   ['scripts/coordinate-unit-guard.mjs', ['src/**/*.ts', 'custom_components/houseplan/**/*.py',
     'scripts/sh3d-convert/*.mjs', 'scripts/sh3d-convert/*.ts', 'scripts/sh3d-convert/page/*.mjs',
     'scripts/coordinate-unit-guard.py', 'scripts/coordinate-unit-exceptions.json']],

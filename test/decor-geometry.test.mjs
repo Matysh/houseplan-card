@@ -9,11 +9,11 @@ import { CANVAS_LIMIT, GRID_PITCH, GRID_STEP_N, NORM_W } from '../test-build/spa
 const close = (actual, expected, epsilon = 1e-9) =>
   assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`);
 
-test('canonical physical stroke and legacy render stroke remain visually exact', () => {
+test('a stroke is its physical width; a shape without one has the default', () => {
   close(decorStrokeCm({ width_cm: 5 }), 5);
-  close(decorStrokeCm({ width: 3 }), .72);
+  for (const width_cm of [undefined, null, 0, -1, 'x']) assert.equal(decorStrokeCm({ width_cm }, 3), 3);
   const legacy = decorStyleOf({ id: 'r', kind: 'rect', x: 0, y: 0, w: 1, h: 1,
-    color: '#123456', width: 3, fill: true });
+    color: '#123456', width_cm: .72, fill: true });
   close(legacy.widthCm, .72);
   assert.equal(legacy.fillColor, '#123456');
   close(legacy.fillOpacity, 0.25);

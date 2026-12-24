@@ -223,7 +223,7 @@ export function collectSupportDiagnostics(host: Host): SupportDiagnosticInput {
     vacuums.push(row);
   }
   const rooms: Row[] = [], resources: Row[] = [];
-  for (const space of host._serverCfg?.spaces || []) {
+  for (const space of host._renderCfg?.spaces || []) {
     const disp = spaceDisplayOf(space);
     const spaceGlow = spaceGlowOverrideOf(space.settings);
     for (const room of space.rooms || []) {

@@ -590,8 +590,8 @@ or saved positions; full and static cards share these rules.
 - Pulse storage: `ripple_color`/`ripple_size` remain the stored names for every
   pulse kind (alarm keeps safety red); absent size is 1.5; explicit colour/size
   wins, then live RGB, then presence-green/work-amber/transition-blue. The
-  backend accepts legacy `display: ripple` only for compatibility;
-  `normalizeDeviceDisplay()` maps it to `icon_ripple`.
+  backend accepts legacy `display: ripple` only for compatibility; the server
+  decoder and the read-only View projection turn it into `icon_ripple`.
   Activity parameters survive saving every inactive Display, including an LED
   presentation. The existing colour field shows `ordinaryPulseColor` from the
   shared presentation (HEX projection of live RGB where needed), never alarm

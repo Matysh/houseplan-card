@@ -106,7 +106,7 @@ import {
   type ResolvedRoomFill, runServiceFor, stageBgOf, showRoomTooltipOf, volumetricViewOf, type SpaceDisplay,
   referencedContentUrls, normalizeDeviceDisplay, isAlarmCapable, displayIsNeutral,
   type DeviceDisplayMode, type SpaceSwipePointerStart, liveText, hassValue,
-  decorTextScale, decorTextLines,
+  decorTextLines,
   DECOR_TEXT_BASE, foregroundCutMode,
 } from './logic';
 import { type SafeResizePlan, type SafeResizeResolution } from './resize';
@@ -416,7 +416,7 @@ import {
   resolveDecorAssets, type DecorAsset,
 } from './decor-assets';
 import {
-  DEFAULT_DECOR_STYLE, boxCorners, decorStyleFromSettings,
+  DEFAULT_DECOR_STYLE, boxCorners, decorStrokeCm, decorStyleFromSettings,
   decorStyleOf, normalizeAngle, nudgeDecorShape, type DecorBox, type SnapGeometry,
 } from './editors/decor/geometry';
 import { buildRoomFloorPaint, roomFloorGeometry, type RoomFloorPaint } from './room-floor-paint';
@@ -6449,7 +6449,7 @@ export class HouseplanCard extends LitElement {
         // the backdrop transform is geometry: without it in the key a drag of
         // the picture would leave the memoized model (and the content frame
         // built from it) showing the old rectangle (docs/DECOR-EDITOR.md §3.2)
-        + (x.plan_x ?? '') + ',' + (x.plan_y ?? '') + ',' + (x.plan_scale ?? '') + ','
+        + (x.plan_x ?? '') + ',' + (x.plan_y ?? '') + ','
         + (x.plan_scale_x ?? '') + ',' + (x.plan_scale_y ?? '') + ',' + (x.plan_angle ?? '') + ',' + (x.plan_opacity ?? '') + ','
         + (x.rooms?.length || 0) + ',' + (x.openings?.length || 0) + ',' + (x.decor?.length || 0) + ';';
       for (const r of x.rooms || []) {
@@ -12240,28 +12240,17 @@ export class HouseplanCard extends LitElement {
   }
 
   private _decorWidthUnits(shape?: DecorShape | null): number {
-    const canonical = Number(shape?.width_cm);
-    if (Number.isFinite(canonical) && canonical > 0) return canonical * RENDER_UNITS_PER_CM;
-    const retained = Number(shape?.width);
-    return Number.isFinite(retained) && retained > 0 ? retained : DEFAULT_DECOR_STYLE.widthCm * RENDER_UNITS_PER_CM;
+    return decorStrokeCm(shape) * RENDER_UNITS_PER_CM;
   }
 
-  /** Canonical text size is physical; old size/scale values stay pixel-exact. */
+  /** Physical text size; a label without its own size keeps the base font. */
   private _decorTextSizeCm(shape?: DecorShape | null): number {
-    if (shape?.kind === 'text') {
-      const canonical = Number(shape.size_cm);
-      if (Number.isFinite(canonical) && canonical > 0) return canonical;
-      return renderLengthToCm(DECOR_TEXT_BASE * decorTextScale(shape));
-    }
-    return renderLengthToCm(DECOR_TEXT_BASE);
+    const size = shape?.kind === 'text' ? Number(shape.size_cm) : 0;
+    return Number.isFinite(size) && size > 0 ? size : renderLengthToCm(DECOR_TEXT_BASE);
   }
 
   private _decorTextUnits(shape: DecorShape): number {
-    if (shape.kind !== 'text') return DECOR_TEXT_BASE;
-    const canonical = Number(shape.size_cm);
-    return Number.isFinite(canonical) && canonical > 0
-      ? (canonical * RENDER_UNITS_PER_CM)
-      : DECOR_TEXT_BASE * decorTextScale(shape);
+    return this._decorTextSizeCm(shape) * RENDER_UNITS_PER_CM;
   }
 
   /** Small physical fields are centimetres in metric plans and inches in imperial plans. */

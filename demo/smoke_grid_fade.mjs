@@ -20,7 +20,7 @@ const res = await page.evaluate(async () => {
   const dl = sr().querySelector('.devlayer');
   out.devsFaded = dl ? Number(getComputedStyle(dl).opacity) < 0.5 : null;
   // а декор-слой — нет
-  c._curSpaceCfg.decor = [{ id: 'd1', kind: 'line', x1: 0.1, y1: 0.1, x2: 0.3, y2: 0.1, color: '#ff0000', width: 3 }];
+  c._curSpaceCfg.decor = [{ id: 'd1', kind: 'line', x1: 0.1, y1: 0.1, x2: 0.3, y2: 0.1, color: '#ff0000', width_cm: 0.72 }];
   c.requestUpdate(); await c.updateComplete;
   const shp = sr().querySelector('.decorlayer .dshape');
   out.decorNotFaded = shp ? Number(getComputedStyle(shp).opacity) > 0.9 : null;

@@ -17,7 +17,7 @@ import {
   canonicalizeLatticeCoordinate, latticeCanonicalizationReport, type LatticeSpaceReport,
 } from './coordinate-canonicalization';
 import {
-  DECOR_TEXT_BASE, decorTextScale, liveTextReference, liveTextToken, roomPoly,
+  DECOR_TEXT_BASE, liveTextReference, liveTextToken, roomPoly,
 } from './logic';
 import {
   GRID_PITCH, GRID_STEP_N, NORM_W, PLAN_SCALE_MAX, PLAN_SCALE_MIN, spaceModels,
@@ -28,6 +28,7 @@ import {
 } from './wall-thickness';
 import { applyOpeningMoves, mergeCollinearPartitions, spaceMergeGeometry } from './wall-merge';
 import { reconcileCoincidentPartitions } from './coincident-partitions';
+import { currentDisplayToken, currentTrailMode, isGlowFill, retiredTextScale } from './retired-forms';
 import {
   repairSpaceReferences, type SpaceReferenceRepairContext, type SpaceReferenceReport,
 } from './space-reference-repair';
@@ -336,7 +337,7 @@ const migrateLosslessly = (config: any): {
   let glowSpaces = 0;
   let glowRooms = 0;
   for (const marker of config.markers || []) {
-    if (marker.display === 'ripple') { marker.display = 'icon_ripple'; n++; }
+    if (currentDisplayToken(marker.display) !== marker.display) { marker.display = currentDisplayToken(marker.display); n++; }
     if (Array.isArray(marker.controls)) {
       // R6: maintenance knows only the direct entity binding. Do not run the
       // runtime filter here: YAML-only targets and duplicates are user data,
@@ -351,9 +352,7 @@ const migrateLosslessly = (config: any): {
     }
     const vacuum = marker.vacuum;
     if (vacuum && own(vacuum, 'trail')) {
-      if (!['never', 'cleaning', 'always'].includes(vacuum.trail_mode)) {
-        vacuum.trail_mode = vacuum.trail === false ? 'never' : 'cleaning';
-      }
+      vacuum.trail_mode = currentTrailMode(vacuum);
       delete vacuum.trail;
       n++;
     }
@@ -361,7 +360,7 @@ const migrateLosslessly = (config: any): {
 
   for (const space of config.spaces || []) {
     const spaceSettings = space.settings;
-    if (spaceSettings?.fill_mode === 'glow') {
+    if (isGlowFill(spaceSettings?.fill_mode)) {
       if (typeof spaceSettings.glow_enabled !== 'boolean') spaceSettings.glow_enabled = true;
       spaceSettings.fill_mode = 'none';
       n++;
@@ -369,7 +368,7 @@ const migrateLosslessly = (config: any): {
     }
     for (const room of space.rooms || []) {
       const roomSettings = room.settings;
-      if (roomSettings?.fill_mode !== 'glow') continue;
+      if (!isGlowFill(roomSettings?.fill_mode)) continue;
       if (typeof roomSettings.glow !== 'boolean') roomSettings.glow = true;
       delete roomSettings.fill_mode;
       n++;
@@ -426,7 +425,7 @@ const migrateLosslessly = (config: any): {
       // appearance at this space's scale.
       if (shape.size_cm === undefined) {
         shape.size_cm = Number(clamp(
-          ((DECOR_TEXT_BASE * decorTextScale(shape)) / GRID_PITCH) * cellCm,
+          ((DECOR_TEXT_BASE * retiredTextScale(shape)) / GRID_PITCH) * cellCm,
           DECOR_TEXT_CM_MIN,
           DECOR_TEXT_CM_MAX,
         ).toFixed(6));

@@ -4,12 +4,12 @@ import { patchPropertiesTarget } from '../test-build/editors/properties/patch.js
 import { applyDeviceVisualFields, deviceVisualFields } from '../test-build/device-position-history.js';
 const context={ratio:null,openingReference:null};
 test('#931 narrow decor colour, font and text adapters preserve every unrelated/legacy key',()=>{
-  const text={id:'t',kind:'text',x:.2,y:.3,text:'Legacy {}',entity:'sensor.t',attr:'non canonical',unit:'custom',size:'s',scale:1.7,future:null};
+  const text={id:'t',kind:'text',x:.2,y:.3,text:'Legacy {}',entity:'sensor.t',attr:'non canonical',unit:'custom',size_cm:3.4,future:null};
   const space={id:'s',title:'S',decor:[text,{id:'other',kind:'rect',x:0,y:0,w:1,h:1}]};
   assert.equal(patchPropertiesTarget(space,{kind:'decor',value:text},'stroke',{color:'#123456',opacity:.7},context),true);
   assert.deepEqual(space.decor[0],{...text,color:'#123456',opacity:.7});
   assert.equal(patchPropertiesTarget(space,{kind:'decor',value:space.decor[0]},'size_cm',12,context),true);
-  assert.equal('scale' in space.decor[0],false); assert.equal('size' in space.decor[0],false);
+  assert.equal(space.decor[0].size_cm,12);
   assert.equal(space.decor[0].entity,text.entity); assert.equal(space.decor[0].unit,'custom'); assert.equal(space.decor[0].future,null);
   const before=structuredClone(space);
   for(const [field,value] of [['text',''],['text','x'.repeat(201)],['width_cm',1],['target_space_id','other'],['size_cm',Infinity]]) {

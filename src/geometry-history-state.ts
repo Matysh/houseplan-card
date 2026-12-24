@@ -32,7 +32,7 @@ export interface SpaceGeometryState {
   stairs?: Stair[];
   roof_windows?: import('./roof-window-geometry').RoofWindow[];
   plan_transform: {
-    plan_x?: number; plan_y?: number; plan_scale?: number;
+    plan_x?: number; plan_y?: number;
     plan_scale_x?: number; plan_scale_y?: number; plan_angle?: number;
     plan_opacity?: number;
   };

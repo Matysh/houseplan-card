@@ -16,7 +16,7 @@ await page.evaluate(async () => {
     { id: 'wW', type: 'window', x: 0.04, y: 0.30, angle: 90, length: 0.08 },
     { id: 'wW2', type: 'window', x: 0.04, y: 0.72, angle: 90, length: 0.08 },
   ];
-  sp.settings = { ...(sp.settings || {}), show_borders: true, fill_mode: 'glow' };
+  sp.settings = { ...(sp.settings || {}), show_borders: true, fill_mode: 'none', glow_enabled: true };
   c._serverCfg.settings = {
     ...(c._serverCfg.settings || {}),
     north_deg: 0, sun_rays: true, bg_mode: 'daynight',

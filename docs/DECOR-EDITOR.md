@@ -600,7 +600,7 @@ orphan collector. Failed resolve transport calls are not cached.
 | furniture-only continuous resize, flip projection and SVG transform | `src/furniture.ts` |
 | shared colour/opacity field | `src/hp-color-opacity.ts` |
 | orchestration, dialogs, SVG transform frames, backdrop gestures and reset | `src/houseplan-card.ts` |
-| live text: `liveText`, `liveTextReference`, `liveTextToken`, `liveTextValue`, `decorTextScale`, `decorTextLines`, `hassValue` (pure, unit-tested) | `src/logic.ts` |
+| live text: `liveText`, `liveTextReference`, `liveTextToken`, `liveTextValue`, `decorTextLines`, `hassValue` (pure, unit-tested) | `src/logic.ts` |
 | fitted/transformed backdrop rectangle and rotated bounds | `src/space-geometry.ts` |
 | static-card backdrop and decor images | `src/space-render.ts` |
 | large-image probe and thresholds | `src/backdrop-probe.ts` |

@@ -38,7 +38,7 @@ const res = await page.evaluate(async () => {
   delete sp().openings;
   delete sp().open_spans;
   for (const room of sp().rooms || []) delete room.open_to;
-  sp().settings = { ...(sp().settings || {}), show_borders: true, fill_mode: 'glow' };
+  sp().settings = { ...(sp().settings || {}), show_borders: true, fill_mode: 'none', glow_enabled: true };
 
   // First materialise the legacy demo plan through the production structural
   // barrier, then turn exactly the shared r1/r2 carrier into a zero wall.

@@ -409,12 +409,12 @@ test('#891 AC2 delayed non-conflict physical refusal preserves newer same-floor 
   let reject;
   s.host._sendConfigCandidate = () => new Promise((resolve, fail) => { reject = fail; });
   const write = s.runtime._writeConfig(); await settle();
-  const afterStart = s.runtime._geometrySnapshot('f'); s.spaceOf('f').plan_scale = 2;
+  const afterStart = s.runtime._geometrySnapshot('f'); s.spaceOf('f').plan_scale_x = 2;
   s.runtime._recordGeometry(WALL, afterStart); const newer = s.geometryHistory.peekUndo();
   reject(Object.assign(new Error('offline'), { code: 'timeout' }));
   await assert.rejects(write, error => error.physicalGeometryRolledBack === true);
   s.expectStack([older, newer], [], 'late refusal is not a name/floor sweep');
-  assert.equal(s.spaceOf('f').plan_scale, 2);
+  assert.equal(s.spaceOf('f').plan_scale_x, 2);
   assert.equal(s.ids('f').includes('refused'), false);
   assert.equal(newer.before.partitions?.some(p => p.id === 'refused') ?? false, false);
   assert.equal(newer.after.partitions?.some(p => p.id === 'refused') ?? false, false);
@@ -460,14 +460,14 @@ test('#891 AC2 multi-step deferred Undo rollback restores accepted order below a
   s.host._sendConfigCandidate = () => new Promise((resolve, fail) => { reject = fail; });
   const write = s.runtime._writeConfig(); await settle();
   const before = s.runtime._geometrySnapshot('f');
-  s.spaceOf('f').plan_scale = 2;
+  s.spaceOf('f').plan_scale_x = 2;
   s.runtime._recordGeometry(WALL, before); // fresh same-name identity clears the optimistic redo lane
   const newer = s.geometryHistory.peekUndo();
   reject(Object.assign(new Error('temporary failure'), { code: 'node_move_backend_unavailable' }));
   await assert.rejects(write);
   s.expectStack([older, first, second, newer], [], 'both accepted identities restored below the newer branch');
   assert.deepEqual(s.spaceOf('f').partitions, physical);
-  assert.equal(s.spaceOf('f').plan_scale, 2);
+  assert.equal(s.spaceOf('f').plan_scale_x, 2);
   assert.deepEqual(newer.before.partitions, physical, 'independent snapshots carry the restored accepted geometry');
   assert.deepEqual(newer.after.partitions, physical);
 });

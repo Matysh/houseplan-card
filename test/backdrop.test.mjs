@@ -22,17 +22,17 @@ test('planRect: no fields at all is EXACTLY the centred default (no migration)',
   assert.deepEqual(planRect(wide), fitInSquare(2, NORM_W));
   assert.deepEqual(planRect(wide), { x: 0, y: 250, w: 1000, h: 500 });
   // an explicitly neutral transform is the same rectangle, to the bit
-  assert.deepEqual(planRect({ ...wide, plan_x: 0, plan_y: 0, plan_scale: 1 }),
+  assert.deepEqual(planRect({ ...wide, plan_x: 0, plan_y: 0, plan_scale_x: 1, plan_scale_y: 1 }),
     { x: 0, y: 250, w: 1000, h: 500 });
   // …and so is every kind of junk a legacy store could hold. A non-number is
   // no transform at all; for the SCALE zero and negatives are junk too (it is
   // a multiplier), while for the OFFSET they are perfectly good coordinates.
   for (const bad of [null, undefined, 'x', NaN, Infinity])
-    assert.deepEqual(planRect({ ...wide, plan_scale: bad, plan_x: bad, plan_y: bad }),
+    assert.deepEqual(planRect({ ...wide, plan_scale_x: bad, plan_scale_y: bad, plan_x: bad, plan_y: bad }),
       { x: 0, y: 250, w: 1000, h: 500 }, `plan_* = ${String(bad)}`);
   for (const bad of [0, -3])
-    assert.deepEqual(planRect({ ...wide, plan_scale: bad }),
-      { x: 0, y: 250, w: 1000, h: 500 }, `plan_scale = ${String(bad)}`);
+    assert.deepEqual(planRect({ ...wide, plan_scale_x: bad, plan_scale_y: bad }),
+      { x: 0, y: 250, w: 1000, h: 500 }, `scale = ${String(bad)}`);
 });
 
 test('planRect: the offset is normalised, the scale is uniform about the top-left', () => {
@@ -41,13 +41,13 @@ test('planRect: the offset is normalised, the scale is uniform about the top-lef
     { x: 250, y: 350, w: 1000, h: 500 });
   // half size: BOTH sides halve, the top-left corner stays put — no rotation,
   // no stretch, one number
-  assert.deepEqual(planRect({ ...wide, plan_scale: 0.5 }),
+  assert.deepEqual(planRect({ ...wide, plan_scale_x: 0.5, plan_scale_y: 0.5 }),
     { x: 0, y: 250, w: 500, h: 250 });
   // offset and scale compose: the offset moves the (already scaled) corner
-  assert.deepEqual(planRect({ ...wide, plan_x: -0.5, plan_y: 0.2, plan_scale: 2 }),
+  assert.deepEqual(planRect({ ...wide, plan_x: -0.5, plan_y: 0.2, plan_scale_x: 2, plan_scale_y: 2 }),
     { x: -500, y: 450, w: 2000, h: 1000 });
   // the aspect ratio is preserved by construction, whatever the scale
-  const r = planRect({ ...wide, plan_scale: 3.7 });
+  const r = planRect({ ...wide, plan_scale_x: 3.7, plan_scale_y: 3.7 });
   assert.ok(Math.abs(r.w / r.h - 2) < 1e-12);
 });
 
@@ -55,12 +55,12 @@ test('planRect: the stored numbers are clamped, never trusted', () => {
   const far = planRect({ ...wide, plan_x: 1e9, plan_y: -1e9 });
   assert.equal(far.x, 0 + CANVAS_LIMIT * NORM_W);
   assert.equal(far.y, 250 - CANVAS_LIMIT * NORM_W);
-  assert.equal(planRect({ ...wide, plan_scale: 1e9 }).w, 1000 * PLAN_SCALE_MAX);
-  assert.equal(planRect({ ...wide, plan_scale: 1e-9 }).w, 1000 * PLAN_SCALE_MIN);
+  assert.equal(planRect({ ...wide, plan_scale_x: 1e9, plan_scale_y: 1e9 }).w, 1000 * PLAN_SCALE_MAX);
+  assert.equal(planRect({ ...wide, plan_scale_x: 1e-9, plan_scale_y: 1e-9 }).w, 1000 * PLAN_SCALE_MIN);
 });
 
 test('spaceModels: the model carries the TRANSFORMED image rectangle', () => {
-  const [m] = spaceModels(cfgOf({ ...wide, plan_x: 0.5, plan_y: 0.5, plan_scale: 0.5 }));
+  const [m] = spaceModels(cfgOf({ ...wide, plan_x: 0.5, plan_y: 0.5, plan_scale_x: 0.5, plan_scale_y: 0.5 }));
   assert.deepEqual(m.bg, { href: '/p.svg', x: 500, y: 750, w: 500, h: 250 });
   // and an untouched space is bit-identical to what it rendered before
   const [old] = spaceModels(cfgOf(wide));
@@ -69,7 +69,7 @@ test('spaceModels: the model carries the TRANSFORMED image rectangle', () => {
 
 test('the content frame follows the picture (Вписать всё never loses it)', () => {
   const moved = spaceModels(cfgOf({
-    ...wide, plan_x: 2, plan_y: 2, plan_scale: 0.5,
+    ...wide, plan_x: 2, plan_y: 2, plan_scale_x: 0.5, plan_scale_y: 0.5,
     rooms: [{ id: 'r', name: 'r', poly: [[0.4, 0.4], [0.5, 0.4], [0.5, 0.5], [0.4, 0.5]] }],
   }))[0];
   // the picture is still ONE content item, exactly like a room
@@ -81,7 +81,7 @@ test('the content frame follows the picture (Вписать всё never loses i
   assert.ok(b.x <= 400 && b.x + b.w >= 2500, 'the frame reaches the moved picture');
   assert.ok(b.y <= 400 && b.y + b.h >= 2500);
   // …and shrinking the picture shrinks the frame with it
-  const small = spaceModels(cfgOf({ ...wide, plan_scale: 0.25 }))[0];
+  const small = spaceModels(cfgOf({ ...wide, plan_scale_x: 0.25, plan_scale_y: 0.25 }))[0];
   const sb = contentBounds(small);
   assert.ok(sb.w < 400, `a quarter-scale picture frames tight, got ${sb.w}`);
 });

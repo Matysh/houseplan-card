@@ -12,15 +12,21 @@ function fixture(current) {
       id: 'sample1', title: 'Review', view_box: [0, 0, 1200 / span, 1200 / span],
       ...(current ? { coordinate_version: 1, cell_cm: 1 } : { cell_cm: 5 }),
       settings: { fill_mode: current ? 'none' : 'glow', glow_enabled: false },
-      rooms: [{ id: 'r', name: 'Room', area: null, poly: [
+      rooms: [{ id: 'r', name: 'Room', area: null, settings: current ? { glow: true } : { fill_mode: 'glow' }, poly: [
         point(120, 120), point(1080, 120), point(1080, 1080), point(120, 1080),
       ] }],
       partitions: [{ id: 'p', a: point(240, 480), b: point(720, 480), cm: 25 }],
       decor: [{ id: 'rect', kind: 'rect', x: 360 / span, y: 660 / span,
         w: 300 / span, h: 150 / span, color: '#718B82', fill: true, opacity: 1, angle: 0,
-        ...(current ? { width_cm: 3 } : { width: 2.5 }) }],
+        ...(current ? { width_cm: 3 } : { width: 2.5 }) },
+      { id: 'label', kind: 'text', x: 600 / span, y: 240 / span, text: 'Old label', color: '#718B82',
+        ...(current ? { size_cm: 16.8 } : { size: 's' }) }],
+      plan_url: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>',
+      plan_aspect: 1, plan_x: 60 / span, plan_y: 0,
+      ...(current ? { plan_scale_x: 2.5, plan_scale_y: 3 } : { plan_scale: .6, plan_scale_x: .5 }),
     }],
-    markers: [], settings: { filter_seeded: true, known_devices: [], new_device_ids: [] },
+    markers: [{ id: 'lamp', binding: 'virtual', name: 'Lamp', icon: 'mdi:lamp', space: 'sample1',
+      display: current ? 'icon_ripple' : 'ripple' }], settings: { filter_seeded: true, known_devices: [], new_device_ids: [] },
   }).config;
 }
 
@@ -105,13 +111,32 @@ async function settleView() {
     return !c._booting && c._loadOk && c._space === 'sample1' && !c._modeTransitionBusy && c._mode === 'view';
   });
   assert.equal(await wallLength(), '4.80 m');
-  assert.deepEqual(await scalarPaint(), [3, 'none', false]);
+  assert.deepEqual(await scalarPaint(), [3, 'none', false, { glow: true }]);
+  assert.deepEqual(await paint(), { stroke: 12.5, font: 70, backdrop: [50, 0, 500, 600], lamp: 'icon_ripple' });
+}
+
+/** #1865: what the browser drew, not the projected document. Every reader below knows current fields only.
+ * The image box is in the 1000-unit paint basis (backdropPaintBox), hence a fifth of the stored centimetre box. */
+async function paint() {
+  await page.waitForFunction(() => ['rect', 'label'].every(id =>
+    window.__card.renderRoot.querySelector(`[data-hp="decor"][data-id="${id}"]`)));
+  return page.evaluate(() => {
+    const root = window.__card.renderRoot, number = value => Math.round(Number.parseFloat(value) * 1e6) / 1e6;
+    const drawn = (id, tag) => { const node = root.querySelector(`[data-hp="decor"][data-id="${id}"]`);
+      return node?.matches(tag) ? node : node?.querySelector(tag); };
+    const image = root.querySelector('[data-hp="backdrop"]'), picture = image?.matches('image') ? image : image?.querySelector('image');
+    const rect = drawn('rect', 'rect'), text = drawn('label', 'text');
+    return { stroke: number(rect?.getAttribute('stroke-width') ?? getComputedStyle(rect).strokeWidth),
+      font: number(text?.getAttribute('font-size') ?? getComputedStyle(text).fontSize),
+      backdrop: ['x', 'y', 'width', 'height'].map(name => number(picture?.getAttribute(name))),
+      lamp: window.__card._devices.find(device => device.id === 'lamp')?.marker?.display };
+  });
 }
 
 function scalarPaint() {
   return page.evaluate(() => {
     const floor = window.__card._renderCfg.spaces[0];
-    return [floor.decor[0].width_cm, floor.settings.fill_mode, floor.settings.glow_enabled];
+    return [floor.decor[0].width_cm, floor.settings.fill_mode, floor.settings.glow_enabled, floor.rooms[0].settings];
   });
 }
 
@@ -231,7 +256,7 @@ try {
   await mount(true, { hold: true });
   await page.waitForFunction(() => window.__card._serverCfg?.spaces[0]?.decor[0]?.width === 2.5);
   assert.equal(await page.evaluate(() => window.__card._loadOk), false);
-  assert.deepEqual(await scalarPaint(), [3, 'none', false]);
+  assert.deepEqual(await scalarPaint(), [3, 'none', false, { glow: true }]);
   assert.deepEqual(await directWrites(), { canEdit: false, requests: [], refused: 12 });
   await page.evaluate(() => window.fixtureHa.releaseRead());
   await settleView();

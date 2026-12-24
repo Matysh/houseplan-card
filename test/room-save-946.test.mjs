@@ -85,7 +85,7 @@ test('#946 actual Room save preserves unknowns, unavailable sources and independ
 });
 
 test('#946 removed room glow prohibition is retired only by an ordinary save',async()=>{
-  for(const previous of [{glow:false},{fill_mode:'glow'}]){
+  for(const previous of [{glow:false},{glow:false,fill_mode:'temp'}]){
     const f=fixture({...previous,future:12});
     assert.deepEqual(f.host._serverCfg,f.original,'opening/preparing the form writes nothing');
     await saveRoomEdit(f.runtime);

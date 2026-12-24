@@ -46,7 +46,7 @@ export const AUDIT_LOCATIONS = Object.freeze({
 });
 export const AUDIT_DECISIONS = Object.freeze({
   'cleanup-candidate': 'Narrow working-code cleanup to prove in a follow-up; no permission to delete.',
-  'normalize-on-input': 'Move or complete canonicalization at owning ingress before simplifying working code.',
+  'normalize-on-input': 'Not converted at the entrance yet, so working code still reads the form. The outcome row says what would have to change first.',
   'retain': 'Required supported input, current contract, non-equivalent representation or explicit fallback.',
   'upgrade-archive-only': 'Historical transformation already belongs to upgrade/restore; keep that reader for skipped updates and backups.',
   'retired-runtime': 'Working duplicate already removed; historical ingress support remains.',
@@ -54,11 +54,11 @@ export const AUDIT_DECISIONS = Object.freeze({
 
 const row = (decision, locations, inputs, producer, values, removalGate, proofGap = null) =>
   ({ decision, locations, inputs, producer, values, removalGate, proofGap });
-const N = 'normalize-on-input', R = 'retain', U = 'upgrade-archive-only';
+const OUT = 'retired-runtime', N = 'normalize-on-input', R = 'retain', U = 'upgrade-archive-only';
 const D = 'runtime-duplicate', A = 'entry-adapter', M = 'versioned-migration';
 const pair = ['store','wsRead','wsWrite','transfer','backup'];
 const mixed = [...pair,'standalone'];
-const oldSourcesGate = 'Prove that mixed-backend View, standalone source and transferred snapshots reach the same lossless canonical reader before removing the working fallback.';
+const entranceGate = 'Working code was cleaned in #1865. Keep the server decoder for old Store files and archives, and the View projection while an older server may still supply the form.';
 
 export const BRANCH_AUDIT = Object.freeze({
   'centimetre-coordinates': row(R,[A,M],[...mixed,'cache','converters'],
@@ -78,36 +78,34 @@ export const BRANCH_AUDIT = Object.freeze({
     'Saved v2 screen profiles and export snapshots; the explicit editor produces v3 views with independent mode and angle.',
     'An explicit angle of 0 is an orientation, not a missing value. A v2 writer must not clobber v3 fields; the wire schema can preserve a future namespace opaquely without treating it as editable v2.',
     'Prove all old angles/inheritance and v2-writer behavior after normalization, while retaining the opaque/version guard.'),
-  'display-ripple': row(N,[D,A,M],[...mixed,'cache'],
+  'display-ripple': row(OUT,[A,M],[...mixed,'cache'],
     'Historical marker display:ripple from older HA and restores; current writers use icon_ripple.',
     'Only the known token ripple is an alias. Missing display uses normal defaults; numeric zero or an unknown token is not this migration.',
-    oldSourcesGate),
-  'vacuum-trail': row(N,[D,A,M],[...mixed,'cache'],
+    entranceGate),
+  'vacuum-trail': row(OUT,[A,M],[...mixed,'cache'],
     'Older HA and archived marker settings use trail; current vacuum editor writes trail_mode.',
     'Explicit valid trail_mode wins; false is never, old true/omission otherwise use cleaning. An unknown current mode is validated, not a numeric/boolean alias.',
-    oldSourcesGate),
-  'plan-scale': row(N,[D,A,M],[...mixed,'cache','converters'],
+    entranceGate),
+  'plan-scale': row(OUT,[A,M],[...mixed,'cache','converters'],
     'Old drawings and transfers with uniform plan_scale; current backdrop editor writes independent scales.',
     'Axes inherit independently only when missing/null. Explicit numbers are not tested by truthiness; invalid scales still follow schema/geometry bounds.',
-    'Prove both axes, backdrop origin/aspect and older-source rendering after normalization; do not touch authored non-uniform axes.'),
-  'space-glow': row(N,[D,A,M],[...mixed,'cache'],
+    entranceGate),
+  'space-glow': row(OUT,[A,M],[...mixed,'cache'],
     'Old space fill_mode:glow in saved configs/exports; current settings separate fill and Glow.',
     'Explicit glow_enabled:false wins. No flag is not an explicit off; unknown fill token is not Glow.',
-    oldSourcesGate),
-  'room-glow': row(N,[D,A,M],[...mixed,'cache'],
+    entranceGate),
+  'room-glow': row(OUT,[A,M],[...mixed,'cache'],
     'Old room fill_mode:glow in room settings or transfer; room editor writes a separate override on top of space inheritance.',
     'Explicit false stays off; omission inherits where applicable. Do not turn inherited fill into an explicit fill mode.',
-    'Test room versus space inheritance and false/absent through transfer and old View before simplifying runtime.'),
-  'decor-width': row(N,[D,A,M],[...mixed,'cache','converters'],
+    entranceGate),
+  'decor-width': row(OUT,[A,M],[...mixed,'cache','converters'],
     'Historical render-unit width in drawings and earlier tools; editor/converters prefer physical width_cm.',
-    'Positive authoritative width_cm wins; absent falls back. Zero/invalid dimensions are not equivalent to valid positive width. Leave exact but out-of-range old values intact.',
-    'Split the exact representable subset at ingress; removing the old reader needs an explicit lossless policy for out-of-range widths.',
-    'Need bounds, explicit-zero and mixed-backend round-trip on the same fixtures, not a new clamp.'),
-  'decor-text-size': row(N,[D,A,M],[...mixed,'cache','converters'],
+    'Positive authoritative width_cm wins; absent falls back. Zero/invalid dimensions are not equivalent to valid positive width. The decoder covers the whole range the schema accepts; other values are not converted.',
+    entranceGate),
+  'decor-text-size': row(OUT,[A,M],[...mixed,'cache','converters'],
     'Older render-unit size/scale on labels; current style editors/converters emit physical size_cm.',
     'Explicit valid size_cm wins, then old scale before s/m/l. Zero/unknown token is not a physical size; do not clamp a legally larger old rendering during read.',
-    'Prove visual equivalence and exact handling of unrepresentable scale before removing the remaining fallback.',
-    'Need mixed-backend/archive witnesses for boundary sizes in addition to existing scalar and #1847 evidence.'),
+    entranceGate),
   'decor-live-link': row(R,[A],mixed,
     'Historical one-entity text was serialized by older editors; explicit attribute/unit and old input can survive current transfer.',
     'No entity leaves static text; explicit units/attributes and a numeric reading of zero must stay visible. A template with unknown tokens is not rewritten automatically.',

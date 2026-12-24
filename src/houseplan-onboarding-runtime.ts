@@ -259,7 +259,6 @@ export class HouseplanOnboardingRuntime {
         space.plan_aspect = null;
         delete space.plan_x;
         delete space.plan_y;
-        delete space.plan_scale;
         delete space.plan_scale_x;
         delete space.plan_scale_y;
         delete space.plan_angle;

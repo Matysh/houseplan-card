@@ -62,7 +62,7 @@ const out = await page.evaluate(async () => {
       spaces: card._serverCfg.spaces.map((space) => space.id !== spaceId ? space : ({
         ...space,
         rooms,
-        settings: { ...(space.settings || {}), fill_mode: 'glow' },
+        settings: { ...(space.settings || {}), fill_mode: 'none', glow_enabled: true },
         walls: [], openings: [], partitions: [], room_drafts: [], wall_columns: [],
       })),
     };

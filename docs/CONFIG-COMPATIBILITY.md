@@ -318,16 +318,16 @@ When changing a compatibility branch, establish its lifetime from published
 releases. If that basis is unavailable, say so; do not substitute an old stable
 snapshot. This product contract does not require the former task-packet generator;
 task preparation follows [PROCESS.md](../PROCESS.md).
-Older backend View remains supported, so the new migration alone does not authorize
-deleting frontend read decoders; the inventory records that boundary.
+Older backend View remains supported, so its read-only projection stays; the
+inventory records that boundary. Editors and other working code need no decoder
+of their own (#1865).
 
 `core/historical/config_migrations.py` owns decoder **v1**. The common locked Store fence first
 finishes an existing `optimize_pending`, then migrates the square coordinate
 frame (including old `geom_pending`) before scalar units. It handles ripple,
-vacuum trail, uniform plan scale, independent Glow and the exactly representable
-decor width/text-size subset; it removes dead segments and an already-seeded
-show_all flag and the bounded inert weather setting. Explicit current values win. Unrepresentable physical ranges,
-explicit live-text units/attributes, unseeded discovery and ambiguous structural
+vacuum trail, uniform plan scale, independent Glow and every decor width and
+text size the schema accepts; it removes dead segments and an already-seeded
+show_all flag and the bounded inert weather setting. Explicit current values win. Explicit live-text units/attributes, unseeded discovery and ambiguous structural
 ownership retain their documented readers. Current omissions stay absent;
 current reads inspect selectors without copying all geometry. The Store fence
 runs before migration-sensitive writes, backup and commands; plain WebSocket
@@ -344,8 +344,8 @@ recovery still use the server decoder. Standalone reads share the same View
 boundary without changing their host capabilities. The width formula uses
 the original source factor before the coordinate projection changes it.
 
-Nonrepresentable widths and label sizes and references to ambiguous owners
-still need the existing readers. Pre-square aspect remains an upgrade/restore
+References to ambiguous owners still need the existing readers. Since #1865
+every width and label size the schema accepts is projected. Pre-square aspect remains an upgrade/restore
 operation. Omitted room appearance still inherits; external screen profiles
 are not rewritten automatically. Seeded discovery ignores obsolete show_all
 in both card types, while unseeded discovery and manual hidden markers retain
@@ -2447,16 +2447,17 @@ forms; the working readers must also preserve the accepted source pair.
 | Input | First stable and the next two | Reader no longer needed | What stays |
 |---|---|---|---|
 | Marker display | v1.59.0 → v1.59.1 → v1.59.2 | Neutral-face gates in alarms, vacuum overlay, history, editor and support diagnostics no longer decode ripple. Both spellings are dynamic. | The known alias at stored token ingress; normal display selection still validates unknowns independently. |
-| Vacuum trail | v1.54.0 → v1.54.1 → v1.54.2 | View projection no longer maintains a second list/default for trail modes. | The stored-mode resolver for raw editor and runtime inputs; malformed current fields are not rewritten in View, and false is preserved when there is no valid current mode. |
+| Vacuum trail | v1.54.0 → v1.54.1 → v1.54.2 | View projection no longer maintains a second list/default for trail modes. | The stored-mode resolver for raw editor and runtime inputs (removed later by #1865); malformed current fields are not rewritten in View, and false is preserved when there is no valid current mode. |
 | Space and room Glow | v1.61.0 → v1.62.0 → v1.63.0 | View, appearance, support provenance and room draft no longer have separate legacy-Glow interpretations. | Explicit false, room inheritance, unknown stored fill tokens, and the original settings for confirmed saves. |
 | Backdrop scale | v1.60.0 → v1.60.2 → v1.60.3 | Paint and gesture draft no longer resolve the uniform fallback independently. | Per-axis values, paint/gesture bounds, and strict v1 ingress; schema-invalid old values are not repaired by editing the document on read. |
 
 Flat View, 3D and PDF continue to use effective appearance and backdrop
 geometry; no renderer, cache payload, HA action or save/ACK protocol takes
 ownership of the configuration. The read-only coordinate admission is unchanged.
-Old physical-coordinate, decor-width/text-size, external-screen, optional-field,
-and converter decoders remain where an accepted source can still supply an
-old value or exact projection is not established. Optimize/report accounting,
+Old physical-coordinate, external-screen, optional-field and converter decoders
+remain where an accepted source can still supply an old value or exact
+projection is not established. #1865 later removed the working readers of old
+decor widths and label sizes. Optimize/report accounting,
 workspace write preparation and archived restore remain outside this cleanup.
 New material readers (#1797, #1831) should use the existing working geometry
 and appearance projections, not inspect historic stored tokens.
@@ -2505,8 +2506,7 @@ current pair has model 11, `coordinate_version: 1` with a 1 cm copy on every
 floor, no retired spelling and no unfinished intent. A new installation without
 floors and positions is current before it states a model. Any doubt takes the
 historical path, which converts, retains or refuses the document as before.
-A retained old value (for example a line too wide for the current limit) also
-keeps the document on that path. It is not rewritten on each start, because
+An old value that the decoder cannot convert also keeps the document on that path. It is not rewritten on each start, because
 every step has its own trigger.
 
 ### Entrances
@@ -2591,4 +2591,114 @@ Limits kept from earlier releases:
 | `wall_segment_model` | Projects and validates walls in current edits |
 | `opening_repair`, `portable_recovery` | Repair any imported file, including a current one |
 | `room_appearance` | Omitted appearance is a current value that inherits |
-| `view-config-compatibility.ts`, `view-source-coordinates.ts` and the browser graph mirror | A new card still opens a plan served by an older integration, read-only. #1865 audits these adapters |
+| `view-config-compatibility.ts`, `view-source-coordinates.ts` and the browser graph mirror | A new card still opens a plan served by an older integration, read-only. See [the outcome](#outcome-of-the-cleanup-1865) |
+
+## Outcome of the cleanup (#1865)
+
+This closes the comparison with the #1860 audit. The status of every mechanism,
+its grounds, tests and next review are in one
+[outcome table](CONFIG-COMPATIBILITY-INVENTORY.md#outcome-by-mechanism-1865),
+generated from `scripts/config-compatibility-results.mjs`.
+
+| Status | Mechanisms |
+|---|---:|
+| Old form no longer read by working code | 9, one of them (`weather-option`) before this work |
+| Converted only by upgrade and restore code (moved, not removed) | 4 |
+| Kept with a reason | 21 |
+
+No format lost support. The server decoder, the read-only View projection and
+Optimize still read all nine forms.
+
+### What #1865 removed
+
+Cards, editors, PDF and diagnostics no longer interpret the old spellings of
+pulse, vacuum trail, backdrop scale, space and room Glow, line width and label
+size. They receive the current field:
+
+- a current server converts the Store at start, on write and on import;
+- View of an older server works with the converted copy in memory;
+- editors open only after the server confirms the current coordinate format;
+- a standalone host validates with the shared core of the same release.
+
+The converters used to leave very thin and thick lines and very large labels in
+the old form. They now cover everything the storage schema accepts, so no
+accepted value depends on a working reader.
+
+### Before and after
+
+Baseline: `6f8e6bbb6f`, the commit of the #1860 audit. The same scanner measures
+both trees: `node scripts/retired-form-guard.mjs --measure --root <checkout>`.
+A place is one read, comparison or declared type of an old form.
+
+| Old form | Working code: places (files) | Optimize | View projection | Server upgrade code |
+|---|---|---|---|---|
+| `display: ripple` | 4 (4) → 0 | – | 0 → 1 | 2 → 1 |
+| `vacuum.trail` | 1 (1) → 0 | 3 → 2 | 0 → 5 | 6 → 5 |
+| `plan_scale` | 16 (8) → 0 | 3 → 3 | 3 → 7 | 7 → 8 |
+| `fill_mode: glow` (space and room) | 11 (6) → 0 | – | 0 → 1 | 4 → 2 |
+| `decor.width` | 11 (6) → 0 | 3 → 3 | 3 → 7 | 7 → 5 |
+| `decor.size`, `decor.scale` | 8 (3) → 0 | 6 → 6 | 0 → 8 | 14 → 11 |
+| `segments` | 1 (1) → 0, plus 1 at the outgoing write | 2 → 2 | 0 → 1 | 1 → 1 |
+| `weather_entity` | 0 → 0 | – | 0 → 3 | 9 → 5 |
+| `show_all` (kept) | 6 (4) → 6 (4) | – | 0 → 2 | 3 → 2 |
+
+Working code lost **52** places. The View projection gained 29, because an older
+server cannot convert its own plan. Recognition of an old plan
+(`plan_format.py`) added 10. So the interpretation has one owner per runtime,
+but the total number of mentions did not fall by 52.
+
+| Code, lines | Before | After |
+|---|---:|---:|
+| Server upgrade code (six modules, now in `core/historical/`) | 1541 | 1494 |
+| Recognition and shared admission of a pair | – | 227 |
+| View of an older server (coordinates and settings) | 236 | 421 |
+
+| Task | Product files | Product lines | JavaScript bundle, bytes |
+|---|---:|---|---:|
+| #1861 | 5 | +240 −90 | +3,618 |
+| #1862 | 13 | +106 −70 | +304 |
+| #1863 | 4 | +20 −21 | −105 |
+| #1864 | 36 | +544 −305 | +2,929 |
+| #1865 | 22 | +154 −181 | −1,195 |
+
+Each bundle is compared with the parent of its own commit, uncompressed, all
+chunks. In total the cleanup added 5,551 bytes to about 8.5 MB (0.07 %): it made
+the code simpler to follow, not the download smaller. Other work merged between
+these commits is not included.
+
+### Inputs and results
+
+All rows ran on the #1865 tree. The upgrade scenarios of #1864 were repeated,
+not quoted.
+
+| Input | Upgrade or read | Write and reload | Refusal or failure |
+|---|---|---|---|
+| Store of v1.47.0, v1.60.0, v1.69.0, v1.80.1, v2.0.0, v2.1.3 | Direct upgrade, passed | Second start changes nothing, passed | Interrupted or failed write, invalid plan: the original pair returns, passed |
+| Full JSON of v1.69.0–v2.2.0-beta.8 | Passed | Export equals the restored plan, passed | Damaged and newer files leave the plan intact, passed |
+| One space from the same files | Passed | The current home is unchanged, passed | – |
+| Full ZIP of v1.86.0–v2.2.0-beta.8 | Passed, with pictures | Passed | Damaged and unsafe archives are refused, passed |
+| House transfer ZIP of v1.86.0, v1.86.1 | Passed | Passed | – |
+| Converter download, both variants | Sizes unchanged, passed | Passed | – |
+| New card, older server | Browser: old pulse, Glow, line, label and backdrop are drawn with the same sizes as the current form, passed | Every write is refused locally, passed | Lost connection and mixed answers, passed |
+| Old card, current server | – | An old setting is converted on write, passed | A write without the current capability is refused, passed |
+| Standalone host | Same View boundary, passed | Same answers as the server, passed | Same error codes, passed |
+| Browser cache | Not used as a plan, passed | – | A mismatch rebuilds it, passed |
+
+Evidence: `test_ha_historical_upgrade.py`, `test_historical_boundary.py`,
+`test_ha_config_migrations.py`, `test_config_migrations.py`,
+`test_ha_backup_archive.py`, `test_house_archive.py`,
+`test_coordinate_scale_migration.py`, `test_ha_standalone_core_transport.py`,
+`retired-forms.test.mjs`, `view-config-compatibility.test.mjs`,
+`floor-cache-*.test.mjs` and `demo/smoke_legacy_coordinates_readonly.mjs`.
+Files written by v1.47.0 and v1.60.0 exist only as a Store.
+A direct upgrade can also give a room stored as a rectangle beside polygon rooms
+extra wall pieces; see [#1968](https://github.com/Matysh/houseplan-card/issues/1968).
+
+### Keeping it this way
+
+`scripts/retired-form-guard.mjs` reads TypeScript and Python and compares every
+use of nine old forms with `scripts/retired-form-boundaries.json`. A new reader,
+one more use in a permitted file, a new importer of `src/retired-forms.ts` and an
+unused permission all fail. `config-lifecycle.test.mjs` runs it for every product
+change. When a setting is retired later, add its detector and permitted places
+together with the server decoder, the View projection and an outcome row.

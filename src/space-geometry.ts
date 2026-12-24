@@ -47,8 +47,7 @@ export const PLAN_SCALE_MAX = 100_000;
  *   plan_x, plan_y — offset of the image's top-left corner from that default,
  *                    in NORMALISED units (the very units rooms, openings and
  *                    decor use, bounded by ±CANVAS_LIMIT);
- *   plan_scale     — legacy uniform fallback for both sides;
- *   plan_scale_x/y — canonical independent multipliers;
+ *   plan_scale_x/y — independent multipliers;
  *   plan_angle     — rotation around the transformed rectangle centre.
  *
  * All transform fields are OPTIONAL and their absence is exactly the pre-v1.58.0
@@ -57,19 +56,16 @@ export const PLAN_SCALE_MAX = 100_000;
  */
 export type PlanRect = Rect & { angle?: number; opacity?: number };
 
-type StoredBackdropScale = { plan_scale?: unknown; plan_scale_x?: unknown; plan_scale_y?: unknown };
-
-/** One stored input reader for backdrop display and editing. Callers own their
- * existing bounds: the gesture draft is unbounded, whereas paint is clamped. */
-export function backdropScaleOf(space?: StoredBackdropScale | null): { sx: number; sy: number } {
+/** One reader for backdrop display and editing. Callers own their existing
+ * bounds: the gesture draft is unbounded, whereas paint is clamped. */
+export function backdropScaleOf(
+  space?: { plan_scale_x?: unknown; plan_scale_y?: unknown } | null,
+): { sx: number; sy: number } {
   const positive = (value: unknown) => {
     const number = Number(value);
-    return Number.isFinite(number) && number > 0 ? number : undefined;
+    return Number.isFinite(number) && number > 0 ? number : 1;
   };
-  const sx = positive(space?.plan_scale_x), sy = positive(space?.plan_scale_y);
-  if (sx !== undefined && sy !== undefined) return { sx, sy };
-  const uniform = positive(space?.plan_scale) ?? 1;
-  return { sx: sx ?? uniform, sy: sy ?? uniform };
+  return { sx: positive(space?.plan_scale_x), sy: positive(space?.plan_scale_y) };
 }
 
 export function planRect(space: any, side = NORM_W): PlanRect {

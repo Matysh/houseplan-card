@@ -39,7 +39,7 @@ const res = await page.evaluate(async () => {
 
   // a shape and an opening to look for, on the space we are on
   const s0 = sp();
-  s0.decor = [{ id: 'hl1', kind: 'rect', x: 0.3, y: 0.3, w: 0.1, h: 0.1, color: '#ff0000', width: 3 }];
+  s0.decor = [{ id: 'hl1', kind: 'rect', x: 0.3, y: 0.3, w: 0.1, h: 0.1, color: '#ff0000', width_cm: 0.72 }];
   s0.openings = [{ id: 'hl2', type: 'door', x: 0.3, y: 0.2, angle: 0, length: 0.09 }];
   await mode('view');
   await set({ hide_decor: undefined, hide_openings: undefined, show_borders: true });

@@ -58,7 +58,7 @@ for(const kind of ['legacy','draft','open-to','mixed-catalogue','missing-wall-id
   if(kind==='references')target.roomReferences=[];
   if(kind==='walls')target.wall_segments[0].cm++;
   if(kind==='stairs')target.stairs=[];
-  if(kind==='transform')target.plan_transform.plan_scale=2;
+  if(kind==='transform')target.plan_transform.plan_scale_x=2;
   if(kind==='unknown')target.futurePhysical={enabled:true};
   if(kind==='wrong-floor')target.spaceId='other';
   if(kind==='invalid-decor')target.decor=null;
@@ -189,7 +189,7 @@ for(const field of ['stairs','transform'])test('#1100 '+field+' restore preserve
  const {config,before,target}=fixture(),source=config.spaces[0],original=structuredClone(config);
  const refs=[source.rooms,source.walls,source.wall_segments,config.spaces[1],config.markers,config.settings];
  if(field==='stairs')target.stairs=[{id:'stair',kind:'straight',direction:'forward',x:.5,y:.5,width:.1,length:.2,angle:0}];
- else target.plan_transform={plan_x:.2,plan_scale:1.25};
+ else target.plan_transform={plan_x:.2,plan_scale_x:1.25};
  assert.equal(restoreDecorOnlyHistory(config,before,target),false,'the existing decor-only API remains decor-only');
  assert.equal(restoreNonPhysicalHistory(config,before,target),true);
  const expected=structuredClone(original);delete expected.spaces[0].decor;

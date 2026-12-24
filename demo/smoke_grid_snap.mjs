@@ -136,7 +136,7 @@ const out = await page.evaluate(async () => {
   await hp.setServerConfig((cfg) => {
     const space = cfg.spaces.find((item) => item.id === decorSpace);
     space.decor = [...(space.decor || []), { id: 'dcOff', kind: 'rect',
-      x: 0.3013, y: 0.4017, w: 0.1, h: 0.05, color: '#889', width: 2 }];
+      x: 0.3013, y: 0.4017, w: 0.1, h: 0.05, color: '#889', width_cm: 0.48 }];
   });
   const off = c._decorList.find((x) => x.id === 'dcOff');
   const decorPointer = (x, y) => {

@@ -51,13 +51,13 @@
     }
   },
   {
-    "label":"nonrepresentable sizes, unknown tokens and present-but-invalid numbers do not trigger a rewrite",
+    "label":"unknown tokens and present-but-invalid numbers do not trigger a rewrite",
     "source":{
       "settings":{"filter_seeded":true,"show_all":0,"weather_entity":0},
       "spaces":[
         {"id":"wide","cell_cm":1000,"plan_scale":2,"plan_scale_x":0,"settings":{"fill_mode":"glow","glow_enabled":0},
           "rooms":[{"id":"ambiguous","settings":{"fill_mode":"glow","glow":0}}],
-          "decor":[{"kind":"text","x":0,"y":0,"width":30,"scale":20}]},
+          "decor":[{"kind":"text","x":0,"y":0,"width":31,"scale":21}]},
         {"id":"future","coordinate_version":7,"decor":[{"kind":"text","x":0,"y":0,"width":8,"size":"m"}]},
         {"id":"zero-is-invalid-here","cell_cm":0,"decor":[{"kind":"text","x":0,"y":0,"width":8,"size":"m"}]},
         {"id":"canonical","coordinate_version":1,"decor":[{"kind":"text","x":0,"y":0,"width":8,"width_cm":0,"size":"unknown"}]}
@@ -65,5 +65,32 @@
       "markers":[{"id":"bot","display":"unknown","vacuum":{"trail":false,"trail_mode":"future"}},{"id":"other","vacuum":{"trail":0}}]
     },
     "no_change":true
+  },
+  {
+    "label":"the outermost values the schema accepts have a current form",
+    "source":{
+      "settings":{},
+      "spaces":[
+        {"id":"tiny","cell_cm":0.1,"plan_scale":0.001,"decor":[
+          {"kind":"line","width":0.1},{"kind":"text","scale":0.15}]},
+        {"id":"huge","cell_cm":1000,"plan_scale":100000,"plan_scale_x":0.001,"decor":[
+          {"kind":"text","width_cm":7200,"width":30,"scale":20}]},
+        {"id":"current","coordinate_version":1,"cell_cm":1,"plan_scale":null,"plan_scale_y":100000,"decor":[
+          {"kind":"line","width":0.1},{"kind":"text","size_cm":0.072,"size":"l"}]}
+      ],
+      "markers":[]
+    },
+    "expected":{
+      "settings":{},
+      "spaces":[
+        {"id":"tiny","cell_cm":0.1,"plan_scale_x":0.001,"plan_scale_y":0.001,"decor":[
+          {"kind":"line","width_cm":0.0024000000000000002},{"kind":"text","size_cm":0.072}]},
+        {"id":"huge","cell_cm":1000,"plan_scale_x":0.001,"plan_scale_y":100000,"decor":[
+          {"kind":"text","width_cm":7200,"size_cm":96000}]},
+        {"id":"current","coordinate_version":1,"cell_cm":1,"plan_scale_x":1,"plan_scale_y":100000,"decor":[
+          {"kind":"line","width_cm":0.024},{"kind":"text","size_cm":0.072}]}
+      ],
+      "markers":[]
+    }
   }
 ]

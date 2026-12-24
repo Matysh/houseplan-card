@@ -49,7 +49,7 @@ await page.evaluate(async () => {
   const sp = c._serverCfg.spaces.find((s) => s.id === 'f1');
   // a picture pulled well inside the plan and an acid scene colour: what shows
   // through around the rooms is the SCENE, which is the whole new rule
-  sp.plan_x = 0.16; sp.plan_y = 0.10; sp.plan_scale = 0.62;
+  sp.plan_x = 0.16; sp.plan_y = 0.10; sp.plan_scale_x = sp.plan_scale_y = 0.62;
   c._serverCfg.settings = { ...(c._serverCfg.settings || {}), bg_color: '#7bd389' };
   c._cfgEpoch++; c._frame = null;
   c._setMode('view');

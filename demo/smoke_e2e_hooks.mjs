@@ -264,7 +264,7 @@ try {
         ] },
       }];
       const space = cfg.spaces.find(s => s.id === first.id);
-      space.settings = { ...space.settings, fill_mode: 'glow' };
+      space.settings = { ...space.settings, fill_mode: 'none', glow_enabled: true };
       space.plan_url = imageUrl; space.plan_aspect = 4 / 3;
       space.decor = [
         { id: 'hooks-line', kind: 'line', x1: .2, y1: .2, x2: .4, y2: .2 },

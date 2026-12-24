@@ -19,7 +19,7 @@ try {
       {friendly_name:'Температура на кухне',unit_of_measurement:'°C'});
     await window.__hpTest.setServerConfig(cfg => {
       cfg.spaces = [{ id: 'properties', title: 'Первый этаж', view_box: [0,0,5,5], coordinate_version: 1, cell_cm: 1, rooms: [], wall_segments: [],
-        plan_url:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="gray"/></svg>'),plan_aspect:1,plan_scale:5,plan_opacity:.7,
+        plan_url:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="gray"/></svg>'),plan_aspect:1,plan_scale_x:5,plan_scale_y:5,plan_opacity:.7,
         partitions: [{ id: 'wall', a: [1,1.75], b: [2.5,1.75], cm: 12 }],
         wall_columns: [{ id: 'column', shape: 'square', center: [3.5,1.5], cm: 30, angle: 0 }],
         openings: [{ id: 'door', type: 'door', x: 1.5, y: 1.75, angle: 0, length: .375, host: { kind: 'partition', id: 'wall', t: 1/3 } }],

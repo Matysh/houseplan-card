@@ -37,7 +37,7 @@ test('1861 current coordinate metadata does not skip scalar decode or cause repe
   assert.equal(raw.spaces[0].decor[0].width,12.5);
 });
 
-test('1861 source units are resolved once; unsupported physical styles stay readable without editing the input',()=>{
+test('1861 source units are resolved once; the largest old styles stay readable without editing the input',()=>{
   const raw=structuredClone(fixtures[0].source), layout={bot:{s:'a',x:0,y:.2}};
   const projected=projectViewPlanPair(raw,layout);
   assert.deepEqual(projected.layout.bot,{s:'a',x:0,y:1});
@@ -52,9 +52,11 @@ test('1861 source units are resolved once; unsupported physical styles stay read
   const view=projectViewPlanPair(other,{'unknown-floor':{s:'future',x:0,y:0}});
   assert.deepEqual(view.config.spaces.map(row=>row.id),['wide','canonical']);
   assert.deepEqual(view.layout,{});
-  assert.ok(view.config.spaces[0].decor[0].width_cm>100);
-  assert.ok(view.config.spaces[0].decor[0].size_cm>2000);
-  assert.deepEqual(other,fixtures[2].source,'read-only fallback may exceed persisted limits without rewriting the source');
+  assert.ok(view.config.spaces[0].decor[0].width_cm>7200,'a refused value is still shown read-only, never rewritten');
+  assert.deepEqual(other,fixtures[2].source);
+  const large=projectViewPlanPair(structuredClone(fixtures[3].source),{}).config.spaces[1];
+  assert.equal(large.decor[0].width_cm,7200);
+  assert.equal(large.decor[0].size_cm,96000);
 });
 
 test('1861 warm cache and later server response use the same read-only projection',async t=>{
@@ -105,84 +107,48 @@ test('1861 embedded roster preserves unseeded discovery and respects seeded hidd
   assert.deepEqual(roster(seeded),roster(projected));
 });
 
-test('#1862 old and current device presentation and vacuum modes agree after View ingress', async () => {
-  const { normalizeDeviceDisplay, displayIsNeutral } = await import('../test-build/logic.js');
+test('#1865 working readers see only the projected form of old device, Glow and backdrop settings', async () => {
+  const { normalizeDeviceDisplay, displayIsNeutral, roomFillModeOf, roomGlowOf, roomStoredDataFill, spaceDisplayOf,
+    spaceGlowOverrideOf, roomGlowOverrideOf } = await import('../test-build/logic.js');
   const { vacTrailMode } = await import('../test-build/vacuum.js');
-  const { vacuumSupportReasons } = await import('../test-build/support-diagnostics.js');
-  const markers = [
-    { display: 'ripple', vacuum: { trail: false } },
-    { display: 'static_icon', vacuum: { trail: false, trail_mode: 'always' } },
-    { display: 'value_static_icon', vacuum: { trail: null } },
-    { display: 'future', vacuum: { trail: false, trail_mode: 'future' } },
-    { display: 0, vacuum: { trail: true } },
-    {},
-  ];
-  const raw = { markers, spaces: [] };
+  const { planRect } = await import('../test-build/space-geometry.js');
+  const raw = {
+    markers: [
+      { display: 'ripple', vacuum: { trail: false } },
+      { display: 'static_icon', vacuum: { trail: false, trail_mode: 'always' } },
+      { display: 'value_static_icon', vacuum: { trail: null } },
+      { display: 0, vacuum: { trail: true } },
+      {},
+    ],
+    spaces: [
+      { plan_aspect: 1, plan_scale: 2, plan_scale_x: 3, plan_scale_y: null,
+        settings: { fill_mode: 'glow', glow_enabled: false }, rooms: [
+          { settings: { fill_mode: 'glow' } }, { settings: { fill_mode: 'glow', glow: false } }, {}] },
+      { plan_aspect: 1, plan_scale: null, settings: { fill_mode: 'temp', glow_enabled: true }, rooms: [
+        { settings: { fill_mode: 'glow', glow: null } }, { settings: { fill_mode: 'future' } }, {}] },
+    ],
+  };
+  const source = structuredClone(raw);
   const current = projectViewConfigScalars(raw, factor);
-  const facts = source => source.markers.map(marker => [
-    normalizeDeviceDisplay(marker.display), displayIsNeutral(marker.display),
-    vacTrailMode(marker.vacuum), vacuumSupportReasons({ marker }, undefined, 'floor', 'ready').reasons,
+  assert.deepEqual(current.markers.map(marker => [normalizeDeviceDisplay(marker.display),
+    displayIsNeutral(marker.display), vacTrailMode(marker.vacuum)]), [
+    ['icon_ripple', false, 'never'], ['static_icon', true, 'always'], ['value_static_icon', true, 'cleaning'],
+    ['badge', false, 'cleaning'], ['badge', false, 'cleaning'],
   ]);
-  assert.deepEqual(facts(raw), facts(current));
-  assert.deepEqual(facts(current), [
-    ['icon_ripple', false, 'never', ['mode_never', 'runtime_unavailable']],
-    ['static_icon', true, 'always', ['static_display', 'runtime_unavailable']],
-    ['value_static_icon', true, 'cleaning', ['static_display', 'runtime_unavailable']],
-    ['badge', false, 'never', ['mode_never', 'runtime_unavailable']],
-    ['badge', false, 'cleaning', ['runtime_unavailable']],
-    ['badge', false, 'cleaning', ['runtime_unavailable']],
-  ]);
-  assert.equal(current.markers[0].display, 'icon_ripple');
-  assert.equal(current.markers[3].display, 'future');
-  assert.deepEqual(current.markers[3].vacuum, { trail: false, trail_mode: 'future' });
-  assert.equal(current.markers[4].display, 0);
-  assert.equal(raw.markers[0].display, 'ripple');
-});
-
-test('#1862 old and current Glow share effective fill and preserve an explicit off', async () => {
-  const { roomFillModeOf, roomGlowOf, roomStoredDataFill, spaceDisplayOf, spaceGlowOverrideOf,
-    roomGlowOverrideOf } = await import('../test-build/logic.js');
-  const raw = { spaces: [
-    { settings: { fill_mode: 'glow', glow_enabled: false }, rooms: [
-      { settings: { fill_mode: 'glow' } }, { settings: { fill_mode: 'glow', glow: false } }, {},
-    ] },
-    { settings: { fill_mode: 'temp', glow_enabled: true }, rooms: [
-      { settings: { fill_mode: 'glow', glow: null } }, { settings: { fill_mode: 'future' } }, {},
-    ] },
-  ] };
-  const facts = cfg => cfg.spaces.map(space => {
+  assert.deepEqual(current.spaces.map(space => {
     const appearance = spaceDisplayOf(space);
     return [appearance.fill, appearance.glow, spaceGlowOverrideOf(space.settings), space.rooms.map(room => [
       roomFillModeOf(appearance.fill, room), roomGlowOf(appearance.glow, room),
-      roomStoredDataFill(room.settings), roomGlowOverrideOf(room.settings),
-    ])];
-  });
-  const current = projectViewConfigScalars(raw, factor);
-  assert.deepEqual(facts(raw), facts(current));
-  assert.deepEqual(facts(current), [
+      roomStoredDataFill(room.settings), roomGlowOverrideOf(room.settings)])];
+  }), [
     ['none', false, false, [['none', true, undefined, true], ['none', false, undefined, false], ['none', false, undefined, undefined]]],
     ['temp', true, true, [['temp', true, undefined, true], ['temp', true, 'future', undefined], ['temp', true, undefined, undefined]]],
   ]);
-  assert.equal(raw.spaces[0].rooms[0].settings.fill_mode, 'glow');
-});
-
-test('#1862 backdrop paint and editor resolve the same axes without changing bounds on read', async () => {
-  const { BackdropFrameGestureRuntime } = await import('../test-build/backdrop-frame-gesture.js');
-  const { planRect, PLAN_SCALE_MAX } = await import('../test-build/space-geometry.js');
-  for (const [scales, sx, sy, paintY] of [
-    [{ plan_scale: 2, plan_scale_x: 3, plan_scale_y: null }, 3, 2, 2],
-    [{ plan_scale: null }, 1, 1, 1],
-    [{ plan_scale: 4, plan_scale_x: 0, plan_scale_y: PLAN_SCALE_MAX * 2 }, 4, PLAN_SCALE_MAX * 2, PLAN_SCALE_MAX],
-  ]) {
-    const raw = { spaces: [{ id: 'a', plan_aspect: 1, plan_x: 0, plan_y: 0, plan_angle: 0, ...scales }] };
-    const copy = structuredClone(raw);
-    const current = projectViewConfigScalars(raw, factor);
-    for (const [space] of [raw.spaces, current.spaces]) {
-      const { w, h } = planRect(space, 1);
-      assert.deepEqual([w, h], [sx, paintY]);
-      const { sx: x, sy: y } = new BackdropFrameGestureRuntime({ plan: () => space }).params;
-      assert.deepEqual([x, y], [sx, sy]);
-    }
-    assert.deepEqual(raw, copy);
-  }
+  assert.deepEqual(current.spaces.map(space => { const { w, h } = planRect(space, 1); return [w, h]; }), [[3, 2], [1, 1]]);
+  assert.deepEqual(raw, source, 'the served plan is never edited');
+  // Without the projection an old spelling means nothing to working code.
+  assert.equal(normalizeDeviceDisplay('ripple'), 'badge');
+  assert.equal(vacTrailMode({ trail: false }), 'cleaning');
+  assert.equal(spaceDisplayOf({ settings: { fill_mode: 'glow' } }).glow, false);
+  assert.equal(planRect({ plan_aspect: 1, plan_scale: 2 }, 1).w, 1);
 });

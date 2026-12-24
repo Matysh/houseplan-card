@@ -152,7 +152,7 @@ const glow = await page.evaluate(async () => {
   );
   sp.rooms[0].settings = {};
   sp.settings = {
-    ...sp.settings, fill_mode: 'glow', glow_enabled: true,
+    ...sp.settings, fill_mode: 'none', glow_enabled: true,
     show_borders: false, hide_openings: true, sun_rays: false,
   };
   c._serverCfg.settings = {

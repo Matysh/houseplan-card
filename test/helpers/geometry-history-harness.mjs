@@ -70,6 +70,6 @@ export function historyHarness(config=historyFixture(),{diagnostics=true}={}){
 }
 export const historyChanges={
  thickness(space){authoredChange(space,{kind:'thickness',rooms:space.rooms.map(room=>room.id),cm:20},()=>{});},
- transform(space){space.plan_x=.2;space.plan_scale=1.25;},
+ transform(space){space.plan_x=.2;space.plan_scale_x=1.25;space.plan_scale_y=1.25;},
  stairs(space){space.stairs[0].x+=.05;space.stairs[0].y+=.02;},
 };

@@ -23,6 +23,12 @@ from .geometry_migration import pending_from_config as pending_from_config
 
 _GRID_PITCH = 1000.0 / 240.0
 
+# What the strict schema accepts, so every old value a release could save has
+# a current form. src/retired-forms.ts mirrors these ranges for View.
+_PLAN_SCALE = (0.001, 100_000.0)
+_WIDTH, _WIDTH_CM = (0.1, 30.0), (0.0024, 7200.0)
+_TEXT_SCALE, _TEXT_SIZE_CM = (0.15, 20.0), (0.072, 96_000.0)
+
 
 def _number(value: Any) -> float | None:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
@@ -68,8 +74,8 @@ def _scalar_edits_v1(config: dict[str, Any]):
             yield "derived-segments", space, {}, ("segments",)
         axes = ("plan_scale_x", "plan_scale_y")
         if ("plan_scale" in space
-            and (space["plan_scale"] is None or _in_range(space["plan_scale"], 0.01, 100))
-            and all(space.get(axis) is None or _in_range(space[axis], 0.01, 100) for axis in axes)):
+            and (space["plan_scale"] is None or _in_range(space["plan_scale"], *_PLAN_SCALE))
+            and all(space.get(axis) is None or _in_range(space[axis], *_PLAN_SCALE) for axis in axes)):
             uniform = space["plan_scale"] if space["plan_scale"] is not None else 1.0
             yield "plan-scale", space, {axis: uniform for axis in axes if space.get(axis) is None}, ("plan_scale",)
         settings = _settings(space)
@@ -89,18 +95,18 @@ def _scalar_edits_v1(config: dict[str, Any]):
         except ValueError:
             continue
         for shape in _records(space, "decor"):
-            if ("width" in shape and _in_range(shape["width"], 0.1, 30)
-                and ("width_cm" not in shape or _in_range(shape["width_cm"], 0.1, 100))):
+            if ("width" in shape and _in_range(shape["width"], *_WIDTH)
+                and ("width_cm" not in shape or _in_range(shape["width_cm"], *_WIDTH_CM))):
                 width = shape["width_cm"] if "width_cm" in shape else shape["width"] / _GRID_PITCH * cell
-                if 0.1 <= width <= 100:
+                if _in_range(width, *_WIDTH_CM):
                     yield "decor-width", shape, {"width_cm": width}, ("width",)
             if (shape.get("kind") == "text" and ("size" in shape or "scale" in shape)
-                and ("scale" not in shape or _in_range(shape["scale"], 0.15, 20))
+                and ("scale" not in shape or _in_range(shape["scale"], *_TEXT_SCALE))
                 and ("size" not in shape or shape["size"] in ("s", "m", "l"))
-                and ("size_cm" not in shape or _in_range(shape["size_cm"], 0.1, 2000))):
+                and ("size_cm" not in shape or _in_range(shape["size_cm"], *_TEXT_SIZE_CM))):
                 scale = shape.get("scale", {"s": 0.7, "m": 1.0, "l": 1.5}.get(shape.get("size"), 1.0))
                 size = shape["size_cm"] if "size_cm" in shape else 20.0 * scale / _GRID_PITCH * cell
-                if 0.1 <= size <= 2000:
+                if _in_range(size, *_TEXT_SIZE_CM):
                     yield "decor-text-size", shape, {"size_cm": size}, ("size", "scale")
 
     settings = _settings(config)

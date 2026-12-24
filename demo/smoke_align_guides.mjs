@@ -237,7 +237,7 @@ const res = await page.evaluate(async () => {
   c._setMode('decor');
   await c.updateComplete;
   c._curSpaceCfg.decor = [{
-    id: 'd1', kind: 'rect', x: 0.2, y: 0.2, w: 0.1, h: 0.1, color: '#ff0000', width: 3,
+    id: 'd1', kind: 'rect', x: 0.2, y: 0.2, w: 0.1, h: 0.1, color: '#ff0000', width_cm: 0.72,
   }];
   c._decorTool = 'rect';
   c._decorStyle = { color: '#00ff00', width: 3, fill: false };

@@ -12,7 +12,7 @@ export interface RoomCfg {
     sun_transparent?: boolean;
     /** Fill override; unset = inherit the space fill mode. */
     /** `glow` is a permanent legacy read token. */
-    fill_mode?: 'none' | 'lqi' | 'light' | 'temp' | 'custom' | 'glow' | null;
+    fill_mode?: 'none' | 'lqi' | 'light' | 'temp' | 'custom' | null;
     /** Explicit custom fill; absent/null uses the space custom fill. */
     custom_fill?: { c: string; a: number } | null;
     name_color?: { c: string; a: number } | null;
@@ -213,7 +213,6 @@ export interface Marker {
     trail_color?: string | null;
     trail_opacity?: number | null;
     live?: boolean | null;
-    trail?: boolean | null; // legacy bool; trail_mode wins
     /** Only positional fallback without provider session/path authority (#940). */
     new_run_after_dock?: boolean | null;
     trail_mode?: VacuumTrailMode | null;
@@ -232,7 +231,7 @@ export interface Marker {
    * only use. */
   room_id?: string | null;
   /** `ripple` is legacy read compatibility; UI maps it to icon_ripple. */
-  display?: 'badge' | 'ripple' | 'icon_ripple' | 'value' | 'static_icon' | 'value_static_icon' | null; // how the device is drawn
+  display?: 'badge' | 'icon_ripple' | 'value' | 'static_icon' | 'value_static_icon' | null; // how the device is drawn
   ripple_color?: string | null;
   /** Floor to lower marker face, cm; absent means automatic height. */
   height_cm?: number | null;

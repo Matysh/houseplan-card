@@ -26,7 +26,7 @@ export async function saveRoomEdit(runtime: HouseplanEditorRuntime): Promise<voi
   if (!room) { showToast(host._t('toast.conflict'), 'toast.conflict'); return; }
   room.name = host._nameSel.trim() || room.name;
   room.area = host._areaSel || null;
-  // #581: preserve unknown/future settings and materialize legacy Glow, but
+  // #581: preserve unknown/future settings, but
   // keep a custom colour only with the room's explicit custom fill mode.
   const previous = room.settings || {};
   const next: NonNullable<RoomCfg['settings']> = { ...previous };
@@ -39,7 +39,7 @@ export async function saveRoomEdit(runtime: HouseplanEditorRuntime): Promise<voi
   else delete next.custom_fill;
   if (host._roomNameColor) next.name_color = { ...host._roomNameColor };
   else delete next.name_color;
-  if (previous.glow === false || previous.fill_mode === 'glow') next.glow = true;
+  if (previous.glow === false) next.glow = true;
   if (host._roomTempSrc) next.temp_source = host._roomTempSrc;
   else delete next.temp_source;
   if (host._roomHumSrc) next.hum_source = host._roomHumSrc;

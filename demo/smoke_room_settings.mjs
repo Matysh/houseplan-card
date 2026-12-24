@@ -101,7 +101,7 @@ const res = await page.evaluate(async () => {
   c._roomDialogCancel(); await window.__hpTest.settled();
   // 6) room fill:none не выключает независимый Glow пространства
   c._serverCfg = { ...c._serverCfg, spaces: c._serverCfg.spaces.map((s) => s.id !== spId ? s : ({
-    ...s, settings: { ...(s.settings || {}), fill_mode: 'glow' } })) };
+    ...s, settings: { ...(s.settings || {}), fill_mode: 'none', glow_enabled: true } })) };
   await window.__hpTest.setMode('view'); c.requestUpdate(); await window.__hpTest.settled();
   await new Promise((r) => setTimeout(r, 250));
   out.fillDoesNotOptOutGlow = !sr().querySelector('clipPath#hp-glow-enabled')

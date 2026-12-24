@@ -71,8 +71,8 @@ test('#1845 cancellation and switching floors retire the pending preview', () =>
   }
 });
 
-test('#861 backdrop: mode/tool eligibility, defaults and legacy axis fallback remain derived', () => {
-  const s = setup({ plan_scale: 1.5, plan_scale_y: 2, plan_x: .1 });
+test('#861 backdrop: mode/tool eligibility, defaults and independent axes remain derived', () => {
+  const s = setup({ plan_scale_x: 1.5, plan_scale_y: 2, plan_x: .1 });
   assert.deepEqual(s.owner.base, { x: 0, y: 250, w: 1000, h: 500 });
   assert.deepEqual(s.owner.params, { dx: .1, dy: 0, sx: 1.5, sy: 2, angle: 0 });
   assert.equal(s.owner.movable, true); assert.equal(s.owner.frameActive, true);
@@ -132,8 +132,8 @@ test('#861 backdrop: release without a changed transform does not record or save
   assert.equal(s.calls.saves, 0); assert.deepEqual(s.calls.records, []);
 });
 
-test('#861 backdrop: reset removes precisely six transform fields and keeps unrelated data', () => {
-  const s = setup({ plan_x: .1, plan_y: .2, plan_scale: 3, plan_scale_x: 2,
+test('#861 backdrop: reset removes precisely the transform fields and keeps unrelated data', () => {
+  const s = setup({ plan_x: .1, plan_y: .2, plan_scale_x: 2,
     plan_scale_y: 4, plan_angle: 15, plan_opacity: .35, title: 'keep' });
   s.owner.resetTransform();
   assert.deepEqual(s.plan, { plan_url: 'test.svg', plan_aspect: 2, plan_opacity: .35, title: 'keep' });
@@ -142,11 +142,11 @@ test('#861 backdrop: reset removes precisely six transform fields and keeps unre
   assert.equal(s.owner.transformed, false);
 });
 
-test('#861 backdrop: apply keeps precision, limits, legacy deletion and existing zero-angle representation', () => {
-  const s = setup({ plan_scale: 4 });
+test('#861 backdrop: apply keeps precision, limits and existing zero-angle representation', () => {
+  const s = setup({ plan_scale_x: 4 });
   s.owner.apply(.123456789, .987654321, .0001, 100_001, 360);
   assert.deepEqual([s.plan.plan_x, s.plan.plan_y, s.plan.plan_scale_x, s.plan.plan_scale_y], [.123457, .987654, .001, 100_000]);
-  assert.equal('plan_scale' in s.plan, false); assert.equal('plan_angle' in s.plan, false);
+  assert.equal('plan_angle' in s.plan, false);
   assert.equal(s.calls.invalidations, 1); assert.deepEqual(s.calls.publish, ['move']);
 });
 

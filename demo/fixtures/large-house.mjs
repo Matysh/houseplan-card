@@ -244,7 +244,7 @@ export const makeLargeHouseFixture = ({
       plan_url: null,
       view_box: [0, 0, 1, 1],
       cell_cm: 5,
-      settings: { fill_mode: 'glow', show_borders: true, show_names: true },
+      settings: { fill_mode: 'none', glow_enabled: true, show_borders: true, show_names: true },
       rooms,
       // The key must be the real one. A label like `perf-wall-0-3` does not
       // parse as coordinates, so neither the exact match nor the tolerant

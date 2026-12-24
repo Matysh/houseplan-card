@@ -13,7 +13,7 @@ const withoutRoofs = ({ roof_windows: _roofs, ...unchanged }: SpaceGeometryState
 const guarded = (state: SpaceGeometryState) => state.nodeMove || state.wallChainSeedIds || state.roomReferences;
 const withoutPresentation = ({ decor: _decor, decorLineSession: _session,
   stairs: _stairs, roof_windows: _roofs, plan_transform: _plan, ...physical }: SpaceGeometryState) => physical;
-const planKeys = ['plan_x', 'plan_y', 'plan_scale', 'plan_scale_x', 'plan_scale_y', 'plan_angle', 'plan_opacity'] as const;
+const planKeys = ['plan_x', 'plan_y', 'plan_scale_x', 'plan_scale_y', 'plan_angle', 'plan_opacity'] as const;
 
 /** Presentation history owns no migration: its unchanged source may still be legacy. */
 function restorableSpace(config: ServerConfig, before: SpaceGeometryState, target: SpaceGeometryState,

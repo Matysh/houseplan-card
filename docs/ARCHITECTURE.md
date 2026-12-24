@@ -1663,8 +1663,8 @@ View, kiosk, the static card and the dialog preview share one pipeline:
 `device-visual.ts` classifies, `device-presentation.ts` resolves sources, the pure
 `device-presentation-policy.ts` owns priority, `device-pulse.ts` owns activity and
 `device-face.ts` only paints. `normalizeDeviceDisplay()` is the mandatory read gate
-for `display` (`badge|icon_ripple|value|static_icon|value_static_icon`; legacy
-`ripple` → `icon_ripple`). The saved coordinate is the icon-core centre;
+for `display` (`badge|icon_ripple|value|static_icon|value_static_icon`); the legacy
+`ripple` is converted before it, at the entrance. The saved coordinate is the icon-core centre;
 overlapping 44 px targets get one screen-space owner (`device-hit-owner.ts`),
 latched for the whole pointer sequence. Rules: [`DEVICE-PRESENTATION.md`](DEVICE-PRESENTATION.md);
 stored fields: [`CONFIG-COMPATIBILITY.md`](CONFIG-COMPATIBILITY.md).

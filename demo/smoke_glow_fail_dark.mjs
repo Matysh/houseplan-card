@@ -62,7 +62,7 @@ const out = await page.evaluate(async () => {
           id: 'glow-room', name: 'Glow room', area: null,
           poly: [[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9]],
         }],
-        settings: { ...(space.settings || {}), fill_mode: 'glow' },
+        settings: { ...(space.settings || {}), fill_mode: 'none', glow_enabled: true },
         partitions: [{ id: 'host', a: [0.25, 0.5], b: [0.75, 0.5], cm: 15 }],
         openings: [opening(type)],
         room_drafts: [], wall_columns: [],

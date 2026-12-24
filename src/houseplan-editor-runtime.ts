@@ -906,6 +906,7 @@ export interface HouseplanEditorHostPort {
   _selId: string | null;
   _sentPos: Map<string, DeviceLayout[string] | null>;
   _serverCfg: ServerConfig | null;
+  readonly _renderCfg: ServerConfig | null;
   _serverStorage: boolean;
   _settings: { external_screens?: unknown; exclude_integrations?: string[]; group_lights?: boolean; show_all?: boolean; filter_seeded?: boolean; icon_rules?: { pattern: string; icon: string; }[]; show_room_tooltip?: boolean; show_lqi?: boolean; show_device_battery?: boolean; center_summary?: boolean; moon?: boolean; sun_ray_origin?: SunRayOrigin; zigbee_topology?: { enabled?: boolean; z2m_base_topics?: string[] }; radar?: { version?: 1; show_live?: boolean; [key: string]: unknown }; };
   _terminalFrame: 0 | 1 | 2;
@@ -2109,7 +2110,7 @@ public _geometrySnapshotFromConfig(config: any, spaceId: string): SpaceGeometryS
     if (!sp) return null;
     const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value));
     const plan_transform: SpaceGeometryState['plan_transform'] = {};
-    for (const key of ['plan_x', 'plan_y', 'plan_scale', 'plan_scale_x', 'plan_scale_y', 'plan_angle', 'plan_opacity'] as const) {
+    for (const key of ['plan_x', 'plan_y', 'plan_scale_x', 'plan_scale_y', 'plan_angle', 'plan_opacity'] as const) {
       if (sp[key] !== undefined) plan_transform[key] = sp[key];
     }
     return {
@@ -2202,7 +2203,7 @@ public _restoreGeometryStateInConfig(
         if (!opening.host && old?.host?.kind === 'wall') opening.host = copy(old.host);
       }
     }
-    for (const key of ['plan_x', 'plan_y', 'plan_scale', 'plan_scale_x', 'plan_scale_y', 'plan_angle', 'plan_opacity'] as const)
+    for (const key of ['plan_x', 'plan_y', 'plan_scale_x', 'plan_scale_y', 'plan_angle', 'plan_opacity'] as const)
       delete (sp as any)[key];
     Object.assign(sp, copy(state.plan_transform || {}));
     if (state.roomReferences) {
@@ -3922,7 +3923,7 @@ public _rszProjectPreview(
       if (s[key] !== undefined) (sp as any)[key] = s[key];
       else delete (sp as any)[key];
     }
-    for (const key of ['plan_x', 'plan_y', 'plan_scale', 'plan_scale_x', 'plan_scale_y', 'plan_angle', 'plan_opacity'] as const) {
+    for (const key of ['plan_x', 'plan_y', 'plan_scale_x', 'plan_scale_y', 'plan_angle', 'plan_opacity'] as const) {
       if (s.plan_transform?.[key] !== undefined) (sp as any)[key] = s.plan_transform[key];
       else delete (sp as any)[key];
     }
@@ -4557,7 +4558,7 @@ public _cancelDecorGesture(): void {
       const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value));
       if (before.decor !== undefined) sp.decor = copy(before.decor);
       else delete sp.decor;
-      for (const key of ['plan_x', 'plan_y', 'plan_scale', 'plan_scale_x', 'plan_scale_y', 'plan_angle', 'plan_opacity'] as const)
+      for (const key of ['plan_x', 'plan_y', 'plan_scale_x', 'plan_scale_y', 'plan_angle', 'plan_opacity'] as const)
         delete sp[key];
       Object.assign(sp, copy(before.plan_transform || {}));
       // The restored transform is byte-identical; keep geometry caches.
@@ -5077,26 +5078,22 @@ public _decorSaveText(): void {
       sp.decor = this.host._decorList.map((x) => {
         if (x.id !== d.id) return x;
         if (x.kind !== 'text') return x;
-        // Converted legacy sizes may exceed the input range. Editing only
+        // Converted sizes may exceed the input range. Editing only
         // the caption, colour or angle must not clamp or round the font.
-        const previousSize = x.size_cm ?? this.host._decorTextSizeCm(x);
-        const sizeStyle = previousSize === d.sizeCm
-          ? x.size_cm !== undefined ? { size_cm: x.size_cm }
-            : previousSize < 0.1 || previousSize > DECOR_TEXT_CM_MAX ? { size: x.size, scale: x.scale }
-              : { size_cm: previousSize }
-          : { size_cm: textStyle.size_cm };
+        const previousSize = this.host._decorTextSizeCm(x);
+        const sizeStyle = { size_cm: previousSize === d.sizeCm ? previousSize : textStyle.size_cm };
         const { size_cm: _sizeCm, ...presentation } = textStyle;
         // A legacy unit or non-canonical attribute cannot be represented by
         // the inline grammar. Keep those fields until the user explicitly
         // replaces the binding; ordinary representable links still migrate.
         if (d.preserveLegacy) {
-          const { angle: _angle, size: _size, scale: _scale, ...straight } = x;
+          const { angle: _angle, ...straight } = x;
           return { ...straight, text, ...presentation, ...sizeStyle };
         }
         // beta.9 and earlier stored one live link beside the text. Saving in
         // the new editor migrates it to inline tokens and drops the old fields.
         const { entity, attr, unit, ...rest } = x;
-        const { angle: _angle, size: _size, scale: _scale, ...straight } = rest;
+        const { angle: _angle, ...straight } = rest;
         return { ...straight, text, ...presentation, ...sizeStyle };
       });
     } else {
@@ -5140,11 +5137,7 @@ public _decorSaveShape(): void {
       const visual = decorStylePatch(style, fillable);
       // As for text, apply authoring limits only to a newly entered value.
       if (decorStyleOf(shape, this.host._decorStyle).widthCm === d.widthCm) {
-        if (shape.width_cm !== undefined) visual.width_cm = shape.width_cm;
-        else if (shape.width !== undefined && (d.widthCm < 0.1 || d.widthCm > 100)) {
-          delete visual.width_cm;
-          visual.width = shape.width;
-        } else visual.width_cm = d.widthCm;
+        visual.width_cm = shape.width_cm ?? d.widthCm;
       }
       if (shape.kind === 'line') {
         const cx = ((shape.x1 + shape.x2) / 2) * NORM_W;
@@ -5157,7 +5150,7 @@ public _decorSaveShape(): void {
         const oldLength = renderLengthToCm(Math.hypot(oldB[0] - oldA[0], oldB[1] - oldA[1]));
         const oldAngle = this.host._angleField(normalizeAngle(segmentAngle(oldA, oldB)));
         const sameGeometry = oldLength === d.lengthCm && oldAngle === d.angle;
-        const { width: _legacyWidth, line_style: _oldLineStyle, ...rest } = shape;
+        const { line_style: _oldLineStyle, ...rest } = shape;
         return { ...rest, ...visual,
           ...(!sameGeometry ? {
             x1: clampCanvasN((cx - dx) / NORM_W), y1: clampCanvasN((cy - dy) / this.host._decorH),
@@ -5172,7 +5165,7 @@ public _decorSaveShape(): void {
         const h = renderLengthFromCm(Math.abs(furnitureHcm!));
         const cx = shape.x * NORM_W + oldW / 2, cy = shape.y * this.host._decorH + oldH / 2;
         const angle = normalizeAngle(d.angle);
-        const { width: _legacyWidth, angle: _oldAngle, flip_h: _oldFlipH,
+        const { angle: _oldAngle, flip_h: _oldFlipH,
           flip_v: _oldFlipV, railing: _oldRailing, material_colors: _oldColors, material_patterns: _oldPatterns,
           material_modes: _oldModes, height_cm, elevation_cm, ...rest } = shape;
         const height = writesVertical ? d.furnitureHeightCm : height_cm;
@@ -5218,7 +5211,7 @@ public _decorSaveShape(): void {
         const cx = shape.x * NORM_W + oldW / 2, cy = shape.y * this.host._decorH + oldH / 2;
         const angle = normalizeAngle(d.angle);
         const topLeft = [cx - w / 2, cy - h / 2];
-        const { width: _legacyWidth, angle: _oldAngle, ...rest } = shape;
+        const { angle: _oldAngle, ...rest } = shape;
         return { ...rest, ...visual,
           x: clampCanvasN(topLeft[0] / NORM_W), y: clampCanvasN(topLeft[1] / this.host._decorH),
           w: w / NORM_W, h: h / this.host._decorH,
@@ -5249,12 +5242,7 @@ public _dtApply(id: string, patch: { textSizeCm?: number; angle?: number }): voi
     if (!sp) return;
     sp.decor = this.host._decorList.map((x) => {
       if (x.id !== id) return x;
-      const rest: any = { ...x };
-      if (x.kind === 'text' && patch.textSizeCm !== undefined) {
-        delete rest.size;
-        delete rest.scale;
-      }
-      const out: any = { ...rest };
+      const out: any = { ...x };
       if (patch.textSizeCm !== undefined)
         out.size_cm = Number(Math.max(0.1, Math.min(DECOR_TEXT_CM_MAX, patch.textSizeCm)).toFixed(4));
       if (patch.angle !== undefined) {
@@ -9708,11 +9696,11 @@ public async _saveSpaceDialog(): Promise<void> {
       // switching an existing space to "draw" detaches its background image
       // (the uploaded file stays on disk; only the reference is cleared).
       // Its transform goes with it — there is nothing left for plan_x/plan_y/
-      // plan_scale to describe, and a stale one would silently apply to the
+      // plan_scale_x/y to describe, and a stale one would silently apply to the
       // NEXT picture uploaded here (docs/DECOR-EDITOR.md §3 §1).
       if (d.source === 'draw') {
         sp.plan_url = null; sp.plan_aspect = null;
-        delete sp.plan_x; delete sp.plan_y; delete sp.plan_scale;
+        delete sp.plan_x; delete sp.plan_y;
         delete sp.plan_scale_x; delete sp.plan_scale_y; delete sp.plan_angle;
       }
       // Persist exactly what the dialog showed. Source defaults are projected

@@ -11,7 +11,7 @@ const res = await page.evaluate(async () => {
   const inSpace = (cfg, patch) => ({ ...cfg, spaces: cfg.spaces.map((s) => s.id !== spId ? s : patch(s)) });
   // включить glow-режим
   await hp.setServerConfig((cfg) => inSpace(cfg, (s) => ({
-    ...s, settings: { ...(s.settings || {}), fill_mode: 'glow' } })));
+    ...s, settings: { ...(s.settings || {}), fill_mode: 'none', glow_enabled: true } })));
   // Off must start from a fully lit pool. Reversing the still-entering
   // transition legitimately shortens its duration under the CSS rules.
   const fullyLit = () => {
@@ -24,7 +24,7 @@ const res = await page.evaluate(async () => {
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
   if (!fullyLit()) throw new Error('Glow did not finish entering before the full fade-out witness');
-  // #943: legacy Glow leaves data fills empty and paints only actual light pools.
+  // #943: Glow leaves data fills empty and paints only actual light pools.
   out.dataFillSeparated = sr().querySelectorAll('.room.filled').length === 0;
   out.noRetiredGlowBase = sr().querySelectorAll('.glow-base-layer, .glow-base-tunnels').length === 0;
   // 2) пятна от включённых ламп

@@ -15,10 +15,8 @@ export interface DecorBase {
   color?: string;
   /** Opacity of the stroke, glyphs or furniture drawing. */
   opacity?: number;
-  /** Canonical physical stroke width. Old plans may still carry `width`. */
+  /** Physical stroke width. */
   width_cm?: number;
-  /** Legacy SVG/render-unit stroke width. Read-only compatibility. */
-  width?: number;
 }
 
 export interface DecorLine extends DecorBase {
@@ -58,10 +56,8 @@ export interface DecorText extends DecorBase {
   x: number;
   y: number;
   text: string;
-  /** Canonical physical font size. `size`/`scale` are legacy fallbacks. */
+  /** Physical font size. */
   size_cm?: number;
-  size?: 's' | 'm' | 'l';
-  scale?: number;
   angle?: number;
   /** Legacy live-text fields; new writes keep references inside `text`. */
   entity?: string | null;

@@ -2,10 +2,11 @@
  * migration. Neither the accepted configuration, layout nor their revision
  * identity is replaced. Everything downstream of this adapter uses v1. */
 import { GRID_STEP_N } from './canvas-constants';
-import { decorTextScale, DECOR_TEXT_BASE, roomEdges } from './logic';
+import { DECOR_TEXT_BASE, roomEdges } from './logic';
 import { decodePoint, encodePoint, mul, parseDecimal } from './plan-exact';
 import { graphViewSpace } from './plan-graph-view';
 import { sanitizeOpenSpans } from './open-spans';
+import { retiredTextScale } from './retired-forms';
 import { projectViewConfigScalars } from './view-config-compatibility';
 import { renderLengthToCm, validatedSourceCoordinateFactor } from './physical-coordinates';
 import { wallKey } from './wall-thickness';
@@ -40,7 +41,7 @@ function scaleDecor(shape: RecordObject, factor: number): RecordObject {
     delete moved.width;
   }
   if (moved.kind === 'text' && !finite(moved.size_cm))
-    moved.size_cm = renderLengthToCm(DECOR_TEXT_BASE * decorTextScale(shape) * factor);
+    moved.size_cm = renderLengthToCm(DECOR_TEXT_BASE * retiredTextScale(shape) * factor);
   return moved;
 }
 

@@ -73,15 +73,12 @@ export function validDecorDraft(
   return dx >= minSize && dy >= minSize;
 }
 
-/** The live scene already uses canonical coordinates. A retained width is a
- * render length in that scene, with no source scale left to resolve here. */
+/** The physical stroke of a shape, or the default for an unset or invalid one. */
 export function decorStrokeCm(
-  shape: Pick<DecorShape, 'width_cm' | 'width'> | null | undefined, fallback = DEFAULT_DECOR_STYLE.widthCm,
+  shape: Pick<DecorShape, 'width_cm'> | null | undefined, fallback = DEFAULT_DECOR_STYLE.widthCm,
 ): number {
-  const preferred = Number(shape?.width_cm);
-  if (Number.isFinite(preferred) && preferred > 0) return preferred;
-  const retained = Number(shape?.width);
-  return Number.isFinite(retained) && retained > 0 ? renderLengthToCm(retained) : fallback;
+  const width = Number(shape?.width_cm);
+  return Number.isFinite(width) && width > 0 ? width : fallback;
 }
 
 export function decorStyleOf(

@@ -1,0 +1,102 @@
+{
+  "comment": "#1865. Every place that may still name a retired spelling: [role, occurrences]. Checked by scripts/retired-form-guard.mjs.",
+  "roles": {
+    "projection": "Read-only View of a plan served by an older integration or a cached copy.",
+    "migration": "Direct upgrade and archive decoder in core/historical.",
+    "recognition": "Decides whether a document needs the decoder at all.",
+    "schema": "Accepts an old value from a stale client or an archive so that the decoder can convert it.",
+    "write-boundary": "Drops a retired list from the outbound copy.",
+    "field-list": "Names of known fields kept, copied or compared as data; the value is not interpreted.",
+    "optimize": "Explicit administrator command with its own report.",
+    "diagnostics": "Privacy-filtered copy of stored fields for a support package.",
+    "current": "Still changes behaviour: discovery of an installation whose hidden devices were never seeded."
+  },
+  "before": {
+    "custom_components/houseplan/core/config_migrations.py": "migration",
+    "custom_components/houseplan/core/scale_extras.py": "migration",
+    "custom_components/houseplan/core/scale_migration.py": "migration"
+  },
+  "readers": [
+    "src/plan-optimizer.ts",
+    "src/view-config-compatibility.ts",
+    "src/view-source-coordinates.ts"
+  ],
+  "forms": {
+    "decor-text-size": {
+      "custom_components/houseplan/core/historical/config_migrations.py": ["migration", 8],
+      "custom_components/houseplan/core/historical/scale_extras.py": ["migration", 3],
+      "custom_components/houseplan/core/plan_format.py": ["recognition", 2],
+      "src/plan-optimizer.ts": ["optimize", 6],
+      "src/view-config-compatibility.ts": ["projection", 8]
+    },
+    "decor-width": {
+      "custom_components/houseplan/core/historical/config_migrations.py": ["migration", 3],
+      "custom_components/houseplan/core/historical/scale_extras.py": ["migration", 2],
+      "custom_components/houseplan/core/plan_format.py": ["recognition", 1],
+      "src/plan-optimizer.ts": ["optimize", 3],
+      "src/view-config-compatibility.ts": ["projection", 4],
+      "src/view-source-coordinates.ts": ["projection", 3]
+    },
+    "derived-segments": {
+      "custom_components/houseplan/core/historical/config_migrations.py": ["migration", 1],
+      "src/coordinate-canonicalization.ts": ["write-boundary", 1],
+      "src/plan-optimizer.ts": ["optimize", 2],
+      "src/view-config-compatibility.ts": ["projection", 1]
+    },
+    "discovery-materialization": {
+      "custom_components/houseplan/core/historical/config_migrations.py": ["migration", 2],
+      "custom_components/houseplan/core/plan_format.py": ["recognition", 1],
+      "src/houseplan-card.ts": ["current", 3],
+      "src/houseplan-editor-runtime.ts": ["current", 1],
+      "src/space-render.ts": ["current", 1],
+      "src/types.ts": ["current", 1],
+      "src/view-config-compatibility.ts": ["projection", 2]
+    },
+    "display-ripple": {
+      "custom_components/houseplan/core/historical/config_migrations.py": ["migration", 1],
+      "custom_components/houseplan/core/plan_format.py": ["recognition", 1],
+      "custom_components/houseplan/core/validation.py": ["schema", 1],
+      "custom_components/houseplan/support_wire_schema.py": ["diagnostics", 1],
+      "src/retired-forms.ts": ["projection", 1]
+    },
+    "glow-fill": {
+      "custom_components/houseplan/core/historical/config_migrations.py": ["migration", 2],
+      "custom_components/houseplan/core/plan_format.py": ["recognition", 2],
+      "custom_components/houseplan/core/validation.py": ["schema", 2],
+      "custom_components/houseplan/support_wire_schema.py": ["diagnostics", 1],
+      "src/retired-forms.ts": ["projection", 1]
+    },
+    "plan-scale": {
+      "custom_components/houseplan/core/coordinate_canonicalization.py": ["field-list", 1],
+      "custom_components/houseplan/core/historical/config_migrations.py": ["migration", 6],
+      "custom_components/houseplan/core/historical/scale_migration.py": ["migration", 2],
+      "custom_components/houseplan/core/import_export.py": ["field-list", 1],
+      "custom_components/houseplan/core/plan_format.py": ["recognition", 1],
+      "custom_components/houseplan/core/space_copy.py": ["field-list", 1],
+      "custom_components/houseplan/core/validation.py": ["schema", 1],
+      "custom_components/houseplan/support_package.py": ["diagnostics", 1],
+      "src/coordinate-canonicalization.ts": ["field-list", 1],
+      "src/plan-optimizer.ts": ["optimize", 3],
+      "src/space-copy.ts": ["field-list", 1],
+      "src/structural-space-record.ts": ["field-list", 1],
+      "src/view-config-compatibility.ts": ["projection", 4],
+      "src/view-source-coordinates.ts": ["projection", 3]
+    },
+    "vacuum-trail": {
+      "custom_components/houseplan/core/historical/config_migrations.py": ["migration", 5],
+      "custom_components/houseplan/core/plan_format.py": ["recognition", 1],
+      "custom_components/houseplan/core/validation.py": ["schema", 1],
+      "custom_components/houseplan/support_config_projection.py": ["diagnostics", 1],
+      "custom_components/houseplan/support_package.py": ["diagnostics", 1],
+      "src/plan-optimizer.ts": ["optimize", 2],
+      "src/retired-forms.ts": ["projection", 1],
+      "src/view-config-compatibility.ts": ["projection", 4]
+    },
+    "weather-option": {
+      "custom_components/houseplan/core/historical/config_migrations.py": ["migration", 5],
+      "custom_components/houseplan/core/plan_format.py": ["recognition", 1],
+      "custom_components/houseplan/core/validation.py": ["schema", 1],
+      "src/view-config-compatibility.ts": ["projection", 3]
+    }
+  }
+}

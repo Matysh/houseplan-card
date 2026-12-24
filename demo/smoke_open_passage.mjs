@@ -65,7 +65,7 @@ const out = await page.evaluate(async () => {
     angle: 90, length: 0.5, future_material: 'stone',
   }];
   sp.settings = { ...(sp.settings || {}), show_borders: true, hide_openings: false,
-    fill_mode: 'glow', glow_enabled: true };
+    fill_mode: 'none', glow_enabled: true };
   seed.settings = {
     ...(seed.settings || {}), glow_radius_cm: 800,
   };

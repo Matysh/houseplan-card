@@ -4,8 +4,8 @@ export function isVacTrailMode(value: unknown): value is VacTrailMode {
   return value === 'never' || value === 'cleaning' || value === 'always';
 }
 
-/** Read a stored vacuum mode. Explicit current mode wins, old false means never. */
-export function vacTrailMode(input: { trail?: unknown; trail_mode?: unknown } | null | undefined): VacTrailMode {
+/** The stored mode, or the default for an omitted or unknown one. */
+export function vacTrailMode(input: { trail_mode?: unknown } | null | undefined): VacTrailMode {
   const mode = input?.trail_mode;
-  return isVacTrailMode(mode) ? mode : input?.trail === false ? 'never' : 'cleaning';
+  return isVacTrailMode(mode) ? mode : 'cleaning';
 }

@@ -117,7 +117,7 @@ try {
 
   // UI-006: real on-light pools are the positive control in View and Devices.
   await page.evaluate(() => window.__hpTest.setServerConfig(config => {
-    config.spaces.find(space => space.id === window.__card._space).settings = { fill_mode: 'glow' };
+    config.spaces.find(space => space.id === window.__card._space).settings = { fill_mode: 'none', glow_enabled: true };
     return config;
   }));
   for (const mode of ['view', 'plan', 'devices', 'decor']) {

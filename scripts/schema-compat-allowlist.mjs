@@ -28,8 +28,8 @@ export const SCHEMA_COMPAT_ALLOWLIST = Object.freeze([
     pair: 'marker.display',
     side: 'backend-only',
     value: 'ripple',
-    reason: 'read-compatibility value; normalizeDeviceDisplay canonicalises '
-      + 'it to icon_ripple and the editor rewrites it on every write',
+    reason: 'accepted from old plans; the server decoder and the View projection '
+      + 'turn it into icon_ripple',
     issue: '#33',
   },
   {

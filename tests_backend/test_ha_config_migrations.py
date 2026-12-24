@@ -510,7 +510,7 @@ async def test_native_load_oracle_is_the_real_durable_store_result(hass):
     assert reread.config_data == pair.config_data and reread.layout_data == pair.layout_data
 
 
-@pytest.mark.parametrize("case", ["canonical-overrides", "unrepresentable-keeps", "glow-enabled"])
+@pytest.mark.parametrize("case", ["canonical-overrides", "largest-old-sizes", "glow-enabled"])
 async def test_native_scalar_variants_are_the_real_server_result(hass, case):
     fixture = json.loads((Path(__file__).parents[1] / "test/fixtures/config-lifecycle/migration-v1.json").read_text())
     variant = next(item for item in fixture["variants"] if item["id"] == case)

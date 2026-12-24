@@ -2512,6 +2512,30 @@ cycle: 30
 
 &emsp;&emsp;If the target does not support this format, update the card and integration: no file is uploaded to the wrong importer. Extracting document.json is not a workaround. Errors preserve the old plan; after interruption HA completes the paired save or rollback before another edit. Do not downgrade the integration until that recovery finishes.
 
+<a id="upgrade-and-return"></a>
+
+### Updating House Plan and going back
+
+&emsp;&emsp;The plan is converted to the current format by itself, at the first start of the new version. You can update from any earlier version straight to the latest one. Make a Home Assistant backup first: it contains both the plan and its files.
+
+| What you need | How to do it |
+|---|---|
+| Update | Update House Plan, restart Home Assistant and reload the page |
+| Restore a plan from a copy | **Global settings → Backup and transfer**. ZIP and JSON copies of earlier versions work, without intermediate updates |
+| Return to an earlier House Plan version | Restore the Home Assistant backup made before the update and install the earlier version. Do not install it over an updated plan: it may read the sizes incorrectly |
+
+&emsp;&emsp;The card and the integration must be the same version. If the card is newer, the plan opens for viewing only and a message at the top asks you to update the integration. If the card is older, it cannot save the plan: reload the page.
+
+| What happened | What to do |
+|---|---|
+| A message instead of the plan, and Home Assistant Repairs names the reason | The original plan is intact. Follow the steps in Repairs and restart Home Assistant |
+| The copy was made by a newer version | Update the card and integration, then import it again |
+| The copy is damaged | The current plan has not changed. Use another copy |
+| Some images are missing from the copy | The preview names them. Confirm the import without them and upload the images again |
+| An opening has an exclamation mark after the import | Choose **Attach to a wall** in the plan editor |
+
+&emsp;&emsp;Not included: image files in JSON, and PDF and text attachments in the full ZIP. A Home Assistant backup keeps them.
+
 ### Storage locations
 
 | Data | Location |

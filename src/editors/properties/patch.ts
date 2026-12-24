@@ -202,9 +202,9 @@ export function patchPropertiesTarget(
     patch = { ...shape, fill: value.noFill !== true, fill_color: value.color, fill_opacity: value.opacity };
   else if (field === 'opacity' && shape.kind === 'image' && finite(value) && value >= 0 && value <= 1) patch = { ...shape, opacity: value };
   else if (field === 'width_cm' && shape.kind !== 'text' && !isImageBox(shape) && finite(value) && value >= .1 && value <= 100) {
-    patch = { ...shape, width_cm: value }; delete patch.width;
+    patch = { ...shape, width_cm: value };
   } else if (field === 'size_cm' && shape.kind === 'text' && finite(value) && value >= .1 && value <= 2000) {
-    patch = { ...shape, size_cm: value }; delete patch.size; delete patch.scale;
+    patch = { ...shape, size_cm: value };
   } else if (field === 'text' && shape.kind === 'text' && typeof value === 'string' && value.trim() && value.length <= 200)
     patch = { ...shape, text: value.replace(/\r\n?/g, '\n') };
   else if (field === 'line_style' && shape.kind === 'line' && (value === 'solid' || value === 'dashed')) patch = { ...shape, line_style: value };

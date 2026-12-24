@@ -935,18 +935,11 @@ export const displayWantsValue = (display: DeviceDisplayMode): boolean =>
 export const displayIsNeutral = (display: unknown): boolean =>
   display === 'static_icon' || display === 'value_static_icon';
 
-/** Decode only the known old token. Other data is still for the caller to validate. */
-export function storedDisplayToken<T>(value: T): T | 'icon_ripple' {
-  return value === 'ripple' ? 'icon_ripple' : value;
-}
-
-/** One read boundary for persisted/legacy display values. Unknown manual data
- * safely falls back to the default dynamic badge; the backend still rejects it
- * on write. Neutral-only consumers can use displayIsNeutral without decoding. */
+/** Unknown manual data safely falls back to the default dynamic badge; the
+ * backend still rejects it on write. */
 export function normalizeDeviceDisplay(value: unknown): DeviceDisplayMode {
-  const current = storedDisplayToken(value);
-  return (DISPLAY_MODES as readonly unknown[]).includes(current)
-    ? current as DeviceDisplayMode : 'badge';
+  return (DISPLAY_MODES as readonly unknown[]).includes(value)
+    ? value as DeviceDisplayMode : 'badge';
 }
 /** Current editor choices. `cover` remains a read/backend compatibility token. */
 export const TAP_ACTIONS = ['info', 'more-info', 'settings', 'toggle', 'run', 'none'] as const;
@@ -1246,24 +1239,7 @@ export function liveText(
   return tpl ? `${tpl} ${v}` : v;
 }
 
-export const DECOR_TEXT_BASE = 20;   // px at scale 1 — what 'm' has always been
-export const DECOR_TEXT_SCALE_MIN = 0.15;
-export const DECOR_TEXT_SCALE_MAX = 20;
-
-/**
- * Read the legacy font multiplier of a decor text shape. Canonical new writes
- * use physical `size_cm`; this helper keeps old `scale` and `size`
- * ('s'|'m'|'l') visually stable. `size` is read as the multiplier it
- * used to render at (14/20/30 px against the base 20), so a label drawn
- * before the handles existed comes back at exactly its old size without any
- * migration. An explicit `scale` wins among the legacy representations.
- */
-export function decorTextScale(shape: { scale?: unknown; size?: unknown } | null | undefined): number {
-  const s = Number(shape?.scale);
-  if (Number.isFinite(s) && s > 0) return Math.min(DECOR_TEXT_SCALE_MAX, Math.max(DECOR_TEXT_SCALE_MIN, s));
-  const legacy: Record<string, number> = { s: 0.7, m: 1, l: 1.5 };
-  return legacy[String(shape?.size ?? '')] ?? 1;
-}
+export const DECOR_TEXT_BASE = 20;   // render units of a label without its own size
 /** The lines of a decor label. Explicit newlines only: the label never wraps
  *  by itself, so a caption cannot reflow (and jump) on a state change. */
 export function decorTextLines(s: string | null | undefined): string[] {
@@ -1297,7 +1273,7 @@ export interface SpaceDisplay {
   fill: RoomFillMode;
   /** Resolved space-level custom fill; rooms may override it. */
   customFill: FillColorEntry;
-  /** Independent light-source overlay; legacy fill_mode:'glow' projects here. */
+  /** Independent light-source overlay. */
   glow: boolean;
   tempMin: number; // comfort range lower bound, °C
   tempMax: number; // comfort range upper bound, °C
@@ -1595,7 +1571,7 @@ export function roomFillStyle(
 export interface ResolvedRoomFill {
   color: string;
   opacity: number;
-  mode: RoomFillMode | 'glow';
+  mode: RoomFillMode;
 }
 
 export function resolveEffectiveRoomFill(
@@ -2007,36 +1983,26 @@ export function contentUrl(url: string | null | undefined): string {
 
 // ---------------- room-level settings (tier 3) ----------------
 
-/** Stored Glow has a separate override; the old fill token is not a data fill. */
-export function isStoredGlowFill(fill: unknown): boolean {
-  return fill === 'glow';
-}
-
 type RoomAppearanceInput = { fill_mode?: string | null; glow?: unknown };
-type SpaceGlowInput = { fill_mode?: unknown; glow_enabled?: unknown };
 
-export function spaceGlowOverrideOf(settings: SpaceGlowInput | null | undefined): boolean | undefined {
-  if (typeof settings?.glow_enabled === 'boolean') return settings.glow_enabled;
-  return isStoredGlowFill(settings?.fill_mode) ? true : undefined;
+export function spaceGlowOverrideOf(settings: { glow_enabled?: unknown } | null | undefined): boolean | undefined {
+  return typeof settings?.glow_enabled === 'boolean' ? settings.glow_enabled : undefined;
 }
 
 export function roomGlowOverrideOf(settings: RoomAppearanceInput | null | undefined): boolean | undefined {
-  if (typeof settings?.glow === 'boolean') return settings.glow;
-  return isStoredGlowFill(settings?.fill_mode) ? true : undefined;
+  return typeof settings?.glow === 'boolean' ? settings.glow : undefined;
 }
 
 /** Preserve unrecognized stored tokens for the editor and support provenance. */
 export function roomStoredDataFill(settings: RoomAppearanceInput | null | undefined): string | undefined {
-  const value = settings?.fill_mode;
-  return value == null || isStoredGlowFill(value) ? undefined : value;
+  return settings?.fill_mode ?? undefined;
 }
 
 /**
  * Effective fill mode of a room: its own override wins, otherwise the space's.
  * Four settings tiers (owner's principle, 2026-07-26): global > space > room >
- * device; the more specific tier overrides the more general one. The legacy
- * room token `glow` means "inherit the data fill and enable Glow"; it is never
- * returned as the current data-fill mode.
+ * device; the more specific tier overrides the more general one. Glow has its
+ * own override and is never a data fill.
  */
 export function roomFillModeOf(
   spaceFill: RoomFillMode,

@@ -546,7 +546,7 @@ await page.evaluate(async () => {
   await window.__hpTest.waitForWrites();
   await window.__hpTest.setServerConfig((cfg) => {
     const sp = cfg.spaces.find((s) => s.id === 'f1');
-    sp.plan_x = 1.5; sp.plan_y = 1.5; sp.plan_scale = 0.5;
+    sp.plan_x = 1.5; sp.plan_y = 1.5; sp.plan_scale_x = sp.plan_scale_y = 0.5;
     return cfg;
   });
 });

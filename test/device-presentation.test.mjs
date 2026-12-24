@@ -161,12 +161,12 @@ test('#865 ordinary settings colour shares pulse priority without inheriting saf
   assert.equal(alarm.ordinaryPulseColor, '#123456');
   assert.equal(alarm.pulse.color, '#F0410C');
   assert.equal(alarm.pulse.diameterScale, 1.5);
-  const legacy = project('binary_sensor.presence', 'on', { device_class: 'occupancy' }, {
-    display: 'ripple', ripple_color: '#123456', ripple_size: 20,
+  const wide = project('binary_sensor.presence', 'on', { device_class: 'occupancy' }, {
+    ripple_color: '#123456', ripple_size: 20,
   });
-  assert.equal(legacy.display, 'icon_ripple');
-  assert.equal(legacy.pulse.color, '#123456');
-  assert.equal(legacy.pulse.diameterScale, 20);
+  assert.equal(wide.display, 'icon_ripple');
+  assert.equal(wide.pulse.color, '#123456');
+  assert.equal(wide.pulse.diameterScale, 20);
   const reduced = project('binary_sensor.presence', 'on', { device_class: 'occupancy' }, {}, { reducedMotion: true });
   assert.equal(reduced.ordinaryPulseColor, '#1DC21D');
   assert.equal(reduced.pulse.reducedMotionIndicator, 'dot');

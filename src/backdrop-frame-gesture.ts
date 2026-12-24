@@ -14,7 +14,7 @@ export interface BackdropPlan {
   coordinate_version?: number;
   cell_cm?: number;
   plan_url?: string; plan_aspect?: number;
-  plan_x?: number; plan_y?: number; plan_scale?: number;
+  plan_x?: number; plan_y?: number;
   plan_scale_x?: number; plan_scale_y?: number; plan_angle?: number;
 }
 type BackdropParams = { dx: number; dy: number; sx: number; sy: number; angle: number };
@@ -89,7 +89,6 @@ export class BackdropFrameGestureRuntime {
       plan_x: canonicalizeNumber(p.dx), plan_y: canonicalizeNumber(p.dy),
       plan_scale_x: canonicalizeNumber(p.sx), plan_scale_y: canonicalizeNumber(p.sy),
     });
-    delete plan.plan_scale;
     this.port.configChanged();
     this.port.record('history.backdrop_transform',before);
     this.port.save();
@@ -136,7 +135,6 @@ export class BackdropFrameGestureRuntime {
     if (!plan) return;
     plan.plan_x = Number(clampCanvasN(dx).toFixed(6));
     plan.plan_y = Number(clampCanvasN(dy).toFixed(6));
-    delete plan.plan_scale;
     plan.plan_scale_x = Number(Math.min(PLAN_SCALE_MAX, Math.max(PLAN_SCALE_MIN, sx)).toFixed(6));
     plan.plan_scale_y = Number(Math.min(PLAN_SCALE_MAX, Math.max(PLAN_SCALE_MIN, sy)).toFixed(6));
     const a = normalizeAngle(angle);
@@ -217,7 +215,7 @@ export class BackdropFrameGestureRuntime {
     const plan = this.port.plan();
     if (!plan) return;
     const before = this.port.snapshot();
-    delete plan.plan_x; delete plan.plan_y; delete plan.plan_scale;
+    delete plan.plan_x; delete plan.plan_y;
     delete plan.plan_scale_x; delete plan.plan_scale_y; delete plan.plan_angle;
     this.drag = null;
     this.port.record('history.backdrop_transform', before);
