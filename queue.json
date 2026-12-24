@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53258,
-  "nextTicket": 1254,
+  "revision": 53259,
+  "nextTicket": 1255,
   "nextFence": 1254,
   "tasks": {
     "1210": {
@@ -2334,14 +2334,14 @@
       "track": "ask",
       "layer": "product",
       "branch": "issue/1975-retire-pre-graph-plans",
-      "materialSha": "94f115f7f91897d5b962340fca918e9a71932082",
+      "materialSha": "bfc9fa9abc1d982f258b2e3c42aae84043de824e",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1253,
-      "queued": false,
+      "ticket": 1254,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1798093731957,
-      "reviewEntry": 1,
+      "readyAt": 1798095185215,
+      "reviewEntry": 2,
       "patchId": "5e1a5abdf7b67e984e8f25ac252ef0d92c675a05",
       "changedFiles": [
         "custom_components/houseplan/config_migrations.py",
@@ -2408,7 +2408,6 @@
         "tests_backend/test_validation.py",
         "tools/generate_historical_producer_fixtures.py"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -3465,7 +3464,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1975
+  ],
   "active": null,
   "events": {
     "github:51519528139:1:spec:1975:spec-request": {
@@ -3634,6 +3635,19 @@
           "eventId": "finish:33bdf9aa-47bd-4e3e-b3f9-40a8d1311a50:finish:3:return:return:1975"
         },
         "delivered": true
+      }
+    },
+    "finish:fdbe151f-6dac-43ad-9c17-754d624b4e83": {
+      "digest": "533507b223dc93e39e702daee001c9d47117f6a353b281bb2ead867a70ea8e1a",
+      "issue": 1975,
+      "message": {
+        "kind": "queued",
+        "issue": 1975,
+        "at": 1798095185215,
+        "entry": 2,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "bfc9fa9abc1d982f258b2e3c42aae84043de824e"
       }
     }
   },
