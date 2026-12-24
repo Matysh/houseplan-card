@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53103,
-  "nextTicket": 1245,
+  "revision": 53104,
+  "nextTicket": 1246,
   "nextFence": 1245,
   "tasks": {
     "1210": {
@@ -2439,13 +2439,13 @@
       "syncMode": "merge",
       "mergeSourceSha": "9359180402c092a1bd005aa4af7475fd33b5b6b0",
       "releaseTag": "v2.2.0",
-      "materialSha": "7631b7b806011825f0dd0ea37407bec6a1c560cd",
+      "materialSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
       "ownerDecision": null,
-      "ticket": 1244,
-      "queued": false,
+      "ticket": 1245,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1798084520198,
-      "reviewEntry": 1,
+      "readyAt": 1798088695297,
+      "reviewEntry": 2,
       "patchId": "5f30d2e5e5824fd5be2e85a556081c444a6f699e",
       "changedFiles": [
         "custom_components/houseplan/const.py",
@@ -2472,20 +2472,6 @@
         "failures": []
       },
       "reviewRound": 1,
-      "reviewRequest": "review:1972:1:5f30d2e5e5824fd5be2e85a556081c444a6f699e:f606fa675bd038528fab47fce7400941ab38a897",
-      "reviewMaterial": {
-        "materialSha": "7631b7b806011825f0dd0ea37407bec6a1c560cd",
-        "expectedBase": "f606fa675bd038528fab47fce7400941ab38a897",
-        "patchId": "5f30d2e5e5824fd5be2e85a556081c444a6f699e"
-      },
-      "reviewRetry": {
-        "requestId": "review:1972:1:5f30d2e5e5824fd5be2e85a556081c444a6f699e:f606fa675bd038528fab47fce7400941ab38a897",
-        "eventId": "github:51506131391:1:tick:0:review-retry",
-        "at": 1798085213826,
-        "runId": null,
-        "runAttempt": null
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1972:1:5f30d2e5e5824fd5be2e85a556081c444a6f699e:f606fa675bd038528fab47fce7400941ab38a897",
         "at": 1798085511091
@@ -3453,7 +3439,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1972
+  ],
   "active": null,
   "events": {
     "release-return-finish:895da4d7-a6e6-42b0-91e8-cafc2cf15a87:finish:2:synchronized": {
@@ -3631,6 +3619,29 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:5797da99-665f-43d0-b67b-bd62d9bb639c": {
+      "digest": "b6d73ac90ecb038535250ae152f46accf14a729652ad6ed0801733cd07399e8b",
+      "issue": 1972,
+      "message": {
+        "kind": "queued",
+        "issue": 1972,
+        "at": 1798088695297,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b",
+        "evidence": {
+          "id": "20261224T035543430-745d67c0",
+          "name": "Тесты для задачи #1972 (перед ревью)",
+          "reportPath": "/home/sergey/hp-beta220b5-wsl/.git/process-next/runs/20261224T035543430-745d67c0/report.json",
+          "materialSha": "7631b7b806011825f0dd0ea37407bec6a1c560cd",
+          "status": "passed",
+          "finishedAt": "2026-12-24T04:06:20.155Z",
+          "execution": "wsl",
+          "failures": []
+        }
       }
     }
   },
