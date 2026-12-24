@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53438,
+  "revision": 53439,
   "nextTicket": 1266,
   "nextFence": 1266,
   "tasks": {
@@ -2378,6 +2378,102 @@
         "at": 1798109456171,
         "runId": null,
         "runAttempt": null
+      },
+      "review": {
+        "version": 1,
+        "issue": 1986,
+        "requestId": "review:1986:1:d31ccc8757bb251835514593d43d95c0d9e3fee9:73fd5909e5f82445ec6a6e91cda76d5ea6218d75",
+        "kind": "code",
+        "base": "73fd5909e5f82445ec6a6e91cda76d5ea6218d75",
+        "materialSha": "e8323a71b9f1791d51c254e2903421756238117f",
+        "patchId": "d31ccc8757bb251835514593d43d95c0d9e3fee9",
+        "workflowRunId": 51569370172,
+        "workflowRunAttempt": 1,
+        "materialDigest": "3b58dbb995c9091685259105570c448b8e9625cad73c64495f3b36c87e00283d",
+        "verdict": "accepted",
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "Работу можно принимать: это чистый механический вынос двух свежих блоков без изменения поведения. Цели редактора и контекстные команды переехали из `houseplan-editor-runtime.ts` в `src/editor-targets.ts` и `src/editor-context-commands.ts`. Блокировка правки до подтверждения формата координат (#1858) переехала из `houseplan-card.ts` в `src/coordinate-write-lock.ts` (класс `CoordinateWriteLock` с явным портом хоста). Я построчно сравнил тела методов с исходными: логика, порядок операций, тексты, ключи i18n и разметка шаблонов совпадают. В больших файлах остались однострочные передачи вызовов. Ни одно удалённое имя (`_coordinateRecheck`, `_leaveCoordinatePause`, `_recheckCoordinatePair`, `_dropCoordinateEditor`, `_pauseCoordinateEditor`, `_renderCoordinateUpdateNotice`) больше нигде не упоминается: ни в `src`, ни в смоках, ни в тестах. Новые модули редактора импортирует только рантайм, поэтому они остаются в ленивом чанке. Адресный прогон S6 на этом SHA прошёл. Блокеров нет.",
+          "understanding": "Проблема: два больших файла задевает 57 % продуктовых коммитов, а очередь слияния одна. Свежие блоки #1893 и #1858 дали больше половины недавнего роста этих файлов, а в 2.3.0 в те же файлы придёт редактор «Покраска».\n\nДо изменения 13 методов определения целей и команд (плюс `editorRadarCommands` и `resetContextRoomLabel`) лежали в рантайме редактора. Состояние паузы, тикет перепроверки, барьер записи, сброс редактора и оба уведомления о координатах были членами карточки.\n\nПосле изменения:\n- `EditorTargets` и `EditorContextCommands` получают рантайм в конструкторе и обращаются к хосту через `runtime.host`. Рантайм создаёт их рядом с `interaction` и передаёт вызовы через прежние публичные имена. Поэтому `editor-interaction.ts`, `editor-quick-actions.ts` и смоки продолжают работать без изменений.\n- `CoordinateWriteLock` хранит `saves` (бывший `_pausedCoordinateSaves`) и `recheckTicket` (бывший `_coordinateRecheck`). Он отвечает за `observeEnvironment`, `adoptEvidence`, `recheck`, `leave`, `leaveRoute`, `holdSave` и рендер обоих уведомлений.\n- Карточка вызывает блокировку в `_intakePlanEnvironment`, `_loadFromServer`, `_onConnReady`, `_onKey`, при возврате видимости, в `_leaveCardRoute`, `_saveConfig`, `_saveConfigDebounced`, `_persistLayout` и в рендере. Геттеры `_incompatibleCoordinates`, `_revalidatingCoordinates`, `_pausedCoordinateSaves`, `_coordinateWritesAllowed` и `_coordinateWriteBarrier` сохранены как передача вызова.\n\nКакие пути я разобрал:\n- реакция на смену окружения и владельца (authorityChanged или пауза);\n- обрыв и восстановление соединения с отменой тикета;\n- перепроверка пары с повторами и выходом после 4 попыток;\n- ручной выход по Escape и кнопке;\n- уход с маршрута;\n- удержание отложенных сохранений;\n- ожидание барьера в `_sendConfigCandidate`/`_writeConfig` и в двух местах рантайма.",
+          "analysis": [
+            {
+              "topic": "Эквивалентность блокировки координат",
+              "assessment": "Тела методов перенесены дословно, изменилась только запись `this` → `h`/`this.host`. Защита `!this._injectedPlanHost && before` разделилась на две части: `if (before)` в карточке и ранний `return` при `_injectedPlanHost` внутри `observeEnvironment`. Семантика та же. Прямая запись `_pausedCoordinateSaves.config = true` заменена на `holdSave(kind)`, который возвращает тот же признак «отложено». В `_saveConfig` сохранён `_cfgEpoch++`. Выход после исчерпания повторов по-прежнему идёт через `leave()`. `leave` остался стрелочным полем, поэтому `@click=${this.leave}` передаёт стабильную ссылку с правильным `this`, как раньше `_leaveCoordinatePause`.",
+              "evidence": "src/coordinate-write-lock.ts:86-93, 95-105, 122-172, 174-190, 199-221; src/houseplan-card.ts:1195, 1272-1285, 7000-7002, 7068-7070, 7580, 11654, 11734-11737, 11853, 7894; сравнение с удалёнными строками в diff."
+            },
+            {
+              "topic": "Порядок инициализации полей карточки",
+              "assessment": "`_coordinateLock` объявлен первым полем. Конструктор `CoordinateWriteLock` только сохраняет ссылку на хост, а все обращения к `_saveConfigDebounced`, `_persistLayout`, `_read` и другим полям ленивые и происходят во время вызова. Ранний `_intakePlanEnvironment` во время конструирования отсекается проверкой `!this._configWriteContext`. Объявление первым — разумная страховка без лишней цены, и комментарий объясняет её причину.",
+              "evidence": "src/houseplan-card.ts:699-700, 1185; src/coordinate-write-lock.ts:61."
+            },
+            {
+              "topic": "Порт хоста и проверка типов",
+              "assessment": "`CoordinateWriteLockHost` явно перечисляет всё, что блокировка читает и меняет, по образцу `RadarLiveController`. Такой порт полезен как документация зависимостей. Ограничение: карточка передаёт себя через `this as unknown as CoordinateWriteLockHost`, поэтому tsc не сверяет порт с реальными членами карточки. Если член переименуют, ошибка проявится только во время выполнения. Это установленный в репозитории компромисс для приватных членов, а не дефект этой задачи. Для подобных портов его закрывают смоки #1858.",
+              "evidence": "src/coordinate-write-lock.ts:13-54; src/houseplan-card.ts:700."
+            },
+            {
+              "topic": "Вынос целей и команд редактора",
+              "assessment": "Внутри модулей `this.` заменён на `this.runtime.`. Вызовы между методами: `EditorTargets` вызывает свои `selectEditorTarget` и `editorStripTarget` напрямую, а `EditorContextCommands` вызывает `runtime.selectEditorTarget` через передачу вызова. Поведение то же. Три члена стали `public` (`catalogMenu`, `_existingWallFaceAt`, `_backdropHit`): это минимальная цена выноса, у рантайма уже много подобных `public _…`. Новые файлы импортирует только `houseplan-editor-runtime.ts`, поэтому ленивый чанк не протекает в основной. Код получился многословным (`this.runtime.properties…` повторяется много раз), но это осознанно буквальный перенос, и он упрощает сверку с исходником.",
+              "evidence": "src/editor-targets.ts целиком; src/editor-context-commands.ts целиком; src/houseplan-editor-runtime.ts:1103-1106, 2850-2863, 3180, 4342; поиск `from './editor-targets'` и `from './editor-context-commands'` находит только рантайм."
+            },
+            {
+              "topic": "Обвязка: реестры, выбор проверок, граница PlanHost",
+              "assessment": "Якорь механизма `coordinate-write-evidence` перенесён на `writesAllowed`. Записи реестра совместимости перенесены на новые строки вместе с пересчётом `matchesSha256`. Одна запись в карточке (`_incompatibleCoordinates`) осталась, потому что геттер остался. Модуль добавлен в адресный выбор S6 и в `DECLARED_SOURCE_SCOPES` для смока #1858. Добавление `coordinate-write-lock` в `plan-host-boundary.test.mjs` содержательно усиливает защиту: новый модуль ходит в HA только через `host.request`. Проверка `demo/benchmark_large_house.mjs` по строке `private get _incompatibleCoordinates()` продолжает срабатывать.",
+              "evidence": "scripts/config-compatibility-results.mjs:84-87; scripts/config-compatibility-inventory.json; process-next/lib/task-selection.mjs:123-125; process-next/lib/source-dependencies.mjs:77; test/plan-host-boundary.test.mjs:6; demo/benchmark_large_house.mjs:119."
+            },
+            {
+              "topic": "Внешние ссылки на перенесённые члены",
+              "assessment": "Удалённые приватные имена нигде не используются. Члены, которые читают смоки (`_coordinateWritesAllowed`) и рантайм (`_coordinateWriteBarrier`), сохранены как передача вызова. Смоки, которые присваивали бы значение бывшему полю `_pausedCoordinateSaves` (теперь это геттер без сеттера), не найдены.",
+              "evidence": "Поиск `_coordinateRecheck`, `_leaveCoordinatePause`, `_recheckCoordinatePair`, `_dropCoordinateEditor`, `CoordinateNotice` ничего не нашёл. Поиск `_pausedCoordinateSaves` и `_coordinateWritesAllowed` находит только src и чтения в demo."
+            }
+          ],
+          "blockers": [],
+          "improvements": [],
+          "boundaries": "Сборку, тесты, смоки и golden я не запускал. Опирался на квитанцию S6 `20261224T104400989-678e3d7e` (run 51567901871, status passed, material `e8323a71…`) и на отчёт исполнителя. По его словам, tsc и сборка прошли, `bundle-assets` 51/51, стражи совместимости и барьера записи зелёные. Четыре Node-падения и нестабильность `smoke_editor_context_targets_1893` и `smoke_led_strip_glow` воспроизводятся и на исходном коммите. Это утверждения автора, сам я их не проверял. Golden не снимались. Вывод «без переснятия» основан на том, что разметка шаблонов перенесена дословно. Эквивалентность я установил чтением кода: сравнил удалённые и добавленные тела методов, проследил вызывающие пути в карточке (окружение, соединение, видимость, Escape, маршрут, сохранения, барьер) и внешние ссылки поиском по репозиторию. Типовую совместимость порта `CoordinateWriteLockHost` с реальными членами карточки tsc не проверяет из-за приведения `as unknown as`, и сам я её построчно не сверял, кроме ключевых членов (`_read`, `_scheduleLoadRetry`, `_editorModeRequest`)."
+        },
+        "usage": {
+          "input_tokens": 28,
+          "cache_creation_input_tokens": 101378,
+          "cache_read_input_tokens": 1069687,
+          "output_tokens": 12205,
+          "output_tokens_details": {
+            "thinking_tokens": 4859
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 101378,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРаботу можно принимать: это чистый механический вынос двух свежих блоков без изменения поведения. Цели редактора и контекстные команды переехали из `houseplan-editor-runtime.ts` в `src/editor-targets.ts` и `src/editor-context-commands.ts`. Блокировка правки до подтверждения формата координат (#1858) переехала из `houseplan-card.ts` в `src/coordinate-write-lock.ts` (класс `CoordinateWriteLock` с явным портом хоста). Я построчно сравнил тела методов с исходными: логика, порядок операций, тексты, ключи i18n и разметка шаблонов совпадают. В больших файлах остались однострочные передачи вызовов. Ни одно удалённое имя (`_coordinateRecheck`, `_leaveCoordinatePause`, `_recheckCoordinatePair`, `_dropCoordinateEditor`, `_pauseCoordinateEditor`, `_renderCoordinateUpdateNotice`) больше нигде не упоминается: ни в `src`, ни в смоках, ни в тестах. Новые модули редактора импортирует только рантайм, поэтому они остаются в ленивом чанке. Адресный прогон S6 на этом SHA прошёл. Блокеров нет.\n\n## Понимание решения\n\nПроблема: два больших файла задевает 57 % продуктовых коммитов, а очередь слияния одна. Свежие блоки #1893 и #1858 дали больше половины недавнего роста этих файлов, а в 2.3.0 в те же файлы придёт редактор «Покраска».\n\nДо изменения 13 методов определения целей и команд (плюс `editorRadarCommands` и `resetContextRoomLabel`) лежали в рантайме редактора. Состояние паузы, тикет перепроверки, барьер записи, сброс редактора и оба уведомления о координатах были членами карточки.\n\nПосле изменения:\n- `EditorTargets` и `EditorContextCommands` получают рантайм в конструкторе и обращаются к хосту через `runtime.host`. Рантайм создаёт их рядом с `interaction` и передаёт вызовы через прежние публичные имена. Поэтому `editor-interaction.ts`, `editor-quick-actions.ts` и смоки продолжают работать без изменений.\n- `CoordinateWriteLock` хранит `saves` (бывший `_pausedCoordinateSaves`) и `recheckTicket` (бывший `_coordinateRecheck`). Он отвечает за `observeEnvironment`, `adoptEvidence`, `recheck`, `leave`, `leaveRoute`, `holdSave` и рендер обоих уведомлений.\n- Карточка вызывает блокировку в `_intakePlanEnvironment`, `_loadFromServer`, `_onConnReady`, `_onKey`, при возврате видимости, в `_leaveCardRoute`, `_saveConfig`, `_saveConfigDebounced`, `_persistLayout` и в рендере. Геттеры `_incompatibleCoordinates`, `_revalidatingCoordinates`, `_pausedCoordinateSaves`, `_coordinateWritesAllowed` и `_coordinateWriteBarrier` сохранены как передача вызова.\n\nКакие пути я разобрал:\n- реакция на смену окружения и владельца (authorityChanged или пауза);\n- обрыв и восстановление соединения с отменой тикета;\n- перепроверка пары с повторами и выходом после 4 попыток;\n- ручной выход по Escape и кнопке;\n- уход с маршрута;\n- удержание отложенных сохранений;\n- ожидание барьера в `_sendConfigCandidate`/`_writeConfig` и в двух местах рантайма.\n\n## Разбор решения\n\n### Эквивалентность блокировки координат\n\nТела методов перенесены дословно, изменилась только запись `this` → `h`/`this.host`. Защита `!this._injectedPlanHost && before` разделилась на две части: `if (before)` в карточке и ранний `return` при `_injectedPlanHost` внутри `observeEnvironment`. Семантика та же. Прямая запись `_pausedCoordinateSaves.config = true` заменена на `holdSave(kind)`, который возвращает тот же признак «отложено». В `_saveConfig` сохранён `_cfgEpoch++`. Выход после исчерпания повторов по-прежнему идёт через `leave()`. `leave` остался стрелочным полем, поэтому `@click=${this.leave}` передаёт стабильную ссылку с правильным `this`, как раньше `_leaveCoordinatePause`.\n\nОснование: src/coordinate-write-lock.ts:86-93, 95-105, 122-172, 174-190, 199-221; src/houseplan-card.ts:1195, 1272-1285, 7000-7002, 7068-7070, 7580, 11654, 11734-11737, 11853, 7894; сравнение с удалёнными строками в diff.\n\n### Порядок инициализации полей карточки\n\n`_coordinateLock` объявлен первым полем. Конструктор `CoordinateWriteLock` только сохраняет ссылку на хост, а все обращения к `_saveConfigDebounced`, `_persistLayout`, `_read` и другим полям ленивые и происходят во время вызова. Ранний `_intakePlanEnvironment` во время конструирования отсекается проверкой `!this._configWriteContext`. Объявление первым — разумная страховка без лишней цены, и комментарий объясняет её причину.\n\nОснование: src/houseplan-card.ts:699-700, 1185; src/coordinate-write-lock.ts:61.\n\n### Порт хоста и проверка типов\n\n`CoordinateWriteLockHost` явно перечисляет всё, что блокировка читает и меняет, по образцу `RadarLiveController`. Такой порт полезен как документация зависимостей. Ограничение: карточка передаёт себя через `this as unknown as CoordinateWriteLockHost`, поэтому tsc не сверяет порт с реальными членами карточки. Если член переименуют, ошибка проявится только во время выполнения. Это установленный в репозитории компромисс для приватных членов, а не дефект этой задачи. Для подобных портов его закрывают смоки #1858.\n\nОснование: src/coordinate-write-lock.ts:13-54; src/houseplan-card.ts:700.\n\n### Вынос целей и команд редактора\n\nВнутри модулей `this.` заменён на `this.runtime.`. Вызовы между методами: `EditorTargets` вызывает свои `selectEditorTarget` и `editorStripTarget` напрямую, а `EditorContextCommands` вызывает `runtime.selectEditorTarget` через передачу вызова. Поведение то же. Три члена стали `public` (`catalogMenu`, `_existingWallFaceAt`, `_backdropHit`): это минимальная цена выноса, у рантайма уже много подобных `public _…`. Новые файлы импортирует только `houseplan-editor-runtime.ts`, поэтому ленивый чанк не протекает в основной. Код получился многословным (`this.runtime.properties…` повторяется много раз), но это осознанно буквальный перенос, и он упрощает сверку с исходником.\n\nОснование: src/editor-targets.ts целиком; src/editor-context-commands.ts целиком; src/houseplan-editor-runtime.ts:1103-1106, 2850-2863, 3180, 4342; поиск `from './editor-targets'` и `from './editor-context-commands'` находит только рантайм.\n\n### Обвязка: реестры, выбор проверок, граница PlanHost\n\nЯкорь механизма `coordinate-write-evidence` перенесён на `writesAllowed`. Записи реестра совместимости перенесены на новые строки вместе с пересчётом `matchesSha256`. Одна запись в карточке (`_incompatibleCoordinates`) осталась, потому что геттер остался. Модуль добавлен в адресный выбор S6 и в `DECLARED_SOURCE_SCOPES` для смока #1858. Добавление `coordinate-write-lock` в `plan-host-boundary.test.mjs` содержательно усиливает защиту: новый модуль ходит в HA только через `host.request`. Проверка `demo/benchmark_large_house.mjs` по строке `private get _incompatibleCoordinates()` продолжает срабатывать.\n\nОснование: scripts/config-compatibility-results.mjs:84-87; scripts/config-compatibility-inventory.json; process-next/lib/task-selection.mjs:123-125; process-next/lib/source-dependencies.mjs:77; test/plan-host-boundary.test.mjs:6; demo/benchmark_large_house.mjs:119.\n\n### Внешние ссылки на перенесённые члены\n\nУдалённые приватные имена нигде не используются. Члены, которые читают смоки (`_coordinateWritesAllowed`) и рантайм (`_coordinateWriteBarrier`), сохранены как передача вызова. Смоки, которые присваивали бы значение бывшему полю `_pausedCoordinateSaves` (теперь это геттер без сеттера), не найдены.\n\nОснование: Поиск `_coordinateRecheck`, `_leaveCoordinatePause`, `_recheckCoordinatePair`, `_dropCoordinateEditor`, `CoordinateNotice` ничего не нашёл. Поиск `_pausedCoordinateSaves` и `_coordinateWritesAllowed` находит только src и чтения в demo.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСборку, тесты, смоки и golden я не запускал. Опирался на квитанцию S6 `20261224T104400989-678e3d7e` (run 51567901871, status passed, material `e8323a71…`) и на отчёт исполнителя. По его словам, tsc и сборка прошли, `bundle-assets` 51/51, стражи совместимости и барьера записи зелёные. Четыре Node-падения и нестабильность `smoke_editor_context_targets_1893` и `smoke_led_strip_glow` воспроизводятся и на исходном коммите. Это утверждения автора, сам я их не проверял. Golden не снимались. Вывод «без переснятия» основан на том, что разметка шаблонов перенесена дословно. Эквивалентность я установил чтением кода: сравнил удалённые и добавленные тела методов, проследил вызывающие пути в карточке (окружение, соединение, видимость, Escape, маршрут, сохранения, барьер) и внешние ссылки поиском по репозиторию. Типовую совместимость порта `CoordinateWriteLockHost` с реальными членами карточки tsc не проверяет из-за приведения `as unknown as`, и сам я её построчно не сверял, кроме ключевых членов (`_read`, `_scheduleLoadRetry`, `_editorModeRequest`).\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 73fd5909e5f82445ec6a6e91cda76d5ea6218d75 → e8323a71b9f1791d51c254e2903421756238117f\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1986, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n### Цель и результат\nДва блока вынесены из двух самых больших файлов без изменения поведения.\n\n| Файл | Было | Стало | Ушло строк |\n|---|---:|---:|---:|\n| `src/houseplan-card.ts` | 18 360 | 18 213 | 147 |\n| `src/houseplan-editor-runtime.ts` | 13 560 | 13 207 | 353 |\n\n### Решение\n- **Цели и контекстные команды редактора** — `src/editor-targets.ts` и `src/editor-context-commands.ts`, оба остаются в ленивом чанке редактора. Вместе с названными методами ушли `editorRadarCommands` и `resetContextRoomLabel`: они лежали внутри того же блока.\n- **Блокировка правки до подтверждения формата координат** — класс `CoordinateWriteLock` в `src/coordinate-write-lock.ts` с явным портом хоста, по образцу `RadarLiveController`. В нём свидетельство о формате, пауза сохранений, перепроверка, барьер и оба уведомления.\n- **Прежние имена** в больших файлах остались однострочной передачей вызова: их читают смоки, тестовые хосты и `demo/benchmark_large_house.mjs`.\n- **Обвязка.** Реестр совместимости, якорь механизма #1858 и адресный выбор S6 указывают на новые модули.\n\n### Риски и места для внимания\n- Поле `_coordinateLock` объявлено первым в классе карточки: иначе инициализатор другого поля мог бы прочитать право записи раньше создания блокировки.\n- Три члена рантайма редактора стали `public`: `catalogMenu`, `_existingWallFaceAt`, `_backdropHit`.\n\n### Проверки и ограничения\n- Сборка и `tsc` прошли, `bundle-assets` 51/51, стражи совместимости и барьера записи зелёные. Ожидания существующих тестов не менялись.\n- Адресные Node-тесты: 224 файла. Четыре падения (`fixed-floor-contract`, `native-select-contract`, `render-layout-read`, `wall-identity-corpus`) повторяются в этой среде и на исходном коммите.\n- Смоки #1858, прав просмотра и правки, ленивого чанка, меню и декора прошли.\n- **Нестабильны и до изменения:** `smoke_editor_context_targets_1893` в нагруженной среде успешен 3 раза из 6 на ветке и 1 из 3 на исходном коммите, падение одно и то же (ожидание `#room-name`). `smoke_led_strip_glow` падал и там, и там.\n- Golden не запускались. Разметка шаблонов перенесена без изменений, снимки не менялись.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n```\n\n</details>\n",
+        "createdAt": "2026-12-24T10:55:23.986Z",
+        "authorContext": {
+          "status": "provided",
+          "source": {
+            "kind": "issue-body",
+            "issue": 1986,
+            "url": "https://github.com/Matysh/houseplan-card/issues/1986",
+            "heading": "Контекст исполнителя для ревью"
+          },
+          "text": "### Цель и результат\nДва блока вынесены из двух самых больших файлов без изменения поведения.\n\n| Файл | Было | Стало | Ушло строк |\n|---|---:|---:|---:|\n| `src/houseplan-card.ts` | 18 360 | 18 213 | 147 |\n| `src/houseplan-editor-runtime.ts` | 13 560 | 13 207 | 353 |\n\n### Решение\n- **Цели и контекстные команды редактора** — `src/editor-targets.ts` и `src/editor-context-commands.ts`, оба остаются в ленивом чанке редактора. Вместе с названными методами ушли `editorRadarCommands` и `resetContextRoomLabel`: они лежали внутри того же блока.\n- **Блокировка правки до подтверждения формата координат** — класс `CoordinateWriteLock` в `src/coordinate-write-lock.ts` с явным портом хоста, по образцу `RadarLiveController`. В нём свидетельство о формате, пауза сохранений, перепроверка, барьер и оба уведомления.\n- **Прежние имена** в больших файлах остались однострочной передачей вызова: их читают смоки, тестовые хосты и `demo/benchmark_large_house.mjs`.\n- **Обвязка.** Реестр совместимости, якорь механизма #1858 и адресный выбор S6 указывают на новые модули.\n\n### Риски и места для внимания\n- Поле `_coordinateLock` объявлено первым в классе карточки: иначе инициализатор другого поля мог бы прочитать право записи раньше создания блокировки.\n- Три члена рантайма редактора стали `public`: `catalogMenu`, `_existingWallFaceAt`, `_backdropHit`.\n\n### Проверки и ограничения\n- Сборка и `tsc` прошли, `bundle-assets` 51/51, стражи совместимости и барьера записи зелёные. Ожидания существующих тестов не менялись.\n- Адресные Node-тесты: 224 файла. Четыре падения (`fixed-floor-contract`, `native-select-contract`, `render-layout-read`, `wall-identity-corpus`) повторяются в этой среде и на исходном коммите.\n- Смоки #1858, прав просмотра и правки, ленивого чанка, меню и декора прошли.\n- **Нестабильны и до изменения:** `smoke_editor_context_targets_1893` в нагруженной среде успешен 3 раза из 6 на ветке и 1 из 3 на исходном коммите, падение одно и то же (ожидание `#room-name`). `smoke_led_strip_glow` падал и там, и там.\n- Golden не запускались. Разметка шаблонов перенесена без изменений, снимки не менялись.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_"
+        },
+        "artifactId": 17761353341,
+        "runId": 51569370172,
+        "runAttempt": 1,
+        "completedAt": "2026-12-24T10:55:30Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51569370172",
+        "runStatus": "completed",
+        "publicationPending": true,
+        "expectedBase": "73fd5909e5f82445ec6a6e91cda76d5ea6218d75"
       }
     },
     "1987": {
@@ -3451,9 +3547,9 @@
     "fence": 1265,
     "materialSha": "e8323a71b9f1791d51c254e2903421756238117f",
     "expectedBase": "73fd5909e5f82445ec6a6e91cda76d5ea6218d75",
-    "phase": "review",
+    "phase": "ready-to-merge",
     "admittedAt": 1798109405279,
-    "expiresAt": 1798113022727,
+    "expiresAt": 1798113359421,
     "patchId": "d31ccc8757bb251835514593d43d95c0d9e3fee9",
     "reviewRequest": "review:1986:1:d31ccc8757bb251835514593d43d95c0d9e3fee9:73fd5909e5f82445ec6a6e91cda76d5ea6218d75"
   },
@@ -3488,6 +3584,10 @@
     },
     "github:51570112891:1:tick:0:review-presentation": {
       "digest": "c66b69b0ccc5923eef9e77cbd8aa1d076b2d989dcba42d87a8cce293f91da97b",
+      "issue": 1986
+    },
+    "github:51570112891:1:tick:0:review-complete": {
+      "digest": "8025064fa4ab14cd12944b1def9be09e5632c06dd291094a649be19fbece28ca",
       "issue": 1986
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
