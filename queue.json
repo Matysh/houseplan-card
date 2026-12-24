@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53184,
+  "revision": 53185,
   "nextTicket": 1251,
   "nextFence": 1250,
   "tasks": {
@@ -2467,6 +2467,92 @@
         "materialSha": "39e4700ad1c81b09962070cd7585f0e0162e368b",
         "expectedBase": "146d70f1b4de54e0d87f9a54068d8cc49536205d",
         "patchId": "d25444d959c88846c88c5ea4f6494ebebdd3564cf0280bbaa7176e869defe2dc"
+      },
+      "review": {
+        "version": 1,
+        "issue": 1978,
+        "requestId": "review:1978:1:d25444d959c88846c88c5ea4f6494ebebdd3564cf0280bbaa7176e869defe2dc:146d70f1b4de54e0d87f9a54068d8cc49536205d",
+        "kind": "code",
+        "base": "146d70f1b4de54e0d87f9a54068d8cc49536205d",
+        "materialSha": "39e4700ad1c81b09962070cd7585f0e0162e368b",
+        "patchId": "d25444d959c88846c88c5ea4f6494ebebdd3564cf0280bbaa7176e869defe2dc",
+        "workflowRunId": 51522272104,
+        "workflowRunAttempt": 1,
+        "materialDigest": "11721fa80aaf83790a942ee35eb19a197c0629637be0d3120d8fc5c6ac334678",
+        "verdict": "accepted",
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "Принимаю. Коммит 39e4700 включает в историю dev документационный коммит main 303382b, а дерево файлов остаётся таким же, как у dev 146d70f: diff base→head пустой. Поэтому следующий stable сможет продвинуть main fast-forward, и main не получит ничего лишнего: в нём нет нового кода, тег и пакеты не тронуты. Блокеров нет.",
+          "understanding": "Проблема: по запросу владельца пользовательские заметки v2.2.0 опубликованы прямым коммитом 303382b в main. В dev этого коммита не было. Без него в истории dev следующий stable не смог бы продвинуть main fast-forward: ветки разошлись бы. В #1976 тексты в dev уже синхронизированы (146d70f), поэтому достаточно merge без изменения содержимого.\nПосле изменения: head 39e4700 («Include the published 2.2.0 changelog documentation history», Issue #1978). Среди его предков есть и 303382b (main), и 146d70f (dev). Diff base→head пустой. Я проверил историю через git_log и сравнил раздел 2.2.0 в docs/changelog_user_stable_ru.md и docs/changelog_user_stable_en.md в 303382b и в head.",
+          "analysis": [
+            {
+              "topic": "Связь историй main и dev",
+              "assessment": "Требование выполнено: коммит main и актуальный dev оба входят в историю результата. Значит, после этого merge main будет предком dev, и выпуск сможет продвинуть main fast-forward.",
+              "evidence": "git_log от head 39e4700 показывает 303382b286df (Update the published 2.2.0 user changelog in main, #1976) и 146d70f (Sync the Russian and English 2.2.0 user changelog…, #1976). Это предки head, а base ревью — 146d70f."
+            },
+            {
+              "topic": "Дерево файлов не меняется",
+              "assessment": "Дерево head совпадает с деревом dev. При merge ничего не перенесено и не потеряно, а продуктовые файлы, версии и пакеты не затронуты.",
+              "evidence": "git_diff base 146d70f → head 39e4700 пустой, changedFiles пустой."
+            },
+            {
+              "topic": "Тексты в main и dev совпадают",
+              "assessment": "Раздел v2.2.0 в main (303382b) и в head одинаков в обоих языках. Поэтому при merge текст dev выбран без потери изменений из main: будущий fast-forward не изменит опубликованный текст 2.2.0.",
+              "evidence": "docs/changelog_user_stable_ru.md и docs/changelog_user_stable_en.md, строки 13–25 в head, совпадают с соответствующим блоком в git_show 303382b: пять пунктов, абзац о геометрии, ссылка milestone/24."
+            },
+            {
+              "topic": "Выбранный подход",
+              "assessment": "Merge без изменения дерева — самый простой и безопасный способ согласовать ветки после прямого коммита в main. Альтернативы хуже: cherry-pick не связал бы истории, а force-push main переписал бы опубликованную историю. Сложность здесь оправдана.",
+              "evidence": "Тело задачи #1978 и контекст исполнителя."
+            }
+          ],
+          "blockers": [],
+          "improvements": [],
+          "boundaries": "У меня был только доступ на чтение (git_log, git_diff, git_show, read_file), сборку и тесты я не запускал. Изменены только документы, поэтому прогоны S6 не требовались, и их не было. Список родителей коммита 39e4700 инструменты не показывают: я проверил только, что оба нужных SHA есть в истории head. Посмотреть состояние удалённых веток, тегов и опубликованных пакетов на GitHub я не мог. Вывод о том, что они не изменены, основан на пустом diff и отсутствии изменённых файлов."
+        },
+        "usage": {
+          "input_tokens": 14,
+          "cache_creation_input_tokens": 62017,
+          "cache_read_input_tokens": 160796,
+          "output_tokens": 3355,
+          "output_tokens_details": {
+            "thinking_tokens": 778
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 62017,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nПринимаю. Коммит 39e4700 включает в историю dev документационный коммит main 303382b, а дерево файлов остаётся таким же, как у dev 146d70f: diff base→head пустой. Поэтому следующий stable сможет продвинуть main fast-forward, и main не получит ничего лишнего: в нём нет нового кода, тег и пакеты не тронуты. Блокеров нет.\n\n## Понимание решения\n\nПроблема: по запросу владельца пользовательские заметки v2.2.0 опубликованы прямым коммитом 303382b в main. В dev этого коммита не было. Без него в истории dev следующий stable не смог бы продвинуть main fast-forward: ветки разошлись бы. В #1976 тексты в dev уже синхронизированы (146d70f), поэтому достаточно merge без изменения содержимого.\nПосле изменения: head 39e4700 («Include the published 2.2.0 changelog documentation history», Issue #1978). Среди его предков есть и 303382b (main), и 146d70f (dev). Diff base→head пустой. Я проверил историю через git_log и сравнил раздел 2.2.0 в docs/changelog_user_stable_ru.md и docs/changelog_user_stable_en.md в 303382b и в head.\n\n## Разбор решения\n\n### Связь историй main и dev\n\nТребование выполнено: коммит main и актуальный dev оба входят в историю результата. Значит, после этого merge main будет предком dev, и выпуск сможет продвинуть main fast-forward.\n\nОснование: git_log от head 39e4700 показывает 303382b286df (Update the published 2.2.0 user changelog in main, #1976) и 146d70f (Sync the Russian and English 2.2.0 user changelog…, #1976). Это предки head, а base ревью — 146d70f.\n\n### Дерево файлов не меняется\n\nДерево head совпадает с деревом dev. При merge ничего не перенесено и не потеряно, а продуктовые файлы, версии и пакеты не затронуты.\n\nОснование: git_diff base 146d70f → head 39e4700 пустой, changedFiles пустой.\n\n### Тексты в main и dev совпадают\n\nРаздел v2.2.0 в main (303382b) и в head одинаков в обоих языках. Поэтому при merge текст dev выбран без потери изменений из main: будущий fast-forward не изменит опубликованный текст 2.2.0.\n\nОснование: docs/changelog_user_stable_ru.md и docs/changelog_user_stable_en.md, строки 13–25 в head, совпадают с соответствующим блоком в git_show 303382b: пять пунктов, абзац о геометрии, ссылка milestone/24.\n\n### Выбранный подход\n\nMerge без изменения дерева — самый простой и безопасный способ согласовать ветки после прямого коммита в main. Альтернативы хуже: cherry-pick не связал бы истории, а force-push main переписал бы опубликованную историю. Сложность здесь оправдана.\n\nОснование: Тело задачи #1978 и контекст исполнителя.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nУ меня был только доступ на чтение (git_log, git_diff, git_show, read_file), сборку и тесты я не запускал. Изменены только документы, поэтому прогоны S6 не требовались, и их не было. Список родителей коммита 39e4700 инструменты не показывают: я проверил только, что оба нужных SHA есть в истории head. Посмотреть состояние удалённых веток, тегов и опубликованных пакетов на GitHub я не мог. Вывод о том, что они не изменены, основан на пустом diff и отсутствии изменённых файлов.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 146d70f1b4de54e0d87f9a54068d8cc49536205d → 39e4700ad1c81b09962070cd7585f0e0162e368b\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1978, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nМатериал — merge двух уже опубликованных веток. Проверки: требуемый main SHA и актуальный dev SHA среди предков результата, дерево после merge идентично dev (побайтно); не переносить невыпущенный код в main, не менять тег или пакеты. Продуктовых изменений нет.\n```\n\n</details>\n",
+        "createdAt": "2026-12-24T06:01:52.250Z",
+        "authorContext": {
+          "status": "provided",
+          "source": {
+            "kind": "issue-body",
+            "issue": 1978,
+            "url": "https://github.com/Matysh/houseplan-card/issues/1978",
+            "heading": "Контекст исполнителя для ревью"
+          },
+          "text": "Материал — merge двух уже опубликованных веток. Проверки: требуемый main SHA и актуальный dev SHA среди предков результата, дерево после merge идентично dev (побайтно); не переносить невыпущенный код в main, не менять тег или пакеты. Продуктовых изменений нет."
+        },
+        "artifactId": 17742730334,
+        "runId": 51522272104,
+        "runAttempt": 1,
+        "completedAt": "2026-12-24T06:01:55Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51522272104",
+        "runStatus": "completed",
+        "publicationPending": true,
+        "expectedBase": "146d70f1b4de54e0d87f9a54068d8cc49536205d"
       }
     }
   },
@@ -3439,9 +3525,9 @@
     "fence": 1249,
     "materialSha": "39e4700ad1c81b09962070cd7585f0e0162e368b",
     "expectedBase": "146d70f1b4de54e0d87f9a54068d8cc49536205d",
-    "phase": "review",
+    "phase": "ready-to-merge",
     "admittedAt": 1798091856032,
-    "expiresAt": 1798095466490,
+    "expiresAt": 1798095739903,
     "patchId": "d25444d959c88846c88c5ea4f6494ebebdd3564cf0280bbaa7176e869defe2dc",
     "reviewRequest": "review:1978:1:d25444d959c88846c88c5ea4f6494ebebdd3564cf0280bbaa7176e869defe2dc:146d70f1b4de54e0d87f9a54068d8cc49536205d"
   },
@@ -3512,6 +3598,10 @@
     },
     "finish:420da94a-80cf-4fa6-a151-c6953303c8eb:finish:7:review-presentation": {
       "digest": "2acacb036941097427a335dcee6499461c936406faeba29a85e29a87fca1b72f",
+      "issue": 1978
+    },
+    "finish:420da94a-80cf-4fa6-a151-c6953303c8eb:finish:7:review-complete": {
+      "digest": "efe5a40e0a89c0c4d6f7c3f87ae829f86eefbe2aea7b730e8a3594031206b018",
       "issue": 1978
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
