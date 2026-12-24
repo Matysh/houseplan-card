@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2963,
+  "revision": 2964,
   "active": "beta221b1-20261224",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -892587,7 +892587,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.2.1-beta.1",
@@ -905356,7 +905356,8 @@
           "en": "## v2.2.1-beta.1 — 2026-12-24\n\n- Add Dutch, Spanish and Turkish. Search now finds Turkish names whichever of I, ı, İ and i you type, and German and French show the furniture catalog settings in their own language. [#1989](https://github.com/Matysh/houseplan-card/issues/1989)\n- Stop a slow device from falling back to 2D while its first 3D frame is still being prepared, and show that frame sooner. [#1973](https://github.com/Matysh/houseplan-card/issues/1973)\n- Saved plans and imports now require the graph format introduced in v1.84.0. Convert pre-graph plans in v2.2.0 before updating or restoring them. [#1975](https://github.com/Matysh/houseplan-card/issues/1975)\n- Undo of Optimize, of an import and of a full ZIP restore returns the plan with its settings already in the current form. [#1971](https://github.com/Matysh/houseplan-card/issues/1971)\n- About House Plan asks for a GitHub star in one line, stable release pages link to the Telegram chat, and the Marketplace name mentions 3D. [#1982](https://github.com/Matysh/houseplan-card/issues/1982)\n- In PDF, background lines and labels without a size of their own are now as large as on the screen. [#1970](https://github.com/Matysh/houseplan-card/issues/1970)\n- After a full test run, outdated checks and fixtures go into one task per run; each product defect keeps a task of its own. [#1985](https://github.com/Matysh/houseplan-card/issues/1985)\n- The core guide for other hosts lists every name a host may import and explains how to convert a stored project to centimetres outside Home Assistant. [#1987](https://github.com/Matysh/houseplan-card/issues/1987)\n- House Plan now requires Home Assistant 2026.6 or newer. Older installations keep the version they have. [#1988](https://github.com/Matysh/houseplan-card/issues/1988)\n- The owner approves the user announcement of a stable before the release starts, and every channel receives that same text. [#1983](https://github.com/Matysh/houseplan-card/issues/1983)\n- Move the editor context commands and the coordinate write lock out of the two largest source files into their own modules, with no change in behavior. [#1986](https://github.com/Matysh/houseplan-card/issues/1986)\n- A plan with floors of different grid sizes opens after the update even if positions of a deleted floor were left in it. [#1995](https://github.com/Matysh/houseplan-card/issues/1995)\n- Every finished task joins the version milestone, and the label `user-affected` marks what users can notice. The full list in announcements links to the closed tasks with that label. [#1994](https://github.com/Matysh/houseplan-card/issues/1994)\n- The original plan kept before the centimetre upgrade can be exported again when doors or windows have leaves, a side or a mechanism. [#1993](https://github.com/Matysh/houseplan-card/issues/1993)\n- Code paths for Home Assistant before 2026.6 are gone. Supported versions behave as before. [#1991](https://github.com/Matysh/houseplan-card/issues/1991)\n\n- Settings from old plans are converted to the current form as soon as the plan opens, including very thin and thick lines and very large labels. The user guide has a new section about updating, restoring from a copy and returning to an earlier version. [#1865](https://github.com/Matysh/houseplan-card/issues/1865)\n- Stop a tap that selects an object in an editor from also pressing the quick action that appears under the finger, such as Delete. [#1965](https://github.com/Matysh/houseplan-card/issues/1965)\n- If a saved plan cannot be upgraded to the current format, Home Assistant Repairs shows the reason and what to do, and the original plan stays in place. Importing a newer or damaged backup is refused with a clear explanation. Plans and backups of earlier versions still open directly, without intermediate updates. [#1864](https://github.com/Matysh/houseplan-card/issues/1864)\n- Check House Plan by touch on a phone, upright and on its side, with Home Assistant E2E tests: View, 3D, the header, dialogs and the common edits, with taps also in the engine of an iPhone. [#1954](https://github.com/Matysh/houseplan-card/issues/1954)"
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.2.1-beta.1"
     }
   },
   "published": {
@@ -913711,7 +913712,8 @@
     "beta221b1:runner:51632978986": "b67f5fde04f7f59ae182b6cc059bbe5962ec37400ef0222493e13d0e992c3a56",
     "beta221b1:metrics:51632978986": "6926565a4bb9af8aa5ff58712adf516012aef115980c9c6f04da97f40ccf1d51",
     "beta221b1:accept-metrics": "6c08ebd72a8f98ac1a409829cde11a4175b5dcbd26d5755ca99a422470e24ca9",
-    "beta221b1:publish:prepared:16044245-cae6-49d6-8251-006f1ce6ace6": "53cabd564dcdbd89a4e515a87e2bee6c4ed7cbb36fe2ef9c3975246d7d8ac7f4"
+    "beta221b1:publish:prepared:16044245-cae6-49d6-8251-006f1ce6ace6": "53cabd564dcdbd89a4e515a87e2bee6c4ed7cbb36fe2ef9c3975246d7d8ac7f4",
+    "beta221b1:publish:started:2963": "2a23407efbddf2de2d7857ebe9e8c3a381cd98c1aceecf9d235340ca459fb5c5"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
