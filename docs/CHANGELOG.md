@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Keep ordinary room-label dragging independent of the deferred touch preview. [#1969](https://github.com/Matysh/houseplan-card/issues/1969)
+- Wait for real destination geometry before fitting a plan across projections, and refresh the sidebar policy even when Home Assistant repeats the same panel width. [#1967](https://github.com/Matysh/houseplan-card/issues/1967)
 
 - Stop a tap that selects an object in an editor from also pressing the quick action that appears under the finger, such as Delete. [#1965](https://github.com/Matysh/houseplan-card/issues/1965)
 - If a saved plan cannot be upgraded to the current format, Home Assistant Repairs shows the reason and what to do, and the original plan stays in place. Importing a newer or damaged backup is refused with a clear explanation. Plans and backups of earlier versions still open directly, without intermediate updates. [#1864](https://github.com/Matysh/houseplan-card/issues/1864)

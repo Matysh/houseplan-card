@@ -67,6 +67,8 @@ try {
     });
   };
   const initial=await read3d(null);
+  assert.ok(await page.evaluate(()=>Math.abs(window.__card._zoom-1)<.001),
+    'switching a fitted plan into 3D while the destination is preparing must retain its full fit');
   console.log('3D passive',initial);
   assert.ok(initial.levels[2]>initial.levels[1] && initial.mesh);
   assert.equal(initial.color,'#FFFFFF');
