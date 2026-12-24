@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53181,
+  "revision": 53182,
   "nextTicket": 1250,
   "nextFence": 1250,
   "tasks": {
@@ -3489,6 +3489,10 @@
       "digest": "a1764c29732fc6fa3a1a03cade22348c0abd7b5e67d6c14f064f57d47ac93eb8",
       "issue": 1978
     },
+    "github:51522215913:1:completions:message:9f84c830e4c2bfac050f5ee26666d82b7c5d67def7e0eca83566a344991029bd": {
+      "digest": "a23f0e2e0d1b003e9e281a1957cc8e3bb351fd3c4f8ef1e55a9ac41abc63a5f1",
+      "issue": 1978
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3581,7 +3585,8 @@
         "reviewChanges": "Материал — merge двух уже опубликованных веток. Проверки: требуемый main SHA и актуальный dev SHA среди предков результата, дерево после merge идентично dev (побайтно); не переносить невыпущенный код в main, не менять тег или пакеты. Продуктовых изменений нет.",
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
-        "transitionConfirmed": true
+        "transitionConfirmed": true,
+        "delivered": true
       }
     }
   },
