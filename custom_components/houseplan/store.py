@@ -14,13 +14,6 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
 from .build_identity import UNKNOWN_BUILD, BuildIdentity
-from .config_migrations import (
-    CONFIG_MIGRATION_BACKUP,
-    CONFIG_MIGRATION_PASSPORT,
-    CONFIG_MIGRATION_VERSION,
-    migrate_pair,
-    migration_version,
-)
 from .const import (
     DOMAIN,
     OPTIMIZE_PENDING,
@@ -34,6 +27,14 @@ from .const import (
 from .coordinate_canonicalization import (
     canonicalize_config_geometry,
     canonicalize_layout_geometry,
+)
+from .core.plan_format import (
+    CONFIG_MIGRATION_BACKUP,
+    CONFIG_MIGRATION_PASSPORT,
+    CONFIG_MIGRATION_VERSION,
+    decode_pair,
+    has_current_coordinates,
+    migration_version,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -599,11 +600,22 @@ async def _async_converge_pair_documents(
     )
 
 
+async def _async_convert_pair(hass: HomeAssistant, config: dict[str, Any],
+                              layout: dict[str, Any]) -> tuple[dict, dict] | None:
+    """The whole route to a current pair, proven in memory; None is a refusal."""
+    from .core.historical.scale_migration import normalize_pair
+
+    try:
+        return await hass.async_add_executor_job(normalize_pair, config, layout)
+    except ValueError as err:
+        _LOGGER.warning("House Plan: plan upgrade refused; original plan retained (%s)",
+                        getattr(err, "code", type(err).__name__))
+        return None
+
+
 async def async_migrate_scale(runtime: HouseplanData, pair: ResolvedStorePair) -> ResolvedStorePair:
     """Setup only, under write_lock, after recovery and the older decoders."""
     from .core.command_ports import PairCommitFailure
-    from .core.coordinate_units import COORDINATE_VERSION, migration_cell_cm
-    from .core.scale_migration import normalize_pair
     from .import_export import ImportFailure
     from .plan_graph_source import PREVIOUS_BACKUP_KEY, logical_source, save_source
     from .websocket_api import _commit_pair
@@ -611,23 +623,14 @@ async def async_migrate_scale(runtime: HouseplanData, pair: ResolvedStorePair) -
     hass = runtime.hass
     cd, ld = pair.config_data, pair.layout_data
     config, layout = cd.get("config") or {}, ld.get("layout") or {}
-    if hass is None:
+    # Inconsistent metadata is not current: the conversion below refuses it.
+    if hass is None or pair.coordinate_failure or has_current_coordinates(config):
         return pair
-    try:
-        spaces = config.get("spaces") or []
-        if all(isinstance(space, dict) and space.get("coordinate_version") == COORDINATE_VERSION
-               and migration_cell_cm(space) == 1 for space in spaces):
-            return pair
-    except ValueError:
-        pass  # Let the canonical conversion report the refused source below.
+    if (proven := await _async_convert_pair(hass, config, layout)) is None:
+        return replace(pair, coordinate_failure="source_invalid")
+    converted, positions = proven
     # A previous graph or scalar migration snapshot is NOT this migration's
     # before-image. Keep an independent verified, content-addressed source.
-    try:
-        converted, positions = await hass.async_add_executor_job(normalize_pair, config, layout)
-    except ValueError as err:
-        _LOGGER.warning("House Plan: coordinate source refused; original plan retained (%s)",
-                        getattr(err, "code", type(err).__name__))
-        return replace(pair, coordinate_failure="source_invalid")
     try:
         source = await hass.async_add_executor_job(logical_source, cd, ld)
         if "scale_migration_backup" in ld:
@@ -657,7 +660,8 @@ async def async_migrate_scale(runtime: HouseplanData, pair: ResolvedStorePair) -
         return replace(pair, coordinate_failure="rolled_back")
     except ImportFailure as err:
         _LOGGER.warning("House Plan: coordinate migration rejected before writing (%s)", err.code)
-        return replace(pair, coordinate_failure="write_rejected")
+        return replace(pair, coordinate_failure="snapshot_unavailable"
+                       if err.code == "migration_source_unavailable" else "write_rejected")
     return ResolvedStorePair(await runtime.config_store.async_load() or {},
                              await runtime.store.async_load() or {},
                              pair.recovered_kind or "scale_migration")
@@ -687,12 +691,18 @@ async def async_resolve_pending_pair(runtime: HouseplanData) -> ResolvedStorePai
                 _LOGGER.warning("House Plan: recovered house staging cleanup deferred", exc_info=True)
     config = config_data.get("config")
     if isinstance(config, dict):
-        migrated = migrate_pair(config, layout_data.get("layout") or {},
+        migrated = decode_pair(config, layout_data.get("layout") or {},
             passport=layout_data.get(CONFIG_MIGRATION_PASSPORT),
             square_pending=layout_data.get("geom_pending"))
         config_changed = migrated.config != config
         layout_changed = migrated.layout != (layout_data.get("layout") or {})
         if config_changed or layout_changed or "geom_pending" in layout_data:
+            # A refused upgrade must leave both source stores as they were, so
+            # the whole route is proven before its first step is written.
+            if (runtime.hass is not None and not has_current_coordinates(migrated.config)
+                    and await _async_convert_pair(runtime.hass, migrated.config, migrated.layout) is None):
+                return ResolvedStorePair(config_data=config_data, layout_data=layout_data,
+                    recovered_kind=recovered_kind, coordinate_failure="source_invalid")
             # Stored reads retain their existing tolerant contract (including
             # historical omitted titles). Strict input schema/host validators
             # remain at import and write boundaries. This decoder changes only

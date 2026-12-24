@@ -3,7 +3,7 @@ import copy
 import pytest
 from custom_components.houseplan.core.marker_placement import repair_marker_spaces
 from tests_backend.test_plan_commands import valid_service as service
-from custom_components.houseplan.core.plan_graph_migration import migrate_graph_space
+from custom_components.houseplan.core.historical.plan_graph_migration import migrate_graph_space
 
 
 def test_room_proof_handles_hidden_removed_manual_and_ambiguity():

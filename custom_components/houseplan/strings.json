@@ -149,6 +149,18 @@
     "frontend_reload_notice": {
       "title": "House Plan is ready",
       "description": "Open House Plan from the sidebar. After an update, fully reload the page to use the latest frontend (`Ctrl+F5` on Windows/Linux or `Cmd+Shift+R` on macOS). The dashboard card remains available; if you manage its resource manually in storage mode, open Settings → Dashboards → Resources. If the sidebar item is missing, check House Plan in System Health."
+    },
+    "plan_upgrade_source_invalid": {
+      "title": "The saved plan could not be upgraded",
+      "description": "House Plan could not safely convert the saved plan to the current format, so the plan is not shown. The original data was kept and cannot be edited until this is resolved.\n\nWhat to do: save a Home Assistant backup, restore a working copy of `houseplan.config` and `houseplan.layout` in `.storage` with Home Assistant stopped, then start it again. This notice disappears after a successful start."
+    },
+    "plan_upgrade_snapshot_unavailable": {
+      "title": "The plan upgrade could not be saved safely",
+      "description": "House Plan could not save a safety copy of the plan before upgrading it, so the plan is not shown. The original copy was kept.\n\nWhat to do: check free disk space and write access to the Home Assistant configuration folder, then reload the House Plan integration. This notice disappears after a successful start."
+    },
+    "plan_upgrade_rolled_back": {
+      "title": "The plan upgrade was undone",
+      "description": "The upgraded plan could not be saved, so it is not shown for now. The original copy was kept.\n\nWhat to do: check free disk space and write access to the Home Assistant configuration folder, then reload the House Plan integration. This notice disappears after a successful start."
     }
   },
   "system_health": {

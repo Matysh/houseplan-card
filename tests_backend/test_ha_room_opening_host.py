@@ -12,7 +12,7 @@ from custom_components.houseplan.room_appearance import normalize_room_appearanc
 from custom_components.houseplan.wall_segment_model import commit_wall_segment_model
 from custom_components.houseplan.plan_graph import project_graph_space
 from custom_components.houseplan.plan_graph_exact import encode_rational, parse_decimal
-from custom_components.houseplan.core.scale_migration import normalize_pair
+from custom_components.houseplan.core.historical.scale_migration import normalize_pair
 
 
 CASES = json.loads((Path(__file__).parents[1] / "test/fixtures/996-room-opening-host-candidates.json").read_text())

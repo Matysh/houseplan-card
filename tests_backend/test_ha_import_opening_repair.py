@@ -240,7 +240,7 @@ async def test_confirmed_full_import_survives_actual_reload_and_undo(hass, tmp_p
     current = {"model_version": 11, "spaces": [], "markers": [], "settings": {}}
     previous_layout = {}
     if keep_previous:
-        from custom_components.houseplan.core.scale_migration import normalize_pair
+        from custom_components.houseplan.core.historical.scale_migration import normalize_pair
 
         current["spaces"] = [{"id": "previous", "title": "Original floor", "rooms": [],
                               "view_box": [0, 0, 5, 5],

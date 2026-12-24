@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.houseplan.config_migrations import (
+from custom_components.houseplan.core.plan_format import (
     CONFIG_MIGRATION_BACKUP,
     CONFIG_MIGRATION_PASSPORT,
 )
@@ -211,7 +211,7 @@ async def test_coordinate_migration_rolls_back_both_halves_exactly(hass, monkeyp
 
 
 async def test_coordinate_migration_invalid_candidate_never_starts_a_write(hass, monkeypatch):
-    from custom_components.houseplan.core import scale_migration
+    from custom_components.houseplan.core.historical import scale_migration
 
     runtime = await seed(hass)
     async with runtime.write_lock:

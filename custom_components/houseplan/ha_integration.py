@@ -31,7 +31,7 @@ from .panel_registration import (
     remove_panel_registration,
 )
 from .plans import collect_attachments, collect_plans, sweep_upload_temps
-from .repairs import async_check_plan_files
+from .repairs import async_check_plan_files, report_plan_upgrade
 from .store import (
     HouseplanConfigEntry,
     async_migrate_scale,
@@ -206,6 +206,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HouseplanConfigEntry) ->
             else:
                 _LOGGER.info("House Plan: migrated plan coordinates to centimetres")
 
+    report_plan_upgrade(hass, resolved.coordinate_failure)
     if resolved.coordinate_failure:
         data.coordinate_recovery = resolved.coordinate_failure
         data.config_store.coordinate_read_only = data.store.coordinate_read_only = True
@@ -374,3 +375,4 @@ async def async_remove_entry(
     """Clean up frontend registration and notice on integration removal."""
     remove_panel_registration(hass)
     await async_remove_frontend_registration(hass, entry)
+    report_plan_upgrade(hass, None)

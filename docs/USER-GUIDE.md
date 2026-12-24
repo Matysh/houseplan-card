@@ -2480,6 +2480,8 @@ cycle: 30
 
 &emsp;&emsp;Older House Plan versions cannot read this ZIP; their JSON import/export remains unchanged.
 
+&emsp;&emsp;Backups made by earlier versions import directly; no intermediate updates are needed. If a backup was made by a newer House Plan, update the card and integration and import it again.
+
 &emsp;&emsp;With no spaces yet, choose **Import backup** next to **Add space** on the empty screen. Close the automatic first-space/floor dialog if it is open, select a House Plan ZIP (administrator) or JSON backup and confirm the normal preview; no temporary space is needed. Nothing changes before confirmation, and Cancel returns to the empty screen. This entry requires editing permission and is unavailable in House Plan kiosk mode.
 
 &emsp;&emsp;It does not import a complete Home Assistant backup.
@@ -2582,6 +2584,7 @@ cycle: 30
 | MIME `text/plain` | Replace `/custom_components/...` with `/houseplan_files/...` |
 | Integration missing | Folder is exactly `custom_components/houseplan`; restart HA; inspect import errors |
 | Old version after update | Restart HA and reload resources/browser; the integration maintains the resource version query |
+| The plan is not shown after an update and HA Repairs has a notice about the saved plan | The original plan is kept. The notice names the reason and the next step: free disk space, or restore working copies of `houseplan.config` and `houseplan.layout` from a HA backup. It disappears after a successful start |
 
 ### Devices or values are missing
 

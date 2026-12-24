@@ -6,6 +6,8 @@ CI runs them on 3.13 with pytest-homeassistant-custom-component."""
 import re
 from pathlib import Path
 
+import pytest
+
 try:
     import homeassistant  # noqa: F401
     HAS_HA = True
@@ -64,9 +66,10 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
 # #1391: the real package entry is lazy. Pure tests import the same core as HA;
 # no parent-package stand-ins or collection-order-dependent replacement exists.
 
-if HAS_HA:
-    import pytest
+# Shared expectations report the differing fact, like a test module does.
+pytest.register_assert_rewrite("historical_home")
 
+if HAS_HA:
     @pytest.fixture
     def hass_config_dir(tmp_path):
         """Each HA case owns its files, also across concurrent pytest processes.

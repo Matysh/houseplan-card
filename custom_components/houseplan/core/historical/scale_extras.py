@@ -9,9 +9,9 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from .constants import CANVAS_LIMIT
-from .coordinate_canonicalization import DECOR_BOX_KINDS
-from .vacuum_routes import normalize_route_matrix
+from ..constants import CANVAS_LIMIT
+from ..coordinate_canonicalization import DECOR_BOX_KINDS
+from ..vacuum_routes import normalize_route_matrix
 
 
 def _number(value: Any, name: str) -> float:

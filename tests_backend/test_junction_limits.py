@@ -99,7 +99,7 @@ def assert_source_violations(violations, length_cm, gap_cm):
 
 @pytest.mark.parametrize("case", SOURCE_COORDINATE_FIXTURE["cases"], ids=lambda case: case["name"])
 def test_source_coordinate_limits_survive_migration_and_resave(case):
-    from custom_components.houseplan.core.scale_migration import normalize_pair
+    from custom_components.houseplan.core.historical.scale_migration import normalize_pair
 
     space = {**deepcopy(SOURCE_COORDINATE_FIXTURE["space"]), **case["units"]}
     config = {"model_version": jl.WALL_SEGMENT_MODEL_VERSION, "spaces": [space]}

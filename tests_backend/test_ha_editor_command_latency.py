@@ -14,7 +14,7 @@ from custom_components.houseplan.command_adapter import HaCpuExecutor, HaPlanTra
 from custom_components.houseplan.const import DOMAIN
 from custom_components.houseplan.core import plan_commands as endpoint
 from custom_components.houseplan.core.plan_commands import PlanCommands
-from custom_components.houseplan.core.scale_migration import normalize_pair
+from custom_components.houseplan.core.historical.scale_migration import normalize_pair
 from custom_components.houseplan.store import get_data
 from custom_components.houseplan.wall_segment_model import commit_wall_segment_model
 

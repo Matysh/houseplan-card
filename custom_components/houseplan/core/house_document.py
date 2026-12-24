@@ -35,8 +35,8 @@ from .import_export import (
     source_fingerprint,
 )
 from .input_policy import checkpoint
+from .pair_admission import admit_pair
 from .plan_graph import project_graph_space
-from .scale_migration import normalize_pair
 from .validation import (
     CONFIG_SCHEMA,
     LAYOUT_SCHEMA,
@@ -263,7 +263,7 @@ def build_merge(document, current_config, current_layout):
     # House v4 keeps the graph version in the envelope. Convert only the
     # incoming pair while every label still names its original floor and room.
     try:
-        incoming, incoming_layout = normalize_pair(
+        incoming, incoming_layout = admit_pair(
             {**payload["config"], "model_version": document["model_version"]}, payload["layout"],
         )
     except ValueError as error:

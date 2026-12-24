@@ -78,6 +78,11 @@ const DECLARED_SOURCE_SCOPES = new Map([
     'src/view-source-coordinates.ts', 'src/view-config-compatibility.ts']],
   ['test/view-config-compatibility.test.mjs', ['test/fixtures/config-lifecycle/ingress-v1.json']],
   ['tests_backend/test_config_migrations.py', ['test/fixtures/config-lifecycle/ingress-v1.json']],
+  // #1864: frozen files written by the code of old tags, read by path at run time.
+  ['tests_backend/historical_home.py', ['test/fixtures/historical-producers/**/*']],
+  ['tests_backend/test_historical_boundary.py', ['custom_components/houseplan/**/*.py', 'test/fixtures/historical-producers/**/*']],
+  ['tests_backend/test_ha_historical_upgrade.py', ['test/fixtures/historical-producers/**/*',
+    'demo/fixtures/core-compatibility/**/*', 'scripts/sh3d-convert/golden/*.json']],
   ['demo/smoke_modes.mjs', ['src/houseplan-card.ts', 'src/header-menu.ts', 'src/styles/panel-header.styles.ts']],
   ['demo/smoke_toolbar_stable_width.mjs', ['src/houseplan-card.ts', 'src/panel-header-flow.ts', 'src/header-actions-menu.ts', 'src/styles/panel-header.styles.ts']],
   ['demo/smoke_ui_polish_963.mjs', ['src/houseplan-card.ts', 'src/panel-header-flow.ts', 'src/header-actions-menu.ts', 'src/styles/panel-header.styles.ts']],

@@ -4,7 +4,8 @@ from copy import deepcopy
 import pytest
 import voluptuous as vol
 
-from custom_components.houseplan.core.scale_migration import guard_coordinate_write, normalize_pair
+from custom_components.houseplan.core.historical.scale_migration import normalize_pair
+from custom_components.houseplan.core.plan_format import guard_coordinate_write
 from custom_components.houseplan.core.validation import SPACE_SCHEMA
 
 

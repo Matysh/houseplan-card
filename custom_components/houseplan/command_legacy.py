@@ -27,7 +27,7 @@ _LOGGER = logging.getLogger(__name__)
 async def export_special(hass, connection, msg, runtime):
     """Retain existing administrator-only original-source and full ZIP paths."""
     if msg.get("migration_source") or msg.get("plan_graph_migration_source"):
-        from .config_migrations import CONFIG_MIGRATION_BACKUP
+        from .core.plan_format import CONFIG_MIGRATION_BACKUP
         from .import_export import create_migration_source_export
 
         if not archive_admin(hass, connection.user):

@@ -8,7 +8,7 @@ from homeassistant.auth.const import GROUP_ID_READ_ONLY
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.houseplan.const import DOMAIN, FILES_DIR, MAX_FILES_COUNT
-from custom_components.houseplan.core.scale_migration import normalize_pair
+from custom_components.houseplan.core.historical.scale_migration import normalize_pair
 from custom_components.houseplan.store import get_data
 
 

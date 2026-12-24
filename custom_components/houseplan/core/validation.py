@@ -13,8 +13,6 @@ from typing import Any
 
 import voluptuous as vol
 
-from .config_migrations import canonical_config as canonical_config
-from .config_migrations import needs_canonical_config as needs_canonical_config
 from .constants import CANVAS_LIMIT as CANVAS_LIMIT
 from .constants import MAX_CONFIG_TEXT as MAX_CONFIG_TEXT
 from .coordinate_canonicalization import (
@@ -51,6 +49,8 @@ from .partition_promotion import (
 from .partition_promotion import (
     same_partition_wall_promotion as same_partition_wall_promotion,
 )
+from .plan_format import canonical_config as canonical_config
+from .plan_format import has_historical_fields as has_historical_fields
 from .room_appearance import (
     materialize_space_appearance as materialize_space_appearance,
 )
@@ -3258,7 +3258,7 @@ def ordinary_write_scope(candidate: dict, stored: dict | None) -> OrdinaryWriteS
     if ((candidate.get("settings") or {}).get("bg_mode")
             != (stored.get("settings") or {}).get("bg_mode")):
         return OrdinaryWriteScope(set(), set(), "global bg_mode differs")
-    if needs_canonical_config(candidate) or needs_canonical_config(stored):
+    if has_historical_fields(candidate) or has_historical_fields(stored):
         return OrdinaryWriteScope(set(), set(), "legacy selectors")
     old_spaces = {_record_key(s): s for s in stored.get("spaces") or [] if _record_key(s)}
     old_markers = {_record_key(m): m for m in stored.get("markers") or [] if _record_key(m)}

@@ -17,8 +17,8 @@ from custom_components.houseplan.core.plan_graph_exact import (
     decode_point,
     encode_point,
 )
-from custom_components.houseplan.core.scale_migration import normalize_pair
-from custom_components.houseplan.core.scale_structure import scale_structure
+from custom_components.houseplan.core.historical.scale_migration import normalize_pair
+from custom_components.houseplan.core.historical.scale_structure import scale_structure
 from custom_components.houseplan.core.wall_segment_model import _wall_key
 
 

@@ -9025,9 +9025,13 @@ private _toolsT(key: ToolsI18nKey, vars?: Record<string, string>): string {
     return toolsT(langOf(this.host._presentation, this.host._config?.language), key, vars);
   }
 
-public _backupErrorText(e: any): string {
+public _backupErrorText(e: any, importing = false): string {
     const code = e?.code ?? e?.error;
     if (typeof code === 'string') {
+      // The shared table also serves ordinary writes; a refused file says more.
+      const refused = `backup.import.${code}`;
+      const importText = importing ? this._toolsT(refused as ToolsI18nKey) : refused;
+      if (importText !== refused) return importText;
       const key = `backup.error.${code}`;
       const editorText = this._toolsT(key as ToolsI18nKey);
       if (editorText !== key) return editorText;
@@ -10565,7 +10569,7 @@ public async _importBackupFile(file: File, request = this.host._backupImportInte
       }
     } catch (error: unknown) {
       if (this._ownsBackupImport(request) && this.host._backupImportDialog) {
-        this.host._backupImportDialog = { ...this.host._backupImportDialog, busy: false, error: this._backupErrorText(error) };
+        this.host._backupImportDialog = { ...this.host._backupImportDialog, busy: false, error: this._backupErrorText(error, true) };
       }
     }
   }
@@ -10598,7 +10602,7 @@ public async _setBackupDuplicatePolicy(policy: 'skip' | 'virtual'): Promise<void
           preview: d.preview,
           confirmMissing: d.confirmMissing,
           busy: false,
-          error: this._backupErrorText(error),
+          error: this._backupErrorText(error, true),
         };
       }
     }
@@ -10702,7 +10706,7 @@ public async _applyBackupImport(): Promise<void> {
         }
       }
       if (this._ownsBackupImport(request) && this.host._backupImportDialog) {
-        this.host._backupImportDialog = { ...this.host._backupImportDialog, busy: false, error: this._backupErrorText(error) };
+        this.host._backupImportDialog = { ...this.host._backupImportDialog, busy: false, error: this._backupErrorText(error, true) };
       }
     }
   }

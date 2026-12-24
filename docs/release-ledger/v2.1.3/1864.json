@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1864,
+  "baseStable": "v2.1.3",
+  "category": "line-fix",
+  "rationale": "Direct upgrade and restore of earlier plans belong to the 2.2.0 coordinate change they protect."
+}

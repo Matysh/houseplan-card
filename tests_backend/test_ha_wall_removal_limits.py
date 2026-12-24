@@ -3,7 +3,7 @@ import copy
 
 import pytest
 from test_ha_wall_node_delete import assert_current_reload, setup
-from custom_components.houseplan.core.scale_migration import normalize_pair
+from custom_components.houseplan.core.historical.scale_migration import normalize_pair
 from custom_components.houseplan.plan_graph import project_graph_space
 from custom_components.houseplan.wall_segment_model import commit_wall_segment_model
 from test_wall_removal_proof import native_cases

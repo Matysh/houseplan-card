@@ -2,7 +2,8 @@
 
 The check runs at entry setup AND after every config save (ws_config_set),
 so a plan file that goes missing — or gets re-uploaded — is reflected in the
-Repairs UI without waiting for a restart.
+Repairs UI without waiting for a restart. A refused plan upgrade is reported at
+entry setup, because the plan itself cannot be shown until it is resolved.
 """
 from __future__ import annotations
 
@@ -13,6 +14,21 @@ from homeassistant.helpers import issue_registry as ir
 
 from .const import CONTENT_URL, DOMAIN, PLANS_DIR, PLANS_URL
 from .store import HouseplanConfigEntry
+
+PLAN_UPGRADE_ISSUE = "plan_upgrade_failed"
+
+
+def report_plan_upgrade(hass: HomeAssistant, failure: str | None) -> None:
+    """Say why an old plan stayed unconverted, or clear it after a good start."""
+    if failure is None:
+        ir.async_delete_issue(hass, DOMAIN, PLAN_UPGRADE_ISSUE)
+        return
+    # A commit rejected before writing judged the plan itself, not the disk.
+    reason = "source_invalid" if failure == "write_rejected" else failure
+    ir.async_create_issue(
+        hass, DOMAIN, PLAN_UPGRADE_ISSUE, is_fixable=False,
+        severity=ir.IssueSeverity.ERROR, translation_key=f"plan_upgrade_{reason}",
+    )
 
 
 async def async_check_plan_files(hass: HomeAssistant, entry: HouseplanConfigEntry) -> None:

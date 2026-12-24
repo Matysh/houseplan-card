@@ -321,7 +321,7 @@ task preparation follows [PROCESS.md](../PROCESS.md).
 Older backend View remains supported, so the new migration alone does not authorize
 deleting frontend read decoders; the inventory records that boundary.
 
-`config_migrations.py` owns decoder **v1**. The common locked Store fence first
+`core/historical/config_migrations.py` owns decoder **v1**. The common locked Store fence first
 finishes an existing `optimize_pending`, then migrates the square coordinate
 frame (including old `geom_pending`) before scalar units. It handles ripple,
 vacuum trail, uniform plan scale, independent Glow and the exactly representable
@@ -2262,14 +2262,15 @@ Until v1.48 a space stored `aspect` and coordinates were normalised x by width,
 y by height. The render space is now `NORM_W × NORM_W`; a plan image is fitted
 by its own ratio (`fitInSquare`) and that ratio is stored as `plan_aspect` so
 the layout does not jump before the file loads. Setup still upgrades a legacy
-`aspect` once through `geometry_migration`: the box is padded to a square and
+`aspect` once through `core/historical/geometry_migration`: the box is padded to a square and
 every coordinate re-expressed as one uniform scale plus offset in render units
 (angles and proportions exact), with `cell_cm` scaled for tall plans. A durable
 `geom_pending` intent is written to the layout store before the config half
 removes `aspect`; the next start finishes whichever half is missing
 (HP-1490-01), and update events fire only after both halves are durable.
 Installations stranded before that intent existed are repaired only explicitly
-with `houseplan/geometry/repair` (HP-1500-01).
+with `houseplan/geometry/repair` (HP-1500-01). Since #1864 the command refuses
+a floor already in centimetres, where the old canvas scale is unknown.
 
 ## Legacy content URLs
 
@@ -2488,3 +2489,106 @@ the obsolete field. The cross-entrance witnesses use an old request and a
 current request, verify equal accepted geometry, reject a stale revision,
 and compare the old and current Optimize reports. The schema and protocol
 versions do not change.
+
+## Historical plans (#1864)
+
+Code that only an older installation or archive needs lives in
+`custom_components/houseplan/core/historical/`. Ordinary operation neither
+imports it at module level nor reaches it for a current plan. The upgrade
+stays direct: no intermediate release is installed and no format lost support.
+
+### Which plan is current
+
+`core/plan_format.py` decides from the document, never from a release number:
+v1.86.1, v2.0.0 and v2.2 share the same Store, model and export versions. A
+current pair has model 11, `coordinate_version: 1` with a 1 cm copy on every
+floor, no retired spelling and no unfinished intent. A new installation without
+floors and positions is current before it states a model. Any doubt takes the
+historical path, which converts, retains or refuses the document as before.
+A retained old value (for example a line too wide for the current limit) also
+keeps the document on that path. It is not rewritten on each start, because
+every step has its own trigger.
+
+### Entrances
+
+| Entrance | When it enters the package |
+|---|---|
+| `decode_pair` in `plan_format` | Store load and a portable document with a retired spelling, an old model or an unfinished square-canvas intent |
+| `canonical_config` in `plan_format` | A stale client sends a retired spelling to `config/set` |
+| `admit_pair` in `pair_admission` | JSON/ZIP import and house transfer of a pair that is not current. `prove_pair` checks a current one with the same rules |
+| `normalize_graph_config` in `graph_write` | A model below 11 with at least one floor |
+| `_async_convert_pair` in `store` | Centimetre conversion at setup |
+| `geometry/repair` in `plan_commands` | An explicit repair of positions without a centimetre floor |
+| Export of the saved original pair | The administrator asks for the pre-upgrade source |
+
+`tests_backend/test_historical_boundary.py` compares this list with the code
+and runs a current home in a clean process. A new entrance has to be added there
+deliberately. The files `config_migrations.py`, `geometry_migration.py` and
+`plan_graph_migration.py` beside the integration remain compatible import
+names; product code does not use them.
+
+### Order of an upgrade
+
+1. Finish or roll back an interrupted write.
+2. Square canvas (`aspect`), then retired scalar spellings.
+3. Exact wall graph.
+4. Fixed centimetre coordinates.
+5. Validation of the complete pair.
+
+Setup first proves the whole route in memory. A plan that cannot be converted
+leaves both Store halves as they were. Steps 2 and 4 are separate durable
+writes: if the second one fails, the pair returns to its state before that
+step, and the older source stays in `config_migration_backup` and in the
+original-pair export. The integration then opens in recovery mode and Repairs
+names the reason. The notice clears after a successful start or when the
+integration is removed.
+
+| `coordinate_failure` | Notice | Action |
+|---|---|---|
+| `source_invalid`, `write_rejected` | The saved plan could not be converted | Restore good copies of both Store files |
+| `snapshot_unavailable` | The safety copy could not be saved | Check disk space and access, reload the integration |
+| `rolled_back` | The upgraded plan could not be saved | Check disk space and access, reload the integration |
+
+A refused import changes neither half nor any plan file, and its code is the
+same as before.
+
+### Verified routes
+
+The examples in `test/fixtures/historical-producers/` were written by the code
+of each tag, not reconstructed. Expected sizes, links, positions and settings
+are stated separately in centimetres. `tests_backend/test_ha_historical_upgrade.py`
+runs them on a Home Assistant Store.
+
+| Source | Store upgrade | Full JSON | One space | Full ZIP | House transfer |
+|---|---|---|---|---|---|
+| v1.47.0 (before the square canvas) | yes | not produced here | not produced here | — | — |
+| v1.60.0 | yes | not produced here | not produced here | — | — |
+| v1.69.0 | yes | yes | yes | — | — |
+| v1.80.1 | yes | yes | yes | — | — |
+| v1.86.0, v1.86.1 | — | — | — | yes | yes |
+| v2.0.0 | yes | yes | yes | yes | — |
+| v2.1.3 | yes | yes | yes | yes | — |
+| v2.2.0-beta.8 (current) | yes, nothing to convert | yes | yes | yes | yes, produced by the test |
+
+The current converter's download is covered in both variants. The compatible
+one omits the version marker but keeps its 1 cm step, so sizes are unchanged.
+
+Limits kept from earlier releases:
+
+- JSON names files but does not contain them; a full ZIP contains pictures.
+- An opening on a zero-thickness wall has no host (#316). It is kept in place
+  and offered for attachment in the editor.
+- `geometry/repair` recalculates fractions of the old canvas. On a centimetre
+  floor that canvas is unknown, so the command answers `nothing_to_repair`
+  (`no_backup` for its undo) and writes nothing. After a successful start every
+  floor is in centimetres, and recovery mode forbids writes, so the command is
+  in effect dormant.
+
+### What stays outside
+
+| Code | Why it is not historical |
+|---|---|
+| `wall_segment_model` | Projects and validates walls in current edits |
+| `opening_repair`, `portable_recovery` | Repair any imported file, including a current one |
+| `room_appearance` | Omitted appearance is a current value that inherits |
+| `view-config-compatibility.ts`, `view-source-coordinates.ts` and the browser graph mirror | A new card still opens a plan served by an older integration, read-only. #1865 audits these adapters |

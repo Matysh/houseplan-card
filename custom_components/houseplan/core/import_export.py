@@ -22,7 +22,6 @@ from urllib.parse import urlsplit as urlsplit
 
 import voluptuous as vol
 
-from .config_migrations import migrate_pair as migrate_pair
 from .constants import ASSETS_DIR as ASSETS_DIR
 from .constants import CONTENT_URL as CONTENT_URL
 from .constants import EXPORT_VERSION as EXPORT_VERSION
@@ -49,8 +48,6 @@ from .furniture_workstation import (
     repair_workstations,
     required_workstation_api,
 )
-from .geometry_migration import migrate_layout as migrate_layout
-from .geometry_migration import pending_from_config as pending_from_config
 from .input_policy import InputLimit, check_json_bounds, checkpoint, finite_json_float
 from .led_strips import led_strip_link_report as led_strip_link_report
 from .led_strips import plan_only_strips as plan_only_strips
@@ -61,6 +58,7 @@ from .opening_features import validate_opening_features as validate_opening_feat
 from .opening_repair import MAX_REPAIR_EXAMPLES as MAX_REPAIR_EXAMPLES
 from .opening_repair import merge_repair_reports as merge_repair_reports
 from .opening_repair import repair_imported_openings as repair_imported_openings
+from .plan_format import decode_pair as decode_pair
 from .plan_graph_exact import GraphError as GraphError
 from .portable_recovery import prepare_portable_markers as prepare_portable_markers
 from .ports import PortableIdentity
@@ -120,6 +118,8 @@ def create_migration_source_export(runtime: PortableRuntime, snapshot: dict[str,
     old_pending = layout_data.get("geom_pending") or {}
     if not isinstance(old_pending, dict):
         raise ImportFailure("invalid_config", "Original migration snapshot is unavailable or invalid")
+    from .historical.geometry_migration import migrate_layout, pending_from_config
+
     old_frames = pending_from_config(config)
     unfinished_layout = {str(key): value for key, value in old_pending.items() if str(key) not in old_frames}
     migrate_layout(layout, unfinished_layout)
@@ -889,7 +889,7 @@ def parse_document(
         # before an import token can be issued.
         if model > 0:
             config_candidate["model_version"] = model
-        decoded = migrate_pair(config_candidate, _json_copy(payload.get("layout") or {}))
+        decoded = decode_pair(config_candidate, _json_copy(payload.get("layout") or {}))
         config_candidate = decoded.config
         payload["layout"] = decoded.layout
         # #780: the schema step unbinds strips whose marker is not in the
@@ -2127,10 +2127,10 @@ def _materialize_import_candidate(
         # Never scale the receiving installation. Graph construction needs
         # the historical units, while ID remapping needs the converted graph.
         if migrate_coordinates:
-            from .scale_migration import normalize_pair
+            from .pair_admission import admit_pair
 
             try:
-                imported_config, prepared["payload"]["layout"] = normalize_pair(
+                imported_config, prepared["payload"]["layout"] = admit_pair(
                     imported_config, prepared["payload"]["layout"],
                 )
             except ValueError as err:

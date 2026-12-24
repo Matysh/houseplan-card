@@ -336,19 +336,10 @@ from .core.import_export import (
     merge_repair_reports as merge_repair_reports,
 )
 from .core.import_export import (
-    migrate_layout as migrate_layout,
-)
-from .core.import_export import (
-    migrate_pair as migrate_pair,
-)
-from .core.import_export import (
     normalize_room_appearance as normalize_room_appearance,
 )
 from .core.import_export import (
     parse_document as parse_document,
-)
-from .core.import_export import (
-    pending_from_config as pending_from_config,
 )
 from .core.import_export import (
     placement_manifest as placement_manifest,

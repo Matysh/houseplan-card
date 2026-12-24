@@ -44,6 +44,13 @@ reader, prove all remaining callers are behind the same owning ingress and
 exercise the retained forms, including Optimize's report when relevant.
 #1864 must keep supported historical archives readable and recoverable.
 
+### Historical boundary (#1864)
+
+Decoders needed only by earlier installations and archives moved to
+`core/historical/`; the registry and source anchors name the new files. The
+entrances and verified routes are listed in
+[Historical plans](CONFIG-COMPATIBILITY.md#historical-plans-1864).
+
 <!-- generated audit start -->
 Snapshot: 125 published stable releases through **v2.1.3** (2026-12-20).
 
@@ -87,7 +94,7 @@ Evidence links are named existing witnesses, not a claim that every referred tes
 
 - Form: per-space cell_cm, implicitly 5 when absent → coordinate_version:1 with fixed centimetre cells.
 - Producer: Old HA stores, backups and exports; dev writers use v1, while the compatible converter target deliberately omits the version and leaves cell_cm:1. Inputs: [store](#input-store), [wsRead](#input-wsread), [wsWrite](#input-wswrite), [transfer](#input-transfer), [backup](#input-backup), [standalone](#input-standalone), [cache](#input-cache), [converters](#input-converters).
-- Consumers/boundaries: [normalize_pair](../custom_components/houseplan/core/scale_migration.py), [coordinate_cm](../custom_components/houseplan/core/coordinate_units.py), [centimetresPerCell](../src/physical-coordinates.ts), [scale_structure](../custom_components/houseplan/core/scale_structure.py), [async_migrate_scale](../custom_components/houseplan/store.py). Values: No version + no cell_cm is historical 5; no version + cell_cm:1 is also legal. v1 uses 240 cm/unit and permits no shadow or shadow=1. Zero, inconsistent v1 metadata and unknown versions are not canonical.
+- Consumers/boundaries: [normalize_pair](../custom_components/houseplan/core/historical/scale_migration.py), [coordinate_cm](../custom_components/houseplan/core/coordinate_units.py), [centimetresPerCell](../src/physical-coordinates.ts), [scale_structure](../custom_components/houseplan/core/historical/scale_structure.py), [async_migrate_scale](../custom_components/houseplan/store.py). Values: No version + no cell_cm is historical 5; no version + cell_cm:1 is also legal. v1 uses 240 cm/unit and permits no shadow or shadow=1. Zero, inconsistent v1 metadata and unknown versions are not canonical.
 - First stable: v1 introduced by #1842 (31ec93f3b60cd56296f662f63a9d5f642d061ac8); the canonical ingress and cache boundary from #1846/#1848 is in dev, not in any published stable through v2.1.3.. Until: **not scheduled (keep)**.
 - Removal gate: Keep pair migration, uncertain-source recovery, read-only projection, converter wire projection and cache isolation; reconsider only the proven duplicate consumers, never the reader needed for old plans. Evidence: [test_coordinate_scale_migration.py](../tests_backend/test_coordinate_scale_migration.py), [test_coordinate_scale_extras.py](../tests_backend/test_coordinate_scale_extras.py), [test_plan_graph_scale_structure.py](../tests_backend/test_plan_graph_scale_structure.py), [test_ha_config_migrations.py](../tests_backend/test_ha_config_migrations.py). Missing proof: Recheck the mixed-backend product contract after #1858 is shipped; do not infer editor support from archive or frontend acceptance.
 
@@ -119,7 +126,7 @@ Evidence links are named existing witnesses, not a claim that every referred tes
 
 - Form: display:ripple → display:icon_ripple.
 - Producer: Historical marker display:ripple from older HA and restores; current writers use icon_ripple. Inputs: [store](#input-store), [wsRead](#input-wsread), [wsWrite](#input-wswrite), [transfer](#input-transfer), [backup](#input-backup), [standalone](#input-standalone), [cache](#input-cache).
-- Consumers/boundaries: [normalizeDeviceDisplay](../src/logic.ts), [storedDisplayToken](../src/view-config-compatibility.ts), [_scalars_v1](../custom_components/houseplan/core/config_migrations.py). Values: Only the known token ripple is an alias. Missing display uses normal defaults; numeric zero or an unknown token is not this migration.
+- Consumers/boundaries: [normalizeDeviceDisplay](../src/logic.ts), [storedDisplayToken](../src/view-config-compatibility.ts), [_scalars_v1](../custom_components/houseplan/core/historical/config_migrations.py). Values: Only the known token ripple is an alias. Missing display uses normal defaults; numeric zero or an unknown token is not this migration.
 - First stable: [v1.59.0](https://github.com/Matysh/houseplan-card/releases/tag/v1.59.0) ([d2bec266](https://github.com/Matysh/houseplan-card/commit/d2bec266ed2c2c01167a15c910c028cc3bfa17fa)). Until: **v1.59.2 (inclusive)**.
 - Removal gate: Prove that mixed-backend View, standalone source and transferred snapshots reach the same lossless canonical reader before removing the working fallback. Evidence: [test_config_migrations.py](../tests_backend/test_config_migrations.py), [test_ha_config_migrations.py](../tests_backend/test_ha_config_migrations.py).
 
@@ -127,7 +134,7 @@ Evidence links are named existing witnesses, not a claim that every referred tes
 
 - Form: trail:boolean|null → trail_mode:never|cleaning|always.
 - Producer: Older HA and archived marker settings use trail; current vacuum editor writes trail_mode. Inputs: [store](#input-store), [wsRead](#input-wsread), [wsWrite](#input-wswrite), [transfer](#input-transfer), [backup](#input-backup), [standalone](#input-standalone), [cache](#input-cache).
-- Consumers/boundaries: [vacTrailMode](../src/vacuum.ts), [vacTrailMode](../src/vacuum-input.ts), [_scalars_v1](../custom_components/houseplan/core/config_migrations.py). Values: Explicit valid trail_mode wins; false is never, old true/omission otherwise use cleaning. An unknown current mode is validated, not a numeric/boolean alias.
+- Consumers/boundaries: [vacTrailMode](../src/vacuum.ts), [vacTrailMode](../src/vacuum-input.ts), [_scalars_v1](../custom_components/houseplan/core/historical/config_migrations.py). Values: Explicit valid trail_mode wins; false is never, old true/omission otherwise use cleaning. An unknown current mode is validated, not a numeric/boolean alias.
 - First stable: [v1.54.0](https://github.com/Matysh/houseplan-card/releases/tag/v1.54.0) ([75524d9d](https://github.com/Matysh/houseplan-card/commit/75524d9d853710dbde2672c6c0bf87e4b84e03fa)). Until: **v1.54.2 (inclusive)**.
 - Removal gate: Prove that mixed-backend View, standalone source and transferred snapshots reach the same lossless canonical reader before removing the working fallback. Evidence: [test_config_migrations.py](../tests_backend/test_config_migrations.py), [test_ha_config_migrations.py](../tests_backend/test_ha_config_migrations.py).
 
@@ -135,7 +142,7 @@ Evidence links are named existing witnesses, not a claim that every referred tes
 
 - Form: plan_scale uniform, per-axis overrides optional → plan_scale_x/y independent.
 - Producer: Old drawings and transfers with uniform plan_scale; current backdrop editor writes independent scales. Inputs: [store](#input-store), [wsRead](#input-wsread), [wsWrite](#input-wswrite), [transfer](#input-transfer), [backup](#input-backup), [standalone](#input-standalone), [cache](#input-cache), [converters](#input-converters).
-- Consumers/boundaries: [planRect](../src/space-geometry.ts), [backdropScaleOf](../src/space-geometry.ts), [...backdropScaleOf(plan)](../src/backdrop-frame-gesture.ts), [_scalars_v1](../custom_components/houseplan/core/config_migrations.py). Values: Axes inherit independently only when missing/null. Explicit numbers are not tested by truthiness; invalid scales still follow schema/geometry bounds.
+- Consumers/boundaries: [planRect](../src/space-geometry.ts), [backdropScaleOf](../src/space-geometry.ts), [...backdropScaleOf(plan)](../src/backdrop-frame-gesture.ts), [_scalars_v1](../custom_components/houseplan/core/historical/config_migrations.py). Values: Axes inherit independently only when missing/null. Explicit numbers are not tested by truthiness; invalid scales still follow schema/geometry bounds.
 - First stable: [v1.60.0](https://github.com/Matysh/houseplan-card/releases/tag/v1.60.0) ([29fb9deb](https://github.com/Matysh/houseplan-card/commit/29fb9deb43f59f9c2477ae4b11391dc76b0efb15)). Until: **v1.60.3 (inclusive)**.
 - Removal gate: Prove both axes, backdrop origin/aspect and older-source rendering after normalization; do not touch authored non-uniform axes. Evidence: [test_config_migrations.py](../tests_backend/test_config_migrations.py), [test_ha_config_migrations.py](../tests_backend/test_ha_config_migrations.py).
 
@@ -143,7 +150,7 @@ Evidence links are named existing witnesses, not a claim that every referred tes
 
 - Form: fill_mode:glow → fill_mode:none + glow_enabled.
 - Producer: Old space fill_mode:glow in saved configs/exports; current settings separate fill and Glow. Inputs: [store](#input-store), [wsRead](#input-wsread), [wsWrite](#input-wswrite), [transfer](#input-transfer), [backup](#input-backup), [standalone](#input-standalone), [cache](#input-cache).
-- Consumers/boundaries: [spaceGlowOverrideOf](../src/logic.ts), [_scalars_v1](../custom_components/houseplan/core/config_migrations.py). Values: Explicit glow_enabled:false wins. No flag is not an explicit off; unknown fill token is not Glow.
+- Consumers/boundaries: [spaceGlowOverrideOf](../src/logic.ts), [_scalars_v1](../custom_components/houseplan/core/historical/config_migrations.py). Values: Explicit glow_enabled:false wins. No flag is not an explicit off; unknown fill token is not Glow.
 - First stable: [v1.61.0](https://github.com/Matysh/houseplan-card/releases/tag/v1.61.0) ([fb382bfa](https://github.com/Matysh/houseplan-card/commit/fb382bfa11d4bf7bbd826c01ae7330757e836b90)). Until: **v1.63.0 (inclusive)**.
 - Removal gate: Prove that mixed-backend View, standalone source and transferred snapshots reach the same lossless canonical reader before removing the working fallback. Evidence: [test_config_migrations.py](../tests_backend/test_config_migrations.py), [test_ha_config_migrations.py](../tests_backend/test_ha_config_migrations.py).
 
@@ -151,7 +158,7 @@ Evidence links are named existing witnesses, not a claim that every referred tes
 
 - Form: room fill_mode:glow → inherited fill + room glow boolean.
 - Producer: Old room fill_mode:glow in room settings or transfer; room editor writes a separate override on top of space inheritance. Inputs: [store](#input-store), [wsRead](#input-wsread), [wsWrite](#input-wswrite), [transfer](#input-transfer), [backup](#input-backup), [standalone](#input-standalone), [cache](#input-cache).
-- Consumers/boundaries: [roomGlowOverrideOf](../src/logic.ts), [_scalars_v1](../custom_components/houseplan/core/config_migrations.py). Values: Explicit false stays off; omission inherits where applicable. Do not turn inherited fill into an explicit fill mode.
+- Consumers/boundaries: [roomGlowOverrideOf](../src/logic.ts), [_scalars_v1](../custom_components/houseplan/core/historical/config_migrations.py). Values: Explicit false stays off; omission inherits where applicable. Do not turn inherited fill into an explicit fill mode.
 - First stable: [v1.61.0](https://github.com/Matysh/houseplan-card/releases/tag/v1.61.0) ([fb382bfa](https://github.com/Matysh/houseplan-card/commit/fb382bfa11d4bf7bbd826c01ae7330757e836b90)). Until: **v1.63.0 (inclusive)**.
 - Removal gate: Test room versus space inheritance and false/absent through transfer and old View before simplifying runtime. Evidence: [test_config_migrations.py](../tests_backend/test_config_migrations.py), [test_ha_config_migrations.py](../tests_backend/test_ha_config_migrations.py).
 
@@ -159,7 +166,7 @@ Evidence links are named existing witnesses, not a claim that every referred tes
 
 - Form: width in render units → width_cm physical.
 - Producer: Historical render-unit width in drawings and earlier tools; editor/converters prefer physical width_cm. Inputs: [store](#input-store), [wsRead](#input-wsread), [wsWrite](#input-wswrite), [transfer](#input-transfer), [backup](#input-backup), [standalone](#input-standalone), [cache](#input-cache), [converters](#input-converters).
-- Consumers/boundaries: [decorStrokeCm](../src/editors/decor/geometry.ts), [migrateLosslessly](../src/plan-optimizer.ts), [_legacy_style](../custom_components/houseplan/core/scale_extras.py), [_scalars_v1](../custom_components/houseplan/core/config_migrations.py). Values: Positive authoritative width_cm wins; absent falls back. Zero/invalid dimensions are not equivalent to valid positive width. Leave exact but out-of-range old values intact.
+- Consumers/boundaries: [decorStrokeCm](../src/editors/decor/geometry.ts), [migrateLosslessly](../src/plan-optimizer.ts), [_legacy_style](../custom_components/houseplan/core/historical/scale_extras.py), [_scalars_v1](../custom_components/houseplan/core/historical/config_migrations.py). Values: Positive authoritative width_cm wins; absent falls back. Zero/invalid dimensions are not equivalent to valid positive width. Leave exact but out-of-range old values intact.
 - First stable: [v1.60.0](https://github.com/Matysh/houseplan-card/releases/tag/v1.60.0) ([29fb9deb](https://github.com/Matysh/houseplan-card/commit/29fb9deb43f59f9c2477ae4b11391dc76b0efb15)). Until: **v1.60.3 (inclusive)**.
 - Removal gate: Split the exact representable subset at ingress; removing the old reader needs an explicit lossless policy for out-of-range widths. Evidence: [test_config_migrations.py](../tests_backend/test_config_migrations.py), [test_ha_config_migrations.py](../tests_backend/test_ha_config_migrations.py). Missing proof: Need bounds, explicit-zero and mixed-backend round-trip on the same fixtures, not a new clamp.
 
@@ -167,7 +174,7 @@ Evidence links are named existing witnesses, not a claim that every referred tes
 
 - Form: size:s|m|l or scale multiplier → size_cm physical.
 - Producer: Older render-unit size/scale on labels; current style editors/converters emit physical size_cm. Inputs: [store](#input-store), [wsRead](#input-wsread), [wsWrite](#input-wswrite), [transfer](#input-transfer), [backup](#input-backup), [standalone](#input-standalone), [cache](#input-cache), [converters](#input-converters).
-- Consumers/boundaries: [decorTextScale](../src/logic.ts), [migrateLosslessly](../src/plan-optimizer.ts), [_legacy_style](../custom_components/houseplan/core/scale_extras.py), [_scalars_v1](../custom_components/houseplan/core/config_migrations.py). Values: Explicit valid size_cm wins, then old scale before s/m/l. Zero/unknown token is not a physical size; do not clamp a legally larger old rendering during read.
+- Consumers/boundaries: [decorTextScale](../src/logic.ts), [migrateLosslessly](../src/plan-optimizer.ts), [_legacy_style](../custom_components/houseplan/core/historical/scale_extras.py), [_scalars_v1](../custom_components/houseplan/core/historical/config_migrations.py). Values: Explicit valid size_cm wins, then old scale before s/m/l. Zero/unknown token is not a physical size; do not clamp a legally larger old rendering during read.
 - First stable: [v1.60.0](https://github.com/Matysh/houseplan-card/releases/tag/v1.60.0) ([29fb9deb](https://github.com/Matysh/houseplan-card/commit/29fb9deb43f59f9c2477ae4b11391dc76b0efb15)). Until: **v1.60.3 (inclusive)**.
 - Removal gate: Prove visual equivalence and exact handling of unrepresentable scale before removing the remaining fallback. Evidence: [test_config_migrations.py](../tests_backend/test_config_migrations.py), [test_ha_config_migrations.py](../tests_backend/test_ha_config_migrations.py). Missing proof: Need mixed-backend/archive witnesses for boundary sizes in addition to existing scalar and #1847 evidence.
 
@@ -183,7 +190,7 @@ Evidence links are named existing witnesses, not a claim that every referred tes
 
 - Form: aspect-based paired coordinates → square config/layout coordinates + plan_aspect.
 - Producer: Only older stores/archived drawings or stale writer payloads retain the old aspect metadata; current working view is square-frame. Inputs: [store](#input-store), [wsWrite](#input-wswrite), [transfer](#input-transfer), [backup](#input-backup).
-- Consumers/boundaries: [migrate_config/migrate_layout](../custom_components/houseplan/core/geometry_migration.py), [migrate_pair](../custom_components/houseplan/core/config_migrations.py). Values: Old aspect is not the current image aspect. Do not treat unspecified/invalid/nonpositive source aspect as physical scaling evidence.
+- Consumers/boundaries: [migrate_config/migrate_layout](../custom_components/houseplan/core/historical/geometry_migration.py), [migrate_pair](../custom_components/houseplan/core/historical/config_migrations.py). Values: Old aspect is not the current image aspect. Do not treat unspecified/invalid/nonpositive source aspect as physical scaling evidence.
 - First stable: [v1.49.0](https://github.com/Matysh/houseplan-card/releases/tag/v1.49.0) ([94b29896](https://github.com/Matysh/houseplan-card/commit/94b298962a34baf8da16b15484304092bcfe191c)). Until: **v1.50.1 (inclusive)**.
 - Removal gate: Keep versioned conversion and interrupted-pair recovery through skipped releases; stale-write schema is independent of working rendering. Evidence: [test_config_migrations.py](../tests_backend/test_config_migrations.py), [test_ha_config_migrations.py](../tests_backend/test_ha_config_migrations.py).
 
@@ -191,7 +198,7 @@ Evidence links are named existing witnesses, not a claim that every referred tes
 
 - Form: standalone per-space segments → walls derived from room contours.
 - Producer: Stale clients or backups can still submit obsolete spaces[].segments. Current writes discard only that list on the outbound copy; no current renderer consumes it. Inputs: [store](#input-store), [wsRead](#input-wsread), [wsWrite](#input-wswrite), [transfer](#input-transfer), [backup](#input-backup), [standalone](#input-standalone), [cache](#input-cache).
-- Consumers/boundaries: [canonicalizeConfigWrite](../src/coordinate-canonicalization.ts), [migrateLosslessly](../src/plan-optimizer.ts), [SPACE_SCHEMA](../custom_components/houseplan/core/validation.py), [_scalars_v1](../custom_components/houseplan/core/config_migrations.py). Values: Absent, empty or populated historical segment lists do not stand in for wall_segments, partitions, draft segments, walls or the graph.
+- Consumers/boundaries: [canonicalizeConfigWrite](../src/coordinate-canonicalization.ts), [migrateLosslessly](../src/plan-optimizer.ts), [SPACE_SCHEMA](../custom_components/houseplan/core/validation.py), [_scalars_v1](../custom_components/houseplan/core/historical/config_migrations.py). Values: Absent, empty or populated historical segment lists do not stand in for wall_segments, partitions, draft segments, walls or the graph.
 - First stable: [v1.21.1](https://github.com/Matysh/houseplan-card/releases/tag/v1.21.1) ([65268a79](https://github.com/Matysh/houseplan-card/commit/65268a798524531d7d7ff10d1454fe5f1b27bd4f)). Until: **v1.21.3 (inclusive)**.
 - Removal gate: Keep v1 decoding, the stale-input schema and the explicit Optimize report. #1863 removed only the ordinary editor duplicate; retain the named outbound boundary. Evidence: [test_config_migrations.py](../tests_backend/test_config_migrations.py), [test_ha_config_migrations.py](../tests_backend/test_ha_config_migrations.py).
 
@@ -215,7 +222,7 @@ Evidence links are named existing witnesses, not a claim that every referred tes
 
 - Form: unseeded runtime discovery filter → filter_seeded + explicit hidden marker intents.
 - Producer: Older or still-unseeded installations use show_all; the editor with authoritative device roster seeds explicit markers. Inputs: [store](#input-store), [wsRead](#input-wsread), [wsWrite](#input-wswrite), [transfer](#input-transfer), [backup](#input-backup), [standalone](#input-standalone), [cache](#input-cache).
-- Consumers/boundaries: [seedHiddenBindings/buildDevices](../src/devices.ts), [_scalars_v1](../custom_components/houseplan/core/config_migrations.py). Values: False has meaning, absent uses the applicable defaults, seeded true is the only evidence for removing the obsolete flag. In both cards, a stale flag cannot override seeded filtering.
+- Consumers/boundaries: [seedHiddenBindings/buildDevices](../src/devices.ts), [_scalars_v1](../custom_components/houseplan/core/historical/config_migrations.py). Values: False has meaning, absent uses the applicable defaults, seeded true is the only evidence for removing the obsolete flag. In both cards, a stale flag cannot override seeded filtering.
 - First stable: [v1.51.0](https://github.com/Matysh/houseplan-card/releases/tag/v1.51.0) ([694e1e9a](https://github.com/Matysh/houseplan-card/commit/694e1e9a3b3c1564d0f10eae036fc59dd7d02240)). Until: **v1.51.2 (inclusive)**.
 - Removal gate: Do not seed from a backup without its roster. Prove authoritative seeding, preserved hidden devices, old View and repeat-open no-op. Evidence: [test_config_migrations.py](../tests_backend/test_config_migrations.py), [test_ha_config_migrations.py](../tests_backend/test_ha_config_migrations.py).
 
@@ -239,7 +246,7 @@ Evidence links are named existing witnesses, not a claim that every referred tes
 
 - Form: map_id→matrix without source/space → explicit versioned map_routes.
 - Producer: Existing backups/older HA can have only map_id calibration; authorized route edits with a proven source author map_routes. Inputs: [store](#input-store), [wsRead](#input-wsread), [wsWrite](#input-wswrite), [transfer](#input-transfer), [backup](#input-backup).
-- Consumers/boundaries: [effectiveRoutes](../src/vacuum-routes.ts), [convertLegacyRoutes](../src/vacuum-route-edit.ts), [scale_marker_extras](../custom_components/houseplan/core/scale_extras.py), [effective_routes](../custom_components/houseplan/core/vacuum_routes.py). Values: Source/space may be absent, not equivalent to a guessed floor. Zero-valued transform coefficients can be valid; invalid matrices are not route evidence.
+- Consumers/boundaries: [effectiveRoutes](../src/vacuum-routes.ts), [convertLegacyRoutes](../src/vacuum-route-edit.ts), [scale_marker_extras](../custom_components/houseplan/core/historical/scale_extras.py), [effective_routes](../custom_components/houseplan/core/vacuum_routes.py). Values: Source/space may be absent, not equivalent to a guessed floor. Zero-valued transform coefficients can be valid; invalid matrices are not route evidence.
 - First stable: A total replacement needs exact robot source/space evidence unavailable in a context-free old backup.. Until: **not scheduled (keep)**.
 - Removal gate: Only convert or retire after proving original robot/map/floor identity; use repeat-open plus old backup and provider-trail cases. Evidence: [test_vacuum_routes.py](../tests_backend/test_vacuum_routes.py), [vacuum-routes.test.mjs](../test/vacuum-routes.test.mjs).
 
@@ -295,7 +302,7 @@ Evidence links are named existing witnesses, not a claim that every referred tes
 
 - Form: unused weather entity setting → sun geometry/elevation without weather entity.
 - Producer: Older backup or stale input may carry weather_entity; current writer and lighting calculations no longer use it. Inputs: [store](#input-store), [wsRead](#input-wsread), [wsWrite](#input-wswrite), [transfer](#input-transfer), [backup](#input-backup), [standalone](#input-standalone), [cache](#input-cache).
-- Consumers/boundaries: [_scalars_v1](../custom_components/houseplan/core/config_migrations.py), [_saveSettingsDialog](../src/houseplan-editor-runtime.ts), [CONFIG_SCHEMA](../custom_components/houseplan/core/validation.py). Values: Absent is normal; decoder drops only the bounded retired field. Unknown settings are not reclassified or removed.
+- Consumers/boundaries: [_scalars_v1](../custom_components/houseplan/core/historical/config_migrations.py), [_saveSettingsDialog](../src/houseplan-editor-runtime.ts), [CONFIG_SCHEMA](../custom_components/houseplan/core/validation.py). Values: Absent is normal; decoder drops only the bounded retired field. Unknown settings are not reclassified or removed.
 - First stable: [v1.60.2](https://github.com/Matysh/houseplan-card/releases/tag/v1.60.2) ([2a8302f4](https://github.com/Matysh/houseplan-card/commit/2a8302f4d6af58a6f2182bc569e4003b658a1d4d)). Until: **v1.61.0 (inclusive)**.
 - Removal gate: Working duplicate was already retired in #1015. Keep the historical decoder/strict stale-input behavior as long as old restores are supported. Evidence: [test_config_migrations.py](../tests_backend/test_config_migrations.py), [test_ha_config_migrations.py](../tests_backend/test_ha_config_migrations.py).
 

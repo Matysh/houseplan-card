@@ -48,7 +48,7 @@ from custom_components.houseplan.import_export import (
     revalidate_candidate,
 )
 from custom_components.houseplan.room_appearance import normalize_room_appearance
-from custom_components.houseplan.core.scale_migration import normalize_pair
+from custom_components.houseplan.core.historical.scale_migration import normalize_pair
 from custom_components.houseplan.store import (
     async_save_layout_state,
     get_data,

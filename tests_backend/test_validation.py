@@ -314,7 +314,7 @@ def test_issue_1096_config_schema_is_idempotent_on_its_own_output(name):
     source = _idempotence_corpus()[name]
     stored = v.CONFIG_SCHEMA(json.loads(json.dumps(source)))
     if name == "legacy-selectors":
-        assert v.needs_canonical_config(source) and not v.needs_canonical_config(stored)
+        assert v.has_historical_fields(source) and not v.has_historical_fields(stored)
     again = v.CONFIG_SCHEMA(json.loads(json.dumps(stored)))
     assert again == stored
     # Record by record too: the scoped write judges spaces and markers one at a time.

@@ -9,7 +9,6 @@ from .plan_graph import apply_graph_patch as apply_graph_patch
 from .plan_graph import project_graph_space as project_graph_space
 from .plan_graph import verify_projection as verify_projection
 from .plan_graph_exact import GraphError as GraphError
-from .plan_graph_migration import migrate_graph_space as migrate_graph_space
 
 MAX_GRAPH_CONFIG_BYTES = 16 * 1024 * 1024
 
@@ -63,7 +62,7 @@ def preserve_legacy_structure(checked, source):
 
 
 def normalize_graph_config(config: dict) -> dict:
-    """Detached legacy decode+normalization; never current projection recovery."""
+    """Detached copy: verify a current graph, upgrade an older model; never projection recovery."""
     check_graph_config_size(config)
     out = copy.deepcopy(config)
     model = int(out.get("model_version", 0) or 0)
@@ -75,16 +74,13 @@ def normalize_graph_config(config: dict) -> dict:
                 space.pop("room_drafts")
             verify_projection(space)
         return out
-    from .wall_segment_model import _migrate_room_drafts_to_partitions
-    converted = []
-    for space in out.get("spaces", []):
-        if "plan_graph" in space:
-            raise GraphError("mixed_plan_models")
-        _migrate_room_drafts_to_partitions(space)
-        result = migrate_graph_space(space, {"cell_cm": space.get("cell_cm", out.get("settings", {}).get("cell_cm", 5)), "source_model_version": model})
-        converted.append(result["space"])
-    out["spaces"] = converted
-    out["model_version"] = 11
+    if out.get("spaces", []) == []:
+        # A draft without floors has no graph to rebuild, whatever its model says.
+        out.update(spaces=[], model_version=11)
+        return out
+    from .historical.graph_upgrade import upgrade_graph_config
+
+    upgrade_graph_config(out, model)
     check_graph_config_size(out)
     return out
 

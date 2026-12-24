@@ -50,7 +50,6 @@ from .coordinate_canonicalization import (
 )
 from .deletion_layout import deletion_layout_candidate
 from .furniture_workstation import guard_workstation_write
-from .geometry_migration import migrate_layout
 from .graph_validation_scope import graph_validation_scope
 from .graph_write import (
     partition_opening_migration_baseline,
@@ -66,13 +65,13 @@ from .marker_placement import repair_marker_spaces
 from .model_asset_features import MODEL_ASSETS_API, guard_model_assets_write
 from .opening_features import API_VERSION as OPENING_FEATURES_API
 from .opening_features import WINDOW_SECTIONS_API, guard_opening_features_write
+from .plan_format import guard_coordinate_write
 from .plan_graph_exact import GraphError
 from .plans import content_retirement
 from .projection import project_config, project_layout
 from .radar_validation import RadarValidationError, validate_marker_radars
 from .roof_windows import preserve_missing_roof_windows, validate_roof_window_edits
 from .room_appearance import config_appearance_materialized, normalize_room_appearance
-from .scale_migration import guard_coordinate_write
 from .scene_heights import (
     OPENING_HEIGHT_DEFAULTS_API,
     OPENING_SPAN_HEIGHT_API,
@@ -804,8 +803,12 @@ class PlanCommands:
             positions, rev = data.get("layout") or {}, int(data.get("rev", 0))
             if "expected_rev" in message and message["expected_rev"] != rev:
                 raise CommandError("conflict", f"Layout was changed in another window (rev {rev} != {message['expected_rev']})")
+            # The repair and its backup are fractions of the old square canvas.
+            # On a centimetre floor they would move every device (#1864).
+            old_frame = not any(space.get("id") == space_id and "coordinate_version" in space
+                for space in (pair.config_data.get("config") or {}).get("spaces") or [])
             if message.get("undo"):
-                backup = data.get("repair_backup")
+                backup = data.get("repair_backup") if old_frame else None
                 if not isinstance(backup, dict) or backup.get("space") != space_id:
                     raise CommandError("no_backup", "No repair backup stored for this space")
                 restored = {**positions, **(backup.get("positions") or {})}
@@ -818,8 +821,10 @@ class PlanCommands:
                 return {"ok": True, "rev": next_rev, "restored": len(backup.get("positions") or {})}
             touched = {key: dict(pos) for key, pos in positions.items()
                        if isinstance(pos, dict) and str(pos.get("s")) == space_id}
-            if not touched:
+            if not touched or not old_frame:
                 raise CommandError("nothing_to_repair", f"No stored positions belong to space '{space_id}'")
+            from .historical.geometry_migration import migrate_layout
+
             preview = {key: dict(pos) for key, pos in touched.items()}
             migrate_layout(preview, {space_id: aspect})
             if message.get("dry_run"):

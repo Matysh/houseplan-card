@@ -1,0 +1,1229 @@
+{
+ "card_version": "2.2.0-beta.8",
+ "content_manifest": [
+  {
+   "exists_at_export": true,
+   "field": "plan_url",
+   "kind": "plan",
+   "owner": "space",
+   "owner_id": "ground",
+   "storage": "internal",
+   "url": "/api/houseplan/content/plans/_/ground.png"
+  },
+  {
+   "exists_at_export": true,
+   "field": "pdfs[0].url",
+   "kind": "attachment",
+   "owner": "marker",
+   "owner_id": "lamp",
+   "storage": "internal",
+   "url": "/api/houseplan/content/files/lamp/manual.pdf"
+  }
+ ],
+ "created_at": "2026-12-24T00:00:00Z",
+ "export_version": 2,
+ "format": "houseplan-export",
+ "integration_version": "2.2.0-beta.8",
+ "kind": "full",
+ "model_version": 11,
+ "payload": {
+  "config": {
+   "markers": [
+    {
+     "angle": 30.0,
+     "binding": "device:synthetic-lamp",
+     "description": "Synthetic description",
+     "display": "icon_ripple",
+     "glow_radius_cm": 250.0,
+     "icon": "mdi:lamp",
+     "id": "lamp",
+     "is_light": true,
+     "link": "https://example.invalid/lamp",
+     "name": "Synthetic lamp",
+     "pdfs": [
+      {
+       "name": "Manual",
+       "url": "/api/houseplan/content/files/lamp/manual.pdf"
+      }
+     ],
+     "ripple_color": "#ffaa00",
+     "ripple_size": 3.0,
+     "room_id": "living",
+     "size": 1.5,
+     "space": "ground"
+    },
+    {
+     "binding": "entity:vacuum.synthetic",
+     "id": "robot",
+     "space": "upper",
+     "tap_action": "more-info",
+     "vacuum": {
+      "calibration": {
+       "map": [
+        1.0,
+        0.0,
+        2.0,
+        0.0,
+        1.0,
+        3.0
+       ]
+      },
+      "live": true,
+      "segment_map": {
+       "1": "loft"
+      },
+      "trail_mode": "cleaning"
+     }
+    },
+    {
+     "binding": "virtual",
+     "controls": [
+      "marker:lamp"
+     ],
+     "id": "switch",
+     "name": "Synthetic switch",
+     "space": "ground"
+    },
+    {
+     "binding": "entity:light.synthetic_strip",
+     "id": "strip_light",
+     "space": "ground"
+    }
+   ],
+   "settings": {
+    "bg_color": "#0a0b0c",
+    "bg_mode": "static",
+    "fill_colors": {
+     "temp_hot": {
+      "a": 0.5,
+      "c": "#ff0000"
+     }
+    },
+    "glow_radius_cm": 300.0,
+    "known_devices": [
+     "synthetic-lamp"
+    ],
+    "north_deg": 25
+   },
+   "spaces": [
+    {
+     "cell_cm": 1.0,
+     "coordinate_version": 1,
+     "decor": [
+      {
+       "color": "#112233",
+       "id": "line",
+       "kind": "line",
+       "width_cm": 3.0,
+       "x1": 0.625,
+       "x2": 1.0416666666666667,
+       "y1": 1.4583333333333333,
+       "y2": 1.4583333333333333
+      },
+      {
+       "id": "note",
+       "kind": "text",
+       "size_cm": 36.0,
+       "text": "Synthetic note",
+       "x": 0.8333333333333334,
+       "y": 0.8333333333333334
+      },
+      {
+       "fill": true,
+       "h": 0.16666666666666666,
+       "id": "box",
+       "kind": "rect",
+       "w": 0.3333333333333333,
+       "x": 2.5,
+       "y": 0.625
+      },
+      {
+       "angle": 90.0,
+       "h": 0.375,
+       "id": "sofa",
+       "kind": "furniture",
+       "symbol": "sofa_2",
+       "w": 0.75,
+       "x": 0.625,
+       "y": 0.5
+      }
+     ],
+     "id": "ground",
+     "led_strips": [
+      {
+       "id": "strip",
+       "marker": "strip_light",
+       "points": [
+        [
+         0.625,
+         0.625
+        ],
+        [
+         1.458333333,
+         0.625
+        ]
+       ]
+      }
+     ],
+     "openings": [
+      {
+       "angle": 90.0,
+       "contact": "binary_sensor.synthetic_door",
+       "flip_h": true,
+       "host": {
+        "id": "wall-qzxpii556hgfi5fljzmn",
+        "kind": "wall",
+        "t": 0.5000000000000001,
+        "tq": [
+         "12500000000000001",
+         "24999999999999997"
+        ]
+       },
+       "id": "door",
+       "length": 0.375,
+       "lock": "lock.synthetic_door",
+       "type": "door",
+       "x": 2.0833333333333335,
+       "y": 1.0416666666666667
+      },
+      {
+       "angle": 0.0,
+       "host": {
+        "id": "wall-axepo622u4vuvw5rdqcs",
+        "kind": "wall",
+        "t": 0.49999999999999994,
+        "tq": [
+         "16666666666666667",
+         "33333333333333337"
+        ]
+       },
+       "id": "window",
+       "length": 0.625,
+       "type": "window",
+       "x": 1.25,
+       "y": 0.4166666666666667
+      }
+     ],
+     "partitions": [],
+     "plan_angle": 3.0,
+     "plan_aspect": 1.6,
+     "plan_graph": {
+      "dependencies": [],
+      "edges": [
+       {
+        "cm": 0,
+        "from": "n:%5B%22room%22%2C%22hall%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%2210000000000000000%5C%22%5D%22%5D",
+        "id": "wall-2ioxdwrjf33ccoshywym",
+        "kind": "wall",
+        "to": "n:%5B%22room%22%2C%22hall%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%2C%5C%224583333333333333%5C%22%2C%5C%2210000000000000000%5C%22%5D%22%5D"
+       },
+       {
+        "cm": 0,
+        "from": "n:%5B%22room%22%2C%22hall%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%2210000000000000000%5C%22%5D%22%5D",
+        "id": "wall-acpx7fq5nwjwopg6juzs",
+        "kind": "wall",
+        "to": "n:%5B%22room%22%2C%22hall%22%2C%22%5B%5C%22q%5C%22%2C%5C%224166666666666667%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%2210000000000000000%5C%22%5D%22%5D"
+       },
+       {
+        "cm": 40.0,
+        "from": "n:%5B%22room%22%2C%22living%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+        "id": "wall-axepo622u4vuvw5rdqcs",
+        "kind": "wall",
+        "to": "n:%5B%22room%22%2C%22kitchen%22%2C%22%5B%5C%22q%5C%22%2C%5C%224166666666666667%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D"
+       },
+       {
+        "cm": 0,
+        "from": "n:%5B%22room%22%2C%22living%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+        "id": "wall-d5psk6vgkbzliibk6kvp",
+        "kind": "wall",
+        "to": "n:%5B%22room%22%2C%22hall%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%2210000000000000000%5C%22%5D%22%5D"
+       },
+       {
+        "cm": 0,
+        "from": "n:%5B%22room%22%2C%22kitchen%22%2C%22%5B%5C%22q%5C%22%2C%5C%224166666666666667%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+        "id": "wall-ir5vpsbbjxqr23sc25wf",
+        "kind": "wall",
+        "to": "n:%5B%22room%22%2C%22kitchen%22%2C%22%5B%5C%22q%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%225000000000000000%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D"
+       },
+       {
+        "cm": 0,
+        "from": "n:%5B%22room%22%2C%22hall%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%2C%5C%224583333333333333%5C%22%2C%5C%2210000000000000000%5C%22%5D%22%5D",
+        "id": "wall-lfjd7hkfcgrvxwkkougk",
+        "kind": "wall",
+        "to": "n:%5B%22room%22%2C%22hall%22%2C%22%5B%5C%22q%5C%22%2C%5C%224166666666666667%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%224583333333333333%5C%22%2C%5C%2210000000000000000%5C%22%5D%22%5D"
+       },
+       {
+        "cm": 0,
+        "from": "n:%5B%22room%22%2C%22kitchen%22%2C%22%5B%5C%22q%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%225000000000000000%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+        "id": "wall-mmez74o3ou3cxscq4al7",
+        "kind": "wall",
+        "to": "n:%5B%22room%22%2C%22kitchen%22%2C%22%5B%5C%22q%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%225000000000000000%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%2210000000000000000%5C%22%5D%22%5D"
+       },
+       {
+        "cm": 12.0,
+        "from": "n:%5B%22room%22%2C%22kitchen%22%2C%22%5B%5C%22q%5C%22%2C%5C%224166666666666667%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+        "id": "wall-qzxpii556hgfi5fljzmn",
+        "kind": "wall",
+        "to": "n:%5B%22room%22%2C%22hall%22%2C%22%5B%5C%22q%5C%22%2C%5C%224166666666666667%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%2210000000000000000%5C%22%5D%22%5D"
+       },
+       {
+        "cm": 0,
+        "from": "n:%5B%22room%22%2C%22hall%22%2C%22%5B%5C%22q%5C%22%2C%5C%224166666666666667%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%2210000000000000000%5C%22%5D%22%5D",
+        "id": "wall-vzltrofa6k2em6yet6iw",
+        "kind": "wall",
+        "to": "n:%5B%22room%22%2C%22hall%22%2C%22%5B%5C%22q%5C%22%2C%5C%224166666666666667%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%224583333333333333%5C%22%2C%5C%2210000000000000000%5C%22%5D%22%5D"
+       },
+       {
+        "cm": 0,
+        "from": "n:%5B%22room%22%2C%22hall%22%2C%22%5B%5C%22q%5C%22%2C%5C%224166666666666667%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%2210000000000000000%5C%22%5D%22%5D",
+        "id": "wall-wdxzemknsusrbsr7o6ba",
+        "kind": "wall",
+        "to": "n:%5B%22room%22%2C%22kitchen%22%2C%22%5B%5C%22q%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%225000000000000000%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%2210000000000000000%5C%22%5D%22%5D"
+       }
+      ],
+      "nodes": [
+       {
+        "id": "n:%5B%22room%22%2C%22hall%22%2C%22%5B%5C%22q%5C%22%2C%5C%224166666666666667%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%2210000000000000000%5C%22%5D%22%5D",
+        "p": [
+         "l",
+         "500",
+         "400"
+        ]
+       },
+       {
+        "id": "n:%5B%22room%22%2C%22hall%22%2C%22%5B%5C%22q%5C%22%2C%5C%224166666666666667%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%224583333333333333%5C%22%2C%5C%2210000000000000000%5C%22%5D%22%5D",
+        "p": [
+         "l",
+         "500",
+         "550"
+        ]
+       },
+       {
+        "id": "n:%5B%22room%22%2C%22hall%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%2210000000000000000%5C%22%5D%22%5D",
+        "p": [
+         "l",
+         "100",
+         "400"
+        ]
+       },
+       {
+        "id": "n:%5B%22room%22%2C%22hall%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%2C%5C%224583333333333333%5C%22%2C%5C%2210000000000000000%5C%22%5D%22%5D",
+        "p": [
+         "l",
+         "100",
+         "550"
+        ]
+       },
+       {
+        "id": "n:%5B%22room%22%2C%22kitchen%22%2C%22%5B%5C%22q%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%225000000000000000%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%2210000000000000000%5C%22%5D%22%5D",
+        "p": [
+         "l",
+         "800",
+         "400"
+        ]
+       },
+       {
+        "id": "n:%5B%22room%22%2C%22kitchen%22%2C%22%5B%5C%22q%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%225000000000000000%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+        "p": [
+         "l",
+         "800",
+         "100"
+        ]
+       },
+       {
+        "id": "n:%5B%22room%22%2C%22kitchen%22%2C%22%5B%5C%22q%5C%22%2C%5C%224166666666666667%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+        "p": [
+         "l",
+         "500",
+         "100"
+        ]
+       },
+       {
+        "id": "n:%5B%22room%22%2C%22living%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+        "p": [
+         "l",
+         "100",
+         "100"
+        ]
+       }
+      ],
+      "rooms": [
+       {
+        "edges": [
+         {
+          "id": "wall-acpx7fq5nwjwopg6juzs",
+          "kind": "wall",
+          "reverse": false
+         },
+         {
+          "id": "wall-vzltrofa6k2em6yet6iw",
+          "kind": "wall",
+          "reverse": false
+         },
+         {
+          "id": "wall-lfjd7hkfcgrvxwkkougk",
+          "kind": "wall",
+          "reverse": true
+         },
+         {
+          "id": "wall-2ioxdwrjf33ccoshywym",
+          "kind": "wall",
+          "reverse": true
+         }
+        ],
+        "room": "hall"
+       },
+       {
+        "edges": [
+         {
+          "id": "wall-ir5vpsbbjxqr23sc25wf",
+          "kind": "wall",
+          "reverse": false
+         },
+         {
+          "id": "wall-mmez74o3ou3cxscq4al7",
+          "kind": "wall",
+          "reverse": false
+         },
+         {
+          "id": "wall-wdxzemknsusrbsr7o6ba",
+          "kind": "wall",
+          "reverse": true
+         },
+         {
+          "id": "wall-qzxpii556hgfi5fljzmn",
+          "kind": "wall",
+          "reverse": true
+         }
+        ],
+        "room": "kitchen"
+       },
+       {
+        "edges": [
+         {
+          "id": "wall-axepo622u4vuvw5rdqcs",
+          "kind": "wall",
+          "reverse": false
+         },
+         {
+          "id": "wall-qzxpii556hgfi5fljzmn",
+          "kind": "wall",
+          "reverse": false
+         },
+         {
+          "id": "wall-acpx7fq5nwjwopg6juzs",
+          "kind": "wall",
+          "reverse": true
+         },
+         {
+          "id": "wall-d5psk6vgkbzliibk6kvp",
+          "kind": "wall",
+          "reverse": true
+         }
+        ],
+        "room": "living"
+       }
+      ],
+      "version": 1
+     },
+     "plan_scale_x": 6.25,
+     "plan_scale_y": 6.25,
+     "plan_url": "/api/houseplan/content/plans/_/ground.png",
+     "plan_x": 0.25,
+     "plan_y": 0.625,
+     "rooms": [
+      {
+       "id": "hall",
+       "name": "Synthetic hall",
+       "poly": [
+        [
+         0.4166666666666667,
+         1.6666666666666667
+        ],
+        [
+         2.0833333333333335,
+         1.6666666666666667
+        ],
+        [
+         2.0833333333333335,
+         2.2916666666666665
+        ],
+        [
+         0.4166666666666667,
+         2.2916666666666665
+        ]
+       ],
+       "wall_ids": [
+        "wall-acpx7fq5nwjwopg6juzs",
+        "wall-vzltrofa6k2em6yet6iw",
+        "wall-lfjd7hkfcgrvxwkkougk",
+        "wall-2ioxdwrjf33ccoshywym"
+       ]
+      },
+      {
+       "id": "kitchen",
+       "name": "Synthetic kitchen",
+       "poly": [
+        [
+         2.0833333333333335,
+         0.4166666666666667
+        ],
+        [
+         3.3333333333333335,
+         0.4166666666666667
+        ],
+        [
+         3.3333333333333335,
+         1.6666666666666667
+        ],
+        [
+         2.0833333333333335,
+         1.6666666666666667
+        ]
+       ],
+       "settings": {
+        "fill_mode": "temp"
+       },
+       "wall_ids": [
+        "wall-ir5vpsbbjxqr23sc25wf",
+        "wall-mmez74o3ou3cxscq4al7",
+        "wall-wdxzemknsusrbsr7o6ba",
+        "wall-qzxpii556hgfi5fljzmn"
+       ]
+      },
+      {
+       "area": "synthetic_living",
+       "id": "living",
+       "name": "Synthetic living",
+       "poly": [
+        [
+         0.4166666666666667,
+         0.4166666666666667
+        ],
+        [
+         2.0833333333333335,
+         0.4166666666666667
+        ],
+        [
+         2.0833333333333335,
+         1.6666666666666667
+        ],
+        [
+         0.4166666666666667,
+         1.6666666666666667
+        ]
+       ],
+       "wall_ids": [
+        "wall-axepo622u4vuvw5rdqcs",
+        "wall-qzxpii556hgfi5fljzmn",
+        "wall-acpx7fq5nwjwopg6juzs",
+        "wall-d5psk6vgkbzliibk6kvp"
+       ]
+      }
+     ],
+     "settings": {
+      "bg_mode": "daynight",
+      "fill_mode": "none",
+      "glow_enabled": true,
+      "hide_openings": true,
+      "name_color": {
+       "a": 0.65,
+       "c": "#336699"
+      },
+      "north_deg": 45,
+      "room_color": "#336699",
+      "room_opacity": 0.4,
+      "show_names": true,
+      "wall_fill": {
+       "a": 1,
+       "c": "#ffffff"
+      }
+     },
+     "stairs": [
+      {
+       "angle": 0.0,
+       "direction": "forward",
+       "id": "stairs",
+       "kind": "straight",
+       "length": 0.833333333,
+       "target_space_id": "upper",
+       "width": 0.375,
+       "x": 2.708333333,
+       "y": 1.25
+      }
+     ],
+     "title": "Synthetic ground",
+     "view_box": [
+      0.0,
+      0.0,
+      5.0,
+      5.0
+     ],
+     "wall_segments": [
+      {
+       "a": [
+        0.4166666666666667,
+        1.6666666666666667
+       ],
+       "b": [
+        0.4166666666666667,
+        2.2916666666666665
+       ],
+       "cm": 0.0,
+       "id": "wall-2ioxdwrjf33ccoshywym"
+      },
+      {
+       "a": [
+        0.4166666666666667,
+        1.6666666666666667
+       ],
+       "b": [
+        2.0833333333333335,
+        1.6666666666666667
+       ],
+       "cm": 0.0,
+       "id": "wall-acpx7fq5nwjwopg6juzs"
+      },
+      {
+       "a": [
+        0.4166666666666667,
+        0.4166666666666667
+       ],
+       "b": [
+        2.0833333333333335,
+        0.4166666666666667
+       ],
+       "cm": 40.0,
+       "id": "wall-axepo622u4vuvw5rdqcs"
+      },
+      {
+       "a": [
+        0.4166666666666667,
+        0.4166666666666667
+       ],
+       "b": [
+        0.4166666666666667,
+        1.6666666666666667
+       ],
+       "cm": 0.0,
+       "id": "wall-d5psk6vgkbzliibk6kvp"
+      },
+      {
+       "a": [
+        2.0833333333333335,
+        0.4166666666666667
+       ],
+       "b": [
+        3.3333333333333335,
+        0.4166666666666667
+       ],
+       "cm": 0.0,
+       "id": "wall-ir5vpsbbjxqr23sc25wf"
+      },
+      {
+       "a": [
+        0.4166666666666667,
+        2.2916666666666665
+       ],
+       "b": [
+        2.0833333333333335,
+        2.2916666666666665
+       ],
+       "cm": 0.0,
+       "id": "wall-lfjd7hkfcgrvxwkkougk"
+      },
+      {
+       "a": [
+        3.3333333333333335,
+        0.4166666666666667
+       ],
+       "b": [
+        3.3333333333333335,
+        1.6666666666666667
+       ],
+       "cm": 0.0,
+       "id": "wall-mmez74o3ou3cxscq4al7"
+      },
+      {
+       "a": [
+        2.0833333333333335,
+        0.4166666666666667
+       ],
+       "b": [
+        2.0833333333333335,
+        1.6666666666666667
+       ],
+       "cm": 12.0,
+       "id": "wall-qzxpii556hgfi5fljzmn"
+      },
+      {
+       "a": [
+        2.0833333333333335,
+        1.6666666666666667
+       ],
+       "b": [
+        2.0833333333333335,
+        2.2916666666666665
+       ],
+       "cm": 0.0,
+       "id": "wall-vzltrofa6k2em6yet6iw"
+      },
+      {
+       "a": [
+        2.0833333333333335,
+        1.6666666666666667
+       ],
+       "b": [
+        3.3333333333333335,
+        1.6666666666666667
+       ],
+       "cm": 0.0,
+       "id": "wall-wdxzemknsusrbsr7o6ba"
+      }
+     ],
+     "walls": [
+      {
+       "a": [
+        0.4166666666666667,
+        0.4166666666666667
+       ],
+       "b": [
+        2.0833333333333335,
+        0.4166666666666667
+       ],
+       "cm": 40.0,
+       "key": "1.250000,0.416667@0.0000"
+      },
+      {
+       "a": [
+        2.0833333333333335,
+        0.4166666666666667
+       ],
+       "b": [
+        2.0833333333333335,
+        1.6666666666666667
+       ],
+       "cm": 12.0,
+       "key": "2.083333,1.041667@1.5706"
+      }
+     ]
+    },
+    {
+     "cell_cm": 1.0,
+     "coordinate_version": 1,
+     "decor": [],
+     "id": "upper",
+     "openings": [
+      {
+       "angle": 90.0,
+       "host": {
+        "id": "screen",
+        "kind": "partition",
+        "t": 0.4,
+        "tq": [
+         "2",
+         "5"
+        ]
+       },
+       "id": "arch",
+       "length": 0.333333333,
+       "type": "passage",
+       "x": 1.4583333333333333,
+       "y": 1.25
+      }
+     ],
+     "partitions": [
+      {
+       "a": [
+        1.4583333333333333,
+        0.8333333333333334
+       ],
+       "b": [
+        1.4583333333333333,
+        1.875
+       ],
+       "cm": 10.0,
+       "id": "screen"
+      },
+      {
+       "a": [
+        4.166666666666667,
+        0.8333333333333334
+       ],
+       "b": [
+        5.416666666666667,
+        0.8333333333333334
+       ],
+       "cm": 20.0,
+       "id": "wall-5esfpitc2q2ty734t2ee"
+      },
+      {
+       "a": [
+        5.416666666666667,
+        0.8333333333333334
+       ],
+       "b": [
+        5.416666666666667,
+        2.0833333333333335
+       ],
+       "cm": 20.0,
+       "id": "wall-vypa7bprjvgm2e5jufeo"
+      }
+     ],
+     "plan_graph": {
+      "dependencies": [
+       {
+        "kind": "on-edge",
+        "node": "n:%5B%22partition%22%2C%22screen%22%2C0%5D",
+        "parameters": [
+         [
+          "1",
+          "4"
+         ]
+        ],
+        "refs": [
+         {
+          "from": "n:%5B%22room%22%2C%22loft%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+          "to": "n:%5B%22room%22%2C%22loft%22%2C%22%5B%5C%22q%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D"
+         }
+        ]
+       }
+      ],
+      "edges": [
+       {
+        "cm": 10,
+        "from": "n:%5B%22partition%22%2C%22screen%22%2C0%5D",
+        "id": "screen",
+        "kind": "partition",
+        "to": "n:%5B%22partition%22%2C%22screen%22%2C1%5D"
+       },
+       {
+        "cm": 20.0,
+        "from": "n:%5B%22partition%22%2C%22wall-5esfpitc2q2ty734t2ee%22%2C0%5D",
+        "id": "wall-5esfpitc2q2ty734t2ee",
+        "kind": "partition",
+        "to": "n:%5B%22partition%22%2C%22wall-5esfpitc2q2ty734t2ee%22%2C1%5D"
+       },
+       {
+        "cm": 20.0,
+        "from": "n:%5B%22partition%22%2C%22wall-5esfpitc2q2ty734t2ee%22%2C1%5D",
+        "id": "wall-vypa7bprjvgm2e5jufeo",
+        "kind": "partition",
+        "to": "n:%5B%22partition%22%2C%22wall-vypa7bprjvgm2e5jufeo%22%2C1%5D"
+       },
+       {
+        "cm": 0,
+        "from": "n:%5B%22room%22%2C%22loft%22%2C%22%5B%5C%22q%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+        "id": "wall-awiljimhhjxr5cpmf6ht",
+        "kind": "wall",
+        "to": "n:%5B%22room%22%2C%22loft%22%2C%22%5B%5C%22q%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%2210416666666666667%5C%22%2C%5C%2250000000000000000%5C%22%5D%22%5D"
+       },
+       {
+        "cm": 0,
+        "from": "n:%5B%22room%22%2C%22loft%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%2C%5C%222916666666666667%5C%22%2C%5C%2210000000000000000%5C%22%5D%22%5D",
+        "id": "wall-frrkqmd2h2r2v2mme2dc",
+        "kind": "wall",
+        "to": "n:%5B%22room%22%2C%22loft%22%2C%22%5B%5C%22q%5C%22%2C%5C%2210416666666666667%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%222916666666666667%5C%22%2C%5C%2210000000000000000%5C%22%5D%22%5D"
+       },
+       {
+        "cm": 0,
+        "from": "n:%5B%22room%22%2C%22loft%22%2C%22%5B%5C%22q%5C%22%2C%5C%2210416666666666667%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%2210416666666666667%5C%22%2C%5C%2250000000000000000%5C%22%5D%22%5D",
+        "id": "wall-nr7xba72kyj7yupjx7ds",
+        "kind": "wall",
+        "to": "n:%5B%22room%22%2C%22loft%22%2C%22%5B%5C%22q%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%2210416666666666667%5C%22%2C%5C%2250000000000000000%5C%22%5D%22%5D"
+       },
+       {
+        "cm": 0,
+        "from": "n:%5B%22room%22%2C%22loft%22%2C%22%5B%5C%22q%5C%22%2C%5C%2210416666666666667%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%2210416666666666667%5C%22%2C%5C%2250000000000000000%5C%22%5D%22%5D",
+        "id": "wall-wqgo7qf5wtyb3u5e543v",
+        "kind": "wall",
+        "to": "n:%5B%22room%22%2C%22loft%22%2C%22%5B%5C%22q%5C%22%2C%5C%2210416666666666667%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%222916666666666667%5C%22%2C%5C%2210000000000000000%5C%22%5D%22%5D"
+       },
+       {
+        "cm": 0,
+        "from": "n:%5B%22room%22%2C%22loft%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+        "id": "wall-wrbeb4j3zdgq7gr5igez",
+        "kind": "wall",
+        "to": "n:%5B%22partition%22%2C%22screen%22%2C0%5D"
+       },
+       {
+        "cm": 0,
+        "from": "n:%5B%22partition%22%2C%22screen%22%2C0%5D",
+        "id": "wall-wrbeb4j3zdgq7gr5igez~1",
+        "kind": "wall",
+        "to": "n:%5B%22room%22%2C%22loft%22%2C%22%5B%5C%22q%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D"
+       },
+       {
+        "cm": 0,
+        "from": "n:%5B%22room%22%2C%22loft%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+        "id": "wall-x6u63x6c3ofqg2bmkeau",
+        "kind": "wall",
+        "to": "n:%5B%22room%22%2C%22loft%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%2C%5C%222916666666666667%5C%22%2C%5C%2210000000000000000%5C%22%5D%22%5D"
+       }
+      ],
+      "nodes": [
+       {
+        "id": "n:%5B%22partition%22%2C%22screen%22%2C0%5D",
+        "p": [
+         "l",
+         "350",
+         "200"
+        ]
+       },
+       {
+        "id": "n:%5B%22partition%22%2C%22screen%22%2C1%5D",
+        "p": [
+         "l",
+         "350",
+         "450"
+        ]
+       },
+       {
+        "id": "n:%5B%22partition%22%2C%22wall-5esfpitc2q2ty734t2ee%22%2C0%5D",
+        "p": [
+         "l",
+         "1000",
+         "200"
+        ]
+       },
+       {
+        "id": "n:%5B%22partition%22%2C%22wall-5esfpitc2q2ty734t2ee%22%2C1%5D",
+        "p": [
+         "l",
+         "1300",
+         "200"
+        ]
+       },
+       {
+        "id": "n:%5B%22partition%22%2C%22wall-vypa7bprjvgm2e5jufeo%22%2C1%5D",
+        "p": [
+         "l",
+         "1300",
+         "500"
+        ]
+       },
+       {
+        "id": "n:%5B%22room%22%2C%22loft%22%2C%22%5B%5C%22q%5C%22%2C%5C%2210416666666666667%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%2210416666666666667%5C%22%2C%5C%2250000000000000000%5C%22%5D%22%5D",
+        "p": [
+         "l",
+         "500",
+         "500"
+        ]
+       },
+       {
+        "id": "n:%5B%22room%22%2C%22loft%22%2C%22%5B%5C%22q%5C%22%2C%5C%2210416666666666667%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%222916666666666667%5C%22%2C%5C%2210000000000000000%5C%22%5D%22%5D",
+        "p": [
+         "l",
+         "500",
+         "700"
+        ]
+       },
+       {
+        "id": "n:%5B%22room%22%2C%22loft%22%2C%22%5B%5C%22q%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%2210416666666666667%5C%22%2C%5C%2250000000000000000%5C%22%5D%22%5D",
+        "p": [
+         "l",
+         "800",
+         "500"
+        ]
+       },
+       {
+        "id": "n:%5B%22room%22%2C%22loft%22%2C%22%5B%5C%22q%5C%22%2C%5C%223333333333333333%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+        "p": [
+         "l",
+         "800",
+         "200"
+        ]
+       },
+       {
+        "id": "n:%5B%22room%22%2C%22loft%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%2C%5C%222916666666666667%5C%22%2C%5C%2210000000000000000%5C%22%5D%22%5D",
+        "p": [
+         "l",
+         "200",
+         "700"
+        ]
+       },
+       {
+        "id": "n:%5B%22room%22%2C%22loft%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+        "p": [
+         "l",
+         "200",
+         "200"
+        ]
+       }
+      ],
+      "rooms": [
+       {
+        "edges": [
+         {
+          "id": "wall-wrbeb4j3zdgq7gr5igez",
+          "kind": "wall",
+          "reverse": false
+         },
+         {
+          "id": "wall-wrbeb4j3zdgq7gr5igez~1",
+          "kind": "wall",
+          "reverse": false
+         },
+         {
+          "id": "wall-awiljimhhjxr5cpmf6ht",
+          "kind": "wall",
+          "reverse": false
+         },
+         {
+          "id": "wall-nr7xba72kyj7yupjx7ds",
+          "kind": "wall",
+          "reverse": true
+         },
+         {
+          "id": "wall-wqgo7qf5wtyb3u5e543v",
+          "kind": "wall",
+          "reverse": false
+         },
+         {
+          "id": "wall-frrkqmd2h2r2v2mme2dc",
+          "kind": "wall",
+          "reverse": true
+         },
+         {
+          "id": "wall-x6u63x6c3ofqg2bmkeau",
+          "kind": "wall",
+          "reverse": true
+         }
+        ],
+        "room": "loft"
+       }
+      ],
+      "version": 1
+     },
+     "plan_url": null,
+     "rooms": [
+      {
+       "id": "loft",
+       "name": "Synthetic loft",
+       "poly": [
+        [
+         0.8333333333333334,
+         0.8333333333333334
+        ],
+        [
+         1.4583333333333333,
+         0.8333333333333334
+        ],
+        [
+         3.3333333333333335,
+         0.8333333333333334
+        ],
+        [
+         3.3333333333333335,
+         2.0833333333333335
+        ],
+        [
+         2.0833333333333335,
+         2.0833333333333335
+        ],
+        [
+         2.0833333333333335,
+         2.9166666666666665
+        ],
+        [
+         0.8333333333333334,
+         2.9166666666666665
+        ]
+       ],
+       "wall_ids": [
+        "wall-wrbeb4j3zdgq7gr5igez",
+        "wall-wrbeb4j3zdgq7gr5igez~1",
+        "wall-awiljimhhjxr5cpmf6ht",
+        "wall-nr7xba72kyj7yupjx7ds",
+        "wall-wqgo7qf5wtyb3u5e543v",
+        "wall-frrkqmd2h2r2v2mme2dc",
+        "wall-x6u63x6c3ofqg2bmkeau"
+       ]
+      }
+     ],
+     "settings": {
+      "name_color": {
+       "a": 0.8,
+       "c": "#55606c"
+      },
+      "wall_fill": {
+       "a": 1,
+       "c": "#ffffff"
+      }
+     },
+     "title": "Synthetic upper",
+     "view_box": [
+      0.0,
+      0.0,
+      10.0,
+      10.0
+     ],
+     "wall_columns": [
+      {
+       "angle": 15.0,
+       "center": [
+        2.7083333333333335,
+        1.4583333333333333
+       ],
+       "cm": 30.0,
+       "id": "post",
+       "shape": "square"
+      }
+     ],
+     "wall_segments": [
+      {
+       "a": [
+        3.3333333333333335,
+        0.8333333333333334
+       ],
+       "b": [
+        3.3333333333333335,
+        2.0833333333333335
+       ],
+       "cm": 0.0,
+       "id": "wall-awiljimhhjxr5cpmf6ht"
+      },
+      {
+       "a": [
+        0.8333333333333334,
+        2.9166666666666665
+       ],
+       "b": [
+        2.0833333333333335,
+        2.9166666666666665
+       ],
+       "cm": 0.0,
+       "id": "wall-frrkqmd2h2r2v2mme2dc"
+      },
+      {
+       "a": [
+        2.0833333333333335,
+        2.0833333333333335
+       ],
+       "b": [
+        3.3333333333333335,
+        2.0833333333333335
+       ],
+       "cm": 0.0,
+       "id": "wall-nr7xba72kyj7yupjx7ds"
+      },
+      {
+       "a": [
+        2.0833333333333335,
+        2.0833333333333335
+       ],
+       "b": [
+        2.0833333333333335,
+        2.9166666666666665
+       ],
+       "cm": 0.0,
+       "id": "wall-wqgo7qf5wtyb3u5e543v"
+      },
+      {
+       "a": [
+        0.8333333333333334,
+        0.8333333333333334
+       ],
+       "b": [
+        1.4583333333333333,
+        0.8333333333333334
+       ],
+       "cm": 0.0,
+       "id": "wall-wrbeb4j3zdgq7gr5igez"
+      },
+      {
+       "a": [
+        1.4583333333333333,
+        0.8333333333333334
+       ],
+       "b": [
+        3.3333333333333335,
+        0.8333333333333334
+       ],
+       "cm": 0.0,
+       "id": "wall-wrbeb4j3zdgq7gr5igez~1"
+      },
+      {
+       "a": [
+        0.8333333333333334,
+        0.8333333333333334
+       ],
+       "b": [
+        0.8333333333333334,
+        2.9166666666666665
+       ],
+       "cm": 0.0,
+       "id": "wall-x6u63x6c3ofqg2bmkeau"
+      }
+     ],
+     "walls": []
+    }
+   ]
+  },
+  "layout": {
+   "lamp": {
+    "s": "ground",
+    "x": 1.25,
+    "y": 1.0416666666666667
+   },
+   "rl_kitchen": {
+    "k": 1.2,
+    "s": "ground",
+    "x": 2.7083333333333335,
+    "y": 0.8333333333333334
+   },
+   "robot": {
+    "s": "upper",
+    "x": 1.6666666666666667,
+    "y": 2.5
+   },
+   "switch": {
+    "s": "ground",
+    "x": 0.5,
+    "y": 2.0833333333333335
+   }
+  }
+ },
+ "placement_manifest": [
+  {
+   "binding": "device:synthetic-lamp",
+   "icon": "mdi:lamp",
+   "label": "Synthetic lamp",
+   "layout_id": "lamp",
+   "owner": "marker",
+   "owner_id": "lamp",
+   "space_id": "ground"
+  },
+  {
+   "binding": null,
+   "icon": null,
+   "label": null,
+   "layout_id": "rl_kitchen",
+   "owner": "room_label",
+   "owner_id": "kitchen",
+   "space_id": "ground"
+  },
+  {
+   "binding": "entity:vacuum.synthetic",
+   "icon": null,
+   "label": null,
+   "layout_id": "robot",
+   "owner": "marker",
+   "owner_id": "robot",
+   "space_id": "upper"
+  },
+  {
+   "binding": "virtual",
+   "icon": null,
+   "label": "Synthetic switch",
+   "layout_id": "switch",
+   "owner": "marker",
+   "owner_id": "switch",
+   "space_id": "ground"
+  }
+ ],
+ "source_fingerprint": "sha256:cf3e5ee446f41a1aeecff528c0814d108aa3d1b938cae0b9436f901fb21e9325",
+ "transfer": {
+  "dropped_marker_links": 0
+ }
+}

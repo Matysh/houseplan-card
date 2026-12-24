@@ -13,7 +13,7 @@ from custom_components.houseplan import command_adapter as adapter
 from custom_components.houseplan.const import DOMAIN
 from custom_components.houseplan.core import plan_commands as ws
 from custom_components.houseplan.core import command_state
-from custom_components.houseplan.core.scale_migration import normalize_pair
+from custom_components.houseplan.core.historical.scale_migration import normalize_pair
 from custom_components.houseplan.store import get_data
 
 

@@ -10,7 +10,7 @@ from custom_components.houseplan.core.plan_graph import (
     project_graph_space,
     verify_projection,
 )
-from custom_components.houseplan.core.scale_migration import normalize_pair
+from custom_components.houseplan.core.historical.scale_migration import normalize_pair
 
 VECTORS = json.loads((Path(__file__).parents[1] / "test/fixtures/1849-coordinate-frame.json").read_text())
 

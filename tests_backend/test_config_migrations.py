@@ -6,6 +6,8 @@ from pathlib import Path
 import pytest
 from pure_imports import load_pure
 
+from custom_components.houseplan.core import plan_format
+
 ROOT = Path(__file__).resolve().parents[1]
 m = load_pure("custom_components.houseplan.config_migrations",
               ROOT / "custom_components/houseplan/config_migrations.py")
@@ -23,7 +25,7 @@ def test_1861_common_client_server_scalar_rules_and_exact_noop(fixture):
     if fixture.get("no_change"):
         assert pair.config is source
         assert m.canonical_config(source) is source
-        assert m.needs_canonical_config(source), "retained aliases still demand strict ordinary-write validation"
+        assert plan_format.has_historical_fields(source), "retained aliases still demand strict ordinary-write validation"
     else:
         assert m.canonical_config(source) == fixture["expected"]
         assert pair.steps

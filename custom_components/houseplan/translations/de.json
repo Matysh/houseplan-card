@@ -149,6 +149,18 @@
     "frontend_reload_notice": {
       "title": "House Plan ist bereit",
       "description": "Öffnen Sie House Plan über die Seitenleiste. Laden Sie die Seite nach einem Update vollständig neu, um die aktuelle Benutzeroberfläche zu verwenden (`Ctrl+F5` unter Windows/Linux oder `Cmd+Shift+R` unter macOS). Die Dashboard-Karte bleibt verfügbar; wenn Sie deren Ressource im Speichermodus manuell verwalten, öffnen Sie Einstellungen → Dashboards → Ressourcen. Fehlt der Seitenleisteneintrag, prüfen Sie House Plan in den Systeminformationen."
+    },
+    "plan_upgrade_source_invalid": {
+      "title": "Der gespeicherte Plan konnte nicht aktualisiert werden",
+      "description": "House Plan konnte den gespeicherten Plan nicht sicher in das aktuelle Format umwandeln. Deshalb wird der Plan nicht angezeigt. Die ursprünglichen Daten sind erhalten und können bis zur Lösung nicht bearbeitet werden.\n\nWas zu tun ist: Erstellen Sie eine Sicherung von Home Assistant, stoppen Sie es, stellen Sie in `.storage` funktionierende Kopien von `houseplan.config` und `houseplan.layout` wieder her und starten Sie es neu. Nach einem erfolgreichen Start verschwindet dieser Hinweis."
+    },
+    "plan_upgrade_snapshot_unavailable": {
+      "title": "Die Aktualisierung des Plans konnte nicht sicher gespeichert werden",
+      "description": "House Plan konnte vor der Aktualisierung keine Sicherheitskopie des Plans speichern. Deshalb wird der Plan nicht angezeigt. Die ursprüngliche Kopie ist erhalten.\n\nWas zu tun ist: Prüfen Sie den freien Speicherplatz und den Schreibzugriff auf den Konfigurationsordner von Home Assistant und laden Sie dann die Integration House Plan neu. Nach einem erfolgreichen Start verschwindet dieser Hinweis."
+    },
+    "plan_upgrade_rolled_back": {
+      "title": "Die Aktualisierung des Plans wurde zurückgenommen",
+      "description": "Der aktualisierte Plan konnte nicht gespeichert werden und wird deshalb vorerst nicht angezeigt. Die ursprüngliche Kopie ist erhalten.\n\nWas zu tun ist: Prüfen Sie den freien Speicherplatz und den Schreibzugriff auf den Konfigurationsordner von Home Assistant und laden Sie dann die Integration House Plan neu. Nach einem erfolgreichen Start verschwindet dieser Hinweis."
     }
   },
   "system_health": {

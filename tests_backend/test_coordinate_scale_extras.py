@@ -6,7 +6,7 @@ import pytest
 from custom_components.houseplan.core.coordinate_canonicalization import canonicalize_config_geometry
 from custom_components.houseplan.core.radar_geometry import project_local
 from custom_components.houseplan.core.radar_validation import validate_marker_radars
-from custom_components.houseplan.core.scale_extras import scale_extras, scale_marker_extras
+from custom_components.houseplan.core.historical.scale_extras import scale_extras, scale_marker_extras
 from custom_components.houseplan.core.validation import DECOR_SCHEMA, STAIR_SCHEMA
 from custom_components.houseplan.core.vacuum_routes import effective_routes
 

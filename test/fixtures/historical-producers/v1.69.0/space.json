@@ -1,0 +1,497 @@
+{
+ "card_version": "1.69.0",
+ "content_manifest": [
+  {
+   "exists_at_export": true,
+   "field": "plan_url",
+   "kind": "plan",
+   "owner": "space",
+   "owner_id": "ground",
+   "storage": "internal",
+   "url": "/api/houseplan/content/plans/_/ground.png"
+  },
+  {
+   "exists_at_export": true,
+   "field": "pdfs[0].url",
+   "kind": "attachment",
+   "owner": "marker",
+   "owner_id": "lamp",
+   "storage": "internal",
+   "url": "/api/houseplan/content/files/lamp/manual.pdf"
+  }
+ ],
+ "created_at": "2026-12-24T00:00:00Z",
+ "export_version": 1,
+ "format": "houseplan-export",
+ "integration_version": "1.69.0",
+ "kind": "space",
+ "model_version": 9,
+ "payload": {
+  "config": {
+   "markers": [
+    {
+     "angle": 30.0,
+     "binding": "device:synthetic-lamp",
+     "description": "Synthetic description",
+     "display": "ripple",
+     "glow_radius_cm": 250.0,
+     "icon": "mdi:lamp",
+     "id": "lamp",
+     "is_light": true,
+     "link": "https://example.invalid/lamp",
+     "name": "Synthetic lamp",
+     "pdfs": [
+      {
+       "name": "Manual",
+       "url": "/api/houseplan/content/files/lamp/manual.pdf"
+      }
+     ],
+     "ripple_color": "#ffaa00",
+     "ripple_size": 3.0,
+     "room_id": "living",
+     "size": 1.5,
+     "space": "ground"
+    },
+    {
+     "binding": "virtual",
+     "controls": [
+      "marker:lamp"
+     ],
+     "id": "switch",
+     "name": "Synthetic switch",
+     "space": "ground"
+    }
+   ],
+   "spaces": [
+    {
+     "cell_cm": 5.0,
+     "decor": [
+      {
+       "color": "#112233",
+       "id": "line",
+       "kind": "line",
+       "width": 2.5,
+       "x1": 0.125,
+       "x2": 0.20833333333333334,
+       "y1": 0.2916666666666667,
+       "y2": 0.2916666666666667
+      },
+      {
+       "id": "note",
+       "kind": "text",
+       "size": "l",
+       "text": "Synthetic note",
+       "x": 0.16666666666666666,
+       "y": 0.16666666666666666
+      },
+      {
+       "fill": true,
+       "h": 0.03333333333333333,
+       "id": "box",
+       "kind": "rect",
+       "w": 0.06666666666666667,
+       "x": 0.5,
+       "y": 0.125
+      },
+      {
+       "angle": 90.0,
+       "h": 0.075,
+       "id": "sofa",
+       "kind": "furniture",
+       "symbol": "sofa_2",
+       "w": 0.15,
+       "x": 0.125,
+       "y": 0.1
+      }
+     ],
+     "id": "ground",
+     "openings": [
+      {
+       "angle": 90.0,
+       "contact": "binary_sensor.synthetic_door",
+       "flip_h": true,
+       "host": {
+        "id": "wall-qzxpii556hgfi5fljzmn",
+        "kind": "wall",
+        "t": 0.5
+       },
+       "id": "door",
+       "length": 0.075,
+       "lock": "lock.synthetic_door",
+       "type": "door",
+       "x": 0.4166666666666667,
+       "y": 0.20833333333333334
+      },
+      {
+       "angle": 0.0,
+       "host": {
+        "id": "wall-axepo622u4vuvw5rdqcs",
+        "kind": "wall",
+        "t": 0.5
+       },
+       "id": "window",
+       "length": 0.125,
+       "type": "window",
+       "x": 0.25,
+       "y": 0.08333333333333333
+      }
+     ],
+     "plan_angle": 3.0,
+     "plan_aspect": 1.6,
+     "plan_scale": 1.25,
+     "plan_url": "/api/houseplan/content/plans/_/ground.png",
+     "plan_x": 0.05,
+     "plan_y": -0.025,
+     "rooms": [
+      {
+       "area": "synthetic_living",
+       "id": "living",
+       "name": "Synthetic living",
+       "poly": [
+        [
+         0.08333333333333333,
+         0.08333333333333333
+        ],
+        [
+         0.4166666666666667,
+         0.08333333333333333
+        ],
+        [
+         0.4166666666666667,
+         0.3333333333333333
+        ],
+        [
+         0.3333333333333333,
+         0.3333333333333333
+        ],
+        [
+         0.16666666666666666,
+         0.3333333333333333
+        ],
+        [
+         0.08333333333333333,
+         0.3333333333333333
+        ]
+       ],
+       "wall_ids": [
+        "wall-axepo622u4vuvw5rdqcs",
+        "wall-qzxpii556hgfi5fljzmn",
+        "wall-ehrge5z3l6iefndxolgs",
+        "wall-q5q2xodtjzgcekiiyyav",
+        "wall-iwbuc3tlgg6ln6ykgigq",
+        "wall-d5psk6vgkbzliibk6kvp"
+       ]
+      },
+      {
+       "id": "kitchen",
+       "name": "Synthetic kitchen",
+       "poly": [
+        [
+         0.4166666666666667,
+         0.08333333333333333
+        ],
+        [
+         0.6666666666666666,
+         0.08333333333333333
+        ],
+        [
+         0.6666666666666666,
+         0.3333333333333333
+        ],
+        [
+         0.4166666666666667,
+         0.3333333333333333
+        ]
+       ],
+       "settings": {
+        "fill_mode": "temp"
+       },
+       "wall_ids": [
+        "wall-ir5vpsbbjxqr23sc25wf",
+        "wall-mmez74o3ou3cxscq4al7",
+        "wall-wdxzemknsusrbsr7o6ba",
+        "wall-qzxpii556hgfi5fljzmn"
+       ]
+      },
+      {
+       "id": "hall",
+       "name": "Synthetic hall",
+       "poly": [
+        [
+         0.08333333333333333,
+         0.3333333333333333
+        ],
+        [
+         0.16666666666666666,
+         0.3333333333333333
+        ],
+        [
+         0.3333333333333333,
+         0.3333333333333333
+        ],
+        [
+         0.4166666666666667,
+         0.3333333333333333
+        ],
+        [
+         0.4166666666666667,
+         0.4583333333333333
+        ],
+        [
+         0.08333333333333333,
+         0.4583333333333333
+        ]
+       ],
+       "wall_ids": [
+        "wall-iwbuc3tlgg6ln6ykgigq",
+        "wall-q5q2xodtjzgcekiiyyav",
+        "wall-ehrge5z3l6iefndxolgs",
+        "wall-vzltrofa6k2em6yet6iw",
+        "wall-lfjd7hkfcgrvxwkkougk",
+        "wall-2ioxdwrjf33ccoshywym"
+       ]
+      }
+     ],
+     "settings": {
+      "bg_mode": "daynight",
+      "fill_mode": "glow",
+      "north_deg": 45,
+      "room_color": "#336699",
+      "room_opacity": 0.4,
+      "show_names": true
+     },
+     "title": "Synthetic ground",
+     "view_box": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "wall_segments": [
+      {
+       "a": [
+        0.08333333333333333,
+        0.08333333333333333
+       ],
+       "b": [
+        0.08333333333333333,
+        0.3333333333333333
+       ],
+       "cm": 0.0,
+       "id": "wall-d5psk6vgkbzliibk6kvp"
+      },
+      {
+       "a": [
+        0.08333333333333333,
+        0.08333333333333333
+       ],
+       "b": [
+        0.4166666666666667,
+        0.08333333333333333
+       ],
+       "cm": 40.0,
+       "id": "wall-axepo622u4vuvw5rdqcs"
+      },
+      {
+       "a": [
+        0.08333333333333333,
+        0.3333333333333333
+       ],
+       "b": [
+        0.08333333333333333,
+        0.4583333333333333
+       ],
+       "cm": 0.0,
+       "id": "wall-2ioxdwrjf33ccoshywym"
+      },
+      {
+       "a": [
+        0.08333333333333333,
+        0.3333333333333333
+       ],
+       "b": [
+        0.16666666666666666,
+        0.3333333333333333
+       ],
+       "cm": 0.0,
+       "id": "wall-iwbuc3tlgg6ln6ykgigq"
+      },
+      {
+       "a": [
+        0.08333333333333333,
+        0.4583333333333333
+       ],
+       "b": [
+        0.4166666666666667,
+        0.4583333333333333
+       ],
+       "cm": 0.0,
+       "id": "wall-lfjd7hkfcgrvxwkkougk"
+      },
+      {
+       "a": [
+        0.16666666666666666,
+        0.3333333333333333
+       ],
+       "b": [
+        0.3333333333333333,
+        0.3333333333333333
+       ],
+       "cm": 0.0,
+       "id": "wall-q5q2xodtjzgcekiiyyav"
+      },
+      {
+       "a": [
+        0.3333333333333333,
+        0.3333333333333333
+       ],
+       "b": [
+        0.4166666666666667,
+        0.3333333333333333
+       ],
+       "cm": 0.0,
+       "id": "wall-ehrge5z3l6iefndxolgs"
+      },
+      {
+       "a": [
+        0.4166666666666667,
+        0.08333333333333333
+       ],
+       "b": [
+        0.4166666666666667,
+        0.3333333333333333
+       ],
+       "cm": 12.0,
+       "id": "wall-qzxpii556hgfi5fljzmn"
+      },
+      {
+       "a": [
+        0.4166666666666667,
+        0.08333333333333333
+       ],
+       "b": [
+        0.6666666666666666,
+        0.08333333333333333
+       ],
+       "cm": 0.0,
+       "id": "wall-ir5vpsbbjxqr23sc25wf"
+      },
+      {
+       "a": [
+        0.4166666666666667,
+        0.3333333333333333
+       ],
+       "b": [
+        0.4166666666666667,
+        0.4583333333333333
+       ],
+       "cm": 0.0,
+       "id": "wall-vzltrofa6k2em6yet6iw"
+      },
+      {
+       "a": [
+        0.4166666666666667,
+        0.3333333333333333
+       ],
+       "b": [
+        0.6666666666666666,
+        0.3333333333333333
+       ],
+       "cm": 0.0,
+       "id": "wall-wdxzemknsusrbsr7o6ba"
+      },
+      {
+       "a": [
+        0.6666666666666666,
+        0.08333333333333333
+       ],
+       "b": [
+        0.6666666666666666,
+        0.3333333333333333
+       ],
+       "cm": 0.0,
+       "id": "wall-mmez74o3ou3cxscq4al7"
+      }
+     ],
+     "walls": [
+      {
+       "a": [
+        0.08333333333333333,
+        0.08333333333333333
+       ],
+       "b": [
+        0.4166666666666667,
+        0.08333333333333333
+       ],
+       "cm": 40.0,
+       "key": "0.250000,0.083333@0.0000"
+      },
+      {
+       "a": [
+        0.4166666666666667,
+        0.08333333333333333
+       ],
+       "b": [
+        0.4166666666666667,
+        0.3333333333333333
+       ],
+       "cm": 12.0,
+       "key": "0.416667,0.208333@1.5706"
+      }
+     ]
+    }
+   ]
+  },
+  "layout": {
+   "lamp": {
+    "s": "ground",
+    "x": 0.25,
+    "y": 0.20833333333333334
+   },
+   "rl_kitchen": {
+    "k": 1.2,
+    "s": "ground",
+    "x": 0.5416666666666666,
+    "y": 0.16666666666666666
+   },
+   "switch": {
+    "s": "ground",
+    "x": 0.1,
+    "y": 0.4166666666666667
+   }
+  }
+ },
+ "placement_manifest": [
+  {
+   "binding": "device:synthetic-lamp",
+   "icon": "mdi:lamp",
+   "label": "Synthetic lamp",
+   "layout_id": "lamp",
+   "owner": "marker",
+   "owner_id": "lamp",
+   "space_id": "ground"
+  },
+  {
+   "binding": null,
+   "icon": null,
+   "label": null,
+   "layout_id": "rl_kitchen",
+   "owner": "room_label",
+   "owner_id": "kitchen",
+   "space_id": "ground"
+  },
+  {
+   "binding": "virtual",
+   "icon": null,
+   "label": "Synthetic switch",
+   "layout_id": "switch",
+   "owner": "marker",
+   "owner_id": "switch",
+   "space_id": "ground"
+  }
+ ],
+ "source_fingerprint": "sha256:cf3e5ee446f41a1aeecff528c0814d108aa3d1b938cae0b9436f901fb21e9325",
+ "transfer": {
+  "dropped_marker_links": 0
+ }
+}

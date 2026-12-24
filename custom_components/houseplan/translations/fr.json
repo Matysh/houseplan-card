@@ -149,6 +149,18 @@
     "frontend_reload_notice": {
       "title": "House Plan est prêt",
       "description": "Ouvrez House Plan depuis la barre latérale. Après une mise à jour, rechargez complètement la page pour utiliser l’interface la plus récente (`Ctrl+F5` sous Windows/Linux ou `Cmd+Shift+R` sous macOS). La carte de tableau de bord reste disponible ; si vous gérez manuellement sa ressource en mode stockage, ouvrez Paramètres → Tableaux de bord → Ressources. Si l’entrée de la barre latérale est absente, consultez House Plan dans les informations système."
+    },
+    "plan_upgrade_source_invalid": {
+      "title": "Le plan enregistré n'a pas pu être mis à niveau",
+      "description": "House Plan n'a pas pu convertir le plan enregistré au format actuel en toute sécurité. Le plan n'est donc pas affiché. Les données d'origine sont conservées et ne peuvent pas être modifiées tant que le problème n'est pas résolu.\n\nQue faire : créez une sauvegarde de Home Assistant, arrêtez-le, restaurez dans `.storage` des copies valides de `houseplan.config` et `houseplan.layout`, puis redémarrez-le. Ce message disparaît après un démarrage réussi."
+    },
+    "plan_upgrade_snapshot_unavailable": {
+      "title": "La mise à niveau du plan n'a pas pu être enregistrée en toute sécurité",
+      "description": "House Plan n'a pas pu enregistrer une copie de sécurité du plan avant la mise à niveau. Le plan n'est donc pas affiché. La copie d'origine est conservée.\n\nQue faire : vérifiez l'espace disque libre et l'accès en écriture au dossier de configuration de Home Assistant, puis rechargez l'intégration House Plan. Ce message disparaît après un démarrage réussi."
+    },
+    "plan_upgrade_rolled_back": {
+      "title": "La mise à niveau du plan a été annulée",
+      "description": "Le plan mis à niveau n'a pas pu être enregistré ; il n'est donc pas affiché pour le moment. La copie d'origine est conservée.\n\nQue faire : vérifiez l'espace disque libre et l'accès en écriture au dossier de configuration de Home Assistant, puis rechargez l'intégration House Plan. Ce message disparaît après un démarrage réussi."
     }
   },
   "system_health": {

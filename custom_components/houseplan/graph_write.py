@@ -23,9 +23,6 @@ from .core.graph_write import (
     json as json,
 )
 from .core.graph_write import (
-    migrate_graph_space as migrate_graph_space,
-)
-from .core.graph_write import (
     normalize_graph_config as normalize_graph_config,
 )
 from .core.graph_write import (

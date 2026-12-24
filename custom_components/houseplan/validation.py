@@ -585,9 +585,6 @@ from .core.validation import (
     math as math,
 )
 from .core.validation import (
-    needs_canonical_config as needs_canonical_config,
-)
-from .core.validation import (
     normalize_space_display as normalize_space_display,
 )
 from .core.validation import (

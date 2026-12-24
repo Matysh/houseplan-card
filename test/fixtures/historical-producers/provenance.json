@@ -1,0 +1,170 @@
+{
+ "schema": 1,
+ "synthetic": true,
+ "clock": "2026-12-24T00:00:00+00:00",
+ "generator": "tools/generate_historical_producer_fixtures.py",
+ "files": [
+  {
+   "path": "v1.47.0/store-config.json",
+   "producerTag": "v1.47.0",
+   "producerCommit": "f7fe63776a17601df1ae74723e869c4d33e4fbbd",
+   "sha256": "6e8e644226bebba0d7a30afc4990e11c7fa9f1c5716712088943a23e4b3409cc"
+  },
+  {
+   "path": "v1.47.0/store-layout.json",
+   "producerTag": "v1.47.0",
+   "producerCommit": "f7fe63776a17601df1ae74723e869c4d33e4fbbd",
+   "sha256": "54623c7e6705a3b43b7337a86c44976dece3101555d2f821119d09fa7ae76ac8"
+  },
+  {
+   "path": "v1.60.0/store-config.json",
+   "producerTag": "v1.60.0",
+   "producerCommit": "6db9eb0a6602ba146784682ef62420e94e5102ac",
+   "sha256": "9c22bf0d044b40bf38db8b4a95a8046dba8024fb08bbe535d03f6358c88b6e54"
+  },
+  {
+   "path": "v1.60.0/store-layout.json",
+   "producerTag": "v1.60.0",
+   "producerCommit": "6db9eb0a6602ba146784682ef62420e94e5102ac",
+   "sha256": "e1d30d26f25604220c1b40a6379ff38ca11d4ca9372a2e5750f9388cb71394ce"
+  },
+  {
+   "path": "v1.69.0/full.json",
+   "producerTag": "v1.69.0",
+   "producerCommit": "9c162c092651ecccb963da48953dc6144240ca54",
+   "sha256": "82d8d53d520e91fe903caa3e529500dca1576eaf3b91e0f4024e728fe825d4ad"
+  },
+  {
+   "path": "v1.69.0/space.json",
+   "producerTag": "v1.69.0",
+   "producerCommit": "9c162c092651ecccb963da48953dc6144240ca54",
+   "sha256": "02a22c06bff3d10e43bf20acef8fa115ea22a71facacbb280e535a79c13fee66"
+  },
+  {
+   "path": "v1.69.0/store-config.json",
+   "producerTag": "v1.69.0",
+   "producerCommit": "9c162c092651ecccb963da48953dc6144240ca54",
+   "sha256": "8bf713a6050fc37a38347fd8f751b5d2b259c18e82beb7d4373b2fdc141b481b"
+  },
+  {
+   "path": "v1.69.0/store-layout.json",
+   "producerTag": "v1.69.0",
+   "producerCommit": "9c162c092651ecccb963da48953dc6144240ca54",
+   "sha256": "01a198bc99b0d0d5808c5ff2cb956929d14a03578314e83a6b4dac04bfe50a9b"
+  },
+  {
+   "path": "v1.80.1/full.json",
+   "producerTag": "v1.80.1",
+   "producerCommit": "89b09f41a732ceeddd9327656aa392e5201fbedb",
+   "sha256": "47508c3c6e11a85552732b9066f13ef522a5c480f0c4ffc7d8e7fc9f3043bb5c"
+  },
+  {
+   "path": "v1.80.1/space.json",
+   "producerTag": "v1.80.1",
+   "producerCommit": "89b09f41a732ceeddd9327656aa392e5201fbedb",
+   "sha256": "03f3b530a2c023bdc192dc8c1378262da1671511a25fa6c37a304e2672910ee7"
+  },
+  {
+   "path": "v1.80.1/store-config.json",
+   "producerTag": "v1.80.1",
+   "producerCommit": "89b09f41a732ceeddd9327656aa392e5201fbedb",
+   "sha256": "99658830d4a676e1dd25ecdfc92592b8ae57272adc309fbbe93fde0d73481210"
+  },
+  {
+   "path": "v1.80.1/store-layout.json",
+   "producerTag": "v1.80.1",
+   "producerCommit": "89b09f41a732ceeddd9327656aa392e5201fbedb",
+   "sha256": "01a198bc99b0d0d5808c5ff2cb956929d14a03578314e83a6b4dac04bfe50a9b"
+  },
+  {
+   "path": "v2.0.0/full-backup.zip",
+   "producerTag": "v2.0.0",
+   "producerCommit": "49cef71352d216ef6121e045d877967e414442fb",
+   "sha256": "75363ee3b5c06e6ef9ced5b13ca4b2464674d21244be466e042abadc0c49cc74"
+  },
+  {
+   "path": "v2.0.0/full.json",
+   "producerTag": "v2.0.0",
+   "producerCommit": "49cef71352d216ef6121e045d877967e414442fb",
+   "sha256": "e3354bda705d9095d08d77849203200dca17139dfd293727c3cc6a8d260d24d7"
+  },
+  {
+   "path": "v2.0.0/space.json",
+   "producerTag": "v2.0.0",
+   "producerCommit": "49cef71352d216ef6121e045d877967e414442fb",
+   "sha256": "c6939272042d8788cb9ac0d59a70b10421804f0e4e90cda41654db5da3e38e21"
+  },
+  {
+   "path": "v2.0.0/store-config.json",
+   "producerTag": "v2.0.0",
+   "producerCommit": "49cef71352d216ef6121e045d877967e414442fb",
+   "sha256": "a936bc120522ccc13fc784fc744c0eb131753943c983019dacf0a6fff0274a3f"
+  },
+  {
+   "path": "v2.0.0/store-layout.json",
+   "producerTag": "v2.0.0",
+   "producerCommit": "49cef71352d216ef6121e045d877967e414442fb",
+   "sha256": "01a198bc99b0d0d5808c5ff2cb956929d14a03578314e83a6b4dac04bfe50a9b"
+  },
+  {
+   "path": "v2.1.3/full-backup.zip",
+   "producerTag": "v2.1.3",
+   "producerCommit": "c2c5542ada1de9ed2399acaf60001211bcfd0086",
+   "sha256": "d4359f7e67c731ae18e7414c1d0d11b614bc9ce8adfc6594783007fdce6cc98d"
+  },
+  {
+   "path": "v2.1.3/full.json",
+   "producerTag": "v2.1.3",
+   "producerCommit": "c2c5542ada1de9ed2399acaf60001211bcfd0086",
+   "sha256": "fa3ce57e046ff3f547020a9135872c537a91cf4054ad5f5fd4e7048dea7934f9"
+  },
+  {
+   "path": "v2.1.3/space.json",
+   "producerTag": "v2.1.3",
+   "producerCommit": "c2c5542ada1de9ed2399acaf60001211bcfd0086",
+   "sha256": "cb24555add12b5f713dcd99d0a097322a6565e85b52cf4a90e879a169de6de5e"
+  },
+  {
+   "path": "v2.1.3/store-config.json",
+   "producerTag": "v2.1.3",
+   "producerCommit": "c2c5542ada1de9ed2399acaf60001211bcfd0086",
+   "sha256": "a936bc120522ccc13fc784fc744c0eb131753943c983019dacf0a6fff0274a3f"
+  },
+  {
+   "path": "v2.1.3/store-layout.json",
+   "producerTag": "v2.1.3",
+   "producerCommit": "c2c5542ada1de9ed2399acaf60001211bcfd0086",
+   "sha256": "01a198bc99b0d0d5808c5ff2cb956929d14a03578314e83a6b4dac04bfe50a9b"
+  },
+  {
+   "path": "v2.2.0-beta.8/full-backup.zip",
+   "producerTag": "v2.2.0-beta.8",
+   "producerCommit": "8e7c406fcee40ac4c0c8a76ad07fde3489911003",
+   "sha256": "982d80d6b27a2590a8681e6b22e586ba5efab8a4e7c5439b198911d6c584046d"
+  },
+  {
+   "path": "v2.2.0-beta.8/full.json",
+   "producerTag": "v2.2.0-beta.8",
+   "producerCommit": "8e7c406fcee40ac4c0c8a76ad07fde3489911003",
+   "sha256": "750ddeca1c53a5caa903d6c76a8baf3d72e38f5138d26f4b6a8ba8ccdc0b7f7a"
+  },
+  {
+   "path": "v2.2.0-beta.8/space.json",
+   "producerTag": "v2.2.0-beta.8",
+   "producerCommit": "8e7c406fcee40ac4c0c8a76ad07fde3489911003",
+   "sha256": "9e7d16d8376d893bbc5dc51330c564e9ef8177c2af24d3f2b8caabc7febfe755"
+  },
+  {
+   "path": "v2.2.0-beta.8/store-config.json",
+   "producerTag": "v2.2.0-beta.8",
+   "producerCommit": "8e7c406fcee40ac4c0c8a76ad07fde3489911003",
+   "sha256": "85a2fe7699e0360b5ce2f813da93ec4c4bdae52858e97420b8cdd1521293c4d6"
+  },
+  {
+   "path": "v2.2.0-beta.8/store-layout.json",
+   "producerTag": "v2.2.0-beta.8",
+   "producerCommit": "8e7c406fcee40ac4c0c8a76ad07fde3489911003",
+   "sha256": "68394593b075865a95dc977584a1fefa88735d5504d09f3d6929a83858ee9e19"
+  }
+ ]
+}

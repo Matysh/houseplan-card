@@ -6,7 +6,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.houseplan.const import DOMAIN, FILES_DIR
-from custom_components.houseplan.core.scale_migration import normalize_pair
+from custom_components.houseplan.core.historical.scale_migration import normalize_pair
 from custom_components.houseplan.plan_graph import project_graph_space
 from custom_components.houseplan.store import get_data
 from custom_components.houseplan.wall_segment_model import commit_wall_segment_model

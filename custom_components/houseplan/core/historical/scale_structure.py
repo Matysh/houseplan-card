@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import math
 
-from .constants import CANVAS_LIMIT
-from .plan_graph import project_graph_space, verify_projection
-from .plan_graph_exact import (
+from ..constants import CANVAS_LIMIT
+from ..plan_graph import project_graph_space, verify_projection
+from ..plan_graph_exact import (
     ExactPoint,
     GraphError,
     decode_point,

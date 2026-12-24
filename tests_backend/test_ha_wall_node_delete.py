@@ -11,7 +11,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from test_wall_node_delete import CASES, fixture
 
 from custom_components.houseplan.const import CONF_ADMIN_ONLY, DOMAIN
-from custom_components.houseplan.core.scale_migration import normalize_pair
+from custom_components.houseplan.core.historical.scale_migration import normalize_pair
 from custom_components.houseplan.import_export import (
     create_preview,
     get_candidate,

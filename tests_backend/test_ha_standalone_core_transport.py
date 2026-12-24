@@ -21,6 +21,7 @@ from test_ha_wall_node_merge import intent as merge_intent
 from test_wall_node_move import current_intent
 from test_wall_node_move import fixture as move_fixture
 
+from custom_components.houseplan.core.command_ports import CommandError
 from demo.standalone.core_process import CoreTestTransport
 
 
@@ -152,20 +153,28 @@ async def test_noop_null_labels_repair_and_space_delete_match_real_ha(hass, hass
 
     noop = {"type": "houseplan/config/set", "config": before["config"], "expected_rev": before["rev"], "opening_features_api": 1, "coordinate_api": 1}
     assert await both(noop) == {"ok": True, "rev": before["rev"]}
-    positions = {"rl_room": {"s": "f", "x": .2, "y": .3}}
+    lost = {"old": {"s": "gone", "x": .2, "y": .3}}
+    positions = {"rl_room": {"s": "f", "x": .2, "y": .3}, **lost}
     saved = await both({"type": "houseplan/layout/set", "layout": positions, "expected_rev": layout["rev"]})
-    dry = await both({"type": "houseplan/geometry/repair", "space_id": "f", "aspect": 2, "dry_run": True})
-    assert dry["before"] == positions and dry["moved"] == 1
-    repair = await both({"type": "houseplan/geometry/repair", "space_id": "f", "aspect": 2, "expected_rev": saved["rev"]})
-    restored = await both({"type": "houseplan/geometry/repair", "space_id": "f", "aspect": 2,
-                           "undo": True, "expected_rev": repair["rev"]})
+    repair = {"type": "houseplan/geometry/repair", "aspect": 2}
+    dry = await both({**repair, "space_id": "gone", "dry_run": True})
+    assert dry["before"] == lost and dry["moved"] == 1
+    repaired = await both({**repair, "space_id": "gone", "expected_rev": saved["rev"]})
+    restored = await both({**repair, "space_id": "gone", "undo": True, "expected_rev": repaired["rev"]})
+    # The old square-canvas fractions must not be applied to a centimetre floor.
+    for undo, code in ((False, "nothing_to_repair"), (True, "no_backup")):
+        refused = {**repair, "space_id": "f", "undo": undo}
+        assert (await send(client, refused))["error"]["code"] == code
+        with pytest.raises(CommandError) as error:
+            await core.request(refused)
+        assert error.value.code == code
     old_writer = copy.deepcopy(before["config"])
     old_writer["spaces"][0].pop("led_strips")
     changed = await both({**noop, "config": old_writer, "expected_layout_rev": restored["rev"], "room_label_layout": {"rl_room": None}})
     assert changed["rev"] == before["rev"] and changed["layout_rev"] == restored["rev"] + 1
     reread = (await send(client, {"type": "houseplan/config/get"}))["result"]
     assert reread["config"]["spaces"][0]["led_strips"] == before["config"]["spaces"][0]["led_strips"]
-    assert core.layout == {}
+    assert core.layout == lost  # only the label was removed; the unrepaired owner keeps its record
     deleted = await both({"type": "houseplan/space/delete", "space_id": "upper", "expected_config_rev": changed["rev"],
                           "expected_layout_rev": changed["layout_rev"], "remove_markers": False, "opening_features_api": 1, "coordinate_api": 1})
     assert [space["id"] for space in deleted["config"]["spaces"]] == ["f"]

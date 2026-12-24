@@ -1,45 +1,27 @@
 """Versioned, copy-only decoders for stored plans and portable imports.
 
-Revision, locks and durable recovery belong to store.py. This module never
+Revision, locks and durable recovery belong to store.py; deciding whether a
+document is historical at all belongs to core.plan_format. This module never
 guesses a structural wall migration or rewrites an unrepresentable old value.
 """
 from __future__ import annotations
 
 import math as math
 from copy import deepcopy as deepcopy
-from dataclasses import dataclass as dataclass
 from typing import Any as Any
 
-from .constants import MAX_CONFIG_TEXT as MAX_CONFIG_TEXT
-from .constants import PLAN_MODEL_VERSION as PLAN_MODEL_VERSION
-from .coordinate_units import migration_cell_cm as migration_cell_cm
+from ..constants import MAX_CONFIG_TEXT as MAX_CONFIG_TEXT
+from ..constants import PLAN_MODEL_VERSION as PLAN_MODEL_VERSION
+from ..coordinate_units import migration_cell_cm as migration_cell_cm
+from ..plan_format import (
+    MigratedPair,
+    migration_version,
+)
 from .geometry_migration import migrate_config as migrate_config
 from .geometry_migration import migrate_layout as migrate_layout
 from .geometry_migration import pending_from_config as pending_from_config
 
-CONFIG_MIGRATION_VERSION = 1
-CONFIG_MIGRATION_PASSPORT = "config_migration"
-CONFIG_MIGRATION_BACKUP = "config_migration_backup"
 _GRID_PITCH = 1000.0 / 240.0
-
-
-@dataclass(frozen=True)
-class MigratedPair:
-    config: dict[str, Any]
-    layout: dict[str, Any]
-    steps: tuple[str, ...]
-
-
-def migration_version(passport: Any) -> int:
-    """Absent is the original decoder; an unknown passport is never current."""
-    if passport is None:
-        return 0
-    if not isinstance(passport, dict):
-        raise ValueError("invalid config migration passport")
-    version = passport.get("version")
-    if isinstance(version, bool) or not isinstance(version, int) or not 0 <= version <= CONFIG_MIGRATION_VERSION:
-        raise ValueError("unsupported config migration version")
-    return version
 
 
 def _number(value: Any) -> float | None:
@@ -155,38 +137,6 @@ def canonical_config(config: dict[str, Any]) -> dict[str, Any]:
 def _has_scalar_edits(config: dict[str, Any]) -> bool:
     """Only proven scalar edits justify copying the source pair."""
     return next(_scalar_edits_v1(config), None) is not None
-
-
-def needs_canonical_config(config: dict[str, Any]) -> bool:
-    return _needs_v1(config)
-
-
-def _needs_v1(config: dict[str, Any]) -> bool:
-    """Conservative ordinary-write scope fence, including retained selectors.
-
-    An unconvertible legacy value is not a licence to skip full validation.
-    Read-side copy/no-op uses the narrower applicable edit predicate.
-    """
-    settings = config.get("settings") or {}
-    if ("weather_entity" in settings and (settings["weather_entity"] is None
-        or isinstance(settings["weather_entity"], str) and len(settings["weather_entity"]) <= MAX_CONFIG_TEXT)):
-        return True
-    if settings.get("filter_seeded") is True and "show_all" in settings:
-        return True
-    for marker in config.get("markers") or []:
-        if marker.get("display") == "ripple" or isinstance(marker.get("vacuum"), dict) and "trail" in marker["vacuum"]:
-            return True
-    for space in config.get("spaces") or []:
-        if any(key in space for key in ("aspect", "plan_scale", "segments")):
-            return True
-        if (space.get("settings") or {}).get("fill_mode") == "glow":
-            return True
-        if any((room.get("settings") or {}).get("fill_mode") == "glow" for room in space.get("rooms") or []):
-            return True
-        if any("width" in shape or shape.get("kind") == "text" and ("size" in shape or "scale" in shape)
-               for shape in space.get("decor") or []):
-            return True
-    return False
 
 
 def migrate_pair(

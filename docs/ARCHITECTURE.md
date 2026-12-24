@@ -181,8 +181,9 @@ The core contains these actual module owners:
 
 | Area | Modules under `custom_components/houseplan/core/` |
 | --- | --- |
-| Values and schemas | `constants`, `ports`, `validation`, `coordinate_canonicalization`, `config_migrations`, `room_appearance`, `marker_alerts`, `vacuum_routes`, `radar_geometry`, `radar_validation`, `contact_basis`, `led_strips`, `led_strip_inventory` |
-| Canonical geometry | `plan_graph_exact`, `plan_graph`, `plan_graph_migration`, `plan_graph_spatial`, `geometry_migration`, `wall_segment_model`, `junction_limits`, `partition_promotion`, `graph_digest`, `graph_host_continuity`, `graph_validation_scope`, `graph_write`, `graph_node_write`, `plan_graph_source` |
+| Values and schemas | `constants`, `ports`, `validation`, `coordinate_canonicalization`, `plan_format`, `pair_admission`, `room_appearance`, `marker_alerts`, `vacuum_routes`, `radar_geometry`, `radar_validation`, `contact_basis`, `led_strips`, `led_strip_inventory` |
+| Canonical geometry | `plan_graph_exact`, `plan_graph`, `plan_graph_spatial`, `wall_segment_model`, `junction_limits`, `partition_promotion`, `graph_digest`, `graph_host_continuity`, `graph_validation_scope`, `graph_write`, `graph_node_write`, `plan_graph_source` |
+| Earlier plans and archives only | `historical/`: `config_migrations`, `geometry_migration`, `scale_migration`, `scale_extras`, `scale_structure`, `plan_graph_migration`, `graph_upgrade`; entered lazily, see [Historical plans](CONFIG-COMPATIBILITY.md#historical-plans-1864) |
 | Wall and opening operations | `wall_node_attach`, `wall_node_delete`, `wall_node_merge`, `wall_node_move`, `wall_removal_proof`, `opening_features`, `opening_features_model`, `opening_orientation`, `opening_repair` |
 | Portable documents and files | `import_export`, `portable_recovery`, `backup_archive`, `backup_files`, `structural_upload`, `decor_assets`, `asset_integrity`, `file_usage`, `zigbee_snapshot` |
 

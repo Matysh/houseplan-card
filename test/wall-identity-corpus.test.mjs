@@ -14,6 +14,36 @@ const expected=JSON.parse(readFileSync(new URL('./fixtures/845-wall-corpus-curre
 const compare=(actual,baseline)=>assert.deepEqual(actual,baseline,
   'wall corpus current identities/outcomes differ; full source membership and the original legacy oracle are retained');
 
+// #1864: an old release let a partition stop in the middle of a wall. The exact
+// graph divides that wall at the junction: `id` and `id~1`. The pieces count as
+// the stored atom only if they tile it and every cut is a stored endpoint.
+const near=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<1e-9;
+function dividedAtoms(old,current){
+  const stored=new Map(old.wall_segments.map(wall=>[wall.id,wall])),pieces=new Map();
+  const ends=[...old.wall_segments,...(old.partitions||[])].flatMap(wall=>[wall.a,wall.b]);
+  for(const wall of current.wall_segments){
+    const base=wall.id.replace(/~\d+$/,'');
+    if(wall.id!==base&&!stored.has(wall.id)&&stored.has(base))pieces.set(base,[...(pieces.get(base)||[]),wall]);
+  }
+  const whole=new Map();
+  for(const [base,extra] of pieces){
+    const {a,b}=stored.get(base),parts=[...current.wall_segments.filter(wall=>wall.id===base),...extra];
+    let at=a;const left=new Set(parts);
+    while(left.size){
+      const next=[...left].find(wall=>near(wall.a,at)||near(wall.b,at));
+      assert.ok(next,'the pieces of '+base+' are connected');left.delete(next);
+      const to=near(next.a,at)?next.b:next.a;
+      assert.ok(Math.abs((to[0]-a[0])*(b[1]-a[1])-(to[1]-a[1])*(b[0]-a[0]))<1e-9,'the pieces of '+base+' stay on its line');
+      assert.ok(Math.hypot(b[0]-to[0],b[1]-to[1])<Math.hypot(b[0]-at[0],b[1]-at[1]),'the pieces of '+base+' do not overlap');
+      assert.ok(near(to,b)||ends.some(end=>near(end,to)),base+' is divided only at a stored junction');
+      at=to;
+    }
+    assert.ok(near(at,b),'the pieces of '+base+' cover the stored wall');
+    for(const wall of extra)whole.set(wall.id,base);
+  }
+  return whole;
+}
+
 const promotionFixture=JSON.parse(readFileSync(new URL('./fixtures/room-host-promotion.json',import.meta.url),'utf8'));
 for(const [suffix,input] of [['previous',promotionFixture.previous],['message/config',promotionFixture.message.config]])
 test('#1281 room-host promotion corpus passport preserves the complete stored '+suffix,()=>{
@@ -64,7 +94,8 @@ test('#845 complete persisted fixture/demo corpus retains baseline identities an
           reached.storedAtomSets++;check('stored atom IDs in '+old.id,()=>{
             assert.ok(current,'the stored space survives');
             const ids=rows=>rows.reduce((counts,wall)=>counts.set(wall.id,(counts.get(wall.id)||0)+1),new Map());
-            assert.deepEqual(ids(current.wall_segments),ids(old.wall_segments));
+            const divided=dividedAtoms(old,current);
+            assert.deepEqual(ids(current.wall_segments.filter(wall=>!divided.has(wall.id))),ids(old.wall_segments));
           });
           reached.roomIdSets++;check('complete room ID multiset in '+old.id,()=>{
             const ids=rows=>rows.reduce((counts,room)=>counts.set(room.id,(counts.get(room.id)||0)+1),new Map());
@@ -74,7 +105,8 @@ test('#845 complete persisted fixture/demo corpus retains baseline identities an
           for(const room of old.rooms||[]){
             reached.orderedRoomCycles++;check('ordered cycle of room '+room.id,()=>{
               assert.ok(currentRooms.has(room.id),'the same room ID survives canonical table ordering');
-              assert.deepEqual(currentRooms.get(room.id).wall_ids,room.wall_ids);
+              const divided=dividedAtoms(old,current),cycle=currentRooms.get(room.id).wall_ids.map(id=>divided.get(id)||id);
+              assert.deepEqual(cycle.filter((id,index)=>!divided.size||id!==cycle[index-1]),room.wall_ids);
             });
           }
         }
@@ -127,6 +159,21 @@ test('#845 corpus guard rejects catalogue reorder, renamed id and room/opening r
   assert.notEqual(fullConfigSha256(numberChanged),fullConfigSha256(opaque),'numeric precision is never normalized');
   const unsigned=structuredClone(expected);unsigned.documents.push({label:'new-config'});
   assert.throws(()=>compare(unsigned,expected),'new config cannot silently escape the passport');
+});
+
+test('#1864 a divided wall is the stored atom only while its pieces tile it',()=>{
+  const wall=(id,a,b)=>({id,a,b,cm:0});
+  const old={wall_segments:[wall('w',[0,0],[4,0])],partitions:[wall('p',[1,0],[1,3])]};
+  const current=(...walls)=>({wall_segments:walls});
+  assert.deepEqual([...dividedAtoms(old,current(wall('w',[0,0],[1,0]),wall('w~1',[1,0],[4,0])))],[['w~1','w']]);
+  assert.equal(dividedAtoms(old,current(wall('w',[0,0],[4,0]),wall('other',[1,0],[4,0]))).size,0);
+  for(const [reason,pieces] of [
+    ['a cut without a junction',[wall('w',[0,0],[2,0]),wall('w~1',[2,0],[4,0])]],
+    ['a gap',[wall('w',[0,0],[1,0]),wall('w~1',[2,0],[4,0])]],
+    ['a missing tail',[wall('w',[0,0],[.5,0]),wall('w~1',[.5,0],[1,0])]],
+    ['a coincident copy',[wall('w',[0,0],[4,0]),wall('w~1',[0,0],[4,0])]],
+    ['a moved end',[wall('w',[0,0],[1,0]),wall('w~1',[1,0],[4,1])]],
+  ])assert.throws(()=>dividedAtoms(old,current(...pieces)),undefined,reason);
 });
 
 test('#845 missing corpus root fails instead of reporting empty success',async()=>{

@@ -45,6 +45,7 @@ from .contact_basis import validate_contact_bases
 from .core.command_ports import PairCommitFailure
 from .core.command_state import layout_metadata as _layout_metadata
 from .core.marker_height import validate_marker_height_changes
+from .core.plan_format import guard_coordinate_write
 from .core.plans import (
     TMP_PREFIX,
     QuotaError,
@@ -52,7 +53,6 @@ from .core.plans import (
     check_quota,
     publish_attachment,
 )
-from .core.scale_migration import guard_coordinate_write
 from .core.space_delete import (
     _delete_plan_markers as _delete_plan_markers,
 )

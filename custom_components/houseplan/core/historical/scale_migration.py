@@ -6,23 +6,14 @@ from math import isfinite
 
 import voluptuous as vol
 
+from ..contact_basis import valid_contact_basis
+from ..coordinate_units import COORDINATE_VERSION, migration_cell_cm
+from ..graph_validation_scope import graph_validation_scope
+from ..graph_write import normalize_graph_config
+from ..pair_admission import prove_pair
 from .config_migrations import migrate_pair
-from .contact_basis import valid_contact_basis
-from .coordinate_units import COORDINATE_VERSION, migration_cell_cm
-from .graph_validation_scope import graph_validation_scope
-from .graph_write import (
-    check_graph_config_size,
-    normalize_graph_config,
-    verify_projection,
-)
-from .radar_validation import validate_marker_radars
 from .scale_extras import scale_extras, scale_marker_extras
 from .scale_structure import scale_structure
-from .validation import (
-    CONFIG_SCHEMA,
-    LAYOUT_SCHEMA,
-    validate_marker_vacuum_routes,
-)
 
 
 def _factor(space: dict) -> float:
@@ -105,15 +96,7 @@ def _convert(config: dict, layout: dict) -> tuple[dict, dict]:
         # Keep a read-compatible shadow for old display-only clients.
         space.update(coordinate_version=COORDINATE_VERSION, cell_cm=1)
     _positions(candidate, positions, scales)
-    # Validate a detached copy: schema defaults and removal of unknown fields
-    # are not a licence to rewrite unrelated user settings on startup.
-    checked = CONFIG_SCHEMA(deepcopy(candidate))
-    validate_marker_radars(checked, decoded.config, allow_inactive_spatial_refs=True)
-    validate_marker_vacuum_routes(checked, decoded.config, allow_inactive_missing_space=True)
-    LAYOUT_SCHEMA(deepcopy(positions))
-    for space in checked["spaces"]:
-        verify_projection(space)
-    check_graph_config_size(candidate)
+    prove_pair(candidate, positions, decoded.config)
     return candidate, positions
 
 
@@ -124,28 +107,3 @@ def normalize_pair(config: dict, layout: dict) -> tuple[dict, dict]:
             return _convert(config, layout)
     except (vol.Invalid, KeyError, TypeError, ArithmeticError, AttributeError, IndexError) as err:
         raise ValueError(f"invalid coordinate migration: {err}") from err
-
-
-def guard_coordinate_write(candidate: dict, previous: dict | None, capability: object) -> None:
-    """Fence stale writers even after they have reloaded the current revision."""
-    existing = (previous or {}).get("spaces") or []
-    proposed = candidate.get("spaces", [])
-    if not isinstance(proposed, list) or not all(isinstance(space, dict) for space in proposed):
-        raise vol.Invalid("spaces must be a list of space records")
-    # Creating the first space is already a coordinate-frame write. A
-    # settings-only update with no plan does not create any geometry.
-    if not ((not existing and proposed)
-            or any("coordinate_version" in space for space in existing)):
-        return
-    if type(capability) is not int or capability != COORDINATE_VERSION:
-        raise vol.Invalid("coordinate_api required; reload House Plan")
-    old = {s["id"]: s for s in existing}
-    for space in proposed:
-        original = old.get(space.get("id"))
-        if original is None or "coordinate_version" in original:
-            try:
-                if "coordinate_version" in space and migration_cell_cm(space) == 1:
-                    continue
-            except ValueError as err:
-                raise vol.Invalid("cannot revert centimetre coordinates") from err
-            raise vol.Invalid("cannot revert centimetre coordinates")
