@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1986,
+  "baseStable": "v2.2.0",
+  "category": "infra",
+  "rationale": "Moves the v2.2.0 editor context commands (#1893) and coordinate write lock (#1858) out of the two largest source files; behavior, markup and the plan format stay as in v2.2.0."
+}

@@ -82,7 +82,7 @@ export const COMPATIBILITY_RESULTS = Object.freeze({
 
 export const NEW_MECHANISMS = Object.freeze([
   { id: 'coordinate-write-evidence', by: '#1858', what: 'The card edits only after the server confirms the current coordinate format; a reconnect pauses editing until this is confirmed again.',
-    anchors: [ref('src/houseplan-card.ts', '_coordinateWritesAllowed'), ref('src/ha-plan-host.ts', 'coordinatesWritable')],
+    anchors: [ref('src/coordinate-write-lock.ts', 'writesAllowed'), ref('src/ha-plan-host.ts', 'coordinatesWritable')],
     tests: ['demo/smoke_legacy_coordinates_readonly.mjs', 'test/coordinate-write-barrier-guard.test.mjs'], review: 'Keep: it protects a plan from an outdated client or server.' },
   { id: 'view-scalar-projection', by: '#1861, #1865', what: 'View converts old settings of an older server in memory. It is the browser copy of the server decoder.',
     anchors: [ref('src/view-config-compatibility.ts', 'projectViewConfigScalars'), ref('src/retired-forms.ts', 'RETIRED_RANGES')],

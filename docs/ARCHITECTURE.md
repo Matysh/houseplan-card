@@ -1260,6 +1260,7 @@ houseplan-card/
 │  ├─ houseplan-panel.ts                 # /houseplan sidebar host around one full card (#486)
 │  ├─ space-card.ts · space-render.ts    # read-only houseplan-space-card and its static renderer
 │  ├─ houseplan-editor-runtime.ts        # lazy Plan/Devices/Background composition root
+│  ├─ editor-interaction.ts · editor-targets.ts · editor-context-commands.ts  # editor-only: click ownership, targets, context commands
 │  ├─ physical-body-gesture.ts           # editor-only body/column gesture owner (13-purpose port)
 │  ├─ backdrop-frame-gesture.ts          # editor-only backdrop gesture/frame owner (14-purpose port)
 │  ├─ houseplan-onboarding-runtime.ts    # lazy first-space/import dialogs, independent of the editor
@@ -1269,6 +1270,7 @@ houseplan-card/
 │  ├─ ha-binding-status.ts · device-presentation*.ts  # binding authority; marker face decisions
 │  ├─ space-geometry.ts · wall-*.ts · physical-geometry.ts · logic.ts · types.ts  # pure, no Lit/DOM
 │  ├─ config-store.ts · config-adoption.ts · command-stack.ts  # config cache, #500 boundary, Undo
+│  ├─ coordinate-write-lock.ts           # read-only until HA confirms the coordinate format (#1858)
 │  ├─ sun.ts · day-cycle-render.ts       # window rays, four-phase background (SUN.md)
 │  ├─ vacuum*.ts · radar-*.ts · zigbee-topology*.ts · summary-panel*.ts  # live subsystems
 │  ├─ hp-dialog.ts · hp-confirm.ts · danger-confirm.ts · hp-help.ts · floating-surface*.ts

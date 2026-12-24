@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "8aee69b90b50a3f52b5105a1c6a32c4c71e191b9d273965bb954fdc74c162d55",
+  "matchesSha256": "2f1002e226c38644b5b9feabde4262bc67565dd5d00af50d554ddbc7236e3216",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -3239,6 +3239,46 @@
       "reason": "Persisted representation: catalogue-less rooms, old drafts, midpoint-only thickness/host evidence. Ambiguous wall ownership and malformed-but-readable old drafts cannot be guessed on load. Keep exact current proof/read paths; canonical walls[] is also a current projection ABI."
     },
     {
+      "id": "b9fcda8a7fa869390fabab42",
+      "path": "src/coordinate-write-lock.ts",
+      "line": 67,
+      "text": "get incompatible(): boolean {",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1858 gates plan authoring against the raw HA coordinate contract while preserving View."
+    },
+    {
+      "id": "fe1b306978a48dda706c4c54",
+      "path": "src/coordinate-write-lock.ts",
+      "line": 69,
+      "text": "return !this.host._injectedPlanHost && (status === 'update-integration' || status === 'incompatible-plan');",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1858 gates plan authoring against the raw HA coordinate contract while preserving View."
+    },
+    {
+      "id": "4331c381002ecf3e152b3c84",
+      "path": "src/coordinate-write-lock.ts",
+      "line": 100,
+      "text": "else if (!paired && host.coordinateWriteStatus !== 'compatible' && host.environment.connected) {",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1858 gates plan authoring against the raw HA coordinate contract while preserving View."
+    },
+    {
+      "id": "c158c695f24886cbc776be0f",
+      "path": "src/coordinate-write-lock.ts",
+      "line": 226,
+      "text": "if (!this.incompatible || h._kiosk || !h._hasPlanWritePermission || !h.planHost.environment.permissions.admin) return nothing;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1858 gates plan authoring against the raw HA coordinate contract while preserving View."
+    },
+    {
       "id": "82128e414e846b0e523a9858",
       "path": "src/decor-history-restore.ts",
       "line": 18,
@@ -4899,30 +4939,10 @@
       "reason": "Persisted representation: catalogue-less rooms, old drafts, midpoint-only thickness/host evidence. Ambiguous wall ownership and malformed-but-readable old drafts cannot be guessed on load. Keep exact current proof/read paths; canonical walls[] is also a current projection ABI."
     },
     {
-      "id": "407006557dd4fd32c802330d",
-      "path": "src/houseplan-card.ts",
-      "line": 6990,
-      "text": "else if (!paired && host.coordinateWriteStatus !== 'compatible' && host.environment.connected) {",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "#1858 gates plan authoring against the raw HA coordinate contract while preserving View."
-    },
-    {
-      "id": "e7267ee4ed723340299f945f",
-      "path": "src/houseplan-card.ts",
-      "line": 6996,
-      "text": "private get _incompatibleCoordinates(): boolean {",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "#1858 gates plan authoring against the raw HA coordinate contract while preserving View."
-    },
-    {
-      "id": "f08df698644530168d874526",
+      "id": "f19f4ac31ec36d58ec6fad99",
       "path": "src/houseplan-card.ts",
       "line": 6998,
-      "text": "return !this._injectedPlanHost && (status === 'update-integration' || status === 'incompatible-plan');",
+      "text": "private get _incompatibleCoordinates(): boolean { return this._coordinateLock.incompatible; }",
       "occurrence": 1,
       "kind": "branch",
       "owner": "centimetre-coordinates",
@@ -5127,16 +5147,6 @@
       "kind": "branch",
       "owner": "marker-cover-action",
       "reason": "Persisted representation: tap_action:cover. Rewriting cover to generic toggle can change chosen entity/service. It is still accepted guarded action data, not an expired enum alias."
-    },
-    {
-      "id": "4a2c2f1d4fe0a46710d200d6",
-      "path": "src/houseplan-card.ts",
-      "line": 15177,
-      "text": "if (!this._incompatibleCoordinates || this._kiosk || !this._hasPlanWritePermission || !this.planHost.environment.permissions.admin) return nothing;",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "#1858 gates plan authoring against the raw HA coordinate contract while preserving View."
     },
     {
       "id": "e4af6da576a50dfad01f0926",

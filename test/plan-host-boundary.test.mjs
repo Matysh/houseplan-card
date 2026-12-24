@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { inspectPlanHostBoundary } from './helpers/plan-host-boundary.mjs';
 
-const modules = ['config-write-context', 'config-reload-authority', 'large-write-transport', 'signing',
+const modules = ['config-write-context', 'config-reload-authority', 'coordinate-write-lock', 'large-write-transport', 'signing',
   'plan-hass-projection', 'plan-optimize-write', 'plan-optimize-undo', 'optimize-reload', 'optimize-plans-dialog', 'optimize-status',
   'backdrop-pick', 'backup-archive-client', 'decor-assets', 'decor-image-editor', 'space-copy-runtime',
   'wall-node-write', 'wall-node-card-adapter', 'device-contact-write', 'config-adoption', 'houseplan-render-lifecycle',

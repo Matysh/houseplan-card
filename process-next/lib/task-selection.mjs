@@ -120,6 +120,9 @@ const ADDRESS = [
     [/^src\/i18n\/(?:settings\/)?[a-z]{2}(?:-[A-Z]{2})?\.json$/, ['test/i18n.test.mjs']],
     [/^src\/i18n\/tools\/[a-z]{2}\.json$/, ['test/i18n-lazy-namespaces.test.mjs']],
     [/^src\/card-runtime\.ts$/, ['demo/smoke_roof_windows.mjs']],
+    // #1986: the editor targets/commands and the coordinate write lock left the two large files.
+    [/^src\/editor-(?:targets|context-commands)\.ts$/, ['demo/smoke_editor_context_targets_1893.mjs']],
+    [/^src\/coordinate-write-lock\.ts$/, ['demo/smoke_legacy_coordinates_readonly.mjs','test/plan-host.test.mjs']],
     [/^src\/plan-3d-runtime\.ts$/, ['demo/smoke_plan_3d_gpu.mjs']],
     [/^src\/plan-3d-(?:dom-changes|captions|contact-shadow)\.ts$/,
         ['demo/smoke_plan_3d_addressed_updates.mjs'], ['test/plan-3d-contact-shadow.test.mjs']],

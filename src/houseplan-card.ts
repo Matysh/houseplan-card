@@ -222,6 +222,7 @@ import {
   type ConfigReloadHostPort,
 } from './config-reload-authority';
 import { CardReadLifecycle } from './card-read-lifecycle';
+import { CoordinateWriteLock, type CoordinateWriteLockHost } from './coordinate-write-lock';
 import { LayoutWriteReload } from './layout-write-reload';
 import type { StandaloneLayoutWrite, StandaloneLayoutWritePorts } from './standalone-layout-write';
 import type { OptimisticAttempt } from './serialized-write-queue';
@@ -695,6 +696,8 @@ interface FloorSwitchPresentation {
 const HANDLE_PAINT_ORDER = ['edges', 'corners'] as const;
 
 export class HouseplanCard extends LitElement {
+  // First, so no later field initializer can reach a permission getter without it.
+  private readonly _coordinateLock = new CoordinateWriteLock(this as unknown as CoordinateWriteLockHost);
   private _roofWindows = new RoofWindowRuntime(this as unknown as RoofWindowHost);
   constructor() {
     super();
@@ -1189,12 +1192,7 @@ export class HouseplanCard extends LitElement {
     this._pendingPlanEnvironment = environment;
     const revoked = this._configWriteContext.observe(host);
     const authorityChanged = !!this._driverAuthority && this._driverAuthority !== host.authorityKey;
-    if (!this._injectedPlanHost && before) {
-      if (authorityChanged && (before.connected || this._pausedCoordinateSaves)) {
-        this._coordinateRecheck = undefined;
-        this._dropCoordinateEditor();
-      } else if (this._revalidatingCoordinates && !this._pausedCoordinateSaves) this._pauseCoordinateEditor();
-    }
+    if (before) this._coordinateLock.observeEnvironment(before.connected, authorityChanged);
     const readChanged = !!before && before.permissions.read !== environment.permissions.read;
     if (authorityChanged || readChanged) {
       this._catalogAboutOpen = false;
@@ -1271,12 +1269,12 @@ export class HouseplanCard extends LitElement {
       this._read.invalidate(); this._loading = false;
       if (pendingRead) this._read.defer();
       this._retireLiveSyncSubscriptions();
-      this._coordinateRecheck = undefined;
+      this._coordinateLock.cancelRecheck();
       this._onConnLost();
     }
     else if (before && environment.connected && (!before.connected
         || before.connectionRevision !== environment.connectionRevision)) {
-      this._coordinateRecheck = undefined;
+      this._coordinateLock.cancelRecheck();
       if (this._revalidatingCoordinates) {
         clearTimeout(this._loadRetryTimer);
         this._loadRetryTimer = undefined;
@@ -1693,7 +1691,7 @@ export class HouseplanCard extends LitElement {
    * open the editors (`=== true`, not `!== false`).
    */
   private get _coordinateWritesAllowed(): boolean {
-    return !!this._injectedPlanHost || this._haPlanHost?.coordinatesWritable === true;
+    return this._coordinateLock.writesAllowed;
   }
 
   private get _hasPlanWritePermission(): boolean {
@@ -4281,7 +4279,7 @@ export class HouseplanCard extends LitElement {
       if (this.panelHost && this._mode === 'view' && this._desiredProjection === 'iso') this._warmSnapshot();
       return;
     }
-    if (this._revalidatingCoordinates) void this._recheckCoordinatePair();
+    if (this._revalidatingCoordinates) void this._coordinateLock.recheck();
     this._resumePlanModelViews();
     this._vacJumpOnce = true;
     if (this._hiddenRenderDeferred) {
@@ -5124,7 +5122,7 @@ export class HouseplanCard extends LitElement {
   private _onKey(e: KeyboardEvent): void {
     if (e.key === 'Escape') this._editorRuntime?.interaction.dismissChoices();
     if (this._mode !== 'view' && this._revalidatingCoordinates) {
-      if (e.key === 'Escape') this._leaveCoordinatePause();
+      if (e.key === 'Escape') this._coordinateLock.leave();
       return;
     }
     if (e.key === 'Escape' && this._vacFit) {
@@ -6995,139 +6993,13 @@ export class HouseplanCard extends LitElement {
   }
   private _adoptCoordinateEvidence(response: AuthoritativeConfigResponse,
     layout: import('./config-adoption').LayoutResponse | null | undefined): void {
-    const host = this._haPlanHost;
-    if (this._injectedPlanHost || !host) return;
-    const paired = Number.isSafeInteger(response.rev) && Number.isSafeInteger(layout?.rev);
-    if (host.acceptCoordinateEvidence(response, paired) && !host.coordinatesWritable)
-      this._dropCoordinateEditor();
-    else if (!paired && host.coordinateWriteStatus !== 'compatible' && host.environment.connected) {
-      this._read.defer();
-      queueMicrotask(() => { if (this._read.pending) void this._loadFromServer(); });
-    }
+    this._coordinateLock.adoptEvidence(response, layout);
   }
-
-  private get _incompatibleCoordinates(): boolean {
-    const status = this._haPlanHost?.coordinateWriteStatus;
-    return !this._injectedPlanHost && (status === 'update-integration' || status === 'incompatible-plan');
-  }
-
-  private get _revalidatingCoordinates(): boolean {
-    return !this._injectedPlanHost && this._haPlanHost?.coordinateWriteStatus === 'revalidating';
-  }
-
-  private _pausedCoordinateSaves?: {
-    config: boolean; layout: boolean; attempts: number; ready: Promise<void>; release(): void;
-  };
-
+  private get _incompatibleCoordinates(): boolean { return this._coordinateLock.incompatible; }
+  private get _revalidatingCoordinates(): boolean { return this._coordinateLock.revalidating; }
+  private get _recheckingCoordinates(): boolean { return this._coordinateLock.rechecking; }
+  private get _pausedCoordinateSaves() { return this._coordinateLock.pausedSaves; }
   public _coordinateWriteBarrier(): Promise<void> | undefined { return this._pausedCoordinateSaves?.ready; }
-  private _coordinateRecheck?: object;
-
-  private _pauseCoordinateEditor(): void {
-    let release!: () => void;
-    const ready = new Promise<void>(resolve => { release = resolve; });
-    this._pausedCoordinateSaves = { config: this._saveConfigDebounced.pending(), layout: this._persistLayout.pending(),
-      attempts: 0, ready, release };
-    this._saveConfigDebounced.cancel();
-    this._persistLayout.cancel();
-    this._floorPendingMode = null;
-    ++this._editorModeRequest;
-  }
-
-  /** Revalidate a same-owner socket with raw reads, independently of the
-   * paused queue. Identical accepted bodies need no render-time adoption. */
-  private async _recheckCoordinatePair(): Promise<void> {
-    const host = this._haPlanHost, paused = this._pausedCoordinateSaves;
-    if (!paused || this._coordinateRecheck || this._loadRetryTimer !== undefined || !host?.environment.connected
-      || !this._revalidatingCoordinates || this.ownerDocument.visibilityState === 'hidden') return;
-    const owner = host.authorityKey, connection = host.environment.connectionRevision;
-    const ticket = this._coordinateRecheck = {};
-    paused.attempts++;
-    const current = () => this.isConnected && this.planHost === host && this._coordinateRecheck === ticket
-      && host.authorityKey === owner && host.environment.connected && host.environment.connectionRevision === connection;
-    let freshPair: [AuthoritativeConfigResponse, import('./config-adoption').LayoutResponse] | undefined;
-    try {
-      const pair = await Promise.all([readAuthoritativeCardConfig(host),
-        host.request<import('./config-adoption').LayoutResponse>({ type: 'houseplan/layout/get' })]);
-      const [config, layout] = pair;
-      if (!current()) return;
-      const saved = this._adoption.snapshot(null);
-      const samePair = !!saved && saved.rev === config.rev && saved.layout_rev === layout.rev
-        && saved.config_fingerprint === contentFingerprint(config.config)
-        && saved.layout_fingerprint === contentFingerprint(layout.layout ?? {});
-      if (samePair) {
-        this._adoptConfigCapabilities(config);
-        if (typeof config.can_write === 'boolean') this._serverCanWrite = config.can_write;
-        host.acceptCoordinateEvidence(config, true);
-      }
-      const savedWrites = this._pausedCoordinateSaves;
-      const queued = !!(savedWrites?.config || savedWrites?.layout || this._cfgWriting || this._sentPos.size);
-      if (!samePair || !host.coordinatesWritable) {
-        this._dropCoordinateEditor();
-        host.invalidateCoordinateEvidence();
-        freshPair = pair;
-      } else if (!this._hasPlanWritePermission && (this._mode !== 'view' || queued)) {
-        this._dropCoordinateEditor();
-        freshPair = pair;
-      } else {
-        this._pausedCoordinateSaves = undefined;
-        savedWrites?.release();
-        if (savedWrites?.config) this._saveConfigDebounced();
-        if (savedWrites?.layout) this._persistLayout();
-        if (!queued) freshPair = pair;
-      }
-      this.requestUpdate();
-    } catch {
-      if (current()) {
-        if (paused.attempts < 4) this._scheduleLoadRetry(true, 1000 * 2 ** (paused.attempts - 1));
-        else this._leaveCoordinatePause();
-      }
-      return;
-    } finally {
-      if (this._coordinateRecheck === ticket) this._coordinateRecheck = undefined;
-    }
-    if (this.isConnected && this.planHost === host && host.environment.connected) this._onConnReady(freshPair);
-  }
-
-  private _leaveCoordinatePause = (): void => {
-    if (!this._revalidatingCoordinates) return;
-    this._dropCoordinateEditor();
-    this._haPlanHost?.invalidateCoordinateEvidence();
-    const saved = this._adoption.snapshot(null);
-    if (saved) {
-      // If the server stays unavailable, View still needs the last confirmed
-      // plan and positions, independent of the discarded optimistic bodies.
-      this._adoption.refreshConfigFingerprint();
-      this._adoption.refreshLayoutFingerprint();
-      this._adoption.adoptResponses({ config: structuredClone(saved.config), rev: saved.rev },
-        { layout: structuredClone(saved.layout), rev: saved.layout_rev }, () => {}, () => {});
-    }
-    this._coordinateRecheck = undefined;
-    this._scheduleLoadRetry(true);
-  };
-
-  private _dropCoordinateEditor(): void {
-    const paused = this._pausedCoordinateSaves;
-    const usingEditor = this._mode !== 'view' || this._modeTransitionBusy;
-    const writing = !!(paused?.config || paused?.layout || this._saveConfigDebounced.pending()
-      || this._persistLayout.pending() || this._cfgWriting || this._dirtyPos.size || this._sentPos.size);
-    this._pausedCoordinateSaves = undefined;
-    paused?.release();
-    this._floorPendingMode = null;
-    this._cancelPendingWarmMode();
-    this._saveConfigDebounced.cancel();
-    this._persistLayout.cancel();
-    if (usingEditor || writing || this._markerDialog || this._settingsDialog || this._spaceDialog
-        || this._importDialog || this._backupImportDialog) {
-      this._cancelDeviceDrag();
-      this._clearGeometryGesture();
-      this._geometryHistory.clear();
-      this._devicePositionHistory.clear();
-      this._retireRouteDialogs();
-      this._setMode('view', false);
-    }
-    if (writing) this._showToast(this._t('version_mismatch.coordinate_draft_discarded'), 'version_mismatch.coordinate_draft_discarded');
-    this.requestUpdate();
-  }
 
   /** Live presence exists only in ordinary View and only when both display
    * switches and the freshly advertised backend protocol allow it. */
@@ -7193,9 +7065,9 @@ export class HouseplanCard extends LitElement {
   }
 
   private async _loadFromServer(reconnectPair?: [AuthoritativeConfigResponse, import('./config-adoption').LayoutResponse]): Promise<void> {
-    if (!this.isConnected || this._coordinateRecheck) return;
+    if (!this.isConnected || this._recheckingCoordinates) return;
     if (!this.planHost.environment.connected) { this._read.defer(); return; }
-    if (this._revalidatingCoordinates) { void this._recheckCoordinatePair(); return; }
+    if (this._revalidatingCoordinates) { void this._coordinateLock.recheck(); return; }
     const loadClaim = this._read.begin(configReloadContext(this));
     if (!loadClaim) return;
     const portHost = this.planHost;
@@ -7705,7 +7577,7 @@ export class HouseplanCard extends LitElement {
     if (!this.isConnected) {
       this._connectionWasLost = true; this._read.defer(); return;
     }
-    if (this._revalidatingCoordinates) { void this._recheckCoordinatePair(); return; }
+    if (this._revalidatingCoordinates) { void this._coordinateLock.recheck(); return; }
     if (this.ownerDocument.visibilityState !== 'hidden') this._resumePlanModelViews();
     if (this._desiredProjection === 'iso') this._continuity.note('3d-ha-reconnect');
     if (this._externalConfigStreamRecovery.blocked) {
@@ -8020,7 +7892,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private _persistLayout = this._debounceToast((showToast) => {
-    if (this._pausedCoordinateSaves) { this._pausedCoordinateSaves.layout = true; return; }
+    if (this._coordinateLock.holdSave('layout')) return;
     if (this._standaloneLayoutWrite) {
       for (const id of this._dirtyPos) {
         this._dirtyPos.delete(id);
@@ -11550,11 +11422,7 @@ export class HouseplanCard extends LitElement {
   private _leaveCardRoute(): void {
     if (this._routeDepartureHandled) return;
     this._routeDepartureHandled = true;
-    if (this._revalidatingCoordinates) {
-      this._coordinateRecheck = undefined;
-      this._dropCoordinateEditor();
-      this._haPlanHost?.invalidateCoordinateEvidence();
-    }
+    this._coordinateLock.leaveRoute();
     this._viewRuntimes.disconnect();
     this._pageVisibility({kind:'hidden',token:0,at:Date.now(),hiddenFor:0,long:false});
     this._cancelPendingWarmMode();
@@ -11863,8 +11731,7 @@ export class HouseplanCard extends LitElement {
    * render that needed it, and the plan renders stale geometry).
    */
   private _saveConfig(): void {
-    if (this._pausedCoordinateSaves) {
-      this._pausedCoordinateSaves.config = true;
+    if (this._coordinateLock.holdSave('config')) {
       this._cfgEpoch++;
       return;
     }
@@ -11984,7 +11851,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private _saveConfigDebounced = this._debounceToast((showToast) => {
-    if (this._pausedCoordinateSaves) { this._pausedCoordinateSaves.config = true; return; }
+    if (this._coordinateLock.holdSave('config')) return;
     if (!this._serverCfg || !this._coordinateWritesAllowed) return;
     this._writeConfig(null, showToast).catch((e: any) => {
       const physicalRollback = e?.physicalGeometryRolledBack === true;
@@ -15183,16 +15050,6 @@ export class HouseplanCard extends LitElement {
     </div>`);
   }
 
-  private _renderCoordinateUpdateNotice(): TemplateResult | typeof nothing {
-    const status = this._haPlanHost?.coordinateWriteStatus;
-    if (!this._incompatibleCoordinates || this._kiosk || !this._hasPlanWritePermission || !this.planHost.environment.permissions.admin) return nothing;
-    const key = status === 'update-integration' ? 'version_mismatch.coordinate_update' : 'version_mismatch.coordinate_data';
-    return html`<aside class="hpf-notice" data-hp="coordinate-update-notice" role="status">
-      <ha-icon class="hpf-notice-icon" icon="mdi:update" aria-hidden="true"></ha-icon>
-      ${this._t(key)}
-    </aside>`;
-  }
-
   private _renderPendingFloor(): TemplateResult {
     const failed = !!this._floorPreparation?.failed;
     this._floorPassive = !failed;
@@ -15342,7 +15199,7 @@ export class HouseplanCard extends LitElement {
         ${this.panelHost ? this._renderEmptyPanelHeader() : html`<div class="head hpf-chrome-group">
           <div class="title hpf-heading hpf-heading-inline"><ha-icon icon="mdi:home-city"></ha-icon>${this._config.title || this._t('card.title')}</div>
         </div>`}
-        ${this._renderCoordinateUpdateNotice()}
+        ${this._coordinateLock.renderUpdateNotice()}
         <div class="empty hpf-empty-state" data-hp="empty">
           <ha-icon icon="mdi:floor-plan" class="big"></ha-icon>
           <p>${this._t('empty.no_spaces')}</p>
@@ -16311,11 +16168,7 @@ export class HouseplanCard extends LitElement {
     const recoveryReason = (this._continuity.overlayVisible || this._continuity.state === 'recovery-error')
       ? this._continuity.recoveryReason : null;
     return html`
-      ${this._mode !== 'view' && this._revalidatingCoordinates ? html`
-        <aside class="hpf-notice">
-          <span role="status">${this._t('continuity.restore_plan')}</span>
-          <button type="button" class="btn" @click=${this._leaveCoordinatePause}>${this._t('title.close_editor')}</button>
-        </aside>` : nothing}
+      ${this._mode !== 'view' && this._revalidatingCoordinates ? this._coordinateLock.renderPauseNotice() : nothing}
       <ha-card
         ?data-hp-properties-wide=${this._editorRuntime?.properties.wide}
         ?inert=${this._mode !== 'view' && this._revalidatingCoordinates}
@@ -16339,7 +16192,7 @@ export class HouseplanCard extends LitElement {
         @contextmenu=${this._editorContextInput}
         @click=${this._touchGestureGuard}>
         ${this._renderPlanHeader()}
-        ${this._renderCoordinateUpdateNotice()}
+        ${this._coordinateLock.renderUpdateNotice()}
         ${pending || failed ? nothing : modelWarning}
         ${stage}
 

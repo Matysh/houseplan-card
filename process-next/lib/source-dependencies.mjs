@@ -74,7 +74,7 @@ const DECLARED_SOURCE_SCOPES = new Map([
   // The converter tsc entry and backend literals are real build inputs, not card dist.
   ['scripts/sh3d-convert/build-runtime.mjs', ['scripts/sh3d-convert/geometry-entry.ts', 'scripts/sh3d-convert/tsconfig.json', 'custom_components/houseplan/core/validation.py', 'custom_components/houseplan/core/led_strips.py']],
   ['demo/smoke_header_observer_retirement.mjs', ['src/houseplan-card.ts']],
-  ['demo/smoke_legacy_coordinates_readonly.mjs', ['src/ha-plan-host.ts', 'src/config-adoption.ts', 'src/houseplan-card.ts', 'src/physical-coordinates.ts',
+  ['demo/smoke_legacy_coordinates_readonly.mjs', ['src/ha-plan-host.ts', 'src/coordinate-write-lock.ts', 'src/config-adoption.ts', 'src/houseplan-card.ts', 'src/physical-coordinates.ts',
     'src/view-source-coordinates.ts', 'src/view-config-compatibility.ts', 'src/retired-forms.ts']],
   ['test/retired-forms.test.mjs', ['custom_components/houseplan/core/historical/config_migrations.py']],
   ['test/view-config-compatibility.test.mjs', ['test/fixtures/config-lifecycle/ingress-v1.json']],
