@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53257,
+  "revision": 53258,
   "nextTicket": 1254,
   "nextFence": 1254,
   "tasks": {
@@ -3632,7 +3632,8 @@
           "entry": 1,
           "detail": "Поведение: test/optimize-plans-dialog.test.mjs: failed",
           "eventId": "finish:33bdf9aa-47bd-4e3e-b3f9-40a8d1311a50:finish:3:return:return:1975"
-        }
+        },
+        "delivered": true
       }
     }
   },
