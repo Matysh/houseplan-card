@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53486,
+  "revision": 53487,
   "nextTicket": 1270,
   "nextFence": 1270,
   "tasks": {
@@ -2152,7 +2152,12 @@
         "test/plan-corpus-view.test.mjs",
         "tests_backend/plan_corpus.py",
         "tests_backend/test_ha_plan_corpus.py"
-      ]
+      ],
+      "s6FinalAttempt": {
+        "patchId": "cd6d66bacfe7af31a20f886ff6adf22630392dac",
+        "materialSha": "babed77d13a6facb0f24ea1d9c5d54332a7d6bb0",
+        "eventId": "finish:46bdfa63-7278-4ee2-89ef-c471a7a7fac3:expanded-final"
+      }
     },
     "1981": {
       "issue": 1981,
@@ -3427,6 +3432,10 @@
   "events": {
     "finish:46bdfa63-7278-4ee2-89ef-c471a7a7fac3:finish:2:synchronized": {
       "digest": "969eb3d46446b1df3d740c1a720a534a5469b004fbcd9785bf0bf79e4d4f73fe",
+      "issue": 1979
+    },
+    "finish:46bdfa63-7278-4ee2-89ef-c471a7a7fac3:expanded-final": {
+      "digest": "22864b0da81c8f9548753fc7e81e928b7ab22b65d911549386f5915c754a1261",
       "issue": 1979
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
