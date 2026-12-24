@@ -1,6 +1,7 @@
 {
   "gs.show_room_tooltip": "Afficher les informations de la pièce au survol",
   "support.about_group": "À propos de la carte",
+  "support.star": "House Plan vous plaît ? Ajoutez une étoile sur GitHub : d’autres découvriront le projet.",
   "support.guide_group": "Documentation d’aide",
   "support.guide": "Guide utilisateur",
   "support.form_group": "Envoyer un rapport ou une suggestion",

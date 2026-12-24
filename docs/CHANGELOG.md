@@ -6,6 +6,7 @@
 - Stop a slow device from falling back to 2D while its first 3D frame is still being prepared, and show that frame sooner. [#1973](https://github.com/Matysh/houseplan-card/issues/1973)
 - Saved plans and imports now require the graph format introduced in v1.84.0. Convert pre-graph plans in v2.2.0 before updating or restoring them. [#1975](https://github.com/Matysh/houseplan-card/issues/1975)
 - Undo of Optimize, of an import and of a full ZIP restore returns the plan with its settings already in the current form. [#1971](https://github.com/Matysh/houseplan-card/issues/1971)
+- About House Plan asks for a GitHub star in one line, stable release pages link to the Telegram chat, and the Marketplace name mentions 3D. [#1982](https://github.com/Matysh/houseplan-card/issues/1982)
 - In PDF, background lines and labels without a size of their own are now as large as on the screen. [#1970](https://github.com/Matysh/houseplan-card/issues/1970)
 - After a full test run, outdated checks and fixtures go into one task per run; each product defect keeps a task of its own. [#1985](https://github.com/Matysh/houseplan-card/issues/1985)
 - The core guide for other hosts lists every name a host may import and explains how to convert a stored project to centimetres outside Home Assistant. [#1987](https://github.com/Matysh/houseplan-card/issues/1987)

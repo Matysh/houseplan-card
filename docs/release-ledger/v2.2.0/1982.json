@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1982,
+  "baseStable": "v2.2.0",
+  "category": "infra",
+  "rationale": "Adds one link line to About, one constant line to stable release pages and a new Marketplace name; no behaviour of v2.2.0 changes."
+}

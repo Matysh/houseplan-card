@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { preparePublicationArtifacts } from '../lib/release-preparation.mjs';
-import { appendSiteReleaseNotes, SITE_RELEASE_NOTES, siteReleasePaths, siteReleasePublication } from '../lib/site-release.mjs';
+import { appendSiteReleaseNotes, COMMUNITY_LINE, SITE_RELEASE_NOTES, siteReleasePaths, siteReleasePublication } from '../lib/site-release.mjs';
 import { digest, outputIdentity } from '../lib/storage.mjs';
 import { verifySiteArtifactVersions } from '../lib/site-artifact-versions.mjs';
 
@@ -65,6 +65,9 @@ test('ordinary stable publishes its exact checked pair and metadata without chan
   const published = appendSiteReleaseNotes(body,f.manifest);
   assert.ok(published.startsWith(body + '\n\n' + SITE_RELEASE_NOTES));
   assert.match(published, /house ZIP: 4/);
+  // #1982: added by the build after the author's text, once per release and in both languages.
+  assert.equal(published.split(COMMUNITY_LINE).length, 2); assert.ok(!body.includes('t.me/ha_houseplan'));
+  assert.match(COMMUNITY_LINE, /RU\.[\s\S]*t\.me\/ha_houseplan[\s\S]*EN\.[\s\S]*please star/);
   assert.match(published, new RegExp('/blob/'+sha+'/docs/CORE-HOST.md#compatibility-and-versioning'));
   const publish = () => preparePublicationArtifacts(f);
   const original = readFileSync(join(f.root,f.packageResult.zip));

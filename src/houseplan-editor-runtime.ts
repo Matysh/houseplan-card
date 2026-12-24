@@ -9905,6 +9905,8 @@ public _renderSupportDialog(): TemplateResult {
               <a class="aboutlink" href="https://t.me/ha_houseplan" target="_blank" rel="noopener noreferrer">
                 <ha-icon icon="mdi:send"></ha-icon>${this.host._t('gs.about_telegram')}</a>
             </div>
+            <a class="aboutlink" href="https://github.com/Matysh/houseplan-card" target="_blank" rel="noopener noreferrer">
+              <ha-icon icon="mdi:star-outline"></ha-icon>${st('support.star')}</a>
           </section>
           <section class="supportsection" aria-labelledby="support-docs-heading">
             <h3 class="hpf-heading" id="support-docs-heading">${st('support.guide_group')}</h3>

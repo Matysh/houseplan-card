@@ -56,12 +56,16 @@ export function siteReleasePublication(root, candidate, packageResult) {
     { path: resolve(root, packageResult.zip), sha256: packageResult.artifactDigest });
 }
 
+/** One constant line under the author's notes; the notes themselves never repeat it (#1982). */
+export const COMMUNITY_LINE = '**RU.** Вопросы и идеи — в [Telegram-чате](https://t.me/ha_houseplan). Если House Plan вам полезен, поставьте звезду [репозиторию](https://github.com/Matysh/houseplan-card).\n\n'
+  + '**EN.** Questions and ideas — in the [Telegram chat](https://t.me/ha_houseplan). If House Plan is useful to you, please star the [repository](https://github.com/Matysh/houseplan-card).';
+
 /** The public metadata block is mechanical and separate from authored announcements. */
 export function appendSiteReleaseNotes(body, manifest) {
   if (body.includes(SITE_RELEASE_NOTES)) throw Error('Site distribution notes already present');
   const c = manifest.compatibility;
   const names = manifest.assets.filter(row => row.name !== 'houseplan.zip').map(row => row.name);
-  return body + '\n\n' + SITE_RELEASE_NOTES + '\n\n' + '## Поставка для сайта / Website distribution\n\n'
+  return body + '\n\n' + SITE_RELEASE_NOTES + '\n\n' + COMMUNITY_LINE + '\n\n' + '## Поставка для сайта / Website distribution\n\n'
     + 'Коммит / Commit: `' + manifest.sourceSha + '`\n\n'
     + names.map(name => '- ' + name).join('\n') + '\n- houseplan-site-' + manifest.version + '.json (SHA-256)\n\n'
     + '**RU.** Модель плана: ' + c.modelVersion + '; JSON пространства: ' + c.spaceExportVersion
