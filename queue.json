@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53200,
-  "nextTicket": 1251,
+  "revision": 53201,
+  "nextTicket": 1252,
   "nextFence": 1251,
   "tasks": {
     "1210": {
@@ -2334,14 +2334,14 @@
       "track": "show",
       "layer": "product",
       "branch": "issue/1973-first-frame",
-      "materialSha": "63e61314471e1b70020cf3866feda49a5a151f40",
+      "materialSha": "cfd6d3f62c129f9cf292598ca9717f266b307c01",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1250,
-      "queued": false,
+      "ticket": 1251,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1798091988859,
-      "reviewEntry": 1,
+      "readyAt": 1798093270263,
+      "reviewEntry": 2,
       "patchId": "bb638cc37a790ea08c5ad7333cbb68b880239827",
       "changedFiles": [
         "demo/smoke_plan_3d_startup_failures.mjs",
@@ -2353,7 +2353,6 @@
         "src/plan-3d-viewport.ts",
         "test/plan-3d-recovery.test.mjs"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -3409,7 +3408,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1973
+  ],
   "active": null,
   "events": {
     "github:51519528139:1:spec:1975:spec-request": {
@@ -3588,6 +3589,19 @@
           "entry": 1,
           "eventId": "finish:b858e13f-5a4a-44f7-929b-73f1d6d642de:finish:3:return:return:1973"
         }
+      }
+    },
+    "finish:439c1c00-f232-4bd4-8ec3-ef9ee0aa89d5": {
+      "digest": "7942e77f5aab75d70bc9cb1ba9086b2b18d9142142573c7c249f39af06b06ca4",
+      "issue": 1973,
+      "message": {
+        "kind": "queued",
+        "issue": 1973,
+        "at": 1798093270263,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "cfd6d3f62c129f9cf292598ca9717f266b307c01"
       }
     }
   },
