@@ -145,7 +145,7 @@ def passport(name: str, group: str, document: dict, body: bytes, config: dict, l
         "date": None if kept else document["created_at"][:10],
         "model_version": document["model_version"], "sha256": hashlib.sha256(body).hexdigest(),
         "markers": len(config["markers"]), "positions": len(layout),
-        "spaces": [{"id": space["id"], "cell_cm": space.get("cell_cm"),
+        "floors": [{"id": space["id"], "cell_cm": space.get("cell_cm"),
                     "coordinate_version": space.get("coordinate_version"), "plan_graph": "plan_graph" in space,
                     "rooms": count(space, "rooms"), "walls": count(space, "wall_segments"),
                     "openings": count(space, "openings")} for space in config["spaces"]],
@@ -172,7 +172,7 @@ def main(source: str, name: str, group: str, release: str = "") -> None:
     target.write_bytes(body)
     passports = sorted([*passports, record], key=lambda item: (GROUPS.index(item["group"]), item["date"] or "~", item["name"]))
     index.write_text(json.dumps(passports, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"{name}: {len(body)} bytes, {record['markers']} markers, {len(record['spaces'])} spaces")
+    print(f"{name}: {len(body)} bytes, {record['markers']} markers, {len(record['floors'])} spaces")
 
 
 if __name__ == "__main__":

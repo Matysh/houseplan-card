@@ -315,6 +315,22 @@
       "configs": 0
     },
     {
+      "file": "test/fixtures/historical-producers/v1.84.0/full.json",
+      "configs": 1
+    },
+    {
+      "file": "test/fixtures/historical-producers/v1.84.0/space.json",
+      "configs": 1
+    },
+    {
+      "file": "test/fixtures/historical-producers/v1.84.0/store-config.json",
+      "configs": 1
+    },
+    {
+      "file": "test/fixtures/historical-producers/v1.84.0/store-layout.json",
+      "configs": 0
+    },
+    {
       "file": "test/fixtures/historical-producers/v2.0.0/full.json",
       "configs": 1
     },
@@ -344,6 +360,18 @@
     },
     {
       "file": "test/fixtures/historical-producers/v2.1.3/store-layout.json",
+      "configs": 0
+    },
+    {
+      "file": "test/fixtures/historical-producers/v2.1.3/untouched-original.json",
+      "configs": 1
+    },
+    {
+      "file": "test/fixtures/historical-producers/v2.1.3/untouched-store-config.json",
+      "configs": 1
+    },
+    {
+      "file": "test/fixtures/historical-producers/v2.1.3/untouched-store-layout.json",
       "configs": 0
     },
     {
@@ -385,6 +413,46 @@
     {
       "file": "test/fixtures/plan-3d-scale-migration.json",
       "configs": 12
+    },
+    {
+      "file": "test/fixtures/plan-corpus/model-10-original.json",
+      "configs": 1
+    },
+    {
+      "file": "test/fixtures/plan-corpus/passports.json",
+      "configs": 0
+    },
+    {
+      "file": "test/fixtures/plan-corpus/v1.79.0.json",
+      "configs": 1
+    },
+    {
+      "file": "test/fixtures/plan-corpus/v1.81.0-beta.1.json",
+      "configs": 1
+    },
+    {
+      "file": "test/fixtures/plan-corpus/v1.82.0.json",
+      "configs": 1
+    },
+    {
+      "file": "test/fixtures/plan-corpus/v1.86.0-beta.1.json",
+      "configs": 1
+    },
+    {
+      "file": "test/fixtures/plan-corpus/v1.86.1-beta.8.json",
+      "configs": 1
+    },
+    {
+      "file": "test/fixtures/plan-corpus/v1.86.1.json",
+      "configs": 1
+    },
+    {
+      "file": "test/fixtures/plan-corpus/v2.1.1-beta.4.json",
+      "configs": 1
+    },
+    {
+      "file": "test/fixtures/plan-corpus/v2.2.0.json",
+      "configs": 1
     },
     {
       "file": "test/fixtures/plan-graph-corpus.json",
@@ -24585,6 +24653,133 @@
       "fullConfigSha256": "7536185bb3eefec91c445867319c9f22e90c1e50046f1038beecbdeb55cc2980"
     },
     {
+      "label": "test/fixtures/historical-producers/v1.84.0/full.json/payload/config",
+      "fingerprint": "ce20dc8992ab4933b6526c1398703c4c687f59d8d87e89357edb4ae6b02972ca",
+      "ok": false,
+      "reason": "invalid-room"
+    },
+    {
+      "label": "test/fixtures/historical-producers/v1.84.0/space.json/payload/config",
+      "fingerprint": "237b9aa0db3106e84dc4166e3aea4ef3a4861e52bb693e335b10c057d8f4ccbc",
+      "ok": false,
+      "reason": "invalid-room"
+    },
+    {
+      "label": "test/fixtures/historical-producers/v1.84.0/store-config.json/data/config",
+      "fingerprint": "f74dd6a2fe7becb7b1d6684a779a4efd0099e8b2f874be48b5d9f0937ed3597d",
+      "ok": true,
+      "identity": [
+        {
+          "space": "ground",
+          "catalogue": [
+            "wall-2ioxdwrjf33ccoshywym",
+            "wall-acpx7fq5nwjwopg6juzs",
+            "wall-acpx7fq5nwjwopg6juzs~1",
+            "wall-acpx7fq5nwjwopg6juzs~2",
+            "wall-axepo622u4vuvw5rdqcs",
+            "wall-d5psk6vgkbzliibk6kvp",
+            "wall-ir5vpsbbjxqr23sc25wf",
+            "wall-lfjd7hkfcgrvxwkkougk",
+            "wall-mmez74o3ou3cxscq4al7",
+            "wall-qzxpii556hgfi5fljzmn",
+            "wall-vzltrofa6k2em6yet6iw",
+            "wall-wdxzemknsusrbsr7o6ba"
+          ],
+          "rooms": [
+            {
+              "id": "hall",
+              "walls": [
+                "wall-acpx7fq5nwjwopg6juzs",
+                "wall-acpx7fq5nwjwopg6juzs~1",
+                "wall-acpx7fq5nwjwopg6juzs~2",
+                "wall-vzltrofa6k2em6yet6iw",
+                "wall-lfjd7hkfcgrvxwkkougk",
+                "wall-2ioxdwrjf33ccoshywym"
+              ]
+            },
+            {
+              "id": "kitchen",
+              "walls": [
+                "wall-ir5vpsbbjxqr23sc25wf",
+                "wall-mmez74o3ou3cxscq4al7",
+                "wall-wdxzemknsusrbsr7o6ba",
+                "wall-qzxpii556hgfi5fljzmn"
+              ]
+            },
+            {
+              "id": "living",
+              "walls": [
+                "wall-axepo622u4vuvw5rdqcs",
+                "wall-qzxpii556hgfi5fljzmn",
+                "wall-acpx7fq5nwjwopg6juzs~2",
+                "wall-acpx7fq5nwjwopg6juzs~1",
+                "wall-acpx7fq5nwjwopg6juzs",
+                "wall-d5psk6vgkbzliibk6kvp"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "door",
+              "host": {
+                "kind": "wall",
+                "id": "wall-qzxpii556hgfi5fljzmn"
+              }
+            },
+            {
+              "id": "window",
+              "host": {
+                "kind": "wall",
+                "id": "wall-axepo622u4vuvw5rdqcs"
+              }
+            }
+          ],
+          "partitions": []
+        },
+        {
+          "space": "upper",
+          "catalogue": [
+            "wall-awiljimhhjxr5cpmf6ht",
+            "wall-frrkqmd2h2r2v2mme2dc",
+            "wall-nr7xba72kyj7yupjx7ds",
+            "wall-wqgo7qf5wtyb3u5e543v",
+            "wall-wrbeb4j3zdgq7gr5igez",
+            "wall-wrbeb4j3zdgq7gr5igez~1",
+            "wall-x6u63x6c3ofqg2bmkeau"
+          ],
+          "rooms": [
+            {
+              "id": "loft",
+              "walls": [
+                "wall-wrbeb4j3zdgq7gr5igez",
+                "wall-wrbeb4j3zdgq7gr5igez~1",
+                "wall-awiljimhhjxr5cpmf6ht",
+                "wall-nr7xba72kyj7yupjx7ds",
+                "wall-wqgo7qf5wtyb3u5e543v",
+                "wall-frrkqmd2h2r2v2mme2dc",
+                "wall-x6u63x6c3ofqg2bmkeau"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "arch",
+              "host": {
+                "kind": "partition",
+                "id": "screen"
+              }
+            }
+          ],
+          "partitions": [
+            "screen",
+            "wall-5esfpitc2q2ty734t2ee",
+            "wall-vypa7bprjvgm2e5jufeo"
+          ]
+        }
+      ],
+      "fullConfigSha256": "f74dd6a2fe7becb7b1d6684a779a4efd0099e8b2f874be48b5d9f0937ed3597d"
+    },
+    {
       "label": "test/fixtures/historical-producers/v2.0.0/full.json/payload/config",
       "fingerprint": "2e221752804e87c9c8b7af96abb3d4a708924e1f816f6bb4fecebdd7ae76a3c5",
       "ok": false,
@@ -24825,6 +25020,236 @@
         }
       ],
       "fullConfigSha256": "0baacb9f9d3fade862b2da0b0a9433f2c438e2b494918bb3c836c76957da12e9"
+    },
+    {
+      "label": "test/fixtures/historical-producers/v2.1.3/untouched-original.json/payload/config",
+      "fingerprint": "bf7096d117f68c2722838c26542917983ef79c45e08bbf8ad5b56358701931c1",
+      "ok": true,
+      "identity": [
+        {
+          "space": "ground",
+          "catalogue": [
+            "wall-2ioxdwrjf33ccoshywym",
+            "wall-axepo622u4vuvw5rdqcs",
+            "wall-d5psk6vgkbzliibk6kvp",
+            "wall-ehrge5z3l6iefndxolgs",
+            "wall-ir5vpsbbjxqr23sc25wf",
+            "wall-iwbuc3tlgg6ln6ykgigq",
+            "wall-lfjd7hkfcgrvxwkkougk",
+            "wall-mmez74o3ou3cxscq4al7",
+            "wall-q5q2xodtjzgcekiiyyav",
+            "wall-qzxpii556hgfi5fljzmn",
+            "wall-vzltrofa6k2em6yet6iw",
+            "wall-wdxzemknsusrbsr7o6ba"
+          ],
+          "rooms": [
+            {
+              "id": "hall",
+              "walls": [
+                "wall-iwbuc3tlgg6ln6ykgigq",
+                "wall-q5q2xodtjzgcekiiyyav",
+                "wall-ehrge5z3l6iefndxolgs",
+                "wall-vzltrofa6k2em6yet6iw",
+                "wall-lfjd7hkfcgrvxwkkougk",
+                "wall-2ioxdwrjf33ccoshywym"
+              ]
+            },
+            {
+              "id": "kitchen",
+              "walls": [
+                "wall-ir5vpsbbjxqr23sc25wf",
+                "wall-mmez74o3ou3cxscq4al7",
+                "wall-wdxzemknsusrbsr7o6ba",
+                "wall-qzxpii556hgfi5fljzmn"
+              ]
+            },
+            {
+              "id": "living",
+              "walls": [
+                "wall-axepo622u4vuvw5rdqcs",
+                "wall-qzxpii556hgfi5fljzmn",
+                "wall-ehrge5z3l6iefndxolgs",
+                "wall-q5q2xodtjzgcekiiyyav",
+                "wall-iwbuc3tlgg6ln6ykgigq",
+                "wall-d5psk6vgkbzliibk6kvp"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "door",
+              "host": {
+                "kind": "wall",
+                "id": "wall-qzxpii556hgfi5fljzmn"
+              }
+            },
+            {
+              "id": "window",
+              "host": {
+                "kind": "wall",
+                "id": "wall-axepo622u4vuvw5rdqcs"
+              }
+            }
+          ],
+          "partitions": []
+        },
+        {
+          "space": "upper",
+          "catalogue": [
+            "wall-awiljimhhjxr5cpmf6ht",
+            "wall-frrkqmd2h2r2v2mme2dc",
+            "wall-nr7xba72kyj7yupjx7ds",
+            "wall-wqgo7qf5wtyb3u5e543v",
+            "wall-wrbeb4j3zdgq7gr5igez",
+            "wall-wrbeb4j3zdgq7gr5igez~1",
+            "wall-x6u63x6c3ofqg2bmkeau"
+          ],
+          "rooms": [
+            {
+              "id": "loft",
+              "walls": [
+                "wall-wrbeb4j3zdgq7gr5igez",
+                "wall-wrbeb4j3zdgq7gr5igez~1",
+                "wall-awiljimhhjxr5cpmf6ht",
+                "wall-nr7xba72kyj7yupjx7ds",
+                "wall-wqgo7qf5wtyb3u5e543v",
+                "wall-frrkqmd2h2r2v2mme2dc",
+                "wall-x6u63x6c3ofqg2bmkeau"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "arch",
+              "host": {
+                "kind": "partition",
+                "id": "screen"
+              }
+            }
+          ],
+          "partitions": [
+            "screen",
+            "wall-5esfpitc2q2ty734t2ee",
+            "wall-vypa7bprjvgm2e5jufeo"
+          ]
+        }
+      ],
+      "fullConfigSha256": "9f8c0a4a1d6e7f5e6f29319e53fe81ffbdbddfea9f4353fc6bb34fb7a5142454"
+    },
+    {
+      "label": "test/fixtures/historical-producers/v2.1.3/untouched-store-config.json/data/config",
+      "fingerprint": "bf7096d117f68c2722838c26542917983ef79c45e08bbf8ad5b56358701931c1",
+      "ok": true,
+      "identity": [
+        {
+          "space": "ground",
+          "catalogue": [
+            "wall-2ioxdwrjf33ccoshywym",
+            "wall-axepo622u4vuvw5rdqcs",
+            "wall-d5psk6vgkbzliibk6kvp",
+            "wall-ehrge5z3l6iefndxolgs",
+            "wall-ir5vpsbbjxqr23sc25wf",
+            "wall-iwbuc3tlgg6ln6ykgigq",
+            "wall-lfjd7hkfcgrvxwkkougk",
+            "wall-mmez74o3ou3cxscq4al7",
+            "wall-q5q2xodtjzgcekiiyyav",
+            "wall-qzxpii556hgfi5fljzmn",
+            "wall-vzltrofa6k2em6yet6iw",
+            "wall-wdxzemknsusrbsr7o6ba"
+          ],
+          "rooms": [
+            {
+              "id": "hall",
+              "walls": [
+                "wall-iwbuc3tlgg6ln6ykgigq",
+                "wall-q5q2xodtjzgcekiiyyav",
+                "wall-ehrge5z3l6iefndxolgs",
+                "wall-vzltrofa6k2em6yet6iw",
+                "wall-lfjd7hkfcgrvxwkkougk",
+                "wall-2ioxdwrjf33ccoshywym"
+              ]
+            },
+            {
+              "id": "kitchen",
+              "walls": [
+                "wall-ir5vpsbbjxqr23sc25wf",
+                "wall-mmez74o3ou3cxscq4al7",
+                "wall-wdxzemknsusrbsr7o6ba",
+                "wall-qzxpii556hgfi5fljzmn"
+              ]
+            },
+            {
+              "id": "living",
+              "walls": [
+                "wall-axepo622u4vuvw5rdqcs",
+                "wall-qzxpii556hgfi5fljzmn",
+                "wall-ehrge5z3l6iefndxolgs",
+                "wall-q5q2xodtjzgcekiiyyav",
+                "wall-iwbuc3tlgg6ln6ykgigq",
+                "wall-d5psk6vgkbzliibk6kvp"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "door",
+              "host": {
+                "kind": "wall",
+                "id": "wall-qzxpii556hgfi5fljzmn"
+              }
+            },
+            {
+              "id": "window",
+              "host": {
+                "kind": "wall",
+                "id": "wall-axepo622u4vuvw5rdqcs"
+              }
+            }
+          ],
+          "partitions": []
+        },
+        {
+          "space": "upper",
+          "catalogue": [
+            "wall-awiljimhhjxr5cpmf6ht",
+            "wall-frrkqmd2h2r2v2mme2dc",
+            "wall-nr7xba72kyj7yupjx7ds",
+            "wall-wqgo7qf5wtyb3u5e543v",
+            "wall-wrbeb4j3zdgq7gr5igez",
+            "wall-wrbeb4j3zdgq7gr5igez~1",
+            "wall-x6u63x6c3ofqg2bmkeau"
+          ],
+          "rooms": [
+            {
+              "id": "loft",
+              "walls": [
+                "wall-wrbeb4j3zdgq7gr5igez",
+                "wall-wrbeb4j3zdgq7gr5igez~1",
+                "wall-awiljimhhjxr5cpmf6ht",
+                "wall-nr7xba72kyj7yupjx7ds",
+                "wall-wqgo7qf5wtyb3u5e543v",
+                "wall-frrkqmd2h2r2v2mme2dc",
+                "wall-x6u63x6c3ofqg2bmkeau"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "arch",
+              "host": {
+                "kind": "partition",
+                "id": "screen"
+              }
+            }
+          ],
+          "partitions": [
+            "screen",
+            "wall-5esfpitc2q2ty734t2ee",
+            "wall-vypa7bprjvgm2e5jufeo"
+          ]
+        }
+      ],
+      "fullConfigSha256": "9f8c0a4a1d6e7f5e6f29319e53fe81ffbdbddfea9f4353fc6bb34fb7a5142454"
     },
     {
       "label": "test/fixtures/historical-producers/v2.2.0-beta.8/full.json/payload/config",
@@ -25502,6 +25927,4799 @@
         }
       ],
       "fullConfigSha256": "b8fd1c61b43b626a591d80fb822ac07d1e49704e96e84133f08f010796031b65"
+    },
+    {
+      "label": "test/fixtures/plan-corpus/model-10-original.json/config",
+      "fingerprint": "96585e44aa943f44b428999f4879e9aaf6528005f66c201709b06651e5dc9b92",
+      "ok": true,
+      "identity": [
+        {
+          "space": "space_f1_fc3db9d6",
+          "catalogue": [
+            "wall-3tksi2x4d7irluatigay",
+            "wall-53j7d6pdcz57lvotlzow",
+            "wall-5yxamppuf3shaqry4xbq",
+            "wall-alcvh5ga6j7e5x3op5tc",
+            "wall-au44kj5qyek2jiawyb7t",
+            "wall-bete2ag5wnvlncl5jhu7",
+            "wall-bo3inpzztjbzrcw47lsp",
+            "wall-ckddpkezy577lpikbpqg",
+            "wall-dwb6aloz7hs5t66f4ife",
+            "wall-haaz367pqeauiwb4xed5",
+            "wall-hfz7ox5zbthnxm4mqbuy",
+            "wall-i2cy275g3luepoz2sewe",
+            "wall-i7osgrxmw5w5xxgbjkkr",
+            "wall-iino75qm2wdewen72nll",
+            "wall-k2soisxbupviesnkmobz",
+            "wall-kqt747oabpelayfr2mjp",
+            "wall-lctt5zpr4d6eehdk7li7",
+            "wall-mbgnuxp4nd5yyupnm5no",
+            "wall-pez4j2mzv47kgdixybsi",
+            "wall-pjmicsmkcld7jucdctbm",
+            "wall-pqga2reccwg6opllp6d6",
+            "wall-qmy7bgimkth5tpxgz5i7",
+            "wall-rqcycnlfqak6jblywzxv",
+            "wall-sc3ljmgmn4zrwtppxo2h",
+            "wall-sg2r73un6ieuff4v5dgt",
+            "wall-t4tcs6xlo2dqjkpadwzc",
+            "wall-tmzttfrqo4ztyy6qotmo",
+            "wall-uky6hed33l52pps3o6sv",
+            "wall-xretwxcna5o45y7if7e4",
+            "wall-xtj4ce7l3ps2bzjsf2fx",
+            "wall-zr7oe7rnzbrgvsdqudxk",
+            "wall-zrjglaktg53ipvs6jr2m"
+          ],
+          "rooms": [
+            {
+              "id": "room_rmr643kht_fc013329",
+              "walls": [
+                "wall-alcvh5ga6j7e5x3op5tc",
+                "wall-i2cy275g3luepoz2sewe",
+                "wall-5yxamppuf3shaqry4xbq",
+                "wall-iino75qm2wdewen72nll",
+                "wall-bo3inpzztjbzrcw47lsp",
+                "wall-bete2ag5wnvlncl5jhu7",
+                "wall-i7osgrxmw5w5xxgbjkkr",
+                "wall-3tksi2x4d7irluatigay",
+                "wall-mbgnuxp4nd5yyupnm5no",
+                "wall-k2soisxbupviesnkmobz",
+                "wall-xtj4ce7l3ps2bzjsf2fx",
+                "wall-au44kj5qyek2jiawyb7t",
+                "wall-kqt747oabpelayfr2mjp"
+              ]
+            },
+            {
+              "id": "room_rmr644g7a_5b194bc3",
+              "walls": [
+                "wall-zrjglaktg53ipvs6jr2m",
+                "wall-au44kj5qyek2jiawyb7t",
+                "wall-pqga2reccwg6opllp6d6",
+                "wall-rqcycnlfqak6jblywzxv",
+                "wall-uky6hed33l52pps3o6sv"
+              ]
+            },
+            {
+              "id": "room_rmr645ohu_db4d7cf7",
+              "walls": [
+                "wall-sg2r73un6ieuff4v5dgt",
+                "wall-rqcycnlfqak6jblywzxv",
+                "wall-pjmicsmkcld7jucdctbm",
+                "wall-tmzttfrqo4ztyy6qotmo"
+              ]
+            },
+            {
+              "id": "room_rmr6468lt_2b92791d",
+              "walls": [
+                "wall-lctt5zpr4d6eehdk7li7",
+                "wall-dwb6aloz7hs5t66f4ife",
+                "wall-uky6hed33l52pps3o6sv",
+                "wall-sg2r73un6ieuff4v5dgt",
+                "wall-53j7d6pdcz57lvotlzow"
+              ]
+            },
+            {
+              "id": "room_rmr646qnu_83ffdacc",
+              "walls": [
+                "wall-pjmicsmkcld7jucdctbm",
+                "wall-pqga2reccwg6opllp6d6",
+                "wall-xtj4ce7l3ps2bzjsf2fx",
+                "wall-k2soisxbupviesnkmobz",
+                "wall-mbgnuxp4nd5yyupnm5no",
+                "wall-3tksi2x4d7irluatigay",
+                "wall-pez4j2mzv47kgdixybsi",
+                "wall-qmy7bgimkth5tpxgz5i7"
+              ]
+            },
+            {
+              "id": "room_rmr647dtw_ec73d074",
+              "walls": [
+                "wall-pez4j2mzv47kgdixybsi",
+                "wall-i7osgrxmw5w5xxgbjkkr",
+                "wall-hfz7ox5zbthnxm4mqbuy",
+                "wall-xretwxcna5o45y7if7e4",
+                "wall-zr7oe7rnzbrgvsdqudxk"
+              ]
+            },
+            {
+              "id": "room_rmr649led_dc20a18c",
+              "walls": [
+                "wall-haaz367pqeauiwb4xed5",
+                "wall-kqt747oabpelayfr2mjp",
+                "wall-zrjglaktg53ipvs6jr2m",
+                "wall-dwb6aloz7hs5t66f4ife"
+              ]
+            },
+            {
+              "id": "room_rmrw02lri_0ba38161",
+              "walls": [
+                "wall-iino75qm2wdewen72nll",
+                "wall-ckddpkezy577lpikbpqg",
+                "wall-t4tcs6xlo2dqjkpadwzc",
+                "wall-sc3ljmgmn4zrwtppxo2h",
+                "wall-hfz7ox5zbthnxm4mqbuy",
+                "wall-bete2ag5wnvlncl5jhu7",
+                "wall-bo3inpzztjbzrcw47lsp"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "opening_opening_opening_omrofprif_7784b7e9__29fe87b9",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofq42q_9200b091__5f0d2d75",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofq8m9_0841fe54__c4e55d5b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofqdpd_dd144f6f__03f3858b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofqizl_86300ea7__2ad53f23",
+              "host": {
+                "kind": "wall",
+                "id": "wall-alcvh5ga6j7e5x3op5tc"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofquah_f388257b__5bbb9e55",
+              "host": {
+                "kind": "wall",
+                "id": "wall-qmy7bgimkth5tpxgz5i7"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofrhyk_611cbcf8__d20832b4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-53j7d6pdcz57lvotlzow"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofs52o_6c15ed07__9b6d15bb",
+              "host": {
+                "kind": "wall",
+                "id": "wall-zr7oe7rnzbrgvsdqudxk"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofsg07_48ef23d2__e5652699",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i7osgrxmw5w5xxgbjkkr"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofssrd_1903ee98__fa8accd4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-pjmicsmkcld7jucdctbm"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omroft73v_31833065__333c2d5d",
+              "host": {
+                "kind": "wall",
+                "id": "wall-pqga2reccwg6opllp6d6"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omroftner_c956f420__c6769b84",
+              "host": {
+                "kind": "wall",
+                "id": "wall-zrjglaktg53ipvs6jr2m"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrw03nmd_34337a9c__69fed6f4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-bo3inpzztjbzrcw47lsp"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omscygqa6_c1044181__572e4ac0",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tmzttfrqo4ztyy6qotmo"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omsdjwbjb_9a9781fa__b51664ef",
+              "host": {
+                "kind": "wall",
+                "id": "wall-t4tcs6xlo2dqjkpadwzc"
+              }
+            }
+          ],
+          "partitions": [
+            "partition_partition_partition_partition-msjey_30638872"
+          ]
+        },
+        {
+          "space": "smt2ntdrc",
+          "catalogue": [
+            "wall-2eucbn3sjkwzvf4b3act",
+            "wall-2usa6revex56rfqmyco7",
+            "wall-3wz325trjuryiupvsydh",
+            "wall-476zzkw2jxxbh63l6fdz",
+            "wall-5iqeagxsbzr3e5fkmzki",
+            "wall-64w23724ytqlpn4dwuji",
+            "wall-6hmxseqawocl5aovyl4q",
+            "wall-a3chndghyeyejwlzh3qu",
+            "wall-bzpzlzu3lvtfyy72376i",
+            "wall-d3oozp2qhm3j2j6cd6in",
+            "wall-g3dftpseywekvpt4k67p",
+            "wall-h3dygiftil6yaygz52ya",
+            "wall-ifcvvddak57lcr6rvj7b",
+            "wall-jql6w4xlkmzabb4aop55",
+            "wall-l4q3qagufmhwfphbe5sv",
+            "wall-mp3k4jxsnn6kwv7shofd",
+            "wall-nbymbf774txw5m4qmr6p",
+            "wall-o2crvdrfl4ahexbsdd5x",
+            "wall-r2ztmdpqipq7eqfr3ap5",
+            "wall-s6zz3fh4qw6gt27kt2m5",
+            "wall-sprzsjlxbsbu7wbe7bkn",
+            "wall-ssyabmw66dwoa2ie63fp",
+            "wall-tmwlshmvgrekfisixtfw",
+            "wall-tndhzskrw3muhqks23d3",
+            "wall-ve2prtrime2jjswzex4q",
+            "wall-w3hm5wrgpizkyodu3hzz",
+            "wall-xskvpe4geuvpfdz5ikqy",
+            "wall-yu5o7ku4udlhh2ritqdv",
+            "wall-zpkidgwvdbnba3swhcz2",
+            "wall-zzsng72sgzicnmwqbfju"
+          ],
+          "rooms": [
+            {
+              "id": "rmt2ocwrr-0",
+              "walls": [
+                "wall-2usa6revex56rfqmyco7",
+                "wall-mp3k4jxsnn6kwv7shofd",
+                "wall-r2ztmdpqipq7eqfr3ap5",
+                "wall-bzpzlzu3lvtfyy72376i",
+                "wall-s6zz3fh4qw6gt27kt2m5"
+              ]
+            },
+            {
+              "id": "rmt2oi9nt-0",
+              "walls": [
+                "wall-g3dftpseywekvpt4k67p",
+                "wall-d3oozp2qhm3j2j6cd6in",
+                "wall-tndhzskrw3muhqks23d3",
+                "wall-r2ztmdpqipq7eqfr3ap5",
+                "wall-476zzkw2jxxbh63l6fdz"
+              ]
+            },
+            {
+              "id": "rmt2owt96-0",
+              "walls": [
+                "wall-sprzsjlxbsbu7wbe7bkn",
+                "wall-s6zz3fh4qw6gt27kt2m5",
+                "wall-a3chndghyeyejwlzh3qu",
+                "wall-ssyabmw66dwoa2ie63fp"
+              ]
+            },
+            {
+              "id": "rmt2qilmg-0",
+              "walls": [
+                "wall-64w23724ytqlpn4dwuji",
+                "wall-h3dygiftil6yaygz52ya",
+                "wall-xskvpe4geuvpfdz5ikqy",
+                "wall-o2crvdrfl4ahexbsdd5x",
+                "wall-tmwlshmvgrekfisixtfw"
+              ]
+            },
+            {
+              "id": "rmt2qszz3-0",
+              "walls": [
+                "wall-bzpzlzu3lvtfyy72376i",
+                "wall-tndhzskrw3muhqks23d3",
+                "wall-d3oozp2qhm3j2j6cd6in",
+                "wall-2eucbn3sjkwzvf4b3act",
+                "wall-ve2prtrime2jjswzex4q",
+                "wall-l4q3qagufmhwfphbe5sv",
+                "wall-xskvpe4geuvpfdz5ikqy",
+                "wall-h3dygiftil6yaygz52ya",
+                "wall-5iqeagxsbzr3e5fkmzki",
+                "wall-zzsng72sgzicnmwqbfju",
+                "wall-a3chndghyeyejwlzh3qu"
+              ]
+            },
+            {
+              "id": "rmt7ilblf-0",
+              "walls": [
+                "wall-ifcvvddak57lcr6rvj7b",
+                "wall-ssyabmw66dwoa2ie63fp",
+                "wall-zzsng72sgzicnmwqbfju",
+                "wall-w3hm5wrgpizkyodu3hzz",
+                "wall-6hmxseqawocl5aovyl4q",
+                "wall-3wz325trjuryiupvsydh"
+              ]
+            },
+            {
+              "id": "rmt7ilblf-1",
+              "walls": [
+                "wall-nbymbf774txw5m4qmr6p",
+                "wall-3wz325trjuryiupvsydh",
+                "wall-jql6w4xlkmzabb4aop55",
+                "wall-zpkidgwvdbnba3swhcz2"
+              ]
+            },
+            {
+              "id": "rmt7im6kr-0",
+              "walls": [
+                "wall-w3hm5wrgpizkyodu3hzz",
+                "wall-5iqeagxsbzr3e5fkmzki",
+                "wall-64w23724ytqlpn4dwuji",
+                "wall-yu5o7ku4udlhh2ritqdv",
+                "wall-jql6w4xlkmzabb4aop55",
+                "wall-6hmxseqawocl5aovyl4q"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "omt3lscdn",
+              "host": {
+                "kind": "wall",
+                "id": "wall-mp3k4jxsnn6kwv7shofd"
+              }
+            },
+            {
+              "id": "omt3lsoai",
+              "host": {
+                "kind": "wall",
+                "id": "wall-476zzkw2jxxbh63l6fdz"
+              }
+            },
+            {
+              "id": "omt40527r",
+              "host": {
+                "kind": "wall",
+                "id": "wall-bzpzlzu3lvtfyy72376i"
+              }
+            },
+            {
+              "id": "omt405d7z",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tndhzskrw3muhqks23d3"
+              }
+            },
+            {
+              "id": "omt405rb7",
+              "host": {
+                "kind": "wall",
+                "id": "wall-h3dygiftil6yaygz52ya"
+              }
+            },
+            {
+              "id": "omt4062ce",
+              "host": {
+                "kind": "wall",
+                "id": "wall-5iqeagxsbzr3e5fkmzki"
+              }
+            },
+            {
+              "id": "omt406azw",
+              "host": {
+                "kind": "wall",
+                "id": "wall-a3chndghyeyejwlzh3qu"
+              }
+            },
+            {
+              "id": "omt406xwk",
+              "host": {
+                "kind": "wall",
+                "id": "wall-w3hm5wrgpizkyodu3hzz"
+              }
+            },
+            {
+              "id": "omt407f7p",
+              "host": {
+                "kind": "wall",
+                "id": "wall-jql6w4xlkmzabb4aop55"
+              }
+            },
+            {
+              "id": "omt408bz9",
+              "host": {
+                "kind": "wall",
+                "id": "wall-ve2prtrime2jjswzex4q"
+              }
+            },
+            {
+              "id": "omt409fxg",
+              "host": {
+                "kind": "wall",
+                "id": "wall-sprzsjlxbsbu7wbe7bkn"
+              }
+            },
+            {
+              "id": "omt409nrf",
+              "host": {
+                "kind": "wall",
+                "id": "wall-ifcvvddak57lcr6rvj7b"
+              }
+            },
+            {
+              "id": "omt40ak4b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tmwlshmvgrekfisixtfw"
+              }
+            },
+            {
+              "id": "omtrdlvf0",
+              "host": {
+                "kind": "wall",
+                "id": "wall-yu5o7ku4udlhh2ritqdv"
+              }
+            }
+          ],
+          "partitions": []
+        }
+      ],
+      "fullConfigSha256": "58057254570067034701dc7a55ee28049f92ee558d1e971cfb38b17259880c66"
+    },
+    {
+      "label": "test/fixtures/plan-corpus/v1.79.0.json/config",
+      "fingerprint": "30629c1cdbe2927501cc1268deac6edb65ab01c9e9736a058c3ea6cd35aafa14",
+      "ok": true,
+      "identity": [
+        {
+          "space": "space_f1_fc3db9d6",
+          "catalogue": [
+            "wall-3tksi2x4d7irluatigay",
+            "wall-53j7d6pdcz57lvotlzow",
+            "wall-5yxamppuf3shaqry4xbq",
+            "wall-alcvh5ga6j7e5x3op5tc",
+            "wall-au44kj5qyek2jiawyb7t",
+            "wall-bete2ag5wnvlncl5jhu7",
+            "wall-bo3inpzztjbzrcw47lsp",
+            "wall-ckddpkezy577lpikbpqg",
+            "wall-dwb6aloz7hs5t66f4ife",
+            "wall-haaz367pqeauiwb4xed5",
+            "wall-hfz7ox5zbthnxm4mqbuy",
+            "wall-i2cy275g3luepoz2sewe",
+            "wall-i7osgrxmw5w5xxgbjkkr",
+            "wall-iino75qm2wdewen72nll",
+            "wall-k2soisxbupviesnkmobz",
+            "wall-kqt747oabpelayfr2mjp",
+            "wall-lctt5zpr4d6eehdk7li7",
+            "wall-mbgnuxp4nd5yyupnm5no",
+            "wall-pez4j2mzv47kgdixybsi",
+            "wall-pjmicsmkcld7jucdctbm",
+            "wall-pqga2reccwg6opllp6d6",
+            "wall-qmy7bgimkth5tpxgz5i7",
+            "wall-rqcycnlfqak6jblywzxv",
+            "wall-sc3ljmgmn4zrwtppxo2h",
+            "wall-sg2r73un6ieuff4v5dgt",
+            "wall-t4tcs6xlo2dqjkpadwzc",
+            "wall-tmzttfrqo4ztyy6qotmo",
+            "wall-uky6hed33l52pps3o6sv",
+            "wall-xretwxcna5o45y7if7e4",
+            "wall-xtj4ce7l3ps2bzjsf2fx",
+            "wall-zr7oe7rnzbrgvsdqudxk",
+            "wall-zrjglaktg53ipvs6jr2m"
+          ],
+          "rooms": [
+            {
+              "id": "room_rmr643kht_fc013329",
+              "walls": [
+                "wall-alcvh5ga6j7e5x3op5tc",
+                "wall-i2cy275g3luepoz2sewe",
+                "wall-5yxamppuf3shaqry4xbq",
+                "wall-iino75qm2wdewen72nll",
+                "wall-bo3inpzztjbzrcw47lsp",
+                "wall-bete2ag5wnvlncl5jhu7",
+                "wall-i7osgrxmw5w5xxgbjkkr",
+                "wall-3tksi2x4d7irluatigay",
+                "wall-mbgnuxp4nd5yyupnm5no",
+                "wall-k2soisxbupviesnkmobz",
+                "wall-xtj4ce7l3ps2bzjsf2fx",
+                "wall-au44kj5qyek2jiawyb7t",
+                "wall-kqt747oabpelayfr2mjp"
+              ]
+            },
+            {
+              "id": "room_rmr644g7a_5b194bc3",
+              "walls": [
+                "wall-zrjglaktg53ipvs6jr2m",
+                "wall-au44kj5qyek2jiawyb7t",
+                "wall-pqga2reccwg6opllp6d6",
+                "wall-rqcycnlfqak6jblywzxv",
+                "wall-uky6hed33l52pps3o6sv"
+              ]
+            },
+            {
+              "id": "room_rmr645ohu_db4d7cf7",
+              "walls": [
+                "wall-sg2r73un6ieuff4v5dgt",
+                "wall-rqcycnlfqak6jblywzxv",
+                "wall-pjmicsmkcld7jucdctbm",
+                "wall-tmzttfrqo4ztyy6qotmo"
+              ]
+            },
+            {
+              "id": "room_rmr6468lt_2b92791d",
+              "walls": [
+                "wall-lctt5zpr4d6eehdk7li7",
+                "wall-dwb6aloz7hs5t66f4ife",
+                "wall-uky6hed33l52pps3o6sv",
+                "wall-sg2r73un6ieuff4v5dgt",
+                "wall-53j7d6pdcz57lvotlzow"
+              ]
+            },
+            {
+              "id": "room_rmr646qnu_83ffdacc",
+              "walls": [
+                "wall-pjmicsmkcld7jucdctbm",
+                "wall-pqga2reccwg6opllp6d6",
+                "wall-xtj4ce7l3ps2bzjsf2fx",
+                "wall-k2soisxbupviesnkmobz",
+                "wall-mbgnuxp4nd5yyupnm5no",
+                "wall-3tksi2x4d7irluatigay",
+                "wall-pez4j2mzv47kgdixybsi",
+                "wall-qmy7bgimkth5tpxgz5i7"
+              ]
+            },
+            {
+              "id": "room_rmr647dtw_ec73d074",
+              "walls": [
+                "wall-pez4j2mzv47kgdixybsi",
+                "wall-i7osgrxmw5w5xxgbjkkr",
+                "wall-hfz7ox5zbthnxm4mqbuy",
+                "wall-xretwxcna5o45y7if7e4",
+                "wall-zr7oe7rnzbrgvsdqudxk"
+              ]
+            },
+            {
+              "id": "room_rmr649led_dc20a18c",
+              "walls": [
+                "wall-haaz367pqeauiwb4xed5",
+                "wall-kqt747oabpelayfr2mjp",
+                "wall-zrjglaktg53ipvs6jr2m",
+                "wall-dwb6aloz7hs5t66f4ife"
+              ]
+            },
+            {
+              "id": "room_rmrw02lri_0ba38161",
+              "walls": [
+                "wall-iino75qm2wdewen72nll",
+                "wall-ckddpkezy577lpikbpqg",
+                "wall-t4tcs6xlo2dqjkpadwzc",
+                "wall-sc3ljmgmn4zrwtppxo2h",
+                "wall-hfz7ox5zbthnxm4mqbuy",
+                "wall-bete2ag5wnvlncl5jhu7",
+                "wall-bo3inpzztjbzrcw47lsp"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "opening_opening_opening_omrofprif_7784b7e9__29fe87b9",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofq42q_9200b091__5f0d2d75",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofq8m9_0841fe54__c4e55d5b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofqdpd_dd144f6f__03f3858b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofqizl_86300ea7__2ad53f23",
+              "host": {
+                "kind": "wall",
+                "id": "wall-alcvh5ga6j7e5x3op5tc"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofquah_f388257b__5bbb9e55",
+              "host": {
+                "kind": "wall",
+                "id": "wall-qmy7bgimkth5tpxgz5i7"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofrhyk_611cbcf8__d20832b4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-53j7d6pdcz57lvotlzow"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofs52o_6c15ed07__9b6d15bb",
+              "host": {
+                "kind": "wall",
+                "id": "wall-zr7oe7rnzbrgvsdqudxk"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofsg07_48ef23d2__e5652699",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i7osgrxmw5w5xxgbjkkr"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofssrd_1903ee98__fa8accd4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-pjmicsmkcld7jucdctbm"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omroft73v_31833065__333c2d5d",
+              "host": {
+                "kind": "wall",
+                "id": "wall-pqga2reccwg6opllp6d6"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omroftner_c956f420__c6769b84",
+              "host": {
+                "kind": "wall",
+                "id": "wall-zrjglaktg53ipvs6jr2m"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrw03nmd_34337a9c__69fed6f4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-bo3inpzztjbzrcw47lsp"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omscygqa6_c1044181__572e4ac0",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tmzttfrqo4ztyy6qotmo"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omsdjwbjb_9a9781fa__b51664ef",
+              "host": {
+                "kind": "wall",
+                "id": "wall-t4tcs6xlo2dqjkpadwzc"
+              }
+            }
+          ],
+          "partitions": [
+            "partition_partition_partition_partition-msjey_30638872"
+          ]
+        },
+        {
+          "space": "smt2ntdrc",
+          "catalogue": [
+            "wall-2eucbn3sjkwzvf4b3act",
+            "wall-2usa6revex56rfqmyco7",
+            "wall-3wz325trjuryiupvsydh",
+            "wall-476zzkw2jxxbh63l6fdz",
+            "wall-5iqeagxsbzr3e5fkmzki",
+            "wall-64w23724ytqlpn4dwuji",
+            "wall-6hmxseqawocl5aovyl4q",
+            "wall-a3chndghyeyejwlzh3qu",
+            "wall-bzpzlzu3lvtfyy72376i",
+            "wall-d3oozp2qhm3j2j6cd6in",
+            "wall-g3dftpseywekvpt4k67p",
+            "wall-h3dygiftil6yaygz52ya",
+            "wall-ifcvvddak57lcr6rvj7b",
+            "wall-jql6w4xlkmzabb4aop55",
+            "wall-l4q3qagufmhwfphbe5sv",
+            "wall-mp3k4jxsnn6kwv7shofd",
+            "wall-nbymbf774txw5m4qmr6p",
+            "wall-o2crvdrfl4ahexbsdd5x",
+            "wall-r2ztmdpqipq7eqfr3ap5",
+            "wall-s6zz3fh4qw6gt27kt2m5",
+            "wall-sprzsjlxbsbu7wbe7bkn",
+            "wall-ssyabmw66dwoa2ie63fp",
+            "wall-tmwlshmvgrekfisixtfw",
+            "wall-tndhzskrw3muhqks23d3",
+            "wall-ve2prtrime2jjswzex4q",
+            "wall-w3hm5wrgpizkyodu3hzz",
+            "wall-xskvpe4geuvpfdz5ikqy",
+            "wall-yu5o7ku4udlhh2ritqdv",
+            "wall-zpkidgwvdbnba3swhcz2",
+            "wall-zzsng72sgzicnmwqbfju"
+          ],
+          "rooms": [
+            {
+              "id": "rmt2ocwrr-0",
+              "walls": [
+                "wall-2usa6revex56rfqmyco7",
+                "wall-mp3k4jxsnn6kwv7shofd",
+                "wall-r2ztmdpqipq7eqfr3ap5",
+                "wall-bzpzlzu3lvtfyy72376i",
+                "wall-s6zz3fh4qw6gt27kt2m5"
+              ]
+            },
+            {
+              "id": "rmt2oi9nt-0",
+              "walls": [
+                "wall-g3dftpseywekvpt4k67p",
+                "wall-d3oozp2qhm3j2j6cd6in",
+                "wall-tndhzskrw3muhqks23d3",
+                "wall-r2ztmdpqipq7eqfr3ap5",
+                "wall-476zzkw2jxxbh63l6fdz"
+              ]
+            },
+            {
+              "id": "rmt2owt96-0",
+              "walls": [
+                "wall-sprzsjlxbsbu7wbe7bkn",
+                "wall-s6zz3fh4qw6gt27kt2m5",
+                "wall-a3chndghyeyejwlzh3qu",
+                "wall-ssyabmw66dwoa2ie63fp"
+              ]
+            },
+            {
+              "id": "rmt2qilmg-0",
+              "walls": [
+                "wall-64w23724ytqlpn4dwuji",
+                "wall-h3dygiftil6yaygz52ya",
+                "wall-xskvpe4geuvpfdz5ikqy",
+                "wall-o2crvdrfl4ahexbsdd5x",
+                "wall-tmwlshmvgrekfisixtfw"
+              ]
+            },
+            {
+              "id": "rmt2qszz3-0",
+              "walls": [
+                "wall-bzpzlzu3lvtfyy72376i",
+                "wall-tndhzskrw3muhqks23d3",
+                "wall-d3oozp2qhm3j2j6cd6in",
+                "wall-2eucbn3sjkwzvf4b3act",
+                "wall-ve2prtrime2jjswzex4q",
+                "wall-l4q3qagufmhwfphbe5sv",
+                "wall-xskvpe4geuvpfdz5ikqy",
+                "wall-h3dygiftil6yaygz52ya",
+                "wall-5iqeagxsbzr3e5fkmzki",
+                "wall-zzsng72sgzicnmwqbfju",
+                "wall-a3chndghyeyejwlzh3qu"
+              ]
+            },
+            {
+              "id": "rmt7ilblf-0",
+              "walls": [
+                "wall-ifcvvddak57lcr6rvj7b",
+                "wall-ssyabmw66dwoa2ie63fp",
+                "wall-zzsng72sgzicnmwqbfju",
+                "wall-w3hm5wrgpizkyodu3hzz",
+                "wall-6hmxseqawocl5aovyl4q",
+                "wall-3wz325trjuryiupvsydh"
+              ]
+            },
+            {
+              "id": "rmt7ilblf-1",
+              "walls": [
+                "wall-nbymbf774txw5m4qmr6p",
+                "wall-3wz325trjuryiupvsydh",
+                "wall-jql6w4xlkmzabb4aop55",
+                "wall-zpkidgwvdbnba3swhcz2"
+              ]
+            },
+            {
+              "id": "rmt7im6kr-0",
+              "walls": [
+                "wall-w3hm5wrgpizkyodu3hzz",
+                "wall-5iqeagxsbzr3e5fkmzki",
+                "wall-64w23724ytqlpn4dwuji",
+                "wall-yu5o7ku4udlhh2ritqdv",
+                "wall-jql6w4xlkmzabb4aop55",
+                "wall-6hmxseqawocl5aovyl4q"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "omt3lscdn",
+              "host": {
+                "kind": "wall",
+                "id": "wall-mp3k4jxsnn6kwv7shofd"
+              }
+            },
+            {
+              "id": "omt3lsoai",
+              "host": {
+                "kind": "wall",
+                "id": "wall-476zzkw2jxxbh63l6fdz"
+              }
+            },
+            {
+              "id": "omt40527r",
+              "host": {
+                "kind": "wall",
+                "id": "wall-bzpzlzu3lvtfyy72376i"
+              }
+            },
+            {
+              "id": "omt405d7z",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tndhzskrw3muhqks23d3"
+              }
+            },
+            {
+              "id": "omt405rb7",
+              "host": {
+                "kind": "wall",
+                "id": "wall-h3dygiftil6yaygz52ya"
+              }
+            },
+            {
+              "id": "omt4062ce",
+              "host": {
+                "kind": "wall",
+                "id": "wall-5iqeagxsbzr3e5fkmzki"
+              }
+            },
+            {
+              "id": "omt406azw",
+              "host": {
+                "kind": "wall",
+                "id": "wall-a3chndghyeyejwlzh3qu"
+              }
+            },
+            {
+              "id": "omt406xwk",
+              "host": {
+                "kind": "wall",
+                "id": "wall-w3hm5wrgpizkyodu3hzz"
+              }
+            },
+            {
+              "id": "omt407f7p",
+              "host": {
+                "kind": "wall",
+                "id": "wall-jql6w4xlkmzabb4aop55"
+              }
+            },
+            {
+              "id": "omt408bz9",
+              "host": {
+                "kind": "wall",
+                "id": "wall-ve2prtrime2jjswzex4q"
+              }
+            },
+            {
+              "id": "omt409fxg",
+              "host": {
+                "kind": "wall",
+                "id": "wall-sprzsjlxbsbu7wbe7bkn"
+              }
+            },
+            {
+              "id": "omt409nrf",
+              "host": {
+                "kind": "wall",
+                "id": "wall-ifcvvddak57lcr6rvj7b"
+              }
+            },
+            {
+              "id": "omt40ak4b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tmwlshmvgrekfisixtfw"
+              }
+            },
+            {
+              "id": "omtrdlvf0",
+              "host": {
+                "kind": "wall",
+                "id": "wall-yu5o7ku4udlhh2ritqdv"
+              }
+            }
+          ],
+          "partitions": []
+        },
+        {
+          "space": "smrwhw9la",
+          "catalogue": [
+            "wall-nl6a2anic6tgor4t7psn",
+            "wall-o7hlfg2rflvhjkfxwp4p",
+            "wall-proxrrfpu67qbkviag3t",
+            "wall-rpvahktj3pw2fr22gsgh"
+          ],
+          "rooms": [
+            {
+              "id": "rmrwhxasn",
+              "walls": [
+                "wall-nl6a2anic6tgor4t7psn",
+                "wall-rpvahktj3pw2fr22gsgh",
+                "wall-o7hlfg2rflvhjkfxwp4p",
+                "wall-proxrrfpu67qbkviag3t"
+              ]
+            }
+          ],
+          "openings": [],
+          "partitions": []
+        },
+        {
+          "space": "smtmy1fra",
+          "catalogue": [
+            "wall-0d2e7ae0-ccaf-4a4b-9c6f-c4cb165f2449",
+            "wall-0f28f366-5d17-4cdb-b14c-10e6a90dc0ba",
+            "wall-32d24095-8dc9-44fa-99c7-95669d308181",
+            "wall-4a145d71-65f3-4856-a418-14c4b3c80ac1",
+            "wall-60b1e98c-4983-4e92-93f7-90e66ee659fd",
+            "wall-6265dec6-27cd-4e84-b0da-6d2b49cc3ebf",
+            "wall-62c84887-613e-4437-bbb3-24aee9eecb72",
+            "wall-62d619c2-6b0f-4780-bedf-3af2b685ed54",
+            "wall-a587a3e5-cd5c-4532-804e-96ced5e5c6d6",
+            "wall-cdbb8b0e-280c-46d7-bc2b-212896584388",
+            "wall-e1ba7902-1095-4a09-afa9-e83297bb02a6",
+            "wall-e73ea841-1d30-4481-b42e-f8fcbad2e332",
+            "wall-ff938264-f7fb-43a8-8982-bd6dd7d8e168"
+          ],
+          "rooms": [
+            {
+              "id": "rmtn0i2y4-0",
+              "walls": [
+                "wall-cdbb8b0e-280c-46d7-bc2b-212896584388",
+                "wall-e73ea841-1d30-4481-b42e-f8fcbad2e332",
+                "wall-32d24095-8dc9-44fa-99c7-95669d308181",
+                "wall-62d619c2-6b0f-4780-bedf-3af2b685ed54",
+                "wall-6265dec6-27cd-4e84-b0da-6d2b49cc3ebf",
+                "wall-62c84887-613e-4437-bbb3-24aee9eecb72"
+              ]
+            },
+            {
+              "id": "rmtn0in7e-0",
+              "walls": [
+                "wall-4a145d71-65f3-4856-a418-14c4b3c80ac1",
+                "wall-0d2e7ae0-ccaf-4a4b-9c6f-c4cb165f2449",
+                "wall-cdbb8b0e-280c-46d7-bc2b-212896584388",
+                "wall-e1ba7902-1095-4a09-afa9-e83297bb02a6"
+              ]
+            },
+            {
+              "id": "rmtn0iwxp-0",
+              "walls": [
+                "wall-60b1e98c-4983-4e92-93f7-90e66ee659fd",
+                "wall-0f28f366-5d17-4cdb-b14c-10e6a90dc0ba",
+                "wall-ff938264-f7fb-43a8-8982-bd6dd7d8e168",
+                "wall-6265dec6-27cd-4e84-b0da-6d2b49cc3ebf"
+              ]
+            },
+            {
+              "id": "rmtn0j5e4-0",
+              "walls": [
+                "wall-ff938264-f7fb-43a8-8982-bd6dd7d8e168",
+                "wall-a587a3e5-cd5c-4532-804e-96ced5e5c6d6",
+                "wall-e1ba7902-1095-4a09-afa9-e83297bb02a6",
+                "wall-62c84887-613e-4437-bbb3-24aee9eecb72"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "omtn0jt7f",
+              "host": {
+                "kind": "wall",
+                "id": "wall-a587a3e5-cd5c-4532-804e-96ced5e5c6d6"
+              }
+            },
+            {
+              "id": "omtn0jvph",
+              "host": {
+                "kind": "wall",
+                "id": "wall-e1ba7902-1095-4a09-afa9-e83297bb02a6"
+              }
+            },
+            {
+              "id": "omtn0jzdw",
+              "host": {
+                "kind": "wall",
+                "id": "wall-ff938264-f7fb-43a8-8982-bd6dd7d8e168"
+              }
+            },
+            {
+              "id": "omtn0k9rs",
+              "host": {
+                "kind": "wall",
+                "id": "wall-32d24095-8dc9-44fa-99c7-95669d308181"
+              }
+            },
+            {
+              "id": "omtn0kdir",
+              "host": {
+                "kind": "wall",
+                "id": "wall-62d619c2-6b0f-4780-bedf-3af2b685ed54"
+              }
+            },
+            {
+              "id": "omtn0kjdi",
+              "host": {
+                "kind": "wall",
+                "id": "wall-32d24095-8dc9-44fa-99c7-95669d308181"
+              }
+            }
+          ],
+          "partitions": []
+        }
+      ],
+      "fullConfigSha256": "707eceabece7a3dde9907c15ae49526d4bfb88005cb20ac5799ee12c171c6593"
+    },
+    {
+      "label": "test/fixtures/plan-corpus/v1.81.0-beta.1.json/config",
+      "fingerprint": "e37d40543ee0bd68067d7f27dfc689a329ad61a5ad62602dbba65248f83933ea",
+      "ok": true,
+      "identity": [
+        {
+          "space": "space_f1_fc3db9d6",
+          "catalogue": [
+            "wall-3tksi2x4d7irluatigay",
+            "wall-53j7d6pdcz57lvotlzow",
+            "wall-5yxamppuf3shaqry4xbq",
+            "wall-alcvh5ga6j7e5x3op5tc",
+            "wall-au44kj5qyek2jiawyb7t",
+            "wall-bete2ag5wnvlncl5jhu7",
+            "wall-bo3inpzztjbzrcw47lsp",
+            "wall-ckddpkezy577lpikbpqg",
+            "wall-dwb6aloz7hs5t66f4ife",
+            "wall-haaz367pqeauiwb4xed5",
+            "wall-hfz7ox5zbthnxm4mqbuy",
+            "wall-i2cy275g3luepoz2sewe",
+            "wall-i7osgrxmw5w5xxgbjkkr",
+            "wall-iino75qm2wdewen72nll",
+            "wall-k2soisxbupviesnkmobz",
+            "wall-kqt747oabpelayfr2mjp",
+            "wall-lctt5zpr4d6eehdk7li7",
+            "wall-mbgnuxp4nd5yyupnm5no",
+            "wall-pez4j2mzv47kgdixybsi",
+            "wall-pjmicsmkcld7jucdctbm",
+            "wall-pqga2reccwg6opllp6d6",
+            "wall-qmy7bgimkth5tpxgz5i7",
+            "wall-rqcycnlfqak6jblywzxv",
+            "wall-sc3ljmgmn4zrwtppxo2h",
+            "wall-sg2r73un6ieuff4v5dgt",
+            "wall-t4tcs6xlo2dqjkpadwzc",
+            "wall-tmzttfrqo4ztyy6qotmo",
+            "wall-uky6hed33l52pps3o6sv",
+            "wall-xretwxcna5o45y7if7e4",
+            "wall-xtj4ce7l3ps2bzjsf2fx",
+            "wall-zr7oe7rnzbrgvsdqudxk",
+            "wall-zrjglaktg53ipvs6jr2m"
+          ],
+          "rooms": [
+            {
+              "id": "room_rmr643kht_fc013329",
+              "walls": [
+                "wall-alcvh5ga6j7e5x3op5tc",
+                "wall-i2cy275g3luepoz2sewe",
+                "wall-5yxamppuf3shaqry4xbq",
+                "wall-iino75qm2wdewen72nll",
+                "wall-bo3inpzztjbzrcw47lsp",
+                "wall-bete2ag5wnvlncl5jhu7",
+                "wall-i7osgrxmw5w5xxgbjkkr",
+                "wall-3tksi2x4d7irluatigay",
+                "wall-mbgnuxp4nd5yyupnm5no",
+                "wall-k2soisxbupviesnkmobz",
+                "wall-xtj4ce7l3ps2bzjsf2fx",
+                "wall-au44kj5qyek2jiawyb7t",
+                "wall-kqt747oabpelayfr2mjp"
+              ]
+            },
+            {
+              "id": "room_rmr644g7a_5b194bc3",
+              "walls": [
+                "wall-zrjglaktg53ipvs6jr2m",
+                "wall-au44kj5qyek2jiawyb7t",
+                "wall-pqga2reccwg6opllp6d6",
+                "wall-rqcycnlfqak6jblywzxv",
+                "wall-uky6hed33l52pps3o6sv"
+              ]
+            },
+            {
+              "id": "room_rmr645ohu_db4d7cf7",
+              "walls": [
+                "wall-sg2r73un6ieuff4v5dgt",
+                "wall-rqcycnlfqak6jblywzxv",
+                "wall-pjmicsmkcld7jucdctbm",
+                "wall-tmzttfrqo4ztyy6qotmo"
+              ]
+            },
+            {
+              "id": "room_rmr6468lt_2b92791d",
+              "walls": [
+                "wall-lctt5zpr4d6eehdk7li7",
+                "wall-dwb6aloz7hs5t66f4ife",
+                "wall-uky6hed33l52pps3o6sv",
+                "wall-sg2r73un6ieuff4v5dgt",
+                "wall-53j7d6pdcz57lvotlzow"
+              ]
+            },
+            {
+              "id": "room_rmr646qnu_83ffdacc",
+              "walls": [
+                "wall-pjmicsmkcld7jucdctbm",
+                "wall-pqga2reccwg6opllp6d6",
+                "wall-xtj4ce7l3ps2bzjsf2fx",
+                "wall-k2soisxbupviesnkmobz",
+                "wall-mbgnuxp4nd5yyupnm5no",
+                "wall-3tksi2x4d7irluatigay",
+                "wall-pez4j2mzv47kgdixybsi",
+                "wall-qmy7bgimkth5tpxgz5i7"
+              ]
+            },
+            {
+              "id": "room_rmr647dtw_ec73d074",
+              "walls": [
+                "wall-pez4j2mzv47kgdixybsi",
+                "wall-i7osgrxmw5w5xxgbjkkr",
+                "wall-hfz7ox5zbthnxm4mqbuy",
+                "wall-xretwxcna5o45y7if7e4",
+                "wall-zr7oe7rnzbrgvsdqudxk"
+              ]
+            },
+            {
+              "id": "room_rmr649led_dc20a18c",
+              "walls": [
+                "wall-haaz367pqeauiwb4xed5",
+                "wall-kqt747oabpelayfr2mjp",
+                "wall-zrjglaktg53ipvs6jr2m",
+                "wall-dwb6aloz7hs5t66f4ife"
+              ]
+            },
+            {
+              "id": "room_rmrw02lri_0ba38161",
+              "walls": [
+                "wall-iino75qm2wdewen72nll",
+                "wall-ckddpkezy577lpikbpqg",
+                "wall-t4tcs6xlo2dqjkpadwzc",
+                "wall-sc3ljmgmn4zrwtppxo2h",
+                "wall-hfz7ox5zbthnxm4mqbuy",
+                "wall-bete2ag5wnvlncl5jhu7",
+                "wall-bo3inpzztjbzrcw47lsp"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "opening_opening_opening_omrofprif_7784b7e9__29fe87b9",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofq42q_9200b091__5f0d2d75",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofq8m9_0841fe54__c4e55d5b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofqdpd_dd144f6f__03f3858b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofqizl_86300ea7__2ad53f23",
+              "host": {
+                "kind": "wall",
+                "id": "wall-alcvh5ga6j7e5x3op5tc"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofquah_f388257b__5bbb9e55",
+              "host": {
+                "kind": "wall",
+                "id": "wall-qmy7bgimkth5tpxgz5i7"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofrhyk_611cbcf8__d20832b4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-53j7d6pdcz57lvotlzow"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofs52o_6c15ed07__9b6d15bb",
+              "host": {
+                "kind": "wall",
+                "id": "wall-zr7oe7rnzbrgvsdqudxk"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofsg07_48ef23d2__e5652699",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i7osgrxmw5w5xxgbjkkr"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofssrd_1903ee98__fa8accd4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-pjmicsmkcld7jucdctbm"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omroft73v_31833065__333c2d5d",
+              "host": {
+                "kind": "wall",
+                "id": "wall-pqga2reccwg6opllp6d6"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omroftner_c956f420__c6769b84",
+              "host": {
+                "kind": "wall",
+                "id": "wall-zrjglaktg53ipvs6jr2m"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrw03nmd_34337a9c__69fed6f4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-bo3inpzztjbzrcw47lsp"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omscygqa6_c1044181__572e4ac0",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tmzttfrqo4ztyy6qotmo"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omsdjwbjb_9a9781fa__b51664ef",
+              "host": {
+                "kind": "wall",
+                "id": "wall-t4tcs6xlo2dqjkpadwzc"
+              }
+            }
+          ],
+          "partitions": [
+            "partition_partition_partition_partition-msjey_30638872"
+          ]
+        },
+        {
+          "space": "smt2ntdrc",
+          "catalogue": [
+            "wall-2eucbn3sjkwzvf4b3act",
+            "wall-2usa6revex56rfqmyco7",
+            "wall-3wz325trjuryiupvsydh",
+            "wall-476zzkw2jxxbh63l6fdz",
+            "wall-5iqeagxsbzr3e5fkmzki",
+            "wall-64w23724ytqlpn4dwuji",
+            "wall-6hmxseqawocl5aovyl4q",
+            "wall-a3chndghyeyejwlzh3qu",
+            "wall-bzpzlzu3lvtfyy72376i",
+            "wall-d3oozp2qhm3j2j6cd6in",
+            "wall-g3dftpseywekvpt4k67p",
+            "wall-h3dygiftil6yaygz52ya",
+            "wall-ifcvvddak57lcr6rvj7b",
+            "wall-jql6w4xlkmzabb4aop55",
+            "wall-l4q3qagufmhwfphbe5sv",
+            "wall-mp3k4jxsnn6kwv7shofd",
+            "wall-nbymbf774txw5m4qmr6p",
+            "wall-o2crvdrfl4ahexbsdd5x",
+            "wall-r2ztmdpqipq7eqfr3ap5",
+            "wall-s6zz3fh4qw6gt27kt2m5",
+            "wall-sprzsjlxbsbu7wbe7bkn",
+            "wall-ssyabmw66dwoa2ie63fp",
+            "wall-tmwlshmvgrekfisixtfw",
+            "wall-tndhzskrw3muhqks23d3",
+            "wall-ve2prtrime2jjswzex4q",
+            "wall-w3hm5wrgpizkyodu3hzz",
+            "wall-xskvpe4geuvpfdz5ikqy",
+            "wall-yu5o7ku4udlhh2ritqdv",
+            "wall-zpkidgwvdbnba3swhcz2",
+            "wall-zzsng72sgzicnmwqbfju"
+          ],
+          "rooms": [
+            {
+              "id": "rmt2ocwrr-0",
+              "walls": [
+                "wall-2usa6revex56rfqmyco7",
+                "wall-mp3k4jxsnn6kwv7shofd",
+                "wall-r2ztmdpqipq7eqfr3ap5",
+                "wall-bzpzlzu3lvtfyy72376i",
+                "wall-s6zz3fh4qw6gt27kt2m5"
+              ]
+            },
+            {
+              "id": "rmt2oi9nt-0",
+              "walls": [
+                "wall-g3dftpseywekvpt4k67p",
+                "wall-d3oozp2qhm3j2j6cd6in",
+                "wall-tndhzskrw3muhqks23d3",
+                "wall-r2ztmdpqipq7eqfr3ap5",
+                "wall-476zzkw2jxxbh63l6fdz"
+              ]
+            },
+            {
+              "id": "rmt2owt96-0",
+              "walls": [
+                "wall-sprzsjlxbsbu7wbe7bkn",
+                "wall-s6zz3fh4qw6gt27kt2m5",
+                "wall-a3chndghyeyejwlzh3qu",
+                "wall-ssyabmw66dwoa2ie63fp"
+              ]
+            },
+            {
+              "id": "rmt2qilmg-0",
+              "walls": [
+                "wall-64w23724ytqlpn4dwuji",
+                "wall-h3dygiftil6yaygz52ya",
+                "wall-xskvpe4geuvpfdz5ikqy",
+                "wall-o2crvdrfl4ahexbsdd5x",
+                "wall-tmwlshmvgrekfisixtfw"
+              ]
+            },
+            {
+              "id": "rmt2qszz3-0",
+              "walls": [
+                "wall-bzpzlzu3lvtfyy72376i",
+                "wall-tndhzskrw3muhqks23d3",
+                "wall-d3oozp2qhm3j2j6cd6in",
+                "wall-2eucbn3sjkwzvf4b3act",
+                "wall-ve2prtrime2jjswzex4q",
+                "wall-l4q3qagufmhwfphbe5sv",
+                "wall-xskvpe4geuvpfdz5ikqy",
+                "wall-h3dygiftil6yaygz52ya",
+                "wall-5iqeagxsbzr3e5fkmzki",
+                "wall-zzsng72sgzicnmwqbfju",
+                "wall-a3chndghyeyejwlzh3qu"
+              ]
+            },
+            {
+              "id": "rmt7ilblf-0",
+              "walls": [
+                "wall-ifcvvddak57lcr6rvj7b",
+                "wall-ssyabmw66dwoa2ie63fp",
+                "wall-zzsng72sgzicnmwqbfju",
+                "wall-w3hm5wrgpizkyodu3hzz",
+                "wall-6hmxseqawocl5aovyl4q",
+                "wall-3wz325trjuryiupvsydh"
+              ]
+            },
+            {
+              "id": "rmt7ilblf-1",
+              "walls": [
+                "wall-nbymbf774txw5m4qmr6p",
+                "wall-3wz325trjuryiupvsydh",
+                "wall-jql6w4xlkmzabb4aop55",
+                "wall-zpkidgwvdbnba3swhcz2"
+              ]
+            },
+            {
+              "id": "rmt7im6kr-0",
+              "walls": [
+                "wall-w3hm5wrgpizkyodu3hzz",
+                "wall-5iqeagxsbzr3e5fkmzki",
+                "wall-64w23724ytqlpn4dwuji",
+                "wall-yu5o7ku4udlhh2ritqdv",
+                "wall-jql6w4xlkmzabb4aop55",
+                "wall-6hmxseqawocl5aovyl4q"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "omt3lscdn",
+              "host": {
+                "kind": "wall",
+                "id": "wall-mp3k4jxsnn6kwv7shofd"
+              }
+            },
+            {
+              "id": "omt3lsoai",
+              "host": {
+                "kind": "wall",
+                "id": "wall-476zzkw2jxxbh63l6fdz"
+              }
+            },
+            {
+              "id": "omt40527r",
+              "host": {
+                "kind": "wall",
+                "id": "wall-bzpzlzu3lvtfyy72376i"
+              }
+            },
+            {
+              "id": "omt405d7z",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tndhzskrw3muhqks23d3"
+              }
+            },
+            {
+              "id": "omt405rb7",
+              "host": {
+                "kind": "wall",
+                "id": "wall-h3dygiftil6yaygz52ya"
+              }
+            },
+            {
+              "id": "omt4062ce",
+              "host": {
+                "kind": "wall",
+                "id": "wall-5iqeagxsbzr3e5fkmzki"
+              }
+            },
+            {
+              "id": "omt406azw",
+              "host": {
+                "kind": "wall",
+                "id": "wall-a3chndghyeyejwlzh3qu"
+              }
+            },
+            {
+              "id": "omt406xwk",
+              "host": {
+                "kind": "wall",
+                "id": "wall-w3hm5wrgpizkyodu3hzz"
+              }
+            },
+            {
+              "id": "omt407f7p",
+              "host": {
+                "kind": "wall",
+                "id": "wall-jql6w4xlkmzabb4aop55"
+              }
+            },
+            {
+              "id": "omt408bz9",
+              "host": {
+                "kind": "wall",
+                "id": "wall-ve2prtrime2jjswzex4q"
+              }
+            },
+            {
+              "id": "omt409fxg",
+              "host": {
+                "kind": "wall",
+                "id": "wall-sprzsjlxbsbu7wbe7bkn"
+              }
+            },
+            {
+              "id": "omt409nrf",
+              "host": {
+                "kind": "wall",
+                "id": "wall-ifcvvddak57lcr6rvj7b"
+              }
+            },
+            {
+              "id": "omt40ak4b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tmwlshmvgrekfisixtfw"
+              }
+            },
+            {
+              "id": "omtrdlvf0",
+              "host": {
+                "kind": "wall",
+                "id": "wall-yu5o7ku4udlhh2ritqdv"
+              }
+            }
+          ],
+          "partitions": []
+        }
+      ],
+      "fullConfigSha256": "f9ddddf862d7a4bb88ad180fd41533ef958df9edeb68f1064953e2972ac610c4"
+    },
+    {
+      "label": "test/fixtures/plan-corpus/v1.82.0.json/config",
+      "fingerprint": "669a6d708da92bed54778fb78e48261a009cfa4f2038ae3a42af8656ef16ff81",
+      "ok": true,
+      "identity": [
+        {
+          "space": "space_f1_fc3db9d6",
+          "catalogue": [
+            "wall-3tksi2x4d7irluatigay",
+            "wall-53j7d6pdcz57lvotlzow",
+            "wall-5yxamppuf3shaqry4xbq",
+            "wall-alcvh5ga6j7e5x3op5tc",
+            "wall-au44kj5qyek2jiawyb7t",
+            "wall-bete2ag5wnvlncl5jhu7",
+            "wall-bo3inpzztjbzrcw47lsp",
+            "wall-ckddpkezy577lpikbpqg",
+            "wall-dwb6aloz7hs5t66f4ife",
+            "wall-haaz367pqeauiwb4xed5",
+            "wall-hfz7ox5zbthnxm4mqbuy",
+            "wall-i2cy275g3luepoz2sewe",
+            "wall-i7osgrxmw5w5xxgbjkkr",
+            "wall-iino75qm2wdewen72nll",
+            "wall-k2soisxbupviesnkmobz",
+            "wall-kqt747oabpelayfr2mjp",
+            "wall-lctt5zpr4d6eehdk7li7",
+            "wall-mbgnuxp4nd5yyupnm5no",
+            "wall-pez4j2mzv47kgdixybsi",
+            "wall-pjmicsmkcld7jucdctbm",
+            "wall-pqga2reccwg6opllp6d6",
+            "wall-qmy7bgimkth5tpxgz5i7",
+            "wall-rqcycnlfqak6jblywzxv",
+            "wall-sc3ljmgmn4zrwtppxo2h",
+            "wall-sg2r73un6ieuff4v5dgt",
+            "wall-t4tcs6xlo2dqjkpadwzc",
+            "wall-tmzttfrqo4ztyy6qotmo",
+            "wall-uky6hed33l52pps3o6sv",
+            "wall-xretwxcna5o45y7if7e4",
+            "wall-xtj4ce7l3ps2bzjsf2fx",
+            "wall-zr7oe7rnzbrgvsdqudxk",
+            "wall-zrjglaktg53ipvs6jr2m"
+          ],
+          "rooms": [
+            {
+              "id": "room_rmr643kht_fc013329",
+              "walls": [
+                "wall-alcvh5ga6j7e5x3op5tc",
+                "wall-i2cy275g3luepoz2sewe",
+                "wall-5yxamppuf3shaqry4xbq",
+                "wall-iino75qm2wdewen72nll",
+                "wall-bo3inpzztjbzrcw47lsp",
+                "wall-bete2ag5wnvlncl5jhu7",
+                "wall-i7osgrxmw5w5xxgbjkkr",
+                "wall-3tksi2x4d7irluatigay",
+                "wall-mbgnuxp4nd5yyupnm5no",
+                "wall-k2soisxbupviesnkmobz",
+                "wall-xtj4ce7l3ps2bzjsf2fx",
+                "wall-au44kj5qyek2jiawyb7t",
+                "wall-kqt747oabpelayfr2mjp"
+              ]
+            },
+            {
+              "id": "room_rmr644g7a_5b194bc3",
+              "walls": [
+                "wall-zrjglaktg53ipvs6jr2m",
+                "wall-au44kj5qyek2jiawyb7t",
+                "wall-pqga2reccwg6opllp6d6",
+                "wall-rqcycnlfqak6jblywzxv",
+                "wall-uky6hed33l52pps3o6sv"
+              ]
+            },
+            {
+              "id": "room_rmr645ohu_db4d7cf7",
+              "walls": [
+                "wall-sg2r73un6ieuff4v5dgt",
+                "wall-rqcycnlfqak6jblywzxv",
+                "wall-pjmicsmkcld7jucdctbm",
+                "wall-tmzttfrqo4ztyy6qotmo"
+              ]
+            },
+            {
+              "id": "room_rmr6468lt_2b92791d",
+              "walls": [
+                "wall-lctt5zpr4d6eehdk7li7",
+                "wall-dwb6aloz7hs5t66f4ife",
+                "wall-uky6hed33l52pps3o6sv",
+                "wall-sg2r73un6ieuff4v5dgt",
+                "wall-53j7d6pdcz57lvotlzow"
+              ]
+            },
+            {
+              "id": "room_rmr646qnu_83ffdacc",
+              "walls": [
+                "wall-pjmicsmkcld7jucdctbm",
+                "wall-pqga2reccwg6opllp6d6",
+                "wall-xtj4ce7l3ps2bzjsf2fx",
+                "wall-k2soisxbupviesnkmobz",
+                "wall-mbgnuxp4nd5yyupnm5no",
+                "wall-3tksi2x4d7irluatigay",
+                "wall-pez4j2mzv47kgdixybsi",
+                "wall-qmy7bgimkth5tpxgz5i7"
+              ]
+            },
+            {
+              "id": "room_rmr647dtw_ec73d074",
+              "walls": [
+                "wall-pez4j2mzv47kgdixybsi",
+                "wall-i7osgrxmw5w5xxgbjkkr",
+                "wall-hfz7ox5zbthnxm4mqbuy",
+                "wall-xretwxcna5o45y7if7e4",
+                "wall-zr7oe7rnzbrgvsdqudxk"
+              ]
+            },
+            {
+              "id": "room_rmr649led_dc20a18c",
+              "walls": [
+                "wall-haaz367pqeauiwb4xed5",
+                "wall-kqt747oabpelayfr2mjp",
+                "wall-zrjglaktg53ipvs6jr2m",
+                "wall-dwb6aloz7hs5t66f4ife"
+              ]
+            },
+            {
+              "id": "room_rmrw02lri_0ba38161",
+              "walls": [
+                "wall-iino75qm2wdewen72nll",
+                "wall-ckddpkezy577lpikbpqg",
+                "wall-t4tcs6xlo2dqjkpadwzc",
+                "wall-sc3ljmgmn4zrwtppxo2h",
+                "wall-hfz7ox5zbthnxm4mqbuy",
+                "wall-bete2ag5wnvlncl5jhu7",
+                "wall-bo3inpzztjbzrcw47lsp"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "opening_opening_opening_omrofprif_7784b7e9__29fe87b9",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofq42q_9200b091__5f0d2d75",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofq8m9_0841fe54__c4e55d5b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofqdpd_dd144f6f__03f3858b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofqizl_86300ea7__2ad53f23",
+              "host": {
+                "kind": "wall",
+                "id": "wall-alcvh5ga6j7e5x3op5tc"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofquah_f388257b__5bbb9e55",
+              "host": {
+                "kind": "wall",
+                "id": "wall-qmy7bgimkth5tpxgz5i7"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofrhyk_611cbcf8__d20832b4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-53j7d6pdcz57lvotlzow"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofs52o_6c15ed07__9b6d15bb",
+              "host": {
+                "kind": "wall",
+                "id": "wall-zr7oe7rnzbrgvsdqudxk"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofsg07_48ef23d2__e5652699",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i7osgrxmw5w5xxgbjkkr"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofssrd_1903ee98__fa8accd4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-pjmicsmkcld7jucdctbm"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omroft73v_31833065__333c2d5d",
+              "host": {
+                "kind": "wall",
+                "id": "wall-pqga2reccwg6opllp6d6"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omroftner_c956f420__c6769b84",
+              "host": {
+                "kind": "wall",
+                "id": "wall-zrjglaktg53ipvs6jr2m"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrw03nmd_34337a9c__69fed6f4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-bo3inpzztjbzrcw47lsp"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omscygqa6_c1044181__572e4ac0",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tmzttfrqo4ztyy6qotmo"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omsdjwbjb_9a9781fa__b51664ef",
+              "host": {
+                "kind": "wall",
+                "id": "wall-t4tcs6xlo2dqjkpadwzc"
+              }
+            }
+          ],
+          "partitions": [
+            "partition_partition_partition_partition-msjey_30638872"
+          ]
+        },
+        {
+          "space": "smt2ntdrc",
+          "catalogue": [
+            "wall-2eucbn3sjkwzvf4b3act",
+            "wall-2usa6revex56rfqmyco7",
+            "wall-3wz325trjuryiupvsydh",
+            "wall-476zzkw2jxxbh63l6fdz",
+            "wall-5iqeagxsbzr3e5fkmzki",
+            "wall-64w23724ytqlpn4dwuji",
+            "wall-6hmxseqawocl5aovyl4q",
+            "wall-a3chndghyeyejwlzh3qu",
+            "wall-bzpzlzu3lvtfyy72376i",
+            "wall-d3oozp2qhm3j2j6cd6in",
+            "wall-g3dftpseywekvpt4k67p",
+            "wall-h3dygiftil6yaygz52ya",
+            "wall-ifcvvddak57lcr6rvj7b",
+            "wall-jql6w4xlkmzabb4aop55",
+            "wall-l4q3qagufmhwfphbe5sv",
+            "wall-mp3k4jxsnn6kwv7shofd",
+            "wall-nbymbf774txw5m4qmr6p",
+            "wall-o2crvdrfl4ahexbsdd5x",
+            "wall-r2ztmdpqipq7eqfr3ap5",
+            "wall-s6zz3fh4qw6gt27kt2m5",
+            "wall-sprzsjlxbsbu7wbe7bkn",
+            "wall-ssyabmw66dwoa2ie63fp",
+            "wall-tmwlshmvgrekfisixtfw",
+            "wall-tndhzskrw3muhqks23d3",
+            "wall-ve2prtrime2jjswzex4q",
+            "wall-w3hm5wrgpizkyodu3hzz",
+            "wall-xskvpe4geuvpfdz5ikqy",
+            "wall-yu5o7ku4udlhh2ritqdv",
+            "wall-zpkidgwvdbnba3swhcz2",
+            "wall-zzsng72sgzicnmwqbfju"
+          ],
+          "rooms": [
+            {
+              "id": "rmt2ocwrr-0",
+              "walls": [
+                "wall-2usa6revex56rfqmyco7",
+                "wall-mp3k4jxsnn6kwv7shofd",
+                "wall-r2ztmdpqipq7eqfr3ap5",
+                "wall-bzpzlzu3lvtfyy72376i",
+                "wall-s6zz3fh4qw6gt27kt2m5"
+              ]
+            },
+            {
+              "id": "rmt2oi9nt-0",
+              "walls": [
+                "wall-g3dftpseywekvpt4k67p",
+                "wall-d3oozp2qhm3j2j6cd6in",
+                "wall-tndhzskrw3muhqks23d3",
+                "wall-r2ztmdpqipq7eqfr3ap5",
+                "wall-476zzkw2jxxbh63l6fdz"
+              ]
+            },
+            {
+              "id": "rmt2owt96-0",
+              "walls": [
+                "wall-sprzsjlxbsbu7wbe7bkn",
+                "wall-s6zz3fh4qw6gt27kt2m5",
+                "wall-a3chndghyeyejwlzh3qu",
+                "wall-ssyabmw66dwoa2ie63fp"
+              ]
+            },
+            {
+              "id": "rmt2qilmg-0",
+              "walls": [
+                "wall-64w23724ytqlpn4dwuji",
+                "wall-h3dygiftil6yaygz52ya",
+                "wall-xskvpe4geuvpfdz5ikqy",
+                "wall-o2crvdrfl4ahexbsdd5x",
+                "wall-tmwlshmvgrekfisixtfw"
+              ]
+            },
+            {
+              "id": "rmt2qszz3-0",
+              "walls": [
+                "wall-bzpzlzu3lvtfyy72376i",
+                "wall-tndhzskrw3muhqks23d3",
+                "wall-d3oozp2qhm3j2j6cd6in",
+                "wall-2eucbn3sjkwzvf4b3act",
+                "wall-ve2prtrime2jjswzex4q",
+                "wall-l4q3qagufmhwfphbe5sv",
+                "wall-xskvpe4geuvpfdz5ikqy",
+                "wall-h3dygiftil6yaygz52ya",
+                "wall-5iqeagxsbzr3e5fkmzki",
+                "wall-zzsng72sgzicnmwqbfju",
+                "wall-a3chndghyeyejwlzh3qu"
+              ]
+            },
+            {
+              "id": "rmt7ilblf-0",
+              "walls": [
+                "wall-ifcvvddak57lcr6rvj7b",
+                "wall-ssyabmw66dwoa2ie63fp",
+                "wall-zzsng72sgzicnmwqbfju",
+                "wall-w3hm5wrgpizkyodu3hzz",
+                "wall-6hmxseqawocl5aovyl4q",
+                "wall-3wz325trjuryiupvsydh"
+              ]
+            },
+            {
+              "id": "rmt7ilblf-1",
+              "walls": [
+                "wall-nbymbf774txw5m4qmr6p",
+                "wall-3wz325trjuryiupvsydh",
+                "wall-jql6w4xlkmzabb4aop55",
+                "wall-zpkidgwvdbnba3swhcz2"
+              ]
+            },
+            {
+              "id": "rmt7im6kr-0",
+              "walls": [
+                "wall-w3hm5wrgpizkyodu3hzz",
+                "wall-5iqeagxsbzr3e5fkmzki",
+                "wall-64w23724ytqlpn4dwuji",
+                "wall-yu5o7ku4udlhh2ritqdv",
+                "wall-jql6w4xlkmzabb4aop55",
+                "wall-6hmxseqawocl5aovyl4q"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "omt3lscdn",
+              "host": {
+                "kind": "wall",
+                "id": "wall-mp3k4jxsnn6kwv7shofd"
+              }
+            },
+            {
+              "id": "omt3lsoai",
+              "host": {
+                "kind": "wall",
+                "id": "wall-476zzkw2jxxbh63l6fdz"
+              }
+            },
+            {
+              "id": "omt40527r",
+              "host": {
+                "kind": "wall",
+                "id": "wall-bzpzlzu3lvtfyy72376i"
+              }
+            },
+            {
+              "id": "omt405d7z",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tndhzskrw3muhqks23d3"
+              }
+            },
+            {
+              "id": "omt405rb7",
+              "host": {
+                "kind": "wall",
+                "id": "wall-h3dygiftil6yaygz52ya"
+              }
+            },
+            {
+              "id": "omt4062ce",
+              "host": {
+                "kind": "wall",
+                "id": "wall-5iqeagxsbzr3e5fkmzki"
+              }
+            },
+            {
+              "id": "omt406azw",
+              "host": {
+                "kind": "wall",
+                "id": "wall-a3chndghyeyejwlzh3qu"
+              }
+            },
+            {
+              "id": "omt406xwk",
+              "host": {
+                "kind": "wall",
+                "id": "wall-w3hm5wrgpizkyodu3hzz"
+              }
+            },
+            {
+              "id": "omt407f7p",
+              "host": {
+                "kind": "wall",
+                "id": "wall-jql6w4xlkmzabb4aop55"
+              }
+            },
+            {
+              "id": "omt408bz9",
+              "host": {
+                "kind": "wall",
+                "id": "wall-ve2prtrime2jjswzex4q"
+              }
+            },
+            {
+              "id": "omt409fxg",
+              "host": {
+                "kind": "wall",
+                "id": "wall-sprzsjlxbsbu7wbe7bkn"
+              }
+            },
+            {
+              "id": "omt409nrf",
+              "host": {
+                "kind": "wall",
+                "id": "wall-ifcvvddak57lcr6rvj7b"
+              }
+            },
+            {
+              "id": "omt40ak4b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tmwlshmvgrekfisixtfw"
+              }
+            },
+            {
+              "id": "omtrdlvf0",
+              "host": {
+                "kind": "wall",
+                "id": "wall-yu5o7ku4udlhh2ritqdv"
+              }
+            }
+          ],
+          "partitions": []
+        }
+      ],
+      "fullConfigSha256": "15da29c8f7d6ccaca35d1fbda3fd12d3f2ff03f156bf2fe6140f1ecf5ec645a2"
+    },
+    {
+      "label": "test/fixtures/plan-corpus/v1.86.0-beta.1.json/config",
+      "fingerprint": "cff1faedff56228150a388257e95084a7c8228f34f1a674fa23f14b16562b72d",
+      "ok": true,
+      "identity": [
+        {
+          "space": "space_f1_fc3db9d6",
+          "catalogue": [
+            "wall-3tksi2x4d7irluatigay",
+            "wall-53j7d6pdcz57lvotlzow",
+            "wall-5yxamppuf3shaqry4xbq",
+            "wall-alcvh5ga6j7e5x3op5tc",
+            "wall-au44kj5qyek2jiawyb7t",
+            "wall-bete2ag5wnvlncl5jhu7",
+            "wall-bo3inpzztjbzrcw47lsp",
+            "wall-ckddpkezy577lpikbpqg",
+            "wall-dwb6aloz7hs5t66f4ife",
+            "wall-haaz367pqeauiwb4xed5",
+            "wall-hfz7ox5zbthnxm4mqbuy",
+            "wall-i2cy275g3luepoz2sewe",
+            "wall-i7osgrxmw5w5xxgbjkkr",
+            "wall-iino75qm2wdewen72nll",
+            "wall-k2soisxbupviesnkmobz",
+            "wall-kqt747oabpelayfr2mjp",
+            "wall-lctt5zpr4d6eehdk7li7",
+            "wall-pez4j2mzv47kgdixybsi",
+            "wall-pjmicsmkcld7jucdctbm",
+            "wall-pqga2reccwg6opllp6d6",
+            "wall-qmy7bgimkth5tpxgz5i7",
+            "wall-rqcycnlfqak6jblywzxv",
+            "wall-sc3ljmgmn4zrwtppxo2h",
+            "wall-sg2r73un6ieuff4v5dgt",
+            "wall-t4tcs6xlo2dqjkpadwzc",
+            "wall-tmzttfrqo4ztyy6qotmo",
+            "wall-uky6hed33l52pps3o6sv",
+            "wall-xretwxcna5o45y7if7e4",
+            "wall-zr7oe7rnzbrgvsdqudxk",
+            "wall-zrjglaktg53ipvs6jr2m"
+          ],
+          "rooms": [
+            {
+              "id": "room_rmr643kht_fc013329",
+              "walls": [
+                "wall-alcvh5ga6j7e5x3op5tc",
+                "wall-i2cy275g3luepoz2sewe",
+                "wall-5yxamppuf3shaqry4xbq",
+                "wall-iino75qm2wdewen72nll",
+                "wall-bo3inpzztjbzrcw47lsp",
+                "wall-bete2ag5wnvlncl5jhu7",
+                "wall-i7osgrxmw5w5xxgbjkkr",
+                "wall-3tksi2x4d7irluatigay",
+                "wall-k2soisxbupviesnkmobz",
+                "wall-au44kj5qyek2jiawyb7t",
+                "wall-kqt747oabpelayfr2mjp"
+              ]
+            },
+            {
+              "id": "room_rmr644g7a_5b194bc3",
+              "walls": [
+                "wall-zrjglaktg53ipvs6jr2m",
+                "wall-au44kj5qyek2jiawyb7t",
+                "wall-pqga2reccwg6opllp6d6",
+                "wall-rqcycnlfqak6jblywzxv",
+                "wall-uky6hed33l52pps3o6sv"
+              ]
+            },
+            {
+              "id": "room_rmr645ohu_db4d7cf7",
+              "walls": [
+                "wall-sg2r73un6ieuff4v5dgt",
+                "wall-rqcycnlfqak6jblywzxv",
+                "wall-pjmicsmkcld7jucdctbm",
+                "wall-tmzttfrqo4ztyy6qotmo"
+              ]
+            },
+            {
+              "id": "room_rmr6468lt_2b92791d",
+              "walls": [
+                "wall-lctt5zpr4d6eehdk7li7",
+                "wall-dwb6aloz7hs5t66f4ife",
+                "wall-uky6hed33l52pps3o6sv",
+                "wall-sg2r73un6ieuff4v5dgt",
+                "wall-53j7d6pdcz57lvotlzow"
+              ]
+            },
+            {
+              "id": "room_rmr646qnu_83ffdacc",
+              "walls": [
+                "wall-pjmicsmkcld7jucdctbm",
+                "wall-pqga2reccwg6opllp6d6",
+                "wall-k2soisxbupviesnkmobz",
+                "wall-3tksi2x4d7irluatigay",
+                "wall-pez4j2mzv47kgdixybsi",
+                "wall-qmy7bgimkth5tpxgz5i7"
+              ]
+            },
+            {
+              "id": "room_rmr647dtw_ec73d074",
+              "walls": [
+                "wall-pez4j2mzv47kgdixybsi",
+                "wall-i7osgrxmw5w5xxgbjkkr",
+                "wall-hfz7ox5zbthnxm4mqbuy",
+                "wall-xretwxcna5o45y7if7e4",
+                "wall-zr7oe7rnzbrgvsdqudxk"
+              ]
+            },
+            {
+              "id": "room_rmr649led_dc20a18c",
+              "walls": [
+                "wall-haaz367pqeauiwb4xed5",
+                "wall-kqt747oabpelayfr2mjp",
+                "wall-zrjglaktg53ipvs6jr2m",
+                "wall-dwb6aloz7hs5t66f4ife"
+              ]
+            },
+            {
+              "id": "room_rmrw02lri_0ba38161",
+              "walls": [
+                "wall-iino75qm2wdewen72nll",
+                "wall-ckddpkezy577lpikbpqg",
+                "wall-t4tcs6xlo2dqjkpadwzc",
+                "wall-sc3ljmgmn4zrwtppxo2h",
+                "wall-hfz7ox5zbthnxm4mqbuy",
+                "wall-bete2ag5wnvlncl5jhu7",
+                "wall-bo3inpzztjbzrcw47lsp"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "opening_opening_opening_omrofprif_7784b7e9__29fe87b9",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofq42q_9200b091__5f0d2d75",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofq8m9_0841fe54__c4e55d5b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofqdpd_dd144f6f__03f3858b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofqizl_86300ea7__2ad53f23",
+              "host": {
+                "kind": "wall",
+                "id": "wall-alcvh5ga6j7e5x3op5tc"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofquah_f388257b__5bbb9e55",
+              "host": {
+                "kind": "wall",
+                "id": "wall-qmy7bgimkth5tpxgz5i7"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofrhyk_611cbcf8__d20832b4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-53j7d6pdcz57lvotlzow"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofs52o_6c15ed07__9b6d15bb",
+              "host": {
+                "kind": "wall",
+                "id": "wall-zr7oe7rnzbrgvsdqudxk"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofsg07_48ef23d2__e5652699",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i7osgrxmw5w5xxgbjkkr"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofssrd_1903ee98__fa8accd4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-pjmicsmkcld7jucdctbm"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omroft73v_31833065__333c2d5d",
+              "host": {
+                "kind": "wall",
+                "id": "wall-pqga2reccwg6opllp6d6"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omroftner_c956f420__c6769b84",
+              "host": {
+                "kind": "wall",
+                "id": "wall-zrjglaktg53ipvs6jr2m"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrw03nmd_34337a9c__69fed6f4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-bo3inpzztjbzrcw47lsp"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omscygqa6_c1044181__572e4ac0",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tmzttfrqo4ztyy6qotmo"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omsdjwbjb_9a9781fa__b51664ef",
+              "host": {
+                "kind": "wall",
+                "id": "wall-t4tcs6xlo2dqjkpadwzc"
+              }
+            }
+          ],
+          "partitions": [
+            "partition_partition_partition_partition-msjey_30638872"
+          ]
+        },
+        {
+          "space": "smt2ntdrc",
+          "catalogue": [
+            "wall-2eucbn3sjkwzvf4b3act",
+            "wall-2usa6revex56rfqmyco7",
+            "wall-3wz325trjuryiupvsydh",
+            "wall-476zzkw2jxxbh63l6fdz",
+            "wall-5iqeagxsbzr3e5fkmzki",
+            "wall-64w23724ytqlpn4dwuji",
+            "wall-6hmxseqawocl5aovyl4q",
+            "wall-a3chndghyeyejwlzh3qu",
+            "wall-bzpzlzu3lvtfyy72376i",
+            "wall-d3oozp2qhm3j2j6cd6in",
+            "wall-g3dftpseywekvpt4k67p",
+            "wall-h3dygiftil6yaygz52ya",
+            "wall-ifcvvddak57lcr6rvj7b",
+            "wall-jql6w4xlkmzabb4aop55",
+            "wall-l4q3qagufmhwfphbe5sv",
+            "wall-mp3k4jxsnn6kwv7shofd",
+            "wall-nbymbf774txw5m4qmr6p",
+            "wall-o2crvdrfl4ahexbsdd5x",
+            "wall-r2ztmdpqipq7eqfr3ap5",
+            "wall-s6zz3fh4qw6gt27kt2m5",
+            "wall-sprzsjlxbsbu7wbe7bkn",
+            "wall-ssyabmw66dwoa2ie63fp",
+            "wall-tmwlshmvgrekfisixtfw",
+            "wall-tndhzskrw3muhqks23d3",
+            "wall-ve2prtrime2jjswzex4q",
+            "wall-xskvpe4geuvpfdz5ikqy",
+            "wall-yu5o7ku4udlhh2ritqdv",
+            "wall-zpkidgwvdbnba3swhcz2",
+            "wall-zzsng72sgzicnmwqbfju"
+          ],
+          "rooms": [
+            {
+              "id": "rmt2ocwrr-0",
+              "walls": [
+                "wall-2usa6revex56rfqmyco7",
+                "wall-mp3k4jxsnn6kwv7shofd",
+                "wall-r2ztmdpqipq7eqfr3ap5",
+                "wall-bzpzlzu3lvtfyy72376i",
+                "wall-s6zz3fh4qw6gt27kt2m5"
+              ]
+            },
+            {
+              "id": "rmt2oi9nt-0",
+              "walls": [
+                "wall-g3dftpseywekvpt4k67p",
+                "wall-d3oozp2qhm3j2j6cd6in",
+                "wall-tndhzskrw3muhqks23d3",
+                "wall-r2ztmdpqipq7eqfr3ap5",
+                "wall-476zzkw2jxxbh63l6fdz"
+              ]
+            },
+            {
+              "id": "rmt2owt96-0",
+              "walls": [
+                "wall-sprzsjlxbsbu7wbe7bkn",
+                "wall-s6zz3fh4qw6gt27kt2m5",
+                "wall-a3chndghyeyejwlzh3qu",
+                "wall-ssyabmw66dwoa2ie63fp"
+              ]
+            },
+            {
+              "id": "rmt2qilmg-0",
+              "walls": [
+                "wall-64w23724ytqlpn4dwuji",
+                "wall-h3dygiftil6yaygz52ya",
+                "wall-xskvpe4geuvpfdz5ikqy",
+                "wall-o2crvdrfl4ahexbsdd5x",
+                "wall-tmwlshmvgrekfisixtfw"
+              ]
+            },
+            {
+              "id": "rmt2qszz3-0",
+              "walls": [
+                "wall-bzpzlzu3lvtfyy72376i",
+                "wall-tndhzskrw3muhqks23d3",
+                "wall-d3oozp2qhm3j2j6cd6in",
+                "wall-2eucbn3sjkwzvf4b3act",
+                "wall-ve2prtrime2jjswzex4q",
+                "wall-l4q3qagufmhwfphbe5sv",
+                "wall-xskvpe4geuvpfdz5ikqy",
+                "wall-h3dygiftil6yaygz52ya",
+                "wall-5iqeagxsbzr3e5fkmzki",
+                "wall-zzsng72sgzicnmwqbfju",
+                "wall-a3chndghyeyejwlzh3qu"
+              ]
+            },
+            {
+              "id": "rmt7ilblf-0",
+              "walls": [
+                "wall-ifcvvddak57lcr6rvj7b",
+                "wall-ssyabmw66dwoa2ie63fp",
+                "wall-zzsng72sgzicnmwqbfju",
+                "wall-6hmxseqawocl5aovyl4q",
+                "wall-3wz325trjuryiupvsydh"
+              ]
+            },
+            {
+              "id": "rmt7ilblf-1",
+              "walls": [
+                "wall-nbymbf774txw5m4qmr6p",
+                "wall-3wz325trjuryiupvsydh",
+                "wall-jql6w4xlkmzabb4aop55",
+                "wall-zpkidgwvdbnba3swhcz2"
+              ]
+            },
+            {
+              "id": "rmt7im6kr-0",
+              "walls": [
+                "wall-5iqeagxsbzr3e5fkmzki",
+                "wall-64w23724ytqlpn4dwuji",
+                "wall-yu5o7ku4udlhh2ritqdv",
+                "wall-jql6w4xlkmzabb4aop55",
+                "wall-6hmxseqawocl5aovyl4q"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "omt3lscdn",
+              "host": {
+                "kind": "wall",
+                "id": "wall-mp3k4jxsnn6kwv7shofd"
+              }
+            },
+            {
+              "id": "omt3lsoai",
+              "host": {
+                "kind": "wall",
+                "id": "wall-476zzkw2jxxbh63l6fdz"
+              }
+            },
+            {
+              "id": "omt40527r",
+              "host": {
+                "kind": "wall",
+                "id": "wall-bzpzlzu3lvtfyy72376i"
+              }
+            },
+            {
+              "id": "omt405d7z",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tndhzskrw3muhqks23d3"
+              }
+            },
+            {
+              "id": "omt405rb7",
+              "host": {
+                "kind": "wall",
+                "id": "wall-h3dygiftil6yaygz52ya"
+              }
+            },
+            {
+              "id": "omt4062ce",
+              "host": {
+                "kind": "wall",
+                "id": "wall-5iqeagxsbzr3e5fkmzki"
+              }
+            },
+            {
+              "id": "omt406azw",
+              "host": {
+                "kind": "wall",
+                "id": "wall-a3chndghyeyejwlzh3qu"
+              }
+            },
+            {
+              "id": "omt406xwk",
+              "host": {
+                "kind": "wall",
+                "id": "wall-6hmxseqawocl5aovyl4q"
+              }
+            },
+            {
+              "id": "omt407f7p",
+              "host": {
+                "kind": "wall",
+                "id": "wall-jql6w4xlkmzabb4aop55"
+              }
+            },
+            {
+              "id": "omt408bz9",
+              "host": {
+                "kind": "wall",
+                "id": "wall-ve2prtrime2jjswzex4q"
+              }
+            },
+            {
+              "id": "omt409fxg",
+              "host": {
+                "kind": "wall",
+                "id": "wall-sprzsjlxbsbu7wbe7bkn"
+              }
+            },
+            {
+              "id": "omt409nrf",
+              "host": {
+                "kind": "wall",
+                "id": "wall-ifcvvddak57lcr6rvj7b"
+              }
+            },
+            {
+              "id": "omt40ak4b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tmwlshmvgrekfisixtfw"
+              }
+            },
+            {
+              "id": "omtrdlvf0",
+              "host": {
+                "kind": "wall",
+                "id": "wall-yu5o7ku4udlhh2ritqdv"
+              }
+            }
+          ],
+          "partitions": []
+        },
+        {
+          "space": "smw0do9kc",
+          "catalogue": [
+            "draw-edge-2babf44b-0f1c-42bf-a1da-b61f2621f18a",
+            "draw-edge-337a9b0e-e332-4818-ba03-8c40030b57ce",
+            "draw-edge-ad86e5d2-2ef0-4144-b0bf-ee871a90e507",
+            "draw-edge-afd1a5cc-4e0a-4893-a00c-6b4d410989eb",
+            "draw-edge-b29e3ca0-c547-4b8c-a6a8-dfd62f46e3fb",
+            "draw-edge-b4d8d47f-51da-4bea-b3d9-59c525a791a5",
+            "draw-edge-b5bc6039-d933-49ea-8e91-45abd9a737c9",
+            "ge-02d6c8806058259f",
+            "ge-7324ba892cac59c9",
+            "ge-7328b6892cb03bd4",
+            "ge-dfbe5e3dc25ddeba",
+            "partition-031c536b-a555-46a9-a0bd-882d573aa1cd",
+            "partition-092ba306-87c1-4120-8545-09ff39ecae5e",
+            "partition-0a45c864-7202-4a6a-aace-2310a79a0cd3",
+            "partition-0fce6bfd-aaaa-4e42-a4f5-d47ca9d8cba8",
+            "partition-12d38007-84b0-47e0-b100-393ba68fd140",
+            "partition-1ccd114d-ff6f-4e04-990e-95a9e49775da",
+            "partition-4fada5bd-e743-466d-8239-2447101588cb",
+            "partition-638c9d32-26c9-4367-95ed-ebe47515eb76",
+            "partition-6e45499a-470f-4fd2-a645-cbf7188e68aa",
+            "partition-75eeed61-f2f9-4b41-b2e0-f32da47f6c7a",
+            "partition-8d44dd6e-baae-4e1d-b14a-d6f35ef740b9",
+            "partition-a2760eda-f711-4a9c-bf31-3cb4a5e4a348",
+            "partition-b13fa64f-5b1c-446f-956d-2df6490c01ee",
+            "partition-b474baf7-2c07-4241-b45b-c83af48468a5",
+            "partition-c1a722ba-b04a-46f3-8398-445b0320c138",
+            "partition-c2b6ab7e-3c6c-478a-a155-b2b58eccc8e1",
+            "partition-c8e07c8f-c973-424f-abc9-9be38c4949b1",
+            "partition-cf961271-f713-4ed8-98c5-211bdca8e348",
+            "partition-d3a70c27-7032-478e-8b19-3906185684c0",
+            "partition-d52f39a2-b95d-4937-91de-9074e7620918",
+            "partition-e034efdf-2b2a-4336-b903-0bcbca20870e",
+            "partition-f41ea848-0301-4de7-99ad-121cf138ac83",
+            "partition-fa28213c-164f-448f-a984-d9717c9010c0"
+          ],
+          "rooms": [
+            {
+              "id": "rmw0dw885-0",
+              "walls": [
+                "partition-0fce6bfd-aaaa-4e42-a4f5-d47ca9d8cba8",
+                "partition-c8e07c8f-c973-424f-abc9-9be38c4949b1",
+                "partition-031c536b-a555-46a9-a0bd-882d573aa1cd",
+                "partition-c2b6ab7e-3c6c-478a-a155-b2b58eccc8e1"
+              ]
+            },
+            {
+              "id": "rmw15ppo9-0",
+              "walls": [
+                "partition-1ccd114d-ff6f-4e04-990e-95a9e49775da",
+                "partition-cf961271-f713-4ed8-98c5-211bdca8e348",
+                "partition-e034efdf-2b2a-4336-b903-0bcbca20870e"
+              ]
+            },
+            {
+              "id": "rmw15q8iv-0",
+              "walls": [
+                "ge-dfbe5e3dc25ddeba",
+                "ge-02d6c8806058259f",
+                "ge-7324ba892cac59c9",
+                "draw-edge-afd1a5cc-4e0a-4893-a00c-6b4d410989eb",
+                "ge-7328b6892cb03bd4"
+              ]
+            },
+            {
+              "id": "rmw3giu3n-0",
+              "walls": [
+                "draw-edge-337a9b0e-e332-4818-ba03-8c40030b57ce",
+                "draw-edge-b29e3ca0-c547-4b8c-a6a8-dfd62f46e3fb",
+                "partition-092ba306-87c1-4120-8545-09ff39ecae5e",
+                "draw-edge-b4d8d47f-51da-4bea-b3d9-59c525a791a5",
+                "partition-b474baf7-2c07-4241-b45b-c83af48468a5"
+              ]
+            },
+            {
+              "id": "rmw3gke1r-0",
+              "walls": [
+                "partition-8d44dd6e-baae-4e1d-b14a-d6f35ef740b9",
+                "partition-d52f39a2-b95d-4937-91de-9074e7620918",
+                "partition-6e45499a-470f-4fd2-a645-cbf7188e68aa",
+                "draw-edge-337a9b0e-e332-4818-ba03-8c40030b57ce"
+              ]
+            },
+            {
+              "id": "rmw9iis5x-0",
+              "walls": [
+                "partition-b13fa64f-5b1c-446f-956d-2df6490c01ee",
+                "partition-12d38007-84b0-47e0-b100-393ba68fd140",
+                "partition-4fada5bd-e743-466d-8239-2447101588cb"
+              ]
+            },
+            {
+              "id": "rmwc65i9w-0",
+              "walls": [
+                "draw-edge-ad86e5d2-2ef0-4144-b0bf-ee871a90e507",
+                "draw-edge-2babf44b-0f1c-42bf-a1da-b61f2621f18a",
+                "partition-0a45c864-7202-4a6a-aace-2310a79a0cd3",
+                "partition-75eeed61-f2f9-4b41-b2e0-f32da47f6c7a",
+                "partition-a2760eda-f711-4a9c-bf31-3cb4a5e4a348"
+              ]
+            },
+            {
+              "id": "rmwc65qc1-0",
+              "walls": [
+                "partition-0a45c864-7202-4a6a-aace-2310a79a0cd3",
+                "partition-c1a722ba-b04a-46f3-8398-445b0320c138",
+                "partition-fa28213c-164f-448f-a984-d9717c9010c0",
+                "draw-edge-b5bc6039-d933-49ea-8e91-45abd9a737c9"
+              ]
+            },
+            {
+              "id": "rmwhhzd6q-0",
+              "walls": [
+                "partition-638c9d32-26c9-4367-95ed-ebe47515eb76",
+                "partition-d3a70c27-7032-478e-8b19-3906185684c0",
+                "partition-f41ea848-0301-4de7-99ad-121cf138ac83"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "omw15r4mf",
+              "host": {
+                "kind": "wall",
+                "id": "partition-c2b6ab7e-3c6c-478a-a155-b2b58eccc8e1"
+              }
+            },
+            {
+              "id": "omw15r72e",
+              "host": {
+                "kind": "wall",
+                "id": "partition-031c536b-a555-46a9-a0bd-882d573aa1cd"
+              }
+            },
+            {
+              "id": "omw15r8w2",
+              "host": {
+                "kind": "wall",
+                "id": "partition-c8e07c8f-c973-424f-abc9-9be38c4949b1"
+              }
+            },
+            {
+              "id": "omw36gu3r",
+              "host": {
+                "kind": "wall",
+                "id": "partition-e034efdf-2b2a-4336-b903-0bcbca20870e"
+              }
+            },
+            {
+              "id": "omw3glnve",
+              "host": {
+                "kind": "wall",
+                "id": "partition-d52f39a2-b95d-4937-91de-9074e7620918"
+              }
+            },
+            {
+              "id": "omw3glqr2",
+              "host": {
+                "kind": "wall",
+                "id": "partition-092ba306-87c1-4120-8545-09ff39ecae5e"
+              }
+            },
+            {
+              "id": "omw3glvlh",
+              "host": {
+                "kind": "wall",
+                "id": "partition-b474baf7-2c07-4241-b45b-c83af48468a5"
+              }
+            },
+            {
+              "id": "omw3glxg5",
+              "host": {
+                "kind": "wall",
+                "id": "draw-edge-b4d8d47f-51da-4bea-b3d9-59c525a791a5"
+              }
+            },
+            {
+              "id": "omwc67epb",
+              "host": {
+                "kind": "wall",
+                "id": "draw-edge-2babf44b-0f1c-42bf-a1da-b61f2621f18a"
+              }
+            },
+            {
+              "id": "omwc67jms",
+              "host": {
+                "kind": "wall",
+                "id": "partition-75eeed61-f2f9-4b41-b2e0-f32da47f6c7a"
+              }
+            }
+          ],
+          "partitions": [
+            "draw-edge-2cc42984-cf65-4f54-987a-5cdd3ffca576",
+            "ge-2266e3bc47112d89",
+            "ge-8a7c94f62930882d",
+            "ge-f4b53e5518cc5704",
+            "ge-f4b53e5518cc5704-2",
+            "partition-070f817d-8c0f-4af5-8088-308f3ee956b4",
+            "partition-340dac35-9a71-440f-8503-a8f0056d800a",
+            "partition-41c517ca-eff0-488a-99c0-63f1a547aedd",
+            "partition-53e0a5bb-319b-4c8a-8a0d-0c4b3065b185",
+            "partition-646bb10c-6246-4b4e-8148-d8e65ceaed1a",
+            "partition-70b8437c-f9dc-4011-b83c-02909f9cc8fb",
+            "partition-7f227012-d380-4ec2-8697-bbb1ab890446",
+            "partition-81f05f50-0594-4726-bca5-71161249231d",
+            "partition-86e5d483-4478-48c7-8286-d37daf4a8424",
+            "partition-a208bf50-3210-4426-bbf3-eed5201c3786",
+            "partition-a8b9b749-e181-41b3-a1c9-4b69e688553e",
+            "partition-bb32e8ee-a682-41c2-8cad-b51e3a5497a8",
+            "partition-bbca3235-871b-4213-a27b-8b8fc814ea36",
+            "partition-cc49dcdf-65a3-408a-bac5-e1cd523ac0cb",
+            "partition-dcfa8517-dceb-44c6-890e-41c1a6dfc1c2",
+            "partition-e7d7e751-72c5-47e9-9bf5-96a6c06344ab",
+            "partition-fa3be107-99b1-4793-9eb8-a268bba8cdd2"
+          ]
+        }
+      ],
+      "fullConfigSha256": "f1c4313fb2898b8101e614e5baf7d71a68cfd16867b325bcd407f428f9ddc1d7"
+    },
+    {
+      "label": "test/fixtures/plan-corpus/v1.86.1-beta.8.json/config",
+      "fingerprint": "d501b0322ee98de42e07c92c448d7f173af1b4007410669c3620a5a24f3cee0b",
+      "ok": true,
+      "identity": [
+        {
+          "space": "space_f1_fc3db9d6",
+          "catalogue": [
+            "wall-3tksi2x4d7irluatigay",
+            "wall-53j7d6pdcz57lvotlzow",
+            "wall-5yxamppuf3shaqry4xbq",
+            "wall-alcvh5ga6j7e5x3op5tc",
+            "wall-au44kj5qyek2jiawyb7t",
+            "wall-bete2ag5wnvlncl5jhu7",
+            "wall-bo3inpzztjbzrcw47lsp",
+            "wall-ckddpkezy577lpikbpqg",
+            "wall-dwb6aloz7hs5t66f4ife",
+            "wall-haaz367pqeauiwb4xed5",
+            "wall-hfz7ox5zbthnxm4mqbuy",
+            "wall-i2cy275g3luepoz2sewe",
+            "wall-i7osgrxmw5w5xxgbjkkr",
+            "wall-iino75qm2wdewen72nll",
+            "wall-k2soisxbupviesnkmobz",
+            "wall-kqt747oabpelayfr2mjp",
+            "wall-lctt5zpr4d6eehdk7li7",
+            "wall-pez4j2mzv47kgdixybsi",
+            "wall-pjmicsmkcld7jucdctbm",
+            "wall-pqga2reccwg6opllp6d6",
+            "wall-qmy7bgimkth5tpxgz5i7",
+            "wall-rqcycnlfqak6jblywzxv",
+            "wall-sc3ljmgmn4zrwtppxo2h",
+            "wall-sg2r73un6ieuff4v5dgt",
+            "wall-t4tcs6xlo2dqjkpadwzc",
+            "wall-tmzttfrqo4ztyy6qotmo",
+            "wall-uky6hed33l52pps3o6sv",
+            "wall-xretwxcna5o45y7if7e4",
+            "wall-zr7oe7rnzbrgvsdqudxk",
+            "wall-zrjglaktg53ipvs6jr2m"
+          ],
+          "rooms": [
+            {
+              "id": "room_rmr643kht_fc013329",
+              "walls": [
+                "wall-alcvh5ga6j7e5x3op5tc",
+                "wall-i2cy275g3luepoz2sewe",
+                "wall-5yxamppuf3shaqry4xbq",
+                "wall-iino75qm2wdewen72nll",
+                "wall-bo3inpzztjbzrcw47lsp",
+                "wall-bete2ag5wnvlncl5jhu7",
+                "wall-i7osgrxmw5w5xxgbjkkr",
+                "wall-3tksi2x4d7irluatigay",
+                "wall-k2soisxbupviesnkmobz",
+                "wall-au44kj5qyek2jiawyb7t",
+                "wall-kqt747oabpelayfr2mjp"
+              ]
+            },
+            {
+              "id": "room_rmr644g7a_5b194bc3",
+              "walls": [
+                "wall-zrjglaktg53ipvs6jr2m",
+                "wall-au44kj5qyek2jiawyb7t",
+                "wall-pqga2reccwg6opllp6d6",
+                "wall-rqcycnlfqak6jblywzxv",
+                "wall-uky6hed33l52pps3o6sv"
+              ]
+            },
+            {
+              "id": "room_rmr645ohu_db4d7cf7",
+              "walls": [
+                "wall-sg2r73un6ieuff4v5dgt",
+                "wall-rqcycnlfqak6jblywzxv",
+                "wall-pjmicsmkcld7jucdctbm",
+                "wall-tmzttfrqo4ztyy6qotmo"
+              ]
+            },
+            {
+              "id": "room_rmr6468lt_2b92791d",
+              "walls": [
+                "wall-lctt5zpr4d6eehdk7li7",
+                "wall-dwb6aloz7hs5t66f4ife",
+                "wall-uky6hed33l52pps3o6sv",
+                "wall-sg2r73un6ieuff4v5dgt",
+                "wall-53j7d6pdcz57lvotlzow"
+              ]
+            },
+            {
+              "id": "room_rmr646qnu_83ffdacc",
+              "walls": [
+                "wall-pjmicsmkcld7jucdctbm",
+                "wall-pqga2reccwg6opllp6d6",
+                "wall-k2soisxbupviesnkmobz",
+                "wall-3tksi2x4d7irluatigay",
+                "wall-pez4j2mzv47kgdixybsi",
+                "wall-qmy7bgimkth5tpxgz5i7"
+              ]
+            },
+            {
+              "id": "room_rmr647dtw_ec73d074",
+              "walls": [
+                "wall-pez4j2mzv47kgdixybsi",
+                "wall-i7osgrxmw5w5xxgbjkkr",
+                "wall-hfz7ox5zbthnxm4mqbuy",
+                "wall-xretwxcna5o45y7if7e4",
+                "wall-zr7oe7rnzbrgvsdqudxk"
+              ]
+            },
+            {
+              "id": "room_rmr649led_dc20a18c",
+              "walls": [
+                "wall-haaz367pqeauiwb4xed5",
+                "wall-kqt747oabpelayfr2mjp",
+                "wall-zrjglaktg53ipvs6jr2m",
+                "wall-dwb6aloz7hs5t66f4ife"
+              ]
+            },
+            {
+              "id": "room_rmrw02lri_0ba38161",
+              "walls": [
+                "wall-iino75qm2wdewen72nll",
+                "wall-ckddpkezy577lpikbpqg",
+                "wall-t4tcs6xlo2dqjkpadwzc",
+                "wall-sc3ljmgmn4zrwtppxo2h",
+                "wall-hfz7ox5zbthnxm4mqbuy",
+                "wall-bete2ag5wnvlncl5jhu7",
+                "wall-bo3inpzztjbzrcw47lsp"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "opening_opening_opening_omrofprif_7784b7e9__29fe87b9",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofq42q_9200b091__5f0d2d75",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofq8m9_0841fe54__c4e55d5b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofqdpd_dd144f6f__03f3858b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofqizl_86300ea7__2ad53f23",
+              "host": {
+                "kind": "wall",
+                "id": "wall-alcvh5ga6j7e5x3op5tc"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofquah_f388257b__5bbb9e55",
+              "host": {
+                "kind": "wall",
+                "id": "wall-qmy7bgimkth5tpxgz5i7"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofrhyk_611cbcf8__d20832b4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-53j7d6pdcz57lvotlzow"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofs52o_6c15ed07__9b6d15bb",
+              "host": {
+                "kind": "wall",
+                "id": "wall-zr7oe7rnzbrgvsdqudxk"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofsg07_48ef23d2__e5652699",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i7osgrxmw5w5xxgbjkkr"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofssrd_1903ee98__fa8accd4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-pjmicsmkcld7jucdctbm"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omroft73v_31833065__333c2d5d",
+              "host": {
+                "kind": "wall",
+                "id": "wall-pqga2reccwg6opllp6d6"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omroftner_c956f420__c6769b84",
+              "host": {
+                "kind": "wall",
+                "id": "wall-zrjglaktg53ipvs6jr2m"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrw03nmd_34337a9c__69fed6f4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-bo3inpzztjbzrcw47lsp"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omscygqa6_c1044181__572e4ac0",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tmzttfrqo4ztyy6qotmo"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omsdjwbjb_9a9781fa__b51664ef",
+              "host": {
+                "kind": "wall",
+                "id": "wall-t4tcs6xlo2dqjkpadwzc"
+              }
+            }
+          ],
+          "partitions": [
+            "partition_partition_partition_partition-msjey_30638872"
+          ]
+        },
+        {
+          "space": "smt2ntdrc",
+          "catalogue": [
+            "wall-2eucbn3sjkwzvf4b3act",
+            "wall-2usa6revex56rfqmyco7",
+            "wall-3wz325trjuryiupvsydh",
+            "wall-476zzkw2jxxbh63l6fdz",
+            "wall-5iqeagxsbzr3e5fkmzki",
+            "wall-64w23724ytqlpn4dwuji",
+            "wall-6hmxseqawocl5aovyl4q",
+            "wall-a3chndghyeyejwlzh3qu",
+            "wall-bzpzlzu3lvtfyy72376i",
+            "wall-d3oozp2qhm3j2j6cd6in",
+            "wall-g3dftpseywekvpt4k67p",
+            "wall-h3dygiftil6yaygz52ya",
+            "wall-ifcvvddak57lcr6rvj7b",
+            "wall-jql6w4xlkmzabb4aop55",
+            "wall-l4q3qagufmhwfphbe5sv",
+            "wall-mp3k4jxsnn6kwv7shofd",
+            "wall-nbymbf774txw5m4qmr6p",
+            "wall-o2crvdrfl4ahexbsdd5x",
+            "wall-r2ztmdpqipq7eqfr3ap5",
+            "wall-s6zz3fh4qw6gt27kt2m5",
+            "wall-sprzsjlxbsbu7wbe7bkn",
+            "wall-ssyabmw66dwoa2ie63fp",
+            "wall-tmwlshmvgrekfisixtfw",
+            "wall-tndhzskrw3muhqks23d3",
+            "wall-ve2prtrime2jjswzex4q",
+            "wall-xskvpe4geuvpfdz5ikqy",
+            "wall-yu5o7ku4udlhh2ritqdv",
+            "wall-zpkidgwvdbnba3swhcz2",
+            "wall-zzsng72sgzicnmwqbfju"
+          ],
+          "rooms": [
+            {
+              "id": "rmt2ocwrr-0",
+              "walls": [
+                "wall-2usa6revex56rfqmyco7",
+                "wall-mp3k4jxsnn6kwv7shofd",
+                "wall-r2ztmdpqipq7eqfr3ap5",
+                "wall-bzpzlzu3lvtfyy72376i",
+                "wall-s6zz3fh4qw6gt27kt2m5"
+              ]
+            },
+            {
+              "id": "rmt2oi9nt-0",
+              "walls": [
+                "wall-g3dftpseywekvpt4k67p",
+                "wall-d3oozp2qhm3j2j6cd6in",
+                "wall-tndhzskrw3muhqks23d3",
+                "wall-r2ztmdpqipq7eqfr3ap5",
+                "wall-476zzkw2jxxbh63l6fdz"
+              ]
+            },
+            {
+              "id": "rmt2owt96-0",
+              "walls": [
+                "wall-sprzsjlxbsbu7wbe7bkn",
+                "wall-s6zz3fh4qw6gt27kt2m5",
+                "wall-a3chndghyeyejwlzh3qu",
+                "wall-ssyabmw66dwoa2ie63fp"
+              ]
+            },
+            {
+              "id": "rmt2qilmg-0",
+              "walls": [
+                "wall-64w23724ytqlpn4dwuji",
+                "wall-h3dygiftil6yaygz52ya",
+                "wall-xskvpe4geuvpfdz5ikqy",
+                "wall-o2crvdrfl4ahexbsdd5x",
+                "wall-tmwlshmvgrekfisixtfw"
+              ]
+            },
+            {
+              "id": "rmt2qszz3-0",
+              "walls": [
+                "wall-bzpzlzu3lvtfyy72376i",
+                "wall-tndhzskrw3muhqks23d3",
+                "wall-d3oozp2qhm3j2j6cd6in",
+                "wall-2eucbn3sjkwzvf4b3act",
+                "wall-ve2prtrime2jjswzex4q",
+                "wall-l4q3qagufmhwfphbe5sv",
+                "wall-xskvpe4geuvpfdz5ikqy",
+                "wall-h3dygiftil6yaygz52ya",
+                "wall-5iqeagxsbzr3e5fkmzki",
+                "wall-zzsng72sgzicnmwqbfju",
+                "wall-a3chndghyeyejwlzh3qu"
+              ]
+            },
+            {
+              "id": "rmt7ilblf-0",
+              "walls": [
+                "wall-ifcvvddak57lcr6rvj7b",
+                "wall-ssyabmw66dwoa2ie63fp",
+                "wall-zzsng72sgzicnmwqbfju",
+                "wall-6hmxseqawocl5aovyl4q",
+                "wall-3wz325trjuryiupvsydh"
+              ]
+            },
+            {
+              "id": "rmt7ilblf-1",
+              "walls": [
+                "wall-nbymbf774txw5m4qmr6p",
+                "wall-3wz325trjuryiupvsydh",
+                "wall-jql6w4xlkmzabb4aop55",
+                "wall-zpkidgwvdbnba3swhcz2"
+              ]
+            },
+            {
+              "id": "rmt7im6kr-0",
+              "walls": [
+                "wall-5iqeagxsbzr3e5fkmzki",
+                "wall-64w23724ytqlpn4dwuji",
+                "wall-yu5o7ku4udlhh2ritqdv",
+                "wall-jql6w4xlkmzabb4aop55",
+                "wall-6hmxseqawocl5aovyl4q"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "omt3lscdn",
+              "host": {
+                "kind": "wall",
+                "id": "wall-mp3k4jxsnn6kwv7shofd"
+              }
+            },
+            {
+              "id": "omt3lsoai",
+              "host": {
+                "kind": "wall",
+                "id": "wall-476zzkw2jxxbh63l6fdz"
+              }
+            },
+            {
+              "id": "omt40527r",
+              "host": {
+                "kind": "wall",
+                "id": "wall-bzpzlzu3lvtfyy72376i"
+              }
+            },
+            {
+              "id": "omt405d7z",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tndhzskrw3muhqks23d3"
+              }
+            },
+            {
+              "id": "omt405rb7",
+              "host": {
+                "kind": "wall",
+                "id": "wall-h3dygiftil6yaygz52ya"
+              }
+            },
+            {
+              "id": "omt4062ce",
+              "host": {
+                "kind": "wall",
+                "id": "wall-5iqeagxsbzr3e5fkmzki"
+              }
+            },
+            {
+              "id": "omt406azw",
+              "host": {
+                "kind": "wall",
+                "id": "wall-a3chndghyeyejwlzh3qu"
+              }
+            },
+            {
+              "id": "omt406xwk",
+              "host": {
+                "kind": "wall",
+                "id": "wall-6hmxseqawocl5aovyl4q"
+              }
+            },
+            {
+              "id": "omt407f7p",
+              "host": {
+                "kind": "wall",
+                "id": "wall-jql6w4xlkmzabb4aop55"
+              }
+            },
+            {
+              "id": "omt408bz9",
+              "host": {
+                "kind": "wall",
+                "id": "wall-ve2prtrime2jjswzex4q"
+              }
+            },
+            {
+              "id": "omt409fxg",
+              "host": {
+                "kind": "wall",
+                "id": "wall-sprzsjlxbsbu7wbe7bkn"
+              }
+            },
+            {
+              "id": "omt409nrf",
+              "host": {
+                "kind": "wall",
+                "id": "wall-ifcvvddak57lcr6rvj7b"
+              }
+            },
+            {
+              "id": "omt40ak4b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tmwlshmvgrekfisixtfw"
+              }
+            },
+            {
+              "id": "omtrdlvf0",
+              "host": {
+                "kind": "wall",
+                "id": "wall-yu5o7ku4udlhh2ritqdv"
+              }
+            }
+          ],
+          "partitions": []
+        }
+      ],
+      "fullConfigSha256": "adb381dfbcbc100ef040a5f951ce340ec3cc96e5b9beb050943933609f135b7c"
+    },
+    {
+      "label": "test/fixtures/plan-corpus/v1.86.1.json/config",
+      "fingerprint": "070758e8e3fd107fa7286ccf6854938d74e748793a16946486f8d88e0d77c8a4",
+      "ok": true,
+      "identity": [
+        {
+          "space": "space_f1_fc3db9d6",
+          "catalogue": [
+            "wall-3tksi2x4d7irluatigay",
+            "wall-53j7d6pdcz57lvotlzow",
+            "wall-5yxamppuf3shaqry4xbq",
+            "wall-alcvh5ga6j7e5x3op5tc",
+            "wall-au44kj5qyek2jiawyb7t",
+            "wall-bete2ag5wnvlncl5jhu7",
+            "wall-bo3inpzztjbzrcw47lsp",
+            "wall-ckddpkezy577lpikbpqg",
+            "wall-dwb6aloz7hs5t66f4ife",
+            "wall-haaz367pqeauiwb4xed5",
+            "wall-hfz7ox5zbthnxm4mqbuy",
+            "wall-i2cy275g3luepoz2sewe",
+            "wall-i7osgrxmw5w5xxgbjkkr",
+            "wall-iino75qm2wdewen72nll",
+            "wall-k2soisxbupviesnkmobz",
+            "wall-kqt747oabpelayfr2mjp",
+            "wall-lctt5zpr4d6eehdk7li7",
+            "wall-pez4j2mzv47kgdixybsi",
+            "wall-pjmicsmkcld7jucdctbm",
+            "wall-pqga2reccwg6opllp6d6",
+            "wall-qmy7bgimkth5tpxgz5i7",
+            "wall-rqcycnlfqak6jblywzxv",
+            "wall-sc3ljmgmn4zrwtppxo2h",
+            "wall-sg2r73un6ieuff4v5dgt",
+            "wall-t4tcs6xlo2dqjkpadwzc",
+            "wall-tmzttfrqo4ztyy6qotmo",
+            "wall-uky6hed33l52pps3o6sv",
+            "wall-xretwxcna5o45y7if7e4",
+            "wall-zr7oe7rnzbrgvsdqudxk",
+            "wall-zrjglaktg53ipvs6jr2m"
+          ],
+          "rooms": [
+            {
+              "id": "room_rmr643kht_fc013329",
+              "walls": [
+                "wall-alcvh5ga6j7e5x3op5tc",
+                "wall-i2cy275g3luepoz2sewe",
+                "wall-5yxamppuf3shaqry4xbq",
+                "wall-iino75qm2wdewen72nll",
+                "wall-bo3inpzztjbzrcw47lsp",
+                "wall-bete2ag5wnvlncl5jhu7",
+                "wall-i7osgrxmw5w5xxgbjkkr",
+                "wall-3tksi2x4d7irluatigay",
+                "wall-k2soisxbupviesnkmobz",
+                "wall-au44kj5qyek2jiawyb7t",
+                "wall-kqt747oabpelayfr2mjp"
+              ]
+            },
+            {
+              "id": "room_rmr644g7a_5b194bc3",
+              "walls": [
+                "wall-zrjglaktg53ipvs6jr2m",
+                "wall-au44kj5qyek2jiawyb7t",
+                "wall-pqga2reccwg6opllp6d6",
+                "wall-rqcycnlfqak6jblywzxv",
+                "wall-uky6hed33l52pps3o6sv"
+              ]
+            },
+            {
+              "id": "room_rmr645ohu_db4d7cf7",
+              "walls": [
+                "wall-sg2r73un6ieuff4v5dgt",
+                "wall-rqcycnlfqak6jblywzxv",
+                "wall-pjmicsmkcld7jucdctbm",
+                "wall-tmzttfrqo4ztyy6qotmo"
+              ]
+            },
+            {
+              "id": "room_rmr6468lt_2b92791d",
+              "walls": [
+                "wall-lctt5zpr4d6eehdk7li7",
+                "wall-dwb6aloz7hs5t66f4ife",
+                "wall-uky6hed33l52pps3o6sv",
+                "wall-sg2r73un6ieuff4v5dgt",
+                "wall-53j7d6pdcz57lvotlzow"
+              ]
+            },
+            {
+              "id": "room_rmr646qnu_83ffdacc",
+              "walls": [
+                "wall-pjmicsmkcld7jucdctbm",
+                "wall-pqga2reccwg6opllp6d6",
+                "wall-k2soisxbupviesnkmobz",
+                "wall-3tksi2x4d7irluatigay",
+                "wall-pez4j2mzv47kgdixybsi",
+                "wall-qmy7bgimkth5tpxgz5i7"
+              ]
+            },
+            {
+              "id": "room_rmr647dtw_ec73d074",
+              "walls": [
+                "wall-pez4j2mzv47kgdixybsi",
+                "wall-i7osgrxmw5w5xxgbjkkr",
+                "wall-hfz7ox5zbthnxm4mqbuy",
+                "wall-xretwxcna5o45y7if7e4",
+                "wall-zr7oe7rnzbrgvsdqudxk"
+              ]
+            },
+            {
+              "id": "room_rmr649led_dc20a18c",
+              "walls": [
+                "wall-haaz367pqeauiwb4xed5",
+                "wall-kqt747oabpelayfr2mjp",
+                "wall-zrjglaktg53ipvs6jr2m",
+                "wall-dwb6aloz7hs5t66f4ife"
+              ]
+            },
+            {
+              "id": "room_rmrw02lri_0ba38161",
+              "walls": [
+                "wall-iino75qm2wdewen72nll",
+                "wall-ckddpkezy577lpikbpqg",
+                "wall-t4tcs6xlo2dqjkpadwzc",
+                "wall-sc3ljmgmn4zrwtppxo2h",
+                "wall-hfz7ox5zbthnxm4mqbuy",
+                "wall-bete2ag5wnvlncl5jhu7",
+                "wall-bo3inpzztjbzrcw47lsp"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "opening_opening_opening_omrofprif_7784b7e9__29fe87b9",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofq42q_9200b091__5f0d2d75",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofq8m9_0841fe54__c4e55d5b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofqdpd_dd144f6f__03f3858b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofqizl_86300ea7__2ad53f23",
+              "host": {
+                "kind": "wall",
+                "id": "wall-alcvh5ga6j7e5x3op5tc"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofquah_f388257b__5bbb9e55",
+              "host": {
+                "kind": "wall",
+                "id": "wall-qmy7bgimkth5tpxgz5i7"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofrhyk_611cbcf8__d20832b4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-53j7d6pdcz57lvotlzow"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofs52o_6c15ed07__9b6d15bb",
+              "host": {
+                "kind": "wall",
+                "id": "wall-zr7oe7rnzbrgvsdqudxk"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofsg07_48ef23d2__e5652699",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i7osgrxmw5w5xxgbjkkr"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofssrd_1903ee98__fa8accd4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-pjmicsmkcld7jucdctbm"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omroft73v_31833065__333c2d5d",
+              "host": {
+                "kind": "wall",
+                "id": "wall-pqga2reccwg6opllp6d6"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omroftner_c956f420__c6769b84",
+              "host": {
+                "kind": "wall",
+                "id": "wall-zrjglaktg53ipvs6jr2m"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrw03nmd_34337a9c__69fed6f4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-bo3inpzztjbzrcw47lsp"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omscygqa6_c1044181__572e4ac0",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tmzttfrqo4ztyy6qotmo"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omsdjwbjb_9a9781fa__b51664ef",
+              "host": {
+                "kind": "wall",
+                "id": "wall-t4tcs6xlo2dqjkpadwzc"
+              }
+            }
+          ],
+          "partitions": [
+            "partition_partition_partition_partition-msjey_30638872"
+          ]
+        },
+        {
+          "space": "smt2ntdrc",
+          "catalogue": [
+            "wall-2eucbn3sjkwzvf4b3act",
+            "wall-2usa6revex56rfqmyco7",
+            "wall-3wz325trjuryiupvsydh",
+            "wall-476zzkw2jxxbh63l6fdz",
+            "wall-5iqeagxsbzr3e5fkmzki",
+            "wall-64w23724ytqlpn4dwuji",
+            "wall-6hmxseqawocl5aovyl4q",
+            "wall-a3chndghyeyejwlzh3qu",
+            "wall-bzpzlzu3lvtfyy72376i",
+            "wall-d3oozp2qhm3j2j6cd6in",
+            "wall-g3dftpseywekvpt4k67p",
+            "wall-h3dygiftil6yaygz52ya",
+            "wall-ifcvvddak57lcr6rvj7b",
+            "wall-jql6w4xlkmzabb4aop55",
+            "wall-l4q3qagufmhwfphbe5sv",
+            "wall-mp3k4jxsnn6kwv7shofd",
+            "wall-nbymbf774txw5m4qmr6p",
+            "wall-o2crvdrfl4ahexbsdd5x",
+            "wall-r2ztmdpqipq7eqfr3ap5",
+            "wall-s6zz3fh4qw6gt27kt2m5",
+            "wall-sprzsjlxbsbu7wbe7bkn",
+            "wall-ssyabmw66dwoa2ie63fp",
+            "wall-tmwlshmvgrekfisixtfw",
+            "wall-tndhzskrw3muhqks23d3",
+            "wall-ve2prtrime2jjswzex4q",
+            "wall-xskvpe4geuvpfdz5ikqy",
+            "wall-yu5o7ku4udlhh2ritqdv",
+            "wall-zpkidgwvdbnba3swhcz2",
+            "wall-zzsng72sgzicnmwqbfju"
+          ],
+          "rooms": [
+            {
+              "id": "rmt2ocwrr-0",
+              "walls": [
+                "wall-2usa6revex56rfqmyco7",
+                "wall-mp3k4jxsnn6kwv7shofd",
+                "wall-r2ztmdpqipq7eqfr3ap5",
+                "wall-bzpzlzu3lvtfyy72376i",
+                "wall-s6zz3fh4qw6gt27kt2m5"
+              ]
+            },
+            {
+              "id": "rmt2oi9nt-0",
+              "walls": [
+                "wall-g3dftpseywekvpt4k67p",
+                "wall-d3oozp2qhm3j2j6cd6in",
+                "wall-tndhzskrw3muhqks23d3",
+                "wall-r2ztmdpqipq7eqfr3ap5",
+                "wall-476zzkw2jxxbh63l6fdz"
+              ]
+            },
+            {
+              "id": "rmt2owt96-0",
+              "walls": [
+                "wall-sprzsjlxbsbu7wbe7bkn",
+                "wall-s6zz3fh4qw6gt27kt2m5",
+                "wall-a3chndghyeyejwlzh3qu",
+                "wall-ssyabmw66dwoa2ie63fp"
+              ]
+            },
+            {
+              "id": "rmt2qilmg-0",
+              "walls": [
+                "wall-64w23724ytqlpn4dwuji",
+                "wall-h3dygiftil6yaygz52ya",
+                "wall-xskvpe4geuvpfdz5ikqy",
+                "wall-o2crvdrfl4ahexbsdd5x",
+                "wall-tmwlshmvgrekfisixtfw"
+              ]
+            },
+            {
+              "id": "rmt2qszz3-0",
+              "walls": [
+                "wall-bzpzlzu3lvtfyy72376i",
+                "wall-tndhzskrw3muhqks23d3",
+                "wall-d3oozp2qhm3j2j6cd6in",
+                "wall-2eucbn3sjkwzvf4b3act",
+                "wall-ve2prtrime2jjswzex4q",
+                "wall-l4q3qagufmhwfphbe5sv",
+                "wall-xskvpe4geuvpfdz5ikqy",
+                "wall-h3dygiftil6yaygz52ya",
+                "wall-5iqeagxsbzr3e5fkmzki",
+                "wall-zzsng72sgzicnmwqbfju",
+                "wall-a3chndghyeyejwlzh3qu"
+              ]
+            },
+            {
+              "id": "rmt7ilblf-0",
+              "walls": [
+                "wall-ifcvvddak57lcr6rvj7b",
+                "wall-ssyabmw66dwoa2ie63fp",
+                "wall-zzsng72sgzicnmwqbfju",
+                "wall-6hmxseqawocl5aovyl4q",
+                "wall-3wz325trjuryiupvsydh"
+              ]
+            },
+            {
+              "id": "rmt7ilblf-1",
+              "walls": [
+                "wall-nbymbf774txw5m4qmr6p",
+                "wall-3wz325trjuryiupvsydh",
+                "wall-jql6w4xlkmzabb4aop55",
+                "wall-zpkidgwvdbnba3swhcz2"
+              ]
+            },
+            {
+              "id": "rmt7im6kr-0",
+              "walls": [
+                "wall-5iqeagxsbzr3e5fkmzki",
+                "wall-64w23724ytqlpn4dwuji",
+                "wall-yu5o7ku4udlhh2ritqdv",
+                "wall-jql6w4xlkmzabb4aop55",
+                "wall-6hmxseqawocl5aovyl4q"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "omt3lscdn",
+              "host": {
+                "kind": "wall",
+                "id": "wall-mp3k4jxsnn6kwv7shofd"
+              }
+            },
+            {
+              "id": "omt3lsoai",
+              "host": {
+                "kind": "wall",
+                "id": "wall-476zzkw2jxxbh63l6fdz"
+              }
+            },
+            {
+              "id": "omt40527r",
+              "host": {
+                "kind": "wall",
+                "id": "wall-bzpzlzu3lvtfyy72376i"
+              }
+            },
+            {
+              "id": "omt405d7z",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tndhzskrw3muhqks23d3"
+              }
+            },
+            {
+              "id": "omt405rb7",
+              "host": {
+                "kind": "wall",
+                "id": "wall-h3dygiftil6yaygz52ya"
+              }
+            },
+            {
+              "id": "omt4062ce",
+              "host": {
+                "kind": "wall",
+                "id": "wall-5iqeagxsbzr3e5fkmzki"
+              }
+            },
+            {
+              "id": "omt406azw",
+              "host": {
+                "kind": "wall",
+                "id": "wall-a3chndghyeyejwlzh3qu"
+              }
+            },
+            {
+              "id": "omt406xwk",
+              "host": {
+                "kind": "wall",
+                "id": "wall-6hmxseqawocl5aovyl4q"
+              }
+            },
+            {
+              "id": "omt407f7p",
+              "host": {
+                "kind": "wall",
+                "id": "wall-jql6w4xlkmzabb4aop55"
+              }
+            },
+            {
+              "id": "omt408bz9",
+              "host": {
+                "kind": "wall",
+                "id": "wall-ve2prtrime2jjswzex4q"
+              }
+            },
+            {
+              "id": "omt409fxg",
+              "host": {
+                "kind": "wall",
+                "id": "wall-sprzsjlxbsbu7wbe7bkn"
+              }
+            },
+            {
+              "id": "omt409nrf",
+              "host": {
+                "kind": "wall",
+                "id": "wall-ifcvvddak57lcr6rvj7b"
+              }
+            },
+            {
+              "id": "omt40ak4b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tmwlshmvgrekfisixtfw"
+              }
+            },
+            {
+              "id": "omtrdlvf0",
+              "host": {
+                "kind": "wall",
+                "id": "wall-yu5o7ku4udlhh2ritqdv"
+              }
+            }
+          ],
+          "partitions": []
+        }
+      ],
+      "fullConfigSha256": "ceb4e17dbced4505fcb106f7a2b4072aa263b81c6b4d68911565c8a96dbd2738"
+    },
+    {
+      "label": "test/fixtures/plan-corpus/v2.1.1-beta.4.json/config",
+      "fingerprint": "ab6fbb9a761ae23b9fe2992375ec5f7b23f729e0b907bbbf8c874a5ffff67848",
+      "ok": true,
+      "identity": [
+        {
+          "space": "space_f1_fc3db9d6",
+          "catalogue": [
+            "wall-3tksi2x4d7irluatigay",
+            "wall-53j7d6pdcz57lvotlzow",
+            "wall-5yxamppuf3shaqry4xbq",
+            "wall-alcvh5ga6j7e5x3op5tc",
+            "wall-au44kj5qyek2jiawyb7t",
+            "wall-bete2ag5wnvlncl5jhu7",
+            "wall-bo3inpzztjbzrcw47lsp",
+            "wall-ckddpkezy577lpikbpqg",
+            "wall-dwb6aloz7hs5t66f4ife",
+            "wall-haaz367pqeauiwb4xed5",
+            "wall-hfz7ox5zbthnxm4mqbuy",
+            "wall-i2cy275g3luepoz2sewe",
+            "wall-i7osgrxmw5w5xxgbjkkr",
+            "wall-iino75qm2wdewen72nll",
+            "wall-k2soisxbupviesnkmobz",
+            "wall-kqt747oabpelayfr2mjp",
+            "wall-lctt5zpr4d6eehdk7li7",
+            "wall-pez4j2mzv47kgdixybsi",
+            "wall-pjmicsmkcld7jucdctbm",
+            "wall-pqga2reccwg6opllp6d6",
+            "wall-qmy7bgimkth5tpxgz5i7",
+            "wall-rqcycnlfqak6jblywzxv",
+            "wall-sc3ljmgmn4zrwtppxo2h",
+            "wall-sg2r73un6ieuff4v5dgt",
+            "wall-t4tcs6xlo2dqjkpadwzc",
+            "wall-tmzttfrqo4ztyy6qotmo",
+            "wall-uky6hed33l52pps3o6sv",
+            "wall-xretwxcna5o45y7if7e4",
+            "wall-zr7oe7rnzbrgvsdqudxk",
+            "wall-zrjglaktg53ipvs6jr2m"
+          ],
+          "rooms": [
+            {
+              "id": "room_rmr643kht_fc013329",
+              "walls": [
+                "wall-alcvh5ga6j7e5x3op5tc",
+                "wall-i2cy275g3luepoz2sewe",
+                "wall-5yxamppuf3shaqry4xbq",
+                "wall-iino75qm2wdewen72nll",
+                "wall-bo3inpzztjbzrcw47lsp",
+                "wall-bete2ag5wnvlncl5jhu7",
+                "wall-i7osgrxmw5w5xxgbjkkr",
+                "wall-3tksi2x4d7irluatigay",
+                "wall-k2soisxbupviesnkmobz",
+                "wall-au44kj5qyek2jiawyb7t",
+                "wall-kqt747oabpelayfr2mjp"
+              ]
+            },
+            {
+              "id": "room_rmr644g7a_5b194bc3",
+              "walls": [
+                "wall-zrjglaktg53ipvs6jr2m",
+                "wall-au44kj5qyek2jiawyb7t",
+                "wall-pqga2reccwg6opllp6d6",
+                "wall-rqcycnlfqak6jblywzxv",
+                "wall-uky6hed33l52pps3o6sv"
+              ]
+            },
+            {
+              "id": "room_rmr645ohu_db4d7cf7",
+              "walls": [
+                "wall-sg2r73un6ieuff4v5dgt",
+                "wall-rqcycnlfqak6jblywzxv",
+                "wall-pjmicsmkcld7jucdctbm",
+                "wall-tmzttfrqo4ztyy6qotmo"
+              ]
+            },
+            {
+              "id": "room_rmr6468lt_2b92791d",
+              "walls": [
+                "wall-lctt5zpr4d6eehdk7li7",
+                "wall-dwb6aloz7hs5t66f4ife",
+                "wall-uky6hed33l52pps3o6sv",
+                "wall-sg2r73un6ieuff4v5dgt",
+                "wall-53j7d6pdcz57lvotlzow"
+              ]
+            },
+            {
+              "id": "room_rmr646qnu_83ffdacc",
+              "walls": [
+                "wall-pjmicsmkcld7jucdctbm",
+                "wall-pqga2reccwg6opllp6d6",
+                "wall-k2soisxbupviesnkmobz",
+                "wall-3tksi2x4d7irluatigay",
+                "wall-pez4j2mzv47kgdixybsi",
+                "wall-qmy7bgimkth5tpxgz5i7"
+              ]
+            },
+            {
+              "id": "room_rmr647dtw_ec73d074",
+              "walls": [
+                "wall-pez4j2mzv47kgdixybsi",
+                "wall-i7osgrxmw5w5xxgbjkkr",
+                "wall-hfz7ox5zbthnxm4mqbuy",
+                "wall-xretwxcna5o45y7if7e4",
+                "wall-zr7oe7rnzbrgvsdqudxk"
+              ]
+            },
+            {
+              "id": "room_rmr649led_dc20a18c",
+              "walls": [
+                "wall-haaz367pqeauiwb4xed5",
+                "wall-kqt747oabpelayfr2mjp",
+                "wall-zrjglaktg53ipvs6jr2m",
+                "wall-dwb6aloz7hs5t66f4ife"
+              ]
+            },
+            {
+              "id": "room_rmrw02lri_0ba38161",
+              "walls": [
+                "wall-iino75qm2wdewen72nll",
+                "wall-ckddpkezy577lpikbpqg",
+                "wall-t4tcs6xlo2dqjkpadwzc",
+                "wall-sc3ljmgmn4zrwtppxo2h",
+                "wall-hfz7ox5zbthnxm4mqbuy",
+                "wall-bete2ag5wnvlncl5jhu7",
+                "wall-bo3inpzztjbzrcw47lsp"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "opening_opening_opening_omrofprif_7784b7e9__29fe87b9",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofq42q_9200b091__5f0d2d75",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofq8m9_0841fe54__c4e55d5b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofqdpd_dd144f6f__03f3858b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofqizl_86300ea7__2ad53f23",
+              "host": {
+                "kind": "wall",
+                "id": "wall-alcvh5ga6j7e5x3op5tc"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofquah_f388257b__5bbb9e55",
+              "host": {
+                "kind": "wall",
+                "id": "wall-qmy7bgimkth5tpxgz5i7"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofrhyk_611cbcf8__d20832b4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-53j7d6pdcz57lvotlzow"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofs52o_6c15ed07__9b6d15bb",
+              "host": {
+                "kind": "wall",
+                "id": "wall-zr7oe7rnzbrgvsdqudxk"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofsg07_48ef23d2__e5652699",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i7osgrxmw5w5xxgbjkkr"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofssrd_1903ee98__fa8accd4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-pjmicsmkcld7jucdctbm"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omroft73v_31833065__333c2d5d",
+              "host": {
+                "kind": "wall",
+                "id": "wall-pqga2reccwg6opllp6d6"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omroftner_c956f420__c6769b84",
+              "host": {
+                "kind": "wall",
+                "id": "wall-zrjglaktg53ipvs6jr2m"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrw03nmd_34337a9c__69fed6f4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-bo3inpzztjbzrcw47lsp"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omscygqa6_c1044181__572e4ac0",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tmzttfrqo4ztyy6qotmo"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omsdjwbjb_9a9781fa__b51664ef",
+              "host": {
+                "kind": "wall",
+                "id": "wall-t4tcs6xlo2dqjkpadwzc"
+              }
+            }
+          ],
+          "partitions": [
+            "partition_partition_partition_partition-msjey_30638872"
+          ]
+        },
+        {
+          "space": "smt2ntdrc",
+          "catalogue": [
+            "wall-2eucbn3sjkwzvf4b3act",
+            "wall-2usa6revex56rfqmyco7",
+            "wall-3wz325trjuryiupvsydh",
+            "wall-476zzkw2jxxbh63l6fdz",
+            "wall-5iqeagxsbzr3e5fkmzki",
+            "wall-64w23724ytqlpn4dwuji",
+            "wall-6hmxseqawocl5aovyl4q",
+            "wall-a3chndghyeyejwlzh3qu",
+            "wall-bzpzlzu3lvtfyy72376i",
+            "wall-d3oozp2qhm3j2j6cd6in",
+            "wall-g3dftpseywekvpt4k67p",
+            "wall-h3dygiftil6yaygz52ya",
+            "wall-ifcvvddak57lcr6rvj7b",
+            "wall-jql6w4xlkmzabb4aop55",
+            "wall-l4q3qagufmhwfphbe5sv",
+            "wall-mp3k4jxsnn6kwv7shofd",
+            "wall-nbymbf774txw5m4qmr6p",
+            "wall-o2crvdrfl4ahexbsdd5x",
+            "wall-r2ztmdpqipq7eqfr3ap5",
+            "wall-s6zz3fh4qw6gt27kt2m5",
+            "wall-sprzsjlxbsbu7wbe7bkn",
+            "wall-ssyabmw66dwoa2ie63fp",
+            "wall-tmwlshmvgrekfisixtfw",
+            "wall-tndhzskrw3muhqks23d3",
+            "wall-ve2prtrime2jjswzex4q",
+            "wall-xskvpe4geuvpfdz5ikqy",
+            "wall-yu5o7ku4udlhh2ritqdv",
+            "wall-zpkidgwvdbnba3swhcz2",
+            "wall-zzsng72sgzicnmwqbfju"
+          ],
+          "rooms": [
+            {
+              "id": "rmt2ocwrr-0",
+              "walls": [
+                "wall-2usa6revex56rfqmyco7",
+                "wall-mp3k4jxsnn6kwv7shofd",
+                "wall-r2ztmdpqipq7eqfr3ap5",
+                "wall-bzpzlzu3lvtfyy72376i",
+                "wall-s6zz3fh4qw6gt27kt2m5"
+              ]
+            },
+            {
+              "id": "rmt2oi9nt-0",
+              "walls": [
+                "wall-g3dftpseywekvpt4k67p",
+                "wall-d3oozp2qhm3j2j6cd6in",
+                "wall-tndhzskrw3muhqks23d3",
+                "wall-r2ztmdpqipq7eqfr3ap5",
+                "wall-476zzkw2jxxbh63l6fdz"
+              ]
+            },
+            {
+              "id": "rmt2owt96-0",
+              "walls": [
+                "wall-sprzsjlxbsbu7wbe7bkn",
+                "wall-s6zz3fh4qw6gt27kt2m5",
+                "wall-a3chndghyeyejwlzh3qu",
+                "wall-ssyabmw66dwoa2ie63fp"
+              ]
+            },
+            {
+              "id": "rmt2qilmg-0",
+              "walls": [
+                "wall-64w23724ytqlpn4dwuji",
+                "wall-h3dygiftil6yaygz52ya",
+                "wall-xskvpe4geuvpfdz5ikqy",
+                "wall-o2crvdrfl4ahexbsdd5x",
+                "wall-tmwlshmvgrekfisixtfw"
+              ]
+            },
+            {
+              "id": "rmt2qszz3-0",
+              "walls": [
+                "wall-bzpzlzu3lvtfyy72376i",
+                "wall-tndhzskrw3muhqks23d3",
+                "wall-d3oozp2qhm3j2j6cd6in",
+                "wall-2eucbn3sjkwzvf4b3act",
+                "wall-ve2prtrime2jjswzex4q",
+                "wall-l4q3qagufmhwfphbe5sv",
+                "wall-xskvpe4geuvpfdz5ikqy",
+                "wall-h3dygiftil6yaygz52ya",
+                "wall-5iqeagxsbzr3e5fkmzki",
+                "wall-zzsng72sgzicnmwqbfju",
+                "wall-a3chndghyeyejwlzh3qu"
+              ]
+            },
+            {
+              "id": "rmt7ilblf-0",
+              "walls": [
+                "wall-ifcvvddak57lcr6rvj7b",
+                "wall-ssyabmw66dwoa2ie63fp",
+                "wall-zzsng72sgzicnmwqbfju",
+                "wall-6hmxseqawocl5aovyl4q",
+                "wall-3wz325trjuryiupvsydh"
+              ]
+            },
+            {
+              "id": "rmt7ilblf-1",
+              "walls": [
+                "wall-nbymbf774txw5m4qmr6p",
+                "wall-3wz325trjuryiupvsydh",
+                "wall-jql6w4xlkmzabb4aop55",
+                "wall-zpkidgwvdbnba3swhcz2"
+              ]
+            },
+            {
+              "id": "rmt7im6kr-0",
+              "walls": [
+                "wall-5iqeagxsbzr3e5fkmzki",
+                "wall-64w23724ytqlpn4dwuji",
+                "wall-yu5o7ku4udlhh2ritqdv",
+                "wall-jql6w4xlkmzabb4aop55",
+                "wall-6hmxseqawocl5aovyl4q"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "omt3lscdn",
+              "host": {
+                "kind": "wall",
+                "id": "wall-mp3k4jxsnn6kwv7shofd"
+              }
+            },
+            {
+              "id": "omt3lsoai",
+              "host": {
+                "kind": "wall",
+                "id": "wall-476zzkw2jxxbh63l6fdz"
+              }
+            },
+            {
+              "id": "omt40527r",
+              "host": {
+                "kind": "wall",
+                "id": "wall-bzpzlzu3lvtfyy72376i"
+              }
+            },
+            {
+              "id": "omt405d7z",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tndhzskrw3muhqks23d3"
+              }
+            },
+            {
+              "id": "omt405rb7",
+              "host": {
+                "kind": "wall",
+                "id": "wall-h3dygiftil6yaygz52ya"
+              }
+            },
+            {
+              "id": "omt4062ce",
+              "host": {
+                "kind": "wall",
+                "id": "wall-5iqeagxsbzr3e5fkmzki"
+              }
+            },
+            {
+              "id": "omt406azw",
+              "host": {
+                "kind": "wall",
+                "id": "wall-a3chndghyeyejwlzh3qu"
+              }
+            },
+            {
+              "id": "omt406xwk",
+              "host": {
+                "kind": "wall",
+                "id": "wall-6hmxseqawocl5aovyl4q"
+              }
+            },
+            {
+              "id": "omt407f7p",
+              "host": {
+                "kind": "wall",
+                "id": "wall-jql6w4xlkmzabb4aop55"
+              }
+            },
+            {
+              "id": "omt408bz9",
+              "host": {
+                "kind": "wall",
+                "id": "wall-ve2prtrime2jjswzex4q"
+              }
+            },
+            {
+              "id": "omt409fxg",
+              "host": {
+                "kind": "wall",
+                "id": "wall-sprzsjlxbsbu7wbe7bkn"
+              }
+            },
+            {
+              "id": "omt409nrf",
+              "host": {
+                "kind": "wall",
+                "id": "wall-ifcvvddak57lcr6rvj7b"
+              }
+            },
+            {
+              "id": "omt40ak4b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tmwlshmvgrekfisixtfw"
+              }
+            },
+            {
+              "id": "omtrdlvf0",
+              "host": {
+                "kind": "wall",
+                "id": "wall-yu5o7ku4udlhh2ritqdv"
+              }
+            }
+          ],
+          "partitions": []
+        },
+        {
+          "space": "smx7t3tmj",
+          "catalogue": [
+            "partition-0d6d5c7a-53a4-41bb-bd47-4d46db95adec",
+            "partition-14c82bd3-6dc1-43de-beb6-2f6393b6957b",
+            "partition-c10a4c5d-cca9-4bf8-ab7d-d75be6ca98a3",
+            "partition-e516aaed-34b9-4e74-9dc4-8541cb305c95"
+          ],
+          "rooms": [
+            {
+              "id": "rmx7ta1r8-0",
+              "walls": [
+                "partition-14c82bd3-6dc1-43de-beb6-2f6393b6957b",
+                "partition-e516aaed-34b9-4e74-9dc4-8541cb305c95",
+                "partition-c10a4c5d-cca9-4bf8-ab7d-d75be6ca98a3",
+                "partition-0d6d5c7a-53a4-41bb-bd47-4d46db95adec"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "omx7t4tjd",
+              "host": {
+                "kind": "partition",
+                "id": "partition-4fbec149-43ca-4a5d-af4b-093705482eb8"
+              }
+            },
+            {
+              "id": "omx7tabwb",
+              "host": {
+                "kind": "wall",
+                "id": "partition-0d6d5c7a-53a4-41bb-bd47-4d46db95adec"
+              }
+            }
+          ],
+          "partitions": [
+            "partition-4fbec149-43ca-4a5d-af4b-093705482eb8"
+          ]
+        }
+      ],
+      "fullConfigSha256": "7605510918579d4371882b0d1eb4e99aad109545b16369c06ec47934904c488b"
+    },
+    {
+      "label": "test/fixtures/plan-corpus/v2.2.0.json/config",
+      "fingerprint": "b44a6fd97344b1aec92acf5077b38ba8c47b24bfa03084161b16bad252c2dbad",
+      "ok": true,
+      "identity": [
+        {
+          "space": "space_f1_fc3db9d6",
+          "catalogue": [
+            "wall-3tksi2x4d7irluatigay",
+            "wall-53j7d6pdcz57lvotlzow",
+            "wall-5yxamppuf3shaqry4xbq",
+            "wall-alcvh5ga6j7e5x3op5tc",
+            "wall-au44kj5qyek2jiawyb7t",
+            "wall-bete2ag5wnvlncl5jhu7",
+            "wall-bo3inpzztjbzrcw47lsp",
+            "wall-ckddpkezy577lpikbpqg",
+            "wall-dwb6aloz7hs5t66f4ife",
+            "wall-haaz367pqeauiwb4xed5",
+            "wall-hfz7ox5zbthnxm4mqbuy",
+            "wall-i2cy275g3luepoz2sewe",
+            "wall-i7osgrxmw5w5xxgbjkkr",
+            "wall-iino75qm2wdewen72nll",
+            "wall-k2soisxbupviesnkmobz",
+            "wall-kqt747oabpelayfr2mjp",
+            "wall-lctt5zpr4d6eehdk7li7",
+            "wall-pez4j2mzv47kgdixybsi",
+            "wall-pjmicsmkcld7jucdctbm",
+            "wall-pqga2reccwg6opllp6d6",
+            "wall-qmy7bgimkth5tpxgz5i7",
+            "wall-rqcycnlfqak6jblywzxv",
+            "wall-sc3ljmgmn4zrwtppxo2h",
+            "wall-sg2r73un6ieuff4v5dgt",
+            "wall-t4tcs6xlo2dqjkpadwzc",
+            "wall-tmzttfrqo4ztyy6qotmo",
+            "wall-uky6hed33l52pps3o6sv",
+            "wall-xretwxcna5o45y7if7e4",
+            "wall-zr7oe7rnzbrgvsdqudxk",
+            "wall-zrjglaktg53ipvs6jr2m"
+          ],
+          "rooms": [
+            {
+              "id": "room_rmr643kht_fc013329",
+              "walls": [
+                "wall-alcvh5ga6j7e5x3op5tc",
+                "wall-i2cy275g3luepoz2sewe",
+                "wall-5yxamppuf3shaqry4xbq",
+                "wall-iino75qm2wdewen72nll",
+                "wall-bo3inpzztjbzrcw47lsp",
+                "wall-bete2ag5wnvlncl5jhu7",
+                "wall-i7osgrxmw5w5xxgbjkkr",
+                "wall-3tksi2x4d7irluatigay",
+                "wall-k2soisxbupviesnkmobz",
+                "wall-au44kj5qyek2jiawyb7t",
+                "wall-kqt747oabpelayfr2mjp"
+              ]
+            },
+            {
+              "id": "room_rmr644g7a_5b194bc3",
+              "walls": [
+                "wall-zrjglaktg53ipvs6jr2m",
+                "wall-au44kj5qyek2jiawyb7t",
+                "wall-pqga2reccwg6opllp6d6",
+                "wall-rqcycnlfqak6jblywzxv",
+                "wall-uky6hed33l52pps3o6sv"
+              ]
+            },
+            {
+              "id": "room_rmr645ohu_db4d7cf7",
+              "walls": [
+                "wall-sg2r73un6ieuff4v5dgt",
+                "wall-rqcycnlfqak6jblywzxv",
+                "wall-pjmicsmkcld7jucdctbm",
+                "wall-tmzttfrqo4ztyy6qotmo"
+              ]
+            },
+            {
+              "id": "room_rmr6468lt_2b92791d",
+              "walls": [
+                "wall-lctt5zpr4d6eehdk7li7",
+                "wall-dwb6aloz7hs5t66f4ife",
+                "wall-uky6hed33l52pps3o6sv",
+                "wall-sg2r73un6ieuff4v5dgt",
+                "wall-53j7d6pdcz57lvotlzow"
+              ]
+            },
+            {
+              "id": "room_rmr646qnu_83ffdacc",
+              "walls": [
+                "wall-pjmicsmkcld7jucdctbm",
+                "wall-pqga2reccwg6opllp6d6",
+                "wall-k2soisxbupviesnkmobz",
+                "wall-3tksi2x4d7irluatigay",
+                "wall-pez4j2mzv47kgdixybsi",
+                "wall-qmy7bgimkth5tpxgz5i7"
+              ]
+            },
+            {
+              "id": "room_rmr647dtw_ec73d074",
+              "walls": [
+                "wall-pez4j2mzv47kgdixybsi",
+                "wall-i7osgrxmw5w5xxgbjkkr",
+                "wall-hfz7ox5zbthnxm4mqbuy",
+                "wall-xretwxcna5o45y7if7e4",
+                "wall-zr7oe7rnzbrgvsdqudxk"
+              ]
+            },
+            {
+              "id": "room_rmr649led_dc20a18c",
+              "walls": [
+                "wall-haaz367pqeauiwb4xed5",
+                "wall-kqt747oabpelayfr2mjp",
+                "wall-zrjglaktg53ipvs6jr2m",
+                "wall-dwb6aloz7hs5t66f4ife"
+              ]
+            },
+            {
+              "id": "room_rmrw02lri_0ba38161",
+              "walls": [
+                "wall-iino75qm2wdewen72nll",
+                "wall-ckddpkezy577lpikbpqg",
+                "wall-t4tcs6xlo2dqjkpadwzc",
+                "wall-sc3ljmgmn4zrwtppxo2h",
+                "wall-hfz7ox5zbthnxm4mqbuy",
+                "wall-bete2ag5wnvlncl5jhu7",
+                "wall-bo3inpzztjbzrcw47lsp"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "opening_opening_opening_omrofprif_7784b7e9__29fe87b9",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofq42q_9200b091__5f0d2d75",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofq8m9_0841fe54__c4e55d5b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofqdpd_dd144f6f__03f3858b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i2cy275g3luepoz2sewe"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofqizl_86300ea7__2ad53f23",
+              "host": {
+                "kind": "wall",
+                "id": "wall-alcvh5ga6j7e5x3op5tc"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofquah_f388257b__5bbb9e55",
+              "host": {
+                "kind": "wall",
+                "id": "wall-qmy7bgimkth5tpxgz5i7"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofrhyk_611cbcf8__d20832b4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-53j7d6pdcz57lvotlzow"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofs52o_6c15ed07__9b6d15bb",
+              "host": {
+                "kind": "wall",
+                "id": "wall-zr7oe7rnzbrgvsdqudxk"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofsg07_48ef23d2__e5652699",
+              "host": {
+                "kind": "wall",
+                "id": "wall-i7osgrxmw5w5xxgbjkkr"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrofssrd_1903ee98__fa8accd4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-pjmicsmkcld7jucdctbm"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omroft73v_31833065__333c2d5d",
+              "host": {
+                "kind": "wall",
+                "id": "wall-pqga2reccwg6opllp6d6"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omroftner_c956f420__c6769b84",
+              "host": {
+                "kind": "wall",
+                "id": "wall-zrjglaktg53ipvs6jr2m"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omrw03nmd_34337a9c__69fed6f4",
+              "host": {
+                "kind": "wall",
+                "id": "wall-bo3inpzztjbzrcw47lsp"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omscygqa6_c1044181__572e4ac0",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tmzttfrqo4ztyy6qotmo"
+              }
+            },
+            {
+              "id": "opening_opening_opening_omsdjwbjb_9a9781fa__b51664ef",
+              "host": {
+                "kind": "wall",
+                "id": "wall-t4tcs6xlo2dqjkpadwzc"
+              }
+            }
+          ],
+          "partitions": [
+            "partition_partition_partition_partition-msjey_30638872"
+          ]
+        },
+        {
+          "space": "smt2ntdrc",
+          "catalogue": [
+            "wall-2eucbn3sjkwzvf4b3act",
+            "wall-2usa6revex56rfqmyco7",
+            "wall-3wz325trjuryiupvsydh",
+            "wall-476zzkw2jxxbh63l6fdz",
+            "wall-5iqeagxsbzr3e5fkmzki",
+            "wall-64w23724ytqlpn4dwuji",
+            "wall-6hmxseqawocl5aovyl4q",
+            "wall-a3chndghyeyejwlzh3qu",
+            "wall-bzpzlzu3lvtfyy72376i",
+            "wall-d3oozp2qhm3j2j6cd6in",
+            "wall-g3dftpseywekvpt4k67p",
+            "wall-h3dygiftil6yaygz52ya",
+            "wall-ifcvvddak57lcr6rvj7b",
+            "wall-jql6w4xlkmzabb4aop55",
+            "wall-l4q3qagufmhwfphbe5sv",
+            "wall-mp3k4jxsnn6kwv7shofd",
+            "wall-nbymbf774txw5m4qmr6p",
+            "wall-o2crvdrfl4ahexbsdd5x",
+            "wall-r2ztmdpqipq7eqfr3ap5",
+            "wall-s6zz3fh4qw6gt27kt2m5",
+            "wall-sprzsjlxbsbu7wbe7bkn",
+            "wall-ssyabmw66dwoa2ie63fp",
+            "wall-tmwlshmvgrekfisixtfw",
+            "wall-tndhzskrw3muhqks23d3",
+            "wall-ve2prtrime2jjswzex4q",
+            "wall-xskvpe4geuvpfdz5ikqy",
+            "wall-yu5o7ku4udlhh2ritqdv",
+            "wall-zpkidgwvdbnba3swhcz2",
+            "wall-zzsng72sgzicnmwqbfju"
+          ],
+          "rooms": [
+            {
+              "id": "rmt2ocwrr-0",
+              "walls": [
+                "wall-2usa6revex56rfqmyco7",
+                "wall-mp3k4jxsnn6kwv7shofd",
+                "wall-r2ztmdpqipq7eqfr3ap5",
+                "wall-bzpzlzu3lvtfyy72376i",
+                "wall-s6zz3fh4qw6gt27kt2m5"
+              ]
+            },
+            {
+              "id": "rmt2oi9nt-0",
+              "walls": [
+                "wall-g3dftpseywekvpt4k67p",
+                "wall-d3oozp2qhm3j2j6cd6in",
+                "wall-tndhzskrw3muhqks23d3",
+                "wall-r2ztmdpqipq7eqfr3ap5",
+                "wall-476zzkw2jxxbh63l6fdz"
+              ]
+            },
+            {
+              "id": "rmt2owt96-0",
+              "walls": [
+                "wall-sprzsjlxbsbu7wbe7bkn",
+                "wall-s6zz3fh4qw6gt27kt2m5",
+                "wall-a3chndghyeyejwlzh3qu",
+                "wall-ssyabmw66dwoa2ie63fp"
+              ]
+            },
+            {
+              "id": "rmt2qilmg-0",
+              "walls": [
+                "wall-64w23724ytqlpn4dwuji",
+                "wall-h3dygiftil6yaygz52ya",
+                "wall-xskvpe4geuvpfdz5ikqy",
+                "wall-o2crvdrfl4ahexbsdd5x",
+                "wall-tmwlshmvgrekfisixtfw"
+              ]
+            },
+            {
+              "id": "rmt2qszz3-0",
+              "walls": [
+                "wall-bzpzlzu3lvtfyy72376i",
+                "wall-tndhzskrw3muhqks23d3",
+                "wall-d3oozp2qhm3j2j6cd6in",
+                "wall-2eucbn3sjkwzvf4b3act",
+                "wall-ve2prtrime2jjswzex4q",
+                "wall-l4q3qagufmhwfphbe5sv",
+                "wall-xskvpe4geuvpfdz5ikqy",
+                "wall-h3dygiftil6yaygz52ya",
+                "wall-5iqeagxsbzr3e5fkmzki",
+                "wall-zzsng72sgzicnmwqbfju",
+                "wall-a3chndghyeyejwlzh3qu"
+              ]
+            },
+            {
+              "id": "rmt7ilblf-0",
+              "walls": [
+                "wall-ifcvvddak57lcr6rvj7b",
+                "wall-ssyabmw66dwoa2ie63fp",
+                "wall-zzsng72sgzicnmwqbfju",
+                "wall-6hmxseqawocl5aovyl4q",
+                "wall-3wz325trjuryiupvsydh"
+              ]
+            },
+            {
+              "id": "rmt7ilblf-1",
+              "walls": [
+                "wall-nbymbf774txw5m4qmr6p",
+                "wall-3wz325trjuryiupvsydh",
+                "wall-jql6w4xlkmzabb4aop55",
+                "wall-zpkidgwvdbnba3swhcz2"
+              ]
+            },
+            {
+              "id": "rmt7im6kr-0",
+              "walls": [
+                "wall-5iqeagxsbzr3e5fkmzki",
+                "wall-64w23724ytqlpn4dwuji",
+                "wall-yu5o7ku4udlhh2ritqdv",
+                "wall-jql6w4xlkmzabb4aop55",
+                "wall-6hmxseqawocl5aovyl4q"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "omt3lscdn",
+              "host": {
+                "kind": "wall",
+                "id": "wall-mp3k4jxsnn6kwv7shofd"
+              }
+            },
+            {
+              "id": "omt3lsoai",
+              "host": {
+                "kind": "wall",
+                "id": "wall-476zzkw2jxxbh63l6fdz"
+              }
+            },
+            {
+              "id": "omt40527r",
+              "host": {
+                "kind": "wall",
+                "id": "wall-bzpzlzu3lvtfyy72376i"
+              }
+            },
+            {
+              "id": "omt405d7z",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tndhzskrw3muhqks23d3"
+              }
+            },
+            {
+              "id": "omt405rb7",
+              "host": {
+                "kind": "wall",
+                "id": "wall-h3dygiftil6yaygz52ya"
+              }
+            },
+            {
+              "id": "omt4062ce",
+              "host": {
+                "kind": "wall",
+                "id": "wall-5iqeagxsbzr3e5fkmzki"
+              }
+            },
+            {
+              "id": "omt406azw",
+              "host": {
+                "kind": "wall",
+                "id": "wall-a3chndghyeyejwlzh3qu"
+              }
+            },
+            {
+              "id": "omt406xwk",
+              "host": {
+                "kind": "wall",
+                "id": "wall-6hmxseqawocl5aovyl4q"
+              }
+            },
+            {
+              "id": "omt407f7p",
+              "host": {
+                "kind": "wall",
+                "id": "wall-jql6w4xlkmzabb4aop55"
+              }
+            },
+            {
+              "id": "omt408bz9",
+              "host": {
+                "kind": "wall",
+                "id": "wall-ve2prtrime2jjswzex4q"
+              }
+            },
+            {
+              "id": "omt409fxg",
+              "host": {
+                "kind": "wall",
+                "id": "wall-sprzsjlxbsbu7wbe7bkn"
+              }
+            },
+            {
+              "id": "omt409nrf",
+              "host": {
+                "kind": "wall",
+                "id": "wall-ifcvvddak57lcr6rvj7b"
+              }
+            },
+            {
+              "id": "omt40ak4b",
+              "host": {
+                "kind": "wall",
+                "id": "wall-tmwlshmvgrekfisixtfw"
+              }
+            },
+            {
+              "id": "omtrdlvf0",
+              "host": {
+                "kind": "wall",
+                "id": "wall-yu5o7ku4udlhh2ritqdv"
+              }
+            }
+          ],
+          "partitions": []
+        },
+        {
+          "space": "space_agent-floor_51d5d9b6",
+          "catalogue": [
+            "wall_bath-1-hall_568ea71f",
+            "wall_bath-2-hall_bcd0968e",
+            "wall_bath-2-master_0480aecf",
+            "wall_bath-2-wardrobe_768386b3",
+            "wall_baths-divider_8658c19f",
+            "wall_child-1-bath_3ef9e30b",
+            "wall_child-1-hall_1879e6db",
+            "wall_child-2-hall_1b300bb2",
+            "wall_children-divider_dad9f5f4",
+            "wall_east-child-2_101fd7e9",
+            "wall_east-office_b7eb4b0a",
+            "wall_east-stair_01d4ca7a",
+            "wall_hall-master_575c8b4e",
+            "wall_hall-office_b6500644",
+            "wall_master-office_b95ea1fa",
+            "wall_north-child-1_7cfac874",
+            "wall_north-child-2_338952ca",
+            "wall_south-master_062a5eff",
+            "wall_south-office_5c5f2cb8",
+            "wall_south-wardrobe_dd6763f6",
+            "wall_stair-north_a65ddc9c",
+            "wall_stair-south_74fdb2a4",
+            "wall_wardrobe-master_7c4cc5f4",
+            "wall_west-bath-1_f5070bc8",
+            "wall_west-bath-2_8b916539",
+            "wall_west-child-1_a9b735c2",
+            "wall_west-wardrobe_e5652482"
+          ],
+          "rooms": [
+            {
+              "id": "room_bath-1_5a862704",
+              "walls": [
+                "wall_child-1-bath_3ef9e30b",
+                "wall_bath-1-hall_568ea71f",
+                "wall_baths-divider_8658c19f",
+                "wall_west-bath-1_f5070bc8"
+              ]
+            },
+            {
+              "id": "room_bath-2_640c20d3",
+              "walls": [
+                "wall_baths-divider_8658c19f",
+                "wall_bath-2-hall_bcd0968e",
+                "wall_bath-2-master_0480aecf",
+                "wall_bath-2-wardrobe_768386b3",
+                "wall_west-bath-2_8b916539"
+              ]
+            },
+            {
+              "id": "room_child-1_aa33b819",
+              "walls": [
+                "wall_north-child-1_7cfac874",
+                "wall_children-divider_dad9f5f4",
+                "wall_child-1-hall_1879e6db",
+                "wall_child-1-bath_3ef9e30b",
+                "wall_west-child-1_a9b735c2"
+              ]
+            },
+            {
+              "id": "room_child-2_159bef03",
+              "walls": [
+                "wall_north-child-2_338952ca",
+                "wall_east-child-2_101fd7e9",
+                "wall_child-2-hall_1b300bb2",
+                "wall_children-divider_dad9f5f4"
+              ]
+            },
+            {
+              "id": "room_hall_6907fb50",
+              "walls": [
+                "wall_child-1-hall_1879e6db",
+                "wall_child-2-hall_1b300bb2",
+                "wall_stair-north_a65ddc9c",
+                "wall_east-stair_01d4ca7a",
+                "wall_stair-south_74fdb2a4",
+                "wall_hall-office_b6500644",
+                "wall_hall-master_575c8b4e",
+                "wall_bath-2-hall_bcd0968e",
+                "wall_bath-1-hall_568ea71f"
+              ]
+            },
+            {
+              "id": "room_master_54536f6a",
+              "walls": [
+                "wall_hall-master_575c8b4e",
+                "wall_master-office_b95ea1fa",
+                "wall_south-master_062a5eff",
+                "wall_wardrobe-master_7c4cc5f4",
+                "wall_bath-2-master_0480aecf"
+              ]
+            },
+            {
+              "id": "room_office_9ffcea9f",
+              "walls": [
+                "wall_hall-office_b6500644",
+                "wall_east-office_b7eb4b0a",
+                "wall_south-office_5c5f2cb8",
+                "wall_master-office_b95ea1fa"
+              ]
+            },
+            {
+              "id": "room_wardrobe_2e2556bd",
+              "walls": [
+                "wall_bath-2-wardrobe_768386b3",
+                "wall_wardrobe-master_7c4cc5f4",
+                "wall_south-wardrobe_dd6763f6",
+                "wall_west-wardrobe_e5652482"
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "id": "opening_door-child-1_3a16f7ae",
+              "host": {
+                "kind": "wall",
+                "id": "wall_child-1-hall_1879e6db"
+              }
+            },
+            {
+              "id": "opening_door-child-2_d8a2caa2",
+              "host": {
+                "kind": "wall",
+                "id": "wall_child-2-hall_1b300bb2"
+              }
+            },
+            {
+              "id": "opening_door-bath-1_f3f76e85",
+              "host": {
+                "kind": "wall",
+                "id": "wall_bath-1-hall_568ea71f"
+              }
+            },
+            {
+              "id": "opening_door-master_38ae9fd5",
+              "host": {
+                "kind": "wall",
+                "id": "wall_hall-master_575c8b4e"
+              }
+            },
+            {
+              "id": "opening_door-bath-2_e5179330",
+              "host": {
+                "kind": "wall",
+                "id": "wall_bath-2-master_0480aecf"
+              }
+            },
+            {
+              "id": "opening_door-office_f1f4c05d",
+              "host": {
+                "kind": "wall",
+                "id": "wall_hall-office_b6500644"
+              }
+            },
+            {
+              "id": "opening_passage-wardrobe_2520bac0",
+              "host": {
+                "kind": "wall",
+                "id": "wall_wardrobe-master_7c4cc5f4"
+              }
+            },
+            {
+              "id": "opening_window-child-1_c4f8db47",
+              "host": {
+                "kind": "wall",
+                "id": "wall_north-child-1_7cfac874"
+              }
+            },
+            {
+              "id": "opening_window-child-2_8d5cf16c",
+              "host": {
+                "kind": "wall",
+                "id": "wall_north-child-2_338952ca"
+              }
+            },
+            {
+              "id": "opening_window-bath-1_0b6a594f",
+              "host": {
+                "kind": "wall",
+                "id": "wall_west-bath-1_f5070bc8"
+              }
+            },
+            {
+              "id": "opening_window-bath-2_a3f91924",
+              "host": {
+                "kind": "wall",
+                "id": "wall_west-bath-2_8b916539"
+              }
+            },
+            {
+              "id": "opening_window-master_1931bd06",
+              "host": {
+                "kind": "wall",
+                "id": "wall_south-master_062a5eff"
+              }
+            },
+            {
+              "id": "opening_window-office_30db835e",
+              "host": {
+                "kind": "wall",
+                "id": "wall_south-office_5c5f2cb8"
+              }
+            }
+          ],
+          "partitions": []
+        }
+      ],
+      "fullConfigSha256": "390d7fcc7799f950718bb62fa41fcde7b0ab5666f8d18242cb6d3b000929b050"
     },
     {
       "label": "test/fixtures/plan-graph-corpus.json/migrations/0/space",

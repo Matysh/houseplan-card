@@ -59,7 +59,7 @@ def test_corpus_covers_every_group_and_matches_its_passports():
         assert (config["model_version"], len(config["markers"]), len(layout)) == (
             item["model_version"], item["markers"], item["positions"])
         assert corpus.counts(config)[:-1] == [
-            [space["id"], space["rooms"], space["walls"], space["openings"]] for space in item["spaces"]]
+            [space["id"], space["rooms"], space["walls"], space["openings"]] for space in item["floors"]]
 
 
 @pytest.mark.parametrize("name", corpus.ADMITTED)

@@ -35,5 +35,8 @@ installed at that moment. Existing snapshots are never rewritten.
    the release that made the export.
 3. If the script names a field without a rule, decide whether the field is
    private and add the rule. Do not keep an unknown text.
-4. When the supported format moves, change the group and the outcome in the
+4. Add the new file to `test/fixtures/845-wall-corpus-current-identities.json`:
+   `test/wall-identity-corpus.test.mjs` reads every stored plan and fails until
+   each one is listed. Records of older files must not change.
+5. When the supported format moves, change the group and the outcome in the
    passports, not the files.

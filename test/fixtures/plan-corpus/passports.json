@@ -10,7 +10,7 @@
     "sha256": "27d05ed396c41eed1a377b249e9f90131c2c6eeea33959c4734cd28290bae6c9",
     "markers": 157,
     "positions": 145,
-    "spaces": [
+    "floors": [
       {
         "id": "space_f1_fc3db9d6",
         "cell_cm": 5,
@@ -60,7 +60,7 @@
     "sha256": "eb9ee1d6a38dda117f5a81d49b168401a988ed3fa0880a4ebea04ff0f64a59e5",
     "markers": 187,
     "positions": 157,
-    "spaces": [
+    "floors": [
       {
         "id": "space_f1_fc3db9d6",
         "cell_cm": 5,
@@ -92,7 +92,7 @@
     "sha256": "13deef485fca998e27736487e434d52511432ba3126eee1eb37b6ff4377a4006",
     "markers": 192,
     "positions": 159,
-    "spaces": [
+    "floors": [
       {
         "id": "space_f1_fc3db9d6",
         "cell_cm": 5.0,
@@ -124,7 +124,7 @@
     "sha256": "1d2999889c41ad8f5a16811f3f96b47379c6c972abd3e5b0cfa4e39b457b9e08",
     "markers": 192,
     "positions": 158,
-    "spaces": [
+    "floors": [
       {
         "id": "space_f1_fc3db9d6",
         "cell_cm": 5,
@@ -156,7 +156,7 @@
     "sha256": "5ccfbadf6c6f77600ec12b55bbb600cc57219e3b32cbb280f063db87a21e4f66",
     "markers": 196,
     "positions": 160,
-    "spaces": [
+    "floors": [
       {
         "id": "space_f1_fc3db9d6",
         "cell_cm": 5.0,
@@ -197,7 +197,7 @@
     "sha256": "b9df5dcda107f6db74c77df0855fe113f7cf3a68d16fdbd5d029b5ac4b9b633d",
     "markers": 195,
     "positions": 158,
-    "spaces": [
+    "floors": [
       {
         "id": "space_f1_fc3db9d6",
         "cell_cm": 5.0,
@@ -229,7 +229,7 @@
     "sha256": "78309ebb78786e337044519a998eb7cd32c41de43a42f85408e90d5736b238ea",
     "markers": 195,
     "positions": 158,
-    "spaces": [
+    "floors": [
       {
         "id": "space_f1_fc3db9d6",
         "cell_cm": 5.0,
@@ -261,7 +261,7 @@
     "sha256": "e27087bb0f9eaa198a19e3cbfb19362e6233a0f8fe9168f85f21df73360f0efe",
     "markers": 195,
     "positions": 158,
-    "spaces": [
+    "floors": [
       {
         "id": "space_f1_fc3db9d6",
         "cell_cm": 5.0,
@@ -302,7 +302,7 @@
     "sha256": "865af9857ec89a69eac78da545b1d9fe1cdc5cec015b9d00c9526c4cbab20a43",
     "markers": 195,
     "positions": 158,
-    "spaces": [
+    "floors": [
       {
         "id": "space_f1_fc3db9d6",
         "cell_cm": 1.0,
