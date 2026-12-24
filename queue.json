@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53295,
+  "revision": 53296,
   "nextTicket": 1257,
   "nextFence": 1257,
   "tasks": {
@@ -2198,7 +2198,7 @@
       "ownerDecision": null,
       "ticket": 1256,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798100978612,
       "reviewEntry": 2,
       "patchId": "60aae0e7caf8b58a9d78e1a8a8a879101a1a23fd",
@@ -2214,20 +2214,16 @@
         "tests_backend/test_ha_undo_current_forms.py"
       ],
       "s6": {
-        "id": "20261224T081053227-13f84edc",
-        "requestId": "s6:1971:a42f5b258770fa60d438e8e0e22121d9",
-        "runId": 51542458398,
-        "materialSha": "63c5e6b58ed7a054392cd4db4d140f5e4a50a8d3",
+        "id": "20261224T082644225-1eb284fb",
+        "requestId": "s6:1971:cce9c8aa202fce5aeddc6997683769f8",
+        "runId": 51545043798,
+        "materialSha": "6ac6dedf39e44007d165c2e9f266612a57501ce2",
         "status": "passed",
-        "finishedAt": "2026-12-24T08:14:08.073Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51542458398",
+        "finishedAt": "2026-12-24T08:28:52.655Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51545043798",
         "execution": "github"
       },
       "reviewRound": 1,
-      "reviewCorrection": {
-        "requestId": "review:1971:1:6c1fb53e3b6f48e510bc353469ca00115275ffff:bfc9fa9abc1d982f258b2e3c42aae84043de824e",
-        "at": 1798100567184
-      },
       "notice": {
         "key": "1:review-findings",
         "reason": "review-findings",
@@ -3444,9 +3440,9 @@
     "fence": 1256,
     "materialSha": "6ac6dedf39e44007d165c2e9f266612a57501ce2",
     "expectedBase": "bfc9fa9abc1d982f258b2e3c42aae84043de824e",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798100985678,
-    "expiresAt": 1798101292102,
+    "expiresAt": 1798104601625,
     "patchId": "60aae0e7caf8b58a9d78e1a8a8a879101a1a23fd"
   },
   "events": {
@@ -3632,6 +3628,35 @@
           "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51542458398",
           "execution": "github"
         }
+      }
+    },
+    "finish:4db383dc-9a16-4d0a-b44b-56862c13b7e2:finish:3:s6-complete": {
+      "digest": "6052aeba6f6178f9100365f998fbb3e4bbe0fb61552f6d26558fd161d9d91cd9",
+      "issue": 1971,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1971,
+        "at": 1798101001625,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "6ac6dedf39e44007d165c2e9f266612a57501ce2",
+        "phase": "review",
+        "evidence": {
+          "id": "20261224T082644225-1eb284fb",
+          "requestId": "s6:1971:cce9c8aa202fce5aeddc6997683769f8",
+          "runId": 51545043798,
+          "materialSha": "6ac6dedf39e44007d165c2e9f266612a57501ce2",
+          "status": "passed",
+          "finishedAt": "2026-12-24T08:28:52.655Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51545043798",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": true,
+        "reviewChanges": "### Цель и результат\nОтмена пишет копию мимо проверки, которую план проходит при загрузке, поэтому старые написания доходили до хранилища и ответа. Теперь копия переводится до записи. Правка общая для «Оптимизировать», импорта, удаления пространства и полного восстановления из ZIP: ZIP-отмена идёт отдельным путём и имела тот же дефект.\n\n### Решение и альтернативы\n- Новая функция `undo_config` в `core/command_state.py` берёт план из копии и переводит настройки уже существующим `canonical_config` из `plan_format.py`. Её вызывают `optimize_undo` и `undo_archive_locked`. Новой двери в `core/historical/` нет; для текущей копии исторический код не загружается.\n- `canonical_config=False` в `maintenance_pair` оставлен. Несмотря на имя, он отключает округление геометрии, а не перевод настроек. Включать его значило бы менять координаты при отмене.\n- Перевод при создании копии не выбран: уже сохранённые копии он не исправит.\n- Очистка следов пылесоса после отмены тоже получает переведённый план.\n\n### Риски и места для внимания\n- Координаты здесь не переводятся. Перевод в сантиметры меняет номера версий, и более ранняя копия перестаёт действовать.\n- Копия без графа (до модели 11) ведёт себя как раньше. По описанию #1975 версия 2.2.0 строит граф при первом открытии дома, поэтому действующей такая копия оказаться не должна. Отдельно я это не проверял.\n- `config/get` после отмены может добавить в ответ `name_color` и `wall_fill`: это прежнее поведение #1037, хранилище при чтении не меняется.\n- В `docs/CONFIG-COMPATIBILITY.md` названы пределы проверки по всем девяти формам, а не только по трём из задачи: `segments` тоже узнаётся по именам переменных.\n- В `process-next/lib/task-selection.mjs` добавлена связь трёх изменённых файлов с новым тестом. Без неё S6 его не выбирал.\n\n### Проверки и ограничения\n- `tests_backend/test_ha_undo_current_forms.py`: хранилище и ответ сверяются до следующего чтения. На коде до правки четыре из пяти случаев падают; пятый проверяет, что текущая копия возвращается без изменений.\n- Полный серверный набор: 4295 прошло, 1 пропущен. Проверки реестра совместимости, старых форм и выборки S6 прошли; ruff и mypy по изменённым файлам — тоже.\n- На живом Home Assistant не запускалось. На реальном плане дефект не воспроизводился, копия в тестах подставлена.\n\n### Исправления по предыдущему ревью\nПредыдущий раунд: [отчёт](https://github.com/Matysh/houseplan-card/issues/1971#issuecomment-8026443599).\n\n- Блокер «Неверная классификация в учёте выпуска» → в `docs/release-ledger/v2.2.0/1971.json` теперь `category: \"line-fix\"`, `introducedBy: 1865` и новое обоснование. Вывод ревьюера подтверждён по самому тегу: коммита #1865 `f606fa6` в истории `v2.2.0` нет, `scripts/retired-form-guard.mjs` в теге тоже нет. Веху 2.2.1 назначил владелец, она сохранена.\n- Улучшение «строка `segments`» → в таблице `docs/CONFIG-COMPATIBILITY.md` для Python названы ровно две распознаваемые формы: `\"segments\" in space` и `space.pop(\"segments\"`. Чтения `space.get(\"segments\")` и `space[\"segments\"]` перечислены среди пропускаемых. Текст сверен с выражением `derived-segments` в `scripts/retired-form-guard.mjs`.\n\nКод и тесты с прошлого раунда не менялись. Материал — новый коммит ветки, результат S6 приложит координатор.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
