@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53366,
+  "revision": 53367,
   "nextTicket": 1263,
   "nextFence": 1262,
   "tasks": {
@@ -2436,6 +2436,13 @@
         "finishedAt": "2026-12-24T10:04:12.120Z",
         "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51560883967",
         "execution": "github"
+      },
+      "reviewRound": 1,
+      "reviewRequest": "review:1987:1:70ca10aad6aa25a9a7e74a34c844b9b3d383b592:0d9850e4a3e790754cbec74b798eb07fb1705ce4",
+      "reviewMaterial": {
+        "materialSha": "3b55c3c02f7c31138255b3e48de03531734a7f42",
+        "expectedBase": "0d9850e4a3e790754cbec74b798eb07fb1705ce4",
+        "patchId": "70ca10aad6aa25a9a7e74a34c844b9b3d383b592"
       }
     },
     "1988": {
@@ -3428,6 +3435,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "code:1987:review:1987:1:70ca10aad6aa25a9a7e74a34c844b9b3d383b592:0d9850e4a3e790754cbec74b798eb07fb1705ce4": {
+      "issue": 1987,
+      "kind": "code",
+      "requestId": "review:1987:1:70ca10aad6aa25a9a7e74a34c844b9b3d383b592:0d9850e4a3e790754cbec74b798eb07fb1705ce4",
+      "materialSha": "3b55c3c02f7c31138255b3e48de03531734a7f42",
+      "expectedBase": "0d9850e4a3e790754cbec74b798eb07fb1705ce4",
+      "patchId": "70ca10aad6aa25a9a7e74a34c844b9b3d383b592",
+      "status": "pending",
+      "presentation": {
+        "round": 1,
+        "occurredAt": "2026-12-24T10:05:00.986Z"
+      }
     }
   },
   "waiting": [
@@ -3443,7 +3463,8 @@
     "phase": "review",
     "admittedAt": 1798106363807,
     "expiresAt": 1798110289151,
-    "patchId": "70ca10aad6aa25a9a7e74a34c844b9b3d383b592"
+    "patchId": "70ca10aad6aa25a9a7e74a34c844b9b3d383b592",
+    "reviewRequest": "review:1987:1:70ca10aad6aa25a9a7e74a34c844b9b3d383b592:0d9850e4a3e790754cbec74b798eb07fb1705ce4"
   },
   "events": {
     "finish:e3f685a4-6535-47b0-91c1-a77b8e8c9661:finish:2:synchronized": {
@@ -3492,6 +3513,10 @@
     },
     "finish:e3f685a4-6535-47b0-91c1-a77b8e8c9661:finish:3:s6-label": {
       "digest": "cf4e2e5af6fbf32a0fa536913f5277bba98233f9fbd2706fba65a4356660fad5",
+      "issue": 1987
+    },
+    "finish:e3f685a4-6535-47b0-91c1-a77b8e8c9661:finish:4:review-requested": {
+      "digest": "fcf90f46cbda1db099a0c1c251f0c34ea1587d97dfb8f21dd6d4613ff4655e3b",
       "issue": 1987
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
