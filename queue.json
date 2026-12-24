@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53458,
+  "revision": 53459,
   "nextTicket": 1268,
   "nextFence": 1268,
   "tasks": {
@@ -2398,7 +2398,7 @@
       "ownerDecision": null,
       "ticket": 1267,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798112956806,
       "reviewEntry": 1,
       "patchId": "540cbf005981faffbc8636844c59a6a49a6e6652",
@@ -2537,7 +2537,17 @@
         "tests_backend/test_backend_translations.py",
         "tests_backend/test_ha_config_flow.py",
         "tests_backend/test_support_package.py"
-      ]
+      ],
+      "s6": {
+        "id": "20261224T113613970-6ab9bfb1",
+        "requestId": "s6:1989:5c2272823bc2ceef5d1dadefd689b063",
+        "runId": 51576368540,
+        "materialSha": "80457e380d78a703a8f4ee520e6f731013bb00ea",
+        "status": "passed",
+        "finishedAt": "2026-12-24T11:48:56.442Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51576368540",
+        "execution": "github"
+      }
     },
     "1990": {
       "issue": 1990,
@@ -3525,9 +3535,9 @@
     "fence": 1267,
     "materialSha": "80457e380d78a703a8f4ee520e6f731013bb00ea",
     "expectedBase": "46799d39b96d1ecf3a1a39b6830fe29538fc3159",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798112963731,
-    "expiresAt": 1798113269527,
+    "expiresAt": 1798116579885,
     "patchId": "540cbf005981faffbc8636844c59a6a49a6e6652"
   },
   "events": {
@@ -3589,6 +3599,35 @@
         "layer": "product",
         "materialSha": "80457e380d78a703a8f4ee520e6f731013bb00ea",
         "phase": "sync"
+      }
+    },
+    "finish:759b3654-a7ac-4762-8df2-506a427a9e4d:finish:3:s6-complete": {
+      "digest": "0d1c05861fe186adaeaca2e984c9a5861228bca12cbb28b893d18500ea0a8999",
+      "issue": 1989,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1989,
+        "at": 1798112979885,
+        "entry": 1,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "80457e380d78a703a8f4ee520e6f731013bb00ea",
+        "phase": "review",
+        "evidence": {
+          "id": "20261224T113613970-6ab9bfb1",
+          "requestId": "s6:1989:5c2272823bc2ceef5d1dadefd689b063",
+          "runId": 51576368540,
+          "materialSha": "80457e380d78a703a8f4ee520e6f731013bb00ea",
+          "status": "passed",
+          "finishedAt": "2026-12-24T11:48:56.442Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51576368540",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "### Цель и результат\nНидерландский, испанский и турецкий работают во всём интерфейсе и в строках интеграции Home Assistant.\n\n### Решения\n- **Словари** новых языков — только ленивые чанки, при старте не загружаются. Стартовая загрузка выросла на 1,9 КБ gzip, сводная панель — на 4,4 КБ: её строки лежат в общем чанке.\n- **Строки из кода.** Панель свойств, 3D-модели и ошибки загрузки моделей держали текст прямо в коде. Для новых языков это ленивый набор `src/i18n/properties/`.\n- **Список языков** сборка и тесты берут из файлов словарей через `scripts/i18n-languages.mjs`. Отдельно остались `UI_LANGUAGES` в `const.py` и две копии схемы relay поддержки, их сверяет тест. Порядок добавления языка описан в `CONTRIBUTING.md`.\n- **Турецкий регистр.** Поиск сводит I, ı, İ и i к одной букве с обеих сторон. Язык интерфейса намеренно не учитывается: в одном поиске смешаны имена и entity ID. Сравнение идентификаторов от локали не зависит.\n- **Пробел de/fr.** В `settings` не хватало восьми ключей каталога мебели. Они переведены, паритет ключей теперь проверяется у всех наборов.\n- **PR #1894.** Формулировки автора PR взяты в турецкие строки интеграции, он указан соавтором коммита.\n\n### Проверки и ограничения\n- После ребейза на `dev` сборка прошла, 183 теста локализации, чанков и совместимости и 32 серверных зелёные. До ребейза прошли 409 серверных тестов, 42 теста relay и сценарии локалей, заголовка, меню и сводной панели.\n- В этой среде падают и без изменения: `toast-identity-source`, `native-select-contract`, `smoke_optimize_outcomes`, `smoke_standalone_entry`. `smoke_summary_panel` превышает лимит ввода 50 мс через раз.\n- Живой Home Assistant, golden и печать PDF на новых языках не проверялись.\n- **Relay поддержки** обновляется отдельно от карточки. Старая схема на сервере отклонит диагностику с языком nl, es или tr, поэтому обновить его нужно до выпуска.\n\n### Снимки\nПросмотр, редактор плана и настройки, ниже — телефон 390 px.\n\n- [Нидерландский](https://raw.githubusercontent.com/Matysh/houseplan-card/evidence/issue-1989-languages-20261224/nl.jpg)\n- [Испанский](https://raw.githubusercontent.com/Matysh/houseplan-card/evidence/issue-1989-languages-20261224/es.jpg)\n- [Турецкий](https://raw.githubusercontent.com/Matysh/houseplan-card/evidence/issue-1989-languages-20261224/tr.jpg)\n\n### Вычитка\nРешение владельца 24.12.2026: нидерландский, испанский и турецкий выходят без вычитки носителем. В анонсе об этом не сообщается.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
