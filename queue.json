@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53643,
-  "nextTicket": 1276,
+  "revision": 53644,
+  "nextTicket": 1277,
   "nextFence": 1276,
   "tasks": {
     "1210": {
@@ -2435,6 +2435,20 @@
         "status": "published",
         "sourceSha": "8084a8d75d5cc5a7ca71dbce0cc058ad9c49d733"
       }
+    },
+    "1996": {
+      "issue": 1996,
+      "track": "ship",
+      "layer": "infra",
+      "branch": "claude/1996",
+      "materialSha": "db40cbae9d9761115341de8e8d9019faa10dc703",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1276,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798126744818,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -3382,7 +3396,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1996
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3412,6 +3428,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:c3141b39-8cda-4737-a88f-548997942c0c": {
+      "digest": "d058e17193f8e14e9a8593c3aeff1a5251123562f3a99da42df68dba0f8c4e76",
+      "issue": 1996,
+      "message": {
+        "kind": "queued",
+        "issue": 1996,
+        "at": 1798126744818,
+        "entry": 1,
+        "track": "ship",
+        "layer": "infra",
+        "materialSha": "db40cbae9d9761115341de8e8d9019faa10dc703"
       }
     }
   },
