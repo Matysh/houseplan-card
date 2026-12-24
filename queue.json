@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53017,
-  "nextTicket": 1240,
+  "revision": 53018,
+  "nextTicket": 1241,
   "nextFence": 1240,
   "tasks": {
     "1210": {
@@ -2455,6 +2455,20 @@
         "entry": 1,
         "eventId": "finish:a741dad8-4bc8-44b2-8f41-4eeeefd55a67:finish:2:return:return:1967"
       }
+    },
+    "1969": {
+      "issue": 1969,
+      "track": "ship",
+      "layer": "product",
+      "branch": "codex/1969-explicit-room-label-touch-owner",
+      "materialSha": "5816215bfa2b15ab68079e4db707d8feb9e722e0",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1240,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798073854333,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -3402,7 +3416,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1969
+  ],
   "active": null,
   "events": {
     "finish:a741dad8-4bc8-44b2-8f41-4eeeefd55a67:finish:1:synchronized": {
@@ -3505,6 +3521,19 @@
         "track": "ask",
         "layer": "product",
         "materialSha": "8dc7bf557a3fcc572f893378840f3ff0cd273605"
+      }
+    },
+    "finish:ca7f9401-b354-41a7-a3a5-dcd77efb181a": {
+      "digest": "ef1d99b3adb437937e9a4b801a1d28434dd448550b260d06d7d7e602db500868",
+      "issue": 1969,
+      "message": {
+        "kind": "queued",
+        "issue": 1969,
+        "at": 1798073854333,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "5816215bfa2b15ab68079e4db707d8feb9e722e0"
       }
     }
   },
