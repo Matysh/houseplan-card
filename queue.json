@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53404,
+  "revision": 53405,
   "nextTicket": 1264,
   "nextFence": 1264,
   "tasks": {
@@ -2327,6 +2327,13 @@
         "finishedAt": "2026-12-24T10:20:09.366Z",
         "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51564140574",
         "execution": "github"
+      },
+      "reviewRound": 1,
+      "reviewRequest": "review:1983:1:b22507fbd0018d4363e51bfd27b0fc54d0d5eb5e:7c5b16e3f9bc247806b668e35a5df3c22a50eda9",
+      "reviewMaterial": {
+        "materialSha": "ab1b652ed49fcb36cc0ba415eb6a3b9c25d1e2c3",
+        "expectedBase": "7c5b16e3f9bc247806b668e35a5df3c22a50eda9",
+        "patchId": "b22507fbd0018d4363e51bfd27b0fc54d0d5eb5e"
       }
     },
     "1985": {
@@ -3408,6 +3415,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "code:1983:review:1983:1:b22507fbd0018d4363e51bfd27b0fc54d0d5eb5e:7c5b16e3f9bc247806b668e35a5df3c22a50eda9": {
+      "issue": 1983,
+      "kind": "code",
+      "requestId": "review:1983:1:b22507fbd0018d4363e51bfd27b0fc54d0d5eb5e:7c5b16e3f9bc247806b668e35a5df3c22a50eda9",
+      "materialSha": "ab1b652ed49fcb36cc0ba415eb6a3b9c25d1e2c3",
+      "expectedBase": "7c5b16e3f9bc247806b668e35a5df3c22a50eda9",
+      "patchId": "b22507fbd0018d4363e51bfd27b0fc54d0d5eb5e",
+      "status": "pending",
+      "presentation": {
+        "round": 1,
+        "occurredAt": "2026-12-24T10:21:13.784Z"
+      }
     }
   },
   "waiting": [],
@@ -3421,7 +3441,8 @@
     "phase": "review",
     "admittedAt": 1798107515832,
     "expiresAt": 1798111268518,
-    "patchId": "b22507fbd0018d4363e51bfd27b0fc54d0d5eb5e"
+    "patchId": "b22507fbd0018d4363e51bfd27b0fc54d0d5eb5e",
+    "reviewRequest": "review:1983:1:b22507fbd0018d4363e51bfd27b0fc54d0d5eb5e:7c5b16e3f9bc247806b668e35a5df3c22a50eda9"
   },
   "events": {
     "finish:bf6ac17e-fd3a-411c-9760-df343cbbf892:finish:1:synchronized": {
@@ -3446,6 +3467,10 @@
     },
     "finish:a4d6392f-da51-45f7-b50b-93a02cd1f7b1": {
       "digest": "cb7c53935e4d9f25a2f98d94bf0010040fd3af9f413046e5e10acd2ed775b259",
+      "issue": 1983
+    },
+    "finish:bf6ac17e-fd3a-411c-9760-df343cbbf892:finish:3:review-requested": {
+      "digest": "0afb8591dce3c56e8c8f5b127b17a2744c4493fa6ebdea019264af8a2a272e15",
       "issue": 1983
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
