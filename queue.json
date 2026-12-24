@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53176,
+  "revision": 53177,
   "nextTicket": 1250,
   "nextFence": 1250,
   "tasks": {
@@ -2441,11 +2441,12 @@
       "ownerDecision": null,
       "ticket": 1249,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798091850277,
       "reviewEntry": 1,
       "patchId": "d25444d959c88846c88c5ea4f6494ebebdd3564cf0280bbaa7176e869defe2dc",
-      "changedFiles": []
+      "changedFiles": [],
+      "s6": null
     }
   },
   "ownerDecisions": {},
@@ -3401,9 +3402,9 @@
     "fence": 1249,
     "materialSha": "39e4700ad1c81b09962070cd7585f0e0162e368b",
     "expectedBase": "146d70f1b4de54e0d87f9a54068d8cc49536205d",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798091856032,
-    "expiresAt": 1798092162172,
+    "expiresAt": 1798095466490,
     "patchId": "d25444d959c88846c88c5ea4f6494ebebdd3564cf0280bbaa7176e869defe2dc"
   },
   "events": {
@@ -3522,6 +3523,25 @@
         "layer": "docs",
         "materialSha": "39e4700ad1c81b09962070cd7585f0e0162e368b",
         "phase": "sync"
+      }
+    },
+    "finish:420da94a-80cf-4fa6-a151-c6953303c8eb:finish:3:s6-complete": {
+      "digest": "5d919c6da6fc2515cc41760f1ce34983648ca65bcc9bf90faae99a4d822f2204",
+      "issue": 1978,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1978,
+        "at": 1798091866490,
+        "entry": 1,
+        "track": "show",
+        "layer": "docs",
+        "materialSha": "39e4700ad1c81b09962070cd7585f0e0162e368b",
+        "phase": "review",
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Материал — merge двух уже опубликованных веток. Проверки: требуемый main SHA и актуальный dev SHA среди предков результата, дерево после merge идентично dev (побайтно); не переносить невыпущенный код в main, не менять тег или пакеты. Продуктовых изменений нет.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
