@@ -16,6 +16,7 @@ import { spacePhysicalGeometryFingerprint } from '../test-build/plan-geometry-pr
 import { optimizePlans } from '../test-build/plan-optimizer.js';
 import { LazyOptimizePlansDialog } from '../test-build/optimize-plans-loader.js';
 import { contentFingerprint } from '../test-build/visual-continuity.js';
+import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
 import { sameOptimizeSource } from '../test-build/optimize-source.js';
 import { OptimizeWriteFailure, optimizeFailure, optimizeFailureDiagnostics } from '../test-build/optimize-feedback.js';
 import { renderOptimizeStatus } from '../test-build/optimize-status.js';
@@ -1002,14 +1003,18 @@ test('#869 the loader opens the real dialog and routes the block strings to the 
   const loader = new LazyOptimizePlansDialog(port, () => 'en');
   assert.equal(flatten(loader.render()), '', 'nothing paints before the chunk arrives');
   assert.equal(loader.clipboardFallback, null);
-  state.config = { spaces: [space('a', 'Alpha', 0.5), space('b', 'Beta', 0.50337)], markers: [], settings: {} };
+  state.config = commitWallSegmentModel({
+    spaces: [space('a', 'Alpha', 0.5), space('b', 'Beta', 0.50337)].map(floor => ({
+      ...floor, coordinate_version: 1, cell_cm: 1,
+    })),
+    markers: [], settings: {},
+  }).config;
   const opening = loader.open();
   assert.equal(state.dialog.phase, 'loading');
   assert.match(flatten(loader.render()), /Checking plans/);
   await opening;
-  assert.ok(state.dialog?.changed, 'the real preview opened');
   assert.deepEqual(calls.commit, []);
-  assert.ok(state.dialog.report, 'the eager shell was replaced by the lazy report');
+  assert.ok(state.dialog?.report, 'the eager shell was replaced by the real preview');
   state.dialog = dialogOf({ changed: false, preflight: null, report: report({
     unverifiedPositions: [{ id: 'x', kind: 'unknown', name: '', spaceId: 'gone', reason: 'unknown_owner' }],
     registryAuthoritative: false,
@@ -1019,6 +1024,17 @@ test('#869 the loader opens the real dialog and routes the block strings to the 
   assert.ok(text.includes(EN['gs.optimize_no_changes']));
   assert.match(text, /main:btn\.close/, 'a card key still resolves through the card');
   assert.doesNotMatch(text, /main:gs\.optimize_(?:retry|no_changes|unverified)/);
+});
+
+test('#1975 the loader refuses to build a graph from a pre-graph saved plan', async () => {
+  const { port, state, calls } = fakePort();
+  state.config.model_version = 10;
+  const loader = new LazyOptimizePlansDialog(port, () => 'en');
+  await loader.open();
+  assert.equal(state.dialog?.phase, 'failure');
+  assert.equal(state.dialog.failure.code, 'model-version');
+  assert.equal(state.config.spaces[0].plan_graph, undefined);
+  assert.deepEqual(calls.commit, []);
 });
 
 test('#892 AC1: direct and lazy entry points refuse a current non-writer without a candidate or commit', async () => {
