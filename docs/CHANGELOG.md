@@ -2,13 +2,11 @@
 
 ## Unreleased
 
-- Keep ordinary room-label dragging independent of the deferred touch preview. [#1969](https://github.com/Matysh/houseplan-card/issues/1969)
-- Wait for real destination geometry before fitting a plan across projections, and refresh the sidebar policy even when Home Assistant repeats the same panel width. [#1967](https://github.com/Matysh/houseplan-card/issues/1967)
-
 - Settings from old plans are converted to the current form as soon as the plan opens, including very thin and thick lines and very large labels. The user guide has a new section about updating, restoring from a copy and returning to an earlier version. [#1865](https://github.com/Matysh/houseplan-card/issues/1865)
 - Stop a tap that selects an object in an editor from also pressing the quick action that appears under the finger, such as Delete. [#1965](https://github.com/Matysh/houseplan-card/issues/1965)
 - If a saved plan cannot be upgraded to the current format, Home Assistant Repairs shows the reason and what to do, and the original plan stays in place. Importing a newer or damaged backup is refused with a clear explanation. Plans and backups of earlier versions still open directly, without intermediate updates. [#1864](https://github.com/Matysh/houseplan-card/issues/1864)
 - Check House Plan by touch on a phone, upright and on its side, with Home Assistant E2E tests: View, 3D, the header, dialogs and the common edits, with taps also in the engine of an iPhone. [#1954](https://github.com/Matysh/houseplan-card/issues/1954)
+
 ## v2.2.0 — 2026-12-24
 
 - Migrate existing plans to a shared physical scale, independently of grid snapping, and calibrate a backdrop from a known distance. [#1842](https://github.com/Matysh/houseplan-card/issues/1842), [#1844](https://github.com/Matysh/houseplan-card/issues/1844), [#1845](https://github.com/Matysh/houseplan-card/issues/1845)
