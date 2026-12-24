@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53320,
+  "revision": 53321,
   "nextTicket": 1259,
   "nextFence": 1259,
   "tasks": {
@@ -2463,6 +2463,16 @@
         "entry": 1,
         "detail": "Синтаксис и типы изменённых инструментов: failed",
         "eventId": "finish:410d1116-179b-42e0-a051-4e6041e659ab:finish:3:return:return:1990"
+      },
+      "s6": {
+        "id": "20261224T091014005-ed45005a",
+        "name": "Тесты для задачи #1990 (перед слиянием)",
+        "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261224T091014005-ed45005a/report.json",
+        "materialSha": "a0edc1fc5c6812ade4ab74f3ae60526b8959e46c",
+        "status": "passed",
+        "finishedAt": "2026-12-24T09:10:16.495Z",
+        "execution": "wsl",
+        "failures": []
       }
     }
   },
@@ -3419,9 +3429,9 @@
     "fence": 1258,
     "materialSha": "a0edc1fc5c6812ade4ab74f3ae60526b8959e46c",
     "expectedBase": "6ac6dedf39e44007d165c2e9f266612a57501ce2",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1798103339764,
-    "expiresAt": 1798103708905,
+    "expiresAt": 1798107017609,
     "patchId": "76345364557be5bcc0d1f6f0faa9009ce4adc6d8"
   },
   "events": {
@@ -3435,6 +3445,10 @@
     },
     "finish:a64ca33a-5ed2-4893-92ea-dc56a8e149e5:finish:3:synchronized": {
       "digest": "d5849fbfef26f379e9cb42c2561d6e4b0448ae991e1546debbf8170855bfd9f4",
+      "issue": 1990
+    },
+    "finish:a64ca33a-5ed2-4893-92ea-dc56a8e149e5:finish:4:s6-complete": {
+      "digest": "a7972903e4e57fbc93059aaedf429901dd102f784a3bca32074c7a2eb2d673a4",
       "issue": 1990
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
