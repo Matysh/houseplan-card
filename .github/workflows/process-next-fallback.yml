@@ -76,7 +76,7 @@ jobs:
         working-directory: process-next/.state/fallback-e2e
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
-          node node_modules/playwright/cli.js install --with-deps chromium
+          node node_modules/playwright/cli.js install --with-deps chromium webkit
           docker version --format '{{.Server.Version}}'
       # Optional immutable files from this same product repository, not a moving branch or URL.
       # metricsRequest and its latestStable path are both relative to this checkout.
