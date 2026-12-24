@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53020,
+  "revision": 53021,
   "nextTicket": 1241,
   "nextFence": 1241,
   "tasks": {
@@ -2475,7 +2475,17 @@
         "docs/CHANGELOG.ru.md",
         "docs/release-ledger/v2.1.3/1969.json",
         "src/houseplan-editor-runtime.ts"
-      ]
+      ],
+      "reason": "s6-material-changed",
+      "notice": {
+        "key": "1:s6-material-changed",
+        "reason": "s6-material-changed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1798073870304,
+        "entry": 1,
+        "eventId": "finish:ca7f9401-b354-41a7-a3a5-dcd77efb181a:finish:3:return:return:1969"
+      }
     }
   },
   "ownerDecisions": {},
@@ -3424,18 +3434,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1969,
-    "worker": "finish",
-    "token": "1240:finish:ca7f9401-b354-41a7-a3a5-dcd77efb181a:finish:1:admit",
-    "fence": 1240,
-    "materialSha": "6b0b091dd6df0f7f205e5b1fa65974b4727c272b",
-    "expectedBase": "8dc7bf557a3fcc572f893378840f3ff0cd273605",
-    "phase": "testing",
-    "admittedAt": 1798073858149,
-    "expiresAt": 1798074166043,
-    "patchId": "a28a9902a4cc49e66eaaaf4954f6161b09c02afb"
-  },
+  "active": null,
   "events": {
     "finish:a741dad8-4bc8-44b2-8f41-4eeeefd55a67:finish:1:synchronized": {
       "digest": "811051473840e44928eb2b78ec2a299f9ae282761918763c3a354a23d643da2e",
@@ -3451,6 +3450,10 @@
     },
     "finish:ca7f9401-b354-41a7-a3a5-dcd77efb181a:finish:2:synchronized": {
       "digest": "1a31d04523e1b2e183386d7aa526df222b6821b67b17ec6711942ee5585e63af",
+      "issue": 1969
+    },
+    "finish:ca7f9401-b354-41a7-a3a5-dcd77efb181a:finish:3:return": {
+      "digest": "cc96c4dacc041bda328a4a973f1267e3d608e7ee881fd3ca964606f5d3f8ed97",
       "issue": 1969
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3568,6 +3571,25 @@
         "layer": "product",
         "materialSha": "5816215bfa2b15ab68079e4db707d8feb9e722e0",
         "phase": "sync"
+      }
+    },
+    "finish:ca7f9401-b354-41a7-a3a5-dcd77efb181a:finish:3:return:return:1969": {
+      "digest": "cc96c4dacc041bda328a4a973f1267e3d608e7ee881fd3ca964606f5d3f8ed97",
+      "issue": 1969,
+      "message": {
+        "kind": "return",
+        "issue": 1969,
+        "at": 1798073870304,
+        "entry": 1,
+        "notice": {
+          "key": "1:s6-material-changed",
+          "reason": "s6-material-changed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1798073870304,
+          "entry": 1,
+          "eventId": "finish:ca7f9401-b354-41a7-a3a5-dcd77efb181a:finish:3:return:return:1969"
+        }
       }
     }
   },
