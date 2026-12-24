@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53075,
+  "revision": 53076,
   "nextTicket": 1244,
   "nextFence": 1244,
   "tasks": {
@@ -215,45 +215,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
-      }
-    },
-    "1901": {
-      "issue": 1901,
-      "branch": "codex/1901-decor-hit-measurement-cache",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "83724b7b5b82eab40f3eb530969e34dfaf381b17",
-      "mergedSha": "210a44c881a973e83dd5c1df7bfccff4750e45b2",
-      "mergedAt": 1797891157811,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1901:2:0bb03d6a87d038e020afb5c9eaee119c590096e9:83724b7b5b82eab40f3eb530969e34dfaf381b17",
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": null,
-          "cycleMilestone": 24
-        },
-        "commentCurrent": true,
-        "commentDigest": "d1c65df9ac3a3cbebb03",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": null
-        }
-      },
-      "devBuild": {
         "status": "published",
-        "sourceSha": "210a44c881a973e83dd5c1df7bfccff4750e45b2"
+        "sourceSha": "f606fa675bd038528fab47fce7400941ab38a897"
       }
     },
     "1903": {
@@ -3443,6 +3406,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:51487270992:1:1865": {
+      "digest": "cd42989275842a025dbca4e966efdc0652b14fc5daac2e5fb74e3d86ca1ecd91",
+      "issue": 1865,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1865,
+        "at": 1798077793698,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "f606fa675bd038528fab47fce7400941ab38a897"
       }
     }
   },
