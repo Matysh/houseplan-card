@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53623,
+  "revision": 53624,
   "nextTicket": 1275,
   "nextFence": 1275,
   "tasks": {
@@ -266,39 +266,6 @@
       "branchDeleted": true,
       "removedToRelease": false,
       "reviewRequest": "review:1923:2:214ce78bea6bf851f04e395f7a65f650fe9d4fca:460ec3bb0337644f3a1c9073dacbe8d2de4eb860",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "not-required"
-      }
-    },
-    "1927": {
-      "issue": 1927,
-      "branch": "issue/1927-release-bookkeeping",
-      "track": "show",
-      "layer": "infra",
-      "status": "S8-merged",
-      "expectedBase": "a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
-      "mergedSha": "b43039b559556f21325ae0ad14b4317bb60b1054",
-      "mergedAt": 1798013721357,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1927:1:b22172a13ae754c93488c35b5ce3a12a68c889bc:a870ee9bc6ee4acbecc5d7e1290d6fcbc1774398",
       "completion": {
         "labels": true,
         "milestone": "not-required",
@@ -2466,7 +2433,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "8084a8d75d5cc5a7ca71dbce0cc058ad9c49d733"
       }
     }
   },
@@ -3445,6 +3413,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:51603962687:1:1995": {
+      "digest": "cfcc8aca216a2f7ef5c458d833806718b2595af679944d6f5627baebb4401f38",
+      "issue": 1995,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1995,
+        "at": 1798122561224,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "8084a8d75d5cc5a7ca71dbce0cc058ad9c49d733"
       }
     }
   },
