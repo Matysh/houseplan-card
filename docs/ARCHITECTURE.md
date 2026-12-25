@@ -2106,6 +2106,7 @@ config/layout (no per-entity projection), trails without `source` entity ids
 | `import/revalidate` **W** | `token`, `duplicate_policy?` | refreshed preview and current revisions |
 | `import/apply` **W** | `token`, both expected revs, `duplicate_policy?`, `confirm_missing_content?` | paired commit; full import gets one-deep undo · `conflict`, `preview_expired`, `content_confirmation_required`, `missing_plan`, `missing_content` |
 | `virtual_light/toggle` | `marker_id` | `{marker_id, on, rev}` · `not_toggleable` |
+| `events/subscribe` | `event` (one of the four `houseplan_*` events below) | frames `{data}` with only the fields the View reads; refused event names are `invalid_format` |
 | `trail/get` / `trail/delete` **W** | — / `marker_id` | `{trails:{marker:{current,previous}}}` / `{ok, removed}` |
 | `plans/list` **W** / `plans/delete` **W** | — / `name` | newest 60 `{name,url,size,modified,used_by}` + `total` / `{ok, removed}` · `in_use`, `invalid_name` |
 | `plan/set` **W** | `space_id`, `ext`, `data` (base64) | `{ok, url}` — kept only for pre-#617 cards; current cards use HTTP |
@@ -2123,7 +2124,12 @@ Semantic write codes: `invalid_config`, `invalid_passage_fields`,
 `invalid_vacuum_map_route`, `*marker_control*`, `invalid_value_badge*`; paired
 writers add `commit_failed`. Events: `houseplan_config_updated`,
 `houseplan_layout_updated` (`{rev}`), `houseplan_virtual_light_updated`,
-`houseplan_trail_updated`.
+`houseplan_trail_updated`. HA lets only administrators `subscribe_events` to
+integration events, so `houseplan-event-sync.ts` picks the transport for both the
+full and the static card: administrators use the HA bus, everyone else uses
+`events/subscribe` and never requests the refused one (#2009). The own
+subscription re-registers itself after a reconnect, retries while HA is still
+loading the integration and then delivers one empty frame, which means "read again".
 
 HTTP views (`requires_auth`, same policy): `POST /api/houseplan/upload`
 (marker attachment), `/plans/upload` (#617), `/assets/upload`

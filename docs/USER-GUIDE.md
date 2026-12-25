@@ -2436,6 +2436,8 @@ cycle: 30
 
 &emsp;&emsp;House Plan is a shared spatial map of the home, not a separate per-entity privacy boundary. The plan configuration is therefore not filtered through the viewer's entity permissions: a household member who can open View sees its rooms and represented devices. Normal Home Assistant permissions still govern actions against real devices.
 
+&emsp;&emsp;An open plan updates by itself for all three roles: changes to the plan and device positions, the vacuum path and virtual lights appear without reloading the page. A wall tablet or TV can therefore use its own account without administrator rights.
+
 &emsp;&emsp;The maintenance catalog of stored plan files (names, sizes and usage) is writer-only. Vacuum coordinates remain available because View renders the path, but the map source's internal entity ID is removed from the response.
 
 ### Portable backup: full ZIP and JSON

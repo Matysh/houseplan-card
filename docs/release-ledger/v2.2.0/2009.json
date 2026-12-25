@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2009,
+  "baseStable": "v2.2.0",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "v2.2.0 subscribes every user through the HA event bus, which refuses integration events to anyone but administrators, so an open plan on a wall screen stays stale."
+}

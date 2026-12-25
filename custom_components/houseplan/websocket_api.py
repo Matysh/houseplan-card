@@ -218,6 +218,7 @@ async def _resolved_write_pair(
 @callback
 def async_register(hass: HomeAssistant) -> None:
     """Register the WS commands."""
+    from .events_websocket import async_register as async_register_events
     from .external_screens_websocket import (
         async_register as async_register_external_screens,
     )
@@ -231,6 +232,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_layout_get)
     websocket_api.async_register_command(hass, ws_trail_get)
     websocket_api.async_register_command(hass, ws_trail_delete)
+    async_register_events(hass)
     async_register_external_screens(hass)
     async_register_ecovacs(hass)
     async_register_history(hass)

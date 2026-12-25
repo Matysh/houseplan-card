@@ -8,6 +8,7 @@
  * localStorage (`houseplan_card_cfg_v2`) for its own instant start — we seed from it
  * so embedded cards paint immediately, then refresh from the server in the background.
  */
+import { subscribeHouseplanEvent } from './houseplan-event-sync';
 import { contentFingerprint } from './visual-continuity';
 import {
   adoptVirtualLightServerSnapshot,
@@ -142,7 +143,7 @@ async function fetchFresh(hass: any, generation: number): Promise<HpConfigSnapsh
     const pendingUnsubscribers: Array<() => void> = [];
     try {
       keepUnsubscriber(
-        await connection.subscribeEvents((event: { data?: { rev?: unknown } }) => invalidate('config', event), 'houseplan_config_updated'),
+        await subscribeHouseplanEvent(hass, (event: { data?: { rev?: unknown } }) => invalidate('config', event), 'houseplan_config_updated'),
         pendingUnsubscribers,
       );
       // Layout is separate state: dragging an icon on the full card writes only
@@ -150,10 +151,10 @@ async function fetchFresh(hass: any, generation: number): Promise<HpConfigSnapsh
       // position until the config changed or the page was reloaded — possibly
       // forever on a wall tablet (HP-1454-08).
       keepUnsubscriber(
-        await connection.subscribeEvents((event: { data?: { rev?: unknown } }) => invalidate('layout', event), 'houseplan_layout_updated'),
+        await subscribeHouseplanEvent(hass, (event: { data?: { rev?: unknown } }) => invalidate('layout', event), 'houseplan_layout_updated'),
         pendingUnsubscribers,
       );
-      keepUnsubscriber(await connection.subscribeEvents((event: any) => {
+      keepUnsubscriber(await subscribeHouseplanEvent(hass, (event: any) => {
         if (cache) {
           const next = applyVirtualLightEvent(cache.virtualLights, event?.data);
           if (next === cache.virtualLights) return;

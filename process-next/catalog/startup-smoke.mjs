@@ -51,16 +51,17 @@ const result = await page.evaluate(async (rawFixture) => {
   const makeHass = (subscriptionMode = 'partial') => {
     const calls = { configGets: 0, configSets: 0, layoutGets: 0, events: {}, unsubscribed: [] };
     const connection = {
-      subscribeEvents: async (callback, event) => {
+      subscribeEvents: async () => () => {},
+      // #2009: a session without administrator rights listens through the integration.
+      subscribeMessage: async (callback, { type, event }) => {
+        if (type !== 'houseplan/events/subscribe') return () => {};
         calls.events[event] = (calls.events[event] || 0) + 1;
-        if (String(event).startsWith('houseplan_')
-            && (subscriptionMode === 'reject-all'
+        if ((subscriptionMode === 'reject-all'
               || event === 'houseplan_config_updated' || event === 'houseplan_trail_updated')) {
           throw new Error('unauthorized');
         }
         return () => { calls.unsubscribed.push(event); };
       },
-      subscribeMessage: async () => () => {},
     };
     const hass = {
       ...base,

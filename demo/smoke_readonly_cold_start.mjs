@@ -1,5 +1,6 @@
 // #131: a read-only HA session may read the House Plan snapshot while HA
-// rejects event subscriptions. The initial frame must still select one exact
+// rejects event subscriptions. #2009: such a session listens through the
+// integration's own command and never asks HA for the refused events. The initial frame must still select one exact
 // space and render every raw-space layer before any user click.
 import { launch, checkAll, finish } from './serve.mjs';
 import { makeVisualMatrixFixture } from './fixtures/visual-matrix.mjs';
@@ -50,19 +51,36 @@ const result = await page.evaluate(async (rawFixture) => {
 
   const base = window.__mkHass();
   const makeHass = (subscriptionMode = 'partial') => {
-    const calls = { configGets: 0, configSets: 0, layoutGets: 0, events: {}, unsubscribed: [] };
+    const calls = { configGets: 0, configSets: 0, layoutGets: 0, trailGets: 0, events: {}, refused: [], unsubscribed: [] };
+    const receivers = new Map(), socket = new EventTarget();
     const connection = {
-      subscribeEvents: async (callback, event) => {
-        calls.events[event] = (calls.events[event] || 0) + 1;
-        if (String(event).startsWith('houseplan_')
-            && (subscriptionMode === 'reject-all'
-              || event === 'houseplan_config_updated' || event === 'houseplan_trail_updated')) {
+      connected: true,
+      addEventListener: (type, listener) => socket.addEventListener(type, listener),
+      removeEventListener: (type, listener) => socket.removeEventListener(type, listener),
+      subscribeEvents: async (_callback, event) => {
+        if (String(event).startsWith('houseplan_')) {
+          calls.refused.push(event);
           throw new Error('unauthorized');
         }
-        return () => { calls.unsubscribed.push(event); };
+        return () => {};
       },
-      subscribeMessage: async () => () => {},
+      subscribeMessage: async (callback, message) => {
+        if (message.type !== 'houseplan/events/subscribe') return () => {};
+        const { event } = message;
+        calls.events[event] = (calls.events[event] || 0) + 1;
+        if (!connection.registered || subscriptionMode === 'reject-all' || (subscriptionMode === 'partial'
+            && (event === 'houseplan_config_updated' || event === 'houseplan_trail_updated'))) {
+          throw Object.assign(new Error('Unknown command.'), { code: 'unknown_command' });
+        }
+        const listeners = receivers.get(event) || new Set();
+        receivers.set(event, listeners.add(callback));
+        return () => { listeners.delete(callback); calls.unsubscribed.push(event); };
+      },
+      registered: true,
     };
+    const server = { config: structuredClone(fixture.config), layout: structuredClone(fixture.layout), rev: 131, layoutRev: 131, off: [], lampRev: 0 };
+    const emit = (event, data) => { for (const listener of [...receivers.get(event) || []]) listener({ data }); };
+    const fire = (type) => socket.dispatchEvent(new Event(type));
     const hass = {
       ...base,
       user: { id: 'readonly', name: 'Readonly', is_admin: false },
@@ -74,7 +92,9 @@ const result = await page.evaluate(async (rawFixture) => {
       callWS: async (message) => {
         if (message.type === 'houseplan/config/get') {
           calls.configGets += 1;
-          return { config: structuredClone(fixture.config), rev: 131, can_write: false };
+          if (!connection.registered) throw Object.assign(new Error('Unknown command.'), { code: 'unknown_command' });
+          return { config: structuredClone(server.config), rev: server.rev, can_write: false,
+            virtual_lights: { rev: server.lampRev, config_rev: server.rev, off: [...server.off] } };
         }
         if (message.type === 'houseplan/config/set') {
           calls.configSets += 1;
@@ -84,9 +104,10 @@ const result = await page.evaluate(async (rawFixture) => {
         }
         if (message.type === 'houseplan/layout/get') {
           calls.layoutGets += 1;
-          return { layout: structuredClone(fixture.layout), rev: 131 };
+          if (!connection.registered) throw Object.assign(new Error('Unknown command.'), { code: 'unknown_command' });
+          return { layout: structuredClone(server.layout), rev: server.layoutRev };
         }
-        if (message.type === 'houseplan/trail/get') return { trails: {} };
+        if (message.type === 'houseplan/trail/get') { calls.trailGets += 1; return { trails: {} }; }
         if (message.type === 'config/device_registry/list') return Object.values(fixture.devices);
         if (message.type === 'config/entity_registry/list') return Object.values(fixture.entities);
         if (message.type === 'config_entries/get') {
@@ -98,7 +119,7 @@ const result = await page.evaluate(async (rawFixture) => {
         return { ok: true };
       },
     };
-    return { hass, calls };
+    return { hass, calls, server, emit, fire, receivers, connection };
   };
 
   const layerSnapshot = (card) => {
@@ -238,6 +259,56 @@ const result = await page.evaluate(async (rawFixture) => {
     && kiosk.snapshot.devices > 0 && getComputedStyle(kioskRoot.querySelector('.hdr')).display === 'none';
   out.kioskCacheWritten = !!localStorage.getItem('houseplan_card_cfg_v2');
   kiosk.card.remove();
+
+  // #2009: an open plan follows changes made elsewhere.
+  const until = async (test) => {
+    for (let i = 0; i < 400; i++) { if (test()) return true; await sleep(20); }
+    return false;
+  };
+  HP._warmBootReset?.();
+  const live = await mount('Readonly live', { subscriptionMode: 'accept' });
+  const { card, calls, server, emit, fire, receivers, connection } = live;
+  const small = document.createElement('houseplan-space-card');
+  small.setConfig({ type: 'custom:houseplan-space-card', space: 'home', show_button: false });
+  small.hass = live.hass;
+  host.appendChild(small);
+  const events = ['houseplan_config_updated', 'houseplan_layout_updated', 'houseplan_virtual_light_updated'];
+  const listening = () => events.every((event) => receivers.get(event)?.size === 2)
+    && receivers.get('houseplan_trail_updated')?.size === 1;
+  out.bothCardsListen = await until(() => listening() && small._snap?.rev === 131);
+  const rename = (title) => {
+    server.config.spaces[0].title = title; server.rev += 1;
+    emit('houseplan_config_updated', { rev: server.rev });
+  };
+  const titled = (title) => () => card._serverCfg?.spaces[0].title === title
+    && small._snap?.config.spaces[0].title === title;
+  rename('Renamed elsewhere');
+  out.planChangeArrives = await until(titled('Renamed elsewhere'));
+  const moved = Object.keys(server.layout)[0];
+  server.layout[moved] = { ...server.layout[moved], x: server.layout[moved].x + 0.01 }; server.layoutRev += 1;
+  emit('houseplan_layout_updated', { rev: server.layoutRev });
+  out.positionArrives = await until(() => card._layout[moved]?.x === server.layout[moved].x
+    && small._snap?.layout[moved]?.x === server.layout[moved].x);
+  const trailReads = calls.trailGets;
+  emit('houseplan_trail_updated', {});
+  out.trailIsReadAgain = await until(() => calls.trailGets === trailReads + 1);
+  server.off = ['virtual-lamp']; server.lampRev += 1;
+  emit('houseplan_virtual_light_updated', { marker_id: 'virtual-lamp', on: false, rev: server.lampRev });
+  out.virtualLightArrives = await until(() => card._virtualLights.off.has('virtual-lamp')
+    && small._snap?.virtualLights.off.has('virtual-lamp'));
+
+  // HA restart: the socket returns before the integration knows its commands.
+  connection.connected = false; fire('disconnected');
+  await sleep(50);
+  connection.registered = false; connection.connected = true; fire('ready');
+  await sleep(200);
+  server.config.spaces[0].title = 'Renamed offline'; server.rev += 1;
+  connection.registered = true;
+  out.restartCatchesUp = await until(() => listening() && titled('Renamed offline')());
+  rename('Renamed after restart');
+  out.updatesResumeAfterRestart = await until(titled('Renamed after restart'));
+  small.remove(); card.remove();
+  out.refusedEventsNeverRequested = [cold, warm, reload, kiosk, live].every((entry) => entry.calls.refused.length === 0);
 
   return out;
 }, fixture);

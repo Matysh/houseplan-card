@@ -1,5 +1,6 @@
 /** HA is private to this adapter; plan consumers receive the ports in plan-host. */
 import { acquireHaRegistries, haRegistrySnapshot, refreshHaRegistries, reloadHaRegistriesBounded } from './ha-binding-status';
+import { subscribeHouseplanEvent, type HouseplanEventName } from './houseplan-event-sync';
 import { subscribeExternalScreenConfig } from './external-screens-events';
 import { HA_CAPABILITIES, capabilityHost } from './plan-capabilities';
 import { hasCurrentCoordinateMetadata } from './physical-coordinates';
@@ -415,7 +416,7 @@ export class HaPlanHost implements PlanHost {
 
   async subscribe(event: PlanEventName, receive: (event: HostEvent) => void | Promise<void>,
     options?: HostSubscriptionOptions): Promise<Unsubscribe> {
-    const lease = this.lease(), connection = this.source.connection;
+    const lease = this.lease(), source = this.source, connection = source.connection;
     if (!connection?.subscribeEvents) throw hostError('not_ready');
     let live = true, remove: Unsubscribe | undefined;
     const release = once(() => {
@@ -426,7 +427,8 @@ export class HaPlanHost implements PlanHost {
           && this.rights() === lease.rights) return receive(value as HostEvent);
     };
     const port = {
-      subscribeEvents: (callback: (event: unknown) => void, name: string) => connection.subscribeEvents!.call(connection, callback, name),
+      subscribeEvents: (callback: (event: unknown) => void, name: string) =>
+        subscribeHouseplanEvent(source, callback, name as HouseplanEventName),
       subscribeMessage: connection.subscribeMessage
         ? (callback: (event: unknown) => void, command: object) => connection.subscribeMessage!.call(connection, callback, command) : undefined,
     };

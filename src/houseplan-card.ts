@@ -43,6 +43,7 @@ import { offsetOpeningProjection } from './opening-optics';
 import type { OpeningDialogDraft } from './opening-dialog-model';
 import { annotateSpaceGraphOpeningRuns } from './graph-opening-run';
 import { ensureCompactDialogStyles } from './compact-dialog-styles';
+import { subscribeHouseplanEvent, type HouseplanEventName } from './houseplan-event-sync';
 import { subscribeExternalScreenConfig, ExternalConfigStreamRecovery } from './external-screens-events';
 import { renderDeviceIssues } from './device-issues-view';
 import { DeviceSignalController, directSignalReadings } from './device-signal-runtime';
@@ -7297,7 +7298,7 @@ export class HouseplanCard extends LitElement {
     const subscribe = (
       current: () => (() => void) | null | undefined,
       adopt: (unsubscribe: () => void) => void,
-      event: string,
+      event: HouseplanEventName,
       callback: (event: any) => void | Promise<void>,
     ): void => {
       this._liveSyncReceivers.set(event, ev => { if (ownsContext()) return callback(ev); });
@@ -7683,9 +7684,9 @@ export class HouseplanCard extends LitElement {
   }
 
   /** Optional smart-home channels deliberately remain outside PlanHost's plan events. */
-  private _subscribeHaSmartHomeEvent(event: string, receive: (event: unknown) => void): Promise<() => void> {
+  private _subscribeHaSmartHomeEvent(event: HouseplanEventName, receive: (event: unknown) => void): Promise<() => void> {
     const connection = this.hass?.connection;
-    return connection?.subscribeEvents ? connection.subscribeEvents(receive, event) : Promise.resolve(() => undefined);
+    return connection?.subscribeEvents ? subscribeHouseplanEvent(this.hass!, receive, event) : Promise.resolve(() => undefined);
   }
   /** Existing HA Zigbee presentation; not a portable plan transport. */
   private _renderHaZigbeeTopology(spaceId: string, view: Parameters<typeof renderZigbeeTopologyOverlay>[0]['viewKey']): TemplateResult | typeof nothing {
@@ -7714,7 +7715,7 @@ export class HouseplanCard extends LitElement {
   };
   private _registerHaSmartHomeEvents(subscribe: (
     current: () => (() => void) | null | undefined, adopt: (release: () => void) => void,
-    event: string, receive: (event: any) => void | Promise<void>,
+    event: HouseplanEventName, receive: (event: any) => void | Promise<void>,
   ) => void, ownsContext: () => boolean): void {
     const source = this.hass;
     if (!source) return;

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- An open plan now updates by itself for users without administrator rights: plan and position changes, the vacuum path and virtual lights appear without reloading the page, and Home Assistant no longer logs refused event subscriptions. [#2009](https://github.com/Matysh/houseplan-card/issues/2009)
 - A plan that is whole in 3D opens whole in every editor instead of being shifted and cropped, and is whole again in 3D afterwards. A scale or position you chose is kept. [#2008](https://github.com/Matysh/houseplan-card/issues/2008)
 
 ## v2.2.1-beta.2 — 2026-12-25

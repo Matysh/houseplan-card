@@ -114,6 +114,7 @@ const DECLARED_SOURCE_SCOPES = new Map([
   ['demo/smoke_first_space_floor_import.mjs', ['src/floor-import-dialog.ts', 'src/houseplan-onboarding-runtime.ts', 'src/houseplan-editor-runtime.ts', 'src/editors/space-form.ts']],
   ['demo/smoke_new_space_name.mjs', ['src/editors/space-form.ts', 'src/editors/space-form-state.ts', 'src/editors/space-dialog-draft.ts', 'src/houseplan-onboarding-runtime.ts', 'src/houseplan-editor-runtime.ts', 'src/hp-dialog.ts']],
   ['demo/smoke_projection_interrupted.mjs', ['src/mode-transition-presentation.ts', 'src/card-runtime.ts', 'src/houseplan-card.ts']],
+  ['demo/smoke_readonly_cold_start.mjs', ['src/houseplan-card.ts', 'src/houseplan-event-sync.ts', 'src/ha-plan-host.ts', 'src/config-store.ts']],
   ['demo/smoke_editor_projection_fit.mjs', ['src/mode-transition-presentation.ts', 'src/houseplan-editor-runtime.ts', 'src/houseplan-card.ts']],
   ['demo/smoke_new_space_view.mjs', ['src/space-arrival.ts', 'src/houseplan-onboarding-runtime.ts', 'src/houseplan-editor-runtime.ts']],
   ['demo/smoke_iso_warm_wall_base.mjs', ['src/houseplan-card.ts', 'src/plan-3d-world.ts', 'src/styles/base.styles.ts']],
