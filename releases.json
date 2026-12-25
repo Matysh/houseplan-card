@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 3055,
+  "revision": 3056,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -918164,7 +918164,8 @@
           "from": "cef3b7c5e1e2a50d29600157685c2c373f9ee5a3",
           "to": "47274e8c6282613e9d128e91852a7fb5d79f7c87",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "ported",
+          "devSha": "d8d9af4b2d6efc759795be38f3e99527d850c27e"
         }
       ],
       "diagnostics": [],
@@ -919874,7 +919875,8 @@
           "sha": "9448c8b6d80c877e3333ff68766cc9a6485d084b"
         },
         "return-to-dev": {
-          "status": "running",
+          "status": "completed",
+          "devSha": "d8d9af4b2d6efc759795be38f3e99527d850c27e",
           "issue": 2007,
           "branch": "issue/2007-release-return-47274e8c6282",
           "worktree": "/home/sergey/hp-release221b2/artifacts/process-next/return-worktrees/47274e8c6282",
@@ -928336,7 +928338,8 @@
     "beta221b2:complete:completion:5d6c6417-477e-4c2b-a6f1-b0911bc7f9ef": "56887e3be64366e44a444d6a52fff24e42c394cba8d4b274cf7c420f18aeed20",
     "beta221b2:complete:completion:5c861b85-8cf7-41ec-bf8b-fabe69d1d6cc": "738d8cc1c23092ce060e103bfc22e93ba052ba428602d7f7771ca4ca505c178c",
     "beta221b2:complete:completion:d0869069-60e3-4d75-8c9b-605dde36db94": "35a8beb3b58c197f5280a7bf773b33479fa2102e4f8c7cbc3ff34e418ea3ddd5",
-    "beta221b2:complete:completion:67299cb9-7a2c-494e-9eb4-71d78c251409": "3c35d04057d435b85449668f0c779536a81708d6b75564127e48ae121ff2d598"
+    "beta221b2:complete:completion:67299cb9-7a2c-494e-9eb4-71d78c251409": "3c35d04057d435b85449668f0c779536a81708d6b75564127e48ae121ff2d598",
+    "beta221b2:complete:completion:f2c2fd0f-14b5-47b8-958c-935235fc620c": "742c54b8c7ee5850cba267f68aab7b26a0813f8583c6e371f971eda21706d261"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
