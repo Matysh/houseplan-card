@@ -35,6 +35,7 @@ import { makeResizeJunctionFixture } from '../fixtures/resize-junctions.mjs';
 import { prepareResizeJunctions } from './resize-junctions.mjs';
 import { testSurfaceReady, renderedIsoReady, raisedIsoOverlaysReady } from '../helpers/test-surface-ready.mjs';
 import { currentCoordinateFixture } from './coordinate-fixture.mjs';
+import { currentGraphFixture } from '../helpers/graph-fixture.mjs';
 
 const junctionArtifactsFixture = JSON.parse(readFileSync(
   new URL('../../test/fixtures/302-junction-artifacts.json', import.meta.url), 'utf8',
@@ -1215,10 +1216,14 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
   await page.mouse.move(0, 0);
   const sourceFixture = prepareGoldenFixture(scenario);
   customizeFixture?.(sourceFixture, scenario);
+  const optimizeFixture = scenario.dialog === 'optimize-preflight' || scenario.dialog === 'optimize-orphan-references';
+  // Maintenance requires saved graph authority (#1975), not just current View coordinates.
+  const authoredFixture = optimizeFixture
+    ? { ...sourceFixture, config: currentGraphFixture(sourceFixture.config) } : sourceFixture;
   // The scenario definitions and probe points still describe their original
   // source frames. Publish the equivalent current pair from the mock server,
   // rather than bypassing editor admission or multiplying persisted cm fields.
-  const fixture = await currentCoordinateFixture(sourceFixture);
+  const fixture = await currentCoordinateFixture(authoredFixture);
   if (scenario.dialog === 'optimize-orphan-references') {
     // The projected View intentionally cannot assign a physical scale to
     // missing floors. Plant the authored orphan records in the mock current
@@ -2330,15 +2335,6 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
     if (scenario.dialog === 'optimize-orphan-references') {
       await card._editorRuntime.optimizePlans.open();
       await card.updateComplete;
-      // This golden owns orphan-reference copy/layout only. The shared visual
-      // fixture is intentionally v7, but wall-model migration has its own
-      // semantic browser assertions; suppress that independent report row so
-      // adding a model version does not invalidate this unrelated baseline.
-      if (card._alignDialog?.report) {
-        card._alignDialog.report.wallSegmentsMigrated = 0;
-        card.requestUpdate();
-        await card.updateComplete;
-      }
       const dialog = card.renderRoot.querySelector('hp-dialog');
       const report = card._alignDialog?.report;
       const body = dialog?.querySelector('.body');

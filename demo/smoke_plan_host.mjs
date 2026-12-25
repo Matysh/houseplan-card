@@ -36,6 +36,7 @@ try {
   await page.evaluate(async ({ config, capabilities }) => {
     await import('/assets/houseplan-card.js');
     const { createPlanHostFixture } = await import('/plan-host-fixture.js');
+    window.__planHostFixtureFactory = createPlanHostFixture;
     const lab = window.__planHostLab = createPlanHostFixture(config, {
       ready: false, capabilities, api: { coordinate_api: 1 },
     });
@@ -69,11 +70,10 @@ try {
     check('capabilities.no_zigbee_section', await card.locator('[data-settings-section="zigbee"]').count(), 0);
     check('capabilities.no_screen_section', await card.locator('[data-settings-section="external-screens"]').count(), 0);
     check('capabilities.no_battery_field', await card.locator('[name="gs-device-battery"]').count(), 0);
-    check('capabilities.modal_host_replacement_preserves_draft', await page.evaluate(async capabilities => {
+    check('capabilities.modal_host_replacement_preserves_draft', await page.evaluate(capabilities => {
       const c = window.__card, before = c.planHost;
-      const { createPlanHostFixture } = await import('/plan-host-fixture.js');
       c._settingsDialog = { ...c._settingsDialog, bgColor: '#123456' };
-      c.planHost = createPlanHostFixture(window.__planHostLab.saved(), { capabilities, api: { coordinate_api: 1 } }).host;
+      c.planHost = window.__planHostFixtureFactory(window.__planHostLab.saved(), { capabilities, api: { coordinate_api: 1 } }).host;
       return c.planHost === before && c._settingsDialog.bgColor === '#123456';
     }, planCapabilities([])));
     await page.evaluate(() => { window.__card._settingsDialog = null; window.__card._openSupportDialog(); });

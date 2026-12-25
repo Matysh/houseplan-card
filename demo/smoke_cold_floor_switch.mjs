@@ -133,7 +133,8 @@ try {
     const card = window.__isoPaint;
     card.setConfig({ ...card._config, view: 'flat' });
   });
-  await wait(() => window.__isoPaint._renderProjection === 'flat' && !window.__isoPaint._floorPreparation?.pending);
+  await wait(() => window.__isoPaint._renderProjection === 'flat'
+    && !window.__isoPaint._floorPreparation?.pending && !window.__isoPaint._modeTransitionBusy);
   await page.evaluate(target => {
     const card = window.__isoPaint, audit = window.__floorSwitchTest;
     card._zoomBySpace[target] = 1.8;
