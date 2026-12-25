@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53712,
+  "revision": 53713,
   "nextTicket": 1281,
   "nextFence": 1281,
   "tasks": {
@@ -351,40 +351,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "b7ee2577c1c716a522b3fda1c29b6a948084b93f"
-      }
-    },
-    "1936": {
-      "issue": 1936,
-      "branch": "codex/1936-stable-editor-entry-smokes",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "1c3e129458067e8e3e9e7f34d1019b4661eacd0b",
-      "mergedSha": "ad4947c10ed2ce544dae1df32f088809573e86e1",
-      "mergedAt": 1798026421841,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1936:1:112f74a29f55578a747949886aa489e2cdd6657f:1c3e129458067e8e3e9e7f34d1019b4661eacd0b",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "ad4947c10ed2ce544dae1df32f088809573e86e1"
       }
     },
     "1937": {
@@ -2455,7 +2421,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "2b4a7a62fc2a1e190ceb7cf347a0ff9afc8d3b87"
       }
     },
     "2000": {
@@ -3476,6 +3443,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:51714520035:1:1999": {
+      "digest": "3555015b5ae95c53ec8d967d2d7d900a17f7000a0611768d831d5289dbd60399",
+      "issue": 1999,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1999,
+        "at": 1798168332078,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "2b4a7a62fc2a1e190ceb7cf347a0ff9afc8d3b87"
       }
     }
   },
