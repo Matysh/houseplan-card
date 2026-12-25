@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 3029,
+  "revision": 3030,
   "active": "beta221b2-20261225",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -918158,7 +918158,7 @@
         "evidenceStatus": "complete",
         "diagnostics": []
       },
-      "metricsAcceptedSha": null,
+      "metricsAcceptedSha": "47274e8c6282613e9d128e91852a7fb5d79f7c87",
       "portToDev": [
         {
           "from": "cef3b7c5e1e2a50d29600157685c2c373f9ee5a3",
@@ -919100,6 +919100,13 @@
             "checked": false
           }
         ]
+      },
+      "metricsDecision": {
+        "decisionId": "beta221b2-zip-size",
+        "source": "chat",
+        "sourceRef": "Карточка решения в чате, 2026-12-25 16:46 MSK",
+        "decisionText": "Выбрано «Принять» на вопрос «Принять рост ZIP на 7,5% к 2.2.0 для 2.2.1-beta.2?» (3 280 491 против 3 052 364 байт, +228 127).",
+        "recordedBy": "Claude Code"
       }
     }
   },
@@ -927560,7 +927567,8 @@
     "ship-review:prepare:8e6aac19-7e13-49d2-8bbd-5a6a648f1675": "492e2de18e65bb781dbc32500346af3dfb1c2d0363807e696af4bc10d7b75c73",
     "ship-review:result:1fa545f3-d3b6-4f22-b6e4-370ae21e66fd": "c766b1ca5c83efa8d35165ca83538c57e735391a666975ba4b3d0447b9e79cf3",
     "beta221b2:runner-report": "a6079a0bb0ee717769137d629be8a87270984768def193d2ba60a8b11f1046d2",
-    "beta221b2:metrics": "f784733d1bf706e15a1f0ad310152f6dbb5c1325250ca720ac7ed6a906ce3be8"
+    "beta221b2:metrics": "f784733d1bf706e15a1f0ad310152f6dbb5c1325250ca720ac7ed6a906ce3be8",
+    "beta221b2:accept-metrics": "8ae2f2d4fec78ad5b5ec8028680646cef6a54e8f061b4c97bf94392428b07586"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
