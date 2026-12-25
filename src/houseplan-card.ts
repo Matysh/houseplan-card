@@ -1910,11 +1910,11 @@ export class HouseplanCard extends LitElement {
    *  short structural transition first so two controllers never write `_view`
    *  in the same frame. */
   private _prepareCameraCommand(): void {
-    this._instantProjectionFit = null;
     this._editorRuntime?.interaction.cameraChanged();
     this._rotationMotion.cancel();
     ++this._viewDeviceMenuRequest;
     this._bootSoftCancel(); if (this._modeTransitionBusy) this._cancelModeTransition(true);
+    this._instantProjectionFit = null;
     if (this._tool === 'opening') {
       this._cursorPt = null;
       this._clearOpeningPlacement(false);
@@ -2013,6 +2013,7 @@ export class HouseplanCard extends LitElement {
         card._modeProjectionFitted = false;
         return fitted ? card._fittedViewport(width, height) : null;
       },
+      wholePlanViewport: (width, height) => card._mode === 'view' && card._cameraFitted() ? card._fittedViewport(width, height) : null,
       get rotation() { return card._rotation; },
       get spaceSelectLoad() { return card._spaceSelectLoad; },
       get modeSceneRevision() { return card._modeSceneRevision; },
@@ -2259,7 +2260,8 @@ export class HouseplanCard extends LitElement {
     this._modePlanControls = null;
     this._modeTransitionPreparing = false;
     this._modeTransitionForceAtomic = false;
-    this._modeProjectionSource = null; this._modeProjectionCrossing = false; this._modeProjectionFitted = false; this._modePresenter.projectionOpacity = 1; this._isoProjectionSnapshot = null;
+    this._interruptProjectionFit();
+    this._modeProjectionSource = null; this._modeProjectionCrossing = false; this._modePresenter.projectionOpacity = 1; this._isoProjectionSnapshot = null;
     this._modeTransition.cancel(commitTarget);
     this._modePresenter.rasterSize = null;
     this._modePresenter.clip = null;
@@ -4528,6 +4530,16 @@ export class HouseplanCard extends LitElement {
     if (Number.isFinite(z) && z > 0) this._zoom = z;
   }
 
+  private _requestProjectionFit(projection: 'flat' | 'iso'): void {
+    this._instantProjectionFit = { projection, space: this._space, authority: this.planHost.authorityKey };
+  }
+
+  /** An interrupted change between 2D and 3D still owes a whole plan its fit. */
+  private _interruptProjectionFit(): void {
+    if (this._modeProjectionFitted) this._requestProjectionFit(this._desiredProjection);
+    this._modeProjectionFitted = false;
+  }
+
   private _convertProjectionView(from: 'flat' | 'iso', to: 'flat' | 'iso'): void {
     if (this._recoveryViewport && this._restoreKioskViewport()) {
       // The one-shot memo is already encoded for the destination presentation,
@@ -4550,7 +4562,7 @@ export class HouseplanCard extends LitElement {
     // The requested projection may already be reported as effective while its
     // floor is being prepared. Never fit the temporary square in its place.
     const pending = fitted && (!this._ensureFloorPreparation() || (to === 'iso' && !this._renderIsoScene));
-    if (pending) this._instantProjectionFit = { projection: to, space: this._space, authority: this.planHost.authorityKey };
+    if (pending) this._requestProjectionFit(to);
     // Only a camera that was on screen is kept; a cold 2.5D start opens home.
     const fit = fitted && !pending && this._lastValidStageSize ? this._fittedViewport(...this._lastValidStageSize) : null;
     if (fit) {
@@ -5029,6 +5041,7 @@ export class HouseplanCard extends LitElement {
     this._modeTransition.dispose();
     this._clearModePresentation(); this._modePresentation.dispose(); this._modePresenter.rasterSize = null;
     this._modeGlowInputs = null;
+    this._interruptProjectionFit();
     this._modeProjectionSource = null; this._modeProjectionCrossing = false;
     this._modeEditorInk.clear();
     this._editorSceneRetained = this._planSceneRetained = false;
@@ -5732,6 +5745,9 @@ export class HouseplanCard extends LitElement {
     if (vp.freeCamera && this._warmSlot?.planAuthority === this.planHost.authorityKey)
       this._spatial.navigationFor(vp.space, this.planHost.authorityKey, false).pose = vp.freeCamera;
     this._warmCameraAdopted = true;
+    // 3D was turned on or off on the way here, or was still being prepared.
+    if (vp.mode === 'view' && (vp.fit === 'owed' || vp.fit && vp.projection !== this._desiredProjection))
+      this._requestProjectionFit(this._desiredProjection);
     this._warmViewportPending = !sameProjection ? 'projection' : null;
     this._projectionShown = projection;
     this._tool = normalizeMarkupTool(vp.tool);
@@ -5797,6 +5813,7 @@ export class HouseplanCard extends LitElement {
       logicalCenter: this._logicalViewCenter(),
       zoom: this._zoom,
       view: this._view ? { ...this._view } : null,
+      fit: this._instantProjectionFit || this._modeProjectionFitted ? 'owed' : this._cameraFitted() ? 'shown' : undefined,
       snap: null,
       tool: this._tool,
       decorTool: this._decorTool,
@@ -10148,6 +10165,11 @@ export class HouseplanCard extends LitElement {
     // Intermediate editor gestures are session-only. Exiting commits the
     // current floor's working camera as the new View preference (#1207).
     if (this._mode !== 'view' || this._hasScreenProfile) return;
+    // While a floor is being prepared the zoom is relative to a temporary
+    // square, not to the plan. That number is nobody's preference.
+    if (this._floorPreparation?.pending && !this._floorPreparation.fit) return;
+    // The camera of an interrupted change is replaced by a fit on the next frame.
+    if (this._instantProjectionFit) return;
     this._zoomBySpace = { ...this._zoomBySpace, [this._space]: this._zoom };
     try {
       localStorage.setItem(LS_ZOOM, JSON.stringify(this._zoomBySpace));

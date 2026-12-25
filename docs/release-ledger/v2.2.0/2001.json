@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2001,
+  "baseStable": "v2.2.0",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "v2.2.0 leaves a whole plan small or cropped, and may save that scale, when the change to 3D is interrupted by a resize, a hidden tab or leaving the page."
+}

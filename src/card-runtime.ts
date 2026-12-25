@@ -57,6 +57,8 @@ export type WarmViewport = {
   freeCamera?: import('./plan-3d-free-camera').FreeCameraState;
   activeLabsIso: boolean;
   logicalCenter: { x: number; y: number } | null;
+  /** The whole plan is on screen, or a change of projection still owes it a fit. */
+  fit?: 'shown' | 'owed';
   zoom: number;
   view: { x: number; y: number; w: number; h: number } | null;
   snap: { space: string; zoom: number; cx?: number; cy?: number } | null;

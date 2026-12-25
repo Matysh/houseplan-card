@@ -52,6 +52,8 @@ interface ModeTransitionPresentationHost {
   readonly renderProjection: PlanProjection;
   projectionPaintReady(): boolean;
   projectionFitViewport(width: number, height: number): ModeVisualState['viewport'] | null;
+  /** The fit for a new stage size, when the plan on screen is a whole one. */
+  wholePlanViewport(width: number, height: number): ModeVisualState['viewport'] | null;
   readonly rotation: PlanRotation;
   readonly spaceSelectLoad: Promise<unknown> | null;
   readonly modeSceneRevision: number;
@@ -436,7 +438,9 @@ export class ModeTransitionPresentation {
       if (stage && stage.clientWidth > 0 && stage.clientHeight > 0
           && (Math.abs(stage.clientWidth - state.to.stageWidth) > 0.5
             || Math.abs(stage.clientHeight - state.to.stageHeight) > 0.5)) {
-        const camera = this.host.physicalCamera(state.to.viewport, stage.clientWidth, stage.clientHeight);
+        // Like any other resize: a whole plan stays whole, a chosen scale stays.
+        const viewport = this.host.wholePlanViewport(stage.clientWidth, stage.clientHeight) ?? state.to.viewport;
+        const camera = this.host.physicalCamera(viewport, stage.clientWidth, stage.clientHeight);
         this.host.lastValidStageSize = [stage.clientWidth, stage.clientHeight];
         this.host.view = camera.viewBox; this.host.zoom = camera.zoom;
         this.host.saveZoom();
