@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53800,
+  "revision": 53801,
   "nextTicket": 1286,
   "nextFence": 1286,
   "tasks": {
@@ -2526,6 +2526,100 @@
         "at": 1798197076991,
         "runId": null,
         "runAttempt": null
+      },
+      "review": {
+        "version": 1,
+        "issue": 2004,
+        "requestId": "review:2004:1:52010c093240b1ff3a61e1c800e0ed865c681231:b00d9388ddfd789f6bb7550ad25c0b3f05c2e5cf",
+        "kind": "code",
+        "base": "b00d9388ddfd789f6bb7550ad25c0b3f05c2e5cf",
+        "materialSha": "26b47973e6d42e3bca9f04044e3232c7cfbd71da",
+        "patchId": "52010c093240b1ff3a61e1c800e0ed865c681231",
+        "workflowRunId": 51775782035,
+        "workflowRunAttempt": 1,
+        "materialDigest": "d5706216f89437f9204d82b1b7874f6696bbd6bd2f162d53716fb99635371dd7",
+        "verdict": "accepted",
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "Изменение подходит для задачи. Устранены причины четырёх отказов из stable-аудита, которые относятся к этому репозиторию: два smoke, визуальные проверки Optimize и устаревшая маскировка в harness. Утверждения не ослаблены, продуктовый код (`src/`) не менялся. Изменены только два PNG, которые принял владелец (SHA-256 совпадают с указанными в задаче), и их provenance. Исправления E2E лежат во внешнем репозитории (PR #252), здесь их нельзя проверить по коду, поэтому опираюсь на заявление исполнителя и зелёный receipt S6. Блокеров нет.",
+          "understanding": "Проблема: после #1579 и #1975 часть проверок stable-профиля отстала от продукта и падала до прикладных утверждений.\n\n1) `smoke_cold_floor_switch`: исходная камера снималась, пока ещё шёл переход 3D → 2D. Проекция при этом уже `flat`, но `_modeTransitionBusy` ещё true. Теперь тест ждёт и `!_modeTransitionBusy`, а строгое сравнение `deepEqual` камер сохранено.\n2) `smoke_plan_host` (plan-only): повторный `import()` внутри `page.evaluate` давал ошибку Playwright «garbage collected». Теперь конструктор `createPlanHostFixture`, загруженный при старте профиля, сохраняется в `window.__planHostFixtureFactory` и используется повторно. Утверждение осталось прежним: подмена хоста отклоняется, черновик `bgColor` сохраняется.\n3) Golden-сцены `optimize-preflight` и `optimize-orphan-references`: синтетический сервер отдавал координаты без сохранённого графа, и Optimize отказывал по формату (#1975). Теперь перед `currentCoordinateFixture` конфиг проходит через `currentGraphFixture`, то есть через `commitWallSegmentModel`. Удалена ручная подмена `report.wallSegmentsMigrated = 0`: на уже мигрированном графе она не нужна. Два кадра orphan-references перепринято с новыми хэшами из решения владельца.\n4) Добавлены строки CHANGELOG на двух языках.\n\nРазобранные пути: `_modeTransitionBusy` (`src/houseplan-card.ts:1829`), запуск перехода проекции (`:4604–4624`), снятие `_modeSceneFinishPending` (`:6866`), чистота `commitWallSegmentModel` (`src/wall-segment-model.ts:997–1007`), реэкспорт `demo/helpers/graph-fixture.mjs` → `test/helpers/graph-fixture.mjs`, смысловые утверждения orphan-диалога в harness (`:2335–2373`), старт профилей `smoke_plan_host`.",
+          "analysis": [
+            {
+              "topic": "Ожидание стабильной 2D-камеры в smoke_cold_floor_switch",
+              "assessment": "Исправление точное. Переход 3D → 2D в режиме view идёт через тот же механизм `_modeTransitionPreparing`/`_modeTransition`, поэтому `_modeTransitionBusy` — правильный признак незавершённого перехода. Пока он true, запуск перехода этажа и так заблокирован (`!this._modeTransitionBusy` в условии). Строгое сравнение `assert.deepEqual(outgoingCamera.after, outgoingCamera.before)` не тронуто: тест по-прежнему ловит сдвиг камеры во время затухания (#1579). Ложного зелёного не будет: если состояние ещё не устоялось, строгое сравнение упадёт, а не пропустит ошибку.",
+              "evidence": "`demo/smoke_cold_floor_switch.mjs:136-137,159-165`; `src/houseplan-card.ts:1829-1831,4604-4624`."
+            },
+            {
+              "topic": "Повторное использование фабрики plan-host",
+              "assessment": "Простое и правильное решение: в профиле используется тот же модуль, что уже загружен при старте, второй динамический импорт не нужен. Смысл утверждения сохранён: `c.planHost === before` (подмена отклонена) и `bgColor === '#123456'` (черновик цел). Глобальная переменная живёт в пределах страницы профиля, а страница создаётся заново для каждого `runProfile`.",
+              "evidence": "`demo/smoke_plan_host.mjs:36-47,73-78`."
+            },
+            {
+              "topic": "Сохранённый граф для визуальных сцен Optimize",
+              "assessment": "Засев графа ограничен четырьмя сценами Optimize, остальные golden-сцены используют прежний путь. `commitWallSegmentModel` чистая: она клонирует вход, поэтому `sourceFixture` остаётся неизменным, а последующее чтение `sourceFixture.layout` для осиротевших позиций корректно, поскольку layout не зависит от графа. Хорошо, что удалена ручная подмена `wallSegmentsMigrated = 0`: она маскировала отчёт, а при сохранённом графе миграции нет. Новый комментарий объясняет причину (#1975), а не пересказывает код. Смысловые проверки orphan-диалога (`markersDetached`, `orphanDevicePositionsRemoved`, `liveMissingPositions`, тексты, видимость Cleanup) не ослаблены.",
+              "evidence": "`demo/golden/harness.mjs:1219-1235,2335-2373`; `test/helpers/graph-fixture.mjs:5-7`; `src/wall-segment-model.ts:997-1007`; `demo/helpers/graph-fixture.mjs:2-4`."
+            },
+            {
+              "topic": "Эталоны и provenance",
+              "assessment": "Изменены только два PNG, разрешённые владельцем, и хэши в индексе совпадают с решением (`bb2ebd1c…`, `f6e65cdc…`). Preflight-эталоны не менялись, что согласуется с заявлением о нулевой разнице. Provenance указывает захват с неизменного frontend `b00d9388dd` и ссылку на #2004. `harnessIconsSha256` отличается от прежнего у этих двух записей. Поле записано штатным `golden-accept`, и receipt прошёл, но отдельно я не выяснял, почему изменился хэш иконок harness.",
+              "evidence": "`demo/golden/baselines/baselines-index.json:283-284,5431-5470`."
+            },
+            {
+              "topic": "E2E и CHANGELOG",
+              "assessment": "Исправления `transfer-import` и `upgrade.old-plan` находятся во внешнем `houseplan-e2e` (PR #252, `79a9adf4…`). В этом diff их нет, и по коду я их не проверял. Строка CHANGELOG об «legacy-plan checks against the current graph contract» описывает `upgrade.old-plan` неточно: суть там в явной установке кандидата, а не в графе. Для журнала это несущественно.",
+              "evidence": "`docs/CHANGELOG.md:5`, `docs/CHANGELOG.ru.md:11`; тело задачи и контекст исполнителя."
+            }
+          ],
+          "blockers": [],
+          "improvements": [
+            "Необязательно, для устойчивости: в `demo/smoke_cold_floor_switch.mjs:136-137` можно ждать ещё и `!window.__isoPaint._modeSceneFinishPending` либо пропустить один rAF перед снятием `sourceCamera`. Флаг сбрасывается только в следующем `updated()` (`src/houseplan-card.ts:6866`), а финальный commit камеры может прийти на кадр позже. Строгое сравнение при этом не маскирует ошибку, просто снижается риск нестабильного падения. Цена — одна строка."
+          ],
+          "boundaries": "Код изучен по исходникам: diff, вызывающие пути в `src/houseplan-card.ts` и `src/wall-segment-model.ts`, helpers графа, harness orphan-диалога, старт `smoke_plan_host`. Сам ничего не запускал. Использовал receipt S6 `20261225T110759227-fef05ba9` (passed на `26b47973`) и заявления исполнителя: оба smoke зелёные, preflight совпадает с эталоном с нулевой разницей, два кадра приняты через `golden-accept`, E2E 1/1 без пропусков. PNG визуально не смотрел, сверял только хэши с решением владельца. E2E PR #252 во внешнем репозитории и его прогоны проверить не мог. Причину смены `harnessIconsSha256` отдельно не выяснял.",
+          "outsideFindings": []
+        },
+        "usage": {
+          "input_tokens": 34,
+          "cache_creation_input_tokens": 56678,
+          "cache_read_input_tokens": 590362,
+          "output_tokens": 8341,
+          "output_tokens_details": {
+            "thinking_tokens": 2657
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 56678,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИзменение подходит для задачи. Устранены причины четырёх отказов из stable-аудита, которые относятся к этому репозиторию: два smoke, визуальные проверки Optimize и устаревшая маскировка в harness. Утверждения не ослаблены, продуктовый код (`src/`) не менялся. Изменены только два PNG, которые принял владелец (SHA-256 совпадают с указанными в задаче), и их provenance. Исправления E2E лежат во внешнем репозитории (PR #252), здесь их нельзя проверить по коду, поэтому опираюсь на заявление исполнителя и зелёный receipt S6. Блокеров нет.\n\n## Понимание решения\n\nПроблема: после #1579 и #1975 часть проверок stable-профиля отстала от продукта и падала до прикладных утверждений.\n\n1) `smoke_cold_floor_switch`: исходная камера снималась, пока ещё шёл переход 3D → 2D. Проекция при этом уже `flat`, но `_modeTransitionBusy` ещё true. Теперь тест ждёт и `!_modeTransitionBusy`, а строгое сравнение `deepEqual` камер сохранено.\n2) `smoke_plan_host` (plan-only): повторный `import()` внутри `page.evaluate` давал ошибку Playwright «garbage collected». Теперь конструктор `createPlanHostFixture`, загруженный при старте профиля, сохраняется в `window.__planHostFixtureFactory` и используется повторно. Утверждение осталось прежним: подмена хоста отклоняется, черновик `bgColor` сохраняется.\n3) Golden-сцены `optimize-preflight` и `optimize-orphan-references`: синтетический сервер отдавал координаты без сохранённого графа, и Optimize отказывал по формату (#1975). Теперь перед `currentCoordinateFixture` конфиг проходит через `currentGraphFixture`, то есть через `commitWallSegmentModel`. Удалена ручная подмена `report.wallSegmentsMigrated = 0`: на уже мигрированном графе она не нужна. Два кадра orphan-references перепринято с новыми хэшами из решения владельца.\n4) Добавлены строки CHANGELOG на двух языках.\n\nРазобранные пути: `_modeTransitionBusy` (`src/houseplan-card.ts:1829`), запуск перехода проекции (`:4604–4624`), снятие `_modeSceneFinishPending` (`:6866`), чистота `commitWallSegmentModel` (`src/wall-segment-model.ts:997–1007`), реэкспорт `demo/helpers/graph-fixture.mjs` → `test/helpers/graph-fixture.mjs`, смысловые утверждения orphan-диалога в harness (`:2335–2373`), старт профилей `smoke_plan_host`.\n\n## Разбор решения\n\n### Ожидание стабильной 2D-камеры в smoke_cold_floor_switch\n\nИсправление точное. Переход 3D → 2D в режиме view идёт через тот же механизм `_modeTransitionPreparing`/`_modeTransition`, поэтому `_modeTransitionBusy` — правильный признак незавершённого перехода. Пока он true, запуск перехода этажа и так заблокирован (`!this._modeTransitionBusy` в условии). Строгое сравнение `assert.deepEqual(outgoingCamera.after, outgoingCamera.before)` не тронуто: тест по-прежнему ловит сдвиг камеры во время затухания (#1579). Ложного зелёного не будет: если состояние ещё не устоялось, строгое сравнение упадёт, а не пропустит ошибку.\n\nОснование: `demo/smoke_cold_floor_switch.mjs:136-137,159-165`; `src/houseplan-card.ts:1829-1831,4604-4624`.\n\n### Повторное использование фабрики plan-host\n\nПростое и правильное решение: в профиле используется тот же модуль, что уже загружен при старте, второй динамический импорт не нужен. Смысл утверждения сохранён: `c.planHost === before` (подмена отклонена) и `bgColor === '#123456'` (черновик цел). Глобальная переменная живёт в пределах страницы профиля, а страница создаётся заново для каждого `runProfile`.\n\nОснование: `demo/smoke_plan_host.mjs:36-47,73-78`.\n\n### Сохранённый граф для визуальных сцен Optimize\n\nЗасев графа ограничен четырьмя сценами Optimize, остальные golden-сцены используют прежний путь. `commitWallSegmentModel` чистая: она клонирует вход, поэтому `sourceFixture` остаётся неизменным, а последующее чтение `sourceFixture.layout` для осиротевших позиций корректно, поскольку layout не зависит от графа. Хорошо, что удалена ручная подмена `wallSegmentsMigrated = 0`: она маскировала отчёт, а при сохранённом графе миграции нет. Новый комментарий объясняет причину (#1975), а не пересказывает код. Смысловые проверки orphan-диалога (`markersDetached`, `orphanDevicePositionsRemoved`, `liveMissingPositions`, тексты, видимость Cleanup) не ослаблены.\n\nОснование: `demo/golden/harness.mjs:1219-1235,2335-2373`; `test/helpers/graph-fixture.mjs:5-7`; `src/wall-segment-model.ts:997-1007`; `demo/helpers/graph-fixture.mjs:2-4`.\n\n### Эталоны и provenance\n\nИзменены только два PNG, разрешённые владельцем, и хэши в индексе совпадают с решением (`bb2ebd1c…`, `f6e65cdc…`). Preflight-эталоны не менялись, что согласуется с заявлением о нулевой разнице. Provenance указывает захват с неизменного frontend `b00d9388dd` и ссылку на #2004. `harnessIconsSha256` отличается от прежнего у этих двух записей. Поле записано штатным `golden-accept`, и receipt прошёл, но отдельно я не выяснял, почему изменился хэш иконок harness.\n\nОснование: `demo/golden/baselines/baselines-index.json:283-284,5431-5470`.\n\n### E2E и CHANGELOG\n\nИсправления `transfer-import` и `upgrade.old-plan` находятся во внешнем `houseplan-e2e` (PR #252, `79a9adf4…`). В этом diff их нет, и по коду я их не проверял. Строка CHANGELOG об «legacy-plan checks against the current graph contract» описывает `upgrade.old-plan` неточно: суть там в явной установке кандидата, а не в графе. Для журнала это несущественно.\n\nОснование: `docs/CHANGELOG.md:5`, `docs/CHANGELOG.ru.md:11`; тело задачи и контекст исполнителя.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Необязательно, для устойчивости: в `demo/smoke_cold_floor_switch.mjs:136-137` можно ждать ещё и `!window.__isoPaint._modeSceneFinishPending` либо пропустить один rAF перед снятием `sourceCamera`. Флаг сбрасывается только в следующем `updated()` (`src/houseplan-card.ts:6866`), а финальный commit камеры может прийти на кадр позже. Строгое сравнение при этом не маскирует ошибку, просто снижается риск нестабильного падения. Цена — одна строка.\n\n## Границы анализа\n\nКод изучен по исходникам: diff, вызывающие пути в `src/houseplan-card.ts` и `src/wall-segment-model.ts`, helpers графа, harness orphan-диалога, старт `smoke_plan_host`. Сам ничего не запускал. Использовал receipt S6 `20261225T110759227-fef05ba9` (passed на `26b47973`) и заявления исполнителя: оба smoke зелёные, preflight совпадает с эталоном с нулевой разницей, два кадра приняты через `golden-accept`, E2E 1/1 без пропусков. PNG визуально не смотрел, сверял только хэши с решением владельца. E2E PR #252 во внешнем репозитории и его прогоны проверить не мог. Причину смены `harnessIconsSha256` отдельно не выяснял.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: b00d9388ddfd789f6bb7550ad25c0b3f05c2e5cf → 26b47973e6d42e3bca9f04044e3232c7cfbd71da\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #2004, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n### Цель и результат\n\nИсправить причины красных проверок без ослабления защиты данных и без изменений продукта в этой задаче. План и логи привязаны к исходному `dev`; успешные группы не нужно перегонять повторно только из-за исправлений тестов.\n\n### Материал и проверки\n\n- Оба smoke прошли на неизменном frontend в отдельном checkout, включая оба профиля `plan_host`.\n- Оба preflight после исправления совпали с существующими эталонами. Два утверждённых кадра очистки приняты штатным `golden-accept`, и каждый после этого совпал с эталоном с нулевой разницей. Другие PNG не изменились.\n- [E2E PR #252](https://github.com/Matysh/houseplan-e2e/pull/252) слит: `79a9adf442a545f6f0da12b8e3c46dea0badd33e`. Адресно выполнены оба реальных HA E2E (1/1 каждый, 0 пропусков), 111 unit-проверок E2E и lint контракта зелёные.\n- Возможный дефект 3D-касания вынесен в [#2005](https://github.com/Matysh/houseplan-card/issues/2005).\n```\n\n</details>\n",
+        "createdAt": "2026-12-25T11:15:23.661Z",
+        "authorContext": {
+          "status": "provided",
+          "source": {
+            "kind": "issue-body",
+            "issue": 2004,
+            "url": "https://github.com/Matysh/houseplan-card/issues/2004",
+            "heading": "Контекст исполнителя для ревью"
+          },
+          "text": "### Цель и результат\n\nИсправить причины красных проверок без ослабления защиты данных и без изменений продукта в этой задаче. План и логи привязаны к исходному `dev`; успешные группы не нужно перегонять повторно только из-за исправлений тестов.\n\n### Материал и проверки\n\n- Оба smoke прошли на неизменном frontend в отдельном checkout, включая оба профиля `plan_host`.\n- Оба preflight после исправления совпали с существующими эталонами. Два утверждённых кадра очистки приняты штатным `golden-accept`, и каждый после этого совпал с эталоном с нулевой разницей. Другие PNG не изменились.\n- [E2E PR #252](https://github.com/Matysh/houseplan-e2e/pull/252) слит: `79a9adf442a545f6f0da12b8e3c46dea0badd33e`. Адресно выполнены оба реальных HA E2E (1/1 каждый, 0 пропусков), 111 unit-проверок E2E и lint контракта зелёные.\n- Возможный дефект 3D-касания вынесен в [#2005](https://github.com/Matysh/houseplan-card/issues/2005)."
+        },
+        "artifactId": 17845545267,
+        "runId": 51775782035,
+        "runAttempt": 1,
+        "completedAt": "2026-12-25T11:15:27Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51775782035",
+        "runStatus": "completed",
+        "publicationPending": true,
+        "expectedBase": "b00d9388ddfd789f6bb7550ad25c0b3f05c2e5cf"
       }
     }
   },
@@ -3496,9 +3590,9 @@
     "fence": 1285,
     "materialSha": "26b47973e6d42e3bca9f04044e3232c7cfbd71da",
     "expectedBase": "b00d9388ddfd789f6bb7550ad25c0b3f05c2e5cf",
-    "phase": "review",
+    "phase": "ready-to-merge",
     "admittedAt": 1798196864540,
-    "expiresAt": 1798200640432,
+    "expiresAt": 1798200960937,
     "patchId": "52010c093240b1ff3a61e1c800e0ed865c681231",
     "reviewRequest": "review:2004:1:52010c093240b1ff3a61e1c800e0ed865c681231:b00d9388ddfd789f6bb7550ad25c0b3f05c2e5cf"
   },
@@ -3545,6 +3639,10 @@
     },
     "github:51776325495:1:tick:0:review-presentation": {
       "digest": "10df11181bdb2dc1af6355608bcf9c88ae6a11ddeee1e2bf79a77fc18011bb29",
+      "issue": 2004
+    },
+    "github:51776325495:1:tick:0:review-complete": {
+      "digest": "061ae3e8deb7e3d6d2535990d3bd07e6a6b5b447cdb8ea3253435b24d5b97b0b",
       "issue": 2004
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
