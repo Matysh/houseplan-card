@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53807,
-  "nextTicket": 1286,
+  "revision": 53808,
+  "nextTicket": 1287,
   "nextFence": 1286,
   "tasks": {
     "1210": {
@@ -2482,6 +2482,20 @@
         "status": "published",
         "sourceSha": "26b47973e6d42e3bca9f04044e3232c7cfbd71da"
       }
+    },
+    "2005": {
+      "issue": 2005,
+      "track": "show",
+      "layer": "product",
+      "branch": "issue/2005-terminal-3d-input",
+      "materialSha": "be4a44d4f5e22731e7226820f97b99f742eb21c7",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1286,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798197677231,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -3429,7 +3443,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    2005
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3471,6 +3487,19 @@
         "track": "show",
         "layer": "product",
         "materialSha": "26b47973e6d42e3bca9f04044e3232c7cfbd71da"
+      }
+    },
+    "finish:403f7072-fa8b-4fe6-a9e1-e15d07817840": {
+      "digest": "e4302e9c70ebd84b7f3bdb03c0c09f61140592fa1a7941ea18d9dfb0e72f4768",
+      "issue": 2005,
+      "message": {
+        "kind": "queued",
+        "issue": 2005,
+        "at": 1798197677231,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "be4a44d4f5e22731e7226820f97b99f742eb21c7"
       }
     }
   },
