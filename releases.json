@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 3031,
+  "revision": 3032,
   "active": "beta221b2-20261225",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -906208,7 +906208,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.2.1-beta.2",
@@ -919410,7 +919410,8 @@
           "en": "## v2.2.1-beta.2 — 2026-12-25\n\n- Repair the full test set: settle the camera before capturing the outgoing floor, reuse the plan-host fixture, and run Optimize visuals and legacy-plan checks against the current graph contract. [#2004](https://github.com/Matysh/houseplan-card/issues/2004)\n- The clipboard hint of the editors is translated into every language. Seven outdated checks behind the mutation run are repaired, and a red check no longer stops a run: it is recorded and the planned set continues. [#2002](https://github.com/Matysh/houseplan-card/issues/2002)\n- The whole plan stays whole when 3D is turned on and the window is resized, the tab is hidden or the page is left meanwhile. A passing scale is no longer remembered. [#2001](https://github.com/Matysh/houseplan-card/issues/2001)\n- After switching to 3D, device targets accept taps only when the view matches the final size of the plan. [#2005](https://github.com/Matysh/houseplan-card/issues/2005)\n- Fourteen browser checks open Optimize on a plan in the current format, and the light badge check turns Glow on by its own setting. [#1999](https://github.com/Matysh/houseplan-card/issues/1999)\n- A new floor always opens with its own view instead of the zoom and position of the previous one. [#2000](https://github.com/Matysh/houseplan-card/issues/2000)\n- The hosted beta test set installs WebKit, so its iPhone scenarios can run. [#1997](https://github.com/Matysh/houseplan-card/issues/1997)"
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.2.1-beta.2"
     }
   },
   "published": {
@@ -927872,7 +927873,8 @@
     "beta221b2:runner-report": "a6079a0bb0ee717769137d629be8a87270984768def193d2ba60a8b11f1046d2",
     "beta221b2:metrics": "f784733d1bf706e15a1f0ad310152f6dbb5c1325250ca720ac7ed6a906ce3be8",
     "beta221b2:accept-metrics": "8ae2f2d4fec78ad5b5ec8028680646cef6a54e8f061b4c97bf94392428b07586",
-    "beta221b2:publish:prepared:9783c20b-0b4b-4783-bf48-68c0cd479f09": "d4bd3e258b64689d27ce552a8e2a518d1cf807d0972ed27eb0adcc5b745a9dd7"
+    "beta221b2:publish:prepared:9783c20b-0b4b-4783-bf48-68c0cd479f09": "d4bd3e258b64689d27ce552a8e2a518d1cf807d0972ed27eb0adcc5b745a9dd7",
+    "beta221b2:publish:started:3031": "70abcca0454c7b1025df9b8ebdb21e5c73ac20e1e6638f22deca588863494649"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
