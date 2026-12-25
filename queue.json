@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53758,
+  "revision": 53759,
   "nextTicket": 1284,
   "nextFence": 1284,
   "tasks": {
@@ -2523,6 +2523,13 @@
         "finishedAt": "2026-12-25T07:36:52.660Z",
         "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51747813678",
         "execution": "github"
+      },
+      "reviewRound": 1,
+      "reviewRequest": "review:2002:1:e62bb8444ab32de0db859ebc6cd658622df94be7:9db914b69dc5344e93a591f616ad78ff8734e8b1",
+      "reviewMaterial": {
+        "materialSha": "b34ab4545628d81f41ab82bbbcbf72af3799d695",
+        "expectedBase": "9db914b69dc5344e93a591f616ad78ff8734e8b1",
+        "patchId": "e62bb8444ab32de0db859ebc6cd658622df94be7"
       }
     }
   },
@@ -3469,6 +3476,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "code:2002:review:2002:1:e62bb8444ab32de0db859ebc6cd658622df94be7:9db914b69dc5344e93a591f616ad78ff8734e8b1": {
+      "issue": 2002,
+      "kind": "code",
+      "requestId": "review:2002:1:e62bb8444ab32de0db859ebc6cd658622df94be7:9db914b69dc5344e93a591f616ad78ff8734e8b1",
+      "materialSha": "b34ab4545628d81f41ab82bbbcbf72af3799d695",
+      "expectedBase": "9db914b69dc5344e93a591f616ad78ff8734e8b1",
+      "patchId": "e62bb8444ab32de0db859ebc6cd658622df94be7",
+      "status": "pending",
+      "presentation": {
+        "round": 1,
+        "occurredAt": "2026-12-25T07:38:26.911Z"
+      }
     }
   },
   "waiting": [],
@@ -3482,7 +3502,8 @@
     "phase": "review",
     "admittedAt": 1798184278610,
     "expiresAt": 1798187895600,
-    "patchId": "e62bb8444ab32de0db859ebc6cd658622df94be7"
+    "patchId": "e62bb8444ab32de0db859ebc6cd658622df94be7",
+    "reviewRequest": "review:2002:1:e62bb8444ab32de0db859ebc6cd658622df94be7:9db914b69dc5344e93a591f616ad78ff8734e8b1"
   },
   "events": {
     "finish:68830c7c-3b35-48ac-a940-aa01aa715303:finish:2:synchronized": {
@@ -3491,6 +3512,10 @@
     },
     "finish:68830c7c-3b35-48ac-a940-aa01aa715303:finish:3:s6-label": {
       "digest": "55a31d8452c0bf6699469a5dd0fa81c5e6b0b587793ecda47b68932ffed0b15c",
+      "issue": 2002
+    },
+    "finish:68830c7c-3b35-48ac-a940-aa01aa715303:finish:4:review-requested": {
+      "digest": "88bbc4ee05ff6436a97583d8917f62763fa543fb95f11ee02f08bee281238b31",
       "issue": 2002
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
