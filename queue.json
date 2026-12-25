@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53815,
+  "revision": 53816,
   "nextTicket": 1287,
   "nextFence": 1287,
   "tasks": {
@@ -2504,7 +2504,18 @@
         "docs/release-ledger/v2.2.0/2005.json",
         "src/houseplan-card.ts",
         "src/mode-transition-presentation.ts"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1798197975349,
+        "entry": 1,
+        "detail": "Браузер: isometric live touch: failed; Браузер: wall occluded bodies: failed",
+        "eventId": "finish:403f7072-fa8b-4fe6-a9e1-e15d07817840:finish:3:return:return:2005"
+      }
     }
   },
   "ownerDecisions": {},
@@ -3453,18 +3464,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 2005,
-    "worker": "finish",
-    "token": "1286:finish:403f7072-fa8b-4fe6-a9e1-e15d07817840:finish:1:admit",
-    "fence": 1286,
-    "materialSha": "be4a44d4f5e22731e7226820f97b99f742eb21c7",
-    "expectedBase": "26b47973e6d42e3bca9f04044e3232c7cfbd71da",
-    "phase": "testing",
-    "admittedAt": 1798197680846,
-    "expiresAt": 1798198272571,
-    "patchId": "3c446550298ddc94203c45e48d200d4774ebb128"
-  },
+  "active": null,
   "events": {
     "finish:403f7072-fa8b-4fe6-a9e1-e15d07817840:finish:2:synchronized": {
       "digest": "abeeb50d46b25dc76988ffb895d9ca6eb1a1477737431fbd175c671eeaf28e61",
@@ -3488,6 +3488,10 @@
     },
     "finish:5aa43d43-e8b7-4548-8f7b-6fb7a934beee": {
       "digest": "ab24c32812f2419c65ba9ce45d53782f0e26fc3290617f354a2a09875f47969a",
+      "issue": 2005
+    },
+    "finish:403f7072-fa8b-4fe6-a9e1-e15d07817840:finish:3:return": {
+      "digest": "b6561d94fdb4e86e70a05bf84f1f4c921020f92b5d226b2d328a5fccd43029f0",
       "issue": 2005
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3556,6 +3560,26 @@
         "layer": "product",
         "materialSha": "be4a44d4f5e22731e7226820f97b99f742eb21c7",
         "phase": "sync"
+      }
+    },
+    "finish:403f7072-fa8b-4fe6-a9e1-e15d07817840:finish:3:return:return:2005": {
+      "digest": "b6561d94fdb4e86e70a05bf84f1f4c921020f92b5d226b2d328a5fccd43029f0",
+      "issue": 2005,
+      "message": {
+        "kind": "return",
+        "issue": 2005,
+        "at": 1798197975349,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1798197975349,
+          "entry": 1,
+          "detail": "Браузер: isometric live touch: failed; Браузер: wall occluded bodies: failed",
+          "eventId": "finish:403f7072-fa8b-4fe6-a9e1-e15d07817840:finish:3:return:return:2005"
+        }
       }
     }
   },
