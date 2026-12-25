@@ -17,6 +17,7 @@ import { newSpaceDialogDraft, savedSpaceDialogDraft, spaceDialogSettings } from 
 import { loadSpacePlanList } from './editors/space-plan-list';
 import type { HouseplanEditorHostPort } from './houseplan-editor-runtime';
 import { renderSpaceForm } from './editors/space-form';
+import { openArrivedSpace } from './space-arrival';
 
 const BUILD_FINGERPRINT = '__HOUSEPLAN_SOURCE_FINGERPRINT__';
 
@@ -272,7 +273,7 @@ export class HouseplanOnboardingRuntime {
         this.host._resign();
       }
       this.host._spaceDialog = null;
-      if (dialog.mode === 'create') this.host._commitSpace(space.id);
+      if (dialog.mode === 'create') openArrivedSpace(this.host, space.id);
       this.host._regSignature = '';
       this.host._maybeRebuildDevices();
       if (this.host._importQueue.length) {
@@ -280,7 +281,7 @@ export class HouseplanOnboardingRuntime {
       } else if (wasFirst || this.host._importTotal > 0) {
         const wasImport = this.host._importTotal > 0;
         this.host._importTotal = 0;
-        this.host._commitSpace(this.host._serverCfg!.spaces[0]?.id || this.host._space);
+        openArrivedSpace(this.host, this.host._serverCfg!.spaces[0]?.id || this.host._space);
         await this.host._requestMode('plan');
         this.host._tool = 'draw';
         this.host._path = [];
@@ -342,7 +343,7 @@ export class HouseplanOnboardingRuntime {
     const firstSpace = skipSpaceImportStep(this.host, () => this._openNextImport());
     if (!firstSpace) return;
     const showToast = captureToast(this.host);
-    this.host._commitSpace(firstSpace);
+    openArrivedSpace(this.host, firstSpace);
     void this.host._requestMode('plan').then(() => {
       showToast(this.host._t('import.done'), 'import.done');
     });

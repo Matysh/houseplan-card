@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A new floor always opens with its own view instead of the zoom and position of the previous one. [#2000](https://github.com/Matysh/houseplan-card/issues/2000)
 - The hosted beta test set installs WebKit, so its iPhone scenarios can run. [#1997](https://github.com/Matysh/houseplan-card/issues/1997)
 ## v2.2.1-beta.1 — 2026-12-24
 

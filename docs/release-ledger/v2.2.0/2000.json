@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2000,
+  "baseStable": "v2.2.0",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "v2.2.0 keeps the zoom and position of the previous floor when a new one is created, unless a config event arrives after the switch."
+}

@@ -314,6 +314,7 @@ import { collectSpaceMarkerDependencies, hiddenDependencyCount, spaceDeletionMes
 import { settingsCopy } from './editors/settings-copy';
 import { revealSpaceDeleteBlocker } from './editors/space-form';
 import { completeSpaceDeletion } from './editors/space-delete';
+import { openArrivedSpace } from './space-arrival';
 import {
   checkSpacePhysicalGeometry, checkOptimizeGeometry, geometryOpenCuts, geometryOpenings,
   geometryPartitionOpeningCuts, spacePhysicalGeometryFingerprint,
@@ -9370,14 +9371,14 @@ public async _saveSpaceDialog(): Promise<void> {
       if (!ownsDialog()) return;
       acceptSavedDialogExit(this.host, 'space', owner);
       this.host._spaceDialog = null;
-      if (d.mode === 'create') this.host._commitSpace(sp.id);
+      if (d.mode === 'create') openArrivedSpace(this.host, sp.id);
       if (this.host._importQueue.length) {
         // floors-import wizard: proceed to the next floor
         this._openNextImport();
       } else if (wasFirst || this.host._importTotal > 0) {
         // guide the user onward: straight into room markup mode
         this.host._importTotal = 0;
-        this.host._commitSpace(this.host._serverCfg!.spaces[0]?.id || this.host._space);
+        openArrivedSpace(this.host, this.host._serverCfg!.spaces[0]?.id || this.host._space);
         this._setMode('plan');
         this.host._tool = 'draw';
         this.host._path = [];
@@ -9506,7 +9507,7 @@ public _openNextImport(): void {
 public _skipImport(): void {
     const firstSpace = skipSpaceImportStep(this.host, () => this._openNextImport());
     if (!firstSpace) return;
-    this.host._commitSpace(firstSpace);
+    openArrivedSpace(this.host, firstSpace);
     this._setMode('plan');
     this.host._showToast(this.host._t('import.done'), 'import.done');
   }
@@ -10300,7 +10301,7 @@ public async _applyBackupImport(): Promise<void> {
         : spaces.some((space) => space.id === previousSpace)
           ? previousSpace : spaces[0]?.id || this.host._space;
       if (this.host._hasFixedFloor) this.host._adoptInitialSpace(this.host._model, true);
-      else this.host._commitSpace(nextSpace);
+      else openArrivedSpace(this.host, nextSpace);
       this.host._backupImportDialog = null;
       this.host._backupImportIntent.cancel(false);
       this.host._cacheSnapshot();

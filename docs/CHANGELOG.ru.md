@@ -8,6 +8,7 @@
 
 ## Не выпущено
 
+- Новый этаж всегда открывается со своим видом, а не с масштабом и положением предыдущего. [#2000](https://github.com/Matysh/houseplan-card/issues/2000)
 - Тест-сет беты на GitHub ставит WebKit, чтобы сценарии iPhone могли запуститься. [#1997](https://github.com/Matysh/houseplan-card/issues/1997)
 ## v2.2.1-beta.1 — 2026-12-24
 
