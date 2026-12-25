@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53833,
+  "revision": 53834,
   "nextTicket": 1288,
   "nextFence": 1288,
   "tasks": {
@@ -2485,159 +2485,26 @@
     },
     "2005": {
       "issue": 2005,
+      "branch": "issue/2005-terminal-3d-input",
       "track": "show",
       "layer": "product",
-      "branch": "issue/2005-terminal-3d-input",
-      "materialSha": "cef3b7c5e1e2a50d29600157685c2c373f9ee5a3",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1287,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798198959154,
-      "reviewEntry": 2,
-      "patchId": "cf87750563e19dcba922a8308d8d4d5fc8fedecb",
-      "changedFiles": [
-        "demo/smoke_isometric_live_touch.mjs",
-        "demo/smoke_projection_interrupted.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.2.0/2005.json",
-        "src/card-plan-3d.ts",
-        "src/houseplan-card.ts",
-        "src/mode-transition-presentation.ts"
-      ],
-      "notice": {
-        "key": "1:checks-failed",
-        "reason": "checks-failed",
-        "status": "delivered",
-        "fromStatus": "S6-in-progress",
-        "at": 1798197975349,
-        "entry": 1,
-        "detail": "Браузер: isometric live touch: failed; Браузер: wall occluded bodies: failed",
-        "eventId": "finish:403f7072-fa8b-4fe6-a9e1-e15d07817840:finish:3:return:return:2005"
-      },
-      "s6": {
-        "id": "20261225T113641507-d307e5b7",
-        "name": "Тесты для задачи #2005 (перед ревью)",
-        "reportPath": "/home/sergey/hp-release221b1/.git/process-next/runs/20261225T113641507-d307e5b7/report.json",
-        "materialSha": "cef3b7c5e1e2a50d29600157685c2c373f9ee5a3",
-        "status": "passed",
-        "finishedAt": "2026-12-25T11:42:36.498Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": null,
+      "status": "S8-merged",
+      "expectedBase": "26b47973e6d42e3bca9f04044e3232c7cfbd71da",
+      "mergedSha": "cef3b7c5e1e2a50d29600157685c2c373f9ee5a3",
+      "mergedAt": 1798199336518,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:2005:2:cf87750563e19dcba922a8308d8d4d5fc8fedecb:26b47973e6d42e3bca9f04044e3232c7cfbd71da",
-      "reviewMaterial": {
-        "materialSha": "cef3b7c5e1e2a50d29600157685c2c373f9ee5a3",
-        "expectedBase": "26b47973e6d42e3bca9f04044e3232c7cfbd71da",
-        "patchId": "cf87750563e19dcba922a8308d8d4d5fc8fedecb"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "userImpact": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:2005:2:cf87750563e19dcba922a8308d8d4d5fc8fedecb:26b47973e6d42e3bca9f04044e3232c7cfbd71da",
-        "eventId": "github:51779650441:1:tick:0:review-retry",
-        "at": 1798199008197,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 2005,
-        "requestId": "review:2005:2:cf87750563e19dcba922a8308d8d4d5fc8fedecb:26b47973e6d42e3bca9f04044e3232c7cfbd71da",
-        "kind": "code",
-        "base": "26b47973e6d42e3bca9f04044e3232c7cfbd71da",
-        "materialSha": "cef3b7c5e1e2a50d29600157685c2c373f9ee5a3",
-        "patchId": "cf87750563e19dcba922a8308d8d4d5fc8fedecb",
-        "workflowRunId": 51779699919,
-        "workflowRunAttempt": 1,
-        "materialDigest": "4e0fbc686909ee6cfc2cbf7bfc63226569f35d8e99f3ac1812b304cc436f7bc7",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Блокеров не нашёл, работу можно принять. Изменение закрывает правдоподобное окно гонки: после перехода Flat → 3D сцена снова принимала касания, хотя WebGL ещё показывал кадр прежнего размера и камеры. Невидимые DOM-мишени и нативный pick при этом расходились, и первое касание могло потеряться. Теперь в конце перехода в 3D View ставится одноразовая блокировка, привязанная к номеру перехода. `.stage` остаётся `inert`, пока не выполнены два условия: естественный размер сцены согласован, а `projectionPaintReady()` подтверждает текущий кадр. Этот же предикат переход уже проходил на середине анимации, поэтому блокировка не создаёт новую зависимость, которая может не выполниться никогда. Устаревшая блокировка сама теряет силу при новом переходе, отмене, отключении карточки, смене режима или переходе на плоский fallback. Порядок pick, обработка перекрытий, жесты и блокировки небезопасных действий не изменены: изменение только добавляет условие `inert`. Ограничение: обработчик, отбросивший касание в исходной трассе, по-прежнему не установлен. Исправление снимает установленное окно рассинхронизации, но не доказывает, что других причин не было.",
-          "understanding": "Проблема: при включении 3D через crossing-переход `ModeTransitionPresentation.finish()` завершал переход, делал терминальное обновление Lit и снимал `inert` со `.stage`. Уже после этого в `updateComplete.then` естественный размер сцены сверялся с `state.to`, и при расхождении пересчитывались `view` и `zoom`. На это время WebGL оставлял предыдущий кадр. `_nativeDeviceAt` и pick опирались на старую картинку, а DOM-мишени уже стояли по новой проекции. Это совпадает с данными issue: у Lamp CSS `top` и `--hp-free-y` различаются, и оба отличаются от установившегося значения.\n\nПосле изменения:\n1) `finish()` создаёт `projectionInput = {request, layoutReady:false}`, но только при `targetMode==='view'`, crossing и `renderProjection==='iso'`;\n2) рендер `.stage` добавляет `blocksProjectionInput` в условие `?inert`. Геттер сам проверяет совпадение `request`, `mode==='view'` и `iso`, поэтому устаревшая блокировка не действует даже до очистки;\n3) в `updateComplete.then` после согласования размера ставится `layoutReady=true` и вызывается `requestUpdate`;\n4) `reconcileProjectionInput()` вызывается в `updated()` после `_spatial.sync()`. Через новый `port.currentPainted` он также вызывается из колбэка CardPlan3d при каждой полной копии с текущим stamp, в том числе при повторной копии с тем же stamp. Блокировка снимается при `layoutReady && projectionPaintReady()`. Этот предикат включает `_spatial.hasCurrentPaint()`, а stamp там строится из `_plan3dFrameScope()`: `_view`, живые `clientWidth`/`clientHeight`, `devicePixelRatio`, ревизии моделей.\n\nРазобранные пути:\n- все места, где растёт `_modeTransitionRequest`: отмена (2260), смена 3D-настройки (4624), смена режима в editor runtime (1564), `disconnectedCallback` (5058). Значит, отменённый, перезапущенный или прерванный уходом со страницы переход не оставляет «вечный» `inert`;\n- ранний `return` в `updated()` при holding: `reconcile` там не вызывается, но блокировку будит колбэк отрисовки;\n- предикат `projectionPaintReady` на середине перехода (`progress()`, строка 140);\n- изменения тестов `smoke_projection_interrupted` и `smoke_isometric_live_touch`.",
-          "analysis": [
-            {
-              "topic": "Корректность условия снятия блокировки",
-              "assessment": "Условие подходит к задаче. `hasCurrentPaint()` сравнивает stamp последней полной копии со stamp, вычисленным по текущей рамке, а в неё входят `_view` и живые размеры `.stage`. Поэтому кадр прежнего размера или камеры не может выдать себя за текущий. Флаг `layoutReady` не даёт принять отрисовку раньше, чем `finish()` согласует естественный размер. Удачное решение: использовать уже существующий `projectionPaintReady()`, а не вводить новый признак готовности.",
-              "evidence": "src/card-plan-3d.ts:158-165 (`hasCurrentPaint`, `stamp`); src/houseplan-card.ts:2479-2489 (`_plan3dFrameScope` с `view` и `clientWidth`/`clientHeight`); src/houseplan-card.ts:2010-2011; src/mode-transition-presentation.ts:105-117, 454-491."
-            },
-            {
-              "topic": "Живучесть: риск навсегда заблокированной сцены",
-              "assessment": "Самый опасный побочный эффект подобной правки — `inert`, который никогда не снимется. Здесь этот риск закрыт. Для снятия нужен тот же `projectionPaintReady()`, который переход уже прошёл на середине. Новым условием остаётся только перерисовка под итоговый размер, а смена размера меняет `appearance` и вызывает отрисовку в `sync()`. Все пути прерывания увеличивают номер перехода, и геттер сразу перестаёт блокировать. Даже если проверка в `updateComplete.then` выйдет досрочно, при уже увеличенном номере блокировка не действует. Отдельно проверил отключение карточки: `disconnectedCallback` увеличивает `_modeTransitionRequest`, поэтому после возвращения на страницу сцена не останется `inert`.",
-              "evidence": "src/houseplan-card.ts:2260, 4624, 5058; src/houseplan-editor-runtime.ts:1564; src/mode-transition-presentation.ts:100-103, 125-150, 455-456; src/card-plan-3d.ts:581-584."
-            },
-            {
-              "topic": "Сигнал `currentPainted` из CardPlan3d",
-              "assessment": "Правка по итогам первого S6 оправдана. Если подтверждённая копия совпадает по stamp с уже записанной (`frameChanged=false`) и `redraw` не нужен, без отдельного сигнала блокировка ждала бы стороннего обновления. Вызов дешёвый: при `projectionInput===null` происходит немедленный `return`, а `requestUpdate` вызывается только в момент снятия. Метод в порте объявлен необязательным, так что существующие заглушки порта не ломаются.",
-              "evidence": "src/card-plan-3d.ts:535-551; src/houseplan-card.ts:870 (`currentPainted`); src/mode-transition-presentation.ts:105-117."
-            },
-            {
-              "topic": "Границы действия и неослабление прочих гарантий",
-              "assessment": "Изменение только добавляет ещё одно условие в `?inert` у `.stage` и ничего не убирает. Нативный pick, порядок перекрытий, `_modeTransitionBusy`, жесты, переходы этажей и блокировки небезопасных действий не тронуты. Блокировка ставится только при crossing в 3D View, в том числе из редакторов: там тоже меняется проекция. Переходы без crossing (reduced motion, мгновенная конвертация) не затронуты, и для них работают прежние механизмы ожидания первого кадра.",
-              "evidence": "diff src/houseplan-card.ts:16019 (одна дополнительная строка в `?inert`); src/houseplan-editor-runtime.ts:1561-1563; src/mode-transition-presentation.ts:431-433."
-            },
-            {
-              "topic": "Где кончается надёжность исправления",
-              "assessment": "Блокировка защищает только окно в конце перехода. Если естественный размер изменится уже после снятия блокировки (например, внешний контейнер HA перестроится через кадр), дальше работает обычный путь resize без такой защиты. Сцена при этом остаётся интерактивной до перерисовки, как и при любом resize. Это уже существующее поведение за пределами задачи, и автор прямо оговаривает, что точный обработчик исходного отказа не установлен. Детерминированный smoke подтверждает именно установленное окно.",
-              "evidence": "src/mode-transition-presentation.ts:457-471 (размер сверяется один раз в `updateComplete.then`); authorContext, раздел «Проверки»."
-            },
-            {
-              "topic": "Тесты",
-              "assessment": "Новый сценарий в `smoke_projection_interrupted` воспроизводит окно детерминированно: на `settle` меняется ширина хоста и придерживается только `viewport.paint`. Затем проверяется, что сцена `inert`, пока кадр не текущий, и что ввод восстанавливается после отпускания кадра. По словам автора, до правки падала именно эта проверка (17/18). Изменение `smoke_isometric_live_touch` не ослабляет проверку: вместо фиксированной паузы тест ждёт, пока кадр остановится (`painted.motion===false`, нет overlay-motion и `navigationFrame`), с ограничением 5 с. Выбор устройства через совпадение DOM и `pick()` и проверка ID карточки остались. Ожидание человеческого темпа между pinch и касанием реалистично. Отменённый переход и fallback отдельным тестом не покрыты, это вынесено в improvements.",
-              "evidence": "demo/smoke_projection_interrupted.mjs:107-151; demo/smoke_isometric_live_touch.mjs:462-470, 488-500."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Добавить модульный тест на жизненный цикл блокировки в `ModeTransitionPresentation`: хост-заглушка, в которой меняются `modeTransitionRequest`, `mode`, `renderProjection` и `projectionPaintReady`. Достаточно проверить четыре случая: новый номер перехода снимает блокировку; переход на `flat` (fallback) снимает её; без `layoutReady` кадр не принимается; повторная копия с тем же stamp через `reconcileProjectionInput()` снимает блокировку. Сейчас утверждение «для отменённого перехода и при плоском fallback она не действует» обосновано только чтением кода и единственным smoke основного пути. Тест дешёвый и защитит от регрессии к «вечному inert», самому опасному отказу этого механизма."
-          ],
-          "boundaries": "Сборку, тесты и E2E я не запускал (S7). Код изучал по исходникам на head `cef3b7c5e1`: `mode-transition-presentation.ts` целиком в нужных местах (`progress`, `finish`, `prepare`), `card-plan-3d.ts` (`hasCurrentPaint`, `stamp`, колбэк отрисовки, `sync`), `houseplan-card.ts` (хост презентера, `_plan3dFrameScope`, `updated()`, `disconnectedCallback`, `_cancelModeTransition`, `_syncVolumetricSetting`), а также `houseplan-editor-runtime.ts` (рост номера перехода при смене режима). Из S6 использованы: квитанция `20261225T113641507-d307e5b7` (набор «Тесты для задачи #2005 (перед ревью)», passed, материал `cef3b7c5e1`) и утверждения автора о 6/6 WebKit E2E на HA 2026.12.0 и 17/18 → 18/18 для нового smoke. Сами артефакты (`results.json`, трассы) мне недоступны. Поведение на настоящем iPhone не проверялось ни автором, ни мной. Обработчик, отбросивший касание в исходном отказе, не установлен. Содержание release-ledger (категория `stable-fix` для v2.2.0) по истории тега не сверял."
-        },
-        "usage": {
-          "input_tokens": 48,
-          "cache_creation_input_tokens": 84284,
-          "cache_read_input_tokens": 1110279,
-          "output_tokens": 16265,
-          "output_tokens_details": {
-            "thinking_tokens": 8101
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 84284,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nБлокеров не нашёл, работу можно принять. Изменение закрывает правдоподобное окно гонки: после перехода Flat → 3D сцена снова принимала касания, хотя WebGL ещё показывал кадр прежнего размера и камеры. Невидимые DOM-мишени и нативный pick при этом расходились, и первое касание могло потеряться. Теперь в конце перехода в 3D View ставится одноразовая блокировка, привязанная к номеру перехода. `.stage` остаётся `inert`, пока не выполнены два условия: естественный размер сцены согласован, а `projectionPaintReady()` подтверждает текущий кадр. Этот же предикат переход уже проходил на середине анимации, поэтому блокировка не создаёт новую зависимость, которая может не выполниться никогда. Устаревшая блокировка сама теряет силу при новом переходе, отмене, отключении карточки, смене режима или переходе на плоский fallback. Порядок pick, обработка перекрытий, жесты и блокировки небезопасных действий не изменены: изменение только добавляет условие `inert`. Ограничение: обработчик, отбросивший касание в исходной трассе, по-прежнему не установлен. Исправление снимает установленное окно рассинхронизации, но не доказывает, что других причин не было.\n\n## Понимание решения\n\nПроблема: при включении 3D через crossing-переход `ModeTransitionPresentation.finish()` завершал переход, делал терминальное обновление Lit и снимал `inert` со `.stage`. Уже после этого в `updateComplete.then` естественный размер сцены сверялся с `state.to`, и при расхождении пересчитывались `view` и `zoom`. На это время WebGL оставлял предыдущий кадр. `_nativeDeviceAt` и pick опирались на старую картинку, а DOM-мишени уже стояли по новой проекции. Это совпадает с данными issue: у Lamp CSS `top` и `--hp-free-y` различаются, и оба отличаются от установившегося значения.\n\nПосле изменения:\n1) `finish()` создаёт `projectionInput = {request, layoutReady:false}`, но только при `targetMode==='view'`, crossing и `renderProjection==='iso'`;\n2) рендер `.stage` добавляет `blocksProjectionInput` в условие `?inert`. Геттер сам проверяет совпадение `request`, `mode==='view'` и `iso`, поэтому устаревшая блокировка не действует даже до очистки;\n3) в `updateComplete.then` после согласования размера ставится `layoutReady=true` и вызывается `requestUpdate`;\n4) `reconcileProjectionInput()` вызывается в `updated()` после `_spatial.sync()`. Через новый `port.currentPainted` он также вызывается из колбэка CardPlan3d при каждой полной копии с текущим stamp, в том числе при повторной копии с тем же stamp. Блокировка снимается при `layoutReady && projectionPaintReady()`. Этот предикат включает `_spatial.hasCurrentPaint()`, а stamp там строится из `_plan3dFrameScope()`: `_view`, живые `clientWidth`/`clientHeight`, `devicePixelRatio`, ревизии моделей.\n\nРазобранные пути:\n- все места, где растёт `_modeTransitionRequest`: отмена (2260), смена 3D-настройки (4624), смена режима в editor runtime (1564), `disconnectedCallback` (5058). Значит, отменённый, перезапущенный или прерванный уходом со страницы переход не оставляет «вечный» `inert`;\n- ранний `return` в `updated()` при holding: `reconcile` там не вызывается, но блокировку будит колбэк отрисовки;\n- предикат `projectionPaintReady` на середине перехода (`progress()`, строка 140);\n- изменения тестов `smoke_projection_interrupted` и `smoke_isometric_live_touch`.\n\n## Разбор решения\n\n### Корректность условия снятия блокировки\n\nУсловие подходит к задаче. `hasCurrentPaint()` сравнивает stamp последней полной копии со stamp, вычисленным по текущей рамке, а в неё входят `_view` и живые размеры `.stage`. Поэтому кадр прежнего размера или камеры не может выдать себя за текущий. Флаг `layoutReady` не даёт принять отрисовку раньше, чем `finish()` согласует естественный размер. Удачное решение: использовать уже существующий `projectionPaintReady()`, а не вводить новый признак готовности.\n\nОснование: src/card-plan-3d.ts:158-165 (`hasCurrentPaint`, `stamp`); src/houseplan-card.ts:2479-2489 (`_plan3dFrameScope` с `view` и `clientWidth`/`clientHeight`); src/houseplan-card.ts:2010-2011; src/mode-transition-presentation.ts:105-117, 454-491.\n\n### Живучесть: риск навсегда заблокированной сцены\n\nСамый опасный побочный эффект подобной правки — `inert`, который никогда не снимется. Здесь этот риск закрыт. Для снятия нужен тот же `projectionPaintReady()`, который переход уже прошёл на середине. Новым условием остаётся только перерисовка под итоговый размер, а смена размера меняет `appearance` и вызывает отрисовку в `sync()`. Все пути прерывания увеличивают номер перехода, и геттер сразу перестаёт блокировать. Даже если проверка в `updateComplete.then` выйдет досрочно, при уже увеличенном номере блокировка не действует. Отдельно проверил отключение карточки: `disconnectedCallback` увеличивает `_modeTransitionRequest`, поэтому после возвращения на страницу сцена не останется `inert`.\n\nОснование: src/houseplan-card.ts:2260, 4624, 5058; src/houseplan-editor-runtime.ts:1564; src/mode-transition-presentation.ts:100-103, 125-150, 455-456; src/card-plan-3d.ts:581-584.\n\n### Сигнал `currentPainted` из CardPlan3d\n\nПравка по итогам первого S6 оправдана. Если подтверждённая копия совпадает по stamp с уже записанной (`frameChanged=false`) и `redraw` не нужен, без отдельного сигнала блокировка ждала бы стороннего обновления. Вызов дешёвый: при `projectionInput===null` происходит немедленный `return`, а `requestUpdate` вызывается только в момент снятия. Метод в порте объявлен необязательным, так что существующие заглушки порта не ломаются.\n\nОснование: src/card-plan-3d.ts:535-551; src/houseplan-card.ts:870 (`currentPainted`); src/mode-transition-presentation.ts:105-117.\n\n### Границы действия и неослабление прочих гарантий\n\nИзменение только добавляет ещё одно условие в `?inert` у `.stage` и ничего не убирает. Нативный pick, порядок перекрытий, `_modeTransitionBusy`, жесты, переходы этажей и блокировки небезопасных действий не тронуты. Блокировка ставится только при crossing в 3D View, в том числе из редакторов: там тоже меняется проекция. Переходы без crossing (reduced motion, мгновенная конвертация) не затронуты, и для них работают прежние механизмы ожидания первого кадра.\n\nОснование: diff src/houseplan-card.ts:16019 (одна дополнительная строка в `?inert`); src/houseplan-editor-runtime.ts:1561-1563; src/mode-transition-presentation.ts:431-433.\n\n### Где кончается надёжность исправления\n\nБлокировка защищает только окно в конце перехода. Если естественный размер изменится уже после снятия блокировки (например, внешний контейнер HA перестроится через кадр), дальше работает обычный путь resize без такой защиты. Сцена при этом остаётся интерактивной до перерисовки, как и при любом resize. Это уже существующее поведение за пределами задачи, и автор прямо оговаривает, что точный обработчик исходного отказа не установлен. Детерминированный smoke подтверждает именно установленное окно.\n\nОснование: src/mode-transition-presentation.ts:457-471 (размер сверяется один раз в `updateComplete.then`); authorContext, раздел «Проверки».\n\n### Тесты\n\nНовый сценарий в `smoke_projection_interrupted` воспроизводит окно детерминированно: на `settle` меняется ширина хоста и придерживается только `viewport.paint`. Затем проверяется, что сцена `inert`, пока кадр не текущий, и что ввод восстанавливается после отпускания кадра. По словам автора, до правки падала именно эта проверка (17/18). Изменение `smoke_isometric_live_touch` не ослабляет проверку: вместо фиксированной паузы тест ждёт, пока кадр остановится (`painted.motion===false`, нет overlay-motion и `navigationFrame`), с ограничением 5 с. Выбор устройства через совпадение DOM и `pick()` и проверка ID карточки остались. Ожидание человеческого темпа между pinch и касанием реалистично. Отменённый переход и fallback отдельным тестом не покрыты, это вынесено в improvements.\n\nОснование: demo/smoke_projection_interrupted.mjs:107-151; demo/smoke_isometric_live_touch.mjs:462-470, 488-500.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Добавить модульный тест на жизненный цикл блокировки в `ModeTransitionPresentation`: хост-заглушка, в которой меняются `modeTransitionRequest`, `mode`, `renderProjection` и `projectionPaintReady`. Достаточно проверить четыре случая: новый номер перехода снимает блокировку; переход на `flat` (fallback) снимает её; без `layoutReady` кадр не принимается; повторная копия с тем же stamp через `reconcileProjectionInput()` снимает блокировку. Сейчас утверждение «для отменённого перехода и при плоском fallback она не действует» обосновано только чтением кода и единственным smoke основного пути. Тест дешёвый и защитит от регрессии к «вечному inert», самому опасному отказу этого механизма.\n\n## Границы анализа\n\nСборку, тесты и E2E я не запускал (S7). Код изучал по исходникам на head `cef3b7c5e1`: `mode-transition-presentation.ts` целиком в нужных местах (`progress`, `finish`, `prepare`), `card-plan-3d.ts` (`hasCurrentPaint`, `stamp`, колбэк отрисовки, `sync`), `houseplan-card.ts` (хост презентера, `_plan3dFrameScope`, `updated()`, `disconnectedCallback`, `_cancelModeTransition`, `_syncVolumetricSetting`), а также `houseplan-editor-runtime.ts` (рост номера перехода при смене режима). Из S6 использованы: квитанция `20261225T113641507-d307e5b7` (набор «Тесты для задачи #2005 (перед ревью)», passed, материал `cef3b7c5e1`) и утверждения автора о 6/6 WebKit E2E на HA 2026.12.0 и 17/18 → 18/18 для нового smoke. Сами артефакты (`results.json`, трассы) мне недоступны. Поведение на настоящем iPhone не проверялось ни автором, ни мной. Обработчик, отбросивший касание в исходном отказе, не установлен. Содержание release-ledger (категория `stable-fix` для v2.2.0) по истории тега не сверял.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 26b47973e6d42e3bca9f04044e3232c7cfbd71da → cef3b7c5e1e2a50d29600157685c2c373f9ee5a3\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #2005, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n### Цель и результат\n\nПосле анимации Flat → 3D естественный размер сцены ещё может измениться, а WebGL оставляет предыдущий кадр. Прежний код к этому моменту уже снимал `inert`. На размер старого кадра нельзя опираться при выборе устройства. Приём ввода теперь возобновляется только после согласования естественного размера и подтверждения отрисовки текущего кадра, включая его камеру.\n\nБлокировка относится только к завершению перехода в 3D View, привязана к номеру перехода и не затрагивает обычные жесты или `_modeTransitionBusy`. Для отменённого перехода и при плоском fallback она не действует. Порядок нативного pick и обработка перекрытий не менялись.\n\n### Проверки\n\n- `demo/smoke_projection_interrupted.mjs`: после смены ширины приостановлен только следующий WebGL paint. До правки упала именно проверка допуска ввода при старом кадре (17/18); с правкой проходит и блокировка, и последующее восстановление ввода (18/18).\n- Локальный реальный Home Assistant 2026.12.0, неизменённый `tests/actions/phone-webkit.spec.mjs` из E2E `79a9adf442a545f6f0da12b8e3c46dea0badd33e`: 6/6, без пропусков, включая `phone · iphone, 3d` с одним касанием. Кандидат `be4a44d4f5`. Артефакты прогона: `e2e-2005/hp-e2e-actions-K6opBW/artifacts/results.json`.\n- Оригинальный тест и скриншоты E2E не менялись. Детерминированный тест подтверждает окно рассинхронизации, хотя точный обработчик потерянного касания из исходной трассы не установлен.\n\n### Исправления по первому локальному S6\n\nПервый локальный S6 `20261225T112136892-0e6c520a` не прошёл две адресные проверки; до код-ревью материал не дошёл.\n\n- `smoke_wall_occluded_bodies`: трасса показала, что после двух обновлений Lit кадр с действующим stamp уже полноценно скопирован, но блокировка ждёт события о *смене* stamp. Теперь CardPlan3d передаёт отдельный сигнал при каждой подтверждённой полной копии текущего кадра, включая повторную копию с тем же stamp. Обработчик просит отрисовку только при снятии одноразовой блокировки. Адресный smoke на исправлении проходит.\n- `smoke_isometric_live_touch`: после завершения Lit на изменённой сборке оставался кадр движения, поэтому ни одна DOM-мишень не совпадала со своим WebGL pick. Снимки состояния подтвердили `motion=true` между pinch и выбором устройства; после законченного кадра тот же строгий тест попадал в устройство и на базовой, и на изменённой сборке. Теперь тест ограниченно ждёт остановившийся кадр перед следующим жестом; выбор цели, число попыток и проверка ID карточки не изменились.\n- Уточнённый материал: `cef3b7c5e1e2a50d29600157685c2c373f9ee5a3`. Продуктовый регрессионный сценарий с задержкой кадра сохранён.\n\n- На уточнённом кандидате повторно прошли все 6 WebKit E2E без пропусков на HA 2026.12.0, включая исходный / один тап. Отчёт: e2e-2005/hp-e2e-actions-h8d1GE/artifacts/results.json.\n```\n\n</details>\n",
-        "createdAt": "2026-12-25T11:48:32.596Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 2005,
-            "url": "https://github.com/Matysh/houseplan-card/issues/2005",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "### Цель и результат\n\nПосле анимации Flat → 3D естественный размер сцены ещё может измениться, а WebGL оставляет предыдущий кадр. Прежний код к этому моменту уже снимал `inert`. На размер старого кадра нельзя опираться при выборе устройства. Приём ввода теперь возобновляется только после согласования естественного размера и подтверждения отрисовки текущего кадра, включая его камеру.\n\nБлокировка относится только к завершению перехода в 3D View, привязана к номеру перехода и не затрагивает обычные жесты или `_modeTransitionBusy`. Для отменённого перехода и при плоском fallback она не действует. Порядок нативного pick и обработка перекрытий не менялись.\n\n### Проверки\n\n- `demo/smoke_projection_interrupted.mjs`: после смены ширины приостановлен только следующий WebGL paint. До правки упала именно проверка допуска ввода при старом кадре (17/18); с правкой проходит и блокировка, и последующее восстановление ввода (18/18).\n- Локальный реальный Home Assistant 2026.12.0, неизменённый `tests/actions/phone-webkit.spec.mjs` из E2E `79a9adf442a545f6f0da12b8e3c46dea0badd33e`: 6/6, без пропусков, включая `phone · iphone, 3d` с одним касанием. Кандидат `be4a44d4f5`. Артефакты прогона: `e2e-2005/hp-e2e-actions-K6opBW/artifacts/results.json`.\n- Оригинальный тест и скриншоты E2E не менялись. Детерминированный тест подтверждает окно рассинхронизации, хотя точный обработчик потерянного касания из исходной трассы не установлен.\n\n### Исправления по первому локальному S6\n\nПервый локальный S6 `20261225T112136892-0e6c520a` не прошёл две адресные проверки; до код-ревью материал не дошёл.\n\n- `smoke_wall_occluded_bodies`: трасса показала, что после двух обновлений Lit кадр с действующим stamp уже полноценно скопирован, но блокировка ждёт события о *смене* stamp. Теперь CardPlan3d передаёт отдельный сигнал при каждой подтверждённой полной копии текущего кадра, включая повторную копию с тем же stamp. Обработчик просит отрисовку только при снятии одноразовой блокировки. Адресный smoke на исправлении проходит.\n- `smoke_isometric_live_touch`: после завершения Lit на изменённой сборке оставался кадр движения, поэтому ни одна DOM-мишень не совпадала со своим WebGL pick. Снимки состояния подтвердили `motion=true` между pinch и выбором устройства; после законченного кадра тот же строгий тест попадал в устройство и на базовой, и на изменённой сборке. Теперь тест ограниченно ждёт остановившийся кадр перед следующим жестом; выбор цели, число попыток и проверка ID карточки не изменились.\n- Уточнённый материал: `cef3b7c5e1e2a50d29600157685c2c373f9ee5a3`. Продуктовый регрессионный сценарий с задержкой кадра сохранён.\n\n- На уточнённом кандидате повторно прошли все 6 WebKit E2E без пропусков на HA 2026.12.0, включая исходный / один тап. Отчёт: e2e-2005/hp-e2e-actions-h8d1GE/artifacts/results.json."
-        },
-        "artifactId": 17846451705,
-        "runId": 51779699919,
-        "runAttempt": 1,
-        "completedAt": "2026-12-25T11:43:35Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51779699919",
-        "runStatus": "in_progress",
-        "publicationPending": true,
-        "expectedBase": "26b47973e6d42e3bca9f04044e3232c7cfbd71da"
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -3601,104 +3468,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 2005,
-    "worker": "finish",
-    "token": "1287:finish:36c4b529-b1c6-4001-8bad-8538028574c1:finish:1:admit",
-    "fence": 1287,
-    "materialSha": "cef3b7c5e1e2a50d29600157685c2c373f9ee5a3",
-    "expectedBase": "26b47973e6d42e3bca9f04044e3232c7cfbd71da",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798198963028,
-    "expiresAt": 1798202931176,
-    "patchId": "cf87750563e19dcba922a8308d8d4d5fc8fedecb",
-    "reviewRequest": "review:2005:2:cf87750563e19dcba922a8308d8d4d5fc8fedecb:26b47973e6d42e3bca9f04044e3232c7cfbd71da"
-  },
+  "active": null,
   "events": {
-    "finish:403f7072-fa8b-4fe6-a9e1-e15d07817840:finish:2:synchronized": {
-      "digest": "abeeb50d46b25dc76988ffb895d9ca6eb1a1477737431fbd175c671eeaf28e61",
-      "issue": 2005
-    },
-    "finish:c29b9137-3add-47ac-a0a1-b6537f42d7cd": {
-      "digest": "5654bf99f613ea98017d27ba782884111448024fcdbf4cb9e9cf5539a4479c3a",
-      "issue": 2005
-    },
-    "finish:a32cbad1-ffda-44a2-b448-bc4acb4d1d2f": {
-      "digest": "252fa1a25931e55b3b2f3f19b0c9ff9a38043e95c3d61ed9715ebcf3c2cb16b4",
-      "issue": 2005
-    },
-    "finish:748956e4-6e6c-4965-a489-f3958cb10a7a": {
-      "digest": "4ad3ca0fb01783ff2d2b616199407608b54452d64811bd3a61382bb0a03ae5a3",
-      "issue": 2005
-    },
-    "finish:ec7bb0b0-eb87-411e-877b-856729d0891b": {
-      "digest": "c18d49c33cb6560fd6aef834f398d1d9a0c0b27f8f66c4afd811e395b39f8c10",
-      "issue": 2005
-    },
-    "finish:5aa43d43-e8b7-4548-8f7b-6fb7a934beee": {
-      "digest": "ab24c32812f2419c65ba9ce45d53782f0e26fc3290617f354a2a09875f47969a",
-      "issue": 2005
-    },
-    "finish:403f7072-fa8b-4fe6-a9e1-e15d07817840:finish:3:return": {
-      "digest": "b6561d94fdb4e86e70a05bf84f1f4c921020f92b5d226b2d328a5fccd43029f0",
-      "issue": 2005
-    },
-    "finish:36c4b529-b1c6-4001-8bad-8538028574c1:finish:2:synchronized": {
-      "digest": "0f090e86b4eb77144779447376f82e79a0f7126d10cba313d0c973659e8e712e",
-      "issue": 2005
-    },
-    "finish:36c4b529-b1c6-4001-8bad-8538028574c1:finish:3:s6-label": {
-      "digest": "11269e5a55cdd6a0fd44458ead7258561dff1e542d47805cc38e591ab10a2904",
-      "issue": 2005
-    },
-    "finish:36c4b529-b1c6-4001-8bad-8538028574c1:finish:4:review-requested": {
-      "digest": "a52b0d70d2ff65b44394f38b15b8ba3e4d34d7f7c0f53b423d2111fc0b528b8d",
-      "issue": 2005
-    },
-    "github:51779650441:1:tick:0:review-retry": {
-      "digest": "cc5e2e8f3a7c81aa27fe649a3a8273fb07817870b67b3af86c0f859d322934dd",
-      "issue": 2005
-    },
-    "github:51779650441:1:completions:message:addfa765810fa11cbf8fb93572d5332f74466e9aa263640685fe3c7179630024": {
-      "digest": "3ccf7a82c49c1c7452125090da77b70cc32c88d9497212880a4dd9bb13347312",
-      "issue": 2005
-    },
-    "github:51779650441:1:completions:message:9b7f5285d43dd66db803a268b493fcb2742182b90dd6cd9ccfee7c9f3b7b9ae7": {
-      "digest": "c7958f2bf076242d403ab2e2fafbcfd42d1202920c76989855d050db09225d5d",
-      "issue": 2005
-    },
-    "github:51779650441:1:completions:message:a10ba1ae3739b9fbd9b30017ad4ad718e7ca1f50445e18b4c229cb38b55c6e33": {
-      "digest": "594b8694129face6a3128cd9b6a4dd12a6dbddae2b57b991e2078175fc0df529",
-      "issue": 2005
-    },
-    "github:51779650441:1:completions:message:261fdaa79b22306e395f6b788905b2a4f266eb0349eca7d63e53df19554f0448": {
-      "digest": "f52157d6e821cba379c7f28e21a4a8db4c26e90c81207a876710a91cf1de2952",
-      "issue": 2005
-    },
-    "github:51779650441:1:completions:message:6202749a960ea8b2b7657db3276374b0ff92ec27c25bea023cbb29a0fb977bf4": {
-      "digest": "d75c9d42c9184548b27a4601e61af48e620668ec23bce42b0bcd6c1cd936e10e",
-      "issue": 2005
-    },
-    "github:51779650441:1:completions:notice:47d48868ab57123af443ec9fd45703f289c7b480d7a433e4e237befb3e5d675d": {
-      "digest": "d4309f9b08c7668ab635be1a7ae372796223c478e52c8c8ccd515804f7ae70ef",
-      "issue": 2005
-    },
-    "github:51779650441:1:completions:message:47d48868ab57123af443ec9fd45703f289c7b480d7a433e4e237befb3e5d675d": {
-      "digest": "8d8e5c445c6e5d05e5d402dbffd38096dd4586f131ca3beb2332526368deb128",
-      "issue": 2005
-    },
-    "github:51779650441:1:completions:message:ee86837e80afd48cfd670b49b8a2fe0177995002fe43b8b9fe311f775cda7978": {
-      "digest": "b7c6beeca7394b3321300461144a646ac15bcc295072b0ba23523ac5b6cb1d23",
-      "issue": 2005
-    },
-    "finish:36c4b529-b1c6-4001-8bad-8538028574c1:finish:8:review-presentation": {
-      "digest": "e7cb8bf704012c864f176c7a5fbaec82c3bb6cc86087c5e69ba74a5ce58edc75",
-      "issue": 2005
-    },
-    "finish:36c4b529-b1c6-4001-8bad-8538028574c1:finish:8:review-complete": {
-      "digest": "111dc1466cd993eede21f116c52b933a2c24c07e16ad87b10bcb25d67a4fe582",
-      "issue": 2005
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3725,116 +3496,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:403f7072-fa8b-4fe6-a9e1-e15d07817840": {
-      "digest": "e4302e9c70ebd84b7f3bdb03c0c09f61140592fa1a7941ea18d9dfb0e72f4768",
-      "issue": 2005,
-      "message": {
-        "kind": "queued",
-        "issue": 2005,
-        "at": 1798197677231,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "be4a44d4f5e22731e7226820f97b99f742eb21c7",
-        "delivered": true
-      }
-    },
-    "finish:403f7072-fa8b-4fe6-a9e1-e15d07817840:finish:1:admit": {
-      "digest": "72e48df06c30341ae2c3447cb7d2aef453d6f1bbc9ff9ac97b49c616ad1ca7e7",
-      "issue": 2005,
-      "message": {
-        "kind": "admitted",
-        "issue": 2005,
-        "at": 1798197680846,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "be4a44d4f5e22731e7226820f97b99f742eb21c7",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:403f7072-fa8b-4fe6-a9e1-e15d07817840:finish:3:return:return:2005": {
-      "digest": "b6561d94fdb4e86e70a05bf84f1f4c921020f92b5d226b2d328a5fccd43029f0",
-      "issue": 2005,
-      "message": {
-        "kind": "return",
-        "issue": 2005,
-        "at": 1798197975349,
-        "entry": 1,
-        "notice": {
-          "key": "1:checks-failed",
-          "reason": "checks-failed",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1798197975349,
-          "entry": 1,
-          "detail": "Браузер: isometric live touch: failed; Браузер: wall occluded bodies: failed",
-          "eventId": "finish:403f7072-fa8b-4fe6-a9e1-e15d07817840:finish:3:return:return:2005"
-        },
-        "delivered": true
-      }
-    },
-    "finish:36c4b529-b1c6-4001-8bad-8538028574c1": {
-      "digest": "b0d069b359483e1f59bfdc75955e5ca78221f140db7d739bc173372cc8e4da64",
-      "issue": 2005,
-      "message": {
-        "kind": "queued",
-        "issue": 2005,
-        "at": 1798198959154,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "cef3b7c5e1e2a50d29600157685c2c373f9ee5a3",
-        "delivered": true
-      }
-    },
-    "finish:36c4b529-b1c6-4001-8bad-8538028574c1:finish:1:admit": {
-      "digest": "3dd6a8b96e0b050b66d53d50709d316c19a773382f0d6daba9bb57b5f2cb6ae5",
-      "issue": 2005,
-      "message": {
-        "kind": "admitted",
-        "issue": 2005,
-        "at": 1798198963028,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "cef3b7c5e1e2a50d29600157685c2c373f9ee5a3",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:36c4b529-b1c6-4001-8bad-8538028574c1:finish:3:s6-complete": {
-      "digest": "8e74c5e772074401c112d2769e508df10e6236d4a2ef0abfb06e9c7d259ba202",
-      "issue": 2005,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 2005,
-        "at": 1798198977981,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "cef3b7c5e1e2a50d29600157685c2c373f9ee5a3",
-        "phase": "review",
-        "evidence": {
-          "id": "20261225T113641507-d307e5b7",
-          "name": "Тесты для задачи #2005 (перед ревью)",
-          "reportPath": "/home/sergey/hp-release221b1/.git/process-next/runs/20261225T113641507-d307e5b7/report.json",
-          "materialSha": "cef3b7c5e1e2a50d29600157685c2c373f9ee5a3",
-          "status": "passed",
-          "finishedAt": "2026-12-25T11:42:36.498Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "### Цель и результат\n\nПосле анимации Flat → 3D естественный размер сцены ещё может измениться, а WebGL оставляет предыдущий кадр. Прежний код к этому моменту уже снимал `inert`. На размер старого кадра нельзя опираться при выборе устройства. Приём ввода теперь возобновляется только после согласования естественного размера и подтверждения отрисовки текущего кадра, включая его камеру.\n\nБлокировка относится только к завершению перехода в 3D View, привязана к номеру перехода и не затрагивает обычные жесты или `_modeTransitionBusy`. Для отменённого перехода и при плоском fallback она не действует. Порядок нативного pick и обработка перекрытий не менялись.\n\n### Проверки\n\n- `demo/smoke_projection_interrupted.mjs`: после смены ширины приостановлен только следующий WebGL paint. До правки упала именно проверка допуска ввода при старом кадре (17/18); с правкой проходит и блокировка, и последующее восстановление ввода (18/18).\n- Локальный реальный Home Assistant 2026.12.0, неизменённый `tests/actions/phone-webkit.spec.mjs` из E2E `79a9adf442a545f6f0da12b8e3c46dea0badd33e`: 6/6, без пропусков, включая `phone · iphone, 3d` с одним касанием. Кандидат `be4a44d4f5`. Артефакты прогона: `e2e-2005/hp-e2e-actions-K6opBW/artifacts/results.json`.\n- Оригинальный тест и скриншоты E2E не менялись. Детерминированный тест подтверждает окно рассинхронизации, хотя точный обработчик потерянного касания из исходной трассы не установлен.\n\n### Исправления по первому локальному S6\n\nПервый локальный S6 `20261225T112136892-0e6c520a` не прошёл две адресные проверки; до код-ревью материал не дошёл.\n\n- `smoke_wall_occluded_bodies`: трасса показала, что после двух обновлений Lit кадр с действующим stamp уже полноценно скопирован, но блокировка ждёт события о *смене* stamp. Теперь CardPlan3d передаёт отдельный сигнал при каждой подтверждённой полной копии текущего кадра, включая повторную копию с тем же stamp. Обработчик просит отрисовку только при снятии одноразовой блокировки. Адресный smoke на исправлении проходит.\n- `smoke_isometric_live_touch`: после завершения Lit на изменённой сборке оставался кадр движения, поэтому ни одна DOM-мишень не совпадала со своим WebGL pick. Снимки состояния подтвердили `motion=true` между pinch и выбором устройства; после законченного кадра тот же строгий тест попадал в устройство и на базовой, и на изменённой сборке. Теперь тест ограниченно ждёт остановившийся кадр перед следующим жестом; выбор цели, число попыток и проверка ID карточки не изменились.\n- Уточнённый материал: `cef3b7c5e1e2a50d29600157685c2c373f9ee5a3`. Продуктовый регрессионный сценарий с задержкой кадра сохранён.\n\n- На уточнённом кандидате повторно прошли все 6 WebKit E2E без пропусков на HA 2026.12.0, включая исходный / один тап. Отчёт: e2e-2005/hp-e2e-actions-h8d1GE/artifacts/results.json.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
