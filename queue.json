@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53745,
+  "revision": 53746,
   "nextTicket": 1283,
   "nextFence": 1283,
   "tasks": {
@@ -2620,7 +2620,7 @@
       },
       "automationError": "automation-error",
       "automationSince": 1798178204434,
-      "automationDetail": "Independent accepted review required"
+      "automationDetail": "Git push failed (exit 1)"
     }
   },
   "ownerDecisions": {},
@@ -3703,6 +3703,10 @@
     },
     "github:51735534374:1:tick:0:automation-pending": {
       "digest": "e803b3fc198b92cc2cd49da883adfb47328b262390fc236612b7810c0c62ddec",
+      "issue": 2001
+    },
+    "finish:a77ce6fd-25b3-4b86-a1c4-bde9ad005455:finish:11:automation-pending": {
+      "digest": "82548b0b86a6f65b6e11e440b6e6894dc615255601cf2eb5f83dfd59a7cd906a",
       "issue": 2001
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
