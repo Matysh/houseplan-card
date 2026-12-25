@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53835,
+  "revision": 53836,
   "nextTicket": 1288,
   "nextFence": 1288,
   "tasks": {
@@ -2497,11 +2497,28 @@
       "removedToRelease": false,
       "reviewRequest": "review:2005:2:cf87750563e19dcba922a8308d8d4d5fc8fedecb:26b47973e6d42e3bca9f04044e3232c7cfbd71da",
       "completion": {
-        "status": "pending",
-        "labels": false,
-        "milestone": false,
-        "userImpact": false,
-        "comment": false
+        "labels": true,
+        "milestone": true,
+        "userImpact": "affected",
+        "comment": true,
+        "status": "complete",
+        "errors": {},
+        "labelsFrom": "S7-code-review",
+        "removedToRelease": false,
+        "milestoneTarget": {
+          "milestone": 29,
+          "title": "2.2.1"
+        },
+        "milestoneTitle": "2.2.1",
+        "userImpactWhy": "stable-fix",
+        "commentCurrent": true,
+        "commentDigest": "711227e19385b9c559d7",
+        "commentFacts": {
+          "labels": true,
+          "milestone": true,
+          "target": 29,
+          "userImpact": "affected"
+        }
       },
       "devBuild": {
         "status": "pending"
