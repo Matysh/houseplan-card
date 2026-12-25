@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53852,
-  "nextTicket": 1289,
+  "revision": 53853,
+  "nextTicket": 1290,
   "nextFence": 1289,
   "tasks": {
     "1210": {
@@ -2494,6 +2494,20 @@
         "status": "published",
         "sourceSha": "d8d9af4b2d6efc759795be38f3e99527d850c27e"
       }
+    },
+    "2008": {
+      "issue": 2008,
+      "track": "show",
+      "layer": "product",
+      "branch": "claude/project-thread-ctq94a",
+      "materialSha": "1f2f2ea1c75b4aaa8ee4964bdaba327fb32a3cf1",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1289,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1798225503322,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -3441,7 +3455,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    2008
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -3471,6 +3487,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:4a2b8217-5ebe-4e9d-8d0f-77f5f1e52280": {
+      "digest": "154a075421dbdf5dd3413e4e12b3a8d383b23ae9e99a71adcf05e5955d70a09b",
+      "issue": 2008,
+      "message": {
+        "kind": "queued",
+        "issue": 2008,
+        "at": 1798225503322,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "1f2f2ea1c75b4aaa8ee4964bdaba327fb32a3cf1"
       }
     }
   },
