@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53792,
+  "revision": 53793,
   "nextTicket": 1286,
   "nextFence": 1286,
   "tasks": {
@@ -2489,7 +2489,7 @@
       "ownerDecision": null,
       "ticket": 1285,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798196860842,
       "reviewEntry": 1,
       "patchId": "52010c093240b1ff3a61e1c800e0ed865c681231",
@@ -2502,7 +2502,17 @@
         "demo/smoke_plan_host.mjs",
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md"
-      ]
+      ],
+      "s6": {
+        "id": "20261225T110759227-fef05ba9",
+        "name": "Тесты для задачи #2004 (перед ревью)",
+        "reportPath": "/home/sergey/hp-release221b1/.git/process-next/runs/20261225T110759227-fef05ba9/report.json",
+        "materialSha": "26b47973e6d42e3bca9f04044e3232c7cfbd71da",
+        "status": "passed",
+        "finishedAt": "2026-12-25T11:10:39.275Z",
+        "execution": "wsl",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -3458,9 +3468,9 @@
     "fence": 1285,
     "materialSha": "26b47973e6d42e3bca9f04044e3232c7cfbd71da",
     "expectedBase": "b00d9388ddfd789f6bb7550ad25c0b3f05c2e5cf",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798196864540,
-    "expiresAt": 1798197331289,
+    "expiresAt": 1798200640432,
     "patchId": "52010c093240b1ff3a61e1c800e0ed865c681231"
   },
   "events": {
@@ -3534,6 +3544,35 @@
         "layer": "product",
         "materialSha": "26b47973e6d42e3bca9f04044e3232c7cfbd71da",
         "phase": "sync"
+      }
+    },
+    "finish:e4661656-28a6-47ee-91e2-110ebfd12214:finish:3:s6-complete": {
+      "digest": "ad8287f7058aec5d5d00844d9db51a43fe203d52c5e764a29fa06f910f8db884",
+      "issue": 2004,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 2004,
+        "at": 1798197040432,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "26b47973e6d42e3bca9f04044e3232c7cfbd71da",
+        "phase": "review",
+        "evidence": {
+          "id": "20261225T110759227-fef05ba9",
+          "name": "Тесты для задачи #2004 (перед ревью)",
+          "reportPath": "/home/sergey/hp-release221b1/.git/process-next/runs/20261225T110759227-fef05ba9/report.json",
+          "materialSha": "26b47973e6d42e3bca9f04044e3232c7cfbd71da",
+          "status": "passed",
+          "finishedAt": "2026-12-25T11:10:39.275Z",
+          "execution": "wsl",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "### Цель и результат\n\nИсправить причины красных проверок без ослабления защиты данных и без изменений продукта в этой задаче. План и логи привязаны к исходному `dev`; успешные группы не нужно перегонять повторно только из-за исправлений тестов.\n\n### Материал и проверки\n\n- Оба smoke прошли на неизменном frontend в отдельном checkout, включая оба профиля `plan_host`.\n- Оба preflight после исправления совпали с существующими эталонами. Два утверждённых кадра очистки приняты штатным `golden-accept`, и каждый после этого совпал с эталоном с нулевой разницей. Другие PNG не изменились.\n- [E2E PR #252](https://github.com/Matysh/houseplan-e2e/pull/252) слит: `79a9adf442a545f6f0da12b8e3c46dea0badd33e`. Адресно выполнены оба реальных HA E2E (1/1 каждый, 0 пропусков), 111 unit-проверок E2E и lint контракта зелёные.\n- Возможный дефект 3D-касания вынесен в [#2005](https://github.com/Matysh/houseplan-card/issues/2005).",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
