@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53890,
+  "revision": 53891,
   "nextTicket": 1291,
   "nextFence": 1291,
   "tasks": {
@@ -2513,7 +2513,7 @@
       "ownerDecision": null,
       "ticket": 1290,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798231032081,
       "reviewEntry": 1,
       "patchId": "243e1c1bd438ac8e90b8e37e9a0f1269d965a485",
@@ -2537,7 +2537,17 @@
         "src/houseplan-event-sync.ts",
         "test/houseplan-event-sync.test.mjs",
         "tests_backend/test_ha_events_websocket.py"
-      ]
+      ],
+      "s6": {
+        "id": "20261225T203949705-9e7cd5f6",
+        "requestId": "s6:2009:caa0f3dcba67a07addb2b264b3295456",
+        "runId": 51844672427,
+        "materialSha": "2791e56b5ac8e2f65f4c40cad81e44346b01054f",
+        "status": "passed",
+        "finishedAt": "2026-12-25T20:43:41.196Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51844672427",
+        "execution": "github"
+      }
     }
   },
   "ownerDecisions": {},
@@ -3493,9 +3503,9 @@
     "fence": 1290,
     "materialSha": "2791e56b5ac8e2f65f4c40cad81e44346b01054f",
     "expectedBase": "1f2f2ea1c75b4aaa8ee4964bdaba327fb32a3cf1",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798231036312,
-    "expiresAt": 1798231742270,
+    "expiresAt": 1798235082146,
     "patchId": "243e1c1bd438ac8e90b8e37e9a0f1269d965a485"
   },
   "events": {
@@ -3585,6 +3595,35 @@
         "layer": "product",
         "materialSha": "2791e56b5ac8e2f65f4c40cad81e44346b01054f",
         "phase": "sync"
+      }
+    },
+    "finish:d8cae663-3429-443e-9aba-badc96bdbf7e:finish:3:s6-complete": {
+      "digest": "6a5e24beedf7d92abd97818caa8660cbb21601dc12fd10c5f4116ec1dae19553",
+      "issue": 2009,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 2009,
+        "at": 1798231482146,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "2791e56b5ac8e2f65f4c40cad81e44346b01054f",
+        "phase": "review",
+        "evidence": {
+          "id": "20261225T203949705-9e7cd5f6",
+          "requestId": "s6:2009:caa0f3dcba67a07addb2b264b3295456",
+          "runId": 51844672427,
+          "materialSha": "2791e56b5ac8e2f65f4c40cad81e44346b01054f",
+          "status": "passed",
+          "finishedAt": "2026-12-25T20:43:41.196Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51844672427",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "### Цель и результат\nОткрытый план у пользователя без прав администратора раньше не получал четыре события House Plan, а HA писал об отказах в журнал. Теперь полная карта и карточка одного пространства обновляются без перезагрузки, отказов нет.\n\n### Решение и альтернативы\n- `houseplan/events/subscribe` отдаёт одно событие из фиксированного списка и только поля, которые читает View.\n- `src/houseplan-event-sync.ts` выбирает транспорт для обеих карточек. Администраторы остаются на шине HA, поэтому их путь не изменился. Остальные слушают только собственную команду и никогда не возвращаются к `subscribe_events`: HA всё равно откажет и запишет ошибку.\n- Отдельного признака возможности в `config/get` нет. Полная карта подписывается до первого чтения, и ожидание признака открыло бы окно потери событий. Со старой интеграцией команда отклоняется, и карточка работает как раньше, без живых обновлений.\n- Опрос отвергнут: задержка и лишние запросы.\n\n### Риски и места для внимания\n- Перезапуск HA: сокет открывается раньше, чем интеграция регистрирует команды, а встроенная переподписка клиента HA пробует один раз. Поэтому `resubscribe: false`, свои повторы с паузой от 1 до 30 с и один пустой кадр `{data: {}}` после восстановления, который означает «прочитай заново».\n- Отписка от потерянного сокета делается в момент `disconnected`: номера команд в новом сокете начинаются сначала.\n- Поток внешних экранов (`external_screens/subscribe`) основной панели не менялся.\n- Числа подписок команда не ограничивает: одна подписка — один слушатель шины, он снимается при отписке и закрытии сокета.\n\n### Проверки и ограничения\n- `tests_backend/test_ha_events_websocket.py` на HA 2026.8.3: обычный пользователь и группа только для чтения, фильтр полей, чужие события, неактивный пользователь, закрытие сокета.\n- `test/houseplan-event-sync.test.mjs`: выбор транспорта, перезапуск HA, поздний ответ потерянного сокета.\n- `demo/smoke_readonly_cold_start.mjs` расширен живыми обновлениями обеих карточек и перезапуском HA. На dev без правки он красный: карта запрашивает у HA все четыре отклоняемых события.\n- Заглушки `demo.html` и `process-next/catalog/startup-smoke.mjs` переведены на новую команду.\n- Браузерные проверки в облаке шли на Chromium 159, а не на закреплённом 151. `smoke_lazy_editor_chunk` в этой среде одинаково красный на dev и с правкой (`warmReviveFailureIsOneCycle`). На телевизоре с Tizen и на HA 2026.12 не проверялось.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
