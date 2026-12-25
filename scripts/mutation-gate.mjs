@@ -270,7 +270,8 @@ export async function main(argv) {
     console.log(`\nкрасных проверок без мутанта: ${redGuards.size}; из-за них не запущено мутантов: `
       + `${skipped.length} (${skipped.join(', ')})`);
   }
-  console.log(`\nпоймано ${caught} из ${toRun.length - preExisting.length}`);
+  console.log(`\nвыполнено мутантов: ${toRun.length - skipped.length} из ${toRun.length}`);
+  console.log(`поймано ${caught} из ${toRun.length - preExisting.length}`);
   if (preExisting.length) {
     // Строку читает человек и (при желании) CI. Формат менять синхронно с теми,
     // кто её разбирает.

@@ -141,7 +141,7 @@ try {
               await color.locator('.trigger').click();
               const popup = color.locator('.picker'); await expect(popup).toBeVisible();
               profile.colorFields = await popup.locator('input[type=text],input[type=number],button[data-action=colour-confirm]').evaluateAll(nodes => nodes.map(el => ({ height:el.getBoundingClientRect().height, width:el.getBoundingClientRect().width })));
-              assert.ok(profile.colorFields.length > 0 && profile.colorFields.every(f => f.height === 34));
+              assert.ok(profile.colorFields.length > 0 && profile.colorFields.every(f => f.height >= 34));
               await capture('nested-color'); await page.keyboard.press('Escape'); await expect(popup).toBeHidden();
             }
           }

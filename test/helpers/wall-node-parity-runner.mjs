@@ -14,8 +14,9 @@ let input='';for await(const chunk of process.stdin)input+=chunk;
 const request=JSON.parse(input);
 if(request.action==='corpus'){
   const corpus=await loadWallIdentityCorpus();
-  // Settings fixtures hold rooms without a contour: not a plan, so there is no geometry to compare.
-  const plans=corpus.entries.filter(c=>c.input.spaces.every(s=>(s.rooms??[]).every(r=>r.poly||r.x!==undefined)));
+  // Settings fragments with rooms the server schema refuses (no contour): not plans, no geometry to compare.
+  // By name, so any other document without a contour still fails here.
+  const plans=corpus.entries.filter(c=>!c.label.startsWith('test/fixtures/config-lifecycle/ingress-v1.json/'));
   console.log(JSON.stringify(plans.map(c=>{
     try{const base=commit(c.input);return {...c,ok:true,base,repeat:commit(base)};}
     catch(error){return {...c,ok:false,reason:reason(error)};}
