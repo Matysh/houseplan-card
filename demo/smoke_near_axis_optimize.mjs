@@ -1,21 +1,23 @@
 // #290: production Walls/Optimize path for the tracked 316x1 shared wall.
 import { readFileSync } from 'node:fs';
 import { launch, checkAll, finish } from './serve.mjs';
+import { exposeCurrentGraph } from './helpers/graph-fixture.mjs';
 
 const space = JSON.parse(readFileSync(
   new URL('../test/fixtures/279-near-orthogonal-junction.json', import.meta.url), 'utf8',
 ));
 const { page, browser } = await launch({ width: 980, height: 900 });
+await exposeCurrentGraph(page);
 
 const out = await page.evaluate(async (sourceSpace) => {
   const result = {};
   const card = window.__card;
   const clone = (value) => JSON.parse(JSON.stringify(value));
-  const original = {
+  const original = await window.__currentGraph({
     model_version: 7,
     spaces: [{ id: 'near-axis', title: 'Near axis', view_box: [-2, 2, 3.2, 2], ...sourceSpace }],
     markers: [], settings: {},
-  };
+  });
   let serverConfig = clone(original), serverLayout = {}, backup = null;
   let configRev = card._cfgRev, layoutRev = card._layoutRev;
   const sent = [];

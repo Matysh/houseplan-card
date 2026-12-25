@@ -2,8 +2,10 @@
 // keep one exact-candidate preflight result, and preserve the existing green
 // Preview → Apply / no-op contract.
 import { launch, checkAll, finish } from './serve.mjs';
+import { exposeCurrentGraph } from './helpers/graph-fixture.mjs';
 
 const { page, browser } = await launch({ width: 920, height: 840 });
+await exposeCurrentGraph(page);
 const out = await page.evaluate(async () => {
   const result = {};
   const card = window.__card;
@@ -14,8 +16,10 @@ const out = await page.evaluate(async () => {
   const makeSpace = (id, title) => ({
     id, title, view_box: [0, 0, 1, 1], cell_cm: 5,
     rooms: noisy.map((poly, index) => ({ id: `room-${id || index}`, poly })),
+    // Off the grid: gives Optimize something to correct in a current plan.
+    decor: [{ id: `line-${id}`, kind: 'line', x1: 0.3011, y1: 0.3, x2: 0.5, y2: 0.3 }],
   });
-  const original = {
+  const original = await window.__currentGraph({
     model_version: 6,
     spaces: [
       makeSpace('alpha', 'Alpha'),
@@ -24,7 +28,7 @@ const out = await page.evaluate(async () => {
       makeSpace('unsafe', '<img id="preflight-injection" src=x>'),
     ],
     markers: [], settings: {},
-  };
+  });
   const originalLayout = { marker: { s: 'alpha', x: 0.2, y: 0.2 } };
   const baseCall = card.hass.callWS.bind(card.hass);
   const sent = [];

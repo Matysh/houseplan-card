@@ -18,7 +18,8 @@ const out = await page.evaluate(async () => {
   const setFill = async (mode) => {
     const cfg = JSON.parse(JSON.stringify(c._serverCfg));
     const f1 = cfg.spaces.find((s) => s.id === 'f1');
-    f1.settings = { ...(f1.settings || {}), fill_mode: mode };
+    // Glow is a layer of its own; the retired `glow` fill reaches only the read boundary (#1865).
+    f1.settings = { ...(f1.settings || {}), ...(mode === 'glow' ? { fill_mode: 'none', glow_enabled: true } : { fill_mode: mode }) };
     c._serverCfg = cfg; c._cfgEpoch++; c._regSignature = '';
     c._maybeRebuildDevices(); c.requestUpdate(); await c.updateComplete;
     await new Promise((r) => setTimeout(r, 80));

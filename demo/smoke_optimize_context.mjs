@@ -1,6 +1,7 @@
 // #892: actual settings/cleanup/Apply input, held public HA responses and
 // independent foreign config/layout pairs. No action/private-state injection.
 import { launch, check, finish } from './serve.mjs';
+import { adoptCurrentGraph } from './helpers/graph-fixture.mjs';
 
 const out = {};
 const settings = page => page.locator('hp-dialog[data-kind="settings"][icon="mdi:cog-outline"]');
@@ -14,6 +15,7 @@ async function open(page) {
   await page.evaluate(() => window.__hpTest.settled());
 }
 async function seed(page, positions) {
+  await adoptCurrentGraph(page);
   await open(page);
   const pair = await page.evaluate(() => ({ config: structuredClone(window.__card._alignDialog.config),
     layout: structuredClone(window.__card._alignDialog.layout) }));

@@ -1,8 +1,10 @@
 // #244/#252: production-bundle coverage for safe owner-aware Optimize
 // preview/opt-in/apply/undo, plus the existing space-delete/default-floor UI.
 import { launch, checkAll, finish } from './serve.mjs';
+import { exposeCurrentGraph } from './helpers/graph-fixture.mjs';
 
 const { page, browser } = await launch({ width: 920, height: 900 });
+await exposeCurrentGraph(page);
 const out = await page.evaluate(async () => {
   const result = {};
   const card = window.__card;
@@ -18,7 +20,7 @@ const out = await page.evaluate(async () => {
     observer.observe(root, {subtree:true,childList:true,attributes:true});
     if (ready()) { observer.disconnect(); clearTimeout(timer); resolve(); }
   });
-  const original = {
+  const original = await window.__currentGraph({
     model_version: 6,
     spaces: [{
       id: 'home', title: 'Home', coordinate_version: 1, view_box: [0, 0, 5, 5],
@@ -46,7 +48,7 @@ const out = await page.evaluate(async () => {
       },
     ],
     settings: { known_devices: ['removed-auto-device'] },
-  };
+  });
   const originalLayout = {
     orphan: { s: 'gone', x: 0.25, y: 0.5, k: 1.1 },
     opaque_owner: { s: 'gone', x: 0.6, y: 0.7 },

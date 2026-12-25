@@ -8,10 +8,12 @@
 // in both themes, keyboard reach, and no config/layout write anywhere.
 import { readFileSync } from 'node:fs';
 import { launch, check, finish } from './serve.mjs';
+import { adoptCurrentGraph } from './helpers/graph-fixture.mjs';
 import { waitForUiKitPaint } from './helpers/ui-kit-paint.mjs';
 
 const OPAQUE = '601413c5793c698f73b8af0a0b93cac6';
 const { page, browser } = await launch({ width: 1280, height: 900 });
+await adoptCurrentGraph(page);
 const results = {};
 const record = (name, value) => { results[name] = value; check(name, value); };
 

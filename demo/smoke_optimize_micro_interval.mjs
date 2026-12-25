@@ -2,8 +2,10 @@
 // micro-interval without compacting across a physical wall-owner role boundary.
 // Exercise the production bundle's Preview → Apply → Reload → Undo flow.
 import { launch, checkAll, finish } from './serve.mjs';
+import { exposeCurrentGraph } from './helpers/graph-fixture.mjs';
 
 const { page, browser } = await launch({ width: 900, height: 820 });
+await exposeCurrentGraph(page);
 const out = await page.evaluate(async () => {
   const result = {};
   const card = window.__card;
@@ -22,7 +24,7 @@ const out = await page.evaluate(async () => {
   const entry = (a, b, cm) => ({ key: wallKey(a, b), a, b, cm });
   const y = 0.345833333, canonicalY = 83 / 240;
   const split = 0.8875, microEnd = split + 0.001381904;
-  const original = {
+  const original = await window.__currentGraph({
     model_version: 7,
     spaces: [{
       id: 'micro', title: 'Micro wall', view_box: [0, 0, 1, 1], cell_cm: 5,
@@ -40,7 +42,7 @@ const out = await page.evaluate(async () => {
       ],
     }],
     markers: [], settings: {},
-  };
+  });
   const expectedRuns = [
     [0.8, 203 / 240],
     [203 / 240, 213 / 240],
@@ -88,8 +90,9 @@ const out = await page.evaluate(async () => {
 
   await card._editorRuntime.optimizePlans.open(); await card.updateComplete;
   const preview = card._alignDialog;
+  // The graph stores the micro-interval as a segment of its own, so removing it is a merge.
   result.previewOffersRoleAwareChange = !!preview?.changed
-    && preview.report.canonicalized === 1 && preview.report.wallsMerged === 0
+    && preview.report.canonicalized === 1 && preview.report.wallsMerged === 1
     && hasRoleAwareCanonicalRuns(preview.config.spaces[0].walls);
   result.previewDoesNotWrite = sent.length === 0
     && JSON.stringify(card._serverCfg) === JSON.stringify(original);

@@ -1,8 +1,10 @@
 // #276: production-bundle Preview -> Apply -> reload -> one-shot Undo for an
 // exact partition which duplicates one solid shared room wall and hosts a door.
 import { launch, checkAll, finish } from './serve.mjs';
+import { exposeCurrentGraph } from './helpers/graph-fixture.mjs';
 
 const { page, browser } = await launch({ width: 900, height: 820 });
+await exposeCurrentGraph(page);
 const out = await page.evaluate(async () => {
   const result = {};
   const card = window.__card;
@@ -10,7 +12,7 @@ const out = await page.evaluate(async () => {
   const wallHostResolves = (space, opening) => opening.host?.kind === 'wall'
     && (space.wall_segments || []).some((segment) => segment.id === opening.host.id);
   const end = 5, sharedX = end / 2;
-  const original = {
+  const original = await window.__currentGraph({
     model_version: 7,
     spaces: [{
       id: 'coincident', title: 'Coincident', coordinate_version: 1, view_box: [0, 0, end, end],
@@ -32,7 +34,7 @@ const out = await page.evaluate(async () => {
       }],
     }],
     markers: [], settings: {},
-  };
+  });
 
   let serverConfig = clone(original), serverLayout = {}, backup = null;
   // #896: the custom optimizer and the ordinary Thickness Save share one

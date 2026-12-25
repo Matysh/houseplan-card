@@ -7,6 +7,7 @@ import { PLAN_ONLY_CAPABILITIES } from '../test-build/plan-capabilities.js';
 import { planCapabilities, permitsCommand, permitsHttp } from '../test-build/plan-capabilities.js';
 import { assertFreshDemoBundle } from './bundle-freshness.mjs';
 import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
+import { currentGraphFixture } from './helpers/graph-fixture.mjs';
 
 requirePinnedBrowser();
 const poly = [[.1, .1], [.9, .1], [.9, .75], [.1, .75]];
@@ -19,7 +20,7 @@ const authoredConfig = { model_version: 10, spaces: [{ id: 'local', title: 'Loca
     host: { kind: 'partition', id: 'wall', t: 1 / 3 } }],
   decor: [{ id: 'rect', kind: 'rect', x: .2, y: .3, w: .2, h: .1, color: '#718b82', opacity: 1, width_cm: 2 }],
 }], markers: [{ id: 'keep', binding: 'entity:light.kept', space: 'local' }], settings: { filter_seeded: true } };
-const config = structuredClone(projectViewPlanPair(authoredConfig, {}).config);
+const config = structuredClone(projectViewPlanPair(currentGraphFixture(authoredConfig), {}).config);
 async function runProfile(planOnly) {
 const { page, browser } = await launchPanelCold({ width: 1680, height: 1100 });
 page.setDefaultTimeout(12000);

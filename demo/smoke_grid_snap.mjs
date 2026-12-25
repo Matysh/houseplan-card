@@ -6,8 +6,10 @@
 //      detuned plan onto the grid through one atomic config+layout commit,
 //      tells the truth about how much it moves, and is idempotent.
 import { launch, checkAll, finish } from './serve.mjs';
+import { exposeCurrentGraph } from './helpers/graph-fixture.mjs';
 
 const { page, browser } = await launch({ width: 900, height: 820 }, 1);
+await exposeCurrentGraph(page);
 
 const out = await page.evaluate(async () => {
   const o = {};
@@ -237,7 +239,7 @@ const out = await page.evaluate(async () => {
     decor: [{ id: 'd1', kind: 'line', x1: 0.1 + D, y1: 0.7, x2: 0.9, y2: 0.7 - D }],
   }], markers: [], settings: {} };
   const FIXLAY = { d_light1: { s: 'g1', x: 0.3 + D, y: 0.3 }, rl_r1: { s: 'g1', x: 0.25 + D, y: 0.25 } };
-  await hp.setServerConfig(structuredClone(FIX));
+  await hp.setServerConfig(await window.__currentGraph(FIX));
   await hp.waitForWrites(); // config adoption can enqueue area-relocation writes
   await hp.setLayout(structuredClone(FIXLAY));
   o.fixtureLayoutMatchesExactly = JSON.stringify(c._layout) === JSON.stringify(FIXLAY);
@@ -299,7 +301,7 @@ const out = await page.evaluate(async () => {
         poly: [[0.2 + 1 / GRID_N / 2, 0.2], [0.4, 0.2], [0.4, 0.4], [0.2, 0.4]] }] },
   ], markers: [], settings: {} };
   await hp.waitForWrites();
-  await hp.setServerConfig(structuredClone(MULTI));
+  await hp.setServerConfig(await window.__currentGraph(MULTI));
   await hp.waitForWrites();
   await hp.setLayout({});
   o.multiFixtureLayoutIsEmpty = Object.keys(c._layout).length === 0;
@@ -321,7 +323,7 @@ const out = await page.evaluate(async () => {
     openings: [{ id: 'oa', type: 'window', x: 0.35, y: 0.2, angle: 90, length: 0.1 }],
   }], markers: [], settings: {} };
   await hp.waitForWrites();
-  await hp.setServerConfig(structuredClone(TURN));
+  await hp.setServerConfig(await window.__currentGraph(TURN));
   await hp.waitForWrites();
   await hp.setLayout({});
   o.angleFixtureLayoutIsEmpty = Object.keys(c._layout).length === 0;

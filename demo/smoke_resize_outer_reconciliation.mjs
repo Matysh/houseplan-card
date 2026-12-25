@@ -2,12 +2,12 @@
 // rehosts its windows, and the production pointer path then moves two rooms.
 import { readFileSync } from 'node:fs';
 import { launch, checkAll, finish } from './serve.mjs';
+import { currentGraphFixture } from './helpers/graph-fixture.mjs';
 
 const source = JSON.parse(readFileSync(
   new URL('../test/fixtures/281-resize-outer-partitions.json', import.meta.url),
   'utf8',
 ));
-const clone = (value) => JSON.parse(JSON.stringify(value));
 
 const { page, browser } = await launch({ width: 900, height: 820 });
 const out = await page.evaluate(async (fixture) => {
@@ -121,6 +121,6 @@ const out = await page.evaluate(async (fixture) => {
     && card._serverCfg.spaces[0].rooms.length === 2
     && card._geometryHistory.size === 1;
   return result;
-}, clone(source));
+}, currentGraphFixture(source));
 
 await finish(browser, checkAll(out));

@@ -6,10 +6,13 @@ import {readFileSync} from 'node:fs';
 import {isDeepStrictEqual as equal} from 'node:util';
 import {launch,check,finish} from './serve.mjs';
 import {currentCoordinateFixture} from './golden/coordinate-fixture.mjs';
+import {currentGraphFixture} from './helpers/graph-fixture.mjs';
 
 const exported=JSON.parse(readFileSync(new URL('../test/fixtures/1166-two-contours.json',import.meta.url),'utf8'));
+// Off the grid: gives Optimize something to correct in a current plan.
+exported.payload.config.spaces[0].decor=[{id:'loose',kind:'line',x1:.3011,y1:.3,x2:.5,y2:.3}];
 const {config:source,coordinateScales}=await currentCoordinateFixture({
-  config:{...exported.payload.config,model_version:exported.model_version},
+  config:currentGraphFixture({...exported.payload.config,model_version:exported.model_version}),
 });
 const sourceScale=coordinateScales[source.spaces[0].id];
 const results={};

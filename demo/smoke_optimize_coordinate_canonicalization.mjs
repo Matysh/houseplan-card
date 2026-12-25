@@ -1,8 +1,10 @@
 // #223/#248/#291: explicit Optimize removes stored ULP noise once and stays a
 // no-op after the lattice-aware backend write, event reload and cold reload.
 import { launch, checkAll, finish } from './serve.mjs';
+import { exposeCurrentGraph } from './helpers/graph-fixture.mjs';
 
 const { page, browser } = await launch({ width: 920, height: 840 });
+await exposeCurrentGraph(page);
 const out = await page.evaluate(async () => {
   const result = {};
   const card = window.__card;
@@ -16,7 +18,7 @@ const out = await page.evaluate(async () => {
     [[0.85, 0], [0.9, 0], [0.9, 0.4], [0.85, 0.4]],
     [[0.85, 0.5], [0.9, 0.5], [0.9, 1], [0.85, 1]],
   ];
-  const original = {
+  const original = await window.__currentGraph({
     model_version: 6,
     spaces: [{
       id: 'noisy', title: 'Noisy floor', coordinate_version: 1, view_box: [0, 0, 5, 5],
@@ -31,7 +33,7 @@ const out = await page.evaluate(async () => {
       future: { kept: true },
     }],
     markers: [], settings: {},
-  };
+  });
   const clone = (value) => JSON.parse(JSON.stringify(value));
   const canonicalScalar = (value) => {
     const sign = value < 0 || Object.is(value, -0) ? -1 : 1;
@@ -106,10 +108,10 @@ const out = await page.evaluate(async () => {
   const previewText = card.renderRoot.querySelector('hp-dialog .body')?.textContent || '';
   result.previewOffersInvisibleCleanup = !!preview?.changed
     && preview.report.moved === 0
-    // Three displaced source values exercise nine retained legacy-coordinate
-    // occurrences in the stored room and wall projections.
+    // Three displaced source values occur ten times in the stored graph and
+    // its room and wall projections.
     && preview.report.coordsCanonicalized === 0
-    && preview.report.latticeCoordinatesCanonicalized === 9
+    && preview.report.latticeCoordinatesCanonicalized === 10
     && preview.report.maxShift === 0
     && preview.report.maxShiftCm === 0
     && preview.report.latticeMaxShiftCm > 0;

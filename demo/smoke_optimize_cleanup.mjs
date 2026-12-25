@@ -2,8 +2,10 @@
 // Transport observation and can_write fault injection are at the public HA boundary.
 // This demo proves UI/adoption, not live-HA persistence; real WS tests cover storage/ACL/Undo.
 import { launch, check, finish } from './serve.mjs';
+import { adoptCurrentGraph } from './helpers/graph-fixture.mjs';
 
 const { page, browser } = await launch({ width: 1280, height: 950 });
+await adoptCurrentGraph(page);
 const results = {};
 const record = (name, value) => { results[name] = value; check(name, value); };
 const settings = () => page.locator('hp-dialog[data-kind="settings"][icon="mdi:cog-outline"]');
