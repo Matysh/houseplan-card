@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53750,
+  "revision": 53751,
   "nextTicket": 1283,
   "nextFence": 1283,
   "tasks": {
@@ -351,44 +351,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "b7ee2577c1c716a522b3fda1c29b6a948084b93f"
-      }
-    },
-    "1937": {
-      "issue": 1937,
-      "branch": "codex/1937-vacuum-calibration-tray",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "ad4947c10ed2ce544dae1df32f088809573e86e1",
-      "mergedSha": "c68d408f6c7084b6114d72cf6f6fc033d1063ba1",
-      "mergedAt": 1798026902501,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1937:1:a7170266bfb826a507177bd835f066e8d0a11f27:ad4947c10ed2ce544dae1df32f088809573e86e1",
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": null,
-          "cycleMilestone": 24
-        },
-        "commentCurrent": true,
-        "commentDigest": "d1c65df9ac3a3cbebb03",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "c68d408f6c7084b6114d72cf6f6fc033d1063ba1"
       }
     },
     "1938": {
@@ -2505,7 +2467,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "9db914b69dc5344e93a591f616ad78ff8734e8b1"
       }
     }
   },
@@ -3484,6 +3447,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:51735746366:1:2001": {
+      "digest": "5d50c164b7852982893114a078731e2009df7067fa776e0bf51b6418b51a79fc",
+      "issue": 2001,
+      "message": {
+        "kind": "dev-build",
+        "issue": 2001,
+        "at": 1798178581074,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "9db914b69dc5344e93a591f616ad78ff8734e8b1"
       }
     }
   },
