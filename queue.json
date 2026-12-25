@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53708,
+  "revision": 53709,
   "nextTicket": 1281,
   "nextFence": 1281,
   "tasks": {
@@ -2420,52 +2420,26 @@
     },
     "1999": {
       "issue": 1999,
+      "branch": "claude/1999",
       "track": "ship",
       "layer": "product",
-      "branch": "claude/1999",
-      "materialSha": "2b4a7a62fc2a1e190ceb7cf347a0ff9afc8d3b87",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1280,
-      "queued": false,
-      "status": "S6-in-progress",
-      "readyAt": 1798167227753,
-      "reviewEntry": 1,
-      "patchId": "1960a445461a7ecf39c81f861f1285a25ce209b9",
-      "changedFiles": [
-        "demo/helpers/graph-fixture.mjs",
-        "demo/smoke_device_contacts.mjs",
-        "demo/smoke_grid_snap.mjs",
-        "demo/smoke_light_badges.mjs",
-        "demo/smoke_near_axis_optimize.mjs",
-        "demo/smoke_optimize_cleanup.mjs",
-        "demo/smoke_optimize_coincident_partition.mjs",
-        "demo/smoke_optimize_context.mjs",
-        "demo/smoke_optimize_coordinate_canonicalization.mjs",
-        "demo/smoke_optimize_geometry_preflight.mjs",
-        "demo/smoke_optimize_micro_interval.mjs",
-        "demo/smoke_optimize_unverified.mjs",
-        "demo/smoke_orphan_space_references.mjs",
-        "demo/smoke_plan_host.mjs",
-        "demo/smoke_resize_outer_reconciliation.mjs",
-        "demo/smoke_room_contact_storage.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "test/fixed-floor-contract.test.mjs"
-      ],
-      "s6": {
-        "id": "20261225T024945021-98604cf3",
-        "requestId": "s6:1999:cfc6eea2c7d0cd030b80be34f0db3d25",
-        "runId": 51712100381,
-        "materialSha": "2b4a7a62fc2a1e190ceb7cf347a0ff9afc8d3b87",
-        "status": "passed",
-        "finishedAt": "2026-12-25T02:52:46.287Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51712100381",
-        "execution": "github"
+      "status": "S8-merged",
+      "expectedBase": "ebb61d27f1dc4f044a7cad061e5c854e1f512576",
+      "mergedSha": "2b4a7a62fc2a1e190ceb7cf347a0ff9afc8d3b87",
+      "mergedAt": 1798168080890,
+      "mergedFromStatus": "S6-in-progress",
+      "branchDeleted": true,
+      "removedToRelease": false,
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "userImpact": false,
+        "comment": false
       },
-      "automationError": "automation-error",
-      "automationSince": 1798167257327,
-      "automationDetail": "Git push failed (exit 1)"
+      "devBuild": {
+        "status": "pending"
+      }
     },
     "2000": {
       "issue": 2000,
@@ -3456,31 +3430,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1999,
-    "worker": "finish",
-    "token": "1280:finish:339648a6-b7f8-4bd3-b01b-1b60ddafb17d:finish:1:admit",
-    "fence": 1280,
-    "materialSha": "2b4a7a62fc2a1e190ceb7cf347a0ff9afc8d3b87",
-    "expectedBase": "ebb61d27f1dc4f044a7cad061e5c854e1f512576",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798167233224,
-    "expiresAt": 1798170847705,
-    "patchId": "1960a445461a7ecf39c81f861f1285a25ce209b9"
-  },
+  "active": null,
   "events": {
-    "finish:339648a6-b7f8-4bd3-b01b-1b60ddafb17d:finish:2:synchronized": {
-      "digest": "de3ec790336f325253dc67b44a74234049f330629d5938394d9348e35cbb7625",
-      "issue": 1999
-    },
-    "finish:339648a6-b7f8-4bd3-b01b-1b60ddafb17d:finish:3:s6-complete": {
-      "digest": "913447082ad884f1551e8420811446736d218eca0dc0437fe360a2c86f73f9ce",
-      "issue": 1999
-    },
-    "finish:339648a6-b7f8-4bd3-b01b-1b60ddafb17d:finish:4:automation-pending": {
-      "digest": "0a0c7435498e21116442c4034fcbc57327e404264c4d7ebe6871f583de1cb5bf",
-      "issue": 1999
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
