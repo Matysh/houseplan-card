@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53696,
+  "revision": 53697,
   "nextTicket": 1280,
   "nextFence": 1280,
   "tasks": {
@@ -2454,150 +2454,26 @@
     },
     "2000": {
       "issue": 2000,
+      "branch": "claude/2000",
       "track": "show",
       "layer": "product",
-      "branch": "claude/2000",
-      "materialSha": "ebb61d27f1dc4f044a7cad061e5c854e1f512576",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1279,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798164661213,
-      "reviewEntry": 1,
-      "patchId": "aa6d7b27c15aa00a0fae892812a2b9db1aeb3977",
-      "changedFiles": [
-        "demo/smoke_new_space_view.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.2.0/2000.json",
-        "process-next/lib/source-dependencies.mjs",
-        "src/houseplan-editor-runtime.ts",
-        "src/houseplan-onboarding-runtime.ts",
-        "src/space-arrival.ts"
-      ],
-      "s6": {
-        "id": "20261225T021247732-0364688c",
-        "requestId": "s6:2000:a5af352deea345e245d54023238dc4d5",
-        "runId": 51707336909,
-        "materialSha": "ebb61d27f1dc4f044a7cad061e5c854e1f512576",
-        "status": "passed",
-        "finishedAt": "2026-12-25T02:19:42.973Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51707336909",
-        "execution": "github"
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "26e55e610a132f2484ef11754173eac7dcf50385",
+      "mergedSha": "ebb61d27f1dc4f044a7cad061e5c854e1f512576",
+      "mergedAt": 1798165599345,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:2000:1:aa6d7b27c15aa00a0fae892812a2b9db1aeb3977:26e55e610a132f2484ef11754173eac7dcf50385",
-      "reviewMaterial": {
-        "materialSha": "ebb61d27f1dc4f044a7cad061e5c854e1f512576",
-        "expectedBase": "26e55e610a132f2484ef11754173eac7dcf50385",
-        "patchId": "aa6d7b27c15aa00a0fae892812a2b9db1aeb3977"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "userImpact": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:2000:1:aa6d7b27c15aa00a0fae892812a2b9db1aeb3977:26e55e610a132f2484ef11754173eac7dcf50385",
-        "eventId": "github:51708531654:1:tick:0:review-retry",
-        "at": 1798165264069,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 2000,
-        "requestId": "review:2000:1:aa6d7b27c15aa00a0fae892812a2b9db1aeb3977:26e55e610a132f2484ef11754173eac7dcf50385",
-        "kind": "code",
-        "base": "26e55e610a132f2484ef11754173eac7dcf50385",
-        "materialSha": "ebb61d27f1dc4f044a7cad061e5c854e1f512576",
-        "patchId": "aa6d7b27c15aa00a0fae892812a2b9db1aeb3977",
-        "workflowRunId": 51708590000,
-        "workflowRunAttempt": 1,
-        "materialDigest": "f79a8201fe37d2a965bc2d201b6f2b3ff6f5ea187125b64d47d3a90f0ff92dbd",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Исправление закрывает причину бага. Раньше созданный или импортированный этаж только выбирался через `_commitSpace`, а камера на нём оставалась от прошлого этажа. Обычный вид ставило лишь событие сервера о сохранённом плане, и только если оно приходило после перехода. Теперь при переходе на созданный или импортированный этаж сразу вызывается тот же `_restoreZoom`, что и при переключении вкладок, удалении этажа и поиске устройства. Результат больше не зависит от порядка событий. Правку того же этажа исправление не затрагивает. Блокеров не нашёл. Осталось одно непроверенное условие приёмки: прогон `first-run` в настоящем HA на медленной машине. Результата этого прогона в материалах нет.",
-          "understanding": "Было: `_commitSpace` (`src/houseplan-card.ts:2374-2407`) меняет `_space` и сбрасывает `_floorRestoreZoom`, но не трогает `_zoom` и `_view`. Пустой новый этаж поэтому дальше пересчитывался через `_refitView` в обработчике `changed` подготовки этажа (строка 3453) со старым масштабом и положением. Событие сервера вызывает `_restoreZoom` только при `adopted.spaceChanged` (`config-reload-authority.ts:273`, `config-adoption.ts:602`), то есть когда этаж сменился в ходе самой обработки события. Поэтому исход зависел от гонки.\n\nСтало: функция `openArrivedSpace` (`src/space-arrival.ts`) запоминает, отличается ли новый этаж от текущего, вызывает `_commitSpace` и при успешном переходе на другой этаж вызывает `_restoreZoom()`. Её используют создание этажа и финальный переход мастера импорта в `_saveSpaceDialog` обоих рантаймов, а также `_skipImport` в обоих рантаймах и `_applyBackupImport` в ветке без фиксированного этажа.\n\nКакие пути разобрал:\n- `_restoreZoom` (строки 10232-10280), включая отложенную ветку для этажа без готовой подготовки: `_floorRestoreZoom` → `changed` → повторный `_restoreZoom` на строке 3452. Этот механизм уже используется в `_slideTo`.\n- `adoptAuthoritativeGated`, `reloadConfigOnly`, удаление этажа (`space-delete.ts:58-67`, там та же пара `_commitSpace` + `_restoreZoom`).\n- Копия этажа (`space-copy-runtime.ts:217`) и остальные вызовы `_commitSpace`.",
-          "analysis": [
-            {
-              "topic": "Причина и выбранное исправление",
-              "assessment": "Исправление сделано там, где возникает проблема: в точке перехода на этаж, а не через ожидание события сервера. Переход повторяет уже принятый в коде способ «сменить этаж и восстановить камеру». Вид становится определённым при любом порядке событий. Если позже придёт событие сервера, повторный `_restoreZoom` даст тот же вид по центру и ничего не испортит.",
-              "evidence": "`space-arrival.ts:9-12`; та же пара `_commitSpace` + `_restoreZoom` в `editors/properties/editor.ts:1032`, `editors/space-delete.ts:63-66`, `houseplan-card.ts:2426/2442`; условие `spaceChanged` в `config-reload-authority.ts:273`."
-            },
-            {
-              "topic": "Новый этаж, геометрия которого ещё не подготовлена",
-              "assessment": "`_commitSpace` сбрасывает `_floorRestoreZoom` и `_zoomRestoreSequence`. Затем `_restoreZoom` при неготовой подготовке ставит `_zoom = _zoomBySpace[id] || 1`, `_view = null` и запоминает отложенное восстановление. Когда подготовка готова, `changed` вызывает `_restoreZoom` снова, а не `_refitView` со старым масштабом. Порядок вызовов в `openArrivedSpace` верный: сброс идёт до восстановления, и восстановление не теряется. У нового id нет сохранённого масштаба, поэтому получается масштаб 1 по центру.",
-              "evidence": "`houseplan-card.ts:2380-2382`, `10233-10237`, `3451-3453`."
-            },
-            {
-              "topic": "Тот же этаж и фиксированный этаж",
-              "assessment": "Флаг `arrived` вычисляется до `_commitSpace`. Если id совпадает с текущим этажом, вид не сбрасывается. При правке этажа (`mode === 'edit'`) функция вообще не вызывается. Если фиксированный этаж запрещает переход, `_commitSpace` возвращает false и камера не трогается. Импорт резервной копии на фиксированном этаже по-прежнему идёт через `_adoptInitialSpace`. Это соответствует требованию «правка того же этажа вид не сбрасывает».",
-              "evidence": "`space-arrival.ts:10-11`, `houseplan-card.ts:2368-2375`, `houseplan-editor-runtime.ts:10303-10304`."
-            },
-            {
-              "topic": "Импорт резервной копии",
-              "assessment": "Здесь изменение шире исходного сценария, но обосновано. Если после импорта карточка переходит на импортированное пространство или на `spaces[0]` (прежний этаж исчез), вид теперь ставится для этажа назначения. Если остаётся прежний этаж, вид сохраняется, как и раньше. Чтение конфигурации с `profile: 'post-write'` не меняет `_space`, поэтому `previousSpace` и сравнение в `openArrivedSpace` согласованы.",
-              "evidence": "`houseplan-editor-runtime.ts:10257, 10275, 10298-10304`; `config-adoption.ts:595-600` (`_adoptInitialSpace` только для профиля reload и screen-event)."
-            },
-            {
-              "topic": "Копия этажа не изменена",
-              "assessment": "Решение оставить у копии вид исходного этажа понятно: геометрия та же, копия создаётся из диалога редактирования исходного этажа. Это сознательная граница задачи, дефектом не является.",
-              "evidence": "`space-copy-runtime.ts:164-168, 217`."
-            },
-            {
-              "topic": "Проверка",
-              "assessment": "`smoke_new_space_view.mjs` моделирует именно опасный порядок событий: события сервера нет, поэтому сбросить камеру может только сам переход. Сначала проверяется, что прошлый этаж действительно приближен и смещён, затем — что новый этаж открыт по центру и без старого масштаба. Это делается в режимах plan и view. Тест добавлен в `source-dependencies.mjs` вместе с обоими рантаймами и `space-arrival.ts`. Пути мастера импорта и импорта резервной копии этим тестом не проверяются по виду. Соседний `first_space_floor_import` прошёл, но, судя по описанию, камеру не проверяет.",
-              "evidence": "`demo/smoke_new_space_view.mjs:22-41`; квитанция S6 run 51707336909 (passed); по словам автора, до исправления 4 проверки были красными."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "В `smoke_new_space_view.mjs` или `smoke_first_space_floor_import.mjs` стоит добавить шаг мастера импорта из двух этажей и проверить вид после перехода на второй этаж. Эти пути изменены той же правкой, но их камеру сейчас ничто не проверяет. Цена — один дополнительный сценарий в уже существующем тесте."
-          ],
-          "boundaries": "Код изучен только по исходникам на зафиксированном SHA. Я ничего не запускал. Использована квитанция S6: run 51707336909, статус passed. Какие именно проверки в неё вошли, известно только со слов автора (`new_space_view`, `new_space_name`, `space_create_display_defaults`, `first_space_floor_import`, `space_copy`). Второе условие приёмки — прохождение `first-run/house-journey` в настоящем HA 2026.12.3 на машине с двумя ядрами — в материалах не подтверждено. Тест детерминированно воспроизводит тот же порядок событий, который приводил к падению, поэтому вероятность успеха высокая, но это вывод, а не результат прогона. По исходникам я не установил, какой рантайм (onboarding или editor) обрабатывает второе создание этажа в тесте. Изменены оба рантайма симметрично. Красный `test/fixed-floor-contract.test.mjs`, по словам автора, был красным и до правки. Я его не проверял, и в эту задачу он не входит.",
-          "outsideFindings": []
-        },
-        "usage": {
-          "input_tokens": 40,
-          "cache_creation_input_tokens": 57007,
-          "cache_read_input_tokens": 555791,
-          "output_tokens": 10575,
-          "output_tokens_details": {
-            "thinking_tokens": 4397
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 57007,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИсправление закрывает причину бага. Раньше созданный или импортированный этаж только выбирался через `_commitSpace`, а камера на нём оставалась от прошлого этажа. Обычный вид ставило лишь событие сервера о сохранённом плане, и только если оно приходило после перехода. Теперь при переходе на созданный или импортированный этаж сразу вызывается тот же `_restoreZoom`, что и при переключении вкладок, удалении этажа и поиске устройства. Результат больше не зависит от порядка событий. Правку того же этажа исправление не затрагивает. Блокеров не нашёл. Осталось одно непроверенное условие приёмки: прогон `first-run` в настоящем HA на медленной машине. Результата этого прогона в материалах нет.\n\n## Понимание решения\n\nБыло: `_commitSpace` (`src/houseplan-card.ts:2374-2407`) меняет `_space` и сбрасывает `_floorRestoreZoom`, но не трогает `_zoom` и `_view`. Пустой новый этаж поэтому дальше пересчитывался через `_refitView` в обработчике `changed` подготовки этажа (строка 3453) со старым масштабом и положением. Событие сервера вызывает `_restoreZoom` только при `adopted.spaceChanged` (`config-reload-authority.ts:273`, `config-adoption.ts:602`), то есть когда этаж сменился в ходе самой обработки события. Поэтому исход зависел от гонки.\n\nСтало: функция `openArrivedSpace` (`src/space-arrival.ts`) запоминает, отличается ли новый этаж от текущего, вызывает `_commitSpace` и при успешном переходе на другой этаж вызывает `_restoreZoom()`. Её используют создание этажа и финальный переход мастера импорта в `_saveSpaceDialog` обоих рантаймов, а также `_skipImport` в обоих рантаймах и `_applyBackupImport` в ветке без фиксированного этажа.\n\nКакие пути разобрал:\n- `_restoreZoom` (строки 10232-10280), включая отложенную ветку для этажа без готовой подготовки: `_floorRestoreZoom` → `changed` → повторный `_restoreZoom` на строке 3452. Этот механизм уже используется в `_slideTo`.\n- `adoptAuthoritativeGated`, `reloadConfigOnly`, удаление этажа (`space-delete.ts:58-67`, там та же пара `_commitSpace` + `_restoreZoom`).\n- Копия этажа (`space-copy-runtime.ts:217`) и остальные вызовы `_commitSpace`.\n\n## Разбор решения\n\n### Причина и выбранное исправление\n\nИсправление сделано там, где возникает проблема: в точке перехода на этаж, а не через ожидание события сервера. Переход повторяет уже принятый в коде способ «сменить этаж и восстановить камеру». Вид становится определённым при любом порядке событий. Если позже придёт событие сервера, повторный `_restoreZoom` даст тот же вид по центру и ничего не испортит.\n\nОснование: `space-arrival.ts:9-12`; та же пара `_commitSpace` + `_restoreZoom` в `editors/properties/editor.ts:1032`, `editors/space-delete.ts:63-66`, `houseplan-card.ts:2426/2442`; условие `spaceChanged` в `config-reload-authority.ts:273`.\n\n### Новый этаж, геометрия которого ещё не подготовлена\n\n`_commitSpace` сбрасывает `_floorRestoreZoom` и `_zoomRestoreSequence`. Затем `_restoreZoom` при неготовой подготовке ставит `_zoom = _zoomBySpace[id] || 1`, `_view = null` и запоминает отложенное восстановление. Когда подготовка готова, `changed` вызывает `_restoreZoom` снова, а не `_refitView` со старым масштабом. Порядок вызовов в `openArrivedSpace` верный: сброс идёт до восстановления, и восстановление не теряется. У нового id нет сохранённого масштаба, поэтому получается масштаб 1 по центру.\n\nОснование: `houseplan-card.ts:2380-2382`, `10233-10237`, `3451-3453`.\n\n### Тот же этаж и фиксированный этаж\n\nФлаг `arrived` вычисляется до `_commitSpace`. Если id совпадает с текущим этажом, вид не сбрасывается. При правке этажа (`mode === 'edit'`) функция вообще не вызывается. Если фиксированный этаж запрещает переход, `_commitSpace` возвращает false и камера не трогается. Импорт резервной копии на фиксированном этаже по-прежнему идёт через `_adoptInitialSpace`. Это соответствует требованию «правка того же этажа вид не сбрасывает».\n\nОснование: `space-arrival.ts:10-11`, `houseplan-card.ts:2368-2375`, `houseplan-editor-runtime.ts:10303-10304`.\n\n### Импорт резервной копии\n\nЗдесь изменение шире исходного сценария, но обосновано. Если после импорта карточка переходит на импортированное пространство или на `spaces[0]` (прежний этаж исчез), вид теперь ставится для этажа назначения. Если остаётся прежний этаж, вид сохраняется, как и раньше. Чтение конфигурации с `profile: 'post-write'` не меняет `_space`, поэтому `previousSpace` и сравнение в `openArrivedSpace` согласованы.\n\nОснование: `houseplan-editor-runtime.ts:10257, 10275, 10298-10304`; `config-adoption.ts:595-600` (`_adoptInitialSpace` только для профиля reload и screen-event).\n\n### Копия этажа не изменена\n\nРешение оставить у копии вид исходного этажа понятно: геометрия та же, копия создаётся из диалога редактирования исходного этажа. Это сознательная граница задачи, дефектом не является.\n\nОснование: `space-copy-runtime.ts:164-168, 217`.\n\n### Проверка\n\n`smoke_new_space_view.mjs` моделирует именно опасный порядок событий: события сервера нет, поэтому сбросить камеру может только сам переход. Сначала проверяется, что прошлый этаж действительно приближен и смещён, затем — что новый этаж открыт по центру и без старого масштаба. Это делается в режимах plan и view. Тест добавлен в `source-dependencies.mjs` вместе с обоими рантаймами и `space-arrival.ts`. Пути мастера импорта и импорта резервной копии этим тестом не проверяются по виду. Соседний `first_space_floor_import` прошёл, но, судя по описанию, камеру не проверяет.\n\nОснование: `demo/smoke_new_space_view.mjs:22-41`; квитанция S6 run 51707336909 (passed); по словам автора, до исправления 4 проверки были красными.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- В `smoke_new_space_view.mjs` или `smoke_first_space_floor_import.mjs` стоит добавить шаг мастера импорта из двух этажей и проверить вид после перехода на второй этаж. Эти пути изменены той же правкой, но их камеру сейчас ничто не проверяет. Цена — один дополнительный сценарий в уже существующем тесте.\n\n## Границы анализа\n\nКод изучен только по исходникам на зафиксированном SHA. Я ничего не запускал. Использована квитанция S6: run 51707336909, статус passed. Какие именно проверки в неё вошли, известно только со слов автора (`new_space_view`, `new_space_name`, `space_create_display_defaults`, `first_space_floor_import`, `space_copy`). Второе условие приёмки — прохождение `first-run/house-journey` в настоящем HA 2026.12.3 на машине с двумя ядрами — в материалах не подтверждено. Тест детерминированно воспроизводит тот же порядок событий, который приводил к падению, поэтому вероятность успеха высокая, но это вывод, а не результат прогона. По исходникам я не установил, какой рантайм (onboarding или editor) обрабатывает второе создание этажа в тесте. Изменены оба рантайма симметрично. Красный `test/fixed-floor-contract.test.mjs`, по словам автора, был красным и до правки. Я его не проверял, и в эту задачу он не входит.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 26e55e610a132f2484ef11754173eac7dcf50385 → ebb61d27f1dc4f044a7cad061e5c854e1f512576\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #2000, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n- `_commitSpace` меняет этаж, но не камеру. Все другие переходы (вкладки, хеш, история, поиск устройства, удаление этажа) сами вызывают `_restoreZoom`, а создание и импорт этажа — нет. Обычный вид ставило только событие о сохранённом плане, если приходило после перехода.\n- Общая функция `src/space-arrival.ts` используется в создании, пошаговом импорте этажей и импорте пространства, в обоих рантаймах. Если этаж тот же, вид не меняется.\n- Копию этажа (`space-copy-runtime.ts`) не трогал: у неё та же геометрия, и сохранённый вид там полезен.\n- Проверка `smoke_new_space_view.mjs` не присылает событие сервера. До исправления 4 утверждения красные, после — зелёные. Рядом прошли `new_space_name`, `space_create_display_defaults`, `first_space_floor_import`, `space_copy`.\n- `test/fixed-floor-contract.test.mjs` красный и до правки: он ищет текст в исходнике и в наборы не входит. Здесь не трогал.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n```\n\n</details>\n",
-        "createdAt": "2026-12-25T02:26:13.686Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 2000,
-            "url": "https://github.com/Matysh/houseplan-card/issues/2000",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "- `_commitSpace` меняет этаж, но не камеру. Все другие переходы (вкладки, хеш, история, поиск устройства, удаление этажа) сами вызывают `_restoreZoom`, а создание и импорт этажа — нет. Обычный вид ставило только событие о сохранённом плане, если приходило после перехода.\n- Общая функция `src/space-arrival.ts` используется в создании, пошаговом импорте этажей и импорте пространства, в обоих рантаймах. Если этаж тот же, вид не меняется.\n- Копию этажа (`space-copy-runtime.ts`) не трогал: у неё та же геометрия, и сохранённый вид там полезен.\n- Проверка `smoke_new_space_view.mjs` не присылает событие сервера. До исправления 4 утверждения красные, после — зелёные. Рядом прошли `new_space_name`, `space_create_display_defaults`, `first_space_floor_import`, `space_copy`.\n- `test/fixed-floor-contract.test.mjs` красный и до правки: он ищет текст в исходнике и в наборы не входит. Здесь не трогал.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_"
-        },
-        "artifactId": 17818761260,
-        "runId": 51708590000,
-        "runAttempt": 1,
-        "completedAt": "2026-12-25T02:21:14Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51708590000",
-        "runStatus": "in_progress",
-        "publicationPending": true,
-        "expectedBase": "26e55e610a132f2484ef11754173eac7dcf50385"
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -3561,92 +3437,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 2000,
-    "worker": "github-coordinator",
-    "token": "1279:github:51707273037:1:tick:0:admit",
-    "fence": 1279,
-    "materialSha": "ebb61d27f1dc4f044a7cad061e5c854e1f512576",
-    "expectedBase": "26e55e610a132f2484ef11754173eac7dcf50385",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798164667295,
-    "expiresAt": 1798169191498,
-    "patchId": "aa6d7b27c15aa00a0fae892812a2b9db1aeb3977",
-    "reviewRequest": "review:2000:1:aa6d7b27c15aa00a0fae892812a2b9db1aeb3977:26e55e610a132f2484ef11754173eac7dcf50385"
-  },
+  "active": null,
   "events": {
-    "finish:9b5bcbc1-37a2-4a15-812f-b1ab1ec807ce:finish:2:synchronized": {
-      "digest": "9da88464d0d38ee14d3f61218026bdac3e5a4a24990458a0844c66f5fa112ff6",
-      "issue": 2000
-    },
-    "github:51707273037:1:completions:message:c1c5701e61a4883781f9efaf95ad06334b42cdfa672c32d457fb465851156635": {
-      "digest": "252a9d99935603adce2eb186babc518f6e0f21316e7e93ee5ef2d85c9f892b66",
-      "issue": 2000
-    },
-    "github:51707273037:1:completions:message:da2cd95505f366e449272403a49f1a75ee31d0edd45963a558d54a2206aa0ce5": {
-      "digest": "ff5830fbb4e58785daaa3faf41c19bc64a9249103f913094da197a588b132d17",
-      "issue": 2000
-    },
-    "finish:b9809c27-7680-43d1-9e38-46d175d41790": {
-      "digest": "3ff49ddf901fd9d76028dce435f47f7c02cb721fa1de01cec1c5e3690775abd9",
-      "issue": 2000
-    },
-    "finish:db49a22c-8855-4302-86c5-3e0e488089ea": {
-      "digest": "bb9553b5a9606fc21ddcb3ab106c1fce77eab4335624867e2ec0b499cbcd5492",
-      "issue": 2000
-    },
-    "finish:90f79c85-8d1a-4781-be97-a455d748dfa6": {
-      "digest": "04b2b3720aad8c732da7765374892d24da1b86ba057c518ea8a319919c94d516",
-      "issue": 2000
-    },
-    "finish:0452e452-d7d4-4418-aa73-e16934c83e8f": {
-      "digest": "8f459c64fde61a36ee48ef49ec87087bf7cb32c645cfdce3a1e31a243704b685",
-      "issue": 2000
-    },
-    "finish:eb314553-0367-4367-b147-d10948a039d9": {
-      "digest": "6660d9f9aa60983db49b0efde8cd73684207fac734cd38776edaac9aa34c952f",
-      "issue": 2000
-    },
-    "finish:763ad065-4eca-406b-afb9-a1abbd4568c1": {
-      "digest": "bd11c7c0d0908ab3a7b93652d480cb677e902d23cb366ea1ecb34df28c4e6e92",
-      "issue": 2000
-    },
-    "finish:67ef7e7c-f0e8-4a55-a293-0a1a16d41787": {
-      "digest": "be2c50a9060a90f03dd188310a891e88e6e5036d6e1be3cccaef53ab37a5a421",
-      "issue": 2000
-    },
-    "finish:67e1a730-fc12-4984-9af5-4b4ff8fd8fab": {
-      "digest": "1cea8a14d7f87fe5f378200183d43972742c58cda88310775ac00d5d6ba0aa73",
-      "issue": 2000
-    },
-    "finish:80e424b5-6503-4fb1-a879-1f561ecb0810": {
-      "digest": "ca3280ca9e9be90512aacfc123beb60bbfcbe58102f28b249aef4c43b138bcd1",
-      "issue": 2000
-    },
-    "finish:9b5bcbc1-37a2-4a15-812f-b1ab1ec807ce:finish:3:s6-label": {
-      "digest": "4a9877ffb2c82a11ac86c88f17bb38ef29a0b59faf66f171a8ec5b9c11ee29ec",
-      "issue": 2000
-    },
-    "finish:9b5bcbc1-37a2-4a15-812f-b1ab1ec807ce:finish:4:review-requested": {
-      "digest": "997a2471ddc465d1d7e538efc161c1473e5456e3b0b2509794eb54fbe3c432e4",
-      "issue": 2000
-    },
-    "github:51708531654:1:tick:0:review-retry": {
-      "digest": "42b8b4c0366700e892dd169838edb09301e23452ddaf49907607b1fc1cb52877",
-      "issue": 2000
-    },
-    "github:51708531654:1:completions:message:2b56a21ad730cc531d357ad4a7c3c8503ba90f491f4acef7d1e9031fdde2a584": {
-      "digest": "070e962f63feef6787e4979fb6523117da372ffd1c2cb7f37ce1d6537e84b0f1",
-      "issue": 2000
-    },
-    "finish:9b5bcbc1-37a2-4a15-812f-b1ab1ec807ce:finish:8:review-presentation": {
-      "digest": "cb15ed7d91cfec351365e072a4673e5c3c1a724918f41bff91a2671fb9655165",
-      "issue": 2000
-    },
-    "finish:9b5bcbc1-37a2-4a15-812f-b1ab1ec807ce:finish:8:review-complete": {
-      "digest": "a75aabd757e426ba07fd61c535d765cc3ca1edf0b57f2c67e65e891265f93dee",
-      "issue": 2000
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3673,66 +3465,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:9b5bcbc1-37a2-4a15-812f-b1ab1ec807ce": {
-      "digest": "8e43b41973944dcb59cc5b7dc85a235e55c115f06188281bac9c0a6021e61a7e",
-      "issue": 2000,
-      "message": {
-        "kind": "queued",
-        "issue": 2000,
-        "at": 1798164661213,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "ebb61d27f1dc4f044a7cad061e5c854e1f512576",
-        "delivered": true
-      }
-    },
-    "github:51707273037:1:tick:0:admit": {
-      "digest": "7905bfccb4c62a227d249b1cd109858fcfbe31b7706eb0b9d1b1845d1de16f8b",
-      "issue": 2000,
-      "message": {
-        "kind": "admitted",
-        "issue": 2000,
-        "at": 1798164667295,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "ebb61d27f1dc4f044a7cad061e5c854e1f512576",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:9b5bcbc1-37a2-4a15-812f-b1ab1ec807ce:finish:3:s6-complete": {
-      "digest": "c83c6185ced6b19cd13db1ac84df5bb7724bb1c5f70b31597fffa7530b8c5860",
-      "issue": 2000,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 2000,
-        "at": 1798165232338,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "ebb61d27f1dc4f044a7cad061e5c854e1f512576",
-        "phase": "review",
-        "evidence": {
-          "id": "20261225T021247732-0364688c",
-          "requestId": "s6:2000:a5af352deea345e245d54023238dc4d5",
-          "runId": 51707336909,
-          "materialSha": "ebb61d27f1dc4f044a7cad061e5c854e1f512576",
-          "status": "passed",
-          "finishedAt": "2026-12-25T02:19:42.973Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51707336909",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "- `_commitSpace` меняет этаж, но не камеру. Все другие переходы (вкладки, хеш, история, поиск устройства, удаление этажа) сами вызывают `_restoreZoom`, а создание и импорт этажа — нет. Обычный вид ставило только событие о сохранённом плане, если приходило после перехода.\n- Общая функция `src/space-arrival.ts` используется в создании, пошаговом импорте этажей и импорте пространства, в обоих рантаймах. Если этаж тот же, вид не меняется.\n- Копию этажа (`space-copy-runtime.ts`) не трогал: у неё та же геометрия, и сохранённый вид там полезен.\n- Проверка `smoke_new_space_view.mjs` не присылает событие сервера. До исправления 4 утверждения красные, после — зелёные. Рядом прошли `new_space_name`, `space_create_display_defaults`, `first_space_floor_import`, `space_copy`.\n- `test/fixed-floor-contract.test.mjs` красный и до правки: он ищет текст в исходнике и в наборы не входит. Здесь не трогал.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
