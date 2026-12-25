@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53903,
+  "revision": 53904,
   "nextTicket": 1291,
   "nextFence": 1291,
   "tasks": {
@@ -317,40 +317,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "b7ee2577c1c716a522b3fda1c29b6a948084b93f"
-      }
-    },
-    "1943": {
-      "issue": 1943,
-      "branch": "codex/1943-approved-properties-oracle",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "e112e0fc91f0f4b8ad09585d2c90bb318c6e365e",
-      "mergedSha": "052a7e90816c2a018d51a1053b12513f8972dbd7",
-      "mergedAt": 1798030755869,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1943:1:d584cc56c13a5f643c6781cb22d2cb69b65bdab4:e112e0fc91f0f4b8ad09585d2c90bb318c6e365e",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "052a7e90816c2a018d51a1053b12513f8972dbd7"
       }
     },
     "1944": {
@@ -2541,7 +2507,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "2791e56b5ac8e2f65f4c40cad81e44346b01054f"
       }
     }
   },
@@ -3520,6 +3487,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:51846527186:1:2009": {
+      "digest": "8d431340f51277186e78c12ac0d67c00c81292405759a8d4f13c8c900b8ad769",
+      "issue": 2009,
+      "message": {
+        "kind": "dev-build",
+        "issue": 2009,
+        "at": 1798232322615,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "2791e56b5ac8e2f65f4c40cad81e44346b01054f"
       }
     }
   },
