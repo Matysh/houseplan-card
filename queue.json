@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53798,
+  "revision": 53799,
   "nextTicket": 1286,
   "nextFence": 1286,
   "tasks": {
@@ -3538,6 +3538,10 @@
       "digest": "0f1a77da98ad62f1553eec9ff166fc25872725ecb71807da1e8c7045af5a87b2",
       "issue": 2004
     },
+    "github:51775730883:1:completions:message:b7057cb50bd28b7d1ad9c23f77bd04a928580344599af7dec2753c7c36e26856": {
+      "digest": "713a7f7f9fcaef851e7f8e78fab0e77f031301d6499955d03a866020b2c7121f",
+      "issue": 2004
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3623,7 +3627,8 @@
         "reviewChanges": "### Цель и результат\n\nИсправить причины красных проверок без ослабления защиты данных и без изменений продукта в этой задаче. План и логи привязаны к исходному `dev`; успешные группы не нужно перегонять повторно только из-за исправлений тестов.\n\n### Материал и проверки\n\n- Оба smoke прошли на неизменном frontend в отдельном checkout, включая оба профиля `plan_host`.\n- Оба preflight после исправления совпали с существующими эталонами. Два утверждённых кадра очистки приняты штатным `golden-accept`, и каждый после этого совпал с эталоном с нулевой разницей. Другие PNG не изменились.\n- [E2E PR #252](https://github.com/Matysh/houseplan-e2e/pull/252) слит: `79a9adf442a545f6f0da12b8e3c46dea0badd33e`. Адресно выполнены оба реальных HA E2E (1/1 каждый, 0 пропусков), 111 unit-проверок E2E и lint контракта зелёные.\n- Возможный дефект 3D-касания вынесен в [#2005](https://github.com/Matysh/houseplan-card/issues/2005).",
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
-        "transitionConfirmed": true
+        "transitionConfirmed": true,
+        "delivered": true
       }
     }
   },
