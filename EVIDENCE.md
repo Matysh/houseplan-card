@@ -1,12 +1,12 @@
-# 2.2.1-beta.1
+# 2.2.1-beta.2
 
 ## Скриншоты E2E
 
 Отличия не блокируют выпуск. Они остаются в отчётах, пока кадр не примут или не исправят.
 
-Совпало: 115; изменилось: 12; новых: 1; пропало: 0; только для просмотра: 24; исключено: 1.
+Совпало: 97; изменилось: 30; новых: 1; пропало: 0; только для просмотра: 24; исключено: 1.
 
-Открытых отличий: **82**. Не разобрано: **80**; ждут решения владельца: 0; ошибки: 2; шум съёмки: 0.
+Открытых отличий: **100**. Не разобрано: **98**; ждут решения владельца: 0; ошибки: 2; шум съёмки: 0.
 
 | Кадр | Отличие | С версии | Разбор |
 | --- | --- | --- | --- |
@@ -90,5 +90,23 @@
 | admin/transfer-import/import-old-json-preview.png | изменился, 0.00 %; в этом выпуске не проверялся | 2.2.0 | не разобрано |
 | admin/zz-restart/after-restart.png | изменился, 0.00 % | 2.2.0-beta.6 | не разобрано |
 | first-run-admin/first-space/first-space-created.png | изменился, 0.01 % | 2.2.0-beta.6 | не разобрано |
+| first-run-admin/house-journey/01-space.png | изменился, 8.63 % | 2.2.1-beta.2 | не разобрано |
+| first-run-admin/house-journey/02-first-room.png | изменился, 10.64 % | 2.2.1-beta.2 | не разобрано |
+| first-run-admin/house-journey/03-second-room.png | изменился, 11.87 % | 2.2.1-beta.2 | не разобрано |
+| first-run-admin/house-journey/04-resize.png | изменился, 11.93 % | 2.2.1-beta.2 | не разобрано |
+| first-run-admin/house-journey/05-thickness.png | изменился, 13.69 % | 2.2.1-beta.2 | не разобрано |
+| first-run-admin/house-journey/06-door.png | изменился, 12.20 % | 2.2.1-beta.2 | не разобрано |
+| first-run-admin/house-journey/07-window.png | изменился, 12.23 % | 2.2.1-beta.2 | не разобрано |
+| first-run-admin/house-journey/08-door-moved.png | изменился, 13.42 % | 2.2.1-beta.2 | не разобрано |
+| first-run-admin/house-journey/09-stairs.png | изменился, 13.39 % | 2.2.1-beta.2 | не разобрано |
+| first-run-admin/house-journey/10-furniture.png | изменился, 13.61 % | 2.2.1-beta.2 | не разобрано |
+| first-run-admin/house-journey/11-furniture-moved.png | изменился, 13.56 % | 2.2.1-beta.2 | не разобрано |
+| first-run-admin/house-journey/12-furniture-rotated.png | изменился, 13.59 % | 2.2.1-beta.2 | не разобрано |
+| first-run-admin/house-journey/13-device.png | изменился, 12.53 % | 2.2.1-beta.2 | не разобрано |
+| first-run-admin/house-journey/14-device-moved.png | изменился, 12.66 % | 2.2.1-beta.2 | не разобрано |
+| first-run-admin/house-journey/15-device-undo-redo.png | изменился, 12.66 % | 2.2.1-beta.2 | не разобрано |
+| first-run-admin/house-journey/16-plan-undo.png | изменился, 13.46 % | 2.2.1-beta.2 | не разобрано |
+| first-run-admin/house-journey/17-plan-redo.png | изменился, 14.08 % | 2.2.1-beta.2 | не разобрано |
+| first-run-admin/house-journey/18-optimize.png | изменился, 6.90 % | 2.2.1-beta.2 | не разобрано |
 | mobile/panel-kiosk/native-mobile-kiosk.png | изменился, 5.92 %; в этом выпуске не проверялся | 2.2.0 | не разобрано |
 | viewer/panel-profiles/readonly-new-profile-new-identity.png | изменился, 8.29 %; в этом выпуске не проверялся | 2.2.0 | не разобрано |
