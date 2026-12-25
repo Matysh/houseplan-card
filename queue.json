@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53821,
+  "revision": 53822,
   "nextTicket": 1288,
   "nextFence": 1288,
   "tasks": {
@@ -2526,6 +2526,13 @@
         "finishedAt": "2026-12-25T11:42:36.498Z",
         "execution": "wsl",
         "failures": []
+      },
+      "reviewRound": null,
+      "reviewRequest": "review:2005:2:cf87750563e19dcba922a8308d8d4d5fc8fedecb:26b47973e6d42e3bca9f04044e3232c7cfbd71da",
+      "reviewMaterial": {
+        "materialSha": "cef3b7c5e1e2a50d29600157685c2c373f9ee5a3",
+        "expectedBase": "26b47973e6d42e3bca9f04044e3232c7cfbd71da",
+        "patchId": "cf87750563e19dcba922a8308d8d4d5fc8fedecb"
       }
     }
   },
@@ -3472,6 +3479,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "code:2005:review:2005:2:cf87750563e19dcba922a8308d8d4d5fc8fedecb:26b47973e6d42e3bca9f04044e3232c7cfbd71da": {
+      "issue": 2005,
+      "kind": "code",
+      "requestId": "review:2005:2:cf87750563e19dcba922a8308d8d4d5fc8fedecb:26b47973e6d42e3bca9f04044e3232c7cfbd71da",
+      "materialSha": "cef3b7c5e1e2a50d29600157685c2c373f9ee5a3",
+      "expectedBase": "26b47973e6d42e3bca9f04044e3232c7cfbd71da",
+      "patchId": "cf87750563e19dcba922a8308d8d4d5fc8fedecb",
+      "status": "pending",
+      "presentation": {
+        "round": null,
+        "occurredAt": "2026-12-25T11:43:07.391Z"
+      }
     }
   },
   "waiting": [],
@@ -3485,7 +3505,8 @@
     "phase": "review",
     "admittedAt": 1798198963028,
     "expiresAt": 1798202577981,
-    "patchId": "cf87750563e19dcba922a8308d8d4d5fc8fedecb"
+    "patchId": "cf87750563e19dcba922a8308d8d4d5fc8fedecb",
+    "reviewRequest": "review:2005:2:cf87750563e19dcba922a8308d8d4d5fc8fedecb:26b47973e6d42e3bca9f04044e3232c7cfbd71da"
   },
   "events": {
     "finish:403f7072-fa8b-4fe6-a9e1-e15d07817840:finish:2:synchronized": {
@@ -3522,6 +3543,10 @@
     },
     "finish:36c4b529-b1c6-4001-8bad-8538028574c1:finish:3:s6-label": {
       "digest": "11269e5a55cdd6a0fd44458ead7258561dff1e542d47805cc38e591ab10a2904",
+      "issue": 2005
+    },
+    "finish:36c4b529-b1c6-4001-8bad-8538028574c1:finish:4:review-requested": {
+      "digest": "a52b0d70d2ff65b44394f38b15b8ba3e4d34d7f7c0f53b423d2111fc0b528b8d",
       "issue": 2005
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
