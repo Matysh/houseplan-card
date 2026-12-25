@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53892,
+  "revision": 53893,
   "nextTicket": 1291,
   "nextFence": 1291,
   "tasks": {
@@ -2547,6 +2547,13 @@
         "finishedAt": "2026-12-25T20:43:41.196Z",
         "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51844672427",
         "execution": "github"
+      },
+      "reviewRound": 1,
+      "reviewRequest": "review:2009:1:243e1c1bd438ac8e90b8e37e9a0f1269d965a485:1f2f2ea1c75b4aaa8ee4964bdaba327fb32a3cf1",
+      "reviewMaterial": {
+        "materialSha": "2791e56b5ac8e2f65f4c40cad81e44346b01054f",
+        "expectedBase": "1f2f2ea1c75b4aaa8ee4964bdaba327fb32a3cf1",
+        "patchId": "243e1c1bd438ac8e90b8e37e9a0f1269d965a485"
       }
     }
   },
@@ -3493,6 +3500,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "code:2009:review:2009:1:243e1c1bd438ac8e90b8e37e9a0f1269d965a485:1f2f2ea1c75b4aaa8ee4964bdaba327fb32a3cf1": {
+      "issue": 2009,
+      "kind": "code",
+      "requestId": "review:2009:1:243e1c1bd438ac8e90b8e37e9a0f1269d965a485:1f2f2ea1c75b4aaa8ee4964bdaba327fb32a3cf1",
+      "materialSha": "2791e56b5ac8e2f65f4c40cad81e44346b01054f",
+      "expectedBase": "1f2f2ea1c75b4aaa8ee4964bdaba327fb32a3cf1",
+      "patchId": "243e1c1bd438ac8e90b8e37e9a0f1269d965a485",
+      "status": "pending",
+      "presentation": {
+        "round": 1,
+        "occurredAt": "2026-12-25T20:44:50.475Z"
+      }
     }
   },
   "waiting": [],
@@ -3506,7 +3526,8 @@
     "phase": "review",
     "admittedAt": 1798231036312,
     "expiresAt": 1798235082146,
-    "patchId": "243e1c1bd438ac8e90b8e37e9a0f1269d965a485"
+    "patchId": "243e1c1bd438ac8e90b8e37e9a0f1269d965a485",
+    "reviewRequest": "review:2009:1:243e1c1bd438ac8e90b8e37e9a0f1269d965a485:1f2f2ea1c75b4aaa8ee4964bdaba327fb32a3cf1"
   },
   "events": {
     "finish:d8cae663-3429-443e-9aba-badc96bdbf7e:finish:2:synchronized": {
@@ -3543,6 +3564,10 @@
     },
     "finish:d8cae663-3429-443e-9aba-badc96bdbf7e:finish:3:s6-label": {
       "digest": "c440145bec10debd5eeed3a1e22ef62610030344812bf156db8e9cf64f5ef20d",
+      "issue": 2009
+    },
+    "finish:d8cae663-3429-443e-9aba-badc96bdbf7e:finish:4:review-requested": {
+      "digest": "bf62e8585586f3723c174c51baa44e5d7567a15c345f55a3cca702c2822c6c36",
       "issue": 2009
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
