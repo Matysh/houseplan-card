@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53700,
+  "revision": 53701,
   "nextTicket": 1280,
   "nextFence": 1280,
   "tasks": {
@@ -351,40 +351,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "b7ee2577c1c716a522b3fda1c29b6a948084b93f"
-      }
-    },
-    "1935": {
-      "issue": 1935,
-      "branch": "codex/1935-save-heights-and-invalidation",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "64b651f6b12b8693cecc78772652ef33ca850879",
-      "mergedSha": "1c3e129458067e8e3e9e7f34d1019b4661eacd0b",
-      "mergedAt": 1798025124741,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1935:1:e25963cd6300529076b49a03e92a4e151191e845:64b651f6b12b8693cecc78772652ef33ca850879",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "1c3e129458067e8e3e9e7f34d1019b4661eacd0b"
       }
     },
     "1936": {
@@ -2490,7 +2456,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "ebb61d27f1dc4f044a7cad061e5c854e1f512576"
       }
     }
   },
@@ -3469,6 +3436,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:51709262691:1:2000": {
+      "digest": "544ede37b8fa9096e257892ee4e82e3798538ce78124ed1b36b202f8b2bb03a3",
+      "issue": 2000,
+      "message": {
+        "kind": "dev-build",
+        "issue": 2000,
+        "at": 1798165822210,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "ebb61d27f1dc4f044a7cad061e5c854e1f512576"
       }
     }
   },
