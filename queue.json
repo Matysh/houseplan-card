@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53829,
+  "revision": 53830,
   "nextTicket": 1288,
   "nextFence": 1288,
   "tasks": {
@@ -3584,6 +3584,10 @@
       "digest": "d4309f9b08c7668ab635be1a7ae372796223c478e52c8c8ccd515804f7ae70ef",
       "issue": 2005
     },
+    "github:51779650441:1:completions:message:47d48868ab57123af443ec9fd45703f289c7b480d7a433e4e237befb3e5d675d": {
+      "digest": "8d8e5c445c6e5d05e5d402dbffd38096dd4586f131ca3beb2332526368deb128",
+      "issue": 2005
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3659,7 +3663,8 @@
           "entry": 1,
           "detail": "Браузер: isometric live touch: failed; Браузер: wall occluded bodies: failed",
           "eventId": "finish:403f7072-fa8b-4fe6-a9e1-e15d07817840:finish:3:return:return:2005"
-        }
+        },
+        "delivered": true
       }
     },
     "finish:36c4b529-b1c6-4001-8bad-8538028574c1": {
