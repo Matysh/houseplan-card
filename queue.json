@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53729,
-  "nextTicket": 1282,
+  "revision": 53730,
+  "nextTicket": 1283,
   "nextFence": 1282,
   "tasks": {
     "1210": {
@@ -2475,11 +2475,11 @@
       "materialSha": "9db914b69dc5344e93a591f616ad78ff8734e8b1",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1281,
-      "queued": false,
+      "ticket": 1282,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1798177162595,
-      "reviewEntry": 1,
+      "readyAt": 1798177734906,
+      "reviewEntry": 2,
       "patchId": "7719939a7ad69fbcbb5b01d5b0e0243c7d93dcb6",
       "changedFiles": [
         "demo/smoke_projection_interrupted.mjs",
@@ -2491,7 +2491,6 @@
         "src/houseplan-card.ts",
         "src/mode-transition-presentation.ts"
       ],
-      "reason": "Hosted S6 wait interrupted; its existing run remains discoverable",
       "notice": {
         "key": "1:Hosted S6 wait interrupted; its existing run remains discoverable",
         "reason": "Hosted S6 wait interrupted; its existing run remains discoverable",
@@ -3448,7 +3447,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    2001
+  ],
   "active": null,
   "events": {
     "finish:8d1f9f7b-e0ff-4db5-8fff-183598e3fa7d:finish:2:synchronized": {
@@ -3582,6 +3583,19 @@
           "entry": 1,
           "eventId": "finish:8d1f9f7b-e0ff-4db5-8fff-183598e3fa7d:finish:3:return:return:2001"
         }
+      }
+    },
+    "finish:a77ce6fd-25b3-4b86-a1c4-bde9ad005455": {
+      "digest": "dab0514e550e1662aa05994a075053c243d6256325d3bbddfa52f658588434b1",
+      "issue": 2001,
+      "message": {
+        "kind": "queued",
+        "issue": 2001,
+        "at": 1798177734906,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "9db914b69dc5344e93a591f616ad78ff8734e8b1"
       }
     }
   },
