@@ -801,6 +801,13 @@ export interface HouseplanEditorHostPort {
   _modeTransitionBusy: boolean;
   _modeProjectionSource: 'flat' | 'iso' | null;
   _modeProjectionCrossing: boolean;
+  _modeProjectionFitted: boolean;
+  readonly _desiredProjection: 'flat' | 'iso';
+  _instantProjectionFit: { projection: 'flat' | 'iso' } | null;
+  _modeFit: object | null;
+  readonly _usesScreenCamera: boolean;
+  _screenReferencePending: boolean;
+  _modeCameraFitted: (visual: ModeVisualState) => boolean;
   _modeTransitionForceAtomic: boolean;
   _modeTransitionPreparing: boolean;
   _modeTransitionRequest: number;
@@ -1521,6 +1528,9 @@ public _setMode(mode: 'view' | 'plan' | 'devices' | 'decor', animate = true): vo
     const previousMode = this.host._mode;
     const previousProjection = this.host._effectiveProjection();
     const capturedVisual = this.host._currentModeVisual(previousMode);
+    // A change interrupted in its middle has drawn the projection, not its fit.
+    const fitOwed = this.host._modeProjectionFitted;
+    const fitted = !!capturedVisual && this.host._modeCameraFitted(capturedVisual);
     // The target toolbar replaces the old editor markup during the hidden
     // measurement frame. Give that incoming content its own coordinate on the
     // shared controller so editor-to-editor switches do not pop abruptly.
@@ -1561,6 +1571,18 @@ public _setMode(mode: 'view' | 'plan' | 'devices' | 'decor', animate = true): vo
     const targetProjection = mode === 'view' && this.host._isoEnabled ? 'iso' : 'flat';
     this.host._modeProjectionCrossing = !!fromVisual && animate && !this.host._reducedMotion && previousProjection !== targetProjection;
     this.host._modeProjectionSource = this.host._modeProjectionCrossing ? previousProjection : null;
+    if (previousMode === 'view') this.host._modeFit = null;
+    // Each projection has its own fit: a whole 3D plan is a whole flat plan in
+    // the editor, and back. A camera the user chose is carried over (#2008).
+    // An editor opened without motion is converted by the next render.
+    if (fitOwed || previousProjection !== this.host._desiredProjection) {
+      if (fitted && (animate || mode === 'view')) {
+        this.host._instantProjectionFit = null;
+        this.host._modeProjectionFitted = true;
+      }
+      // Beside the summary the settled View takes its reference anew.
+      if (this.host._usesScreenCamera) this.host._screenReferencePending = fitted;
+    }
     const request = ++this.host._modeTransitionRequest;
     if (!animate) {
       // The only non-animated caller is route departure; keep the guard local

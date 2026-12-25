@@ -190,7 +190,8 @@ publishes the live scene in one frame (#1545).
 Entering or leaving an editor does not clear `_view` and wait for a later fit.
 The current view is expressed as a world-space centre plus screen
 pixels-per-unit. Both remain unchanged when entering/leaving editors, including
-opening Properties. The relative zoom is re-read against the new fit. During
+opening Properties, except for a whole plan that changes projection (below).
+The relative zoom is re-read against the new fit. During
 motion the real raster viewport keeps one fixed size and the stage clips it;
 SVG and HTML layers share that camera and container-unit basis. The controller
 paints geometry/styles without rebuilding the scene on each animation frame.
@@ -200,6 +201,16 @@ Projection changes fade out, commit one projection, then fade in on the same
 Each projection has its own fit. A plan that was whole on the screen is fitted
 again in the destination and stays at 100%; a plan the user moved or scaled
 keeps its physical scale and centre (#1956).
+Editors are flat, so this also applies between 3D View and any editor (#2008):
+a plan that was whole in 3D opens whole in the editor, and one nobody moved
+there is whole in 3D again. The fit is taken for the editor's own stage, with
+its toolbar and Properties. A camera changed in the editor is carried back as
+it is. Moving between editors never refits, and does not count as a change;
+nor does a frame that has grown while editing. Orbiting or zooming the free 3D
+camera has no flat equivalent: the editor opens from the fixed View camera, and
+the 3D pose is there again on return. With motion the fit is taken in the
+transparent middle of the fade, without it together with the mode. A change
+interrupted before that still owes the fit to the next frame.
 
 Editor gestures do not update saved View intent while the editor is open.
 Exiting saves the CURRENT floor's working zoom as its new View preference;

@@ -52,6 +52,8 @@ interface ModeTransitionPresentationHost {
   readonly renderProjection: PlanProjection;
   projectionPaintReady(): boolean;
   projectionFitViewport(width: number, height: number): ModeVisualState['viewport'] | null;
+  /** A fit nobody could take yet goes to the first frame of the destination. */
+  interruptProjectionFit(): void;
   /** The fit for a new stage size, when the plan on screen is a whole one. */
   wholePlanViewport(width: number, height: number): ModeVisualState['viewport'] | null;
   readonly rotation: PlanRotation;
@@ -142,7 +144,12 @@ export class ModeTransitionPresentation {
       // The destination is ready and still transparent. A whole plan stays a
       // whole plan: each projection has a fit of its own (#1956).
       const fit = this.host.projectionFitViewport(state.to.stageWidth, state.to.stageHeight);
-      if (fit) for (const end of ['from', 'to'] as const) state[end] = {...state[end], viewport: {...fit, viewBox: {...fit.viewBox}}};
+      if (fit) {
+        for (const end of ['from', 'to'] as const) state[end] = {...state[end], viewport: {...fit, viewBox: {...fit.viewBox}}};
+        // Markers were drawn for the scale that has just been replaced. Draw
+        // them again before anything of the destination is visible (#2008).
+        this.host.requestUpdate();
+      }
       // Give the destination its full fade-in after its first complete frame;
       // asset loading is not allowed to consume the visible half of the motion.
       state.startedAt = performance.now() - state.duration / 2;
@@ -432,6 +439,7 @@ export class ModeTransitionPresentation {
       && this.host.renderProjection === 'iso' ? { request: settledRequest, layoutReady: false } : null;
     this.projectionInput = projectionInput;
     this.host.modeSceneFinishPending = true;
+    this.host.interruptProjectionFit();
     this.host.modeProjectionSource = null; this.host.modeProjectionCrossing = false; this.projectionOpacity = 1; this.host.isoProjectionSnapshot = null;
     // The controller has released busy, but the endpoint dimensions are still
     // presented. Store summary's final box before the one terminal Lit update.
@@ -547,7 +555,11 @@ export class ModeTransitionPresentation {
         const targetStageWidth = layout?.width ?? (card?.clientWidth
           ? card.clientWidth - (this.host.editorRuntime?.properties.wide ? properties?.offsetWidth || 0 : 0)
           : this.host.stageEl?.clientWidth || from.stageWidth);
-        const targetCamera = this.host.physicalCamera(from.viewport, targetStageWidth, targetStageHeight);
+        // A fade takes the fit in its transparent middle; without one the
+        // destination is already drawn and takes it here (#2008).
+        const targetViewport = (this.host.modeProjectionCrossing ? null
+          : this.host.projectionFitViewport(targetStageWidth, targetStageHeight)) ?? from.viewport;
+        const targetCamera = this.host.physicalCamera(targetViewport, targetStageWidth, targetStageHeight);
         const targetView = targetCamera.viewBox;
         this.host.modeTransitionTargetZoom = targetCamera.zoom;
         const to: ModeVisualState = {
@@ -558,7 +570,7 @@ export class ModeTransitionPresentation {
           editorChromeHeight: targetChromeHeight,
           stageWidth: targetStageWidth,
           stageHeight: targetStageHeight,
-          viewport: { ...from.viewport, viewBox: targetView },
+          viewport: { ...targetViewport, viewBox: targetView },
           stageColor: this.targetStageColor(targetMode),
           paperColor: this.targetPaperColor(targetMode),
           sceneBrightness: 1,

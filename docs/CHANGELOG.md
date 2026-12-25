@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A plan that is whole in 3D opens whole in every editor instead of being shifted and cropped, and is whole again in 3D afterwards. A scale or position you chose is kept. [#2008](https://github.com/Matysh/houseplan-card/issues/2008)
+
 ## v2.2.1-beta.2 — 2026-12-25
 
 - Repair the full test set: settle the camera before capturing the outgoing floor, reuse the plan-host fixture, and run Optimize visuals and legacy-plan checks against the current graph contract. [#2004](https://github.com/Matysh/houseplan-card/issues/2004)

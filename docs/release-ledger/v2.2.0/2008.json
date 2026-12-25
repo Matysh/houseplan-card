@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "issue": 2008,
+  "baseStable": "v2.2.0",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "v2.2.0 carries the scale and centre of the 3D fit into the flat editor, which shifts a whole plan and crops its edge.",
+  "evidence": [
+    {
+      "frames": [
+        "admin/isometric-product/*card-editor-is-flat.png",
+        "admin/isometric-product/*panel-editor-is-flat.png",
+        "admin/isometric-product/*desk-detached.png",
+        "admin/isometric-product/*desk-detachment-undone.png",
+        "admin/isometric-product/*desk-corner-detached.png",
+        "admin/isometric-product/*desk-corner-detachment-undone.png"
+      ],
+      "change": "после входа в редактор из 3D план виден целиком, а не сдвинут вверх со срезанным краем"
+    }
+  ]
+}

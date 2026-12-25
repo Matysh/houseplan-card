@@ -1772,6 +1772,8 @@ export class HouseplanCard extends LitElement {
   private _modeProjectionSource: 'flat' | 'iso' | null = null;
   private _modeProjectionCrossing = false;
   private _modeProjectionFitted = false;
+  /** The last fit a mode or projection change put on the screen. */
+  private _modeFit: { space: string; projection: PlanProjection; viewport: ModeVisualState['viewport'] } | null = null;
   /** Retain the actual live Lit children until the projection commit. This
    * never duplicates DOM or builds an outgoing scene in the incoming mode. */
   private _modeProjectionScene: TemplateResult | null = null;
@@ -2010,11 +2012,18 @@ export class HouseplanCard extends LitElement {
       projectionPaintReady: () => !card._isoFirstFrame.pending(card._desiredProjection, !!card._isoSceneRuntime)
         && (card._renderProjection !== 'iso' || card._floorModelsReady() && card._spatial.hasCurrentPaint()),
       projectionFitViewport: (width, height) => {
-        const fitted = card._modeProjectionFitted;
+        if (!card._modeProjectionFitted) return null;
+        // Without a fade nothing has waited for the 3D scene. Its fit is then
+        // owed to the first frame that has one.
+        if (!card._modeProjectionCrossing && card._desiredProjection === 'iso'
+          && (card._effectiveProjection() !== 'iso' || !card._renderIsoScene)) return null;
         card._modeProjectionFitted = false;
-        return fitted ? card._fittedViewport(width, height) : null;
+        const viewport = card._fittedViewport(width, height);
+        card._modeFit = viewport && { space: card._space, projection: card._effectiveProjection(), viewport };
+        return viewport;
       },
-      wholePlanViewport: (width, height) => card._mode === 'view' && card._cameraFitted() ? card._fittedViewport(width, height) : null,
+      interruptProjectionFit: () => card._interruptProjectionFit(),
+      wholePlanViewport: (width, height) => (card._mode === 'view' || card._modeFit) && card._cameraFitted() ? card._fittedViewport(width, height) : null,
       get rotation() { return card._rotation; },
       get spaceSelectLoad() { return card._spaceSelectLoad; },
       get modeSceneRevision() { return card._modeSceneRevision; },
@@ -2065,16 +2074,38 @@ export class HouseplanCard extends LitElement {
       && (['x', 'y', 'w', 'h'] as const).every(key => Math.abs(this._view![key] - fit[key]) <= pixel);
   }
 
+  /** A mode change asks before it touches the camera: is this a whole plan that
+   * nobody has moved? Another toolbar, the open Properties or a grown frame
+   * change the fit, but not the camera an earlier change has fitted (#2008). */
+  private _modeCameraFitted(visual: ModeVisualState): boolean {
+    if (this._modeProjectionFitted || this._cameraFitted()) return true;
+    const fit = this._modeFit, now = visual.viewport;
+    return !!fit && fit.space === this._space && fit.projection === this._effectiveProjection()
+      && Math.abs(now.pixelsPerUnit / fit.viewport.pixelsPerUnit - 1) < 0.001
+      && (['centerX', 'centerY'] as const).every(key =>
+        Math.abs(now[key] - fit.viewport[key]) * now.pixelsPerUnit <= 1);
+  }
+
   /** The fit of the projection drawn now, as a physical camera (#1956). */
   private _fittedViewport(width: number, height: number): ModeVisualState['viewport'] | null {
     if (!(width > 0) || !(height > 0)) return null;
     const vb = this._baseVb(), size: [number, number] = [width, height];
     const camera = this._usesScreenCamera
       ? screenCameraTarget(vb, this._displayBase(vb), this._sceneRotation, size, screenFreeArea(...size,
-        this._centerSummary ? this._summary?.screenGeometry(false)?.panel ?? null : null), 1, this._sceneDepthScale)?.camera
+        this._centerSummary ? this._fitPanel(size) : null), 1, this._sceneDepthScale)?.camera
       : { zoom: 1, viewBox: fitView(vb, width / height) };
     return camera ? { ...physicalViewCamera(camera.viewBox, camera.zoom, {...this._projectionViewFrame(), size}),
       viewBox: { ...camera.viewBox } } : null;
+  }
+
+  /** Coming back from an editor, the summary is still sliding in and has no box
+   * to trust. Fit beside the one it had, at the same distance from its edge;
+   * the settled View measures it again. */
+  private _fitPanel([width, height]: readonly [number, number]): Parameters<typeof screenFreeArea>[2] {
+    const reference = this._screenReferencePending && this._screenReference, panel = this._screenPanel;
+    if (!reference) return this._summary?.screenGeometry(false)?.panel ?? null;
+    return panel && { ...panel, rect: { ...panel.rect,
+      x: panel.rect.x + width - reference.size[0], y: panel.rect.y + height - reference.size[1] } };
   }
 
   /** Scene dimensions measured by the mode presenter or viewport owner. */
@@ -2308,6 +2339,7 @@ export class HouseplanCard extends LitElement {
     this._modeTransitionPreparing = false;
     this._modeTransitionVisual = null;
     this._modeTransitionForceAtomic = false;
+    this._interruptProjectionFit();
     this._zoom = targetZoom;
     if (from) {
       const card = this.renderRoot.querySelector<HTMLElement>('ha-card');
@@ -4030,6 +4062,8 @@ export class HouseplanCard extends LitElement {
   private _screenReference: ScreenCameraTarget | null = null;
   private _screenReferenceKey = '';
   private _screenSummaryVisible = false;
+  /** The panel the reference was taken beside. */
+  private _screenPanel: Parameters<typeof screenFreeArea>[2] = null;
   private _screenReferencePending = false;
   private _screenFitRequest: 'fit' | 'home' | 'double-tap' | null = null;
   private _screenCameraTransition = false;
@@ -4118,7 +4152,7 @@ export class HouseplanCard extends LitElement {
     if (!reference) return;
     if (!explicit && key !== this._screenReferenceKey) this._doubleFitReturn = null;
     this._screenReference = reference; this._screenReferenceKey = key;
-    this._screenSummaryVisible = !!geometry.panel;
+    this._screenSummaryVisible = !!geometry.panel; this._screenPanel = geometry.panel;
     this._screenRecoveredCamera = false;
     this._screenReferencePending = false; this._screenFitRequest = null;
     this._lastValidStageSize = size;
