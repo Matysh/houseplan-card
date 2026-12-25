@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 3026,
+  "revision": 3027,
   "active": "beta221b2-20261225",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -906159,7 +906159,7 @@
         "sha": "47274e8c6282613e9d128e91852a7fb5d79f7c87",
         "requestId": "ship-review:3cd734ebbfb478ec29f59124cbd295ee09adfae4e87385bff1542b90c418c971",
         "selectionDigest": "c9ac44564d1c02f59a97c27451fcd3586e74b2976a9327d84a83a44c6313f3c3",
-        "status": "pending",
+        "status": "accepted",
         "inventoryComplete": true
       }
     }
@@ -914618,7 +914618,8 @@
     "beta221b2:fix1": "581b2377ae91c64da844f3f5875d4bcff9d7881f00a1166a5a77b2872f611509",
     "ship-review:prepare:48fbbe0e-68f7-446e-9d61-82bc6744fc0c": "b30e91b0a0ced4b32f36d0bce9fd9a2d99466bb9a4c144e8da8a610eb0f618da",
     "ship-review:prepare:3febb16a-da05-421e-9a95-1bcb16c92875": "c12a7079d645d08c9238f07086b408368b171adbd11011ecd5f1075465fa1761",
-    "ship-review:prepare:8e6aac19-7e13-49d2-8bbd-5a6a648f1675": "492e2de18e65bb781dbc32500346af3dfb1c2d0363807e696af4bc10d7b75c73"
+    "ship-review:prepare:8e6aac19-7e13-49d2-8bbd-5a6a648f1675": "492e2de18e65bb781dbc32500346af3dfb1c2d0363807e696af4bc10d7b75c73",
+    "ship-review:result:1fa545f3-d3b6-4f22-b6e4-370ae21e66fd": "c766b1ca5c83efa8d35165ca83538c57e735391a666975ba4b3d0447b9e79cf3"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
@@ -950698,7 +950699,83 @@
         ],
         "unclassified": []
       },
-      "result": null
+      "result": {
+        "version": 1,
+        "kind": "ship-batch",
+        "requestId": "ship-review:3cd734ebbfb478ec29f59124cbd295ee09adfae4e87385bff1542b90c418c971",
+        "candidateId": "beta221b2-20261225",
+        "base": "9359180402c092a1bd005aa4af7475fd33b5b6b0",
+        "materialSha": "47274e8c6282613e9d128e91852a7fb5d79f7c87",
+        "selectionDigest": "c9ac44564d1c02f59a97c27451fcd3586e74b2976a9327d84a83a44c6313f3c3",
+        "releaseVersion": "v2.2.1-beta.2",
+        "workflowRunId": 51794104984,
+        "workflowRunAttempt": 1,
+        "materialDigest": "581ca66dac8399ae295174ba35abf1e54dd4413dae19ca282f474d50f9051594",
+        "verdict": "accepted",
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "В двух новых задачах пакета (#1997 и #1999) серьёзных дефектов нет. Ни одна из них не меняет продуктовый код. #1997 добавляет установку WebKit для companion E2E в резервном workflow, и это закрывает причину падения группы `phone-webkit`. #1999 переводит засев 14 устаревших smoke-сценариев на графовый формат (#1975) и обновляет `light_badges` под отдельную настройку свечения (#1865). Цель проверок сохранена: две ожидаемые величины изменены, у каждой рядом записана причина. Сами прогоны я не запускал. Что сценарии зелёные, известно только со слов исполнителя (16/16 локально на v2.2.1-beta.1), а `phone-webkit` на GitHub подтвердит повторный прогон E2E. Остались два мелких неблокирующих замечания.",
+          "understanding": "#1997. В `fallback.yml` WebKit устанавливается дважды. На шаге продуктового репозитория (стр. 62) он уже был. Новая установка нужна на шаге companion E2E (стр. 79, `process-next/.state/fallback-e2e`): у companion свой `node_modules` и своя версия Playwright, поэтому браузеры нужно ставить его же CLI. До изменения там ставился только Chromium, и все 6 сценариев `phone-webkit` (из `process-next/catalog/selections.mjs:141`) падали: браузера не было. Шаблон `process-next/templates/fallback.yml` и рабочая копия `.github/workflows/process-next-fallback.yml` после правки совпадают (одинаковый blob `180c6c85b6`). Строка такая же, как в `background.yml:46` и в `docs/TESTING.md:39`.\n\n#1999. После #1975 «Оптимизация» отказывается работать с планом без графа. Smoke-сценарии собирали план в старом формате и поэтому покраснели. В `demo/helpers/graph-fixture.mjs` добавлены две функции поверх общей с тестами ядра `currentGraphFixture` (это `commitWallSegmentModel(input).config`):\n- `exposeCurrentGraph`: через `page.exposeFunction` даёт странице функцию `window.__currentGraph`, которая переводит план, собранный внутри `page.evaluate`, в графовый формат в Node;\n- `adoptCurrentGraph`: берёт `_serverCfg` демо-плана, переводит в граф и записывает обратно через `__hpTest.setServerConfig` с ожиданием записей.\n\nДля фикстур, которые читаются из файла (`plan_host`, `resize_outer_reconciliation`, `room_contact_storage`), конверсия вызывается прямо в Node. В `light_badges` режим `glow` теперь задаётся через `fill_mode: 'none', glow_enabled: true`. В `fixed-floor-contract.test.mjs` регулярное выражение обновлено под текущий `_swipeZone`: в #1650 добавили `freeCamera`.\n\nЧто я прочитал: оба helper-модуля, `smoke_light_badges.mjs`, `smoke_optimize_context.mjs` (повторный вызов `seed`), `smoke_room_contact_storage.mjs` целиком, `src/houseplan-card.ts:10403-10407`, а также все места, где в репозитории ставятся браузеры Playwright.",
+          "analysis": [
+            {
+              "topic": "#1997: правильное место установки WebKit",
+              "assessment": "Исправление точное и минимальное. Браузеры Playwright привязаны к версии CLI, которая их ставит, а companion запускает свой Playwright. Поэтому WebKit нужен именно на шаге companion, а установка на шаге продукта (стр. 62) этот шаг не покрывала. Шаблон и рабочая копия изменены одинаково, так что расхождения между ними нет. Состав проверок и продукт не меняются, как и требует приёмка.",
+              "evidence": "`process-next/templates/fallback.yml:62` и `:79`, такая же строка в `.github/workflows/process-next-fallback.yml`; сравнение с `process-next/templates/background.yml:46`; `phone-webkit` в `process-next/catalog/selections.mjs:141`. Запуск браузера на GitHub подтвердит только повтор E2E: это ограничение назвал сам исполнитель."
+            },
+            {
+              "topic": "#1999: засев плана в графовом формате и общий хелпер",
+              "assessment": "Хороший выбор: демо-сценарии используют тот же `currentGraphFixture`, что и тесты ядра, а не собственную копию преобразования. В тексте сценариев меняется только вход: `structuredClone(FIX)` заменён на `await window.__currentGraph(FIX)`, а `original` объявлен через тот же вызов. Поэтому сравнения вида `JSON.stringify(card._serverCfg) === JSON.stringify(original)` по-прежнему сопоставляют сервер с тем, что было засеяно. `adoptCurrentGraph` вызывается на свежей странице один раз на запуск, в том числе в `smoke_optimize_context.mjs`, где `seed` вызывается ровно по разу после каждого `launch`. Значит, идемпотентность `commitWallSegmentModel` на уже графовом входе здесь не требуется.",
+              "evidence": "`demo/helpers/graph-fixture.mjs:7-16`, `test/helpers/graph-fixture.mjs:5-7`, `demo/smoke_grid_snap.mjs` (три замены `setServerConfig`), `demo/smoke_optimize_context.mjs:17-29, 33-35, 48-51`."
+            },
+            {
+              "topic": "#1999: изменённые ожидания и дополненные фикстуры",
+              "assessment": "Обе правки ожиданий объяснены устройством графа, а не подогнаны под результат. `latticeCoordinatesCanonicalized` 9→10: граф хранит ещё одно вхождение тех же трёх значений. `wallsMerged` 0→1: микроотрезок в графе отдельный сегмент. Главная проверка `micro_interval`, `hasRoleAwareCanonicalRuns` (нельзя сливать через границу ролей стен), остаётся, так что суть сценария не ослаблена. В `geometry_preflight` и `room_contact_storage` добавлена линия декора вне сетки. Без неё планы в текущем формате уже чистые, и сценариям «Оптимизации» нечего записывать. Проверки `room_contact_storage` сравнивают только `rooms/wall_segments/partitions/openings` (функция `geometry`, стр. 20-21), поэтому декор на них не влияет. Цена такого подхода: эти сценарии теперь проверяют путь записи «Оптимизации» на очистке декора, а не на канонизации комнат. Для их целей (запись без превью, одна подтверждённая запись, preflight) это допустимо.",
+              "evidence": "`demo/smoke_optimize_coordinate_canonicalization.mjs` (комментарий и `=== 10`), `demo/smoke_optimize_micro_interval.mjs` (`wallsMerged === 1` с комментарием), `demo/smoke_room_contact_storage.mjs:12-13, 20-21, 88-98`, `demo/smoke_optimize_geometry_preflight.mjs` (`decor` в `makeSpace`)."
+            },
+            {
+              "topic": "#1999: контракт фиксированного этажа",
+              "assessment": "Новое регулярное выражение дословно совпадает с текущей реализацией `_swipeZone`, включая перенос строки (`\\s*`) и условие `freeCamera`. Утверждение теста осталось прежним: при фиксированном этаже свайпа нет.",
+              "evidence": "`src/houseplan-card.ts:10403-10407`; `test/fixed-floor-contract.test.mjs:31`."
+            }
+          ],
+          "blockers": [],
+          "improvements": [
+            "#1999, `demo/smoke_light_badges.mjs:22`: `setFill` дополняет прежние `settings` через spread. Поэтому после `setFill('glow')` следующий вызов `setFill('light')` (стр. 78) оставляет `glow_enabled: true`, и проверка `offLampDarkInLightMode` на деле идёт в режиме light со включённым свечением. Сейчас это ничего не ломает: подложка по правилу владельца от свечения не зависит. Но название проверки и реальное состояние расходятся, и регресс, связанный со свечением, может ускользнуть. Предлагаю для обычных режимов явно ставить `glow_enabled: false`, то есть `{ fill_mode: mode, glow_enabled: false }`. Это одна строка, она делает режимы взаимоисключающими, как их понимает сценарий.",
+            "#1999 и #1997, `docs/CHANGELOG.md` / `docs/CHANGELOG.ru.md`: записи о внутренних проверках («Fourteen browser checks…», «The hosted beta test set installs WebKit…») попадают в раздел Unreleased, видимый пользователю, хотя пользователю ничего не меняют. Если правило проекта не требует записи для каждой задачи, лучше пометить такие пункты как внутренние или не выносить их в пользовательские заметки выпуска. Цена: отдельная договорённость о формате, поэтому это на усмотрение владельца."
+          ],
+          "boundaries": "Я только читал код: не запускал ни сборку, ни smoke-сценарии, ни unit-тесты, ни workflow. Что 16 проверок #1999 проходят, известно только со слов исполнителя (локальный прогон на сборке v2.2.1-beta.1). Что `phone-webkit` на GitHub действительно запускает браузер, станет видно только при повторе группы E2E. Конфигурацию проектов Playwright в companion-репозитории (есть ли там проект webkit) я не видел: она вне этого репозитория. Числа 10 и `wallsMerged === 1` я сопоставил с объяснением исполнителя и устройством графа, но вручную через `commitWallSegmentModel` их не пересчитывал. Задачи из `batch.reused` (#1969, #1970, #1977, #1985, #1990, #1992, #1993, #1996) повторно не разбирал."
+        },
+        "usage": {
+          "input_tokens": 20,
+          "cache_creation_input_tokens": 67759,
+          "cache_read_input_tokens": 423565,
+          "output_tokens": 7453,
+          "output_tokens_details": {
+            "thinking_tokens": 2226
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 67759,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Пакетное код-ревью ship перед v2.2.1-beta.2 — принято\n\n## Вывод\n\nВ двух новых задачах пакета (#1997 и #1999) серьёзных дефектов нет. Ни одна из них не меняет продуктовый код. #1997 добавляет установку WebKit для companion E2E в резервном workflow, и это закрывает причину падения группы `phone-webkit`. #1999 переводит засев 14 устаревших smoke-сценариев на графовый формат (#1975) и обновляет `light_badges` под отдельную настройку свечения (#1865). Цель проверок сохранена: две ожидаемые величины изменены, у каждой рядом записана причина. Сами прогоны я не запускал. Что сценарии зелёные, известно только со слов исполнителя (16/16 локально на v2.2.1-beta.1), а `phone-webkit` на GitHub подтвердит повторный прогон E2E. Остались два мелких неблокирующих замечания.\n\n## Понимание решения\n\n#1997. В `fallback.yml` WebKit устанавливается дважды. На шаге продуктового репозитория (стр. 62) он уже был. Новая установка нужна на шаге companion E2E (стр. 79, `process-next/.state/fallback-e2e`): у companion свой `node_modules` и своя версия Playwright, поэтому браузеры нужно ставить его же CLI. До изменения там ставился только Chromium, и все 6 сценариев `phone-webkit` (из `process-next/catalog/selections.mjs:141`) падали: браузера не было. Шаблон `process-next/templates/fallback.yml` и рабочая копия `.github/workflows/process-next-fallback.yml` после правки совпадают (одинаковый blob `180c6c85b6`). Строка такая же, как в `background.yml:46` и в `docs/TESTING.md:39`.\n\n#1999. После #1975 «Оптимизация» отказывается работать с планом без графа. Smoke-сценарии собирали план в старом формате и поэтому покраснели. В `demo/helpers/graph-fixture.mjs` добавлены две функции поверх общей с тестами ядра `currentGraphFixture` (это `commitWallSegmentModel(input).config`):\n- `exposeCurrentGraph`: через `page.exposeFunction` даёт странице функцию `window.__currentGraph`, которая переводит план, собранный внутри `page.evaluate`, в графовый формат в Node;\n- `adoptCurrentGraph`: берёт `_serverCfg` демо-плана, переводит в граф и записывает обратно через `__hpTest.setServerConfig` с ожиданием записей.\n\nДля фикстур, которые читаются из файла (`plan_host`, `resize_outer_reconciliation`, `room_contact_storage`), конверсия вызывается прямо в Node. В `light_badges` режим `glow` теперь задаётся через `fill_mode: 'none', glow_enabled: true`. В `fixed-floor-contract.test.mjs` регулярное выражение обновлено под текущий `_swipeZone`: в #1650 добавили `freeCamera`.\n\nЧто я прочитал: оба helper-модуля, `smoke_light_badges.mjs`, `smoke_optimize_context.mjs` (повторный вызов `seed`), `smoke_room_contact_storage.mjs` целиком, `src/houseplan-card.ts:10403-10407`, а также все места, где в репозитории ставятся браузеры Playwright.\n\n## Разбор решения\n\n### #1997: правильное место установки WebKit\n\nИсправление точное и минимальное. Браузеры Playwright привязаны к версии CLI, которая их ставит, а companion запускает свой Playwright. Поэтому WebKit нужен именно на шаге companion, а установка на шаге продукта (стр. 62) этот шаг не покрывала. Шаблон и рабочая копия изменены одинаково, так что расхождения между ними нет. Состав проверок и продукт не меняются, как и требует приёмка.\n\nОснование: `process-next/templates/fallback.yml:62` и `:79`, такая же строка в `.github/workflows/process-next-fallback.yml`; сравнение с `process-next/templates/background.yml:46`; `phone-webkit` в `process-next/catalog/selections.mjs:141`. Запуск браузера на GitHub подтвердит только повтор E2E: это ограничение назвал сам исполнитель.\n\n### #1999: засев плана в графовом формате и общий хелпер\n\nХороший выбор: демо-сценарии используют тот же `currentGraphFixture`, что и тесты ядра, а не собственную копию преобразования. В тексте сценариев меняется только вход: `structuredClone(FIX)` заменён на `await window.__currentGraph(FIX)`, а `original` объявлен через тот же вызов. Поэтому сравнения вида `JSON.stringify(card._serverCfg) === JSON.stringify(original)` по-прежнему сопоставляют сервер с тем, что было засеяно. `adoptCurrentGraph` вызывается на свежей странице один раз на запуск, в том числе в `smoke_optimize_context.mjs`, где `seed` вызывается ровно по разу после каждого `launch`. Значит, идемпотентность `commitWallSegmentModel` на уже графовом входе здесь не требуется.\n\nОснование: `demo/helpers/graph-fixture.mjs:7-16`, `test/helpers/graph-fixture.mjs:5-7`, `demo/smoke_grid_snap.mjs` (три замены `setServerConfig`), `demo/smoke_optimize_context.mjs:17-29, 33-35, 48-51`.\n\n### #1999: изменённые ожидания и дополненные фикстуры\n\nОбе правки ожиданий объяснены устройством графа, а не подогнаны под результат. `latticeCoordinatesCanonicalized` 9→10: граф хранит ещё одно вхождение тех же трёх значений. `wallsMerged` 0→1: микроотрезок в графе отдельный сегмент. Главная проверка `micro_interval`, `hasRoleAwareCanonicalRuns` (нельзя сливать через границу ролей стен), остаётся, так что суть сценария не ослаблена. В `geometry_preflight` и `room_contact_storage` добавлена линия декора вне сетки. Без неё планы в текущем формате уже чистые, и сценариям «Оптимизации» нечего записывать. Проверки `room_contact_storage` сравнивают только `rooms/wall_segments/partitions/openings` (функция `geometry`, стр. 20-21), поэтому декор на них не влияет. Цена такого подхода: эти сценарии теперь проверяют путь записи «Оптимизации» на очистке декора, а не на канонизации комнат. Для их целей (запись без превью, одна подтверждённая запись, preflight) это допустимо.\n\nОснование: `demo/smoke_optimize_coordinate_canonicalization.mjs` (комментарий и `=== 10`), `demo/smoke_optimize_micro_interval.mjs` (`wallsMerged === 1` с комментарием), `demo/smoke_room_contact_storage.mjs:12-13, 20-21, 88-98`, `demo/smoke_optimize_geometry_preflight.mjs` (`decor` в `makeSpace`).\n\n### #1999: контракт фиксированного этажа\n\nНовое регулярное выражение дословно совпадает с текущей реализацией `_swipeZone`, включая перенос строки (`\\s*`) и условие `freeCamera`. Утверждение теста осталось прежним: при фиксированном этаже свайпа нет.\n\nОснование: `src/houseplan-card.ts:10403-10407`; `test/fixed-floor-contract.test.mjs:31`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- #1999, `demo/smoke_light_badges.mjs:22`: `setFill` дополняет прежние `settings` через spread. Поэтому после `setFill('glow')` следующий вызов `setFill('light')` (стр. 78) оставляет `glow_enabled: true`, и проверка `offLampDarkInLightMode` на деле идёт в режиме light со включённым свечением. Сейчас это ничего не ломает: подложка по правилу владельца от свечения не зависит. Но название проверки и реальное состояние расходятся, и регресс, связанный со свечением, может ускользнуть. Предлагаю для обычных режимов явно ставить `glow_enabled: false`, то есть `{ fill_mode: mode, glow_enabled: false }`. Это одна строка, она делает режимы взаимоисключающими, как их понимает сценарий.\n- #1999 и #1997, `docs/CHANGELOG.md` / `docs/CHANGELOG.ru.md`: записи о внутренних проверках («Fourteen browser checks…», «The hosted beta test set installs WebKit…») попадают в раздел Unreleased, видимый пользователю, хотя пользователю ничего не меняют. Если правило проекта не требует записи для каждой задачи, лучше пометить такие пункты как внутренние или не выносить их в пользовательские заметки выпуска. Цена: отдельная договорённость о формате, поэтому это на усмотрение владельца.\n\n## Границы анализа\n\nЯ только читал код: не запускал ни сборку, ни smoke-сценарии, ни unit-тесты, ни workflow. Что 16 проверок #1999 проходят, известно только со слов исполнителя (локальный прогон на сборке v2.2.1-beta.1). Что `phone-webkit` на GitHub действительно запускает браузер, станет видно только при повторе группы E2E. Конфигурацию проектов Playwright в companion-репозитории (есть ли там проект webkit) я не видел: она вне этого репозитория. Числа 10 и `wallsMerged === 1` я сопоставил с объяснением исполнителя и устройством графа, но вручную через `commitWallSegmentModel` их не пересчитывал. Задачи из `batch.reused` (#1969, #1970, #1977, #1985, #1990, #1992, #1993, #1996) повторно не разбирал.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 9359180402c092a1bd005aa4af7475fd33b5b6b0 → 47274e8c6282613e9d128e91852a7fb5d79f7c87\n\n## Переданный контекст исполнителя\n\nЗамороженные требования и контекст исполнителей переданы отдельно для каждой задачи пакета.\n\nПроверены задачи: #1997, #1999.\n\nКоммиты: f22b8a102f431bebb59259a510f2961d0499eadb, 2b4a7a62fc2a1e190ceb7cf347a0ff9afc8d3b87.\n\nРанее принятое ревью сохранено для задач: #1969, #1970, #1977, #1985, #1990, #1992, #1993, #1996.\n\n</details>\n",
+        "createdAt": "2026-12-25T13:45:28.082Z",
+        "artifactId": 17851148713,
+        "runId": 51794104984,
+        "runAttempt": 1,
+        "completedAt": "2026-12-25T13:45:31Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51794104984"
+      }
     }
   }
 }
