@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53736,
+  "revision": 53737,
   "nextTicket": 1283,
   "nextFence": 1283,
   "tasks": {
@@ -2494,7 +2494,7 @@
       "notice": {
         "key": "1:Hosted S6 wait interrupted; its existing run remains discoverable",
         "reason": "Hosted S6 wait interrupted; its existing run remains discoverable",
-        "status": "pending",
+        "status": "delivered",
         "fromStatus": "S6-in-progress",
         "at": 1798177715219,
         "entry": 1,
@@ -3569,6 +3569,10 @@
     },
     "github:51734672090:1:tick:0:review-retry": {
       "digest": "ce093f11a20d46b52380f2304597884a92e30e488ab46d5b3c1b369d6592f588",
+      "issue": 2001
+    },
+    "github:51734672090:1:completions:notice:05314f9c691f98cecb3a294554ce5116880025f9681e8f4d2b25b2ceaa07ce17": {
+      "digest": "6c30b41b0c450e0466fffece7fc08b618d9e85b354e644aabdeee5b90a1ff395",
       "issue": 2001
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
