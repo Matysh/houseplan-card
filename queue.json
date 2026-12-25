@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53849,
+  "revision": 53850,
   "nextTicket": 1289,
   "nextFence": 1289,
   "tasks": {
@@ -317,44 +317,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "b7ee2577c1c716a522b3fda1c29b6a948084b93f"
-      }
-    },
-    "1940": {
-      "issue": 1940,
-      "branch": "codex/1940-drawing-color-tooltip",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "4cbb12ec7eeec4fb9cedbf084c642b4e1970f047",
-      "mergedSha": "59e011caee0b30b6da0be4a65310ed81d9680162",
-      "mergedAt": 1798029814050,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1940:1:e5727b41ad435b08c9d9bcea04d476a904b1730e:4cbb12ec7eeec4fb9cedbf084c642b4e1970f047",
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": null,
-          "cycleMilestone": 24
-        },
-        "commentCurrent": true,
-        "commentDigest": "d1c65df9ac3a3cbebb03",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "59e011caee0b30b6da0be4a65310ed81d9680162"
       }
     },
     "1941": {
@@ -2529,7 +2491,8 @@
       },
       "releaseTag": "v2.2.1-beta.2",
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "d8d9af4b2d6efc759795be38f3e99527d850c27e"
       }
     }
   },
@@ -3508,6 +3471,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:51804995211:1:2007": {
+      "digest": "25fd43a422267d460e096a6a2de9c156ca17771643005b98de23b37bbb713027",
+      "issue": 2007,
+      "message": {
+        "kind": "dev-build",
+        "issue": 2007,
+        "at": 1798211722581,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "d8d9af4b2d6efc759795be38f3e99527d850c27e"
       }
     }
   },
