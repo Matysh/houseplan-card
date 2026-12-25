@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53783,
+  "revision": 53784,
   "nextTicket": 1285,
   "nextFence": 1285,
   "tasks": {
@@ -351,40 +351,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "b7ee2577c1c716a522b3fda1c29b6a948084b93f"
-      }
-    },
-    "1938": {
-      "issue": 1938,
-      "branch": "codex/1938-stable-dialog-witnesses",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "c68d408f6c7084b6114d72cf6f6fc033d1063ba1",
-      "mergedSha": "3830a762544bbeaa1d292a5737cc1d6c38a7a42f",
-      "mergedAt": 1798027433010,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1938:1:094629e68b9d137f04a9a4b0ef1474d099aab280:c68d408f6c7084b6114d72cf6f6fc033d1063ba1",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "3830a762544bbeaa1d292a5737cc1d6c38a7a42f"
       }
     },
     "1939": {
@@ -2509,7 +2475,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "b00d9388ddfd789f6bb7550ad25c0b3f05c2e5cf"
       }
     }
   },
@@ -3488,6 +3455,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:51751940187:1:2002": {
+      "digest": "d793e1de1bb5daefff245ffc752d1847b951471347445beee984e43c4e88bd1e",
+      "issue": 2002,
+      "message": {
+        "kind": "dev-build",
+        "issue": 2002,
+        "at": 1798186043048,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "b00d9388ddfd789f6bb7550ad25c0b3f05c2e5cf"
       }
     }
   },
