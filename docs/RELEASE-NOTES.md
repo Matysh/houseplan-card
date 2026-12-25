@@ -1,21 +1,23 @@
-<!-- release: v2.2.1-beta.3 -->
+<!-- release: v2.2.1 -->
+<!-- stable-notes: 1 -->
+<!-- base: v2.2.0 -->
+<!-- language: ru -->
+## Релиз Houseplan 2.2.1
 
-## Русский
+🌍 **Три новых языка.** House Plan заговорил на нидерландском, испанском и турецком. Карточка сама подхватит язык вашего профиля Home Assistant.
 
-Открытый план теперь обновляется сам у всех, кто его смотрит, а не только у администраторов: изменения плана, маршрут пылесоса и виртуальные светильники появляются без перезагрузки страницы. План, который был виден в 3D целиком, так же целиком открывается в любом редакторе: раньше он сдвигался, и край срезался. Выбранные вами масштаб и положение сохраняются.
+Остальное в этом выпуске — полировка: исправили мелкие ошибки и недочёты предыдущей версии.
 
-Как и предыдущие беты, эта версия включает нидерландский, испанский и турецкий языки и исправления ошибок 2.2.0.
+**Перед обновлением.** Нужен Home Assistant 2026.6 или новее. Если вы ещё не ставили 2.2.0, сначала обновитесь до неё и откройте план: она переведёт его в новый формат. [Как обновиться и вернуться назад](https://github.com/Matysh/houseplan-card/blob/v2.2.1/docs/USER-GUIDE.ru.md#обновление-house-plan-и-возврат-назад)
 
-Нужен Home Assistant 2026.6 или новее. Если вы ещё не ставили 2.2.0, сначала обновитесь до неё и откройте план: она переведёт его в новый формат. Планы в формате до 1.84 эта бета не открывает.
+[Полный список изменений](https://github.com/Matysh/houseplan-card/issues?q=is:issue+is:closed+milestone:2.2.1+label:user-affected)
+<!-- language: en -->
+## Houseplan 2.2.1 release
 
-Это тестовый выпуск. Перед обновлением сохраните резервную копию плана.
+🌍 **Three new languages.** House Plan now speaks Dutch, Spanish and Turkish. The card follows the language of your Home Assistant profile.
 
-## English
+The rest of this release is polish: we fixed small bugs and rough edges of the previous version.
 
-An open plan now updates by itself for everyone who views it, not only for administrators: plan changes, the vacuum path and virtual lights appear without reloading the page. A plan that was fully visible in 3D opens just as whole in every editor: before, it shifted and lost an edge. A zoom and position you chose are kept.
+**Before you update.** You need Home Assistant 2026.6 or newer. If you have not installed 2.2.0 yet, update to it first and open your plan: it moves the plan to the new format. [How to update and go back](https://github.com/Matysh/houseplan-card/blob/v2.2.1/docs/USER-GUIDE.md#updating-house-plan-and-going-back)
 
-Like the previous betas, this version includes Dutch, Spanish and Turkish and fixes for 2.2.0.
-
-You need Home Assistant 2026.6 or newer. If you have not installed 2.2.0 yet, update to it first and open your plan: it moves the plan to the new format. This beta does not open plans in the format before 1.84.
-
-This is a pre-release. Back up your plan before upgrading.
+[Full list of changes](https://github.com/Matysh/houseplan-card/issues?q=is:issue+is:closed+milestone:2.2.1+label:user-affected)

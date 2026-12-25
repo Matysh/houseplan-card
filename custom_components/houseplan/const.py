@@ -165,7 +165,7 @@ from .core.constants import (
     SUPPORT_RELAY_URL as SUPPORT_RELAY_URL,
 )
 
-VERSION = '2.2.1-beta.3'
+VERSION = '2.2.1'
 
 # Same codes as the frontend registry. The relay's support_wire_schema.py is a
 # standalone copy and spells them out; test_backend_translations.py compares.
