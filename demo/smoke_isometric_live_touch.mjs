@@ -459,6 +459,15 @@ const out = await page.evaluate(async () => {
   stage.dispatchEvent(pointer('pointerup', 8903, stageRect.left + 305, cy, 0));
   await window.__hpTest.settled();
   await frame();
+  // Lit can settle before the free camera has painted the stopped pose.
+  // During a motion frame the invisible DOM targets may still be at the
+  // previous camera positions; take the next gesture from the final copy.
+  const pinchFrameDeadline = performance.now() + 5000;
+  while (original._plan3dHost?.viewport.painted?.motion !== false
+      || stage.hasAttribute('data-hp-3d-overlay-motion') || original._plan3dHost?.navigationFrame) {
+    if (performance.now() > pinchFrameDeadline) throw new Error('pinch did not paint its stopped pose');
+    await frame();
+  }
   const eyeAfterPinch = original._plan3dHost?.viewport.painted?.camera.position.toArray();
   result.touchPinchKeepsIso = original._zoom === zoomBefore && original._plan3dHost?.freeCamera === true
     && !!eyeBeforePinch && !!eyeAfterPinch && eyeAfterPinch.some((value, i) => Math.abs(value-eyeBeforePinch[i]) > 1e-6)

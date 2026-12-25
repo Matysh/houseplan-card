@@ -46,6 +46,7 @@ interface CardPlan3dPort {
   frameScope(): string | undefined;
   continuityToken(): number;
   needsPaintProof(): boolean;
+  currentPainted?(): void;
   recoverySceneReady(): boolean;
   cachedPanelSceneReady(): boolean;
   recoveryAssetsReady(): boolean;
@@ -543,6 +544,10 @@ export class CardPlan3d {
             // another render waking it up.
             if (this.port.switchPhase() === 'waiting') this.port.floorPainted();
             if (reveal || frameChanged && this.port.needsPaintProof()) this.port.redraw();
+            // A complete copy may settle a projection handoff with the same
+            // stamp: e.g. its terminal size differs only while layout is measured.
+            // Notify the one-shot input gate even when no redraw is needed.
+            this.port.currentPainted?.();
           }
           if (booting) this.port.redraw();
           if (paintedMarkers === nativeMarkers) return;

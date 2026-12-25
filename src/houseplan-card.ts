@@ -867,8 +867,8 @@ export class HouseplanCard extends LitElement {
     structureScope: () => this._plan3dStructureScope(),
     frameScope: () => this._plan3dFrameScope(),
     continuityToken: () => this._continuity.token,
-    needsPaintProof: () => !this._continuity.hasCompleteFrame || this._continuity.state !== 'steady'
-      || this._modePresenter.blocksProjectionInput,
+    needsPaintProof: () => !this._continuity.hasCompleteFrame || this._continuity.state !== 'steady',
+    currentPainted: () => this._modePresenter.reconcileProjectionInput(),
     // A layout-only refresh can settle the generic continuity flag while
     // the authoritative reconnect pair is still in flight.
     recoverySceneReady: () => this._loadOk && this.planHost.environment.connected
