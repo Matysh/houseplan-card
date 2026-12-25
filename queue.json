@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53746,
+  "revision": 53747,
   "nextTicket": 1283,
   "nextFence": 1283,
   "tasks": {
@@ -2469,158 +2469,27 @@
     },
     "2001": {
       "issue": 2001,
+      "branch": "claude/2001",
       "track": "show",
       "layer": "product",
-      "branch": "claude/2001",
-      "materialSha": "9db914b69dc5344e93a591f616ad78ff8734e8b1",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1282,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1798177734906,
-      "reviewEntry": 2,
-      "patchId": "7719939a7ad69fbcbb5b01d5b0e0243c7d93dcb6",
-      "changedFiles": [
-        "demo/smoke_projection_interrupted.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.2.0/2001.json",
-        "process-next/lib/source-dependencies.mjs",
-        "src/card-runtime.ts",
-        "src/houseplan-card.ts",
-        "src/mode-transition-presentation.ts"
-      ],
-      "notice": {
-        "key": "1:Hosted S6 wait interrupted; its existing run remains discoverable",
-        "reason": "Hosted S6 wait interrupted; its existing run remains discoverable",
-        "status": "delivered",
-        "fromStatus": "S6-in-progress",
-        "at": 1798177715219,
-        "entry": 1,
-        "eventId": "finish:8d1f9f7b-e0ff-4db5-8fff-183598e3fa7d:finish:3:return:return:2001"
-      },
-      "s6": {
-        "id": "20261225T054111383-301605fd",
-        "requestId": "s6:2001:a4e0414000a2881b77b56b7b7671c248",
-        "runId": 51733476852,
-        "materialSha": "9db914b69dc5344e93a591f616ad78ff8734e8b1",
-        "status": "passed",
-        "finishedAt": "2026-12-25T05:47:52.925Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51733476852",
-        "execution": "github"
-      },
-      "reviewRound": null,
+      "status": "S8-merged",
+      "expectedBase": "2b4a7a62fc2a1e190ceb7cf347a0ff9afc8d3b87",
+      "mergedSha": "9db914b69dc5344e93a591f616ad78ff8734e8b1",
+      "mergedAt": 1798178302933,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:2001:2:7719939a7ad69fbcbb5b01d5b0e0243c7d93dcb6:2b4a7a62fc2a1e190ceb7cf347a0ff9afc8d3b87",
-      "reviewMaterial": {
-        "materialSha": "9db914b69dc5344e93a591f616ad78ff8734e8b1",
-        "expectedBase": "2b4a7a62fc2a1e190ceb7cf347a0ff9afc8d3b87",
-        "patchId": "7719939a7ad69fbcbb5b01d5b0e0243c7d93dcb6"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "userImpact": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:2001:2:7719939a7ad69fbcbb5b01d5b0e0243c7d93dcb6:2b4a7a62fc2a1e190ceb7cf347a0ff9afc8d3b87",
-        "eventId": "github:51734672090:1:tick:0:review-retry",
-        "at": 1798177784418,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 2001,
-        "requestId": "review:2001:2:7719939a7ad69fbcbb5b01d5b0e0243c7d93dcb6:2b4a7a62fc2a1e190ceb7cf347a0ff9afc8d3b87",
-        "kind": "code",
-        "base": "2b4a7a62fc2a1e190ceb7cf347a0ff9afc8d3b87",
-        "materialSha": "9db914b69dc5344e93a591f616ad78ff8734e8b1",
-        "patchId": "7719939a7ad69fbcbb5b01d5b0e0243c7d93dcb6",
-        "workflowRunId": 51734725798,
-        "workflowRunAttempt": 1,
-        "materialDigest": "49086cb7cd4b416076ece06639051d0a271f75f9094877c064b541af0c3867e5",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Исправление решает обе проблемы из задачи. Во-первых, масштаб, посчитанный относительно временной рамки 1000×1000 или камеры прерванного перехода, больше не попадает в `houseplan_card_zoom_v1`. Во-вторых, признак «план был целиком» (#1956) теперь не теряется, когда переход 2D↔3D прерывают отмена, сворачивание вкладки, отключение карточки или повторный монтаж страницы. Для этого используется уже существующий механизм `_instantProjectionFit`, новый механизм не добавлен. Отдельно исправлена сверка размера после перехода: целый план теперь вписывается заново, а выбранный человеком масштаб по-прежнему сохраняет физический размер. Блокеров нет. Найден один узкий побочный эффект: невыполненное вписывание для прежнего этажа может подавить запись масштаба нового этажа. Это вынесено в improvements. Что S6 прогнал сценарий `panel.admin` в настоящем HA, по снимку подтвердить нельзя (см. boundaries).",
-          "understanding": "Проблема. Пока этаж готовится, `_baseVb()` (houseplan-card.ts:9420) возвращает квадрат `[0,0,NORM_W,NORM_W]`, и `_zoom` пересчитывается относительно него. До исправления выход из перехода по любому пути (`_cancelModeTransition(true)` при сворачивании вкладки в `_pageVisibility`:4279, `finish()` перехода, `_commitViewModeAtomic`) вызывал `_saveZoom()`, и это временное число записывалось как выбор человека. Кроме того, `_modeProjectionFitted` при отмене просто сбрасывался, и вписывание из `projectionFitViewport` (mode-transition-presentation.ts:124) так и не происходило. При сверке размера после перехода (mode-transition-presentation.ts:437–448) сохранялся физический масштаб, поэтому после изменения окна план оставался меньше доступного места.\n\nПосле исправления:\n1) В `_saveZoom` (10168–10172) два новых условия выхода: этаж готовится без превью-рамки (то же условие, что уже есть в `_refitView`:9977), либо есть невыполненный `_instantProjectionFit`.\n2) `_interruptProjectionFit` (4537–4541) превращает `_modeProjectionFitted` в `_instantProjectionFit` для `_desiredProjection`. Вызывается из `_cancelModeTransition` (2263) и `disconnectedCallback` (5044). Вписывание выполняет уже существующий код рендера (15353–15368), когда готовы и проекция, и сцена.\n3) Тёплая память получила поле `fit: 'shown' | 'owed'` (card-runtime.ts, `_warmViewportState`:5816). В `_warmAdoptViewport` (5749) значение `owed`, а также `shown` при сменившейся проекции, снова запрашивает вписывание.\n4) В `finish()` сверка размера идёт через новый `wholePlanViewport`: если `_cameraFitted()` верно для размера `state.to`, строится вписывание под новый размер, иначе остаётся прежний физический масштаб. Это совпадает с поведением `_refitView`, где `_applyView(1, центр)` тоже даёт вписывание.\n5) В `_prepareCameraCommand` сброс `_instantProjectionFit` перенесён после `_cancelModeTransition`. Иначе отмена, которая теперь сама ставит вписывание, отменяла бы команду масштаба человека.\n\nРазобранные пути: смена проекции с анимацией (`_syncVolumetricSetting` → prepare → progress/finish), смена проекции без анимации при готовящемся этаже (`_convertProjectionView`, `pending`), сворачивание вкладки (`_pageVisibility`), отключение и повторное подключение того же экземпляра, тёплый повторный монтаж (`_warmSnapshot` → `_warmAdoptViewport`), изменение размера во время подготовки (`_refitView` выходит рано, затем `changed()` → `_refitView` + RAF `_applyView`), команды масштаба (`_prepareCameraCommand`), жесты щипка и колеса (`_finishViewportGesture`), а также все вызовы `_saveZoom`.",
-          "analysis": [
-            {
-              "topic": "Запрет сохранять временный масштаб",
-              "assessment": "Условие точное и без новой логики: оно повторяет уже проверенное временем условие `_refitView` (\"pending && !fit\"). Второе условие (`_instantProjectionFit`) закрывает случай, когда этаж уже готов, но камера ещё от прерванного перехода и будет заменена вписыванием на следующем кадре. Правка не делает новых записей, только лишает права записи. В худшем случае потеряется запись настоящего жеста, сделанного, пока вписывание ещё не выполнено. Но такой жест и раньше перезаписывался вписыванием в строках 15360–15366: щипок и колесо `_instantProjectionFit` не сбрасывают. Поведение остаётся согласованным. Мелкая неточность: при `_presentedPreviewFit` (стартовое превью) `_baseVb` возвращает не квадрат, но запись всё равно подавляется. На стартовом пути это безвредно.",
-              "evidence": "houseplan-card.ts:10168–10172, 9977, 9419–9420, 15353–15368; вызовы `_saveZoom`: 1877, 1906, 2326, 9247, 10246, 10274, mode-transition-presentation.ts:428/446"
-            },
-            {
-              "topic": "Передача «плана целиком» при прерывании",
-              "assessment": "Удачно использован существующий `_instantProjectionFit` вместо нового состояния: условия его снятия (другой этаж, другие права доступа, другая проекция, отказ от 3D) уже есть в рендере, поэтому отмена в любом режиме не оставляет висящего вписывания. Заметить по `_adoptMode`: `_cancelModeTransition` вызывается до смены `_mode`, поэтому запрашивается 'iso', а в редакторе рендер его снимает, потому что `_desiredProjection` там 'flat'. Если `projectionFitViewport` уже сработал, `_modeProjectionFitted` равен false и повторного вписывания нет: `state.to` уже вписан, и `finish` его применяет. Порядок в `_prepareCameraCommand` обоснован и нужен.",
-              "evidence": "houseplan-card.ts:2254–2286, 2290–2299, 1912–1917, 2011–2015, 4537–4541, 5044"
-            },
-            {
-              "topic": "Тёплая память страницы (`fit`)",
-              "assessment": "`_warmSnapshot` пишет `owed`, пока переход идёт или вписывание ещё не выполнено, и это переживает отключение карточки. `shown` вместе с другой проекцией закрывает случай #1956, когда 3D включили, пока карточки не было на странице. Остаётся гипотеза, которую стоило бы подтвердить: значение `owed` превращается в запрос для `_desiredProjection` в момент `_warmAdoptViewport`. Если `_isoEnabled` или `showBorders` к этому моменту ещё не восстановлены, запрос получит 'flat' и будет снят рендером, когда желаемой проекцией станет 'iso'. Тогда «целый план» после повторного монтажа снова потеряется. По исходникам настройки, похоже, восстанавливаются из локального снимка раньше, и смоук «the page is left and opened again» зелёный, так что это не блокер.",
-              "evidence": "houseplan-card.ts:5697–5762 (5749), 5801–5826 (5816), 5868–5890, 4281; card-runtime.ts WarmViewport.fit"
-            },
-            {
-              "topic": "Сверка размера после перехода",
-              "assessment": "Логика правильная: `wholePlanViewport` вызывается до обновления `lastValidStageSize`, поэтому `_cameraFitted()` проверяет камеру против размера `state.to`, в котором она и была вписана. Выбранный масштаб сохраняет физический размер, как и раньше. Ограничение `card._mode === 'view'` оставляет редакторы с прежним поведением. Это согласуется с тем, что `_saveZoom` в редакторах ничего не пишет.",
-              "evidence": "mode-transition-presentation.ts:418–448; houseplan-card.ts:2016, 2057–2065, 10047–10050"
-            },
-            {
-              "topic": "Проверка (смоук)",
-              "assessment": "Смоук содержательный: придерживается только задание геометрии (worker `houseplan-floor`), проверяется вся матрица из 4 прерываний × (целый план / выбранный масштаб), утверждения проверяют и экран, и localStorage. Слабость: в `start()` этаж инвалидируется до включения 3D, поэтому, по всей видимости, в основном проверяется путь `_convertProjectionView` с `pending`. Путь анимированной смены проекции (`_modeProjectionFitted` → `_interruptProjectionFit`), где отмена приходит в фазе ожидания первой отрисовки, проверяется, возможно, лишь косвенно. Утверждение автора «7 красных до исправления» я принимаю как его данные, сам я это не проверял.",
-              "evidence": "demo/smoke_projection_interrupted.mjs:33–60, 62–83; receipt run 51733476852 (status passed)"
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Ограничить условие `if (this._instantProjectionFit) return;` в `_saveZoom` (houseplan-card.ts:10172) вписыванием для текущего этажа: `this._instantProjectionFit?.space === this._space && this._instantProjectionFit.authority === this.planHost.authorityKey`. Сейчас `_cancelModeTransition` при переходе на другой этаж оставляет запрос для прежнего этажа. Его снимает только рендер, а рендер, пока новый этаж готовится, может до строки 15353 не дойти. В это окно `_restoreZoom(true)` (10274, карусель) не запишет 1 для нового этажа, и после перезагрузки он откроется со старым сохранённым масштабом. Сценарий узкий (свайп этажа во время перехода 2D↔3D), но правка в одну строку убирает побочное действие без риска.",
-            "Если в смоук легко добавить вариант, где этаж уже готов и прерывание приходит во время анимированной смены проекции (без `floor.invalidate()`, с задержкой только сборки 3D-сцены), то `_interruptProjectionFit` из `_cancelModeTransition` и `disconnectedCallback` получит прямое покрытие. Сейчас его, вероятно, проверяет только путь `pending` из `_convertProjectionView`."
-          ],
-          "boundaries": "Код изучен только по исходникам head/base. Сборку, тесты и смоуки я не запускал. Из результатов S6 использован receipt run 51733476852 (`passed`, материал 9db914b6). Его содержимое и список выбранных проверок я не открывал. Подтвердить по снимку, что пункт приёмки «`panel.admin` в настоящем Home Assistant проходит на медленной машине» действительно прогнан, нельзя. Если он не входил в адресные проверки S6, его должен закрыть прогон тест-сета беты. Результат поиска по `panel.admin` оказался слишком большим и прочитан не был. Гипотеза о порядке восстановления `_isoEnabled` относительно `_warmAdoptViewport` не проверена прогоном. Опровергнуть или подтвердить её мог бы смоук с повторным монтажом, где настройки приходят только с сервера. Изменения в CHANGELOG и release-ledger сверены по тексту, расхождений с поведением нет."
-        },
-        "usage": {
-          "input_tokens": 78,
-          "cache_creation_input_tokens": 98518,
-          "cache_read_input_tokens": 2076250,
-          "output_tokens": 21436,
-          "output_tokens_details": {
-            "thinking_tokens": 11335
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 98518,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИсправление решает обе проблемы из задачи. Во-первых, масштаб, посчитанный относительно временной рамки 1000×1000 или камеры прерванного перехода, больше не попадает в `houseplan_card_zoom_v1`. Во-вторых, признак «план был целиком» (#1956) теперь не теряется, когда переход 2D↔3D прерывают отмена, сворачивание вкладки, отключение карточки или повторный монтаж страницы. Для этого используется уже существующий механизм `_instantProjectionFit`, новый механизм не добавлен. Отдельно исправлена сверка размера после перехода: целый план теперь вписывается заново, а выбранный человеком масштаб по-прежнему сохраняет физический размер. Блокеров нет. Найден один узкий побочный эффект: невыполненное вписывание для прежнего этажа может подавить запись масштаба нового этажа. Это вынесено в improvements. Что S6 прогнал сценарий `panel.admin` в настоящем HA, по снимку подтвердить нельзя (см. boundaries).\n\n## Понимание решения\n\nПроблема. Пока этаж готовится, `_baseVb()` (houseplan-card.ts:9420) возвращает квадрат `[0,0,NORM_W,NORM_W]`, и `_zoom` пересчитывается относительно него. До исправления выход из перехода по любому пути (`_cancelModeTransition(true)` при сворачивании вкладки в `_pageVisibility`:4279, `finish()` перехода, `_commitViewModeAtomic`) вызывал `_saveZoom()`, и это временное число записывалось как выбор человека. Кроме того, `_modeProjectionFitted` при отмене просто сбрасывался, и вписывание из `projectionFitViewport` (mode-transition-presentation.ts:124) так и не происходило. При сверке размера после перехода (mode-transition-presentation.ts:437–448) сохранялся физический масштаб, поэтому после изменения окна план оставался меньше доступного места.\n\nПосле исправления:\n1) В `_saveZoom` (10168–10172) два новых условия выхода: этаж готовится без превью-рамки (то же условие, что уже есть в `_refitView`:9977), либо есть невыполненный `_instantProjectionFit`.\n2) `_interruptProjectionFit` (4537–4541) превращает `_modeProjectionFitted` в `_instantProjectionFit` для `_desiredProjection`. Вызывается из `_cancelModeTransition` (2263) и `disconnectedCallback` (5044). Вписывание выполняет уже существующий код рендера (15353–15368), когда готовы и проекция, и сцена.\n3) Тёплая память получила поле `fit: 'shown' | 'owed'` (card-runtime.ts, `_warmViewportState`:5816). В `_warmAdoptViewport` (5749) значение `owed`, а также `shown` при сменившейся проекции, снова запрашивает вписывание.\n4) В `finish()` сверка размера идёт через новый `wholePlanViewport`: если `_cameraFitted()` верно для размера `state.to`, строится вписывание под новый размер, иначе остаётся прежний физический масштаб. Это совпадает с поведением `_refitView`, где `_applyView(1, центр)` тоже даёт вписывание.\n5) В `_prepareCameraCommand` сброс `_instantProjectionFit` перенесён после `_cancelModeTransition`. Иначе отмена, которая теперь сама ставит вписывание, отменяла бы команду масштаба человека.\n\nРазобранные пути: смена проекции с анимацией (`_syncVolumetricSetting` → prepare → progress/finish), смена проекции без анимации при готовящемся этаже (`_convertProjectionView`, `pending`), сворачивание вкладки (`_pageVisibility`), отключение и повторное подключение того же экземпляра, тёплый повторный монтаж (`_warmSnapshot` → `_warmAdoptViewport`), изменение размера во время подготовки (`_refitView` выходит рано, затем `changed()` → `_refitView` + RAF `_applyView`), команды масштаба (`_prepareCameraCommand`), жесты щипка и колеса (`_finishViewportGesture`), а также все вызовы `_saveZoom`.\n\n## Разбор решения\n\n### Запрет сохранять временный масштаб\n\nУсловие точное и без новой логики: оно повторяет уже проверенное временем условие `_refitView` (\"pending && !fit\"). Второе условие (`_instantProjectionFit`) закрывает случай, когда этаж уже готов, но камера ещё от прерванного перехода и будет заменена вписыванием на следующем кадре. Правка не делает новых записей, только лишает права записи. В худшем случае потеряется запись настоящего жеста, сделанного, пока вписывание ещё не выполнено. Но такой жест и раньше перезаписывался вписыванием в строках 15360–15366: щипок и колесо `_instantProjectionFit` не сбрасывают. Поведение остаётся согласованным. Мелкая неточность: при `_presentedPreviewFit` (стартовое превью) `_baseVb` возвращает не квадрат, но запись всё равно подавляется. На стартовом пути это безвредно.\n\nОснование: houseplan-card.ts:10168–10172, 9977, 9419–9420, 15353–15368; вызовы `_saveZoom`: 1877, 1906, 2326, 9247, 10246, 10274, mode-transition-presentation.ts:428/446\n\n### Передача «плана целиком» при прерывании\n\nУдачно использован существующий `_instantProjectionFit` вместо нового состояния: условия его снятия (другой этаж, другие права доступа, другая проекция, отказ от 3D) уже есть в рендере, поэтому отмена в любом режиме не оставляет висящего вписывания. Заметить по `_adoptMode`: `_cancelModeTransition` вызывается до смены `_mode`, поэтому запрашивается 'iso', а в редакторе рендер его снимает, потому что `_desiredProjection` там 'flat'. Если `projectionFitViewport` уже сработал, `_modeProjectionFitted` равен false и повторного вписывания нет: `state.to` уже вписан, и `finish` его применяет. Порядок в `_prepareCameraCommand` обоснован и нужен.\n\nОснование: houseplan-card.ts:2254–2286, 2290–2299, 1912–1917, 2011–2015, 4537–4541, 5044\n\n### Тёплая память страницы (`fit`)\n\n`_warmSnapshot` пишет `owed`, пока переход идёт или вписывание ещё не выполнено, и это переживает отключение карточки. `shown` вместе с другой проекцией закрывает случай #1956, когда 3D включили, пока карточки не было на странице. Остаётся гипотеза, которую стоило бы подтвердить: значение `owed` превращается в запрос для `_desiredProjection` в момент `_warmAdoptViewport`. Если `_isoEnabled` или `showBorders` к этому моменту ещё не восстановлены, запрос получит 'flat' и будет снят рендером, когда желаемой проекцией станет 'iso'. Тогда «целый план» после повторного монтажа снова потеряется. По исходникам настройки, похоже, восстанавливаются из локального снимка раньше, и смоук «the page is left and opened again» зелёный, так что это не блокер.\n\nОснование: houseplan-card.ts:5697–5762 (5749), 5801–5826 (5816), 5868–5890, 4281; card-runtime.ts WarmViewport.fit\n\n### Сверка размера после перехода\n\nЛогика правильная: `wholePlanViewport` вызывается до обновления `lastValidStageSize`, поэтому `_cameraFitted()` проверяет камеру против размера `state.to`, в котором она и была вписана. Выбранный масштаб сохраняет физический размер, как и раньше. Ограничение `card._mode === 'view'` оставляет редакторы с прежним поведением. Это согласуется с тем, что `_saveZoom` в редакторах ничего не пишет.\n\nОснование: mode-transition-presentation.ts:418–448; houseplan-card.ts:2016, 2057–2065, 10047–10050\n\n### Проверка (смоук)\n\nСмоук содержательный: придерживается только задание геометрии (worker `houseplan-floor`), проверяется вся матрица из 4 прерываний × (целый план / выбранный масштаб), утверждения проверяют и экран, и localStorage. Слабость: в `start()` этаж инвалидируется до включения 3D, поэтому, по всей видимости, в основном проверяется путь `_convertProjectionView` с `pending`. Путь анимированной смены проекции (`_modeProjectionFitted` → `_interruptProjectionFit`), где отмена приходит в фазе ожидания первой отрисовки, проверяется, возможно, лишь косвенно. Утверждение автора «7 красных до исправления» я принимаю как его данные, сам я это не проверял.\n\nОснование: demo/smoke_projection_interrupted.mjs:33–60, 62–83; receipt run 51733476852 (status passed)\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Ограничить условие `if (this._instantProjectionFit) return;` в `_saveZoom` (houseplan-card.ts:10172) вписыванием для текущего этажа: `this._instantProjectionFit?.space === this._space && this._instantProjectionFit.authority === this.planHost.authorityKey`. Сейчас `_cancelModeTransition` при переходе на другой этаж оставляет запрос для прежнего этажа. Его снимает только рендер, а рендер, пока новый этаж готовится, может до строки 15353 не дойти. В это окно `_restoreZoom(true)` (10274, карусель) не запишет 1 для нового этажа, и после перезагрузки он откроется со старым сохранённым масштабом. Сценарий узкий (свайп этажа во время перехода 2D↔3D), но правка в одну строку убирает побочное действие без риска.\n- Если в смоук легко добавить вариант, где этаж уже готов и прерывание приходит во время анимированной смены проекции (без `floor.invalidate()`, с задержкой только сборки 3D-сцены), то `_interruptProjectionFit` из `_cancelModeTransition` и `disconnectedCallback` получит прямое покрытие. Сейчас его, вероятно, проверяет только путь `pending` из `_convertProjectionView`.\n\n## Границы анализа\n\nКод изучен только по исходникам head/base. Сборку, тесты и смоуки я не запускал. Из результатов S6 использован receipt run 51733476852 (`passed`, материал 9db914b6). Его содержимое и список выбранных проверок я не открывал. Подтвердить по снимку, что пункт приёмки «`panel.admin` в настоящем Home Assistant проходит на медленной машине» действительно прогнан, нельзя. Если он не входил в адресные проверки S6, его должен закрыть прогон тест-сета беты. Результат поиска по `panel.admin` оказался слишком большим и прочитан не был. Гипотеза о порядке восстановления `_isoEnabled` относительно `_warmAdoptViewport` не проверена прогоном. Опровергнуть или подтвердить её мог бы смоук с повторным монтажом, где настройки приходят только с сервера. Изменения в CHANGELOG и release-ledger сверены по тексту, расхождений с поведением нет.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 2b4a7a62fc2a1e190ceb7cf347a0ff9afc8d3b87 → 9db914b69dc5344e93a591f616ad78ff8734e8b1\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #2001, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n- Пока этаж готовится, `_baseVb()` возвращает временный квадрат 1000×1000, и `_zoom` пересчитан относительно него. Прятание вкладки завершало переход досрочно и записывало это число в `houseplan_card_zoom_v1`. Теперь `_saveZoom()` молчит, пока рамка временная или вписывание ещё предстоит.\n- Признак «план был целиком» (#1956) терялся, если переход прерван. Теперь он переходит в уже существующий `_instantProjectionFit`, а в памяти страницы хранится полем `fit`.\n- После перехода карточка сверяет размер сцены. Раньше она сохраняла физический масштаб даже для целого плана; теперь целый план вписывается, как при обычном изменении окна.\n- Команда масштаба по-прежнему отменяет вписывание: сброс в `_prepareCameraCommand` перенесён после завершения перехода.\n- `smoke_projection_interrupted.mjs` придерживает только расчёт геометрии. До исправления 7 утверждений красные, после — зелёные.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n```\n\n</details>\n",
-        "createdAt": "2026-12-25T05:56:11.085Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 2001,
-            "url": "https://github.com/Matysh/houseplan-card/issues/2001",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "- Пока этаж готовится, `_baseVb()` возвращает временный квадрат 1000×1000, и `_zoom` пересчитан относительно него. Прятание вкладки завершало переход досрочно и записывало это число в `houseplan_card_zoom_v1`. Теперь `_saveZoom()` молчит, пока рамка временная или вписывание ещё предстоит.\n- Признак «план был целиком» (#1956) терялся, если переход прерван. Теперь он переходит в уже существующий `_instantProjectionFit`, а в памяти страницы хранится полем `fit`.\n- После перехода карточка сверяет размер сцены. Раньше она сохраняла физический масштаб даже для целого плана; теперь целый план вписывается, как при обычном изменении окна.\n- Команда масштаба по-прежнему отменяет вписывание: сброс в `_prepareCameraCommand` перенесён после завершения перехода.\n- `smoke_projection_interrupted.mjs` придерживает только расчёт геометрии. До исправления 7 утверждений красные, после — зелёные.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_"
-        },
-        "artifactId": 17828372970,
-        "runId": 51734725798,
-        "runAttempt": 1,
-        "completedAt": "2026-12-25T05:50:02Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51734725798",
-        "runStatus": "in_progress",
-        "publicationPending": true,
-        "expectedBase": "2b4a7a62fc2a1e190ceb7cf347a0ff9afc8d3b87"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1798178204434,
-      "automationDetail": "Git push failed (exit 1)"
+      "devBuild": {
+        "status": "pending"
+      }
     }
   },
   "ownerDecisions": {},
@@ -3583,132 +3452,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 2001,
-    "worker": "finish",
-    "token": "1282:finish:a77ce6fd-25b3-4b86-a1c4-bde9ad005455:finish:1:admit",
-    "fence": 1282,
-    "materialSha": "9db914b69dc5344e93a591f616ad78ff8734e8b1",
-    "expectedBase": "2b4a7a62fc2a1e190ceb7cf347a0ff9afc8d3b87",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798177739175,
-    "expiresAt": 1798181795023,
-    "patchId": "7719939a7ad69fbcbb5b01d5b0e0243c7d93dcb6",
-    "reviewRequest": "review:2001:2:7719939a7ad69fbcbb5b01d5b0e0243c7d93dcb6:2b4a7a62fc2a1e190ceb7cf347a0ff9afc8d3b87"
-  },
+  "active": null,
   "events": {
-    "finish:8d1f9f7b-e0ff-4db5-8fff-183598e3fa7d:finish:2:synchronized": {
-      "digest": "73e2195d10b313839f2549fa96668e4f015a3f76353d6c02ecfcaf6fbde9ac92",
-      "issue": 2001
-    },
-    "github:51733400852:1:completions:message:c96527772e238f5c4df037696d69037781050ad419e05d6639db4f73340c06ae": {
-      "digest": "24b9514c61de1c2844b5e12458a50d72bc20eb88c23187c05fc245baa8125616",
-      "issue": 2001
-    },
-    "github:51733400852:1:completions:message:a5b7201357a822250129d8c571aee2bfe61d1bfe6f4a3298889504356824eefc": {
-      "digest": "de946df4ddb87d3d0698436c41ce0f2d7679f91eeae7ed5d3ae24522a38f1451",
-      "issue": 2001
-    },
-    "github:51733400852:1:completions:message:b1ee741b79acd24e005bf134ecc4eb4a4892bc4ac1d63cd28c05443987ccff4d": {
-      "digest": "6f2fe6a84dc8af331fdd3b0a2a8a2547f81e9b552ded831b5089239612f8f683",
-      "issue": 2001
-    },
-    "finish:cd19e400-dedd-415e-be4c-e1aba35eed5e": {
-      "digest": "7581befb711931f35b9435821d37fca8b516bfcea66de19dbf52918d795efe3e",
-      "issue": 2001
-    },
-    "finish:3a01819a-f7a9-4d75-8df9-30d1d573cfcf": {
-      "digest": "62714cbc25e02f11246d42b25d92fa54e7d35dea20f43714e614712dd2a9f60b",
-      "issue": 2001
-    },
-    "finish:5e7c24f4-6516-4454-9552-f2921dd6cb4d": {
-      "digest": "e7506ffa5f11787b4a1f5c8685f92d48487e0dfac0ea1de2d4895200549c0885",
-      "issue": 2001
-    },
-    "finish:5083a739-ce23-4c20-bbd2-fd9b8a0a76ec": {
-      "digest": "595bed31884c498beb45b89e78332d39ffb6eb69c0a53b84b7124b7f936bb94e",
-      "issue": 2001
-    },
-    "finish:94a94d8c-d4f8-4299-b47d-25e7dbc67ba1": {
-      "digest": "ce73dc230bcf2a1fc57c6a04b57c891458a05e58bf5f6c8851535c49b5ff5de7",
-      "issue": 2001
-    },
-    "finish:0eab8d56-c093-4211-8091-0b7d338808b7": {
-      "digest": "955df775fc7d6555aba601f13e716ed0ad8b4d5b33f88e9d222f9441212aa1bc",
-      "issue": 2001
-    },
-    "finish:e56f5bbc-2240-488d-b018-b76003c5bc6d": {
-      "digest": "ecdf25138e9b001b5008b6796a7dfdd6a4e8967e279214319fed107295318f72",
-      "issue": 2001
-    },
-    "finish:22ad3c0f-1a67-4dc6-8bf1-75f224f11c57": {
-      "digest": "5ed27d12f0d55b0c63dad10917d64d2333adb30eace604eb7835b82ae9f0c49e",
-      "issue": 2001
-    },
-    "finish:7f0953ab-fd1a-4b7d-a3b3-ee702cdbe840": {
-      "digest": "16dc86f5bf8005c7645c2925c24147e19a69a76cc975be01bba96cc73a8196c7",
-      "issue": 2001
-    },
-    "finish:8d1f9f7b-e0ff-4db5-8fff-183598e3fa7d:finish:3:return": {
-      "digest": "d860a859309fcf9a997c45952f43a7f8f74c50b65b2127e8991be733ab2b7bfd",
-      "issue": 2001
-    },
-    "finish:a77ce6fd-25b3-4b86-a1c4-bde9ad005455:finish:2:synchronized": {
-      "digest": "51b8d23d0f3c08ec941b9229dfcb6183ebf10c36e8e2f442d6f5904ff74eb6c3",
-      "issue": 2001
-    },
-    "finish:a77ce6fd-25b3-4b86-a1c4-bde9ad005455:finish:3:s6-label": {
-      "digest": "05a0a5726bf945865b35ada7e933f996281c60fd1417911bfe4e86b4e1b06ed8",
-      "issue": 2001
-    },
-    "finish:a77ce6fd-25b3-4b86-a1c4-bde9ad005455:finish:4:review-requested": {
-      "digest": "5fde830e8f5c8cbcd463e475fe81659928638e57b4818e79f8baf1e738cff59c",
-      "issue": 2001
-    },
-    "github:51734672090:1:tick:0:review-retry": {
-      "digest": "ce093f11a20d46b52380f2304597884a92e30e488ab46d5b3c1b369d6592f588",
-      "issue": 2001
-    },
-    "github:51734672090:1:completions:notice:05314f9c691f98cecb3a294554ce5116880025f9681e8f4d2b25b2ceaa07ce17": {
-      "digest": "6c30b41b0c450e0466fffece7fc08b618d9e85b354e644aabdeee5b90a1ff395",
-      "issue": 2001
-    },
-    "github:51734672090:1:completions:message:05314f9c691f98cecb3a294554ce5116880025f9681e8f4d2b25b2ceaa07ce17": {
-      "digest": "1dd8e994d2e4ed818cb25f4891b973897dcd1a46dd74647e56a4e21985d56151",
-      "issue": 2001
-    },
-    "github:51734672090:1:completions:message:b43d78ed975c22c04c1d7565811c46d41704d74f31795d3772b6e92140a4ca48": {
-      "digest": "30c78e8f9dd37ed85d6c7d6dcf89e3a4e2eb9516d4354400e5688d438d37f856",
-      "issue": 2001
-    },
-    "github:51734672090:1:completions:message:c7f2e16755026f5ba0ff8d6c367f8fde7788521cb6ca734ec64d3b0fcde8eb71": {
-      "digest": "5d4a6daeac54652d473a5135cd23fc9ffae3a338a3e871ce100438682e59f043",
-      "issue": 2001
-    },
-    "github:51734672090:1:completions:message:2e411d0125ccabd2619ff64ea51cbd3988e5c1523d10048ec18d269c300cbf1f": {
-      "digest": "53ad23998bda625c698a9dae5bd26437c455ba464201febb2174ebeb4ed41dfa",
-      "issue": 2001
-    },
-    "finish:a77ce6fd-25b3-4b86-a1c4-bde9ad005455:finish:9:review-presentation": {
-      "digest": "6194befb67c22704983ada71758c4a45564b335d15b9b7f2faf29095c5f00015",
-      "issue": 2001
-    },
-    "finish:a77ce6fd-25b3-4b86-a1c4-bde9ad005455:finish:9:review-complete": {
-      "digest": "cd04a7788ad5324137cb99c8a96378c06f1f8b5ab6e522fc0e6c071a89ec3ee2",
-      "issue": 2001
-    },
-    "finish:a77ce6fd-25b3-4b86-a1c4-bde9ad005455:finish:10:automation-pending": {
-      "digest": "ce98b9955a8a9c665c37d61840f9415e7d363eeb61622597f695a6a7264edcb0",
-      "issue": 2001
-    },
-    "github:51735534374:1:tick:0:automation-pending": {
-      "digest": "e803b3fc198b92cc2cd49da883adfb47328b262390fc236612b7810c0c62ddec",
-      "issue": 2001
-    },
-    "finish:a77ce6fd-25b3-4b86-a1c4-bde9ad005455:finish:11:automation-pending": {
-      "digest": "82548b0b86a6f65b6e11e440b6e6894dc615255601cf2eb5f83dfd59a7cd906a",
-      "issue": 2001
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -3735,115 +3480,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:8d1f9f7b-e0ff-4db5-8fff-183598e3fa7d": {
-      "digest": "4849e2f695c98c97acfae3076045636cff2a48e596f63b2edf0e935def9929cd",
-      "issue": 2001,
-      "message": {
-        "kind": "queued",
-        "issue": 2001,
-        "at": 1798177162595,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "9db914b69dc5344e93a591f616ad78ff8734e8b1",
-        "delivered": true
-      }
-    },
-    "finish:8d1f9f7b-e0ff-4db5-8fff-183598e3fa7d:finish:1:admit": {
-      "digest": "25251a8c0d71650138898bac440eb6f82561461fad4ad0684726abb6a7562e9c",
-      "issue": 2001,
-      "message": {
-        "kind": "admitted",
-        "issue": 2001,
-        "at": 1798177167709,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "9db914b69dc5344e93a591f616ad78ff8734e8b1",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:8d1f9f7b-e0ff-4db5-8fff-183598e3fa7d:finish:3:return:return:2001": {
-      "digest": "d860a859309fcf9a997c45952f43a7f8f74c50b65b2127e8991be733ab2b7bfd",
-      "issue": 2001,
-      "message": {
-        "kind": "return",
-        "issue": 2001,
-        "at": 1798177715219,
-        "entry": 1,
-        "notice": {
-          "key": "1:Hosted S6 wait interrupted; its existing run remains discoverable",
-          "reason": "Hosted S6 wait interrupted; its existing run remains discoverable",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1798177715219,
-          "entry": 1,
-          "eventId": "finish:8d1f9f7b-e0ff-4db5-8fff-183598e3fa7d:finish:3:return:return:2001"
-        },
-        "delivered": true
-      }
-    },
-    "finish:a77ce6fd-25b3-4b86-a1c4-bde9ad005455": {
-      "digest": "dab0514e550e1662aa05994a075053c243d6256325d3bbddfa52f658588434b1",
-      "issue": 2001,
-      "message": {
-        "kind": "queued",
-        "issue": 2001,
-        "at": 1798177734906,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "9db914b69dc5344e93a591f616ad78ff8734e8b1",
-        "delivered": true
-      }
-    },
-    "finish:a77ce6fd-25b3-4b86-a1c4-bde9ad005455:finish:1:admit": {
-      "digest": "e6b670c87188fb8ee882204d4959d923f5c74ea1aca49322fbeafd0e55070702",
-      "issue": 2001,
-      "message": {
-        "kind": "admitted",
-        "issue": 2001,
-        "at": 1798177739175,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "9db914b69dc5344e93a591f616ad78ff8734e8b1",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:a77ce6fd-25b3-4b86-a1c4-bde9ad005455:finish:3:s6-complete": {
-      "digest": "4f4da30df8de1f203bebe81fee493efe22b37fc137cbd9655598540a0d6450e2",
-      "issue": 2001,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 2001,
-        "at": 1798177754309,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "9db914b69dc5344e93a591f616ad78ff8734e8b1",
-        "phase": "review",
-        "evidence": {
-          "id": "20261225T054111383-301605fd",
-          "requestId": "s6:2001:a4e0414000a2881b77b56b7b7671c248",
-          "runId": 51733476852,
-          "materialSha": "9db914b69dc5344e93a591f616ad78ff8734e8b1",
-          "status": "passed",
-          "finishedAt": "2026-12-25T05:47:52.925Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51733476852",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "- Пока этаж готовится, `_baseVb()` возвращает временный квадрат 1000×1000, и `_zoom` пересчитан относительно него. Прятание вкладки завершало переход досрочно и записывало это число в `houseplan_card_zoom_v1`. Теперь `_saveZoom()` молчит, пока рамка временная или вписывание ещё предстоит.\n- Признак «план был целиком» (#1956) терялся, если переход прерван. Теперь он переходит в уже существующий `_instantProjectionFit`, а в памяти страницы хранится полем `fit`.\n- После перехода карточка сверяет размер сцены. Раньше она сохраняла физический масштаб даже для целого плана; теперь целый план вписывается, как при обычном изменении окна.\n- Команда масштаба по-прежнему отменяет вписывание: сброс в `_prepareCameraCommand` перенесён после завершения перехода.\n- `smoke_projection_interrupted.mjs` придерживает только расчёт геометрии. До исправления 7 утверждений красные, после — зелёные.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
