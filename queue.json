@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53816,
-  "nextTicket": 1287,
+  "revision": 53817,
+  "nextTicket": 1288,
   "nextFence": 1287,
   "tasks": {
     "1210": {
@@ -2488,14 +2488,14 @@
       "track": "show",
       "layer": "product",
       "branch": "issue/2005-terminal-3d-input",
-      "materialSha": "be4a44d4f5e22731e7226820f97b99f742eb21c7",
+      "materialSha": "cef3b7c5e1e2a50d29600157685c2c373f9ee5a3",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1286,
-      "queued": false,
+      "ticket": 1287,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1798197677231,
-      "reviewEntry": 1,
+      "readyAt": 1798198959154,
+      "reviewEntry": 2,
       "patchId": "3c446550298ddc94203c45e48d200d4774ebb128",
       "changedFiles": [
         "demo/smoke_projection_interrupted.mjs",
@@ -2505,7 +2505,6 @@
         "src/houseplan-card.ts",
         "src/mode-transition-presentation.ts"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -3463,7 +3462,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    2005
+  ],
   "active": null,
   "events": {
     "finish:403f7072-fa8b-4fe6-a9e1-e15d07817840:finish:2:synchronized": {
@@ -3580,6 +3581,19 @@
           "detail": "Браузер: isometric live touch: failed; Браузер: wall occluded bodies: failed",
           "eventId": "finish:403f7072-fa8b-4fe6-a9e1-e15d07817840:finish:3:return:return:2005"
         }
+      }
+    },
+    "finish:36c4b529-b1c6-4001-8bad-8538028574c1": {
+      "digest": "b0d069b359483e1f59bfdc75955e5ca78221f140db7d739bc173372cc8e4da64",
+      "issue": 2005,
+      "message": {
+        "kind": "queued",
+        "issue": 2005,
+        "at": 1798198959154,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "cef3b7c5e1e2a50d29600157685c2c373f9ee5a3"
       }
     }
   },
