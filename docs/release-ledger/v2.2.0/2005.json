@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2005,
+  "baseStable": "v2.2.0",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "The v2.2.0 projection handoff re-enables taps before the final 3D frame matches the natural plan size, so the first tap can miss a device."
+}

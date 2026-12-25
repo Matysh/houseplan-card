@@ -93,8 +93,28 @@ export class ModeTransitionPresentation {
   sourceStageClass: string | null = null;
   private projectionWaiting = false;
   private projectionRendered = false;
+  private projectionInput: { request: number; layoutReady: boolean } | null = null;
 
   constructor(private readonly host: ModeTransitionPresentationHost) {}
+
+  get blocksProjectionInput(): boolean {
+    return !!this.projectionInput && this.projectionInput.request === this.host.modeTransitionRequest
+      && this.host.mode === 'view' && this.host.renderProjection === 'iso';
+  }
+
+  reconcileProjectionInput(): void {
+    if (!this.projectionInput) return;
+    if (!this.blocksProjectionInput) {
+      this.projectionInput = null;
+      return;
+    }
+    // A previous animated frame is not proof of the committed viewport.
+    // Reconcile after spatial sync has submitted the actual stage and camera.
+    if (this.projectionInput.layoutReady && this.host.projectionPaintReady()) {
+      this.projectionInput = null;
+      this.host.requestUpdate();
+    }
+  }
 
   adoptRenderedStyles(): void {
     this.nodeCache.clear();
@@ -408,6 +428,9 @@ export class ModeTransitionPresentation {
   private finish(state: ModeTransitionState): void {
     if (state.targetMode !== this.host.mode) return;
     const settledRequest = this.host.modeTransitionRequest;
+    const projectionInput = state.targetMode === 'view' && this.host.modeProjectionCrossing
+      && this.host.renderProjection === 'iso' ? { request: settledRequest, layoutReady: false } : null;
+    this.projectionInput = projectionInput;
     this.host.modeSceneFinishPending = true;
     this.host.modeProjectionSource = null; this.host.modeProjectionCrossing = false; this.projectionOpacity = 1; this.host.isoProjectionSnapshot = null;
     // The controller has released busy, but the endpoint dimensions are still
@@ -458,6 +481,12 @@ export class ModeTransitionPresentation {
       if (lostWithOutgoingUi) {
         (this.host.renderRoot.querySelector('.modetab.active') as HTMLElement | null)
           ?.focus?.({ preventScroll: true });
+      }
+      if (projectionInput && this.projectionInput === projectionInput) {
+        projectionInput.layoutReady = true;
+        // Let sync submit the measured endpoint before accepting a proof.
+        // The paint callback will wake the gate if the GPU is still behind.
+        this.host.requestUpdate();
       }
     });
   }

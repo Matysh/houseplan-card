@@ -867,7 +867,8 @@ export class HouseplanCard extends LitElement {
     structureScope: () => this._plan3dStructureScope(),
     frameScope: () => this._plan3dFrameScope(),
     continuityToken: () => this._continuity.token,
-    needsPaintProof: () => !this._continuity.hasCompleteFrame || this._continuity.state !== 'steady',
+    needsPaintProof: () => !this._continuity.hasCompleteFrame || this._continuity.state !== 'steady'
+      || this._modePresenter.blocksProjectionInput,
     // A layout-only refresh can settle the generic continuity flag while
     // the authoritative reconnect pair is still in flight.
     recoverySceneReady: () => this._loadOk && this.planHost.environment.connected
@@ -6758,6 +6759,7 @@ export class HouseplanCard extends LitElement {
     // A held stage still contains the previous presentation. It cannot
     // certify the new structure while the floor worker is preparing it.
     if (!this._modeProjectionSource && !(this._floorHolding && this._spatial.recovering)) this._spatial.sync();
+    this._modePresenter.reconcileProjectionInput();
     this._spatial.updateStartupShaders(this._stockShadersPending ? this.ownerDocument : undefined);
     this._syncFloorSwitch();
   }
@@ -16015,6 +16017,7 @@ export class HouseplanCard extends LitElement {
           data-hp-iso-stage=${iso ? '4' : nothing} data-hp-iso-structural-builds=${iso ? this._isoStructuralBuildCount : nothing}
           data-hp-iso-readiness=${this._isoFirstFrame.readiness(this._desiredProjection, projection, !!this._isoSceneRuntime) ?? nothing}
           ?inert=${live(this._rotationMotion.blocksInput || this._modeTransition.active || this._startupPending
+            || this._modePresenter.blocksProjectionInput
             || this._floorSwitch?.phase === 'waiting' || this._spatial.recovering
             || iso && cached3d && (!this._loadOk || !environment.connected))}
           ?data-hp-3d-recovery-waiting=${live(this._spatial.recovering)}

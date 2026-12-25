@@ -105,5 +105,49 @@ for (const [name, interrupt] of Object.entries(interruptions)) for (const chosen
     return rows;
   }, { name, chosen, pixels, command, KEY }));
 }
+// Keep the last animated frame on screen while the responsive stage takes
+// its natural size. Only the renderer is delayed; the card's input rules run
+// normally and must not expose targets from that old frame.
+await page.setViewportSize({ width: 1280, height: 720 });
+Object.assign(out, await page.evaluate(async () => {
+  const c = window.__card, t = window.__hpTest, host = document.getElementById('host');
+  await t.setVolumetricView(false);
+  await t.settled();
+  const presenter = c._modePresenter, settle = presenter.settle;
+  const originalWidth = host.style.width;
+  let endpointWidth, release, withheld = 0;
+  presenter.settle = function(state) {
+    if (c._modeProjectionCrossing && c._renderProjection === 'iso') {
+      const viewport = c._plan3dHost.viewport, paint = viewport.paint;
+      endpointWidth = state.to.stageWidth;
+      viewport.paint = () => { withheld++; };
+      release = () => { viewport.paint = paint; viewport.paint(); };
+      host.style.width = '920px';
+    }
+    return settle.call(this, state);
+  };
+  try {
+    const cfg = structuredClone(c._serverCfg);
+    for (const space of cfg.spaces) space.settings = { ...space.settings, show_borders: true };
+    cfg.settings = { ...cfg.settings, volumetric_view: true };
+    window.__pushServerConfig(cfg);
+    await window.__until(() => release && withheld > 0 && !c._modeTransitionBusy
+      && Math.abs(c._stageEl.clientWidth - endpointWidth) > 10
+      && !c._spatial.hasCurrentPaint(), 'resized 3D stage is waiting on its terminal paint');
+    const wasInert = c._stageEl.inert;
+    release();
+    release = null;
+    await window.__until(() => c._spatial.hasCurrentPaint() && !c._stageEl.inert,
+      'terminal 3D frame accepts input');
+    return {
+      'a resized 3D stage cannot receive input before its terminal frame': wasInert,
+      'the terminal frame restores input': c._spatial.hasCurrentPaint() && !c._stageEl.inert,
+    };
+  } finally {
+    presenter.settle = settle;
+    release?.();
+    host.style.width = originalWidth;
+  }
+}));
 checkAll(out);
 await finish(browser, out);
