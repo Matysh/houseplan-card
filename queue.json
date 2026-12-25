@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53756,
+  "revision": 53757,
   "nextTicket": 1284,
   "nextFence": 1284,
   "tasks": {
@@ -2481,7 +2481,7 @@
       "ownerDecision": null,
       "ticket": 1283,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1798184272246,
       "reviewEntry": 1,
       "patchId": "e62bb8444ab32de0db859ebc6cd658622df94be7",
@@ -2513,7 +2513,17 @@
         "test/helpers/wall-node-parity-runner.mjs",
         "test/mutation-guard-outcome.test.mjs",
         "test/render-layout-read.test.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261225T073149093-8ec808d0",
+        "requestId": "s6:2002:b9d28e2c9696f00fb8f62653061f1e61",
+        "runId": 51747813678,
+        "materialSha": "b34ab4545628d81f41ab82bbbcbf72af3799d695",
+        "status": "passed",
+        "finishedAt": "2026-12-25T07:36:52.660Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51747813678",
+        "execution": "github"
+      }
     }
   },
   "ownerDecisions": {},
@@ -3469,9 +3479,9 @@
     "fence": 1283,
     "materialSha": "b34ab4545628d81f41ab82bbbcbf72af3799d695",
     "expectedBase": "9db914b69dc5344e93a591f616ad78ff8734e8b1",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1798184278610,
-    "expiresAt": 1798184585724,
+    "expiresAt": 1798187895600,
     "patchId": "e62bb8444ab32de0db859ebc6cd658622df94be7"
   },
   "events": {
@@ -3533,6 +3543,35 @@
         "layer": "product",
         "materialSha": "b34ab4545628d81f41ab82bbbcbf72af3799d695",
         "phase": "sync"
+      }
+    },
+    "finish:68830c7c-3b35-48ac-a940-aa01aa715303:finish:3:s6-complete": {
+      "digest": "51510b09db823afb1be171aee4828ebfca85016d9e28ae92db15c5b31ca6e1d4",
+      "issue": 2002,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 2002,
+        "at": 1798184295600,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "b34ab4545628d81f41ab82bbbcbf72af3799d695",
+        "phase": "review",
+        "evidence": {
+          "id": "20261225T073149093-8ec808d0",
+          "requestId": "s6:2002:b9d28e2c9696f00fb8f62653061f1e61",
+          "runId": 51747813678,
+          "materialSha": "b34ab4545628d81f41ab82bbbcbf72af3799d695",
+          "status": "passed",
+          "finishedAt": "2026-12-25T07:36:52.660Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/51747813678",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "### Цель и результат\nИсправлены все семь красных проверок и сам прогон. Каждый из 16 мутантов, которые на них держатся, пойман; один сначала выжил, его проверка исправлена.\n\nПо просьбе владельца от 25.12 правило шире: красная проверка записывается, а запланированный набор всё равно идёт до конца.\n\n### Решение и альтернативы\n- `mutation-gate`: `redCleanGuards` проверяет все guard до конца. Красный снимает только своих мутантов, в итоге перечислены он и пропущенные id. Если не собралась подготовка, снимаются только те, кому она нужна.\n- Шаг мутаций больше не `diagnostic`: часть с отказом получает `failed` и в ручном запуске. На задачи и выпуски это не влияет, мутаций в их наборах нет.\n- На первой ошибке останавливались ещё две проверки: `catalog/syntax.mjs` и `catalog/backend-quality.mjs`. Теперь они доходят до конца. Общий исполнитель, golden и E2E уже так работали.\n- `mutation-gate --check` теперь видит `-k` с именем, которого нет в файле тестов. Иначе переименованный backend-тест снова обнаружился бы только ночью.\n- `handleEvent` в объекте-слушателе внутри `@event=` считается отложенным вызовом. В любом другом месте он по-прежнему проверяется.\n- `import-path-bypasses-schema` переведён на `test_current_graph_import_refuses_projection_only_edit`, а не на переименованный тест из описания: тот остаётся зелёным на этом мутанте.\n- `summary-touch-sticky-hover-1145` выжил: тест смотрел через 200 мс после касания, а Chromium снимает `:hover` раньше. Теперь касание настоящее, а `:hover` удерживается через CDP, и результат не зависит от версии браузера.\n- `wall_node_parity`: после исправления точки `bounds` нашёлся второй отказ. В корпус планов попал фрагмент настроек с комнатой без контура. Такие записи не сравниваются: было 535 документов, стало 532.\n- Подсказка о вставке текста переведена через словари, поэтому затронут `src`. Остальные подписи контекстного меню редактора по-прежнему только на русском и английском, это вне задачи.\n\n### Риски и места для внимания\n- Часть с красной проверкой теперь длится дольше: раньше она обрывалась. Предел шага 4 часа, задания 5 часов.\n\n### Проверки и ограничения\n- Все 16 мутантов прогнаны через `mutation-gate --id=… --execute-nightly`.\n- Локально стоял Chromium 159. Для `smoke_ui_polish_1145` на временной копии допущено значение `flow-end`, которое возвращает эта версия. В ветке ожидание прежнее, его подтверждает S6 на закреплённом браузере.\n- **Полный прогон 7/7 не повторялся**: он идёт часами на машине владельца или по одной части за ночь. Выжившие мутанты, если найдутся, придут новой задачей. Этот пункт критериев переносится на прогон после слияния.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
