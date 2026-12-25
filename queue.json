@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53842,
+  "revision": 53843,
   "nextTicket": 1289,
   "nextFence": 1289,
   "tasks": {
@@ -2506,7 +2506,28 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1798211433312,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "5e774c77b3f12d2d739de55d68c664e18def014e",
+      "review": {
+        "source": "published-release",
+        "sourceSha": "47274e8c6282613e9d128e91852a7fb5d79f7c87",
+        "tag": "v2.2.1-beta.2",
+        "verdict": "accepted",
+        "expectedBase": "cef3b7c5e1e2a50d29600157685c2c373f9ee5a3",
+        "patchId": "5e774c77b3f12d2d739de55d68c664e18def014e",
+        "materialSha": "d8d9af4b2d6efc759795be38f3e99527d850c27e"
+      },
+      "changedFiles": [
+        "custom_components/houseplan/const.py",
+        "custom_components/houseplan/manifest.json",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/RELEASE-NOTES.md",
+        "package-lock.json",
+        "package.json",
+        "src/houseplan-card.ts",
+        "src/houseplan-editor-runtime.ts"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -3461,12 +3482,17 @@
     "token": "1288:release-return-finish:3f29af7e-417c-45e6-81d0-e92dd31a5bb4:finish:1:admit",
     "fence": 1288,
     "materialSha": "d8d9af4b2d6efc759795be38f3e99527d850c27e",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "cef3b7c5e1e2a50d29600157685c2c373f9ee5a3",
+    "phase": "testing",
     "admittedAt": 1798211438802,
-    "expiresAt": 1798211738802
+    "expiresAt": 1798211746220,
+    "patchId": "5e774c77b3f12d2d739de55d68c664e18def014e"
   },
   "events": {
+    "release-return-finish:3f29af7e-417c-45e6-81d0-e92dd31a5bb4:finish:2:synchronized": {
+      "digest": "59a6c6b29f62631bdf879ff951a7d80296ae4a3045987877647c1c7c7930c071",
+      "issue": 2007
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
