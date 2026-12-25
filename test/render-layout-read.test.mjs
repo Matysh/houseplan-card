@@ -131,6 +131,17 @@ test('#1711 Properties selection cannot synchronously read layout through its ow
   ]);
 });
 
+test('#2002 a listener object in a template event is deferred, any other handleEvent is not', () => {
+  const card = body => ({ cardText: cardText.replace('_renderBody(){}',
+    `_renderBody(){ ${body} } click(){ return getComputedStyle(this); }`) });
+  const listener = '{ capture: true, handleEvent: event => this.click(event) }';
+  assert.deepEqual(inspect(summaryText, card(`return html\`<g @click=\${${listener}}></g>\`;`)), []);
+  for (const body of [`return html\`<g .listener=\${${listener}}></g>\`;`, `this.run(${listener});`,
+    'return html\`<g @click=\${{ capture: true, other: event => this.click(event) }}></g>\`;'])
+    assert.deepEqual(inspect(summaryText, card(body)),
+      ['_renderBody -> click forces layout: getComputedStyle'], body);
+});
+
 const labelText = `class RoomFurnitureOverlap {
   render(){} update(){ this.schedule(); }
   schedule = () => { requestAnimationFrame(() => {

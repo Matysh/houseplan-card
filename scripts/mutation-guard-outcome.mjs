@@ -237,6 +237,33 @@ export function staticTestNames(source) {
   return { names, dynamic };
 }
 
+/** `-k` of a backend guard, only when it is one plain name fragment. */
+function backendTestSelection(command) {
+  const words = shellWords(command);
+  const wrapper = words.findIndex((word) => word.endsWith('scripts/backend-test-guard.mjs'));
+  if (wrapper >= 0) {
+    return { pattern: words[wrapper + 1], files: [words[wrapper + 2] ?? 'tests_backend/test_ha_import_export.py'] };
+  }
+  const filter = words.indexOf('-k');
+  if (!words.includes('pytest') || filter < 0) return null;
+  return { pattern: words[filter + 1], files: words.filter((word) => /^tests_backend\/[\w/]+\.py$/.test(word)) };
+}
+
+/** #2002: a renamed backend test leaves its guard with nothing to run. */
+function backendSelectionProblem(command, read) {
+  const { pattern, files = [] } = backendTestSelection(command) ?? {};
+  if (!files.length || !/^\w+$/.test(pattern ?? '')) return null;
+  const missing = files.filter((file) => read(file) == null);
+  if (missing.length) return { level: 'error', text: `нет файла ${missing.join(' ')}` };
+  const source = files.map((file) => read(file)).join('\n').toLowerCase(), wanted = pattern.toLowerCase();
+  const names = [...files, ...[...source.matchAll(/^\s*(?:async\s+)?(?:def|class)\s+(\w+)/gm)].map((match) => match[1])];
+  if (names.some((name) => name.toLowerCase().includes(wanted))) return null;
+  // -k also matches parameter ids, which are only known to pytest itself.
+  return source.includes(wanted)
+    ? { level: 'warn', text: `-k ${pattern}: в ${files.join(' ')} нет теста с таким именем, только текст` }
+    : { level: 'error', text: `-k ${pattern} не совпадает ни с одним тестом в ${files.join(' ')} (#2002)` };
+}
+
 /**
  * Registry-time check of one guard: every name-filtered `node --test` must
  * match at least one static test name in its files. `read(file)` returns the
@@ -245,6 +272,8 @@ export function staticTestNames(source) {
 export function staticTestSelectionProblems(guard, read) {
   const problems = [];
   for (const command of splitAndChain(guard)) {
+    const backend = backendSelectionProblem(command, read);
+    if (backend) problems.push(backend);
     const selection = nodeTestSelection(command);
     if (!selection) continue;
     if (!selection.files.length || selection.files.some((file) => /[*?[]/.test(file))) continue;

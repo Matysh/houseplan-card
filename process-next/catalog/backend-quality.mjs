@@ -15,14 +15,16 @@ export function runBackendQuality(files, { root = process.cwd(), execute = spawn
   if (!files.length || files.some(file => !backendPython.test(file)))
     throw Error('Expected nonempty exact custom_components/houseplan Python source selection');
   for (const file of files) if (!statSync(within(root, file)).isFile()) throw Error('Expected source file: ' + file);
+  const failed = [];
   for (const args of [
     ['-m', 'ruff', 'check', '--', ...files],
     ['-m', 'mypy', '--', ...files],
   ]) {
     const child = execute('python3', args, { cwd: root, stdio: 'inherit', shell: false });
     if (child.error) throw child.error;
-    if (child.status !== 0) throw Error(`${args[1]} failed (${child.signal || (child.status ?? 'no result')})`);
+    if (child.status !== 0) failed.push(`${args[1]} failed (${child.signal || (child.status ?? 'no result')})`);
   }
+  if (failed.length) throw Error(failed.join('; '));
   console.log(`Backend quality: ${files.length} changed source files passed ruff + mypy`);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href)

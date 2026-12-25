@@ -574,6 +574,7 @@
   "toast.ha_disabled_add": "Un objet Home Assistant désactivé ne peut pas être ajouté au plan. Activez-le d’abord dans Home Assistant.",
   "toast.ha_binding_unverified": "L’état de l’objet n’a pas pu être vérifié via le registre Home Assistant. L’affichage et les actions sont temporairement indisponibles.",
   "toast.markup_needs_server": "Le tracé est disponible une fois la configuration déplacée sur le serveur",
+  "toast.paste_keyboard": "Collez le texte avec le clavier",
   "toast.space_order_changed": "L’ordre a changé. Si une carte fixe son étage par numéro, vérifiez ces tableaux de bord.",
   "toast.conflict": "La configuration a été modifiée dans une autre fenêtre — données actualisées, répétez votre dernière action",
   "toast.cfg_save_failed": "Échec de l’enregistrement de la configuration : {err}",

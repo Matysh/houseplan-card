@@ -1,4 +1,5 @@
 /** #1145: real dialog/picker styles, native input and measured small controls. */
+import { adoptCurrentGraph } from './helpers/graph-fixture.mjs';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {launch,check,finish,requirePinnedBrowser} from './serve.mjs';
 import {singleButtonBorder} from './helpers/button-paint-1440.mjs';
@@ -64,6 +65,7 @@ try {
  await card.locator('[data-hp=settings]').click();
  const settings=card.locator('hp-dialog[data-kind=settings][icon="mdi:cog-outline"]');
  await settings.locator('[data-section-target=data]').click();
+ await adoptCurrentGraph(page);
  const optimizeName=await card.evaluate(c=>c._t('gs.align_all'));
  await settings.getByRole('button',{name:optimizeName,exact:true}).click();
  const optimize=card.locator('hp-dialog[data-kind=settings][icon="mdi:broom"]');await optimize.waitFor({state:'visible'});
@@ -138,8 +140,16 @@ try {
  // Native tap on the actual summary toggle: sticky :hover needs real touch.
  const summary=card.locator('[data-hp=summary-toggle]');await summary.waitFor({state:'visible'});
  await page.mouse.move(5,5);const plain=await summary.evaluate(e=>getComputedStyle(e).backgroundColor);
- await summary.tap();await page.waitForTimeout(200);
+ await summary.tap();
+ // How long :hover outlives a tap depends on the browser version (#2002): keep it on, the way a sticky one stays.
+ const cdp=await page.context().newCDPSession(page);
+ await cdp.send('DOM.enable');await cdp.send('CSS.enable');await cdp.send('DOM.getDocument',{depth:-1,pierce:true});
+ const {result:{objectId}}=await cdp.send('Runtime.evaluate',{expression:"document.querySelector('#host > houseplan-card').shadowRoot.querySelector('[data-hp=summary-toggle]')"});
+ const {nodeId}=await cdp.send('DOM.requestNode',{objectId});
+ await cdp.send('CSS.forcePseudoState',{nodeId,forcedPseudoClasses:['hover']});await page.waitForTimeout(250);
+ check('AC6 the tapped button is under :hover',await summary.evaluate(e=>e.matches(':hover')));
  check('AC6 native touch leaves no sticky hover',await summary.evaluate((e,plain)=>getComputedStyle(e).backgroundColor===plain,plain));
+ await cdp.detach();
  // A touch-only context correctly advertises no fine-pointer capability; use
  // an ordinary desktop context for the distinct native mouse/keyboard case.
  const desktop=await launch({width:1100,height:900});

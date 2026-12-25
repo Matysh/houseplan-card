@@ -7,6 +7,7 @@ import {
   runMutationLifecycle, splitAndChain,
 } from '../scripts/mutation-guard-outcome.mjs';
 import { attributeSetupFailure } from '../scripts/mutation-attribution.mjs';
+import { redCleanGuards } from '../scripts/mutation-execution.mjs';
 
 const result = (status, output = '') => ({ status, stdout: output, stderr: '' });
 
@@ -316,4 +317,29 @@ test('#650 registry: every name-filtered guard matches a static test name', () =
   const errors = MUTANTS.flatMap((m) => staticTestSelectionProblems(m.guard, read)
     .filter((p) => p.level === 'error').map((p) => `${m.id}: ${p.text}`));
   assert.deepEqual(errors, []);
+});
+
+test('#2002 a backend guard must name a test that still exists', () => {
+  const read = (file) => file === 'tests_backend/test_a.py'
+    ? '@pytest.mark.parametrize("kind", ["by_param"])\nasync def test_kept_name(kind):\n    pass\n' : null;
+  const problems = (guard) => staticTestSelectionProblems(guard, read).map((problem) => problem.level);
+  for (const run of ['node scripts/backend-test-guard.mjs NAME tests_backend/test_a.py',
+    'python3 -m pytest tests_backend/test_a.py -q -k NAME']) {
+    assert.deepEqual(problems(run.replace('NAME', 'kept_name')), []);
+    assert.deepEqual(problems(run.replace('NAME', 'renamed_away')), ['error']);
+    assert.deepEqual(problems(run.replace('NAME', 'by_param')), ['warn'], 'only pytest knows parameter ids');
+  }
+  assert.deepEqual(problems('python -m pytest tests_backend/test_gone.py -k x'), ['error']);
+  assert.deepEqual(problems('python -m pytest tests_backend/test_a.py -k "x or y"'), [], 'an expression is left to pytest');
+});
+
+test('#2002 a red clean guard does not stop the others', () => {
+  const lines = [], runs = [];
+  const red = redCleanGuards([{ guard: 'node a.mjs' }, { guard: 'prepare && node b.mjs' }, { guard: 'node a.mjs' }, { guard: 'node c.mjs' }],
+    (command) => { runs.push(command); return { command, ...result(command === 'node c.mjs' ? 0 : 1, 'AssertionError: x') }; },
+    (line) => lines.push(line));
+  assert.deepEqual([...red], ['node a.mjs', 'prepare && node b.mjs']);
+  assert.deepEqual(runs, ['node a.mjs', 'prepare', 'node c.mjs'], 'each guard runs once, to the end of the list');
+  assert.deepEqual(lines.filter((line) => /^(ok|FAIL)/.test(line)), [
+    'FAIL чистый прогон: node a.mjs красный без мутанта', 'FAIL чистая подготовка: prepare', 'ok   чистый прогон: node c.mjs']);
 });

@@ -3,12 +3,14 @@ import test from 'node:test';
 import { inputIdentity } from '../lib/storage.mjs';
 import { GOLDEN_CAPTURE_INPUTS } from '../../scripts/source-fingerprint.mjs';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { runBackendQuality } from '../catalog/backend-quality.mjs';
 import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { planProfile, discoverReleaseTests, inventory, CRITICAL_NODE, BETA_SMOKES, BETA_GOLDEN, BETA_E2E } from '../lib/catalog.mjs';
+import { classifyRun } from '../lib/runner.mjs';
 import { selectExact, BETA_PANEL_GOLDEN, BETA_LOVELACE_GOLDEN, BETA_STATIC_GOLDEN, GOLDEN_ADDITIONS } from '../catalog/selections.mjs';
 import { prepareGoldenSelection, goldenHarnessScenario, goldenRunSelection } from '../catalog/golden-selection.mjs';
 import { GOLDEN_SCENARIOS } from '../../demo/golden/matrix.mjs';
@@ -209,6 +211,25 @@ test('stable retains beta identities for reuse and separates converter failure f
   }
   assert.ok(!beta.steps.some(item => item.id === 'site-release'));
   assert.ok(!stable.steps.some(item => item.id.startsWith('mutation') || item.id === 'infra-behavior'));
+});
+
+test('#2002 a failed mutation part makes its own run failed, not passed', async () => {
+  const profile = await planProfile({ root, event: 'mutation', mutationShard: '1/7' });
+  const outcome = status => classifyRun(profile.steps.map(item => ({ ...item, status: item.id === 'mutation-shard' ? status : 'passed' })));
+  assert.equal(outcome('failed'), 'failed'); assert.equal(outcome('passed'), 'passed');
+});
+
+test('#2002 syntax and backend quality record a red item and still check the rest', async t => {
+  const dir = await mkdtemp(resolve(tmpdir(), 'red-continues-')); t.after(() => rm(dir, { recursive: true, force: true }));
+  const files = ['a.json', 'b.json', 'c.json'].map(name => resolve(dir, name));
+  for (const [index, text] of ['{', '{}', ']'].entries()) await writeFile(files[index], text);
+  const run = spawnSync(process.execPath, [resolve(root, 'process-next/catalog/syntax.mjs'), ...files], { cwd: root, encoding: 'utf8' });
+  assert.equal(run.status, 1);
+  assert.ok(run.stdout.includes(`failed: ${files[0]}, ${files[2]}`), run.stdout);
+  const tools = [];
+  assert.throws(() => runBackendQuality(['custom_components/houseplan/const.py'], { root,
+    execute: (_command, args) => { tools.push(args[1]); return { status: 1 }; } }), /ruff failed .*mypy failed/);
+  assert.deepEqual(tools, ['ruff', 'mypy']);
 });
 
 test('release discovery excludes the retired process and addressed infrastructure tests', () => {

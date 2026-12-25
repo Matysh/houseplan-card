@@ -574,6 +574,7 @@
   "toast.ha_disabled_add": "Devre dışı bir Home Assistant nesnesi plana eklenemez. Önce Home Assistant’ta etkinleştirin.",
   "toast.ha_binding_unverified": "Nesnenin durumu Home Assistant kayıt defterinden doğrulanamadı. Gösterim ve eylemler geçici olarak kullanılamıyor.",
   "toast.markup_needs_server": "Çizim, yapılandırma sunucuya taşındıktan sonra kullanılabilir",
+  "toast.paste_keyboard": "Metni klavyeyle yapıştırın",
   "toast.space_order_changed": "Sıra değişti. Kartlarda kat numarayla sabitlendiyse o panelleri kontrol edin.",
   "toast.conflict": "Yapılandırma başka bir pencerede değiştirildi — veriler yenilendi, son işleminizi tekrarlayın",
   "toast.cfg_save_failed": "Yapılandırma kaydedilemedi: {err}",

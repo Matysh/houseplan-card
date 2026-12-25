@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The clipboard hint of the editors is translated into every language. Seven outdated checks behind the mutation run are repaired, and a red check no longer stops a run: it is recorded and the planned set continues. [#2002](https://github.com/Matysh/houseplan-card/issues/2002)
 - The whole plan stays whole when 3D is turned on and the window is resized, the tab is hidden or the page is left meanwhile. A passing scale is no longer remembered. [#2001](https://github.com/Matysh/houseplan-card/issues/2001)
 - Fourteen browser checks open Optimize on a plan in the current format, and the light badge check turns Glow on by its own setting. [#1999](https://github.com/Matysh/houseplan-card/issues/1999)
 - A new floor always opens with its own view instead of the zoom and position of the previous one. [#2000](https://github.com/Matysh/houseplan-card/issues/2000)

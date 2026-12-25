@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2002,
+  "baseStable": "v2.2.0",
+  "category": "stable-fix",
+  "userAffected": false,
+  "rationale": "v2.2.0 shows the editor clipboard hint in English outside Russian; it appears only when the browser denies clipboard access. The rest repairs checks and the mutation run."
+}

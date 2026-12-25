@@ -226,7 +226,7 @@ export async function planProfile({ root, event = 'task', issue, track = 'show',
       steps.push(step('mutation-shard', `Фоновые мутации: часть ${mutationShard}`,
         ['node', 'scripts/mutation-gate.mjs', `--shard=${mutationShard}`, '--execute-nightly'],
         [...browserInputs, ...pythonInputs, 'scripts/mutation-*.mjs', 'scripts/mutations/**/*.mjs', 'test/**/*.mjs'],
-        ['demo-assets', 'test-build'], { timeoutMs: 14400000, diagnostic: true }));
+        ['demo-assets', 'test-build'], { timeoutMs: 14400000 }));
     }
     result.limitations.push('No mutation run is part of task/beta/stable/hotfix.'); return finalize(root, result);
   }

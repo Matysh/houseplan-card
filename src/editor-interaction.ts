@@ -444,7 +444,7 @@ export class EditorInteraction {
         void navigator.clipboard?.readText().then(value => {
           if (!this.valid(scope) || !control.isConnected) return;
           control.focus({ preventScroll: true }); document.execCommand('insertText', false, value);
-        }).catch(() => this.host._showToast(this.text('Use your keyboard to paste', 'Вставьте текст с клавиатуры'), 'editor-paste'));
+        }).catch(() => this.host._showToast(this.host._t('toast.paste_keyboard'), 'toast.paste_keyboard'));
       }, readOnly || !navigator.clipboard?.readText),
       this.item('undo-input', this.text('Undo input', 'Отменить ввод'), () => perform('undo'), readOnly),
     ];

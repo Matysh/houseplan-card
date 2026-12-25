@@ -231,9 +231,9 @@ export async function main(argv) {
   reportPlanMetrics();
   const bundleSeed = planNeedsBundleSeed(toRun) ? makeBundleSeed() : null;
   try {
-  if (!runCleanGuards(toRun, { bundleSeed })) return 2;
+  const redGuards = runCleanGuards(toRun, { bundleSeed });
   let caught = 0;
-  let unverifiable = false;
+  let unverifiable = redGuards.size > 0;
   // #568: свидетель, который не готовится к прогону, ломает гейт той задачи,
   // чей дифф его выбрал, — а причина может лежать в чужом коммите. Тогда автор
   // либо чинит чужое, либо стоит; я сам потерял на этом два круга. Поэтому
@@ -241,7 +241,9 @@ export async function main(argv) {
   // диапазона. Ложных срабатываний тут быть не может — сравниваются два
   // прогона одного и того же мутанта, а не код с ожиданием.
   const preExisting = [];
+  const skipped = [];
   for (const entry of plan) {
+    if (redGuards.has(entry.mutant.guard)) { skipped.push(entry.mutant.id); continue; }
     const outcome = runMutant(entry.mutant, { bundleSeed });
     if (!isProofOutcome(outcome)) {
       if (outcome.kind === MUTATION_OUTCOME.SETUP) {
@@ -263,6 +265,10 @@ export async function main(argv) {
     }
     caught++;
     if (ledger) recordCaught(ledgerArg, ledger, entry.mutant, entry.fingerprint, outcome.proof);
+  }
+  if (redGuards.size) {
+    console.log(`\nкрасных проверок без мутанта: ${redGuards.size}; из-за них не запущено мутантов: `
+      + `${skipped.length} (${skipped.join(', ')})`);
   }
   console.log(`\nпоймано ${caught} из ${toRun.length - preExisting.length}`);
   if (preExisting.length) {

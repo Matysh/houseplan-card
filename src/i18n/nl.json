@@ -574,6 +574,7 @@
   "toast.ha_disabled_add": "Een uitgeschakeld Home Assistant-object kan niet aan de plattegrond worden toegevoegd. Schakel het eerst in Home Assistant in.",
   "toast.ha_binding_unverified": "De objectstatus kon niet via het Home Assistant-register worden gecontroleerd. Weergave en acties zijn tijdelijk niet beschikbaar.",
   "toast.markup_needs_server": "Tekenen is mogelijk nadat de configuratie naar de server is verplaatst",
+  "toast.paste_keyboard": "Plak de tekst met het toetsenbord",
   "toast.space_order_changed": "Volgorde gewijzigd. Als een kaart een verdieping op nummer vastzet, controleer dan die dashboards.",
   "toast.conflict": "De configuratie is in een ander venster gewijzigd — gegevens zijn vernieuwd, herhaal je laatste actie",
   "toast.cfg_save_failed": "Kan configuratie niet opslaan: {err}",

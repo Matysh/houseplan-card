@@ -574,6 +574,7 @@
   "toast.ha_disabled_add": "Ein deaktiviertes Home Assistant-Objekt kann nicht dem Plan hinzugefügt werden. Aktivieren Sie es zuerst in Home Assistant.",
   "toast.ha_binding_unverified": "Der Status des Objekts konnte über das Home Assistant-Register nicht überprüft werden. Anzeige und Aktionen sind vorübergehend nicht verfügbar.",
   "toast.markup_needs_server": "Markup ist verfügbar, nachdem die Konfiguration auf den Server verschoben wurde.",
+  "toast.paste_keyboard": "Fügen Sie den Text mit der Tastatur ein",
   "toast.space_order_changed": "Reihenfolge geändert. Wenn eine Karte ihr Stockwerk nach Nummer festlegt, überprüfen Sie diese Paneele.",
   "toast.conflict": "Die Konfiguration wurde in einem anderen Fenster geändert — Daten aktualisiert, wiederholen Sie Ihre letzte Aktion.",
   "toast.cfg_save_failed": "Speichern der Konfiguration fehlgeschlagen: {err}",

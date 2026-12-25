@@ -200,44 +200,51 @@ export function runMutant(mutant, { ref = 'HEAD', bundleSeed = null } = {}) {
   }
 }
 
-// Чистый прогон каждого guard ровно один раз: тест, красный и без мутанта,
-// «ловит» поломку тривиально и не доказывает ничего.
+/**
+ * Чистый прогон каждого guard ровно один раз: тест, красный и без мутанта,
+ * «ловит» поломку тривиально и не доказывает ничего. Возвращает такие guard;
+ * остальные проверяются до конца: раньше первая красная останавливала всю
+ * часть, и ни один её мутант не запускался (#2002).
+ */
+export function redCleanGuards(mutants, execute, log = console.log) {
+  const red = new Set();
+  for (const guard of new Set(mutants.map((m) => m.guard))) {
+    const mutant = mutants.find((item) => item.guard === guard);
+    const outcome = runGuardPhases(guard, { proof: mutant.oracle || MUTATION_PROOF.ASSERTION, execute });
+    if (outcome.kind === MUTATION_OUTCOME.SURVIVED) {
+      log(`ok   чистый прогон: ${guard}`);
+      continue;
+    }
+    red.add(guard);
+    // Формат читает mutation-gate-report.mjs — менять синхронно.
+    if (outcome.kind === MUTATION_OUTCOME.SETUP) log(`FAIL чистая подготовка: ${outcome.command}`);
+    else if (outcome.kind === MUTATION_OUTCOME.INTERRUPTED) log(`FAIL чистая инфраструктура: ${outcome.command || guard}`);
+    else log(`FAIL чистый прогон: ${guard} красный без мутанта`);
+    if (outcome.detail) log(outcome.detail.slice(-1500));
+  }
+  return red;
+}
+
+/** Красные guard чистого дерева. Не собравшаяся подготовка снимает только тех, кому она нужна. */
 export function runCleanGuards(mutants, { bundleSeed = null } = {}) {
-  const guards = [...new Set(mutants.map((m) => m.guard))];
-  const dir = makeWorktree();
-  try {
-    try {
-      if (guards.some(guardNeedsBundle)) {
-        buildBundle(dir);
-        if (bundleSeed) captureBundleSeed(dir, bundleSeed);
-      }
-      // Один worktree на все чистые гварды — значит и компиляция одна.
-      if (guards.some(guard => guardNeedsTestBuild(guard))) buildTestBuild(dir);
-    } catch (error) {
+  const dir = makeWorktree(), unprepared = new Set();
+  const prepare = (needs, build) => {
+    const guards = [...new Set(mutants.map((m) => m.guard))].filter((guard) => needs(guard));
+    if (!guards.length) return;
+    try { build(); } catch (error) {
       console.log(`FAIL чистая подготовка: ${error.message}`);
-      return false;
+      for (const guard of guards) unprepared.add(guard);
     }
-    for (const guard of guards) {
-      const mutant = mutants.find((item) => item.guard === guard);
-      const outcome = runGuardPhases(guard, {
-        proof: mutant?.oracle || MUTATION_PROOF.ASSERTION,
-        execute: (command) => sh(command, dir),
-      });
-      if (outcome.kind !== MUTATION_OUTCOME.SURVIVED) {
-        if (outcome.kind === MUTATION_OUTCOME.SETUP) {
-          console.log(`FAIL чистая подготовка: ${outcome.command}`);
-        } else if (outcome.kind === MUTATION_OUTCOME.INTERRUPTED) {
-          console.log(`FAIL чистая инфраструктура: ${outcome.command || guard}`);
-        } else {
-          // Формат читает mutation-gate-report.mjs — менять синхронно.
-          console.log(`FAIL чистый прогон: ${guard} красный без мутанта`);
-        }
-        if (outcome.detail) console.log(outcome.detail.slice(-1500));
-        return false;
-      }
-      console.log(`ok   чистый прогон: ${guard}`);
-    }
-    return true;
+  };
+  try {
+    prepare(guardNeedsBundle, () => {
+      buildBundle(dir);
+      if (bundleSeed) captureBundleSeed(dir, bundleSeed);
+    });
+    // Один worktree на все чистые гварды — значит и компиляция одна.
+    prepare(guardNeedsTestBuild, () => buildTestBuild(dir));
+    const red = redCleanGuards(mutants.filter((m) => !unprepared.has(m.guard)), (command) => sh(command, dir));
+    return new Set([...unprepared, ...red]);
   } finally {
     dropWorktree(dir);
   }

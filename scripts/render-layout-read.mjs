@@ -128,6 +128,10 @@ function deferredCallback(node) {
   while (ts.isConditionalExpression(value.parent)
     && (value === value.parent.whenTrue || value === value.parent.whenFalse))
     value = value.parent;
+  // Lit also takes a listener object: @click=${{ capture: true, handleEvent }}.
+  if (ts.isPropertyAssignment(value.parent) && value.parent.initializer === value
+      && targetName(value.parent.name) === 'handleEvent' && ts.isTemplateSpan(value.parent.parent.parent))
+    value = value.parent.parent;
   if (ts.isTemplateSpan(value.parent)) {
     const span = value.parent;
     const template = span.parent;

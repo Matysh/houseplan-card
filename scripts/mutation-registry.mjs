@@ -10042,7 +10042,7 @@ const MUTANT_DEFINITIONS = [
   },
   {
     id: 'import-path-bypasses-schema',
-    guard: 'node scripts/backend-test-guard.mjs import_document_canonicalizes_external_coordinates',
+    guard: 'node scripts/backend-test-guard.mjs current_graph_import_refuses_projection_only_edit',
     because: 'an externally assembled backup is an independent source of noisy geometry and '
       + 'must enter preview and storage through the same canonical schema as the live card',
     patches: [{
@@ -11128,7 +11128,7 @@ const MUTANT_DEFINITIONS = [
   },
   {
     id: 'opening-repair-skipped-1033',
-    guard: 'node scripts/backend-test-guard.mjs issue1033',
+    guard: 'node scripts/backend-test-guard.mjs graph_backup_detaches_invalid_opening',
     because: '#1033 AC4/AC5: a file with an opening off its wall must import repaired and '
       + 'reported, not be refused as invalid_config.',
     patches: [{
@@ -11139,7 +11139,7 @@ const MUTANT_DEFINITIONS = [
   },
   {
     id: 'opening-repair-no-confirmation-1033',
-    guard: 'node scripts/backend-test-guard.mjs issue1033',
+    guard: 'node scripts/backend-test-guard.mjs graph_backup_detaches_invalid_opening',
     because: '#1033 К4: keeping an opening off its wall is a change the server must make '
       + 'the person confirm; the UI checkbox alone is no guarantee.',
     patches: [{
