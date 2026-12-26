@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 3067,
+  "revision": 3068,
   "active": "beta221b3-20261226-2",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -933372,7 +933372,7 @@
         "sha": "08fe3c972055e4209090ea0d293418aafd3a3f5b",
         "requestId": "ship-review:dad7e1100c8d0af7653257335f384c5c77fe7d2b9d7b15a9041dbbdd17240719",
         "selectionDigest": "c9ac44564d1c02f59a97c27451fcd3586e74b2976a9327d84a83a44c6313f3c3",
-        "status": "pending",
+        "status": "not-required",
         "inventoryComplete": true
       }
     }
@@ -941842,7 +941842,8 @@
     "beta221b3:abandon": "5588765f74b4959cc47dce4e32a98729e3a977d8629c83efd62883d671fa554f",
     "beta221b3r2:create": "129f3aa0fef6b1ffcfc35c94495d3bc0f59f113b281f54fe5abab9666d6bddc7",
     "beta221b3r2:fix1": "6f4782f7f6ccb0ec540019d7edbf5c7846d4cd485d3aac381a55d5590e088e3f",
-    "ship-review:prepare:9acb21da-b1d9-4127-8d38-52f5de0e0a82": "8c43b5270860a1cda8e29d489db29f42c96fdea104104692a5c392805d4816b3"
+    "ship-review:prepare:9acb21da-b1d9-4127-8d38-52f5de0e0a82": "8c43b5270860a1cda8e29d489db29f42c96fdea104104692a5c392805d4816b3",
+    "ship-review:result:3fd71c8e-5089-46db-a266-6dbf14d13cc2": "fc0c26245be9df6efa10822b8e4833f278ef5e5c3000c00b2653779e80e64f49"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
@@ -978388,7 +978389,17 @@
         ],
         "unclassified": []
       },
-      "result": null
+      "result": {
+        "kind": "ship-batch",
+        "requestId": "ship-review:dad7e1100c8d0af7653257335f384c5c77fe7d2b9d7b15a9041dbbdd17240719",
+        "candidateId": "beta221b3-20261226-2",
+        "materialSha": "08fe3c972055e4209090ea0d293418aafd3a3f5b",
+        "base": "9359180402c092a1bd005aa4af7475fd33b5b6b0",
+        "selectionDigest": "c9ac44564d1c02f59a97c27451fcd3586e74b2976a9327d84a83a44c6313f3c3",
+        "verdict": "not-required",
+        "createdAt": "2026-12-26T00:24:56.821Z",
+        "markdown": "Пакетное ревью ship перед v2.2.1-beta.3: новых непросмотренных изменений нет.\n\nЗадач ship в кандидате: 10; засчитано прежних принятых результатов: 10."
+      }
     }
   }
 }
