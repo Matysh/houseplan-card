@@ -94,6 +94,16 @@ test('GitHub Contents CAS passes exact blob identity and maps a conflict to retr
   await assert.rejects(store.compareAndSwap({ blobSha: B, headSha: A }, initialQueueState()), StateConflict);
   assert.equal(posted.previousSha, B); assert.equal(posted.branch, 'process-state');
 });
+test('state is stored without indentation and an indented file is rewritten compactly', async () => {
+  const state = initialQueueState(); let stored = JSON.stringify(state, null, 2) + '\n';
+  const store = new GitHubQueueStore({ activated: true, getRef: async () => ({ object: { sha: A } }),
+    getContents: async () => ({ sha: B, encoding: 'base64', content: Buffer.from(stored).toString('base64') }),
+    putContents: async (_path, { content }) => { stored = content; return { content: { sha: A }, commit: { sha: B } }; } });
+  const before = await store.read();
+  await store.compareAndSwap(before.version, before.state);
+  assert.equal(stored, JSON.stringify(state) + '\n');
+  assert.deepEqual((await store.read()).state, state);
+});
 test('missing state branch is not silently initialized and a read uses the observed immutable commit', async () => {
   const missing = new GitHubQueueStore({ getRef: async () => { throw new GitHubError(404, 'missing'); } });
   await assert.rejects(missing.read(), /explicit activation/);

@@ -197,6 +197,10 @@ export class GitHubClient {
   }
 }
 
+/** State files are read by programs only. Indentation was 43% of the release
+ * state and pushed it over the size GitHub accepts for one contents write. */
+const serializedState = state => JSON.stringify(state) + '\n';
+
 /** One dedicated state file/branch. Never creates a missing branch as a side effect of reading. */
 export class GitHubQueueStore {
   constructor(client, { branch = 'process-state', path = 'queue.json', initial = initialQueueState, wait = sleep } = {}) {
@@ -227,7 +231,7 @@ export class GitHubQueueStore {
     try {
       if ((await this.client.getRef(this.branch)).object.sha !== version.headSha) throw new StateConflict();
       const result = await this.client.putContents(this.path, { branch: this.branch, previousSha: version.blobSha,
-        content: JSON.stringify(state, null, 2) + '\n', message: 'process-next: queue state' });
+        content: serializedState(state), message: 'process-next: queue state' });
       return { blobSha: result.content.sha, headSha: result.commit.sha };
     } catch (error) { if ([409, 422].includes(error.status)) throw new StateConflict(); throw error; }
   }
@@ -241,7 +245,7 @@ export class GitHubQueueStore {
     // Keep ancestry, not the source tree: inherited workflows run on state writes.
     // Publish the ref only after the state-only tree is complete.
     const tree = await this.client.request('POST', `${this.client.root}/git/trees`, {
-      tree: [{ path: this.path, mode: '100644', type: 'blob', content: JSON.stringify(this.initial(), null, 2) + '\n' }],
+      tree: [{ path: this.path, mode: '100644', type: 'blob', content: serializedState(this.initial()) }],
     });
     const commit = await this.client.request('POST', `${this.client.root}/git/commits`, {
       message: 'process-next: initialize state-only branch', tree: tree.sha, parents: [baseSha],
@@ -284,7 +288,7 @@ export class GitAdapter {
     const index = join(tmpdir(), `houseplan-queue-${randomUUID()}.index`), env = { GIT_INDEX_FILE: index };
     try {
       await this.git(['read-tree', parent], { env });
-      const blob = await this.git(['hash-object', '-w', '--stdin'], { input: JSON.stringify(state, null, 2) + '\n' });
+      const blob = await this.git(['hash-object', '-w', '--stdin'], { input: serializedState(state) });
       await this.git(['update-index', '--add', '--cacheinfo', `100644,${blob},${path}`], { env });
       const tree = await this.git(['write-tree'], { env });
       return this.git(['commit-tree', tree, '-p', parent, '-m', 'process-next: merged task'], {
