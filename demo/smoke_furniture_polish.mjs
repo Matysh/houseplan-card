@@ -76,6 +76,16 @@ const out = await page.evaluate(async () => {
   out.rightClickPlacesNothing = c._decorList.length === beforeCount
     && !!c._furnPalette;
 
+  // The shared editor input stops the right button first; the middle one
+  // reaches the armed tool and must be refused there.
+  for (const [type, buttons] of [['pointerdown', 4], ['pointerup', 0]]) stage.dispatchEvent(new PointerEvent(type, {
+    bubbles: true, composed: true, pointerType: 'mouse', pointerId: 10,
+    clientX: cx, clientY: cy, button: 1, buttons,
+  }));
+  await c.updateComplete; await sleep(50);
+  out.middleClickPlacesNothing = c._decorList.length === beforeCount
+    && !!c._furnPalette;
+
   // левый клик — ставит (регресс)
   stage.dispatchEvent(new PointerEvent('pointerdown', {
     bubbles: true, composed: true, pointerType: 'mouse', pointerId: 9,

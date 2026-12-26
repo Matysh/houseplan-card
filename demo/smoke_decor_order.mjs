@@ -117,6 +117,17 @@ try {
   await panel.locator('[data-action="properties-decor-front"]').evaluate(node=>node.click()); await settle();
   check('order.repeated_front_no_history_or_write',await state(),current);
 
+  // The shared editor input stops the right button before the shape; the middle
+  // one reaches it and must not arm a move either.
+  {
+    const before=await state(), p=await point('red',.65,.65);
+    await page.mouse.move(p.x,p.y);await page.mouse.down({button:'middle'});await page.mouse.move(p.x+40,p.y+20,{steps:4});
+    check('order.middle_does_not_start_gesture',await page.evaluate(()=>!window.__card._decorMove&&!window.__card._decorDraft));
+    await page.mouse.up({button:'middle'});await settle();
+    const after=await state();
+    check('order.middle_changes_nothing',[after.decor,after.history],[before.decor,before.history]);
+  }
+
   // The right click must choose the actually visible top object, not old selection.
   await select('image'); await open('red',.65,.65);
   check('order.right_selects_invoked_object',(await state()).selected,'red');

@@ -45,6 +45,10 @@ const out = await rollbackPage.evaluate(async () => {
   // rollback guard must adopt the revision actually used after the queue wait.
   let releasePrior;
   configGate = { promise: new Promise((resolve) => { releasePrior = resolve; }) };
+  // The older write changes the plan: a write of unchanged content keeps the
+  // revision, and the stale rollback guard would match by accident.
+  c._serverCfg.spaces[0].title = 'Renamed before the marker save';
+  const revisionBeforePrior = c._cfgRev;
   const priorWrite = c._writeConfig();
   while (configWrites === 0) await new Promise((resolve) => setTimeout(resolve, 0));
   acceptedFingerprint = c._cfgContentFingerprint;
@@ -52,6 +56,7 @@ const out = await rollbackPage.evaluate(async () => {
   const rejectedWrite = c._saveMarker();
   releasePrior();
   await priorWrite;
+  result.priorWriteAdvancedRevision = c._cfgRev > revisionBeforePrior;
   configGate = null;
   await rejectedWrite;
   await c.updateComplete;

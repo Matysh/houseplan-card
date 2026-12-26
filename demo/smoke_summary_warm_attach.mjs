@@ -86,7 +86,8 @@ const res = await page.evaluate(async ({ longTitle }) => {
   out.coldRuntimeArrived = !!c1._summary;
   const finalHdr = c1._hdrH;
   const finalStage = sr(c1).querySelector('.stage').clientHeight;
-  out.coldHeaderWraps = finalHdr > 60 ? true : `hdrH=${finalHdr}`;
+  // An unmeasured one-line header is 65 px high; the wrapped one is far above it.
+  out.coldHeaderWraps = finalHdr > 80 ? true : `hdrH=${finalHdr}`;
   c1.remove();
   await sleep(30);
 

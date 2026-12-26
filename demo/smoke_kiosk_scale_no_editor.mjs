@@ -474,7 +474,19 @@ out.noPointerLeftOnTheStage = await kiosk.page.evaluate((selector) => document.q
 out.planFollowsHaAfterTheHolds = await planFollowsHa(kiosk.page);
 
 // (1c) #813 AC2: presses that must not open the dialog.
-const bare = await emptyStagePoint(kiosk.page);
+// Every press takes a fresh point: devices move while the card settles, and a
+// press that lands on one never arms the hold, so it would prove nothing.
+let bare = await emptyStagePoint(kiosk.page);
+const refreshBare = async () => { bare = await emptyStagePoint(kiosk.page); };
+const holdArmed = () => kiosk.page.evaluate((selector) =>
+  document.querySelector(selector)._kioskHold.pointerId !== null, KIOSK);
+/** A hold that should have ended opened the dialog: later steps would only hide the verdict. */
+const stopOnOpenDialog = async (name) => {
+  if (out[name]) return;
+  checkAll(out);
+  await finish(kiosk.browser, out);
+  process.exit(1);
+};
 const touch = (type, points) => kiosk.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
 // An ordinary tap.
 await kiosk.cdp.send('Input.synthesizeTapGesture', {
@@ -483,10 +495,13 @@ await kiosk.cdp.send('Input.synthesizeTapGesture', {
 out.touchTapOpensNothing = await noDialogAfterHold(kiosk.page);
 await closeDialog(kiosk.page);
 // A touch the browser cancels while it is held.
+await refreshBare();
 await touch('touchStart', [{ x: bare.x, y: bare.y, id: 1 }]);
 await kiosk.page.waitForTimeout(400);
+out.cancelledTouchArmedTheHold = await holdArmed();
 await touch('touchCancel', []);
 out.cancelledTouchOpensNothing = await noDialogAfterHold(kiosk.page);
+await stopOnOpenDialog('cancelledTouchOpensNothing');
 await closeDialog(kiosk.page);
 // A held touch that loses its capture: the finger stays down, the stage no
 // longer owns the pointer. Capture changes are delivered with the next event.
@@ -498,8 +513,10 @@ await kiosk.page.evaluate(() => {
   }, { capture: true, once: true });
   window.addEventListener('lostpointercapture', () => { window.__hpLostCapture += 1; }, true);
 });
+await refreshBare();
 await touch('touchStart', [{ x: bare.x, y: bare.y, id: 2 }]);
 await kiosk.page.waitForTimeout(100);
+out.lostCaptureArmedTheHold = await holdArmed();
 await touch('touchMove', [{ x: bare.x + 1, y: bare.y, id: 2 }]);
 const captured = await kiosk.page.evaluate(() => {
   const press = window.__hpPress;
@@ -510,14 +527,17 @@ const captured = await kiosk.page.evaluate(() => {
 await touch('touchMove', [{ x: bare.x + 2, y: bare.y, id: 2 }]);
 out.lostCaptureWasReal = captured && await kiosk.page.evaluate(() => window.__hpLostCapture === 1);
 out.touchThatLostCaptureOpensNothing = await noDialogAfterHold(kiosk.page);
+await stopOnOpenDialog('touchThatLostCaptureOpensNothing');
 await closeDialog(kiosk.page);
 await touch('touchEnd', []);
 await kiosk.page.waitForTimeout(300);
 await closeDialog(kiosk.page);
 // A mouse press interrupted by the window losing focus to another document.
+await refreshBare();
 await kiosk.page.mouse.move(bare.x, bare.y);
 await kiosk.page.mouse.down();
 await kiosk.page.waitForTimeout(300);
+out.blurredPressArmedTheHold = await holdArmed();
 out.windowBlurWasReal = await kiosk.page.evaluate(async () => {
   let blurred = false;
   window.addEventListener('blur', () => { blurred = true; }, { once: true });
@@ -537,9 +557,11 @@ await kiosk.page.mouse.up();
 await kiosk.page.evaluate(() => { document.getElementById('hp-blur-frame')?.remove(); window.focus(); });
 await closeDialog(kiosk.page);
 // A press across a detach/reattach of the same card: released while detached.
+await refreshBare();
 await kiosk.page.mouse.move(bare.x, bare.y);
 await kiosk.page.mouse.down();
 await kiosk.page.waitForTimeout(300);
+out.detachedPressArmedTheHold = await holdArmed();
 await kiosk.page.evaluate((selector) => {
   const card = document.querySelector(selector);
   window.__hpDetached = card;
@@ -556,6 +578,7 @@ out.holdAfterRemountOpensTheDialog = afterRemount.opened && afterRemount.openAft
   || JSON.stringify({ opened: afterRemount.opened, heldMs: afterRemount.heldMs });
 await closeDialog(kiosk.page);
 // A pinch zooms the plan and is never a hold.
+await refreshBare();
 await kiosk.cdp.send('Input.synthesizePinchGesture', {
   x: bare.x, y: bare.y, scaleFactor: 1.4, relativeSpeed: 400, gestureSourceType: 'touch',
 });

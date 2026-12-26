@@ -162,6 +162,20 @@ if (!check('led-held-press-does-not-pan', heldView, viewportAfterLed)) {
 }
 await page.keyboard.press('Escape');
 
+// #935: the shared editor input stops the right button before the device; the
+// middle one reaches it and must not arm a drag.
+{
+  await settled();
+  const before = await snapshot();
+  const box = await card.locator('[data-hp="device"][data-id="v_source"]').boundingBox();
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  await page.mouse.move(x, y); await page.mouse.down({ button: 'middle' });
+  await page.mouse.move(x + 40, y + 20, { steps: 4 });
+  check('middle-button-does-not-arm-a-drag', await page.evaluate(() => window.__card._deviceDrag === null));
+  await page.mouse.up({ button: 'middle' }); await settled();
+  check('middle-button-keeps-position', (await snapshot()).layout, before.layout);
+}
+
 // Stale menu, current permission and a real rejected transport all preserve the pair.
 await open('v_source');
 const staleAction = await copyAction.elementHandle();

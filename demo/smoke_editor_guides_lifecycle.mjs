@@ -181,6 +181,12 @@ try {
   // explicitly, without pretending it is a trusted new browser activation.
   // A compatibility MouseEvent after the deliberate Enter is no longer a
   // stale-tail contract, so this isolated negative has a pointer id only.
+  // A single click only selects and a double one opens settings: clear the
+  // selection and deliver both, so either effect of a late click is visible.
+  const selectedId = () => page.evaluate(() => window.__card._editorRuntime.properties.identity?.objectId ?? null);
+  if (await selectedId()) await page.keyboard.press('Escape');
+  await page.waitForFunction(() => window.__card._mode === 'devices'
+    && !window.__card._editorRuntime.properties.identity);
   const beforeLatePointer = await observation();
   const latePointerGuards = await page.evaluate(() => {
     const c = window.__card;
@@ -191,13 +197,16 @@ try {
   const latePointerTrusted = await page.evaluate(pointerId => {
     const node = window.__card.renderRoot.querySelector('[data-hp="device"][data-id="d_lamp"]');
     const box = node.getBoundingClientRect();
-    const event = new PointerEvent('click', { pointerId, pointerType: 'mouse', button: 0,
-      clientX: box.x + box.width / 2, clientY: box.y + box.height / 2, bubbles: true, composed: true });
-    node.dispatchEvent(event);
-    return event.isTrusted;
+    return [1, 2].map(detail => {
+      const event = new PointerEvent('click', { pointerId, pointerType: 'mouse', button: 0, detail,
+        clientX: box.x + box.width / 2, clientY: box.y + box.height / 2, bubbles: true, composed: true });
+      node.dispatchEvent(event);
+      return event.isTrusted;
+    }).some(Boolean);
   }, paintedPointerId);
   await page.waitForTimeout(80);
   const afterLatePointer = await observation();
+  check('synthetic late old-pointer click does not select the device', await selectedId(), null);
   assert.deepEqual(afterLatePointer.layout, beforeLatePointer.layout,
     'the retired pointer cannot change the complete layout after a deliberate keyboard action');
   check('synthetic late old-pointer click stays inert after the real Enter/close positive',

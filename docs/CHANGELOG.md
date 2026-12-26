@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Repair the sixteen mutants the full mutation run of 2.2.1 did not catch: the checks now reach the kiosk hold, the middle mouse button, the rejected device save and the late click they are meant to protect. An unused colour picker method is removed. [#2006](https://github.com/Matysh/houseplan-card/issues/2006)
+
 ## v2.2.1 — 2026-12-26
 
 - Add Dutch, Spanish and Turkish. [#1989](https://github.com/Matysh/houseplan-card/issues/1989)

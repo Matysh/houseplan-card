@@ -253,6 +253,12 @@ test('equal-distance H/V snap ties use stable wall ID then a/b-independent ancho
   for (const walls of [tied, tied.slice().reverse().map(w => ({ ...w, a: w.b, b: w.a }))])
     assert.deepEqual(resolveNodeMoveSnap(plan(floor(walls), [0, 0]), [.5, 0], .01, null),
       { point: [.5, .05], axis: null, guide: 'horizontal' });
+  // Both ends of one wall equally far from the pointer: only the anchor can decide.
+  for (const reversed of [false, true]) {
+    const h = reversed ? wall('h', [5, 5], [-3, -3]) : wall('h', [-3, -3], [5, 5]);
+    const source = floor([h, wall('v', [-40, 40], [40, -40])]);
+    assert.deepEqual(resolveNodeMoveSnap(plan(source, [0, 0]), [1, 1], 1, 'partition:h').point, [-3, -3]);
+  }
 });
 
 test('an exact original-axis and H/V intersection outranks longitudinal quantisation', () => {

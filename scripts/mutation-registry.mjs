@@ -3970,7 +3970,7 @@ const MUTANT_DEFINITIONS = [
   },
   {
     id: 'node-repeat-tolerance-retargets-proof',
-    guard: 'node --test --test-name-pattern="sub-epsilon free-axis" test/wall-node-editor.test.mjs',
+    guard: 'node --test --test-name-pattern="targets closer than the node tolerance" test/wall-node-editor.test.mjs',
     because: '#834 AC3: reuse requires exact resolved coordinates, not proximity that can silently change the written intent',
     patches: [
   {
@@ -12930,7 +12930,7 @@ const MUTANT_DEFINITIONS = [
   {
     id: 'grid-scale-physical-double-scaled',
     guard: 'npx tsc -p tsconfig.test.json && node scripts/fix-test-build.mjs '
-      + '&& node --test --test-name-pattern="without double-scaling physical jambs" '
+      + '&& node --test --test-name-pattern="opening metrics expand hit and outline zones" '
       + 'test/opening-symbol.test.mjs',
     because: 'wall-face depth is already converted from centimetres to render units; applying '
       + 'the visual factor again makes physical geometry five times too large (#239)',
@@ -15993,12 +15993,19 @@ const MUTANT_DEFINITIONS = [
   {
     id: 'compact-header-width-arrives-after-first-frame-1092',
     guard: 'node demo/smoke_summary_warm_attach.mjs',
-    because: '#1092: the browser must choose compact navigation before a warm card first paints; '
-      + 'deferring width to ResizeObserver exposes a 9px header/stage jump even with the summary runtime warm. '
+    because: '#1092: the browser must choose compact navigation before the plan is first published; '
+      + 'a width that arrives later makes the visible header and stage jump even with the summary runtime warm. '
       + 'Only actual Lit/ResizeObserver/rAF ordering can prove this first-frame invariant.',
     patches: [{ file: 'src/houseplan-card.ts',
       find: '      let headerWidth = headerContentWidth(getComputedStyle(hdr));',
-      replace: '      let headerWidth = 0;' }],
+      replace: '      let headerWidth = 0;' },
+    { file: 'src/houseplan-card.ts',
+      find: '        if (entry) headerWidth = entry.contentRect.width;',
+      replace: '        const late = () => { // mutant: the width waits for the first published plan\n'
+        + '          if (this._booting || stage.inert || !stage.querySelector(\'[data-hp="room"]\')) requestAnimationFrame(late);\n'
+        + '          else { headerWidth = entry!.contentRect.width; schedule(); }\n'
+        + '        };\n'
+        + '        if (entry) late();' }],
   },
   {
     id: 'test-chunk-drops-last-file',
@@ -17467,7 +17474,7 @@ const MUTANT_DEFINITIONS = [
       replace: '  ): void {\n'
         + '    this.host._cfgEpoch++;\n'
         + '    if (this.host._physicalBodiesCache) this.host._physicalBodiesCache.key = // mutant: own format\n'
-        + '      `${this.host._floorKey(this.host._space)}|legacy-shadow|${this.host._sceneUnitsPerCm}`;\n',
+        + '      `${this.host._floorKey(this.host._space)}|legacy-shadow|${RENDER_UNITS_PER_CM}`;\n',
     }],
   },
   {
@@ -17748,10 +17755,12 @@ const MUTANT_DEFINITIONS = [
     id: 'led-pan-adds-point',
     guard: 'node demo/smoke_led_strip_draw.mjs',
     because: "#780 AC4: a pan or pinch is no clean click and adds no chain point",
+    // The gesture flag, shared click suppression and release distance back each other up: drop them all.
     patches: [{
       file: 'src/led-strip-editor.ts',
-      find: "    const clean = !!start && !this.gesture && e.button === 0",
-      replace: "    const clean = !!start && e.button === 0",
+      find: "    const clean = !!start && !this.gesture && e.button === 0 && !this.host._suppressClick\n"
+        + "      && Math.hypot(e.clientX - start.x, e.clientY - start.y) <= CLICK_SLOP_PX;",
+      replace: "    const clean = !!start && e.button === 0;",
     }],
   },
   {
@@ -17852,8 +17861,8 @@ const MUTANT_DEFINITIONS = [
     because: '#780 r1 M6: the static card with live_states:false draws a neutral stripe without a field in both light_pools modes — the rendered SVG state of four real cards',
     patches: [{
       file: 'src/led-strip-runtime.ts',
-      find: "  const views = input.live ? frame.views",
-      replace: "  const views = true ? frame.views",
+      find: "  const stripes = input.live ? frame.stripes",
+      replace: "  const stripes = true ? frame.stripes",
     }],
   },
   {
@@ -18653,9 +18662,9 @@ const MUTANT_DEFINITIONS = [
     id: 'properties-resize-forgets-internal-hex-draft',
     guard: 'node demo/smoke_properties_panel.mjs',
     because: '#931 AC5/AC13: only Chromium owns the mounted picker, responsive unmount and its internal invalid HEX input; pure controller tests cannot observe their handoff.',
-    patches: [{file:'src/hp-color-opacity.ts',
-      find:'return this._open ? {raw:this._hexDraft,needsValidInput:this._hexNeedsValidInput,\n      ...(this.reportTouched ? { touched: { ...this.touched }, opacityDraft: { raw: this.opacityRaw, invalid: this.opacityInvalid } } : {})} : this.resumedHex;',
-      replace:'return null;'}],
+    patches: [{file:'src/editors/properties/editor.ts',
+      find:'(!!this.fields.draft || this.colorPickerOpen);',
+      replace:'!!this.fields.draft;'}],
   },
   {
     id: 'properties-theme-ignores-css-fallback',
@@ -19159,7 +19168,7 @@ const decorGroup1038Cases = [
     patches:[{file:'src/editors/decor/group-selection.ts',find:'dx: box.x-shape.x*NORM_W, dy: box.y-shape.y*NORM_W, w: box.width, h: box.height',replace:'dx: box.x-shape.x*NORM_W, dy: box.y-shape.y*NORM_W, w: 0, h: box.height'}]},
   {id:'decor-group-image-alpha-preview-omitted-1038',guard:'node demo/smoke_decor_multiselect.mjs',
     because:'#1038 AC4: actual resolved SVG image elements must preview every selected alpha before Save and restore after Escape; a pure image projection test cannot prove the Properties-to-mounted-image bridge.',
-    patches:[{file:'src/houseplan-card.ts',find:"      if (sh.kind === 'image') {\n        const projection = projectDecorImage({ ...sh, opacity: style.opacity }, W, H);",replace:"      if (sh.kind === 'image') {\n        const projection = projectDecorImage(sh, W, H);"}]},
+    patches:[{file:'src/houseplan-card.ts',find:"      const painted = projection?.get(record.id) ?? record;",replace:"      const painted = (record.kind === 'image' ? undefined : projection?.get(record.id)) ?? record;"}]},
   {id:'decor-group-mixed-labels-truncated-1038',guard:'node demo/smoke_decor_multiselect.mjs',
     because:'#1038 AC4: both independent mixed-value inputs must fit the actual full phrase in the existing Properties panel; only computed browser font/column width reveals clipping.',
     patches:[{file:'src/editors/properties/catalog.ts',find:"value: state, control: 'group-color', wide: true",replace:"value: state, control: 'group-color', wide: false"}]},

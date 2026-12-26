@@ -316,6 +316,23 @@ test('crossing geometry guides preserve an exact off-grid target', async () => {
   s.editor.dispose();
 });
 
+test('exact targets closer than the node tolerance are proved separately', async () => {
+  const s = setup(); s.holdFrames();
+  replacePartitions(s, [
+    { id: 'w', a: [0, 0], b: [1, 0], cm: 0 },
+    { id: 'g1', a: [0, 0], b: [2, .300001], cm: 0 },
+    { id: 'g2', a: [0, 0], b: [2.5, .3000010008], cm: 0 },
+  ]);
+  s.editor.guardEvent(s.ev('pointerdown'));
+  s.editor.guardEvent(s.ev('pointermove', 1, .300001)); s.flushFrame();
+  assert.equal(s.editor.session.invalid, 'invalid', 'the first exact target is refused');
+  s.editor.guardEvent(s.ev('pointermove', 1, .3000010008)); s.flushFrame();
+  assert.equal(s.editor.session.invalid, null, 'the refusal does not cover the neighbouring exact target');
+  s.editor.guardEvent(s.ev('pointerup')); await settle();
+  assert.deepEqual(s.writes[0]?.intent.target, [1, .3000010008]);
+  s.editor.dispose();
+});
+
 test('pending frame release flushes the newest target and cannot run again after commit', async () => {
   const s = setup(); s.holdFrames(); s.editor.guardEvent(s.ev('pointerdown'));
   s.editor.guardEvent(s.ev('pointermove', .2, .3)); await settle();

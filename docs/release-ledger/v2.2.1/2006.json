@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 2006,
+  "baseStable": "v2.2.1",
+  "category": "infra",
+  "rationale": "Repairs checks and mutants of the full mutation run. The only shipped change removes captureHexDraft, a method nothing calls."
+}

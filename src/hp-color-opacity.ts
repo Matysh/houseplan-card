@@ -92,11 +92,7 @@ export class HpColorOpacity extends LitElement {
   /** Consumers may hold live-derived properties steady while HEX is edited. */
   public get pickerOpen(): boolean { return this._open; }
   private resumedHex: ColorHexDraft | null = null;
-  /** Session-only owner handoff when a responsive surface is temporarily unmounted. */
-  public captureHexDraft(): ColorHexDraft | null {
-    return this._open ? {raw:this._hexDraft,needsValidInput:this._hexNeedsValidInput,
-      ...(this.reportTouched ? { touched: { ...this.touched }, opacityDraft: { raw: this.opacityRaw, invalid: this.opacityInvalid } } : {})} : this.resumedHex;
-  }
+  /** Session-only owner handoff when a surface is temporarily unmounted. */
   public resumeHexDraft(value: ColorHexDraft): void { this.resumedHex = {...value}; }
   /** A compound-field owner may finish on navigation without bypassing an invalid HEX draft. */
   public prepareCompletion(): boolean {
