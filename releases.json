@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 3072,
+  "revision": 3073,
   "active": "beta221b3-20261226-2",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -933407,7 +933407,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.2.1-beta.3",
@@ -946507,7 +946507,8 @@
           "en": "## v2.2.1-beta.3 — 2026-12-26\n\n- An open plan now updates by itself for users without administrator rights: plan and position changes, the vacuum path and virtual lights appear without reloading the page, and Home Assistant no longer logs refused event subscriptions. [#2009](https://github.com/Matysh/houseplan-card/issues/2009)\n- A plan that is whole in 3D opens whole in every editor instead of being shifted and cropped, and is whole again in 3D afterwards. A scale or position you chose is kept. [#2008](https://github.com/Matysh/houseplan-card/issues/2008)"
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.2.1-beta.3"
     }
   },
   "published": {
@@ -954980,7 +954981,8 @@
     "beta221b3r2:runner-report": "b498748477fecddff0c2d0088dc8e2490938095843fc40251389faf8c74834a2",
     "beta221b3r2:metrics": "fd9c124b5273984ad73f5ed96aec90ed740149285d558a6ab5ecb5a491599a3d",
     "beta221b3r2:accept-metrics": "15e84122c68ef766fe3ee3f4b4677f0b5a95374570f0b4517f6bb823ca72c767",
-    "beta221b3r2:publish:prepared:ac649c57-dc77-43db-b5bc-9da2c7e839a9": "6520f10a1ffc609fa24de76650483c18d24c48b81478e18be25b5d35c33af545"
+    "beta221b3r2:publish:prepared:ac649c57-dc77-43db-b5bc-9da2c7e839a9": "6520f10a1ffc609fa24de76650483c18d24c48b81478e18be25b5d35c33af545",
+    "beta221b3r2:publish:started:3072": "a18e015c3e08e48291a39e20fb9e6268d7f24348c89cc449ed3882fd5a931bb4"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
