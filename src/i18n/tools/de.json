@@ -250,5 +250,8 @@
   "node_merge_length": "Verbinden nicht möglich: Eine Wand wäre kürzer als 20 cm oder ihre eigene Dicke.",
   "node_merge_distance": "Verbinden nicht möglich: Der Abstand zu einem fremden Knoten oder einer Wand wäre kleiner als 5 cm.",
   "node_merge_clearance": "Verbinden nicht möglich: Im Raum bliebe zu wenig freie Fläche.",
-  "node_merge_check_failed": "Die Sicherheitsprüfung konnte nicht abgeschlossen werden. Nichts wurde geändert. Bitte erneut versuchen."
+  "node_merge_check_failed": "Die Sicherheitsprüfung konnte nicht abgeschlossen werden. Nichts wurde geändert. Bitte erneut versuchen.",
+  "furn.place_hint_touch": "Zum Platzieren tippen. Das Objekt rastet an nahen Wänden ein.",
+  "editor.device_magnets_help_touch": "Geräte rasten an Wänden, Ecken und Symbolen ein. Zum freien Verschieben Einrasten deaktivieren. Gleiche Abstände bleiben unabhängig.",
+  "node_move_hint_touch": "Wandknoten lassen sich auf einem Touchscreen nicht verschieben."
 }

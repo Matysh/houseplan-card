@@ -12652,11 +12652,13 @@ export class HouseplanCard extends LitElement {
               <feComposite in="SourceGraphic" in2="coverage" operator="out" result="background"></feComposite>
               <feComposite in="foreground" in2="background" operator="arithmetic" k2="1" k3="1"></feComposite>` : nothing}
             </filter></defs>` : nothing}
-            <image data-hp="decor" data-id=${sh.id} pointer-events="none"
-            data-kind="furniture" data-symbol=${sh.symbol} data-furniture-preview="catalog"
-            href=${preview} width=${width} height=${height} preserveAspectRatio="none"
-            transform=${tr} opacity=${style.opacity} filter=${factors ? 'url(#' + tintId + ')' : nothing}
-            @error=${() => this._furnitureCatalog.failedPreview(preview)}></image>
+            <g class="dfurn-preview">
+              <image data-hp="decor" data-id=${sh.id} pointer-events="none"
+                data-kind="furniture" data-symbol=${sh.symbol} data-furniture-preview="catalog"
+                href=${preview} width=${width} height=${height} preserveAspectRatio="none"
+                transform=${tr} opacity=${style.opacity} filter=${factors ? 'url(#' + tintId + ')' : nothing}
+                @error=${() => this._furnitureCatalog.failedPreview(preview)}></image>
+            </g>
             ${preparedSelect || erasing ? svg`<g opacity="0" pointer-events="none">${outline()}</g>` : nothing}`;
         }
         return outline();
@@ -12801,7 +12803,7 @@ export class HouseplanCard extends LitElement {
       || this._wallDialog || this._editorRuntime?.stairs.dialogOpen);
   }
 
-  private _renderEditorSecondary(): TemplateResult | typeof nothing {
+  private _renderEditorSecondary(): TemplateResult | typeof nothing | typeof noChange {
     return this._editorRuntimeOrThrow()._renderEditorSecondary();
   }
 
@@ -16225,6 +16227,9 @@ export class HouseplanCard extends LitElement {
       || this._floorSwitch?.phase === 'waiting' || this._floorSwitch?.phase === 'leaving';
     const failed = !!this._floorPreparation?.failed;
     const deviceSnapshot = this._renderDeviceSnapshot;
+    const props = this._editorRuntime?.properties;
+    const panel = this._roofWindows.panelVisible && (props?.wide || this._roofWindows.compactOpen)
+      ? this._roofWindows.panel(!props?.wide) : props?.render();
     const recoveryReason = (this._continuity.overlayVisible || this._continuity.state === 'recovery-error')
       ? this._continuity.recoveryReason : null;
     return html`
@@ -16257,8 +16262,7 @@ export class HouseplanCard extends LitElement {
         ${stage}
 
         ${this._headerActionsMenu?.render() ?? nothing}
-        ${this._roofWindows.panelVisible && (this._editorRuntime?.properties.wide || this._roofWindows.compactOpen)
-          ? this._roofWindows.panel(!this._editorRuntime?.properties.wide) : this._editorRuntime?.properties.render()}
+        ${this._editorSecondary?.renderProperties(panel, this._editing && !props?.wide) ?? panel}
         ${dialogPresence(this._editorRuntime?.deviceCopy.render())}
         ${this._editorRuntime?.decorOrder.render()}
         ${this._editorRuntime?.roomMenu.render()}
@@ -16333,17 +16337,6 @@ export class HouseplanCard extends LitElement {
         <div class="tip" data-hp="live-tooltip" data-hp-live-tip hidden></div>
         ${dialogPresence(this._kioskDialog ? this._renderKioskDialog() : nothing)}
         ${dialogPresence(this.planHost.capabilities.summary && this._summary?.dialogOpen ? this._summary.renderDialog() : nothing)}
-        ${this._vacFit ? html`<div class="vaccalbar" data-hp="vacuum-calibration" aria-busy=${String(!!this._vacFit.busy)}>
-          <span>${this._t('vac.fit_hint')}</span>
-          <button class="btn ghost" data-hp="vacuum-calibration-action" data-action="rotate" ?disabled=${this._vacFit.busy}
-            @click=${() => this._vacFitTurn({ rot: ((this._vacFit!.p.rot + 90) % 360) as FitParams['rot'] })}>${this._t('vac.fit_rotate')}</button>
-          <button class="btn ghost" data-hp="vacuum-calibration-action" data-action="mirror" ?disabled=${this._vacFit.busy}
-            @click=${() => this._vacFitTurn({ mir: !this._vacFit!.p.mir })}>${this._t('vac.fit_mirror')}</button>
-          <button class="btn" data-hp="vacuum-calibration-action" data-action="save" ?disabled=${this._vacFit.busy}
-            @click=${() => this._vacFitSave()}>${this._t('btn.save')}</button>
-          <button class="btn ghost" data-hp="vacuum-calibration-action" data-action="cancel" ?disabled=${this._vacFit.busy}
-            @click=${() => { this._vacFit = null; }}>${this._t('btn.cancel')}</button>
-        </div>` : nothing}
         ${dialogPresence(this._tapConfirm
           ? html`<hp-dialog .hass=${this._presentation} data-kind="confirm" class="ui-dialog" compact settings-layout
               .title=${this._tapConfirm.kind === 'toggle' ? this._tapConfirm.text : this._t('btn.run')}

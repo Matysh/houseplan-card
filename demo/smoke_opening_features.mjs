@@ -110,6 +110,43 @@ try {
   assert.equal(await writes(),beforeState,'a live source change is not a config write');
   await page.keyboard.press('Escape'); await settle();
   await dialog().getByRole('button',{name:'Cancel',exact:true}).click();await settle();
+  const width = dialog().locator('[data-field="opening-length"]');
+  const gap = dialog().locator('[data-field="opening-gap"]');
+  const confirm = dialog().locator('[data-hp="dialog-confirm"]');
+  const acceptGeometry = async () => {
+    await confirm.click();
+    await page.evaluate(() => window.__hpTest.waitForWrites());
+    await settle();
+    assert.equal(await dialog().count(), 0);
+    return (await saved()).find(opening => opening.id === 'door');
+  };
+  await open('door');
+  const original = (await saved()).find(opening => opening.id === 'door');
+  const initialWidth = Number(await width.inputValue());
+  const initialGap = Number(await gap.inputValue());
+  assert.ok(initialWidth > 25 && initialGap > 5, 'the fixture has room to change both dimensions');
+  await width.fill(String(initialWidth - 5));
+  const resized = await acceptGeometry();
+  assert.deepEqual([resized.x, resized.y], [original.x, original.y], 'width-only edits keep the centre');
+  assert.ok(resized.length < original.length);
+  await open('door');
+  await width.fill(String(initialWidth));
+  await gap.fill('10000');
+  assert.equal(await confirm.isDisabled(), true);
+  assert.deepEqual((await saved()).find(opening => opening.id === 'door'), resized);
+  const requestedGap = initialGap - 5;
+  await gap.fill(String(requestedGap));
+  const positioned = await acceptGeometry();
+  assert.equal(positioned.length, original.length);
+  assert.notEqual(positioned.x, original.x);
+  await page.keyboard.press('Control+z');
+  await page.evaluate(() => window.__hpTest.waitForWrites());
+  assert.deepEqual((await saved()).find(opening => opening.id === 'door'), resized, 'undo restores width and position together');
+  await open('door');
+  await gap.fill(String(requestedGap));
+  await dialog().getByRole('button', { name: 'Cancel', exact: true }).click();
+  assert.deepEqual((await saved()).find(opening => opening.id === 'door'), resized);
+
   // A new authoritative read revokes capabilities; UI must not retain an old
   // permission merely because this card previously saw a compatible backend.
   await page.evaluate(async()=>{

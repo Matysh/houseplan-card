@@ -31,6 +31,8 @@ export interface OpeningDialogDraft {
   fixedSpanHeight?: boolean;
   heightInput?: Partial<Record<OpeningVerticalField, SceneHeightDraftInput>>;
   lengthTouched?: boolean;
+  lengthInput?: { text: string; badInput: boolean };
+  gapInput?: { text: string; badInput: boolean };
   contact: string;
   lock: string;
   contactOpen?: boolean;
@@ -125,6 +127,7 @@ export function openingLeafDraftInvalid(d: OpeningDialogDraft): boolean {
     || !!editing.value.door && editing.value.hinge !== 'start' && editing.value.hinge !== 'end');
 }
 export function openingWidthDraftInvalid(d: OpeningDialogDraft): boolean {
+  if (d.lengthInput && (d.lengthInput.badInput || !d.lengthInput.text.trim() || !(d.lengthCm >= 20 && d.lengthCm <= 600))) return true;
   if (d.type !== 'window') return false;
   const existing = windowOpeningFeatures(openingDraftObject(d));
   if (d.openingFeatures && !existing) return true;

@@ -1,7 +1,7 @@
-import { html, nothing, type TemplateResult } from 'lit';
-import { controlMotion, controlSurfaceFrames } from './ui-motion';
+import { editorZoom } from './editor-zoom';
+import { html, noChange, nothing, type TemplateResult } from 'lit';
+import { controlMotion, controlMotionReduced, controlSurfaceFrames } from './ui-motion';
 import { focusCompositeButton } from './ui-button-tab-focus';
-import { selectionTraySide } from './canvas-surface-gestures';
 
 export type EditorSecondaryKind =
   | 'selection'
@@ -16,8 +16,7 @@ export interface EditorSecondaryModel {
   kind: EditorSecondaryKind;
   ariaLabel: string;
   visibleLabel?: string;
-  layout?: 'actions';
-  selectionAnchor?: string;
+  layout?: 'actions' | 'menu';
   content: TemplateResult;
   launcherId?: string;
   dismissPolicy?: 'outside' | 'stay-open-on-canvas';
@@ -98,6 +97,10 @@ export class EditorSecondaryController {
 
   constructor(private readonly host: EditorSecondaryHost) {}
 
+  get showingSelection(): boolean {
+    return this._currentModel?.kind === 'selection' || this._currentModel?.kind === 'mixed';
+  }
+
   get hasOpenGroup(): boolean {
     return this._openGroupId !== null;
   }
@@ -111,7 +114,54 @@ export class EditorSecondaryController {
     return groups.find((group) => group.id === this._openGroupId) || null;
   }
 
+
+  // Keep the actual controls (including live field values) until fade-out.
+  // Lit skips this part during the exit, but selection is already cleared.
+  private _exit?: { element: HTMLElement; animation: Animation; compact: boolean };
+  private _hadCompactPanel = false;
+
+  private _cancelExit(): void {
+    const exit = this._exit;
+    if (!exit) return;
+    this._exit = undefined;
+    exit.animation.cancel();
+    exit.element.inert = false;
+  }
+
+  private _holdExit(compact: boolean, wasOpen: boolean, allow: boolean): boolean {
+    if (this._exit?.compact === compact && !allow) this._cancelExit();
+    if (!allow || !wasOpen) return this._exit?.compact === compact;
+    const element = this.host.root().querySelector<HTMLElement>(compact
+      ? '.hp-properties[data-compact]' : '.editor-secondary-host.open .editor-secondary');
+    const view = element?.ownerDocument.defaultView;
+    if (!element?.animate || !view || element.inert || controlMotionReduced(view)) return false;
+    this._cancelExit();
+    const opacity = view.getComputedStyle(element).opacity;
+    const leaveY = element.dataset.layout === 'menu' ? '-6px' : '6px';
+    element.inert = true;
+    const animation = element.animate([
+      { opacity, translate: '0 0' }, { opacity: 0, translate: '0 ' + leaveY },
+    ], { ...controlMotion.leave, fill: 'forwards' });
+    this._exit = { element, animation, compact };
+    const finish = () => {
+      if (this._exit?.animation !== animation) return;
+      this._cancelExit();
+      this.host.requestUpdate();
+    };
+    void animation.finished.then(finish, finish);
+    return true;
+  }
+
+  renderProperties(value: TemplateResult | typeof nothing | undefined, compact: boolean) {
+    const wasOpen = this._hadCompactPanel;
+    this._hadCompactPanel = compact && !!value && value !== nothing;
+    const close = compact && !this._hadCompactPanel && !this._blocked && !this._currentModel;
+    return this._holdExit(true, wasOpen, close) ? noChange : value;
+  }
+
   reset(): void {
+    this._cancelExit();
+    this._hadCompactPanel = false;
     this._openGroupId = null;
     this._contentAnimation?.cancel();
     this._contentAnimation = undefined;
@@ -212,9 +262,9 @@ export class EditorSecondaryController {
     return {
       contextId,
       kind: 'group',
+      layout: 'menu',
       launcherId: group.id,
       ariaLabel: copy.openGroup(group.label),
-      visibleLabel: group.label,
       content: html`<div class="editor-group-items"
         @keydown=${(event: KeyboardEvent) => this._groupKeydown(event)}>
         ${group.items.map((item) => html`<button
@@ -239,13 +289,19 @@ export class EditorSecondaryController {
     return undefined;
   }
 
-  render(model: EditorSecondaryModel | null, blocked: boolean): TemplateResult {
+  render(model: EditorSecondaryModel | null, blocked: boolean, replacing = false): TemplateResult | typeof noChange {
+    const wasOpen = !!this._currentModel && !this._blocked;
     this._currentModel = model;
     this._blocked = blocked;
+    if (this._holdExit(false, wasOpen, !model && !blocked && !replacing)) return noChange;
     const kind = model?.kind || 'hidden';
+    // Let free-flowing tools wrap the readout with their first row. Selection
+    // and tool grids instead reserve a stable leading column while zoom fades.
+    const submenu = model?.layout === 'menu';
+    const wrapZoom = (kind === 'operation' || kind === 'tool') && model?.layout !== 'actions';
     return html`<div
       class="editor-secondary-host kind-${kind} ${model ? 'open' : 'closed'} ${blocked ? 'blocked' : ''}"
-      aria-hidden=${model ? 'false' : 'true'}>
+      ?data-submenu=${submenu} aria-hidden=${model ? 'false' : 'true'}>
       <div id="hp-editor-secondary" class="editor-secondary kind-${kind}"
         data-layout=${model?.layout ?? nothing}
         data-hp=${model ? 'tray' : nothing}
@@ -266,41 +322,17 @@ export class EditorSecondaryController {
         @click=${stopPropagation}
         @dblclick=${stopPropagation}
         @wheel=${stopPropagation}>
-        ${model?.visibleLabel
-          ? html`<span class="editor-context-label ${model.layout === 'actions' ? 'hpf-heading' : ''}">${model.visibleLabel}</span>` : nothing}
-        <div class="editor-secondary-content">${model?.content || nothing}</div>
+        ${model && !wrapZoom && !submenu ? editorZoom : nothing}
+        <div class="editor-secondary-body">
+          ${model?.visibleLabel
+            ? html`<span class="editor-context-label ${model.layout === 'actions' ? 'hpf-heading' : ''}">${model.visibleLabel}</span>` : nothing}
+          <div class="editor-secondary-content">${wrapZoom ? editorZoom : nothing}${model?.content || nothing}</div>
+        </div>
       </div>
     </div>`;
   }
 
-  /** Position only floating selection actions; never resize or move the plan. */
-  placeSelectionActions(): void {
-    const root = this.host.root();
-    const tray = root.querySelector<HTMLElement>('.editor-secondary-host');
-    const selector = !this._blocked ? this._currentModel?.selectionAnchor : undefined;
-    if (!tray) return;
-    const bar = selector ? tray.querySelector<HTMLElement>('.editor-quick,.decor-quick')?.closest('.editor-secondary') : null;
-    const stage = bar ? tray.closest('.stage') : null;
-    // Resizing a room has several separate handles instead of a single outline.
-    const anchors = stage && selector ? stage.querySelectorAll(selector) : [];
-    let bounds: Pick<DOMRectReadOnly, 'left' | 'right' | 'top' | 'bottom'> | null = null;
-    for (const anchor of anchors) {
-      if (!anchor.getClientRects().length) continue;
-      const rect = anchor.getBoundingClientRect();
-      bounds = bounds ? {
-        left: Math.min(bounds.left, rect.left), right: Math.max(bounds.right, rect.right),
-        top: Math.min(bounds.top, rect.top), bottom: Math.max(bounds.bottom, rect.bottom),
-      } : rect;
-    }
-    const current = tray.hasAttribute('data-selection-above') ? 'top' : 'bottom';
-    const side = bounds && bar && stage
-      ? selectionTraySide(stage.getBoundingClientRect(), bar.getBoundingClientRect(), bounds, current)
-      : 'bottom';
-    if (side !== current) tray.toggleAttribute('data-selection-above', side === 'top');
-  }
-
   afterRender(): void {
-    this.placeSelectionActions();
     const root = this.host.root();
     if (this._blocked) {
       if (this._openGroupId) this.closeGroup(false);
@@ -309,7 +341,7 @@ export class EditorSecondaryController {
     this._syncGlobalDismissListener();
     const secondary = root.querySelector<HTMLElement>('.editor-secondary');
     const previousContext = this._renderedContext;
-    const context = secondary?.dataset.contextId || '';
+    const context = this._currentModel ? secondary?.dataset.contextId || '' : '';
     if (context && previousContext && context !== previousContext
       && !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
       this._contentAnimation?.cancel();
@@ -327,15 +359,23 @@ export class EditorSecondaryController {
       target?.focus?.();
       this._focusOwned = !!context;
     }
-    if (this._currentModel?.kind === 'palette' && this._currentModel.launcherId) {
-      const paletteLauncher = [...root.querySelectorAll<HTMLElement>('[data-editor-palette]')]
-        .find((element) => element.dataset.editorPalette === this._currentModel?.launcherId);
-      if (!paletteLauncher || paletteLauncher.offsetParent === null) this._currentModel.dismiss?.();
+    const palette = this._currentModel?.kind === 'palette' ? this._currentModel : null;
+    const launcherId = this._openGroupId || palette?.launcherId;
+    if (!launcherId) return;
+    const attribute = this._openGroupId ? 'data-editor-group' : 'data-editor-palette';
+    const launcher = [...root.querySelectorAll<HTMLElement>('[' + attribute + ']')]
+      .find(button => button.getAttribute(attribute) === launcherId && button.offsetParent !== null);
+    if (!launcher) {
+      if (this._openGroupId) this.closeGroup(true);
+      else palette?.dismiss?.();
+      return;
     }
-    if (!this._openGroupId) return;
-    const launcher = [...root.querySelectorAll<HTMLButtonElement>('[data-editor-group]')]
-      .find((button) => button.dataset.editorGroup === this._openGroupId);
-    if (!launcher || launcher.offsetParent === null) this.closeGroup(true);
+    if (secondary?.dataset.layout === 'menu' && secondary.parentElement) {
+      // The toolbar can wrap. Keep the menu below the last row, inside the stage.
+      const host = secondary.parentElement;
+      const left = launcher.getBoundingClientRect().left - host.getBoundingClientRect().left;
+      host.style.setProperty('--menu-left', Math.max(0, left) + 'px');
+    }
   }
 
   /**

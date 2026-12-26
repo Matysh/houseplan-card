@@ -15,6 +15,7 @@ export class EditorContextCommands {
     const choose = (field?: string) => {
       if (!this.runtime.selectEditorTarget(target)) return;
       if (target.kind === 'roof' && !this.runtime.properties.wide) h._roofWindows.openCompact();
+      else if (target.kind === 'led' && !this.runtime.properties.wide) this.runtime.properties.openCompact(target.id, field);
       else if (field) this.runtime.properties.focusContextField(field);
     };
     const property = (field?: string) => item('properties', h._t('btn.properties'), () => choose(field));
@@ -91,7 +92,7 @@ export class EditorContextCommands {
       case 'wall-face':
         return [item('create-room', t('Create room', 'Создать комнату'), () => choose())];
       case 'backdrop': {
-        const open = () => { this.runtime._activateDecorTool('backdrop'); this.runtime.properties.select('backdrop', h._space); };
+        const open = () => { this.runtime._activateDecorTool('backdrop'); if (this.runtime.properties.select('backdrop', h._space)) this.runtime.properties.openCompact(h._space); };
         const fields = this.runtime.properties.wide ? [
           ...[['x', 'Position', 'Положение'], ['w', 'Scale', 'Масштаб'], ['angle', 'Rotate', 'Поворот'], ['opacity', 'Opacity', 'Прозрачность']]
             .map(([key, en, ru]) => item(key, t(en, ru), () => { open(); this.runtime.properties.focusContextField(key); })),

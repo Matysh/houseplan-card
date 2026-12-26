@@ -1,3 +1,5 @@
+import { touchEditorHints } from './editor-touch-hints';
+import { editorZoom } from './editor-zoom';
 /** Free roof windows are attached to rooms without creating wall openings. */
 import { planLengthFromCm, planLengthToCm, RENDER_UNITS_PER_CM, renderLengthToCm } from './physical-coordinates';
 import { html, svg, nothing, type TemplateResult } from 'lit';
@@ -479,6 +481,7 @@ export class RoofWindowRuntime {
       aria-label=${text('roof.title')} @pointerdown=${(e: Event) => e.stopPropagation()}
       @click=${(e: Event) => e.stopPropagation()} @wheel=${(e: Event) => e.stopPropagation()}>
       <header class="hp-prop-head">
+        ${compact ? editorZoom : nothing}
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
           <div class="hp-prop-title">${text('roof.title')}</div>
           <button class="btn ghost barclose" aria-label=${text('roof.close')} data-hp-tooltip=${text('roof.close')} @click=${close}>
@@ -506,7 +509,7 @@ export class RoofWindowRuntime {
       <footer class="hp-prop-foot">
         ${window ? html`<button class="hp-prop-action delete danger" style="width:100%" @click=${() => this.remove()}>
           <ha-icon icon="mdi:delete-outline"></ha-icon>${text('roof.delete')}</button>` : nothing}
-        <div class="hp-prop-help"><div><kbd>Esc</kbd>${text('roof.cancel')}</div><div><kbd>Ctrl Z</kbd>${text('roof.undo')}</div></div>
+        ${touchEditorHints() ? nothing : html`<div class="hp-prop-help"><div><kbd>Esc</kbd>${text('roof.cancel')}</div><div><kbd>Ctrl Z</kbd>${text('roof.undo')}</div></div>`}
       </footer>
     </aside>`;
   }

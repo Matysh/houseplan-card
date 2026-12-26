@@ -178,22 +178,6 @@ export const dialogsStyles = unsafeCSS(css`
       overflow-y: auto;
       font-size: var(--fs-m);
     }
-    .vaccalbar {
-      position: fixed;
-      left: 50%;
-      bottom: 24px;
-      transform: translateX(-50%);
-      display: flex;
-      gap: var(--sp-5);
-      align-items: center;
-      background: var(--hp-bg);
-      color: var(--hp-txt);
-      border: 1px solid var(--hp-accent);
-      border-radius: var(--rad-l);
-      padding: 10px var(--sp-5);
-      z-index: 60;
-      box-shadow: var(--shadow-2);
-    }
     .cand {
       display: flex;
       justify-content: space-between;

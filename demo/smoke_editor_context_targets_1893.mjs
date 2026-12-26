@@ -645,6 +645,9 @@ try {
   await compact.locator('[data-action="contour-properties"]').click();
   await settle();
   assert.equal(await card.locator('[data-field="properties-cm"]').count(),1);
+  assert.equal(await card.locator('[data-field="properties-cm"]').inputValue(), '0', 'the rejected inline edit survives opening Properties');
+  await card.locator('[data-action="properties-cancel"]').click();
+  await settle();
   facts.inlineThicknessScopeAndUndo = true;
   assert.equal(await compact.count(),0);
   await card.locator('[data-action="properties-close"]').click();
@@ -653,7 +656,7 @@ try {
   await narrowPick(.37,.08,'door');
   assert.equal(await card.locator('.hp-prop-wall-band').count(),0);
   assert.deepEqual(await visibleOutlines(),['door']);
-  await quick('opening',['opening-settings','opening-swap-hinges','opening-change-side','opening-delete']);
+  await quick('opening',['opening-settings','opening-delete']);
   await narrowPick(.48,.68,'divider');
   await quick('partition',['physical-properties','selection-wall-apply','physical-delete']);
   assert.equal(await scope.count(),0);
@@ -701,9 +704,9 @@ try {
   await waitForUiKitPaint(page);
   await page.evaluate(()=>window.__card._fitAll());
   await settle();
-  for(const [language,roomScope,openingSide] of [
-    ['de','Für den ganzen Raum ändern','Öffnungsseite'],
-    ['fr','Modifier pour toute la pièce','Côté d’ouverture'],
+  for(const [language,roomScope,openingSettings] of [
+    ['de','Für den ganzen Raum ändern','Einstellungen'],
+    ['fr','Modifier pour toute la pièce','Réglages'],
   ]) {
     await page.evaluate(language=>{
       const c=window.__card;c.setConfig({...c._config,language});
@@ -712,7 +715,7 @@ try {
     await narrowPick(.53,.08,'top');
     assert.equal((await scope.locator('..').innerText()).trim(),roomScope);
     await narrowPick(.37,.08,'door');
-    assert.equal(await compact.locator('[data-action="opening-change-side"] span').innerText(),openingSide);
+    assert.equal(await compact.locator('[data-action="opening-settings"] span').innerText(),openingSettings);
   }
   await page.evaluate(()=>{const c=window.__card;c.setConfig({...c._config,language:'en'});});
   await settle();
@@ -725,7 +728,7 @@ try {
   await narrowPick(.8,.52,'post');
   await quick('column',['physical-properties','physical-delete']);
   await narrowPick(.73,.7,'steps');
-  await quick('stair',['stair-settings','stair-delete']);
+  await quick('stair',['stair-settings','stair-properties','stair-delete']);
   await narrowPick(.82,.25,undefined);
   await quick('roof',['roof-properties','roof-delete']);
   await compact.locator('[data-action="roof-properties"]').click();
@@ -745,7 +748,7 @@ try {
   assert.equal(await page.evaluate(() => !!window.__card._markerDialog), false);
   await choice.click(); await candidate('m-middle').click(); await settle();
   assert.equal(await deviceSelect(),'m-middle');
-  await quick('device',['device-context-settings','device-copy','device-context-visibility','device-context-delete']);
+  await quick('device',['device-context-settings','device-properties','device-context-delete']);
   await right(p,'m-middle'); await escape();
   facts.narrowLayoutKeepsCandidateChoice = true;
   await page.setViewportSize({width:1800,height:900});

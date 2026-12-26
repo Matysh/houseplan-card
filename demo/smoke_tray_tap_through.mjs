@@ -49,8 +49,8 @@ const middle = await centre(card.locator('.stage'));
 await tap({ x: middle.x, y: middle.y });
 rows['the object is selected'] = (await state()).selected === 'rug';
 const names = await card.locator('.editor-secondary button[data-action]').evaluateAll(list => list.map(el => el.dataset.action));
-rows['delete, copy and properties are offered'] = ['decor-delete', 'decor-copy', 'decor-properties'].every(name => names.includes(name));
-for (const name of ['decor-delete', 'decor-copy', 'decor-properties']) {
+rows['delete and properties are the quick actions'] = names.join() === 'decor-properties,decor-delete';
+for (const name of ['decor-delete', 'decor-properties']) {
   await seed();
   await tap(middle);
   const at = await centre(button(name));
@@ -65,8 +65,7 @@ for (const name of ['decor-delete', 'decor-copy', 'decor-properties']) {
   if (!rows[`${name}: the tap only selects`]) continue;
   await tap(at);
   const pressed = await state();
-  rows[`${name}: the next tap works at once`] = name === 'decor-delete' ? pressed.ids.length === 0
-    : name === 'decor-copy' ? pressed.ids.length === 2 : pressed.form;
+  rows[`${name}: the next tap works at once`] = name === 'decor-delete' ? pressed.ids.length === 0 : pressed.form;
 }
 await seed();
 await page.mouse.click(middle.x, middle.y); await settle();

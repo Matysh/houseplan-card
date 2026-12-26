@@ -1,3 +1,4 @@
+import { touchEditorHints } from './editor-touch-hints';
 import { EditorInteraction, type EditorTarget } from './editor-interaction';
 import { EditorTargets } from './editor-targets';
 import { EditorContextCommands } from './editor-context-commands';
@@ -44,7 +45,8 @@ import { isoWallSectionHeightCm } from './iso-projection';
 import { sceneHeightInput, sceneHeightText, furnitureHeightDraftInvalid } from './editors/scene-height-input';
 import { openingFeatureFields, type OpeningFeatureFieldOptions } from './editors/opening-features-fields';
 import { transportOpeningOrientations } from './opening-orientation';
-import { openingPropertiesCore, propertiesOpeningSides, openingPlacementSideLabels } from './editors/properties/physical';
+import { canonicalPropertiesAngle } from './editors/properties/transforms';
+import { openingPropertiesCore, patchOpeningProperties, propertiesOpeningSides, openingPlacementSideLabels } from './editors/properties/physical';
 import { openingSwingDepth, swingDoorPositionInBasis } from './opening-symbol-placement';
 /**
  * House Plan Card — an interactive house plan as a native Lovelace card.
@@ -56,7 +58,7 @@ import { openingSwingDepth, swingDoorPositionInBasis } from './opening-symbol-pl
  */
 import { callout, disclosure, helpLabel, sourcePicker, unitInput } from './editors/form-kit';
 import { selectControl } from './settings-select-control';
-import { html, svg, nothing, TemplateResult } from 'lit';
+import { html, svg, nothing, noChange, TemplateResult } from 'lit';
 import { difference, type Geom } from 'polyclip-ts';
 import { renderDraftGeometry } from './agent-floor-preview';
 import { LazyBackupArchiveClient } from './backup-archive-lazy';
@@ -351,7 +353,6 @@ import { CommandStack } from './command-stack';
 import type { DeviceLayout, DevicePlacement, DeviceEditorHistoryState, DevicePositionState } from './device-position-history';
 import { DeviceStructureHistory } from './device-structure-history';
 import { PropertiesEditor, type PropertiesDecorMove } from './editors/properties/editor';
-import { propertiesIcon } from './editors/properties/surface';
 import { ExternalScreensEditor } from './editors/external-screens';
 import { MarkerAlertsEditor } from './editors/marker-alerts';
 import { SpacingMagnet, spacingMarkers } from './device-spacing'; // #873
@@ -1150,7 +1151,7 @@ export class HouseplanEditorRuntime {
   public readonly chainExit: EditorChainExit;
   private _navigationIntent = 0;
   public get navigationIntent(): number { return this._navigationIntent; }
-  public invalidateEditorNavigation(): void { this._decorRotationInput=null; this._clearRoomFaceHover(); this._cancelOpeningDrag(); this.externalScreens.close(); this.markerAlerts.close(); this.keyboardNudge.retire(); this.decorLine.reset(); this.properties.retireSelection(); this.wallDimensions.retire(); this._navigationIntent++; this.interaction.reset(); this.chainExit.invalidate(); this.deviceCopy.close(); this.decorOrder.close(); this.roomMenu.close(); this.openingMenu.close(); this.catalogMenu.dispose(); this.nodeMove?.cancel(); }
+  public invalidateEditorNavigation(): void { this.multipleDecor=false; this._decorRotationInput=null; this._clearRoomFaceHover(); this._cancelOpeningDrag(); this.externalScreens.close(); this.markerAlerts.close(); this.keyboardNudge.retire(); this.decorLine.reset(); this.properties.retireSelection(); this.wallDimensions.retire(); this._navigationIntent++; this.interaction.reset(); this.chainExit.invalidate(); this.deviceCopy.close(); this.decorOrder.close(); this.roomMenu.close(); this.openingMenu.close(); this.catalogMenu.dispose(); this.nodeMove?.cancel(); }
   public get roomSaveBusy(): boolean { return roomSaveBusy(this.host); }
   public readonly roomDeviceDiscovery = new RoomDeviceDiscovery();
   public readonly languageRuntime = EDITOR_LANGUAGE_RUNTIME;
@@ -4437,7 +4438,9 @@ public _decorShapeDown(ev: PointerEvent, shape: DecorShape): void {
     ev.stopPropagation();
     ev.preventDefault();
     const ids = this.properties.decorSelectionIds;
-    const retain = t === 'select' && (ev.ctrlKey || ev.metaKey || ids.length > 1 && ids.includes(shape.id));
+    // Touch and pen use the same group gesture and validation as Ctrl/Cmd-click.
+    const toggle = ev.ctrlKey || ev.metaKey || this.multipleDecor;
+    const retain = t === 'select' && (toggle || ids.length > 1 && ids.includes(shape.id));
     const draft = t === 'select' && !retain ? this.properties.beginDraftMove(shape) : undefined;
     if (t === 'select' && !draft && (retain ? !this.properties.beforeDecorGroupPress() : !this.properties.select(shape.kind, shape.id))) return;
     if (t === 'erase') {
@@ -4450,7 +4453,7 @@ public _decorShapeDown(ev: PointerEvent, shape: DecorShape): void {
       screen: [ev.clientX, ev.clientY],
       pid: ev.pointerId, moved: false, draft, before: draft ? null : this._geometrySnapshot(),
       ...(retain ? { selection: { ids: [...ids], items: structuredClone(this.host._decorList),
-        screen: [ev.clientX, ev.clientY] as const, toggle: ev.ctrlKey || ev.metaKey, displaced: false, valid: true,
+        screen: [ev.clientX, ev.clientY] as const, toggle, displaced: false, valid: true,
         authority: this.host._configWriteContext.claim(), adoption: this.host._adoption.adoptionEpoch, space: this.host._space } } : {}),
     };
     capturePointer(ev);
@@ -5541,28 +5544,8 @@ public _renderDrawWallControl(): TemplateResult {
 
 public _renderPlanSecondary(): EditorSecondaryModel | null {
     const contextId = this.host._editorSecondaryContextId;
-    const sel = this.host._physicalSel;
-    // The properties panel and compactSelection own partitions at all widths.
-    if (sel?.kind === 'partition') return null;
-    if (sel) {
-      if (!this.host._curSpaceCfg.wall_columns?.some((item: WallColumnCfg) => item.id === sel.id)) return null;
-      const label = this.host._t('markup.column');
-      return {
-        contextId,
-        kind: 'selection',
-        ariaLabel: this.host._t('editor.context_actions', { object: label }),
-        visibleLabel: label,
-        content: html`
-          <button data-hp="action" data-action="physical-properties" class="btn ghost" @click=${() => this._runEditorContext(contextId, () => {
-            const current = this.host._physicalSel;
-            if (current) this._openPhysicalDialog(current.kind, current.id);
-          })}><ha-icon icon="mdi:tune"></ha-icon>${this.host._t('btn.properties')}</button>
-          <button data-hp="action" data-action="physical-delete" class="btn danger" @click=${() => this._runEditorContext(contextId, () => this._deletePhysicalSelection())}>
-            <ha-icon icon="mdi:delete-outline"></ha-icon>${this.host._t('btn.delete')}
-          </button>`,
-      };
-    }
-
+    // Selected walls and columns are owned by the inspector or compactSelection.
+    if (this.host._physicalSel) return null;
     const hasThickness = this.host._tool === 'draw' || this.host._tool === 'column';
     const hintKey = this.host._tool === 'column' ? 'markup.hint_column'
       : this.host._tool === 'resize' ? 'markup.hint_resize'
@@ -5607,12 +5590,44 @@ public _renderPlanSecondary(): EditorSecondaryModel | null {
     };
   }
 
+/** Shared by the inspector and the narrow selection tray. Resolve the pair
+ * again on activation, after any outstanding properties edit has finished. */
+public decorDetachCommand() {
+    const h = this.host, selected = h._dtSel;
+    if (!selected || selected.kind !== 'furniture' || !h._canEdit || !h._haFurnitureWorkstationApi) return null;
+    const items = h._decorList;
+    const workstation = workstationTarget(items, selected);
+    const tv = h._haFurnitureWorkstationApi === 2 ? tvMountTarget(items, selected) : null;
+    if (workstation?.desk.workstation === 'mounted') {
+      return { key: 'desktop-mount', label: h._t('decor.workstation_unmount'), id: workstation.desk.id,
+        detach: () => toggleWorkstation(items, workstation.desk, workstation.pc) };
+    }
+    if (tv?.mounted) {
+      return { key: 'tv-mount', label: h._t('decor.tv_unmount'), id: tv.tv.id,
+        detach: () => toggleTvMount(items, tv) };
+    }
+    return null;
+  }
+
+public detachDecor(key: string, selectedId: string): void {
+    const h = this.host, space = h._curSpaceCfg, command = this.decorDetachCommand();
+    if (!space || !command || command.key !== key || h._dtSel?.id !== selectedId) return;
+    const next = command.detach();
+    if (next === h._decorList) return;
+    const before = this._geometrySnapshot();
+    space.decor = [...next];
+    this.properties.select('furniture', command.id);
+    this._recordGeometry(command.label, before);
+    this._saveConfig();
+    h.requestUpdate();
+  }
+
 public _renderDecorSecondary(): EditorSecondaryModel | null {
     const contextId = this.host._editorSecondaryContextId;
     if (this.host._decorTool === 'furniture') {
       return {
         contextId,
-        kind: 'palette',
+        kind: 'palette', layout: 'menu',
         ariaLabel: this.host._t('editor.palette', { tool: this.host._t('decor.furniture') }),
         launcherId: 'furniture',
         dismissPolicy: this.host._furnPalette ? 'stay-open-on-canvas' : 'outside',
@@ -5629,11 +5644,12 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
       };
     }
     if (this.host._decorTool === 'image') {
+      const placingModel = this.host._decorImagePalette?.modelPlacement;
       return {
         contextId,
-        kind: 'palette',
+        kind: 'palette', layout: placingModel ? undefined : 'menu',
         ariaLabel: this.host._t('editor.palette', { tool: this.host._t('decor.image') }),
-        launcherId: this.host._decorImagePalette?.modelPlacement ? 'model3d' : 'image',
+        launcherId: placingModel ? 'model3d' : 'image',
         dismissPolicy: this.host._decorImagePalette ? 'stay-open-on-canvas' : 'outside',
         dismiss: () => {
           if (this.host._decorTool !== 'image') return;
@@ -5645,88 +5661,10 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
         content: this._renderDecorImagePalette(),
       };
     }
-    const selected = this.host._dtSel;
-    if (selected) {
-      const label = selected.kind === 'model3d' ? selected.name : this.host._t((`decor.${selected.kind}`) as any);
-      const workstation = this.host._canEdit && this.host._haFurnitureWorkstationApi
-        ? workstationTarget(this.host._decorList, selected) : null;
-      const tvMount = this.host._canEdit && this.host._haFurnitureWorkstationApi === 2
-        ? tvMountTarget(this.host._decorList, selected) : null;
-      // The inspector already owns these commands. Keep any unique detach action.
-      const inPanel = this.properties?.panelOpen && this.properties.identity?.objectId === selected.id;
-      if (inPanel && workstation?.desk.workstation !== 'mounted' && !tvMount?.mounted) return null;
-      return {
-        contextId,
-        kind: 'selection',
-        ariaLabel: this.host._t('editor.context_actions', { object: label }),
-        visibleLabel: inPanel ? label : undefined,
-        layout: 'actions',
-        selectionAnchor: '.dtframe,.hp-prop-selection',
-        content: html`
-          <div class="decor-selection-actions">
-            ${workstation?.desk.workstation === 'mounted'
-              ? html`<button class="btn ghost" data-hp="action" data-action="desktop-mount"
-                @click=${() => this._runEditorContext(contextId, () => {
-                  const current = this.host._dtSel;
-                  const space = this.host._curSpaceCfg;
-                  if (!space || !this.host._canEdit || !this.host._haFurnitureWorkstationApi
-                      || !current || current.id !== selected.id) return;
-                  const target = workstationTarget(this.host._decorList, current);
-                  if (!target) return;
-                  const items = this.host._decorList;
-                  const next = toggleWorkstation(items, target.desk, target.pc);
-                  if (next === items) return;
-                  const before = this._geometrySnapshot();
-                  space.decor = [...next];
-                  this.host._decorSel = target.desk.id;
-                  this._recordGeometry(this.host._t(target.desk.workstation === 'mounted'
-                    ? 'decor.workstation_unmount' : 'decor.workstation_mount'), before);
-                  this._saveConfig();
-                  this.host.requestUpdate();
-                })}>${this.host._t(workstation.desk.workstation === 'mounted'
-                  ? 'decor.workstation_unmount' : 'decor.workstation_mount')}</button>` : nothing}
-            ${tvMount?.mounted
-              ? html`<button class="btn ghost" data-hp="action" data-action="tv-mount"
-                @click=${() => this._runEditorContext(contextId, () => {
-                  const current = this.host._dtSel;
-                  const space = this.host._curSpaceCfg;
-                  if (!space || !this.host._canEdit || this.host._haFurnitureWorkstationApi !== 2
-                      || !current || current.id !== selected.id) return;
-                  const target = tvMountTarget(this.host._decorList, current);
-                  if (!target) return;
-                  const before = this._geometrySnapshot();
-                  space.decor = toggleTvMount(this.host._decorList, target);
-                  this.host._decorSel = target.mounted ? target.tv.id : target.cabinet.id;
-                  this._recordGeometry(this.host._t(target.mounted ? 'decor.tv_unmount' : 'decor.tv_mount'), before);
-                  this._saveConfig();
-                  this.host.requestUpdate();
-                })}>${this.host._t(tvMount.mounted ? 'decor.tv_unmount' : 'decor.tv_mount')}</button>` : nothing}
-            ${inPanel ? nothing : html`<div class="decor-quick">
-              <button data-hp="action" data-action="decor-properties" aria-label=${this.host._t('btn.properties')} data-hp-tooltip=${this.host._t('btn.properties')} class="btn ghost"
-                @click=${() => this._runEditorContext(contextId, () => this.properties.openCompact(selected.id))}>
-                <ha-icon icon="mdi:tune"></ha-icon>${this.host._t('btn.properties')}</button>
-              <button data-hp="action" data-action="decor-copy" aria-label=${this.properties.t('duplicate')} data-hp-tooltip=${this.properties.t('duplicate')} class="btn ghost"
-                @click=${() => this._runEditorContext(contextId, () => this.decorOrder.command(selected.id, 'copy'))}>
-                ${propertiesIcon('copy')}${this.properties.t('duplicate')}</button>
-              <div class="decor-order">
-                ${(['front', 'back'] as const).map(direction => html`<button class="btn ghost" data-hp="action" data-action=${`decor-${direction}`}
-                  aria-label=${this.properties.t(direction === 'front' ? 'bring_front' : 'send_back')}
-                  data-hp-tooltip=${this.properties.t(direction === 'front' ? 'bring_front' : 'send_back')}
-                  ?disabled=${(direction === 'front' ? this.host._decorList[this.host._decorList.length - 1] : this.host._decorList[0])?.id === selected.id}
-                  @click=${() => this._runEditorContext(contextId, () => this.decorOrder.command(selected.id, direction))}>
-                  ${propertiesIcon(direction)}${this.properties.t(direction === 'front' ? 'bring_front' : 'send_back')}</button>`)}
-              </div>
-              <button data-hp="action" data-action="decor-delete" class="btn danger" aria-label=${this.host._t('btn.delete')}
-                data-hp-tooltip=${this.host._t('btn.delete')} @click=${() => this._runEditorContext(contextId, () => this._decorDeleteSel())}>
-                ${propertiesIcon('delete')}</button>
-            </div>`}
-          </div>`,
-      };
-    }
-
     const draws = this.host._decorTool === 'line' || this.host._decorTool === 'rect' || this.host._decorTool === 'ellipse';
     const canFill = this.host._decorTool === 'rect' || this.host._decorTool === 'ellipse';
-    const backdrop = this.host._decorTool === 'backdrop' && !!this.backdropGesture.rect;
+    const backdrop = this.host._decorTool === 'backdrop' && !!this.backdropGesture.rect
+      && (!this.properties.wide || !!this.backdropGesture.calibration);
     if (!draws && !backdrop) return null;
     return {
       contextId,
@@ -5750,7 +5688,7 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
               onInput: raw => this._updateDecorStyle({ ...this.host._decorStyle,
                 widthCm: this.host._decorSmallCm(Number(raw)) }) })}
           </label>
-          ${this.host._decorTool === 'line' ? html`<span class="hint">${this.host._t('markup.shift_45')}</span>` : nothing}
+          ${this.host._decorTool === 'line' ? html`<span class="hint">${this.host._t(touchEditorHints() ? 'markup.line_touch' : 'markup.shift_45')}</span>` : nothing}
           ${canFill ? html`<label class="dfill"><input data-hp="field" data-field="decor-fill" type="checkbox" .checked=${this.host._decorStyle.fill}
               @change=${(e: Event) => this._updateDecorStyle({ ...this.host._decorStyle,
                 fill: (e.target as HTMLInputElement).checked })} />${this.host._t('decor.fill')}</label>
@@ -5789,7 +5727,7 @@ private _distanceControls(): TemplateResult {
   }
 
 public _withBackdropReset(model: EditorSecondaryModel | null): EditorSecondaryModel | null {
-    if (this.backdropGesture.calibration || (!this.properties.wide && model?.kind === 'selection')) return model;
+    if (this.backdropGesture.calibration || model?.kind === 'selection' || this.properties.identity) return model;
     if (!this.backdropGesture.transformed || this.backdropGesture.active || model?.kind === 'palette') return model;
     const contextId = this.host._editorSecondaryContextId;
     const reset = html`<button data-hp="action" data-action="backdrop-reset" class="btn bdreset"
@@ -5806,32 +5744,53 @@ public _withBackdropReset(model: EditorSecondaryModel | null): EditorSecondaryMo
     }
     return {
       ...model,
-      kind: model.kind === 'selection' ? 'mixed' : model.kind,
       content: html`${model.content}${reset}`,
     };
   }
 
-public _renderEditorSecondary(): TemplateResult | typeof nothing {
+public _renderEditorSecondary(): TemplateResult | typeof nothing | typeof noChange {
+    // Alignment replaces the current tools, preserving their selection underneath.
+    const fit = this.host._vacFit;
+    if (fit) return this.host._editorSecondary.render({
+      contextId: 'vacuum-calibration', kind: 'operation',
+      ariaLabel: this.host._t('vac.fit_hint'),
+      content: html`<div class="vaccalbar" data-hp="vacuum-calibration" aria-busy=${String(!!fit.busy)}>
+          <span class="hint">${this.host._t('vac.fit_hint')}</span>
+          <button class="btn ghost" data-hp="vacuum-calibration-action" data-action="rotate" ?disabled=${fit.busy}
+            @click=${() => this._vacFitTurn({ rot: ((fit.p.rot + 90) % 360) as FitParams['rot'] })}>${this.host._t('vac.fit_rotate')}</button>
+          <button class="btn ghost" data-hp="vacuum-calibration-action" data-action="mirror" ?disabled=${fit.busy}
+            @click=${() => this._vacFitTurn({ mir: !fit.p.mir })}>${this.host._t('vac.fit_mirror')}</button>
+          <button class="btn" data-hp="vacuum-calibration-action" data-action="save" ?disabled=${fit.busy}
+            @click=${() => this._vacFitSave()}>${this.host._t('btn.save')}</button>
+          <button class="btn ghost" data-hp="vacuum-calibration-action" data-action="cancel" ?disabled=${fit.busy}
+            @click=${() => { this.host._vacFit = null; }}>${this.host._t('btn.cancel')}</button>
+        </div>`,
+    }, this.host._editorSecondaryDialogBlocked);
     if (!this.host._editing) return nothing;
-    // Manual vacuum alignment owns the canvas and its command bar. Keep
-    // selection, but retire its ordinary tray until alignment finishes.
-    if (this.host._vacFit) return this.host._editorSecondary.render(null, true);
     const group = this.host._editorSecondary.activeGroup(this.host._editorToolbarGroups);
     let model: EditorSecondaryModel | null = null;
     if (group) model = this._renderEditorGroupModel(group);
     else if (this.properties.wide || !this.properties.panelOpen) {
-      model = compactSelection(this);
+      if (!this.properties.wide) model = compactSelection(this);
       if (!model) {
         if (this.host._mode === 'plan') model = this._renderPlanSecondary();
         else if (this.host._mode === 'decor') model = this._withBackdropReset(this._renderDecorSecondary());
         else model = this.host._ledEditor?.secondary() ?? null;
       }
     }
-    return this.host._editorSecondary.render(model, this.host._editorSecondaryDialogBlocked);
+    // Explicit tool palettes and drawing operations remain available at all
+    // widths. A selection has exactly one owner, including during resize.
+    if (this.properties.wide && (model?.kind === 'selection' || model?.kind === 'mixed')) model = null;
+    const replacing = this.properties.wide ? this.host._editorSecondary.showingSelection
+      : this.properties.panelOpen || this.host._roofWindows.compactOpen;
+    return this.host._editorSecondary.render(model, this.host._editorSecondaryDialogBlocked, replacing);
   }
 
-public _activateDecorTool(t: DecorTool): void {
+private multipleDecor = false;
+public _activateDecorTool(t: DecorTool, multiple = false): void {
     void this.properties.invoke(() => {
+            this.multipleDecor = t === 'select' && multiple;
+            this.host.requestUpdate();
             if (this.backdropGesture.calibration) this.backdropGesture.cancelDistance();
             this.decorLine.reset();
             if ((t === 'furniture' || t === 'image') && this.host._decorTool === t) {
@@ -5892,6 +5851,8 @@ public _roomsToolbarGroup(): EditorToolbarGroup {
   }
 
 public _renderDecorBar(): TemplateResult {
+    const multipleLabel = this.interaction.text('Select multiple objects', 'Выбрать несколько объектов');
+    const multiple = this.host._decorTool === 'select' && this.multipleDecor;
     if (this.host._decorList.some(item => item.kind === 'furniture'))
       void FURNITURE_VOLUME_RUNTIME.ensure(this.host);
     const tools = [
@@ -5909,7 +5870,7 @@ public _renderDecorBar(): TemplateResult {
     return html`<div class="editbar decorbar" data-hp="toolbar" data-kind="decor">
       <div class="editbar-tools" tabindex="-1" ?inert=${this.host._modeTransitionBusy}>
       ${tools.map(
-        ([t, ic, k]) => html`${t === 'erase' ? renderLabModelButton(this) : nothing}${t === 'text' ? this.host._editorToolbarGroupsFor('decor').map(group => this._renderEditorGroupLauncher(group)) : nothing}<button class="btn dtool ${this.host._decorTool === t ? 'on' : ''}" data-hp="tool" data-tool=${t}
+        ([t, ic, k]) => html`${t === 'erase' ? renderLabModelButton(this) : nothing}${t === 'text' ? this.host._editorToolbarGroupsFor('decor').map(group => this._renderEditorGroupLauncher(group)) : nothing}<button class="btn dtool ${this.host._decorTool === t && !multiple ? 'on' : ''}" data-hp="tool" data-tool=${t}
           data-editor-palette=${t === 'furniture' || t === 'image' ? t : nothing}
           ?data-editor-tool-intent=${t !== 'furniture' && t !== 'image'}
           aria-label=${this.host._t(k)}
@@ -5918,7 +5879,11 @@ public _renderDecorBar(): TemplateResult {
           @click=${() => this._activateDecorTool(t)}
           >
           <ha-icon icon=${ic} aria-hidden="true"></ha-icon>${t === 'erase' ? nothing : html`<span class="ml">${this.host._t(k)}</span>`}
-        </button>`,
+        </button>${t === 'select' && (multiple || !this.properties.wide || window.matchMedia('(any-pointer: coarse)').matches)
+          ? html`<button class="btn dtool ${multiple ? 'on' : ''}" data-hp="action" data-action="decor-select-multiple"
+              data-editor-tool-intent aria-label=${multipleLabel} aria-pressed=${String(multiple)} data-hp-tooltip=${multipleLabel}
+              @click=${() => this._activateDecorTool('select', !multiple)}>
+              <ha-icon icon="mdi:select-multiple" aria-hidden="true"></ha-icon></button>` : nothing}`,
       )}
       </div>
       <div class="editbar-end">
@@ -6290,6 +6255,19 @@ public applyWallThickness(
       return;
     }
     const before = this._geometrySnapshot();
+    const intent = this.prepareContourThickness(d, cmRaw, allRoom);
+    if (intent && this._commitPhysicalGeometry(this.host._t('history.wall_thickness'), before, [], true, intent))
+      this.host._showToast(this.host._t(cmRaw === 0 ? 'toast.wallthick_cleared' : 'toast.wallthick_set'), cmRaw === 0 ? 'toast.wallthick_cleared' : 'toast.wallthick_set');
+    this.host.requestUpdate();
+  }
+
+  /** Stage a room or edge change. Both callers own their save and undo boundaries. */
+  public prepareContourThickness(
+    d: { a: number[]; b: number[]; roomId: string | null }, cmRaw: number, allRoom: boolean,
+  ): Extract<GraphEditIntent, { kind: 'thickness' }> | undefined {
+    const sp = this.host._curSpaceCfg, space = this.host._spaceModel();
+    if (!sp || !space || !Number.isFinite(cmRaw) || cmRaw < 0 || cmRaw > 100
+      || (allRoom && (!d.roomId || !space.rooms.some(room => room.id === d.roomId)))) return;
     const cm = cmRaw > 0 ? cmRaw : null;
     if (cmRaw === 0) {
       const eps = this.host._gridPitch * 0.02;
@@ -6380,13 +6358,10 @@ public applyWallThickness(
         return distToSegment(segment.a.map((n: number) => n * NORM_W), target) <= this.host._gridPitch * .02
           && distToSegment(segment.b.map((n: number) => n * NORM_W), target) <= this.host._gridPitch * .02;
       });
-    if (this._commitPhysicalGeometry(this.host._t('history.wall_thickness'), before, [], true,
-      { kind: 'thickness', edges: wallTargets.map((segment: WallSegmentEntry) => ({ kind: 'wall', id: segment.id })),
+    return { kind: 'thickness', edges: wallTargets.map((segment: WallSegmentEntry) => ({ kind: 'wall', id: segment.id })),
         ...(allRoom && d.roomId ? { rooms: [d.roomId] } : {}),
         ...(!wallTargets.length && !allRoom && d.roomId ? { selection: {room:d.roomId,
-          a:d.a.map(n=>n/NORM_W),b:d.b.map(n=>n/NORM_W)} } : {}), cm: cmRaw }))
-      this.host._showToast(this.host._t(cmRaw === 0 ? 'toast.wallthick_cleared' : 'toast.wallthick_set'), cmRaw === 0 ? 'toast.wallthick_cleared' : 'toast.wallthick_set');
-    this.host.requestUpdate();
+          a:d.a.map(n=>n/NORM_W),b:d.b.map(n=>n/NORM_W)} } : {}), cm: cmRaw };
   }
 
 public _wallHatchDefs(color: string): TemplateResult {
@@ -7034,6 +7009,55 @@ public _opClick(ev: MouseEvent, o: RenderOpening): void {
     if (this.host._mode === 'plan') this._editOpening(o);
   }
 
+/** Measure from the same physical end as the inspector. Width alone keeps
+ * the centre fixed. An explicit offset places the final width at that gap. */
+private _openingPosition(d: OpeningDialogDraft, previous?: OpeningCfg | null) {
+    const space = this.host._curSpaceCfg;
+    if (!space || !previous || d.missingWall) return null;
+    const ref = this.properties.openingReference(previous);
+    const length = openingDialogNormalizedLength(d, previous);
+    const distance = ref ? ref.distance + (previous.length - length) * NORM_W / 2 : 0;
+    const initial = ref ? cmToField(renderLengthToCm(distance), this.host._imperial) : '';
+    const raw = d.gapInput?.text ?? initial;
+    const value = strictNumber(raw);
+    const changed = !!d.gapInput && (value === null || value !== strictNumber(initial) || d.gapInput.badInput);
+    let moved: OpeningCfg | null = null;
+    if (ref && changed && !d.gapInput?.badInput) {
+      const candidate: OpeningCfg = { ...previous, type: d.type, length, opening_features: d.openingFeatures };
+      const partitions = space.partitions ?? [], walls = space.wall_segments ?? [];
+      const core = openingPropertiesCore(previous, partitions, walls, RENDER_UNITS_PER_CM);
+      if (core && value !== null && value >= 0) {
+        moved = patchOpeningProperties(candidate, 'gap', value * (this.host._imperial ? 2.54 : 1),
+          core, { ...ref, distance }, partitions, walls, RENDER_UNITS_PER_CM);
+      }
+    }
+    return { ref, raw, moved, invalid: changed ? !moved : !!ref && distance < -1e-6 };
+  }
+
+private _openingPositionField(d: OpeningDialogDraft, previous: OpeningCfg,
+    position: NonNullable<ReturnType<HouseplanEditorRuntime['_openingPosition']>>, stale: boolean) {
+    const { ref, raw, moved, invalid } = position;
+    const imperial = this.host._imperial;
+    const unit = this.host._t(imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm');
+    const label = this.properties.t(ref?.source === 'host-end' ? 'wall_end_gap' : 'corner_gap');
+    const displayed = moved ?? previous;
+    const coord = (value: number) => Number((renderLengthToCm(value * NORM_W) / (imperial ? 2.54 : 1)).toFixed(2));
+    const hint = [
+      this.properties.t(ref ? 'gap_hint' : 'gap_unavailable'),
+      this.properties.t('center_x') + '  ' + coord(displayed.x) + ' ' + unit,
+      this.properties.t('center_y') + '  ' + coord(displayed.y) + ' ' + unit,
+      this.properties.t('angle') + '  ' + Number(canonicalPropertiesAngle(displayed.angle).toFixed(2)) + '°',
+    ].join('\n');
+    return html`<label for="opening-gap">${helpLabel(label, html`<hp-help instant .ariaLabel=${label} .text=${hint}></hp-help>`)}</label>
+      ${unitInput({ id: 'opening-gap', fieldId: 'opening-gap', ariaLabel: label, unit,
+        value: raw, wide: true, min: 0, step: 'any', disabled: stale || !ref,
+        invalid, preserveBadInput: d.gapInput?.badInput, describedBy: invalid ? 'opening-gap-error' : undefined,
+        onInput: (text, input) => {
+          this.host._openingDialog = { ...d, gapInput: { text, badInput: input.validity.badInput } };
+        } })}
+      ${invalid ? html`<p id="opening-gap-error" class="hpf-error" role="alert">${this.host._t('opening.invalid_gap')}</p>` : nothing}`;
+  }
+
 public _saveOpening(): void {
     const d = this.host._openingDialog;
     const sp = this.host._curSpaceCfg;
@@ -7049,6 +7073,8 @@ public _saveOpening(): void {
     const verticalFields = openingDialogVerticalFields(d.type, supportsSpanHeight);
     if (verticalFields.some(field => openingHeightDraftInvalid(d, field, this.host._imperial))) return;
     const previous = (sp.openings || []).find((item: OpeningCfg) => item.id === d.id);
+    const position = this._openingPosition(d, previous);
+    if (position?.invalid) return;
     if ((d.featuresTouched || d.openingFeatures || previous?.opening_features)
         && !canEditOpeningFeatures(d.openingFeatures?.version ?? previous?.opening_features?.version ?? 1,
           this.host._haOpeningFeaturesApi)) {
@@ -7067,6 +7093,10 @@ public _saveOpening(): void {
       length: openingDialogNormalizedLength(d, previous),
       ...(d.host ? { host: { ...d.host } } : {}),
     };
+    if (position?.moved) {
+      const { x, y, host } = position.moved;
+      Object.assign(o, { x, y, host });
+    }
     for (const field of ['height_cm', 'sill_height_cm'] as const) {
       if (field === 'height_cm' && hasOpeningSpanHeight(d.type) && !supportsSpanHeight && previous?.type === d.type) continue;
       if (!verticalFields.includes(field)) delete o[field];
@@ -7116,9 +7146,8 @@ public _saveOpening(): void {
     } else if (Number(this.host._serverCfg?.model_version || 0) >= 9) {
       const segments = sp.wall_segments || [];
       if (sp.plan_graph) {
-        // The settings dialog edits the opening in place. Use the saved
-        // centre for existing openings, avoiding a render-coordinate round trip.
-        if (previous) { o.x = previous.x; o.y = previous.y; }
+        // Keep the exact saved centre unless the offset was explicitly edited.
+        if (previous && !position?.moved) { o.x = previous.x; o.y = previous.y; }
         const binding = resolveGraphRoomOpeningHost(o, segments);
         if (!binding) {
           this.host._showToast(this.host._t('toast.opening_wall_binding_failed'), 'toast.opening_wall_binding_failed');
@@ -7182,10 +7211,11 @@ public _saveOpening(): void {
     const i = sp.openings.findIndex((x: OpeningCfg) => x.id === o.id);
     if (i >= 0) sp.openings[i] = o;
     else sp.openings.push(o);
-    this._commitPhysicalGeometry(
+    const committed = this._commitPhysicalGeometry(
       this.host._t(d.id ? 'history.edit_opening' : 'history.add_opening'), before,
       [], true, { kind: 'openings', ids: [o.id] },
     );
+    if (!committed && position?.moved && (o.x !== previous?.x || o.y !== previous?.y)) return;
     this.host._openingDialog = null;
     this.host.requestUpdate();
   }
@@ -11547,6 +11577,7 @@ public _renderOpeningDialog(): TemplateResult {
     const writer = this.host._haOpeningFeaturesApi;
     const featuresWritable = canEditOpeningFeatures(d.openingFeatures?.version ?? previous?.opening_features?.version ?? 1, writer);
     const stale = !!(d.openingFeatures || previous?.opening_features || d.featuresTouched) && !featuresWritable;
+    const position = this._openingPosition(d, previous);
     const dialogOpening: OpeningCfg = {
       id: d.id || 'preview', type: d.type,
       x: d.x / NORM_W, y: d.y / this.host._spaceH,
@@ -11700,14 +11731,19 @@ public _renderOpeningDialog(): TemplateResult {
             onChange: type => { void this._changeOpeningType(type); },
           })}
 
-          <label>${this.host._t('opening.length_label')}</label>
-          <input data-hp="field" data-field="opening-length" class="namein tempin" type="number" min="20" max="600" step="5"
-            ?disabled=${stale} .value=${d.lengthTouched ? String(d.lengthCm) : openingWidthFieldValue(d.lengthCm)}
-            @input=${(e: Event) => {
-              const n = strictNumber((e.target as HTMLInputElement).value);
-              if (n != null) this.host._openingDialog = { ...d, lengthCm: n, lengthTouched: true };
-            }} />
-
+          <label for="opening-length">${this.host._t('opening.length_label')}</label>
+          ${unitInput({ id: 'opening-length', wide: true, min: 20 / (this.host._imperial ? 2.54 : 1),
+            max: 600 / (this.host._imperial ? 2.54 : 1), step: 'any', disabled: stale,
+            unit: this.host._t(this.host._imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm'),
+            invalid: openingWidthDraftInvalid(d), preserveBadInput: d.lengthInput?.badInput,
+            value: d.lengthInput?.text ?? (this.host._imperial
+              ? cmToField(d.lengthCm, true) : openingWidthFieldValue(d.lengthCm)),
+            onInput: (text, input) => {
+              const width = strictNumber(text);
+              this.host._openingDialog = { ...d, lengthTouched: true, lengthInput: { text, badInput: input.validity.badInput },
+                lengthCm: width === null ? d.lengthCm : width * (this.host._imperial ? 2.54 : 1) };
+            } })}
+          ${previous && position ? this._openingPositionField(d, previous, position, stale) : nothing}
           ` : nothing}
           ${!leafEdit && this.host._haSceneHeightsApi === 1 && verticalFields.length ? html`
             <div class="hpf-section-title">3D</div>
@@ -11798,7 +11834,7 @@ public _renderOpeningDialog(): TemplateResult {
           <div class="dialog-action-group dialog-action-commit">
             <button class="btn ghost" data-hp="dialog-cancel" @click=${() => this._closeOpeningDialog()}>${this.host._t('btn.cancel')}</button>
             <button class="btn on" data-hp="dialog-confirm"
-              ?disabled=${stale || d.missingWall || openingLeafDraftInvalid(d) || !leafEdit && (openingWidthDraftInvalid(d)
+              ?disabled=${stale || d.missingWall || openingLeafDraftInvalid(d) || !leafEdit && (position?.invalid || openingWidthDraftInvalid(d)
                 || d.lengthTouched && !(d.lengthCm >= 20 && d.lengthCm <= 600)
                 || verticalFields.some(field => openingHeightDraftInvalid(d,field,this.host._imperial)))}
               @click=${() => this._saveOpening()}>

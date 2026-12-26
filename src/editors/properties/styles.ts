@@ -1,4 +1,6 @@
 import { css, unsafeCSS } from 'lit';
+import { editorZoomStyles } from '../../editor-zoom.styles';
+import { floatingSurfaceCss } from '../../styles/floating-surface.styles';
 import { settingsActionsCss } from '../../styles/settings-action.styles';
 import { CARD_DIALOG_FORM_KIT, textFieldsCss, unitFieldsCss, colorFieldsCss } from '../../styles/form-kit.styles';
 import { formKitTextareaCss } from '../../styles/form-input.styles';
@@ -26,17 +28,22 @@ export const propertiesStyles = unsafeCSS(css`
   .hp-properties[data-theme='light'] { color-scheme: light; }
   .hp-properties[data-theme='dark'] { color-scheme: dark; }
   .hp-properties[data-compact] {
-    z-index: 75; inset: 8px 8px 8px auto; max-height: calc(100% - 16px);
-    container: hp-compact-properties / inline-size;
-    border: 1px solid var(--divider-color); border-radius: 12px; box-shadow: var(--shadow-2); overflow: hidden;
+    z-index:75; inset:auto var(--hp-editor-tray-inline) var(--hp-editor-tray-bottom);
+    margin-inline:auto; width:min(440px,calc(100% - 2 * var(--hp-editor-tray-inline)));
+    height:clamp(244px,48%,460px);
+    max-height:calc(var(--hp-editor-stage-height,100%) - var(--hp-editor-tray-bottom) - 6px);
+    container:hp-compact-properties / size;
+    overflow:hidden auto;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
   }
-  .hp-properties[data-compact='left'] { left: 8px; right: auto; }
-  .hp-properties:is([data-compact='top'],[data-compact='bottom']) {
-    width: min(440px,calc(100% - 16px)); margin-inline: auto; inset-inline: 8px;
-    height: clamp(244px,48%,460px);
+  /* In a short landscape viewport the fixed header and footer can leave
+     less than a field of scrollable space. Scroll the whole sheet together. */
+  @container hp-compact-properties (max-height: 220px) {
+    .hp-properties[data-compact] .hp-prop-scroll { flex:none; overflow:visible; }
   }
-  .hp-properties[data-compact='top'] { bottom: auto; }
-  .hp-properties[data-compact='bottom'] { top: auto; bottom: max(8px,env(safe-area-inset-bottom)); }
+  /* A tool group temporarily takes the same slot. Preserve the mounted draft. */
+  ha-card:has(.editor-secondary-host.open) > .hp-properties[data-compact] { display:none; }
   .hp-properties[data-compact] .hp-prop-head { padding: 8px 12px; }
   .hp-properties[data-compact] .hp-prop-group, .hp-properties[data-compact] .hp-prop-foot { padding-inline: 12px; }
   .hp-properties[data-compact] .hp-prop-tools .hp-prop-action { width: 36px; min-height: 36px; }
@@ -82,6 +89,8 @@ export const propertiesStyles = unsafeCSS(css`
   .hp-prop-group-title { display: flex; align-items: center; gap: 7px; margin:0; padding:0; min-height:39px; list-style:none; user-select:none; cursor:pointer; border: 0; background: none; text-align: left; }
   .hp-prop-fields { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap: 10px; row-gap: 8px; }
   .hp-prop-field { min-width: 0; }
+  .hp-properties .hp-prop-field > label.hp-wall-scope { min-height:36px; gap:8px; font-size:13px; cursor:pointer; }
+  .hp-properties [data-property=wall_scope] hp-settings-select { display:block; width:100%; }
   .hp-prop-field.wide { grid-column: 1 / -1; }
   .hp-properties .hp-prop-group.position .hp-prop-action { font-size: 13px; gap: 5px; padding-inline: 4px; }
   .hp-prop-field > label { display: flex; align-items: center; gap: 5px; margin-bottom: 3px; min-height: 16px; overflow-wrap:anywhere; }
@@ -163,11 +172,12 @@ export const propertiesStyles = unsafeCSS(css`
   .hp-prop-preview { margin-top:20px; }
   .hp-prop-preview > div { margin-bottom:6px; }
 
-`.cssText
+`.cssText + editorZoomStyles.cssText
   + readingGlyphCss('.hp-prop-icon')
   + readingGlyphCss('.hp-prop-group-title .hp-prop-icon', 'section')
   + readingGlyphCss('.hp-prop-field > label .hp-prop-icon', 'lock')
   + readingSidePanelCss('.hp-properties')
+  + floatingSurfaceCss('.hp-properties[data-compact]', '0')
   + readingSeparatorCss('.hp-prop-group,.hp-prop-foot')
   + readingTextCss('.hp-prop-title', 'title', 'primary')
   + readingTextCss('.hp-prop-meta,.hp-prop-variable-label,.hp-prop-preview > div')

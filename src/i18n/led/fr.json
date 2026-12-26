@@ -8,7 +8,7 @@
   "led.start": "Cliquez pour commencer le ruban",
   "led.start_touch": "Touchez pour commencer le ruban",
   "led.points": "Points : {n} · Maj — pas de 45° · Échap — terminer · Ctrl+Z — retirer le point",
-  "led.points_touch": "Points : {n} · changez d’outil pour terminer",
+  "led.points_touch": "Points : {n} · Touchez le point suivant ou terminez",
   "led.finish": "Terminer",
   "led.stopped": "Le ruban bute contre un mur",
   "led.unbound": "Ruban non lié à un appareil",

@@ -630,6 +630,7 @@
           "background-image-remove",
           "background-image-select",
           "decor-copy",
+          "decor-select-multiple",
           "distance-cancel",
           "distance-save",
           "node-delete",

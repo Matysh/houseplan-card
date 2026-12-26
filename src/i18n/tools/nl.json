@@ -250,5 +250,8 @@
   "node_merge_length": "Kan niet samenvoegen: een resterende muur zou korter zijn dan 20 cm of dan de eigen dikte.",
   "node_merge_distance": "Kan niet samenvoegen: de afstand tot een ander knooppunt of een andere muur zou kleiner zijn dan 5 cm.",
   "node_merge_clearance": "Kan niet samenvoegen: de kamer zou te weinig binnenruimte overhouden.",
-  "node_merge_check_failed": "De veiligheidscontrole kon niet worden voltooid. Er is niets gewijzigd; probeer het opnieuw."
+  "node_merge_check_failed": "De veiligheidscontrole kon niet worden voltooid. Er is niets gewijzigd; probeer het opnieuw.",
+  "furn.place_hint_touch": "Tik om het meubel te plaatsen. Het klikt vast aan muren in de buurt.",
+  "editor.device_magnets_help_touch": "Apparaten klikken vast aan muren, hoeken en pictogrammen. Schakel magneten uit om vrij te bewegen. Gelijke afstanden werken onafhankelijk.",
+  "node_move_hint_touch": "Wandknooppunten kunnen niet worden verplaatst op een aanraakscherm."
 }

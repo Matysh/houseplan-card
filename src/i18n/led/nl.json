@@ -8,7 +8,7 @@
   "led.start": "Klik om de strip te beginnen",
   "led.start_touch": "Tik om de strip te beginnen",
   "led.points": "Punten: {n} · Shift — stappen van 45° · Esc — voltooien · Ctrl+Z — punt verwijderen",
-  "led.points_touch": "Punten: {n} · kies een ander gereedschap om te voltooien",
+  "led.points_touch": "Punten: {n} · Tik op het volgende punt of rond af",
   "led.finish": "Voltooien",
   "led.stopped": "De strip is bij een muur gestopt",
   "led.unbound": "Strip is niet aan een apparaat gekoppeld",

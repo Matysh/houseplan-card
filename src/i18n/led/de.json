@@ -8,7 +8,7 @@
   "led.start": "Klicken, um den Streifen zu beginnen",
   "led.start_touch": "Tippen, um den Streifen zu beginnen",
   "led.points": "Punkte: {n} · Umschalt — 45°-Schritte · Esc — fertig · Strg+Z — Punkt entfernen",
-  "led.points_touch": "Punkte: {n} · Werkzeug wechseln zum Beenden",
+  "led.points_touch": "Punkte: {n} · Nächsten Punkt antippen oder abschließen",
   "led.finish": "Fertig",
   "led.stopped": "Der Streifen stößt an eine Wand",
   "led.unbound": "Streifen ist mit keinem Gerät verbunden",

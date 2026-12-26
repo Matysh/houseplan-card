@@ -2,6 +2,7 @@ import { html, nothing } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
 import { unitInput } from './editors/form-kit';
 import { cmToField } from './wall-thickness';
+import { canEditOpeningFeatures } from './opening-features';
 import type { HouseplanEditorRuntime } from './houseplan-editor-runtime';
 import type { EditorMenuItem } from './editor-context-menu';
 import type { EditorSecondaryModel } from './editor-secondary';
@@ -40,7 +41,7 @@ function wallThickness(rt: HouseplanEditorRuntime, kind: 'contour' | 'partition'
       }, cm, allRoom);
     });
   };
-  return keyed(contextId + ':' + h._imperial, html`<form class="wall-inline" novalidate @submit=${apply}>
+  return keyed(contextId + ':' + h._imperial, html`<form class="wall-inline" data-wall-id=${id} data-initial=${initial} novalidate @submit=${apply}>
     <label class="wall-value"><span>${h._t('wallthick.field')}</span>
       ${unitInput({ fieldId: 'selection-wall-thickness', value: initial,
         min: 0, max: 100 / (h._imperial ? 2.54 : 1), step: 'any',
@@ -62,15 +63,15 @@ function wallThickness(rt: HouseplanEditorRuntime, kind: 'contour' | 'partition'
 }
 
 const icons: Record<string, string> = {
-  properties: 'mdi:tune', settings: 'mdi:tune', 'room-settings': 'mdi:tune',
-  hinges: 'mdi:swap-horizontal', side: 'mdi:swap-vertical', delete: 'mdi:delete-outline', resize: 'mdi:resize',
-  split: 'mdi:call-split', merge: 'mdi:vector-combine', 'label-size': 'mdi:format-size', 'reset-label': 'mdi:restore',
-  copy: 'mdi:content-copy', visibility: 'mdi:eye-off-outline', bind: 'mdi:link-variant', unbind: 'mdi:link-variant-off',
-  icon: 'mdi:lightbulb-outline', clear: 'mdi:selection-off', distance: 'mdi:ruler', reset: 'mdi:image-refresh-outline',
-  finish: 'mdi:check', cancel: 'mdi:close',
+  properties: 'mdi:tune', settings: 'mdi:cog-outline', 'room-settings': 'mdi:tune',
+  delete: 'mdi:delete-outline', resize: 'mdi:resize', split: 'mdi:call-split', merge: 'mdi:vector-combine',
+  'reset-label': 'mdi:restore', bind: 'mdi:link-variant', unbind: 'mdi:link-variant-off',
+  'desktop-mount': 'mdi:link-variant-off', 'tv-mount': 'mdi:link-variant-off',
+  clear: 'mdi:selection-off', distance: 'mdi:ruler',
+  finish: 'mdi:check',
 };
 
-/** Same commands and policy as the menus, presented within the existing editor tray. */
+/** Keep dialog entry points and unique actions. Delete stays last even when the dialog offers it too. */
 export function compactSelection(rt: HouseplanEditorRuntime): EditorSecondaryModel | null {
   const h = rt.host, p = rt.properties;
   if (p.wide || p.panelOpen || !h._canEdit || h._kiosk || h._ledEditor?.tool) return null;
@@ -78,33 +79,14 @@ export function compactSelection(rt: HouseplanEditorRuntime): EditorSecondaryMod
   const identity = p.identity, led = h._ledEditor;
   const short: Record<string, string> = {
     settings: h._t('editor.quick_settings'), 'room-settings': h._t('editor.quick_settings'),
-    hinges: p.t('hinge'), side: h._t('editor.quick_opening_side'),
     resize: h._t('editor.quick_resize'), split: h._t('markup.split'), merge: h._t('markup.merge'),
-    'label-size': h._t('editor.quick_label_size'), 'reset-label': h._t('btn.reset'),
-    bind: h._t('editor.quick_link'), unbind: h._t('editor.quick_unlink'), icon: h._t('editor.quick_show_icon'),
-    distance: h._t('decor.set_distance'), reset: h._t('btn.reset'),
-    visibility: h._t('marker.hide'), copy: p.t('duplicate'), delete: h._t('btn.delete'),
+    'reset-label': h._t('btn.reset'), bind: h._t('editor.quick_link'), unbind: h._t('editor.quick_unlink'),
+    distance: h._t('decor.set_distance'), delete: h._t('btn.delete'),
   };
   function bar(kind: string, label: string, items: EditorMenuItem[]): EditorSecondaryModel | null {
     if (!items.length) return null;
-    const roomId = p.roomSelection?.id ?? h._resize.selectedRoomId;
-    const anchor =
-      kind === 'device' ? '[data-hp="device"][data-selected="true"]' :
-      kind === 'opening' ? '[data-opening-selected] .op-outline' :
-      kind === 'stair' ? '[data-hp="stair-frame"]' :
-      kind === 'column' ? '.physical-hit.selected' :
-      kind === 'partition' || kind === 'contour' ? undefined :
-      kind === 'group' ? '.hp-prop-group-selection' :
-      kind === 'backdrop' ? '.bdframe' :
-      kind === 'led' ? (h._mode === 'plan' && led?.sel
-        ? `.led-passive [data-led-strip="${CSS.escape(led.sel)}"] .led-core`
-        : '.led-selected') :
-      kind === 'roof' && h._roofWindows.selected ? `[data-hp="roof-window"][data-id="${CSS.escape(h._roofWindows.selected.id)}"] [data-hp="roof-aperture"]` :
-      roomId && kind === 'room-resize' ? `[data-hp="room-resize"][data-room="${CSS.escape(roomId)}"]:not(.disabled)` :
-      roomId && (kind === 'room' || kind === 'room-label')
-        ? `[data-hp="room-label"][data-id="${CSS.escape(roomId)}"]` : undefined;
     return {
-      contextId, kind: 'selection', layout: 'actions', selectionAnchor: anchor,
+      contextId, kind: 'selection', layout: 'actions',
       ariaLabel: h._t('editor.context_actions', { object: label }),
       content: html`<div class="decor-selection-actions">
         ${kind === 'led' && led ? keyed(contextId + ':' + led.nodeIndex + ':' + h._imperial,
@@ -112,7 +94,6 @@ export function compactSelection(rt: HouseplanEditorRuntime): EditorSecondaryMod
         <div class="editor-quick count-${items.length}" data-selection=${kind}>
           ${items.map(item => {
             const title = typeof item.label === 'string' ? item.label : short[item.key];
-            const icon = item.key === 'visibility' && device?.hidden ? 'mdi:eye-outline' : icons[item.key];
             return html`<button class="btn ${item.key === 'delete' ? 'danger' : 'ghost'}" data-hp="action"
               data-action=${item.action ?? kind + '-' + item.key} aria-label=${title}
               data-led-action=${kind === 'led' ? item.key : nothing}
@@ -120,7 +101,7 @@ export function compactSelection(rt: HouseplanEditorRuntime): EditorSecondaryMod
               @click=${() => rt._runEditorContext(contextId, () => {
                 if (!item.disabled && !p.panelOpen && !h._editorSecondaryDialogBlocked) item.invoke();
               })}>
-              <ha-icon icon=${icon}></ha-icon><span>${short[item.key] ?? item.label}</span>
+              <ha-icon icon=${icons[item.key]}></ha-icon><span>${short[item.key] ?? item.label}</span>
             </button>
             ${item.key === 'properties' && (kind === 'contour' || kind === 'partition') && identity
               ? wallThickness(rt, kind, identity.objectId, contextId) : nothing}`;
@@ -134,6 +115,14 @@ export function compactSelection(rt: HouseplanEditorRuntime): EditorSecondaryMod
   const properties = (id: string, name?: string) =>
     action('properties', h._t('btn.properties'), () => p.openCompact(id), name);
   const remove = (invoke: () => void, name?: string) => action('delete', h._t('btn.delete'), invoke, name);
+  // A settings dialog edits object-specific options. Keep the inspector reachable
+  // separately for exact placement of devices and stairs and individual LED nodes.
+  const withInspector = (id: string, items: EditorMenuItem[]) => {
+    const index = items[0]?.key === 'settings' ? 1 : 0;
+    const entry = properties(id);
+    if (identity?.kind !== 'led') entry.label = p.t('geometry');
+    return [...items.slice(0, index), entry, ...items.slice(index)];
+  };
   const device = h._mode === 'devices' && identity?.kind === 'device' && h._selId
     ? h._devices.find(d => d.id === h._selId && d.space === h._space && !d.marker?.removed) : undefined;
   if (h._mode === 'decor') {
@@ -144,40 +133,54 @@ export function compactSelection(rt: HouseplanEditorRuntime): EditorSecondaryMod
     if (identity?.kind === 'backdrop' && h._decorTool === 'backdrop' && g.rect && !g.calibration) {
       return bar('backdrop', h._t('decor.backdrop'), [
         properties(identity.objectId), action('distance', h._t('decor.set_distance'), () => p.invoke(() => g.startDistance(h._imperial))),
-        ...(g.transformed && !g.active ? [action('reset', h._t('decor.backdrop_reset'), () => g.resetTransform())] : []),
       ]);
     }
-    return null; // A single decor object also has layer and mounting controls.
+    const selected = h._dtSel;
+    if (!selected) return null;
+    const label = selected.kind === 'model3d' ? selected.name : h._t(('decor.' + selected.kind) as any);
+    const detach = rt.decorDetachCommand();
+    return bar('decor', label, [
+      properties(selected.id),
+      ...(detach ? [action(detach.key, detach.label, () => rt.detachDecor(detach.key, selected.id))] : []),
+      remove(() => rt._deleteDecor(selected.id)),
+    ]);
   }
   if (led?.sel && (h._mode === 'devices' || h._tool === 'select')) {
     const id = led.sel, strip = led.contextTarget(id);
     if (!strip) return null;
     // In Plan, a strip can be selected over the stairs. Route and binding changes belong to Devices.
     if (h._mode === 'plan') return bar('led', strip.name, [properties(id)]);
-    return bar('led', strip.name, led.contextActions(id));
+    // The device dialog can delete the device, not the strip. Its icon mode is in Properties.
+    return bar('led', strip.name, withInspector(id, led.contextActions(id).filter(item => item.key !== 'icon')));
   }
   if (device) {
-    if (device.hidden) short.visibility = h._t('marker.show');
-    short.delete = h._t('editor.quick_remove');
-    const items = rt.deviceCopy.contextItems(device, undefined, true);
-    return bar('device', device.name, items.map(item => item.key === 'delete'
-      ? { ...item, label: h._t('editor.quick_remove_device') } : item));
+    const items = rt.deviceCopy.contextItems(device, undefined, true)
+      .filter(item => item.key === 'settings' || item.key === 'delete')
+      .map(item => item.key === 'delete' ? { ...item, label: h._t('editor.quick_remove_device') } : item);
+    return bar('device', device.name, withInspector(device.id, items));
   }
   if (h._mode !== 'plan') return null;
   const id = identity?.objectId;
   if (h._tool === 'resize' && h._resize.selectedRoomId) {
-    const roomId = h._resize.selectedRoomId;
+    const commands = rt.roomMenu.actions(h._resize.selectedRoomId);
     return bar('room-resize', h._t('markup.resize'), [
-      rt.roomMenu.actions(roomId)[0],
+      ...commands.filter(item => item.key === 'settings'),
       action('finish', h._t('editor.quick_finish'), () => rt._activateMarkupTool('select')),
+      ...commands.filter(item => item.key === 'delete'),
     ]);
   }
   if (h._tool !== 'select') return null;
   const roof = h._roofWindows;
   if (roof.selected) return roof.compactOpen ? null : bar('roof', h._t('roof.title'), [
-    action('properties', h._t('btn.properties'), () => roof.openCompact()), remove(() => roof.remove()),
+    action('properties', h._t('btn.properties'), () => roof.openCompact()),
+    remove(() => roof.remove()),
   ]);
-  if (id && identity?.kind === 'opening') return bar('opening', p.t('opening_settings'), rt.openingMenu.actions(id));
+  if (id && identity?.kind === 'opening') {
+    const features = p.selectedOpening?.opening_features;
+    const canDelete = !features || canEditOpeningFeatures(features.version, h._haOpeningFeaturesApi);
+    return bar('opening', p.t('opening_settings'), rt.openingMenu.actions(id)
+      .filter(item => item.key === 'settings' || (item.key === 'delete' && canDelete)));
+  }
   if (id && identity?.kind === 'contour') return bar('contour', h._t('editor.quick_contour_wall'), [
     properties(id),
   ]);
@@ -190,14 +193,15 @@ export function compactSelection(rt: HouseplanEditorRuntime): EditorSecondaryMod
     ]);
   }
   const stair = rt.stairs.selected;
-  if (stair) return bar('stair', h._t('markup.stairs'), [
+  if (stair) return bar('stair', h._t('markup.stairs'), withInspector(stair, [
     action('settings', h._t('stairs.properties'), () => rt.stairs.openProperties(stair)),
     remove(() => rt.stairs.deleteSelected()),
-  ]);
+  ]));
   const pick = p.roomSelection;
   if (pick) {
     const label = h._spaceModel()?.rooms.find(r => r.id === pick.id)?.name || h._t('room.default_name');
-    if (pick.label) return bar('room-label', label, rt.editorTargetCommands({ kind: 'room-label', id: pick.id, label }));
+    if (pick.label) return bar('room-label', label, rt.editorTargetCommands({ kind: 'room-label', id: pick.id, label })
+      .filter(item => item.key !== 'label-size'));
     return bar('room', label, rt.roomMenu.actions(pick.id));
   }
   return null;

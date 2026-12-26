@@ -54,12 +54,64 @@ export class ToastPresentation {
   private _leaving = false;
   private _observer?: ResizeObserver;
   private _stage: Element | null = null;
+  private _bar: HTMLElement | null = null;
+  private _lift = 0;
+  private _move?: { dy: number; notice: Animation };
   private _view?: Window | null;
+
+  private _stopMove(): void {
+    this._move?.notice.cancel();
+    this._move = undefined;
+  }
+
+  private _resetPlacement(): void {
+    this._stopMove();
+    this._observer?.disconnect();
+    this._stage = this._bar = null;
+    this._lift = 0;
+  }
+
+  private _placeAbovePanel(notice: HTMLElement, stage: Element | null, bar: HTMLElement | null,
+    base: number, view: Window): void {
+    // A taller panel enters together with a live notice. Retarget from the
+    // current frame on rapid selection changes, without replaying the alert.
+    const move = this._move;
+    const remaining = move ? move.dy * (1 - (move.notice.effect?.getComputedTiming().progress ?? 1)) : 0;
+    const box = bar?.getBoundingClientRect();
+    const top = box?.height ? box.top : Infinity;
+    const lift = Math.max(0, base + 10 - top);
+    const changed = stage !== this._stage || bar !== this._bar;
+    if (!changed && Math.abs(lift - this._lift) < 0.5) {
+      notice.style.bottom = Math.max(0, view.innerHeight - base + this._lift) + 'px';
+      return;
+    }
+    const dy = remaining + lift - this._lift;
+    this._stopMove();
+    this._lift = lift;
+    notice.style.bottom = Math.max(0, view.innerHeight - base + lift) + 'px';
+    if (changed) {
+      this._observer?.disconnect();
+      this._stage = stage;
+      this._bar = bar;
+      if (stage) this._observer?.observe(stage);
+      if (bar) this._observer?.observe(bar, { box: 'border-box' });
+    }
+    if (!notice.textContent || Math.abs(dy) < 0.5 || !notice.animate || controlMotionReduced(view)) return;
+    // The entrance and exit own the independent CSS translate property.
+    const motion = controlMotion.disclosure;
+    this._move = {
+      dy,
+      notice: notice.animate([
+        { transform: 'translate(-50%, ' + dy + 'px)' }, { transform: 'translate(-50%, 0)' },
+      ], motion),
+    };
+  }
   private readonly _position = (): void => {
     const root = this._root, notice = this._notice, view = this._view;
     if (!root || !notice || !view) return;
     const modal = notice.parentElement !== root.querySelector('[data-hp="toast-portal"]');
     if (modal) {
+      this._resetPlacement();
       notice.style.removeProperty('left'); notice.style.removeProperty('bottom');
       notice.style.removeProperty('max-width'); return;
     }
@@ -70,16 +122,10 @@ export class ToastPresentation {
     const stage = root.querySelector('.stage');
     const rect = visibleToastBounds(stage?.getBoundingClientRect() ?? null, { left, top, right, bottom });
     notice.style.left = `${(rect.left + rect.right) / 2}px`;
-    // The first-run hint shares the stage with the floating wall controls.
-    // Use their measured top edge, including wrapped labels and safe-area insets.
-    const wallBar = stage?.querySelector('.editor-secondary-host:has(.wall-drawing, .wall-inline)')?.getBoundingClientRect();
-    const lowerEdge = wallBar?.height ? Math.min(rect.bottom - 22, wallBar.top - 10) : rect.bottom - 22;
-    notice.style.bottom = `${Math.max(0, view.innerHeight - lowerEdge)}px`;
-    notice.style.maxWidth = `${Math.max(1, rect.right - rect.left - 24)}px`;
-    if (stage !== this._stage) {
-      this._observer?.disconnect(); this._stage = stage;
-      if (stage) this._observer?.observe(stage);
-    }
+    const bar = stage?.querySelector<HTMLElement>('.editor-secondary-host.open:not([data-submenu])')
+      ?? root.querySelector<HTMLElement>('.hp-properties[data-compact]');
+    notice.style.maxWidth = Math.max(1, rect.right - rect.left - 24) + 'px';
+    this._placeAbovePanel(notice, stage, bar, rect.bottom - 22, view);
   };
   private readonly _route = (): void => {
     const root = this._root, notice = this._notice;
@@ -145,11 +191,12 @@ export class ToastPresentation {
     notice.dataset.hp = 'toast';
     notice.dataset.kind = kind;
     notice.dataset.id = id;
+    this._resetPlacement();
+    notice.textContent = '';
     this._route();
     notice.setAttribute('role', 'alert');
     notice.setAttribute('aria-live', 'assertive');
     notice.setAttribute('aria-atomic', 'true');
-    notice.textContent = '';
     // Establish an empty live region before its new content, including a new
     // occurrence of the same text. Ordinary card renders never touch this node.
     this._frame = requestAnimationFrame(() => {
@@ -180,6 +227,7 @@ export class ToastPresentation {
     notice.setAttribute('aria-live', 'off'); notice.removeAttribute('role');
     const remove = (): void => {
       if (generation !== this._generation || notice !== this._notice) return;
+      this._resetPlacement();
       notice.remove(); this._notice = undefined; this._animation = null; this._leaving = false;
     };
     if (immediate || !notice.isConnected || !notice.textContent || typeof notice.animate !== 'function' || controlMotionReduced(view ?? null)) {
@@ -191,7 +239,7 @@ export class ToastPresentation {
 
   disconnect(): void {
     this.clear(true);
-    this._observer?.disconnect(); this._observer = undefined; this._stage = null;
+    this._resetPlacement(); this._observer = undefined;
     this._view?.removeEventListener('scroll', this._position, true);
     this._view?.removeEventListener('resize', this._position);
     this._view?.visualViewport?.removeEventListener('resize', this._position);

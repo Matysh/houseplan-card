@@ -8,7 +8,7 @@
   "led.start": "Şeride başlamak için tıklayın",
   "led.start_touch": "Şeride başlamak için dokunun",
   "led.points": "Nokta: {n} · Shift — 45° adım · Esc — bitir · Ctrl+Z — noktayı kaldır",
-  "led.points_touch": "Nokta: {n} · bitirmek için araç değiştirin",
+  "led.points_touch": "Nokta: {n} · Sonraki noktaya dokunun veya bitirin",
   "led.finish": "Bitir",
   "led.stopped": "Şerit bir duvarda durdu",
   "led.unbound": "Şerit bir cihaza bağlı değil",

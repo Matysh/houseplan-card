@@ -62,7 +62,6 @@ interface LiveViewportHost {
   readonly _modeSceneSize?: readonly [number, number] | null;
   readonly _lastValidStageSize?: readonly [number, number] | null;
   _editorRuntime?: {wallDimensions?: {paintCamera(view:LiveViewBox):void}} | null;
-  _editorSecondary?: {placeSelectionActions():void} | null;
   renderRoot: ParentNode;
 }
 
@@ -209,6 +208,7 @@ const findViewportNodes = (root: ParentNode) => {
       ...markerLayer.flatMap(layer => [...layer.querySelectorAll?.<SVGElement>('[data-hp-live-viewbox="camera"]') ?? []])],
     badge: root.querySelector<HTMLElement>('[data-hp-live-zoom]'),
     badgeValue: root.querySelector<HTMLElement>('[data-hp-live-zoom-value]'),
+    editorZoom: root.querySelectorAll<HTMLElement>('[data-hp-editor-zoom]'),
   };
 };
 type ViewportNodes = ReturnType<typeof findViewportNodes>;
@@ -407,6 +407,13 @@ export function paintLiveViewport(
     const value = nodes.badgeValue;
     const text = `${current.badge?.percent ?? Math.round(current.zoom * 100)}%`;
     if (value && value.textContent !== text) value.textContent = text;
+    // Live pinches and wheel zoom bypass Lit. Keep the last reading while
+    // the section collapses, without showing a spurious 100% frame.
+    for (const section of nodes.editorZoom) {
+      if (!hidden && section.textContent !== text) section.textContent = text;
+      if (section.getAttribute('aria-hidden') !== String(hidden))
+        section.setAttribute('aria-hidden', String(hidden));
+    }
   }
   return next;
 }
@@ -451,7 +458,6 @@ export function scheduleHouseplanViewport(value: object, now = false, force = fa
     paintMotion(host, state, next, force);
     host._paintPlan3dViewport?.(next.view);
     host._editorRuntime?.wallDimensions?.paintCamera(next.view);
-    host._editorSecondary?.placeSelectionActions();
     return;
   }
   state.pending = next;
@@ -465,7 +471,6 @@ export function scheduleHouseplanViewport(value: object, now = false, force = fa
     paintMotion(host, state, next);
     host._paintPlan3dViewport?.(next.view);
     host._editorRuntime?.wallDimensions?.paintCamera(next.view);
-    host._editorSecondary?.placeSelectionActions();
   });
 }
 

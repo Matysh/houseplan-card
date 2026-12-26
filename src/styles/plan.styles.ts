@@ -784,6 +784,11 @@ export const planStyles = css`
     }
     /* decor (background) layer */
     .decorlayer .dshape { pointer-events: none; }
+    /* In Plan, furniture is a landmark. Fade outside the artwork so its
+       saved opacity, colour filter and the other decor stay intact. */
+    .stage.mode-plan .decorlayer :is(.dfurn, .dfurn-preview, [data-kind="model3d"]) {
+      opacity: .5;
+    }
     .stage.mode-decor .decorlayer .dshape {
       pointer-events: visiblePainted;
       cursor: pointer;

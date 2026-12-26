@@ -162,6 +162,14 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
           min: WALL_CUT_BOUNDS[0], max: WALL_CUT_BOUNDS[1], placeholder: isoWallSectionHeightCm(space),
         } as const] : []),
         angle(canonicalPropertiesAngle(Math.atan2(wall.b[1] - wall.a[1], wall.b[0] - wall.a[0]) * 180 / Math.PI), true), disabled('scale', 'scale', '%')];
+      // A room is a draft scope, never a property persisted on the wall.
+      if (target.kind === 'contour') {
+        const owners = (space.rooms ?? []).filter(room => room.id && room.wall_ids?.includes(wall.id));
+        if (owners.length) geometry.splice(2, 0, {
+          key: 'wall_scope', label: 'wall_scope', control: 'select', wide: true, value: '',
+          options: owners.map(room => ({ value: room.id!, label: room.name || room.id! })),
+        });
+      }
       positionHint = target.kind === 'contour' ? 'contour_context' : freedom.every(Boolean) ? undefined : 'connected_hint';
       geometryHint = target.kind === 'contour' ? 'contour_geometry_hint' : 'wall_hint';
       if (target.kind === 'contour') actions[0].disabled = 'contour_delete_reason';

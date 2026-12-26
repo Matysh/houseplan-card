@@ -8,7 +8,7 @@
   "led.start": "Click to start the strip",
   "led.start_touch": "Tap to start the strip",
   "led.points": "Points: {n} · Shift — 45° steps · Esc — finish · Ctrl+Z — remove point",
-  "led.points_touch": "Points: {n} · switch the tool to finish",
+  "led.points_touch": "Points: {n} · Tap the next point or tap Finish",
   "led.finish": "Finish",
   "led.stopped": "The strip stopped at a wall",
   "led.unbound": "Strip is not bound to a device",

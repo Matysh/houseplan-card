@@ -250,5 +250,8 @@
   "node_merge_length": "Cannot merge: a remaining wall would be shorter than 20 cm or its own thickness.",
   "node_merge_distance": "Cannot merge: the clearance to an unrelated node or wall would be less than 5 cm.",
   "node_merge_clearance": "Cannot merge: the room would have too little interior space.",
-  "node_merge_check_failed": "The safety check could not be completed. Nothing was changed; try again."
+  "node_merge_check_failed": "The safety check could not be completed. Nothing was changed; try again.",
+  "furn.place_hint_touch": "Tap to place the item. It snaps to nearby walls.",
+  "editor.device_magnets_help_touch": "Devices snap to walls, corners and nearby icons. Turn snapping off to move freely. Equal spacing works independently.",
+  "node_move_hint_touch": "Moving wall nodes is unavailable on a touchscreen."
 }

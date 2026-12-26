@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Remove the stray dot that can remain on the 2D plan when a casement window or swing door is fully closed. [#2020](https://github.com/Matysh/houseplan-card/issues/2020)
+- Use consistent tool menus and bottom action panels in all three editors. On phones, open full properties at the bottom, and set the exact opening offset in its settings. [#2021](https://github.com/Matysh/houseplan-card/issues/2021)
 - The wall thickness field, drawing hints and selected wall actions now share one bar at the bottom centre of the plan. An invalid thickness shows the allowed range in place of the hint without moving the field, and notices stay above the bar. A selected partition no longer has a second bar while Properties is open. [#1946](https://github.com/Matysh/houseplan-card/issues/1946)
 - Wall dimensions in the plan editor take the same places on the same plan: their rows, numbers and ticks no longer depend on the random IDs of wall ends. [#2018](https://github.com/Matysh/houseplan-card/issues/2018)
 - Neutral device icons keep the black of the light theme when Home Assistant has not reported whether the theme is dark. [#2019](https://github.com/Matysh/houseplan-card/issues/2019)

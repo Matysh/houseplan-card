@@ -1,3 +1,4 @@
+import { editorHintKey } from './editor-touch-hints';
 /**
  * Card UI localization. Shipped languages live in the typed registry; see the
  * translation contribution flow in CONTRIBUTING.md. The language is resolved
@@ -30,6 +31,7 @@ export function langOf(hass: any, configLang?: string | null): Lang {
 
 /** Translate a key with optional {placeholder} substitution. */
 export function t(lang: Lang, key: Key, vars?: Record<string, string | number>): string {
+  key = editorHintKey(key, FALLBACK_DICTIONARY);
   const dictionary = dictionaryFor(lang);
   return subst(dictionary[key] ?? FALLBACK_DICTIONARY[key] ?? key, vars);
 }

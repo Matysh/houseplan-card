@@ -180,17 +180,20 @@ try {
           await page.evaluate(() => {
             const c = window.__card;
             c._showToast('Notice', 'smoke.notice');
-            c.renderRoot.querySelector('.zoombadge').hidden = false;
+            c._zoomAt(c._stageEl.clientWidth / 2, c._stageEl.clientHeight / 2, 1.45);
           });
           await settle();
           check(name, await place(), placed);
           check(`${name}_clear`, await card.evaluate(node => {
             const root = node.renderRoot, box = root.querySelector('.editor-secondary-host.open .editor-secondary').getBoundingClientRect();
-            return ['.zoombadge', '[data-hp="toast"]'].filter(selector => {
-              const r = root.querySelector(selector).getBoundingClientRect();
-              return !r.width || (r.left < box.right && r.right > box.left && r.top < box.bottom && r.bottom > box.top);
-            });
-          }), []);
+            const badge = root.querySelector('.zoombadge');
+            const inline = root.querySelector('.editor-secondary .editor-zoom[aria-hidden=false]');
+            const toast = root.querySelector('[data-hp="toast"]');
+            return Promise.all(toast.getAnimations().map(motion => motion.finished.catch(() => undefined))).then(() => [
+              badge.getBoundingClientRect().width === 0, inline?.textContent,
+              toast.getBoundingClientRect().bottom <= box.top + 1,
+            ]);
+          }), [true, '145%', true]);
           if (lang === 'ru') await shot(name);
         }
         await field.focus();
@@ -213,13 +216,15 @@ try {
   await resize(1024);
   await tool('draw');
   await click(1500, 900);
-  await page.evaluate(() => { window.__card.renderRoot.querySelector('.zoombadge').hidden = false; });
+  await page.evaluate(() => {
+    const c = window.__card;
+    c._zoomAt(c._stageEl.clientWidth / 2, c._stageEl.clientHeight / 2, 1.45);
+  });
   check('panel.place', await place(), placed);
-  check('panel.badge_clear', await card.evaluate(node => {
-    const [box, badge] = ['.editor-secondary-host.open .editor-secondary', '.zoombadge']
-      .map(selector => node.renderRoot.querySelector(selector).getBoundingClientRect());
-    return badge.width > 0 && (badge.right <= box.left || badge.bottom <= box.top);
-  }));
+  check('panel.zoom_merged', await card.evaluate(node => [
+    node.renderRoot.querySelector('.zoombadge').getBoundingClientRect().width,
+    node.renderRoot.querySelector('.editor-secondary .editor-zoom[aria-hidden=false]')?.textContent,
+  ]), [0, '145%']);
   await shot('panel-1024-chain');
   await bar.locator('[data-action="wall-chain-reset"]').click();
 
@@ -261,6 +266,21 @@ try {
     }
     await theme(false);
   }
+
+  // The same invalid draft survives the switch from the inline control to
+  // a wide inspector, then to the full compact sheet in landscape.
+  await resize(1023);
+  await pick('partition', 'low');
+  await bar.locator('[data-field="selection-wall-thickness"]').fill('101');
+  await resize(1024);
+  const thickness = card.locator('[data-property="cm"] input');
+  check('partition.handoff_wide', [await thickness.inputValue(), await thickness.getAttribute('aria-invalid')], ['101', 'true']);
+  await resize(390, 320);
+  check('partition.handoff_compact', [await thickness.inputValue(), await picked(), await place()], ['101', 'low', { trays: 0 }]);
+  await card.locator('[data-action="properties-cancel"]').click();
+  await settle();
+  await card.locator('[data-action="properties-close"]').click();
+  await settle();
 
   // Applying a thickness from the bar.
   await resize(1023);

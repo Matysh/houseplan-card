@@ -250,5 +250,8 @@
   "node_merge_length": "Fusion impossible : un mur serait plus court que 20 cm ou que sa propre épaisseur.",
   "node_merge_distance": "Fusion impossible : la distance à un autre nœud ou mur serait inférieure à 5 cm.",
   "node_merge_clearance": "Fusion impossible : il resterait trop peu d’espace dans la pièce.",
-  "node_merge_check_failed": "La vérification de sécurité a échoué. Aucune modification ; réessayez."
+  "node_merge_check_failed": "La vérification de sécurité a échoué. Aucune modification ; réessayez.",
+  "furn.place_hint_touch": "Touchez le plan pour placer le meuble. Il s’aligne sur les murs proches.",
+  "editor.device_magnets_help_touch": "Les appareils s’alignent sur les murs, angles et icônes. Désactivez le magnétisme pour les déplacer librement. L’espacement égal reste indépendant.",
+  "node_move_hint_touch": "Les nœuds de mur ne peuvent pas être déplacés sur un écran tactile."
 }

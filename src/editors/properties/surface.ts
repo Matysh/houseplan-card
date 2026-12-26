@@ -1,3 +1,5 @@
+import { touchEditorHints } from '../../editor-touch-hints';
+import { editorZoom } from '../../editor-zoom';
 import '../furniture-surface';
 import type { HouseplanMode } from '../../mode-transition';
 import { emptySketch } from './empty-sketch';
@@ -30,7 +32,7 @@ export interface PropertiesGroup {
   initiallyCollapsed?: boolean;
 }
 export interface PropertiesAction {
-  key: string; label: PropertiesString; icon: string; disabled?: PropertiesString;
+  key: string; label: PropertiesString | { text: string }; icon: string; disabled?: PropertiesString; busy?: boolean;
   wide?: boolean;
 }
 export interface PropertiesSurface {
@@ -38,7 +40,7 @@ export interface PropertiesSurface {
 }
 export interface PropertiesSurfacePort {
   mode: HouseplanMode;
-  compact?: { side: 'left' | 'right' | 'top' | 'bottom'; close(): void };
+  compact?: { side: 'bottom'; close(): void };
   t(key: PropertiesString, vars?: Record<string, string | number>): string;
   imperial: boolean; language?:string; dark?: boolean; inlineColors: boolean; controller: PropertiesFieldController; pickerLabels: ColorPickerLabels;
   inspector: InspectorPalette;
@@ -60,6 +62,7 @@ const paths: Record<string, string> = {
   copy: 'M16 8V3H3v13h5', delete: 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
   settings: 'M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2',
   reset: 'M3 8h11a7 7 0 0 1 0 14M3 8l5-5M3 8l5 5',
+  unlink: 'M3 3l18 18M10 15l-3 3a4 4 0 0 1-6-6l3-3m10 0 3-3a4 4 0 0 1 6 6l-3 3M8 16l2-2m4-4 2-2',
   link: 'm8 15-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m5 3 2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0M8 16l8-8',
   image: 'M3 18l6-6 4 4 3-4 5 5', variable: 'M8 3H6a2 2 0 0 0-2 2v4l-2 3 2 3v4a2 2 0 0 0 2 2h2M16 3h2a2 2 0 0 1 2 2v4l2 3-2 3v4a2 2 0 0 1-2 2h-2M10 9l4 6m0-6-4 6',
   swap: 'M4 7h15l-4-4m4 4-4 4M20 17H5l4-4m-4 4 4 4',
@@ -101,6 +104,20 @@ function fieldView(field: PropertiesField, port: PropertiesSurfacePort): Templat
   const hint = field.placeholder === undefined ? undefined : port.number(field, field.placeholder);
   const placeholder = port.language === 'ru' ? hint?.replace('.', ',') : hint;
   let control: TemplateResult;
+  if (field.key === 'wall_scope' && field.options?.length) {
+    const rooms = field.options;
+    return html`<div class="hp-prop-field wide" data-property="wall_scope">
+      <label class="hp-wall-scope"><input data-hp="field" data-field="properties-wall-scope" type="checkbox"
+        .checked=${!!value} ?disabled=${disabled || readonly || pending}
+        @change=${(e: Event) => port.edit(field, (e.target as HTMLInputElement).checked ? rooms[0].value : '')} />${label}</label>
+      ${value && rooms.length > 1 ? html`<hp-settings-select><select data-hp="field" data-field="properties-wall-room"
+        aria-label=${label} ?disabled=${disabled || readonly || pending}
+        @change=${(e: Event) => port.edit(field, (e.target as HTMLSelectElement).value)}>
+        ${rooms.map(room => html`<option value=${room.value} .selected=${room.value === value}>${room.label}</option>`)}
+      </select></hp-settings-select>` : nothing}
+      ${draft?.error ? html`<div class="hp-prop-error" role="alert">${t(draft.error.key as PropertiesString, draft.error.values)}</div>` : nothing}
+    </div>`;
+  }
   if(field.control==='material' && field.material){
     const { slot, maps } = field.material;
     const edit = parseSurfaceEdit(draft?.raw);
@@ -238,13 +255,16 @@ export function renderPropertiesSurface(model: PropertiesSurface, port: Properti
     else if (action.key === 'decor-front' || action.key === 'decor-back') order.push(action);
     else actions.push(action);
   }
-  const actionButton = (action: PropertiesAction, compact = false) => html`
+  const actionButton = (action: PropertiesAction, compact = false) => {
+    const label = typeof action.label === 'string' ? t(action.label) : action.label.text;
+    return html`
     <button data-hp="action" data-action=${`properties-${action.key}`} type="button"
       class="hp-prop-action ${action.key} ${action.key === 'delete' ? 'danger' : ''}"
-      aria-label=${t(action.label)} aria-disabled=${String(inert || pending || !!action.disabled)} ?disabled=${inert || pending}
-      data-hp-tooltip=${action.disabled ? t(action.disabled) : compact ? t(action.label) : nothing}
+      aria-label=${label} aria-disabled=${String(inert || pending || !!action.busy || !!action.disabled)} ?disabled=${inert || pending || action.busy}
+      data-hp-tooltip=${action.disabled ? t(action.disabled) : compact ? label : nothing}
       @click=${() => { if (!action.disabled) port.action(action.key); }}>
-      ${propertiesIcon(action.icon)}${compact ? nothing : html`<span>${t(action.label)}</span>`}</button>`;
+      ${propertiesIcon(action.icon)}${compact ? nothing : html`<span>${label}</span>`}</button>`;
+  };
   const keydown = (event: KeyboardEvent) => {
     if (!port.mayFinish() || event.defaultPrevented || event.isComposing) return;
     const target = event.target as HTMLElement;
@@ -263,6 +283,7 @@ export function renderPropertiesSurface(model: PropertiesSurface, port: Properti
     aria-busy=${String(pending)} @keydown=${keydown} @pointerdown=${(e: Event) => e.stopPropagation()}
     @click=${(e: Event) => e.stopPropagation()} @wheel=${(e: Event) => e.stopPropagation()}>
     <header class="hp-prop-head">
+      ${port.compact ? editorZoom : nothing}
       <div class="hp-prop-name"><div class="hp-prop-title" title=${model.title}>${model.title}</div>
         ${model.meta ? html`<div class="hp-prop-meta" title=${model.meta}>${model.meta}</div>` : nothing}
       </div>
@@ -289,10 +310,10 @@ export function renderPropertiesSurface(model: PropertiesSurface, port: Properti
       ${controller.blocked ? html`<div class="hp-prop-pending" role="status">${t('unsaved')}</div>` : nothing}
       ${editable ? html`<div class="hp-prop-save-row">
         <button data-hp="action" data-action="properties-cancel" class="hp-prop-action" type="button"
-          ?disabled=${!controller.draft || pending} aria-keyshortcuts="Escape" data-hp-tooltip=${t('cancel') + ' · Esc'}
+          ?disabled=${!controller.draft || pending} aria-keyshortcuts="Escape" data-hp-tooltip=${touchEditorHints() ? t('cancel') : t('cancel') + ' · Esc'}
           @click=${() => { if (port.mayFinish()) controller.cancel(); }}>${t('cancel')}</button>
         <button data-hp="action" data-action="properties-save" class="hp-prop-action on" type="button"
-          ?disabled=${!controller.draft || pending} aria-keyshortcuts="Control+Enter Meta+Enter" data-hp-tooltip=${t('save') + ' · Ctrl + Enter'}
+          ?disabled=${!controller.draft || pending} aria-keyshortcuts="Control+Enter Meta+Enter" data-hp-tooltip=${touchEditorHints() ? t('save') : t('save') + ' · Ctrl + Enter'}
           @click=${() => { if (port.mayFinish()) void controller.finish(); }}>
           ${propertiesIcon('check')}${pending ? t('pending') : t('save')}</button>
       </div>` : nothing}

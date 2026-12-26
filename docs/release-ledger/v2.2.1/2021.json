@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "issue": 2021,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "The three editors now share the same responsive action panels and toolbar menus, including full properties on phones and exact opening placement from its settings.",
+  "summary": {
+    "ru": "Во всех редакторах инструменты открываются сверху, а действия и полные свойства на телефоне располагаются снизу. В настройках проёма доступен точный отступ от стены или угла.",
+    "en": "All three editors put tool menus at the top and actions and full properties at the bottom on phones. Opening settings now include the exact gap from the wall end or room corner."
+  },
+  "evidence": [
+    {
+      "frames": ["admin/editor-plan/*.png", "admin/editor-devices/*.png", "admin/editor-decor/*.png", "admin/house-journey/*.png"],
+      "change": "Подменю открываются под верхними кнопками. Быстрые действия, операции и компактные свойства используют нижнее расположение; широкие свойства не дублируются. При наличии нижней панели масштаб показывается в ней. В настройках проёмов добавлено поле отступа."
+    }
+  ]
+}

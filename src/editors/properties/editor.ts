@@ -90,6 +90,7 @@ export class PropertiesEditor {
   private dimensionCache: { key: string; value: ReturnType<typeof buildOpeningDimensionContext> } | null = null;
   private observer: ResizeObserver | null = null;
   private observed: Element | null = null;
+  private observedStage: Element | null = null;
   /** Called by the card's capture handler, before picking and object drags.
    * The selected decor object can still move as part of its current draft. */
   guardStagePress(event: PointerEvent): boolean {
@@ -110,7 +111,7 @@ export class PropertiesEditor {
     return true;
   }
   private width = 0;
-  private compactSide: 'left' | 'right' | 'top' | 'bottom' | null = null;
+  private compactOpen = false;
   private presentation: TemplateResult | null = null;
   private planHover: { clientX: number; clientY: number } | null = null;
   private handoff: object | null = null;
@@ -246,30 +247,42 @@ export class PropertiesEditor {
   /** Only a docked inspector reserves canvas width. An overlay uses the same draft and controls. */
   get wide(): boolean { return this.allowed && this.width >= PROPERTIES_MIN_WIDTH; }
   get panelOpen(): boolean {
-    return this.allowed && (this.width >= PROPERTIES_MIN_WIDTH || !!this.compactSide || !!this.fields.draft);
-  }
-  private sideForSelection() {
-    const root = this.host.renderRoot;
-    const card = root.querySelector('ha-card')?.getBoundingClientRect();
-    const box = root.querySelector('.stage .dtframe .dtbox, .hp-prop-wall-band, .hp-prop-group-selection, .physical-hit.selected')?.getBoundingClientRect();
-    if (this.width >= 720) return card && box && box.left + box.right > card.left + card.right ? 'left' : 'right';
-    return card && box && box.top + box.bottom > card.top + card.bottom ? 'top' : 'bottom';
+    return this.allowed && (this.width >= PROPERTIES_MIN_WIDTH || this.compactOpen || !!this.fields.draft);
   }
   openCompact(id: string, field?: string): void {
     const owner = this.identity;
     if (this.wide || !owner || owner.objectId !== id || this.handingOff) return;
-    this.compactSide = this.sideForSelection();
+    this.adoptQuickWallDraft();
+    this.compactOpen = true;
     this.host.requestUpdate();
     if (field) { this.focus(field); return; }
     void this.host.updateComplete.then(() => {
-      if (this.compactSide && owner === this.identity)
+      if (this.compactOpen && owner === this.identity)
         this.host.renderRoot.querySelector<HTMLElement>('[data-action="properties-close"]')?.focus({ preventScroll: true });
     });
+  }
+  /** Transfer only the current selection's unfinished inline form before it unmounts. */
+  private adoptQuickWallDraft(): void {
+    const owner = this.identity;
+    if (!owner || (owner.kind !== 'partition' && owner.kind !== 'contour') || this.panelOpen) return;
+    const tray = this.host.renderRoot.querySelector<HTMLElement>('.editor-secondary-host.open .editor-secondary');
+    if (!tray || tray.dataset.contextId !== this.host._editorSecondaryContextId) return;
+    const form = tray.querySelector<HTMLFormElement>('form.wall-inline');
+    const input = form?.querySelector<HTMLInputElement>('[data-field="selection-wall-thickness"]');
+    if (!form || !input || form.dataset.wallId !== owner.objectId) return;
+    if (input.value !== form.dataset.initial || input.validity.badInput) {
+      this.fields.edit('cm', input.validity.badInput ? '#invalid' : input.value);
+      this.fields.validate('cm');
+    }
+    if (owner.kind === 'contour' && form.querySelector('input[type=checkbox]:checked')) {
+      const room = form.querySelector('select')?.value ?? this.field(owner, 'wall_scope')?.options?.[0]?.value;
+      if (room) this.fields.edit('wall_scope', room);
+    }
   }
   private closeCompact(): void {
     if (this.fields.draft) { this.fields.guard(); this.host.requestUpdate(); return; }
     this.closeTransient();
-    this.compactSide = null;
+    this.compactOpen = false;
     this.host.requestUpdate();
     void this.host.updateComplete.then(() => {
       this.host.renderRoot.querySelector<HTMLElement>('.editor-secondary .decor-selection-actions button:not(:disabled)')?.focus({ preventScroll: true });
@@ -334,49 +347,54 @@ export class PropertiesEditor {
     return propertiesT(langOf(this.host._presentation, this.host._config?.language), key, vars);
   };
 
-  /** One observer on the owning card, not its shrinking canvas; no threshold feedback. */
+  /** The card alone decides wide mode. Stage height limits the compact sheet. */
   observe(): void {
     const card = this.host.renderRoot.querySelector('ha-card');
-    if (!card || card === this.observed) return;
+    const stage = this.host._stageEl;
+    if (!card || (card === this.observed && stage === this.observedStage)) return;
+    this.observedStage = stage;
     this.observer?.disconnect();
     this.observed = card;
     const update = () => {
       const width = card.getBoundingClientRect().width;
       const changed = (width >= PROPERTIES_MIN_WIDTH) !== (this.width >= PROPERTIES_MIN_WIDTH);
-      const switchSide = !!this.compactSide && (width >= 720) !== (this.width >= 720);
       // Raw invalid colour input belongs to the mounted picker, not fields.draft.
       const keepEditing = changed && width < PROPERTIES_MIN_WIDTH && (!!this.fields.draft || this.colorPickerOpen);
+      if (changed && width >= PROPERTIES_MIN_WIDTH) this.adoptQuickWallDraft();
       this.width = width;
       if (width >= PROPERTIES_MIN_WIDTH) {
-        this.compactSide = null;
+        this.compactOpen = false;
         this.pickedRoom = null;
         if (this.host._roofWindows?.compactOpen) this.host._roofWindows.compactOpen = false;
       }
-      else if (switchSide || keepEditing) this.compactSide = this.sideForSelection();
+      else if (keepEditing) this.compactOpen = true;
       if (changed && width < PROPERTIES_MIN_WIDTH && !keepEditing) {
         const hadFocus = (this.host.renderRoot as ShadowRoot).activeElement?.closest('.hp-properties');
         this.closeTransient();
         if (hadFocus) this.host.renderRoot.querySelector<HTMLElement>('[data-hp="editor-close"]')?.focus({preventScroll:true});
       }
-      const top = this.host.renderRoot.querySelector('.head')?.getBoundingClientRect().height ?? 64;
-      (card as HTMLElement).style.setProperty('--hp-properties-top', `${top}px`);
-      if (changed || switchSide) this.host.requestUpdate();
+      if (stage?.clientHeight)
+        (card as HTMLElement).style.setProperty('--hp-editor-stage-height', stage.clientHeight + 'px');
+      if (changed) this.host.requestUpdate();
     };
     this.observer = new ResizeObserver(update); this.observer.observe(card);
-    const head = this.host.renderRoot.querySelector('.head'); if (head) this.observer.observe(head);
+    if (stage) this.observer.observe(stage);
     update();
   }
   dispose(): void {
-    this.compactSide = null;
+    this.compactOpen = false;
     this.presentation = null;
     this.clearPlanHover();
     this.motionEpoch++; this.sectionMotion.dispose();
     this.observer?.disconnect();
-    this.observer = null; this.observed = null; this.dimensionCache = null;
+    this.observer = null; this.observed = null; this.observedStage = null; this.dimensionCache = null;
     this.selected = null; this.variable = null; this.fields.invalidate(); this.groupText.clear();
     this.lane.retire(); this.laneAuthority = null; this.handoff = null;
   }
-  focusContextField(field: string): void { this.focus(field); }
+  focusContextField(field: string): void {
+    if (!this.panelOpen && this.identity) this.openCompact(this.identity.objectId, field);
+    else this.focus(field);
+  }
   private focus(field: string): void {
     if (!this.panelOpen) return;
     void this.host.updateComplete.then(() => {
@@ -402,7 +420,7 @@ export class PropertiesEditor {
     if (propertiesIdentityKey(identity) === propertiesIdentityKey(this.selected)
       && (!identity || this.identity === this.selected)) return;
     this.runtime.keyboardNudge.retire();
-    this.fields.invalidate(); this.selected = identity; this.groupTarget = null; this.compactSide = null;
+    this.fields.invalidate(); this.selected = identity; this.groupTarget = null; this.compactOpen = false;
     this.selectionContext = identity?.editor === 'decor' ? { authority: this.host._configWriteContext.claim(), adoption: this.host._adoption.adoptionEpoch } : null;
     this.frozenReference = null; this.referenceAttempted = false;
     this.openingReferenceEpoch++;
@@ -558,7 +576,7 @@ export class PropertiesEditor {
     if (event.key !== 'Escape') return false;
     event.preventDefault();
     if (!this.fields.cancel()) {
-      if (this.compactSide) this.closeCompact();
+      if (this.compactOpen) this.closeCompact();
       else this.clear();
     }
     return true;
@@ -808,6 +826,7 @@ export class PropertiesEditor {
   }
   private edit(field: PropertiesField, raw: string): void {
     if (!this.panelOpen || this.variable || this.host._editorSecondaryDialogBlocked || field.mode) return;
+    if (field.key === 'wall_scope' && !raw) { this.fields.discard(field.key); return; }
     if (field.key === 'led_node' && this.host._ledEditor) {
       if (this.fields.draft?.pending || this.fields.guard()) return;
       this.host._ledEditor.nodeIndex = Number(raw);
@@ -863,8 +882,20 @@ export class PropertiesEditor {
     // No asynchronous work here: a rejected preparer must not leave its local
     // candidate (or a newly picked default style) visible without a writer.
     try {
+      const roomId = changes.find(change => change.field === 'wall_scope')?.value;
+      const thickness = changes.find(change => change.field === 'cm');
+      let roomEdit;
+      if (target.kind === 'contour' && typeof roomId === 'string') {
+        if (!space.rooms?.some(room => room.id === roomId && room.wall_ids?.includes(target.value.id)))
+          return failure('external_change');
+        roomEdit = this.runtime.prepareContourThickness({
+          a: target.value.a.map(n => n * NORM_W), b: target.value.b.map(n => n * NORM_W), roomId,
+        }, typeof thickness?.value === 'number' ? thickness.value : target.value.cm, true);
+        if (!roomEdit) throw new Error('Invalid room thickness');
+      }
       // Patches replace array members. Re-resolve the latest shape before each edit.
       for (const { field, value } of changes) {
+        if (roomEdit && (field === 'wall_scope' || field === 'cm')) continue;
         const part = this.target(identity);
         if (!part) throw new Error('Missing properties target');
         if (part.kind === 'contour' && field !== 'height_cm') {
@@ -890,7 +921,6 @@ export class PropertiesEditor {
       const edited = new Set(changes.map(change => change.field));
       const partition = target.kind === 'partition' ? space.partitions?.find(w => w.id === target.value.id) ?? target.value : null;
       const authored = partition ? (['a','b'] as const).filter(key => edited.has(key+'0') || edited.has(key+'1')).map(key => partition[key]) : [];
-      const thickness = changes.find(change => change.field === 'cm');
       const height = changes.find(change => change.field === 'height_cm');
       const wallHeight = height && (target.kind === 'partition' || target.kind === 'contour') ? {
         edge: { kind: target.kind === 'partition' ? 'partition' as const : 'wall' as const, id: target.value.id },
@@ -898,6 +928,7 @@ export class PropertiesEditor {
       } : undefined;
       if (physical && !this.runtime._commitPhysicalGeometry(name, snapshot, authored, false,
         target.kind === 'partition' && !(edited.size === 1 && edited.has('height_cm')) ? { kind: 'partitions', ids: [target.value.id], height: wallHeight }
+          : roomEdit ? { ...roomEdit, height: wallHeight }
           : target.kind === 'contour' && thickness ? { kind: 'thickness', edges: [{ kind: 'wall', id: target.value.id }], cm: thickness.value as number, height: wallHeight }
             : target.kind === 'opening' ? { kind: 'openings', ids: [target.value.id] }
               : { kind: 'metadata' })) throw new Error('Invalid physical geometry');
@@ -1056,6 +1087,27 @@ export class PropertiesEditor {
     if (!this.panelOpen) { this.presentation = null; return nothing; }
     ensureFormKitStyles(this.host);
     const model = this.model(owner);
+    // Only the wide inspector replaces the quick selection tray. Keep commands
+    // specific to the selected object with its other properties and actions.
+    if (this.wide && owner) {
+      if (owner.kind === 'led' && this.host._mode === 'devices') {
+        const commands = this.host._ledEditor?.contextActions(owner.objectId) ?? [];
+        for (const command of commands) {
+          if (!['bind', 'unbind', 'delete'].includes(command.key)) continue;
+          model.actions.push({
+            key: command.key === 'delete' ? 'delete' : 'led-' + command.key,
+            label: { text: command.label }, busy: command.disabled,
+            icon: command.key === 'delete' ? 'delete' : command.key === 'bind' ? 'link' : 'unlink',
+            wide: command.key === 'bind' && !commands.some(item => item.key === 'unbind'),
+          });
+        }
+      } else if (owner.kind === 'backdrop' && this.runtime.backdropGesture.rect && !this.runtime.backdropGesture.calibration) {
+        model.actions.push({ key: 'backdrop-distance', label: { text: this.host._t('decor.set_distance') }, icon: 'geometry', wide: true });
+      } else if (owner.kind === 'furniture') {
+        const detach = this.runtime.decorDetachCommand();
+        if (detach) model.actions.push({ key: detach.key, label: { text: detach.label }, icon: 'unlink', wide: true });
+      }
+    }
     // Show the linked dimension without writing a second, rounded measurement.
     const dimension = this.fields.get('w') ?? this.fields.get('h');
     if (this.ratio && dimension?.lastValidNumber !== undefined) {
@@ -1071,7 +1123,7 @@ export class PropertiesEditor {
     const language = langOf(this.host._presentation, this.host._config?.language);
     const view = renderPropertiesSurface(model, {
       mode: this.host._mode,
-      compact: this.wide ? undefined : { side: this.compactSide ?? 'bottom', close: () => { if (current()) this.closeCompact(); } },
+      compact: this.wide ? undefined : { side: 'bottom', close: () => { if (current()) this.closeCompact(); } },
       inspector: {
         owner: propertiesIdentityKey(owner), language, colors: () => this.projectColors(model),
         selectionBounds: () => this.host.renderRoot.querySelector('.stage .dtframe .dtbox')?.getBoundingClientRect(),
@@ -1126,6 +1178,20 @@ export class PropertiesEditor {
   }
   private async action(key: string): Promise<void> {
     const target = this.target(); if (!target) return;
+    if (target.kind === 'led' && this.host._mode === 'devices'
+        && (key === 'delete' || key === 'led-bind' || key === 'led-unbind')) {
+      const command = key === 'delete' ? key : key.slice(4);
+      this.host._ledEditor?.contextActions(target.value.id).find(item => item.key === command)?.invoke();
+      return;
+    }
+    if (key === 'backdrop-distance' && target.kind === 'backdrop') {
+      this.runtime.backdropGesture.startDistance(this.host._imperial);
+      return;
+    }
+    if (target.kind === 'decor' && (key === 'desktop-mount' || key === 'tv-mount')) {
+      this.runtime.detachDecor(key, target.value.id);
+      return;
+    }
     if (key === 'opening-settings' && target.kind === 'opening') {
       const opening = this.host._openingsR.find(o => o.id === target.value.id);
       if (opening) this.runtime._editOpening(opening);

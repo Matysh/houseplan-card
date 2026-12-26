@@ -8,7 +8,7 @@
   "led.start": "Haz clic para empezar la tira",
   "led.start_touch": "Toca para empezar la tira",
   "led.points": "Puntos: {n} · Mayús — pasos de 45° · Esc — terminar · Ctrl+Z — quitar punto",
-  "led.points_touch": "Puntos: {n} · cambia de herramienta para terminar",
+  "led.points_touch": "Puntos: {n} · Toca otro punto o finaliza",
   "led.finish": "Terminar",
   "led.stopped": "La tira se detuvo en una pared",
   "led.unbound": "La tira no está vinculada a un dispositivo",

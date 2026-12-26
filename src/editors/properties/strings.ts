@@ -1,9 +1,10 @@
+import { touchEditorHints } from '../../editor-touch-hints';
 /** Editor-only copy: RU/EN in full, DE/FR in part over English; later languages
  *  are complete lazy chunks in `i18n/properties/` (#1989). */
 import { subst } from '../../logic';
 import { t, langOf, type I18nKey } from '../../i18n';
 import { lazyPropertiesCopy } from '../../i18n/properties';
-const reused = {title:'btn.properties',copy:'btn.copy',delete:'btn.delete',cancel:'btn.cancel',save:'btn.save',close:'btn.close',
+const reused = {wall_scope:'editor.quick_wall_entire_room',title:'btn.properties',copy:'btn.copy',delete:'btn.delete',cancel:'btn.cancel',save:'btn.save',close:'btn.close',
   opening_settings:'opening.edit',
   opening_features_unavailable:'opening.features.unavailable',
   opening_sections_dont_fit:'opening.features.width_change_invalid',
@@ -65,7 +66,7 @@ const en = {tv_diagonal: 'Screen diagonal', tv_current: 'Current size ({value}�
   led_device_hint: 'Displaying as an icon keeps the device and its settings.',
   center_x: 'Centre · X', center_y: 'Centre · Y', start_x: 'Start · X₁', start_y: 'Start · Y₁', end_x: 'End · X₂', end_y: 'End · Y₂',
   width: 'Width', height: 'Height on plan', length: 'Length', angle: 'Angle', scale: 'Scale', radius: 'Radius',
-  thickness: 'Wall thickness', side: 'Side', diameter: 'Diameter', shape: 'Shape', square: 'Square', circle: 'Circle',
+  wall_scope: 'Change for the entire room', thickness: 'Wall thickness', side: 'Side', diameter: 'Diameter', shape: 'Shape', square: 'Square', circle: 'Circle',
   stroke: 'Outline colour', fill: 'Fill', no_fill: 'No fill', stroke_width: 'Outline width', line_style: 'Line style',
   solid: 'Solid', dashed: 'Dashed', opacity: 'Opacity', font: 'Font size', text_color: 'Text colour',
   opening_width: 'Opening width', corner_gap: 'Distance from corner', wall_end_gap: 'Distance from wall end',
@@ -157,7 +158,7 @@ const ru: Record<Key, string> = {tv_diagonal: 'Диагональ экрана',
   led_device_hint: 'При отображении значком устройство и его настройки сохраняются.',
   center_x: 'Центр · X', center_y: 'Центр · Y', start_x: 'Начало · X₁', start_y: 'Начало · Y₁', end_x: 'Конец · X₂', end_y: 'Конец · Y₂',
   width: 'Ширина', height: 'Высота на плане', length: 'Длина', angle: 'Угол', scale: 'Масштаб', radius: 'Радиус',
-  thickness: 'Толщина стены', side: 'Сторона', diameter: 'Диаметр', shape: 'Форма', square: 'Квадрат', circle: 'Круг',
+  wall_scope: 'Изменить для всей комнаты', thickness: 'Толщина стены', side: 'Сторона', diameter: 'Диаметр', shape: 'Форма', square: 'Квадрат', circle: 'Круг',
   stroke: 'Цвет контура', fill: 'Заливка', no_fill: 'Без заливки', stroke_width: 'Толщина контура', line_style: 'Стиль линии',
   solid: 'Сплошная', dashed: 'Пунктирная', opacity: 'Непрозрачность', font: 'Размер шрифта', text_color: 'Цвет текста',
   opening_width: 'Ширина проёма', corner_gap: 'Отступ от угла', wall_end_gap: 'Отступ от края стены',
@@ -229,6 +230,8 @@ const localized: Record<string, Partial<Record<Key,string>>> = {
 };
 export const PROPERTIES_KEYS = Object.keys(en) as Key[];
 export const propertiesT = (language: string, key: Key, vars?: Record<string, string | number>): string =>
-  Object.prototype.hasOwnProperty.call(reused,key) ? t(langOf({language}),reused[key as keyof typeof reused],vars)
+  key === 'invalid_color' && touchEditorHints() ? t(langOf({language}), 'editor.invalid_color_touch')
+    : key === 'device_settings_hint' && touchEditorHints() ? t(langOf({language}), 'editor.device_settings_touch')
+    : Object.prototype.hasOwnProperty.call(reused,key) ? t(langOf({language}),reused[key as keyof typeof reused],vars)
     : subst(language === 'ru' ? ru[key] : localized[language]?.[key]
       ?? lazyPropertiesCopy(language, key as PropertiesOwnKey) ?? en[key], vars);

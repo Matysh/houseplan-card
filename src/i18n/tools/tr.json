@@ -250,5 +250,8 @@
   "node_merge_length": "Birleştirilemiyor: kalan bir duvar 20 cm’den veya kendi kalınlığından kısa olurdu.",
   "node_merge_distance": "Birleştirilemiyor: ilgisiz bir düğüme veya duvara 5 cm’den az mesafe kalırdı.",
   "node_merge_clearance": "Birleştirilemiyor: odanın içinde çok az yer kalırdı.",
-  "node_merge_check_failed": "Güvenlik denetimi tamamlanamadı. Hiçbir şey değişmedi; tekrar deneyin."
+  "node_merge_check_failed": "Güvenlik denetimi tamamlanamadı. Hiçbir şey değişmedi; tekrar deneyin.",
+  "furn.place_hint_touch": "Yerleştirmek için dokunun. Eşya yakındaki duvara hizalanır.",
+  "editor.device_magnets_help_touch": "Cihazlar duvarlara, köşelere ve simgelere hizalanır. Serbestçe taşımak için mıknatısları kapatın. Eşit aralıklar bağımsızdır.",
+  "node_move_hint_touch": "Duvar düğümleri dokunmatik ekranda taşınamaz."
 }

@@ -12,37 +12,59 @@ import { editorFormKitCss, editorTilesCss } from './styles/form-kit-editor.style
 const editorSecondaryBase = css`
   /* Contextual editor controls float over the stage. Their appearance must
      never alter stage height, viewport fitting or the pinned close action. */
+  :host {
+    --hp-editor-tray-bottom: max(10px, env(safe-area-inset-bottom));
+    --hp-editor-tray-inline: max(8px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
   .editor-secondary-host {
     position: absolute;
-    inset: var(--sp-2) var(--sp-4) auto;
+    inset: auto var(--hp-editor-tray-inline) var(--hp-editor-tray-bottom);
+    max-height: calc(100% - var(--hp-editor-tray-bottom) - 6px);
     z-index: 70;
     display: flex;
-    justify-content: flex-end;
+    justify-content: center;
     pointer-events: none;
   }
-  .editor-secondary-host.kind-palette,
-  .editor-secondary-host.kind-group {
+  /* Menus belong to the toolbar. On phones the launcher can be several
+     rows above the plan, so use the top left of the stage as their origin. */
+  .editor-secondary-host[data-submenu] {
+    inset: var(--sp-2) var(--hp-editor-tray-inline) auto;
     justify-content: flex-start;
   }
+  @container (min-width: 600px) {
+    /* Only the gap can shrink when labels and icons finish loading. */
+    .editor-secondary-host[data-submenu]::before {
+      content:''; flex:0 1 var(--menu-left, 0px);
+    }
+    .editor-secondary[data-layout=menu] { flex-shrink:0; }
+  }
+  /* The first row owns the readout. Rows centred within the remaining width
+     move back by half its width, with the same timing as the readout. */
+  .editor-secondary { --row-offset:0px; }
+  .editor-secondary:has(> .editor-zoom[aria-hidden=false]) { --row-offset:calc(var(--zoom-slot) / -2); }
+  .editor-secondary > .editor-zoom { align-self:flex-start; margin-block-start:8px; }
+  .editor-secondary-content > .editor-zoom { margin-inline-end:-6px; }
+  .editor-secondary .editor-secondary-body {
+    flex:auto; min-width:0; display:flex; align-items:center; gap:6px;
+  }
   .editor-secondary {
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
     pointer-events: none;
     max-width: 100%;
     display: flex;
     align-items: center;
-    gap: var(--sp-3);
+    gap: 0;
     opacity: 0;
     visibility: hidden;
-    transition:
-      opacity var(--hpf-leave-duration,140ms) var(--hpf-leave-easing,ease),
-      visibility 0s linear var(--hpf-leave-duration,140ms);
     touch-action: auto;
   }
   .editor-secondary-host.open .editor-secondary {
     pointer-events: auto;
     opacity: 1;
     visibility: visible;
-    transition-duration: var(--hpf-appear-duration,180ms), 0s;
-    transition-delay: 0s;
+    transition: opacity var(--hpf-appear-duration,180ms) var(--hpf-appear-easing,ease-out);
   }
   .editor-secondary-host.blocked .editor-secondary { pointer-events: none; }
   .editor-secondary-content,
@@ -59,9 +81,8 @@ const editorSecondaryBase = css`
     white-space: nowrap;
     padding-inline-end: var(--sp-4);
   }
-  .editor-secondary[data-layout=actions] {
-    display:grid; align-items:stretch; gap:12px; width:352px; max-width:100%;
-    box-sizing:border-box;
+  .editor-secondary[data-layout=actions] .editor-secondary-body {
+    display:grid; grid-template-columns:minmax(0,1fr); gap:12px;
   }
   .editor-secondary[data-layout=actions] .editor-context-label {
     display:block; max-width:none; padding:0; border:0;
@@ -69,42 +90,8 @@ const editorSecondaryBase = css`
   .editor-secondary[data-layout=actions] .editor-secondary-content { display:block; overflow:visible; width:100%; }
   .editor-secondary-content > .decor-selection-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; width:100%; min-width:0; }
   :where(.editor-secondary) .decor-selection-actions > * { grid-column:1 / -1; }
-  /* The selection bar floats inside the stage, keeping the camera and tools stationary. */
-  .editor-secondary-host:has(.decor-quick,.editor-quick) {
-    --quick-action-inset: max(10px,env(safe-area-inset-top),env(safe-area-inset-bottom));
-    inset: auto max(8px,env(safe-area-inset-right)) var(--quick-action-inset) max(8px,env(safe-area-inset-left));
-    justify-content: center;
-  }
-  .editor-secondary-host[data-selection-above]:has(.decor-quick,.editor-quick) {
-    top: var(--quick-action-inset);
-    bottom: auto;
-  }
-  .editor-secondary[data-layout=actions]:has(.decor-quick) {
-    width: min(100%, 642px);
-    padding: 7px;
-    --hpf-kit-action-padding-inline: 5px;
-  }
-  :where(.editor-secondary) .decor-quick, :where(.editor-secondary) .decor-order { display: grid; gap: 6px; min-width: 0; }
-  :where(.editor-secondary) .decor-quick { grid-template-columns: minmax(0,1fr) minmax(0,1.15fr) minmax(0,2.65fr) 44px; }
-  :where(.editor-secondary) .decor-order { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .editor-secondary .decor-quick .btn[data-action] { min-width: 0; gap: 5px; padding-block: 4px; font-size: 13px; }
-  .editor-secondary .decor-quick .btn .hp-prop-icon { width: 17px; height: 17px; }
-  @container (min-width: 600px) and (max-width: 673px) {
-    .editor-secondary .decor-quick .btn[data-action] { font-size: 12px; gap: 3px; }
-    .editor-secondary .decor-order .btn .hp-prop-icon { display: none; }
-  }
-  @container (max-width: 599px) {
-    .editor-secondary[data-layout=actions]:has(.decor-quick) { width: min(100%,390px); }
-    :where(.editor-secondary) .decor-quick { grid-template-columns: minmax(0,1fr) minmax(0,1.2fr) 44px; }
-    :where(.editor-secondary) .decor-order { grid-column: 1 / -1; grid-row: 2; }
-  }
-  @container (max-width: 355px) {
-    .editor-secondary .decor-quick .btn[data-action] { gap: 3px; font-size: 12px; }
-    .editor-secondary .decor-order .btn .hp-prop-icon { display: none; }
-  }
   .editor-secondary[data-layout=actions]:has(.editor-quick) {
     width: fit-content;
-    padding: 7px;
     --hpf-kit-action-padding-inline: 12px;
   }
   :where(.editor-secondary) .editor-quick { display:flex; gap:6px; min-width:0; }
@@ -122,27 +109,27 @@ const editorSecondaryBase = css`
     .editor-secondary[data-layout=actions]:has(.editor-quick) { --hpf-kit-action-padding-inline: 7px; }
   }
   @container (max-width: 599px) {
-    .editor-secondary[data-layout=actions]:has(.editor-quick:is(.count-4,.count-5)) { width:min(100%,390px); }
-    :where(.editor-secondary) .editor-quick:is(.count-4,.count-5) { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
-    :where(.editor-secondary) .editor-quick.count-5 { grid-template-columns: repeat(2,minmax(0,1fr)) 44px; }
-    :where(.editor-secondary) .editor-quick.count-5 .danger { grid-column:3; grid-row:1 / 3; align-self:center; }
-    .editor-secondary .editor-quick.count-4 .btn.danger[data-action] { width:100%; }
-    :where(.editor-secondary) .editor-quick.count-4 .danger span { display:inline; }
+    .editor-secondary:has(.editor-quick[data-selection=room]) .editor-secondary-body { width:374px; }
+    :where(.editor-secondary) .editor-quick[data-selection=room] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) 44px; }
+    :where(.editor-secondary) .editor-quick[data-selection=room] .danger { grid-column:3; grid-row:1; }
+    @media (min-height:501px) {
+      /* Half of the last column (44px) and its gap (6px). */
+      .editor-secondary .editor-quick[data-selection=room] :is([data-action=room-split],[data-action=room-merge]) {
+        translate:calc(25px + var(--row-offset)) 0;
+      }
+    }
     .editor-secondary .editor-quick .btn[data-action] { gap:4px; padding:4px 5px; }
   }
   @container (max-width: 379px) {
     .editor-secondary .editor-quick .btn[data-action] { font-size:12px; }
-    :where(.editor-secondary) .editor-quick.count-3 .btn:last-child:not(.danger) span { display:none; }
   }
   @media (max-height: 500px) {
-    .editor-secondary[data-layout=actions]:has(.decor-quick,.editor-quick) { width:fit-content; }
-    .editor-secondary[data-layout=actions] :is(.decor-quick,.editor-quick) { display:flex; }
-    .editor-secondary :is(.decor-quick,.editor-quick) .btn[data-action] {
+    .editor-secondary[data-layout=actions]:has(.editor-quick) .editor-secondary-body { width:auto; }
+    .editor-secondary[data-layout=actions] .editor-quick { display:flex; }
+    .editor-secondary .editor-quick .btn[data-action] {
       flex:none; width:44px; min-height:44px; gap:0; font-size:0; padding:0;
     }
-    .editor-secondary .editor-quick.count-4 .btn.danger[data-action] { width:44px; }
     .editor-secondary .editor-quick .btn span { display:none; }
-    .editor-secondary .decor-quick .decor-order .btn .hp-prop-icon { display:block; }
   }
   /* The active node and the actions share one floating tray. Keep the buttons together. */
   .editor-secondary[data-layout=actions]:has(.editor-quick[data-selection=led]) { width:fit-content; }
@@ -158,14 +145,21 @@ const editorSecondaryBase = css`
   :where(.editor-secondary) .led-node-height-input { width:108px; }
   .editor-secondary .led-node-height-input .hpf-unit { width:100%; height:44px; }
   :where(.editor-secondary) .led-node-height .hpf-error { flex-basis:100%; margin:0; font-size:12px; text-align:center; }
-  .editor-secondary .editor-quick[data-selection=led] { display:flex; justify-content:center; }
-  @container (max-width: 835px) {
+  .editor-secondary .editor-quick[data-selection=led] { display:flex; flex-wrap:wrap; justify-content:center; }
+  @container (max-width: 979px) {
     .editor-secondary .editor-quick[data-selection=led] .btn[data-action] {
       flex:none; width:44px; padding:0; gap:0;
     }
     .editor-secondary .editor-quick[data-selection=led] .btn span { display:none; }
   }
 
+  @container (max-width: 599px) {
+    .editor-secondary .decor-selection-actions:has(> .led-node-height) {
+      flex-direction:column; flex-wrap:nowrap;
+    }
+    .editor-secondary .editor-quick[data-selection=led] { order:-1; gap:4px; }
+    .editor-secondary .led-node-height { translate:var(--row-offset) 0; transition:translate var(--zoom-motion); }
+  }
   /* Keep the field and the confirmation on one line even with a phone keyboard open. */
   .editor-secondary .editor-quick:has(.wall-inline) {
     display:grid; grid-auto-flow:column; grid-auto-columns:max-content;
@@ -185,48 +179,47 @@ const editorSecondaryBase = css`
   :where(.editor-secondary) .wall-scope select { max-width:100%; }
   :where(.editor-secondary) .wall-scope hp-settings-select::part(control) { padding-inline:9px; gap:5px; font-size:13px; }
   :where(.editor-secondary) .wall-scope hp-settings-select::part(label) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  @container (max-width: 800px) {
+  @container (max-width: 858px) {
     .editor-secondary .editor-quick:has(.wall-scope input:checked):has(hp-settings-select) { grid-template-columns:repeat(3,max-content); }
     :where(.editor-secondary) .wall-scope:has(input:checked):has(hp-settings-select) {
       grid-row:2; grid-column:1 / -1; contain:inline-size;
+      translate:var(--row-offset) 0; transition:translate var(--zoom-motion);
       display:grid; grid-template-columns:minmax(0,1fr) 49%; gap:8px;
     }
     .editor-secondary .wall-scope hp-settings-select { width:100%; }
     :where(.editor-secondary) .wall-scope label { line-height:1.28; }
     :where(.editor-secondary) .wall-scope input { flex:none; }
   }
-  @container (max-width: 619px) {
+  @container (max-width: 677px) {
     .editor-secondary .editor-quick:has(.wall-scope) { grid-template-columns:repeat(3,max-content); }
-    :where(.editor-secondary) .wall-scope { grid-row:2; grid-column:1 / -1; }
+    :where(.editor-secondary) .wall-scope {
+      grid-row:2; grid-column:1 / -1; translate:var(--row-offset) 0; transition:translate var(--zoom-motion);
+    }
   }
-  @container (max-width: 469px) {
+  @container (max-width: 529px) {
     .editor-secondary .editor-quick:has(.wall-inline) { column-gap:6px; }
     .editor-secondary .editor-quick[data-selection=partition] .btn.ghost { width:44px; padding:0; }
     :where(.editor-secondary) .editor-quick[data-selection=partition] .btn.ghost span { display:none; }
   }
-  @container (max-width: 379px) {
+  @container (max-width: 437px) {
     .editor-secondary .editor-quick[data-selection=contour] .btn.ghost { width:44px; padding:0; }
     :where(.editor-secondary) .editor-quick[data-selection=contour] .btn.ghost span { display:none; }
   }
-  @container (max-width: 349px) {
+  @container (max-width: 389px) {
     .editor-secondary .editor-quick[data-selection=partition] { column-gap:4px; }
     .editor-secondary .editor-quick[data-selection=partition] .wall-value { gap:5px; }
     .editor-secondary .editor-quick[data-selection=partition] .hpf-unit { width:80px; }
   }
-  @container (max-width: 315px) {
+  @container (max-width: 359px) {
+    .editor-secondary .editor-quick[data-selection=contour] .hpf-unit { width:80px; }
     :where(.editor-secondary) .editor-quick[data-selection=partition] .wall-value > span:first-child { display:none; }
-  }
-  @container (max-width:700px) {
-    .editor-secondary-host:has(.wall-inline) ~ .zoombadge { bottom:calc(78px + env(safe-area-inset-bottom)); }
-  }
-  @container (max-width:619px) {
-    .editor-secondary-host:has(.wall-scope) ~ .zoombadge { bottom:calc(126px + env(safe-area-inset-bottom)); }
   }
   .editor-secondary.kind-palette {
     width: min(760px, 100%);
     align-items: stretch;
     overflow: hidden;
   }
+  .editor-secondary.kind-palette .editor-secondary-body,
   .editor-secondary.kind-palette .editor-secondary-content,
   .editor-secondary.kind-palette .furnpalette {
     width: 100%;
@@ -237,7 +230,6 @@ const editorSecondaryBase = css`
     background: transparent;
   }
 
-  .editor-secondary .bdhint { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .editor-secondary .dfill { display:inline-flex; align-items:center; gap:var(--sp-2); }
   .editor-secondary .editor-quick.wall-drawing {
     display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center;
@@ -258,63 +250,117 @@ const editorSecondaryBase = css`
   .editor-secondary .wall-drawing .hint > [aria-hidden=true] { visibility:hidden; }
   .editor-secondary .wall-drawing .rangehint { color:var(--error-color, #db4437); }
   .editor-secondary .wall-drawing .hint:last-child { grid-column:2 / -1; padding-inline-end:4px; }
-  @container (max-width: 580px) {
+  @container (max-width: 638px) {
     .editor-secondary .editor-quick.wall-drawing {
       grid-template-columns:minmax(0,1fr) auto; gap:7px; max-width:380px;
     }
     .editor-secondary .wall-drawing .drawwall { grid-template-columns:minmax(0,1fr) auto; white-space:normal; }
     .editor-secondary .wall-drawing .hint, .editor-secondary .wall-drawing .hint:last-child {
-      grid-column:1 / -1; grid-row:2; padding:0 5px 2px;
+      grid-column:1 / -1; grid-row:2; padding:0 5px 2px; text-align:center;
+      translate:var(--row-offset) 0; transition:translate var(--zoom-motion);
     }
-  }
-  /* The zoom badge sits in the corner; lift it only where the bar can reach it. */
-  @container (max-width: 800px) {
-    .editor-secondary-host:has(.wall-drawing) ~ .zoombadge { bottom:calc(92px + env(safe-area-inset-bottom)); }
-  }
-  @container (max-width: 580px) {
-    .editor-secondary-host:has(.wall-drawing) ~ .zoombadge { bottom:calc(140px + env(safe-area-inset-bottom)); }
   }
   .editor-secondary hp-color-opacity { flex:0 0 auto; }
   .editor-secondary .drawwall { display:inline-flex; align-items:center; gap:var(--sp-3); white-space:nowrap; }
-  @container (min-width: 560px) and (max-width: 899px) {
-    .editor-secondary-content,
-    .editor-group-items {
-      flex-wrap: wrap;
-      justify-content: flex-end;
+  .editor-secondary:not([data-layout=actions]):not(.kind-palette) .editor-secondary-body,
+  .editor-secondary:not([data-layout=actions]):not(.kind-palette) .editor-secondary-content,
+  .editor-group-items {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+  .editor-group-items, .editor-secondary-content { max-width: 100%; }
+  /* Keep controls in place during the zoom transition. The stage is the
+     sizing container. Subtract the margins and 2 × (7px padding + 1px border). */
+  .editor-secondary:not(.kind-palette):not([data-layout=menu]) .editor-secondary-body {
+    max-width:calc(100cqw - 2 * var(--hp-editor-tray-inline) - 16px - var(--zoom-slot));
+  }
+  .editor-secondary .editor-secondary-body:has(.editor-secondary-content > .editor-zoom) {
+    max-width:calc(100cqw - 2 * var(--hp-editor-tray-inline) - 16px);
+  }
+  .editor-secondary-content:has(> .editor-zoom) {
+    text-align:center;
+  }
+  .editor-secondary .editor-secondary-content > .editor-zoom + :is(.drawwall,.hint,.bdhint,[data-led-hint],[role=status]),
+  .editor-secondary .vaccalbar > .hint {
+    max-width:min(390px, calc(100cqw - 2 * var(--hp-editor-tray-inline) - 16px - var(--zoom-slot)));
+  }
+  .editor-secondary .vaccalbar { display: contents; }
+  .editor-secondary .drawwall .rangehint { font-size:12px; }
+  .editor-secondary.kind-palette .furnhd .btn,
+  .editor-secondary.kind-palette .furnbody .btn:not(.imageassetdelete) { min-height:44px; min-width:44px; }
+  .editor-secondary:not([data-layout=actions]) :is(.hint,.bdhint,[data-led-hint],[role=status]) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-width: min(390px,100%);
+    padding-inline: 5px;
+    box-sizing: border-box;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .editor-secondary:not([data-layout=actions]) .drawwall {
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    white-space: normal;
+  }
+  .editor-secondary:not([data-layout=actions]) .hpf-unit { min-height:44px; box-sizing:border-box; }
+  .editor-secondary:not(.kind-palette):not([data-layout=actions]) .btn {
+    max-width: 100%; min-width: 44px; font-size:13px;
+    padding-inline: 10px; white-space:normal; overflow-wrap:anywhere;
+  }
+  @container (max-width: 599px) {
+    .editor-context-label { display:none; }
+    .editor-secondary:not([data-layout=actions]) .drawwall .rangehint { flex-basis:100%; text-align:center; }
+  }
+  @media (max-height: 500px) {
+    .editor-secondary:not(.kind-palette) { align-items:safe center; overflow:auto; scrollbar-width:thin; }
+    .editor-secondary .editor-context-label { display:none; }
+  }
+  @container (max-width: 759px) {
+    .editor-secondary.kind-group:has(.editor-group-item:nth-child(4)) .editor-context-label { display:none; }
+    .editor-secondary .editor-group-items:has(> :nth-child(4)) .btn.editor-group-item {
+      padding-inline:5px; font-size:12px; gap:4px;
     }
   }
-  @container (max-width: 559px) {
-    .editor-secondary-host { inset-inline: var(--sp-4); }
-    .editor-secondary { max-width: 100%; }
-    .editor-secondary-content,
-    .editor-group-items {
-      overflow-x: auto;
-      scrollbar-width: thin;
+  @container (max-width: 599px) {
+    .editor-secondary .editor-group-items:has(> :nth-child(3)) {
+      display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:340px;
     }
-    .editor-secondary-content > *,
-    .editor-group-items > * { flex: none; }
-    .editor-secondary-content:has([data-action="distance-cancel"]) {
-      flex-wrap: wrap;
-      justify-content: flex-end;
+    .editor-secondary .editor-group-items:has(> :nth-child(3)) .btn.editor-group-item {
+      font-size:12px; padding-inline:4px; gap:4px; line-height:1.2;
     }
-    .editor-secondary-content:has([data-action="distance-cancel"]) > [role="status"] {
-      flex: 1 1 7rem;
-      white-space: normal;
-      overflow-wrap: anywhere;
-      font-size: 13px;
+    .editor-secondary .editor-group-item[data-group-item=delroom] { grid-column:2; grid-row:1; }
+    .editor-secondary .editor-group-item:nth-child(odd):last-child { grid-column:1 / -1; }
+  }
+  @media (min-height:501px) {
+    @container (max-width: 439px) {
+      .editor-secondary .editor-quick:is([data-selection=room],.count-3:not([data-selection=led])) .btn:not(.danger) ha-icon { display:none; }
     }
-    .editor-context-label { display: none; }
+  }
+  @container (max-width: 365px) {
+    .editor-secondary .editor-secondary-content:has(> .decor-default-color) .drawwall {
+      font-size:12px; gap:4px;
+    }
+    .editor-secondary .decor-default-color + .drawwall .hpf-unit { width:72px; }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    /* Keep the kit's colour transitions alongside the grid offset. */
+    .editor-secondary .editor-quick[data-selection=room] .btn[data-action] {
+      --action-paint:var(--hpf-paint-duration,160ms) var(--hpf-paint-easing,ease);
+      transition:background var(--action-paint), color var(--action-paint), border-color var(--action-paint),
+                 box-shadow var(--action-paint), translate var(--zoom-motion);
+    }
   }
   @media (prefers-reduced-motion: reduce) {
-    .editor-secondary { transition: none; }
+    .editor-secondary { transition:none; }
   }
 `;
 
 export const editorSecondaryStyles = unsafeCSS(editorSecondaryBase.cssText + editorFormKitCss
-  + floatingSurfaceCss('.editor-secondary', '6px 8px')
-  + floatingSurfaceCss('.editor-secondary[data-layout=actions]', '16px')
+  + floatingSurfaceCss('.editor-secondary', '7px')
   + floatingSurfaceCss('.editor-secondary.kind-palette', '0')
   + editorTilesCss('.furnitem')
   + editorTilesCss('.furnitem.furncategory', 'category')
   + editorTilesCss('.imageasset .furnitem', 'asset')
-  + settingsActionsCss('.editor-secondary .decor-selection-actions .btn'));
+  + settingsActionsCss('.editor-secondary:not(.kind-palette) .btn'));

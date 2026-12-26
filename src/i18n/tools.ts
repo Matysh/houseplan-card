@@ -1,3 +1,4 @@
+import { editorHintKey } from '../editor-touch-hints';
 /**
  * Lazy dictionary of the plan editors' tools (#780): the furniture library and
  * the LED strip tool and Device-only profile help. Приём #627: строки инструментов администратора живут в
@@ -26,5 +27,6 @@ export const TOOLS_LANGUAGE_RUNTIME = namespaceLanguageRuntime(en, {
 export function toolsT(
   lang: Lang, key: ToolsI18nKey, vars?: Record<string, string | number>,
 ): string {
+  key = editorHintKey(key, en);
   return subst(TOOLS_LANGUAGE_RUNTIME.dictionary(lang)?.[key] ?? en[key] ?? key, vars);
 }

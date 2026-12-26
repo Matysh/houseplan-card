@@ -1,7 +1,7 @@
 import { currentGraphFixture } from './graph-fixture.mjs';
 
-/** Match every compactSelection producer to its painted object on a phone. */
-export async function compactSelectionAnchors(page) {
+/** Check every compact selection in the shared bottom panel on a phone. */
+export async function compactSelectionPanels(page) {
   const { spaceId, backdrop } = await page.evaluate(() => {
     const c = window.__card, space = c._curSpaceCfg;
     return { spaceId: c._space, backdrop: { plan_url: space.plan_url, plan_aspect: space.plan_aspect } };
@@ -47,7 +47,7 @@ export async function compactSelectionAnchors(page) {
     ['decor', 'backdrop', 'backdrop', spaceId],
   ];
   for (const [mode, tool, kind, id] of cases) {
-    facts[`compactAnchor:${mode}:${kind}`] = await page.evaluate(async ({ mode, tool, kind, id }) => {
+    facts[`compactPanel:${mode}:${kind}`] = await page.evaluate(async ({ mode, tool, kind, id }) => {
       const hp = window.__hpTest, c = window.__card;
       if (c._mode !== mode) await hp.setMode(mode);
       if (tool) await hp.setTool(tool);
@@ -63,16 +63,17 @@ export async function compactSelectionAnchors(page) {
       c.requestUpdate();
       await hp.settled();
       const stage = c._stageEl, model = c._editorSecondary?._currentModel;
-      const content = kind === 'decor' ? '.decor-quick' : `.editor-quick[data-selection="${kind}"]`;
-      const bar = stage.querySelector(content)?.closest('.editor-secondary');
-      if (rt.properties.wide || model?.layout !== 'actions' || !bar || !bar.getClientRects().length) return false;
-      // Wall actions keep their place at the bottom edge wherever the wall is (#1946).
-      if (kind === 'contour' || kind === 'partition') return !model.selectionAnchor;
-      if (!model.selectionAnchor) return false;
-      return [...stage.querySelectorAll(model.selectionAnchor)].some(element => {
-        const rect = element.getBoundingClientRect();
-        return (rect.width > 0 || rect.height > 0) && getComputedStyle(element).visibility === 'visible';
-      });
+      const bar = [...stage.querySelectorAll('.editor-quick')].find(row => row.dataset.selection === kind)
+        ?.closest('.editor-secondary');
+      if (rt.properties.wide || model?.layout !== 'actions' || !bar || bar.inert) return false;
+      const bounds = stage.getBoundingClientRect(), box = bar.getBoundingClientRect();
+      const actions = [...bar.querySelectorAll('button[data-action]')];
+      const removable = ['device', 'opening', 'partition', 'column', 'stair', 'roof', 'room', 'room-resize', 'decor'].includes(kind)
+        || (kind === 'led' && mode === 'devices');
+      return Math.abs(bounds.left + bounds.right - box.left - box.right) <= 2
+        && Math.abs(bounds.bottom - box.bottom - 10) <= 1
+        && actions.every(action => action.getAttribute('aria-label')?.trim())
+        && actions.some(action => action.classList.contains('danger')) === removable;
     }, { mode, tool, kind, id });
   }
   return facts;

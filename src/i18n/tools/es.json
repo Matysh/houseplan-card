@@ -250,5 +250,8 @@
   "node_merge_length": "No se puede combinar: una pared restante mediría menos de 20 cm o menos que su propio grosor.",
   "node_merge_distance": "No se puede combinar: la distancia a un nodo o una pared ajenos sería menor de 5 cm.",
   "node_merge_clearance": "No se puede combinar: la habitación quedaría con muy poco espacio interior.",
-  "node_merge_check_failed": "No se pudo completar la comprobación de seguridad. No se cambió nada; inténtalo de nuevo."
+  "node_merge_check_failed": "No se pudo completar la comprobación de seguridad. No se cambió nada; inténtalo de nuevo.",
+  "furn.place_hint_touch": "Toca para colocar el mueble. Se ajustará a las paredes cercanas.",
+  "editor.device_magnets_help_touch": "El dispositivo se ajusta a paredes, esquinas e iconos. Desactiva los imanes para moverlo libremente. El espaciado uniforme es independiente.",
+  "node_move_hint_touch": "No se pueden mover los nodos de pared en una pantalla táctil."
 }

@@ -3,7 +3,7 @@
 // Рисование кликается, жесты двигаются — они совместимы; палец с движением
 // панорамирует, два пальца зумируют, отпускание после жеста не рисует точку.
 import { launch, checkAll, finish } from './serve.mjs';
-import { compactSelectionAnchors } from './helpers/compact-selection-witness.mjs';
+import { compactSelectionPanels } from './helpers/compact-selection-witness.mjs';
 const { page, browser } = await launch();
 const out = {};
 
@@ -424,9 +424,8 @@ out.tapStillDraws = await page.evaluate(() => {
   return drew;
 });
 
-// The compact tray uses actual selection ink even when Properties does not
-// paint its desktop outline. Move the selected object with the camera, not
-// the DOM, so the viewport and full-render paths both have to place the tray.
+// Move the selection through the camera. The compact panel should stay at
+// the bottom of the stage in both direct viewport and full-render paths.
 const compact = await launch({ width: 390, height: 780 }, 1);
 await compact.page.evaluate(async () => {
   const c = window.__card, hp = window.__hpTest;
@@ -440,7 +439,7 @@ await compact.page.evaluate(async () => {
 });
 const card = compact.page.locator('houseplan-card');
 await card.locator('[data-led-select="low-strip"]').dispatchEvent('click');
-async function checkCompactAnchor(kind, anchor) {
+async function checkCompactPanel(kind, anchor) {
   const quick = card.locator(`.editor-quick[data-selection="${kind}"]`);
   await quick.waitFor();
   await card.locator(anchor).waitFor({ state: 'attached' });
@@ -456,25 +455,24 @@ async function checkCompactAnchor(kind, anchor) {
         view.y + view.h / 2 - dy / rect.height * view.h);
       await hp.settled();
     };
-    await move(rect.bottom - 34);
-    const low = object.getBoundingClientRect(), upper = tray.getBoundingClientRect();
-    const clearBelow = low.top > rect.top + rect.height / 2 && upper.bottom < low.top
-      && upper.top >= rect.top && !stage.querySelector('.hp-prop-selection');
-    await move(rect.top + 55);
-    const high = object.getBoundingClientRect(), lower = tray.getBoundingClientRect();
-    return clearBelow && high.bottom < lower.top && lower.bottom <= rect.bottom
-      && lower.top > rect.top + rect.height / 2;
+    for (const target of [rect.bottom - 34, rect.top + 55]) {
+      await move(target);
+      const box = tray.getBoundingClientRect();
+      if (Math.abs(box.left + box.right - rect.left - rect.right) > 2
+          || Math.abs(box.bottom - rect.bottom + 10) > 1) return false;
+    }
+    return true;
   }, { kind, anchor });
 }
-out.compactLedKeepsSelectionClear = await checkCompactAnchor('led', '.led-selected');
+out.compactLedStaysAtBottom = await checkCompactPanel('led', '.led-selected');
 await compact.page.evaluate(async () => {
   const hp = window.__hpTest;
   await hp.setMode('decor');
   await hp.setTool('backdrop');
   await hp.settled();
 });
-out.compactBackdropKeepsSelectionClear = await checkCompactAnchor('backdrop', '.bdframe');
-Object.assign(out, await compactSelectionAnchors(compact.page));
+out.compactBackdropStaysAtBottom = await checkCompactPanel('backdrop', '.bdframe');
+Object.assign(out, await compactSelectionPanels(compact.page));
 await compact.browser.close();
 
 await finish(browser, checkAll(out));

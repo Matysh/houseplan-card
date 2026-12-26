@@ -1,3 +1,4 @@
+import { touchEditorHints } from './editor-touch-hints';
 import { captureToast } from './toast-presentation';
 import { planHostOf } from './ha-plan-host';
 /**
@@ -888,53 +889,26 @@ export class LedStripEditor {
     ];
   }
 
-  /** The tray (ТЗ §4 п.7): the drawing operation, or the selected strip. */
+  /** Selection belongs to the inspector or compactSelection. */
   secondary(): EditorSecondaryModel | null {
-    if (this.host._mode !== 'devices') return null;
-    if (this.tool) {
-      const touch = !!window.matchMedia?.('(pointer: coarse)').matches;
-      const n = this.chain?.points.length || 0;
-      return {
-        contextId: 'led-draw',
-        kind: 'operation',
-        ariaLabel: this.t('led.tool'),
-        visibleLabel: this.t('led.tool'),
-        dismissPolicy: 'stay-open-on-canvas',
-        dismiss: () => this.close(),
-        content: html`<span class="hpf-hint" data-led-hint>${n
-          ? this.t(touch ? 'led.points_touch' : 'led.points', { n })
-          : `${this.t(touch ? 'led.start_touch' : 'led.start')}. ${this.t('led.hint')}`}</span>
-          ${n ? html`<button data-hp="action" data-action="led-finish" class="btn" data-led-action="finish" @click=${() => void this.finish()}>
-            <ha-icon icon="mdi:check"></ha-icon>${this.t('led.finish')}</button>` : nothing}
-          ${this.chain?.convert ? html`<button data-hp="action" data-action="led-cancel" class="btn ghost" data-led-action="cancel" @click=${() => {
-            this.chain = null; this.tool = false; this.host.requestUpdate();
-          }}>${this.t('led.cancel')}</button>` : nothing}`,
-      };
-    }
-    const strip = stripsOf(this.host._serverCfg, this.host._space)
-      .find((item) => item.id === this.sel && item.active !== false);
-    if (!strip) return null;
-    const device = this.device(strip.marker);
-    const label = device?.name || this.t('led.unbound');
-    const button = (action: string, icon: string, text: string, run: () => void, cls = 'ghost') =>
-      html`<button data-hp="action" data-action=${`led-${action}`} class="btn ${cls}" data-led-action=${action} ?disabled=${this.busy} @click=${run}>
-        <ha-icon icon=${icon}></ha-icon>${text}</button>`;
+    if (this.host._mode !== 'devices' || !this.tool) return null;
+    const touch = touchEditorHints();
+    const n = this.chain?.points.length || 0;
     return {
-      contextId: `led-${strip.id}`,
-      kind: 'selection',
-      ariaLabel: label,
-      visibleLabel: label,
-      dismiss: () => this.select(null),
-      content: html`
-        ${device ? button('settings', 'mdi:tune', this.t('led.settings'),
-          () => this.rt._openMarkerDialog(device)) : nothing}
-        ${button('bind', 'mdi:link-variant', this.t(device ? 'led.change' : 'led.bind'),
-          () => { this.picker = strip.id; this.host.requestUpdate(); })}
-        ${strip.marker ? button('unbind', 'mdi:link-variant-off', this.t('led.unbind'),
-          () => void this.bind(strip.id, null)) : nothing}
-        ${device ? button('icon', 'mdi:lightbulb-outline', this.t('led.show_icon'),
-          () => void this.setActive(strip.id, false)) : nothing}
-        ${button('delete', 'mdi:delete-outline', this.t('led.delete'), () => void this.remove(strip.id), 'danger')}`,
+      contextId: 'led-draw',
+      kind: 'operation',
+      ariaLabel: this.t('led.tool'),
+      visibleLabel: this.t('led.tool'),
+      dismissPolicy: 'stay-open-on-canvas',
+      dismiss: () => this.close(),
+      content: html`<span class="hpf-hint" data-led-hint>${n
+        ? this.t(touch ? 'led.points_touch' : 'led.points', { n })
+        : `${this.t(touch ? 'led.start_touch' : 'led.start')}. ${this.t('led.hint')}`}</span>
+        ${n ? html`<button data-hp="action" data-action="led-finish" class="btn" data-led-action="finish" @click=${() => void this.finish()}>
+          <ha-icon icon="mdi:check"></ha-icon>${this.t('led.finish')}</button>` : nothing}
+        ${this.chain?.convert ? html`<button data-hp="action" data-action="led-cancel" class="btn ghost" data-led-action="cancel" @click=${() => {
+          this.chain = null; this.tool = false; this.host.requestUpdate();
+        }}>${this.t('led.cancel')}</button>` : nothing}`,
     };
   }
 

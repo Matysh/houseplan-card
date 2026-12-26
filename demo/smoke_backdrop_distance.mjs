@@ -18,7 +18,7 @@ try {
     await window.__hpTest.settled();
   });
   const card=page.locator('houseplan-card');
-  const action=name=>card.locator('[data-action="'+name+'"]');
+  const action=name=>card.locator('[data-action="'+name+'"],[data-action="properties-'+name+'"]');
   const input=card.locator('[data-field="backdrop-distance"]');
   const saved=()=>page.evaluate(async()=>{
     await window.__hpTest.waitForWrites();
