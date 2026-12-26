@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 3081,
+  "revision": 3082,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -946919,6 +946919,11 @@
             2008,
             2009
           ]
+        },
+        "retire-beta": {
+          "status": "completed",
+          "branch": "release/2.2.1-beta.2",
+          "sha": "47274e8c6282613e9d128e91852a7fb5d79f7c87"
         }
       }
     }
@@ -955402,7 +955407,8 @@
     "beta221b3r2:publish:completion:31d73c2b-6e0a-4aaf-8de8-aaf4913184c8": "0114dc0095c971d6fdc346da13ab6509b67de6e73a31bbfd8f69de9918e3fd62",
     "beta221b3r2:publish:completion:5d8c0262-6c43-444c-a75f-0fb3bf63e443": "e4e917d0e11cd5636a0a2ab3a17290968f39f6e42dc74c49014b27cb5c3d2cae",
     "beta221b3r2:publish:completion:2bb70a72-cea4-442a-8b4a-c893e6b331ac": "2e8533b6c4fa5a3b16b2cd142c0c9eab8561e7bd9a56aa52636071ab03da4fc7",
-    "beta221b3r2:publish:completion:961fcac5-21ae-4d02-b11b-b269dca4b216": "25d1c7e746b5ca69b4f7d1b208250260903339820da955716f27b74ed8fb9fad"
+    "beta221b3r2:publish:completion:961fcac5-21ae-4d02-b11b-b269dca4b216": "25d1c7e746b5ca69b4f7d1b208250260903339820da955716f27b74ed8fb9fad",
+    "beta221b3r2:publish:completion:6b8aac9b-679f-476c-bd3f-33adda4c0a9d": "3f281b74c9c02382ee818911eaf89b421149dbb23dcee84f41fde2e1fc73a6b5"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
