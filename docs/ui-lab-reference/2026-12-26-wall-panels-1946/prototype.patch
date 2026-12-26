@@ -1,0 +1,338 @@
+diff --git a/src/editor-quick-actions.ts b/src/editor-quick-actions.ts
+index 066c99282af08c939b893fe14dd87dd0dc183cf5..9b252e2241972800cf1bb6c5793161a5564b6148 100644
+--- a/src/editor-quick-actions.ts
++++ b/src/editor-quick-actions.ts
+@@ -92,8 +92,8 @@ export function compactSelection(rt: HouseplanEditorRuntime): EditorSecondaryMod
+       kind === 'device' ? '[data-hp="device"][data-selected="true"]' :
+       kind === 'opening' ? '[data-opening-selected] .op-outline' :
+       kind === 'stair' ? '[data-hp="stair-frame"]' :
+-      kind === 'column' || kind === 'partition' ? '.physical-hit.selected' :
+-      kind === 'contour' ? '.hp-prop-wall-band' :
++      kind === 'column' ? '.physical-hit.selected' :
++      kind === 'partition' || kind === 'contour' ? undefined :
+       kind === 'group' ? '.hp-prop-group-selection' :
+       kind === 'backdrop' ? '.bdframe' :
+       kind === 'led' ? (h._mode === 'plan' && led?.sel
+diff --git a/src/editor-secondary.styles.ts b/src/editor-secondary.styles.ts
+index 1808d78e86e330f2d00ada9fc22a825d1c726927..0f86979b4918dd67a0d919879f14e7179723ea98 100644
+--- a/src/editor-secondary.styles.ts
++++ b/src/editor-secondary.styles.ts
+@@ -239,6 +239,35 @@ const editorSecondaryBase = css`
+ 
+   .editor-secondary .bdhint { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+   .editor-secondary .dfill { display:inline-flex; align-items:center; gap:var(--sp-2); }
++  .editor-secondary .editor-quick.wall-drawing {
++    display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center;
++    max-width:660px; gap:0 12px; font-size:13px;
++  }
++  .editor-secondary .wall-drawing .drawwall {
++    display:grid; grid-template-columns:auto auto; gap:9px;
++    align-items:center; padding-inline-start:5px;
++  }
++  .editor-secondary .wall-drawing .hpf-unit { min-height:44px; box-sizing:border-box; }
++  .editor-secondary .editor-quick.wall-drawing .btn[data-action] { font-size:13px; width:auto; padding-inline:10px; }
++  .editor-secondary .wall-drawing .hint {
++    display:grid; align-items:center; max-width:364px; white-space:normal; overflow-wrap:anywhere;
++    font-size:12px; line-height:1.35; color:var(--secondary-text-color);
++  }
++  /* Keep the field stationary when the correction replaces the instruction. */
++  .editor-secondary .wall-drawing .hint > span { grid-area:1 / 1; }
++  .editor-secondary .wall-drawing .hint > [aria-hidden=true] { visibility:hidden; }
++  .editor-secondary .wall-drawing .rangehint { color:var(--error-color, #db4437); }
++  .editor-secondary .wall-drawing .hint:last-child { grid-column:2 / -1; padding-inline-end:4px; }
++  @container (max-width: 580px) {
++    .editor-secondary .editor-quick.wall-drawing {
++      grid-template-columns:minmax(0,1fr) auto; gap:7px; max-width:380px;
++    }
++    .editor-secondary .wall-drawing .drawwall { grid-template-columns:minmax(0,1fr) auto; white-space:normal; }
++    .editor-secondary .wall-drawing .hint, .editor-secondary .wall-drawing .hint:last-child {
++      grid-column:1 / -1; grid-row:2; padding:0 5px 2px;
++    }
++  }
++  .editor-secondary-host:has(.wall-drawing) ~ .zoombadge { bottom:calc(140px + env(safe-area-inset-bottom)); }
+   .editor-secondary hp-color-opacity { flex:0 0 auto; }
+   .editor-secondary .drawwall { display:inline-flex; align-items:center; gap:var(--sp-3); white-space:nowrap; }
+   @container (min-width: 560px) and (max-width: 899px) {
+diff --git a/src/houseplan-editor-runtime.ts b/src/houseplan-editor-runtime.ts
+index 9d2167364711ac594d9c3ff339af934d295873a2..a6531f13a4eb11f6357a882f48ce0a62a8a997d7 100644
+--- a/src/houseplan-editor-runtime.ts
++++ b/src/houseplan-editor-runtime.ts
+@@ -5513,34 +5513,40 @@ public _renderEditorGroupModel(group: EditorToolbarGroup): EditorSecondaryModel
+     );
+   }
+ 
++private _drawSizeRange(min: number): string {
++    return this.host._t('physical.allowed_range', {
++      min: cmToField(min, this.host._imperial),
++      max: cmToField(this.host._drawWallMaxCm, this.host._imperial),
++      unit: this.host._t(this.host._imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm'),
++    });
++  }
++
+ public _renderDrawWallControl(): TemplateResult {
+     const min = this.host._tool === 'column' ? 1 : 0;
+-    return html`<label class="drawwall ${this.host._drawWallCm == null ? 'invalid' : ''}">${this.host._t('wallthick.field')}
++    const invalid = this.host._drawWallCm == null;
++    const drawing = this.host._tool === 'draw';
++    return html`<label class="drawwall ${invalid ? 'invalid' : ''}">
++      <span data-hp-tooltip=${drawing && !invalid ? this.host._t('markup.draw_wall_title') : nothing}>${this.host._t('wallthick.field')}</span>
+       ${unitInput({ fieldId: this.host._tool === 'column' ? 'column-size' : 'wall-thickness',
+         min: Number(cmToField(min, this.host._imperial)), max: Number(cmToField(this.host._drawWallMaxCm, this.host._imperial)), step: 'any',
+-        value: this.host._drawWallFieldValue, maxCharacters: this.host._tool === 'draw' ? 3 : undefined,
++        value: this.host._drawWallFieldValue, maxCharacters: drawing ? 3 : undefined,
+         unit: this.host._t(this.host._imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm'),
+-        ariaLabel: this.host._t('wallthick.field'),
+-        tooltip: this.host._t(this.host._tool === 'draw' ? 'markup.draw_wall_title' : 'physical.column_size_title'),
++        ariaLabel: this.host._t('wallthick.field'), invalid,
++        describedBy: invalid && drawing ? 'wall-draw-range' : undefined,
++        tooltip: drawing ? undefined : this.host._t('physical.column_size_title'),
+         onInput: raw => { this.host._drawWallField = raw; } })}
+-      <span class="rangehint">${this.host._t('physical.allowed_range', {
+-        min: cmToField(min, this.host._imperial),
+-        max: cmToField(this.host._drawWallMaxCm, this.host._imperial),
+-        unit: this.host._t(this.host._imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm'),
+-      })}</span>
++      ${this.host._tool === 'column' ? html`<span class="rangehint">${this._drawSizeRange(min)}</span>` : nothing}
+     </label>`;
+   }
+ 
+ public _renderPlanSecondary(): EditorSecondaryModel | null {
+     const contextId = this.host._editorSecondaryContextId;
+     const sel = this.host._physicalSel;
++    // The properties panel and compactSelection own partitions at all widths.
++    if (sel?.kind === 'partition') return null;
+     if (sel) {
+-      const exists = sel.kind === 'partition'
+-        ? !!this.host._curSpaceCfg.partitions?.some((item: PartitionCfg) => item.id === sel.id)
+-        : !!this.host._curSpaceCfg.wall_columns?.some((item: WallColumnCfg) => item.id === sel.id);
+-      if (!exists) return null;
+-      const label = sel.kind === 'partition' ? this.host._t('markup.partition')
+-        : sel.kind === 'column' ? this.host._t('markup.column') : this.host._t('markup.add');
++      if (!this.host._curSpaceCfg.wall_columns?.some((item: WallColumnCfg) => item.id === sel.id)) return null;
++      const label = this.host._t('markup.column');
+       return {
+         contextId,
+         kind: 'selection',
+@@ -5567,26 +5573,37 @@ public _renderPlanSecondary(): EditorSecondaryModel | null {
+           this.host._path.length ? { n: this.host._path.length } : undefined)
+       : '';
+     if (!hasThickness && !hintKey && !drawHint) return null;
+-    const operation = this.host._tool === 'draw' && this.host._path.length > 0;
++    if (this.host._tool === 'draw') {
++      const active = this.host._path.length > 0;
++      const invalid = this.host._drawWallCm == null;
++      return {
++        contextId, kind: active ? 'operation' : 'tool', layout: 'actions',
++        ariaLabel: this.host._t('editor.tool_options', { tool: this.host._t('markup.add') }),
++        content: html`<div class="decor-selection-actions">
++          <div class="editor-quick wall-drawing">
++            ${this._renderDrawWallControl()}
++            <span class="hint" role="status">
++              <span aria-hidden=${invalid ? 'true' : nothing}>${drawHint}</span>
++              ${invalid ? html`<span id="wall-draw-range" class="rangehint">${this._drawSizeRange(0)}</span>` : nothing}
++            </span>
++            ${active ? html`<button data-hp="action" data-action="wall-chain-reset" class="btn ghost"
++              @click=${() => this._runEditorContext(contextId, () => {
++                if (this._finishWallChainForNavigation(() => this._activateMarkupTool('select'))) this.host.requestUpdate();
++              })}>${this.host._t('btn.reset')}</button>` : nothing}
++          </div>
++        </div>`,
++      };
++    }
+     return {
+       contextId,
+-      kind: operation ? 'operation' : 'tool',
++      kind: 'tool',
+       ariaLabel: this.host._t('editor.tool_options', {
+-        tool: this.host._t((this.host._tool === 'draw' ? 'markup.add'
+-          : this.host._tool === 'column' ? 'markup.column'
+-          : this.host._tool === 'resize' ? 'markup.resize'
+-          : 'markup.wallthick') as any),
++        tool: this.host._t(this.host._tool === 'column' ? 'markup.column'
++          : this.host._tool === 'resize' ? 'markup.resize' : 'markup.wallthick'),
+       }),
+       content: html`
+         ${hasThickness ? this._renderDrawWallControl() : nothing}
+-        ${drawHint ? html`<span class="hint">${drawHint}</span>` : nothing}
+-        ${hintKey ? html`<span class="hint">${this.host._t(hintKey as any)}</span>` : nothing}
+-        ${this.host._tool === 'draw' && this.host._path.length
+-          ? html`<button data-hp="action" data-action="wall-chain-reset" class="btn ghost" @click=${() => this._runEditorContext(contextId, () => {
+-              if (this._finishWallChainForNavigation(() => this._activateMarkupTool('select'))) this.host.requestUpdate();
+-            })}>
+-              ${this.host._t('btn.reset')}
+-            </button>` : nothing}`,
++        ${hintKey ? html`<span class="hint">${this.host._t(hintKey as any)}</span>` : nothing}`,
+     };
+   }
+ 
+diff --git a/src/toast-presentation.ts b/src/toast-presentation.ts
+index 0a6676afa62abf7392f0042a2068d41b2e925415..168fa6c3fdf2d74d3d3828afcc5fe22975a59434 100644
+--- a/src/toast-presentation.ts
++++ b/src/toast-presentation.ts
+@@ -70,7 +70,11 @@ export class ToastPresentation {
+     const stage = root.querySelector('.stage');
+     const rect = visibleToastBounds(stage?.getBoundingClientRect() ?? null, { left, top, right, bottom });
+     notice.style.left = `${(rect.left + rect.right) / 2}px`;
+-    notice.style.bottom = `${Math.max(0, view.innerHeight - rect.bottom) + 22}px`;
++    // The first-run hint shares the stage with the floating wall controls.
++    // Use their measured top edge, including wrapped labels and safe-area insets.
++    const wallBar = stage?.querySelector('.editor-secondary-host:has(.wall-drawing, .wall-inline)')?.getBoundingClientRect();
++    const lowerEdge = wallBar?.height ? Math.min(rect.bottom - 22, wallBar.top - 10) : rect.bottom - 22;
++    notice.style.bottom = `${Math.max(0, view.innerHeight - lowerEdge)}px`;
+     notice.style.maxWidth = `${Math.max(1, rect.right - rect.left - 24)}px`;
+     if (stage !== this._stage) {
+       this._observer?.disconnect(); this._stage = stage;
+diff --git a/src/i18n/ru.json b/src/i18n/ru.json
+index ace5a7a70a8ba9c2458e28e5f35579532d2579c2..842135cf947cddbc60217380e3be203ed305cc1d 100644
+--- a/src/i18n/ru.json
++++ b/src/i18n/ru.json
+@@ -418,7 +418,7 @@
+   "confirm.geometry_cleanup_title": "Сохранение остановлено",
+   "confirm.geometry_cleanup_body": "Сохранение удалило бы объекты плана, которые не проходят проверку: перегородки — {partitions}, колонны — {columns}, проёмы на них — {openings}. Удалить их и сохранить план?",
+   "markup.hint_points": "точек: {n} · Shift — шаг 45° · Esc — завершить цепочку · Ctrl+Z — убрать точку · при замыкании будет предложена комната",
+-  "markup.hint_start": "кликните точку сетки, чтобы начать цепочку стен",
++  "markup.hint_start": "кликните на план, чтобы начать цепочку",
+   "tip.lqi": "средний сигнал zigbee:",
+   "tip.area": "площадь: {value}",
+   "info.device_header": "Устройство на плане",
+@@ -944,7 +944,7 @@
+   "wallthick.unit_cm": "см",
+   "wallthick.unit_in": "дюйм",
+   "wallthick.apply_room": "Применить ко всем стенам комнаты",
+-  "markup.draw_wall_title": "Толщина каждого нового сегмента стены (0–100 см). Общие стены сохраняют существующее значение.",
++  "markup.draw_wall_title": "Толщина каждого нового сегмента стены. Общие стены сохраняют существующее значение.",
+   "room.queue_progress": "Комната {current} из {total}",
+   "toast.wall_rooms_saved": "Создано комнат: {n}",
+   "toast.wall_chain_saved": "Цепочка стен сохранена",
+diff --git a/src/i18n/en.json b/src/i18n/en.json
+index 1b29984224545c23fd91193b5c7fa75a11f9109c..919f3ca0326536b769ffde58d46930f0edd0c731 100644
+--- a/src/i18n/en.json
++++ b/src/i18n/en.json
+@@ -418,7 +418,7 @@
+   "confirm.geometry_cleanup_title": "Save stopped",
+   "confirm.geometry_cleanup_body": "Saving would delete plan objects that fail validation: partitions — {partitions}, columns — {columns}, openings on them — {openings}. Delete them and save the plan?",
+   "markup.hint_points": "points: {n} · Shift — 45° steps · Esc — finish chain · Ctrl+Z — undo a point · closing an area offers a room",
+-  "markup.hint_start": "click a grid dot to start a wall chain",
++  "markup.hint_start": "click the plan to start a chain",
+   "tip.lqi": "average zigbee signal:",
+   "tip.area": "area: {value}",
+   "info.device_header": "Device on the plan",
+@@ -944,7 +944,7 @@
+   "wallthick.unit_cm": "cm",
+   "wallthick.unit_in": "in",
+   "wallthick.apply_room": "Apply to all walls of this room",
+-  "markup.draw_wall_title": "Thickness of each new wall segment (0–100 cm). Shared walls keep the existing value.",
++  "markup.draw_wall_title": "Thickness of each new wall segment. Shared walls keep the existing value.",
+   "room.queue_progress": "Room {current} of {total}",
+   "toast.wall_rooms_saved": "Created rooms: {n}",
+   "toast.wall_chain_saved": "Wall chain saved",
+diff --git a/src/i18n/de.json b/src/i18n/de.json
+index fa0f36ede2854408eb8045e3f138281c868035e1..2c16d4a482e80480ed652d55d1a55aa6e600722e 100644
+--- a/src/i18n/de.json
++++ b/src/i18n/de.json
+@@ -418,7 +418,7 @@
+   "confirm.geometry_cleanup_title": "Speichern angehalten",
+   "confirm.geometry_cleanup_body": "Beim Speichern würden Planobjekte gelöscht, die die Prüfung nicht bestehen: Trennwände — {partitions}, Säulen — {columns}, Öffnungen darin — {openings}. Löschen und den Plan speichern?",
+   "markup.hint_points": "Punkte: {n} · Shift — 45° Schritte · Esc — Kette beenden · Ctrl+Z — Punkt rückgängig machen · Schließen eines Bereichs erstellt einen Raum",
+-  "markup.hint_start": "Klicken Sie auf einen Rasterpunkt, um eine Wandkette zu starten",
++  "markup.hint_start": "Zum Starten der Kette auf den Plan klicken",
+   "tip.lqi": "durchschnittliches Zigbee-Signal:",
+   "tip.area": "Bereich: {value}",
+   "info.device_header": "Gerät im Plan",
+@@ -944,7 +944,7 @@
+   "wallthick.unit_cm": "cm",
+   "wallthick.unit_in": "in",
+   "wallthick.apply_room": "Auf alle Wände dieses Raums anwenden",
+-  "markup.draw_wall_title": "Dicke jedes neuen Wandsegments (0–100 cm). Gemeinsame Wände behalten den bestehenden Wert.",
++  "markup.draw_wall_title": "Dicke jedes neuen Wandsegments. Gemeinsame Wände behalten den bestehenden Wert.",
+   "room.queue_progress": "Raum {current} von {total}",
+   "toast.wall_rooms_saved": "Erstellte Räume: {n}",
+   "toast.wall_chain_saved": "Wandkette gespeichert",
+diff --git a/src/i18n/fr.json b/src/i18n/fr.json
+index 7d8ffc544586a1a1a9bfc61a514184746624e573..6cfef6222990a3c36413116cac98bd5a40591fe4 100644
+--- a/src/i18n/fr.json
++++ b/src/i18n/fr.json
+@@ -418,7 +418,7 @@
+   "confirm.geometry_cleanup_title": "Enregistrement interrompu",
+   "confirm.geometry_cleanup_body": "L’enregistrement supprimerait des objets du plan qui ne passent pas la vérification : cloisons — {partitions}, colonnes — {columns}, ouvertures qu’elles portent — {openings}. Les supprimer et enregistrer le plan ?",
+   "markup.hint_points": "points : {n} · Maj — pas de 45° · Échap — terminer la chaîne · Ctrl+Z — annuler un point · fermer une zone propose de créer une pièce",
+-  "markup.hint_start": "cliquez sur un point de la grille pour commencer une chaîne de murs",
++  "markup.hint_start": "cliquez sur le plan pour commencer une chaîne",
+   "tip.lqi": "signal Zigbee moyen :",
+   "tip.area": "surface : {value}",
+   "info.device_header": "Appareil sur le plan",
+@@ -944,7 +944,7 @@
+   "wallthick.unit_cm": "cm",
+   "wallthick.unit_in": "po",
+   "wallthick.apply_room": "Appliquer à tous les murs de cette pièce",
+-  "markup.draw_wall_title": "Épaisseur de chaque nouveau segment de mur (0–100 cm). Les murs partagés conservent la valeur existante.",
++  "markup.draw_wall_title": "Épaisseur de chaque nouveau segment de mur. Les murs partagés conservent la valeur existante.",
+   "room.queue_progress": "Pièce {current} sur {total}",
+   "toast.wall_rooms_saved": "Pièces créées : {n}",
+   "toast.wall_chain_saved": "Chaîne de murs enregistrée",
+diff --git a/src/i18n/nl.json b/src/i18n/nl.json
+index 9e4b10b2b10524dce142f3bd0db38441f27df417..bc3915a361c829dccf5c0972e3a8f55cab8a7ae6 100644
+--- a/src/i18n/nl.json
++++ b/src/i18n/nl.json
+@@ -418,7 +418,7 @@
+   "confirm.geometry_cleanup_title": "Opslaan gestopt",
+   "confirm.geometry_cleanup_body": "Bij opslaan worden objecten verwijderd die niet door de controle komen: tussenwanden — {partitions}, kolommen — {columns}, openingen daarin — {openings}. Deze objecten verwijderen en de plattegrond opslaan?",
+   "markup.hint_points": "punten: {n} · Shift — stappen van 45° · Esc — reeks voltooien · Ctrl+Z — punt ongedaan maken · een gesloten vlak kan een kamer worden",
+-  "markup.hint_start": "klik op een rasterpunt om een reeks muren te beginnen",
++  "markup.hint_start": "klik op de plattegrond om een reeks te starten",
+   "tip.lqi": "gemiddeld zigbee-signaal:",
+   "tip.area": "oppervlakte: {value}",
+   "info.device_header": "Apparaat op plattegrond",
+@@ -944,7 +944,7 @@
+   "wallthick.unit_cm": "cm",
+   "wallthick.unit_in": "in",
+   "wallthick.apply_room": "Op alle muren van deze kamer toepassen",
+-  "markup.draw_wall_title": "Dikte van elk nieuw muursegment (0–100 cm). Gedeelde muren behouden hun bestaande waarde.",
++  "markup.draw_wall_title": "Dikte van elk nieuw muursegment. Gedeelde muren behouden hun bestaande waarde.",
+   "room.queue_progress": "Kamer {current} van {total}",
+   "toast.wall_rooms_saved": "Gemaakte kamers: {n}",
+   "toast.wall_chain_saved": "Reeks muren opgeslagen",
+diff --git a/src/i18n/es.json b/src/i18n/es.json
+index 2f2d6b19a7e825e50f15583213d0574e33e54548..c963940429bfedc48dbd7564c489456548ea10b6 100644
+--- a/src/i18n/es.json
++++ b/src/i18n/es.json
+@@ -418,7 +418,7 @@
+   "confirm.geometry_cleanup_title": "Guardado detenido",
+   "confirm.geometry_cleanup_body": "Al guardar se eliminarían objetos del plano que no superan la validación: tabiques — {partitions}, columnas — {columns}, aberturas en ellos — {openings}. ¿Eliminarlos y guardar el plano?",
+   "markup.hint_points": "puntos: {n} · Mayús — pasos de 45° · Esc — terminar cadena · Ctrl+Z — deshacer un punto · al cerrar un área se ofrece crear una habitación",
+-  "markup.hint_start": "haz clic en un punto de la cuadrícula para empezar una cadena de paredes",
++  "markup.hint_start": "haz clic en el plano para iniciar una cadena",
+   "tip.lqi": "señal Zigbee media:",
+   "tip.area": "superficie: {value}",
+   "info.device_header": "Dispositivo en el plano",
+@@ -944,7 +944,7 @@
+   "wallthick.unit_cm": "cm",
+   "wallthick.unit_in": "in",
+   "wallthick.apply_room": "Aplicar a todas las paredes de esta habitación",
+-  "markup.draw_wall_title": "Grosor de cada nuevo segmento de pared (0–100 cm). Las paredes compartidas conservan su valor.",
++  "markup.draw_wall_title": "Grosor de cada nuevo segmento de pared. Las paredes compartidas conservan su valor.",
+   "room.queue_progress": "Habitación {current} de {total}",
+   "toast.wall_rooms_saved": "Habitaciones creadas: {n}",
+   "toast.wall_chain_saved": "Cadena de paredes guardada",
+diff --git a/src/i18n/tr.json b/src/i18n/tr.json
+index 0663231fb019ba8e3bb3f90b1f2eca60725ac566..1fda94d752f51533aa49d8a70dfb5593dd1ab33d 100644
+--- a/src/i18n/tr.json
++++ b/src/i18n/tr.json
+@@ -418,7 +418,7 @@
+   "confirm.geometry_cleanup_title": "Kaydetme durduruldu",
+   "confirm.geometry_cleanup_body": "Kaydederseniz doğrulamadan geçmeyen plan nesneleri silinir: bölmeler — {partitions}, kolonlar — {columns}, üzerlerindeki açıklıklar — {openings}. Silinip plan kaydedilsin mi?",
+   "markup.hint_points": "nokta: {n} · Shift — 45° adım · Esc — zinciri bitir · Ctrl+Z — noktayı geri al · alanı kapatınca oda önerilir",
+-  "markup.hint_start": "duvar zinciri başlatmak için bir ızgara noktasına tıklayın",
++  "markup.hint_start": "zinciri başlatmak için plana tıklayın",
+   "tip.lqi": "ortalama zigbee sinyali:",
+   "tip.area": "alan: {value}",
+   "info.device_header": "Plandaki cihaz",
+@@ -944,7 +944,7 @@
+   "wallthick.unit_cm": "cm",
+   "wallthick.unit_in": "in",
+   "wallthick.apply_room": "Bu odanın tüm duvarlarına uygula",
+-  "markup.draw_wall_title": "Her yeni duvar parçasının kalınlığı (0–100 cm). Ortak duvarlar mevcut değerini korur.",
++  "markup.draw_wall_title": "Her yeni duvar parçasının kalınlığı. Ortak duvarlar mevcut değerini korur.",
+   "room.queue_progress": "Oda {current} / {total}",
+   "toast.wall_rooms_saved": "Oluşturulan oda: {n}",
+   "toast.wall_chain_saved": "Duvar zinciri kaydedildi",
