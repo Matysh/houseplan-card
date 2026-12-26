@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 3071,
+  "revision": 3072,
   "active": "beta221b3-20261226-2",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -933410,7 +933410,7 @@
       "status": "results",
       "membership": {
         "schema": 1,
-        "tag": null,
+        "tag": "v2.2.1-beta.3",
         "candidate": "08fe3c972055e4209090ea0d293418aafd3a3f5b",
         "base": "9359180402c092a1bd005aa4af7475fd33b5b6b0",
         "issues": [
@@ -946190,6 +946190,323 @@
         "sourceRef": "Сообщение владельца в чате, 2026-12-26 01:57 MSK",
         "decisionText": "Владелец: «Все допуски по весу … принимаю». ZIP 2.2.1-beta.3 без транспортных копий 3 281 868 против 3 052 364 байт у 2.2.0 (+229 504, +7,52%).",
         "recordedBy": "Claude Code"
+      },
+      "releaseData": {
+        "membership": {
+          "schema": 1,
+          "tag": "v2.2.1-beta.3",
+          "candidate": "08fe3c972055e4209090ea0d293418aafd3a3f5b",
+          "base": "9359180402c092a1bd005aa4af7475fd33b5b6b0",
+          "issues": [
+            {
+              "number": 1864,
+              "commits": [
+                "8dc7bf557a3fcc572f893378840f3ff0cd273605"
+              ]
+            },
+            {
+              "number": 1865,
+              "commits": [
+                "f606fa675bd038528fab47fce7400941ab38a897"
+              ]
+            },
+            {
+              "number": 1954,
+              "commits": [
+                "658241f51f334e6e6778980cd482406efb512d33"
+              ]
+            },
+            {
+              "number": 1965,
+              "commits": [
+                "137a11d79d8accbadd3719092c83aa9dee41d510"
+              ]
+            },
+            {
+              "number": 1967,
+              "commits": [
+                "e89e8d5ce08374df944930d8ec9984211ef0bc10"
+              ]
+            },
+            {
+              "number": 1969,
+              "commits": [
+                "6b0b091dd6df0f7f205e5b1fa65974b4727c272b"
+              ]
+            },
+            {
+              "number": 1970,
+              "commits": [
+                "078412c4faa10dd024d23d1fe6328518fe927c5e"
+              ]
+            },
+            {
+              "number": 1971,
+              "commits": [
+                "63c5e6b58ed7a054392cd4db4d140f5e4a50a8d3",
+                "6ac6dedf39e44007d165c2e9f266612a57501ce2"
+              ]
+            },
+            {
+              "number": 1972,
+              "commits": [
+                "c54ee97db3e1ea59e7eee11ed0f6b5d19e08f84b"
+              ]
+            },
+            {
+              "number": 1973,
+              "commits": [
+                "63e61314471e1b70020cf3866feda49a5a151f40",
+                "cfd6d3f62c129f9cf292598ca9717f266b307c01"
+              ]
+            },
+            {
+              "number": 1974,
+              "commits": [
+                "090ca3c726d53152721a41636d39c8219db30804"
+              ]
+            },
+            {
+              "number": 1975,
+              "commits": [
+                "94f115f7f91897d5b962340fca918e9a71932082",
+                "bfc9fa9abc1d982f258b2e3c42aae84043de824e"
+              ]
+            },
+            {
+              "number": 1976,
+              "commits": [
+                "146d70f1b4de54e0d87f9a54068d8cc49536205d",
+                "303382b286dfc784d7cff0b8dc7e42b2b7a8f8d6"
+              ]
+            },
+            {
+              "number": 1977,
+              "commits": [
+                "46799d39b96d1ecf3a1a39b6830fe29538fc3159",
+                "dea079dc937d0939a799ad9cdf091090044e7591"
+              ]
+            },
+            {
+              "number": 1978,
+              "commits": [
+                "39e4700ad1c81b09962070cd7585f0e0162e368b"
+              ]
+            },
+            {
+              "number": 1979,
+              "commits": [
+                "21fb136848f8840e4e1aefb4b8d6deda75c43c77",
+                "7874bbc96071833283ba04a08e74cd5b7fda3ebf",
+                "babed77d13a6facb0f24ea1d9c5d54332a7d6bb0"
+              ]
+            },
+            {
+              "number": 1981,
+              "commits": [
+                "55b3eb4e1605ed9b281a6dac7706128d5daa452b",
+                "ebcdad33d59b16a46a500a2c06c61dd04897490b",
+                "f6c9b33c3721c857956af6b69e45ba0596713659"
+              ]
+            },
+            {
+              "number": 1982,
+              "commits": [
+                "006e520b1c07b546ed7fa7921b8922cc58a64ebe",
+                "0627d365cb11e2be1199e864d13fd2bc1b9908e0",
+                "abb21adc6b78a71327cff6fc4012d0c970c3fa19",
+                "c91576a7b4860125295379f69c9945001450c17b"
+              ]
+            },
+            {
+              "number": 1983,
+              "commits": [
+                "73fd5909e5f82445ec6a6e91cda76d5ea6218d75",
+                "ab1b652ed49fcb36cc0ba415eb6a3b9c25d1e2c3"
+              ]
+            },
+            {
+              "number": 1985,
+              "commits": [
+                "0d9850e4a3e790754cbec74b798eb07fb1705ce4"
+              ]
+            },
+            {
+              "number": 1986,
+              "commits": [
+                "e8323a71b9f1791d51c254e2903421756238117f"
+              ]
+            },
+            {
+              "number": 1987,
+              "commits": [
+                "3b55c3c02f7c31138255b3e48de03531734a7f42"
+              ]
+            },
+            {
+              "number": 1988,
+              "commits": [
+                "7c5b16e3f9bc247806b668e35a5df3c22a50eda9"
+              ]
+            },
+            {
+              "number": 1989,
+              "commits": [
+                "1594bae251f1b51eb9474118f4b09b36d18d0f63",
+                "80457e380d78a703a8f4ee520e6f731013bb00ea"
+              ]
+            },
+            {
+              "number": 1990,
+              "commits": [
+                "a0edc1fc5c6812ade4ab74f3ae60526b8959e46c"
+              ]
+            },
+            {
+              "number": 1991,
+              "commits": [
+                "715aefd4340bc118c9666f841f9298b81bb65092"
+              ]
+            },
+            {
+              "number": 1992,
+              "commits": [
+                "179a5fe58575133e09b77e3e7e868613d84e4587",
+                "a0f5b178c77ceb1f43770e747dd9cebaedf40533"
+              ]
+            },
+            {
+              "number": 1993,
+              "commits": [
+                "74caea0619c306b17252e6ddd28fb62f5cfb084a"
+              ]
+            },
+            {
+              "number": 1994,
+              "commits": [
+                "5ab209e26eb1f37363bdc7f0beb3891556895ee6",
+                "6688987184af0570ccf52a099818d514dcce4dd1"
+              ]
+            },
+            {
+              "number": 1995,
+              "commits": [
+                "8084a8d75d5cc5a7ca71dbce0cc058ad9c49d733"
+              ]
+            },
+            {
+              "number": 1996,
+              "commits": [
+                "db40cbae9d9761115341de8e8d9019faa10dc703"
+              ]
+            },
+            {
+              "number": 1997,
+              "commits": [
+                "f22b8a102f431bebb59259a510f2961d0499eadb"
+              ]
+            },
+            {
+              "number": 1999,
+              "commits": [
+                "2b4a7a62fc2a1e190ceb7cf347a0ff9afc8d3b87"
+              ]
+            },
+            {
+              "number": 2000,
+              "commits": [
+                "ebb61d27f1dc4f044a7cad061e5c854e1f512576"
+              ]
+            },
+            {
+              "number": 2001,
+              "commits": [
+                "9db914b69dc5344e93a591f616ad78ff8734e8b1"
+              ]
+            },
+            {
+              "number": 2002,
+              "commits": [
+                "b00d9388ddfd789f6bb7550ad25c0b3f05c2e5cf",
+                "b34ab4545628d81f41ab82bbbcbf72af3799d695"
+              ]
+            },
+            {
+              "number": 2004,
+              "commits": [
+                "26b47973e6d42e3bca9f04044e3232c7cfbd71da"
+              ]
+            },
+            {
+              "number": 2005,
+              "commits": [
+                "be4a44d4f5e22731e7226820f97b99f742eb21c7",
+                "cef3b7c5e1e2a50d29600157685c2c373f9ee5a3"
+              ]
+            },
+            {
+              "number": 2008,
+              "commits": [
+                "1f2f2ea1c75b4aaa8ee4964bdaba327fb32a3cf1"
+              ]
+            },
+            {
+              "number": 2009,
+              "commits": [
+                "2791e56b5ac8e2f65f4c40cad81e44346b01054f"
+              ]
+            }
+          ]
+        },
+        "includedIssues": [
+          1864,
+          1865,
+          1954,
+          1965,
+          1967,
+          1969,
+          1970,
+          1971,
+          1972,
+          1973,
+          1974,
+          1975,
+          1976,
+          1977,
+          1978,
+          1979,
+          1981,
+          1982,
+          1983,
+          1985,
+          1986,
+          1987,
+          1988,
+          1989,
+          1990,
+          1991,
+          1992,
+          1993,
+          1994,
+          1995,
+          1996,
+          1997,
+          1999,
+          2000,
+          2001,
+          2002,
+          2004,
+          2005,
+          2008,
+          2009
+        ],
+        "version": "2.2.1-beta.3",
+        "body": "<!-- release: v2.2.1-beta.3 -->\n\n## Русский\n\nОткрытый план теперь обновляется сам у всех, кто его смотрит, а не только у администраторов: изменения плана, маршрут пылесоса и виртуальные светильники появляются без перезагрузки страницы. План, который был виден в 3D целиком, так же целиком открывается в любом редакторе: раньше он сдвигался, и край срезался. Выбранные вами масштаб и положение сохраняются.\n\nКак и предыдущие беты, эта версия включает нидерландский, испанский и турецкий языки и исправления ошибок 2.2.0.\n\nНужен Home Assistant 2026.6 или новее. Если вы ещё не ставили 2.2.0, сначала обновитесь до неё и откройте план: она переведёт его в новый формат. Планы в формате до 1.84 эта бета не открывает.\n\nЭто тестовый выпуск. Перед обновлением сохраните резервную копию плана.\n\n## English\n\nAn open plan now updates by itself for everyone who views it, not only for administrators: plan changes, the vacuum path and virtual lights appear without reloading the page. A plan that was fully visible in 3D opens just as whole in every editor: before, it shifted and lost an edge. A zoom and position you chose are kept.\n\nLike the previous betas, this version includes Dutch, Spanish and Turkish and fixes for 2.2.0.\n\nYou need Home Assistant 2026.6 or newer. If you have not installed 2.2.0 yet, update to it first and open your plan: it moves the plan to the new format. This beta does not open plans in the format before 1.84.\n\nThis is a pre-release. Back up your plan before upgrading.\n",
+        "technical": {
+          "ru": "## v2.2.1-beta.3 — 2026-12-26\n\n- Открытый план теперь обновляется сам и у пользователей без прав администратора: изменения плана и положений, маршрут пылесоса и виртуальные светильники появляются без перезагрузки страницы, а в журнале Home Assistant больше нет отказов в подписке на события. [#2009](https://github.com/Matysh/houseplan-card/issues/2009)\n- План, видимый в 3D целиком, открывается целиком и в любом редакторе, без сдвига и срезанного края, а после выхода снова виден целиком в 3D. Выбранные масштаб и положение сохраняются. [#2008](https://github.com/Matysh/houseplan-card/issues/2008)",
+          "en": "## v2.2.1-beta.3 — 2026-12-26\n\n- An open plan now updates by itself for users without administrator rights: plan and position changes, the vacuum path and virtual lights appear without reloading the page, and Home Assistant no longer logs refused event subscriptions. [#2009](https://github.com/Matysh/houseplan-card/issues/2009)\n- A plan that is whole in 3D opens whole in every editor instead of being shifted and cropped, and is whole again in 3D afterwards. A scale or position you chose is kept. [#2008](https://github.com/Matysh/houseplan-card/issues/2008)"
+        },
+        "userChangelog": null
       }
     }
   },
@@ -954662,7 +954979,8 @@
     "ship-review:result:3fd71c8e-5089-46db-a266-6dbf14d13cc2": "fc0c26245be9df6efa10822b8e4833f278ef5e5c3000c00b2653779e80e64f49",
     "beta221b3r2:runner-report": "b498748477fecddff0c2d0088dc8e2490938095843fc40251389faf8c74834a2",
     "beta221b3r2:metrics": "fd9c124b5273984ad73f5ed96aec90ed740149285d558a6ab5ecb5a491599a3d",
-    "beta221b3r2:accept-metrics": "15e84122c68ef766fe3ee3f4b4677f0b5a95374570f0b4517f6bb823ca72c767"
+    "beta221b3r2:accept-metrics": "15e84122c68ef766fe3ee3f4b4677f0b5a95374570f0b4517f6bb823ca72c767",
+    "beta221b3r2:publish:prepared:ac649c57-dc77-43db-b5bc-9da2c7e839a9": "6520f10a1ffc609fa24de76650483c18d24c48b81478e18be25b5d35c33af545"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
