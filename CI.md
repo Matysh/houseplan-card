@@ -1,705 +1,709 @@
 # CI: проверенный продукт в main
 
-**Не подтверждено.** Продукт или входы его сборки в main отличаются от подтверждённого выпуска.
+**Passing:** продукт в main соответствует подтверждённому выпуску.
 
 Main: [`cb39c237a036846d9192210667f457b2f1540356`](https://github.com/Matysh/houseplan-card/commit/cb39c237a036846d9192210667f457b2f1540356).
 Статус использует уже завершённые проверки выпуска. Новых тестов, сборок или гейтов этот отчёт не запускает.
 
-Проверенный коммит: [`9359180402c092a1bd005aa4af7475fd33b5b6b0`](https://github.com/Matysh/houseplan-card/commit/9359180402c092a1bd005aa4af7475fd33b5b6b0).
-Выпуск: [v2.2.0](https://github.com/Matysh/houseplan-card/releases/tag/v2.2.0). Профиль: **stable**.
-Завершение исходного результата: 2026-12-24T03:42:16.869Z. Сохранённый результат локального/резервного тест-сета выпуска.
-ID исходного тест-сета: `20261224T025433242-ed08e115`. SHA256 отчёта: `c275768658b5b3e8d989d10dc29ebce61c947314fdd75a39d590378bac800001`.
-Обязательных шагов: 684; зачтено прежних успешных результатов: 678.
+Проверенный коммит: [`cb39c237a036846d9192210667f457b2f1540356`](https://github.com/Matysh/houseplan-card/commit/cb39c237a036846d9192210667f457b2f1540356).
+Выпуск: [v2.2.1](https://github.com/Matysh/houseplan-card/releases/tag/v2.2.1). Профиль: **stable**.
+Завершение исходного результата: 2026-12-26T05:15:22.158Z. Сохранённый результат локального/резервного тест-сета выпуска.
+ID исходного тест-сета: `20261226T040818024-7e43646d`. SHA256 отчёта: `18c61cc879e94238a037c71dabf53d02eda36cfaae1b3f1678f5863cd689b7f2`.
+Обязательных шагов: 688; зачтено прежних успешных результатов: 669.
 
 <details>
 <summary>Состав исходных проверок</summary>
 
-- Сборка и типы продукта: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Подготовка модулей для тестов: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Подготовка карточки для браузера: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Поведение: Устройства и действия: reused; tests: 1100, passed: 1100, failed: 0, skipped: 0, cancelled: 0, todo: 0; исходный набор 20261224T010702344-9cfc37d5.
-- Поведение: Геометрия и стены: reused; tests: 1423, passed: 1422, failed: 0, skipped: 1, cancelled: 0, todo: 0; исходный набор 20261224T010702344-9cfc37d5.
-- Поведение: Отрисовка View: reused; tests: 464, passed: 464, failed: 0, skipped: 0, cancelled: 0, todo: 0; исходный набор 20261224T010702344-9cfc37d5.
-- Поведение: Новые продуктовые проверки: reused; tests: 1243, passed: 1243, failed: 0, skipped: 0, cancelled: 0, todo: 0; исходный набор 20261224T010702344-9cfc37d5.
-- Поведение: Данные и сохранение: reused; tests: 387, passed: 387, failed: 0, skipped: 0, cancelled: 0, todo: 0; исходный набор 20261224T010702344-9cfc37d5.
-- Поведение: Общие функции: reused; tests: 249, passed: 249, failed: 0, skipped: 0, cancelled: 0, todo: 0; исходный набор 20261224T010702344-9cfc37d5.
-- Поведение: Редактор и история: reused; tests: 421, passed: 421, failed: 0, skipped: 0, cancelled: 0, todo: 0; исходный набор 20261224T010702344-9cfc37d5.
-- Поведение: Интерфейс и ввод: reused; tests: 163, passed: 163, failed: 0, skipped: 0, cancelled: 0, todo: 0; исходный набор 20261224T010702344-9cfc37d5.
-- Поведение: Свет и солнце: reused; tests: 219, passed: 219, failed: 0, skipped: 0, cancelled: 0, todo: 0; исходный набор 20261224T010702344-9cfc37d5.
-- Поведение: Текст и локализация: reused; tests: 44, passed: 44, failed: 0, skipped: 0, cancelled: 0, todo: 0; исходный набор 20261224T010702344-9cfc37d5.
-- Поведение: Экспорт и PDF: reused; tests: 75, passed: 75, failed: 0, skipped: 0, cancelled: 0, todo: 0; исходный набор 20261223T165001592-41739319.
-- Backend и сбор покрытия: reused; tests: 4128, passed: 4127, failed: 0, skipped: 1; исходный набор 20261223T165001592-41739319.
-- Подготовка проверяемого ZIP и кандидата: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Проверенный комплект редактора и ядра для сайта: reused; исходный набор 20261224T010702344-9cfc37d5.
+- Сборка и типы продукта: passed.
+- Подготовка модулей для тестов: passed.
+- Подготовка карточки для браузера: passed.
+- Поведение: Устройства и действия: passed; tests: 1100, passed: 1100, failed: 0, skipped: 0, cancelled: 0, todo: 0.
+- Поведение: Геометрия и стены: passed; tests: 1426, passed: 1425, failed: 0, skipped: 1, cancelled: 0, todo: 0.
+- Поведение: Отрисовка View: reused; tests: 464, passed: 464, failed: 0, skipped: 0, cancelled: 0, todo: 0; исходный набор 20261225T230422824-14a43199.
+- Поведение: Новые продуктовые проверки: passed; tests: 1277, passed: 1277, failed: 0, skipped: 0, cancelled: 0, todo: 0.
+- Поведение: Данные и сохранение: reused; tests: 387, passed: 387, failed: 0, skipped: 0, cancelled: 0, todo: 0; исходный набор 20261225T230422824-14a43199.
+- Поведение: Общие функции: passed; tests: 247, passed: 247, failed: 0, skipped: 0, cancelled: 0, todo: 0.
+- Поведение: Редактор и история: reused; tests: 425, passed: 425, failed: 0, skipped: 0, cancelled: 0, todo: 0; исходный набор 20261225T230422824-14a43199.
+- Поведение: Интерфейс и ввод: reused; tests: 163, passed: 163, failed: 0, skipped: 0, cancelled: 0, todo: 0; исходный набор 20261225T230422824-14a43199.
+- Поведение: Свет и солнце: reused; tests: 219, passed: 219, failed: 0, skipped: 0, cancelled: 0, todo: 0; исходный набор 20261225T230422824-14a43199.
+- Поведение: Текст и локализация: reused; tests: 49, passed: 49, failed: 0, skipped: 0, cancelled: 0, todo: 0; исходный набор 20261225T230422824-14a43199.
+- Поведение: Экспорт и PDF: reused; tests: 76, passed: 76, failed: 0, skipped: 0, cancelled: 0, todo: 0; исходный набор 20261225T230422824-14a43199.
+- Настоящие планы прошлых версий: принято 5, отклонено 4, сверка с паспортами: passed; tests: 18, passed: 18, failed: 0, skipped: 0.
+- Backend и сбор покрытия: reused; tests: 4256, passed: 4255, failed: 0, skipped: 1; исходный набор 20261225T230422824-14a43199.
+- Подготовка проверяемого ZIP и кандидата: passed.
+- Проверенный комплект редактора и ядра для сайта: passed.
 - Размеры пакета и парный замер времени относительно последнего stable: passed (диагностика).
-- Браузер: Сохранённый план при первом открытии без прав редактирования: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: Команда устройству сразу после холодного открытия View: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: Поздний ответ и смена прав пользователя: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: Подтверждение команды устройству: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: Жесты редактора без случайного клика или команды: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: Жесты на поверхности плана: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: Выход из редактора и несохранённые изменения: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: Отказ операции и целостность истории геометрии: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: Создание декора и выбор созданного объекта: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: Переключение между этажами: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: Обновление живого текста: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: Живое состояние и касания в изометрии: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: Восстановление View после задержки или сбоя: reused; исходный набор 20261224T010702344-9cfc37d5.
-- 78 визуальных кадров: панель 64, Lovelace 13, Static 1: reused; tests: 78, passed: 78, failed: 0, skipped: 0; исходный набор 20261224T010702344-9cfc37d5.
-- HA E2E beta: journeys: reused; tests: 10, passed: 10, failed: 0, skipped: 0; исходный набор 20261224T010702344-9cfc37d5.
-- HA E2E beta: first-run: reused; tests: 3, passed: 3, failed: 0, skipped: 0; исходный набор 20261224T010702344-9cfc37d5.
-- HA E2E beta: upgrade: reused; tests: 1, passed: 1, failed: 0, skipped: 0; исходный набор 20261224T010702344-9cfc37d5.
-- HA E2E beta: actions (walls, openings, stairs, decor, devices, view-3d, camera-view, camera-editors, camera-3d): passed; tests: 168, passed: 168, failed: 0, skipped: 0.
-- Браузер: about furniture catalog: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: active chain ink: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: activity color settings: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: align guides: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: approved ui: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: approved ui 1207: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: area relocation: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: area relocation safety: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: audit 1490: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: backdrop: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: backdrop distance: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: backdrop guard: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: backup archive: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: backup transfer: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: bg color: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: binding picker: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: binding ui: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: build identity: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: canvas frame: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: canvas zero wall fit 1951: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: capture stability: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: card controls: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: card picker locale: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: card reconnect: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: card tool conflict: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: check label: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: choice row geometry 1447: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: climate once: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: climate temp: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: closed door glow: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: cold floor switch: passed.
-- Браузер: cold view vacuum: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: color picker: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: color picker consumers: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: color picker presentation: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: compact header polish: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: config authority: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: config lifecycle: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: config reload race: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: config writer: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: context menu geometry 1444: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: continuity stage layout: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: controls: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: cover no plate: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: cover not primary: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: cover plate precedence: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: cover tap: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: css minifier semantics: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: danger confirm branches: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: danger confirmation: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: daycycle layer budget: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: daycycle outline removed: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: daycycle raster: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: daycycle zoom layers: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: decor: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: decor default persist: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: decor group style cache: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: decor group text scale: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: decor images: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: decor layer order: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: decor line click: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: decor multiselect: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: decor order: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: decor pan selection: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: decor preview ownership: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: decor rotation shift: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: decor text: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: deeplink: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: detached authority: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device battery: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device battery performance: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device battery tooltip: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device battery zigbee: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device contact badges 1517: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device contact composition: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device contact corners: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device contact designer: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device contact editor frame: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device contact live drag: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device contact mixed radius: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device contact profile 1517: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device contact reflow: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device contact resize 1517: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device contact walls: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device contact work: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device contact zoom: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device contacts: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device copy: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device equal spacing: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device hit capsules: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device icon design: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device icon picker: reused; tests: 9, passed: 9, failed: 0, skipped: 0; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device icon pixel alignment: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device inbox: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device inbox batch: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device inbox delete: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device integration metadata: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device issue reasons: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device more info: passed.
-- Браузер: device offline: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device position history: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device preview parity: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device save placement: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device settings 947: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device settings action: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device settings form: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device settings scroll: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device signal: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device signal settings: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device signal topology: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device structure history: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: device tooltip hover: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: dialog config parity: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: dialog footer width: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: dialog help clipping: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: dialog modal recovery: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: dialog picker 998: reused; tests: 9, passed: 9, failed: 0, skipped: 0; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: dialog polish 603: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: dialog polish 605: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: dialog segments i18n: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: dialog ui kit: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: dialog zombie: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: direct signal lifecycle: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: direct wall geometry: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: direct zigbee lqi: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: disabled device: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: discard copy: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: discard dialog polish: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: discovery filters: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: drag bounds: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: draw wall thickness: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: e2e hooks: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: e2e primitive fields: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: easy converter openings: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: edge cases: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: edit walk: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: editor chrome alignment: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: editor command latency: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: editor context targets 1893: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: editor dimensions: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: editor drawing pan: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: editor guides lifecycle: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: editor nudge: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: editor preload: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: editor return focus 1248: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: editor snap step: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: editor styles lazy: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: editor tabs: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: empty backup import: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: entity parent dedup: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: entry stale: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: esc dialogs: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: external screens: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: feedback v2: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: first space converter: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: first space floor import: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: first space large plan: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: fixed floor: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: fixture contract: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: floor cache day cycle: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: floor cache reuse: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: floor cache storage: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: floor geometry cache: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: floor light refresh: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: floor persistent cache: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: floor persistent cache isometric: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: floor preparation deadline: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: floor snapshot reuse: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: font scales: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: form button focus 1428: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: free walls: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: french locale: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: furniture: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: furniture catalog: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: furniture lazy art: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: furniture pan: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: furniture polish: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: furniture select: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: furniture showrooms: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: gear tabs: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: general settings: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: general settings form: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: geometry cleanup 842: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: geometry corpus: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: german locale: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: glass door sun: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: glow: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: glow blending: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: glow fail dark: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: glow geometry resilience: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: golden harness input: reused; tests: 9, passed: 9, failed: 0, skipped: 0; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: grid fade: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: grid scale invariance: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: grid snap: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: gs always: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: ha controls: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: ha external alerts: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: ha form shell parity: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: header actions menu: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: header compact spaces: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: header mode position regression: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: header observer retirement: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: help affordance: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: hidden device toggle: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: hidden flag: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: hide layers: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: hide room names: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: household journeys: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: houseplan panel: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: icon center: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: icon placeholder: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: icon scale: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: inert openings: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: infinite canvas: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: info card confirm: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: info card context: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: interior window light: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: island rooms: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: iso device contours: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: iso device presentation: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: iso device signal: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: iso direct input: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: iso first frame: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: iso flat parity: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: iso floor switch: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: iso inner corners: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: iso label bounds: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: iso light fade: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: iso raster parity: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: iso room hover: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: iso room label metrics: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: iso sun: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: iso theme walls: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: iso tiles: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: iso wall transparency: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: iso warm wall base: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: isometric contract: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: junction holes: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: junction limits: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: junction patch resilience: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: kiosk: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: kiosk cycle context: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: kiosk pan lock: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: kiosk scale no editor: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: kiosk space navigation: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: kiosk viewport recovery: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: lattice write barrier: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: layout fixture barrier: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: layout sync: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: lazy admin locale: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: lazy editor chunk: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: led strip 3d: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: led strip bind: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: led strip draw: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: led strip field: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: led strip glow: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: led strip tube: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: led strip unbound: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: led zoom quality: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: legacy coordinates readonly: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: legacy geometry: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: light badges: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: light default tap: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: linked virtual light: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: live pan coverage: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: live pan viewbox: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: lock action: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: lock invariant: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: long press gesture: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: lovelace editor locale 1070: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: marker alert view: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: marker alerts: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: marker shadow transitions: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: marker state source: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: marker stay: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: marker write rollback: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: merge highlight: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: merge split: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: mobile view header: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: modal toast 956: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: mode endpoints: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: mode marker camera: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: mode style ownership: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: mode transition: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: model asset editor: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: model asset failures: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: model floor contact: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: model floor paint depth: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: model preview reuse: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: modes: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: moon: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: moon phase direction: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: moon static: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: moon status: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: motion sense: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: mounted authority: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: multiwall junction: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: multiwall strip containment: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: native card presentation: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: native grid draw: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: nav persist: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: near axis optimize: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: near orthogonal junction: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: new device: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: new space name: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: node dependency carrier: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: node history context: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: open passage: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: opening binding: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: opening drag: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: opening drag graph: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: opening entity search: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: opening escape wide: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: opening features: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: opening inner distances: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: opening light transparent: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: opening lock 3d: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: opening measure: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: opening mode fill: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: opening preview: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: opening sections 1669: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: opening tunnel fill: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: optimize cleanup: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: optimize coincident partition: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: optimize context: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: optimize coordinate canonicalization: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: optimize geometry preflight: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: optimize micro interval: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: optimize outcomes: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: optimize unverified: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: optional space model: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: orphan space references: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: pageshow layout ack: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: pan any zoom: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: panel header overflow: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: panel header touch: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: panel route kiosk: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: partition openings: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: partition openings preview: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: pdf export: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: physical body characterization: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: picker motion: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: placement context message: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan 3d addressed updates: reused; tests: 5, passed: 5, failed: 0, skipped: 0; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan 3d card: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan 3d catalog texture batches: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan 3d decor detail: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan 3d emission: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan 3d free camera: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan 3d furniture batches: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan 3d furniture ink: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan 3d gpu: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan 3d live camera: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan 3d low wall light: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan 3d lower walls: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan 3d marker batches: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan 3d marker height: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan 3d model resume: reused; tests: 5, passed: 5, failed: 0, skipped: 0; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan 3d panel remount: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan 3d resume: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan 3d shadow shader: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan 3d shared low wall light: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan 3d startup failures: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan 3d wall contact height: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan device landmarks: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan drawing repairs: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan entry tool: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan graph cold: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan graph editor: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan host: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan picker: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan rotation: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan rotation editors: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan rotation mobile: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan rotation touch: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan signed: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan snap overlay: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan upload limit: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan upload race: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: plan upload reject: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: point only frame: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: portable recovery: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: post write adoption: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: preflight diagnostics: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: preloader: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: preloader lifecycle: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: projection cold view camera: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: projection fit: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: properties draft pan: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: properties panel: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: radar legacy removal 947: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: radar live: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: radar setup: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: range line draft: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: real plan masonry: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: registryless opening: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: render invalidation: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: render parity: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: render perf: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: resize audit 1550: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: resize inner dimensions: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: resize junctions: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: resize labels: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: resize outer reconciliation: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: resize pointer real plan: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: resize through junction: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: resize wall thickness: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: rgb alarm: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: roof windows: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room appearance: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room area touch: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room autoclose: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room cards: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room climate placement: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room co2: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room contact grid: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room contact storage: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room context menu: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room device discovery: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room dimming removed: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room face select: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room fill transitions: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room fit: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room gear drag: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room link: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room metrics alignment: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room opening host: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room resize: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room save retry 946: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room settings: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room settings 946: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room settings form: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room temperature thresholds: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: room tooltip toggle: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: save race: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: saved plans: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: scene heights: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: screen camera 1165: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: sections resize: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: selection geometry 1207: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: selective invalidation: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: selective invalidation authority: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: selective invalidation history0: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: selective invalidation history320: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: selective invalidation inactive: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: selective invalidation visible: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: sensor tick freshness: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: settings button alignment 955: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: settings dialog cards: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: settings mock match 948: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: settings native select 947: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: settings navigation: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: settings polish 955: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: settings polish led climate 955: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: settings polish radar vacuum 955: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: settings polish room sensor 955: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: settings scroll: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: settings select: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: sign cap: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: signal low only: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: signal visibility: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: signal visibility device policy: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: signal visibility lifecycle: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: signal visibility ui: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: signal visibility work: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: size angle parity: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: smooth zoom: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: solar door edge 1672: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: space background images: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: space battery policy: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: space card: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: space card bg: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: space card decor capability: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: space card identity: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: space copy: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: space copy categories: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: space create display defaults: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: space delete with devices: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: space scale defaults: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: space settings: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: space settings form: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: space tab reorder: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: split corner wall: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: split nonsnap: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: split polyline: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: stair arrival: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: stair well seams: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: stair wells: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: stairs: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: standalone entry: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: standalone presentation: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: standalone room label layout: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: startup floor: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: state value: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: static config events: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: static icon: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: static wall openings: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: static zoom sharpness: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: stock physical shadows: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: styling hooks: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: subarea: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: summary camera: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: summary camera cold: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: summary camera motion: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: summary camera restore: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: summary dialog scroll: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: summary first paint: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: summary panel: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: summary panel polish: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: summary warm attach: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: summary weather: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: sun: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: sun live bg: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: sun rim: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: sun soft: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: sun transparent: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: support diagnostics: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: support feedback: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: svg export: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: svg sandbox: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: swing door placement: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: tap ctx: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: tap run: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: temp fill: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: test facade: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: toast ownership 1246: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: toggle entity: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: toolbar stable width: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: touch tips: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: tv mount: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: ui 1051: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: ui 1051 native: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: ui button geometry 1431: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: ui kit motion: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: ui lab 1081: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: ui lab grid: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: ui polish 1132: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: ui polish 1145: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: ui polish 963: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: ui polish 963 reference: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: ui polish 963 touch: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: ui polish 976: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: unified wall tool: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: ux fixes: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: v8 draft write: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: vacuum: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: vacuum 3d floor: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: vacuum camera: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: vacuum dock restart: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: vacuum ecovacs: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: vacuum firstuse: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: vacuum history: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: vacuum history context: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: vacuum history geometry: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: vacuum history touch: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: vacuum live tail: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: vacuum multifloor: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: vacuum native lifecycle: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: vacuum path fidelity: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: vacuum route draft: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: vacuum route recovery: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: vacuum style 1002: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: vacuum tail continuity: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: value face source: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: value format: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: version recovery: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: view device menu: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: view device menu lifecycle: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: view empty space boundary: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: view entry recovery: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: view floor fit 1949: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: view hold lifecycle: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: view runtime dirty reload: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: view runtime kiosk recovery: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: view runtime recovery: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: virtual light toggle: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: visual continuity: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: volumetric setting: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall adoption alias: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall chain history: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall chain merge: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall chain thickness: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall corner join: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall dimension hud: reused; tests: 9, passed: 9, failed: 0, skipped: 0; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall draw click: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall end align: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall face lineage: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall face overlap: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall face room split: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall guide ownership: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall hatch density: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall junctions: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall key roundtrip: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall node attach: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall node connected: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall node delete: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall node hit: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall node merge: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall node move: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall node python roundtrip: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall node reliability: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall node topology: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall occluded bodies: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall paper corners: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall preview handoff 1247: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall side dimensions: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall side dimensions dense: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall side dimensions thin: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall smooth joint: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall thickness: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall thickness transition: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wall union isolation: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wallthick hover width: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wallthick standalone: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: warm dialogs: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: warm geometry camera: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: warm mode adoption: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: warm owners: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: warm remount: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: warm view marker: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: webgl door lintel: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: webgl floor shadows: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: wireless controller parity: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: write authority: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: writer fixed point: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: ws resilience: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: yellow principle: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: zero divider taper: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: zero wall migration unblocked: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: zero walls: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: zigbee 3d rotation: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: zigbee enable refresh: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: zigbee hidden placement: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: zigbee incomplete reasons: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: zigbee led topology: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: zigbee map explanation: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: zigbee tooltip layout: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: zigbee topology hover: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: zigbee topology job: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: zoom badge visibility: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: zoom flash: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: zoom out: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Браузер: view edit permissions: reused; исходный набор 20261224T010702344-9cfc37d5.
-- Остальные визуальные эталоны: reused; tests: 299, passed: 299, failed: 0, skipped: 0; исходный набор 20261224T010702344-9cfc37d5.
-- Порог backend coverage перед stable: reused; исходный набор 20261223T165001592-41739319.
-- HA E2E remainder: journeys: reused; tests: 112, passed: 112, failed: 0, skipped: 0; исходный набор 20261224T010702344-9cfc37d5.
+- Браузер: Сохранённый план при первом открытии без прав редактирования: reused; исходный набор 20261225T230422824-14a43199.
+- Браузер: Команда устройству сразу после холодного открытия View: reused; исходный набор 20261225T230422824-14a43199.
+- Браузер: Поздний ответ и смена прав пользователя: reused; исходный набор 20261225T230422824-14a43199.
+- Браузер: Подтверждение команды устройству: reused; исходный набор 20261225T230422824-14a43199.
+- Браузер: Жесты редактора без случайного клика или команды: reused; исходный набор 20261225T230422824-14a43199.
+- Браузер: Жесты на поверхности плана: reused; исходный набор 20261225T230422824-14a43199.
+- Браузер: Выход из редактора и несохранённые изменения: reused; исходный набор 20261225T230422824-14a43199.
+- Браузер: Отказ операции и целостность истории геометрии: reused; исходный набор 20261225T230422824-14a43199.
+- Браузер: Создание декора и выбор созданного объекта: reused; исходный набор 20261225T230422824-14a43199.
+- Браузер: Переключение между этажами: reused; исходный набор 20261225T230422824-14a43199.
+- Браузер: Обновление живого текста: reused; исходный набор 20261225T230422824-14a43199.
+- Браузер: Живое состояние и касания в изометрии: reused; исходный набор 20261225T230422824-14a43199.
+- Браузер: Восстановление View после задержки или сбоя: reused; исходный набор 20261225T230422824-14a43199.
+- 78 визуальных кадров: панель 64, Lovelace 13, Static 1: reused; tests: 78, passed: 78, failed: 0, skipped: 0; исходный набор 20261225T230422824-14a43199.
+- HA E2E beta: journeys: reused; tests: 10, passed: 10, failed: 0, skipped: 0; исходный набор 20261225T230422824-14a43199.
+- HA E2E beta: first-run: reused; tests: 3, passed: 3, failed: 0, skipped: 0; исходный набор 20261225T230422824-14a43199.
+- HA E2E beta: upgrade: passed; tests: 1, passed: 1, failed: 0, skipped: 0.
+- Браузер: about furniture catalog: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: active chain ink: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: activity color settings: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: align guides: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: approved ui: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: approved ui 1207: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: area relocation: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: area relocation safety: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: audit 1490: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: backdrop: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: backdrop distance: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: backdrop guard: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: backup archive: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: backup transfer: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: bg color: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: binding picker: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: binding ui: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: build identity: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: canvas frame: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: canvas zero wall fit 1951: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: capture stability: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: card controls: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: card picker locale: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: card reconnect: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: card tool conflict: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: check label: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: choice row geometry 1447: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: climate once: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: climate temp: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: closed door glow: passed.
+- Браузер: cold floor switch: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: cold view vacuum: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: color picker: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: color picker consumers: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: color picker presentation: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: compact header polish: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: config authority: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: config lifecycle: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: config reload race: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: config writer: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: context menu geometry 1444: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: continuity stage layout: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: controls: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: cover no plate: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: cover not primary: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: cover plate precedence: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: cover tap: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: css minifier semantics: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: danger confirm branches: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: danger confirmation: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: daycycle layer budget: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: daycycle outline removed: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: daycycle raster: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: daycycle zoom layers: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: decor: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: decor default persist: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: decor group style cache: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: decor group text scale: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: decor images: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: decor layer order: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: decor line click: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: decor multiselect: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: decor order: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: decor pan selection: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: decor preview ownership: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: decor rotation shift: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: decor text: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: deeplink: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: detached authority: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device battery: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device battery performance: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device battery tooltip: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device battery zigbee: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device contact badges 1517: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device contact composition: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device contact corners: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device contact designer: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device contact editor frame: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device contact live drag: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device contact mixed radius: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device contact profile 1517: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device contact reflow: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device contact resize 1517: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device contact walls: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device contact work: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device contact zoom: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device contacts: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device copy: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device equal spacing: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device hit capsules: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device icon design: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device icon picker: reused; tests: 9, passed: 9, failed: 0, skipped: 0; исходный набор 20261225T230444459-634c959b.
+- Браузер: device icon pixel alignment: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device inbox: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device inbox batch: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device inbox delete: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device integration metadata: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device issue reasons: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device more info: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device offline: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device position history: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device preview parity: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device save placement: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device settings 947: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device settings action: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device settings form: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device settings scroll: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device signal: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device signal settings: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device signal topology: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device structure history: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: device tooltip hover: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: dialog config parity: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: dialog footer width: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: dialog help clipping: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: dialog modal recovery: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: dialog picker 998: reused; tests: 9, passed: 9, failed: 0, skipped: 0; исходный набор 20261225T230444459-634c959b.
+- Браузер: dialog polish 603: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: dialog polish 605: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: dialog segments i18n: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: dialog ui kit: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: dialog zombie: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: direct signal lifecycle: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: direct wall geometry: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: direct zigbee lqi: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: disabled device: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: discard copy: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: discard dialog polish: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: discovery filters: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: drag bounds: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: draw wall thickness: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: e2e hooks: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: e2e primitive fields: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: easy converter openings: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: edge cases: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: edit walk: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: editor chrome alignment: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: editor command latency: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: editor context targets 1893: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: editor dimensions: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: editor drawing pan: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: editor guides lifecycle: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: editor nudge: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: editor preload: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: editor projection fit: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: editor return focus 1248: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: editor snap step: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: editor styles lazy: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: editor tabs: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: empty backup import: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: entity parent dedup: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: entry stale: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: esc dialogs: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: external screens: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: feedback v2: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: first space converter: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: first space floor import: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: first space large plan: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: fixed floor: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: fixture contract: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: floor cache day cycle: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: floor cache reuse: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: floor cache storage: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: floor geometry cache: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: floor light refresh: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: floor persistent cache: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: floor persistent cache isometric: passed.
+- Браузер: floor preparation deadline: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: floor snapshot reuse: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: font scales: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: form button focus 1428: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: free walls: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: french locale: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: furniture: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: furniture catalog: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: furniture lazy art: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: furniture pan: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: furniture polish: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: furniture select: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: furniture showrooms: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: gear tabs: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: general settings: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: general settings form: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: geometry cleanup 842: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: geometry corpus: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: german locale: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: glass door sun: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: glow: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: glow blending: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: glow fail dark: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: glow geometry resilience: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: golden harness input: reused; tests: 9, passed: 9, failed: 0, skipped: 0; исходный набор 20261225T230444459-634c959b.
+- Браузер: grid fade: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: grid scale invariance: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: grid snap: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: gs always: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: ha controls: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: ha external alerts: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: ha form shell parity: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: header actions menu: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: header compact spaces: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: header mode position regression: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: header observer retirement: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: help affordance: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: hidden device toggle: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: hidden flag: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: hide layers: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: hide room names: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: household journeys: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: houseplan panel: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: icon center: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: icon placeholder: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: icon scale: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: inert openings: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: infinite canvas: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: info card confirm: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: info card context: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: interior window light: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: island rooms: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: iso device contours: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: iso device presentation: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: iso device signal: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: iso direct input: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: iso first frame: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: iso flat parity: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: iso floor switch: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: iso inner corners: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: iso label bounds: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: iso light fade: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: iso raster parity: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: iso room hover: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: iso room label metrics: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: iso sun: passed.
+- Браузер: iso theme walls: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: iso tiles: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: iso wall transparency: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: iso warm wall base: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: isometric contract: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: junction holes: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: junction limits: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: junction patch resilience: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: kiosk: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: kiosk cycle context: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: kiosk pan lock: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: kiosk scale no editor: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: kiosk space navigation: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: kiosk viewport recovery: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: lattice write barrier: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: layout fixture barrier: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: layout sync: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: lazy admin locale: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: lazy editor chunk: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: led strip 3d: passed.
+- Браузер: led strip bind: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: led strip draw: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: led strip field: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: led strip glow: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: led strip tube: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: led strip unbound: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: led zoom quality: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: legacy coordinates readonly: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: legacy geometry: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: light badges: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: light default tap: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: linked virtual light: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: live pan coverage: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: live pan viewbox: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: lock action: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: lock invariant: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: long press gesture: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: lovelace editor locale 1070: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: marker alert view: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: marker alerts: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: marker shadow transitions: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: marker state source: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: marker stay: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: marker write rollback: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: merge highlight: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: merge split: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: mobile view header: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: modal toast 956: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: mode endpoints: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: mode marker camera: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: mode style ownership: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: mode transition: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: model asset editor: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: model asset failures: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: model floor contact: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: model floor paint depth: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: model preview reuse: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: modes: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: moon: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: moon phase direction: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: moon static: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: moon status: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: motion sense: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: mounted authority: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: multiwall junction: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: multiwall strip containment: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: native card presentation: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: native grid draw: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: nav persist: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: near axis optimize: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: near orthogonal junction: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: new device: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: new space name: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: new space view: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: node dependency carrier: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: node history context: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: open passage: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: opening binding: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: opening drag: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: opening drag graph: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: opening entity search: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: opening escape wide: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: opening features: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: opening inner distances: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: opening light transparent: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: opening lock 3d: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: opening measure: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: opening mode fill: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: opening preview: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: opening sections 1669: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: opening tunnel fill: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: optimize cleanup: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: optimize coincident partition: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: optimize context: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: optimize coordinate canonicalization: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: optimize geometry preflight: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: optimize micro interval: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: optimize outcomes: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: optimize unverified: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: optional space model: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: orphan space references: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: pageshow layout ack: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: pan any zoom: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: panel header overflow: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: panel header touch: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: panel route kiosk: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: partition openings: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: partition openings preview: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: pdf export: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: physical body characterization: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: picker motion: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: placement context message: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan 3d addressed updates: reused; tests: 5, passed: 5, failed: 0, skipped: 0; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan 3d card: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan 3d catalog texture batches: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan 3d decor detail: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan 3d emission: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan 3d free camera: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan 3d furniture batches: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan 3d furniture ink: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan 3d gpu: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan 3d live camera: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan 3d low wall light: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan 3d lower walls: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan 3d marker batches: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan 3d marker height: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan 3d model resume: reused; tests: 5, passed: 5, failed: 0, skipped: 0; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan 3d panel remount: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan 3d resume: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan 3d shadow shader: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan 3d shared low wall light: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan 3d startup failures: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan 3d wall contact height: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan device landmarks: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan drawing repairs: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan entry tool: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan graph cold: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan graph editor: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan host: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan picker: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan rotation: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan rotation editors: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan rotation mobile: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan rotation touch: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan signed: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan snap overlay: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan upload limit: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan upload race: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: plan upload reject: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: point only frame: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: portable recovery: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: post write adoption: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: preflight diagnostics: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: preloader: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: preloader lifecycle: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: projection cold view camera: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: projection fit: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: projection interrupted: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: properties draft pan: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: properties panel: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: radar legacy removal 947: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: radar live: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: radar setup: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: range line draft: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: real plan masonry: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: registryless opening: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: render invalidation: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: render parity: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: render perf: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: resize audit 1550: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: resize inner dimensions: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: resize junctions: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: resize labels: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: resize outer reconciliation: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: resize pointer real plan: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: resize through junction: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: resize wall thickness: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: rgb alarm: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: roof windows: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room appearance: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room area touch: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room autoclose: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room cards: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room climate placement: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room co2: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room contact grid: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room contact storage: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room context menu: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room device discovery: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room dimming removed: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room face select: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room fill transitions: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room fit: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room gear drag: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room link: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room metrics alignment: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room opening host: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room resize: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room save retry 946: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room settings: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room settings 946: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room settings form: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room temperature thresholds: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: room tooltip toggle: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: save race: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: saved plans: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: scene heights: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: screen camera 1165: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: sections resize: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: selection geometry 1207: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: selective invalidation: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: selective invalidation authority: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: selective invalidation history0: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: selective invalidation history320: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: selective invalidation inactive: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: selective invalidation visible: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: sensor tick freshness: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: settings button alignment 955: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: settings dialog cards: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: settings mock match 948: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: settings native select 947: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: settings navigation: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: settings polish 955: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: settings polish led climate 955: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: settings polish radar vacuum 955: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: settings polish room sensor 955: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: settings scroll: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: settings select: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: sign cap: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: signal low only: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: signal visibility: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: signal visibility device policy: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: signal visibility lifecycle: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: signal visibility ui: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: signal visibility work: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: size angle parity: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: smooth zoom: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: solar door edge 1672: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: space background images: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: space battery policy: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: space card: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: space card bg: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: space card decor capability: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: space card identity: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: space copy: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: space copy categories: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: space create display defaults: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: space delete with devices: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: space scale defaults: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: space settings: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: space settings form: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: space tab reorder: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: split corner wall: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: split nonsnap: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: split polyline: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: stair arrival: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: stair well seams: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: stair wells: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: stairs: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: standalone entry: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: standalone presentation: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: standalone room label layout: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: startup floor: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: state value: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: static config events: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: static icon: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: static wall openings: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: static zoom sharpness: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: stock physical shadows: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: styling hooks: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: subarea: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: summary camera: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: summary camera cold: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: summary camera motion: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: summary camera restore: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: summary dialog scroll: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: summary first paint: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: summary panel: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: summary panel polish: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: summary warm attach: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: summary weather: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: sun: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: sun live bg: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: sun rim: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: sun soft: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: sun transparent: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: support diagnostics: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: support feedback: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: svg export: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: svg sandbox: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: swing door placement: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: tap ctx: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: tap run: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: temp fill: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: test facade: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: toast ownership 1246: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: toggle entity: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: toolbar stable width: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: touch tips: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: tray tap through: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: tv mount: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: ui 1051: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: ui 1051 native: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: ui button geometry 1431: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: ui kit motion: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: ui lab 1081: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: ui lab grid: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: ui polish 1132: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: ui polish 1145: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: ui polish 963: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: ui polish 963 reference: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: ui polish 963 touch: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: ui polish 976: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: unified wall tool: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: ux fixes: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: v8 draft write: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: vacuum: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: vacuum 3d floor: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: vacuum camera: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: vacuum dock restart: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: vacuum ecovacs: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: vacuum firstuse: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: vacuum history: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: vacuum history context: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: vacuum history geometry: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: vacuum history touch: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: vacuum live tail: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: vacuum multifloor: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: vacuum native lifecycle: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: vacuum path fidelity: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: vacuum route draft: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: vacuum route recovery: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: vacuum style 1002: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: vacuum tail continuity: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: value face source: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: value format: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: version recovery: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: view device menu: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: view device menu lifecycle: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: view empty space boundary: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: view entry recovery: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: view floor fit 1949: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: view hold lifecycle: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: view runtime dirty reload: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: view runtime kiosk recovery: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: view runtime recovery: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: virtual light toggle: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: visual continuity: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: volumetric setting: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall adoption alias: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall chain history: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall chain merge: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall chain thickness: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall corner join: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall dimension hud: reused; tests: 9, passed: 9, failed: 0, skipped: 0; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall draw click: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall end align: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall face lineage: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall face overlap: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall face room split: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall guide ownership: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall hatch density: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall junctions: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall key roundtrip: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall node attach: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall node connected: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall node delete: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall node hit: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall node merge: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall node move: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall node python roundtrip: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall node reliability: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall node topology: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall occluded bodies: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall paper corners: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall preview handoff 1247: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall side dimensions: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall side dimensions dense: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall side dimensions thin: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall smooth joint: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall thickness: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall thickness transition: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wall union isolation: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wallthick hover width: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wallthick standalone: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: warm dialogs: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: warm geometry camera: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: warm mode adoption: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: warm owners: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: warm remount: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: warm view marker: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: webgl door lintel: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: webgl floor shadows: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: wireless controller parity: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: write authority: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: writer fixed point: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: ws resilience: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: yellow principle: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: zero divider taper: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: zero wall migration unblocked: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: zero walls: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: zigbee 3d rotation: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: zigbee enable refresh: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: zigbee hidden placement: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: zigbee incomplete reasons: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: zigbee led topology: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: zigbee map explanation: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: zigbee tooltip layout: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: zigbee topology hover: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: zigbee topology job: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: zoom badge visibility: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: zoom flash: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: zoom out: reused; исходный набор 20261225T230444459-634c959b.
+- Браузер: view edit permissions: reused; исходный набор 20261225T230444459-634c959b.
+- Остальные визуальные эталоны: reused; tests: 299, passed: 299, failed: 0, skipped: 0; исходный набор 20261225T230444459-634c959b.
+- Порог backend coverage перед stable: passed.
+- HA E2E remainder: journeys: reused; tests: 114, passed: 114, failed: 0, skipped: 0; исходный набор 20261225T230444459-634c959b.
 - HA E2E remainder: first-run: not-required; tests: 0, passed: 0, failed: 0, skipped: 0.
-- HA E2E remainder: upgrade: not-required; tests: 0, passed: 0, failed: 0, skipped: 0.
-- HA E2E remainder: actions (остальное): not-required; tests: 0, passed: 0, failed: 0, skipped: 0.
-- Конвертеры перед stable: 4 формата → импорт в HA: reused (диагностика); tests: 4, passed: 4, failed: 0, skipped: 0; исходный набор 20261224T010702344-9cfc37d5.
+- HA E2E remainder: upgrade: passed; tests: 1, passed: 1, failed: 0, skipped: 0.
+- HA E2E remainder: actions (остальное): passed; tests: 218, passed: 218, failed: 0, skipped: 0.
+- Конвертеры перед stable: 4 формата → импорт в HA: passed (диагностика); tests: 4, passed: 4, failed: 0, skipped: 0.
 
 </details>
 
