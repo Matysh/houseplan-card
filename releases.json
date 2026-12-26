@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 3065,
+  "revision": 3066,
   "active": "beta221b3-20261226-2",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -933043,14 +933043,14 @@
       "kind": "beta",
       "branch": "release/2.2.1-beta.3",
       "sourceSha": "2791e56b5ac8e2f65f4c40cad81e44346b01054f",
-      "sha": "2791e56b5ac8e2f65f4c40cad81e44346b01054f",
+      "sha": "08fe3c972055e4209090ea0d293418aafd3a3f5b",
       "runner": null,
       "running": null,
       "status": "prepared",
       "membership": {
         "schema": 1,
-        "tag": "v2.2.1-beta.3",
-        "candidate": "2791e56b5ac8e2f65f4c40cad81e44346b01054f",
+        "tag": null,
+        "candidate": "08fe3c972055e4209090ea0d293418aafd3a3f5b",
         "base": "9359180402c092a1bd005aa4af7475fd33b5b6b0",
         "issues": [
           {
@@ -933359,7 +933359,14 @@
       "review": null,
       "metrics": null,
       "metricsAcceptedSha": null,
-      "portToDev": [],
+      "portToDev": [
+        {
+          "from": "2791e56b5ac8e2f65f4c40cad81e44346b01054f",
+          "to": "08fe3c972055e4209090ea0d293418aafd3a3f5b",
+          "syncMode": "merge",
+          "status": "pending"
+        }
+      ],
       "diagnostics": []
     }
   },
@@ -941826,7 +941833,8 @@
     "beta221b3:metrics": "a5b2d182f870868f950faefdbf556fb1281b895833f5784a7f4c0b2e683be7fe",
     "beta221b3:accept-metrics": "99439b56e2ab88a4cdab61e1cd8e585ce1912ba4ce3421a0a8e396f336aa44c3",
     "beta221b3:abandon": "5588765f74b4959cc47dce4e32a98729e3a977d8629c83efd62883d671fa554f",
-    "beta221b3r2:create": "129f3aa0fef6b1ffcfc35c94495d3bc0f59f113b281f54fe5abab9666d6bddc7"
+    "beta221b3r2:create": "129f3aa0fef6b1ffcfc35c94495d3bc0f59f113b281f54fe5abab9666d6bddc7",
+    "beta221b3r2:fix1": "6f4782f7f6ccb0ec540019d7edbf5c7846d4cd485d3aac381a55d5590e088e3f"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
