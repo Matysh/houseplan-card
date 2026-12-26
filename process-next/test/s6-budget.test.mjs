@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { S6_LIMITS, budgetForS6, estimateS6, optionalFitsS6, s6PlanIdentity } from '../lib/s6-budget.mjs';
 import { planProfile } from '../lib/catalog.mjs';
 import { reusableS6Steps, runPlan } from '../lib/runner.mjs';
+import { releaseVersionFiles } from '../lib/release-preparation.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const plan = (track, steps) => ({ event:'task', layer:'product', scope:{track}, steps });
@@ -188,5 +189,40 @@ test('recorded #1594 and #1595 diffs keep real targeted witnesses within their s
     assert.ok(p.steps.length<=S6_LIMITS[input.track].steps,'#'+input.issue+': '+p.steps.length);
     for(const test of retained) assert.ok(p.selection.reasons[test],'#'+input.issue+' needs '+test);
     assert.ok(p.steps.filter(s=>s.id.startsWith('smoke:')).length<20);
+  }
+});
+
+test('#2016 a plan made before npm ci has the identity of the hosted plan made after it',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'hp-s6-uninstalled-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  mkdirSync(join(dir,'src'));
+  mkdirSync(join(dir,'test'));
+  writeFileSync(join(dir,'src/wall-a.ts'),'export{};');
+  const proof=join(dir,'test/wall-a.test.mjs');
+  const reads=name=>writeFileSync(proof,`import "../src/wall-a.ts"; new URL('../node_modules/icons/meta.json', import.meta.url); new URL('./${name}', import.meta.url);`);
+  reads('one.json');
+  for(const name of ['one.json','two.json'])writeFileSync(join(dir,'test',name),'{}');
+  const options={root:dir,track:'show',changedFiles:['src/wall-a.ts'],s6Mode:'expanded',s6Host:'github'};
+  const before=await planProfile(options);
+  mkdirSync(join(dir,'node_modules/icons'),{recursive:true});
+  writeFileSync(join(dir,'node_modules/icons/meta.json'),'{}');
+  const after=await planProfile(options);
+  const inputs=p=>p.steps.flatMap(s=>s.inputs);
+  assert.ok(!inputs(before).includes('node_modules/icons/meta.json'));
+  assert.ok(inputs(after).includes('node_modules/icons/meta.json'),'result fingerprints still follow the installed file');
+  assert.equal(s6PlanIdentity(before),s6PlanIdentity(after));
+  reads('two.json');
+  assert.notEqual(s6PlanIdentity(await planProfile(options)),s6PlanIdentity(after),'repository inputs still identify the plan');
+});
+
+test('#2016 the return of a published version needs no hand-named check and keeps its full fallback',async()=>{
+  const changedFiles=[...releaseVersionFiles,'docs/CHANGELOG.md','docs/CHANGELOG.ru.md','docs/RELEASE-NOTES.md','docs/release-ledger/cycle.json'];
+  assert.ok(changedFiles.includes('custom_components/houseplan/manifest.json'));
+  for(const track of ['ship','show','ask']){
+    const p=await planProfile({root,track,changedFiles,s6Mode:'expanded',s6Host:'github'});
+    assert.deepEqual(p.selection.uncovered,[]);
+    const fallback=Object.entries(p.selection.reasons).filter(([,reasons])=>reasons.some(reason=>reason.startsWith('Безопасный fallback')));
+    assert.ok(fallback.some(([file])=>file.startsWith('test/')) && fallback.some(([file])=>file.startsWith('tests_backend/')));
+    assert.ok(p.steps.some(s=>s.command?.includes('test/repo-hygiene.test.mjs')));
   }
 });

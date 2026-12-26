@@ -30,10 +30,15 @@ const CALIBRATED = new Map([
 ]);
 export const s6StepIdentity = steps => digest(JSON.stringify(steps.map(step => step.id).sort()));
 
+// Installed packages are pinned by package-lock.json. A reader of one of their
+// files sees it only after `npm ci`, so the same plan must not change identity
+// between a checkout before installation and the prepared hosted one (#2016).
+const planInputs = inputs => inputs?.filter(path => !path.startsWith('node_modules/'));
+
 export function s6PlanIdentity(plan) {
   return digest(JSON.stringify(plan.steps.map(step => ({
     id: step.id, command: step.command, requires: step.requires, after: step.after,
-    inputs: step.inputs, env: step.env, exclusive: step.exclusive, diagnostic: step.diagnostic,
+    inputs: planInputs(step.inputs), env: step.env, exclusive: step.exclusive, diagnostic: step.diagnostic,
   }))));
 }
 

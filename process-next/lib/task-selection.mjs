@@ -83,6 +83,8 @@ const ADDRESS = [
     [/^custom_components\/houseplan\/core\/plan_commands\.py$/, ['tests_backend/test_agent_floor_edit.py']],
     [/^src\/agent-floor-(?:controller|dialog|preview)\.ts$/, ['demo/smoke_empty_backup_import.mjs']],
     [/^src\/agent-floor-(?:dialog|preview)\.ts$/, ['test/data-hp-contract.test.mjs']],
+    // #2016: every release rewrites the manifest version; its return to dev names no test by hand.
+    [/^custom_components\/houseplan\/manifest\.json$/, ['test/repo-hygiene.test.mjs']],
     [/^custom_components\/houseplan\/(?:services\.yaml|strings\.json|translations\/[^/]+\.json)$/,
         ['tests_backend/test_agent_floor.py'], ['tests_backend/test_ha_config_flow.py']],
     [/^custom_components\/houseplan\/websocket_api\.py$/, ['tests_backend/test_ha_websocket.py']],

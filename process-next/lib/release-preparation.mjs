@@ -48,6 +48,8 @@ const sourceFiles = [
   ['src/houseplan-card.ts', /(\bCARD_VERSION\s*=\s*)["'][^"']+["']/],
   ['src/houseplan-editor-runtime.ts', /(\bCARD_VERSION\s*=\s*)["'][^"']+["']/],
 ];
+/** Files whose version every release rewrites, and its return brings to dev. */
+export const releaseVersionFiles = [...jsonFiles, ...sourceFiles.map(([file]) => file)];
 
 /** Is the version number all that differs between two texts of a file? Only
  * files whose version a release rewrites can answer yes. */
