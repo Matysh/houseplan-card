@@ -175,7 +175,7 @@ export const devicesStyles = css`
       --device-core-bg: var(--card-background-color, #fff);
       --device-core-fg: var(--primary-text-color, #252525);
       --device-core-bg: light-dark(#fff, #252525);
-      --device-core-fg: light-dark(#252525, #fff);
+      --device-core-fg: light-dark(#000, #fff);
       --device-face-bg: var(--device-core-bg);
       --device-face-fg: var(--device-core-fg);
       --device-shell-base-stroke: light-dark(#BCBCBC, rgb(37 37 37 / 75%));

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2019,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "v2.2.1 paints neutral device icons #252525 instead of the light theme's #000 when Home Assistant has not reported themes.darkMode."
+}

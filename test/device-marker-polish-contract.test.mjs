@@ -209,3 +209,13 @@ test('issue 212 removes the global touch latch and gates every shared hover sele
     assert.deepEqual(naked, [], `${name} has ungated hover selectors: ${naked.join(' | ')}`);
   }
 });
+
+test('#2019 without an HA theme flag a neutral device has the glyph colours of the matching theme', () => {
+  const styles = source('styles.ts');
+  const ink = (selector) => styles.match(new RegExp(`\\n    ${selector} \\{[\\s\\S]*?\\n    \\}`))?.[0]
+    .match(/--device-core-fg:[^;]*;(?![\s\S]*--device-core-fg:)/)?.[0].replace(/^--device-core-fg:\s*|;$/g, '');
+  const [light, dark] = [ink('\\.dev\\.theme-light'), ink('\\.dev\\.theme-dark')];
+  assert.match(light, /^#/);
+  assert.match(dark, /^#/);
+  assert.equal(ink('\\.dev'), `light-dark(${light}, ${dark})`);
+});

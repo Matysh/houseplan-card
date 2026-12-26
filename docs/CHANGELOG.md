@@ -4,6 +4,7 @@
 
 - The wall thickness field, drawing hints and selected wall actions now share one bar at the bottom centre of the plan. An invalid thickness shows the allowed range in place of the hint without moving the field, and notices stay above the bar. A selected partition no longer has a second bar while Properties is open. [#1946](https://github.com/Matysh/houseplan-card/issues/1946)
 - Wall dimensions in the plan editor take the same places on the same plan: their rows, numbers and ticks no longer depend on the random IDs of wall ends. [#2018](https://github.com/Matysh/houseplan-card/issues/2018)
+- Neutral device icons keep the black of the light theme when Home Assistant has not reported whether the theme is dark. [#2019](https://github.com/Matysh/houseplan-card/issues/2019)
 - While nothing is selected, the Properties panel shows a sketch of the active editor below its hint: a partition with a door in Plan, a light with sensors in Devices, furniture in Background. [#1947](https://github.com/Matysh/houseplan-card/issues/1947)
 - Repair the sixteen mutants the full mutation run of 2.2.1 did not catch: the checks now reach the kiosk hold, the middle mouse button, the rejected device save and the late click they are meant to protect. An unused colour picker method is removed. [#2006](https://github.com/Matysh/houseplan-card/issues/2006)
 - Document the final issue links in the stable user changelogs. [#2015](https://github.com/Matysh/houseplan-card/issues/2015)
