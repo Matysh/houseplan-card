@@ -92,8 +92,8 @@ export function compactSelection(rt: HouseplanEditorRuntime): EditorSecondaryMod
       kind === 'device' ? '[data-hp="device"][data-selected="true"]' :
       kind === 'opening' ? '[data-opening-selected] .op-outline' :
       kind === 'stair' ? '[data-hp="stair-frame"]' :
-      kind === 'column' || kind === 'partition' ? '.physical-hit.selected' :
-      kind === 'contour' ? '.hp-prop-wall-band' :
+      kind === 'column' ? '.physical-hit.selected' :
+      kind === 'partition' || kind === 'contour' ? undefined :
       kind === 'group' ? '.hp-prop-group-selection' :
       kind === 'backdrop' ? '.bdframe' :
       kind === 'led' ? (h._mode === 'plan' && led?.sel

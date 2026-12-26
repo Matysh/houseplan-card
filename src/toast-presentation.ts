@@ -70,7 +70,11 @@ export class ToastPresentation {
     const stage = root.querySelector('.stage');
     const rect = visibleToastBounds(stage?.getBoundingClientRect() ?? null, { left, top, right, bottom });
     notice.style.left = `${(rect.left + rect.right) / 2}px`;
-    notice.style.bottom = `${Math.max(0, view.innerHeight - rect.bottom) + 22}px`;
+    // The first-run hint shares the stage with the floating wall controls.
+    // Use their measured top edge, including wrapped labels and safe-area insets.
+    const wallBar = stage?.querySelector('.editor-secondary-host:has(.wall-drawing, .wall-inline)')?.getBoundingClientRect();
+    const lowerEdge = wallBar?.height ? Math.min(rect.bottom - 22, wallBar.top - 10) : rect.bottom - 22;
+    notice.style.bottom = `${Math.max(0, view.innerHeight - lowerEdge)}px`;
     notice.style.maxWidth = `${Math.max(1, rect.right - rect.left - 24)}px`;
     if (stage !== this._stage) {
       this._observer?.disconnect(); this._stage = stage;

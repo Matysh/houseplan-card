@@ -628,7 +628,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 ### Create a room
 
-&emsp;&emsp;Select **Walls** and draw one continuous chain. Every completed segment is saved immediately as an ordinary independent wall. Changing tool, editor, floor or leaving the card finishes the session-local chain: compatible straight sections become one wall and a proven duplicate over room masonry is absorbed immediately. Undo/Redo remains segment-by-segment but restores consistent geometry, so a normal current-version chain leaves no work for **Optimize plans**.
+&emsp;&emsp;Select **Walls** and draw one continuous chain. The bar at the bottom centre of the plan holds the thickness of new walls and the hint for the current step; a value out of range shows the allowed range there and keeps the chain. Every completed segment is saved immediately as an ordinary independent wall. Changing tool, editor, floor or leaving the card finishes the session-local chain: compatible straight sections become one wall and a proven duplicate over room masonry is absorbed immediately. Undo/Redo remains segment-by-segment but restores consistent geometry, so a normal current-version chain leaves no work for **Optimize plans**.
 
 &emsp;&emsp;Reloading preserves the accepted walls but cannot finish the interrupted session. When the latest segment creates bounded endpoint/T/X faces, House Plan offers them from smallest to largest. Save creates that room and consumes exactly coincident chain walls, Keep as walls rejects only that candidate, and Cancel leaves all accepted walls in place with no partial rooms.
 
@@ -827,7 +827,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 ### Wall thickness
 
-&emsp;&emsp;Choose **Select** and click a wall. Use **Thickness** in Properties on a wide editor or in the actions at the bottom of a narrow editor. For a room boundary you can apply the change to the whole room. On a shared wall, choose the room to update. Press Enter or click the checkmark in the compact actions to apply both the value and scope in one undoable step.
+&emsp;&emsp;Choose **Select** and click a wall. Use **Thickness** in Properties on a wide editor or in the bar at the bottom centre of the plan when Properties is hidden. For a room boundary you can apply the change to the whole room. On a shared wall, choose the room to update. Press Enter or click the checkmark in the compact actions to apply both the value and scope in one undoable step.
 
 &emsp;&emsp;The separate thickness dialog, when opened from a context command, can still be moved aside by its background, label or unit. Scrolling over it changes neither the plan nor the value.
 

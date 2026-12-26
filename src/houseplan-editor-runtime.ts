@@ -5513,34 +5513,40 @@ public _renderEditorGroupModel(group: EditorToolbarGroup): EditorSecondaryModel 
     );
   }
 
+private _drawSizeRange(min: number): string {
+    return this.host._t('physical.allowed_range', {
+      min: cmToField(min, this.host._imperial),
+      max: cmToField(this.host._drawWallMaxCm, this.host._imperial),
+      unit: this.host._t(this.host._imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm'),
+    });
+  }
+
 public _renderDrawWallControl(): TemplateResult {
     const min = this.host._tool === 'column' ? 1 : 0;
-    return html`<label class="drawwall ${this.host._drawWallCm == null ? 'invalid' : ''}">${this.host._t('wallthick.field')}
+    const invalid = this.host._drawWallCm == null;
+    const drawing = this.host._tool === 'draw';
+    return html`<label class="drawwall ${invalid ? 'invalid' : ''}">
+      <span data-hp-tooltip=${drawing && !invalid ? this.host._t('markup.draw_wall_title') : nothing}>${this.host._t('wallthick.field')}</span>
       ${unitInput({ fieldId: this.host._tool === 'column' ? 'column-size' : 'wall-thickness',
         min: Number(cmToField(min, this.host._imperial)), max: Number(cmToField(this.host._drawWallMaxCm, this.host._imperial)), step: 'any',
-        value: this.host._drawWallFieldValue, maxCharacters: this.host._tool === 'draw' ? 3 : undefined,
+        value: this.host._drawWallFieldValue, maxCharacters: drawing ? 3 : undefined,
         unit: this.host._t(this.host._imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm'),
-        ariaLabel: this.host._t('wallthick.field'),
-        tooltip: this.host._t(this.host._tool === 'draw' ? 'markup.draw_wall_title' : 'physical.column_size_title'),
+        ariaLabel: this.host._t('wallthick.field'), invalid,
+        describedBy: invalid && drawing ? 'wall-draw-range' : undefined,
+        tooltip: drawing ? undefined : this.host._t('physical.column_size_title'),
         onInput: raw => { this.host._drawWallField = raw; } })}
-      <span class="rangehint">${this.host._t('physical.allowed_range', {
-        min: cmToField(min, this.host._imperial),
-        max: cmToField(this.host._drawWallMaxCm, this.host._imperial),
-        unit: this.host._t(this.host._imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm'),
-      })}</span>
+      ${this.host._tool === 'column' ? html`<span class="rangehint">${this._drawSizeRange(min)}</span>` : nothing}
     </label>`;
   }
 
 public _renderPlanSecondary(): EditorSecondaryModel | null {
     const contextId = this.host._editorSecondaryContextId;
     const sel = this.host._physicalSel;
+    // The properties panel and compactSelection own partitions at all widths.
+    if (sel?.kind === 'partition') return null;
     if (sel) {
-      const exists = sel.kind === 'partition'
-        ? !!this.host._curSpaceCfg.partitions?.some((item: PartitionCfg) => item.id === sel.id)
-        : !!this.host._curSpaceCfg.wall_columns?.some((item: WallColumnCfg) => item.id === sel.id);
-      if (!exists) return null;
-      const label = sel.kind === 'partition' ? this.host._t('markup.partition')
-        : sel.kind === 'column' ? this.host._t('markup.column') : this.host._t('markup.add');
+      if (!this.host._curSpaceCfg.wall_columns?.some((item: WallColumnCfg) => item.id === sel.id)) return null;
+      const label = this.host._t('markup.column');
       return {
         contextId,
         kind: 'selection',
@@ -5567,26 +5573,37 @@ public _renderPlanSecondary(): EditorSecondaryModel | null {
           this.host._path.length ? { n: this.host._path.length } : undefined)
       : '';
     if (!hasThickness && !hintKey && !drawHint) return null;
-    const operation = this.host._tool === 'draw' && this.host._path.length > 0;
+    if (this.host._tool === 'draw') {
+      const active = this.host._path.length > 0;
+      const invalid = this.host._drawWallCm == null;
+      return {
+        contextId, kind: active ? 'operation' : 'tool', layout: 'actions',
+        ariaLabel: this.host._t('editor.tool_options', { tool: this.host._t('markup.add') }),
+        content: html`<div class="decor-selection-actions">
+          <div class="editor-quick wall-drawing">
+            ${this._renderDrawWallControl()}
+            <span class="hint" role="status">
+              <span aria-hidden=${invalid ? 'true' : nothing}>${drawHint}</span>
+              ${invalid ? html`<span id="wall-draw-range" class="rangehint">${this._drawSizeRange(0)}</span>` : nothing}
+            </span>
+            ${active ? html`<button data-hp="action" data-action="wall-chain-reset" class="btn ghost"
+              @click=${() => this._runEditorContext(contextId, () => {
+                if (this._finishWallChainForNavigation(() => this._activateMarkupTool('select'))) this.host.requestUpdate();
+              })}>${this.host._t('btn.reset')}</button>` : nothing}
+          </div>
+        </div>`,
+      };
+    }
     return {
       contextId,
-      kind: operation ? 'operation' : 'tool',
+      kind: 'tool',
       ariaLabel: this.host._t('editor.tool_options', {
-        tool: this.host._t((this.host._tool === 'draw' ? 'markup.add'
-          : this.host._tool === 'column' ? 'markup.column'
-          : this.host._tool === 'resize' ? 'markup.resize'
-          : 'markup.wallthick') as any),
+        tool: this.host._t(this.host._tool === 'column' ? 'markup.column'
+          : this.host._tool === 'resize' ? 'markup.resize' : 'markup.wallthick'),
       }),
       content: html`
         ${hasThickness ? this._renderDrawWallControl() : nothing}
-        ${drawHint ? html`<span class="hint">${drawHint}</span>` : nothing}
-        ${hintKey ? html`<span class="hint">${this.host._t(hintKey as any)}</span>` : nothing}
-        ${this.host._tool === 'draw' && this.host._path.length
-          ? html`<button data-hp="action" data-action="wall-chain-reset" class="btn ghost" @click=${() => this._runEditorContext(contextId, () => {
-              if (this._finishWallChainForNavigation(() => this._activateMarkupTool('select'))) this.host.requestUpdate();
-            })}>
-              ${this.host._t('btn.reset')}
-            </button>` : nothing}`,
+        ${hintKey ? html`<span class="hint">${this.host._t(hintKey as any)}</span>` : nothing}`,
     };
   }
 

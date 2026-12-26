@@ -65,7 +65,10 @@ export async function compactSelectionAnchors(page) {
       const stage = c._stageEl, model = c._editorSecondary?._currentModel;
       const content = kind === 'decor' ? '.decor-quick' : `.editor-quick[data-selection="${kind}"]`;
       const bar = stage.querySelector(content)?.closest('.editor-secondary');
-      if (rt.properties.wide || model?.layout !== 'actions' || !model.selectionAnchor || !bar || !bar.getClientRects().length) return false;
+      if (rt.properties.wide || model?.layout !== 'actions' || !bar || !bar.getClientRects().length) return false;
+      // Wall actions keep their place at the bottom edge wherever the wall is (#1946).
+      if (kind === 'contour' || kind === 'partition') return !model.selectionAnchor;
+      if (!model.selectionAnchor) return false;
       return [...stage.querySelectorAll(model.selectionAnchor)].some(element => {
         const rect = element.getBoundingClientRect();
         return (rect.width > 0 || rect.height > 0) && getComputedStyle(element).visibility === 'visible';

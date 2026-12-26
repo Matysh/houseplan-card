@@ -239,6 +239,41 @@ const editorSecondaryBase = css`
 
   .editor-secondary .bdhint { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .editor-secondary .dfill { display:inline-flex; align-items:center; gap:var(--sp-2); }
+  .editor-secondary .editor-quick.wall-drawing {
+    display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center;
+    max-width:660px; gap:0 12px; font-size:13px;
+  }
+  .editor-secondary .wall-drawing .drawwall {
+    display:grid; grid-template-columns:auto auto; gap:9px;
+    align-items:center; padding-inline-start:5px;
+  }
+  .editor-secondary .wall-drawing .hpf-unit { min-height:44px; box-sizing:border-box; }
+  .editor-secondary .editor-quick.wall-drawing .btn[data-action] { font-size:13px; width:auto; padding-inline:10px; }
+  .editor-secondary .wall-drawing .hint {
+    display:grid; align-items:center; max-width:364px; white-space:normal; overflow-wrap:anywhere;
+    font-size:12px; line-height:1.35; color:var(--secondary-text-color);
+  }
+  /* Keep the field stationary when the correction replaces the instruction. */
+  .editor-secondary .wall-drawing .hint > span { grid-area:1 / 1; }
+  .editor-secondary .wall-drawing .hint > [aria-hidden=true] { visibility:hidden; }
+  .editor-secondary .wall-drawing .rangehint { color:var(--error-color, #db4437); }
+  .editor-secondary .wall-drawing .hint:last-child { grid-column:2 / -1; padding-inline-end:4px; }
+  @container (max-width: 580px) {
+    .editor-secondary .editor-quick.wall-drawing {
+      grid-template-columns:minmax(0,1fr) auto; gap:7px; max-width:380px;
+    }
+    .editor-secondary .wall-drawing .drawwall { grid-template-columns:minmax(0,1fr) auto; white-space:normal; }
+    .editor-secondary .wall-drawing .hint, .editor-secondary .wall-drawing .hint:last-child {
+      grid-column:1 / -1; grid-row:2; padding:0 5px 2px;
+    }
+  }
+  /* The zoom badge sits in the corner; lift it only where the bar can reach it. */
+  @container (max-width: 800px) {
+    .editor-secondary-host:has(.wall-drawing) ~ .zoombadge { bottom:calc(92px + env(safe-area-inset-bottom)); }
+  }
+  @container (max-width: 580px) {
+    .editor-secondary-host:has(.wall-drawing) ~ .zoombadge { bottom:calc(140px + env(safe-area-inset-bottom)); }
+  }
   .editor-secondary hp-color-opacity { flex:0 0 auto; }
   .editor-secondary .drawwall { display:inline-flex; align-items:center; gap:var(--sp-3); white-space:nowrap; }
   @container (min-width: 560px) and (max-width: 899px) {

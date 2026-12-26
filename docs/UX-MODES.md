@@ -112,8 +112,9 @@ above room fills and below live Glow, walls, devices and labels —
   screen size; see CANVAS for expanded bounds and per-floor/reload policy.
 - An editor's primary toolbar contains only persistent tools. Close is pinned
   in its own end cap. Selection actions, active-tool parameters, operation
-  hints and palettes appear in one translucent context tray over the top of the
-  stage, so they do not shrink/refit the plan or move Close. The tray is also
+  hints and palettes appear in one translucent context tray over the stage, so
+  they do not shrink/refit the plan or move Close. Wall drawing and selected-wall
+  actions keep the tray at the bottom centre of the visible plan (#1946). The tray is also
   the shared second-level surface for future explicitly approved tool groups;
   existing tools are not grouped automatically.
 - All editor tabs are shown only to admins when

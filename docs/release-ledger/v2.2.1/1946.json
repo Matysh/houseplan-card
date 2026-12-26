@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "issue": 1946,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "In v2.2.1 the wall drawing options float at the top right of the plan and selected wall actions may jump to the top; both now use one centred bar at the bottom.",
+  "summary": {
+    "ru": "Толщина, подсказки рисования и действия с выбранной стеной теперь в одной панели снизу по центру плана.",
+    "en": "Wall thickness, drawing hints and selected wall actions now share one bar at the bottom centre of the plan."
+  },
+  "evidence": [
+    {
+      "frames": [
+        "admin/editor-plan/*.png",
+        "admin/house-journey/*.png"
+      ],
+      "change": "на кадрах с инструментом «Стены» толщина и подсказка переехали из правого верхнего угла плана в панель снизу по центру; у выбранной стены панель действий всегда снизу, а при открытых «Свойствах» второй панели на плане нет; сам план не меняется"
+    }
+  ]
+}
