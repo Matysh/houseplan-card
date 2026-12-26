@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53910,
+  "revision": 53911,
   "nextTicket": 1292,
   "nextFence": 1292,
   "tasks": {
@@ -2514,50 +2514,25 @@
     "2012": {
       "issue": 2012,
       "branch": "issue/2012-release-return-08fe3c972055",
-      "layer": "product",
       "track": "show",
-      "ownerAssigned": false,
-      "syncMode": "merge",
-      "mergeSourceSha": "08fe3c972055e4209090ea0d293418aafd3a3f5b",
-      "releaseTag": "v2.2.1-beta.3",
-      "materialSha": "e587d6d5fa3d633b03d92b4b7fd8291001d78ea4",
-      "ownerDecision": null,
-      "ticket": 1291,
-      "queued": false,
-      "status": "S6-in-progress",
-      "readyAt": 1798245061324,
-      "reviewEntry": 1,
-      "patchId": "43bcc4b8003e5ed8a22053d3c30dc67332803bf3",
-      "review": {
-        "source": "published-release",
-        "sourceSha": "08fe3c972055e4209090ea0d293418aafd3a3f5b",
-        "tag": "v2.2.1-beta.3",
-        "verdict": "accepted",
-        "expectedBase": "2791e56b5ac8e2f65f4c40cad81e44346b01054f",
-        "patchId": "43bcc4b8003e5ed8a22053d3c30dc67332803bf3",
-        "materialSha": "e587d6d5fa3d633b03d92b4b7fd8291001d78ea4"
+      "layer": "product",
+      "status": "S8-merged",
+      "expectedBase": "2791e56b5ac8e2f65f4c40cad81e44346b01054f",
+      "mergedSha": "e587d6d5fa3d633b03d92b4b7fd8291001d78ea4",
+      "mergedAt": 1798245083172,
+      "mergedFromStatus": "S6-in-progress",
+      "branchDeleted": true,
+      "removedToRelease": false,
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "userImpact": false,
+        "comment": false
       },
-      "changedFiles": [
-        "custom_components/houseplan/const.py",
-        "custom_components/houseplan/manifest.json",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/RELEASE-NOTES.md",
-        "docs/stable-notes/v2.2.1/approval.json",
-        "package-lock.json",
-        "package.json",
-        "src/houseplan-card.ts",
-        "src/houseplan-editor-runtime.ts"
-      ],
-      "s6": {
-        "id": "20261226T003117058-d5f39b79",
-        "name": "Короткий S6: возврат опубликованного тега · #2012",
-        "reportPath": "/home/sergey/hp-release221b3/.git/process-next/runs/20261226T003117058-d5f39b79/report.json",
-        "materialSha": "e587d6d5fa3d633b03d92b4b7fd8291001d78ea4",
-        "status": "passed",
-        "finishedAt": "2026-12-26T00:31:18.135Z",
-        "execution": "wsl",
-        "failures": []
+      "releaseTag": "v2.2.1-beta.3",
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -3507,27 +3482,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 2012,
-    "worker": "finish",
-    "token": "1291:release-return-finish:f3891d93-b4f5-49d2-a6f9-771972ed12f7:finish:1:admit",
-    "fence": 1291,
-    "materialSha": "e587d6d5fa3d633b03d92b4b7fd8291001d78ea4",
-    "expectedBase": "2791e56b5ac8e2f65f4c40cad81e44346b01054f",
-    "phase": "ready-to-merge",
-    "admittedAt": 1798245067150,
-    "expiresAt": 1798248678651,
-    "patchId": "43bcc4b8003e5ed8a22053d3c30dc67332803bf3"
-  },
+  "active": null,
   "events": {
-    "release-return-finish:f3891d93-b4f5-49d2-a6f9-771972ed12f7:finish:2:synchronized": {
-      "digest": "4fb3ef498234cd2bb17bd12112ea3687db6c3a922ffcb9ca92629d80fc1f08dc",
-      "issue": 2012
-    },
-    "release-return-finish:f3891d93-b4f5-49d2-a6f9-771972ed12f7:finish:3:s6-complete": {
-      "digest": "3e1403e20413b49e6b9739864cc2ec8ad5863582bf4d2ef3b4cab831b95705c1",
-      "issue": 2012
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
