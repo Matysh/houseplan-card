@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {resolveWallSideDimensions,changedWallSideDimensions} from '../test-build/wall-side-dimensions.js';
+import {resolveWallSideDimensions,changedWallSideDimensions,orderWallSideDimensions} from '../test-build/wall-side-dimensions.js';
+import {layoutWallSideDimensions} from '../test-build/wall-side-dimension-layout.js';
+import {dimensionTickDirection} from '../test-build/wall-side-dimension-render.js';
 
 const rectangle=(x1,y1,x2,y2)=>[[x1,y1],[x2,y1],[x2,y2],[x1,y2],[x1,y1]];
 const geometry=(carriers,rings,materials)=>({carriers,geometry:[rings],materials,perUnitCm:1,epsilon:1e-8});
@@ -168,4 +170,40 @@ test('#1381 raw lengths detect sub-format changes, but translation and return to
   assert.deepEqual(changedWallSideDimensions(baseline,baseline,1e-8),[]);
   assert.deepEqual(changedWallSideDimensions(baseline,baseline.map(i=>({...i,
     from:[i.from[0]+50,i.from[1]],to:[i.to[0]+50,i.to[1]]})),1e-8),[]);
+});
+
+test('#2018 the same wall is ordered and ticked alike whatever its random IDs say',()=>{
+  const body=rectangle(-10,0,10,300);
+  const view=(wallId,ends,a=[0,0],b=[0,300])=>{
+    const wall={id:wallId,a,b,cm:20,ends};
+    const intervals=orderWallSideDimensions(resolveWallSideDimensions(geometry([wall],[body],[owned(body,[wallId])])),new Map());
+    const placed=layoutWallSideDimensions({intervals,width:800,height:600,project:p=>[p[0]+400,p[1]+100],
+      format:cm=>`${cm}`,unavailable:'',textWidth:text=>text.length*7,obstacles:[],lanes:new Map(),numbers:new Map()});
+    return placed.map(item=>({x:item.railA[0],lane:item.lane,number:item.number,normal:item.normal.map(v=>v+0),
+      label:item.label,box:item.labelBox,tick:dimensionTickDirection(item).map(v=>v+0)}));
+  };
+  const first=view('a',['node-1','node-2']);
+  assert.equal(first.length,2);
+  assert.ok(first[0].x<first[1].x,'the left row is placed first');
+  assert.deepEqual(first.map(item=>item.tick),[[0,-1],[0,-1]]);
+  assert.deepEqual(view('z',['node-2','node-1']),first,'the opposite node order');
+  assert.deepEqual(view('z',['node-2','node-1'],[0,300],[0,0]),first,'the opposite drawing direction');
+});
+
+test('#2018 several walls are ordered by pose, not by their random IDs',()=>{
+  const poses=(left,right)=>{
+    const walls=[{id:left,a:[0,0],b:[0,100],cm:0},{id:right,a:[200,0],b:[200,100],cm:0}];
+    return orderWallSideDimensions(resolveWallSideDimensions(geometry(walls,[],[])),new Map()).map(i=>i.from[0]);
+  };
+  assert.deepEqual(poses('a','b'),[0,0,200,200]);
+  assert.deepEqual(poses('b','a'),[0,0,200,200]);
+});
+
+test('#2018 rows already shown in a gesture keep their turn when the wall is turned around',()=>{
+  const at=b=>resolveWallSideDimensions(geometry([{id:'w',a:[0,0],b,cm:0,ends:['fixed','moving']}],[],[]));
+  const numbers=new Map(),before=orderWallSideDimensions(at([1,100]),numbers).map(i=>i.id);
+  assert.notDeepEqual(before,orderWallSideDimensions(at([-50,-100]),numbers).map(i=>i.id),'precondition: pose alone would exchange them');
+  before.forEach((id,index)=>numbers.set(id,index+1));
+  assert.deepEqual(orderWallSideDimensions(at([-50,-100]),numbers).map(i=>i.id),before);
+  assert.deepEqual(orderWallSideDimensions([...at([-50,-100])].reverse(),numbers).map(i=>i.id),before);
 });

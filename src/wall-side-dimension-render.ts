@@ -1,6 +1,13 @@
 import {html,svg,nothing,type TemplateResult} from 'lit';
 import type {DimensionPlacement,DimensionBox} from './wall-side-dimension-layout';
 import type {DimensionPoint} from './wall-side-dimensions';
+/** A wall may run either way along its rail, depending on random node IDs. Its
+ * ticks lean by the pose on screen: rightwards, or upwards when vertical. */
+export function dimensionTickDirection(item:Pick<DimensionPlacement,'interval'|'tangent'>):DimensionPoint {
+  const [x,y]=item.tangent;
+  if(item.interval.side===undefined)return item.tangent;
+  return x<-1e-6||(Math.abs(x)<=1e-6&&y>0)?[-x,-y]:item.tangent;
+}
 const stop=(event:Event):void=>event.stopPropagation();
 export function renderWallSideDimensions(items:readonly DimensionPlacement[],width:number,height:number,
   list:DimensionBox|null,title:string,context:string,ink:string):TemplateResult|typeof nothing {
@@ -11,7 +18,7 @@ export function renderWallSideDimensions(items:readonly DimensionPlacement[],wid
       style="position:absolute;inset:0;pointer-events:none;z-index:8;overflow:hidden">
     <svg width="100%" height="100%" viewBox=${`0 0 ${width} ${height}`} aria-hidden="true" style="overflow:hidden">
       ${items.map(item=>{
-        const {a,b,railA,railB,normal,tangent,labelCenter:c,labelBox:box}=item;
+        const {a,b,railA,railB,normal,labelCenter:c,labelBox:box}=item,tangent=dimensionTickDirection(item);
         const beyond=(p:DimensionPoint):DimensionPoint=>[p[0]+normal[0]*4,p[1]+normal[1]*4];
         const tick=(p:DimensionPoint)=>line([p[0]-(tangent[0]+normal[0])*2,p[1]-(tangent[1]+normal[1])*2],
           [p[0]+(tangent[0]+normal[0])*2,p[1]+(tangent[1]+normal[1])*2]);

@@ -218,3 +218,24 @@ export function changedWallSideDimensions(before: readonly DimensionInterval[],
   }
   return candidate.filter(interval=>wanted.has(interval.id));
 }
+
+/** Painting order: earlier intervals take the nearer rows and lower numbers.
+ * Carrier and node IDs may be random, so a new interval is placed by its pose
+ * on the plan. One already numbered in this gesture keeps its turn: a wall
+ * turned by the pointer must not exchange its rows (#1381, #2018). */
+export function orderWallSideDimensions(intervals: readonly DimensionInterval[],
+  numbers: ReadonlyMap<string,number>): DimensionInterval[] {
+  const pose=(interval:DimensionInterval):readonly number[]=>{
+    const {from,to,anchor,normal,side}=interval;
+    const middle=from&&to?[(from[0]+to[0])/2,(from[1]+to[1])/2]:anchor||[0,0];
+    // Coarser than arithmetic noise, far finer than any visible distance.
+    return [...middle,...normal,interval.lengthCm??-1,side].map(value=>Math.round(value*1e6));
+  };
+  const rows=intervals.map(interval=>({interval,number:numbers.get(interval.id)??Infinity,pose:pose(interval)}));
+  rows.sort((a,b)=>{
+    if(a.number!==b.number)return a.number-b.number;
+    for(let i=0;i<a.pose.length;i++)if(a.pose[i]!==b.pose[i])return a.pose[i]-b.pose[i];
+    return 0;
+  });
+  return rows.map(row=>row.interval);
+}

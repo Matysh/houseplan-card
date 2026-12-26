@@ -662,7 +662,9 @@ list, never disappear. Decor Line keeps its native angle/45° badge separately.
 The common layer uses 1px strokes, 12px horizontal text, metre precision of
 three decimals (existing imperial format), 12px initial offset plus 16px rows,
 4px witness overshoot and a theme-surface label only (16px high, radius2,
-opacity.94). Camera frames project cached records without resolving physical
+opacity.94). Rows and numbers of wall sides follow the pose on
+the plan at first sight and stay for the gesture; ticks lean by the pose on
+screen. Random carrier or node IDs decide neither (#2018). Camera frames project cached records without resolving physical
 faces again. These are transient editor values, not new schema/history.
 
 ### 9.1 One bound, and it is the backend's

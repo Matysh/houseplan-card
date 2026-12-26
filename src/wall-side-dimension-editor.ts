@@ -15,7 +15,7 @@ import {langOf} from './i18n';
 import {propertiesT} from './editors/properties/strings';
 import {DRAW_WALL_DEFAULT_CM} from './wall-thickness';
 import {affectedDimensionCarriers,dimensionCarriers,WallDimensionGeometry} from './wall-side-dimension-geometry';
-import {changedWallSideDimensions,type DimensionInterval,type DimensionPoint} from './wall-side-dimensions';
+import {changedWallSideDimensions,orderWallSideDimensions,type DimensionInterval,type DimensionPoint} from './wall-side-dimensions';
 import {layoutWallSideDimensions,dimensionListBox,resizeHandleDimensionObstacle,screenDimensionObstacle,type DimensionBox} from './wall-side-dimension-layout';
 import {renderWallSideDimensions} from './wall-side-dimension-render';
 import type {EditorDimensionRecord} from './editor-dimension-record';
@@ -235,7 +235,7 @@ export class WallSideDimensionEditor {
     if(!native&&!request){this.publishBasis(null);this.resetLayout();return nothing;}
     const frame=native??{kind:request!.kind,owner:request!.owner,intervals:this.measurements(request!)};
     if(this.owner!==frame.owner){this.resetLayout();this.owner=frame.owner;}
-    const intervals=frame.intervals;
+    const intervals=request?orderWallSideDimensions(frame.intervals as readonly DimensionInterval[],this.numbers):frame.intervals;
     this.publishBasis(request?basisNotice(intervals as readonly DimensionInterval[]):null);
     const host=this.runtime.host,size=host._lastValidStageSize;
     if(!size||size[0]<=0||size[1]<=0)return nothing;

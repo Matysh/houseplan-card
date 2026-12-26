@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2018,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "v2.2.1 orders wall dimension rows and leans their ticks by random node IDs, so the same plan can show its dimensions in different places."
+}
