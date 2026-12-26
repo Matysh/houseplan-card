@@ -100,7 +100,7 @@ function renderWindowLeaves(spec: OpeningVisibleSpec): TemplateResult {
         <path class="op-arc op-top-connector" d="M ${inset} 0 L ${openX} ${-lift}" fill="none" stroke=${color} stroke-width=${1.5 * scale}></path>
         <path class="op-arc op-top-connector" d="M ${width - inset} 0 L ${width - openX} ${-lift}" fill="none" stroke=${color} stroke-width=${1.5 * scale}></path>
       </g>` : svg`<path class="op-arc" d="M ${width} 0 A ${width} ${width} 0 0 0 0 ${-width}" fill="none" stroke=${color}
-        stroke-dasharray=${arcLen} stroke-dashoffset=${arcLen * (1 - amount)}></path>`}</g>
+        stroke-dasharray=${arcLen} stroke-dashoffset=${arcLen * (1 - amount)} opacity=${amount === 0 ? 0 : 1}></path>`}</g>
         ${i > 0 && spec.face.cm > 0 ? svg`<line class="op-glass" x1=${-half + left} y1=${-jambHalf}
           x2=${-half + left} y2=${jambHalf} stroke=${spec.base} stroke-width=${1.5 * scale}></line>` : svg``}`,
       baseline: top ? svg`<g transform=${transform}><line class="op-arc op-top-closed-position" x1="0" y1="0"
@@ -377,7 +377,8 @@ export function renderOpeningVisibleGeometry(spec: OpeningVisibleSpec): Template
     body = svg`
       <g transform="translate(${swingTx} ${swingTy})">
       <path class="op-arc" d="M ${half} 0 A ${spec.length} ${spec.length} 0 0 0 ${-half} ${-spec.length}" fill="none"
-        stroke="${openingGuideColor(spec.base, !!(spec.sensorDriven ?? spec.sensorActive))}" stroke-dasharray="${arcLen}" stroke-dashoffset="${arcLen * (1 - amount)}"></path>
+        stroke="${openingGuideColor(spec.base, !!(spec.sensorDriven ?? spec.sensorActive))}" stroke-dasharray="${arcLen}"
+        stroke-dashoffset="${arcLen * (1 - amount)}" opacity=${amount === 0 ? 0 : 1}></path>
       <g transform="translate(${-half} 0)">
         <g class="op-leaf" style="transform:rotate(${-90 * amount}deg)">
           <rect rx=${.6 * visualScale} x="0" y="${-leafHalf}" width="${spec.length}" height="${leafHalf * 2}" fill="${spec.base}"></rect>

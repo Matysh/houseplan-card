@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2020,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "In v2.2.1 WebKit can paint a stray dot at the end of the opening arc of a fully closed casement window or swing door in the 2D plan."
+}

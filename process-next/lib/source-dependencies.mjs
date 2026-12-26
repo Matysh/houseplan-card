@@ -120,6 +120,7 @@ const DECLARED_SOURCE_SCOPES = new Map([
   ['demo/smoke_properties_empty_sketch.mjs', ['src/editors/properties/empty-sketch.ts', 'src/editors/properties/surface.ts', 'src/editors/properties/styles.ts', 'src/editors/properties/editor.ts']],
   ['demo/smoke_new_space_view.mjs', ['src/space-arrival.ts', 'src/houseplan-onboarding-runtime.ts', 'src/houseplan-editor-runtime.ts']],
   ['demo/smoke_iso_warm_wall_base.mjs', ['src/houseplan-card.ts', 'src/plan-3d-world.ts', 'src/styles/base.styles.ts']],
+  ['demo/smoke_opening_swing_arc.mjs', ['src/render/opening-symbol.ts', 'src/styles/plan.styles.ts']],
   ['demo/smoke_iso_sun.mjs', ['src/iso-sun.ts', 'src/plan-3d-light-motion.ts', 'src/sun.ts', 'src/styles/plan.styles.ts']],
   ['demo/smoke_device_icon_picker.mjs', ['src/editors/hp-icon-picker.ts', 'src/icon-catalog.ts', 'demo/helpers/mdi-assets.mjs', 'src/mdi-icon-catalog.ts', 'src/mdi-icon-data.json', 'src/editors/marker-dialog.ts', 'src/houseplan-editor-runtime.ts', 'src/styles/form-kit.styles.ts', 'src/styles/floating-surface.styles.ts', 'src/styles/settings-action.styles.ts', 'src/hp-settings-select.ts']],
   ['scripts/config-compatibility-inventory.mjs', ['src/**/*.ts', 'custom_components/houseplan/**/*.py']],

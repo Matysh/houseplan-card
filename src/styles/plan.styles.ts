@@ -460,7 +460,12 @@ export const planStyles = css`
     }
     .op-arc {
       stroke-width: calc(7.5px * var(--hp-vector-coordinate-ratio, 1));
-      transition: stroke-dashoffset 0.6s ease;
+      transition: stroke-dashoffset 0.6s ease, opacity 0s;
+    }
+    /* The browser's arc length can exceed the dash. Suppress the final dot
+       after the closing animation; an opening arc becomes visible at once. */
+    .op-arc[opacity="0"] {
+      transition-delay: 0s, 0.6s;
     }
     /* hover affordance: a rounded outline hugging the wall strip + a grab cursor */
     .op-outline {
