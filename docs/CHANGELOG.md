@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## v2.2.1 — 2026-12-26
+
+- Add Dutch, Spanish and Turkish. [#1989](https://github.com/Matysh/houseplan-card/issues/1989)
+- Require Home Assistant 2026.6 or newer, and accept saved plans and imports only in the graph format. Convert older plans in v2.2.0 first. [#1988](https://github.com/Matysh/houseplan-card/issues/1988), [#1975](https://github.com/Matysh/houseplan-card/issues/1975)
+- Stop a tap that selects an object in an editor from also pressing the quick action under the finger, such as Delete. [#1965](https://github.com/Matysh/houseplan-card/issues/1965)
+- Keep an open plan up to date for users without administrator rights. [#2009](https://github.com/Matysh/houseplan-card/issues/2009)
+- Keep a whole plan whole when 3D is turned on or an editor is opened from it, open a new floor with its own view, and accept device taps once the 3D view has settled. [#2001](https://github.com/Matysh/houseplan-card/issues/2001), [#2008](https://github.com/Matysh/houseplan-card/issues/2008), [#2000](https://github.com/Matysh/houseplan-card/issues/2000), [#2005](https://github.com/Matysh/houseplan-card/issues/2005)
+- Prepare the first 3D frame on slow devices without falling back to 2D. [#1973](https://github.com/Matysh/houseplan-card/issues/1973)
+- The beta entries below preserve the complete technical history of this release cycle.
+
 ## v2.2.1-beta.3 — 2026-12-26
 
 - Store the queue and release state without indentation: the release state had outgrown the size GitHub accepts for one write. [#2011](https://github.com/Matysh/houseplan-card/issues/2011)

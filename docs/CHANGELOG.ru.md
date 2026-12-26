@@ -8,6 +8,16 @@
 
 ## Не выпущено
 
+## v2.2.1 — 2026-12-26
+
+- Добавлены нидерландский, испанский и турецкий языки. [#1989](https://github.com/Matysh/houseplan-card/issues/1989)
+- Нужен Home Assistant 2026.6 или новее. Сохранённые планы и импорт принимаются только в графовом формате, более старые планы сначала преобразует v2.2.0. [#1988](https://github.com/Matysh/houseplan-card/issues/1988), [#1975](https://github.com/Matysh/houseplan-card/issues/1975)
+- Касание, которое выбирает предмет в редакторе, больше не нажимает быстрое действие под пальцем, например «Удалить». [#1965](https://github.com/Matysh/houseplan-card/issues/1965)
+- Открытый план обновляется и у пользователей без прав администратора. [#2009](https://github.com/Matysh/houseplan-card/issues/2009)
+- План, видимый целиком, остаётся целым при включении 3D и при входе из 3D в редактор, новый этаж открывается со своим видом, а устройства принимают касания, когда вид 3D установился. [#2001](https://github.com/Matysh/houseplan-card/issues/2001), [#2008](https://github.com/Matysh/houseplan-card/issues/2008), [#2000](https://github.com/Matysh/houseplan-card/issues/2000), [#2005](https://github.com/Matysh/houseplan-card/issues/2005)
+- Первый кадр 3D на медленных устройствах готовится без перехода в 2D. [#1973](https://github.com/Matysh/houseplan-card/issues/1973)
+- Полная техническая история цикла приведена ниже в записях бет.
+
 ## v2.2.1-beta.3 — 2026-12-26
 
 - Состояние очереди и выпусков записывается без отступов: файл выпусков перерос размер, который GitHub принимает за одну запись. [#2011](https://github.com/Matysh/houseplan-card/issues/2011)
