@@ -4,12 +4,14 @@ import { join } from 'node:path';
 import { launch, finish } from './serve.mjs';
 import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 import { openingHitPoint } from './helpers/opening-hit.mjs';
+import { SOFTWARE_3D_FLOOR_TIMEOUT_MS } from './helpers/hp-test.mjs';
 
 const evidence = process.env.HOUSEPLAN_LED_EVIDENCE;
 const control = process.env.HP_1838_CONTROL === '1';
 const hardware = process.env.HOUSEPLAN_LED_HW_BROWSER;
 const {page,browser}=await launch({width:1320,height:900},1,hardware ? ['--use-angle=d3d11','--enable-unsafe-swiftshader'] : [],
-  {reducedMotion:'reduce', hasTouch:true, ...(hardware ? {launchOptions:{executablePath:hardware}} : {})});
+  {reducedMotion:'reduce', hasTouch:true, floorTimeoutMs:SOFTWARE_3D_FLOOR_TIMEOUT_MS,
+    ...(hardware ? {launchOptions:{executablePath:hardware}} : {})});
 const shaderErrors=[];
 const shaderWarnings=[];
 page.on('console',message=>{

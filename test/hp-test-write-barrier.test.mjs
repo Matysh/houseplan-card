@@ -21,7 +21,7 @@ async function fixture(run) {
   globalThis.window = { __card: host };
   globalThis.document = { querySelector: () => null };
   globalThis.requestAnimationFrame = callback => queueMicrotask(callback);
-  installHpTest(SELECTORS);
+  installHpTest({ selectors: SELECTORS });
   try { await run(host, flags, window.__hpTest); }
   finally {
     names.forEach((name, i) => previous[i]
@@ -80,5 +80,27 @@ test('#880 rejected transport, detached card and invalid timeout are not accepte
     await assert.rejects(hp.waitForWrites(), /карточка отсоединена/);
     host.isConnected = true;
     await assert.rejects(hp.waitForWrites({ timeoutMs: Infinity }), /положительным конечным/);
+  });
+});
+
+test('#2014 only an opted-in scene can wait longer for readiness, and it still fails if blocked', async t => {
+  let now = 0, releaseAt = 7000;
+  t.mock.method(globalThis.performance, 'now', () => now);
+  t.mock.method(globalThis, 'setTimeout', callback => {
+    now += 1000;
+    queueMicrotask(callback);
+  });
+  await fixture(async (host, flags, hp) => {
+    host.renderRoot = {
+      querySelector: selector => selector === '.stage[inert]' && now < releaseAt ? {} : null,
+      querySelectorAll: () => [],
+    };
+    await assert.rejects(hp.settled(), /этаж ещё готовится/);
+    now = 0;
+    installHpTest({ selectors: SELECTORS, floorTimeoutMs: 12000 });
+    await window.__hpTest.settled();
+    assert.equal(now, releaseAt);
+    releaseAt = Infinity;
+    await assert.rejects(window.__hpTest.settled(), /этаж ещё готовится/);
   });
 });

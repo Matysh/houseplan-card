@@ -95,6 +95,8 @@ async def test_system_actions_update_read_only_viewer_and_survive_reload(hass, h
     assert signals[0]["level"] == "attention"
     assert {owner["id"] for owner in signals[0]["owners"]} == {"entity-face", "device-face"}
     assert signals[0]["message"] == "Synthetic reason"
+    # Websocket delivery does not wait for the other HA event-bus listeners.
+    await hass.async_block_till_done()
     assert bus_events == [{}]
     await _call(hass, "set_alert", device_id=device.id, key="main", message="Synthetic reason")
     await hass.async_block_till_done()

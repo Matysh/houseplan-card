@@ -68,7 +68,7 @@ export const READS = Object.freeze(['_cfgRev', '_layoutRev', '_serverCfg', '_lay
  * Страничная часть. Сериализуется Playwright'ом, поэтому самодостаточна:
  * ничего вне своего тела не видит, таблицу селекторов получает аргументом.
  */
-export function installHpTest(selectors) {
+export function installHpTest({ selectors, floorTimeoutMs: defaultFloorTimeoutMs = 5000 }) {
   const preinstalled = typeof window.__hpTest !== 'undefined';
   const WAIT_MS = 5000;
   const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
@@ -123,7 +123,7 @@ export function installHpTest(selectors) {
   const mode = (c) => rootOf(c)?.querySelector(selectors.modeRoot)?.getAttribute('data-hp-mode') || '?';
   const missing = (op, c, name, params) => new Error(
     `__hpTest.${op}: ${sel(name, params)} не отрисован (режим ${mode(c)})`);
-  const settled = async (floorTimeoutMs = WAIT_MS) => {
+  const settled = async (floorTimeoutMs = defaultFloorTimeoutMs) => {
     const c = card();
     if (c?.updateComplete) await c.updateComplete;
     // Public readiness/input surfaces also cover asynchronous floor work.
@@ -236,7 +236,7 @@ export function installHpTest(selectors) {
       }
     },
 
-    async setMode(next, { floorTimeoutMs = WAIT_MS } = {}) {
+    async setMode(next, { floorTimeoutMs = defaultFloorTimeoutMs } = {}) {
       const c = need('setMode');
       if (mode(c) === next) { await settled(floorTimeoutMs); return; }
       const button = next === 'view'
@@ -349,7 +349,7 @@ export function installHpTest(selectors) {
     },
 
     /** «Конфиг изменили на сервере» (F2): событие houseplan_config_updated, карточка перечитывает сама. */
-    async setServerConfig(next, { floorTimeoutMs = WAIT_MS } = {}) {
+    async setServerConfig(next, { floorTimeoutMs = defaultFloorTimeoutMs } = {}) {
       const c = need('setServerConfig');
       if (typeof window.__pushServerConfig !== 'function') throw new Error('__hpTest.setServerConfig: фикстура без __pushServerConfig');
       const current = structuredClone(c._serverCfg);
@@ -394,7 +394,7 @@ export function installHpTest(selectors) {
       await waitFor('setVolumetricView',
         () => !!stage() && stage().classList.contains('projection-iso') === !!on,
         () => `вид не стал ${on ? '3D' : 'Flat'} (.stage: ${stage()?.className || 'нет'})`,
-        10000);
+        Math.max(10000, defaultFloorTimeoutMs));
       await settled();
     },
 
@@ -479,7 +479,11 @@ export function installHpTest(selectors) {
   return preinstalled;
 }
 
+// Heavy optical proofs can wait for an actual software-rendered frame on a
+// small runner. Ordinary smokes keep their short readiness/debounce budgets.
+export const SOFTWARE_3D_FLOOR_TIMEOUT_MS = 60_000;
+
 /** Node-сторона: поставить фасад на открытую страницу. */
-export async function installHpTestOnPage(page) {
-  return page.evaluate(installHpTest, SELECTORS);
+export async function installHpTestOnPage(page, floorTimeoutMs) {
+  return page.evaluate(installHpTest, { selectors: SELECTORS, floorTimeoutMs });
 }

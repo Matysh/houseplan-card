@@ -2,10 +2,12 @@
 import assert from 'node:assert/strict';
 import { launch, checkAll, finish } from './serve.mjs';
 import { currentGraphFixture } from './helpers/graph-fixture.mjs';
+import { SOFTWARE_3D_FLOOR_TIMEOUT_MS } from './helpers/hp-test.mjs';
 import { fixtureWallKey } from './fixtures/wall-key.mjs';
 import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 
-const { page, browser } = await launch({ width: 900, height: 900 }, 1, [], { reducedMotion: 'no-preference' });
+const { page, browser } = await launch({ width: 900, height: 900 }, 1, [],
+  { reducedMotion: 'no-preference', floorTimeoutMs: SOFTWARE_3D_FLOOR_TIMEOUT_MS });
 await page.clock.install();
 await page.exposeFunction('driveSolarClock', ({ pause, advance, skip }) => {
   if (pause !== undefined) return page.clock.pauseAt(pause);
@@ -254,7 +256,8 @@ checkAll(res);
 await finish(browser, res);
 
 for (const fixture of [['solid', false], ['dashed', false], ['solid', true]]) {
-  const proof = await launch({ width: 900, height: 900 }, 1, [], { reducedMotion: 'reduce' });
+  const proof = await launch({ width: 900, height: 900 }, 1, [],
+    { reducedMotion: 'reduce', floorTimeoutMs: SOFTWARE_3D_FLOOR_TIMEOUT_MS });
   try {
     console.log(JSON.stringify(await paintedRoomBoundary(proof.page, ...fixture)));
   } finally {

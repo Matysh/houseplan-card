@@ -2,6 +2,7 @@
  * This is a synthetic host, not an ACL test of the owner's real HA. */
 import { launch, check, finish } from './serve.mjs';
 import { makeLargeHouseFixture } from './fixtures/large-house.mjs';
+import { SOFTWARE_3D_FLOOR_TIMEOUT_MS } from './helpers/hp-test.mjs';
 import { totalCleanFloorAreaM2 } from '../test-build/summary-panel-metrics.js';
 import { projectViewPlanPair } from '../test-build/view-source-coordinates.js';
 import { spaceModels } from '../test-build/space-geometry.js';
@@ -337,16 +338,20 @@ try {
   await page.unroute('**/floor-worker-*.js');
   await page.goto(new URL('/demo.html?panel-cold=1',page.url()).href,{waitUntil:'domcontentloaded'});
   await page.evaluate(async()=>{await import('/assets/houseplan-card.js');await customElements.whenDefined('houseplan-card');});
-  result.coldDocument=await page.evaluate(async fixture=>{
+  result.coldDocument=await page.evaluate(async ({fixture, paintTimeoutMs})=>{
     window.__card?.remove();
     const card=document.createElement('houseplan-card');let writes=0;
     const start=performance.now();let freshPair=0;
+    // Hold authoritative data until we have observed the cached frame. A
+    // fixed 2.5 s race measures SwiftShader speed, not cache-first ordering.
+    let releaseFreshPair;
+    const freshPairGate=new Promise(resolve=>{releaseFreshPair=resolve;});
     card.hass={language:'en',locale:{language:'en'},user:{id:'different-cache-user',is_admin:false},
       states:fixture.states,devices:fixture.devices,entities:fixture.entities,areas:fixture.areas,
       connection:{connected:true,subscribeEvents:async()=>()=>{},subscribeMessage:async()=>()=>{}},
       callWS:async message=>{
         if(message.type==='houseplan/config/get'||message.type==='houseplan/layout/get'){
-          await new Promise(resolve=>setTimeout(resolve,2500));freshPair=performance.now();
+          await freshPairGate;freshPair=performance.now();
           return message.type==='houseplan/config/get'?{config:structuredClone(fixture.config),rev:1,can_write:false,summary_panel_api:1}
             :{layout:structuredClone(fixture.layout),rev:1};
         }
@@ -355,20 +360,29 @@ try {
         if(/houseplan\/.*(?:set|save|delete)/.test(message.type))writes++;return{ok:true};},callService:async()=>{writes++;},localize:()=>null,
       formatEntityState:state=>state.state,config:{unit_system:{length:'km'}}};
     card.setConfig({type:'custom:houseplan-card',title:'Cache fixture',icon_size:3.4});document.getElementById('host').replaceChildren(card);
-    const until=async predicate=>{while(!predicate()){if(performance.now()-start>15000)throw Error('cold document did not paint '+JSON.stringify(card.houseplanFloorCacheDiagnostics()));await new Promise(resolve=>setTimeout(resolve,10));}};
-    await until(()=>card._floorPreparation?.diagnostic.firstCachedFullFrame>0);
-    const early=performance.now(),visible=!card._loadOk&&!card._booting&&!card._bootFading
-      &&!!card.renderRoot.querySelector('.dev')&&getComputedStyle(card.renderRoot.querySelector('.zoomwrap')).visibility==='visible';
-    const phases=structuredClone(card._floorPreparation.diagnostic);
-    let startupReappeared = false;
-    await until(()=>{
-      startupReappeared ||= !!card.renderRoot.querySelector('[data-hp-startup-pending],[data-hp-startup-finish]');
-      return card._loadOk&&card._floorPreparation.diagnostic.readyCurrentFrame>0;
-    });
-    const answer={visible,startupReappeared,beforeFresh:early<freshPair,
-      mountToCached:early-start,mountToFresh:freshPair-start,phases,noWrites:writes===0};
-    card.remove();return answer;
-  },fixture);
+    const until=async (label,predicate)=>{
+      const deadline=performance.now()+paintTimeoutMs;
+      while(!predicate()){
+        if(performance.now()>deadline)throw Error('cold document did not paint '+label+': '+JSON.stringify(card.houseplanFloorCacheDiagnostics()));
+        await new Promise(resolve=>setTimeout(resolve,10));
+      }
+    };
+    try {
+      await until('cached frame',()=>card._floorPreparation?.diagnostic.firstCachedFullFrame>0);
+      const cachedBeforeFresh = freshPair === 0;
+      const early=performance.now(),visible=!card._loadOk&&!card._booting&&!card._bootFading
+        &&!!card.renderRoot.querySelector('.dev')&&getComputedStyle(card.renderRoot.querySelector('.zoomwrap')).visibility==='visible';
+      const phases=structuredClone(card._floorPreparation.diagnostic);
+      let startupReappeared = false;
+      releaseFreshPair();
+      await until('authoritative frame',()=>{
+        startupReappeared ||= !!card.renderRoot.querySelector('[data-hp-startup-pending],[data-hp-startup-finish]');
+        return card._loadOk&&card._floorPreparation.diagnostic.readyCurrentFrame>0;
+      });
+      return {visible,startupReappeared,beforeFresh:cachedBeforeFresh&&freshPair>0,
+        mountToCached:early-start,mountToFresh:freshPair-start,phases,noWrites:writes===0};
+    } finally { card.remove(); releaseFreshPair(); }
+  },{fixture,paintTimeoutMs:isometric?SOFTWARE_3D_FLOOR_TIMEOUT_MS:15_000});
   console.log(JSON.stringify(result, null, 2));
   check('native worker used, not degraded', result.cold.scheduler.workerJobs > 0 && result.cold.scheduler.fallbackJobs === 0);
   check('disk hit before fresh pair includes devices', result.cachedBeforeFresh);

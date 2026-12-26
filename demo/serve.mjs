@@ -154,7 +154,7 @@ async function launchInternal(
   entry = '/demo.html',
   waitForCard = true,
 ) {
-  const { createPage, launchOptions, ...browserContextOptions } = contextOptions;
+  const { createPage, launchOptions, floorTimeoutMs, ...browserContextOptions } = contextOptions;
   const browser = await chromium.launch({ ...launchOptions, args: ['--no-sandbox', ...browserArgs] });
   try {
     await enforcePinnedBrowser(browser);
@@ -189,7 +189,7 @@ async function launchInternal(
   await page.goto(`http://demo.local${entry}`, { waitUntil: 'domcontentloaded' });
   await installHarnessIsoRuntimeHelper(page);
   if (!waitForCard) {
-    await installHpTestOnPage(page);
+    await installHpTestOnPage(page, floorTimeoutMs);
     return { page, browser };
   }
   await page.waitForFunction(() => window.__card?._model?.length > 0, { timeout: 9000 });
@@ -231,13 +231,13 @@ async function launchInternal(
   // #629: тестовый фасад window.__hpTest — публичный вход смока в сценарий.
   // Ставится последним: бандл к этому моменту исполнен, и `preinstalled`
   // честно отвечает, не определил ли его кто-то раньше харнесса.
-  await installHpTestOnPage(page);
+  await installHpTestOnPage(page, floorTimeoutMs);
   return { page, browser };
 }
 
 export const launch = (...args) => launchInternal(true, ...args);
 export const launchColdView = (...args) => launchInternal(false, ...args);
 /** A true cold panel document: fixture APIs exist, but neither frontend entry is loaded. */
-export const launchPanelCold = (viewport = { width: 1280, height: 800 }) => launchInternal(
-  false, viewport, 1, [], {}, ROOT, REPO_ROOT, '/demo.html?panel-cold=1', false,
+export const launchPanelCold = (viewport = { width: 1280, height: 800 }, contextOptions = {}) => launchInternal(
+  false, viewport, 1, [], contextOptions, ROOT, REPO_ROOT, '/demo.html?panel-cold=1', false,
 );
