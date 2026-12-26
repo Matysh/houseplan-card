@@ -7,8 +7,10 @@ Technical history and betas: [CHANGELOG.md](CHANGELOG.md).
 The 1.80.1 entry below is the owner's approved style example, translated into
 English. It does not rewrite the published release.
 
-Each entry's final link opens the milestone page by number with closed issues
-(`…/milestone/N?closed=1`), so it does not depend on the milestone title.
+Starting with 2.2.1, the final link opens a GitHub search for closed issues in
+the release milestone, selected by name, that have the `user-affected` label.
+Entries through 2.2.0 link to the milestone page by number with closed issues
+(`…/milestone/N?closed=1`).
 
 <!-- release: v2.2.1 -->
 <!-- base: v2.2.0 -->
