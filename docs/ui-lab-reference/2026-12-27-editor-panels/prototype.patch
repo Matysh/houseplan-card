@@ -1,0 +1,2884 @@
+diff --git a/src/editor-context-commands.ts b/src/editor-context-commands.ts
+index 79e48c7410b01f56f5c9dd7f909ac2f160dc5c04..47547461041c4bee58f4ee90938a5ebeef21aa10 100644
+--- a/src/editor-context-commands.ts
++++ b/src/editor-context-commands.ts
+@@ -15,6 +15,7 @@ export class EditorContextCommands {
+     const choose = (field?: string) => {
+       if (!this.runtime.selectEditorTarget(target)) return;
+       if (target.kind === 'roof' && !this.runtime.properties.wide) h._roofWindows.openCompact();
++      else if (target.kind === 'led' && !this.runtime.properties.wide) this.runtime.properties.openCompact(target.id, field);
+       else if (field) this.runtime.properties.focusContextField(field);
+     };
+     const property = (field?: string) => item('properties', h._t('btn.properties'), () => choose(field));
+@@ -91,7 +92,7 @@ export class EditorContextCommands {
+       case 'wall-face':
+         return [item('create-room', t('Create room', 'Создать комнату'), () => choose())];
+       case 'backdrop': {
+-        const open = () => { this.runtime._activateDecorTool('backdrop'); this.runtime.properties.select('backdrop', h._space); };
++        const open = () => { this.runtime._activateDecorTool('backdrop'); if (this.runtime.properties.select('backdrop', h._space)) this.runtime.properties.openCompact(h._space); };
+         const fields = this.runtime.properties.wide ? [
+           ...[['x', 'Position', 'Положение'], ['w', 'Scale', 'Масштаб'], ['angle', 'Rotate', 'Поворот'], ['opacity', 'Opacity', 'Прозрачность']]
+             .map(([key, en, ru]) => item(key, t(en, ru), () => { open(); this.runtime.properties.focusContextField(key); })),
+diff --git a/src/editor-quick-actions.ts b/src/editor-quick-actions.ts
+index 9b252e2241972800cf1bb6c5793161a5564b6148..672f2bb69e5e6c0738dd8049286a907e8a5d0842 100644
+--- a/src/editor-quick-actions.ts
++++ b/src/editor-quick-actions.ts
+@@ -2,6 +2,7 @@ import { html, nothing } from 'lit';
+ import { keyed } from 'lit/directives/keyed.js';
+ import { unitInput } from './editors/form-kit';
+ import { cmToField } from './wall-thickness';
++import { canEditOpeningFeatures } from './opening-features';
+ import type { HouseplanEditorRuntime } from './houseplan-editor-runtime';
+ import type { EditorMenuItem } from './editor-context-menu';
+ import type { EditorSecondaryModel } from './editor-secondary';
+@@ -40,7 +41,7 @@ function wallThickness(rt: HouseplanEditorRuntime, kind: 'contour' | 'partition'
+       }, cm, allRoom);
+     });
+   };
+-  return keyed(contextId + ':' + h._imperial, html`<form class="wall-inline" novalidate @submit=${apply}>
++  return keyed(contextId + ':' + h._imperial, html`<form class="wall-inline" data-wall-id=${id} data-initial=${initial} novalidate @submit=${apply}>
+     <label class="wall-value"><span>${h._t('wallthick.field')}</span>
+       ${unitInput({ fieldId: 'selection-wall-thickness', value: initial,
+         min: 0, max: 100 / (h._imperial ? 2.54 : 1), step: 'any',
+@@ -62,15 +63,15 @@ function wallThickness(rt: HouseplanEditorRuntime, kind: 'contour' | 'partition'
+ }
+ 
+ const icons: Record<string, string> = {
+-  properties: 'mdi:tune', settings: 'mdi:tune', 'room-settings': 'mdi:tune',
+-  hinges: 'mdi:swap-horizontal', side: 'mdi:swap-vertical', delete: 'mdi:delete-outline', resize: 'mdi:resize',
+-  split: 'mdi:call-split', merge: 'mdi:vector-combine', 'label-size': 'mdi:format-size', 'reset-label': 'mdi:restore',
+-  copy: 'mdi:content-copy', visibility: 'mdi:eye-off-outline', bind: 'mdi:link-variant', unbind: 'mdi:link-variant-off',
+-  icon: 'mdi:lightbulb-outline', clear: 'mdi:selection-off', distance: 'mdi:ruler', reset: 'mdi:image-refresh-outline',
+-  finish: 'mdi:check', cancel: 'mdi:close',
++  properties: 'mdi:tune', settings: 'mdi:cog-outline', 'room-settings': 'mdi:tune',
++  delete: 'mdi:delete-outline', resize: 'mdi:resize', split: 'mdi:call-split', merge: 'mdi:vector-combine',
++  'reset-label': 'mdi:restore', bind: 'mdi:link-variant', unbind: 'mdi:link-variant-off',
++  'desktop-mount': 'mdi:link-variant-off', 'tv-mount': 'mdi:link-variant-off',
++  clear: 'mdi:selection-off', distance: 'mdi:ruler',
++  finish: 'mdi:check',
+ };
+ 
+-/** Same commands and policy as the menus, presented within the existing editor tray. */
++/** Keep dialog entry points and unique actions. Delete stays last even when the dialog offers it too. */
+ export function compactSelection(rt: HouseplanEditorRuntime): EditorSecondaryModel | null {
+   const h = rt.host, p = rt.properties;
+   if (p.wide || p.panelOpen || !h._canEdit || h._kiosk || h._ledEditor?.tool) return null;
+@@ -78,33 +79,14 @@ export function compactSelection(rt: HouseplanEditorRuntime): EditorSecondaryMod
+   const identity = p.identity, led = h._ledEditor;
+   const short: Record<string, string> = {
+     settings: h._t('editor.quick_settings'), 'room-settings': h._t('editor.quick_settings'),
+-    hinges: p.t('hinge'), side: h._t('editor.quick_opening_side'),
+     resize: h._t('editor.quick_resize'), split: h._t('markup.split'), merge: h._t('markup.merge'),
+-    'label-size': h._t('editor.quick_label_size'), 'reset-label': h._t('btn.reset'),
+-    bind: h._t('editor.quick_link'), unbind: h._t('editor.quick_unlink'), icon: h._t('editor.quick_show_icon'),
+-    distance: h._t('decor.set_distance'), reset: h._t('btn.reset'),
+-    visibility: h._t('marker.hide'), copy: p.t('duplicate'), delete: h._t('btn.delete'),
++    'reset-label': h._t('btn.reset'), bind: h._t('editor.quick_link'), unbind: h._t('editor.quick_unlink'),
++    distance: h._t('decor.set_distance'), delete: h._t('btn.delete'),
+   };
+   function bar(kind: string, label: string, items: EditorMenuItem[]): EditorSecondaryModel | null {
+     if (!items.length) return null;
+-    const roomId = p.roomSelection?.id ?? h._resize.selectedRoomId;
+-    const anchor =
+-      kind === 'device' ? '[data-hp="device"][data-selected="true"]' :
+-      kind === 'opening' ? '[data-opening-selected] .op-outline' :
+-      kind === 'stair' ? '[data-hp="stair-frame"]' :
+-      kind === 'column' ? '.physical-hit.selected' :
+-      kind === 'partition' || kind === 'contour' ? undefined :
+-      kind === 'group' ? '.hp-prop-group-selection' :
+-      kind === 'backdrop' ? '.bdframe' :
+-      kind === 'led' ? (h._mode === 'plan' && led?.sel
+-        ? `.led-passive [data-led-strip="${CSS.escape(led.sel)}"] .led-core`
+-        : '.led-selected') :
+-      kind === 'roof' && h._roofWindows.selected ? `[data-hp="roof-window"][data-id="${CSS.escape(h._roofWindows.selected.id)}"] [data-hp="roof-aperture"]` :
+-      roomId && kind === 'room-resize' ? `[data-hp="room-resize"][data-room="${CSS.escape(roomId)}"]:not(.disabled)` :
+-      roomId && (kind === 'room' || kind === 'room-label')
+-        ? `[data-hp="room-label"][data-id="${CSS.escape(roomId)}"]` : undefined;
+     return {
+-      contextId, kind: 'selection', layout: 'actions', selectionAnchor: anchor,
++      contextId, kind: 'selection', layout: 'actions',
+       ariaLabel: h._t('editor.context_actions', { object: label }),
+       content: html`<div class="decor-selection-actions">
+         ${kind === 'led' && led ? keyed(contextId + ':' + led.nodeIndex + ':' + h._imperial,
+@@ -112,7 +94,6 @@ export function compactSelection(rt: HouseplanEditorRuntime): EditorSecondaryMod
+         <div class="editor-quick count-${items.length}" data-selection=${kind}>
+           ${items.map(item => {
+             const title = typeof item.label === 'string' ? item.label : short[item.key];
+-            const icon = item.key === 'visibility' && device?.hidden ? 'mdi:eye-outline' : icons[item.key];
+             return html`<button class="btn ${item.key === 'delete' ? 'danger' : 'ghost'}" data-hp="action"
+               data-action=${item.action ?? kind + '-' + item.key} aria-label=${title}
+               data-led-action=${kind === 'led' ? item.key : nothing}
+@@ -120,7 +101,7 @@ export function compactSelection(rt: HouseplanEditorRuntime): EditorSecondaryMod
+               @click=${() => rt._runEditorContext(contextId, () => {
+                 if (!item.disabled && !p.panelOpen && !h._editorSecondaryDialogBlocked) item.invoke();
+               })}>
+-              <ha-icon icon=${icon}></ha-icon><span>${short[item.key] ?? item.label}</span>
++              <ha-icon icon=${icons[item.key]}></ha-icon><span>${short[item.key] ?? item.label}</span>
+             </button>
+             ${item.key === 'properties' && (kind === 'contour' || kind === 'partition') && identity
+               ? wallThickness(rt, kind, identity.objectId, contextId) : nothing}`;
+@@ -134,6 +115,14 @@ export function compactSelection(rt: HouseplanEditorRuntime): EditorSecondaryMod
+   const properties = (id: string, name?: string) =>
+     action('properties', h._t('btn.properties'), () => p.openCompact(id), name);
+   const remove = (invoke: () => void, name?: string) => action('delete', h._t('btn.delete'), invoke, name);
++  // A settings dialog edits object-specific options. Keep the inspector reachable
++  // separately for exact placement of devices and stairs and individual LED nodes.
++  const withInspector = (id: string, items: EditorMenuItem[]) => {
++    const index = items[0]?.key === 'settings' ? 1 : 0;
++    const entry = properties(id);
++    if (identity?.kind !== 'led') entry.label = p.t('geometry');
++    return [...items.slice(0, index), entry, ...items.slice(index)];
++  };
+   const device = h._mode === 'devices' && identity?.kind === 'device' && h._selId
+     ? h._devices.find(d => d.id === h._selId && d.space === h._space && !d.marker?.removed) : undefined;
+   if (h._mode === 'decor') {
+@@ -144,40 +133,54 @@ export function compactSelection(rt: HouseplanEditorRuntime): EditorSecondaryMod
+     if (identity?.kind === 'backdrop' && h._decorTool === 'backdrop' && g.rect && !g.calibration) {
+       return bar('backdrop', h._t('decor.backdrop'), [
+         properties(identity.objectId), action('distance', h._t('decor.set_distance'), () => p.invoke(() => g.startDistance(h._imperial))),
+-        ...(g.transformed && !g.active ? [action('reset', h._t('decor.backdrop_reset'), () => g.resetTransform())] : []),
+       ]);
+     }
+-    return null; // A single decor object also has layer and mounting controls.
++    const selected = h._dtSel;
++    if (!selected) return null;
++    const label = selected.kind === 'model3d' ? selected.name : h._t(('decor.' + selected.kind) as any);
++    const detach = rt.decorDetachCommand();
++    return bar('decor', label, [
++      properties(selected.id),
++      ...(detach ? [action(detach.key, detach.label, () => rt.detachDecor(detach.key, selected.id))] : []),
++      remove(() => rt._deleteDecor(selected.id)),
++    ]);
+   }
+   if (led?.sel && (h._mode === 'devices' || h._tool === 'select')) {
+     const id = led.sel, strip = led.contextTarget(id);
+     if (!strip) return null;
+     // In Plan, a strip can be selected over the stairs. Route and binding changes belong to Devices.
+     if (h._mode === 'plan') return bar('led', strip.name, [properties(id)]);
+-    return bar('led', strip.name, led.contextActions(id));
++    // The device dialog can delete the device, not the strip. Its icon mode is in Properties.
++    return bar('led', strip.name, withInspector(id, led.contextActions(id).filter(item => item.key !== 'icon')));
+   }
+   if (device) {
+-    if (device.hidden) short.visibility = h._t('marker.show');
+-    short.delete = h._t('editor.quick_remove');
+-    const items = rt.deviceCopy.contextItems(device, undefined, true);
+-    return bar('device', device.name, items.map(item => item.key === 'delete'
+-      ? { ...item, label: h._t('editor.quick_remove_device') } : item));
++    const items = rt.deviceCopy.contextItems(device, undefined, true)
++      .filter(item => item.key === 'settings' || item.key === 'delete')
++      .map(item => item.key === 'delete' ? { ...item, label: h._t('editor.quick_remove_device') } : item);
++    return bar('device', device.name, withInspector(device.id, items));
+   }
+   if (h._mode !== 'plan') return null;
+   const id = identity?.objectId;
+   if (h._tool === 'resize' && h._resize.selectedRoomId) {
+-    const roomId = h._resize.selectedRoomId;
++    const commands = rt.roomMenu.actions(h._resize.selectedRoomId);
+     return bar('room-resize', h._t('markup.resize'), [
+-      rt.roomMenu.actions(roomId)[0],
++      ...commands.filter(item => item.key === 'settings'),
+       action('finish', h._t('editor.quick_finish'), () => rt._activateMarkupTool('select')),
++      ...commands.filter(item => item.key === 'delete'),
+     ]);
+   }
+   if (h._tool !== 'select') return null;
+   const roof = h._roofWindows;
+   if (roof.selected) return roof.compactOpen ? null : bar('roof', h._t('roof.title'), [
+-    action('properties', h._t('btn.properties'), () => roof.openCompact()), remove(() => roof.remove()),
++    action('properties', h._t('btn.properties'), () => roof.openCompact()),
++    remove(() => roof.remove()),
+   ]);
+-  if (id && identity?.kind === 'opening') return bar('opening', p.t('opening_settings'), rt.openingMenu.actions(id));
++  if (id && identity?.kind === 'opening') {
++    const features = p.selectedOpening?.opening_features;
++    const canDelete = !features || canEditOpeningFeatures(features.version, h._haOpeningFeaturesApi);
++    return bar('opening', p.t('opening_settings'), rt.openingMenu.actions(id)
++      .filter(item => item.key === 'settings' || (item.key === 'delete' && canDelete)));
++  }
+   if (id && identity?.kind === 'contour') return bar('contour', h._t('editor.quick_contour_wall'), [
+     properties(id),
+   ]);
+@@ -190,14 +193,15 @@ export function compactSelection(rt: HouseplanEditorRuntime): EditorSecondaryMod
+     ]);
+   }
+   const stair = rt.stairs.selected;
+-  if (stair) return bar('stair', h._t('markup.stairs'), [
++  if (stair) return bar('stair', h._t('markup.stairs'), withInspector(stair, [
+     action('settings', h._t('stairs.properties'), () => rt.stairs.openProperties(stair)),
+     remove(() => rt.stairs.deleteSelected()),
+-  ]);
++  ]));
+   const pick = p.roomSelection;
+   if (pick) {
+     const label = h._spaceModel()?.rooms.find(r => r.id === pick.id)?.name || h._t('room.default_name');
+-    if (pick.label) return bar('room-label', label, rt.editorTargetCommands({ kind: 'room-label', id: pick.id, label }));
++    if (pick.label) return bar('room-label', label, rt.editorTargetCommands({ kind: 'room-label', id: pick.id, label })
++      .filter(item => item.key !== 'label-size'));
+     return bar('room', label, rt.roomMenu.actions(pick.id));
+   }
+   return null;
+diff --git a/src/editor-secondary.styles.ts b/src/editor-secondary.styles.ts
+index 0f86979b4918dd67a0d919879f14e7179723ea98..778fd8a495fb408fb1c86349bcecf5bddabc30fa 100644
+--- a/src/editor-secondary.styles.ts
++++ b/src/editor-secondary.styles.ts
+@@ -12,37 +12,115 @@ import { editorFormKitCss, editorTilesCss } from './styles/form-kit-editor.style
+ const editorSecondaryBase = css`
+   /* Contextual editor controls float over the stage. Their appearance must
+      never alter stage height, viewport fitting or the pinned close action. */
++  ha-card {
++    --tray-bottom: max(10px, env(safe-area-inset-bottom));
++    --tray-inline: max(8px, env(safe-area-inset-left), env(safe-area-inset-right));
++  }
+   .editor-secondary-host {
+     position: absolute;
+-    inset: var(--sp-2) var(--sp-4) auto;
++    inset: auto var(--tray-inline) var(--tray-bottom);
++    max-height: calc(100% - var(--tray-bottom) - 6px);
+     z-index: 70;
+     display: flex;
+-    justify-content: flex-end;
++    justify-content: center;
+     pointer-events: none;
+   }
+-  .editor-secondary-host.kind-palette,
+-  .editor-secondary-host.kind-group {
++  /* Menus belong to the toolbar. On phones the launcher can be several
++     rows above the plan, so use the top left of the stage as their origin. */
++  .editor-secondary-host[data-submenu] {
++    inset: var(--sp-2) var(--tray-inline) auto;
+     justify-content: flex-start;
+   }
++  @container (min-width: 600px) {
++    /* Only the gap can shrink when labels and icons finish loading. */
++    .editor-secondary-host[data-submenu]::before {
++      content:''; flex:0 1 var(--menu-left, 0px);
++    }
++    .editor-secondary[data-layout=menu] { flex-shrink:0; }
++  }
++  /* Only bottom panels absorb the stage readout. */
++  .editor-secondary-host.open:not([data-submenu]) ~ .zoombadge,
++  ha-card:has(> .hp-properties[data-compact]) .stage .zoombadge { display:none; }
++  @keyframes hp-editor-badge-enter {
++    from { opacity:0; translate:0 6px; }
++  }
++  @media (prefers-reduced-motion: no-preference) {
++    .editor-secondary-host:is(.closed,[data-submenu]) ~ .zoombadge:not([hidden]) {
++      animation:hp-editor-badge-enter var(--hpf-appear-duration,180ms) var(--hpf-appear-easing,ease-out);
++    }
++  }
++  .editor-secondary, .hp-prop-head {
++    --zoom-slot:58px;
++    --zoom-motion:var(--hpf-disclosure-duration,220ms) var(--hpf-disclosure-easing,cubic-bezier(.2,0,.2,1));
++  }
++  /* The first row owns the readout. Rows centred within the remaining width
++     move back by half its width, with the same timing as the readout. */
++  .editor-secondary { --row-offset:0px; }
++  .editor-secondary:has(> .editor-zoom[aria-hidden=false]) { --row-offset:calc(var(--zoom-slot) / -2); }
++  .editor-secondary > .editor-zoom { align-self:flex-start; margin-block-start:8px; }
++  .editor-secondary-content > .editor-zoom { margin-inline-end:-6px; }
++  .editor-zoom {
++    flex: none;
++    width: 0;
++    height: 28px;
++    position: relative;
++    overflow: hidden;
++    opacity: 0;
++    pointer-events: none;
++    white-space: nowrap;
++    color: var(--primary-text-color);
++    font-size: 13px;
++    font-weight: 600;
++    font-variant-numeric: tabular-nums;
++    line-height: 28px;
++    text-align: center;
++    text-indent: -8px;
++    transition: width var(--zoom-motion),
++                opacity var(--hpf-leave-duration,140ms) ease;
++  }
++  .editor-zoom::after {
++    content: '';
++    position: absolute;
++    inset: 2px 6px 2px auto;
++    width: 1px;
++    background: var(--divider-color);
++  }
++  .editor-zoom[aria-hidden=false] { width:var(--zoom-slot); opacity:1; }
++  .hp-prop-head .editor-zoom { margin-inline-end:-6px; }
++  .hp-properties[data-hp=roof-properties][data-compact] .hp-prop-head {
++    display:grid; grid-template-columns:auto minmax(0,1fr); gap:2px 6px;
++  }
++  .hp-properties[data-hp=roof-properties] .editor-zoom { grid-row:1 / 3; }
++  @container (max-width: 380px) {
++    .editor-secondary, .hp-prop-head { --zoom-slot:50px; }
++    .editor-zoom { font-size:12px; }
++  }
++  @container (max-width: 349px) {
++    .editor-secondary, .hp-prop-head { --zoom-slot:44px; }
++    .editor-zoom { font-size:11px; text-indent:-5px; }
++    .editor-zoom::after { right:4px; }
++  }
++  .editor-secondary-body {
++    flex:auto; min-width:0; display:flex; align-items:center; gap:6px;
++  }
+   .editor-secondary {
++    box-sizing: border-box;
++    min-width: 0;
++    min-height: 0;
+     pointer-events: none;
+     max-width: 100%;
+     display: flex;
+     align-items: center;
+-    gap: var(--sp-3);
++    gap: 0;
+     opacity: 0;
+     visibility: hidden;
+-    transition:
+-      opacity var(--hpf-leave-duration,140ms) var(--hpf-leave-easing,ease),
+-      visibility 0s linear var(--hpf-leave-duration,140ms);
+     touch-action: auto;
+   }
+   .editor-secondary-host.open .editor-secondary {
+     pointer-events: auto;
+     opacity: 1;
+     visibility: visible;
+-    transition-duration: var(--hpf-appear-duration,180ms), 0s;
+-    transition-delay: 0s;
++    transition: opacity var(--hpf-appear-duration,180ms) var(--hpf-appear-easing,ease-out);
+   }
+   .editor-secondary-host.blocked .editor-secondary { pointer-events: none; }
+   .editor-secondary-content,
+@@ -59,9 +137,8 @@ const editorSecondaryBase = css`
+     white-space: nowrap;
+     padding-inline-end: var(--sp-4);
+   }
+-  .editor-secondary[data-layout=actions] {
+-    display:grid; align-items:stretch; gap:12px; width:352px; max-width:100%;
+-    box-sizing:border-box;
++  .editor-secondary[data-layout=actions] .editor-secondary-body {
++    display:grid; grid-template-columns:minmax(0,1fr); gap:12px;
+   }
+   .editor-secondary[data-layout=actions] .editor-context-label {
+     display:block; max-width:none; padding:0; border:0;
+@@ -69,42 +146,8 @@ const editorSecondaryBase = css`
+   .editor-secondary[data-layout=actions] .editor-secondary-content { display:block; overflow:visible; width:100%; }
+   .editor-secondary-content > .decor-selection-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; width:100%; min-width:0; }
+   :where(.editor-secondary) .decor-selection-actions > * { grid-column:1 / -1; }
+-  /* The selection bar floats inside the stage, keeping the camera and tools stationary. */
+-  .editor-secondary-host:has(.decor-quick,.editor-quick) {
+-    --quick-action-inset: max(10px,env(safe-area-inset-top),env(safe-area-inset-bottom));
+-    inset: auto max(8px,env(safe-area-inset-right)) var(--quick-action-inset) max(8px,env(safe-area-inset-left));
+-    justify-content: center;
+-  }
+-  .editor-secondary-host[data-selection-above]:has(.decor-quick,.editor-quick) {
+-    top: var(--quick-action-inset);
+-    bottom: auto;
+-  }
+-  .editor-secondary[data-layout=actions]:has(.decor-quick) {
+-    width: min(100%, 642px);
+-    padding: 7px;
+-    --hpf-kit-action-padding-inline: 5px;
+-  }
+-  :where(.editor-secondary) .decor-quick, :where(.editor-secondary) .decor-order { display: grid; gap: 6px; min-width: 0; }
+-  :where(.editor-secondary) .decor-quick { grid-template-columns: minmax(0,1fr) minmax(0,1.15fr) minmax(0,2.65fr) 44px; }
+-  :where(.editor-secondary) .decor-order { grid-template-columns: repeat(2, minmax(0,1fr)); }
+-  .editor-secondary .decor-quick .btn[data-action] { min-width: 0; gap: 5px; padding-block: 4px; font-size: 13px; }
+-  .editor-secondary .decor-quick .btn .hp-prop-icon { width: 17px; height: 17px; }
+-  @container (min-width: 600px) and (max-width: 673px) {
+-    .editor-secondary .decor-quick .btn[data-action] { font-size: 12px; gap: 3px; }
+-    .editor-secondary .decor-order .btn .hp-prop-icon { display: none; }
+-  }
+-  @container (max-width: 599px) {
+-    .editor-secondary[data-layout=actions]:has(.decor-quick) { width: min(100%,390px); }
+-    :where(.editor-secondary) .decor-quick { grid-template-columns: minmax(0,1fr) minmax(0,1.2fr) 44px; }
+-    :where(.editor-secondary) .decor-order { grid-column: 1 / -1; grid-row: 2; }
+-  }
+-  @container (max-width: 355px) {
+-    .editor-secondary .decor-quick .btn[data-action] { gap: 3px; font-size: 12px; }
+-    .editor-secondary .decor-order .btn .hp-prop-icon { display: none; }
+-  }
+   .editor-secondary[data-layout=actions]:has(.editor-quick) {
+     width: fit-content;
+-    padding: 7px;
+     --hpf-kit-action-padding-inline: 12px;
+   }
+   :where(.editor-secondary) .editor-quick { display:flex; gap:6px; min-width:0; }
+@@ -122,27 +165,27 @@ const editorSecondaryBase = css`
+     .editor-secondary[data-layout=actions]:has(.editor-quick) { --hpf-kit-action-padding-inline: 7px; }
+   }
+   @container (max-width: 599px) {
+-    .editor-secondary[data-layout=actions]:has(.editor-quick:is(.count-4,.count-5)) { width:min(100%,390px); }
+-    :where(.editor-secondary) .editor-quick:is(.count-4,.count-5) { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+-    :where(.editor-secondary) .editor-quick.count-5 { grid-template-columns: repeat(2,minmax(0,1fr)) 44px; }
+-    :where(.editor-secondary) .editor-quick.count-5 .danger { grid-column:3; grid-row:1 / 3; align-self:center; }
+-    .editor-secondary .editor-quick.count-4 .btn.danger[data-action] { width:100%; }
+-    :where(.editor-secondary) .editor-quick.count-4 .danger span { display:inline; }
++    .editor-secondary:has(.editor-quick[data-selection=room]) .editor-secondary-body { width:374px; }
++    :where(.editor-secondary) .editor-quick[data-selection=room] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) 44px; }
++    :where(.editor-secondary) .editor-quick[data-selection=room] .danger { grid-column:3; grid-row:1; }
++    @media (min-height:501px) {
++      /* Half of the last column (44px) and its gap (6px). */
++      .editor-quick[data-selection=room] :is([data-action=room-split],[data-action=room-merge]) {
++        translate:calc(25px + var(--row-offset)) 0;
++      }
++    }
+     .editor-secondary .editor-quick .btn[data-action] { gap:4px; padding:4px 5px; }
+   }
+   @container (max-width: 379px) {
+     .editor-secondary .editor-quick .btn[data-action] { font-size:12px; }
+-    :where(.editor-secondary) .editor-quick.count-3 .btn:last-child:not(.danger) span { display:none; }
+   }
+   @media (max-height: 500px) {
+-    .editor-secondary[data-layout=actions]:has(.decor-quick,.editor-quick) { width:fit-content; }
+-    .editor-secondary[data-layout=actions] :is(.decor-quick,.editor-quick) { display:flex; }
+-    .editor-secondary :is(.decor-quick,.editor-quick) .btn[data-action] {
++    .editor-secondary[data-layout=actions]:has(.editor-quick) .editor-secondary-body { width:auto; }
++    .editor-secondary[data-layout=actions] .editor-quick { display:flex; }
++    .editor-secondary .editor-quick .btn[data-action] {
+       flex:none; width:44px; min-height:44px; gap:0; font-size:0; padding:0;
+     }
+-    .editor-secondary .editor-quick.count-4 .btn.danger[data-action] { width:44px; }
+     .editor-secondary .editor-quick .btn span { display:none; }
+-    .editor-secondary .decor-quick .decor-order .btn .hp-prop-icon { display:block; }
+   }
+   /* The active node and the actions share one floating tray. Keep the buttons together. */
+   .editor-secondary[data-layout=actions]:has(.editor-quick[data-selection=led]) { width:fit-content; }
+@@ -158,14 +201,21 @@ const editorSecondaryBase = css`
+   :where(.editor-secondary) .led-node-height-input { width:108px; }
+   .editor-secondary .led-node-height-input .hpf-unit { width:100%; height:44px; }
+   :where(.editor-secondary) .led-node-height .hpf-error { flex-basis:100%; margin:0; font-size:12px; text-align:center; }
+-  .editor-secondary .editor-quick[data-selection=led] { display:flex; justify-content:center; }
+-  @container (max-width: 835px) {
++  .editor-secondary .editor-quick[data-selection=led] { display:flex; flex-wrap:wrap; justify-content:center; }
++  @container (max-width: 979px) {
+     .editor-secondary .editor-quick[data-selection=led] .btn[data-action] {
+       flex:none; width:44px; padding:0; gap:0;
+     }
+     .editor-secondary .editor-quick[data-selection=led] .btn span { display:none; }
+   }
+ 
++  @container (max-width: 599px) {
++    .editor-secondary .decor-selection-actions:has(> .led-node-height) {
++      flex-direction:column; flex-wrap:nowrap;
++    }
++    .editor-secondary .editor-quick[data-selection=led] { order:-1; gap:4px; }
++    .editor-secondary .led-node-height { translate:var(--row-offset) 0; transition:translate var(--zoom-motion); }
++  }
+   /* Keep the field and the confirmation on one line even with a phone keyboard open. */
+   .editor-secondary .editor-quick:has(.wall-inline) {
+     display:grid; grid-auto-flow:column; grid-auto-columns:max-content;
+@@ -185,48 +235,47 @@ const editorSecondaryBase = css`
+   :where(.editor-secondary) .wall-scope select { max-width:100%; }
+   :where(.editor-secondary) .wall-scope hp-settings-select::part(control) { padding-inline:9px; gap:5px; font-size:13px; }
+   :where(.editor-secondary) .wall-scope hp-settings-select::part(label) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+-  @container (max-width: 800px) {
++  @container (max-width: 858px) {
+     .editor-secondary .editor-quick:has(.wall-scope input:checked):has(hp-settings-select) { grid-template-columns:repeat(3,max-content); }
+     :where(.editor-secondary) .wall-scope:has(input:checked):has(hp-settings-select) {
+       grid-row:2; grid-column:1 / -1; contain:inline-size;
++      translate:var(--row-offset) 0; transition:translate var(--zoom-motion);
+       display:grid; grid-template-columns:minmax(0,1fr) 49%; gap:8px;
+     }
+     .editor-secondary .wall-scope hp-settings-select { width:100%; }
+     :where(.editor-secondary) .wall-scope label { line-height:1.28; }
+     :where(.editor-secondary) .wall-scope input { flex:none; }
+   }
+-  @container (max-width: 619px) {
++  @container (max-width: 677px) {
+     .editor-secondary .editor-quick:has(.wall-scope) { grid-template-columns:repeat(3,max-content); }
+-    :where(.editor-secondary) .wall-scope { grid-row:2; grid-column:1 / -1; }
++    :where(.editor-secondary) .wall-scope {
++      grid-row:2; grid-column:1 / -1; translate:var(--row-offset) 0; transition:translate var(--zoom-motion);
++    }
+   }
+-  @container (max-width: 469px) {
++  @container (max-width: 529px) {
+     .editor-secondary .editor-quick:has(.wall-inline) { column-gap:6px; }
+     .editor-secondary .editor-quick[data-selection=partition] .btn.ghost { width:44px; padding:0; }
+     :where(.editor-secondary) .editor-quick[data-selection=partition] .btn.ghost span { display:none; }
+   }
+-  @container (max-width: 379px) {
++  @container (max-width: 437px) {
+     .editor-secondary .editor-quick[data-selection=contour] .btn.ghost { width:44px; padding:0; }
+     :where(.editor-secondary) .editor-quick[data-selection=contour] .btn.ghost span { display:none; }
+   }
+-  @container (max-width: 349px) {
++  @container (max-width: 389px) {
+     .editor-secondary .editor-quick[data-selection=partition] { column-gap:4px; }
+     .editor-secondary .editor-quick[data-selection=partition] .wall-value { gap:5px; }
+     .editor-secondary .editor-quick[data-selection=partition] .hpf-unit { width:80px; }
+   }
+-  @container (max-width: 315px) {
++  @container (max-width: 359px) {
++    .editor-secondary .editor-quick[data-selection=contour] .hpf-unit { width:80px; }
+     :where(.editor-secondary) .editor-quick[data-selection=partition] .wall-value > span:first-child { display:none; }
+   }
+-  @container (max-width:700px) {
+-    .editor-secondary-host:has(.wall-inline) ~ .zoombadge { bottom:calc(78px + env(safe-area-inset-bottom)); }
+-  }
+-  @container (max-width:619px) {
+-    .editor-secondary-host:has(.wall-scope) ~ .zoombadge { bottom:calc(126px + env(safe-area-inset-bottom)); }
+-  }
+   .editor-secondary.kind-palette {
+     width: min(760px, 100%);
+     align-items: stretch;
+     overflow: hidden;
+   }
++  .editor-secondary.kind-palette .editor-secondary-body,
+   .editor-secondary.kind-palette .editor-secondary-content,
+   .editor-secondary.kind-palette .furnpalette {
+     width: 100%;
+@@ -237,7 +286,6 @@ const editorSecondaryBase = css`
+     background: transparent;
+   }
+ 
+-  .editor-secondary .bdhint { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+   .editor-secondary .dfill { display:inline-flex; align-items:center; gap:var(--sp-2); }
+   .editor-secondary .editor-quick.wall-drawing {
+     display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center;
+@@ -258,57 +306,118 @@ const editorSecondaryBase = css`
+   .editor-secondary .wall-drawing .hint > [aria-hidden=true] { visibility:hidden; }
+   .editor-secondary .wall-drawing .rangehint { color:var(--error-color, #db4437); }
+   .editor-secondary .wall-drawing .hint:last-child { grid-column:2 / -1; padding-inline-end:4px; }
+-  @container (max-width: 580px) {
++  @container (max-width: 638px) {
+     .editor-secondary .editor-quick.wall-drawing {
+       grid-template-columns:minmax(0,1fr) auto; gap:7px; max-width:380px;
+     }
+     .editor-secondary .wall-drawing .drawwall { grid-template-columns:minmax(0,1fr) auto; white-space:normal; }
+     .editor-secondary .wall-drawing .hint, .editor-secondary .wall-drawing .hint:last-child {
+-      grid-column:1 / -1; grid-row:2; padding:0 5px 2px;
++      grid-column:1 / -1; grid-row:2; padding:0 5px 2px; text-align:center;
++      translate:var(--row-offset) 0; transition:translate var(--zoom-motion);
+     }
+   }
+-  .editor-secondary-host:has(.wall-drawing) ~ .zoombadge { bottom:calc(140px + env(safe-area-inset-bottom)); }
+   .editor-secondary hp-color-opacity { flex:0 0 auto; }
+   .editor-secondary .drawwall { display:inline-flex; align-items:center; gap:var(--sp-3); white-space:nowrap; }
+-  @container (min-width: 560px) and (max-width: 899px) {
+-    .editor-secondary-content,
+-    .editor-group-items {
+-      flex-wrap: wrap;
+-      justify-content: flex-end;
++  .editor-secondary:not([data-layout=actions]):not(.kind-palette) .editor-secondary-body,
++  .editor-secondary:not([data-layout=actions]):not(.kind-palette) .editor-secondary-content,
++  .editor-group-items {
++    flex-wrap: wrap;
++    justify-content: center;
++    gap: 6px;
++  }
++  .editor-group-items, .editor-secondary-content { max-width: 100%; }
++  /* Keep controls in place during the zoom transition. The stage is the
++     sizing container. Subtract the margins and 2 × (7px padding + 1px border). */
++  .editor-secondary:not(.kind-palette):not([data-layout=menu]) .editor-secondary-body {
++    max-width:calc(100cqw - 2 * var(--tray-inline) - 16px - var(--zoom-slot));
++  }
++  .editor-secondary .editor-secondary-body:has(.editor-secondary-content > .editor-zoom) {
++    max-width:calc(100cqw - 2 * var(--tray-inline) - 16px);
++  }
++  .editor-secondary-content:has(> .editor-zoom) {
++    text-align:center;
++  }
++  .editor-secondary .editor-secondary-content > .editor-zoom + :is(.drawwall,.hint,.bdhint,[data-led-hint],[role=status]),
++  .editor-secondary .vaccalbar > .hint {
++    max-width:min(390px, calc(100cqw - 2 * var(--tray-inline) - 16px - var(--zoom-slot)));
++  }
++  .editor-secondary .vaccalbar { display: contents; }
++  .editor-secondary .drawwall .rangehint { font-size:12px; }
++  .editor-secondary.kind-palette .furnhd .btn,
++  .editor-secondary.kind-palette .furnbody .btn:not(.imageassetdelete) { min-height:44px; min-width:44px; }
++  .editor-secondary:not([data-layout=actions]) :is(.hint,.bdhint,[data-led-hint],[role=status]) {
++    white-space: normal;
++    overflow-wrap: anywhere;
++    max-width: min(390px,100%);
++    padding-inline: 5px;
++    box-sizing: border-box;
++    font-size: 12px;
++    line-height: 1.35;
++  }
++  .editor-secondary:not([data-layout=actions]) .drawwall {
++    max-width: 100%;
++    flex-wrap: wrap;
++    justify-content: center;
++    white-space: normal;
++  }
++  .editor-secondary:not([data-layout=actions]) .hpf-unit { min-height:44px; box-sizing:border-box; }
++  .editor-secondary:not(.kind-palette):not([data-layout=actions]) .btn {
++    max-width: 100%; min-width: 44px; font-size:13px;
++    padding-inline: 10px; white-space:normal; overflow-wrap:anywhere;
++  }
++  @container (max-width: 599px) {
++    .editor-context-label { display:none; }
++    .editor-secondary:not([data-layout=actions]) .drawwall .rangehint { flex-basis:100%; text-align:center; }
++  }
++  @media (max-height: 500px) {
++    .editor-secondary:not(.kind-palette) { align-items:safe center; overflow:auto; scrollbar-width:thin; }
++    .editor-secondary .editor-context-label { display:none; }
++  }
++  @container (max-width: 759px) {
++    .editor-secondary.kind-group:has(.editor-group-item:nth-child(4)) .editor-context-label { display:none; }
++    .editor-secondary .editor-group-items:has(> :nth-child(4)) .btn.editor-group-item {
++      padding-inline:5px; font-size:12px; gap:4px;
++    }
++  }
++  @container (max-width: 599px) {
++    .editor-secondary .editor-group-items:has(> :nth-child(3)) {
++      display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:340px;
++    }
++    .editor-secondary .editor-group-items:has(> :nth-child(3)) .btn.editor-group-item {
++      font-size:12px; padding-inline:4px; gap:4px; line-height:1.2;
+     }
++    .editor-secondary .editor-group-item[data-group-item=delroom] { grid-column:2; grid-row:1; }
++    .editor-secondary .editor-group-item:nth-child(odd):last-child { grid-column:1 / -1; }
+   }
+-  @container (max-width: 559px) {
+-    .editor-secondary-host { inset-inline: var(--sp-4); }
+-    .editor-secondary { max-width: 100%; }
+-    .editor-secondary-content,
+-    .editor-group-items {
+-      overflow-x: auto;
+-      scrollbar-width: thin;
++  @media (min-height:501px) {
++    @container (max-width: 439px) {
++      .editor-secondary .editor-quick:is([data-selection=room],.count-3:not([data-selection=led])) .btn:not(.danger) ha-icon { display:none; }
+     }
+-    .editor-secondary-content > *,
+-    .editor-group-items > * { flex: none; }
+-    .editor-secondary-content:has([data-action="distance-cancel"]) {
+-      flex-wrap: wrap;
+-      justify-content: flex-end;
++  }
++  @container (max-width: 365px) {
++    .editor-secondary .editor-secondary-content:has(> .decor-default-color) .drawwall {
++      font-size:12px; gap:4px;
+     }
+-    .editor-secondary-content:has([data-action="distance-cancel"]) > [role="status"] {
+-      flex: 1 1 7rem;
+-      white-space: normal;
+-      overflow-wrap: anywhere;
+-      font-size: 13px;
++    .editor-secondary .decor-default-color + .drawwall .hpf-unit { width:72px; }
++  }
++  @media (prefers-reduced-motion:no-preference) {
++    /* Keep the kit's colour transitions alongside the grid offset. */
++    .editor-secondary .editor-quick[data-selection=room] .btn[data-action] {
++      --action-paint:var(--hpf-paint-duration,160ms) var(--hpf-paint-easing,ease);
++      transition:background var(--action-paint), color var(--action-paint), border-color var(--action-paint),
++                 box-shadow var(--action-paint), translate var(--zoom-motion);
+     }
+-    .editor-context-label { display: none; }
+   }
+   @media (prefers-reduced-motion: reduce) {
+-    .editor-secondary { transition: none; }
++    .editor-secondary, .hp-prop-head { --zoom-motion:0s; }
++    .editor-secondary, .editor-zoom { transition:none; }
+   }
+ `;
+ 
+ export const editorSecondaryStyles = unsafeCSS(editorSecondaryBase.cssText + editorFormKitCss
+-  + floatingSurfaceCss('.editor-secondary', '6px 8px')
+-  + floatingSurfaceCss('.editor-secondary[data-layout=actions]', '16px')
++  + floatingSurfaceCss('.editor-secondary', '7px')
+   + floatingSurfaceCss('.editor-secondary.kind-palette', '0')
+   + editorTilesCss('.furnitem')
+   + editorTilesCss('.furnitem.furncategory', 'category')
+   + editorTilesCss('.imageasset .furnitem', 'asset')
+-  + settingsActionsCss('.editor-secondary .decor-selection-actions .btn'));
++  + settingsActionsCss('.editor-secondary:not(.kind-palette) .btn'));
+diff --git a/src/editor-secondary.ts b/src/editor-secondary.ts
+index 45706da194275735aa80504cde0e1ef359f3dd60..a6d4f029dff4c9dd8f84262c9933851b76c737c6 100644
+--- a/src/editor-secondary.ts
++++ b/src/editor-secondary.ts
+@@ -1,7 +1,7 @@
+-import { html, nothing, type TemplateResult } from 'lit';
+-import { controlMotion, controlSurfaceFrames } from './ui-motion';
++import { editorZoom } from './editor-zoom';
++import { html, noChange, nothing, type TemplateResult } from 'lit';
++import { controlMotion, controlMotionReduced, controlSurfaceFrames } from './ui-motion';
+ import { focusCompositeButton } from './ui-button-tab-focus';
+-import { selectionTraySide } from './canvas-surface-gestures';
+ 
+ export type EditorSecondaryKind =
+   | 'selection'
+@@ -16,8 +16,7 @@ export interface EditorSecondaryModel {
+   kind: EditorSecondaryKind;
+   ariaLabel: string;
+   visibleLabel?: string;
+-  layout?: 'actions';
+-  selectionAnchor?: string;
++  layout?: 'actions' | 'menu';
+   content: TemplateResult;
+   launcherId?: string;
+   dismissPolicy?: 'outside' | 'stay-open-on-canvas';
+@@ -98,6 +97,10 @@ export class EditorSecondaryController {
+ 
+   constructor(private readonly host: EditorSecondaryHost) {}
+ 
++  get showingSelection(): boolean {
++    return this._currentModel?.kind === 'selection' || this._currentModel?.kind === 'mixed';
++  }
++
+   get hasOpenGroup(): boolean {
+     return this._openGroupId !== null;
+   }
+@@ -111,7 +114,54 @@ export class EditorSecondaryController {
+     return groups.find((group) => group.id === this._openGroupId) || null;
+   }
+ 
++
++  // Keep the actual controls (including live field values) until fade-out.
++  // Lit skips this part during the exit, but selection is already cleared.
++  private _exit?: { element: HTMLElement; animation: Animation; compact: boolean };
++  private _hadCompactPanel = false;
++
++  private _cancelExit(): void {
++    const exit = this._exit;
++    if (!exit) return;
++    this._exit = undefined;
++    exit.animation.cancel();
++    exit.element.inert = false;
++  }
++
++  private _holdExit(compact: boolean, wasOpen: boolean, allow: boolean): boolean {
++    if (this._exit?.compact === compact && !allow) this._cancelExit();
++    if (!allow || !wasOpen) return this._exit?.compact === compact;
++    const element = this.host.root().querySelector<HTMLElement>(compact
++      ? '.hp-properties[data-compact]' : '.editor-secondary-host.open .editor-secondary');
++    const view = element?.ownerDocument.defaultView;
++    if (!element?.animate || !view || element.inert || controlMotionReduced(view)) return false;
++    this._cancelExit();
++    const opacity = view.getComputedStyle(element).opacity;
++    const leaveY = element.dataset.layout === 'menu' ? '-6px' : '6px';
++    element.inert = true;
++    const animation = element.animate([
++      { opacity, translate: '0 0' }, { opacity: 0, translate: '0 ' + leaveY },
++    ], { ...controlMotion.leave, fill: 'forwards' });
++    this._exit = { element, animation, compact };
++    const finish = () => {
++      if (this._exit?.animation !== animation) return;
++      this._cancelExit();
++      this.host.requestUpdate();
++    };
++    void animation.finished.then(finish, finish);
++    return true;
++  }
++
++  renderProperties(value: TemplateResult | typeof nothing | undefined, compact: boolean) {
++    const wasOpen = this._hadCompactPanel;
++    this._hadCompactPanel = compact && !!value && value !== nothing;
++    const close = compact && !this._hadCompactPanel && !this._blocked && !this._currentModel;
++    return this._holdExit(true, wasOpen, close) ? noChange : value;
++  }
++
+   reset(): void {
++    this._cancelExit();
++    this._hadCompactPanel = false;
+     this._openGroupId = null;
+     this._contentAnimation?.cancel();
+     this._contentAnimation = undefined;
+@@ -212,9 +262,9 @@ export class EditorSecondaryController {
+     return {
+       contextId,
+       kind: 'group',
++      layout: 'menu',
+       launcherId: group.id,
+       ariaLabel: copy.openGroup(group.label),
+-      visibleLabel: group.label,
+       content: html`<div class="editor-group-items"
+         @keydown=${(event: KeyboardEvent) => this._groupKeydown(event)}>
+         ${group.items.map((item) => html`<button
+@@ -239,13 +289,19 @@ export class EditorSecondaryController {
+     return undefined;
+   }
+ 
+-  render(model: EditorSecondaryModel | null, blocked: boolean): TemplateResult {
++  render(model: EditorSecondaryModel | null, blocked: boolean, replacing = false): TemplateResult | typeof noChange {
++    const wasOpen = !!this._currentModel && !this._blocked;
+     this._currentModel = model;
+     this._blocked = blocked;
++    if (this._holdExit(false, wasOpen, !model && !blocked && !replacing)) return noChange;
+     const kind = model?.kind || 'hidden';
++    // Let free-flowing tools wrap the readout with their first row. Selection
++    // and tool grids instead reserve a stable leading column while zoom fades.
++    const submenu = model?.layout === 'menu';
++    const wrapZoom = (kind === 'operation' || kind === 'tool') && model?.layout !== 'actions';
+     return html`<div
+       class="editor-secondary-host kind-${kind} ${model ? 'open' : 'closed'} ${blocked ? 'blocked' : ''}"
+-      aria-hidden=${model ? 'false' : 'true'}>
++      ?data-submenu=${submenu} aria-hidden=${model ? 'false' : 'true'}>
+       <div id="hp-editor-secondary" class="editor-secondary kind-${kind}"
+         data-layout=${model?.layout ?? nothing}
+         data-hp=${model ? 'tray' : nothing}
+@@ -266,41 +322,17 @@ export class EditorSecondaryController {
+         @click=${stopPropagation}
+         @dblclick=${stopPropagation}
+         @wheel=${stopPropagation}>
+-        ${model?.visibleLabel
+-          ? html`<span class="editor-context-label ${model.layout === 'actions' ? 'hpf-heading' : ''}">${model.visibleLabel}</span>` : nothing}
+-        <div class="editor-secondary-content">${model?.content || nothing}</div>
++        ${model && !wrapZoom && !submenu ? editorZoom : nothing}
++        <div class="editor-secondary-body">
++          ${model?.visibleLabel
++            ? html`<span class="editor-context-label ${model.layout === 'actions' ? 'hpf-heading' : ''}">${model.visibleLabel}</span>` : nothing}
++          <div class="editor-secondary-content">${wrapZoom ? editorZoom : nothing}${model?.content || nothing}</div>
++        </div>
+       </div>
+     </div>`;
+   }
+ 
+-  /** Position only floating selection actions; never resize or move the plan. */
+-  placeSelectionActions(): void {
+-    const root = this.host.root();
+-    const tray = root.querySelector<HTMLElement>('.editor-secondary-host');
+-    const selector = !this._blocked ? this._currentModel?.selectionAnchor : undefined;
+-    if (!tray) return;
+-    const bar = selector ? tray.querySelector<HTMLElement>('.editor-quick,.decor-quick')?.closest('.editor-secondary') : null;
+-    const stage = bar ? tray.closest('.stage') : null;
+-    // Resizing a room has several separate handles instead of a single outline.
+-    const anchors = stage && selector ? stage.querySelectorAll(selector) : [];
+-    let bounds: Pick<DOMRectReadOnly, 'left' | 'right' | 'top' | 'bottom'> | null = null;
+-    for (const anchor of anchors) {
+-      if (!anchor.getClientRects().length) continue;
+-      const rect = anchor.getBoundingClientRect();
+-      bounds = bounds ? {
+-        left: Math.min(bounds.left, rect.left), right: Math.max(bounds.right, rect.right),
+-        top: Math.min(bounds.top, rect.top), bottom: Math.max(bounds.bottom, rect.bottom),
+-      } : rect;
+-    }
+-    const current = tray.hasAttribute('data-selection-above') ? 'top' : 'bottom';
+-    const side = bounds && bar && stage
+-      ? selectionTraySide(stage.getBoundingClientRect(), bar.getBoundingClientRect(), bounds, current)
+-      : 'bottom';
+-    if (side !== current) tray.toggleAttribute('data-selection-above', side === 'top');
+-  }
+-
+   afterRender(): void {
+-    this.placeSelectionActions();
+     const root = this.host.root();
+     if (this._blocked) {
+       if (this._openGroupId) this.closeGroup(false);
+@@ -309,7 +341,7 @@ export class EditorSecondaryController {
+     this._syncGlobalDismissListener();
+     const secondary = root.querySelector<HTMLElement>('.editor-secondary');
+     const previousContext = this._renderedContext;
+-    const context = secondary?.dataset.contextId || '';
++    const context = this._currentModel ? secondary?.dataset.contextId || '' : '';
+     if (context && previousContext && context !== previousContext
+       && !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
+       this._contentAnimation?.cancel();
+@@ -327,15 +359,23 @@ export class EditorSecondaryController {
+       target?.focus?.();
+       this._focusOwned = !!context;
+     }
+-    if (this._currentModel?.kind === 'palette' && this._currentModel.launcherId) {
+-      const paletteLauncher = [...root.querySelectorAll<HTMLElement>('[data-editor-palette]')]
+-        .find((element) => element.dataset.editorPalette === this._currentModel?.launcherId);
+-      if (!paletteLauncher || paletteLauncher.offsetParent === null) this._currentModel.dismiss?.();
++    const palette = this._currentModel?.kind === 'palette' ? this._currentModel : null;
++    const launcherId = this._openGroupId || palette?.launcherId;
++    if (!launcherId) return;
++    const attribute = this._openGroupId ? 'data-editor-group' : 'data-editor-palette';
++    const launcher = [...root.querySelectorAll<HTMLElement>('[' + attribute + ']')]
++      .find(button => button.getAttribute(attribute) === launcherId && button.offsetParent !== null);
++    if (!launcher) {
++      if (this._openGroupId) this.closeGroup(true);
++      else palette?.dismiss?.();
++      return;
++    }
++    if (secondary?.dataset.layout === 'menu' && secondary.parentElement) {
++      // The toolbar can wrap. Keep the menu below the last row, inside the stage.
++      const host = secondary.parentElement;
++      const left = launcher.getBoundingClientRect().left - host.getBoundingClientRect().left;
++      host.style.setProperty('--menu-left', Math.max(0, left) + 'px');
+     }
+-    if (!this._openGroupId) return;
+-    const launcher = [...root.querySelectorAll<HTMLButtonElement>('[data-editor-group]')]
+-      .find((button) => button.dataset.editorGroup === this._openGroupId);
+-    if (!launcher || launcher.offsetParent === null) this.closeGroup(true);
+   }
+ 
+   /**
+diff --git a/src/editor-touch-hints.ts b/src/editor-touch-hints.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..46554171def1e18491bf11a7a531eeaee708907d
+--- /dev/null
++++ b/src/editor-touch-hints.ts
+@@ -0,0 +1,14 @@
++// Choose instructions by the primary input, independent of the inspector width.
++// Keep the MediaQueryList live across pointer changes, including tablet mode.
++let touchInput: MediaQueryList | undefined;
++export function touchEditorHints(): boolean {
++  if (typeof window === 'undefined' || !window.matchMedia) return false;
++  touchInput ??= window.matchMedia('(pointer: coarse), (hover: none)');
++  return touchInput.matches;
++}
++
++/** Only editor strings with an explicit touch variant can change. */
++export function editorHintKey<K extends string>(key: K, dictionary: Record<K, string>): K {
++  const alternate = key + '_touch';
++  return Object.prototype.hasOwnProperty.call(dictionary, alternate) && touchEditorHints() ? alternate as K : key;
++}
+diff --git a/src/editor-zoom.ts b/src/editor-zoom.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..8d7a6294677be28af85bc79c6658aaa0a128819b
+--- /dev/null
++++ b/src/editor-zoom.ts
+@@ -0,0 +1,4 @@
++import { html } from 'lit';
++
++/** The live viewport writes the same reading as the standalone plan badge. */
++export const editorZoom = html`<span class="editor-zoom" data-hp-editor-zoom aria-hidden="true"></span>`;
+diff --git a/src/editors/properties/catalog.ts b/src/editors/properties/catalog.ts
+index d10859ec79cd84ffb03e9c4bae8f8eeb258feba3..9f24b963ebaf9136b8d3492978fd29a0fa9c086a 100644
+--- a/src/editors/properties/catalog.ts
++++ b/src/editors/properties/catalog.ts
+@@ -162,6 +162,14 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
+           min: WALL_CUT_BOUNDS[0], max: WALL_CUT_BOUNDS[1], placeholder: isoWallSectionHeightCm(space),
+         } as const] : []),
+         angle(canonicalPropertiesAngle(Math.atan2(wall.b[1] - wall.a[1], wall.b[0] - wall.a[0]) * 180 / Math.PI), true), disabled('scale', 'scale', '%')];
++      // A room is a draft scope, never a property persisted on the wall.
++      if (target.kind === 'contour') {
++        const owners = (space.rooms ?? []).filter(room => room.id && room.wall_ids?.includes(wall.id));
++        if (owners.length) geometry.splice(2, 0, {
++          key: 'wall_scope', label: 'wall_scope', control: 'select', wide: true, value: '',
++          options: owners.map(room => ({ value: room.id!, label: room.name || room.id! })),
++        });
++      }
+       positionHint = target.kind === 'contour' ? 'contour_context' : freedom.every(Boolean) ? undefined : 'connected_hint';
+       geometryHint = target.kind === 'contour' ? 'contour_geometry_hint' : 'wall_hint';
+       if (target.kind === 'contour') actions[0].disabled = 'contour_delete_reason';
+diff --git a/src/editors/properties/editor.ts b/src/editors/properties/editor.ts
+index 125ce29a87fb90689bdf6a4c878844a436ce1ee8..6e877da7897c0b14051bf0e394c9b9a11ff745c2 100644
+--- a/src/editors/properties/editor.ts
++++ b/src/editors/properties/editor.ts
+@@ -90,6 +90,7 @@ export class PropertiesEditor {
+   private dimensionCache: { key: string; value: ReturnType<typeof buildOpeningDimensionContext> } | null = null;
+   private observer: ResizeObserver | null = null;
+   private observed: Element | null = null;
++  private observedStage: Element | null = null;
+   /** Called by the card's capture handler, before picking and object drags.
+    * The selected decor object can still move as part of its current draft. */
+   guardStagePress(event: PointerEvent): boolean {
+@@ -110,7 +111,7 @@ export class PropertiesEditor {
+     return true;
+   }
+   private width = 0;
+-  private compactSide: 'left' | 'right' | 'top' | 'bottom' | null = null;
++  private compactOpen = false;
+   private presentation: TemplateResult | null = null;
+   private planHover: { clientX: number; clientY: number } | null = null;
+   private handoff: object | null = null;
+@@ -246,30 +247,39 @@ export class PropertiesEditor {
+   /** Only a docked inspector reserves canvas width. An overlay uses the same draft and controls. */
+   get wide(): boolean { return this.allowed && this.width >= PROPERTIES_MIN_WIDTH; }
+   get panelOpen(): boolean {
+-    return this.allowed && (this.width >= PROPERTIES_MIN_WIDTH || !!this.compactSide || !!this.fields.draft);
+-  }
+-  private sideForSelection() {
+-    const root = this.host.renderRoot;
+-    const card = root.querySelector('ha-card')?.getBoundingClientRect();
+-    const box = root.querySelector('.stage .dtframe .dtbox, .hp-prop-wall-band, .hp-prop-group-selection, .physical-hit.selected')?.getBoundingClientRect();
+-    if (this.width >= 720) return card && box && box.left + box.right > card.left + card.right ? 'left' : 'right';
+-    return card && box && box.top + box.bottom > card.top + card.bottom ? 'top' : 'bottom';
++    return this.allowed && (this.width >= PROPERTIES_MIN_WIDTH || this.compactOpen || !!this.fields.draft);
+   }
+   openCompact(id: string, field?: string): void {
+     const owner = this.identity;
+     if (this.wide || !owner || owner.objectId !== id || this.handingOff) return;
+-    this.compactSide = this.sideForSelection();
++    this.adoptQuickWallDraft();
++    this.compactOpen = true;
+     this.host.requestUpdate();
+     if (field) { this.focus(field); return; }
+     void this.host.updateComplete.then(() => {
+-      if (this.compactSide && owner === this.identity)
++      if (this.compactOpen && owner === this.identity)
+         this.host.renderRoot.querySelector<HTMLElement>('[data-action="properties-close"]')?.focus({ preventScroll: true });
+     });
+   }
++  /** Transfer only the current selection's unfinished inline form before it unmounts. */
++  private adoptQuickWallDraft(): void {
++    const owner = this.identity;
++    if (!owner || (owner.kind !== 'partition' && owner.kind !== 'contour') || this.panelOpen) return;
++    const tray = this.host.renderRoot.querySelector<HTMLElement>('.editor-secondary-host.open .editor-secondary');
++    if (!tray || tray.dataset.contextId !== this.host._editorSecondaryContextId) return;
++    const form = tray.querySelector<HTMLFormElement>('form.wall-inline');
++    const input = form?.querySelector<HTMLInputElement>('[data-field="selection-wall-thickness"]');
++    if (!form || !input || form.dataset.wallId !== owner.objectId) return;
++    if (input.value !== form.dataset.initial) this.fields.edit('cm', input.value);
++    if (owner.kind === 'contour' && form.querySelector('input[type=checkbox]:checked')) {
++      const room = form.querySelector('select')?.value ?? this.field(owner, 'wall_scope')?.options?.[0]?.value;
++      if (room) this.fields.edit('wall_scope', room);
++    }
++  }
+   private closeCompact(): void {
+     if (this.fields.draft) { this.fields.guard(); this.host.requestUpdate(); return; }
+     this.closeTransient();
+-    this.compactSide = null;
++    this.compactOpen = false;
+     this.host.requestUpdate();
+     void this.host.updateComplete.then(() => {
+       this.host.renderRoot.querySelector<HTMLElement>('.editor-secondary .decor-selection-actions button:not(:disabled)')?.focus({ preventScroll: true });
+@@ -334,49 +344,54 @@ export class PropertiesEditor {
+     return propertiesT(langOf(this.host._presentation, this.host._config?.language), key, vars);
+   };
+ 
+-  /** One observer on the owning card, not its shrinking canvas; no threshold feedback. */
++  /** The card alone decides wide mode. Stage height limits the compact sheet. */
+   observe(): void {
+     const card = this.host.renderRoot.querySelector('ha-card');
+-    if (!card || card === this.observed) return;
++    const stage = this.host._stageEl;
++    if (!card || (card === this.observed && stage === this.observedStage)) return;
++    this.observedStage = stage;
+     this.observer?.disconnect();
+     this.observed = card;
+     const update = () => {
+       const width = card.getBoundingClientRect().width;
+       const changed = (width >= PROPERTIES_MIN_WIDTH) !== (this.width >= PROPERTIES_MIN_WIDTH);
+-      const switchSide = !!this.compactSide && (width >= 720) !== (this.width >= 720);
+       // Raw invalid colour input belongs to the mounted picker, not fields.draft.
+       const keepEditing = changed && width < PROPERTIES_MIN_WIDTH && (!!this.fields.draft || this.colorPickerOpen);
++      if (changed && width >= PROPERTIES_MIN_WIDTH) this.adoptQuickWallDraft();
+       this.width = width;
+       if (width >= PROPERTIES_MIN_WIDTH) {
+-        this.compactSide = null;
++        this.compactOpen = false;
+         this.pickedRoom = null;
+         if (this.host._roofWindows?.compactOpen) this.host._roofWindows.compactOpen = false;
+       }
+-      else if (switchSide || keepEditing) this.compactSide = this.sideForSelection();
++      else if (keepEditing) this.compactOpen = true;
+       if (changed && width < PROPERTIES_MIN_WIDTH && !keepEditing) {
+         const hadFocus = (this.host.renderRoot as ShadowRoot).activeElement?.closest('.hp-properties');
+         this.closeTransient();
+         if (hadFocus) this.host.renderRoot.querySelector<HTMLElement>('[data-hp="editor-close"]')?.focus({preventScroll:true});
+       }
+-      const top = this.host.renderRoot.querySelector('.head')?.getBoundingClientRect().height ?? 64;
+-      (card as HTMLElement).style.setProperty('--hp-properties-top', `${top}px`);
+-      if (changed || switchSide) this.host.requestUpdate();
++      if (stage?.clientHeight)
++        (card as HTMLElement).style.setProperty('--hp-editor-stage-height', stage.clientHeight + 'px');
++      if (changed) this.host.requestUpdate();
+     };
+     this.observer = new ResizeObserver(update); this.observer.observe(card);
+-    const head = this.host.renderRoot.querySelector('.head'); if (head) this.observer.observe(head);
++    if (stage) this.observer.observe(stage);
+     update();
+   }
+   dispose(): void {
+-    this.compactSide = null;
++    this.compactOpen = false;
+     this.presentation = null;
+     this.clearPlanHover();
+     this.motionEpoch++; this.sectionMotion.dispose();
+     this.observer?.disconnect();
+-    this.observer = null; this.observed = null; this.dimensionCache = null;
++    this.observer = null; this.observed = null; this.observedStage = null; this.dimensionCache = null;
+     this.selected = null; this.variable = null; this.fields.invalidate(); this.groupText.clear();
+     this.lane.retire(); this.laneAuthority = null; this.handoff = null;
+   }
+-  focusContextField(field: string): void { this.focus(field); }
++  focusContextField(field: string): void {
++    if (!this.panelOpen && this.identity) this.openCompact(this.identity.objectId, field);
++    else this.focus(field);
++  }
+   private focus(field: string): void {
+     if (!this.panelOpen) return;
+     void this.host.updateComplete.then(() => {
+@@ -402,7 +417,7 @@ export class PropertiesEditor {
+     if (propertiesIdentityKey(identity) === propertiesIdentityKey(this.selected)
+       && (!identity || this.identity === this.selected)) return;
+     this.runtime.keyboardNudge.retire();
+-    this.fields.invalidate(); this.selected = identity; this.groupTarget = null; this.compactSide = null;
++    this.fields.invalidate(); this.selected = identity; this.groupTarget = null; this.compactOpen = false;
+     this.selectionContext = identity?.editor === 'decor' ? { authority: this.host._configWriteContext.claim(), adoption: this.host._adoption.adoptionEpoch } : null;
+     this.frozenReference = null; this.referenceAttempted = false;
+     this.openingReferenceEpoch++;
+@@ -558,7 +573,7 @@ export class PropertiesEditor {
+     if (event.key !== 'Escape') return false;
+     event.preventDefault();
+     if (!this.fields.cancel()) {
+-      if (this.compactSide) this.closeCompact();
++      if (this.compactOpen) this.closeCompact();
+       else this.clear();
+     }
+     return true;
+@@ -808,6 +823,7 @@ export class PropertiesEditor {
+   }
+   private edit(field: PropertiesField, raw: string): void {
+     if (!this.panelOpen || this.variable || this.host._editorSecondaryDialogBlocked || field.mode) return;
++    if (field.key === 'wall_scope' && !raw) { this.fields.discard(field.key); return; }
+     if (field.key === 'led_node' && this.host._ledEditor) {
+       if (this.fields.draft?.pending || this.fields.guard()) return;
+       this.host._ledEditor.nodeIndex = Number(raw);
+@@ -863,8 +879,20 @@ export class PropertiesEditor {
+     // No asynchronous work here: a rejected preparer must not leave its local
+     // candidate (or a newly picked default style) visible without a writer.
+     try {
++      const roomId = changes.find(change => change.field === 'wall_scope')?.value;
++      const thickness = changes.find(change => change.field === 'cm');
++      let roomEdit;
++      if (target.kind === 'contour' && typeof roomId === 'string') {
++        if (!space.rooms?.some(room => room.id === roomId && room.wall_ids?.includes(target.value.id)))
++          return failure('external_change');
++        roomEdit = this.runtime.prepareContourThickness({
++          a: target.value.a.map(n => n * NORM_W), b: target.value.b.map(n => n * NORM_W), roomId,
++        }, typeof thickness?.value === 'number' ? thickness.value : target.value.cm, true);
++        if (!roomEdit) throw new Error('Invalid room thickness');
++      }
+       // Patches replace array members. Re-resolve the latest shape before each edit.
+       for (const { field, value } of changes) {
++        if (roomEdit && (field === 'wall_scope' || field === 'cm')) continue;
+         const part = this.target(identity);
+         if (!part) throw new Error('Missing properties target');
+         if (part.kind === 'contour' && field !== 'height_cm') {
+@@ -890,7 +918,6 @@ export class PropertiesEditor {
+       const edited = new Set(changes.map(change => change.field));
+       const partition = target.kind === 'partition' ? space.partitions?.find(w => w.id === target.value.id) ?? target.value : null;
+       const authored = partition ? (['a','b'] as const).filter(key => edited.has(key+'0') || edited.has(key+'1')).map(key => partition[key]) : [];
+-      const thickness = changes.find(change => change.field === 'cm');
+       const height = changes.find(change => change.field === 'height_cm');
+       const wallHeight = height && (target.kind === 'partition' || target.kind === 'contour') ? {
+         edge: { kind: target.kind === 'partition' ? 'partition' as const : 'wall' as const, id: target.value.id },
+@@ -898,6 +925,7 @@ export class PropertiesEditor {
+       } : undefined;
+       if (physical && !this.runtime._commitPhysicalGeometry(name, snapshot, authored, false,
+         target.kind === 'partition' && !(edited.size === 1 && edited.has('height_cm')) ? { kind: 'partitions', ids: [target.value.id], height: wallHeight }
++          : roomEdit ? { ...roomEdit, height: wallHeight }
+           : target.kind === 'contour' && thickness ? { kind: 'thickness', edges: [{ kind: 'wall', id: target.value.id }], cm: thickness.value as number, height: wallHeight }
+             : target.kind === 'opening' ? { kind: 'openings', ids: [target.value.id] }
+               : { kind: 'metadata' })) throw new Error('Invalid physical geometry');
+@@ -1056,6 +1084,27 @@ export class PropertiesEditor {
+     if (!this.panelOpen) { this.presentation = null; return nothing; }
+     ensureFormKitStyles(this.host);
+     const model = this.model(owner);
++    // Only the wide inspector replaces the quick selection tray. Keep commands
++    // specific to the selected object with its other properties and actions.
++    if (this.wide && owner) {
++      if (owner.kind === 'led' && this.host._mode === 'devices') {
++        const commands = this.host._ledEditor?.contextActions(owner.objectId) ?? [];
++        for (const command of commands) {
++          if (!['bind', 'unbind', 'delete'].includes(command.key)) continue;
++          model.actions.push({
++            key: command.key === 'delete' ? 'delete' : 'led-' + command.key,
++            label: { text: command.label }, busy: command.disabled,
++            icon: command.key === 'delete' ? 'delete' : command.key === 'bind' ? 'link' : 'unlink',
++            wide: command.key === 'bind' && !commands.some(item => item.key === 'unbind'),
++          });
++        }
++      } else if (owner.kind === 'backdrop' && this.runtime.backdropGesture.rect && !this.runtime.backdropGesture.calibration) {
++        model.actions.push({ key: 'backdrop-distance', label: { text: this.host._t('decor.set_distance') }, icon: 'geometry', wide: true });
++      } else if (owner.kind === 'furniture') {
++        const detach = this.runtime.decorDetachCommand();
++        if (detach) model.actions.push({ key: detach.key, label: { text: detach.label }, icon: 'unlink', wide: true });
++      }
++    }
+     // Show the linked dimension without writing a second, rounded measurement.
+     const dimension = this.fields.get('w') ?? this.fields.get('h');
+     if (this.ratio && dimension?.lastValidNumber !== undefined) {
+@@ -1071,7 +1120,7 @@ export class PropertiesEditor {
+     const language = langOf(this.host._presentation, this.host._config?.language);
+     const view = renderPropertiesSurface(model, {
+       mode: this.host._mode,
+-      compact: this.wide ? undefined : { side: this.compactSide ?? 'bottom', close: () => { if (current()) this.closeCompact(); } },
++      compact: this.wide ? undefined : { side: 'bottom', close: () => { if (current()) this.closeCompact(); } },
+       inspector: {
+         owner: propertiesIdentityKey(owner), language, colors: () => this.projectColors(model),
+         selectionBounds: () => this.host.renderRoot.querySelector('.stage .dtframe .dtbox')?.getBoundingClientRect(),
+@@ -1126,6 +1175,20 @@ export class PropertiesEditor {
+   }
+   private async action(key: string): Promise<void> {
+     const target = this.target(); if (!target) return;
++    if (target.kind === 'led' && this.host._mode === 'devices'
++        && (key === 'delete' || key === 'led-bind' || key === 'led-unbind')) {
++      const command = key === 'delete' ? key : key.slice(4);
++      this.host._ledEditor?.contextActions(target.value.id).find(item => item.key === command)?.invoke();
++      return;
++    }
++    if (key === 'backdrop-distance' && target.kind === 'backdrop') {
++      this.runtime.backdropGesture.startDistance(this.host._imperial);
++      return;
++    }
++    if (target.kind === 'decor' && (key === 'desktop-mount' || key === 'tv-mount')) {
++      this.runtime.detachDecor(key, target.value.id);
++      return;
++    }
+     if (key === 'opening-settings' && target.kind === 'opening') {
+       const opening = this.host._openingsR.find(o => o.id === target.value.id);
+       if (opening) this.runtime._editOpening(opening);
+diff --git a/src/editors/properties/strings.ts b/src/editors/properties/strings.ts
+index cc9ce8944d62b25a2c4ee89b89f24d067bfae1c8..076137522e130107f9f9eb2d76d442db49743bee 100644
+--- a/src/editors/properties/strings.ts
++++ b/src/editors/properties/strings.ts
+@@ -1,9 +1,10 @@
++import { touchEditorHints } from '../../editor-touch-hints';
+ /** Editor-only copy: RU/EN in full, DE/FR in part over English; later languages
+  *  are complete lazy chunks in `i18n/properties/` (#1989). */
+ import { subst } from '../../logic';
+ import { t, langOf, type I18nKey } from '../../i18n';
+ import { lazyPropertiesCopy } from '../../i18n/properties';
+-const reused = {title:'btn.properties',copy:'btn.copy',delete:'btn.delete',cancel:'btn.cancel',save:'btn.save',close:'btn.close',
++const reused = {wall_scope:'editor.quick_wall_entire_room',title:'btn.properties',copy:'btn.copy',delete:'btn.delete',cancel:'btn.cancel',save:'btn.save',close:'btn.close',
+   opening_settings:'opening.edit',
+   opening_features_unavailable:'opening.features.unavailable',
+   opening_sections_dont_fit:'opening.features.width_change_invalid',
+@@ -65,7 +66,7 @@ const en = {tv_diagonal: 'Screen diagonal', tv_current: 'Current size ({value}
+   led_device_hint: 'Displaying as an icon keeps the device and its settings.',
+   center_x: 'Centre · X', center_y: 'Centre · Y', start_x: 'Start · X₁', start_y: 'Start · Y₁', end_x: 'End · X₂', end_y: 'End · Y₂',
+   width: 'Width', height: 'Height on plan', length: 'Length', angle: 'Angle', scale: 'Scale', radius: 'Radius',
+-  thickness: 'Wall thickness', side: 'Side', diameter: 'Diameter', shape: 'Shape', square: 'Square', circle: 'Circle',
++  wall_scope: 'Change for the entire room', thickness: 'Wall thickness', side: 'Side', diameter: 'Diameter', shape: 'Shape', square: 'Square', circle: 'Circle',
+   stroke: 'Outline colour', fill: 'Fill', no_fill: 'No fill', stroke_width: 'Outline width', line_style: 'Line style',
+   solid: 'Solid', dashed: 'Dashed', opacity: 'Opacity', font: 'Font size', text_color: 'Text colour',
+   opening_width: 'Opening width', corner_gap: 'Distance from corner', wall_end_gap: 'Distance from wall end',
+@@ -157,7 +158,7 @@ const ru: Record<Key, string> = {tv_diagonal: 'Диагональ экрана',
+   led_device_hint: 'При отображении значком устройство и его настройки сохраняются.',
+   center_x: 'Центр · X', center_y: 'Центр · Y', start_x: 'Начало · X₁', start_y: 'Начало · Y₁', end_x: 'Конец · X₂', end_y: 'Конец · Y₂',
+   width: 'Ширина', height: 'Высота на плане', length: 'Длина', angle: 'Угол', scale: 'Масштаб', radius: 'Радиус',
+-  thickness: 'Толщина стены', side: 'Сторона', diameter: 'Диаметр', shape: 'Форма', square: 'Квадрат', circle: 'Круг',
++  wall_scope: 'Изменить для всей комнаты', thickness: 'Толщина стены', side: 'Сторона', diameter: 'Диаметр', shape: 'Форма', square: 'Квадрат', circle: 'Круг',
+   stroke: 'Цвет контура', fill: 'Заливка', no_fill: 'Без заливки', stroke_width: 'Толщина контура', line_style: 'Стиль линии',
+   solid: 'Сплошная', dashed: 'Пунктирная', opacity: 'Непрозрачность', font: 'Размер шрифта', text_color: 'Цвет текста',
+   opening_width: 'Ширина проёма', corner_gap: 'Отступ от угла', wall_end_gap: 'Отступ от края стены',
+@@ -229,6 +230,8 @@ const localized: Record<string, Partial<Record<Key,string>>> = {
+ };
+ export const PROPERTIES_KEYS = Object.keys(en) as Key[];
+ export const propertiesT = (language: string, key: Key, vars?: Record<string, string | number>): string =>
+-  Object.prototype.hasOwnProperty.call(reused,key) ? t(langOf({language}),reused[key as keyof typeof reused],vars)
++  key === 'invalid_color' && touchEditorHints() ? t(langOf({language}), 'editor.invalid_color_touch')
++    : key === 'device_settings_hint' && touchEditorHints() ? t(langOf({language}), 'editor.device_settings_touch')
++    : Object.prototype.hasOwnProperty.call(reused,key) ? t(langOf({language}),reused[key as keyof typeof reused],vars)
+     : subst(language === 'ru' ? ru[key] : localized[language]?.[key]
+       ?? lazyPropertiesCopy(language, key as PropertiesOwnKey) ?? en[key], vars);
+diff --git a/src/editors/properties/styles.ts b/src/editors/properties/styles.ts
+index 98140579977b1b2236bffa9aa73e59d855d75b85..e70c4b5f39dc9b0e8506c3100213a1e490543466 100644
+--- a/src/editors/properties/styles.ts
++++ b/src/editors/properties/styles.ts
+@@ -1,4 +1,5 @@
+ import { css, unsafeCSS } from 'lit';
++import { floatingSurfaceCss } from '../../styles/floating-surface.styles';
+ import { settingsActionsCss } from '../../styles/settings-action.styles';
+ import { CARD_DIALOG_FORM_KIT, textFieldsCss, unitFieldsCss, colorFieldsCss } from '../../styles/form-kit.styles';
+ import { formKitTextareaCss } from '../../styles/form-input.styles';
+@@ -26,17 +27,22 @@ export const propertiesStyles = unsafeCSS(css`
+   .hp-properties[data-theme='light'] { color-scheme: light; }
+   .hp-properties[data-theme='dark'] { color-scheme: dark; }
+   .hp-properties[data-compact] {
+-    z-index: 75; inset: 8px 8px 8px auto; max-height: calc(100% - 16px);
+-    container: hp-compact-properties / inline-size;
+-    border: 1px solid var(--divider-color); border-radius: 12px; box-shadow: var(--shadow-2); overflow: hidden;
++    z-index:75; inset:auto var(--tray-inline) var(--tray-bottom);
++    margin-inline:auto; width:min(440px,calc(100% - 2 * var(--tray-inline)));
++    height:clamp(244px,48%,460px);
++    max-height:calc(var(--hp-editor-stage-height,100%) - var(--tray-bottom) - 6px);
++    container:hp-compact-properties / size;
++    overflow:hidden auto;
++    overscroll-behavior:contain;
++    scrollbar-width:thin;
+   }
+-  .hp-properties[data-compact='left'] { left: 8px; right: auto; }
+-  .hp-properties:is([data-compact='top'],[data-compact='bottom']) {
+-    width: min(440px,calc(100% - 16px)); margin-inline: auto; inset-inline: 8px;
+-    height: clamp(244px,48%,460px);
++  /* In a short landscape viewport the fixed header and footer can leave
++     less than a field of scrollable space. Scroll the whole sheet together. */
++  @container hp-compact-properties (max-height: 220px) {
++    .hp-properties[data-compact] .hp-prop-scroll { flex:none; overflow:visible; }
+   }
+-  .hp-properties[data-compact='top'] { bottom: auto; }
+-  .hp-properties[data-compact='bottom'] { top: auto; bottom: max(8px,env(safe-area-inset-bottom)); }
++  /* A tool group temporarily takes the same slot. Preserve the mounted draft. */
++  ha-card:has(.editor-secondary-host.open) > .hp-properties[data-compact] { display:none; }
+   .hp-properties[data-compact] .hp-prop-head { padding: 8px 12px; }
+   .hp-properties[data-compact] .hp-prop-group, .hp-properties[data-compact] .hp-prop-foot { padding-inline: 12px; }
+   .hp-properties[data-compact] .hp-prop-tools .hp-prop-action { width: 36px; min-height: 36px; }
+@@ -84,6 +90,8 @@ export const propertiesStyles = unsafeCSS(css`
+   .hp-prop-group-title { display: flex; align-items: center; gap: 7px; margin:0; padding:0; min-height:39px; list-style:none; user-select:none; cursor:pointer; border: 0; background: none; text-align: left; }
+   .hp-prop-fields { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap: 10px; row-gap: 8px; }
+   .hp-prop-field { min-width: 0; }
++  .hp-properties .hp-prop-field > label.hp-wall-scope { min-height:36px; gap:8px; font-size:13px; cursor:pointer; }
++  .hp-properties [data-property=wall_scope] hp-settings-select { display:block; width:100%; }
+   .hp-prop-field.wide { grid-column: 1 / -1; }
+   .hp-properties .hp-prop-group.position .hp-prop-action { font-size: 13px; gap: 5px; padding-inline: 4px; }
+   .hp-prop-field > label { display: flex; align-items: center; gap: 5px; margin-bottom: 3px; min-height: 16px; overflow-wrap:anywhere; }
+@@ -170,6 +178,7 @@ export const propertiesStyles = unsafeCSS(css`
+   + readingGlyphCss('.hp-prop-group-title .hp-prop-icon', 'section')
+   + readingGlyphCss('.hp-prop-field > label .hp-prop-icon', 'lock')
+   + readingSidePanelCss('.hp-properties')
++  + floatingSurfaceCss('.hp-properties[data-compact]', '0')
+   + readingSeparatorCss('.hp-prop-group,.hp-prop-foot')
+   + readingTextCss('.hp-prop-title', 'title', 'primary')
+   + readingTextCss('.hp-prop-meta,.hp-prop-variable-label,.hp-prop-preview > div')
+diff --git a/src/editors/properties/surface.ts b/src/editors/properties/surface.ts
+index 0d63404e13b34a941716cbea0708d438327ec2bc..a7ab9745b837d7aa6b1aa3a7e9dd90b5c70eed58 100644
+--- a/src/editors/properties/surface.ts
++++ b/src/editors/properties/surface.ts
+@@ -1,3 +1,5 @@
++import { touchEditorHints } from '../../editor-touch-hints';
++import { editorZoom } from '../../editor-zoom';
+ import '../furniture-surface';
+ import type { HouseplanMode } from '../../mode-transition';
+ import { emptySketch } from './empty-sketch';
+@@ -30,7 +32,7 @@ export interface PropertiesGroup {
+   initiallyCollapsed?: boolean;
+ }
+ export interface PropertiesAction {
+-  key: string; label: PropertiesString; icon: string; disabled?: PropertiesString;
++  key: string; label: PropertiesString | { text: string }; icon: string; disabled?: PropertiesString; busy?: boolean;
+   wide?: boolean;
+ }
+ export interface PropertiesSurface {
+@@ -38,7 +40,7 @@ export interface PropertiesSurface {
+ }
+ export interface PropertiesSurfacePort {
+   mode: HouseplanMode;
+-  compact?: { side: 'left' | 'right' | 'top' | 'bottom'; close(): void };
++  compact?: { side: 'bottom'; close(): void };
+   t(key: PropertiesString, vars?: Record<string, string | number>): string;
+   imperial: boolean; language?:string; dark?: boolean; inlineColors: boolean; controller: PropertiesFieldController; pickerLabels: ColorPickerLabels;
+   inspector: InspectorPalette;
+@@ -60,6 +62,7 @@ const paths: Record<string, string> = {
+   copy: 'M16 8V3H3v13h5', delete: 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
+   settings: 'M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2',
+   reset: 'M3 8h11a7 7 0 0 1 0 14M3 8l5-5M3 8l5 5',
++  unlink: 'M3 3l18 18M10 15l-3 3a4 4 0 0 1-6-6l3-3m10 0 3-3a4 4 0 0 1 6 6l-3 3M8 16l2-2m4-4 2-2',
+   link: 'm8 15-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m5 3 2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0M8 16l8-8',
+   image: 'M3 18l6-6 4 4 3-4 5 5', variable: 'M8 3H6a2 2 0 0 0-2 2v4l-2 3 2 3v4a2 2 0 0 0 2 2h2M16 3h2a2 2 0 0 1 2 2v4l2 3-2 3v4a2 2 0 0 1-2 2h-2M10 9l4 6m0-6-4 6',
+   swap: 'M4 7h15l-4-4m4 4-4 4M20 17H5l4-4m-4 4 4 4',
+@@ -101,6 +104,20 @@ function fieldView(field: PropertiesField, port: PropertiesSurfacePort): Templat
+   const hint = field.placeholder === undefined ? undefined : port.number(field, field.placeholder);
+   const placeholder = port.language === 'ru' ? hint?.replace('.', ',') : hint;
+   let control: TemplateResult;
++  if (field.key === 'wall_scope' && field.options?.length) {
++    const rooms = field.options;
++    return html`<div class="hp-prop-field wide" data-property="wall_scope">
++      <label class="hp-wall-scope"><input data-hp="field" data-field="properties-wall-scope" type="checkbox"
++        .checked=${!!value} ?disabled=${disabled || readonly || pending}
++        @change=${(e: Event) => port.edit(field, (e.target as HTMLInputElement).checked ? rooms[0].value : '')} />${label}</label>
++      ${value && rooms.length > 1 ? html`<hp-settings-select><select data-hp="field" data-field="properties-wall-room"
++        aria-label=${label} ?disabled=${disabled || readonly || pending}
++        @change=${(e: Event) => port.edit(field, (e.target as HTMLSelectElement).value)}>
++        ${rooms.map(room => html`<option value=${room.value} .selected=${room.value === value}>${room.label}</option>`)}
++      </select></hp-settings-select>` : nothing}
++      ${draft?.error ? html`<div class="hp-prop-error" role="alert">${t(draft.error.key as PropertiesString, draft.error.values)}</div>` : nothing}
++    </div>`;
++  }
+   if(field.control==='material' && field.material){
+     const { slot, maps } = field.material;
+     const edit = parseSurfaceEdit(draft?.raw);
+@@ -238,13 +255,16 @@ export function renderPropertiesSurface(model: PropertiesSurface, port: Properti
+     else if (action.key === 'decor-front' || action.key === 'decor-back') order.push(action);
+     else actions.push(action);
+   }
+-  const actionButton = (action: PropertiesAction, compact = false) => html`
++  const actionButton = (action: PropertiesAction, compact = false) => {
++    const label = typeof action.label === 'string' ? t(action.label) : action.label.text;
++    return html`
+     <button data-hp="action" data-action=${`properties-${action.key}`} type="button"
+       class="hp-prop-action ${action.key} ${action.key === 'delete' ? 'danger' : ''}"
+-      aria-label=${t(action.label)} aria-disabled=${String(inert || pending || !!action.disabled)} ?disabled=${inert || pending}
+-      data-hp-tooltip=${action.disabled ? t(action.disabled) : compact ? t(action.label) : nothing}
++      aria-label=${label} aria-disabled=${String(inert || pending || !!action.busy || !!action.disabled)} ?disabled=${inert || pending || action.busy}
++      data-hp-tooltip=${action.disabled ? t(action.disabled) : compact ? label : nothing}
+       @click=${() => { if (!action.disabled) port.action(action.key); }}>
+-      ${propertiesIcon(action.icon)}${compact ? nothing : html`<span>${t(action.label)}</span>`}</button>`;
++      ${propertiesIcon(action.icon)}${compact ? nothing : html`<span>${label}</span>`}</button>`;
++  };
+   const keydown = (event: KeyboardEvent) => {
+     if (!port.mayFinish() || event.defaultPrevented || event.isComposing) return;
+     const target = event.target as HTMLElement;
+@@ -263,6 +283,7 @@ export function renderPropertiesSurface(model: PropertiesSurface, port: Properti
+     aria-busy=${String(pending)} @keydown=${keydown} @pointerdown=${(e: Event) => e.stopPropagation()}
+     @click=${(e: Event) => e.stopPropagation()} @wheel=${(e: Event) => e.stopPropagation()}>
+     <header class="hp-prop-head">
++      ${port.compact ? editorZoom : nothing}
+       <div class="hp-prop-name"><div class="hp-prop-title" title=${model.title}>${model.title}</div>
+         ${model.meta ? html`<div class="hp-prop-meta" title=${model.meta}>${model.meta}</div>` : nothing}
+       </div>
+@@ -289,10 +310,10 @@ export function renderPropertiesSurface(model: PropertiesSurface, port: Properti
+       ${controller.blocked ? html`<div class="hp-prop-pending" role="status">${t('unsaved')}</div>` : nothing}
+       ${editable ? html`<div class="hp-prop-save-row">
+         <button data-hp="action" data-action="properties-cancel" class="hp-prop-action" type="button"
+-          ?disabled=${!controller.draft || pending} aria-keyshortcuts="Escape" data-hp-tooltip=${t('cancel') + ' · Esc'}
++          ?disabled=${!controller.draft || pending} aria-keyshortcuts="Escape" data-hp-tooltip=${touchEditorHints() ? t('cancel') : t('cancel') + ' · Esc'}
+           @click=${() => { if (port.mayFinish()) controller.cancel(); }}>${t('cancel')}</button>
+         <button data-hp="action" data-action="properties-save" class="hp-prop-action on" type="button"
+-          ?disabled=${!controller.draft || pending} aria-keyshortcuts="Control+Enter Meta+Enter" data-hp-tooltip=${t('save') + ' · Ctrl + Enter'}
++          ?disabled=${!controller.draft || pending} aria-keyshortcuts="Control+Enter Meta+Enter" data-hp-tooltip=${touchEditorHints() ? t('save') : t('save') + ' · Ctrl + Enter'}
+           @click=${() => { if (port.mayFinish()) void controller.finish(); }}>
+           ${propertiesIcon('check')}${pending ? t('pending') : t('save')}</button>
+       </div>` : nothing}
+diff --git a/src/houseplan-card.ts b/src/houseplan-card.ts
+index 19d3be31f7bc300f52413f66282eb18a1dff2abf..8a96b6f410767d1c78e69f4d657f0191d4f0d54a 100644
+--- a/src/houseplan-card.ts
++++ b/src/houseplan-card.ts
+@@ -12652,11 +12652,13 @@ export class HouseplanCard extends LitElement {
+               <feComposite in="SourceGraphic" in2="coverage" operator="out" result="background"></feComposite>
+               <feComposite in="foreground" in2="background" operator="arithmetic" k2="1" k3="1"></feComposite>` : nothing}
+             </filter></defs>` : nothing}
+-            <image data-hp="decor" data-id=${sh.id} pointer-events="none"
+-            data-kind="furniture" data-symbol=${sh.symbol} data-furniture-preview="catalog"
+-            href=${preview} width=${width} height=${height} preserveAspectRatio="none"
+-            transform=${tr} opacity=${style.opacity} filter=${factors ? 'url(#' + tintId + ')' : nothing}
+-            @error=${() => this._furnitureCatalog.failedPreview(preview)}></image>
++            <g class="dfurn-preview">
++              <image data-hp="decor" data-id=${sh.id} pointer-events="none"
++                data-kind="furniture" data-symbol=${sh.symbol} data-furniture-preview="catalog"
++                href=${preview} width=${width} height=${height} preserveAspectRatio="none"
++                transform=${tr} opacity=${style.opacity} filter=${factors ? 'url(#' + tintId + ')' : nothing}
++                @error=${() => this._furnitureCatalog.failedPreview(preview)}></image>
++            </g>
+             ${preparedSelect || erasing ? svg`<g opacity="0" pointer-events="none">${outline()}</g>` : nothing}`;
+         }
+         return outline();
+@@ -12801,7 +12803,7 @@ export class HouseplanCard extends LitElement {
+       || this._wallDialog || this._editorRuntime?.stairs.dialogOpen);
+   }
+ 
+-  private _renderEditorSecondary(): TemplateResult | typeof nothing {
++  private _renderEditorSecondary(): TemplateResult | typeof nothing | typeof noChange {
+     return this._editorRuntimeOrThrow()._renderEditorSecondary();
+   }
+ 
+@@ -16225,6 +16227,9 @@ export class HouseplanCard extends LitElement {
+       || this._floorSwitch?.phase === 'waiting' || this._floorSwitch?.phase === 'leaving';
+     const failed = !!this._floorPreparation?.failed;
+     const deviceSnapshot = this._renderDeviceSnapshot;
++    const props = this._editorRuntime?.properties;
++    const panel = this._roofWindows.panelVisible && (props?.wide || this._roofWindows.compactOpen)
++      ? this._roofWindows.panel(!props?.wide) : props?.render();
+     const recoveryReason = (this._continuity.overlayVisible || this._continuity.state === 'recovery-error')
+       ? this._continuity.recoveryReason : null;
+     return html`
+@@ -16257,8 +16262,7 @@ export class HouseplanCard extends LitElement {
+         ${stage}
+ 
+         ${this._headerActionsMenu?.render() ?? nothing}
+-        ${this._roofWindows.panelVisible && (this._editorRuntime?.properties.wide || this._roofWindows.compactOpen)
+-          ? this._roofWindows.panel(!this._editorRuntime?.properties.wide) : this._editorRuntime?.properties.render()}
++        ${this._editorSecondary?.renderProperties(panel, this._editing && !props?.wide) ?? panel}
+         ${dialogPresence(this._editorRuntime?.deviceCopy.render())}
+         ${this._editorRuntime?.decorOrder.render()}
+         ${this._editorRuntime?.roomMenu.render()}
+@@ -16333,17 +16337,6 @@ export class HouseplanCard extends LitElement {
+         <div class="tip" data-hp="live-tooltip" data-hp-live-tip hidden></div>
+         ${dialogPresence(this._kioskDialog ? this._renderKioskDialog() : nothing)}
+         ${dialogPresence(this.planHost.capabilities.summary && this._summary?.dialogOpen ? this._summary.renderDialog() : nothing)}
+-        ${this._vacFit ? html`<div class="vaccalbar" data-hp="vacuum-calibration" aria-busy=${String(!!this._vacFit.busy)}>
+-          <span>${this._t('vac.fit_hint')}</span>
+-          <button class="btn ghost" data-hp="vacuum-calibration-action" data-action="rotate" ?disabled=${this._vacFit.busy}
+-            @click=${() => this._vacFitTurn({ rot: ((this._vacFit!.p.rot + 90) % 360) as FitParams['rot'] })}>${this._t('vac.fit_rotate')}</button>
+-          <button class="btn ghost" data-hp="vacuum-calibration-action" data-action="mirror" ?disabled=${this._vacFit.busy}
+-            @click=${() => this._vacFitTurn({ mir: !this._vacFit!.p.mir })}>${this._t('vac.fit_mirror')}</button>
+-          <button class="btn" data-hp="vacuum-calibration-action" data-action="save" ?disabled=${this._vacFit.busy}
+-            @click=${() => this._vacFitSave()}>${this._t('btn.save')}</button>
+-          <button class="btn ghost" data-hp="vacuum-calibration-action" data-action="cancel" ?disabled=${this._vacFit.busy}
+-            @click=${() => { this._vacFit = null; }}>${this._t('btn.cancel')}</button>
+-        </div>` : nothing}
+         ${dialogPresence(this._tapConfirm
+           ? html`<hp-dialog .hass=${this._presentation} data-kind="confirm" class="ui-dialog" compact settings-layout
+               .title=${this._tapConfirm.kind === 'toggle' ? this._tapConfirm.text : this._t('btn.run')}
+diff --git a/src/houseplan-editor-runtime.ts b/src/houseplan-editor-runtime.ts
+index a6531f13a4eb11f6357a882f48ce0a62a8a997d7..33ad618db052c78d9fe87119a6855dafa81a4db6 100644
+--- a/src/houseplan-editor-runtime.ts
++++ b/src/houseplan-editor-runtime.ts
+@@ -1,3 +1,4 @@
++import { touchEditorHints } from './editor-touch-hints';
+ import { EditorInteraction, type EditorTarget } from './editor-interaction';
+ import { EditorTargets } from './editor-targets';
+ import { EditorContextCommands } from './editor-context-commands';
+@@ -44,7 +45,8 @@ import { isoWallSectionHeightCm } from './iso-projection';
+ import { sceneHeightInput, sceneHeightText, furnitureHeightDraftInvalid } from './editors/scene-height-input';
+ import { openingFeatureFields, type OpeningFeatureFieldOptions } from './editors/opening-features-fields';
+ import { transportOpeningOrientations } from './opening-orientation';
+-import { openingPropertiesCore, propertiesOpeningSides, openingPlacementSideLabels } from './editors/properties/physical';
++import { canonicalPropertiesAngle } from './editors/properties/transforms';
++import { openingPropertiesCore, patchOpeningProperties, propertiesOpeningSides, openingPlacementSideLabels } from './editors/properties/physical';
+ import { openingSwingDepth, swingDoorPositionInBasis } from './opening-symbol-placement';
+ /**
+  * House Plan Card — an interactive house plan as a native Lovelace card.
+@@ -56,7 +58,7 @@ import { openingSwingDepth, swingDoorPositionInBasis } from './opening-symbol-pl
+  */
+ import { callout, disclosure, helpLabel, sourcePicker, unitInput } from './editors/form-kit';
+ import { selectControl } from './settings-select-control';
+-import { html, svg, nothing, TemplateResult } from 'lit';
++import { html, svg, nothing, noChange, TemplateResult } from 'lit';
+ import { difference, type Geom } from 'polyclip-ts';
+ import { renderDraftGeometry } from './agent-floor-preview';
+ import { LazyBackupArchiveClient } from './backup-archive-lazy';
+@@ -351,7 +353,6 @@ import { CommandStack } from './command-stack';
+ import type { DeviceLayout, DevicePlacement, DeviceEditorHistoryState, DevicePositionState } from './device-position-history';
+ import { DeviceStructureHistory } from './device-structure-history';
+ import { PropertiesEditor, type PropertiesDecorMove } from './editors/properties/editor';
+-import { propertiesIcon } from './editors/properties/surface';
+ import { ExternalScreensEditor } from './editors/external-screens';
+ import { MarkerAlertsEditor } from './editors/marker-alerts';
+ import { SpacingMagnet, spacingMarkers } from './device-spacing'; // #873
+@@ -1150,7 +1151,7 @@ export class HouseplanEditorRuntime {
+   public readonly chainExit: EditorChainExit;
+   private _navigationIntent = 0;
+   public get navigationIntent(): number { return this._navigationIntent; }
+-  public invalidateEditorNavigation(): void { this._decorRotationInput=null; this._clearRoomFaceHover(); this._cancelOpeningDrag(); this.externalScreens.close(); this.markerAlerts.close(); this.keyboardNudge.retire(); this.decorLine.reset(); this.properties.retireSelection(); this.wallDimensions.retire(); this._navigationIntent++; this.interaction.reset(); this.chainExit.invalidate(); this.deviceCopy.close(); this.decorOrder.close(); this.roomMenu.close(); this.openingMenu.close(); this.catalogMenu.dispose(); this.nodeMove?.cancel(); }
++  public invalidateEditorNavigation(): void { this.multipleDecor=false; this._decorRotationInput=null; this._clearRoomFaceHover(); this._cancelOpeningDrag(); this.externalScreens.close(); this.markerAlerts.close(); this.keyboardNudge.retire(); this.decorLine.reset(); this.properties.retireSelection(); this.wallDimensions.retire(); this._navigationIntent++; this.interaction.reset(); this.chainExit.invalidate(); this.deviceCopy.close(); this.decorOrder.close(); this.roomMenu.close(); this.openingMenu.close(); this.catalogMenu.dispose(); this.nodeMove?.cancel(); }
+   public get roomSaveBusy(): boolean { return roomSaveBusy(this.host); }
+   public readonly roomDeviceDiscovery = new RoomDeviceDiscovery();
+   public readonly languageRuntime = EDITOR_LANGUAGE_RUNTIME;
+@@ -4437,7 +4438,9 @@ public _decorShapeDown(ev: PointerEvent, shape: DecorShape): void {
+     ev.stopPropagation();
+     ev.preventDefault();
+     const ids = this.properties.decorSelectionIds;
+-    const retain = t === 'select' && (ev.ctrlKey || ev.metaKey || ids.length > 1 && ids.includes(shape.id));
++    // Touch and pen use the same group gesture and validation as Ctrl/Cmd-click.
++    const toggle = ev.ctrlKey || ev.metaKey || this.multipleDecor;
++    const retain = t === 'select' && (toggle || ids.length > 1 && ids.includes(shape.id));
+     const draft = t === 'select' && !retain ? this.properties.beginDraftMove(shape) : undefined;
+     if (t === 'select' && !draft && (retain ? !this.properties.beforeDecorGroupPress() : !this.properties.select(shape.kind, shape.id))) return;
+     if (t === 'erase') {
+@@ -4450,7 +4453,7 @@ public _decorShapeDown(ev: PointerEvent, shape: DecorShape): void {
+       screen: [ev.clientX, ev.clientY],
+       pid: ev.pointerId, moved: false, draft, before: draft ? null : this._geometrySnapshot(),
+       ...(retain ? { selection: { ids: [...ids], items: structuredClone(this.host._decorList),
+-        screen: [ev.clientX, ev.clientY] as const, toggle: ev.ctrlKey || ev.metaKey, displaced: false, valid: true,
++        screen: [ev.clientX, ev.clientY] as const, toggle, displaced: false, valid: true,
+         authority: this.host._configWriteContext.claim(), adoption: this.host._adoption.adoptionEpoch, space: this.host._space } } : {}),
+     };
+     capturePointer(ev);
+@@ -5541,28 +5544,8 @@ public _renderDrawWallControl(): TemplateResult {
+ 
+ public _renderPlanSecondary(): EditorSecondaryModel | null {
+     const contextId = this.host._editorSecondaryContextId;
+-    const sel = this.host._physicalSel;
+-    // The properties panel and compactSelection own partitions at all widths.
+-    if (sel?.kind === 'partition') return null;
+-    if (sel) {
+-      if (!this.host._curSpaceCfg.wall_columns?.some((item: WallColumnCfg) => item.id === sel.id)) return null;
+-      const label = this.host._t('markup.column');
+-      return {
+-        contextId,
+-        kind: 'selection',
+-        ariaLabel: this.host._t('editor.context_actions', { object: label }),
+-        visibleLabel: label,
+-        content: html`
+-          <button data-hp="action" data-action="physical-properties" class="btn ghost" @click=${() => this._runEditorContext(contextId, () => {
+-            const current = this.host._physicalSel;
+-            if (current) this._openPhysicalDialog(current.kind, current.id);
+-          })}><ha-icon icon="mdi:tune"></ha-icon>${this.host._t('btn.properties')}</button>
+-          <button data-hp="action" data-action="physical-delete" class="btn danger" @click=${() => this._runEditorContext(contextId, () => this._deletePhysicalSelection())}>
+-            <ha-icon icon="mdi:delete-outline"></ha-icon>${this.host._t('btn.delete')}
+-          </button>`,
+-      };
+-    }
+-
++    // Selected walls and columns are owned by the inspector or compactSelection.
++    if (this.host._physicalSel) return null;
+     const hasThickness = this.host._tool === 'draw' || this.host._tool === 'column';
+     const hintKey = this.host._tool === 'column' ? 'markup.hint_column'
+       : this.host._tool === 'resize' ? 'markup.hint_resize'
+@@ -5607,12 +5590,44 @@ public _renderPlanSecondary(): EditorSecondaryModel | null {
+     };
+   }
+ 
++/** Shared by the inspector and the narrow selection tray. Resolve the pair
++ * again on activation, after any outstanding properties edit has finished. */
++public decorDetachCommand() {
++    const h = this.host, selected = h._dtSel;
++    if (!selected || selected.kind !== 'furniture' || !h._canEdit || !h._haFurnitureWorkstationApi) return null;
++    const items = h._decorList;
++    const workstation = workstationTarget(items, selected);
++    const tv = h._haFurnitureWorkstationApi === 2 ? tvMountTarget(items, selected) : null;
++    if (workstation?.desk.workstation === 'mounted') {
++      return { key: 'desktop-mount', label: h._t('decor.workstation_unmount'), id: workstation.desk.id,
++        detach: () => toggleWorkstation(items, workstation.desk, workstation.pc) };
++    }
++    if (tv?.mounted) {
++      return { key: 'tv-mount', label: h._t('decor.tv_unmount'), id: tv.tv.id,
++        detach: () => toggleTvMount(items, tv) };
++    }
++    return null;
++  }
++
++public detachDecor(key: string, selectedId: string): void {
++    const h = this.host, space = h._curSpaceCfg, command = this.decorDetachCommand();
++    if (!space || !command || command.key !== key || h._dtSel?.id !== selectedId) return;
++    const next = command.detach();
++    if (next === h._decorList) return;
++    const before = this._geometrySnapshot();
++    space.decor = [...next];
++    this.properties.select('furniture', command.id);
++    this._recordGeometry(command.label, before);
++    this._saveConfig();
++    h.requestUpdate();
++  }
++
+ public _renderDecorSecondary(): EditorSecondaryModel | null {
+     const contextId = this.host._editorSecondaryContextId;
+     if (this.host._decorTool === 'furniture') {
+       return {
+         contextId,
+-        kind: 'palette',
++        kind: 'palette', layout: 'menu',
+         ariaLabel: this.host._t('editor.palette', { tool: this.host._t('decor.furniture') }),
+         launcherId: 'furniture',
+         dismissPolicy: this.host._furnPalette ? 'stay-open-on-canvas' : 'outside',
+@@ -5629,11 +5644,12 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
+       };
+     }
+     if (this.host._decorTool === 'image') {
++      const placingModel = this.host._decorImagePalette?.modelPlacement;
+       return {
+         contextId,
+-        kind: 'palette',
++        kind: 'palette', layout: placingModel ? undefined : 'menu',
+         ariaLabel: this.host._t('editor.palette', { tool: this.host._t('decor.image') }),
+-        launcherId: this.host._decorImagePalette?.modelPlacement ? 'model3d' : 'image',
++        launcherId: placingModel ? 'model3d' : 'image',
+         dismissPolicy: this.host._decorImagePalette ? 'stay-open-on-canvas' : 'outside',
+         dismiss: () => {
+           if (this.host._decorTool !== 'image') return;
+@@ -5645,88 +5661,10 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
+         content: this._renderDecorImagePalette(),
+       };
+     }
+-    const selected = this.host._dtSel;
+-    if (selected) {
+-      const label = selected.kind === 'model3d' ? selected.name : this.host._t((`decor.${selected.kind}`) as any);
+-      const workstation = this.host._canEdit && this.host._haFurnitureWorkstationApi
+-        ? workstationTarget(this.host._decorList, selected) : null;
+-      const tvMount = this.host._canEdit && this.host._haFurnitureWorkstationApi === 2
+-        ? tvMountTarget(this.host._decorList, selected) : null;
+-      // The inspector already owns these commands. Keep any unique detach action.
+-      const inPanel = this.properties?.panelOpen && this.properties.identity?.objectId === selected.id;
+-      if (inPanel && workstation?.desk.workstation !== 'mounted' && !tvMount?.mounted) return null;
+-      return {
+-        contextId,
+-        kind: 'selection',
+-        ariaLabel: this.host._t('editor.context_actions', { object: label }),
+-        visibleLabel: inPanel ? label : undefined,
+-        layout: 'actions',
+-        selectionAnchor: '.dtframe,.hp-prop-selection',
+-        content: html`
+-          <div class="decor-selection-actions">
+-            ${workstation?.desk.workstation === 'mounted'
+-              ? html`<button class="btn ghost" data-hp="action" data-action="desktop-mount"
+-                @click=${() => this._runEditorContext(contextId, () => {
+-                  const current = this.host._dtSel;
+-                  const space = this.host._curSpaceCfg;
+-                  if (!space || !this.host._canEdit || !this.host._haFurnitureWorkstationApi
+-                      || !current || current.id !== selected.id) return;
+-                  const target = workstationTarget(this.host._decorList, current);
+-                  if (!target) return;
+-                  const items = this.host._decorList;
+-                  const next = toggleWorkstation(items, target.desk, target.pc);
+-                  if (next === items) return;
+-                  const before = this._geometrySnapshot();
+-                  space.decor = [...next];
+-                  this.host._decorSel = target.desk.id;
+-                  this._recordGeometry(this.host._t(target.desk.workstation === 'mounted'
+-                    ? 'decor.workstation_unmount' : 'decor.workstation_mount'), before);
+-                  this._saveConfig();
+-                  this.host.requestUpdate();
+-                })}>${this.host._t(workstation.desk.workstation === 'mounted'
+-                  ? 'decor.workstation_unmount' : 'decor.workstation_mount')}</button>` : nothing}
+-            ${tvMount?.mounted
+-              ? html`<button class="btn ghost" data-hp="action" data-action="tv-mount"
+-                @click=${() => this._runEditorContext(contextId, () => {
+-                  const current = this.host._dtSel;
+-                  const space = this.host._curSpaceCfg;
+-                  if (!space || !this.host._canEdit || this.host._haFurnitureWorkstationApi !== 2
+-                      || !current || current.id !== selected.id) return;
+-                  const target = tvMountTarget(this.host._decorList, current);
+-                  if (!target) return;
+-                  const before = this._geometrySnapshot();
+-                  space.decor = toggleTvMount(this.host._decorList, target);
+-                  this.host._decorSel = target.mounted ? target.tv.id : target.cabinet.id;
+-                  this._recordGeometry(this.host._t(target.mounted ? 'decor.tv_unmount' : 'decor.tv_mount'), before);
+-                  this._saveConfig();
+-                  this.host.requestUpdate();
+-                })}>${this.host._t(tvMount.mounted ? 'decor.tv_unmount' : 'decor.tv_mount')}</button>` : nothing}
+-            ${inPanel ? nothing : html`<div class="decor-quick">
+-              <button data-hp="action" data-action="decor-properties" aria-label=${this.host._t('btn.properties')} data-hp-tooltip=${this.host._t('btn.properties')} class="btn ghost"
+-                @click=${() => this._runEditorContext(contextId, () => this.properties.openCompact(selected.id))}>
+-                <ha-icon icon="mdi:tune"></ha-icon>${this.host._t('btn.properties')}</button>
+-              <button data-hp="action" data-action="decor-copy" aria-label=${this.properties.t('duplicate')} data-hp-tooltip=${this.properties.t('duplicate')} class="btn ghost"
+-                @click=${() => this._runEditorContext(contextId, () => this.decorOrder.command(selected.id, 'copy'))}>
+-                ${propertiesIcon('copy')}${this.properties.t('duplicate')}</button>
+-              <div class="decor-order">
+-                ${(['front', 'back'] as const).map(direction => html`<button class="btn ghost" data-hp="action" data-action=${`decor-${direction}`}
+-                  aria-label=${this.properties.t(direction === 'front' ? 'bring_front' : 'send_back')}
+-                  data-hp-tooltip=${this.properties.t(direction === 'front' ? 'bring_front' : 'send_back')}
+-                  ?disabled=${(direction === 'front' ? this.host._decorList[this.host._decorList.length - 1] : this.host._decorList[0])?.id === selected.id}
+-                  @click=${() => this._runEditorContext(contextId, () => this.decorOrder.command(selected.id, direction))}>
+-                  ${propertiesIcon(direction)}${this.properties.t(direction === 'front' ? 'bring_front' : 'send_back')}</button>`)}
+-              </div>
+-              <button data-hp="action" data-action="decor-delete" class="btn danger" aria-label=${this.host._t('btn.delete')}
+-                data-hp-tooltip=${this.host._t('btn.delete')} @click=${() => this._runEditorContext(contextId, () => this._decorDeleteSel())}>
+-                ${propertiesIcon('delete')}</button>
+-            </div>`}
+-          </div>`,
+-      };
+-    }
+-
+     const draws = this.host._decorTool === 'line' || this.host._decorTool === 'rect' || this.host._decorTool === 'ellipse';
+     const canFill = this.host._decorTool === 'rect' || this.host._decorTool === 'ellipse';
+-    const backdrop = this.host._decorTool === 'backdrop' && !!this.backdropGesture.rect;
++    const backdrop = this.host._decorTool === 'backdrop' && !!this.backdropGesture.rect
++      && (!this.properties.wide || !!this.backdropGesture.calibration);
+     if (!draws && !backdrop) return null;
+     return {
+       contextId,
+@@ -5750,7 +5688,7 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
+               onInput: raw => this._updateDecorStyle({ ...this.host._decorStyle,
+                 widthCm: this.host._decorSmallCm(Number(raw)) }) })}
+           </label>
+-          ${this.host._decorTool === 'line' ? html`<span class="hint">${this.host._t('markup.shift_45')}</span>` : nothing}
++          ${this.host._decorTool === 'line' ? html`<span class="hint">${this.host._t(touchEditorHints() ? 'markup.line_touch' : 'markup.shift_45')}</span>` : nothing}
+           ${canFill ? html`<label class="dfill"><input data-hp="field" data-field="decor-fill" type="checkbox" .checked=${this.host._decorStyle.fill}
+               @change=${(e: Event) => this._updateDecorStyle({ ...this.host._decorStyle,
+                 fill: (e.target as HTMLInputElement).checked })} />${this.host._t('decor.fill')}</label>
+@@ -5789,7 +5727,7 @@ private _distanceControls(): TemplateResult {
+   }
+ 
+ public _withBackdropReset(model: EditorSecondaryModel | null): EditorSecondaryModel | null {
+-    if (this.backdropGesture.calibration || (!this.properties.wide && model?.kind === 'selection')) return model;
++    if (this.backdropGesture.calibration || model?.kind === 'selection' || this.properties.identity) return model;
+     if (!this.backdropGesture.transformed || this.backdropGesture.active || model?.kind === 'palette') return model;
+     const contextId = this.host._editorSecondaryContextId;
+     const reset = html`<button data-hp="action" data-action="backdrop-reset" class="btn bdreset"
+@@ -5806,32 +5744,53 @@ public _withBackdropReset(model: EditorSecondaryModel | null): EditorSecondaryMo
+     }
+     return {
+       ...model,
+-      kind: model.kind === 'selection' ? 'mixed' : model.kind,
+       content: html`${model.content}${reset}`,
+     };
+   }
+ 
+-public _renderEditorSecondary(): TemplateResult | typeof nothing {
++public _renderEditorSecondary(): TemplateResult | typeof nothing | typeof noChange {
++    // Alignment replaces the current tools, preserving their selection underneath.
++    const fit = this.host._vacFit;
++    if (fit) return this.host._editorSecondary.render({
++      contextId: 'vacuum-calibration', kind: 'operation',
++      ariaLabel: this.host._t('vac.fit_hint'),
++      content: html`<div class="vaccalbar" data-hp="vacuum-calibration" aria-busy=${String(!!fit.busy)}>
++          <span class="hint">${this.host._t('vac.fit_hint')}</span>
++          <button class="btn ghost" data-hp="vacuum-calibration-action" data-action="rotate" ?disabled=${fit.busy}
++            @click=${() => this._vacFitTurn({ rot: ((fit.p.rot + 90) % 360) as FitParams['rot'] })}>${this.host._t('vac.fit_rotate')}</button>
++          <button class="btn ghost" data-hp="vacuum-calibration-action" data-action="mirror" ?disabled=${fit.busy}
++            @click=${() => this._vacFitTurn({ mir: !fit.p.mir })}>${this.host._t('vac.fit_mirror')}</button>
++          <button class="btn" data-hp="vacuum-calibration-action" data-action="save" ?disabled=${fit.busy}
++            @click=${() => this._vacFitSave()}>${this.host._t('btn.save')}</button>
++          <button class="btn ghost" data-hp="vacuum-calibration-action" data-action="cancel" ?disabled=${fit.busy}
++            @click=${() => { this.host._vacFit = null; }}>${this.host._t('btn.cancel')}</button>
++        </div>`,
++    }, this.host._editorSecondaryDialogBlocked);
+     if (!this.host._editing) return nothing;
+-    // Manual vacuum alignment owns the canvas and its command bar. Keep
+-    // selection, but retire its ordinary tray until alignment finishes.
+-    if (this.host._vacFit) return this.host._editorSecondary.render(null, true);
+     const group = this.host._editorSecondary.activeGroup(this.host._editorToolbarGroups);
+     let model: EditorSecondaryModel | null = null;
+     if (group) model = this._renderEditorGroupModel(group);
+     else if (this.properties.wide || !this.properties.panelOpen) {
+-      model = compactSelection(this);
++      if (!this.properties.wide) model = compactSelection(this);
+       if (!model) {
+         if (this.host._mode === 'plan') model = this._renderPlanSecondary();
+         else if (this.host._mode === 'decor') model = this._withBackdropReset(this._renderDecorSecondary());
+         else model = this.host._ledEditor?.secondary() ?? null;
+       }
+     }
+-    return this.host._editorSecondary.render(model, this.host._editorSecondaryDialogBlocked);
++    // Explicit tool palettes and drawing operations remain available at all
++    // widths. A selection has exactly one owner, including during resize.
++    if (this.properties.wide && (model?.kind === 'selection' || model?.kind === 'mixed')) model = null;
++    const replacing = this.properties.wide ? this.host._editorSecondary.showingSelection
++      : this.properties.panelOpen || this.host._roofWindows.compactOpen;
++    return this.host._editorSecondary.render(model, this.host._editorSecondaryDialogBlocked, replacing);
+   }
+ 
+-public _activateDecorTool(t: DecorTool): void {
++private multipleDecor = false;
++public _activateDecorTool(t: DecorTool, multiple = false): void {
+     void this.properties.invoke(() => {
++            this.multipleDecor = t === 'select' && multiple;
++            this.host.requestUpdate();
+             if (this.backdropGesture.calibration) this.backdropGesture.cancelDistance();
+             this.decorLine.reset();
+             if ((t === 'furniture' || t === 'image') && this.host._decorTool === t) {
+@@ -5892,6 +5851,8 @@ public _roomsToolbarGroup(): EditorToolbarGroup {
+   }
+ 
+ public _renderDecorBar(): TemplateResult {
++    const multipleLabel = this.interaction.text('Select multiple objects', 'Выбрать несколько объектов');
++    const multiple = this.host._decorTool === 'select' && this.multipleDecor;
+     if (this.host._decorList.some(item => item.kind === 'furniture'))
+       void FURNITURE_VOLUME_RUNTIME.ensure(this.host);
+     const tools = [
+@@ -5909,7 +5870,7 @@ public _renderDecorBar(): TemplateResult {
+     return html`<div class="editbar decorbar" data-hp="toolbar" data-kind="decor">
+       <div class="editbar-tools" tabindex="-1" ?inert=${this.host._modeTransitionBusy}>
+       ${tools.map(
+-        ([t, ic, k]) => html`${t === 'erase' ? renderLabModelButton(this) : nothing}${t === 'text' ? this.host._editorToolbarGroupsFor('decor').map(group => this._renderEditorGroupLauncher(group)) : nothing}<button class="btn dtool ${this.host._decorTool === t ? 'on' : ''}" data-hp="tool" data-tool=${t}
++        ([t, ic, k]) => html`${t === 'erase' ? renderLabModelButton(this) : nothing}${t === 'text' ? this.host._editorToolbarGroupsFor('decor').map(group => this._renderEditorGroupLauncher(group)) : nothing}<button class="btn dtool ${this.host._decorTool === t && !multiple ? 'on' : ''}" data-hp="tool" data-tool=${t}
+           data-editor-palette=${t === 'furniture' || t === 'image' ? t : nothing}
+           ?data-editor-tool-intent=${t !== 'furniture' && t !== 'image'}
+           aria-label=${this.host._t(k)}
+@@ -5918,7 +5879,11 @@ public _renderDecorBar(): TemplateResult {
+           @click=${() => this._activateDecorTool(t)}
+           >
+           <ha-icon icon=${ic} aria-hidden="true"></ha-icon>${t === 'erase' ? nothing : html`<span class="ml">${this.host._t(k)}</span>`}
+-        </button>`,
++        </button>${t === 'select' && (multiple || !this.properties.wide || window.matchMedia('(any-pointer: coarse)').matches)
++          ? html`<button class="btn dtool ${multiple ? 'on' : ''}" data-hp="action" data-action="decor-select-multiple"
++              data-editor-tool-intent aria-label=${multipleLabel} aria-pressed=${String(multiple)} data-hp-tooltip=${multipleLabel}
++              @click=${() => this._activateDecorTool('select', !multiple)}>
++              <ha-icon icon="mdi:select-multiple" aria-hidden="true"></ha-icon></button>` : nothing}`,
+       )}
+       </div>
+       <div class="editbar-end">
+@@ -6290,6 +6255,19 @@ public applyWallThickness(
+       return;
+     }
+     const before = this._geometrySnapshot();
++    const intent = this.prepareContourThickness(d, cmRaw, allRoom);
++    if (intent && this._commitPhysicalGeometry(this.host._t('history.wall_thickness'), before, [], true, intent))
++      this.host._showToast(this.host._t(cmRaw === 0 ? 'toast.wallthick_cleared' : 'toast.wallthick_set'), cmRaw === 0 ? 'toast.wallthick_cleared' : 'toast.wallthick_set');
++    this.host.requestUpdate();
++  }
++
++  /** Stage a room or edge change. Both callers own their save and undo boundaries. */
++  public prepareContourThickness(
++    d: { a: number[]; b: number[]; roomId: string | null }, cmRaw: number, allRoom: boolean,
++  ): Extract<GraphEditIntent, { kind: 'thickness' }> | undefined {
++    const sp = this.host._curSpaceCfg, space = this.host._spaceModel();
++    if (!sp || !space || !Number.isFinite(cmRaw) || cmRaw < 0 || cmRaw > 100
++      || (allRoom && (!d.roomId || !space.rooms.some(room => room.id === d.roomId)))) return;
+     const cm = cmRaw > 0 ? cmRaw : null;
+     if (cmRaw === 0) {
+       const eps = this.host._gridPitch * 0.02;
+@@ -6380,13 +6358,10 @@ public applyWallThickness(
+         return distToSegment(segment.a.map((n: number) => n * NORM_W), target) <= this.host._gridPitch * .02
+           && distToSegment(segment.b.map((n: number) => n * NORM_W), target) <= this.host._gridPitch * .02;
+       });
+-    if (this._commitPhysicalGeometry(this.host._t('history.wall_thickness'), before, [], true,
+-      { kind: 'thickness', edges: wallTargets.map((segment: WallSegmentEntry) => ({ kind: 'wall', id: segment.id })),
++    return { kind: 'thickness', edges: wallTargets.map((segment: WallSegmentEntry) => ({ kind: 'wall', id: segment.id })),
+         ...(allRoom && d.roomId ? { rooms: [d.roomId] } : {}),
+         ...(!wallTargets.length && !allRoom && d.roomId ? { selection: {room:d.roomId,
+-          a:d.a.map(n=>n/NORM_W),b:d.b.map(n=>n/NORM_W)} } : {}), cm: cmRaw }))
+-      this.host._showToast(this.host._t(cmRaw === 0 ? 'toast.wallthick_cleared' : 'toast.wallthick_set'), cmRaw === 0 ? 'toast.wallthick_cleared' : 'toast.wallthick_set');
+-    this.host.requestUpdate();
++          a:d.a.map(n=>n/NORM_W),b:d.b.map(n=>n/NORM_W)} } : {}), cm: cmRaw };
+   }
+ 
+ public _wallHatchDefs(color: string): TemplateResult {
+@@ -7034,6 +7009,55 @@ public _opClick(ev: MouseEvent, o: RenderOpening): void {
+     if (this.host._mode === 'plan') this._editOpening(o);
+   }
+ 
++/** Measure from the same physical end as the inspector. Width alone keeps
++ * the centre fixed. An explicit offset places the final width at that gap. */
++private _openingPosition(d: OpeningDialogDraft, previous?: OpeningCfg | null) {
++    const space = this.host._curSpaceCfg;
++    if (!space || !previous || d.missingWall) return null;
++    const ref = this.properties.openingReference(previous);
++    const length = openingDialogNormalizedLength(d, previous);
++    const distance = ref ? ref.distance + (previous.length - length) * NORM_W / 2 : 0;
++    const initial = ref ? cmToField(renderLengthToCm(distance), this.host._imperial) : '';
++    const raw = d.gapInput?.text ?? initial;
++    const value = strictNumber(raw);
++    const changed = !!d.gapInput && (value === null || value !== strictNumber(initial) || d.gapInput.badInput);
++    let moved: OpeningCfg | null = null;
++    if (ref && changed && !d.gapInput?.badInput) {
++      const candidate: OpeningCfg = { ...previous, type: d.type, length, opening_features: d.openingFeatures };
++      const partitions = space.partitions ?? [], walls = space.wall_segments ?? [];
++      const core = openingPropertiesCore(previous, partitions, walls, RENDER_UNITS_PER_CM);
++      if (core && value !== null && value >= 0) {
++        moved = patchOpeningProperties(candidate, 'gap', value * (this.host._imperial ? 2.54 : 1),
++          core, { ...ref, distance }, partitions, walls, RENDER_UNITS_PER_CM);
++      }
++    }
++    return { ref, raw, moved, invalid: changed ? !moved : !!ref && distance < -1e-6 };
++  }
++
++private _openingPositionField(d: OpeningDialogDraft, previous: OpeningCfg,
++    position: NonNullable<ReturnType<HouseplanEditorRuntime['_openingPosition']>>, stale: boolean) {
++    const { ref, raw, moved, invalid } = position;
++    const imperial = this.host._imperial;
++    const unit = this.host._t(imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm');
++    const label = this.properties.t(ref?.source === 'host-end' ? 'wall_end_gap' : 'corner_gap');
++    const displayed = moved ?? previous;
++    const coord = (value: number) => Number((renderLengthToCm(value * NORM_W) / (imperial ? 2.54 : 1)).toFixed(2));
++    const hint = [
++      this.properties.t(ref ? 'gap_hint' : 'gap_unavailable'),
++      this.properties.t('center_x') + '  ' + coord(displayed.x) + ' ' + unit,
++      this.properties.t('center_y') + '  ' + coord(displayed.y) + ' ' + unit,
++      this.properties.t('angle') + '  ' + Number(canonicalPropertiesAngle(displayed.angle).toFixed(2)) + '°',
++    ].join('\n');
++    return html`<label for="opening-gap">${helpLabel(label, html`<hp-help instant .ariaLabel=${label} .text=${hint}></hp-help>`)}</label>
++      ${unitInput({ id: 'opening-gap', fieldId: 'opening-gap', ariaLabel: label, unit,
++        value: raw, wide: true, min: 0, step: 'any', disabled: stale || !ref,
++        invalid, preserveBadInput: d.gapInput?.badInput, describedBy: invalid ? 'opening-gap-error' : undefined,
++        onInput: (text, input) => {
++          this.host._openingDialog = { ...d, gapInput: { text, badInput: input.validity.badInput } };
++        } })}
++      ${invalid ? html`<p id="opening-gap-error" class="hpf-error" role="alert">${this.host._t('opening.invalid_gap')}</p>` : nothing}`;
++  }
++
+ public _saveOpening(): void {
+     const d = this.host._openingDialog;
+     const sp = this.host._curSpaceCfg;
+@@ -7049,6 +7073,8 @@ public _saveOpening(): void {
+     const verticalFields = openingDialogVerticalFields(d.type, supportsSpanHeight);
+     if (verticalFields.some(field => openingHeightDraftInvalid(d, field, this.host._imperial))) return;
+     const previous = (sp.openings || []).find((item: OpeningCfg) => item.id === d.id);
++    const position = this._openingPosition(d, previous);
++    if (position?.invalid) return;
+     if ((d.featuresTouched || d.openingFeatures || previous?.opening_features)
+         && !canEditOpeningFeatures(d.openingFeatures?.version ?? previous?.opening_features?.version ?? 1,
+           this.host._haOpeningFeaturesApi)) {
+@@ -7067,6 +7093,10 @@ public _saveOpening(): void {
+       length: openingDialogNormalizedLength(d, previous),
+       ...(d.host ? { host: { ...d.host } } : {}),
+     };
++    if (position?.moved) {
++      const { x, y, host } = position.moved;
++      Object.assign(o, { x, y, host });
++    }
+     for (const field of ['height_cm', 'sill_height_cm'] as const) {
+       if (field === 'height_cm' && hasOpeningSpanHeight(d.type) && !supportsSpanHeight && previous?.type === d.type) continue;
+       if (!verticalFields.includes(field)) delete o[field];
+@@ -7116,9 +7146,8 @@ public _saveOpening(): void {
+     } else if (Number(this.host._serverCfg?.model_version || 0) >= 9) {
+       const segments = sp.wall_segments || [];
+       if (sp.plan_graph) {
+-        // The settings dialog edits the opening in place. Use the saved
+-        // centre for existing openings, avoiding a render-coordinate round trip.
+-        if (previous) { o.x = previous.x; o.y = previous.y; }
++        // Keep the exact saved centre unless the offset was explicitly edited.
++        if (previous && !position?.moved) { o.x = previous.x; o.y = previous.y; }
+         const binding = resolveGraphRoomOpeningHost(o, segments);
+         if (!binding) {
+           this.host._showToast(this.host._t('toast.opening_wall_binding_failed'), 'toast.opening_wall_binding_failed');
+@@ -7182,10 +7211,11 @@ public _saveOpening(): void {
+     const i = sp.openings.findIndex((x: OpeningCfg) => x.id === o.id);
+     if (i >= 0) sp.openings[i] = o;
+     else sp.openings.push(o);
+-    this._commitPhysicalGeometry(
++    const committed = this._commitPhysicalGeometry(
+       this.host._t(d.id ? 'history.edit_opening' : 'history.add_opening'), before,
+       [], true, { kind: 'openings', ids: [o.id] },
+     );
++    if (!committed && position?.moved && (o.x !== previous?.x || o.y !== previous?.y)) return;
+     this.host._openingDialog = null;
+     this.host.requestUpdate();
+   }
+@@ -11547,6 +11577,7 @@ public _renderOpeningDialog(): TemplateResult {
+     const writer = this.host._haOpeningFeaturesApi;
+     const featuresWritable = canEditOpeningFeatures(d.openingFeatures?.version ?? previous?.opening_features?.version ?? 1, writer);
+     const stale = !!(d.openingFeatures || previous?.opening_features || d.featuresTouched) && !featuresWritable;
++    const position = this._openingPosition(d, previous);
+     const dialogOpening: OpeningCfg = {
+       id: d.id || 'preview', type: d.type,
+       x: d.x / NORM_W, y: d.y / this.host._spaceH,
+@@ -11708,6 +11739,7 @@ public _renderOpeningDialog(): TemplateResult {
+               if (n != null) this.host._openingDialog = { ...d, lengthCm: n, lengthTouched: true };
+             }} />
+ 
++          ${previous && position ? this._openingPositionField(d, previous, position, stale) : nothing}
+           ` : nothing}
+           ${!leafEdit && this.host._haSceneHeightsApi === 1 && verticalFields.length ? html`
+             <div class="hpf-section-title">3D</div>
+@@ -11798,7 +11830,7 @@ public _renderOpeningDialog(): TemplateResult {
+           <div class="dialog-action-group dialog-action-commit">
+             <button class="btn ghost" data-hp="dialog-cancel" @click=${() => this._closeOpeningDialog()}>${this.host._t('btn.cancel')}</button>
+             <button class="btn on" data-hp="dialog-confirm"
+-              ?disabled=${stale || d.missingWall || openingLeafDraftInvalid(d) || !leafEdit && (openingWidthDraftInvalid(d)
++              ?disabled=${stale || d.missingWall || openingLeafDraftInvalid(d) || !leafEdit && (position?.invalid || openingWidthDraftInvalid(d)
+                 || d.lengthTouched && !(d.lengthCm >= 20 && d.lengthCm <= 600)
+                 || verticalFields.some(field => openingHeightDraftInvalid(d,field,this.host._imperial)))}
+               @click=${() => this._saveOpening()}>
+diff --git a/src/i18n/de.json b/src/i18n/de.json
+index 2c16d4a482e80480ed652d55d1a55aa6e600722e..550659f382ac1fc5e054347ff52c5a9cbe7ef3aa 100644
+--- a/src/i18n/de.json
++++ b/src/i18n/de.json
+@@ -1634,5 +1634,40 @@
+   "agent_edit.finish_preview": "Schließe die aktuelle Vorschau, bevor du einen weiteren Link öffnest.",
+   "agent_edit.save_failed": "Die Änderungen konnten nicht gespeichert werden. Öffne den Link erneut, falls das Problem bestehen bleibt.",
+   "agent_edit.saved": "Die Grundrissänderungen wurden gespeichert.",
+-  "agent_edit.step_review": "Öffne den Vorschaulink, prüfe die Änderungen und übernimm sie in House Plan."
++  "agent_edit.step_review": "Öffne den Vorschaulink, prüfe die Änderungen und übernimm sie in House Plan.",
++  "markup.hint_start_touch": "Tippe auf den Plan, um eine Wandfolge zu beginnen",
++  "markup.hint_points_touch": "Punkte: {n} · Nächsten Punkt antippen oder Umriss schließen, um einen Raum anzulegen",
++  "markup.hint_resize_touch": "Raum wählen und am Wandgriff ziehen",
++  "markup.hint_column_touch": "Zum Platzieren einer Säule auf den Plan tippen",
++  "physical.column_size_title_touch": "Säulenseite von 1 bis 150 cm",
++  "markup.hint_wallthick_touch": "Wand antippen, um die Dicke zu ändern",
++  "markup.shift_45_touch": "Zum Drehen am Griff ziehen",
++  "markup.line_touch": "Anfang und Ende der Linie antippen",
++  "roof.gesture_touch": "Fenster verschieben oder die Größe an den Ecken ändern.",
++  "title.markup_add_touch": "Nacheinander Punkte antippen. Jeder Abschnitt wird einzeln gespeichert.",
++  "title.markup_merge_touch": "Zwei Räume mit gemeinsamer Wand nacheinander antippen",
++  "title.markup_split_touch": "Raum antippen, dann zwei Punkte an seinen Wänden",
++  "title.markup_delroom_touch": "Raum antippen und Löschen bestätigen",
++  "history.undo_named_touch": "Rückgängig: {name}",
++  "history.redo_named_touch": "Wiederholen: {name}",
++  "toast.opening_no_wall_touch": "Zimmerwand oder Trennwand antippen",
++  "toast.room_face_create_touch": "Umriss antippen, um einen Raum anzulegen",
++  "toast.wallthick_pick_touch": "Wand antippen",
++  "toast.delete_room_pick_touch": "Zu löschenden Raum antippen",
++  "toast.paste_keyboard_touch": "Feld gedrückt halten und „Einfügen“ wählen",
++  "toast.space_added_onboard_touch": "Bereich hinzugefügt. Rasterpunkte antippen und Raumumriss schließen.",
++  "import.done_touch": "Bereiche erstellt. Rasterpunkte antippen und Raumumriss schließen.",
++  "decor.backdrop_hint_touch": "Bild ziehen. Größe an den Ecken ändern, am oberen Griff drehen.",
++  "mode.devices_tip_touch": "Gerät verschieben oder für Aktionen auf das Symbol tippen.",
++  "mode.decor_tip_touch": "Planhintergrund und Dekor bearbeiten",
++  "decor.model_placement_hint_touch": "Zum Platzieren tippen. Zum Abbrechen „Auswählen“ wählen.",
++  "decor.image_place_hint_touch": "Zum Platzieren des Bildes auf den Plan tippen.",
++  "opening.features.reorder_hint_touch": "Zeile an die gewünschte Stelle ziehen.",
++  "opening.features.reorder_preview_hint_touch": "Abschnitt an die gewünschte Stelle ziehen.",
++  "editor.invalid_color_touch": "Gültige HEX-Farbe eingeben.",
++  "editor.device_settings_touch": "In der Geräteleiste auf Einstellungen tippen.",
++  "opening.invalid_gap": "Bei diesem Abstand passt die Öffnung nicht in die Wand.",
++  "title.markup_column_touch": "Zum Platzieren einer Säule auf den Plan tippen",
++  "roof.place_touch": "Zum Einsetzen des Fensters in einen Raum tippen.",
++  "canvas.home_tip_touch": "Tippen, um den ganzen Plan zu sehen"
+ }
+diff --git a/src/i18n/en.json b/src/i18n/en.json
+index 919f3ca0326536b769ffde58d46930f0edd0c731..55e793057d681340fa4c6697ee35c9b6481fc995 100644
+--- a/src/i18n/en.json
++++ b/src/i18n/en.json
+@@ -1634,5 +1634,40 @@
+   "agent_edit.finish_preview": "Close the current preview before opening another link.",
+   "agent_edit.save_failed": "Could not apply the changes. Open the link again if the problem persists.",
+   "agent_edit.saved": "The plan changes were saved.",
+-  "agent_edit.step_review": "Open the agent’s preview link, review the edits and apply them in House Plan."
++  "agent_edit.step_review": "Open the agent’s preview link, review the edits and apply them in House Plan.",
++  "markup.hint_start_touch": "Tap the plan to start a wall chain",
++  "markup.hint_points_touch": "Points: {n} · Tap the next point or close the outline to create a room",
++  "markup.hint_resize_touch": "Select a room and drag a wall handle",
++  "markup.hint_column_touch": "Tap the plan to place a column",
++  "physical.column_size_title_touch": "Column side from 1 to 150 cm",
++  "markup.hint_wallthick_touch": "Tap a wall to change its thickness",
++  "markup.shift_45_touch": "Drag the handle to rotate",
++  "markup.line_touch": "Tap the start and end of the line",
++  "roof.gesture_touch": "Drag the window or resize it using the corner handles.",
++  "title.markup_add_touch": "Tap successive points. Each segment is saved separately.",
++  "title.markup_merge_touch": "Tap two rooms that share a wall in turn",
++  "title.markup_split_touch": "Tap a room, then two points on its walls",
++  "title.markup_delroom_touch": "Tap the room and confirm deletion",
++  "history.undo_named_touch": "Undo: {name}",
++  "history.redo_named_touch": "Redo: {name}",
++  "toast.opening_no_wall_touch": "Tap a room wall or partition",
++  "toast.room_face_create_touch": "Tap the outline to create a room",
++  "toast.wallthick_pick_touch": "Tap a wall",
++  "toast.delete_room_pick_touch": "Tap the room to delete",
++  "toast.paste_keyboard_touch": "Touch and hold the field, then choose Paste",
++  "toast.space_added_onboard_touch": "Space added. Tap each grid point and close the room outline.",
++  "import.done_touch": "Spaces created. Tap each grid point and close the room outline.",
++  "decor.backdrop_hint_touch": "Drag the image to move it. Drag a corner to resize or the top handle to rotate.",
++  "mode.devices_tip_touch": "Drag a device to move it. Tap its icon for actions.",
++  "mode.decor_tip_touch": "Edit the plan background and decor",
++  "decor.model_placement_hint_touch": "Tap to place the model. Tap Select to cancel.",
++  "decor.image_place_hint_touch": "Tap the plan to place the image.",
++  "opening.features.reorder_hint_touch": "Drag the row into place.",
++  "opening.features.reorder_preview_hint_touch": "Drag the section into place.",
++  "editor.invalid_color_touch": "Enter a valid HEX colour.",
++  "editor.device_settings_touch": "Tap Settings on the device panel.",
++  "opening.invalid_gap": "The opening does not fit at this offset.",
++  "title.markup_column_touch": "Tap the plan to place a column",
++  "roof.place_touch": "Tap inside a room to place the window.",
++  "canvas.home_tip_touch": "Tap to fit the plan on screen"
+ }
+diff --git a/src/i18n/es.json b/src/i18n/es.json
+index c963940429bfedc48dbd7564c489456548ea10b6..4e114c81bb5854d1a6927ada99ca11eaf4e586a9 100644
+--- a/src/i18n/es.json
++++ b/src/i18n/es.json
+@@ -1634,5 +1634,40 @@
+   "agent_edit.finish_preview": "Cierra la vista previa actual antes de abrir otro enlace.",
+   "agent_edit.save_failed": "No se pudieron aplicar los cambios. Si el problema continúa, vuelve a abrir el enlace.",
+   "agent_edit.saved": "Se guardaron los cambios del plano.",
+-  "agent_edit.step_review": "Abre el enlace de vista previa del agente, revisa los cambios y aplícalos en House Plan."
++  "agent_edit.step_review": "Abre el enlace de vista previa del agente, revisa los cambios y aplícalos en House Plan.",
++  "markup.hint_start_touch": "Toca el plano para iniciar una cadena de paredes",
++  "markup.hint_points_touch": "Puntos: {n} · Toca otro punto o cierra el contorno para crear una habitación",
++  "markup.hint_resize_touch": "Elige una habitación y arrastra el tirador de la pared",
++  "markup.hint_column_touch": "Toca el plano para colocar una columna",
++  "physical.column_size_title_touch": "Lado de la columna de 1 a 150 cm",
++  "markup.hint_wallthick_touch": "Toca una pared para cambiar su grosor",
++  "markup.shift_45_touch": "Arrastra el tirador para girar",
++  "markup.line_touch": "Toca el inicio y el fin de la línea",
++  "roof.gesture_touch": "Arrastra la ventana o ajusta el tamaño con los tiradores de las esquinas.",
++  "title.markup_add_touch": "Toca los puntos en orden. Cada tramo se guarda por separado.",
++  "title.markup_merge_touch": "Toca dos habitaciones con una pared común, una tras otra",
++  "title.markup_split_touch": "Toca una habitación y después dos puntos en sus paredes",
++  "title.markup_delroom_touch": "Toca la habitación y confirma la eliminación",
++  "history.undo_named_touch": "Deshacer: {name}",
++  "history.redo_named_touch": "Rehacer: {name}",
++  "toast.opening_no_wall_touch": "Toca una pared o un tabique",
++  "toast.room_face_create_touch": "Toca el contorno para crear una habitación",
++  "toast.wallthick_pick_touch": "Toca una pared",
++  "toast.delete_room_pick_touch": "Toca la habitación que quieras eliminar",
++  "toast.paste_keyboard_touch": "Mantén pulsado el campo y elige Pegar",
++  "toast.space_added_onboard_touch": "Espacio añadido. Toca los puntos de la cuadrícula y cierra el contorno de la habitación.",
++  "import.done_touch": "Espacios creados. Toca los puntos de la cuadrícula y cierra el contorno de la habitación.",
++  "decor.backdrop_hint_touch": "Arrastra la imagen, una esquina para cambiar el tamaño o el tirador superior para girarla.",
++  "mode.devices_tip_touch": "Arrastra el dispositivo o toca el icono para ver las acciones.",
++  "mode.decor_tip_touch": "Editar el fondo y la decoración del plano",
++  "decor.model_placement_hint_touch": "Toca el plano para colocar el modelo. Elige Seleccionar para cancelar.",
++  "decor.image_place_hint_touch": "Toca el plano para colocar la imagen.",
++  "opening.features.reorder_hint_touch": "Arrastra la fila a la posición deseada.",
++  "opening.features.reorder_preview_hint_touch": "Arrastra la sección a la posición deseada.",
++  "editor.invalid_color_touch": "Introduce un color HEX válido.",
++  "editor.device_settings_touch": "Toca Ajustes en el panel del dispositivo.",
++  "opening.invalid_gap": "El hueco no cabe en la pared con esta distancia.",
++  "title.markup_column_touch": "Toca el plano para colocar una columna",
++  "roof.place_touch": "Toca dentro de una habitación para colocar la ventana.",
++  "canvas.home_tip_touch": "Toca para ver todo el plano"
+ }
+diff --git a/src/i18n/fr.json b/src/i18n/fr.json
+index 6cfef6222990a3c36413116cac98bd5a40591fe4..06ade8ef447e2c20013a0281444d31f4e3c0ca29 100644
+--- a/src/i18n/fr.json
++++ b/src/i18n/fr.json
+@@ -1634,5 +1634,40 @@
+   "agent_edit.finish_preview": "Fermez l’aperçu actuel avant d’ouvrir un autre lien.",
+   "agent_edit.save_failed": "Impossible d’enregistrer les modifications. Rouvrez le lien si le problème persiste.",
+   "agent_edit.saved": "Les modifications du plan ont été enregistrées.",
+-  "agent_edit.step_review": "Ouvrez le lien d’aperçu, vérifiez les modifications et appliquez-les dans House Plan."
++  "agent_edit.step_review": "Ouvrez le lien d’aperçu, vérifiez les modifications et appliquez-les dans House Plan.",
++  "markup.hint_start_touch": "Touchez le plan pour commencer une chaîne de murs",
++  "markup.hint_points_touch": "Points : {n} · Touchez le point suivant ou fermez le contour pour créer une pièce",
++  "markup.hint_resize_touch": "Choisissez une pièce et faites glisser une poignée du mur",
++  "markup.hint_column_touch": "Touchez le plan pour placer un poteau",
++  "physical.column_size_title_touch": "Côté du poteau de 1 à 150 cm",
++  "markup.hint_wallthick_touch": "Touchez un mur pour modifier son épaisseur",
++  "markup.shift_45_touch": "Faites glisser la poignée pour pivoter",
++  "markup.line_touch": "Touchez les deux extrémités de la ligne",
++  "roof.gesture_touch": "Déplacez la fenêtre ou redimensionnez-la à l’aide des poignées d’angle.",
++  "title.markup_add_touch": "Touchez les points un à un. Chaque segment est enregistré séparément.",
++  "title.markup_merge_touch": "Touchez successivement deux pièces qui partagent un mur",
++  "title.markup_split_touch": "Touchez une pièce, puis deux points sur ses murs",
++  "title.markup_delroom_touch": "Touchez la pièce et confirmez la suppression",
++  "history.undo_named_touch": "Annuler : {name}",
++  "history.redo_named_touch": "Rétablir : {name}",
++  "toast.opening_no_wall_touch": "Touchez un mur ou une cloison",
++  "toast.room_face_create_touch": "Touchez le contour pour créer une pièce",
++  "toast.wallthick_pick_touch": "Touchez un mur",
++  "toast.delete_room_pick_touch": "Touchez la pièce à supprimer",
++  "toast.paste_keyboard_touch": "Maintenez le doigt sur le champ, puis choisissez Coller",
++  "toast.space_added_onboard_touch": "Espace ajouté. Touchez les points de la grille et fermez le contour de la pièce.",
++  "import.done_touch": "Espaces créés. Touchez les points de la grille et fermez le contour de la pièce.",
++  "decor.backdrop_hint_touch": "Faites glisser l’image, un coin pour redimensionner ou la poignée supérieure pour pivoter.",
++  "mode.devices_tip_touch": "Faites glisser un appareil ou touchez son icône pour afficher les actions.",
++  "mode.decor_tip_touch": "Modifier le fond et le décor du plan",
++  "decor.model_placement_hint_touch": "Touchez le plan pour placer le modèle. Choisissez Sélectionner pour annuler.",
++  "decor.image_place_hint_touch": "Touchez le plan pour placer l’image.",
++  "opening.features.reorder_hint_touch": "Faites glisser la ligne à la position voulue.",
++  "opening.features.reorder_preview_hint_touch": "Faites glisser la section à la position voulue.",
++  "editor.invalid_color_touch": "Saisissez une couleur HEX valide.",
++  "editor.device_settings_touch": "Touchez Réglages dans le panneau de l’appareil.",
++  "opening.invalid_gap": "Avec ce retrait, l’ouverture ne tient pas dans le mur.",
++  "title.markup_column_touch": "Touchez le plan pour placer un poteau",
++  "roof.place_touch": "Touchez l’intérieur d’une pièce pour placer la fenêtre.",
++  "canvas.home_tip_touch": "Touchez pour afficher tout le plan"
+ }
+diff --git a/src/i18n/led/de.json b/src/i18n/led/de.json
+index b63eb250b97441b4cfa88c81e88cfc0176479576..926aae6263a3e6fb18ad803127f2b6935688785e 100644
+--- a/src/i18n/led/de.json
++++ b/src/i18n/led/de.json
+@@ -8,7 +8,7 @@
+   "led.start": "Klicken, um den Streifen zu beginnen",
+   "led.start_touch": "Tippen, um den Streifen zu beginnen",
+   "led.points": "Punkte: {n} · Umschalt — 45°-Schritte · Esc — fertig · Strg+Z — Punkt entfernen",
+-  "led.points_touch": "Punkte: {n} · Werkzeug wechseln zum Beenden",
++  "led.points_touch": "Punkte: {n} · Nächsten Punkt antippen oder abschließen",
+   "led.finish": "Fertig",
+   "led.stopped": "Der Streifen stößt an eine Wand",
+   "led.unbound": "Streifen ist mit keinem Gerät verbunden",
+diff --git a/src/i18n/led/en.json b/src/i18n/led/en.json
+index 7c03772c2ed27bfc3f787f590acaa6d7eb53c270..570912bbb4bf67fb7d07b0905106824f6b0b1c10 100644
+--- a/src/i18n/led/en.json
++++ b/src/i18n/led/en.json
+@@ -8,7 +8,7 @@
+   "led.start": "Click to start the strip",
+   "led.start_touch": "Tap to start the strip",
+   "led.points": "Points: {n} · Shift — 45° steps · Esc — finish · Ctrl+Z — remove point",
+-  "led.points_touch": "Points: {n} · switch the tool to finish",
++  "led.points_touch": "Points: {n} · Tap the next point or tap Finish",
+   "led.finish": "Finish",
+   "led.stopped": "The strip stopped at a wall",
+   "led.unbound": "Strip is not bound to a device",
+diff --git a/src/i18n/led/es.json b/src/i18n/led/es.json
+index 4096d7da9be728f843696a940ff8ae0f7a58a98f..06b0244c11d0f85c307d06fdc85eaeb18c3f6edd 100644
+--- a/src/i18n/led/es.json
++++ b/src/i18n/led/es.json
+@@ -8,7 +8,7 @@
+   "led.start": "Haz clic para empezar la tira",
+   "led.start_touch": "Toca para empezar la tira",
+   "led.points": "Puntos: {n} · Mayús — pasos de 45° · Esc — terminar · Ctrl+Z — quitar punto",
+-  "led.points_touch": "Puntos: {n} · cambia de herramienta para terminar",
++  "led.points_touch": "Puntos: {n} · Toca otro punto o finaliza",
+   "led.finish": "Terminar",
+   "led.stopped": "La tira se detuvo en una pared",
+   "led.unbound": "La tira no está vinculada a un dispositivo",
+diff --git a/src/i18n/led/fr.json b/src/i18n/led/fr.json
+index abb24702be02f5b6b0472564beec7f01a13fc02f..f66ff37ab651eb85dbecf585b043c7ce8b45ac9a 100644
+--- a/src/i18n/led/fr.json
++++ b/src/i18n/led/fr.json
+@@ -8,7 +8,7 @@
+   "led.start": "Cliquez pour commencer le ruban",
+   "led.start_touch": "Touchez pour commencer le ruban",
+   "led.points": "Points : {n} · Maj — pas de 45° · Échap — terminer · Ctrl+Z — retirer le point",
+-  "led.points_touch": "Points : {n} · changez d’outil pour terminer",
++  "led.points_touch": "Points : {n} · Touchez le point suivant ou terminez",
+   "led.finish": "Terminer",
+   "led.stopped": "Le ruban bute contre un mur",
+   "led.unbound": "Ruban non lié à un appareil",
+diff --git a/src/i18n/led/nl.json b/src/i18n/led/nl.json
+index 2682cbe4325d1ff24dbe373ad705fa81a2b294d8..fa785cd5b2d0a1e6f6557c9e5e48dc464aa058e4 100644
+--- a/src/i18n/led/nl.json
++++ b/src/i18n/led/nl.json
+@@ -8,7 +8,7 @@
+   "led.start": "Klik om de strip te beginnen",
+   "led.start_touch": "Tik om de strip te beginnen",
+   "led.points": "Punten: {n} · Shift — stappen van 45° · Esc — voltooien · Ctrl+Z — punt verwijderen",
+-  "led.points_touch": "Punten: {n} · kies een ander gereedschap om te voltooien",
++  "led.points_touch": "Punten: {n} · Tik op het volgende punt of rond af",
+   "led.finish": "Voltooien",
+   "led.stopped": "De strip is bij een muur gestopt",
+   "led.unbound": "Strip is niet aan een apparaat gekoppeld",
+diff --git a/src/i18n/led/ru.json b/src/i18n/led/ru.json
+index 10a48ca689886aa86d041f33b4a7efdad36a38e6..d6f0b33969449dd0a389f7429cf029534b1cdab1 100644
+--- a/src/i18n/led/ru.json
++++ b/src/i18n/led/ru.json
+@@ -8,7 +8,7 @@
+   "led.start": "Нажмите, чтобы начать ленту",
+   "led.start_touch": "Коснитесь, чтобы начать ленту",
+   "led.points": "Точек: {n} · Shift — шаг 45° · Esc — завершить · Ctrl+Z — убрать точку",
+-  "led.points_touch": "Точек: {n} · смените инструмент, чтобы завершить",
++  "led.points_touch": "Точек: {n} · Коснитесь следующей точки или нажмите «Завершить»",
+   "led.finish": "Завершить",
+   "led.stopped": "Лента упёрлась в стену",
+   "led.unbound": "Лента не привязана к устройству",
+diff --git a/src/i18n/led/tr.json b/src/i18n/led/tr.json
+index bf8b94e9fd37a3321a8dabb67b016c85a90f735d..1e715012edb6e0c6be32dbe68e25b0025bf33074 100644
+--- a/src/i18n/led/tr.json
++++ b/src/i18n/led/tr.json
+@@ -8,7 +8,7 @@
+   "led.start": "Şeride başlamak için tıklayın",
+   "led.start_touch": "Şeride başlamak için dokunun",
+   "led.points": "Nokta: {n} · Shift — 45° adım · Esc — bitir · Ctrl+Z — noktayı kaldır",
+-  "led.points_touch": "Nokta: {n} · bitirmek için araç değiştirin",
++  "led.points_touch": "Nokta: {n} · Sonraki noktaya dokunun veya bitirin",
+   "led.finish": "Bitir",
+   "led.stopped": "Şerit bir duvarda durdu",
+   "led.unbound": "Şerit bir cihaza bağlı değil",
+diff --git a/src/i18n/nl.json b/src/i18n/nl.json
+index bc3915a361c829dccf5c0972e3a8f55cab8a7ae6..6f55b9a40efd70e712813ed1adef56b3b7fd955e 100644
+--- a/src/i18n/nl.json
++++ b/src/i18n/nl.json
+@@ -1634,5 +1634,40 @@
+   "agent_edit.finish_preview": "Sluit het huidige voorbeeld voordat je een andere link opent.",
+   "agent_edit.save_failed": "Kan de wijzigingen niet toepassen. Open de link opnieuw als het probleem aanhoudt.",
+   "agent_edit.saved": "De wijzigingen in de plattegrond zijn opgeslagen.",
+-  "agent_edit.step_review": "Open de voorbeeldlink van de agent, bekijk de bewerkingen en pas ze toe in House Plan."
++  "agent_edit.step_review": "Open de voorbeeldlink van de agent, bekijk de bewerkingen en pas ze toe in House Plan.",
++  "markup.hint_start_touch": "Tik op de plattegrond om een wandreeks te starten",
++  "markup.hint_points_touch": "Punten: {n} · Tik op het volgende punt of sluit de omtrek om een kamer te maken",
++  "markup.hint_resize_touch": "Kies een kamer en sleep een wandgreep",
++  "markup.hint_column_touch": "Tik op de plattegrond om een kolom te plaatsen",
++  "physical.column_size_title_touch": "Kolomzijde van 1 tot 150 cm",
++  "markup.hint_wallthick_touch": "Tik op een wand om de dikte te wijzigen",
++  "markup.shift_45_touch": "Sleep de greep om te draaien",
++  "markup.line_touch": "Tik op het begin en einde van de lijn",
++  "roof.gesture_touch": "Versleep het raam of pas de grootte aan met de hoekgrepen.",
++  "title.markup_add_touch": "Tik de punten na elkaar aan. Elk segment wordt apart opgeslagen.",
++  "title.markup_merge_touch": "Tik na elkaar op twee kamers met een gedeelde wand",
++  "title.markup_split_touch": "Tik op een kamer en daarna op twee punten op de wanden",
++  "title.markup_delroom_touch": "Tik op de kamer en bevestig het verwijderen",
++  "history.undo_named_touch": "Ongedaan maken: {name}",
++  "history.redo_named_touch": "Opnieuw: {name}",
++  "toast.opening_no_wall_touch": "Tik op een kamerwand of scheidingswand",
++  "toast.room_face_create_touch": "Tik op de omtrek om een kamer te maken",
++  "toast.wallthick_pick_touch": "Tik op een wand",
++  "toast.delete_room_pick_touch": "Tik op de te verwijderen kamer",
++  "toast.paste_keyboard_touch": "Houd het veld ingedrukt en kies Plakken",
++  "toast.space_added_onboard_touch": "Ruimte toegevoegd. Tik de rasterpunten aan en sluit de kameromtrek.",
++  "import.done_touch": "Ruimtes gemaakt. Tik de rasterpunten aan en sluit de kameromtrek.",
++  "decor.backdrop_hint_touch": "Versleep de afbeelding. Sleep een hoek om het formaat te wijzigen of de bovenste greep om te draaien.",
++  "mode.devices_tip_touch": "Versleep een apparaat of tik op het pictogram voor acties.",
++  "mode.decor_tip_touch": "Achtergrond en decoratie bewerken",
++  "decor.model_placement_hint_touch": "Tik om het model te plaatsen. Kies Selecteren om te annuleren.",
++  "decor.image_place_hint_touch": "Tik op de plattegrond om de afbeelding te plaatsen.",
++  "opening.features.reorder_hint_touch": "Sleep de rij naar de gewenste plek.",
++  "opening.features.reorder_preview_hint_touch": "Sleep het deel naar de gewenste plek.",
++  "editor.invalid_color_touch": "Voer een geldige HEX-kleur in.",
++  "editor.device_settings_touch": "Tik op Instellingen in het apparaatpaneel.",
++  "opening.invalid_gap": "Bij deze afstand past de opening niet in de wand.",
++  "title.markup_column_touch": "Tik op de plattegrond om een kolom te plaatsen",
++  "roof.place_touch": "Tik in een kamer om het raam te plaatsen.",
++  "canvas.home_tip_touch": "Tik om de hele plattegrond te tonen"
+ }
+diff --git a/src/i18n/ru.json b/src/i18n/ru.json
+index 842135cf947cddbc60217380e3be203ed305cc1d..49a9484d21156b2b7734dc6c2e89a56a5d7f4a17 100644
+--- a/src/i18n/ru.json
++++ b/src/i18n/ru.json
+@@ -1634,5 +1634,40 @@
+   "agent_edit.finish_preview": "Закройте текущий предпросмотр перед открытием другой ссылки.",
+   "agent_edit.save_failed": "Изменения не сохранились. Если проблема повторится, откройте ссылку заново.",
+   "agent_edit.saved": "Изменения плана сохранены.",
+-  "agent_edit.step_review": "Откройте ссылку от агента, проверьте правку и примените её в House Plan."
++  "agent_edit.step_review": "Откройте ссылку от агента, проверьте правку и примените её в House Plan.",
++  "markup.hint_start_touch": "Коснитесь плана, чтобы начать цепочку",
++  "markup.hint_points_touch": "Точек: {n} · Коснитесь следующей точки или замкните контур для создания комнаты",
++  "markup.hint_resize_touch": "Выберите комнату и потяните за ручку на стене",
++  "markup.hint_column_touch": "Коснитесь плана, чтобы поставить колонну",
++  "physical.column_size_title_touch": "Длина стороны колонны от 1 до 150 см",
++  "markup.hint_wallthick_touch": "Коснитесь стены, чтобы изменить толщину",
++  "markup.shift_45_touch": "Потяните за ручку, чтобы повернуть",
++  "markup.line_touch": "Коснитесь начала и конца линии",
++  "roof.gesture_touch": "Перетащите окно или потяните за угловые ручки, чтобы изменить размер.",
++  "title.markup_add_touch": "Касайтесь точек плана по очереди. Каждый отрезок сохраняется отдельно.",
++  "title.markup_merge_touch": "Коснитесь двух комнат с общей стеной по очереди",
++  "title.markup_split_touch": "Коснитесь комнаты, затем двух точек на её стенах",
++  "title.markup_delroom_touch": "Коснитесь комнаты и подтвердите удаление",
++  "history.undo_named_touch": "Отменить: {name}",
++  "history.redo_named_touch": "Повторить: {name}",
++  "toast.opening_no_wall_touch": "Коснитесь стены комнаты или перегородки",
++  "toast.room_face_create_touch": "Коснитесь контура, чтобы создать комнату",
++  "toast.wallthick_pick_touch": "Коснитесь стены",
++  "toast.delete_room_pick_touch": "Коснитесь комнаты, которую хотите удалить",
++  "toast.paste_keyboard_touch": "Нажмите и удерживайте поле, затем выберите «Вставить»",
++  "toast.space_added_onboard_touch": "Пространство добавлено. Касайтесь точек сетки по очереди и замкните контур комнаты.",
++  "import.done_touch": "Пространства созданы. Касайтесь точек сетки по очереди и замкните контур комнаты.",
++  "decor.backdrop_hint_touch": "Перетаскивайте подложку пальцем. Для изменения размера потяните за угол, для поворота — за верхнюю ручку.",
++  "mode.devices_tip_touch": "Перетащите устройство для перемещения. Коснитесь значка, чтобы открыть панель действий.",
++  "mode.decor_tip_touch": "Редактор подложки и декора на плане",
++  "decor.model_placement_hint_touch": "Коснитесь плана, чтобы разместить модель. Для отмены нажмите «Выбрать».",
++  "decor.image_place_hint_touch": "Коснитесь плана, чтобы разместить изображение.",
++  "opening.features.reorder_hint_touch": "Перетащите строку на нужное место.",
++  "opening.features.reorder_preview_hint_touch": "Перетащите секцию на нужное место.",
++  "editor.invalid_color_touch": "Введите корректный HEX-код цвета.",
++  "editor.device_settings_touch": "Нажмите «Настройки» на панели устройства.",
++  "opening.invalid_gap": "При таком отступе проём не помещается на стене.",
++  "title.markup_column_touch": "Коснитесь плана, чтобы поставить колонну",
++  "roof.place_touch": "Коснитесь нужного места внутри комнаты, чтобы установить окно.",
++  "canvas.home_tip_touch": "Коснитесь, чтобы увидеть весь план"
+ }
+diff --git a/src/i18n/tools/de.json b/src/i18n/tools/de.json
+index 8390ec56759bbf497956ed3bc1ad923790b57935..5da4cc756d9c93654fac142d08ef541ea5853d1c 100644
+--- a/src/i18n/tools/de.json
++++ b/src/i18n/tools/de.json
+@@ -250,5 +250,8 @@
+   "node_merge_length": "Verbinden nicht möglich: Eine Wand wäre kürzer als 20 cm oder ihre eigene Dicke.",
+   "node_merge_distance": "Verbinden nicht möglich: Der Abstand zu einem fremden Knoten oder einer Wand wäre kleiner als 5 cm.",
+   "node_merge_clearance": "Verbinden nicht möglich: Im Raum bliebe zu wenig freie Fläche.",
+-  "node_merge_check_failed": "Die Sicherheitsprüfung konnte nicht abgeschlossen werden. Nichts wurde geändert. Bitte erneut versuchen."
++  "node_merge_check_failed": "Die Sicherheitsprüfung konnte nicht abgeschlossen werden. Nichts wurde geändert. Bitte erneut versuchen.",
++  "furn.place_hint_touch": "Zum Platzieren tippen. Das Objekt rastet an nahen Wänden ein.",
++  "editor.device_magnets_help_touch": "Geräte rasten an Wänden, Ecken und Symbolen ein. Zum freien Verschieben Einrasten deaktivieren. Gleiche Abstände bleiben unabhängig.",
++  "node_move_hint_touch": "Zum Verschieben eines Wandknotens ist eine Maus erforderlich."
+ }
+diff --git a/src/i18n/tools/en.json b/src/i18n/tools/en.json
+index f5bcd34ec11e8c51a1984e1e86e74ad5124083c8..44b6997d6bf0fae18f563c079a5e4539074c3817 100644
+--- a/src/i18n/tools/en.json
++++ b/src/i18n/tools/en.json
+@@ -250,5 +250,8 @@
+   "node_merge_length": "Cannot merge: a remaining wall would be shorter than 20 cm or its own thickness.",
+   "node_merge_distance": "Cannot merge: the clearance to an unrelated node or wall would be less than 5 cm.",
+   "node_merge_clearance": "Cannot merge: the room would have too little interior space.",
+-  "node_merge_check_failed": "The safety check could not be completed. Nothing was changed; try again."
++  "node_merge_check_failed": "The safety check could not be completed. Nothing was changed; try again.",
++  "furn.place_hint_touch": "Tap to place the item. It snaps to nearby walls.",
++  "editor.device_magnets_help_touch": "Devices snap to walls, corners and nearby icons. Turn snapping off to move freely. Equal spacing works independently.",
++  "node_move_hint_touch": "Moving a wall node requires a mouse."
+ }
+diff --git a/src/i18n/tools/es.json b/src/i18n/tools/es.json
+index 839776600a9a5d6f0c2555c04c7f21a765007d1e..75390d9320c5fbcd29598db3dbdda36c8d985e25 100644
+--- a/src/i18n/tools/es.json
++++ b/src/i18n/tools/es.json
+@@ -250,5 +250,8 @@
+   "node_merge_length": "No se puede combinar: una pared restante mediría menos de 20 cm o menos que su propio grosor.",
+   "node_merge_distance": "No se puede combinar: la distancia a un nodo o una pared ajenos sería menor de 5 cm.",
+   "node_merge_clearance": "No se puede combinar: la habitación quedaría con muy poco espacio interior.",
+-  "node_merge_check_failed": "No se pudo completar la comprobación de seguridad. No se cambió nada; inténtalo de nuevo."
++  "node_merge_check_failed": "No se pudo completar la comprobación de seguridad. No se cambió nada; inténtalo de nuevo.",
++  "furn.place_hint_touch": "Toca para colocar el mueble. Se ajustará a las paredes cercanas.",
++  "editor.device_magnets_help_touch": "El dispositivo se ajusta a paredes, esquinas e iconos. Desactiva los imanes para moverlo libremente. El espaciado uniforme es independiente.",
++  "node_move_hint_touch": "Para mover un nodo de pared se necesita un ratón."
+ }
+diff --git a/src/i18n/tools/fr.json b/src/i18n/tools/fr.json
+index 09861cc76bfcdd777f7108efe79bf04ca2dd07b3..0069c28dc633ae04ef8da94089ce9d173fdcc42b 100644
+--- a/src/i18n/tools/fr.json
++++ b/src/i18n/tools/fr.json
+@@ -250,5 +250,8 @@
+   "node_merge_length": "Fusion impossible : un mur serait plus court que 20 cm ou que sa propre épaisseur.",
+   "node_merge_distance": "Fusion impossible : la distance à un autre nœud ou mur serait inférieure à 5 cm.",
+   "node_merge_clearance": "Fusion impossible : il resterait trop peu d’espace dans la pièce.",
+-  "node_merge_check_failed": "La vérification de sécurité a échoué. Aucune modification ; réessayez."
++  "node_merge_check_failed": "La vérification de sécurité a échoué. Aucune modification ; réessayez.",
++  "furn.place_hint_touch": "Touchez le plan pour placer le meuble. Il s’aligne sur les murs proches.",
++  "editor.device_magnets_help_touch": "Les appareils s’alignent sur les murs, angles et icônes. Désactivez le magnétisme pour les déplacer librement. L’espacement égal reste indépendant.",
++  "node_move_hint_touch": "Une souris est nécessaire pour déplacer un nœud de mur."
+ }
+diff --git a/src/i18n/tools/nl.json b/src/i18n/tools/nl.json
+index 10e693471a57d04c7cca54f158b50f1869c88734..5bafbc077cbe44715f66049e86546be391706f43 100644
+--- a/src/i18n/tools/nl.json
++++ b/src/i18n/tools/nl.json
+@@ -250,5 +250,8 @@
+   "node_merge_length": "Kan niet samenvoegen: een resterende muur zou korter zijn dan 20 cm of dan de eigen dikte.",
+   "node_merge_distance": "Kan niet samenvoegen: de afstand tot een ander knooppunt of een andere muur zou kleiner zijn dan 5 cm.",
+   "node_merge_clearance": "Kan niet samenvoegen: de kamer zou te weinig binnenruimte overhouden.",
+-  "node_merge_check_failed": "De veiligheidscontrole kon niet worden voltooid. Er is niets gewijzigd; probeer het opnieuw."
++  "node_merge_check_failed": "De veiligheidscontrole kon niet worden voltooid. Er is niets gewijzigd; probeer het opnieuw.",
++  "furn.place_hint_touch": "Tik om het meubel te plaatsen. Het klikt vast aan muren in de buurt.",
++  "editor.device_magnets_help_touch": "Apparaten klikken vast aan muren, hoeken en pictogrammen. Schakel magneten uit om vrij te bewegen. Gelijke afstanden werken onafhankelijk.",
++  "node_move_hint_touch": "Voor het verplaatsen van een wandknooppunt is een muis nodig."
+ }
+diff --git a/src/i18n/tools/ru.json b/src/i18n/tools/ru.json
+index 3c1a53b4f724f849705db787d9864bf6feb97d80..ef672abb083e5d81eec0d7d263f44e4da4da534c 100644
+--- a/src/i18n/tools/ru.json
++++ b/src/i18n/tools/ru.json
+@@ -250,5 +250,8 @@
+   "node_merge_length": "Нельзя объединить: оставшаяся стена станет короче 20 см или собственной толщины.",
+   "node_merge_distance": "Нельзя объединить: до несмежного узла или чужой стены останется меньше 5 см.",
+   "node_merge_clearance": "Нельзя объединить: внутри комнаты останется слишком мало свободного места.",
+-  "node_merge_check_failed": "Не удалось выполнить проверку безопасности. Изменений нет; повторите попытку."
++  "node_merge_check_failed": "Не удалось выполнить проверку безопасности. Изменений нет; повторите попытку.",
++  "furn.place_hint_touch": "Коснитесь плана, чтобы поставить предмет. Рядом со стеной он притянется к ней.",
++  "editor.device_magnets_help_touch": "Устройство притягивается к стенам, углам и соседним значкам. Чтобы перемещать его свободно, отключите «Магниты». Равные интервалы работают независимо.",
++  "node_move_hint_touch": "Для перемещения узла нужна мышь."
+ }
+diff --git a/src/i18n/tools/tr.json b/src/i18n/tools/tr.json
+index 6000b8385d66f36387b7afb4b244215450de44bf..5104baa803eb980cbc69c77a2ee6d95249164d20 100644
+--- a/src/i18n/tools/tr.json
++++ b/src/i18n/tools/tr.json
+@@ -250,5 +250,8 @@
+   "node_merge_length": "Birleştirilemiyor: kalan bir duvar 20 cm’den veya kendi kalınlığından kısa olurdu.",
+   "node_merge_distance": "Birleştirilemiyor: ilgisiz bir düğüme veya duvara 5 cm’den az mesafe kalırdı.",
+   "node_merge_clearance": "Birleştirilemiyor: odanın içinde çok az yer kalırdı.",
+-  "node_merge_check_failed": "Güvenlik denetimi tamamlanamadı. Hiçbir şey değişmedi; tekrar deneyin."
++  "node_merge_check_failed": "Güvenlik denetimi tamamlanamadı. Hiçbir şey değişmedi; tekrar deneyin.",
++  "furn.place_hint_touch": "Yerleştirmek için dokunun. Eşya yakındaki duvara hizalanır.",
++  "editor.device_magnets_help_touch": "Cihazlar duvarlara, köşelere ve simgelere hizalanır. Serbestçe taşımak için mıknatısları kapatın. Eşit aralıklar bağımsızdır.",
++  "node_move_hint_touch": "Duvar düğümünü taşımak için fare gerekir."
+ }
+diff --git a/src/i18n/tools.ts b/src/i18n/tools.ts
+index 474525347809b869586977bba9537b24b7d3c566..eac6e582ff8cba7b4be8578626c6298d9868dadc 100644
+--- a/src/i18n/tools.ts
++++ b/src/i18n/tools.ts
+@@ -1,3 +1,4 @@
++import { editorHintKey } from '../editor-touch-hints';
+ /**
+  * Lazy dictionary of the plan editors' tools (#780): the furniture library and
+  * the LED strip tool and Device-only profile help. Приём #627: строки инструментов администратора живут в
+@@ -26,5 +27,6 @@ export const TOOLS_LANGUAGE_RUNTIME = namespaceLanguageRuntime(en, {
+ export function toolsT(
+   lang: Lang, key: ToolsI18nKey, vars?: Record<string, string | number>,
+ ): string {
++  key = editorHintKey(key, en);
+   return subst(TOOLS_LANGUAGE_RUNTIME.dictionary(lang)?.[key] ?? en[key] ?? key, vars);
+ }
+diff --git a/src/i18n/tr.json b/src/i18n/tr.json
+index 1fda94d752f51533aa49d8a70dfb5593dd1ab33d..32116e99cd14bb3ab0e4dd92ff976bb1c7c9f30e 100644
+--- a/src/i18n/tr.json
++++ b/src/i18n/tr.json
+@@ -1634,5 +1634,40 @@
+   "agent_edit.finish_preview": "Başka bir bağlantı açmadan önce mevcut önizlemeyi kapatın.",
+   "agent_edit.save_failed": "Değişiklikler uygulanamadı. Sorun sürerse bağlantıyı yeniden açın.",
+   "agent_edit.saved": "Plan değişiklikleri kaydedildi.",
+-  "agent_edit.step_review": "Ajanın önizleme bağlantısını açın, düzenlemeleri inceleyin ve House Plan’da uygulayın."
++  "agent_edit.step_review": "Ajanın önizleme bağlantısını açın, düzenlemeleri inceleyin ve House Plan’da uygulayın.",
++  "markup.hint_start_touch": "Duvar dizisine başlamak için plana dokunun",
++  "markup.hint_points_touch": "Nokta: {n} · Sonraki noktaya dokunun veya oda oluşturmak için çevreyi kapatın",
++  "markup.hint_resize_touch": "Bir oda seçin ve duvar tutamacını sürükleyin",
++  "markup.hint_column_touch": "Sütun yerleştirmek için plana dokunun",
++  "physical.column_size_title_touch": "Sütun kenarı 1–150 cm",
++  "markup.hint_wallthick_touch": "Kalınlığı değiştirmek için duvara dokunun",
++  "markup.shift_45_touch": "Döndürmek için tutamacı sürükleyin",
++  "markup.line_touch": "Çizginin başlangıç ve bitiş noktalarına dokunun",
++  "roof.gesture_touch": "Pencereyi sürükleyin veya köşe tutamaçlarıyla boyutunu değiştirin.",
++  "title.markup_add_touch": "Noktalara sırayla dokunun. Her parça ayrı kaydedilir.",
++  "title.markup_merge_touch": "Ortak duvarlı iki odaya sırayla dokunun",
++  "title.markup_split_touch": "Odaya, ardından duvarlarındaki iki noktaya dokunun",
++  "title.markup_delroom_touch": "Odaya dokunun ve silmeyi onaylayın",
++  "history.undo_named_touch": "Geri al: {name}",
++  "history.redo_named_touch": "Yinele: {name}",
++  "toast.opening_no_wall_touch": "Oda duvarına veya bölmeye dokunun",
++  "toast.room_face_create_touch": "Oda oluşturmak için çevreye dokunun",
++  "toast.wallthick_pick_touch": "Duvara dokunun",
++  "toast.delete_room_pick_touch": "Silinecek odaya dokunun",
++  "toast.paste_keyboard_touch": "Alana basılı tutup Yapıştır’ı seçin",
++  "toast.space_added_onboard_touch": "Alan eklendi. Izgara noktalarına dokunup oda çevresini kapatın.",
++  "import.done_touch": "Alanlar oluşturuldu. Izgara noktalarına dokunup oda çevresini kapatın.",
++  "decor.backdrop_hint_touch": "Görseli taşımak için sürükleyin. Boyut için köşeyi, dönüş için üst tutamacı kullanın.",
++  "mode.devices_tip_touch": "Cihazı sürükleyin veya işlemler için simgesine dokunun.",
++  "mode.decor_tip_touch": "Plan arka planını ve dekoru düzenleyin",
++  "decor.model_placement_hint_touch": "Modeli yerleştirmek için dokunun. İptal etmek için Seç’e dokunun.",
++  "decor.image_place_hint_touch": "Görseli yerleştirmek için plana dokunun.",
++  "opening.features.reorder_hint_touch": "Satırı istediğiniz konuma sürükleyin.",
++  "opening.features.reorder_preview_hint_touch": "Bölümü istediğiniz konuma sürükleyin.",
++  "editor.invalid_color_touch": "Geçerli bir HEX rengi girin.",
++  "editor.device_settings_touch": "Cihaz panelinde Ayarlar’a dokunun.",
++  "opening.invalid_gap": "Açıklık bu mesafede duvara sığmıyor.",
++  "title.markup_column_touch": "Sütun yerleştirmek için plana dokunun",
++  "roof.place_touch": "Pencere yerleştirmek için odanın içine dokunun.",
++  "canvas.home_tip_touch": "Tüm planı görmek için dokunun"
+ }
+diff --git a/src/i18n.ts b/src/i18n.ts
+index d857e7cdbd3483461f9eed1c5287d9b0be4c314b..8ffbacf1f94311be2fcf66fa176eb233196dddb4 100644
+--- a/src/i18n.ts
++++ b/src/i18n.ts
+@@ -1,3 +1,4 @@
++import { editorHintKey } from './editor-touch-hints';
+ /**
+  * Card UI localization. Shipped languages live in the typed registry; see the
+  * translation contribution flow in CONTRIBUTING.md. The language is resolved
+@@ -30,6 +31,7 @@ export function langOf(hass: any, configLang?: string | null): Lang {
+ 
+ /** Translate a key with optional {placeholder} substitution. */
+ export function t(lang: Lang, key: Key, vars?: Record<string, string | number>): string {
++  key = editorHintKey(key, FALLBACK_DICTIONARY);
+   const dictionary = dictionaryFor(lang);
+   return subst(dictionary[key] ?? FALLBACK_DICTIONARY[key] ?? key, vars);
+ }
+diff --git a/src/led-strip-editor.ts b/src/led-strip-editor.ts
+index 4c42854df48f8203f3126a7ca5412e70300a10c2..b37c277e22bb4856682f298cf61f347a35892433 100644
+--- a/src/led-strip-editor.ts
++++ b/src/led-strip-editor.ts
+@@ -1,3 +1,4 @@
++import { touchEditorHints } from './editor-touch-hints';
+ import { captureToast } from './toast-presentation';
+ import { planHostOf } from './ha-plan-host';
+ /**
+@@ -888,53 +889,26 @@ export class LedStripEditor {
+     ];
+   }
+ 
+-  /** The tray (ТЗ §4 п.7): the drawing operation, or the selected strip. */
++  /** Selection belongs to the inspector or compactSelection. */
+   secondary(): EditorSecondaryModel | null {
+-    if (this.host._mode !== 'devices') return null;
+-    if (this.tool) {
+-      const touch = !!window.matchMedia?.('(pointer: coarse)').matches;
+-      const n = this.chain?.points.length || 0;
+-      return {
+-        contextId: 'led-draw',
+-        kind: 'operation',
+-        ariaLabel: this.t('led.tool'),
+-        visibleLabel: this.t('led.tool'),
+-        dismissPolicy: 'stay-open-on-canvas',
+-        dismiss: () => this.close(),
+-        content: html`<span class="hpf-hint" data-led-hint>${n
+-          ? this.t(touch ? 'led.points_touch' : 'led.points', { n })
+-          : `${this.t(touch ? 'led.start_touch' : 'led.start')}. ${this.t('led.hint')}`}</span>
+-          ${n ? html`<button data-hp="action" data-action="led-finish" class="btn" data-led-action="finish" @click=${() => void this.finish()}>
+-            <ha-icon icon="mdi:check"></ha-icon>${this.t('led.finish')}</button>` : nothing}
+-          ${this.chain?.convert ? html`<button data-hp="action" data-action="led-cancel" class="btn ghost" data-led-action="cancel" @click=${() => {
+-            this.chain = null; this.tool = false; this.host.requestUpdate();
+-          }}>${this.t('led.cancel')}</button>` : nothing}`,
+-      };
+-    }
+-    const strip = stripsOf(this.host._serverCfg, this.host._space)
+-      .find((item) => item.id === this.sel && item.active !== false);
+-    if (!strip) return null;
+-    const device = this.device(strip.marker);
+-    const label = device?.name || this.t('led.unbound');
+-    const button = (action: string, icon: string, text: string, run: () => void, cls = 'ghost') =>
+-      html`<button data-hp="action" data-action=${`led-${action}`} class="btn ${cls}" data-led-action=${action} ?disabled=${this.busy} @click=${run}>
+-        <ha-icon icon=${icon}></ha-icon>${text}</button>`;
++    if (this.host._mode !== 'devices' || !this.tool) return null;
++    const touch = touchEditorHints();
++    const n = this.chain?.points.length || 0;
+     return {
+-      contextId: `led-${strip.id}`,
+-      kind: 'selection',
+-      ariaLabel: label,
+-      visibleLabel: label,
+-      dismiss: () => this.select(null),
+-      content: html`
+-        ${device ? button('settings', 'mdi:tune', this.t('led.settings'),
+-          () => this.rt._openMarkerDialog(device)) : nothing}
+-        ${button('bind', 'mdi:link-variant', this.t(device ? 'led.change' : 'led.bind'),
+-          () => { this.picker = strip.id; this.host.requestUpdate(); })}
+-        ${strip.marker ? button('unbind', 'mdi:link-variant-off', this.t('led.unbind'),
+-          () => void this.bind(strip.id, null)) : nothing}
+-        ${device ? button('icon', 'mdi:lightbulb-outline', this.t('led.show_icon'),
+-          () => void this.setActive(strip.id, false)) : nothing}
+-        ${button('delete', 'mdi:delete-outline', this.t('led.delete'), () => void this.remove(strip.id), 'danger')}`,
++      contextId: 'led-draw',
++      kind: 'operation',
++      ariaLabel: this.t('led.tool'),
++      visibleLabel: this.t('led.tool'),
++      dismissPolicy: 'stay-open-on-canvas',
++      dismiss: () => this.close(),
++      content: html`<span class="hpf-hint" data-led-hint>${n
++        ? this.t(touch ? 'led.points_touch' : 'led.points', { n })
++        : `${this.t(touch ? 'led.start_touch' : 'led.start')}. ${this.t('led.hint')}`}</span>
++        ${n ? html`<button data-hp="action" data-action="led-finish" class="btn" data-led-action="finish" @click=${() => void this.finish()}>
++          <ha-icon icon="mdi:check"></ha-icon>${this.t('led.finish')}</button>` : nothing}
++        ${this.chain?.convert ? html`<button data-hp="action" data-action="led-cancel" class="btn ghost" data-led-action="cancel" @click=${() => {
++          this.chain = null; this.tool = false; this.host.requestUpdate();
++        }}>${this.t('led.cancel')}</button>` : nothing}`,
+     };
+   }
+ 
+diff --git a/src/live-viewport.ts b/src/live-viewport.ts
+index 8af91c07bb4392dc3755d9018c196850b25e8359..c9ac3c9b59d0b44ffc8e9a559de91e9f5f079de8 100644
+--- a/src/live-viewport.ts
++++ b/src/live-viewport.ts
+@@ -62,7 +62,6 @@ interface LiveViewportHost {
+   readonly _modeSceneSize?: readonly [number, number] | null;
+   readonly _lastValidStageSize?: readonly [number, number] | null;
+   _editorRuntime?: {wallDimensions?: {paintCamera(view:LiveViewBox):void}} | null;
+-  _editorSecondary?: {placeSelectionActions():void} | null;
+   renderRoot: ParentNode;
+ }
+ 
+@@ -209,6 +208,7 @@ const findViewportNodes = (root: ParentNode) => {
+       ...markerLayer.flatMap(layer => [...layer.querySelectorAll?.<SVGElement>('[data-hp-live-viewbox="camera"]') ?? []])],
+     badge: root.querySelector<HTMLElement>('[data-hp-live-zoom]'),
+     badgeValue: root.querySelector<HTMLElement>('[data-hp-live-zoom-value]'),
++    editorZoom: root.querySelectorAll<HTMLElement>('[data-hp-editor-zoom]'),
+   };
+ };
+ type ViewportNodes = ReturnType<typeof findViewportNodes>;
+@@ -407,6 +407,13 @@ export function paintLiveViewport(
+     const value = nodes.badgeValue;
+     const text = `${current.badge?.percent ?? Math.round(current.zoom * 100)}%`;
+     if (value && value.textContent !== text) value.textContent = text;
++    // Live pinches and wheel zoom bypass Lit. Keep the last reading while
++    // the section collapses, without showing a spurious 100% frame.
++    for (const section of nodes.editorZoom) {
++      if (!hidden && section.textContent !== text) section.textContent = text;
++      if (section.getAttribute('aria-hidden') !== String(hidden))
++        section.setAttribute('aria-hidden', String(hidden));
++    }
+   }
+   return next;
+ }
+@@ -451,7 +458,6 @@ export function scheduleHouseplanViewport(value: object, now = false, force = fa
+     paintMotion(host, state, next, force);
+     host._paintPlan3dViewport?.(next.view);
+     host._editorRuntime?.wallDimensions?.paintCamera(next.view);
+-    host._editorSecondary?.placeSelectionActions();
+     return;
+   }
+   state.pending = next;
+@@ -465,7 +471,6 @@ export function scheduleHouseplanViewport(value: object, now = false, force = fa
+     paintMotion(host, state, next);
+     host._paintPlan3dViewport?.(next.view);
+     host._editorRuntime?.wallDimensions?.paintCamera(next.view);
+-    host._editorSecondary?.placeSelectionActions();
+   });
+ }
+ 
+diff --git a/src/opening-dialog-model.ts b/src/opening-dialog-model.ts
+index 5d530e0034b4b7be142d464d5443c7eb7e5f169f..537c3328d0fb8d7f4c4e78d12d4fde52e868b271 100644
+--- a/src/opening-dialog-model.ts
++++ b/src/opening-dialog-model.ts
+@@ -31,6 +31,7 @@ export interface OpeningDialogDraft {
+   fixedSpanHeight?: boolean;
+   heightInput?: Partial<Record<OpeningVerticalField, SceneHeightDraftInput>>;
+   lengthTouched?: boolean;
++  gapInput?: { text: string; badInput: boolean };
+   contact: string;
+   lock: string;
+   contactOpen?: boolean;
+diff --git a/src/roof-windows.ts b/src/roof-windows.ts
+index a7328309f9c6424f86b5921432fb37a5cb1f4bf4..06278acb2b55368499ba231cbd180c05d5147bb4 100644
+--- a/src/roof-windows.ts
++++ b/src/roof-windows.ts
+@@ -1,3 +1,5 @@
++import { touchEditorHints } from './editor-touch-hints';
++import { editorZoom } from './editor-zoom';
+ /** Free roof windows are attached to rooms without creating wall openings. */
+ import { planLengthFromCm, planLengthToCm, RENDER_UNITS_PER_CM, renderLengthToCm } from './physical-coordinates';
+ import { html, svg, nothing, type TemplateResult } from 'lit';
+@@ -479,6 +481,7 @@ export class RoofWindowRuntime {
+       aria-label=${text('roof.title')} @pointerdown=${(e: Event) => e.stopPropagation()}
+       @click=${(e: Event) => e.stopPropagation()} @wheel=${(e: Event) => e.stopPropagation()}>
+       <header class="hp-prop-head">
++        ${compact ? editorZoom : nothing}
+         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+           <div class="hp-prop-title">${text('roof.title')}</div>
+           <button class="btn ghost barclose" aria-label=${text('roof.close')} data-hp-tooltip=${text('roof.close')} @click=${close}>
+@@ -506,7 +509,7 @@ export class RoofWindowRuntime {
+       <footer class="hp-prop-foot">
+         ${window ? html`<button class="hp-prop-action delete danger" style="width:100%" @click=${() => this.remove()}>
+           <ha-icon icon="mdi:delete-outline"></ha-icon>${text('roof.delete')}</button>` : nothing}
+-        <div class="hp-prop-help"><div><kbd>Esc</kbd>${text('roof.cancel')}</div><div><kbd>Ctrl Z</kbd>${text('roof.undo')}</div></div>
++        ${touchEditorHints() ? nothing : html`<div class="hp-prop-help"><div><kbd>Esc</kbd>${text('roof.cancel')}</div><div><kbd>Ctrl Z</kbd>${text('roof.undo')}</div></div>`}
+       </footer>
+     </aside>`;
+   }
+diff --git a/src/styles/dialogs.styles.ts b/src/styles/dialogs.styles.ts
+index fd819556da74597012053766f332208727b37d1f..6b2b1e25981357136bcfa1ba2a62978b1e56d0cc 100644
+--- a/src/styles/dialogs.styles.ts
++++ b/src/styles/dialogs.styles.ts
+@@ -178,22 +178,6 @@ export const dialogsStyles = unsafeCSS(css`
+       overflow-y: auto;
+       font-size: var(--fs-m);
+     }
+-    .vaccalbar {
+-      position: fixed;
+-      left: 50%;
+-      bottom: 24px;
+-      transform: translateX(-50%);
+-      display: flex;
+-      gap: var(--sp-5);
+-      align-items: center;
+-      background: var(--hp-bg);
+-      color: var(--hp-txt);
+-      border: 1px solid var(--hp-accent);
+-      border-radius: var(--rad-l);
+-      padding: 10px var(--sp-5);
+-      z-index: 60;
+-      box-shadow: var(--shadow-2);
+-    }
+     .cand {
+       display: flex;
+       justify-content: space-between;
+diff --git a/src/styles/plan.styles.ts b/src/styles/plan.styles.ts
+index 7b96c9e27eb5cbf5269709dc303c398c139c232a..c9d203077398ad744be1850ec1a7001f442710e4 100644
+--- a/src/styles/plan.styles.ts
++++ b/src/styles/plan.styles.ts
+@@ -779,6 +779,11 @@ export const planStyles = css`
+     }
+     /* decor (background) layer */
+     .decorlayer .dshape { pointer-events: none; }
++    /* In Plan, furniture is a landmark. Fade outside the artwork so its
++       saved opacity, colour filter and the other decor stay intact. */
++    .stage.mode-plan .decorlayer :is(.dfurn, .dfurn-preview, [data-kind="model3d"]) {
++      opacity: .5;
++    }
+     .stage.mode-decor .decorlayer .dshape {
+       pointer-events: visiblePainted;
+       cursor: pointer;
+diff --git a/src/toast-presentation.ts b/src/toast-presentation.ts
+index 168fa6c3fdf2d74d3d3828afcc5fe22975a59434..b0118f88ffbfb6b41c8219e95d4be1cb2395d157 100644
+--- a/src/toast-presentation.ts
++++ b/src/toast-presentation.ts
+@@ -54,12 +54,68 @@ export class ToastPresentation {
+   private _leaving = false;
+   private _observer?: ResizeObserver;
+   private _stage: Element | null = null;
++  private _bar: HTMLElement | null = null;
++  private _lift = 0;
++  private _move?: { dy: number; notice: Animation; bar?: Animation };
+   private _view?: Window | null;
++
++  private _stopMove(): void {
++    this._move?.notice.cancel();
++    this._move?.bar?.cancel();
++    this._move = undefined;
++  }
++
++  private _resetPlacement(): void {
++    this._stopMove();
++    this._observer?.disconnect();
++    this._stage = this._bar = null;
++    this._lift = 0;
++  }
++
++  private _placeAbovePanel(notice: HTMLElement, stage: Element | null, bar: HTMLElement | null,
++    base: number, view: Window): void {
++    // A taller panel enters together with a live notice. Retarget from the
++    // current frame on rapid selection changes, without replaying the alert.
++    const move = this._move;
++    const remaining = move ? move.dy * (1 - (move.notice.effect?.getComputedTiming().progress ?? 1)) : 0;
++    const box = bar?.getBoundingClientRect();
++    const top = box?.height ? box.top - (move?.bar && this._bar === bar ? remaining : 0) : Infinity;
++    const lift = Math.max(0, base + 10 - top);
++    const changed = stage !== this._stage || bar !== this._bar;
++    if (!changed && Math.abs(lift - this._lift) < 0.5) {
++      notice.style.bottom = Math.max(0, view.innerHeight - base + this._lift) + 'px';
++      return;
++    }
++    const dy = remaining + lift - this._lift;
++    this._stopMove();
++    this._lift = lift;
++    notice.style.bottom = Math.max(0, view.innerHeight - base + lift) + 'px';
++    if (changed) {
++      this._observer?.disconnect();
++      this._stage = stage;
++      this._bar = bar;
++      if (stage) this._observer?.observe(stage);
++      if (bar) this._observer?.observe(bar, { box: 'border-box' });
++    }
++    if (!notice.textContent || Math.abs(dy) < 0.5 || !notice.animate || controlMotionReduced(view)) return;
++    // The entrance and exit own the independent CSS translate property.
++    const motion = controlMotion.disclosure;
++    this._move = {
++      dy,
++      notice: notice.animate([
++        { transform: 'translate(-50%, ' + dy + 'px)' }, { transform: 'translate(-50%, 0)' },
++      ], motion),
++      bar: bar && dy > 0 ? bar.animate([
++        { transform: 'translateY(' + dy + 'px)' }, { transform: 'translateY(0)' },
++      ], motion) : undefined,
++    };
++  }
+   private readonly _position = (): void => {
+     const root = this._root, notice = this._notice, view = this._view;
+     if (!root || !notice || !view) return;
+     const modal = notice.parentElement !== root.querySelector('[data-hp="toast-portal"]');
+     if (modal) {
++      this._resetPlacement();
+       notice.style.removeProperty('left'); notice.style.removeProperty('bottom');
+       notice.style.removeProperty('max-width'); return;
+     }
+@@ -70,16 +126,10 @@ export class ToastPresentation {
+     const stage = root.querySelector('.stage');
+     const rect = visibleToastBounds(stage?.getBoundingClientRect() ?? null, { left, top, right, bottom });
+     notice.style.left = `${(rect.left + rect.right) / 2}px`;
+-    // The first-run hint shares the stage with the floating wall controls.
+-    // Use their measured top edge, including wrapped labels and safe-area insets.
+-    const wallBar = stage?.querySelector('.editor-secondary-host:has(.wall-drawing, .wall-inline)')?.getBoundingClientRect();
+-    const lowerEdge = wallBar?.height ? Math.min(rect.bottom - 22, wallBar.top - 10) : rect.bottom - 22;
+-    notice.style.bottom = `${Math.max(0, view.innerHeight - lowerEdge)}px`;
+-    notice.style.maxWidth = `${Math.max(1, rect.right - rect.left - 24)}px`;
+-    if (stage !== this._stage) {
+-      this._observer?.disconnect(); this._stage = stage;
+-      if (stage) this._observer?.observe(stage);
+-    }
++    const bar = stage?.querySelector<HTMLElement>('.editor-secondary-host.open:not([data-submenu])')
++      ?? root.querySelector<HTMLElement>('.hp-properties[data-compact]');
++    notice.style.maxWidth = Math.max(1, rect.right - rect.left - 24) + 'px';
++    this._placeAbovePanel(notice, stage, bar, rect.bottom - 22, view);
+   };
+   private readonly _route = (): void => {
+     const root = this._root, notice = this._notice;
+@@ -145,11 +195,12 @@ export class ToastPresentation {
+     notice.dataset.hp = 'toast';
+     notice.dataset.kind = kind;
+     notice.dataset.id = id;
++    this._resetPlacement();
++    notice.textContent = '';
+     this._route();
+     notice.setAttribute('role', 'alert');
+     notice.setAttribute('aria-live', 'assertive');
+     notice.setAttribute('aria-atomic', 'true');
+-    notice.textContent = '';
+     // Establish an empty live region before its new content, including a new
+     // occurrence of the same text. Ordinary card renders never touch this node.
+     this._frame = requestAnimationFrame(() => {
+@@ -180,6 +231,7 @@ export class ToastPresentation {
+     notice.setAttribute('aria-live', 'off'); notice.removeAttribute('role');
+     const remove = (): void => {
+       if (generation !== this._generation || notice !== this._notice) return;
++      this._resetPlacement();
+       notice.remove(); this._notice = undefined; this._animation = null; this._leaving = false;
+     };
+     if (immediate || !notice.isConnected || !notice.textContent || typeof notice.animate !== 'function' || controlMotionReduced(view ?? null)) {
+@@ -191,7 +243,7 @@ export class ToastPresentation {
+ 
+   disconnect(): void {
+     this.clear(true);
+-    this._observer?.disconnect(); this._observer = undefined; this._stage = null;
++    this._resetPlacement(); this._observer = undefined;
+     this._view?.removeEventListener('scroll', this._position, true);
+     this._view?.removeEventListener('resize', this._position);
+     this._view?.visualViewport?.removeEventListener('resize', this._position);
