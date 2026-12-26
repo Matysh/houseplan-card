@@ -1,4 +1,4 @@
-import { touchEditorHints } from './editor-touch-hints';
+import { hasCoarseEditorPointer, touchEditorHints } from './editor-touch-hints';
 import { EditorInteraction, type EditorTarget } from './editor-interaction';
 import { EditorTargets } from './editor-targets';
 import { EditorContextCommands } from './editor-context-commands';
@@ -5879,7 +5879,7 @@ public _renderDecorBar(): TemplateResult {
           @click=${() => this._activateDecorTool(t)}
           >
           <ha-icon icon=${ic} aria-hidden="true"></ha-icon>${t === 'erase' ? nothing : html`<span class="ml">${this.host._t(k)}</span>`}
-        </button>${t === 'select' && (multiple || !this.properties.wide || window.matchMedia('(any-pointer: coarse)').matches)
+        </button>${t === 'select' && (multiple || !this.properties.wide || hasCoarseEditorPointer())
           ? html`<button class="btn dtool ${multiple ? 'on' : ''}" data-hp="action" data-action="decor-select-multiple"
               data-editor-tool-intent aria-label=${multipleLabel} aria-pressed=${String(multiple)} data-hp-tooltip=${multipleLabel}
               @click=${() => this._activateDecorTool('select', !multiple)}>

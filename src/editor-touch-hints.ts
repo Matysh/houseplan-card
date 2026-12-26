@@ -7,6 +7,14 @@ export function touchEditorHints(): boolean {
   return touchInput.matches;
 }
 
+// Keep touch-only controls available on hybrids whose primary pointer is a mouse.
+let coarseEditorPointer: MediaQueryList | undefined;
+export function hasCoarseEditorPointer(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  coarseEditorPointer ??= window.matchMedia('(any-pointer: coarse)');
+  return coarseEditorPointer.matches;
+}
+
 const variants = new Map<string, string>([
   ['canvas.home_tip', 'canvas.home_tip_touch'],
   ['decor.backdrop_hint', 'decor.backdrop_hint_touch'],
