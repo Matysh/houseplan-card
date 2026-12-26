@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- While nothing is selected, the Properties panel shows a sketch of the active editor below its hint: a partition with a door in Plan, a light with sensors in Devices, furniture in Background. [#1947](https://github.com/Matysh/houseplan-card/issues/1947)
 - Repair the sixteen mutants the full mutation run of 2.2.1 did not catch: the checks now reach the kiosk hold, the middle mouse button, the rejected device save and the late click they are meant to protect. An unused colour picker method is removed. [#2006](https://github.com/Matysh/houseplan-card/issues/2006)
 - Document the final issue links in the stable user changelogs. [#2015](https://github.com/Matysh/houseplan-card/issues/2015)
 - Make the 3D lighting and floor-cache tests reliable on slower runners, and wait for Home Assistant to deliver the alert event before checking it. [#2014](https://github.com/Matysh/houseplan-card/issues/2014)

@@ -116,6 +116,7 @@ const DECLARED_SOURCE_SCOPES = new Map([
   ['demo/smoke_projection_interrupted.mjs', ['src/mode-transition-presentation.ts', 'src/card-runtime.ts', 'src/houseplan-card.ts']],
   ['demo/smoke_readonly_cold_start.mjs', ['src/houseplan-card.ts', 'src/houseplan-event-sync.ts', 'src/ha-plan-host.ts', 'src/config-store.ts']],
   ['demo/smoke_editor_projection_fit.mjs', ['src/mode-transition-presentation.ts', 'src/houseplan-editor-runtime.ts', 'src/houseplan-card.ts']],
+  ['demo/smoke_properties_empty_sketch.mjs', ['src/editors/properties/empty-sketch.ts', 'src/editors/properties/surface.ts', 'src/editors/properties/styles.ts', 'src/editors/properties/editor.ts']],
   ['demo/smoke_new_space_view.mjs', ['src/space-arrival.ts', 'src/houseplan-onboarding-runtime.ts', 'src/houseplan-editor-runtime.ts']],
   ['demo/smoke_iso_warm_wall_base.mjs', ['src/houseplan-card.ts', 'src/plan-3d-world.ts', 'src/styles/base.styles.ts']],
   ['demo/smoke_iso_sun.mjs', ['src/iso-sun.ts', 'src/plan-3d-light-motion.ts', 'src/sun.ts', 'src/styles/plan.styles.ts']],

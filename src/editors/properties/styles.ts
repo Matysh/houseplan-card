@@ -61,6 +61,16 @@ export const propertiesStyles = unsafeCSS(css`
   .hp-prop-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .hp-prop-meta { margin-top:2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .hp-prop-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  /* The empty panel gives its decorative sketch only the room left below the hint. */
+  .hp-prop-scroll[data-empty] { display: flex; flex-direction: column; }
+  .hp-prop-scroll[data-empty] > .hp-prop-group { flex: none; }
+  .hp-prop-sketch {
+    flex: 1 1 0; min-height: 0; display: grid; place-items: center; padding-inline: 16px;
+    pointer-events: none; user-select: none; color: var(--primary-text-color); opacity: .24;
+    --hp-sketch-paper: var(--card-background-color,var(--primary-background-color));
+  }
+  .hp-properties[data-theme='dark'] .hp-prop-sketch { opacity: .21; }
+  .hp-prop-sketch svg { width: 100%; height: 100%; min-height: 0; max-height: 285px; }
   .hp-prop-group { position: relative; padding: 0 16px 12px; }
   .hp-prop-group { min-height: 0; height: auto; }
   details.hp-prop-group:not([open]) { padding-bottom: 0; }

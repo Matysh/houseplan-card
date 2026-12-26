@@ -1070,6 +1070,7 @@ export class PropertiesEditor {
       && propertiesIdentityKey(this.identity) === propertiesIdentityKey(owner);
     const language = langOf(this.host._presentation, this.host._config?.language);
     const view = renderPropertiesSurface(model, {
+      mode: this.host._mode,
       compact: this.wide ? undefined : { side: this.compactSide ?? 'bottom', close: () => { if (current()) this.closeCompact(); } },
       inspector: {
         owner: propertiesIdentityKey(owner), language, colors: () => this.projectColors(model),

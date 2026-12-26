@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "issue": 1947,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "The empty Properties panel of v2.2.1 is blank below its hint; it now shows a decorative sketch of the active editor.",
+  "summary": {
+    "ru": "Пока ничего не выбрано, панель «Свойства» показывает рисунок активного редактора: плана, устройств или подложки.",
+    "en": "While nothing is selected, the Properties panel shows a sketch of the active editor: Plan, Devices or Background."
+  },
+  "evidence": [
+    {
+      "frames": [
+        "admin/editor-plan/*.png",
+        "admin/editor-devices/*.png",
+        "admin/editor-decor/*.png",
+        "admin/isometric-product/*.png",
+        "admin/house-journey/*.png"
+      ],
+      "change": "на кадрах с открытой панелью «Свойства», где ничего не выбрано, под подсказкой появился бледный контурный рисунок комнаты; остальная картинка и кадры с выбранным объектом не меняются"
+    }
+  ]
+}

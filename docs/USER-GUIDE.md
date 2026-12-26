@@ -395,6 +395,8 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 &emsp;&emsp;At a card width of 1024 px or more, Plan, Devices and Background show a persistent **Properties** column. Click an object to edit its position, dimensions and appearance. Grey fields are unavailable; locked fields are computed. Contour endpoints move only through node dragging. Opening width keeps its centre; its gap measures to the nearest opening edge from the physical corner/end marked on the plan, not from a guessed centreline endpoint.
 
+&emsp;&emsp;While nothing is selected, a sketch of the active editor appears below the hint. It is purely decorative and disappears when you select an object.
+
 &emsp;&emsp;The full-height right column keeps every section expanded and fits its content. The shared A/B endpoint explanation lives beside Position. Windows offer the room/outside direction; doors keep their hinge choice. Selection retains frames and handles without extra object captions. Wall A/B, room names and your text remain visible.
 
 &emsp;&emsp;**Rooms** contains Merge, Split, Resize and Delete. Background's **Shapes** menu contains Line, Rectangle and Ellipse. Undo and Redo are icon buttons immediately before Close in every editor. Hover or keyboard focus opens delayed help; `Esc` dismisses it. Background dims stairs together with the walls.

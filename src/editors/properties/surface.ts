@@ -1,4 +1,6 @@
 import '../furniture-surface';
+import type { HouseplanMode } from '../../mode-transition';
+import { emptySketch } from './empty-sketch';
 import { editSurface, parseSurfaceEdit, type SurfaceSlot, type SurfaceMaps } from '../../furniture-patterns';
 import { html, nothing, svg, type TemplateResult } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
@@ -35,6 +37,7 @@ export interface PropertiesSurface {
   title: string; meta: string; groups: PropertiesGroup[]; actions: PropertiesAction[];
 }
 export interface PropertiesSurfacePort {
+  mode: HouseplanMode;
   compact?: { side: 'left' | 'right' | 'top' | 'bottom'; close(): void };
   t(key: PropertiesString, vars?: Record<string, string | number>): string;
   imperial: boolean; language?:string; dark?: boolean; inlineColors: boolean; controller: PropertiesFieldController; pickerLabels: ColorPickerLabels;
@@ -270,9 +273,9 @@ export function renderPropertiesSurface(model: PropertiesSurface, port: Properti
           @click=${port.compact.close}>${propertiesIcon('close')}</button>` : nothing}
       </div>`}
     </header>
-    <div class="hp-prop-scroll">
+    <div class="hp-prop-scroll" ?data-empty=${empty}>
       ${empty ? html`<div class="hp-prop-group"><p class="hp-prop-hint">${t('empty_hint')}</p>
-        ${port.geometryHint?.()}</div>` : repeat(groups, group => group.key, group => html`<details ?open=${!group.initiallyCollapsed} class="hp-prop-group ${group.key}">
+        ${port.geometryHint?.()}</div>${emptySketch(port.mode)}` : repeat(groups, group => group.key, group => html`<details ?open=${!group.initiallyCollapsed} class="hp-prop-group ${group.key}">
         <summary class="hp-prop-group-title">${propertiesIcon(group.icon ?? group.key)}${t(group.title ?? 'title')}${propertiesIcon('chevron')}</summary>
         ${groupFields(group, port, group.key === 'position' ? order.map(action => actionButton(action)) : undefined)}
         ${group.key === 'geometry' && port.geometryHint ? port.geometryHint(group.hint)
