@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 3062,
+  "revision": 3063,
   "active": "beta221b3-20261226",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -932361,7 +932361,7 @@
         "evidenceStatus": "complete",
         "diagnostics": []
       },
-      "metricsAcceptedSha": null,
+      "metricsAcceptedSha": "08fe3c972055e4209090ea0d293418aafd3a3f5b",
       "portToDev": [
         {
           "from": "2791e56b5ac8e2f65f4c40cad81e44346b01054f",
@@ -933029,6 +933029,13 @@
             "checked": false
           }
         ]
+      },
+      "metricsDecision": {
+        "decisionId": "beta221b3-zip-size",
+        "source": "chat",
+        "sourceRef": "Сообщение владельца в чате, 2026-12-26 01:57 MSK",
+        "decisionText": "Владелец: «Все допуски по весу … принимаю». ZIP 2.2.1-beta.3 без транспортных копий 3 281 868 против 3 052 364 байт у 2.2.0 (+229 504, +7,52%).",
+        "recordedBy": "Claude Code"
       }
     }
   },
@@ -941492,7 +941499,8 @@
     "ship-review:prepare:12c19819-8cbd-456c-93f6-7020bd976e7e": "cb077794c95e168972e911cb336fffb6d009f8a224d068e3e67851afe70249ab",
     "ship-review:result:11e196bd-2142-4661-81e4-1b26a80076ff": "e966a8088c4cc74882f6118f681386c75f52df04f838fe7138155350f92fe7e9",
     "beta221b3:runner-report": "048f2db2cfd861c2deae6a001ed8b24a3d5d5682d6a390f861e337cd81644b1a",
-    "beta221b3:metrics": "a5b2d182f870868f950faefdbf556fb1281b895833f5784a7f4c0b2e683be7fe"
+    "beta221b3:metrics": "a5b2d182f870868f950faefdbf556fb1281b895833f5784a7f4c0b2e683be7fe",
+    "beta221b3:accept-metrics": "99439b56e2ab88a4cdab61e1cd8e585ce1912ba4ce3421a0a8e396f336aa44c3"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
