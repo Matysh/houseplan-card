@@ -1,0 +1,188 @@
+{
+  "services": {
+    "set_alert": {
+      "name": "Planda sinyal göster",
+      "description": "Bir Houseplan işaretçisinde görsel sinyal ayarlar.",
+      "fields": {
+        "device_id": {
+          "name": "HA cihazı",
+          "description": "Bir HA cihazı veya bir HA varlığı seçin."
+        },
+        "entity_id": {
+          "name": "HA varlığı",
+          "description": "Bir HA varlığı veya bir HA cihazı seçin."
+        },
+        "level": {
+          "name": "Düzey",
+          "description": "Görsel sinyalin düzeyini seçin."
+        },
+        "message": {
+          "name": "Neden",
+          "description": "Cihaz kartında gösterilen metin."
+        },
+        "key": {
+          "name": "Sinyal anahtarı",
+          "description": "Bu sinyali güncellemek veya temizlemek için aynı anahtarı kullanın."
+        }
+      }
+    },
+    "clear_alert": {
+      "name": "Plandan sinyali temizle",
+      "description": "Bir Houseplan işaretçisindeki görsel sinyali temizler.",
+      "fields": {
+        "device_id": {
+          "name": "HA cihazı",
+          "description": "Bir HA cihazı veya bir HA varlığı seçin."
+        },
+        "entity_id": {
+          "name": "HA varlığı",
+          "description": "Bir HA varlığı veya bir HA cihazı seçin."
+        },
+        "key": {
+          "name": "Sinyal anahtarı",
+          "description": "Bu hedef için tüm harici sinyalleri temizlemek için boş bırakın."
+        }
+      }
+    },
+    "get_floor_edit_source": {
+      "name": "House Plan geometrisini düzenlemek için oku",
+      "description": "Mekân kimliğiyle belirtilen House Plan mekânının geometrisini ve revizyonlarını okur.",
+      "fields": {
+        "space_id": {
+          "name": "Mekân kimliği",
+          "description": "House Plan düzenleme istemindeki mekân kimliği."
+        }
+      }
+    },
+    "preview_floor_edit": {
+      "name": "Mevcut House Plan mekânında düzenleme hazırla",
+      "description": "Önce houseplan.get_floor_skill ve houseplan.get_floor_edit_source hizmetlerini okuyun; ardından düzenlemeyi doğrular ve inceleme bağlantısı döndürür.",
+      "fields": {
+        "edit_json": {
+          "name": "Kat düzenleme JSON’ı",
+          "description": "Sürüm 1 houseplan-floor-edit belgesi."
+        }
+      }
+    },
+    "get_floor_skill": {
+      "name": "House Plan kat çizim becerisini oku",
+      "description": "House Plan kat çizim talimatlarını ve bir taslak örneğini döndürür. houseplan.preview_floor çağrısından önce bunu okuyun."
+    },
+    "preview_floor": {
+      "name": "House Plan kat önizlemesi hazırla",
+      "description": "Önce houseplan.get_floor_skill hizmetini okuyun; ardından kat taslağını doğrular ve House Plan’da inceleme bağlantısı döndürür.",
+      "fields": {
+        "draft_json": {
+          "name": "Kat taslağı JSON’ı",
+          "description": "Ölçüleri santimetre olan houseplan-floor-draft sürüm 1."
+        }
+      }
+    }
+  },
+  "selector": {
+    "signal_level": {
+      "options": {
+        "attention": "Dikkat",
+        "alarm": "Alarm"
+      }
+    }
+  },
+  "exceptions": {
+    "alerts_unavailable": {
+      "message": "Houseplan sinyalleri kullanılamıyor."
+    },
+    "unknown_alert_target": {
+      "message": "Home Assistant hedefi mevcut değil."
+    },
+    "alert_target_not_on_plan": {
+      "message": "Bu hedefin Houseplan planında eşleşen bir işaretçisi yok."
+    },
+    "alert_limit": {
+      "message": "Etkin sinyal sınırına ulaşıldı. Yenisini eklemeden önce bir sinyali temizleyin."
+    }
+  },
+  "config": {
+    "step": {
+      "previous_data": {
+        "title": "Önceki kurulum bulundu",
+        "description": "Önceki veriler bulundu: mekânlar — {spaces}, dosyalar — {files}, son değişiklik — {modified}. {warning}\n\nSıfırdan başlamak tüm önceki verileri kalıcı bir arşive taşır. Sonraki formu onaylayana kadar hiçbir veri değişmez.",
+        "menu_options": {
+          "restore": "Önceki planları geri yükle",
+          "start_fresh": "Sıfırdan başla"
+        }
+      },
+      "user": {
+        "title": "House Plan",
+        "data": {
+          "admin_only": "Yerleşimi yalnızca yöneticiler düzenleyebilsin"
+        }
+      }
+    },
+    "create_entry": {
+      "panel_ready": "Öğe göründüğünde House Plan’ı kenar çubuğundan açın. Düzenleme için masaüstü tarayıcı önerilir. Öğe görünmüyorsa House Plan kontrol paneli kartını kullanın ve Sistem Sağlığı bölümünü kontrol edin."
+    },
+    "error": {
+      "previous_data_unreadable": "Önceki yapılandırma okunamadı."
+    },
+    "abort": {
+      "single_instance_allowed": "Zaten yapılandırılmış — yalnızca tek kayda izin verilir.",
+      "already_in_progress": "Başka bir House Plan kurulumu zaten devam ediyor.",
+      "previous_data_error": "Önceki veriler incelenemedi. Dosya izinlerini ve Home Assistant günlüğünü kontrol edin; hiçbir veri değiştirilmedi.",
+      "archive_failed": "Önceki veriler arşivlenemedi. Hiçbir kayıt oluşturulmadı. Arşiv yolu ve kurtarma ayrıntıları için Home Assistant günlüğünü kontrol edin."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "admin_only": "Yerleşimi yalnızca yöneticiler düzenleyebilsin",
+          "agent_floor": "Yapay zekâ ajanlarının House Plan taslakları hazırlamasına izin ver"
+        }
+      }
+    }
+  },
+  "issues": {
+    "broken_plan": {
+      "title": "Kat planı görseli eksik",
+      "description": "`{space}` mekânının plan dosyası `{file}`, `config/houseplan/plans/` klasöründe bulunamadı. House Plan kartında mekân ayarlarını açıp planı yeniden yükleyin."
+    },
+    "frontend_reload_notice": {
+      "title": "House Plan hazır",
+      "description": "House Plan’ı kenar çubuğundan açın. Güncellemeden sonra en son arayüzü kullanmak için sayfayı tamamen yenileyin (Windows/Linux’ta `Ctrl+F5`, macOS’te `Cmd+Shift+R`). Kontrol paneli kartı kullanılmaya devam edebilir; kaynağını depolama modunda elle yönetiyorsanız Ayarlar → Kontrol Panelleri → Kaynaklar bölümünü açın. Kenar çubuğunda öğe yoksa Sistem Sağlığı bölümünde House Plan’ı kontrol edin."
+    },
+    "plan_upgrade_obsolete_plan_format": {
+      "title": "Desteklenmeyen kayıtlı plan biçimi",
+      "description": "Bu kayıtlı planda House Plan v1.84.0 ile gelen biçimdeki grafik yok. Orijinal dosyalar korundu. Planı dönüştürmek için geçici olarak House Plan v2.2.0 sürümünü kurup entegrasyonu yeniden yükleyin. Ardından House Plan’ı tekrar güncelleyin."
+    },
+    "plan_upgrade_source_invalid": {
+      "title": "Kayıtlı plan yükseltilemedi",
+      "description": "House Plan kayıtlı planı geçerli biçime güvenle dönüştüremedi, bu nedenle plan gösterilmiyor. Orijinal veriler korundu ve sorun çözülene kadar düzenlenemez.\n\nYapmanız gerekenler: bir Home Assistant yedeği alın, Home Assistant durdurulmuşken `.storage` içindeki `houseplan.config` ve `houseplan.layout` dosyalarının çalışan bir kopyasını geri yükleyin, ardından yeniden başlatın. Bu bildirim, başarılı bir başlatmadan sonra kaybolur."
+    },
+    "plan_upgrade_snapshot_unavailable": {
+      "title": "Plan yükseltmesi güvenle kaydedilemedi",
+      "description": "House Plan, yükseltmeden önce planın güvenlik kopyasını kaydedemedi, bu nedenle plan gösterilmiyor. Orijinal kopya korundu.\n\nYapmanız gerekenler: boş disk alanını ve Home Assistant yapılandırma klasörüne yazma iznini kontrol edin, ardından House Plan entegrasyonunu yeniden yükleyin. Bu bildirim, başarılı bir başlatmadan sonra kaybolur."
+    },
+    "plan_upgrade_rolled_back": {
+      "title": "Plan yükseltmesi geri alındı",
+      "description": "Yükseltilen plan kaydedilemedi, bu nedenle şimdilik gösterilmiyor. Orijinal kopya korundu.\n\nYapmanız gerekenler: boş disk alanını ve Home Assistant yapılandırma klasörüne yazma iznini kontrol edin, ardından House Plan entegrasyonunu yeniden yükleyin. Bu bildirim, başarılı bir başlatmadan sonra kaybolur."
+    }
+  },
+  "system_health": {
+    "info": {
+      "card_file": "House Plan kart dosyası",
+      "static_path": "Statik ön yüz yolu",
+      "resource_status": "Kaynak kayıt durumu",
+      "resource_loader": "Ön yüz kaynak yükleyici",
+      "resource_url": "Ön yüz kaynak URL’si",
+      "resource_retry": "Kaynak kayıt yeniden denemesi",
+      "resource_error": "Ön yüz kayıt hatası",
+      "first_reload_notice": "İlk yenileme bildirimi",
+      "panel_file": "House Plan panel dosyası",
+      "panel_static_path": "Panel statik ön yüz yolu",
+      "panel_status": "Panel kayıt durumu",
+      "panel_url": "House Plan panel URL’si",
+      "panel_module_url": "Panel modül URL’si",
+      "panel_error": "Panel kayıt hatası"
+    }
+  }
+}

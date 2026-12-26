@@ -1,0 +1,188 @@
+{
+  "services": {
+    "set_alert": {
+      "name": "Signaal op plattegrond tonen",
+      "description": "Toont een visueel signaal bij een Houseplan-markering.",
+      "fields": {
+        "device_id": {
+          "name": "HA-apparaat",
+          "description": "Kies één HA-apparaat of één HA-entiteit."
+        },
+        "entity_id": {
+          "name": "HA-entiteit",
+          "description": "Kies één HA-entiteit of één HA-apparaat."
+        },
+        "level": {
+          "name": "Niveau",
+          "description": "Kies het niveau van het visuele signaal."
+        },
+        "message": {
+          "name": "Reden",
+          "description": "Tekst die in de apparaatkaart wordt getoond."
+        },
+        "key": {
+          "name": "Signaalsleutel",
+          "description": "Gebruik dezelfde sleutel om dit signaal bij te werken of te wissen."
+        }
+      }
+    },
+    "clear_alert": {
+      "name": "Signaal van plattegrond wissen",
+      "description": "Wist een visueel signaal bij een Houseplan-markering.",
+      "fields": {
+        "device_id": {
+          "name": "HA-apparaat",
+          "description": "Kies één HA-apparaat of één HA-entiteit."
+        },
+        "entity_id": {
+          "name": "HA-entiteit",
+          "description": "Kies één HA-entiteit of één HA-apparaat."
+        },
+        "key": {
+          "name": "Signaalsleutel",
+          "description": "Laat leeg om alle externe signalen voor dit doel te wissen."
+        }
+      }
+    },
+    "get_floor_edit_source": {
+      "name": "House Plan-geometrie lezen om te bewerken",
+      "description": "Leest de geometrie en revisies van de House Plan-verdieping met het opgegeven verdiepings-ID.",
+      "fields": {
+        "space_id": {
+          "name": "Verdiepings-ID",
+          "description": "Het verdiepings-ID uit de bewerkingsprompt van House Plan."
+        }
+      }
+    },
+    "preview_floor_edit": {
+      "name": "Wijzigingen aan een bestaande House Plan-verdieping voorbereiden",
+      "description": "Lees houseplan.get_floor_skill en houseplan.get_floor_edit_source, controleer daarna de wijziging en geef een link terug om die te bekijken.",
+      "fields": {
+        "edit_json": {
+          "name": "JSON met wijzigingen",
+          "description": "Een houseplan-floor-edit-document van versie 1."
+        }
+      }
+    },
+    "get_floor_skill": {
+      "name": "Tekenskill voor House Plan-verdiepingen lezen",
+      "description": "Geeft de tekeninstructies voor House Plan-verdiepingen en een voorbeeldconcept terug. Lees dit voordat je houseplan.preview_floor aanroept."
+    },
+    "preview_floor": {
+      "name": "Voorbeeld van House Plan-verdieping voorbereiden",
+      "description": "Lees eerst houseplan.get_floor_skill, controleer daarna het concept van de verdieping en geef een link terug om het in House Plan te bekijken.",
+      "fields": {
+        "draft_json": {
+          "name": "JSON met concept",
+          "description": "Versie 1 van houseplan-floor-draft in centimeters."
+        }
+      }
+    }
+  },
+  "selector": {
+    "signal_level": {
+      "options": {
+        "attention": "Aandacht",
+        "alarm": "Alarm"
+      }
+    }
+  },
+  "exceptions": {
+    "alerts_unavailable": {
+      "message": "Houseplan-signalen zijn niet beschikbaar."
+    },
+    "unknown_alert_target": {
+      "message": "Het Home Assistant-doel bestaat niet."
+    },
+    "alert_target_not_on_plan": {
+      "message": "Dit doel heeft geen bijbehorende markering op de Houseplan-plattegrond."
+    },
+    "alert_limit": {
+      "message": "De limiet voor actieve signalen is bereikt. Wis een signaal voordat je een nieuw toevoegt."
+    }
+  },
+  "config": {
+    "step": {
+      "previous_data": {
+        "title": "Vorige installatie gevonden",
+        "description": "Eerdere gegevens gevonden: verdiepingen — {spaces}, bestanden — {files}, laatst gewijzigd — {modified}. {warning}\n\nBij opnieuw beginnen worden alle eerdere gegevens naar een permanent archief verplaatst. Er worden geen gegevens gewijzigd tot je het volgende formulier bevestigt.",
+        "menu_options": {
+          "restore": "Eerdere plattegronden herstellen",
+          "start_fresh": "Opnieuw beginnen"
+        }
+      },
+      "user": {
+        "title": "House Plan",
+        "data": {
+          "admin_only": "Alleen beheerders mogen de indeling bewerken"
+        }
+      }
+    },
+    "create_entry": {
+      "panel_ready": "Open House Plan via de zijbalk zodra het item beschikbaar is. Gebruik voor het bewerken bij voorkeur een browser op een computer. Ontbreekt het item, gebruik dan de House Plan-dashboardkaart en controleer Systeemstatus."
+    },
+    "error": {
+      "previous_data_unreadable": "De vorige configuratie kon niet worden gelezen."
+    },
+    "abort": {
+      "single_instance_allowed": "Al geconfigureerd — er is maar één item toegestaan.",
+      "already_in_progress": "Er is al een andere House Plan-configuratie bezig.",
+      "previous_data_error": "De eerdere gegevens konden niet worden gecontroleerd. Controleer de bestandsrechten en het Home Assistant-logboek; er zijn geen gegevens gewijzigd.",
+      "archive_failed": "De eerdere gegevens konden niet worden gearchiveerd. Er is geen item gemaakt. Controleer het Home Assistant-logboek voor het archiefpad en herstelinformatie."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "admin_only": "Alleen beheerders mogen de indeling bewerken",
+          "agent_floor": "AI-agents toestaan om House Plan-concepten te maken"
+        }
+      }
+    }
+  },
+  "issues": {
+    "broken_plan": {
+      "title": "Plattegrondafbeelding ontbreekt",
+      "description": "Het plattegrondbestand `{file}` voor verdieping `{space}` is niet gevonden in `config/houseplan/plans/`. Open de instellingen van de verdieping in de House Plan-kaart en upload de plattegrond opnieuw."
+    },
+    "frontend_reload_notice": {
+      "title": "House Plan is klaar",
+      "description": "Open House Plan via de zijbalk. Herlaad de pagina na een update volledig om de nieuwste frontend te gebruiken (`Ctrl+F5` op Windows/Linux of `Cmd+Shift+R` op macOS). De dashboardkaart blijft beschikbaar; als je de bron ervan handmatig beheert in opslagmodus, open dan Instellingen → Dashboards → Bronnen. Ontbreekt het item in de zijbalk, controleer House Plan dan in Systeemstatus."
+    },
+    "plan_upgrade_obsolete_plan_format": {
+      "title": "Niet-ondersteunde indeling van opgeslagen plattegrond",
+      "description": "Deze opgeslagen plattegrond bevat geen graaf in de indeling die met House Plan v1.84.0 is ingevoerd. De oorspronkelijke bestanden zijn behouden. Installeer tijdelijk House Plan v2.2.0 en herlaad de integratie om de plattegrond om te zetten. Werk House Plan daarna weer bij."
+    },
+    "plan_upgrade_source_invalid": {
+      "title": "De opgeslagen plattegrond kon niet worden bijgewerkt",
+      "description": "House Plan kon de opgeslagen plattegrond niet veilig naar de huidige indeling omzetten, dus de plattegrond wordt niet getoond. De oorspronkelijke gegevens zijn behouden en kunnen niet worden bewerkt tot dit is opgelost.\n\nWat te doen: maak een back-up van Home Assistant, zet met gestopte Home Assistant een werkende kopie van `houseplan.config` en `houseplan.layout` terug in `.storage` en start het daarna weer. Deze melding verdwijnt na een geslaagde start."
+    },
+    "plan_upgrade_snapshot_unavailable": {
+      "title": "De bijgewerkte plattegrond kon niet veilig worden opgeslagen",
+      "description": "House Plan kon vóór het bijwerken geen veiligheidskopie van de plattegrond opslaan, dus de plattegrond wordt niet getoond. De oorspronkelijke kopie is behouden.\n\nWat te doen: controleer de vrije schijfruimte en de schrijfrechten voor de configuratiemap van Home Assistant en herlaad daarna de House Plan-integratie. Deze melding verdwijnt na een geslaagde start."
+    },
+    "plan_upgrade_rolled_back": {
+      "title": "Het bijwerken van de plattegrond is ongedaan gemaakt",
+      "description": "De bijgewerkte plattegrond kon niet worden opgeslagen en wordt daarom voorlopig niet getoond. De oorspronkelijke kopie is behouden.\n\nWat te doen: controleer de vrije schijfruimte en de schrijfrechten voor de configuratiemap van Home Assistant en herlaad daarna de House Plan-integratie. Deze melding verdwijnt na een geslaagde start."
+    }
+  },
+  "system_health": {
+    "info": {
+      "card_file": "Bestand van House Plan-kaart",
+      "static_path": "Statisch frontend-pad",
+      "resource_status": "Status van bronregistratie",
+      "resource_loader": "Lader van frontend-bron",
+      "resource_url": "URL van frontend-bron",
+      "resource_retry": "Nieuwe poging voor bronregistratie",
+      "resource_error": "Fout bij frontend-registratie",
+      "first_reload_notice": "Melding over eerste keer herladen",
+      "panel_file": "Bestand van House Plan-paneel",
+      "panel_static_path": "Statisch frontend-pad van paneel",
+      "panel_status": "Status van paneelregistratie",
+      "panel_url": "URL van House Plan-paneel",
+      "panel_module_url": "URL van paneelmodule",
+      "panel_error": "Fout bij paneelregistratie"
+    }
+  }
+}
