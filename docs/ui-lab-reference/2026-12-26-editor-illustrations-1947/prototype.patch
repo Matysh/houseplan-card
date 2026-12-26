@@ -1,0 +1,168 @@
+diff --git a/src/editors/properties/editor.ts b/src/editors/properties/editor.ts
+index 43b1728a79d65d6b17cc4a4ee2c86d2f83268416..125ce29a87fb90689bdf6a4c878844a436ce1ee8 100644
+--- a/src/editors/properties/editor.ts
++++ b/src/editors/properties/editor.ts
+@@ -1070,6 +1070,7 @@ export class PropertiesEditor {
+       && propertiesIdentityKey(this.identity) === propertiesIdentityKey(owner);
+     const language = langOf(this.host._presentation, this.host._config?.language);
+     const view = renderPropertiesSurface(model, {
++      mode: this.host._mode,
+       compact: this.wide ? undefined : { side: this.compactSide ?? 'bottom', close: () => { if (current()) this.closeCompact(); } },
+       inspector: {
+         owner: propertiesIdentityKey(owner), language, colors: () => this.projectColors(model),
+diff --git a/src/editors/properties/styles.ts b/src/editors/properties/styles.ts
+index a7048456b015e786b177868a83a9d55990f5aae6..98140579977b1b2236bffa9aa73e59d855d75b85 100644
+--- a/src/editors/properties/styles.ts
++++ b/src/editors/properties/styles.ts
+@@ -61,6 +61,18 @@ export const propertiesStyles = unsafeCSS(css`
+   .hp-prop-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+   .hp-prop-meta { margin-top:2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+   .hp-prop-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
++  .hp-prop-scroll:has(.hp-prop-sketch) {
++    display:flex; flex-direction:column;
++  }
++  .hp-prop-scroll:has(.hp-prop-sketch) > .hp-prop-group { flex:none; }
++  .hp-prop-sketch {
++    flex:1 1 0; min-height:0; display:grid; place-items:center;
++    padding-inline:16px; pointer-events:none; user-select:none;
++    color:var(--primary-text-color); opacity:.24;
++    --hp-sketch-paper:var(--card-background-color,var(--primary-background-color));
++  }
++  .hp-properties[data-theme='dark'] .hp-prop-sketch { opacity:.21; }
++  .hp-prop-sketch svg { width:100%; height:100%; min-height:0; max-height:285px; }
+   .hp-prop-group { position: relative; padding: 0 16px 12px; }
+   .hp-prop-group { min-height: 0; height: auto; }
+   details.hp-prop-group:not([open]) { padding-bottom: 0; }
+diff --git a/src/editors/properties/surface.ts b/src/editors/properties/surface.ts
+index 6cf2efbdd7b3d66f03cbd136700e1386a893d5df..0d63404e13b34a941716cbea0708d438327ec2bc 100644
+--- a/src/editors/properties/surface.ts
++++ b/src/editors/properties/surface.ts
+@@ -1,4 +1,6 @@
+ import '../furniture-surface';
++import type { HouseplanMode } from '../../mode-transition';
++import { emptySketch } from './empty-sketch';
+ import { editSurface, parseSurfaceEdit, type SurfaceSlot, type SurfaceMaps } from '../../furniture-patterns';
+ import { html, nothing, svg, type TemplateResult } from 'lit';
+ import { repeat } from 'lit/directives/repeat.js';
+@@ -35,6 +37,7 @@ export interface PropertiesSurface {
+   title: string; meta: string; groups: PropertiesGroup[]; actions: PropertiesAction[];
+ }
+ export interface PropertiesSurfacePort {
++  mode: HouseplanMode;
+   compact?: { side: 'left' | 'right' | 'top' | 'bottom'; close(): void };
+   t(key: PropertiesString, vars?: Record<string, string | number>): string;
+   imperial: boolean; language?:string; dark?: boolean; inlineColors: boolean; controller: PropertiesFieldController; pickerLabels: ColorPickerLabels;
+@@ -272,7 +275,7 @@ export function renderPropertiesSurface(model: PropertiesSurface, port: Properti
+     </header>
+     <div class="hp-prop-scroll">
+       ${empty ? html`<div class="hp-prop-group"><p class="hp-prop-hint">${t('empty_hint')}</p>
+-        ${port.geometryHint?.()}</div>` : repeat(groups, group => group.key, group => html`<details ?open=${!group.initiallyCollapsed} class="hp-prop-group ${group.key}">
++        ${port.geometryHint?.()}</div>${emptySketch(port.mode)}` : repeat(groups, group => group.key, group => html`<details ?open=${!group.initiallyCollapsed} class="hp-prop-group ${group.key}">
+         <summary class="hp-prop-group-title">${propertiesIcon(group.icon ?? group.key)}${t(group.title ?? 'title')}${propertiesIcon('chevron')}</summary>
+         ${groupFields(group, port, group.key === 'position' ? order.map(action => actionButton(action)) : undefined)}
+         ${group.key === 'geometry' && port.geometryHint ? port.geometryHint(group.hint)
+diff --git a/src/editors/properties/empty-sketch.ts b/src/editors/properties/empty-sketch.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..146d67d15699755831a11cd6447cda16824447ae
+--- /dev/null
++++ b/src/editors/properties/empty-sketch.ts
+@@ -0,0 +1,99 @@
++import { html, nothing, svg } from 'lit';
++import type { HouseplanMode } from '../../mode-transition';
++
++// Same scale, vanishing directions and cutaway room across the three editors.
++const plan = svg`
++  <g fill="var(--hp-sketch-paper)">
++    <!-- A partition with an open door and its swing on the floor. -->
++    <path d="M91 120V62l8-4 124 62v58l-8 4-47-23.5v-47l-42-21v47z"/>
++    <path d="M91 62l124 62 8-4m-8 4v58M126 90.5v47l8-4v-39"/>
++    <path d="M126 137.5l-39 19.5V111l39-19.5zM87 111l-3-1.5 39-19.5 3 1.5M84 109.5v46l3 1.5"/>
++    <path d="M92 133l6-3m-6 1v4"/>
++  </g>
++  <g stroke="var(--primary-color)" stroke-width="1.9">
++    <path d="M87 157a58 29 0 0 0 81 1.5" stroke-dasharray="3 4"/>
++    <path d="M91 62l124 62"/>
++    <g fill="var(--hp-sketch-paper)">
++      <circle cx="91" cy="62" r="4"/><circle cx="215" cy="124" r="4"/>
++    </g>
++  </g>
++  <g stroke-width="1.15">
++    <path d="M28 163l-18 9m150 57-18 9M160 229l18 9m114-75 18 9"/>
++    <path d="M14 170l132 66m28 0 132-66"/>
++    <path d="M14 165v10m132 56v10m28-10v10m132-76v10"/>
++  </g>`;
++
++const devices = svg`
++  <!-- Thermostat and motion sensor on opposite walls. -->
++  <g transform="matrix(1 -.5 0 1 54 88)" fill="var(--hp-sketch-paper)">
++    <rect width="43" height="42" rx="5"/>
++    <rect x="4" y="6" width="43" height="42" rx="5"/>
++    <rect x="10" y="12" width="31" height="19" rx="2"/>
++    <path d="M16 19v-2h6v4h-6v5h6m4-8 2-1v9M14 39h6m10 0h6m-3-3v6" stroke-width="1.8"/>
++    <circle cx="34" cy="18" r="1.6"/>
++  </g>
++  <g transform="matrix(1 .5 0 1 212 63)" fill="var(--hp-sketch-paper)">
++    <rect x="5" y="-4" width="30" height="34" rx="7"/>
++    <rect width="30" height="34" rx="7"/>
++    <circle cx="15" cy="15" r="9"/><path d="M10 15a5 5 0 0 1 5-5m-2 17h4"/>
++  </g>
++  <g stroke="var(--primary-color)" stroke-width="1.8">
++    <path stroke-dasharray="3 5" d="M78 124v25l82 41 69-34.5V126M160 190v-21"/>
++    <ellipse cx="160" cy="149" rx="41" ry="20.5" fill="var(--primary-color)" fill-opacity=".12" stroke-dasharray="4 5"/>
++    <path d="M202 106q10 10 24 11m-31-3q13 13 30 14m-15-30q7 7 15 8"/>
++    <circle cx="160" cy="190" r="4" fill="var(--hp-sketch-paper)"/>
++  </g>
++  <!-- Pendant, ceiling rose and light. -->
++  <g fill="var(--hp-sketch-paper)">
++    <path d="M149 27v5a11 4 0 0 0 22 0v-5M160 36v27"/>
++    <ellipse cx="160" cy="27" rx="11" ry="4"/>
++    <path d="M154 71v-8a6 2 0 0 1 12 0v8"/>
++    <path d="M126 98c3-17 17-30 34-30s31 13 34 30"/>
++    <ellipse cx="160" cy="98" rx="34" ry="10"/>
++    <path d="M137 86q5-8 13-11" opacity=".55"/>
++    <path d="M150 98q0-2 10-2t10 2a10 10 0 0 1-20 0z" stroke="var(--primary-color)" stroke-width="2"/>
++  </g>
++  <path d="M160 116v12m-14-15-6 10m34-10 6 10m-47-14-8 6m62-6 8 6" stroke="var(--primary-color)" stroke-width="2.2"/>`;
++
++const decor = svg`
++  <g transform="matrix(1 -.5 0 1 57 88)">
++    <path d="M0 0h72v35H0zM4 3h64v29H4zM34 3v29M38 3v29M-3 35h78v3H-3z"/>
++    <path opacity=".5" d="M11 19l9-10m-6 15 6-7m29 7 11-13"/>
++  </g>
++  <g stroke="var(--primary-color)" stroke-width="1.85">
++    <path d="M98 147l68-34 102 51-68 34z" stroke-dasharray="4 5"/>
++    <path d="M94 143h8v8h-8zM264 160h8v8h-8zM196 194h8v8h-8z" fill="var(--hp-sketch-paper)"/>
++  </g>
++  <g fill="var(--hp-sketch-paper)">
++    <path d="M147 113v-21l14-7 99 49.5v21l-33 16.5-80-40z"/>
++    <path d="M147 92l99 49.5 14-7M246 141.5v20M196 117v18"/>
++    <path d="M126 124l30-15 87 43.5-30 15v11L126 135z"/>
++    <path d="M126 124l87 43.5m-44-22 30-15M169 145.5v11"/>
++    <path d="M123 119v15l10 5 31-15v-15l-10-5zM123 119l10 5 31-15m-31 15v15"/>
++    <path d="M210 162.5v15l10 5 40-20v-15l-10-5zM210 162.5l10 5 40-20m-40 20v15"/>
++    <path d="M118 158v12m33-7v12m9-16v11"/>
++    <ellipse cx="139" cy="155" rx="23" ry="11.5"/>
++    <path d="M67 143l3 15q10 6 20 0l3-15"/>
++    <ellipse cx="80" cy="143" rx="13" ry="5"/>
++    <path d="M80 143q0-22-17-24 0 14 17 20m0 4q0-21 19-25-3 17-19 21m0-7q-10-17 1-27 10 13-1 27"/>
++  </g>`;
++
++const scenes = { plan, devices, decor };
++
++export function emptySketch(mode: HouseplanMode) {
++  if (mode === 'view') return nothing;
++  return html`<div class="hp-prop-sketch" aria-hidden="true" data-editor=${mode}>
++    <svg viewBox="0 0 320 268" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round">
++      <g opacity=".36" stroke-width=".85">
++        <path d="M8 143l172 86m-172-64 148 74M30 132l172 86M52 121l172 86M74 110l172 86M96 99l172 86M118 88l172 86M140 77l172 86
++          M8 165l172-86M30 176l172-86M52 187l172-86M74 198l172-86M96 209l172-86M118 220l172-86M140 231l172-86M162 242l150-75"/>
++        <path stroke-dasharray="3 5" d="M160 4v77M12 86l148-74 148 74M28 66v110m264-110v110M160 222v38"/>
++      </g>
++      <path d="M28 151V85l132-66 132 66v66L160 85z" fill="var(--hp-sketch-paper)" stroke="none"/>
++      <path d="M28 151V85l132-66 132 66v66l-132 66z" fill="currentColor" fill-opacity=".034"/>
++      <path d="M28 151l132-66 132 66M160 19v66M28 85l7 3.5L160 26l125 62.5 7-3.5M35 88.5v59M285 88.5v59M28 151v7l132 66 132-66v-7M160 217v7"/>
++      ${scenes[mode]}
++      <path d="M201 200l26 11-11 3-4 12z" fill="var(--hp-sketch-paper)" stroke="var(--primary-color)" stroke-width="2"/>
++    </svg>
++  </div>`;
++}

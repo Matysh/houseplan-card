@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 268" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round">
+  <style>
+    svg { --paper:#fff; --accent:#03a9f4; color:#111; opacity:.24 }
+    @media (prefers-color-scheme:dark) { svg { --paper:#23242b; --accent:#ff9800; color:#e4e6ea; opacity:.21 } }
+  </style>
+      <g opacity=".36" stroke-width=".85">
+        <path d="M8 143l172 86m-172-64 148 74M30 132l172 86M52 121l172 86M74 110l172 86M96 99l172 86M118 88l172 86M140 77l172 86
+          M8 165l172-86M30 176l172-86M52 187l172-86M74 198l172-86M96 209l172-86M118 220l172-86M140 231l172-86M162 242l150-75"/>
+        <path stroke-dasharray="3 5" d="M160 4v77M12 86l148-74 148 74M28 66v110m264-110v110M160 222v38"/>
+      </g>
+      <path d="M28 151V85l132-66 132 66v66L160 85z" fill="var(--hp-sketch-paper, var(--paper))" stroke="none"/>
+      <path d="M28 151V85l132-66 132 66v66l-132 66z" fill="currentColor" fill-opacity=".034"/>
+      <path d="M28 151l132-66 132 66M160 19v66M28 85l7 3.5L160 26l125 62.5 7-3.5M35 88.5v59M285 88.5v59M28 151v7l132 66 132-66v-7M160 217v7"/>
+      <g transform="matrix(1 -.5 0 1 57 88)">
+    <path d="M0 0h72v35H0zM4 3h64v29H4zM34 3v29M38 3v29M-3 35h78v3H-3z"/>
+    <path opacity=".5" d="M11 19l9-10m-6 15 6-7m29 7 11-13"/>
+  </g>
+  <g stroke="var(--primary-color, var(--accent))" stroke-width="1.85">
+    <path d="M98 147l68-34 102 51-68 34z" stroke-dasharray="4 5"/>
+    <path d="M94 143h8v8h-8zM264 160h8v8h-8zM196 194h8v8h-8z" fill="var(--hp-sketch-paper, var(--paper))"/>
+  </g>
+  <g fill="var(--hp-sketch-paper, var(--paper))">
+    <path d="M147 113v-21l14-7 99 49.5v21l-33 16.5-80-40z"/>
+    <path d="M147 92l99 49.5 14-7M246 141.5v20M196 117v18"/>
+    <path d="M126 124l30-15 87 43.5-30 15v11L126 135z"/>
+    <path d="M126 124l87 43.5m-44-22 30-15M169 145.5v11"/>
+    <path d="M123 119v15l10 5 31-15v-15l-10-5zM123 119l10 5 31-15m-31 15v15"/>
+    <path d="M210 162.5v15l10 5 40-20v-15l-10-5zM210 162.5l10 5 40-20m-40 20v15"/>
+    <path d="M118 158v12m33-7v12m9-16v11"/>
+    <ellipse cx="139" cy="155" rx="23" ry="11.5"/>
+    <path d="M67 143l3 15q10 6 20 0l3-15"/>
+    <ellipse cx="80" cy="143" rx="13" ry="5"/>
+    <path d="M80 143q0-22-17-24 0 14 17 20m0 4q0-21 19-25-3 17-19 21m0-7q-10-17 1-27 10 13-1 27"/>
+  </g>
+      <path d="M201 200l26 11-11 3-4 12z" fill="var(--hp-sketch-paper, var(--paper))" stroke="var(--primary-color, var(--accent))" stroke-width="2"/>
+    </svg>
