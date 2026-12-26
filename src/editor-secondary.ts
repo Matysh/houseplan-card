@@ -1,5 +1,6 @@
 import { editorZoom } from './editor-zoom';
 import { html, noChange, nothing, type TemplateResult } from 'lit';
+import { keyed } from 'lit/directives/keyed.js';
 import { controlMotion, controlMotionReduced, controlSurfaceFrames } from './ui-motion';
 import { focusCompositeButton } from './ui-button-tab-focus';
 
@@ -299,6 +300,10 @@ export class EditorSecondaryController {
     // and tool grids instead reserve a stable leading column while zoom fades.
     const submenu = model?.layout === 'menu';
     const wrapZoom = (kind === 'operation' || kind === 'tool') && model?.layout !== 'actions';
+    // A pointer pressed in one selection must not release on a reused
+    // button whose handler now belongs to a different object.
+    const content = model?.kind === 'selection' || model?.kind === 'mixed'
+      ? keyed(model.contextId, model.content) : model?.content ?? nothing;
     return html`<div
       class="editor-secondary-host kind-${kind} ${model ? 'open' : 'closed'} ${blocked ? 'blocked' : ''}"
       ?data-submenu=${submenu} aria-hidden=${model ? 'false' : 'true'}>
@@ -326,7 +331,7 @@ export class EditorSecondaryController {
         <div class="editor-secondary-body">
           ${model?.visibleLabel
             ? html`<span class="editor-context-label ${model.layout === 'actions' ? 'hpf-heading' : ''}">${model.visibleLabel}</span>` : nothing}
-          <div class="editor-secondary-content">${wrapZoom ? editorZoom : nothing}${model?.content || nothing}</div>
+          <div class="editor-secondary-content">${wrapZoom ? editorZoom : nothing}${content}</div>
         </div>
       </div>
     </div>`;

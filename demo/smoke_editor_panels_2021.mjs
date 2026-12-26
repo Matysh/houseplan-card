@@ -1,5 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { launch, check, finish } from './serve.mjs';
+import { checkEditorPanelMotion } from './helpers/editor-panel-motion-witness.mjs';
 
 const shots = process.env.HP_EDITOR_PANELS_SHOTS;
 if (shots) mkdirSync(shots, { recursive: true });
@@ -92,6 +93,7 @@ try {
     await inspectMenu('furniture', 'data-editor-palette', width);
     await inspectMenu('image', 'data-editor-palette', width);
   }
+  for (const motion of ['no-preference', 'reduce']) await checkEditorPanelMotion(page, motion);
 } finally {
   await finish(browser);
 }

@@ -7051,11 +7051,12 @@ private _openingPositionField(d: OpeningDialogDraft, previous: OpeningCfg,
     return html`<label for="opening-gap">${helpLabel(label, html`<hp-help instant .ariaLabel=${label} .text=${hint}></hp-help>`)}</label>
       ${unitInput({ id: 'opening-gap', fieldId: 'opening-gap', ariaLabel: label, unit,
         value: raw, wide: true, min: 0, step: 'any', disabled: stale || !ref,
-        invalid, preserveBadInput: d.gapInput?.badInput, describedBy: invalid ? 'opening-gap-error' : undefined,
+        invalid, preserveBadInput: d.gapInput?.badInput, describedBy: invalid ? 'opening-gap-error' : !ref ? 'opening-gap-unavailable' : undefined,
         onInput: (text, input) => {
           this.host._openingDialog = { ...d, gapInput: { text, badInput: input.validity.badInput } };
         } })}
-      ${invalid ? html`<p id="opening-gap-error" class="hpf-error" role="alert">${this.host._t('opening.invalid_gap')}</p>` : nothing}`;
+      ${invalid ? html`<p id="opening-gap-error" class="hpf-error" role="alert">${this.host._t('opening.invalid_gap')}</p>`
+        : !ref ? html`<p id="opening-gap-unavailable" class="hpf-hint">${this.properties.t('gap_unavailable')}</p>` : nothing}`;
   }
 
 public _saveOpening(): void {
