@@ -1,0 +1,281 @@
+diff --git a/src/graph-edit-intent.ts b/src/graph-edit-intent.ts
+index b63a5c8973..a458caf990 100644
+--- a/src/graph-edit-intent.ts
++++ b/src/graph-edit-intent.ts
+@@ -11,6 +11,7 @@ import { compareCodePoints } from './codepoint-order';
+ import { contentFingerprint } from './visual-continuity';
+ import { assertFiniteColumnInputs } from './column-input';
+ import { graphSeamCrossedByOpening } from './graph-seam-opening';
++import { samePropsThrough, settleClonedFaces } from './wall-finish-binding';
+ import type { GraphWallRecordProof } from './wall-record-preservation';
+ type WallHeightEdit = { edge: GraphEdgeRef; cm: number | undefined };
+ export type GraphEditIntent =
+@@ -1017,7 +1018,7 @@ function compactEditSeams(graph:PlanGraph,seeds:ReadonlySet<string>,openings:rea
+       // Retain the explicitly edited carrier before applying a stable tie-break.
+       const [a,b]=incident.slice().sort((a,b)=>Number(named.has(edgeKey(b)))-Number(named.has(edgeKey(a)))
+         ||codepoint(edgeKey(a),edgeKey(b)));
+-      if(a.kind!==b.kind||a.cm!==b.cm||!jsonValueEqual(a.props||null,b.props||null))continue;
++      if(a.kind!==b.kind||a.cm!==b.cm||!samePropsThrough(a,b,node))continue;
+       if(current.dependencies.some(d=>d.node!==node&&d.refs.some(r=>r.from===node||r.to===node)))continue;
+       const owners=(edge:GraphEdge)=>(index.owners.get(edgeKey(edge))||[]).slice().sort(codepoint);
+       if(!jsonValueEqual(owners(a),owners(b)))continue;
+@@ -1166,6 +1167,12 @@ function commitGraphEditStep<T extends Record<string,any>>(beforeNormalizedSpace
+     }
+   }
+   if(intent.kind==='metadata')result.graph=mergeEdgeMetadata(result.graph,before,draft);
++  if(intent.kind==='resize'){
++    const live=new Set(result.graph.edges.map(edgeKey)),pieces:Record<string,string[]>=Object.create(null);
++    for(const edge of graph.edges){const key=edgeKey(edge);
++      pieces[key]=[...new Set([key,...(result.mapping.edges[key]||[]).map(r=>edgeKey(r.ref)),...(plan.variants.get(key)||[]).map(edgeKey)])].filter(k=>live.has(k));}
++    result.graph=settleClonedFaces(graph,result.graph,pieces);
++  }
+   const operations=plan.operations.slice(),mapping=result.mapping;
+   openingTargets(before,draft,intent,sourceBefore,result.graph,plan.variants,mapping,operations);
+   const metadata=new Map<string,any>((before.rooms||[]).map((r:any)=>[r.id,r]));
+diff --git a/src/graph-opening-run.ts b/src/graph-opening-run.ts
+index cd7d23b0a6..0503a53ca7 100644
+--- a/src/graph-opening-run.ts
++++ b/src/graph-opening-run.ts
+@@ -128,7 +128,7 @@ export function annotateGraphOpeningRuns<T extends Record<string, any>>(
+   const edges = graph.edges.filter(edge => edge.kind === kind && edge.cm > 0);
+   const signatures = new Map(edges.map(edge => {
+     // A height step does not narrow an existing 2D opening or retire its host run.
+-    const { height_cm: _height, ...planProperties } = edge.props || {};
++    const { height_cm: _height, finish: _finish, ...planProperties } = edge.props || {};
+     return [edge.id, canonical(planProperties)];
+   }));
+   const incident = new Map<string, GraphEdge[]>();
+diff --git a/src/graph-optimize.ts b/src/graph-optimize.ts
+index 932decbadf..93335b4bb9 100644
+--- a/src/graph-optimize.ts
++++ b/src/graph-optimize.ts
+@@ -13,6 +13,7 @@ import {
+ } from './plan-exact';
+ import { mergeCollinearPartitions, spaceMergeGeometry } from './wall-merge';
+ import { canonicalizeLatticeCoordinate } from './coordinate-canonicalization';
++import { samePropsThrough } from './wall-finish-binding';
+ import { graphSeamCrossedByOpening } from './graph-seam-opening';
+ 
+ const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
+@@ -195,7 +196,7 @@ export function optimizeGraphTargets(
+   const supportedSeam = (id: string) => graph.dependencies.some(d =>
+     d.node !== id && d.refs.some(r => r.from === id || r.to === id));
+   const canCollapse = (a: GraphEdge, b: GraphEdge, node: string) => (
+-    a.kind === b.kind && a.cm === b.cm && same(a.props || {}, b.props || {})
++    a.kind === b.kind && a.cm === b.cm && samePropsThrough(a, b, node)
+     && graph.edges.filter(e => e.from === node || e.to === node).length === 2
+     && !supportedSeam(node)
+     && !graphSeamCrossedByOpening(node,[a,b],graphIndex(graph),space.openings||[]));
+diff --git a/src/plan-graph.ts b/src/plan-graph.ts
+index fb00cd8813..3ae31ec295 100644
+--- a/src/plan-graph.ts
++++ b/src/plan-graph.ts
+@@ -6,6 +6,7 @@ import { resolveOpenCuts, sanitizeOpenSpans } from './open-spans';
+ import { storedWallContact } from './stored-wall-contact';
+ import { compareCodePoints } from './codepoint-order';
+ import { jsonValueEqual } from './json-value-equal';
++import { collapseFinish, mergeFinish, splitFinish, withFinish } from './wall-finish-binding';
+ import { LATTICE_NOISE_STEPS } from './canvas-constants';
+ import {
+   type Exact, type ExactPoint, type ExactRational, type GraphPoint,
+@@ -421,7 +422,7 @@ export function applyGraphOperation(before: PlanGraph, operation: GraphOperation
+     if (node && !pointEq(decodePoint(node.p), point)) fail('split-point');
+     if (!node) addNode({ id: nodeId, p: encodePoint(point) });
+     const oldTo = edge.to, next = { ...clone(edge), id: newEdgeId, from: nodeId };
+-    addEdge(next); edge.to = nodeId;
++    splitFinish(edge, addEdge(next)); edge.to = nodeId;
+     const ranges: EdgeRange[] = [
+       { ref: targetRef(edge), sourceInterval: [encodeRational(ZERO), encodeRational(t)], reverse: false },
+       { ref: targetRef(next), sourceInterval: [encodeRational(t), encodeRational(ONE)], reverse: false },
+@@ -538,10 +539,12 @@ export function applyGraphOperation(before: PlanGraph, operation: GraphOperation
+           if(pointEq(a,c)&&pointEq(b,d))reverse=false;
+           else if(pointEq(a,d)&&pointEq(b,c))reverse=true;
+           else fail('convert-geometry');
++          const merged=mergeFinish(target.props,source.props,reverse);
++          if(merged.conflicts.length)fail('finish-conflict',merged.conflicts.join(','));
+           for(const[k,value]of Object.entries(source.props||{}))
+-            if(k in (target.props||{})&&!jsonValueEqual(target.props![k],value))fail('props-conflict',k);
+-          const props={...(source.props||{}),...(target.props||{})};
+-          if(Object.keys(props).length)target.props=props;
++            if(k!=='finish'&&k in (target.props||{})&&!jsonValueEqual(target.props![k],value))fail('props-conflict',k);
++          const props=withFinish({...(source.props||{}),...(target.props||{})},merged.finish);
++          if(props)target.props=props;
+           if(op.cm!==undefined)target.cm=op.cm;
+           graph.edges=graph.edges.filter(e=>e!==source);
+         }else{
+@@ -574,6 +577,7 @@ export function applyGraphOperation(before: PlanGraph, operation: GraphOperation
+         if(affectedDependencies.some(d=>!op.retireDependencies?.includes(d.node)))fail('dependency-support');
+         if (graph.edges.some(e => e !== keep && e !== remove && [e.from, e.to].includes(p.id))) fail('collapse-degree');
+         const oldKeep = clone(keep), oldRemove = clone(remove);
++        collapseFinish(keep, remove, p.id);
+         if (keep.from === p.id) keep.from = right; else keep.to = right;
+         for (const room of graph.rooms) {
+           room.edges = room.edges.filter(r => edgeKey(r) !== edgeKey(remove));
+diff --git a/src/wall-finish-binding.ts b/src/wall-finish-binding.ts
+new file mode 100644
+index 0000000000..251579123c
+--- /dev/null
++++ b/src/wall-finish-binding.ts
+@@ -0,0 +1,109 @@
++/** #1794 research prototype. Finish belongs to a named graph edge and to its
++ * physical face relative to from -> to. No coordinates or room IDs are stored. */
++import { jsonValueEqual } from './json-value-equal';
++import { decodePoint, toNumber } from './plan-exact';
++import type { GraphEdge, PlanGraph } from './plan-graph';
++
++/** `left`/`right` as seen walking from -> to on the plan (X right, Y down).
++ * `start`/`end` are the butt faces at from/to. Values are opaque material refs. */
++export interface WallFinish { left?: unknown; right?: unknown; top?: unknown; start?: unknown; end?: unknown }
++type Side = 'left' | 'right';
++type Props = Record<string, unknown> | undefined;
++const LONG = ['left', 'right', 'top'] as const;
++const compact = (finish: WallFinish): WallFinish | undefined => {
++  const entries = Object.entries(finish).filter(([, value]) => value !== undefined);
++  return entries.length ? Object.fromEntries(entries) : undefined;
++};
++export const finishOf = (props: Props): WallFinish => (props?.finish as WallFinish | undefined) || {};
++export function withFinish(props: Props, finish: WallFinish): Props {
++  const { finish: _old, ...rest } = props || {}, next = compact(finish);
++  const result = next ? { ...rest, finish: next } : rest;
++  return Object.keys(result).length ? result : undefined;
++}
++export const flipFinish = ({ left, right, top, start, end }: WallFinish): WallFinish =>
++  compact({ left: right, right: left, top, start: end, end: start }) || {};
++export const oriented = (props: Props, reverse: boolean): WallFinish =>
++  reverse ? flipFinish(finishOf(props)) : finishOf(props);
++const setProps = (edge: GraphEdge, props: Props): void => { if (props) edge.props = props; else delete edge.props; };
++
++/** Two sections continue through one node with the same look on every long face.
++ * Butt faces hidden at the seam are irrelevant. */
++export function samePropsThrough(a: GraphEdge, b: GraphEdge, node: string): boolean {
++  if (!jsonValueEqual(withFinish(a.props, {}) || null, withFinish(b.props, {}) || null)) return false;
++  const reverse = (a.from === node) === (b.from === node);
++  const fa = finishOf(a.props), fb = oriented(b.props, reverse);
++  return LONG.every(face => jsonValueEqual(fa[face] ?? null, fb[face] ?? null));
++}
++/** collapse-node: retained edge keeps its long faces, the far butt face is adopted. */
++export function collapseFinish(keep: GraphEdge, remove: GraphEdge, node: string): void {
++  const reverse = (keep.from === node) === (remove.from === node);
++  const other = oriented(remove.props, reverse), own = { ...finishOf(keep.props) };
++  if (keep.from === node) own.start = other.start; else own.end = other.end;
++  setProps(keep, withFinish(keep.props, own));
++}
++/** insert-on-edge: the new seam exposes no butt face. */
++export function splitFinish(first: GraphEdge, second: GraphEdge): void {
++  setProps(first, withFinish(first.props, { ...finishOf(first.props), end: undefined }));
++  setProps(second, withFinish(second.props, { ...finishOf(second.props), start: undefined }));
++}
++/** convert-edge onto an existing wall. An assigned face wins over inheritance;
++ * two different assignments are reported, never overwritten silently. */
++export function mergeFinish(target: Props, source: Props, reverse: boolean): { finish: WallFinish; conflicts: string[] } {
++  const a = finishOf(target), b = oriented(source, reverse), finish: WallFinish = { ...a }, conflicts: string[] = [];
++  for (const face of ['left', 'right', 'top', 'start', 'end'] as const) {
++    if (b[face] === undefined) continue;
++    if (a[face] === undefined) finish[face] = b[face];
++    else if (!jsonValueEqual(a[face], b[face])) conflicts.push(face);
++  }
++  return { finish, conflicts };
++}
++
++/** Which room each long face looks into. Absent means outside / no room.
++ * Derived, never saved. */
++export function faceRooms(graph: PlanGraph): Map<string, { left?: string; right?: string }> {
++  const points = new Map(graph.nodes.map(n => [n.id, decodePoint(n.p).map(toNumber)]));
++  const edges = new Map(graph.edges.map(e => [e.kind + ':' + e.id, e]));
++  const result = new Map<string, { left?: string; right?: string }>(graph.edges.map(e => [e.kind + ':' + e.id, {}]));
++  for (const room of graph.rooms) {
++    let area = 0;
++    for (const ref of room.edges) {
++      const e = edges.get(ref.kind + ':' + ref.id)!;
++      const a = points.get(ref.reverse ? e.to : e.from)!, b = points.get(ref.reverse ? e.from : e.to)!;
++      area += a[0] * b[1] - a[1] * b[0];
++    }
++    for (const ref of room.edges) {
++      const side: Side = (area > 0) !== ref.reverse ? 'right' : 'left';
++      result.get(ref.kind + ':' + ref.id)![side] = room.room;
++    }
++  }
++  return result;
++}
++/** Resize can turn one shared wall into two. Each copy keeps the face of the
++ * room it followed; the copied finish of the room that left is dropped. If no
++ * other piece carries that room's face, the physical finish stays. */
++export function settleClonedFaces(before: PlanGraph, after: PlanGraph,
++  descendants: Readonly<Record<string, readonly string[]>>): PlanGraph {
++  const old = faceRooms(before), now = faceRooms(after);
++  const result: PlanGraph = JSON.parse(JSON.stringify(after));
++  const edges = new Map(result.edges.map(e => [e.kind + ':' + e.id, e]));
++  let changed = false;
++  for (const source of before.edges) {
++    const key = source.kind + ':' + source.id, pieces = descendants[key] || [];
++    if (pieces.length < 2 || !source.props?.finish) continue;
++    for (const side of ['left', 'right'] as const) {
++      const room = old.get(key)![side];
++      if (!room || !pieces.some(p => now.get(p)?.[side] === room)) continue;
++      for (const piece of pieces) {
++        const edge = edges.get(piece);
++        // Only a verbatim clone is judged here; a neighbour that absorbed the
++        // vanished part keeps its own finish.
++        if (!edge || now.get(piece)?.[side] === room
++          || !jsonValueEqual(finishOf(edge.props)[side] ?? null, finishOf(source.props)[side] ?? null)) continue;
++        if (finishOf(edge.props)[side] === undefined) continue;
++        setProps(edge, withFinish(edge.props, { ...finishOf(edge.props), [side]: undefined }));
++        changed = true;
++      }
++    }
++  }
++  return changed ? result : after;
++}
+diff --git a/src/wall-node-delete.ts b/src/wall-node-delete.ts
+index 5bcca0b60d..289907bc50 100644
+--- a/src/wall-node-delete.ts
++++ b/src/wall-node-delete.ts
+@@ -6,6 +6,7 @@ import { compareCodePoints } from './codepoint-order';
+ import { polygonArea, roomsOverlap, polyIsSimple } from './logic';
+ import { sameNodePoint, structuralNodeWalls, structuralWallNodes,
+   type NodeMoveSpace, type NodePoint, type NodeWall } from './wall-node-move';
++import { samePropsThrough } from './wall-finish-binding';
+ import { wallKey } from './wall-thickness';
+ import { applyGraphOperation, projectGraphSpace, PlanGraphError } from './plan-graph';
+ 
+@@ -33,7 +34,7 @@ const signedArea = (poly: number[][]): number => poly.reduce((a, p, i) => a + cr
+ const ordered = (v: unknown): unknown => Array.isArray(v) ? v.map(ordered) : v && typeof v === 'object'
+   ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => compareCodePoints(a, b)).map(([k, value]) => [k, ordered(value)])) : v;
+ const attrs = (wall: object): string => JSON.stringify(ordered(Object.fromEntries(
+-  Object.entries(wall).filter(([k]) => !['id', 'a', 'b'].includes(k)))));
++  Object.entries(wall).filter(([k]) => !['id', 'a', 'b', 'finish'].includes(k)))));
+ 
+ /** All finite contacts, including collinear end contacts; positive overlap is separate. */
+ function contacts(a: Pick<NodeWall, 'a' | 'b'>, b: Pick<NodeWall, 'a' | 'b'>): NodePoint[] {
+@@ -78,6 +79,11 @@ export function applyNodeDelete(source: NodeMoveSpace, intent: NodeDeleteIntent)
+   const collection = keep.kind === 'wall' ? source.wall_segments || [] : source.partitions || [];
+   const first = collection.find(w => w.id === keep.id), second = collection.find(w => w.id === drop.id);
+   if (!first || !second || attrs(first) !== attrs(second)) return fail();
++  // Butt faces and drawing direction do not make two sections different.
++  const edge = (w: typeof keep, entry: typeof first) => ({ kind: w.kind, id: w.id, cm: entry.cm,
++    from: sameNodePoint(w.a, node.point) ? 'n' : 'x', to: sameNodePoint(w.b, node.point) ? 'n' : 'x',
++    props: { finish: (entry as { finish?: unknown }).finish } });
++  if (!samePropsThrough(edge(keep, first), edge(drop, second), 'n')) return fail();
+   const outer = incident.map(w => sameNodePoint(w.a, node.point) ? w.b : w.a);
+   if (distance(outer[0], outer[1]) <= EPS) return fail();
+   // A/C must really be the next structural neighbours: do not erase a crossing
+diff --git a/src/wall-node-merge.ts b/src/wall-node-merge.ts
+index a7593f29e8..0d99ba0079 100644
+--- a/src/wall-node-merge.ts
++++ b/src/wall-node-merge.ts
+@@ -1,5 +1,6 @@
+ /** One named Select contraction. No coordinate-based graph reconstruction or writer. */
+ import { planLengthFromCm } from './physical-coordinates';
++import { samePropsThrough } from './wall-finish-binding';
+ import { applyGraphOperation, edgeKey, graphIndex, prepareGraph, projectGraphSpace,
+   type GraphEdge, type PlanGraph } from './plan-graph';
+ import * as Q from './plan-exact';
+@@ -181,7 +182,7 @@ export function applyNodeMerge(plan: NodeMovePlan, targetId: string, axis: strin
+       const [a, b] = incident, p = index.points.get(targetId)!;
+       const left = index.points.get(a.from === targetId ? a.to : a.from)!, right = index.points.get(b.from === targetId ? b.to : b.from)!;
+       const owners = (e: GraphEdge) => (index.owners.get(edgeKey(e)) || []).slice().sort(compareCodePoints);
+-      const keep = a.kind === b.kind && a.cm === b.cm && jsonValueEqual(a.props || null, b.props || null)
++      const keep = a.kind === b.kind && a.cm === b.cm && samePropsThrough(a, b, targetId)
+         && jsonValueEqual(owners(a), owners(b)) && !Q.pointEq(left, right) && !Q.orientation(left, p, right).n
+         && Q.cmp(Q.projectParameter(p, left, right), Q.ZERO) > 0 && Q.cmp(Q.projectParameter(p, left, right), Q.ONE) < 0
+         && !result!.graph.dependencies.some(d => d.node !== targetId && d.refs.some(r => r.from === targetId || r.to === targetId))
