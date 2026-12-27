@@ -52,13 +52,14 @@ onboarding.page.on('request', (request) => {
 });
 await onboarding.page.evaluate(async () => {
   const card = window.__card;
-  card._onboardingShown = false;
   card._serverCfg = { ...card._serverCfg, spaces: [] };
   card._model = [];
   card.hass = { ...card.hass, floors: {}, areas: {} };
   card.requestUpdate();
   await card.updateComplete;
 });
+out.coldStartDoesNotLoadOnboarding = onboardingRequests.every(path => !path.endsWith(`/${onboardingName}`));
+await onboarding.page.locator('[data-hp="trace-space"]').click();
 await onboarding.page.waitForFunction(() => {
   const card = window.__card;
   return card._onboardingRuntime && card.renderRoot.querySelector('hp-dialog');

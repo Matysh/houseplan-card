@@ -3843,8 +3843,12 @@ export class HouseplanCard extends LitElement {
   private _startingPlan = false;
 
   private get _showStartChoices() {
+    // The existing writer stages the first space in the local config before
+    // its acknowledgement. Keep the start surface disabled, not read-only, meanwhile.
+    const savingFirst = this._startingPlan && this._spaceDialog?.busy;
     return this.isConnected && this._serverStorage && this._loadOk && this._canManageConfiguration
-      && !this._kiosk && !this._hasFixedFloor && this._serverCfg?.spaces.length === 0 && !this._model.length;
+      && !this._kiosk && !this._hasFixedFloor && !this._model.length
+      && (this._serverCfg?.spaces.length === 0 || savingFirst === true);
   }
 
   private get _canStartFirstPlanAction() {
