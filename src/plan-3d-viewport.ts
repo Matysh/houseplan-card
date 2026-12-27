@@ -5,7 +5,7 @@ import { Plan3dRestoreBudget } from './plan-3d-recovery-budget';
 import { Plan3dFirstFrameShaders } from './plan-3d-first-frame-shaders';
 import { plan3dPointAtHeight } from './plan-3d-camera';
 import { pulseArea, type PulseArea, type Plan3dPulseRing } from './plan-3d-pulse';
-import { plan3dSceneLight, plan3dStartupShaderScene, simplifyPlan3dModels } from './plan-3d-world';
+import { plan3dSceneLight, plan3dStartupShaderScene, preparePlan3dColorScene, simplifyPlan3dModels } from './plan-3d-world';
 import { assertPlan3dResources, plan3dFailurePhase, Plan3dRenderError,
   readPlan3dShaderDiagnostic, type Plan3dFailurePhase } from './plan-3d-failure';
 
@@ -298,6 +298,9 @@ class Plan3dOutput {
     const renderer = this.rendererFor({ width: 1, height: 1 });
     if (!renderer.extensions.has('KHR_parallel_shader_compile')) return undefined;
     try {
+      // Camera-dependent color batches are created on demand. Submit their
+      // programs with the rest of the scene, without running GPU depth passes.
+      preparePlan3dColorScene(frame.scene, frame.camera);
       // Do not call render or inspect link status on the main thread. The
       // viewport will take a new turn when Three's completion polls finish.
       return renderer.compileAsync(frame.scene, frame.camera);

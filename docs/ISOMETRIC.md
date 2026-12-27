@@ -232,7 +232,10 @@ remains keyed to the actual local viewport and independent of the server copy.
 
 On viewports without a complete first copy, a renderer with
 `KHR_parallel_shader_compile` links programs for the submitted live scene before
-its first draw. At most one unfinished program pass is owned per viewport;
+its first draw. The same CPU color preparation as for a paint makes the
+camera-dependent batches available for compilation; it runs no GPU depth
+passes and does not publish an intermediate frame (#2029).
+At most one unfinished program pass is owned per viewport;
 a newer scene must pass preparation before it can paint. Intermediate asset
 frames may submit links but are not drawn on this path. Submission and visible
 linking spend the shared 30-second startup work allowance before consuming the

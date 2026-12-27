@@ -17,6 +17,45 @@ const { page, browser } = await launchColdView({ width: 1280, height: 800 }, 1, 
 try {
   await page.evaluate(fixture => {
     window.__card?.remove();
+    // #2029: check the real GPU program selected by the first paint. Merely
+    // calling compileAsync is not enough if the sort-created draws are absent.
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    window.__firstBatchPrograms = [];
+    HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
+      const gl = getContext.call(this, kind, ...args);
+      if (kind !== 'webgl2' || !gl) return gl;
+      const extension = gl.getExtension.bind(gl);
+      const parallel = extension('KHR_parallel_shader_compile');
+      const completion = parallel?.COMPLETION_STATUS_KHR ?? 0x91b1;
+      gl.getExtension = name => name === 'KHR_parallel_shader_compile'
+        ? parallel ?? { COMPLETION_STATUS_KHR: completion } : extension(name);
+      const batchedShaders = new WeakSet(), batchedPrograms = new WeakSet();
+      const completed = new WeakSet();
+      const shaderSource = gl.shaderSource.bind(gl);
+      gl.shaderSource = (shader, source) => {
+        if (source.includes('vHpFurniturePaint')) batchedShaders.add(shader);
+        shaderSource(shader, source);
+      };
+      const attachShader = gl.attachShader.bind(gl);
+      gl.attachShader = (program, shader) => {
+        if (batchedShaders.has(shader)) batchedPrograms.add(program);
+        attachShader(program, shader);
+      };
+      const parameter = gl.getProgramParameter.bind(gl);
+      gl.getProgramParameter = (program, name) => {
+        const ready = name === completion && !parallel ? true : parameter(program, name);
+        if (name === completion && ready && batchedPrograms.has(program)) completed.add(program);
+        return ready;
+      };
+      const useProgram = gl.useProgram.bind(gl);
+      gl.useProgram = program => {
+        const viewport = window.__isoPaint?._plan3dHost?.viewport;
+        if (viewport && !viewport.initialComplete && batchedPrograms.has(program))
+          window.__firstBatchPrograms.push(completed.has(program));
+        useProgram(program);
+      };
+      return gl;
+    };
     localStorage.clear();
     localStorage.setItem('houseplan_card_view_v1', JSON.stringify(Object.fromEntries(fixture.config.spaces.map(space => [space.id, 'iso']))));
     const card = document.createElement('houseplan-card');
@@ -45,6 +84,9 @@ try {
       && !card._floorSwitch && !card._cameraTransition?.state && viewport.painted === viewport.frame;
   }, null, { timeout: 45_000 });
   await settle();
+  const firstBatchPrograms = await page.evaluate(() => window.__firstBatchPrograms);
+  assert.ok(firstBatchPrograms.length, 'the first complete frame draws the derived paint batches');
+  assert.ok(firstBatchPrograms.every(Boolean), 'the actual first furniture batch programs completed asynchronously before use');
 
   const compare = () => page.evaluate(renderPng => {
     const host = window.__isoPaint._plan3dHost, { world, viewport, canvas } = host;

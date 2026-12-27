@@ -537,6 +537,18 @@ export function plan3dSceneLight(scene: Scene): Plan3dLightField | undefined {
   return lightFields.get(scene);
 }
 
+const colorPreparers = new WeakMap<Scene, (camera: Camera) => void>();
+
+export function preparePlan3dColorScene(scene: Scene, camera: Camera): void {
+  const prepare = colorPreparers.get(scene);
+  if (!prepare) return;
+  // Three updates the transforms before calling onBeforeRender, but its
+  // compile traversal does neither. Use the same view to assemble the batches.
+  if (scene.matrixWorldAutoUpdate) scene.updateMatrixWorld();
+  if (!camera.parent && camera.matrixWorldAutoUpdate) camera.updateMatrixWorld();
+  prepare(camera);
+}
+
 const modelFallbacks = new WeakMap<Scene, () => boolean>();
 export function simplifyPlan3dModels(scene: Scene): boolean {
   return modelFallbacks.get(scene)?.() ?? false;
@@ -659,6 +671,7 @@ export class Plan3dWorld {
     this.scene.add(this.ground, this.joinedCut, this.structure, this.architecture, this.backdrop, this.openings, this.gateLifts, this.furniture, this.stairs, this.rooms, this.exposedFloor,
       this.stairRimBacking, this.contacts,
       this.floorInk, this.wallBase, this.roomHover, this.ribbons, this.markers.group, this.markerGlass, this.furnitureBatches.group);
+    colorPreparers.set(this.scene, camera => this.prepareColorScene(camera));
     this.scene.onBeforeRender = (_renderer, _scene, camera) => {
       // Reconfiguring the shared context keeps CPU scenes and presentation
       // canvases, but a new renderer has none of their GPU-generated maps.
@@ -683,12 +696,16 @@ export class Plan3dWorld {
       }
       this.light.prepareModels(_renderer);
       this.labModels.prepareAmbient(_renderer);
-      this.labModels.instances.prepare(camera);
-      this.markers.prepare(camera);
-      this.syncTransparency();
-      this.transparency.prepare(camera);
-      if (!this.transparencyEnabled || this.cutMoving) this.furnitureBatches.prepare(this.scene, camera);
+      this.prepareColorScene(camera);
     };
+  }
+
+  private prepareColorScene(camera: Camera): void {
+    this.labModels.instances.prepare(camera);
+    this.markers.prepare(camera);
+    this.syncTransparency();
+    this.transparency.prepare(camera);
+    if (!this.transparencyEnabled || this.cutMoving) this.furnitureBatches.prepare(this.scene, camera);
   }
 
   invalidatePhysicalShadows(): void { this.light.shadows.invalidate(); this.light.ledShadows.invalidate(); this.light.invalidateModels(); this.labModels.invalidateAmbient(); }

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2029,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "The stable renderer also created the derived furniture batches inside the first draw. Prepare their color programs asynchronously on supported WebGL devices without changing the displayed scene.",
+  "summary": {
+    "ru": "Убрана пауза из-за подготовки шейдеров мебели перед появлением первого 3D-кадра.",
+    "en": "Avoid a last-moment pause from preparing furniture shaders before the first 3D frame."
+  }
+}
