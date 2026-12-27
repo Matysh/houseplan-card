@@ -102,10 +102,11 @@ export function syncHouseplanDeviceContacts(value: object, renderer: DeviceConta
   const changed = renderer.sync(host.renderRoot, { key, enabled: true, walls: wall.walls, masonry: wall.masonry,
     space:space.id,layout:host._layout,rotation:plane ? 0 : host._rotation,plane, elevations,
     glassProjection: camera ? {camera,height:wallTop} : undefined,
-    uprightHalfTurn: host._mode === 'view' && host._renderProjection === 'flat' && host._rotation === 180,invalidate:()=>host.requestUpdate(),
+    invalidate:()=>host.requestUpdate(),
     markers: icons.map((d) => {
       const scale = host._devicePresentation(d).scale;
       return { id: d.id, ...host._pos(d,false), virtual: d.virtual === true || d.bindingKind === 'virtual',
+        ...(host._deviceDrag?.moved && host._deviceDrag.id === d.id ? { dragged: true } : {}),
         diameter: nominalDeviceCore(effectiveDeviceBaseSize(size > 8 ? 2.5 : size), iconUnit(space), scale, iconScale),
         legacyDiameters: [surfaceBase * scale, neutralBase * scale] };
     }) });

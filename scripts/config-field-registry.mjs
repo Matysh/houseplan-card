@@ -131,7 +131,7 @@ export const CONFIG_FIELD_REGISTRY = Object.freeze([
   {
     id:'layout.*.contact_basis',selector:{path:['layout','*','contact_basis']},schema:'allow-extra',
     enforcedBy:'contact_basis.py delta validation + device-contact-basis.ts; #1003',
-    storage:'House Plan layout',type:'v1 reference {at:{x,y,s},diameter,box:[l,t,r,b],legacy?:boolean}',
+    storage:'House Plan layout',type:'v1 reference {at:{x,y,s},diameter,box:[l,t,r,b],legacy?:boolean,turned?:boolean}',
     default:'absent',level:'device layout entry',ui:'none; materialised by explicit relevant edit/drag',
     runtime:'derive Flat contact reflow; s is space ID, matching authored x/y/s required',
     introduced:'#1003',status:'current',migration:'no read rewrite; legacy first reference is session-local',

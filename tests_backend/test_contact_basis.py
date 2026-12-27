@@ -14,8 +14,10 @@ def entry():
     }}
 
 
-def test_new_valid_basis_and_read_are_lossless():
+@pytest.mark.parametrize("extra", [{}, {"turned": True}])
+def test_new_valid_basis_and_read_are_lossless(extra):
     candidate = {"a": entry()}
+    candidate["a"]["contact_basis"].update(extra)
     before = copy.deepcopy(candidate)
     assert basis.valid_contact_basis(candidate["a"]["contact_basis"])
     basis.validate_contact_bases(candidate, {})
@@ -27,6 +29,7 @@ def test_new_valid_basis_and_read_are_lossless():
     {"diameter": 10**1000},
     {"v": True}, {"at": {"x": 0.3, "y": 0.3, "s": "floor"}},
     {"box": [0, 0, 0, 1]}, {"box": [0, 0, float("inf"), 1]}, {"box": [0, 0, 1]},
+    {"turned": 1},
     {"diameter": 1e-12, "box": [-5000, -5000, 5000, 5000]},
 ])
 def test_changed_invalid_v1_is_rejected(patch):

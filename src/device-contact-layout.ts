@@ -1,7 +1,7 @@
 /** Flat derived layout. Reference faces survive live values, never integrate drift. */
 import {
   CONTACT_EPS, contactAtCorner, contactAtWall, contactBoxIn, contactContourShapes, contactCoresOverlap, contactRotate,
-  contactShapeJoinDepth, deriveContactShape, halfTurnContactBox, joinedContactSide, oppositeContactSide, rotatedContactCapsule,
+  contactShapeJoinDepth, deriveContactShape, joinedContactSide, oppositeContactSide, orientContactMarker, rotatedContactCapsule,
   type ContactMarker, type ContactShape, type ContactWall,
 } from './device-contact-geometry';
 import {sameContactRect} from './device-contact-basis';
@@ -95,7 +95,9 @@ function follow(a: ContactShape, b: ContactShape, ra: ContactShape, rb: ContactS
   // Free rows and columns keep their visible alignment. A shared real wall
   // keeps its world edge when the upright faces reverse in plan coordinates.
   const wall = edge && ra.walls[edge];
-  const alignEdge = edge && uprightHalfTurn && (!wall || wall !== rb.walls[edge]) ? oppositeContactSide[edge] : edge;
+  // A reference authored on a half-turned plan already has that orientation.
+  const reversed = uprightHalfTurn !== !!rb.marker.turned;
+  const alignEdge = edge && reversed && (!wall || wall !== rb.walls[edge]) ? oppositeContactSide[edge] : edge;
   const align = alignEdge ? ab[alignEdge]-box[alignEdge] : (ab[low]+ab[high]-box[low]-box[high])/2;
   const depth=contactShapeJoinDepth(a,b,side);
   const distance=side==='right'?ab.right-depth-box.left:side==='left'?ab.left+depth-box.right
@@ -186,9 +188,9 @@ export class DeviceContactLayout {
       this.wallKey=wallKey;this.work.referenceBuilds++;
       this.occupancy=null;this.groupResults.clear();
     } else for(const m of changed)this.graph.replace(m);
-    // Reference recognition uses upright metrics at authored positions.
+    // Reference recognition uses the orientation the positions were authored in.
     // The effective footprint reverses in plan coordinates at a half-turn.
-    const oriented = uprightHalfTurn ? markers.map(m => ({ ...m, box: halfTurnContactBox(m.box) })) : markers;
+    const oriented = markers.map(m => orientContactMarker(m, uprightHalfTurn));
     const current=new Map(oriented.map(m=>[m.id,m]));
     this.resizeLimited = false;
     this.resizeBaselineLost = false;

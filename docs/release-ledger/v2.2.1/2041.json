@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2041,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "In v2.2.1 a marker with a value badge beside a wall is placed differently in the editor and in the View when the 2D plan is turned 180 degrees."
+}

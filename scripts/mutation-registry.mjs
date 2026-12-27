@@ -19615,7 +19615,7 @@ const approvedUi1119Cases = [
   {id:'screen-contact-rotates-upright-box-1119',
     guard:'npx tsc -p tsconfig.test.json && node scripts/fix-test-build.mjs && node --test test/device-contact-screen.test.mjs',
     because:'#1119 AC2: an asymmetric actual face stays upright at each transformed anchor; painted hit must include it.',
-    patches:[{file:'src/device-contact-screen.ts',find:'return { ...marker, x, y, box };',replace:'return { ...marker, x, y, box: {left:box.top,right:box.bottom,top:box.left,bottom:box.right} };'}]},
+    patches:[{file:'src/device-contact-screen.ts',find:'return { ...orientContactMarker(marker, false), x, y };',replace:'const { box } = marker; return { ...marker, x, y, box: {left:box.top,right:box.bottom,top:box.left,bottom:box.right} };'}]},
   {id:'foreign-control-powers-owner-off-1119',
     guard:'npx tsc -p tsconfig.test.json && node scripts/fix-test-build.mjs && node --test test/device-presentation.test.mjs',
     because:'#1119 AC7: selected foreign value/control cannot supply the owner power state.',

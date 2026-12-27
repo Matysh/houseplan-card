@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DeviceContactScene, contactBounds } from '../test-build/device-contact-scene.js';
-import { contactContains } from '../test-build/device-contact-geometry.js';
+import { contactContains, orientContactMarker } from '../test-build/device-contact-geometry.js';
+import { contactBasisMarker, makeContactBasis } from '../test-build/device-contact-basis.js';
 import { screenContactScene, projectedContactHit } from '../test-build/device-contact-screen.js';
 import { DeviceContactLayout } from '../test-build/device-contact-layout.js';
 import { isoFloorMatrix } from '../test-build/iso-projection.js';
@@ -69,7 +70,7 @@ test('#1517 flat half-turn preserves a live middle badge in a row and a column',
         const input = [a,withBadge(body('b',b.x,b.y),width),c];
         const shapes = layout.resolve(input,[],[],new Map(authored.map(m=>[m.id,m])),
           'floor',new Map(),turned);
-        const scene=screenContactScene(new DeviceContactScene(shapes,[]),turned?180:0,turned);
+        const scene=screenContactScene(new DeviceContactScene(shapes,[]),turned?180:0);
         assert.deepEqual([...scene.edges.get('b')].sort(),['a','c'],orientation);
         const ordered=['a','b','c'].map(id=>scene.shapes.get(id).marker);
         if (orientation==='column') assert.ok(ordered.every(m=>m.x===ordered[0].x),'keeps the uprights aligned');
@@ -87,5 +88,36 @@ test('#1517 flat half-turn preserves a live middle badge in a row and a column',
       assert.deepEqual(measure(60),base,'returning to the small badge does not drift');
       assert.equal(JSON.stringify(authored),restore);
     }
+  }
+});
+
+test('#2041 a group placed at a half-turn keeps its place there and its visible alignment upright', () => {
+  // Shapes as the editor magnet leaves them on screen: left faces aligned in a
+  // column under a wide badge, so their right plan edges coincide.
+  const face = (id, x, y, extra) => ({id,x,y,diameter:40,box:{left:-25.375,right:25.375+extra,top:-25.375,bottom:25.375}});
+  const saved = [face('a',600,300,0),face('b',600,345,60),face('c',600,390,0)]
+    .map(marker => orientContactMarker(marker, true));
+  const bases = new Map(saved.map(marker => {
+    const basis = makeContactBasis(marker,'floor');
+    assert.equal(basis.turned, true);
+    const {turned, ...live} = orientContactMarker(marker, false);
+    return [marker.id, contactBasisMarker(live,{...basis.at,contact_basis:basis},'floor')];
+  }));
+  assert.ok([...bases.values()].every(marker => marker.turned));
+  const place = (width, turned) => {
+    const live = saved.map(marker => orientContactMarker(marker, false));
+    live[1] = {...live[1], box:{...live[1].box,right:25.375+width}};
+    const layout = new DeviceContactLayout();
+    const scene = screenContactScene(new DeviceContactScene(
+      layout.resolve(live,[],[],bases,'floor',new Map(),turned),[]),turned?180:0);
+    assert.deepEqual([...scene.edges.get('b')].sort(),['a','c']);
+    return ['a','b','c'].map(id => scene.shapes.get(id).marker);
+  };
+  const authored = place(60, true);
+  assert.deepEqual(authored.map(m => [m.x,m.y]), saved.map(m => [1000-m.x,1000-m.y]), 'no movement where it was placed');
+  for (const turned of [true, false]) for (const width of [60, 150]) {
+    const shown = place(width, turned);
+    assert.ok(shown.every(m => m.x === shown[0].x), 'the icons stay in one column');
+    assert.equal(shown[1].box.right, 25.375+width, 'the badge stays on the right on screen');
   }
 });

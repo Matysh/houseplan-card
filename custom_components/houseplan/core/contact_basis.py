@@ -32,6 +32,7 @@ def valid_contact_basis(value: Any) -> TypeGuard[dict[str, Any]]:
         and isinstance(at.get("s"), str) and 0 < len(at["s"]) <= 64
         and _number(diameter, 2 * CANVAS_LIMIT) and diameter > 0
         and ("legacy" not in value or isinstance(value["legacy"], bool))
+        and ("turned" not in value or isinstance(value["turned"], bool))
         and isinstance(box, list) and len(box) == 4 and all(_number(v, CANVAS_LIMIT) for v in box)
         and box[0] < box[2] and box[1] < box[3]
         and max(abs(v) for v in box) <= diameter * 64

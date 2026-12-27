@@ -501,10 +501,11 @@ Quarter-turn contact presentation (#1119) derives a screen scene from these
 world positions. Marker anchors, wall endpoints/normals and masonry share the
 exact turn matrix; measured asymmetric badge boxes remain upright. Contours and
 individual hit silhouettes are recomputed in that frame rather than rotating
-the previous contour. At 180° in Flat View the solver reverses the current
+the previous contour. At 180° in Flat View, the editors and the static card (#2041), the solver reverses the current
 badge footprint in plan coordinates. The badge stays on its configured side on
 screen and a proved row or column refits around that footprint. A shared wall
-face still owns its alignment. Rotation does not re-author placement, clear physical
+face still owns its alignment. A drag at 180° snaps with the reversed footprint
+and saves that orientation in its basis. Rotation does not re-author placement, clear physical
 pools or add a config/layout write; live moves update the affected screen index.
 
 The frozen designer handoff governs the shared outer silhouette. A free core

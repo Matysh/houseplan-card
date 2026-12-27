@@ -911,6 +911,10 @@ in normalised plan units and optional `legacy: true`. Here `s` is the **space ID
 not a group/attachment ID. Only a valid block matching the entry's exact authored
 x/y/s participates. `legacy` records the old loose recognition of an explicitly
 materialised legacy component; a new drag writes an exact reference instead.
+#2041 adds optional `turned: true`: the marker was placed on a plan turned 180°,
+so `box` is reversed in plan axes. Absent means an upright box. Older versions
+ignore the field and still recognise the contact; a mixed-width group can then
+align to its other edge until it is moved again.
 No values, HA bindings, shell angle or displayed live positions are stored.
 #1517 stores a proved original basis on an explicit individual size edit.
 Per-card and screen profile scale stays presentation-only, as do derived

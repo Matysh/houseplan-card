@@ -12,6 +12,8 @@ export interface ContactMarker {
   virtual?: boolean;
   /** Materialised/new placement uses exact pitch; old layouts retain recognition. */
   precise?: boolean;
+  /** The box is reversed for an upright face on a half-turned plan. */
+  turned?: boolean;
   /** Whole contact face, relative to the stored core centre; no satellites.
    * Standalone DOM uses the existing free face until a true contact exists. */
   box: ContactRect;
@@ -22,6 +24,12 @@ export interface ContactWall {
   normal: ContactPoint | null;
 }
 export type ContactSide = 'top' | 'right' | 'bottom' | 'left';
+/** Express an upright face in plan axes for the given orientation. */
+export function orientContactMarker(marker: ContactMarker, turned: boolean): ContactMarker {
+  if (!!marker.turned === turned) return marker;
+  const { turned: _previous, ...upright } = marker;
+  return { ...upright, box: halfTurnContactBox(marker.box), ...(turned ? { turned } : {}) };
+}
 export interface ContactShape {
   marker: ContactMarker; angle: number; box: ContactRect;
   radius: number; walls: Partial<Record<ContactSide, string>>;

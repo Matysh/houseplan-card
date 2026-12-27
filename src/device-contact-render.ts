@@ -1,7 +1,7 @@
 /** Shared Flat DOM adapter. Face geometry is measured only on metric invalidation. */
 import { nothing, render, svg } from 'lit';
 import {
-  contactContains, contactContourShapes, contactOutline, contactSquaresHit, joinedContactSide,
+  contactContains, contactContourShapes, contactOutline, contactSquaresHit, joinedContactSide, orientContactMarker,
   type ContactMarker, type ContactRect, type ContactShape, type ContactWall,
 } from './device-contact-geometry';
 import { contactBounds, DeviceContactScene } from './device-contact-scene';
@@ -25,7 +25,7 @@ import type { IsoDeviceFace, IsoDeviceWallMask } from './iso-overlays';
 export interface DeviceContactFrame {
   key: string;
   enabled: boolean;
-  markers: readonly (Omit<ContactMarker, 'box'> & { legacyDiameters?: readonly [number, number] })[];
+  markers: readonly (Omit<ContactMarker, 'box' | 'turned'> & { dragged?: boolean; legacyDiameters?: readonly [number, number] })[];
   walls?: readonly ContactWall[];
   masonry?: ContactMasonry;
   floor?: { config: unknown; model: SpaceModel };
@@ -33,7 +33,6 @@ export interface DeviceContactFrame {
   layout?: Readonly<Record<string,{x:number;y:number;s?:string;contact_basis?:unknown}|undefined>>;
   invalidate?: () => void;
   rotation?: PlanRotation;
-  uprightHalfTurn?: boolean;
   /** A floor-aligned presentation; contact layout stays in canonical plan units. */
   plane?: readonly number[];
   elevations?: ReadonlyMap<string, { top: number; thickness: number; level: string }>;
@@ -107,13 +106,12 @@ export class DeviceContactRenderer {
   private authored = new Map<string,ContactMarker>();
   private fontContext = '';
   private rotation: PlanRotation = 0;
-  private uprightHalfTurn = false;
   private plane: readonly number[] | undefined;
   private heightLevels: ReadonlyMap<string, string> | undefined;
   private elevations: DeviceContactFrame['elevations'];
   private heightKey = '';
   private glassProjection: IsoMarkerGlassProjection | undefined;
-  private screen: { source: DeviceContactScene; rotation: PlanRotation; uprightHalfTurn: boolean; scene: DeviceContactScene } | null = null;
+  private screen: { source: DeviceContactScene; rotation: PlanRotation; scene: DeviceContactScene } | null = null;
   private fontDocument: Document | null = null;
   private invalidate: (() => void) | undefined;
   private readonly fontsChanged = (): void => {
@@ -237,17 +235,16 @@ export class DeviceContactRenderer {
   public sync(root: ParentNode, frame: DeviceContactFrame): boolean {
     this.appearanceChanged = false;
     if (!frame.enabled) { const active = !!this.scene; if (active) this.clear(); return active; }
-    const uprightHalfTurn = frame.uprightHalfTurn ?? false;
+    const uprightHalfTurn = frame.rotation === 180;
     const enteredRaisedView = !!frame.plane && !this.plane;
     const elevations = frame.plane ? frame.elevations : undefined;
     const heightKey = elevations?.size ? JSON.stringify([...elevations]) : '';
-    const turned = this.rotation !== (frame.rotation ?? 0) || this.uprightHalfTurn !== uprightHalfTurn
+    const turned = this.rotation !== (frame.rotation ?? 0)
       || this.heightKey !== heightKey
       || String(this.plane) !== String(frame.plane)
       || this.glassProjection?.camera !== frame.glassProjection?.camera
       || this.glassProjection?.height !== frame.glassProjection?.height;
     this.rotation = frame.rotation ?? 0;
-    this.uprightHalfTurn = uprightHalfTurn;
     this.plane = frame.plane;
     if (this.heightKey !== heightKey)
       this.heightLevels = elevations?.size ? new Map([...elevations].map(([id, value]) => [id, value.level])) : undefined;
@@ -274,7 +271,7 @@ export class DeviceContactRenderer {
     const nodes = new Map([...root.querySelectorAll<HTMLElement>('.devlayer > .dev[data-hp="device"][data-id]')]
       .map((node) => [node.dataset.id!, node]));
     const key = frame.key + '|' + uprightHalfTurn + '|' + frame.markers.map((m) => [m.id, m.x, m.y, m.diameter,
-      m.virtual,m.legacyDiameters?.join(','),JSON.stringify(frame.layout?.[m.id]?.contact_basis),
+      m.virtual,m.dragged,m.legacyDiameters?.join(','),JSON.stringify(frame.layout?.[m.id]?.contact_basis),
       metricKey(nodes.get(m.id)?.querySelector('.device-shell'))].join(':')).join('|');
     const changedMasks = this.changedWallMasks(nodes);
     if (!enteredRaisedView && key === this.frameKey && frame.markers.every((m) => this.elements.get(m.id)?.element === nodes.get(m.id))) {
@@ -311,8 +308,10 @@ export class DeviceContactRenderer {
       const metric = fresh.get(faceKey) || this.metrics.get(faceKey);
       if (!metric) continue;
       const box = Object.fromEntries(Object.entries(metric).map(([k,v]) => [k, v * m.diameter])) as unknown as ContactRect;
-      const { legacyDiameters, ...marker } = m;
-      measured.push({ ...marker, box });
+      const { legacyDiameters, dragged, ...marker } = m;
+      // A live drag has no saved basis yet, so its authored point belongs to
+      // the face on screen. Other unsaved points keep upright recognition.
+      measured.push(orientContactMarker({ ...marker, box }, uprightHalfTurn && !!dragged));
       nextElements.set(m.id, { element, ink });
     }
     const bases=new Map<string,ContactMarker>();
@@ -335,7 +334,7 @@ export class DeviceContactRenderer {
     const sameGeometry = previous && this.floorKey === frame.key && measured.length === previous.shapes.size
       && effective.every((m) => {
         const old = previous.shapes.get(m.id)?.marker;
-        return old && old.x === m.x && old.y === m.y && old.diameter === m.diameter && old.virtual===m.virtual && old.precise===m.precise
+        return old && old.x === m.x && old.y === m.y && old.diameter === m.diameter && old.virtual===m.virtual && old.precise===m.precise && !!old.turned===!!m.turned
           && (['left','right','top','bottom'] as const).every((side) => old.box[side] === m.box[side])
           && this.elements.get(m.id)?.element === nextElements.get(m.id)?.element;
       });
@@ -352,7 +351,7 @@ export class DeviceContactRenderer {
     if(reusable) {
       const affected=changedMasks;
       for(const m of effective){const old=previous.shapes.get(m.id)!.marker;
-        if(old.x!==m.x||old.y!==m.y||old.diameter!==m.diameter||old.virtual!==m.virtual||old.precise!==m.precise
+        if(old.x!==m.x||old.y!==m.y||old.diameter!==m.diameter||old.virtual!==m.virtual||old.precise!==m.precise||!!old.turned!==!!m.turned
           || ['left','right','top','bottom'].some(side=>old.box[side as keyof ContactRect]!==m.box[side as keyof ContactRect]))
           for(const id of previous.replace(m))affected.add(id);
       }
@@ -598,16 +597,16 @@ export class DeviceContactRenderer {
 
   private paint(ids: Iterable<string>, stackingOnly = false): void {
     const source = this.scene!, affected = new Set(ids);
-    if (this.screen?.source !== source || this.screen.rotation !== this.rotation || this.screen.uprightHalfTurn !== this.uprightHalfTurn) {
-      this.screen = { source, rotation: this.rotation, uprightHalfTurn: this.uprightHalfTurn,
-        scene: screenContactScene(source, this.rotation, this.uprightHalfTurn) };
+    if (this.screen?.source !== source || this.screen.rotation !== this.rotation) {
+      this.screen = { source, rotation: this.rotation,
+        scene: screenContactScene(source, this.rotation) };
     } else if (this.rotation) {
       // A live move refreshes just its old/new component in the screen index.
       // Never rebuild the full contact graph on every pointer event.
       for (const id of [...affected]) {
         const marker = source.shapes.get(id)?.marker;
         if (!marker) continue;
-        const next = screenContactMarker(marker, this.rotation, this.uprightHalfTurn), old = this.screen.scene.shapes.get(id)?.marker;
+        const next = screenContactMarker(marker, this.rotation), old = this.screen.scene.shapes.get(id)?.marker;
         if (!old || next.x !== old.x || next.y !== old.y || next.diameter !== old.diameter
             || next.virtual !== old.virtual || next.precise !== old.precise
             || (['left','right','top','bottom'] as const).some(side => next.box[side] !== old.box[side])) {
