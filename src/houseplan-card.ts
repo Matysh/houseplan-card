@@ -10427,7 +10427,7 @@ export class HouseplanCard extends LitElement {
     this._resumeCameraHover();
   }
 
-  /** Restore a scoped dashboard camera, or center the legacy scalar zoom. */
+  /** Restore a scoped dashboard camera, or center the saved scalar zoom. */
   private _restoreZoom(carousel = false): void {
     const sequence = ++this._zoomRestoreSequence;
     if (carousel && this._cardViewport.addressed) this._cardViewportCarouselSpace = this._space;
