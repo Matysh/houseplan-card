@@ -1,3 +1,4 @@
+import { firstPlan, firstPlanStyles, loadFirstPlanExample } from './first-plan';
 import { SnapPreference, snapOptions } from './snap-step';
 import { RENDER_UNITS_PER_CM, renderLengthToCm, renderLengthFromCm, renderAreaToM2 } from './physical-coordinates';
 import { AgentFloorController, type AgentFloorTranslate } from './agent-floor-controller';
@@ -3839,7 +3840,87 @@ export class HouseplanCard extends LitElement {
     void (event.currentTarget as HTMLElement).querySelector<HpDialog>('hp-dialog')?.beginExit();
     this._dangerConfirmController.resolve(event.detail.token, event.detail.accepted);
   };
-  private _onboardingShown = false; // the auto space dialog is shown once per session
+  private _startingPlan = false;
+
+  private get _showStartChoices() {
+    return this.isConnected && this._serverStorage && this._loadOk && this._canManageConfiguration
+      && !this._kiosk && !this._hasFixedFloor && this._serverCfg?.spaces.length === 0 && !this._model.length;
+  }
+
+  private get _canStartFirstPlanAction() {
+    return this._showStartChoices && !this._startingPlan && !this._backupImportIntent.loading
+      && !this._backupImportDialog && !this._importDialog && !this._spaceDialog && !this._agentFloor.dialog;
+  }
+
+  private async _runFirstPlanAction(action: (current: () => boolean) => Promise<void>) {
+    if (!this._canStartFirstPlanAction) return;
+    const host = this.planHost;
+    const authority = host.authorityKey, revision = host.writeAuthorityRevision;
+    const current = () => this._showStartChoices
+      && authority === this.planHost.authorityKey && revision === this.planHost.writeAuthorityRevision;
+    this._startingPlan = true;
+    this.requestUpdate();
+    try {
+      await action(current);
+    } finally {
+      this._startingPlan = false;
+      this.requestUpdate();
+    }
+  }
+
+  private _firstSpace(source: 'file' | 'draw') {
+    return this._runFirstPlanAction(async current => {
+      if (!await this._ensureOnboardingRuntime() || !current()) return;
+      if (source === 'file' && !this.planHost.capabilities.planImages) return;
+      const runtime = this._spaceRuntimeOrThrow();
+      runtime._openSpaceDialog('create', undefined, source);
+      if (source === 'draw' && this._spaceDialog) await runtime._saveSpaceDialog();
+    });
+  }
+
+  private async _openSample() {
+    return this._runFirstPlanAction(async current => {
+      if (!this._canImportEmptyBackup) return;
+      try {
+        const example = await loadFirstPlanExample();
+        if (!current() || !this._canImportEmptyBackup) return;
+        const file = new File([JSON.stringify(example)], 'houseplan-space-furniture-showroom.json', { type: 'application/json' });
+        await this._importEmptyFile(file, 'example-space', current);
+      } catch {
+        if (current()) this._showToast(this._t('first.sample_error'), 'first.sample_error');
+      }
+    });
+  }
+
+  private _chooseFirstHaFloors() {
+    return this._runFirstPlanAction(async current => {
+      if (!await this._ensureOnboardingRuntime() || !current() || !this.planHost.capabilities.haAreas) return;
+      const floors = floorsOf(this.hass);
+      if (floors.length) this._importDialog = { floors: floors.map(f => ({ ...f, checked: true })) };
+    });
+  }
+
+  private _renderFirstPlan() {
+    const floors = this.planHost.capabilities.haAreas ? floorsOf(this.hass) : [];
+    return firstPlan(key => this._t(key), {
+      busy: !this._canStartFirstPlanAction,
+      hasFloors: !!floors.length,
+      hasAgent: this.planHost.capabilities.haAreas && this._agentFloor.canDraw,
+      canTrace: this.planHost.capabilities.planImages,
+      canImport: this._canImportEmptyBackup,
+      draw: () => void this._firstSpace('draw'),
+      trace: () => void this._firstSpace('file'),
+      agent: () => {
+        if (!this._canStartFirstPlanAction || !this.planHost.capabilities.haAreas || !this._agentFloor.canDraw) return;
+        this._agentFloor.openDraw();
+        if (!this._agentFloor.enabled) this._agentFloor.openHelp();
+      },
+      sample: () => void this._openSample(),
+      floors: () => void this._chooseFirstHaFloors(),
+      file: e => void this._pickEmptyBackupImport(e),
+    });
+  }
+
 
   private _rulesDialog: { rules: IconRule[]; test: string; busy: boolean } | null = null;
   /** #295: integration version from houseplan/config/get; null on old backends. */
@@ -6358,7 +6439,7 @@ export class HouseplanCard extends LitElement {
       get kiosk() { return card._kiosk; },
       get readyInView() { return card._loadOk && !card._booting && card._mode === 'view'; },
       get modelVersion() { return card._serverCfg?.model_version; },
-      prepareDraftImport: () => { card._onboardingShown = true; card._spaceDialog = null; card._importDialog = null; },
+      prepareDraftImport: () => { card._spaceDialog = null; card._importDialog = null; },
       closeSpaceDialog: () => { card._spaceDialog = null; },
       importDraft: async (file, intent, owns) => {
         if (await card._ensureEditorRuntime() && owns()) await card._editorRuntimeOrThrow()._importBackupFile(file, intent);
@@ -6878,26 +6959,6 @@ export class HouseplanCard extends LitElement {
     this._editorSecondary?.afterRender();
     this._settleContinuityFrame(!changed.has('_continuityEpoch') || changed.size > 1);
     this._rememberPresentedFlatRotation();
-    // onboarding: on an empty server config, open the space dialog right away
-    if (
-      this._serverStorage &&
-      this._loadOk &&
-      this._canManageConfiguration && !this._kiosk &&
-      this._model.length === 0 &&
-      !this._spaceDialog &&
-      !this._importDialog &&
-      !this._backupImportDialog &&
-      !this._backupImportIntent.loading &&
-      !this._onboardingShown
-    ) {
-      this._onboardingShown = true;
-      const floors = floorsOf(this.hass);
-      if (floors.length) {
-        this._importDialog = { floors: floors.map((f) => ({ ...f, checked: true })) };
-      } else {
-        this._openSpaceDialog('create');
-      }
-    }
     if (this._modeTransition.state && this._modeTransitionVisual)
       this._modePresenter.paint(this._modeTransitionVisual);
     this._modeSceneFinishPending = false;
@@ -14471,21 +14532,28 @@ export class HouseplanCard extends LitElement {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     input.value = '';
-    if (!file || !this._canImportEmptyBackup) return;
+    if (file && this._canStartFirstPlanAction) await this._importEmptyFile(file);
+  }
+
+  private async _importEmptyFile(
+    file: File,
+    trigger: 'import-backup' | 'example-space' = 'import-backup',
+    current: () => boolean = () => true,
+  ): Promise<void> {
+    if (!this._canImportEmptyBackup) return;
     const intent = this._backupImportIntent.begin(() => {
       void this.updateComplete.then(() => {
         if (this._canImportEmptyBackup && !this._backupImportIntent.loading && !this._backupImportDialog) {
-          this.renderRoot.querySelector<HTMLButtonElement>('[data-hp="import-backup"]')?.focus();
+          this.renderRoot.querySelector<HTMLButtonElement>(`[data-hp="${trigger}"]`)?.focus();
         }
       });
     });
-    this._onboardingShown = true;
     this._spaceDialog = null;
     this._importDialog = null;
     this.requestUpdate();
     const ready = await this._ensureEditorRuntime();
     if (!this._backupImportIntent.owns(intent)) return;
-    if (!ready || !this._canImportEmptyBackup) {
+    if (!ready || !current() || !this._canImportEmptyBackup) {
       this._backupImportIntent.cancel();
       this.requestUpdate();
       return;
@@ -15261,30 +15329,14 @@ export class HouseplanCard extends LitElement {
           <div class="title hpf-heading hpf-heading-inline"><ha-icon icon="mdi:home-city"></ha-icon>${this._config.title || this._t('card.title')}</div>
         </div>`}
         ${this._coordinateLock.renderUpdateNotice()}
-        <div class="empty hpf-empty-state" data-hp="empty">
-          <ha-icon icon="mdi:floor-plan" class="big"></ha-icon>
-          <p>${this._t('empty.no_spaces')}</p>
-          ${this._serverStorage && this._canManageConfiguration && !this._kiosk
-            ? html`<p class="muted">${this._t('empty.add_first')}</p>
-                <div class="empty-actions">
-                <button class="btn on" data-hp="create-space" ?disabled=${this._backupImportIntent.loading}
-                  @click=${() => this._openSpaceDialog('create')}>
-                  <ha-icon icon="mdi:plus"></ha-icon>${this._t('btn.add_space')}
-                </button>
-                ${this._renderAgentFloorEntry()}
-                ${this._canImportEmptyBackup ? html`<span class="empty-backup-upload">
-                  <button class="btn" type="button" data-hp="import-backup" @click=${(e: Event) =>
-                    ((e.currentTarget as HTMLElement).nextElementSibling as HTMLInputElement)?.click()}>
-                    <ha-icon icon="mdi:upload"></ha-icon>${this._t('empty.import_backup')}
-                  </button>
-                  <input type="file" accept="application/json,.json,application/zip,.zip" tabindex="-1"
-                    @change=${(e: Event) => this._pickEmptyBackupImport(e)} />
-                </span>` : nothing}
-                </div>`
-            : html`<p class="muted">${this._t(this._serverStorage ? 'empty.read_only' : 'empty.install')}</p>`}
-          <hp-plan-converter-info placement="empty" .language=${langOf(this._presentation, this._config?.language)}></hp-plan-converter-info>
-        </div>
-        ${dialogPresence(this._spaceDialog && !this._agentFloor.dialog
+        ${this._showStartChoices ? this._renderFirstPlan() : html`
+          <div class="empty hpf-empty-state" data-hp="empty">
+            <ha-icon icon="mdi:floor-plan" class="big"></ha-icon>
+            <p>${this._t('empty.no_spaces')}</p>
+            <p class="muted">${this._t(this._serverStorage ? 'empty.read_only' : 'empty.install')}</p>
+            <hp-plan-converter-info placement="empty" .language=${langOf(this._presentation, this._config?.language)}></hp-plan-converter-info>
+          </div>`}
+        ${dialogPresence(this._spaceDialog && !this._startingPlan && !this._agentFloor.dialog
           ? (this._onboardingRuntime || this._editorRuntime) ? this._renderSpaceDialog() : nothing
           : nothing, animateDialogExit(this, 'space'))}
         ${dialogPresence(this._importDialog ? this._onboardingRuntime ? this._renderImportDialog() : nothing : nothing)}
@@ -18257,7 +18309,7 @@ export class HouseplanCard extends LitElement {
     return this._editorRuntimeOrThrow()._renderRoomDialog();
   }
 
-  static styles = [cardStyles, furnitureCatalogAboutStyles]; // #805: editor-only sheets come with the editor runtime (src/editor-style-adoption.ts)
+  static styles = [cardStyles, furnitureCatalogAboutStyles, firstPlanStyles]; // #805: editor-only sheets come with the editor runtime (src/editor-style-adoption.ts)
 }
 
 // The implementation has no entry registration/picker/banner side effects.

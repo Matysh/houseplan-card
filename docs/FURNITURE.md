@@ -66,7 +66,7 @@ The selected side follows the climb even after reflecting the stair. Its
 steps keep their heights.
 
 To explore the pack, import either single-floor JSON in **Backups → Import**:
-[the furniture showroom](../demo/fixtures/furniture-showrooms/houseplan-space-furniture-showroom.json)
+[the furniture showroom](../src/first-plan-example.json)
 or [the holiday showroom](../demo/fixtures/furniture-showrooms/houseplan-space-holiday-showroom.json).
 Open 3D to load the official catalog if automatic downloads are enabled.
 

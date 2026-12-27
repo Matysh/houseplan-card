@@ -21,7 +21,9 @@ const bytes = await get('manifests/' + sha256 + '.json');
 assert.equal(hash(bytes), sha256);
 const manifest = JSON.parse(bytes);
 const archivedFloors = await Promise.all(['furniture', 'holiday'].map(async name => {
-  const fixture = new URL('./fixtures/furniture-showrooms/houseplan-space-' + name + '-showroom.json', import.meta.url);
+  const fixture = new URL(name === 'furniture'
+    ? '../src/first-plan-example.json'
+    : './fixtures/furniture-showrooms/houseplan-space-' + name + '-showroom.json', import.meta.url);
   const document = JSON.parse(await readFile(fixture, 'utf8'));
   return document.payload.config.spaces[0];
 }));

@@ -27,6 +27,8 @@ export const VIEW_RUNTIME_RETRY_CHUNKS = [
     exports: ['ZIGBEE_OVERLAY_FINGERPRINT', 'installZigbeeTopologyOverlay'] },
   { module: '/src/hp-plan-converter-info.ts', token: '__HOUSEPLAN_CONVERTER_INFO_RETRY_ASSET__',
     exports: ['CONVERTER_INFO_FINGERPRINT', 'installPlanConverterInfo'] },
+  { module: '/src/first-plan-example.ts', token: '__HOUSEPLAN_FIRST_PLAN_EXAMPLE_RETRY_ASSET__',
+    exports: ['example'] },
   { module: '/src/marker-alert-view-runtime.ts', token: '__HOUSEPLAN_MARKER_ALERT_RETRY_ASSET__',
     exports: ['MARKER_ALERT_FINGERPRINT', 'MarkerAlertViewRuntime'] },
 ];

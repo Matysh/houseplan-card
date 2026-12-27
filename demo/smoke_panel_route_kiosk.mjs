@@ -266,10 +266,12 @@ try {
       history.replaceState(null, '', '/houseplan');
       window.dispatchEvent(new CustomEvent('location-changed', { detail: {} }));
       await window.__hpTest.settled();
-      card.renderRoot.querySelector('[data-hp="create-space"]').click();
+      card.renderRoot.querySelector('[data-hp="import-floors"]').click();
+      await until(() => card.renderRoot.querySelector('hp-dialog[data-kind="import"]'));
+      const floorImport = card.renderRoot.querySelector('hp-dialog[data-kind="import"]');
+      floorImport.querySelector('[data-action="import-manual"]').click();
       await until(() => card.renderRoot.querySelector('hp-dialog[data-kind="onboarding"]'));
       const creation = card.renderRoot.querySelector('hp-dialog[data-kind="onboarding"]');
-      const floorImport = card.renderRoot.querySelector('hp-dialog[data-kind="import"]');
       out.emptyAdminUsesOnlyOnboardingRuntime = !!card._onboardingRuntime && !card._editorRuntime;
       history.replaceState(null, '', '/houseplan/kiosk');
       window.dispatchEvent(new CustomEvent('location-changed', { detail: {} }));

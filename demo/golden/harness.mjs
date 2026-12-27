@@ -1364,6 +1364,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
           // Match the current server's public graph capabilities, including
           // fixtures that exercise native editor actions after the read.
           plan_graph_api: 1, graph_change_api: 2, opening_features_api: 1, coordinate_api: 1,
+          ...(scenario.firstSpace === 'empty' ? { agent_floor_api: 1, agent_floor_enabled: false } : {}),
           ...(scenario.approvedUi === 'summary' ? { summary_panel_api: 1 } : {}),
           ...(scenario.nodeMenuTool ? { wall_node_move_api: 1, wall_node_delete_api: 1 } : {}),
           ...(scenario.vacuumHistory?{vacuum_history_api:1}:{}),
@@ -3635,11 +3636,10 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
   if (scenario.uiLab1081) result.uiLab1081 = await prepareUiLab1081(page, scenario);
   if (scenario.viewDeviceMenu) result.viewDeviceMenu = await prepareViewDeviceMenu(page, scenario);
   if (scenario.emptyPlan) {
-    await page.locator('[data-hp=empty] hp-plan-converter-info a').waitFor();
-    if (scenario.firstSpace === 'floors') await page.locator('hp-dialog[data-kind=import] hp-plan-converter-info a').waitFor();
-    else if (scenario.firstSpace && await page.locator('hp-dialog').count()) {
-      await page.locator('hp-dialog button.close').click();
-      await page.locator('hp-dialog').waitFor({ state: 'detached' });
+    await page.locator('[data-hp=empty] :is([data-hp=convert-space], hp-plan-converter-info a)').waitFor();
+    if (scenario.firstSpace === 'floors') {
+      await page.locator('[data-hp=import-floors]').click();
+      await page.locator('hp-dialog[data-kind=import]').waitFor();
     }
     await page.mouse.move(2, 2);
   }

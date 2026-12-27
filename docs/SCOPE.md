@@ -49,7 +49,7 @@ to be an entity-by-entity privacy boundary.
 | J1 | "Show the whole home and what's happening right now": device states, room fills, values, several floors, one view of the whole house | **Closed** for a floor; whole house in 3.0 |
 | J2 | "Something is wrong — show me *where*": leak, smoke, gas, open doors and windows, unlocked locks, silently added devices | **Closed** |
 | J3 | "Let me act on the obvious right from the plan": tap to toggle for safe domains, info cards, guarded lock action | **Closed** |
-| J4 | "From zero to a working plan in one evening": draw, trace a picture, import from another program, ask an AI agent, start from an example | **Closed**; the first screen does not name every way yet |
+| J4 | "From zero to a working plan in one evening": draw, trace a picture, import from another program, ask an AI agent, start from an example | **Closed**; all supported paths are offered on the first screen (#1980) |
 | J5 | "Room climate at a glance" | **Closed** |
 | J6 | "Keep the plan true as the home evolves": editors, new-device flag, multi-client sync, updates without losing the plan | **Closed**; constant upkeep |
 | J7 | "Is my Zigbee mesh healthy *here*?" | **Closed** (spatial diagnostics; no persistent full-mesh graph) |

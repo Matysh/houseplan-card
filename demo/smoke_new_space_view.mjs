@@ -21,7 +21,8 @@ async function save(kind, title) {
 
 await mountFirstSpace(page, { floors: false, persistConfig: true, waitHint: false });
 await installHpTestOnPage(page);
-await dialog('onboarding').waitFor(); await save('onboarding');
+await page.locator('[data-hp="create-space"]').click();
+await page.locator('ha-card[data-hp-mode="plan"]').waitFor(); await settled();
 
 for (const mode of ['plan', 'view']) {
   await page.evaluate(mode => window.__hpTest.setMode(mode), mode); await settled();

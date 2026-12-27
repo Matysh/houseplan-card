@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Start your first plan from one screen: draw, trace a picture, convert an existing plan, ask an AI agent, or explore a furnished example. Home Assistant floors and backup import are also available there. [#1980](https://github.com/Matysh/houseplan-card/issues/1980)
 - Remove the stray dot that can remain on the 2D plan when a casement window or swing door is fully closed. [#2020](https://github.com/Matysh/houseplan-card/issues/2020)
 - Use consistent tool menus and bottom action panels in all three editors. On phones, open full properties at the bottom, and set the exact opening offset in its settings. [#2021](https://github.com/Matysh/houseplan-card/issues/2021)
 - The wall thickness field, drawing hints and selected wall actions now share one bar at the bottom centre of the plan. An invalid thickness shows the allowed range in place of the hint without moving the field, and notices stay above the bar. A selected partition no longer has a second bar while Properties is open. [#1946](https://github.com/Matysh/houseplan-card/issues/1946)

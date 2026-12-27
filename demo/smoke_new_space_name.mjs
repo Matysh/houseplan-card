@@ -34,7 +34,9 @@ try {
     await page.reload();
     await mountFirstSpace(page, { language, lengthUnit, floors: false, persistConfig: true, waitHint: false });
     await installHpTestOnPage(page);
+    await page.locator('[data-hp="trace-space"]').click();
     await checkOpening('onboarding', defaultName);
+    await dialog('onboarding').locator('input[name="plansrc"][data-value="draw"]').check();
     assert.equal(await page.evaluate(() => window.__card._imperial), lengthUnit === 'mi');
     // Saving the untouched suggestion is allowed and keeps that exact name.
     await save('onboarding').click();

@@ -6,7 +6,6 @@ const floors = ['Ground floor', 'Second floor with a longer name'];
 const { page, browser } = await launchPanelCold();
 const picker = page.locator('hp-dialog[data-kind="import"]');
 const form = page.locator('hp-dialog[data-kind="onboarding"]');
-const name = form.locator('input[id$="-title"]');
 const save = form.locator('[data-hp="dialog-confirm"]');
 const skip = form.locator('[data-action="import-skip"]');
 const title = form.locator('.title-text');
@@ -34,6 +33,8 @@ try {
     await page.evaluate(() => { sessionStorage.clear(); localStorage.clear(); });
     await page.reload();
     await mount(actions.length === 1);
+    check(`${label}: no automatic floor dialog`, await picker.count(), 0);
+    await empty.locator('[data-hp="import-floors"]').click();
     await picker.waitFor();
     check(`${label}: floors selected`, await picker.locator('input:checked').count(), actions.length);
     await picker.locator('[data-hp="dialog-confirm"]').click();
@@ -95,16 +96,17 @@ try {
     } else if (manual) {
       await empty.waitFor();
       check('all skipped: no space or revision written', await persisted(), { spaces: [], rendered: [], rev: 1 });
-      await empty.locator('[data-hp="create-space"]').click();
-      await form.waitFor();
-      check('manual: default name and no import controls',
-        await name.inputValue() === 'New space' && await skip.count() === 0 && !(await title.innerText()).includes('Floor'));
-      await name.fill('   ');
-      check('manual: whitespace name is not valid', await save.isDisabled());
-      await name.fill('Manual plan');
-      await save.click();
-      await form.waitFor({ state: 'detached' });
-      expected.push('Manual plan');
+      await page.evaluate(() => { window.firstSpaceFixture.holdNextWrite = true; });
+      const draw = empty.locator('[data-hp="create-space"]');
+      await draw.evaluate(button => { button.click(); button.click(); });
+      await page.waitForFunction(() => typeof window.firstSpaceFixture.releaseWrite === 'function');
+      check('manual: direct draw is disabled while saving', await draw.isDisabled());
+      check('manual: rapid clicks send exactly one write', await writes(), 1);
+      await page.evaluate(() => window.firstSpaceFixture.releaseWrite());
+      await page.locator('ha-card[data-hp-mode="plan"]').waitFor();
+      check('manual: Walls is active', await page.locator('[data-hp="tool"][data-tool="draw"][aria-pressed="true"]').count(), 1);
+      check('manual: no space form or import controls', await form.count(), 0);
+      expected.push('New space');
       check('manual: one write', await writes(), 1);
     }
     await waitForWrites();

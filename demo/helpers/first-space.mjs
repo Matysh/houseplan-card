@@ -52,5 +52,5 @@ export async function mountFirstSpace(page, options = {}) {
     window.__card = card; window.firstSpaceFixture = fixture;
   }, options);
   await assertFreshDemoBundle(page);
-  if (options.waitHint !== false) await page.locator('[data-hp=empty] hp-plan-converter-info a').waitFor();
+  if (options.waitHint !== false) await page.locator('[data-hp=empty] :is([data-hp=convert-space], hp-plan-converter-info a)').waitFor();
 }

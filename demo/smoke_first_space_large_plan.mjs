@@ -17,7 +17,7 @@ try {
     const { page } = session, requests = [];
     page.on('request', request => requests.push({ url: request.url(), method: request.method() }));
     await mountFirstSpace(page);
-    await page.locator('hp-dialog[data-kind="import"] [data-action="import-manual"]').click();
+    await page.locator('[data-hp="trace-space"]').click();
     const form = page.locator('hp-dialog[data-kind="onboarding"]');
     await expect(form).toBeVisible();
     await applyUiKitTheme(page, theme);

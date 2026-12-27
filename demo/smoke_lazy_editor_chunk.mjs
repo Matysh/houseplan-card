@@ -234,21 +234,24 @@ out.kioskDialogLoaderStaysIdle = await kiosk.page.evaluate(() => {
     && !!(card.shadowRoot || card.renderRoot).querySelector('hp-dialog input[type="range"]');
 });
 
-// (b) Import wizard: an empty plan with HA floors opens it for an admin.
+// (b) Import wizard: the admin explicitly chooses floors on the empty plan.
 const wizard = await launchColdView();
 const wizardChunk = await chunkRequests(wizard, onboardingName);
 await watchToasts(wizard.page, 'houseplan-card');
 await wizard.page.evaluate(() => window.__hpTest.setServerConfig((cfg) => ({ ...cfg, spaces: [] })));
-await wizard.page.waitForFunction(() => !!window.__card._importDialog);
+const wizardEntry = wizard.page.locator('[data-hp="import-floors"]');
+await wizardEntry.waitFor();
+out.importWizardLoaderWaitsForIntent = await wizard.page.evaluate(() =>
+  window.__card._onboardingRuntimeLoader.state === 'idle' && !window.__card._importDialog);
+await wizardEntry.click();
 await wizard.page.waitForTimeout(QUIET_MS);
 out.importWizardFailureIsOneCycle = exactly(2, wizardChunk.seen.length, 'chunk requests');
 out.importWizardFailureIsOneNotice = exactly(1, await notices(wizard.page), 'notices');
-out.importWizardLoaderWaitsForIntent = await wizard.page.evaluate(() =>
-  window.__card._onboardingRuntimeLoader.state === 'idle' && !!window.__card._importDialog);
+out.failedImportWizardLeavesNoInertDialog = await wizard.page.evaluate(() => !window.__card._importDialog);
 wizardChunk.net.retry = 'serve';
 await wizard.page.evaluate(() => {
   const card = window.__card;
-  (card.shadowRoot || card.renderRoot).querySelector('[data-hp="create-space"]')?.click();
+  (card.shadowRoot || card.renderRoot).querySelector('[data-hp="trace-space"]')?.click();
 });
 await wizard.page.waitForFunction(() => window.__card._onboardingRuntimeLoader.state === 'ready');
 out.createSpacePressAfterFailureHeals = true;

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "issue": 1980,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "An empty installation now presents each available first-plan path without opening a dialog or writing data on arrival.",
+  "summary": {
+    "ru": "Первый план можно сразу нарисовать, обвести по картинке, перенести из другого приложения, создать с ИИ-агентом или открыть готовый пример с мебелью.",
+    "en": "Start with a drawing, a reference image, an existing plan, an AI agent, or a furnished example."
+  },
+  "evidence": [
+    {
+      "frames": ["first-run-admin/first-space/empty-admin.png"],
+      "change": "Вместо автоматического диалога виден экран выбора способа создать первый план с отдельными пунктами для этажей Home Assistant и загрузки копии."
+    }
+  ]
+}

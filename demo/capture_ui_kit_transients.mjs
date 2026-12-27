@@ -76,6 +76,7 @@ for (const theme of themes) for (const width of widths) {
   try {
     await mountFirstSpace(first.page);
     await applyUiKitTheme(first.page, theme);
+    await first.page.locator('[data-hp="import-floors"]').click();
     const floors = first.page.locator('hp-dialog[data-kind="import"]');
     await floors.locator('[data-action="import-manual"]').click();
     const onboarding = first.page.locator('hp-dialog[data-kind="onboarding"]'); await onboarding.waitFor();

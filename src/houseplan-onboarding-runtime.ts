@@ -13,6 +13,7 @@ import './hp-settings-select';
 
 import { createEmptySpaceConfig } from './space-dialog';
 import { rememberSpaceDialogBaseline, skipSpaceImportStep, spaceDialogProblems } from './editors/space-form-state';
+import { switchSpacePlanSource } from './space-dialog';
 import { newSpaceDialogDraft, savedSpaceDialogDraft, spaceDialogSettings } from './editors/space-dialog-draft';
 import { loadSpacePlanList } from './editors/space-plan-list';
 import type { HouseplanEditorHostPort } from './houseplan-editor-runtime';
@@ -44,7 +45,7 @@ export class HouseplanOnboardingRuntime {
       .text=${t(lang, key)} .ariaLabel=${t(lang, ariaKey)}></hp-help>`;
   }
 
-  public _openSpaceDialog(mode: 'edit' | 'create', spaceId?: string): void {
+  public _openSpaceDialog(mode: 'edit' | 'create', spaceId?: string, source: 'draw' | 'file' = 'draw'): void {
     if (!this.host._serverStorage || !this.host._serverCfg) {
       this.host._showToast(this.host._t('toast.integration_missing'), 'toast.integration_missing');
       return;
@@ -55,7 +56,7 @@ export class HouseplanOnboardingRuntime {
       this.host._spaceDialog = savedSpaceDialogDraft(sp, this.host._serverCfg?.settings?.bg_mode, this.host._serverCfg?.settings);
       return;
     }
-    this.host._spaceDialog = newSpaceDialogDraft(this.host._t('space.new'));
+    this.host._spaceDialog = switchSpacePlanSource(newSpaceDialogDraft(this.host._t('space.new')), source);
     // #600 К10: снимок на момент открытия — от него считается «есть изменения».
     rememberSpaceDialogBaseline(this.host, this.host._spaceDialog);
     loadSpacePlanList(this.host);

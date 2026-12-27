@@ -5,6 +5,7 @@ import { mountFirstSpace } from './helpers/first-space.mjs';
 
 const sessions = [], out = {};
 const empty = page => page.locator('[data-hp=empty] hp-plan-converter-info');
+const startPanel = page => page.locator('[data-hp=empty].first-plan');
 const floors = page => page.locator('hp-dialog[data-kind=import]');
 const writes = page => page.evaluate(() => window.firstSpaceFixture.calls.filter(m =>
   /houseplan\/(config\/set|layout\/(set|update|delete))/.test(m.type)).length);
@@ -18,6 +19,7 @@ try {
     const s = await launchPanelCold(); sessions.push(s);
     await s.page.route('**/hp-plan-converter-info-*.js', route => route.abort());
     await mountFirstSpace(s.page, { waitHint: false });
+    await s.page.locator('[data-hp=import-floors]').click();
     await floors(s.page).waitFor();
     await floors(s.page).locator('input[type=checkbox]').first().uncheck();
     await floors(s.page).locator('input[type=checkbox]').last().uncheck();
@@ -93,40 +95,39 @@ try {
     out.informationalRecoveryWithoutWriteTransport = true;
   }
   const { page, requests } = await start();
-  await floors(page).waitFor();
-  const selected = floors(page).locator('input[type=checkbox]');
-  await selected.first().uncheck(); await selected.last().uncheck();
-  assert.ok(await floors(page).locator('[data-hp=dialog-confirm]').isDisabled());
-  await selected.last().check();
-  assert.match(await floors(page).locator('[data-hp=dialog-confirm]').innerText(), /1/);
-  const before = await writes(page);
-  const anchor = floors(page).locator('hp-plan-converter-info a');
+  assert.equal(await floors(page).count(), 0);
+  const anchor = startPanel(page).locator('[data-hp=convert-space]');
   assert.equal(await anchor.getAttribute('href'), 'https://houseplan.tech/convert/');
   assert.equal(await anchor.getAttribute('target'), '_blank');
   assert.equal(await anchor.getAttribute('rel'), 'noopener noreferrer');
+  assert.match(await anchor.innerText(), /Sweet Home 3D, Easy Floorplan, IFC, Picture Elements/);
   assert.ok(!requests.some(url => url.startsWith('https://houseplan.tech/convert/')), 'no converter prefetch');
   await page.context().route('https://houseplan.tech/convert/**', route => route.fulfill({ body: 'Synthetic converter destination' }));
   const popupPromise = page.waitForEvent('popup'); await anchor.focus(); await page.keyboard.press('Enter');
   const popup = await popupPromise; await popup.waitForLoadState();
   assert.equal(popup.url(), 'https://houseplan.tech/convert/'); await popup.close();
-  assert.ok(await selected.last().isChecked()); assert.ok(!await selected.first().isChecked());
-  assert.equal(await writes(page), before);
-  out.nativeLinkRetainsSelection = true;
-  await page.locator('hp-plan-converter-info').evaluateAll(elements => {
-    for (const element of elements) element.formats = [...element.formats, { name: 'Extra format', extensions: ['.extra'] }];
-  });
-  await page.waitForFunction(() => [...window.__card.renderRoot.querySelectorAll('hp-plan-converter-info')]
-    .every(e => e.shadowRoot.querySelector('p').textContent.includes('Extra format (.extra)')));
-  const texts = await page.locator('hp-plan-converter-info p').allTextContents();
-  assert.equal(texts.length, 2); assert.equal(texts[0], texts[1]);
-  out.bothPresentationsProjectFutureFormat = true;
+  assert.equal(await writes(page), 0);
+  out.converterOpensOnlyOnActivation = true;
+  await page.locator('[data-hp=import-floors]').click();
+  await floors(page).waitFor();
+  assert.equal(await floors(page).locator('a[href*="/convert"]').count(), 0);
+  const selected = floors(page).locator('input[type=checkbox]');
+  assert.equal(await floors(page).locator('input:checked').count(), 2);
+  await selected.first().uncheck(); await selected.last().uncheck();
+  assert.ok(await floors(page).locator('[data-hp=dialog-confirm]').isDisabled());
+  await selected.last().check();
+  assert.match(await floors(page).locator('[data-hp=dialog-confirm]').innerText(), /1/);
   await floors(page).locator('button.close').click(); await floors(page).waitFor({ state: 'detached' });
-  assert.ok(await empty(page).isVisible());
-  await page.locator('[data-hp=create-space]').click();
-  await page.locator('hp-dialog[data-kind=onboarding]').waitFor();
-  await page.locator('hp-dialog[data-kind=onboarding] button.close').click();
-  assert.ok(await empty(page).isVisible());
-  out.cancelRetainsEmptyHint = true;
+  assert.ok(await startPanel(page).isVisible());
+  await page.locator('[data-hp=trace-space]').click();
+  const trace = page.locator('hp-dialog[data-kind=onboarding]');
+  await trace.waitFor();
+  assert.ok(await trace.locator('input[name=plansrc][data-value=file]').isChecked());
+  await trace.locator('button.close').click();
+  await trace.waitFor({ state: 'detached' });
+  assert.ok(await startPanel(page).isVisible());
+  assert.equal(await writes(page), 0);
+  out.cancelDoesNotWrite = true;
   // Ordinary backend subscription inputs: a restored/created plan hides the hint;
   // deletion of the last space restores it, with no first-visit storage flag.
   for (const spaces of [[{ id: 'restored', title: 'Restored', coordinate_version: 1, rooms: [] }], []]) {
@@ -135,7 +136,7 @@ try {
       let rev; do { rev = window.__pushServerConfig(f.config); } while (rev <= window.__card._cfgRev);
     }, spaces);
     await page.waitForFunction(n => window.__card._model.length === n, spaces.length);
-    assert.equal(await empty(page).count(), spaces.length ? 0 : 1);
+    assert.equal(await startPanel(page).count(), spaces.length ? 0 : 1);
   }
   out.currentEmptyLifecycle = true;
   for (const language of UI_LANGUAGES) {
@@ -152,6 +153,17 @@ try {
     assert.equal(await writes(s.page), 0);
   }
   out.everyLocaleAndFutureFormatsWrap = true;
+  for (const language of UI_LANGUAGES) {
+    const s = await start({ language, width: 390, floors: false });
+    const panel = startPanel(s.page);
+    const entries = await panel.locator('.start-choice').evaluateAll(nodes =>
+      nodes.map(node => [node.dataset.hp, node.clientWidth, node.scrollWidth, node.textContent.trim().length]));
+    assert.deepEqual(entries.map(row => row[0]), ['create-space', 'trace-space', 'convert-space', 'example-space']);
+    assert.ok(entries.every(([, visible, scroll, label]) => visible > 0 && scroll <= visible && label > 0));
+    assert.equal(await panel.locator('[data-hp=import-floors]').count(), 0);
+    assert.equal(await writes(s.page), 0);
+  }
+  out.narrowFirstPlanFitsEveryLanguage = true;
   for (const [key, value] of Object.entries(out)) check(key, value);
 } finally {
   for (const session of sessions) await finish(session.browser, out);

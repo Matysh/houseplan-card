@@ -101,6 +101,10 @@
       "since": "1.73.0-beta.7",
       "audience": ["test"]
     },
+    "trace-space": { "elements": ["button"], "since": "2.3.0", "audience": ["test"] },
+    "convert-space": { "elements": ["a"], "since": "2.3.0", "audience": ["test"] },
+    "example-space": { "elements": ["button"], "since": "2.3.0", "audience": ["test"] },
+    "import-floors": { "elements": ["button"], "since": "2.3.0", "audience": ["test"] },
     "decor": {
       "elements": [
         "g",

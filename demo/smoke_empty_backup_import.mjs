@@ -58,7 +58,7 @@ async function start(options = {}) {
         if (options.unavailable) throw new Error('Integration unavailable');
         return { config: structuredClone(state.config), rev: state.cfgRev, can_write: state.writer, coordinate_api: 1,
           agent_floor_api: options.agent ? 1 : undefined, agent_floor_edit_api: options.edit ? 1 : undefined,
-          agent_floor_enabled: !!options.edit };
+          agent_floor_enabled: !!(options.edit || options.agentEnabled) };
       }
       if (message.type === 'houseplan/layout/get') return { layout: state.layout, rev: state.layRev };
       if (options.populated && message.type === 'houseplan/config/set') {
@@ -165,11 +165,10 @@ async function start(options = {}) {
     return { ...s, requests };
   }
   await page.waitForFunction(() => window.__card?._loadOk);
-  // Existing auto-onboarding stays intact; close it exactly as the user does.
+  // First-plan options do not hide behind an automatically opened dialog.
   if (!options.deepLink && !options.populated && !options.kiosk && options.writer !== false && !options.fixed) {
-    await page.locator('hp-dialog').waitFor();
-    await page.locator('hp-dialog .btn[data-hp="dialog-cancel"]').click();
-    await page.locator('hp-dialog').waitFor({ state: 'detached' });
+    await page.locator('[data-hp="example-space"]').waitFor();
+    assert.equal(await page.locator('hp-dialog').count(), 0);
   }
   return { ...s, requests };
 }
@@ -432,8 +431,42 @@ try {
   assert.equal(await dialog(coldRevoked.page).count(), 0);
   out.revokedDuringLazyNoUpload = true;
 
+  const example = await start();
+  const openExample = example.page.locator('[data-hp="example-space"]');
+  assert.ok(!example.requests.some(url => url.includes('first-plan-example')), 'sample loaded only on demand');
+  const firstExampleRequest = /\/first-plan-example-[^/?]+\.js(?:\?|$)/;
+  await example.page.route(firstExampleRequest, async route => {
+    if (!new URL(route.request().url()).search) await route.abort();
+    else await route.fallback();
+  });
+  await openExample.click();
+  await example.page.getByText('Could not open the example. Try again.', { exact: true }).waitFor();
+  assert.equal(await previews(example.page), 0);
+  await openExample.click();
+  await ready(example.page);
+  assert.ok(example.requests.some(url => firstExampleRequest.test(url) && url.includes('hp_retry=')));
+  assert.match(await dialog(example.page).locator('.backupfile').innerText(), /furniture-showroom\.json/);
+  assert.ok(await example.page.evaluate(() => {
+    const { document } = Object.values(window.emptyImportFixture.tokens)[0];
+    const space = document.payload.config.spaces[0];
+    return !!space.plan_graph && space.decor.some(item => item.kind === 'furniture');
+  }));
+  assert.equal(await applies(example.page), 0);
+  await cancel(example.page);
+  assert.equal(await openExample.evaluate(el => el.matches(':focus')), true);
+  assert.equal(await example.page.evaluate(() => window.emptyImportFixture.config.spaces.length), 0);
+  assert.ok(!example.requests.some(url => url.includes('/lab-example.json')));
+  out.bundledFurnishedExampleIsLazyAndCancelable = true;
+
+  const off = await start({ agent: true });
+  await off.page.locator('[data-hp="agent-floor-open"]').click();
+  await off.page.locator('[data-hp="agent-floor-download"]').waitFor();
+  assert.match(await off.page.locator('hp-dialog[data-kind="agent-floor"]').innerText(), /integration options/i);
+  assert.equal(await off.page.locator('[data-hp="agent-floor-prompt"]').count(), 0);
+  assert.equal(await previews(off.page), 0);
+
   const assistantDraft = fixture('space', { planOnly: true });
-  const ai = await start({ agent: true });
+  const ai = await start({ agent: true, agentEnabled: true });
   await ai.page.evaluate(() => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
       writeText: async text => { window.copiedAgentFloor = text; },
