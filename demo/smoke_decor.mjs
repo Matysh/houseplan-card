@@ -158,7 +158,7 @@ const res = await page.evaluate(async () => {
   c.requestUpdate(); await c.updateComplete;
   // #1924: the session default belongs to the active drawing tool's tray.
   c._decorTool = 'line'; c.requestUpdate(); await c.updateComplete;
-  const drawingPicker = () => sr().querySelector('.editor-secondary [data-field="decor-color"]');
+  const drawingPicker = () => sr().querySelector('.editor-secondary-host.open .editor-secondary:not([inert]) [data-field="decor-color"]');
   out.defaultStyleLivesInDrawingTray = !!drawingPicker() && !sr().querySelector('.decorbar hp-color-opacity');
   const toolsWithDefault = [];
   for (const tool of ['select', 'backdrop', 'line', 'rect', 'ellipse', 'text', 'furniture', 'erase']) {
@@ -254,7 +254,7 @@ const res = await page.evaluate(async () => {
   await popoverPicker?.updateComplete;
   // #963: three shape tools are reached through Shapes. Five persistent
   // buttons remain here, including f1's existing backdrop-image command.
-  out.toolBtns = sr().querySelectorAll('.decorbar .btn.dtool').length === 5
+  out.toolBtns = sr().querySelectorAll('.decorbar .btn.dtool[data-tool]').length === 5
     && !!sr().querySelector('.decorbar [data-editor-group="shapes"]');
   // 2) нарисовать прямоугольник drag-ом (через прямые вызовы)
   c._decorTool = 'rect'; c._decorStyle = { color: '#ff0000', width: 3, fill: true }; await c.updateComplete;
@@ -431,7 +431,7 @@ const res = await page.evaluate(async () => {
   c.requestUpdate(); await window.__hpTest.settled();
   // This fixture uses the compact card. Its selection surface must be the
   // current narrow actions; wide Properties has a separate browser witness.
-  const selectionSurface = sr().querySelector('.editor-secondary-host.open .decor-quick');
+  const selectionSurface = sr().querySelector('.editor-secondary-host.open .editor-quick[data-selection="decor"]');
   const selectionAction = selectionSurface?.querySelector(
     'button[data-action="decor-properties"]:not(:disabled)',
   );
@@ -739,7 +739,7 @@ Object.assign(res, await page.evaluate(async () => {
   return {
     narrowToolbarKeepsToolsAndCloseApart: !!toolsRect && !!endRect
       && toolsRect.right <= endRect.left + 0.5
-      && sr().querySelectorAll('.decorbar .btn.dtool').length === 5
+      && sr().querySelectorAll('.decorbar .btn.dtool[data-tool]').length === 5
       && !!sr().querySelector('.decorbar [data-editor-group="shapes"]')
       && !!sr().querySelector('.decorbar .barclose'),
     narrowToolbarKeepsDefaultPickerUsable: !!picker && popupInside,

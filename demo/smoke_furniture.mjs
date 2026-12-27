@@ -121,7 +121,7 @@ const res = await page.evaluate(async walls => {
   if (toolBtn) toolBtn.click();
   await c.updateComplete;
   out.toolIsSelected = c._decorTool === 'furniture';
-  const pal = () => sr().querySelector('.furnpalette');
+  const pal = () => sr().querySelector('.editor-secondary:not([inert]) .furnpalette');
   const openFurniture = async () => {
     if (c._decorTool !== 'furniture') {
       c._editorSecondary.openPalette();

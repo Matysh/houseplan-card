@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Prepare the first 3D frame of large plans faster by limiting stair-opening calculations to nearby geometry. [#2032](https://github.com/Matysh/houseplan-card/issues/2032)
+- Update seven nightly mutation guards for the current editor controls and first-plan flow. [#2030](https://github.com/Matysh/houseplan-card/issues/2030)
 
 - Prepare furniture and outline shaders before the first 3D frame to avoid a last-moment pause. [#2029](https://github.com/Matysh/houseplan-card/issues/2029)
 

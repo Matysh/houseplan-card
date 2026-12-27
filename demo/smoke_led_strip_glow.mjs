@@ -873,10 +873,12 @@ check('#790: unbound Devices strip keeps its grey dashed presentation', await ev
   const path = window.__card.shadowRoot.querySelector('[data-led-unbound="loose"]');
   return [path?.getAttribute('stroke'), !!path?.getAttribute('stroke-dasharray')];
 }), ['#8a8a8a', true]);
+// The quick settings action belongs to the compact Devices editor.
+const desktop = page.viewportSize();
+await page.setViewportSize({ width: 900, height: desktop.height });
+await page.waitForFunction(() => !window.__card._editorRuntime.properties.wide);
 await page.locator('.led-select-hit[data-led-select="ceiling"]').dispatchEvent('click');
-await page.waitForTimeout(100);
-await page.click('[data-led-action="settings"]');
-await page.waitForTimeout(100);
+await page.locator('.editor-secondary-host.open [data-led-action="settings"]').click();
 await evaluate(() => {
   window.__card.shadowRoot.querySelector('[data-section-target="light"]').click();
 });
@@ -912,6 +914,7 @@ check('the Glow radius paints one focus ring on the field wrapper', visibleRadiu
 // a static section (no dialog shift), the press loads the tool and starts
 // drawing for this same marker after the dialog's own close path.
 // A fresh page without strips: entering the Devices editor alone loads nothing.
+await page.setViewportSize(desktop);
 await page.reload();
 await page.waitForFunction(() => window.__card?._loadOk);
 await installHpTestOnPage(page);

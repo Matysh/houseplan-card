@@ -26,31 +26,20 @@ export async function wallthickSelectionScenario(page) {
     const p = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM()); return [p.x, p.y];
   }, [x*sourceScale, y*sourceScale]);
   const opening = async (x, y) => {
-    const originalViewport = page.viewportSize();
-    const fit = page.locator('[data-hp="zoom-fit"]').filter({ visible: true });
-    // #1184 hides dedicated Fit on narrow panels. Deliver the same native Fit
-    // command on its wide surface, then restore the actual tested viewport.
-    if (!await fit.count()) { await page.setViewportSize({ width: 1920, height: originalViewport.height }); await settle(); }
-    await fit.click(); await settle();
-    if (page.viewportSize().width !== originalViewport.width) {
-      await page.setViewportSize(originalViewport); await settle();
-      await page.waitForFunction(() => {
-        const c = window.__card, s = c._stageEl, v = c._view;
-        const painted = c.renderRoot.querySelector('svg.plan-svg')?.viewBox.baseVal;
-        if (!s?.clientWidth || !v || !painted || c._refitRaf || c._cameraTransition.active) return false;
-        const scale = s.clientWidth / v.w;
-        return Math.abs(v.h - v.w * s.clientHeight / s.clientWidth) * scale < .5
-          && ['x', 'y', 'w', 'h'].every((key, i) => Math.abs(v[key]
-            - [painted.x, painted.y, painted.width, painted.height][i]) * scale < .01);
-      });
-    }
-    // Keep the historical popover gesture oracle without expecting a retired
-    // toolbar action. The pointer below still selects real plan geometry.
-    await page.evaluate(() => {
-      const card = window.__card; card._tool = 'wallthick'; card.requestUpdate();
-    });
+    // Set up the camera over the witness wall, above the bottom tool hint.
+    // The following native click still has to discover the real wall.
+    await page.evaluate(([x,y]) => {
+      const card = window.__card;
+      card._tool = 'wallthick';
+      card._applyView(1, x, y);
+      card.requestUpdate();
+    }, [x*sourceScale, y*sourceScale]);
     await settle();
-    await page.mouse.click(...await point(x, y)); await settle();
+    const screen = await point(x, y);
+    const exposed = await page.evaluate(([px,py]) =>
+      !!window.__card.renderRoot.elementFromPoint(px,py)?.closest('.zoomwrap'), screen);
+    if (!exposed) throw new Error('The thickness witness wall is covered by editor chrome');
+    await page.mouse.click(...screen); await settle();
   };
   await page.evaluate(async fixture => {
     window.__selectionBands = () => [...window.__card.shadowRoot.querySelectorAll('.wallthick-hover')].filter(p => {

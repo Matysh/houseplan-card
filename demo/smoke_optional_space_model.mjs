@@ -119,10 +119,14 @@ const result = await page.evaluate(async () => {
     && JSON.stringify(retainedAfterDelete?.actions) === JSON.stringify(retainedMarker.actions);
 
   // The empty state still owns global recovery flows.
-  const add = root().querySelector('.empty button.btn.on');
+  const add = root().querySelector('[data-hp="trace-space"]');
   add?.click();
-  await settle();
-  out.createFlowSurvivesEmpty = card._spaceDialog?.mode === 'create';
+  // This card has already loaded the editor. Its create form can use
+  // the warm space dialog, while a cold card uses the onboarding shell.
+  const createForm = () => root().querySelector('hp-dialog[data-kind="space"], hp-dialog[data-kind="onboarding"]');
+  for (let frame = 0; frame < 60 && !createForm(); frame++)
+    await new Promise(resolve => requestAnimationFrame(resolve));
+  out.createFlowSurvivesEmpty = card._spaceDialog?.mode === 'create' && !!createForm();
 
   // Recreate a plan, then reproduce the same transition as a config-updated WS
   // event. This also arms the once-per-empty cleanup for a second cycle.

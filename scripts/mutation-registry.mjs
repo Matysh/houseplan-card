@@ -738,10 +738,11 @@ const MUTANT_DEFINITIONS = [
   {
     id: 'decor-order-pair-clips-delete-1035',
     guard: 'node demo/smoke_decor_order.mjs',
-    because: '#1035 AC1: actual button boxes must remain inside the narrow secondary surface; document scrollWidth alone cannot detect its internal clipping. Chromium owns responsive sizing. Nightly execution only.',
-    patches: [{ file: 'src/editor-secondary.styles.ts',
-      find: 'grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;',
-      replace: 'grid-template-columns:repeat(2,180px); gap:8px;',
+    because: '#1035 AC1: the two order buttons must fit inside the compact Properties form, which owns these commands since #2021. The browser also checks the Delete control. Nightly execution only.',
+    patches: [{ file: 'src/editors/properties/styles.ts',
+      find: '  .hp-prop-fields { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap: 10px; row-gap: 8px; }',
+      replace: '  .hp-prop-fields { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap: 10px; row-gap: 8px; }\n'
+        + '  .hp-properties[data-compact] .hp-prop-group.position .hp-prop-fields { grid-template-columns: 220px 220px; }',
     }],
   },
   {

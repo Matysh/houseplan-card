@@ -309,19 +309,24 @@ try {
   await page.keyboard.press('Escape');
   await select('blue');
   await page.waitForFunction(()=>window.__card._decorSel==='blue');
-  check('order.narrow_actions_exist',await card.locator('.editor-secondary [data-action="decor-front"]').count(),1);
-  check('order.narrow_all_actions_visible',await card.locator('.editor-secondary').evaluate(el=>{
-    const panel=el.getBoundingClientRect();
-    return ['decor-properties','decor-front','decor-back','decor-delete'].every(action=>{
-      const button=el.querySelector(`[data-action="${action}"]`),r=button?.getBoundingClientRect();
-      return r&&r.width>0&&r.height>0&&r.left>=Math.max(panel.left,0)&&r.right<=Math.min(panel.right,innerWidth)
-        &&r.top>=Math.max(panel.top,0)&&r.bottom<=Math.min(panel.bottom,innerHeight);
+  const quick = card.locator('.editor-secondary-host.open .editor-quick[data-selection="decor"]');
+  check('order.narrow_quick_actions', await quick.locator('button[data-action]').evaluateAll(buttons =>
+    buttons.map(button => button.dataset.action)), ['decor-properties', 'decor-delete']);
+  await quick.locator('[data-action="decor-properties"]').click();
+  const compact = card.locator('.hp-properties[data-compact]');
+  check('order.narrow_property_actions_visible', await compact.evaluate(el => {
+    const panel = el.getBoundingClientRect();
+    return ['properties-decor-front', 'properties-decor-back', 'properties-delete'].every(action => {
+      const button = el.querySelector('[data-action="' + action + '"]'), r = button?.getBoundingClientRect();
+      return r && r.width > 0 && r.height > 0 && r.left >= Math.max(panel.left,0) && r.right <= Math.min(panel.right,innerWidth)
+        && r.top >= Math.max(panel.top,0) && r.bottom <= Math.min(panel.bottom,innerHeight);
     });
   }));
   check('order.narrow_no_horizontal_overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.screenshot({path:'artifacts/decor-order/secondary-narrow.png'});
   writeFileSync('artifacts/decor-order/config.json',JSON.stringify(await page.evaluate(async()=>
     (await window.__card.hass.callWS({type:'houseplan/config/get'})).config),null,2)+'\n');
+  await compact.locator('[data-action="properties-close"]').click();
   await open('blue',.8,.8);stale=await menu.locator('[data-action="decor-copy"]').elementHandle();
   await page.evaluate(()=>window.__card.remove());revoked=await state();
   await stale.evaluate(el=>el.click());
