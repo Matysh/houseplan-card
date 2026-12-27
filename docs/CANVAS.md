@@ -426,6 +426,14 @@ produce a zero-sized SVG `viewBox`.
   and disconnect cancel or settle it before taking ownership. Reduced motion
   always commits the exact target immediately. View persists only the settled
   target once; editor camera remains session-only.
+* **Dashboard reload (#2035).** An authenticated full Lovelace card with a
+  stable placement remembers its settled zoom and unrotated centre per floor
+  and projection in browser-local preferences, independently of other cards.
+  A completed free 3D camera move keeps its pose; a preset image is not used
+  as its cold preview. Restore uses the measured card size/current plan bounds
+  and keeps the ordinary pan limits. This survives a new document/browser or
+  device reboot in the same profile, not clearing site data. Unresolved slots,
+  editor previews and external-screen profiles retain their existing rules.
   Select's node capture runs before the ordinary stage handler, so its
   successful capture explicitly performs the same presented-camera freeze.
   Rejected node hits do not claim camera ownership.

@@ -537,6 +537,7 @@ const LS_ZOOM = 'houseplan_card_zoom_v1';
 const LS_NAV = 'houseplan_card_nav_v1'; // last space only; editor sessions never survive page navigation
 import { ExternalScreenResolver, externalScreenEventCandidate, validPlanView, type ResolvedScreen } from './external-screens';
 import { cardRotationPlacementSlot } from './summary-panel-identity';
+import { CardViewportPreference } from './card-viewport-preference';
 import { CardRotationPreference } from './card-rotation-preference';
 import { screenCameraTarget, screenFreeArea, onScreenReference, screenZoomBadge, type ScreenCameraTarget } from './screen-camera';
 
@@ -2416,6 +2417,7 @@ export class HouseplanCard extends LitElement {
       // Do not let a late read/write survive a same-turn A → B → A even
       // when Lit coalesces the intermediate space out of the paint.
       this._retireStartupFloor();
+      this._cardViewportCarouselSpace = undefined;
       this._floorPendingMode = null;
       this._floorRestoreZoom = null;
       ++this._zoomRestoreSequence;
@@ -3070,12 +3072,16 @@ export class HouseplanCard extends LitElement {
     const floor = this._space, projection = this._desiredProjection, rotation = this._rotationForProjection(projection);
     if (!floor || !this._curSpaceCfg) return null;
     const envStyle = this._presentation.themes;
-    const savedZoom = Number(this._zoomBySpace[floor]);
+    const viewport = this._savedCardViewport(projection);
+    // A preset screenshot cannot stand in for the restored free camera.
+    if (viewport && (viewport.pose || viewport.showFar !== this._showFar)) return null;
+    const centerHint = viewport?.center;
+    const savedZoom = this._cardViewportCarouselSpace === floor ? 1 : Number(viewport?.zoom ?? this._zoomBySpace[floor]);
     const zoomHint = this._hasScreenProfile ? null : Number.isFinite(savedZoom) && savedZoom > 0 ? savedZoom
       : this._usesScreenCamera ? null : 1;
     const configFingerprint = this._adoption.currentConfigFingerprint();
     const accepted = this._adoption.snapshot(null);
-    const looks = [projection, rotation, this.panelHost, this.panelSidebarOpen, this.narrow, this.layout, this._kiosk,
+    const looks = [projection, rotation, ...(centerHint ?? []), this.panelHost, this.panelSidebarOpen, this.narrow, this.layout, this._kiosk,
       this.panelHost ? null : cardRotationPlacementSlot(this), this._config, this._externalScreen, this._showFar,
       envStyle, this._presentation.language, window.innerWidth, window.innerHeight, window.devicePixelRatio,
       this._effectiveKioskScale.icon, this._effectiveKioskScale.font];
@@ -3104,7 +3110,7 @@ export class HouseplanCard extends LitElement {
     // Read then; a byte hit remains private until its measured size also matches.
     const variant = cacheSha256([ENTRY_BUILD_FINGERPRINT, ...looks]);
     const selection: StartupSelection = { authority: this.planHost.authorityKey, connection: env.connectionRevision || 0,
-      scope, floor, variant, revision, zoomHint, size: size?.[0] && size[1] ? [size[0], size[1]] : null };
+      scope, floor, variant, revision, zoomHint, centerHint, size: size?.[0] && size[1] ? [size[0], size[1]] : null };
     if (portable && proof.revision === revision) {
       const seal = this._startupRemoteVariant(floor, projection, rotation);
       if (seal) selection.remote = { source: proof.source, variant: seal, projection, rotation };
@@ -3226,19 +3232,21 @@ export class HouseplanCard extends LitElement {
         const reference = screenCameraTarget(base, portable.display, turn, size, free,
           this._hasScreenProfile ? this._externalScreen.zoom ?? 1 : 1, plane?.floorScaleY ?? 1);
         if (!reference || selection.zoomHint === null) return reference?.camera ?? null;
-        return screenCameraTarget(base, portable.display, turn, size, free,
-          selection.zoomHint / reference.camera.zoom, plane?.floorScaleY ?? 1)?.camera ?? null;
+        const target = screenCameraTarget(base, portable.display, turn, size, free,
+          selection.zoomHint / reference.camera.zoom, plane?.floorScaleY ?? 1);
+        return target ? this._centerSavedViewport(target.camera, target.fit, selection.centerHint) : null;
       }
       const reference = this._screenReference;
       if (!reference || this._screenReferencePending) return null;
       if (selection.zoomHint === null) return reference.camera;
       const panel = this._summary?.screenGeometry(false)?.panel ?? null;
-      return screenCameraTarget(base, this._displayBase(base), this._sceneRotation, size,
-        screenFreeArea(...size, panel), selection.zoomHint / reference.camera.zoom, this._sceneDepthScale)?.camera ?? null;
+      const target = screenCameraTarget(base, this._displayBase(base), this._sceneRotation, size,
+        screenFreeArea(...size, panel), selection.zoomHint / reference.camera.zoom, this._sceneDepthScale);
+      return target ? this._centerSavedViewport(target.camera, target.fit, selection.centerHint) : null;
     }
     const fit = fitView(base, size[0] / size[1]), zoom = this._boundedZoom(selection.zoomHint ?? 1);
-    return { zoom, viewBox: { x: fit.x + fit.w / 2 - fit.w / (2 * zoom),
-      y: fit.y + fit.h / 2 - fit.h / (2 * zoom), w: fit.w / zoom, h: fit.h / zoom } };
+    return this._centerSavedViewport({ zoom, viewBox: { x: fit.x + fit.w / 2 - fit.w / (2 * zoom),
+      y: fit.y + fit.h / 2 - fit.h / (2 * zoom), w: fit.w / zoom, h: fit.h / zoom } }, fit, selection.centerHint);
   }
 
   private async _readStartupGeometry(selection: StartupSelection, signal: AbortSignal) {
@@ -4240,7 +4248,7 @@ export class HouseplanCard extends LitElement {
     if (!previous && !this._view && !this._hasScreenProfile && this._screenRestoreZoom === null) {
       // Cached geometry may paint before config/get returns. Preserve HP-1551's
       // saved scalar on that first camera as well as on authoritative restore.
-      const saved = Number(this._zoomBySpace[this._space]);
+      const saved = Number(this._savedCardViewport()?.zoom ?? this._zoomBySpace[this._space]);
       if (Number.isFinite(saved) && saved > 0) this._screenRestoreZoom = saved;
     }
     const fullReference = !previous && !this._hasScreenProfile
@@ -4279,8 +4287,11 @@ export class HouseplanCard extends LitElement {
       this._screenCameraAutomatic = !explicit;
       const duration = explicit ? CAMERA_FIT_MS : animateSummary
         ? geometry.panel ? controlMotion.appear.duration : controlMotion.leave.duration : 0;
-      if (!this._startCameraTransition(target.camera, target.fit, explicit ?? 'fit', duration)) {
+      const center = !explicit && this._screenRestoreZoom !== null ? this._savedCardViewport()?.center : undefined;
+      if (!this._startCameraTransition(this._centerSavedViewport(target.camera, target.fit, center),
+        target.fit, explicit ?? 'fit', duration)) {
         this._screenCameraTransition = false; this._screenCameraAutomatic = false;
+        if (explicit && this._cardViewport.addressed && !this._cameraTransition.active) this._saveZoom();
       }
     } else if (previous) {
       // The reference can belong to the previous projection. Decode the
@@ -5681,7 +5692,8 @@ export class HouseplanCard extends LitElement {
     // jumped to the saved zoom. The zoom store is already in hand here —
     // arm it BEFORE the first view computation, so the very first paint is
     // already at the user's zoom.
-    if (this._mode === 'view' && !this._view) this._zoom = this._zoomBySpace[this._space] || 1;
+    if (this._mode === 'view' && !this._view)
+      this._zoom = this._savedCardViewport()?.zoom ?? (this._zoomBySpace[this._space] || 1);
     // AUD-159B1-01: the memo is claimed by DOM slot, and Lovelace calls
     // setConfig BEFORE it inserts the element — so the claim waits for
     // connectedCallback (still before the first render, so nothing flashes).
@@ -6849,6 +6861,10 @@ export class HouseplanCard extends LitElement {
       this._modeSceneRevision++;
     this._modeSceneRefreshRequested = false;
     this._configureCardRotation();
+    if (!this._view && this._floorRestoreZoom !== true) {
+      const viewport = this._savedCardViewport();
+      if (viewport) { this._showFar = viewport.showFar; this._zoom = viewport.zoom; }
+    }
     this._warmMarker.reconcile();
     if (changed.has('_serverCfg') || changed.has('_space') || changed.has('_openingInfo')) this._syncOpeningInfo();
     this._viewRuntimes.reconcile();
@@ -9372,7 +9388,7 @@ export class HouseplanCard extends LitElement {
       this._viewFrame = {base:[rect.x,rect.y,rect.w,rect.h],display:turnRect(rect,this._rotation),
         rotation:this._rotation,plane:null,size:[width,height]};
       this._viewFrameSpace = m.id;
-      if (this._loadOk) this._saveZoom();
+      if (this._loadOk && !this._cardViewport.addressed) this._saveZoom();
     }
     return this._frame;
   }
@@ -9754,6 +9770,8 @@ export class HouseplanCard extends LitElement {
     return this._view && this._view.w ? this._view : fitView(vb, this._stageAspect(vb));
   }
 
+  private readonly _cardViewport = new CardViewportPreference(() => this.ownerDocument.defaultView?.localStorage);
+  private _cardViewportCarouselSpace?: string;
   private readonly _cardRotation = new CardRotationPreference(() => this.ownerDocument.defaultView?.localStorage);
   private _configureCardRotation(): void {
     if (this.panelHost || !this._config) return;
@@ -9761,9 +9779,22 @@ export class HouseplanCard extends LitElement {
     const slot = scope && this.isConnected ? cardRotationPlacementSlot(this) : null;
     const pathname = this.ownerDocument.location?.pathname;
     const address = scope && pathname && slot ? [scope, pathname, slot] : null;
+    this._cardViewport.configure(address);
     this._cardRotation.configure(this.planHost.authorityKey, address,
       [this._config.view, this._config.plan_rotation, this._config.rotation]);
   }
+
+  private _savedCardViewport(projection = this._desiredProjection) {
+    return this._mode === 'view' && !this._hasScreenProfile && this._cardViewportCarouselSpace !== this._space
+      ? this._cardViewport.get(this._space, projection) : null;
+  }
+
+  private _centerSavedViewport(camera: CameraState, fit: FrameRect, center?: readonly [number, number]): CameraState {
+    if (!center) return camera;
+    const {w,h} = camera.viewBox;
+    return {zoom:camera.zoom, viewBox:this._clampView({ x:center[0] - w / 2, y:center[1] - h / 2, w, h },fit,null)};
+  }
+
   private get _requestedPlanRotation(): PlanRotation {
     const legacyAngle = this._config?.rotation;
     if (this.panelHost) return this._externalScreen.rotation ?? devicePlanRotation.get(this._space, legacyAngle);
@@ -9965,6 +9996,7 @@ export class HouseplanCard extends LitElement {
   private _clampView(
     v: { x: number; y: number; w: number; h: number },
     fit: { x: number; y: number; w: number; h: number },
+    current = this._view,
   ): { x: number; y: number; w: number; h: number } {
     const axis = (vp: number, vs: number, fp: number, fs: number, current?: number): number => {
       const slack = Math.max(vs, fs) * PAN_SLACK;
@@ -9972,14 +10004,13 @@ export class HouseplanCard extends LitElement {
       const retained = current == null ? a : current - vs / 2;
       return Math.max(Math.min(a, b, retained), Math.min(Math.max(a, b, retained), vp));
     };
-    const current = this._view;
     return { w: v.w, h: v.h,
       x: axis(v.x, v.w, fit.x, fit.w, current ? current.x + current.w / 2 : undefined),
       y: axis(v.y, v.h, fit.y, fit.h, current ? current.y + current.h / 2 : undefined) };
   }
 
   /** Set the zoom (centered on vb point cx,cy, or on the center of the current view). */
-  private _applyView(zoom: number, cx?: number, cy?: number, size?: readonly [number, number]): boolean {
+  private _applyView(zoom: number, cx?: number, cy?: number, size?: readonly [number, number], restored = false): boolean {
     this._cancelCameraTransition(false);
     const previousZoom = this._zoom;
     const vb = this._baseVb();
@@ -9989,7 +10020,7 @@ export class HouseplanCard extends LitElement {
     const cur = this._view?.w ? this._view : fit;
     const ccx = cx ?? cur.x + cur.w / 2;
     const ccy = cy ?? cur.y + cur.h / 2;
-    const next = this._clampView({ x: ccx - w / 2, y: ccy - h / 2, w, h }, fit);
+    const next = this._clampView({ x: ccx - w / 2, y: ccy - h / 2, w, h }, fit, restored ? null : this._view);
     const same = this._view
       && Math.abs(this._zoom - z) < 1e-9
       && Math.abs(this._view.x - next.x) < 1e-6
@@ -10099,6 +10130,12 @@ export class HouseplanCard extends LitElement {
     else this.requestUpdate();
   }
 
+  private _applyOpeningViewport(size: readonly [number, number]): void {
+    // A pending carousel arrival intentionally does not restore a last pose.
+    const saved = this._floorRestoreZoom === true ? null : this._savedCardViewport();
+    this._applyView(saved?.zoom ?? this._zoom, saved?.center[0], saved?.center[1], size, !!saved);
+  }
+
   /** Recompute the view for a new scene size, preserving zoom and center. */
   private _refitView(): void {
     if (this._recoveryViewport || this._warmViewportPending) return;
@@ -10127,7 +10164,7 @@ export class HouseplanCard extends LitElement {
       // A hidden-stage restore can deliberately leave no camera. The size is
       // familiar, but its first valid delivery still has to finish that restore.
       const view = this._view;
-      if (!view) this._applyView(this._zoom, undefined, undefined, size);
+      if (!view) this._applyOpeningViewport(size);
       // During cold startup a header reflow can publish the stage size before
       // a camera fitted to its old height is adopted. The recorded size is
       // then correct but the camera is not; SVG letterboxes while HTML does not.
@@ -10143,7 +10180,7 @@ export class HouseplanCard extends LitElement {
       this._lastValidStageSize = size;
       if (this._roomFocus?.spaceId === this._space) {
         this._fitRoom(this._roomFocus.roomId, false);
-      } else if (!this._view) this._applyView(this._zoom);
+      } else if (!this._view) this._applyOpeningViewport(size);
       return;
     }
     this._pendingRefitSize = size;
@@ -10279,15 +10316,11 @@ export class HouseplanCard extends LitElement {
     if (this._usesScreenCamera) { this._screenFitRequest = reason; this._screenRestoreZoom = null; this.requestUpdate(); return; }
     const vb = this._baseVb();
     const fit = fitView(vb, this._stageAspect());
-    this._startCameraTransition(
-      { zoom: 1, viewBox: { ...fit } },
-      fit,
-      reason,
-      CAMERA_FIT_MS,
-    );
+    const moved = this._startCameraTransition({ zoom: 1, viewBox: { ...fit } }, fit, reason, CAMERA_FIT_MS);
+    if (!moved && this._cardViewport.addressed && !this._cameraTransition.active) this._saveZoom();
   }
 
-  /** Save the current space zoom to localStorage (view mode only). */
+  /** Save only settled View input, never a placeholder or editor frame. */
   private _saveZoom(): void {
     if(this._plan3dHost?.freeCamera)return;
     // Intermediate editor gestures are session-only. Exiting commits the
@@ -10298,12 +10331,28 @@ export class HouseplanCard extends LitElement {
     if (this._floorPreparation?.pending && !this._floorPreparation.fit) return;
     // The camera of an interrupted change is replaced by a fit on the next frame.
     if (this._instantProjectionFit) return;
+    if (this._cardViewport.addressed) {
+      this._writeCardViewport(this._desiredProjection);
+      return;
+    }
     this._zoomBySpace = { ...this._zoomBySpace, [this._space]: this._zoom };
     try {
       localStorage.setItem(LS_ZOOM, JSON.stringify(this._zoomBySpace));
     } catch {
       /* ignore */
     }
+  }
+
+  private _writeCardViewport(projection: PlanProjection, pose?: import('./plan-3d-free-camera').FreeCameraState): void {
+    const view = this._view;
+    if (this._mode !== 'view' || !this._cardViewport.addressed || this._hasScreenProfile
+        || !view || !this._loadOk || !this._curSpaceCfg || this._floorPassive
+        || this._floorPreparation?.pending || this._floorSwitch?.phase === 'waiting'
+        || projection !== this._renderProjection || projection !== this._desiredProjection) return;
+    this._cardViewportCarouselSpace = undefined;
+    this._cardViewport.set(this._space, projection, {
+      zoom: this._zoom, center: [view.x + view.w / 2, view.y + view.h / 2], showFar: this._showFar, pose,
+    });
   }
 
   private _markPinchZoomDirty(): void { this._pinchZoomDirty = true; }
@@ -10371,26 +10420,32 @@ export class HouseplanCard extends LitElement {
     this._navigation3d?.settleGesture();
     this._gestureStage = null;
     const saveZoom = this._pinchZoomDirty; this._pinchZoomDirty = false;
-    if (saveZoom) this._saveZoom();
+    if (saveZoom || this._viewportGestureDirty && this._cardViewport.addressed) this._saveZoom();
     if (!this._viewportGestureDirty) return;
     this._viewportGestureDirty = false;
     this.requestUpdate();
     this._resumeCameraHover();
   }
 
-  /** Restore the saved space zoom and center the plan. */
+  /** Restore a scoped dashboard camera, or center the legacy scalar zoom. */
   private _restoreZoom(carousel = false): void {
     const sequence = ++this._zoomRestoreSequence;
+    if (carousel && this._cardViewport.addressed) this._cardViewportCarouselSpace = this._space;
+    const viewport = carousel ? null : this._savedCardViewport();
+    const saved = Number(viewport?.zoom ?? this._zoomBySpace[this._space]);
+    const z = carousel || !Number.isFinite(saved) || saved <= 0 ? 1 : saved;
+    if (viewport && viewport.showFar !== this._showFar) {
+      this._showFar = viewport.showFar;
+      this._frame = null;
+    }
     if (!this._ensureFloorPreparation()) {
       this._floorRestoreZoom = carousel;
-      this._zoom = this._zoomBySpace[this._space] || 1; this._view = null; this.requestUpdate(); return;
+      this._zoom = z; this._view = null; this.requestUpdate(); return;
     }
     if (this._hasScreenProfile) { this._restoreScreenReference(); return; }
     this._clearRoomFocus(true);
     this._cancelCameraTransition(false);
     if (carousel) { this._showFar = true; this._frame = null; }
-    const saved = Number(this._zoomBySpace[this._space]);
-    const z = carousel || !Number.isFinite(saved) || saved <= 0 ? 1 : saved;
     this._zoom = z;
     if (this._usesScreenCamera) {
       this._screenReferencePending = true; this._screenRecoveredCamera = false;
@@ -10399,7 +10454,7 @@ export class HouseplanCard extends LitElement {
       this._screenRestoreZoom = carousel || !Number.isFinite(saved) || saved <= 0 ? null : saved;
       this.requestUpdate(); return;
     }
-    if (carousel) this._saveZoom();
+    if (carousel && !this._cardViewport.addressed) this._saveZoom();
     const stage = this._stageEl;
     const size = stage ? [stage.clientWidth, stage.clientHeight] as const : null;
     if (hasMeasuredViewSize(size)) {
@@ -10409,7 +10464,8 @@ export class HouseplanCard extends LitElement {
       // refit running with the stale zoom before this method was called at
       // all) paint at the default fit — the visible "flash" on opening.
       const vb = this._baseVb();
-      this._applyView(z, vb[0] + vb[2] / 2, vb[1] + vb[3] / 2, size);
+      this._applyView(z, viewport?.center[0] ?? vb[0] + vb[2] / 2,
+        viewport?.center[1] ?? vb[1] + vb[3] / 2, size, !!viewport);
       this.requestUpdate();
       return;
     }
@@ -15693,8 +15749,16 @@ export class HouseplanCard extends LitElement {
         lampHeights.set(`${space.id}|${device.id}`,
           isoRuntime.lampEmissionHeight(device.marker.height_cm, RENDER_UNITS_PER_CM, sectionHeight));
       }
+      const authority = this.planHost.authorityKey;
+      const navigation = this._spatial.navigationFor(space.id, authority, this._kiosk,
+        this._cardViewport.addressed && !this._hasScreenProfile ? {
+          pose: this._savedCardViewport('iso')?.pose,
+          settled: pose => {
+            if (this._space === space.id && this.planHost.authorityKey === authority) this._writeCardViewport('iso', pose);
+          },
+        } : undefined);
       this._spatial.presentation = {
-        navigation: this._spatial.navigationFor(this._space, this.planHost.authorityKey, this._kiosk),
+        navigation,
         preset: isoCameraFor(this._rotationForProjection('iso')),
         bounds: isoRuntime.isoWorldBounds(isoScene, content.rect), content: content.all,
         sectionHeight, cameraHeight: isoScene.cameraHeight,

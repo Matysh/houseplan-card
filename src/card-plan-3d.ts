@@ -100,12 +100,14 @@ export class CardPlan3d {
   private readonly navigation = new Map<string, import('./plan-3d-free-camera').Plan3dNavigation>();
   private navigationAuthority: unknown;
   private kioskNavigationFloor?: string;
-  navigationFor(floor: string, authority: unknown, kiosk: boolean): import('./plan-3d-free-camera').Plan3dNavigation {
+  navigationFor(floor: string, authority: unknown, kiosk: boolean,
+    seed?: import('./plan-3d-free-camera').Plan3dNavigation): import('./plan-3d-free-camera').Plan3dNavigation {
     if (authority !== this.navigationAuthority || kiosk && this.kioskNavigationFloor !== floor) this.navigation.clear();
     this.navigationAuthority = authority;
     this.kioskNavigationFloor = kiosk ? floor : undefined;
     let value = this.navigation.get(floor);
-    if (!value) this.navigation.set(floor, value = {});
+    if (!value) this.navigation.set(floor, value = { pose: seed?.pose });
+    value.settled = seed?.settled;
     return value;
   }
   cameraPose(floor: string, authority: unknown) {

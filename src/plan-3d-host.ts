@@ -81,6 +81,7 @@ export class Plan3dHost {
   private stamp?: string;
   private free?: Plan3dFreeCamera;
   private freeNavigation?: Plan3dNavigation;
+  private saveFreePose = false;
   private settle = 0;
   private wheelRect?: DOMRect;
   private navigationFrame = 0;
@@ -138,6 +139,7 @@ export class Plan3dHost {
 
   restoreFreeCameraPose(pose: FreeCameraState): void {
     this.cancelReturn();
+    this.saveFreePose = true;
     this.animateFreeTo(pose, () => {});
   }
 
@@ -245,6 +247,7 @@ export class Plan3dHost {
     else if(kind==='pinch') { this.held=true; free.pinch(a,x,y); }
     else free.dolly(a,x,y);
     if(this.freeNavigation)this.freeNavigation.pose=free.state();
+    this.saveFreePose = true;
     this.queueCameraDraw(true);
     const win=this.canvas.ownerDocument.defaultView;
     win?.clearTimeout(this.settle);
@@ -316,8 +319,10 @@ export class Plan3dHost {
     this.cancelReturn();
     this.orbiting=false;
     this.held=false;
+    const hadFree = !!this.free;
     if(this.freeNavigation)delete this.freeNavigation.pose;
-    this.free=undefined;this.draw(true);
+    this.free=undefined;this.saveFreePose=false;this.draw(true);
+    if (hadFree) this.freeNavigation?.settled?.();
   }
 
   /** Keep the live pose until the next render supplies the destination preset
@@ -384,6 +389,7 @@ export class Plan3dHost {
   fitRoom(bounds:ViewRect,animate=true,viewport?:ViewRect): boolean {
     if(!this.presentation)return false;
     this.cancelReturn();
+    this.saveFreePose = false;
     const free=this.startFree();if(!free)return false;
     const box=this.canvas.getBoundingClientRect(),aspect=box.width/box.height;
     const destination=new Plan3dFreeCamera(free.camera,RENDER_UNITS_PER_CM,
@@ -402,6 +408,7 @@ export class Plan3dHost {
       presentation.content, from.aspect, from);
     fitted.fit(bounds, presentation.sectionHeight, false, undefined, viewport);
     const target = fitted.state();
+    this.saveFreePose = true;
     if (this.matchesFreeCameraTarget(target)) this.draw(true);
     else this.animateFreeTo(target, () => {});
     return true;
@@ -420,6 +427,11 @@ export class Plan3dHost {
         if (canvas.hasAttribute('data-hp-plan-3d-ready') || frame.complete)
           onPaint(this.markerIds, this.outlineMembers, !!frame.complete, frame.stamp);
         if (canvas.hasAttribute('data-hp-plan-3d-ready')) this.routesPainted(frame.camera);
+        if (frame.complete && !frame.motion && this.saveFreePose && this.free
+            && !this.held && !this.orbiting && !this.coasting && !this.returning && !this.returnPending) {
+          this.saveFreePose = false;
+          this.freeNavigation?.settled?.(this.free.state());
+        }
         if (frame.complete && this.deferredStartupAnimation !== undefined) {
           const live = this.deferredStartupAnimation;
           this.deferredStartupAnimation = undefined;
@@ -500,7 +512,7 @@ export class Plan3dHost {
         || this.returning || this.returnPending ? true : changed;
       if(this.freeNavigation!==presentation.navigation) {
         this.cancelReturn();
-        this.freeNavigation=presentation.navigation;this.free=undefined;
+        this.freeNavigation=presentation.navigation;this.free=undefined;this.saveFreePose=false;
         if(presentation.navigation?.pose) {
           const box=this.viewport.layoutSize();
           this.free=new Plan3dFreeCamera(plan3dCamera(presentation.preset,presentation.bounds,presentation.content,

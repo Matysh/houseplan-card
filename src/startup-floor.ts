@@ -7,6 +7,7 @@ export interface StartupSelection extends StartupAddress {
   connection: number;
   size: readonly [number, number] | null;
   zoomHint: number | null;
+  centerHint?: readonly [number, number];
   remote?: StartupRemoteAddress;
 }
 interface Ready extends StartupFloorView { element: HTMLImageElement; remote: boolean }

@@ -1792,6 +1792,8 @@ In the full dashboard card editor, set **Plan view** and **Plan rotation** indep
 
 &emsp;&emsp;Existing Sections cards that did not have an explicit row count adopt the new 10-row default once after this update.
 
+&emsp;&emsp;The full card remembers zoom and position for its dashboard placement and floor. Reloading the page, closing the browser or restarting a tablet restores the view as long as the same browser profile keeps the site's data. **Fit all** sets a new view; gestures still work. This does not sync to another browser or change an external-screen profile.
+
 &emsp;&emsp;Minimal configuration:
 
 ```yaml

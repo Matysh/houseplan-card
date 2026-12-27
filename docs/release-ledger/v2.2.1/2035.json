@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2035,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "On an ordinary restart the stable dashboard applied just its scalar zoom, recentering a deliberately positioned plan. The viewport is a local preference of each placed card.",
+  "summary": {
+    "ru": "Карточка на дашборде запоминает масштаб и положение плана после перезагрузки планшета.",
+    "en": "The dashboard card remembers its plan's zoom and position across a tablet restart."
+  }
+}

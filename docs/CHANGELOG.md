@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Dashboard cards remember the plan's zoom and position after a page reload or tablet restart. [#2035](https://github.com/Matysh/houseplan-card/issues/2035)
+
 - Open Home Assistant Repairs directly from the saved plan recovery message. [#2034](https://github.com/Matysh/houseplan-card/issues/2034)
 
 - When a saved plan requires recovery, the card explains that the original data is safe and directs users to Home Assistant Repairs. [#2033](https://github.com/Matysh/houseplan-card/issues/2033)

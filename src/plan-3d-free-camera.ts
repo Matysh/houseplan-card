@@ -1,12 +1,15 @@
 import { Box3, PerspectiveCamera, Vector3, WebGLCoordinateSystem, type Camera } from 'three';
 import type { ViewRect } from './iso-projection';
 
-/** Document-local navigation. Never serialized into the plan or preset zoom. */
+/** Camera navigation state. Never serialized into the plan or preset zoom. */
 export interface FreeCameraState {
   position: number[]; focus: number[]; yaw: number; elevation: number;
   lens: number[]; aspect: number; minimum: number;
 }
-export interface Plan3dNavigation { pose?: FreeCameraState }
+export interface Plan3dNavigation {
+  pose?: FreeCameraState;
+  settled?: (pose?: FreeCameraState) => void;
+}
 
 /** Reserve depth precision for the visible scene. A centimetre near plane is
  * useful inside a room, but loses thin surfaces when the eye is above a house. */
