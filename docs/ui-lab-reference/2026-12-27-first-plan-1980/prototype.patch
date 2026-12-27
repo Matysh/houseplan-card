@@ -1,0 +1,514 @@
+diff --git a/src/first-plan.ts b/src/first-plan.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..4111756957bf4ff6b3276a0fa9bffd1c26b49616
+--- /dev/null
++++ b/src/first-plan.ts
+@@ -0,0 +1,97 @@
++import { css, html, nothing } from 'lit';
++import type { I18nKey } from './i18n';
++import { PLAN_CONVERTER } from './plan-converter';
++
++interface StartOptions {
++  busy: boolean;
++  canImport: boolean;
++  hasAgent: boolean;
++  hasFloors: boolean;
++  canTrace: boolean;
++  draw(): void;
++  trace(): void;
++  agent(): void;
++  sample(): void;
++  floors(): void;
++  file(event: Event): void;
++}
++
++export function firstPlan(t: (key: I18nKey) => string, options: StartOptions) {
++  const entry = (id: string, icon: string, title: I18nKey, note: string, action?: () => void) => {
++    const body = html`<ha-icon class="start-symbol" icon=${icon} aria-hidden="true"></ha-icon>
++      <span class="start-label"><strong>${t(title)}</strong><span>${note}</span></span>
++      <ha-icon class="start-arrow" aria-hidden="true" icon=${action ? 'mdi:chevron-right' : 'mdi:open-in-new'}></ha-icon>`;
++    return action ? html`<button type="button" class="btn start-choice" data-hp=${id}
++        ?disabled=${options.busy} @click=${action}>${body}</button>`
++      : html`<a class="btn start-choice" data-hp=${id} href=${PLAN_CONVERTER.url}
++        target="_blank" rel="noopener noreferrer">${body}</a>`;
++  };
++  return html`<section class="empty first-plan" data-hp="empty" aria-labelledby="first-plan-title">
++    <div class="start-inner">
++      <h2 id="first-plan-title">${t('first.title')}</h2>
++      <div class="start-methods">
++        ${entry('create-space', 'mdi:pencil-ruler', 'first.draw', t('first.draw_note'), options.draw)}
++        ${options.canTrace ? entry('trace-space','mdi:image-outline','first.image',t('first.image_note'),options.trace) : nothing}
++        ${entry('convert-space','mdi:file-swap-outline','first.convert','Sweet Home 3D, Easy Floorplan, IFC, Picture Elements')}
++        ${options.hasAgent ? entry('agent-floor-open','mdi:creation-outline','first.agent',t('first.agent_note'),options.agent) : nothing}
++        ${options.canImport ? entry('example-space','mdi:floor-plan','first.sample',t('first.sample_note'),options.sample) : nothing}
++      </div>
++      <div class="start-extras empty-actions">
++        ${options.hasFloors ? html`<button class="btn ghost" type="button" data-hp="import-floors"
++          ?disabled=${options.busy} @click=${options.floors}>
++          <ha-icon icon="mdi:layers-triple-outline" aria-hidden="true"></ha-icon>${t('first.floors')}</button>` : nothing}
++        ${options.canImport ? html`<button class="btn ghost" type="button" data-hp="import-backup"
++          ?disabled=${options.busy} @click=${(e: Event) => ((e.currentTarget as HTMLElement).nextElementSibling as HTMLInputElement).click()}>
++          <ha-icon icon="mdi:upload" aria-hidden="true"></ha-icon>${t('empty.import_backup')}</button>
++          <input type="file" accept="application/json,.json,application/zip,.zip" tabindex="-1" @change=${options.file} />` : nothing}
++      </div>
++    </div>
++  </section>`;
++}
++
++export const firstPlanStyles = css`
++  .first-plan {
++    display:flex; container-type:inline-size; align-items:flex-start; box-sizing:border-box;
++    background:var(--card-background-color); color:var(--primary-text-color); border-radius:0 0 var(--ha-card-border-radius,12px) var(--ha-card-border-radius,12px);
++  }
++  .start-inner { width:min(100%,600px); padding:28px 20px; box-sizing:border-box; margin:auto; }
++  .first-plan h2 { font-size:22px; line-height:1.28; font-weight:600; margin:0 0 20px; text-align:start; }
++  .start-methods { display:grid; gap:9px; }
++  .first-plan .btn.start-choice {
++    width:100%; min-width:0; height:auto; padding:14px 16px; border-radius:12px;
++    display:grid; grid-template-columns:38px minmax(0,1fr) 20px; gap:14px; align-items:center;
++    text-align:start; text-decoration:none; white-space:normal; font-family:inherit;
++    color:var(--primary-text-color); box-sizing:border-box;
++    border:1px solid color-mix(in srgb,var(--primary-text-color) 15%,transparent);
++    background-color:color-mix(in srgb,var(--primary-text-color) 2%,transparent);
++    transition:background-color .15s ease,border-color .15s ease;
++  }
++  .start-choice .start-symbol {
++    display:grid; place-items:center; width:38px; height:38px; border-radius:10px;
++    background:color-mix(in srgb,var(--primary-color) 11%,transparent);
++    color:var(--primary-color); --mdc-icon-size:22px;
++  }
++  .start-choice .start-arrow { --mdc-icon-size:19px; color:var(--secondary-text-color); }
++  .start-label { display:grid; gap:3px; overflow-wrap:anywhere; }
++  .start-label strong { font-size:15px; font-weight:600; line-height:1.35; }
++  .start-label > span { font-size:13px; font-weight:400; line-height:1.42; color:color-mix(in srgb,var(--secondary-text-color) 82%,var(--primary-text-color)); }
++  .first-plan .btn.start-choice:is(:hover,:focus-visible) {
++    background-color:color-mix(in srgb,var(--primary-color) 6%,transparent);
++    border-color:var(--primary-color);
++  }
++  .first-plan .btn:focus-visible { outline:2px solid var(--primary-color); outline-offset:2px; }
++  .first-plan .start-extras { margin-top:14px; gap:4px 12px; }
++  .first-plan .start-extras .btn { font-size:13px; min-height:44px; padding-inline:10px; white-space:normal; --mdc-icon-size:18px; }
++  @container (max-width: 500px) {
++    .start-inner { padding:18px 12px; }
++    .first-plan h2 { font-size:19px; margin-bottom:14px; }
++    .first-plan .btn.start-choice { grid-template-columns:30px minmax(0,1fr) 16px; padding:11px 10px; gap:10px; }
++    .start-choice .start-symbol { width:30px; height:30px; --mdc-icon-size:19px; border-radius:8px; }
++    .start-label strong { font-size:14px; }
++    .start-label > span { font-size:12px; }
++    .first-plan .start-extras {
++      display:grid; grid-template-columns:1fr; gap:8px; margin-top:14px;
++    }
++    .first-plan .start-extras .btn { width:100%; justify-content:flex-start; padding-inline:15px; }
++  }
++`;
+diff --git a/src/floor-import-dialog.ts b/src/floor-import-dialog.ts
+index d14f96f2c682114d54e9cc48fa2f5f5d40c80cf7..9df0d7c5a1d5f80934826f9e3079f86517ffb086 100644
+--- a/src/floor-import-dialog.ts
++++ b/src/floor-import-dialog.ts
+@@ -2,7 +2,7 @@
+ import { html } from 'lit';
+ import { callout, ensureFormKitStyles } from './editors/form-kit';
+ import { ensureCompactDialogStyles, type CompactDialogHost } from './compact-dialog-styles';
+-import { langOf, type I18nKey } from './i18n';
++import type { I18nKey } from './i18n';
+ import { planHostOf, type PlanHostProvider } from './ha-plan-host';
+ 
+ interface FloorChoice { id: string; name: string; level?: number | null; checked: boolean }
+@@ -19,7 +19,7 @@ export function renderFloorImportDialog(host: FloorImportHost, manual: () => voi
+   return html`<hp-dialog .hass=${planHostOf(host).environment.presentation} data-kind="import" class="ui-dialog" form-shell settings-layout compact wide
+     .title=${host._t('import.title')} icon="mdi:home-floor-1" @hp-close=${() => (host._importDialog = null)}>
+     <div class="body">
+-      ${callout({ text:host._t('import.hint'), className:'floorhint' })}
++      ${callout({ text:host._t('first.floors_note'), className:'floorhint' })}
+       ${dialog.floors.map((floor, index) => html`<label class="floorrow hpf-reading-row hpf-reading-choice">
+         <input data-hp="field" data-field="import-floor" data-value=${floor.id} type="checkbox" .checked=${floor.checked}
+           @change=${(event: Event) => {
+@@ -28,7 +28,6 @@ export function renderFloorImportDialog(host: FloorImportHost, manual: () => voi
+           }} />
+         <span>${floor.name}</span>${floor.level != null ? html`<span class="floorlvl hpf-state-chip">L${floor.level}</span>` : null}
+       </label>`)}
+-      <hp-plan-converter-info .language=${langOf(planHostOf(host).environment.presentation, host._config?.language)}></hp-plan-converter-info>
+     </div>
+     <div class="row hpf-footer" slot="footer">
+       <button data-hp="action" data-action=${manualAction} class="btn ghost" @click=${manual}>${host._t('import.manual')}</button>
+diff --git a/src/houseplan-card.ts b/src/houseplan-card.ts
+index 19d3be31f7bc300f52413f66282eb18a1dff2abf..2a3d0aac00c4a4710e35c8a7bedf28b92f2c0308 100644
+--- a/src/houseplan-card.ts
++++ b/src/houseplan-card.ts
+@@ -1,3 +1,4 @@
++import { firstPlan, firstPlanStyles } from './first-plan';
+ import { SnapPreference, snapOptions } from './snap-step';
+ import { RENDER_UNITS_PER_CM, renderLengthToCm, renderLengthFromCm, renderAreaToM2 } from './physical-coordinates';
+ import { AgentFloorController, type AgentFloorTranslate } from './agent-floor-controller';
+@@ -3839,7 +3840,67 @@ export class HouseplanCard extends LitElement {
+     void (event.currentTarget as HTMLElement).querySelector<HpDialog>('hp-dialog')?.beginExit();
+     this._dangerConfirmController.resolve(event.detail.token, event.detail.accepted);
+   };
+-  private _onboardingShown = false; // the auto space dialog is shown once per session
++  private _startingPlan = false;
++
++  private get _showStartChoices() {
++    return this._serverStorage && this._loadOk && this._canManageConfiguration
++      && !this._kiosk && !this._hasFixedFloor && !this._model.length;
++  }
++
++  private async _firstSpace(source: 'file' | 'draw') {
++    if (this._startingPlan || !this._showStartChoices) return;
++    this._startingPlan = true;
++    this.requestUpdate();
++    try {
++      if (!await this._ensureOnboardingRuntime() || !this._showStartChoices) return;
++      const runtime = this._spaceRuntimeOrThrow();
++      runtime._openSpaceDialog('create', undefined, source);
++      if (source === 'draw' && this._spaceDialog) await runtime._saveSpaceDialog();
++    } finally {
++      this._startingPlan = false;
++      this.requestUpdate();
++    }
++  }
++
++  private async _openSample() {
++    if (this._startingPlan || !this._canImportEmptyBackup) return;
++    this._startingPlan = true;
++    this.requestUpdate();
++    try {
++      const response = await fetch('/lab-example.json');
++      if (!response.ok) throw new Error('Sample unavailable');
++      const file = new File([await response.blob()], 'houseplan-space-furniture-showroom.json', {type:'application/json'});
++      if (this.isConnected && this._canImportEmptyBackup) await this._importEmptyFile(file);
++    } catch {
++      this._showToast(this._t('first.sample_error'), 'first.sample_error');
++    } finally {
++      this._startingPlan = false;
++      this.requestUpdate();
++    }
++  }
++
++  private _renderFirstPlan() {
++    const floors = this.planHost.capabilities.haAreas ? floorsOf(this.hass) : [];
++    return firstPlan(key => this._t(key), {
++      busy: this._startingPlan || this._backupImportIntent.loading,
++      hasFloors: !!floors.length,
++      hasAgent: this.planHost.capabilities.haAreas && this._agentFloor.canDraw,
++      canTrace: this.planHost.capabilities.planImages,
++      canImport: this._canImportEmptyBackup,
++      draw: () => void this._firstSpace('draw'),
++      trace: () => void this._firstSpace('file'),
++      agent: () => {
++        this._agentFloor.openDraw();
++        if (!this._agentFloor.enabled) this._agentFloor.openHelp();
++      },
++      sample: () => void this._openSample(),
++      floors: () => {
++        this._importDialog = { floors: floors.map(f => ({ ...f, checked: true })) };
++      },
++      file: e => void this._pickEmptyBackupImport(e),
++    });
++  }
++
+ 
+   private _rulesDialog: { rules: IconRule[]; test: string; busy: boolean } | null = null;
+   /** #295: integration version from houseplan/config/get; null on old backends. */
+@@ -6358,7 +6419,7 @@ export class HouseplanCard extends LitElement {
+       get kiosk() { return card._kiosk; },
+       get readyInView() { return card._loadOk && !card._booting && card._mode === 'view'; },
+       get modelVersion() { return card._serverCfg?.model_version; },
+-      prepareDraftImport: () => { card._onboardingShown = true; card._spaceDialog = null; card._importDialog = null; },
++      prepareDraftImport: () => { card._spaceDialog = null; card._importDialog = null; },
+       closeSpaceDialog: () => { card._spaceDialog = null; },
+       importDraft: async (file, intent, owns) => {
+         if (await card._ensureEditorRuntime() && owns()) await card._editorRuntimeOrThrow()._importBackupFile(file, intent);
+@@ -6878,26 +6939,6 @@ export class HouseplanCard extends LitElement {
+     this._editorSecondary?.afterRender();
+     this._settleContinuityFrame(!changed.has('_continuityEpoch') || changed.size > 1);
+     this._rememberPresentedFlatRotation();
+-    // onboarding: on an empty server config, open the space dialog right away
+-    if (
+-      this._serverStorage &&
+-      this._loadOk &&
+-      this._canManageConfiguration && !this._kiosk &&
+-      this._model.length === 0 &&
+-      !this._spaceDialog &&
+-      !this._importDialog &&
+-      !this._backupImportDialog &&
+-      !this._backupImportIntent.loading &&
+-      !this._onboardingShown
+-    ) {
+-      this._onboardingShown = true;
+-      const floors = floorsOf(this.hass);
+-      if (floors.length) {
+-        this._importDialog = { floors: floors.map((f) => ({ ...f, checked: true })) };
+-      } else {
+-        this._openSpaceDialog('create');
+-      }
+-    }
+     if (this._modeTransition.state && this._modeTransitionVisual)
+       this._modePresenter.paint(this._modeTransitionVisual);
+     this._modeSceneFinishPending = false;
+@@ -14469,7 +14510,11 @@ export class HouseplanCard extends LitElement {
+     const input = event.target as HTMLInputElement;
+     const file = input.files?.[0];
+     input.value = '';
+-    if (!file || !this._canImportEmptyBackup) return;
++    if (file) await this._importEmptyFile(file);
++  }
++
++  private async _importEmptyFile(file: File): Promise<void> {
++    if (!this._canImportEmptyBackup) return;
+     const intent = this._backupImportIntent.begin(() => {
+       void this.updateComplete.then(() => {
+         if (this._canImportEmptyBackup && !this._backupImportIntent.loading && !this._backupImportDialog) {
+@@ -14477,7 +14522,6 @@ export class HouseplanCard extends LitElement {
+         }
+       });
+     });
+-    this._onboardingShown = true;
+     this._spaceDialog = null;
+     this._importDialog = null;
+     this.requestUpdate();
+@@ -15259,30 +15303,14 @@ export class HouseplanCard extends LitElement {
+           <div class="title hpf-heading hpf-heading-inline"><ha-icon icon="mdi:home-city"></ha-icon>${this._config.title || this._t('card.title')}</div>
+         </div>`}
+         ${this._coordinateLock.renderUpdateNotice()}
+-        <div class="empty hpf-empty-state" data-hp="empty">
+-          <ha-icon icon="mdi:floor-plan" class="big"></ha-icon>
+-          <p>${this._t('empty.no_spaces')}</p>
+-          ${this._serverStorage && this._canManageConfiguration && !this._kiosk
+-            ? html`<p class="muted">${this._t('empty.add_first')}</p>
+-                <div class="empty-actions">
+-                <button class="btn on" data-hp="create-space" ?disabled=${this._backupImportIntent.loading}
+-                  @click=${() => this._openSpaceDialog('create')}>
+-                  <ha-icon icon="mdi:plus"></ha-icon>${this._t('btn.add_space')}
+-                </button>
+-                ${this._renderAgentFloorEntry()}
+-                ${this._canImportEmptyBackup ? html`<span class="empty-backup-upload">
+-                  <button class="btn" type="button" data-hp="import-backup" @click=${(e: Event) =>
+-                    ((e.currentTarget as HTMLElement).nextElementSibling as HTMLInputElement)?.click()}>
+-                    <ha-icon icon="mdi:upload"></ha-icon>${this._t('empty.import_backup')}
+-                  </button>
+-                  <input type="file" accept="application/json,.json,application/zip,.zip" tabindex="-1"
+-                    @change=${(e: Event) => this._pickEmptyBackupImport(e)} />
+-                </span>` : nothing}
+-                </div>`
+-            : html`<p class="muted">${this._t(this._serverStorage ? 'empty.read_only' : 'empty.install')}</p>`}
+-          <hp-plan-converter-info placement="empty" .language=${langOf(this._presentation, this._config?.language)}></hp-plan-converter-info>
+-        </div>
+-        ${dialogPresence(this._spaceDialog && !this._agentFloor.dialog
++        ${this._showStartChoices ? this._renderFirstPlan() : html`
++          <div class="empty hpf-empty-state" data-hp="empty">
++            <ha-icon icon="mdi:floor-plan" class="big"></ha-icon>
++            <p>${this._t('empty.no_spaces')}</p>
++            <p class="muted">${this._t(this._serverStorage ? 'empty.read_only' : 'empty.install')}</p>
++            <hp-plan-converter-info placement="empty" .language=${langOf(this._presentation, this._config?.language)}></hp-plan-converter-info>
++          </div>`}
++        ${dialogPresence(this._spaceDialog && !this._startingPlan && !this._agentFloor.dialog
+           ? (this._onboardingRuntime || this._editorRuntime) ? this._renderSpaceDialog() : nothing
+           : nothing, animateDialogExit(this, 'space'))}
+         ${dialogPresence(this._importDialog ? this._onboardingRuntime ? this._renderImportDialog() : nothing : nothing)}
+@@ -18264,7 +18292,7 @@ export class HouseplanCard extends LitElement {
+     return this._editorRuntimeOrThrow()._renderRoomDialog();
+   }
+ 
+-  static styles = [cardStyles, furnitureCatalogAboutStyles]; // #805: editor-only sheets come with the editor runtime (src/editor-style-adoption.ts)
++  static styles = [cardStyles, furnitureCatalogAboutStyles, firstPlanStyles]; // #805: editor-only sheets come with the editor runtime (src/editor-style-adoption.ts)
+ }
+ 
+ // The implementation has no entry registration/picker/banner side effects.
+diff --git a/src/houseplan-onboarding-runtime.ts b/src/houseplan-onboarding-runtime.ts
+index 25d41077752de98c70ed68c3a8cd4b7f5ef36a25..2569a5440c6d86b31b2864bfe5016fe69406e428 100644
+--- a/src/houseplan-onboarding-runtime.ts
++++ b/src/houseplan-onboarding-runtime.ts
+@@ -13,6 +13,7 @@ import './hp-settings-select';
+ 
+ import { createEmptySpaceConfig } from './space-dialog';
+ import { rememberSpaceDialogBaseline, skipSpaceImportStep, spaceDialogProblems } from './editors/space-form-state';
++import { switchSpacePlanSource } from './space-dialog';
+ import { newSpaceDialogDraft, savedSpaceDialogDraft, spaceDialogSettings } from './editors/space-dialog-draft';
+ import { loadSpacePlanList } from './editors/space-plan-list';
+ import type { HouseplanEditorHostPort } from './houseplan-editor-runtime';
+@@ -44,7 +45,7 @@ export class HouseplanOnboardingRuntime {
+       .text=${t(lang, key)} .ariaLabel=${t(lang, ariaKey)}></hp-help>`;
+   }
+ 
+-  public _openSpaceDialog(mode: 'edit' | 'create', spaceId?: string): void {
++  public _openSpaceDialog(mode: 'edit' | 'create', spaceId?: string, source: 'draw' | 'file' = 'draw'): void {
+     if (!this.host._serverStorage || !this.host._serverCfg) {
+       this.host._showToast(this.host._t('toast.integration_missing'), 'toast.integration_missing');
+       return;
+@@ -55,7 +56,7 @@ export class HouseplanOnboardingRuntime {
+       this.host._spaceDialog = savedSpaceDialogDraft(sp, this.host._serverCfg?.settings?.bg_mode, this.host._serverCfg?.settings);
+       return;
+     }
+-    this.host._spaceDialog = newSpaceDialogDraft(this.host._t('space.new'));
++    this.host._spaceDialog = switchSpacePlanSource(newSpaceDialogDraft(this.host._t('space.new')), source);
+     // #600 К10: снимок на момент открытия — от него считается «есть изменения».
+     rememberSpaceDialogBaseline(this.host, this.host._spaceDialog);
+     loadSpacePlanList(this.host);
+diff --git a/src/i18n/de.json b/src/i18n/de.json
+index fa0f36ede2854408eb8045e3f138281c868035e1..b8eb8eca3d6860b5e43d1d86007f01c2b9219a34 100644
+--- a/src/i18n/de.json
++++ b/src/i18n/de.json
+@@ -222,6 +222,19 @@
+   "physical.allowed_range": "Erlaubt: {min}–{max} {unit}",
+   "physical.column_size_title": "Außenmaß der per Klick platzierten quadratischen Säule (1–150 cm).",
+   "card.title": "Hausplan",
++  "first.title": "Wie möchten Sie beginnen?",
++  "first.draw": "Selbst zeichnen",
++  "first.draw_note": "Mit einer leeren Fläche im Planeditor beginnen.",
++  "first.image": "Bild nachzeichnen",
++  "first.image_note": "Grundriss hochladen und die Räume nachzeichnen.",
++  "first.convert": "Aus einem anderen Programm übernehmen",
++  "first.agent": "KI-Agenten fragen",
++  "first.agent_note": "Agenten über MCP verbinden und eine Skizze oder Beschreibung senden.",
++  "first.sample": "Beispiel öffnen",
++  "first.sample_note": "Ein möbliertes Stockwerk importieren und in 3D ansehen.",
++  "first.floors": "Home Assistant-Etagen",
++  "first.floors_note": "Etagen auswählen und für jede einen Plan zeichnen oder ein Bild hochladen.",
++  "first.sample_error": "Das Beispiel konnte nicht geöffnet werden. Bitte erneut versuchen.",
+   "empty.no_spaces": "Noch keine Bereiche.",
+   "empty.import_backup": "Sicherung importieren",
+   "nav.spaces": "House-Plan-Bereiche",
+diff --git a/src/i18n/en.json b/src/i18n/en.json
+index 1b29984224545c23fd91193b5c7fa75a11f9109c..51d8c26062668f18ea81ada79cc2b501c71cc884 100644
+--- a/src/i18n/en.json
++++ b/src/i18n/en.json
+@@ -222,6 +222,19 @@
+   "physical.allowed_range": "Allowed: {min}–{max} {unit}",
+   "physical.column_size_title": "Outer side of the square column placed by the click (1–150 cm).",
+   "card.title": "House plan",
++  "first.title": "How would you like to start?",
++  "first.draw": "Draw your own plan",
++  "first.draw_note": "Start with a blank floor in the plan editor.",
++  "first.image": "Trace an image",
++  "first.image_note": "Upload a floor plan and trace the rooms.",
++  "first.convert": "Import from another app",
++  "first.agent": "Ask an AI agent",
++  "first.agent_note": "Connect an agent via MCP and share a sketch or description.",
++  "first.sample": "Open an example",
++  "first.sample_note": "Import a furnished floor and explore it in 3D.",
++  "first.floors": "Home Assistant floors",
++  "first.floors_note": "Choose floors. For each one, draw a plan or upload an image.",
++  "first.sample_error": "Could not open the example. Try again.",
+   "empty.no_spaces": "No spaces yet.",
+   "empty.import_backup": "Import backup",
+   "nav.spaces": "House Plan spaces",
+diff --git a/src/i18n/es.json b/src/i18n/es.json
+index 2f2d6b19a7e825e50f15583213d0574e33e54548..25d3a5c49757101dd5ae253a9c87f19037d817eb 100644
+--- a/src/i18n/es.json
++++ b/src/i18n/es.json
+@@ -222,6 +222,19 @@
+   "physical.allowed_range": "Permitido: {min}–{max} {unit}",
+   "physical.column_size_title": "Lado exterior de la columna cuadrada que se coloca al hacer clic (1–150 cm).",
+   "card.title": "Plano de la casa",
++  "first.title": "¿Cómo quieres empezar?",
++  "first.draw": "Dibujar un plano",
++  "first.draw_note": "Empieza con una planta vacía en el editor.",
++  "first.image": "Calcar una imagen",
++  "first.image_note": "Sube un plano y traza las habitaciones.",
++  "first.convert": "Importar desde otro programa",
++  "first.agent": "Pedir ayuda a un agente de IA",
++  "first.agent_note": "Conecta un agente por MCP y comparte un boceto o una descripción.",
++  "first.sample": "Abrir un ejemplo",
++  "first.sample_note": "Importa una planta amueblada y explórala en 3D.",
++  "first.floors": "Plantas de Home Assistant",
++  "first.floors_note": "Elige las plantas. En cada una puedes dibujar un plano o subir una imagen.",
++  "first.sample_error": "No se pudo abrir el ejemplo. Inténtalo de nuevo.",
+   "empty.no_spaces": "Aún no hay espacios.",
+   "empty.import_backup": "Importar copia",
+   "nav.spaces": "Espacios de House Plan",
+diff --git a/src/i18n/fr.json b/src/i18n/fr.json
+index 7d8ffc544586a1a1a9bfc61a514184746624e573..9b6d2ca3e7d61c082de711b2e74c58b330e26e39 100644
+--- a/src/i18n/fr.json
++++ b/src/i18n/fr.json
+@@ -222,6 +222,19 @@
+   "physical.allowed_range": "Autorisé : {min}–{max} {unit}",
+   "physical.column_size_title": "Côté extérieur de la colonne carrée placée par le clic (1–150 cm).",
+   "card.title": "Plan de la maison",
++  "first.title": "Comment souhaitez-vous commencer ?",
++  "first.draw": "Dessiner un plan",
++  "first.draw_note": "Partez d’un étage vide dans l’éditeur de plan.",
++  "first.image": "Tracer sur une image",
++  "first.image_note": "Importez une image et tracez le contour des pièces.",
++  "first.convert": "Importer depuis un autre logiciel",
++  "first.agent": "Demander à un agent IA",
++  "first.agent_note": "Connectez un agent via MCP et envoyez un croquis ou une description.",
++  "first.sample": "Ouvrir un exemple",
++  "first.sample_note": "Importez un étage meublé et explorez-le en 3D.",
++  "first.floors": "Étages Home Assistant",
++  "first.floors_note": "Choisissez les étages. Pour chacun, dessinez un plan ou importez une image.",
++  "first.sample_error": "Impossible d’ouvrir l’exemple. Réessayez.",
+   "empty.no_spaces": "Aucun espace pour le moment.",
+   "empty.import_backup": "Importer une sauvegarde",
+   "nav.spaces": "Espaces House Plan",
+diff --git a/src/i18n/nl.json b/src/i18n/nl.json
+index 9e4b10b2b10524dce142f3bd0db38441f27df417..b86c0f4224ec1f25686ccc9c7de2a73820daaa4b 100644
+--- a/src/i18n/nl.json
++++ b/src/i18n/nl.json
+@@ -222,6 +222,19 @@
+   "physical.allowed_range": "Toegestaan: {min}–{max} {unit}",
+   "physical.column_size_title": "Buitenmaat van de vierkante kolom die je met een klik plaatst (1–150 cm).",
+   "card.title": "Plattegrond van huis",
++  "first.title": "Hoe wilt u beginnen?",
++  "first.draw": "Zelf tekenen",
++  "first.draw_note": "Begin met een lege verdieping in de editor.",
++  "first.image": "Een afbeelding overtrekken",
++  "first.image_note": "Upload een plattegrond en trek de kamers over.",
++  "first.convert": "Uit een ander programma importeren",
++  "first.agent": "Een AI-agent vragen",
++  "first.agent_note": "Verbind een agent via MCP en deel een schets of beschrijving.",
++  "first.sample": "Voorbeeld openen",
++  "first.sample_note": "Importeer een ingerichte verdieping en bekijk deze in 3D.",
++  "first.floors": "Home Assistant-verdiepingen",
++  "first.floors_note": "Kies de verdiepingen. Teken voor elke verdieping een plattegrond of upload een afbeelding.",
++  "first.sample_error": "Kan het voorbeeld niet openen. Probeer het opnieuw.",
+   "empty.no_spaces": "Nog geen verdiepingen.",
+   "empty.import_backup": "Back-up importeren",
+   "nav.spaces": "House Plan-verdiepingen",
+diff --git a/src/i18n/ru.json b/src/i18n/ru.json
+index ace5a7a70a8ba9c2458e28e5f35579532d2579c2..e8a2a81a851395c24d653839a390a288cbf3b6b0 100644
+--- a/src/i18n/ru.json
++++ b/src/i18n/ru.json
+@@ -222,6 +222,19 @@
+   "physical.allowed_range": "Допустимо: {min}–{max} {unit}",
+   "physical.column_size_title": "Внешняя сторона квадратной колонны, создаваемой кликом (1–150 см).",
+   "card.title": "План дома",
++  "first.title": "Как создать первый план?",
++  "first.draw": "Нарисовать самому",
++  "first.draw_note": "Начните с чистого листа в редакторе плана.",
++  "first.image": "Обвести по картинке",
++  "first.image_note": "Загрузите изображение и обведите комнаты по контуру.",
++  "first.convert": "Перенести из другой программы",
++  "first.agent": "Попросить ИИ-агента",
++  "first.agent_note": "Подключите агента через MCP и передайте эскиз или описание.",
++  "first.sample": "Открыть пример",
++  "first.sample_note": "Импортируйте готовый этаж с мебелью и посмотрите его в 3D.",
++  "first.floors": "Этажи Home Assistant",
++  "first.floors_note": "Выберите этажи. Для каждого можно нарисовать план или загрузить изображение.",
++  "first.sample_error": "Не удалось открыть пример. Попробуйте ещё раз.",
+   "empty.no_spaces": "Пространств пока нет.",
+   "empty.import_backup": "Импорт резервной копии",
+   "nav.spaces": "Пространства House Plan",
+diff --git a/src/i18n/tr.json b/src/i18n/tr.json
+index 0663231fb019ba8e3bb3f90b1f2eca60725ac566..241913800d4b99cf9374a5023e553e2266059aae 100644
+--- a/src/i18n/tr.json
++++ b/src/i18n/tr.json
+@@ -222,6 +222,19 @@
+   "physical.allowed_range": "İzin verilen: {min}–{max} {unit}",
+   "physical.column_size_title": "Tıklayınca yerleştirilen kare kolonun dış kenarı (1–150 cm).",
+   "card.title": "Ev planı",
++  "first.title": "Nasıl başlamak istersiniz?",
++  "first.draw": "Kendiniz çizin",
++  "first.draw_note": "Plan düzenleyicisinde boş bir katla başlayın.",
++  "first.image": "Görsel üzerinden çizin",
++  "first.image_note": "Bir plan yükleyin ve odaların sınırlarını çizin.",
++  "first.convert": "Başka bir programdan aktarın",
++  "first.agent": "Yapay zekâ aracısından yardım alın",
++  "first.agent_note": "Aracıyı MCP ile bağlayıp bir çizim veya açıklama paylaşın.",
++  "first.sample": "Örnek açın",
++  "first.sample_note": "Mobilyalı bir katı içe aktarın ve 3B görünümde inceleyin.",
++  "first.floors": "Home Assistant katları",
++  "first.floors_note": "Katları seçin. Her kat için bir plan çizin veya görsel yükleyin.",
++  "first.sample_error": "Örnek açılamadı. Tekrar deneyin.",
+   "empty.no_spaces": "Henüz mekân yok.",
+   "empty.import_backup": "Yedeği içe aktar",
+   "nav.spaces": "House Plan mekânları",
