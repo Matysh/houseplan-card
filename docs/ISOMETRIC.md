@@ -109,10 +109,11 @@ compiling common materials with `KHR_parallel_shader_compile` when available.
 This only prepares GPU programs; the first complete frame still uses the
 decoded models and their shadows.
 The first complete frame has 12 seconds of visible time to arrive; then the
-card falls back to 2D with an explicit retry. Time the page spends drawing is
-not waiting and is left out, up to 30 seconds: a slow GPU can compile the first
-programs for longer than the whole wait (#1973). Until that frame the canvas is
-hidden, so only one incomplete frame is drawn, to compile the programs.
+card falls back to 2D with an explicit retry. Drawing and preparing the first
+scene's programs share up to 30 seconds of additional visible work, so a slow
+GPU may need longer than the ordinary wait (#1973, #2027). Until there is a
+complete frame the canvas is hidden. Only the synchronous compatibility path
+draws one incomplete frame to warm up the programs.
 When a shader fails to compile or link, the browser console warning
 `HOUSEPLAN 3D shader failure` contains both shader compile statuses and
 bounded driver logs, plus link status and log. It does not collect shader
@@ -233,9 +234,12 @@ On viewports without a complete first copy, a renderer with
 `KHR_parallel_shader_compile` links programs for the submitted live scene before
 its first draw. At most one unfinished program pass is owned per viewport;
 a newer scene must pass preparation before it can paint. Intermediate asset
-frames may submit links but are not drawn on this path. The ordinary startup
-timeout remains in effect, and actual draws still own resource and shader error
-diagnostics. Renderers without parallel linking keep the native first-frame path.
+frames may submit links but are not drawn on this path. Submission and visible
+linking spend the shared 30-second startup work allowance before consuming the
+ordinary 12-second visible wait; a stuck driver cannot wait indefinitely.
+Hidden time spends neither allowance. Actual draws still own resource and
+shader error diagnostics. Renderers without parallel linking keep the native
+first-frame path.
 
 The document pauses canvas paints while hidden. On return, the host samples
 the current light transitions before repainting. An unfinished transition

@@ -81,6 +81,49 @@ test('#1609 discard is a one-shot for the initial panel route, not for a HA SPA 
   assert.equal(takeDiscardedPanel(documentAt('/houseplan', '/houseplan', false), '/houseplan'), false);
 });
 
+test('#2027 a link can take longer than the ordinary first-frame wait', () => {
+  const clock = fakeClock();
+  let expired = 0;
+  const budget = new Plan3dRestoreBudget(clock, () => expired++, 12_000, 30_000);
+  budget.begin(true);
+  clock.advance(3_000);
+  budget.workInProgress(true);
+  clock.advance(15_000);
+  assert.equal(expired, 0, 'visible linking spends the shared work allowance first');
+  budget.workInProgress(false);
+  clock.advance(8_999);
+  assert.equal(expired, 0, 'the remaining nine seconds resume once linking finishes');
+  clock.advance(1);
+  assert.equal(expired, 1);
+});
+
+test('#2027 the visible limit is shared by sync work and repeated GPU links, excluding hidden time', () => {
+  const clock = fakeClock();
+  let expired = 0;
+  const budget = new Plan3dRestoreBudget(clock, () => expired++, 12_000, 30_000);
+  budget.begin(true);
+  clock.advance(5_000);
+  budget.worked(5_000);
+  budget.workInProgress(true);
+  clock.advance(11_000);
+  budget.visibility(false);
+  clock.advance(60_000);
+  assert.equal(expired, 0);
+  budget.visibility(true);
+  budget.workInProgress(false);
+  clock.advance(2_000);
+  budget.workInProgress(true);
+  clock.advance(23_999);
+  assert.equal(expired, 0);
+  clock.advance(1);
+  assert.equal(expired, 1, '12 seconds of wait plus 30 seconds of work is the hard visible limit');
+  budget.workInProgress(false);
+  assert.equal(clock.pending(), 0, 'a retired compilation cannot restart the timer');
+  budget.begin(true);
+  clock.advance(12_000);
+  assert.equal(expired, 2, 'a new viewport budget starts as normal waiting');
+});
+
 test('#1973 the page\'s own work is given back once per wait and never without end', () => {
   const clock = fakeClock();
   let calls = 0;

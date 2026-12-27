@@ -35,11 +35,12 @@ try {
       if (!gl) return gl;
       const getExtension = gl.getExtension.bind(gl);
       const parallel = getExtension('KHR_parallel_shader_compile');
+      const delayingLinks = () => ['pending-links', 'stuck-links'].includes(window.__startupFault);
       gl.getExtension = name => {
         if (name !== 'KHR_parallel_shader_compile') return getExtension(name);
         // Explicitly exercise both paths regardless of the machine's GPU.
         if (window.__startupFault === 'slow-shaders') return null;
-        if (window.__startupFault === 'pending-links') return parallel ?? { COMPLETION_STATUS_KHR: 0x91b1 };
+        if (delayingLinks()) return parallel ?? { COMPLETION_STATUS_KHR: 0x91b1 };
         return parallel;
       };
       const shaderSource = gl.shaderSource.bind(gl);
@@ -48,7 +49,7 @@ try {
           ? source + '\n#error test_compile_failure\n' : source);
       const getProgramParameter = gl.getProgramParameter.bind(gl);
       gl.getProgramParameter = (program, kind) => {
-        if (window.__startupFault === 'pending-links' && kind === 0x91b1) {
+        if (delayingLinks() && kind === 0x91b1) {
           window.__programPolls++;
           return !!window.__releaseStartupLinks && (!parallel || getProgramParameter(program, kind));
         }
@@ -103,6 +104,19 @@ try {
           }
           const paint = this.viewport.present.bind(this.viewport);
           const { viewport } = this, { output } = viewport;
+          if (window.__startupFault === 'stuck-links') {
+            // Same production budget on a faster test clock. The unit test
+            // verifies its real 12 + 30 second boundary without scaling.
+            const clock = viewport.initialBudget.clock;
+            const start = performance.now();
+            clock.now = () => start + (performance.now() - start) * 5;
+            clock.setTimeout = (callback, ms) => setTimeout(callback, ms / 5);
+          }
+          const compile = output.compileFirstFrame.bind(output);
+          output.compileFirstFrame = frame => {
+            window.__startupLinkAt ??= performance.now();
+            return compile(frame);
+          };
           const incomplete = () => window.__startupFault === 'first-frame' ||
             window.__startupFault === 'slow-shaders' && window.__slowTicks < 4;
           viewport.present = (frame, immediate) =>
@@ -197,7 +211,7 @@ try {
 
   // #2027: the browser keeps taking frames while the current scene's links are pending.
   await mount('pending-links');
-  await page.waitForFunction(() => window.__programPolls > 0);
+  await page.waitForFunction(() => window.__startupLinkAt && window.__programPolls > 0);
   const waiting = await page.evaluate(async () => {
     for (let frame = 0; frame < 5; frame++) await new Promise(requestAnimationFrame);
     const card = window.__tabResume.card();
@@ -205,9 +219,31 @@ try {
       card._plan3dHost.animate];
   });
   assert.deepEqual(waiting, [0, false, 0], 'responsive waiting without an early 3D paint or invisible animation loop');
+  await page.waitForFunction(() => performance.now() - window.__startupLinkAt >= 13_000);
+  assert.equal(await panel.locator('[data-hp-3d-failure]').count(), 0, 'slow asynchronous linking can outlive the 12 second ordinary wait');
+  assert.equal(await panel.locator('[data-hp-plan-3d-ready]').count(), 0, 'the slow links are still held');
   await page.evaluate(() => { window.__releaseStartupLinks = true; });
   await ready();
   await page.waitForFunction(() => window.__liveAfterReady > 0);
+
+  await mount('stuck-links');
+  await page.waitForFunction(() => window.__startupLinkAt && window.__programPolls > 0);
+  status = await fallback('first-frame');
+  assert.equal(await page.evaluate(() => performance.now() - window.__startupLinkAt >= 5_000), true,
+    'pending work has its work allowance before a stuck pass falls back');
+  await retry(status);
+
+  await mount('pending-links');
+  await page.waitForFunction(() => window.__startupLinkAt && window.__programPolls > 0);
+  const retiredWasPainted = await page.evaluate(async () => {
+    const { card, panel } = window.__tabResume;
+    const previous = card();
+    panel.remove();
+    window.__releaseStartupLinks = true;
+    for (let frame = 0; frame < 5; frame++) await new Promise(requestAnimationFrame);
+    return !!previous.renderRoot.querySelector('[data-hp-plan-3d-ready]');
+  });
+  assert.equal(retiredWasPainted, false, 'a late link cannot paint a removed 3D panel');
 
   // #1973: on the compatibility path only one hidden frame warms slow shaders.
   await mount('slow-shaders');

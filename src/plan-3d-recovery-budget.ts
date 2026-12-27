@@ -14,6 +14,7 @@ export class Plan3dRestoreBudget {
   private timer?: number;
   private active = false;
   private workLeft = 0;
+  private working = false;
 
   constructor(private readonly clock: RestoreClock, private readonly expired: () => void,
     private readonly duration = PLAN_3D_RESTORE_VISIBLE_MS, private readonly workLimit = 0) {}
@@ -39,10 +40,28 @@ export class Plan3dRestoreBudget {
     this.visibility(true);
   }
 
+  /** Count asynchronous GPU preparation as work, not waiting, up to the
+   * same finite work allowance shared with synchronous submissions. */
+  workInProgress(working: boolean): void {
+    if (!this.active || this.working === working) return;
+    const visible = this.since !== undefined;
+    if (visible) this.visibility(false);
+    this.working = working;
+    if (visible) this.visibility(true);
+  }
+
+  private debitVisibleTime(): void {
+    if (this.since === undefined) return;
+    const elapsed = Math.max(0, this.clock.now() - this.since);
+    const work = this.working ? Math.min(elapsed, this.workLeft) : 0;
+    this.workLeft -= work;
+    this.remaining = Math.max(0, this.remaining - (elapsed - work));
+  }
+
   visibility(visible: boolean): void {
     if (!this.active) return;
     if (!visible) {
-      if (this.since !== undefined) this.remaining = Math.max(0, this.remaining - (this.clock.now() - this.since));
+      this.debitVisibleTime();
       this.cancelTimer();
       return;
     }
@@ -51,11 +70,12 @@ export class Plan3dRestoreBudget {
     this.timer = this.clock.setTimeout(() => {
       this.finish();
       this.expired();
-    }, this.remaining);
+    }, this.remaining + (this.working ? this.workLeft : 0));
   }
 
   finish(): void {
     this.active = false;
+    this.working = false;
     this.cancelTimer();
   }
 

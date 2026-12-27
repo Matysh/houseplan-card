@@ -646,9 +646,15 @@ export class Plan3dViewport {
       if (!this.initialComplete && this.firstFrameShaders.wait(frame, () => {
         const submission = window?.performance.now() ?? 0;
         const links = this.output.compileFirstFrame(frame);
-        if (links) this.initialBudget.worked((window?.performance.now() ?? 0) - submission);
+        if (links) {
+          this.initialBudget.worked((window?.performance.now() ?? 0) - submission);
+          this.initialBudget.workInProgress(true);
+        }
         return links;
-      }, () => this.output.queue(this))) return;
+      }, () => {
+        this.initialBudget.workInProgress(false);
+        this.output.queue(this);
+      })) return;
       const start = window?.performance.now() ?? 0;
       if (!this.output.draw(frame, this.context, this.pixelSize(this.motionScale), !this.initialComplete || this.recoveryPending)) {
         if (this.context.isContextLost?.()) this.canvasLost();
