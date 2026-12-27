@@ -229,6 +229,14 @@ camera/preset as the live view; it positions and clips the image without
 running WebGL for the preview. The browser-local startup snapshot (#1520)
 remains keyed to the actual local viewport and independent of the server copy.
 
+On viewports without a complete first copy, a renderer with
+`KHR_parallel_shader_compile` links programs for the submitted live scene before
+its first draw. At most one unfinished program pass is owned per viewport;
+a newer scene must pass preparation before it can paint. Intermediate asset
+frames may submit links but are not drawn on this path. The ordinary startup
+timeout remains in effect, and actual draws still own resource and shader error
+diagnostics. Renderers without parallel linking keep the native first-frame path.
+
 The document pauses canvas paints while hidden. On return, the host samples
 the current light transitions before repainting. An unfinished transition
 continues from its current intensity, and an elapsed one shows the final

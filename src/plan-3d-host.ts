@@ -65,6 +65,7 @@ export class Plan3dHost {
   private readonly light = new Plan3dLightMotion();
   private animate = 0;
   private animationTimer = 0;
+  private deferredStartupAnimation: boolean | undefined;
   private lastRingPaint = -Infinity;
   private paintedRing = false;
   private frame?: Plan3dFrame;
@@ -412,6 +413,11 @@ export class Plan3dHost {
         if (canvas.hasAttribute('data-hp-plan-3d-ready') || frame.complete)
           onPaint(this.markerIds, this.outlineMembers, !!frame.complete, frame.stamp);
         if (canvas.hasAttribute('data-hp-plan-3d-ready')) this.routesPainted(frame.camera);
+        if (frame.complete && this.deferredStartupAnimation !== undefined) {
+          const live = this.deferredStartupAnimation;
+          this.deferredStartupAnimation = undefined;
+          this.scheduleAnimation(live, this.now());
+        }
       }, () => {
         this.captionsDirty = true;
         this.dirtyProjection = true;
@@ -788,7 +794,14 @@ export class Plan3dHost {
     const document = this.canvas.ownerDocument, win = document.defaultView;
     const ring = this.captions.animated(now) || this.paintedRing;
     if ((!live && !ring) || !win || document.hidden || this.viewport.blocked || this.disposed) {
+      this.deferredStartupAnimation = undefined;
       this.cancelAnimation();
+      return;
+    }
+    if (!this.viewport.keepsFullPixels && !this.canvas.hasAttribute('data-hp-plan-3d-ready')) {
+      // Do not supersede each pending startup frame with an invisible animation tick.
+      // A real scene/asset update can still replace the candidate.
+      this.deferredStartupAnimation = live;
       return;
     }
     // Lighting, lifting gates and camera continue at their ordinary cadence.

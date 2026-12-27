@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Keep the interface responsive longer while the first 3D scene prepares its shaders. [#2027](https://github.com/Matysh/houseplan-card/issues/2027)
 - Open the plan editor faster on large plans without moving the zoom readout. [#2026](https://github.com/Matysh/houseplan-card/issues/2026)
 - Restore faster floor switches on large plans by keeping the compact editor's zoom styles out of the View scene. [#2024](https://github.com/Matysh/houseplan-card/issues/2024)
 

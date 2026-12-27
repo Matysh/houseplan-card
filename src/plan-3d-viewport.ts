@@ -2,6 +2,7 @@ import { Camera, Color, Frustum, Matrix4, Mesh, MeshBasicMaterial, MeshStandardM
   Scene, SRGBColorSpace, WebGLRenderer, WebGLRenderTarget, type Material, type Object3D } from 'three';
 import { startupWebpFromCanvas } from './startup-floor-wire';
 import { Plan3dRestoreBudget } from './plan-3d-recovery-budget';
+import { Plan3dFirstFrameShaders } from './plan-3d-first-frame-shaders';
 import { plan3dPointAtHeight } from './plan-3d-camera';
 import { pulseArea, type PulseArea, type Plan3dPulseRing } from './plan-3d-pulse';
 import { plan3dSceneLight, plan3dStartupShaderScene, simplifyPlan3dModels } from './plan-3d-world';
@@ -292,6 +293,19 @@ class Plan3dOutput {
     if (this.shaderFailure) throw new Plan3dRenderError(this.shaderFailure);
   }
 
+  compileFirstFrame(frame: Plan3dFrame): Promise<unknown> | undefined {
+    if (REVISION !== '187') return undefined;
+    const renderer = this.rendererFor({ width: 1, height: 1 });
+    if (!renderer.extensions.has('KHR_parallel_shader_compile')) return undefined;
+    try {
+      // Do not call render or inspect link status on the main thread. The
+      // viewport will take a new turn when Three's completion polls finish.
+      return renderer.compileAsync(frame.scene, frame.camera);
+    } catch (error) {
+      return Promise.reject(error);
+    }
+  }
+
   draw(frame: Plan3dFrame, context: CanvasRenderingContext2D, size: Size, initial = false, area?: PulseArea): boolean {
     if (this.unavailable || context.isContextLost?.()) return false;
     const previous = this.renderer;
@@ -478,6 +492,7 @@ export class Plan3dViewport {
   private readonly displayBudget: Plan3dRestoreBudget;
   private readonly initialBudget: Plan3dRestoreBudget;
   private initialComplete = false;
+  private readonly firstFrameShaders = new Plan3dFirstFrameShaders<Plan3dFrame>();
   /** One hidden frame has compiled the programs and filled the GPU. */
   private warmedUp = false;
 
@@ -531,6 +546,7 @@ export class Plan3dViewport {
   }
 
   gpuLost(): void {
+    this.firstFrameShaders.reset();
     this.warmedUp = false;
     this.initialBudget.finish();
     this.recoveryPending = true;
@@ -553,6 +569,7 @@ export class Plan3dViewport {
   private readonly canvasLost = () => {
     if (this.displayLost || this.disposed) return;
     this.displayLost = this.recoveryPending = true;
+    this.firstFrameShaders.reset();
     this.initialBudget.finish();
     this.fullCopy = false;
     this.painted = undefined;
@@ -626,6 +643,12 @@ export class Plan3dViewport {
     if (!frame.motion) this.motionScale = 1;
     else if (this.drawMs > 36) this.motionScale = .5;
     try {
+      if (!this.initialComplete && this.firstFrameShaders.wait(frame, () => {
+        const submission = window?.performance.now() ?? 0;
+        const links = this.output.compileFirstFrame(frame);
+        if (links) this.initialBudget.worked((window?.performance.now() ?? 0) - submission);
+        return links;
+      }, () => this.output.queue(this))) return;
       const start = window?.performance.now() ?? 0;
       if (!this.output.draw(frame, this.context, this.pixelSize(this.motionScale), !this.initialComplete || this.recoveryPending)) {
         if (this.context.isContextLost?.()) this.canvasLost();
@@ -637,6 +660,7 @@ export class Plan3dViewport {
       this.fullCopy = frame.complete !== false;
       if (this.fullCopy) {
         this.initialComplete = true;
+        this.firstFrameShaders.reset();
         this.initialBudget.finish();
         this.recoveryPending = false;
         this.output.completePaint();
@@ -699,6 +723,7 @@ export class Plan3dViewport {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.firstFrameShaders.reset();
     this.displayBudget.finish();
     this.initialBudget.finish();
     this.canvas.removeEventListener('contextlost', this.canvasLost);

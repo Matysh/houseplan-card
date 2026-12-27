@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2027,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "The stable renderer also drew the first live 3D frame before waiting for its scene programs. Parallel preparation reduces startup stalls where WebGL supports it without changing plan data.",
+  "summary": {
+    "ru": "При открытии 3D-плана интерфейс реже подвисает во время подготовки первого кадра.",
+    "en": "The interface spends less time frozen while the first 3D frame is being prepared."
+  }
+}

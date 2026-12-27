@@ -18,6 +18,7 @@ try {
   await page.route('**/houseplan?panel-cold=1', route => route.fulfill({ contentType: 'text/html', body: html }));
   await page.addInitScript(() => {
     window.__gpuStarts = window.__slowTicks = window.__hiddenDraws = 0;
+    window.__programPolls = window.__asyncStartupDraws = window.__liveAfterReady = 0;
     const warn = console.warn.bind(console);
     console.warn = (message, ...args) => {
       if (message === 'HOUSEPLAN 3D shader failure') window.__shaderDiagnostic = args[0];
@@ -32,13 +33,27 @@ try {
       if (window.__startupFault === 'context') return null;
       const gl = getContext.call(this, kind, ...args);
       if (!gl) return gl;
+      const getExtension = gl.getExtension.bind(gl);
+      const parallel = getExtension('KHR_parallel_shader_compile');
+      gl.getExtension = name => {
+        if (name !== 'KHR_parallel_shader_compile') return getExtension(name);
+        // Explicitly exercise both paths regardless of the machine's GPU.
+        if (window.__startupFault === 'slow-shaders') return null;
+        if (window.__startupFault === 'pending-links') return parallel ?? { COMPLETION_STATUS_KHR: 0x91b1 };
+        return parallel;
+      };
       const shaderSource = gl.shaderSource.bind(gl);
       gl.shaderSource = (shader, source) => shaderSource(shader,
         window.__startupFault === 'shader-compile' && gl.getShaderParameter(shader, gl.SHADER_TYPE) === gl.FRAGMENT_SHADER
           ? source + '\n#error test_compile_failure\n' : source);
       const getProgramParameter = gl.getProgramParameter.bind(gl);
-      gl.getProgramParameter = (program, kind) => window.__startupFault === 'shader-link' && kind === gl.LINK_STATUS
-        ? false : getProgramParameter(program, kind);
+      gl.getProgramParameter = (program, kind) => {
+        if (window.__startupFault === 'pending-links' && kind === 0x91b1) {
+          window.__programPolls++;
+          return !!window.__releaseStartupLinks && (!parallel || getProgramParameter(program, kind));
+        }
+        return window.__startupFault === 'shader-link' && kind === gl.LINK_STATUS ? false : getProgramParameter(program, kind);
+      };
       // #1973: a slow GPU keeps the page itself busy for longer than the whole first-frame wait.
       const linkProgram = gl.linkProgram.bind(gl);
       gl.linkProgram = program => {
@@ -78,6 +93,14 @@ try {
       Plan3dHost.prototype.present = function (...args) {
         if (!this.viewport.__firstFrameHook) {
           this.viewport.__firstFrameHook = true;
+          if (window.__startupFault === 'pending-links') {
+            const updateLights = this.updateLights.bind(this);
+            this.updateLights = now => {
+              updateLights(now);
+              if (this.viewport.initialComplete) window.__liveAfterReady++;
+              return true; // An active lighting animation must not starve readiness.
+            };
+          }
           const paint = this.viewport.present.bind(this.viewport);
           const { viewport } = this, { output } = viewport;
           const incomplete = () => window.__startupFault === 'first-frame' ||
@@ -86,6 +109,7 @@ try {
             paint(incomplete() ? { ...frame, complete: false } : frame, immediate);
           const draw = output.draw.bind(output);
           output.draw = (frame, ...rest) => {
+            if (window.__startupFault === 'pending-links' && !window.__releaseStartupLinks) window.__asyncStartupDraws++;
             const hidden = window.__startupFault === 'slow-shaders' && !viewport.initialComplete;
             const drawn = draw(frame, ...rest);
             // Textures and models arrive one after another, each with its own frame.
@@ -171,7 +195,21 @@ try {
     await retry(status);
   }
 
-  // #1973: the page's own drawing is not waiting. 3D opens, and only one hidden frame is drawn for it.
+  // #2027: the browser keeps taking frames while the current scene's links are pending.
+  await mount('pending-links');
+  await page.waitForFunction(() => window.__programPolls > 0);
+  const waiting = await page.evaluate(async () => {
+    for (let frame = 0; frame < 5; frame++) await new Promise(requestAnimationFrame);
+    const card = window.__tabResume.card();
+    return [window.__asyncStartupDraws, !!card.renderRoot.querySelector('[data-hp-plan-3d-ready]'),
+      card._plan3dHost.animate];
+  });
+  assert.deepEqual(waiting, [0, false, 0], 'responsive waiting without an early 3D paint or invisible animation loop');
+  await page.evaluate(() => { window.__releaseStartupLinks = true; });
+  await ready();
+  await page.waitForFunction(() => window.__liveAfterReady > 0);
+
+  // #1973: on the compatibility path only one hidden frame warms slow shaders.
   await mount('slow-shaders');
   await panel.locator('[data-hp-plan-3d-ready], [data-hp-3d-failure]').first().waitFor({ state: 'attached' });
   assert.equal(await panel.locator('[data-hp-3d-failure]').count(), 0, 'a long shader compilation is not a missing frame');
