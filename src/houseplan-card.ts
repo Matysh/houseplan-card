@@ -14547,9 +14547,17 @@ export class HouseplanCard extends LitElement {
     if (!this._canImportEmptyBackup) return;
     const intent = this._backupImportIntent.begin(() => {
       void this.updateComplete.then(() => {
-        if (this._canImportEmptyBackup && !this._backupImportIntent.loading && !this._backupImportDialog) {
-          this.renderRoot.querySelector<HTMLButtonElement>(`[data-hp="${trigger}"]`)?.focus();
-        }
+        const restore = () => {
+          if (!this._canImportEmptyBackup || !this._canStartFirstPlanAction) return false;
+          const control = this.renderRoot.querySelector<HTMLButtonElement>(`[data-hp="${trigger}"]`);
+          control?.focus({ preventScroll: true });
+          return !!control?.matches(':focus');
+        };
+        // Home Assistant's modal unregisters focus trapping after the card update.
+        // The native fallback can return focus immediately; HA gets one deferred try.
+        if (!restore()) requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (!(this.renderRoot as ShadowRoot).activeElement) restore();
+        }));
       });
     });
     this._spaceDialog = null;
