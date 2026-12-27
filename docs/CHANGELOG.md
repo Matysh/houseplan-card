@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Open the plan editor faster on large plans without moving the zoom readout. [#2026](https://github.com/Matysh/houseplan-card/issues/2026)
 - Restore faster floor switches on large plans by keeping the compact editor's zoom styles out of the View scene. [#2024](https://github.com/Matysh/houseplan-card/issues/2024)
 
 ## v2.3.0-beta.1 — 2026-12-27

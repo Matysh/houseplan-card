@@ -1,11 +1,10 @@
 import { css } from 'lit';
 
 export const editorZoomStyles = css`
-  /* Only bottom panels absorb the stage readout. Keep the compact Properties
-     selector out of View and on direct children: a descendant search here
-     restyles the large plan SVG while a floor is being mounted (#2024). */
+  /* Bottom panels own the readout. The rendered panel state avoids scanning
+     the plan SVG when switching floors or entering an editor (#2024, #2026). */
   .editor-secondary-host.open:not([data-submenu]) ~ .zoombadge,
-  ha-card:not([data-hp-mode="view"]):has(> .hp-properties[data-compact]) > .stage > .zoombadge { display:none; }
+  ha-card[data-hp-compact-properties] > .stage > .zoombadge { display:none; }
   @keyframes hp-editor-badge-enter {
     from { opacity:0; translate:0 6px; }
   }

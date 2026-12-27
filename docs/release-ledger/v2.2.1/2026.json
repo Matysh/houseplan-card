@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 2026,
+  "baseStable": "v2.2.1",
+  "category": "line-fix",
+  "rationale": "Avoid the large plan style recalculation on editor entry caused by a zoom readout rule introduced in the 2.3.0 beta UI; earlier stable did not ship that rule."
+}

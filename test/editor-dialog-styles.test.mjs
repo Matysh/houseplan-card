@@ -155,13 +155,15 @@ test('#936 backup child renders only inside the already styled editor root', () 
   assert.equal(index().editorFiles.has(archive), true);
 });
 
-test('#2024 compact Properties hide the zoom badge without matching the View plan subtree', () => {
+test('#2024 / #2026 compact Properties hide the zoom badge without a relational scan of the plan', () => {
   const relevant = rulesOf('src/editor-zoom.styles.ts')
-    .flatMap(rule => rule.selectors.filter(selector => selector.includes('.hp-properties[data-compact]') && selector.includes('.zoombadge')))
+    .flatMap(rule => rule.selectors.filter(selector => selector.includes('ha-card') && selector.includes('.zoombadge')))
     .map(selector => selector.replace(/\s*>\s*/g, '>'));
   assert.deepEqual(relevant, [
-    'ha-card:not([data-hp-mode="view"]):has(>.hp-properties[data-compact])>.stage>.zoombadge',
+    'ha-card[data-hp-compact-properties]>.stage>.zoombadge',
   ]);
+  assert.ok(rulesOf('src/editor-zoom.styles.ts').every(rule => rule.selectors.every(selector =>
+    !selector.includes('.zoombadge') || !selector.includes(':has('))));
 });
 
 // ---- adoption on fake roots --------------------------------------------------

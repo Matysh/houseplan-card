@@ -732,8 +732,19 @@ try {
   await narrowPick(.82,.25,undefined);
   await quick('roof',['roof-properties','roof-delete']);
   await compact.locator('[data-action="roof-properties"]').click();
+  const compactRoof = card.locator('ha-card[data-hp-compact-properties] > [data-hp="roof-properties"][data-compact]');
+  await compactRoof.waitFor();
+  await page.evaluate(() => {
+    const c = window.__card;
+    c._zoomAt(c._stageEl.clientWidth / 2, c._stageEl.clientHeight / 2, 1.45);
+  });
+  await compactRoof.locator('.editor-zoom[aria-hidden="false"]').waitFor();
+  assert.equal(await card.locator('.stage .zoombadge').isVisible(), false, 'compact roof Properties own the zoom');
   await card.locator('[data-hp="roof-properties"][data-compact] .barclose').click();
   await quick('roof',['roof-properties','roof-delete']);
+  assert.equal(await compactRoof.count(), 0, 'roof Properties release their compact zoom slot');
+  await page.evaluate(() => window.__card._resetZoom());
+  await settle();
   facts.narrowWallSelectionWithoutSidebar = true;
   facts.selectionTrayFollowsPlanTarget = true;
   await page.evaluate(async layout => window.__hpTest.setLayout(layout), fixture.layout);

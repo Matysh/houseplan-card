@@ -16305,12 +16305,14 @@ export class HouseplanCard extends LitElement {
     const props = this._editorRuntime?.properties;
     const panel = this._roofWindows.panelVisible && (props?.wide || this._roofWindows.compactOpen)
       ? this._roofWindows.panel(!props?.wide) : props?.render();
+    const properties = this._editorSecondary?.renderProperties(panel, this._editing && !props?.wide);
     const recoveryReason = (this._continuity.overlayVisible || this._continuity.state === 'recovery-error')
       ? this._continuity.recoveryReason : null;
     return html`
       ${this._mode !== 'view' && this._revalidatingCoordinates ? this._coordinateLock.renderPauseNotice() : nothing}
       <ha-card
         ?data-hp-properties-wide=${this._editorRuntime?.properties.wide}
+        ?data-hp-compact-properties=${properties?.compact === true}
         ?inert=${this._mode !== 'view' && this._revalidatingCoordinates}
         data-hp-state=${failed ? 'error' : this._booting || pending ? 'booting' : 'ready'}
         data-hp-floor-cache=${failed ? 'error' : pending ? 'pending' : nothing} data-hp-mode=${this._mode}
@@ -16337,7 +16339,7 @@ export class HouseplanCard extends LitElement {
         ${stage}
 
         ${this._headerActionsMenu?.render() ?? nothing}
-        ${this._editorSecondary?.renderProperties(panel, this._editing && !props?.wide) ?? panel}
+        ${properties ? properties.content : panel}
         ${dialogPresence(this._editorRuntime?.deviceCopy.render())}
         ${this._editorRuntime?.decorOrder.render()}
         ${this._editorRuntime?.roomMenu.render()}

@@ -77,6 +77,12 @@ export async function checkEditorPanelMotion(page, reducedMotion) {
       delete: bounds('[data-action="room-delete"]'), settings: bounds('[data-action="room-settings"]') };
   });
 
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const docked = card.locator('ha-card[data-hp-properties-wide] > .hp-properties');
+  await docked.waitFor();
+  await cameraSettled();
+  await zoom(145);
+  check(name('wide Properties leave the zoom in the corner'), [await docked.isVisible(), await badge.isVisible()], [true, true]);
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 760 });
     await settlePanel();
@@ -198,15 +204,20 @@ export async function checkEditorPanelMotion(page, reducedMotion) {
   await sameToast('lifting keeps the original node, text and timeout', first, timer, 'Before selection');
 
   const edge = await card.evaluate(c => c._spaceModel().wall_segments[0].id);
-  await card.evaluate(async (c, id) => {
-    c._editorRuntime.selectEditorTarget({kind:'contour', id, label:id});
-    await c.updateComplete;
-  }, edge);
-  await tray.locator('[data-action="contour-properties"]').click();
+  const openContourProperties = async () => {
+    await card.evaluate(async (c, id) => {
+      c._editorRuntime.selectEditorTarget({kind:'contour', id, label:id});
+      await c.updateComplete;
+    }, edge);
+    await tray.locator('[data-action="contour-properties"]').click();
+  };
+  await openContourProperties();
   const taller = await placement();
   const compact = card.locator('.hp-properties[data-compact]');
+  const compactOwner = card.locator('ha-card[data-hp-compact-properties]');
   check(name('compact Properties take over the stage zoom readout'),
-    [await compact.locator('.editor-zoom').textContent(), await badge.isVisible(), await tray.count()], ['145%', false, 0]);
+    [await compact.locator('.editor-zoom').textContent(), await badge.isVisible(), await tray.count(),
+      await compactOwner.count()], ['145%', false, 0, 1]);
   check(name('notification follows a taller properties sheet'), underPanel(taller) && taller.bottom < lifted.bottom);
   await sameToast('resizing keeps the original notice', first, timer, 'Before selection');
   await card.locator('[data-action="properties-close"]').click();
@@ -215,6 +226,22 @@ export async function checkEditorPanelMotion(page, reducedMotion) {
   const restored = await placement();
   check(name('closing returns the notice to its original position'), Math.round(restored.bottom), Math.round(corner.bottom));
   await sameToast('closing keeps the original notice', first, timer, 'Before selection');
+
+  await openContourProperties();
+  const closing = await card.evaluate(async c => {
+    c._editorRuntime.properties.retireSelection();
+    await c.updateComplete;
+    const root = c.renderRoot;
+    const sheet = root.querySelector('.hp-properties[data-compact]');
+    const corner = root.querySelector('.zoombadge');
+    return [!!sheet, !!sheet?.inert, !!root.querySelector('ha-card[data-hp-compact-properties]'),
+      !corner.hidden && getComputedStyle(corner).display !== 'none'];
+  });
+  check(name('the same zoom owner follows the compact panel exit'), closing,
+    animationEnabled ? [true, true, true, false] : [false, false, false, true]);
+  await page.waitForFunction(() => !window.__card.renderRoot.querySelector('.hp-properties[data-compact]'));
+  check(name('corner zoom returns after the compact panel is gone'),
+    [await compactOwner.count(), await badge.isVisible()], [0, true]);
 
   await select(rooms[0]);
   const afterTimer = await notice('After selection');
@@ -231,5 +258,6 @@ export async function checkEditorPanelMotion(page, reducedMotion) {
   await cameraSettled();
   await zoom(156);
   check(name('View keeps its corner readout after the editor has loaded'),
-    [await badge.isVisible(), await badge.textContent().then(text => text.trim()), await compact.count()], [true, '156%', 0]);
+    [await badge.isVisible(), await badge.textContent().then(text => text.trim()), await compact.count(),
+      await compactOwner.count()], [true, '156%', 0, 0]);
 }

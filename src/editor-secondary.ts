@@ -157,7 +157,9 @@ export class EditorSecondaryController {
     const wasOpen = this._hadCompactPanel;
     this._hadCompactPanel = compact && !!value && value !== nothing;
     const close = compact && !this._hadCompactPanel && !this._blocked && !this._currentModel;
-    return this._holdExit(true, wasOpen, close) ? noChange : value;
+    const held = this._holdExit(true, wasOpen, close);
+    // The compact panel owns the zoom readout while Lit holds its exit frame too.
+    return { content: held ? noChange : value, compact: this._hadCompactPanel || held };
   }
 
   reset(): void {
