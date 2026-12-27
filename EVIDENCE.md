@@ -1,4 +1,4 @@
-# 2.3.0-beta.1
+# 2.3.0-beta.2
 
 ## Скриншоты E2E
 
@@ -82,7 +82,7 @@
 | first-run-admin/first-space/empty-admin.png | изменился, 61.14 % | 2.3.0-beta.1 | не разобрано; изменение объявлено в #1980 |
 | first-run-admin/first-space/exact-first-space-moved.png | изменился, 0.28 % | 2.3.0-beta.1 | не разобрано |
 | first-run-admin/first-space/first-space-created.png | изменился, 3.59 % | 2.3.0-beta.1 | не разобрано |
-| first-run-admin/first-space/first-space-dialog.png | изменился, 1.87 % | 2.3.0-beta.1 | не разобрано |
+| first-run-admin/first-space/first-space-dialog.png | изменился, 0.28 % | 2.3.0-beta.1 | не разобрано |
 | first-run-admin/first-space/single-space-narrow-header.png | изменился, 7.19 % | 2.3.0-beta.1 | не разобрано |
 | first-run-admin/house-journey/01-space.png | изменился, 1.50 % | 2.3.0-beta.1 | не разобрано |
 | first-run-admin/house-journey/02-first-room.png | изменился, 1.49 % | 2.3.0-beta.1 | не разобрано |
