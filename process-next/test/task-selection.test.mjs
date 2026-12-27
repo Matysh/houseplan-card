@@ -458,6 +458,21 @@ test('external inventory exposes new sources and ignores archived companion lega
     assert.ok(c.rows.some(r => r.type === 'ha-setup'));
     assert.equal(c.rows.filter(r => r.type === 'ha-e2e').length, 93);
 }));
+test('#1980 first-plan UI and bundled data have addressed navigation and import coverage', async () => fixture({
+    'src/first-plan.ts': '', 'src/first-plan-example.ts': '', 'src/first-plan-example.json': '{}',
+    'demo/smoke_first_space_converter.mjs': '', 'demo/smoke_first_space_floor_import.mjs': '',
+    'demo/smoke_empty_backup_import.mjs': '', 'test/unmapped-other-module.test.mjs': '',
+}, async dir => {
+    const changedFiles = ['src/first-plan.ts', 'src/first-plan-example.ts', 'src/first-plan-example.json'];
+    assert.ok(domainsOf(changedFiles[0]).includes('navigation'));
+    for (const path of changedFiles.slice(1)) assert.ok(domainsOf(path).includes('storage'));
+    const selection = await select(dir, { changedFiles, track: 'show' });
+    assert.ok(selection.files.includes('demo/smoke_first_space_converter.mjs'));
+    assert.ok(selection.files.includes('demo/smoke_first_space_floor_import.mjs'));
+    assert.ok(selection.files.includes('demo/smoke_empty_backup_import.mjs'));
+    assert.deepEqual(selection.explanation.uncovered, []);
+    assert.ok(!selection.files.includes('test/unmapped-other-module.test.mjs'));
+}));
 test('recognized sources without readers use one named witness instead of a full domain', async () => fixture({
     'src/vacuum-new.ts':'','test/vacuum-unreferenced.test.mjs':'','demo/smoke_vacuum.mjs':'',
 },async dir=>{
