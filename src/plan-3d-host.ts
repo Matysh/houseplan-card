@@ -5,6 +5,7 @@ import { orbitCoastStep, orbitReleaseVelocity, type OrbitSample } from './plan-3
 import { RENDER_UNITS_PER_CM } from './physical-coordinates';
 import { plan3dLedTubeAxis, Plan3dWorld, type Plan3dContactShadow, type Plan3dOutline, type Plan3dRoomHover, type Plan3dWorldInput } from './plan-3d-world';
 import { Plan3dViewport, type Plan3dFrame, type Plan3dOutputEvent } from './plan-3d-viewport';
+import { Plan3dStartupGeometry } from './plan-3d-startup-geometry';
 import { readPlan3dMarkerFaces, type Plan3dMarker } from './plan-3d-markers';
 import { Plan3dLightMotion } from './plan-3d-light-motion';
 import { Plan3dCaptionLayer } from './plan-3d-captions';
@@ -17,6 +18,10 @@ import { spatialCameraTimeline, SPATIAL_CAMERA_TRANSITION_MS } from './viewport-
 
 /** #1777: a zoom pause this long is a camera stop for the foreground walls. */
 export const ZOOM_REST_MS = 400;
+
+// Long stair lists build physical meshes and rim paint in addition to the
+// normal plan DOM. Small cold starts and all later paints stay immediate.
+const COLD_STAIR_DEFER_COUNT = 24;
 
 export interface Plan3dPresentation {
   world: Plan3dWorldInput;
@@ -58,6 +63,7 @@ export class Plan3dHost {
   private dirtyProjection: true | ReadonlySet<HTMLElement> = true;
   private readonly cameraFrameTimes: number[] = [];
   private presentation: Plan3dPresentation | undefined;
+  private startupGeometry?: Plan3dStartupGeometry;
   private crop: ViewRect | undefined;
   private markers: readonly Plan3dMarker[] = [];
   private markerIds: ReadonlySet<string> = new Set();
@@ -108,6 +114,7 @@ export class Plan3dHost {
 
   private readonly viewportMoved = () => { this.wheelRect = undefined; };
   private readonly visibilityChanged = () => {
+    this.startupGeometry?.visibilityChanged();
     if (!this.canvas.ownerDocument.hidden) return;
     this.cancelCameraDraw();
     this.cancelAnimation();
@@ -453,6 +460,24 @@ export class Plan3dHost {
     outlines: readonly Plan3dOutline[] = [], stamp?: string,
     changed: true | ReadonlySet<HTMLElement> = true, sceneChanged = true): void {
     if (this.disposed) return;
+    const doc = this.canvas.ownerDocument;
+    const win = doc.defaultView;
+    if (!this.presentation && win && (this.startupGeometry || (presentation.world.stairs?.length ?? 0) >= COLD_STAIR_DEFER_COUNT)) {
+      this.crop = crop;
+      this.startupGeometry ??= new Plan3dStartupGeometry(win, () => doc.hidden);
+      this.startupGeometry.submit(() => {
+        this.startupGeometry = undefined;
+        // A camera-only update can replace the crop while the plan is held.
+        this.presentNow(presentation, this.crop ?? crop, markers, outlines, stamp, true, true, true);
+      });
+      return;
+    }
+    this.presentNow(presentation, crop, markers, outlines, stamp, changed, sceneChanged);
+  }
+
+  private presentNow(presentation: Plan3dPresentation, crop: ViewRect, markers: readonly Plan3dMarker[],
+    outlines: readonly Plan3dOutline[], stamp: string | undefined, changed: true | ReadonlySet<HTMLElement>,
+    sceneChanged: boolean, deferDraw = false): void {
     try {
       if (sceneChanged || !this.presentation) {
         this.light.set(presentation.world.lights, presentation.lightScope ?? '', this.now(), presentation.animateLights === true);
@@ -500,7 +525,10 @@ export class Plan3dHost {
       this.crop = crop;
       this.stamp = stamp;
       this.beginReturn();
-      this.draw(true);
+      // The first complete paint still goes through the normal viewport
+      // and shader gate, after committing geometry for the latest request.
+      if (deferDraw) this.queueCameraDraw(false);
+      else this.draw(true);
     } catch (error) {
       this.fail(plan3dFailurePhase(error, 'resource'));
     }
@@ -1082,6 +1110,8 @@ export class Plan3dHost {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.startupGeometry?.cancel();
+    this.startupGeometry = undefined;
     this.cancelReturn();
     this.cancelCameraDraw();
     this.cancelAnimation();

@@ -36,7 +36,10 @@ covers missed antialiasing samples without adding a surface to depth or picking.
 Room pigment and rim backing send only spatially relevant polygon components
 and holes to exact clipping (#2032). Touching and enclosing contours are
 retained, including at a masonry join; the aperture and pick geometry do not
-depend on this paint optimization.
+depend on this paint optimization. For a cold scene with many stair flights,
+the live 3D host also gives the interface a paint opportunity before preparing
+geometry. It uses only the latest request and cancels retired hosts; the normal
+first-frame gate still prevents a partial 3D frame from becoming visible.
 
 The dialog and Properties use the same optional `height_cm` for both kinds:
 height above the floor on ascent and depth below it on descent. Clear the
