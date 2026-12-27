@@ -108,7 +108,14 @@ try {
     return [r.x+r.width/2,r.y+r.height/2];
   };
   const tap = async point => {
+    // A calibration tap is a fresh contact after the previous navigation
+    // gesture. Give Chromium a frame to deliver the press before releasing it.
+    await page.waitForFunction(() => {
+      const c = window.__card;
+      return !c._touchContacts.size && !c._pointers.size && !c._suppressClick;
+    });
     await touch('touchStart',point);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
     await touch('touchEnd');
     await settle();
   };
