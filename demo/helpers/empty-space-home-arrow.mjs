@@ -21,6 +21,7 @@ export async function emptySpaceHomeArrow(page) {
     const card=document.createElement('houseplan-card');card.setConfig({type:'custom:houseplan-card',language:'en'});
     document.querySelector('#host').replaceChildren(card);window.__card=card;card.hass=hass;
   });
+  await page.locator('[data-hp="trace-space"]').click();
   await page.locator('hp-dialog[data-kind="onboarding"]').waitFor();
   await page.evaluate(()=>{
     const card=window.__card;

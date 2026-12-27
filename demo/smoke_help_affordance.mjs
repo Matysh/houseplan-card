@@ -347,13 +347,13 @@ const res = await page.evaluate(async () => {
 const onboarding = await launchColdView({ width: 390, height: 780 });
 await onboarding.page.evaluate(async () => {
   const card = window.__card;
-  card._onboardingShown = false;
   card._serverCfg = { ...card._serverCfg, spaces: [] };
   card._model = [];
   card.hass = { ...card.hass, floors: {}, areas: {} };
   card.requestUpdate();
   await card.updateComplete;
 });
+await onboarding.page.locator('[data-hp="trace-space"]').click();
 await onboarding.page.waitForFunction(() => {
   const card = window.__card;
   return card._onboardingRuntime && !card._editorRuntime

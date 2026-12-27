@@ -120,7 +120,6 @@ const applyDocumentationState = (page, scenario) => page.evaluate(async (current
     card._cfgEpoch += 1;
     card._modelCache = null;
     card._space = '';
-    card._onboardingShown = true;
     card.hass = { ...card.hass, floors: {} };
     card._openSpaceDialog('create');
   }

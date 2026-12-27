@@ -3842,13 +3842,15 @@ export class HouseplanCard extends LitElement {
   };
   private _startingPlan = false;
 
+  private get _savingFirstDraw(): boolean {
+    // The existing writer can stage the model before server acknowledgement.
+    return this._startingPlan && this._spaceDialog?.busy === true;
+  }
+
   private get _showStartChoices() {
-    // The existing writer stages the first space in the local config before
-    // its acknowledgement. Keep the start surface disabled, not read-only, meanwhile.
-    const savingFirst = this._startingPlan && this._spaceDialog?.busy;
     return this.isConnected && this._serverStorage && this._loadOk && this._canManageConfiguration
-      && !this._kiosk && !this._hasFixedFloor && !this._model.length
-      && (this._serverCfg?.spaces.length === 0 || savingFirst === true);
+      && !this._kiosk && !this._hasFixedFloor
+      && (this._savingFirstDraw || (this._serverCfg?.spaces.length === 0 && !this._model.length));
   }
 
   private get _canStartFirstPlanAction() {
@@ -15326,7 +15328,7 @@ export class HouseplanCard extends LitElement {
         </div>
       </ha-card>`;
     }
-    if (!model.length) {
+    if (!model.length || (this._savingFirstDraw && this._showStartChoices)) {
       return html`<ha-card
         data-hp-state=${this._booting ? 'booting' : 'ready'} data-hp-mode=${this._mode}
         data-continuity-state=${this._continuity.state}

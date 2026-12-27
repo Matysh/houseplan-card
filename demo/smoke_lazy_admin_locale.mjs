@@ -122,13 +122,13 @@ const out = {};
   const strings = translated(['settings'], 'ru');
   await page.evaluate(async () => {
     const card = window.__card;
-    card._onboardingShown = false;
     card._serverCfg = { ...card._serverCfg, spaces: [] };
     card._model = [];
     card.hass = { ...card.hass, floors: {}, areas: {} };
     card.requestUpdate();
     await card.updateComplete;
   });
+  await page.locator('[data-hp="trace-space"]').click();
   out.onboardingOpensInRussian = await settled(page.waitForFunction((values) => {
     const card = window.__card;
     const dialog = card._onboardingRuntime && card.renderRoot.querySelector('hp-dialog');

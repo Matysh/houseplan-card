@@ -36,7 +36,8 @@ export function firstPlan(t: (key: I18nKey) => string, options: StartOptions) {
       <span class="start-label"><strong>${t(title)}</strong><span>${note}</span></span>
       <ha-icon class="start-arrow" aria-hidden="true" icon=${action ? 'mdi:chevron-right' : 'mdi:open-in-new'}></ha-icon>`;
     return action ? html`<button type="button" class="btn start-choice" data-hp=${id}
-        ?disabled=${options.busy} @click=${action}>${body}</button>`
+        ?disabled=${options.busy && id !== 'example-space'}
+        aria-disabled=${options.busy ? 'true' : nothing} @click=${() => { if (!options.busy) action(); }}>${body}</button>`
       : html`<a class="btn start-choice" data-hp=${id} href=${PLAN_CONVERTER.url}
         target="_blank" rel="noopener noreferrer">${body}</a>`;
   };
