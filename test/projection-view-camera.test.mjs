@@ -10,13 +10,15 @@ import {turnRect, turnPoint, inversePlanRotation} from '../test-build/view-frame
 const close = (a,b) => assert.ok(Math.abs(a-b)<1e-8, `${a} != ${b}`);
 test('#1469/#1964 same measured size reconciles missing or stale cameras without interrupting an active command',()=>{
   const source=ts.createSourceFile('houseplan-card.ts',readFileSync(new URL('../src/houseplan-card.ts',import.meta.url),'utf8'),ts.ScriptTarget.Latest,true);
-  let method;
+  const methods=new Map([['_refitView',null],['_applyOpeningViewport',null]]);
   const find=node=>{
-    if(ts.isMethodDeclaration(node)&&node.name.getText(source)==='_refitView')method=node.getText(source);
+    if(ts.isMethodDeclaration(node)&&methods.has(node.name.getText(source)))
+      methods.set(node.name.getText(source),node.getText(source));
     ts.forEachChild(node,find);
   };
-  find(source);assert.ok(method);
-  const code=ts.transpileModule(`export class Fixture { ${method} }`,{
+  find(source);
+  for(const [name,method] of methods)assert.ok(method,`expected production method ${name}`);
+  const code=ts.transpileModule(`export class Fixture { ${[...methods.values()].join('\n')} }`,{
     compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
   const exports={};new Function('exports','document',code)(exports,{visibilityState:'visible'});
   const card=new exports.Fixture(),applied=[];let cancellations=0;
@@ -25,6 +27,7 @@ test('#1469/#1964 same measured size reconciles missing or stale cameras without
     _stageEl:{clientWidth:1280,clientHeight:655},_lastValidStageSize:[1280,655],_zoom:2.18,_view:null,
     updates:0, requestUpdate(){this.updates++;}, _cameraTransition:{active:false},
     _cancelCameraTransition(){cancellations++;},
+    _savedCardViewport(){return null;},
     _applyView(zoom,x=0,y=0,size=[1280,655]){
       applied.push([zoom,x,y,size]);
       const w=2600*size[0]/size[1],h=2600;

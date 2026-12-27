@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Use Claude Opus 5.6 for new specification, code and ship batch reviews. [#2028](https://github.com/Matysh/houseplan-card/issues/2028)
+
+## v2.3.0-beta.2 — 2026-12-27
+
+- Repair the camera regression fixture to exercise the production startup fit after dashboard viewport persistence. [#2038](https://github.com/Matysh/houseplan-card/issues/2038)
+
 - Dashboard cards remember the plan's zoom and position after a page reload or tablet restart. [#2035](https://github.com/Matysh/houseplan-card/issues/2035)
 
 - Open Home Assistant Repairs directly from the saved plan recovery message. [#2034](https://github.com/Matysh/houseplan-card/issues/2034)
@@ -12,8 +18,6 @@
 - Update seven nightly mutation guards for the current editor controls and first-plan flow. [#2030](https://github.com/Matysh/houseplan-card/issues/2030)
 
 - Prepare furniture and outline shaders before the first 3D frame to avoid a last-moment pause. [#2029](https://github.com/Matysh/houseplan-card/issues/2029)
-
-- Use Claude Opus 5.6 for new specification, code and ship batch reviews. [#2028](https://github.com/Matysh/houseplan-card/issues/2028)
 
 - Keep the interface responsive longer while the first 3D scene prepares its shaders. [#2027](https://github.com/Matysh/houseplan-card/issues/2027)
 - Open the plan editor faster on large plans without moving the zoom readout. [#2026](https://github.com/Matysh/houseplan-card/issues/2026)
