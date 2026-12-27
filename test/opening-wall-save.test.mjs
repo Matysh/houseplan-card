@@ -36,15 +36,15 @@ function fixture({ width = .4, corner = false, thicknessChange = false, savedHos
     },
     _t: key => key, _showToast: (_message, key) => toasts.push(key), requestUpdate() {},
   };
-  const runtime = {
-    host, _geometrySnapshot: () => before,
+  const runtime = Object.assign(Object.create(HouseplanEditorRuntime.prototype), {
+    // These are width/sill writes, with no selected dimension to reposition.
+    host, properties: { openingReference: () => null }, _geometrySnapshot: () => before,
     _commitPhysicalGeometry(_label, baseline, _points, _history, intent) {
       committed = commitGraphEditResult(baseline, space, intent).space;
       return true;
     },
-  };
-  return { before, host, toasts, get saved() { return committed; },
-    save: () => HouseplanEditorRuntime.prototype._saveOpening.call(runtime) };
+  });
+  return { before, host, toasts, get saved() { return committed; }, save: () => runtime._saveOpening() };
 }
 
 test('saving an unchanged unbound legacy window restores the host across a straight wall seam', () => {
