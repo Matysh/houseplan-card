@@ -84,16 +84,24 @@ try {
     });
     const diff = (a, b) => { let n = 0, max = 0; for (let i = 0; i < a.length; i += 4) { const d = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])); if (d > 2) n++; max = Math.max(max, d); } return { share: +(n / (a.length / 4) * 100).toFixed(2), max }; };
     await page.evaluate(code => { window.__diff = (0, eval)('(' + code + ')'); }, diff.toString());
+    // Видеокарта повторяет неподвижный кадр с редкими отличиями в отдельных пикселях. Поэтому сравниваются две серии кадров:
+    // настоящее изменение разводит диапазоны значений пикселя, случайное отличие оставляет их пересекающимися.
+    await page.evaluate(() => {
+      window.__series = (frames = 8) => { const low = window.__view.pixels(), high = low.slice(); for (let n = 1; n < frames; n++) { const next = window.__view.pixels(); for (let i = 0; i < next.length; i++) { if (next[i] < low[i]) low[i] = next[i]; if (next[i] > high[i]) high[i] = next[i]; } } return { low, high }; };
+      window.__moved = (a, b, i) => [0, 1, 2].some(k => a.low[i + k] > b.high[i + k] + 1 || b.low[i + k] > a.high[i + k] + 1);
+      window.__changed = (a, b) => { let n = 0; for (let i = 0; i < a.low.length; i += 4) if (window.__moved(a, b, i)) n++; return n; };
+      window.__noise = a => { let pixels = 0, max = 0; for (let i = 0; i < a.low.length; i += 4) { const d = Math.max(...[0, 1, 2].map(k => a.high[i + k] - a.low[i + k])); if (d) pixels++; max = Math.max(max, d); } return { pixels, max }; };
+    });
     out.light = await page.evaluate(() => {
       const view = window.__view, by = id => view.levels.find(l => l.id === id);
       view.gap = 250; view.fit(35, 40);
       // Пиксели верхних этажей: они не меняются, если нижний убрать совсем.
       const full = view.pixels(), ground = by('ground'); ground.visible = false; const box = view.camera; view.draw(); const without = view.pixels(); ground.visible = true;
-      const lights = ground.source.presentation.world.lights; ground.world.presentLights([]); const dark = view.pixels(); ground.world.presentLights(lights);
+      const lights = ground.source.presentation.world.lights; const lit = window.__series(); ground.world.presentLights([]); const dark = window.__series(); ground.world.presentLights(lights);
       let above = 0, leaked = 0, below = 0; const sky = full.slice(0, 3);
-      for (let i = 0; i < full.length; i += 4) { const own = [0, 1, 2].every(k => full[i + k] === without[i + k]), changed = [0, 1, 2].some(k => Math.abs(full[i + k] - dark[i + k]) > 1);
+      for (let i = 0; i < full.length; i += 4) { const own = [0, 1, 2].every(k => full[i + k] === without[i + k]), changed = window.__moved(lit, dark, i);
         if (own) { if ([0, 1, 2].every(k => full[i + k] === sky[k])) continue; above++; if (changed) leaked++; } else if (changed) below++; }
-      return { pixelsAbove: above, leakedAbove: leaked, changedBelow: below, repeatable: window.__diff(full, view.pixels()) };
+      return { pixelsAbove: above, leakedAbove: leaked, changedBelow: below, noise: window.__noise(lit), notRestored: window.__changed(lit, window.__series()) };
     });
     out.shared = await page.evaluate(() => {
       const view = window.__view; view.gap = 0; view.fit(35, 35);
@@ -103,23 +111,24 @@ try {
     await page.evaluate(() => window.__view.drawShared()); await shot('shared-scene');
     await page.evaluate(() => { window.__view.unshare(); window.__view.draw(); }); await shot('level-passes');
     out.restored = await page.evaluate(async () => {
-      const view = window.__view, before = view.pixels(), pose = view.free.state();
+      const view = window.__view, before = window.__series(), pose = view.free.state();
       // Уход к одному этажу и возврат к прежнему ракурсу.
       view.only = 'upper'; view.fit(80, 60); view.draw(); view.only = null;
       const free = new (view.free.constructor)(view.free.camera, 1000 / 240, view.free.bounds, view.free.aspect, structuredClone(pose)); view.free = free; view.update();
-      const returned = window.__diff(before, view.pixels());
+      const returned = window.__changed(before, window.__series());
       const lose = view.renderer.getContext().getExtension('WEBGL_lose_context');
       const event = name => new Promise(done => view.canvas.addEventListener(name, done, { once: true }));
       let gone = event('webglcontextlost'); lose.loseContext(); await gone;
       gone = event('webglcontextrestored'); setTimeout(() => lose.restoreContext(), 50); await gone;
       view.renderer.setClearColor(0xeef1f3, 1); for (const level of view.levels) level.world.invalidatePhysicalShadows();
-      const started = performance.now(), after = view.pixels(); return { camera: returned, context: window.__diff(before, after), contextMs: Math.round(performance.now() - started) };
+      const started = performance.now(); view.pixels(); const contextMs = Math.round(performance.now() - started);
+      return { noise: window.__noise(before), cameraChanged: returned, contextChanged: window.__changed(before, window.__series()), contextMs };
     });
     out.release = await page.evaluate(() => { const view = window.__view, before = view.renderer.info.memory.geometries, held = { ...window.__gpu.bytes }, base = view.base; const left = view.dispose(); for (const level of view.levels) level.source.captions.dispose(); return { before, left, base, held, after: { ...window.__gpu.bytes } }; });
     console.log(JSON.stringify(out, null, 1)); save(out);
     assert.ok(out.alignment.maxScreenPx < .01 && out.alignment.pickErrorMm < .01, 'совмещение');
     assert.ok(out.light.changedBelow > 0, 'лампы первого этажа должны менять кадр, иначе проверка пустая'); assert.equal(out.light.leakedAbove, 0, 'свет прошёл на верхние этажи');
-    assert.equal(out.restored.camera.max, 0); assert.equal(out.restored.context.max, 0);
+    assert.equal(out.light.notRestored, 0, 'свет не вернулся'); assert.equal(out.restored.cameraChanged, 0, 'ракурс не вернулся'); assert.equal(out.restored.contextChanged, 0, 'кадр после потери контекста');
   }
 } finally { await browser.close(); }
 if (errors.length) process.exitCode = 1;

@@ -25,7 +25,7 @@
    "wrong": 0,
    "hidden": 71,
    "hiddenHit": 1,
-   "ms": 2.7
+   "ms": 2.6
   },
   "собран, этаж за этажом, без остановки": {
    "visible": 53,
@@ -33,7 +33,7 @@
    "wrong": 0,
    "hidden": 71,
    "hiddenHit": 70,
-   "ms": 2.5
+   "ms": 2.7
   },
   "собран, одним проходом, общая глубина": {
    "visible": 53,
@@ -41,7 +41,7 @@
    "wrong": 0,
    "hidden": 71,
    "hiddenHit": 1,
-   "ms": 52.1
+   "ms": 28.9
   },
   "разнесён, этаж за этажом, стены и полы останавливают": {
    "visible": 85,
@@ -49,7 +49,7 @@
    "wrong": 0,
    "hidden": 39,
    "hiddenHit": 0,
-   "ms": 2.7
+   "ms": 2.2
   },
   "разнесён, этаж за этажом, без остановки": {
    "visible": 85,
@@ -57,7 +57,7 @@
    "wrong": 0,
    "hidden": 39,
    "hiddenHit": 37,
-   "ms": 2.7
+   "ms": 2.1
   },
   "разнесён, одним проходом, общая глубина": {
    "visible": 85,
@@ -65,17 +65,18 @@
    "wrong": 0,
    "hidden": 39,
    "hiddenHit": 0,
-   "ms": 52.4
+   "ms": 29.7
   }
  },
  "light": {
   "pixelsAbove": 150049,
   "leakedAbove": 0,
   "changedBelow": 8951,
-  "repeatable": {
-   "share": 0,
+  "noise": {
+   "pixels": 0,
    "max": 0
-  }
+  },
+  "notRestored": 0
  },
  "shared": {
   "difference": {
@@ -86,15 +87,13 @@
   "sharedCalls": 2761
  },
  "restored": {
-  "camera": {
-   "share": 0,
+  "noise": {
+   "pixels": 0,
    "max": 0
   },
-  "context": {
-   "share": 0,
-   "max": 0
-  },
-  "contextMs": 7159
+  "cameraChanged": 0,
+  "contextChanged": 0,
+  "contextMs": 5771
  },
  "release": {
   "before": 1176,
@@ -104,7 +103,7 @@
   },
   "base": {
    "buffer": 2775824,
-   "texture": 65683588,
+   "texture": 65684612,
    "target": 0
   },
   "held": {
