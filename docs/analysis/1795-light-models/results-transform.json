@@ -1,0 +1,72 @@
+[
+ {
+  "id": "light_down",
+  "points": 1,
+  "error_cm": 0
+ },
+ {
+  "id": "light_floor",
+  "points": 1,
+  "error_cm": 0
+ },
+ {
+  "id": "light_flush",
+  "points": 1,
+  "error_cm": 0
+ },
+ {
+  "id": "light_linear",
+  "points": 4,
+  "error_cm": 5.624914082024125e-14
+ },
+ {
+  "id": "light_monitor",
+  "points": 1,
+  "error_cm": 0
+ },
+ {
+  "id": "light_orbit",
+  "points": 7,
+  "error_cm": 2.7284841053187846e-14
+ },
+ {
+  "id": "light_pendant",
+  "points": 1,
+  "error_cm": 0
+ },
+ {
+  "id": "light_spot",
+  "points": 1,
+  "error_cm": 0
+ },
+ {
+  "id": "light_table",
+  "points": 1,
+  "error_cm": 0
+ },
+ {
+  "id": "light_task",
+  "points": 1,
+  "error_cm": 0
+ },
+ {
+  "id": "light_track",
+  "points": 4,
+  "error_cm": 1.3642420526593923e-14
+ },
+ {
+  "id": "light_wall",
+  "points": 1,
+  "error_cm": 0
+ },
+ {
+  "id": "light_wall_spot",
+  "points": 1,
+  "error_cm": 0
+ },
+ {
+  "id": "salon_arc",
+  "points": 1,
+  "error_cm": 7.717318452922492e-14
+ }
+]

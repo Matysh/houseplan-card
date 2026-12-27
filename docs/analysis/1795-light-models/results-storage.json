@@ -1,0 +1,143 @@
+{
+ "forms: walk": [
+  "icon",
+  "strip",
+  "model",
+  "strip",
+  "icon",
+  "model",
+  "icon"
+ ],
+ "forms: vertices, transform and height kept": true,
+ "forms: never two at once": true,
+ "forms: undo restores strip": "strip",
+ "forms: model as an old client sees it": "icon",
+ "forms: old client switches strip on": "strip",
+ "forms: same write on a server without the rule": {
+  "new client": "model",
+  "old client": "strip"
+ },
+ "forms: old client switches strip off": "icon",
+ "forms: switch-off on a server without the rule": {
+  "new client": "icon",
+  "old client": "icon"
+ },
+ "forms: pre-#780 client saves": [
+  "model",
+  true
+ ],
+ "forms: device deleted": {
+  "strip": [
+   null,
+   true
+  ],
+  "model": "decor"
+ },
+ "forms: pasted copy": [
+  true,
+  false
+ ],
+ "forms: model in another space": [
+  false,
+  "icon"
+ ],
+ "marker: walk": [
+  "icon",
+  "strip",
+  "model",
+  "strip",
+  "icon",
+  "model",
+  "icon"
+ ],
+ "marker: vertices, transform and height kept": true,
+ "marker: never two at once": true,
+ "marker: undo restores strip": "strip",
+ "marker: model as an old client sees it": "icon",
+ "marker: old client switches strip on": "strip",
+ "marker: same write on a server without the rule": {
+  "new client": "model",
+  "old client": "strip"
+ },
+ "marker: old client switches strip off": "icon",
+ "marker: switch-off on a server without the rule": {
+  "new client": "icon",
+  "old client": "icon"
+ },
+ "marker: pre-#780 client saves": [
+  "model",
+  true
+ ],
+ "marker: device deleted": {
+  "strip": [
+   null,
+   true
+  ],
+  "model": "decor"
+ },
+ "marker: pasted copy": [
+  true,
+  false
+ ],
+ "marker: model in another space": [
+  false,
+  "icon"
+ ],
+ "old plan, active strip": {
+  "was": "strip",
+  "forms": "strip",
+  "marker": "strip",
+  "bytes unchanged": true
+ },
+ "old plan, missing active": {
+  "was": "strip",
+  "forms": "strip",
+  "marker": "strip",
+  "bytes unchanged": true
+ },
+ "old plan, hidden shape": {
+  "was": "icon",
+  "forms": "icon",
+  "marker": "icon",
+  "bytes unchanged": true
+ },
+ "old plan, unbound strip": {
+  "was": "icon",
+  "forms": "icon",
+  "marker": "icon",
+  "bytes unchanged": true
+ },
+ "old plan, icon only": {
+  "was": "icon",
+  "forms": "icon",
+  "marker": "icon",
+  "bytes unchanged": true
+ },
+ "old plan, catalog lamp as decor": {
+  "was": "icon",
+  "forms": "icon",
+  "marker": "icon",
+  "bytes unchanged": true
+ },
+ "damaged file with two active forms": {
+  "forms": "strip",
+  "marker": "strip"
+ },
+ "copied space": {
+  "released copy repeats the link": true,
+  "after the rule": [
+   [
+    true
+   ],
+   [
+    false
+   ],
+   []
+  ],
+  "original": "model"
+ },
+ "released parse_manifest": {
+  "optional light field": "accepted",
+  "new entry in features": "refused: invalid_manifest"
+ }
+}

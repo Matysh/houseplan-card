@@ -1,0 +1,465 @@
+diff --git a/src/editors/decor/types.ts b/src/editors/decor/types.ts
+index 13bf9ca..dd3c749 100644
+--- a/src/editors/decor/types.ts
++++ b/src/editors/decor/types.ts
+@@ -71,6 +71,8 @@ export interface DecorFurniture extends DecorBoxBase {
+   material_patterns?: Record<string,string>;
+   material_modes?: Record<string,string>;
+   kind: 'furniture';
++  /** #1795 prototype: this model is one appearance of the device. */
++  light?: import('../../light-fixture').FixtureLink;
+   symbol: string;
+   /** Physical 3D dimensions; absent values preserve the library volume. */
+   height_cm?: number;
+@@ -106,6 +108,8 @@ export interface DecorModel3d extends Omit<DecorImage, 'kind'> {
+ 
+ /** Presentation-only attributes for stock models synthesized from a furniture record. */
+ export interface StockFurnitureModel extends DecorModel3d {
++  /** #1795 prototype. */
++  fixture?: { marker: string; glow: readonly string[] };
+   stock: { opacity: number; finishes?: readonly import('../../model-finishes').ModelFinish[]; spiral?: 'up' | 'down'; spiralFloor?: string };
+ }
+ 
+diff --git a/src/houseplan-card.ts b/src/houseplan-card.ts
+index e5e2c5c..b513963 100644
+--- a/src/houseplan-card.ts
++++ b/src/houseplan-card.ts
+@@ -1,3 +1,4 @@
++import { fixtureEmission, fixturesByMarker, modelToPlan, type CatalogLight } from './light-fixture';
+ import { firstPlan, firstPlanStyles, loadFirstPlanExample } from './first-plan';
+ import { SnapPreference, snapOptions } from './snap-step';
+ import { RENDER_UNITS_PER_CM, renderLengthToCm, renderLengthFromCm, renderAreaToM2 } from './physical-coordinates';
+@@ -8462,7 +8463,8 @@ export class HouseplanCard extends LitElement {
+ 
+   /** Device position in render units of the current space. */
+   private _pos(d: DevItem, contacts = true): { x: number; y: number } {
+-    const captured = this._renderDeviceSnapshot?.positions.get(d.id);
++    // The snapshot can predate the catalog, whose metadata decides where the lamp shines.
++    const captured = this._fixture(d.id) ? undefined : this._renderDeviceSnapshot?.positions.get(d.id);
+     const point=captured ? { x: captured.x, y: captured.y } : this._livePos(d);
+     return !contacts || this._renderProjection==='iso' && !ISO_LAB_FLOOR_MARKERS ? point : this._deviceContacts?.position(d.id,point) ?? point;
+   }
+@@ -8478,11 +8480,29 @@ export class HouseplanCard extends LitElement {
+     return camera && ISO_LAB_FLOOR_MARKERS ? isoFloorMatrix(camera) : undefined;
+   }
+ 
++  /** #1795 prototype. The link, its catalog metadata and whether the GLB is on screen. */
++  private _fixture(id: string) {
++    const item = fixturesByMarker(this._spaceModel(), this._decorList).get(id);
++    const description = item && this._furnitureCatalog.variant(item);
++    const light = (description as { light?: CatalogLight } | undefined)?.light;
++    if (!item || !description || !light) return;
++    const row = this._furnitureCatalog.models().get(description.model);
++    if (!row?.model) return;
++    const { height, elevation } = this._furnitureCatalog.renderedVerticalSize(item, description);
++    const { min, max } = row.model;
++    const place = modelToPlan({ ...item, height_cm: height, elevation_cm: elevation },
++      { min, size: max.map((v: number, k: number) => v - min[k]) }, NORM_W, this._decorH, CANONICAL_VIEW_BASIS.sceneUnitsPerCm);
++    const shown = !this._spaceDisplayForRender().hideDecor && loadedModelAssets(this._stockModelHost).has(description.model);
++    return { item, light, shown, emission: fixtureEmission(light, place) };
++  }
++
+   private _livePos(d: DevItem): { x: number; y: number } {
+     const s = this._spaceModelById(d.space);
+     // #780: a marker shown as an LED strip is placed at the strip's anchor.
+     const led = ledStripsByMarker(s).get(d.id);
+     if (led) return ledAnchor(led.points, NORM_W);
++    const emission = d.space === this._space ? this._fixture(d.id)?.emission.source : undefined;
++    if (emission) return { x: emission[0], y: emission[2] };
+     const saved = this._areaRelocationIds.has(d.id) ? undefined : this._renderLayout[d.id];
+     if (saved) {
+       if (this._norm) {
+@@ -10615,6 +10635,15 @@ export class HouseplanCard extends LitElement {
+         this._showDeviceTip(ev, strip);
+         return;
+       }
++      const lampId = sceneInput && ev.pointerType === 'mouse' && !this._cameraGestureActive && this._plan3dHost?.pick(ev.clientX, ev.clientY);
++      const lamp = lampId && this._fixture(lampId)?.shown && this._renderDevices.find(d => d.id === lampId && !d.hidden);
++      if (lamp) {
++        this._clearSpatialRoomHover();
++        this._ribbonHover = true;
++        this._stageEl?.setAttribute('data-ribbon-hover', '');
++        this._showDeviceTip(ev, lamp);
++        return;
++      }
+       this._leaveRibbon();
+       if (sceneInput && planGestureOwnerFromPath(path).kind !== 'interactive') this._moveSpatialRoomHover(ev);
+       else this._clearSpatialRoomHover();
+@@ -12626,6 +12655,7 @@ export class HouseplanCard extends LitElement {
+     const onlyIds = Array.isArray(onlyId) ? new Set(onlyId) : null;
+     let decorShapes = this._decorList.flatMap(record => {
+       if (paint !== 'all' && record.kind === 'model3d' && modelStatus(this, record.id) === 'visible') return [];
++      if (record.kind === 'furniture' && record.light?.active === false && !editing) return [];
+       const cabinet = record.kind === 'furniture' && record.tv_cabinet_id
+         ? tvCabinet(this._decorList, record) : undefined;
+       const owner = cabinet ?? record;
+@@ -15514,7 +15544,10 @@ export class HouseplanCard extends LitElement {
+     // service ghosts remain exclusive to the Devices editor.
+     const showGhosts = this._mode === 'devices' && this._showAll;
+     const leds = ledStripsByMarker(space);
+-    const devs = visibleIconMarkers(this._renderDevices, space.id, leds, showGhosts);
++    const allDevs = visibleIconMarkers(this._renderDevices, space.id, leds, showGhosts);
++    const fixtures = new Map(allDevs.flatMap(d => { const found = this._fixture(d.id); return found ? [[d.id, found] as const] : []; }));
++    // The icon returns by itself whenever the body is not on screen.
++    const devs = iso && this._mode === 'view' ? allDevs.filter(d => !fixtures.get(d.id)?.shown) : allDevs;
+     // #780 r1 M1: a strip keeps its value badge at the anchor; no icon, pulse or slot.
+     const ledDevs = leds.size ? this._renderDevices.filter((d) => d.space === space.id && !d.hidden && leds.has(d.id)) : [];
+     const disp = this._spaceDisplayForRender();
+@@ -15578,7 +15611,8 @@ export class HouseplanCard extends LitElement {
+           source => currentWallLights.push(source));
+         if (useFurnitureVolume && !disp.hideDecor) {
+           for (const item of this._decorList) {
+-            if (item.kind !== 'furniture') continue;
++            // A form that is not chosen is hidden, like the strip of #780. Left in place it would shade its own icon.
++            if (item.kind !== 'furniture' || item.light?.active === false) continue;
+             const cabinet = item.tv_cabinet_id ? tvCabinet(this._decorList, item) : undefined;
+             const liftCm = cabinet ? tvCabinetSurfaceCm() : 0;
+             const shape = cabinet ? tvOnCabinet(item, cabinet) : item;
+@@ -15588,7 +15622,9 @@ export class HouseplanCard extends LitElement {
+             const fallback = description && parts ? { parts, height: description.height, elevation: description.elevation } : undefined;
+             const fallbackShape = (shape.symbol === 'tv' || shape.symbol === 'tv_wall')
+               ? {...shape, height_cm: this._furnitureCatalog.renderedVerticalSize(shape, description).height} : shape;
+-            furniture3d.push({ record: item, cabinet, shape: fallbackShape, liftCm, color: style.color, opacity: .65, fallback });
++            const waiting = fixtures.get(item.light?.marker ?? '');
++            // Its icon stands in for the body. A box here would also swallow the light inside it.
++            if (!waiting || waiting.shown || waiting.item.id !== item.id) furniture3d.push({ record: item, cabinet, shape: fallbackShape, liftCm, color: style.color, opacity: .65, fallback });
+             if (description && style.opacity > 0) {
+               const size = this._furnitureCatalog.renderedVerticalSize(shape, description);
+               stock.push({ id: item.id, kind: 'model3d', asset_id: description.model, name: item.symbol,
+@@ -15596,6 +15632,8 @@ export class HouseplanCard extends LitElement {
+                 flip_h: shape.flip_h, flip_v: shape.flip_v, height_cm: size.height,
+                 elevation_cm: size.elevation + (shape.elevation_cm == null ? liftCm * FURNITURE_NOMINAL_CM_SCALE : 0),
+                 material_colors: shape.material_colors, material_patterns: shape.material_patterns, material_modes: shape.material_modes,
++                fixture: fixtures.get(item.light?.marker ?? '')?.item.id === item.id
++                  ? { marker: item.light!.marker, glow: fixtures.get(item.light!.marker)!.light.glow } : undefined,
+                 stock: { opacity: style.opacity, finishes: description.finishes } });
+             }
+           }
+@@ -15794,6 +15832,7 @@ export class HouseplanCard extends LitElement {
+             ...source, id: source.key, points: source.points.map(([x, y]) => [x, y]), wallClip,
+             ribbon: !!ribbon, levels: ribbon?.levels, automaticRibbon: ribbon?.automatic,
+             height: ribbon?.height ?? lampHeights.get(source.key) ?? sectionHeight,
++            ...this._fixtureLight(fixtures.get(source.key.slice(space.id.length + 1))),
+           } as import('./plan-3d-light-field').Plan3dLight)),
+           ...sun3d.map(beam => ({
+             id: `sun:${beam.openingId}:${beam.roomId}:${beam.interval}`, points: [beam.a, beam.b], height: 0,
+@@ -16934,6 +16973,13 @@ export class HouseplanCard extends LitElement {
+     return this._editorRuntimeOrThrow()._renderVacFit(view);
+   }
+ 
++  private _fixtureLight(fixture: ReturnType<HouseplanCard['_fixture']> | undefined) {
++    if (!fixture) return {};
++    const { emission, item } = fixture;
++    // Lighting follows the choice, not the download: the icon fallback keeps the same source.
++    return { surfaces: emission.surfaces, height: emission.source[1], beam: emission.beam, owner: item.light!.marker };
++  }
++
+   private _clickNativePlanMarker(event: MouseEvent): void {
+     if (this._mode !== 'view' || !event.detail || this._suppressClick || this._holdFired
+       || !this.planHost.environment.permissions.read) return;
+@@ -16951,6 +16997,10 @@ export class HouseplanCard extends LitElement {
+         return;
+       }
+     }
++    const lampId = !control && this._plan3dHost?.pick(event.clientX, event.clientY);
++    const lamp = lampId && this._fixture(lampId)?.shown
++      && this._renderDevices.find(d => d.id === lampId && d.space === this._space && !d.hidden);
++    if (lamp) { this._clickDevice(event, lamp, true); return; }
+     // In free orbit the fixed SVG proxies are hidden. Use the actual visible
+     // stair surface and retain the same target and touch guards as in 2D.
+     const stairId = this._nativeStairAt(event);
+diff --git a/src/lab-models.ts b/src/lab-models.ts
+index 2f1fdd5..280cae3 100644
+--- a/src/lab-models.ts
++++ b/src/lab-models.ts
+@@ -364,6 +364,17 @@ export class LabModelWorld {
+   readonly stockBatches = new Group();
+   readonly instances = new StockInstances();
+   readonly stockShadowCasters = new Group();
++  /** #1795 prototype: exact picking geometry of lamps whose bodies are batched. */
++  readonly fixturePicks = new Group();
++  private readonly glow = new Map<string, MeshStandardMaterial[]>();
++  /** Power, brightness and colour never rebuild or re-batch a model. */
++  setGlow(lit: ReadonlyMap<string, { color: string; intensity: number }>): void {
++    for (const [marker, materials] of this.glow) for (const material of materials) {
++      const lamp = lit.get(marker);
++      material.emissive.set(lamp?.color ?? 0);
++      material.emissiveIntensity = lamp ? .35 + .65 * lamp.intensity : 0;
++    }
++  }
+   private key = '';
+   shadows:LabModelFloorShadow[]=[];
+   private assetOwners: (() => void)[] = [];
+@@ -408,7 +419,8 @@ export class LabModelWorld {
+       const ambientMaterials: ModelMaterial[] = [];
+       const parts: {part: Mesh; original: Material}[] = [];
+       const spiral = stock?.spiral;
+-      let eligible = !!stock && !spiral && !!this.physical && contrastInk === undefined && separated.has(sh.id);
++      const fixture = 'fixture' in sh ? (sh as import('./editors/decor/types').StockFurnitureModel).fixture : undefined;
++      let eligible = !!stock && !spiral && !fixture && !!this.physical && contrastInk === undefined && separated.has(sh.id);
+       // Handrails extend above the landing. Fit the rise to the last tread,
+       // not the bounding box of the complete GLB.
+       let rise = s[1], treadCount = 0;
+@@ -444,6 +456,17 @@ export class LabModelWorld {
+         if (spiral === 'down' && object.material.name === 'furn.body')
+           object.scale.y *= span / rise * 1.004;
+         const source = object.material as ModelMaterial | ModelMaterial[];
++        const glowing = fixture && !Array.isArray(source) && fixture.glow.includes(source.name);
++        if (fixture) {
++          object.userData.plan3dPick = { id: fixture.marker };
++          if (!glowing) {
++            const proxy = new Mesh(object.geometry, new MeshBasicMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
++            proxy.userData.plan3dPick = object.userData.plan3dPick;
++            proxy.userData.hpFixtureSource = object;
++            proxy.layers.disableAll();
++            this.fixturePicks.add(proxy);
++          }
++        }
+         const materials = Array.isArray(source) ? source : [source];
+         if (eligible) {
+           if (Array.isArray(source) || object.type !== 'Mesh' || object.children.length) eligible = false;
+@@ -492,7 +515,9 @@ export class LabModelWorld {
+           });
+         object.material = Array.isArray(source) ? display : display[0];
+         const [paint] = display;
+-        if (stock && !spiral && lit && contrastInk === undefined && !Array.isArray(source)) {
++        if (glowing && paint instanceof MeshStandardMaterial)
++          this.glow.set(fixture.marker, [...this.glow.get(fixture.marker) ?? [], paint]);
++        if (stock && !spiral && !glowing && lit && contrastInk === undefined && !Array.isArray(source)) {
+           const mesh = object as StockMesh;
+           const key = physicalBatchKey(paint, paint.map ? (separated.has(sh.id) ? texturedBatchKey(mesh, paint) : undefined)
+             : !paint.transparent && !paint.alphaMap && !paint.alphaTest ? paint.side : undefined);
+@@ -515,6 +540,7 @@ export class LabModelWorld {
+         shadowWrapper.add(shadowRoot);
+         shadowWrapper.rotation.y = -(sh.angle ?? 0) * Math.PI / 180;
+         shadowWrapper.position.set((sh.x + sh.w / 2) * width, sh.elevation_cm * unit, (sh.y + sh.h / 2) * depth);
++        if (fixture) shadowRoot.traverse(part => { part.userData.hpFixtureOwner = fixture.marker; });
+         this.stockShadowCasters.add(shadowWrapper);
+       }
+       wrapper.add(root);wrapper.rotation.y=-(sh.angle??0)*Math.PI/180;wrapper.position.set((sh.x+sh.w/2)*width,sh.elevation_cm*unit,(sh.y+sh.h/2)*depth);this.group.add(wrapper);
+@@ -527,6 +553,12 @@ export class LabModelWorld {
+       }
+     }
+     this.group.updateMatrixWorld(true);
++    for (const proxy of this.fixturePicks.children) {
++      proxy.matrixAutoUpdate = false;
++      proxy.matrix.copy((proxy.userData.hpFixtureSource as Mesh).matrixWorld);
++      proxy.userData.hpFixtureSource = undefined;
++    }
++    this.fixturePicks.updateMatrixWorld(true);
+     this.stockShadowCasters.updateMatrixWorld(true);
+     for (const [key,meshes] of batches) {
+       if (meshes.length < 2) continue;
+@@ -595,6 +627,9 @@ export class LabModelWorld {
+     this.retry = undefined;
+     this.stockBatches.clear();
+     this.stockShadowCasters.clear();
++    for (const proxy of this.fixturePicks.children) ((proxy as Mesh).material as Material).dispose();
++    this.fixturePicks.clear();
++    this.glow.clear();
+     for (const ao of this.ambient) ao.dispose();
+     this.ambient = [];
+     this.group.traverse(object => {
+diff --git a/src/light-fixture.ts b/src/light-fixture.ts
+new file mode 100644
+index 0000000..cddf741
+--- /dev/null
++++ b/src/light-fixture.ts
+@@ -0,0 +1,60 @@
++/** #1795 research prototype: a catalog lamp as an appearance of a device. */
++import type { DecorFurniture } from './editors/decor/types';
++import type { LightSurface } from './plan-3d-light-field';
++import type { SpaceModel } from './types';
++
++export type ModelPoint = readonly [x: number, y: number, z: number];
++/** Optional manifest field. Metres in the space of the GLB. */
++export interface CatalogLight {
++  mount: { at: 'ceiling' | 'wall' | 'floor' | 'table' | 'desk'; point: ModelPoint };
++  source: ModelPoint;
++  emitters?: readonly { center: ModelPoint; half_u?: ModelPoint; half_v?: ModelPoint }[];
++  axis?: ModelPoint;
++  beam_deg?: number;
++  glow: readonly string[];
++}
++export interface FixtureLink { marker: string; active: boolean }
++export interface FixtureBox {
++  x: number; y: number; w: number; h: number; angle?: number; flip_h?: boolean; flip_v?: boolean;
++  height_cm: number; elevation_cm: number;
++}
++export interface ModelBounds { min: readonly number[]; size: readonly number[] }
++
++/** The same transform as LabModelWorld.present, for one point or a free vector. */
++export function modelToPlan(box: FixtureBox, bounds: ModelBounds, width: number, depth: number, unit: number) {
++  const { min, size } = bounds, turn = (box.angle ?? 0) * Math.PI / 180;
++  const cos = Math.cos(turn), sin = Math.sin(turn);
++  const sx = box.w * width / size[0] * (box.flip_h ? -1 : 1), sz = box.h * depth / size[2] * (box.flip_v ? -1 : 1);
++  const sy = box.height_cm * unit / size[1];
++  const cx = (box.x + box.w / 2) * width, cz = (box.y + box.h / 2) * depth;
++  const vector = ([x, y, z]: ModelPoint): [number, number, number] =>
++    [x * sx * cos - z * sz * sin, y * sy, x * sx * sin + z * sz * cos];
++  const point = ([x, y, z]: ModelPoint): [number, number, number] => {
++    const [px, py, pz] = vector([x - min[0] - size[0] / 2, y - min[1], z - min[2] - size[2] / 2]);
++    return [cx + px, box.elevation_cm * unit + py, cz + pz];
++  };
++  return { point, vector };
++}
++
++const NONE: ModelPoint = [0, 0, 0];
++export function fixtureEmission(light: CatalogLight, place: ReturnType<typeof modelToPlan>) {
++  const surfaces: LightSurface[] = (light.emitters?.length ? light.emitters : [{ center: light.source }])
++    .map((part: { center: ModelPoint; half_u?: ModelPoint; half_v?: ModelPoint }) => ({ center: place.point(part.center),
++      halfU: place.vector(part.half_u ?? NONE), halfV: place.vector(part.half_v ?? NONE) }));
++  const axis = light.axis && place.vector(light.axis), length = axis ? Math.hypot(...axis) : 0;
++  return { source: place.point(light.source), surfaces,
++    beam: axis && length ? { axis: axis.map(v => v / length) as [number, number, number], degrees: light.beam_deg ?? 90 } : undefined };
++}
++
++/** Active, bound models of a space by marker id: the counterpart of ledStripsByMarker. */
++export function fixturesByMarker(space: SpaceModel | null | undefined, decor: readonly { kind: string }[] | undefined): Map<string, DecorFurniture> {
++  const out = new Map<string, DecorFurniture>();
++  const strips = new Set((space?.led_strips ?? []).flatMap(s => s.active !== false && s.marker ? [s.marker] : []));
++  for (const item of decor ?? []) {
++    const link = (item as DecorFurniture).light;
++    // One reader for every surface. A damaged pair keeps what older clients show.
++    if (item.kind === 'furniture' && link?.active && !strips.has(link.marker) && !out.has(link.marker))
++      out.set(link.marker, item as DecorFurniture);
++  }
++  return out;
++}
+diff --git a/src/plan-3d-light-field.ts b/src/plan-3d-light-field.ts
+index 30c7288..8ef080e 100644
+--- a/src/plan-3d-light-field.ts
++++ b/src/plan-3d-light-field.ts
+@@ -46,6 +46,10 @@ export interface Plan3dLight {
+   /** A model replaces the marker with its luminous parts, never its mount.
+    * One shared transport mask covers their union. */
+   surfaces?: readonly LightSurface[];
++  /** #1795 prototype: full beam angle around a world direction. */
++  beam?: { axis: readonly [number, number, number]; degrees: number };
++  /** #1795 prototype: the body with this owner does not block its own light. */
++  owner?: string;
+   /** Plan points for ordinary lamps, strips and solar apertures. */
+   points: readonly PlanPoint[];
+   height: number;
+@@ -72,7 +76,7 @@ const LED_RECEIVER_MASK_SIDE = 512;
+ const PAD = LIGHT_MASK_PAD;
+ const SOLAR_FEATHER_TEXELS = 4;
+ const STRIDE = 1024;
+-const LIGHT_TEXELS = 8;
++const LIGHT_TEXELS = 9;
+ const NO_OPENINGS: readonly IsoOpeningBasis[] = [];
+ type MaskBounds = LightBounds;
+ type PortalLimit = { data: readonly number[]; bounds: MaskBounds };
+@@ -599,6 +603,11 @@ const LIGHT_GLSL = `
+       #ifdef HP_PHYSICAL_SHADOWS
+         if (!stripDepth) visible *= hpPhysicalVisibility(i,shadowPart,vHpWorld,N,shadowOrigin,solarSoftness,receiverPixel,solarFloorY);
+       #endif
++      if (!solar) {
++        vec4 beam = hpData(index+8);
++        if (beam.w > -1.5) visible *= smoothstep(beam.w, mix(beam.w,1.0,.35), dot(beam.xyz,-delta)/max(length(delta),.00001));
++        if (visible < .001) continue;
++      }
+       float energy = 1.20*pigment.a*visible*fall;
+       #ifdef HP_MODEL_PBR
+         if (visible == 0.0) continue;
+@@ -792,8 +801,8 @@ export class Plan3dLightField {
+     }
+     const recipes = usable.map(({ points, surfaces, receivers, radius, visible, rule, floorClip, wallVisible, wallClip, sun }) =>
+       JSON.stringify([points, surfaces, receivers, sun && radius, visible, rule, floorClip, wallVisible, wallClip, !!sun]));
+-    const opticalKey = JSON.stringify(usable.map(({ color, levels, height, radius, intensity, sun, ribbon, automaticRibbon, lowWalls }) =>
+-      [color, levels, height, radius, intensity, sun, ribbon, automaticRibbon, lowWalls]));
++    const opticalKey = JSON.stringify(usable.map(({ color, levels, height, radius, intensity, sun, ribbon, automaticRibbon, lowWalls, beam }) =>
++      [beam, color, levels, height, radius, intensity, sun, ribbon, automaticRibbon, lowWalls]));
+     const sameMask = !this.maskFormatDirty && recipes.length === this.maskRecipes.length
+       && recipes.every((recipe, i) => recipe === this.maskRecipes[i]);
+     const openingChanged = openings !== this.openings;
+@@ -920,7 +929,8 @@ export class Plan3dLightField {
+         sun?.inward[0] ?? 0, sun?.inward[1] ?? 0, sun ? (source.visible.length ? 2 : 1) : 0,
+         parts ? 1 : source.ribbon ? -1 : 0,
+         ...this.wallBounds[index], firstHead, heads.length, Number.isFinite(lowest) ? lowest : 1e10, highestSill,
+-        ...(sun?.direction ?? [0,0,0]), sun?.bottom ?? 0, sun?.top ?? 0, this.maskSlots[index], firstLow, wallCount);
++        ...(sun?.direction ?? [0,0,0]), sun?.bottom ?? 0, sun?.top ?? 0, this.maskSlots[index], firstLow, wallCount,
++        ...(source.beam ? [...source.beam.axis, Math.cos(source.beam.degrees * Math.PI / 360)] : [0, 0, 0, -2]));
+     }
+     const texture = dataTexture(values.concat(points), this.texture);
+     if (texture !== this.texture) this.texture?.dispose();
+diff --git a/src/plan-3d-physical-shadows.ts b/src/plan-3d-physical-shadows.ts
+index 3001069..b0dd81c 100644
+--- a/src/plan-3d-physical-shadows.ts
++++ b/src/plan-3d-physical-shadows.ts
+@@ -14,7 +14,7 @@ const IDENTITY = new Matrix4();
+ const SOLAR_FLOOR_MAX_Y = Math.sin(20 * Math.PI / 180);
+ const SOLAR_FLOOR_ALIGNMENT_END_Y = Math.sin(24 * Math.PI / 180);
+ type ShadowTile = readonly [column: number, row: number, span: number];
+-type Shot = { key: string; camera: Camera; sun?: boolean };
++type Shot = { key: string; camera: Camera; sun?: boolean; owner?: string };
+ 
+ // Keep the original eight-decimal GLSL samples, then round to the float32
+ // values the shader sees. Uploading the shared kernel as a uniform avoids
+@@ -155,7 +155,7 @@ export class Plan3dPhysicalShadows {
+     // reserve a slot, but changes to their optical state don't affect depth.
+     const allocation = this.stripsOnly && (this.active || sources.some(source => source.ribbon && source.intensity > 0)) ? ledShadowBudget(sources) : new Map<number,number>();
+     const recipes = sources.map((s,i) => activeCaster(s,this.stripsOnly) && (!this.stripsOnly || allocation.has(i)) ?
+-      [s.points, s.height, allocation.get(i), s.levels, s.surfaces?.map(part => part.center), s.sun?.direction, s.sun?.bottom, s.sun?.top] : null);
++      [s.points, s.height, allocation.get(i), s.levels, s.surfaces?.map(part => part.center), s.owner, s.sun?.direction, s.sun?.bottom, s.sun?.top] : null);
+     const key = recipes.some(Boolean) ? JSON.stringify(recipes) : '';
+     if (key === this.sourceKey) return;
+     this.sourceKey = key;
+@@ -224,6 +224,7 @@ export class Plan3dPhysicalShadows {
+       if (mesh === this.floor || mesh.userData.hpStripCaster) copy.layers.set(1);
+       copy.matrixAutoUpdate = false;
+       copy.matrix.copy(mesh.matrixWorld);
++      copy.userData.owner = mesh.userData.hpFixtureOwner;
+       this.scene.add(copy);
+     };
+     for (const mesh of meshes) {
+@@ -365,7 +366,7 @@ export class Plan3dPhysicalShadows {
+             if (source.ribbon) camera.layers.enable(1);
+             camera.position.copy(position); camera.up.fromArray(UPS[i]);
+             camera.lookAt(position.clone().add(new Vector3().fromArray(AXES[i]))); camera.updateMatrixWorld(true);
+-            shots.push({key: `${recipe}:${copy}:${i}`, camera});
++            shots.push({key: `${recipe}:${copy}:${i}`, camera, owner: source.owner});
+           }
+         }
+       }
+@@ -449,7 +450,7 @@ export class Plan3dPhysicalShadows {
+         }
+         renderer.autoClear=false; renderer.setScissorTest(true);
+         renderer.setClearColor(0xffffff,1);
+-        for (const [i,{camera}] of shots.entries()) {
++        for (const [i,{camera,owner}] of shots.entries()) {
+           if (!update[i]) continue;
+           if (this.stripsOnly && this.lastFaceCount >= LED_SHADOW_FACES_PER_FRAME) {
+             pending = true;
+@@ -460,7 +461,10 @@ export class Plan3dPhysicalShadows {
+           // A reused physical slot must start with an empty depth buffer.
+           // Clearing the whole target would discard still-current neighbours.
+           renderer.clear(true,true,true);
++          const own = owner ? this.scene.children.filter(child => child.userData.owner === owner) : [];
++          for (const child of own) child.visible = false;
+           renderer.render(this.scene,camera);
++          for (const child of own) child.visible = true;
+           this.lastFaceCount++;
+           rendered.set(shots[i].key,tiles[i]);
+         }
+diff --git a/src/plan-3d-world.ts b/src/plan-3d-world.ts
+index a784097..63f47fc 100644
+--- a/src/plan-3d-world.ts
++++ b/src/plan-3d-world.ts
+@@ -663,7 +663,7 @@ export class Plan3dWorld {
+     );
+     this.labModels = new LabModelWorld(changed, params => this.light.material(params),
+       source => this.light.modelMaterial(source));
+-    this.scene.add(this.labModels.group, this.labModels.stockBatches, this.roofWindows.group);
++    this.scene.add(this.labModels.group, this.labModels.stockBatches, this.labModels.fixturePicks, this.roofWindows.group);
+     lightFields.set(this.scene, this.light);
+     modelFallbacks.set(this.scene, () => {
+       if (!this.labModels.useSimpleMaterials()) return false;
+@@ -1915,6 +1915,7 @@ export class Plan3dWorld {
+     this.labModels.present(placements, decorWidth, decorHeight, RENDER_UNITS_PER_CM,
+       input.modelAssets, input.modelAssetRevision, contrastColors?.ink);
+     if (this.labModels.shadowKey !== previousModels) this.registerModels();
++    this.labModels.setGlow(new Map(input.lights.flatMap(light => light.owner && light.intensity > 0 ? [[light.owner, light] as const] : [])));
+     this.updateBackdrop(input.backdrop);
+     this.updateFloorInk(input.floorInk);
+     this.updateWallBase(input.wallBase, display);

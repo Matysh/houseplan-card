@@ -1,0 +1,162 @@
+{
+ "old package: all": {
+  "faces": 24,
+  "out": {
+   "floor near chandelier": 143.9,
+   "floor by floor lamp": 134.5,
+   "floor under spot axis": 165.1,
+   "floor behind spot": 160,
+   "floor, middle of bedroom": 156.1
+  }
+ },
+ "old package: orbit": {
+  "faces": 24,
+  "out": {
+   "floor near chandelier": 129.8,
+   "floor by floor lamp": 134.5,
+   "floor under spot axis": 96,
+   "floor behind spot": 138.2,
+   "floor, middle of bedroom": 95.5
+  }
+ },
+ "model: dark": {
+  "faces": 54,
+  "out": {
+   "floor near chandelier": 91,
+   "floor by floor lamp": 93.6,
+   "floor under spot axis": 96,
+   "floor behind spot": 138.2,
+   "floor, middle of bedroom": 95.5
+  }
+ },
+ "model: orbit": {
+  "faces": 54,
+  "out": {
+   "floor near chandelier": 127.2,
+   "floor by floor lamp": 132.9,
+   "floor under spot axis": 96,
+   "floor behind spot": 138.2,
+   "floor, middle of bedroom": 95.5
+  }
+ },
+ "model: wall": {
+  "faces": 54,
+  "out": {
+   "floor near chandelier": 115.4,
+   "floor by floor lamp": 93.6,
+   "floor under spot axis": 96,
+   "floor behind spot": 138.2,
+   "floor, middle of bedroom": 95.5
+  }
+ },
+ "GLB missing: all": {
+  "faces": 54,
+  "out": {
+   "floor near chandelier": 147.5,
+   "floor by floor lamp": 174.9,
+   "floor under spot axis": 136,
+   "floor behind spot": 138.2,
+   "floor, middle of bedroom": 132.9
+  }
+ },
+ "model: floor": {
+  "faces": 54,
+  "out": {
+   "floor near chandelier": 102.6,
+   "floor by floor lamp": 157.5,
+   "floor under spot axis": 96,
+   "floor behind spot": 138.2,
+   "floor, middle of bedroom": 95.5
+  }
+ },
+ "GLB missing: orbit": {
+  "faces": 54,
+  "out": {
+   "floor near chandelier": 127.2,
+   "floor by floor lamp": 132.9,
+   "floor under spot axis": 96,
+   "floor behind spot": 138.2,
+   "floor, middle of bedroom": 95.5
+  }
+ },
+ "model: spot": {
+  "faces": 54,
+  "out": {
+   "floor near chandelier": 91,
+   "floor by floor lamp": 93.6,
+   "floor under spot axis": 136,
+   "floor behind spot": 138.2,
+   "floor, middle of bedroom": 132.9
+  }
+ },
+ "model: orbit, own body blocks": {
+  "faces": 54,
+  "out": {
+   "floor near chandelier": 91,
+   "floor by floor lamp": 93.6,
+   "floor under spot axis": 96,
+   "floor behind spot": 138.2,
+   "floor, middle of bedroom": 95.5
+  }
+ },
+ "model: floor, own body blocks": {
+  "faces": 54,
+  "out": {
+   "floor near chandelier": 91,
+   "floor by floor lamp": 93.6,
+   "floor under spot axis": 96,
+   "floor behind spot": 138.2,
+   "floor, middle of bedroom": 95.5
+  }
+ },
+ "model: spot, own body blocks": {
+  "faces": 54,
+  "out": {
+   "floor near chandelier": 91,
+   "floor by floor lamp": 93.6,
+   "floor under spot axis": 136,
+   "floor behind spot": 138.2,
+   "floor, middle of bedroom": 132.9
+  }
+ },
+ "model: wall, own body blocks": {
+  "faces": 54,
+  "out": {
+   "floor near chandelier": 91,
+   "floor by floor lamp": 93.6,
+   "floor under spot axis": 96,
+   "floor behind spot": 138.2,
+   "floor, middle of bedroom": 95.5
+  }
+ },
+ "model: spot, no beam": {
+  "faces": 54,
+  "out": {
+   "floor near chandelier": 91,
+   "floor by floor lamp": 93.6,
+   "floor under spot axis": 136,
+   "floor behind spot": 150,
+   "floor, middle of bedroom": 132.9
+  }
+ },
+ "model: orbit, single point": {
+  "faces": 24,
+  "out": {
+   "floor near chandelier": 123.6,
+   "floor by floor lamp": 128.3,
+   "floor under spot axis": 96,
+   "floor behind spot": 138.2,
+   "floor, middle of bedroom": 95.5
+  }
+ },
+ "model: all": {
+  "faces": 54,
+  "out": {
+   "floor near chandelier": 147.5,
+   "floor by floor lamp": 174.9,
+   "floor under spot axis": 136,
+   "floor behind spot": 138.2,
+   "floor, middle of bedroom": 132.9
+  }
+ }
+}

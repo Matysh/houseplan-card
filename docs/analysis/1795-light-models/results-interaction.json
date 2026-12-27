@@ -1,0 +1,292 @@
+{
+ "touch": {
+  "chandelier shade": {
+   "expected": "orbit",
+   "picked": "orbit",
+   "calls": [
+    "light.turn_off light.orbit"
+   ]
+  },
+  "chandelier stem (batched body)": {
+   "expected": "orbit",
+   "picked": "orbit",
+   "calls": [
+    "light.turn_off light.orbit"
+   ]
+  },
+  "floor lamp shade": {
+   "expected": "floor",
+   "picked": "floor",
+   "calls": [
+    "light.turn_off light.floor"
+   ]
+  },
+  "floor lamp stand (batched body)": {
+   "expected": "floor",
+   "picked": "floor",
+   "calls": [
+    "light.turn_off light.floor"
+   ]
+  },
+  "sconce on the lowered wall": {
+   "expected": "wall",
+   "picked": "wall",
+   "calls": [
+    "light.turn_off light.wall"
+   ]
+  },
+  "spot body": {
+   "expected": "spot",
+   "picked": "spot",
+   "calls": [
+    "light.turn_off light.spot"
+   ]
+  },
+  "table under the chandelier": {
+   "expected": "nothing",
+   "calls": []
+  }
+ },
+ "mouse": {
+  "chandelier shade": {
+   "expected": "orbit",
+   "picked": "orbit",
+   "calls": [
+    "light.turn_off light.orbit"
+   ]
+  },
+  "chandelier stem (batched body)": {
+   "expected": "orbit",
+   "picked": "orbit",
+   "calls": [
+    "light.turn_off light.orbit"
+   ]
+  },
+  "floor lamp shade": {
+   "expected": "floor",
+   "picked": "floor",
+   "calls": [
+    "light.turn_off light.floor"
+   ]
+  },
+  "floor lamp stand (batched body)": {
+   "expected": "floor",
+   "picked": "floor",
+   "calls": [
+    "light.turn_off light.floor"
+   ]
+  },
+  "sconce on the lowered wall": {
+   "expected": "wall",
+   "picked": "wall",
+   "calls": [
+    "light.turn_off light.wall"
+   ]
+  },
+  "spot body": {
+   "expected": "spot",
+   "picked": "spot",
+   "calls": [
+    "light.turn_off light.spot"
+   ]
+  },
+  "table under the chandelier": {
+   "expected": "nothing",
+   "calls": []
+  },
+  "hover": {
+   "cursor": true
+  },
+  "reachable by keyboard": 0,
+  "off, then half red": {
+   "models": 11,
+   "off": 0,
+   "on": 0.63,
+   "rebuilt": false
+  },
+  "unavailable": {
+   "glow": 0,
+   "calls": []
+  }
+ },
+ "lowered walls": {
+  "full": {
+   "floor": [
+    [
+     141,
+     131,
+     120
+    ],
+    [
+     200,
+     180,
+     152
+    ],
+    [
+     222,
+     214,
+     198
+    ]
+   ],
+   "lights": 1436,
+   "cut": false,
+   "sconce click": [
+    "light.turn_off light.wall"
+   ]
+  },
+  "facade": {
+   "floor": [
+    [
+     141,
+     131,
+     120
+    ],
+    [
+     200,
+     180,
+     152
+    ],
+    [
+     222,
+     214,
+     198
+    ]
+   ],
+   "lights": 1436,
+   "cut": true,
+   "sconce click": [
+    "light.turn_off light.wall"
+   ]
+  },
+  "nearest": {
+   "floor": [
+    [
+     141,
+     131,
+     120
+    ],
+    [
+     200,
+     180,
+     152
+    ],
+    [
+     222,
+     214,
+     198
+    ]
+   ],
+   "lights": 1436,
+   "cut": true,
+   "sconce click": [
+    "light.turn_off light.wall"
+   ]
+  }
+ },
+ "reader without edit rights": {
+  "confirmation asked": true,
+  "called before answer": [],
+  "after answer": [
+   "light.turn_off light.orbit"
+  ],
+  "lamp without confirmation": [
+   "light.turn_off light.floor"
+  ],
+  "can edit": false
+ },
+ "icon recovery": {
+  "GLB missing": {
+   "icons": 4,
+   "glow": {},
+   "lights": [
+    "orbit:210cm:6",
+    "wall:175cm:1",
+    "floor:136cm:1",
+    "spot:258cm:1"
+   ],
+   "choice kept": 4,
+   "icon": true
+  },
+  "old package": {
+   "icons": 4,
+   "glow": {},
+   "lights": [
+    "orbit:140cm:point",
+    "wall:140cm:point",
+    "floor:140cm:point",
+    "spot:140cm:point"
+   ],
+   "choice kept": 4,
+   "icon": true
+  },
+  "icon chosen": {
+   "icons": 4,
+   "glow": {},
+   "lights": [
+    "orbit:140cm:point",
+    "wall:140cm:point",
+    "floor:140cm:point",
+    "spot:140cm:point"
+   ],
+   "choice kept": 0,
+   "icon": true
+  },
+  "model chosen": {
+   "icons": 0,
+   "glow": {
+    "orbit": 0.9,
+    "wall": 0.9,
+    "floor": 0.9,
+    "spot": 0.9
+   },
+   "lights": [
+    "orbit:210cm:6",
+    "wall:175cm:1",
+    "floor:136cm:1",
+    "spot:258cm:1"
+   ],
+   "choice kept": 4,
+   "icon": false
+  }
+ },
+ "icon saved elsewhere": {
+  "model, 2D": {
+   "shines": [
+    317,
+    233
+   ],
+   "saved": [
+    440,
+    330
+   ]
+  },
+  "model, 3D": {
+   "shines": [
+    317,
+    233
+   ],
+   "light mask": [
+    317,
+    233
+   ],
+   "saved": [
+    440,
+    330
+   ]
+  },
+  "icon, 3D": {
+   "shines": [
+    440,
+    330
+   ],
+   "light mask": [
+    440,
+    330
+   ],
+   "saved": [
+    440,
+    330
+   ]
+  }
+ }
+}
