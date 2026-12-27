@@ -7,7 +7,7 @@ const settle = () => page.evaluate(async () => {
   await window.__hpTest.settled();
   for (let i = 0; i < 3; i++) await new Promise(done => requestAnimationFrame(done));
 });
-const ids = ['wall-left', 'wall-right', 'wide', 'round'];
+const ids = ['wall-left', 'wall-right', 'column', 'round'];
 const setup = async () => {
   await page.evaluate(async ids => {
     const c = window.__card;
@@ -25,7 +25,7 @@ const setup = async () => {
     config.settings = { ...config.settings, bg_mode: 'static', volumetric_view: false };
     window.__pushServerConfig(config);
     await window.__hpTest.setLayout({ 'wall-left': { s: 'f1', x: 2.8, y: 1 }, 'wall-right': { s: 'f1', x: 1.4, y: 1 },
-      wide: { s: 'f1', x: 2.2, y: 1.8 }, round: { s: 'f1', x: 1.4, y: 2.6 } });
+      column: { s: 'f1', x: 2.2, y: 1.8 }, round: { s: 'f1', x: 1.4, y: 2.6 } });
   }, ids);
   await page.waitForFunction(count => window.__card._deviceContacts?.scene?.shapes.size === count, ids.length);
 };
@@ -41,7 +41,7 @@ const read = () => page.evaluate(ids => {
   const left = Math.min(wall(525), wall(3475)), right = Math.max(wall(525), wall(3475));
   return { unit, left, right, y, markers: Object.fromEntries(ids.map(id => {
     const [cx, cy] = at(id), badge = id === 'round' ? null : rect(id, '.value-badge');
-    return [id, { cx, cy, fromLeft: (cx - left) / unit, dy: (cy - at('wide')[1]) / unit,
+    return [id, { cx, cy, fromLeft: (cx - left) / unit, dy: (cy - at('column')[1]) / unit,
       badgeGap: badge && (right - badge.right) / unit, badgeRight: !badge || badge.left > cx,
       walls: Object.values(scene.shapes.get(id).walls).length, joined: scene.component(id).length }];
   })) };
@@ -78,17 +78,54 @@ try {
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
   await setup();
   await show('devices', 180);
+  // A marker dropped beside a neighbour saved at 180° has no basis until its own
+  // save, and the card repaints in between. Hold the save back to observe that.
+  await page.evaluate(() => {
+    const runtime = window.__card._editorRuntimeOrThrow(), run = runtime._visualCommand.bind(runtime);
+    runtime._visualCommand = command => run(async () => {
+      for (let i = 0; i < 3; i++) await new Promise(done => requestAnimationFrame(done));
+      return command();
+    });
+  });
+  // The saved neighbour's badge showed a shorter value when it was placed.
+  const seed = async (id, x, narrower) => {
+    await page.evaluate(async ({ id, x, narrower }) => {
+      const c = window.__card;
+      window.__placed ??= structuredClone(c._layout);
+      const at = { x: x ?? window.__placed[id].x, y: window.__placed[id].y, s: 'f1' };
+      const { diameter, box } = c._deviceContacts.scene.shapes.get(id).marker;
+      await window.__hpTest.setLayout({ ...window.__placed, [id]: { ...at, contact_basis: { v: 1, at, diameter: diameter / 1000,
+        box: [box.left + narrower, box.top, box.right, box.bottom].map(v => v / 1000), turned: true } } });
+    }, { id, x, narrower });
+    await settle();
+  };
+  await seed('column', null, 60);
+  const roundHeld = await drag('round', now => [now.markers.column.cx + 2, now.markers.column.cy + 222 * now.unit]);
+  const roundDrop = await read();
+  checks.dropStaysUnderSavedBadge = roundDrop.markers.column.joined === 2 && same(roundHeld, roundDrop)
+    && near(roundDrop.markers.column.fromLeft, roundDrop.markers.round.fromLeft);
+  checks.viewMatchesDropUnderSavedBadge = same(roundDrop, await show('view', 180));
+  await show('devices', 180);
+  await seed('round', null, 0);
+  await drag('round', now => [now.left + 118 * now.unit, now.markers.round.cy]);
+  const badgeHeld = await drag('column', now => [now.markers.round.cx + 2, now.markers.round.cy + 222 * now.unit]);
+  const badgeDrop = await read();
+  checks.badgeStaysUnderSavedRoundAtWall = badgeDrop.markers.column.joined === 2 && same(badgeHeld, badgeDrop)
+    && badgeDrop.markers.column.walls === 1 && near(badgeDrop.markers.column.fromLeft, badgeDrop.markers.round.fromLeft);
+  await page.evaluate(() => window.__hpTest.setLayout(window.__placed));
+  await settle();
+
   // The magnet must take the side of the face that is on screen: the core at the
   // left wall and the badge at the right one.
   await drag('wall-left', now => [now.left + 118 * now.unit, now.markers['wall-left'].cy]);
   await drag('wall-right', now => [now.right - 408 * now.unit, now.markers['wall-right'].cy]);
-  const held = await drag('round', now => [now.markers.wide.cx + 2, now.markers.wide.cy + 222 * now.unit]);
+  const held = await drag('round', now => [now.markers.column.cx + 2, now.markers.column.cy + 222 * now.unit]);
   const editor = await read();
   checks.dragPreviewIsWhereTheMarkerLands = same(held, editor);
   checks.iconTouchesLeftWall = editor.markers['wall-left'].walls === 1 && editor.markers['wall-left'].fromLeft < 130;
   checks.badgeTouchesRightWallWithoutCrossing = editor.markers['wall-right'].walls === 1
     && editor.markers['wall-right'].badgeGap >= 0 && editor.markers['wall-right'].badgeGap < 40;
-  checks.columnJoined = editor.markers.wide.joined === 2 && near(editor.markers.wide.fromLeft, editor.markers.round.fromLeft);
+  checks.columnJoined = editor.markers.column.joined === 2 && near(editor.markers.column.fromLeft, editor.markers.round.fromLeft);
   checks.orientationSaved = await page.evaluate(() => Object.values(window.__card._layout)
     .filter(p => p.contact_basis).every(p => p.contact_basis.turned === true));
 
@@ -111,7 +148,7 @@ try {
   const uprightView = await show('view', 0), uprightEditor = await show('devices', 0);
   checks.uprightViewMatchesEditor = same(uprightView, uprightEditor);
   checks.contactsSurviveUpright = ['wall-left', 'wall-right'].every(id => uprightView.markers[id].walls === 1)
-    && uprightView.markers.wide.joined === 2 && near(uprightView.markers.wide.fromLeft, uprightView.markers.round.fromLeft)
+    && uprightView.markers.column.joined === 2 && near(uprightView.markers.column.fromLeft, uprightView.markers.round.fromLeft)
     && Object.values(uprightView.markers).every(m => m.badgeRight);
   checks.halfTurnRestoresPlaces = same(editor, await show('devices', 180));
 
@@ -123,7 +160,7 @@ try {
   checks.uprightPlacementMatchesAtHalfTurn = same(oldView, await show('devices', 180))
     && oldView.markers['wall-left'].badgeGap >= 0 && oldView.markers['wall-left'].walls === 1;
   checkAll(checks);
-  if (Object.values(checks).includes(false)) console.log(JSON.stringify({ editor, view, uprightView, oldView, staticGap }));
+  if (Object.values(checks).includes(false)) console.log(JSON.stringify({ editor, view, uprightView, roundHeld, roundDrop, badgeHeld, badgeDrop, oldView, staticGap }));
   await finish(browser, checks);
 } catch (error) {
   await browser.close();

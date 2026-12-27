@@ -2837,6 +2837,8 @@ export class HouseplanCard extends LitElement {
   /** #74: independent session-local history for manual device placements. */
   private _devicePositionHistory = new CommandStack<DeviceEditorHistoryState>(50, () => this._editorRuntime?.deviceStructure.prune(), true);
   private _devicePositionBusy = false;
+  /** Dropped, but its contact basis is not saved yet. */
+  private _droppedDeviceId: string | null = null;
   /** Wall-thickness tool dialog (docs/WALL-THICKNESS.md). */
   private _wallDialog: {
     a: number[]; b: number[];
@@ -11043,6 +11045,7 @@ export class HouseplanCard extends LitElement {
     this._suppressClick = true;
     window.setTimeout(() => { this._suppressClick = false; }, 0);
     this._devicePositionBusy = true;
+    this._droppedDeviceId = d.id;
     this.requestUpdate();
     const isCurrent = this._layoutIO.guard();
     const ownsPending = this._layoutIO.guard(true);
@@ -11071,7 +11074,7 @@ export class HouseplanCard extends LitElement {
         for(const s of [movement.before,...movement.before.related??[]])this._previewDevicePlacement(s.deviceId,s.placement);
         showToast(this._t('toast.pos_save_failed', { err: this._errText(error) }), 'toast.pos_save_failed');
       } finally {
-        if (ownsPending()) { this._devicePositionBusy = false; this.requestUpdate(); }
+        if (ownsPending()) { this._devicePositionBusy = false; this._droppedDeviceId = null; this.requestUpdate(); }
       }
     });
   }

@@ -309,7 +309,7 @@ export class DeviceContactRenderer {
       if (!metric) continue;
       const box = Object.fromEntries(Object.entries(metric).map(([k,v]) => [k, v * m.diameter])) as unknown as ContactRect;
       const { legacyDiameters, dragged, ...marker } = m;
-      // A live drag has no saved basis yet, so its authored point belongs to
+      // A drag or an unsaved drop has no basis yet, so its point belongs to
       // the face on screen. Other unsaved points keep upright recognition.
       measured.push(orientContactMarker({ ...marker, box }, uprightHalfTurn && !!dragged));
       nextElements.set(m.id, { element, ink });

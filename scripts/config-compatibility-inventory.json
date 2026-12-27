@@ -3321,7 +3321,7 @@
     {
       "id": "50c2684b7a796d63cb21804f",
       "path": "src/device-contact-card.ts",
-      "line": 111,
+      "line": 115,
       "text": "legacyDiameters: [surfaceBase * scale, neutralBase * scale] };",
       "occurrence": 1,
       "kind": "exclusion",
@@ -3371,7 +3371,7 @@
     {
       "id": "b256c15590de5ff65a022e49",
       "path": "src/device-contact-layout.ts",
-      "line": 160,
+      "line": 166,
       "text": "bases:ReadonlyMap<string,ContactMarker>,wallKey:string, legacy?: LegacyContactDiameters, uprightHalfTurn = false):ContactMarker[] {",
       "occurrence": 1,
       "kind": "exclusion",
@@ -3381,7 +3381,7 @@
     {
       "id": "33d3fef55d67e66c87b18347",
       "path": "src/device-contact-layout.ts",
-      "line": 163,
+      "line": 169,
       "text": "const inputKey=JSON.stringify([wallKey,markers,[...bases],legacy ? [...legacy] : null,uprightHalfTurn]);",
       "occurrence": 1,
       "kind": "exclusion",
@@ -3391,7 +3391,7 @@
     {
       "id": "d81d449d6c1a2aadfc98bb99",
       "path": "src/device-contact-layout.ts",
-      "line": 178,
+      "line": 184,
       "text": "const inferred = updated.length && legacy?.size ? legacyReferences(markers, fixed, legacy, walls, masonry) : null;",
       "occurrence": 1,
       "kind": "exclusion",
@@ -3401,7 +3401,7 @@
     {
       "id": "2ddf142c52973522821ec7a8",
       "path": "src/device-contact-layout.ts",
-      "line": 198,
+      "line": 204,
       "text": "if (legacy && groups.some(group => group.some(shape =>",
       "occurrence": 1,
       "kind": "exclusion",
@@ -4841,7 +4841,7 @@
     {
       "id": "8c44f2e59f8f99d4e1550f74",
       "path": "src/houseplan-card.ts",
-      "line": 3578,
+      "line": 3580,
       "text": "/** Compatibility aliases keep the performance/smoke diagnostic contract. */",
       "occurrence": 1,
       "kind": "exclusion",
@@ -4851,7 +4851,7 @@
     {
       "id": "08ee324332076e0032545433",
       "path": "src/houseplan-card.ts",
-      "line": 4087,
+      "line": 4089,
       "text": "/** UI projection. A legacy persisted `cover` is shown as `toggle`. */",
       "occurrence": 1,
       "kind": "branch",
@@ -4861,7 +4861,7 @@
     {
       "id": "32bd2af060ffa00bd361da4c",
       "path": "src/houseplan-card.ts",
-      "line": 5685,
+      "line": 5687,
       "text": "// The global LS_CFG stays wire-compatible for the static card and rollback,",
       "occurrence": 1,
       "kind": "exclusion",
@@ -4871,7 +4871,7 @@
     {
       "id": "b0c9b1e547d61209711bbbc8",
       "path": "src/houseplan-card.ts",
-      "line": 5887,
+      "line": 5889,
       "text": "&& this._serverCanWrite !== false && !this._incompatibleCoordinates ? vp.mode : null;",
       "occurrence": 1,
       "kind": "branch",
@@ -4881,7 +4881,7 @@
     {
       "id": "0fe763009b6c281e7b9e9664",
       "path": "src/houseplan-card.ts",
-      "line": 6182,
+      "line": 6184,
       "text": "} catch { /* missing/private/legacy unscoped data is a one-time miss */ }",
       "occurrence": 1,
       "kind": "exclusion",
@@ -4891,7 +4891,7 @@
     {
       "id": "19a9ce062383a29b80b0e3cf",
       "path": "src/houseplan-card.ts",
-      "line": 6659,
+      "line": 6661,
       "text": "// spaceModels(), and the twin missed the legacy-store fallbacks the shared",
       "occurrence": 1,
       "kind": "branch",
@@ -4901,7 +4901,7 @@
     {
       "id": "f19f4ac31ec36d58ec6fad99",
       "path": "src/houseplan-card.ts",
-      "line": 7156,
+      "line": 7158,
       "text": "private get _incompatibleCoordinates(): boolean { return this._coordinateLock.incompatible; }",
       "occurrence": 1,
       "kind": "branch",
@@ -4911,7 +4911,7 @@
     {
       "id": "7af38638db4cebb2f77aa9f5",
       "path": "src/houseplan-card.ts",
-      "line": 7210,
+      "line": 7212,
       "text": "if (this._pendingNavMode && (this._serverCanWrite === false || this._kiosk || this._incompatibleCoordinates)) {",
       "occurrence": 1,
       "kind": "branch",
@@ -4921,7 +4921,7 @@
     {
       "id": "0e3b763df8583dc330780669",
       "path": "src/houseplan-card.ts",
-      "line": 9799,
+      "line": 9801,
       "text": "const legacyAngle = this._config?.rotation;",
       "occurrence": 1,
       "kind": "branch",
@@ -4931,7 +4931,7 @@
     {
       "id": "226a1863de7c02f133b8c7fa",
       "path": "src/houseplan-card.ts",
-      "line": 9800,
+      "line": 9802,
       "text": "if (this.panelHost) return this._externalScreen.rotation ?? devicePlanRotation.get(this._space, legacyAngle);",
       "occurrence": 1,
       "kind": "branch",
@@ -4941,7 +4941,7 @@
     {
       "id": "a8729443fa19b9eab1402b85",
       "path": "src/houseplan-card.ts",
-      "line": 9803,
+      "line": 9805,
       "text": "?? (validPlanRotation(authored) ? authored : devicePlanRotation.get(this._space, legacyAngle, this._kiosk));",
       "occurrence": 1,
       "kind": "branch",
@@ -4951,7 +4951,7 @@
     {
       "id": "6840d52201f0947f6ddfa3e2",
       "path": "src/houseplan-card.ts",
-      "line": 11212,
+      "line": 11215,
       "text": "// evidence that retires the previous touch compatibility tail.",
       "occurrence": 1,
       "kind": "exclusion",
@@ -4961,7 +4961,7 @@
     {
       "id": "1fb92d164f4a81e1917a282b",
       "path": "src/houseplan-card.ts",
-      "line": 11219,
+      "line": 11222,
       "text": "// Touch owns pinch compatibility before any node-menu activation.",
       "occurrence": 1,
       "kind": "exclusion",
@@ -4971,7 +4971,7 @@
     {
       "id": "66a26ed49acf097440b1c580",
       "path": "src/houseplan-card.ts",
-      "line": 11605,
+      "line": 11608,
       "text": "// Writing on every mode/space change also migrates legacy",
       "occurrence": 1,
       "kind": "exclusion",
@@ -4981,7 +4981,7 @@
     {
       "id": "603bbd107092105eb9f4cef7",
       "path": "src/houseplan-card.ts",
-      "line": 11808,
+      "line": 11811,
       "text": "* Room-boundary walls are derived from rooms, so the legacy per-space",
       "occurrence": 1,
       "kind": "branch",
@@ -4991,7 +4991,7 @@
     {
       "id": "62a7fb12f4e1e34e5476209d",
       "path": "src/houseplan-card.ts",
-      "line": 11810,
+      "line": 11813,
       "text": "* `partitions` collection and must never be confused with that legacy field.",
       "occurrence": 1,
       "kind": "branch",
@@ -5001,7 +5001,7 @@
     {
       "id": "48fe04bcebd5e316b285416d",
       "path": "src/houseplan-card.ts",
-      "line": 11859,
+      "line": 11862,
       "text": "? (await import('./graph-write-change')).legacyGraphWriteChange(accepted, canonicalCandidate, this._haGraphChangeApi===2?2:1) : undefined;",
       "occurrence": 1,
       "kind": "branch",
@@ -5011,7 +5011,7 @@
     {
       "id": "a41860e06e9d28c2ceb8cee2",
       "path": "src/houseplan-card.ts",
-      "line": 12044,
+      "line": 12047,
       "text": "// Keep the compatibility click from this cancelled pointer blocked, but",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5021,7 +5021,7 @@
     {
       "id": "20e046f63814dbfcfcf7cda2",
       "path": "src/houseplan-card.ts",
-      "line": 12153,
+      "line": 12156,
       "text": "/** Rooms of the current space as render-unit polygons (legacy rects converted). */",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5031,7 +5031,7 @@
     {
       "id": "bb23e5ef77183082f682dcdb",
       "path": "src/houseplan-card.ts",
-      "line": 12224,
+      "line": 12227,
       "text": "// stay the legacy render input until the Stage 4 graph renderer.",
       "occurrence": 1,
       "kind": "branch",
@@ -5041,7 +5041,7 @@
     {
       "id": "b0b0190f13608a7e2b749c79",
       "path": "src/houseplan-card.ts",
-      "line": 12229,
+      "line": 12232,
       "text": "const resolution = resolvePartitionOpeningCompat(",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5051,7 +5051,7 @@
     {
       "id": "5aed396a4dbe0df7a76cec2e",
       "path": "src/houseplan-card.ts",
-      "line": 13662,
+      "line": 13665,
       "text": "// Legacy/split dialog closure appends a render-only edge and records its",
       "occurrence": 1,
       "kind": "branch",
@@ -5061,7 +5061,7 @@
     {
       "id": "3db184bda1095ae0f3ca22ef",
       "path": "src/houseplan-card.ts",
-      "line": 13880,
+      "line": 13883,
       "text": "// #42: structured JSON details first; the legacy \"space=..;..\" format",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5071,7 +5071,7 @@
     {
       "id": "dcfa58161a3b2344c65c1e70",
       "path": "src/houseplan-card.ts",
-      "line": 13881,
+      "line": 13884,
       "text": "// stays accepted for one beta (deprecated 2026-08-30, remove with the",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5081,7 +5081,7 @@
     {
       "id": "74cb615b99e8a6dfd7c553b3",
       "path": "src/houseplan-card.ts",
-      "line": 13913,
+      "line": 13916,
       "text": "const match = raw.match(/margin_cm=([^;}\"]*)/); // legacy format, one beta",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5091,7 +5091,7 @@
     {
       "id": "889e6e1fb4d1f488ec62835b",
       "path": "src/houseplan-card.ts",
-      "line": 13941,
+      "line": 13944,
       "text": "/** Persist only deliberate role/appearance edits; untouched legacy absence stays absent. */",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5101,7 +5101,7 @@
     {
       "id": "71dbf891223a4859861fbc87",
       "path": "src/houseplan-card.ts",
-      "line": 13946,
+      "line": 13949,
       "text": "/** Preserve absent/default and legacy cover until the user edits the select. */",
       "occurrence": 1,
       "kind": "branch",
@@ -5111,7 +5111,7 @@
     {
       "id": "e4af6da576a50dfad01f0926",
       "path": "src/houseplan-card.ts",
-      "line": 16330,
+      "line": 16333,
       "text": "space-card, so the two renderers agree. The compatibility",
       "occurrence": 1,
       "kind": "exclusion",
@@ -5121,7 +5121,7 @@
     {
       "id": "581d468ba9999368cb6c3d60",
       "path": "src/houseplan-card.ts",
-      "line": 18000,
+      "line": 18003,
       "text": "// A legacy/future writer may have left door bindings on a passage. They",
       "occurrence": 1,
       "kind": "exclusion",

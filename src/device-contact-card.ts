@@ -36,6 +36,8 @@ interface ContactCard extends FloorKeySource {
   _invalidateDeviceHitGeometry(): void;
   _layout: Record<string,{x:number;y:number;s?:string;contact_basis?:unknown}>;
   _deviceDrag?: {id:string;pointerId:number;moved:boolean;lastPointer?:{clientX:number;clientY:number;altKey:boolean}} | null;
+  _devicePositionBusy?: boolean;
+  _droppedDeviceId?: string | null;
   _pointerMoveNow(ev:PointerEvent,d:DevItem):void;
   requestUpdate(): void;
 }
@@ -98,6 +100,8 @@ export function syncHouseplanDeviceContacts(value: object, renderer: DeviceConta
     const height = markerHeightGeometry(d.marker.height_cm, basis.sceneUnitsPerCm, wallTop, 0);
     return height.level === 'auto' ? [] : [[d.id, height] as const];
   })) : undefined;
+  // A drop keeps the orientation it was made in until its basis is saved.
+  const placing = host._deviceDrag?.moved ? host._deviceDrag.id : host._devicePositionBusy ? host._droppedDeviceId : null;
   const wasReflowed=renderer.reflowed, previousStatus = renderer.resizeStatus;
   const changed = renderer.sync(host.renderRoot, { key, enabled: true, walls: wall.walls, masonry: wall.masonry,
     space:space.id,layout:host._layout,rotation:plane ? 0 : host._rotation,plane, elevations,
@@ -106,7 +110,7 @@ export function syncHouseplanDeviceContacts(value: object, renderer: DeviceConta
     markers: icons.map((d) => {
       const scale = host._devicePresentation(d).scale;
       return { id: d.id, ...host._pos(d,false), virtual: d.virtual === true || d.bindingKind === 'virtual',
-        ...(host._deviceDrag?.moved && host._deviceDrag.id === d.id ? { dragged: true } : {}),
+        ...(placing === d.id ? { dragged: true } : {}),
         diameter: nominalDeviceCore(effectiveDeviceBaseSize(size > 8 ? 2.5 : size), iconUnit(space), scale, iconScale),
         legacyDiameters: [surfaceBase * scale, neutralBase * scale] };
     }) });

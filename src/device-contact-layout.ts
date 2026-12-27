@@ -88,16 +88,22 @@ function anchored(shape:ContactShape,walls:readonly ContactWall[]):ContactShape 
 function follow(a: ContactShape, b: ContactShape, ra: ContactShape, rb: ContactShape, uprightHalfTurn: boolean): ContactShape {
   const side=joinedContactSide(ra,rb,false);
   if(!side) return b;
-  const ab=contactBoxIn(a),ar=contactBoxIn(ra),br=contactBoxIn(rb),box=b.box;
+  const ab=contactBoxIn(a),box=b.box;
   const vertical=side==='top'||side==='bottom';
   const low=vertical?'left':'top',high=vertical?'right':'bottom';
-  const edge = near(ar[low],br[low]) ? low : near(ar[high],br[high]) ? high : null;
+  // One marker may have been placed upright and the other on a half-turned
+  // plan. Compare their visible edges in the orientation of the follower.
+  const turned = !!rb.marker.turned, mixed = !!ra.marker.turned !== turned;
+  const common = (first: ContactShape) => {
+    const ar=contactBoxIn(first),br=contactBoxIn(rb);
+    return near(ar[low],br[low]) ? low : near(ar[high],br[high]) ? high : null;
+  };
+  const authored = common(ra);
   // Free rows and columns keep their visible alignment. A shared real wall
   // keeps its world edge when the upright faces reverse in plan coordinates.
-  const wall = edge && ra.walls[edge];
-  // A reference authored on a half-turned plan already has that orientation.
-  const reversed = uprightHalfTurn !== !!rb.marker.turned;
-  const alignEdge = edge && reversed && (!wall || wall !== rb.walls[edge]) ? oppositeContactSide[edge] : edge;
+  const onWall = authored && ra.walls[authored] && ra.walls[authored] === rb.walls[authored];
+  const edge = mixed && !onWall ? common(template(orientContactMarker(ra.marker,turned),ra)) : authored;
+  const alignEdge = edge && uprightHalfTurn !== turned && !onWall ? oppositeContactSide[edge] : edge;
   const align = alignEdge ? ab[alignEdge]-box[alignEdge] : (ab[low]+ab[high]-box[low]-box[high])/2;
   const depth=contactShapeJoinDepth(a,b,side);
   const distance=side==='right'?ab.right-depth-box.left:side==='left'?ab.left+depth-box.right

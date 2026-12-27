@@ -121,3 +121,42 @@ test('#2041 a group placed at a half-turn keeps its place there and its visible 
     assert.equal(shown[1].box.right, 25.375+width, 'the badge stays on the right on screen');
   }
 });
+
+test('#2041 references authored at different orientations keep the icons they lined up on screen', () => {
+  const face = (id, x, y, extra) => ({id,x,y,diameter:40,box:{left:-25.375,right:25.375+extra,top:-25.375,bottom:25.375}});
+  // At a half-turn, icon under icon: the plan right edges coincide there.
+  const touching = 700 - 25.375 - .375;
+  const wall = {id:'wall',a:[700,100],b:[700,700],normal:[-1,0]};
+  for (const [badge, round] of [['a','b'],['b','a']]) for (const turnedId of [badge, round]) for (const walls of [[], [wall]]) {
+    // An upright badge at this place would cross the wall: no such placement exists.
+    if (walls.length && turnedId === round) continue;
+    const x = walls.length ? touching : 600, label = `${badge}/${turnedId}/${walls.length}`;
+    const live = [face(badge,x,300,60),face(round,x,345,0)].sort((m,n) => m.id.localeCompare(n.id));
+    const saved = orientContactMarker(live.find(m => m.id === turnedId), true);
+    const place = (width, turned) => {
+      const input = live.map(m => m.id === badge ? {...m,box:{...m.box,right:25.375+width}} : m);
+      return new DeviceContactLayout().resolve(input,walls,[],new Map([[turnedId,saved]]),'floor',new Map(),turned);
+    };
+    for (const width of [60,150]) {
+      const placed = place(width, true);
+      assert.ok(placed.every(m => Math.abs(m.x-x) < 1e-6), `${label}: ${placed.map(m => m.x)}`);
+      const scene = new DeviceContactScene(placed,walls);
+      assert.deepEqual([...scene.edges.get(badge)], [round], label);
+      if (walls.length) assert.ok(placed.every(m => scene.shapes.get(m.id).walls.right === 'wall'), label);
+    }
+  }
+});
+
+test('#2041 a wall shared by differently authored references stays shared at a half-turn', () => {
+  // The turned badge touches the left wall with its text, the upright one with its icon.
+  const wall = {id:'wall',a:[300,100],b:[300,700],normal:[1,0]};
+  const face = (id, x, y, extra) => ({id,x,y,diameter:40,box:{left:-25.375,right:25.375+extra,top:-25.375,bottom:25.375}});
+  for (const [first, second] of [['a','b'],['b','a']]) {
+    const turned = orientContactMarker(face(first,300.375+85.375,300,60),true), upright = face(second,300.375+25.375,345,90);
+    const placed = new DeviceContactLayout().resolve([orientContactMarker(turned,false),upright],[wall],[],
+      new Map([[first,turned]]),'floor',new Map(),true);
+    const scene = new DeviceContactScene(placed,[wall]);
+    assert.ok(placed.every(m => scene.shapes.get(m.id).walls.left === 'wall'), JSON.stringify(placed));
+    assert.deepEqual([...scene.edges.get(first)], [second]);
+  }
+});
