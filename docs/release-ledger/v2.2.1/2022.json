@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 2022,
+  "baseStable": "v2.2.1",
+  "category": "line-fix",
+  "rationale": "Refresh the finite standalone icon inventory after the first-plan screen and editor toolbar changes in the 2.3.0 cycle; the mismatch never shipped."
+}
