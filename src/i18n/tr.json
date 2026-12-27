@@ -228,6 +228,8 @@
   "first.agent_note": "Aracıyı MCP ile bağlayıp bir çizim veya açıklama paylaşın.",
   "first.sample": "Örnek açın",
   "first.sample_note": "Mobilyalı bir katı içe aktarın ve 3B görünümde inceleyin.",
+  "first.sample_title": "Mobilyalı örnek",
+  "first.sample_room": "Mobilya sergisi",
   "first.floors": "Home Assistant katları",
   "first.floors_note": "Katları seçin. Her kat için bir plan çizin veya görsel yükleyin.",
   "first.sample_error": "Örnek açılamadı. Tekrar deneyin.",

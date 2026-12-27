@@ -208,8 +208,10 @@ const COLD_SURFACES = {
   },
   onboarding: {
     hosts: 'card', expect: 'hp-dialog .hpf-card',
-    run: `c._onboardingShown = false; c._serverCfg = { ...c._serverCfg, spaces: [] }; c._model = [];
+    run: `c._serverCfg = { ...c._serverCfg, spaces: [] }; c._model = [];
       c.hass = { ...c.hass, floors: {}, areas: {} };
+      await __hpEq.settle(c);
+      root.querySelector('[data-hp="trace-space"]')?.click();
       for (let i = 0; i < 60 && !(c._onboardingRuntime && root.querySelector('hp-dialog')); i++) {
         await __hpEq.settle(c);
       }`,

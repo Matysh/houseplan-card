@@ -108,7 +108,9 @@ try {
   assert.equal(popup.url(), 'https://houseplan.tech/convert/'); await popup.close();
   assert.equal(await writes(page), 0);
   out.converterOpensOnlyOnActivation = true;
-  await page.locator('[data-hp=import-floors]').click();
+  const floorChoice = page.locator('[data-hp=import-floors]');
+  await floorChoice.focus();
+  await page.keyboard.press('Enter');
   await floors(page).waitFor();
   assert.equal(await floors(page).locator('a[href*="/convert"]').count(), 0);
   const selected = floors(page).locator('input[type=checkbox]');
@@ -119,15 +121,33 @@ try {
   assert.match(await floors(page).locator('[data-hp=dialog-confirm]').innerText(), /1/);
   await floors(page).locator('button.close').click(); await floors(page).waitFor({ state: 'detached' });
   assert.ok(await startPanel(page).isVisible());
-  await page.locator('[data-hp=trace-space]').click();
+  await page.waitForFunction(() => window.__card.renderRoot.querySelector('[data-hp=import-floors]')?.matches(':focus'));
+  const traceChoice = page.locator('[data-hp=trace-space]');
+  await traceChoice.focus();
+  await page.keyboard.press('Enter');
   const trace = page.locator('hp-dialog[data-kind=onboarding]');
   await trace.waitFor();
   assert.ok(await trace.locator('input[name=plansrc][data-value=file]').isChecked());
   await trace.locator('button.close').click();
   await trace.waitFor({ state: 'detached' });
   assert.ok(await startPanel(page).isVisible());
+  await page.waitForFunction(() => window.__card.renderRoot.querySelector('[data-hp=trace-space]')?.matches(':focus'));
   assert.equal(await writes(page), 0);
   out.cancelDoesNotWrite = true;
+  assert.ok(await page.evaluate(async () => {
+    const card = window.__card;
+    card._loadOk = false;
+    card.requestUpdate();
+    try {
+      await card.updateComplete;
+      const empty = card.renderRoot.querySelector('[data-hp=empty]');
+      return !!empty && !empty.querySelector('.muted, button');
+    } finally {
+      card._loadOk = true;
+      card.requestUpdate();
+      await card.updateComplete;
+    }
+  }), 'reload of an empty installation has neither a read-only warning nor setup actions');
   // Ordinary backend subscription inputs: a restored/created plan hides the hint;
   // deletion of the last space restores it, with no first-visit storage flag.
   for (const spaces of [[{ id: 'restored', title: 'Restored', coordinate_version: 1, rooms: [] }], []]) {

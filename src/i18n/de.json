@@ -228,6 +228,8 @@
   "first.agent_note": "Agenten über MCP verbinden und eine Skizze oder Beschreibung senden.",
   "first.sample": "Beispiel öffnen",
   "first.sample_note": "Ein möbliertes Stockwerk importieren und in 3D ansehen.",
+  "first.sample_title": "Möbliertes Beispiel",
+  "first.sample_room": "Möbelausstellung",
   "first.floors": "Home Assistant-Etagen",
   "first.floors_note": "Etagen auswählen und für jede einen Plan zeichnen oder ein Bild hochladen.",
   "first.sample_error": "Das Beispiel konnte nicht geöffnet werden. Bitte erneut versuchen.",

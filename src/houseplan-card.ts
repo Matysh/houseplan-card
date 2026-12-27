@@ -3888,8 +3888,15 @@ export class HouseplanCard extends LitElement {
     return this._runFirstPlanAction(async current => {
       if (!this._canImportEmptyBackup) return;
       try {
-        const example = await loadFirstPlanExample();
+        const bundled = await loadFirstPlanExample();
         if (!current() || !this._canImportEmptyBackup) return;
+        // The bundled showroom is also used unmodified by the furniture tests.
+        // Localize a copy at the point of import, without altering geometry or IDs.
+        const example = structuredClone(bundled);
+        for (const space of example.payload.config.spaces) {
+          space.title = this._t('first.sample_title');
+          for (const room of space.rooms) room.name = this._t('first.sample_room');
+        }
         const file = new File([JSON.stringify(example)], 'houseplan-space-furniture-showroom.json', { type: 'application/json' });
         await this._importEmptyFile(file, 'example-space', current);
       } catch {
@@ -15347,7 +15354,9 @@ export class HouseplanCard extends LitElement {
           <div class="empty hpf-empty-state" data-hp="empty">
             <ha-icon icon="mdi:floor-plan" class="big"></ha-icon>
             <p>${this._t('empty.no_spaces')}</p>
-            <p class="muted">${this._t(this._serverStorage ? 'empty.read_only' : 'empty.install')}</p>
+            ${!this._serverStorage || this._loadOk
+              ? html`<p class="muted">${this._t(this._serverStorage ? 'empty.read_only' : 'empty.install')}</p>`
+              : nothing}
             <hp-plan-converter-info placement="empty" .language=${langOf(this._presentation, this._config?.language)}></hp-plan-converter-info>
           </div>`}
         ${dialogPresence(this._spaceDialog && !this._startingPlan && !this._agentFloor.dialog

@@ -228,6 +228,8 @@
   "first.agent_note": "Connect an agent via MCP and share a sketch or description.",
   "first.sample": "Open an example",
   "first.sample_note": "Import a furnished floor and explore it in 3D.",
+  "first.sample_title": "Furnished example",
+  "first.sample_room": "Furniture showroom",
   "first.floors": "Home Assistant floors",
   "first.floors_note": "Choose floors. For each one, draw a plan or upload an image.",
   "first.sample_error": "Could not open the example. Try again.",

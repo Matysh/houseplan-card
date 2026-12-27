@@ -449,8 +449,9 @@ try {
   assert.ok(await example.page.evaluate(() => {
     const { document } = Object.values(window.emptyImportFixture.tokens)[0];
     const space = document.payload.config.spaces[0];
-    return !!space.plan_graph && space.decor.some(item => item.kind === 'furniture');
-  }));
+    return !!space.plan_graph && space.decor.some(item => item.kind === 'furniture')
+      && space.title === 'Furnished example' && space.rooms[0].name === 'Furniture showroom';
+  }), 'the preview receives localized title and room alongside the original furniture and graph');
   assert.equal(await applies(example.page), 0);
   await cancel(example.page);
   assert.equal(await openExample.evaluate(el => el.matches(':focus')), true);

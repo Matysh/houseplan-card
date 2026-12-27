@@ -36,9 +36,10 @@ export function firstPlan(t: (key: I18nKey) => string, options: StartOptions) {
     <span class="start-label"><strong>${t(title)}</strong><span>${note}</span></span>
     <ha-icon class="start-arrow" aria-hidden="true"
       icon=${external ? 'mdi:open-in-new' : 'mdi:chevron-right'}></ha-icon>`;
-  // Keep the example's trigger focusable while loading so both dialog shells
-  // remember it as the opener. The handler also guards the current write authority.
-  const openExample = () => { if (!options.busy) options.sample(); };
+  // Keep modal triggers focusable while loading so both dialog shells
+  // remember the opener. The card guards current write authority on activation.
+  const open = (action: () => void) => () => { if (!options.busy) action(); };
+  const modalBusy = options.busy ? 'true' : nothing;
   return html`<section class="empty first-plan" data-hp="empty" aria-labelledby="first-plan-title">
     <div class="start-inner">
       <h2 id="first-plan-title">${t('first.title')}</h2>
@@ -46,20 +47,20 @@ export function firstPlan(t: (key: I18nKey) => string, options: StartOptions) {
         <button type="button" class="btn start-choice" data-hp="create-space" ?disabled=${options.busy} @click=${options.draw}>
           ${row('mdi:pencil-ruler', 'first.draw', t('first.draw_note'))}</button>
         ${options.canTrace ? html`<button type="button" class="btn start-choice" data-hp="trace-space"
-          ?disabled=${options.busy} @click=${options.trace}>
+          aria-disabled=${modalBusy} @click=${open(options.trace)}>
           ${row('mdi:image-outline', 'first.image', t('first.image_note'))}</button>` : nothing}
         <a class="btn start-choice" data-hp="convert-space" href=${PLAN_CONVERTER.url} target="_blank" rel="noopener noreferrer">
           ${row('mdi:file-swap-outline', 'first.convert', 'Sweet Home 3D, Easy Floorplan, IFC, Picture Elements', true)}</a>
         ${options.hasAgent ? html`<button type="button" class="btn start-choice" data-hp="agent-floor-open"
-          ?disabled=${options.busy} @click=${options.agent}>
+          aria-disabled=${modalBusy} @click=${open(options.agent)}>
           ${row('mdi:creation-outline', 'first.agent', t('first.agent_note'))}</button>` : nothing}
         ${options.canImport ? html`<button type="button" class="btn start-choice" data-hp="example-space"
-          aria-disabled=${options.busy ? 'true' : nothing} @click=${openExample}>
+          aria-disabled=${modalBusy} @click=${open(options.sample)}>
           ${row('mdi:floor-plan', 'first.sample', t('first.sample_note'))}</button>` : nothing}
       </div>
       <div class="start-extras empty-actions">
         ${options.hasFloors ? html`<button class="btn ghost" type="button" data-hp="import-floors"
-          ?disabled=${options.busy} @click=${options.floors}>
+          aria-disabled=${modalBusy} @click=${open(options.floors)}>
           <ha-icon icon="mdi:layers-triple-outline" aria-hidden="true"></ha-icon>${t('first.floors')}</button>` : nothing}
         ${options.canImport ? html`<button class="btn ghost" type="button" data-hp="import-backup"
           ?disabled=${options.busy} @click=${(e: Event) => ((e.currentTarget as HTMLElement).nextElementSibling as HTMLInputElement).click()}>

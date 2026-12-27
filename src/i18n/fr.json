@@ -228,6 +228,8 @@
   "first.agent_note": "Connectez un agent via MCP et envoyez un croquis ou une description.",
   "first.sample": "Ouvrir un exemple",
   "first.sample_note": "Importez un étage meublé et explorez-le en 3D.",
+  "first.sample_title": "Exemple meublé",
+  "first.sample_room": "Salle d’exposition de meubles",
   "first.floors": "Étages Home Assistant",
   "first.floors_note": "Choisissez les étages. Pour chacun, dessinez un plan ou importez une image.",
   "first.sample_error": "Impossible d’ouvrir l’exemple. Réessayez.",

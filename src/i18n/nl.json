@@ -228,6 +228,8 @@
   "first.agent_note": "Verbind een agent via MCP en deel een schets of beschrijving.",
   "first.sample": "Voorbeeld openen",
   "first.sample_note": "Importeer een ingerichte verdieping en bekijk deze in 3D.",
+  "first.sample_title": "Gemeubileerd voorbeeld",
+  "first.sample_room": "Meubelshowroom",
   "first.floors": "Home Assistant-verdiepingen",
   "first.floors_note": "Kies de verdiepingen. Teken voor elke verdieping een plattegrond of upload een afbeelding.",
   "first.sample_error": "Kan het voorbeeld niet openen. Probeer het opnieuw.",
