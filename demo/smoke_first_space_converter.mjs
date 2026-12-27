@@ -47,11 +47,33 @@ try {
     assert.equal(await page.locator('[data-hp=create-space], [data-hp=import-backup]').count(), 0);
     assert.equal(await floors(page).count(), 0);
     assert.equal(await empty(page).count(), 1);
+    if (options.storage === false)
+      assert.match(await page.locator('[data-hp=empty]').innerText(), /Install the House Plan integration/);
     assert.ok(!requests.some(url => /houseplan-editor-runtime|houseplan-onboarding-runtime|settings-dialogs|hp-settings-select/.test(url)),
       'passive information must not load the editor/settings graph');
     assert.equal(await writes(page), 0);
   }
   out.rightsStorageAndKiosk = true;
+  {
+    const { page } = await start({ language: 'ru', width: 320, readError: 'coordinate_recovery_required', waitHint: false });
+    const warning = page.locator('[data-hp=empty][role=alert]');
+    await warning.waitFor();
+    const message = await warning.innerText();
+    assert.match(message, /Не удалось открыть сохранённый план/);
+    assert.match(message, /Исходные данные сохранены/);
+    assert.match(message, /Настройки → Система → Устранение проблем/);
+    assert.doesNotMatch(message, /Установите интеграцию|Пространств пока нет/);
+    assert.equal(await empty(page).count(), 0);
+    assert.equal(await startPanel(page).count(), 0);
+    await page.evaluate(async () => {
+      window.firstSpaceFixture.readError = null;
+      await window.__card._loadFromServer();
+    });
+    await startPanel(page).waitFor();
+    assert.equal(await warning.count(), 0);
+    assert.equal(await writes(page), 0);
+    out.planRecoveryClearsAfterSuccessfulRead = true;
+  }
   {
     // A stable (even non-writable) HA context at both completions can hide
     // accidental coupling to its write lease. Hold the actual Retry request

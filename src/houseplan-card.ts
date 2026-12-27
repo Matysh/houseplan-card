@@ -1198,6 +1198,7 @@ export class HouseplanCard extends LitElement {
     if (before) this._coordinateLock.observeEnvironment(before.connected, authorityChanged);
     const readChanged = !!before && before.permissions.read !== environment.permissions.read;
     if (authorityChanged || readChanged) {
+      this._planRecoveryRequired = false;
       this._catalogAboutOpen = false;
       if (before?.permissions.read && (this._loadOk || this._continuity.hasCompleteFrame))
         this._awaiting3dAuthority = true;
@@ -1527,6 +1528,7 @@ export class HouseplanCard extends LitElement {
   private get _layoutContentFingerprint(): string { return this._adoption.layoutFingerprint; }
   private set _layoutContentFingerprint(layoutFingerprint: string) { this._adoption.seedIdentity({ layoutFingerprint }); }
   private _serverStorage = false;
+  private _planRecoveryRequired = false;
   private _loadOk = false;
   /** null until config/get answers; then mirrors auth.may_write for this user. */
   private _serverCanWrite: boolean | null = null;
@@ -7260,6 +7262,7 @@ export class HouseplanCard extends LitElement {
           // exactly here — the bodies are adopted.
           const restoring = this._awaiting3dAuthority;
           this._awaiting3dAuthority = false;
+          this._planRecoveryRequired = false;
           this._loadOk = true;
           // The replacement authority clears the old scene before this paired
           // read. Arm 3D recovery here when the new projection is known.
@@ -7292,6 +7295,8 @@ export class HouseplanCard extends LitElement {
         this._ensureLiveSyncSubscriptions();
     } catch (e) {
       if (!isCurrent()) return;
+      if ((e as { code?: string } | null)?.code === 'coordinate_recovery_required')
+        this._planRecoveryRequired = true;
       if (this._serverCfg) {
         // DEV-B703-02: this instance already RENDERS a valid config (the LS
         // snapshot, or an earlier successful load). A failing socket is a
@@ -15350,7 +15355,12 @@ export class HouseplanCard extends LitElement {
           <div class="title hpf-heading hpf-heading-inline"><ha-icon icon="mdi:home-city"></ha-icon>${this._config.title || this._t('card.title')}</div>
         </div>`}
         ${this._coordinateLock.renderUpdateNotice()}
-        ${this._showStartChoices ? this._renderFirstPlan() : html`
+        ${this._planRecoveryRequired ? html`
+          <div class="empty hpf-empty-state" data-hp="empty" role="alert">
+            <ha-icon icon="mdi:alert-circle-outline" class="big"></ha-icon>
+            <p>${this._t('empty.recovery_title')}</p>
+            <p class="muted">${this._t('empty.recovery_hint')}</p>
+          </div>` : this._showStartChoices ? this._renderFirstPlan() : html`
           <div class="empty hpf-empty-state" data-hp="empty">
             <ha-icon icon="mdi:floor-plan" class="big"></ha-icon>
             <p>${this._t('empty.no_spaces')}</p>

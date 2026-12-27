@@ -234,6 +234,8 @@
   "first.floors_note": "Kies de verdiepingen. Teken voor elke verdieping een plattegrond of upload een afbeelding.",
   "first.sample_error": "Kan het voorbeeld niet openen. Probeer het opnieuw.",
   "empty.no_spaces": "Nog geen verdiepingen.",
+  "empty.recovery_title": "Het opgeslagen plan kan niet worden geopend.",
+  "empty.recovery_hint": "De oorspronkelijke gegevens zijn bewaard. Ga in Home Assistant naar Instellingen → Systeem → Reparaties voor de oorzaak en de volgende stappen.",
   "empty.import_backup": "Back-up importeren",
   "nav.spaces": "House Plan-verdiepingen",
   "empty.read_only": "Er zijn geen verdiepingen ingesteld. Vraag een beheerder om er een toe te voegen.",

@@ -234,6 +234,8 @@
   "first.floors_note": "Katları seçin. Her kat için bir plan çizin veya görsel yükleyin.",
   "first.sample_error": "Örnek açılamadı. Tekrar deneyin.",
   "empty.no_spaces": "Henüz mekân yok.",
+  "empty.recovery_title": "Kayıtlı plan açılamadı.",
+  "empty.recovery_hint": "Orijinal verileriniz korundu. Nedeni ve izlenecek adımları görmek için Home Assistant’ta Ayarlar → Sistem → Onarımlar bölümünü açın.",
   "empty.import_backup": "Yedeği içe aktar",
   "nav.spaces": "House Plan mekânları",
   "empty.read_only": "Hiç mekân yapılandırılmamış. Yöneticiden bir mekân eklemesini isteyin.",

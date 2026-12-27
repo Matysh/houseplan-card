@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2033,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "In v2.2.1 a refused plan conversion can show the empty installation prompt even though the integration has retained the original data and reported the problem to Home Assistant.",
+  "summary": {
+    "ru": "Если сохранённый план требует восстановления, карточка подсказывает, где найти причину и дальнейшие действия в Home Assistant.",
+    "en": "When a saved plan requires recovery, the card shows where to find the cause and next steps in Home Assistant."
+  }
+}

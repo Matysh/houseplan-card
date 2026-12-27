@@ -6,7 +6,7 @@ export async function mountFirstSpace(page, options = {}) {
     const saved = options.persistConfig ? JSON.parse(sessionStorage.getItem(key)) : null;
     const fixture = {
       config: saved?.config ?? { model_version: 10, spaces: [], markers: [], settings: {} },
-      rev: saved?.rev ?? 1, calls: [],
+      rev: saved?.rev ?? 1, calls: [], readError: options.readError,
     };
     const hass = window.__mkHass(), original = hass.callWS;
     hass.user = { id: 'first-space', name: 'First space', is_admin: options.admin !== false };
@@ -23,6 +23,8 @@ export async function mountFirstSpace(page, options = {}) {
     hass.areas = {};
     hass.callWS = async message => {
       fixture.calls.push(structuredClone(message));
+      if (fixture.readError && ['houseplan/config/get', 'houseplan/layout/get'].includes(message.type))
+        throw Object.assign(new Error('Plan read failed'), { code: fixture.readError });
       if (message.type === 'houseplan/config/get') {
         if (options.storage === false) throw new Error('Integration unavailable');
         return { config: structuredClone(fixture.config), rev: fixture.rev, can_write: options.writer !== false,

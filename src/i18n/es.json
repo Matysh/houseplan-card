@@ -234,6 +234,8 @@
   "first.floors_note": "Elige las plantas. En cada una puedes dibujar un plano o subir una imagen.",
   "first.sample_error": "No se pudo abrir el ejemplo. Inténtalo de nuevo.",
   "empty.no_spaces": "Aún no hay espacios.",
+  "empty.recovery_title": "No se pudo abrir el plano guardado.",
+  "empty.recovery_hint": "Los datos originales se han conservado. Para ver la causa y los pasos a seguir, abre Configuración → Sistema → Reparaciones en Home Assistant.",
   "empty.import_backup": "Importar copia",
   "nav.spaces": "Espacios de House Plan",
   "empty.read_only": "No hay espacios configurados. Pide a un administrador que añada uno.",
