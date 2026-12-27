@@ -304,8 +304,9 @@ const MUTANT_DEFINITIONS = [
   {
     id: 'first-space-converter-link-target',
     guard: 'node demo/smoke_first_space_converter.mjs',
-    because: '#1020: keyboard activation of the real link must open the converter and preserve floor selection/configuration.',
-    patches: [{ file: 'src/hp-plan-converter-info.ts', find: 'target="_blank"', replace: 'target="_self"' }],
+    because: '#1020/#1980: keyboard activation of the first-plan converter link opens a separate tab and never writes the plan.',
+    patches: [{ file: 'src/first-plan.ts', find: 'data-hp="convert-space" href=${PLAN_CONVERTER.url} target="_blank"',
+      replace: 'data-hp="convert-space" href=${PLAN_CONVERTER.url} target="_self"' }],
   },
   {
     id: 'first-space-converter-writer-only',
@@ -6123,11 +6124,11 @@ const MUTANT_DEFINITIONS = [
   {
     id: 'route-kiosk-empty-admin-onboards',
     guard: 'node demo/smoke_panel_route_kiosk.mjs',
-    because: '#1103: an authenticated administrator in a cold empty kiosk must not acquire the first-run floor wizard through the mounted updated lifecycle.',
+    because: '#1103/#1980: an authenticated administrator in an empty kiosk must not see the first-plan actions.',
     patches: [{
       file: 'src/houseplan-card.ts',
-      find: '      this._canManageConfiguration && !this._kiosk &&\n      this._model.length === 0 &&',
-      replace: '      this._canManageConfiguration &&\n      this._model.length === 0 &&',
+      find: '      && !this._kiosk && !this._hasFixedFloor\n      && (this._savingFirstDraw',
+      replace: '      && !this._hasFixedFloor\n      && (this._savingFirstDraw',
     }],
   },
   {

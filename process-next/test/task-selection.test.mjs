@@ -458,21 +458,24 @@ test('external inventory exposes new sources and ignores archived companion lega
     assert.ok(c.rows.some(r => r.type === 'ha-setup'));
     assert.equal(c.rows.filter(r => r.type === 'ha-e2e').length, 93);
 }));
-test('#1980 first-plan UI and bundled data have addressed navigation and import coverage', async () => fixture({
-    'src/first-plan.ts': '', 'src/first-plan-example.ts': '', 'src/first-plan-example.json': '{}',
-    'demo/smoke_first_space_converter.mjs': '', 'demo/smoke_first_space_floor_import.mjs': '',
-    'demo/smoke_empty_backup_import.mjs': '', 'test/unmapped-other-module.test.mjs': '',
-}, async dir => {
+test('#1980 first-plan UI and bundled data have addressed navigation and import coverage', async () => {
+    // These are synthetic browser test files inside fixture(), not scripts
+    // which run or read a prepared bundle from the checkout.
+    const demoFiles = ['first_space_converter', 'first_space_floor_import', 'empty_backup_import']
+        .map(name => `demo/smoke_${name}.mjs`);
     const changedFiles = ['src/first-plan.ts', 'src/first-plan-example.ts', 'src/first-plan-example.json'];
-    assert.ok(domainsOf(changedFiles[0]).includes('navigation'));
-    for (const path of changedFiles.slice(1)) assert.ok(domainsOf(path).includes('storage'));
-    const selection = await select(dir, { changedFiles, track: 'show' });
-    assert.ok(selection.files.includes('demo/smoke_first_space_converter.mjs'));
-    assert.ok(selection.files.includes('demo/smoke_first_space_floor_import.mjs'));
-    assert.ok(selection.files.includes('demo/smoke_empty_backup_import.mjs'));
-    assert.deepEqual(selection.explanation.uncovered, []);
-    assert.ok(!selection.files.includes('test/unmapped-other-module.test.mjs'));
-}));
+    await fixture({
+        'src/first-plan.ts': '', 'src/first-plan-example.ts': '', 'src/first-plan-example.json': '{}',
+        ...Object.fromEntries(demoFiles.map(path => [path, ''])), 'test/unmapped-other-module.test.mjs': '',
+    }, async dir => {
+        assert.ok(domainsOf(changedFiles[0]).includes('navigation'));
+        for (const path of changedFiles.slice(1)) assert.ok(domainsOf(path).includes('storage'));
+        const selection = await select(dir, { changedFiles, track: 'show' });
+        for (const file of demoFiles) assert.ok(selection.files.includes(file), file);
+        assert.deepEqual(selection.explanation.uncovered, []);
+        assert.ok(!selection.files.includes('test/unmapped-other-module.test.mjs'));
+    });
+});
 test('recognized sources without readers use one named witness instead of a full domain', async () => fixture({
     'src/vacuum-new.ts':'','test/vacuum-unreferenced.test.mjs':'','demo/smoke_vacuum.mjs':'',
 },async dir=>{

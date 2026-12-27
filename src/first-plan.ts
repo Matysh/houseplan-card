@@ -31,25 +31,31 @@ interface StartOptions {
 }
 
 export function firstPlan(t: (key: I18nKey) => string, options: StartOptions) {
-  const entry = (id: string, icon: string, title: I18nKey, note: string, action?: () => void) => {
-    const body = html`<ha-icon class="start-symbol" icon=${icon} aria-hidden="true"></ha-icon>
-      <span class="start-label"><strong>${t(title)}</strong><span>${note}</span></span>
-      <ha-icon class="start-arrow" aria-hidden="true" icon=${action ? 'mdi:chevron-right' : 'mdi:open-in-new'}></ha-icon>`;
-    return action ? html`<button type="button" class="btn start-choice" data-hp=${id}
-        ?disabled=${options.busy && id !== 'example-space'}
-        aria-disabled=${options.busy ? 'true' : nothing} @click=${() => { if (!options.busy) action(); }}>${body}</button>`
-      : html`<a class="btn start-choice" data-hp=${id} href=${PLAN_CONVERTER.url}
-        target="_blank" rel="noopener noreferrer">${body}</a>`;
-  };
+  const row = (icon: string, title: I18nKey, note: string, external = false) => html`
+    <ha-icon class="start-symbol" icon=${icon} aria-hidden="true"></ha-icon>
+    <span class="start-label"><strong>${t(title)}</strong><span>${note}</span></span>
+    <ha-icon class="start-arrow" aria-hidden="true"
+      icon=${external ? 'mdi:open-in-new' : 'mdi:chevron-right'}></ha-icon>`;
+  // Keep the example's trigger focusable while loading so both dialog shells
+  // remember it as the opener. The handler also guards the current write authority.
+  const openExample = () => { if (!options.busy) options.sample(); };
   return html`<section class="empty first-plan" data-hp="empty" aria-labelledby="first-plan-title">
     <div class="start-inner">
       <h2 id="first-plan-title">${t('first.title')}</h2>
       <div class="start-methods">
-        ${entry('create-space', 'mdi:pencil-ruler', 'first.draw', t('first.draw_note'), options.draw)}
-        ${options.canTrace ? entry('trace-space','mdi:image-outline','first.image',t('first.image_note'),options.trace) : nothing}
-        ${entry('convert-space','mdi:file-swap-outline','first.convert','Sweet Home 3D, Easy Floorplan, IFC, Picture Elements')}
-        ${options.hasAgent ? entry('agent-floor-open','mdi:creation-outline','first.agent',t('first.agent_note'),options.agent) : nothing}
-        ${options.canImport ? entry('example-space','mdi:floor-plan','first.sample',t('first.sample_note'),options.sample) : nothing}
+        <button type="button" class="btn start-choice" data-hp="create-space" ?disabled=${options.busy} @click=${options.draw}>
+          ${row('mdi:pencil-ruler', 'first.draw', t('first.draw_note'))}</button>
+        ${options.canTrace ? html`<button type="button" class="btn start-choice" data-hp="trace-space"
+          ?disabled=${options.busy} @click=${options.trace}>
+          ${row('mdi:image-outline', 'first.image', t('first.image_note'))}</button>` : nothing}
+        <a class="btn start-choice" data-hp="convert-space" href=${PLAN_CONVERTER.url} target="_blank" rel="noopener noreferrer">
+          ${row('mdi:file-swap-outline', 'first.convert', 'Sweet Home 3D, Easy Floorplan, IFC, Picture Elements', true)}</a>
+        ${options.hasAgent ? html`<button type="button" class="btn start-choice" data-hp="agent-floor-open"
+          ?disabled=${options.busy} @click=${options.agent}>
+          ${row('mdi:creation-outline', 'first.agent', t('first.agent_note'))}</button>` : nothing}
+        ${options.canImport ? html`<button type="button" class="btn start-choice" data-hp="example-space"
+          aria-disabled=${options.busy ? 'true' : nothing} @click=${openExample}>
+          ${row('mdi:floor-plan', 'first.sample', t('first.sample_note'))}</button>` : nothing}
       </div>
       <div class="start-extras empty-actions">
         ${options.hasFloors ? html`<button class="btn ghost" type="button" data-hp="import-floors"
