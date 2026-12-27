@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2034,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "In v2.2.1 a blocked plan conversion left users on an installation prompt without a route to the recovery instructions. The message from #2033 now opens the local Repairs dashboard directly.",
+  "summary": {
+    "ru": "Из сообщения о восстановлении плана можно сразу открыть раздел «Устранение проблем» в Home Assistant.",
+    "en": "The saved plan recovery message links directly to Repairs in Home Assistant."
+  }
+}

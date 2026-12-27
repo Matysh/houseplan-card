@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Open Home Assistant Repairs directly from the saved plan recovery message. [#2034](https://github.com/Matysh/houseplan-card/issues/2034)
+
 - When a saved plan requires recovery, the card explains that the original data is safe and directs users to Home Assistant Repairs. [#2033](https://github.com/Matysh/houseplan-card/issues/2033)
 
 - Prepare the first 3D frame of large plans faster by limiting stair-opening calculations to nearby geometry. [#2032](https://github.com/Matysh/houseplan-card/issues/2032)

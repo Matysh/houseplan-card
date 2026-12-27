@@ -3915,6 +3915,18 @@ export class HouseplanCard extends LitElement {
     });
   }
 
+  private _renderPlanRecoveryHint() {
+    const [before, after] = this._t('empty.recovery_hint').split('{repairs}');
+    const path = '/config/repairs';
+    const openRepairs = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      navigate(path);
+    };
+    return html`<p class="muted">${before}<a class="hpf-link" href=${path}
+      @click=${openRepairs}>${this._t('empty.repairs')}</a>${after}</p>`;
+  }
+
   private _renderFirstPlan() {
     const floors = this.planHost.capabilities.haAreas ? floorsOf(this.hass) : [];
     return firstPlan(key => this._t(key), {
@@ -15359,7 +15371,7 @@ export class HouseplanCard extends LitElement {
           <div class="empty hpf-empty-state" data-hp="empty" role="alert">
             <ha-icon icon="mdi:alert-circle-outline" class="big"></ha-icon>
             <p>${this._t('empty.recovery_title')}</p>
-            <p class="muted">${this._t('empty.recovery_hint')}</p>
+            ${this._renderPlanRecoveryHint()}
           </div>` : this._showStartChoices ? this._renderFirstPlan() : html`
           <div class="empty hpf-empty-state" data-hp="empty">
             <ha-icon icon="mdi:floor-plan" class="big"></ha-icon>

@@ -65,6 +65,20 @@ try {
     assert.doesNotMatch(message, /Установите интеграцию|Пространств пока нет/);
     assert.equal(await empty(page).count(), 0);
     assert.equal(await startPanel(page).count(), 0);
+    const repairs = warning.getByRole('link', { name: 'Устранение проблем', exact: true });
+    assert.equal(await repairs.getAttribute('href'), '/config/repairs');
+    const initialUrl = page.url();
+    await page.evaluate(() => {
+      window.firstSpaceFixture.routes = [];
+      window.addEventListener('location-changed', () => window.firstSpaceFixture.routes.push(location.pathname));
+    });
+    for (const activate of [() => repairs.click(), () => repairs.press('Enter')]) {
+      await activate();
+      assert.equal(page.url(), new URL('/config/repairs', initialUrl).href);
+      assert.deepEqual(await page.evaluate(() => window.firstSpaceFixture.routes.splice(0)), ['/config/repairs']);
+      await page.goBack();
+      assert.equal(page.url(), initialUrl);
+    }
     await page.evaluate(async () => {
       window.firstSpaceFixture.readError = null;
       await window.__card._loadFromServer();
