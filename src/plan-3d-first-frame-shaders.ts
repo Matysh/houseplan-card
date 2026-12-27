@@ -3,18 +3,18 @@
 export class Plan3dFirstFrameShaders<Frame extends { complete?: boolean }> {
   private pending?: { frame: Frame };
   private prepared?: Frame;
-  private legacy = false;
+  private useNativePaint = false;
   private incompleteSubmitted = false;
 
   /** True while startup owns the paint barrier. Without parallel linking, the
    * caller keeps its native render and error path. */
   wait(frame: Frame, compile: () => Promise<unknown> | undefined, wake: () => void): boolean {
-    if (this.legacy) return false;
+    if (this.useNativePaint) return false;
     if (this.pending || frame.complete === false && this.incompleteSubmitted) return true;
     if (this.prepared === frame) return false;
     const links = compile();
     if (!links) {
-      this.legacy = true;
+      this.useNativePaint = true;
       return false;
     }
 
@@ -31,7 +31,7 @@ export class Plan3dFirstFrameShaders<Frame extends { complete?: boolean }> {
         if (this.pending !== ticket) return;
         this.pending = undefined;
         // The real draw still owns shader failure diagnostics and fallback.
-        this.legacy = true;
+        this.useNativePaint = true;
         wake();
       },
     );
@@ -40,6 +40,6 @@ export class Plan3dFirstFrameShaders<Frame extends { complete?: boolean }> {
 
   reset(): void {
     this.pending = this.prepared = undefined;
-    this.incompleteSubmitted = this.legacy = false;
+    this.incompleteSubmitted = this.useNativePaint = false;
   }
 }
