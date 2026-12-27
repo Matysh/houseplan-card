@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Prepare the first 3D frame of large plans faster by limiting stair-opening calculations to nearby geometry. [#2032](https://github.com/Matysh/houseplan-card/issues/2032)
+
 - Prepare furniture and outline shaders before the first 3D frame to avoid a last-moment pause. [#2029](https://github.com/Matysh/houseplan-card/issues/2029)
 
 - Keep the interface responsive longer while the first 3D scene prepares its shaders. [#2027](https://github.com/Matysh/houseplan-card/issues/2027)

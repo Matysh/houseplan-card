@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2032,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "Stable already passed unrelated contours to exact clipping for descending stair colors and rim backing. Rejecting disjoint contours reduces main-thread work without changing the model or camera.",
+  "summary": {
+    "ru": "Большие планы с лестничными проёмами быстрее открываются в 3D.",
+    "en": "Large plans with stair openings open faster in 3D."
+  }
+}

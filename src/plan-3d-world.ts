@@ -29,6 +29,7 @@ import { visibleStairFaces, visibleStairTreadEdges, straightStairInk, type Physi
 import type { grainTexture, SurfaceGrain } from './plan-3d-surface-grain';
 import { Plan3dLightField, type Plan3dLight } from './plan-3d-light-field';
 import { planFaceMesh, planPrismMesh, type Plan3dVertex } from './plan-3d-mesh';
+import { Plan3dLocalPolygons, ringBounds } from './plan-3d-local-polygons';
 import { plan3dCladWallSides, plan3dOpeningSurfaces, plan3dWallCaps, plan3dWallInk, plan3dWallShell } from './plan-3d-wall-shell';
 import { Plan3dTransparency } from './plan-3d-transparency';
 import { installFurnitureBatchPaint, Plan3dFurnitureBatches } from './plan-3d-furniture-batches';
@@ -168,6 +169,7 @@ class StairWells {
   // The strong keys below live only until present() replaces StairWells
   // on the next change of opening outlines.
   private readonly overlaps = new WeakMap<object, Map<PlanPoint[], number>>();
+  private readonly roomShapes = new WeakMap<object, Plan3dLocalPolygons>();
 
   constructor(readonly outlines: readonly PlanPoint[][] = []) {
     this.holes = outlines.map(ring => [ring] as Geom);
@@ -177,13 +179,16 @@ class StairWells {
   // room containing most of its footprint, even if its centre is in a wall.
   floorColor(outline: PlanPoint[], rooms: readonly Plan3dRoom[], paper: string): string {
     let owner: Plan3dRoom | undefined, largest = 0;
+    const bounds = ringBounds(outline);
     for (const room of rooms) {
       const shape = room.geometry as object;
       let areas = this.overlaps.get(shape);
       if (!areas) this.overlaps.set(shape, areas = new Map());
       let area = areas.get(outline);
       if (area === undefined) {
-        const floor = polygons(shape);
+        let indexed = this.roomShapes.get(shape);
+        if (!indexed) this.roomShapes.set(shape, indexed = new Plan3dLocalPolygons(polygons(shape)));
+        const floor = indexed.near(bounds);
         area = floor.length ? geometryArea(intersection(floor as Geom, [outline] as Geom)) : 0;
         areas.set(outline, area);
       }
@@ -1215,21 +1220,10 @@ export class Plan3dWorld {
     this.replace(this.stairRimBacking, []);
     if (!rims.length) return;
 
-    const shell = polygons(footprint) as Geom;
-    const walls = polygons(masonry) as Geom;
-    if (!shell.length) return;
-    const bounds = (points: Iterable<PlanPoint>) => {
-      let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
-      for (const [x, y] of points) {
-        left = Math.min(left, x); right = Math.max(right, x);
-        top = Math.min(top, y); bottom = Math.max(bottom, y);
-      }
-      return { left, right, top, bottom };
-    };
-    const coatings = solid.filter(room => room.color !== floor.color).map(room => {
-      const geometry = polygons(room.geometry);
-      return { color: room.color, geometry: geometry as Geom, ...bounds(geometry.flatMap(poly => poly[0] ?? [])) };
-    });
+    const shell = new Plan3dLocalPolygons(polygons(footprint));
+    const walls = new Plan3dLocalPolygons(polygons(masonry));
+    const coatings = solid.filter(room => room.color !== floor.color).map(room =>
+      ({ color: room.color, shape: new Plan3dLocalPolygons(polygons(room.geometry)) }));
     const paperFaces: Face[] = [];
     const roomFaces = new Map<string, Face[]>();
     const masonryFaces: Face[] = [];
@@ -1238,21 +1232,24 @@ export class Plan3dWorld {
       try {
         const border = straightRimBand(rim);
         if (!border.length) continue;
-        const band = intersection(shell, border);
+        const area = ringBounds(border[0][0]);
+        const floorNearRim = shell.near(area);
+        if (!floorNearRim.length) continue;
+        const band = intersection(floorNearRim as Geom, border);
         if (!band.length) continue;
-        const joins = walls.length ? intersection(band, walls) : [];
-        const walkable = joins.length ? difference(band, joins) : band;
+        const wallsNearRim = wall.opacity === 1 || coatings.length ? walls.near(area) : [];
+        const joins = wallsNearRim.length ? intersection(band, wallsNearRim as Geom) : [];
+        const walkable = joins.length && coatings.length ? difference(band, joins) : band;
         // Keep the continuous base colour under the whole rim so there is
         // no alpha gap between the separately tessellated colour patches.
         for (const polygon of band) paperFaces.push(horizontal(polygon, 0));
         if (wall.opacity === 1)
           for (const polygon of joins) masonryFaces.push(horizontal(polygon, 0));
         if (!walkable.length || !coatings.length) continue;
-        const area = bounds(border[0][0]);
         for (const room of coatings) {
-          if (room.left > area.right || room.right < area.left
-              || room.top > area.bottom || room.bottom < area.top) continue;
-          const fill = intersection(walkable, room.geometry);
+          const roomNearRim = room.shape.near(area);
+          if (!roomNearRim.length) continue;
+          const fill = intersection(walkable, roomNearRim as Geom);
           if (!fill.length) continue;
           let faces = roomFaces.get(room.color);
           if (!faces) roomFaces.set(room.color, faces = []);

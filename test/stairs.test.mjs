@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { intersection } from 'polyclip-ts';
+import { Plan3dLocalPolygons, ringBounds } from '../test-build/plan-3d-local-polygons.js';
 
 import { optimizePlans } from '../test-build/plan-optimizer.js';
 import {
@@ -264,6 +266,24 @@ test('#1913 a partial corner contact removes only the wall spans inside the well
   const touchingVertex = [[0,135],[30,115],[50,155]];
   assert.deepEqual(plan3dWallInk(bands,false,[touchingVertex]),full,'tangency does not leave a notch');
   assert.deepEqual(plan3dWallInk(bands,false,[well.map(([x,y])=>[x+20,y+20])]),full,'freestanding cut keeps all wall ink');
+});
+
+test('#2032 local clipping drops distant contours without changing a stair rim intersection', () => {
+  const box = (x, y, w, h) => [[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+  const outer = box(-50,-50,600,600);
+  const voidAtRim = box(25,2,18,14).reverse();
+  const farVoids = Array.from({length:50}, (_, i) => box(80 + i % 10 * 20, 200 + Math.floor(i / 10) * 20, 8, 8).reverse());
+  const island = [box(800,800,400,400)];
+  const shape = [[outer, voidAtRim, ...farVoids], island];
+  const local = new Plan3dLocalPolygons(shape);
+  const rim = [[[0,0],[30,-5],[50,22],[2,38]], box(10,8,7,8).reverse()];
+  const candidates = local.near(ringBounds(rim[0]));
+  assert.deepEqual(candidates, [[outer, voidAtRim]], 'only the connected shell and the nearby void reach the exact sweep');
+  assert.deepEqual(intersection(candidates, [rim]), intersection(shape, [rim]));
+  assert.deepEqual(local.near(ringBounds(box(27,4,8,6))), [[outer,voidAtRim]], 'a query inside a void keeps that enclosing boundary');
+  assert.deepEqual(local.near(ringBounds(box(550,0,10,10))), [[outer]], 'touching bounds are conservative');
+  assert.deepEqual(local.near(ringBounds(box(600,600,10,10))), []);
+  assert.deepEqual(local.near(ringBounds(box(900,900,10,10))), [island]);
 });
 
 test('#1915 straight rim backing stays local, belongs to its surfaces, and never writes depth or picks', () => {

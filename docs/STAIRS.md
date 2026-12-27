@@ -33,6 +33,10 @@ remaining wall contours and room hover still render normally.
 A straight opening also has a narrow colour-only backing behind its rim:
 floor colour on the free edge and masonry colour under opaque walls. It
 covers missed antialiasing samples without adding a surface to depth or picking.
+Room pigment and rim backing send only spatially relevant polygon components
+and holes to exact clipping (#2032). Touching and enclosing contours are
+retained, including at a masonry join; the aperture and pick geometry do not
+depend on this paint optimization.
 
 The dialog and Properties use the same optional `height_cm` for both kinds:
 height above the floor on ascent and depth below it on descent. Clear the
