@@ -1,9 +1,11 @@
 import { css } from 'lit';
 
 export const editorZoomStyles = css`
-  /* Only bottom panels absorb the stage readout. */
+  /* Only bottom panels absorb the stage readout. Keep the compact Properties
+     selector out of View and on direct children: a descendant search here
+     restyles the large plan SVG while a floor is being mounted (#2024). */
   .editor-secondary-host.open:not([data-submenu]) ~ .zoombadge,
-  ha-card:has(> .hp-properties[data-compact]) .stage .zoombadge { display:none; }
+  ha-card:not([data-hp-mode="view"]):has(> .hp-properties[data-compact]) > .stage > .zoombadge { display:none; }
   @keyframes hp-editor-badge-enter {
     from { opacity:0; translate:0 6px; }
   }

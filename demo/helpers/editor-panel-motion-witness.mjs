@@ -204,6 +204,9 @@ export async function checkEditorPanelMotion(page, reducedMotion) {
   }, edge);
   await tray.locator('[data-action="contour-properties"]').click();
   const taller = await placement();
+  const compact = card.locator('.hp-properties[data-compact]');
+  check(name('compact Properties take over the stage zoom readout'),
+    [await compact.locator('.editor-zoom').textContent(), await badge.isVisible(), await tray.count()], ['145%', false, 0]);
   check(name('notification follows a taller properties sheet'), underPanel(taller) && taller.bottom < lifted.bottom);
   await sameToast('resizing keeps the original notice', first, timer, 'Before selection');
   await card.locator('[data-action="properties-close"]').click();
@@ -220,5 +223,13 @@ export async function checkEditorPanelMotion(page, reducedMotion) {
   await sameToast('new notice retains its own lifetime', second, afterTimer, 'After selection');
   await clickEmpty();
   await settlePanel();
-  await card.evaluate(() => { delete window.__editorExitWitness; });
+  await card.evaluate(async () => {
+    delete window.__editorExitWitness;
+    await window.__hpTest.setMode('view');
+  });
+  await settlePanel();
+  await cameraSettled();
+  await zoom(156);
+  check(name('View keeps its corner readout after the editor has loaded'),
+    [await badge.isVisible(), await badge.textContent().then(text => text.trim()), await compact.count()], [true, '156%', 0]);
 }

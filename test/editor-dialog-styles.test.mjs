@@ -155,6 +155,15 @@ test('#936 backup child renders only inside the already styled editor root', () 
   assert.equal(index().editorFiles.has(archive), true);
 });
 
+test('#2024 compact Properties hide the zoom badge without matching the View plan subtree', () => {
+  const relevant = rulesOf('src/editor-zoom.styles.ts')
+    .flatMap(rule => rule.selectors.filter(selector => selector.includes('.hp-properties[data-compact]') && selector.includes('.zoombadge')))
+    .map(selector => selector.replace(/\s*>\s*/g, '>'));
+  assert.deepEqual(relevant, [
+    'ha-card:not([data-hp-mode="view"]):has(>.hp-properties[data-compact])>.stage>.zoombadge',
+  ]);
+});
+
 // ---- adoption on fake roots --------------------------------------------------
 
 /** Lit decides `supportsAdoptingStyleSheets` at import time; give it a world that has them. */

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore faster floor switches on large plans by keeping the compact editor's zoom styles out of the View scene. [#2024](https://github.com/Matysh/houseplan-card/issues/2024)
+
 ## v2.3.0-beta.1 — 2026-12-27
 
 - Start your first plan from one screen: draw, trace a picture, convert an existing plan, ask an AI agent, or explore a furnished example. Home Assistant floors and backup import are also available there. [#1980](https://github.com/Matysh/houseplan-card/issues/1980)

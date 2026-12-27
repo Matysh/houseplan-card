@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 2024,
+  "baseStable": "v2.2.1",
+  "category": "line-fix",
+  "rationale": "Restore floor-switch performance lost to the compact editor zoom selector in the 2.3.0 beta; 2.2.1 did not have the regression."
+}
