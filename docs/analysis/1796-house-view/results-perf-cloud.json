@@ -16,14 +16,14 @@
   {
    "title": "1 этаж",
    "coldMs": {
-    "build": 291,
-    "assets": 165,
-    "firstFrame": 4733,
-    "total": 5189
+    "build": 273,
+    "assets": 152,
+    "firstFrame": 4425,
+    "total": 4851
    },
    "programs": 25,
-   "draws": 246,
-   "triangles": 251520,
+   "draws": 243,
+   "triangles": 272916,
    "gpuMb": {
     "held": 102,
     "peak": 102,
@@ -33,28 +33,28 @@
    "screenMb": 20,
    "heapMb": 118,
    "orbit": {
-    "cpuP50": 5,
-    "p50": 201.6,
-    "p95": 279.3,
-    "p99": 298.3
+    "cpuP50": 4.6,
+    "p50": 208.2,
+    "p95": 250.1,
+    "p99": 265.8
    },
    "pinch": {
-    "cpuP50": 4.5,
-    "p50": 365.2,
-    "p95": 545.2,
-    "p99": 613.6
+    "cpuP50": 3.9,
+    "p50": 344.7,
+    "p95": 496.1,
+    "p99": 503.6
    },
-   "rafP50": 283.3,
-   "rafP95": 316.7,
-   "settleMs": 280.2,
+   "rafP50": 233.3,
+   "rafP95": 250.1,
+   "settleMs": 243.6,
    "update": {
     "sensor": {
-     "data": 11.7,
-     "withFrame": 438.2
+     "data": 10.4,
+     "withFrame": 356.2
     },
     "light": {
      "data": 1.1,
-     "withFrame": 235.8
+     "withFrame": 192
     }
    },
    "left": {
@@ -65,14 +65,14 @@
   {
    "title": "2 этажа",
    "coldMs": {
-    "build": 388,
-    "assets": 258,
-    "firstFrame": 5457,
-    "total": 6103
+    "build": 378,
+    "assets": 231,
+    "firstFrame": 5232,
+    "total": 5840
    },
    "programs": 28,
-   "draws": 487,
-   "triangles": 385336,
+   "draws": 480,
+   "triangles": 406732,
    "gpuMb": {
     "held": 199,
     "peak": 199,
@@ -80,30 +80,30 @@
     "leftAfterExit": 0
    },
    "screenMb": 20,
-   "heapMb": 144,
+   "heapMb": 159,
    "orbit": {
-    "cpuP50": 9.1,
-    "p50": 245.7,
-    "p95": 309.5,
-    "p99": 324.8
+    "cpuP50": 8.1,
+    "p50": 236.3,
+    "p95": 287,
+    "p99": 335.8
    },
    "pinch": {
-    "cpuP50": 7.4,
-    "p50": 417.3,
-    "p95": 531.3,
-    "p99": 553
+    "cpuP50": 6.6,
+    "p50": 399.3,
+    "p95": 513.8,
+    "p99": 535.4
    },
-   "rafP50": 299.9,
-   "rafP95": 316.7,
-   "settleMs": 297.1,
+   "rafP50": 283.3,
+   "rafP95": 299.9,
+   "settleMs": 290.8,
    "update": {
     "sensor": {
-     "data": 13.6,
-     "withFrame": 472.7
+     "data": 9.4,
+     "withFrame": 384.3
     },
     "light": {
-     "data": 1.5,
-     "withFrame": 307.7
+     "data": 2.4,
+     "withFrame": 254.4
     }
    },
    "left": {
@@ -114,14 +114,14 @@
   {
    "title": "3 этажа",
    "coldMs": {
-    "build": 732,
-    "assets": 492,
-    "firstFrame": 6925,
-    "total": 8150
+    "build": 570,
+    "assets": 377,
+    "firstFrame": 6479,
+    "total": 7426
    },
    "programs": 31,
-   "draws": 713,
-   "triangles": 518361,
+   "draws": 706,
+   "triangles": 539617,
    "gpuMb": {
     "held": 295,
     "peak": 295,
@@ -129,30 +129,30 @@
     "leftAfterExit": 0
    },
    "screenMb": 20,
-   "heapMb": 166,
+   "heapMb": 178,
    "orbit": {
-    "cpuP50": 12.5,
-    "p50": 256.5,
-    "p95": 317.1,
-    "p99": 329.4
+    "cpuP50": 12.4,
+    "p50": 264.6,
+    "p95": 313.2,
+    "p99": 315.2
    },
    "pinch": {
-    "cpuP50": 10.2,
-    "p50": 405.2,
-    "p95": 511,
-    "p99": 531
+    "cpuP50": 9.6,
+    "p50": 413.7,
+    "p95": 511.5,
+    "p99": 521.1
    },
-   "rafP50": 300,
-   "rafP95": 333.3,
-   "settleMs": 322.4,
+   "rafP50": 283.4,
+   "rafP95": 316.7,
+   "settleMs": 311.9,
    "update": {
     "sensor": {
-     "data": 12.5,
-     "withFrame": 426.1
+     "data": 10.5,
+     "withFrame": 438.7
     },
     "light": {
-     "data": 1,
-     "withFrame": 279.7
+     "data": 1.1,
+     "withFrame": 291.5
     }
    },
    "left": {
@@ -163,14 +163,14 @@
   {
    "title": "3 этажа, два облегчены",
    "coldMs": {
-    "build": 464,
-    "assets": 155,
-    "firstFrame": 4390,
-    "total": 5009
+    "build": 424,
+    "assets": 156,
+    "firstFrame": 3986,
+    "total": 4566
    },
    "programs": 25,
-   "draws": 343,
-   "triangles": 250675,
+   "draws": 347,
+   "triangles": 250467,
    "gpuMb": {
     "held": 158,
     "peak": 158,
@@ -178,30 +178,30 @@
     "leftAfterExit": 0
    },
    "screenMb": 20,
-   "heapMb": 121,
+   "heapMb": 101,
    "orbit": {
-    "cpuP50": 6.6,
-    "p50": 128.6,
-    "p95": 171.1,
-    "p99": 172.9
+    "cpuP50": 6.5,
+    "p50": 131.7,
+    "p95": 165.5,
+    "p99": 167.6
    },
    "pinch": {
-    "cpuP50": 5.1,
-    "p50": 215.9,
-    "p95": 258.3,
-    "p99": 268.2
+    "cpuP50": 5.3,
+    "p50": 224,
+    "p95": 281,
+    "p99": 299.2
    },
-   "rafP50": 150,
+   "rafP50": 150.1,
    "rafP95": 166.7,
-   "settleMs": 155.9,
+   "settleMs": 162.3,
    "update": {
     "sensor": {
-     "data": 9.7,
-     "withFrame": 178
+     "data": 11.5,
+     "withFrame": 202
     },
     "light": {
-     "data": 1.1,
-     "withFrame": 147.8
+     "data": 1.8,
+     "withFrame": 152.7
     }
    },
    "left": {

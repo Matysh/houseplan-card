@@ -1,0 +1,214 @@
+{
+ "machine": {
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "cores": 4,
+  "browser": "159.0.8154.112",
+  "node": "v22.24.0",
+  "viewport": [
+   960,
+   600
+  ],
+  "dpr": 1
+ },
+ "frames": 40,
+ "order": "reverse",
+ "rows": [
+  {
+   "title": "3 этажа, два облегчены",
+   "coldMs": {
+    "build": 532,
+    "assets": 195,
+    "firstFrame": 3955,
+    "total": 4682
+   },
+   "programs": 25,
+   "draws": 347,
+   "triangles": 250467,
+   "gpuMb": {
+    "held": 158,
+    "peak": 158,
+    "textures": 129,
+    "leftAfterExit": 0
+   },
+   "screenMb": 20,
+   "heapMb": 108,
+   "orbit": {
+    "cpuP50": 7.4,
+    "p50": 134.3,
+    "p95": 164.9,
+    "p99": 166.2
+   },
+   "pinch": {
+    "cpuP50": 5.8,
+    "p50": 235.5,
+    "p95": 295.5,
+    "p99": 314.9
+   },
+   "rafP50": 166.7,
+   "rafP95": 183.4,
+   "settleMs": 181.7,
+   "update": {
+    "sensor": {
+     "data": 11.3,
+     "withFrame": 191.8
+    },
+    "light": {
+     "data": 1.2,
+     "withFrame": 162.8
+    }
+   },
+   "left": {
+    "geometries": 2,
+    "textures": 2
+   }
+  },
+  {
+   "title": "3 этажа",
+   "coldMs": {
+    "build": 564,
+    "assets": 419,
+    "firstFrame": 6158,
+    "total": 7140
+   },
+   "programs": 31,
+   "draws": 706,
+   "triangles": 539617,
+   "gpuMb": {
+    "held": 295,
+    "peak": 295,
+    "textures": 247,
+    "leftAfterExit": 0
+   },
+   "screenMb": 20,
+   "heapMb": 173,
+   "orbit": {
+    "cpuP50": 13.7,
+    "p50": 271,
+    "p95": 339.7,
+    "p99": 360
+   },
+   "pinch": {
+    "cpuP50": 10.1,
+    "p50": 433.2,
+    "p95": 540.2,
+    "p99": 567.7
+   },
+   "rafP50": 300,
+   "rafP95": 333.4,
+   "settleMs": 341.6,
+   "update": {
+    "sensor": {
+     "data": 11.5,
+     "withFrame": 509.2
+    },
+    "light": {
+     "data": 1.7,
+     "withFrame": 355
+    }
+   },
+   "left": {
+    "geometries": 6,
+    "textures": 4
+   }
+  },
+  {
+   "title": "2 этажа",
+   "coldMs": {
+    "build": 511,
+    "assets": 308,
+    "firstFrame": 5985,
+    "total": 6804
+   },
+   "programs": 28,
+   "draws": 480,
+   "triangles": 406732,
+   "gpuMb": {
+    "held": 199,
+    "peak": 199,
+    "textures": 167,
+    "leftAfterExit": 0
+   },
+   "screenMb": 20,
+   "heapMb": 138,
+   "orbit": {
+    "cpuP50": 10.3,
+    "p50": 276.7,
+    "p95": 344.8,
+    "p99": 379.8
+   },
+   "pinch": {
+    "cpuP50": 7.2,
+    "p50": 419.2,
+    "p95": 522.6,
+    "p99": 546.6
+   },
+   "rafP50": 283.4,
+   "rafP95": 316.6,
+   "settleMs": 301.2,
+   "update": {
+    "sensor": {
+     "data": 10.4,
+     "withFrame": 403.9
+    },
+    "light": {
+     "data": 1.1,
+     "withFrame": 266.4
+    }
+   },
+   "left": {
+    "geometries": 4,
+    "textures": 3
+   }
+  },
+  {
+   "title": "1 этаж",
+   "coldMs": {
+    "build": 205,
+    "assets": 127,
+    "firstFrame": 3961,
+    "total": 4293
+   },
+   "programs": 25,
+   "draws": 243,
+   "triangles": 272916,
+   "gpuMb": {
+    "held": 102,
+    "peak": 102,
+    "textures": 86,
+    "leftAfterExit": 0
+   },
+   "screenMb": 20,
+   "heapMb": 104,
+   "orbit": {
+    "cpuP50": 5.2,
+    "p50": 214.6,
+    "p95": 258,
+    "p99": 260.2
+   },
+   "pinch": {
+    "cpuP50": 4.4,
+    "p50": 359.9,
+    "p95": 493.7,
+    "p99": 503.5
+   },
+   "rafP50": 249.9,
+   "rafP95": 266.7,
+   "settleMs": 236.4,
+   "update": {
+    "sensor": {
+     "data": 9.5,
+     "withFrame": 370.9
+    },
+    "light": {
+     "data": 1.6,
+     "withFrame": 196.8
+    }
+   },
+   "left": {
+    "geometries": 2,
+    "textures": 2
+   }
+  }
+ ],
+ "errors": []
+}
