@@ -16,9 +16,10 @@ const towerCenter = shape => {
   return [shape.x+shape.w/2+dx*Math.cos(a),shape.y+shape.h/2+dx*Math.sin(a)];
 };
 
-test('Detaching a legacy workstation from the context menu records decoration history only',async()=>{
+test('Detaching a legacy workstation from compact selection records decoration history only',async()=>{
   globalThis.window ??= {customCards:[]};
   const {HouseplanEditorRuntime}=await import('../test-build/houseplan-editor-runtime.js');
+  const {compactSelection}=await import('../test-build/editor-quick-actions.js');
   const [legacyDesk, legacyComputer] = structuredClone([desk, computer]);
   const legacy = toggleWorkstation([legacyDesk, legacyComputer], legacyDesk, legacyComputer);
   const space={id:'workstation-floor',rooms:[{id:'room',poly:[[0,0],[1,0],[1,1],[0,1]],
@@ -39,23 +40,24 @@ test('Detaching a legacy workstation from the context menu records decoration hi
     get _curSpaceCfg(){return space;}};
   const runtime=Object.assign(Object.create(HouseplanEditorRuntime.prototype),{host,
     physicalWriteHistory:physicalHistory,decorLine:{reset(){}},decorOrder:{label:direction=>direction},
-    properties:{panelOpen:false,t:key=>key,identity:{kind:'furniture',objectId:desk.id}},
+    properties:{panelOpen:false,t:key=>key,identity:{kind:'furniture',objectId:desk.id},
+      select(kind,id){assert.equal(kind,'furniture');host._decorSel=id;}},
     _runEditorContext:(context,action)=>{assert.equal(context,host._editorSecondaryContextId);action();}});
   const findAction=template=>{
     if(!template||typeof template!=='object')return null;
-    if(template.strings?.join('').includes('data-action="desktop-mount"'))
-      return template.values.find(value=>typeof value==='function');
-    for(const value of Array.isArray(template)?template:template.values||[]){
+    const values=Array.isArray(template)?template:Array.isArray(template.values)?template.values:[];
+    if(values.includes('decor-desktop-mount')) return values.find(value=>typeof value==='function');
+    for(const value of values){
       const action=findAction(value);if(action)return action;
     }
     return null;
   };
   const original=runtime._geometrySnapshot();
-  const model = runtime._renderDecorSecondary(), action = findAction(model.content);
-  assert.equal(typeof action, 'function', 'the legacy pair can be detached from the real context menu');
+  const action = findAction(compactSelection(runtime)?.content);
+  assert.equal(typeof action, 'function', 'compact selection offers the detach command');
   runtime.properties.panelOpen=true;
-  assert.equal(typeof findAction(runtime._renderDecorSecondary().content),'function',
-    'wide selection retains the unique detach command');
+  assert.equal(compactSelection(runtime),null,'the tray does not duplicate the open inspector');
+  assert.equal(runtime.decorDetachCommand()?.key,'desktop-mount','the shared inspector command remains available');
   runtime.properties.panelOpen=false;
   action();
   const command = history.peekUndo();
@@ -65,7 +67,7 @@ test('Detaching a legacy workstation from the context menu records decoration hi
     assert.deepEqual(command.after[key], command.before[key], key + ' is not rewritten by detaching');
   assert.equal(physicalHistory.capture(command.before).size, 0, 'no physical write batch owns the decoration command');
   assert.ok(space.decor.every(shape => shape.workstation === undefined));
-  assert.equal(findAction(runtime._renderDecorSecondary().content), null, 'new legacy pairs cannot be created from the menu');
+  assert.equal(findAction(compactSelection(runtime)?.content), null, 'new legacy pairs cannot be created from the tray');
   assert.equal(history.size, 1); assert.equal(saves, 1);
   assert.deepEqual(history.commands()[0].before, original, 'Undo retains the exact mounted record');
   const detached = runtime._geometrySnapshot(), priorUnlinked = [desk, computer];

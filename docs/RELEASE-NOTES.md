@@ -1,23 +1,19 @@
-<!-- release: v2.2.1 -->
-<!-- stable-notes: 1 -->
-<!-- base: v2.2.0 -->
-<!-- language: ru -->
-## Релиз Houseplan 2.2.1
+<!-- release: v2.3.0-beta.1 -->
 
-🌍 **Три новых языка.** House Plan заговорил на нидерландском, испанском и турецком. Карточка сама подхватит язык вашего профиля Home Assistant.
+## House Plan 2.3.0 beta 1
 
-Остальное в этом выпуске — полировка: исправили мелкие ошибки и недочёты предыдущей версии.
+### Русский
 
-**Перед обновлением.** Нужен Home Assistant 2026.6 или новее. Если вы ещё не ставили 2.2.0, сначала обновитесь до неё и откройте план: она переведёт его в новый формат. [Как обновиться и вернуться назад](https://github.com/Matysh/houseplan-card/blob/v2.2.1/docs/USER-GUIDE.ru.md#обновление-house-plan-и-возврат-назад)
+- **Первый план с одного экрана.** Нарисуйте его с нуля, обведите картинку, перенесите план из другой программы, попросите ИИ-агента или откройте готовый этаж с мебелью. Там же можно выбрать этажи Home Assistant и загрузить резервную копию. [#1980](https://github.com/Matysh/houseplan-card/issues/1980)
+- **Редакторы стали последовательнее.** Инструменты доступны вверху, быстрые действия — внизу, а на телефоне там же открываются полные свойства. Настройки стен и подсказки больше не скачут по плану; в свойствах проёма можно задать точный отступ. [#1946](https://github.com/Matysh/houseplan-card/issues/1946), [#1947](https://github.com/Matysh/houseplan-card/issues/1947), [#2021](https://github.com/Matysh/houseplan-card/issues/2021)
+- Исправлено положение размеров стен, цвет значков в светлой теме и лишняя точка при полностью закрытых распашных окнах и дверях. [#2018](https://github.com/Matysh/houseplan-card/issues/2018), [#2019](https://github.com/Matysh/houseplan-card/issues/2019), [#2020](https://github.com/Matysh/houseplan-card/issues/2020)
 
-[Полный список изменений](https://github.com/Matysh/houseplan-card/issues?q=is:issue+is:closed+milestone:2.2.1+label:user-affected)
-<!-- language: en -->
-## Houseplan 2.2.1 release
+[Технический журнал изменений](https://github.com/Matysh/houseplan-card/blob/v2.3.0-beta.1/docs/CHANGELOG.ru.md)
 
-🌍 **Three new languages.** House Plan now speaks Dutch, Spanish and Turkish. The card follows the language of your Home Assistant profile.
+### English
 
-The rest of this release is polish: we fixed small bugs and rough edges of the previous version.
+- **Start your first plan from one screen.** Draw it from scratch, trace an image, convert an existing plan, ask an AI agent, or open a furnished example. You can also choose Home Assistant floors or import a backup. [#1980](https://github.com/Matysh/houseplan-card/issues/1980)
+- **The editors are more consistent.** Tools stay at the top and quick actions at the bottom, where full properties open on phones. Wall settings and drawing hints stay in place, and the opening properties let you enter an exact offset. [#1946](https://github.com/Matysh/houseplan-card/issues/1946), [#1947](https://github.com/Matysh/houseplan-card/issues/1947), [#2021](https://github.com/Matysh/houseplan-card/issues/2021)
+- Fixed wall dimension placement, icon colors in the light theme, and a stray dot on fully closed casement windows and swing doors. [#2018](https://github.com/Matysh/houseplan-card/issues/2018), [#2019](https://github.com/Matysh/houseplan-card/issues/2019), [#2020](https://github.com/Matysh/houseplan-card/issues/2020)
 
-**Before you update.** You need Home Assistant 2026.6 or newer. If you have not installed 2.2.0 yet, update to it first and open your plan: it moves the plan to the new format. [How to update and go back](https://github.com/Matysh/houseplan-card/blob/v2.2.1/docs/USER-GUIDE.md#updating-house-plan-and-going-back)
-
-[Full list of changes](https://github.com/Matysh/houseplan-card/issues?q=is:issue+is:closed+milestone:2.2.1+label:user-affected)
+[Technical changelog](https://github.com/Matysh/houseplan-card/blob/v2.3.0-beta.1/docs/CHANGELOG.md)

@@ -76,6 +76,21 @@ test('#486 read-only empty state is localized in every shipped frontend dictiona
     assert.ok(dictionary['empty.read_only'].trim().length > 0);
   }
   const card = source('src/houseplan-card.ts');
-  assert.match(card, /this\._serverStorage && this\._canManageConfiguration/);
+  assert.match(card, /\$\{!this\._serverStorage \|\| this\._loadOk\s*\? html`<p class="muted">/);
   assert.match(card, /this\._serverStorage \? 'empty\.read_only' : 'empty\.install'/);
+});
+
+test('#486 only a loaded, writable and unfixed panel gets first-plan choices', async () => {
+  globalThis.window ??= { customCards: [] };
+  const { HouseplanCard } = await import('../test-build/houseplan-card.js');
+  const getter = Object.getOwnPropertyDescriptor(HouseplanCard.prototype, '_showStartChoices').get;
+  const empty = { isConnected: true, _serverStorage: true, _loadOk: true, _canManageConfiguration: true,
+    _kiosk: false, _hasFixedFloor: false, _serverCfg: { spaces: [] }, _model: [] };
+  assert.equal(getter.call(empty), true);
+  for (const [flag, value] of Object.entries({
+    isConnected: false, _serverStorage: false, _loadOk: false, _canManageConfiguration: false,
+    _kiosk: true, _hasFixedFloor: true, _serverCfg: { spaces: [{}] }, _model: [{}],
+  })) {
+    assert.equal(getter.call({ ...empty, [flag]: value }), false, flag);
+  }
 });
