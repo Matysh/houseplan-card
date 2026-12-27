@@ -1,0 +1,337 @@
+{
+ "note": "Сводка измеренных значений с настоящей видеокарты. Время в мс. Порядок запуска прямой, кроме второго прогона. 300 кадров на жест.",
+ "machine": {
+  "gpu": "NVIDIA GeForce RTX 4090, ANGLE D3D11",
+  "cpu": "AMD Ryzen 9 7950X",
+  "browser": "Chromium 151.0.7922.34",
+  "os": "Windows 11",
+  "refreshHz": 120,
+  "commit": "8dcdbc3",
+  "load": "фоновые программы открыты, CPU 8-46 %"
+ },
+ "runs": {
+  "1280x800": [
+   {
+    "title": "1 этаж",
+    "coldMs": 5987,
+    "programs": 25,
+    "draws": 238,
+    "orbit": [7.4, 11.1, 15.5],
+    "pinch": [4.7, 7.8, 9.4],
+    "rafP95": 8.4,
+    "settleMs": 9.9,
+    "sensor": {
+     "data": 6.6,
+     "withFrame": 37.7
+    },
+    "light": {
+     "data": 0.8,
+     "withFrame": 9
+    },
+    "gpuMb": 105
+   },
+   {
+    "title": "2 этажа",
+    "coldMs": 775,
+    "programs": 28,
+    "draws": 473,
+    "orbit": [8.5, 11.1, 12.9],
+    "pinch": [6.9, 11.3, 12.9],
+    "rafP95": 8.4,
+    "settleMs": 12.5,
+    "sensor": {
+     "data": 6.9,
+     "withFrame": 41.9
+    },
+    "light": {
+     "data": 1,
+     "withFrame": 14.2
+    },
+    "gpuMb": 201
+   },
+   {
+    "title": "3 этажа",
+    "coldMs": 1036,
+    "programs": 31,
+    "draws": 684,
+    "orbit": [10.4, 13.4, 16.5],
+    "pinch": [8.7, 11.7, 13.9],
+    "rafP95": 16.7,
+    "settleMs": 20,
+    "sensor": {
+     "data": 6,
+     "withFrame": 40.5
+    },
+    "light": {
+     "data": 0.7,
+     "withFrame": 12.6
+    },
+    "gpuMb": 298
+   },
+   {
+    "title": "3 этажа, два облегчены",
+    "coldMs": 735,
+    "programs": 25,
+    "draws": 328,
+    "orbit": [7.5, 10.8, 14.6],
+    "pinch": [3.1, 6.2, 8.1],
+    "rafP95": 8.4,
+    "settleMs": 16.9,
+    "sensor": {
+     "data": 6.7,
+     "withFrame": 33.5
+    },
+    "light": {
+     "data": 0.7,
+     "withFrame": 8.3
+    },
+    "gpuMb": 158
+   }
+  ],
+  "1280x800, обратный порядок": [
+   {
+    "title": "1 этаж",
+    "coldMs": 437,
+    "programs": 25,
+    "draws": 238,
+    "orbit": [5.8, 8.1, 10.4],
+    "pinch": [3.8, 6.5, 7.4],
+    "rafP95": 8.4,
+    "settleMs": 7.2,
+    "sensor": {
+     "data": 6,
+     "withFrame": 37.3
+    },
+    "light": {
+     "data": 0.6,
+     "withFrame": 8.1
+    },
+    "gpuMb": 105
+   },
+   {
+    "title": "2 этажа",
+    "coldMs": 804,
+    "programs": 28,
+    "draws": 473,
+    "orbit": [9.5, 13.4, 17.4],
+    "pinch": [6.7, 9.8, 11.7],
+    "rafP95": 8.5,
+    "settleMs": 10.4,
+    "sensor": {
+     "data": 6.8,
+     "withFrame": 39
+    },
+    "light": {
+     "data": 0.9,
+     "withFrame": 11.5
+    },
+    "gpuMb": 201
+   },
+   {
+    "title": "3 этажа",
+    "coldMs": 1039,
+    "programs": 31,
+    "draws": 684,
+    "orbit": [10.5, 14, 15.9],
+    "pinch": [8, 11.3, 12.4],
+    "rafP95": 16.7,
+    "settleMs": 25.7,
+    "sensor": {
+     "data": 6.5,
+     "withFrame": 39.9
+    },
+    "light": {
+     "data": 0.8,
+     "withFrame": 12.9
+    },
+    "gpuMb": 298
+   },
+   {
+    "title": "3 этажа, два облегчены",
+    "coldMs": 5615,
+    "programs": 25,
+    "draws": 328,
+    "orbit": [9.6, 13, 18.8],
+    "pinch": [3.5, 7.1, 8.9],
+    "rafP95": 8.4,
+    "settleMs": 19.9,
+    "sensor": {
+     "data": 5.8,
+     "withFrame": 30.8
+    },
+    "light": {
+     "data": 0.8,
+     "withFrame": 8.8
+    },
+    "gpuMb": 158
+   }
+  ],
+  "390x700, DPR 3": [
+   {
+    "title": "1 этаж",
+    "coldMs": 5431,
+    "programs": 25,
+    "draws": 238,
+    "orbit": [6.2, 10.4, 15.8],
+    "pinch": [4, 7, 8],
+    "rafP95": 8.4,
+    "settleMs": 8.1,
+    "sensor": {
+     "data": 6,
+     "withFrame": 31.7
+    },
+    "light": {
+     "data": 0.7,
+     "withFrame": 6.9
+    },
+    "gpuMb": 101
+   },
+   {
+    "title": "2 этажа",
+    "coldMs": 790,
+    "programs": 28,
+    "draws": 473,
+    "orbit": [10.1, 13.5, 14.5],
+    "pinch": [6.3, 11.1, 12.2],
+    "rafP95": 8.5,
+    "settleMs": 11.6,
+    "sensor": {
+     "data": 6.5,
+     "withFrame": 39.1
+    },
+    "light": {
+     "data": 1.4,
+     "withFrame": 11.6
+    },
+    "gpuMb": 197
+   },
+   {
+    "title": "3 этажа",
+    "coldMs": 1001,
+    "programs": 31,
+    "draws": 684,
+    "orbit": [11.2, 13.5, 15.4],
+    "pinch": [8.9, 13.6, 14.4],
+    "rafP95": 16.7,
+    "settleMs": 13.8,
+    "sensor": {
+     "data": 5.6,
+     "withFrame": 37.4
+    },
+    "light": {
+     "data": 0.7,
+     "withFrame": 12.5
+    },
+    "gpuMb": 294
+   },
+   {
+    "title": "3 этажа, два облегчены",
+    "coldMs": 723,
+    "programs": 25,
+    "draws": 328,
+    "orbit": [7.9, 10.2, 12.5],
+    "pinch": [5.1, 10.2, 12.6],
+    "rafP95": 8.4,
+    "settleMs": 13.9,
+    "sensor": {
+     "data": 5.2,
+     "withFrame": 30.1
+    },
+    "light": {
+     "data": 0.7,
+     "withFrame": 8.8
+    },
+    "gpuMb": 158
+   }
+  ],
+  "1280x800, DPR 2": [
+   {
+    "title": "1 этаж",
+    "coldMs": 5375,
+    "programs": 25,
+    "draws": 238,
+    "orbit": [7.1, 12.4, 18],
+    "pinch": [3.3, 8.6, 9.5],
+    "rafP95": 8.4,
+    "settleMs": 7.1,
+    "sensor": {
+     "data": 5.9,
+     "withFrame": 29.1
+    },
+    "light": {
+     "data": 0.8,
+     "withFrame": 7.3
+    },
+    "gpuMb": 105
+   },
+   {
+    "title": "2 этажа",
+    "coldMs": 778,
+    "programs": 28,
+    "draws": 473,
+    "orbit": [8.8, 11.1, 12.2],
+    "pinch": [7.3, 11.4, 13.3],
+    "rafP95": 8.5,
+    "settleMs": 12.5,
+    "sensor": {
+     "data": 5.9,
+     "withFrame": 29.6
+    },
+    "light": {
+     "data": 0.8,
+     "withFrame": 9.6
+    },
+    "gpuMb": 201
+   },
+   {
+    "title": "3 этажа",
+    "coldMs": 997,
+    "programs": 31,
+    "draws": 684,
+    "orbit": [10.7, 13.4, 14.1],
+    "pinch": [9.1, 12.3, 14.9],
+    "rafP95": 16.7,
+    "settleMs": 19.6,
+    "sensor": {
+     "data": 5.6,
+     "withFrame": 29.9
+    },
+    "light": {
+     "data": 0.8,
+     "withFrame": 10.5
+    },
+    "gpuMb": 298
+   },
+   {
+    "title": "3 этажа, два облегчены",
+    "coldMs": 651,
+    "programs": 25,
+    "draws": 328,
+    "orbit": [6.3, 7.9, 9],
+    "pinch": [2.5, 5.9, 6.8],
+    "rafP95": 8.4,
+    "settleMs": 14.3,
+    "sensor": {
+     "data": 4.7,
+     "withFrame": 22.2
+    },
+    "light": {
+     "data": 0.6,
+     "withFrame": 5.6
+    },
+    "gpuMb": 158
+   }
+  ]
+ },
+ "scene": {
+  "note": "Три запуска checks.mjs scene на fd5b5fb, все успешны",
+  "leakedAbove": [0, 0, 0],
+  "changedBelow": [9860, 9869, 9862],
+  "notRestored": [0, 0, 0],
+  "cameraChanged": [0, 0, 0],
+  "contextChanged": [0, 0, 0],
+  "contextMs": [393, 417, 411],
+  "noisePixels": [237, 212, 347],
+  "sharedScenePercent": 8.55
+ }
+}
