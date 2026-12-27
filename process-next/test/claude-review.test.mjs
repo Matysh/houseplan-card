@@ -57,8 +57,8 @@ test('subscription client reaches the real stdio report tool without API billing
   const result = await runClaudeReview({ ...options, spawnImpl: fakeClient() });
   assert.deepEqual(result.report, report); assert.equal(result.turns, 2);
 });
-test('missing report, failed client and wrong model never produce an accepted result', async () => {
-  for (const value of [{ submit: false }, { subtype: 'error_max_turns' }, { model: 'claude-sonnet-5' }])
+test('missing report, failed client and unconfirmed Opus model never produce an accepted result', async () => {
+  for (const value of [{ submit: false }, { subtype: 'error_max_turns' }, { model: 'claude-opus-5-5' }, { model: null }])
     await assert.rejects(runClaudeReview({ ...options, spawnImpl: fakeClient(value) }), /incomplete|requested review model/);
   await assert.rejects(runClaudeReview({ ...options, env: {} }), /CLAUDE_CODE_OAUTH_TOKEN/);
 });

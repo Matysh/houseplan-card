@@ -287,9 +287,10 @@ S4, S7 и пакетное ship-ревью разделяют результат
 `outsideFindings`. Правило не меняет ревью ТЗ (S4 → S3), пакетное ревью выпуска
 (`ship-batch`) и технические повторы или повторную доставку отчёта.
 
-Ревью ТЗ (S4), кода (S7) и пакета ship перед бетой начинается с **Claude Opus 5.5** (`claude-opus-5-5`).
+Ревью ТЗ (S4), кода (S7) и пакета ship перед бетой начинается с **Claude Opus 5.6** (`claude-opus-5-6`).
 Клиент Claude Code CLI `2.1.316` использует подписку через `CLAUDE_CODE_OAUTH_TOKEN`.
-[Модель](https://platform.claude.com/docs/en/models/opus-5-5/overview) и [фиксированность ID](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions) проверены 01.11.2026.
+[Модель](https://platform.claude.com/docs/en/models/opus-5-6/overview) и [фиксированность ID](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions) проверены 27.12.2026.
+Завершённый отчёт требует подтверждения модели от клиента.
 
 При отказе Opus **единственный технический повтор** может выполнить `deepseek-v4-pro`.
 Основание — числовой `api_error_status` 401, 429, 500, 502, 503, 504 или 529 в ошибочном

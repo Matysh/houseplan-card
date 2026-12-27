@@ -13,6 +13,8 @@
 
 - Prepare furniture and outline shaders before the first 3D frame to avoid a last-moment pause. [#2029](https://github.com/Matysh/houseplan-card/issues/2029)
 
+- Use Claude Opus 5.6 for new specification, code and ship batch reviews. [#2028](https://github.com/Matysh/houseplan-card/issues/2028)
+
 - Keep the interface responsive longer while the first 3D scene prepares its shaders. [#2027](https://github.com/Matysh/houseplan-card/issues/2027)
 - Open the plan editor faster on large plans without moving the zoom readout. [#2026](https://github.com/Matysh/houseplan-card/issues/2026)
 - Restore faster floor switches on large plans by keeping the compact editor's zoom styles out of the View scene. [#2024](https://github.com/Matysh/houseplan-card/issues/2024)

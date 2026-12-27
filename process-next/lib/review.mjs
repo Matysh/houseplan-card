@@ -2,11 +2,11 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, realpathSync, lstatSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
-// Verified 2026-11-01 against the official model overview/versioning pages.
+// Verified 2026-12-27 against the official model overview/versioning pages.
 // Dateless 4.6+ IDs are pinned snapshots, not moving aliases. Each new review starts with Opus.
-export const REVIEW_MODEL = 'claude-opus-5-5';
+export const REVIEW_MODEL = 'claude-opus-5-6';
 export const RESERVE_MODEL = 'deepseek-v4-pro';
-export const MODEL_SOURCE = 'https://platform.claude.com/docs/en/models/opus-5-5/overview';
+export const MODEL_SOURCE = 'https://platform.claude.com/docs/en/models/opus-5-6/overview';
 // Raw Git buffering is separate from the bounded text exposed to the reviewer.
 const MAX_OUTPUT = 2 * 1024 * 1024;
 const MAX_DIFF_OUTPUT = 32 * 1024 * 1024;

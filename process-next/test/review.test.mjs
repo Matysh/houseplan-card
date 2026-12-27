@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, readdirSyn
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { buildReviewContext, buildShipReviewContext, extractAuthorContext, executeReadTool, reviewRequired, checkSpecFormat, previewReview, runReview, renderReviewReport, writeReviewReport, REVIEW_MODEL } from '../lib/review.mjs';
+import { buildReviewContext, buildShipReviewContext, extractAuthorContext, executeReadTool, reviewRequired, checkSpecFormat, previewReview, runReview, renderReviewReport, writeReviewReport } from '../lib/review.mjs';
 
 test('human report leads with Russian review outcome and retains diagnostics behind details', () => {
   for (const [kind, name] of [['spec', 'Ревью ТЗ'], ['code', 'Код-ревью']]) {
@@ -143,14 +143,33 @@ test('owner ship never invokes individual review or demands a spec/key', async t
   assert.equal(checkSpecFormat('', { ownerShip: true }).applicable, false);
 });
 
-test('offline preview requires no provider and exposes only analytical tools', async t => {
-  const { context } = fixture(t);
-  const p = await runReview({ context, preview: true, fetchImpl: () => { throw new Error('network'); } });
-  assert.equal(p.network, false);
-  assert.equal(p.writes, false);
-  assert.equal(p.model, REVIEW_MODEL);
-  assert.equal(p.tools.some(t => /bash|exec|edit/i.test(t.name)), false);
-  assert.throws(() => previewReview(context, { model: 'claude-sonnet-5' }), /model migration/);
+test('all review kinds preview and report the pinned Opus model', async t => {
+  const { context, repoRoot, reportDir } = fixture(t);
+  const { base, head, task } = context;
+  const spec = buildReviewContext({ repoRoot, base, head, task, kind: 'spec', track: 'ask' });
+  const ship = buildShipReviewContext({ repoRoot, packet: { schema: 1, base, head,
+    version: '2.3.0 beta 1', pending: [task.issue],
+    tasks: [{ ...task, track: 'ship', commits: [head] }] } });
+  const report = { verdict: 'accept', understanding: 'Проверены требования.', blockers: [],
+    improvements: [], boundaries: 'Проверен указанный материал.' };
+
+  for (const review of [spec, context, ship]) {
+    const preview = await runReview({ context: review, preview: true,
+      transport: () => assert.fail('offline preview must not invoke a provider') });
+    assert.equal(preview.network, false);
+    assert.equal(preview.writes, false);
+    assert.equal(preview.model, 'claude-opus-5-6');
+    assert.equal(preview.tools.some(tool => /bash|exec|edit/i.test(tool.name)), false);
+
+    const result = await runReview({ context: review, reportDir, transport: async ({ model, prepared }) => {
+      assert.equal(model, 'claude-opus-5-6');
+      assert.equal(prepared.model, model);
+      return { report };
+    } });
+    assert.equal(result.model, 'claude-opus-5-6');
+    assert.match(readFileSync(result.file, 'utf8'), /Модель: claude-opus-5-6\n/);
+  }
+  assert.throws(() => previewReview(context, { model: 'claude-opus-5-5' }), /model migration/);
 });
 
 test('executor context is freeform task data; fenced examples and following requirements do not become the briefing', () => {

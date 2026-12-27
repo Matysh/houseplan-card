@@ -83,7 +83,7 @@ export async function runClaudeReview({ context, prepared, model, maxTurns, onPr
             return reject(new ProviderFailure(status));
           return reject(Error('Claude Code review incomplete'));
         }
-        if (reserve && !models.includes(model)) return reject(Error('Claude Code did not confirm the requested review model'));
+        if (!models.includes(model)) return reject(Error('Claude Code did not confirm the requested review model'));
         resolve(final);
       });
       child.stdin.end(JSON.stringify(prepared.packet));
