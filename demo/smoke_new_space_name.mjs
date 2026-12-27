@@ -11,7 +11,7 @@ const titles = () => page.evaluate(() => window.firstSpaceFixture.config.spaces.
 const waitForSave = kind => dialog(kind).waitFor({ state: 'detached' });
 const tick = () => page.evaluate(() => window.__card.updateComplete);
 
-async function checkOpening(kind, expected) {
+async function checkOpening(kind, expected, canSave = true) {
   const field = name(kind);
   await field.waitFor();
   assert.equal(await dialog(kind).locator('[id$="-cell-cm"], [data-help-key="space.cell_cm.help"]').count(), 0);
@@ -22,7 +22,7 @@ async function checkOpening(kind, expected) {
     return el && root.activeElement === el && el.selectionStart === 0 && el.selectionEnd === el.value.length;
   }, kind, { timeout: 5000 });
   assert.equal(await field.getAttribute('aria-invalid'), null);
-  assert.equal(await save(kind).isEnabled(), true);
+  assert.equal(await save(kind).isEnabled(), canSave);
 }
 
 try {
@@ -35,8 +35,10 @@ try {
     await mountFirstSpace(page, { language, lengthUnit, floors: false, persistConfig: true, waitHint: false });
     await installHpTestOnPage(page);
     await page.locator('[data-hp="trace-space"]').click();
-    await checkOpening('onboarding', defaultName);
+    await checkOpening('onboarding', defaultName, false);
     await dialog('onboarding').locator('input[name="plansrc"][data-value="draw"]').check();
+    await tick();
+    assert.equal(await save('onboarding').isEnabled(), true);
     assert.equal(await page.evaluate(() => window.__card._imperial), lengthUnit === 'mi');
     // Saving the untouched suggestion is allowed and keeps that exact name.
     await save('onboarding').click();
