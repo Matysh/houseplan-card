@@ -1,0 +1,122 @@
+{
+ "machine": {
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "cores": 4,
+  "browser": "159.0.8154.112",
+  "node": "v22.24.0",
+  "viewport": [
+   1280,
+   800
+  ],
+  "dpr": 1
+ },
+ "alignment": {
+  "maxScreenPx": 0,
+  "pickedCm": [
+   99.99999999999767,
+   50.00000000000014
+  ],
+  "pickErrorMm": 2.3349087312613928e-11
+ },
+ "pick": {
+  "собран, этаж за этажом, стены и полы останавливают": {
+   "visible": 53,
+   "right": 53,
+   "wrong": 0,
+   "hidden": 71,
+   "hiddenHit": 1,
+   "ms": 2.7
+  },
+  "собран, этаж за этажом, без остановки": {
+   "visible": 53,
+   "right": 53,
+   "wrong": 0,
+   "hidden": 71,
+   "hiddenHit": 70,
+   "ms": 2.5
+  },
+  "собран, одним проходом, общая глубина": {
+   "visible": 53,
+   "right": 53,
+   "wrong": 0,
+   "hidden": 71,
+   "hiddenHit": 1,
+   "ms": 52.1
+  },
+  "разнесён, этаж за этажом, стены и полы останавливают": {
+   "visible": 85,
+   "right": 85,
+   "wrong": 0,
+   "hidden": 39,
+   "hiddenHit": 0,
+   "ms": 2.7
+  },
+  "разнесён, этаж за этажом, без остановки": {
+   "visible": 85,
+   "right": 85,
+   "wrong": 0,
+   "hidden": 39,
+   "hiddenHit": 37,
+   "ms": 2.7
+  },
+  "разнесён, одним проходом, общая глубина": {
+   "visible": 85,
+   "right": 85,
+   "wrong": 0,
+   "hidden": 39,
+   "hiddenHit": 0,
+   "ms": 52.4
+  }
+ },
+ "light": {
+  "pixelsAbove": 150049,
+  "leakedAbove": 0,
+  "changedBelow": 8951,
+  "repeatable": {
+   "share": 0,
+   "max": 0
+  }
+ },
+ "shared": {
+  "difference": {
+   "share": 8.44,
+   "max": 53
+  },
+  "passCalls": 722,
+  "sharedCalls": 2761
+ },
+ "restored": {
+  "camera": {
+   "share": 0,
+   "max": 0
+  },
+  "context": {
+   "share": 0,
+   "max": 0
+  },
+  "contextMs": 7159
+ },
+ "release": {
+  "before": 1176,
+  "left": {
+   "geometries": 8,
+   "textures": 5
+  },
+  "base": {
+   "buffer": 2775824,
+   "texture": 65683588,
+   "target": 0
+  },
+  "held": {
+   "buffer": 119630232,
+   "texture": 540854642,
+   "target": 8
+  },
+  "after": {
+   "buffer": 1900408,
+   "texture": 58142570,
+   "target": 0
+  }
+ },
+ "errors": []
+}

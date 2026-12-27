@@ -1,0 +1,88 @@
+{
+ "machine": {
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "cores": 4,
+  "browser": "159.0.8154.112",
+  "node": "v22.24.0",
+  "viewport": [
+   960,
+   640
+  ],
+  "dpr": 1
+ },
+ "visiblePercent": {
+  "0 см, наклон 25°": {
+   "garage": 70,
+   "ground": 36,
+   "upper": 68,
+   "attic": 61
+  },
+  "0 см, наклон 40°": {
+   "garage": 79,
+   "ground": 18,
+   "upper": 47,
+   "attic": 70
+  },
+  "0 см, наклон 60°": {
+   "garage": 100,
+   "ground": 16,
+   "upper": 34,
+   "attic": 89
+  },
+  "150 см, наклон 25°": {
+   "garage": 71,
+   "ground": 68,
+   "upper": 91,
+   "attic": 61
+  },
+  "150 см, наклон 40°": {
+   "garage": 71,
+   "ground": 43,
+   "upper": 71,
+   "attic": 69
+  },
+  "150 см, наклон 60°": {
+   "garage": 92,
+   "ground": 19,
+   "upper": 46,
+   "attic": 88
+  },
+  "300 см, наклон 25°": {
+   "garage": 83,
+   "ground": 85,
+   "upper": 98,
+   "attic": 61
+  },
+  "300 см, наклон 40°": {
+   "garage": 75,
+   "ground": 63,
+   "upper": 85,
+   "attic": 69
+  },
+  "300 см, наклон 60°": {
+   "garage": 83,
+   "ground": 28,
+   "upper": 64,
+   "attic": 87
+  },
+  "450 см, наклон 25°": {
+   "garage": 83,
+   "ground": 94,
+   "upper": 98,
+   "attic": 60
+  },
+  "450 см, наклон 40°": {
+   "garage": 75,
+   "ground": 71,
+   "upper": 97,
+   "attic": 69
+  },
+  "450 см, наклон 60°": {
+   "garage": 75,
+   "ground": 43,
+   "upper": 67,
+   "attic": 87
+  }
+ },
+ "errors": []
+}
