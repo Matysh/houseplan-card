@@ -119,13 +119,20 @@ const finite = (value: unknown): value is number => typeof value === 'number' &&
  * background; `phase` is `resolveDayCycle` whether or not an environment is
  * drawn. `settings` are the global settings, `config` is `hass.config`.
  */
+export function moonSample(config: unknown, now: Date) {
+  const { latitude, longitude } = (config ?? {}) as { latitude?: number; longitude?: number };
+  if (!finite(latitude) || !finite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
+  return { ...moonPosition(now, latitude, longitude), ...moonIllumination(now) };
+}
+
 export function moonView(settings: unknown, phase: DayCyclePhase, config: unknown, now: Date): MoonView {
-  const { fraction, waxing } = moonIllumination(now);
+  const sample = moonSample(config, now);
+  const { fraction, waxing } = sample ?? moonIllumination(now);
   const k = Math.round(fraction * 100) / 100;
   const { latitude, longitude } = (config ?? {}) as { latitude?: unknown; longitude?: unknown };
   if ((settings as { moon?: unknown } | null | undefined)?.moon !== true
       || !finite(latitude) || !finite(longitude)) return { visible: false, k, waxing };
-  return { visible: moonShownAt(phase, moonPosition(now, latitude, longitude).altitude, fraction), k, waxing };
+  return { visible: !!sample && moonShownAt(phase, sample.altitude, fraction), k, waxing };
 }
 
 /** #718 K7: why the moon is or is not shown — the first reason that holds, in this order. */

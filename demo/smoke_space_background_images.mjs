@@ -56,7 +56,7 @@ const staticCard = page.locator('houseplan-space-card[data-probe="1745"]');
 const stage = card.locator('.stage.mode-view');
 const back = (surface = stage) => surface.locator('.hp-space-background-image');
 const dia = card.locator('hp-dialog[data-kind="space"][settings-layout]');
-const mode = dia.locator('select[data-field$="-background-image-mode"]');
+const mode = dia.locator('select[name="space-bg-mode"]');
 const confirm = dia.locator('[data-hp="dialog-confirm"]');
 const tick = () => page.evaluate(() => window.__hpTest.settled());
 const transport = () => page.evaluate(() => {
@@ -67,8 +67,7 @@ const wire = (id = 'f1') => page.evaluate(id => window.__backgroundProbe.saved(i
 const switchSpace = id => page.evaluate(id => window.__hpTest.switchSpace(id), id);
 const setSun = sun => page.evaluate(sun => window.__backgroundProbe.setSun(sun), sun);
 const setLighting = (bgMode, moon) => page.evaluate(({ bgMode, moon }) => window.__hpTest.setServerConfig(cfg => {
-  cfg.settings.moon = moon;
-  cfg.spaces.find(s => s.id === 'f1').settings.bg_mode = bgMode;
+  Object.assign(cfg.spaces.find(s => s.id === 'f1').settings, { bg_mode:bgMode, moon });
 }), { bgMode, moon });
 const useFile = (slot, file) => dia.locator('[data-hp="image-upload"][data-kind="space-background"][data-slot="'+slot+'"]').setInputFiles(file.file);
 const removeFile = slot => dia.locator('[data-action="background-image-remove"][data-value="'+slot+'"]').click();
@@ -80,7 +79,7 @@ const show = async (file, surface = stage) => {
 };
 const open = async id => {
   await page.evaluate(id => window.__hpTest.openSpaceDialog('edit', id).then(() => null), id);
-  await dia.locator('[data-section-target="sun"]').click();
+  await dia.locator('[data-section-target="background"]').click();
   await expect(mode).toBeVisible();
 };
 const save = async () => {
@@ -221,10 +220,10 @@ try {
   }, files.map(file => ({ row:file.row, base64:file.file.buffer.toString('base64') })));
   await setSun(phases.day);
   await open('f1');
-  await expect(mode).toHaveValue('off');
+  await expect(mode).toHaveValue('static');
   await mode.selectOption('single');
   await useFile('all', all);
-  await expect(dia.locator('.hpf-file-thumbnail')).toHaveAttribute('src', /^blob:/);
+  await expect(dia.locator('.hpf-background-thumb img')).toHaveAttribute('src', /^blob:/);
   assert.deepEqual((await transport()).attempt, []);
   await save();
   assert.deepEqual(await wire(), { mode:'single', all:all.row.asset_id });
@@ -238,7 +237,7 @@ try {
   await open('f1');
   const beforeCancel = await transport();
   await useFile('all', second);
-  await expect(dia.locator('.hpf-file-thumbnail')).toHaveAttribute('src', /^blob:/);
+  await expect(dia.locator('.hpf-background-thumb img')).toHaveAttribute('src', /^blob:/);
   await cancel();
   await show(all);
   const afterCancel = await transport();
@@ -253,16 +252,16 @@ try {
   await expect(card.getByText(/Could not upload the image:/)).toBeVisible();
   await expect(confirm).toBeEnabled();
   assert.deepEqual(await wire(), { mode:'single', all:all.row.asset_id });
-  assert.deepEqual((await transport()).attempt.slice(-3), [['day.svg','uploaded'],['dusk.svg','uploaded'],['night.svg','rejected']]);
+  assert.deepEqual((await transport()).attempt.slice(-4), [['dawn.svg','uploaded'],['day.svg','uploaded'],['dusk.svg','uploaded'],['night.svg','rejected']]);
   await save();
-  assert.deepEqual((await transport()).attempt.slice(-4), [['day.svg','reused'],['dusk.svg','reused'],['night.svg','uploaded'],['dawn.svg','uploaded']]);
+  assert.deepEqual((await transport()).attempt.slice(-4), [['dawn.svg','reused'],['day.svg','reused'],['dusk.svg','reused'],['night.svg','uploaded']]);
   const slots = { all:all.row.asset_id, day:day.row.asset_id, dusk:dusk.row.asset_id,
     night:night.row.asset_id, dawn:dawn.row.asset_id };
   assert.deepEqual(await wire(), { mode:'phases', ...slots });
   for (const file of [day,dusk,night,dawn]) {
     await setSun(phases[file.file.name.split('.')[0]]);
     await show(file);
-    await expect(stage.locator('.hp-day-cycle-env')).toHaveCount(0);
+    await expect(stage.locator('.hp-day-cycle-bg')).toHaveCount(0);
     await expect(stage.locator('.hp-moon')).toHaveCount(0);
   }
   await setSun(phases.day);
@@ -334,9 +333,9 @@ try {
       glow = el.querySelector('div.active:not([data-day-cycle-layer]) .hp-day-cycle-sun'),
       moon = el.querySelector('.hp-moon'), plan = el.parentElement.querySelector('.zoomwrap');
     const precedes = (a,b) => !!a && !!b && !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-    return precedes(base,img) && precedes(img,glow) && precedes(glow,moon) && precedes(moon,plan)
+    return !base && !glow && precedes(img,moon) && precedes(moon,plan)
       && getComputedStyle(el).zIndex==='0' && getComputedStyle(plan).zIndex==='1';
-  }), true, 'base and vignette → uploaded image → sun glow → moon → plan');
+  }), true, 'uploaded image replaces the automatic sky; Moon and plan remain separate');
   await setLighting('static', false);
   await setSun(phases.day);
   await show(day);
@@ -376,7 +375,7 @@ try {
   await show(day);
   await open('f1');
   await mode.selectOption('single');
-  await expect(dia.locator('[data-settings-section="sun"]')).toContainText(all.file.name);
+  await expect(dia.locator('[data-settings-section="background"]')).toContainText(all.file.name);
   await save();
   assert.deepEqual(await wire(), { mode:'single', ...slots });
   await show(all);
@@ -396,7 +395,7 @@ try {
   await save();
   await setSun(phases.night);
   await expect(back()).toHaveCount(0);
-  await expect(stage.locator('.hp-day-cycle-env')).toHaveCount(0);
+  await expect(stage.locator('[data-day-cycle-layer].active')).toHaveCount(1);
   await setSun(phases.day);
   await show(day);
   await switchSpace('garden');

@@ -10,11 +10,12 @@ export function structuralSpaceRecord(record: unknown, ...nonStructural: readonl
 // masonry/clean-floor geometry. Visibility is still part of the contact and
 // light consumers' own demand keys. Unknown compatible settings stay physical.
 const DISPLAY_SETTINGS = new Set([
-  'bg_mode', 'bg_color', 'room_color', 'room_opacity', 'name_color', 'wall_fill', 'transparent_walls_3d', 'lower_walls_3d',
-  'show_names', 'show_borders', 'hide_decor', 'hide_openings', 'fill_mode', 'custom_fill',
+  'bg_mode', 'bg_color', 'room_color', 'room_opacity', 'name_color', 'wall_fill', 'transparent_walls_3d', 'lower_walls_3d', 'time_lighting_3d',
+  'constant_light_3d', 'show_names', 'show_borders', 'hide_decor', 'hide_openings', 'fill_mode', 'custom_fill',
   'glow_enabled', 'temp_min', 'temp_max', 'card_name_scale', 'card_label_scale',
   'label_temp', 'label_hum', 'label_co2', 'label_lqi', 'label_light',
-  'north_deg', 'sun_rays', 'sun_transparent', 'sun_ray_origin',
+  'north_deg', 'sun_rays', 'sun_transparent', 'sun_ray_origin', 'moon', 'glow_radius_cm', 'fill_colors',
+  'plan_lighting_version', 'background_images',
   'show_lqi', 'show_lqi_mode', 'show_device_battery_mode',
   'glow', 'temp_source', 'hum_source', 'co2_source', 'name_scale', 'label_scale',
 ]);

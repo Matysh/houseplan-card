@@ -53,7 +53,7 @@ def test_projection_keeps_every_floor_and_scoped_stairs_without_ha_or_globals():
     payload = document["payload"]
     assert filename.startswith("houseplan-house-") and filename.endswith(".zip")
     assert document["export_version"] == 4 and document["kind"] == "house"
-    assert document["required_api"] == {"house_transfer_api": 1}
+    assert document["required_api"] == {"house_transfer_api": 1, "plan_lighting_api": 1}
     assert payload["config"]["markers"] == [] and payload["config"].get("settings", {}) == {}
     assert [space["id"] for space in payload["config"]["spaces"]] == ["floor0", "floor1", "floor2"]
     for index, space in enumerate(payload["config"]["spaces"]):

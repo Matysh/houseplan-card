@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2036,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "3D View gains natural lighting and independent lighting and background settings per space, with preserved legacy backdrop and plan data."
+}

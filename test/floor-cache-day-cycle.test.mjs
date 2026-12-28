@@ -12,17 +12,17 @@ function visit(node){if(ts.isMethodDeclaration(node)&&['_renderPendingFloor','_r
 visit(source);assert.equal(methods.length,5);
 const code=ts.transpileModule(`export class Fixture { ${methods.join('\n')} }`,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
 function harness(projection,dayCycle,hasPreview=true){
-  const exports={},calls={environment:[],preview:0},moon={kind:'moon'},global={moon:true};
+  const exports={},calls={environment:[],preview:0},moon={kind:'moon'},space={moon:true};
   new Function('exports','html','nothing','styleMap','NORM_W','renderFloorPreview','renderDayCycleEnvironment','moonLayer',code)(
     exports,html,nothing,x=>x,1000,()=>{calls.preview++;return html`<path></path>`;},
-    (...args)=>{calls.environment.push(args);return nothing;},(owner,settings)=>{assert.equal(settings,global);return moon;});
+    (...args)=>{calls.environment.push(args);return nothing;},(owner,settings)=>{assert.equal(settings,space);return moon;});
   const card=new exports.Fixture();
   Object.assign(card,{_desiredProjection:projection,_mode:'view',_modeTransitionVisual:null,_containerOwnedHeight:false,_kiosk:false,_hdrH:80,
     _floorPreparation:{preview:hasPreview?{fit:{base:[0,0,1000,1000],projection}}:null},
     _spatial:{recovering:false,statusVisible:false},
     _presentedViewPlane:p=>p,_adoptViewPlane(){},_viewOr:()=>({x:0,y:0,w:1000,h:1000}),
     _spaceModel:()=>({bg:null}),_spaceDisplayForRender:()=>({wallFill:{c:'#fff'}}),_stageBg:()=>'#1b2d50',
-    _dayCycleState:()=>dayCycle,_sunGlobal:()=>global,_moonSkyState:()=>null,_t:x=>x,_renderPreparedFloorFrame:x=>x,
+    _dayCycleState:()=>dayCycle,_sunSpace:()=>space,_moonSkyState:()=>null,_t:x=>x,_renderPreparedFloorFrame:x=>x,
     planHost:{capabilities:{summary:false}}});
   return{card,calls,moon};
 }

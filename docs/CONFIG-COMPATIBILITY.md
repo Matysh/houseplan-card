@@ -1,5 +1,20 @@
 # Config compatibility registry
 
+## Space lighting and background (#2036)
+
+An unmarked space gets the previous effective values from its own and then
+its installation settings. In particular, an old plan with no background
+mode stays static, while new spaces default to time of day. A marked space
+(`plan_lighting_version: 1`) never inherits the retired general fields.
+Temperature and Zigbee palettes keep their installation-wide owner.
+
+Before a Store migration, the integration verifies a separate
+`lighting_migration_backup` of the admitted pair. Administrators can obtain
+it with `houseplan/export/create`, `kind: "full"`, `migration_source: true`,
+`migration_source_kind: "lighting"`. Use the source with a version that
+supports its data if reverting. House transfer v4 with `required_api.plan_lighting_api: 1`
+requires a version that understands independent space lighting.
+
 ## Desk-computer workstation (#1451)
 
 Optional `spaces[].decor[]` fields do not bump plan model11, Store or a ZIP

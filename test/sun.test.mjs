@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { planSky } from '../test-build/plan-3d-sky.js';
+import { moonPosition } from '../test-build/moon.js';
+import { lightingWeatherChanged } from '../test-build/summary-weather.js';
 import {
   norm360, planSunAngle, sunDirOnPlan, dayPhase,
   isExteriorWall, windowWallInfo, windowLit,
@@ -16,6 +19,58 @@ import {
 } from '../test-build/sun.js';
 
 const near = (a, b, eps = 1e-9) => Math.abs(a - b) < eps;
+
+test('#2036 constant ambient keeps live solar and lunar directions without weather attenuation', () => {
+  const now = new Date('2026-12-28T07:00:00Z');
+  const sample = (preset, azimuth, elevation, weather = 'sunny', realistic = false, longitude = 0) => planSky(
+    { states: { 'sun.sun': { attributes: { azimuth, elevation, rising: true } },
+      'weather.home': { state: weather, attributes: {} } } },
+    { latitude: 0, longitude }, { entity_id: 'weather.home' }, now, realistic, preset);
+  const values = {};
+  for (const preset of ['day', 'night', 'twilight']) {
+    const first = sample(preset, 95, 13);
+    const second = sample(preset, 253, 41);
+    const moon = sample(preset, 270, -18);
+    assert.deepEqual(first.ambient, second.ambient);
+    assert.deepEqual(first.ambient, moon.ambient);
+    assert.deepEqual([first.source.azimuth, first.source.elevation], [95, 13]);
+    assert.deepEqual([second.source.azimuth, second.source.elevation], [253, 41]);
+    const west = moonPosition(now, 0, 0), east = moonPosition(now, 0, -120);
+    assert.deepEqual([moon.source.lunar, moon.source.azimuth, moon.source.elevation], [1, west.azimuth, west.altitude]);
+    assert.equal(sample(preset, 70, -18, 'sunny', false, -120).source.azimuth, east.azimuth);
+    assert.equal(sample(preset, 70, -18, 'sunny', false, 80).source, undefined, 'real Moon below horizon');
+    assert.ok(west.azimuth > 270 && east.azimuth < 90);
+    assert.deepEqual(second, sample(preset, 253, 41, 'fog'));
+    assert.deepEqual(moon, sample(preset, 270, -18, 'cloudy'));
+    assert.deepEqual(second.source, sample('day', 253, 41, 'sunny', true).source);
+    values[preset] = first.ambient.reduce((a,b) => a+b, 0);
+  }
+  assert.ok(values.day > values.twilight && values.twilight > values.night);
+  assert.notDeepEqual(sample('day', 95, 41, 'sunny', true).source, sample('day', 95, 41, 'fog', true).source);
+  assert.deepEqual(sample('night', 95, 41, 'sunny', true), sample('day', 95, 41, 'sunny', true));
+  assert.equal(planSky({ states: {} }, {}, undefined, new Date(2026, 11, 28, 12), false).source, undefined);
+});
+
+test('#2036 only valid day-cycle readings can direct 3D sun and weather only tracks optical changes', () => {
+  const skyAt = attributes => planSky(
+    {states:{'sun.sun':{attributes}}}, {}, undefined, new Date(2026, 11, 28, 12));
+  assert.equal(skyAt({azimuth: 0, elevation: 41, rising: true}).source?.azimuth, 0);
+  for (const attrs of [{azimuth:'', elevation:41, rising:true}, {azimuth:370, elevation:41, rising:true},
+    {azimuth:0, elevation:null, rising:true}, {azimuth:0, elevation:41}]) {
+    assert.equal(skyAt(attrs).source, undefined);
+  }
+  const state = (condition, coverage, temperature) => ({
+    'weather.home': {state:condition, attributes:{cloud_coverage:coverage, temperature}}
+  });
+  const before = state('sunny', 0, 10), temperatureOnly = state('sunny', 0, 13);
+  const cfg = {enabled:false, entity_id:'weather.home'};
+  assert.equal(lightingWeatherChanged(cfg, before, temperatureOnly), false);
+  assert.equal(lightingWeatherChanged(cfg, before, state('sunny', 80, 10)), true);
+  assert.equal(lightingWeatherChanged(cfg, before, state('fog', 0, 10)), true);
+  assert.equal(lightingWeatherChanged(cfg, before, {}), true);
+  assert.equal(lightingWeatherChanged(cfg, before, {...before, 'weather.other': before['weather.home']}), false);
+  assert.equal(lightingWeatherChanged({enabled:false}, before, {...before, 'weather.other': before['weather.home']}), true);
+});
 
 // ---- the test house: two rooms sharing the x=500 wall, windows on all four
 // outer walls plus one on the shared (interior) wall --------------------
@@ -661,12 +716,14 @@ test('northDegOf: space override wins, strict int 0–359, null = inert', () => 
   assert.equal(northDegOf({ north_deg: 45 }, { north_deg: 999 }), 45);
 });
 
-test('bgModeOf: inherit chain with a static fallback', () => {
-  assert.equal(bgModeOf({}, {}), 'static');
+test('bgModeOf: follow the sun by default and preserve legacy colors', () => {
+  assert.equal(bgModeOf({}, {}), 'daynight');
+  assert.equal(bgModeOf({ bg_color: '#112233' }, {}), 'static');
+  assert.equal(bgModeOf({}, { bg_color: '#445566' }), 'static');
   assert.equal(bgModeOf({ bg_mode: 'daynight' }, {}), 'daynight');
   assert.equal(bgModeOf({ bg_mode: 'daynight' }, { bg_mode: 'static' }), 'static');
   assert.equal(bgModeOf({}, { bg_mode: 'daynight' }), 'daynight');
-  assert.equal(bgModeOf({ bg_mode: 'disco' }, {}), 'static');
+  assert.equal(bgModeOf({ bg_mode: 'disco' }, {}), 'daynight');
 });
 
 test('sunRaysOn: default OFF, per-space tri-state inherit', () => {

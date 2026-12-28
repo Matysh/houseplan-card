@@ -127,6 +127,7 @@ export interface Plan3dOutline {
 }
 
 export interface Plan3dWorldInput {
+  sky?: import('./plan-3d-sky').SkyRGB;
   cameraCut?: SpaceDisplay['lowerWalls3d'];
   physical: IsoRenderScene['physical'];
   display: SpaceDisplay;
@@ -705,6 +706,12 @@ export class Plan3dWorld {
     };
   }
 
+  createSnapshotWorld(): Plan3dWorld {
+    const snapshot = new Plan3dWorld(this.document, 0);
+    snapshot.light.inheritProgramVariants(this.light);
+    return snapshot;
+  }
+
   private prepareColorScene(camera: Camera): void {
     this.labModels.instances.prepare(camera);
     this.markers.prepare(camera);
@@ -888,7 +895,10 @@ export class Plan3dWorld {
     }
   }
 
-  presentLights(lights: readonly Plan3dLight[]): void { this.light.set(lights); }
+  presentLights(lights: readonly Plan3dLight[], sky?: import('./plan-3d-sky').SkyRGB): void {
+    this.light.setSky(sky);
+    this.light.set(lights);
+  }
 
   get loading(): boolean { return this.backdropLoading || this.floorInkLoading || this.furnitureLoading; }
 
@@ -1897,6 +1907,7 @@ export class Plan3dWorld {
     // receiver UVs and heights use centimetres projected to the scene.
     const authoredScale = 5 * basis.canonicalToScene;
     this.light.setUnitsPerCm(authoredScale, basis.sceneUnitsPerCm);
+    this.light.setSky(input.sky);
     this.light.set(input.lights, physical.openings);
     const outlines = (input.stairs ?? []).filter(({ volume }) => volume.descending).map(({ volume }) => volume.opening ?? volume.footprint);
     if (!same(this.wells.outlines, outlines)) {

@@ -22,6 +22,10 @@ export function renderDayCycleEnvironment(
   const weight = Math.min(1, Math.max(0, viewWeight));
   const image = (opacity: number) => media ? backgroundImage(media, opacity) : nothing;
   if (!state) return weight > 0 && media ? html`${image(weight)}` : nothing;
+  // A custom phase image replaces the entire automatic sky, including its sun glow.
+  // Empty slots still paint the normal solar background. Moon visibility is independent.
+  if (media) return html`<div class="hp-day-cycle-env" aria-hidden="true" data-day-cycle-phase=${state.phase}
+    style=${'opacity:' + weight}>${image(1)}${moon}</div>`;
   const position = [
     `--hp-day-cycle-sun-x:${state.sunX.toFixed(2)}%`,
     `--hp-day-cycle-sun-y:${state.sunY.toFixed(2)}%`,

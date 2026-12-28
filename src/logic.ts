@@ -1473,7 +1473,7 @@ export interface FillColorEntry {
   a: number; // 0..1 fill opacity
 }
 
-/** Global fill palette, grouped by fill mode; stored in config.settings.fill_colors. */
+/** Render palette combining global scales with per-space light colours. */
 export interface FillColors {
   light_on: FillColorEntry;
   light_off: FillColorEntry;
@@ -1502,10 +1502,14 @@ export const DEFAULT_FILL_COLORS: FillColors = {
   wall_fill: { c: '#ffffff', a: 1 },
 };
 
-/** Merge stored overrides over the defaults, dropping malformed entries. */
-export function fillColorsOf(settings: any): FillColors {
+export const SPACE_PALETTE_KEYS = ['glow_light', 'light_on', 'light_off', 'light_none'] as const;
+export type SpacePalette = Pick<FillColors, typeof SPACE_PALETTE_KEYS[number]>;
+
+/** Resolve shared and local colours independently and sanitize stored entries. */
+export function fillColorsOf(settings: any, spaceSettings?: { fill_colors?: Partial<SpacePalette> }): FillColors {
   const out: any = {};
-  const src = settings?.fill_colors || {};
+  const src = { ...settings?.fill_colors };
+  for (const key of SPACE_PALETTE_KEYS) src[key] = spaceSettings?.fill_colors?.[key];
   for (const k of Object.keys(DEFAULT_FILL_COLORS) as (keyof FillColors)[]) {
     const d = DEFAULT_FILL_COLORS[k];
     const v = src[k];

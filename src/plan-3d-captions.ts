@@ -36,11 +36,38 @@ interface Page {
   canvas: HTMLCanvasElement;
   context: CanvasRenderingContext2D;
   texture: CanvasTexture;
-  x: number; y: number; row: number;
   positions: number[]; offsets: number[]; uv: number[]; pulses: number[];
   sides: number[];
   mesh?: Mesh<BufferGeometry, MeshBasicMaterial>;
   sideMesh?: Mesh<BufferGeometry, MeshBasicMaterial>;
+}
+
+interface CaptionTile extends Rect { caption: Caption }
+interface Sheet { width: number; height: number; tiles: CaptionTile[] }
+
+// Pack at the authored density first. Skip unused rows/columns on upload,
+// especially when only a few indicators change with the room lights.
+function layoutPages(captions: readonly Caption[]): Sheet[] {
+  const sheets: Sheet[] = [];
+  let x = 2, y = 2, row = 0, sheet: Sheet | undefined;
+  for (const caption of captions) {
+    if (caption.pulse) continue;
+    const { bounds } = caption;
+    const density = Math.min(4, 1020 / Math.max(bounds.w, bounds.h));
+    const w = Math.ceil(bounds.w * density), h = Math.ceil(bounds.h * density);
+    if (!(w > 0 && h > 0)) continue;
+    if (x + w + 4 > PAGE) { x = 2; y += row; row = 0; }
+    if (!sheet || y + h + 4 > PAGE) {
+      x = y = 2; row = 0;
+      sheet = { width: 0, height: 0, tiles: [] };
+      sheets.push(sheet);
+    }
+    sheet.tiles.push({ caption, x, y, w, h });
+    x += w + 4; row = Math.max(row, h + 4);
+    sheet.width = Math.max(sheet.width, x);
+    sheet.height = y + row;
+  }
+  return sheets;
 }
 
 function union(rects: Rect[]): Rect {
@@ -229,42 +256,42 @@ export class Plan3dCaptionLayer {
       if (caption.pulseLift && caption.pulse?.[0] === 2) this.pulseUntil = Infinity;
       else if (caption.pulse?.[0] === 1) this.pulseUntil = Math.max(this.pulseUntil,
         (caption.pulse[1] + caption.pulse[2]) * 1000);
-      this.add(caption, unit);
+      if (caption.pulse) this.addRing(caption, unit);
     }
-    for (const page of this.pages) this.finish(page);
+    for (const sheet of layoutPages(paintOrder)) {
+      const canvas = this.document.createElement('canvas');
+      // Keep UVs on exact binary pixel boundaries, as on a full page.
+      canvas.width = 2 ** Math.ceil(Math.log2(sheet.width));
+      canvas.height = 2 ** Math.ceil(Math.log2(sheet.height));
+      const context = canvas.getContext('2d', { willReadFrequently: true }); if (!context) continue;
+      const texture = new CanvasTexture(canvas); texture.colorSpace = SRGBColorSpace;
+      texture.minFilter = texture.magFilter = LinearFilter; texture.generateMipmaps = false;
+      const page: Page = { canvas, context, texture, positions: [], offsets: [], uv: [], pulses: [], sides: [] };
+      this.pages.push(page);
+      for (const tile of sheet.tiles) this.add(tile, unit, page);
+      this.finish(page);
+    }
     stage.setAttribute('data-hp-caption-cache', JSON.stringify({ builds: this.builds, captions: captions.length,
       batches: this.pages.length, sideTriangles: this.pages.reduce((sum, page) => sum + page.sides.length / 9, 0) }));
   }
 
-  private add(caption: Caption, unit: number): void {
-    if (caption.pulse) {
-      const paint = caption.paint[0];
-      if (paint.kind !== 'box') return;
-      const r = paint.rect, stroke = (caption.pulseStroke ?? paint.border) / unit;
-      const ring = new Plan3dPulseRing(r.w / unit, r.h / unit, stroke, paint.stroke,
-        caption.pulse, (caption.pulseSpread ?? 0) / unit, (caption.pulseRadius ?? Math.min(r.w,r.h)/2) / unit,
-        (caption.pulseDepth ?? 0) / unit, (caption.pulseLift ?? 0) / unit, caption.pulseStyle, caption.pulseLimits);
-      ring.mesh.position.set(caption.anchor[0] + (r.x + r.w / 2) / unit,
-        caption.anchor[1], caption.anchor[2] + (r.y + r.h / 2) / unit);
-      ring.mesh.rotation.y = -(caption.pulseAngle ?? 0);
-      ring.update(this.uniforms.hpTime.value * 1000);
-      this.rings.push(ring); this.group.add(ring.mesh); return;
-    }
-    const bounds = caption.bounds;
-    const density = Math.min(4, 1020 / Math.max(bounds.w, bounds.h));
-    const w = Math.ceil(bounds.w * density), h = Math.ceil(bounds.h * density);
-    if (!(w > 0 && h > 0)) return;
-    let page = this.pages[this.pages.length - 1];
-    if (page && page.x + w + 4 > PAGE) { page.x = 2; page.y += page.row; page.row = 0; }
-    if (!page || page.y + h + 4 > PAGE) {
-      const canvas = this.document.createElement('canvas'); canvas.width = canvas.height = PAGE;
-      const context = canvas.getContext('2d', { willReadFrequently: true }); if (!context) return;
-      const texture = new CanvasTexture(canvas); texture.colorSpace = SRGBColorSpace;
-      texture.minFilter = texture.magFilter = LinearFilter; texture.generateMipmaps = false;
-      page = { canvas, context, texture, x: 2, y: 2, row: 0, positions: [], offsets: [], uv: [], pulses: [], sides: [] };
-      this.pages.push(page);
-    }
-    const px = page.x, py = page.y, ctx = page.context;
+  private addRing(caption: Caption, unit: number): void {
+    if (!caption.pulse) return;
+    const paint = caption.paint[0];
+    if (paint.kind !== 'box') return;
+    const r = paint.rect, stroke = (caption.pulseStroke ?? paint.border) / unit;
+    const ring = new Plan3dPulseRing(r.w / unit, r.h / unit, stroke, paint.stroke,
+      caption.pulse, (caption.pulseSpread ?? 0) / unit, (caption.pulseRadius ?? Math.min(r.w,r.h)/2) / unit,
+      (caption.pulseDepth ?? 0) / unit, (caption.pulseLift ?? 0) / unit, caption.pulseStyle, caption.pulseLimits);
+    ring.mesh.position.set(caption.anchor[0] + (r.x + r.w / 2) / unit,
+      caption.anchor[1], caption.anchor[2] + (r.y + r.h / 2) / unit);
+    ring.mesh.rotation.y = -(caption.pulseAngle ?? 0);
+    ring.update(this.uniforms.hpTime.value * 1000);
+    this.rings.push(ring); this.group.add(ring.mesh);
+  }
+
+  private add({ caption, x: px, y: py, w, h }: CaptionTile, unit: number, page: Page): void {
+    const bounds = caption.bounds, ctx = page.context;
     ctx.save(); ctx.translate(px, py); ctx.scale(w / bounds.w, h / bounds.h); ctx.translate(-bounds.x, -bounds.y);
     for (const p of caption.paint) {
       const r = p.rect; ctx.save(); ctx.globalAlpha = p.opacity; ctx.fillStyle = p.color;
@@ -299,10 +326,9 @@ export class Plan3dCaptionLayer {
         page.positions.push(...caption.anchor);
         page.offsets.push(dx, -dz);
       }
-      page.uv.push((px + u * w) / PAGE, 1 - (py + v * h) / PAGE);
+      page.uv.push((px + u * w) / page.canvas.width, 1 - (py + v * h) / page.canvas.height);
       page.pulses.push(...caption.pulse ?? [0, 0, 1, 1]);
     }
-    page.x += w + 4; page.row = Math.max(page.row, h + 4);
   }
 
   private finish(page: Page): void {

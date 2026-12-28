@@ -40,6 +40,10 @@ export interface LightSurface {
 }
 
 export interface Plan3dLight {
+  haze?: number;
+  fog?: number;
+  /** Lunar fraction of the window light, blended during sky transitions. */
+  lunar?: number;
   levels?: number[];
   lowWalls?: readonly LowLightWall[];
   id?: string;
@@ -52,7 +56,7 @@ export interface Plan3dLight {
   /** Artificial power control expressed in plan units. Never a clipping distance. */
   receivers?: LightBounds;
   radius: number;
-  color: string;
+  color: string | import('./plan-3d-sky').SkyRGB;
   intensity: number;
   visible: readonly string[];
   wallVisible?: readonly string[];
@@ -203,6 +207,7 @@ const LIGHT_GLSL = `
   uniform bool uHpLedReceiversRestricted;
   uniform sampler2D uHpLedReceiverMask;
   uniform vec4 uHpLedReceiverBounds;
+  uniform vec3 uHpSky;
   uniform float uHpSideShade;
   uniform bool uHpFloorPaint;
   uniform bool uHpGlassReceiver;
@@ -391,8 +396,15 @@ const LIGHT_GLSL = `
     }
     return (samplePoint - bounds.xy) / bounds.zw;
   }
+  // Linear luminance incident on this fragment, after occlusion. Preserve the
+  // window pattern in deep shadows, fade it smoothly under artificial light.
+  const vec3 hpLuma = vec3(.2126, .7152, .0722);
+  float hpMoonVisibility(float localLight) {
+    float ratio = localLight / .048;
+    return 1.0 / (1.0 + ratio * ratio);
+  }
   #ifdef HP_MODEL_PBR
-  void hpModelLight(PhysicalMaterial material, vec3 geometryPosition, vec3 geometryNormal,
+  vec3 hpModelLight(PhysicalMaterial material, vec3 geometryPosition, vec3 geometryNormal,
                     vec3 geometryViewDir, inout ReflectedLight reflectedLight) {
   #else
   vec3 hpLit(vec3 base, float ambientScale) {
@@ -408,6 +420,7 @@ const LIGHT_GLSL = `
       vec3 remaining = vec3(1.0);
       vec3 reflected = vec3(1.0);
     #endif
+    float localLight = 0.0;
     bool wall = abs(N.y) < .01;
     bool cap = false;
     #ifdef HP_ARCHITECTURAL_RECEIVER
@@ -460,7 +473,7 @@ const LIGHT_GLSL = `
       int shadowPart = 0;
       vec3 shadowOrigin = emitter;
       float fall = 1.0, incidence = 1.0, solarSoftness = 0.0;
-      float solarFloorY = 1.0;
+      float solarFloorY = 1.0, skyScatter = 0.0;
       if (solar) {
         // Parallel transport through the entire vertical aperture. The sun
         // has no distance falloff: geometry alone bounds its reach.
@@ -479,13 +492,36 @@ const LIGHT_GLSL = `
           min(apertureHit.y-solarData.w,maskData.x-apertureHit.y));
         // A small penumbra grows with travel from the glass. Screen-space
         // coverage also antialiases the aperture at low zoom and high DPI.
-        solarSoftness = .7 * uHpCentimeter + max(0.0,distanceToPlane)*.004;
+        float haze = max(0.0, sun.w);
+        float spread = haze * haze;
+        float width = length(edge), height = maskData.x - solarData.w;
+        float reach = max(0.0,distanceToPlane);
+        // Limit the direct lobe to the padded physical depth map. Broad
+        // skylight is indirect, with no projected rectangle or hard frame.
+        solarSoftness = min(.085 * max(width,height),
+          (.65 + 3.5 * haze) * uHpCentimeter + reach * (.004 + .06 * spread));
         float softness = max(solarSoftness, fwidth(edgeDistance)*1.25);
-        visible = smoothstep(-softness,softness,edgeDistance);
-        if (visible < .001) continue;
+        float diffuseWeight = smoothstep(.26, .97, haze);
+        visible = (1.0 - diffuseWeight) * smoothstep(-softness,softness,edgeDistance);
+        if (diffuseWeight > 0.0) {
+          vec2 offset = position - next - .5 * edge;
+          float inward = max(0.0, dot(offset,sun.xy));
+          float lateral = dot(offset,edge)/max(width,.001);
+          float rise = vHpWorld.y - .5 * (maskData.x + solarData.w);
+          float fog = clamp(optical.y, 0.0, 1.0);
+          // Keep the soft core inside the room even for high sills.
+          float core = .27 * fog * min(height, max(0.0, -rise));
+          vec3 footprint = mix(vec3(.56 * width + .16 * height, 1.18 * height, 1.12 * height),
+                               vec3(.46 * width + .105 * height, .86 * height, 1.72 * height), fog);
+          vec3 q = vec3(lateral, inward - core, rise) / max(vec3(.01), footprint);
+          skyScatter = diffuseWeight * exp(-dot(q,q)) * min(1.0, 2.0 * width / max(height,.001));
+        }
+        if (visible + skyScatter < .001) continue;
         if (sun.z > 1.5) {
-          visible *= hpSolarReceiver(maskData.y,hpData(index),probe,probeDx,probeDy,solarSoftness);
-          if (visible < .001) continue;
+          float receiver = hpSolarReceiver(maskData.y,hpData(index),probe,probeDx,probeDy,.65*uHpCentimeter);
+          visible *= receiver;
+          skyScatter *= receiver;
+          if (visible + skyScatter < .001) continue;
         }
         delta = direction;
         incidence = uHpGlassReceiver ? abs(dot(N,direction)) : max(dot(N,direction),0.0);
@@ -586,7 +622,7 @@ const LIGHT_GLSL = `
           if (!solar && dot(geometryNormal,lightDir) <= 0.0) continue;
         #endif
       #else
-        if (solar ? incidence*visible < .001 : incidence <= 0.0) continue;
+        if (solar ? incidence*(visible + skyScatter) < .001 : incidence <= 0.0) continue;
       #endif
       if (!solar && !stripDepth) {
         // A finite wall or aperture can block even a point light:
@@ -597,13 +633,18 @@ const LIGHT_GLSL = `
       // Both emitter kinds use the same geometry depth test and material
       // response. Blocking one source never darkens light from another.
       #ifdef HP_PHYSICAL_SHADOWS
-        if (!stripDepth) visible *= hpPhysicalVisibility(i,shadowPart,vHpWorld,N,shadowOrigin,solarSoftness,receiverPixel,solarFloorY);
+        if (!stripDepth && visible > .0) visible *= hpPhysicalVisibility(i,shadowPart,vHpWorld,N,shadowOrigin,solarSoftness,receiverPixel,solarFloorY);
       #endif
+      visible += skyScatter;
       float energy = 1.20*pigment.a*visible*fall;
+      if (solar && maskData.z > 0.0) energy *= mix(1.0, hpMoonVisibility(localLight), maskData.z);
       #ifdef HP_MODEL_PBR
         if (visible == 0.0) continue;
         // Three applies the (potentially normal-mapped) cosine exactly once.
-        if (!solar) energy /= 1.0 + energy;
+        if (!solar) {
+          energy /= 1.0 + energy;
+          localLight += dot(pigment.rgb,hpLuma) * energy * max(0.0, dot(geometryNormal,lightDir));
+        }
         IncidentLight lamp;
         lamp.direction = lightDir;
         lamp.color = pigment.rgb * (PI * energy);
@@ -613,16 +654,22 @@ const LIGHT_GLSL = `
       #else
       energy *= incidence;
       energy = solar ? clamp(energy,0.0,1.0) : energy/(1.0+energy);
+      if (!solar) localLight += dot(pigment.rgb,hpLuma) * energy;
       remaining *= 1.0-pigment.rgb*energy;
       reflected *= 1.0-(1.0-pigment.rgb)*energy*.48;
       #endif
     }
-    #ifndef HP_MODEL_PBR
+    // Neutralize only the cool night tint, preserving ambient luminance.
+    float blue = smoothstep(0.0, .10, uHpSky.b - uHpSky.r);
+    vec3 localSky = mix(uHpSky, vec3(dot(uHpSky,hpLuma)), blue * (1.0 - hpMoonVisibility(localLight)));
+    #ifdef HP_MODEL_PBR
+    return localSky;
+    #else
     // Architectural ambient describes orientation, not a synthetic emitter.
     // Keep it anchored in plan space so rotating the view doesn't recolor a wall.
     float ambient = mix(1.0, .78 + .21 * max(0.0, dot(N, normalize(vec3(-.9, .24, .55)))),
       uHpSideShade * (1.0 - abs(N.y)));
-    return (1.0 - (1.0 - base * ambient * ambientScale) * remaining) * mix(vec3(1.0), reflected, base);
+    return (1.0 - (1.0 - base * ambient * ambientScale * localSky) * remaining) * mix(vec3(1.0), reflected, base);
     #endif
   }
 `;
@@ -705,7 +752,12 @@ export class Plan3dLightField {
       uHpCentimeter: { value: 1 },
       uHpMeter: { value: 100 },
       uHpNormalOffset: { value: normalOffset },
+      uHpSky: { value: new Color(1, 1, 1) },
     };
+  }
+
+  setSky(rgb: import('./plan-3d-sky').SkyRGB = [1,1,1]): void {
+    this.uniforms.uHpSky.value.setRGB(...rgb);
   }
 
   setUnitsPerCm(units: number, physicalUnits = units): void {
@@ -779,6 +831,9 @@ export class Plan3dLightField {
 
   set(sources: readonly Plan3dLight[], openings = this.openings): void {
     const usable = sources.filter(source => source.radius > 0 && (source.surfaces?.length || source.points.length) && (source.sun || source.ribbon || source.visible.length || source.wallVisible?.length));
+    // Evaluate the moon after all lamps in the same pass. Keep the shadow,
+    // mask and optical indices in sync, independent of HA entity order.
+    if (usable.some(s => s.lunar)) usable.sort((a, b) => Number(!!a.lunar) - Number(!!b.lunar));
     this.shadows.setSources(usable);
     this.ledShadows.setSources(usable);
     this.setLedReceiverPolicy(usable);
@@ -792,8 +847,8 @@ export class Plan3dLightField {
     }
     const recipes = usable.map(({ points, surfaces, receivers, radius, visible, rule, floorClip, wallVisible, wallClip, sun }) =>
       JSON.stringify([points, surfaces, receivers, sun && radius, visible, rule, floorClip, wallVisible, wallClip, !!sun]));
-    const opticalKey = JSON.stringify(usable.map(({ color, levels, height, radius, intensity, sun, ribbon, automaticRibbon, lowWalls }) =>
-      [color, levels, height, radius, intensity, sun, ribbon, automaticRibbon, lowWalls]));
+    const opticalKey = JSON.stringify(usable.map(({ color, levels, height, radius, intensity, sun, haze, fog, lunar, ribbon, automaticRibbon, lowWalls }) =>
+      [color, levels, height, radius, intensity, sun, haze, fog, lunar, ribbon, automaticRibbon, lowWalls]));
     const sameMask = !this.maskFormatDirty && recipes.length === this.maskRecipes.length
       && recipes.every((recipe, i) => recipe === this.maskRecipes[i]);
     const openingChanged = openings !== this.openings;
@@ -880,7 +935,7 @@ export class Plan3dLightField {
     const values: number[] = [], points: number[] = [];
     const payloadBase = usable.length * LIGHT_TEXELS;
     for (const [index, source] of usable.entries()) {
-      const color = new Color(source.color);
+      const color = typeof source.color === 'string' ? new Color(source.color) : new Color(...source.color);
       const sun = source.sun;
       const pointStart = payloadBase + points.length / 4;
       const parts = source.surfaces?.length;
@@ -915,12 +970,15 @@ export class Plan3dLightField {
       }
       const meter = this.uniforms.uHpMeter.value;
       const flux = relativeLightPower(source.radius / meter * 100) * 1.65 * meter * meter;
-      values.push(...bounds[index], sun ? source.radius : flux, source.height, pointStart,
+      // Parallel light stores altitude in solarData, leaving emitter height free for the fog blend.
+      values.push(...bounds[index], sun ? source.radius : flux, sun ? (source.fog ?? 0) : source.height, pointStart,
         parts || source.points.length, color.r, color.g, color.b, source.intensity,
         sun?.inward[0] ?? 0, sun?.inward[1] ?? 0, sun ? (source.visible.length ? 2 : 1) : 0,
-        parts ? 1 : source.ribbon ? -1 : 0,
+        sun ? (source.haze ?? 0) : parts ? 1 : source.ribbon ? -1 : 0,
         ...this.wallBounds[index], firstHead, heads.length, Number.isFinite(lowest) ? lowest : 1e10, highestSill,
-        ...(sun?.direction ?? [0,0,0]), sun?.bottom ?? 0, sun?.top ?? 0, this.maskSlots[index], firstLow, wallCount);
+        ...(sun?.direction ?? [0,0,0]), sun?.bottom ?? 0, sun?.top ?? 0, this.maskSlots[index],
+        // Parallel beams never use the low-wall offset in maskData.z.
+        sun ? (source.lunar ?? 0) : firstLow, wallCount);
     }
     const texture = dataTexture(values.concat(points), this.texture);
     if (texture !== this.texture) this.texture?.dispose();
@@ -966,6 +1024,15 @@ export class Plan3dLightField {
   invalidateModels(): void {
     this.studio?.dispose();
     this.studio = undefined;
+  }
+
+  /** A static startup image uses no emitters. Reuse the live renderer’s
+   * linked variants with an empty light list instead of compiling a new set
+   * of direct-only shaders on the UI thread during the first interaction.
+   * Keep uniforms, shadow maps and all other mutable state independent. */
+  inheritProgramVariants(live: Plan3dLightField): void {
+    this.depthProgram = live.depthProgram;
+    this.extendedEmitters = live.extendedEmitters;
   }
 
   /** Submit the exact receiver variants after the first dark frame. Compile
@@ -1042,13 +1109,13 @@ export class Plan3dLightField {
           .replace(params, params + '\n#define HP_MODEL_PBR\n' + lighting)
           .replace('#include <opaque_fragment>', falloff + '#include <opaque_fragment>')
           .replace(lights, lights + `
-            hpModelLight(material, geometryPosition, geometryNormal, geometryViewDir, reflectedLight);
+            vec3 hpSky = hpModelLight(material, geometryPosition, geometryNormal, geometryViewDir, reflectedLight);
             vec3 hpN = inverseTransformDirection(geometryNormal, viewMatrix);
             float hpAmbient = 0.48 + 0.20 * hpN.y;
             reflectedLight.indirectDiffuse += material.diffuseColor * hpAmbient;
             float hpOcclusion = 1.0;
-            reflectedLight.indirectDiffuse *= hpOcclusion;
-            reflectedLight.indirectSpecular *= hpOcclusion;
+            reflectedLight.indirectDiffuse *= hpOcclusion * hpSky;
+            reflectedLight.indirectSpecular *= hpOcclusion * hpSky;
           `);
         return;
       }

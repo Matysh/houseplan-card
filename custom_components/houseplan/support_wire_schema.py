@@ -347,7 +347,7 @@ GLOBAL_SETTINGS = Object(
 SPACE_SETTINGS = Object(
     {
         **fields(
-            "show_borders show_names glow_enabled show_lqi hide_decor hide_openings label_temp label_hum label_co2 label_lqi label_light sun_rays",
+            "show_borders show_names glow_enabled show_lqi hide_decor hide_openings label_temp label_hum label_co2 label_lqi label_light sun_rays time_lighting_3d moon",
             nullable(BOOL),
         ),
         **fields("room_color bg_color", nullable(COLOR)),
@@ -356,6 +356,13 @@ SPACE_SETTINGS = Object(
         ),
         "fill_mode": nullable(FILL),
         "bg_mode": nullable(enum("static", "daynight")),
+        "plan_lighting_version": NUMBER,
+        "constant_light_3d": enum("day", "night", "twilight"),
+        "sun_ray_origin": enum("inner", "outer"),
+        "glow_radius_cm": NUMBER,
+        "fill_colors": Object({
+            name: nullable(FILL_COLOR) for name in ("glow_light", "light_on", "light_off", "light_none")
+        }),
         "custom_fill": nullable(FILL_COLOR),
         "name_color": FILL_COLOR,
         "wall_fill": FILL_COLOR,

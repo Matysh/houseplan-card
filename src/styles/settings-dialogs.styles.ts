@@ -60,8 +60,29 @@ hp-dialog[settings-layout] .hpf-footer-object .hpf-status{grid-column:1 / -1;gri
 hp-dialog[settings-layout] .hpf-footer-object .dialog-action-copy{grid-column:1;grid-row:2;}
 hp-dialog[settings-layout] .hpf-footer-object .dialog-action-danger{grid-column:2;grid-row:2;margin:0;}
 hp-dialog[settings-layout] .hpf-footer-object .dialog-action-commit{grid-column:4;grid-row:2;margin:0;}
-.hpf-color-with-action{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;}
+.hpf-background-slots{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;container-type:inline-size;}
+.hpf-background-slots .hpf-hint{margin:0;}
+.hpf-background-name{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;}
+.hpf-background-name .hpf-label{flex:none;}
+.hpf-background-filename{font-size:12px;color:var(--hpf-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hpf-background-actions{display:grid;align-items:center;grid-template-columns:clamp(44px,16%,68px) repeat(2,minmax(0,1fr));grid-auto-flow:column;gap:6px;}
+.hpf-background-actions .btn{--hpf-kit-action-padding-inline:5px;min-width:0;white-space:normal;line-height:1.2;overflow-wrap:anywhere;align-self:stretch;}
+.hpf-background-actions input[hidden],.hpf-background-actions .btn ha-icon{display:none;}
+@container (max-width:310px){
+  .hpf-background-actions{grid-template-columns:48px minmax(0,1fr) 44px;}
+  .hpf-background-actions .btn ha-icon{display:inline-flex;}
+  .hpf-background-actions .btn span{display:none;}
+}
+.hpf-background-thumb{box-sizing:border-box;height:44px;display:grid;place-items:center;overflow:hidden;color:var(--hpf-muted);border:1px solid var(--hpf-line);border-radius:7px;}
+.hpf-background-thumb img{width:100%;height:42px;object-fit:cover;}
+.hpf-background-slot .hpf-background-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;max-height:206px;overflow:auto;}
+.hpf-background-slot .hpf-background-gallery .btn{display:flex;flex-direction:column;min-width:0;max-width:none;gap:5px;padding:6px;height:auto;}
+.hpf-background-slot .hpf-background-gallery img{width:100%;height:54px;border-radius:4px;object-fit:cover;}
+.hpf-background-slot .hpf-background-gallery span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;}
 .hpf-background-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;margin-top:17px;}
+.hpf-space-copy{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.hpf-space-copy hp-settings-select{flex:1 1 144px;min-width:0;}
+.hpf-space-copy .btn{flex:0 0 auto;}
 .hpf-ray-examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px;}
 .hpf-ray-choice{position:relative;min-width:0;border-radius:8px;cursor:pointer;}
 .hpf-ray-examples figure{margin:0;min-width:0;border:1px solid var(--hpf-line);border-radius:8px;overflow:hidden;}
@@ -72,6 +93,7 @@ hp-dialog[settings-layout] .hpf-footer-object .dialog-action-commit{grid-column:
 .hpf-ray-choice figure{transition:border-color 160ms ease;}
 .hpf-ray-examples svg{display:block;width:100%;height:auto;}
 .hpf-ray-examples figcaption{font-size:12px;text-align:center;padding:6px 6px 10px;}
+.hpf-settings-pane[data-settings-section=background] .hpf-background-grid{margin-top:0;}
 .hpf-background-grid figure{margin:0;min-width:0;}
 .hpf-background-stage{position:relative;border-radius:7px;height:100px;overflow:hidden;}
 .hpf-background-stage svg{position:absolute;inset:12px 10%;width:80%;height:76px;}
@@ -81,6 +103,7 @@ hp-dialog[settings-layout] .hpf-footer-object .dialog-action-commit{grid-column:
 .hpf-background-rules{margin-top:14px;}
 .hpf-background-rules .hpf-hint{margin:0 0 7px;}
 .hpf-settings-pane [data-card=data] .hpf-actions{gap:10px;}
+.hpf-settings-pane input[type=file]{min-width:0;max-width:100%;box-sizing:border-box;}
 .hpf-converter .hpf-link{display:inline-block;margin-bottom:7px;}
 .hpf-north-control{display:grid;grid-template-columns:148px minmax(0,1fr);align-items:center;gap:18px;}
 .hpf-north-dial{box-sizing:border-box;width:148px;height:148px;min-width:0;border:1px solid transparent;padding:0;border-radius:50%;background:transparent;color:var(--primary-text-color);cursor:pointer;touch-action:none;}

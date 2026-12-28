@@ -124,6 +124,7 @@ import { resolveSunAccess, sunBarrierLines } from './sun-access';
 import { renderDayCycleEnvironment } from './day-cycle-render';
 import type { BackgroundMedia } from './space-background-media';
 import { backgroundAssetId, backgroundClock, hasActiveBackground, spaceBackgroundOf } from './space-background';
+import { lightingSpaceOf } from './space-lighting-settings';
 import { dayCycleClock, moonLayer, moonSkyState } from './moon-gate';
 import { renderPaperShapes, type PaperShape } from './render/paper-scene';
 import {
@@ -322,6 +323,7 @@ import {
 } from './render-device-snapshot';
 import { captureRenderDeviceSnapshot, presentDevice } from './render-snapshot-capture';
 import { RenderLifecycle, intakeHass } from './houseplan-render-lifecycle';
+import { lightingWeatherChanged } from './summary-weather';
 import { RadarLiveController } from './radar-live';
 import { renderRadarLive } from './radar-render';
 import { isMarkerRadarV1, radarHealthI18nKey, radarMarkerLiveInSpace } from './radar-model';
@@ -1295,9 +1297,12 @@ export class HouseplanCard extends LitElement {
     if (!revoked && before && this._liveRt && before.timeZone === environment.timeZone
         && before.connected === environment.connected && before.smartHomeRevision === environment.smartHomeRevision) {
       const snapshot = this._visibleDeviceSnapshot || this._candidateDeviceSnapshot;
+      const skyChanged = this._mode === 'view' && this._renderProjection === 'iso'
+        && this._sunSpace().time_lighting_3d !== false && lightingWeatherChanged(
+          this._settings?.summary_panel?.weather, before.states, environment.states);
       if (!this._liveRt.environment(this._environmentRenderSnapshot(before), this._environmentRenderSnapshot(environment),
         snapshot ? { entityIds: snapshot.entityIds } : null, () => this._consumePlanEnvironment())
-          && !this._summary?.observeHassComposition()) return;
+          && !this._summary?.observeHassComposition() && !skyChanged) return;
     }
     super.requestUpdate('planEnvironmentRevision', previousRevision);
   };
@@ -3983,6 +3988,7 @@ export class HouseplanCard extends LitElement {
   private _haDecorAssetsApi: number | null = null;
   private _haModelAssetsApi: number | null = null;
   private _haCoordinateApi: number | null = null;
+  private _haPlanLightingApi: number | null = null;
   private _haSummaryPanelApi: number | null = null;
   private _haExternalScreensApi: number | null = null;
   private _haExternalScreensEventsApi: number | null = null;
@@ -4012,10 +4018,8 @@ export class HouseplanCard extends LitElement {
   private _alignDialog: OptimizePlansDialogState | null = null;
 
   private _settingsDialog: {
-    colors: FillColors; glowRadius: number; glowRadiusInput: string; bgColor: string | null;
-    /** sun on the plan (docs/SUN.md) */
-    northDeg: number | null; northDegInput: string; bgMode: 'static' | 'daynight'; sunRays: boolean; sunRayOrigin: SunRayOrigin;
-    showRoomTooltip: boolean; showLqi: import('./signal-visibility').SignalVisibility; deviceBattery: import('./device-battery-settings').DeviceBatteryMode; zigbeeTopology: import('./zigbee-topology-settings').ZigbeeTopologySettings; radarShowLive: boolean; volumetricView: boolean; centerSummary: boolean; moon: boolean; externalScreens?: unknown; busy: boolean;
+    colors: FillColors;
+    showRoomTooltip: boolean; showLqi: import('./signal-visibility').SignalVisibility; deviceBattery: import('./device-battery-settings').DeviceBatteryMode; zigbeeTopology: import('./zigbee-topology-settings').ZigbeeTopologySettings; radarShowLive: boolean; volumetricView: boolean; centerSummary: boolean; externalScreens?: unknown; busy: boolean;
   } | null = null;
   private _pdfDialog = false;
   private _supportDialog: SupportDialogState | null = null;
@@ -4035,7 +4039,6 @@ export class HouseplanCard extends LitElement {
   /** Browser-local fallback lifecycle; real sun updates arrive through hass. */
   private _dayCycleTimer = 0;
   private _dayCycleClockKey = '';
-  private _compassDrag = false;
   private _importDialog: { floors: (FloorInfo & { checked: boolean })[] } | null = null;
   private _importQueue: string[] = []; // floor titles still to create
   private _importTotal = 0;
@@ -5247,6 +5250,9 @@ export class HouseplanCard extends LitElement {
     }, 2000);
     clearTimeout(this._layoutSyncTimer);
     clearTimeout(this._duplicateColumnTimer);
+    this._glowWarmJobs.clear();
+    if (this._glowWarmIdle !== undefined) this.ownerDocument.defaultView?.cancelIdleCallback(this._glowWarmIdle);
+    this._glowWarmIdle = undefined;
     disposeGlowRuntime(this._glowRuntimeState, this._glowRuntimeHost);
     // DEV-B703-03: the last thing this instance was showing, then the
     // tombstone that lets exactly one successor adopt the open dialog.
@@ -6081,13 +6087,13 @@ export class HouseplanCard extends LitElement {
     if (discard || !freed || Date.now() - freed > WARM_REVIVE_MS) return; // owner alive, gone long ago, or newer user intent
     if (d.space !== this._space || d.mode !== this._mode) return;  // never in another space/editor
     switch (d.kind) {
-      case 'space': this._spaceDialog = { ...d.data, busy: false, savedBusy: false }; break;
+      case 'space': this._spaceDialog = { ...d.data, busy: false, savedBusy: false }; this._reviveMoonStatus(); break;
       case 'marker':
         if (!deviceEditorAllowed(this._canEdit, this._kiosk)) return;
         if (d.data.devId && !this._devices.some((device) => device.id === d.data.devId)) return;
         if (!this._editorRuntime) { this._warmMarker.begin({ ...d, context: this._configWriteContext.claim() }); return; }
         this._markerDialog = { ...d.data, busy: false }; break;
-      case 'settings': this._settingsDialog = { ...d.data, busy: false }; this._reviveMoonStatus(); break;
+      case 'settings': this._settingsDialog = { ...d.data, busy: false }; break;
       case 'rules': this._rulesDialog = { ...d.data, busy: false }; break;
       case 'opening': this._openingDialog = { ...d.data }; break;
       case 'backdrop': this._backdropDialog = { ...d.data }; break;
@@ -6709,7 +6715,6 @@ export class HouseplanCard extends LitElement {
     this._resetDeviceHitState();
     this._rlResize = null;
     this._vacFit = null;
-    this._compassDrag = false;
     this._cancelModeTransition(false);
     this._mode = 'view';
     this._clearGeometryGesture();
@@ -6839,9 +6844,9 @@ export class HouseplanCard extends LitElement {
     return this._rulesCompiled;
   }
 
-  /** Global fill palette (config.settings.fill_colors over the defaults). */
+  /** Room scales plus the active space’s lighting and light-status colours. */
   private get _fillColors(): FillColors {
-    return fillColorsOf(this._settings);
+    return fillColorsOf(this._settings, this._sunSpace());
   }
 
   private get _excluded(): ReadonlySet<string> {
@@ -11874,6 +11879,7 @@ export class HouseplanCard extends LitElement {
           ? { scene_heights_api: this._haOpeningSpanHeightApi === 1 ? 3 : this._haOpeningHeightDefaultsApi === 1 ? 2 : 1 } : {}),
         ...(this._haModelAssetsApi === 1 ? { model_assets_api: 1 } : {}),
         ...(this._haCoordinateApi === 1 ? { coordinate_api: 1 } : {}),
+        ...(this._haPlanLightingApi === 1 ? { plan_lighting_api: 1 } : {}),
         ...(this._haFurnitureWorkstationApi ? { furniture_workstation_api: this._haFurnitureWorkstationApi } : {}),
         ...(graph_change ? {graph_change} : {}),
         ...(contactLayout?{contact_layout:contactLayout}:{}),
@@ -14092,40 +14098,29 @@ export class HouseplanCard extends LitElement {
 
   // ================= SUN ON THE PLAN (docs/SUN.md) =================
 
-  /** Global settings with the general-settings dialog's pending values. */
-  private _sunGlobal(): any {
-    const gd = this._settingsDialog;
-    if (!gd) return this._settings;
-    return {
-      ...this._settings,
-      north_deg: gd.northDeg ?? undefined,
-      bg_mode: gd.bgMode,
-      sun_rays: gd.sunRays,
-      sun_ray_origin: gd.sunRayOrigin,
-      moon: gd.moon,
-    };
-  }
-
-  /** Current space settings with the space dialog's pending values. */
+  /** Preview lighting edits only. The plan keeps the saved background until Save. */
   private _sunSpace(): any {
     const sd = this._spaceDialog;
-    const saved = this._curSpaceCfg?.settings || {};
+    const saved = lightingSpaceOf(this._curSpaceCfg?.settings, this._settings);
     if (!sd || sd.mode !== 'edit' || sd.spaceId !== this._space) return saved;
     return {
       ...saved,
       north_deg: sd.northDeg ?? undefined,
-      bg_mode: sd.bgMode ?? undefined,
-      sun_rays: sd.sunRays ?? undefined,
+      sun_rays: sd.sunRays,
+      moon: sd.moon, sun_ray_origin: sd.sunRayOrigin, glow_radius_cm: sd.glowRadiusCm,
+      fill_colors: sd.lightColors,
+      time_lighting_3d: sd.timeLighting3d,
+      constant_light_3d: sd.constantLight3d,
     };
   }
 
   /** Effective compass; null = the whole sun feature is inert (docs/SUN.md). */
   private _effNorth(): number | null {
-    return northDegOf(this._sunGlobal(), this._sunSpace());
+    return northDegOf({}, this._sunSpace());
   }
 
   private _effBgMode(): 'static' | 'daynight' {
-    return bgModeOf(this._sunGlobal(), this._sunSpace());
+    return bgModeOf(this._settings, this._sunSpace());
   }
 
   /** Current four-phase environment. Editors stay static; #101 supplies viewWeight. */
@@ -14137,7 +14132,7 @@ export class HouseplanCard extends LitElement {
 
   /** #718 K1/K5: the moon's phase without an environment (static background, moon on, View). */
   private _moonSkyState(): DayCycleState | null {
-    return moonSkyState(this._sunGlobal(), this._effBgMode() === 'daynight',
+    return moonSkyState(this._sunSpace(), this._effBgMode() === 'daynight',
       Math.max(this._modeTransitionVisual?.viewWeight ?? 0, this._mode === 'view' ? 1 : 0), this._renderPlanHass);
   }
 
@@ -14154,11 +14149,12 @@ export class HouseplanCard extends LitElement {
     this.requestUpdate();
   };
 
-  /** Arm a 30 s timer only for the browser-clock fallback while visible. */
+  /** While visible, keep the clock fallback and moving lunar light up to date. */
   private _syncDayCycleClock(): void {
     const [state, key] = this._environmentClock();
     this._dayCycleClockKey = key;
-    const needsTimer = state?.source === 'clock'
+    const needsTimer = (state?.source === 'clock' || (state && state.phase !== 'day'
+      && this._renderProjection === 'iso' && this._needsSkyClock()))
       && this.ownerDocument.visibilityState !== 'hidden' && this.isConnected;
     if (needsTimer && !this._dayCycleTimer) {
       this._dayCycleTimer = window.setInterval(this._dayCycleTick, 30_000);
@@ -14168,10 +14164,20 @@ export class HouseplanCard extends LitElement {
     }
   }
 
+  private _needsSkyClock(): boolean {
+    return this._sunSpace().time_lighting_3d !== false || (this._effSunRays() && this._effNorth() !== null);
+  }
+
   private _environmentClock(now: Date | number = new Date()): [DayCycleState | null, string] {
     const base = dayCycleClock(this._dayCycleState(now), this._moonSkyState());
     if ((this._modeTransitionVisual?.viewWeight ?? (this._mode === 'view' ? 1 : 0)) <= 0) return base;
-    return backgroundClock(base, spaceBackgroundOf(this._curSpaceCfg?.settings?.background_images), this._renderPlanHass, now);
+    const clock = backgroundClock(base, spaceBackgroundOf(this._sunSpace().background_images), this._renderPlanHass, now);
+    if (this._renderProjection !== 'iso') return clock;
+    // A static canvas still has a day cycle. The Moon also moves between HA updates.
+    const sky = clock[0] ?? resolveDayCycle(this._renderPlanHass, now);
+    const minute = this._needsSkyClock() && (sky.phase !== 'day' || sky.source === 'clock')
+      && now instanceof Date ? Math.floor(now.getTime() / 60000) : '';
+    return [sky, clock[1] + '|' + sky.phase + '|' + minute];
   }
 
   private _dayCycleVisibility(signal: PageVisibilitySignal): void {
@@ -14184,10 +14190,10 @@ export class HouseplanCard extends LitElement {
   }
 
   private _effSunRays(): boolean {
-    return sunRaysOn(this._sunGlobal(), this._sunSpace());
+    return sunRaysOn({}, this._sunSpace());
   }
 
-  private _effSunRayOrigin(): SunRayOrigin { return sunRayOriginOf(this._sunGlobal()); }
+  private _effSunRayOrigin(): SunRayOrigin { return sunRayOriginOf(this._sunSpace()); }
 
   /**
    * Window light wedges (docs/SUN.md): view/kiosk only. Geometry recomputes
@@ -14240,6 +14246,7 @@ export class HouseplanCard extends LitElement {
 
   private _renderSunRays(space: SpaceModel, capture3d?: {
     physical: { wallHeight?: number; openings: readonly import('./iso-openings').IsoOpeningBasis[] };
+    source?: import('./plan-3d-sky').WindowSource;
     accept: (beams: readonly import('./iso-sun').IsoSunLight[]) => void;
   }): TemplateResult {
     const empty = svg`` as unknown as TemplateResult;
@@ -14254,7 +14261,7 @@ export class HouseplanCard extends LitElement {
       return empty;
     }
     const north = this._effNorth();
-    const sun = north !== null ? sunStateOf(this._renderPlanHass) : null;
+    const sun = north !== null ? (capture3d ? capture3d.source : sunStateOf(this._renderPlanHass)) : null;
     if (!sun || sun.elevation <= 0) { this._sunFadeReset(); return empty; }
     const alpha = rayPeakAlpha();
     // The ONE thing that fades (owner 2026-08-03): the 3° threshold. Above it
@@ -14408,71 +14415,14 @@ export class HouseplanCard extends LitElement {
     this._sunOut = false;
   }
 
-  /** One drag/click sample on the compass dial → dialog north_deg. */
-  private _compassPoint(ev: PointerEvent): void {
-    const el = ev.currentTarget as SVGSVGElement;
-    const r = el.getBoundingClientRect();
-    const dx = ev.clientX - (r.left + r.width / 2);
-    const dy = ev.clientY - (r.top + r.height / 2);
-    if (Math.hypot(dx, dy) < 5) return; // the dead centre says nothing about angle
-    let a = Math.round((Math.atan2(dx, -dy) * 180) / Math.PI);
-    if (ev.shiftKey) a = Math.round(a / 15) * 15; // coarse 15° steps with Shift
-    a = ((a % 360) + 360) % 360;
-    this._settingsDialog = { ...this._settingsDialog!, northDeg: a, northDegInput: String(a) };
-  }
-
-  /**
-   * The compass dial: drag around the ring to set north (docs/SUN.md).
-   *
-   * #600 §3.1: the dial is the 44 px indicator of the reference — «N» sits on
-   * the label line outside it, the needle rotates to the effective angle and
-   * the degrees live in the number field next to it. The drag input stayed:
-   * it is an existing way to set north and `smoke_sun` drives it for real.
-   * Classes `.compass` / `.unset` are the stable hooks of that smoke.
-   */
-  private _renderCompass(): TemplateResult {
-    const d = this._settingsDialog!;
-    const deg = d.northDeg;
-    return html`<span class="hpf-compass compass ${deg === null ? 'hpf-unset unset' : ''}" role="img"
-      aria-label=${this._t('gs.north')}
-      @pointerdown=${(e: PointerEvent) => {
-        (e.currentTarget as Element).setPointerCapture(e.pointerId);
-        this._compassDrag = true;
-        this._compassPoint(e);
-      }}
-      @pointermove=${(e: PointerEvent) => { if (this._compassDrag) this._compassPoint(e); }}
-      @pointerup=${() => (this._compassDrag = false)}
-      @pointercancel=${() => (this._compassDrag = false)}>
-      <svg viewBox="0 0 24 24" style=${`transform: rotate(${deg ?? 0}deg)`} aria-hidden="true">
-        <path d="M12 3v18M12 3l-4 7h8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-    </span>`;
-  }
-
-  /**
-   * Effective stage background: per-space override → global setting → '' (the
-   * theme default from the stylesheet). An open dialog previews its pending
-   * value, so the color can be picked against the live plan. The four-phase
-   * environment is a separate layer behind the plan (#146).
-   */
   private _stageBg(disp: SpaceDisplay): string {
-    const gd = this._settingsDialog;
-    const sd = this._spaceDialog;
-    const globalBg = gd ? gd.bgColor || '' : stageBgOf(this._settings, { bgColor: null });
-    const spaceBg = sd && sd.mode === 'edit' && sd.spaceId === this._space
-      ? sd.bgColor || ''
-      : disp.bgColor || '';
-    return spaceBg || globalBg;
+    return stageBgOf(this._sunSpace(), disp);
   }
 
-  /** Current computed stage background as #rrggbb — the color input's default. */
+  /** Resolve the theme even while the stage still shows the previously saved custom colour. */
   private _stageBgHex(): string {
-    const st = this._stageEl;
-    if (st) {
-      const m = getComputedStyle(st).backgroundColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-      if (m) return '#' + m.slice(1, 4).map((n) => (+n).toString(16).padStart(2, '0')).join('');
-    }
-    return '#111111';
+    const rgb = parseCssColor(this._cssColor('var(--ha-card-background, var(--card-background-color, #111))', '#111'));
+    return rgb ? '#' + rgb.map(c => Math.round(c).toString(16).padStart(2, '0')).join('') : '#111111';
   }
 
   // ================= GENERAL SETTINGS =================
@@ -14493,12 +14443,12 @@ export class HouseplanCard extends LitElement {
   }
 
   /** #731: a warm revive is an opening too (#718 K7) — its own status, asked once the lazy runtime is here. */
-  private _reviveMoonStatus(dialog = this._settingsDialog): void {
+  private _reviveMoonStatus(dialog = this._spaceDialog): void {
     if (!this._editorRuntime) {
       void this._ensureEditorRuntime().then((ready) => { if (ready) this._reviveMoonStatus(dialog); });
       return;
     }
-    if (dialog && this._settingsDialog === dialog) this._editorRuntime._openMoonStatus();
+    if (dialog && this._spaceDialog === dialog) this._editorRuntime._openMoonStatus();
   }
 
   private _openSupportDialog = (): void => {
@@ -14682,9 +14632,9 @@ export class HouseplanCard extends LitElement {
     return this._editorRuntimeOrThrow()._saveSettingsDialog();
   }
 
-  /** Glow radius: stored in cm (config.settings.glow_radius_cm), default 3 m. */
+  /** Glow radius: stored in cm (space.settings.glow_radius_cm), default 3 m. */
   private get _glowRadiusCm(): number {
-    const v = Number((this._settings as any).glow_radius_cm);
+    const v = Number(this._sunSpace().glow_radius_cm);
     return Number.isFinite(v) && v > 0 ? v : 300;
   }
 
@@ -14818,12 +14768,43 @@ export class HouseplanCard extends LitElement {
     return value;
   }
 
+  // Warm only the CPU visibility cache. Never create an emitter or request
+  // a render for a switched-off light. Refresh pending work on each capture.
+  private readonly _glowWarmJobs = new Map<string, () => void>();
+  private _glowWarmIdle?: number;
+  private _glowWarmSpace?: string;
+  private _scheduleGlowWarmup(): void {
+    const win = this.ownerDocument.defaultView;
+    if (!win?.requestIdleCallback || !this._glowWarmJobs.size || this._glowWarmIdle !== undefined) return;
+    this._glowWarmIdle = win.requestIdleCallback(deadline => {
+      this._glowWarmIdle = undefined;
+      if (!this.isConnected || this._mode !== 'view' || this._renderProjection !== 'iso'
+        || this._floorPassive || this.ownerDocument.hidden || this._space !== this._glowWarmSpace) {
+        this._glowWarmJobs.clear();
+        return;
+      }
+      // Never batch the whole floor into one long task. A click can always
+      // resolve a cache miss synchronously, including on browsers without idle callbacks.
+      if (deadline.timeRemaining() >= 6) {
+        const job = this._glowWarmJobs.entries().next().value;
+        if (job) {
+          this._glowWarmJobs.delete(job[0]);
+          if (!this._glowClipCache.has(job[0])) job[1]();
+        }
+      }
+      this._scheduleGlowWarmup();
+    });
+  }
+
   /** Light pools of the current space: dark house, glowing sources. */
   private _renderGlowLayer(
     space: SpaceModel, disp: SpaceDisplay,
     view = this._viewOr(this._baseVb()),
     capture?: (sources: readonly PlanLightFieldSource[]) => void,
   ): TemplateResult {
+    if (capture) this._glowWarmJobs.clear();
+    let warmBudget = capture && !this._floorPassive && this._mode === 'view'
+      && typeof this.ownerDocument.defaultView?.requestIdleCallback === 'function' ? 32 : 0;
     const colors = this._fillColors;
     const defaultR = this._glowRadiusCm * CANONICAL_VIEW_BASIS.sceneUnitsPerCm;
     const polys = space.rooms
@@ -14873,18 +14854,15 @@ export class HouseplanCard extends LitElement {
       const transition = capture
         ? settledGlowSource(this._glowRuntimeState, this._glowRuntimeHost, key, !!candidate.appearance)
         : this._glowTransition(key, !!candidate.appearance);
-      if (!transition) continue;
-      if (candidate.appearance) this._glowLastAppearance.set(key, candidate.appearance);
-      const appearance = this._glowLastAppearance.get(key);
-      if (!appearance) continue;
+      if (!transition && !warmBudget) continue;
       const reach = receivers ? lightSweepRadius(receivers, pos.x, pos.y) : candidate.radius;
-      let geometry: GlowSpot['geometry'] = null;
       const clipKey =
         `${space.id}|${scene.fingerprint}|${pos.x.toFixed(4)},${pos.y.toFixed(4)}|${reach.toFixed(4)}`;
-      const cachedClip = readGlowClip(this._glowRuntimeState, clipKey);
-      if (cachedClip.hit) {
-        geometry = cachedClip.value;
-      } else {
+      if (!transition) {
+        warmBudget--;
+        if (this._glowClipCache.has(clipKey)) continue;
+      }
+      const buildClip = () => {
         this._floorCacheBuilds.glowClip++;
         // The entire light model, in two lines: what can this lamp see, and
         // where is there floor to light. Doorways, gates and dashed zero walls are
@@ -14892,7 +14870,7 @@ export class HouseplanCard extends LitElement {
         // notion of a "spill", a "sector", a "tunnel" or an "open zone" — and
         // a wall corner two rooms away casts its shadow for exactly the same
         // reason a column does.
-        geometry = buildGlowClipGeometry({
+        const geometry = buildGlowClipGeometry({
           spaceId: space.id,
           source: pos,
           radius: reach,
@@ -14903,7 +14881,17 @@ export class HouseplanCard extends LitElement {
           ),
         });
         writeGlowClip(this._glowRuntimeState, clipKey, geometry);
+        return geometry;
+      };
+      if (!transition) {
+        this._glowWarmJobs.set(clipKey, buildClip);
+        continue;
       }
+      if (candidate.appearance) this._glowLastAppearance.set(key, candidate.appearance);
+      const appearance = this._glowLastAppearance.get(key);
+      if (!appearance) continue;
+      const cachedClip = readGlowClip(this._glowRuntimeState, clipKey);
+      const geometry = cachedClip.hit ? cachedClip.value : buildClip();
       spots.push({
         key,
         sourceEid: candidate.sourceEid,
@@ -14917,6 +14905,10 @@ export class HouseplanCard extends LitElement {
         geometry,
         r: candidate.radius,
       });
+    }
+    if (capture && this._glowWarmJobs.size) {
+      this._glowWarmSpace = space.id;
+      this._scheduleGlowWarmup();
     }
     pruneGlowSources(
       this._glowRuntimeState, this._glowRuntimeHost, space.id, seenSourceKeys,
@@ -15243,15 +15235,15 @@ export class HouseplanCard extends LitElement {
     let media: BackgroundMedia | undefined;
     let separateSun = false;
     if (liveBackground && weight > 0) {
-      const background = spaceBackgroundOf(this._curSpaceCfg?.settings?.background_images);
+      const background = spaceBackgroundOf(this._sunSpace().background_images);
       separateSun = hasActiveBackground(background);
       const phase = background.mode === 'phases' ? (dayCycle || resolveDayCycle(this._renderPlanHass)).phase : undefined;
       const id = backgroundAssetId(background, phase);
       const source = id && this._decorAssets.get(id)?.url;
       if (id && source) media = { id, authority: this.planHost.authorityKey, displayUrl: () => this._display(source) };
     }
-    return html`${renderDayCycleEnvironment(dayCycle, weight, moonLayer(this, this._sunGlobal(), dayCycle), media, separateSun)}
-      ${moonLayer(this, this._sunGlobal(), this._moonSkyState(), weight)}`;
+    return html`${renderDayCycleEnvironment(dayCycle, weight, moonLayer(this, this._sunSpace(), dayCycle), media, separateSun)}
+      ${moonLayer(this, this._sunSpace(), this._moonSkyState(), weight)}`;
   }
   private _floorStageHeight(): string {
     if (this._containerOwnedHeight) return 'auto';
@@ -15663,7 +15655,12 @@ export class HouseplanCard extends LitElement {
     const stockIds = new Set(stockShapes.map(shape => shape.id));
     const roomHover = this._roomHoverPaths(space);
     let sun3d: readonly import('./iso-sun').IsoSunLight[] = [];
-    if (isoScene) this._renderSunRays(space, { physical: isoScene.physical, accept: beams => { sun3d = beams; } });
+    const skySettings = isoScene ? this._sunSpace() : undefined;
+    const sky3d = isoScene && isoRuntime ? isoRuntime.planSky(this._renderPlanHass, this.hass?.config,
+      this._settings?.summary_panel?.weather, new Date(), skySettings.time_lighting_3d !== false,
+      skySettings.constant_light_3d, this._previousEnvironment?.states) : undefined;
+    const windowSource = sky3d?.source;
+    if (isoScene) this._renderSunRays(space, { physical: isoScene.physical, source: windowSource, accept: beams => { sun3d = beams; } });
     // Eager pattern for the flat wall layer (#689).
     const hatchStep = wallHatchSceneStep(CANONICAL_VIEW_BASIS.canonicalToScene);
     const stripe = 2 * (hatchStep / HATCH_BASE_STEP_UNITS);
@@ -15776,6 +15773,7 @@ export class HouseplanCard extends LitElement {
           return [[...placement.floorAnchor, font * (1 + Math.min(32, [...room.name].length) * .57), font * 1.6, opacity * .16]];
         }) : [],
         world: {
+          sky: sky3d?.ambient,
           physical: isoScene.physical, display: disp, visualScale: scale,
           paper: this._isoFirstFrame.paperColor,
           contrastColors: this._planContrastColors,
@@ -15798,13 +15796,14 @@ export class HouseplanCard extends LitElement {
             ribbon: !!ribbon, levels: ribbon?.levels, automaticRibbon: ribbon?.automatic,
             height: ribbon?.height ?? lampHeights.get(source.key) ?? sectionHeight,
           } as import('./plan-3d-light-field').Plan3dLight)),
-          ...sun3d.map(beam => ({
+          ...(windowSource ? sun3d.map(beam => ({
             id: `sun:${beam.openingId}:${beam.roomId}:${beam.interval}`, points: [beam.a, beam.b], height: 0,
-            radius: Math.max(1,beam.top), color: '#fff0ce',
-            intensity: this._sunOut ? 0 : .72,
+            radius: Math.max(1,beam.top), color: windowSource.color,
+            intensity: this._sunOut ? 0 : windowSource.intensity,
+            haze: windowSource.haze, fog: windowSource.fog, lunar: windowSource.lunar,
             visible: beam.receiverPaths,
             sun: { inward: beam.normal, direction: beam.direction, bottom: beam.bottom, top: beam.top },
-          }))],
+          })) : [])],
         },
       };
       if (this._mode === 'view' && projection === this._desiredProjection && !this._modeTransitionBusy && !this._plan3dHost?.freeCamera) {

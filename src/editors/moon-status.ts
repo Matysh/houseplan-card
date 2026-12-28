@@ -1,11 +1,11 @@
 /**
- * #718 K7: the «Now: …» line under the moon switch in General settings.
+ * #718 K7: the «Now: …» line under the moon switch in space settings.
  *
  * One snapshot per opening — `now`, `hass.config`, `sun.sun` — judged by the
  * lazy moon chunk as if the switch were on: the moon no longer depends on the
  * background, so one status serves the whole installation, whatever the
  * switch, the background segment or the spaces say. It lives beside the
- * draft, never in it (`generalDraftKey` does not see it), so the line arriving
+ * draft, never in it (`spaceDialogDraftKey` does not see it), so the line arriving
  * does not make the dialog dirty. The result of an opening that was closed in
  * the meantime is dropped; until the chunk is here, or when it failed, there
  * is no line and the hint alone stays.
@@ -17,7 +17,7 @@ import type { SettingsI18nKey } from '../i18n/settings';
 
 interface MoonStatusHost {
   hass?: unknown;
-  _settingsDialog: unknown;
+  _spaceDialog: unknown;
   requestUpdate(): void;
 }
 
@@ -25,7 +25,7 @@ interface Opening { status?: MoonStatus }
 
 const openings = new WeakMap<object, Opening>();
 
-/** Called by `_openSettingsDialog` once the draft exists: asks for this opening's status. */
+/** Called by `_openSpaceDialog` once the draft exists: asks for this opening's status. */
 export function openMoonStatus(host: MoonStatusHost, now: Date = new Date()): void {
   const opening: Opening = {};
   openings.set(host, opening);
@@ -34,7 +34,7 @@ export function openMoonStatus(host: MoonStatusHost, now: Date = new Date()): vo
   // With `source === 'sun'` this is the very elevation `dayCycleSunOf` read.
   const sun = sunStateOf(hass)?.elevation ?? null;
   withMoon((moon) => {
-    if (openings.get(host) !== opening || !host._settingsDialog) return;
+    if (openings.get(host) !== opening || !host._spaceDialog) return;
     opening.status = moon.moonStatus(hass?.config, state, sun, now);
     host.requestUpdate();
   });

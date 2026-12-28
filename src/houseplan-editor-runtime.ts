@@ -132,8 +132,8 @@ import {
   segmentAngle, type AlignGuide, clampScale, migratePdfUrls, snapToWall, snapPointAlongPoly,
   openingAmount, openingShoulders, filterOpeningEntityCandidates, foldSearch, poleOfInaccessibility,
   type FloorInfo, parseRoomRef, resolveGlowValues, normalizeGlowColorOverride, isControllable,
-  spaceDisplayOf, DEFAULT_FILL_COLORS, customFillOf, type FillColors,
-  type FillColorEntry, type SpaceDisplay, RUN_TARGET_DOMAINS, stageBgOf,
+  spaceDisplayOf, DEFAULT_FILL_COLORS, SPACE_PALETTE_KEYS, fillColorsOf, customFillOf, type FillColors,
+  type FillColorEntry, type SpaceDisplay, RUN_TARGET_DOMAINS,
   showRoomTooltipOf, volumetricViewOf, normalizeDeviceDisplay, roomStoredDataFill,
   type DeviceDisplayMode, liveTextReference, liveTextToken,
 } from './logic';
@@ -162,7 +162,7 @@ import {
   type ResizeAreaPlacement,
 } from './resize-labels';
 import { RoomGearDragController } from './room-gear-drag';
-import { northDegOf, bgModeOf, sunRaysOn, sunRayOriginOf, type SunRayOrigin } from './sun';
+import type { SunRayOrigin } from './sun';
 import {
   furnitureDefaultCm,
   furnitureGraphic, furnitureCorners,
@@ -205,7 +205,7 @@ import {
   roomTempThresholdDraft, roomTempThresholdInputValues, strictNumber, type SpaceDialogState,
 } from './space-dialog';
 import { rememberSpaceDialogBaseline, skipSpaceImportStep, spaceDialogProblems } from './editors/space-form-state';
-import { acceptGeneralBaseline, forgetGeneralBaseline, generalProblems, moonDraftOf, rememberGeneralBaseline, writeMoonSetting } from './editors/general-form-state';
+import { acceptGeneralBaseline, forgetGeneralBaseline, rememberGeneralBaseline } from './editors/general-form-state';
 import {
   deviceBatteryModeOf, markerBatteryFields, writeDeviceBatterySetting, type DeviceBatteryMode,
 } from './device-battery-settings';
@@ -877,7 +877,6 @@ export interface HouseplanEditorHostPort {
   _reloadConfigOnly: (force?: boolean, observedRev?: number, afterApplied?: () => void, showToast?: ToastCallback) => Promise<void>;
   _reloadLayoutOnly: () => Promise<void>;
   _roomCo2: (room: RoomCfg, draft?: boolean) => number | null;
-  _renderCompass: () => TemplateResult;
   _renderPlanHass: any;
   _resign: () => void;
   _resize: ResizeController<
@@ -921,7 +920,7 @@ export interface HouseplanEditorHostPort {
   _serverStorage: boolean;
   _settings: { external_screens?: unknown; exclude_integrations?: string[]; group_lights?: boolean; show_all?: boolean; filter_seeded?: boolean; icon_rules?: { pattern: string; icon: string; }[]; show_room_tooltip?: boolean; show_lqi?: boolean; show_device_battery?: boolean; center_summary?: boolean; moon?: boolean; sun_ray_origin?: SunRayOrigin; zigbee_topology?: { enabled?: boolean; z2m_base_topics?: string[] }; radar?: { version?: 1; show_live?: boolean; [key: string]: unknown }; };
   _terminalFrame: 0 | 1 | 2;
-  _settingsDialog: { colors: FillColors; glowRadius: number; glowRadiusInput: string; bgColor: string | null; northDeg: number | null; northDegInput: string; bgMode: "static" | "daynight"; sunRays: boolean; sunRayOrigin: SunRayOrigin; showRoomTooltip: boolean; showLqi: import('./signal-visibility').SignalVisibility; deviceBattery: DeviceBatteryMode; zigbeeTopology: ZigbeeTopologySettings; radarShowLive: boolean; volumetricView: boolean; centerSummary: boolean; moon: boolean; externalScreens?: unknown; busy: boolean; } | null;
+  _settingsDialog: { colors: FillColors; showRoomTooltip: boolean; showLqi: import('./signal-visibility').SignalVisibility; deviceBattery: DeviceBatteryMode; zigbeeTopology: ZigbeeTopologySettings; radarShowLive: boolean; volumetricView: boolean; centerSummary: boolean; externalScreens?: unknown; busy: boolean; } | null;
   _supportDialog: SupportDialogState | null;
   _showAll: boolean;
   _showHidden: boolean;
@@ -9194,6 +9193,7 @@ public _openSpaceDialog(mode: 'edit' | 'create', spaceId?: string): void {
     }
     // #600 К10: снимок на момент открытия — от него считается «есть изменения».
     if (this.host._spaceDialog) rememberSpaceDialogBaseline(this.host, this.host._spaceDialog);
+    openMoonStatus(this.host);
     loadSpacePlanList(this.host);
   }
 
@@ -9583,22 +9583,9 @@ public _renderImportDialog(): TemplateResult {
 public _openSettingsDialog = (): void => {
     if (!this.properties.beforeIntent(() => this._openSettingsDialog(), true)) return;
     if (!this.host._norm || !this.host._canEdit || this.host._kiosk) return;
-    // deep copy so the dialog edits do not leak into the live palette
-    const cm = this.host._glowRadiusCm;
-    const glowRadius = this.host._imperial
-      ? Math.round((cm / 30.48) * 10) / 10
-      : Math.round(cm) / 100;
     this.host._settingsDialog = {
-      colors: JSON.parse(JSON.stringify(this.host._fillColors)),
-      glowRadius,
-      glowRadiusInput: String(glowRadius),
-      bgColor: stageBgOf(this.host._settings, { bgColor: null }) || null,
-      northDeg: northDegOf(this.host._settings, {}),
-      northDegInput: northDegOf(this.host._settings, {}) === null ? '' : String(northDegOf(this.host._settings, {})),
-      bgMode: bgModeOf(this.host._settings, {}),
-      sunRays: sunRaysOn(this.host._settings, {}),
-      sunRayOrigin: sunRayOriginOf(this.host._settings),
-      radarShowLive: this.host._settings.radar?.show_live !== false, volumetricView: volumetricViewOf(this.host._settings), centerSummary: this.host._settings.center_summary === true, moon: moonDraftOf(this.host._settings),
+      colors: fillColorsOf(this.host._settings),
+      radarShowLive: this.host._settings.radar?.show_live !== false, volumetricView: volumetricViewOf(this.host._settings), centerSummary: this.host._settings.center_summary === true,
       showRoomTooltip: showRoomTooltipOf(this.host._settings), zigbeeTopology: zigbeeTopologySettingsOf(this.host._settings), busy: false,
       deviceBattery: deviceBatteryModeOf(this.host._settings),
       showLqi: globalSignalVisibleOf(this.host._settings),
@@ -9606,7 +9593,6 @@ public _openSettingsDialog = (): void => {
     };
     // #600 К10: снимок на момент открытия — от него считается «есть изменения».
     rememberGeneralBaseline(this.host, this.host._settingsDialog);
-    openMoonStatus(this.host); // #718 K7: the status line, outside the draft
   };
 
 /** #731: the card revived General settings — a new opening, so a new snapshot. */
@@ -10685,7 +10671,6 @@ public _updateDecorStyle(next: DecorStyle): void {
     const showToast = captureToast(this.host);
     const d = this.host._settingsDialog;
     if (!d || d.busy || !this.host._canEdit || this.host._kiosk) return false;
-    if (generalProblems(d).length) return false;
     const owner = dialogSession(this.host, 'settings');
     const contextCurrent = this.host._configWriteGuard?.() ?? (() => true);
     const authority = this.host.planHost.authorityKey;
@@ -10697,20 +10682,11 @@ public _updateDecorStyle(next: DecorStyle): void {
       const isDefault = JSON.stringify(d.colors) === JSON.stringify(DEFAULT_FILL_COLORS);
       let settings: ServerConfig['settings'] & Record<string, unknown> = { ...cfg.settings };
       if (isDefault) delete settings.fill_colors;
-      else settings.fill_colors = d.colors;
-      const cm = this.host._imperial ? d.glowRadius * 30.48 : d.glowRadius * 100;
-      if (Number.isFinite(cm) && cm > 0 && Math.round(cm) !== 300) settings.glow_radius_cm = Math.round(cm);
-      else delete settings.glow_radius_cm;
-      if (d.bgColor) settings.bg_color = d.bgColor;
-      else delete settings.bg_color;
-      // Legacy absence means static; new installations/spaces materialise daynight.
-      if (d.northDeg !== null && Number.isInteger(d.northDeg) && d.northDeg >= 0 && d.northDeg <= 359)
-        settings.north_deg = d.northDeg;
-      else delete settings.north_deg;
-      settings.bg_mode = d.bgMode;
-      if (d.sunRays) settings.sun_rays = true;
-      else delete settings.sun_rays;
-      settings.sun_ray_origin = d.sunRayOrigin;
+      else {
+        const shared: Partial<FillColors> = { ...d.colors };
+        for (const key of SPACE_PALETTE_KEYS) delete shared[key];
+        settings.fill_colors = shared;
+      }
       if (d.showRoomTooltip) delete settings.show_room_tooltip;
       else settings.show_room_tooltip = false;
       writeDeviceBatterySetting(settings, d.deviceBattery);
@@ -10719,7 +10695,6 @@ public _updateDecorStyle(next: DecorStyle): void {
       else delete settings.volumetric_view;
       if (d.centerSummary) settings.center_summary = true;
       else delete settings.center_summary;
-      writeMoonSetting(settings, d.moon);
       const radarSettings = settings.radar;
       if (!radarSettings || radarSettings.version == null || radarSettings.version === 1) {
         settings.radar = { ...(radarSettings || {}), version: 1 };

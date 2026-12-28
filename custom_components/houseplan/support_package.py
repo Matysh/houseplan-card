@@ -227,6 +227,12 @@ def _space_settings(value: object) -> dict[str, Any]:
             "north_deg",
             "bg_mode",
             "sun_rays",
+            "plan_lighting_version",
+            "time_lighting_3d",
+            "constant_light_3d",
+            "sun_ray_origin",
+            "moon",
+            "glow_radius_cm",
         ),
     )
     if isinstance(value, dict) and value.get("show_lqi_mode") in (
@@ -241,6 +247,12 @@ def _space_settings(value: object) -> dict[str, Any]:
     for key in ("custom_fill", "name_color", "wall_fill", "opening_accent_3d"):
         if isinstance(value, dict) and key in value:
             out[key] = _custom_fill(value.get(key))
+    if isinstance(value, dict) and isinstance(palette := value.get("fill_colors"), dict):
+        from .core.lighting_settings import MOVED_COLORS
+
+        out["fill_colors"] = {
+            key: _custom_fill(palette[key]) for key in MOVED_COLORS if key in palette
+        }
     return out
 
 

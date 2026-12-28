@@ -49,6 +49,7 @@ from .wall_segment_model import WallSegmentMigrationError, commit_wall_segment_m
 
 EXPORT_VERSION = 4
 REQUIRED_API = {"house_transfer_api": 1}
+LIGHTING_TRANSFER_API = "plan_lighting_api"
 COLLECTIONS = (("rooms", "room"), ("partitions", "partition"), ("wall_segments", "wall"),
                ("wall_columns", "column"), ("openings", "opening"), ("decor", "decor"),
                ("stairs", "stair"), ("led_strips", "led"), ("roof_windows", "skylight"))
@@ -137,11 +138,14 @@ def _privacy(config, layout):
 
 
 def export_document(identity, config_data, layout_data, card_version="", build=None):
+    from .lighting_settings import materialize_plan_lighting
+
     source = _json_copy(config_data.get("config") or DEFAULT_CONFIG)
     version = _stored_model_version(source)
     if version > PLAN_MODEL_VERSION:
         raise fail("future_model")
     _owners(source.get("spaces"))
+    source = materialize_plan_lighting(source)
     general = source.get("settings") or {}
     projected = []
     for space in source["spaces"]:
@@ -172,6 +176,7 @@ def export_document(identity, config_data, layout_data, card_version="", build=N
         raise fail("invalid_config") from error
     stamp = datetime.now(UTC)
     required_api = dict(REQUIRED_API)
+    required_api[LIGHTING_TRANSFER_API] = 1
     furniture_api = required_workstation_api(config)
     if furniture_api:
         required_api["furniture_workstation_api"] = furniture_api
@@ -205,8 +210,9 @@ def parse_document(raw, *, workstation_repairs=None):
     if (not isinstance(required, dict) or "house_transfer_api" not in required
             or any(type(value) is not int for value in required.values())):
         raise fail()
-    if (set(required) - {"house_transfer_api", "furniture_workstation_api"}
+    if (set(required) - {"house_transfer_api", "furniture_workstation_api", LIGHTING_TRANSFER_API}
             or required["house_transfer_api"] != 1
+            or required.get(LIGHTING_TRANSFER_API, 1) != 1
             or required.get("furniture_workstation_api", 1) not in (1, 2)):
         raise fail("unsupported-transfer")
     if document.get("transfer") != {"plan_only": True} or type(document["transfer"].get("plan_only")) is not bool:
@@ -283,7 +289,9 @@ def build_merge(document, current_config, current_layout):
         raise fail(error.code) from error
     except ValueError as error:
         raise fail("invalid_config") from error
-    spaces = incoming["spaces"]
+    from .lighting_settings import materialize_space_lighting
+
+    spaces = [materialize_space_lighting(space) for space in incoming["spaces"]]
     used = {str(item["id"]) for space in [*existing, *spaces]
             for collection in [[space], *(space.get(name) or [] for name, _ in COLLECTIONS)]
             for item in collection if isinstance(item, dict) and "id" in item}

@@ -4,7 +4,7 @@
   "backup.house_hint": "Tüm katları, merdiven bağlantılarını, arka planları ve dekor görsellerini içeren ZIP. Cihazlar ve Home Assistant bağlantıları dahil değildir. Evi, mevcut planın yerine geçmeden ekler.",
   "backup.house_privacy": "Adlar, sabit metinler, tam geometri ve orijinal görsel meta verileri (EXIF dahil) bu dosyada kalır. Dosyayı gizli tutun. Cihaz verileri ve Home Assistant bağlantıları dahil değildir.",
   "backup.house_floors": "Eklenecek katlar",
-  "backup.house_target_settings": "Hedef evin genel görünüş ve aydınlatma ayarları değişmez. Desteklenen kat ayarları aktarılır; sonuç farklı görünebilir. İçe aktarma için genel bir geri alma noktası oluşturulmaz.",
+  "backup.house_target_settings": "İçe aktarılan katlar görünüm ve aydınlatma ayarlarını korur. Hedef kurulumun genel ayarları değişmez. İçe aktarma bir bütün olarak geri alınamaz.",
   "backup.house_warnings": "Aktarma uyarıları",
   "backup.workstations_detached": "Kaldırılan geçersiz mobilya bağları: {n}. Mobilyalar korundu. Gerekirse bağları Arka plan düzenleyicisinde yeniden kurun.",
   "backup.house_dangling_stair": "Kullanılamayan {target} katına giden merdiven bağlantısı temizlenecek.",

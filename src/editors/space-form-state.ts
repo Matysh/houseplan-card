@@ -10,6 +10,7 @@
  * граф, а эта логика нужна только открытому диалогу (К8).
  */
 import type { SpaceDialogState } from '../space-dialog';
+import { activeBackgroundSlots } from '../space-background';
 import { strictNumber } from '../space-dialog';
 import { dialogDirty, forgetDialogBaseline, rememberDialogBaseline, stableKey } from './dialog-baseline';
 import { OPENING_HEIGHT_DEFAULTS, type OpeningHeightDefaultKey } from '../opening-height-defaults';
@@ -22,14 +23,16 @@ import { ROOM_LABEL_HEIGHT_BOUNDS } from '../iso-projection';
  */
 const SPACE_DIALOG_TRANSIENT_KEYS: ReadonlySet<string> = new Set([
   'busy', 'pickSaved', 'saved', 'savedBusy', 'savedAspect',
-  'tempMinInput', 'tempMaxInput', 'northDegInput', 'wallSectionHeightInput', 'wallSectionHeightInvalid',
+  'tempMinInput', 'tempMaxInput', 'northDegInput', 'northBadInput', 'wallSectionHeightInput', 'wallSectionHeightInvalid',
   'displayTouched', 'deleteBlockers', 'copy', 'openingDefaultsInput', 'roomLabelHeightInput',
-  'titleErrorRevealed', 'backgroundPicker',
+  'titleErrorRevealed', 'backgroundPicker', 'backgroundCopyFrom', 'backgroundCopyResult',
+  'lightingCopyFrom', 'lightingCopyResult', 'glowRadiusInput',
 ]);
 
 /** Нормализованный отпечаток черновика: только настройки, ключи по алфавиту. */
 export function spaceDialogDraftKey(d: SpaceDialogState): string {
-  const backgroundUploads = Object.entries(d.backgroundUploads || {})
+  const backgroundUploads = activeBackgroundSlots(d.bgMode)
+    .flatMap(slot => d.backgroundUploads?.[slot] ? [[slot,d.backgroundUploads[slot]] as const] : [])
     .map(([slot, file]) => [slot, file.name, file.size, file.lastModified]).sort((a, b) => String(a[0]).localeCompare(String(b[0])));
   return stableKey(
     { ...d, planFile: d.planFile ? d.planFile.name : null, backgroundUploads },
@@ -80,7 +83,7 @@ export interface SpaceDialogProblem {
   field: string;
   /** Ключ i18n сообщения. */
   message: 'space.error_title' | 'space.error_plan'
-    | 'space.error_temp_value' | 'space.error_temp_range' | 'space.error_north' | 'space.error_wall_section_height' | 'scene.height.error';
+    | 'gs.error_glow_radius' | 'space.error_temp_value' | 'space.error_temp_range' | 'space.error_north' | 'space.error_wall_section_height' | 'scene.height.error';
 }
 
 /**
@@ -116,11 +119,16 @@ export function spaceDialogProblems(
       problems.push({ field: `${idPrefix}-temp-max`, message: 'space.error_temp_range' });
     }
   }
-  if (d.northDeg !== null) {
+  if (d.northBadInput || d.northDeg !== null || d.northDegInput?.trim()) {
     const north = strictNumber(d.northDegInput ?? String(d.northDeg));
-    if (!(north !== null && Number.isInteger(north) && north >= 0 && north <= 359)) {
+    if (d.northBadInput || !(north !== null && Number.isInteger(north) && north >= 0 && north <= 359)) {
       problems.push({ field: `${idPrefix}-north-deg`, message: 'space.error_north' });
     }
+  }
+  if (d.glowRadiusInput !== undefined) {
+    const radius = strictNumber(d.glowRadiusInput);
+    if (radius === null || !Number.isFinite(radius * 100) || Math.round(radius * (imperial ? 30.48 : 100)) < 1)
+      problems.push({ field: `${idPrefix}-glow-radius`, message: 'gs.error_glow_radius' });
   }
   return problems;
 }

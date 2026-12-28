@@ -1,5 +1,12 @@
 # Sun on the plan — the spec (source of truth)
 
+## Current 3D and settings location (#2036)
+
+The compass, ray toggle, 2D ray origin and Moon overlay are in **Lighting**
+in space settings; its **Background** section is independent. See [LIGHT](LIGHT.md#natural-light-and-space-settings-2036)
+for weather, Moon rays and ambient presets in 3D. The historic general-field
+instructions below are retained for diagnosing older documents, not for current UI.
+
 ## Per-leaf shade masks (#1024)
 
 The full parent window is tested for exterior/receiving-room eligibility first.

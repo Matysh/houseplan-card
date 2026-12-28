@@ -17,6 +17,23 @@ export function weatherSource(config: WeatherConfig | undefined, states: Summary
   const sources = weatherSources(states);
   return sources.length === 1 ? sources[0].id : null;
 }
+
+/** Weather for lighting is not owned by the widget and ignores its readings. */
+export function lightingWeather(config: WeatherConfig | undefined, states: SummaryHass['states']) {
+  const id = weatherSource({ ...config, enabled: true }, states);
+  const row = id ? states?.[id] : undefined;
+  if (!row?.state || row.state === 'unknown' || row.state === 'unavailable') return null;
+  const value = weatherNumber(row.attributes?.cloud_coverage);
+  return { condition: row.state, coverage: value === null ? null : Math.max(0, Math.min(1, value / 100)) };
+}
+
+export function lightingWeatherChanged(config: WeatherConfig | undefined,
+  before: SummaryHass['states'], after: SummaryHass['states']): boolean {
+  if (before === after) return false;
+  const a = lightingWeather(config, before), b = lightingWeather(config, after);
+  return a?.condition !== b?.condition || a?.coverage !== b?.coverage;
+}
+
 export const weatherNumber = (value: unknown): number | null =>
   typeof value === 'number' && Number.isFinite(value) ? value : null;
 

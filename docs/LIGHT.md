@@ -1,5 +1,19 @@
 # Light on the plan — the model (source of truth)
 
+## Natural light and space settings (#2036)
+
+3D View samples the Sun from Home Assistant and the Moon from its coordinates
+and the current time. Ambient light shades scene surfaces, not device icons
+or labels. Realistic mode uses solar/lunar elevation and the summary weather
+station. Constant mode pins only ambient to daylight, night or twilight; the
+direction and clear-sky appearance of window rays still follow the active
+luminary. The physical aperture and shadow blockers are independent of
+camera wall cuts. Artificial energy suppresses moonlight locally, including
+its tint, after occlusion. 2D and Static keep their existing light transport
+and never use weather or lunar rays.
+
+Background, natural light and default artificial light belong to the space.
+
 
 In WebGL 3D, `plan-3d-light-field.ts` uses the same optical barriers for lamps
 and LED strips, with separate masks for the painted floor and upright

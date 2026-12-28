@@ -58,21 +58,21 @@ entrances and verified routes are listed in
 <!-- generated audit start -->
 Snapshot: 125 published stable releases through **v2.1.3** (2026-12-20).
 
-Mechanisms: **28** registered persisted entries, plus **6** named source/envelope boundary checks (not additional persisted-field branches).
+Mechanisms: **29** registered persisted entries, plus **6** named source/envelope boundary checks (not additional persisted-field branches).
 
 Locations overlap: count a mechanism once per location, not per file, consumer or keyword hit.
 
 | Location | Mechanisms | Meaning |
 |---|---:|---|
 | runtime-duplicate | 6 | Historical decoding or cleanup still present in ordinary TS/Python working code; count mechanisms, not each call site. |
-| entry-adapter | 30 | Required source/transport/ingress projection or validation, including a deliberately compatible writer. |
-| versioned-migration | 15 | Named upgrade, recovery or historical-import migration code; never remove solely because the working reader is gone. |
+| entry-adapter | 31 | Required source/transport/ingress projection or validation, including a deliberately compatible writer. |
+| versioned-migration | 16 | Named upgrade, recovery or historical-import migration code; never remove solely because the working reader is gone. |
 
 | Audit disposition | Mechanisms | Meaning |
 |---|---:|---|
 | cleanup-candidate | 0 | Narrow working-code cleanup to prove in a follow-up; no permission to delete. |
 | normalize-on-input | 4 | Not converted at the entrance yet, so working code still reads the form. The outcome row says what would have to change first. |
-| retain | 19 | Required supported input, current contract, non-equivalent representation or explicit fallback. |
+| retain | 20 | Required supported input, current contract, non-equivalent representation or explicit fallback. |
 | upgrade-archive-only | 2 | Historical transformation already belongs to upgrade/restore; keep that reader for skipped updates and backups. |
 | retired-runtime | 9 | Working duplicate already removed; historical ingress support remains. |
 
@@ -82,7 +82,7 @@ Locations overlap: count a mechanism once per location, not per file, consumer o
 |---|---:|---|
 | reader-removed | 9 | Working code no longer reads the old form. The server decoder and the read-only View projection still do. |
 | isolated | 4 | The old form is still converted, only by upgrade and restore code outside ordinary operation. This is a move, not a removal. |
-| kept | 21 | The form is still read where it was, for the stated reason. |
+| kept | 22 | The form is still read where it was, for the stated reason. |
 
 | Mechanism | Status | Decided in | Grounds | Where the old form is converted | Tests | Next review |
 |---|---|---|---|---|---|---|
@@ -104,6 +104,7 @@ Locations overlap: count a mechanism once per location, not per file, consumer o
 | [wall-model-chain](#mechanism-wall-model-chain) | isolated | #1975 | Store and import refuse pre-graph plans. Exact wall projection and compilation of authored candidates still serve current tools. | The source model is checked in core/plan_format.py | [test_historical_boundary.py](../tests_backend/test_historical_boundary.py), [test_ha_historical_upgrade.py](../tests_backend/test_ha_historical_upgrade.py), [test_wall_segment_model.py](../tests_backend/test_wall_segment_model.py), [wall-segment-model.test.mjs](../test/wall-segment-model.test.mjs) | Model 11 is the minimum persisted plan format. |
 | [discovery-materialization](#mechanism-discovery-materialization) | kept | #1865 | show_all is still the current choice of an installation whose devices have not been listed yet. Only the outdated copy after listing is dropped. | Server decoder and View, only with filter_seeded:true | [retired-forms.test.mjs](../test/retired-forms.test.mjs), [view-config-compatibility.test.mjs](../test/view-config-compatibility.test.mjs), [smoke_legacy_coordinates_readonly.mjs](../demo/smoke_legacy_coordinates_readonly.mjs), [test_config_migrations.py](../tests_backend/test_config_migrations.py), [test_ha_config_migrations.py](../tests_backend/test_ha_config_migrations.py) | When a new installation writes the explicit device list from the start. |
 | [room-appearance](#mechanism-room-appearance) | kept | #1865 | A missing local colour is a current value: it inherits. | An ordinary save or transfer writes the local form | [test_ha_import_export.py](../tests_backend/test_ha_import_export.py), [room-appearance.test.mjs](../test/room-appearance.test.mjs) | When inheritance of the common wall colour is retired as a product feature. |
+| [space-lighting](#mechanism-space-lighting) | kept | #2036 | Unmarked sources still need the old settings precedence; the marked view does not inherit again. | Startup and portable boundaries materialize old global lighting once and keep a separate rollback source. | [test_lighting_settings.py](../tests_backend/test_lighting_settings.py), [test_ha_import_export.py](../tests_backend/test_ha_import_export.py), [space-background.test.mjs](../test/space-background.test.mjs) | When all supported legacy inputs can be decoded without the mixed-version View projection. |
 | [space-font-scale](#mechanism-space-font-scale) | kept | #1865 | The current editor still keeps the common scale for return to an older version. | Saving space settings writes the two separate scales | [test_validation.py](../tests_backend/test_validation.py), [device-battery-settings.test.mjs](../test/device-battery-settings.test.mjs) | When returning to a version older than v1.82.0 is no longer considered. |
 | [vacuum-map-calibration](#mechanism-vacuum-map-calibration) | kept | #1865 | An old calibration does not say which robot and floor it belongs to. | The route editor, after the source is proven | [test_vacuum_routes.py](../tests_backend/test_vacuum_routes.py), [vacuum-routes.test.mjs](../test/vacuum-routes.test.mjs) | When a source can be proven without the user. |
 | [marker-cover-action](#mechanism-marker-cover-action) | kept | #1865 | The old action names an exact target; a general toggle may choose another one. | Not converted | [test_validation.py](../tests_backend/test_validation.py), [device-toggle.test.mjs](../test/device-toggle.test.mjs) | When the current action can name the same target. |
@@ -330,6 +331,16 @@ Evidence links are named existing witnesses, not a claim that every referred tes
 - Consumers/boundaries: [spaceAppearanceOf](../src/room-appearance.ts), [normalize_room_appearance](../custom_components/houseplan/core/room_appearance.py). Values: Absence intentionally inherits. Valid explicitly authored colour stays authoritative; numeric zero and invalid colour are not defaults.
 - First stable: [v1.83.0](https://github.com/Matysh/houseplan-card/releases/tag/v1.83.0) ([a94ad5a9](https://github.com/Matysh/houseplan-card/commit/a94ad5a92105075eae18f4ae48648abe8c629f98)). Until: **v1.84.0 (inclusive)**.
 - Removal gate: Prove independent wall fill, labels and metrics on old View, transfer and detached source; preserve omitted current defaults. Evidence: [test_ha_import_export.py](../tests_backend/test_ha_import_export.py), [room-appearance.test.mjs](../test/room-appearance.test.mjs).
+
+<a id="mechanism-space-lighting"></a>
+
+#### space-lighting — retain
+
+- Form: installation-wide lighting and background inherited by floors → plan_lighting_version:1 with independent space settings.
+- Producer: Previous stores/archives carry global background, compass, rays, moon and selected palette entries; current settings are per-space. Inputs: [store](#input-store), [wsRead](#input-wsread), [wsWrite](#input-wswrite), [transfer](#input-transfer), [backup](#input-backup), [standalone](#input-standalone).
+- Consumers/boundaries: [lightingSpaceOf](../src/space-lighting-settings.ts), [materialize_space_lighting](../custom_components/houseplan/core/lighting_settings.py). Values: The marker makes omission a current value and prevents stale saves from restoring inherited defaults. Zero degrees, alpha zero and false are explicit values.
+- First stable: Per-space lighting is not yet in a stable release.. Until: **not scheduled (keep)**.
+- Removal gate: Keep the separately verified before-image and the old-host View adapter until that mixed-version read and legacy imports are retired. Evidence: [test_lighting_settings.py](../tests_backend/test_lighting_settings.py), [test_ha_import_export.py](../tests_backend/test_ha_import_export.py), [space-background.test.mjs](../test/space-background.test.mjs).
 
 <a id="mechanism-space-font-scale"></a>
 

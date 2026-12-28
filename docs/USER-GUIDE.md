@@ -510,10 +510,8 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 | Section | Purpose and dependencies |
 |---|---|
-| Information on the plan | Room hover information, live radar visibility, battery and Zigbee indicators. Hiding a reading does not delete its source or disable its device. Space battery/LQI choices and marker hide options can override these defaults; see [device indicators](#battery-charge). |
-| Appearance and background | 3D View, centering with Summary and the shared background. Editors stay flat. A space can use its own background. A backdrop image and room fill are unaffected; see [appearance](#appearance). |
-| Room fills | Shared on/off/no-light, temperature and LQI colour palettes with opacity. These are colour scales, not the choice of fill mode; choose that in [Space](#space) or [Room](#room). Wall-body and caption colours belong to the space. |
-| Light, Sun and Moon | Default light colour/intensity and Glow radius, north, sunlight switch and ray origin, Moon visibility. The device may override Glow; the space may override north/rays. The Moon uses HA location and the clock, not a mirrored plan drawing. |
+| Display | 3D View, centering, room hover details, radar presence, battery and Zigbee indicators. Space and device overrides still apply. |
+| Temperature and Zigbee fills | Two installation-wide colour scales. Space and Room settings choose the fill mode. Light-status colours are in **Space → Room appearance**. |
 | Zigbee diagnostics | Provider topics, explicit cached-data reads/scans and snapshot explanations. Signal numbers work independently; turning links on does not itself start a scan. See [Zigbee links](#zigbee-links). |
 | External screens | Create/edit named display profiles and copy their URL. Ordinary Save applies the outer draft; see [screen profiles](#screens). |
 | Backups and maintenance | Import/export, available server Undo, Optimize and the external converter link. These are explicit operations, not ordinary appearance controls; see [backups](#backup) and [maintenance](#maintenance). |
@@ -1967,7 +1965,7 @@ cycle: 30
 
 | Layer | Where to change it | What it does not do |
 |---|---|---|
-| Background around the plan | General Appearance and background, or Space Background and lighting override | Upload a PNG, JPEG, WebP or safe SVG up to 10 MiB per file, or choose **Already uploaded** to reuse an image. Animated WebP and declarative SVG animation play in 2D and 3D. The image stays centred and fills the window during zoom. It fades in once ready on first load and appears immediately from the browser session cache on return. |
+| Background around the plan | Space settings → Background | Upload a PNG, JPEG, WebP or safe SVG up to 10 MiB per file, or choose **Already uploaded** to reuse an image. Animated WebP and declarative SVG animation play in 2D and 3D. The image stays centred and fills the window during zoom. It fades in once ready on first load and appears immediately from the browser session cache on return. |
 | Backdrop image | Space settings → Plan; align it in Background editor | Does not create architectural walls or rooms by itself. |
 | Room fill | Space Room appearance; room Fill override; General colour palettes | Does not control the background or the device’s actual state. |
 
@@ -2064,80 +2062,22 @@ cycle: 30
 
 ### Sun and Moon: background, window rays and the moon
 
-&emsp;&emsp;These are independent features. **Follow the sun** needs no compass: it uses valid `sun.sun` data and otherwise falls back to the browser clock. North and `sun.sun` are required only for window rays. A space may override the General settings.
+Open **Space settings → Lighting**. **Realistic** lighting in 3D follows the Sun, Moon and weather. **Constant** lets you select **Daylight**, **Night** or **Twilight** for the ambient light. The rays still follow the real Sun and Moon under clear-sky conditions. For example, choosing Night at noon does not take sunlight away from an illuminated window.
 
-#### Setup
+Turn on **Light from windows and transparent doors** and point the compass arrow toward true north (0° is straight up). With no north or no reliable position for a luminary, it cannot cast directed light. An opening on the far side of the house, a closed shade or a solid wall can block it. Lowering walls for a better view does not change those shadows. **2D ray origin** selects the inner or outer edge of the opening; weather and Moon rays do not affect Flat or Static.
 
-1. Choose **Follow the sun** for the background if desired.
-2. For rays, enter north as 0–359° or rotate the compass. The N arrow must
-   literally point to true north on the drawing, not to an inverse correction.
-3. Turn on **Sunlight through windows**.
-4. Choose ray origin from the inner window corners (the existing default) or
-   the outer corners. This General setting remains editable while rays are off.
-5. For one floor, inherit or override north/background/rays.
+Select the weather station in **Summary panel settings**. The source still works if you hide the weather widget. With just one station and no selection House Plan uses it; with more than one, select one. If the selected station is absent or unavailable, lighting still follows the sky without weather adjustments.
 
-&emsp;&emsp;If an old setup mirrored the compass to compensate for the former direction bug, return N to real north after updating.
+A lamp or LED strip softens the moonlight where its light actually reaches. A wall's shadow or a nearby dark room can still show moonlight. Device icons and readings stay legible. You can adjust the space's default lamp colour, intensity and radius without changing device states.
 
-#### Behaviour
+Choose **Space settings → Background** independently: a static image, a static colour (including the theme colour), four pictures for dawn/day/sunset/night, or an automatic background by time of day. Background changes appear after **Save**. **Lighting** and **Background** can be copied from another space, reset and cancelled independently. Existing plans retain their background.
 
-| Condition | Result |
-|---|---|
-| Any editor open | Rays are hidden |
-| Sun below 3° | No rays |
-| Crossing 3° | Layer fades in/out over 2 seconds |
-| Internal window without an exterior-connected Lets sunlight through chain, or a window facing away | No ray |
-| Thick exterior wall, inner-corner mode | Ray starts on the room side of the tunnel |
-| Thick exterior wall, outer-corner mode | Ray starts at the facade and reaches the room only through the tunnel |
-| Zero-thickness wall | Both origin modes look the same |
-| Opening-symbol layer hidden | Window symbol is hidden; its ray still works |
-| White plan | A thin 1 px dark edge keeps the ray readable |
-| Any weather, including rain or snow | Weather does not alter rays |
-
-&emsp;&emsp;Rays are clipped by the clean room contour, have crisp sides and fade along their length. They are visual only and never change HA state.
-
-&emsp;&emsp;For a terrace or balcony, open **Room settings → Sunlight** and enable **Lets sunlight through**. The marked room receives no window rays of its own; windows into ordinary neighbouring rooms can admit sunlight instead. The terrace needs no exterior window. Access follows a chain of marked rooms sharing a wall, provided at least one has a real exterior wall. An isolated internal group or corner contact creates no solar access.
-
-&emsp;&emsp;The option is off by default, works in Flat and 3D, and leaves artificial lighting, walls and room fills unchanged.
-
-&emsp;&emsp;The background has dawn, day, sunset and night. With `sun.sun`, elevation and direction of travel choose the phase; clock fallback uses 05:00–08:00, 08:00–18:00, 18:00–21:00 and 21:00–05:00. Environment transition lasts 1.1 s or is immediate with reduced motion. Only the area around the plan changes; the decorative paper-outline glow has been removed. Rooms, fill, Glow, markers, labels, decor, backdrop, vacuum display, hover highlights and window rays are not recoloured.
-
-&emsp;&emsp;Full card, kiosk and static card share the phase; editors keep their normal background. New installs and spaces default to Follow the sun; upgrades/imports preserve their existing choice. Shadows from trees, awnings or other building wings are not modelled.
+For a terrace or balcony, turn on **Room settings → Sunlight → Lets sunlight through**. Only adjacent rooms can receive light through that area; a chain needs an actual exterior wall somewhere.
 
 #### Moon
 
-&emsp;&emsp;With any background — **Follow the sun**, the theme background or a colour of your own — at dawn, dusk and night the moon in its current phase stands in the top-left corner of the scene — a thin crescent, a half, a full disc. One switch in General settings turns it on: **Sun and Moon** → **Moon over the plan at dusk and night**. It is on for new installations and off for upgraded ones until switched on: an update never changes how a plan looks.
+The Moon display switch controls only the image behind the plan, not moonlight through openings. Home Assistant's location and the device clock determine the Moon's position and phase. There is no separate sensor to install. The status below the switch explains whether the image is visible (for example, daylight, missing coordinates, low altitude or new moon). The plan, devices and labels stay in front.
 
-&emsp;&emsp;If the switch was already on with a static background, the moon appears on that background after the update; the same switch removes it.
-
-&emsp;&emsp;Dusk and night are decided as for the Follow the sun background: with a valid `sun.sun` by the sun's elevation (below 6°), without it by the browser clock (day is 08:00–18:00). A static background stays as it is: the chosen colour around the plan, no gradients and no outline glow — only the moon is added.
-
-| Condition | Result |
-|---|---|
-| Daytime, moon below 3° above the horizon, or new moon (under 3 % lit) | No moon |
-| The moon rises above 3° or sets below it | Fades in/out over 2 seconds; immediately with reduced motion |
-| Phase | Changes continuously, every day; waxing is lit on the right, waning on the left. The drawing stays north up in both hemispheres; its surface never mirrors or rotates |
-| Space with its own static background | The same moon: same place, size and phase; the background keeps its colour |
-| Changing the background, or a tab with another background | The moon does not flicker and stays in place |
-| The plan covers the corner of the scene | The moon is behind the plan: the part of the disc in the margins shows; the plan, devices and labels are always on top |
-| Editors | No moon |
-| Full card, kiosk, static space card | The same |
-
-&emsp;&emsp;Position and phase are computed in the card from the Home Assistant home location (Settings → System → General) and the device clock, with no integration or external data. A Home Assistant that kept the default location shows someone else's moon — as with `sun.sun`; a wrong tablet clock gives a wrong phase and moment. Position accuracy is about 1°, so crossing 3° may differ from ephemerides by a few minutes.
-
-&emsp;&emsp;The terminator tilt and earthshine are not modelled; the dark side is a faint silhouette so a crescent reads. One image serves every background: on a mid-grey colour of your own the moon has less contrast.
-
-&emsp;&emsp;Under the switch a «Now: …» line says whether the moon is shown this minute and, if not, why — the first reason that holds:
-
-| Line | When |
-|---|---|
-| Now: shown (24° above the horizon, 79% lit). | The moon is shown; altitude and illumination in whole numbers |
-| Now: not shown (the home location is not set in Home Assistant). | No home latitude and longitude — even by day |
-| Now: not shown (the sun is 25° above the horizon; the moon shows once it is below 6°). | Daytime by `sun.sun` |
-| Now: not shown (daytime by the clock, 08:00–18:00: Home Assistant has no sun.sun data). | Daytime by the browser clock |
-| Now: not shown (the moon is at 2°; it shows from 3° above the horizon). | The moon is below 3° |
-| Now: not shown (new moon, 2% lit; it shows from 3%). | Under 3 % lit |
-
-&emsp;&emsp;The line is computed once when the dialog opens and tells what the switch would show when on: the switch itself, the background chosen in the dialog and the space settings do not change it. It belongs to the browser the dialog is open in: a wall tablet with another clock or time zone may show or hide its moon at another moment. While the moon's data loads, or if loading failed, there is no line — the general hint stays.
 
 <a id="special"></a>
 
@@ -2502,7 +2442,7 @@ cycle: 30
 
 &emsp;&emsp;Choose the ZIP through the normal import picker. Preview lists floors, their new names, object/image counts and warnings. **Add house** appends one independent copy without replacing existing floors, devices, global settings or unresolved target references. Stairs link the new floors to each other. Re-importing creates another independent copy; no global import Undo is created.
 
-&emsp;&emsp;Supported per-floor appearance settings travel with the copy. Global palettes, lighting, Moon and volumetric settings remain the target home's authority, so exact visual parity is not promised. Unavailable images need explicit download/import consent: missing backgrounds are detached and decor stays repairable. External URLs remain but the server does not fetch them. Corrupt embedded files are never treated as declared missing images.
+&emsp;&emsp;Supported per-floor appearance settings travel with the copy. The temperature and Zigbee scales, weather source and 3D view preference still belong to the target home, so exact visual parity is not promised. Unavailable images need explicit download/import consent: missing backgrounds are detached and decor stays repairable. External URLs remain but the server does not fetch them. Corrupt embedded files are never treated as declared missing images.
 
 &emsp;&emsp;The HA limit is 576 MiB compressed and expanded, 512 entries; existing individual file/storage limits remain. Standalone hosts may use lower limits. One separate house operation per installation lasts ten minutes; closing/cancelling releases it immediately. Installation backups use their own pool and retain their existing rules.
 

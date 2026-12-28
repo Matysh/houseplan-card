@@ -81,7 +81,8 @@ test('#1860 audit covers current mechanisms and every named input; rendered evid
   const done=status=>audit.filter(row=>row.result.status===status).map(row=>row.id);
   assert.deepEqual(done('reader-removed'),['display-ripple','vacuum-trail','plan-scale','space-glow','room-glow','decor-width','decor-text-size','derived-segments','weather-option']);
   assert.deepEqual(done('isolated'),['centimetre-coordinates','square-canvas','wall-model-chain','store-background-1.1']);
-  assert.equal(audit.length,34,'every mechanism of the original audit keeps its outcome row');
+  assert.equal(audit.length,35,'every mechanism keeps its outcome row, including migrated lighting (#2036)');
+  assert.equal(audit.find(row => row.id === 'space-lighting').decision,'retain');
   const wrong=structuredClone(COMPATIBILITY_AUDIT);
   wrong.find(row=>row.id==='room-appearance').result.status='reader-removed';
   delete wrong.find(row=>row.id==='content-url').result.review;

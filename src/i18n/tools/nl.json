@@ -4,7 +4,7 @@
   "backup.house_hint": "ZIP met alle verdiepingen, trapkoppelingen, achtergronden en decoratieafbeeldingen. Geen apparaten of koppelingen met Home Assistant. Voegt het huis toe zonder de huidige plattegrond te vervangen.",
   "backup.house_privacy": "Namen, vaste tekst, exacte geometrie en oorspronkelijke metagegevens van afbeeldingen (inclusief EXIF) blijven in dit bestand staan. Houd het privé. Het bevat geen apparaatgegevens of koppelingen met Home Assistant.",
   "backup.house_floors": "Toe te voegen verdiepingen",
-  "backup.house_target_settings": "De algemene instellingen voor uiterlijk en verlichting van het doelhuis blijven ongewijzigd. Instellingen per verdieping worden waar mogelijk overgenomen; het resultaat kan er anders uitzien. Je kunt deze import niet als geheel ongedaan maken.",
+  "backup.house_target_settings": "De geïmporteerde verdiepingen behouden hun instellingen voor uiterlijk en verlichting. De algemene instellingen van de doelinstallatie blijven ongewijzigd. Je kunt deze import niet als geheel ongedaan maken.",
   "backup.house_warnings": "Waarschuwingen bij overdracht",
   "backup.workstations_detached": "Ongeldige meubelkoppelingen verwijderd: {n}. De meubels zijn behouden. Herstel de koppelingen zo nodig in de achtergrondeditor.",
   "backup.house_dangling_stair": "De trapkoppeling naar de niet-beschikbare verdieping {target} wordt gewist.",

@@ -17,42 +17,41 @@ const out = await page.evaluate(async () => {
   const cards = () => [...sr().querySelectorAll('hp-dialog .hpf-card')];
   const headings = () => cards().map((card) => card.querySelector('.hpf-head h3')?.textContent.trim());
 
-  // --- «Общие настройки»: карточки, сегмент фона, сообщение о состоянии ----
+  // #2036: the global dialog keeps installation controls, not floor lighting.
   c._openSettingsDialog(); await c.updateComplete;
   o.generalCardsInOrder = JSON.stringify(headings()) === JSON.stringify([
-    'Information on the plan', 'Appearance and background', 'Room fills',
-    'Light, Sun and Moon', 'Zigbee diagnostics', 'External screens', 'Backups and maintenance',
+    'Display', 'Temperature and Zigbee fills', 'Zigbee diagnostics', 'External screens', 'Backups and maintenance',
   ]);
   o.everyGeneralCardHasContent = cards().every(card => card.querySelector('.hpf-body > *'));
-  sr().querySelector('[data-section-target="plan"]').click(); await c.updateComplete;
-  const bg = sr().querySelector('hp-dialog select[name="gs-bg-mode"]');
-  o.bgSelectHasNameAndOptions = !!bg?.getAttribute('aria-label') && bg.options.length === 2;
+  o.noDuplicateBackgroundOrLighting = !sr().querySelector('[name="gs-bg-mode"], [name="gs-sun-rays"]');
+  c._settingsDialog = null; await window.__hpTest.settled();
+
+  c._openSpaceDialog('edit', c._space); await c.updateComplete;
+  o.spaceCardsInOrder = JSON.stringify(headings()) === JSON.stringify([
+    'Plan', 'Room appearance', '3D settings', 'Lighting', 'Names and readings', 'Background',
+  ]);
+  sr().querySelector('[data-section-target="background"]').click(); await c.updateComplete;
+  const bg = sr().querySelector('hp-dialog select[name="space-bg-mode"]');
+  o.bgSelectHasNameAndOptions = !!bg?.getAttribute('aria-label') && bg.options.length === 4;
   const trigger=bg.closest('hp-settings-select').shadowRoot.querySelector('button');
   o.bgSelectTargetIsBigEnough=trigger.getBoundingClientRect().height>=42;
   trigger.focus();o.bgSelectTakesFocus=trigger.getRootNode().activeElement===trigger;
-  const before = c._settingsDialog.bgMode;
+  const before = c._spaceDialog.bgMode, north = c._spaceDialog.northDeg;
   bg.value = before === 'daynight' ? 'static' : 'daynight';
   bg.dispatchEvent(new Event('change',{bubbles:true})); await c.updateComplete;
-  o.bgSelectWritesItsOwnKey = c._settingsDialog.bgMode !== before && c._settingsDialog.northDeg === null;
-  sr().querySelector('[data-section-target="sun"]').click(); await c.updateComplete;
-  // `gs.sun_missing` — сообщение о состоянии. Убираем sun.sun и требуем, чтобы
-  // абзац был виден, а не спрятан под «?» (К5).
+  o.bgSelectWritesItsOwnKey = c._spaceDialog.bgMode !== before && c._spaceDialog.northDeg === north;
+  sr().querySelector('[data-section-target="lighting"]').click(); await c.updateComplete;
+  c._spaceDialog = { ...c._spaceDialog, sunRays: true, northDeg: 0 };
+  // The missing-sun status stays visible rather than becoming help text.
   const states = { ...c.hass.states };
   delete states['sun.sun'];
   c.hass = { ...c.hass, states };
   await c.updateComplete;
-  // #600 §3.1: сообщение о состоянии — callout набора, а не абзац `.rhint`.
   const sunNote = [...sr().querySelectorAll('hp-dialog .hpf-callout')]
-    .find((node) => node.textContent.trim() === c._t('gs.sun_missing'));
+    .find((node) => node.textContent.includes('No sun.sun data'));
   o.sunMissingStaysVisible = !!sunNote && sunNote.getBoundingClientRect().height > 0
-    && !sr().querySelector('hp-dialog hp-help[data-help-key="gs.sun_missing.help"]');
-  c._settingsDialog = null; await window.__hpTest.settled();
-
-  // --- «Пространство»: карточки и три сегмента (стены, заливка, фон) -------
-  c._openSpaceDialog('edit', c._space); await c.updateComplete;
-  o.spaceCardsInOrder = JSON.stringify(headings()) === JSON.stringify([
-    'Plan', 'Room appearance', '3D settings', 'Names and readings', 'Background and lighting',
-  ]);
+    && !sr().querySelector('hp-dialog hp-help[data-help-key="space.no_sun.help"]');
+  sr().querySelector('[data-section-target="basics"]').click(); await c.updateComplete;
   const spaceSelects=[...sr().querySelectorAll('hp-dialog select[name]')];
   o.spaceHasNamedChoiceLists=spaceSelects.length>=6 && spaceSelects.every(select=>!!select.getAttribute('aria-label'));
   const zeroBefore=c._spaceDialog.zeroWallStyle,titleBefore=c._spaceDialog.title;

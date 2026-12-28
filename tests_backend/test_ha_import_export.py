@@ -280,13 +280,15 @@ def test_issue_943_legacy_darkness_survives_full_backup_without_forced_migration
     document, _ = create_export(SimpleNamespace(integration_version=INTEGRATION_VERSION, instance_id="same"), {"config": config, "rev": 2},
         {"layout": {}, "rev": 3}, kind="full", space_id=None, card_version="review", config_root=tmp_path)
     parsed = parse_document(json.dumps(document).encode())
-    assert parsed["payload"]["config"]["settings"]["fill_colors"] == config["settings"]["fill_colors"]
+    from custom_components.houseplan.core.lighting_settings import materialize_plan_lighting
+    assert parsed["payload"]["config"]["settings"]["fill_colors"] == {"glow_base": config["settings"]["fill_colors"]["glow_base"]}
+    assert parsed["payload"]["config"]["spaces"][0]["settings"]["fill_colors"]["glow_light"] == {"c": "#ffeedd", "a": 0.62}
     runtime = SimpleNamespace(integration_version=INTEGRATION_VERSION, instance_id="same", import_previews={})
     preview = create_preview(runtime, json.dumps(document).encode(), owner_id="alice", duplicate_policy="skip",
         current_config_data={"config": _config(), "rev": 4}, current_layout_data={"layout": {}, "rev": 5}, config_root=tmp_path)
     imported, _, _ = prepare_apply(get_candidate(runtime, preview["token"], "alice"), _config(), {}, confirm_missing_content=True)
-    assert imported["settings"]["fill_colors"] == config["settings"]["fill_colors"]
-    expected = normalize_room_appearance(config)["spaces"][0]["settings"]
+    assert imported["settings"]["fill_colors"] == {"glow_base": config["settings"]["fill_colors"]["glow_base"]}
+    expected = materialize_plan_lighting(normalize_room_appearance(config))["spaces"][0]["settings"]
     expected["fill_mode"] = "none"  # #1015 retires the alias, preserving explicit Glow false.
     assert imported["spaces"][0]["settings"] == expected
     assert config == before
@@ -853,8 +855,10 @@ def test_issue_225_backup_with_an_attachment_survives_a_full_round_trip(
 
 
 def test_background_defaults_and_store_migration_preserve_legacy_view() -> None:
-    assert DEFAULT_CONFIG["settings"]["bg_mode"] == "daynight"
-    assert DEFAULT_CONFIG["settings"]["sun_ray_origin"] == "inner"
+    from custom_components.houseplan.core.lighting_settings import materialize_space_lighting
+    assert "bg_mode" not in DEFAULT_CONFIG["settings"]
+    defaults = materialize_space_lighting({}, new=True)["settings"]
+    assert defaults["bg_mode"] == "daynight" and defaults["sun_ray_origin"] == "inner"
 
     legacy = {
         "config": {
@@ -932,12 +936,15 @@ def test_background_mode_is_materialized_across_export_and_legacy_import(tmp_pat
         runtime, {"config": {**_config(), "settings": {}}}, {"layout": {}},
         kind="full", space_id=None, card_version="1.64.0", config_root=tmp_path,
     )
-    assert full_document["payload"]["config"]["settings"]["bg_mode"] == "static"
+    full_config = full_document["payload"]["config"]
+    assert "bg_mode" not in full_config["settings"] and full_config["spaces"][0]["settings"]["bg_mode"] == "static"
 
-    full_document["payload"]["config"]["settings"].pop("bg_mode")
+    full_config["spaces"][0]["settings"].pop("plan_lighting_version")
+    full_config["spaces"][0]["settings"].pop("bg_mode")
     parsed_full = parse_document(json.dumps(full_document).encode())
     assert parsed_full["payload"]["config"]["settings"]["bg_mode"] == "static"
 
+    space_document["payload"]["config"]["spaces"][0]["settings"].pop("plan_lighting_version")
     space_document["payload"]["config"]["spaces"][0]["settings"].pop("bg_mode")
     parsed_space = parse_document(json.dumps(space_document).encode())
     assert parsed_space["payload"]["config"]["spaces"][0]["settings"]["bg_mode"] == "static"
@@ -955,9 +962,9 @@ def test_issue_577_full_export_preserves_sun_ray_origin(tmp_path: Path) -> None:
         runtime, {"config": config}, {"layout": {}},
         kind="full", space_id=None, card_version="1.76.0", config_root=tmp_path,
     )
-    assert document["payload"]["config"]["settings"]["sun_ray_origin"] == "outer"
+    assert document["payload"]["config"]["spaces"][0]["settings"]["sun_ray_origin"] == "outer"
     parsed = parse_document(json.dumps(document).encode())
-    assert parsed["payload"]["config"]["settings"]["sun_ray_origin"] == "outer"
+    assert parsed["payload"]["config"]["spaces"][0]["settings"]["sun_ray_origin"] == "outer"
 
 
 @pytest.mark.parametrize("value", [True, False])
@@ -984,9 +991,9 @@ def test_issue_661_full_export_and_import_preserve_the_moon(tmp_path: Path) -> N
             runtime, {"config": config}, {"layout": {}},
             kind="full", space_id=None, card_version="1.79.0", config_root=tmp_path,
         )
-        assert document["payload"]["config"]["settings"]["moon"] is value
+        assert document["payload"]["config"]["spaces"][0]["settings"]["moon"] is value
         parsed = parse_document(json.dumps(document).encode())
-        assert parsed["payload"]["config"]["settings"]["moon"] is value
+        assert parsed["payload"]["config"]["spaces"][0]["settings"]["moon"] is value
 
 
 @pytest.mark.parametrize(
@@ -1421,10 +1428,14 @@ def test_plan_only_export_projects_geometry_and_round_trips_room_labels(tmp_path
 
     assert "future_space" not in exported
     assert exported["plan_opacity"] == 0.375
+    from custom_components.houseplan.core.lighting_settings import MOVED_COLORS
     assert exported["settings"] == {
         "show_names": True, "north_deg": 90, "sun_rays": True, "bg_mode": "static",
         "label_co2": True, "hide_openings": True,
         "name_color": {"c": "#55606c", "a": 0.8}, "wall_fill": {"c": "#ffffff", "a": 1},
+        "plan_lighting_version": 1, "time_lighting_3d": True, "constant_light_3d": "day",
+        "moon": False, "sun_ray_origin": "inner", "glow_radius_cm": 300,
+        "fill_colors": MOVED_COLORS,
     }
     room = exported["rooms"][0]
     assert "area" not in room and "future_room" not in room
@@ -1649,7 +1660,8 @@ def test_full_export_import_round_trip_restores_model_version(tmp_path: Path, ex
     assert config["model_version"] == document["model_version"] == PLAN_MODEL_VERSION
     expected = _config()
     expected["settings"].update(experimental_settings)
-    assert config == normalize_room_appearance(normalize_pair(expected, {})[0])
+    from custom_components.houseplan.core.lighting_settings import materialize_plan_lighting
+    assert config == materialize_plan_lighting(normalize_room_appearance(normalize_pair(expected, {})[0]))
 
 
 def test_issue_836_dev_label_rides_the_envelope_and_imports(tmp_path: Path) -> None:
@@ -1681,7 +1693,8 @@ def test_issue_836_dev_label_rides_the_envelope_and_imports(tmp_path: Path) -> N
     config, _layout, _details = prepare_apply(
         candidate, {"spaces": [], "markers": []}, {}, confirm_missing_content=False,
     )
-    assert config == normalize_room_appearance(normalize_pair(_config(), {})[0])
+    from custom_components.houseplan.core.lighting_settings import materialize_plan_lighting
+    assert config == materialize_plan_lighting(normalize_room_appearance(normalize_pair(_config(), {})[0]))
     assert "build" not in config
 
 
@@ -3377,7 +3390,9 @@ async def test_setup_recovers_durable_import_pair(
     restored = await load_source(hass, layout_data["scale_migration_backup"])
     assert restored["config"] == target and restored["layout"] == target_layout
     assert restored["config_rev"] == restored["layout_rev"] == 2
-    assert config_data["rev"] == layout_data["rev"] == 3
+    assert config_data["rev"] == 4 and layout_data["rev"] == 3
+    lighting_source = await load_source(hass, layout_data["lighting_migration_backup"])
+    assert lighting_source["config_rev"] == lighting_source["layout_rev"] == 3
     assert config_data["config"]["spaces"][0]["title"] == f"Recovered {kind}"
     assert layout_data["layout"]["lamp"] == {"x": 4, "y": 3.5, "s": "ground"}
     assert layout_data["future_metadata"] == {"kept": True}
@@ -3426,8 +3441,11 @@ async def test_setup_recovers_exact_optimize_storage_roundtrip_pair(
     restored = await load_source(hass, layout_data["scale_migration_backup"])
     assert restored["config"] == expected["config"] and restored["layout"] == expected["layout"]
     assert restored["config_rev"] == restored["layout_rev"] == 2
-    assert config_data["rev"] == layout_data["rev"] == 3
-    assert (config_data["config"], layout_data["layout"]) == normalize_pair(expected["config"], expected["layout"])
+    from custom_components.houseplan.core.lighting_settings import materialize_plan_lighting
+    assert config_data["rev"] == 4 and layout_data["rev"] == 3
+    exact_config, exact_layout = normalize_pair(expected["config"], expected["layout"])
+    assert (config_data["config"], layout_data["layout"]) == (materialize_plan_lighting(exact_config), exact_layout)
+    assert (await load_source(hass, layout_data["lighting_migration_backup"]))["config"] == exact_config
     assert layout_data["optimize_backup"] == {"sentinel": True}
     assert "optimize_pending" not in layout_data
 

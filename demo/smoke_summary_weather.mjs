@@ -151,7 +151,10 @@ try {
   await picker.selectOption('weather.lab_country');
   const checkbox = page.locator('[data-field="summary-weather-enabled"]');
   await checkbox.uncheck();
-  check('disabled checkbox hides source picker', await picker.count() === 0);
+  check('hidden weather widget keeps the lighting source picker', await picker.isVisible());
+  await picker.selectOption('weather.lab_home');
+  check('selecting a lighting source does not enable the widget', !await checkbox.isChecked());
+  await picker.selectOption('weather.lab_country');
   await checkbox.check();
   check('reenabling restores explicit source', await picker.inputValue() === 'weather.lab_country');
   await page.evaluate(async () => {

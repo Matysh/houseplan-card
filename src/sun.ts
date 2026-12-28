@@ -744,10 +744,12 @@ export function sunRayOriginOf(
   return settings?.sun_ray_origin === 'outer' ? 'outer' : 'inner';
 }
 
-/** Effective background mode; anything unknown falls back to 'static'. */
+/** Follow the Sun by default. Keep older plans that only specified a color static. */
 export function bgModeOf(settings: any, spaceSettings: any): BgMode {
   const pick = (v: any): BgMode | null => (v === 'static' || v === 'daynight' ? v : null);
-  return pick(spaceSettings?.bg_mode) ?? pick(settings?.bg_mode) ?? 'static';
+  if (spaceSettings?.plan_lighting_version === 1) return pick(spaceSettings.bg_mode) ?? 'daynight';
+  return pick(spaceSettings?.bg_mode) ?? pick(settings?.bg_mode)
+    ?? (spaceSettings?.bg_color || settings?.bg_color ? 'static' : 'daynight');
 }
 
 /** Effective «sun in the windows» flag; default OFF (docs/SUN.md). */

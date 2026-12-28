@@ -54,6 +54,7 @@ from .plan_format import has_historical_fields as has_historical_fields
 from .room_appearance import (
     materialize_space_appearance as materialize_space_appearance,
 )
+from .lighting_settings import LIGHTING_VERSION, MOVED_COLORS, constant_light, lighting_migrated, lighting_settings_version
 from .room_appearance import preserve_space_appearance as preserve_space_appearance
 from .scene_heights import (
     FURNITURE_ELEVATION_CM,
@@ -1768,6 +1769,13 @@ _BACKGROUND_IMAGES_SCHEMA = vol.Schema(_BACKGROUND_IMAGE_FIELDS)
 SPACE_DISPLAY_SCHEMA = vol.Schema(
     {
         vol.Optional("show_borders"): bool,
+        vol.Optional(LIGHTING_VERSION): lighting_settings_version,
+        vol.Optional("time_lighting_3d"): bool,
+        vol.Optional("constant_light_3d"): constant_light,
+        vol.Optional("moon"): bool,
+        vol.Optional("sun_ray_origin"): _SUN_RAY_ORIGIN,
+        vol.Optional("glow_radius_cm"): vol.All(_finite_number_or_none, vol.Range(min=10, max=10000)),
+        vol.Optional("fill_colors"): vol.Schema({vol.Optional(key): _APPEARANCE_COLOR for key in MOVED_COLORS}, extra=vol.ALLOW_EXTRA),
         vol.Optional("show_names"): bool,
         vol.Optional("room_color"): _COLOR,
         vol.Optional("name_color"): _APPEARANCE_COLOR,
@@ -3094,7 +3102,7 @@ def normalize_space_display(config: dict) -> dict:
         if "hide_openings" in settings or not borders:
             settings["hide_openings"] = not borders
             space["settings"] = settings
-        if settings.get("bg_mode") not in ("static", "daynight") and settings.get("bg_color") and global_mode == "static":
+        if not lighting_migrated(settings) and settings.get("bg_mode") not in ("static", "daynight") and settings.get("bg_color") and global_mode == "static":
             settings["bg_mode"] = "static"
     return config
 

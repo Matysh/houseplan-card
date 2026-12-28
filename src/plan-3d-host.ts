@@ -492,12 +492,15 @@ export class Plan3dHost {
     sceneChanged: boolean, deferDraw = false): void {
     try {
       if (sceneChanged || !this.presentation) {
-        this.light.set(presentation.world.lights, presentation.lightScope ?? '', this.now(), presentation.animateLights === true);
+        const now = this.now();
+        this.light.set(presentation.world.lights, presentation.lightScope ?? '', now,
+          presentation.animateLights === true, presentation.world.sky);
         const animateGates = !!this.presentation && this.presentation.navigation === presentation.navigation
           && presentation.animateLights !== false
           && !this.canvas.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const cameraCut = presentation.world.display.lowerWalls3d;
-        this.world.present({ ...presentation.world, cameraCut, lights: this.light.frame(this.now()).sources }, this.now(), animateGates);
+        this.world.present({ ...presentation.world, cameraCut, lights: this.light.frame(now).sources,
+          sky: this.light.skyAt(now) }, now, animateGates);
         this.world.presentRoomHover(presentation.world.roomHover, presentation.world.visualScale, presentation.sectionHeight);
       }
       this.world.presentOutlines(outlines, presentation.sectionHeight);
@@ -816,7 +819,7 @@ export class Plan3dHost {
 
   private updateLights(now = this.now()): boolean {
     const state = this.light.frame(now);
-    this.world.presentLights(state.sources);
+    this.world.presentLights(state.sources, this.light.skyAt(now));
     if(this.world.cut?.active)this.lastExactPick=undefined;
     const movingWalls=this.world.tickCut(now);
     const live = this.world.drawGateLifts(now) || movingWalls || state.active;
@@ -1089,7 +1092,7 @@ export class Plan3dHost {
   async snapshot(presentation: Plan3dPresentation, view: ViewRect, size: readonly [number, number],
     signal: AbortSignal, portable: boolean): Promise<{ image: Blob | null; full?: { image: Blob; rect: ViewRect } }> {
     if (this.disposed || signal.aborted) return { image: null };
-    const world = new Plan3dWorld(this.canvas.ownerDocument, 0);
+    const world = this.world.createSnapshotWorld();
     try {
       world.present(presentation.world);
       if (!await world.ready() || this.disposed || signal.aborted) return { image: null };

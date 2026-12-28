@@ -33,6 +33,7 @@ import { bgModeOf, resolveDayCycle } from './sun';
 import { moonLayer, moonSkyState, type MoonHost } from './moon-gate';
 import { renderDayCycleEnvironment } from './day-cycle-render';
 import { backgroundAssetId, hasActiveBackground, spaceBackgroundOf } from './space-background';
+import { lightingSpaceOf } from './space-lighting-settings';
 import type { DevItem, ServerConfig } from './types';
 import { floorMinusBodies, physicalBodyParts, polyclipPathD } from './physical-geometry';
 import { partitionOpeningFace } from './partition-openings';
@@ -348,8 +349,10 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
     }
     return null;
   }
-  const disp = spaceDisplayOf(o.cfg.spaces.find(s => s.id === o.spaceId), o.cfg.settings);
-  const colors = fillColorsOf(o.cfg.settings);
+  const savedSpace = o.cfg.spaces.find(s => s.id === o.spaceId);
+  const disp = spaceDisplayOf(savedSpace, o.cfg.settings);
+  const lighting = lightingSpaceOf(savedSpace?.settings, o.cfg.settings);
+  const colors = fillColorsOf(o.cfg.settings, lighting);
   const storedDecor = (o.cfg.settings as { decor_default_style?: Record<string, unknown> })
     ?.decor_default_style;
   const stairFallback = {
@@ -788,11 +791,11 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
   // The static card paints the same four-phase environment as full View.
   // Wedges stay full-card-only; the decorative background is independent.
   // #718: a static background gets the moon in its own sky layer instead.
-  const spaceSettings = (o.cfg.spaces.find((sp: any) => sp.id === o.spaceId) as any)?.settings || {};
-  const daynight = bgModeOf(o.cfg?.settings, spaceSettings) === 'daynight';
+  const spaceSettings = lighting;
+  const daynight = bgModeOf({}, spaceSettings) === 'daynight';
   const dayCycleNow = o.dayCycleNow ?? new Date();
   const dayCycle = daynight ? resolveDayCycle(planHass, dayCycleNow) : null;
-  const moonSky = moonSkyState(o.cfg?.settings, daynight, 1, planHass, dayCycleNow);
+  const moonSky = moonSkyState(spaceSettings, daynight, 1, planHass, dayCycleNow);
   const background = spaceBackgroundOf(spaceSettings.background_images);
   const phase = background.mode === 'phases'
     ? (dayCycle ?? moonSky ?? resolveDayCycle(planHass, dayCycleNow)).phase : undefined;
@@ -801,7 +804,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
   const backgroundMedia = backgroundId && rawBackgroundUrl && o.backgroundAuthority
     ? { id: backgroundId, authority: o.backgroundAuthority, displayUrl: () => o.displayUrl ? o.displayUrl(rawBackgroundUrl) : rawBackgroundUrl }
     : undefined;
-  const stageBg = stageBgOf(o.cfg?.settings, disp);
+  const stageBg = stageBgOf(spaceSettings, disp);
 
   // Opaque plan paper, same contract as the full card (docs/DECOR-EDITOR.md §3.3):
   // the paper is ALWAYS the ROOM CONTOURS and only them — never their bounding
@@ -857,7 +860,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
       }),
     );
     const configuredRadius = Number(
-      (o.cfg.settings as { glow_radius_cm?: unknown }).glow_radius_cm,
+      lighting?.glow_radius_cm,
     );
     const defaultRadiusCm = Number.isFinite(configuredRadius) && configuredRadius > 0
       ? configuredRadius : 300;
@@ -1014,9 +1017,9 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
       data-hp-plan-rotation=${rotation}
       ?inert=${!!o.inert}
       style="aspect-ratio:${vb[2]}/${vb[3]}${stageBg ? ';background:' + stageBg : ''};--hp-cell-visual-scale:${basis.backdropRasterToScene};--hp-vector-coordinate-ratio:${basis.canonicalToScene};--wall-fill:${disp.wallFill.c};--wall-fill-op:${disp.wallFill.a}">
-      ${renderDayCycleEnvironment(dayCycle, 1, moonLayer(o.moonHost, o.cfg?.settings, dayCycle), backgroundMedia,
+      ${renderDayCycleEnvironment(dayCycle, 1, moonLayer(o.moonHost, spaceSettings, dayCycle), backgroundMedia,
         hasActiveBackground(background))}
-      ${moonLayer(o.moonHost, o.cfg?.settings, moonSky, 1)}
+      ${moonLayer(o.moonHost, spaceSettings, moonSky, 1)}
       <svg class="hp-static-plan-svg" viewBox="${vb[0]} ${vb[1]} ${vb[2]} ${vb[3]}" preserveAspectRatio="xMidYMid meet">
         <g transform=${rotation ? turnMatrix(rotation) : nothing}>
         ${wallUnion ? svg`<defs>

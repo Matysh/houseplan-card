@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Set 3D lighting by the Sun, Moon and weather, or fix the ambient light while rays still follow the sky. Configure lighting and backgrounds per space, with separate copy and reset actions. [#2036](https://github.com/Matysh/houseplan-card/issues/2036)
+
 - Document how a TV takes the cabinet height automatically, and clarify that the detach command only applies to saved links. [#2045](https://github.com/Matysh/houseplan-card/issues/2045)
 
 - Place monitors and other models on furniture using automatic height, without manual computer mounting commands. Existing workstation layouts are preserved. [#2044](https://github.com/Matysh/houseplan-card/issues/2044)

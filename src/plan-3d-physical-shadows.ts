@@ -342,7 +342,8 @@ export class Plan3dPhysicalShadows {
             corners.push(new Vector3(x,y,z).applyMatrix4(camera.matrixWorldInverse));
           const width=Math.max(...corners.map(p=>p.x))-Math.min(...corners.map(p=>p.x));
           const height=Math.max(...corners.map(p=>p.y))-Math.min(...corners.map(p=>p.y));
-          const pad = Math.max(4,Math.max(width,height)*.035);
+          // Include the direct solar penumbra even as the weather changes.
+          const pad = Math.max(4,Math.max(width,height)*.115);
           camera.left = Math.min(...corners.map(p=>p.x))-pad; camera.right = Math.max(...corners.map(p=>p.x))+pad;
           camera.bottom = Math.min(...corners.map(p=>p.y))-pad; camera.top = Math.max(...corners.map(p=>p.y))+pad;
           camera.updateProjectionMatrix(); shots.push({key: 'sun:' + key,camera,sun:true});

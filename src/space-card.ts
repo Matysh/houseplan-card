@@ -64,6 +64,7 @@ import {
   bgModeOf, resolveDayCycle, type DayCycleState,
 } from './sun';
 import { backgroundClock, spaceBackgroundOf } from './space-background';
+import { lightingSpaceOf } from './space-lighting-settings';
 import { dayCycleClock, moonSkyState } from './moon-gate';
 import { PointerModalityController } from './pointer-modality';
 import { PLAN_ROTATION_EVENT, PLAN_ROTATION_STORAGE, devicePlanRotation, flatPlanRotation } from './view-frame';
@@ -248,11 +249,11 @@ class HouseplanSpaceCard extends LitElement {
   private _dayCycleClock(now: Date | number = new Date()): [DayCycleState | null, string] {
     const cfg = this._snap?.config;
     if (!cfg || !this._config) return [null, ''];
-    const spaceSettings = cfg.spaces?.find((space: any) => space.id === this._config?.space)?.settings || {};
+    const spaceSettings = lightingSpaceOf(cfg.spaces?.find((space: any) => space.id === this._config?.space)?.settings, cfg.settings);
     const daynight = bgModeOf(cfg.settings, spaceSettings) === 'daynight';
     const hass = this._renderDeviceSnapshot?.hass || this.hass;
     return backgroundClock(dayCycleClock(daynight ? resolveDayCycle(hass, now) : null,
-      moonSkyState(cfg.settings, daynight, 1, hass, now)),
+      moonSkyState(spaceSettings, daynight, 1, hass, now)),
     spaceBackgroundOf(spaceSettings.background_images), hass, now);
   }
 

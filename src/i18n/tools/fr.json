@@ -4,7 +4,7 @@
   "backup.house_hint": "ZIP avec tous les étages, les liens d’escalier, les arrière-plans et les images de décor. Sans appareils ni liaisons Home Assistant. Ajoute la maison sans remplacer le plan actuel.",
   "backup.house_privacy": "Les noms, textes statiques, coordonnées précises et métadonnées originales des images, dont EXIF, sont conservés. Gardez ce fichier privé. Aucune donnée d’appareil ni liaison Home Assistant n’est incluse.",
   "backup.house_floors": "Étages à ajouter",
-  "backup.house_target_settings": "Les réglages globaux d’apparence et d’éclairage de la maison cible restent inchangés. Les réglages par étage sont transférés lorsque possible ; l’apparence peut différer. Aucune annulation globale de l’import.",
+  "backup.house_target_settings": "Les étages importés conservent leurs réglages d’apparence et d’éclairage. Les réglages globaux de l’instance cible restent inchangés. L’import ne peut pas être annulé dans son ensemble.",
   "backup.house_warnings": "Avertissements de transfert",
   "backup.workstations_detached": "Liens invalides entre des meubles supprimés : {n}. Les meubles sont conservés. Rétablissez les liens dans l’éditeur d’arrière-plan si nécessaire.",
   "backup.house_dangling_stair": "Le lien d’escalier vers l’étage absent {target} sera supprimé.",

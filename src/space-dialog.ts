@@ -1,4 +1,4 @@
-import { roomTempRangeOf, type FillColorEntry, type RoomTempRange, type SpaceDisplay } from './logic';
+import { roomTempRangeOf, type SpacePalette, type FillColorEntry, type RoomTempRange, type SpaceDisplay } from './logic';
 import type { SpaceDeviceBatteryMode } from './device-battery-settings';
 import type { ZeroWallStyle } from './types';
 import type { SignalVisibilityMode } from './signal-visibility';
@@ -6,7 +6,7 @@ import { DEFAULT_NAME_COLOR, DEFAULT_WALL_FILL } from './room-appearance';
 import type { OpeningHeightDefaultKey } from './opening-height-defaults';
 import type { SceneHeightDraftInput } from './editors/scene-height-input';
 import type { DecorAsset } from './decor-assets';
-import type { BackgroundSlot, SpaceBackground } from './space-background';
+import type { BackgroundSlot, BackgroundImages, SpaceBackgroundChoice } from './space-background';
 
 export type SpacePlanSource = 'file' | 'draw';
 
@@ -47,6 +47,8 @@ export interface SpaceDialogState {
   wallFill: FillColorEntry;
   lowerWalls3d?: SpaceDisplay['lowerWalls3d'];
   transparentWalls3d: boolean;
+  timeLighting3d: boolean;
+  constantLight3d: import('./plan-3d-sky').ConstantLight3d;
   wallSectionHeight?: number;
   wallSectionHeightInput?: string;
   wallSectionHeightInvalid?: boolean;
@@ -58,14 +60,26 @@ export interface SpaceDialogState {
   openingDefaultsInput?: Partial<Record<OpeningHeightDefaultKey, { text: string; badInput: boolean }>>;
   openingAccent3d?: FillColorEntry;
   bgColor: string | null;
-  bgMode: 'static' | 'daynight' | null;
-  backgroundImages?: SpaceBackground;
+  bgMode: SpaceBackgroundChoice;
+  /** Older plans could choose the base behind images independently. */
+  bgImageBase?: 'static' | 'daynight';
+  backgroundCopyFrom?: string;
+  backgroundCopyResult?: 'copied' | 'same';
+  backgroundImages?: BackgroundImages;
   backgroundUploads?: Partial<Record<BackgroundSlot, File>>;
   backgroundPicker?: { slot: BackgroundSlot; assets?: DecorAsset[]; failed?: boolean };
   northDeg: number | null;
   /** Ephemeral text shown by the custom-north input; never persisted. */
   northDegInput?: string;
-  sunRays: boolean | null;
+  northBadInput?: boolean;
+  sunRays: boolean;
+  sunRayOrigin: import('./sun').SunRayOrigin;
+  moon: boolean;
+  glowRadiusCm: number;
+  glowRadiusInput?: string;
+  lightingCopyFrom?: string;
+  lightingCopyResult?: 'copied' | 'same';
+  lightColors: SpacePalette;
   fillMode: 'none' | 'lqi' | 'light' | 'temp' | 'custom';
   customFill: FillColorEntry | null;
   glowEnabled: boolean;

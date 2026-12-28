@@ -3,7 +3,7 @@ import { adoptDecorAssets, type DecorAsset } from '../decor-assets';
 import type { HouseplanEditorHostPort } from '../houseplan-editor-runtime';
 import type { I18nKey } from '../i18n';
 import type { SpaceDialogState } from '../space-dialog';
-import { BACKGROUND_SLOTS, spaceBackgroundOf, type SpaceBackground } from '../space-background';
+import { activeBackgroundSlots, type BackgroundImages } from '../space-background';
 
 export const BACKGROUND_FILE_ACCEPT = '.png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml';
 export const BACKGROUND_FILE_LIMIT = 10 * 1024 * 1024;
@@ -12,12 +12,12 @@ type UploadHost = Pick<HouseplanEditorHostPort, 'planHost' | '_t'>;
 /** Only called by Save. Never commit any changed reference until every upload succeeds. */
 export async function uploadSpaceBackgrounds(
   host: UploadHost, draft: SpaceDialogState, stillCurrent: () => boolean,
-): Promise<{ background: SpaceBackground | undefined; assets: DecorAsset[] }> {
-  const background = draft.backgroundImages && spaceBackgroundOf(draft.backgroundImages);
+): Promise<{ background: BackgroundImages; assets: DecorAsset[] }> {
+  const background = { ...draft.backgroundImages };
   const assets: DecorAsset[] = [];
-  for (const slot of BACKGROUND_SLOTS) {
+  for (const slot of activeBackgroundSlots(draft.bgMode)) {
     const file = draft.backgroundUploads?.[slot];
-    if (!file || !background || !stillCurrent()) continue;
+    if (!file || !stillCurrent()) continue;
     try {
       const body = new FormData();
       body.append('file', file, file.name);

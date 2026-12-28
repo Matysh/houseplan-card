@@ -10,19 +10,24 @@ import type { settingsNorth } from './settings-north';
 import { deviceBatteryModeOf, type SpaceDeviceBatteryMode } from '../device-battery-settings';
 import { roomCardPreview } from './room-card-preview';
 import {
-  callout, choiceCards, colorField, colorRow, compass, ensureFormKitStyles, field,
-  footerStatus, formCard, rangeLine, subsection,
-  textLink, toggleRow, unitInput, selectControl, formSections, type FormSectionContent,
+  callout, choiceCards, colorField, colorRow, colorTile, colorTiles, compass, ensureFormKitStyles, field,
+  footerStatus, formCard, helpLabel, rangeLine, subsection,
+  textLink, toggleRow, unitInput, selectControl, segmented, formSections, type FormSectionContent,
 } from './form-kit';
 
 import {
-  DEFAULT_CUSTOM_FILL, SPACE_FILL_UI_MODES, stageBgOf,
+  DEFAULT_CUSTOM_FILL, SPACE_FILL_UI_MODES,
 } from '../logic';
-import { canSaveSpaceDialog, forgetSpaceDialogBaseline, spaceDialogDirty, spaceDialogProblems } from './space-form-state';
+import { canSaveSpaceDialog, forgetSpaceDialogBaseline, spaceDialogDraftKey, spaceDialogDirty, spaceDialogProblems } from './space-form-state';
 import {
   strictNumber, switchSpacePlanSource, touchSpaceDisplay, type SpaceDialogState,
 } from '../space-dialog';
-import { bgModeOf, northDegOf, sunRaysOn } from '../sun';
+import { sunStateOf } from '../sun';
+import { settingsBackgroundPreviews } from './settings-background-previews';
+import { renderSunRayOriginSegment } from '../sun-settings-view';
+import { moonStatusOf, moonStatusText } from './moon-status';
+import { copySpaceBackground, copySpaceLighting } from './space-dialog-draft';
+import { lightingSpaceOf } from '../space-lighting-settings';
 import type { I18nKey } from '../i18n';
 import type { SettingsI18nKey } from '../i18n/settings';
 import type { HouseplanEditorHostPort } from '../houseplan-editor-runtime';
@@ -32,7 +37,7 @@ import { DEFAULT_ROOM_LABEL_HEIGHT_CM, ROOM_LABEL_HEIGHT_BOUNDS } from '../iso-p
 import { OPENING_HEIGHT_DEFAULTS, type OpeningHeightDefaultKey } from '../opening-height-defaults';
 import { globalSignalVisibleOf, type SignalVisibilityMode } from '../signal-visibility';
 import { spaceDraftAppearanceOf } from '../room-appearance';
-import { BACKGROUND_PHASES, spaceBackgroundOf, type BackgroundMode, type BackgroundSlot } from '../space-background';
+import { activeBackgroundSlots, type SpaceBackgroundChoice, type BackgroundSlot } from '../space-background';
 import { adoptDecorAssets, DECOR_ASSETS_API_VERSION } from '../decor-assets';
 import { BACKGROUND_FILE_ACCEPT, BACKGROUND_FILE_LIMIT, filePreview } from './space-background-upload';
 import { captureToast } from '../toast-presentation';
@@ -161,8 +166,9 @@ export function renderSpaceForm(port: SpaceFormPort): SpaceFormParts {
     { id: 'basics', title: st('space.section_plan'), body: renderBasics(port, d, id, problemFor) },
     { id: 'appearance', title: st('space.section_rooms'), body: renderAppearance(port, d, id, problemFor) },
     { id: '3d', title: st('space.section_3d'), body: render3dSettings(port, d, id) },
+    { id: 'lighting', title: st('space.section_lighting'), body: renderLighting(port, d, id, problemFor) },
     { id: 'room-cards', title: st('space.section_metrics'), body: renderRoomCards(port, d, id) },
-    { id: 'sun', title: st('space.section_background'), body: renderSunAndLight(port, d, id, problemFor) },
+    { id: 'background', title: st('space.section_background'), body: renderBackground(port, d, id) },
   ];
   const notices = d.deleteBlockers
     ? callout({ kind:'warning', role:'alert', id:id('delete-blocked'), focusable:true,
@@ -358,6 +364,7 @@ function renderAppearance(port: SpaceFormPort, d: SpaceDialogState, id: (n: stri
       <span class="hpf-label hpf-labelrow">${st('space.temp_range')}${shelp('space.comfort.help')}</span>
       <div class="hpf-temperature-range">${temperature('min')}${temperature('max')}</div>
     </div>` : nothing,
+          planHostOf(host).capabilities.devices ? renderLightPalette(port,d,id) : nothing,
         ])});
 }
 
@@ -481,46 +488,178 @@ function renderRoomCards(port: SpaceFormPort, d: SpaceDialogState, id: (n:string
         ])});
 }
 
-function renderSunAndLight(port: SpaceFormPort, d: SpaceDialogState, id:(n:string) => string, problemFor:ProblemFor): TemplateResult {
-  const {host} = port, t = host._t.bind(host), {st} = settingsCopy(host);
-  const inheritedNorth = northDegOf(host._settings,{}), inheritedColor = stageBgOf(host._settings,{bgColor:null}) || host._stageBgHex();
-  const northProblem = problemFor(id('north-deg'));
-  const northInput = (raw:string) => {
-    const n = strictNumber(raw);
-    set(port,{...d,northDegInput:raw,...(n !== null && Number.isInteger(n) && n >= 0 && n <= 359 ? {northDeg:n} : {})});
+function renderLightPalette(port: SpaceFormPort, d: SpaceDialogState, id: (name:string) => string) {
+  const { host } = port, t = host._t.bind(host), { st } = settingsCopy(host);
+  return html`${subsection({title:st('space.light_palette')})}
+    ${colorTiles((['light_on', 'light_off', 'light_none'] as const).map(key => {
+      const label = t(`gs.${key}`), value = d.lightColors[key];
+      return colorTile({
+        label, heading:helpLabel(label,html`<hp-help instant .text=${st('gs.fill_palette_help')}
+          .ariaLabel=${st('dialog.help_for',{name:label})}></hp-help>`),
+        hex:value.c, opacity:value.a, opacityLabel:st('gs.opacity_of',{name:label}),
+        picker:html`<hp-color-opacity data-hp="field" data-field=${id(key)} .label=${label} hide-label flat-swatch cover-swatch
+          .opacityLabel=${t('space.opacity')} .pickerLabels=${host._colorPickerLabels} .color=${value.c} .opacity=${value.a}
+          .showOpacity=${true} @hp-color-opacity-change=${(e: CustomEvent<{color:string;opacity:number}>) =>
+            set(port,{...d,lightColors:{...d.lightColors,[key]:{c:e.detail.color,a:e.detail.opacity}}})}></hp-color-opacity>`,
+      });
+    }))}`;
+}
+
+/** Both sections apply a snapshot to the local draft. Saving remains explicit. */
+function renderSpaceCopy(
+  port: SpaceFormPort, d: SpaceDialogState, id: (name: string) => string,
+  section: 'lighting' | 'background', hasLightingErrors = false,
+): FormSectionContent {
+  const { host } = port, { st } = settingsCopy(host);
+  const spaces = (host._serverCfg?.spaces ?? []).filter(space => space.id !== d.spaceId);
+  const from = section === 'background' ? d.backgroundCopyFrom : d.lightingCopyFrom;
+  const source = spaces.find(space => space.id === from) ?? spaces[0];
+  if (!source) return nothing;
+  const label = st(`space.copy_${section}`);
+  const result = section === 'background' ? d.backgroundCopyResult : d.lightingCopyResult;
+  const name = id(`${section}-source`);
+  const choose = (value: string) => set(port, section === 'background'
+    ? { ...d, backgroundCopyFrom: value, backgroundCopyResult: undefined }
+    : { ...d, lightingCopyFrom: value, lightingCopyResult: undefined });
+  const apply = () => {
+    if (d.busy) return;
+    if (section === 'background') {
+      const next = copySpaceBackground(d, source.settings ?? {}, host._serverCfg?.settings);
+      const same = spaceDialogDraftKey(d) === spaceDialogDraftKey(next);
+      set(port, { ...next, backgroundCopyResult: same ? 'same' : 'copied' });
+      return;
+    }
+    const next = copySpaceLighting(d, lightingSpaceOf(source.settings, port.host._settings));
+    const same = !hasLightingErrors && spaceDialogDraftKey(d) === spaceDialogDraftKey(next);
+    set(port, { ...next, lightingCopyResult: same ? 'same' : 'copied' });
   };
-  return formCard({id:'sun',title:st('space.section_background'),body:spaceFormSections(port, [
-          planHostOf(host).capabilities.decorAssets && host._haDecorAssetsApi === DECOR_ASSETS_API_VERSION
-            ? renderBackgroundImages(port, d, id) : nothing,
-          html`${spaceFormSections(port,[field({label:st('space.background_label'),help:port.help('space.bg_mode.help'),control:html`${selectControl({
-      name:id('bg-mode'),value:d.bgMode ?? '',ariaLabel:st('space.background_label'),
-      options:[{value:'',label:st('space.inherited_value',{v:t(bgModeOf(host._settings,{}) === 'static' ? 'gs.bg_static' : 'gs.bg_daynight')})},
-        {value:'static',label:t('gs.bg_static')},{value:'daynight',label:t('gs.bg_daynight')}],
-      onChange:v => set(port,{...d,bgMode:v === 'static' || v === 'daynight' ? v : null,...(v === '' ? {bgColor:null} : {})})})}
-      ${d.bgMode === null && bgModeOf(host._settings,{}) === 'static' ? html`<div class="hpf-inherited-color">
-        <span class="hpf-inherited-swatch" style=${`background:${inheritedColor}`} aria-hidden="true"></span>
-        <span>${st('space.inherited_color',{v:inheritedColor})}</span></div>` : nothing}`}),
-          d.bgMode === 'static' ? colorRow({label:t('space.bg_color'),picker:colorField({hex:d.bgColor || inheritedColor,
-      picker:html`<hp-color-opacity data-hp="field" data-field="space-bg-color" .label=${t('space.bg_color')} hide-label flat-swatch .pickerLabels=${host._colorPickerLabels}
-        .color=${d.bgColor || inheritedColor} .opacity=${1} .showOpacity=${false}
-        @hp-color-opacity-change=${(e:CustomEvent<{color:string}>) => set(port,{...d,bgColor:e.detail.color})}></hp-color-opacity>`})})
-      : nothing])}
-          ${port.openGeneral ? html`<div class="hpf-context-links">${textLink(st('space.open_general'),() => port.openGeneral!('plan'),{action:'open-general-settings',value:'plan'})}</div>` : nothing}`,
-          field({label:t('space.sun_rays'),control:selectControl({name:id('sun-rays'),value:d.sunRays === null ? '' : d.sunRays ? '1' : '0',ariaLabel:t('space.sun_rays'),
-      options:[{value:'',label:st('space.inherited_value',{v:t(sunRaysOn(host._settings,{}) ? 'space.sun_on' : 'space.sun_off')})},{value:'1',label:t('space.sun_on')},{value:'0',label:t('space.sun_off')}],
-      onChange:v => set(port,{...d,sunRays:v === '' ? null : v === '1'})})}),
-          html`${spaceFormSections(port,[field({label:t('space.north'),help:port.help('space.north.help'),control:selectControl({name:id('north-mode'),value:d.northDeg === null ? 'inherit' : 'custom',ariaLabel:t('space.north'),
-      options:[{value:'inherit',label:st('space.north_general',{v:inheritedNorth === null ? '—' : `${inheritedNorth}°`})},{value:'custom',label:st('space.north_custom')}],
-      onChange:v => {const northDeg = v === 'custom' ? inheritedNorth ?? 0 : null;set(port,{...d,northDeg,northDegInput:northDeg === null ? '' : String(northDeg)});}})}),
-          d.northDeg !== null ? html`<div class="hpf-field">
-      ${port.northControl ? port.northControl({id:id('north-deg'),value:d.northDeg,raw:d.northDegInput ?? String(d.northDeg),label:t('space.north'),angleHint:st('gs.north_angle_hint'),invalid:!!northProblem,
-        onInput:northInput,onChange:n => set(port,{...d,northDeg:n,northDegInput:String(n)})})
-        : html`${compass(d.northDeg,t('space.north'))}${unitInput({id:id('north-deg'),value:d.northDegInput ?? String(d.northDeg),unit:'°',min:0,max:359,step:1,onInput:northInput})}`}
-      ${port.northControl ? callout({text:st('gs.north_description')}) : nothing}
-      ${northProblem ? html`<p class="hpf-error" role="alert">${st(northProblem.message)}</p>` : nothing}
-    </div>` : nothing])}
-          ${port.openGeneral ? html`<div class="hpf-context-links">${textLink(st('space.open_general'),() => port.openGeneral!('sun'),{action:'open-general-settings',value:'sun'})}</div>` : nothing}`,
-        ])});
+  return field({ label, htmlFor: name,
+    control: html`<div class="hpf-space-copy">
+      ${selectControl({ name, value: source.id, ariaLabel: label, disabled: d.busy,
+        options: spaces.map(space => ({ value: space.id, label: space.title || space.id })), onChange: choose })}
+      <button type="button" class="btn ghost" data-hp="action" data-action=${`copy-${section}`} ?disabled=${d.busy} @click=${apply}>
+        <ha-icon icon="mdi:import"></ha-icon>${st('space.apply_settings')}
+      </button>
+    </div>`,
+    hint: result ? html`<span role="status">${st(`space.${section}_${result}`)}</span>` : nothing,
+  });
+}
+
+function renderSpaceReset(port: SpaceFormPort, d: SpaceDialogState, section: 'lighting' | 'background') {
+  const { st } = settingsCopy(port.host);
+  const reset = () => set(port, section === 'lighting'
+    ? { ...copySpaceLighting(d), lightingCopyResult: undefined }
+    : { ...copySpaceBackground(d), backgroundCopyResult: undefined });
+  return html`<div class="hpf-actions"><button type="button" class="btn ghost" data-hp="action"
+    data-action=${`reset-${section}`} ?disabled=${d.busy} @click=${reset}>${st(`space.reset_${section}`)}</button></div>`;
+}
+
+function renderLighting(port: SpaceFormPort, d: SpaceDialogState, id:(n:string) => string, problemFor:ProblemFor): TemplateResult {
+  const {host} = port, t = host._t.bind(host), {st,shelp} = settingsCopy(host);
+  const update = (patch: Partial<SpaceDialogState>) => set(port,{...d,lightingCopyResult:undefined,...patch});
+  const northProblem = problemFor(id('north-deg')), radiusProblem = problemFor(id('glow-radius'));
+  const northInput = (raw:string,input:HTMLInputElement) => {
+    const n = strictNumber(raw);
+    update({northDegInput:raw,northBadInput:input.validity.badInput || undefined, ...(!raw.trim() ? {northDeg:null}
+      : n !== null && Number.isInteger(n) && n >= 0 && n <= 359 ? {northDeg:n} : {})});
+  };
+  const northChange = (n:number) => update({northDeg:n,northDegInput:String(n),northBadInput:undefined});
+  const moonStatus = moonStatusOf(host);
+  const glow = d.lightColors.glow_light, cm = host._imperial ? 30.48 : 100;
+  const group = (title: string, controls: FormSectionContent[]) =>
+    html`${subsection({title})}${formSections(controls,{dividers:false})}`;
+  return formCard({id:'lighting',title:st('space.section_lighting'),body:spaceFormSections(port,[
+    renderSpaceCopy(port, d, id, 'lighting', !!(northProblem || radiusProblem)),
+    group(st('space.natural_light'),[
+      field({label:st('space.time_lighting_3d'),help:shelp('space.time_lighting_3d.help'),control:segmented({
+        name:id('time-lighting-3d'),ariaLabel:st('space.time_lighting_3d'),
+        value:d.timeLighting3d ? 'realistic' : 'constant',
+        options:[{value:'constant',label:st('space.light_constant')},{value:'realistic',label:st('space.light_realistic')}],
+        onChange:v => update({timeLighting3d:v === 'realistic'})})}),
+      !d.timeLighting3d && field({label:st('space.constant_light_3d'),
+        control:selectControl<SpaceDialogState['constantLight3d']>({
+          name:id('constant-light-3d'),value:d.constantLight3d,ariaLabel:st('space.constant_light_3d'),
+          options:[{value:'day',label:st('space.constant_light_3d.day')},
+            {value:'night',label:st('space.constant_light_3d.night')},
+            {value:'twilight',label:st('space.constant_light_3d.twilight')}],
+          onChange:constantLight3d => update({constantLight3d})})}),
+      toggleRow({id:id('sun-rays'),title:st('space.aperture_light'),icon:'mdi:weather-sunny',
+        checked:d.sunRays,onChange:v => update({sunRays:v})}),
+      field({label:t('space.north'),htmlFor:id('north-deg'),help:port.help('gs.north.help'),
+        error:northProblem ? st(northProblem.message) : undefined,
+        control:port.northControl
+          ? port.northControl({id:id('north-deg'),value:d.northDeg,raw:d.northDegInput ?? '',label:t('space.north'),
+            angleHint:st('gs.north_angle_hint'),invalid:!!northProblem,badInput:d.northBadInput,onInput:northInput,onChange:northChange})
+          : html`${compass(d.northDeg ?? 0,t('space.north'))}${unitInput({id:id('north-deg'),value:d.northDegInput ?? '',
+              unit:'°',min:0,max:359,step:1,onInput:northInput})}`}),
+      d.sunRays && d.northDeg === null && !northProblem
+        ? callout({kind:'warning', role:'status',text:st('space.need_north')}) : nothing,
+      d.sunRays && !sunStateOf(host.hass)
+        ? callout({kind:'warning',role:'status',text:st('space.no_sun')}) : nothing,
+      d.sunRays ? renderSunRayOriginSegment(d.sunRayOrigin,
+        key => key === 'gs.sun_ray_origin' ? st('space.ray_origin_2d') : t(key),
+        sunRayOrigin => update({sunRayOrigin})) : nothing,
+    ]),
+    group(st('space.artificial_light'),[
+      colorRow({label:st('gs.default_light'), help:shelp('gs.default_light_help'),picker:colorField({
+        hex:glow.c,opacity:glow.a,opacityLabel:st('gs.light_intensity'),
+        picker:html`<hp-color-opacity data-hp="field" data-field=${id('glow-color')} .label=${st('gs.default_light')}
+          hide-label flat-swatch .opacityLabel=${st('gs.light_intensity')} .pickerLabels=${host._colorPickerLabels}
+          .color=${glow.c} .opacity=${glow.a} .showOpacity=${true}
+          @hp-color-opacity-change=${(e:CustomEvent<{color:string;opacity:number}>) =>
+            update({lightColors:{...d.lightColors,glow_light:{c:e.detail.color,a:e.detail.opacity}}})}></hp-color-opacity>`,
+      })}),
+      field({label:st('gs.glow_radius'),htmlFor:id('glow-radius'),help:port.help('gs.glow_radius.help'),
+        hint:st('gs.glow_radius_hint'),error:radiusProblem ? st(radiusProblem.message) : undefined,
+        control:unitInput({id:id('glow-radius'),value:d.glowRadiusInput ?? String(Math.round(d.glowRadiusCm / cm * 100) / 100),
+          wide:true,min:0,step:0.1,invalid:!!radiusProblem,unit:host._imperial ? t('gs.unit_ft') : t('gs.unit_m'),
+          onInput:raw => {
+            const n = Math.round((strictNumber(raw) ?? 0) * cm);
+            update({glowRadiusInput:raw,...(Number.isFinite(n) && n > 0 ? {glowRadiusCm:n} : {})});
+          }})}),
+    ]),
+    group(st('space.moon_display'),[
+      toggleRow({id:id('moon'),title:st('gs.moon'),icon:'mdi:moon-waning-crescent',
+        caption:st('space.moon_separate'), describedBy:d.moon ? id('moon-status') : undefined,checked:d.moon,onChange:v => update({moon:v})}),
+      d.moon ? callout({id:id('moon-status'), text:moonStatus ? html`<span data-moon-status=${moonStatus.reason}>${moonStatusText(moonStatus,st)}</span>` : st('gs.moon_hint')}) : nothing,
+    ]),
+    renderSpaceReset(port,d,'lighting'),
+  ])});
+}
+
+function renderBackground(port: SpaceFormPort, d: SpaceDialogState, id:(n:string) => string): TemplateResult {
+  const {host} = port, t = host._t.bind(host), {st,shelp} = settingsCopy(host);
+  const allowImages = planHostOf(host).capabilities.decorAssets && host._haDecorAssetsApi === DECOR_ASSETS_API_VERSION;
+  const imageMode = d.bgMode === 'single' || d.bgMode === 'phases';
+  const label = st('space.background_label');
+  const color = d.bgColor || (d.bgMode === 'static' ? host._stageBgHex() : '');
+  return formCard({id:'background', title:st('space.section_background'), body:spaceFormSections(port,[
+    renderSpaceCopy(port, d, id, 'background'),
+    field({label,htmlFor:id('bg-mode'),help:shelp('space.background_choice.help'),
+      control:selectControl<SpaceBackgroundChoice>({
+        name:id('bg-mode'),value:d.bgMode,ariaLabel:label,disabled:d.busy,
+        options:[
+          {value:'single',label:st('space.background_image_single'),disabled:!allowImages},
+          {value:'static',label:t('gs.bg_static')},
+          {value:'phases',label:st('space.background_image_phases'),disabled:!allowImages},
+          {value:'daynight',label:t('gs.bg_daynight')},
+        ],
+        onChange:bgMode => set(port,{...d,bgMode,bgImageBase:undefined,backgroundPicker:undefined,backgroundCopyResult:undefined}),
+      }),
+    }),
+    d.bgMode === 'static' ? colorRow({label:t('space.bg_color'),picker:colorField({hex:color,
+      valueLabel:d.bgColor ? undefined : t('gs.bg_default'), disabled:d.busy,
+      resetLabel:d.bgColor ? t('gs.bg_default') : undefined,
+      onReset:() => set(port,{...d,bgColor:null,backgroundCopyResult:undefined}),
+      picker:html`<hp-color-opacity data-hp="field" data-field="space-bg-color" .label=${t('space.bg_color')}
+        hide-label flat-swatch .pickerLabels=${host._colorPickerLabels} .color=${color} .opacity=${1} .showOpacity=${false}
+        @hp-color-opacity-change=${(e:CustomEvent<{color:string}>) => set(port,{...d,bgColor:e.detail.color,backgroundCopyResult:undefined})}></hp-color-opacity>`})}) : nothing,
+    d.bgMode === 'daynight' ? settingsBackgroundPreviews(
+      [st('gs.phase_dawn'),st('gs.phase_day'),st('gs.phase_dusk'),st('gs.phase_night')],
+      [st('gs.daynight_source'),st('gs.daynight_rules'),st('gs.daynight_clock')]) : nothing,
+    imageMode && allowImages ? renderBackgroundImages(port,d) : nothing,
+    renderSpaceReset(port,d,'background'),
+  ])});
 }
 
 async function toggleBackgroundPicker(port: SpaceFormPort, slot: BackgroundSlot): Promise<void> {
@@ -564,10 +703,10 @@ function renderBackgroundPicker(port: SpaceFormPort, draft: SpaceDialogState, sl
       @click=${() => {
         const current = host._spaceDialog;
         if (!current || current.busy || current.backgroundPicker !== picker) return;
-        const backgroundImages = { ...spaceBackgroundOf(current.backgroundImages), [slot]: asset.asset_id };
+        const backgroundImages = { ...current.backgroundImages, [slot]: asset.asset_id };
         const backgroundUploads = { ...current.backgroundUploads };
         delete backgroundUploads[slot];
-        set(port, { ...current, backgroundImages, backgroundUploads, backgroundPicker: undefined });
+        set(port, { ...current, backgroundImages, backgroundUploads, backgroundPicker: undefined, backgroundCopyResult: undefined });
       }}>
       <img class="hpf-file-thumbnail" src=${host._display(asset.url)} alt="" loading="lazy" decoding="async" />
       <span>${asset.name}</span>
@@ -575,29 +714,28 @@ function renderBackgroundPicker(port: SpaceFormPort, draft: SpaceDialogState, sl
   </div>`;
 }
 
-function renderBackgroundImages(port: SpaceFormPort, draft: SpaceDialogState, id: (name: string) => string): TemplateResult {
+function renderBackgroundImages(port: SpaceFormPort, draft: SpaceDialogState): TemplateResult {
   const { host } = port, { st } = settingsCopy(host);
-  const t = host._t.bind(host);
-  const background = draft.backgroundImages || spaceBackgroundOf(undefined);
-  const modeLabel = st('space.background_image_mode');
-  const slots = background.mode === 'single' ? ['all'] as const
-    : background.mode === 'phases' ? BACKGROUND_PHASES : [];
-  return html`
-    ${field({label:modeLabel,control:selectControl<BackgroundMode>({
-      name:id('background-image-mode'),value:background.mode,ariaLabel:modeLabel, disabled:draft.busy,
-      options:(['off','single','phases'] as const).map(value => ({ value, label: st(`space.background_image_${value}`) })),
-      onChange:mode => set(port,{...draft,backgroundImages:{...background,mode},backgroundPicker:undefined}),
-    })})}
+  const t = host._t.bind(host), background = draft.backgroundImages || {};
+  const slots = activeBackgroundSlots(draft.bgMode);
+  return html`<div class="hpf-background-slots">
     ${slots.map(slot => {
       const file = draft.backgroundUploads?.[slot];
       const asset = host._decorAssets.get(background[slot] || '');
       const label = st(`space.background_image_${slot}`);
-      const action = t(file || background[slot] ? 'decor.image_replace' : 'decor.image_upload');
+      const hasImage = !!(file || background[slot]);
+      const action = t(hasImage ? 'btn.replace' : 'btn.upload');
+      const name = file?.name || asset?.name;
       const src = file ? filePreview(file) : asset && host._display(asset.url);
-      return field({label,control:html`
-        ${src ? html`<img class="hpf-file-thumbnail" src=${src} alt="" decoding="async" />` : nothing}
-        ${file?.name || asset?.name || ''}
-        <div class="hpf-context-links">
+      return html`<div class="hpf-background-slot" role="group" aria-label=${label}>
+        <div class="hpf-background-name">
+          <span class="hpf-label">${label}</span>
+          ${name ? html`<span class="hpf-background-filename" title=${name}>${name}</span>` : nothing}
+        </div>
+        <div class="hpf-background-actions">
+          <span class="hpf-background-thumb" aria-hidden="true">
+            ${src ? html`<img src=${src} alt="" decoding="async" />` : html`<ha-icon icon="mdi:image-outline"></ha-icon>`}
+          </span>
           <button type="button" class="btn ghost" data-hp="action" data-action="background-image-pick"
             data-value=${slot} aria-label=${`${label}: ${action}`} ?disabled=${draft.busy}
             @click=${(event: Event) => ((event.currentTarget as HTMLElement).nextElementSibling as HTMLInputElement).click()}>${action}</button>
@@ -606,33 +744,37 @@ function renderBackgroundImages(port: SpaceFormPort, draft: SpaceDialogState, id
               const input = event.currentTarget as HTMLInputElement;
               const next = input.files?.[0];
               input.value = '';
-              if (!next || host._spaceDialog?.busy) return;
               const current = host._spaceDialog;
-              if (!current) return;
+              if (!next || !current || current.busy || !activeBackgroundSlots(current.bgMode).includes(slot)) return;
               if (next.size > BACKGROUND_FILE_LIMIT) {
                 captureToast(host)(t('space.background_image_too_large'), 'space.background_image_too_large');
                 return;
               }
-              set(port, {...current, backgroundImages: current.backgroundImages || background,
-                backgroundUploads:{...current.backgroundUploads,[slot]: next}, backgroundPicker:undefined});
+              set(port, {...current,backgroundUploads:{...current.backgroundUploads,[slot]: next},backgroundPicker:undefined,backgroundCopyResult:undefined});
             }} />
           <button type="button" class="btn ghost" data-hp="action" data-action="background-image-gallery"
             data-value=${slot} aria-label=${label + ': ' + t('space.pick_saved')}
             aria-expanded=${String(draft.backgroundPicker?.slot === slot)} ?disabled=${draft.busy}
-            @click=${() => toggleBackgroundPicker(port, slot)}>${t('space.pick_saved')}</button>
-          ${file || background[slot] ? html`<button type="button" class="btn ghost" data-hp="action"
-            data-action="background-image-remove" data-value=${slot}
+            @click=${() => toggleBackgroundPicker(port, slot)}>
+            <ha-icon aria-hidden="true" icon="mdi:image-multiple-outline"></ha-icon>
+            <span>${st('space.background_gallery')}</span>
+          </button>
+          ${hasImage ? html`<button type="button" class="iconbtn" data-hp="action"
+            data-action="background-image-remove" data-value=${slot} data-hp-tooltip=${st('space.background_image_remove')}
             aria-label=${`${label}: ${st('space.background_image_remove')}`} ?disabled=${draft.busy}
             @click=${() => {
               const backgroundImages = {...background}, backgroundUploads = {...draft.backgroundUploads};
               delete backgroundImages[slot];
               delete backgroundUploads[slot];
-              set(port, {...draft,backgroundImages,backgroundUploads});
-            }}>${st('space.background_image_remove')}</button>` : nothing}
+              set(port, {...draft,backgroundImages,backgroundUploads,backgroundPicker:undefined,backgroundCopyResult:undefined});
+            }}><ha-icon icon="mdi:close"></ha-icon></button>` : nothing}
         </div>
-        ${renderBackgroundPicker(port, draft, slot)}`});
+        ${renderBackgroundPicker(port,draft,slot)}
+      </div>`;
     })}
-  `;
+    ${draft.bgMode === 'phases' ? html`<p class="hpf-hint">${st(draft.bgImageBase === 'static'
+      ? 'space.background_gap_static' : 'space.background_gap')}</p>` : nothing}
+  </div>`;
 }
 
 /** Onboarding keeps its original unsectioned layout. */

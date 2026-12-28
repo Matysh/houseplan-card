@@ -52,10 +52,13 @@ async def export_special(hass, connection, msg, runtime):
             else:
                 async with runtime.write_lock:
                     saved = await runtime.store.async_load() or {}
-                    if msg.get("plan_graph_migration_source") or msg.get("migration_source_kind") in {"graph", "scale"}:
+                    source_kind = msg.get("migration_source_kind")
+                    if msg.get("plan_graph_migration_source") or source_kind in {"graph", "scale", "lighting"}:
+                        from .core.lighting_settings import LIGHTING_BACKUP
                         from .plan_graph_source import BACKUP_KEY, load_source_at
 
-                        key = "scale_migration_backup" if msg.get("migration_source_kind") == "scale" else BACKUP_KEY
+                        key = {"scale": "scale_migration_backup",
+                               "lighting": LIGHTING_BACKUP}.get(source_kind, BACKUP_KEY)
                         original = await load_source_at(hass, saved.get(key), msg.get("migration_source_sha256"))
                         snapshot = {"version": 1,
                             "config_data": {"config": original["config"], "rev": original["config_rev"]},

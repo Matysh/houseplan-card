@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "aa57b92fd514731a9d05b7d29c850b6a341f6e16256a8a1a311b0dabc7996a22",
+  "matchesSha256": "79567e41312bcb94b513f630dfbd62a0eba1cd342b73374389a3d516a1272c32",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -5799,16 +5799,6 @@
       "reason": "Existing JSON/ZIP/HTTP/error response/old-client protocol compatibility; no persisted config selector."
     },
     {
-      "id": "19f817187a86b0330fd0752a",
-      "path": "src/houseplan-editor-runtime.ts",
-      "line": 10714,
-      "text": "// Legacy absence means static; new installations/spaces materialise daynight.",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
-    },
-    {
       "id": "99e359ec10b25e40d25655ae",
       "path": "src/houseplan-editor-runtime.ts",
       "line": 10923,
@@ -9227,6 +9217,46 @@
       "kind": "branch",
       "owner": "zero-wall-boundaries",
       "reason": "Persisted representation: open_spans/open_to virtual contours below model9. The model9 contract intentionally changes degraded opening/light behavior and may need host proof. A lossless transparent migration for every tolerated old geometry is not proven; old backend and read-only degraded plans remain supported."
+    },
+    {
+      "id": "1127fdcf8a0bdb6c18f9150e",
+      "path": "custom_components/houseplan/core/lighting_settings.py",
+      "line": 1,
+      "text": "\"\"\"Per-space lighting settings and the legacy appearance boundary (#2036).\"\"\"",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "space-lighting",
+      "reason": "Per-space lighting migration and its older settings projection (#2036)."
+    },
+    {
+      "id": "675a78721e9886a8e83cd8a2",
+      "path": "src/editors/space-dialog-draft.ts",
+      "line": 21,
+      "text": "/** Read only the background, including legacy defaults. The copied IDs refer to",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "space-lighting",
+      "reason": "Per-space lighting migration and its older settings projection (#2036)."
+    },
+    {
+      "id": "a620f908fbc13d97b9d4eed2",
+      "path": "src/space-background.ts",
+      "line": 10,
+      "text": "/** One control in the editor, two compatible keys in saved plans. */",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "space-lighting",
+      "reason": "Per-space lighting migration and its older settings projection (#2036)."
+    },
+    {
+      "id": "37f6662ae08a48584ed627c2",
+      "path": "src/space-lighting-settings.ts",
+      "line": 25,
+      "text": "* key is read through the compatibility path instead. */",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "space-lighting",
+      "reason": "Per-space lighting migration and its older settings projection (#2036)."
     }
   ],
   "sourceTrees": {

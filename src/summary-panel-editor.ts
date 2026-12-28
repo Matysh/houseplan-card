@@ -108,19 +108,21 @@ export const renderSummaryPanelEditor: SummaryPanelEditorRenderer = (context) =>
                 draft.weather = { ...draft.weather, enabled,
                   ...(!draft.weather?.entity_id && enabled && sources.length === 1 ? { entity_id: sources[0].id } : {}) };
               })}><span>${weatherT('show')}</span></label>
-            ${weather?.enabled && (sources.length > 1 || weather.entity_id && !sources.some(source => source.id === weather.entity_id))
+            ${sources.length > 1 || (weather?.entity_id && !sources.some(source => source.id === weather.entity_id))
               ? html`<hp-settings-select><select class="hpf-select" data-hp="field" data-field="summary-weather-entity"
-                  aria-label=${weatherT('source')} .value=${weather.entity_id || ''} ?disabled=${dialog.busy}
+                  aria-label=${weatherT('source')} aria-describedby=${sources.length ? 'summary-weather-lighting-hint' : nothing}
+                  .value=${weather?.entity_id || ''} ?disabled=${dialog.busy}
                   @change=${(event: Event) => context.mutate(draft => {
                     const entity = (event.target as HTMLSelectElement).value;
-                    draft.weather = { enabled: true, ...(entity ? { entity_id: entity } : {}) };
+                    draft.weather = { enabled: draft.weather?.enabled === true, ...(entity ? { entity_id: entity } : {}) };
                   })}>
-                  <option value="" ?selected=${!weather.entity_id}>${weatherT('choose')}</option>
-                  ${weather.entity_id && !sources.some(source => source.id === weather.entity_id)
+                  <option value="" ?selected=${!weather?.entity_id}>${weatherT('choose')}</option>
+                  ${weather?.entity_id && !sources.some(source => source.id === weather.entity_id)
                     ? html`<option value=${weather.entity_id} selected>${weatherT('removed')} · ${weather.entity_id}</option>` : nothing}
-                  ${sources.map(source => html`<option value=${source.id} ?selected=${source.id === weather.entity_id}>${source.name} · ${source.id}</option>`)}
+                  ${sources.map(source => html`<option value=${source.id} ?selected=${source.id === weather?.entity_id}>${source.name} · ${source.id}</option>`)}
                 </select></hp-settings-select>` : nothing}
           </div>
+          ${sources.length ? html`<p id="summary-weather-lighting-hint" class="hpf-hint">${weatherT('lighting_hint')}</p>` : nothing}
           ${weather?.enabled && !sources.length ? html`<p class="hpf-hint">${weatherT('no_source')}</p>` : nothing}
           ${fieldProblem('weather.entity_id') ? html`<p class="hpf-hint">${problemText(fieldProblem('weather.entity_id'))}</p>` : nothing}
         </div>` : nothing}

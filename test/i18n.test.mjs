@@ -372,15 +372,15 @@ test('i18n: every literal help call has body and full aria keys in every languag
   }
 });
 
-test('issue 86 Party 1 has the exact help inventory and canonical RU/EN copy', () => {
+test('issue 86 and #2036 keep canonical contextual help in the active dialogs', () => {
   const copy = {
     'gs.glow_radius.help': [
       'The radius sets the pool size in 2D and Static and the light output in 3D. This default applies to lamps without their own radius.',
-      'В 2D и Static радиус задаёт размер пятна, в 3D — мощность света. Общая настройка действует на лампы без собственного радиуса.',
+      'В 2D и Static радиус задаёт размер пятна, в 3D — мощность света. Радиус пространства применяется к лампам без собственного радиуса.',
     ],
     'space.fill_mode.help': [
       '“Custom colour” is styling, while “Light”, “Temperature” and “LQI” use current Home Assistant data; Glow is enabled separately.',
-      '«Свой цвет» задаёт оформление, а «Свет», «Температура» и «LQI» используют текущие данные Home Assistant; Glow включается отдельно.',
+      '«Свой цвет» задаёт постоянную заливку. Для света, температуры и LQI используются текущие данные Home Assistant. Цвета для режима «Вкл/выкл свет» можно задать ниже.',
     ],
     'marker.light_role.help': [
       '“Auto” uses the bound device\'s resolved role, “Always” forces its own source and “Never” excludes it; linked lights above remain independent.',
@@ -391,27 +391,15 @@ test('issue 86 Party 1 has the exact help inventory and canonical RU/EN copy', (
       'При действии «Переключить состояние» перечисленные источники переключаются вместе с этим маркером. Их световые пятна остаются у собственных маркеров, а эта связь сама по себе не делает управляющий маркер источником света.',
     ],
     'gs.north.help': [
-      'The angle is measured clockwise from the plan\'s upward vertical; north is required for window rays, not for the “Follows the Sun” background.',
-      'Угол отсчитывается по часовой стрелке от верхней вертикали плана; север нужен для оконных лучей, а не для фона «Следует за Солнцем».',
-    ],
-    'space.north.help': [
-      'Overrides general north for this space; the angle is measured clockwise from the plan\'s upward vertical and is used by window rays.',
-      'Переопределяет общий север для этого пространства; угол отсчитывается по часовой стрелке от верхней вертикали плана и используется оконными лучами.',
-    ],
-    'gs.bg_mode.help': [
-      '“Follows the Sun” uses sun.sun, falling back to the browser\'s local clock; Static always shows the selected colour.',
-      '«Следует за Солнцем» использует sun.sun, а при недоступности — локальные часы браузера; статичный режим всегда показывает выбранный цвет.',
-    ],
-    'space.bg_mode.help': [
-      'Inherit the general background or override this space with a static colour or “Follows the Sun”.',
-      'Выберите наследование общего фона либо переопределите это пространство статичным цветом или режимом «Следует за Солнцем».',
+      'The angle is measured clockwise from the plan\'s upward vertical; north is required for window rays, not for the “By time of day” background.',
+      'Угол отсчитывается по часовой стрелке от верхней вертикали плана. Направление севера влияет на лучи из окон. Фон «По времени суток» от него не зависит.',
     ],
     'space.zero_wall_style.help': [
       'Dashed zero-thickness walls pass Glow and sun rays, while solid ones block them as zero-area barriers. The choice affects every such wall in the space even when its line is hidden in View.',
       'Пунктирные стены нулевой толщины пропускают Glow и солнечные лучи, сплошные блокируют их как барьер нулевой площади. Выбор меняет все такие стены пространства, даже когда их линии скрыты в просмотре.',
     ],
   };
-  const calls = [...helpSource.matchAll(/this\._help\('([^']+\.help)'\)/g)]
+  const calls = [...helpSource.matchAll(/\b(?:_help|help)\('([^']+\.help)'\)/g)]
     .map((match) => match[1]);
   for (const [key, [english, russian]] of Object.entries(copy)) {
     assert.ok(calls.includes(key), `${key} has no help trigger`);
@@ -419,7 +407,7 @@ test('issue 86 Party 1 has the exact help inventory and canonical RU/EN copy', (
     assert.equal(ru[key], russian, `canonical Russian copy changed for ${key}`);
   }
   // #1081/UI-043 removes the duplicate catalog visibility control and its help.
-  assert.equal(Object.keys(copy).length, 9);
+  assert.equal(Object.keys(copy).length, 6);
 });
 
 test('issue 86 removes explanatory hints replaced by contextual help', () => {

@@ -4,7 +4,7 @@
   "backup.house_hint": "ZIP con todas las plantas, los enlaces de escaleras, los fondos y las imágenes decorativas. Sin dispositivos ni vinculaciones con Home Assistant. Añade la casa sin reemplazar el plano actual.",
   "backup.house_privacy": "Este archivo conserva nombres, textos estáticos, la geometría exacta y los metadatos originales de las imágenes (incluido EXIF). Mantenlo en privado. No incluye datos de dispositivos ni vinculaciones con Home Assistant.",
   "backup.house_floors": "Plantas que se añadirán",
-  "backup.house_target_settings": "Los ajustes globales de aspecto e iluminación de la casa de destino no cambian. Los ajustes de cada planta se transfieren cuando es posible; el resultado puede verse distinto. No se podrá deshacer como una importación global.",
+  "backup.house_target_settings": "Las plantas importadas conservan sus ajustes de aspecto e iluminación. Los ajustes generales de la instancia de destino no cambian. No se puede deshacer toda la importación de una vez.",
   "backup.house_warnings": "Avisos de la transferencia",
   "backup.workstations_detached": "Vínculos de muebles no válidos quitados: {n}. Los muebles se conservaron. Si hace falta, restaura los vínculos en el editor de fondo.",
   "backup.house_dangling_stair": "Se borrará el enlace de la escalera a la planta no disponible {target}.",

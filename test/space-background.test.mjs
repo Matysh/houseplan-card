@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { adoptDecorAssets, decorAssetIds } from '../test-build/decor-assets.js';
-import { savedSpaceDialogDraft, spaceDialogSettings } from '../test-build/editors/space-dialog-draft.js';
+import { copySpaceBackground, copySpaceLighting, newSpaceDialogDraft, savedSpaceDialogDraft, spaceDialogSettings } from '../test-build/editors/space-dialog-draft.js';
 import { spaceDialogDraftKey } from '../test-build/editors/space-form-state.js';
 import { backgroundAssetId, backgroundClock, spaceBackgroundOf } from '../test-build/space-background.js';
 
 const id = char => char.repeat(64);
-const slots = { all: id('a'), day: id('b'), dusk: id('c'), night: id('d'), dawn: id('e') };
+const slots = { all: id('a'), dawn: id('e'), day: id('b'), dusk: id('c'), night: id('d') };
 
 test('#1745 each light phase selects its own slot; single and off do not depend on phases', () => {
   for (const phase of ['day', 'dusk', 'night', 'dawn']) {
@@ -49,11 +49,116 @@ test('#1745 save writes retained digest references, never its local draft File',
   const previous = { unrelated: 42, background_images: { mode: 'phases', ...slots } };
   const draft = savedSpaceDialogDraft({ ...ordinary, settings: previous });
   const file = new File(['#abc'], 'pick.svg', { type: 'image/svg+xml', lastModified: 1 });
-  const next = { ...draft, backgroundImages: { ...draft.backgroundImages, mode: 'off' },
+  const next = { ...draft, bgMode: 'static',
     backgroundUploads: { day: file } };
   const settings = spaceDialogSettings(next, previous);
   assert.deepEqual(settings.background_images, { mode: 'off', ...slots });
   assert.equal(settings.unrelated, 42);
   assert.equal(JSON.stringify(settings).includes('pick.svg'), false);
-  assert.notEqual(spaceDialogDraftKey(next), spaceDialogDraftKey({ ...next, backgroundUploads: {} }));
+  assert.equal(spaceDialogDraftKey(next), spaceDialogDraftKey({ ...next, backgroundUploads: {} }));
+  assert.notEqual(spaceDialogDraftKey(draft), spaceDialogDraftKey({ ...draft, backgroundUploads: { day: file } }));
+});
+
+test('The four background choices round-trip independently of lighting and retain saved slots', () => {
+  const draft = newSpaceDialogDraft('Ground floor');
+  assert.equal(draft.bgMode, 'daynight');
+  const space = { id: 'a', title: draft.title };
+  for (const [bgMode, mode, base] of [['single', 'single', 'static'], ['static', 'off', 'static'],
+    ['phases', 'phases', 'daynight'], ['daynight', 'off', 'daynight']]) {
+    const settings = spaceDialogSettings({ ...draft, bgMode, bgColor: '#112233', backgroundImages: slots,
+      timeLighting3d: false, moon: true, sunRays: true });
+    assert.equal(settings.bg_mode, base);
+    assert.deepEqual(settings.background_images, { mode, ...slots });
+    const reopened = savedSpaceDialogDraft({ ...space, settings });
+    assert.equal(reopened.bgMode, bgMode);
+    assert.equal(reopened.bgColor, '#112233');
+    assert.deepEqual(reopened.backgroundImages, slots);
+    assert.deepEqual([reopened.timeLighting3d, reopened.moon, reopened.sunRays], [false, true, true]);
+  }
+});
+
+test('The background source and copy status do not dirty a space, and copying affects only background fields', () => {
+  const dst = { ...newSpaceDialogDraft('Target'), northDeg: 33, moon: true, sunRays: true,
+    backgroundPicker: { slot: 'all' }, backgroundUploads: { all: new File(['old'], 'old.png') } };
+  const draft = { ...dst, backgroundCopyFrom: 'source', backgroundCopyResult: 'same' };
+  assert.equal(spaceDialogDraftKey(draft), spaceDialogDraftKey(dst));
+  for (const [mode, base, expected] of [['single', 'static', 'single'], ['phases', 'daynight', 'phases'],
+    ['off', 'daynight', 'daynight'], ['off', 'static', 'static']]) {
+    const source = { bg_mode: base, bg_color: '#082547', background_images: { mode, ...slots },
+      north_deg: 127, moon: false, sun_rays: false, wall_section_height_cm: 250 };
+    const next = copySpaceBackground(draft, source);
+    assert.deepEqual(next, { ...draft, bgMode: expected, bgColor: '#082547', backgroundImages: slots,
+      backgroundPicker: undefined, backgroundUploads: undefined });
+    assert.deepEqual(copySpaceBackground(next, source), next);
+    next.backgroundImages.day = id('f');
+    assert.equal(source.background_images.day, slots.day);
+  }
+});
+
+test('Copy an inherited color without overwriting an explicit space override', () => {
+  const global = { bg_color: '#112233', bg_mode: 'static' };
+  const draft = newSpaceDialogDraft('Target');
+  const copied = copySpaceBackground(draft, {}, global);
+  assert.equal(copied.bgColor, '#112233');
+  assert.equal(copied.bgMode, 'static');
+  const own = copySpaceBackground(draft, { bg_color: '#112244', bg_mode: 'daynight' }, global);
+  assert.equal(own.bgColor, '#112244');
+  assert.equal(own.bgMode, 'daynight');
+});
+
+test('Unrelated edits and copies preserve the base behind older background images', () => {
+  for (const [mode, base, images] of [['phases', 'static', { night: slots.night }], ['single', 'daynight', { all: slots.all }]]) {
+    const saved = { bg_mode: base, bg_color: '#123456', background_images: { mode, ...images } };
+    const source = savedSpaceDialogDraft({ id: 'a', title: 'Source', settings: saved });
+    const target = newSpaceDialogDraft('Target');
+    for (const draft of [source, copySpaceBackground(target, saved)]) {
+      const result = spaceDialogSettings({ ...draft, showNames: !draft.showNames });
+      assert.equal(result.bg_mode, base);
+      assert.equal(result.bg_color, saved.bg_color);
+      assert.deepEqual(result.background_images, saved.background_images);
+    }
+    const normal = copySpaceBackground(source, { background_images: { mode: 'phases', night: slots.night }, bg_mode: 'daynight' });
+    assert.equal(spaceDialogSettings(normal).bg_mode, 'daynight');
+  }
+});
+
+test('#2036 ambient presets survive saving, lighting copy and mode switches, and reset independently', () => {
+  const floor = settings => savedSpaceDialogDraft({ id:'lab', title:'Lab', settings });
+  const initial = floor({ time_lighting_3d:false });
+  assert.equal(initial.constantLight3d, 'day');
+  assert.equal(floor({constant_light_3d:'invalid'}).constantLight3d, 'day');
+  for (const preset of ['night', 'twilight']) {
+    const changed = { ...initial, constantLight3d:preset };
+    assert.notEqual(spaceDialogDraftKey(initial), spaceDialogDraftKey(changed));
+    const saved = spaceDialogSettings(changed);
+    const copy = copySpaceLighting(newSpaceDialogDraft('Other'), saved);
+    assert.equal(copy.constantLight3d, preset);
+    assert.equal(copy.timeLighting3d, false);
+    assert.equal(floor(spaceDialogSettings({...copy,timeLighting3d:true})).constantLight3d, preset);
+    assert.equal(copySpaceBackground(copy).constantLight3d, preset);
+    assert.equal(copySpaceLighting(copy).constantLight3d, 'day');
+    assert.equal(spaceDialogSettings(initial, saved).constant_light_3d, undefined);
+  }
+});
+
+test('Section resets are independent, keep room colours and clear pending uploads or invalid input', () => {
+  const original = savedSpaceDialogDraft({ id: 'floor', title: 'Floor', settings: {
+    bg_mode: 'static', bg_color: '#123456', background_images: { mode: 'phases', night: slots.night },
+    north_deg: 157, sun_rays: true, moon: true, glow_radius_cm: 250, time_lighting_3d: false,
+    fill_colors: { glow_light: { c: '#123456', a: 1 }, light_on: { c: '#123123', a: 0.4 } },
+  } });
+  const reset = copySpaceLighting({ ...original, northBadInput: true, glowRadiusInput: '-1' });
+  const fresh = newSpaceDialogDraft('Floor');
+  for (const k of ['northDeg', 'northBadInput', 'sunRays', 'moon', 'glowRadiusCm', 'glowRadiusInput', 'timeLighting3d'])
+    assert.equal(reset[k], fresh[k]);
+  assert.deepEqual(reset.lightColors.glow_light, fresh.lightColors.glow_light);
+  assert.deepEqual(reset.lightColors.light_on, original.lightColors.light_on);
+  assert.equal(spaceDialogSettings(reset).bg_mode, 'static');
+  const bg = copySpaceBackground({ ...original, backgroundUploads: { day: new File(['x'], 'day.png') } });
+  assert.equal(bg.backgroundUploads, undefined);
+  assert.equal(bg.bgColor, null);
+  assert.equal(spaceDialogSettings(bg).bg_mode, 'daynight');
+  assert.equal(spaceDialogSettings(bg).background_images, undefined);
+  assert.equal(bg.northDeg, 157);
+  assert.deepEqual(bg.lightColors, original.lightColors);
 });

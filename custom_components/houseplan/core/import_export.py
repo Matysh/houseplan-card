@@ -198,6 +198,8 @@ _SPACE_DISPLAY_FIELDS = (
     "label_co2", "label_lqi", "label_light", "card_font_scale", "card_name_scale", "card_label_scale",
     "show_device_battery_mode", "north_deg", "bg_mode",
     "sun_rays", "background_images",
+    "plan_lighting_version", "time_lighting_3d", "constant_light_3d",
+    "moon", "sun_ray_origin", "glow_radius_cm", "fill_colors",
 )
 _ROOM_PLAN_FIELDS = ("id", "name", "open_to", "x", "y", "w", "h", "poly", "wall_ids")
 _ROOM_DISPLAY_FIELDS = (
@@ -258,11 +260,15 @@ def _background_mode(settings: Any) -> str | None:
 
 def _materialize_global_background(config: dict[str, Any], fallback: str = "static") -> str:
     """Make the global mode portable instead of relying on a code default."""
+    from .lighting_settings import lighting_migrated
+
     settings = config.get("settings")
     if not isinstance(settings, dict):
         settings = {}
         config["settings"] = settings
     mode = _background_mode(settings) or fallback
+    if all(lighting_migrated(space.get("settings") or {}) for space in config.get("spaces") or []):
+        return mode
     settings["bg_mode"] = mode
     return mode
 
@@ -386,6 +392,11 @@ def _project_plan_only_space(space: dict[str, Any]) -> dict[str, Any]:
         projected["settings"] = _pick_fields(
             space.get("settings") or {}, _SPACE_DISPLAY_FIELDS,
         )
+        palette = projected["settings"].get("fill_colors")
+        if isinstance(palette, dict):
+            from .lighting_settings import MOVED_COLORS
+
+            projected["settings"]["fill_colors"] = _pick_fields(palette, tuple(MOVED_COLORS))
     projected["rooms"] = [
         _project_plan_only_room(room) for room in space.get("rooms") or []
     ]
@@ -636,6 +647,9 @@ def prepare_export_document(
     except (WallSegmentMigrationError, vol.Invalid) as err:
         code = err.code if isinstance(err, WallSegmentMigrationError) else "invalid_config"
         raise ImportFailure(code, str(err)) from err
+    from .lighting_settings import materialize_plan_lighting
+
+    config = materialize_plan_lighting(config)
     model_version = PLAN_MODEL_VERSION
     # Compatibility belongs to the envelope.  Keeping this field inside the
     # payload would either duplicate it or tempt an exporter to silently stamp
@@ -2145,6 +2159,9 @@ def _materialize_import_candidate(
                 )
             except ValueError as err:
                 raise ImportFailure("invalid_config", "Cannot convert the imported plan to centimetres") from err
+        from .lighting_settings import materialize_plan_lighting
+
+        imported_config = materialize_plan_lighting(imported_config)
         prepared["payload"]["config"] = imported_config
         if prepared["kind"] == "space":
             current_config, _ = commit_wall_segment_model(current_config)
