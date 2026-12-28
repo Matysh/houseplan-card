@@ -3014,6 +3014,76 @@ class _Connection:
         self.error = (code, message)
 
 
+@pytest.mark.parametrize("fail_where", ["save_source", "load_source"])
+async def test_failed_lighting_snapshot_cannot_be_bypassed_by_config_save_or_optimize(hass, monkeypatch, fail_where):
+    from custom_components.houseplan import plan_graph_source
+    from custom_components.houseplan.core.lighting_settings import LIGHTING_VERSION, materialize_plan_lighting
+
+    entry = await _setup(hass)
+    store = get_data(hass)
+    source, positions = normalize_pair(_config(), {"lamp": {"s": "ground", "x": .15, "y": .2}})
+    palette = {"c": "#abcdef", "a": .37}
+    source["settings"]["fill_colors"] = {"glow_light": palette, "temp_ok": {"c": "#123456", "a": .1}}
+    await store.config_store.async_save({"config": source, "rev": 11})
+    await store.store.async_save({"layout": positions, "rev": 8})
+
+    async def unavailable(*_args):
+        raise OSError("test lighting backup unavailable")
+
+    with monkeypatch.context() as broken:
+        broken.setattr(plan_graph_source, fail_where, unavailable)
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+        store = get_data(hass)
+        before = copy.deepcopy(await store.config_store.async_load())
+        before_layout = copy.deepcopy(await store.store.async_load())
+        assert before == {"config": source, "rev": 11}
+        assert before_layout == {"layout": positions, "rev": 8}
+
+        general_edit = copy.deepcopy(source)
+        general_edit["settings"]["fill_colors"].pop("glow_light")  # what the new general form sends
+        general_edit["settings"]["show_room_tooltip"] = False
+        space_edit = materialize_plan_lighting(general_edit)
+        space_edit["spaces"][0]["title"] = "Unsaved"
+        for candidate in (general_edit, space_edit):
+            conn = _Connection()
+            await wsapi.ws_config_set.__wrapped__(hass, conn, {
+                "id": 700, "type": "houseplan/config/set", "expected_rev": 11,
+                "coordinate_api": 1, "plan_lighting_api": 1, "config": candidate,
+            })
+            assert conn.error and "restart Home Assistant" in conn.error[1] and conn.result is None
+        optimizer = _Connection()
+        await wsapi.ws_plan_optimize.__wrapped__(hass, optimizer, {
+            "id": 701, "type": "houseplan/plan/optimize", "expected_config_rev": 11, "expected_layout_rev": 8,
+            "coordinate_api": 1, "plan_lighting_api": 1, "config": space_edit, "layout": positions,
+        })
+        assert optimizer.error and "restart Home Assistant" in optimizer.error[1] and optimizer.result is None
+        assert await store.config_store.async_load() == before
+        assert await store.store.async_load() == before_layout
+
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    store = get_data(hass)
+    migrated = await store.config_store.async_load()
+    layout = await store.store.async_load()
+    saved_space = migrated["config"]["spaces"][0]
+    assert saved_space["settings"][LIGHTING_VERSION] == 1
+    assert saved_space["settings"]["fill_colors"]["glow_light"] == palette
+    assert migrated["rev"] == 12 and layout["rev"] == 8 and layout["layout"] == positions
+    original = await plan_graph_source.load_source(hass, layout["lighting_migration_backup"])
+    assert original["config"] == source and original["layout"] == positions
+    save = _Connection()
+    changed = copy.deepcopy(migrated["config"])
+    changed["spaces"][0]["title"] = "Saved"
+    await wsapi.ws_config_set.__wrapped__(hass, save, {
+        "id": 702, "type": "houseplan/config/set", "expected_rev": 12,
+        "coordinate_api": 1, "plan_lighting_api": 1, "config": changed,
+    })
+    assert save.error is None and save.result["rev"] == 13
+    saved = (await store.config_store.async_load())["config"]["spaces"][0]
+    assert saved["title"] == "Saved" and saved["settings"]["fill_colors"]["glow_light"] == palette
+
+
 @pytest.mark.parametrize("projection", [{}, {"space_id": "ground", "fields": ["spaces"]}])
 async def test_issue1037_get_materialises_legacy_colour_without_storage_or_revision_write(hass, projection):
     await _setup(hass)

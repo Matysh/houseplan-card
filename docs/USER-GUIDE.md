@@ -85,7 +85,7 @@
 
 *Main screen: spaces, editors and live devices.*
 
-&emsp;&emsp;There is no universal “global → space → room → device” override chain. A room fill inherits its space, a device Glow radius can inherit General, and a screen profile controls only its display. Each corresponding section below explains its own precedence. A background, backdrop image and room fill are different things.
+&emsp;&emsp;There is no universal “global → space → room → device” override chain. A room fill inherits its space, a device Glow radius can inherit its space, and a screen profile controls only its display. Each corresponding section below explains its own precedence. A background, backdrop image and room fill are different things.
 
 ### Data model and terms
 
@@ -94,7 +94,7 @@
 | Level | Meaning | Stored data |
 |---|---|---|
 | Panel/card | Primary sidebar page or one optional dashboard instance | Last/initial space; dashboard cards may additionally set language, icon size, value/LQI display, kiosk and cycle |
-| Global settings | Defaults for all spaces | Fill palette, background, Glow radius, north, sun, room-hover information, 3D view and icon rules |
+| General settings | Settings for the whole installation | Temperature and Zigbee palettes, room tooltips, 3D view, device display and maintenance |
 | Space | Floor, yard, garage or building | Plan image, scale, rooms, walls, openings, decor and display settings |
 | Room | A closed outline | Name, optional HA area, temperature/humidity source and local fill |
 | Wall | A room-contour or independent segment | Stable identity and thickness from 0 to 100 cm; zero-thickness appearance is selected per space |
@@ -516,7 +516,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 | External screens | Create/edit named display profiles and copy their URL. Ordinary Save applies the outer draft; see [screen profiles](#screens). |
 | Backups and maintenance | Import/export, available server Undo, Optimize and the external converter link. These are explicit operations, not ordinary appearance controls; see [backups](#backup) and [maintenance](#maintenance). |
 
-&emsp;&emsp;For example, changing a temperature palette changes the colours used wherever temperature fill is selected; it does not turn every room into a temperature map. Changing the General Glow radius affects inheriting sources, not a device with its own radius. An explicit zero-opacity colour stays a colour, not “inherit”.
+&emsp;&emsp;For example, changing a temperature palette changes the colours used wherever temperature fill is selected; it does not turn every room into a temperature map. Changing a space’s Glow radius affects inheriting sources, not a device with its own radius. An explicit zero-opacity colour stays a colour, not “inherit”.
 
 &emsp;&emsp;The room highlight remains available in View and kiosk. To keep that highlight but hide the floating room summary, turn off **General settings → Show the room information window on hover**. The option is on by default and does not affect device tooltips.
 
@@ -584,9 +584,9 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 | Names and readings | Name color | Colour and opacity of the entire caption, with a live preview |
 | Names and readings | Name size / readings size | Independent 50–300% sliders with exact values and a live sample; room multipliers apply to the corresponding size |
 | Names and readings | Device battery / Zigbee signal | Inherit General or use a space value; device hide options can suppress an indicator further |
-| Background and lighting | Background images | Set one image for the whole day or individual images for day, dusk, night, and dawn. Empty slots show the background below. |
-| Background and lighting | Background | Inherit the read-only General mode/colour, or choose this space’s Static / Follow the sun value |
-| Background and lighting | North and rays | General source or a local choice; use the compass/field/slider for local north |
+| Background | Background and images | Choose a static colour, one static image, four images or automatic sky. Missing images in a new four-image set show the automatic sky. |
+| Lighting | North and rays | Set this space’s north with the compass, an angle or the slider. Enable light through openings and choose the 2D origin. |
+| Lighting | Ambient and artificial light | Choose real or constant ambient lighting in 3D; set the default lamp colour, intensity and radius and show or hide the Moon image. |
 
 &emsp;&emsp;Room dimensions are physical measurements. Older spaces are converted automatically, preserving the size and position of objects. Changing the units does not resize anything.
 
@@ -1250,7 +1250,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 | Controls other light sources | **Actions and links**: named chips for other placed `light.*`/`switch.*` markers or forced sources; the marker's own entities are not listed |
 | Is a light source | **Auto / Always / Never**; Auto shows its resolved result, Always may choose a leading entity, Never disables only the marker's own source |
 | Glow colour and brightness | From source, fixed colour, or fixed colour and brightness; manual brightness is 1–100% |
-| Glow radius | From 0.1 to 100 m. Sets the pool size in 2D and Static and light output in 3D. Set a device value or clear the field to restore the general radius for a lamp (initially 3 m) or 30 cm for an LED strip. Leaving the suggested value untouched keeps the default. |
+| Glow radius | From 0.1 to 100 m. Sets the pool size in 2D and Static and light output in 3D. Set a device value or clear the field to restore the space’s radius for a lamp (initially 3 m) or 30 cm for an LED strip. Leaving the suggested value untouched keeps the default. |
 | Icon and display | Automatic or manual `mdi:*`; icon/state/activity, value/state, static icon or value/static icon |
 | Icon size and rotation | ×0.5–×3 and a 5° angle step; the preview stays at standard size and rotates only the icon |
 | Include the device temperature in the room | **Basics → Room metrics**: includes climate `current_temperature` in the marker and its room average |
@@ -1979,7 +1979,7 @@ cycle: 30
 
 ### 3D view
 
-&emsp;&emsp;To enable 3D, use the cube button on the toolbar or open **General settings → Appearance and background → Show the plan in 3D**. The panel, full Lovelace cards and external screen profiles can show 3D. Drag with the left mouse button or one finger to orbit; use the right button or two fingers to pan. Scroll or pinch to move into or away from the plan. A short click or tap still acts on the object.
+&emsp;&emsp;To enable 3D, use the cube button on the toolbar or open **General settings → Display → Show the plan in 3D**. The panel, full Lovelace cards and external screen profiles can show 3D. Drag with the left mouse button or one finger to orbit; use the right button or two fingers to pan. Scroll or pinch to move into or away from the plan. A short click or tap still acts on the object.
 
 &emsp;&emsp;The rotation buttons smoothly return to one of eight exact viewpoints. In free 3D the zoom percentage is hidden and the saved exact-view zoom stays unchanged. **Fit all** in a fixed viewpoint resets that saved zoom to 100%; in free 3D it fits the plan without replacing it. In kiosk, fitting or double-tapping returns to the screen profile viewpoint. The flat view and editors keep their existing controls.
 
@@ -2005,7 +2005,7 @@ cycle: 30
 
 &emsp;&emsp;In 3D, catalog furniture and uploaded GLB models now show surface relief, gloss and metallic properties from the file. Existing placements update automatically. Changing a furniture finish replaces the base color or pattern and preserves relief and gloss. A file with only color data cannot supply missing surface details. Limited graphics hardware may show simpler materials. The 2D top view stays the same.
 
-&emsp;&emsp;3D is designed for devices with hardware graphics acceleration and a browser that supports WebGL 2. Large plans with many 3D furniture models are more demanding. If 3D is slow, press the cube button again or turn off **Show the plan in 3D** under **General settings → Appearance and background**. The 2D plan still shows live states and lets you control devices.
+&emsp;&emsp;3D is designed for devices with hardware graphics acceleration and a browser that supports WebGL 2. Large plans with many 3D furniture models are more demanding. If 3D is slow, press the cube button again or turn off **Show the plan in 3D** under **General settings → Display**. The 2D plan still shows live states and lets you control devices.
 
 &emsp;&emsp;If WebGL 2 is unavailable or the 3D scene cannot recover, House Plan shows the interactive 2D plan in the current session without reloading the page or changing your saved preference. Hiding wall borders also uses 2D. The shared 3D setting is off by default.
 
@@ -2031,8 +2031,8 @@ cycle: 30
 
 | Level | Overrides |
 |---|---|
-| General settings | Shared fill palettes, default light-pool colour/intensity and radius, background and north defaults |
-| Space | Fill mode and custom colour, wall/caption colours, temperature bounds, battery/LQI display, background and north/rays overrides |
+| General settings | Shared temperature and Zigbee palettes; installation-wide display preferences |
+| Space | Fill modes and light-state colours, default lamp colour/intensity/radius, wall and caption colours, battery/LQI display, background, ambient lighting, north and rays |
 | Room | Inherit or select None/LQI/Lights/Temperature/Custom; independent lower/upper temperature bounds and a colour only in room Custom mode |
 | Device | Auto/Always/Never own light role, Glow colour, brightness and radius |
 

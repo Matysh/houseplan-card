@@ -92,37 +92,59 @@ def materialize_plan_lighting(config: dict) -> dict:
     return {**config, "spaces": projected, "settings": cleaned}
 
 
+def _legacy_lighting_value(settings: dict, key: str) -> object:
+    value = settings.get(key)
+    if key == "background_images" and isinstance(value, dict):
+        if value.get("mode") == "off" and not any(v for k, v in value.items() if k != "mode"):
+            return None
+    return value
+
+
 def prepare_lighting_write(candidate: dict, previous: dict | None, capability: object) -> dict:
-    """Discard stale defaults but refuse explicit edits in a non-capable client."""
+    """An ordinary write never migrates an existing space or silently drops a legacy clear."""
     modern = type(capability) is int and capability == 1
     before = {space.get("id"): _object(space.get("settings"))
               for space in (previous or {}).get("spaces") or []}
     incoming = candidate.get("spaces")
     if not isinstance(incoming, list) or not all(isinstance(space, dict) for space in incoming):
         return candidate  # the type schema will report invalid input
-    if not modern and not any(lighting_migrated(settings) for settings in before.values()):
-        return candidate  # never perform an unjournaled migration from an old save
+    migrated = {identity for identity, settings in before.items() if lighting_migrated(settings)}
+    if migrated != before.keys():
+        # A failed startup snapshot is not bypassed by applying a modern draft.
+        # Legacy writes may continue on a completely legacy plan without conversion.
+        if modern or migrated or any(lighting_migrated(_object(space.get("settings"))) for space in incoming):
+            raise vol.Invalid("House Plan could not back up lighting settings. Check available disk space, "
+                              "restart Home Assistant, then reload House Plan before saving.")
+        return candidate
+    if not modern and not migrated:
+        return candidate  # pre-capability client writing the very first plan
     general = _object(candidate.get("settings"))
     if not modern:
         for name, fallback in MOVED_SCALARS.items():
             if name in general and general[name] != fallback:
                 raise vol.Invalid("Reload House Plan before changing lighting or background settings")
-        for name, fallback_color in MOVED_COLORS.items():
-            colors = _object(general.get("fill_colors"))
-            if name in colors and colors[name] != fallback_color:
-                raise vol.Invalid("Reload House Plan before changing the lighting palette")
+        colors = _object(general.get("fill_colors"))
+        if any(name in colors and colors[name] != default for name, default in MOVED_COLORS.items()):
+            raise vol.Invalid("Reload House Plan before changing the lighting palette")
     projected = []
     for space in incoming:
-        settings = _object(space.get("settings"))
+        draft = space.get("settings")
+        settings = _object(draft)
         old = before.get(space.get("id"))
         if old is None:
             projected.append(materialize_space_lighting(space, new=True))
-        elif not modern and lighting_migrated(old):
-            for key in (*LIGHTING_FIELDS, LIGHTING_VERSION):
-                if key in settings and settings[key] != old.get(key):
-                    raise vol.Invalid("Reload House Plan before changing per-space lighting")
+        elif not modern:
+            # Missing settings means an old caller did not edit settings. Inside
+            # an explicit draft, absence is how a legacy editor clears a key.
+            if isinstance(draft, dict) and any(
+                _legacy_lighting_value(settings, key) != _legacy_lighting_value(old, key)
+                for key in (*LIGHTING_FIELDS, LIGHTING_VERSION)
+            ):
+                raise vol.Invalid("Reload House Plan before changing per-space lighting")
             retained = {**settings, **{key: old[key] for key in (*LIGHTING_FIELDS, LIGHTING_VERSION) if key in old}}
             projected.append({**space, "settings": retained})
         else:
+            if not lighting_migrated(settings):
+                raise vol.Invalid("Reload House Plan before changing per-space lighting")
             projected.append(space)
-    return materialize_plan_lighting({**candidate, "spaces": projected, "settings": general})
+    return {**candidate, "spaces": projected, "settings": _without_moved_global(general)}

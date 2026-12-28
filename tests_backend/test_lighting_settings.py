@@ -80,3 +80,35 @@ def test_unknown_constant_preset_falls_back_to_day(value):
 def test_future_setting_version_refuses_migration():
     with pytest.raises(vol.Invalid, match="unsupported"):
         materialize_space_lighting({"settings": {"plan_lighting_version": 2}})
+
+
+@pytest.mark.parametrize("key, value", [
+    ("bg_mode", "daynight"), ("bg_color", "#123456"), ("north_deg", 0), ("sun_rays", False),
+    ("background_images", {"mode": "single", "image": "a" * 64}),
+])
+def test_legacy_clear_inside_a_settings_object_is_not_a_success(key, value):
+    current = materialize_plan_lighting({"spaces": [{"id": "floor", "settings": {key: value}}]})
+    candidate = deepcopy(current)
+    del candidate["spaces"][0]["settings"][key]
+    with pytest.raises(vol.Invalid, match="Reload House Plan"):
+        prepare_lighting_write(candidate, current, None)
+    assert current["spaces"][0]["settings"][key] == value
+
+
+def test_legacy_normalization_of_disabled_background_does_not_block_an_unrelated_edit():
+    current = materialize_plan_lighting({"spaces": [{"id": "floor", "settings": {
+        "background_images": {"mode": "off"}}}]})
+    candidate = deepcopy(current)
+    candidate["spaces"][0]["title"] = "New name"
+    del candidate["spaces"][0]["settings"]["background_images"]
+    clean = prepare_lighting_write(candidate, current, None)
+    assert clean["spaces"][0]["title"] == "New name"
+    assert clean["spaces"][0]["settings"] == current["spaces"][0]["settings"]
+
+
+def test_modern_edit_cannot_reintroduce_an_unmarked_saved_floor():
+    current = materialize_plan_lighting({"spaces": [{"id": "floor"}]})
+    candidate = deepcopy(current)
+    del candidate["spaces"][0]["settings"]["plan_lighting_version"]
+    with pytest.raises(vol.Invalid, match="Reload House Plan"):
+        prepare_lighting_write(candidate, current, 1)

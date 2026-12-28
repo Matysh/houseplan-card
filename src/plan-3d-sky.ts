@@ -13,6 +13,7 @@ const byCondition: Record<string, number> = {
   sunny: 0, 'clear-night': 0, partlycloudy: .46, cloudy: .93, rainy: .94, snowy: .92,
   'snowy-rainy': .96, pouring: 1, hail: .98, lightning: .92, 'lightning-rainy': 1,
 };
+const precipitating = new Set(['rainy', 'snowy', 'snowy-rainy', 'pouring', 'hail', 'lightning', 'lightning-rainy']);
 function atmosphereOf(states: SummaryHass['states'], config?: WeatherConfig): {
   cloud: number; fog: number; daylightClouds?: boolean;
 } {
@@ -20,7 +21,7 @@ function atmosphereOf(states: SummaryHass['states'], config?: WeatherConfig): {
   if (!state) return { cloud: 0, fog: 0 };
   if (state.condition === 'fog') return { cloud: 1, fog: 1 };
   const cloud = state.coverage ?? byCondition[state.condition] ?? 0;
-  return { cloud, fog: 0, daylightClouds: state.condition === 'partlycloudy' || state.condition === 'cloudy' };
+  return { cloud, fog: 0, daylightClouds: !precipitating.has(state.condition) };
 }
 
 // The return values are linear RGB. Avoid an 8-bit round trip when a small

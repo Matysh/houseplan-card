@@ -71,6 +71,19 @@ test('#2036 only valid day-cycle readings can direct 3D sun and weather only tra
   assert.equal(lightingWeatherChanged(cfg, before, {...before, 'weather.other': before['weather.home']}), false);
   assert.equal(lightingWeatherChanged({enabled:false}, before, {...before, 'weather.other': before['weather.home']}), true);
 });
+test('#2036 numeric cloud cover gives the same light for all precipitation-free weather states', () => {
+  const sample = (state, cloud_coverage) => planSky({states:{
+    'sun.sun':{attributes:{azimuth:180,elevation:29,rising:false}},
+    'weather.home':{state,attributes:{cloud_coverage}},
+  }}, {}, {entity_id:'weather.home'}).source;
+  for (const cover of [12, 30, 96]) {
+    const cloud = sample('partlycloudy', cover);
+    for (const condition of ['sunny','clear-night','cloudy','windy','windy-variant'])
+      assert.deepEqual(sample(condition, cover), cloud, condition);
+    assert.ok(sample('rainy', cover).intensity < cloud.intensity);
+  }
+  assert.ok(sample('sunny', 12).intensity > sample('cloudy', 96).intensity);
+});
 
 // ---- the test house: two rooms sharing the x=500 wall, windows on all four
 // outer walls plus one on the shared (interior) wall --------------------
