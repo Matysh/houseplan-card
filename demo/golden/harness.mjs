@@ -842,13 +842,12 @@ export function prepareGoldenFixture(scenario) {
       ...(scenario.customFill ? { custom_fill: scenario.customFill } : {}),
     };
   }
-  // Backdrop fixtures exercise the legacy fallback; settings use explicit per-space ownership.
-  if (scenario.moon) {
-    fixture.config.settings = { ...(fixture.config.settings || {}), moon: true };
-    if (scenario.dialog === 'space-help') {
-      const current = requireSpace();
-      current.settings = { ...current.settings, moon: true };
-    }
+  // Backdrop fixtures exercise legacy fallback, while the status line
+  // is tested on its own and doesn't require a visible Moon in the sky.
+  if (scenario.moon) fixture.config.settings = { ...(fixture.config.settings || {}), moon: true };
+  if (scenario.showMoonStatus) {
+    const current = requireSpace();
+    current.settings = { ...current.settings, moon: true };
   }
   // #577 is deliberately global-only. Keeping this outside the per-space
   // scenario overrides makes the golden exercise the same read path as a real
@@ -2766,7 +2765,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       }
       await help?.updateComplete;
       const trigger = help?.renderRoot?.querySelector('.trigger');
-      if (scenario.moon) await moonStatusSettled(card);
+      if (scenario.showMoonStatus) await moonStatusSettled(card);
       if (!dialog || !trigger)
         throw new Error(`golden space-settings help trigger missing: ${scenario.openHelp}`);
       trigger.scrollIntoView({ block: 'center', inline: 'nearest' });
