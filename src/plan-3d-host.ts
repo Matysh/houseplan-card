@@ -31,6 +31,7 @@ export interface Plan3dPresentation {
   sectionHeight: number;
   cameraHeight?: number;
   lightScope?: string;
+  aperturesEnabled?: boolean;
   animateLights?: boolean;
   labelShadows?: readonly Plan3dContactShadow[];
   navigation?: Plan3dNavigation;
@@ -494,7 +495,7 @@ export class Plan3dHost {
       if (sceneChanged || !this.presentation) {
         const now = this.now();
         this.light.set(presentation.world.lights, presentation.lightScope ?? '', now,
-          presentation.animateLights === true, presentation.world.sky);
+          presentation.animateLights === true, presentation.world.sky, presentation.aperturesEnabled);
         const animateGates = !!this.presentation && this.presentation.navigation === presentation.navigation
           && presentation.animateLights !== false
           && !this.canvas.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches;

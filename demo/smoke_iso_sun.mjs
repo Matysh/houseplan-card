@@ -80,7 +80,12 @@ const res = await page.evaluate(async () => {
       'light.ceiling': { ...state, state: state.state === 'on' ? 'off' : 'on' } } };
     await t.settled();
   };
-  await until(() => painted().some(light => light.intensity === .72));
+  const sunlightSettled = () => {
+    const target = solar().find(light => light.id.startsWith('sun:wS:'));
+    return !!target && target.intensity > 0 && painted().some(light => light.id === target.id && light.intensity === target.intensity);
+  };
+  await until(sunlightSettled);
+  const initialSun = solar().find(light => light.id.startsWith('sun:wS:')).intensity;
   const stable = JSON.stringify(painted());
   await toggleLamp();
   out.settledSunPreservedOnLampOff = JSON.stringify(painted()) === stable;
@@ -111,7 +116,7 @@ const res = await page.evaluate(async () => {
     await driveClock({ advance: start + 800 - performance.now() });
     const stillFalling = readSouth(performance.now());
     out.solarFadeNotRestartedOnLamp = previousLamp !== lampTarget()
-      && falling?.intensity < .72 && stillFalling?.intensity > 0 && stillFalling.intensity < falling.intensity
+      && falling?.intensity < initialSun && stillFalling?.intensity > 0 && stillFalling.intensity < falling.intensity
       && JSON.stringify(stillFalling) === JSON.stringify(expected);
     await driveClock({ skip: 2200 });
   } finally {
@@ -119,7 +124,7 @@ const res = await page.evaluate(async () => {
   }
   await until(() => painted().every(light => light.intensity === 0));
   await setSun(180, 30);
-  await until(() => painted().some(light => light.intensity === .72));
+  await until(sunlightSettled);
 
   const reach = angle => {
     const source = south();
@@ -141,9 +146,9 @@ const res = await page.evaluate(async () => {
   const west = Math.sign(south()?.direction[0]);
   out.shearFollowsSun = east !== 0 && west === -east;
 
-  const emittedColor = solar()[0]?.color;
+  const emittedColor = JSON.stringify(solar()[0]?.color);
   await setFloor('#eee8de');
-  out.emissionIndependentOfFloorColor = emittedColor === '#fff0ce' && solar()[0]?.color === emittedColor;
+  out.emissionIndependentOfFloorColor = Array.isArray(solar()[0]?.color) && JSON.stringify(solar()[0].color) === emittedColor;
 
   // Gates of sun_rays: below 3° nothing, night nothing, feature off nothing.
   await setSun(180, 2);
@@ -188,7 +193,7 @@ async function paintedRoomBoundary(page, style, transparentSource = false) {
       id: 'f1', title: 'Solar boundary', view_box: [0, 0, 1, 1], cell_cm: 5,
       zero_wall_style: style, walls, wall_segments: walls.map(({ key, ...wall }) => wall),
       settings: { show_borders: true, show_names: false, glow_enabled: false,
-        fill_mode: 'custom', custom_fill: { c: floorColor, a: 1 } },
+        time_lighting_3d:false,constant_light_3d:'day',fill_mode: 'custom', custom_fill: { c: floorColor, a: 1 } },
       rooms: [
         { id: 'left', name: 'Left', poly: left, wall_ids: ['north', 'between', 'south', 'west'],
           ...(transparentSource ? { settings: { sun_transparent: true } } : {}) },

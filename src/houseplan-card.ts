@@ -14250,8 +14250,8 @@ export class HouseplanCard extends LitElement {
     accept: (beams: readonly import('./iso-sun').IsoSunLight[]) => void;
   }): TemplateResult {
     const empty = svg`` as unknown as TemplateResult;
-    // HARD gates — the feature is simply not on: leaving an editor, a space
-    // with rays off, or night. Those never fade, they just are not there.
+    // An explicit switch off (or leaving View) is a hard gate. A natural 3D
+    // horizon change is blended separately by the WebGL light-motion layer.
     // Logical mode changes at transition start. Keep the outgoing view-only
     // layer alive until #101's `viewWeight` reaches zero instead of dropping
     // the rays in frame zero.
@@ -15763,6 +15763,7 @@ export class HouseplanCard extends LitElement {
         bounds: isoRuntime.isoWorldBounds(isoScene, content.rect), content: content.all,
         sectionHeight, cameraHeight: isoScene.cameraHeight,
         lightScope: [this.planHost.authorityKey, isoScene.key, this._space].join('|'),
+        aperturesEnabled: this._effSunRays() && this._effNorth() !== null,
         animateLights: !this._reducedMotion && !this._modeTransitionBusy && !this._floorPassive,
         labelShadows: disp.showNames ? space.rooms.flatMap((room): import('./plan-3d-world').Plan3dContactShadow[] => {
           const placement = isoFrame?.overlays?.rooms.get(room);

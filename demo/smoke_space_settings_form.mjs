@@ -19,9 +19,8 @@ try {
   await reference.setContent('<!doctype html><html><body style="margin:0;color-scheme:light">'+readFileSync('docs/design/settings-dialogs-944/space-settings-v7.html','utf8')+'</body></html>');
   await reference.locator('.hp-after h2').waitFor();
   const expected=await reference.locator('.hp-after').evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,nav:el.querySelector('[data-nav]').getBoundingClientRect().width,labels:[...el.querySelectorAll('[data-nav] button')].map(n=>n.textContent.trim())}));
-  // #1649 adds a dedicated 3D section after the original room appearance pane.
-  expected.labels.splice(2, 0, 'Настройки 3D');
-  expected.labels[0]='План'; // #1843: no manual calibration.
+  // Match the approved #2036 navigation on the existing dialog geometry.
+  expected.labels=['План','Оформление комнат','Настройки 3D','Освещение','Названия и показатели','Фон'];
   await open();
   const original=await saved(), initial=await read();
   out.approvedStructure=await dialog.evaluate((el,expected)=>{const box=el.shadowRoot.querySelector('.surface').getBoundingClientRect(),nav=el.querySelector('.hpf-settings-nav');return Math.abs(box.width-expected.width)<2&&Math.abs(box.height-expected.height)<8&&Math.abs(nav.getBoundingClientRect().width-expected.nav)<2&&JSON.stringify([...nav.querySelectorAll('button')].map(n=>n.textContent.trim()))===JSON.stringify(expected.labels);},expected);
@@ -32,7 +31,7 @@ try {
   out.legacyRawStillPreservedBeforeSave=original.settings.hide_openings===true&&initial.hideOpenings===false;
   out.sectionOrder=await dialog.locator('.hpf-settings-pane').evaluateAll(panes =>
     panes.map(pane => pane.dataset.settingsSection).join(' ')
-      === 'basics appearance 3d room-cards sun');
+      === 'basics appearance 3d lighting room-cards background');
   out.cleanSaveDisabled=await dialog.locator('[data-hp="dialog-confirm"]').isDisabled();
   await dialog.locator('#space-title').fill('');await tick();
   out.rawInvalidBlocksSave=(await read()).title==='' && await dialog.locator('[data-hp="dialog-confirm"]').isDisabled();
@@ -65,21 +64,21 @@ try {
   const battery=await read();out.adjacentBatteryAndSignal=battery.deviceBatteryMode==='all'&&battery.showLqiMode==='off';
   const checkbox=dialog.locator('#space-tile-labelCo2');await checkbox.check();await tick();
   out.co2PreviewIsText=await dialog.locator('.cpco2').textContent().then(t=>t.includes('CO₂')) && await dialog.locator('.cpco2 ha-icon').count()===0;
-  await section('sun');
-  out.contextLinksStayWithTheirFields=await dialog.locator('[data-card="sun"] .hpf-context-links').evaluateAll(nodes=>nodes.length===2&&nodes.every(n=>!!n.closest('.hpf-section')?.querySelector('.hpf-field')));
-  await select('space-bg-mode','');
-  out.inheritedBackgroundReadOnly=await dialog.locator('[data-card="sun"] hp-color-opacity').count()===0;
-  await select('space-north-mode','custom');
+  await section('background');
+  await select('space-bg-mode','daynight');
+  out.automaticBackgroundHasNoColorPicker=await dialog.locator('[data-field="space-bg-color"]').count()===0;
+  out.automaticBackgroundHasFourPreviews=await dialog.locator('.hpf-background-grid figure').count()===4;
+  await section('lighting');
   await dialog.locator('#space-north-deg').fill('400');await tick();
   out.invalidNorthBlocksSave=(await read()).northDegInput==='400' && await dialog.locator('[data-hp="dialog-confirm"]').isDisabled();
   await dialog.locator('#space-north-deg').fill('32');await tick();
   out.sharedCompass=await dialog.locator('.hpf-north-dial g').getAttribute('transform')==='rotate(32 74 74)';
-  await select('space-sun-rays','0');out.sunFalse=(await read()).sunRays===false;
-  await dialog.locator('[data-card="sun"] .hpf-link').last().click();await tick();
-  const general=card.locator('hp-dialog[data-kind="settings"][settings-layout]');
-  out.generalOpensAtSource=await general.locator('[data-settings-section="sun"]').isVisible();
-  await general.locator('.btn[data-hp="dialog-cancel"]').click();await tick();
-  out.returnKeepsSpaceDraft=(await read()).title==='Space draft 945' && await dialog.locator('[data-settings-section="sun"]').isVisible();
+  await dialog.locator('#space-sun-rays').uncheck();await tick();
+  out.sunFalse=(await read()).sunRays===false;
+  await section('background');
+  out.lightingAndBackgroundDraftsStayIndependent=await dialog.locator('[name="space-bg-mode"]').inputValue()==='daynight'
+    && (await read()).northDeg===32 && (await read()).title==='Space draft 945';
+  await section('lighting');
   out.noWriteWhileEditing=JSON.stringify(await saved())===JSON.stringify(original);
   await dialog.locator('.btn[data-hp="dialog-cancel"]').click();
   const confirm=card.locator('hp-confirm hp-dialog');await confirm.locator('.btn[data-hp="dialog-cancel"]').click();await tick();
@@ -142,7 +141,7 @@ try {
       const c=window.__card;
       for(const [key,value] of Object.entries(theme==='light'?{'--card-background-color':'#fff','--secondary-background-color':'#eceeef','--primary-text-color':'#17212b','--secondary-text-color':'#586674','--primary-color':'#007d93'}:{'--card-background-color':'#17212b','--secondary-background-color':'#252e39','--primary-text-color':'#fff','--secondary-text-color':'#b5c0cc','--primary-color':'#5bcce6'}))c.style.setProperty(key,value);
     },theme);
-    for(const pane of ['basics','appearance','room-cards','sun']){
+    for(const pane of ['basics','appearance','room-cards','lighting','background']){
       await dialog.locator('.hpf-settings-mobile select').selectOption(pane);await tick();
       await page.screenshot({path:`artifacts/settings-mobile/space-${pane}-${theme}.png`});
     }

@@ -484,8 +484,12 @@ try {
     const darkSun = motion.frame(2600).sources.find(light => light.sun);
     motion.set([{ ...solar, radius: 40 }], 'scene-a', 2800, true);
     const risingSun = motion.frame(3800).sources.find(light => light.sun);
-    motion.set([], 'scene-a', 3800, true);
-    const disabledSun = motion.frame(3800).sources.find(light => light.sun);
+    motion.set([{ ...lamp, id: 'lamp' }], 'scene-a', 3800, true);
+    const settingSun = motion.frame(4200).sources.find(light => light.sun);
+    motion.set([{ ...lamp, id: 'lamp' }], 'scene-a', 4250, true, undefined, false);
+    const shuttered = motion.frame(4250).sources;
+    const disabledSun = shuttered.find(light => light.sun);
+    const retainedLamp = shuttered.find(light => light.id === 'lamp');
     const automatic = { ...lamp, id: 'strip', ribbon: true, automaticRibbon: true };
     motion.set([automatic], 'scene-b', 5000, true);
     motion.set([{ ...automatic, automaticRibbon: false }], 'scene-b', 5100, true);
@@ -949,7 +953,7 @@ try {
     return { contexts, contextsBeforePaint, pixels, picking, frames, roomHover, paperHeight, windowJamb, transparentIntersection, largeRadius, ledReceivers, fallbackBelowFloor, fallbackAboveFloor, wallLighting, windowLight, revealSunlight, restoredLight, staticSize, backdropReady, backdropPixel,
       invalidBackdropReady, stairPixel, stairWithoutBackdrop, stairHit, floorLayers, worldBlending, modelBlending, markerIcon, markerBody, markerHit, markerChanged, furnitureOcclusion, unshadowed, shadowed,
       fullPixels, motionPixels, motionHit, settledPixels, hollowIcon, valueInk, coincident, atlas, steppedAtlas,
-      roomColor, ribbonColor, ribbonHit, solidRim, dashedRim, fading, settled, belowThreshold, withLamp, darkSun, risingSun, disabledSun, configuredRibbon,
+      roomColor, ribbonColor, ribbonHit, solidRim, dashedRim, fading, settled, belowThreshold, withLamp, darkSun, risingSun, settingSun, disabledSun, retainedLamp, configuredRibbon,
       failures: cards.map(card => card.failures()), held, recoveringFailures };
   }, { blendBytes: [...bytes], row }).catch(error => {
     for (const message of [...new Set([...errors, ...warnings])].slice(0, 12)) console.error(message);
@@ -1091,7 +1095,10 @@ try {
   assert.equal(evidence.darkSun.intensity, 0);
   assert.equal(evidence.risingSun.intensity, .2);
   assert.equal(evidence.risingSun.radius, 40, 'the new footprint appears with a smooth intensity change');
-  assert.equal(evidence.disabledSun, undefined, 'night and disabled gates clear solar light immediately');
+  assert.ok(evidence.settingSun.intensity > 0 && evidence.settingSun.intensity < evidence.risingSun.intensity,
+    'an astronomical sunset fades a departing source');
+  assert.equal(evidence.disabledSun, undefined, 'an explicit gate clears direct light immediately');
+  assert.ok(evidence.retainedLamp.intensity > 0, 'the aperture gate leaves artificial light alone');
   assert.equal(evidence.configuredRibbon?.automaticRibbon, false, 'an authored height switches the optical mode immediately');
   const [unlit, red, blue] = evidence.frames;
   assert.deepEqual(evidence.paperHeight, [0,0], 'the floor has no exposed side under exterior walls');

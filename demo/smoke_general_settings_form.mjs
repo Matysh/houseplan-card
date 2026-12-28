@@ -39,9 +39,9 @@ const out = await page.evaluate(async () => {
     && batteryField?.closest('.hpf-card')?.dataset.card === 'display'
     && batteryField.querySelectorAll('option').length === 3 && !batteryField.querySelector('.hpf-hint');
   // #1113 adds the approved External screens section before maintenance.
-  // --- AC1: six cards; legacy controls and assertions stay unchanged. ----
-  o.sixCardsInOrder = JSON.stringify(qa('.hpf-card').map((card) => card.dataset.card))
-    === JSON.stringify(['display', 'plan', 'fills', 'zigbee', 'external-screens', 'data']);
+  // --- AC1: five sections; legacy controls and assertions stay unchanged. ----
+  o.fiveSectionsInOrder = JSON.stringify(qa('.hpf-settings-pane').map((pane) => pane.dataset.settingsSection))
+    === JSON.stringify(['display', 'fills', 'zigbee', 'external-screens', 'data']);
   o.noLegacyMarkup = qa('.rhint, .srcrow, .dispsection, fieldset, .gsrow, .colorrow, .helpfieldlabel, select.areasel').length === 0;
   o.namedSelects = JSON.stringify(qa('select[name]').map(el => el.name).sort()) === JSON.stringify(['gs-device-battery','gs-show-lqi']) && qa('select[name]').every(el => el.getAttribute('aria-label'))
     && qa('input[type="radio"][name="gs-sun-ray-origin"]').length === 0;

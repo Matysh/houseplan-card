@@ -1284,7 +1284,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       await frame();
     };
     /**
-     * #718 AC8: General settings grow a status line under the moon switch once
+     * #718 AC8: Space lighting grows a status line under the moon switch once
      * the lazy moon chunk judged the opening. Wait for it, so the frame does
      * not depend on the chunk's timing; at phone width it wraps, it never
      * scrolls the dialog sideways.
@@ -1297,7 +1297,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       const body = dialog?.querySelector('.body');
       if (innerWidth <= 390 && (!dialog || dialog.scrollWidth > dialog.clientWidth + 1
           || (body && body.scrollWidth > body.clientWidth + 1))) {
-        throw new Error(`golden general-settings dialog overflows horizontally: ${scenario.id}`);
+        throw new Error(`golden space-settings dialog overflows horizontally: ${scenario.id}`);
       }
     };
     const settleCamera = async (card) => {
@@ -2726,7 +2726,6 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
     } else if (scenario.dialog === 'general-color') {
       card._openSettingsDialog();
       await card.updateComplete;
-      await moonStatusSettled(card);
       const dialog = card.renderRoot.querySelector('hp-dialog');
       const picker = [...(dialog?.querySelectorAll('hp-color-opacity') || [])]
         .find((item) => item.dataset.field === 'gs-fill-temp_cold');
@@ -2762,6 +2761,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       }
       await help?.updateComplete;
       const trigger = help?.renderRoot?.querySelector('.trigger');
+      if (scenario.moon) await moonStatusSettled(card);
       if (!dialog || !trigger)
         throw new Error(`golden space-settings help trigger missing: ${scenario.openHelp}`);
       trigger.scrollIntoView({ block: 'center', inline: 'nearest' });

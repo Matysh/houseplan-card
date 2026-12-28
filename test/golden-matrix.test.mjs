@@ -1408,11 +1408,11 @@ test('#718 AC8 static-background moon scenes: the chosen colour, the sky layer, 
     assert.equal(space.settings.bg_color, color);
   }
   // The harness checks the parent by background and waits for the status line
-  // when opening the General settings palette before the screenshot.
+  // when opening the Space lighting help before the screenshot.
   const harness = readFileSync(new URL('../demo/golden/harness.mjs', import.meta.url), 'utf8');
   assert.match(harness, /scenario\.bgMode === 'daynight'\s+\? card\.renderRoot\.querySelector\('\.hp-day-cycle-env'\)\s+: card\.renderRoot\.querySelector\('\.hp-moon-sky'\)/);
-  const generalPalette = harness.slice(harness.indexOf("scenario.dialog === 'general-color'"));
-  assert.match(generalPalette.slice(0, 200), /await moonStatusSettled\(card\);/);
+  const spaceHelp = harness.slice(harness.indexOf("scenario.dialog === 'space-help'"));
+  assert.match(spaceHelp.slice(0, 1050), /await moonStatusSettled\(card\);/);
   assert.match(harness, /hp-dialog \[data-moon-status\]/);
   assert.match(harness, /innerWidth <= 390/);
 });

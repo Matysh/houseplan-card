@@ -24,7 +24,13 @@ export class Plan3dLightMotion {
     return this.transition.from.map((v, i) => v + (this.sky[i] - v) * progress) as SkyRGB;
   }
 
-  set(sources: readonly Plan3dLight[], scope: string, time: number, motion: boolean, sky: SkyRGB = [1,1,1]): void {
+  set(sources: readonly Plan3dLight[], scope: string, time: number, motion: boolean, sky: SkyRGB = [1,1,1],
+    aperturesEnabled = true): void {
+    if (!aperturesEnabled) {
+      sources = sources.filter(source => !source.sun);
+      for (const [id, source] of this.stable) if (source.sun) this.stable.delete(id);
+      for (const [id, blend] of this.blends) if (blend.to.sun) this.blends.delete(id);
+    }
     if (this.scope !== scope || !motion) {
       this.sky = sky;
       this.transition = undefined;

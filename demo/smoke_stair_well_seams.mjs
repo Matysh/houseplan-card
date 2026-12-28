@@ -31,7 +31,7 @@ try {
     {id:'corner',kind:'straight',direction:'backward',angle:180,
       x:.4+15/240+.6+.000000008+offset[0],y:.6+15/240+.4+.000000008+offset[1],length:1.2,width:.8,color:'#2a3440'},
   ]});
-  floor.settings={...floor.settings,show_names:false,glow_enabled:false,wall_fill:{c:'#292929',a:1}};
+  floor.settings={...floor.settings,show_names:false,glow_enabled:false,time_lighting_3d:false,constant_light_3d:'day',wall_fill:{c:'#292929',a:1}};
   config.markers=[];
   config.settings={...config.settings,glow_enabled:false};
   await page.evaluate(async config=>{
