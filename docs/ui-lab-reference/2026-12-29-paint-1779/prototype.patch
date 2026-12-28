@@ -1,0 +1,1912 @@
+diff --git a/demo/ui-lab/app.mjs b/demo/ui-lab/app.mjs
+index 5fd48608ab5e1e3d4e837f2889db794691f2555a..d9a4723a3560aec9329fbcca01a73c3a6e2e3530 100644
+--- a/demo/ui-lab/app.mjs
++++ b/demo/ui-lab/app.mjs
+@@ -87,6 +87,8 @@ try {
+   await panel.updateComplete;
+   const card = panel.shadowRoot.querySelector('houseplan-card');
+   window.__lab = { panel, card, mock, notify, safety: window.__labSafety };
++  const { installPaint } = await import('./paint.mjs');
++  installPaint(card,mock);
+   const provenance = await (await fetch('/provenance.json')).json();
+   document.querySelector('#lab-provenance').textContent = `House Plan ${provenance.productVersion}\nCommit ${provenance.productCommit}\nFingerprint ${provenance.productFingerprint}\nHA Frontend ${provenance.frontendVersion}\nFurniture catalog ${provenance.furnitureCatalog?.version ?? 'unavailable'}\nDataset ${provenance.datasetId}\n${provenance.privateDataset ? 'Частный локальный снимок' : 'Синтетический демонстрационный план'}\nПодключение к HA отсутствует`;
+   // #1826: simplified furniture is not a loaded catalog; say why and how to recover.
+diff --git a/demo/ui-lab/mock-ha.mjs b/demo/ui-lab/mock-ha.mjs
+index 4a708655f1d157143428adc619cc70654fb3b926..b369bcad3a2b0a4fd46118e70754137070e9f542 100644
+--- a/demo/ui-lab/mock-ha.mjs
++++ b/demo/ui-lab/mock-ha.mjs
+@@ -140,7 +140,7 @@ export async function createMockHa(notify) {
+   let panel;
+   const hass = {
+     fetchWithAuth(path, init) {
+-      if (path === '/api/houseplan/assets/upload?purpose=background' && init?.method === 'POST') {
++      if (['/api/houseplan/assets/upload?purpose=background','/api/houseplan/assets/upload?purpose=decor'].includes(path) && init?.method === 'POST') {
+         return uploadBackground(init.body.get('file'));
+       }
+       return fetch(path, init);
+@@ -283,7 +283,7 @@ export async function createMockHa(notify) {
+     const lit = lampIds.filter(id => runtime.states[id].state === 'on');
+     return !lit.length ? 'false' : lit.length === lampIds.length ? 'true' : 'mixed';
+   }
+-  return { hass, setSky, altitudePreset, toggleLamps, lampState, snapshot, identity, sessionKey: KEY, datasetId: identity.datasetId, capturedAt: fixture.capturedAt,
++  return { hass, paintUrl: path => localUrls.get(path) || path, surface_finish_api: 1, setSky, altitudePreset, toggleLamps, lampState, snapshot, identity, sessionKey: KEY, datasetId: identity.datasetId, capturedAt: fixture.capturedAt,
+     attach(p) { panel = p; },
+     setDarkMode(value) { hass.themes = { ...hass.themes, darkMode: value }; if (panel) panel.hass = { ...hass }; }, persist };
+ }
+diff --git a/demo/ui-lab/paint-materials.mjs b/demo/ui-lab/paint-materials.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5d7acb18a12736ad1106931c09422f0090057161
+--- /dev/null
++++ b/demo/ui-lab/paint-materials.mjs
+@@ -0,0 +1,118 @@
++// UI Lab only. Shared tile generator for the picker and world-space finishes.
++export const labels={base:'Как в настройках пространства',paint:'Краска',wallpaper:'Обои',plaster:'Штукатурка',tile:'Плитка',wood:'Дерево',brick:'Кирпич',stone:'Камень',concrete:'Бетон',metal:'Металл',carpet:'Ковролин',image:'Своё изображение'};
++export const variants={wallpaper:['Под покраску','Полоса','Узор'],plaster:['Мелкая','Декоративная'],tile:['Квадрат','Кабанчик','Шестигранник'],wood:['Доска','Паркет-ёлочка','Ламинат'],stone:['Мрамор','Грубый камень']};
++export const tones={
++  paint:['#f5f0e5','#d8caba','#b3bdac','#8ba0ac','#547385','#344657','#d79d82','#c26d55','#d9af66','#839780','#337a78','#403b42'],
++  wallpaper:['#d4c2a8','#bbb9a6','#aab4bb','#b3928f','#426064','#232c3c'],
++  tile:['#dae6e5','#f8f6f1','#c4b397','#6d988a','#367182','#273d53'],
++  wood:['#d8b688','#f0d8b7','#b18157','#775341','#503c33'],
++  brick:['#ad5641','#eeeae2','#8a827e','#c3805b','#754237','#524343'],
++  concrete:['#a4a39f','#dddcd6','#bebdbc','#939393','#69696a','#373b41'],
++  stone:['#e8e5df','#c8bcac','#989c98','#424247'],
++  metal:['#a3adb5','#c6a05d','#292b2e','#b57755','#e2e4df','#576976'],
++  carpet:['#9c8979','#cfb794','#aea2a6','#778997','#586c60','#4f596e'],
++  plaster:['#dbd2c2','#ebdcc7','#c1bbb6','#929f99','#bd957d','#404c53']};
++export function choices(role){
++  const first=role==='floor'?['wood','tile','stone','carpet']:role==='reveal'?['paint','plaster','tile','brick']:
++    ['frame','leaf','sill'].includes(role)?['paint','wood','metal']:['paint','wallpaper','plaster'];
++  return ['base',...new Set([...first,...Object.keys(tones)]),...(['wall','column','floor','leaf','sill','reveal'].includes(role)?['image']:[])];
++}
++export const matte=f=>['brick','concrete','carpet'].includes(f.type)||f.type==='stone'&&f.variant===1;
++export const defaults=(type,manual)=>({type,color:manual&&!['wood','brick','stone','concrete'].includes(type)?manual:tones[type]?.[0]||'#e8e4de',
++  variant:0,gloss:['tile','stone'].includes(type)?2:['wood','metal'].includes(type)?1:0,
++  width:type==='brick'?25:type==='image'?60:30,height:type==='brick'?6.5:type==='image'?60:30,
++  seam:type==='brick'?9:type==='tile'?2:0,grout:type==='brick'?'#d8cabc':'#cbd0d1',stagger:type==='brick',scale:100,angle:0,x:0,y:0,lock:true,fit:0,cover:false});
++export function physicalSize(f) {
++ const k=f.scale/100;
++ if(f.type==='tile'&&f.variant===2)return [f.width,Math.sqrt(3)*f.width];
++ if(['brick','tile','image'].includes(f.type))return [f.width*2,f.height*2];
++ return ({wood:f.variant===1?[100*k,100*k]:[180*k,80*k],wallpaper:[52*k,52*k],metal:[60*k,60*k],plaster:[65*k,65*k],carpet:[45*k,45*k]})[f.type]||[110*k,110*k];
++}
++export function texture(f,img,side=512) {
++ const c=document.createElement('canvas'),s=side;
++ c.width=c.height=s;
++ const ctx=c.getContext('2d'),v=f.variant,type=f.type;
++ let seed=677,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
++ const block=(color,x=0,y=0,w=s,h=s)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
++ const tint=t=>t<0?'rgba(0,0,0,'+(-t)+')':'rgba(255,255,255,'+t+')';
++ const line=(x,y,x2,y2,t,width=1)=>{ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.strokeStyle=tint(t);ctx.lineWidth=width;ctx.stroke()};
++ function grain(n){
++  const pixels=ctx.getImageData(0,0,s,s),a=pixels.data;
++  for(let i=0;i<a.length;i+=4){const d=(rand()+rand()-1)*n;for(let j=i;j<i+3;j++)a[j]+=d}
++  ctx.putImageData(pixels,0,0);
++ }
++ function flecks(count,width,dim) {
++  for(let i=0;i<count;i++){
++   let x=rand()*s,y=rand()*s,r=(rand()+.08)*width;
++   ctx.fillStyle=tint((rand()-.56)*dim);ctx.beginPath();ctx.ellipse(x,y,r,r*(.2+rand()*.65),rand()*6.28,0,6.29);ctx.fill();
++  }
++ }
++ block(f.color);
++ if(type==='tile'&&v===2){
++  const r=s/Math.sqrt(3);
++  ctx.save();ctx.scale(1,1/Math.sqrt(3));ctx.strokeStyle=f.grout;ctx.lineWidth=Math.max(.1,f.seam*s/10/f.width);
++  for(let i=-1;i<4;i++)for(let j=-1;j<3;j++){
++   const x=(j+(i&1)*.5)*s,y=i*1.5*r;ctx.beginPath();
++   for(let p=0;p<6;p++)ctx.lineTo(x+r*Math.sin(p*Math.PI/3),y+r*Math.cos(p*Math.PI/3));
++   ctx.closePath();ctx.fillStyle=tint((rand()-.5)*.09);ctx.fill();if(f.seam)ctx.stroke();
++  }
++  ctx.restore();
++ }else if(['tile','brick','image'].includes(type)){
++  if(type==='image'&&f.cover){if(img)ctx.drawImage(img,0,0,s,s);return c}
++  const a=s/2,gx=Math.min(a-1,a*f.seam/10/f.width),gy=Math.min(a-1,a*f.seam/10/f.height);
++  block(f.grout);
++  for(let i=0;i<2;i++)for(let j=-1;j<2;j++){
++    const x=(j+(i&&f.stagger?.5:0))*a+gx/2,y=i*a+gy/2,w=a-gx,h=a-gy;
++    if(type==='image'&&img){ctx.drawImage(img,x,y,w,h);continue}
++    block(f.color,x,y,w,h);block(tint((rand()-.55)*(type==='brick'?.32:.08)),x,y,w,h);
++    block(tint(.12),x,y,w,1.3);block(tint(-.14),x,y+h-1.3,w,1.3);
++  }
++  if(type==='brick'){flecks(1800,s*.01,.21);grain(37)}
++ }else if(type==='wood'){
++  function plank(x,y,w,h){
++   block(f.color,x,y,w,h);block(tint((rand()-.53)*.21),x,y,w,h);
++   for(let i=0;i<Math.max(20,h);i++){
++    const k=rand()*w,l=y+rand()*h;
++    line(x+k,l,x+Math.min(w,k+rand()*w*.42),l+(rand()-.5)*2,(rand()-.63)*.2,rand()*1.8);
++   }
++   block(tint(-.34),x,y,w,1.4);block(tint(-.22),x,y,1.5,h);block(tint(.18),x,y+1.5,w,1);
++  }
++  if(v===1){
++    const d=s/8;ctx.save();ctx.translate(s/2,s/2);ctx.rotate(Math.PI/4);ctx.scale(Math.SQRT2,Math.SQRT2);
++    for(let i=-14;i<14;i++)for(let j=-3;j<=3;j++){
++     let x=(i+j*4)*d,y=(-i+j*4)*d;plank(x,y,4*d,d);ctx.save();ctx.translate(x+5*d,y);ctx.rotate(Math.PI/2);plank(0,0,4*d,d);ctx.restore();
++    }
++    ctx.restore();
++  }else{
++    const rows=v?7:4;
++    for(let i=0;i<rows;i++)for(let j=-1;j<2;j++)plank((j+(i%3)/3)*s,i*s/rows,s,s/rows);
++  }
++  grain(9);
++ }else if(type==='wallpaper'){
++  if(v===1)for(let i=0;i<4;i++){block(tint(-.14),i*s/4,0,s/10);block(tint(.42),i*s/4+s/10,0,s/80)}
++  if(v===2)for(let i=0;i<=4;i++)for(let j=0;j<=4;j++){
++    const x=(j+(i%2)/2)*s/4,y=i*s/4;
++    ctx.save();ctx.translate(x,y);
++    for(let p=0;p<4;p++){ctx.rotate(Math.PI/2);ctx.strokeStyle=tint(-.29);ctx.fillStyle=tint(.32);ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-s*.045,-s*.05,-s*.025,-s*.072,0,-s*.1);ctx.bezierCurveTo(s*.025,-s*.072,s*.045,-s*.05,0,0);ctx.fill();ctx.stroke()}
++    ctx.restore();
++  }
++  grain(13);
++ }else if(type==='metal'){
++  for(let y=0;y<s;y++){block(tint((rand()-.5)*.13+.055*Math.sin(y*12.566/s)),0,y,s,1);line(rand()*s,y,rand()*s,y,(rand()-.5)*.12)}
++ }else if(['stone','plaster','concrete','carpet'].includes(type)){
++  if(type==='stone'&&!v){
++   const image=ctx.getImageData(0,0,s,s),a=image.data;
++   for(let y=0;y<s;y++)for(let x=0;x<s;x++){
++    let u=x*2*Math.PI/s,t=y*2*Math.PI/s;
++    let off=Math.sin(u+t)+.6*Math.sin(4*u-3*t)+.18*Math.cos(12*u+4*t)+.09*Math.sin(34*t-12*u)+.025*Math.cos(94*u+42*t);
++    let wave=Math.abs(Math.sin(u-t*2+off*.74)),shade=-48*Math.exp(-32*wave)-18*Math.exp(-6*wave)+9*Math.sin(u+2*t+off*.8);
++    for(let k=0;k<3;k++)a[4*(y*s+x)+k]+=shade;
++   }
++   ctx.putImageData(image,0,0);grain(6);
++  }else{
++   if(type==='stone'||v||type==='concrete')flecks(2400,s*.04,type==='stone'?.17:.072);
++   flecks(1900,s*.006,.21);grain(type==='carpet'?72:type==='stone'?48:type==='concrete'?25:32);
++  }
++ }
++ return c;
++}
+diff --git a/demo/ui-lab/paint-world.mjs b/demo/ui-lab/paint-world.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..322ef85237f4991400d6fd694848ab50e446353d
+--- /dev/null
++++ b/demo/ui-lab/paint-world.mjs
+@@ -0,0 +1,538 @@
++import { texture, physicalSize, matte } from './paint-materials.mjs';
++
++const dot=([x,z],[a,b])=>x*a+z*b;
++const along=([x,,z],v)=>x*v[0]+z*v[1];
++const offset=([x,z],[a,b],n)=>[x+a*n,z+b*n];
++function inside([x,y],ring){
++ let yes=false;
++ for(let i=0,j=ring.length-1;i<ring.length;j=i++){
++  const [a,b]=ring[i],[c,d]=ring[j];
++  if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)yes=!yes;
++ }
++ return yes;
++}
++const pointRoom=(space,pt)=>space.rooms.find(r=>r.poly&&inside(pt,r.poly))?.id||'';
++function cut(poly,t,d,sign){
++ const out=[];
++ for(let i=0;i<poly.length;i++){
++  const a=poly[i],b=poly[(i+1)%poly.length],u=(along(a,t)-d)*sign,v=(along(b,t)-d)*sign;
++  if(u>=0)out.push(a);
++  if(u*v<0)out.push(a.map((x,j)=>x+(b[j]-x)*u/(u-v)));
++ }
++ return out;
++}
++function clip(poly,t,min,max){return cut(cut(poly,t,min,1),t,max,-1)}
++// Clipping interpolates the last two components along with XYZ. They give
++// each new vertex its weights on the source triangle while the cut moves.
++function pushFace(face,poly,source,edge){
++ if(!face.verts)return;
++ for(let i=2;i<poly.length;i++)for(const p of [poly[0],poly[i-1],poly[i]]){
++  face.verts.push(p[0],p[1],p[2]);
++  if(edge)face.columnU.push(edge.start+along(p,edge.t)-edge.lo);
++  if(source)face.tracks.push([source,p[3],p[4]]);
++ }
++}
++function fragments(poly,r,bounds,source,edge){
++ // The shell is float32, the analytical column perimeter is double. Keep
++ // triangles already on the perimeter intact so their shared edges weld.
++ if((edge||r.near)&&bounds.every(([t,d,sign])=>poly.every(p=>(along(p,t)-d)*sign>=-.001))){
++  pushFace(r,poly,source,edge);
++  return [];
++ }
++ if(bounds.some(([t,d,sign])=>poly.every(p=>(along(p,t)-d)*sign<-.00001)))return [poly];
++ const rest=[];
++ for(const [t,d,sign] of bounds){
++  if(!poly.length)break;
++  const outside=cut(poly,t,d,-sign);
++  if(outside.length>=3&&outside.some(p=>(along(p,t)-d)*sign<-.00001))rest.push(outside);
++  poly=cut(poly,t,d,sign);
++ }
++ if(poly.length>=3)pushFace(r,poly,source,edge);
++ return rest;
++}
++function columnFaces(k,column,unit){
++ const ring=k.columnBody(column,unit);
++ let perimeter=0;
++ const edges=ring.map(([x,z],i)=>{
++  const [u,v]=ring[(i+1)%ring.length],length=Math.hypot(u-x,v-z);
++  const t=[(u-x)/length,(v-z)/length],n=[-t[1],t[0]];
++  const lo=dot([x,z],t),start=perimeter;
++  perimeter+=length;
++  return {t,n,d:dot([x,z],n),lo,hi:lo+length,start};
++ });
++ const bounds=edges.map(({n,d})=>[n,d,1]);
++ const [x,z]=column.center,radius=Math.max(...ring.map(([u,v])=>Math.hypot(u-x,v-z)))+.1;
++ const near=tri=>!tri.every(p=>p[0]<x-radius)&&!tri.every(p=>p[0]>x+radius)
++   &&!tri.every(p=>p[2]<z-radius)&&!tri.every(p=>p[2]>z+radius);
++ return {column,ring,edges,near,side:{wrap:true},cap:{bounds,near}};
++}
++function shellGeometry(k,face){
++ const geo=new k.BufferGeometry();
++ geo.setAttribute('position',new k.Float32BufferAttribute(face.verts,3));geo.computeVertexNormals();
++ return geo;
++}
++// A wall is built from rectangular bands. One long edge above a row of
++// windows can touch several shorter edges below it. Pairing whole edges
++// leaves seams. Sweep their endpoints in wall coordinates instead.
++function wallOutline(part){
++ const pos=part.mesh.geometry.attributes.position,[tx,tz]=part.face.t;
++ const along=i=>pos.getX(i)*tx+pos.getZ(i)*tz;
++ const horizontal=[],vertical=[],points=[],eps=.002;
++ for(let i=0;i<pos.count;i++){
++  const j=i%3===2?i-2:i+1;
++  const x=along(i),u=along(j),y=pos.getY(i),v=pos.getY(j);
++  if(y===v)horizontal.push([y,x,i],[y,u,j]);
++  else if(Math.abs(x-u)<eps){
++   const axis=(x+u)/2;
++   vertical.push([axis,y,i],[axis,v,j]);
++  }
++ }
++ for(const events of [horizontal,vertical]){
++  events.sort((a,b)=>a[0]-b[0]);
++  for(let i=0;i<events.length;){
++   const start=i++;
++   while(i<events.length&&events[i][0]-events[start][0]<eps)i++;
++   const row=events.slice(start,i).sort((a,b)=>a[1]-b[1]);
++   // Only an odd number of endpoints changes inside to outside or vice versa.
++   for(let j=0;j<row.length;){
++    const first=j++,[,at,index]=row[first];
++    while(j<row.length&&row[j][1]-at<eps)j++;
++    if((j-first)%2)points.push(pos.getX(index),pos.getY(index),pos.getZ(index));
++   }
++  }
++ }
++ return points;
++}
++// Split the same visible masonry used by the renderer. Columns own only
++// the exposed parts of their perimeter and cap, never a second solid.
++function collectShell(meshes,shell,live){
++ const {runs,ends,caps,columns}=shell;
++ const tops=[...columns.map(c=>c.cap),...caps];
++ for(const r of [...tops,...runs,...ends,...columns.map(c=>c.side)]){
++  r.verts=!live||live.has(r)?[]:null;
++  if(r.wrap)r.columnU=[];
++  r.tracks=[];
++ }
++ for(const mesh of meshes){
++  if(!mesh.userData.paintWall)continue;
++  const a=mesh.geometry.attributes.position.array;
++  for(let i=0;i<a.length;i+=9){
++   const tri=[[a[i],a[i+1],a[i+2],1,0],[a[i+3],a[i+4],a[i+5],0,1],[a[i+6],a[i+7],a[i+8],0,0]];
++   const source=live?{a,i}:null;
++   let remaining=[tri];
++   if(tri.every(q=>q[1]===tri[0][1])){
++    if(tri[0][1]<=0)continue;
++    for(const cap of tops){
++     if(!remaining.length)break;
++     if(cap.near&&!cap.near(tri))continue;
++     remaining=remaining.flatMap(poly=>fragments(poly,cap,cap.bounds,source));
++    }
++    continue;
++   }
++   for(const c of columns){
++    if(!remaining.length||!c.near(tri))continue;
++    const edge=c.edges.find(e=>tri.every(q=>Math.abs(along(q,e.n)-e.d)<.012)
++     &&tri.some(q=>along(q,e.t)>e.lo+.001)&&tri.some(q=>along(q,e.t)<e.hi-.001));
++    if(edge)remaining=remaining.flatMap(poly=>fragments(poly,c.side,[[edge.t,edge.lo,1],[edge.t,edge.hi,-1]],source,edge));
++   }
++   for(const poly of remaining)for(const set of [runs,ends]){
++    const matches=set.filter(r=>poly.every(q=>Math.abs(along(q,r.n)-r.d)<.08)&&
++     poly.some(q=>along(q,r.t)>r.lo-r.half-.02)&&poly.some(q=>along(q,r.t)<r.hi+r.half+.02));
++    if(!matches.length)continue;
++    for(const r of matches){
++     if(!r.verts)continue;
++     const left=matches.some(q=>q!==r&&q.hi<=r.lo+.01),right=matches.some(q=>q!==r&&q.lo>=r.hi-.01);
++     pushFace(r,clip(poly,r.t,r.lo-(left?0:r.half*2),r.hi+(right?0:r.half*2)),source);
++    }
++    break;
++   }
++  }
++ }
++}
++const roomTitle=(m,id)=>m.rooms.find(r=>r.id===id)?.name||'Комната';
++const faces={door:'Дверь',gate:'Ворота',window:'Окно',passage:'Проход',opening:'Проход',arch:'Проход'};
++const slotNames={burners:'Конфорки',controls:'Панель управления',hob:'Варочная поверхность',fittings:'Фурнитура',fronts:'Фасады',linen:'Простыня',inner:'Внутренняя отделка',soil:'Грунт',foliage:'Листва',logs:'Поленья',ornaments:'Шары',paper:'Упаковка',ribbon:'Лента',snow:'Снег или мех',coat:'Шуба и колпак',scarf:'Шарф',cuff:'Светлая отделка',skin:'Лицо и руки',eyes:'Глаза',cable:'Провод',garland:'Мишура',lights:'Лампочки',stars:'Звёзды',berries:'Ягоды',needles:'Хвоя',legs:'Опоры',top:'Столешница',frame:'Каркас',back:'Спинка',seat:'Сиденье',pillows:'Подушки',glass:'Стекло',wood:'Дерево',doors:'Дверцы',base:'Основание',body:'Корпус',front:'Фасад',metal:'Металл',fabric:'Ткань',screen:'Экран',handles:'Ручки',shelf:'Полка',shelves:'Полки',cover:'Покрытие',tread:'Ступени',riser:'Подступенки',posts:'Стойки перил',handrail:'Перила',mattress:'Матрас',blanket:'Покрывало',headboard:'Изголовье',cushions:'Подушки',trim:'Отделка',bedding:'Постельное бельё',ceramic:'Керамика',worktop:'Рабочая поверхность',door:'Дверца',hardware:'Ручки',feet:'Опоры',drawer:'Ящики',drawers:'Ящики',countertop:'Столешница',textile:'Ткань',panel:'Панель',arm:'Подлокотники',arms:'Подлокотники',side:'Боковины',sides:'Боковины',basin:'Чаша',tap:'Смеситель',pillow:'Подушка',pot:'Горшок',leaves:'Листья',water:'Вода',lid:'Крышка',sink:'Раковина',faucet:'Смеситель',stand:'Подставка'};
++const modelTitle=name=>Object.entries({table:'Стол',sofa:'Диван',bed:'Кровать',wardrobe:'Шкаф',cabinet:'Шкаф',kitchen:'Кухонный гарнитур',chair:'Стул',armchair:'Кресло',desk:'Письменный стол',fridge:'Холодильник',refrigerator:'Холодильник',bathtub:'Ванна',shower:'Душ',toilet:'Унитаз',sink:'Раковина',washing:'Стиральная машина',tv:'Телевизор',shelf:'Стеллаж',computer:'Компьютер',plant:'Растение'}).find(([s])=>name?.startsWith(s))?.[1]||name?.replaceAll('_',' ')||'Модель';
++const stairColors={'stair.tread':'#b89f80','stair.riser':'#eeede6','stair.frame':'#dddcd5','stair.posts':'#494b49','stair.handrail':'#ae9273'};
++
++function makeTargets(h,space,unit,ui) {
++ const w=h.world,p=h.presentation.world,k=w.paintKit,targets=new Map(),parts=[],pickMat=new k.MeshBasicMaterial({side:k.DoubleSide});
++ function target(id,info) {
++  let obj=targets.get(id);
++  if(!obj){obj={id,parts:[],...info};targets.set(id,obj)}
++  return obj;
++ }
++ function part(obj,key,role,label,geometry,options={}){
++  if(!geometry.attributes.position.count){geometry.dispose();return}
++  const mesh=new k.Mesh(geometry,pickMat);
++  const rec={obj,key,role,label,mesh,storage:[obj.id+'/'+key],...options};
++  obj.parts.push(rec);parts.push(rec);mesh.userData.part=rec;
++ }
++ for(const [id,{mesh}] of w.roomMeshes){
++  const obj=target('floor:'+id,{type:'floor',title:roomTitle(space,id)+', пол',room:id});
++  part(obj,'floor','floor','Пол',mesh.geometry.clone(),{color:'#'+mesh.material.color.getHexString()});
++ }
++ const sides=[],ends=[],tops=[];
++ for(const a of [...space.wall_segments||[],...space.partitions||[]]){
++  if(!(a.cm>0))continue;
++  const [x,y]=a.a,[u,v]=a.b,len=Math.hypot(u-x,v-y);
++  if(len<.01)continue;
++  const reverse=u<x-.00001||Math.abs(x-u)<.00001&&v<y;
++  const t=[(u-x)/len,(v-y)/len].map(q=>reverse?-q:q),n=[-t[1],t[0]],half=a.cm*unit/2,mid=[(x+u)/2,(y+v)/2];
++  const lo=dot(reverse?a.b:a.a,t),hi=lo+len,center=dot(a.a,n);
++  const base={t,n,lo,hi,center,half,id:a.id,reverse};
++  tops.push({...base,verts:[],room:'',d:center,sign:0});
++  for(const sign of [-1,1]){
++    const room=pointRoom(space,offset(mid,n,sign*Math.min(half,1)));
++    sides.push({...base,room,d:center+sign*half,sign,verts:[]});
++    ends.push({...base,room,t:n,n:t,lo:center-half,hi:center+half,d:sign>0?hi:lo,sign,verts:[]});
++  }
++ }
++ // Join a run only on the same side of one room. Derive faces from the actual
++ // section mesh, including lintels, sill aprons and the real jamb cutouts.
++ function merge(items){
++  const result=[];
++  for(const face of items.sort((a,b)=>a.lo-b.lo)){
++   const r=result.find(b=>dot(b.t,face.t)>.9999999&&b.sign===face.sign&&b.room===face.room&&Math.abs(b.d-face.d)<.02&&Math.abs(b.half-face.half)<.02&&Math.abs(b.hi-face.lo)<.02);
++   if(r){r.hi=face.hi;r.segments.push(face)}
++   else result.push({...face,segments:[face]});
++  }
++  return result;
++ }
++ const runs=merge(sides),caps=merge(tops).sort((a,b)=>b.half-a.half||(b.hi-b.lo)-(a.hi-a.lo));
++ const columns=(space.wall_columns||[]).map(c=>columnFaces(k,c,unit));
++ for(const r of caps)r.bounds=[[r.t,r.lo-r.half,1],[r.t,r.hi+r.half,-1],[r.n,r.d-r.half,1],[r.n,r.d+r.half,-1]];
++ const shell={runs,ends,caps,columns};
++ // Preserve the full projection for panels even when entering a lowered view.
++ collectShell((w.cut?w.shadowBody:w.structure).children,shell);
++ for(const {column,side,cap,ring,edges} of columns){
++  // A column can be entirely inside a junction at full height. Keep a
++  // projection for all four sides, even if only its cap is pickable there.
++  // The actual painted triangles still come exclusively from joinedCut.
++  if(w.cut&&!side.verts.length){
++   const high=w.cut.source.full;
++   for(const [i,[x,z]] of ring.entries()){
++    const [u,v]=ring[(i+1)%ring.length];
++    pushFace(side,[[x,0,z],[x,high,z],[u,high,v],[u,0,v]],null,edges[i]);
++   }
++  }
++  if(!side.verts.length&&!cap.verts.length)continue;
++  const obj=target('column:'+column.id,{type:'column',title:'Колонна',room:pointRoom(space,column.center)});
++  for(const face of [side,cap]){
++   if(!face.verts.length)continue;
++   part(obj,'column',face===side?'column':'top',obj.title,shellGeometry(k,face),{
++    face,columnU:face.columnU,color:p.display.wallFill.c,duplicate:!!obj.parts.length});
++  }
++ }
++ for(const [type,items] of [['wall',runs],['end',ends],['top',caps]]){
++  for(const r of items){
++   if(!r.verts.length)continue;
++   const obj=target(type+':'+r.id+':'+r.sign,{type,room:r.room,title:type==='end'?'Торец стены':type==='top'?'Верх стены':r.room?roomTitle(space,r.room)+', внутренняя сторона стены':'Фасад',run:r});
++   const geo=shellGeometry(k,r);
++   const storage=(r.segments||[r]).map(q=>type+':'+q.id+':'+(q.reverse?-r.sign:r.sign));
++   part(obj,type,type,obj.title,geo,{face:r,storage,color:type==='top'?p.display.color:p.display.wallFill.c,tangent:r.sign>0?r.t:r.t.map(x=>-x)});
++  }
++ }
++ const groups=new Map();
++ for(const a of p.physical.openings){
++  const {center,normal}=a.axis;
++  const rooms=[1,-1].map(n=>pointRoom(space,offset(center,normal,n)));
++  groups.set(a.id,{a,rooms,pieces:new Map()});
++ }
++ function surface(id,s,panel){
++  const g=groups.get(id);
++  if(!g||!s.points?.length)return;
++  if(p.display.hideOpenings&&!['jamb-reveal','opening-lintel-underside'].includes(s.kind))return;
++  const kind=s.kind;
++  let key='detail';
++  if(kind==='jamb-reveal'||kind==='opening-lintel-underside')key='reveal';
++  else if(kind.startsWith('window-sill'))key='sill';
++  else if(kind.startsWith('window-sash')||kind==='door-frame')key='frame';
++  else if(kind.startsWith('leaf-')||kind==='door-stile'||kind==='door-rail'){
++   const leaf=g.a.leaves?.find(l=>l.leaf===panel?.leaf);
++   const positive=leaf?dot(leaf.closedVector,g.a.axis.tangent)>0:g.a.face.side===1;
++   let reverse=kind==='leaf-back';
++   if(kind==='door-rail'||kind==='door-stile'){
++    // The glazing sits on the centre plane. Use the actual moved rail
++    // positions, then map their signed offsets to the closed leaf's rooms.
++    const glass=panel?.surfaces.find(v=>v.kind==='door-glass')?.points;
++    if(glass){
++     const [a,b]=glass.map(v=>v.point),normal=[a[1]-b[1],b[0]-a[0]];
++     reverse=s.points.reduce((sum,v)=>sum+dot(v.point,normal)-dot(a,normal),0)<-.01;
++    }
++   }
++   key=positive!==reverse?'leaf0':'leaf1';
++  }else if(s.material==='wall-top'||s.material==='wall-side')return;
++  // A moving leaf and its fixed casing use different cut heights.
++  const bucket=key+(panel&&w.cut?':panel':'');
++  if(!g.pieces.has(bucket))g.pieces.set(bucket,[]);
++  g.pieces.get(bucket).push([s.points.map(({point:[x,y],z})=>[x,y,z])]);
++ }
++ for(const s of p.physical.openingSurfaces)surface(s.id,s);
++ for(const panel of p.panels)for(const s of panel.surfaces)surface(panel.id,s,panel);
++ for(const [id,{a,rooms,pieces}] of groups){
++  if(!pieces.size)continue;
++  const obj=target('opening:'+id,{type:'opening',kind:a.type,rooms,axis:a.axis,title:faces[a.type]||'Проход'});
++  for(const key of ['leaf0','leaf1','frame','reveal','sill','detail']){
++   if(!pieces.has(key)&&!pieces.has(key+':panel'))continue;
++   const room=rooms[+key.at(-1)];
++   const label=({frame:a.type==='window'?'Рама':'Коробка',reveal:'Откосы',sill:'Подоконник',detail:''})[key]??(room?'Полотно со стороны '+roomTitle(space,room):'Полотно снаружи');
++   for(const panel of [false,true]){
++    const list=pieces.get(key+(panel?':panel':''));
++    if(!list)continue;
++    part(obj,key,key.startsWith('leaf')?'leaf':key,label,k.planFaceMesh(list),{
++     opening:id,panel,duplicate:panel&&pieces.has(key),color:p.display.openingAccent3d?.c||'#ebdfcf'});
++   }
++  }
++ }
++ const slots=new Map();
++ function item(mesh,id,key){
++  if(!id||!mesh.geometry)return;
++  const sh=p.modelShapes?.find(x=>x.id===id);
++  const stairs=id.startsWith('stair:');
++  const obj=target('item:'+id,{type:'item',item:id,title:stairs?'Лестница':ui.card._furnitureCatalog?.item(sh?.name||'')?.name?.ru||modelTitle(sh?.name),stairs});
++  if(stairs)key=key?.replace('furn.','stair.');
++  const slot=sh?.stock?.finishes?.find(f=>f.key===key);
++  const color=slot?.color||stairColors[key]||sh?.material_colors?.[key]||sh?.finishes?.find(f=>f.key===key)?.color;
++  const name=key?.split('.').pop();
++  const label=color?(slotNames[name]||name):'';
++  const geometry=mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
++  const group=obj.id+'/'+key;
++  part(obj,key||'detail',color?'item':'detail',label,geometry,{color,duplicate:slots.has(group)});
++  slots.set(group,true);
++ }
++ w.labModels.group.updateMatrixWorld(true);
++ if(ui.active)w.labModels.group.traverse(o=>{if(o.isMesh)item(o,o.userData.paintItem,o.userData.paintSlot)});
++ w.stairs.updateMatrixWorld(true);
++ if(ui.active)for(const o of w.stairs.children)if(o.isMesh)item(o,o.userData.plan3dPick?.id,o.userData.paintSlot);
++ for(const obj of targets.values()){
++  obj.fields=obj.parts.filter(t=>t.label&&!t.duplicate);
++  if(!obj.stairs)continue;
++  for(const [key,color] of Object.entries(stairColors))if(!obj.fields.some(t=>t.key===key)){
++   obj.fields.push({obj,key,role:'item',label:slotNames[key.slice(6)],color,storage:[obj.id+'/'+key]});
++  }
++ }
++ return {targets,parts,pickMat,shell};
++}
++
++function mapped(k,part,f,unit,face) {
++ const geo=face?shellGeometry(k,face):part.mesh.geometry.clone(),pos=geo.attributes.position,n=geo.attributes.normal;
++ const columnU=face?face.columnU:part.columnU;
++ const angle=f.angle*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
++ const [width,height]=physicalSize(f),uv=[];
++ let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
++ for(let i=0;i<pos.count;i++){
++  const x=pos.getX(i)/unit,y=pos.getY(i)/unit,z=pos.getZ(i)/unit;
++  const flat=!n||Math.abs(n.getY(i))>.7;
++  const u=flat?x:columnU?columnU[i]/unit:part.tangent?x*part.tangent[0]+z*part.tangent[1]:x*n.getZ(i)-z*n.getX(i);
++  const v=flat?-z:y;
++  const a=u*cos+v*sin,b=v*cos-u*sin;
++  x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b);uv.push(a,b);
++ }
++ if(face)[x0,x1,y0,y1]=part.fullUV;
++ else part.fullUV=[x0,x1,y0,y1];
++ const w=Math.max(.001,x1-x0),h=Math.max(.001,y1-y0);
++ let ratio=f.aspect||1,sx=1,sy=1;
++ if(f.fit!==2){
++  if((w/h>ratio)===(f.fit===0))sy=ratio*h/w;
++  else sx=w/h/ratio;
++ }
++ for(let i=0;i<uv.length;i+=2){
++  if(f.cover){
++   uv[i]=((uv[i]-x0)/w-.5)*sx+.5;
++   uv[i+1]=((uv[i+1]-y0)/h-.5)*sy+.5;
++  }else{
++   uv[i]=(uv[i]-f.x)/width;uv[i+1]=(uv[i+1]-f.y)/height;
++  }
++ }
++ if(face){
++  const attribute=geo.attributes.position;
++  const du=sin/unit*(f.cover?sx/w:1/width),dv=cos/unit*(f.cover?sy/h:1/height);
++  // UVs at height zero are invariant, including rotated and fitted textures.
++  for(let i=0;i<face.tracks.length;i++){
++   const j=i*2,y=attribute.getY(i),vertical=Math.abs(n.getY(i))<.7;
++   face.tracks[i].push(vertical?du:0,vertical?dv:0,vertical?uv[j]-du*y:uv[j],vertical?uv[j+1]-dv*y:uv[j+1]);
++  }
++ }
++ geo.setAttribute('uv',new k.Float32BufferAttribute(uv,2));
++ return geo;
++}
++function clear(group){
++ const disposed=new Set();
++ for(const child of [...group.children]){
++  if(!child.userData.shared)child.geometry.dispose();
++  if(disposed.has(child.material))continue;
++  disposed.add(child.material);
++  if(child.material.map)child.material.map.dispose();
++  child.material.dispose();
++ }
++ group.clear();
++}
++
++// Between topology changes the renderer moves only the existing vertices.
++// Follow those exact triangles without re-splitting faces or rebuilding maps.
++function moveFinish(part){
++ const geo=part.current.geometry,{position,uv}=geo.attributes;
++ let changed=false;
++ for(let j=0;j<part.face.tracks.length;j++){
++  const [{a,i},b,c,du,dv,u,v]=part.face.tracks[j];
++  const y=Math.fround(a[i+1]*b+a[i+4]*c+a[i+7]*(1-b-c));
++  if(y===position.getY(j))continue;
++  position.setY(j,y);
++  uv.setXY(j,u+du*y,v+dv*y);
++  changed=true;
++ }
++ if(changed){
++  position.needsUpdate=uv.needsUpdate=true;
++  geo.boundingSphere=null;geo.boundingBox=null;
++ }
++}
++
++export class PaintWorld {
++ constructor(ui,h,space,unit) {
++  this.ui=ui;this.h=h;this.unit=unit;this.space=space;this.k=h.world.paintKit;
++  Object.assign(this,makeTargets(h,space,unit,ui));
++  this.objects=this.parts.map(p=>p.mesh);
++  this.cut=h.world.cut;
++  if(this.cut)this.cut.updateFinishes=this.syncCut=()=>this.followCut();
++  this.ray=new this.k.Raycaster();
++  this.finish=new this.k.Group();this.lines=new this.k.Group();
++  for(const g of [this.finish,this.lines]){g.userData.hpLightTransparent=true;h.world.scene.add(g)}
++ }
++ dispose(){
++  if(this.cut&&this.cut.updateFinishes===this.syncCut)this.cut.updateFinishes=undefined;
++  for(const g of [this.finish,this.lines]){clear(g);g.removeFromParent()}
++  this.objects.forEach(o=>o.geometry.dispose());this.pickMat.dispose();
++ }
++ hit(x,y){
++  const r=this.h.canvas.getBoundingClientRect(),u=(x-r.left)/r.width,v=(y-r.top)/r.height;
++  if(u<0||u>1||v<0||v>1)return;
++  const cam=this.h.frame.camera;
++  const at=z=>new this.k.Vector3(2*u-1,1-2*v,z).unproject(cam);
++  const a=at(-1);this.ray.set(a,at(1).sub(a).normalize());
++  const hit=this.ray.intersectObjects(this.objects,false)[0];
++  if(!hit)return;
++  const part=hit.object.userData.part,obj=part.obj;
++  const side=obj.axis&&dot(obj.axis.normal,[this.ray.ray.direction.x,this.ray.ray.direction.z])>0?1:0;
++  let segment=0;
++  if(obj.run?.segments){
++   const s=dot([hit.point.x,hit.point.z],obj.run.t);
++   segment=Math.max(0,obj.run.segments.findIndex(r=>s<=r.hi&&s>=r.lo));
++  }
++  return {id:obj.id,side,segment};
++ }
++ draw(){
++  if(!this.h.frame||!this.h.canvas.isConnected)return;
++  this.h.viewport.present({...this.h.frame},true);
++ }
++ followCut(force=false){
++  for(const step of this.openingSteps)step();
++  if(!this.masonry.length)return;
++  const joined=this.h.world.joinedCut.children;
++  if(!force&&this.cutMesh===joined[0]){
++   for(const part of this.masonry)if(part.current.visible)moveFinish(part);
++   return;
++  }
++  this.cutMesh=joined[0];
++  collectShell(joined,this.shell,new Set(this.masonry.map(part=>part.face)));
++  for(const part of this.masonry){
++   const mesh=part.current;
++   mesh.visible=!!part.face.verts.length;
++   if(!mesh.visible)continue;
++   mesh.geometry.dispose();
++   mesh.geometry=mapped(this.k,part,part.finish,this.unit,part.face);
++  }
++ }
++ paint(){
++  const {ui,h,k}=this,config=ui.finishes(),world=h.presentation.world;
++  const live=new Set(), shared=new Map();
++  for(const part of this.parts){
++   const item=part.role==='item',floor=part.role==='floor';
++   let f=part.storage.map(id=>config[id]).find(Boolean);
++   if(item)continue;
++   if(!f||f.type==='base'||part.role==='detail'||world.contrastColors)continue;
++   let img=f.type==='image'&&ui.loaded.get(f.asset);
++   if(f.type==='image'&&!img){ui.loadImage(f.asset);continue}
++   const sig=part.role+':'+JSON.stringify(f);
++   if(part.current&&part.current.userData.sig===sig){live.add(part.current);shared.set(sig,part.current.material);continue}
++   const geo=mapped(k,part,f,this.unit);
++   let mat=shared.get(sig);
++   if(!mat){
++   const tex=f.type==='paint'?null:new k.CanvasTexture(f.type==='image'&&f.cover?img:texture(f,img,f.type==='image'?1536:512));
++   if(tex){
++    tex.colorSpace=k.SRGBColorSpace;tex.anisotropy=8;
++    tex.wrapS=tex.wrapT=f.cover?k.ClampToEdgeWrapping:k.RepeatWrapping;
++   }
++   const translucent=!ui.active&&world.display.transparentWalls3d&&['wall','top','end','reveal','column'].includes(part.role);
++   const alpha=translucent?(part.role==='top'?world.display.opacity:world.display.wallFill.a):1;
++   const opts={color:tex?'#ffffff':f.color,side:k.DoubleSide,transparent:floor||alpha<1,opacity:alpha,
++    depthWrite:!floor&&alpha===1,map:tex,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:floor?24:-5};
++   const pbr=(f.gloss&&!matte(f))||f.type==='metal';
++   if(pbr){
++    const src=new k.MeshStandardMaterial({...opts,roughness:f.gloss===2?.22:f.gloss===1?.49:.88,metalness:f.type==='metal'?.78:0});
++    mat=h.world.light.modelMaterial(src);mat.vertexColors=false;src.dispose();
++   }else mat=h.world.light.material(opts,!floor,floor);
++   if(f.cover&&f.fit===1){
++    const orig=mat.onBeforeCompile,key=mat.customProgramCacheKey,fill=new k.Color(f.color);
++    mat.onBeforeCompile=shader=>{
++     orig(shader);
++     shader.uniforms.paintFill={value:fill};
++     shader.fragmentShader='uniform vec3 paintFill;\n'+shader.fragmentShader.replace('#include <map_fragment>',
++      '#include <map_fragment>\nif(any(lessThan(vMapUv,vec2(0.)))||any(greaterThan(vMapUv,vec2(1.))))diffuseColor.rgb=paintFill;');
++    };
++    mat.customProgramCacheKey=()=>key()+'-lab-fit';
++   }
++   shared.set(sig,mat);
++   }
++   const mesh=new k.Mesh(geo,mat);mesh.userData.sig=sig;mesh.userData.hpLightTransparent=true;
++   const state=floor&&!ui.active&&['temp','lqi','light'].includes(this.space.rooms.find(r=>r.id===part.obj.room)?.settings?.fill_mode||world.display.fill);
++   part.finish=f;
++   if(this.cut&&part.opening){
++    const steps=[];
++    this.cut.bindOpening(part.opening,[mesh],steps,part.panel);
++    part.step=steps[0];
++   }
++   mesh.renderOrder=floor?(state?-2.1:-1.8):1;part.current=mesh;this.finish.add(mesh);live.add(mesh);
++  }
++  for(const mesh of [...this.finish.children])if(!live.has(mesh)){
++   mesh.geometry.dispose();
++   if(shared.get(mesh.userData.sig)!==mesh.material){mesh.material.map?.dispose();mesh.material.dispose()}
++   mesh.removeFromParent();
++  }
++  for(const part of this.parts)if(part.current&&!live.has(part.current)){part.current=null;part.step=null}
++  if(this.cut){
++   this.openingSteps=this.parts.filter(p=>p.current&&p.step).map(p=>p.step);
++   this.masonry=this.parts.filter(p=>p.current&&p.face);
++   this.followCut(true);
++  }
++ }
++ highlight(){
++  const {ui,k}=this;
++  clear(this.lines);
++  if(!ui.active)return;
++  const selected=ui.selected(),hover=this.targets.get(ui.hover);
++  const focus=ui.hoverKey||ui.openKey;
++  const group=ui.group?ui.peers():[];
++  for(const obj of new Set([selected,hover,...group].filter(Boolean))){
++   const current=selected===obj;
++   for(const part of obj.parts){
++    const emphasis=current&&focus&&part.key!==focus;
++    const outline=part.role==='wall'||part.role==='end'
++     ?new k.BufferGeometry().setAttribute('position',new k.Float32BufferAttribute(part.outline??=wallOutline(part),3))
++     :new k.EdgesGeometry(part.mesh.geometry,28);
++    const edge=new k.LineSegments(outline,new k.LineBasicMaterial({
++     color:ui.accent,transparent:true,opacity:emphasis?.32:current?1:.8,depthWrite:false,toneMapped:false}));
++    edge.renderOrder=10;edge.userData.hpLightTransparent=true;
++    edge.material.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\ngl_Position.z-=.00005*gl_Position.w;')};
++    this.lines.add(edge);
++    if((current||group.includes(obj))&&!ui.reduce&&(ui.pulsing||ui.flash)){
++     const floor=part.role==='floor';
++     const wash=new k.Mesh(part.mesh.geometry,new k.MeshBasicMaterial({color:ui.accent,side:k.DoubleSide,transparent:true,
++      depthWrite:false,polygonOffset:true,polygonOffsetUnits:floor?12:-9,opacity:.08}));
++     wash.userData.shared=true;wash.userData.hpLightTransparent=true;wash.renderOrder=9;this.lines.add(wash);
++    }
++   }
++  }
++  ui.animate();
++ }
++}
+diff --git a/demo/ui-lab/paint.css b/demo/ui-lab/paint.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..747e8fb0354d92e60c7e5cbb53480fafbe0c95da
+--- /dev/null
++++ b/demo/ui-lab/paint.css
+@@ -0,0 +1,97 @@
++:host([painting]) :is(.devlayer,.summary-overlay,.header-action,.summary-control,[data-hp^=summary-],[data-hp=space-add],[data-hp=space-settings],.roomname,.hp-props,.roomlabels,.openlock,.home-arrow,.stage .tooltip) {display:none!important}
++:host([painting]) .stage :is(.room,.opening,.dev,.wall,.deco,[data-hp=room],[data-hp=door],[data-hp=stair]) {pointer-events:none!important}
++#paint-editor {--a:var(--accent-color,#e99a00);--fg:var(--primary-text-color);--sub:var(--secondary-text-color);--bg:var(--card-background-color,#24252b);--stroke:color-mix(in srgb,var(--fg) 14%,transparent);--soft:color-mix(in srgb,var(--fg) 6%,transparent);--line:color-mix(in srgb,black 43%,var(--bg));--tint:color-mix(in srgb,var(--a) 10%,var(--bg));--pad:16px;position:fixed;inset:0;pointer-events:none;z-index:205;color:var(--fg);font:14px/1.35 Roboto,Arial,sans-serif}
++#paint-editor * {box-sizing:border-box}
++#paint-editor [hidden],#paint-editor[hidden]{display:none!important}
++#paint-editor :is(.p-hint,.p-tools,.p-modal>div) {pointer-events:auto;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px #0003,0 1px 3px #0001}
++#paint-editor :is(button:not(:where(.hp-prop-action)),select,.p-upload){color:inherit;font:inherit;background:transparent;border:1px solid var(--stroke);border-radius:8px;outline:0;min-width:0;transition:background .15s,border-color .15s}
++#paint-editor :is(button:not(:where(.hp-prop-action)),.p-upload){cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 12px;font-weight:500;line-height:1.25}
++#paint-editor :is(button:not(:where(:disabled,.hp-prop-action)),.p-upload):hover {background-color:var(--soft)}
++#paint-editor button:not(:where(.hp-prop-action)):disabled{opacity:.42;cursor:default}
++#paint-editor :is(button:not(:where(.hp-prop-action)),select,.p-upload):focus-visible{outline:2px solid var(--a);outline-offset:2px}
++#paint-editor button.primary{background:var(--a);color:var(--text-primary-color,#fff);border-color:transparent}
++#paint-editor button.primary:hover{background:color-mix(in srgb,var(--a) 90%,white)}
++#paint-editor button.selected{border-color:var(--a);background:var(--tint)}
++#paint-editor ha-icon{--mdc-icon-size:20px;flex-shrink:0;line-height:1;pointer-events:none}
++#paint-editor .p-tools {position:absolute;top:calc(var(--paint-head) + 12px);left:14px;display:flex;align-items:center;gap:2px;padding:4px;border-radius:12px}
++#paint-editor .p-tools i {width:1px;height:24px;background:var(--stroke);margin:0 4px}
++#paint-editor .p-tools button{border:0;padding:0 10px}
++#paint-editor .p-hint {position:absolute;bottom:18px;left:50%;transform:translateX(-50%);max-width:90%;width:max-content;padding:12px 18px;font-size:13px;font-weight:500;text-align:center;pointer-events:none;z-index:6}
++#paint-editor .p-sheet{pointer-events:auto}
++#paint-editor .p-empty{display:contents}
++#paint-editor .p-sheet:not([data-compact]){overflow:hidden}
++#paint-editor .p-sheet .hp-prop-scroll{scrollbar-gutter:auto}
++#paint-editor .p-sheet .p-scroll>section:last-child{border-bottom:1px solid var(--divider-color)}
++#paint-editor:has(.p-sheet:not([data-compact])) .p-hint{left:calc(50% - 180px);max-width:calc(100% - 390px)}
++#paint-editor .hp-prop-tools ha-icon{--mdc-icon-size:16px}
++#paint-editor .p-sheet .hp-prop-title{white-space:normal;overflow-wrap:anywhere}
++#paint-editor .p-sheet[data-compact]{--pad:12px;height:var(--paint-tray);max-height:var(--paint-tray)}
++#paint-editor:has(.p-sheet[data-compact]) .p-hint{bottom:calc(var(--paint-tray) + 20px)}
++#paint-editor strong{font-size:17px;font-weight:600;display:block;overflow-wrap:anywhere;line-height:1.27}
++#paint-editor small{display:block;color:var(--sub);font-size:12px;font-weight:400;line-height:1.4;margin:5px 0}
++#paint-editor .p-scroll{position:relative}
++#paint-editor .p-label{font-size:13px;font-weight:650;letter-spacing:.08px;margin:12px 0 8px}
++#paint-editor .p-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
++#paint-editor .p-material{position:relative;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;padding:4px 4px 7px;font-size:12px;font-weight:400;min-height:69px;line-height:1.2}
++#paint-editor .p-material.selected{box-shadow:inset 0 0 0 1px var(--a)}
++#paint-editor .p-material ha-icon:first-child,#paint-editor .p-material .p-chip{width:100%;height:44px;border-radius:5px}
++#paint-editor .p-material ha-icon:first-child{display:grid;place-items:center;background:var(--soft);--mdc-icon-size:23px}
++#paint-editor .p-material.selected ha-icon:first-child{color:var(--a)}
++#paint-editor .p-material ha-icon:last-child{position:absolute;right:6px;top:6px;background:var(--bg);color:var(--a);border-radius:50%;--mdc-icon-size:18px;width:18px;height:18px}
++#paint-editor .p-material:first-child span{font-size:11px}
++#paint-editor .p-chip{display:block;width:34px;height:34px;flex-shrink:0;border-radius:7px;overflow:hidden}
++#paint-editor img{height:100%;width:100%;object-fit:cover;display:block}
++#paint-editor .p-colors{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:8px 0 10px}
++#paint-editor .p-colors button{background:var(--swatch);padding:0;border-radius:8px;min-height:34px;border:0}
++#paint-editor .p-colors button:is(:hover,.selected){outline:2px solid var(--a);outline-offset:2px}
++#paint-editor .p-colors ha-icon{color:white;filter:drop-shadow(0 1px 2px #111)}
++#paint-editor :is(.p-custom,.p-row,.p-check,.p-presets){display:flex;gap:9px;align-items:center}
++#paint-editor .p-row{align-items:flex-end}
++#paint-editor .p-row>*{flex:1;min-width:0}
++#paint-editor .p-row button{flex:0 0 36px;padding:0}
++#paint-editor select{height:40px;padding:0 10px;width:100%;font-size:14px;accent-color:var(--a);background:var(--bg);cursor:pointer}
++#paint-editor .p-custom input{flex:1;width:auto;min-width:0}
++#paint-editor .p-colors button:hover{background:var(--swatch)}
++#paint-editor .p-custom button{white-space:nowrap;flex-shrink:0;padding:0 10px;font-size:12px}
++#paint-editor .p-field{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:12px;color:var(--sub)}
++#paint-editor .p-field :is(hp-settings-select,.hpf-unit){color:var(--fg)}
++#paint-editor .p-field .hpf-unit{width:100%}
++#paint-editor .p-presets{flex-wrap:wrap;margin-top:8px;gap:4px}
++#paint-editor .p-presets button{padding:0 6px;min-height:30px;font-size:11px}
++#paint-editor .p-check{cursor:pointer;font-size:13px;min-height:28px}
++#paint-editor .p-check input{width:18px;height:18px;margin:0;cursor:pointer;flex:none;accent-color:var(--a)}
++#paint-editor .p-foot small{margin-left:27px}
++#paint-editor .p-warn{color:var(--a)}
++#paint-editor section.hp-prop-group{padding:0}
++#paint-editor .p-accordion{display:flex;width:100%;text-align:left;border:0;border-radius:0;gap:10px;padding:9px var(--pad);justify-content:flex-start;min-height:56px;font-size:13px}
++#paint-editor .p-accordion span:nth-child(2){flex:1;overflow-wrap:anywhere}
++#paint-editor .p-accordion small{margin:2px 0 0}
++#paint-editor .p-accordion[aria-expanded=true]{background:var(--soft);color:var(--a)}
++#paint-editor .p-inner{padding:0 var(--pad) 18px}
++#paint-editor .p-upload{margin-top:12px;width:100%}
++#paint-editor .p-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
++#paint-editor .p-gallery button{padding:3px;height:68px}
++#paint-editor .p-modal{position:absolute;inset:0;z-index:100;pointer-events:auto;display:grid;place-items:center;background:#0007}
++#paint-editor .p-modal>div{max-width:min(440px,95vw);padding:22px}
++#paint-editor .p-modal>div>div{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-top:20px}
++@media (max-width:760px) {
++ #paint-editor .p-tools{top:calc(var(--paint-head) + 5px);left:8px}
++ #paint-editor .p-field input,#paint-editor .p-custom input{font-size:16px}
++}
++#paint-editor hp-color-opacity{display:block;--hp-color-trigger-size:40px;flex-shrink:0}
++#paint-editor .p-custom hp-color-opacity{width:44px}
++#paint-editor hp-settings-select{display:block;font-size:14px}
++@media(min-width:1280px){
++ :host([painting]) .hdr[data-panel-flow] .panel-mode-compact{display:none}
++ :host([painting]) .hdr[data-panel-flow] .panel-mode-full{display:inline-flex}
++}
++:host([painting]) .hdr {z-index:20}
++:host([painting]) .hdr[data-panel-flow="5"][data-panel-phone] > .head::after{display:none}
++@media(min-width:1336px) {
++ :host([painting]) .hdr[data-panel-flow] .zoomctl :is([data-hp="zoom-out"],[data-hp="zoom-fit"],[data-hp="zoom-in"]){display:inline-flex}
++}
++:host([painting]) .stage{background:transparent!important}
++:host([painting]) .stage::before{content:'';position:absolute;inset:0;background:#e4e9ec;pointer-events:none;z-index:-1}
++:host([painting]){--paint-tray:min(46dvh,460px)}
++:host([painting]) ha-card[data-hp-properties-wide] > .hdr{width:calc(100% - 360px)}
++:host([painting]) ha-card:not([data-hp-properties-wide]) > .stage{max-height:calc(100dvh - var(--paint-head) - var(--paint-tray) - 20px)}
+diff --git a/demo/ui-lab/paint.mjs b/demo/ui-lab/paint.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..336cdd35d06ea9ed69b00575d18c559da32bbeda
+--- /dev/null
++++ b/demo/ui-lab/paint.mjs
+@@ -0,0 +1,615 @@
++import { PaintWorld } from './paint-world.mjs';
++import { choices, labels, variants, tones, texture, defaults, matte } from './paint-materials.mjs';
++
++const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
++const check=b=>b?' checked':'',disabled=b=>b?' disabled':'',on=b=>b?' selected':'';
++const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
++const icon=s=>`<ha-icon icon="mdi:${s}" aria-hidden="true"></ha-icon>`;
++const button=(key,i,label)=>`<button data-do="${key}" aria-label="${label}" title="${label}">${icon(i)}</button>`;
++const terms={wall:['стену','стены','стен'],door:['дверь','двери','дверей'],window:['окно','окна','окон'],gate:['ворота','ворота','ворот'],passage:['проход','прохода','проходов']};
++function noun(n,list){return list[n%100>10&&n%100<15?2:n%10===1?0:n%10>1&&n%10<=4?1:2]}
++const fieldList=obj=>obj.type==='item'||obj.type==='opening';
++const pickColor=(color,fallback='#eeeae5')=>/^#[0-9a-f]{6}$/i.test(color)?color:fallback;
++const copy=o=>structuredClone(o);
++const recentKey='houseplan-ui-lab:recent-finishes';
++const dimKeys=['width','height','x','y'];
++function maps(record,patch){
++ const material_colors={...record.material_colors},material_modes={...record.material_modes};
++ for(const [key,f] of Object.entries(patch)){
++  if(f.type==='base'){delete material_colors[key];delete material_modes[key]}
++  else {material_colors[key]=f.color;if(!key.startsWith('stair.'))material_modes[key]='color'}
++ }
++ const next={...record};
++ for(const [key,m] of Object.entries({material_colors,material_modes})){
++  if(Object.keys(m).length)next[key]=m;else delete next[key];
++ }
++ return next;
++}
++export function installPaint(card,mock){
++ const root=card.renderRoot,link=document.createElement('link'),el=document.createElement('div');
++ link.rel='stylesheet';link.href='/paint.css';el.id='paint-editor';el.hidden=true;root.append(link,el);
++ el.innerHTML=`<div class="p-tools">${button('undo','undo','Отменить покраску')}${button('redo','redo','Повторить покраску')}
++   <i></i><button data-do="exit">${icon('close')}Выйти</button></div>
++   <div class="p-hint" role="status"></div><aside class="p-sheet" hidden aria-label="Покраска"></aside><div class="p-modal" hidden></div>`;
++ const sheet=el.querySelector('aside'),modal=el.querySelector('.p-modal'),hint=el.querySelector('.p-hint');
++ const caches=new Map(),history=[],future=[];
++ const style=getComputedStyle(card);
++ const ui={
++   active:false,card,mock,el,accent:style.getPropertyValue('--accent-color').trim()||'#e99b00',
++   reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,assets:[],loaded:new Map(),fail:new Set(),loading:new Set(),
++   draft:{},sel:null,group:false,hover:null,hoverKey:null,openKey:null,manual:{},memory:{},
++   get space(){return card._curSpaceCfg},
++   get id(){return card._space},
++   saved(){return this.space?.settings?.lab_finishes||{}},
++   floor(room,fill,display){
++    if(!this.active&&!this.saved()['floor:'+room.id+'/floor'])return;
++    if(!this.active&&fill)return fill;
++    const custom=room.settings?.custom_fill||display.customFill;
++    return {color:custom?.c||'#dfd6c9',opacity:custom?.a??1};
++   },
++   prepare(p,space,unit){
++    this.model=space;this.unit=unit;
++    const w=p.world,obj=this.active&&this.selected();
++    w.stairs=w.stairs.map(stair=>{
++     const source=this.space?.stairs?.find(s=>s.id===stair.id);
++     if(!source||(!this.active&&!source.material_colors))return stair;
++     const record=obj?.item==='stair:'+stair.id?maps(source,this.draft):source;
++     const paintSlots=record.material_colors||{};
++     const finishes={};
++     for(const [key,value] of Object.entries(paintSlots))finishes[key.slice(6)]=value;
++     return {...stair,paintSlots,finishes:Object.keys(finishes).length?finishes:undefined};
++    });
++    if(!this.active)return;
++    p.painting=true;p.animateLights=false;p.labelShadows=[];
++    Object.assign(w,{sky:[1,1,1],lights:[],roomHover:undefined,ribbons:[],modelAssetRevision:w.modelAssetRevision+'-painting'});
++    if(obj?.type==='item'&&Object.keys(this.draft).length)
++     w.modelShapes=w.modelShapes.map(sh=>sh.id===obj.item?maps(sh,this.draft):sh);
++   },
++   frame(h){
++    if(!this.active&&!Object.keys(this.saved()).length){this.dispose();return}
++    if(this.lastFloor!==this.id){
++     this.lastFloor=this.id;
++     const used=new Set(Object.values(this.saved()).map(f=>f.asset));
++     for(const key of this.loaded.keys())if(!used.has(key))this.loaded.delete(key);
++    }
++    if(!this.model||!h.frame||!h.presentation||!h.world.structure.children.length)return;
++    const w=h.world,keys=[h,this.id,this.active,w.structure.children[1],w.openings.children[0],w.labModels.group.children[0],w.stairs.children[0],w.rooms.children[0],w.cut,w.shadowBody.children[0]];
++    if(keys.every((x,i)=>this.keys?.[i]===x))return;
++    if(this.active&&!h.presentation.painting)return;
++    this.dispose();
++    try{
++     this.keys=keys;this.world=new PaintWorld(this,h,this.model,this.unit);
++     this.world.paint();this.world.highlight();
++     if(this.active){clearTimeout(this.timeout);this.status()}
++    }catch(err){console.error('Покраска',err);this.error='Не удалось подготовить 3D. '+err.message;this.status()}
++   },
++   dispose(){this.world?.dispose();this.world=null;this.keys=null},
++   update(scene=true){
++    if(scene)this.world?.paint();
++    this.world?.highlight();this.world?.draw();
++   },
++   animate(){
++    if(this.raf||this.reduce||!this.active)return;
++    const step=time=>{
++     this.raf=null;
++     if(!this.world||!this.active||(!this.pulsing&&!this.flash))return;
++     if(this.flash&&time>=this.flash){this.flash=0;this.pulsing=false;this.update(false);return}
++     if(!this.last||time-this.last>45){
++      this.last=time;
++      for(const mesh of this.world.lines.children)if(mesh.isMesh)mesh.material.opacity=this.flash?.23*Math.sin((this.flash-time)*Math.PI/650):.11+.073*Math.cos(time*.0048);
++      this.world.draw();
++     }
++     this.raf=requestAnimationFrame(step);
++    };
++    if(this.pulsing||this.flash)this.raf=requestAnimationFrame(step);
++   },
++   selected(){return this.world?.targets.get(this.sel?.id)},
++   peers(){
++    const obj=this.selected();
++    if(!obj||!['wall','opening'].includes(obj.type))return [];
++    const room=obj.rooms?.[this.sel.side]??obj.room;
++    return [...this.world.targets.values()].filter(o=>o!==obj&&o.type===obj.type&&o.kind===obj.kind&&(o.rooms?o.rooms.includes(room):o.room===room));
++   },
++   original(field){
++    if(field.role==='item'){
++     const obj=field.obj;
++     const item=obj.stairs?this.space.stairs?.find(x=>'stair:'+x.id===obj.item):this.space.decor?.find(x=>x.id===obj.item);
++     const color=item?.material_colors?.[field.key];
++     if(color&&item?.material_modes?.[field.key]!=='catalog')return {...defaults('paint'),color};
++    }
++    const key=field.storage[this.sel?.segment||0]||field.storage[0];
++    return this.saved()[key]||{type:'base',color:pickColor(field.color)};
++   },
++   current(field){return this.draft[field.key]||this.original(field)},
++   field(){const o=this.selected();return o?.fields.find(x=>x.key===this.openKey)||o?.fields[0]},
++   patch(){
++    const obj=this.selected(),changes={};
++    if(!obj)return changes;
++    for(const o of this.group?[obj,...this.peers()]:[obj]){
++     for(const [key,value] of Object.entries(this.draft)){
++      let to=key;
++      if(o!==obj&&key.startsWith('leaf')){
++       if(key!=='leaf'+this.sel.side)continue;
++       to='leaf'+o.rooms.indexOf(obj.rooms[this.sel.side]);
++      }
++      const part=o.fields.find(t=>t.key===to);
++      if(!part)continue;
++      for(const id of part.storage)changes[id]=value;
++     }
++    }
++    return changes;
++   },
++   finishes(){
++    const out={...this.saved()};
++    if(this.selected()?.type!=='item')for(const [id,f] of Object.entries(this.patch())){if(f.type==='base')delete out[id];else out[id]=f}
++    return out;
++   },
++   dirty(){return Object.keys(this.draft).length>0},
++   layout(){
++    if(!this.active)return;
++    const wide=card.clientWidth>760||(card.clientWidth>=640&&innerHeight<520);
++    if(wide!==this.wide){
++     this.wide=wide;
++     if(wide)sheet.removeAttribute('data-compact');
++     else sheet.dataset.compact='bottom';
++     card.requestUpdate();
++    }
++    const header=root.querySelector('.hdr');
++    card.style.setProperty('--paint-head',(header?.offsetHeight||65)+'px');
++   },
++   reset(){
++    const item=this.selected()?.type==='item'&&this.dirty();
++    Object.assign(this,{sel:null,openKey:null,hover:null,hoverKey:null,group:false,draft:{},memory:{},manual:{},flash:0,pulsing:false,pending:null});
++    modal.hidden=true;sheet.replaceChildren(this.empty);sheet.scrollTop=0;
++    if(item)card.requestUpdate();
++   },
++   choose(hit){
++    if(this.pending||this.busy||this.error)return;
++    if(hit?.id===this.sel?.id&&hit?.side===this.sel?.side)return;
++    this.confirm(()=>{
++     this.reset();
++     if(hit&&this.world?.targets.has(hit.id)){
++      this.sel=hit;this.pulsing=!this.reduce;this.openKey=fieldList(this.selected())?null:this.selected().fields[0]?.key;
++      this.render(true);
++     }
++     this.update();this.status();
++    });
++   },
++   confirm(fn){
++    if(this.busy||this.pending)return;
++    if(!this.dirty()){fn();return}
++    this.pending=fn;
++    modal.innerHTML=`<div role="alertdialog" aria-modal="true"><strong>Сохранить изменения?</strong>
++     <p>У выбранного объекта есть несохранённая отделка.</p>
++     <div><button data-do="stay">Остаться</button><button data-do="discard">Не сохранять</button><button class="primary" data-do="save">Сохранить</button></div></div>`;
++    modal.hidden=false;modal.querySelector('button').focus();
++   },
++   beforeFloor(id){
++    if(id===this.id)return false;
++    if(!this.dirty()){this.reset();this.update();this.status();return false}
++    this.confirm(()=>{this.reset();card._pickSpace(id)});return true;
++   },
++   leave(after){
++    this.confirm(()=>{
++     this.reset();this.active=false;this.dispose();if(card._stageEl)card._stageEl.style.cursor="";this.error='';clearTimeout(this.timeout);
++     this.observer.disconnect();this.wide=undefined;
++     card.removeAttribute('painting');card.style.removeProperty('--paint-head');
++     el.hidden=true;sheet.hidden=true;sheet.classList.remove('hp-properties');sheet.replaceChildren();
++     for(const id of ['lab-sky','lab-launcher'])document.getElementById(id)?.style.removeProperty('display');
++     card.requestUpdate();after?.();
++    });
++   },
++   async toggle(){
++    if(this.active)return this.leave();
++    this.gallery().catch(()=>this.message('Галерея временно недоступна'));
++    if(card._mode!=='view'){
++     card._setMode('view',false);
++     await card.updateComplete;
++     if(card._mode!=='view')return;
++    }
++    await card._ensureEditorRuntime(false);
++    this.active=true;this.error=mock.surface_finish_api?'':'Обновите интеграцию House Plan для поддержки отделки.';
++    this.empty=card._editorRuntime.properties.paintEmptyState();
++    sheet.classList.add('hp-properties');sheet.hidden=false;
++    const dark=card._presentation.themes?.darkMode;
++    sheet.dataset.theme=dark==null?'auto':dark?'dark':'light';
++    card.setAttribute('painting','');el.hidden=false;this.reset();
++    this.observer??=new ResizeObserver(()=>this.layout());
++    this.observer.observe(card);this.observer.observe(root.querySelector('.hdr'));this.layout();
++    for(const id of ['lab-sky','lab-launcher'])document.getElementById(id)?.style.setProperty('display','none');
++    this.status();this.dispose();card.requestUpdate();
++    this.timeout=setTimeout(()=>{if(this.active&&!this.world){this.error='3D недоступно. Проверьте поддержку WebGL в браузере.';this.status()}},14000);
++   },
++   status(){
++    if(!this.active)return;
++    el.querySelector('[data-do=undo]').disabled=this.busy||!history.length||history.at(-1)?.space!==this.id||this.dirty();
++    el.querySelector('[data-do=redo]').disabled=this.busy||!future.length||future.at(-1)?.space!==this.id||this.dirty();
++    hint.textContent=this.error||this.notice||(this.world?'':'Готовим 3D…');
++    hint.hidden=!hint.textContent;
++   },
++   message(msg){
++    this.notice=msg;this.status();clearTimeout(this.timer);
++    this.timer=setTimeout(()=>{this.notice='';this.status()},3200);
++   },
++   async write(entry,undo=false){
++    const cfg=card._serverCfg,from=undo?entry.after:entry.before,to=undo?entry.before:entry.after;
++    const current=this.space;
++    if(!same(this.readValues(entry),from))throw Error('История устарела. Отделка изменилась.');
++    let space={...current};
++    if(entry.item){
++     space[entry.list]=current[entry.list].map(item=>{
++      if(item.id!==entry.item)return item;
++      const out={...item};
++      for(const key of ['material_colors','material_modes']){if(to[key])out[key]=to[key];else delete out[key]}
++      return out;
++     });
++    }else{
++     const updated={...this.saved()};
++     for(const [key,f] of Object.entries(to)){if(f)updated[key]=f;else delete updated[key]}
++     space.settings={...current.settings,lab_finishes:updated};
++    }
++    const next={...cfg,spaces:cfg.spaces.map(s=>s.id===space.id?space:s)};
++    const attempt=card._adoption.beginOptimistic(cfg,next);
++    card._adoption.stageLocalConfig(next);card._cfgEpoch++;card.requestUpdate();
++    try{await card._writeConfig(attempt,card._captureToast())}
++    catch(e){card._rollbackOptimistic(attempt);throw e}
++   },
++   readValues(entry){
++    if(entry.item){
++     const x=this.space[entry.list].find(o=>o.id===entry.item);
++     return {material_colors:x?.material_colors,material_modes:x?.material_modes};
++    }
++    return Object.fromEntries(entry.keys.map(key=>[key,this.saved()[key]||null]));
++   },
++   async save(){
++    const obj=this.selected();if(this.busy||!obj)return;
++    if(this.error||!mock.surface_finish_api)return;
++    if(Object.values(this.draft).some(f=>f.type==='image'&&!f.asset)){this.pending=null;modal.hidden=true;this.message('Сначала выберите изображение.');return}
++    const pending=this.pending;this.pending=null;modal.hidden=true;
++    const entry={space:this.id,keys:Object.keys(this.patch())};
++    if(obj.type==='item'){
++     entry.item=obj.item.replace(/^stair:/,'');entry.list=obj.stairs?'stairs':'decor';
++     const item=this.space[entry.list].find(o=>o.id===entry.item);
++     const next=maps(item,this.draft);
++     entry.after={material_colors:next.material_colors,material_modes:next.material_modes};
++    }else entry.after=Object.fromEntries(Object.entries(this.patch()).map(([k,f])=>[k,f.type==='base'?null:copy(f)]));
++    entry.before=this.readValues(entry);
++    this.busy=true;this.footer();
++    try{
++     if(!same(entry.after,entry.before)){
++      await this.write(entry);history.push(entry);future.length=0;
++      if(history.length>60)history.shift();
++     }
++     this.reset();this.update();this.message('Отделка сохранена');
++     this.busy=false;pending?.();
++    }catch(err){this.message('Не удалось сохранить. '+err.message)}
++    finally{this.busy=false;this.footer();this.status()}
++   },
++   async undo(reverse=false){
++    const from=reverse?future:history,to=reverse?history:future;
++    if(this.busy||this.dirty()||from.at(-1)?.space!==this.id)return;
++    this.busy=true;
++    try{await this.write(from.at(-1),!reverse);to.push(from.pop());this.reset();this.update();this.message(reverse?'Покраска повторена':'Покраска отменена')}
++    catch(e){this.message(e.message)}
++    finally{this.busy=false;this.status()}
++   },
++
++   async gallery(){
++    this.assets=(await mock.hass.callWS({type:'houseplan/assets/list'})).assets.filter(a=>/^image\//.test(a.mime));
++    for(const f of Object.values(this.saved()))if(f.type==='image')this.loadImage(f.asset);
++   },
++   async loadImage(id){
++    if(!id||this.loaded.has(id)||this.loading.has(id)||this.fail.has(id))return;
++    const asset=this.assets.find(a=>a.asset_id===id);
++    if(!asset)return;
++    const img=new Image();this.loading.add(id);
++    try{
++     img.src=mock.paintUrl(asset.url);await img.decode();
++     const frozen=document.createElement('canvas'),s=Math.min(1,2048/Math.max(img.naturalWidth,img.naturalHeight));
++     frozen.width=Math.max(1,Math.round(img.naturalWidth*s));frozen.height=Math.max(1,Math.round(img.naturalHeight*s));
++     frozen.getContext('2d').drawImage(img,0,0,frozen.width,frozen.height);
++     this.loaded.set(id,frozen);this.update();
++    }catch{this.fail.add(id);if(this.active)this.render()}
++    finally{this.loading.delete(id)}
++   },
++   setAsset(id){
++    const asset=this.assets.find(a=>a.asset_id===id);if(!asset)return;
++    const aspect=asset.width/asset.height;
++    this.loadImage(id);
++    this.modify({asset:id,aspect,width:60,height:Math.min(600,60/aspect),seam:0,lock:true});
++   },
++   async upload(file){
++    const limit=2*1024*1024;
++    if(!file)return;
++    const selected=this.sel,key=this.openKey;
++    try{
++     if(!['image/png','image/webp','image/jpeg','image/svg+xml'].includes(file.type))throw Error('Выберите PNG, JPEG, WebP или SVG.');
++     if(file.type==='image/svg+xml'&&file.size>limit)throw Error('Размер SVG превышает 2 МиБ.');
++     const img=new Image();img.src=URL.createObjectURL(file);
++     try{await img.decode()}finally{URL.revokeObjectURL(img.src)}
++     const max=Math.max(img.naturalWidth,img.naturalHeight);
++     if(max>2048||file.size>limit){
++      if(!window.confirm('Изображение больше 2048 пикселей или 2 МиБ. Уменьшить копию для плана?'))return;
++      const canvas=document.createElement('canvas');
++      for(let scale=Math.min(1,2048/max);scale>.03;scale*=.78){
++       canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
++       canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
++       const blob=await new Promise(fn=>canvas.toBlob(fn,'image/webp',.9));
++       if(blob&&blob.size<=limit){file=new File([blob],file.name.replace(/\.[^.]+$/,'.webp'),{type:'image/webp'});break}
++      }
++      if(file.size>limit)throw Error('Не удалось уменьшить изображение до 2 МиБ.');
++     }
++     if(this.assets.length>=200||this.assets.reduce((n,a)=>n+a.bytes,0)+file.size>256*1024*1024)throw Error('В галерее недостаточно места.');
++     const data=new FormData();data.append('file',file);
++     const response=await mock.hass.fetchWithAuth('/api/houseplan/assets/upload?purpose=decor',{method:'POST',body:data});
++     const {asset}=await response.json();if(!asset)throw Error('Не удалось добавить изображение.');
++     await this.gallery();if(selected===this.sel&&key===this.openKey)this.setAsset(asset.asset_id);
++    }catch(e){this.message(e.message)}
++   },
++   recent(){try{return JSON.parse(localStorage.getItem(recentKey)||'[]')}catch{return []}},
++   remember(color){try{localStorage.setItem(recentKey,JSON.stringify([color,...this.recent().filter(c=>c!==color)].slice(0,6)))}catch{}},
++   selectMaterial(type){
++    const part=this.field(),key=part.key,current=this.current(part);
++    if(type===current.type&&type!=='base')return;
++    this.memory[key]??={};this.memory[key][current.type]=current;
++    this.change(type==='base'?{type,color:pickColor(part.color)}:this.memory[key][type]||defaults(type,this.manual[key]));
++   },
++   modify(values,repaint=true){
++    const field=this.field(),f=this.current(field);
++    if(values.color)this.manual[field.key]=values.color;
++    const next={...(f.type==='base'?defaults('paint'):f),...values};
++    if(values.variant!==undefined){
++     if(next.type==='tile'){
++      next.stagger=next.variant===1;next.width=next.variant===1?20:30;next.height=next.variant===1?10:30;
++     }
++     if(next.type==='stone')next.gloss=next.variant?0:2;
++    }
++    if(next.type==='image'&&next.lock&&next.aspect){
++      if(values.width||values.lock){next.width=Math.min(next.width,next.aspect*600);next.height=next.width/next.aspect}
++      else if(values.height){next.height=Math.min(next.height,600/next.aspect);next.width=next.height*next.aspect}
++    }
++    this.change(next,repaint);
++   },
++   change(f,repaint=true){
++    const obj=this.selected();if(!obj||this.busy)return;
++    this.draft[this.field().key]=f;this.pulsing=false;this.flash=0;
++    if(obj.type==='item')card.requestUpdate();
++    this.update();this.status();
++    if(repaint)this.render();else this.footer();
++   },
++   preview(f){
++    if(f.type==='base')return '';
++    if(f.type==='image')return mock.paintUrl(this.assets.find(x=>x.asset_id===f.asset)?.url||'');
++    if(f.type==='paint')return '';
++    const key=JSON.stringify(f);
++    if(!caches.has(key)){
++     if(caches.size>100)caches.delete(caches.keys().next().value);
++     caches.set(key,texture(f,null,164).toDataURL());
++    }
++    return caches.get(key);
++   },
++   chip(f){
++    const url=this.preview(f);
++    return `<span class="p-chip" style="background-color:${pickColor(f.color)}">${url?`<img src="${esc(url)}" alt="">`:''}</span>`;
++   },
++   materials(field,f){
++    return `<div class="p-label">Материал</div><div class="p-grid">${choices(field.obj.type==='column'?'column':field.role).map(type=>{
++     const shown=type===f.type?f:defaults(type);
++     return `<button data-material="${type}" aria-pressed="${type===f.type}" class="p-material${on(type===f.type)}">
++       ${type==='base'?icon('restore'):type==='image'?icon('image-plus-outline'):this.chip(shown)}
++       <span>${labels[type]}</span>${type===f.type?icon('check-circle'):''}</button>`;
++    }).join('')}</div>`;
++   },
++   palette(field,f){
++    const recent=this.recent(),color=pickColor(f.color),list=field.role==='item'?tones.paint:tones[f.type]||tones.paint;
++    const dots=colors=>`<div class="p-colors">${colors.map(c=>`<button aria-label="${c}" data-color="${c}" class="${on(color===c)}" style="--swatch:${c}">${color===c?icon('check'):''}</button>`).join('')}</div>`;
++    return `<div class="p-label">Цвет</div>${dots(list)}
++      ${recent.length?`<small>Недавние цвета</small>${dots(recent)}`:''}
++      <div class="p-custom"><hp-color-opacity data-color-key="color" data-value="${color}"></hp-color-opacity>
++      <input class="hp-prop-control" aria-label="Код цвета" data-key="hex" maxlength="7" value="${color.toUpperCase()}">
++      ${field.role==='item'?`<button data-do="original">Вернуть исходный</button>`:''}</div>`;
++   },
++   controls(field,f){
++    if(field.role==='item')return this.palette(field,f);
++    const image=f.type==='image',tile=f.type==='tile',hex=tile&&f.variant===2,grid=tile||image||f.type==='brick';
++    const options=(key,title,list)=>`<label class="p-field">${title}<hp-settings-select><select data-key="${key}" aria-label="${title}">${list.map((v,i)=>`<option value="${i}"${+f[key]===i?' selected':''}>${v}</option>`).join('')}</select></hp-settings-select></label>`;
++    const unit=card._imperial?'дюйм':'см';
++    const num=(key,title,min,max,suffix=unit)=>{const factor=card._imperial&&dimKeys.includes(key)?2.54:1;
++     return `<label class="p-field">${title}<span class="hpf-unit"><input type="number" step="any" min="${min/factor}" max="${max/factor}" data-key="${key}" value="${+(f[key]/factor).toFixed(2)}" aria-label="${title}"><span>${suffix}</span></span></label>`};
++    let html=this.materials(field,f);
++    if(variants[f.type])html+=options('variant','Вариант',variants[f.type]);
++    if(image){
++     html+=`<label class="p-upload">${icon('upload')}Загрузить изображение<input type="file" accept="image/png,image/webp,image/jpeg,image/svg+xml" hidden></label>
++       <small>PNG, JPEG, WebP или SVG · до 2 МиБ</small>
++       <div class="p-gallery">${this.assets.map(a=>`<button data-asset="${esc(a.asset_id)}" title="${esc(a.name)}" class="${on(a.asset_id===f.asset)}"><img src="${esc(mock.paintUrl(a.url))}" alt="${esc(a.name)}"></button>`).join('')}</div>`;
++     if(!f.asset)return html;
++     if(!this.assets.some(a=>a.asset_id===f.asset)||this.fail.has(f.asset))html+='<p>Изображение недоступно</p>';
++     if(['floor','leaf','wall'].includes(field.role))html+=options('cover','Размещение',['Замостить','На всю поверхность']);
++     if(f.cover)html+=options('fit','Масштабирование',['Заполнить','Вписать целиком','Растянуть']);
++    }
++    if(!image||f.cover&&f.fit===1)html+=this.palette(field,f);
++    if(f.type==='base')return html;
++    if(!matte(f))html+=options('gloss','Блеск',['Матовый','Полуматовый','Глянцевый']);
++    if(f.type==='paint')return html;
++    html+='<div class="p-label">Рисунок</div>';
++    if(grid&&!f.cover){
++     html+=`<div class="p-row">${num('width','Ширина',1,600)}${image?button('lock',f.lock?'lock':'lock-open-variant','Сохранять пропорции'):''}${hex?'':num('height','Высота',1,600)}</div>`;
++     if(tile&&!hex)html+=`<div class="p-presets">${[[10,10],[20,20],[30,60],[60,60],[60,120]].map(([a,b])=>`<button data-size="${a},${b}" class="${on(f.width===a&&f.height===b)}">${card._imperial?+(a/2.54).toFixed(1):a} × ${card._imperial?+(b/2.54).toFixed(1):b}</button>`).join('')}</div>`;
++     html+=`<div class="p-row">${num('seam','Ширина шва',0,50,'мм')}<label class="p-field">Цвет шва<hp-color-opacity data-color-key="grout" data-value="${pickColor(f.grout)}"></hp-color-opacity></label></div>`;
++     if(!hex&&(tile||image))html+=options('stagger','Раскладка',['Ровная','Смещение на половину']);
++    }
++    html+=`<div class="p-row">${num('angle','Поворот',0,359,'°')}${!grid?num('scale','Масштаб',25,400,'%'):''}</div>`;
++    if(!f.cover)html+=`<div class="p-row">${num('x','Сдвиг по X',-9999,9999)}${num('y','Сдвиг по Y',-9999,9999)}</div>`;
++    return html;
++   },
++   render(fresh=false){
++    const obj=this.selected();if(!obj)return;
++    const at=sheet.querySelector('.p-scroll')?.scrollTop||0;
++    const room=obj.rooms?.[this.sel.side]??obj.room;
++    const title=obj.type==='wall'&&obj.room?'Внутренняя сторона стены':obj.type==='floor'?'Пол':obj.title;
++    const meta=room?this.model.rooms.find(r=>r.id===room)?.name||'Комната':obj.rooms?'Фасад':'';
++    const materialFields=obj.fields.map(field=>{
++     const f=this.current(field);
++     if(!fieldList(obj)){
++      const mixed=new Set(field.storage.map(id=>JSON.stringify(this.saved()[id]))).size>1;
++      return (mixed?'<p>Разная отделка</p>':'')+this.controls(field,f);
++     }
++     const open=this.openKey===field.key;
++     const desc=field.role==='item'?(f.type==='base'?'Исходный цвет':f.color.toUpperCase()):labels[f.type];
++     return `<section class="hp-prop-group"><button class="p-accordion" data-part="${esc(field.key)}" aria-expanded="${open}">${this.chip(f)}<span>${esc(field.label)}<small>${desc}</small></span>${icon(open?'chevron-up':'chevron-down')}</button>
++      ${open?`<div class="p-inner">${this.controls(field,f)}</div>`:''}</section>`;
++    }).join('');
++    const body=materialFields||'<p class="hp-prop-hint">У этой модели нельзя поменять цвет</p>';
++    sheet.innerHTML=`<header class="hp-prop-head">
++      <div class="hp-prop-name"><div class="hp-prop-title" title="${esc(title)}">${esc(title)}</div>
++       ${meta?`<div class="hp-prop-meta">${esc(meta)}</div>`:''}</div>
++      <div class="hp-prop-tools"><button type="button" class="hp-prop-action" data-do="cancel" aria-label="Снять выделение" data-hp-tooltip="Снять выделение">${icon('close')}</button></div>
++     </header>
++     <div class="hp-prop-scroll p-scroll">${fieldList(obj)&&materialFields?body:`<div class="hp-prop-group">${body}</div>`}</div>
++     <footer class="hp-prop-foot p-foot"></footer>`;
++    for(const picker of sheet.querySelectorAll('hp-color-opacity')){
++     const grout=picker.dataset.colorKey==='grout';
++     Object.assign(picker,{hideLabel:true,showOpacity:false,flatSwatch:true,color:picker.dataset.value,
++        label:grout?'Цвет шва':'Произвольный цвет',triggerLabel:grout?'Цвет шва':'Произвольный цвет',
++        nativeTooltip:false,pickerLabels:card._colorPickerLabels,pointerHover:true});
++    }
++    this.footer();
++    sheet.querySelector('.p-scroll').scrollTop=fresh?0:at;
++   },
++   footer(){
++    const obj=this.selected(),foot=sheet.querySelector('.p-foot');if(!obj||!foot)return;
++    const peers=this.peers(),wall=obj.type==='wall',room=wall?obj.room:obj.rooms?.[this.sel.side];
++    const kind=obj.kind||obj.type,forms=terms[kind]||terms.passage;
++    const how=wall?(room?'Покрасить все стены в комнате':'Покрасить весь фасад'):`Покрасить так же все ${({door:'двери',window:'окна',gate:'ворота'})[kind]||'проходы'} ${room?'комнаты':'фасада'}`;
++    const affected=this.patch(),changed=peers.filter(o=>o.parts.some(p=>p.storage.some(k=>affected[k]&&this.saved()[k]))).length;
++    const fields=obj.fields.filter(t=>this.draft[t.key]&&(!t.key.startsWith('leaf')||t.key==='leaf'+this.sel.side));
++    const count=peers.filter(o=>o.fields.some(t=>t.storage.some(k=>affected[k]))).length;
++    const note=!wall&&this.group&&fields.length?`<small>${esc(fields.map((f,i)=>i?f.label.toLowerCase():f.label).join(', '))} · ещё ${count} ${noun(count,forms)}</small>`:'';
++    const invalid=Object.values(this.draft).some(f=>f.type==='image'&&!f.asset);
++    foot.innerHTML=`${peers.length?`<label class="p-check"><input type="checkbox" data-key="group"${check(this.group)}>${how}</label>${note}${changed?`<small class="p-warn">Будет заменена отделка ${changed} ${changed===1?({wall:'стены',door:'двери',gate:'ворот',window:'окна'})[kind]||'прохода':forms[2]}</small>`:''}`:''}
++     <div class="hp-prop-save-row"><button class="hp-prop-action" data-do="cancel">Отмена</button><button class="hp-prop-action on" data-do="save"${disabled(!this.dirty()||invalid||this.busy)}>${icon('check')}Сохранить</button></div>`;
++   }
++ };
++
++ el.addEventListener('hp-color-opacity-change',e=>{
++  const picker=e.target,color=e.detail.color;
++  picker.color=color;ui.modify({[picker.dataset.colorKey]:color},false);
++  if(picker.dataset.colorKey==='color'){
++   const input=sheet.querySelector('[data-key=hex]');if(input)input.value=color.toUpperCase();
++  }
++ });
++ el.addEventListener('hp-color-opacity-close',e=>{
++  if(e.target.dataset.colorKey==='color')ui.remember(e.target.color);
++  if(ui.selected())setTimeout(()=>{if(e.target.isConnected)ui.render()},180);
++ });
++ const action={
++  exit:()=>ui.leave(),save:()=>ui.save(),cancel:()=>{ui.reset();ui.update();ui.status()},
++  undo:()=>ui.undo(),redo:()=>ui.undo(true),
++  stay:()=>{modal.hidden=true;ui.pending=null},
++  discard:()=>{const fn=ui.pending;ui.reset();ui.update();fn?.()},
++  original:()=>ui.selectMaterial('base'),lock:()=>ui.modify({lock:!ui.current(ui.field()).lock})
++ };
++ el.addEventListener('click',e=>{
++  const b=e.target.closest('button');if(!b||ui.busy)return;
++  const {do:cmd,material,color,part,size,asset}=b.dataset;
++  if(cmd)action[cmd]?.();
++  if(material)ui.selectMaterial(material);
++  if(color){ui.remember(color);ui.modify({color})}
++  if(size){const [width,height]=size.split(',').map(Number);ui.modify({width,height})}
++  if(asset)ui.setAsset(asset);
++  if(part){
++   ui.hoverKey=null;ui.openKey=ui.openKey===part?null:part;
++   ui.render();ui.update(false);
++   const area=sheet.querySelector('.p-scroll'),chosen=sheet.querySelector('[aria-expanded=true]');
++   if(chosen)area.scrollTo({top:chosen.offsetTop-area.offsetTop,behavior:ui.reduce?'instant':'smooth'});
++  }
++ });
++ sheet.addEventListener('pointerover',e=>{
++  const key=e.target.closest('[data-part]')?.dataset.part||null;
++  if(key!==ui.hoverKey){ui.hoverKey=key;ui.update(false)}
++ });
++ sheet.addEventListener('pointerleave',()=>{if(ui.hoverKey){ui.hoverKey=null;ui.update(false)}});
++ function input(e){
++  const t=e.target,key=t.dataset.key,done=e.type==='change';
++  if(t.type==='file'){if(done)ui.upload(t.files[0]);return}
++  if(!key||!ui.sel||ui.busy)return;
++  if(key==='group'){
++   if(!done)return;
++   ui.group=t.checked;
++   if(ui.group&&!ui.reduce)ui.flash=performance.now()+650;
++   ui.footer();ui.update();return;
++  }
++  if(t.tagName==='SELECT'){if(done)ui.modify({[key]:['stagger','cover'].includes(key)?!!+t.value:+t.value});return}
++  if(t.type==='number'){
++   if(t.value===''||!t.validity.valid){
++    if(done)ui.render();
++    return;
++   }
++   ui.modify({[key]:+t.value*(card._imperial&&dimKeys.includes(key)?2.54:1)},done);
++  }else if(key==='hex'||t.type==='color'){
++   const value=t.value.startsWith('#')?t.value:'#'+t.value;
++   if(!/^#[a-f0-9]{6}$/i.test(value)){if(done)ui.render();return}
++   if(done&&key!=='grout')ui.remember(value);
++   ui.modify({[key==='hex'?'color':key]:value},done);
++  }
++ }
++ el.addEventListener('input',input);el.addEventListener('change',input);
++ const onScene=e=>ui.active&&e.composedPath().includes(card._stageEl);
++ const pointers=new Map();
++ let hoverFrame;
++ const hover=id=>{
++  if(id===ui.hover)return;
++  ui.hover=id;
++  if(card._stageEl)card._stageEl.style.cursor=id?'pointer':'';
++  ui.update(false);
++ };
++ root.addEventListener('pointerdown',e=>{
++  if(!onScene(e))return;
++  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,moved:e.button!==0});
++  if(pointers.size>1)for(const p of pointers.values())p.moved=true;
++ },true);
++ root.addEventListener('pointermove',e=>{
++  if(!ui.active)return;
++  const pt=pointers.get(e.pointerId);
++  if(pt&&Math.hypot(e.clientX-pt.x,e.clientY-pt.y)>4)pt.moved=true;
++  const over=onScene(e)&&!e.buttons&&e.pointerType!=='touch';
++  if(over&&ui.blockHover&&Math.hypot(e.clientX-ui.blockHover.x,e.clientY-ui.blockHover.y)<5)return;
++  ui.blockHover=null;
++  cancelAnimationFrame(hoverFrame);hoverFrame=requestAnimationFrame(()=>{
++   if(ui.active)hover(over?ui.world?.hit(e.clientX,e.clientY)?.id:null);
++  });
++ },true);
++ root.addEventListener('pointercancel',e=>pointers.delete(e.pointerId),true);
++ root.addEventListener('pointerup',e=>{
++  const prior=pointers.get(e.pointerId);pointers.delete(e.pointerId);
++  if(!ui.active||!prior||prior.moved||Math.hypot(e.clientX-prior.x,e.clientY-prior.y)>5||!ui.world)return;
++  const hit=ui.world.hit(e.clientX,e.clientY);
++  cancelAnimationFrame(hoverFrame);ui.blockHover=prior;ui.hover=null;
++  queueMicrotask(()=>ui.choose(hit));
++ },true);
++ for(const type of ['click','dblclick','contextmenu'])root.addEventListener(type,e=>{
++  if(onScene(e)){e.preventDefault();e.stopImmediatePropagation()}
++ },true);
++ window.addEventListener('keydown',e=>{
++  if(!ui.active)return;
++  if(e.key==='Escape'){
++   if(e.composedPath().some(x=>['HP-COLOR-OPACITY','HP-SETTINGS-SELECT'].includes(x.tagName)&&x._open))return;
++   e.stopImmediatePropagation();
++   if(ui.pending)action.stay();
++   else if(ui.dirty()){
++    const item=ui.selected()?.type==='item';
++    ui.draft={};ui.manual={};ui.memory={};ui.pulsing=false;ui.group=false;
++    if(item)card.requestUpdate();ui.render();ui.update();ui.status();
++   }else if(ui.sel)action.cancel();else ui.leave();
++  }else if((e.ctrlKey||e.metaKey)&&/^[yz]$/i.test(e.key)&&!e.composedPath().some(x=>x.tagName==='INPUT')){
++   e.preventDefault();e.stopImmediatePropagation();ui.undo(e.shiftKey||e.key.toLowerCase()==='y');
++  }
++ },true);
++ root.addEventListener('webglcontextlost',()=>{
++  if(!ui.active)return;
++  ui.reset();ui.dispose();ui.error='Потеряно соединение с 3D. Несохранённые изменения сброшены.';ui.status();
++ },true);
++ card._labPaint=ui;window.__hpPaint=ui;card.requestUpdate();
++ ui.gallery().catch(()=>ui.message('Галерея временно недоступна'));
++ return ui;
++}
+diff --git a/demo/ui-lab/server.mjs b/demo/ui-lab/server.mjs
+index b8e35085f075978097c6ae709830d2dbe4d30a2d..cbfdd998240914473b0258479d01cf22a57abb58 100644
+--- a/demo/ui-lab/server.mjs
++++ b/demo/ui-lab/server.mjs
+@@ -13,7 +13,7 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
+   '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
+   '.jpg': 'image/jpeg', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.woff': 'font/woff', '.woff2': 'font/woff2' };
+ const labFiles = new Set(['index.html', 'app.mjs', 'mock-ha.mjs', 'session.mjs', 'ha-bootstrap.mjs', 'theme.css', 'lab.css',
+-  'plan-host.html', 'plan-host.mjs', 'furniture-gallery.html', 'furniture-gallery.css']);
++  'paint.mjs', 'paint-world.mjs', 'paint-materials.mjs', 'paint.css', 'plan-host.html', 'plan-host.mjs', 'furniture-gallery.html', 'furniture-gallery.css']);
+ const overrides = new Set(['houseplan-card.css', 'houseplan-panel.css', 'hp-dialog.css', 'ha-dialog.css']);
+ const csp = "default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' blob:; font-src 'self' data:; img-src 'self' data: blob:; media-src 'none'; object-src 'none'; worker-src 'none'; frame-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'";
+ const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
+diff --git a/src/editors/properties/editor.ts b/src/editors/properties/editor.ts
+index 40a84e2358e01cde460d8a226987437cc1f9236a..49d915f6de1d86be4c611c42fb2577fe9f35e3b9 100644
+--- a/src/editors/properties/editor.ts
++++ b/src/editors/properties/editor.ts
+@@ -7,7 +7,8 @@ import { validFinishColor } from '../../model-finishes';
+ import { captureToast } from '../../toast-presentation';
+ import type {OpeningCfg} from '../../types';
+ import { waitForPriorConfigWrite } from '../../prior-config-write';
+-import { html, nothing, type TemplateResult } from 'lit';
++import { html, nothing, render, type TemplateResult } from 'lit';
++import { emptySketch } from './empty-sketch';
+ import { dialogPresence } from '../../dialog-presence';
+ import { langOf } from '../../i18n';
+ import { setWallThickness, thicknessCmAt } from '../../wall-thickness';
+@@ -289,6 +290,19 @@ export class PropertiesEditor {
+     });
+   }
+   get cardWidth():number{return this.width;}
++  paintEmptyState(): HTMLElement {
++    const empty = document.createElement('div');
++    empty.className = 'p-empty';
++    render(html`
++      <header class="hp-prop-head">
++        <div class="hp-prop-name"><div class="hp-prop-title">${this.t('empty')}</div></div>
++      </header>
++      <div class="hp-prop-scroll" data-empty>
++        <div class="hp-prop-group"><p class="hp-prop-hint">Выберите стену, пол, колонну, проём или предмет.</p></div>
++        ${emptySketch('paint')}
++      </div>`, empty);
++    return empty;
++  }
+   reservedWidthForMode(mode:string):number{return this.allowedForMode(mode)&&this.width>=PROPERTIES_MIN_WIDTH?360:0;}
+   get identity(): PropertiesIdentity | null {
+     const value = this.selected;
+diff --git a/src/editors/properties/empty-sketch.ts b/src/editors/properties/empty-sketch.ts
+index b4367d7d2b546fbf6602429df53e966d6ca65161..b6ad9d57526eb7aa3927942d2b0cdd3940e26c72 100644
+--- a/src/editors/properties/empty-sketch.ts
++++ b/src/editors/properties/empty-sketch.ts
+@@ -79,10 +79,37 @@ const decor = svg`
+     <path d="M80 143q0-22-17-24 0 14 17 20m0 4q0-21 19-25-3 17-19 21m0-7q-10-17 1-27 10 13-1 27"/>
+   </g>`;
+ 
+-const scenes = { plan, devices, decor };
++// Fresh paint on the wall, a roller, a paint can and a fan of swatches.
++const paint = svg`
++  <g transform="matrix(1 -.5 0 1 35 88.5)">
++    <path d="M0 0h89v31H48v28H0z" fill="var(--primary-color)" fill-opacity=".29" stroke="none"/>
++    <path d="M48 59V31h41" stroke="var(--primary-color)" stroke-width="1.85"/>
++    <g fill="var(--hp-sketch-paper)">
++      <path d="M92 30h7v17L71 53v12" fill="none" stroke-width="2"/>
++      <rect x="47" y="22" width="46" height="16" rx="4" stroke="var(--primary-color)" stroke-width="2"/>
++      <path d="M51 23v14m37-14v14M67 64h8v24a4 4 0 0 1-8 0z"/>
++      <path d="M71 83v3"/>
++    </g>
++  </g>
++  <g fill="var(--hp-sketch-paper)" transform="translate(-6 3)">
++    <path d="M129 124v36a25 11 0 0 0 50 0v-36"/>
++    <ellipse cx="154" cy="124" rx="25" ry="11"/>
++    <ellipse cx="154" cy="124" rx="20" ry="7.5" fill="var(--primary-color)" fill-opacity=".32" stroke="var(--primary-color)"/>
++    <path d="M129 134a25 20 0 0 0 50 0" fill="none"/>
++    <path d="M147 135v8a3 3 0 0 0 6 0v-8m3 0v4" stroke="var(--primary-color)" stroke-width="2"/>
++    <g transform="matrix(1 .5 -1 .5 253 135)">
++      <g transform="rotate(-52 10 54)"><rect width="20" height="64" rx="2"/><path d="M0 17h20M0 34h20"/></g>
++      <g transform="rotate(-26 10 54)"><rect width="20" height="64" rx="2"/><path d="M0 17h20M0 34h20"/></g>
++      <rect width="20" height="64" rx="2"/>
++      <path d="M0 0h20v17H0z" fill="var(--primary-color)" fill-opacity=".38" stroke="var(--primary-color)"/>
++      <path d="M0 34h20M0 48h20"/><circle cx="10" cy="56" r="2.5"/>
++    </g>
++  </g>`;
++
++const scenes = { plan, devices, decor, paint };
+ 
+ /** Purely decorative: hidden from assistive technology and transparent to the pointer. */
+-export function emptySketch(mode: HouseplanMode): TemplateResult | typeof nothing {
++export function emptySketch(mode: HouseplanMode | 'paint'): TemplateResult | typeof nothing {
+   if (mode === 'view') return nothing;
+   return html`<div class="hp-prop-sketch" aria-hidden="true" data-editor=${mode}>
+     <svg focusable="false" viewBox="0 0 320 268" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round">
+diff --git a/src/header-actions-menu.ts b/src/header-actions-menu.ts
+index f21a0192d4bd2bedd4b635f2555fb5b091bbbc63..4b4399b1d46e564578e50ab5b79243ee5bdb4ecf 100644
+--- a/src/header-actions-menu.ts
++++ b/src/header-actions-menu.ts
+@@ -29,7 +29,7 @@ export class HeaderActionsMenu {
+   dispose(): void { this.model = null; this.presentation.dispose(); }
+   show(head: HTMLElement, trigger: HTMLButtonElement, label: string, current: () => boolean): void {
+     const commands = [...head.querySelectorAll<HTMLButtonElement>('button')].filter(button =>
+-      button !== trigger && !['space-tab', 'panel-menu', 'zoom-out', 'zoom-fit', 'zoom-in'].includes(button.dataset.hp || ''));
++      button !== trigger && (!head.closest('[data-paint-header]') || ['mode-tab','rotate-left','rotate-right'].includes(button.dataset.hp || '')) && !['space-tab', 'panel-menu', 'zoom-out', 'zoom-fit', 'zoom-in'].includes(button.dataset.hp || ''));
+     const disabled = (button: HTMLButtonElement) => button.disabled || !!button.closest('[inert]') || button.getAttribute('aria-disabled') === 'true';
+     const state = (button: HTMLButtonElement) => JSON.stringify([disabled(button),
+       button.getAttribute('aria-disabled'),button.getAttribute('aria-label'),button.getAttribute('aria-pressed'),
+diff --git a/src/houseplan-card.ts b/src/houseplan-card.ts
+index 46f18280980cd1170bf6ed2fd4b45092290710fb..913aa74d6256bb39b2650f5c455187c72ad13e0f 100644
+--- a/src/houseplan-card.ts
++++ b/src/houseplan-card.ts
+@@ -2799,6 +2799,7 @@ export class HouseplanCard extends LitElement {
+   }
+ 
+   private _pickSpace(id: string): void {
++    if (this._labPaint?.active && this._labPaint.beforeFloor(id)) return;
+     if (id !== this._space && this._editorRuntime && !this._editorRuntime.properties.beforeIntent(() => this._pickSpace(id))) return;
+     this._endTabDrag();
+     if (id === this._space) return;
+@@ -4562,7 +4563,10 @@ export class HouseplanCard extends LitElement {
+     return validPlanView(view) ? view : undefined;
+   }
+ 
++  // Optional controller installed only by the local UI Lab.
++  private _labPaint?: any;
+   private get _isoEnabled(): boolean {
++    if (this._labPaint?.active) return true;
+     const view = this._viewOverride;
+     return view === undefined ? volumetricViewOf(this._settings) : view === 'iso';
+   }
+@@ -9614,6 +9618,7 @@ export class HouseplanCard extends LitElement {
+ 
+   /** Apply or retarget one room command without introducing a second RAF owner. */
+   private _fitRoom(roomId: string, animate = true): boolean {
++    if (this._labPaint?.active) return false;
+     if (this._mode !== 'view') return false;
+     this._clearRoomFocus();
+     const space = this._spaceModel();
+@@ -10492,7 +10497,7 @@ export class HouseplanCard extends LitElement {
+     this._editorRuntime?._clearRoomFaceHover();
+     if (!cameraOnly && (this._mode === 'decor' || this._mode === 'plan') && ev.button === 2) return;
+     this._bootSoftCancel();
+-    const nativeVacuum = ev.isPrimary && ev.button === 0 && this._mode === 'view'
++    const nativeVacuum = !this._labPaint?.active && ev.isPrimary && ev.button === 0 && this._mode === 'view'
+       && this._spatial.vacuumAt(ev.clientX, ev.clientY);
+     if (ev.isPrimary && ev.button === 0 && this._nativeStairAt(ev)) this._stairsView.pointerDown(ev);
+     const owner = this._mode === 'view' ? this._planGestureOwner(ev) : null;
+@@ -10598,6 +10603,7 @@ export class HouseplanCard extends LitElement {
+   }
+ 
+   private _stagePointerMove(ev: PointerEvent): void {
++    if (this._labPaint?.active && !ev.buttons) return;
+     this._roofWindows.hover(ev);
+     const path = ev.composedPath();
+     const sceneInput = sceneGestureFromPath(path);
+@@ -11441,12 +11447,13 @@ export class HouseplanCard extends LitElement {
+   }
+ 
+   private _nativeStairAt(event: { clientX: number; clientY: number }): string | undefined {
+-    if (this._mode !== 'view' || !this._plan3dPresentation?.world.stairs?.length) return;
++    if (this._labPaint?.active || this._mode !== 'view' || !this._plan3dPresentation?.world.stairs?.length) return;
+     const hit = this._plan3dHost?.pickPaintedDevice(event.clientX, event.clientY);
+     return hit?.startsWith('stair:') ? hit.slice(6) : undefined;
+   }
+ 
+   private _planGestureOwner(event: { clientX: number; clientY: number; composedPath(): readonly unknown[] }) {
++    if (this._labPaint?.active) return { kind: 'background' } as const;
+     const path = event.composedPath();
+     if (this._mode !== 'view') {
+       if (!sceneGestureFromPath(path)) return { kind: 'interactive' } as const;
+@@ -11669,6 +11676,7 @@ export class HouseplanCard extends LitElement {
+   }
+ 
+   private _setMode(mode: 'view' | 'plan' | 'devices' | 'decor', animate = true, warm = false): void {
++    if (this._labPaint?.active) { this._labPaint.leave(() => this._setMode(mode, animate, warm)); return; }
+     if (!warm) this._cancelPendingWarmMode();
+     if (mode !== 'view' && (!this._canEdit || this._kiosk)) return;
+     if (mode !== 'view' && (!this._ensureFloorPreparation() || !this._loadOk)) {
+@@ -13245,6 +13253,8 @@ export class HouseplanCard extends LitElement {
+   /** Pending space-dialog values projected through the production resolver. */
+   private _spaceDisplayForRender(): SpaceDisplay {
+     const current = spaceDisplayOf(this._curSpaceCfg, this._settings);
++    if (this._labPaint?.active) return { ...current, showBorders: true, showNames: false,
++      hideDecor: false, hideOpenings: false, transparentWalls3d: false, lowerWalls3d: undefined, glow: false };
+     const dialog = this._spaceDialog;
+     if (!dialog || dialog.mode !== 'edit' || dialog.spaceId !== this._space) return current;
+     return {
+@@ -15128,7 +15138,7 @@ export class HouseplanCard extends LitElement {
+           data-panel-flow=${this._panelHeaderChoice.phase}
+           ?data-panel-phone=${this._panelHeaderChoice.phone}
+           data-panel-mode=${this._mode} style=${warmHeaderHeight ? `min-height:${warmHeaderHeight}px` : nothing}>
+-        <div class="head hpf-chrome-group" ?data-hp-properties-wide=${this._editorRuntime?.properties.wide} style=${modeVisual ? `height:${modeVisual.headerHeight}px;overflow:hidden` : nothing}>
++        <div class="head hpf-chrome-group" ?data-paint-header=${!!this._labPaint?.active} ?data-hp-properties-wide=${this._editorRuntime?.properties.wide} style=${modeVisual ? `height:${modeVisual.headerHeight}px;overflow:hidden` : nothing}>
+           ${this._renderPanelMenu()}
+           <button type="button" class="btn hpf-icon-action header-actions-trigger" data-hp="header-actions-trigger"
+             aria-haspopup="menu" aria-expanded=${this._headerActionsMenu?.open ? 'true' : 'false'}
+@@ -15159,6 +15169,13 @@ export class HouseplanCard extends LitElement {
+                     <span class="panel-mode-full">${this._t(('mode.' + m + '_short') as I18nKey)}</span>
+                   </button>${this._mode === m ? editorClose : nothing}`,
+                 )}
++                ${this._labPaint ? html`<button class="modetab hpf-nav-item ${this._labPaint.active ? 'active' : ''}"
++                  data-hp="mode-tab" data-mode="paint" data-hp-tooltip="Покраска" aria-label="Покраска"
++                  @click=${() => this._labPaint.toggle()}>
++                  <ha-icon class="panel-mode-compact" icon="mdi:format-paint"></ha-icon>
++                  <ha-icon class="panel-mode-full" icon="mdi:format-paint" aria-hidden="true"></ha-icon>
++                  <span class="panel-mode-full">Покраска</span>
++                </button>` : nothing}
+                 ${this._mode === 'view' ? editorClose : nothing}
+               </div>`
+             : nothing}
+@@ -15712,7 +15729,7 @@ export class HouseplanCard extends LitElement {
+       const cuts = this._openCuts(), union = this._wallUnionGeometry()?.roomGeom;
+       const roomFloorPaint = this._roomFloorPaintFor(space, true);
+       const rooms3d = (fills: typeof roomFills) => space.rooms.flatMap((room, index) => {
+-        const color = fills.byRoom.get(room);
++        const color = this._labPaint?.floor(room, fills.byRoom.get(room), disp) ?? fills.byRoom.get(room);
+         if (!color) return [];
+         const id = room.id || '#' + index;
+         let geometry: unknown = roomFloorPaint.get(id)?.geometry;
+@@ -15799,6 +15816,7 @@ export class HouseplanCard extends LitElement {
+           })) : [])],
+         },
+       };
++      this._labPaint?.prepare(this._spatial.presentation, space, RENDER_UNITS_PER_CM);
+       if (this._mode === 'view' && projection === this._desiredProjection && !this._modeTransitionBusy && !this._plan3dHost?.freeCamera) {
+         const { layers } = isoFrame, scene = isoScene;
+         this._spatial.prepareStartupPreview({
+@@ -16392,7 +16410,7 @@ export class HouseplanCard extends LitElement {
+     return html`
+       ${this._mode !== 'view' && this._revalidatingCoordinates ? this._coordinateLock.renderPauseNotice() : nothing}
+       <ha-card
+-        ?data-hp-properties-wide=${this._editorRuntime?.properties.wide}
++        ?data-hp-properties-wide=${this._editorRuntime?.properties.wide || this._labPaint?.wide}
+         ?data-hp-compact-properties=${properties?.compact === true}
+         ?inert=${this._mode !== 'view' && this._revalidatingCoordinates}
+         data-hp-state=${failed ? 'error' : this._booting || pending ? 'booting' : 'ready'}
+diff --git a/src/lab-models.ts b/src/lab-models.ts
+index 2f1fdd56bd3b0cc19d116745d0e04b710a681c0c..456b106cf7d96f61f3533f3585ed076a7e07c69f 100644
+--- a/src/lab-models.ts
++++ b/src/lab-models.ts
+@@ -408,7 +408,7 @@ export class LabModelWorld {
+       const ambientMaterials: ModelMaterial[] = [];
+       const parts: {part: Mesh; original: Material}[] = [];
+       const spiral = stock?.spiral;
+-      let eligible = !!stock && !spiral && !!this.physical && contrastInk === undefined && separated.has(sh.id);
++      let eligible = !(globalThis as any).__hpPaint?.active && !!stock && !spiral && !!this.physical && contrastInk === undefined && separated.has(sh.id);
+       // Handrails extend above the landing. Fit the rise to the last tread,
+       // not the bounding box of the complete GLB.
+       let rise = s[1], treadCount = 0;
+@@ -438,6 +438,8 @@ export class LabModelWorld {
+       root.traverse(object => {
+         if (eligible && (!object.visible || object.renderOrder || object.layers.mask !== 1)) eligible = false;
+         if (!(object instanceof Mesh)) return;
++        object.userData.paintItem = sh.id;
++        object.userData.paintSlot = object.material.name;
+         if (spiral) object.userData.plan3dPick = { id: sh.id };
+         // Only the flight starts a rise below the room. Finish the central
+         // post just above the landing so its cap is whole at every angle.
+@@ -492,7 +494,7 @@ export class LabModelWorld {
+           });
+         object.material = Array.isArray(source) ? display : display[0];
+         const [paint] = display;
+-        if (stock && !spiral && lit && contrastInk === undefined && !Array.isArray(source)) {
++        if (!(globalThis as any).__hpPaint?.active && stock && !spiral && lit && contrastInk === undefined && !Array.isArray(source)) {
+           const mesh = object as StockMesh;
+           const key = physicalBatchKey(paint, paint.map ? (separated.has(sh.id) ? texturedBatchKey(mesh, paint) : undefined)
+             : !paint.transparent && !paint.alphaMap && !paint.alphaTest ? paint.side : undefined);
+diff --git a/src/plan-3d-cutaway.ts b/src/plan-3d-cutaway.ts
+index ff7fd4d503531c30400180d34d9b7e126f253c2c..4659043dcd7215bd31d039a2ddb387b7cf777ba5 100644
+--- a/src/plan-3d-cutaway.ts
++++ b/src/plan-3d-cutaway.ts
+@@ -35,6 +35,9 @@ const bounded = (x:number) => Math.min(1,Math.max(0,x));
+ // vertices are also the geometry used by picking. No per-frame mesh creation.
+ function clipFaces(mesh:Mesh) {
+   const geo=mesh.geometry, pos=geo.getAttribute('position'), normals=geo.getAttribute('normal');
++  const uv=geo.getAttribute('uv');
++  const coords=uv ? new Float64Array(8) : undefined;
++  let clippedUv:BufferAttribute | undefined;
+   geo.computeBoundingBox(); geo.computeBoundingSphere();
+   const box=geo.boundingBox!;
+   let dest:BufferAttribute | undefined, norm:BufferAttribute;
+@@ -46,11 +49,13 @@ function clipFaces(mesh:Mesh) {
+     if(!mesh.visible){ geo.setDrawRange(0,0);return; }
+     if(h>=box.max.y-1e-5) {
+       geo.setAttribute('position',pos);geo.setAttribute('normal',normals);
++      if(uv)geo.setAttribute('uv',uv);
+       geo.setDrawRange(0,pos.count);return;
+     }
+     if(!dest) {
+       dest=new BufferAttribute(new Float32Array(pos.count*6),3);
+       norm=new BufferAttribute(new Float32Array(pos.count*6),3);
++      if(uv)clippedUv=new BufferAttribute(new Float32Array(pos.count*4),2);
+     }
+     let count=0;
+     const poly=new Float64Array(12);
+@@ -58,9 +63,16 @@ function clipFaces(mesh:Mesh) {
+       let n=0;
+       for(let j=0;j<3;j++) {
+         const a=i+j,b=i+(j+1)%3,ya=pos.getY(a),yb=pos.getY(b);
+-        if(ya<=h){poly[n++]=pos.getX(a);poly[n++]=ya;poly[n++]=pos.getZ(a);}
++        if(ya<=h){
++          if(coords){coords[n/3*2]=uv.getX(a);coords[n/3*2+1]=uv.getY(a);}
++          poly[n++]=pos.getX(a);poly[n++]=ya;poly[n++]=pos.getZ(a);
++        }
+         if((ya<=h)!==(yb<=h)){
+           const t=(h-ya)/(yb-ya);
++          if(coords){
++            coords[n/3*2]=uv.getX(a)+(uv.getX(b)-uv.getX(a))*t;
++            coords[n/3*2+1]=uv.getY(a)+(uv.getY(b)-uv.getY(a))*t;
++          }
+           poly[n++]=pos.getX(a)+(pos.getX(b)-pos.getX(a))*t;
+           poly[n++]=h;
+           poly[n++]=pos.getZ(a)+(pos.getZ(b)-pos.getZ(a))*t;
+@@ -68,16 +80,19 @@ function clipFaces(mesh:Mesh) {
+       }
+       for(let j=6;j<n;j+=3)for(const k of [0,j-3,j]){
+         dest.setXYZ(count,poly[k],poly[k+1],poly[k+2]);
++        if(coords&&clippedUv)clippedUv.setXY(count,coords[k/3*2],coords[k/3*2+1]);
+         norm.setXYZ(count++,normals.getX(i),normals.getY(i),normals.getZ(i));
+       }
+     }
+     dest.needsUpdate=norm.needsUpdate=true;
++    if(clippedUv){clippedUv.needsUpdate=true;geo.setAttribute('uv',clippedUv);}
+     geo.setAttribute('position',dest);geo.setAttribute('normal',norm);geo.setDrawRange(0,count);
+   };
+ }
+ 
+ export class ForegroundCut {
+   onPose?:(done:boolean)=>void;
++  updateFinishes?:()=>void;
+   updateOutlines?:()=>void;
+   readonly walls = new Map<string,Wall>();
+   readonly openings = new Map<string,Wall>();
+@@ -301,6 +316,7 @@ export class ForegroundCut {
+     for(const run of this.runs)run();
+     for(const run of this.panels)run();
+     this.onPose?.(p===1);
++    this.updateFinishes?.();
+     this.updateOutlines?.();
+     if(p===1)this.since=undefined;
+     return p<1;
+diff --git a/src/plan-3d-host.ts b/src/plan-3d-host.ts
+index 4bd8735029abc146c5556df9904ac48cb51a9583..564e50c5597cb8b330f4cb77a8dc30a1a1b5a46a 100644
+--- a/src/plan-3d-host.ts
++++ b/src/plan-3d-host.ts
+@@ -472,6 +472,10 @@ export class Plan3dHost {
+     outlines: readonly Plan3dOutline[] = [], stamp?: string,
+     changed: true | ReadonlySet<HTMLElement> = true, sceneChanged = true): void {
+     if (this.disposed) return;
++    if ((globalThis as any).__hpPaint?.active) {
++      markers = []; outlines = [];
++      sceneChanged ||= !(this.presentation as any)?.painting;
++    } else if ((this.presentation as any)?.painting) sceneChanged = true;
+     const doc = this.canvas.ownerDocument;
+     const win = doc.defaultView;
+     if (!this.presentation && win && (this.startupGeometry || (presentation.world.stairs?.length ?? 0) >= COLD_STAIR_DEFER_COUNT)) {
+@@ -652,8 +656,8 @@ export class Plan3dHost {
+       this.projectOverlays(camera, cameraOnly, projection);
+       this.positionHomeArrow(stage, camera);
+       stage?.setAttribute('data-hp-floor-ink',JSON.stringify(this.world.floorInkDiagnostic));
+-      this.captions.group.visible=true;
+-      if(stage) {
++      this.captions.group.visible=!(globalThis as any).__hpPaint?.active;
++      if(stage && this.captions.group.visible) {
+         if(this.captionsDirty) {
+           this.captions.present(stage, box.width/crop.w, this.now(), this.captionsDirty, this.markers);
+           this.captionsDirty=undefined;
+@@ -670,6 +674,7 @@ export class Plan3dHost {
+         scene: this.world.scene, camera, motion: cameraOnly, sectionHeight: this.free && camera.position.y<sectionHeight ? 0 : sectionHeight,
+         complete: !this.world.loading, stamp: cameraOnly ? undefined : this.stamp,
+       };
++      (globalThis as any).__hpPaint?.frame(this);
+       this.viewport.present(this.frame, immediate);
+       if(cameraOnly&&immediate&&this.free) {
+         this.cameraFrameTimes.push(Math.round((this.now()-started)*10)/10);
+diff --git a/src/plan-3d-world.ts b/src/plan-3d-world.ts
+index 72119bb966205c80812ea31970d43363bacd1507..07cf9b13bd63b349f0bc029c164e5d361e83392f 100644
+--- a/src/plan-3d-world.ts
++++ b/src/plan-3d-world.ts
+@@ -5,9 +5,9 @@ import type { LoadedModelAsset } from './model-assets';
+ import { ICON_DEPTH_RATIO } from './marker-height';
+ import { BoxGeometry, BufferGeometry, CanvasTexture, Color, CustomBlending, DoubleSide, EdgesGeometry, Float32BufferAttribute,
+   FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, OneFactor, OneMinusSrcAlphaFactor,
+-  PlaneGeometry, Quaternion, Vector3, Scene, SRGBColorSpace, SrcAlphaFactor, Texture, type Camera, type Object3D, type WebGLRenderer } from 'three';
++  Raycaster, RepeatWrapping, ClampToEdgeWrapping, PlaneGeometry, Quaternion, Vector3, Scene, SRGBColorSpace, SrcAlphaFactor, Texture, type Camera, type Object3D, type WebGLRenderer } from 'three';
+ import { difference, intersection, union, type Geom } from 'polyclip-ts';
+-import { geometryArea } from './physical-geometry';
++import { columnBody, geometryArea } from './physical-geometry';
+ import { CANONICAL_VIEW_BASIS } from './view-coordinate-basis';
+ import { HATCH_BASE_STEP_UNITS, wallHatchSceneStep } from './wall-thickness';
+ import type { IsoWallBaseEntry } from './floor-geometry-frame';
+@@ -145,7 +145,7 @@ export interface Plan3dWorldInput {
+   modelAssets?: ReadonlyMap<string, LoadedModelAsset>;
+   modelAssetRevision?: string | number;
+   roofWindows?: import('./roof-window-geometry').RoofWindow[];
+-  stairs?: readonly { id: string; volume: PhysicalStairVolume; color: string; finishes?: ReturnType<typeof stairFinishes>; catalog?: boolean }[];
++  stairs?: readonly { id: string; volume: PhysicalStairVolume; color: string; finishes?: ReturnType<typeof stairFinishes>; paintSlots?: Record<string,string>; catalog?: boolean }[];
+   ribbons?: readonly Plan3dLedRibbon[];
+   visualScale: number;
+   decorWidth: number;
+@@ -563,6 +563,9 @@ export function simplifyPlan3dModels(scene: Scene): boolean {
+ /** Owns resident physical meshes and material state for one plan. Only the
+  * changed group is replaced on a topology, opening or furniture update. */
+ export class Plan3dWorld {
++  readonly paintKit = {Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, CanvasTexture, Color, DoubleSide, SRGBColorSpace,
++    RepeatWrapping, ClampToEdgeWrapping, Vector3, Raycaster, LineBasicMaterial, LineSegments, EdgesGeometry,
++    BufferGeometry, Float32BufferAttribute, planFaceMesh, columnBody, intersection, difference};
+   readonly scene = new Scene();
+   private readonly markers: Plan3dMarkerLayer;
+   private readonly structure = new Group();
+@@ -1085,14 +1088,14 @@ export class Plan3dWorld {
+ 
+   private updateStairs(stairs: NonNullable<Plan3dWorldInput['stairs']>, unit: number,
+     rooms: readonly Plan3dRoom[], floor: Paint, wall: Paint): void {
+-    const key: unknown[] = stairs.flatMap(({ id, volume, color, finishes, catalog }) =>
+-      [id, volume, color, finishes?.tread, finishes?.riser, finishes?.frame, finishes?.posts, finishes?.handrail, catalog, unit]);
++    const key: unknown[] = stairs.flatMap(({ id, volume, color, finishes, catalog, paintSlots }) =>
++      [id, volume, color, paintSlots && JSON.stringify(paintSlots), finishes?.tread, finishes?.riser, finishes?.frame, finishes?.posts, finishes?.handrail, catalog, unit]);
+     const treads = stairs.map(({ volume }) => volume.descending
+       ? this.wells.floorColor(volume.footprint, rooms, floor.color) : undefined);
+     if (this.wells.outlines.length) key.push(wall.color, wall.lit, floor.grain, ...treads);
+     if (same(key, this.stairKey)) return;
+     const ledCasters: Mesh[] = [];
+-    const meshes = stairs.flatMap(({ id, volume, color, finishes, catalog }, flight) => {
++    const meshes = stairs.flatMap(({ id, volume, color, finishes, catalog, paintSlots }, flight) => {
+       if (catalog && !volume.descending) return [];
+       if (volume.descending) {
+         // The visual section at the rim is not a wall. Use the complete
+@@ -1109,17 +1112,19 @@ export class Plan3dWorld {
+       const visibleFaces = visibleStairFaces(volume);
+       const faces = [true, false].map(cap => visibleFaces.filter(face => face.cap === cap).map(face => [face.vertices]));
+       const finishedFaces = catalog ? [[], [], visibleFaces.filter(face => face.name.startsWith('well-')).map(face => [face.vertices])]
+-        : finishes || volume.descending ? [visibleFaces.filter(face => face.name.startsWith('tread-') && face.cap),
++        : finishes || volume.descending || paintSlots ? [visibleFaces.filter(face => face.name.startsWith('tread-') && face.cap),
+         visibleFaces.filter(face => face.name.startsWith('riser-') || face.name.startsWith('tread-') && !face.cap),
+         visibleFaces.filter(face => !face.name.startsWith('riser-') && !face.name.startsWith('tread-'))]
+         .map(group => group.map(face => [face.vertices])) : faces;
+       const solid: Mesh[] = finishedFaces.flatMap((surfaces, index) => {
+         if (!surfaces.length) return [];
+-        const material = volume.descending ? [treads[flight]!, finishes?.riser ?? '#88949b', wall.color][index]
+-          : finishes ? [finishes.tread, finishes.riser, finishes.frame][index] : index ? side : top;
++        const slot = ['stair.tread','stair.riser','stair.frame'][index];
++        const custom = paintSlots ? paintSlots[slot] : finishes && [finishes.tread, finishes.riser, finishes.frame][index];
++        const material = paintSlots && custom ? custom : volume.descending
++          ? [treads[flight]!, finishes?.riser ?? '#88949b', wall.color][index] : custom ?? (index ? side : top);
+         const lining = volume.descending && index === 2;
+         const geometry = planFaceMesh(surfaces);
+-        const mesh = this.mesh(geometry, [{ color: material, opacity: finishes || volume.descending ? 1 : index ? .34 : .47,
++        const mesh = this.mesh(geometry, [{ color: material, opacity: custom || volume.descending ? 1 : index ? .34 : .47,
+           lit: lining ? wall.lit : true, shadeSides: lining, front: volume.descending,
+           grain: lining ? wall.grain : volume.descending && index === 0 ? floor.grain : undefined }]);
+         if (volume.descending) {
+@@ -1143,6 +1148,7 @@ export class Plan3dWorld {
+           }
+           mesh.userData.hpLightTransparent = true;
+         }
++        mesh.userData.paintSlot = slot;
+         mesh.userData.plan3dPick = { id: `stair:${id}` };
+         return mesh;
+       });
+@@ -1177,6 +1183,7 @@ export class Plan3dWorld {
+         if (!surfaces.length) return [];
+         const color = index ? finishes?.handrail ?? '#ae9273' : finishes?.posts ?? '#494b49';
+         const mesh = this.mesh(planFaceMesh(surfaces.map(face => [face])), [{ color, opacity: 1, lit: true }]);
++        mesh.userData.paintSlot = index ? 'stair.handrail' : 'stair.posts';
+         mesh.userData.plan3dPick = { id: 'stair:' + id };
+         mesh.name = 'stair:' + id + (index ? ':handrail' : ':posts');
+         return [mesh];
+@@ -1849,7 +1856,8 @@ export class Plan3dWorld {
+         return {...band,polygons};
+       });
+       const objects=[
+-        ...this.wallMeshes([],shell,cut.source.full,clipSurfaces,top,{...side,front:side.opacity<1},lowHeights,exposed),
++        ...this.wallMeshes([],shell,cut.source.full,clipSurfaces,top,{...side,front:side.opacity<1},lowHeights,exposed)
++          .map(mesh => { mesh.userData.paintWall = true; return mesh; }),
+         ...wallInk(shell,top,side,this.wells,exposed)
+       ];
+       this.replace(this.joinedCut,objects);
+@@ -1975,7 +1983,8 @@ export class Plan3dWorld {
+       const isDoorFrame=(s:typeof surfaces[number])=>mode && s.type==='door' && s.kind==='door-frame';
+       const meshes = [
+         this.mesh(planFaceMesh(base.map(polygon => horizontal(polygon, 0))), [floor]),
+-        ...this.wallMeshes(walls, shell, wallHeight, surfaces, top, { ...side, front: side.opacity < 1 }, lowWallHeights),
++        ...this.wallMeshes(walls, shell, wallHeight, surfaces, top, { ...side, front: side.opacity < 1 }, lowWallHeights)
++          .map(mesh => { mesh.userData.paintWall = true; return mesh; }),
+         ...this.openingMeshes(mode?surfaces.filter(s=>!isDoorFrame(s)):surfaces, palette, top, side),
+       ];
+       // The floor receives light; it cannot occlude an above-floor source.
