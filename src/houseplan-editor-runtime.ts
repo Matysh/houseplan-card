@@ -5590,7 +5590,7 @@ public _renderPlanSecondary(): EditorSecondaryModel | null {
     };
   }
 
-/** Legacy computer pairs are rendered as saved; this command is only for TVs. */
+  /** The editor only offers an explicit detach command for TVs. */
 public decorDetachCommand() {
     const h = this.host, selected = h._dtSel;
     if (!selected || selected.kind !== 'furniture' || !h._canEdit || h._haFurnitureWorkstationApi !== 2) return null;
