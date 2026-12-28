@@ -33,10 +33,16 @@ def split_wall_finish(first: dict, second: dict) -> None:
             edge.pop("props")
 
 
-def joined_wall_finish(kept: dict, removed: dict, *, starts_at_seam: bool, reverse: bool) -> dict:
+def joined_wall_finish(kept: dict, removed: dict, *, starts_at_seam: bool, reverse: bool, take_removed: bool = False) -> dict:
     other = reverse_wall_finish(removed) if reverse else removed
     outer = "start" if starts_at_seam else "end"
     joined = {key: value for key, value in kept.items() if key != outer}
+    if take_removed:
+        for face in ("left", "right", "top"):
+            if face in other:
+                joined[face] = other[face]
+            else:
+                joined.pop(face, None)
     if outer in other:
         joined[outer] = other[outer]
     return joined

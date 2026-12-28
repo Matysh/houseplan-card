@@ -154,3 +154,34 @@ def test_1380_delete_degree_uses_selected_graph_identity_not_nearby_endpoints():
     with pytest.raises(NodeDeleteError, match="node_delete_degree"):
         delete_graph_node_space(source, {"node_id": "b", "point": [.5, 0]})
     assert source == before
+
+
+@pytest.mark.parametrize("source, color", [("retained", "#aabbcc"), ("removed", "#decafe")])
+def test_finished_node_merge_requires_a_choice_and_undo_restores_both_sides(source, color):
+    from custom_components.houseplan.wall_node_delete import NodeDeleteError
+
+    first = {"material": "paint", "color": "#aabbcc"}
+    second = {"material": "paint", "color": "#decafe"}
+    from custom_components.houseplan.plan_graph import project_graph_space
+
+    before = config([
+        {"id": "a", "a": [0, 0], "b": [.5, 0], "cm": 10},
+        {"id": "b", "a": [.5, 0], "b": [1, 0], "cm": 10},
+    ])
+    graph = copy.deepcopy(before["spaces"][0]["plan_graph"])
+    left, right = graph["edges"]
+    left["props"] = {"finish": {"left": first, "start": first}}
+    right["from"], right["to"] = right["to"], right["from"]
+    right["props"] = {"finish": {"right": second, "start": second}}
+    space = project_graph_space(before["spaces"][0], graph)["space"]
+    before["spaces"][0] = space
+    intent = {"point": [.5, 0], "node_id": node_at(space, [.5, 0])}
+    with pytest.raises(NodeDeleteError, match="finish_conflict"):
+        node_delete_candidate(before, "s", intent)
+    chosen = {**intent, "finish_source": source}
+    after = node_delete_candidate(before, "s", chosen)
+    merged, = after["spaces"][0]["plan_graph"]["edges"]
+    assert merged["props"]["finish"] == {
+        "left": {"material": "paint", "color": color}, "start": first, "end": second,
+    }
+    assert node_delete_candidate(after, "s", chosen, "undo", space) == before

@@ -137,6 +137,33 @@ try {
       const reset = await frame([]);
       return { plain, finish, state, forced, reset };
     })();
+    const paintedWalls = await (async () => {
+      const wall = { a: [-60, 0], b: [60, 0], cm: 10,
+        finish: { left: { material: 'paint', color: '#ee2512' },
+          right: { material: 'paint', color: '#1239ee' },
+          top: { material: 'paint', color: '#22ed35' } } };
+      const half = input.decorWidth / 240 * wall.cm / 2;
+      const shape = { ...input, lights: [], physical: { ...input.physical, wallHeight: 40,
+        walls: [[[[-60, -half], [60, -half], [60, half], [-60, half]]]] } };
+      async function frame(architectureFinish, position, aim, up = [0, 1, 0]) {
+        camera.position.set(...position);
+        camera.up.set(...up);
+        camera.lookAt(...aim);
+        world.present({ ...shape, architectureFinish });
+        await world.ready();
+        await new Promise(resolve => { painted = resolve; lit.present({ scene: world.scene, camera }); });
+        return pixel(canvas, 150, 100);
+      }
+      const finishes = { scope: 'test', walls: [wall], columns: [], openings: [], images: [] };
+      const a = await frame(finishes, [0, 20, -150], [0, 20, 0]);
+      const b = await frame(finishes, [0, 20, 150], [0, 20, 0]);
+      const top = await frame(finishes, [0, 150, 0], [0, 0, 0], [0, 0, -1]);
+      const reset = await frame(undefined, [0, 20, -150], [0, 20, 0]);
+      camera.position.set(0, 150, 0);
+      camera.up.set(0, 0, -1);
+      camera.lookAt(0, 0, 0);
+      return { a, b, top, reset };
+    })();
     const visible = ['M 0 -100 H 100 V 100 H 0 Z'];
     const lamp = { points: [[8, 0]], height: 8, radius: 25, color: '#ff0000', intensity: 1, visible };
     const led = { ribbon: true, points: [[15, 20], [15, 50]], height: 2, radius: 10, color: '#00ff00', intensity: 1, visible };
@@ -971,7 +998,7 @@ try {
     const deadline = performance.now() + 6500;
     while (cards.some(card => !card.failures()) && performance.now() < deadline)
       await new Promise(resolve => requestAnimationFrame(resolve));
-    return { contexts, contextsBeforePaint, pixels, picking, frames, roomHover, paintedFloor, paperHeight, windowJamb, transparentIntersection, largeRadius, ledReceivers, fallbackBelowFloor, fallbackAboveFloor, wallLighting, windowLight, revealSunlight, restoredLight, staticSize, backdropReady, backdropPixel,
+    return { contexts, contextsBeforePaint, pixels, picking, frames, roomHover, paintedFloor, paintedWalls, paperHeight, windowJamb, transparentIntersection, largeRadius, ledReceivers, fallbackBelowFloor, fallbackAboveFloor, wallLighting, windowLight, revealSunlight, restoredLight, staticSize, backdropReady, backdropPixel,
       invalidBackdropReady, stairPixel, stairWithoutBackdrop, stairHit, floorLayers, worldBlending, modelBlending, markerIcon, markerBody, markerHit, markerChanged, furnitureOcclusion, unshadowed, shadowed,
       fullPixels, motionPixels, motionHit, settledPixels, hollowIcon, valueInk, coincident, atlas, steppedAtlas,
       roomColor, ribbonColor, ribbonHit, solidRim, dashedRim, fading, settled, belowThreshold, withLamp, darkSun, risingSun, settingSun, disabledSun, retainedLamp, configuredRibbon,
@@ -1081,6 +1108,11 @@ try {
     center: Array(9).fill(512), edge: Array(10).fill(256), pages: [256,512,512,512],
   }, 'fragmented old pages cannot starve the centered caps after a zoom step');
   assert.equal(evidence.steppedAtlas.reused, true, 'unchanged frames retain the reconciled pages');
+  const wallFinish = evidence.paintedWalls;
+  assert.ok(wallFinish.a[0] > wallFinish.a[2] * 2, 'left wall finish: ' + JSON.stringify(wallFinish));
+  assert.ok(wallFinish.b[2] > wallFinish.b[0] * 2, 'right wall finish');
+  assert.ok(wallFinish.top[1] > wallFinish.top[0] * 2, 'top wall finish');
+  assert.ok(Math.abs(wallFinish.reset[0] - wallFinish.reset[2]) < 8, 'wall restores the default finish');
   const { plain, finish, state, forced, reset } = evidence.paintedFloor;
   assert.ok(finish[0][0] > finish[0][2] * 2, 'the left floor uses its finish');
   assert.deepEqual(finish[1], plain[1], 'a finish leaves the adjacent floor alone');

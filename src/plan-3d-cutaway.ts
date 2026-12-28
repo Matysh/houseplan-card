@@ -35,9 +35,10 @@ const bounded = (x:number) => Math.min(1,Math.max(0,x));
 // vertices are also the geometry used by picking. No per-frame mesh creation.
 function clipFaces(mesh:Mesh) {
   const geo=mesh.geometry, pos=geo.getAttribute('position'), normals=geo.getAttribute('normal');
+  const uv = geo.getAttribute('uv');
   geo.computeBoundingBox(); geo.computeBoundingSphere();
   const box=geo.boundingBox!;
-  let dest:BufferAttribute | undefined, norm:BufferAttribute;
+  let dest:BufferAttribute | undefined, norm:BufferAttribute, mapped: BufferAttribute | undefined;
   let previous=Infinity;
   return (h:number) => {
     if(h===previous)return;
@@ -46,21 +47,31 @@ function clipFaces(mesh:Mesh) {
     if(!mesh.visible){ geo.setDrawRange(0,0);return; }
     if(h>=box.max.y-1e-5) {
       geo.setAttribute('position',pos);geo.setAttribute('normal',normals);
+      if (uv) geo.setAttribute('uv', uv);
       geo.setDrawRange(0,pos.count);return;
     }
     if(!dest) {
       dest=new BufferAttribute(new Float32Array(pos.count*6),3);
       norm=new BufferAttribute(new Float32Array(pos.count*6),3);
+      if (uv) mapped = new BufferAttribute(new Float32Array(pos.count * 4), 2);
     }
     let count=0;
     const poly=new Float64Array(12);
+    const texture = uv && new Float32Array(8);
     for(let i=0;i<pos.count;i+=3) {
       let n=0;
       for(let j=0;j<3;j++) {
         const a=i+j,b=i+(j+1)%3,ya=pos.getY(a),yb=pos.getY(b);
-        if(ya<=h){poly[n++]=pos.getX(a);poly[n++]=ya;poly[n++]=pos.getZ(a);}
+        if (ya <= h) {
+          if (texture) { texture[n / 3 * 2] = uv.getX(a); texture[n / 3 * 2 + 1] = uv.getY(a); }
+          poly[n++]=pos.getX(a);poly[n++]=ya;poly[n++]=pos.getZ(a);
+        }
         if((ya<=h)!==(yb<=h)){
           const t=(h-ya)/(yb-ya);
+          if (texture) {
+            texture[n / 3 * 2] = uv.getX(a) + (uv.getX(b) - uv.getX(a)) * t;
+            texture[n / 3 * 2 + 1] = uv.getY(a) + (uv.getY(b) - uv.getY(a)) * t;
+          }
           poly[n++]=pos.getX(a)+(pos.getX(b)-pos.getX(a))*t;
           poly[n++]=h;
           poly[n++]=pos.getZ(a)+(pos.getZ(b)-pos.getZ(a))*t;
@@ -68,8 +79,13 @@ function clipFaces(mesh:Mesh) {
       }
       for(let j=6;j<n;j+=3)for(const k of [0,j-3,j]){
         dest.setXYZ(count,poly[k],poly[k+1],poly[k+2]);
+        if (texture && mapped) mapped.setXY(count, texture[k / 3 * 2], texture[k / 3 * 2 + 1]);
         norm.setXYZ(count++,normals.getX(i),normals.getY(i),normals.getZ(i));
       }
+    }
+    if (mapped) {
+      mapped.needsUpdate = true;
+      geo.setAttribute('uv', mapped);
     }
     dest.needsUpdate=norm.needsUpdate=true;
     geo.setAttribute('position',dest);geo.setAttribute('normal',norm);geo.setDrawRange(0,count);

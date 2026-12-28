@@ -33,9 +33,10 @@ export function samePropsThrough(a: GraphEdge, b: GraphEdge, node: string): bool
   return LONG.every(face => jsonValueEqual(fa[face] ?? null, fb[face] ?? null));
 }
 /** collapse-node: retained edge keeps its long faces, the far butt face is adopted. */
-export function collapseFinish(keep: GraphEdge, remove: GraphEdge, node: string): void {
+export function collapseFinish(keep: GraphEdge, remove: GraphEdge, node: string, source: 'retained' | 'removed' = 'retained'): void {
   const reverse = (keep.from === node) === (remove.from === node);
   const other = oriented(remove.props, reverse), own = { ...finishOf(keep.props) };
+  if (source === 'removed') for (const face of LONG) own[face] = other[face];
   if (keep.from === node) own.start = other.start; else own.end = other.end;
   setProps(keep, withFinish(keep.props, own));
 }

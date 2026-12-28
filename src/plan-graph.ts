@@ -262,7 +262,7 @@ export type GraphOperation =
   | { kind: 'batch'; operations: GraphOperation[] }
   | { kind: 'set-dependency'; dependency: GraphDependency }
   | { kind: 'retire-dependency'; node: string }
-  | { kind: 'collapse-node'; node: string; retained: EdgeRef; removed: EdgeRef; retireDependencies?: string[] }
+  | { kind: 'collapse-node'; node: string; retained: EdgeRef; removed: EdgeRef; retireDependencies?: string[]; finishSource?: 'retained' | 'removed' }
   | { kind: 'move-node'; node: string; target: GraphPoint; detachDependency?: boolean }
   | { kind: 'detach-node'; node: string; newId: string; target: GraphPoint; edges: EdgeRef[];
       rooms: string[]; edgeIds?: Record<string, string>; hosts?: string[] }
@@ -577,7 +577,7 @@ export function applyGraphOperation(before: PlanGraph, operation: GraphOperation
         if(affectedDependencies.some(d=>!op.retireDependencies?.includes(d.node)))fail('dependency-support');
         if (graph.edges.some(e => e !== keep && e !== remove && [e.from, e.to].includes(p.id))) fail('collapse-degree');
         const oldKeep = clone(keep), oldRemove = clone(remove);
-        collapseFinish(keep, remove, p.id);
+        collapseFinish(keep, remove, p.id, op.finishSource);
         if (keep.from === p.id) keep.from = right; else keep.to = right;
         for (const room of graph.rooms) {
           room.edges = room.edges.filter(r => edgeKey(r) !== edgeKey(remove));

@@ -1,3 +1,5 @@
+import type { OpeningCfg } from './types';
+
 /** Stored appearance of an architectural surface. Sizes and offsets use centimetres. */
 export interface SurfaceFinish {
   material: string;
@@ -43,4 +45,21 @@ export function finishAssetIds(config: { spaces?: readonly Record<string, unknow
     for (const column of records(space.wall_columns)) add(column.finish);
   }
   return [...ids];
+}
+
+export function retainOpeningFinish(opening: OpeningCfg): void {
+  if (!opening.finish) return;
+  const { frame, sill, leaf_a, leaf_b, reveal } = opening.finish;
+  const window = opening.type === 'window';
+  const leaves = opening.opening_features && 'leaves' in opening.opening_features ? opening.opening_features.leaves : [];
+  const hasLeaf = opening.type === 'door' || opening.type === 'gate' || window && leaves.some(leaf => leaf.door);
+  const finish: OpeningFinish = {
+    ...(reveal ? { reveal } : {}),
+    ...(opening.type !== 'passage' && frame ? { frame } : {}),
+    ...(window && sill ? { sill } : {}),
+    ...(hasLeaf && leaf_a ? { leaf_a } : {}),
+    ...(hasLeaf && leaf_b ? { leaf_b } : {}),
+  };
+  if (Object.keys(finish).length) opening.finish = finish;
+  else delete opening.finish;
 }

@@ -6,12 +6,12 @@ import { compareCodePoints } from './codepoint-order';
 import { polygonArea, roomsOverlap, polyIsSimple } from './logic';
 import { sameNodePoint, structuralNodeWalls, structuralWallNodes,
   type NodeMoveSpace, type NodePoint, type NodeWall } from './wall-node-move';
-import { samePropsThrough } from './wall-finish-binding';
+import { collapseFinish, finishOf, samePropsThrough } from './wall-finish-binding';
 import { wallKey } from './wall-thickness';
 import { applyGraphOperation, projectGraphSpace, PlanGraphError } from './plan-graph';
 
-export interface NodeDeleteIntent { point: NodePoint; node_id?: string }
-export type NodeDeleteReason = 'degree' | 'unsafe' | 'opening';
+export interface NodeDeleteIntent { point: NodePoint; node_id?: string; finish_source?: 'retained' | 'removed' }
+export type NodeDeleteReason = 'degree' | 'unsafe' | 'opening' | 'finish_conflict';
 export type NodeDeleteResult = { ok: true; space: NodeMoveSpace; retained: string; removed: string }
   | { ok: false; reason: NodeDeleteReason };
 const EPS = 1e-9;
@@ -65,7 +65,8 @@ function simple(poly: number[][]): boolean {
 
 export function applyNodeDelete(source: NodeMoveSpace, intent: NodeDeleteIntent): NodeDeleteResult {
   const fail = (reason: NodeDeleteReason = 'unsafe'): NodeDeleteResult => ({ ok: false, reason });
-  if (!intent || Object.keys(intent).some(k => !['point', 'node_id'].includes(k)) || !bounded(intent.point)) return fail();
+  if (!intent || Object.keys(intent).some(k => !['point', 'node_id', 'finish_source'].includes(k)) || !bounded(intent.point)
+      || (intent.finish_source !== undefined && !['retained', 'removed'].includes(intent.finish_source))) return fail();
   const raw = [...(source.wall_segments || []), ...(source.partitions || [])];
   if (raw.some(w => !bounded(w.a) || !bounded(w.b) || distance(w.a, w.b) <= EPS)) return fail();
   const walls = structuralNodeWalls(source), nodes = structuralWallNodes(source);
@@ -83,7 +84,9 @@ export function applyNodeDelete(source: NodeMoveSpace, intent: NodeDeleteIntent)
   const edge = (w: typeof keep, entry: typeof first) => ({ kind: w.kind, id: w.id, cm: entry.cm,
     from: sameNodePoint(w.a, node.point) ? 'n' : 'x', to: sameNodePoint(w.b, node.point) ? 'n' : 'x',
     props: { finish: (entry as { finish?: unknown }).finish } });
-  if (!samePropsThrough(edge(keep, first), edge(drop, second), 'n')) return fail();
+  const firstEdge = edge(keep, first), secondEdge = edge(drop, second);
+  if (!samePropsThrough(firstEdge, secondEdge, 'n') && !intent.finish_source) return fail('finish_conflict');
+  collapseFinish(firstEdge, secondEdge, 'n', intent.finish_source);
   const outer = incident.map(w => sameNodePoint(w.a, node.point) ? w.b : w.a);
   if (distance(outer[0], outer[1]) <= EPS) return fail();
   // A/C must really be the next structural neighbours: do not erase a crossing
@@ -92,6 +95,9 @@ export function applyNodeDelete(source: NodeMoveSpace, intent: NodeDeleteIntent)
       && incident.some(w => on(n.point, w)))) return fail();
   const merged = { ...copy(first), a: copy(sameNodePoint(keep.a, node.point) ? outer[1] : outer[0]),
     b: copy(sameNodePoint(keep.b, node.point) ? outer[1] : outer[0]) };
+  const finish = finishOf(firstEdge.props);
+  if (Object.keys(finish).length) merged.finish = finish;
+  else delete merged.finish;
   for (const wall of walls.filter(w => !incident.some(old => old.kind === w.kind && old.id === w.id))) {
     if (positiveOverlap(merged, wall)) return fail();
     if (contacts(merged, wall).some(p => !outer.some(end => sameNodePoint(end, p)
@@ -152,7 +158,7 @@ export function applyNodeDelete(source: NodeMoveSpace, intent: NodeDeleteIntent)
   if (source.plan_graph && node.nodeId) {
     try {
       const result = applyGraphOperation(source.plan_graph, { kind: 'collapse-node', node: node.nodeId,
-        retained: { kind: keep.kind, id: keep.id }, removed: { kind: drop.kind, id: drop.id } },
+        retained: { kind: keep.kind, id: keep.id }, removed: { kind: drop.kind, id: drop.id }, finishSource: intent.finish_source },
       { hosts: source.openings || [] });
       for (const opening of out.openings || []) if (opening.id in result.mapping.hosts) opening.host = result.mapping.hosts[opening.id];
       return { ok: true, space: transportOpeningOrientations(source, projectGraphSpace(out, result.graph).space), retained: keep.id, removed: drop.id };

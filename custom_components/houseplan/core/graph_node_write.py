@@ -191,7 +191,7 @@ def move_graph_node_space(space, intent):
 def delete_graph_node_space(space, intent):
     from .wall_node_delete import NodeDeleteError, _deletion, delete_node_space
 
-    if not set(intent) <= {"point", "node_id"}:
+    if not set(intent) <= {"point", "node_id", "finish_source"}:
         raise NodeDeleteError()
     identity, index = node_identity(space, intent)
     # Degree belongs to the selected graph identity, not to every numerically
@@ -199,6 +199,8 @@ def delete_graph_node_space(space, intent):
     if len(index.incident[identity]) != 2:
         raise NodeDeleteError("degree")
     legacy_intent = {"point": to_numbers(index.points[identity])}
+    if "finish_source" in intent:
+        legacy_intent["finish_source"] = intent["finish_source"]
     _, keep, drop, _, _, _ = _deletion(space, legacy_intent)
     physical = delete_node_space(space, legacy_intent)
     keep_key, drop_key = edge_key(keep), edge_key(drop)
@@ -214,7 +216,8 @@ def delete_graph_node_space(space, intent):
         starts_at_seam = kept["from"] == identity
         props = kept.setdefault("props", {})
         set_finish(props, joined_wall_finish(props.get("finish", {}), removed.get("props", {}).get("finish", {}),
-                                              starts_at_seam=starts_at_seam, reverse=starts_at_seam == (removed["from"] == identity)))
+                                              starts_at_seam=starts_at_seam, reverse=starts_at_seam == (removed["from"] == identity),
+                                              take_removed=intent.get("finish_source") == "removed"))
         if not props:
             kept.pop("props")
     kept["from" if kept["from"] == identity else "to"] = outer

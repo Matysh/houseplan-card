@@ -1,3 +1,4 @@
+import { retainOpeningFinish } from './surface-finish';
 import { jsonValueEqual } from './json-value-equal';
 import { hasCoarseEditorPointer, touchEditorHints } from './editor-touch-hints';
 import { EditorInteraction, type EditorTarget } from './editor-interaction';
@@ -7191,10 +7192,11 @@ public _saveOpening(): void {
     } else delete o.opening_features;
     // The draft owns newly configured leaf settings. Transfer its basis only
     // after host materialization, rather than resurrecting the old settings.
-    if (o.opening_features && o.angle !== d.angle) {
+    if ((o.opening_features || o.finish) && o.angle !== d.angle) {
       const intended = { ...o, angle: d.angle, swing_position: d.swingPosition };
       transportOpeningOrientations({ ...sp, openings: [intended] }, { ...sp, openings: [o] });
     }
+    retainOpeningFinish(o);
     try { assertOpeningFeatures(o); }
     catch {
       this.host._showToast(this.host._t('opening.features.unavailable'), 'opening.features.unavailable');

@@ -15721,6 +15721,24 @@ export class HouseplanCard extends LitElement {
       };
       const cuts = this._openCuts(), union = this._wallUnionGeometry()?.roomGeom;
       const roomFloorPaint = this._roomFloorPaintFor(space, true);
+      const finishImageSource = (finish: import('./surface-finish').SurfaceFinish | undefined) => {
+        const asset = finish?.image && this._decorAssets.get(finish.image.asset_id);
+        const url = asset && this._display(asset.url);
+        return asset && url ? { id: asset.asset_id, url, width: asset.width, height: asset.height } : undefined;
+      };
+      const coatedWalls = [...(space.wall_segments ?? []), ...(space.partitions ?? [])].filter(wall => !!wall.finish);
+      const coatedColumns = (space.wall_columns ?? []).filter(column => !!column.finish);
+      const coatedOpenings = this._openingsR.filter(opening => !!opening.finish);
+      const masonryImages = new Map<string, NonNullable<ReturnType<typeof finishImageSource>>>();
+      const addMasonryImage = (finish: import('./surface-finish').SurfaceFinish | undefined) => {
+        const source = finishImageSource(finish);
+        if (source) masonryImages.set(source.id, source);
+      };
+      for (const owner of [...coatedWalls, ...coatedOpenings]) Object.values(owner.finish ?? {}).forEach(addMasonryImage);
+      for (const column of coatedColumns) addMasonryImage(column.finish);
+      const architectureFinish = coatedWalls.length || coatedColumns.length || coatedOpenings.length
+        ? { scope: space.id, walls: coatedWalls, columns: coatedColumns, openings: coatedOpenings, images: [...masonryImages.values()] }
+        : undefined;
       const rooms3d = (fills: typeof roomFills) => space.rooms.flatMap((room, index) => {
         const color = fills.byRoom.get(room);
         const finish = room.finish?.floor;
@@ -15734,11 +15752,7 @@ export class HouseplanCard extends LitElement {
           geometry = floor.geom ?? [[floor.floor]];
         }
         const custom = roomFillModeOf(disp.fill, room) === 'custom';
-        const asset = finish?.image && this._decorAssets.get(finish.image.asset_id);
-        const imageUrl = asset && this._display(asset.url);
-        const finishImage = asset && imageUrl ? {
-          id: asset.asset_id, url: imageUrl, width: asset.width, height: asset.height,
-        } : undefined;
+        const finishImage = finishImageSource(finish);
         return [{ id, geometry,
           color: color ? architecturalFloorTone(color.color, disp.wallFill.c, custom) : disp.wallFill.c,
           opacity: color?.opacity ?? 0, ...(finish && { finish, finishImage, custom }) }];
@@ -15794,7 +15808,7 @@ export class HouseplanCard extends LitElement {
           wallBase: wallBase && { paths: wallBase.paths, bounds: content.all },
           roomHover: this._spatialRoomHoverPaint(roomHover, content.all),
           panels: isoFrame.panels, roofWindows: disp.hideOpenings ? [] : this._roofWindows.visibleItems,
-          rooms: rooms3d(roomFills), furniture: furniture3d.filter(item => !stockIds.has(item.record.id)),
+          rooms: rooms3d(roomFills), architectureFinish, furniture: furniture3d.filter(item => !stockIds.has(item.record.id)),
           furnitureVolumeState: useFurnitureVolume && furniture3d.length ? FURNITURE_VOLUME_RUNTIME.state() : undefined,
           stairs: stairs3d.map(item => ({ ...item, catalog: !!item.volume.helix && stockIds.has('stair:' + item.id) })),
           modelShapes: [...customShapes, ...stockShapes],

@@ -129,7 +129,8 @@ def _rooms_overlap(a, b):
 
 
 def _deletion(source, intent):
-    if not isinstance(intent, dict) or set(intent) != {"point"} or not _bounded(intent["point"]):
+    if (not isinstance(intent, dict) or set(intent) - {"point", "finish_source"} or not _bounded(intent.get("point"))
+            or intent.get("finish_source") not in (None, "retained", "removed")):
         raise NodeDeleteError()
     raw = source.get("wall_segments", []) + source.get("partitions", [])
     if any(not _bounded(w.get("a")) or not _bounded(w.get("b")) or graph._length(w["a"], w["b"]) <= EPS for w in raw):
@@ -156,7 +157,7 @@ def _deletion(source, intent):
     first, second = (row.get("finish", {}) for row in originals)
     starts_at_seam = graph._same(keep["a"], p)
     reverse = starts_at_seam == graph._same(drop["a"], p)
-    if not same_finish_through(first, second, reverse=reverse):
+    if not same_finish_through(first, second, reverse=reverse) and intent.get("finish_source") is None:
         raise NodeDeleteError("finish_conflict")
     outer = [w["b"] if graph._same(w["a"], p) else w["a"] for w in (keep, drop)]
     if graph._length(*outer) <= EPS or any(
@@ -165,7 +166,8 @@ def _deletion(source, intent):
         raise NodeDeleteError()
     merged = {**copy.deepcopy(originals[0]), "a": copy.deepcopy(outer[1] if graph._same(keep["a"], p) else outer[0]),
               "b": copy.deepcopy(outer[1] if graph._same(keep["b"], p) else outer[0])}
-    set_finish(merged, joined_wall_finish(first, second, starts_at_seam=starts_at_seam, reverse=reverse))
+    set_finish(merged, joined_wall_finish(first, second, starts_at_seam=starts_at_seam, reverse=reverse,
+                                          take_removed=intent.get("finish_source") == "removed"))
     refs = {graph._ref(w) for w in incident}
     for wall in walls:
         if graph._ref(wall) in refs:
@@ -344,6 +346,8 @@ def _host_baseline(current: dict[str, Any], candidate: dict[str, Any], space_id:
         from .plan_graph_exact import to_numbers
         node_id, index = node_identity(source, intent)
         diagnostic_intent = {"point": to_numbers(index.points[node_id])}
+    if "finish_source" in intent:
+        diagnostic_intent["finish_source"] = intent["finish_source"]
     _, keep, drop, _, _, _ = _deletion(source, diagnostic_intent)
     baseline = copy.deepcopy(current)
     def identity(opening):

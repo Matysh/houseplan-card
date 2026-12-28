@@ -3,6 +3,7 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import { EditorContextMenu, menuPoint, type EditorMenuItem } from './editor-context-menu';
 import { applyNodeDelete, type NodeDeleteIntent } from './wall-node-delete';
+import { compareCodePoints } from './codepoint-order';
 import { canonicalizeConfigGeometryInPlace } from './coordinate-canonicalization';
 import { nodeDeleteRefusalKey } from './wall-node-refusal';
 import type { NodeDeleteHistory } from './wall-node-editor';
@@ -102,12 +103,12 @@ export class WallNodeDeleteMenu {
     };
     if (this.port.beforeIntent(show)) show();
   }
-  private candidate(menu: Menu): NodeMoveSpace | string {
+  private candidate(menu: Menu, finishSource?: NodeDeleteIntent["finish_source"]): NodeMoveSpace | string {
     if (!menu.point) return 'node_delete_unsafe';
     try {
       const node = this.port.topology()?.nodes.find(n => sameNodePoint(n.point, menu.point!));
       const result = applyNodeDelete(menu.source, { point: menu.point,
-        ...(node?.nodeId ? { node_id: node.nodeId } : {}) });
+        ...(node?.nodeId ? { node_id: node.nodeId } : {}), ...(finishSource ? { finish_source: finishSource } : {}) });
       if (!result.ok) return `node_delete_${result.reason}`;
       canonicalizeConfigGeometryInPlace({ model_version: result.space.plan_graph ? 11 : 10, spaces: [result.space] });
       return this.port.validate(result.space, menu.source) ? result.space : 'node_delete_unsafe';
@@ -117,8 +118,9 @@ export class WallNodeDeleteMenu {
     const result = this.candidate(menu);
     return typeof result === 'string' ? result : null;
   }
-  private choose(menu: Menu): void {
-    if (this.menu !== menu || menu.reason || !this.current(menu, true) || this.port.busy()) return;
+  private choose(menu: Menu, finishSource?: NodeDeleteIntent["finish_source"]): void {
+    if (this.menu !== menu || !this.current(menu, true) || this.port.busy()) return;
+    if (finishSource ? typeof this.candidate(menu, finishSource) === 'string' : !!menu.reason) return;
     // Retire the retained button before transferring authority to a distinct
     // intent. EditorContextMenu invokes before its normal close callback.
     this.presentation.retire(); this.menu = null; this.intent = menu; this.listen(); this.port.changed();
@@ -126,13 +128,14 @@ export class WallNodeDeleteMenu {
       if (this.intent !== menu || !this.current(menu, true) || this.port.busy()) return;
       // Opening already proved this immutable source. current(strict) above
       // checks its config identity/revision/authority before reusing that proof.
-      void this.write(menu);
+      void this.write(menu, finishSource);
     };
     if (this.port.beforeIntent(send)) send();
   }
-  private async write(menu: Menu): Promise<void> {
+  private async write(menu: Menu, finishSource?: NodeDeleteIntent["finish_source"]): Promise<void> {
     const node = this.port.topology()?.nodes.find(n => sameNodePoint(n.point, menu.point!));
-    const intent: NodeDeleteIntent = { point: [...menu.point!], ...(node?.nodeId ? { node_id: node.nodeId } : {}) };
+    const intent: NodeDeleteIntent = { point: [...menu.point!], ...(node?.nodeId ? { node_id: node.nodeId } : {}),
+      ...(finishSource ? { finish_source: finishSource } : {}) };
     const history: NodeDeleteHistory = { kind: 'delete', beforeSpace: menu.source, intent, direction: 'apply' };
     const current = () => this.intent === menu && this.current(menu, true);
     this.port.setBusy(true); this.port.changed();
@@ -159,6 +162,14 @@ export class WallNodeDeleteMenu {
         || this.port.context().api !== this.menu.api)) this.cancel();
     const menu = this.menu;
     if (!menu) return this.presentation.render(null);
+    const walls = [...(menu.node?.walls ?? [])].sort((a, b) => compareCodePoints(a.id, b.id));
+    const choices: EditorMenuItem[] = menu.reason === 'node_delete_finish_conflict'
+      ? (['retained', 'removed'] as const).map((source, index) => {
+        const wall = walls[index];
+        return { key: 'finish-' + source, action: 'node-delete-finish-' + source,
+          label: this.port.text(index === 0 ? 'node_delete_finish_first' : 'node_delete_finish_second'),
+          disabled: !wall || typeof this.candidate(menu, source) === 'string', invoke: () => this.choose(menu, source) };
+      }) : [];
     return this.presentation.render({ token: menu, hp: 'node-context-menu', targetId: menu.node?.nodeId ?? menu.node?.key, anchor: menuPoint(menu.x, menu.y),
       returnFocus: this.port.root().querySelector('[data-hp="editor-close"]'),
       current: () => this.menu === menu && this.current(menu) && this.port.config() === menu.config
@@ -166,6 +177,6 @@ export class WallNodeDeleteMenu {
       close: () => this.cancel(), outside: this.outside,
       items: [{ key: 'delete', action: 'node-delete', disabled: !!menu.reason,
         label: menu.reason ? html`<span>${this.port.text('node_delete')}<br>${this.port.text(menu.reason)}</span>` : this.port.text('node_delete'),
-        invoke: () => this.choose(menu) }, ...menu.node?.walls.flatMap(wall => this.port.adjacent ? [this.port.adjacent(wall)] : []) ?? []] });
+        invoke: () => this.choose(menu) }, ...choices, ...menu.node?.walls.flatMap(wall => this.port.adjacent ? [this.port.adjacent(wall)] : []) ?? []] });
   }
 }

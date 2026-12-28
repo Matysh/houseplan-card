@@ -254,6 +254,8 @@ export interface IsoOpeningPanel {
   depth: number;
   material: 'matte-leaf' | 'light-window' | 'glass-side';
   thickness: number;
+  finishPose?: { front: 'leaf_a' | 'leaf_b'; hinge: PlanPoint; tangent: PlanPoint;
+    length: number; bottom: number; top: number };
   /** Stage 4 prism/frame faces. The legacy d remains the centre face for compatibility. */
   surfaces: readonly IsoOpeningSurface[];
   lift?: {
@@ -1200,6 +1202,13 @@ export function projectIsoOpening(
       if(basis.type==='gate') surfaces=surfaces.map(surface=>surface.material==='matte-leaf'
         ? {...surface,material:surface.kind==='leaf-front'||surface.kind==='leaf-back'?'gate-panel' as const:'gate-metal' as const}:surface);
     }
+    const swung = subtract(tip, leaf.hinge);
+    const length = Math.hypot(...swung);
+    const finishPose: IsoOpeningPanel['finishPose'] = length > 0 && (storedLeaf.opaque || basis.type !== 'window') ? {
+      front: storedLeaf.closedVector[0] * basis.axis.tangent[0] + storedLeaf.closedVector[1] * basis.axis.tangent[1] < 0
+        ? 'leaf_a' : 'leaf_b',
+      hinge: leaf.hinge, tangent: scaled(swung, 1 / length), length, bottom, top,
+    } : undefined;
     const lift = storedLeaf.lifts ? {
       amount: liveAmount,
       surfacesAt: (value: number) => liftedGateSurfaces(surfaces, camera, bottom, top, value),
@@ -1215,6 +1224,7 @@ export function projectIsoOpening(
       material,
       thickness: basis.type === 'window' && !storedLeaf.opaque ? 0 : basis.leafThickness,
       surfaces: lift ? lift.surfacesAt(liveAmount) : surfaces,
+      ...(finishPose ? { finishPose } : {}),
       ...(lift ? { lift } : {}),
     });
   });
