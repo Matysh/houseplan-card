@@ -225,14 +225,9 @@ other furniture and imported models, and its elevation remains editable.
 Equipped desks support it at the tabletop rather than at the top of the
 existing monitor. This is placement only, not a link to the supporting object.
 
-In the desktop Background editor, a writer can explicitly **Place on desk**
-when an existing free `computer` lies over the usable surface of a straight
-`desk` or `desk_corner`. A selected eligible desk can target that same computer.
-The corner's missing quadrant is not a mounting surface. An empty desk does
-not create a computer, and dining/coffee tables are not supported targets.
-The mounted desk offers **Remove from desk**. Ordinary View/kiosk remain
-non-editing; the action also requires the server's optional
-`furniture_workstation_api: 1` capability and the normal live write authority.
+The manual computer mount and detach commands were removed in #2044.
+For new layouts use **Monitor and keyboard** as an independent model.
+Saved pairs remain readable and are not rewritten on open or import.
 
 Persisted representation:
 
@@ -249,24 +244,20 @@ Persisted representation:
 
 The original computer SVG has source dimensions 120 × 60. Desktop equipment
 is cropped to `[0, 0, 80, 60]`; the tower uses `TOWER_BOX = [90, 0, 30, 60]`.
-Mounting crops the existing tower **in place**, without adopting the desk's
-angle or mirrors. For the original computer's normalized width `w`, centre
+Older versions cropped the existing tower **in place** when mounting,
+without adopting the desk's angle or mirrors. For the original computer's normalized width `w`, centre
 `C` and angle `a`, the tower centre is
 `C + R(a) × [(flip_h ? -1 : 1) × 0.375w, 0]`; its saved width becomes `w/4`,
 with the original depth, orientation and style. Its x/y are the unrotated box
 origin around that centre.
 
-Removal reverses this crop around the **current** tower: full width is four
-times its current width, with the same inverse centre offset and current
-depth/angle/mirrors. It does not use the desk's old dimensions or placement.
-Thus a tower moved independently remains the anchor of the restored ordinary
-computer even after the desk was resized or reflected. Undo restores the
-whole before-snapshot, rather than attempting that inverse as a second edit.
-
-Mount/remove and counterpart cleanup use one existing geometry-history step
-and one configuration write. Deleting the desk restores the surviving
-computer; deleting the computer leaves an ordinary desk. Deleting both removes
-both without touching other decor. A single-object copy is independent: a
+Endpoint cleanup reassembles the computer around the **current** tower:
+full width is four times its current width, with the same inverse centre
+offset and current depth/angle/mirrors. It does not use the desk's old
+dimensions or placement. The existing delete transaction restores the
+surviving computer when the desk is deleted, or leaves an ordinary desk when
+the computer is deleted. Undo restores the original saved records. Deleting
+both does not touch any other decor. A single-object copy is independent: a
 copied desk has no equipment link, while a copied tower becomes an ordinary
 full computer before the normal copy offset. The source pair is untouched.
 A complete furniture/space or plan transfer remaps both decor IDs and the

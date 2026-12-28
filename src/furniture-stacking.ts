@@ -127,9 +127,13 @@ export function raiseDecorOntoSupport<T extends DecorShape>(item: T, previous: D
   }
   const size = sizeOf(item, dimensions);
   if (!size || !valid(size.elevation, 0) || size.nominalElevation > EPS) return item;
-  const support = supportFor(item, items, width, depth, dimensions, size.elevation);
-  if (!support) return item;
-  if (previous && isCandidate(previous) && previous.elevation_cm != null
-    && supportFor(previous, items, width, depth, dimensions, size.elevation)?.id === support.id) return item;
+  // A move directly between supports uses the destination height even when
+  // it is lower. Picking up an already airborne item from empty space still
+  // won't snap it down to a surface underneath its current elevation.
+  const source = previous && isCandidate(previous)
+    ? supportFor(previous, items, width, depth, dimensions, 0) : undefined;
+  const support = supportFor(item, items, width, depth, dimensions, source ? 0 : size.elevation);
+  if (!support || support.top === item.elevation_cm
+    || previous?.kind === item.kind && previous.elevation_cm != null && source?.id === support.id) return item;
   return { ...item, elevation_cm: support.top };
 }

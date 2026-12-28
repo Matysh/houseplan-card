@@ -1188,7 +1188,7 @@ export class PropertiesEditor {
       this.runtime.backdropGesture.startDistance(this.host._imperial);
       return;
     }
-    if (target.kind === 'decor' && (key === 'desktop-mount' || key === 'tv-mount')) {
+    if (target.kind === 'decor' && key === 'tv-mount') {
       this.runtime.detachDecor(key, target.value.id);
       return;
     }

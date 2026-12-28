@@ -31,12 +31,15 @@ refuses with `furniture_workstation_client_outdated`; changing coordinates or
 style while preserving the relationship is permitted. Boolean `true` is not
 API version `1`. The marker grants no ACL, CAS, invariant or size-limit bypass.
 Node intents derive their candidates from stored data and retain decor, so
-they do not acquire this whole-document marker. View remains read-only, and
-workstation editing is unavailable when the capability is absent/unsupported.
+they do not acquire this whole-document marker. View remains read-only.
+Since #2044, the current editor no longer creates or manually detaches
+computer pairs. The role fields, guards and render variants deliberately
+remain supported for old plans and compatible writers; there is no migration
+or rewrite on load. New placements use ordinary models and elevation instead.
 
-Mount/remove, endpoint cleanup, history and copies use the existing
-transactional command lane. A partial-object copy becomes standalone; copying
-a complete pair remaps its own decor IDs. The roomless space-copy proof is
+Endpoint cleanup, history and copies use the existing transactional command
+lane. A partial-object copy becomes standalone; copying a complete pair remaps
+its own decor IDs. The roomless space-copy proof is
 mirrored in TS and Python. Single-space import and whole-house append use
 their respective complete/scoped decor maps; they never bind to source or
 another floor's IDs. In an import, only a malformed optional relationship is

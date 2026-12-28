@@ -1683,9 +1683,9 @@ Boiler: {climate.boiler:hvac_action}
 
 ### Computer on a work desk
 
-&emsp;&emsp;In the Background editor, place an ordinary computer over the usable surface of a straight or corner work desk. Select the computer or that desk and choose **Place on desk**. The monitor, keyboard and mouse become part of the desktop; the tower keeps its current floor position. Moving, rotating, mirroring or resizing the desk moves its equipment, not the tower.
+&emsp;&emsp;In the Background editor, choose **Monitor and keyboard** and place it on the desk. It takes the height of the tabletop automatically, including when you move it to another desk. You can change **Height above floor** in Properties. The model stays separate: moving the desk does not move it.
 
-&emsp;&emsp;Select the equipped desk and choose **Remove from desk** to restore a plain desk and an ordinary computer assembled around the tower's current position. Mount and unmount each use one Undo/Redo step. The link survives reload, space copies and export/import, including plan-only transfer. A single copied item is independent and never points into its original pair. An older tab must reload before changing the relationship; the furniture itself is retained.
+&emsp;&emsp;Existing plans with the old desk-and-computer link look the same, including after reload or import. The manual attach and detach buttons are no longer available.
 
 ### Television on a TV cabinet
 

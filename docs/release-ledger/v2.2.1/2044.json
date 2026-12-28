@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2044,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "The Background editor no longer shows the historical computer mount/detach command. Uses the independent model height and preserves the rendering of saved workstations."
+}

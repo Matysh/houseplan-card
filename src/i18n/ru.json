@@ -1318,8 +1318,6 @@
   "decor.furniture": "Мебель",
   "decor.tv_mount": "Поставить на тумбу",
   "decor.tv_unmount": "Снять с тумбы",
-  "decor.workstation_mount": "Поставить на стол",
-  "decor.workstation_unmount": "Снять со стола",
   "decor.image": "Изображение",
   "decor.image_title": "Свои изображения",
   "decor.model_placement_hint": "Клик — разместить. Перетаскивание — двигать план. Esc — отменить.",

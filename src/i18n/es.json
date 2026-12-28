@@ -1318,8 +1318,6 @@
   "decor.furniture": "Muebles",
   "decor.tv_mount": "Colocar en el mueble de TV",
   "decor.tv_unmount": "Quitar del mueble de TV",
-  "decor.workstation_mount": "Colocar en el escritorio",
-  "decor.workstation_unmount": "Quitar del escritorio",
   "decor.image": "Imagen",
   "decor.image_title": "Imágenes propias",
   "decor.model_placement_hint": "Haz clic para colocar. Arrastra para desplazar el plano. Pulsa Esc para cancelar.",

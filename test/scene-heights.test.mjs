@@ -84,6 +84,21 @@ test('#1769 one placement raises desktop only; explicit height stays editable on
   assert.ok(parts.every(part => !part.name.startsWith('tower')));
 });
 
+test('#2044 stock and GLB transfers use the new support and keep a manual adjustment on that support', () => {
+  const lower = {...desk, id: 'lower', x: .61, height_cm: 60, elevation_cm: 5};
+  for (const shape of [desktop, model]) {
+    const supports = [desk, lower];
+    const above = lift(shape, supports);
+    assert.equal(above.elevation_cm, 96.125);
+    const onLower = lift({...above, x: .68}, supports, above);
+    assert.equal(onLower.elevation_cm, 65);
+    const manual = {...onLower, elevation_cm: 100, x: .7};
+    assert.equal(lift(manual, supports, {...onLower, elevation_cm: 100}), manual);
+    assert.equal(lift({...manual, x: .28}, supports, manual).elevation_cm, 96.125);
+    assert.deepEqual(supports, [desk, lower]);
+  }
+});
+
 test('#1769 GLB placement finds the highest eligible support and never guesses missing geometry', () => {
   const higher = {...model, id: 'higher', w: .32, h: .27, height_cm: 24, elevation_cm: 80 };
   assert.deepEqual(lift(model, [desk, higher]), { ...model, elevation_cm: 104 });

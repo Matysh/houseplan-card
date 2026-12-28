@@ -1318,8 +1318,6 @@
   "decor.furniture": "Furniture",
   "decor.tv_mount": "Place on TV cabinet",
   "decor.tv_unmount": "Remove from TV cabinet",
-  "decor.workstation_mount": "Place on desk",
-  "decor.workstation_unmount": "Remove from desk",
   "decor.image": "Image",
   "decor.image_title": "Custom images",
   "decor.model_placement_hint": "Click to place. Drag to pan the plan. Press Esc to cancel.",

@@ -492,31 +492,20 @@ same `asset_id`: no new file/catalog item, upload or resource deletion. Order,
 copy and delete use one named transaction each in the existing history/writer.
 No new schema or migration, View actions, sorting during render or touch gesture.
 
-### 6.2. Desk-mounted computer (#1451)
+### 6.2. Desk computers (#1451, #2044)
 
-The selected free `computer`, or an eligible `desk`/`desk_corner` beneath it,
-offers **Place on desk** in the Background editor's selection actions. The
-computer's equipment centre must lie on the real usable surface, not the cutout
-of a corner desk. Empty desks and other table families do not create equipment.
-A mounted desk offers **Remove from desk**. These actions require the optional
-server capability `furniture_workstation_api: 1`, desktop editor write
-permission and the same current space/revision/authority as other decor
-commands. A stale callback or readonly View cannot perform them.
+For a new desk setup, place the independent **Monitor and keyboard** model
+on the usable desktop. The same support-height rule handles placement and
+movement between supports for furniture and uploaded models. The height above
+the floor can still be set explicitly; adjusting an item on the same support
+preserves a manual height. Moving a support does not move items placed on it.
 
-Mounting creates a typed same-floor one-to-one relationship between the two
-existing decor records. The desk carries the derived monitor, keyboard and
-mouse; the computer record becomes its independent tower crop. The tower
-keeps its physical location, angle, reflections and style. Moving, reflecting,
-resizing or rotating the desk changes only the desk and its derived equipment,
-not that floor tower. Removal restores the complete computer around the
-tower's current box, even if the desk changed in the meantime. Exact crop
-coordinates and transform formulas are in [FURNITURE](FURNITURE.md#desk-mounted-computer-1451).
-
-Each completed mount/removal uses the existing geometry snapshot, one named
-history step and the ordinary configuration writer. Undo/Redo restores both
-records atomically. Deleting one endpoint detaches its surviving counterpart
-in the same delete transaction; it never removes unrelated objects or files.
-A refused write must not leave half of the relationship saved.
+The editor does not offer computer mount or detach commands. Existing
+`mounted` desk / `tower` computer records remain a compatibility format:
+the desk still draws its equipment and the tower stays at its saved pose.
+Opening or importing a valid pair neither converts it nor writes the plan.
+If an endpoint is deleted, the existing repair of the survivor remains part
+of the same delete and Undo transaction. See [FURNITURE](FURNITURE.md#desk-mounted-computer-1451).
 
 Single-object **Create a copy** copies independently: a desk copy is ordinary,
 and a tower copy is first reassembled into a complete computer and then gets

@@ -8,7 +8,7 @@ import { RENDER_UNITS_PER_CM, renderLengthFromCm, renderLengthToCm, renderAreaTo
 import { markerHeightFields, markerHeightLimitCm, type MarkerHeightDraft } from './marker-height';
 import type { WallSegmentEntry } from './types';
 import type { PlanHost, HostPresentationContext } from './plan-host';
-import { workstationTarget, toggleWorkstation, removeWorkstationItems } from './iso-lab-workstation';
+import { removeWorkstationItems } from './iso-lab-workstation';
 import { tvCabinet, tvMountTarget, toggleTvMount } from './tv-mount';
 import { furnitureVerticalSize } from './furniture-height';
 import { furnitureStackSize, raiseDecorOntoSupport } from './furniture-stacking';
@@ -5590,23 +5590,15 @@ public _renderPlanSecondary(): EditorSecondaryModel | null {
     };
   }
 
-/** Shared by the inspector and the narrow selection tray. Resolve the pair
- * again on activation, after any outstanding properties edit has finished. */
+/** Legacy computer pairs are rendered as saved; this command is only for TVs. */
 public decorDetachCommand() {
     const h = this.host, selected = h._dtSel;
-    if (!selected || selected.kind !== 'furniture' || !h._canEdit || !h._haFurnitureWorkstationApi) return null;
-    const items = h._decorList;
-    const workstation = workstationTarget(items, selected);
-    const tv = h._haFurnitureWorkstationApi === 2 ? tvMountTarget(items, selected) : null;
-    if (workstation?.desk.workstation === 'mounted') {
-      return { key: 'desktop-mount', label: h._t('decor.workstation_unmount'), id: workstation.desk.id,
-        detach: () => toggleWorkstation(items, workstation.desk, workstation.pc) };
-    }
-    if (tv?.mounted) {
-      return { key: 'tv-mount', label: h._t('decor.tv_unmount'), id: tv.tv.id,
-        detach: () => toggleTvMount(items, tv) };
-    }
-    return null;
+    if (!selected || selected.kind !== 'furniture' || !h._canEdit || h._haFurnitureWorkstationApi !== 2) return null;
+    const items = h._decorList, tv = tvMountTarget(items, selected);
+    return tv?.mounted ? {
+      key: 'tv-mount', label: h._t('decor.tv_unmount'), id: tv.tv.id,
+      detach: () => toggleTvMount(items, tv),
+    } : null;
   }
 
 public detachDecor(key: string, selectedId: string): void {

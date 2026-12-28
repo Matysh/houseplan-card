@@ -1318,8 +1318,6 @@
   "decor.furniture": "Mobilya",
   "decor.tv_mount": "TV ünitesine koy",
   "decor.tv_unmount": "TV ünitesinden kaldır",
-  "decor.workstation_mount": "Masaya koy",
-  "decor.workstation_unmount": "Masadan kaldır",
   "decor.image": "Görsel",
   "decor.image_title": "Özel görseller",
   "decor.model_placement_hint": "Yerleştirmek için tıklayın. Planı kaydırmak için sürükleyin. İptal için Esc’ye basın.",

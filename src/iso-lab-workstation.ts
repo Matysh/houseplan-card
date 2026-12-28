@@ -22,41 +22,6 @@ function rotated(x: number, y: number, angle = 0) {
   return [x*Math.cos(radians)-y*Math.sin(radians), x*Math.sin(radians)+y*Math.cos(radians)];
 }
 
-// Compare desktop centres in desk-local coordinates, including mirrored and
-// rotated placements. The missing quadrant of the L is not a work surface.
-function mountDistance(desk: DecorFurniture, pc: DecorFurniture) {
-  const [ox,oy] = rotated((pc.flip_h ? 1 : -1)*pc.w/6, 0, pc.angle);
-  const [dx,dy] = rotated(pc.x+pc.w/2+ox-desk.x-desk.w/2,
-    pc.y+pc.h/2+oy-desk.y-desk.h/2, -(desk.angle || 0));
-  const x = .5 + dx/desk.w*(desk.flip_h ? -1 : 1);
-  const y = .5 + dy/desk.h*(desk.flip_v ? -1 : 1);
-  if (!(x >= 0 && x <= 1 && y >= 0 && y <= 1)) return Infinity;
-  if (desk.symbol === 'desk_corner' && y > .41 && x > .43) return Infinity;
-  const top = desktopSurface(desk.symbol)!;
-  return Math.hypot(x-(top.x+40*top.scale)/top.w, y-(top.y+30*top.scale)/top.h);
-}
-
-export function workstationTarget(items: readonly DecorShape[], selected: DecorShape) {
-  if (selected.kind !== 'furniture') return null;
-  const isDesk = !!desktopSurface(selected.symbol);
-  if (!isDesk && (selected.symbol !== 'computer' || selected.workstation)) return null;
-  if (isDesk && selected.workstation === 'mounted') {
-    const pc = items.find(item => item.id === selected.workstation_tower_id);
-    return pc?.kind === 'furniture' && pc.symbol === 'computer' && pc.workstation === 'tower'
-      ? {desk:selected, pc} : null;
-  }
-  let distance = Infinity;
-  let match: {desk:DecorFurniture; pc:DecorFurniture} | null = null;
-  for (const item of items) {
-    if (item.kind !== 'furniture' || item.workstation) continue;
-    const desk = isDesk ? selected : item, pc = isDesk ? item : selected;
-    if (desk.workstation || !desktopSurface(desk.symbol) || pc.symbol !== 'computer') continue;
-    const d = mountDistance(desk,pc);
-    if (d < distance) { match = {desk,pc}; distance = d; }
-  }
-  return match;
-}
-
 /** Reassemble around the CURRENT tower, not the desk's initial transform. */
 export function standaloneWorkstation<T extends DecorShape>(shape: T): T {
   if (shape.kind !== 'furniture') return shape;
@@ -70,25 +35,6 @@ export function standaloneWorkstation<T extends DecorShape>(shape: T): T {
   }
   delete out.workstation; delete out.workstation_tower_id;
   return out as T;
-}
-
-export function toggleWorkstation(items: readonly DecorShape[], desk: DecorFurniture, pc: DecorFurniture | null): readonly DecorShape[] {
-  if (!desktopSurface(desk.symbol) || !items.includes(desk)) return items;
-  if (desk.workstation === 'mounted') {
-    const tower = items.find(item => item.id === desk.workstation_tower_id);
-    if (tower?.kind !== 'furniture' || tower.symbol !== 'computer' || tower.workstation !== 'tower') return items;
-    return items.map(item => item === desk || item === tower ? standaloneWorkstation(item) : item);
-  }
-  if (!pc || !items.includes(pc) || pc.symbol !== 'computer' || pc.workstation || desk.workstation
-      || !Number.isFinite(mountDistance(desk, pc))) return items;
-  // Crop the original right-hand tower in place. Mounting must not move it to
-  // the desk, replace its orientation, or change another piece of furniture.
-  const w = pc.w / 4;
-  const [dx,dy] = rotated((pc.flip_h ? -1 : 1)*pc.w*.375, 0, pc.angle);
-  return items.map(item => item === desk
-    ? {...desk, workstation:'mounted' as const, workstation_tower_id:pc.id}
-    : item === pc ? {...pc, workstation:'tower' as const, w,
-      x:pc.x+pc.w/2+dx-w/2, y:pc.y+dy} : item);
 }
 
 /** Copying a partial pair never leaves a pointer into the source space. */

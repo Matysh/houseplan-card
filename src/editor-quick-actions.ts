@@ -66,7 +66,7 @@ const icons: Record<string, string> = {
   properties: 'mdi:tune', settings: 'mdi:cog-outline', 'room-settings': 'mdi:tune',
   delete: 'mdi:delete-outline', resize: 'mdi:resize', split: 'mdi:call-split', merge: 'mdi:vector-combine',
   'reset-label': 'mdi:restore', bind: 'mdi:link-variant', unbind: 'mdi:link-variant-off',
-  'desktop-mount': 'mdi:link-variant-off', 'tv-mount': 'mdi:link-variant-off',
+  'tv-mount': 'mdi:link-variant-off',
   clear: 'mdi:selection-off', distance: 'mdi:ruler',
   finish: 'mdi:check',
 };

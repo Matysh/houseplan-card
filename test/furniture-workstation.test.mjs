@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {workstationTarget, toggleWorkstation, standaloneWorkstation, removeWorkstationItems,
-  remapWorkstationItems, desktopSurface} from '../test-build/iso-lab-workstation.js';
+import {standaloneWorkstation, removeWorkstationItems,
+  remapWorkstationItems, desktopSurface, workstationParts} from '../test-build/iso-lab-workstation.js';
+import {FURNITURE_VOLUME_RUNTIME} from '../test-build/furniture-volume-runtime.js';
 import {copyDecor} from '../test-build/editors/decor/order.js';
 import {createSpaceCopyCandidate} from '../test-build/space-copy.js';
 import {CommandStack} from '../test-build/command-stack.js';
@@ -16,12 +17,21 @@ const towerCenter = shape => {
   return [shape.x+shape.w/2+dx*Math.cos(a),shape.y+shape.h/2+dx*Math.sin(a)];
 };
 
-test('Detaching a legacy workstation from compact selection records decoration history only',async()=>{
+// Materialize the old on-disk roles in the fixture; production no longer creates them.
+function storedPair(desk, pc) {
+  const [x,y] = towerCenter(pc);
+  return [
+    {...desk,workstation:'mounted',workstation_tower_id:pc.id},
+    {...pc,workstation:'tower',w:pc.w/4,x:x-pc.w/8,y:y-pc.h/2},
+  ];
+}
+
+test('#2044 old computer roles offer no attach/detach command; the TV command still uses decoration history only',async()=>{
   globalThis.window ??= {customCards:[]};
   const {HouseplanEditorRuntime}=await import('../test-build/houseplan-editor-runtime.js');
   const {compactSelection}=await import('../test-build/editor-quick-actions.js');
   const [legacyDesk, legacyComputer] = structuredClone([desk, computer]);
-  const legacy = toggleWorkstation([legacyDesk, legacyComputer], legacyDesk, legacyComputer);
+  const legacy = storedPair(legacyDesk, legacyComputer);
   const space={id:'workstation-floor',rooms:[{id:'room',poly:[[0,0],[1,0],[1,1],[0,1]],
     wall_ids:['top','right','bottom','left']}],
     wall_segments:[{id:'top',a:[0,0],b:[1,0],cm:15},{id:'right',a:[1,0],b:[1,1],cm:15},
@@ -33,7 +43,7 @@ test('Detaching a legacy workstation from compact selection records decoration h
   const history=new CommandStack(), physicalHistory=new PhysicalWriteHistory();
   let saves=0;
   const host={_editorSecondaryContextId:'current-workstation',_decorTool:'select',_decorSel:desk.id,
-    _canEdit:true,_haFurnitureWorkstationApi:1,_mode:'decor',_space:space.id,_serverCfg:config,
+    _canEdit:true,_haFurnitureWorkstationApi:2,_mode:'decor',_space:space.id,_serverCfg:config,
     _geometryHistory:history,_pendingPhysicalWrites:new Map(),_cfgEpoch:0,
     _t:key=>key,requestUpdate(){},_saveConfigDebounced(){saves++;},
     get _decorList(){return space.decor;},get _dtSel(){return space.decor.find(item=>item.id===this._decorSel);},
@@ -43,22 +53,33 @@ test('Detaching a legacy workstation from compact selection records decoration h
     properties:{panelOpen:false,t:key=>key,identity:{kind:'furniture',objectId:desk.id},
       select(kind,id){assert.equal(kind,'furniture');host._decorSel=id;}},
     _runEditorContext:(context,action)=>{assert.equal(context,host._editorSecondaryContextId);action();}});
-  const findAction=template=>{
+  const findAction=(template,key)=>{
     if(!template||typeof template!=='object')return null;
     const values=Array.isArray(template)?template:Array.isArray(template.values)?template.values:[];
-    if(values.includes('decor-desktop-mount')) return values.find(value=>typeof value==='function');
+    if(values.includes(key)) return values.find(value=>typeof value==='function');
     for(const value of values){
-      const action=findAction(value);if(action)return action;
+      const action=findAction(value,key);if(action)return action;
     }
     return null;
   };
-  const original=runtime._geometrySnapshot();
-  const action = findAction(compactSelection(runtime)?.content);
-  assert.equal(typeof action, 'function', 'compact selection offers the detach command');
+  const beforeLegacy=structuredClone(space.decor);
+  assert.equal(findAction(compactSelection(runtime)?.content, 'decor-desktop-mount'), null);
   runtime.properties.panelOpen=true;
   assert.equal(compactSelection(runtime),null,'the tray does not duplicate the open inspector');
-  assert.equal(runtime.decorDetachCommand()?.key,'desktop-mount','the shared inspector command remains available');
+  assert.equal(runtime.decorDetachCommand(),null,'a legacy desk has no inspector detach command');
   runtime.properties.panelOpen=false;
+  runtime.detachDecor('desktop-mount',desk.id);
+  assert.deepEqual(space.decor,beforeLegacy);
+  assert.equal(saves,0);
+
+  const cabinet={...desk,id:'cabinet',symbol:'cabinet_tv'};
+  const tv={...computer,id:'tv',symbol:'tv',tv_cabinet_id:cabinet.id};
+  space.decor=[cabinet,tv];
+  host._decorSel=cabinet.id;
+  const original=runtime._geometrySnapshot();
+  assert.equal(runtime.decorDetachCommand()?.key,'tv-mount','the TV action is unaffected');
+  const action=findAction(compactSelection(runtime)?.content,'decor-tv-mount');
+  assert.equal(typeof action,'function');
   action();
   const command = history.peekUndo();
   assert.notDeepEqual(command.before.decor, command.after.decor, 'a genuine decoration transaction was recorded');
@@ -66,35 +87,35 @@ test('Detaching a legacy workstation from compact selection records decoration h
   for (const key of ['plan_graph','rooms','openings','walls','wall_segments','open_spans','partitions','wall_columns'])
     assert.deepEqual(command.after[key], command.before[key], key + ' is not rewritten by detaching');
   assert.equal(physicalHistory.capture(command.before).size, 0, 'no physical write batch owns the decoration command');
-  assert.ok(space.decor.every(shape => shape.workstation === undefined));
-  assert.equal(findAction(compactSelection(runtime)?.content), null, 'new legacy pairs cannot be created from the tray');
+  assert.equal(space.decor.find(shape => shape.id === tv.id).tv_cabinet_id,undefined);
+  assert.equal(findAction(compactSelection(runtime)?.content, 'decor-tv-mount'),null);
   assert.equal(history.size, 1); assert.equal(saves, 1);
   assert.deepEqual(history.commands()[0].before, original, 'Undo retains the exact mounted record');
-  const detached = runtime._geometrySnapshot(), priorUnlinked = [desk, computer];
-  assert.equal(physicalHistoryChanged(original, detached), false, 'detaching leaves physical geometry unchanged');
-  for (const [index, item] of detached.decor.entries()) for (const key of ['x', 'y', 'w', 'h'])
-    near(item[key], priorUnlinked[index][key]);
+  assert.equal(physicalHistoryChanged(original, runtime._geometrySnapshot()), false);
   const damaged=structuredClone(original);damaged.wall_segments[0].b[0]+=.01;
   assert.equal(physicalHistoryChanged(original,damaged),true,'the comparator still rejects an actual wall edit');
 });
 
-test('#1451 mount requires an existing computer and only a straight/corner work desk', () => {
-  assert.equal(workstationTarget([desk],desk),null);
+test('#2044 equipped straight and corner desks and their tower retain the old render pieces', async () => {
+  await FURNITURE_VOLUME_RUNTIME.ensure();
+  const pc=FURNITURE_VOLUME_RUNTIME.parts('computer');
   assert.equal(desktopSurface('dining_table'),null);
-  assert.equal(desktopSurface('coffee_table'),null);
-  const candidate = workstationTarget([desk,computer],computer);
-  assert.equal(candidate.desk,desk); assert.equal(candidate.pc,computer);
-  assert.equal(workstationTarget([desk,{...computer,x:.8}],desk),null);
-  const corner={...desk,symbol:'desk_corner'};
-  assert.equal(workstationTarget([corner,{...computer,x:.42,y:.35}],corner),null,'L cutout is not a surface');
-  const stale={...desk};
-  assert.equal(toggleWorkstation([desk,computer],stale,computer)[0],desk,'stale command cannot attach');
+  for (const symbol of ['desk','desk_corner']) {
+    const [linked,tower]=storedPair({...desk,symbol},computer);
+    const bare=FURNITURE_VOLUME_RUNTIME.parts(symbol);
+    const deskParts=workstationParts(linked,bare,pc);
+    const towerParts=workstationParts(tower,pc,pc);
+    assert.deepEqual(deskParts.slice(0,bare.length),bare);
+    assert.ok(deskParts.some(part=>part.name==='monitor-screen'));
+    assert.ok(towerParts.some(part=>part.name.startsWith('tower-')));
+    assert.ok(towerParts.every(part=>part.name!=='monitor-screen'));
+  }
 });
 
-test('#1451 mount/detach preserves the physical tower under rotation and both mirrors', () => {
+test('#1451 legacy tower cleanup preserves the physical tower under rotation and both mirrors', () => {
   for(const angle of [0,37,90,180,270])for(const flip_h of [false,true])for(const flip_v of [false,true]){
     const pc={...computer,angle,flip_h,flip_v}, items=[desk,pc], frozen=structuredClone(items);
-    const expected=towerCenter(pc), mounted=toggleWorkstation(items,desk,pc), tower=mounted[1];
+    const expected=towerCenter(pc), mounted=storedPair(desk,pc), tower=mounted[1];
     assert.equal(mounted[0].workstation,'mounted'); assert.equal(mounted[0].workstation_tower_id,pc.id);
     assert.equal(tower.workstation,'tower'); near(tower.w,pc.w/4);
     near(tower.x+tower.w/2,expected[0]); near(tower.y+tower.h/2,expected[1]);
@@ -102,7 +123,7 @@ test('#1451 mount/detach preserves the physical tower under rotation and both mi
     assert.deepEqual(items,frozen);
     // A changed desk is not the source of the detached computer's geometry.
     const changed=[{...mounted[0],x:.7,w:.5,angle:123,flip_h:!flip_h,flip_v:!flip_v},tower];
-    const detached=toggleWorkstation(changed,changed[0],tower)[1];
+    const detached=standaloneWorkstation(changed[1]);
     near(detached.x,pc.x);near(detached.y,pc.y);near(detached.w,pc.w);near(detached.h,pc.h);
     assert.equal(detached.angle,pc.angle);assert.equal(detached.flip_h,pc.flip_h);
     assert.equal(detached.workstation,undefined);assert.deepEqual(detached.future,pc.future);
@@ -110,16 +131,16 @@ test('#1451 mount/detach preserves the physical tower under rotation and both mi
 });
 
 test('#1451 detached computer follows independently moved/resized tower, not desk', () => {
-  const mounted=toggleWorkstation([desk,computer],desk,computer);
+  const mounted=storedPair(desk,computer);
   const tower={...mounted[1],x:.75,y:.65,w:.05,h:.08,angle:47,flip_h:true};
   const expected=standaloneWorkstation(tower);
-  const result=toggleWorkstation([mounted[0],tower],mounted[0],tower);
-  assert.deepEqual(result[1],expected);near(result[1].w,.2);
-  const center=towerCenter(result[1]);near(center[0],tower.x+tower.w/2);near(center[1],tower.y+tower.h/2);
+  const [result]=removeWorkstationItems([mounted[0],tower],new Set([desk.id]));
+  assert.deepEqual(result,expected);near(result.w,.2);
+  const center=towerCenter(result);near(center[0],tower.x+tower.w/2);near(center[1],tower.y+tower.h/2);
 });
 
 test('#1451 delete repairs only the surviving endpoint; undo snapshot stays intact', () => {
-  const mounted=toggleWorkstation([desk,computer],desk,computer), unrelated={...desk,id:'other'};
+  const mounted=storedPair(desk,computer), unrelated={...desk,id:'other'};
   const items=[...mounted,unrelated], before=structuredClone(items);
   assert.deepEqual(removeWorkstationItems(items,new Set(['desk'])),[standaloneWorkstation(mounted[1]),unrelated]);
   assert.deepEqual(removeWorkstationItems(items,new Set(['computer'])),[standaloneWorkstation(mounted[0]),unrelated]);
@@ -128,7 +149,7 @@ test('#1451 delete repairs only the surviving endpoint; undo snapshot stays inta
 });
 
 test('#1451 single copy detaches only the copied endpoint; whole pair remaps its own IDs', () => {
-  const mounted=toggleWorkstation([desk,computer],desk,computer), frozen=structuredClone(mounted);
+  const mounted=storedPair(desk,computer), frozen=structuredClone(mounted);
   for(const item of mounted){
     const result=copyDecor(mounted,item.id,'copy',20);
     assert.ok(result.shape);assert.equal(result.shape.workstation,undefined);
@@ -142,7 +163,7 @@ test('#1451 single copy detaches only the copied endpoint; whole pair remaps its
 });
 
 test('#1451 space copy preserves the workstation with fresh local IDs',()=>{
-  const mounted=toggleWorkstation([desk,computer],desk,computer);
+  const mounted=storedPair(desk,computer);
   const source={spaces:[{id:'source',title:'Source',view_box:[0,0,1000,1000],rooms:[],wall_segments:[],decor:mounted}],markers:[],settings:{}};
   const frozen=structuredClone(source);
   const result=createSpaceCopyCandidate(source,'source','Copy','workstation',{furniture:true});
