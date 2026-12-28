@@ -208,6 +208,9 @@ const LIGHT_GLSL = `
   uniform sampler2D uHpLedReceiverMask;
   uniform vec4 uHpLedReceiverBounds;
   uniform vec3 uHpSky;
+  uniform float uHpNightTint;
+  uniform float uHpSkyGrey;
+  uniform bool uHpMoonInScene;
   uniform float uHpSideShade;
   uniform bool uHpFloorPaint;
   uniform bool uHpGlassReceiver;
@@ -421,6 +424,7 @@ const LIGHT_GLSL = `
       vec3 reflected = vec3(1.0);
     #endif
     float localLight = 0.0;
+    bool meterLocalLight = uHpNightTint > 0.0 || uHpMoonInScene;
     bool wall = abs(N.y) < .01;
     bool cap = false;
     #ifdef HP_ARCHITECTURAL_RECEIVER
@@ -492,6 +496,7 @@ const LIGHT_GLSL = `
           min(apertureHit.y-solarData.w,maskData.x-apertureHit.y));
         // A small penumbra grows with travel from the glass. Screen-space
         // coverage also antialiases the aperture at low zoom and high DPI.
+        #ifdef HP_WINDOW_OPTICS
         float haze = max(0.0, sun.w);
         float spread = haze * haze;
         float width = length(edge), height = maskData.x - solarData.w;
@@ -523,6 +528,16 @@ const LIGHT_GLSL = `
           skyScatter *= receiver;
           if (visible + skyScatter < .001) continue;
         }
+        #else
+          solarSoftness = .7 * uHpCentimeter + max(0.0,distanceToPlane)*.004;
+          float softness = max(solarSoftness, fwidth(edgeDistance)*1.25);
+          visible = smoothstep(-softness,softness,edgeDistance);
+          if (visible < .001) continue;
+          if (sun.z > 1.5) {
+            visible *= hpSolarReceiver(maskData.y,hpData(index),probe,probeDx,probeDy,solarSoftness);
+            if (visible < .001) continue;
+          }
+        #endif
         delta = direction;
         incidence = uHpGlassReceiver ? abs(dot(N,direction)) : max(dot(N,direction),0.0);
       } else {
@@ -633,17 +648,23 @@ const LIGHT_GLSL = `
       // Both emitter kinds use the same geometry depth test and material
       // response. Blocking one source never darkens light from another.
       #ifdef HP_PHYSICAL_SHADOWS
+        #ifdef HP_WINDOW_OPTICS
         if (!stripDepth && visible > .0) visible *= hpPhysicalVisibility(i,shadowPart,vHpWorld,N,shadowOrigin,solarSoftness,receiverPixel,solarFloorY);
+        #else
+        if (!stripDepth) visible *= hpPhysicalVisibility(i,shadowPart,vHpWorld,N,shadowOrigin,solarSoftness,receiverPixel,solarFloorY);
+        #endif
       #endif
       visible += skyScatter;
       float energy = 1.20*pigment.a*visible*fall;
-      if (solar && maskData.z > 0.0) energy *= mix(1.0, hpMoonVisibility(localLight), maskData.z);
+      #ifdef HP_WINDOW_OPTICS
+        if (solar && maskData.z > 0.0) energy *= mix(1.0, hpMoonVisibility(localLight), maskData.z);
+      #endif
       #ifdef HP_MODEL_PBR
         if (visible == 0.0) continue;
         // Three applies the (potentially normal-mapped) cosine exactly once.
         if (!solar) {
           energy /= 1.0 + energy;
-          localLight += dot(pigment.rgb,hpLuma) * energy * max(0.0, dot(geometryNormal,lightDir));
+          if (meterLocalLight) localLight += dot(pigment.rgb,hpLuma) * energy * max(0.0, dot(geometryNormal,lightDir));
         }
         IncidentLight lamp;
         lamp.direction = lightDir;
@@ -654,14 +675,15 @@ const LIGHT_GLSL = `
       #else
       energy *= incidence;
       energy = solar ? clamp(energy,0.0,1.0) : energy/(1.0+energy);
-      if (!solar) localLight += dot(pigment.rgb,hpLuma) * energy;
+      if (meterLocalLight && !solar) localLight += dot(pigment.rgb,hpLuma) * energy;
       remaining *= 1.0-pigment.rgb*energy;
       reflected *= 1.0-(1.0-pigment.rgb)*energy*.48;
       #endif
     }
     // Neutralize only the cool night tint, preserving ambient luminance.
-    float blue = smoothstep(0.0, .10, uHpSky.b - uHpSky.r);
-    vec3 localSky = mix(uHpSky, vec3(dot(uHpSky,hpLuma)), blue * (1.0 - hpMoonVisibility(localLight)));
+    vec3 localSky = uHpSky;
+    if (uHpNightTint > 0.0 && localLight > 0.0)
+      localSky = mix(uHpSky,vec3(uHpSkyGrey),uHpNightTint*(1.0-hpMoonVisibility(localLight)));
     #ifdef HP_MODEL_PBR
     return localSky;
     #else
@@ -709,6 +731,8 @@ export class Plan3dLightField {
   // Point lights need the same obstacle tests but no segment or panel search.
   // Like depth, enable that search once per world, never per toggle or fade frame.
   private extendedEmitters = false;
+  // Link atmospheric transport only on a world that actually renders it.
+  private windowOptics = false;
   private readonly grains: Partial<Record<SurfaceGrain, DataTexture>> = {};
   private studio?: WebGLRenderTarget;
   private readonly models = new Set<MeshStandardMaterial>();
@@ -753,11 +777,17 @@ export class Plan3dLightField {
       uHpMeter: { value: 100 },
       uHpNormalOffset: { value: normalOffset },
       uHpSky: { value: new Color(1, 1, 1) },
+      uHpNightTint: { value: 0 },
+      uHpSkyGrey: { value: 1 },
+      uHpMoonInScene: { value: false },
     };
   }
 
   setSky(rgb: import('./plan-3d-sky').SkyRGB = [1,1,1]): void {
     this.uniforms.uHpSky.value.setRGB(...rgb);
+    const [r,g,b] = rgb, cold = Math.max(0, Math.min(1, (b - r) * 10));
+    this.uniforms.uHpNightTint.value = cold * cold * (3 - 2 * cold);
+    this.uniforms.uHpSkyGrey.value = r * .2126 + g * .7152 + b * .0722;
   }
 
   setUnitsPerCm(units: number, physicalUnits = units): void {
@@ -833,16 +863,20 @@ export class Plan3dLightField {
     const usable = sources.filter(source => source.radius > 0 && (source.surfaces?.length || source.points.length) && (source.sun || source.ribbon || source.visible.length || source.wallVisible?.length));
     // Evaluate the moon after all lamps in the same pass. Keep the shadow,
     // mask and optical indices in sync, independent of HA entity order.
-    if (usable.some(s => s.lunar)) usable.sort((a, b) => Number(!!a.lunar) - Number(!!b.lunar));
+    const moonInScene = usable.some(s => !!s.lunar);
+    this.uniforms.uHpMoonInScene.value = moonInScene;
+    if (moonInScene) usable.sort((a, b) => Number(!!a.lunar) - Number(!!b.lunar));
     this.shadows.setSources(usable);
     this.ledShadows.setSources(usable);
     this.setLedReceiverPolicy(usable);
     const addDepth = !this.depthProgram && (this.shadows.active || this.ledShadows.active);
     const addExtended = !this.extendedEmitters && usable.some(s =>
       !s.sun && (s.ribbon || s.surfaces?.length || s.points.length > 1));
-    if (addDepth || addExtended) {
+    const addWindowOptics = !this.windowOptics && usable.some(s => s.sun && (s.haze !== undefined || s.fog !== undefined || s.lunar));
+    if (addDepth || addExtended || addWindowOptics) {
       this.depthProgram ||= addDepth;
       this.extendedEmitters ||= addExtended;
+      this.windowOptics ||= addWindowOptics;
       for (const material of this.materials) material.needsUpdate = true;
     }
     const recipes = usable.map(({ points, surfaces, receivers, radius, visible, rule, floorClip, wallVisible, wallClip, sun }) =>
@@ -1033,6 +1067,7 @@ export class Plan3dLightField {
   inheritProgramVariants(live: Plan3dLightField): void {
     this.depthProgram = live.depthProgram;
     this.extendedEmitters = live.extendedEmitters;
+    this.windowOptics = live.windowOptics;
   }
 
   /** Submit the exact receiver variants after the first dark frame. Compile
@@ -1080,6 +1115,7 @@ export class Plan3dLightField {
     material.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, this.uniforms);
       const lighting = (this.extendedEmitters ? '#define HP_EXTENDED_EMITTERS\n' : '')
+        + (this.windowOptics ? '#define HP_WINDOW_OPTICS\n' : '')
         + (this.depthProgram ? '#define HP_PHYSICAL_SHADOWS\n' + PHYSICAL_SHADOW_GLSL : '') + LIGHT_GLSL;
       shader.uniforms.uHpSideShade = { value: shadeSides ? 1 : 0 };
       shader.uniforms.uHpFloorPaint = { value: floorPaint };
@@ -1155,7 +1191,7 @@ export class Plan3dLightField {
           + (grain ? grainShader(grain) : '') + '\n#include <opaque_fragment>');
     };
     material.customProgramCacheKey = () => [physical ? 'houseplan-model-pbr' : shadeSides ? 'houseplan-wall-light' : 'houseplan-world-light',
-      this.depthProgram ? 'depth' : 'direct', this.extendedEmitters ? 'extended' : 'point', grain ?? '',
+      this.depthProgram ? 'depth' : 'direct', this.extendedEmitters ? 'extended' : 'point', this.windowOptics ? 'sky-rays' : '', grain ?? '',
       material.userData.hpSpiralDepth ? 'spiral' : '', material.userData.hpSpiralStep ? 'steps' : '',
       material.userData.hpSpiralFloor ? 'floor' : ''].join(':');
     this.materials.add(material);
