@@ -532,7 +532,8 @@ Existing `tv_cabinet_id` links are retained for compatibility: the TV stays
 aligned with the cabinet when it moves or turns. The editor does not create
 new links. **Remove from TV cabinet** removes an existing link and leaves the
 TV independent at its current position on the plan. Unlinking is one Undo/Redo
-step and requires edit access and `furniture_workstation_api: 2`.
+step and requires edit access and both server capabilities:
+`furniture_workstation_api: 1` and `furniture_tv_mount_api: 1`.
 
 An existing pair survives a reload and a whole-space copy. A single-object
 copy is independent.
