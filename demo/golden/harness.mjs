@@ -842,9 +842,14 @@ export function prepareGoldenFixture(scenario) {
       ...(scenario.customFill ? { custom_fill: scenario.customFill } : {}),
     };
   }
-  // #661: the moon is an installation-wide switch; the scene's home and clock
-  // arrive through hass.config and the page clock (stableEnvironment).
-  if (scenario.moon) fixture.config.settings = { ...(fixture.config.settings || {}), moon: true };
+  // Backdrop fixtures exercise the legacy fallback; settings use explicit per-space ownership.
+  if (scenario.moon) {
+    fixture.config.settings = { ...(fixture.config.settings || {}), moon: true };
+    if (scenario.dialog === 'space-help') {
+      const current = requireSpace();
+      current.settings = { ...current.settings, moon: true };
+    }
+  }
   // #577 is deliberately global-only. Keeping this outside the per-space
   // scenario overrides makes the golden exercise the same read path as a real
   // General settings save instead of silently falling back to legacy inner.
