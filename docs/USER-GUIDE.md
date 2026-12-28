@@ -1689,9 +1689,9 @@ Boiler: {climate.boiler:hvac_action}
 
 ### Television on a TV cabinet
 
-&emsp;&emsp;In the Background editor, overlap a TV with stand and a TV cabinet. Select either piece and choose **Place on TV cabinet**. In 3D the stand rests on the cabinet surface. The television keeps its size and moves and turns with the cabinet.
+&emsp;&emsp;In the Background editor, place or drag a TV with a stand onto the TV cabinet. In 3D the stand rests on the cabinet automatically; there is no button to press. To adjust it, select the TV and change **Height above floor** in Properties. The TV is a separate model: moving or turning the cabinet does not move it.
 
-&emsp;&emsp;Select the cabinet and choose **Remove from TV cabinet** to put the television back on the floor in its current position.
+&emsp;&emsp;If the TV already follows the cabinet in an older plan, they have a saved link. Select the cabinet and choose **Remove from TV cabinet** to make the TV independent.
 
 ### Custom images
 

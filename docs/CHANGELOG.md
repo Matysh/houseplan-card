@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Document how a TV takes the cabinet height automatically, and clarify that the detach command only applies to saved links. [#2045](https://github.com/Matysh/houseplan-card/issues/2045)
+
 - Place monitors and other models on furniture using automatic height, without manual computer mounting commands. Existing workstation layouts are preserved. [#2044](https://github.com/Matysh/houseplan-card/issues/2044)
 - Use the same Russian name as the card for Home Assistant Repairs in the release notes. [#2040](https://github.com/Matysh/houseplan-card/issues/2040)
 - A device marker with a value badge stays in the same place in the editor, the View and the static card when the 2D plan is turned 180°. The editor no longer leaves a gap at one wall or draws the badge over the other, and dragging snaps to the wall by the side on screen. [#2041](https://github.com/Matysh/houseplan-card/issues/2041)

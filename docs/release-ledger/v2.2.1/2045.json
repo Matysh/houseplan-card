@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 2045,
+  "baseStable": "v2.2.1",
+  "category": "infra",
+  "rationale": "Corrects documentation to describe existing behavior and removes an unused translation key. No runtime behavior or visible strings change."
+}

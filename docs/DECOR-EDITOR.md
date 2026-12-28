@@ -523,16 +523,19 @@ than furniture and is not expanded by this feature.
 
 ### 6.3. Television on a TV cabinet (#1511)
 
-When the center of a freestanding TV overlaps an empty TV cabinet, selecting
-either piece offers **Place on TV cabinet**. This centers and aligns the TV
-with the cabinet while keeping its dimensions and style. Select the cabinet
-to move the pair or choose **Remove from TV cabinet**. Removing the link or
-deleting the cabinet puts the surviving TV on the floor at its current
-position. Mount and unmount each add one Undo/Redo step.
+Place or drag a freestanding TV onto a TV cabinet. The same automatic support
+rule as for other furniture sets the TV's elevation to the cabinet surface
+when it fits on top. The TV remains an independent item, and **Height above
+floor** can be changed in Properties.
 
-The pair survives a reload and a whole-space copy. A single-object copy is
-independent. The actions require ordinary edit access and the
-`furniture_tv_mount_api: 1` server capability.
+Existing `tv_cabinet_id` links are retained for compatibility: the TV stays
+aligned with the cabinet when it moves or turns. The editor does not create
+new links. **Remove from TV cabinet** removes an existing link and leaves the
+TV independent at its current position on the plan. Unlinking is one Undo/Redo
+step and requires edit access and `furniture_workstation_api: 2`.
+
+An existing pair survives a reload and a whole-space copy. A single-object
+copy is independent.
 
 ## 7. Custom image lifecycle
 
