@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "79567e41312bcb94b513f630dfbd62a0eba1cd342b73374389a3d516a1272c32",
+  "matchesSha256": "2945aaa669702cdea95725bb2111ea9bc192ea1aada18ad1b13a321ccd8ef26a",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -9227,6 +9227,56 @@
       "kind": "branch",
       "owner": "space-lighting",
       "reason": "Per-space lighting migration and its older settings projection (#2036)."
+    },
+    {
+      "id": "6d69d62f8fe03fda497119f1",
+      "path": "custom_components/houseplan/core/lighting_settings.py",
+      "line": 95,
+      "text": "def _legacy_lighting_value(settings: dict, key: str) -> object:",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "space-lighting",
+      "reason": "Protect the startup backup and handle older settings edits without data loss (#2036)."
+    },
+    {
+      "id": "7c792af945ba56bf7b83d163",
+      "path": "custom_components/houseplan/core/lighting_settings.py",
+      "line": 104,
+      "text": "\"\"\"An ordinary write never migrates an existing space or silently drops a legacy clear.\"\"\"",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "space-lighting",
+      "reason": "Protect the startup backup and handle older settings edits without data loss (#2036)."
+    },
+    {
+      "id": "780c053d3d9a168f8bda81d7",
+      "path": "custom_components/houseplan/core/lighting_settings.py",
+      "line": 114,
+      "text": "# Legacy writes may continue on a completely legacy plan without conversion.",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "space-lighting",
+      "reason": "Protect the startup backup and handle older settings edits without data loss (#2036)."
+    },
+    {
+      "id": "b9862f1a61b9be454c964c51",
+      "path": "custom_components/houseplan/core/lighting_settings.py",
+      "line": 138,
+      "text": "# an explicit draft, absence is how a legacy editor clears a key.",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "space-lighting",
+      "reason": "Protect the startup backup and handle older settings edits without data loss (#2036)."
+    },
+    {
+      "id": "e6de50ac0a67107e728d05db",
+      "path": "custom_components/houseplan/core/lighting_settings.py",
+      "line": 140,
+      "text": "_legacy_lighting_value(settings, key) != _legacy_lighting_value(old, key)",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "space-lighting",
+      "reason": "Protect the startup backup and handle older settings edits without data loss (#2036)."
     },
     {
       "id": "675a78721e9886a8e83cd8a2",
